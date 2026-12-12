@@ -239,7 +239,6 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 
 ## 19. Stealth
 ![Stealth](design/genres/19-stealth.png)
-![Stealth, isometric museum heist](design/genres/19-stealth-isometric-diorama.png)
 
 - **Feeling:** "My heart races in the shadows. The guard walks past one step away and never sees me."
 - **Core loop:** watch the guards, learn their routes, plan a path, sneak, hide or distract, reach the goal, slip out. If seen: run, hide, wait for the search to end.
