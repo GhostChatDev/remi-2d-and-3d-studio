@@ -24,6 +24,10 @@ node render.js g 33
 
 The id-to-file names are in the `NAMES` table at the top of `render.js`. Recipes 05 and 06 reuse the genre pictures `04b` and `33`.
 
+## Check the links
+
+From the repository root, `node design/source/check-links.js` checks every `![...](design/...)` picture link in every .md file, lists any PNG in `design/` that no page links to, and any leftover draft note (`NEW-`, `staged`, `TODO`). It fails if any of the three is not 0. The "Handbook Links" check runs it on every push.
+
 ## After rendering
 
 - Open every PNG you rendered and look at it: no overlapping or cut-off text, no empty areas.
