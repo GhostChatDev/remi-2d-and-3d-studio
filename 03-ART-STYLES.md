@@ -1,6 +1,6 @@
 # Art styles
 
-24 styles, each with the rules that keep it looking like one game: base resolution, scale, palette, outlines, frame counts, and picture prompts.
+28 styles, each with the rules that keep it looking like one game: base resolution, scale, palette, outlines, frame counts, and picture prompts.
 
 **The one big rule:** pick ONE style, write a style lock sheet (below), and make every picture follow it. Mixed styles look cheap faster than simple art does.
 
@@ -112,9 +112,9 @@ File names: art/{type}/{name}_{action}_{frame}.png, e.g. art/hero/pell_run_03.pn
 
 ---
 
-## Part 3. The 24 styles
+## Part 3. The 28 styles
 
-Every style picture shows the same scene (a wanderer with a lantern, a fox, a ruined tower at dusk), so you can compare them side by side.
+Most style pictures (styles 1-20, 22-24) show the same scene (a wanderer with a lantern, a fox, a ruined tower at dusk), so you can compare them side by side. A few newer ones (21, 25-28) show their own scene, because the style only makes sense in a real game view (an arcade fight, a top-down town, a horde from above, a cutaway room); our wanderer and fox still turn up in some of them.
 
 Each style lists its rules and its **style words** (the prompt prefix). The prompt templates in Part 4 use `{STYLE WORDS}`.
 
@@ -157,6 +157,9 @@ Each style lists its rules and its **style words** (the prompt prefix). The prom
 
 ### 4. Hand-drawn cartoon (HD)
 ![Hand-drawn cartoon (HD)](design/styles/04-hand-drawn-cartoon-hd.png)
+![Hand-drawn cartoon: one hero, four biomes](design/styles/04-hand-drawn-cartoon-biomes.png)
+
+Each biome gets its own color family (cold teal stone, red grass under pink clouds, fresh greens, deep night teal), while the hero and the line work stay the same, so a long game keeps feeling new without a new art style.
 
 - **Look:** like a modern TV cartoon: clean lines, flat colors, lively.
 - **Base:** 1920x1080. Hero 250-400 px tall. Line weight 4-6 px at 1080p, the same on every character.
@@ -419,6 +422,59 @@ Each style lists its rules and its **style words** (the prompt prefix). The prom
 - **Example (character):** "{STYLE WORDS}. Our own tinkerer: a round little mechanic with a copper boiler backpack, brass goggles, rolled-up sleeves and a giant wrench, waving, full body, centered, flat solid #ff00ff background."
 - **Example (background):** "{STYLE WORDS}, no outlines, softer colors. Far layer: a hillside town of brick chimneys, water towers and a small airship at sunset, teal shadows and an amber sky, no characters, seamless edges."
 
+### 25. Hi-bit top-down pixel
+![Hi-bit top-down pixel](design/styles/25-hi-bit-top-down-pixel.png)
+
+- **Look:** modern pixel art from a high 3/4 top-down camera: a big, richly detailed world, small characters on soft drop shadows, painterly light (sun shafts, leaf shadows, glowing windows). Not the side view of styles 1 and 2, and not the diamond grid of style 14: the ground is a flat square grid seen from above, and walls and roofs show their front face.
+- **Base:** 640x360 (3x at 1080p) or 480x270 (4x). Ground tiles 16x16; houses and trees are big multi-tile props (6-10 tiles wide). Hero 24-32 px tall (about 2 tiles): small against the world.
+- **Palette:** 48-64 colors in ramps of 4-6 with hue shift: lights go warm (gold), shadows go cool (teal, violet). Paint with clusters of color, not noise. Dither only for light shafts, soft shadow edges and water depth. One warm key light from the top-left; cast shadows fall down-right.
+- **Outline:** no black outlines. Each edge uses the darkest shade of its own ramp (selective outline); characters get a 1 px warm rim on the sun side. Shapes separate by value and by their shadows.
+- **Animation:** 4 directions (draw down, up and side, mirror the side); idle 4-6, walk 6, run 8 at 10-12 fps; grass and leaves sway in 3-4 frames; water ripples loop in 4-8 frames; lights flicker in 2-3 frames.
+- **Godot:** Project Settings `rendering/textures/canvas_textures/default_texture_filter` = Nearest, viewport 640x360 with `display/window/stretch/mode` = `viewport` and `display/window/stretch/scale_mode` = `integer`; turn on `rendering/2d/snap/snap_2d_transforms_to_pixel` so the camera doesn't shimmer. Ground on a TileMapLayer with terrain sets (paths and water edges join by themselves). Turn on `y_sort_enabled` on the world Node2D and the prop layers so the hero walks behind houses and trees. Drop shadow: a child Sprite2D with `show_behind_parent` on. Leaf shadows: one big Sprite2D with a dappled texture and a CanvasItemMaterial with `blend_mode` Multiply, swayed slowly by a Tween. Light shafts: a Sprite2D with `blend_mode` Add (dither drawn in the art). Lamps: PointLight2D with a hard-edged pixel light texture; time of day: CanvasModulate.
+- **Style words:** "hi-bit pixel art, modern top-down 3/4 view, crisp hard pixels, rich palette of about 56 colors with hue-shifted ramps, warm golden light and cool teal-violet shadows, no black outlines, selective dark outlines, small characters with soft dithered drop shadows, dappled leaf shadows, dithered sun shafts, lush detailed foliage, no anti-aliasing, no smooth gradients"
+- **Example (character):** "{STYLE WORDS}. A small traveling cook with a big round backpack of pots and a wooden ladle, 2.5 heads tall, walking pose facing down, full body, centered, 28 pixels tall, flat solid #ff00ff background, no floor shadow."
+- **Example (background):** "{STYLE WORDS}. A riverside market square seen from above: stone paving, three stalls with striped cloth roofs, crates of fruit, a willow tree with leaf shadows, a small canal with lily pads, warm late-afternoon light, no characters, 640x360." (Top-down games use tiles, not parallax layers: use this as a reference picture, then build it from 16x16 tiles and big props.)
+
+### 26. Cozy chunky pixel
+![Cozy chunky pixel](design/styles/26-cozy-chunky-pixel.png)
+
+- **Look:** a bright, busy little world you want to live in. Chunky pixel shapes, a thick dark-brown outline on everything (the ground too), a saturated teal sky and leaf greens, and a small story in every corner: someone cooking, someone fishing, a grumpy giant vegetable. Side view, built from stacked grassy ledges. Unlike 16-bit pixel (1) it is daylight-bright, outlines the terrain as well as the characters, and gives people big heads and tiny bodies.
+- **Base:** 384x216 (5x) or 320x180 (6x). Tiles 16x16. Villagers 16-20 px tall, with a head about half their height. Leave 40-50 px between ledges so 3-4 layers fit on one screen.
+- **Palette:** 48-80 colors in ramps of 3-5 that shift hue: shadows lean purple-brown, lights lean yellow. Teal sky `#2cc0cc`, leaf greens `#2f8e3e` `#4cb84a` `#8ade4e`, warm earth `#6e3e2a` `#97582f` `#bf7a40`, one ink color `#2b1a14`. Each prop gets one strong accent (a red roof, an orange pumpkin, a yellow machine).
+- **Outline:** 1 px dark brown (`#2b1a14`), never black, around every character, prop and block of earth, plus a line where grass meets dirt. Far layers (clouds, distant mesas) have no outline and use pale, low-contrast colors.
+- **Animation:** idle 2-4 (a blink and a bob), walk 4-6, actions 4-6, at 8-10 fps. Fill the world with small loops of 4-8 frames: water stripes scroll, steam puffs rise, birds hop, leaves fall.
+- **Godot:** viewport 384x216, stretch mode `viewport`, scale mode `integer`, default texture filter `Nearest`. Build the ledges with a `TileMapLayer` and a terrain set, so grass caps and edges tile themselves. Waterfalls, steam and smoke are `AnimatedSprite2D` loops or `CPUParticles2D` with a pixel puff texture. Villagers walk on `Path2D` + `PathFollow2D` or run small state machines. Turn on `rendering/2d/snap/snap_2d_transforms_to_pixel` so nothing lands between pixels.
+- **Style words:** "cozy chunky pixel art, bright side view, thick 1-pixel dark-brown outline on every object and on the terrain, tiny big-headed villagers, chunky rounded shapes, saturated teal sky and leaf greens, warm brown earth, hue-shifted color ramps, crisp hard pixels, no anti-aliasing, no gradients, stacked grassy ledges full of small details"
+- **Example (character):** "{STYLE WORDS}. A tiny baker in a flour-dusted apron with a long loaf under one arm, head as big as the body, waving, full body, centered, 20 pixels tall, flat solid #ff00ff background."
+- **Example (background):** "{STYLE WORDS}. Mid layer: a cliff village on three grassy ledges joined by ladders and a rope bridge, a waterfall, round fruit trees, small round doors in the rock, no characters, seamless left and right edges, wide 3:1 image."
+
+### 27. Stylized 3D, top-down
+![Stylized 3D, top-down](design/styles/27-stylized-3d-top-down.png)
+
+- **Look:** the soft, toy-like 3D of many mobile action games, seen from a high camera tilted 50-60 degrees down, so you see the tops of things and a little of their fronts. Models are chunky and rounded with 2-3 cel bands per surface. There is soft ambient occlusion where things meet the ground, a contact shadow under every unit, and long, cool shadows from a warm, low sun. Pre-rendered 3D (11) is a side-view bake and low-poly flat (20) has hard facets. This style has round forms, soft occlusion and a top-down view.
+- **Base:** 1920x1080, or 1080x1920 for a phone held upright. On screen: hero 70-110 px tall, common enemies 50-70 px, brutes 1.8-2.5x the hero. Hundreds of units must stay readable, so give them big heads or caps and put colored rings on the ground (green for the hero, red for elites and bosses).
+- **Palette:** a gently muted world (violet-grey asphalt, sage grass, dusty blue buildings) under saturated game colors: hero ring `#62f04c`, elite rings `#ff4a36`, green and red HP bars, cyan and teal XP gems, and one bright prop color (yellow vans `#f2b632`). Warm light from the top-left. Shadows are cool blue-purple, never plain grey or black.
+- **Outline:** none in real 3D. A drawn version can use a thin dark line in each part's own color (2-3 px at 1080p), on units and props only. Edges read by value: top faces lightest, faces turned away darkest, and a light bevel on top edges.
+- **Animation:** smooth: run, attack, hit and die loops of 12-24 frames at 24-30 fps. Common enemies can share one shamble loop, each starting at a random frame. Hits get a 2-frame white flash and a small squash; damage numbers pop up and fade in about 0.6 s.
+- **Godot (way 1, real 3D):** a `Camera3D` with `projection` set to Orthogonal (`size` about 20-30), tilted 50-60 degrees down, and one `DirectionalLight3D` with `shadow_enabled` on. For the toon look, use a `StandardMaterial3D` with `diffuse_mode` Toon and `specular_mode` Toon, or a `ShaderMaterial` (`shader_type spatial;`) whose `light()` cuts the light into 2-3 bands. Soft AO comes from SSAO in the `Environment` (Forward+ only). On Mobile and Compatibility (Web), bake AO into the textures instead and put a soft dark blob (a `MeshInstance3D` with a `QuadMesh`) under each unit. Draw big hordes with `MultiMeshInstance3D`. HP bars are `Sprite3D` with billboard on, or 2D bars placed with `Camera3D.unproject_position()`. Put the HUD and the touch joystick on a `CanvasLayer`.
+- **Godot (way 2, pre-rendered sprites baked to 2D):** model and light the characters in Blender with the same tilted orthographic camera. Render 8 directions (16 for the hero) as sprite sheets, with the toon ramp and AO baked in and the contact shadow as its own sprite. In Godot each unit is an `AnimatedSprite2D` with one animation per direction, picked from the angle of its move vector. The world is 2D (`TileMapLayer` plus prop sprites), with `y_sort_enabled` on the parent `Node2D` so units and props overlap correctly. This is lighter for phones and the Web, but the camera angle can never change. (The bake-kit from style 11, when offered, does the rendering.)
+- **Style words:** "stylized 3D mobile game art, top-down three-quarter view from a high orthographic camera, chunky rounded toy-like models, soft cel shading with 2-3 bands, soft ambient occlusion, soft contact shadow under every character, long cool blue-purple cast shadows, warm low sun from the top-left, gently muted world with bright gameplay colors, clean readable silhouettes"
+- **Example (character):** "{STYLE WORDS}. Our own ranger: a stocky beekeeper in a mesh hat and padded jacket, holding a brass smoke-puffer, running toward the bottom-left, seen from 55 degrees above, full body, centered, no ground ring, flat solid #ff00ff background."
+- **Example (background):** "{STYLE WORDS}, no characters. Ground tile of an overgrown city crossroads seen from the same camera: cracked asphalt, faded lane lines, grass in the cracks, a toppled bus shelter, rubble, square 2048x2048, edges that tile seamlessly."
+
+### 28. Isometric pixel diorama
+![Isometric pixel diorama](design/styles/28-isometric-pixel-diorama.png)
+
+- **Look:** a detailed cutaway room on a 2:1 isometric pixel grid, like a dollhouse with the front walls cut open: shelves, rugs, plants, lamps and tiny characters busy inside, warm window light falling across the floor, dithered shading and a small palette. Where isometric pixel (14) builds chunky blocks, this style is about one room packed with small, readable props.
+- **Base:** 480x270 (4x) or 640x360 (3x). Floor tiles 32x16; a wall is 1 tile thick and 2-3 blocks high (48-64 px), cut off at a clean diagonal on the camera side. Characters 20-28 px tall, props 8-32 px. One room fills most of the screen.
+- **Palette:** 32-48 colors in ramps of 3-5. Warm wood and plaster inside (light falls warm yellow), cool blue-violet outside the windows and in the deepest shadows. Every surface shows 3 values (top, left, right, light from the window side). Use 2x2 checker dither for light pools on the floor and soft shadow edges, never smooth gradients.
+- **Outline:** 1 px dark outline on characters and loose props; walls and floors without outlines, faces told apart by value. The cut edge of a wall gets a 1-2 px light rim so the cut reads clearly. Diagonals in clean 2-across-1-down pixel steps.
+- **Animation:** 4 diagonal directions (draw 2, mirror 2); idle 2-4, walk 4-6 at 8-10 fps. Small life loops make the room feel lived in: a lamp flickers (2-3 frames), steam rises from a cup (4 frames), a cat's tail swings (4 frames), dust floats in the window light.
+- **Godot:** a TileSet with tile shape `Isometric`, layout `Diamond Down`, tile size 32x16, on separate TileMapLayer nodes for the floor, the walls and the props. Turn on `y_sort_enabled` on the wall and prop layers and on the parent Node2D that holds the characters, so they sort by their feet (set each tile's Y Sort Origin to its foot). Walls that hide the player: put the front walls on their own TileMapLayer (or as Sprite2D pieces) and fade its `modulate.a` to about 0.3 with a Tween while an Area2D behind them reports the player inside (`body_entered` / `body_exited`). Window light: a PointLight2D (or a Sprite2D with `blend_mode` Add) with the dither painted into its texture; night outside: CanvasModulate. Same pixel settings as style 25 (Nearest filter, integer scale, snap 2D transforms to pixel).
+- **Style words:** "isometric pixel art diorama, cutaway room with the front walls removed, 2:1 diamond grid, clean 2-to-1 pixel lines, crisp hard pixels, limited palette of about 40 colors, many small detailed props, tiny characters, warm window light with checker dithering, cool blue-violet shadows, light top faces and darker side faces, no anti-aliasing, no perspective"
+- **Example (character):** "{STYLE WORDS}. A tiny lamplighter with a long brass pole and a knitted cap, facing down-right toward the viewer, standing idle, full body, centered, 24 pixels tall, flat solid #ff00ff background."
+- **Example (background):** "{STYLE WORDS}, no characters. A cutaway clockmaker's attic: a workbench with gears, a round window with moonlight, a hammock, stacked books, hanging lanterns, a ladder down, on a flat solid #ff00ff background." (Like style 14, the room itself is the background: use this as a reference picture, then build it from tiles and prop sprites.)
+
 ### Which style for which genre
 Starting points, not rules. Numbers are the styles above.
 
@@ -432,19 +488,19 @@ Starting points, not rules. Numbers are the styles above.
 | 6. Shmup | neon (8), 16-bit pixel (1), flat geometric (16) | bullets pop on a dark, calm background |
 | 7. Endless runner | flat geometric (16), silhouette (7), low-poly flat (20) | shapes read at speed; chunks are cheap to make |
 | 8. Kart racing | chibi (10), 16-bit pixel (1), pre-rendered 3D (11) | cute racers; a 3D bake gives every turning angle |
-| 9. Puzzle-platformer | painterly (9), silhouette (7), papercraft (15) | calm thinking pace, strong mood |
+| 9. Puzzle-platformer | painterly (9), silhouette (7), papercraft (15), cozy chunky pixel (26) | calm thinking pace, strong mood; a cozy world rewards looking around |
 | 10. Horror platformer | low-res pixel horror (3), silhouette (7), ink (12) | darkness and few details let fear fill the gaps |
-| 11. Top-down adventure | 16-bit pixel (1), 4-colour handheld (13), isometric pixel (14) | tile worlds full of secrets; small screens keep scope small |
-| 12. Tower defense | isometric pixel (14), flat geometric (16), chibi (10) | clear board view, units readable when small |
-| 13. Farming / life sim | 16-bit pixel (1), chibi (10), isometric pixel (14) | warm, cozy, many small items that read well |
+| 11. Top-down adventure | hi-bit top-down (25), 16-bit pixel (1), 4-colour handheld (13), isometric pixel (14) | tile worlds full of secrets; light and leaf shadows give each area a mood |
+| 12. Tower defense | isometric pixel (14), flat geometric (16), chibi (10), stylized 3D top-down (27) | clear board view from above, units readable when small |
+| 13. Farming / life sim | cozy chunky pixel (26), 16-bit pixel (1), hi-bit top-down (25), chibi (10), isometric pixel (14) | warm, cozy, many small items and villagers that read well; golden light sells the mood |
 | 14. Deckbuilder | comic halftone (17), hand-drawn HD (4), woodblock (19) | card art is still pictures, so detail is cheap |
 | 15. Fighting game | retro-modern arcade HD (21), 90s cartoon (5), hand-drawn HD (4), 32-bit pixel (2) | big sprites and clear poses for reading moves |
 | 16. Physics puzzle | flat geometric (16), papercraft (15), low-poly flat (20) | the art shapes can be the collision shapes |
-| 17. Survivors-like | 16-bit pixel (1), low-res pixel horror (3), neon (8) | hundreds of small sprites, cheap to draw, still readable |
+| 17. Survivors-like | stylized 3D top-down (27), 16-bit pixel (1), low-res pixel horror (3), neon (8) | hundreds of units stay readable; ground rings and HP bars do the work, phone-friendly |
 | 18. Twin-stick shooter | neon (8), flat geometric (16), 32-bit pixel (2), steampunk cartoon HD (24) | bullets and enemies pop on a dark floor |
-| 19. Stealth | silhouette (7), comic halftone (17), 32-bit pixel (2) | light and shadow are the gameplay |
+| 19. Stealth | silhouette (7), comic halftone (17), 32-bit pixel (2), isometric pixel diorama (28) | light and shadow are the gameplay; a cutaway room shows every guard and hiding spot |
 | 20. Tactics RPG | isometric pixel (14), 16-bit pixel (1), woodblock (19), steampunk cartoon HD (24) | heights and grid cells read clearly |
-| 21. Party RPG | 16-bit pixel (1), chibi (10), 4-colour handheld (13) | many characters and monsters at low cost |
+| 21. Party RPG | 16-bit pixel (1), hi-bit top-down (25), chibi (10), 4-colour handheld (13), cozy chunky pixel (26) | many characters and monsters at low cost; towns and village hubs look rich |
 | 22. Rhythm action | neon (8), rubber-hose (18), flat geometric (16) | everything can pulse and bounce on the beat |
 | 23. Tile-matching puzzle | flat geometric (16), chibi (10), papercraft (15) | pieces need clear, different shapes and colors |
 | 24. City builder | isometric pixel (14), low-poly flat (20), flat geometric (16) | many buildings readable from above |
@@ -452,6 +508,11 @@ Starting points, not rules. Numbers are the styles above.
 | 26. Arcade sports | 90s cartoon (5), chibi (10), flat geometric (16), retro-modern arcade HD (21) | loud, fast and teams easy to tell apart |
 | 27. Co-op party game | chibi (10), papercraft (15), flat geometric (16) | 4 players stand out by color and shape; cheerful |
 | 28. Side-view tactics shooter | steampunk cartoon HD (24), hand-drawn HD (4), cut-out vector (6) | big readable crew in side view; the room cutaway is the board |
+| 29. Creature-collecting RPG | hi-bit top-down (25), 16-bit pixel (1), chibi (10) | many cute creatures stay cheap; small sprites in a big, readable world |
+| 30. Studio / business management sim | isometric pixel diorama (28), isometric pixel (14), chibi (10), flat geometric (16) | a busy room reads at a glance; tiny staff and clear stat icons |
+| 31. 2D soulslike | painted HD action (23), 32-bit pixel (2), silhouette (7), 3D-to-pixel (22) | heavy poses and clear wind-ups; a dark, worn world |
+| 32. Survival scavenger | low-res pixel horror (3), hi-bit top-down (25), painterly (9) | few details and strong light make scarcity and danger felt |
+| 33. Arena bomber | stylized 3D top-down (27), pre-rendered 3D (11), 16-bit pixel (1), chibi (10) | a fixed board seen from above; four players told apart by color and shape |
 
 ---
 
