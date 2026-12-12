@@ -34,12 +34,16 @@ GENRES['33b'] = {
       }
     }
     // power-ups popping where the blast broke crates, one already lying on the floor
-    const POPS = [{ c: 4, r: 4, t: 'bomb' }, { c: 8, r: 8, t: 'fire' }, { c: 16, r: 4, t: 'speed' }, { c: 14, r: 6, t: 'kick', lying: true }];
-    const DEBRIS = [[4, 4], [8, 8], [16, 4], [8, 0]];
+    // the blast ends where it broke a crate: those end cells (inside its + reach) hold the pops
+    const POPS = [{ c: 8, r: 1, t: 'bomb' }, { c: 8, r: 7, t: 'fire' }, { c: 11, r: 4, t: 'speed' }, { c: 14, r: 6, t: 'kick', lying: true }];
+    const DEBRIS = [[8, 1], [8, 7], [11, 4]];
+    const ENEMIES = [[2, 8], [18, 4], [10, 10], [20, 1]];
+    const inBlast = (c, rr) => fire.has(key(c, rr));
+    for (const [c, rr] of DEBRIS) if (!inBlast(c, rr)) throw new Error(`debris at ${c},${rr} is outside the blast`);
     const keep = new Set([...fire.keys(), ...POPS.map(p => key(p.c, p.r)), ...DEBRIS.map(([c, rr]) => key(c, rr))]);
     // cells kept clear: start corners, the actors, the kicked bomb's lane, the exit
     for (const [c, rr] of [[0, 0], [1, 0], [0, 1], [2, 0], [3, 0], [2, 1], [12, 5], [12, 6], [13, 6], [14, 8], [15, 8], [16, 8], [17, 8], [18, 8], [19, 8], [20, 8],
-      [5, 8], [4, 8], [6, 8], [14, 2], [15, 2], [13, 2], [19, 6], [20, 6], [18, 10], [17, 10], [19, 10], [20, 10], [20, 9], [0, 10], [1, 10], [0, 9]]) keep.add(key(c, rr));
+      [5, 8], [4, 8], [6, 8], [14, 2], [15, 2], [13, 2], [19, 6], [20, 6], [18, 10], [17, 10], [19, 10], [20, 10], [20, 9], [0, 10], [1, 10], [0, 9], [2, 2], ...ENEMIES]) keep.add(key(c, rr));
     const crate = new Set();
     for (let rr = 0; rr < ROWS; rr++) for (let c = 0; c < COLS; c++) if (!solid(c, rr) && !keep.has(key(c, rr)) && r() < 0.55) crate.add(key(c, rr));
 
@@ -218,7 +222,7 @@ GENRES['33b'] = {
       pb.draw(powerTile(p.t), x + 1, y + 1 - lift);
     });
     // enemies of the stage
-    for (const [c, rr, e] of [[2, 8, slime], [18, 4, slime], [10, 10, beetle], [20, 1, beetle]]) at(c, rr, (x, y) => { shadow(x + 8, y + 14, 6); pb.draw(e, x, y + 2); });
+    for (const [[c, rr], e] of ENEMIES.map((p, i) => [p, i % 2 ? beetle : slime])) at(c, rr, (x, y) => { shadow(x + 8, y + 14, 6); pb.draw(e, x, y + 2); });
     // the exit hatch, uncovered, glowing
     at(19, 10, (x, y) => {
       pb.rect(x + 1, y + 1, 14, 14, '#2e3446'); pb.rect(x + 2, y + 2, 12, 12, '#3a5a8a'); pb.dith(x + 3, y + 3, 10, 10, '#3a5a8a', '#7ac8ff', 0.5);
@@ -247,17 +251,17 @@ GENRES['33b'] = {
       ptext(pb, scores[i], x + 19, 11, '#fff6dc');
       for (let h = 0; h < 3; h++) { const hx = x + 40 + h * 6; pb.rect(hx, 12, 4, 3, h < lives[i] ? '#ff5a6a' : '#4a3e5a'); pb.rect(hx + 1, 11, 1, 1, h < lives[i] ? '#ff5a6a' : '#4a3e5a'); pb.rect(hx + 3, 11, 1, 1, h < lives[i] ? '#ff5a6a' : '#4a3e5a'); }
     });
-    // centre: stage, timer, enemies left, and the sudden-death hint
+    // centre: stage, timer, enemies left (stage mode has no sudden death: that is battle mode)
     pb.rect(140, 1, 104, 17, '#1a1424'); pb.rect(141, 2, 102, 15, '#30264a');
     ptext(pb, 'STAGE 2-3', 145, 4, '#bfe8ff');
     ptext(pb, '1:58', 206, 3, '#ffd23a', 2, INK);
     ptext(pb, 'FOES 4', 145, 11, '#ff8a70');
-    // sudden-death strip under the HUD
-    pb.rect(118, 21, 148, 7, '#3a1424'); pb.rect(118, 21, 148, 1, '#ff5a3a');
-    ptext(pb, 'SUDDEN DEATH AT 0:30', 152, 22, '#ffb09a');
-    pb.poly([[122, 27], [125, 22], [128, 27]], '#ffd23a'); pb.px(125, 24, INK); pb.px(125, 26, INK);
-    // rim starts to close in at the far corner (preview of sudden death)
-    pb.dith(cx(20), cy(0), TS, TS, '#738660', '#ff5a3a', 0.25);
+    // stage-mode goal strip under the HUD
+    pb.rect(118, 21, 148, 7, '#14243a'); pb.rect(118, 21, 148, 1, '#7ac8ff');
+    ptext(pb, 'EXIT OPENS AT 0 FOES', 152, 22, '#bfe8ff');
+    pb.rect(122, 22, 6, 5, '#ffd36a'); pb.rect(124, 23, 2, 4, '#3a5a8a');
+    // stage-mode check: nothing stands on a crate
+    for (const [c, rr] of [[2, 2], ...ENEMIES]) if (crate.has(key(c, rr))) throw new Error(`something stands on a crate at ${c},${rr}`);
 
     pb.present(ctx);
     this.info = `colours: ${pb.countColours()}`;
