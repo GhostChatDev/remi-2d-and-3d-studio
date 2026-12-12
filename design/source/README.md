@@ -26,7 +26,7 @@ The id-to-file names are in the `NAMES` table at the top of `render.js`. Recipes
 
 ## Check the links
 
-From the repository root, `node design/source/check-links.js` checks that every picture link in every .md file points at a real file in `design/`, lists any PNG in `design/` that no page links to, and any leftover draft note (a draft name, "staged text", a `TODO:` line). It fails if any of the three is not 0. The "Handbook Links" check runs it on every push.
+From the repository root, `node design/source/check-links.js` checks every `![...](design/...)` picture link in every .md file, lists any PNG in `design/` that no page links to, and any leftover draft note (`NEW-`, `staged`, `TODO`). It fails if any of the three is not 0. The "Handbook Links" check runs it on every push.
 
 ## After rendering
 

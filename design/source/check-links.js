@@ -38,8 +38,7 @@ for (const md of walk(ROOT, '.md')) {
   const rel = path.relative(ROOT, md);
   if (rel.startsWith('_drafts')) continue;
   fs.readFileSync(md, 'utf8').split('\n').forEach((line, i) => {
-    // Draft markers only: 09 rightly tells game makers to search their own game for "TODO", so a bare word is not a note.
-    if (/NEW-[A-Z]\b|staged (text|handbook)|TODO:|_drafts\//.test(line)) notes.push(`${rel}:${i + 1}: ${line.trim().slice(0, 120)}`);
+    if (/NEW-[A-Z]|\bstaged\b|\bTODO\b/.test(line)) notes.push(`${rel}:${i + 1}: ${line.trim().slice(0, 120)}`);
   });
 }
 console.log(`Leftover draft notes (NEW-, staged, TODO): ${notes.length}`);
