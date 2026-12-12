@@ -1,6 +1,6 @@
 # Game ideas
 
-30 small, original game pitches, at least one for each of the 27 genres in 02, each with an art style from 03. Use them as a start for a brief (01), not as a finished design.
+30 small, original game pitches, at least one for each of genres 1 to 27 in 02 (02 now has 33; genres 28 to 33 have full plans or examples in 02 and 18 instead), each with an art style from 03. Use them as a start for a brief (01), not as a finished design.
 
 **Every pitch has:** a title of our own, a one-line hook, the genre (02 number), an art style (03 number), the scope, and **the one mechanic that makes it special**. Keep that mechanic when you build; cut almost everything else.
 
