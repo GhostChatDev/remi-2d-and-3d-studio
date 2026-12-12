@@ -2,7 +2,7 @@
 
 A handbook that turns Ghost Code into a small 2D game studio: one Ghost Code project, used for every 2D game you make in Godot 4 (Steam, Android, iOS and Web, with controller support). Each game gets its own repo; the studio stays the same.
 
-**Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 17 as project files.
+**Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 19 as project files.
 
 ## What is inside
 
@@ -10,8 +10,8 @@ A handbook that turns Ghost Code into a small 2D game studio: one Ghost Code pro
 |---|---|
 | [00-START-HERE.md](00-START-HERE.md) | Setup, how to make a game, golden rules |
 | [01-GAME-BRIEF-TEMPLATE.md](01-GAME-BRIEF-TEMPLATE.md) | The form for each new game |
-| [02-GENRES.md](02-GENRES.md) | 27 genres: feeling, core loop, numbers, mistakes, how to build each in Godot |
-| [03-ART-STYLES.md](03-ART-STYLES.md) | 20 art styles: sizes, palettes, outlines, picture prompts, which style suits which genre |
+| [02-GENRES.md](02-GENRES.md) | 33 genres: feeling, core loop, numbers, mistakes, how to build each in Godot |
+| [03-ART-STYLES.md](03-ART-STYLES.md) | 28 art styles: sizes, palettes, outlines, picture prompts, which style suits which genre |
 | [04-FEEL-AND-MOTION.md](04-FEEL-AND-MOTION.md) | Game feel with numbers |
 | [05-SOUND.md](05-SOUND.md) | Sound effects, music, mixing |
 | [06-STORY-AND-WORLD.md](06-STORY-AND-WORLD.md) | Story shapes, characters, world bible |
@@ -26,10 +26,12 @@ A handbook that turns Ghost Code into a small 2D game studio: one Ghost Code pro
 | [15-ACCESSIBILITY.md](15-ACCESSIBILITY.md) | Remapping, colour-blind safety, subtitles, assists |
 | [16-STORE-PAGE-AND-TRAILER.md](16-STORE-PAGE-AND-TRAILER.md) | Store page, trailer shot list, demo, launch week |
 | [17-GAME-IDEAS.md](17-GAME-IDEAS.md) | 30 original small game pitches |
+| [18-GAME-RECIPES.md](18-GAME-RECIPES.md) | 6 full game plans: mechanics, numbers, art, sound, build order and a ready prompt |
+| [19-CHARACTER-AND-ANIMATION-SHEETS.md](19-CHARACTER-AND-ANIMATION-SHEETS.md) | Character sheets, turnarounds, pose and animation sheets |
 
-## The 27 genres
+## The 33 genres
 
-Every picture is an invented screenshot: our own characters, names and HUD, drawn with code.
+Every picture is an invented screenshot: our own characters, names and HUD, drawn with code. Some genres have a second picture in another style (see 02).
 
 |   |   |   |
 |---|---|---|
@@ -42,10 +44,12 @@ Every picture is an invented screenshot: our own characters, names and HUD, draw
 | <a href="design/genres/19-stealth.png"><img src="design/genres/19-stealth.png" width="260" alt="Stealth"></a><br><b>19. Stealth</b> | <a href="design/genres/20-tactics-rpg.png"><img src="design/genres/20-tactics-rpg.png" width="260" alt="Tactics RPG (grid, turn-based)"></a><br><b>20. Tactics RPG (grid, turn-based)</b> | <a href="design/genres/21-party-rpg.png"><img src="design/genres/21-party-rpg.png" width="260" alt="Party RPG (turn-based party battles)"></a><br><b>21. Party RPG (turn-based party battles)</b> |
 | <a href="design/genres/22-rhythm-action.png"><img src="design/genres/22-rhythm-action.png" width="260" alt="Rhythm action"></a><br><b>22. Rhythm action</b> | <a href="design/genres/23-tile-matching-puzzle.png"><img src="design/genres/23-tile-matching-puzzle.png" width="260" alt="Tile-matching puzzle (match-3 / falling blocks)"></a><br><b>23. Tile-matching puzzle (match-3 / falling blocks)</b> | <a href="design/genres/24-city-builder.png"><img src="design/genres/24-city-builder.png" width="260" alt="City builder / management"></a><br><b>24. City builder / management</b> |
 | <a href="design/genres/25-visual-novel.png"><img src="design/genres/25-visual-novel.png" width="260" alt="Visual novel / narrative adventure"></a><br><b>25. Visual novel / narrative adventure</b> | <a href="design/genres/26-arcade-sports.png"><img src="design/genres/26-arcade-sports.png" width="260" alt="Arcade sports"></a><br><b>26. Arcade sports</b> | <a href="design/genres/27-co-op-party.png"><img src="design/genres/27-co-op-party.png" width="260" alt="Co-op party game"></a><br><b>27. Co-op party game</b> |
+| <a href="design/recipes/04-side-view-tactics-shooter.png"><img src="design/recipes/04-side-view-tactics-shooter.png" width="260" alt="Side-view tactics shooter"></a><br><b>28. Side-view tactics shooter</b> | <a href="design/genres/29-creature-collector-rpg.png"><img src="design/genres/29-creature-collector-rpg.png" width="260" alt="Creature-collecting RPG"></a><br><b>29. Creature-collecting RPG</b> | <a href="design/genres/30-studio-management-sim.png"><img src="design/genres/30-studio-management-sim.png" width="260" alt="Studio / business management sim"></a><br><b>30. Studio / business management sim</b> |
+| <a href="design/genres/31-2d-soulslike.png"><img src="design/genres/31-2d-soulslike.png" width="260" alt="2D soulslike"></a><br><b>31. 2D soulslike</b> | <a href="design/genres/32-survival-scavenger.png"><img src="design/genres/32-survival-scavenger.png" width="260" alt="Survival scavenger"></a><br><b>32. Survival scavenger</b> | <a href="design/genres/33-arena-bomber-2-5d.png"><img src="design/genres/33-arena-bomber-2-5d.png" width="260" alt="Arena bomber (2.5D)"></a><br><b>33. Arena bomber (grid maze bombs)</b> |
 
-## The 20 art styles
+## The 28 art styles
 
-Every style picture shows the same scene (a wanderer with a lantern, a fox, a ruined tower at dusk), so you can compare them side by side.
+Styles 1 to 20 and 22 to 24 show the same scene (a wanderer with a lantern, a fox, a ruined tower at dusk), so you can compare them side by side. Styles 21 and 25 to 28 show their own scene, because a top-down camera, a cutaway room or a fight shows them better.
 
 |   |   |   |
 |---|---|---|
@@ -55,8 +59,25 @@ Every style picture shows the same scene (a wanderer with a lantern, a fox, a ru
 | <a href="design/styles/10-chibi-cute.png"><img src="design/styles/10-chibi-cute.png" width="260" alt="Chibi / cute"></a><br><b>10. Chibi / cute</b> | <a href="design/styles/11-pre-rendered-3d-sprites.png"><img src="design/styles/11-pre-rendered-3d-sprites.png" width="260" alt="Pre-rendered 3D sprites (Blender bake)"></a><br><b>11. Pre-rendered 3D sprites (Blender bake)</b> | <a href="design/styles/12-ink-brush-and-paper.png"><img src="design/styles/12-ink-brush-and-paper.png" width="260" alt="Ink (brush and paper)"></a><br><b>12. Ink (brush and paper)</b> |
 | <a href="design/styles/13-4-colour-handheld-pixel.png"><img src="design/styles/13-4-colour-handheld-pixel.png" width="260" alt="4-colour handheld pixel"></a><br><b>13. 4-colour handheld pixel</b> | <a href="design/styles/14-isometric-pixel.png"><img src="design/styles/14-isometric-pixel.png" width="260" alt="Isometric pixel art"></a><br><b>14. Isometric pixel art</b> | <a href="design/styles/15-papercraft.png"><img src="design/styles/15-papercraft.png" width="260" alt="Papercraft"></a><br><b>15. Papercraft</b> |
 | <a href="design/styles/16-flat-geometric.png"><img src="design/styles/16-flat-geometric.png" width="260" alt="Flat geometric"></a><br><b>16. Flat geometric</b> | <a href="design/styles/17-comic-halftone.png"><img src="design/styles/17-comic-halftone.png" width="260" alt="Comic book / halftone"></a><br><b>17. Comic book / halftone</b> | <a href="design/styles/18-rubber-hose-1930s.png"><img src="design/styles/18-rubber-hose-1930s.png" width="260" alt="Rubber-hose 1930s cartoon"></a><br><b>18. Rubber-hose 1930s cartoon</b> |
-| <a href="design/styles/19-woodblock-print.png"><img src="design/styles/19-woodblock-print.png" width="260" alt="Woodblock print"></a><br><b>19. Woodblock print</b> | <a href="design/styles/20-low-poly-flat.png"><img src="design/styles/20-low-poly-flat.png" width="260" alt="Low-poly flat"></a><br><b>20. Low-poly flat</b> |  |
+| <a href="design/styles/19-woodblock-print.png"><img src="design/styles/19-woodblock-print.png" width="260" alt="Woodblock print"></a><br><b>19. Woodblock print</b> | <a href="design/styles/20-low-poly-flat.png"><img src="design/styles/20-low-poly-flat.png" width="260" alt="Low-poly flat"></a><br><b>20. Low-poly flat</b> | <a href="design/styles/21-retro-modern-arcade-hd.png"><img src="design/styles/21-retro-modern-arcade-hd.png" width="260" alt="Retro-modern arcade HD"></a><br><b>21. Retro-modern arcade HD</b> |
+| <a href="design/styles/22-3d-to-pixel.png"><img src="design/styles/22-3d-to-pixel.png" width="260" alt="3D-to-pixel"></a><br><b>22. 3D-to-pixel</b> | <a href="design/styles/23-painted-hd-action.png"><img src="design/styles/23-painted-hd-action.png" width="260" alt="Painted HD action"></a><br><b>23. Painted HD action</b> | <a href="design/styles/24-steampunk-cartoon-hd.png"><img src="design/styles/24-steampunk-cartoon-hd.png" width="260" alt="Steampunk cartoon HD"></a><br><b>24. Steampunk cartoon HD</b> |
+| <a href="design/styles/25-hi-bit-top-down-pixel.png"><img src="design/styles/25-hi-bit-top-down-pixel.png" width="260" alt="Hi-bit top-down pixel"></a><br><b>25. Hi-bit top-down pixel</b> | <a href="design/styles/26-cozy-chunky-pixel.png"><img src="design/styles/26-cozy-chunky-pixel.png" width="260" alt="Cozy chunky pixel"></a><br><b>26. Cozy chunky pixel</b> | <a href="design/styles/27-stylized-3d-top-down.png"><img src="design/styles/27-stylized-3d-top-down.png" width="260" alt="Stylized 3D, top-down"></a><br><b>27. Stylized 3D, top-down</b> |
+| <a href="design/styles/28-isometric-pixel-diorama.png"><img src="design/styles/28-isometric-pixel-diorama.png" width="260" alt="Isometric pixel diorama"></a><br><b>28. Isometric pixel diorama</b> |  |  |
+
+## The 6 game recipes (18)
+
+|   |   |   |
+|---|---|---|
+| <a href="design/recipes/01-gothic-castle-metroidvania.png"><img src="design/recipes/01-gothic-castle-metroidvania.png" width="260" alt="Gothic castle metroidvania"></a><br><b>01. Gothic castle metroidvania</b> | <a href="design/recipes/02-roguevania-action.png"><img src="design/recipes/02-roguevania-action.png" width="260" alt="Roguevania action"></a><br><b>02. Roguevania action</b> | <a href="design/recipes/03-painted-combo-action-rpg.png"><img src="design/recipes/03-painted-combo-action-rpg.png" width="260" alt="Painted combo action RPG"></a><br><b>03. Painted combo action RPG</b> |
+| <a href="design/recipes/04-side-view-tactics-shooter.png"><img src="design/recipes/04-side-view-tactics-shooter.png" width="260" alt="Side-view tactics shooter"></a><br><b>04. Side-view tactics shooter</b> | <a href="design/genres/04-run-and-gun-arcade-pixel.png"><img src="design/genres/04-run-and-gun-arcade-pixel.png" width="260" alt="Arcade commando run-and-gun"></a><br><b>05. Arcade commando run-and-gun</b> | <a href="design/genres/33-arena-bomber-2-5d.png"><img src="design/genres/33-arena-bomber-2-5d.png" width="260" alt="2.5D arena bomber party game"></a><br><b>06. 2.5D arena bomber party game</b> |
+
+## Character and animation sheets (19)
+
+|   |   |
+|---|---|
+| <a href="design/sheets/01-fantasy-rpg-cast.png"><img src="design/sheets/01-fantasy-rpg-cast.png" width="260" alt="Fantasy RPG cast"></a><br><b>Fantasy RPG cast</b> | <a href="design/sheets/02-survival-rpg-cast.png"><img src="design/sheets/02-survival-rpg-cast.png" width="260" alt="Survival RPG cast"></a><br><b>Survival RPG cast</b> |
+| <a href="design/sheets/03-pixel-character-lineup.png"><img src="design/sheets/03-pixel-character-lineup.png" width="260" alt="Pixel character lineup"></a><br><b>Pixel character lineup</b> | <a href="design/sheets/04-attack-animation-smears.png"><img src="design/sheets/04-attack-animation-smears.png" width="260" alt="Attack animation smears"></a><br><b>Attack animation smears</b> |
 
 ## How the pictures were made
 
-All 47 pictures are drawn with code on an HTML canvas (no image files, no AI pictures). The code is in [design/source](design/source): `node render.js g 05` redraws genre 5, `node render.js s 12` redraws style 12 (needs Node and Playwright with Chromium).
+Every picture is drawn with code on an HTML canvas (no image files, no AI pictures). The code is in [design/source](design/source); [design/source/README.md](design/source/README.md) says how to render: `node render.js g 05` redraws genre 5, `node render.js s 12` redraws style 12 (needs Node and Playwright with Chromium).

@@ -434,7 +434,154 @@ GENRES['33'].part4 = async function (ctx) {
   bomb(2.3, 10.5, 'cat', { time: 5 });
   await this.part5(ctx);
 };
-GENRES['33'].part5 = async function (ctx) { await this.finish(ctx); };
+// ===== part 5: our cast of four, power-ups, then the HUD on top =====
+GENRES['33'].part5 = async function (ctx) {
+  const X = this._ctx; const { at, sh, ell, line, addR, blobShadow, PC, INK, glowDot, glowList } = X;
+  const T = (path, c, lw = 3) => { sh(path, mix(c, '#1c1630', 0.45), c, mix(c, '#ffffff', 0.32), 4, 12); strokeP(ctx, path, INK, lw); };
+  const eye = (x, y, r = 5) => { ell(x, y, r, r * 1.3, INK); ell(x - r * 0.35, y - r * 0.5, r * 0.4, r * 0.4, '#ffffff'); };
+  const tri = (pts, c) => T(polyP(pts), c);
+  // ---- heads, centred on (0, 0), about 64 units wide; used by the bodies and the HUD portraits ----
+  const HEAD = {
+    fox(o = {}) {
+      tri([[-30, -4], [-36, -44], [-8, -22]], '#ff7a2e'); tri([[30, -4], [36, -44], [8, -22]], '#ff7a2e');
+      ell(-27, -24, 5, 9, '#5a2a20', -0.3); ell(27, -24, 5, 9, '#5a2a20', 0.3);
+      T(ellP(0, 0, 32, 27), '#ff7a2e');
+      fillP(ctx, P(p => { p.moveTo(-26, 6); p.quadraticCurveTo(0, -4, 26, 6); p.quadraticCurveTo(14, 26, 0, 26); p.quadraticCurveTo(-14, 26, -26, 6); }), '#fff0dc');
+      eye(-11, -2); eye(11, -2); ell(0, 8, 5, 3.5, INK); line([[-6, 16], [0, 14], [6, 16]], INK, 2);
+      // hard hat in her player colour, white stripe, a little lamp
+      const hat = P(p => { p.ellipse(0, -16, 29, 22, 0, Math.PI, 0); p.closePath(); });
+      T(hat, PC.fox.c); line([[0, -37], [0, -17]], '#fff4e8', 5);
+      T(ellP(0, -16, 38, 7), PC.fox.d, 2.5); T(ellP(0, -30, 6, 5), '#ffe27a', 2);
+    },
+    frog() {
+      T(ellP(-17, -20, 14, 13), '#5cc45a'); T(ellP(17, -20, 14, 13), '#5cc45a');
+      T(ellP(0, 0, 37, 24), '#5cc45a');
+      ell(0, 10, 26, 10, '#b8ea8a');
+      line([[-16, 8], [0, 14], [16, 8]], INK, 2.5);
+      // goggles worn over the eyes: blue strap, brass rims, tinted glass
+      line([[-36, -18], [36, -18]], PC.frog.d, 6);
+      for (const s of [-1, 1]) { ell(s * 17, -20, 10, 10, rgba('#cfe8ff', 0.95)); eye(s * 17, -19, 4.5);
+        ell(s * 17 - 4, -24, 3, 2, rgba('#ffffff', 0.9)); strokeP(ctx, ellP(s * 17, -20, 11, 11), '#c88a3a', 5); strokeP(ctx, ellP(s * 17, -20, 13.5, 13.5), INK, 2); }
+      ell(-26, 2, 5, 3, rgba('#ff8fa0', 0.6)); ell(26, 2, 5, 3, rgba('#ff8fa0', 0.6));
+    },
+    mole(o = {}) {
+      T(ellP(0, 0, 32, 29), '#8a6a5a');
+      ell(-24, -20, 6, 5, '#6a4e42'); ell(24, -20, 6, 5, '#6a4e42');
+      if (o.dazed) { for (const s of [-1, 1]) { ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath();
+        for (let t = 0; t < 12; t++) { const a = t * 0.9, rr = 0.6 * t; ctx.lineTo(s * 12 + Math.cos(a) * rr, -6 + Math.sin(a) * rr); } ctx.stroke(); ctx.restore(); } }
+      else { line([[-16, -6], [-8, -6]], INK, 3); line([[8, -6], [16, -6]], INK, 3); }
+      ell(-20, 6, 5, 3, rgba('#ff9fb0', 0.55)); ell(20, 6, 5, 3, rgba('#ff9fb0', 0.55));
+      // the drill nose: a yellow collar and a silver cone with a spiral groove
+      T(ellP(0, 4, 12, 7), PC.mole.c, 2.5);
+      const cone = polyP([[-10, 6], [10, 6], [0, 34]]); T(cone, '#c8ccd8', 2.5);
+      for (const y of [12, 19, 26]) { const w = (34 - y) / 28 * 10; line([[-w, y - 2], [w, y + 2]], '#6a6e80', 2); }
+    },
+    cat() {
+      tri([[-28, -6], [-28, -44], [-6, -24]], '#d8d2e6'); tri([[28, -6], [28, -44], [6, -24]], '#d8d2e6');
+      ell(-24, -22, 4, 8, '#ff9fb8'); ell(24, -22, 4, 8, '#ff9fb8');
+      T(ellP(0, 0, 31, 26), '#d8d2e6');
+      for (const x of [-7, 0, 7]) line([[x, -25], [x * 0.8, -16]], '#8a80a0', 3);
+      eye(-11, -1); eye(11, -1); fillP(ctx, polyP([[-4, 7], [4, 7], [0, 11]]), '#ff7aa0');
+      line([[0, 11], [-5, 15]], INK, 1.8); line([[0, 11], [5, 15]], INK, 1.8);
+      for (const s of [-1, 1]) { line([[s * 14, 9], [s * 34, 5]], INK, 1.4); line([[s * 14, 12], [s * 34, 14]], INK, 1.4); }
+      // courier cap in her player colour
+      const cap = P(p => { p.ellipse(0, -18, 24, 13, 0, Math.PI, 0); p.closePath(); }); T(cap, PC.cat.c); T(ellP(14, -18, 16, 5, 0.1), PC.cat.d, 2);
+    },
+  };
+  X.HEAD = HEAD;
+  // ---- a toy body: legs, torso, arms, head. Coordinates in local units, feet on y = 0 ----
+  const body = (o) => {
+    const c = o.col, tr = o.trousers || mix(c.d, '#2a2236', 0.35);
+    ctx.save(); ctx.rotate(o.lean || 0);
+    if (o.back) o.back();
+    for (const [hx, fx, fy] of o.legs) { T(capP(hx, -40, fx, fy - 6, 9, 8), tr, 2.5); T(ellP(fx + (o.toe || 4) * Math.sign(fx - hx || 1), fy - 4, 12, 7), '#3a3048', 2.5); }
+    const torso = rrP(-24, -80, 48, 46, 18); T(torso, c.c);
+    line([[-14, -44], [14, -44]], c.d, 4);
+    if (o.chest) o.chest();
+    for (const [sx, ex, ey] of o.arms) { T(capP(sx, -70, ex, ey, 7.5, 7), c.c, 2.5); T(ellP(ex, ey, 9, 9), o.skin, 2.5); }
+    ctx.save(); ctx.translate(o.headX || 0, -104); ctx.rotate(o.headTilt || 0); HEAD[o.who](o); ctx.restore();
+    if (o.front) o.front();
+    ctx.restore();
+  };
+  const SC = 1.25; // characters are chunky: about 1.6 tiles tall from feet to hat
+  // row: the paint-order row (default: where he stands); a later row draws him over a blast that runs past him
+  const place = (x, z, fn, flip = false, row = z) => { blobShadow(x, z, 0.28, 1.2); addR(row, 50 + (z % 1) * 20, () => at(x, z, () => { ctx.scale(flip ? -SC : SC, SC); fn(); })); };
+
+  // RUSK the fox (red) just dropped her bomb: arm still out over it, little "plop" arcs
+  place(8.32, 8.4, () => body({ who: 'fox', col: PC.fox, skin: '#ff7a2e', legs: [[-9, -14, 0], [9, 12, 0]], arms: [[-20, -34, -46], [20, 38, -58]], headTilt: -0.08,
+    chest: () => { ctx.fillStyle = '#ffe27a'; ctx.fillRect(-20, -62, 40, 6); },
+    back: () => { T(P(p => { p.moveTo(-18, -44); p.quadraticCurveTo(-60, -40, -58, -78); p.quadraticCurveTo(-40, -56, -16, -60); p.closePath(); }), '#ff7a2e', 2.5); ell(-56, -74, 6, 6, '#fff0dc'); } }), true);
+  // PEBBLE the frog (blue) kicks his bomb: one leg straight out, speed streaks in front of the sliding bomb
+  place(6.05, 4.42, () => body({ who: 'frog', col: PC.frog, skin: '#5cc45a', legs: [[-8, -16, 0], [10, 44, -22]], toe: 8, lean: -0.12, arms: [[-20, -46, -82], [20, 30, -88]],
+    chest: () => { for (const s of [-1, 1]) T(rrP(s * 12 - 4, -80, 8, 22, 3), PC.frog.d, 2); ell(-8, -50, 3, 3, '#ffe27a'); ell(8, -50, 3, 3, '#ffe27a'); } }));
+  addR(4.5, 45, () => at(6.7, 4.5, () => { for (const [y, w] of [[-30, 60], [-46, 44], [-14, 36]]) line([[10, y], [10 + w, y]], rgba('#ffffff', 0.8), 4); }));
+  // MIMI the cat (purple) runs from the blast, looking back, scarf flying
+  addR(2.5, 45, () => at(4.5, 2.5, () => { for (const [y, w] of [[-60, 50], [-90, 36], [-30, 40]]) line([[30, y], [30 + w, y]], rgba('#ffffff', 0.75), 4); }));
+  place(3.75, 2.5, () => body({ who: 'cat', col: PC.cat, skin: '#d8d2e6', legs: [[-8, -34, -8], [8, 22, 0]], lean: 0.2, headTilt: 0.15, headX: 4, arms: [[-20, 6, -40], [20, -26, -96]],
+    back: () => { T(P(p => { p.moveTo(10, -80); p.bezierCurveTo(40, -96, 50, -70, 84, -84); p.lineTo(80, -66); p.bezierCurveTo(54, -58, 36, -76, 14, -66); p.closePath(); }), PC.cat.c, 2.5);
+      T(rrP(16, -70, 26, 24, 6), '#c89a5a', 2.5); },
+    front: () => { T(rrP(-22, -86, 44, 12, 6), PC.cat.l, 2.5); ell(-38, -132, 4, 7, rgba('#9ad8ff', 0.95)); } }), true);
+  // DUGG the mole (yellow) is caught: sooty, wobbling, stars circling his head. No hurt, just dazed.
+  place(4.5, 4.55, () => {
+    ctx.save(); ctx.rotate(0.12);
+    for (const s of [-1, 1]) T(ellP(s * 16, -4, 13, 7), '#3a3048', 2.5);
+    const ball = ellP(0, -52, 38, 46); T(ball, '#8a6a5a');
+    ctx.save(); ctx.clip(ball); T(rrP(-40, -46, 80, 50, 0), PC.mole.c, 0); line([[-40, -46], [40, -46]], INK, 3); ctx.restore(); strokeP(ctx, ball, INK, 3);
+    for (const s of [-1, 1]) { T(rrP(s * 14 - 4, -60, 8, 18, 3), PC.mole.d, 2); }
+    for (const s of [-1, 1]) T(ellP(s * 40, -70, 10, 8, s * 0.6), '#c8a090', 2.5);
+    ctx.save(); ctx.translate(0, -78); HEAD.mole({ dazed: true }); ctx.restore();
+    for (const [x, y, r] of [[-20, -30, 9], [18, -86, 7], [-26, -96, 6], [24, -40, 8]]) ell(x, y, r, r * 0.7, rgba('#2a2236', 0.35));
+    // a ring of three stars over his head
+    strokeP(ctx, ellP(0, -122, 34, 9), rgba('#fff4c0', 0.7), 2.5);
+    for (const [a, s] of [[0.4, 11], [2.5, 9], [4.4, 10]]) { const sx = Math.cos(a) * 34, sy = -122 + Math.sin(a) * 9; fillP(ctx, polyP(star(sx, sy, s, s * 0.45)), '#ffe25a'); strokeP(ctx, polyP(star(sx, sy, s, s * 0.45)), INK, 2); }
+    ctx.restore();
+  }, false, 6.9);
+  // ---- power-ups popping out of broken crates ----
+  const ICON = {
+    bomb: () => { T(ellP(0, 4, 13, 13), '#2c2a4a', 2); T(rrP(-5, -14, 10, 7, 2), '#c8743a', 2); line([[-1, 10], [3, 0], [6, 8]], '#ffe27a', 2.5); },
+    blast: () => { for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) line([[0, 0], [dx * 17, dy * 17]], '#fff6d0', 8); fillP(ctx, polyP(star(0, 0, 11, 6, 8)), '#ff9a30'); },
+    speed: () => { fillP(ctx, polyP([[4, -18], [-10, 3], [0, 3], [-4, 18], [11, -4], [1, -4]]), '#fff6d0'); strokeP(ctx, polyP([[4, -18], [-10, 3], [0, 3], [-4, 18], [11, -4], [1, -4]]), INK, 2); },
+    kick: () => { T(P(p => { p.moveTo(-10, -16); p.lineTo(2, -16); p.lineTo(2, 2); p.quadraticCurveTo(16, 2, 16, 12); p.lineTo(-10, 12); p.closePath(); }), '#ff8a3a', 2); line([[-18, 4], [-26, 4]], '#ffffff', 3); },
+  };
+  const pick = (x, z, kind, bg, lift) => { blobShadow(x, z, 0.2, 0.2);
+    addR(z, 70, () => at(x, z, () => {
+      ctx.save(); ctx.translate(0, -lift); ctx.scale(1.25, 1.25);
+      T(rrP(-24, -58, 48, 48, 12), bg); ctx.fillStyle = rgba('#ffffff', 0.25); ctx.fillRect(-18, -54, 36, 6);
+      ctx.save(); ctx.translate(0, -34); ICON[kind](); ctx.restore();
+      for (const [sx, sy, s] of [[-32, -62, 6], [30, -24, 5], [26, -70, 4]]) fillP(ctx, polyP(star(sx, sy, s, s * 0.4)), '#fff6c0');
+      ctx.restore(); }));
+    glowList.push(() => at(x, z, () => glowDot(0, -lift * 1.25 - 42, 70, '#ffe0a0', 0.35))); };
+  pick(10.5, 2.5, 'bomb', '#3f6fd8', 70);   // the crate bursting top-right: +1 bomb jumps out
+  pick(1.5, 6.5, 'blast', '#e04a2a', 60);   // the crate bursting on the left: a longer blast
+  pick(10.5, 8.5, 'speed', '#2fae6a', 8);   // resting on the rubble of an older crate
+  pick(2.5, 4.5, 'kick', '#8a5ad8', 8);
+  await this.finish(ctx);
+  this.hud(ctx);
+};
+// ===== the top HUD: four portraits with wins, the round timer and the sudden-death hint =====
+GENRES['33'].hud = function (ctx) {
+  const { PC, INK, HEAD } = this._ctx;
+  const bar = rrP(24, 10, W - 48, 92, 22); ctx.save(); ctx.shadowColor = rgba('#000000', 0.35); ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; fillP(ctx, bar, rgba('#1c1630', 0.88)); ctx.restore(); strokeP(ctx, bar, rgba('#ffffff', 0.18), 2);
+  const players = [['fox', 2, false], ['frog', 1, false], ['mole', 0, true], ['cat', 1, false]];
+  const slotX = [60, 430, W - 750, W - 380];
+  players.forEach(([who, wins, out], i) => {
+    const col = PC[who], x = slotX[i], y = 18;
+    const fr = rrP(x, y, 76, 76, 16); fillP(ctx, fr, out ? '#4a4458' : col.c); strokeP(ctx, fr, INK, 3);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x + 3, y + 3, 70, 70, 13); ctx.clip(); fillP(ctx, rrP(x, y + 40, 76, 40, 0), rgba('#000000', 0.18));
+    ctx.translate(x + 38, y + 48); ctx.scale(0.95, 0.95); HEAD[who](out ? { dazed: true } : {}); ctx.restore();
+    fillP(ctx, polyP(star(x + 70, y + 8, 14, 6)), col.c); strokeP(ctx, polyP(star(x + 70, y + 8, 14, 6)), INK, 2.5);
+    htext(ctx, col.name, x + 92, y + 34, { size: 28, fill: '#ffffff' });
+    htext(ctx, out ? 'DAZED' : 'P' + (i + 1), x + 92, y + 66, { size: 18, weight: 700, fill: out ? '#ffb0a0' : '#c9c0e0' });
+    for (let k = 0; k < 3; k++) { const p = ellP(x + 170 + k * 34, y + 60, 12, 12); fillP(ctx, p, k < wins ? '#ffd23a' : rgba('#ffffff', 0.12)); strokeP(ctx, p, k < wins ? INK : rgba('#ffffff', 0.35), 2.5);
+      if (k < wins) fillP(ctx, polyP(star(x + 170 + k * 34, y + 60, 7, 3)), '#fff8d8'); }
+  });
+  // round timer in the middle with a little clock, then the sudden-death hint
+  const cx = W / 2; const tb = rrP(cx - 120, 16, 240, 56, 16); fillP(ctx, tb, '#2e2648'); strokeP(ctx, tb, rgba('#ffffff', 0.25), 2);
+  const clk = ellP(cx - 78, 44, 16, 16); fillP(ctx, clk, '#fff4d8'); strokeP(ctx, clk, INK, 3); ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - 78, 44); ctx.lineTo(cx - 78, 34); ctx.moveTo(cx - 78, 44); ctx.lineTo(cx - 70, 48); ctx.stroke(); ctx.restore();
+  htext(ctx, '0:47', cx + 20, 58, { size: 42, fill: '#ffffff', align: 'center' });
+  const hint = rrP(cx - 200, 76, 400, 24, 12); fillP(ctx, hint, '#ff5a3a');
+  htext(ctx, 'SUDDEN DEATH IN 0:17  -  WALLS CLOSE IN', cx, 94, { size: 15, weight: 800, fill: '#ffffff', align: 'center' });
+};
 GENRES['33'].finish = async function (ctx) {
   const { rows, shL, aoL, glowList } = this._ctx;
   ctx.save(); ctx.globalAlpha = 0.5; ctx.filter = 'blur(10px)'; ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(aoL, 0, 0); ctx.restore();

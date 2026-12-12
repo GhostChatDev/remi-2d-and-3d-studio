@@ -8,8 +8,8 @@ This project turns Ghost Code into a small 2D game studio. You make ONE Ghost Co
 |---|---|---|
 | PROJECT-INSTRUCTIONS.md | Paste it into the project's Instructions box. The rules for every session. | Every session |
 | 01-GAME-BRIEF-TEMPLATE.md | The form you fill for each new game. | Step 0, and whenever it is unsure |
-| 02-GENRES.md | 28 genres: what makes each one fun, the numbers, the traps. | Step 0 and step 2 to 5 |
-| 03-ART-STYLES.md | 20 art styles, sizes, palettes, picture prompts. | Step 7 and every art step |
+| 02-GENRES.md | 33 genres: what makes each one fun, the numbers, the traps. | Step 0 and step 2 to 5 |
+| 03-ART-STYLES.md | 28 art styles, sizes, palettes, picture prompts. | Step 7 and every art step |
 | 04-FEEL-AND-MOTION.md | Game feel: jump, run, hits, camera, juice, with numbers. | Step 2, 3, 8, 13 |
 | 05-SOUND.md | Sound effects, music, mixing, buses. | Step 9 |
 | 06-STORY-AND-WORLD.md | Story shapes, characters, world bible, cutscenes. | Step 0, 12 |
@@ -24,12 +24,13 @@ This project turns Ghost Code into a small 2D game studio. You make ONE Ghost Co
 | 15-ACCESSIBILITY.md | Remapping, hold or toggle, colour-blind cues, subtitles, flashes, assists, one-handed play, a checklist. | Step 10, 13 |
 | 16-STORE-PAGE-AND-TRAILER.md | Store pictures, trailer shot list, description, tags, press kit, demo, wishlists, price, community, launch week. | Step 16 (and the store page early, after step 6) |
 | 17-GAME-IDEAS.md | 30 small original game pitches, each with a genre, an art style and one special mechanic. | Step 0, when picking an idea |
-| 18-GAME-RECIPES.md | 4 full recipes for a kind of game (gothic castle metroidvania, roguevania action, painted combo action RPG, side-view tactics shooter): mechanics, numbers, art, sound, build order and a ready prompt. | Step 0, when you want that kind of game; step 7 for its art |
+| 18-GAME-RECIPES.md | 6 full recipes for a kind of game (gothic castle metroidvania, roguevania action, painted combo action RPG, side-view tactics shooter, arcade commando run-and-gun, 2.5D arena bomber party game): mechanics, numbers, art, sound, build order and a ready prompt. | Step 0, when you want that kind of game; step 7 for its art |
+| 19-CHARACTER-AND-ANIMATION-SHEETS.md | Character sheets, turnarounds, pose and animation sheets, with picture examples. | Step 7 and 8, and every character batch (12) |
 
 ## Setup, once (about 10 minutes)
 1. In Ghost Code, make a new project. Name it "2D Game Studio".
 2. Open PROJECT-INSTRUCTIONS.md, copy everything, paste it into the project's Instructions box.
-3. Add files 00 to 18 to the project as project files.
+3. Add files 00 to 19 to the project as project files.
 4. Pick the agent you build games with (a game agent, like Ghost Gamer, gets the game tools: game_kit, playtest, make_image).
 
 ## Make a game (every game)

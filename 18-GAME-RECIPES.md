@@ -1,6 +1,6 @@
 # Game recipes
 
-Four complete plans for making **our own** game with a much-loved kind of look, feel and mechanics. A recipe is a genre (02) + an art style (03) + feel numbers (04) + a build order (07), already picked to fit together. Start from one, change it, make it yours.
+Six complete plans for making **our own** game with a much-loved kind of look, feel and mechanics. A recipe is a genre (02) + an art style (03) + feel numbers (04) + a build order (07), already picked to fit together. Start from one, change it, make it yours.
 
 **Vibe only, again:** each recipe names real games to play for the pace and the feeling. Nothing from them goes into our game: no names, characters, maps, enemies, weapons, story, music, sounds, menus or art. Every name in this file (heroes, places, items) was made up for this handbook and has **not** been searched: run the search test before you use one (10 section 1, 06 section 9).
 
@@ -12,7 +12,7 @@ Four complete plans for making **our own** game with a much-loved kind of look, 
 1. Read the feeling, the special mechanics and the **small first version**. Your first game with a recipe is the small version, never the full game.
 2. Copy the recipe's **Ready prompt** into a new session. It is step 0 of 07 with the recipe filled in.
 3. Follow 07 step by step as usual. The recipe's **build order** says what each step adds for this kind of game.
-4. All four are "medium" or "hard" genres in 02. If this is your very first game, make an easier genre first, or cut the small version even more.
+4. All six are "medium" or "hard" genres in 02. If this is your very first game, make an easier genre first, or cut the small version even more.
 
 | Recipe | Genre (02) | Art style (03) | Hardness | Small first version |
 |---|---|---|---|---|
@@ -20,6 +20,8 @@ Four complete plans for making **our own** game with a much-loved kind of look, 
 | 02 Roguevania action | 3 Action roguelite + 2 | 22 or 11 | hard | 4 biomes, 25 room pieces, 1 boss, a 20-min run |
 | 03 Painted combo action RPG | 5 Beat-'em-up combat + 2 | 23 or 9 | hard | a hub + 2 areas, 6 side quests, 2-3 h |
 | 04 Side-view tactics shooter | 28 Side-view tactics shooter | 24 or 4 | medium | 12 missions, 4 crew, 30 room pieces, 3-4 h |
+| 05 Arcade commando run-and-gun | 4 Run-and-gun + 2-player co-op | 2 or 5 | medium | 1 stage + boss, 1 vehicle, 3 weapon letters, 6-8 min |
+| 06 2.5D arena bomber party game | 33 Arena bomber + 27 party rules | 27 or 11 | medium | 1 arena, 3 layouts, 4 characters, 5 power-ups, 2-4 players + CPUs |
 
 ---
 
@@ -339,6 +341,174 @@ Start from recipe 04 (Side-view tactics shooter) in 18-GAME-RECIPES. My changes:
 
 ---
 
+## Recipe 05. Arcade commando run-and-gun
+![Arcade commando run-and-gun](design/genres/04-run-and-gun-arcade-pixel.png)
+
+- **Vibe only:** Metal Slug, Contra. Play them for the busy, funny chaos and the "just made it" feeling. Copy nothing: no heroes, enemy designs, vehicles, weapon letters, HUD words or stage layouts.
+- **Genre:** 4 Run-and-gun in 02, with 2-player co-op. **Art style:** 2 32-bit pixel (here at the chunky 384x216 size), or 5 90s cartoon, thick outlines.
+- **Our example (rename freely):** *Mossjaw Rumble*. Two retired jungle surveyors, Rook (a stocky man with a heavy gun and a lucky orange bandana) and Sunny (a quick-grinning mechanic with goggles), take back a ruined valley from the Mudcap Legion, a cartoon army in purple fatigues and pot helmets. Their ride: Hopper-07, a squat walker on two chicken legs.
+- **The feeling:** "Everything explodes, the grunts panic, my friend jumped into the walker, and I'm laughing while I dodge. One hit and I'm down, but I'm back in two seconds."
+
+### What makes it special
+1. **One hit, short blink.** Any enemy bullet or touch costs a life. You drop back in on the spot (no checkpoint walk) and blink for 2 s, untouchable. Deaths are quick, funny and never a long wait.
+2. **Weapon letters with limited ammo.** Crates and hostages drop a capsule with a letter. Ours: **R** Rail (a piercing beam), **B** Bouncer (balls that bounce 3 times), **T** Twin (two streams, up-forward and down-forward), **G** Gale (a short wind cone that pushes enemies back). The HUD shows the ammo; at 0 you are back to the pistol, which has infinite ammo (the ∞ sign).
+3. **Grenades in an arc.** A separate button throws a grenade in a fixed, readable arc. It's the answer to enemies behind sandbags and on higher ledges. The count is shown by "NADE" in the HUD.
+4. **The knife up close.** Press fire with an enemy within reach and the hero swings a knife instead of shooting: a fast, safe kill that rewards being brave.
+5. **Vehicles you can ride, with their own health.** Jump into the parked walker: a cannon, more health and a big body. It has its own HP bar ("RIDE" in the HUD). When it is about to break it blinks, you jump out (eject), and it explodes and hits the enemies around it. You walk on, still alive.
+6. **Hostages who give you things.** Tied-up captives wait along the stage. Shoot the rope or walk up to them: they cheer, wave and drop a weapon letter, grenades or a bonus. A count at the stage end pays points for each one saved.
+7. **Bosses that break in parts.** A boss is a machine made of parts, each with its own health: the cannon, the legs, the core. Break the cannon and its attack is gone; break the legs and it drops lower. Players can see their progress without a single health bar.
+8. **2-player drop-in co-op.** Player 2 presses a button at any time and falls in from the top with 3 lives. The camera follows both; nobody is pushed off the screen. "COINS" counts the continues the two players share.
+
+### The numbers (starting targets)
+- **Movement:** run 4.5-5 T/s (slower than a platformer hero: you shoot while you move), full speed in 0.05 s; jump 2.5-3 T, apex 0.35 s, fall gravity 1.6x; no double jump; crouch (shoots lower, hitbox 60% height). Aim: forward and up on the ground, down too in the air (diagonals as an option).
+- **Hitboxes:** the player's hurtbox is 40-50% of the sprite (02 section 4), centered on the chest; enemies' hurtboxes are the full body.
+- **Bullets:** yours 12-15 T/s, pistol 6-8 shots/s on tap; enemy bullets 3-5 T/s, round, bright, with a dark outline; at most 6-10 enemy bullets on screen. An enemy shows its muzzle flash 0.3 s before it shoots.
+- **Weapon letters:** R Rail 30-40 shots, pierces everything in a line, 3 shots/s; B Bouncer 60 shots, 6 shots/s; T Twin 150 shots, 10 shots/s; G Gale 80 shots, range 3 T, pushes enemies back 2 T. A new letter refills the same weapon. Losing a life drops you back to the pistol.
+- **Grenades:** 10 at the start, at most 2 in the air per player; thrown at 6 T/s forward and 7 T/s up, so on flat ground they land 4-5 T ahead; they burst on contact, blast radius 1.5 T, 5x pistol damage.
+- **Knife:** works when an enemy is within 1.2 T; 3 frames startup, 4 active; kills a basic grunt in one hit, 3x pistol damage on bosses.
+- **Lives and respawn:** 3 lives per coin; blink 2.0 s at 8 blinks/s; continue countdown 9 s; a section timer of 60 s that only matters if it reaches 0 (you lose a life; turned off on easy). Extra life at 50,000 and 150,000 points.
+- **Vehicle:** walker 100 HP; an enemy bullet does 5, a shell 20; cannon 1 shot per 0.6 s at 8 T/s; eject = jump + grenade; at 25% HP it blinks for a 2 s warning; its wreck explodes with a 2 T radius; the rider gets 1 s of i-frames after ejecting. No vehicle in boss rooms (or the boss gets easy).
+- **Enemies:** basic grunts 1 hp (one pistol shot), shield grunts 6, turrets 30, light tanks 60-80; at most 8-12 enemies on screen. Every grunt has a 0.4-0.6 s reaction (notice, panic, leap) before it acts: it is the joke and the player's warning at the same time.
+- **Hostages and score:** 2-4 hostages per stage; drops: a weapon letter 40%, +5 grenades 25%, a bonus item 35%. Score: grunt 100, grunt hit by a grenade 500, hostage 1,000, a boss part 2,000, a stage clear 10,000.
+- **Bosses:** 3-4 parts (for example cannon 60 hp, legs 80, core 150; the core can only be hit when one other part is broken); telegraph 0.5-0.8 s; a fight of 60-120 s; 3 phases as parts break (02 section 4).
+- **Stages:** 5-7 minutes each, 3-4 sections and a boss; a full game 5-6 stages (30-45 minutes, short and replayable, like an arcade game).
+
+### Art recipe
+- **Size:** 384x216 (5x) like the picture, chunky and readable; or 480x270 (4x) for more room. Tiles 16 px. Heroes 38-44 px tall with big heads and hands (about 2.5-3 heads tall), grunts 30-36 px, the walker about 48x48, bosses 120-200 px.
+- **Palette:** 64-96 colours in total, ramps of 4-6 that shift toward blue-green in the shadows and yellow in the light. Jungle stage: mist greens (`#dfe9cf #9dbb9c`), sandy stone (`#64553c #a8935f #e6d8a4`), leaves (`#28503a #558a44`). Heroes in saturated colours the background never uses (`#3a68c4 #e04a2a #ffb428`); every enemy in one purple family (`#3e2660 #5e3a8a #8660b0`); fire and flashes (`#e0561a #ff9a24 #ffd84a #fff8d0`).
+- **Outline:** 1 px dark outline (`#1b1220`) on everything you play with: heroes, enemies, vehicles, pickups, bullets. None on far layers.
+- **Depth:** far layers lighter, cooler and lower in contrast (mist); the play floor warmer and darker; dark leaves in the front corners. Busy art is fine, as long as the play line stays readable.
+- **Animation:** draw the body in two halves: the upper body (3 aim angles: forward, up, down) on top of the legs (idle, run, jump, crouch). That gives every aim on every move with far fewer frames. Run 8-10, idle 4-6 (breathing), shoot 2-3 (flash on frame 1), grenade throw 4, knife 4-5, death 8-12 (comic: a spin and a flop), at 12-15 fps. Enemy reactions: panic 4, leap 3, blown away 6 (a tumbling spin). Effects at 20-24 fps: muzzle flash 2-3, explosion 10-14, smoke puffs 6-8, shell casings a 4-frame spin.
+- **Effects:** chunky smoke, fire and dust are drawn sprite animations, not smooth particles (particles look too soft next to pixel art). Bullets are 6x1 px bright streaks. Hit flash: white for 2 frames. Screen shake 2-3 px (base pixels) only for big blasts. Enemies never bleed: they yelp, spin and fly off the screen.
+- **Light in Godot:** paint most light into the art (that is the arcade look). Add a `PointLight2D` (Add blend) on the muzzle for 2 frames and a big orange one on explosions that fades in 0.3 s. `Parallax2D` layers: mist sky (0.05), far towers (0.15), trees (0.4), ruin wall (0.7), the play layer (1.0), front leaves (1.3).
+- **Shaders:** hit flash, and a **palette swap**: the same grunt frames in new colours for officers and elite grunts (cheap content).
+
+### Sound recipe
+- Music: loud, brassy, funky band rock of our own: snare rolls, slap bass, brass stabs, one 1.5-2.5 minute loop per stage, a boss track, short jingles (stage clear 4 s, hostage saved 1 s).
+- Effects: short, chunky and bass-heavy: pistol pop, a rattling heavy gun, a rail zap, a grenade "thunk" plus a boom with falling debris, shell casings tinkling on stone, the walker's hiss-clunk steps. Grunts yelp in invented gibberish (record your own). A voice calls each weapon letter as you pick it up ("RAIL!"), recorded by you.
+- Mix: at most 3 explosions playing at once; the music ducks 2-3 dB during heavy fire; your own gun is louder than enemy guns so you always hear yourself.
+
+### Small first version
+1 jungle stage of 6-8 minutes in 3 sections, 1 boss with 3 parts, 2 heroes (2-player drop-in on one keyboard or two pads), the pistol + 3 weapon letters, grenades and the knife, 1 vehicle (the walker), 4 enemy types, 3 hostages, score, lives, coins and the section timer.
+
+### Build order (steps in 07)
+- **0:** the brief, stage 1 drawn as a strip on paper (sections, hostages and what each drops, where the walker is parked, the boss and its parts), the weapon table.
+- **1:** the skeleton at 384x216 with pixel settings; autoloads `Game` (score, lives, coins, which players have joined) and a bullet `Pool`.
+- **2:** run, jump, crouch, aim up and down; one-hit death and the respawn blink (headless test: a hit during the blink does nothing; the blink lasts 2 s).
+- **3:** the weapons, split in parts: 3a the pistol with pooled bullets and the weapon letters with ammo (test: at 0 ammo you are back on the pistol); 3b the grenade arc and the knife (tests: a grenade lands 4-5 T ahead on flat ground; the knife only swings within 1.2 T).
+- **4:** one grunt (notice, panic, shoot with a 0.3 s flash) and one turret; points as a Resource table.
+- **5:** 5a section 1 in graybox with camera locks and one hostage that drops a capsule; 5b 2-player drop-in (a second input device, a camera that follows both and never pushes a player off; test: player 2 joins mid-section with 3 lives). **6:** playtest: does dying feel fair and fast?
+- **7:** style lock: palette, the hero sheet, the jungle `Parallax2D`. **8:** animation with the upper/lower body split. **9:** sound.
+- **10:** menus, the coin and continue screen, the HUD (score, lives, GUN with ammo or ∞, NADE, the big timer, P2). **11:** saves (high scores and settings; arcade runs restart from the stage).
+- **12:** content batches: the walker alone (HP, eject, explosion; test: ejecting gives 1 s of i-frames), each enemy type, the boss alone (parts as child nodes with their own HP; test: breaking the cannon removes its attack), then stages 2+. **13-16** as usual (step 14: the bullet pool on phones; phone controls: a stick, 3 buttons and an auto-fire option).
+
+### Common mistakes
+- Enemy bullets lost in busy art: one bright colour, a dark outline, slower than yours.
+- One-hit deaths from shots you never saw: enemies only shoot while on screen, always after a 0.3 s flash.
+- No blink after respawn: players die twice in a row and quit.
+- A vehicle so strong that the stage plays itself: its HP drains, and it stays out of boss rooms.
+- Weapon letters with endless ammo: the pistol becomes useless and pickups stop mattering.
+- A co-op camera that drags player 2 off the screen, or scrolls while one player is stuck at the left edge.
+- So much smoke, shake and flashing that nobody can see the bullets.
+- A look too close to the classics: the same HUD words, the same weapon letters with the same meaning, the same tank shape. Make the words, the letters and the vehicles your own.
+
+### Ready prompt (step 0)
+```
+Build it: step 0 for a new game, {GAME}, in {REPO}.
+Start from recipe 05 (Arcade commando run-and-gun) in 18-GAME-RECIPES. My changes: {e.g. "a frozen harbour instead of a jungle", "the heroes are two retired postal pilots"}.
+1. Turn it into a full brief with 01-GAME-BRIEF-TEMPLATE: genre 4 in 02 with 2-player drop-in co-op, art style {2 / 5} from 03. Scope = the recipe's small first version (1 stage of 6-8 minutes, 1 boss with 3 parts, 1 vehicle, 3 weapon letters, 4 enemy types, 3 hostages). Verbs at the start: run and jump, shoot (aim up and down), grenade, knife.
+2. Write our own names for the two heroes, the enemy army, the vehicle, the weapon letters and the HUD words. Search test every name (10). Nothing from the vibe-only games: no HUD words, weapon letters or vehicle shapes from them.
+3. Draw stage 1 as a strip in GAME-BRIEF.md: the sections, where each hostage waits and what it drops, where the vehicle is parked, the boss and its parts.
+4. In BUILD-LOG.md, write the recipe's starting numbers (movement, bullets, ammo, grenade arc, vehicle HP, respawn blink) and the riskiest part (2-player drop-in with one camera) with how step 5b tests it.
+5. Then do the rest of step 0 from 07 (GAME-BRIEF.md, WORLD.md, BUILD-LOG.md). No code in this step.
+```
+
+---
+
+## Recipe 06. 2.5D arena bomber party game
+![2.5D arena bomber party game](design/genres/33-arena-bomber-2-5d.png)
+
+- **Vibe only:** Bomberman (the classic 4-player battle mode). Play it for the shouting, the near misses and the chain reactions. Copy nothing: no characters, helmets, bomb look, logos, title words, HUD layout or arena layouts.
+- **Genre:** 33 Arena bomber in 02, with the co-op party game rules from 27 (joining, colours, markers). **Art style:** 27 Stylized 3D top-down, or 11 Pre-rendered 3D sprites.
+- **Our example (rename freely):** *Fusebox Pier*. Once a year the tinkers of Lantern Wharf settle their quarrels on the festival pier with spark-bulbs: glass bulbs with a copper cap and a core that glows in the owner's colour. Four regulars: Rusk (a fox kid in a hard hat, red), Pebble (a frog mechanic with goggles, blue), Dugg (a round mole with a drill nose, yellow) and Mimi (a cat courier with a long scarf, purple).
+- **The feeling:** "I kicked my bulb down the lane, it slid into Pebble's, and the whole row went off. Three of us screamed. Mimi was hiding in the one safe corner and won. Again!"
+
+### What makes it special
+1. **Flat rules, toy-box look.** Everything happens on a 2D grid, so it plays crisp and fair, but the world is drawn as chunky 3D toys under a fixed, tilted camera: lit tops, dark fronts, soft shadows. Easy to read, nice to look at on a TV.
+2. **The + blast.** A bulb blows after a fixed fuse; its blast runs along the row and the column, stops at the first solid block and breaks the first crate. Players learn to read lines, not circles.
+3. **Chains.** A blast that touches another bulb sets it off at once. One clever bulb can clear half the arena (or end your own round).
+4. **Crates hide power-ups.** Broken crates pop icons: +1 bulb, +1 blast length, speed, **kick** (walk into a bulb to slide it) and **throw** (pick it up and lob it over walls). Every power-up has a cap, so a round never becomes one-sided.
+5. **Four players, one screen.** 2-4 players on pads (or two on one keyboard), each with a strong colour and a shape marker; CPU players fill the empty seats.
+6. **Sudden death.** In the last part of a round the pier's edge fills in with falling cargo crates, spiralling inward, so every round ends on time.
+7. **Caught, not hurt.** A player in a blast is dazed (stars spin, the character flops), then pops out of the round. No gore, no blood: a party game for everyone.
+8. **Our own twist (optional): the tide.** On the pier stage the tide comes in once per round and floods 2-3 lanes for 10 s; a bulb in water fizzles out. It changes the safe lines mid-round.
+
+### The numbers (starting targets)
+- **Arena:** 13x11 cells inside a rim wall; a solid post on every second cell; 60-70% of the free cells are crates; the 3 cells around each start corner always empty.
+- **Movement:** walk 4 cells/s, +0.5 per speed power-up, cap 6.5; corner assist within 35% of a cell; turning is instant (no acceleration on a grid game).
+- **Bulbs:** fuse 2.75 s; blast shown 0.5 s; start with 1 bulb and length 2; caps 8 bulbs, length 8; a chain sets the next bulb off in 0.05 s (just enough to see the chain run).
+- **Power-ups:** 35% of crates hide one: +1 bulb 35%, +1 length 30%, speed 20%, kick 10%, throw 5%; a power-up in a blast is destroyed; a caught player drops half their power-ups back on the board.
+- **Kick and throw:** a kicked bulb slides 7 cells/s until it hits something; a thrown bulb flies 3 cells in 0.4 s, over walls and players, and bounces on if it lands on a solid cell.
+- **Rounds:** 2 minutes; sudden death at 0:45 left, one rim cell filled every 0.35 s; first to 3 wins; the next round starts 3 s after the results.
+- **CPU players:** 3 levels; they rebuild their danger map every step and never stay in a cell that burns within their escape time + 0.3 s; the easy CPU reacts 0.4 s late and drops fewer bulbs.
+
+### How it is built in Godot
+- **The rules are 2D:** a `Board` script holds the grid (`Dictionary` keyed by `Vector2i`: post, crate, bulb, fire, power-up). Players move in code along the grid lines, with corner assist; **no physics bodies for movement**. The same code runs headless for tests ("a length-2 blast stops at the first crate"; "a chain of 3 bulbs all blow in the same step"; "a kicked bulb stops in front of a post").
+- **The look is 3D:** a `Node3D` scene with a `GridMap` (a `MeshLibrary` with floor, post, crate and rim meshes) and a fixed `Camera3D` at about 60 degrees. Cell to world is `Vector3(cell.x, 0, cell.y)`. Players, bulbs and power-ups are small scenes of `MeshInstance3D` parts (a toon look with a few lit bands from a `ShaderMaterial`, or plain `StandardMaterial3D`) with an `AnimationPlayer` for walk, drop, kick, caught and win. A `DirectionalLight3D` with shadows gives the toy feel.
+- **Bulbs:** each bulb is a node with a `Timer`; when it blows, the board walks the 4 directions cell by cell, queues every bulb it touches and sets them off in one pass. Fire cells are a short-lived set the board checks every physics step.
+- **Players and pads:** a join screen; when a pad presses Start, add actions with `InputMap.add_action()` and `InputMap.action_add_event()` for that device id, so `p2_bulb` only answers pad 2.
+- **CPU:** the danger map is a grid of "time until this cell burns" from every ticking bulb (chains included); `AStarGrid2D` finds the path to the nearest safe cell or to a crate worth breaking.
+- **Cheaper path:** pre-render the 3D models to sprite frames (style 11 or 22) and draw them in a `TileMapLayer` with Y-sort: the same rules, a 2D scene.
+
+### Art recipe
+- **Camera and size:** 1920x1080; the whole arena on screen at once, never scrolling; a fixed camera tilted 55-65 degrees so the fronts of blocks and characters show. Cells about 72-80 px wide on screen.
+- **Characters:** chunky toys, about 1.2 cells tall, big heads (2 heads tall), each in **one strong player colour** on the body and a shape marker over the head (red star, blue star, yellow star, purple star, plus P1-P4 under them). Silhouettes differ: a hard hat and pointy ears, goggles and a wide mouth, a drill nose and a round body, a long scarf and a tail.
+- **Palette:** a warm wooden pier (`#c9935a #8a5a34`), sea-green posts (`#3f8f84`), cream crates with copper bands (`#f0dcae #b4672e`), an ink outline colour (`#2a2236`). Player colours (`#ff4a3d #2f8cff #ffc928 #b45cff`) never appear in the arena itself, so players always stand out.
+- **Blasts:** a bright yellow-white core with an orange edge, exactly one cell wide; the fire lies flat on the floor along the cells it hits so its shape matches the rule.
+- **Light:** one warm key light from the top-left, a cool fill, soft contact shadows under everything; lantern strings around the rim for the festival mood.
+- **HUD:** a top bar with four portraits in their colours, wins per player as pips, a round timer in the middle and a "SUDDEN DEATH" warning that blinks 10 s before the edge starts to fill. Our own words and layout.
+
+### Sound recipe
+- Music: a bouncy brass-band festival tune of our own (tuba, clarinet, snare), 1.5-2 minutes per loop, faster for sudden death.
+- Effects: the fuse is a rising glassy hum (the last 0.5 s gets louder), the blast a pop-boom with tinkling glass, a crate crack, a bright pickup chime per power-up type, a kick "thock", a dazed boing with tweeting stars. Each character has a short gibberish shout of our own.
+- Mix: blasts that happen in the same step play as one bigger sound (chains don't get deafening); the fuse hum of the bulb closest to the end is loudest.
+
+### Small first version
+1 pier arena with 3 crate layouts, 4 characters, 5 power-ups (bulb, length, speed, kick, throw), versus for 2-4 players plus CPUs (one level), rounds to 3 wins, sudden death, a join screen and results. No stage mode and no online.
+
+### Build order (steps in 07)
+- **0:** the brief, the arena drawn on grid paper, the power-up table and caps.
+- **1:** the skeleton; a 3D main scene with a fixed `Camera3D` and a 2D `Board` script; autoloads `Match` (players, wins) and `Settings`.
+- **2 (movement):** grid movement with corner assist (test: pressing up 0.3 cells past a gap slides the player in).
+- **3 (main action):** drop a bulb, fuse, + blast, crates break, chains (tests: a blast stops at the first crate; 3 chained bulbs blow in one step).
+- **4:** power-ups with caps, kick and throw (tests: length never passes 8; a kicked bulb stops in front of a post).
+- **5:** a whole round with 2 players on one keyboard: caught, last one standing, sudden death, results. **6:** playtest with 4 people: is it loud and fun?
+- **7:** style lock: the 4 characters, colours and markers, the pier. **8:** character animations (walk, drop, kick, caught, win). **9:** sound.
+- **10:** menus, the join screen, the HUD. **11:** saves (settings and controls only).
+- **12:** batches: CPU players with the danger map (test with 1,000 rounds of CPUs alone: no CPU ever walks into a cell that burns), then the other layouts. **13-16** as usual (step 14: phones get a stick, a bulb button and an action button for kick/throw; one player against 3 CPUs).
+
+### Common mistakes
+- Players snagging on block corners: corner assist from day one.
+- A blast drawn wider or longer than the cells it really hits.
+- A fuse that changes length: players must be able to count it.
+- No caps: one player with length 12 and 9 bulbs ends every round.
+- CPUs that walk into their own blast or wait forever in a corner.
+- Player colours that also appear in the arena, or two players in similar colours (also check colour-blind modes, 15).
+- A look too close to the classic: a round white helmet, a ball antenna, a bomb with a lit fuse as a logo. Our bulbs, our critters, our words.
+
+### Ready prompt (step 0)
+```
+Build it: step 0 for a new game, {GAME}, in {REPO}.
+Start from recipe 06 (2.5D arena bomber party game) in 18-GAME-RECIPES. My changes: {e.g. "a snowy market square instead of a pier", "the players are four rival bakers"}.
+1. Turn it into a full brief with 01-GAME-BRIEF-TEMPLATE: genre 33 in 02, art style {27 / 11} from 03. Scope = the recipe's small first version (1 arena with 3 layouts, 4 characters, 5 power-ups, 2-4 players plus CPUs, rounds to 3 wins, sudden death). Verbs at the start: walk, drop a bomb, kick, throw.
+2. Write our own names for the four characters, the bomb, the arena and the power-ups. Search test every name (10). Nothing from the vibe-only game: no helmets, antennae, bomb logo, title words or HUD layout.
+3. Draw the arena on a grid in GAME-BRIEF.md: posts, crates, the 4 start corners, and the sudden-death fill order.
+4. In BUILD-LOG.md, write the recipe's starting numbers (walk speed, fuse, blast length, caps, round time) and the riskiest part (grid movement that snags, and CPUs that walk into blasts) with how steps 2 and 12 test it.
+5. Then do the rest of step 0 from 07 (GAME-BRIEF.md, WORLD.md, BUILD-LOG.md). No code in this step.
+```
+
+---
+
 ## Mix and match
 - **One main loop, one flavor** (the rule from 02). A recipe is already a main genre + one flavor. Add at most one idea from another recipe, never a whole second recipe.
 - **Good swaps:** recipe 01's castle with recipe 03's combos and companion (a painted castle with juggles); recipe 02's generator with recipe 04's rooms (already in 04); recipe 01's loot and drop tables in recipe 02 runs; recipe 03's combo counter in recipe 01's fights.
@@ -347,7 +517,6 @@ Start from recipe 04 (Side-view tactics shooter) in 18-GAME-RECIPES. My changes:
 - **Write the mix in one sentence** in the brief: "recipe 01, but the castle reshuffles its wings each night". If it takes two sentences, it is two games.
 
 ## Which art style from 03 for each recipe
-Styles 21-24 are being added to 03 now. If your copy of 03 doesn't have them yet, use the "Also good" style.
 
 | Recipe | Best fit | Also good | Cheaper start |
 |---|---|---|---|
@@ -355,3 +524,5 @@ Styles 21-24 are being added to 03 now. If your copy of 03 doesn't have them yet
 | 02 Roguevania action | 22 3D-to-pixel | 11 Pre-rendered 3D sprites | 2 32-bit pixel, drawn by hand with fewer frames |
 | 03 Painted combo action RPG | 23 Painted HD action | 9 Painterly, 4 Hand-drawn cartoon HD | 6 Cut-out puppet with painted parts |
 | 04 Side-view tactics shooter | 24 Steampunk cartoon HD | 4 Hand-drawn cartoon HD, 6 Cut-out puppet | 16 Flat geometric (units as clear shapes) |
+| 05 Arcade commando run-and-gun | 2 32-bit pixel | 5 90s cartoon thick outlines, 21 Retro-modern arcade HD | 1 16-bit pixel (smaller sprites, fewer frames) |
+| 06 2.5D arena bomber party game | 27 Stylized 3D top-down | 11 Pre-rendered 3D sprites, 22 3D-to-pixel | 26 Cozy chunky pixel (flat top-down, same grid rules) |
