@@ -410,6 +410,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 
 ## 33. Arena bomber (grid maze bombs)
 ![Arena bomber, 2.5D](design/genres/33-arena-bomber-2-5d.png)
+![Arena bomber, retro 16-bit pixel: stage mode with enemies and an exit hatch](design/genres/33-arena-bomber-retro-pixel.png)
 
 - **Feeling:** "I boxed my friend in with two bombs, ran round the corner, and then my own blast chained into a third bomb and caught me too. Everybody screamed. One more round."
 - **Core loop:** walk the grid, drop a bomb, step out of its lines, the blast breaks crates, grab the power-ups that pop out, trap the others, be the last one standing; next round in a few seconds. Stage mode: clear the enemies, find the exit door under a crate, walk out.
