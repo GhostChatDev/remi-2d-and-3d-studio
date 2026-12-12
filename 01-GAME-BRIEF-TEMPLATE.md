@@ -1,0 +1,139 @@
+# Game brief (template)
+
+Copy this file, fill it in, and paste it with the step 0 prompt. Ghost Code saves the final version as `GAME-BRIEF.md` in the game's repo and reads it at the start of every step.
+
+Short answers are fine. If you don't know, write "help me pick" and Ghost Code will give you 2 or 3 choices.
+
+---
+
+## 1. Basics
+- **Title (working):**
+- **One-line pitch** (one sentence, a 12-year-old gets it):
+  _Example: "A paper-kite mail carrier rides the wind to deliver letters across a storm-swept cliff town."_
+- **Genre** (pick 1, maybe a second flavor, from 02-GENRES.md):
+- **Art style** (pick 1 from 03-ART-STYLES.md):
+- **Camera:** side view / top-down / fixed screen
+- **Mood in 3 words** (for example "cozy, windy, brave"):
+
+## 2. Story seed (06-STORY-AND-WORLD.md)
+- **Who is the hero?** (name, what they want, one flaw):
+- **What is wrong in the world?**
+- **Who or what stands in the way?**
+- **How does it end, in one line?**
+- **How much story?** none / a little (intro + ending) / a lot (dialogue, cutscenes)
+
+## 3. Core loop
+- **30-second loop** (what you do again and again, as verbs): _"run, jump, dodge, grab"_
+- **5-minute loop** (one level, one run, one day): _"finish a level, find the hidden stamp"_
+- **1-hour loop** (what keeps you coming back): _"unlock a new district and a new kite part"_
+- **The loop in one sentence:**
+
+## 4. Player verbs (at most 3 at the start, at most 6 by the end)
+| Verb | What it does | Button (keyboard / controller / touch) |
+|---|---|---|
+| Move | | A/D or arrows / left stick or d-pad / left half of screen |
+| Jump | | Space / A (Cross) / right button |
+| | | |
+
+## 5. Controls per device
+- **Keyboard + mouse:**
+- **Controller** (Xbox / PlayStation / Switch Pro / Steam Deck):
+- **Touch** (phone, which way you hold it: landscape or portrait):
+- **Can it be played with one hand on a phone?** yes / no
+
+## 6. Win, lose, progress
+- **How do you win a level?**
+- **How do you lose?** (and what you lose: never more than 30-60 seconds of play)
+- **What do you unlock or collect?**
+- **How does it get harder?** (one new thing at a time)
+
+## 7. Size and platforms
+- **Scope:** small (1 world, 30-90 min, 3-6 months) / medium (3 worlds, 3-8 hours, 9-18 months)
+- **Target length of one session:** (phones: 3-10 min; PC: 20-60 min)
+- **Platforms:** Steam (Win/Mac/Linux, Steam Deck) / Android / iOS / Web
+- **Languages at launch:** (English first; add others later)
+
+## 8. Money (fair only, see 10-ORIGINALITY-AND-SAFETY.md)
+- **Model:** paid once (premium) / free demo + full unlock / free with cosmetics / free with ads (phones only)
+- **Price idea:**
+- **What can never be bought:** power, wins, random paid boxes. Write it here so it stays true.
+
+## 9. References as feelings, not copies
+Describe what you love about games you know, as a feeling. Never "make it like X".
+- _"The jump feels tight and fair, like the best precision platformers: I always know it was my fault."_
+- _"The town feels quiet and safe between dangerous levels."_
+- Feeling 1:
+- Feeling 2:
+- Feeling 3:
+
+## 10. Must not
+- Things you do NOT want (gore, timers, grinding, ads in the middle of play, text walls...):
+
+## 11. Later (not now)
+- Good ideas parked for after launch:
+
+---
+
+# Filled example: "Updraft Post" (an original game)
+
+## 1. Basics
+- **Title:** Updraft Post
+- **One-line pitch:** A paper-kite mail carrier rides the wind to deliver letters across a storm-swept cliff town.
+- **Genre:** precision platformer, with a light puzzle-platformer flavor (wind currents you can turn on and off).
+- **Art style:** 16-bit pixel art, 320x180 base, warm sunset palette of 24 colors.
+- **Camera:** side view, one screen per room (like rooms in a building), smooth slide between rooms.
+- **Mood:** cozy, windy, brave.
+
+## 2. Story seed
+- **Hero:** Pell, a young paper-kite courier. Wants to prove the old post office still matters. Flaw: refuses help, tries to carry every letter alone.
+- **Wrong in the world:** a storm called the Long Gust has blown the town's letters into the cliffs. People stopped talking to each other.
+- **In the way:** the wind itself, broken bridges, angry gulls, and the Weathervane, a rusty machine that keeps the storm going.
+- **Ending:** Pell lets the townsfolk help, and together they turn the Weathervane around. The town writes back.
+- **How much story:** a little. Each letter delivered shows a 2-line note from the person. No cutscene longer than 20 seconds.
+
+## 3. Core loop
+- **30 seconds:** run, jump, glide on wind, grab a letter, dodge a gust.
+- **5 minutes:** clear one street (8-12 rooms), deliver its letters, find the hidden stamp.
+- **1 hour:** finish a district (5 streets), unlock a new kite part (longer glide, a dash), see the town come back to life.
+- **One sentence:** Ride the wind through tricky rooms to deliver every letter.
+
+## 4. Player verbs
+| Verb | What it does | Keyboard / controller / touch |
+|---|---|---|
+| Move | Run left and right | A/D, arrows / left stick, d-pad / left thumb zone |
+| Jump | Variable-height jump | Space / A (Cross) / right button 1 |
+| Glide | Hold in the air: fall slow, ride wind | Hold Space / hold A / hold right button 1 |
+| Dash (unlocked in district 2) | Short burst in 8 directions | Shift / X (Square) / right button 2 |
+
+## 5. Controls per device
+- **Keyboard:** as above, Esc to pause. Keys can be remapped.
+- **Controller:** Xbox, PlayStation, Switch Pro and Steam Deck. Button pictures match the pad.
+- **Touch:** landscape. Left thumb: a floating stick on the left 40% of the screen. Right thumb: two big buttons (jump/glide, dash), 96 px, at the bottom right.
+- **One hand on a phone:** no.
+
+## 6. Win, lose, progress
+- **Win a room:** reach the exit. **Win a street:** deliver all its letters.
+- **Lose:** touching spikes, storm clouds or falling off. Back to the start of the room at once (0.4 s). Never lose more than one room.
+- **Collect:** letters (needed), stamps (hidden, optional, unlock postcards of the town).
+- **Harder:** each street adds one new idea (wind fans, then moving clouds, then gulls, then fans you switch).
+
+## 7. Size and platforms
+- **Scope:** small. 1 town, 4 districts, about 2 hours.
+- **Session:** phone 5 min (one street), PC 30 min.
+- **Platforms:** Steam (Win/Mac/Linux, Steam Deck Verified as the goal), Android, iOS, Web demo (first district).
+- **Languages:** English at launch, text kept in one file so others can be added.
+
+## 8. Money
+- **Model:** paid once. Steam USD 9.99, phones USD 4.99 with the first district free and one in-app purchase to unlock the rest.
+- **Never bought:** no power, no skipping rooms for money, no random boxes. An "assist mode" (slower game, extra glide) is free for everyone.
+
+## 9. References as feelings
+- The jump is tight and fair: every death is my fault, and I am back in less than a second.
+- Wind feels alive: you see it (leaves, lines) before you feel it.
+- The town is quiet and warm between hard streets, like coming home.
+
+## 10. Must not
+- No timers in normal play. No gore. No ads. No long text.
+
+## 11. Later
+- Speedrun mode with a timer, a level editor, a co-op second kite.

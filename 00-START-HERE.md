@@ -1,0 +1,73 @@
+# Start here: how to use the 2D Game Studio
+
+This project turns Ghost Code into a small 2D game studio. You make ONE Ghost Code project with these files and use it for every 2D game you make. Each game gets its own GitHub repo. The studio stays the same.
+
+## What is in the box
+
+| File | What it is for | When Ghost Code reads it |
+|---|---|---|
+| PROJECT-INSTRUCTIONS.md | Paste it into the project's Instructions box. The rules for every session. | Every session |
+| 01-GAME-BRIEF-TEMPLATE.md | The form you fill for each new game. | Step 0, and whenever it is unsure |
+| 02-GENRES.md | 27 genres: what makes each one fun, the numbers, the traps. | Step 0 and step 2 to 5 |
+| 03-ART-STYLES.md | 20 art styles, sizes, palettes, picture prompts. | Step 7 and every art step |
+| 04-FEEL-AND-MOTION.md | Game feel: jump, run, hits, camera, juice, with numbers. | Step 2, 3, 8, 13 |
+| 05-SOUND.md | Sound effects, music, mixing, buses. | Step 9 |
+| 06-STORY-AND-WORLD.md | Story shapes, characters, world bible, cutscenes. | Step 0, 12 |
+| 07-BUILD-PLAN.md | Steps 0 to 16, each with a ready prompt. | Every step |
+| 08-GODOT-TECH.md | Folders, scenes, input, saves, exports, Steam, phones. | Step 1 and most steps |
+| 09-SHIP-CHECKLIST.md | Steam, App Store, Google Play: what they need. | Step 15, 16 |
+| 10-ORIGINALITY-AND-SAFETY.md | Style vs copy, AI art, licences, fair money. | Always |
+| 11-LEVEL-DESIGN.md | Teaching without words, pacing, room sizes, gates, difficulty numbers, heatmaps, levels in Godot. | Step 5 and every level batch (12) |
+| 12-UI-HUD-AND-MENUS.md | HUD per genre, safe areas, sizes, controller focus, button prompts, menus, settings, themes, translation. | Step 5 (HUD), 10, 14 |
+| 13-ASSET-PIPELINE.md | Art, sound and font folders, names, sheets, import settings, cut-outs, palette file, credits, size budgets. | Step 7, 8, 9 and every art batch |
+| 14-PLAYTEST-AND-BALANCE.md | Running playtests, what to write down, a local play log, balance spreadsheets, difficulty modes. | Step 6 and content batches (12) |
+| 15-ACCESSIBILITY.md | Remapping, hold or toggle, colour-blind cues, subtitles, flashes, assists, one-handed play, a checklist. | Step 10, 13 |
+| 16-STORE-PAGE-AND-TRAILER.md | Store pictures, trailer shot list, description, tags, press kit, demo, wishlists, price, community, launch week. | Step 16 (and the store page early, after step 6) |
+| 17-GAME-IDEAS.md | 30 small original game pitches, each with a genre, an art style and one special mechanic. | Step 0, when picking an idea |
+
+## Setup, once (about 10 minutes)
+1. In Ghost Code, make a new project. Name it "2D Game Studio".
+2. Open PROJECT-INSTRUCTIONS.md, copy everything, paste it into the project's Instructions box.
+3. Add files 00 to 17 to the project as project files.
+4. Pick the agent you build games with (a game agent, like Ghost Gamer, gets the game tools: game_kit, playtest, make_image).
+
+## Make a game (every game)
+1. **Make a new, empty GitHub repo** for the game (for example `cloud-diver`). Connect it to the session.
+2. **Fill the brief.** Copy 01-GAME-BRIEF-TEMPLATE.md and fill it in. Short answers are fine. Not sure? Leave a line empty and write "help me pick". Look at the filled example at the bottom of 01.
+3. **Step 0:** start a new session, paste the step 0 prompt from 07-BUILD-PLAN.md and your brief. Ghost Code checks it, fixes holes, and saves it as GAME-BRIEF.md in the repo.
+4. **Steps 1 to 16:** one new session per step. Copy the step's prompt from 07, fill the `{placeholders}`, paste, send.
+5. **Merge, then play, then the next step.** Never start a step before the one before is merged.
+
+## Golden rules for you
+- **Start every message with "Build it:"** for a building step. (A message that starts with "Do ..." can be read as a question, and the session only reads.)
+- **One step per session.** Long sessions forget and cost more.
+- **Play every build yourself** after each merge (Web build on your phone, or the desktop build). Write 3 lines in the next prompt: what felt good, what felt bad, one thing to change.
+- **Fun first, pretty later.** Steps 2 to 6 use gray boxes on purpose. If the gray box is not fun, art will not save it. Change the feel or the idea first.
+- **Small game first.** Your first game should be "small" in the brief (one world, 30 to 90 minutes). Finish it. Then go bigger.
+- **Ask for numbers, not adjectives.** "Jump feels floaty" is fine, but "make the fall faster, gravity x1.8 when falling" is better. File 04 has the words and the numbers.
+
+## The order (short)
+```
+0 Brief -> 1 Skeleton -> 2 Movement -> 3 Main action -> 4 Enemy + hazard
+-> 5 First level (vertical slice) -> 6 Playtest -> 7 Art style lock
+-> 8 Animation -> 9 Sound -> 10 Menus + settings -> 11 Saves
+-> 12 Content (many small batches) -> 13 Polish -> 14 Speed + phones
+-> 15 Store builds -> 16 Launch
+```
+Steps 12 and 13 repeat many times. Everything else happens once.
+
+Stop points (ask yourself before going on):
+- **After step 6:** is the vertical slice fun for 5 minutes? If not, fix it or change the idea. It is cheap now and very expensive later.
+- **After step 11:** is the game "done but small"? Ship a demo or a Web build to friends before making more content.
+
+## Reuse it for the next game
+1. Make a new repo. New brief. Same project, same files.
+2. Copy what worked from the last game into the new brief ("Movement numbers: take FEEL.json from cloud-diver as a start"). Ghost Code can read your old repo if you connect it.
+3. If you learned a lesson (a number that always works, a mistake to avoid), add it to the right handbook file (for example 04 or 08) so every future game gets it.
+4. Keep PROJECT-INSTRUCTIONS.md the same unless a rule was wrong.
+
+## What Ghost Code cannot check for you
+- How it **looks** and **sounds**: the Godot checks run with no screen and no speakers. You are the eyes and ears.
+- A **real phone** and a **real controller**: play on them yourself before a store release.
+- **Fun:** only people playing can tell. Watch a friend play without helping.
+- **Store and legal rules:** they change. File 09 and 10 say what to check, but read the store's own page before you submit.
