@@ -3,8 +3,20 @@ GENRES['04'] = {
   draw(ctx) {
     const r = RNG(44), K = '#0c0a10', LW = 8, BL = 3.5;
     const shine = (pts, lw = 7) => strokeP(ctx, blobP(pts, false), '#ffffff', lw);
+    // rim-light helper: a group on its own layer with a light edge just inside its outline (dx,dy point away from the light)
+    function rimLayer(fn, col, dx, dy, inset = 8, alpha = 1) {
+      const A = document.createElement('canvas'); A.width = W; A.height = H; fn(A.getContext('2d'));
+      const Rc = document.createElement('canvas'); Rc.width = W; Rc.height = H; const rx = Rc.getContext('2d');
+      rx.drawImage(A, 0, 0); rx.globalCompositeOperation = 'source-in'; rx.fillStyle = col; rx.fillRect(0, 0, W, H);
+      rx.globalCompositeOperation = 'destination-out'; rx.drawImage(A, dx, dy);
+      rx.globalCompositeOperation = 'destination-in'; for (const [a, b] of [[inset, 0], [-inset, 0], [0, inset], [0, -inset]]) rx.drawImage(A, a, b);
+      ctx.drawImage(A, 0, 0); ctx.save(); ctx.globalAlpha = alpha; ctx.drawImage(Rc, 0, 0); ctx.restore();
+    }
+    const mainCtx = ctx;
     // ---------- background: thinner lines, darker colours ----------
     vgradFill(ctx, 0, 0, W, H, ['#ff3d8b', '#ff7a3a', '#ffc23a']);
+    // sun glow (the key light, behind the boss)
+    { const g = ctx.createRadialGradient(1180, 430, 200, 1180, 430, 760); g.addColorStop(0, 'rgba(255,250,170,0.75)'); g.addColorStop(0.35, 'rgba(255,220,120,0.3)'); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
     // big sun with stripes
     fillP(ctx, ellP(1180, 430, 260, 260), '#fff06a');
     ctx.save(); ctx.clip(ellP(1180, 430, 260, 260)); ctx.fillStyle = '#ff9a3a'; for (let i = 0; i < 6; i++) ctx.fillRect(900, 470 + i * 34, 560, 10 + i * 2); ctx.restore();
@@ -18,17 +30,35 @@ GENRES['04'] = {
     cel(ctx, polyP([[1250, 540], [1940, 540], [1940, 610], [1230, 600]]), '#7a4a8a', '#5a3068', '#2a1438', BL, 0, 0, -14);
     ctx.fillStyle = '#ffd23a'; for (let x = 0; x < 1100; x += 120) ctx.fillRect(x, 560, 60, 8);
     ctx.restore();
+    // air: the far planes fade toward the warm horizon
+    { const g = ctx.createLinearGradient(0, 400, 0, 880); g.addColorStop(0, 'rgba(255,170,110,0.0)'); g.addColorStop(0.5, 'rgba(255,170,110,0.28)'); g.addColorStop(1, 'rgba(255,190,120,0.42)'); ctx.fillStyle = g; ctx.fillRect(0, 400, W, 480); }
     // near: junk piles
     for (const [x, s] of [[80, 1], [1700, 1.2]]) {
       cel(ctx, blobP([[x - 140 * s, 900], [x - 90 * s, 760], [x, 720], [x + 110 * s, 770], [x + 160 * s, 900]]), '#4a2a5a', '#38204a', '#1e0f2a', BL);
       cel(ctx, rrP(x - 60 * s, 760, 80 * s, 50 * s, 6), '#3a6a8a', null, '#1e0f2a', BL);
       cel(ctx, ellP(x + 60 * s, 800, 36 * s, 36 * s), '#2a2a3a', null, '#1e0f2a', BL);
     }
-    // ---------- ground ----------
+    // ---------- ground: cracked desert road, sunlit lip, cool shade further down ----------
     cel(ctx, polyP([[-20, 880], [1940, 880], [1940, 1100], [-20, 1100]]), '#d28a3a', null, K, LW);
-    ctx.fillStyle = '#a8602a'; ctx.fillRect(0, 930, W, 160);
-    ctx.fillStyle = '#e8a84a'; ctx.fillRect(0, 888, W, 14);
-    for (let i = 0; i < 22; i++) { const x = r() * W, y = 950 + r() * 110; cel(ctx, ellP(x, y, 20 + r() * 26, 8 + r() * 8), '#8a4a20', null, null, 0); }
+    vgradFill(ctx, 0, 926, W, 160, ['#b06a2e', '#8a4a2a', '#6a3430']);
+    ctx.fillStyle = '#f0b850'; ctx.fillRect(0, 888, W, 12); ctx.fillStyle = '#ffd77a'; ctx.fillRect(0, 888, W, 4);
+    ctx.fillStyle = '#c07834'; ctx.fillRect(0, 918, W, 10);
+    // tyre tracks
+    ctx.fillStyle = 'rgba(90,40,30,0.35)'; for (let x = 0; x < W; x += 46) { ctx.fillRect(x, 958, 26, 8); ctx.fillRect(x + 20, 1010, 26, 8); }
+    // cracks (thick, cartoon)
+    for (const [x0, y0] of [[120, 940], [760, 960], [1180, 940], [1620, 990]]) {
+      strokeP(ctx, P(p => { p.moveTo(x0, y0); p.lineTo(x0 + 40, y0 + 24); p.lineTo(x0 + 30, y0 + 50); p.moveTo(x0 + 40, y0 + 24); p.lineTo(x0 + 86, y0 + 34); }), '#4a2420', 6);
+    }
+    // pebbles with a hard cel shadow and a shine
+    for (let i = 0; i < 18; i++) { const x = r() * W, y = 945 + r() * 120, rx = 10 + r() * 16; fillP(ctx, ellP(x + 8, y + 6, rx, rx * 0.45), 'rgba(60,20,30,0.35)'); cel(ctx, ellP(x, y, rx, rx * 0.6), '#d89a5a', '#a8643a', K, 4, 0, 5, 4); }
+    // scrap: bolts and a bent plate
+    for (const [x, y] of [[300, 1000], [1040, 1050], [1380, 965]]) { cel(ctx, P(p => { for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; k ? p.lineTo(x + Math.cos(a) * 14, y + Math.sin(a) * 9) : p.moveTo(x + 14, y); } p.closePath(); }), '#b8c4d4', '#7a8aa0', K, 4); fillP(ctx, ellP(x, y, 5, 3.5), K); }
+    cel(ctx, polyP([[880, 1040], [990, 1020], [1010, 1060], [900, 1075]]), '#7a8aa0', '#56647a', K, 5); fillP(ctx, ellP(910, 1050, 5, 4), K); fillP(ctx, ellP(980, 1036, 5, 4), K);
+    // long shadows cast toward us-left (sun behind the boss)
+    ctx.fillStyle = 'rgba(70,20,60,0.4)';
+    ctx.beginPath(); ctx.moveTo(470, 884); ctx.lineTo(740, 884); ctx.lineTo(560, 960); ctx.lineTo(250, 960); ctx.closePath(); ctx.fill();
+    for (const fx of [1210, 1350, 1790, 1880]) { ctx.beginPath(); ctx.ellipse(fx - 30, 892, 70, 12, 0, 0, 7); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(1200, 884); ctx.lineTo(1900, 884); ctx.lineTo(1700, 940); ctx.lineTo(1000, 940); ctx.closePath(); ctx.fill();
     // ---------- weapon capsule pickup (flying) ----------
     const cx = 380, cy = 330;
     cel(ctx, polyP([[cx - 110, cy], [cx - 70, cy - 30], [cx - 60, cy + 10]]), '#ffffff', '#c8d0e0', K, 6);
@@ -38,6 +68,7 @@ GENRES['04'] = {
     shine([[cx - 50, cy - 30], [cx - 20, cy - 44]], 6);
     // ---------- boss: junk crab-mech ----------
     const bx = 1500, by = 880;
+    rimLayer(c => { ctx = c;
     // legs
     for (const [x0, x1, x2] of [[-150, -260, -300], [-60, -150, -170], [120, 230, 280], [200, 330, 360]]) {
       cel(ctx, polyP([[bx + x0 - 20, by - 300], [bx + x1, by - 400], [bx + x1 + 26, by - 380], [bx + x0 + 20, by - 280]]), '#7a8aa0', '#56647a', K, LW);
@@ -58,6 +89,12 @@ GENRES['04'] = {
     fillP(ctx, ellP(-300, 0, 22, 40), K);
     ctx.restore();
     shine([[bx - 200, by - 400], [bx - 120, by - 450], [bx - 40, by - 462]]);
+    // dents and rivets
+    for (const [x, y] of [[bx + 120, by - 420], [bx + 190, by - 360], [bx - 160, by - 360], [bx + 60, by - 440]]) fillP(ctx, ellP(x, y, 7, 7), '#6a1020');
+    strokeP(ctx, P(p => { p.moveTo(bx + 150, by - 300); p.lineTo(bx + 200, by - 270); p.lineTo(bx + 230, by - 290); }), '#6a1020', 6);
+    ctx = mainCtx; }, '#fff6a8', -12, 6, 8, 1);
+    // smoke from the damaged hull
+    for (const [x, y, rr] of [[1330, 400, 30], [1372, 352, 40], [1424, 306, 48]]) { cel(ctx, ellP(x, y, rr, rr * 0.85), '#5a3a5a', '#3a2440', K, 5, 0, 12, 10); }
     // hit flash + explosion on boss
     function boom(x, y, s) {
       cel(ctx, polyP(star(x, y, 120 * s, 70 * s, 9, 0.2)), '#ffef3a', '#ff9a1a', K, LW);
@@ -76,10 +113,13 @@ GENRES['04'] = {
       fillP(ctx, polyP([[30, 30], [60, 70], [20, 44]]), K);
       ctx.restore();
     }
-    drone(860, 200, 0.9); drone(1060, 300, 0.7);
+    drone(820, 250, 0.9); drone(1030, 330, 0.7);
     // ---------- hero: punk commando running, blaster forward ----------
     const hx = 600, hy = 880;
     fillP(ctx, ellP(hx, hy + 6, 130, 18), 'rgba(40,10,20,0.45)');
+    // dust kicked up by the back foot
+    for (const [x, y, rr] of [[hx - 200, hy - 30, 40], [hx - 260, hy - 50, 30], [hx - 300, hy - 20, 26], [hx - 150, hy - 10, 30]]) cel(ctx, ellP(x, y, rr, rr * 0.8), '#ffe0a8', '#e8a868', K, 5, 0, 8, 8);
+    rimLayer(c => { ctx = c;
     // back leg
     cel(ctx, polyP([[hx - 30, hy - 170], [hx + 10, hy - 160], [hx - 70, hy - 50], [hx - 110, hy - 70]]), '#3a50d8', '#2430a0', K, LW);
     cel(ctx, rrP(hx - 170, hy - 90, 100, 52, 18), '#ff3a6a', '#c01a4a', K, LW);
@@ -111,6 +151,9 @@ GENRES['04'] = {
     cel(ctx, rrP(hx - 10, hy - 310, 120, 46, 22), '#ffb48a', '#e0805a', K, LW);
     cel(ctx, ellP(hx + 112, hy - 260, 30, 28), '#ffb48a', '#e0805a', K, LW);
     shine([[hx + 40, hy - 286], [hx + 120, hy - 290]]); shine([[hx - 40, hy - 450], [hx - 10, hy - 462]], 6);
+    ctx = mainCtx; }, '#fff6a8', -12, 4, 8, 1);
+    // ejected shell casings
+    for (const [x, y, a] of [[770, 520, 0.6], [810, 470, -0.4], [860, 445, 1.2]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); cel(ctx, rrP(-14, -7, 28, 14, 4), '#ffd23a', '#d89a1a', K, 4); ctx.restore(); }
     // muzzle flash + player bullets (fast, long, yellow)
     cel(ctx, polyP(star(hx + 320, hy - 265, 70, 28, 6, 0)), '#ffffff', null, K, 6);
     cel(ctx, polyP(star(hx + 320, hy - 265, 44, 18, 6, 0.5)), '#ffef3a', null, null, 0);
@@ -120,10 +163,16 @@ GENRES['04'] = {
     // speed lines behind the hero
     ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
     for (const [y, l] of [[540, 120], [620, 180], [700, 100], [780, 150]]) { ctx.beginPath(); ctx.moveTo(380 - l, y); ctx.lineTo(380, y); ctx.stroke(); }
+    // ---------- foreground (closest, darker, partly out of frame) ----------
+    cel(ctx, rrP(-60, 900, 230, 220, 30), '#5a2a4a', '#3e1a36', K, LW, 0, -18, 0);
+    for (const y of [950, 1030]) fillP(ctx, rrP(-60, y, 230, 16, 6), '#3e1a36');
+    shine([[150, 930], [150, 990]], 6);
+    for (const [x, hh, a] of [[1760, 150, -0.2], [1800, 110, 0.15], [1850, 170, -0.05], [1720, 90, 0.3]]) { ctx.save(); ctx.translate(x, 1090); ctx.rotate(a); cel(ctx, polyP([[-12, 0], [0, -hh], [12, 0]]), '#4a2a3a', null, K, 6); ctx.restore(); }
     // ---------- HUD ----------
     // boss bar
     cel(ctx, rrP(560, 40, 800, 52, 14), '#2a1438', null, K, LW);
-    fillP(ctx, rrP(572, 52, 470, 28, 8), '#ff3a3a'); fillP(ctx, rrP(572, 52, 470, 10, 6), '#ff9a8a');
+    fillP(ctx, rrP(572, 52, 470, 28, 8), '#ff3a3a'); fillP(ctx, rrP(572, 52, 470, 10, 6), '#ff9a8a'); fillP(ctx, rrP(1042, 52, 60, 28, 6), '#ffd0a0');
+    for (let x = 772; x < 1350; x += 200) fillP(ctx, rrP(x, 50, 6, 32, 3), K);
     htext(ctx, 'SCRAPJAW', 960, 140, { size: 44, weight: 900, fill: '#ffef3a', stroke: K, lw: 12, align: 'center', italic: true });
     // P1 panel
     htext(ctx, '1UP', 40, 82, { size: 48, weight: 900, fill: '#3aff6a', stroke: K, lw: 12, italic: true });

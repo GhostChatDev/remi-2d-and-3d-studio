@@ -19,7 +19,8 @@ GENRES['20'] = {
       return t < 0.65 ? mix(DARK, base, 0.35 + 0.65 * t / 0.65) : mix(base, LIGHT, (t - 0.65) / 0.35 * 0.55);
     }
     function tri(a, b, c, col) { ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); ctx.fill(); if (col[0] === '#') ctx.stroke(); } // stroke seals seams; never on see-through facets
-    const facet = (a, b, c, base, gain) => tri(a, b, c, shadeOf(base, a, b, c, gain));
+    let HAZE = null; // [colour, amount]: far layers are pulled toward the sky colour (air between us and them)
+    const facet = (a, b, c, base, gain) => tri(a, b, c, HAZE ? mix(shadeOf(base, a, b, c, gain), HAZE[0], HAZE[1]) : shadeOf(base, a, b, c, gain));
     const fan = (ctr, ring, base, gain, close = true) => { for (let i = 0; i < ring.length - (close ? 0 : 1); i++) facet(ctr, ring[i], ring[(i + 1) % ring.length], base, gain); };
     function loft(rings, base, gain) { // triangulate between consecutive rings of equal length
       for (let k = 0; k < rings.length - 1; k++) { const A = rings[k], B = rings[k + 1];
@@ -55,14 +56,18 @@ GENRES['20'] = {
     });
 
     // ---------- distant hills (three meshes, fewer and flatter facets further back) ----------
-    terrain(x => 560 - 70 * Math.exp(-(((x - 1250) / 380) ** 2)) - 50 * Math.exp(-(((x - 300) / 300) ** 2)) + Math.sin(x * 0.01) * 10, 760, 9, 2, C.far, 60, 0.7);
-    terrain(x => 640 - 60 * Math.exp(-(((x - 560) / 320) ** 2)) - 40 * Math.exp(-(((x - 1650) / 260) ** 2)) + Math.sin(x * 0.013 + 1) * 12, 800, 11, 2, C.mid, 70, 0.8);
+    // far layers are faceted like the near hill (same mesh, more relief), then hazed toward the sky so they stay calm and far
+    HAZE = ['#b07a98', 0.32];
+    terrain(x => 560 - 70 * Math.exp(-(((x - 1250) / 380) ** 2)) - 50 * Math.exp(-(((x - 300) / 300) ** 2)) + Math.sin(x * 0.01) * 10, 760, 12, 3, C.far, 150, 1.0);
+    HAZE = ['#8a6a98', 0.18];
+    terrain(x => 640 - 60 * Math.exp(-(((x - 560) / 320) ** 2)) - 40 * Math.exp(-(((x - 1650) / 260) ** 2)) + Math.sin(x * 0.013 + 1) * 12, 800, 14, 3, C.mid, 150, 1.0);
+    HAZE = null;
     const nearF = x => 712 - 30 * Math.exp(-(((x - 1100) / 300) ** 2)) + Math.sin(x * 0.009 + 2) * 14;
     for (const [x, s] of [[170, 1], [230, 0.8], [1040, 0.9], [1110, 1.15], [1180, 0.85], [1760, 1]]) { // low-poly pines: 2 facets each tier
       const y = nearF(x) + 10; for (let k = 0; k < 2; k++) { const yy = y - k * 40 * s, w = (32 - k * 9) * s, top = [x, yy - 66 * s, 0];
         facet(top, [x - w, yy, 0], [x, yy + 4, 30 * s], C.pine, 1.2); facet(top, [x, yy + 4, 30 * s], [x + w, yy, 0], C.pine, 1.2); }
     }
-    terrain(nearF, 860, 13, 2, C.near, 70, 0.9);
+    terrain(nearF, 860, 15, 3, C.near, 140, 1.0);
 
     // ---------- main hill ----------
     terrain(gy, H + 40, 16, 4, C.grass, 160, 1);
@@ -91,14 +96,18 @@ GENRES['20'] = {
     blockP(tx + 124, tb, 54, 34); blockP(tx - 172, tb + 6, 48, 28);
 
     // ---------- characters ----------
-    const WX = 768, WY = gy(768) + 8, FX = 990, FY = gy(990) + 10, S = 1.3;
+    const WX = 768, WY = gy(768) + 8, FX = 1026, FY = gy(1026) + 10, S = 1.42, SF = 1.38; // wanderer about 335 px tall
     const LX = WX + 76 * S, LY = WY - 74 * S;
     // lantern light: low-poly halo rings (flat translucent facets)
     for (const [rr, a] of [[200, 0.07], [130, 0.09], [70, 0.12]]) { const pts = ring(LX, LY, rr, rr, 8, 0, 0.2); for (let i = 0; i < 8; i++) tri([LX, LY], pts[i], pts[(i + 1) % 8], `rgba(255,212,94,${a * (i % 2 ? 0.8 : 1)})`); }
     const wp = (x, y, z = 0) => [WX + x * S, WY + y * S, z * S];
-    const fp = (x, y, z = 0) => [FX + x * S, FY + y * S, z * S];
+    const fp = (x, y, z = 0) => [FX + x * SF, FY + y * SF, z * SF];
     const limbL = (p, x1, y1, x2, y2, w, base, z = 8) => { const a = Math.atan2(y2 - y1, x2 - x1), s = Math.sin(a) * w / 2, c = Math.cos(a) * w / 2;
       loft([[p(x1 + s, y1 - c), p(x1, y1, z), p(x1 - s, y1 + c)], [p(x2 + s, y2 - c), p(x2, y2, z), p(x2 - s, y2 + c)]], base, 1.4); };
+    // shadows: flat dark facets on the grass, a hexagon under the feet and a long one away from the lantern
+    const shadowPoly = (cx, cy, rx, ry, a) => { const pts = ring(cx, cy, rx, ry, 6, 0, 0.3); for (let i = 0; i < 6; i++) tri([cx, cy], pts[i], pts[(i + 1) % 6], `rgba(20,30,40,${a})`); };
+    shadowPoly(WX - 110, WY + 6, 150, 13, 0.22); shadowPoly(WX + 6, WY + 3, 92, 13, 0.4);
+    shadowPoly(FX + 70, FY + 5, 110, 10, 0.2); shadowPoly(FX + 8, FY + 3, 78, 11, 0.4);
     // wanderer
     limbL(wp, -8, -60, -26, -10, 20, C.leg);
     fan(wp(-28, -10, 8), [wp(-42, -14), wp(-14, -16), wp(-12, 0), wp(-44, 0)], C.boot, 1.2);
@@ -136,11 +145,18 @@ GENRES['20'] = {
     facet(fp(83, -51), fp(89, -48), fp(84, -45), C.ink, 0); facet(fp(52, -57), fp(58, -57), fp(55, -52), C.ink, 0);
 
     // ---------- fireflies: tiny glowing diamonds + a faint hexagon ----------
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 12; i++) {
       const x = 360 + r() * 1340, y = 380 + r() * 420; if (Math.abs(x - 1480) < 120 && y < 780) continue; if (x > 640 && x < 1100 && y > 440) continue;
       const hp = ring(x, y, 16, 16, 6, 0, 0); for (let k = 0; k < 6; k++) tri([x, y], hp[k], hp[(k + 1) % 6], `rgba(255,236,150,${k % 2 ? 0.1 : 0.15})`);
       fan([x, y, 5], [[x, y - 7, 0], [x + 5, y, 0], [x, y + 7, 0], [x - 5, y, 0]], '#fff0a0', 1);
     }
+
+    // ---------- foreground: a dark faceted boulder and low-poly blades cut by the frame (nearest plane) ----------
+    HAZE = ['#141826', 0.5]; // the nearest plane is darker
+    fan([1800, 1010, 60], [[1640, H + 20, 0], [1680, 1010, 0], [1760, 960, 0], [1870, 950, 0], [1950, 1000, 0], [1960, H + 20, 0]], '#2a3a40', 1.1);
+    for (const [x, h, l] of [[1560, 150, -24], [1600, 210, 16], [1650, 170, 34], [1720, 250, -16], [1800, 220, 26], [1870, 280, -24], [620, 110, -12], [660, 140, 12]]) {
+      facet([x + l, H - h, 0], [x - 26, H + 10, 0], [x, H + 10, 18], '#2c5040', 1.3); facet([x + l, H - h, 0], [x, H + 10, 18], [x + 26, H + 10, 0], '#2c5040', 1.3); }
+    HAZE = null;
 
     // ---------- label card: a faceted slab with gem swatches ----------
     const cx0 = 40, cy0 = 880, cw = 410, ch = 160;

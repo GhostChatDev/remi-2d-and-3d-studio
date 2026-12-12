@@ -65,6 +65,7 @@ Describe what you love about games you know, as a feeling. Never "make it like X
 - Feeling 1:
 - Feeling 2:
 - Feeling 3:
+- Reference pictures (screenshots you love, for look and mechanics only): list each one with one line: what you like in it (the light, the camera, the chunky sprites, the combo counter...). Ghost Code reads them for the feeling and builds our own art from the style lock sheet (03), never a copy.
 
 ## 10. Must not
 - Things you do NOT want (gore, timers, grinding, ads in the middle of play, text walls...):

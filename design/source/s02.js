@@ -34,7 +34,7 @@ GENRES['02'] = {
     for (const [x, y] of [[150, 20], [262, 34], [322, 14], [436, 46], [208, 70]]) { pb.px(x, y, R.moon[3]); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) pb.px(x + dx, y + dy, R.moon[2]); pb.px(x + 2, y, R.moon[1]); pb.px(x - 2, y, R.moon[1]); }
     const mx = 67, my = 48;
     // dithered halo around the moon
-    for (let y = my - 34; y < my + 34; y++) for (let x = mx - 34; x < mx + 34; x++) { const d = Math.hypot(x + 0.5 - mx, y + 0.5 - my), th = (BAYER[y & 3][x & 3] + 0.5) / 16; if (d < 34 && d > 17 && th < 0.45 * (1 - (d - 17) / 17)) pb.px(x, y, step(pb.get(x, y), 1)); }
+    for (let y = my - 44; y < my + 44; y++) for (let x = mx - 44; x < mx + 44; x++) { const d = Math.hypot(x + 0.5 - mx, y + 0.5 - my), th = (BAYER[y & 3][x & 3] + 0.5) / 16; if (d < 44 && d > 16 && th < 0.85 * (1 - (d - 16) / 28)) pb.px(x, y, step(pb.get(x, y), 1)); }
     pb.disc(mx, my, 17, R.moon[1]); pb.disc(mx - 1.5, my - 1.5, 15.5, R.moon[2]); pb.disc(mx - 3, my - 3, 11, R.moon[3]);
     for (const [cx, cy, cr] of [[mx + 5, my + 4, 3.2], [mx - 6, my + 6, 2.2], [mx + 3, my - 7, 2], [mx - 4, my - 2, 1.4], [mx + 9, my - 2, 1.5]]) { pb.disc(cx, cy, cr, R.moon[1]); pb.disc(cx - 0.6, cy - 0.6, cr * 0.6, R.moon[2]); }
     // ---------- distant hills: 3 layers ----------
@@ -85,6 +85,10 @@ GENRES['02'] = {
     // ivy on the shaded side, leaves in grass ramp
     for (let i = 0; i < 70; i++) { const y = tt + 24 + (r() * (tb - tt - 26) | 0), x = tx + tw - 1 - (r() * (6 + (y - tt) / 14) | 0); obj.px(x, y, R.grass[1 + (r() * 3 | 0)]); }
     obj.line(tx + tw - 2, tt + 26, tx + tw - 5, tb, R.grass[1]);
+    // moss on the top-facing ledges of the broken crown (lit side brighter), chips out of the lit edge
+    { const top = []; for (let y = tt - 4; y < tt + 30; y++) for (let x = tx; x < tx + tw; x++) if (obj.get(x, y) && !obj.get(x, y - 1)) top.push([x, y]);
+      for (const [x, y] of top) { const lit = x < tx + 22; obj.px(x, y, lit ? R.grass[(x + y) % 3 ? 4 : 5] : R.grass[3]); obj.px(x, y + 1, (x * 3 + y) % 4 ? R.grass[2] : R.stone[3]); if ((x * 7) % 5 === 0) obj.px(x, y + 2, R.grass[1]); } }
+    for (const yy of [tt + 52, tt + 88, tt + 101]) { obj.d[yy * w + tx] = 0; obj.d[(yy + 1) * w + tx] = 0; obj.d[yy * w + tx + 1] = 0; obj.px(tx + 1, yy + 1, R.stone[2]); obj.px(tx + 2, yy, R.stone[2]); }
     // rubble
     for (const [x, y, s] of [[tx - 9, tb - 2, 4], [tx - 17, tb + 2, 3], [tx + tw + 6, tb - 1, 4], [tx + tw + 15, tb + 3, 3], [tx - 3, tb + 1, 2]]) { obj.ell(x, y, s + 1.5, s, R.stone[3]); obj.ell(x - 1, y - 1, s * 0.7, s * 0.5, R.stone[4]); obj.rect(x - s, y + s - 1, s * 2, 1, R.stone[2]); }
     // a tumbled block on the slope
@@ -132,7 +136,7 @@ GENRES['02'] = {
     poly([[7.6, -9.4], [13, -9.4], [12.4, -8.4], [8.2, -8.4]], R.lamp[0]);
     poly([[8, -13.4], [8.6, -13.4], [8.6, -9.4], [8, -9.4]], R.lamp[1]); poly([[12, -13.4], [12.6, -13.4], [12.6, -9.4], [12, -9.4]], R.lamp[1]);
     // fox (18 px tall), trotting ahead toward the tower
-    const fx = 251, fy = gy(243), fs = 1.55;
+    const fx = 257, fy = gy(250), fs = 1.55;
     const FP = (x, y) => [fx + x * fs, fy + y * fs];
     const fpoly = (pts, c) => act.poly(pts.map(([x, y]) => FP(x, y)), c);
     fpoly([[-5, -7], [-10, -11], [-16, -12], [-18, -10.4], [-14, -7.6], [-6, -4]], R.fox[2]);
@@ -175,24 +179,51 @@ GENRES['02'] = {
       const d = Math.hypot(x + 0.5 - lx, y + 0.5 - lyy), th = (BAYER[y & 3][x & 3] + 0.5) / 16;
       if (d < 6) { if (th < 0.5) pb.px(x, y, R.lamp[3]); else pb.px(x, y, R.lamp[2]); } else if (d < 10 && th < 0.5) pb.px(x, y, R.lamp[2]); else if (d < 14 && th < 0.25) pb.px(x, y, R.lamp[1]); else if (d < 18 && th < 0.07) pb.px(x, y, R.lamp[1]);
     }
+    // contact + cast shadows (moon top-left -> shadows fall right): grass steps down its ramp, dithered
+    const shade = (cx, cy, rx, ry, dens = 1) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h || y < gy(x)) continue; const v = pb.get(x, y); const e = RI.get(v); if (!e || (e[0] !== R.grass && e[0] !== R.lamp)) continue;
+      const d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry); if (d > 1) continue;
+      const lv = (1 - d) * 2.6 * dens, th = (BAYER[y & 3][x & 3] + 0.5) / 16, k = Math.floor(lv) + ((lv % 1) > th ? 1 : 0);
+      pb.d[y * w + x] = e[0] === R.lamp ? c32(R.grass[4]) : step(v, -k); } };
+    shade(x0 + 1, y0 + 1, 20, 5, 2.4); shade(fx - 1, gy(fx) + 1, 16, 4, 2.4);
+    shade(tx + 22, tb, 34, 8, 2.4); shade(tx + tw + 22, tb + 2, 36, 6, 1.6);
+    shade(bx + 8, by + 1, 10, 2.5, 1.4); shade(tx - 12, tb + 1, 10, 3, 1.2);
     // tower: rim light from behind (left edge), then selective outline
     obj.rim(c => hex32(step(c32(c), 2)), -1, 0);
     const selout = o => o.outline(v => step(v, -3));
     pb.draw(selout(obj));
     pb.draw(selout(act));
     // fireflies: 2 px core + dithered glow
-    for (const [x, y] of [[132, 168], [160, 150], [256, 156], [280, 178], [110, 192], [312, 138], [228, 128], [418, 156], [336, 176], [86, 160], [452, 182], [290, 116], [372, 228], [430, 240], [320, 248], [180, 236]]) {
+    for (const [x, y] of [[166, 150], [232, 138], [262, 160], [148, 176], [296, 146], [334, 168], [208, 122], [392, 150]]) {
       for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const d = Math.hypot(i, j); if (d < 3.2 && d > 1 && ((x + i + y + j) & 1)) pb.px(x + i, y + j, step(pb.get(x + i, y + j), 1)); }
       pb.rect(x, y, 2, 1, R.fly[1]); pb.rect(x, y + 1, 2, 1, R.fly[0]);
     }
     // dark foreground blades
     for (let x = 0; x < w; x += 3) { const hh = 4 + (r() * 9 | 0); pb.poly([[x, h], [x + 1 + (r() * 3 | 0), h - hh], [x + 3, h]], R.grass[0]); if (r() < 0.4) pb.px(x + 1, h - hh + 1, R.grass[1]); }
+    // a big dark foreground plant in the bottom-right corner, partly out of frame (frames the scene)
+    { const fg = new PB(w, h), FG = R.grass[0], FD = '#0c1624';
+      fg.ell(470, 280, 44, 22, FD);
+      for (const [ang, len, wd] of [[-2.55, 44, 6], [-2.25, 60, 7], [-1.95, 70, 8], [-1.7, 76, 9], [-1.45, 66, 8], [-1.2, 56, 7], [-0.95, 44, 6], [-2.8, 32, 5], [-1.58, 50, 6]]) {
+        const bx = 456, by = h + 8, ex = bx + Math.cos(ang) * len, ey = by + Math.sin(ang) * len, cx = bx + Math.cos(ang + 0.22) * len * 0.55, cy = by + Math.sin(ang + 0.22) * len * 0.55;
+        const nx = -Math.sin(ang) * wd, ny = Math.cos(ang) * wd;
+        fg.poly([[bx - nx * 0.4, by - ny * 0.4], [cx - nx, cy - ny], [ex, ey], [cx + nx, cy + ny], [bx + nx * 0.4, by + ny * 0.4]], FD);
+        fg.line(bx, by, cx, cy, FG); fg.line(cx, cy, ex - Math.cos(ang) * 6, ey - Math.sin(ang) * 6, FG);
+      }
+      const top = new PB(w, h); top.d.set(fg.d);
+      for (let y = 1; y < h; y++) for (let x = 1; x < w; x++) if (fg.get(x, y) && (!fg.get(x, y - 1) || !fg.get(x - 1, y))) top.px(x, y, R.grass[1]);
+      pb.draw(top); }
     // ---------- label card ----------
     const label = '02 · 32-bit pixel art';
-    const cw = ptextW(label) + 14, cx0 = 8, cy0 = 226;
-    pb.rect(cx0, cy0, cw, 36, R.sky[0]); pb.rect(cx0 + 1, cy0 + 1, cw - 2, 34, R.sky[2]); pb.rect(cx0 + 1, cy0 + 1, cw - 2, 1, R.sky[3]); pb.rect(cx0 + 1, cy0 + 34, cw - 2, 1, R.sky[1]);
-    ptext(pb, label, cx0 + 7, cy0 + 6, R.moon[3], 1, R.sky[0]);
-    [R.sky[6], R.mid[1], R.grass[4], R.cloak[3], R.fox[2], R.lamp[2]].forEach((c, i) => { pb.rect(cx0 + 7 + i * 13, cy0 + 16, 11, 13, R.sky[0]); pb.rect(cx0 + 8 + i * 13, cy0 + 17, 9, 11, c); pb.rect(cx0 + 8 + i * 13, cy0 + 17, 9, 1, hex32(step(c32(c), 1))); });
+    const F5 = { '0': '.###.#...##...##...##...##...#.###.', '2': '.###.#...#....#...#...#...#...#####', '3': '####.....#....#.###.....#....#####.',
+      'B': '####.#...##...#####.#...##...#####.', 'I': '.###...#....#....#....#....#...###.', 'T': '#####..#....#....#....#....#....#..',
+      'P': '####.#...##...#####.#....#....#....', 'X': '#...##...#.#.#...#...#.#.#...##...#', 'E': '######....#....####.#....#....#####',
+      'L': '#....#....#....#....#....#....#####', 'A': '.###.#...##...#######...##...##...#', 'R': '####.#...##...#####.#.#..#..#.#...#',
+      '-': '...............###...............', '·': '.................#.................', ' ': '' };
+    const p5 = (str, x, y, col, sh) => { let cx = x; for (const ch of str.toUpperCase()) { const g = F5[ch] || ''; for (let k = 0; k < g.length; k++) if (g[k] === '#') { const i = k % 5, j = k / 5 | 0; if (sh) pb.px(cx + i + 1, y + j + 1, sh); pb.px(cx + i, y + j, col); } cx += 6; } return cx; };
+    const cw = label.length * 6 + 15, cx0 = 8, cy0 = 225, chh = 39;
+    pb.rect(cx0, cy0, cw, chh, R.sky[0]); pb.rect(cx0 + 1, cy0 + 1, cw - 2, chh - 2, R.sky[2]); pb.rect(cx0 + 1, cy0 + 1, cw - 2, 1, R.sky[3]); pb.rect(cx0 + 1, cy0 + chh - 2, cw - 2, 1, R.sky[1]);
+    p5(label, cx0 + 8, cy0 + 7, R.moon[3], R.sky[0]);
+    [R.sky[6], R.mid[1], R.grass[4], R.cloak[3], R.fox[2], R.lamp[2]].forEach((c, i) => { pb.rect(cx0 + 8 + i * 16, cy0 + 20, 14, 12, R.sky[0]); pb.rect(cx0 + 9 + i * 16, cy0 + 21, 12, 10, c); pb.rect(cx0 + 9 + i * 16, cy0 + 21, 12, 1, hex32(step(c32(c), 1))); });
     pb.snap(PAL);
     pb.present(ctx);
     this.info = 'colours=' + pb.countColours();

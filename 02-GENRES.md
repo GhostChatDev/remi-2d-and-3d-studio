@@ -1,6 +1,6 @@
 # 2D genre cookbook
 
-27 popular 2D genres. For each: the feeling, the core loop, the systems it must have, starting numbers, common mistakes, how to keep it small, how to build it in Godot, and games to look at **for vibe only**.
+28 popular 2D genres. For each: the feeling, the core loop, the systems it must have, starting numbers, common mistakes, how to keep it small, how to build it in Godot, and games to look at **for vibe only**.
 
 **Vibe only means:** play them to feel the pace and the fairness. Never copy their names, characters, levels, maps, music, art or logos. See 10-ORIGINALITY-AND-SAFETY.md.
 
@@ -33,6 +33,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Scope tip:** small = 3 areas, 4 abilities, 3 bosses, about 120 rooms, 4-6 hours. Paper map first (a grid of squares), then build.
 - **Godot:** each room a scene with its own TileMapLayer and `Door` Area2D nodes that name the target room and door; a `World` autoload that loads and frees rooms and stores which rooms were seen; abilities as flags in the save file; the map screen drawn from a room grid resource (`RoomInfo` with a grid cell and size).
 - **Vibe only:** Hollow Knight, Ori and the Blind Forest, Axiom Verge, Super Metroid.
+- **Full recipe:** 18-GAME-RECIPES.md, recipe 01 (a gothic castle with RPG levels and loot).
 
 ## 3. Action roguelite
 ![Action roguelite](design/genres/03-action-roguelite.png)
@@ -45,6 +46,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Scope tip:** small = 1 biome loop of 4 floors, 20 room pieces, 10 enemies, 30 upgrades, 2 bosses.
 - **Godot:** `RunState` autoload (seed, floor, upgrades, hp); rooms as scenes picked from a list resource; `RandomNumberGenerator` with a saved `seed`; upgrades as custom Resources (`Upgrade.tres` with name, icon, effect id, numbers); a pool for bullets and hit effects.
 - **Vibe only:** Dead Cells, Hades, The Binding of Isaac, Enter the Gungeon.
+- **Full recipe:** 18-GAME-RECIPES.md, recipe 02 (a roguevania: random runs through metroidvania pieces).
 
 ## 4. Run-and-gun
 ![Run-and-gun](design/genres/04-run-and-gun.png)
@@ -69,6 +71,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Scope tip:** small = 5 stages of 8-12 minutes, 8 enemy types, 5 bosses, 2 heroes.
 - **Godot:** characters on a flat floor: keep x and a "depth" y, and a separate height for jumps (a child Node2D offset for the sprite, the shadow stays on the floor); sort draw order by y (`y_sort_enabled` on the parent); hitboxes and hurtboxes as Area2D children switched on by the AnimationPlayer; an "attack token" system in the `Arena` node so only 2-3 enemies may attack.
 - **Vibe only:** Streets of Rage 4, Teenage Mutant Ninja Turtles: Shredder's Revenge, Castle Crashers.
+- **Full recipe:** 18-GAME-RECIPES.md, recipe 03 (side-scrolling combo action RPG: air combos, juggles, a hub, crafting).
 
 ## 6. Shoot-'em-up (shmup)
 ![Shoot-'em-up (shmup)](design/genres/06-shmup.png)
@@ -181,6 +184,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 
 ## 15. Fighting game (2D, 1 vs 1)
 ![Fighting game](design/genres/15-fighting-game.png)
+![Fighting game in the retro-modern arcade HD style](design/genres/15-fighting-game-hd.png)
 
 - **Feeling:** "We read each other's minds. I blocked, punished and won by a pixel."
 - **Core loop:** pick a fighter, best of 3 rounds, learn moves and matchups, rematch.
@@ -336,6 +340,19 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Godot:** every input event has a `device` number: keep a Dictionary `device -> player` and only let each player read its own device (check `event.device` in `_input`, or read `Input.get_joy_axis(device, ...)` directly); the keyboard is also device 0, so tell it apart from pad 0 by the event type (`InputEventKey` vs `InputEventJoypadButton`); the `Input.joy_connection_changed` signal for plug and unplug (pause and show "Player 2: press any button"); `Input.get_connected_joypads()` on the join screen; one Camera2D at the middle of all players, zoom from the box around them (`Rect2.expand()`); a `SubViewport` per player only if you really need split-screen (each one draws the whole world again).
 - **Vibe only:** Overcooked, TowerFall, Moving Out, Ultimate Chicken Horse.
 
+## 28. Side-view tactics shooter
+![Side-view tactics shooter](design/recipes/04-side-view-tactics-shooter.png)
+
+- **Feeling:** "I aimed it myself. The shot bounced off the wall behind the crate, hit him in the head, and saved my crew. No dice, my own hands."
+- **Core loop:** pick a crew for the mission, enter the rooms, each turn move each unit and then aim and fire by hand, grab loot, reach the exit or beat the target, level up the crew, buy gear, next mission.
+- **Must have:** a side view of rooms with floors, ladders, doors and cover; turns with action points; aiming by hand with a laser sight that sways a little (skill, not a hidden hit chance); ricochets off clearly marked metal walls; cover that halves damage; headshots; enemies that aim too (with a small error); loot crates in every mission; a crew that levels up; missions assembled from hand-made room pieces; fast-forward for enemy turns.
+- **Numbers:** 2 AP per unit per turn (a move of up to 5 tiles = 1 AP; shooting = 1 AP and ends that unit's turn); crew 8-14 hp, gun damage 3-8; headshot x1.5 (the top quarter of the body); cover x0.5; laser sway ±1.5-3 degrees over a 1.5-2.5 s cycle; 1 bounce for most guns, 2-3 for a ricochet gun; enemy action 0.5-1.0 s each; a mission 6-12 turns (8-15 min); reinforcements after turn 6-8; 3-4 units per mission from a crew of 4-8.
+- **Mistakes:** sway so big that aiming is luck, metal walls you can't tell from other walls, a preview that shows every bounce (no skill) or none (guessing), long enemy turns with no fast-forward, enemies shooting from places you couldn't see, rooms too big for 2 AP (a unit should reach cover in one move).
+- **Scope tip:** small = 1 sector of 12 missions, 4 crew, 8 guns, 8 enemy types, 30 room pieces, 1 boss mission. Hand-made rooms, assembled; never fully random walls.
+- **Godot:** each standing spot is a point in an `AStar2D` graph (links for walking, ladders, short jumps), units walk the path with a Tween; the laser is a `Line2D` built from `PhysicsDirectSpaceState2D.intersect_ray()`, and on a body in the "metal" collision layer the direction turns with `direction.bounce(hit_normal)`; the real shot uses the same function as the preview; head and body `Area2D` per unit (rays with `collide_with_areas` on); a turn manager state machine; damage, cover and headshot rules as plain functions tested headless.
+- **Vibe only:** SteamWorld Heist, Worms (aiming by hand), XCOM: Enemy Unknown (turns and cover).
+- **Full recipe:** 18-GAME-RECIPES.md, recipe 04 (the full plan: numbers, art, sound, build order, ready prompt).
+
 ---
 
 ## Mixing genres safely
@@ -346,4 +363,4 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 ## Which genres are good first games
 | Easier (small team, clear scope) | Medium | Hard (save for later) |
 |---|---|---|
-| Endless runner, precision platformer (one-screen rooms), puzzle-platformer, physics puzzle, survivors-like, shmup, twin-stick shooter (one arena), tile-matching puzzle, short visual novel | Tower defense, deckbuilder, top-down adventure, run-and-gun, horror platformer, beat-'em-up, stealth, rhythm action (calibration takes care), arcade sports, co-op party game (local only), tactics RPG (hand-made maps) | Metroidvania, action roguelite, farming sim, kart racing with AI, fighting game (online rollback), party RPG, city builder |
+| Endless runner, precision platformer (one-screen rooms), puzzle-platformer, physics puzzle, survivors-like, shmup, twin-stick shooter (one arena), tile-matching puzzle, short visual novel | Tower defense, deckbuilder, top-down adventure, run-and-gun, horror platformer, beat-'em-up, stealth, rhythm action (calibration takes care), arcade sports, co-op party game (local only), tactics RPG (hand-made maps), side-view tactics shooter (hand-made rooms) | Metroidvania, action roguelite, farming sim, kart racing with AI, fighting game (online rollback), party RPG, city builder |

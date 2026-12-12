@@ -90,12 +90,15 @@ GENRES['19'] = {
     block([[tx - 170, tb + 6], [tx - 160, tb - 22], [tx - 118, tb - 18], [tx - 124, tb + 8]], C.stoneD, 3.5);
 
     // ---------- characters ----------
-    const WX = 768, WY = gy(768) + 8, FX = 990, FY = gy(990) + 10, S = 1.3;
+    const WX = 768, WY = gy(768) + 8, FX = 1032, FY = gy(1032) + 10, S = 1.45, SF = 1.4; // wanderer about 336 px tall
     const LX = WX + 76 * S, LY = WY - 74 * S;
     // lantern light: two flat printed rings (no gradient)
     fillP(ctx, polyP(circ(LX, LY, 150, 150, 60)), rgba(C.ochreL, 0.35)); fillP(ctx, polyP(circ(LX, LY, 88, 88, 48)), rgba(C.ochreL, 0.45));
     const Wp = pts => pts.map(([x, y]) => [WX + x * S, WY + y * S]);
-    const Fp = pts => pts.map(([x, y]) => [FX + x * S, FY + y * S]);
+    // shadows: flat printed shapes in the dark green (no blur): a contact patch and a long one away from the lantern
+    fillP(ctx, polyP(circ(WX - 100, WY + 5, 160, 12, 30)), rgba(C.greenD, 0.7)); fillP(ctx, polyP(circ(WX + 6, WY + 3, 96, 13, 30)), C.greenD);
+    fillP(ctx, polyP(circ(FX + 70, FY + 5, 120, 10, 30)), rgba(C.greenD, 0.7)); fillP(ctx, polyP(circ(FX + 8, FY + 3, 80, 11, 30)), C.greenD);
+    const Fp = pts => pts.map(([x, y]) => [FX + x * SF, FY + y * SF]);
     block(Wp(limb(-8, -60, -26, -10, 20)), C.ind1, 3.5);
     block(Wp([[-40, -14], [-14, -16], [-12, 0], [-44, 0]]), C.sumi, 3);
     block(Wp([[-14, -150], [-70, -140], [-92, -120], [-60, -126], [-20, -134]]), C.ochre, 3.5);
@@ -116,6 +119,7 @@ GENRES['19'] = {
     block(Wp([[58, -56], [94, -56], [90, -48], [62, -48]]), C.sumi, 2.5);
     const hood = Wp([[-44, -232], [-10, -206], [18, -212], [40, -190], [44, -160], [30, -140], [-10, -138], [-36, -156], [-40, -196]]);
     fillP(ctx, polyP(hood), C.rust); ctx.save(); ctx.clip(polyP(hood)); fillP(ctx, polyP(Wp([[-50, -180], [60, -160], [60, -130], [-50, -130]])), C.rustD); ctx.restore(); carve(hood, 5);
+    carve(Wp([[-36, -218], [-30, -196], [-26, -170]]), 3, false, C.ochreL); carve(Wp([[-28, -140], [-40, -104], [-50, -60]]), 3, false, C.ochreL);
     block(circ(WX + 22 * S, WY - 170 * S, 18 * S, 22 * S, 28), C.paper, 3);
     strokeP(ctx, P(p => { p.moveTo(WX + 26 * S, WY - 176 * S); p.quadraticCurveTo(WX + 30 * S, WY - 180 * S, WX + 35 * S, WY - 176 * S); }), C.sumi, 3); // calm, half-closed eye
     fillP(ctx, ellP(WX + 26 * S, WY - 160 * S, 7, 4), rgba(C.rust, 0.6));
@@ -124,19 +128,25 @@ GENRES['19'] = {
     block(Fp(limb(-24, -26, -32, 0, 9)), C.rustD, 2.5); block(Fp(limb(20, -26, 14, 0, 9)), C.rustD, 2.5);
     block(Fp([[-34, -42], [-58, -58], [-66, -84], [-56, -108], [-40, -112], [-48, -92], [-44, -70], [-26, -54]]), C.ochre, 3.5);
     block(Fp([[-56, -108], [-40, -112], [-44, -98], [-54, -96]]), C.paper, 2.5);
-    const body = circ(FX - 4 * S, FY - 36 * S, 42 * S, 18 * S, 36); fillP(ctx, polyP(body), C.ochre);
-    ctx.save(); ctx.clip(polyP(body)); fillP(ctx, ellP(FX + 2 * S, FY - 22 * S, 34 * S, 10 * S), C.paper); ctx.restore(); carve(body, 4);
+    const body = circ(FX - 4 * SF, FY - 36 * SF, 42 * SF, 18 * SF, 36); fillP(ctx, polyP(body), C.ochre);
+    ctx.save(); ctx.clip(polyP(body)); fillP(ctx, ellP(FX + 2 * SF, FY - 22 * SF, 34 * SF, 10 * SF), C.paper); ctx.restore(); carve(body, 4);
     block(Fp(limb(-14, -26, -4, 0, 9)), C.ochre, 2.5); block(Fp(limb(30, -26, 36, 0, 9)), C.ochre, 2.5);
     block(Fp([[38, -60], [42, -88], [54, -64]]), C.rustD, 2.5); block(Fp([[48, -62], [60, -86], [62, -60]]), C.ochre, 2.5);
     block(Fp([[26, -48], [44, -66], [60, -62], [84, -48], [70, -40], [48, -34], [32, -36]]), C.ochre, 3.5);
     block(Fp([[50, -46], [84, -48], [70, -40], [52, -38]]), C.paper, 2.5);
-    fillP(ctx, polyP(circ(FX + 84 * S, FY - 48 * S, 4.5, 4.5, 10)), C.sumi); strokeP(ctx, P(p => { p.moveTo(FX + 54 * S, FY - 55 * S); p.lineTo(FX + 62 * S, FY - 55 * S); }), C.sumi, 3);
+    fillP(ctx, polyP(circ(FX + 84 * SF, FY - 48 * SF, 4.5, 4.5, 10)), C.sumi); strokeP(ctx, P(p => { p.moveTo(FX + 54 * SF, FY - 55 * SF); p.lineTo(FX + 62 * SF, FY - 55 * SF); }), C.sumi, 3);
 
     // ---------- fireflies: ochre dots with a paper core, a flat light ring ----------
-    for (let i = 0; i < 28; i++) {
-      const x = 360 + r() * 1340, y = 380 + r() * 420; if (Math.abs(x - 1480) < 120 && y < 780) continue; if (x > 640 && x < 1100 && y > 440) continue;
-      fillP(ctx, polyP(circ(x, y, 14, 14, 16)), rgba(C.ochreL, 0.35)); fillP(ctx, polyP(circ(x, y, 5, 5, 10)), C.ochre); fillP(ctx, polyP(circ(x, y, 2, 2, 8)), C.paper);
+    // a paper disc with a carved key-line ring and an ochre core reads on the ochre band, the indigo hills and the grass
+    for (const [x, y] of [[560, 470], [620, 590], [1200, 440], [1250, 560], [1320, 650], [1660, 600], [1760, 470], [420, 680], [1160, 690], [300, 560], [880, 430], [1840, 640]]) {
+      block(circ(x, y, 9, 9, 14), C.paper, 2.5); fillP(ctx, polyP(circ(x, y, 4, 4, 10)), C.ochre);
     }
+
+    // ---------- foreground: tall carved grass blades and a dark rock at the bottom-right, cut by the frame ----------
+    block([[1660, H + 30], [1700, 1004], [1790, 978], [1890, 990], [1950, 1030], [1950, H + 30]], '#2f4430', 5);
+    carve([[1720, 1010], [1790, 992], [1850, 996]], 3, false, C.greenD);
+    for (const [x, h, l] of [[1560, 150, -26], [1600, 220, 14], [1640, 180, 34], [1700, 270, -18], [1760, 240, 30], [1830, 300, -30], [1890, 250, 18], [610, 110, -14], [650, 150, 12], [700, 100, 22]])
+      block([[x - 16, H + 20], [x - 4 + l * 0.5, H - h * 0.55], [x + l, H - h], [x + 6 + l * 0.5, H - h * 0.5], [x + 16, H + 20]], x % 3 ? '#2c4430' : '#243a29', 3.5);
 
     // ---------- wood grain pressed into the colour + paper fibre ----------
     const gc = document.createElement('canvas'); gc.width = 960; gc.height = 540; const gx = gc.getContext('2d');

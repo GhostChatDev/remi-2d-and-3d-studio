@@ -64,56 +64,74 @@ GENRES['13'] = {
     lighten(TX + 16, TT + 25, 9, 0.6); sprite(WIN, TX + 13, TT + 21);
     sprite(['000', '000', '000'], TX + 6, TT + 44);
     sprite(['.0000.', '000000', '000000', '000000', '000000', '000000', '000000', '000000'], TX + 18, TB - 8);
+    // cracks and moss (moss = mid shade dither on the lit side, the 4-colour way)
+    for (const [x, y] of [[TX + 24, TT + 36], [TX + 25, TT + 37], [TX + 25, TT + 38], [TX + 24, TT + 39], [TX + 24, TT + 40], [TX + 9, TT + 60], [TX + 10, TT + 61], [TX + 10, TT + 62], [TX + 11, TT + 63]]) pb.px(x, y, C[0]);
+    for (let y = TB - 7; y < TB; y++) for (let x = TX + 1; x < TX + 12; x++) if (((x + y) & 1) && (y - (TB - 7)) * 1.6 > (x - TX) * 0.5) pb.px(x, y, C[1]);
+    for (let y = TT + 14; y < TT + 22; y++) for (let x = TX + 1; x < TX + 4; x++) if ((x + y) & 1) pb.px(x, y, C[1]);
     // fallen blocks
     sprite(['0000', '0220', '0000'], TX - 9, top(TX - 7) - 2); sprite(['000', '020', '000'], TX + TW + 2, top(TX + TW + 3) - 2); sprite(['000', '000'], TX - 16, top(TX - 15) - 1);
 
-    // ---------- fireflies ----------
-    for (const [x, y] of [[52, 72], [58, 60], [80, 66], [88, 82], [100, 58], [108, 78], [44, 88], [96, 92], [74, 50], [150, 80], [154, 64], [36, 68]]) { lighten(x, y, 3, 0.9); pb.px(x, y, C[3]); }
+    // ---------- fireflies (few, away from the hero) ----------
+    for (const [x, y] of [[40, 70], [92, 62], [100, 84], [150, 78], [154, 60], [28, 86], [86, 46]]) { lighten(x, y, 3, 0.9); pb.px(x, y, C[3]); }
 
-    // ---------- wanderer (faces right, walking, lantern held forward) ----------
-    const WX = 56, WY = top(64) - 22; // feet on the ground at x ~ 64 (40% of the width)
-    lighten(WX + 14, WY + 14, 14, 0.55); // lantern light on everything around
+    // ---------- wanderer (faces right, walking, lantern held forward); 24 px tall ----------
+    // light: the lantern on the right is the key (lit right edge), the moon gives a thin rim on the top-left
+    const WX = 56, WY = top(64) - 24; // feet on the ground at x ~ 64 (40% of the width)
+    lighten(WX + 14, WY + 14, 22, 0.75); lighten(WX + 13, WY + 14, 11, 0.85); // lantern light: two dithered steps of falloff
+    // contact shadow + a short cast shadow to the left (away from the lantern), dithered darkest shade on the ground
+    for (let x = WX - 10; x < WX + 15; x++) { const t = top(x); for (let y = t; y < t + 2; y++) { const sh = shade(x, y); if (sh === undefined) continue; if (x >= WX + 2 || ((x + y) & 1)) pb.px(x, y, C[sh > 1 ? 1 : 0]); } }
     sprite([
       '....000.........',
-      '....02200.......',
-      '.....02220......',
-      '.....022220.....',
-      '....02222330....',
-      '....02223030....',
-      '....02222330....',
-      '....00222330....',
-      '..0330022200....',
-      '.033330222220...',
-      '0333002222222330',
-      '.000.0222222100.',
-      '.....02222210...',
-      '....0222222110..',
-      '....0222122110..',
-      '...02221222110..',
-      '...02221222110..',
-      '...00222222100..',
+      '....02100.......',
+      '.....02110......',
+      '.....021110.....',
+      '....02111330....',
+      '....02113030....',
+      '....01111330....',
+      '....00111330....',
+      '..0220011100....',
+      '.022220222220...',
+      '0222002111112330',
+      '.000.0211111200.',
+      '.....021111120..',
+      '....02111111220.',
+      '....02110111220.',
+      '...021101111220.',
+      '...021101111220.',
+      '...001111111200.',
       '....00000000....',
       '....010..010....',
+      '....010...010...',
       '...010....010...',
-      '..0000....0000..',
+      '...010.....010..',
+      '..0000....00000.',
     ], WX, WY);
     // lantern hanging from the hand
     pb.px(WX + 14, WY + 11, C[0]);
     sprite(['.000.', '03330', '03330', '03330', '.000.'], WX + 12, WY + 12);
 
-    // ---------- fox (just in front, facing right): drawn small, then a 1 px dark outline ----------
+    // ---------- fox (just in front, facing right), lit on its left side by the lantern ----------
+    const FXp = 76, FYp = top(84) - 10;
+    for (let x = FXp + 2; x < FXp + 22; x++) { const t = top(x); for (let y = t; y < t + 2; y++) { const sh = shade(x, y); if (sh === undefined) continue; if (x < FXp + 17 || ((x + y) & 1)) pb.px(x, y, C[sh > 1 ? 1 : 0]); } }
     sprite([
       '............0.0...',
       '...........02020..',
       '.000.......022220.',
       '03330......0220220',
       '023330000002222220',
-      '.0222222222223300.',
-      '..02222222222330..',
-      '...022222223330...',
+      '.0322222222223300.',
+      '..03222222222330..',
+      '...032222223330...',
       '....01.01..10.10..',
       '....00.00..00.00..',
-    ], 76, top(84) - 10);
+    ], FXp, FYp);
+
+    // ---------- foreground: dark grass and a bush partly out of the screen (nearest plane, frames the scene) ----------
+    pb.ell(4, 148, 20, 15, C[0]); pb.ell(20, 150, 11, 10, C[0]); pb.ell(-2, 136, 9, 8, C[0]);
+    for (const [x, y] of [[12, 134], [18, 139], [24, 142], [2, 128], [8, 131]]) pb.disc(x, y, 2.2, C[0]); // leafy bumps on the bush edge
+    for (const [x, h, l] of [[131, 12, 2], [136, 20, 3], [140, 28, 2], [144, 22, 4], [148, 31, 1], [152, 24, 3], [156, 30, -2], [159, 18, -1], [34, 12, 2], [30, 16, -2]])
+      pb.poly([[x - 1.6, BH], [x + l, BH - h], [x + 1.6, BH]], C[0]);
+    for (const [x, y] of [[8, 136], [5, 140], [20, 141]]) pb.px(x, y, C[1]); // a few leaf glints so it is not a hole
 
     // ---------- present: 7x, centred, plain darkest border ----------
     const S = 7, OX = (W - BW * S) / 2, OY = (H - BH * S) / 2;

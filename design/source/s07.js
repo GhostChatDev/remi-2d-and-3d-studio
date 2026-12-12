@@ -34,7 +34,19 @@ GENRES['07'] = {
     ctx.restore();
     // ---------- the play layer: one black group with a rim light from the top-left ----------
     const tx = 0.78 * W - 95, tw = 190, tb = gy(0.78 * W) + 14, tt = 0.21 * H;
-    silGroup(ctx, ax => {
+    // the group is drawn ONCE into a mask, then lit: black fill, moon rim (top-left), warm lantern rim (edges facing the lantern)
+    const mkC = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    const rimBand = (mask, dx, dy, col, clip) => { const c = mkC(), x = c.getContext('2d'); x.drawImage(mask, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(mask, dx, dy);
+      x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, W, H); if (clip) { x.globalCompositeOperation = 'destination-in'; x.fillStyle = clip; x.fillRect(0, 0, W, H); } return c; };
+    const light = (mask, fill, rim, d, warm) => { const c = mkC(), x = c.getContext('2d'); x.drawImage(mask, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = fill; x.fillRect(0, 0, W, H);
+      x.globalCompositeOperation = 'source-atop'; x.drawImage(rimBand(mask, d, d, rim), 0, 0);
+      if (warm) { const cl = (x1, r1) => { const g2 = ctx.createRadialGradient(lx, ly + 40, 0, lx, ly + 40, r1); g2.addColorStop(0, '#000'); g2.addColorStop(0.45, 'rgba(0,0,0,0.85)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); return g2; };
+        const L1 = mkC(), l1 = L1.getContext('2d'); l1.save(); l1.beginPath(); l1.rect(0, 0, lx, H); l1.clip(); l1.drawImage(rimBand(mask, -6, 0, warm, cl(0, 230)), 0, 0); l1.restore();
+        l1.save(); l1.beginPath(); l1.rect(lx, 0, W, H); l1.clip(); l1.drawImage(rimBand(mask, 6, 0, warm, cl(0, 330)), 0, 0); l1.restore();
+        l1.drawImage(rimBand(mask, 0, 6, warm, cl(0, 300)), 0, 0); x.drawImage(L1, 0, 0); }
+      ctx.drawImage(c, 0, 0); };
+    const MASK = mkC();
+    (ax => { ax.fillStyle = '#000'; ax.strokeStyle = '#000';
       const F = p => ax.fill(p);
       // hill + grass blades along the crest
       F(P(p => { p.moveTo(-20, H + 10); for (let x = -20; x <= W + 20; x += 16) p.lineTo(x, gy(x)); p.lineTo(W + 20, H + 10); p.closePath(); }));
@@ -74,7 +86,8 @@ GENRES['07'] = {
       F(FB([[3, -8.8], [6.4, -8.6], [5.6, -4.8], [3.2, -5]]));
       F(FB([[3, -12.4], [3.6, -17], [6.6, -13]])); F(FB([[6.2, -13.2], [8.8, -17], [9.8, -12.2]]));
       F(ellP(...Fp(6, -10.4), 3.5 * fs, 3.2 * fs)); F(FB([[7.4, -10.4], [12, -9.4], [11.4, -8.2], [7.2, -7.6]]));
-    }, K, RIM, 4, 4);
+    })(MASK.getContext('2d'));
+    light(MASK, K, RIM, 4, '#fff2cc');
     // cover the rim the offset leaves on the canvas's left edge
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 6, H); ctx.clip(); fillP(ctx, P(p => { p.moveTo(-20, H + 10); for (let x = -20; x <= 40; x += 4) p.lineTo(x, gy(x) + 4); p.lineTo(40, H + 10); p.closePath(); }), K); ctx.restore();
     // tower window: the sky shows through the empty arch
@@ -88,10 +101,18 @@ GENRES['07'] = {
     const fx = 0.555 * W, fy = gy(0.555 * W);
     fillP(ctx, ellP(fx + 7.4 * 9, fy - 11.2 * 9, 9, 9), 'rgba(255,220,120,0.35)'); fillP(ctx, ellP(fx + 7.4 * 9, fy - 11.2 * 9, 3.6, 4.2), '#ffe08a');
     // fireflies: tiny warm glows
-    for (const [x, y] of [[480, 700], [560, 610], [1040, 640], [1290, 625], [380, 780], [1240, 560], [900, 540], [1690, 640], [1360, 700], [300, 640], [1820, 720], [1160, 470], [1500, 880], [1720, 940], [1260, 980], [760, 960]]) {
+    for (const [x, y] of [[560, 610], [1040, 600], [1190, 650], [900, 520], [1290, 560], [1360, 700], [470, 700], [1160, 470], [560, 430], [1500, 900], [760, 950]]) {
       const gg = ctx.createRadialGradient(x, y, 1, x, y, 18); gg.addColorStop(0, 'rgba(255,236,150,0.9)'); gg.addColorStop(1, 'rgba(255,236,150,0)'); ctx.fillStyle = gg; ctx.fillRect(x - 18, y - 18, 36, 36);
       fillP(ctx, ellP(x, y, 3.2, 3.2), '#fff6c8');
     }
+    // dark foreground: broad leaves at the right edge, partly out of frame, rising above the hill line into the sky
+    { const FGM = mkC(), fx2 = FGM.getContext('2d'); fx2.fillStyle = '#000';
+      fx2.beginPath(); fx2.ellipse(1900, 1120, 190, 110, 0, 0, 7); fx2.fill();
+      for (const [ang, len, wd] of [[-2.6, 230, 26], [-2.32, 320, 32], [-2.05, 400, 36], [-1.82, 470, 38], [-1.6, 420, 34], [-1.36, 330, 30], [-1.1, 240, 26], [-2.85, 160, 20]]) {
+        const bx = 1860, by = 1130, ex = bx + Math.cos(ang) * len, ey = by + Math.sin(ang) * len, cx = bx + Math.cos(ang + 0.18) * len * 0.55, cy = by + Math.sin(ang + 0.18) * len * 0.55, nx = -Math.sin(ang) * wd, ny = Math.cos(ang) * wd;
+        fx2.beginPath(); fx2.moveTo(bx - nx * 0.3, by - ny * 0.3); fx2.quadraticCurveTo(cx - nx * 1.4, cy - ny * 1.4, ex, ey); fx2.quadraticCurveTo(cx + nx * 1.4, cy + ny * 1.4, bx + nx * 0.3, by + ny * 0.3); fx2.closePath(); fx2.fill();
+      }
+      light(FGM, '#060608', '#7a3a1c', 3, null); }
     // ---------- label card: black card, rim line, clean text ----------
     const label = '07 · Silhouette'; const cx0 = 32, cy0 = 902, cw = 560, ch = 146;
     fillP(ctx, rrP(cx0, cy0, cw, ch, 18), K); strokeP(ctx, rrP(cx0 + 1, cy0 + 1, cw - 2, ch - 2, 17), rgba(RIM, 0.8), 2.5);

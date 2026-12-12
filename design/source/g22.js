@@ -42,13 +42,36 @@ GENRES['22'] = {
     strokeP(ctx, polyP([[0, 860], [W, 860]], false), INK, LW);
     // speakers stacked on the left
     for (const [x, y, s] of [[40, 620, 1], [40, 380, 0.9]]) {
-      inked(rrP(x, y, 200 * s, 240 * s, 14), INK, null, 6);
-      for (const [cy, rr] of [[y + 70 * s, 52 * s], [y + 175 * s, 38 * s]]) { inked(ellP(x + 100 * s, cy, rr, rr), '#3a3a3a', null, 6); inked(ellP(x + 100 * s, cy, rr * 0.45, rr * 0.45), PAP, null, 5); }
+      inked(rrP(x, y, 200 * s, 240 * s, 14), '#222226', null, 6);
+      ctx.save(); ctx.clip(rrP(x + 10, y + 10, 180 * s, 220 * s, 8)); ctx.fillStyle = dotTile('#3a3a42', 10, 2.2); ctx.fillRect(x, y, 200, 240); ctx.restore();
+      fillP(ctx, rrP(x + 8, y + 6, 200 * s - 16, 6, 3), '#4a4a55');
+      for (const [cx2, cy2] of [[x + 12, y + 12], [x + 200 * s - 12, y + 12], [x + 12, y + 240 * s - 12], [x + 200 * s - 12, y + 240 * s - 12]]) { fillP(ctx, ellP(cx2, cy2, 9, 9), '#8a8a96'); fillP(ctx, ellP(cx2 - 2, cy2 - 3, 3, 3), PAP); }
+      for (const [cy, rr] of [[y + 70 * s, 52 * s], [y + 175 * s, 38 * s]]) {
+        inked(ellP(x + 100 * s, cy, rr, rr), '#3a3a3a', null, 6);
+        strokeP(ctx, ellP(x + 100 * s, cy, rr * 0.75, rr * 0.75), '#55555f', 3);
+        strokeP(ctx, P(p => p.arc(x + 100 * s, cy, rr * 0.88, Math.PI * 1.1, Math.PI * 1.55)), '#9a9aa8', 4);
+        inked(ellP(x + 100 * s, cy, rr * 0.45, rr * 0.45), PAP, null, 5);
+        fillP(ctx, ellP(x + 100 * s - rr * 0.14, cy - rr * 0.16, rr * 0.12, rr * 0.08), '#ffffff');
+      }
+      inked(rrP(x + 100 * s - 30, y + 240 * s - 34, 60, 18, 4), Y, null, 3); htext(ctx, 'VOLTA', x + 100 * s, y + 240 * s - 20, { size: 13, weight: 900, fill: INK, align: 'center' });
     }
     // motion "boom" rings off the speakers
     for (const k of [1, 2, 3]) strokeP(ctx, P(p => p.arc(140, 690, 90 + k * 40, -0.7, 0.7)), INK, 7 - k);
 
+    // stage lip with footlights
+    fillP(ctx, rrP(0, 856, 1010, 16, 0), INK);
+    for (let x = 30; x < 1000; x += 80) { fillP(ctx, ellP(x, 864, 12, 6), Y); fillP(ctx, ellP(x - 3, 862, 4, 2), '#ffffff'); }
+    // two spotlight beams crossing on the performer (pale halftone light)
+    for (const [tx, w1] of [[250, 60], [880, 60]]) {
+      const beam = polyP([[tx - w1, -20], [tx + w1, -20], [770, 900], [350, 900]]);
+      ctx.save(); ctx.globalAlpha = 0.22; fillP(ctx, beam, PAP); ctx.restore();
+      halftone(200, 0, 760, 900, 14, rgba('#ffffff', 0.55), (x, y) => 0.25 + y / 2400, beam);
+    }
+    // light pool + halftone contact shadow under the leap
+    ctx.save(); ctx.globalAlpha = 0.35; fillP(ctx, ellP(565, 905, 300, 44), PAP); ctx.restore();
+    halftone(300, 870, 540, 70, 10, INK, (x, y) => 1.15 - Math.hypot((x - 570) / 230, (y - 900) / 28), ellP(570, 900, 240, 30));
     // ---------- performer: Juno Volt, mid-leap with a bolt guitar ----------
+    const MAIN = ctx; const heroC = document.createElement('canvas'); heroC.width = W; heroC.height = H; ctx = heroC.getContext('2d');
     // spiky hair behind the head
     const hx = 540, hy = 360;
     const hair = []; for (let i = 0; i < 18; i++) { const a = -Math.PI * 1.05 + i / 17 * Math.PI * 1.25, rr = i % 2 ? 78 : 150; hair.push([hx + 10 + Math.cos(a) * rr, hy - 10 + Math.sin(a) * rr * 0.9]); }
@@ -81,6 +104,16 @@ GENRES['22'] = {
     // headphones band
     strokeP(ctx, P(p => p.arc(hx + 4, hy - 4, 80, Math.PI * 1.08, Math.PI * 1.98)), INK, 14);
     inked(rrP(hx - 96, hy - 30, 34, 62, 14), Y, null, 7);
+    fillP(ctx, rrP(hx - 88, hy - 22, 8, 30, 4), '#ffffff');
+    // raised eyebrows, hair shine, cheek sweat
+    strokeP(ctx, P(p => { p.moveTo(hx - 22, hy - 26); p.quadraticCurveTo(hx - 6, hy - 36, hx + 10, hy - 28); }), INK, 6);
+    strokeP(ctx, P(p => { p.moveTo(hx + 32, hy - 28); p.quadraticCurveTo(hx + 46, hy - 36, hx + 60, hy - 26); }), INK, 6);
+    for (const [a, b2, c2, d2] of [[hx - 30, hy - 70, hx + 6, hy - 84], [hx + 30, hy - 74, hx + 50, hy - 58]]) strokeP(ctx, polyP([[a, b2], [c2, d2]], false), '#ff9aa8', 5);
+    // jacket collar + zip + cuffs
+    inked(polyP([[470, 446], [515, 438], [508, 492]]), '#1688bd', null, 5);
+    inked(polyP([[612, 448], [566, 436], [580, 492]]), '#1688bd', null, 5);
+    strokeP(ctx, P(p => { p.moveTo(482, 560); p.quadraticCurveTo(492, 600, 486, 640); }), INK, 4);
+    strokeP(ctx, P(p => { p.moveTo(598, 520); p.quadraticCurveTo(590, 556, 600, 590); }), INK, 4);
     // guitar: a lightning-bolt body, neck reaching up-left
     ctx.save(); ctx.translate(540, 610); ctx.rotate(0.5);
     inked(rrP(-330, -18, 300, 36, 8), '#8a5a2a', null, 7);
@@ -98,15 +131,51 @@ GENRES['22'] = {
     inked(capP(610, 470, 690, 370, 30, 26), B, dotsB);
     inked(capP(690, 370, 720, 250, 26, 22), '#ffd9b8', null);
     inked(ellP(724, 228, 34, 32), '#ffd9b8', null, 7);
+    // cuffs, wristband, shoelaces, trouser folds
+    inked(capP(674, 392, 686, 376, 14, 14), '#1688bd', null, 5);
+    inked(rrP(700, 262, 46, 22, 6), R, null, 5);
+    inked(capP(392, 548, 406, 566, 13, 13), '#1688bd', null, 5);
+    for (const [x0, y0] of [[436, 826], [628, 798]]) for (let k = 0; k < 3; k++) strokeP(ctx, polyP([[x0 + k * 18, y0], [x0 + k * 18 + 12, y0 + 10]], false), INK, 4);
+    strokeP(ctx, P(p => { p.moveTo(600, 690); p.quadraticCurveTo(620, 700, 640, 690); }), '#555', 4);
+    strokeP(ctx, P(p => { p.moveTo(440, 720); p.quadraticCurveTo(452, 735, 470, 732); }), '#444', 4);
+    // ---- composite the hero: halftone drop shadow, ink + paper "pop" outline ----
+    ctx = MAIN;
+    function tintC(src, fill) { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = fill; x.fillRect(0, 0, W, H); return c; }
+    const hInk = tintC(heroC, INK), hPap = tintC(heroC, PAP), hDot = tintC(heroC, dotTile('#b0122a', 12, 3.4));
+    ctx.drawImage(hDot, 30, 18);
+    for (let a = 0; a < 20; a++) ctx.drawImage(hInk, Math.cos(a / 20 * 6.283) * 19, Math.sin(a / 20 * 6.283) * 19);
+    for (let a = 0; a < 16; a++) ctx.drawImage(hPap, Math.cos(a / 16 * 6.283) * 12, Math.sin(a / 16 * 6.283) * 12);
+    ctx.drawImage(heroC, 0, 0);
+    // flying sweat drops
+    for (const [x, y, rot] of [[430, 270, -0.6], [400, 320, -0.9], [650, 290, 0.5]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); inked(P(p => { p.moveTo(0, -18); p.quadraticCurveTo(12, 2, 0, 10); p.quadraticCurveTo(-12, 2, 0, -18); }), B, null, 4); ctx.restore(); }
     for (const [a, l] of [[-0.6, 70], [-1.1, 80], [-1.6, 70], [0.1, 60]]) strokeP(ctx, polyP([[724 + Math.cos(a) * 52, 228 + Math.sin(a) * 52], [724 + Math.cos(a) * (52 + l), 228 + Math.sin(a) * (52 + l)]], false), INK, 7);
     // string vibration + flying notes
     for (const k of [0, 1, 2]) strokeP(ctx, P(p => { p.moveTo(660 + k * 26, 560); p.quadraticCurveTo(680 + k * 26, 590, 660 + k * 26, 620); }), INK, 6);
     function eighth(x, y, s, col, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); inked(ellP(0, 0, 22 * s, 16 * s, -0.4), col, null, 6); inked(rrP(16 * s, -80 * s, 10 * s, 80 * s, 3), INK, null, 0); inked(polyP([[16 * s, -80 * s], [52 * s, -56 * s], [44 * s, -40 * s], [24 * s, -54 * s]]), INK, null, 0); ctx.restore(); }
     eighth(800, 470, 0.9, PAP, -0.2); eighth(780, 690, 0.8, R, 0.3);
 
+    // confetti in the air
+    const cf = RNG(909);
+    for (let i = 0; i < 26; i++) {
+      const x = 300 + cf() * 760, y = 150 + cf() * 640;
+      if (x > 760 && y < 450) continue;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(cf() * 6);
+      inked(rrP(-9, -5, 18, 10, 2), [R, B, PAP, Y][i % 4], null, 3); ctx.restore();
+    }
     // ---------- crowd silhouettes at the stage front ----------
-    const crowd = P(p => { p.moveTo(0, H); for (let x = -20; x < 1100; x += 70) { const y = 975 + (r() * 30); p.lineTo(x, y + 40); p.arc(x + 35, y, 30, Math.PI, 0); if (r() < 0.45) { p.lineTo(x + 58, y - 30); p.lineTo(x + 70, y - 110 - r() * 30); p.lineTo(x + 84, y - 104); p.lineTo(x + 74, y - 20); } p.lineTo(x + 70, y + 40); } p.lineTo(1100, H); p.closePath(); });
-    fillP(ctx, crowd, INK);
+    const tips = [];
+    const crowd = P(p => { p.moveTo(0, H); for (let x = -20; x < 1100; x += 70) { const y = 975 + (r() * 30); p.lineTo(x, y + 40); p.arc(x + 35, y, 30, Math.PI, 0); if (r() < 0.62 && (x < 340 || x > 720)) { const ty = y - 62 - r() * 26; p.lineTo(x + 54, y - 26); p.lineTo(x + 66, ty); p.lineTo(x + 88, ty + 4); p.lineTo(x + 78, y - 18); tips.push([x + 77, ty + 2]); } p.lineTo(x + 70, y + 40); } p.lineTo(1100, H); p.closePath(); });
+    fillP(ctx, crowd, Y);
+    ctx.save(); ctx.translate(0, 7); fillP(ctx, crowd, INK); ctx.restore();
+    const cr = RNG(77);
+    tips.forEach(([x, y], i) => {
+      const col = [B, R, PAP][i % 3], a = -0.5 + cr() * 1.0;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+      ctx.globalAlpha = 0.35; fillP(ctx, ellP(0, -30, 20, 48), col); ctx.globalAlpha = 1;
+      inked(rrP(-6, -62, 12, 64, 6), col, null, 4); fillP(ctx, rrP(-2, -56, 3, 40, 2), '#ffffff');
+      fillP(ctx, ellP(0, 0, 13, 11), INK);
+      ctx.restore();
+    });
 
     // ---------- note highway ----------
     const T = 150, BOT = 1080, HL = 860;

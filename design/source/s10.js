@@ -6,7 +6,13 @@ GENRES['10'] = {
     const LAV = '#b8a6e0', PINK = '#f6b8c8', PEACH = '#ffd8b0', MINT = '#9ee0b0', SKY = '#a8c8f0', FOXC = '#ffb88a', RED = '#ff4d6d', TEAL = '#16b6d8', CREAM = '#fff4dc', PLUM = '#4a2f5e';
     const dk = (c, t = 0.45) => mix(c, PLUM, t);
     // cute shape: fill, soft shade crescent away from the top-left light, outline in a darker shade of the same fill
-    const K = (path, fill, lw = 5, shade = true) => cel(ctx, path, fill, shade ? mix(fill, '#8a6ab8', 0.22) : null, dk(fill), lw, 0, -10, -10);
+    let SC = 1; // scale of the figure being drawn: outlines keep one weight across the picture
+    const K = (path, fill, lw = 5, shade = true) => cel(ctx, path, fill, shade ? mix(fill, '#8a6ab8', 0.22) : null, dk(fill), lw * (SC !== 1 ? 1.1 / SC : 1), 0, -10 / SC, -10 / SC);
+    // soft rim band on the side facing the light (inside the shape), outline redrawn on top
+    const RIM = (path, fill, col, dx, dy, lw = 5, clip = null) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.setTransform(ctx.getTransform());
+      x.fillStyle = col; x.fill(path); x.globalCompositeOperation = 'destination-out'; x.translate(dx, dy); x.fill(path);
+      if (clip) { x.globalCompositeOperation = 'destination-in'; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = clip; x.fillRect(0, 0, W, H); }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore(); strokeP(ctx, path, dk(fill), lw * (SC !== 1 ? 1.1 / SC : 1)); };
     const soft = (x, y, rad, col, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2); };
     const sparkle = (x, y, s, col = '#fff') => fillP(ctx, P(p => { p.moveTo(x, y - s); p.quadraticCurveTo(x, y, x + s, y); p.quadraticCurveTo(x, y, x, y + s); p.quadraticCurveTo(x, y, x - s, y); p.quadraticCurveTo(x, y, x, y - s); }), col);
 
@@ -36,7 +42,7 @@ GENRES['10'] = {
     bumps(690, [[240, 260, 110], [680, 220, 90], [1080, 260, 120], [1500, 240, 100], [1900, 260, 110]], '#c4c0ea');
     bumps(750, [[0, 240, 80], [420, 280, 90], [860, 220, 70], [1260, 260, 90], [1700, 280, 80]], '#b0d8d0');
     // round trees on the near bumps
-    for (const [x, y, s] of [[300, 690, 1], [380, 700, 0.8], [1180, 700, 0.9], [1560, 690, 1], [1620, 700, 0.7]]) { ctx.fillStyle = '#c69aa0'; ctx.fillRect(x - 4 * s, y - 10 * s, 8 * s, 30 * s); fillP(ctx, ellP(x, y - 26 * s, 24 * s, 28 * s), '#8fcab8'); fillP(ctx, ellP(x - 7 * s, y - 34 * s, 9 * s, 10 * s), '#b4e2d2'); }
+    for (const [x, y, s] of [[300, 690, 1], [380, 700, 0.8], [1265, 700, 0.9], [1560, 690, 1], [1620, 700, 0.7]]) { ctx.fillStyle = '#c69aa0'; ctx.fillRect(x - 4 * s, y - 10 * s, 8 * s, 30 * s); fillP(ctx, ellP(x, y - 26 * s, 24 * s, 28 * s), '#8fcab8'); fillP(ctx, ellP(x - 7 * s, y - 34 * s, 9 * s, 10 * s), '#b4e2d2'); }
 
     // ---------- main hill (play layer) ----------
     const g = x => 812 + 0.00011 * (x - 720) ** 2 - (x > 1300 ? 0.00025 * (x - 1300) ** 2 * Math.max(0, 1 - (x - 1300) / 900) : 0);
@@ -70,21 +76,26 @@ GENRES['10'] = {
     K(P(p => { p.moveTo(tx + 108, tb - 2); p.lineTo(tx + 108, tb - 70); p.arc(tx + 136, tb - 70, 28, Math.PI, 0); p.lineTo(tx + 164, tb - 2); p.closePath(); }), '#a88a9a', 5, false);
     for (const [x, y, w, h] of [[tx - 62, tb - 20, 44, 26], [tx + tw + 14, tb - 16, 38, 22], [tx - 110, tb - 4, 28, 18]]) K(rrP(x, y, w, h, 10), STONE, 4);
 
+    // tower cast shadow on the grass (moon top-left: it falls to the right), soft and lavender
+    ctx.save(); ctx.clip(hill); fillP(ctx, P(p => { p.moveTo(tx + tw, tb - 4); p.lineTo(tx + tw + 270, tb + 6); p.quadraticCurveTo(tx + tw + 300, tb + 26, tx + tw + 240, tb + 32); p.lineTo(tx - 20, tb + 22); p.quadraticCurveTo(tx - 40, tb + 8, tx, tb - 4); p.closePath(); }), 'rgba(110,90,170,0.22)'); ctx.restore();
     // ---------- fireflies ----------
-    for (const [x, y, s] of [[600, 560, 1], [690, 470, 0.8], [910, 520, 1.1], [1010, 640, 0.9], [1180, 470, 1], [1300, 600, 0.8], [520, 680, 0.9], [1120, 720, 0.7], [860, 400, 0.8], [1660, 620, 0.9], [1780, 520, 0.8], [400, 560, 0.7], [1240, 380, 0.7]]) {
+    for (const [x, y, s] of [[560, 610, 1], [1040, 600, 0.9], [1190, 650, 0.8], [960, 470, 1], [1290, 560, 0.8], [1360, 700, 0.8], [470, 700, 0.9], [1160, 470, 0.8], [560, 430, 0.8]]) {
       soft(x, y, 26 * s, '#fff59a', 0.8); fillP(ctx, ellP(x, y, 7 * s, 7 * s), '#fffbd8'); sparkle(x + 12 * s, y - 12 * s, 5 * s, '#ffffff');
     }
 
     // ---------- wanderer (chibi, 2.5 heads, faces right, a happy walking step) ----------
-    const wx = 768, wy = g(wx) - 2;
-    soft(wx + 84, wy - 70, 200, '#fff0a0', 0.55);
-    fillP(ctx, ellP(wx + 10, wy + 4, 90, 14), 'rgba(80,120,110,0.25)');
+    const wx = 768, wy = g(wx) - 2, WK = 1.4;
+    soft(wx + 102 * WK, wy - 70 * WK, 260, '#fff0a0', 0.55);
+    fillP(ctx, ellP(wx + 14, wy + 4, 130, 18), 'rgba(80,120,110,0.28)'); fillP(ctx, ellP(wx + 14, wy + 4, 76, 10), 'rgba(80,120,110,0.22)');
+    const RIMC = '#f4fbff', WARMC = '#fff0a0';
+    const lampClip = (() => { const g2 = ctx.createRadialGradient(wx + 102 * WK, wy - 66 * WK, 0, wx + 102 * WK, wy - 66 * WK, 190); g2.addColorStop(0, '#000'); g2.addColorStop(0.6, '#000'); g2.addColorStop(1, 'rgba(0,0,0,0)'); return g2; })();
+    ctx.save(); ctx.translate(wx, wy); ctx.scale(WK, WK); ctx.translate(-wx, -wy); SC = WK;
     const CLOAK = SKY, HOOD = '#b8d4f6', SKIN = '#ffe2cc', BOOT = '#c69aa0';
     // feet (back foot behind, front foot stepping forward)
     K(ellP(wx - 26, wy - 10, 20, 13, -0.2), BOOT, 4);
     K(capP(wx - 14, wy - 50, wx - 24, wy - 18, 12, 11), '#9aa8d8', 4);
     // body: little bell cloak
-    K(blobP([[wx - 6, wy - 104], [wx + 34, wy - 92], [wx + 46, wy - 50], [wx + 40, wy - 30], [wx, wy - 26], [wx - 42, wy - 30], [wx - 50, wy - 54], [wx - 40, wy - 94]]), CLOAK, 5);
+    { const bd = blobP([[wx - 6, wy - 104], [wx + 34, wy - 92], [wx + 46, wy - 50], [wx + 40, wy - 30], [wx, wy - 26], [wx - 42, wy - 30], [wx - 50, wy - 54], [wx - 40, wy - 94]]); K(bd, CLOAK, 5); RIM(bd, CLOAK, RIMC, 5, 5); RIM(bd, CLOAK, WARMC, -6, 0, 5, lampClip); }
     K(capP(wx + 14, wy - 46, wx + 26, wy - 16, 12, 11), '#9aa8d8', 4);
     K(ellP(wx + 32, wy - 10, 21, 13, 0.1), BOOT, 4);
     // back mitten
@@ -94,7 +105,7 @@ GENRES['10'] = {
     K(blobP([[wx - 30, wy - 102], [wx - 70, wy - 96], [wx - 80, wy - 74], [wx - 56, wy - 84], [wx - 22, wy - 92]]), RED, 5);
     // head: big hood with a little pointed tip, face low and big
     const hx = wx + 2, hy = wy - 172;
-    K(blobP([[hx - 70, hy + 20], [hx - 84, hy - 40], [hx - 104, hy - 78], [hx - 40, hy - 70], [hx + 10, hy - 72], [hx + 60, hy - 50], [hx + 74, hy + 4], [hx + 58, hy + 52], [hx, hy + 70], [hx - 56, hy + 56]]), HOOD, 6);
+    { const hd = blobP([[hx - 70, hy + 20], [hx - 84, hy - 40], [hx - 104, hy - 78], [hx - 40, hy - 70], [hx + 10, hy - 72], [hx + 60, hy - 50], [hx + 74, hy + 4], [hx + 58, hy + 52], [hx, hy + 70], [hx - 56, hy + 56]]); K(hd, HOOD, 6); RIM(hd, HOOD, RIMC, 6, 6, 6); }
     K(blobP([[hx - 10, hy - 34], [hx + 38, hy - 34], [hx + 58, hy + 4], [hx + 48, hy + 42], [hx + 6, hy + 52], [hx - 22, hy + 30], [hx - 26, hy - 6]]), SKIN, 5);
     // hair fringe
     fillP(ctx, blobP([[hx - 14, hy - 30], [hx + 44, hy - 34], [hx + 50, hy - 16], [hx + 34, hy - 20], [hx + 22, hy - 8], [hx + 8, hy - 18], [hx - 12, hy - 4]]), '#9a6a7a');
@@ -115,10 +126,13 @@ GENRES['10'] = {
     fillP(ctx, ellP(lx, ly, 8, 11), '#ffffff'); fillP(ctx, ellP(lx, ly + 2, 5, 6), '#ffd060');
     K(rrP(lx - 19, ly - 26, 38, 10, 5), '#e0a0b0', 4, false); K(rrP(lx - 17, ly + 14, 34, 9, 4), '#e0a0b0', 4, false);
     K(ellP(wx + 56, wy - 76, 14, 14), HOOD, 4);
+    for (const [dx, dy, rr] of [[10, -30, 3], [-8, -50, 2.4], [14, -70, 2], [2, -88, 1.6]]) { soft(lx + dx, ly + dy, rr * 5, '#fff3a0', 0.8); sparkle(lx + dx, ly + dy, rr * 1.6, '#ffffff'); }
+    ctx.restore(); SC = 1;
 
     // ---------- fox (chibi: big head, tiny body, saturated teal bandana is its accent) ----------
-    const fx = 980, fy = g(fx) - 2;
-    fillP(ctx, ellP(fx, fy + 3, 64, 10), 'rgba(80,120,110,0.25)');
+    const fx = 1090, fy = g(fx) - 2, FK = 1.3;
+    fillP(ctx, ellP(fx + 10, fy + 3, 96, 13), 'rgba(80,120,110,0.28)');
+    ctx.save(); ctx.translate(fx, fy); ctx.scale(FK, FK); ctx.translate(-fx, -fy); SC = FK;
     K(blobP([[fx - 30, fy - 30], [fx - 74, fy - 64], [fx - 92, fy - 46], [fx - 76, fy - 20], [fx - 36, fy - 14]]), FOXC, 5);
     fillP(ctx, blobP([[fx - 76, fy - 62], [fx - 92, fy - 48], [fx - 86, fy - 34], [fx - 72, fy - 48]]), CREAM);
     for (const dx of [-22, 8]) K(rrP(fx + dx - 7, fy - 20, 14, 20, 7), '#f09a70', 4);
@@ -134,12 +148,21 @@ GENRES['10'] = {
     fillP(ctx, ellP(hfx + 40, hfy + 4, 5, 4.5), PLUM);
     fillP(ctx, ellP(hfx + 12, hfy - 4, 6.5, 9), PLUM); fillP(ctx, ellP(hfx + 10, hfy - 8, 2.6, 3), '#fff');
     fillP(ctx, ellP(hfx + 4, hfy + 10, 7, 4), 'rgba(255,120,140,0.55)');
+    ctx.restore(); SC = 1;
 
+    // foreground: a deeper-mint leafy plant in the bottom-right corner, partly out of frame (darker than the hill, soft outline)
+    { const FGC = '#5fae92';
+      for (const [ang, len, wd] of [[-2.6, 190, 28], [-2.3, 250, 34], [-2.0, 290, 38], [-1.75, 320, 40], [-1.5, 280, 36], [-1.25, 230, 32], [-1.0, 180, 28], [-2.85, 130, 22]]) {
+        const bx = 1850, by = 1130, ex = bx + Math.cos(ang) * len, ey = by + Math.sin(ang) * len, cx = bx + Math.cos(ang + 0.2) * len * 0.55, cy = by + Math.sin(ang + 0.2) * len * 0.55, nx = -Math.sin(ang) * wd, ny = Math.cos(ang) * wd;
+        const leaf = P(p => { p.moveTo(bx - nx * 0.3, by - ny * 0.3); p.quadraticCurveTo(cx - nx * 1.4, cy - ny * 1.4, ex, ey); p.quadraticCurveTo(cx + nx * 1.4, cy + ny * 1.4, bx + nx * 0.3, by + ny * 0.3); p.closePath(); });
+        K(leaf, FGC, 5); strokeP(ctx, P(p => { p.moveTo(bx, by); p.quadraticCurveTo(cx, cy, ex, ey); }), dk(FGC, 0.25), 3);
+      }
+      fillP(ctx, ellP(1900, 1130, 170, 80), FGC); }
     // ---------- label card ----------
-    const LX = 40, LY = 928, LWd = 480, LH = 116;
+    const LX = 32, LY = 902, LWd = 560, LH = 146;
     K(rrP(LX, LY, LWd, LH, 26), '#fff6fa', 5, false);
-    htext(ctx, '10 · Chibi / cute', LX + 26, LY + 46, { size: 32, weight: 800, fill: PLUM });
+    htext(ctx, '10 · Chibi / cute', LX + 28, LY + 56, { size: 36, weight: 800, fill: PLUM });
     sparkle(LX + LWd - 40, LY + 32, 12, '#ffcc4d');
-    [LAV, PINK, MINT, SKY, FOXC, RED].forEach((c, i) => { const x = LX + 26 + i * 72, y = LY + 62; fillP(ctx, rrP(x, y, 58, 34, 17), c); strokeP(ctx, rrP(x, y, 58, 34, 17), dk(c), 4); });
+    [LAV, PINK, MINT, SKY, FOXC, RED].forEach((c, i) => { const x = LX + 28 + i * 84, y = LY + 78; fillP(ctx, rrP(x, y, 68, 44, 22), c); strokeP(ctx, rrP(x, y, 68, 44, 22), dk(c), 4); });
   },
 };

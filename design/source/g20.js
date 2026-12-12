@@ -20,16 +20,23 @@ GENRES['20'] = {
     };
     const PAL = Object.values(R).flat();
     const pb = new PB(w, h);
+    const RL20 = { isSky: v => R.sky.some(c => c32(c) === v) };
     // ---------- sky backdrop (dithered) + clouds ----------
     pb.vgrad(0, 0, w, h, [R.sky[0], R.sky[1], R.sky[2], R.sky[3]]);
     for (const [x, y, l] of [[20, 120, 90], [360, 70, 110], [400, 210, 70], [30, 230, 80], [180, 252, 120]]) { pb.rect(x, y, l, 4, R.sky[4]); pb.rect(x + 8, y - 3, l - 30, 3, R.sky[4]); pb.rect(x + 4, y + 4, l - 10, 2, R.sky[3]); }
 
+    // far floating islands (air between: light, cool, low contrast)
+    for (const [x, y, s2] of [[54, 150, 1], [446, 140, 0.8]]) {
+      pb.poly([[x - 22 * s2, y], [x + 22 * s2, y], [x + 14 * s2, y + 8 * s2], [x + 4 * s2, y + 20 * s2], [x - 6 * s2, y + 12 * s2], [x - 16 * s2, y + 7 * s2]], R.sky[3]);
+      pb.rect(x - 22 * s2, y - 2, 44 * s2, 3, R.sky[4]);
+      for (let k = 0; k < 3; k++) pb.poly([[x - 12 * s2 + k * 9 * s2, y - 1], [x - 8 * s2 + k * 9 * s2, y - 10 * s2], [x - 4 * s2 + k * 9 * s2, y - 1]], R.sky[4]);
+    }
     // ---------- map ----------
-    const HM = ['3332211111', '3322111111', '3221110011', '2211100111', '2111001112', '1110011122', '1100111222', '1001112233', '0011122233', '0011122333'];
+    const HM = ['3332211100', '3322111001', '3221110011', '2211100111', '2111001112', '1110011122', '1100111222', '1001112233', '0011122233', '0011122333'];
     const N = 10, OX = 236, OY = 46, TH = 8;
     const hgt = (i, j) => +HM[j][i];
     const type = (i, j) => { const v = hgt(i, j); if (v === 0) return (j === 5 && (i === 3 || i === 4)) ? 'bridge' : 'water'; if (v === 3) return 'stone'; if ((i === 1 && j >= 4 && j <= 6) || (i === 2 && j === 6)) return 'dirt'; return 'grass'; };
-    const H2 = (i, j) => type(i, j) === 'bridge' ? 1 : hgt(i, j);
+    const H2 = (i, j) => { const t = type(i, j); return t === 'bridge' || t === 'water' ? 1 : hgt(i, j); };
     const pos = (i, j) => [OX + (i - j) * 16, OY + (i + j) * 8 - H2(i, j) * TH];
     // diamond with clean 2:1 steps; fn(x, y, edge) chooses the colour per pixel
     const diamond = (sx, sy, fn) => { for (let k = 0; k < 16; k++) { const hw = k < 8 ? 2 * (k + 1) : 2 * (16 - k); for (let x = sx - hw; x < sx + hw; x++) { const edge = x < sx - hw + 2 || x >= sx + hw - 2 || k === 0 || k === 15; const c = fn(x, sy + k, edge, k); if (c) pb.px(x, sy + k, c); } } };
@@ -66,9 +73,17 @@ GENRES['20'] = {
         if (t === 'bridge') return ((x - sx + 64) >> 2) % 2 ? cTop : cLight;
         if (edge && k < 8 && x < sx) return cLight; // lit back edge
         if (edge && (k >= 8)) return cDark;
-        if (t === 'water') return ((x + y * 3) % 11 === 0) ? R.water[4] : ((x - y * 2) % 9 === 0 ? R.water[3] : cTop);
+        if (t === 'water') { const fl = (x * 7 + y * 13 + ((y * 5) % 7) * 3) % 23; return fl < 3 && (y & 1) ? R.water[3] : fl === 11 ? R.water[4] : cTop; }
         const v = g(); return v < 0.06 ? cDark : v < 0.11 ? cLight : cTop;
       });
+      if (t === 'water') {
+        // foam along the banks: light pixels on the water edge next to land
+        for (const [di, dj, side] of [[-1, 0, 'ul'], [0, -1, 'ur'], [1, 0, 'dr'], [0, 1, 'dl']]) {
+          const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= N || b >= N) continue; const tt = type(a, b); if (tt === 'water' || tt === 'bridge') continue;
+          for (let k = 0; k < 8; k++) { const fx = side === 'ul' ? sx - 16 + k * 2 : side === 'ur' ? sx + k * 2 : side === 'dr' ? sx + 14 - k * 2 : sx - 2 - k * 2, fy = sy + 3 + (side === 'ul' ? 7 - k : side === 'ur' ? k : side === 'dr' ? 8 + k : 15 - k);
+            if ((k + i + j) % 3 !== 2) { pb.px(fx, fy + (side === 'ul' || side === 'ur' ? 1 : -1), R.water[4]); pb.px(fx + 1, fy + (side === 'ul' || side === 'ur' ? 1 : -1), R.water[3]); } }
+        }
+      }
       if (t === 'grass') for (let n = 0; n < 3; n++) { const x = sx - 8 + (g() * 16 | 0), y = sy + 5 + (g() * 6 | 0); pb.px(x, y, R.grass[4]); pb.px(x + 1, y - 1, R.grass[4]); }
       if (t === 'stone') { pb.line(sx - 6, sy + 6, sx - 1, sy + 9, R.stone[2]); pb.px(sx + 5, sy + 10, R.stone[2]); }
       // range overlays (dithered fill + solid rim) and the cursor
@@ -77,7 +92,7 @@ GENRES['20'] = {
       if (i === CUR.i && j === CUR.j) diamond(sx, sy - 2, (x, y, edge) => edge ? R.ui[5] : null);
       // scenery
       if ((i === 0 && j === 3) || (i === 9 && j === 2) || (i === 6 && j === 8) || (i === 0 && j === 6)) tree(sx, sy + 8);
-      if (i === 8 && j === 1) pillar(sx, sy + 8);
+      if (i === 9 && j === 1) pillar(sx, sy + 8);
       const u = occupied(i, j); if (u) unitDraw(u, sx, sy + 8);
     }
     function tree(x, y) { const t = new PB(w, h); t.rect(x - 1, y - 8, 3, 8, R.wood[1]); for (let k = 0; k < 3; k++) t.poly([[x - 9 + k * 2, y - 6 - k * 7], [x + 1, y - 18 - k * 7], [x + 11 - k * 2, y - 6 - k * 7]], R.leaf[2 + (k % 2)]); t.rim(c => R.leaf[3], -1, -1); pb.ell(x + 1, y, 8, 3, R.grass[1]); pb.draw(t.outline(R.leaf[0])); }
@@ -129,6 +144,33 @@ GENRES['20'] = {
       if (u.sel) { pb.poly([[x - 4, y - 37], [x + 5, y - 37], [x + 0.5, y - 32]], R.gold[2]); pb.rect(x - 4, y - 38, 9, 1, R.gold[1]); }
     }
 
+    // ---------- under the island: a tapering rock root, drawn behind the island faces ----------
+    { const under = new PB(w, h);
+      under.poly([[76, 133], [236, 213], [396, 133], [380, 146], [350, 160], [322, 178], [300, 196], [276, 222], [252, 244], [238, 256], [222, 240], [196, 214], [160, 186], [128, 166], [100, 150]], R.dirt[1]);
+      under.poly([[236, 213], [396, 133], [380, 146], [350, 160], [322, 178], [300, 196], [276, 222], [252, 244], [238, 256]], R.dirt[0]);
+      for (let k = 0; k < 9; k++) { const x = 120 + k * 28, y = 150 + Math.abs(k - 4) * -10 + 60; under.line(x, y - 20, x + (k % 2 ? 2 : -2), y + 6 + (k % 3) * 4, R.wood[0]); }
+      for (let i = 0; i < under.d.length; i++) if (under.d[i] && pb.d[i] && RL20.isSky(pb.d[i])) pb.d[i] = under.d[i];
+      // stone chunks and a dithered fade into the sky at the tip
+      // strata lines and a dithered fade into the sky toward the tip
+      for (let y = 140; y < 258; y += 9) for (let x = 60; x < 400; x++) { const v = pb.get(x, y); if ((v === c32(R.dirt[1]) || v === c32(R.dirt[0])) && (x + y) % 5) pb.px(x, y, v === c32(R.dirt[1]) ? R.dirt[0] : R.wood[0]); }
+      for (let y = 200; y < 258; y++) for (let x = 180; x < 300; x++) { const v = pb.get(x, y); if ((v === c32(R.dirt[1]) || v === c32(R.dirt[0]) || v === c32(R.wood[0])) && (BAYER[y & 3][x & 3] + 0.5) / 16 < (y - 200) / 70) pb.px(x, y, R.sky[1]); }
+    }
+    // ---------- waterfalls where the river spills off both edges ----------
+    for (const [i, j, side] of [[0, 9, 'L'], [1, 9, 'L'], [9, 0, 'R']]) {
+      const [sx, sy] = pos(i, j);
+      for (let x = (side === 'L' ? sx - 16 : sx); x < (side === 'L' ? sx : sx + 16); x++) {
+        const top = side === 'L' ? sy + 3 + 8 + Math.floor((x - (sx - 16)) / 2) : sy + 3 + 15 - Math.floor((x - sx) / 2), len = 46 + ((x * 7) % 9);
+        for (let y = top; y < top + len; y++) {
+          const f = (y - top) / len, th = (BAYER[y & 3][x & 3] + 0.5) / 16; if (f > 0.55 && th < (f - 0.55) * 2.2) continue;
+          const st = (x * 5 + Math.floor(y / 3)) % 7; pb.px(x, y, st === 0 ? R.water[4] : st < 3 ? R.water[3] : R.water[2]);
+        }
+      }
+      const mx = side === 'L' ? sx - 8 : sx + 8, my = (side === 'L' ? sy + 15 : sy + 15) + 50;
+      for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; pb.px(mx + Math.cos(a) * (8 + (k % 3) * 3), my + Math.sin(a) * 3, R.water[4]); }
+    }
+    // ---------- foreground: dark mist drifting across the bottom, partly out of frame ----------
+    { const mist = new PB(w, h); for (const [x, y, rx, ry] of [[200, 270, 26, 9], [232, 266, 20, 9], [262, 272, 30, 10], [300, 268, 22, 8], [336, 274, 34, 10], [380, 270, 20, 8]]) mist.ell(x, y, rx, ry, R.sky[0]);
+      mist.rim(() => R.sky[1], 0, -1); pb.draw(mist); }
     // ---------- HUD ----------
     const win = (x, y, ww, hh) => { pb.rect(x, y, ww, hh, R.ui[0]); pb.rect(x + 1, y + 1, ww - 2, hh - 2, R.ui[4]); pb.rect(x + 2, y + 2, ww - 4, hh - 4, R.ui[1]); pb.dith(x + 2, y + 2, ww - 4, (hh - 4) >> 1, R.ui[2], R.ui[1], 0.5); pb.rect(x + 2, y + 2, ww - 4, 1, R.ui[3]); };
     const face = (x, y, kind, team, sz = 14) => {

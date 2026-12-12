@@ -19,11 +19,19 @@ GENRES['16'] = {
     // ---------- background (flat) ----------
     ctx.fillStyle = C.sky; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = C.sky2; ctx.fillRect(0, 0, W, 300);
-    fill(ellP(640, 180, 140, 140), 'rgba(255,241,201,0.45)'); fill(ellP(640, 180, 100, 100), C.sun);
+    // the sun sits low on the right, clear of the title and the HUD; flat rays fan out from it (key light from the upper right)
+    const SUNX = 1800, SUNY = 370;
+    ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = '#fff6dc';
+    for (let i = 0; i < 9; i++) { const a0 = Math.PI * (0.62 + i * 0.075), a1 = a0 + 0.035; ctx.beginPath(); ctx.moveTo(SUNX, SUNY); ctx.lineTo(SUNX + Math.cos(a0) * 2200, SUNY + Math.sin(a0) * 2200); ctx.lineTo(SUNX + Math.cos(a1) * 2200, SUNY + Math.sin(a1) * 2200); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    fill(ellP(SUNX, SUNY, 150, 150), 'rgba(255,241,201,0.35)'); fill(ellP(SUNX, SUNY, 112, 112), 'rgba(255,241,201,0.6)'); fill(ellP(SUNX, SUNY, 80, 80), C.sun);
     for (const [x, y, s] of [[260, 170, 1], [820, 120, 0.8], [1250, 150, 0.5], [1820, 140, 0.9]]) {
       ctx.fillStyle = C.cloud; ctx.beginPath(); ctx.roundRect(x - 120 * s, y, 240 * s, 52 * s, 26 * s); ctx.fill();
       fill(ellP(x - 30 * s, y + 4 * s, 56 * s, 50 * s), C.cloud); fill(ellP(x + 46 * s, y + 14 * s, 40 * s, 36 * s), C.cloud);
     }
+    // far, pale ridge (air between us and it)
+    fill(polyP([[0, 760], [140, 640], [260, 700], [420, 560], [600, 690], [760, 610], [940, 700], [1100, 590], [1300, 690], [1460, 600], [1640, 700], [1920, 620], [1920, 900], [0, 900]]), '#c6e3e3');
+    fill(polyP([[420, 560], [470, 600], [440, 610], [400, 580]]), '#d9eeee'); fill(polyP([[1100, 590], [1150, 630], [1120, 640], [1080, 612]]), '#d9eeee');
     // three hill layers (big circles)
     for (const [x, y, rr] of [[200, 1050, 520], [900, 1120, 560], [1500, 1080, 480], [2050, 1060, 420]]) fill(ellP(x, y, rr, rr * 0.82), C.hill1);
     for (const [x, y, rr] of [[-60, 1080, 420], [620, 1100, 380], [1180, 1110, 420], [1900, 1110, 380]]) fill(ellP(x, y, rr, rr * 0.7), C.hill2);
@@ -81,15 +89,18 @@ GENRES['16'] = {
       } else if (o.kind === 'stone') {
         fill(p, C.stone);
         // flat facets
-        fill(polyP([[0, 0], [w * 0.42, 0], [w * 0.3, h * 0.55], [0, h * 0.4]]), C.stoneL);
-        fill(polyP([[w, h], [w * 0.55, h], [w * 0.7, h * 0.45], [w, h * 0.6]]), C.stoneD);
+        fill(polyP([[w, 0], [w * 0.58, 0], [w * 0.7, h * 0.55], [w, h * 0.4]]), C.stoneL);
+        fill(polyP([[0, h], [w * 0.45, h], [w * 0.3, h * 0.45], [0, h * 0.6]]), C.stoneD);
+        // cracks and chips
+        ctx.fillStyle = C.stoneD; const gc = RNG(Math.round(o.x + o.w));
+        for (let i = 0; i < Math.max(1, w / 160); i++) { const cx0 = 12 + gc() * (w - 24); fill(polyP([[cx0, 0], [cx0 + 6, h * 0.3], [cx0 + 1, h * 0.5], [cx0 + 5, h * 0.75], [cx0 + 2, h * 0.75], [cx0 - 2, h * 0.5], [cx0 + 2, h * 0.3], [cx0 - 3, 0]]), C.stoneD); }
         const g = RNG(Math.round(o.x * 3 + o.y));
         for (let i = 0; i < Math.max(2, w / 90); i++) { const x = g() * w, y = h * (0.3 + g() * 0.5); fill(ellP(x, y, 6 + g() * 6, 4 + g() * 3), C.stoneD); }
       } else if (o.kind === 'ice') {
         ctx.globalAlpha = 0.92; fill(p, C.ice); ctx.globalAlpha = 1;
         fill(polyP([[w * 0.15, h], [w * 0.55, 0], [w * 0.75, 0], [w * 0.35, h]]), 'rgba(255,255,255,0.7)');
         fill(polyP([[w * 0.62, h], [w * 0.88, 0], [w * 0.95, 0], [w * 0.69, h]]), 'rgba(255,255,255,0.55)');
-        ctx.fillStyle = C.iceD; ctx.fillRect(0, h - 10, w, 10); ctx.fillRect(w - 10, 0, 10, h);
+        ctx.fillStyle = C.iceD; ctx.fillRect(0, h - 10, w, 10); ctx.fillRect(0, 0, 10, h); ctx.fillStyle = C.iceL; ctx.fillRect(w - 6, 0, 6, h);
       }
       ctx.restore(); ctx.restore();
     }
@@ -98,8 +109,8 @@ GENRES['16'] = {
       if (sh) { fill(ellP(x, y, rr, rr), sh); return; }
       if (o.kind === 'hero') {
         fill(ellP(x, y, rr, rr), C.hero);
-        ctx.save(); ctx.clip(ellP(x, y, rr, rr)); fill(ellP(x + rr * 0.45, y + rr * 0.45, rr, rr), C.heroD); ctx.restore();
-        fill(ellP(x - rr * 0.35, y - rr * 0.4, rr * 0.28, rr * 0.18, -0.6), C.heroL);
+        ctx.save(); ctx.clip(ellP(x, y, rr, rr)); fill(ellP(x - rr * 0.45, y + rr * 0.45, rr, rr), C.heroD); ctx.restore();
+        fill(ellP(x + rr * 0.42, y - rr * 0.48, rr * 0.26, rr * 0.16, 0.6), C.heroL);
         // face + a little antenna sprout
         fill(ellP(x + rr * 0.15, y - rr * 0.05, rr * 0.18, rr * 0.22), C.white); fill(ellP(x + rr * 0.5, y - rr * 0.05, rr * 0.16, rr * 0.2), C.white);
         fill(ellP(x + rr * 0.2, y - rr * 0.02, rr * 0.09, rr * 0.11), C.ink); fill(ellP(x + rr * 0.54, y - rr * 0.02, rr * 0.08, rr * 0.1), C.ink);
@@ -109,7 +120,8 @@ GENRES['16'] = {
       } else {
         // grumpy target blob: flat dome with belly + frown
         const p = P(q => { q.moveTo(x - rr, y + rr * 0.95); q.bezierCurveTo(x - rr * 1.1, y - rr * 1.1, x + rr * 1.1, y - rr * 1.1, x + rr, y + rr * 0.95); q.closePath(); });
-        fill(p, C.foe); ctx.save(); ctx.clip(p); fill(ellP(x + rr * 0.6, y + rr * 0.5, rr * 0.9, rr), C.foeD); ctx.restore();
+        fill(p, C.foe); ctx.save(); ctx.clip(p); fill(ellP(x - rr * 0.6, y + rr * 0.5, rr * 0.9, rr), C.foeD); ctx.restore();
+        ctx.save(); ctx.clip(p); ctx.globalAlpha = 0.7; fill(ellP(x + rr * 1.05, y - rr * 0.1, rr * 0.3, rr * 0.9), '#c9b6f2'); ctx.restore();
         fill(ellP(x - rr * 0.1, y + rr * 0.45, rr * 0.5, rr * 0.35), C.foeL);
         fill(ellP(x - rr * 0.38, y - rr * 0.15, rr * 0.2, rr * 0.2), C.white); fill(ellP(x + rr * 0.22, y - rr * 0.15, rr * 0.2, rr * 0.2), C.white);
         fill(ellP(x - rr * 0.45, y - rr * 0.1, rr * 0.1, rr * 0.1), C.ink); fill(ellP(x + rr * 0.15, y - rr * 0.1, rr * 0.1, rr * 0.1), C.ink);
@@ -150,9 +162,9 @@ GENRES['16'] = {
       }
     }
     // soft single shadow: one blurred, offset copy of everything
-    ctx.save(); ctx.filter = 'blur(10px)'; ctx.globalAlpha = 0.22; ctx.translate(16, 12); drawAll('#1d2b45'); ctx.restore();
+    ctx.save(); ctx.filter = 'blur(10px)'; ctx.globalAlpha = 0.24; ctx.translate(-18, 12); drawAll('#1d3050'); ctx.restore();
     // contact shadows on the ground
-    for (const [x, rx] of [[1500, 280], [1812, 60], [330, 130], [120, 32], [186, 32], [1200, 60]]) { ctx.save(); ctx.filter = 'blur(6px)'; fill(ellP(x + 10, GY + 4, rx, 10), 'rgba(29,43,69,0.18)'); ctx.restore(); }
+    for (const [x, rx] of [[1500, 280], [1812, 60], [330, 130], [120, 32], [186, 32], [1200, 60]]) { ctx.save(); ctx.filter = 'blur(6px)'; fill(ellP(x - 14, GY + 4, rx, 10), 'rgba(29,48,80,0.22)'); ctx.restore(); }
 
     // ---------- ghost of the last try (dashed, faded) ----------
     const SX0 = 414, SY0 = 598;
@@ -174,6 +186,17 @@ GENRES['16'] = {
     let k = 0;
     for (let x = SX0 + 62; x < 1330; x += 46, k++) { const rr = Math.max(5, 12 - k * 0.36); fill(ellP(x, ay(x), rr, rr), C.white); }
 
+    // ---------- life: tufts at the fort base, chips knocked off, drifting leaves, two birds ----------
+    for (const [x0, n] of [[1258, 7], [1700, 4], [1780, 3], [250, 5], [1150, 3]]) for (let i = 0; i < n; i++) { const x = x0 + i * 13 + (i % 2) * 4, hh = 14 + (i % 3) * 7; fill(polyP([[x - 5, GY + 2], [x + 2 - (i % 2) * 6, GY - hh], [x + 5, GY + 2]]), i % 2 ? C.grass : C.grass2); }
+    fill(rrP(1252, 816, 120, 8, 4), '#7fb77a'); fill(ellP(1280, 816, 18, 6), '#7fb77a'); // moss on the stone base
+    for (const [x, y, s2] of [[1236, 864, 10], [1222, 872, 7], [1760, 872, 8], [1740, 868, 6]]) fill(polyP([[x - s2, y + s2 * 0.5], [x - s2 * 0.2, y - s2 * 0.7], [x + s2, y - s2 * 0.2], [x + s2 * 0.6, y + s2 * 0.6]]), C.stoneD);
+    for (const [x, y, a, col] of [[1010, 640, 0.6, C.grass], [1140, 560, -0.8, C.hill3], [880, 720, 1.4, C.grass2], [1720, 280, 0.3, C.grass]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); fill(ellP(0, 0, 14, 6), col); ctx.fillStyle = C.grass2; ctx.fillRect(-12, -1, 24, 2); ctx.restore(); }
+    for (const [x, y, s2] of [[1130, 200, 1], [1180, 230, 0.75]]) { ctx.save(); ctx.strokeStyle = 'rgba(34,48,74,0.55)'; ctx.lineWidth = 4 * s2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 18 * s2, y - 4 * s2); ctx.quadraticCurveTo(x - 8 * s2, y - 12 * s2, x, y); ctx.quadraticCurveTo(x + 8 * s2, y - 12 * s2, x + 18 * s2, y - 4 * s2); ctx.stroke(); ctx.restore(); }
+    // ---------- foreground: dark leafy bushes partly out of frame (frame the scene) ----------
+    const fg = '#3f7a4f', fg2 = '#346b44';
+    for (const [x, y, rr] of [[-20, 1060, 110], [70, 1090, 90], [160, 1110, 70], [1960, 1050, 120], [1850, 1090, 90], [1760, 1120, 60]]) fill(ellP(x, y, rr, rr * 0.8), fg);
+    for (const [x, y, rr] of [[30, 1010, 46], [1890, 1000, 52], [-10, 980, 40]]) fill(ellP(x, y, rr, rr * 0.85), fg2);
+    for (let i = 0; i < 12; i++) { const left = i < 6, x = left ? 20 + i * 34 : 1900 - (i - 6) * 34, hh = 50 + (i % 3) * 26; fill(polyP([[x - 9, 1080], [x + (left ? 14 : -14), 1080 - hh], [x + 9, 1080]]), i % 2 ? fg : fg2); }
     // ---------- HUD ----------
     // pause + retry buttons
     for (const bx of [92, 196]) { fill(ellP(bx + 4, 96, 46, 46), 'rgba(29,43,69,0.15)'); fill(ellP(bx, 90, 46, 46), C.white); }

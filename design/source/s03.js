@@ -12,12 +12,12 @@ GENRES['03'] = {
     const gy = x => Math.round(gyN(x / w) * h);
     const pb = new PB(w, h);
     // ---------- sky (lit values; the darkness pass comes later) ----------
-    pb.vgrad(0, 0, w, 100, [G[3], G[4], G[5], G[6]]);
+    // flat sky bands (no dither here: the darkness pass below dithers once, so no moire)
+    pb.rect(0, 0, w, 40, G[4]); pb.rect(0, 40, w, 34, G[5]); pb.rect(0, 74, w, 26, G[6]);
     for (let i = 0; i < 14; i++) pb.px(r() * w | 0, r() * 40 | 0, G[6]);
     // moon behind a band of cloud
     const mx = 36, my = 26;
-    pb.disc(mx, my, 9, G[7]); pb.disc(mx + 2, my - 1, 7.5, G[6]); // a thin, sick crescent
-    pb.dith(10, my - 1, 70, 4, G[4], G[5], 0.5); pb.dith(20, my + 4, 58, 3, G[5], G[4], 0.6); pb.dith(0, my + 8, 90, 3, G[3], G[4], 0.4);
+    // (the moon itself is drawn after the darkness pass so it stays a clean shape)
     // ---------- distant hills, three layers ----------
     const lyr = (base, a1, f1, p1, a2, f2) => x => Math.round((base + a1 * Math.sin(x / w * f1 + p1) + a2 * Math.sin(x / w * f2)) * h);
     const L1 = lyr(0.60, 0.035, 7, 1, 0.015, 19), L2 = lyr(0.665, 0.035, 5, 2.5, 0.012, 23), L3 = lyr(0.715, 0.03, 4, 0.5, 0.01, 17);
@@ -58,7 +58,7 @@ GENRES['03'] = {
     act.px(x0 + 6, y0 - 10, G[7]);
     act.px(x0 + 6, y0 - 9, G[5]); act.rect(x0 + 5, y0 - 8, 3, 1, G[5]); act.rect(x0 + 5, y0 - 7, 3, 3, G[8]); act.rect(x0 + 5, y0 - 4, 3, 1, G[5]);
     // fox: low, wary, ears up, tail down
-    const fx = 120, fy = gy(120);
+    const fx = 128, fy = gy(128);
     act.poly([[fx - 5, fy - 5], [fx - 12, fy - 3], [fx - 13, fy - 1], [fx - 6, fy - 3]], G[4]);
     act.rect(fx - 13, fy - 2, 2, 1, G[6]);
     act.ell(fx - 1, fy - 4, 4.5, 2, G[5]); act.rect(fx - 5, fy - 2, 1, 2, G[4]); act.rect(fx - 2, fy - 2, 1, 2, G[4]); act.rect(fx + 1, fy - 2, 1, 2, G[4]); act.rect(fx + 3, fy - 2, 1, 2, G[4]);
@@ -70,10 +70,10 @@ GENRES['03'] = {
     const idx = new Map(G.map((c, i) => [c32(c), i]));
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const v = pb.d[y * w + x]; const i0 = idx.get(v); if (i0 === undefined) continue;
-      let light = 0; for (const [Lx, Ly, Lr] of lights) light = Math.max(light, 1 - Math.hypot(x - Lx, (y - Ly) * 1.2) / Lr);
+      let light = 0; for (const [Lx, Ly, Lr] of lights) { const bg = Lr > 50 && y < gy(x) - 1; light = Math.max(light, (bg ? 0.75 : 1) - Math.hypot(x - Lx, (y - Ly) * 1.2) / (bg ? 30 : Lr)); } // lantern light falls on the ground, little on the far hills (hero stands out)
       light = Math.max(light, 0.42 * Math.exp(-(((y - 94) / 20) ** 2)), 0.5 * (1 - Math.hypot(x - tx - 10, y - tt - 6) / 44)); // faint glow of fog on the horizon
       const dark = 3.3 * (1 - Math.max(0, light)) ** 1.15 - 1.6 * Math.max(0, light - 0.55) / 0.45;
-      const th = (BAYER[(y + 2) & 3][(x + 1) & 3] + 0.5) / 16; const st = Math.floor(dark) + (((dark % 1) + 1) % 1 > th ? 1 : 0);
+      const th = (BAYER[y & 3][x & 3] + 0.5) / 16; const st = Math.floor(dark) + (((dark % 1) + 1) % 1 > th ? 1 : 0);
       pb.d[y * w + x] = c32(G[Math.max(0, Math.min(7, i0 - st))]);
     }
     // lantern halo: two dithered rings, then the flame
@@ -81,18 +81,51 @@ GENRES['03'] = {
       const d = Math.hypot(x + 0.5 - lx, y + 0.5 - ly), th = (BAYER[y & 3][x & 3] + 0.5) / 16; const v = idx.get(pb.get(x, y)); if (v === undefined) continue;
       if (d < 4) pb.px(x, y, G[Math.min(8, v + 2)]); else if (d < 8 && th < 0.55) pb.px(x, y, G[Math.min(8, v + 2)]); else if (d < 14 && th < 0.3) pb.px(x, y, G[Math.min(8, v + 1)]);
     }
+    // shadows: contact pools under the feet, and long shadows thrown AWAY from the lantern (behind the wanderer, ahead of the fox)
+    const shadeG = (cx, cy, rx, ry, dens) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h || y < gy(x)) continue; const v = idx.get(pb.get(x, y)); if (v === undefined) continue;
+      const d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry); if (d > 1) continue;
+      const lv = (1 - d) * dens, th = (BAYER[y & 3][x & 3] + 0.5) / 16, k = Math.floor(lv) + ((lv % 1) > th ? 1 : 0); pb.px(x, y, G[Math.max(0, v - k)]); } };
+    shadeG(x0 - 14, y0 + 1, 18, 2.2, 2.6); shadeG(x0, y0 + 1, 7, 2, 3);
+    shadeG(fx + 10, fy + 1, 12, 1.8, 2.2); shadeG(fx, fy + 1, 6, 1.5, 3);
     // actors on top, lit by their own lantern (far side one step darker, no dither)
     const actO = act.outline(G[0]); const idxA = new Map(G.map((c, i) => [c32(c), i]));
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = actO.d[y * w + x]; if (!v) continue; const i = idxA.get(v); const d = Math.hypot(x - lx, y - ly); pb.d[y * w + x] = c32(G[Math.max(0, i - (d > 16 ? 1 : 0))]); }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = actO.d[y * w + x]; if (!v) continue; let i = idxA.get(v); const d = Math.hypot(x - lx, y - ly);
+      if (act.get(x, y)) { const towardL = x < lx ? !act.get(x + 1, y) : !act.get(x - 1, y); const back = !act.get(x - 1, y) || !act.get(x, y - 1);
+        if (towardL && d < 12 && i >= 3) i = Math.min(8, i + 2); else if (back && i >= 3) i = Math.min(7, i + 1); else if (d > 16) i = Math.max(0, i - 1); }
+      pb.d[y * w + x] = c32(G[Math.max(0, i)]); }
     // fireflies: few, pale, slow — they could be anything
     for (const [x, y] of [[70, 92], [86, 80], [140, 86], [156, 98], [60, 104], [176, 74], [230, 92]]) { pb.px(x, y, G[7]); pb.px(x + 1, y, G[5]); }
+    // dark foreground: dead grass tufts and a thorn branch in the bottom-right corner (frames the scene)
+    for (let i = 0; i < 26; i++) { const bx = 196 + i * 2.4 + (r() * 2 | 0), hh = 6 + (r() * 16 | 0), lean = (i - 13) * 0.4 + (r() - 0.5) * 3; pb.poly([[bx - 1.2, h], [bx + lean, h - hh], [bx + 1.2, h]], G[0]); }
+    pb.ell(236, h + 4, 30, 12, G[0]);
+    { let x = 256, y = 104; for (let t = 0; t < 46; t++) { x -= 1; y += (t % 3 === 0 ? 1 : 0) - (t > 30 && t % 4 === 0 ? 1 : 0); pb.px(x, y, G[0]); pb.px(x, y + 1, G[0]); if (t % 7 === 3) { pb.line(x, y, x - 2, y - 3, G[0]); pb.line(x, y + 1, x - 1, y + 4, G[0]); } } }
     // vignette (dither to black at the edges)
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const dx = (x - w * 0.45) / (w / 2), dy = (y - h * 0.55) / (h / 2); const v = Math.max(0, Math.hypot(dx * 0.85, dy) - 0.7) * 2.0;
       if ((BAYER[y & 3][x & 3] + 0.5) / 16 < v) pb.px(x, y, G[0]);
     }
     // grain: a few pixels one step lighter
-    for (let i = 0; i < 380; i++) { const x = r() * w | 0, y = r() * h | 0; const v = idx.get(pb.get(x, y)); if (v !== undefined && v < 5) pb.px(x, y, G[v + 1]); }
+    for (let i = 0; i < 110; i++) { const x = r() * w | 0, y = r() * h | 0; const v = idx.get(pb.get(x, y)); if (v !== undefined && v < 5) pb.px(x, y, G[v + 1]); }
+    // the moon: a thin, sick crescent with a cloud band across it, and a faint ring of light
+    for (let y = my - 16; y <= my + 16; y++) for (let x = mx - 16; x <= mx + 16; x++) { const d = Math.hypot(x + 0.5 - mx, y + 0.5 - my); const v = idx.get(pb.get(x, y)); if (v !== undefined && d < 15 && d > 9 && (BAYER[y & 3][x & 3] + 0.5) / 16 < 0.5 * (15 - d) / 6) pb.px(x, y, G[Math.min(5, v + 1)]); }
+    { const moon = new PB(w, h); moon.disc(mx, my, 8.5, G[7]); moon.disc(mx - 0.8, my - 0.6, 7.6, G[8]);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (Math.hypot(x + 0.5 - mx - 3.6, y + 0.5 - my + 2.2) < 7.6) moon.d[y * w + x] = 0;
+      pb.draw(moon); }
+    for (let x = mx - 13; x < mx + 22; x++) { pb.px(x, my + 3, G[3]); if (x > mx - 6 && x < mx + 14) pb.px(x, my + 4, G[2]); }
+    for (let x = mx - 2; x < mx + 26; x++) if (x % 5) pb.px(x, my - 4, G[3]);
+    // dark foreground: a dead tree at the right edge, partly out of frame, black against the fog band and sky, moon rim on its left
+    { const fg = new PB(w, h);
+      fg.poly([[247, h], [244, 110], [246, 80], [243, 56], [246, 36], [252, 20], [256, 14], [256, h]], G[0]);
+      const br = (x, y, pts) => { let px = x, py = y; for (const [dx, dy, t] of pts) { const nx = px + dx, ny = py + dy; for (let k = 0; k <= 1; k++) fg.line(px, py + k * (t > 1 ? 1 : 0), nx, ny + k * (t > 1 ? 1 : 0), G[0]); px = nx; py = ny; } };
+      br(245, 62, [[-8, -6, 2], [-6, -2, 2], [-5, -5, 1], [-3, -1, 1]]); br(237, 56, [[-2, 5, 1], [-3, 2, 1]]);
+      br(246, 40, [[-6, -8, 2], [-4, -6, 1], [-4, -1, 1]]); br(240, 32, [[-6, 2, 1], [-3, 4, 1]]);
+      br(245, 96, [[-7, -3, 2], [-5, 1, 1]]); br(250, 24, [[-2, -8, 1], [-3, -4, 1]]);
+      fg.ell(238, h + 2, 22, 8, G[0]);
+      for (let i = 0; i < 14; i++) { const bx = 218 + i * 2.6 + (r() * 2 | 0), hh = 5 + (r() * 10 | 0); fg.poly([[bx - 1.2, h], [bx + (r() - 0.5) * 4, h - hh], [bx + 1.2, h]], G[0]); }
+      const o = new PB(w, h); o.d.set(fg.d);
+      for (let yy = 1; yy < h; yy++) for (let xx = 1; xx < w; xx++) if (fg.get(xx, yy) && !fg.get(xx - 1, yy) && yy < 120 && ((xx + yy) & 1 || yy < 70)) o.px(xx, yy, G[2]);
+      pb.draw(o); }
     // the one red accent: something watching from the tower window
     pb.px(tx + 9, tt + 21, RED); pb.px(tx + 11, tt + 21, RED);
     // ---------- label card ----------

@@ -38,6 +38,7 @@ GENRES['21'] = {
       pb.poly([[x, base - th], [x - 7, base], [x + 7, base]], C.t1);
     }
     pb.rect(0, 66, w, 6, C.t1);
+    for (let y = 58; y < 72; y++) for (let x = 0; x < w; x++) { const t = 1 - Math.abs(y - 66) / 8; if ((BAYER[y & 3][x & 3] + 0.5) / 16 < t * 0.35 && pb.get(x, y) === c32(C.t1)) pb.px(x, y, C.m1); }
     // ruined shrine arch in the middle back
     function pillar(x, top, bot) { pb.rect(x, top, 10, bot - top, C.st1); pb.rect(x, top, 2, bot - top, C.st2); pb.rect(x + 8, top, 2, bot - top, C.st0); for (let y = top + 6; y < bot; y += 7) pb.rect(x, y, 10, 1, C.st0); pb.rect(x - 2, top - 3, 14, 3, C.st2); pb.rect(x - 2, top - 3, 14, 1, C.st3); }
     pillar(136, 30, 74); pillar(178, 34, 74);
@@ -163,6 +164,8 @@ GENRES['21'] = {
     mage(slots[1][0] - 6, slots[1][1]); // stepped forward: active
     rogue(slots[2][0], slots[2][1]);
     cleric(slots[3][0], slots[3][1]);
+    { const src = new Uint32Array(act.d), no = new Set([c32(OL), c32(C.eye), c32(C.white), c32(C.yel), c32(C.orb2), c32(C.orb)]);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = src[y * w + x]; if (!v || no.has(v)) continue; const nx = x < 160 ? x + 1 : x - 1, bx = x < 160 ? x - 1 : x + 1; if (!src[y * w + nx] && src[y * w + bx] && y < 126) act.px(x, y, C.s5); } }
     const actO = act.outline(OL);
     // dust footsteps where Bram left his slot
     const fx = new PB(w, h);
@@ -183,12 +186,15 @@ GENRES['21'] = {
     // ---------- damage number (big, outlined) ----------
     const dmg = new PB(w, h);
     const D5 = { '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'], '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'], '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'] };
-    let dx0 = 42;
-    for (const ch of '248') { const g = D5[ch]; for (let j = 0; j < 7; j++) for (let i = 0; i < 5; i++) if (g[j][i] === '1') { dmg.rect(dx0 + i * 2, 48 + j * 2, 2, 2, j < 2 ? C.white : C.yel); } dx0 += 12; }
+    let dx0 = 58; // above Mossback's head, clear of the slash arc (its tip ends at y 44)
+    for (const ch of '248') { const g = D5[ch]; for (let j = 0; j < 7; j++) for (let i = 0; i < 5; i++) if (g[j][i] === '1') { dmg.rect(dx0 + i * 2, 26 + j * 2, 2, 2, j < 2 ? C.white : C.yel); } dx0 += 12; }
     const dmgO = dmg.outline(OL, true);
     pb.draw(dmgO);
-    const weak = new PB(w, h); ptext(weak, 'WEAK!', 80, 50, C.low, 1); pb.draw(weak.outline(OL, true));
+    const weak = new PB(w, h); ptext(weak, 'WEAK!', 96, 31, C.low, 1); pb.draw(weak.outline(OL, true));
 
+    // ---------- foreground: dark grass tufts at the edges of the field, partly out of frame ----------
+    for (const [x0, x1] of [[0, 46], [282, 320]]) for (let x = x0; x < x1; x += 2) { const hh = 4 + ((x * 7) % 9); pb.line(x, 132, x + ((x % 4) - 1), 132 - hh, C.t0); if (x % 6 === 0) pb.px(x + 1, 131 - hh, C.t2); }
+    pb.rect(0, 132, w, h - 132, OL);
     // ---------- HUD ----------
     const hud = new PB(w, h);
     function win(x, y, ww, hh) {
@@ -199,42 +205,42 @@ GENRES['21'] = {
       for (const [cx, cy] of [[x + 1, y + 1], [x + ww - 3, y + 1], [x + 1, y + hh - 3], [x + ww - 3, y + hh - 3]]) hud.rect(cx, cy, 2, 2, C.gold);
     }
     // top: skill help line
-    win(66, 3, 188, 13);
-    ptext(hud, 'EMBER LANCE: A SPEAR OF FIRE. 1 FOE', 72, 7, C.white);
+    win(66, 4, 188, 13);
+    ptext(hud, 'EMBER LANCE: A SPEAR OF FIRE. 1 FOE', 72, 8, C.white);
     // command menu
-    win(3, 131, 60, 46);
+    win(4, 130, 58, 46);
     const cmds = ['ATTACK', 'SKILL', 'ITEM', 'GUARD'];
-    cmds.forEach((s, i) => ptext(hud, s, 16, 137 + i * 10, i === 1 ? C.yel : C.white));
+    cmds.forEach((s, i) => ptext(hud, s, 17, 136 + i * 10, i === 1 ? C.yel : C.white));
     // pointing glove cursor at SKILL
-    hud.poly([[6, 145], [13, 149.5], [6, 154]], OL); hud.poly([[7, 146], [12, 149.5], [7, 153]], C.white); hud.rect(7, 149, 3, 1, C.gold);
-    ptext(hud, 'WREN', 8, 126, C.gold, 1, OL);
+    hud.poly([[7, 144], [14, 148.5], [7, 153]], OL); hud.poly([[8, 145], [13, 148.5], [8, 152]], C.white); hud.rect(8, 148, 3, 1, C.gold);
+    ptext(hud, 'WREN', 9, 124, C.gold, 1, OL);
     // skill sub-menu
-    win(64, 131, 88, 46);
+    win(64, 130, 86, 46);
     const skills = [['EMBER LANCE', '12'], ['FROST BLOOM', '8'], ['STATIC VEIL', '6'], ['STAR SHARD', '20']];
-    hud.rect(67, 135, 82, 8, C.uiHi);
-    skills.forEach(([n, mp], i) => { const col = i === 3 ? C.grey : (i === 0 ? C.yel : C.white); ptext(hud, n, 70, 137 + i * 10, col); ptext(hud, mp, 148 - ptextW(mp), 137 + i * 10, i === 3 ? C.grey : C.mp); });
+    hud.rect(67, 134, 80, 8, C.uiHi);
+    skills.forEach(([n, mp], i) => { const col = i === 3 ? C.grey : (i === 0 ? C.yel : C.white); ptext(hud, n, 70, 136 + i * 10, col); ptext(hud, mp, 146 - ptextW(mp), 136 + i * 10, i === 3 ? C.grey : C.mp); });
     // party status
-    win(153, 131, 164, 46);
+    win(152, 130, 164, 46);
     const party = [['BRAM', 312, 340, 18, 40], ['WREN', 188, 210, 61, 96], ['KIT', 204, 260, 30, 44], ['OONA', 61, 230, 88, 120]];
-    ptext(hud, 'HP', 196, 127, C.hp, 1, OL); ptext(hud, 'MP', 268, 127, C.mp, 1, OL);
+    ptext(hud, 'HP', 195, 124, C.hp, 1, OL); ptext(hud, 'MP', 267, 124, C.mp, 1, OL);
     party.forEach(([n, hp, hpm, mp, mpm], i) => {
-      const y = 136 + i * 10;
-      if (i === 1) hud.rect(156, y - 2, 158, 9, C.uiHi);
-      ptext(hud, n, 159, y, i === 1 ? C.yel : C.white);
+      const y = 135 + i * 10;
+      if (i === 1) hud.rect(155, y - 2, 158, 9, C.uiHi);
+      ptext(hud, n, 158, y, i === 1 ? C.yel : C.white);
       const bw = 36, f = hp / hpm, low = f < 0.3;
-      hud.rect(177, y + 1, bw + 2, 4, OL); hud.rect(178, y + 2, Math.round(bw * f), 2, low ? C.low : C.hp); hud.rect(178, y + 3, Math.round(bw * f), 1, low ? '#a02828' : C.hp2);
-      const hs = String(hp); ptext(hud, hs, 230 - ptextW(hs) + 0, y, low ? C.low : C.white); ptext(hud, '/' + hpm, 231, y, C.grey);
+      hud.rect(176, y + 1, bw + 2, 4, OL); hud.rect(177, y + 2, Math.round(bw * f), 2, low ? C.low : C.hp); hud.rect(177, y + 3, Math.round(bw * f), 1, low ? '#a02828' : C.hp2);
+      const hs = String(hp); ptext(hud, hs, 229 - ptextW(hs), y, low ? C.low : C.white); ptext(hud, '/' + hpm, 230, y, C.grey);
       const mw = 22, g = mp / mpm;
-      hud.rect(258, y + 1, mw + 2, 4, OL); hud.rect(259, y + 2, Math.round(mw * g), 2, C.mp); hud.rect(259, y + 3, Math.round(mw * g), 1, C.mp2);
-      const ms = String(mp); ptext(hud, ms, 312 - ptextW(ms), y, C.white);
+      hud.rect(257, y + 1, mw + 2, 4, OL); hud.rect(258, y + 2, Math.round(mw * g), 2, C.mp); hud.rect(258, y + 3, Math.round(mw * g), 1, C.mp2);
+      const ms = String(mp); ptext(hud, ms, 311 - ptextW(ms), y, C.white);
     });
     // enemy names (top-left tag)
-    win(3, 18, 50, 25);
-    ptext(hud, 'MOSSBACK', 7, 22, C.white); ptext(hud, 'BOGLING', 7, 29, C.white); ptext(hud, 'GLIMJELLY', 7, 36, C.white);
+    win(4, 20, 44, 25);
+    ptext(hud, 'MOSSBACK', 8, 24, C.white); ptext(hud, 'BOGLING', 8, 31, C.white); ptext(hud, 'GLIMJELLY', 8, 38, C.white);
     // turn order strip (top-right): small portrait chips
-    win(258, 18, 58, 13);
+    win(258, 20, 58, 13);
     const order = [C.pur, C.red2, C.bog1, C.grn, C.rock1, C.cream];
-    order.forEach((c, i) => { hud.rect(261 + i * 9, 21, 7, 7, OL); hud.rect(262 + i * 9, 22, 5, 5, c); if (i === 0) hud.rect(261, 28, 7, 1, C.yel); });
+    order.forEach((c, i) => { hud.rect(261 + i * 9, 23, 7, 7, OL); hud.rect(262 + i * 9, 24, 5, 5, c); if (i === 0) hud.rect(261, 30, 7, 1, C.yel); });
     pb.draw(hud);
     pb.snap([...new Set(Object.values(C).concat([OL, '#a02828']))]);
     pb.present(ctx);

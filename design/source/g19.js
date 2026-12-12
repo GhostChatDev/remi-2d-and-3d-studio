@@ -28,8 +28,10 @@ GENRES['19'] = {
       pb.rect(x, y, 16, 1, R.floor[1]); pb.rect(x, y, 1, 12, R.floor[1]);
       if (r() < 0.35) pb.rect(x + 2, y + 2, 12, 8, R.floor[3]); if (r() < 0.15) pb.rect(x + 3 + (r() * 8 | 0), y + 4 + (r() * 5 | 0), 3, 1, R.floor[1]);
     }
-    // moss in the grout
+    // moss in the grout, cracked stones, a few fallen leaves
     for (let i = 0; i < 120; i++) pb.px(r() * w, r() * h, R.hedge[2]);
+    for (let i = 0; i < 40; i++) { let x = r() * w, y = 70 + r() * 186; for (let k = 0; k < 6; k++) { const nx = x + (r() - 0.3) * 4, ny = y + (r() - 0.5) * 3; pb.line(x, y, nx, ny, R.floor[1]); x = nx; y = ny; } }
+    for (let i = 0; i < 26; i++) { const x = r() * 370, y = 72 + r() * 180, c = r() < 0.5 ? R.wood[3] : R.hedge[3]; pb.px(x, y, c); pb.px(x + 1, y, c); pb.px(x + 1, y - 1, c); }
 
     // ---------- manor (top): slate roof + front wall with windows and a door ----------
     pb.rect(0, 0, 310, 40, R.roof[2]);
@@ -46,7 +48,7 @@ GENRES['19'] = {
     // ---------- right: hedge garden + small pond ----------
     const hedge = (x, y, ww, hh) => { pb.rect(x, y, ww, hh, R.hedge[2]); for (let i = 0; i < ww * hh / 10; i++) pb.px(x + r() * ww, y + r() * hh, r() < 0.5 ? R.hedge[3] : R.hedge[1]); pb.rect(x, y + hh - 4, ww, 4, R.hedge[1]); pb.rect(x, y + hh, ww, 2, R.floor[0]); block(x, y, ww, hh); };
     hedge(372, 0, 108, 34); hedge(372, 34, 24, 90); hedge(440, 70, 40, 96); 
-    pb.ell(412, 196, 34, 16, R.wall[3]); pb.ell(412, 196, 30, 13, R.water[1]); pb.ell(406, 193, 18, 7, R.water[2]); pb.rect(396, 192, 6, 1, R.moon[0]); pb.rect(414, 199, 4, 1, R.moon[0]); block(378, 180, 68, 32);
+    pb.ell(412, 196, 34, 16, R.wall[3]); pb.ell(412, 196, 30, 13, R.water[1]); pb.ell(406, 193, 18, 7, R.water[2]); pb.rect(396, 192, 6, 1, R.moon[0]); pb.rect(414, 199, 4, 1, R.moon[0]); for (const [lx, ly] of [[426, 200], [398, 202], [430, 191]]) { pb.ell(lx, ly, 3, 2, R.hedge[3]); pb.px(lx + 1, ly - 1, R.hedge[4]); pb.px(lx, ly, R.water[1]); } block(378, 180, 68, 32);
     // ---------- bottom: low wall with ivy ----------
     pb.rect(0, 256, 480, 4, R.wall[3]); pb.rect(0, 260, 480, 10, R.wall[2]); for (let x = 0; x < 480; x += 10) pb.rect(x, 260, 1, 10, R.wall[1]);
     for (let i = 0; i < 70; i++) { const x = r() * 480; pb.rect(x, 256 + r() * 8, 2 + r() * 4, 2, R.hedge[3]); }
@@ -57,13 +59,14 @@ GENRES['19'] = {
     // crate stack (hero's cover) + barrel
     for (const [x, y] of [[196, 140], [212, 140], [196, 156], [212, 156], [204, 124]]) {
       props.rect(x, y, 16, 16, R.wood[3]); props.rect(x, y, 16, 3, R.wood[4]); props.rect(x + 1, y + 4, 14, 1, R.wood[2]); props.rect(x + 1, y + 9, 14, 1, R.wood[2]); props.line(x + 2, y + 14, x + 13, y + 4, R.wood[2]); props.rect(x, y + 15, 16, 1, R.wood[1]);
+      for (const [cx, cy] of [[x, y], [x + 14, y], [x, y + 13], [x + 14, y + 13]]) { props.rect(cx, cy, 2, 2, R.metal[1]); props.px(cx, cy, R.metal[2]); }
     }
     block(196, 124, 32, 48);
     props.ell(240, 160, 8, 9, R.wood[3]); props.ell(240, 157, 7, 5, R.wood[4]); props.rect(232, 162, 17, 1, R.metal[1]); props.rect(233, 155, 15, 1, R.metal[1]); block(232, 151, 17, 18);
     // lamp post + bench + statue
     props.rect(329, 74, 3, 30, R.metal[1]); props.rect(325, 70, 11, 6, R.metal[1]); props.rect(327, 71, 7, 4, R.lamp[1]); props.rect(328, 72, 3, 1, R.lamp[2]); props.rect(326, 102, 9, 3, R.metal[0]);
     props.rect(282, 92, 30, 5, R.wood[4]); props.rect(282, 97, 30, 2, R.wood[2]); props.rect(284, 99, 2, 4, R.wood[1]); props.rect(308, 99, 2, 4, R.wood[1]);
-    props.rect(90, 196, 14, 6, R.wall[3]); props.ell(97, 188, 5, 8, R.wall[4]); props.disc(97, 178, 4, R.wall[4]); block(90, 178, 14, 24);
+    props.rect(90, 196, 14, 6, R.wall[3]); props.rect(90, 196, 14, 1, R.wall[4]); props.ell(97, 188, 5, 8, R.wall[4]); props.disc(97, 178, 4, R.wall[4]); props.line(102, 196, 102, 180, R.metal[1]); props.rect(100, 184, 5, 1, R.metal[1]); props.px(95, 177, R.wall[2]); props.px(98, 177, R.wall[2]); props.rect(91, 199, 4, 2, R.hedge[3]); props.px(96, 192, R.hedge[3]); props.px(99, 186, R.hedge[3]); block(90, 178, 14, 24);
     // ---------- shadows (from the moon, top-right -> bottom-left) ----------
     const shadeRect = (pts) => { const t = new PB(w, h); t.poly(pts, '#ffffff'); for (let i = 0; i < t.d.length; i++) if (t.d[i] && !props.d[i]) pb.d[i] = shift(pb.d[i], -1); };
     shadeRect([[196, 172], [228, 172], [228, 124], [204, 124], [176, 140], [168, 186], [196, 188]]);
@@ -85,7 +88,7 @@ GENRES['19'] = {
     pb.draw(props.outline(c => { const e = RL.get(c); return e ? e[0][0] : R.ui[0]; }));
     // ---------- guards ----------
     const G1 = { x: 300, y: 158 }, G2 = { x: 70, y: 112 };
-    light(G1.x - 8, G1.y + 2, 16, 12, 1);
+    light(G1.x - 8, G1.y + 2, 16, 12, 1); light(G2.x - 8, G2.y + 2, 14, 10, 1);
     const actors = new PB(w, h);
     function guard(g, face) {
       pb.ell(g.x, g.y + 6, 7, 3, R.floor[0]);
@@ -106,7 +109,10 @@ GENRES['19'] = {
     actors.rect(H0.x + 6, H0.y - 6, 3, 1, R.teal[2]); // eye slit
     actors.rect(H0.x - 1, H0.y - 4, 7, 2, R.teal[1]); actors.line(H0.x - 2, H0.y - 3, H0.x - 9, H0.y - 7, R.teal[1]); actors.line(H0.x - 9, H0.y - 7, H0.x - 13, H0.y - 5, R.teal[1]);
     actors.disc(H0.x + 7, H0.y + 2, 2, R.cloak[3]); actors.line(H0.x + 8, H0.y + 2, H0.x + 12, H0.y - 1, R.metal[3]); // hand + dagger
-    actors.rim(c => R.moon[0], 1, -1, v => v === c32(R.cloak[2]) || v === c32(R.cloak[3]) || v === c32(R.cloak[1]));
+    { const isCloak = v => v === c32(R.cloak[2]) || v === c32(R.cloak[3]) || v === c32(R.cloak[1]);
+      actors.rim(c => R.moon[0], 1, -1, isCloak); actors.rim(c => R.moon[1], 1, -1, v => v === c32(R.moon[0])); actors.rim(c => R.moon[0], 1, 0, isCloak); }
+    // scarf tail streaming behind (the only colour on the hero)
+    actors.line(H0.x - 13, H0.y - 5, H0.x - 17, H0.y - 2, R.teal[2]); actors.line(H0.x - 9, H0.y - 6, H0.x - 13, H0.y - 4, R.teal[2]);
     pb.draw(actors.outline(c => { const e = RL.get(c); return e ? e[0][0] : R.ui[0]; }));
 
     // ---------- vision cones (dithered, blocked by cover) ----------
@@ -146,6 +152,18 @@ GENRES['19'] = {
     ptext(pb, '?', bx + 2, by + 1, R.sus[0], 2);
     pb.rect(G1.x - 8, G1.y - 20, 16, 3, R.ui[0]); pb.rect(G1.x - 7, G1.y - 19, 9, 1, R.sus[1]);
 
+    // ---------- life: moths circling the lamp ----------
+    for (const [dx, dy] of [[-8, -6], [6, -10], [10, -2], [-4, -13], [13, -9]]) { pb.px(330 + dx, 72 + dy, R.lamp[2]); pb.px(330 + dx + 1, 72 + dy, R.lamp[1]); }
+    // ---------- foreground: an old tree leaning in from the left edge, its dappled moon shadow on the stones ----------
+    { const cr = RNG(1990), sh2 = new PB(w, h);
+      for (let i = 0; i < 40; i++) { const a = cr() * Math.PI * 2, d = Math.sqrt(cr()) * 46; sh2.disc(30 + Math.cos(a) * d * 1.2, 214 + Math.sin(a) * d * 0.7, 3 + cr() * 6, '#ffffff'); }
+      for (let i = 0; i < sh2.d.length; i++) if (sh2.d[i] && !actors.d[i] && !props.d[i] && (i / w | 0) < 256) pb.d[i] = shift(pb.d[i], -1);
+      const fg = new PB(w, h);
+      for (let i = 0; i < 46; i++) { const a = cr() * Math.PI * 2, d = Math.sqrt(cr()) * 34; fg.disc(-8 + Math.cos(a) * d * 1.1, 150 + Math.sin(a) * d * 1.3, 4 + cr() * 7, R.hedge[0]); }
+      fg.rect(-2, 186, 9, 70, R.wood[0]); fg.rect(5, 186, 2, 70, R.wood[1]);
+      const lv = new PB(w, h); for (let i = 0; i < 300; i++) { const x = cr() * 50 | 0, y = 100 + cr() * 100 | 0; if (fg.get(x, y) && fg.get(x + 2, y - 2)) lv.px(x, y, R.hedge[1]); }
+      fg.draw(lv); fg.rim(() => R.hedge[2], 1, -1);
+      pb.draw(fg); }
     // ---------- HUD ----------
     const panel = (x, y, ww, hh) => { pb.rect(x, y, ww, hh, R.ui[0]); pb.rect(x + 1, y + 1, ww - 2, hh - 2, R.ui[1]); pb.rect(x + 1, y + 1, ww - 2, 1, R.ui[2]); };
     // detection meter

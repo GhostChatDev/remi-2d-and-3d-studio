@@ -12,13 +12,15 @@ GENRES['17'] = {
       slime: ['#1a4228', '#2e7e3a', '#76cc4a'],
       eye: ['#6e1a2a', '#c8343a', '#ffd8d0'],
       hood: ['#8a7a64', '#d8ccb0', '#fff6e0'], skin: ['#c08060', '#f2c09a'], scarf: ['#a82a3a', '#e8483e'], robe: ['#1e4a6a', '#2e78a0', '#4ab0d0'],
-      lamp: ['#c87a1a', '#ffc040', '#fff2a0'],
+      lamp: ['#c87a1a', '#ffc040', '#fff2a0'], lit: ['#2e2a2e', '#42382e', '#5e4c36'],
       gem: ['#1e4ab0', '#3a8ae8', '#8ad8ff', '#e8fcff'], gemG: ['#2a9a5a', '#6ae08a'], gemR: ['#b02a3a', '#ff6a6a'],
       bolt: ['#e0a020', '#ffe060', '#fffbe0'], blade: ['#7a8aa8', '#c8d4ec', '#ffffff'], arc: ['#2a6ab0', '#5ab8f0', '#c8f4ff'],
       ui: ['#07070c', '#1a1a2a', '#34344c', '#6a6a8a', '#c0c0d8', '#f6f6ff'], gold: ['#a06a10', '#f0b828', '#ffe878'], hp: ['#5a1a22', '#e0343a'],
     };
     const PAL = Object.values(K).flat();
     const pb = new PB(w, h);
+    const DN = new Map(); for (const k in K) K[k].forEach((c, i) => { if (!DN.has(c32(c))) DN.set(c32(c), K[k][Math.max(0, i - 1)]); });
+    const down = col => DN.get(c32(col)) || col;
     const HX = 160, HY = 96; // hero feet centre
 
     // ---------- dark field ----------
@@ -38,7 +40,8 @@ GENRES['17'] = {
 
     // light of the hero's lantern + the holy aura (only on the ground)
     const isGround = v => K.bg.some(c => c32(c) === v) || K.moss.some(c => c32(c) === v);
-    pb.glowD(HX + 4, HY - 6, 48, [K.bg[3], K.bg[4]], 0.6, isGround);
+    pb.glowD(HX + 4, HY - 6, 52, [K.bg[3], K.bg[4]], 0.6, isGround);
+    pb.glowD(HX + 9, HY - 8, 30, [K.lit[0], K.lit[1], K.lit[2]], 0.55, isGround); // warm lantern pool against the cool night
     pb.glowD(HX, HY - 4, 26, [K.robe[0], K.arc[0]], 0.32, isGround);
     for (let a = 0; a < Math.PI * 2; a += 0.05) { if (Math.sin(a * 9) > 0.2) pb.px(HX + Math.cos(a) * 28, HY - 4 + Math.sin(a) * 18, K.arc[1]); }
 
@@ -52,16 +55,55 @@ GENRES['17'] = {
     };
     const MAP = { a: 0, b: 1, c: 2 };
     const stamp = (b, s, x, y, flip) => { const rows = s.rows, wd = rows[0].length; for (let j = 0; j < rows.length; j++) for (let i = 0; i < wd; i++) { const ch = rows[j][flip ? wd - 1 - i : i]; if (ch !== '.') b.px(x + i, y + j, s.pal[MAP[ch]]); } };
-    // the horde: density grows with distance from the hero; a clear ring where the weapons cut
+    // the horde, grown like a real swarm: packs of one kind, waves rolling in, density falling off toward the hero.
     const foes = new PB(w, h), spots = [];
-    const kinds = ['bat', 'bat2', 'skull', 'slime', 'eye', 'bat', 'skull', 'slime'];
-    for (let gy = 12; gy < h + 2; gy += 7) for (let gx = -2; gx < w + 2; gx += 8) {
-      const x = gx + r() * 5, y = gy + r() * 4, dx = (x - HX) / 1.35, dy = y - HY + 4, d = Math.hypot(dx, dy);
-      const p = Math.min(0.72, Math.max(0, (d - 40) / 40)) + (x < 110 && y > 100 ? 0.2 : 0);
-      if (r() < p) spots.push([x, y, kinds[(r() * kinds.length) | 0]]);
+    // smooth value noise for organic edges
+    const NG = 12, nv = []; for (let i = 0; i < (Math.ceil(w / NG) + 2) * (Math.ceil(h / NG) + 2); i++) nv.push(r());
+    const noise = (x, y) => { const gx = x / NG + 1, gy = y / NG + 1, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, cw = Math.ceil(w / NG) + 2; const at = (i, j) => nv[Math.max(0, Math.min(nv.length - 1, j * cw + i))]; const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return (at(ix, iy) * (1 - sx) + at(ix + 1, iy) * sx) * (1 - sy) + (at(ix, iy + 1) * (1 - sx) + at(ix + 1, iy + 1) * sx) * sy; };
+    // packs: [x, y, radius, kind, strength]. Each region of the field belongs to one kind; mixes only at the borders.
+    const packs = [
+      [30, 60, 34, 'skull', 1], [70, 150, 40, 'slime', 1], [20, 120, 26, 'slime', 0.9], [120, 165, 30, 'skull', 1], [200, 168, 34, 'slime', 1],
+      [262, 150, 34, 'skull', 1], [300, 60, 30, 'skull', 0.9], [250, 74, 22, 'eye', 0.9], [96, 30, 30, 'skull', 0.8], [120, 52, 18, 'eye', 0.7],
+      [300, 115, 26, 'slime', 0.9], [44, 96, 18, 'eye', 0.8], [180, 30, 22, 'eye', 0.6],
+    ];
+    // a bat stream sweeping in from the top-right corner and curling round the top of the clearing
+    const batPath = []; for (let t = 0; t <= 1; t += 0.02) batPath.push([330 - t * 210 + Math.sin(t * 5) * 8, 10 + t * 30 + Math.sin(t * Math.PI) * 6]);
+    const nearBat = (x, y) => { let m = 1e9; for (const [bx, by] of batPath) m = Math.min(m, Math.hypot(x - bx, (y - by) * 1.4)); return m; };
+    const kindAt = (x, y) => {
+      if (nearBat(x, y) < 11 + noise(x, y) * 6) return r() < 0.5 ? 'bat' : 'bat2';
+      let best = null, bs = 0; for (const [px, py, pr, k, st] of packs) { const v = st * Math.exp(-((x - px) ** 2 + (y - py) ** 2) / (pr * pr)) + noise(x + px, y) * 0.15; if (v > bs) { bs = v; best = k; } }
+      if (r() < 0.07) return ['skull', 'slime', 'eye', 'bat'][(r() * 4) | 0]; // stragglers from other packs
+      return best || 'skull';
+    };
+    const densAt = (x, y) => {
+      const dx = (x - HX) / 1.4, dy = y - HY + 4, d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+      // clearing edge wobbles with angle (the weapons cut it unevenly)
+      const edge = 34 + Math.sin(ang * 3 + 1) * 5 + noise(x, y) * 12;
+      let v = Math.min(1, Math.max(0, (d - edge) / 34));
+      // waves: fronts of monsters rolling in, with thinner troughs between them
+      v *= 0.42 + 0.58 * Math.max(0, Math.sin(d * 0.2 - ang * 1.5 + noise(x * 2, y * 2) * 3)) ** 0.7;
+      v *= 0.55 + noise(x * 1.7, y * 1.7) * 0.75; // clumps and holes
+      if (nearBat(x, y) < 12) v = Math.max(v, 0.85 - (d < edge ? 1 : 0));
+      return Math.min(1, v);
+    };
+    for (let tries = 0; tries < 26000 && spots.length < 820; tries++) {
+      const x = r() * (w + 8) - 4, y = 10 + r() * (h - 6), dv = densAt(x, y);
+      if (r() > dv) continue;
+      const k = kindAt(x, y), minD = (k === 'bat' || k === 'bat2' ? 5.2 : 4.6) + (1 - dv) * 4;
+      let ok = true; for (const q of spots) { if (Math.abs(q[0] - x) < minD && Math.hypot(q[0] - x, (q[1] - y) * 1.15) < minD) { ok = false; break; } }
+      if (ok) spots.push([x, y, k]);
     }
+    // the three monsters the chain spark is jumping through
+    const struck = [[HX + 58, HY - 30], [HX + 78, HY - 12], [HX + 96, HY - 34]];
+    for (const [x, y] of struck) { for (let i = spots.length - 1; i >= 0; i--) if (Math.hypot(spots[i][0] - x, spots[i][1] - y) < 6) spots.splice(i, 1); spots.push([x - 2.5, y - 3, 'eye', 1]); }
     spots.sort((a, b) => a[1] - b[1]);
-    for (const [x, y, k] of spots) stamp(foes, SPR[k], x | 0, y | 0, x > HX);
+    const flash = { pal: [K.ui[5], K.arc[2], K.ui[5]] };
+    const farT = (x, y) => Math.min(1, Math.max(0, (Math.hypot((x - HX) / 1.5, (y - HY + 4) * 1.1) - 62) / 50));
+    for (const [x, y, k, hit] of spots) {
+      // far monsters sit in the dark: the whole sprite steps one shade down its ramp (no per-pixel noise)
+      const dim = !hit && r() < farT(x, y) * 0.9;
+      stamp(foes, hit ? { rows: SPR[k].rows, pal: flash.pal } : dim ? { rows: SPR[k].rows, pal: SPR[k].pal.map(down) } : SPR[k], x | 0, y | 0, x > HX);
+    }
     // an elite: a big horned brute pushing in from the lower left
     const EX = 52, EY = 118;
     foes.ell(EX, EY, 9, 8, K.bat[1]); foes.ell(EX - 1, EY - 1, 7, 6, K.bat[2]); foes.rect(EX - 9, EY + 6, 18, 4, K.bat[0]);
@@ -69,7 +111,7 @@ GENRES['17'] = {
     foes.rect(EX + 2, EY - 3, 2, 2, K.lamp[2]); foes.rect(EX + 6, EY - 3, 2, 2, K.lamp[2]); foes.rect(EX + 1, EY + 2, 8, 1, K.bat[0]);
     const foesO = foes.outline(K.ui[0]);
     // shadows under the horde
-    for (const [x, y] of spots) pb.rect((x | 0) + 1, (y | 0) + 6, 4, 1, K.bg[0]);
+    for (const [x, y, k] of spots) if (k !== 'bat' && k !== 'bat2') pb.rect((x | 0) + 1, (y | 0) + 6, 4, 1, K.bg[0]); else pb.rect((x | 0) + 2, (y | 0) + 8, 3, 1, K.bg[1]);
     pb.draw(foesO);
     // elite health pip
     pb.rect(EX - 8, EY - 17, 16, 2, K.ui[0]); pb.rect(EX - 7, EY - 17, 10, 1, K.hp[1]);
@@ -137,6 +179,18 @@ GENRES['17'] = {
     for (const [x, y] of [[HX - 44, HY - 30], [HX + 50, HY + 18], [HX - 30, HY + 30], [HX + 40, HY - 40], [HX - 60, HY + 6]]) { for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, 1], [1, -1], [-1, 1]]) pb.px(x + dx * 1.5, y + dy * 1.5, K.ui[5]); pb.px(x, y, K.bolt[2]); }
     for (const [s, x, y, c] of [['24', HX - 50, HY - 40, K.ui[5]], ['18', HX + 46, HY + 8, K.ui[5]], ['31', HX - 36, HY + 20, K.gold[2]], ['12', HX + 60, HY - 44, K.ui[5]], ['9', HX + 82, HY - 22, K.arc[2]]]) ptext(pb, s, x, y, c, 1, K.ui[0]);
 
+    // ---------- focus: the far edge of the field sinks into the dark (every colour steps down its own ramp) ----------
+    { const RL = new Map(); for (const k in K) K[k].forEach((c, i) => { if (!RL.has(c32(c))) RL.set(c32(c), K[k][Math.max(0, i - 1)]); });
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const d = Math.hypot((x - HX) / 1.5, (y - HY + 4) * 1.1), t = Math.min(1, Math.max(0, (d - 70) / 50));
+        if ((BAYER[y & 3][x & 3] + 0.5) / 16 < t * 0.75) { const v = pb.get(x, y); if (!isGround(v) && !K.stone.some(c => c32(c) === v)) continue; const n = RL.get(v); if (n) pb.px(x, y, n); }
+      } }
+    // ---------- foreground: dark tree canopy hanging into the corners (partly out of frame) ----------
+    { const fg = new PB(w, h), cr = RNG(4040);
+      for (const [cx, cy, R0, n] of [[4, 186, 34, 46], [318, 190, 32, 42]]) for (let i = 0; i < n; i++) { const a = cr() * Math.PI * 2, d = Math.sqrt(cr()) * R0; fg.disc(cx + Math.cos(a) * d * 1.3, cy + Math.sin(a) * d, 4 + cr() * 6, K.bg[0]); }
+      const leaf = new PB(w, h); for (let i = 0; i < 260; i++) { const x = cr() * w | 0, y = 140 + cr() * 40 | 0; if (fg.get(x, y) && fg.get(x - 2, y - 2)) { leaf.px(x, y, K.moss[0]); leaf.px(x + 1, y, K.moss[0]); } }
+      fg.draw(leaf); fg.rim(() => K.moss[1], -1, -1); fg.rim(() => K.moss[0], 0, -1);
+      pb.draw(fg); }
     // ---------- HUD ----------
     // XP bar across the top, almost full and flashing
     pb.rect(0, 0, w, 8, K.ui[0]); pb.rect(2, 2, w - 4, 4, K.ui[2]);

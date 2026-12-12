@@ -31,6 +31,12 @@ GENRES['01'] = {
     for (const [x, y] of [[96, 14], [176, 22], [214, 9], [290, 30]]) { pb.px(x, y, C.moon[0]); pb.px(x - 1, y, C.moon[1]); pb.px(x + 1, y, C.moon[1]); pb.px(x, y - 1, C.moon[1]); pb.px(x, y + 1, C.moon[1]); }
     // moon (top-left), crescent shading on the lower right
     const mx = 45, my = 32;
+    // moon halo: sky pixels step one shade lighter, dithered falloff (light falloff, the pixel way)
+    { const SUP = new Map(C.sky.slice(0, -1).map((c, i) => [c32(c), c32(C.sky[i + 1])]));
+      for (let y = my - 30; y <= my + 30; y++) for (let x = mx - 30; x <= mx + 30; x++) {
+        if (x < 0 || y < 0) continue; const d = Math.hypot(x + 0.5 - mx, y + 0.5 - my) / 30; if (d > 1) continue;
+        const th = (BAYER[y & 3][x & 3] + 0.5) / 16; if ((1 - d) * 1.15 > th) { const n = SUP.get(pb.get(x, y)); if (n) pb.d[y * w + x] = n; }
+      } }
     pb.disc(mx, my, 11, C.moon[1]); pb.disc(mx - 1.5, my - 1.5, 9.5, C.moon[0]);
     pb.px(mx + 2, my + 3, C.moon[1]); pb.px(mx + 3, my + 3, C.moon[1]); pb.px(mx - 4, my + 1, C.moon[1]); pb.px(mx + 1, my - 5, C.moon[1]);
     // ---------- distant hills, three layers (lighter + bluer = further) ----------
@@ -70,6 +76,10 @@ GENRES['01'] = {
     obj.rect(tx + 8, tb - 16, 9, 16, OL); obj.rect(tx + 9, tb - 17, 7, 1, OL);
     // ivy on the shade side
     for (let i = 0; i < 26; i++) { const y = tt + 20 + (r() * (tb - tt - 24) | 0), x = tx + tw - 2 - (r() * 7 | 0); obj.px(x, y, i % 3 ? C.grass[1] : C.grass[2]); }
+    // moss on every top-facing ledge of the broken crown, chips knocked out of the lit edge
+    { const top = []; for (let y = tt - 3; y < tt + 26; y++) for (let x = tx; x < tx + tw; x++) if (obj.get(x, y) && !obj.get(x, y - 1)) top.push([x, y]);
+      for (const [x, y] of top) { obj.px(x, y, (x * 7 + y) % 3 ? C.grass[2] : C.grass[3]); if ((x * 5) % 4 === 0) obj.px(x, y + 1, C.grass[1]); } }
+    for (const yy of [tt + 40, tt + 63, tt + 77]) { obj.d[yy * w + tx] = 0; obj.d[(yy + 1) * w + tx] = 0; obj.px(tx + 1, yy + 1, C.stone[0]); }
     // rubble at the foot
     for (const [x, y, s] of [[tx - 6, tb - 2, 3], [tx - 11, tb + 1, 2], [tx + tw + 4, tb - 1, 3], [tx + tw + 10, tb + 2, 2]]) { obj.ell(x, y, s + 1, s, C.stone[1]); obj.px(x - 1, y - s + 1, C.stone[2]); }
     // a tumbled block on the hill
@@ -84,6 +94,7 @@ GENRES['01'] = {
     act.poly([[x0 - 4, y0 - 24], [x0 + 4, y0 - 24], [x0 + 6, y0 - 9], [x0 + 2, y0 - 8], [x0 - 6, y0 - 8], [x0 - 11, y0 - 10]], C.cloak[1]);
     act.poly([[x0 - 4, y0 - 24], [x0 - 2, y0 - 24], [x0 - 4, y0 - 9], [x0 - 11, y0 - 10]], C.cloak[0]);
     act.line(x0 + 1, y0 - 21, x0 + 3, y0 - 10, C.cloak[0]);
+    act.line(x0 - 3, y0 - 19, x0 - 6, y0 - 10, C.cloak[0]); act.px(x0 + 4, y0 - 12, C.cloak[0]);
     act.rect(x0 - 5, y0 - 15, 10, 1, C.boot); act.px(x0 + 2, y0 - 15, C.lamp[0]);
     // satchel on the back hip
     act.rect(x0 - 7, y0 - 15, 4, 4, C.boot); act.px(x0 - 7, y0 - 15, C.fox[0]);
@@ -104,7 +115,7 @@ GENRES['01'] = {
     act.rect(x0 + 8, y0 - 14, 5, 1, C.lamp[0]); act.rect(x0 + 8, y0 - 13, 5, 4, C.lamp[1]); act.rect(x0 + 9, y0 - 12, 3, 2, C.moon[0]); act.rect(x0 + 8, y0 - 9, 5, 1, C.lamp[0]);
     act.px(x0 + 8, y0 - 13, C.lamp[0]); act.px(x0 + 12, y0 - 13, C.lamp[0]);
     // ---------- fox (just in front, trotting toward the tower) ----------
-    const fx = 162, fy = gy(162);
+    const fx = 167, fy = gy(167);
     act.poly([[fx - 5, fy - 7], [fx - 11, fy - 11], [fx - 17, fy - 11], [fx - 14, fy - 8], [fx - 6, fy - 4]], C.fox[1]);
     act.poly([[fx - 11, fy - 11], [fx - 17, fy - 11], [fx - 14, fy - 8], [fx - 11, fy - 8]], C.fox[0]);
     act.rect(fx - 17, fy - 11, 3, 2, C.moon[0]); act.px(fx - 16, fy - 9, C.moon[0]);
@@ -131,20 +142,46 @@ GENRES['01'] = {
       const d = Math.hypot(x + 0.5 - lx, y + 0.5 - ly), th = (BAYER[y & 3][x & 3] + 0.5) / 16;
       if (d < 5.5 && th < 0.55) pb.px(x, y, C.lamp[1]); else if (d < 8 && th < 0.3) pb.px(x, y, C.warm); else if (d < 11 && th < 0.08) pb.px(x, y, C.warm);
     }
+    // contact + cast shadows (moon top-left -> shadows fall to the right): grass steps down its ramp, dithered
+    const DN = new Map([[C.grass[3], C.grass[2]], [C.grass[2], C.grass[1]], [C.grass[1], C.grass[0]], [C.warm, C.grass[2]], [C.lamp[1], C.grass[3]]].map(([a, b]) => [c32(a), c32(b)]));
+    const shade = (cx, cy, rx, ry, dens = 1) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h || y < gy(x)) continue; const d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry); if (d > 1) continue;
+      const lv = (1 - d) * 2.6 * dens, th = (BAYER[y & 3][x & 3] + 0.5) / 16, k = Math.floor(lv) + ((lv % 1) > th ? 1 : 0);
+      let v = pb.get(x, y); for (let i = 0; i < k; i++) { const n = DN.get(v); if (n) v = n; } pb.d[y * w + x] = v; } };
+    shade(x0 + 1, y0 + 1, 12, 3.5, 1.8); shade(167, gy(167) + 1, 10, 3, 1.8);
+    shade(251 + 4, tb + 1, 22, 6, 2.0); shade(251 + 30, tb + 2, 26, 4, 1.4);   // tower: contact + long cast shadow to the right
+    shade(200, gy(198) + 1, 6, 1.6); shade(tx - 8, tb, 6, 1.5); shade(tx + tw + 8, tb + 1, 6, 1.5);
     pb.draw(obj.outline(OL));
     // warm rim on the lantern side of the actors (light comes from the lantern at their front)
+    // cool moon rim on the top-left edges (separates the hero from the sky), before the outline
+    { const RIM = new Map([[C.cloak[1], C.cloak[2]], [C.cloak[0], C.cloak[1]], [C.fox[1], C.fox[2]]].map(([a, b]) => [c32(a), b]));
+      act.rim(v => RIM.get(c32(v)) || v, -1, -1, v => RIM.has(v) && true); }
     const actO = act.outline(OL);
     for (let y = ly - 16; y < ly + 14; y++) for (let x = lx - 14; x < lx + 22; x++) {
       const v = act.get(x, y); if (!v) continue; const fwd = act.get(x + 1, y);
       if (!fwd && Math.hypot(x - lx, y - ly) < 14) { const n = new Map([[c32(C.cloak[1]), C.cloak[2]], [c32(C.cloak[0]), C.cloak[1]], [c32(C.fox[1]), C.fox[2]], [c32(C.fox[0]), C.fox[1]], [c32(C.boot), C.fox[0]]]).get(v); if (n) actO.px(x, y, n); }
     }
     pb.draw(actO);
-    // fireflies (plus-shaped glow)
-    for (const [x, y] of [[92, 112], [110, 98], [168, 104], [184, 120], [74, 128], [206, 92], [150, 88], [276, 104], [222, 118], [58, 108], [300, 122], [190, 80], [250, 150], [286, 160], [214, 166], [120, 160]]) {
+    // fireflies: fewer, gathered around the lantern and the path to the tower (calmer, leads the eye)
+    for (const [x, y] of [[112, 100], [152, 92], [176, 106], [96, 118], [196, 96], [222, 112], [262, 98], [134, 84]]) {
       pb.px(x, y, C.fly); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) pb.px(x + dx, y + dy, C.grass[3]);
     }
-    // dark foreground grass blades along the bottom (none under the card area's text)
+    for (const [x, y] of [[150, 128], [124, 134], [184, 140]]) pb.px(x, y, C.fly); // tiny ones low in the grass
+    // dark foreground: low grass along the bottom, and a big dark fern clump in the bottom-right corner (out of frame)
     for (let x = 0; x < w; x += 3) { const hh = 3 + (r() * 6 | 0); pb.poly([[x, h], [x + 1 + (r() * 2 | 0), h - hh], [x + 3, h]], C.grass[0]); }
+    const fg = new PB(w, h);
+    fg.ell(314, 186, 30, 14, OL);
+    // broad leaves fanning out from a root below the frame (a dark foreground plant, partly out of frame)
+    for (const [ang, len, wd] of [[-2.55, 30, 4], [-2.25, 40, 5], [-1.95, 46, 5], [-1.7, 50, 6], [-1.45, 44, 5], [-1.2, 38, 5], [-0.95, 30, 4], [-2.8, 22, 3], [-1.58, 34, 4]]) {
+      const bx = 304, by = h + 6, ex = bx + Math.cos(ang) * len, ey = by + Math.sin(ang) * len, cx = bx + Math.cos(ang + 0.25) * len * 0.55, cy = by + Math.sin(ang + 0.25) * len * 0.55;
+      const nx = -Math.sin(ang) * wd, ny = Math.cos(ang) * wd;
+      fg.poly([[bx - nx * 0.4, by - ny * 0.4], [cx - nx, cy - ny], [ex, ey], [cx + nx, cy + ny], [bx + nx * 0.4, by + ny * 0.4]], OL);
+      fg.line(bx, by, cx, cy, C.grass[0]); fg.line(cx, cy, ex - Math.cos(ang) * 4, ey - Math.sin(ang) * 4, C.grass[0]);
+    }
+    // rim of moonlight on the tops facing the moon (top-left), drawn inside the shape
+    const fgR = new PB(w, h); fgR.d.set(fg.d);
+    for (let y = 1; y < h; y++) for (let x = 1; x < w; x++) if (fg.get(x, y) && !fg.get(x, y - 1) && !fg.get(x - 1, y - 1)) fgR.px(x, y, C.grass[0]);
+    pb.draw(fgR);
     // ---------- label card (pixel font + 6 swatches from this palette) ----------
     const label = '01 · 16-bit pixel art';
     const lw = ptextW(label) + 10, cx0 = 5, cy0 = 150;

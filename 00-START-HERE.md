@@ -8,7 +8,7 @@ This project turns Ghost Code into a small 2D game studio. You make ONE Ghost Co
 |---|---|---|
 | PROJECT-INSTRUCTIONS.md | Paste it into the project's Instructions box. The rules for every session. | Every session |
 | 01-GAME-BRIEF-TEMPLATE.md | The form you fill for each new game. | Step 0, and whenever it is unsure |
-| 02-GENRES.md | 27 genres: what makes each one fun, the numbers, the traps. | Step 0 and step 2 to 5 |
+| 02-GENRES.md | 28 genres: what makes each one fun, the numbers, the traps. | Step 0 and step 2 to 5 |
 | 03-ART-STYLES.md | 20 art styles, sizes, palettes, picture prompts. | Step 7 and every art step |
 | 04-FEEL-AND-MOTION.md | Game feel: jump, run, hits, camera, juice, with numbers. | Step 2, 3, 8, 13 |
 | 05-SOUND.md | Sound effects, music, mixing, buses. | Step 9 |
@@ -24,11 +24,12 @@ This project turns Ghost Code into a small 2D game studio. You make ONE Ghost Co
 | 15-ACCESSIBILITY.md | Remapping, hold or toggle, colour-blind cues, subtitles, flashes, assists, one-handed play, a checklist. | Step 10, 13 |
 | 16-STORE-PAGE-AND-TRAILER.md | Store pictures, trailer shot list, description, tags, press kit, demo, wishlists, price, community, launch week. | Step 16 (and the store page early, after step 6) |
 | 17-GAME-IDEAS.md | 30 small original game pitches, each with a genre, an art style and one special mechanic. | Step 0, when picking an idea |
+| 18-GAME-RECIPES.md | 4 full recipes for a kind of game (gothic castle metroidvania, roguevania action, painted combo action RPG, side-view tactics shooter): mechanics, numbers, art, sound, build order and a ready prompt. | Step 0, when you want that kind of game; step 7 for its art |
 
 ## Setup, once (about 10 minutes)
 1. In Ghost Code, make a new project. Name it "2D Game Studio".
 2. Open PROJECT-INSTRUCTIONS.md, copy everything, paste it into the project's Instructions box.
-3. Add files 00 to 17 to the project as project files.
+3. Add files 00 to 18 to the project as project files.
 4. Pick the agent you build games with (a game agent, like Ghost Gamer, gets the game tools: game_kit, playtest, make_image).
 
 ## Make a game (every game)
@@ -39,6 +40,7 @@ This project turns Ghost Code into a small 2D game studio. You make ONE Ghost Co
 5. **Merge, then play, then the next step.** Never start a step before the one before is merged.
 
 ## Golden rules for you
+- **Your idea leads.** You bring the idea: a few lines, a sketch, screenshots of games you love. Ghost Code turns it into a complete game: it fills the gaps (core loop, levels, numbers, art style, sound, menus) from this handbook, asks before it changes your idea, and never swaps it for its own. Your pictures and the games you name are references for the look, the feel and the mechanics, never something to copy (10).
 - **Start every message with "Build it:"** for a building step. (A message that starts with "Do ..." can be read as a question, and the session only reads.)
 - **One step per session.** Long sessions forget and cost more.
 - **Play every build yourself** after each merge (Web build on your phone, or the desktop build). Write 3 lines in the next prompt: what felt good, what felt bad, one thing to change.

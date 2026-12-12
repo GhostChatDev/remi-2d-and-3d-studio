@@ -1,5 +1,6 @@
 // 24 City builder / management — flat geometric vector, isometric (2:1). Flat faces: top light, left mid, right dark. No outlines.
 GENRES['24'] = {
+  posterize: 3,
   draw(ctx) {
     const r = RNG(2424);
     const N = 12, OX = 960, OY = 150, HW = 64, HH = 32;
@@ -33,7 +34,13 @@ GENRES['24'] = {
     // ---------- backdrop ----------
     vgradFill(ctx, 0, 0, W, H, ['#a8dcea', '#cdebf2']);
     // a few flat geometric clouds
-    for (const [x, y, s] of [[180, 220, 1], [1700, 260, 0.8], [1560, 820, 0.7], [260, 860, 0.9]]) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(x, y, 40 * s, Math.PI, 0); ctx.arc(x + 60 * s, y - 10 * s, 50 * s, Math.PI, 0); ctx.arc(x + 120 * s, y, 36 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); }
+    { const sg = ctx.createRadialGradient(120, 120, 10, 120, 120, 900); sg.addColorStop(0, 'rgba(255,240,200,0.85)'); sg.addColorStop(0.35, 'rgba(255,228,180,0.35)'); sg.addColorStop(1, 'rgba(255,228,180,0)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H); }
+    // far hills (pale, cool, low contrast) on the horizon behind the island
+    ctx.fillStyle = '#bfe0ec'; ctx.beginPath(); ctx.moveTo(0, 560); for (let x = 0; x <= W; x += 60) ctx.lineTo(x, 470 - Math.abs(Math.sin(x * 0.0021 + 1)) * 150 - Math.sin(x * 0.007) * 20); ctx.lineTo(W, 560); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+    ctx.fillStyle = '#b3dbe2'; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, 560 - Math.abs(Math.sin(x * 0.0035 + 2)) * 70); ctx.lineTo(W, H); ctx.fill();
+    for (let x = 10; x < W; x += 34) { const y = 556 - Math.abs(Math.sin(x * 0.0035 + 2)) * 70; ctx.fillStyle = '#a2d0cf'; ctx.beginPath(); ctx.moveTo(x, y - 34 - (x * 7 % 13)); ctx.lineTo(x - 12, y + 4); ctx.lineTo(x + 12, y + 4); ctx.fill(); }
+    vgradFill(ctx, 0, 560, W, 520, ['rgba(205,235,242,0)', 'rgba(205,235,242,0.9)']);
+    for (const [x, y, s] of [[180, 220, 1], [1700, 260, 0.8], [1560, 820, 0.7]]) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(x, y, 40 * s, Math.PI, 0); ctx.arc(x + 60 * s, y - 10 * s, 50 * s, Math.PI, 0); ctx.arc(x + 120 * s, y, 36 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); }
 
     // ---------- map tiles ----------
     const T = []; for (let i = 0; i < N; i++) { T.push([]); for (let j = 0; j < N; j++) T[i].push('g'); }
@@ -45,6 +52,10 @@ GENRES['24'] = {
     quad([p(0, N), p(N, N), p(N, N, -46), p(0, N, -46)], '#a8784e');
     quad([p(N, 0), p(N, N), p(N, N, -46), p(N, 0, -46)], '#8a5e3c');
     quad([p(0, N, -10), p(N, N, -10), p(N, N, -18), p(0, N, -18)], '#bd8c5e');
+    quad([p(N, 0, -10), p(N, N, -10), p(N, N, -18), p(N, 0, -18)], '#9c6c46');
+    quad([p(0, N, -30), p(N, N, -30), p(N, N, -34), p(0, N, -34)], '#946640'); quad([p(N, 0, -30), p(N, N, -30), p(N, N, -34), p(N, 0, -34)], '#76502f');
+    quad([p(0, N, 0), p(N, N, 0), p(N, N, -6), p(0, N, -6)], '#6fb04e'); quad([p(N, 0, 0), p(N, N, 0), p(N, N, -6), p(N, 0, -6)], '#5a963e');
+    { const rr = RNG(55); for (let k = 0; k < 26; k++) { const t = rr() * N, z = -20 - rr() * 22, left = k % 2; const [x, y] = left ? p(t, N, z) : p(N, t, z); fillP(ctx, ellP(x, y, 6 + rr() * 6, 3 + rr() * 2), left ? '#c89a6a' : '#a0764e'); } }
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       const t = T[i][j];
       let col = (i + j) & 1 ? '#8fd16a' : '#86c962';
@@ -67,23 +78,36 @@ GENRES['24'] = {
     quad([p(7, 7.4), p(12, 7.4), p(12, 7.6), p(7, 7.6)], '#e8ddc0'); quad([p(9.4, 6), p(9.6, 6), p(9.6, 9), p(9.4, 9)], '#e8ddc0');
     quad([p(10.2, 6.2), p(11.8, 6.2), p(11.8, 7.2), p(10.2, 7.2)], '#5cc0e8');
 
+    // ---------- cast shadows (sun from the upper left: shadows fall toward +i), drawn once on their own layer ----------
+    const shC = document.createElement('canvas'); shC.width = W; shC.height = H; const shX = shC.getContext('2d'); shX.fillStyle = '#000';
+    const shQuad = pts => { shX.beginPath(); shX.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) shX.lineTo(pts[k][0], pts[k][1]); shX.closePath(); shX.fill(); };
+    const castBox = (i, j, w, d, h) => { const s2 = h / 64 * 0.85; shQuad([p(i, j), p(i + w + s2, j), p(i + w + s2, j + d), p(i, j + d)]); };
+    const castTree = (i, j, s3 = 1) => { const [x, y] = p(i + 0.45 * s3, j); shX.beginPath(); shX.ellipse(x, y + 4, 30 * s3, 14 * s3, 0.46, 0, 7); shX.fill(); };
     // ---------- buildings & props (depth sorted) ----------
     const wallT = '#f6e9d4', wallL = '#ecd8b8', wallR = '#d2b88f';
     const roofs = [['#f07a5a', '#d85e44', '#e86c4e'], ['#4cb8b0', '#3a9890', '#43aaa2'], ['#f5b544', '#de9a2c', '#ecaa38'], ['#8a7ae0', '#6e5ec8', '#7c6cd6']];
     function house(i, j, k, tall) {
       const w = 0.72, d = 0.72, ii = i + 0.14, jj = j + 0.14, h = tall ? 74 : 46, rf = roofs[k % 4];
+      castBox(ii, jj, w, d, h + 18);
       add(i + j + 1, () => {
         diamond(ii - 0.06, jj - 0.06, w + 0.12, d + 0.12, 0, 'rgba(40,60,40,0.18)');
         box(ii, jj, w, d, h, null, wallL, wallR);
         winL(ii, jj, w, d, 0.15, 0.38, h * 0.18, h * 0.55, '#5a6a8a'); winL(ii, jj, w, d, 0.6, 0.84, h * 0.4, h * 0.72, '#7ec8f0');
         winR(ii, jj, w, d, 0.3, 0.7, h * 0.4, h * 0.72, '#6ab4dc'); if (tall) winR(ii, jj, w, d, 0.3, 0.7, h * 0.1, h * 0.3, '#6ab4dc');
+        // door, warm lit window, chimney, ridge highlight
+        winL(ii, jj, w, d, 0.42, 0.56, 0, h * 0.34, '#8a5a3a'); winL(ii, jj, w, d, 0.45, 0.53, h * 0.2, h * 0.24, '#f5b544');
+        if ((i + j) % 3 === 0) winR(ii, jj, w, d, 0.3, 0.7, h * 0.4, h * 0.72, '#ffe08a');
+        if (k % 2 === 0) box(ii + w * 0.62, jj + d * 0.18, 0.1, 0.1, 26, '#8a8f9e', '#b8b0a8', '#948c84', h + 8);
         gable(ii, jj, w, d, h, 30, rf[0], rf[1], wallT, k % 2 ? 'j' : 'i');
+        const [r1, r2] = k % 2 ? [p(ii + w / 2, jj, h + 30), p(ii + w / 2, jj + d, h + 30)] : [p(ii, jj + d / 2, h + 30), p(ii + w, jj + d / 2, h + 30)];
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(...r1); ctx.lineTo(...r2); ctx.stroke(); ctx.restore();
       });
     }
     // homes north of the main road and south of it
     [[0, 3, 0], [1, 3, 1, true], [2, 4, 2], [3, 3, 3], [4, 4, 0, true], [5, 3, 1], [0, 6, 2], [1, 7, 3], [2, 6, 0, true], [3, 6, 1], [4, 7, 2], [5, 6, 3]].forEach(([i, j, k, t]) => house(i, j, k, t));
     house(3, 1, 2); house(4, 0, 1, true); house(5, 1, 0); house(2, 0, 3);
     // farm: barn + silo
+    castBox(4.12, 8.15, 0.8, 0.75, 80); castBox(4.33, 10.3, 0.4, 0.4, 110);
     add(4 + 8 + 2, () => {
       box(4.12, 8.15, 0.8, 0.75, 54, null, '#d8574a', '#b84438');
       winL(4.12, 8.15, 0.8, 0.75, 0.3, 0.7, 0, 34, '#f6e9d4'); winL(4.12, 8.15, 0.8, 0.75, 0.36, 0.64, 0, 30, '#8a3a30');
@@ -95,6 +119,7 @@ GENRES['24'] = {
       ctx.fillStyle = '#e8604c'; ctx.beginPath(); ctx.moveTo(x - 26, y - 90); ctx.lineTo(x, y - 122); ctx.lineTo(x + 26, y - 90); ctx.fill(); ctx.fillStyle = '#c84a3a'; ctx.beginPath(); ctx.moveTo(x, y - 122); ctx.lineTo(x + 26, y - 90); ctx.lineTo(x, y - 90); ctx.fill();
     });
     // factory with sawtooth roof + striped chimney
+    castBox(8, 1, 3.2, 2.2, 90); castBox(7.3, 0.2, 0.36, 0.36, 210); castBox(9.2, 3.5, 1.6, 0.9, 40);
     add(11 + 3 + 0.5, () => {
       diamond(7.9, 0.9, 3.4, 2.4, 0, 'rgba(40,40,60,0.15)');
       box(8, 1, 3.2, 2.2, 70, null, '#9aa3b5', '#7c8599');
@@ -109,12 +134,14 @@ GENRES['24'] = {
     add(10 + 4 + 0.5, () => { box(9.2, 3.5, 1.6, 0.9, 40, '#d2a85a', '#c08c3c', '#a0702a'); winL(9.2, 3.5, 1.6, 0.9, 0.2, 0.5, 0, 28, '#7a5426'); });
     // trees
     function tree(i, j, kind = 0, s = 1) {
+      castTree(i, j, s);
       add(i + j + 0.6, () => {
         const [x, y] = p(i, j);
         ctx.fillStyle = 'rgba(40,70,40,0.2)'; ctx.beginPath(); ctx.ellipse(x, y, 22 * s, 11 * s, 0, 0, 7); ctx.fill();
         ctx.fillStyle = '#8a5a3a'; ctx.fillRect(x - 4 * s, y - 22 * s, 8 * s, 22 * s);
         if (kind === 0) { ctx.fillStyle = '#4caf5a'; ctx.beginPath(); ctx.moveTo(x, y - 92 * s); ctx.lineTo(x - 26 * s, y - 16 * s); ctx.lineTo(x + 26 * s, y - 16 * s); ctx.fill(); ctx.fillStyle = '#388f48'; ctx.beginPath(); ctx.moveTo(x, y - 92 * s); ctx.lineTo(x + 26 * s, y - 16 * s); ctx.lineTo(x, y - 16 * s); ctx.fill(); }
-        else { ctx.fillStyle = '#5cc05a'; ctx.beginPath(); ctx.arc(x, y - 44 * s, 28 * s, 0, 7); ctx.fill(); ctx.fillStyle = '#44a048'; ctx.beginPath(); ctx.arc(x, y - 44 * s, 28 * s, -Math.PI / 2, Math.PI / 2); ctx.fill(); }
+        else { ctx.fillStyle = '#5cc05a'; ctx.beginPath(); ctx.arc(x, y - 44 * s, 28 * s, 0, 7); ctx.fill(); ctx.fillStyle = '#44a048'; ctx.beginPath(); ctx.arc(x, y - 44 * s, 28 * s, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.fillStyle = '#86d870'; ctx.beginPath(); ctx.arc(x - 10 * s, y - 56 * s, 9 * s, 0, 7); ctx.fill(); }
+        if (kind === 0) { ctx.fillStyle = '#6cc872'; ctx.beginPath(); ctx.moveTo(x, y - 92 * s); ctx.lineTo(x - 12 * s, y - 56 * s); ctx.lineTo(x, y - 60 * s); ctx.fill(); }
       });
     }
     for (const [i, j, k] of [[7.5, 6.5, 1], [8.5, 6.3, 0], [7.3, 8.5, 0], [8.4, 8.6, 1], [10.6, 8.5, 1], [11.5, 8.3, 0], [11.4, 7.9, 1], [0.4, 4.4, 0], [1.6, 4.5, 1], [3.5, 2.5, 1], [5.5, 4.5, 0], [11.5, 11.3, 0], [11.5, 10.4, 1], [6.6, 11.6, 1], [5.5, 10.3, 1], [5.4, 11.4, 0], [3.0, 0.5, 0], [1.5, 2.6, 1], [0.6, 2.6, 0], [11.6, 5.6, 1]]) tree(i, j, k);
@@ -144,8 +171,33 @@ GENRES['24'] = {
       gable(gi + 0.2, gj + 0.2, gw - 0.4, gd, 64, 36, '#8af0ac', '#2fae5e', '#6ee89a', 'i');
       box(gi + 1.2, gj + 0.4, 0.22, 0.22, 46, '#8af0ac', '#5ee08a', '#3cc46c', 84);
       ctx.restore();
+      // bright pulse ring + bobbing arrow + sparkles: the focal point
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.moveTo(...p(gi - 0.15, gj - 0.15)); ctx.lineTo(...p(gi + gw + 0.15, gj - 0.15)); ctx.lineTo(...p(gi + gw + 0.15, gj + 2.15)); ctx.lineTo(...p(gi - 0.15, gj + 2.15)); ctx.closePath(); ctx.stroke(); ctx.restore();
+      const [ax, ay] = p(gi + 1, gj + 1, 165);
+      fillP(ctx, polyP([[ax - 22, ay - 30], [ax + 22, ay - 30], [ax + 22, ay - 4], [ax + 38, ay - 4], [ax, ay + 32], [ax - 38, ay - 4], [ax - 22, ay - 4]]), '#ffffff');
+      fillP(ctx, polyP([[ax - 16, ay - 24], [ax + 16, ay - 24], [ax + 16, ay + 2], [ax + 26, ay + 2], [ax, ay + 24], [ax - 26, ay + 2], [ax - 16, ay + 2]]), '#3ee07a');
+      for (const [dx, dy, ss] of [[-90, -40, 10], [80, -70, 8], [110, 10, 12], [-60, 40, 7]]) fillP(ctx, polyP(star(ax + dx, ay + 60 + dy, ss, ss * 0.35, 4)), '#ffffff');
     });
+    // street lamps along the main road (warm light pools)
+    for (const i of [1, 3, 5, 8, 10]) { const li = i + 0.5, lj = 4.86; add(li + lj + 0.2, () => { const [x, y] = p(li, lj); const lg = ctx.createRadialGradient(x, y, 2, x, y, 40); lg.addColorStop(0, 'rgba(255,220,140,0.55)'); lg.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(x, y + 6, 40, 20, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#4a5468'; ctx.fillRect(x - 2, y - 44, 4, 44); ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(x, y - 46, 6, 0, 7); ctx.fill(); }); }
+    // fence along the field edge
+    add(4 + 8, () => { ctx.save(); ctx.strokeStyle = '#f6e9d4'; ctx.lineWidth = 3; for (const z of [8, 15]) { ctx.beginPath(); ctx.moveTo(...p(0, 8, z)); ctx.lineTo(...p(4, 8, z)); ctx.stroke(); } ctx.fillStyle = '#d2b88f'; for (let i = 0; i <= 4; i += 0.25) { const [x, y] = p(i, 8); ctx.fillRect(x - 2, y - 20, 4, 20); } ctx.restore(); });
+    // ducks in the park pond, a rowing boat on the lake
+    add(11 + 6.7, () => { for (const [i, j] of [[10.8, 6.6], [11.2, 6.9]]) { const [x, y] = p(i, j); fillP(ctx, ellP(x, y, 9, 5), '#ffffff'); fillP(ctx, ellP(x - 7, y - 6, 4.5, 4.5), '#ffffff'); fillP(ctx, polyP([[x - 12, y - 6], [x - 17, y - 4], [x - 11, y - 3]]), '#f5b544'); strokeP(ctx, ellP(x, y + 2, 16, 6), 'rgba(255,255,255,0.6)', 2); } });
+    add(1 + 1, () => { const [x, y] = p(1.2, 1.1); fillP(ctx, polyP([[x - 34, y - 6], [x + 30, y - 6], [x + 22, y + 8], [x - 26, y + 8]]), '#c07a48'); fillP(ctx, polyP([[x - 34, y - 6], [x + 30, y - 6], [x + 28, y - 2], [x - 32, y - 2]]), '#e0a070'); fillP(ctx, ellP(x, y - 16, 6, 6), '#f2c8a0'); fillP(ctx, rrP(x - 6, y - 12, 12, 10, 4), '#e8604c'); strokeP(ctx, P(q => { q.moveTo(x - 50, y + 10); q.quadraticCurveTo(x, y + 22, x + 46, y + 10); }), 'rgba(255,255,255,0.6)', 3); });
+    // shadow layer: cool blue-grey, one alpha so overlaps don't stack
+    ctx.save(); ctx.globalAlpha = 0.27; const shT = document.createElement('canvas'); shT.width = W; shT.height = H; const stx = shT.getContext('2d'); stx.drawImage(shC, 0, 0); stx.globalCompositeOperation = 'source-in'; stx.fillStyle = '#28386e'; stx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(...p(0, 0)); ctx.lineTo(...p(N, 0)); ctx.lineTo(...p(N, N)); ctx.lineTo(...p(0, N)); ctx.closePath(); ctx.clip(); ctx.drawImage(shT, 0, 0); ctx.restore(); ctx.restore();
     items.sort((a, b) => a.depth - b.depth).forEach(o => o.fn());
+    // warm sunlight from the upper left, cool air toward the lower right
+    ctx.save(); ctx.globalCompositeOperation = 'soft-light'; const wl = ctx.createLinearGradient(200, 100, 1700, 1000); wl.addColorStop(0, 'rgba(255,190,110,0.55)'); wl.addColorStop(0.55, 'rgba(255,220,170,0.0)'); wl.addColorStop(1, 'rgba(70,110,200,0.45)'); ctx.fillStyle = wl; ctx.fillRect(0, 0, W, H); ctx.restore();
+    // birds
+    for (const [x, y, s2] of [[300, 330, 1], [350, 300, 0.8], [1240, 170, 0.9], [1290, 200, 0.7]]) strokeP(ctx, P(q => { q.moveTo(x - 14 * s2, y - 6 * s2); q.quadraticCurveTo(x - 6 * s2, y - 10 * s2, x, y); q.quadraticCurveTo(x + 6 * s2, y - 10 * s2, x + 14 * s2, y - 6 * s2); }), '#4a5a72', 3);
+    // foreground: a dark leafy branch reaching in from the bottom-left corner (out of frame)
+    { ctx.save(); ctx.fillStyle = '#1f5a4a'; strokeP(ctx, P(q => { q.moveTo(-20, 1100); q.quadraticCurveTo(140, 980, 330, 960); }), '#2a3f3a', 16);
+      const leaf = (x, y, a, l, c) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); fillP(ctx, polyP([[0, 0], [l * 0.5, -l * 0.22], [l, 0], [l * 0.5, l * 0.22]]), c); fillP(ctx, polyP([[0, 0], [l * 0.5, -l * 0.22], [l, 0]]), mix(c, '#ffffff', 0.12)); ctx.restore(); };
+      [[40, 1050, -1.2, 120], [90, 1010, -0.5, 130], [150, 990, -1.6, 110], [200, 975, -0.2, 120], [250, 965, -1.1, 100], [300, 960, 0.2, 90], [120, 1040, 0.4, 120], [10, 980, -0.9, 110], [330, 960, -0.6, 80]].forEach(([x, y, a, l], k) => leaf(x, y, a, l, k % 2 ? '#1f5a4a' : '#256a54'));
+      ctx.restore(); }
 
     // tooltip for the ghost
     const tx = 520, ty = 880;

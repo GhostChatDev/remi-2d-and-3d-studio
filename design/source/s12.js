@@ -1,6 +1,7 @@
 // Style 12 Ink (brush and paper). Warm paper, black ink with brush strokes that swell and taper, diluted grey washes,
 // lots of empty paper, ONE red accent (the wanderer's scarf; the seal on the card uses the same red).
 GENRES['12'] = {
+  posterize: 3,
   draw(ctx) {
     const r = RNG(1212);
     const PAPER = '#efe6d2', INK = '#1a1714', G1 = '#4a4640', G2 = '#8a857c', G3 = '#c4bdb0', RED = '#c0281e';
@@ -22,6 +23,8 @@ GENRES['12'] = {
     }
     // diluted ink wash with a slightly darker dried edge
     function wash(path, col, a, blur = 2, edge = 0.25) { ctx.save(); ctx.filter = `blur(${blur}px)`; ctx.fillStyle = rgba(col, a); ctx.fill(path); if (edge) { ctx.strokeStyle = rgba(col, Math.min(1, a + edge)); ctx.lineWidth = 2; ctx.stroke(path); } ctx.restore(); }
+    // rim light, the ink way: a thin paper gap just inside the edge that faces the light (top-left)
+    function paperRim(src, dx, dy) { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(src, dx, dy); x.globalCompositeOperation = 'source-in'; x.fillStyle = PAPER; x.fillRect(0, 0, W, H); ctx.save(); ctx.globalAlpha = 0.9; ctx.drawImage(c, 0, 0); ctx.restore(); }
     const lift = (x, y, rad, a = 1) => { const g = ctx.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, rgba(PAPER, a)); g.addColorStop(0.5, rgba(PAPER, a * 0.6)); g.addColorStop(1, rgba(PAPER, 0)); ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2); };
 
     // ---------- paper ----------
@@ -75,7 +78,11 @@ GENRES['12'] = {
     wash(polyP([[tx + 118, tt], [tx + tw + 10, tt], [tx + tw + 10, tb + 10], [tx + 104, tb + 10]]), G2, 0.55, 6, 0);
     wash(polyP([[tx - 10, tb - 140], [tx + tw + 10, tb - 170], [tx + tw + 10, tb + 10], [tx - 10, tb + 10]]), G3, 0.5, 14, 0);
     for (let y = tb - 40, row = 0; y > tt + 40; y -= 38, row++) for (let x = tx + (row % 2 ? 6 : 36); x < tx + tw - 20; x += 64) if (r() < 0.45) brush([[x, y], [x + 22, y - 1], [x + 44, y + 1]], 3.5, G1, { press: 0.2, dry: 0.5, alpha: 0.8 });
+    // cracks: thin dry strokes
+    for (const ck of [[[tx + 126, tt + 150], [tx + 114, tt + 190], [tx + 126, tt + 216], [tx + 116, tt + 252]], [[tx + 24, tb - 210], [tx + 40, tb - 176], [tx + 30, tb - 140]], [[tx + 166, tt + 330], [tx + 156, tt + 364], [tx + 170, tt + 394]]]) brush(ck, 3, INK, { press: 0.2, dry: 0.2, wfn: t => 3.2 * (1 - t * 0.8) });
     ctx.restore();
+    // grass flicks at the foot of the tower
+    for (const x of [tx - 20, tx + 20, tx + 70, tx + 170, tx + 205]) for (let k = 0; k < 3; k++) { const xx = x + k * 6, y = tb + 2, h = 14 + r() * 22, l = (r() - 0.4) * 20; brush([[xx, y], [xx + l * 0.3, y - h * 0.5], [xx + l, y - h]], 2.5, INK, { press: 0.08, dry: 0 }); }
     brush([[tx + 2, tb + 4], [tx - 2, tt + 300], [tx + 2, tt + 160], [tx, tt + 70]], 12, INK, { press: 0.05, dry: 0.5 });
     brush([[tx, tt + 70], [tx + 28, tt + 40], [tx + 28, tt + 10], [tx + 62, tt + 10], [tx + 62, tt + 46], [tx + 92, tt + 46]].flatMap((p, i, a) => i ? [[(p[0] + a[i - 1][0]) / 2, (p[1] + a[i - 1][1]) / 2], p] : [p]), 7, INK, { press: 0.1, dry: 0.3 });
     brush([[tx + 92, tt + 46], [tx + 110, tt + 90], [tx + 128, tt + 64], [tx + 150, tt + 120], [tx + tw, tt + 150]], 6, INK, { press: 0.1, dry: 0.4 });
@@ -87,15 +94,21 @@ GENRES['12'] = {
     fillP(ctx, win(tx + 108, tb - 108, 54, 108), INK);
     for (const [x, y, w] of [[tx - 70, tb - 6, 40], [tx + tw + 14, tb - 2, 34], [tx - 120, tb + 4, 24]]) brush([[x, y], [x + w * 0.5, y - w * 0.25], [x + w, y]], w * 0.45, INK, { press: 0.3, dry: 0.3 });
 
-    // ---------- fireflies: paper-white flecks with lifted halos ----------
-    for (const [x, y, s] of [[600, 560, 1], [690, 470, 0.8], [910, 520, 1.1], [1010, 640, 0.9], [1180, 470, 1], [1300, 600, 0.8], [520, 680, 0.9], [1120, 720, 0.7], [860, 400, 0.8], [1660, 620, 0.9], [1780, 520, 0.8], [400, 560, 0.7], [1240, 380, 0.7]]) {
-      ctx.save(); ctx.filter = 'blur(3px)'; fillP(ctx, ellP(x, y, 15 * s, 15 * s), rgba(G1, 0.35)); ctx.restore();
-      fillP(ctx, ellP(x, y, 6 * s, 6 * s), '#fbf6ea');
+    // ---------- fireflies: a few paper flecks lifted out of the darker washes (none on bare paper) ----------
+    for (const [x, y, s] of [[560, 640, 1], [1110, 690, 0.9], [1250, 640, 0.8], [1700, 650, 0.9], [420, 600, 0.7], [1180, 560, 0.7]]) {
+      ctx.save(); ctx.filter = 'blur(4px)'; fillP(ctx, ellP(x, y, 16 * s, 16 * s), rgba(G1, 0.3)); ctx.restore();
+      fillP(ctx, ellP(x, y, 5 * s, 5 * s), '#fbf6ea');
     }
 
     // ---------- wanderer: solid ink, paper gaps for detail, the red scarf ----------
-    const wx = 768, wy = g(wx) - 2;
-    lift(wx + 72, wy - 100, 170, 0.8);
+    const wx = 768, wy = g(wx) - 2, K = 1.4, fx = 1010, fy = g(fx) - 2, KF = 1.35;
+    // lantern light = paper lifted out of the washes around it
+    lift(wx + 72 * K, wy - 100 * K, 260, 0.85);
+    // cast shadows: diluted grey strokes on the ground, away from the lantern (wanderer to the left, fox to the right)
+    brush([[wx - 260, wy + 6], [wx - 130, wy + 3], [wx + 10, wy + 4]], 12, G2, { press: 0.6, dry: 0.6, alpha: 0.45 });
+    brush([[fx - 40, fy + 4], [fx + 80, fy + 4], [fx + 200, fy + 6]], 9, G2, { press: 0.15, dry: 0.6, alpha: 0.4 });
+    const main = ctx, wl = document.createElement('canvas'); wl.width = W; wl.height = H; ctx = wl.getContext('2d');
+    ctx.translate(wx, wy); ctx.scale(K, K); ctx.translate(-wx, -wy);
     // walking stick: one quick thin stroke
     brush([[wx - 36, wy - 152], [wx - 52, wy - 76], [wx - 70, wy + 2]], 5, INK, { press: 0.1, dry: 0.3 });
     // legs: two tapering strokes
@@ -129,9 +142,11 @@ GENRES['12'] = {
     brush([[lx - 16, ly + 18], [lx, ly + 20], [lx + 16, ly + 17]], 7, INK, { press: 0.2, dry: 0 });
     brush([[lx - 13, ly - 22], [lx - 14, ly + 16]], 3.5, INK, { dry: 0, wfn: () => 3.5 }); brush([[lx + 13, ly - 22], [lx + 13, ly + 16]], 3.5, INK, { dry: 0, wfn: () => 3.5 });
     fillP(ctx, ellP(lx, ly - 2, 4, 7), rgba(G2, 0.7));
+    ctx = main; ctx.drawImage(wl, 0, 0); paperRim(wl, 3, 3);
 
     // ---------- fox: solid ink, paper tail tip and cheek ----------
-    const fx = 900, fy = g(fx) - 2;
+    const fl = document.createElement('canvas'); fl.width = W; fl.height = H; ctx = fl.getContext('2d');
+    ctx.translate(fx, fy); ctx.scale(KF, KF); ctx.translate(-fx, -fy);
     const tail = blobP([[fx - 38, fy - 30], [fx - 74, fy - 56], [fx - 92, fy - 44], [fx - 70, fy - 22], [fx - 42, fy - 16]]); fillP(ctx, tail, INK);
     ctx.save(); ctx.clip(tail); fillP(ctx, polyP([[fx - 82, fy - 60], [fx - 100, fy - 46], [fx - 86, fy - 30], [fx - 78, fy - 46]]), PAPER); ctx.restore();
     for (const [dx, l] of [[-28, -4], [-14, 4], [14, -3], [26, 5]]) brush([[fx + dx, fy - 20], [fx + dx + l * 0.5, fy - 8], [fx + dx + l, fy]], 6, INK, { press: 0.1, dry: 0 });
@@ -139,9 +154,22 @@ GENRES['12'] = {
     fillP(ctx, polyP([[fx + 22, fy - 40], [fx + 30, fy - 70], [fx + 40, fy - 52], [fx + 52, fy - 70], [fx + 56, fy - 44], [fx + 76, fy - 36], [fx + 54, fy - 24], [fx + 30, fy - 26]]), INK);
     fillP(ctx, polyP([[fx + 42, fy - 33], [fx + 66, fy - 35], [fx + 52, fy - 28]]), PAPER);
     fillP(ctx, ellP(fx + 48, fy - 44, 2.4, 2), PAPER);
+    ctx = main; ctx.drawImage(fl, 0, 0); paperRim(fl, 2, 3);
+
+    // ---------- foreground: a big ink pine branch from the top-right and reeds at the bottom-right (frame, nearest plane) ----------
+    brush([[W + 30, 40], [1840, 70], [1760, 118], [1690, 140]], 22, INK, { press: 0.05, dry: 0.45 });
+    brush([[1800, 92], [1770, 40], [1756, -10]], 9, INK, { press: 0.1, dry: 0.4 });
+    for (const [cx, cy, n, rad] of [[1700, 140, 13, 70], [1770, 60, 11, 60], [1860, 70, 9, 55], [1740, 16, 8, 46]]) {
+      for (let k = 0; k < n; k++) { const a = Math.PI * (0.15 + 0.85 * k / (n - 1)) + (r() - 0.5) * 0.15, l = rad * (0.7 + r() * 0.4); brush([[cx, cy], [cx + Math.cos(a) * l * 0.5, cy + Math.sin(a) * l * 0.5 - 4], [cx + Math.cos(a) * l, cy + Math.sin(a) * l]], 4.5, INK, { press: 0.1, dry: 0 }); }
+    }
+    // reeds: long blades that bend over at the tip, thick at the root
+    for (let i = 0; i < 11; i++) { const x = 1640 + r() * 300, h = 170 + r() * 230, l = (r() - 0.7) * 160, w = 12 + r() * 9;
+      brush([[x, H + 20], [x + l * 0.15, H - h * 0.45], [x + l * 0.55, H - h * 0.85], [x + l, H - h * 0.8]], w, i % 4 ? INK : G1, { press: 0.03, dry: 0.35, wfn: t => w * (1 - 0.92 * t) }); }
+    for (let i = 0; i < 6; i++) { const x = 580 + r() * 220, h = 50 + r() * 70, l = (r() - 0.5) * 70, w = 7 + r() * 4;
+      brush([[x, H + 10], [x + l * 0.3, H - h * 0.55], [x + l, H - h]], w, G1, { press: 0.03, dry: 0.3, alpha: 0.8, wfn: t => w * (1 - 0.9 * t) }); }
 
     // ---------- paper grain + fibres over everything ----------
-    for (let i = 0; i < 4000; i++) { const x = r() * W, y = r() * H; ctx.fillStyle = rgba(r() < 0.7 ? G3 : G2, 0.25 + r() * 0.3); ctx.fillRect(x, y, 1 + (r() < 0.3 ? 1 : 0), 1); }
+    for (let i = 0; i < 2500; i++) { const x = r() * W, y = r() * H; ctx.fillStyle = rgba(r() < 0.7 ? G3 : G2, 0.25 + r() * 0.3); ctx.fillRect(x, y, 1 + (r() < 0.3 ? 1 : 0), 1); }
     ctx.save(); ctx.strokeStyle = rgba(G2, 0.12); ctx.lineWidth = 1; for (let i = 0; i < 160; i++) { const x = r() * W, y = r() * H, a = r() * Math.PI, l = 8 + r() * 22; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 3, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke(); } ctx.restore();
 
     // ---------- label card: a paper slip, brushed border, red seal ----------

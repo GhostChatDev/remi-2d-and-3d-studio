@@ -1,6 +1,6 @@
 # Art styles
 
-20 styles, each with the rules that keep it looking like one game: base resolution, scale, palette, outlines, frame counts, and picture prompts.
+24 styles, each with the rules that keep it looking like one game: base resolution, scale, palette, outlines, frame counts, and picture prompts.
 
 **The one big rule:** pick ONE style, write a style lock sheet (below), and make every picture follow it. Mixed styles look cheap faster than simple art does.
 
@@ -112,7 +112,7 @@ File names: art/{type}/{name}_{action}_{frame}.png, e.g. art/hero/pell_run_03.pn
 
 ---
 
-## Part 3. The 20 styles
+## Part 3. The 24 styles
 
 Every style picture shows the same scene (a wanderer with a lantern, a fox, a ruined tower at dusk), so you can compare them side by side.
 
@@ -277,7 +277,7 @@ Each style lists its rules and its **style words** (the prompt prefix). The prom
 ![Isometric pixel art](design/styles/14-isometric-pixel.png)
 
 - **Look:** a little diorama seen from above at an angle: blocks, stairs and rooms you feel you could pick up.
-- **Base:** 480x270 (4x) or 640x360 (3x). Floor tiles are 2:1 diamonds: 32x16 (small) or 64x32 (detailed). A block one level high adds 16 px (32x16 tiles) or 32 px (64x32 tiles), so a full block picture is 32x32 or 64x64. Hero about 1.5 blocks tall: 24-32 px on 32x16 tiles, 48-64 px on 64x32.
+- **Base:** 480x270 (4x) or 640x360 (3x). Floor tiles are 2:1 diamonds: 32x16 (small) or 64x32 (detailed). A block one level high adds 16 px (32x16 tiles) or 32 px (64x32 tiles), so a full block picture is 32x32 or 64x64. Hero about 1.5 blocks tall in play: 24-32 px on 32x16 tiles, 48-64 px on 64x32 (a close-up or story scene can show it up to about 3 blocks tall, as in the picture).
 - **Palette:** 24-48 colors. Every block shows 3 faces in 3 values: top lightest, left face middle, right face darkest (light from the top-left).
 - **Outline:** 1 px dark (or selective) on the outer edge of objects and characters; inside a block, faces are told apart by value only. Diagonal lines go in clean 2-across-1-down pixel steps.
 - **Animation:** 4 diagonal directions: draw 2 (down-right and up-right) and mirror them for the other 2. 8 directions = draw 5, mirror 3. Walk 4-6 frames per direction at 8-10 fps.
@@ -303,7 +303,7 @@ Each style lists its rules and its **style words** (the prompt prefix). The prom
 ![Flat geometric](design/styles/16-flat-geometric.png)
 
 - **Look:** a moving poster: circles, triangles and rectangles, calm, modern and very easy to read.
-- **Base:** 1920x1080. Hero 120-250 px (simple shapes read well even small). Shapes can be drawn by Godot itself, so they stay sharp at any size.
+- **Base:** 1920x1080. Hero 120-250 px in play (simple shapes read well even small); up to about 350 px for a close-up, title or story picture. Shapes can be drawn by Godot itself, so they stay sharp at any size.
 - **Palette:** 4-6 colors for the whole screen: 1 background, 2 for the world, 1 for the hero, 1 for danger (+1 accent). Flat fills, no gradients. A new palette per level is an easy way to make levels feel different.
 - **Outline:** none. Shapes are told apart by color and value only, so check the grayscale test (Part 1) often.
 - **Animation:** mostly code: scale, rotate, squash and stretch 10-20%, Tweens with ease-out over 0.15-0.3 s. Characters need few or no drawn frames (a circle with two eyes can carry a whole game).
@@ -366,16 +366,69 @@ Each style lists its rules and its **style words** (the prompt prefix). The prom
 - **Example (character):** "{STYLE WORDS}. A mountain goat made of about 40 triangles, curved horns, standing on a rock, side view, full body, centered, flat solid #ff00ff background."
 - **Example (background):** "{STYLE WORDS}. Far layer: faceted mountains and a pine forest at dusk, cool purples and blues, no characters, seamless edges."
 
+### 21. Retro-modern arcade HD
+![Retro-modern arcade HD](design/styles/21-retro-modern-arcade-hd.png)
+
+- **Look:** "arcade revival": hand-drawn HD fighters with old arcade energy. Thick, confident black ink, bold cel shading, loud colors, big poses and big hit effects, in front of a richly painted stage. The fighting-game look; see the second picture in 02, genre 15.
+- **Base:** 1920x1080. Hero 450-650 px tall in a fighting game (a boss up to 1.3x the hero), 300-400 px in other genres. Big, readable silhouettes: fill the hero with black in your head and the move should still read.
+- **Palette:** per character 8-12 strong, saturated colors, each with 1-2 hard shadow tones (darker and shifted toward purple or blue) and 1 sharp highlight shape on the lit edge. One rim light color per scene (warm from the key light, cool from the moon or an energy effect). The stage is painted, softer and lower in contrast than the fighters: lighter, hazier, less saturated.
+- **Outline:** near-black ink on characters, 4-8 px at 1080p, tapering at the ends and heavier on the shadow side (bottom-right if the light is top-left); thinner 2-4 px lines inside (folds, muscles, hair). No black lines on the stage: thin colored lines or none.
+- **Animation:** 12-15 fps for most moves, 24 fps for the fastest frames. Idle 6-10 frames, walk 8-12, light attack 6-8 (2 wind-up, 1-2 active, 3-4 recovery), heavy attack 10-14, special move 16-30, hit reaction 3-5, knockdown 10-14. Smear frames (one stretched, blurred-shape frame) on fast swings; impact frames: a flash frame (the hit sprite all white or inverted) plus a 2-4 frame hit stop (both fighters freeze) on every hit. Effects (impact stars, speed lines, energy trails, dust) are separate sprites on top.
+- **Godot:** characters as `Sprite2D` sprite sheets or `AnimatedSprite2D` frames at native HD (scale 1, no smoothing tricks); a `CanvasItem` material or a small shader for the white hit flash and the rim tint; the stage as a `ParallaxBackground` (Godot 4.3+: `Parallax2D`) with 3-4 layers; HUD on a `CanvasLayer`.
+- **Style words:** "retro-modern arcade 2D fighting game art, hand-drawn HD sprite, thick confident black ink lines that taper, heavier line on the shadow side, bold cel shading with two hard shadow tones and a sharp highlight, strong saturated colors, rim light, dynamic anime-influenced action pose, big readable silhouette, side view"
+- **Example (character):** "{STYLE WORDS}. Our own street brawler: a young man in a cropped red jacket with white trim, black tank top, jeans, white fist wraps and a white headband with long tails, lunging forward with a straight punch, full body, centered, flat solid #ff00ff background, no floor shadow, no effects."
+- **Example (background):** "{STYLE WORDS}, but painted, softer and lower in contrast, no black outlines, no characters. Fighting stage: a city street under a concrete overpass at dusk, invented shop signs, hazard stripes, road barriers, crates, a traffic light, warm sunset light through the far end, wide 16:9, room for the fighters in the middle."
+
+### 22. 3D-to-pixel
+![3D-to-pixel](design/styles/22-3d-to-pixel.png)
+
+- **Look:** pixel art whose forms look like 3D models rendered down to pixels: solid, rounded volumes, hard bands of light, crisp silhouettes, light that wraps around the edges. Every frame comes from the same model, so motion stays smooth and on-model.
+- **Base:** 480x270 (4x) or 640x360 (3x). Hero 48-80 px tall. Render at exactly the game size, one sample per pixel: no anti-aliasing and no shrinking afterwards (shrinking blurs the edges).
+- **Palette:** 48-112 colors. Per material a ramp of 4 cool tones for the key light plus 1-2 warm tones for a second light (lantern, fire, magic). Snap every rendered frame to the palette so all frames match.
+- **Light:** one key light (here the moon, top-left) cut into 3-4 hard bands (a toon ramp: no gradients, no dithering on the characters). A second, warm point light lights only the edges that face it (lit edges toward the lantern: the normal-map look). Glow effects are drawn as pixels: hard rings plus a little ordered dithering.
+- **Outline:** few or selective: a dark line only where the depth jumps inside the model (an arm in front of the body) and on the silhouette's shadow side. The lit side has no line; its light band separates it from the background.
+- **Animation:** animated in 3D (rig + keys), rendered at 8-12 fps for a pixel feel (15-24 for smooth). Idle 6-8, run 8-12, attack 6-10. The same camera and lights for every animation: side view 1 angle (mirror the other side), top-down 8 directions.
+- **Godot:** make the models in Blender and render them at the game resolution with anti-aliasing off through the handbook's bake-kit, when offered (fixed orthographic camera, fixed lights, toon ramp; Blender in the sandbox is not proven yet, see style 11). Export a normal map with every frame. In Godot give each `Sprite2D` / `AnimatedSprite2D` a `CanvasTexture` (diffuse + normal map), texture filter Nearest, and light it with a `PointLight2D` (the lantern) so the edges facing the light catch it.
+- **Style words:** "3D-rendered pixel art, low-resolution render of a 3D model, hard pixels, no anti-aliasing, toon shading with 3-4 hard light bands from one top-left light, solid rounded volumes, selective dark outline only on depth edges and the shadow side, warm rim light on edges facing a second light, limited palette, side view"
+- **Example (character):** "{STYLE WORDS}. Our own lighthouse keeper: a stocky woman in a yellow rain coat and tall boots, holding a lit oil lamp, walking pose, full body, centered, 72 pixels tall, flat solid #ff00ff background."
+- **Example (background):** "{STYLE WORDS}. Mid background: a ruined round watchtower and faceted boulders on a grassy ridge at dusk, cool blue bands in the shadows, no characters, seamless edges."
+
+### 23. Painted HD action
+![Painted HD action](design/styles/23-painted-hd-action.png)
+
+- **Look:** a hand-painted world with action-game characters on top: soft painterly backgrounds full of haze, light shafts and depth; crisper, more saturated characters that read at a glance. Moody and atmospheric, but fast.
+- **Base:** 1920x1080. Hero 280-400 px tall. Paint the background layers at 1x or larger (4K shown at half) so the brush texture stays crisp.
+- **Palette:** world: low to medium saturation, 2-3 hue families (here dusk purple and teal), lighter, cooler and hazier with distance. Characters: saturated, 6-10 colors each, one soft shadow tone and painted highlights. One warm and one cool light per scene (warm lantern on the front, cool moon rim on the back).
+- **Outline:** thin colored lines (2-3 px at 1080p: a dark shade of the local color, or one deep color around the whole silhouette) or none. No lines on the background. Shadow shapes have soft edges (blurred 2-4 px); the silhouette stays sharp.
+- **Animation:** fluid: 15-24 fps for moves and attacks (often drawn over a rough 3D or blocking pass). Idle 8-12, run 10-12, attack 10-16 with smears and painted effect sprites (slashes, sparks, dust); a hit flash plus a 2-4 frame hit stop.
+- **Godot:** big painted textures for the layers with mipmaps on and filtering on (Linear Mipmap), so they stay smooth when the camera moves or zooms; characters as sprite sheets at native size. Layers in `Parallax2D` (3-5 layers; haze and light shafts as their own semi-transparent layers, shafts with an additive `CanvasItemMaterial`).
+- **Style words:** "hand-painted HD 2D action game art, painterly background with soft brush strokes, atmospheric haze and light shafts, distant layers lighter and hazier, characters crisper and more saturated with soft cel shading, painted highlights and a strong rim light, thin colored outlines, moody dusk lighting, side view"
+- **Example (character):** "{STYLE WORDS}. Our own hero: a lean river courier with a patched green cloak, a long braid and a hooked spear, dashing forward, full body, centered, flat solid #00ff00 background, no haze."
+- **Example (background):** "{STYLE WORDS}, no characters. Far layer: a sunken forest temple with tall broken columns, light shafts through the canopy, drifting pollen, cool greens and warm gold light, seamless edges."
+
+### 24. Steampunk cartoon HD
+![Steampunk cartoon HD](design/styles/24-steampunk-cartoon-hd.png)
+
+- **Look:** clean, chunky cartoon shapes in a world of brass, copper and steam: rivets, gears, pipes and valves worked into the buildings, the props and even the animals. Warm, toy-like and friendly.
+- **Base:** 1920x1080. Hero 250-350 px tall. Few, large details: a rivet at least 6-10 px across at 1080p, a gear tooth at least 10 px.
+- **Palette:** warm metals and teal: brass `#e6ae44`, copper `#d8703c`, patina teal `#5ab0a0`, teal `#2e8c8c`, leather `#8a5432`, stone `#b0a08a`, glow `#ffd070`, dark-brown ink `#2a1810`. Each material has two tones (base + one shade with a slightly soft edge); metals add one small bright shine.
+- **Outline:** even dark-brown ink (not black), 4-5 px on characters and props at 1080p, 3-4 px on small parts. Distant layers have no lines.
+- **Animation:** bouncy and a little mechanical: idle 6-8, walk 8-10 at 12 fps. Gears turn, pistons pump and steam puffs loop as separate pieces; limbs bend with bones instead of redrawing.
+- **Godot:** `Polygon2D` (a base polygon + a shade polygon per part) or `Sprite2D` with the soft shading painted in; limbs on bones with `Skeleton2D` + `Bone2D`; gears as their own nodes turning in a looping `AnimationPlayer` track; steam as `GPUParticles2D`.
+- **Style words:** "steampunk cartoon 2D game art, clean chunky shapes, even dark-brown outlines, soft two-tone shading, warm palette of brass, copper and teal, rivets, gears, pipes and steam worked into the design, toy-like and friendly, light from the top-left, side view"
+- **Example (character):** "{STYLE WORDS}. Our own tinkerer: a round little mechanic with a copper boiler backpack, brass goggles, rolled-up sleeves and a giant wrench, waving, full body, centered, flat solid #ff00ff background."
+- **Example (background):** "{STYLE WORDS}, no outlines, softer colors. Far layer: a hillside town of brick chimneys, water towers and a small airship at sunset, teal shadows and an amber sky, no characters, seamless edges."
+
 ### Which style for which genre
 Starting points, not rules. Numbers are the styles above.
 
 | Genre (02) | Good styles | Why |
 |---|---|---|
 | 1. Precision platformer | 16-bit pixel (1), flat geometric (16), neon (8) | crisp edges make hitboxes easy to trust |
-| 2. Metroidvania | 32-bit pixel (2), hand-drawn HD (4), silhouette (7) | many tiles stay consistent; each area gets its own mood |
-| 3. Action roguelite | 32-bit pixel (2), comic halftone (17), hand-drawn HD (4) | lots of effects and enemies that must read fast |
-| 4. Run-and-gun | rubber-hose (18), 90s cartoon (5), 32-bit pixel (2) | big readable bosses, strong squash and stretch |
-| 5. Beat-'em-up | 90s cartoon (5), comic halftone (17), 32-bit pixel (2) | chunky hits and impact frames |
+| 2. Metroidvania | 32-bit pixel (2), hand-drawn HD (4), silhouette (7), 3D-to-pixel (22), painted HD action (23) | many tiles stay consistent; each area gets its own mood |
+| 3. Action roguelite | 32-bit pixel (2), comic halftone (17), hand-drawn HD (4), 3D-to-pixel (22), painted HD action (23) | lots of effects and enemies that must read fast |
+| 4. Run-and-gun | rubber-hose (18), 90s cartoon (5), 32-bit pixel (2), retro-modern arcade HD (21) | big readable bosses, strong squash and stretch |
+| 5. Beat-'em-up | 90s cartoon (5), comic halftone (17), 32-bit pixel (2), retro-modern arcade HD (21), painted HD action (23) | chunky hits and impact frames |
 | 6. Shmup | neon (8), 16-bit pixel (1), flat geometric (16) | bullets pop on a dark, calm background |
 | 7. Endless runner | flat geometric (16), silhouette (7), low-poly flat (20) | shapes read at speed; chunks are cheap to make |
 | 8. Kart racing | chibi (10), 16-bit pixel (1), pre-rendered 3D (11) | cute racers; a 3D bake gives every turning angle |
@@ -385,19 +438,20 @@ Starting points, not rules. Numbers are the styles above.
 | 12. Tower defense | isometric pixel (14), flat geometric (16), chibi (10) | clear board view, units readable when small |
 | 13. Farming / life sim | 16-bit pixel (1), chibi (10), isometric pixel (14) | warm, cozy, many small items that read well |
 | 14. Deckbuilder | comic halftone (17), hand-drawn HD (4), woodblock (19) | card art is still pictures, so detail is cheap |
-| 15. Fighting game | 90s cartoon (5), hand-drawn HD (4), 32-bit pixel (2) | big sprites and clear poses for reading moves |
+| 15. Fighting game | retro-modern arcade HD (21), 90s cartoon (5), hand-drawn HD (4), 32-bit pixel (2) | big sprites and clear poses for reading moves |
 | 16. Physics puzzle | flat geometric (16), papercraft (15), low-poly flat (20) | the art shapes can be the collision shapes |
 | 17. Survivors-like | 16-bit pixel (1), low-res pixel horror (3), neon (8) | hundreds of small sprites, cheap to draw, still readable |
-| 18. Twin-stick shooter | neon (8), flat geometric (16), 32-bit pixel (2) | bullets and enemies pop on a dark floor |
+| 18. Twin-stick shooter | neon (8), flat geometric (16), 32-bit pixel (2), steampunk cartoon HD (24) | bullets and enemies pop on a dark floor |
 | 19. Stealth | silhouette (7), comic halftone (17), 32-bit pixel (2) | light and shadow are the gameplay |
-| 20. Tactics RPG | isometric pixel (14), 16-bit pixel (1), woodblock (19) | heights and grid cells read clearly |
+| 20. Tactics RPG | isometric pixel (14), 16-bit pixel (1), woodblock (19), steampunk cartoon HD (24) | heights and grid cells read clearly |
 | 21. Party RPG | 16-bit pixel (1), chibi (10), 4-colour handheld (13) | many characters and monsters at low cost |
 | 22. Rhythm action | neon (8), rubber-hose (18), flat geometric (16) | everything can pulse and bounce on the beat |
 | 23. Tile-matching puzzle | flat geometric (16), chibi (10), papercraft (15) | pieces need clear, different shapes and colors |
 | 24. City builder | isometric pixel (14), low-poly flat (20), flat geometric (16) | many buildings readable from above |
 | 25. Visual novel | hand-drawn HD (4), painterly (9), comic halftone (17) | big portraits and backgrounds, few animations |
-| 26. Arcade sports | 90s cartoon (5), chibi (10), flat geometric (16) | loud, fast and teams easy to tell apart |
+| 26. Arcade sports | 90s cartoon (5), chibi (10), flat geometric (16), retro-modern arcade HD (21) | loud, fast and teams easy to tell apart |
 | 27. Co-op party game | chibi (10), papercraft (15), flat geometric (16) | 4 players stand out by color and shape; cheerful |
+| 28. Side-view tactics shooter | steampunk cartoon HD (24), hand-drawn HD (4), cut-out vector (6) | big readable crew in side view; the room cutaway is the board |
 
 ---
 

@@ -93,11 +93,15 @@ GENRES['18'] = {
     for (let i = 0; i < 6; i++) { const y = tb - 40 - i * 60; strokeP(ctx, P(p => { p.moveTo(tx - 100, y); p.bezierCurveTo(tx - 130, y - 10, tx - 120, y - 40, tx - 100, y - 36); }), G.ink, 3); fillS(ellP(tx - 116, y - 18, 10, 7, 0.6), G.g2, 2.5); }
 
     // ---------- characters ----------
-    const WX = 768, WY = gy(768) + 8, FX = 990, FY = gy(990) + 10, S = 1.3;
+    const WX = 768, WY = gy(768) + 8, FX = 1034, FY = gy(1034) + 10, S = 1.47, SF = 1.4; // wanderer about 336 px tall
     const LX = WX + 76 * S, LY = WY - 70 * S;
     // lantern light (behind)
     const lg = ctx.createRadialGradient(LX, LY, 10, LX, LY, 240); lg.addColorStop(0, 'rgba(248,244,232,0.6)'); lg.addColorStop(1, 'rgba(248,244,232,0)'); ctx.fillStyle = lg; ctx.fillRect(LX - 250, LY - 250, 500, 500);
-    fillP(ctx, ellP(WX + 10, WY + 4, 80, 12), 'rgba(20,19,18,0.35)'); fillP(ctx, ellP(FX + 6, FY + 4, 70, 10), 'rgba(20,19,18,0.35)');
+    // cast shadows: the lantern is on the right, so the shadows lean left; a dark contact patch under the feet
+    fillP(ctx, ellP(WX - 90, WY + 6, 150, 13), 'rgba(20,19,18,0.22)'); fillP(ctx, ellP(FX - 40, FY + 5, 110, 10), 'rgba(20,19,18,0.2)');
+    fillP(ctx, ellP(WX + 8, WY + 4, 96, 13), 'rgba(20,19,18,0.4)'); fillP(ctx, ellP(FX + 8, FY + 4, 80, 11), 'rgba(20,19,18,0.4)');
+    // walk dust: three little cartoon puffs kicked up behind the back shoe
+    for (const [dx, dy, rr] of [[-96, -8, 12], [-118, -18, 9], [-134, -6, 7]]) fillS(ellP(WX + dx, WY + dy, rr, rr * 0.8), G.g4, 3);
     ctx.save(); ctx.translate(WX, WY); ctx.scale(S, S);
     // back arm (swinging) + glove
     noodle([[-14, -126], [-46, -122], [-50, -96]], 10); glove(-52, -92, 1.9, 0.9);
@@ -113,6 +117,9 @@ GENRES['18'] = {
     // hood: round, with a floppy tip and a white pompom
     fillS(blobP([[-40, -196], [-20, -214], [10, -214], [38, -196], [44, -164], [28, -140], [-10, -138], [-36, -156]]), G.ink, 4);
     noodle([[-30, -206], [-60, -220], [-64, -186]], 16); fillS(ellP(-66, -180, 11, 11), G.paper, 3);
+    // shine on the black hood and body (the classic white highlight on the light side)
+    strokeP(ctx, P(p => { p.moveTo(-26, -200); p.quadraticCurveTo(-12, -210, 6, -208); }), G.paper, 4);
+    strokeP(ctx, P(p => { p.moveTo(-20, -142); p.quadraticCurveTo(-30, -128, -34, -112); }), G.g4, 4);
     // face
     fillS(ellP(20, -170, 22, 24), G.paper, 3.5);
     pieEye(18, -178, 6, 10); pieEye(32, -177, 6, 10);
@@ -130,7 +137,7 @@ GENRES['18'] = {
     strokeP(ctx, P(p => { for (let k = 0; k < 7; k++) { const a = -1.3 + k * 0.45; p.moveTo(LX + Math.cos(a) * 50, LY + Math.sin(a) * 50); p.lineTo(LX + Math.cos(a) * 70, LY + Math.sin(a) * 70); } }), G.paper, 4);
 
     // fox: round body, noodle legs with white socks, bushy tail, pie eyes
-    ctx.save(); ctx.translate(FX, FY); ctx.scale(S, S);
+    ctx.save(); ctx.translate(FX, FY); ctx.scale(SF, SF);
     for (const [x0, x1] of [[-24, -34], [18, 10]]) { noodle([[x0, -30], [x0 - 12, -14], [x1, -4]], 7); fillS(ellP(x1 + 2, -3, 8, 5), G.paper, 2.5); }
     fillS(blobP([[-34, -42], [-62, -54], [-74, -86], [-60, -114], [-36, -116], [-46, -96], [-42, -70], [-24, -54]]), G.g2, 4);
     fillS(blobP([[-60, -114], [-36, -116], [-44, -100], [-58, -98]]), G.paper, 3);
@@ -144,11 +151,17 @@ GENRES['18'] = {
     ctx.restore();
 
     // ---------- fireflies: white dots with tiny ticks ----------
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 12; i++) {
       const x = 360 + r() * 1340, y = 380 + r() * 420; if (Math.abs(x - 1480) < 120 && y < 780) continue; if (x > 640 && x < 1100 && y > 440) continue;
       const g = ctx.createRadialGradient(x, y, 1, x, y, 20); g.addColorStop(0, 'rgba(250,248,240,0.6)'); g.addColorStop(1, 'rgba(250,248,240,0)'); ctx.fillStyle = g; ctx.fillRect(x - 20, y - 20, 40, 40);
       fillS(ellP(x, y, 5, 5), '#faf8f0', 2);
     }
+
+    // ---------- foreground: a round black bush with a shine and a bendy grass clump, cut by the frame ----------
+    fillS(blobP([[1600, H + 30], [1620, 990], [1700, 940], [1800, 930], [1890, 960], [1950, 1010], [1960, H + 30]]), G.ink, 5);
+    strokeP(ctx, P(p => { p.moveTo(1660, 990); p.quadraticCurveTo(1700, 956, 1760, 950); }), G.g3, 5);
+    for (const [x, h, l] of [[1560, 120, -30], [1590, 160, 20], [1622, 130, 40]]) noodle([[x, H + 10], [x + l * 0.2, H - h * 0.5], [x + l, H - h]], 9);
+    for (const [x, y] of [[1720, 1000], [1840, 980]]) { for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; fillS(ellP(x + Math.cos(a) * 9, y + Math.sin(a) * 9, 7, 5, a), G.paper, 2); } fillS(ellP(x, y, 5, 5), G.g2, 0); }
 
     // ---------- label card: an intertitle ----------
     const cx0 = 48, cy0 = 872, cw = 410, ch = 160;

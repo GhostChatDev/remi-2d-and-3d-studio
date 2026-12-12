@@ -5,6 +5,13 @@ GENRES['04'] = {
   draw(ctx) {
     const r = RNG(404), L = '#22203a', LW = 5;
     const C = (p, f, s, lw = LW, line = L) => cel(ctx, p, f, s, line, lw, 0, -12, -12);
+    // rim band: the part of a shape whose neighbour toward the light is outside it, then the ink line again on top
+    const RIM = (path, col, dx, dy, lw = LW, line = L, clip = null) => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      x.fillStyle = col; x.fill(path); x.globalCompositeOperation = 'destination-out'; x.translate(dx, dy); x.fill(path);
+      if (clip) { x.globalCompositeOperation = 'destination-in'; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = clip; x.fillRect(0, 0, W, H); }
+      ctx.drawImage(c, 0, 0); if (lw) strokeP(ctx, path, line, lw);
+    };
     const GP = [[0, 0.84], [0.15, 0.80], [0.40, 0.755], [0.58, 0.745], [0.78, 0.725], [0.92, 0.75], [1.0, 0.78]];
     const gyN = u => { for (let i = 0; i < GP.length - 1; i++) { const [a, ya] = GP[i], [b, yb] = GP[i + 1]; if (u <= b) { const t = (u - a) / (b - a); return ya + (yb - ya) * (1 - Math.cos(t * Math.PI)) / 2; } } return GP[GP.length - 1][1]; };
     const gy = x => gyN(x / W) * H;
@@ -40,7 +47,7 @@ GENRES['04'] = {
     for (let i = 0; i < 40; i++) { const x = r() * W; tuft(x, gy(x) + 4, 0.6 + r() * 0.5, PAL.grassL); }
     for (let i = 0; i < 24; i++) { const x = r() * W, y = gy(x) + 80 + r() * 200; tuft(x, y, 0.7 + r() * 0.6, PAL.grassS); }
     // little flowers
-    for (let i = 0; i < 30; i++) { const x = r() * W, y = gy(x) + 20 + r() * 220; const c = ['#ffd2a0', '#fff4e4', '#f0a0b0'][i % 3]; for (let k = 0; k < 5; k++) { const a = k * 1.256; fillP(ctx, ellP(x + Math.cos(a) * 6, y + Math.sin(a) * 6, 5, 5), c); } fillP(ctx, ellP(x, y, 4, 4), '#f0b040'); }
+    for (let i = 0; i < 18; i++) { const x = r() * W, y = gy(x) + 20 + r() * 220; const c = ['#ffd2a0', '#fff4e4', '#f0a0b0'][i % 3]; for (let k = 0; k < 5; k++) { const a = k * 1.256; fillP(ctx, ellP(x + Math.cos(a) * 6, y + Math.sin(a) * 6, 5, 5), c); } fillP(ctx, ellP(x, y, 4, 4), '#f0b040'); }
     // ---------- ruined tower (thinner, lighter lines: it is near background) ----------
     const TL = '#4a4470', TLW = 3;
     const tx = 0.78 * W - 95, tw = 190, tb = gy(0.78 * W) + 14, tt = 0.21 * H;
@@ -63,10 +70,17 @@ GENRES['04'] = {
     strokeP(ctx, P(p => { p.moveTo(tx + 150, tt + 260); p.lineTo(tx + 136, tt + 300); p.lineTo(tx + 150, tt + 330); p.lineTo(tx + 138, tt + 370); }), TL, 4);
     for (let i = 0; i < 26; i++) { const y = tt + 150 + r() * (tb - tt - 170), x = tx + tw - 6 - r() * 40; fillP(ctx, ellP(x, y, 12, 8, r() * 3), i % 2 ? PAL.grass : PAL.grassL); }
     strokeP(ctx, P(p => { p.moveTo(tx + tw - 10, tt + 140); p.bezierCurveTo(tx + tw - 40, tt + 260, tx + tw, tt + 380, tx + tw - 30, tb); }), PAL.grassS, 5);
+    // moss cushions on the broken top edges (lit side) and chipped corners
+    for (const [x1, y1, x2, y2] of [[tx + 4, tt, tx + 42, tt], [tx + 42, tt - 26, tx + 76, tt - 26], [tx + 80, tt + 22, tx + 104, tt + 52], [tx + 104, tt + 52, tx + 122, tt + 20], [tx + 150, tt + 80, tx + 168, tt + 64]]) {
+      const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 16));
+      for (let k = 0; k <= n; k++) { const t = k / n, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t; fillP(ctx, ellP(x, y - 2, 11 + (k % 2) * 4, 7), k % 2 ? PAL.grassL : PAL.grass); }
+    }
+    // tower cast shadow on the grass (moon top-left: it falls to the right), soft flat shape
+    fillP(ctx, P(p => { p.moveTo(tx + tw - 10, tb - 6); p.lineTo(tx + tw + 260, tb + 6); p.quadraticCurveTo(tx + tw + 290, tb + 26, tx + tw + 230, tb + 34); p.lineTo(tx - 10, tb + 22); p.quadraticCurveTo(tx - 30, tb + 8, tx, tb - 6); p.closePath(); }), 'rgba(28,30,64,0.30)');
     // rubble
     for (const [x, y, s] of [[tx - 50, tb - 4, 1], [tx - 100, tb + 12, 0.7], [tx + tw + 50, tb + 2, 0.9], [tx + tw + 100, tb + 18, 0.6]]) C(blobP([[x - 30 * s, y + 12 * s], [x - 26 * s, y - 14 * s], [x + 4 * s, y - 22 * s], [x + 30 * s, y - 6 * s], [x + 28 * s, y + 14 * s]]), PAL.stone, PAL.stoneS, TLW, TL);
     // tumbled block on the slope
-    const bx = 0.65 * W, by = gy(0.65 * W) + 8; ctx.save(); ctx.translate(bx, by); ctx.rotate(-0.12); C(rrP(-40, -54, 80, 56, 10), PAL.stone, PAL.stoneS, TLW, TL); ctx.restore();
+    const bx = 0.65 * W, by = gy(0.65 * W) + 8; fillP(ctx, ellP(bx + 30, by + 2, 80, 12), 'rgba(28,30,64,0.32)'); ctx.save(); ctx.translate(bx, by); ctx.rotate(-0.12); C(rrP(-40, -54, 80, 56, 10), PAL.stone, PAL.stoneS, TLW, TL); ctx.restore();
     // ---------- lantern light pool on the ground (soft, under the actors) ----------
     const x0 = 0.40 * W, y0 = gy(0.40 * W), s = 10;
     const lx = x0 + 9.8 * s, ly = y0 - 11.4 * s;
@@ -76,7 +90,9 @@ GENRES['04'] = {
     g = ctx.createRadialGradient(lx, ly, 10, lx, ly, 260); g.addColorStop(0, 'rgba(255,214,120,0.55)'); g.addColorStop(0.4, 'rgba(255,190,110,0.18)'); g.addColorStop(1, 'rgba(255,190,110,0)');
     ctx.fillStyle = g; ctx.fillRect(lx - 260, ly - 260, 520, 520);
     ctx.restore();
-    fillP(ctx, ellP(x0 + 5, y0 + 2, 120, 16), 'rgba(30,30,60,0.28)');
+    fillP(ctx, ellP(x0 + 5, y0 + 2, 120, 16), 'rgba(30,30,60,0.32)'); fillP(ctx, ellP(x0 + 5, y0 + 2, 70, 9), 'rgba(30,30,60,0.25)');
+    const RIMC = '#8cc4ec', WARM = '#ffc27a';
+    const lampClip = (() => { const g2 = ctx.createRadialGradient(lx, ly, 0, lx, ly, 150); g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(0.7, 'rgba(0,0,0,1)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); return g2; })();
     // ---------- wanderer ----------
     const U = (x, y) => [x0 + x * s, y0 + y * s];
     const B = pts => blobP(pts.map(([x, y]) => U(x, y)));
@@ -93,15 +109,17 @@ GENRES['04'] = {
     C(rrP(...U(-8.2, -16), 4.2 * s, 4.4 * s, 10), PAL.boot, PAL.bootS);
     C(rrP(...U(-8.2, -16), 4.2 * s, 1.6 * s, 8), '#946050', null);
     // cloak with the hem flaring back
-    C(B([[-3.6, -23.4], [3.6, -23.4], [5.4, -15], [6.4, -8.6], [1, -7.6], [-5, -8], [-10.8, -9.2], [-7.4, -14], [-5.2, -20]]), PAL.cloak, PAL.cloakS);
+    const cloakP = B([[-3.6, -23.4], [3.6, -23.4], [5.4, -15], [6.4, -8.6], [1, -7.6], [-5, -8], [-10.8, -9.2], [-7.4, -14], [-5.2, -20]]);
+    C(cloakP, PAL.cloak, PAL.cloakS); RIM(cloakP, RIMC, 9, 9); RIM(cloakP, WARM, -10, 2, LW, L, lampClip);
     strokeP(ctx, P(p => { p.moveTo(...U(0.4, -19)); p.quadraticCurveTo(...U(1.6, -13), ...U(1.8, -8.2)); }), L, 4);
     strokeP(ctx, P(p => { p.moveTo(...U(-3.6, -16)); p.quadraticCurveTo(...U(-5, -12), ...U(-6.4, -8.6)); }), L, 4);
     // scarf + tail in the wind
     C(B([[-2, -23.6], [-7, -24], [-11.6, -22.6], [-9.6, -21], [-6, -21.6], [-2.4, -20.8]]), PAL.scarf, PAL.scarfS);
     C(rrP(...U(-2.8, -24.2), 8.2 * s, 3 * s, 14), PAL.scarf, PAL.scarfS);
     // hood (big round head) with a soft pointed tip trailing back
-    C(B([[-2.6, -31], [-7.6, -34], [-12.4, -35], [-9.6, -31.4], [-4.6, -26.6]]), PAL.cloak, PAL.cloakS);
-    C(ellP(...U(1, -27.4), 6.2 * s, 5.9 * s), PAL.cloak, PAL.cloakS);
+    const tipP = B([[-2.6, -31], [-7.6, -34], [-12.4, -35], [-9.6, -31.4], [-4.6, -26.6]]), headP = ellP(...U(1, -27.4), 6.2 * s, 5.9 * s);
+    C(tipP, PAL.cloak, PAL.cloakS); RIM(tipP, RIMC, 7, 9);
+    C(headP, PAL.cloak, PAL.cloakS); RIM(headP, RIMC, 9, 9);
     // face opening
     C(ellP(...U(3.8, -26.8), 3.2 * s, 3.4 * s), PAL.skin, PAL.skinS, 4);
     fillP(ctx, ellP(...U(5, -27.6), 0.55 * s, 0.75 * s), L);
@@ -111,7 +129,8 @@ GENRES['04'] = {
     // hood brim highlight
     strokeP(ctx, P(p => { p.moveTo(...U(-2.6, -31)); p.quadraticCurveTo(...U(0, -33.2), ...U(3.4, -32.6)); }), '#6aa8d8', 5);
     // arm reaching forward, hand, lantern
-    C(capP(...U(2.4, -20.8), ...U(8.4, -16.6), 1.55 * s, 1.35 * s), PAL.cloak, PAL.cloakS);
+    const armP = capP(...U(2.4, -20.8), ...U(8.4, -16.6), 1.55 * s, 1.35 * s);
+    C(armP, PAL.cloak, PAL.cloakS); RIM(armP, RIMC, 6, 8); RIM(armP, WARM, -2, -9, LW, L, lampClip);
     strokeP(ctx, P(p => { p.moveTo(...U(9.8, -15.6)); p.lineTo(...U(9.8, -14.2)); }), L, 4);
     // lantern: cap, glass, flame, base, bars
     const glass = rrP(...U(7.7, -13.8), 4.2 * s, 4.8 * s, 8);
@@ -131,19 +150,29 @@ GENRES['04'] = {
     for (const [lx2, d] of [[-5, -0.4], [2, -0.4]]) C(capP(...F(lx2, -4), ...F(lx2 + d, -0.6), 0.75 * fs), PAL.foxS, null, 4);
     C(FB([[-5, -7.4], [-9, -12], [-12.6, -15.4], [-16, -15], [-14.6, -11.4], [-10.6, -7.6], [-6, -4]]), PAL.fox, PAL.foxS);
     C(FB([[-12.6, -15.4], [-16, -15], [-15.6, -13], [-13.4, -13.6]]), PAL.cream, null, 4);
-    C(ellP(...F(-0.6, -6.2), 6.4 * fs, 3.3 * fs), PAL.fox, PAL.foxS);
+    const foxBody = ellP(...F(-0.6, -6.2), 6.4 * fs, 3.3 * fs); C(foxBody, PAL.fox, PAL.foxS); RIM(foxBody, '#ffc890', 7, 8);
     for (const [lx2, d] of [[-3, 0.4], [4, 0.6]]) { C(capP(...F(lx2, -4), ...F(lx2 + d, -0.6), 0.8 * fs), PAL.fox, PAL.foxS, 4); fillP(ctx, ellP(...F(lx2 + d, -0.5), 0.9 * fs, 0.55 * fs), '#3a2a3a'); }
     C(FB([[3, -8.8], [6.4, -8.6], [5.6, -4.8], [3.2, -5]]), PAL.cream, PAL.creamS, 4);
     C(FB([[3, -12.4], [3.6, -17], [6.6, -13]]), PAL.fox, PAL.foxS, 4); C(FB([[6.2, -13.2], [8.8, -17], [9.8, -12.2]]), PAL.fox, PAL.foxS, 4);
     fillP(ctx, FB([[3.9, -13], [4.1, -15.4], [5.6, -13.2]]), '#5a2a2a'); fillP(ctx, FB([[7, -13.2], [8.5, -15.4], [8.9, -12.6]]), '#5a2a2a');
-    C(ellP(...F(6, -10.4), 3.5 * fs, 3.2 * fs), PAL.fox, PAL.foxS);
+    const foxHead = ellP(...F(6, -10.4), 3.5 * fs, 3.2 * fs); C(foxHead, PAL.fox, PAL.foxS); RIM(foxHead, '#ffc890', 7, 8);
     C(FB([[7.4, -10.4], [12, -9.4], [11.4, -8.2], [7.2, -7.6]]), PAL.cream, PAL.creamS, 4);
     fillP(ctx, ellP(...F(11.9, -9.5), 0.6 * fs, 0.5 * fs), L);
     fillP(ctx, ellP(...F(7.4, -11.2), 0.5 * fs, 0.65 * fs), L); fillP(ctx, ellP(...F(7.55, -11.45), 0.16 * fs, 0.2 * fs), '#fff');
     // ---------- fireflies: flat dot + soft halo ----------
-    for (const [x, y] of [[480, 700], [560, 610], [1040, 640], [1190, 650], [380, 780], [1240, 560], [900, 540], [1690, 640], [1360, 700], [300, 640], [1820, 720], [1160, 470], [1500, 880], [1720, 940], [1260, 980], [760, 960]]) {
+    for (const [x, y] of [[560, 610], [1040, 600], [1190, 650], [900, 520], [1290, 560], [1360, 700], [470, 700], [1160, 470], [560, 430]]) {
       fillP(ctx, ellP(x, y, 22, 22), 'rgba(230,255,140,0.18)'); fillP(ctx, ellP(x, y, 12, 12), 'rgba(230,255,140,0.35)'); fillP(ctx, ellP(x, y, 6, 6), '#f0ffa0');
     }
+    // a few sparks drifting up from the lantern (life)
+    for (const [dx, dy, rr] of [[18, -40, 4], [-8, -70, 3], [26, -96, 2.5], [6, -126, 2]]) { fillP(ctx, ellP(lx + dx, ly + dy, rr * 2.4, rr * 2.4), 'rgba(255,210,120,0.25)'); fillP(ctx, ellP(lx + dx, ly + dy, rr, rr), '#fff0b0'); }
+    // dark foreground plant in the bottom-right corner, partly out of frame (frames the scene, no outline: it is not touchable)
+    { const FGC = '#1c2a3a', FGL = '#2a3e4a';
+      fillP(ctx, ellP(1900, 1130, 170, 80), FGC);
+      for (const [ang, len, wd] of [[-2.6, 190, 28], [-2.3, 250, 34], [-2.0, 290, 38], [-1.75, 320, 40], [-1.5, 280, 36], [-1.25, 230, 32], [-1.0, 180, 28], [-2.85, 130, 22]]) {
+        const bx = 1850, by = 1130, ex = bx + Math.cos(ang) * len, ey = by + Math.sin(ang) * len, cx = bx + Math.cos(ang + 0.2) * len * 0.55, cy = by + Math.sin(ang + 0.2) * len * 0.55, nx = -Math.sin(ang) * wd, ny = Math.cos(ang) * wd;
+        const leaf = P(p => { p.moveTo(bx - nx * 0.3, by - ny * 0.3); p.quadraticCurveTo(cx - nx * 1.4, cy - ny * 1.4, ex, ey); p.quadraticCurveTo(cx + nx * 1.4, cy + ny * 1.4, bx + nx * 0.3, by + ny * 0.3); p.closePath(); });
+        fillP(ctx, leaf, FGC); strokeP(ctx, P(p => { p.moveTo(bx, by); p.quadraticCurveTo(cx, cy, ex, ey); }), FGL, 4);
+      } }
     // ---------- label card ----------
     const cx0 = 32, cy0 = 902, cw = 560, ch = 146;
     const label = '04 · Hand-drawn cartoon (HD)'; ctx.font = '800 36px "Inter"'; const tw2 = ctx.measureText(label).width;

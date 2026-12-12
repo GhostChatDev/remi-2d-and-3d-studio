@@ -1,9 +1,17 @@
 // 18 Twin-stick shooter — neon / synthwave: dark navy, four neons (cyan, magenta, yellow, green), glow.
 // Top-down arena; the ship flies down-right while its turret fires up-right into an incoming wave. Grid bends around a blast.
+const QSTEP = +(new URLSearchParams(location.search).get('q') || 8);
+function ditherQuant(ctx, step) {
+  const id = ctx.getImageData(0, 0, W, H), d = id.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, t = (BAYER[y & 3][x & 3] + 0.5) / 16;
+    for (let c = 0; c < 3; c++) d[i + c] = Math.min(255, Math.floor(d[i + c] / step + t) * step);
+  }
+  ctx.putImageData(id, 0, 0);
+}
 GENRES['18'] = {
-  posterize: 6,
   draw(ctx) {
-    const r = RNG(1818), CY = '#00f0ff', MG = '#ff2bd6', YE = '#ffe600', GR = '#39ff88', N0 = '#070a20', N1 = '#0e1440', N2 = '#1a2366';
+    const r = RNG(1818), CY = '#00f0ff', MG = '#ff2bd6', YE = '#ffe600', GR = '#39ff88', N0 = '#080820', N1 = '#0e1440', N2 = '#1a2366';
     const neon = (fn, col, blur = 18, lw = 4, core = 0.7) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.shadowColor = col; ctx.shadowBlur = blur; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); fn(ctx); ctx.stroke(); if (core) { ctx.lineWidth = lw * 0.4; ctx.strokeStyle = '#ffffff'; ctx.shadowBlur = 0; ctx.globalAlpha = core; ctx.stroke(); } ctx.restore(); };
     const glowDot = (x, y, rr, col, blur = 14) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.shadowColor = col; ctx.shadowBlur = blur; fillP(ctx, ellP(x, y, rr, rr), col); ctx.restore(); };
     const ntext = (s, x, y, col, size = 34, align = 'left', w = 800) => { ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 16; htext(ctx, s, x, y, { size, font: 'JetBrains Mono', weight: w, fill: col, align }); ctx.restore(); };
@@ -18,7 +26,9 @@ GENRES['18'] = {
     // warped grid: lines pushed away from the blast centre
     const BX = 1610, BY = 270;
     const warp = (x, y) => { const dx = x - BX, dy = y - BY, d = Math.hypot(dx, dy) + 1e-3, k = 90 * Math.exp(-(((d - 40) / 170) ** 2)); return [x + dx / d * k, y + dy / d * k]; };
-    const gridLine = (pts, col, a, lw) => { ctx.save(); ctx.globalAlpha = a; neon(c => { const p0 = warp(...pts[0]); c.moveTo(p0[0], p0[1]); for (const p of pts) { const q = warp(...p); c.lineTo(q[0], q[1]); } }, col, 6, lw, 0); ctx.restore(); };
+    // grid: a crisp line over one wide faint line (no blur: big soft blurs cost PNG size and band)
+    const gridLine = (pts, col, a, lw) => { ctx.save(); ctx.lineJoin = 'round'; ctx.beginPath(); const p0 = warp(...pts[0]); ctx.moveTo(p0[0], p0[1]); for (const p of pts) { const q = warp(...p); ctx.lineTo(q[0], q[1]); }
+      ctx.strokeStyle = col; ctx.globalAlpha = a * 0.25; ctx.lineWidth = lw * 4; ctx.stroke(); ctx.globalAlpha = a; ctx.lineWidth = lw; ctx.stroke(); ctx.restore(); };
     for (let x = AX; x <= AX + AW; x += 60) { const pts = []; for (let y = AY; y <= AY + AH; y += 15) pts.push([x, y]); gridLine(pts, (x / 60) % 4 === 0 ? MG : '#3a4cc8', (x / 60) % 4 === 0 ? 0.45 : 0.35, (x / 60) % 4 === 0 ? 2 : 1.5); }
     for (let y = AY; y <= AY + AH; y += 60) { const pts = []; for (let x = AX; x <= AX + AW; x += 15) pts.push([x, y]); gridLine(pts, (y / 60) % 4 === 0 ? MG : '#3a4cc8', (y / 60) % 4 === 0 ? 0.45 : 0.35, (y / 60) % 4 === 0 ? 2 : 1.5); }
     // faint dust stars
@@ -39,7 +49,8 @@ GENRES['18'] = {
     const hexd = (x, y, s = 1, a0 = 0) => { const p = []; for (let i = 0; i < 6; i++) { const a = a0 + i * Math.PI / 3; p.push([x + Math.cos(a) * 24 * s, y + Math.sin(a) * 24 * s]); } neon(c => polyPath(c, p), YE, 16, 3.5); neon(c => c.arc(x, y, 8 * s, 0, 7), YE, 10, 2.5); };
     const boxe = (x, y, s = 1, a0 = 0) => { const p = rot([[-18, -18], [18, -18], [18, 18], [-18, 18]], x, y, a0, s); const q = rot([[0, -18], [18, 0], [0, 18], [-18, 0]], x, y, a0, s); neon(c => polyPath(c, p), MG, 14, 3); neon(c => polyPath(c, q), CY, 8, 2, 0.4); };
     // wave A: darts in a chevron from the top right
-    { const lx = 1150, ly = 400, dx = 0.81, dy = -0.585; dart(lx, ly); for (let k = 1; k <= 4; k++) for (const sd of [-1, 1]) dart(lx + dx * k * 62 + dy * -sd * k * 52, ly + dy * k * 62 + dx * sd * k * 52); }
+    // the V opens wide around the aim line so both arms sit clear of the shot stream; only the leader is in the line of fire
+    { const lx = 1150, ly = 400, ax = -0.62; for (const [arm, n] of [[ax - 0.98, 3], [ax + 0.98, 5]]) for (let k = 1; k <= n; k++) dart(lx + Math.cos(arm) * k * 68, ly + Math.sin(arm) * k * 68); }
     // wave B: hex drones drifting from the right edge
     for (const [x, y, a] of [[1640, 520, 0.2], [1720, 640, 0.6], [1590, 720, 0.1], [1820, 560, 0.4], [1540, 860, 0.9], [1520, 600, 0.3], [1780, 440, 0.7]]) hexd(x, y, 1, a);
     // wave C: spinning boxes closing in from the lower left
@@ -56,14 +67,17 @@ GENRES['18'] = {
 
     // ---------- player shots (up-right) ----------
     const aim = -0.62, ca = Math.cos(aim), sa = Math.sin(aim);
-    for (let k = 0; k < 12; k++) for (const sp of [-0.06, 0, 0.06]) {
-      const d = 90 + k * 62, a = aim + sp * (1 + k * 0.05), x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
+    for (let k = 0; k < 7; k++) for (const sp of [-0.045, 0, 0.045]) {
+      const d = 90 + k * 46; a = aim + sp, x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
       neon(c => { c.moveTo(x, y); c.lineTo(x - Math.cos(a) * 26, y - Math.sin(a) * 26); }, CY, 14, 6, 0.9);
     }
     // dotted aim laser
-    ctx.save(); ctx.strokeStyle = 'rgba(0,240,255,0.35)'; ctx.setLineDash([4, 14]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(S.x + ca * 60, S.y + sa * 60); ctx.lineTo(S.x + ca * 1100, S.y + sa * 1100); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = 'rgba(0,240,255,0.35)'; ctx.setLineDash([4, 14]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(S.x + ca * 60, S.y + sa * 60); ctx.lineTo(S.x + ca * 1180, S.y + sa * 1180); ctx.stroke(); ctx.restore();
     // hit sparks on the leading darts
-    for (const [x, y] of [[1150, 400], [1170, 320], [1250, 400]]) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; neon(c => { c.moveTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); c.lineTo(x + Math.cos(a) * 22, y + Math.sin(a) * 22); }, i % 2 ? CY : '#ffffff', 10, 2.5, 0.6); } glowDot(x, y, 6, '#ffffff', 20); }
+    // the leader is torn apart where the stream ends: shards fly on along the shot direction
+    { const lx = 1150, ly = 400, rr = RNG(55); for (let i = 0; i < 10; i++) { const a = aim + (rr() - 0.5) * 1.6, d1 = 30 + rr() * 30, d2 = d1 + 14 + rr() * 22; neon(c => { c.moveTo(lx + Math.cos(a) * d1, ly + Math.sin(a) * d1); c.lineTo(lx + Math.cos(a) * d2, ly + Math.sin(a) * d2); }, i % 3 ? MG : '#ffffff', 10, 3, 0.5); }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 70); g.addColorStop(0, 'rgba(0,240,255,0.45)'); g.addColorStop(1, 'rgba(0,240,255,0)'); ctx.fillStyle = g; ctx.fillRect(lx - 70, ly - 70, 140, 140); ctx.restore(); }
+    for (const [x, y] of [[1150, 400]]) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; neon(c => { c.moveTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); c.lineTo(x + Math.cos(a) * 22, y + Math.sin(a) * 22); }, i % 2 ? CY : '#ffffff', 10, 2.5, 0.6); } glowDot(x, y, 6, '#ffffff', 20); }
 
     // ---------- the ship: hull points where it flies (down-right), turret aims up-right ----------
     const mv = 0.72;
@@ -73,6 +87,8 @@ GENRES['18'] = {
       const x = S.x - Math.cos(mv) * d + Math.sin(mv) * wob, y = S.y - Math.sin(mv) * d - Math.cos(mv) * wob;
       ctx.save(); ctx.globalAlpha = 1 - t; glowDot(x, y, 9 * (1 - t) + 2, k < 9 ? CY : MG, 18); ctx.restore();
     }
+    // the ship lights the grid under it (light falloff around the hero)
+    { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(S.x, S.y, 0, S.x, S.y, 170); g.addColorStop(0, 'rgba(0,240,255,0.22)'); g.addColorStop(0.5, 'rgba(0,160,255,0.08)'); g.addColorStop(1, 'rgba(0,120,255,0)'); ctx.fillStyle = g; ctx.fillRect(S.x - 170, S.y - 170, 340, 340); ctx.restore(); }
     const hull = rot([[48, 0], [6, -16], [-20, -36], [-30, -30], [-16, 0], [-30, 30], [-20, 36], [6, 16]], S.x, S.y, mv, 1.35);
     ctx.save(); ctx.fillStyle = N0; ctx.beginPath(); polyPath(ctx, hull); ctx.fill(); ctx.restore();
     neon(c => polyPath(c, hull), CY, 26, 5);
@@ -108,5 +124,7 @@ GENRES['18'] = {
       ntext(label, x, y + 104, col, 22, 'center');
     }
     stick(190, 880, mv, 'MOVE', CY); stick(1730, 880, aim, 'AIM', YE);
+    // size budget without banding: quantize with an ordered (Bayer) dither instead of a hard posterize
+    ditherQuant(ctx, QSTEP);
   }
 };

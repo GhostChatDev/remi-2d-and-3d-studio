@@ -88,14 +88,16 @@ GENRES['17'] = {
     poly([[tx - 170, tb + 6], [tx - 160, tb - 22], [tx - 118, tb - 18], [tx - 124, tb + 8]], { c: 0.28, m: 0.22, k: 0.2, lw: 4, heavy: 6 });
 
     // ---------- characters ----------
-    const WX = 768, WY = gy(768) + 8, FX = 990, FY = gy(990) + 10, S = 1.3;
+    const WX = 768, WY = gy(768) + 8, FX = 1030, FY = gy(1030) + 10, S = 1.45, SF = 1.4; // wanderer about 336 px tall
     const LX = WX + 76 * S, LY = WY - 74 * S;
     // lantern light: an extra yellow screen + burst lines (printed light)
     screen('y', ellP(LX, LY, 230, 230), [LX - 240, LY - 240, LX + 240, LY + 240], (x, y) => 0.75 * cl(1 - Math.hypot(x - LX, y - LY) / 230));
     // ground shadows
-    ell(WX + 10, WY + 4, 86, 12, { k: 0.55, c: 0.5 }); ell(FX + 10, FY + 4, 70, 10, { k: 0.55, c: 0.5 });
+    ell(WX + 10, WY + 4, 96, 13, { k: 0.6, c: 0.5 }); ell(FX + 12, FY + 4, 78, 11, { k: 0.6, c: 0.5 });
+    // cast shadow from the lantern: a spot-black streak on the grass to the left of the wanderer
+    poly([[WX - 30, WY + 2], [WX - 250, WY + 14], [WX - 260, WY + 24], [WX - 20, WY + 12]], { k: 0.75, c: 0.4 }, true);
     const Wp = pts => pts.map(([x, y]) => [WX + x * S, WY + y * S]);
-    const Fp = pts => pts.map(([x, y]) => [FX + x * S, FY + y * S]);
+    const Fp = pts => pts.map(([x, y]) => [FX + x * SF, FY + y * SF]);
     const RED = { m: 1, y: 0.92 }, LEG = { k: 1, lw: 4 };
     poly(Wp(limb(-8, -60, -26, -10, 20)), LEG);
     poly(Wp([[-40, -14], [-14, -16], [-12, 0], [-44, 0]]), { k: 1, lw: 4 });
@@ -119,6 +121,11 @@ GENRES['17'] = {
     poly(hoodPts, { ...RED });
     K.save(); K.clip(polyP(hoodPts)); screen('k', rrP(WX - 80, WY - 220 * S, 160, 120, 0), [WX - 80, WY - 220 * S, WX + 80, WY - 130 * S], (x, y) => cl((y - (WY - 200 * S)) / 90) * 0.45); K.restore();
     inkLine(polyP(hoodPts), 6, 9);
+    // rim light, the comic way: paper-white slivers knocked out of the colour on the edges facing the moon
+    const knock = pts => { const pp = polyP(pts); for (const k of 'cmyk') { const g = plates[k]; g.save(); g.globalCompositeOperation = 'destination-out'; g.fill(pp); g.restore(); } };
+    knock(Wp([[-38, -224], [-30, -200], [-24, -166], [-33, -196]]));
+    knock(Wp([[-30, -140], [-42, -104], [-54, -54], [-46, -104]]));
+    knock(Wp([[-4, -208], [12, -206], [4, -201]]));
     ell(WX + 22 * S, WY - 170 * S, 18 * S, 22 * S, { m: 0.18, y: 0.32, lw: 3 });
     ell(WX + 30 * S, WY - 174 * S, 4, 5.5, { k: 1 }); ell(WX + 25 * S, WY - 160 * S, 7, 5, { m: 0.5 });
     poly(Wp([[-14, -150], [30, -146], [32, -134], [-16, -136]]), { y: 1, m: 0.12, lw: 3 });
@@ -127,22 +134,27 @@ GENRES['17'] = {
     poly(Fp(limb(-24, -26, -32, 0, 9)), { ...FOX, k: 0.35, lw: 3 }); poly(Fp(limb(20, -26, 14, 0, 9)), { ...FOX, k: 0.35, lw: 3 });
     poly(Fp([[-34, -42], [-58, -58], [-66, -84], [-56, -108], [-40, -112], [-48, -92], [-44, -70], [-26, -54]]), { ...FOX, lw: 4, heavy: 6 });
     poly(Fp([[-56, -108], [-40, -112], [-44, -98], [-54, -96]]), { y: 0.08, lw: 2 });
-    ell(FX - 4 * S, FY - 36 * S, 42 * S, 18 * S, { ...FOX });
-    K.save(); K.clip(ellP(FX - 4 * S, FY - 36 * S, 42 * S, 18 * S)); screen('k', rrP(FX - 60 * S, FY - 36 * S, 120 * S, 20 * S, 0), [FX - 60 * S, FY - 36 * S, FX + 60 * S, FY - 16 * S], 0.4); K.restore();
-    inkLine(ellP(FX - 4 * S, FY - 36 * S, 42 * S, 18 * S), 5, 7);
+    ell(FX - 4 * SF, FY - 36 * SF, 42 * SF, 18 * SF, { ...FOX });
+    K.save(); K.clip(ellP(FX - 4 * SF, FY - 36 * SF, 42 * SF, 18 * SF)); screen('k', rrP(FX - 60 * SF, FY - 36 * SF, 120 * SF, 20 * SF, 0), [FX - 60 * SF, FY - 36 * SF, FX + 60 * SF, FY - 16 * SF], 0.4); K.restore();
+    inkLine(ellP(FX - 4 * SF, FY - 36 * SF, 42 * SF, 18 * SF), 5, 7);
     poly(Fp(limb(-14, -26, -4, 0, 9)), { ...FOX, lw: 3 }); poly(Fp(limb(30, -26, 36, 0, 9)), { ...FOX, lw: 3 });
     poly(Fp([[38, -60], [42, -88], [54, -64]]), { ...FOX, k: 0.35, lw: 3 }); poly(Fp([[48, -62], [60, -86], [62, -60]]), { ...FOX, lw: 3 });
     poly(Fp([[26, -48], [44, -66], [60, -62], [84, -48], [70, -40], [48, -34], [32, -36]]), { ...FOX, lw: 4, heavy: 6 });
     poly(Fp([[50, -46], [84, -48], [70, -40], [52, -38]]), { y: 0.08, lw: 2 });
-    ell(FX + 84 * S, FY - 48 * S, 4.5, 4.5, { k: 1 }); ell(FX + 58 * S, FY - 54 * S, 3.5, 4.5, { k: 1 });
+    ell(FX + 84 * SF, FY - 48 * SF, 4.5, 4.5, { k: 1 }); ell(FX + 58 * SF, FY - 54 * SF, 3.5, 4.5, { k: 1 });
 
     // ---------- fireflies + foreground grass strokes ----------
-    for (let i = 0; i < 30; i++) {
-      const x = 360 + r() * 1340, y = 380 + r() * 420; if (Math.abs(x - 1480) < 110 && y < 760) continue; if (x > 640 && x < 1100 && y > 440) continue;
-      screen('y', ellP(x, y, 22, 22), [x - 24, y - 24, x + 24, y + 24], (a, b) => 0.7 * cl(1 - Math.hypot(a - x, b - y) / 22));
-      ell(x, y, 5, 5, { y: 1, lw: 2 });
+    // a paper-white disc with an ink ring and a yellow core: reads on the yellow sky, the magenta hills and the green grass
+    for (const [x, y] of [[560, 470], [620, 590], [1200, 450], [1250, 560], [1320, 640], [1660, 600], [1760, 470], [420, 680], [1160, 690], [300, 560], [880, 430], [1840, 640]]) {
+      ell(x, y, 10, 10, { lw: 2.5 }); ell(x, y, 4.5, 4.5, { y: 1, m: 0.25 });
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; line([[x + Math.cos(a) * 14, y + Math.sin(a) * 14], [x + Math.cos(a) * 21, y + Math.sin(a) * 21]], 2); }
     }
     for (let i = 0; i < 40; i++) { const x = 480 + r() * 1440, y = gy(x) + 130 + r() * 220; if (y > H - 40) continue; for (let k = -1; k <= 1; k++) line([[x + k * 9, y], [x + k * 13, y - 18 - (k === 0 ? 10 : 0)]], 3); }
+
+    // ---------- foreground: spot-black grass and a rock cut by the panel border (nearest plane) ----------
+    poly([[1640, H + 10], [1700, 1000], [1790, 972], [1900, 990], [1960, 1040], [1960, H + 10]], { k: 1, lw: 4 }, true);
+    for (const [x, h, l] of [[1560, 120, -20], [1600, 170, 10], [1650, 140, 30], [1720, 230, -10], [1790, 200, 26], [1850, 260, -24], [1900, 210, 14], [600, 90, -12], [640, 120, 10], [690, 80, 18]])
+      poly([[x - 20, H + 10], [x - 6 + l * 0.5, H - h * 0.55], [x + l, H - h], [x + 6 + l * 0.5, H - h * 0.5], [x + 20, H + 10]], { k: 1, lw: 3 });
 
     // ---------- caption box (label card) ----------
     const cx0 = 52, cy0 = 868, cw = 420, ch = 160;

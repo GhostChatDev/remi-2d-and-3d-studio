@@ -17,6 +17,7 @@ GENRES['15'] = {
       gi: ['#0e2a34', '#16485a', '#1e6e7e', '#3aa0a8', '#8ad8d0'],
       sash: ['#8a2a14', '#d05a1a', '#ff9a2a', '#ffd06a'],
       hair: ['#10102a', '#1e1e48', '#34347a'],
+      beard: ['#140a10', '#24141a', '#3e2426', '#5e3a32'],
       red: ['#3a0e1a', '#6a1424', '#a0202e', '#d83a3a', '#ff7a5a'],
       metal: ['#2a2e3e', '#4a5266', '#7a849a', '#b8c2d4', '#f0f6ff'],
       ui: ['#0a0812', '#1a1626', '#2e2a40', '#4a4560', '#8a84a8', '#f4f0ff'],
@@ -100,11 +101,22 @@ GENRES['15'] = {
     // ---------- fighters ----------
     pb.glowD(266, 152, 50, [R.spark[0], R.spark[1]], 0.3); // light of the hit on the stage behind
     // shadows on the planks
-    pb.ell(186, 240, 24, 3, R.wood[1]); pb.ell(286, 240, 32, 3, R.wood[1]);
-    // kick smear (motion arc below the kicking leg)
-    for (const [rr, a0, col] of [[56, 34, R.gi[4]], [62, 46, R.spark[2]], [68, 40, R.spark[2]], [74, 26, R.gi[4]]]) for (let a = a0; a > -16; a -= 0.5) {
-      const x = 190 + Math.cos(a * Math.PI / 180) * rr, y = 186 + Math.sin(a * Math.PI / 180) * rr;
-      if (a > a0 - 10 && ((x | 0) + (y | 0)) & 1) continue; pb.px(x, y, col); if (a < a0 - 18) pb.px(x, y + 1, col);
+    pb.dith(150, 236, 70, 8, R.wood[3], R.wood[2], 0); pb.ell(184, 240, 26, 4, R.wood[2]); pb.ell(286, 240, 36, 4, R.wood[2]); pb.ell(184, 240, 18, 2.5, R.wood[1]); pb.ell(286, 240, 28, 2.5, R.wood[1]); pb.ell(178, 239, 6, 1.5, R.wood[0]); pb.ell(262, 239, 7, 1.5, R.wood[0]); pb.ell(312, 239, 7, 1.5, R.wood[0]);
+    // kick smear: a roundhouse sweeps the foot around and over, so the crescent comes from above-behind and lands on the instep
+    {
+      const KX = 202, KY = 168;
+      for (let a = -112; a <= -6; a += 0.4) {
+        const f = (a + 112) / 106; // 0 at the tail, 1 at the foot
+        const rx = 62, ry = 46, th = 1 + f * 7; // the crescent thickens toward the foot
+        for (let k = 0; k < th; k += 0.5) {
+          const x = KX + Math.cos(a * Math.PI / 180) * (rx - k), y = KY + Math.sin(a * Math.PI / 180) * (ry - k * 0.8);
+          if (f < 0.35 && ((x | 0) + (y | 0)) & 1) continue; // the tail breaks up
+          const col = k < 1.2 ? R.spark[3] : (k < th * 0.55 ? R.spark[2] : R.gi[4]);
+          pb.px(x, y, col);
+        }
+      }
+      // two thin speed lines inside the crescent
+      for (const [rr, a0] of [[44, -92], [36, -70]]) for (let a = a0; a <= -14; a += 0.6) { const x = KX + Math.cos(a * Math.PI / 180) * rr, y = KY + Math.sin(a * Math.PI / 180) * rr * 0.74; if (a < a0 + 12 && ((x | 0) + (y | 0)) & 1) continue; pb.px(x, y, R.gi[4]); }
     }
     // P1 "TOVA": light, fast, teal gi, orange sash, facing right, mid roundhouse
     const F1 = new PB(w, h);
@@ -126,6 +138,7 @@ GENRES['15'] = {
     // front arm in guard
     part(F1, t => { seg(t, 190, 158, 198, 170, 3.5, 3, R.gi[3]); seg(t, 198, 170, 201, 158, 3, 3, R.skin[2]); t.disc(201, 155, 3.5, R.skin[2]); t.rect(198, 159, 6, 2, R.sash[2]); });
     F1.rim(c => sh(c, 1), -1, -1, v => v !== c32(R.ui[0]));
+    F1.rim(c => sh(c, 2), 1, 0, v => v !== c32(R.ui[0])); // warm low sun from the right
     pb.draw(F1.outline(c => darkest(c)));
 
     // P2 "OKRAN": heavy brawler, red trousers, iron gauntlets, facing left, knocked back (hit-stun)
@@ -144,14 +157,18 @@ GENRES['15'] = {
     F2.line(278, 150, 286, 160, R.skin2[1]); F2.line(280, 168, 290, 166, R.skin2[1]);
     // head snapped back: shaved, topknot, beard, eyes shut
     part(F2, t => { t.disc(299, 115, 11, R.skin2[2]); });
-    part(F2, t => { t.disc(309, 104, 4.5, R.wood[1]); t.disc(312, 100, 3, R.wood[1]); t.rect(305, 106, 5, 2, R.sash[2]); }, 2);
-    part(F2, t => { t.poly([[287, 118], [298, 121], [302, 128], [294, 133], [286, 127]], R.wood[1]); }, 2);
-    F2.line(289, 111, 293, 113, R.ui[0]); F2.line(288, 108, 293, 108, R.wood[1]); F2.rect(287, 121, 3, 3, R.red[0]); F2.px(290, 117, R.skin2[1]);
+    part(F2, t => { t.disc(309, 104, 4.5, R.beard[1]); t.disc(312, 100, 3, R.beard[1]); t.rect(305, 106, 5, 2, R.sash[2]); }, 2);
+    part(F2, t => { t.poly([[286, 117], [292, 119], [298, 120], [303, 127], [297, 134], [289, 133], [285, 127]], R.beard[1]); t.poly([[289, 116], [294, 117], [292, 119]], R.beard[1]); }, 2);
+    // face: heavy brow, squeezed eye, ear, open grimace with teeth inside the beard
+    F2.rect(287, 107, 8, 2, R.beard[0]); F2.line(289, 111, 294, 112, R.beard[0]); F2.px(293, 113, R.skin2[1]);
+    F2.rect(286, 120, 5, 4, R.red[0]); F2.rect(287, 120, 3, 1, R.metal[4]); F2.px(285, 115, R.skin2[1]); F2.px(286, 114, R.skin2[1]);
+    F2.ell(302, 114, 2, 3, R.skin2[1]); F2.px(302, 114, R.skin2[0]);
     part(F2, t => { t.ell(305, 132, 8, 6, R.metal[2]); t.rect(300, 128, 10, 1, R.metal[3]); });
     // front arm flung up and back
     part(F2, t => { seg(t, 268, 142, 257, 131, 6, 5, R.skin2[2]); seg(t, 257, 131, 252, 117, 5, 4.5, R.skin2[2]); });
     part(F2, t => { t.disc(251, 113, 6.5, R.metal[2]); t.rect(244, 108, 3, 2, R.metal[3]); t.rect(245, 115, 3, 2, R.metal[3]); });
     F2.rim(c => sh(c, 1), -1, -1, v => v !== c32(R.ui[0]) && v !== c32(R.red[0]));
+    F2.rim(c => sh(c, 2), 1, 0, v => v !== c32(R.ui[0]) && v !== c32(R.red[0]));
     // hit-stop: one shaken after-image (checker) + the victim's white hit-flash outline
     { const gh = new PB(w, h); for (let i = 0; i < F2.d.length; i++) if (F2.d[i]) gh.d[i] = c32(R.sky[5]); pb.drawChecker(gh, 5, -1); }
     pb.draw(F2.outline(R.spark[2]));
@@ -175,13 +192,19 @@ GENRES['15'] = {
     pb.disc(SX, SY, 5, R.spark[3]);
     for (let i = 0; i < 12; i++) { const a = rr2() * Math.PI * 2, d = 20 + rr2() * 26; pb.rect(SX + Math.cos(a) * d, SY + Math.sin(a) * d * 0.8, 2, 2, i % 2 ? R.spark[2] : R.spark[1]); }
 
+    // ---------- foreground: plank edge in shadow + a rope barrier, partly out of frame ----------
+    { const fg = new PB(w, h);
+      for (let y = 250; y < 270; y++) for (let x = 0; x < w; x++) { const t = (y - 250) / 20; if ((BAYER[y & 3][x & 3] + 0.5) / 16 < t * 0.9 && pb.get(x, y) !== c32(R.wood[0])) pb.px(x, y, sh(hex32(pb.get(x, y)), -1)); }
+      for (const [px0, dir] of [[-6, 1], [470, -1]]) { fg.rect(px0, 226, 16, 44, R.wood[1]); fg.rect(px0, 226, 16, 3, R.wood[2]); fg.rect(px0 + (dir > 0 ? 12 : 0), 229, 4, 41, R.wood[0]); fg.rect(px0 - 1, 238, 18, 3, R.wood[0]); }
+      for (let x = 10; x < 470; x++) { const t = (x - 10) / 460, y = 236 + Math.sin(t * Math.PI) * 28; fg.rect(x, y, 1, 3, R.wood[1]); if ((x & 3) === 0) fg.px(x, y, R.wood[2]); }
+      pb.draw(fg.outline(R.wood[0])); }
     // ---------- HUD ----------
     const otext = (s, x, y, col, sc = 1, oc = R.ui[0]) => { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) ptext(pb, s, x + dx * Math.max(1, sc >> 1), y + dy * Math.max(1, sc >> 1), oc, sc); ptext(pb, s, x + Math.max(1, sc >> 1), y + Math.max(1, sc >> 1), oc, sc); return ptext(pb, s, x, y, col, sc); };
     // portraits
     function portrait(x, y, who) {
       pb.rect(x, y, 26, 26, R.ui[0]); pb.rect(x + 1, y + 1, 24, 24, who === 1 ? R.gi[1] : R.red[1]); pb.rect(x + 1, y + 1, 24, 1, who === 1 ? R.gi[3] : R.red[3]);
       if (who === 1) { pb.disc(x + 13, y + 15, 8, R.skin[2]); pb.ell(x + 11, y + 10, 8, 5, R.hair[1]); pb.rect(x + 4, y + 10, 4, 12, R.hair[1]); pb.rect(x + 5, y + 10, 16, 2, R.sash[2]); pb.rect(x + 16, y + 14, 2, 2, R.ui[0]); pb.rect(x + 15, y + 20, 3, 1, R.skin[0]); pb.rect(x + 1, y + 23, 24, 2, R.gi[3]); }
-      else { pb.disc(x + 12, y + 14, 9, R.skin2[2]); pb.disc(x + 18, y + 6, 3, R.wood[1]); pb.poly([[x + 4, y + 17], [x + 13, y + 19], [x + 15, y + 25], [x + 5, y + 25]], R.wood[1]); pb.rect(x + 6, y + 12, 3, 2, R.ui[0]); pb.rect(x + 5, y + 10, 5, 1, R.hair[1]); pb.rect(x + 1, y + 23, 24, 2, R.metal[2]); }
+      else { pb.disc(x + 12, y + 14, 9, R.skin2[2]); pb.disc(x + 18, y + 6, 3, R.beard[1]); pb.poly([[x + 4, y + 17], [x + 13, y + 19], [x + 15, y + 25], [x + 5, y + 25]], R.beard[1]); pb.rect(x + 5, y + 18, 6, 1, R.beard[3]); pb.rect(x + 6, y + 12, 3, 2, R.ui[0]); pb.rect(x + 5, y + 10, 5, 1, R.hair[1]); pb.rect(x + 1, y + 23, 24, 2, R.metal[2]); }
     }
     portrait(6, 5, 1); portrait(448, 5, 2);
     // health bars (full end at the portrait, damage eats in from the timer side)

@@ -14,7 +14,13 @@ GENRES['09'] = {
       }
     }
     const blot = (x, y, rad, col, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, rgba(col, a)); g.addColorStop(0.7, rgba(col, a * 0.5)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill(); };
-    const ink = (path, lw = 3, col = INK) => strokeP(ctx, path, col, lw);
+    let SC = 1; // scale of the figure being drawn: ink lines stay the same thin weight everywhere
+    const ink = (path, lw = 3, col = INK) => strokeP(ctx, path, col, lw * (SC !== 1 ? 1.1 / SC : 1));
+    // lifted-paint rim: the part of a shape whose neighbour toward the light is outside it
+    const rimLift = (path, col, a, dx, dy, clip) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.setTransform(ctx.getTransform());
+      x.fillStyle = col; x.fill(path); x.globalCompositeOperation = 'destination-out'; x.translate(dx, dy); x.fill(path);
+      if (clip) { x.globalCompositeOperation = 'destination-in'; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = clip; x.fillRect(0, 0, W, H); }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.filter = 'blur(1px)'; ctx.drawImage(c, 0, 0); ctx.restore(); };
 
     // ---------- paper ----------
     ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
@@ -80,27 +86,31 @@ GENRES['09'] = {
     fillP(ctx, win(tx + 110, tb - 110, 54, 110), rgba(INDIGO, 0.85)); ink(win(tx + 110, tb - 110, 54, 110), 2);
     for (const [x, y, w, h, a] of [[tx - 60, tb - 16, 46, 24, -0.2], [tx + tw + 14, tb - 12, 40, 20, 0.25], [tx - 110, tb, 30, 16, 0.1]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); fillP(ctx, rrP(0, 0, w, h, 5), rgba(VIOLET, 0.8)); ink(rrP(0, 0, w, h, 5), 2, rgba(INK, 0.7)); ctx.restore(); }
 
+    // tower cast shadow (moon top-left): a cool violet wash falling to the right along the hill
+    wash([[tx + tw - 10, tb - 4], [tx + tw + 260, tb + 2], [tx + tw + 280, tb + 24], [tx + tw + 200, tb + 34], [tx - 20, tb + 26], [tx - 30, tb + 8]], INDIGO, 0.45, 6, 2, 8, 0);
     // ---------- fireflies: warm blooms ----------
-    for (const [x, y, s] of [[600, 560, 1], [690, 470, 0.8], [910, 520, 1.1], [1010, 640, 0.9], [1180, 470, 1], [1300, 600, 0.8], [520, 680, 0.9], [1120, 720, 0.7], [860, 400, 0.8], [1660, 620, 0.9], [1780, 520, 0.8], [400, 560, 0.7], [1240, 380, 0.7]]) {
+    for (const [x, y, s] of [[560, 610, 1], [1040, 600, 0.9], [1190, 650, 0.8], [960, 470, 1], [1290, 560, 0.8], [1360, 700, 0.8], [470, 700, 0.9], [1160, 470, 0.8], [560, 430, 0.8]]) {
       blot(x, y, 22 * s, GOLD, 0.55); fillP(ctx, ellP(x, y, 3.5 * s, 3.5 * s), '#fffaf0');
     }
 
     // ---------- wanderer: harder edges, stronger contrast, thin ink outline ----------
-    const wx = 768, wy = g(wx) - 2;
-    blot(wx + 72, wy - 100, 240, GOLD, 0.35); // lantern light bleeding into the paper
+    const wx = 768, wy = g(wx) - 2, WK = 1.43;
+    blot(wx + 72 * WK, wy - 100 * WK, 300, GOLD, 0.35); // lantern light bleeding into the paper
+    ctx.save(); ctx.filter = 'blur(6px)'; fillP(ctx, ellP(wx + 40, wy + 4, 170, 15), rgba(DEEP, 0.55)); ctx.restore();
+    ctx.save(); ctx.translate(wx, wy); ctx.scale(WK, WK); ctx.translate(-wx, -wy); SC = WK;
     const C = (path, fill, shade, lw = 3) => { fillP(ctx, path, fill); if (shade) { ctx.save(); ctx.clip(path); ctx.filter = 'blur(5px)'; ctx.fillStyle = rgba(shade, 0.55); ctx.translate(14, 8); ctx.fill(path); ctx.restore(); } ink(path, lw); };
-    // shadow on the ground
-    ctx.save(); ctx.filter = 'blur(6px)'; fillP(ctx, ellP(wx + 30, wy + 4, 120, 12), rgba(DEEP, 0.5)); ctx.restore();
     // walking stick
     strokeP(ctx, P(p => { p.moveTo(wx - 36, wy - 150); p.lineTo(wx - 70, wy); }), INK, 6); strokeP(ctx, P(p => { p.moveTo(wx - 36, wy - 150); p.lineTo(wx - 70, wy); }), '#8a5a3a', 3);
     C(capP(wx - 8, wy - 70, wx - 34, wy - 6, 11, 9), '#4a4058', null); C(rrP(wx - 52, wy - 10, 32, 12, 6), '#3a2a2a', null);
     C(capP(wx + 8, wy - 70, wx + 30, wy - 8, 11, 9), '#5a5068', null); C(rrP(wx + 22, wy - 12, 36, 12, 6), '#3a2a2a', null);
     const cloak = blobP([[wx - 6, wy - 178], [wx + 30, wy - 160], [wx + 40, wy - 110], [wx + 42, wy - 66], [wx + 10, wy - 58], [wx - 40, wy - 54], [wx - 62, wy - 66], [wx - 52, wy - 120], [wx - 34, wy - 168]]);
     C(cloak, RUST, '#5a1f2a');
+    const lampClipW = (() => { const g2 = ctx.createRadialGradient(wx + 72 * WK, wy - 100 * WK, 0, wx + 72 * WK, wy - 100 * WK, 200); g2.addColorStop(0, '#000'); g2.addColorStop(0.6, '#000'); g2.addColorStop(1, 'rgba(0,0,0,0)'); return g2; })();
+    rimLift(cloak, '#fbf0e0', 0.5, 4, 4); rimLift(cloak, GOLD, 0.85, -6, 0, lampClipW); ink(cloak, 3);
     ink(P(p => { p.moveTo(wx - 20, wy - 140); p.quadraticCurveTo(wx - 30, wy - 100, wx - 36, wy - 62); }), 2, rgba(INK, 0.7));
     C(capP(wx - 14, wy - 150, wx - 38, wy - 118, 10, 9), '#9a4430', null);
     const hood = blobP([[wx - 34, wy - 170], [wx - 46, wy - 200], [wx - 62, wy - 238], [wx - 22, wy - 240], [wx + 14, wy - 232], [wx + 32, wy - 206], [wx + 28, wy - 176], [wx - 2, wy - 166]]);
-    C(hood, '#c4623e', '#5a1f2a');
+    C(hood, '#c4623e', '#5a1f2a'); rimLift(hood, '#fbf0e0', 0.5, 4, 4); ink(hood, 3);
     const face = blobP([[wx + 6, wy - 222], [wx + 26, wy - 214], [wx + 31, wy - 192], [wx + 22, wy - 178], [wx + 6, wy - 188]]);
     C(face, '#f2d2b0', ROSE, 2);
     fillP(ctx, ellP(wx + 22, wy - 202, 2.5, 3.5), INK); fillP(ctx, ellP(wx + 18, wy - 190, 4, 2.5), rgba(ROSE, 0.8));
@@ -112,10 +122,13 @@ GENRES['09'] = {
     C(rrP(lx - 14, ly - 22, 28, 40, 6), 'rgba(255,240,190,0.85)', null, 2.5);
     fillP(ctx, ellP(lx, ly, 7, 10), '#fffaf0');
     ink(P(p => { p.moveTo(lx - 18, ly - 22); p.lineTo(lx + 18, ly - 22); p.moveTo(lx - 16, ly + 18); p.lineTo(lx + 16, ly + 18); }), 4, '#5a3a2a');
+    for (const [dx, dy, rr] of [[10, -34, 3], [-8, -56, 2.4], [16, -76, 2], [2, -96, 1.6]]) { blot(lx + dx, ly + dy, rr * 5, GOLD, 0.5); fillP(ctx, ellP(lx + dx, ly + dy, rr, rr), '#fffaf0'); }
+    ctx.restore(); SC = 1;
 
     // ---------- fox ----------
-    const fx = 890, fy = g(fx) - 2, FOX = '#d9733a';
-    ctx.save(); ctx.filter = 'blur(5px)'; fillP(ctx, ellP(fx, fy + 3, 70, 8), rgba(DEEP, 0.5)); ctx.restore();
+    const fx = 1110, fy = g(fx) - 2, FOX = '#d9733a', FK = 1.8;
+    ctx.save(); ctx.filter = 'blur(5px)'; fillP(ctx, ellP(fx, fy + 4, 130, 13), rgba(DEEP, 0.55)); ctx.restore();
+    ctx.save(); ctx.translate(fx, fy); ctx.scale(FK, FK); ctx.translate(-fx, -fy); SC = FK;
     C(blobP([[fx - 38, fy - 30], [fx - 74, fy - 56], [fx - 92, fy - 44], [fx - 70, fy - 22], [fx - 42, fy - 16]]), FOX, '#8a3a2a', 2.5);
     C(polyP([[fx - 82, fy - 52], [fx - 96, fy - 46], [fx - 84, fy - 36]]), '#fbf4e4', null, 2);
     for (const dx of [-28, -14, 14, 26]) C(rrP(fx + dx - 4, fy - 18, 8, 18, 3), dx < 0 ? '#a24a2a' : '#7a3424', null, 2);
@@ -123,17 +136,24 @@ GENRES['09'] = {
     C(polyP([[fx + 22, fy - 40], [fx + 30, fy - 70], [fx + 40, fy - 52], [fx + 52, fy - 70], [fx + 56, fy - 44], [fx + 76, fy - 36], [fx + 54, fy - 24], [fx + 30, fy - 26]]), FOX, '#8a3a2a', 2.5);
     C(polyP([[fx + 40, fy - 32], [fx + 72, fy - 36], [fx + 54, fy - 25], [fx + 34, fy - 26]]), '#fbf4e4', null, 0.01);
     fillP(ctx, ellP(fx + 50, fy - 43, 2.6, 3), INK); fillP(ctx, ellP(fx + 76, fy - 36, 3, 3), INK);
+    ctx.restore(); SC = 1;
 
+    // dark foreground plant in the bottom-right corner, partly out of frame: deep indigo washes with a pooled edge
+    for (const [ang, len, wd] of [[-2.6, 190, 28], [-2.3, 250, 34], [-2.0, 290, 38], [-1.75, 320, 40], [-1.5, 280, 36], [-1.25, 230, 32], [-1.0, 180, 28], [-2.85, 130, 22]]) {
+      const bx = 1850, by = 1130, ex = bx + Math.cos(ang) * len, ey = by + Math.sin(ang) * len, cx = bx + Math.cos(ang + 0.2) * len * 0.55, cy = by + Math.sin(ang + 0.2) * len * 0.55, nx = -Math.sin(ang) * wd, ny = Math.cos(ang) * wd;
+      wash([[bx - nx * 0.3, by - ny * 0.3], [cx - nx * 1.1, cy - ny * 1.1], [ex, ey], [cx + nx * 1.1, cy + ny * 1.1], [bx + nx * 0.3, by + ny * 0.3]], mix(INDIGO, DEEP, 0.4), 0.95, 1.5, 2, 4, 0.6);
+    }
+    wash([[1700, 1100], [1780, 1010], [1920, 980], [1960, 1100]], mix(INDIGO, DEEP, 0.4), 0.95, 2, 2, 6, 0);
     // ---------- paper grain over everything (about 10%) ----------
     overlayGrain(ctx, 99, 0.10, 'multiply', 480, 270);
     overlayGrain(ctx, 98, 0.10, 'overlay', 240, 135);
 
     // ---------- label card: a torn paper slip with a wash swatch strip ----------
-    const LX = 40, LY = 928, LWd = 480, LH = 116;
+    const LX = 32, LY = 902, LWd = 560, LH = 146;
     ctx.save(); ctx.shadowColor = 'rgba(40,30,50,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
     fillP(ctx, blobP(wob([[LX, LY], [LX + LWd / 2, LY - 3], [LX + LWd, LY], [LX + LWd + 3, LY + LH / 2], [LX + LWd, LY + LH], [LX + LWd / 2, LY + LH + 3], [LX, LY + LH], [LX - 3, LY + LH / 2]], 4)), '#f8f1e2'); ctx.restore();
-    htext(ctx, '09 · Painterly / watercolor', LX + 22, LY + 44, { size: 29, weight: 700, fill: INK });
-    [INDIGO, VIOLET, ROSE, SAGE, RUST, GOLD].forEach((c, i) => { const x = LX + 22 + i * 74, y = LY + 62; wash([[x, y], [x + 62, y + 2], [x + 60, y + 34], [x + 2, y + 32]], c, 0.95, 1, 2, 4, 0.5); });
+    htext(ctx, '09 · Painterly / watercolor', LX + 28, LY + 56, { size: 36, weight: 700, fill: INK });
+    [INDIGO, VIOLET, ROSE, SAGE, RUST, GOLD].forEach((c, i) => { const x = LX + 28 + i * 84, y = LY + 78; wash([[x, y], [x + 68, y + 2], [x + 66, y + 44], [x + 2, y + 42]], c, 0.95, 1, 2, 4, 0.5); });
   },
-  posterize: 10,
+  posterize: 12,
 };

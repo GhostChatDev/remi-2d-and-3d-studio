@@ -1,8 +1,8 @@
 // 15 Papercraft — layered cut paper: every layer casts a soft drop shadow (light top-left), slightly rough cut edges,
 // paper fibre texture, a few folds. Shared scene: wanderer + lantern + fox on a dusk hill, ruined tower right, moon top-left.
 GENRES['15'] = {
-  posterize: 5,
   draw(ctx) {
+    const MAIN = ctx;
     const r = RNG(1515);
     // ---------- palette (each material a small ramp; label swatches come from here) ----------
     const C = {
@@ -54,7 +54,8 @@ GENRES['15'] = {
     stars.forEach(([x, y], i) => { const s = i % 3 === 0 ? 14 : 9; layer(rough(star(x, y, s, s * 0.38, 4), 0.6, 4), '#fbeec8', 3); });
     // moon (top-left): a paper disc folded down the middle, with two small crater discs
     const moonP = rough(circ(300, 190, 84, 84, 48), 1.4, 10);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const mg = ctx.createRadialGradient(300, 190, 70, 300, 190, 230); mg.addColorStop(0, 'rgba(255,230,170,0.22)'); mg.addColorStop(1, 'rgba(255,230,170,0)'); ctx.fillStyle = mg; ctx.fillRect(40, -60, 520, 500); ctx.restore();
+    // moonlight: a soft glow (dithered at the end so it does not band into rings)
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const mg = ctx.createRadialGradient(300, 190, 70, 300, 190, 240); mg.addColorStop(0, 'rgba(255,230,170,0.24)'); mg.addColorStop(0.5, 'rgba(255,230,170,0.08)'); mg.addColorStop(1, 'rgba(255,230,170,0)'); ctx.fillStyle = mg; ctx.fillRect(40, -60, 520, 500); ctx.restore();
     layer(moonP, C.moon, 8); fold(moonP, 300, 100, 316, 280, 1, 0.10);
     layer(rough(circ(268, 160, 16, 16, 18), 0.8, 6), '#ead6a2', 3); layer(rough(circ(330, 226, 11, 11, 14), 0.8, 6), '#ead6a2', 3);
 
@@ -115,11 +116,16 @@ GENRES['15'] = {
     layer(rough([[tx - 170, tb + 6], [tx - 160, tb - 22], [tx - 118, tb - 18], [tx - 124, tb + 8]], 1.2, 8), C.stone, 5);
 
     // ---------- lantern glow (behind the characters) ----------
-    const WX = 768, WY = gy(768) + 8, FX = 990, FY = gy(990) + 10, S = 1.3;
+    const WX = 768, WY = gy(768) + 8, FX = 1030, FY = gy(1030) + 10, S = 1.45, SF = 1.4; // wanderer about 336 px tall
     const LX = WX + 76 * S, LY = WY - 74 * S;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = ctx.createRadialGradient(LX, LY, 10, LX, LY, 260); lg.addColorStop(0, 'rgba(255,200,110,0.45)'); lg.addColorStop(0.5, 'rgba(255,170,90,0.14)'); lg.addColorStop(1, 'rgba(255,160,80,0)'); ctx.fillStyle = lg; ctx.fillRect(LX - 270, LY - 270, 540, 540); ctx.restore();
 
-    // ---------- wanderer (feet at WX,WY, faces right, calm walk) ----------
+    // contact shadows on the grass (soft, the paper way: a dark blurred cut-out)
+    for (const [x, y, rx] of [[WX + 6, WY + 2, 74 * S], [FX + 4, FY + 2, 60 * SF]]) { ctx.save(); ctx.filter = 'blur(6px)'; ctx.fillStyle = 'rgba(20,16,40,0.45)'; ctx.fill(ellP(x, y, rx, 9)); ctx.restore(); }
+    // ---------- wanderer (feet at WX,WY, faces right, calm walk), on its own sheet so it can get a paper-core rim ----------
+    const sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    const rimEdge = (src, dx, dy, col, a) => { const c = sheet(), x = c.getContext('2d'); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(src, dx, dy); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, W, H); MAIN.save(); MAIN.globalAlpha = a; MAIN.drawImage(c, 0, 0); MAIN.restore(); };
+    const wsheet = sheet(); ctx = wsheet.getContext('2d');
     ctx.save(); ctx.translate(WX, WY); ctx.scale(S, S);
     const limb = (x1, y1, x2, y2, w) => { const a = Math.atan2(y2 - y1, x2 - x1), s = Math.sin(a) * w / 2, c = Math.cos(a) * w / 2; return [[x1 + s, y1 - c], [x2 + s, y2 - c], [x2 - s, y2 + c], [x1 - s, y1 + c]]; };
     // back leg + boot
@@ -150,10 +156,20 @@ GENRES['15'] = {
     ctx.fillStyle = C.ink; ctx.beginPath(); ctx.ellipse(30, -174, 3.2, 4.2, 0, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(230,110,100,0.55)'; ctx.beginPath(); ctx.ellipse(26, -160, 6, 4, 0, 0, 7); ctx.fill();
     layer(rough([[-14, -150], [30, -146], [32, -134], [-16, -136]], 0.8, 8), C.scarf, 4);
+    // cloth details: a patch with stitches and a satchel strap
+    layer(rough([[2, -100], [22, -102], [24, -84], [4, -82]], 0.6, 6), '#b23c36', 2);
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.cream; ctx.lineWidth = 1.2; ctx.strokeRect(5, -99, 16, 14); ctx.restore();
+    layer(rough(limb(26, -146, -34, -88, 7), 0.5, 8), '#6a4a3a', 2);
+    layer(rough([[-50, -98], [-22, -96], [-20, -70], [-48, -72]], 0.8, 8), '#8a5e44', 4);
+    layer(rough([[-50, -98], [-22, -96], [-22, -88], [-50, -88]], 0.6, 8), '#6a4a3a', 2);
     ctx.restore();
+    ctx = MAIN; ctx.drawImage(wsheet, 0, 0);
+    rimEdge(wsheet, 3, 3, '#fff3dc', 0.75); // the paper's white core shows on the cut edges facing the light
+    rimEdge(wsheet, -3, 0, '#ffd08a', 0.5);  // warm lantern bounce on the front edges
 
     // ---------- fox companion (just in front of the wanderer) ----------
-    ctx.save(); ctx.translate(FX, FY); ctx.scale(S, S);
+    const fsheet = sheet(); ctx = fsheet.getContext('2d');
+    ctx.save(); ctx.translate(FX, FY); ctx.scale(SF, SF);
     layer(rough(limb(-24, -26, -32, 0, 9), 0.5, 6), C.foxD, 3); layer(rough(limb(20, -26, 14, 0, 9), 0.5, 6), C.foxD, 3);
     // tail: big curve up and back, cream tip
     const tail = rough([[-34, -42], [-58, -58], [-66, -84], [-56, -108], [-40, -112], [-48, -92], [-44, -70], [-26, -54]], 1, 8);
@@ -166,13 +182,23 @@ GENRES['15'] = {
     layer(rough([[38, -60], [42, -88], [54, -64]], 0.6, 6), C.foxD, 3); layer(rough([[48, -62], [60, -86], [62, -60]], 0.6, 6), C.fox, 3);
     layer(head, C.fox, 4); layer(rough([[50, -46], [84, -48], [70, -40], [52, -38]], 0.5, 5), C.cream, 2);
     ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(84, -48, 3.5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(58, -54, 3, 3.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(59, -55.5, 1.1, 0, 7); ctx.fill();
     ctx.restore();
+    ctx = MAIN; ctx.drawImage(fsheet, 0, 0);
+    rimEdge(fsheet, 3, 3, '#fff3dc', 0.7); rimEdge(fsheet, 3, 0, '#ffd08a', 0.45);
 
     // ---------- fireflies: tiny paper dots with a glow ----------
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 18; i++) {
       const x = 360 + r() * 1340, y = 380 + r() * 420; if (Math.abs(x - 1480) < 110 && y < 760) continue; if (x > 640 && x < 1100 && y > 440) continue;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 1, x, y, 22); g.addColorStop(0, 'rgba(255,230,140,0.55)'); g.addColorStop(1, 'rgba(255,230,140,0)'); ctx.fillStyle = g; ctx.fillRect(x - 22, y - 22, 44, 44); ctx.restore();
       layer(rough(circ(x, y, 4.5, 4.5, 8), 0.4, 3), '#fff0a8', 2);
+    }
+
+    // ---------- foreground: big dark paper fern leaves cut off by the frame (nearest layer, biggest shadow) ----------
+    // long curved blades: wide at the cut base, pointed tip, one fold down the middle
+    const blade = (x0, y0, len, ang, wid, bend) => { const L = [], R = []; for (let k = 0; k <= 12; k++) { const t = k / 12, a = ang + bend * t * t, x = x0 + Math.cos(ang) * len * t + Math.cos(a) * 0, y = y0 + Math.sin(ang) * len * t; const cx = x + (Math.cos(a) - Math.cos(ang)) * len * t * 0.5, cy = y + (Math.sin(a) - Math.sin(ang)) * len * t * 0.5, w = wid * (1 - t) ** 0.8; L.push([cx - Math.sin(a) * w, cy + Math.cos(a) * w]); R.unshift([cx + Math.sin(a) * w, cy - Math.cos(a) * w]); } return { path: rough([...L, ...R], 0.8, 10), mid: [x0, y0, L[8][0] / 2 + R[R.length - 9][0] / 2, L[8][1] / 2 + R[R.length - 9][1] / 2] }; };
+    for (const [x0, y0, len, ang, wid, bend, col] of [[1900, 1100, 340, -1.85, 24, -0.45, '#24443a'], [1846, 1110, 290, -1.62, 22, -0.55, '#1f3a30'], [1950, 1090, 380, -2.1, 26, -0.35, '#2a4c40'], [1790, 1110, 210, -1.45, 18, -0.6, '#24443a'], [1980, 1010, 280, -2.45, 22, -0.3, '#1f3a30']]) {
+      const b = blade(x0, y0, len, ang, wid, bend); layer(b.path, col, 14); fold(b.path, b.mid[0], b.mid[1], b.mid[2], b.mid[3], 1, 0.16);
     }
 
     // ---------- paper fibre texture over everything ----------
@@ -184,6 +210,11 @@ GENRES['15'] = {
       fx.beginPath(); fx.moveTo(x, y); fx.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 2, y + Math.sin(a) * l * 0.5 - 2, x + Math.cos(a) * l, y + Math.sin(a) * l); fx.stroke();
     }
     ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.35; ctx.drawImage(fc, 0, 0, W, H); ctx.restore();
+
+    // reduce colour precision a little for file size, with an ordered dither so the soft glows do not band into rings
+    { const id = ctx.getImageData(0, 0, W, H), d = id.data, st = 5;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (BAYER[y & 3][x & 3] + 0.5) / 16 - 0.5, i = (y * W + x) * 4; for (let c = 0; c < 3; c++) d[i + c] = Math.max(0, Math.min(255, Math.round(d[i + c] / st + o) * st)); }
+      ctx.putImageData(id, 0, 0); }
 
     // ---------- label card (bottom-left): a paper card with paper swatches ----------
     const cx0 = 40, cy0 = 880;

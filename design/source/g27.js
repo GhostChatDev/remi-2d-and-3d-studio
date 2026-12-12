@@ -1,5 +1,5 @@
 // 27 Co-op party game — papercraft: layered cut paper, soft drop shadows, slightly uneven cut edges, paper texture.
-GENRES['27'] = {
+GENRES['27'] = { posterize: 6,
   draw(ctx) {
     const r = RNG(2727);
     // ---------- paper helpers ----------
@@ -25,6 +25,10 @@ GENRES['27'] = {
     // back wall strip with wallpaper stripes
     paper(box(RX, RY, RW, 110), '#8ec6b8', 1);
     ctx.save(); ctx.beginPath(); ctx.rect(RX, RY, RW, 110); ctx.clip(); for (let x = RX; x < RX + RW; x += 60) { ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(x, RY, 24, 110); } ctx.restore();
+    // a little cool window (evening sky) and hanging pans on the back wall
+    paper(box(1236, 196, 220, 96), '#f7f2ea', 1); paper(box(1248, 204, 196, 84), '#8ab8e8', 0.4, false); paper(box(1248, 248, 196, 40), '#a8cdf0', 0.2, false);
+    paper(circ(1300, 236, 18, 12), '#ffffff', 0.3, false); paper(circ(1320, 230, 14, 10), '#ffffff', 0.3, false); paper(box(1342, 204, 8, 84), '#f7f2ea', 0.2, false);
+    for (const [x, rr, c] of [[420, 30, '#5a5a6a'], [490, 24, '#c87a4a'], [610, 34, '#5a5a6a']]) { paper(box(x - 3, 196, 6, 30), '#8a6a50', 0.2, false); paper(circ(x, 226 + rr, rr, rr * 0.9), c, 0.9); paper(circ(x - rr * 0.3, 222 + rr, rr * 0.35, rr * 0.25), 'rgba(255,255,255,0.35)', 0.1, false); }
     // ---------- counters (raised paper blocks) ----------
     const counterTop = '#f7f2ea', counterSide = '#d06a4e';
     function counter(x, y, w, h) { paper(box(x, y + 18, w, h), counterSide, 1.4, false); paper(box(x, y, w, h), counterTop, 1.2); }
@@ -42,7 +46,7 @@ GENRES['27'] = {
     paper(box(680, 300, 170, 100), '#b8c8d8', 1.1); paper(box(696, 314, 138, 72), '#7ab0d8', 0.4, false); paper(circ(820, 304, 12), '#8a9aaa', 0.6);
     for (const [x, y] of [[730, 340], [770, 360], [800, 334]]) paper(circ(x, y, 10), 'rgba(255,255,255,0.8)', 0.3, false);
     // OVEN (on fire!)
-    paper(box(930, 280, 200, 160), '#5a5a6a', 1.6); paper(box(950, 320, 160, 100), '#2e2e3a', 0.6); paper(box(950, 290, 160, 20), '#8a8a9a', 0.5);
+    paper(box(930, 280, 200, 160), '#5a5a6a', 1.6); paper(box(950, 320, 160, 100), '#2e2e3a', 0.6); paper(box(964, 334, 132, 72), '#e8602e', 0.3, false); paper(box(980, 360, 100, 40), '#ffb03a', 0.2, false); paper(box(950, 290, 160, 20), '#8a8a9a', 0.5);
     for (const x of [970, 1010, 1050]) paper(circ(x, 300, 7), '#e0c040', 0.3, false);
     // frosting station: piping bags + cream bowls
     paper(circ(1250, 350, 50, 36), '#ffb6c8', 1.2); paper(circ(1250, 344, 36, 24), '#ffffff', 0.5, false);
@@ -88,6 +92,8 @@ GENRES['27'] = {
     flame(1030, 330, 1.25, '#e8402e', 1.6); flame(1030, 330, 0.95, '#ff8a2a', 1.0); flame(1030, 330, 0.6, '#ffd23a', 0.6);
     // alarm badge
     paper(circ(1170, 250, 34), '#ffd23a', 1.4); htext(ctx, '!', 1170, 266, { size: 46, weight: 900, fill: '#e8402e', align: 'center' });
+    { ctx.save(); ctx.globalCompositeOperation = 'screen'; const fg = ctx.createRadialGradient(1030, 280, 30, 1030, 300, 460); fg.addColorStop(0, 'rgba(255,170,70,0.55)'); fg.addColorStop(0.45, 'rgba(255,140,60,0.18)'); fg.addColorStop(1, 'rgba(255,140,60,0)'); ctx.fillStyle = fg; ctx.fillRect(570, 0, 920, 760); ctx.restore(); }
+    for (const [x, y, a, c] of [[960, 170, -0.4, '#ffd23a'], [1110, 190, 0.5, '#ff8a2a'], [930, 230, -0.9, '#ff8a2a'], [1100, 130, 0.2, '#ffd23a'], [1150, 200, 0.9, '#e8402e']]) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); paper(polyP([[0, -12], [7, 6], [-7, 6]]), c, 0.5, false); ctx.restore(); }
 
     // ---------- the four players (paper beans with chef hats) ----------
     function player(x, y, col, opt = {}) {
@@ -98,15 +104,18 @@ GENRES['27'] = {
       for (const [fx, fy] of opt.feet || [[-22, 58], [22, 58]]) paper(circ(fx * s, fy * s, 16 * s, 11 * s), mix(col, '#000000', 0.35), 0.6);
       // body
       paper(circ(0, 0, 52 * s, 62 * s), col, 1.4);
+      ctx.save(); ctx.rotate(-0.6); paper(circ(-6 * s, -48 * s, 22 * s, 9 * s), mix(col, '#ffffff', 0.35), 0, false); ctx.restore(); // sheen (key light top-left)
       paper(circ(0, 22 * s, 34 * s, 30 * s), mix(col, '#ffffff', 0.55), 0.4, false); // apron
+      paper(box(-10 * s, 14 * s, 20 * s, 14 * s), mix(col, '#ffffff', 0.3), 0.2, false); // apron pocket
       // face
-      for (const ex of [-16, 16]) paper(circ(ex * s, -18 * s, 6 * s, 8 * s), DK, 0.2, false);
+      for (const ex of [-16, 16]) { paper(circ(ex * s, -18 * s, 6 * s, 8 * s), DK, 0.2, false); paper(circ((ex - 2) * s, -21 * s, 2.2 * s, 2.6 * s), '#ffffff', 0, false); }
       if (opt.mouth === 'o') paper(circ(0, 2 * s, 8 * s, 9 * s), DK, 0.2, false);
       else { ctx.strokeStyle = DK; ctx.lineWidth = 4 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, -2 * s, 10 * s, 0.3, Math.PI - 0.3); ctx.stroke(); }
       paper(circ(-30 * s, -2 * s, 8 * s, 5 * s), 'rgba(255,120,120,0.55)', 0.1, false); paper(circ(30 * s, -2 * s, 8 * s, 5 * s), 'rgba(255,120,120,0.55)', 0.1, false);
       // chef hat
       paper(box(-30 * s, -68 * s, 60 * s, 18 * s), '#ffffff', 0.8);
       paper(P(p => { const q = [[-36, -70], [-44, -96], [-24, -118], [0, -112], [22, -122], [44, -98], [34, -70]]; p.moveTo(q[0][0] * s, q[0][1] * s); for (const [a, b] of q.slice(1)) p.lineTo(a * s, b * s); p.closePath(); }), '#ffffff', 1);
+      paper(polyP([[-6 * s, -74 * s], [0, -108 * s], [6 * s, -74 * s]]), '#ece6dc', 0.1, false); paper(polyP([[16 * s, -74 * s], [24 * s, -104 * s], [26 * s, -74 * s]]), '#ece6dc', 0.1, false);
       // arms
       for (const [ax, ay] of opt.arms || [[-56, 6], [56, 6]]) paper(circ(ax * s, ay * s, 14 * s, 12 * s), col, 0.7);
       if (opt.hold) opt.hold(s);
@@ -126,6 +135,7 @@ GENRES['27'] = {
     player(470, 760, '#5ab85a', { tag: 'P4', lean: 0.55, mouth: 'o', arms: [[-60, -20], [50, -40]], feet: [[-10, 60], [40, 40]], hold: s => { ctx.save(); ctx.rotate(-0.8); paper(box(-20 * s, -150 * s, 80 * s, 90 * s), '#efe4cc', 1.2); htext(ctx, 'FLOUR', 20 * s, -98 * s, { size: 18 * s, weight: 900, fill: '#8a6a50', align: 'center' }); ctx.restore(); } });
     // motion streaks (paper strips)
     for (const [x, y, w2] of [[1240, 420, 90], [1260, 470, 70], [1250, 520, 60], [1380, 610, 70], [1390, 660, 50]]) paper(box(x, y, w2, 10), 'rgba(255,255,255,0.8)', 0.3, false);
+    { const fr = RNG(271); for (let i = 0; i < 16; i++) { const a = fr() * 6.28, d = 40 + fr() * 120, fx = 470 + Math.cos(a) * d * 1.3, fy = 690 + Math.sin(a) * d * 0.6, fs = 4 + fr() * 7; if (Math.hypot(fx - 475, fy - 740) < 80) continue; paper(circ(fx, fy, fs), 'rgba(255,255,255,0.9)', 0.3, false); } }
 
     // ---------- HUD: order tickets ----------
     function icon(kind, x, y, s = 1) {
@@ -164,6 +174,18 @@ GENRES['27'] = {
     for (let i = 0; i < 420; i++) { ctx.strokeStyle = r() < 0.5 ? 'rgba(90,60,30,0.07)' : 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1 + r() * 1.5; const x = r() * W, y = r() * H, a = r() * 6.28, l = 6 + r() * 26; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + Math.cos(a + 0.6) * l * 0.5, y + Math.sin(a + 0.6) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke(); }
     // floating coin pop from the serve hatch
     paper(box(1580, 450, 110, 50), '#fffaf0', 1); htext(ctx, '+36', 1635, 486, { size: 32, weight: 900, fill: '#3e7a6a', align: 'center' });
-    // light paper texture over everything
+    // foreground: a dark paper herb pot reaching in from the bottom-right corner (nearest layer, out of frame)
+    { ctx.save(); const lv = (x, y, a, l, w2, c) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); paper(P(q => { q.moveTo(0, 0); q.quadraticCurveTo(l * 0.5, -w2, l, 0); q.quadraticCurveTo(l * 0.5, w2, 0, 0); }), c, 3); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(l * 0.9, 0); ctx.stroke(); ctx.restore(); };
+      [[1930, 1100, -2.2, 260, 56, '#2f5a3a'], [1930, 1080, -2.7, 230, 50, '#3a6a44'], [1900, 1120, -1.8, 220, 48, '#284e32'], [1940, 1040, -3.0, 200, 44, '#2f5a3a'], [1880, 1120, -2.45, 190, 42, '#3a6a44']].forEach(a => lv(...a));
+      paper(box(1830, 1010, 140, 100), '#8a4a34', 3); paper(box(1822, 1000, 156, 24), '#a45a40', 2); ctx.restore(); }
+    // light paper texture over everything: one small grain tile, repeated (cheap for PNG size)
+    { const T2 = 160, gc = document.createElement('canvas'); gc.width = T2; gc.height = T2; const gx = gc.getContext('2d'); const gr = RNG(2777);
+      // soft mottling (smooth, so it stays cheap) + sparse fibres and specks; neutral grey elsewhere = no change under 'overlay'
+      const lo = document.createElement('canvas'); lo.width = 8; lo.height = 8; const lx = lo.getContext('2d'); const id = lx.createImageData(8, 8);
+      for (let k = 0; k < 64; k++) { const v = 128 + (gr() - 0.5) * 60; id.data[k * 4] = id.data[k * 4 + 1] = id.data[k * 4 + 2] = v; id.data[k * 4 + 3] = 255; } lx.putImageData(id, 0, 0);
+      gx.imageSmoothingEnabled = true; gx.drawImage(lo, -10, -10, T2 + 20, T2 + 20);
+      for (let k = 0; k < 34; k++) { gx.strokeStyle = gr() < 0.5 ? 'rgba(70,50,30,0.55)' : 'rgba(255,255,255,0.7)'; gx.lineWidth = 1.2; const x = gr() * T2, y = gr() * T2, a = gr() * 6.28, l = 8 + gr() * 22; gx.beginPath(); gx.moveTo(x, y); gx.quadraticCurveTo(x + Math.cos(a + 0.5) * l * 0.5, y + Math.sin(a + 0.5) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); gx.stroke(); }
+      for (let k = 0; k < 60; k++) { gx.fillStyle = gr() < 0.5 ? 'rgba(80,60,40,0.6)' : 'rgba(255,255,255,0.7)'; gx.fillRect(Math.floor(gr() * T2), Math.floor(gr() * T2), 2, 2); }
+      ctx.save(); ctx.globalAlpha = 0.3; ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = ctx.createPattern(gc, 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore(); }
   }
 };

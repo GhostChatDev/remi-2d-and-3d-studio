@@ -9,7 +9,17 @@ GENRES['23'] = {
     cloud(80, 140, 1.2, 0.75); cloud(1500, 110, 1.0, 0.7); cloud(1660, 330, 0.7, 0.55); cloud(260, 980, 1.4, 0.6); cloud(1380, 1010, 1.2, 0.6);
     // rolling candy hills
     ctx.fillStyle = '#ffe4f0'; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, 820 + Math.sin(x * 0.004) * 60 + Math.sin(x * 0.013) * 20); ctx.lineTo(W, H); ctx.fill();
+    // distant lollipop trees on the far hill (pale, low contrast: air in between)
+    for (const [x, sc, c] of [[40, 0.8, '#f7c2dc'], [1440, 0.9, '#d9c8f6'], [1890, 0.7, '#f7c2dc'], [1530, 0.6, '#c8dcf8'], [560, 0.6, '#d9c8f6']]) {
+      const hy = 820 + Math.sin(x * 0.004) * 60 + Math.sin(x * 0.013) * 20;
+      fillP(ctx, rrP(x - 5 * sc, hy - 150 * sc, 10 * sc, 150 * sc, 4), '#fbe9f3');
+      fillP(ctx, ellP(x, hy - 170 * sc, 58 * sc, 58 * sc), c);
+      strokeP(ctx, P(p => { for (let a = 0; a < 7.5; a += 0.25) { const rr = 50 * sc * (1 - a / 8); p.lineTo(x + Math.cos(a) * rr, hy - 170 * sc + Math.sin(a) * rr); } }), 'rgba(255,255,255,0.6)', 6 * sc);
+    }
     ctx.fillStyle = '#ffd0e4'; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, 900 + Math.sin(x * 0.006 + 2) * 40); ctx.lineTo(W, H); ctx.fill();
+    // near hill: deeper, warmer pink, frames the bottom
+    ctx.fillStyle = '#f7b4d2'; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, 1010 + Math.sin(x * 0.005 + 4) * 34); ctx.lineTo(W, H); ctx.fill();
+    for (let x = 30; x < W; x += 90) { const yy = 1010 + Math.sin(x * 0.005 + 4) * 34; fillP(ctx, ellP(x, yy + 18, 16, 7), 'rgba(255,255,255,0.35)'); }
     // tiny background sparkles
     function sparkle(x, y, s, col = '#ffffff', a = 1) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x + s * 0.18, y - s * 0.18, x + s, y); ctx.quadraticCurveTo(x + s * 0.18, y + s * 0.18, x, y + s); ctx.quadraticCurveTo(x - s * 0.18, y + s * 0.18, x - s, y); ctx.quadraticCurveTo(x - s * 0.18, y - s * 0.18, x, y - s); ctx.fill(); ctx.restore(); }
     for (let i = 0; i < 40; i++) sparkle(r() * W, r() * H, 6 + r() * 10, '#ffffff', 0.5 + r() * 0.4);
@@ -47,6 +57,7 @@ GENRES['23'] = {
       ctx.save(); ctx.translate(0, 6 * s); fillP(ctx, path, 'rgba(90,40,90,0.18)'); ctx.restore();
       const g = ctx.createRadialGradient(-14 * s, -18 * s, 4 * s, 0, 0, 56 * s); g.addColorStop(0, t.l); g.addColorStop(0.45, t.f); g.addColorStop(1, t.d);
       ctx.fillStyle = g; ctx.fill(path);
+      ctx.save(); ctx.clip(path); const cres = new Path2D(); cres.addPath(path); cres.addPath(path, new DOMMatrix().translate(-6 * s, -7 * s)); ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fill(cres, 'evenodd'); ctx.restore();
       ctx.lineJoin = 'round'; ctx.lineWidth = 6 * s; ctx.strokeStyle = t.o; ctx.stroke(path);
       // shine
       fillP(ctx, ellP(-15 * s, -20 * s, 11 * s, 6.5 * s, -0.6), 'rgba(255,255,255,0.85)'); fillP(ctx, ellP(-3 * s, -27 * s, 3.4 * s, 3 * s), 'rgba(255,255,255,0.85)');
@@ -62,6 +73,8 @@ GENRES['23'] = {
     fillP(ctx, rrP(BX - 30, BY - 30 + 10, N * CS + 60, N * CS + 60, 50), 'rgba(140,80,150,0.22)');
     fillP(ctx, rrP(BX - 30, BY - 30, N * CS + 60, N * CS + 60, 50), '#fff7fb');
     strokeP(ctx, rrP(BX - 30, BY - 30, N * CS + 60, N * CS + 60, 50), '#e8a8cc', 10);
+    strokeP(ctx, rrP(BX - 16, BY - 16, N * CS + 32, N * CS + 32, 38), '#ffe0ef', 5);
+    fillP(ctx, rrP(BX + 40, BY - 24, N * CS - 80, 6, 3), 'rgba(255,255,255,0.9)');
     // grid build (no accidental 3s), with a match of 4 hearts on row 4
     const g = []; for (let y = 0; y < N; y++) { g.push([]); for (let x = 0; x < N; x++) g[y].push(-1); }
     for (let x = 2; x <= 5; x++) g[4][x] = 0;
@@ -78,6 +91,7 @@ GENRES['23'] = {
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const cx = BX + x * CS, cy = BY + y * CS;
       fillP(ctx, rrP(cx + 4, cy + 4, CS - 8, CS - 8, 22), (x + y) & 1 ? '#fbe6f2' : '#f6dcef');
+      ctx.save(); ctx.clip(rrP(cx + 4, cy + 4, CS - 8, CS - 8, 22)); strokeP(ctx, rrP(cx + 4, cy + 7, CS - 8, CS - 8, 22), 'rgba(170,90,150,0.16)', 5); ctx.restore();
       if (jelly.has(x + ',' + y)) { fillP(ctx, rrP(cx + 6, cy + 6, CS - 12, CS - 12, 22), 'rgba(120,210,255,0.45)'); strokeP(ctx, rrP(cx + 6, cy + 6, CS - 12, CS - 12, 22), 'rgba(80,160,230,0.7)', 4); fillP(ctx, ellP(cx + 26, cy + 22, 12, 6, -0.5), 'rgba(255,255,255,0.8)'); }
     }
     // the popping row: a soft glowing capsule behind the 4 hearts
@@ -93,6 +107,8 @@ GENRES['23'] = {
       const opt = {}; if (x === 6 && y === 2) opt.stripes = true;
       tile(g[y][x], cx, cy, 0.98, opt);
     }
+    // soft veil over the rest of the board so the match is the brightest spot
+    { const v = new Path2D(); v.addPath(rrP(BX - 4, BY - 4, N * CS + 8, N * CS + 8, 30)); v.addPath(rrP(px0 - 70, py - 64, px1 - px0 + 140, 128, 64)); ctx.fillStyle = 'rgba(120,60,130,0.08)'; ctx.fill(v, 'evenodd'); }
     // popping hearts: bigger, happy, tilted; ring bursts and sparkles
     for (let x = 2; x <= 5; x++) {
       const cx = BX + x * CS + CS / 2, k = x - 2;
@@ -106,8 +122,20 @@ GENRES['23'] = {
     }
     sparkle(px0 - 40, py - 70, 34, '#ffffff'); sparkle(px1 + 50, py - 60, 28, '#fff2a0'); sparkle(px1 + 20, py + 70, 22, '#ffffff');
     // praise word + points
-    htext(ctx, 'Sparkly!', (px0 + px1) / 2, py - 96, { size: 92, weight: 900, fill: '#ffffff', stroke: '#ff5a9a', lw: 18, align: 'center', italic: true });
-    htext(ctx, '+240', (px0 + px1) / 2 + 200, py + 104, { size: 54, weight: 900, fill: '#fff2a0', stroke: '#c27a10', lw: 12, align: 'center' });
+    const mcx = (px0 + px1) / 2, ry = py - 128;
+    { // ribbon banner holding the praise word, sitting above the match
+      const rib = [[mcx - 250, ry - 44], [mcx + 250, ry - 44], [mcx + 222, ry], [mcx + 250, ry + 44], [mcx - 250, ry + 44], [mcx - 222, ry]];
+      for (const sg of [-1, 1]) { const tail = polyP([[mcx + sg * 230, ry - 20], [mcx + sg * 300, ry - 20], [mcx + sg * 278, ry + 10], [mcx + sg * 300, ry + 40], [mcx + sg * 230, ry + 40]]); fillP(ctx, tail, '#e0508a'); strokeP(ctx, tail, '#b8336c', 6); }
+      ctx.save(); ctx.translate(0, 8); fillP(ctx, polyP(rib), 'rgba(140,60,120,0.25)'); ctx.restore();
+      fillP(ctx, polyP(rib), '#ff8ab8'); fillP(ctx, rrP(mcx - 220, ry - 36, 440, 12, 6), 'rgba(255,255,255,0.45)'); strokeP(ctx, polyP(rib), '#d0508a', 7);
+      htext(ctx, 'Sparkly!', mcx, ry + 26, { size: 70, weight: 900, fill: '#ffffff', stroke: '#c0407a', lw: 12, align: 'center', italic: true });
+    }
+    { // points pill under the match
+      const ppx = mcx, ppy = py + 84;
+      fillP(ctx, rrP(ppx - 92, ppy - 30 + 6, 184, 60, 30), 'rgba(140,60,120,0.25)');
+      fillP(ctx, rrP(ppx - 92, ppy - 30, 184, 60, 30), '#fff8d8'); strokeP(ctx, rrP(ppx - 92, ppy - 30, 184, 60, 30), '#e0a020', 6);
+      htext(ctx, '+240', ppx, ppy + 17, { size: 46, weight: 900, fill: '#e08a10', stroke: '#ffffff', lw: 6, align: 'center' });
+    }
 
     // ---------- score bar above the board ----------
     const panel = (x, y, w, h, rad = 36, fill = '#ffffff', line = '#e8a8cc') => { fillP(ctx, rrP(x, y + 8, w, h, rad), 'rgba(140,80,150,0.2)'); fillP(ctx, rrP(x, y, w, h, rad), fill); strokeP(ctx, rrP(x, y, w, h, rad), line, 8); };
@@ -155,6 +183,9 @@ GENRES['23'] = {
     for (const sgn of [-1, 1]) soft(ellP(mx + sgn * 60, my + 160, 46, 30), '#ffffff', '#ffe0ec', 7);
     // body
     soft(blobP([[mx, my - 170], [mx + 120, my - 130], [mx + 160, my + 10], [mx + 120, my + 150], [mx, my + 175], [mx - 120, my + 150], [mx - 160, my + 10], [mx - 120, my - 130]]), '#ffffff', '#ffe0ec');
+    // cool rim light on the shadow side
+    ctx.save(); ctx.clip(blobP([[mx, my - 170], [mx + 120, my - 130], [mx + 160, my + 10], [mx + 120, my + 150], [mx, my + 175], [mx - 120, my + 150], [mx - 160, my + 10], [mx - 120, my - 130]]));
+    ctx.filter = 'blur(6px)'; strokeP(ctx, P(p => p.arc(mx - 18, my + 6, 172, -0.9, 1.5)), 'rgba(150,190,255,0.6)', 26); ctx.filter = 'none'; ctx.restore();
     // ears
     for (const sgn of [-1, 1]) { soft(blobP([[mx + sgn * 60, my - 140], [mx + sgn * 120, my - 230], [mx + sgn * 140, my - 110]]), '#ffffff', '#ffe0ec', 7); fillP(ctx, blobP([[mx + sgn * 82, my - 142], [mx + sgn * 116, my - 196], [mx + sgn * 124, my - 128]]), '#ffb0cc'); }
     // arms up
@@ -169,6 +200,9 @@ GENRES['23'] = {
     fillP(ctx, ellP(mx, my + 34, 13, 9), '#ff8aa8');
     // little heart on the belly
     ctx.save(); ctx.translate(mx, my + 100); fillP(ctx, shapeP('heart', 0.5), '#ffb0cc'); ctx.restore();
+    // head tuft + wing feather lines
+    soft(blobP([[mx - 20, my - 162], [mx - 6, my - 200], [mx + 4, my - 176], [mx + 22, my - 196], [mx + 24, my - 160]]), '#ffffff', '#ffe0ec', 6);
+    for (const sgn of [-1, 1]) for (let k = 0; k < 3; k++) strokeP(ctx, P(p => { p.moveTo(mx + sgn * (140 + k * 22), my + 20 - k * 10); p.quadraticCurveTo(mx + sgn * (170 + k * 20), my - 30 - k * 20, mx + sgn * (190 + k * 12), my - 80 - k * 6); }), 'rgba(122,74,98,0.35)', 4);
     // speech bubble
     fillP(ctx, rrP(1490, 220 + 8, 330, 120, 60), 'rgba(140,80,150,0.2)');
     fillP(ctx, P(p => { p.roundRect(1490, 220, 330, 120, 60); p.moveTo(1620, 336); p.lineTo(1600, 384); p.lineTo(1670, 336); }), '#ffffff');

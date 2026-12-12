@@ -3,13 +3,16 @@
 GENRES['08'] = {
   draw(ctx) {
     const r = RNG(808), CY = '#00f0ff', MG = '#ff2bd6', YE = '#ffe600', N0 = '#0d0221', N1 = '#1b0f3b', N2 = '#2a1052', N3 = '#3a1466';
+    let SC = 1; // drawing scale of the current figure: line widths stay even across the picture (slightly bolder on the actors)
     const neon = (fn, col, blur = 18, lw = 4, core = 0.7) => {
+      if (SC !== 1) { lw = lw * 1.15 / SC; blur = blur / SC; }
       ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.shadowColor = col; ctx.shadowBlur = blur; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.beginPath(); fn(ctx); ctx.stroke();
       if (core) { ctx.lineWidth = lw * 0.4; ctx.strokeStyle = '#ffffff'; ctx.shadowBlur = 0; ctx.globalAlpha = core; ctx.stroke(); }
       ctx.restore();
     };
     const neonP = (path, col, blur = 18, lw = 4, fill = N0, core = 0.7) => {
+      if (SC !== 1) { lw = lw * 1.15 / SC; blur = blur / SC; }
       if (fill) { ctx.fillStyle = fill; ctx.fill(path); }
       ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.shadowColor = col; ctx.shadowBlur = blur; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(path);
       if (core) { ctx.lineWidth = lw * 0.4; ctx.strokeStyle = '#fff'; ctx.shadowBlur = 0; ctx.globalAlpha = core; ctx.stroke(path); }
@@ -59,6 +62,10 @@ GENRES['08'] = {
     // neon grass tufts on the crest
     for (let x = 20; x < W; x += 26 + r() * 30) { const y = g(x); const h = 10 + r() * 14; ctx.save(); ctx.globalAlpha = 0.85; neon(c => { c.moveTo(x - 5, y - h * 0.6); c.lineTo(x, y); c.lineTo(x + 2, y - h); c.moveTo(x, y); c.lineTo(x + 8, y - h * 0.7); }, CY, 8, 2, 0.5); ctx.restore(); }
 
+    // contact + cast shadows: dark shapes that swallow the grid (moon top-left -> shadows fall right)
+    const shadowE = (x, y, rx, ry, a = 0.85) => { const sg = ctx.createRadialGradient(x, y, 0, x, y, rx); sg.addColorStop(0, rgba('#05010f', a)); sg.addColorStop(0.7, rgba('#05010f', a * 0.7)); sg.addColorStop(1, rgba('#05010f', 0)); ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx); ctx.translate(-x, -y); ctx.fillStyle = sg; ctx.fillRect(x - rx, y - rx, rx * 2, rx * 2); ctx.restore(); };
+    shadowE(1640, 905, 260, 34); shadowE(1535, 892, 180, 28);
+    shadowE(780, g(780) + 4, 140, 20); shadowE(1110, g(1110) + 4, 130, 16);
     // ---------- ruined tower (right third) ----------
     const tx = 1440, tw = 190, tb = g(tx + tw / 2) + 10, tt = 380;
     const top = [[tx, tt + 70], [tx + 28, tt + 40], [tx + 28, tt + 10], [tx + 62, tt + 10], [tx + 62, tt + 46], [tx + 92, tt + 46], [tx + 110, tt + 90], [tx + 128, tt + 64], [tx + 150, tt + 120], [tx + tw, tt + 150]];
@@ -81,12 +88,13 @@ GENRES['08'] = {
     for (const [x, y, w, h, a] of [[tx - 60, tb - 18, 46, 26, -0.2], [tx + tw + 14, tb - 14, 40, 22, 0.25], [tx - 110, tb - 2, 30, 18, 0.1]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); neonP(rrP(0, 0, w, h, 3), MG, 12, 2.5); ctx.restore(); }
 
     // ---------- fireflies ----------
-    for (const [x, y, s] of [[600, 560, 1], [690, 470, 0.8], [910, 520, 1.1], [1010, 640, 0.9], [1180, 470, 1], [1300, 600, 0.8], [520, 680, 0.9], [1120, 720, 0.7], [860, 400, 0.8], [1660, 620, 0.9], [1780, 520, 0.8], [400, 560, 0.7], [1240, 380, 0.7]]) {
+    for (const [x, y, s] of [[560, 610, 1], [1040, 600, 0.9], [1190, 650, 0.8], [960, 470, 1], [1290, 560, 0.8], [1360, 700, 0.8], [470, 700, 0.9], [1160, 470, 0.8], [560, 430, 0.8]]) {
       glowDot(x, y, 26 * s, YE, 0.55); ctx.save(); ctx.shadowColor = YE; ctx.shadowBlur = 12; fillP(ctx, ellP(x, y, 4 * s, 4 * s), '#fffbd0'); ctx.restore();
     }
 
     // ---------- wanderer (faces right, calm walk) ----------
-    const wx = 768, wy = g(wx) - 2;
+    const wx = 768, wy = g(wx) - 2, WK = 1.43;
+    ctx.save(); ctx.translate(wx, wy); ctx.scale(WK, WK); ctx.translate(-wx, -wy); SC = WK;
     // lantern light pool on the ground
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lp = ctx.createRadialGradient(wx + 70, wy - 90, 10, wx + 70, wy - 90, 260); lp.addColorStop(0, rgba(YE, 0.35)); lp.addColorStop(0.4, rgba(YE, 0.1)); lp.addColorStop(1, rgba(YE, 0)); ctx.fillStyle = lp; ctx.fillRect(wx - 200, wy - 350, 540, 420); ctx.restore();
     // back leg (behind), walking stick in the back hand
@@ -117,9 +125,13 @@ GENRES['08'] = {
     neonP(rrP(lx - 14, ly - 22, 28, 40, 6), YE, 26, 3, '#4a3a00');
     ctx.save(); ctx.shadowColor = YE; ctx.shadowBlur = 30; fillP(ctx, ellP(lx, ly, 8, 11), '#fffbd0'); ctx.restore();
     neon(c => { c.moveTo(lx - 18, ly - 22); c.lineTo(lx + 18, ly - 22); c.moveTo(lx - 16, ly + 18); c.lineTo(lx + 16, ly + 18); }, YE, 10, 3, 0.8);
+    // sparks drifting up from the lantern
+    for (const [dx, dy, rr] of [[10, -34, 3], [-8, -56, 2.4], [16, -76, 2], [2, -96, 1.6]]) { glowDot(lx + dx, ly + dy, rr * 5, YE, 0.5); fillP(ctx, ellP(lx + dx, ly + dy, rr, rr), '#fffbd0'); }
+    ctx.restore(); SC = 1;
 
     // ---------- fox companion, just in front (right), facing right ----------
-    const fx = 890, fy = g(fx) - 2;
+    const fx = 1110, fy = g(fx) - 2, FK = 1.8;
+    ctx.save(); ctx.translate(fx, fy); ctx.scale(FK, FK); ctx.translate(-fx, -fy); SC = FK;
     neonP(blobP([[fx - 38, fy - 30], [fx - 74, fy - 56], [fx - 92, fy - 44], [fx - 70, fy - 22], [fx - 42, fy - 16]]), MG, 14, 3); // tail
     neonP(polyP([[fx - 86, fy - 50], [fx - 96, fy - 46], [fx - 84, fy - 40]]), '#ffffff', 8, 2, '#fff', 0);
     for (const dx of [-28, -14, 14, 26]) neon(c => { c.moveTo(fx + dx, fy - 16); c.lineTo(fx + dx + 2, fy); }, MG, 8, 4, 0.6); // legs
@@ -127,14 +139,23 @@ GENRES['08'] = {
     neonP(polyP([[fx + 22, fy - 40], [fx + 30, fy - 70], [fx + 40, fy - 52], [fx + 52, fy - 70], [fx + 56, fy - 44], [fx + 76, fy - 36], [fx + 54, fy - 24], [fx + 30, fy - 26]]), MG, 16, 3.5);
     ctx.save(); ctx.shadowColor = YE; ctx.shadowBlur = 8; fillP(ctx, ellP(fx + 50, fy - 42, 2.6, 3), YE); ctx.restore();
     fillP(ctx, ellP(fx + 76, fy - 36, 3, 3), MG);
+    ctx.restore(); SC = 1;
 
+    // dark foreground plant in the bottom-right corner, partly out of frame, with only a dim magenta edge (neon stays on the important things)
+    { const leaves = [];
+      for (const [ang, len, wd] of [[-2.6, 190, 28], [-2.3, 250, 34], [-2.0, 290, 38], [-1.75, 320, 40], [-1.5, 280, 36], [-1.25, 230, 32], [-1.0, 180, 28], [-2.85, 130, 22]]) {
+        const bx = 1850, by = 1130, ex = bx + Math.cos(ang) * len, ey = by + Math.sin(ang) * len, cx = bx + Math.cos(ang + 0.2) * len * 0.55, cy = by + Math.sin(ang + 0.2) * len * 0.55, nx = -Math.sin(ang) * wd, ny = Math.cos(ang) * wd;
+        leaves.push(P(p => { p.moveTo(bx - nx * 0.3, by - ny * 0.3); p.quadraticCurveTo(cx - nx * 1.4, cy - ny * 1.4, ex, ey); p.quadraticCurveTo(cx + nx * 1.4, cy + ny * 1.4, bx + nx * 0.3, by + ny * 0.3); p.closePath(); })); }
+      for (const lf of leaves) { ctx.save(); ctx.globalAlpha = 0.5; neonP(lf, MG, 8, 2, null, 0); ctx.restore(); }
+      for (const lf of leaves) fillP(ctx, lf, '#06010f'); fillP(ctx, ellP(1900, 1130, 170, 80), '#06010f');
+      for (const lf of leaves) { ctx.save(); ctx.globalAlpha = 0.35; ctx.strokeStyle = MG; ctx.lineWidth = 1.5; ctx.stroke(lf); ctx.restore(); } }
     // ---------- label card (bottom-left) ----------
-    const LX = 40, LY = 930, LWd = 470, LH = 112;
+    const LX = 32, LY = 902, LWd = 560, LH = 146;
     ctx.save(); ctx.fillStyle = 'rgba(13,2,33,0.88)'; ctx.fill(rrP(LX, LY, LWd, LH, 12)); ctx.restore();
     neonP(rrP(LX, LY, LWd, LH, 12), CY, 16, 3, null, 0.5);
-    ctx.save(); ctx.shadowColor = MG; ctx.shadowBlur = 14; htext(ctx, '08 · Neon / synthwave', LX + 22, LY + 44, { size: 30, weight: 800, fill: '#ffffff' }); ctx.restore();
+    ctx.save(); ctx.shadowColor = MG; ctx.shadowBlur = 14; htext(ctx, '08 · Neon / synthwave', LX + 28, LY + 56, { size: 36, weight: 800, fill: '#ffffff' }); ctx.restore();
     const sw = [N0, N1, N3, CY, MG, YE];
-    sw.forEach((c, i) => { const x = LX + 22 + i * 72, y = LY + 62; ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = i >= 3 ? 14 : 0; fillP(ctx, rrP(x, y, 60, 32, 5), c); ctx.restore(); strokeP(ctx, rrP(x, y, 60, 32, 5), 'rgba(255,255,255,0.35)', 1.5); });
+    sw.forEach((c, i) => { const x = LX + 28 + i * 84, y = LY + 78; ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = i >= 3 ? 14 : 0; fillP(ctx, rrP(x, y, 68, 44, 8), c); ctx.restore(); strokeP(ctx, rrP(x, y, 68, 44, 8), 'rgba(255,255,255,0.35)', 1.5); });
   },
   posterize: 3,
 };

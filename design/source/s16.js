@@ -14,11 +14,11 @@ GENRES['16'] = {
     const circle = (x, y, rr, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill(); };
     const tri = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.lineTo(pts[2][0], pts[2][1]); ctx.closePath(); ctx.fill(); };
     const rect = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
-    const half = (x, y, rr, col, a0 = Math.PI, a1 = Math.PI * 2) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, rr, a0, a1); ctx.closePath(); ctx.fill(); };
+    const half = (x, y, rr, col, a0 = Math.PI, a1 = Math.PI * 2, c2 = ctx) => { c2.fillStyle = col; c2.beginPath(); c2.arc(x, y, rr, a0, a1); c2.closePath(); c2.fill(); };
     // a solid copy of a drawing, sheared flat along the ground to the right (long flat shadow), clipped to the hill
-    function longShadow(drawFn, bx, by, len = 2.6, alpha = 0.32, clip) {
+    function longShadow(drawFn, bx, by, len = 2.6, alpha = 0.32, clip, squash = 0.3) {
       const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-      x.translate(bx, by); x.transform(1, 0, -len, -0.3, 0, 0); drawFn(x, '#000');
+      x.translate(bx, by); x.transform(1, 0, -len, -squash, 0, 0); drawFn(x, '#000');
       ctx.save(); if (clip) ctx.clip(clip); ctx.globalAlpha = alpha; ctx.drawImage(c, 0, 0); ctx.restore();
     }
     // the hill = one huge circle; the tower stands on a second one
@@ -77,11 +77,11 @@ GENRES['16'] = {
         ctx.save(); ctx.translate(tx - 150, tb - 10); ctx.rotate(-0.25); rect(-24, -14, 48, 28, C.stone); ctx.restore();
       }
     };
-    longShadow((x, col) => { const s = x.getTransform(); x.translate(-tx, -tb); tower(x, col); x.setTransform(s); }, tx, tb, 1.7, 0.3, hillPath);
+    longShadow((x, col) => { const s = x.getTransform(); x.translate(-tx, -tb); tower(x, col); x.setTransform(s); }, tx, tb, 1.0, 0.3, hillPath, 0.5);
     tower(ctx);
 
     // ---------- characters ----------
-    const WX = 768, WY = gy(768) + 6, FX = 990, FY = gy(990) + 6, S = 1.3;
+    const WX = 768, WY = gy(768) + 6, FX = 1022, FY = gy(1022) + 6, S = 1.42, SF = 1.38; // wanderer about 336 px tall
     const LX = WX + 76 * S, LY = WY - 70 * S;
     function wanderer(x, col) {
       const f = c => col || c; const T = (p, c) => { x.fillStyle = f(c); x.beginPath(); x.moveTo(p[0][0], p[0][1]); x.lineTo(p[1][0], p[1][1]); x.lineTo(p[2][0], p[2][1]); x.closePath(); x.fill(); };
@@ -89,13 +89,13 @@ GENRES['16'] = {
       const R = (rx, ry, w, h, c, rot = 0) => { x.save(); x.translate(rx, ry); x.rotate(rot); x.fillStyle = f(c); x.fillRect(-w / 2, 0, w, h); x.restore(); };
       R(-6, -64, 18, 56, C.leg, 0.36); R(-30, -12, 30, 12, C.boot); // back leg
       T([[-6, -140], [-86, -128], [-30, -118]], C.scarf);                        // scarf tail
-      T([[0, -170], [-64, -42], [56, -50]], C.cloak); T([[0, -170], [-64, -42], [-14, -46]], C.cloakD); // cloak (two flat tones)
+      T([[0, -170], [-64, -42], [56, -50]], C.cloak); T([[0, -170], [16, -48], [56, -50]], C.cloakD); // cloak (two flat tones: shade on the right)
       R(14, -62, 18, 54, C.leg, -0.32); R(32, -12, 34, 12, C.boot);              // front leg
       R(22, -132, 18, 52, C.cloakD, -1.15);                                      // arm forward
       Cc(68, -108, 10, C.skin);
       if (!col) { x.fillStyle = C.ink; x.fillRect(66, -100, 4, 12); }
       R(76, -100, 24, 6, C.ink); x.fillStyle = f(C.lamp); x.fillRect(64, -94, 24, 36); R(76, -58, 30, 6, C.ink); // lantern
-      Cc(6, -172, 38, C.cloak); T([[-30, -186], [-56, -236], [8, -206]], C.cloak); // hood + point
+      Cc(6, -172, 38, C.cloak); if (!col) half(6, -172, 38, C.cloakD, -Math.PI * 0.35, Math.PI * 0.65, x); T([[-30, -186], [-56, -236], [8, -206]], C.cloak); // hood + point (right half in shade)
       Cc(20, -170, 22, C.skin);
       if (!col) { Cc(30, -174, 3.8, C.ink); Cc(24, -160, 5, 'rgba(230,100,90,0.5)'); }
       x.fillStyle = f(C.scarf); x.fillRect(-16, -150, 48, 14);
@@ -114,8 +114,16 @@ GENRES['16'] = {
       if (!col) { Cc(88, -48, 3.5, C.ink); Cc(54, -56, 3.2, C.ink); }
     }
     const atW = (x, col) => { const s = x.getTransform(); x.scale(S, S); wanderer(x, col); x.setTransform(s); };
-    const atF = (x, col) => { const s = x.getTransform(); x.scale(S, S); fox(x, col); x.setTransform(s); };
-    longShadow(atW, WX, WY, 2.6, 0.3, hillPath); longShadow(atF, FX, FY, 2.6, 0.3, hillPath);
+    const atF = (x, col) => { const s = x.getTransform(); x.scale(SF, SF); fox(x, col); x.setTransform(s); };
+    // long flat shadows: the same circles/triangles/rectangles, merged into simple solid shapes (legs as one block),
+    // projected toward the bottom-right along the slope, so they read as shapes, not streaks
+    const poly = (x, pts) => { x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) x.lineTo(p[0], p[1]); x.closePath(); x.fill(); };
+    const wShadow = (x) => { const s = x.getTransform(); x.scale(S, S); x.fillStyle = '#000';
+      poly(x, [[-36, 0], [40, 0], [40, -50], [-36, -50]]); poly(x, [[4, -186], [-62, -40], [60, -46]]); x.beginPath(); x.arc(6, -176, 40, 0, 7); x.fill(); x.setTransform(s); };
+    const fShadow = (x) => { const s = x.getTransform(); x.scale(SF, SF); x.fillStyle = '#000';
+      poly(x, [[-30, 0], [34, 0], [40, -40], [-36, -40]]); x.fillRect(-36, -56, 82, 30); x.beginPath(); x.arc(48, -52, 18, 0, 7); x.fill();
+      poly(x, [[-34, -44], [-60, -108], [-46, -40]]); x.setTransform(s); };
+    longShadow(wShadow, WX, WY, 1.0, 0.3, hillPath, 0.5); longShadow(fShadow, FX, FY, 1.0, 0.3, hillPath, 0.5);
     // lantern light: flat translucent rings (no gradient)
     for (const [rr, a] of [[190, 0.06], [120, 0.08], [60, 0.12]]) circle(LX, LY, rr, `rgba(255,214,90,${a})`);
     ctx.save(); ctx.translate(WX, WY); atW(ctx); ctx.restore();
@@ -123,7 +131,7 @@ GENRES['16'] = {
     circle(LX, LY, 9, '#fff6d6');
 
     // ---------- fireflies: dot + flat halo ----------
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 14; i++) {
       const x = 360 + r() * 1340, y = 380 + r() * 420; if (Math.abs(x - 1480) < 110 && y < 760) continue; if (x > 640 && x < 1100 && y > 440) continue;
       circle(x, y, 16, 'rgba(255,236,140,0.12)'); circle(x, y, 4.5, '#fff1a0');
     }
@@ -133,6 +141,11 @@ GENRES['16'] = {
       const s = 0.7 + r() * 0.6; for (let k = 0; k < 3; k++) tri([[x + (k - 1) * 12 * s - 7 * s, y], [x + (k - 1) * 14 * s, y - (22 + (k % 2) * 12) * s], [x + (k - 1) * 12 * s + 7 * s, y]], C.hillL);
       if (i % 4 === 0) circle(x + 3, y - 38 * s, 7 * s, i % 8 ? C.cream : C.scarf);
     }
+
+    // ---------- foreground: big dark flat shapes cut by the frame (a circle bush and triangle blades) ----------
+    circle(1890, 1110, 150, '#22463c'); circle(1720, 1150, 110, '#22463c');
+    for (const [x, h, w] of [[1680, 150, 40], [1730, 210, 46], [1790, 170, 44], [1846, 250, 52], [1900, 200, 50]]) tri([[x - w / 2, H + 2], [x + w * 0.25, H - h], [x + w / 2, H + 2]], '#1b3a32');
+    tri([[-10, H + 2], [40, H - 150], [80, H + 2]], '#1b3a32');
 
     // ---------- label card: flat rectangle with a long flat shadow, circle swatches ----------
     const cx0 = 40, cy0 = 880, cw = 410, ch = 160;
