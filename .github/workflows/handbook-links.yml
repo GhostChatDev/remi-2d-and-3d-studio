@@ -11,8 +11,9 @@ jobs:
   links:
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    runs-on: ${{ (github.event.repository.private && vars.GHOST_MAC_CHECKS == 'on') && fromJSON('["self-hosted","macOS"]') || 'ubuntu-24.04' }}
+    # On the owner's Mac a job waits for its turn inside the job, so the limit there is long.
+    timeout-minutes: ${{ (github.event.repository.private && vars.GHOST_MAC_CHECKS == 'on') && 720 || 5 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

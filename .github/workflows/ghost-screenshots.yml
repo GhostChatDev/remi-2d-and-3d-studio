@@ -1,5 +1,5 @@
 name: Ghost Screenshots
-# ghost-screenshots v6 (Ghost Code replaces this file only with the same or a newer version)
+# ghost-screenshots v7 (Ghost Code replaces this file only with the same or a newer version)
 on:
   push:
   workflow_dispatch:
@@ -14,8 +14,9 @@ jobs:
   shots:
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    runs-on: ${{ (github.event.repository.private && vars.GHOST_MAC_CHECKS == 'on') && fromJSON('["self-hosted","macOS"]') || 'ubuntu-24.04' }}
+    # On that Mac a job waits for its turn inside the job, so the limit there is long.
+    timeout-minutes: ${{ (github.event.repository.private && vars.GHOST_MAC_CHECKS == 'on') && 720 || 15 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1  # zizmor: ignore[artipacked] app checks git-fetch the main branch; v6+ keeps the token outside the repo
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -42,7 +43,7 @@ jobs:
       # Keep the browser and its system packages between checks of this repository: the first check downloads them,
       # later commits reuse them (the download alone took 20 s to over 100 s each time).
       - name: Reuse the browser from earlier checks
-        if: env.GHOST_KIND != 'docs'
+        if: env.GHOST_KIND != 'docs' && runner.os == 'Linux'
         id: browser-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -54,17 +55,23 @@ jobs:
       # before the photograph): after them, on its own, it took 19-21 s of every check.
       - name: Install a real browser (in the background, while the app installs and builds)
         if: env.GHOST_KIND != 'docs'
+        env:
+          CHECK_OS: ${{ runner.os }}
         run: |
+          if [ "${CHECK_OS:-}" != macOS ]; then
           mkdir -p "$HOME/.cache/ghost-apt/partial"
           printf 'Dir::Cache::Archives "%s/";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME/.cache/ghost-apt" | sudo tee /etc/apt/apt.conf.d/99ghost-cache >/dev/null
+          fi
           mkdir -p "$RUNNER_TEMP/shots"
           date +%s > "$RUNNER_TEMP/ghost-browser-install.start"
           (
             set +e
             cd "$RUNNER_TEMP/shots" && npm init -y >/dev/null && npm install --ignore-scripts playwright@1.58.2 && npx playwright install --with-deps chromium
             code=$?
+            if [ "${CHECK_OS:-}" != macOS ]; then
             sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/ghost-apt" || true
             sudo rm -f "$HOME/.cache/ghost-apt/lock" || true
+            fi
             echo "$code" > "$RUNNER_TEMP/ghost-browser-install.code" && mv "$RUNNER_TEMP/ghost-browser-install.code" "$RUNNER_TEMP/ghost-browser-install.exit"
           ) > "$RUNNER_TEMP/ghost-browser-install.log" 2>&1 < /dev/null &
           echo $! > "$RUNNER_TEMP/ghost-browser-install.pid"
@@ -73,6 +80,8 @@ jobs:
         if: env.GHOST_KIND == 'app'
         run: |
           if { [ -f package.json ] && grep -qE '"(pg|postgres|@prisma/client|prisma|drizzle-orm|knex|sequelize|typeorm|@neondatabase/serverless|@vercel/postgres|@supabase/supabase-js)"' package.json; } || ls supabase/migrations/*.sql migrations/*.sql db/migrations/*.sql 2>/dev/null | grep -q .; then
+            command -v docker >/dev/null || { echo "FAIL: this app uses a database and the check's own computer has no Docker to start one. This is the machine, not the app: set the repository variable GHOST_MAC_CHECKS to off, so the check runs on GitHub's machine."; exit 1; }
+            docker rm -f ghost-db >/dev/null 2>&1 || true
             docker run -d --name ghost-db -e POSTGRES_PASSWORD=ghost -e POSTGRES_DB=app -p 5432:5432 postgres:17-alpine >/dev/null
             for i in $(seq 1 40); do docker exec ghost-db pg_isready -U postgres -d app >/dev/null 2>&1 && break; sleep 1; done
             echo "DATABASE_URL=postgresql://postgres:ghost@127.0.0.1:5432/app" >> "$GITHUB_ENV"
@@ -479,7 +488,7 @@ jobs:
           fi
           echo "The browser is ready: waited $waited s for it after the app's install, build and tests."
       - name: Keep the browser for the next check
-        if: env.GHOST_KIND != 'docs' && steps.browser-cache.outputs.cache-hit != 'true'
+        if: env.GHOST_KIND != 'docs' && runner.os == 'Linux' && steps.browser-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
