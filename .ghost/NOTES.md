@@ -3,16 +3,15 @@
 Written by Ghost Code from the task's records after each save.
 
 ## Goal
-Only PROJECT-INSTRUCTIONS.md and 00-START-HERE.md change; both say rules come from brief section 1b and old briefs stay 2D; the four cases route the same as in 01 (old platformer → 2D tiles, baked sprites → 2D tiles, grid arena → 2.5D cells, free explorer → 3D metres); '3D style' alone gives one que
+All 5 hostile cases run and pass without changing a test; routing-cases.test.js still 11 of 11; check-links 0 broken; check_ci passed; the extra changed files are explained
 
 ## Done
-- PROJECT-INSTRUCTIONS.md: routing rule, units, 3D-not-covered note
-- 00-START-HERE.md: intro, 01 row, pick-your-rules step, limits
-- Route the 4 cases + '3D style' alone (text tests), check-links.js
-- Re-read diff, commit, check_ci
+- Ran hostile cases 1-5: 1 and 2 pass, 3, 4 and 5 fail
 
 ## Left
-- (none)
+- Fix docs: px/s and seconds kept (3), no gravity until answered in PROJECT-INSTRUCTIONS (4), 'help me pick' defaults in 01 and PROJECT-INSTRUCTIONS (5) (in progress)
+- Rerun all 5 hostile cases, routing-cases (11), check-links; commit; check_ci
+- Explain the file-scope note plainly in the final answer
 
 ## Decisions
 - Old briefs with no new fields stay 2D. 'Camera' stays as is; the new fields add rules, visuals and units.
