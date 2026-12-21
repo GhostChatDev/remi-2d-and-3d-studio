@@ -23,3 +23,9 @@ Only 01-GAME-BRIEF-TEMPLATE.md changed; existing numbering 1–11 and answers ke
 ## Files touched
 - .github/workflows/ghost-screenshots.yml
 - 01-GAME-BRIEF-TEMPLATE.md
+- ghost-scratch/hostile-1.test.js
+- ghost-scratch/hostile-2.test.js
+- ghost-scratch/hostile-3.test.js
+- ghost-scratch/hostile-4.test.js
+- ghost-scratch/hostile-5.test.js
+- ghost-scratch/hostile-lib.js

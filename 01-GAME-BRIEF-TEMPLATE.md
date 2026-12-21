@@ -34,6 +34,8 @@ How Ghost Code reads this section:
 1. Rules decide the movement, hits and units. Look decides only the art steps. Camera follows the rules.
 2. The Art style or Camera in section 1 asks for live 3D models (for example "3D style") and "Rules" is empty: ask ONE question, "Do height and depth change how you play?" Never guess the rules from the art.
 3. The brief contradicts itself (for example `2D tiles` with `metres`, or `Grid board` with an orbit camera that moves freely): point out the two lines and ask which one is right. Do not pick silently.
+   - `Grid board` with "Do height and depth change how you play?" answered yes is also a contradiction: a board has no real height. Point out both lines and ask which is right. Until the person answers, the board keeps its grid rules: no gravity, no free 3D movement.
+   - The Camera in section 1 and the Camera in 1b differ (for example `side view` and `behind the player (orbit)`): point out both and ask. The written 1b Camera is never dropped silently.
 
 Four examples (use them to check you filled it in right). The first two leave Rules empty and still get a clear answer, with no question. The last two fill in Rules.
 
