@@ -6,13 +6,13 @@ Written by Ghost Code from the task's records after each save.
 Only 01-GAME-BRIEF-TEMPLATE.md changed; existing numbering 1–11 and answers kept; the 4 cases give: old platformer → 2D tiles side, baked sprites → 2D tiles, grid arena → 2.5D grid cells fixed 3D camera, free explorer → 3D metres orbit camera; '3D style' alone asks one question; check-links.js still
 
 ## Done
-- (none)
+- Try the 4 sample briefs against the current form; write down what is unclear
+- Edit 01: add optional section 1b and '3D style' one-question rule
+- Add 4 routing examples to 01 and repeat the cases
+- check-links.js, commit, check_ci
 
 ## Left
-- Try the 4 sample briefs against the current form; write down what is unclear
-- Edit 01-GAME-BRIEF-TEMPLATE.md: add optional section 1b (rules, visuals, camera, units, fallback) and a 'help me pick' rule for '3D style' only
-- Add 4 short routing examples to 01 (old platformer, baked sprites, grid arena, free explorer) and repeat the cases after the edit
-- Run node design/source/check-links.js, re-read the full diff once, commit, check_ci
+- (none)
 
 ## Decisions
 - Old briefs with no new fields stay 2D. 'Camera' stays as is; the new fields add rules, visuals and units.

@@ -16,7 +16,7 @@ Short answers are fine. If you don't know, write "help me pick" and Ghost Code w
 - **Mood in 3 words** (for example "cozy, windy, brave"):
 
 ## 1b. Rules, look and units (optional)
-Skip this whole section for a normal 2D game: no 1b answers means 2D, tiles, flat art. Nothing else in the brief changes.
+Skip this whole section for a normal 2D game: if nothing in the brief mentions 3D (not the art style, the camera, the pitch or the references), no 1b answers means 2D, tiles, flat art. Nothing else in the brief changes. If 3D is mentioned anywhere and Rules is empty, rule 2 below applies: ask first.
 
 The **rules** are how the player moves and what counts as a hit. The **look** is only how it is drawn. They are separate answers. Art never changes the rules: a game drawn with 3D models can still play on a flat grid.
 
@@ -28,7 +28,7 @@ The **rules** are how the player moves and what counts as a hit. The **look** is
 - **Camera:** side / top-down / fixed 3D angle / behind the player (orbit).
 - **Units:** `tiles` (2D tiles), `cells` (grid board) or `metres` (3D space). Say the one number you know, for example "player is 1.8 m tall" or "cell is 1 tile".
 - **Do height and depth change how you play?** yes / no. Jumping onto things at different heights, or a wall hiding the hero, means yes. Only the camera angle looking 3D means no.
-- **If I leave a line empty:** Ghost Code uses 2D tiles, flat art and tiles, and says so in one line.
+- **If I leave a line empty:** Ghost Code fills it one line at a time and says so in one line. Rules empty and no 3D mentioned: `2D tiles` (if 3D is mentioned, ask the rule 2 question instead). Units empty: the unit that matches Rules (`tiles`, `cells` or `metres`). Look empty: use the art style from section 1. Camera empty: use the camera from section 1.
 
 How Ghost Code reads this section:
 1. Rules decide the movement, hits and units. Look decides only the art steps. Camera follows the rules.
