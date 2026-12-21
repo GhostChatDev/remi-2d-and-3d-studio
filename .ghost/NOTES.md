@@ -3,17 +3,15 @@
 Written by Ghost Code from the task's records after each save.
 
 ## Goal
-Items 5 to 9 are each found in 01, PROJECT-INSTRUCTIONS and 00-START-HERE with the same words, or fixed where missing; sections 1 to 11 keep their numbers (and wording, except where a diff shows a needed change, which I name); a brief with no 1b stays 2D; the old routing tests and a new test file pa
+The four example rows are in 01 and give: old platformer 2D tiles side; baked sprites 2D tiles; grid arena cells with fixed 3D angle; free explorer metres with orbit; a new test file checks them and passes with the old routing tests; check_ci passes; I report that check-links checks pictures only
 
 ## Done
-- Compare items 5 to 9 with 01, PROJECT-INSTRUCTIONS and 00-START-HERE
-- Check item 9: numbers 1 to 11 kept, no-1b stays 2D
-- Fix the gap (Camera fallback)
-- New test file for items 5 to 9; old routing tests
-- Commit, check_ci, report
+- (none)
 
 ## Left
-- (none)
+- Read the four example rows in 01 and check each gives the asked result (in progress)
+- Add a new test file that checks the four rows and runs the four cases
+- Run tests and link check, re-read the diff, commit, check_ci
 
 ## Decisions
 - Docs and tests only. No Godot code and no pictures, so no image cost.
@@ -24,4 +22,5 @@ Items 5 to 9 are each found in 01, PROJECT-INSTRUCTIONS and 00-START-HERE with t
 ## Files touched
 - 01-GAME-BRIEF-TEMPLATE.md
 - design/source/brief-1b-items.test.js
+- design/source/brief-examples.test.js
 - ghost-scratch/hostile-5.test.js
