@@ -24,3 +24,4 @@ Items 5 to 9 are each found in 01, PROJECT-INSTRUCTIONS and 00-START-HERE with t
 ## Files touched
 - 01-GAME-BRIEF-TEMPLATE.md
 - design/source/brief-1b-items.test.js
+- ghost-scratch/hostile-5.test.js
