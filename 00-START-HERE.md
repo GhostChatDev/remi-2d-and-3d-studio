@@ -1,13 +1,15 @@
 # Start here: how to use the 2D Game Studio
 
-This project turns Ghost Code into a small 2D game studio. You make ONE Ghost Code project with these files and use it for every 2D game you make. Each game gets its own GitHub repo. The studio stays the same.
+This project turns Ghost Code into a small game studio. It is built for 2D games, and it also handles a 2.5D board game (flat grid rules, shown with a 3D camera). You make ONE Ghost Code project with these files and use it for every game you make. Each game gets its own GitHub repo. The studio stays the same.
+
+**Real 3D movement is not covered yet.** The handbook has no chapters for 3D movement, 3D cameras or 3D models. If your brief says `3D space`, Ghost Code uses only the shared parts and tells you the 3D part is unproven.
 
 ## What is in the box
 
 | File | What it is for | When Ghost Code reads it |
 |---|---|---|
 | PROJECT-INSTRUCTIONS.md | Paste it into the project's Instructions box. The rules for every session. | Every session |
-| 01-GAME-BRIEF-TEMPLATE.md | The form you fill for each new game. | Step 0, and whenever it is unsure |
+| 01-GAME-BRIEF-TEMPLATE.md | The form you fill for each new game. Section 1b picks the rules (2D tiles, grid board or 3D space) apart from the look. | Step 0, and whenever it is unsure |
 | 02-GENRES.md | 33 genres: what makes each one fun, the numbers, the traps. | Step 0 and step 2 to 5 |
 | 03-ART-STYLES.md | 28 art styles, sizes, palettes, picture prompts. | Step 7 and every art step |
 | 04-FEEL-AND-MOTION.md | Game feel: jump, run, hits, camera, juice, with numbers. | Step 2, 3, 8, 13 |
@@ -28,7 +30,7 @@ This project turns Ghost Code into a small 2D game studio. You make ONE Ghost Co
 | 19-CHARACTER-AND-ANIMATION-SHEETS.md | Character sheets, turnarounds, pose and animation sheets, with picture examples. | Step 7 and 8, and every character batch (12) |
 
 ## Setup, once (about 10 minutes)
-1. In Ghost Code, make a new project. Name it "2D Game Studio".
+1. In Ghost Code, make a new project. Name it "2D Game Studio" (or any name you like).
 2. Open PROJECT-INSTRUCTIONS.md, copy everything, paste it into the project's Instructions box.
 3. Add files 00 to 19 to the project as project files.
 4. Pick the agent you build games with (a game agent, like Ghost Gamer, gets the game tools: game_kit, playtest, make_image).
@@ -36,6 +38,12 @@ This project turns Ghost Code into a small 2D game studio. You make ONE Ghost Co
 ## Make a game (every game)
 1. **Make a new, empty GitHub repo** for the game (for example `cloud-diver`). Connect it to the session.
 2. **Fill the brief.** Copy 01-GAME-BRIEF-TEMPLATE.md and fill it in. Short answers are fine. Not sure? Leave a line empty and write "help me pick". Look at the filled example at the bottom of 01.
+   **Pick your rules (section 1b of the brief).** Rules are how the player moves. Look is only how it is drawn. Skip 1b for a normal 2D game: it stays 2D with tiles. How Ghost Code reads your brief:
+   - Old 2D brief, or sprites baked from 3D models: 2D tiles. Nothing to change.
+   - Grid game shown with 3D toy models and a fixed camera (like the arena bomber), and you wrote `Grid board` in Rules: `Grid board`, units in cells.
+   - Explorer where ramps, heights or a wall hiding the hero change play, and you wrote `3D space` in Rules: `3D space`, units in metres (not covered by the handbook yet, see above).
+   - You leave Rules empty and the art, the camera or your 1b Look or Camera asks for live 3D models (for example "3D style", an orbit camera, or the arena bomber with toy 3D models): Ghost Code asks one question, "Do height and depth change how you play?" It never guesses from the art. Yes gives `3D space`. No gives `Grid board` if your brief says the game is played on a grid of cells, otherwise `2D tiles`. It tells you the result in one line.
+   - Two lines of your brief disagree: Ghost Code shows both and asks which is right.
 3. **Step 0:** start a new session, paste the step 0 prompt from 07-BUILD-PLAN.md and your brief. Ghost Code checks it, fixes holes, and saves it as GAME-BRIEF.md in the repo.
 4. **Steps 1 to 16:** one new session per step. Copy the step's prompt from 07, fill the `{placeholders}`, paste, send.
 5. **Merge, then play, then the next step.** Never start a step before the one before is merged.
@@ -70,7 +78,7 @@ Stop points (ask yourself before going on):
 4. Keep PROJECT-INSTRUCTIONS.md the same unless a rule was wrong.
 
 ## What Ghost Code cannot check for you
-- How it **looks** and **sounds**: the Godot checks run with no screen and no speakers. You are the eyes and ears.
+- How it **looks** and **sounds**: the Godot checks run with no screen and no speakers. You are the eyes and ears. This includes a 3D camera: only you can see if a wall hides the hero.
 - A **real phone** and a **real controller**: play on them yourself before a store release.
 - **Fun:** only people playing can tell. Watch a friend play without helping.
 - **Store and legal rules:** they change. File 09 and 10 say what to check, but read the store's own page before you submit.
