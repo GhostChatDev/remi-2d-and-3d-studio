@@ -15,6 +15,35 @@ Short answers are fine. If you don't know, write "help me pick" and Ghost Code w
 - **Camera:** side view / top-down / fixed screen
 - **Mood in 3 words** (for example "cozy, windy, brave"):
 
+## 1b. Rules, look and units (optional)
+Skip this whole section for a normal 2D game: no 1b answers means 2D, tiles, flat art. Nothing else in the brief changes.
+
+The **rules** are how the player moves and what counts as a hit. The **look** is only how it is drawn. They are separate answers. Art never changes the rules: a game drawn with 3D models can still play on a flat grid.
+
+- **Rules** (pick 1):
+  - `2D tiles`: flat movement in pixels or tiles, the usual 2D physics.
+  - `Grid board`: the game lives on grid cells and moves in code. A 3D view only shows the result (like the arena bomber, recipe 06 in 18).
+  - `3D space`: real height and depth change play (ramps, jumping on things at different heights, a camera that can be blocked by walls).
+- **Look** (pick 1): `flat 2D art` / `sprites baked from 3D models` / `3D models seen by a fixed camera` / `3D models with a free camera`.
+- **Camera:** side / top-down / fixed 3D angle / behind the player (orbit).
+- **Units:** `tiles` (2D tiles), `cells` (grid board) or `metres` (3D space). Say the one number you know, for example "player is 1.8 m tall" or "cell is 1 tile".
+- **Do height and depth change how you play?** yes / no. Jumping onto things at different heights, or a wall hiding the hero, means yes. Only the camera angle looking 3D means no.
+- **If I leave a line empty:** Ghost Code uses 2D tiles, flat art and tiles, and says so in one line.
+
+How Ghost Code reads this section:
+1. Rules decide the movement, hits and units. Look decides only the art steps. Camera follows the rules.
+2. The brief only says "3D style" (or "3D" for the look) and "Rules" is empty: ask ONE question, "Do height and depth change how you play?" Never guess the rules from the art.
+3. The brief contradicts itself (for example `2D tiles` with `metres`, or `Grid board` with an orbit camera that moves freely): point out the two lines and ask which one is right. Do not pick silently.
+
+Four examples (use them to check you filled it in right):
+
+| Brief says | Rules | Look | Camera | Units |
+|---|---|---|---|---|
+| Side-scrolling platformer, nothing in 1b (an old brief) | 2D tiles | flat 2D art | side | tiles |
+| Top-down game, characters baked from 3D models into sprites | 2D tiles | sprites baked from 3D models | top-down | tiles |
+| Arena bomber on a grid, toy 3D models, fixed camera | Grid board | 3D models seen by a fixed camera | fixed 3D angle | cells |
+| Explorer who climbs a ramp, a wall can hide the hero | 3D space | 3D models with a free camera | behind the player (orbit) | metres |
+
 ## 2. Story seed (06-STORY-AND-WORLD.md)
 - **Who is the hero?** (name, what they want, one flaw):
 - **What is wrong in the world?**
@@ -84,6 +113,9 @@ Describe what you love about games you know, as a feeling. Never "make it like X
 - **Art style:** 16-bit pixel art, 320x180 base, warm sunset palette of 24 colors.
 - **Camera:** side view, one screen per room (like rooms in a building), smooth slide between rooms.
 - **Mood:** cozy, windy, brave.
+
+## 1b. Rules, look and units
+- Not filled in: this is a normal 2D game, so it is 2D tiles, flat 2D art, side camera, tiles.
 
 ## 2. Story seed
 - **Hero:** Pell, a young paper-kite courier. Wants to prove the old post office still matters. Flaw: refuses help, tries to carry every letter alone.
