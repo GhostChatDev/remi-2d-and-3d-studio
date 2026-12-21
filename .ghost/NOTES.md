@@ -25,6 +25,7 @@ Only PROJECT-INSTRUCTIONS.md and 00-START-HERE.md change; both say rules come fr
 - 00-START-HERE.md
 - 01-GAME-BRIEF-TEMPLATE.md
 - PROJECT-INSTRUCTIONS.md
+- design/source/routing-cases.test.js
 - ghost-scratch/hostile-1.test.js
 - ghost-scratch/hostile-2.test.js
 - ghost-scratch/hostile-3.test.js

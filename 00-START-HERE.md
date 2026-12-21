@@ -42,7 +42,7 @@ This project turns Ghost Code into a small game studio. It is built for 2D games
    - Old 2D brief, or sprites baked from 3D models: 2D tiles. Nothing to change.
    - Grid game shown with 3D toy models and a fixed camera (like the arena bomber), and you wrote `Grid board` in Rules: `Grid board`, units in cells.
    - Explorer where ramps, heights or a wall hiding the hero change play, and you wrote `3D space` in Rules: `3D space`, units in metres (not covered by the handbook yet, see above).
-   - You leave Rules empty and the art or camera asks for live 3D models (for example "3D style", or the arena bomber with toy 3D models): Ghost Code asks one question, "Do height and depth change how you play?" It never guesses from the art. Yes gives `3D space`. No gives `Grid board` if your brief says the game is played on a grid of cells, otherwise `2D tiles`. It tells you the result in one line.
+   - You leave Rules empty and the art, the camera or your 1b Look or Camera asks for live 3D models (for example "3D style", an orbit camera, or the arena bomber with toy 3D models): Ghost Code asks one question, "Do height and depth change how you play?" It never guesses from the art. Yes gives `3D space`. No gives `Grid board` if your brief says the game is played on a grid of cells, otherwise `2D tiles`. It tells you the result in one line.
    - Two lines of your brief disagree: Ghost Code shows both and asks which is right.
 3. **Step 0:** start a new session, paste the step 0 prompt from 07-BUILD-PLAN.md and your brief. Ghost Code checks it, fixes holes, and saves it as GAME-BRIEF.md in the repo.
 4. **Steps 1 to 16:** one new session per step. Copy the step's prompt from 07, fill the `{placeholders}`, paste, send.
