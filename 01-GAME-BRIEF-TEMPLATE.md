@@ -16,7 +16,7 @@ Short answers are fine. If you don't know, write "help me pick" and Ghost Code w
 - **Mood in 3 words** (for example "cozy, windy, brave"):
 
 ## 1b. Rules, look and units (optional)
-Skip this whole section for a normal 2D game: if nothing in the brief mentions 3D (not the art style, the camera, the pitch or the references), no 1b answers means 2D, tiles, flat art. Nothing else in the brief changes. If 3D is mentioned anywhere and Rules is empty, rule 2 below applies: ask first.
+Skip this whole section for a normal 2D game: if the Art style or Camera in section 1 does not ask for live 3D models, no 1b answers means 2D, tiles, flat art. Nothing else in the brief changes. A word like "3D" in the pitch, the story or the references (a feeling, like "the jump of a 3D platformer") does not count and never changes the rules. Sprites baked from 3D models are flat pictures in the game, so they count as 2D art. Only when the Art style or Camera asks for live 3D models (a 3D style, a 3D or orbit camera) and Rules is empty, rule 2 below applies: ask first.
 
 The **rules** are how the player moves and what counts as a hit. The **look** is only how it is drawn. They are separate answers. Art never changes the rules: a game drawn with 3D models can still play on a flat grid.
 
@@ -28,21 +28,23 @@ The **rules** are how the player moves and what counts as a hit. The **look** is
 - **Camera:** side / top-down / fixed 3D angle / behind the player (orbit).
 - **Units:** `tiles` (2D tiles), `cells` (grid board) or `metres` (3D space). Say the one number you know, for example "player is 1.8 m tall" or "cell is 1 tile".
 - **Do height and depth change how you play?** yes / no. Jumping onto things at different heights, or a wall hiding the hero, means yes. Only the camera angle looking 3D means no.
-- **If I leave a line empty:** Ghost Code fills it one line at a time and says so in one line. Rules empty and no 3D mentioned: `2D tiles` (if 3D is mentioned, ask the rule 2 question instead). Units empty: the unit that matches Rules (`tiles`, `cells` or `metres`). Look empty: use the art style from section 1. Camera empty: use the camera from section 1.
+- **If I leave a line empty:** Ghost Code fills it one line at a time and says so in one line. Rules empty and the Art style and Camera do not ask for live 3D models: `2D tiles` (if they do, ask the rule 2 question instead). Units empty: the unit that matches Rules (`tiles`, `cells` or `metres`). Look empty: use the art style from section 1. Camera empty: use the camera from section 1.
 
 How Ghost Code reads this section:
 1. Rules decide the movement, hits and units. Look decides only the art steps. Camera follows the rules.
-2. The brief only says "3D style" (or "3D" for the look) and "Rules" is empty: ask ONE question, "Do height and depth change how you play?" Never guess the rules from the art.
+2. The Art style or Camera in section 1 asks for live 3D models (for example "3D style") and "Rules" is empty: ask ONE question, "Do height and depth change how you play?" Never guess the rules from the art.
 3. The brief contradicts itself (for example `2D tiles` with `metres`, or `Grid board` with an orbit camera that moves freely): point out the two lines and ask which one is right. Do not pick silently.
 
-Four examples (use them to check you filled it in right):
+Four examples (use them to check you filled it in right). The first two leave Rules empty and still get a clear answer, with no question. The last two fill in Rules.
 
 | Brief says | Rules | Look | Camera | Units |
 |---|---|---|---|---|
-| Side-scrolling platformer, nothing in 1b (an old brief) | 2D tiles | flat 2D art | side | tiles |
-| Top-down game, characters baked from 3D models into sprites | 2D tiles | sprites baked from 3D models | top-down | tiles |
-| Arena bomber on a grid, toy 3D models, fixed camera | Grid board | 3D models seen by a fixed camera | fixed 3D angle | cells |
-| Explorer who climbs a ramp, a wall can hide the hero | 3D space | 3D models with a free camera | behind the player (orbit) | metres |
+| Side-scrolling platformer, nothing in 1b (an old brief). Its references may say "like a 3D platformer": that is a feeling, so no question | 2D tiles (default) | flat 2D art | side | tiles |
+| Top-down game, Rules empty, Art style "characters baked from 3D models into sprites": flat pictures, so no question | 2D tiles (default) | sprites baked from 3D models | top-down | tiles |
+| Arena bomber on a grid, toy 3D models, fixed camera. Rules: Grid board | Grid board | 3D models seen by a fixed camera | fixed 3D angle | cells |
+| Explorer who climbs a ramp, a wall can hide the hero. Rules: 3D space | 3D space | 3D models with a free camera | behind the player (orbit) | metres |
+
+Not in the table: Art style "3D style" and Rules empty. Ghost Code asks the one question from rule 2 and waits.
 
 ## 2. Story seed (06-STORY-AND-WORLD.md)
 - **Who is the hero?** (name, what they want, one flaw):
