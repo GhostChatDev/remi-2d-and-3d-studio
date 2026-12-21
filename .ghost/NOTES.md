@@ -7,11 +7,12 @@ All 5 hostile cases run and pass without changing a test; routing-cases.test.js 
 
 ## Done
 - Ran hostile cases 1-5: 1 and 2 pass, 3, 4 and 5 fail
+- Fix docs for cases 3, 4 and 5
+- Rerun all 5 hostile cases, routing-cases (11), check-links; commit; check_ci
+- Explain the file-scope note plainly
 
 ## Left
-- Fix docs: px/s and seconds kept (3), no gravity until answered in PROJECT-INSTRUCTIONS (4), 'help me pick' defaults in 01 and PROJECT-INSTRUCTIONS (5) (in progress)
-- Rerun all 5 hostile cases, routing-cases (11), check-links; commit; check_ci
-- Explain the file-scope note plainly in the final answer
+- (none)
 
 ## Decisions
 - Old briefs with no new fields stay 2D. 'Camera' stays as is; the new fields add rules, visuals and units.

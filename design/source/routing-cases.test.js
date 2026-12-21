@@ -77,3 +77,31 @@ test('case 10: old numbering 1 to 11 and the empty-Units default follow the brie
 test('no file names a 3D chapter that does not exist (20 and up)', () => {
   for (const t of [pi, start]) assert.doesNotMatch(t, /\b2[0-9]-[A-Z0-9-]+\.md/);
 });
+
+// Hostile cases (kept here so they are on record). Case numbers match the checker's list.
+test('hostile 1: toy 3D models + fixed camera + Rules empty: one question, one defined "no" result, said in one line', () => {
+  for (const t of [brief, pi, start]) {
+    const p = plain(t);
+    assert.match(p, /[Nn]o( gives| =) Grid board[^.]*if (the|your) brief says the game is played on a grid of cells[^.]*otherwise 2D tiles/);
+    assert.match(p, /(Say the result|tells you the result)/);
+  }
+});
+
+test('hostile 3: 2D numbers in px, px/s and seconds are kept unchanged, never converted or flagged', () => {
+  assert.match(plain(pi), /keeps them unchanged: never convert them to tiles and never flag them as wrong/);
+});
+
+test('hostile 4: Grid board + height/depth yes: both lines shown, asked, no gravity until answered', () => {
+  assert.match(plain(brief), /Until the person answers, the board keeps its grid rules: no gravity/);
+  assert.match(plain(pi), /Until the person answers, the board keeps its grid rules: no gravity/);
+  assert.match(plain(start), /Two lines of your brief disagree: Ghost Code shows both and asks which is right/);
+});
+
+test('hostile 5: "help me pick" is not live 3D, but never hides live 3D written elsewhere, and still gets 2 or 3 choices', () => {
+  for (const t of [brief, pi]) {
+    const p = plain(t);
+    assert.match(p, /"help me pick"[^.]*is never read as live 3D|"help me pick"[^.]*never live 3D/);
+    assert.match(p, /2 or 3 choices/);
+    assert.match(p, /live 3D (written )?(in|on) another line still (asks|counts)|another line[^.]*live 3D[^.]*(asks|counts)/i);
+  }
+});
