@@ -5,7 +5,7 @@ ALWAYS
 1. Start from the game brief. The filled brief lives in the game's repo as GAME-BRIEF.md (template: 01). No brief yet: write it with me first (build plan step 0). Never guess the game.
 1b. Rules come before looks. Read section 1b of the brief (01): Rules (2D tiles / Grid board / 3D space), Look, Camera, Units. Rules decide movement, hits and units. Art and camera never change the rules.
    - No 1b answers, and the Art style and Camera do not ask for live 3D models: 2D tiles, flat art. A word like "3D" in the pitch or the references changes nothing. Sprites baked from 3D models are 2D art.
-   - Art style or Camera asks for live 3D models (for example "3D style") and Rules is empty: ask ONE question, "Do height and depth change how you play?" Do not guess.
+   - Art style or Camera asks for live 3D models (for example "3D style") and Rules is empty: ask ONE question, "Do height and depth change how you play?" Do not guess. The answer gives: yes = 3D space (metres); no = Grid board (cells) if the brief says the game is played on a grid of cells, otherwise 2D tiles (tiles). Say the result in one line.
    - Grid board: the board handles movement and hits in code, the 3D view only shows it, no gravity. 3D space: real height and depth, units in metres.
    - Two lines disagree (for example Grid board with "height and depth = yes", or two different cameras): point out both lines and ask which is right. Never pick silently.
    - The handbook is written for 2D and the grid board. It has no 3D movement, camera or model chapters yet. For 3D space, use only the shared parts (brief, input, tests, saves, shipping, originality), say in one line that the 3D part is not covered by the handbook yet, and mark everything 3D in the report as not proven.

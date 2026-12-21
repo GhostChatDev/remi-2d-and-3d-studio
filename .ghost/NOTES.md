@@ -6,13 +6,13 @@ Written by Ghost Code from the task's records after each save.
 Only PROJECT-INSTRUCTIONS.md and 00-START-HERE.md change; both say rules come from brief section 1b and old briefs stay 2D; the four cases route the same as in 01 (old platformer → 2D tiles, baked sprites → 2D tiles, grid arena → 2.5D cells, free explorer → 3D metres); '3D style' alone gives one que
 
 ## Done
-- (none)
+- PROJECT-INSTRUCTIONS.md: routing rule, units, 3D-not-covered note
+- 00-START-HERE.md: intro, 01 row, pick-your-rules step, limits
+- Route the 4 cases + '3D style' alone (text tests), check-links.js
+- Re-read diff, commit, check_ci
 
 ## Left
-- PROJECT-INSTRUCTIONS.md: studio line, routing rule from brief 1b, units, 3D-not-covered-yet note (in progress)
-- 00-START-HERE.md: intro, 01 row, 'pick your rules' step, units, what cannot be checked
-- Route the 4 cases + '3D style' alone against both files (text tests in ghost-scratch), check-links.js
-- Re-read diff, commit, check_ci
+- (none)
 
 ## Decisions
 - Old briefs with no new fields stay 2D. 'Camera' stays as is; the new fields add rules, visuals and units.
@@ -32,3 +32,4 @@ Only PROJECT-INSTRUCTIONS.md and 00-START-HERE.md change; both say rules come fr
 - ghost-scratch/hostile-5.test.js
 - ghost-scratch/hostile-lib.js
 - ghost-scratch/step2-routing.test.js
+- ghost-scratch/step2b-answers.test.js
