@@ -33,7 +33,7 @@ test('item 7: every 1b line has a fallback, and the Camera fallback also covers 
   assert.match(b1b, /If I leave a line empty/);
   for (const w of ['Rules empty', 'Units empty', 'Look empty', 'Camera empty']) assert.ok(b1b.includes(w), w);
   assert.match(b1b, /Camera empty in 1b and in section 1: 2D tiles uses the camera the genre in 02 names/);
-  assert.match(b1b, /Grid board uses top-down/);
+  assert.match(b1b, /Grid board uses fixed 3D angle/);
   assert.match(b1b, /3D space uses behind the player \(orbit\)/);
   assert.match(b1b, /states each default it chose in one line per field/);
 });
@@ -43,6 +43,13 @@ test('review: the Camera fallback follows Rules only, never Look (art never chan
   assert.ok(m, 'the Camera fallback line must be there');
   assert.doesNotMatch(m[0], /when Look|Look is|if Look/);
   assert.match(b1b, /Camera follows the rules/);
+});
+
+test('review: the blank-Camera rule says the same thing in 01, PROJECT-INSTRUCTIONS and 00-START-HERE', () => {
+  for (const [name, t] of [['01', brief], ['PROJECT-INSTRUCTIONS', pi], ['00-START-HERE', start]]) {
+    assert.match(t, /2D tiles uses the camera the genre in 02 names; Grid board uses fixed 3D angle; 3D space uses behind the player \(orbit\)/, name);
+    assert.doesNotMatch(t, /Grid board uses top-down/, name);
+  }
 });
 
 test('item 8: "3D style" alone asks the one question, in the same words in all three files', () => {

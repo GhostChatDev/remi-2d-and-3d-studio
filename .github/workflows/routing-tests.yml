@@ -1,0 +1,24 @@
+name: Routing Tests
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: routing-tests-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  routing:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Brief routing rules and examples (reads the handbook text)
+        run: node --test design/source/routing-cases.test.js design/source/brief-1b-items.test.js design/source/brief-examples.test.js
