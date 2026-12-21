@@ -12,7 +12,7 @@ Short answers are fine. If you don't know, write "help me pick" and Ghost Code w
   _Example: "A paper-kite mail carrier rides the wind to deliver letters across a storm-swept cliff town."_
 - **Genre** (pick 1, maybe a second flavor, from 02-GENRES.md):
 - **Art style** (pick 1 from 03-ART-STYLES.md):
-- **Camera:** side view / top-down / fixed screen
+- **Camera:** side view / top-down / fixed screen (a behind-the-player camera: write it in 1b)
 - **Mood in 3 words** (for example "cozy, windy, brave"):
 
 ## 1b. Rules, look and units (optional)
@@ -35,7 +35,8 @@ How Ghost Code reads this section:
 2. The Art style or Camera in section 1 asks for live 3D models (for example "3D style") and "Rules" is empty: ask ONE question, "Do height and depth change how you play?" The same question when Look or Camera written in 1b asks for live 3D and Rules is empty. Never guess the rules from the art. What the answer gives: **yes** = `3D space` (metres). **No** = `Grid board` (cells) if the brief says the game is played on a grid of cells (like the arena bomber), otherwise `2D tiles` (tiles). Say the result in one line so the person can correct it.
 3. The brief contradicts itself (for example `2D tiles` with `metres`, or `Grid board` with an orbit camera that moves freely): point out the two lines and ask which one is right. Do not pick silently.
    - `Grid board` with "Do height and depth change how you play?" answered yes is also a contradiction: a board has no real height. Point out both lines and ask which is right. Until the person answers, the board keeps its grid rules: no gravity, no free 3D movement.
-   - The Camera in section 1 and the Camera in 1b differ (for example `side view` and `behind the player (orbit)`): point out both and ask. The written 1b Camera is never dropped silently.
+   - The Camera in section 1 and the Camera in 1b are opposites: point out both and ask. The opposites are `side view` against `top-down`, `fixed 3D angle` or `behind the player (orbit)`; `top-down` against `behind the player (orbit)`; and `fixed screen` against `behind the player (orbit)`. The written 1b Camera is never dropped silently.
+   - Not a contradiction: section 1 is the rough word and 1b is the exact one. `top-down` or `fixed screen` in section 1 with `fixed 3D angle` in 1b is fine (a fixed 3D view is a tilted top-down or fixed screen). `fixed screen` with `side` or `top-down` is fine. Section 1 empty or "help me pick" never conflicts. For a behind-the-player camera, write it in 1b and leave section 1 Camera empty.
 
 Four examples (use them to check you filled it in right). The first two leave Rules empty and still get a clear answer, with no question. The last two fill in Rules.
 

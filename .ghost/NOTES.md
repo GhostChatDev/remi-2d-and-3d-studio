@@ -22,6 +22,7 @@ All 5 hostile cases run and pass without changing a test; routing-cases.test.js 
 
 ## Files touched
 - .github/workflows/ghost-screenshots.yml
+- .github/workflows/routing-cases.yml
 - 00-START-HERE.md
 - 01-GAME-BRIEF-TEMPLATE.md
 - PROJECT-INSTRUCTIONS.md

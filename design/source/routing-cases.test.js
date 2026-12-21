@@ -88,7 +88,7 @@ test('hostile 1: toy 3D models + fixed camera + Rules empty: one question, one d
 });
 
 test('hostile 3: 2D numbers in px, px/s and seconds are kept unchanged, never converted or flagged', () => {
-  assert.match(plain(pi), /keeps them unchanged: never convert them to tiles and never flag them as wrong/);
+  assert.match(plain(pi), /keeps the handbook's units from 04 and 08: px, px\/s and seconds[^.]*\. Never convert them and never flag them as wrong/);
 });
 
 test('hostile 4: Grid board + height/depth yes: both lines shown, asked, no gravity until answered', () => {
@@ -104,4 +104,21 @@ test('hostile 5: "help me pick" is not live 3D, but never hides live 3D written 
     assert.match(p, /2 or 3 choices/);
     assert.match(p, /live 3D (written )?(in|on) another line still (asks|counts)|another line[^.]*live 3D[^.]*(asks|counts)/i);
   }
+});
+
+// Review round: the section 1 / 1b camera rule and the FEEL units rule.
+test('camera: only real opposites are a contradiction; the worked examples route cleanly', () => {
+  const p = plain(brief);
+  assert.match(p, /Camera in section 1 and the Camera in 1b are opposites/);
+  assert.match(p, /Not a contradiction: section 1 is the rough word and 1b is the exact one/);
+  assert.match(p, /top-down or fixed screen in section 1 with fixed 3D angle in 1b is fine/);
+  assert.match(p, /Section 1 empty or "help me pick" never conflicts/);
+  assert.doesNotMatch(p, /Camera in section 1 and the Camera in 1b differ/);
+});
+
+test('feel units: a new 2D tiles game keeps px, px/s and seconds; cells and metres are only for Grid board and 3D space', () => {
+  const p = plain(pi);
+  assert.match(p, /A 2D tiles game \(a new one or an existing one\) keeps the handbook's units from 04 and 08: px, px\/s and seconds/);
+  assert.match(p, /Only a Grid board uses cells and only 3D space uses metres/);
+  assert.doesNotMatch(p, /with its unit: tiles, cells or metres/);
 });
