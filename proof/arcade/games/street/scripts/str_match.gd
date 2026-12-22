@@ -20,6 +20,7 @@ var cpus: Array[FightCpu] = [null, null]
 var stage: StrStage
 var hud: StrHud
 var practice: StrPractice
+var bout: NetMatch                        # only online: plays the rules over a line
 var calm: bool = false
 var over: bool = false
 var steps: int = 0                        # of the picture
@@ -54,6 +55,8 @@ static func make(plan: Dictionary) -> StrMatch:
 	if plan.get("practice", false):
 		rules.intro_steps = 0
 		rules.round_steps = 0
+	rules.rounds_to_win = plan.get("rounds", rules.rounds_to_win)
+	rules.round_steps = plan.get("clock", rules.round_steps)
 	var number: int = plan.get("seed", 1)
 	m.sim = FightSim.new(rules, StrRoster.data(m.ids[0]), StrRoster.data(m.ids[1]), number)
 	for who in 2:
@@ -115,20 +118,26 @@ func step(in_a: int, in_b: int) -> void:
 		bits[1] = practice.dummy(bits[1])
 	for who in 2:
 		_was[who] = sim.fighters[who].state
-	sim.step(bits[0], bits[1])
-	for event in sim.events:
+	var went_on := true
+	if bout != null:                     # my buttons only; every event comes once, also when steps are played again
+		bout.tick(in_a)
+		went_on = bout.net.stepped
+	else:
+		sim.step(bits[0], bits[1])
+	for event in bout.events if bout != null else sim.events:
 		_show(event)
-	_moves()
+	if went_on:
+		_moves()
 	if practice != null:
 		practice.after(bits)
 	hud.step()
-	if sim.phase_id == FightSim.INTRO and sim.phase_t == 8:
+	if went_on and sim.phase_id == FightSim.INTRO and sim.phase_t == 8:
 		hud.say("FINAL ROUND" if sim.round >= 3 else "ROUND %d" % sim.round, "gold", 62, 3)
 		SndBox.play("coin", null, 0.0)
-	if sim.phase_id == FightSim.KO and sim.phase_t == 62:
+	if went_on and sim.phase_id == FightSim.KO and sim.phase_t == 62:
 		_call_winner()
 	_look(false)
-	if sim.phase_id == FightSim.OVER and not over:
+	if not over and (sim.phase_id == FightSim.OVER if bout == null else bout.ended == "over"):
 		over = true
 		ended.emit(sim.winner)
 

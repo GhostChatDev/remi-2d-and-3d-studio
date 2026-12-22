@@ -15,6 +15,7 @@ var me: Dictionary                   # {"name", "pick" (place in the list of fig
 var them: Dictionary = {}            # empty until heard
 var rules: String = "arena_3d"
 var known: Dictionary = NetSetup.known_fighters()
+var print_number: int = 0            # a game with fighters of its own puts its own fingerprint here; 0 = the one of the kit
 var extra: Dictionary = {}           # "rounds", "clock", "intro" for this match, set by the host
 var setup: Dictionary = {}           # filled when the match may begin
 var start_packet: PackedByteArray = []   # the host gives it to NetRollback.prelude
@@ -58,6 +59,10 @@ func tick() -> void:
 	_tick += 1
 
 
+func _print() -> int:
+	return print_number if print_number != 0 else NetSetup.fingerprint()
+
+
 func leave() -> void:
 	for i in 3:
 		line.send(PackedByteArray([BYE]))
@@ -66,7 +71,7 @@ func leave() -> void:
 
 func _say_hello() -> void:
 	var out := PackedByteArray([HELLO, NetSetup.PROTOCOL])
-	out.append_array(var_to_bytes({"print": NetSetup.fingerprint(), "name": me.name, "pick": me.pick, "ready": me.ready, "round": me.round, "rules": rules,
+	out.append_array(var_to_bytes({"print": _print(), "name": me.name, "pick": me.pick, "ready": me.ready, "round": me.round, "rules": rules,
 		"stamp": line.now_ms(), "echo": _echo, "hold": line.now_ms() - _echo_at}))
 	line.send(out)
 
@@ -102,7 +107,7 @@ func read(packet: PackedByteArray) -> void:
 func _read_hello(packet: PackedByteArray) -> void:
 	silent = 0
 	var got: Variant = bytes_to_var(packet.slice(2)) if packet[1] == NetSetup.PROTOCOL else null
-	if packet[1] != NetSetup.PROTOCOL or got is Dictionary and got.get("print") != NetSetup.fingerprint():
+	if packet[1] != NetSetup.PROTOCOL or got is Dictionary and got.get("print") != _print():
 		trouble = "version"
 		return
 	if not got is Dictionary:

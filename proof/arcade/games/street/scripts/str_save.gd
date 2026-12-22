@@ -2,7 +2,7 @@ class_name StrSave
 extends RefCounted
 ## What stays between two evenings: buttons, volumes, options, best times. One JSON file in user://.
 
-const DEFAULTS: Dictionary = {"music": 0.8, "sfx": 0.9, "calm": false, "level": 2, "best": {}, "cleared": {}, "streak": 0, "pads": [{}, {}]}
+const DEFAULTS: Dictionary = {"music": 0.8, "sfx": 0.9, "calm": false, "level": 2, "best": {}, "cleared": {}, "streak": 0, "name": "LAMPLIGHTER", "address": "127.0.0.1", "pads": [{}, {}]}
 
 static var place: String = "user://street.json"      # tests write somewhere else
 

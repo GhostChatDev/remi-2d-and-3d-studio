@@ -70,6 +70,7 @@ static func main() -> StrMenu:
 			{"text": "ARCADE", "do": func() -> void: g.push(StrSelect.make("arcade"))},
 			{"text": "VERSUS: TWO PLAYERS", "do": func() -> void: g.push(StrSelect.make("versus"))},
 			{"text": "VERSUS: COMPUTER", "do": func() -> void: g.push(StrSelect.make("cpu"))},
+			{"text": "VERSUS: ONLINE", "do": func() -> void: g.push(StrOnline.menu())},
 			{"text": "PRACTICE", "do": func() -> void: g.push(StrSelect.make("practice"))},
 			{"text": "HOW TO PLAY", "do": func() -> void: g.push(StrHelp.new())},
 			{"text": "MOVE LISTS", "do": func() -> void: g.push(StrMoves.make("suna"))},
@@ -78,7 +79,7 @@ static func main() -> StrMenu:
 	m.lined_up = true
 	m.line = 15.0
 	m.note = func(at: int) -> String:
-		return ["Beat three rivals and your own shadow, see an ending.", "Two people, one keyboard or two controllers.", "One fight against level 1 to 5.", "Frame data, boxes, button history, a dummy that obeys.",
+		return ["Beat three rivals and your own shadow, see an ending.", "Two people, one keyboard or two controllers.", "One fight against level 1 to 5.", "Someone on another machine, by address.", "Frame data, boxes, button history, a dummy that obeys.",
 			"The rules on four short pages.", "Every move of the four, with arrows.", "Sound, level, less motion, buttons.", "Back to the choice of games."][at]
 	return m
 

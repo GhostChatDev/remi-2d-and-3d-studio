@@ -2,12 +2,14 @@ class_name StrFight
 extends StrPage
 ## A fight as a page: takes the buttons, runs the match, pauses, and says what happens afterwards.
 
-var mode: String = "versus"            # arcade, versus, cpu, practice, demo
+var mode: String = "versus"            # arcade, versus, cpu, online, practice, demo
 var plan: Dictionary = {}
 var match_: StrMatch
 var ladder: StrLadder
+var session: StrSession                # online
 var tally: Array[int] = [0, 0]         # matches won in a row of rematches
 var _after: int = 0
+var _asked: bool = false
 var _winner: int = -1
 
 
@@ -27,9 +29,12 @@ func _begin() -> void:
 		match_.queue_free()
 	plan.calm = game.calm()
 	match_ = StrMatch.make(plan)
+	if session != null:
+		session.begin(match_)
 	match_.show_behind_parent = true
 	add_child(match_)
 	_after = 0
+	_asked = false
 	match_.ended.connect(func(winner: int) -> void:
 		_winner = winner
 		_after = 1)
@@ -59,15 +64,43 @@ func step() -> void:
 		return
 	elif mode == "practice" and game.pad.pressed & StrPad.RESET:
 		match_.practice.reset()
-	var bits := [0, 0] if mode == "demo" else [game.pad.held(0), game.pad.held(1)]
+	_run([0, 0] if mode == "demo" else [game.pad.held(0), game.pad.held(1)])
+
+
+## Online the fight goes on under the pause and under the question what comes next.
+func beneath() -> void:
+	if session != null:
+		_run([0, 0])
+
+
+func _run(bits: Array) -> void:
 	match_.step(bits[0], bits[1])
+	if session != null:
+		session.after_step()
+		if session.gone != "" and not session.told:
+			_other_is_gone()
+			return
 	if _after > 0:
 		_after += 1
-		if _after == 50 and mode != "demo":
+		if _after >= 50 and not _asked and mode != "demo" and (session == null or session.bout.may_leave()):
 			_what_now()
 
 
+## The line is dead, whatever page is open: say why, and only the way out is left.
+func _other_is_gone() -> void:
+	session.told = true
+	while game.top() != self:
+		game.pop()
+	_asked = true
+	game.push(StrOnline.gone(self))
+
+
 func _what_now() -> void:
+	_asked = true
+	if session != null:
+		session.count(_winner)
+		game.push(StrOnline.after(self, _winner))
+		return
 	if ladder != null:
 		ladder.fought(_winner, match_.sim.step_no)
 		return
@@ -86,5 +119,7 @@ func paint() -> void:
 		match_.practice.draw(self)
 	if mode == "demo" and age / 40 % 3 != 2:
 		SprFont.draw(self, "DEMO: PRESS A BUTTON", Vector2(240, 46), StrUi.GOLD, {"align": 0.5, "outline": StrUi.INK})
+	elif session != null:
+		StrOnline.draw_line(self, session)
 	elif mode == "versus" and tally[0] + tally[1] > 0:
 		StrUi.text(self, "%d : %d" % tally, Vector2(240, 34), StrUi.PALE, 0.5)

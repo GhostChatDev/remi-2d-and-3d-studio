@@ -131,7 +131,11 @@ func paint() -> void:
 		setup.draw(self, r.position + Vector2(10, 7), 200)
 		StrUi.foot(self, "←→ CHANGE    ENTER / A: OK    BACKSPACE / B: BACK")
 	else:
-		StrUi.foot(self, "LIGHT BUTTON OR ENTER: OK    HEAVY BUTTON: SECOND COSTUME    BACKSPACE: BACK")
+		StrUi.foot(self, _hint())
+
+
+func _hint() -> String:
+	return "LIGHT BUTTON OR ENTER: OK    HEAVY BUTTON: SECOND COSTUME    BACKSPACE: BACK"
 
 
 func _plate(i: int) -> void:

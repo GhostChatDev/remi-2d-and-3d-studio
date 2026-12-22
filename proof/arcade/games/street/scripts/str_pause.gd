@@ -7,6 +7,10 @@ static func over(f: StrFight) -> StrMenu:
 	var m := StrMenu.make("PAUSE", func(me: StrMenu) -> Array[Dictionary]:
 		var g := me.game
 		var rows: Array[Dictionary] = [{"text": "GO ON", "do": g.pop}]
+		if f.session != null:
+			rows.append({"text": "MOVE LIST", "do": func() -> void: g.push(StrMoves.make(f.match_.ids[f.session.who], true))})
+			rows.append({"text": "GIVE UP AND HANG UP", "do": func() -> void: StrOnline.leave(g, f.session)})
+			return rows
 		if f.match_.practice != null:
 			rows.append_array(f.match_.practice.rows())
 			rows.append({"text": "BACK TO THE MIDDLE", "do": func() -> void:

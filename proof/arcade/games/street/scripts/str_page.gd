@@ -15,6 +15,11 @@ func step() -> void:
 	pass
 
 
+## In every step in which another page lies on top.
+func beneath() -> void:
+	pass
+
+
 ## The page above this one has gone.
 func back_on_top() -> void:
 	pass
