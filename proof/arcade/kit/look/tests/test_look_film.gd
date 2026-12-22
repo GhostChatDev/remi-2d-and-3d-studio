@@ -1,0 +1,87 @@
+extends TestKit
+## Films a drawn swordsman (look_dummy.gd) in a second program that draws (needs xvfb-run): the sound blow must get no complaint,
+## each planted fault its own one and no other. Then the command itself: a clip with sound, and what it says without ffmpeg.
+
+const STAGE: String = "stage=kit/look/tests/look_dummy.gd"
+const WANTED: Dictionary = {"clean": [], "torn": ["torn"], "smear": ["smear_off"], "hidden": ["hidden"], "no_windup": ["no_windup"], "slide": ["feet_slide"], "button": []}
+
+var out: String = ""
+
+
+func run() -> void:
+	var found: Array = []
+	if OS.execute("sh", ["-c", "command -v xvfb-run"], found) != 0:
+		print("NOT CHECKED: no xvfb-run here, so nothing was filmed")
+		check(OS.get_environment("CI") == "", "the build machine must have xvfb-run, or nobody checks the films")
+		return
+	out = ProjectSettings.globalize_path("user://look_test_%d" % OS.get_process_id())
+	OS.set_environment("SKIP_IMPORT", "1")
+	_faults()
+	_command()
+	OS.execute("rm", ["-rf", out])
+
+
+func _film(words: Array) -> Array:
+	var said: Array = []
+	var code := OS.execute("bash", [ProjectSettings.globalize_path("res://kit/look/film.sh")] + words + ["out=" + out], said, true)
+	return [code, said[0]]
+
+
+func _facts(name: String) -> Dictionary:
+	var f: Variant = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/facts.json" % [out, name]))
+	return f if f is Dictionary else {}
+
+
+func _faults() -> void:
+	var told := _film(WANTED.keys() + [STAGE, "press=ui_accept:3-2", "movie=0"])
+	check(told[0] == 0, "all moves are filmed")
+	for move: String in WANTED:
+		var f := _facts("look_dummy_" + move)
+		check(not f.is_empty(), "%s: there are facts" % move)
+		if f.is_empty():
+			print(told[1])
+			continue
+		var ids: Array = f.faults.map(func(x: Dictionary) -> String: return x.id)
+		check(ids == WANTED[move], "%s: complaints %s, wanted %s" % [move, ids, WANTED[move]])
+	var clean := _facts("look_dummy_clean")
+	check(clean.steps_of == {"startup": 8.0, "active": 4.0, "recovery": 14.0, "frozen": 5.0}, "the steps of each phase are counted: %s" % clean.steps_of)
+	check(clean.contact.step == 11.0 and clean.contact.held_steps == 6.0, "the hit is seen in step 11 and stands 6 steps: %s" % clean.contact)
+	check(clean.sounds.at_hit == 2.0, "two sounds at the hit: %s" % clean.sounds)
+	check(_facts("look_dummy_button").steps_of == clean.steps_of, "a move started with a pressed button is the same blow")
+	near(_facts("look_dummy_smear").smear.beside_px, 20.0, 4.0, "how far the smear floats beside the blade, px")
+	near(_facts("look_dummy_slide").feet.slide_px, 27.0, 2.0, "how far the feet slide, px")
+	check(_facts("look_dummy_torn").torn[0].gap_px > 5.0, "how far the blade is torn off: %s px" % _facts("look_dummy_torn").torn[0].gap_px)
+	check(_facts("look_dummy_hidden").hidden.by_effects > 0.6, "how much the light hides: %s" % _facts("look_dummy_hidden").hidden.by_effects)
+	for file: String in ["film.png", "shape.png", "path.png"]:
+		var i := Image.load_from_file("%s/look_dummy_clean/%s" % [out, file])
+		check(i != null and i.get_width() > 600 and _colours(i) > 8, "%s is a picture with something in it" % file)
+	told = _film(["pair", "look_dummy_clean", "look_dummy_smear"])
+	check(told[0] == 0 and FileAccess.file_exists(out + "/look_dummy_clean/pair.png"), "two films are laid one above the other")
+	check("none -> smear_off" in told[1], "... and it says what became better or worse")
+
+
+func _colours(i: Image) -> int:
+	var seen := {}
+	for y in range(0, i.get_height(), 5):
+		for x in range(0, i.get_width(), 5):
+			seen[i.get_pixel(x, y)] = true
+	return seen.size()
+
+
+func _command() -> void:
+	var told := _film(["nothing_like_this", STAGE])
+	check(told[0] != 0 and "clean torn smear" in told[1], "an unknown move is refused, and the known ones are named")
+	OS.set_environment("FFMPEG", "no_such_program")
+	told = _film(["clean", STAGE])
+	check(told[0] == 0 and FileAccess.file_exists(out + "/movie.avi") and "no ffmpeg here" in told[1], "without ffmpeg the movie stays, and it says so")
+	check("look_dummy_clean (before) above" in told[1], "the second film of a move is laid below the first one")
+	OS.unset_environment("FFMPEG")
+	if OS.execute("sh", ["-c", "command -v ffmpeg ffprobe"]) != 0:
+		print("NOT CHECKED: no ffmpeg here, so no clip.mp4 was made")
+		return
+	told = _film(["clean", STAGE])
+	var streams: Array = []
+	OS.execute("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,duration", "-of", "csv=p=0", out + "/look_dummy_clean/clip.mp4"], streams)
+	check("video" in streams[0] and "audio" in streams[0], "clip.mp4 has a picture and a sound track: %s" % streams[0].strip_edges().replace("\n", " "))
+	check(float(streams[0].get_slice("video,", 1)) > 4.0, "it is shown in real time and slowly")
+	check(not FileAccess.file_exists(out + "/movie.avi"), "the big movie is thrown away")
