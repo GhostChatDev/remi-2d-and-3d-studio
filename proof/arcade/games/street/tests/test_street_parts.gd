@@ -9,6 +9,8 @@ func run() -> void:
 	_pad()
 	_saved()
 	_stages()
+	_people()
+	_words()
 	_story()
 	await _practice()
 
@@ -103,6 +105,68 @@ func _stages() -> void:
 			var wide: int = (load(StrStage.file(id, i)) as Texture2D).get_width()
 			ok = ok and wide >= 480 + 2 * StrStage.RANGE * float(entry[1])
 		check(ok, "%s: layers from far to near, wide enough for every place of the camera" % id)
+
+
+## The people who look on are smaller than the fighters and duller than any of them, on every stage.
+func _people() -> void:
+	var fighters := 9.0
+	for id in StrRoster.IDS:
+		fighters = minf(fighters, _loud(StrArt.sheet(id)))
+	var small := StrArt.sheet("juno").region("guard_idle", "loop", 0.0).size.y * 0.8
+	for stage in StrStage.ids():
+		var source: String = (StrStage.PAINTERS[stage] as GDScript).source_code
+		var most := 0.0
+		var high := 0.0
+		var here := {}
+		for file in DirAccess.get_files_at("res://games/street/art/"):
+			var who := file.trim_prefix("crowd_").trim_suffix(".json")
+			if file.begins_with("crowd_") and file.ends_with(".json") and source.contains('"%s"' % who):
+				var sheet := StrStage.people(who, stage)
+				here[who] = true
+				most = maxf(most, _loud(sheet))
+				if who != "bruno_kaz":                          # a giant
+					high = maxf(high, sheet.region("idle", "loop", 0.0).size.y)
+		check(here.size() >= 5 and most < fighters * 0.6 and high <= small, "%s: %d onlookers, colours %.2f against %.2f of the fighters, at most %d px tall (%d allowed)" % [stage, here.size(), most, fighters, high, small])
+
+
+## How loud a sheet is: how far its colours spread around their mean, 0..1.
+func _loud(sheet: SprSheet) -> float:
+	var image := sheet.texture.get_image()
+	var all: Array[Color] = []
+	var sum := Color(0, 0, 0)
+	for y in range(0, mini(image.get_height(), 400), 3):
+		for x in range(0, mini(image.get_width(), 500), 3):
+			var c := image.get_pixel(x, y)
+			if c.a > 0.5:
+				all.append(c)
+				sum += c
+	sum /= all.size()
+	var away := 0.0
+	for c in all:
+		away += Vector3(c.r - sum.r, c.g - sum.g, c.b - sum.b).length()
+	return away / all.size()
+
+
+## Sentences are written like sentences; only titles, labels and buttons stand in capitals.
+func _words() -> void:
+	var told: Array[String] = []
+	var story := StrLadder.story()
+	for id in StrRoster.IDS:
+		told.append_array(story.intro[id])
+		told.append_array(story.ending[id])
+		for r: Dictionary in story.ladder[id]:
+			for line: Array in r.say:
+				told.append(line[1])
+	for page: Array in StrHelp.PAGES:
+		for row: Array in page[1]:
+			told.append(row[1])
+	var main := StrMenu.main()
+	for i in 8:
+		told.append(main.note.call(i))
+	main.free()
+	var loud := RegEx.create_from_string("[A-Z]{2,}[ ,.!?']+[A-Z]{2,}")
+	var wrong := told.filter(func(t: String) -> bool: return loud.search(t) != null or not t.right(1) in [".", "!", "?", '"'])
+	check(told.size() > 80 and wrong.is_empty(), "%d sentences in normal writing %s" % [told.size(), wrong])
 
 
 func _story() -> void:

@@ -108,14 +108,37 @@ func light(at: Vector2, r: float, color: Color, strength: float) -> void:
 
 
 const CROWD: String = "res://games/street/art/crowd_"
+static var _crowd: Dictionary = {}
+
+
+## The people of a stage stand in its air: every colour is pulled toward HAZE, so the fighters are never lost among them.
+static func people(who: String, which: String) -> SprSheet:
+	var key := which + " " + who
+	if not _crowd.has(key):
+		var plain := SprSheet.open(CROWD + who)
+		if not plain.problems.is_empty():
+			return plain
+		var image := plain.texture.get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		var air := Image.create_empty(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8)
+		air.fill(PAINTERS[which].HAZE)
+		image.blend_rect_mask(air, image.duplicate(), Rect2i(Vector2i.ZERO, image.get_size()), Vector2i.ZERO)
+		var sheet := SprSheet.new()
+		sheet.clips = plain.clips
+		sheet.height_px = plain.height_px
+		sheet.texture = ImageTexture.create_from_image(image)
+		_crowd[key] = sheet
+	return _crowd[key]
+
 
 ## A person of the crowd: bobs while nothing happens, jumps and waves when it gets hot.
-func person(who: String, feet: Vector2, offset: int, flip: bool, tint: Color) -> void:
-	var sheet := SprSheet.open(CROWD + who)
+func person(who: String, feet: Vector2, offset: int, flip: bool) -> void:
+	var sheet := people(who, id)
 	if not sheet.problems.is_empty():
 		return
 	var cheers := heat > 0.25 + 0.5 * absf(sin(offset * 1.7))
 	var clip := "win" if cheers else "talk" if offset % 3 == 0 else "idle"
 	var speed := 34.0 if cheers else 96.0
 	var hop := -absf(sin((step + offset * 7) * 0.16)) * 5.0 * heat if cheers and not calm else 0.0
-	sheet.draw(self, clip, "loop", fmod((step + offset * 13) / speed, 1.0), feet + Vector2(0, roundf(hop)), flip, tint)
+	draw_rect(Rect2(feet + Vector2(-11, -1), Vector2(22, 2)), Color(0.05, 0.02, 0.08, 0.35))
+	sheet.draw(self, clip, "loop", fmod((step + offset * 13) / speed, 1.0), feet + Vector2(0, roundf(hop)), flip)

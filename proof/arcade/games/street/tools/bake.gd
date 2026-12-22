@@ -8,7 +8,7 @@ const STUNS: Dictionary = {"hit_high": 7, "hit_mid": 7, "hit_low": 7, "hit_crouc
 const STEPS: Dictionary = {"dash": [3, 3, 3], "backdash": [3, 3, 3], "jump": [4, 7, 0], "land": [0, 0, 4], "get_up": [5, 5, 4]}
 const JOB: Dictionary = {"height_px": 110, "body_m": 1.8, "colours": 32, "steps": 4, "cast": 3, "speck": 20, "width": 2048, "views": {"": [30.0, 5.0]}}
 const FACE: Dictionary = {"height_px": 330, "body_m": 1.8, "colours": 32, "steps": 4, "cast": 6, "speck": 60, "small_pixels": 3, "reach": 0.8, "views": {"": [48.0, 2.0]}}
-const CROWD: Dictionary = {"height_px": 86, "body_m": 1.8, "steps": 3, "cast": 2, "speck": 14, "width": 512, "views": {"": [58.0, 4.0]}, "clips": {"idle": {"loop": 6}, "talk": {"loop": 8}, "win": {"loop": 6}}}
+const CROWD: Dictionary = {"height_px": 74, "body_m": 1.8, "steps": 3, "cast": 2, "speck": 14, "width": 512, "views": {"": [58.0, 4.0]}, "clips": {"idle": {"loop": 6}, "talk": {"loop": 8}, "win": {"loop": 6}}}
 const FACE_SIZE: Vector2i = Vector2i(170, 150)
 
 

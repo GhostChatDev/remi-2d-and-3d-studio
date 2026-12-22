@@ -2,6 +2,7 @@ extends RefCounted
 ## The night market of Lantern Row: roofs under a moon, shuttered houses, stalls with warm lamps, wet cobbles.
 
 const TITLE: String = "THE NIGHT MARKET"
+const HAZE := Color(0.06, 0.04, 0.16, 0.64)      # the violet night, over the people who look on
 const LAYERS: Array = [["sky", 0.04], ["far", 0.18], ["mid", 0.42], ["near", 0.70], ["floor", 1.0]]
 ##                          0 line 1..4 night            5..7 violet walls    8..11 lamp light           12,13 wood    14 green 15 red
 const COLORS: String = "0d0a1c 171433 25245a 3d4488 7f93c8 2f1c46 4c2c62 744580 a8442e e87a2c ffb84a fff0b4 4a2a2c 86502e 2f6a62 c23a48"
@@ -260,9 +261,8 @@ static func live(s: StrStage, layer: String, at: Vector2) -> void:
 				s.draw_rect(Rect2(p + Vector2(-3, -2), Vector2(7, 1)), Color("4a2a2c"))
 				s.draw_rect(Rect2(p + Vector2(-3, 11), Vector2(7, 1)), Color("4a2a2c"))
 		"near":
-			var tint := Color(0.46, 0.42, 0.64)
 			for p: Array in [["ren_hale", 158, 1, false], ["mara_sol", 226, 4, false], ["oda_ferrin", 250, 3, true], ["tobias_reed", 414, 6, false], ["greta_stahl", 446, 9, true], ["pip_arlo", 512, 2, true], ["ren_hale", 668, 5, true], ["mara_sol", 6, 8, false]]:
-				s.person(p[0], at + Vector2(p[1], 238), p[2], p[3], tint)
+				s.person(p[0], at + Vector2(p[1], 238), p[2], p[3])
 			for i in 7:                                     # steam from the pots
 				var t := fmod(s.step * 0.008 + i / 7.0, 1.0)
 				s.draw_circle((at + Vector2(330 + sin(t * 6.0 + i * 2.0) * 6.0, 200 - t * 60.0)).floor(), 2.0 + t * 7.0, Color(0.95, 0.85, 0.85, 0.20 * (1.0 - t)))

@@ -2,6 +2,7 @@ extends RefCounted
 ## Oxley's quarry in the white light of noon: steps cut into a mountain, a crane that swings its block, dust and birds.
 
 const TITLE: String = "OXLEY'S QUARRY"
+const HAZE := Color(0.70, 0.50, 0.42, 0.62)      # stone dust in the sun, over the people who look on
 const LAYERS: Array = [["sky", 0.04], ["far", 0.16], ["mid", 0.40], ["near", 0.70], ["floor", 1.0]]
 ##                       0 line 1..4 sky                 5..9 stone from shade to light       10,11 far hills  12,13 wood  14 green 15 red
 const COLORS: String = "2a1a2e 3f8fc8 74bfe0 b4e2ec f2f6e4 5c3f4e 8e5c56 c08a68 e4b98a fbe3b8 7f9fc0 a9c4d2 5e3a34 9a6240 6f8a4c c8482f"
@@ -203,9 +204,8 @@ static func live(s: StrStage, layer: String, at: Vector2) -> void:
 				var t := fmod(s.step * 0.006 + i * 0.37, 1.0)
 				s.draw_circle((at + Vector2(140 + i * 190, 150 + t * 60)).floor(), 2.0 + t * 8.0, Color(0.98, 0.89, 0.72, 0.4 * (1.0 - t)))
 		"near":
-			var tint := Color(0.80, 0.70, 0.70)
-			for p: Array in [["greta_stahl", 152, 1, false], ["tobias_reed", 178, 6, false], ["bruno_kaz", 238, 4, false], ["pip_arlo", 288, 3, true], ["ren_hale", 384, 2, true], ["bruno_kaz", 506, 7, true], ["oda_ferrin", 540, 5, true]]:
-				s.person(p[0], at + Vector2(p[1], 238), p[2], p[3], tint)
+			for p: Array in [["greta_stahl", 152, 1, false], ["tobias_reed", 178, 6, false], ["bruno_kaz", 238, 4, false], ["pip_arlo", 288, 3, true], ["ren_hale", 384, 2, true], ["isolde_vane", 506, 7, true], ["oda_ferrin", 540, 5, true]]:
+				s.person(p[0], at + Vector2(p[1], 238), p[2], p[3])
 		"floor":
 			for i in 9:                                     # dust in the light
 				var t := fmod(s.step * 0.0022 + i * 0.31, 1.0)

@@ -2,6 +2,7 @@ extends RefCounted
 ## Kolar's glassworks at midnight: a furnace that breathes, shelves of coloured glass, rain on the tall windows.
 
 const TITLE: String = "KOLAR GLASSWORKS"
+const HAZE := Color(0.06, 0.10, 0.15, 0.62)      # the dark of the hall, over the people who look on
 const LAYERS: Array = [["sky", 0.10], ["mid", 0.42], ["near", 0.70], ["floor", 1.0]]
 ##                       0 line 1..4 cold blue-green           5..8 brick          9..12 fire             13 iron 14 violet glass 15 green glass
 const COLORS: String = "0a0c18 10202e 1b3a48 347080 86c8c4 2e1420 52202c 843a36 b4603c 8a1e2a e4502a ff9c3a fff0a8 3a3a50 8a5ac8 4ac880"
@@ -243,8 +244,7 @@ static func live(s: StrStage, layer: String, at: Vector2) -> void:
 				var spark := p + Vector2(sin(t * 7.0 + i * 2.0) * (14.0 + 30.0 * t) + (i - 7) * 2.0, 10 - t * 150)
 				s.draw_rect(Rect2(spark.floor(), Vector2(1 + i % 2, 1 + i % 2)), Color("fff0a8") if t < 0.4 else Color("e4502a"))
 		"near":
-			var tint := Color(0.50, 0.40, 0.50)
 			for q: Array in [["isolde_vane", 158, 1, false], ["oda_ferrin", 200, 6, false], ["tobias_reed", 270, 4, false], ["greta_stahl", 404, 3, true], ["bruno_kaz", 500, 7, true], ["pip_arlo", 652, 2, true], ["mara_sol", 10, 9, false]]:
-				s.person(q[0], at + Vector2(q[1], 238), q[2], q[3], tint)
+				s.person(q[0], at + Vector2(q[1], 238), q[2], q[3])
 			for hook: int in [177, 471]:
 				s.light(at + Vector2(hook, 60), 16.0, Color("86c8c4"), 0.10)

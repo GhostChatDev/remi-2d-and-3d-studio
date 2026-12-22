@@ -55,8 +55,8 @@ func paint() -> void:
 		StrUi.text(self, note.call(list.at), Vector2(240, minf(box.end.y + 18, 242)), StrUi.DIM, 0.5)
 	if not game.pad.waiting.is_empty():
 		StrUi.panel(self, Rect2(110, 116, 260, 38), Color("#5a2040"), StrUi.GOLD)
-		StrUi.text(self, "PRESS A NEW KEY OR PAD BUTTON", Vector2(240, 124), StrUi.PALE, 0.5)
-		StrUi.text(self, "FOR %s OF PLAYER %d" % [StrPad.NAMES[game.pad.waiting[1]], game.pad.waiting[0] + 1], Vector2(240, 138), StrUi.GOLD, 0.5)
+		StrUi.text(self, "Press a new key or pad button", Vector2(240, 124), StrUi.PALE, 0.5)
+		StrUi.text(self, "for %s of player %d" % [StrPad.NAMES[game.pad.waiting[1]], game.pad.waiting[0] + 1], Vector2(240, 138), StrUi.GOLD, 0.5)
 	else:
 		StrUi.foot(self, "↑↓ CHOOSE    ENTER / A: OK    BACKSPACE / B: BACK" if can_leave else "↑↓ CHOOSE    ENTER / A: OK")
 
@@ -78,8 +78,8 @@ static func main() -> StrMenu:
 	m.lined_up = true
 	m.line = 15.0
 	m.note = func(at: int) -> String:
-		return ["BEAT THREE RIVALS AND YOUR OWN SHADOW, SEE AN ENDING", "TWO PEOPLE, ONE KEYBOARD OR TWO CONTROLLERS", "ONE FIGHT AGAINST LEVEL 1 TO 5", "FRAME DATA, BOXES, BUTTON HISTORY, A DUMMY THAT OBEYS",
-			"THE RULES ON FOUR SHORT PAGES", "EVERY MOVE OF THE FOUR, WITH ARROWS", "SOUND, LEVEL, LESS MOTION, BUTTONS", "BACK TO THE CHOICE OF GAMES"][at]
+		return ["Beat three rivals and your own shadow, see an ending.", "Two people, one keyboard or two controllers.", "One fight against level 1 to 5.", "Frame data, boxes, button history, a dummy that obeys.",
+			"The rules on four short pages.", "Every move of the four, with arrows.", "Sound, level, less motion, buttons.", "Back to the choice of games."][at]
 	return m
 
 

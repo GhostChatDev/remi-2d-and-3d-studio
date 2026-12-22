@@ -52,7 +52,7 @@ func paint() -> void:
 			draw_rect(Rect2(b.position.x - half, b.position.y + row, half * 2, 1), Color(0.03, 0.01, 0.08, 0.0))
 	draw_rect(Rect2(0, 0, 480, 92), Color(StrUi.INK, 0.45))
 	logo(self, Vector2(240, 22), age)
-	StrUi.text(self, "FOUR RIVALS. ONE LAST LIGHT.", Vector2(240, 74), StrUi.PALE, 0.5)
+	StrUi.text(self, "Four rivals. One last light.", Vector2(240, 74), StrUi.PALE, 0.5)
 	if age / 32 % 3 != 2:
 		SprFont.draw(self, "PRESS ENTER OR START", Vector2(240, 250), StrUi.GOLD, {"align": 0.5, "outline": StrUi.INK})
 
