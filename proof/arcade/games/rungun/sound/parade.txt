@@ -1,0 +1,24 @@
+# The parade of the freed band, F major, a march with a wink.
+title Brass and Boots
+bpm 126
+echo 0.5 0.15
+
+A p1 @brass v14 o5 l8 | c4 <a f a4> c4 | f4. e d4 c4 | <b-4 g e g4 b-4 | a4. b- a4 f4> |
+A p2 @stab v13 o4 l8 | [r {fa>c<}]4 | [r {fa>c<}]4 | [r {egb-}]4 | [r {fa>c<}]4 |
+A w @tuba o2 l4 | f >c< f >c< | f >c< a >c< | c g e g | f >c< f f8 g8 |
+A n l8 | [h h h o]2 | [h h h o]2 | [h h h o]2 | [h h h o]2 |
+A d l16 | [k8 s8 s8 s s]2 | [k8 s8 s8 s s]2 | [k8 s8 s8 s s]2 | k8 s8 s8 s s k8 s s s s s s |
+
+B p1 @brass v14 o5 l8 | d4 <b- g b-4> d4 | c4 <a f a4> c4 | <g4 g a b-4 >d4 | c2 r c <b- a> |
+B p2 @stab v13 o4 l8 | [r {gb->d<}]4 | [r {fa>c<}]4 | [r {gb->d<}]4 | [r {egb-}]4 |
+B w @tuba o2 l4 | g >d< g >d< | f >c< f >c< | g >d< g g | c c8 d8 e e8 c8 |
+B n l8 | [h h h o]2 | [h h h o]2 | [h h h o]2 | y4 h h [h16]8 |
+B d l16 | [k8 s8 s8 s s]2 | [k8 s8 s8 s s]2 | [k8 s8 s8 s s]2 | k8 s8 k8 s8 [s]8 |
+
+C p1 @brass v14 o5 l8 | f4. g a4 f4 | e4. f g4 e4 | d4 d c <b-4 >d4 | c4 <a4 f2> |
+C p2 @stab v13 o4 l8 | [r {fa>c<}]4 | [r {egb-}]4 | [r {gb->d<}]4 | r {egb-} r {egb-} {fa>c<}4 r4 |
+C w @tuba o2 l4 | f >c< a >c< | c g e g | g b- >d< b- | c c f f |
+C n l8 | [h h h o]2 | [h h h o]2 | [h h h o]2 | h h h h y2 |
+C d l16 | [k8 s8 s8 s s]2 | [k8 s8 s8 s s]2 | [k8 s8 s8 s s]2 | k8 s8 s8 s s k8 k8 k4 |
+
+play A B A C

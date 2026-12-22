@@ -126,4 +126,7 @@ func _room_of(body: ActBody) -> int:
 func _show() -> void:
 	position = corner + (ActJuice.current.offset if ActJuice.current != null else Vector2i.ZERO)
 	if is_inside_tree():
+		# A camera made in the same step in which the last one was freed can be passed over by the engine: nobody is the camera then.
+		if enabled and get_viewport().get_camera_2d() == null:
+			make_current()
 		force_update_scroll()

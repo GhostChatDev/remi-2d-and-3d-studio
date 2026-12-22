@@ -19,6 +19,7 @@ func _body(at: Vector2, size: Vector2i = Vector2i(12, 24)) -> ActBody:
 func run() -> void:
 	await frames(2)
 	await _test_camera()
+	await _test_swapped()
 
 
 func _test_camera() -> void:
@@ -101,3 +102,37 @@ func _test_calm(juice: ActJuice) -> void:
 	check(juice.offset == Vector2i.ZERO and juice.veil == 0.0, "switched on in the middle of it, the picture is still at once")
 	juice.sparks.clear()
 	ActJuice.calm = false
+
+
+## Swaps a level (here only its camera) in the middle of a step, the way a game goes to its next part. The new camera often
+## gets the place in memory of the old one, and the engine then passes over it when it asks who is the camera now.
+class Swapper extends Node:
+	var cam: ActCamera
+
+	func _swap() -> void:
+		cam.free()
+		cam = ActCamera.new()
+		add_child(cam)
+
+	func _physics_process(_delta: float) -> void:
+		get_tree().call_group("swap", "_swap")
+
+
+func _test_swapped() -> void:
+	for c in root.find_children("*", "ActCamera", true, false):
+		c.free()
+	var s := Swapper.new()
+	s.cam = ActCamera.new()
+	s.add_child(s.cam)
+	s.add_to_group("swap")
+	root.add_child(s)
+	var lost := 0
+	for i in 60:
+		await physics_frame
+		s.set_physics_process(false)
+		await physics_frame
+		await physics_frame
+		lost += int(root.get_camera_2d() != s.cam)
+		s.set_physics_process(true)
+	s.free()
+	check(lost == 0, "a new level always shows through its own camera (lost %d of 60 times)" % lost)

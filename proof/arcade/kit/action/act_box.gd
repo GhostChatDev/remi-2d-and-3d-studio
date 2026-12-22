@@ -51,7 +51,7 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Hits everyone of another team inside r who is not yet in `done` (one attack hits one target once; keep `done` for the whole attack).
-## Stops the time and makes the sparks. Returns [{"box": ActBox, "result": String}].
+## Stops the time and makes the sparks, unless the hit says "quiet" (small shots by the hundred). Returns [{"box": ActBox, "result": String}].
 static func strike(from_team: int, r: Rect2i, hit: Dictionary, done: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not r.has_area():
@@ -72,6 +72,8 @@ static func strike(from_team: int, r: Rect2i, hit: Dictionary, done: Dictionary)
 
 
 static func _feel(hit: Dictionary, result: String, at: Vector2) -> void:
+	if hit.get("quiet", false):
+		return
 	var dir := Vector2(hit.get("dir", 1), -0.4)
 	match result:
 		"hit":

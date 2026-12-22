@@ -283,13 +283,13 @@ func _helpless() -> void:
 func take(hit: Dictionary) -> String:
 	if st == "dead" or (st in ["dash", "roll", "backdash"] and t >= feel.dash_safe.x and t < feel.dash_safe.y and hit.get("kind", "") != "spikes"):
 		return "miss"
-	var from: Node = hit.get("from")
+	var from: Variant = hit.get("from")       # may be gone already: a shot outlives who fired it
 	if st == "parry" and t < feel.parry and not hit.get("pierces_guard", false):
 		go("stand")
 		hurt.safe = 12
 		if is_instance_valid(from) and from.has_method("stagger") and hit.get("kind") != "shot":
 			from.call("stagger")
-		parried.emit(from)
+		parried.emit(from if is_instance_valid(from) else null)
 		return "parry"
 	var damage: int = hit.get("damage", 1)
 	if not god:
