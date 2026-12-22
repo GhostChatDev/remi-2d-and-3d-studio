@@ -211,7 +211,7 @@ func _open(which: String, keep: bool = false) -> void:
 			rows.append_array([{"id": "ladder", "text": "The Long Night", "hint": "Five fights up to the last lantern, with a story for each of the four."},
 				{"id": "cpu", "text": "Single fight", "hint": "Against the computer, on five levels."},
 				{"id": "versus", "text": "Two players", "hint": "One keyboard, or a pad each."},
-				{"id": "online", "text": "Play online", "hint": "Two machines, one address."},
+				{"id": "online", "text": "Play online", "hint": "Not in a browser: it needs a direct line." if ArnMeet.in_browser else "Two machines, one address."},
 				{"id": "practice", "text": "Practice", "hint": "A dummy that does as it is told, and all the numbers."},
 				{"id": "how", "text": "How to play"}, {"id": "options", "text": "Options"}, {"id": "leave", "text": "Back to the arcade"}] as Array[Dictionary])
 			if rows[0].id != "lesson":                 # once learned, it moves down to the practice room

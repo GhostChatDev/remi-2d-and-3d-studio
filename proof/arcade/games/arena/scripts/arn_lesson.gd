@@ -216,7 +216,7 @@ func _draw() -> void:
 	for i in STEPS.size():
 		draw_circle(Vector2(r.end.x - 22 - (STEPS.size() - 1 - i) * 20, r.position.y + 20), 6.0, ArnStyle.GOOD if i < at or i == at and cheer > 0 else (ArnStyle.LAMP if i == at else Color("#3a3542")))
 	ArnStyle.command(self, Vector2(r.end.x - 200, r.position.y + 54), s.cmd, 26)
-	ArnStyle.text(self, Vector2(r.end.x - 200, r.position.y + 88), keys_of(s.cmd), 17, ArnStyle.SOFT)
+	ArnStyle.text(self, Vector2(r.end.x - 200, r.position.y + 88), keys_of(s.cmd), 17 if keys_of(s.cmd).length() < 22 else 12, ArnStyle.SOFT)
 	if s.times > 1:
 		for i in s.times:
 			ArnStyle.lantern(self, Vector2(r.end.x - 26 - i * 26, r.position.y + 80), 9.0, ArnStyle.LAMP if i < done else Color("#3a3542"), 1.0 if i < done else 0.0)
@@ -224,7 +224,11 @@ func _draw() -> void:
 		ArnStyle.text(self, Vector2(size.x * 0.5, size.y - 66), note, 20, ArnStyle.HOT.lightened(0.35), 0, true, 7)
 	if _cue > 0:
 		ArnStyle.text(self, Vector2(size.x * 0.5, size.y - 102), "He comes!", 30, Color(ArnStyle.LAMP, 0.5 + 0.5 * absf(sin(_t * 0.3))), 0, true, 9)
-	ArnStyle.text(self, Vector2(size.x * 0.5, size.y - 14), "Esc: leave out a step, or stop", 16, ArnStyle.SOFT, 0, false, 5)
+	ArnStyle.text(self, Vector2(size.x * 0.5, size.y - 14), way_out(), 16, ArnStyle.SOFT, 0, false, 5)
+
+
+static func way_out() -> String:
+	return "The pause button, top right: leave out a step, or stop" if ArnPad.thumbs() else "Esc: leave out a step, or stop"
 
 
 ## "U + J" for a command, as the keys are set now.
@@ -234,11 +238,11 @@ static func keys_of(cmd: String) -> String:
 		var now: PackedStringArray = []
 		for word in part.split("+"):
 			if FightInput.NAMES.has(word):
-				now.append(ArnPad.label(ArnPad.binding(0, ["lp", "rp", "lk", "rk", "lamp", "super"][FightInput.NAMES.keys().find(word)])))
+				now.append(ArnPad.word_for(["lp", "rp", "lk", "rk", "lamp", "super"][FightInput.NAMES.keys().find(word)]))
 				continue
 			var d: int = word.to_int()
 			for way: Array in [["up", d >= 7], ["down", d <= 3], ["left", d % 3 == 1], ["right", d % 3 == 0]]:
 				if way[1]:
-					now.append(ArnPad.label(ArnPad.binding(0, way[0])))
+					now.append(ArnPad.word_for(way[0]))
 		out.append(" + ".join(now))
 	return ",  ".join(out)

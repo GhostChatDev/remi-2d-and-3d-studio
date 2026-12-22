@@ -6,6 +6,10 @@ extends RefCounted
 const LISTS: Array[String] = ["online", "wait"]
 const LONGEST: Dictionary = {"name": 12, "address": 40}
 
+const NO_LINE: String = "A web page cannot open a direct line to another machine. To play online, take the version for Windows, macOS or Linux. Everything else works here."
+
+static var in_browser: bool = OS.has_feature("web")      ## a browser has no UDP
+
 var main: ArnMain
 var net: ArnOnline
 var typing: String = ""               ## the word that is being written: name, address, "" none
@@ -26,6 +30,8 @@ func rows(which: String) -> Array[Dictionary]:
 		var hosting: bool = net != null and net.side == 0
 		main.menu.foot = ("Tell the other one this address:   %s\nIn the same house that is enough. From outside, the router has to let port %d (UDP) in." % [ArnOnline.own_address(), ArnOnline.port]) if hosting else "Calling %s" % d.address
 		return [{"id": "stop", "text": "Stop waiting" if hosting else "Stop calling"}]
+	if in_browser:
+		return [{"id": "done", "text": "Back", "hint": NO_LINE}]
 	main.menu.foot = note
 	return [{"id": "host", "text": "Wait for a guest", "hint": note if note != "" else "This machine opens the fight. It stands at the left."},
 		{"id": "join", "text": "Visit a host", "off": d.address == "" and typing != "address", "hint": note if note != "" else "Calls the address below."},
@@ -45,6 +51,8 @@ func head(which: String) -> String:
 
 func choose(id: String) -> void:
 	note = ""
+	if in_browser and id != "done":
+		return
 	match id:
 		"host":
 			_close()                                    # the door may still be held by the last visit
