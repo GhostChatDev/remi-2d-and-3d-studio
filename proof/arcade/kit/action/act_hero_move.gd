@@ -12,7 +12,7 @@ signal fell_out                  # below the map
 
 const LAND_STEPS: int = 5        # the picture bends its knees that long
 const WALL_LET_GO: int = 5       # steps the stick may leave the wall before the hero does
-const LEDGE_REACH: int = 5       # px between the hands and the edge
+const LEDGE_REACH: int = 5       # px between the hands and the edge, at least; a fifth of a taller body
 const LEDGE_REST: int = 14       # steps before it holds an edge again after letting go
 
 var feel: ActFeel = ActFeel.preset("blade"): set = set_feel
@@ -281,7 +281,7 @@ func _land(down: float) -> void:
 	lock = 0
 	land_t = LAND_STEPS
 	go("stand")
-	if down > 2.5:
+	if down > 2.5 * feel.tall():
 		ActJuice.dust(position, -1.0)
 		ActJuice.dust(position, 1.0)
 	landed.emit(down)
@@ -346,7 +346,7 @@ func _dash() -> void:
 
 
 func _try_ladder() -> void:
-	if feel.ladder_speed <= 0.0 or stick.y == 0 or not can("ladder") or _aim_only() or (st == "air" and vel.y < -1.0):
+	if feel.ladder_speed <= 0.0 or stick.y == 0 or not can("ladder") or _aim_only() or (st == "air" and vel.y < -feel.tall()):
 		return
 	var b := box()
 	var slim := Rect2i(int(position.x) - 2, b.position.y, 4, b.size.y)
@@ -379,7 +379,7 @@ func _try_ledge(side: int) -> bool:
 		return false
 	var b := box()
 	var x := b.end.x if side > 0 else b.position.x - 1
-	for y in range(b.position.y - 1, b.position.y + LEDGE_REACH):
+	for y in range(b.position.y - 1, b.position.y + maxi(LEDGE_REACH, size.y / 5)):
 		var on_top := Rect2i(x if side > 0 else x - size.x + 1, y - size.y, size.x, size.y)
 		if ActWorld.solid(Rect2i(x, y, 1, 1)) and not ActWorld.solid(Rect2i(x, y - 1, 1, 1)) and not ActWorld.solid(on_top):
 			_ledge = Vector2i(on_top.position.x + size.x / 2, y)

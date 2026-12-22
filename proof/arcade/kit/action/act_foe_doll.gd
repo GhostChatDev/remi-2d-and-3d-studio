@@ -5,8 +5,10 @@ extends RefCounted
 
 static func draw(f: ActFoe) -> void:
 	var s := f.state()
-	var w := float(f.size.x)
-	var h := float(f.size.y)
+	var w := f.size.x / f.tall               # drawn as a small one and shown as tall as it is
+	var h := f.size.y / f.tall
+	var big := Transform2D().scaled(Vector2.ONE * f.tall)
+	f.draw_set_transform_matrix(big)
 	var dir := float(f.facing)
 	var body: Color = f.data.colour
 	if s.flash or (f.st == "warn" and f.t / 3 % 2 == 0):
@@ -23,8 +25,7 @@ static func draw(f: ActFoe) -> void:
 	var wide := w / squash
 	var lean := 0.0
 	if f.st in ["fly", "dead"]:
-		f.draw_set_transform(Vector2(0, -h * 0.5), f.t * 0.25 * -dir, Vector2.ONE)
-		f.draw_set_transform_matrix(Transform2D(f.t * 0.25 * -dir, Vector2(0, -h * 0.5)) * Transform2D(0.0, Vector2(0, h * 0.5)))
+		f.draw_set_transform_matrix(big * Transform2D(f.t * 0.25 * -dir, Vector2(0, -h * 0.5)) * Transform2D(0.0, Vector2(0, h * 0.5)))
 	elif f.st == "down":
 		high = h * 0.45
 		wide = w * 1.25
@@ -63,7 +64,7 @@ static func draw(f: ActFoe) -> void:
 					f.draw_colored_polygon([Vector2(-4 + lean, -high), Vector2(lean, -high - 5), Vector2(4 + lean, -high)], dark)
 					if f.st == "attack":
 						f.draw_colored_polygon([Vector2(dir * w * 0.5, -h * 0.8), Vector2(dir * (w * 0.5 + 14), -h * 0.45), Vector2(dir * w * 0.5, -h * 0.15)], Color("#ffe9d0"))
-	f.draw_set_transform(Vector2.ZERO)
+	f.draw_set_transform_matrix(big)
 	if f.st == "dizzy":
 		for i in 3:
 			var a := f.steps * 0.12 + TAU * i / 3.0

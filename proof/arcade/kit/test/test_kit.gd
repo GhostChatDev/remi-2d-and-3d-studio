@@ -1,7 +1,7 @@
 class_name TestKit
 extends SceneTree
 ## Base for every headless test. Extend it, override run(), use check() and frames().
-##   godot --headless --fixed-fps 60 -s games/x/tests/test_x.gd
+##   godot --headless --fixed-fps 60 -s path/to/test_x.gd
 ## The last line is "RESULT: PASS (n checks)" or "RESULT: FAIL (n failed)"; the exit code is 0 or 1.
 
 const LIMIT_FRAMES: int = 60 * 60 * 10   # a stuck test fails, it never hangs

@@ -22,7 +22,7 @@ func go(id: String, harm: int) -> void:
 	var shots := ActShots.current
 	var hand := hero.position + Vector2(hero.facing * 10, -26 if hero.st != "crouch" else -14)
 	var c := CasArms.colour(id)
-	var rest := {"damage": harm, "colour": c, "clip": id, "owner": hero, "stun": 14}
+	var rest := {"damage": harm, "weight": "mid", "freeze": 2, "colour": c, "clip": id, "owner": hero, "stun": 14}
 	match id:
 		"taper":
 			shots.fire(ActBox.HERO, hand, Vector2(hero.facing * 5.2, 0), rest.merged({"size": 5, "life": 60}))

@@ -33,7 +33,7 @@ func _step(s: Dictionary, view: Rect2i) -> void:
 func _hit(s: Dictionary, r: Rect2i) -> void:
 	var dir := 1 if s.v.x >= 0.0 else -1
 	var hit := {"name": s.get("art", ""), "damage": s.damage, "knock": s.get("knock", 0.6) * dir, "launch": s.get("launch", 0.0), "stun": 6, "freeze": 0, "quiet": true,
-		"strength": 1, "from": s.owner, "dir": dir, "kind": s.get("kind", "shot"), "at": s.at}
+		"weight": "light", "from": s.owner, "dir": dir, "kind": s.get("kind", "shot"), "at": s.at}
 	var kind: String = hit.kind
 	for answer in ActBox.strike(s.team, r, hit, s.done):
 		if kind != "fire":

@@ -11,7 +11,7 @@ Game feel is how the game feels in your hands: the jump, the hit, the camera. It
 4. Measure, then look. A headless test (or the playtest tool) prints the real jump height and times. Then a human plays it and says how it feels.
 5. Juice can be turned down: a "screen shake" and "flashes" setting (see 10 menus).
 
-All numbers below are **starting points** for a 2D action game. Units: tiles (T) and seconds (s). With 16 px tiles, 1 T = 16 px; with 64 px tiles, 1 T = 64 px.
+All numbers below are **starting points** for a 2D action game. Units: tiles (T) and seconds (s). With 16 px tiles, 1 T = 16 px; with 64 px tiles, 1 T = 64 px. They fit a hero of about 1.5 tiles (24 px with tiles of 16). **Is your hero 3 or 4 tiles tall, count in body heights:** 3 to 5.5 a second for the run, 1.6 to 2.1 for the jump (36 §1). With 8 T/s and 3 T a hero of 240 px is a slow giant who can hardly jump.
 
 ---
 
@@ -117,7 +117,8 @@ Every attack has three parts. They are the same every time, counted in frames.
 ### Hit feedback (all at once, on the same frame)
 | Effect | Light hit | Heavy hit | Kill / boss break |
 |---|---|---|---|
-| Hit-stop (freeze both) | 40-60 ms (3-4 frames) | 80-120 ms (5-7 frames) | 120-200 ms + a slow-mo tail |
+| Hit-stop, crowds (the one table: 36 §3) | 2-4 frames (33-67 ms) | 6 frames (100 ms) | 8 frames + a slow-mo tail |
+| Hit-stop, duels | 8-10 frames | 12 frames | 16 frames + a slow-mo tail |
 | Hit flash (target white) | 1-2 frames | 2-3 frames | 3-4 frames |
 | Screen shake (trauma add) | 0.15-0.2 | 0.3-0.4 | 0.5-0.7 |
 | Knockback | 2-4 T/s, 0.1 s | 6-10 T/s, 0.2 s | launch |
@@ -150,7 +151,8 @@ Every attack has three parts. They are the same every time, counted in frames.
 
 **Screen shake (trauma method):**
 - Keep one `trauma` value from 0 to 1. Events add to it (see the table above), capped at 1.
-- Each frame: `shake = trauma * trauma` (squared: small hits barely shake, big ones really shake).
+- Each frame: `shake = trauma * trauma` (squared: small hits barely shake, big ones really shake). At 180 lines squared alone rounds a light hit to nothing: use `trauma * (0.4 + 0.6 * trauma)`.
+- Push the picture along the blow first, let it swing back in 4 frames, and let the noise come in behind it (tested: `ActJuice`, 36 §3).
 - Offset = `max_offset * shake * noise(time)` on x and y, and rotation `max_angle * shake * noise`. Use smooth noise (`FastNoiseLite`), never pure random every frame (jittery).
 - Max offset: about 1.5-2% of screen height (16-20 px at 1080p, 3-4 px at 180p pixel art). Max angle 1-3 degrees (0 for pixel art: rotation breaks pixels).
 - Decay: trauma goes down by 1.5-3 per second (a big shake is gone in about 0.3-0.6 s).
@@ -240,7 +242,7 @@ Juice = small extra effects that make actions feel alive. Each one is cheap. Tog
   "run": { "max_speed_tps": 8.0, "accel_time_s": 0.08, "decel_time_s": 0.06, "air_accel_pct": 65 },
   "jump": { "height_tiles": 3.5, "apex_time_s": 0.36, "fall_gravity_mult": 1.8, "cut_mult": 0.5,
             "coyote_s": 0.10, "buffer_s": 0.10, "max_fall_mult": 1.6 },
-  "combat": { "light": [4, 3, 10], "heavy": [12, 4, 20], "hitstop_light_ms": 50, "hitstop_heavy_ms": 100,
+  "combat": { "light": [4, 3, 10], "heavy": [12, 4, 20], "hitstop_steps": [2, 4, 6, 8],
               "iframes_s": 0.8, "enemy_telegraph_min_s": 0.3 },
   "camera": { "lookahead_pct": 20, "smoothing_speed": 6, "shake_max_px": 4, "shake_decay_per_s": 2.0 }
 }

@@ -242,7 +242,7 @@ static func _last_light(b: BlaBoss, p: Dictionary, t: int) -> bool:
 		ActJuice.shake(0.8)
 		b.mem.done = {}
 	if k >= BlaBlaze.WARN and k < BlaBlaze.WARN + BlaBlaze.BURN:
-		ActPattern._blow(b, p, burning(b, t / every), 6)
+		ActPattern._blow(b, p, burning(b, t / every), "heavy")
 	return false
 
 

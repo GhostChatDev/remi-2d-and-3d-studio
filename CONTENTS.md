@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 151,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 153,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -40,12 +40,12 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 01 §10 | lines 173-175 | 19 tokens | 10. Must not
 01 §11 | lines 176-177 | 20 tokens | 11. Later
 
-02 = 02-GENRES.md | whole file 16858 tokens | 2D genre cookbook
+02 = 02-GENRES.md | whole file 16871 tokens | 2D genre cookbook
 02 genre 1 | lines 13-25 | 375 tokens | 1. Precision platformer
 02 genre 2 | lines 26-39 | 418 tokens | 2. Metroidvania
 02 genre 3 | lines 40-53 | 423 tokens | 3. Action roguelite
 02 genre 4 | lines 54-68 | 389 tokens | 4. Run-and-gun
-02 genre 5 | lines 69-82 | 446 tokens | 5. Beat-'em-up
+02 genre 5 | lines 69-82 | 454 tokens | 5. Beat-'em-up
 02 genre 6 | lines 83-94 | 308 tokens | 6. Shoot-'em-up (shmup)
 02 genre 7 | lines 95-106 | 326 tokens | 7. Endless runner / auto-runner
 02 genre 8 | lines 107-119 | 437 tokens | 8. Kart or combat racing (2D: top-down or side view)
@@ -55,7 +55,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 02 genre 12 | lines 157-168 | 318 tokens | 12. Tower defense
 02 genre 13 | lines 169-180 | 345 tokens | 13. Farming / life sim
 02 genre 14 | lines 181-192 | 324 tokens | 14. Deckbuilder roguelike
-02 genre 15 | lines 193-209 | 641 tokens | 15. Fighting game (2D, 1 vs 1)
+02 genre 15 | lines 193-209 | 646 tokens | 15. Fighting game (2D, 1 vs 1)
 02 genre 16 | lines 210-221 | 295 tokens | 16. Physics puzzle
 02 genre 17 | lines 222-233 | 347 tokens | 17. Survivors-like (bullet heaven)
 02 genre 18 | lines 234-245 | 528 tokens | 18. Twin-stick shooter
@@ -77,7 +77,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 02 - | lines 436-440 | 124 tokens | Mixing genres safely
 02 - | lines 441-444 | 187 tokens | Which genres are good first games
 
-03 = 03-ART-STYLES.md | whole file 17959 tokens | Art styles
+03 = 03-ART-STYLES.md | whole file 18030 tokens | Art styles
 03 part 1 | lines 9-83 | 1311 tokens | Part 1. Rules for every style
 03   - | lines 11-27 | 319 tokens | Screen size and scale
 03   - | lines 28-33 | 171 tokens | Pixel art rules (all pixel styles)
@@ -88,7 +88,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 03   - | lines 61-74 | 177 tokens | Background layers (parallax)
 03   - | lines 75-83 | 178 tokens | Backgrounds for cutting out
 03 part 2 | lines 84-114 | 417 tokens | Part 2. The style lock sheet
-03 part 3 | lines 115-519 | 15086 tokens | Part 3. The 28 styles
+03 part 3 | lines 115-519 | 15157 tokens | Part 3. The 28 styles
 03   style 1 | lines 121-132 | 292 tokens | 1. 16-bit pixel art
 03   style 2 | lines 133-144 | 275 tokens | 2. 32-bit pixel art (detailed pixel)
 03   style 3 | lines 145-157 | 322 tokens | 3. Low-res pixel horror
@@ -111,7 +111,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 03   style 20 | lines 360-372 | 426 tokens | 20. Low-poly flat
 03   style 21 | lines 373-385 | 768 tokens | 21. Retro-modern arcade HD
 03   style 22 | lines 386-399 | 701 tokens | 22. 3D-to-pixel
-03   style 23 | lines 400-412 | 591 tokens | 23. Painted HD action
+03   style 23 | lines 400-412 | 662 tokens | 23. Painted HD action
 03   style 24 | lines 413-425 | 513 tokens | 24. Steampunk cartoon HD
 03   style 25 | lines 426-438 | 811 tokens | 25. Hi-bit top-down pixel
 03   style 26 | lines 439-451 | 708 tokens | 26. Cozy chunky pixel
@@ -121,16 +121,16 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 03 part 4 | lines 520-587 | 897 tokens | Part 4. Prompt templates (all styles)
 03 part 5 | lines 588-595 | 167 tokens | Part 5. Quick checks after each art batch
 
-04 = 04-FEEL-AND-MOTION.md | whole file 4416 tokens | Game feel and motion
+04 = 04-FEEL-AND-MOTION.md | whole file 4555 tokens | Game feel and motion
 04 §1 | lines 18-54 | 478 tokens | 1. Movement (running)
 04 §2 | lines 55-95 | 607 tokens | 2. Jumping
-04 §3 | lines 96-139 | 729 tokens | 3. Combat
-04 §4 | lines 140-165 | 467 tokens | 4. Camera
-04 §5 | lines 166-186 | 294 tokens | 5. Juice
-04 §6 | lines 187-221 | 635 tokens | 6. The 12 animation principles, for sprites
-04 §7 | lines 222-234 | 373 tokens | 7. Input feel
-04 §8 | lines 235-251 | 238 tokens | 8. FEEL.json (the budget file)
-04 §9 | lines 252-270 | 310 tokens | 9. Tuning: from feelings to numbers
+04 §3 | lines 96-140 | 750 tokens | 3. Combat
+04 §4 | lines 141-167 | 525 tokens | 4. Camera
+04 §5 | lines 168-188 | 294 tokens | 5. Juice
+04 §6 | lines 189-223 | 635 tokens | 6. The 12 animation principles, for sprites
+04 §7 | lines 224-236 | 373 tokens | 7. Input feel
+04 §8 | lines 237-253 | 234 tokens | 8. FEEL.json (the budget file)
+04 §9 | lines 254-272 | 310 tokens | 9. Tuning: from feelings to numbers
 
 05 = 05-SOUND.md | whole file 2892 tokens | Sound
 05 §1 | lines 9-25 | 377 tokens | 1. The sound list (SFX per category)
@@ -320,7 +320,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 17   idea 30 | lines 162-168 | 89 tokens | 30. Rockpool Shuffle
 17 - | lines 169-177 | 193 tokens | Ready prompt (step 0, from an idea)
 
-18 = 18-GAME-RECIPES.md | whole file 16788 tokens | Game recipes
+18 = 18-GAME-RECIPES.md | whole file 17002 tokens | Game recipes
 18 recipe 1 | lines 29-104 | 2414 tokens | Recipe 01. Gothic castle metroidvania
 18   - | lines 37-46 | 462 tokens | What makes it special
 18   - | lines 47-54 | 370 tokens | The numbers (starting targets)
@@ -339,59 +339,59 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 18   - | lines 148-158 | 299 tokens | Build order (steps in 07)
 18   - | lines 159-167 | 154 tokens | Common mistakes
 18   - | lines 168-180 | 315 tokens | Ready prompt (step 0)
-18 recipe 3 | lines 181-259 | 2392 tokens | Recipe 03. Painted combo action RPG
-18   - | lines 189-198 | 387 tokens | What makes it special
-18   - | lines 199-208 | 451 tokens | The numbers (starting targets)
-18   - | lines 209-218 | 471 tokens | Art recipe
-18   - | lines 219-223 | 101 tokens | Sound recipe
-18   - | lines 224-226 | 42 tokens | Small first version
-18   - | lines 227-237 | 292 tokens | Build order (steps in 07)
-18   - | lines 238-246 | 163 tokens | Common mistakes
-18   - | lines 247-259 | 289 tokens | Ready prompt (step 0)
-18 recipe 4 | lines 260-344 | 2471 tokens | Recipe 04. Side-view tactics shooter
-18   - | lines 268-277 | 383 tokens | What makes it special
-18   - | lines 278-287 | 400 tokens | The numbers (starting targets)
-18   - | lines 288-294 | 302 tokens | How it is built in Godot
-18   - | lines 295-303 | 367 tokens | Art recipe
-18   - | lines 304-308 | 102 tokens | Sound recipe
-18   - | lines 309-311 | 40 tokens | Small first version
-18   - | lines 312-322 | 277 tokens | Build order (steps in 07)
-18   - | lines 323-331 | 142 tokens | Common mistakes
-18   - | lines 332-344 | 279 tokens | Ready prompt (step 0)
-18 recipe 5 | lines 345-428 | 3232 tokens | Recipe 05. Arcade commando run-and-gun
-18   - | lines 353-362 | 491 tokens | What makes it special
-18   - | lines 363-376 | 666 tokens | The numbers (starting targets)
-18   - | lines 377-386 | 579 tokens | Art recipe
-18   - | lines 387-391 | 174 tokens | Sound recipe
-18   - | lines 392-394 | 74 tokens | Small first version
-18   - | lines 395-405 | 462 tokens | Build order (steps in 07)
-18   - | lines 406-415 | 206 tokens | Common mistakes
-18   - | lines 416-428 | 327 tokens | Ready prompt (step 0)
-18 recipe 6 | lines 429-512 | 2740 tokens | Recipe 06. 2.5D arena bomber party game
-18   - | lines 437-446 | 376 tokens | What makes it special
-18   - | lines 447-455 | 315 tokens | The numbers (starting targets)
-18   - | lines 456-463 | 425 tokens | How it is built in Godot
-18   - | lines 464-471 | 353 tokens | Art recipe
-18   - | lines 472-476 | 144 tokens | Sound recipe
-18   - | lines 477-479 | 64 tokens | Small first version
-18   - | lines 480-490 | 326 tokens | Build order (steps in 07)
-18   - | lines 491-499 | 152 tokens | Common mistakes
-18   - | lines 500-512 | 303 tokens | Ready prompt (step 0)
-18 - | lines 513-519 | 236 tokens | Mix and match
-18 - | lines 520-529 | 247 tokens | Which art style from 03 for each recipe
+18 recipe 3 | lines 181-260 | 2606 tokens | Recipe 03. Painted combo action RPG
+18   - | lines 189-198 | 390 tokens | What makes it special
+18   - | lines 199-209 | 565 tokens | The numbers (starting targets)
+18   - | lines 210-219 | 548 tokens | Art recipe
+18   - | lines 220-224 | 101 tokens | Sound recipe
+18   - | lines 225-227 | 42 tokens | Small first version
+18   - | lines 228-238 | 312 tokens | Build order (steps in 07)
+18   - | lines 239-247 | 163 tokens | Common mistakes
+18   - | lines 248-260 | 289 tokens | Ready prompt (step 0)
+18 recipe 4 | lines 261-345 | 2471 tokens | Recipe 04. Side-view tactics shooter
+18   - | lines 269-278 | 383 tokens | What makes it special
+18   - | lines 279-288 | 400 tokens | The numbers (starting targets)
+18   - | lines 289-295 | 302 tokens | How it is built in Godot
+18   - | lines 296-304 | 367 tokens | Art recipe
+18   - | lines 305-309 | 102 tokens | Sound recipe
+18   - | lines 310-312 | 40 tokens | Small first version
+18   - | lines 313-323 | 277 tokens | Build order (steps in 07)
+18   - | lines 324-332 | 142 tokens | Common mistakes
+18   - | lines 333-345 | 279 tokens | Ready prompt (step 0)
+18 recipe 5 | lines 346-429 | 3232 tokens | Recipe 05. Arcade commando run-and-gun
+18   - | lines 354-363 | 491 tokens | What makes it special
+18   - | lines 364-377 | 666 tokens | The numbers (starting targets)
+18   - | lines 378-387 | 579 tokens | Art recipe
+18   - | lines 388-392 | 174 tokens | Sound recipe
+18   - | lines 393-395 | 74 tokens | Small first version
+18   - | lines 396-406 | 462 tokens | Build order (steps in 07)
+18   - | lines 407-416 | 206 tokens | Common mistakes
+18   - | lines 417-429 | 327 tokens | Ready prompt (step 0)
+18 recipe 6 | lines 430-513 | 2740 tokens | Recipe 06. 2.5D arena bomber party game
+18   - | lines 438-447 | 376 tokens | What makes it special
+18   - | lines 448-456 | 315 tokens | The numbers (starting targets)
+18   - | lines 457-464 | 425 tokens | How it is built in Godot
+18   - | lines 465-472 | 353 tokens | Art recipe
+18   - | lines 473-477 | 144 tokens | Sound recipe
+18   - | lines 478-480 | 64 tokens | Small first version
+18   - | lines 481-491 | 326 tokens | Build order (steps in 07)
+18   - | lines 492-500 | 152 tokens | Common mistakes
+18   - | lines 501-513 | 303 tokens | Ready prompt (step 0)
+18 - | lines 514-520 | 236 tokens | Mix and match
+18 - | lines 521-530 | 247 tokens | Which art style from 03 for each recipe
 
-19 = 19-CHARACTER-AND-ANIMATION-SHEETS.md | whole file 5289 tokens | 19. Character and animation sheets
+19 = 19-CHARACTER-AND-ANIMATION-SHEETS.md | whole file 5405 tokens | 19. Character and animation sheets
 19 §1 | lines 14-40 | 519 tokens | 1. Plan the cast
 19 §2 | lines 41-64 | 348 tokens | 2. The cast sheet layout
-19 §3 | lines 65-88 | 417 tokens | 3. Sizes per style
-19 §4 | lines 89-108 | 381 tokens | 4. How many frames
-19 §5 | lines 109-132 | 556 tokens | 5. Attacks: anticipation and smears
-19 §6 | lines 133-173 | 375 tokens | 6. Frame timing tables
-19 §7 | lines 174-199 | 301 tokens | 7. Naming files and folders
-19 §8 | lines 200-212 | 316 tokens | 8. Exporting a sprite sheet
-19 §9 | lines 213-304 | 1323 tokens | 9. Godot 4.4 setup
-19 §10 | lines 305-316 | 198 tokens | 10. Checklist (every character)
-19 - | lines 317-327 | 275 tokens | Ready prompt (cast and animation part of step 7)
+19 §3 | lines 65-90 | 515 tokens | 3. Sizes per style
+19 §4 | lines 91-110 | 381 tokens | 4. How many frames
+19 §5 | lines 111-134 | 574 tokens | 5. Attacks: anticipation and smears
+19 §6 | lines 135-175 | 376 tokens | 6. Frame timing tables
+19 §7 | lines 176-201 | 301 tokens | 7. Naming files and folders
+19 §8 | lines 202-214 | 316 tokens | 8. Exporting a sprite sheet
+19 §9 | lines 215-306 | 1323 tokens | 9. Godot 4.4 setup
+19 §10 | lines 307-318 | 198 tokens | 10. Checklist (every character)
+19 - | lines 319-329 | 275 tokens | Ready prompt (cast and animation part of step 7)
 
 20 = 20-3D-FOUNDATIONS.md | whole file 1665 tokens | 20. 3D foundations: scale, axes, units, scenes, collision layers
 20 §1 | lines 7-25 | 332 tokens | 1. One unit is one metre
@@ -546,16 +546,16 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 35 - | lines 111-114 | 55 tokens | Not proven
 35 - | lines 115-126 | 198 tokens | Ready prompt (after step 6, never at the end)
 
-36 = 36-2D-ACTION-KIT.md | whole file 1302 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
-36 §1 | lines 7-25 | 299 tokens | 1. Four heroes to start from
-36 §2 | lines 26-31 | 83 tokens | 2. Blows
-36 §3 | lines 32-44 | 115 tokens | 3. The world stops
-36 §4 | lines 45-57 | 96 tokens | 4. Foes that warn
-36 §5 | lines 58-73 | 200 tokens | 5. Bosses as data
-36 §6 | lines 74-79 | 115 tokens | 6. Camera
-36 §7 | lines 80-83 | 64 tokens | 7. A level is text
-36 - | lines 84-87 | 63 tokens | Not proven
-36 - | lines 88-97 | 148 tokens | Ready prompt (steps 2 to 4)
+36 = 36-2D-ACTION-KIT.md | whole file 2142 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
+36 §1 | lines 7-39 | 550 tokens | 1. Four heroes to start from
+36 §2 | lines 40-47 | 165 tokens | 2. Blows
+36 §3 | lines 48-65 | 349 tokens | 3. The world stops
+36 §4 | lines 66-78 | 96 tokens | 4. Foes that warn
+36 §5 | lines 79-94 | 225 tokens | 5. Bosses as data
+36 §6 | lines 95-112 | 339 tokens | 6. Camera
+36 §7 | lines 113-116 | 64 tokens | 7. A level is text
+36 - | lines 117-120 | 87 tokens | Not proven
+36 - | lines 121-130 | 148 tokens | Ready prompt (steps 2 to 4)
 
 37 = 37-RUN-AND-GUN-AND-BLADE-ACTION.md | whole file 1505 tokens | 37. Run-and-gun and blade action: weapons, too much animation, breaking bosses, ranks
 37 part A | lines 9-51 | 576 tokens | Part A. Run-and-gun
@@ -587,15 +587,15 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 39 - | lines 102-105 | 44 tokens | Not proven
 39 - | lines 106-115 | 149 tokens | Ready prompt (step 3)
 
-40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 1601 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
+40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 2006 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
 40 §1 | lines 7-12 | 93 tokens | 1. Why bake
 40 §2 | lines 13-32 | 252 tokens | 2. What the tool does, in order
-40 §3 | lines 33-44 | 311 tokens | 3. Frames come from the rules
-40 §4 | lines 45-52 | 166 tokens | 4. Palettes, tiles, backgrounds
-40 §5 | lines 53-75 | 275 tokens | 5. Sound by maths
-40 §6 | lines 76-91 | 174 tokens | 6. Tunes as text
-40 - | lines 92-95 | 53 tokens | Not proven
-40 - | lines 96-105 | 164 tokens | Ready prompt (steps 7 and 9)
+40 §3 | lines 33-48 | 716 tokens | 3. Frames come from the rules
+40 §4 | lines 49-56 | 166 tokens | 4. Palettes, tiles, backgrounds
+40 §5 | lines 57-79 | 275 tokens | 5. Sound by maths
+40 §6 | lines 80-95 | 174 tokens | 6. Tunes as text
+40 - | lines 96-99 | 53 tokens | Not proven
+40 - | lines 100-109 | 164 tokens | Ready prompt (steps 7 and 9)
 
 41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 1549 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
 41 §1 | lines 5-20 | 186 tokens | 1. One runner for everything

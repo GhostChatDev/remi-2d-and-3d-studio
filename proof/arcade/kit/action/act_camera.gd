@@ -1,18 +1,23 @@
 class_name ActCamera
 extends Camera2D
-## A camera that only stands on whole pixels. It holds the hero hard and lets a small look-ahead drift by 1 px a step,
-## so the hero never trembles on the picture. Rooms: it stays inside the room of the hero and slides over to the next one.
-## `position` is the top left corner of the picture.
+## It holds the hero hard and lets a small look-ahead drift, so the hero never trembles on the picture.
+## Rooms: it stays inside the room of the hero and slides over to the next one. `position` is the top left corner of the picture.
+## Size and smoothness come from the ActPixelView it stands in; without one set them by hand. A picture of pixels: it stands on
+## whole ones. Smooth: also between two, as the actors do. All px below are those of 180 lines; a taller picture has more of them.
 
 signal room_changed(index: int)
 
-const SIZE: Vector2i = Vector2i(320, 180)
+const SIZE: Vector2i = ActPixelView.SIZE
+const LINES: float = 180.0
+const FEET: int = 116              # px from the upper edge to the feet
 const LOOK: int = 28               # px it looks ahead
 const LOOK_WAIT: int = 12          # steps the hero must face that way first
 const ROOM_STEPS: int = 32         # steps to slide into the next room
 const TALL: int = 34               # px the hero may rise before the picture follows
 const RISE_SPEED: int = 4          # px a step it moves to the height of a new floor
 
+var size: Vector2i = SIZE
+var smooth: bool = false
 var target: ActBody = null
 var rooms: Array[Rect2i] = []      # empty: `limits` alone
 var room: int = -1
@@ -20,12 +25,13 @@ var limits: Rect2i = Rect2i()      # no size: the area of all maps
 var freeze_rooms: bool = true      # everyone waits while the picture slides
 var lock: Rect2i = Rect2i()        # with a size: stays inside this, for a boss room
 var corner: Vector2i = Vector2i.ZERO   # where it stands without the shake
-var _look: int = 0
+var exact: Vector2 = Vector2.ZERO      # the same, between two pixels if it is smooth
+var _look: float = 0.0
 var _faced: int = 0
 var _last_face: int = 1
-var _y: int = 0
+var _y: float = 0.0
 var _slide: int = 0
-var _from: Vector2i
+var _from: Vector2
 
 
 func _init() -> void:
@@ -36,6 +42,10 @@ func _init() -> void:
 
 func _enter_tree() -> void:
 	ActWorld.camera = self
+	var view_ := ActPixelView.of(self)
+	if view_ != null:
+		size = view_.size
+		smooth = view_.smooth
 	_look_through.call_deferred()
 
 
@@ -53,18 +63,28 @@ func _exit_tree() -> void:
 
 
 func view() -> Rect2i:
-	return Rect2i(corner, SIZE)
+	return Rect2i(corner, size)
+
+
+## How many px of this picture are one px of a picture of 180 lines.
+func unit() -> float:
+	return size.y / LINES
 
 
 ## Follows this hero from now on, at once.
 func follow(body: ActBody) -> void:
 	target = body
-	_look = 0
-	_y = int(body.position.y)
+	_look = 0.0
+	_y = body.drawn_at().y
 	_slide = 0
 	room = _room_of(body)
-	corner = _wanted()
+	_stand(_wanted())
 	_show()
+
+
+func _stand(at: Vector2) -> void:
+	exact = at if smooth else at.round()
+	corner = Vector2i(exact.floor())
 
 
 func _physics_process(_delta: float) -> void:
@@ -74,9 +94,9 @@ func _physics_process(_delta: float) -> void:
 	var into := _room_of(target)
 	if into != room and into >= 0:
 		room = into
-		_from = corner
+		_from = exact
 		_slide = ROOM_STEPS
-		_y = int(target.position.y)
+		_y = target.drawn_at().y
 		if freeze_rooms:
 			ActStep.freeze(ROOM_STEPS - 2)
 		room_changed.emit(room)
@@ -86,8 +106,8 @@ func _physics_process(_delta: float) -> void:
 	if _slide > 0:
 		_slide -= 1
 		var k := 1.0 - float(_slide) / ROOM_STEPS
-		goal = _from + Vector2i((Vector2(goal - _from) * (k * k * (3.0 - 2.0 * k))).round())
-	corner = goal
+		goal = _from + (goal - _from) * (k * k * (3.0 - 2.0 * k))
+	_stand(goal)
 	_show()
 
 
@@ -95,20 +115,20 @@ func _follow_step() -> void:
 	_faced = _faced + 1 if target.facing == _last_face else 0
 	_last_face = target.facing
 	if _faced >= LOOK_WAIT:
-		_look = move_toward(_look, target.facing * LOOK, 1)
-	var y := int(target.position.y)
+		_look = move_toward(_look, target.facing * LOOK * unit(), unit())
+	var y := target.drawn_at().y
 	if target.on_floor:
-		_y = int(move_toward(_y, y, RISE_SPEED))
+		_y = move_toward(_y, y, RISE_SPEED * unit())
 	else:
-		_y = clampi(_y, y - 8, y + TALL)
+		_y = clampf(_y, y - 8.0 * unit(), y + TALL * unit())
 
 
-func _wanted() -> Vector2i:
-	var at := Vector2i(int(target.position.x) + _look - SIZE.x / 2, _y - 116)
+func _wanted() -> Vector2:
+	var at := Vector2(target.drawn_at().x + _look - size.x / 2, _y - FEET * unit())
 	var inside := lock if lock.has_area() else (rooms[room] if room >= 0 else _limits())
 	if inside.has_area():
-		at.x = clampi(at.x, inside.position.x, maxi(inside.end.x - SIZE.x, inside.position.x))
-		at.y = clampi(at.y, inside.position.y, maxi(inside.end.y - SIZE.y, inside.position.y))
+		at.x = clampf(at.x, inside.position.x, maxi(inside.end.x - size.x, inside.position.x))
+		at.y = clampf(at.y, inside.position.y, maxi(inside.end.y - size.y, inside.position.y))
 	return at
 
 
@@ -133,7 +153,10 @@ func _room_of(body: ActBody) -> int:
 
 
 func _show() -> void:
-	position = corner + (ActJuice.current.offset if ActJuice.current != null else Vector2i.ZERO)
+	var shake := Vector2.ZERO
+	if ActJuice.current != null:
+		shake = ActJuice.current.shift if smooth else Vector2(ActJuice.current.offset)
+	position = exact + shake
 	if is_inside_tree():
 		# A camera made in the same step in which the last one was freed can be passed over by the engine: nobody is the camera then.
 		if enabled and get_viewport().get_camera_2d() == null:

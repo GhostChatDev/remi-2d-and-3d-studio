@@ -135,6 +135,11 @@ func _remember(a_clip: String, a_phase: String, t: float) -> void:
 	_was_mirrored = mirrored
 
 
+## Where SprBake takes its pictures of a clip.
+func key_places(a_clip: String, a_phase: String, n: int) -> PackedFloat32Array:
+	return RigPlaces.of(a_clip, a_phase, n)
+
+
 ## A move that starts again, or a hit after a hit.
 func _goes_back(a_phase: String, t: float) -> bool:
 	if a_phase == "loop":

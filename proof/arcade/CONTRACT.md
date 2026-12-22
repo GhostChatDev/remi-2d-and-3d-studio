@@ -6,6 +6,7 @@ One Godot 4.7 project. Shared kits in `kit/`, one folder per game in `games/`. E
 - Typed GDScript, tabs, short `##` comment at the top of each file that says what it is. Plain words. Compatibility renderer. No addons, no downloads, no pictures or sounds from outside: art and sound are made by code.
 - Original names, characters, moves and looks. Never the name, look or special move name of an existing game or character.
 - A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Snd` sound, `Net` online, `Tch` touch, `Front` the front page (`front/`). A game uses its own prefix.
+- **To take a kit into a new game:** copy `kit/<name>` and every kit that its `kit.json` names under `needs` (and what these need) to the same places, then `godot --headless --import` once. `kit.json` = `{"version", "godot", "needs": [...], "says": "one line", "slow": [tests of minutes]}`. `tests/test_kits_alone*.gd` does just that for every kit in an empty project: it imports, loads every script and passes its fast tests there. No file of a kit names `games/`, `front/` or `Launcher`; version goes up when a caller must change something.
 - Rules and picture are apart: rules run without a screen, the picture only reads them.
 - 60 steps a second. Frames, not seconds, for anything that is timing in a fight or an attack. Numbers have a name and a unit.
 - Randomness in rules comes from a seeded generator that belongs to the rules.
@@ -41,6 +42,7 @@ RigBody3.build(look: Dictionary) -> RigBody3 (Node3D)     metres, feet at y 0, f
 hold(kind) "sword" | "blaster" | ""     flash(amount, color)     mirrored: bool
 RigTrail.make(body, joint, color, width) -> RigTrail      .lit, .step(); put it beside the body
 RigClips.stride(clip) metres per loop: advance t by distance / stride, so feet do not slide. RigClips.warm() while loading
+RigPlaces.of(clip, phase, n) -> places 0..1             where n pictures show the poses: wind-up, contact first in active, the way back
 RigClips.names() -> Array[String]                         RigClips.has(clip)
 RigLooks.ALL: Dictionary                                  id -> look; at least 8 original people who look different as black shapes too
 ```
@@ -49,17 +51,22 @@ Moves with phases startup, active, recovery: `jab_l`, `jab_r`, `hook`, `body_blo
 Being hit (phase "stun"): `hit_high`, `hit_mid`, `hit_low`, `hit_air`, `launched`, `knockdown`, `wall_splat`, `thrown`, `ko`, `hit_crouch`.
 
 ## 2D action kit (`kit/action/`, prefix Act)
-Sizes in px of a small picture: 320 x 180, whole-number scaling.
+Sizes in px of a small picture: 320 x 180, whole-number scaling, unless the game names another: ActPixelView.new(Vector2i(480, 270)) in a window of 960 x 540 (1280 x 720 would frame it in black), or 1920 x 1080 for a painted one.
 ```
-ActPixelView (Node)       makes a sharp small picture inside the window; `world` is where the game puts its nodes
-ActStep                   whole-step freeze for everyone: ActStep.freeze(steps), ActStep.running() -> bool. Actors skip their step while frozen
+ActPixelView.new(size)    the picture inside the window; `world` is where the game puts its nodes. Up to 539 lines sharp pixels, whole numbers; from 540 lines smooth: camera and actors
+                          also stand between two pixels (ActBody.drawn_at()), the rules never do. ActCamera in `world` takes size and smoothness from it; look-ahead, feet line, shake and sparks are the same part of any picture
+ActStep                   whole-step freeze for everyone: ActStep.freeze(steps), ActStep.running() -> bool. Actors skip their step while frozen.
+                          ActStep.slow(steps, speed 0..1): slow motion in whole steps with ease
 ActHero (CharacterBody2D) movement from an ActFeel resource: run, variable jump, coyote, buffer, corner help, dash, dash jump, air dash, wall slide, wall kick, double jump, ledge, ladder; each can be switched off. States with a cancel table. signals for sound
-ActAttack / ActBox        attacks as data (startup, active, recovery, box, damage, knock, launch, freeze, shake, cancel); hit boxes and hurt boxes; one hit per attack and target; steps without being hurt again
-ActJuice                  shake with trauma, white flash, sparks, damage numbers, camera kick; a setting for less motion
+ActFeel                   the numbers of a hero: preset(name) (blade, gunner, hunter, runner; "painted" is 240 px tall), in_bodies() = run, jump, reach and dash in body heights, scaled(k) = the same hero k times as tall
+ActWeight                 how heavy a blow is: "light", "mid", "heavy", "finisher". The one table for freeze (crowd, duel, shot), shake, knock, stun, spark and sound
+ActAttack / ActBox        attacks as data (startup, active, recovery, box, weight, damage, launch, cancel; damage only takes health); hit boxes and hurt boxes; one hit per attack and target; steps without being hurt again.
+                          phase_at(step) -> phase and t for the picture: the first active step is t 0, the contact pose, held while a hit stops the time
+ActJuice                  a push of the picture along the blow and a smooth shake, white flash, sparks, damage numbers; `calm`: a setting for less motion
 ActShots                  pool of bullets with a limit on the screen, patterns (aimed, fan, ring, arc)
-ActFoe                    foe as warn -> attack -> recover from data; never attacks from outside the picture
+ActFoe                    foe as warn -> attack -> recover from data; never attacks from outside the picture. scaled(k): the same foe or boss for a bigger picture, as ActFeel.scaled(k) does it for the hero
 ActBoss                   phases by health, pattern lists by data, warn before each attack
-ActCamera                 whole-pixel camera with look ahead, limits, rooms
+ActCamera                 camera with look ahead, limits, rooms, on whole pixels or smooth
 ActMap                    a level from lines of text (solid, one-way, ladder, spikes, spawn letters) to collision and tiles
 ```
 
@@ -76,8 +83,10 @@ MonSave     whole game to a dictionary with a check number and a second copy
 
 ## Sprites (`kit/sprite/`, prefix Spr)
 ```
-SprBake     any Node3D plus a pose call -> a sheet in a few colours: SprBake.sheet(...) (needs a screen; run by a tool script, sheets are saved as PNG + JSON in the game folder)
+SprBake     any Node3D plus a pose call -> a sheet in a few colours: SprBake.sheet(...) (needs a screen; run by a tool script, sheets are saved as PNG + JSON in the game folder).
+            {"startup": 2, "active": 2, "recovery": 2}: numbers are enough, a body with key_places(clip, phase, n) says where its poses are (RigBody3 does)
 SprSheet    loads PNG + JSON; frame(clip, phase, t) -> AtlasTexture / region; pivot at the feet; "times" in the JSON says where in a phase each frame lies, if not evenly
+SprSmear    the streak of a blade: SprSmear.draw(self, art, clip, step from the contact, active steps, facing < 0). It follows "ways" in the JSON (SprBake.ways, written by tools/bake.gd): it ends at the blade that is shown and is not there before the blow counts
 SprPalette  palettes of 16, recolour a sheet by palette swap
 SprPaint    small sprites and tiles from lines of text (one letter per pixel)
 ```

@@ -28,7 +28,7 @@ var tap_steps: int = 6               # up held longer than this is a jump, short
 var cancel_steps: int = 12           # after contact, how long a move may be cancelled
 
 # hits
-var pause_steps: PackedInt32Array = [0, 8, 10, 12, 16]   # hit pause by weight 1..4
+var pause_steps: PackedInt32Array = [0, 8, 10, 12, 16]   # hit pause by weight 1..4: the duel row of the one freeze table (36 §3)
 var counter_damage: int = 120        # percent
 var counter_stun: int = 6            # steps more
 var scale: PackedInt32Array = [100, 100, 85, 70, 60, 50, 42, 36, 30, 25, 20]   # damage percent by hit number

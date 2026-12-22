@@ -61,5 +61,13 @@ func snap(clip: String, phase: String, t: float) -> void:
 	rig.snap(clip, phase, t)
 
 
+func key_places(clip: String, phase: String, n: int) -> PackedFloat32Array:
+	return rig.key_places(clip, phase, n)
+
+
+func joint(id: String) -> Vector3:
+	return rig.joint(id)
+
+
 func hold(kind: String, color: Color = Color(0.85, 0.90, 0.98)) -> void:
 	rig.hold(kind, color)

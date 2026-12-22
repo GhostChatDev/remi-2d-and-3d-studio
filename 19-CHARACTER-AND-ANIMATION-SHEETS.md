@@ -72,8 +72,10 @@ Pick the in-game size from your base resolution (03 part 1). Draw the big sheet 
 | 16-bit pixel | 320x180 or 384x216 | 16 px | 24-32 px tall | 64-80 px |
 | 32-bit pixel | 480x270 | 16-24 px | 32-48 px tall | 72-96 px |
 | Detailed pixel | 640x360 | 32 px | 48-64 px tall | 96-128 px |
-| HD (hand-drawn, vector, painted) | 1920x1080 | 64-128 px | 160-300 px tall on screen | 600-1000 px (dialogue art) |
+| HD (hand-drawn, vector, painted) | 1920x1080 | 64-128 px | 160-300 px tall on screen; an action hero about 240 px | 600-1000 px (dialogue art) |
 
+- **The size decides the speed.** A bigger hero with the same px a second is slower. Count in body heights: an action hero runs 3 to 5.5 a second and jumps 1.6 to 2.1 (36 §1). `feel.scaled(1.5)` makes the same hero 1.5 times as tall.
+- **Painted action** (03 style 23): hero 240 px tall, 220-260. Above that the jump and the fight no longer fit into the picture.
 - **Pixel art:** draw at the real size. A 24 px sprite is drawn on a 24 px grid, then shown at 4x or 6x by the engine. Never draw big and shrink.
 - **HD art:** draw each frame at the size it is shown (or up to 2x if the camera zooms in), never smaller. An HD frame cell is at most 512x512 (13 section 9).
 - **Cell size** = the biggest pose (with the weapon and the smear) plus padding. Measure the widest attack frame first; every animation of that character uses the same cell size.
@@ -121,7 +123,7 @@ Every hit has four parts (frame data in 04 section 3):
 - A **crescent** along the arc of the blade tip: thick at the leading end (where the blade is now), thin at the tail (where it came from).
 - **Pale and solid**, close to white but tinted toward the background (here a warm off-white). Pure white everywhere looks like a hole in the picture.
 - A 1-2 px **colored rim** on the outer edge is the blade trail. One accent color for the whole character (Runa's is teal) so every attack is "hers".
-- On the smear frame the sword itself can be half hidden or gone. The smear IS the sword for that tick.
+- On the smear frame the sword itself can be half hidden or gone. The smear IS the sword for that tick. With baked sheets `SprSmear` draws it from the way of the blade (40 §3).
 - The arc **covers the hitbox**. If the smear reaches somewhere, the hitbox reaches there too (the dashed boxes in the picture): players believe what they see.
 - Add 2-4 **speed lines** in the direction of the swing and a **dust puff** when a foot slams down. Dust is 3-6 small round puffs, light on top, dark underneath, fading over 3-4 frames.
 - **Follow-through:** hair, scarves and capes trail behind the move and keep going after it stops (04 section 6). Runa's scarf flies backward on the lunge and drops on the recovery.
@@ -166,7 +168,7 @@ Write the timing as **ticks per frame** (60 ticks = 1 second), one row per anima
 | Death, 6 frames | 6 - 6 - 4 - 4 - 8 - hold |
 
 - Hold the **anticipation** and the **impact**; rush everything in between.
-- Hit-stop (freezing both fighters on impact, 04 section 3) is added by code on top of these numbers, not drawn as extra frames.
+- Hit-stop (freezing both fighters on impact, table in 36 §3) is added by code on top of these numbers, not drawn as extra frames.
 - If an animation feels slow, cut ticks from recovery first, never from anticipation (that is the tell) or the impact hold (that is the punch).
 
 ---

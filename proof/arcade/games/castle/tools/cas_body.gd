@@ -42,6 +42,8 @@ static var LOOKS: Dictionary = {
 		"legs_color": _c("3a4a3a"), "trouser": 0.8, "trouser_loose": 0.05, "coat": 0.6, "coat_color": _c("4a7a5a"), "coat_trim": _c("f0e0b0"), "belt_color": _c("c86a3a"), "belt_high": 0.03, "scarf": 0.4, "scarf_color": _c("c86a3a")},
 }
 
+const LONG: Dictionary = {"sword": 1.03, "knife": 0.59, "chime": 1.29, "spear": 1.53, "maul": 1.0}     # metres from the fist to the end
+
 var rig: RigBody3
 var names: Dictionary = {}       # our clip name -> [clip of the kit, thing in the right hand, thing in the left hand]
 var _held: Array[Node3D] = []
@@ -54,6 +56,19 @@ static func build(id: String, clips: Dictionary) -> CasBody:
 	b.add_child(b.rig)
 	b.names = clips
 	return b
+
+
+func key_places(clip: String, phase: String, n: int) -> PackedFloat32Array:
+	return rig.key_places(names[clip][0], phase, n)
+
+
+## Where a joint is; "tip" is the end of what the right hand holds, or the hand itself.
+func joint(id: String) -> Vector3:
+	var thing := _now.get_slice(" ", 0)
+	if id != "tip" or not LONG.has(thing):
+		return rig.joint("hand_r" if id == "tip" else id)
+	var grip := _held[0].get_child(0) as Node3D
+	return rig.transform * rig.skeleton.transform * rig.skeleton.get_bone_global_pose(RigBones.HAND_R) * grip.transform * Vector3(0, 0, -LONG[thing])
 
 
 func snap(clip: String, phase: String, t: float) -> void:

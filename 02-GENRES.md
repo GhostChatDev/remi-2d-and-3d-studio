@@ -72,7 +72,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Feeling:** "I'm a one-person wrecking crew. Every punch lands with a crunch."
 - **Core loop:** walk right, a wave of enemies comes, fight it, the screen unlocks, walk on, boss.
 - **Must have:** a combo chain (3-4 hits), a launcher or knock-down, grabs and throws, a special move with a cost, enemy types that each need a different answer, depth lanes (move up/down on a floor), waves that lock the screen, 2-player co-op if you can.
-- **Numbers:** hit-stop 50-80 ms per hit, 100-130 ms on the last hit of a combo; combo window 0.25-0.4 s between presses; at most 2-3 enemies attack at once (others wait their turn); enemy wind-up 0.4-0.6 s; depth hit range ±12-20 px on the floor.
+- **Numbers:** hit-stop 4 frames per hit, 6-8 on the last hit of a combo (the crowd row of the table in 36 §3); combo window 0.25-0.4 s between presses; at most 2-3 enemies attack at once (others wait their turn); enemy wind-up 0.4-0.6 s; depth hit range ±12-20 px on the floor.
 - **Mistakes:** all enemies attack together, hits that do not show (no hit-stop, no flash), depth lanes where you miss by 2 px, long fights with sponge enemies.
 - **Scope tip:** small = 5 stages of 8-12 minutes, 8 enemy types, 5 bosses, 2 heroes.
 - **Godot:** characters on a flat floor: keep x and a "depth" y, and a separate height for jumps (a child Node2D offset for the sprite, the shadow stays on the floor); sort draw order by y (`y_sort_enabled` on the parent); hitboxes and hurtboxes as Area2D children switched on by the AnimationPlayer; an "attack token" system in the `Arena` node so only 2-3 enemies may attack.
@@ -199,7 +199,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Feeling:** "We read each other's minds. I blocked, punished and won by a pixel."
 - **Core loop:** pick a fighter, best of 3 rounds, learn moves and matchups, rematch.
 - **Must have:** walk, jump, crouch, block (back), light/medium/heavy or simple 2-3 attack buttons, specials, a throw, combos, a training mode with frame data, an AI opponent, local 2-player; online needs rollback netcode (big job, later).
-- **Numbers (frames at 60 fps):** light 4-5 startup, 2-3 active, 8-10 recovery; heavy 10-15 / 3-4 / 18-25; throws 5-7 startup; hit-stop 8-12 frames on heavy hits; block stun shorter than hit stun; round 60-99 s; 2-4 frame input buffer.
+- **Numbers (frames at 60 fps):** light 4-5 startup, 2-3 active, 8-10 recovery; heavy 10-15 / 3-4 / 18-25; throws 5-7 startup; hit-stop 8-16 frames by weight (the duel row in 36 §3); block stun shorter than hit stun; round 60-99 s; 2-4 frame input buffer.
 - **Mistakes:** inputs that depend on frame rate, unclear hitboxes, an infinite combo, too many fighters before one feels right.
 - **Scope tip:** small = 4 fighters, 4 stages, arcade + versus + training. Online later.
 - **Godot:** fixed 60 Hz logic, integer frame counters (never float timers) so the game is deterministic; moves as Resources with frame data and hitbox rectangles per frame; draw hitboxes in a debug mode; input history buffer per player (last 30 frames) for special-move motions.

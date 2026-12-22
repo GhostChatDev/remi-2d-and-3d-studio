@@ -146,7 +146,7 @@ func _slide_on() -> void:
 	move(vel)
 	if t % 3 == 0:
 		ActJuice.dust(position, -facing)
-	for r in ActBox.strike(ActBox.HERO, box().grow(2), {"name": "slide", "damage": 3, "knock": 1.4 * facing, "stun": 16, "freeze": 3, "strength": 1, "from": self, "dir": facing, "kind": "blow"}, _done):
+	for r in ActBox.strike(ActBox.HERO, box().grow(2), {"name": "slide", "damage": 3, "knock": 1.4 * facing, "stun": 16, "freeze": 3, "weight": "light", "from": self, "dir": facing, "kind": "blow"}, _done):
 		connected_hit.emit("slide", r.result)
 	if not on_floor:
 		go("air")

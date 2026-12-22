@@ -25,6 +25,7 @@ func _init() -> void:
 	hp = feel.max_hp
 	fall_damage = 3
 	spike_damage = 3
+	z_index = 5                      # before her foes: a foe that flashes white must not hide her blade
 
 
 func place(at: Vector2) -> void:
@@ -131,7 +132,7 @@ func _attack() -> void:
 		return
 	if attack.name == "great" and t == attack.startup and ActShots.current != null:
 		ActShots.current.fire(ActBox.HERO, position + Vector2(facing * 18, -20), Vector2(facing * 6.5, 0),
-			{"damage": 3, "size": 26, "pierce": true, "life": 26, "clip": "crescent", "owner": null, "launch": 2.4})
+			{"damage": 3, "weight": "mid", "size": 26, "pierce": true, "life": 26, "clip": "crescent", "owner": null, "launch": 2.4})
 	super()
 
 

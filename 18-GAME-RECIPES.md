@@ -190,28 +190,29 @@ Start from recipe 02 (Roguevania action) in 18-GAME-RECIPES. My changes: {e.g. "
 1. **Long ground combos.** A 4-hit string on one button, with different endings for Up, Down and a pause between presses. Easy to start, deep to master.
 2. **Launchers and air combos.** Up + attack throws an enemy into the air; you jump after it and keep hitting. While you hit in the air, you hang there ("air stall"), so an air combo can last 1-2 seconds.
 3. **Juggles.** Enemies hit in the air pop up a little each hit. Each pop is a bit smaller than the last, so every juggle ends by itself (no endless loops).
-4. **The special spin and the companion (our own version).** Mote's sparks **stick to enemies as marks** (up to 5 each). Hold the special button: Kesra spins her oar-blade, **pulls every marked enemy within 4 T inward**, and each mark bursts. Tag a crowd with sparks, then spin to gather and pop them all. The spin costs a meter, so it is a finisher, not a way to walk.
+4. **The special spin and the companion (our own version).** Mote's sparks **stick to enemies as marks** (up to 5 each). Hold the special button: Kesra spins her oar-blade, **pulls every marked enemy within 2.5 body heights inward**, and each mark bursts. Tag a crowd with sparks, then spin to gather and pop them all. The spin costs a meter, so it is a finisher, not a way to walk.
 5. **A combo counter with rewards.** Hits within 2 s keep the chain alive. Bigger chains give more XP (and a small heal at 100), so style pays.
 6. **A hub with side quests.** A village of 8-12 people with small stories and jobs: hunt a beast, find a lost thing, clear a cave. A quest log and map markers.
 7. **Crafting from loot.** Enemies drop materials (scales, reeds, copper). Find a **pattern** in a chest, bring it to the smith with the materials and some gold, and get new gear.
 8. **Light RPG levels.** Level-ups give 1 point to spend on Health, Attack, Defence or Companion (Mote's spark damage). Small numbers, clear choices.
 
 ### The numbers (starting targets)
-- **Movement:** run 7-8 T/s, full speed in 0.08 s; jump 3 T, apex 0.34 s, fall gravity 1.8x; double jump; a dodge roll of 0.3 s with i-frames on frames 2-12.
-- **Ground combo:** hits 1-4 at 4/3/8, 4/3/8, 5/3/10 and 8/4/18 frames (startup / active / recovery); damage 8, 8, 10, 18; combo window 0.3 s; the 4th hit knocks back 6-8 T/s.
-- **Launcher and air:** launcher 8 frames startup, lifts the enemy 3.5 T; you can jump-cancel at once. Each air hit sets your fall speed to 0 and gravity to x0.15 for 0.25 s; at most 2.0 s of air stall per jump. The enemy pops 1.0 T per hit, 15% less each hit in the same juggle (after about 8 hits it falls); the air finisher slams it down.
-- **Hit-stop:** 50 ms per hit, 100 ms on finishers; after hit 10 of a chain drop to 33 ms, or long combos feel sticky.
-- **Spin and sparks:** sparks 3 per second while tapping, 4 damage each, marks last 5 s; spin held up to 2.5 s, the meter drains 40% per second and refills 20% per second when not spinning; the spin hits every 0.1 s for 2 damage; pull speed 6 T/s; each mark bursts for 6 damage (+10% per Companion point).
+- **All of it is a preset you can play:** `ActFeel.preset("painted")` (36 §1). Body heights come first: with a hero of 240 px, "8 tiles a second" is a slow giant.
+- **Movement:** run 4 body heights a second (15 T/s of 64 px), full speed in 0.08 s; jump 1.7 body heights (6.4 T), apex 0.33 s, fall gravity 1.8x; double jump; a dodge roll of 0.3 s over 1.6 body heights with i-frames on frames 2-12.
+- **Ground combo:** hits 1-4 at 4/3/8, 4/3/8, 5/3/10 and 8/4/18 frames (startup / active / recovery); damage 8, 8, 10, 18; reach 1.3 body heights; combo window 0.3 s; the 4th hit throws the enemy back at 7 body heights a second.
+- **Launcher and air:** launcher 8 frames startup, lifts the enemy 1.5 body heights, a little less than your jump; you can jump-cancel at once. Each air hit sets your fall speed to 0 and gravity to x0.15 for 0.25 s; at most 2.0 s of air stall per jump. The enemy pops 0.4 body heights per hit, 8% less each hit in the same juggle (after about 8 hits it falls); the air finisher slams it down.
+- **Hit-stop:** by the weight of the blow, from the one table in 36 §3 (row "Crowds"): hits 1 and 2 are mid, 3 is heavy, 4 is the finisher. After hit 10 of a chain drop to 2 steps, or long combos feel sticky.
+- **Spin and sparks:** sparks 3 per second while tapping, 4 damage each, marks last 5 s; spin held up to 2.5 s, the meter drains 40% per second and refills 20% per second when not spinning; the spin hits every 0.1 s for 2 damage; pull speed 3.5 body heights a second; each mark bursts for 6 damage (+10% per Companion point).
 - **Combo counter:** resets after 2.0 s with no hit, or when you are hit; rewards at 25 hits (+10% XP from kills in that chain), 50 (+25%), 100 (+50% and a 5% heal).
 - **Enemies:** groups of 4-8 (crowds are the fun), at most 2-3 attacking at once (the attack-token rule from 02 section 5); a basic enemy has 60-100 hp, about one full ground + air combo; armoured enemies can't be launched until their guard breaks (6 hits).
 - **RPG and economy:** a level every 8-15 minutes early on, cap 30; a material drops 10-20% of the time; a crafted item needs 1 pattern + 2-4 materials + 200-800 gold; side quests 5-15 minutes each; areas 45-75 minutes; a full game 8-10 hours.
 
 ### Art recipe
-- **Size:** 1920x1080 HD settings from 03 Part 1 (`canvas_items` stretch, Linear filter). Tiles 64 px for collision only; hero 240-280 px tall.
+- **Size:** 1920x1080 HD settings from 03 Part 1 (`canvas_items` stretch, Linear filter). Tiles 64 px for collision only; hero 240 px tall (220-260). Bigger looks grand in one picture and leaves no room to fight.
 - **Backgrounds:** painted as big pieces, not small tiles: large painted `Sprite2D` chunks placed over simple collision shapes. 4-6 `Parallax2D` layers: sky, a far painting softened by haze, mid, the play layer, and a foreground of leaves (1.2-1.4) used rarely. Paint the blur into far layers; don't blur them while the game runs (too slow on phones).
 - **Characters:** painted with soft shading, but with a clear darker line and a rim light so they never sink into the painted background. Value check: grayscale a screenshot; the hero and enemies must pop (03 palette rules).
 - **Palette:** warm marsh greens and golds by day (`#2f4a3a #6b8f5a #d9b45a`), cool blues at night (`#1e2a44 #3f5a8a`), and one hot accent for danger (`#e0502a`). Each area: 6-10 main colours.
-- **Animation:** the cheapest good way is a cut-out rig (`Skeleton2D` with `Bone2D` nodes and painted parts as `Polygon2D`, style 6) for idle, run and jump, plus 2-3 hand-painted **smear frames** laid over big swings. Frame counts if drawn: idle 8-12, run 10-12, each combo hit 4-6, launcher 6, spin a 6-frame loop, hurt 3, death 10, at 12-15 fps.
+- **Animation:** the hero gets **drawn key poses** (wind-up, contact and end of each blow, the top of the jump, the turn) and drawn **smear frames**: that is where a painted game is loved or not. A cut-out rig (`Skeleton2D` with `Bone2D` nodes and painted parts as `Polygon2D`, style 6) does the foes and the hero's quieter moves: idle, run, fall. A hero who is only a cut-out looks like a paper puppet in the big swings, because no part changes its shape. Frame counts if drawn: idle 8-12, run 10-12, each combo hit 4-6, launcher 6, spin a 6-frame loop, hurt 3, death 10, at 12-15 fps.
 - **Light and mood:** `CanvasModulate` changes with the time of day (morning `#ffe9cc`, night `#4a5a8c`); Mote carries a small warm `PointLight2D`, so she lights the hero in dark caves; sun rays are sprites with Add blend.
 - **Effects:** slash arcs as Add-blend sprites, sparks with `GPUParticles2D` (`CPUParticles2D` on the Web build if needed), hit flash shader, enemies dissolving into ash and leaves, damage numbers popped with a `Tween`.
 - **Size budget:** HD painted art is big. Import backgrounds as "VRAM Compressed", keep textures at most 2048 px on a side for phones, and check memory in step 14.
@@ -228,10 +229,10 @@ A hub village + 2 areas, 6 side quests, 10 enemy types, 2 bosses, Mote with spar
 - **0:** the brief, the combo list (every move with its input), the hub's people and 6 quests on one page.
 - **1:** the skeleton at 1920x1080 HD; autoloads `PlayerStats`, `Quests`, `Inventory`.
 - **2:** run, jump, double jump, roll; the air-stall rule (headless test: 4 air hits keep you up for about 1 s).
-- **3:** the combat, split in parts: 3a the ground combo and launcher; 3b air combo and juggle decay (test: the juggle always ends by hit 10); 3c Mote's sparks, marks and the spin (test: a marked enemy inside 4 T is pulled in and takes the burst).
+- **3:** the combat, split in parts: 3a the ground combo and launcher; 3b air combo and juggle decay (test: the juggle always ends by hit 10); 3c Mote's sparks, marks and the spin (test: a marked enemy inside 2.5 body heights is pulled in and takes the burst).
 - **4:** an enemy group with attack tokens, and one hazard; the combo counter and its rewards.
 - **5:** area 1 in graybox, linked to a tiny hub. **6:** playtest: does a crowd fight feel great?
-- **7:** style lock: one painted background (4 layers), the hero sheet, then the cut-out rig. **8:** animation and smear frames. **9:** sound.
+- **7:** style lock: one painted background (4 layers), the hero sheet with the key poses, then the cut-out rig for foes and quiet moves. **8:** the drawn poses of each blow and the smear frames. **9:** sound.
 - **10:** menus, plus the quest log and the crafting screen. **11:** saves (level, stats, inventory, quests, patterns).
 - **12:** batches: quests, area 2, crafting recipes, each boss alone. **13-16** as usual (step 14: texture memory on phones).
 

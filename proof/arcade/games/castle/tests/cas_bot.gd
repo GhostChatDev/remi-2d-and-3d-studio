@@ -204,11 +204,18 @@ func _fight() -> int:
 			if which == "hunter" and h.on_floor and h.st == "stand" and not s.v.y > 1.0:      # over an arrow
 				_dodge = 14
 				return ActInput.JUMP
+	if boss_ and h.st == "backdash":                      # let it carry you out of reach
+		return 0
 	if boss_ and which == "hunter" and h.on_floor and h.st in ["stand", "attack"]:      # what a lord shows, and the answer to it
 		var type: String = f.pattern.get("type", "")
-		var near_end := f.st == "warn" and f.t >= int(f.pattern.get("warn", 24)) - 4
-		if type == "blink" and f.st == "attack" and f.t >= int(f.pattern.get("steps", 24)) - 6 or type == "strike" and near_end and gap < 74.0:
+		var left := int(f.pattern.get("warn", 24)) - f.t if f.st == "warn" else 0
+		var back := f.t - int(f.pattern.get("steps", 24))       # steps since it stands there again; the blow falls at 14
+		if type == "blink" and f.st == "attack" and back < 2:
+			return side if back >= 0 and h.facing != (1 if d.x > 0 else -1) else 0      # no cut at thin air, then turn to it
+		if type == "blink" and f.st == "attack" or type == "strike" and f.st == "warn" and left <= 10 and gap < 74.0:
 			danger = true
+		elif type == "strike" and f.st == "warn" and left <= 20 and gap < 74.0:
+			return 0                                  # a cut begun now would not be over in time
 		elif type == "charge" and f.st == "attack" and gap < 56.0 and h.st == "stand":
 			_dodge = 14
 			return ActInput.JUMP | side
@@ -320,12 +327,15 @@ func _arrived(goal: Array) -> int:
 	var what: String = goal[2] if goal.size() > 2 else ""
 	if what == "use":
 		var spot := stage().near_spot()
+		if not h.on_floor:                           # above the chair is not in the chair
+			return 0
 		if spot.is_empty():                          # used up, or not in the middle yet
 			var back := _centre(_cell(goal))
 			if back == 0:
 				goals.pop_front()
 			return back
 		if spot.sign == "l" and game.play.h.d.met and game.play.h.untold() == 0:      # the librarian has heard it
+			_used = 0                                # its presses are not for the chair
 			goals.pop_front()
 			return 0
 		_used += 1

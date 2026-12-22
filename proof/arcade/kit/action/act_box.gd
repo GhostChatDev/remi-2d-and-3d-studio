@@ -75,15 +75,17 @@ static func _feel(hit: Dictionary, result: String, at: Vector2) -> void:
 	if hit.get("quiet", false):
 		return
 	var dir := Vector2(hit.get("dir", 1), -0.4)
+	var weight := ActWeight.of(hit.get("weight", hit.get("strength", ActWeight.LIGHT)))
+	var stop: int = hit.get("freeze", ActWeight.freeze(weight))
 	match result:
 		"hit":
-			ActStep.freeze(hit.get("freeze", 2))
-			ActJuice.hit(at, hit.get("strength", 1), dir, hit.get("damage", 0))
+			ActStep.freeze(stop)
+			ActJuice.hit(at, weight, dir, hit.get("damage", 0))
 			ActJuice.shake(hit.get("shake", 0.0))
 		"block":
-			ActStep.freeze(mini(hit.get("freeze", 2), 3))
+			ActStep.freeze(mini(stop, ActWeight.GUARDED))
 			ActJuice.hit(at, 1, -dir, 0, Color("#9fd3ff"))
 		"parry":
-			ActStep.freeze(8)
+			ActStep.freeze(ActWeight.PARRIED)
 			ActJuice.hit(at, 3, -dir, 0, Color("#fff3b0"))
 			ActJuice.flash(0.35)

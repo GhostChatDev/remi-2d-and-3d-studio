@@ -22,8 +22,11 @@ func run() -> void:
 	check(right.end.x > 25 and right.end.x > absi(right.position.x) + 5, "the kick reaches to the right, where the body looks")
 	s.free()
 	check(SprSheet.open("res://kit/sprite/tests/none").problems.size() == 1, "a missing sheet is a problem in words")
-	check(SprBake.places("loop", 4) == PackedFloat32Array([0.0, 0.25, 0.5, 0.75]) and SprBake.places("startup", 3) == PackedFloat32Array([0.0, 0.5, 1.0])
-		and SprBake.places("active", [0.3]) == PackedFloat32Array([0.3]), "where in a phase frames are taken")
+	check(SprBake.places("loop", 4) == PackedFloat32Array([0.0, 0.25, 0.5, 0.75]) and SprBake.places("active", [0.3]) == PackedFloat32Array([0.3])
+		and SprBake.places("stun", 3) == PackedFloat32Array([0.0, 0.5, 1.0]), "where in a phase frames are taken")
+	for n in range(1, 7):
+		var out := SprBake.places("startup", n)
+		check(out.size() == n and out[-1] < 0.95 and SprBake.places("active", n)[0] == 0.0, "the blow is the first picture of active, never the last of %d of the startup %s" % [n, out])
 	var images: Array[Image] = []
 	for i in 30:
 		images.append(Image.create_empty(5 + i % 7, 9 + i % 5, false, Image.FORMAT_RGBA8))

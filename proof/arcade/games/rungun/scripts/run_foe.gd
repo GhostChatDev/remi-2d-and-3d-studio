@@ -266,7 +266,7 @@ func _run_pattern() -> void:
 		"ladle", "ram":
 			vel.x = facing * (2.0 if t < 7 else 0.4)
 			if t >= 2 and t < 9:
-				ActBox.strike(ActBox.FOE, Rect2i(int(position.x) + (4 if facing > 0 else -28), int(position.y) - 32, 24, 28), {"damage": 1, "dir": facing, "from": self, "kind": "blow", "freeze": 4, "strength": 2}, _done)
+				ActBox.strike(ActBox.FOE, Rect2i(int(position.x) + (4 if facing > 0 else -28), int(position.y) - 32, 24, 28), {"damage": 1, "dir": facing, "from": self, "kind": "blow", "weight": "mid"}, _done)
 			if t == 2:
 				SndBox.play("run_knife", position)
 		"whistle":

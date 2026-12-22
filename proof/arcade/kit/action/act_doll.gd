@@ -5,6 +5,8 @@ extends RefCounted
 
 const COLOURS: Dictionary = {"skin": Color("#f0c8a0"), "hair": Color("#3a2a4d"), "coat": Color("#3fa7a0"), "dark": Color("#24566b"), "leg": Color("#39405e"), "blade": Color("#e9f6ff"), "gun": Color("#c9cfda")}
 
+const LONG: float = 0.75             # the blade, in parts of the height
+
 ## Degrees: 0 hangs down, 90 points ahead, 180 up. [lean, front arm, its elbow, back arm, its elbow, front leg, its knee, back leg, its knee, hips down in parts of the height]
 const POSES: Dictionary = {
 	"idle": [4, 18, 40, -20, 30, 10, -6, -12, -8, 0.0],
@@ -21,15 +23,17 @@ const POSES: Dictionary = {
 	"aim_f": [2, 90, 0, 70, 30, 14, -8, -16, -8, 0.0],
 	"wind": [-14, -120, -30, -40, 40, 26, -20, -26, -8, 0.03],
 	"cut": [22, 80, 10, -50, 20, 44, -30, -40, -4, 0.07],
+	"lift": [8, 96, 4, -44, 26, 30, -26, -34, -8, 0.02],
 	"raise": [-6, 172, 0, -40, 30, 20, -20, -30, -10, 0.0],
 	"low": [30, 50, 10, -60, 30, 80, -100, 10, -100, 0.0],
 	"stomp": [6, 120, 30, -120, 30, 6, 0, 60, -110, 0.0],
 }
-## clip -> [pose before the hit, pose of the hit, blade angle before, blade angle after]; no angles: no blade
+## clip -> [pose of the wind-up, pose of the contact, angle of the blade in the wind-up, at the contact, at the end, pose of the end if it is another]; no angles: no blade.
+## The contact is the first step of the active part. There the time stands still, so there the blade must be at the foe.
 const MOVES: Dictionary = {
-	"sword_1": ["wind", "cut", 200.0, 70.0], "sword_2": ["cut", "cut", 40.0, 150.0], "sword_3": ["raise", "cut", 230.0, 40.0],
-	"sword_up": ["low", "raise", 20.0, 190.0], "sword_air": ["raise", "cut", 220.0, 20.0], "sweep": ["low", "low", 10.0, 85.0],
-	"axe_kick": ["raise", "stomp"], "flying_kick": ["jump", "stomp"], "jab_r": ["wind", "aim_f", 90.0, 90.0],
+	"sword_1": ["wind", "cut", 200.0, 98.0, 40.0], "sword_2": ["cut", "cut", -30.0, 84.0, 150.0], "sword_3": ["raise", "cut", 230.0, 94.0, 35.0],
+	"sword_up": ["low", "lift", -20.0, 104.0, 190.0, "raise"], "sword_air": ["raise", "cut", 220.0, 90.0, 20.0], "sweep": ["low", "low", -40.0, 82.0, 100.0],
+	"axe_kick": ["raise", "stomp"], "flying_kick": ["jump", "stomp"], "jab_r": ["wind", "aim_f", 90.0, 90.0, 90.0],
 }
 
 
@@ -41,18 +45,11 @@ static func draw(c: CanvasItem, s: Dictionary, size: Vector2i, colours: Dictiona
 	var h := float(size.y)
 	if clip == "roll":
 		return _ball(c, t, f, h, colours)
-	var pose: Array = POSES.get(clip, POSES.idle)
-	var blade := NAN
+	var pose := _pose(s)
+	var blade := _blade(s)
 	if MOVES.has(clip):
-		var m: Array = MOVES[clip]
-		match s.phase:
-			"startup": pose = _mix(POSES.idle, POSES[m[0]], t)
-			"active": pose = _mix(POSES[m[0]], POSES[m[1]], minf(t * 1.6, 1.0))
-			_: pose = _mix(POSES[m[1]], POSES.idle, t * t)
-		if m.size() > 2:
-			blade = m[2] if s.phase == "startup" else (lerpf(m[2], m[3], t) if s.phase == "active" else m[3])
-			if s.phase == "active":
-				_trail(c, h, f, m[2], blade, colours.blade)
+		if s.phase == "active" and not is_nan(blade):
+			_trail(c, h, f, lerpf(MOVES[clip][2], blade, t * 0.7), blade, colours.blade)     # the crescent lies behind the blade and closes up
 	elif clip == "run":
 		var a := sin(t * TAU)
 		var b := cos(t * TAU)
@@ -78,6 +75,40 @@ static func draw(c: CanvasItem, s: Dictionary, size: Vector2i, colours: Dictiona
 	c.draw_set_transform(Vector2.ZERO)
 
 
+## The pose of a blow; everything else stands in POSES.
+static func _pose(s: Dictionary) -> Array:
+	if not MOVES.has(s.clip):
+		return POSES.get(s.clip, POSES.idle)
+	var m: Array = MOVES[s.clip]
+	var t: float = s.t
+	var end: Array = POSES[m[5] if m.size() > 5 else m[1]]
+	match s.phase:
+		"startup": return _mix(POSES.idle, POSES[m[0]], 1.0 - (1.0 - t) * (1.0 - t))
+		"active": return _mix(POSES[m[1]], end, 1.0 - (1.0 - t) * (1.0 - t))
+		_: return _mix(end, POSES.idle, t * t)
+
+
+## Degrees of the blade, or NAN without one.
+static func _blade(s: Dictionary) -> float:
+	var m: Array = MOVES.get(s.clip, [])
+	if m.size() < 5:
+		return NAN
+	match s.phase:
+		"startup": return m[2]
+		"active": return lerpf(m[3], m[4], 1.0 - (1.0 - s.t) * (1.0 - s.t))
+		_: return m[4]
+
+
+## px from the feet to where the blow is: the tip of the blade, or the hand (the foot in a kick) without one.
+static func tip(s: Dictionary, size: Vector2i) -> Vector2:
+	var pose := _pose(s)
+	var j := _joints(pose, float(size.y), s.facing)
+	var blade := _blade(s)
+	if not is_nan(blade):
+		return j.hand + _way(blade, s.facing) * size.y * LONG
+	return j.foot if s.clip in ["axe_kick", "flying_kick"] else j.hand
+
+
 static func _mix(a: Array, b: Array, k: float) -> Array:
 	var out := []
 	for i in a.size():
@@ -89,14 +120,26 @@ static func _way(degrees: float, f: float) -> Vector2:
 	return Vector2(sin(deg_to_rad(degrees)) * f, cos(deg_to_rad(degrees)))
 
 
-static func _figure(c: CanvasItem, p: Array, h: float, f: float, col: Dictionary, white: bool, blade: float, gun: bool) -> void:
-	var paint := func(key: String) -> Color: return Color.WHITE if white else col[key]
+## Where hips, neck, the near hand and the near foot are, px from the feet.
+static func _joints(p: Array, h: float, f: float) -> Dictionary:
 	var leg := h * 0.23
 	# The hips stand as high as the longer leg, so the feet are always on the ground.
 	var down := maxf(_way(p[5], f).y * leg + _way(p[5] + p[6], f).y * leg, _way(p[7], f).y * leg + _way(p[7] + p[8], f).y * leg)
 	var hip := Vector2(0, -down - 1.0)
 	var up := _way(180.0 - p[0], f)
 	var neck := hip + up * h * 0.32
+	var hand := neck + up * -2.0 + (_way(p[1], f) + _way(p[1] + p[2], f)) * h * 0.17
+	return {"hip": hip, "up": up, "neck": neck, "hand": hand, "foot": hip + (_way(p[5], f) + _way(p[5] + p[6], f)) * leg}
+
+
+static func _figure(c: CanvasItem, p: Array, h: float, f: float, col: Dictionary, white: bool, blade: float, gun: bool) -> void:
+	var paint := func(key: String) -> Color: return Color.WHITE if white else col[key]
+	var leg := h * 0.23
+	var k := thick(h)
+	var j := _joints(p, h, f)
+	var hip: Vector2 = j.hip
+	var up: Vector2 = j.up
+	var neck: Vector2 = j.neck
 	var arm := h * 0.17
 	for side in [1, 0]:           # far limbs first
 		var i: int = side * 2
@@ -106,23 +149,33 @@ static func _figure(c: CanvasItem, p: Array, h: float, f: float, col: Dictionary
 		var elbow := neck + up * -2.0 + _way(p[1 + i], f) * arm
 		var hand := elbow + _way(p[1 + i] + p[2 + i], f) * arm
 		if side == 1:
-			_limb(c, neck + up * -2.0, elbow, hand, (paint.call("dark") as Color), 3.0)
-		_limb(c, hip, knee, foot, (paint.call("leg") as Color).darkened(shade), 4.0)
-		c.draw_rect(Rect2((foot + Vector2(-2.0 if f > 0 else -3.0, -1.0)).round(), Vector2(5, 2)), (paint.call("hair") as Color))
+			_limb(c, neck + up * -2.0, elbow, hand, (paint.call("dark") as Color), 3.0 * k)
+		_limb(c, hip, knee, foot, (paint.call("leg") as Color).darkened(shade), 4.0 * k)
+		_block(c, foot, Vector2(-2.0 if f > 0 else -3.0, -1.0), Vector2(5, 2), paint.call("hair"), k)
 		if side == 0:
-			c.draw_line(hip, neck, paint.call("dark"), 8.0)
-			c.draw_line(hip + up, neck, paint.call("coat"), 6.0)
+			c.draw_line(hip, neck, paint.call("dark"), 8.0 * k)
+			c.draw_line(hip + up, neck, paint.call("coat"), 6.0 * k)
 			var head := neck + up * h * 0.1
-			c.draw_circle(head.round(), h * 0.13, paint.call("hair"))
-			c.draw_rect(Rect2((head + Vector2(0.0 if f > 0 else -3.0, -1.0)).round(), Vector2(3, 3)), paint.call("skin"))
-			_limb(c, neck + up * -2.0, elbow, hand, paint.call("coat"), 3.0)
-			c.draw_rect(Rect2((hand - Vector2.ONE).round(), Vector2(2, 2)), paint.call("skin"))
+			c.draw_circle(head.round() if k == 1.0 else head, h * 0.13, paint.call("hair"))
+			_block(c, head, Vector2(0.0 if f > 0 else -3.0, -1.0), Vector2(3, 3), paint.call("skin"), k)
+			_limb(c, neck + up * -2.0, elbow, hand, paint.call("coat"), 3.0 * k)
+			_block(c, hand, -Vector2.ONE, Vector2(2, 2), paint.call("skin"), k)
 			if not is_nan(blade):
 				var way := _way(blade, f)
-				c.draw_line(hand - way * 2.0, hand + way * h * 0.75, paint.call("blade"), 2.0)
+				c.draw_line(hand - way * 2.0, hand + way * h * LONG, paint.call("blade"), 2.0 * k)
 			elif gun:
 				var way := (hand - elbow).normalized()
-				c.draw_line(hand - way, hand + way * 6.0, paint.call("gun"), 3.0)
+				c.draw_line(hand - way * k, hand + way * 6.0 * k, paint.call("gun"), 3.0 * k)
+
+
+## How much thicker the lines of a tall body are.
+static func thick(h: float) -> float:
+	return maxf(1.0, h / 34.0)
+
+
+## Foot, face and hand. On a small body on whole pixels.
+static func _block(c: CanvasItem, at: Vector2, off: Vector2, size: Vector2, colour: Color, k: float) -> void:
+	c.draw_rect(Rect2((at + off).round() if k == 1.0 else at + off * k, size * k), colour)
 
 
 static func _limb(c: CanvasItem, a: Vector2, b: Vector2, d: Vector2, colour: Color, width: float) -> void:
@@ -147,7 +200,7 @@ static func _trail(c: CanvasItem, h: float, f: float, from: float, to: float, co
 static func _ball(c: CanvasItem, t: float, f: float, h: float, col: Dictionary) -> void:
 	var r := h * 0.5
 	c.draw_circle(Vector2(0, -r), r, col.dark)
-	c.draw_circle(Vector2(0, -r), r - 2.0, col.coat)
+	c.draw_circle(Vector2(0, -r), r - 2.0 * thick(h), col.coat)
 	var way := Vector2.from_angle(t * TAU * 2.0 * f)
 	c.draw_circle(Vector2(0, -r) + way * r * 0.5, r * 0.4, col.hair)
-	c.draw_line(Vector2(0, -r), Vector2(0, -r) - way * (r - 1.0), col.leg, 3.0)
+	c.draw_line(Vector2(0, -r), Vector2(0, -r) - way * (r - 1.0), col.leg, 3.0 * thick(h))

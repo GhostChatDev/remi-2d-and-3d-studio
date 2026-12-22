@@ -1,10 +1,11 @@
 extends SceneTree
 ## Bakes sprite sheets from job files. From proof/arcade:
 ##   xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy -s kit/sprite/tools/bake.gd -- path/to/hero.json [more.json]
-## A job: {"body": "RigBody3", "look": "id or a dictionary", "looks": "RigLooks", "output": "res://games/x/art/hero",
+## A job: {"body": "RigBody3", "look": "id or a dictionary", "looks": "RigLooks", "output": "res://art/hero",
 ##         "height_px": 64, "palette": "own", "clips": {"idle": {"loop": 6}, "jab_l": {"startup": 2, "active": 1, "recovery": 2}}}
 ## and everything of SprBake.DEFAULTS. "body" is a class name or a res:// path of a script with build(look) and
 ## snap(clip, phase, t) or pose(clip, phase, t). A look that is a name is found in `looks`.ALL.
+## A body with joint("tip") also gives its sheet the "ways" of its blade (SprBake.ways), for SprSmear.
 ## "hold": "sword" (and "hold_color": "#9fe8ff" if wanted) puts a thing in the hand by hold(kind, color) of the body, in
 ## every clip; "hold": {"sword_1": "sword", "shoot": "blaster"} only in the clips named, so that one sheet with one
 ## palette has them all.
@@ -40,8 +41,10 @@ func _bake(path: String) -> String:
 	var body: Variant = make_body(job)
 	if body is String:
 		return body
+	var ways := SprBake.ways(body, posing(body, job), job)
 	var start := Time.get_ticks_msec()
 	var made: Dictionary = await SprBake.sheet(self, body, posing(body, job), job)
+	made.json["ways"] = ways
 	var error := SprBake.save(made, job.output)
 	if error != OK:
 		return "cannot write %s: %s" % [job.output, error_string(error)]
