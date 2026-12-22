@@ -1,0 +1,48 @@
+name: Proof Checks
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: proof-checks-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  proof:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Chapter links and chapter lists
+        run: node design/source/check-chapters.js
+      - name: All handbook tests
+        run: node --test design/source/*.test.js
+      - name: Install Godot (official Linux build)
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          godot --version
+      - name: Relay Yard import
+        working-directory: proof/relay-yard
+        run: godot --headless --import
+      - name: Relay Yard headless tests
+        working-directory: proof/relay-yard
+        run: |
+          godot --headless --fixed-fps 60 -s tests/test_yard.gd 2>&1 | tee test.log
+          grep -q "^RESULT: PASS" test.log
+          if grep -E "^FAIL:|SCRIPT ERROR|^ERROR" test.log; then exit 1; fi
+      - name: Relay Yard 300-frame smoke run
+        working-directory: proof/relay-yard
+        run: |
+          godot --headless --fixed-fps 60 --quit-after 300 2>&1 | tee smoke.log
+          if grep -E "SCRIPT ERROR|^ERROR" smoke.log; then exit 1; fi

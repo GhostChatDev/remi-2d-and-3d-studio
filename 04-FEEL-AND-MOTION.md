@@ -2,6 +2,8 @@
 
 Game feel is how the game feels in your hands: the jump, the hit, the camera. It is the difference between "a game" and "a game I can't put down". It matters more than art.
 
+**3D space games:** the numbers below are for 2D (px, px/s, tiles). For metres, axes and the measured 3D walking numbers, read [20-3D-FOUNDATIONS.md](20-3D-FOUNDATIONS.md) first.
+
 **Rules:**
 1. Every feel number is one named constant with a unit (`JUMP_HEIGHT_TILES = 3.5`) and is listed in `FEEL.json`. No magic numbers hidden in code.
 2. Movement runs in `_physics_process` at a fixed 60 steps a second. Never tie speed to the frame rate.

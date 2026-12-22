@@ -2,6 +2,8 @@
 
 How a game in this studio is built inside Godot 4. Use Godot 4 only: many tutorials online are Godot 3 and will not work (see "Common pitfalls"). Language: GDScript with static types.
 
+**3D space games:** scale, axes, units, the proof game's scene list and its collision layers are in [20-3D-FOUNDATIONS.md](20-3D-FOUNDATIONS.md).
+
 ---
 
 ## 1. Project structure

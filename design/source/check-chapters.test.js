@@ -55,13 +55,13 @@ test('fails on a chapter missing from each of the four lists', () => {
 
 test('a bare number in PROJECT-INSTRUCTIONS does not count as listing the chapter', () => {
   const dir = copyTop();
-  fs.writeFileSync(path.join(dir, '20-3D-FOUNDATIONS.md'), '# 3D foundations\n');
-  for (const f of ['README.md', '00-START-HERE.md']) fs.appendFileSync(path.join(dir, f), '\n[20-3D-FOUNDATIONS.md](20-3D-FOUNDATIONS.md)\n');
-  fs.appendFileSync(path.join(dir, 'index.html'), '\n<a href="20-3D-FOUNDATIONS.md">20</a>\n');
+  fs.writeFileSync(path.join(dir, '29-SAMPLE-ROOMS.md'), '# Sample rooms\n');
+  for (const f of ['README.md', '00-START-HERE.md']) fs.appendFileSync(path.join(dir, f), '\n[29-SAMPLE-ROOMS.md](29-SAMPLE-ROOMS.md)\n');
+  fs.appendFileSync(path.join(dir, 'index.html'), '\n<a href="29-SAMPLE-ROOMS.md">29</a>\n');
   const pi = path.join(dir, 'PROJECT-INSTRUCTIONS.md');
-  fs.appendFileSync(pi, '\nKeep sprites under 20 px, a 15 degree ramp, made in 2020.\n');
-  assert.deepStrictEqual(check(dir).missing, ['PROJECT-INSTRUCTIONS.md: 20-3D-FOUNDATIONS.md is not in the list']);
-  fs.appendFileSync(pi, 'Also: 20 3D foundations.\n');
+  fs.appendFileSync(pi, '\nKeep sprites under 29 px, a 29 degree ramp, made in 2029.\n');
+  assert.deepStrictEqual(check(dir).missing, ['PROJECT-INSTRUCTIONS.md: 29-SAMPLE-ROOMS.md is not in the list']);
+  fs.appendFileSync(pi, 'Also: 29 sample rooms.\n');
   assert.deepStrictEqual(check(dir).missing, []);
 });
 
@@ -94,6 +94,16 @@ test('fails when a chapter is dropped from only the PROJECT-INSTRUCTIONS list', 
   const p = path.join(dir, 'PROJECT-INSTRUCTIONS.md');
   fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace('15 accessibility', 'accessibility'));
   assert.deepStrictEqual(check(dir).missing, ['PROJECT-INSTRUCTIONS.md: 15-ACCESSIBILITY.md is not in the list']);
+});
+
+test('00 accepts "20 3D foundations" but still fails when chapter 20 is not there at all', () => {
+  const dir = copyTop();
+  const p = path.join(dir, '00-START-HERE.md');
+  const text = fs.readFileSync(p, 'utf8');
+  assert.match(text, /\| 20 3D foundations \|/);
+  assert.deepStrictEqual(check(dir).missing, []);
+  fs.writeFileSync(p, text.split('\n').filter((l) => !l.includes('20 3D foundations')).join('\n'));
+  assert.deepStrictEqual(check(dir).missing, ['00-START-HERE.md: 20-3D-FOUNDATIONS.md is not in the list']);
 });
 
 test('fails when a chapter is dropped from only the README list', () => {
