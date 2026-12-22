@@ -1,6 +1,7 @@
 class_name GameHeroLook
 extends Node2D
-## The picture of the hero, drawn by code from poses. Your own art can take its place: the hero only calls show_state(), squash() and points().
+## The picture of the hero, drawn by code from poses. Your own art can take its place: the hero only calls show_state(), squash() and points(), and adds
+## `behind` (pictures of a dash) and `swing` (the way of the blade) as nodes of their own, so the motion viewer can tell them from the body.
 ## A pose, in px, facing right, up is plus: [hips x, y,  lean in degrees,  front foot x, y,  back foot x, y,  front hand x, y,  back hand x, y (hands seen
 ## from the shoulder),  where the blade points in degrees: 0 down, 90 ahead, 180 up, 270 behind].
 
@@ -32,20 +33,17 @@ var pose: Array = POSES.idle          # the one we see
 var grow: Vector2 = Vector2.ONE       # squash and stretch, springs back to 1
 var scarf: PackedVector2Array = []    # in the world
 var ghosts: Array[Dictionary] = []    # pictures a dash leaves behind
+var behind := Node2D.new()
+var swing := Node2D.new()
 var _before: PackedVector2Array = []
 var _body: Array = POSES.idle         # the pose before the feet found their place
 var _same: int = 0                    # steps of the same clip, or of the same part of the same blow
 var _feet: Array[Dictionary] = [{}, {}]      # where each foot stands in the world, and while it makes a step: from where, steps left
-var _behind := Node2D.new()
-var _swing := Node2D.new()
 
 
 func _init() -> void:
-	_behind.show_behind_parent = true
-	_behind.draw.connect(_draw_ghosts)
-	_swing.draw.connect(_draw_swing)
-	add_child(_behind)
-	add_child(_swing)
+	behind.draw.connect(_draw_ghosts)
+	swing.draw.connect(_draw_swing)
 
 
 func squash(x: float, y: float) -> void:
@@ -68,7 +66,7 @@ func show_state(now: Dictionary) -> void:
 			ghosts.append({"at": global_position, "pose": pose, "facing": s.facing, "left": 11})
 	s.flash = now.flash
 	_wave()
-	for c: Node2D in [self, _behind, _swing]:
+	for c: Node2D in [self, behind, swing]:
 		c.queue_redraw()
 
 
@@ -157,11 +155,12 @@ func _joints(p: Array) -> Dictionary:
 	return j
 
 
-## In the world, for tools and tests: where the blade ends, the hand, the feet.
+## In the world, for tools and tests: where the blade ends, the hand, the feet, and what hangs loose.
 func points() -> Dictionary:
 	var j := _joints(pose)
 	var there := grow * Vector2(s.facing, 1)
-	return {"tip": global_position + j.tip * there, "hand": global_position + j.hand0 * there, "feet": global_position}
+	return {"tip": global_position + j.tip * there, "hand": global_position + j.hand0 * there, "feet": global_position,
+		"loose_scarf": scarf[-1] if not scarf.is_empty() else global_position}
 
 
 func _wave() -> void:
@@ -174,7 +173,7 @@ func _wave() -> void:
 	scarf[0] = at
 	for i in range(1, SCARF):
 		var was := scarf[i]
-		scarf[i] += (was - _before[i]) * 0.8 + Vector2(-s.facing * 0.16, 0.13 + 0.1 * sin(Engine.get_physics_frames() * 0.13 - i * 0.9))
+		scarf[i] += (was - _before[i]) * 0.6 + Vector2(-s.facing * 0.32, 0.24 + 0.2 * sin(Engine.get_physics_frames() * 0.13 - i * 0.9))
 		scarf[i] = scarf[i - 1] + (scarf[i] - scarf[i - 1]).limit_length(3.0)
 		_before[i] = was
 
@@ -220,8 +219,8 @@ func _figure(c: CanvasItem, j: Dictionary, tint: Color) -> void:
 
 func _draw_ghosts() -> void:
 	for g in ghosts:
-		_behind.draw_set_transform(g.at - global_position, 0.0, Vector2(g.facing, 1))
-		_figure(_behind, _joints(g.pose), Color(GameData.COLOURS.trim, 0.05 * g.left))
+		behind.draw_set_transform(g.at - global_position, 0.0, Vector2(g.facing, 1))
+		_figure(behind, _joints(g.pose), Color(GameData.COLOURS.trim, 0.05 * g.left))
 
 
 ## The way the blade really went, from its own places: thin where it began, wide where it is now, gone soon after.
@@ -232,12 +231,12 @@ func _draw_swing() -> void:
 	var gone: float = s.t / 0.4 if s.phase == "recovery" else 0.0
 	var out: float = 1.0 if gone > 0.0 else clampf(s.t * 1.3 - 0.45, 0.0, 1.0)
 	var last: Array[Vector2] = []
-	_swing.draw_set_transform(Vector2.ZERO, 0.0, grow * Vector2(s.facing, 1))
+	swing.draw_set_transform(Vector2.ZERO, 0.0, grow * Vector2(s.facing, 1))
 	for i in 15:
 		var k := lerpf(0.15 + 0.7 * gone, 1.0, i / 14.0)
 		var j := _joints(_mix(b[0], b[1], k * 1.25, true) if k < 0.8 else _mix(b[1], b[2], (k - 0.8) * 5.0 * out, true))
 		var now: Array[Vector2] = [j.tip, j.hand0.lerp(j.tip, 1.0 - 0.75 * i / 14.0), j.hand0.lerp(j.tip, 1.0 - 0.3 * i / 14.0)]
 		for layer: int in ([1, 2] if i > 0 else []):
 			var colour: Color = GameData.COLOURS.trim if layer == 1 else GameData.COLOURS.blade
-			_swing.draw_primitive([last[0], now[0], now[layer], last[layer]], [Color(colour, (0.45 if layer == 1 else 0.9) * (1.0 - gone))], [])
+			swing.draw_primitive([last[0], now[0], now[layer], last[layer]], [Color(colour, (0.45 if layer == 1 else 0.9) * (1.0 - gone))], [])
 		last = now

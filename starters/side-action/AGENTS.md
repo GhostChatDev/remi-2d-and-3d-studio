@@ -7,7 +7,8 @@ A Godot 4.7 game seen from the side: run, jump, dash, a blade. It began as the s
 |---|---|
 | Play | `godot` |
 | Test everything | `godot --headless -s tools/studio.gd -- check` (add a word, `check rules`, to run only those tests) |
-| Film a move | `godot --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 -s tools/film.gd -- combo`, then LOOK at `shots/combo.png`. `-- play`: the bot plays the room. `-- moves`: all names. Linux without a screen: `xvfb-run -a` in front |
+| Film a move | `godot --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 -s kit/look/film.gd -- combo`, then LOOK at `look_film/combo/film.png`; `faults` in `facts.json` beside it say where to look closer. `-- moves`: all names. Linux without a screen: `xvfb-run -a` in front |
+| Film the bot in the room | the same with `-s tools/film.gd`: `shots/play.png` |
 | Export | `godot --headless --export-release Web build/index.html` (also Windows, macOS, Linux). Needs Godot's export templates |
 
 "Could not find base class": run `godot --headless --import` once. An exit code 0 proves nothing: any SCRIPT ERROR is red.
@@ -15,13 +16,13 @@ A Godot 4.7 game seen from the side: run, jump, dash, a blade. It began as the s
 ## What to change where
 | Wish | Place |
 |---|---|
-| Colours, run, jump, dash, blows, foe, room, words, tune | `game/data.gd`, nothing else |
+| Size of the picture, colours, run, jump, dash, blows, foe, room, words, tune | `game/data.gd`, nothing else |
 | How a pose or a blow looks | `POSES`, `BLOWS` in `game/hero_look.gd` |
 | How the foe looks | `game/foe.gd` |
 | Walls behind, light, goal | `game/room.gd` |
 | Title, health, menus | `game/hud.gd`, `game/main.gd` |
 
-New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`, a sound in `HIT_SOUNDS`, three poses in `BLOWS`. Then film it by its name: a foe stands in reach, so you see the contact too (`tools/look_stage.gd`). `combo` and `air` are the whole chains.
+New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`, three poses in `BLOWS`. Then film it by its name: a foe stands in reach, so you see the contact too (`tools/look_stage.gd`). `combo` and `air` are the whole chains.
 New room: draw `ROOM` with signs; the digits 1, 2, 3 ... are the way of the test bot, so move them too.
 
 ## Next jobs: read only these sections

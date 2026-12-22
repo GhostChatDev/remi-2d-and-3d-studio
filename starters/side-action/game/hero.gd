@@ -1,7 +1,7 @@
 class_name GameHero
 extends ActHero
 ## The hero: moves and fights by GameData (rules in kit/action), here with its sounds. The picture is GameHeroLook.
-## Everything that begins with look_ is for the film tools: they play a move by its name and ask where blade, hand and feet are.
+## Everything that begins with look_ is for the motion viewer: it plays a move by its name and asks where blade, hand and feet are.
 
 const TURN_STEPS: int = 6
 var look: GameHeroLook
@@ -15,7 +15,9 @@ func _init() -> void:
 	feel = GameData.feel()
 	hp = feel.max_hp
 	look = GameHeroLook.new()
+	add_child(look.behind)
 	set_skin(look)
+	add_child(look.swing)
 	add_to_group("look")
 	jumped.connect(func(kind: String) -> void:
 		SndBox.play("jump", position)
@@ -32,7 +34,7 @@ func _init() -> void:
 	connected_hit.connect(func(move: String, result: String) -> void:
 		if result == "hit":
 			SndBox.play("slash", position)
-			SndBox.play(GameData.HIT_SOUNDS.get(move, "hit_mid"), position))
+			SndBox.play(ActWeight.sound(feel.attacks[move].weight), position))
 	was_hurt.connect(func(_damage: int) -> void: SndBox.play("hurt", position))
 
 
@@ -62,17 +64,17 @@ func state() -> Dictionary:
 	return super().merged({"turn": float(turn_t) / TURN_STEPS, "speed": vel, "carry": carry, "floor": on_floor, "stride": stride()}, true)
 
 
-# ---- For the film tools (tools/film.gd): moves that play by their names. The game itself needs nothing below this line.
+# ---- For the motion viewer (kit/look): moves that play by their names. The game itself needs nothing below this line.
 
-## What the film tools can play besides the blows of GameData: move -> [[steps, buttons], ...].
+## What it can play besides the blows of GameData: move -> [[steps, buttons], ...].
 const SHOWN: Dictionary = {
-	"idle": [[60, 0]], "run": [[60, ActInput.RIGHT]], "turn": [[20, ActInput.RIGHT], [20, ActInput.LEFT]], "jump": [[14, 0], [40, ActInput.JUMP]], "run_jump": [[16, ActInput.RIGHT], [44, ActInput.RIGHT | ActInput.JUMP]],
-	"dash": [[8, 0], [30, ActInput.DASH]],
+	"idle": [[60, 0]], "run": [[60, ActInput.RIGHT]], "turn": [[20, ActInput.RIGHT], [20, ActInput.LEFT]], "jump": [[2, 0], [40, ActInput.JUMP]], "run_jump": [[16, ActInput.RIGHT], [44, ActInput.RIGHT | ActInput.JUMP]],
+	"dash": [[2, 0], [30, ActInput.DASH]],
 }
 ## The buttons of the blows in "specials" of GameData.HERO.
 const SPECIAL: Dictionary = {
-	"up": [[8, 0], [3, ActInput.UP | ActInput.ATTACK]], "crouch": [[8, 0], [3, ActInput.DOWN | ActInput.ATTACK]], "dash": [[8, 0], [6, ActInput.DASH], [3, ActInput.ATTACK]],
-	"air_up": [[4, 0], [14, ActInput.JUMP], [3, ActInput.JUMP | ActInput.UP | ActInput.ATTACK]], "air_down": [[4, 0], [14, ActInput.JUMP], [3, ActInput.JUMP | ActInput.DOWN | ActInput.ATTACK]],
+	"up": [[2, 0], [3, ActInput.UP | ActInput.ATTACK]], "crouch": [[2, 0], [3, ActInput.DOWN | ActInput.ATTACK]], "dash": [[2, 0], [6, ActInput.DASH], [3, ActInput.ATTACK]],
+	"air_up": [[2, 0], [14, ActInput.JUMP], [3, ActInput.JUMP | ActInput.UP | ActInput.ATTACK]], "air_down": [[2, 0], [14, ActInput.JUMP], [3, ActInput.JUMP | ActInput.DOWN | ActInput.ATTACK]],
 }
 
 var _to_press: Array = []        # by look_play: [[steps, buttons], ...]
@@ -93,7 +95,7 @@ func look_play(move: String) -> void:
 	var up := move == "air" or (move in feel.air_chain and not move in feel.chain)
 	var chain := feel.air_chain if up else feel.chain
 	var special: Variant = null if move in chain else feel.specials.find_key(move)
-	_to_press = (SPECIAL[special] if special != null else SHOWN.get(move, [[4, 0], [16, ActInput.JUMP]] if up else [[8, 0]])).duplicate(true)
+	_to_press = (SPECIAL[special] if special != null else SHOWN.get(move, [[2, 0], [16, ActInput.JUMP]] if up else [[2, 0]])).duplicate(true)
 	_last_blow = -1
 	if special == null and not move in SHOWN:
 		chain_i = maxi(chain.find(move), 0)
@@ -125,3 +127,7 @@ func look_points() -> Dictionary:
 
 func look_body() -> CanvasItem:
 	return look
+
+
+func look_smear() -> CanvasItem:
+	return look.swing

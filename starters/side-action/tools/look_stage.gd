@@ -1,6 +1,7 @@
 extends GameMain
-## The stage of the films and of the tests of the blows: the real game, and in front of the hero a foe of straw who only stands there. So a film shows
-## the contact too: the world that stops, sparks, shake and the white foe. For a blow in the air the foe hangs there until it is hit.
+## The stage of the motion viewer (kit/look/film.gd) and of the tests of the blows: the real game, and in front of the hero a foe of straw who only
+## stands there. So a film shows the contact too: the world that stops, sparks, shake and the white foe. For a blow in the air the foe hangs there
+## until it is hit.
 
 const AHEAD: int = 26                  # px from the hero to the foe
 const HIGH: int = 40                   # px above the floor, for blows in the air

@@ -38,6 +38,8 @@ func _data() -> void:
 	check(GameData.feel().problems().is_empty(), "every blow is whole and every name in the chains exists %s" % [GameData.feel().problems()])
 	check(GameData.HERO.specials.keys().all(func(key: String) -> bool: return key in GameHero.SPECIAL), "specials: only %s are buttons" % [GameHero.SPECIAL.keys()])
 	check(ActPattern.problems(GameData.FOE.pattern).is_empty(), "the foe's attack is one a player can see coming %s" % [ActPattern.problems(GameData.FOE.pattern)])
+	var tiles := Vector2i(GameData.ROOM[0].length(), GameData.ROOM.size()) * 16
+	check(tiles.x >= GameData.PICTURE.x and tiles.y >= GameData.PICTURE.y, "the room fills the picture: ROOM is %s px, PICTURE %s" % [tiles, GameData.PICTURE])
 	var map := ActMap.make(GameData.ROOM)
 	check(map.spawns.has("G") and map.spawns.has("f") and map.spawns.has("1"), "the room has a goal G, a foe f and marks for the bot")
 	map.free()
@@ -47,7 +49,8 @@ func _data() -> void:
 func _picture() -> void:
 	var seen := Rect2(Vector2(room.camera.corner), room.get_viewport_rect().size)
 	check(seen.grow(-8.0).has_point(room.goal), "the goal is on the first picture")
-	for size: Vector2i in [game.view.small.size, Vector2i(480, 270)]:
+	check(game.view.small.size == GameData.PICTURE and room.camera.view().size == GameData.PICTURE, "the picture has the size that GameData says")
+	for size: Vector2i in [GameData.PICTURE, Vector2i(480, 270)]:
 		game.view.small.size = size
 		seen = Rect2(Vector2(room.camera.corner), Vector2(size))
 		check(room.behind().encloses(seen), "the wall far behind fills a picture of %s: %s" % [size, room.behind()])
@@ -79,6 +82,12 @@ func _legs() -> void:
 	await frames(hero.feel.dash_steps)
 	check(hero.position.x - from.x > hero.feel.dash_speed * hero.feel.dash_steps * 0.8, "the dash carries as far as its numbers")
 	check(hero.look.ghosts.size() > 1, "and leaves pictures behind")
+	held = 0
+	var front := -99.0
+	for i in 40:
+		await physics_frame
+		front = maxf(front, (hero.look.scarf[-1].x - hero.look.scarf[0].x) * hero.facing)
+	check(front < 0.0, "and when he stops the scarf never flies before his face: %.0f px" % front)
 
 
 ## A new game on the stage of the films: a foe of straw stands in reach. Then that move plays by itself.
@@ -154,7 +163,8 @@ func _foe() -> void:
 ## Every blow plays by its name, alone, to be filmed, and the blade stays above the ground.
 func _look() -> void:
 	check(hero.is_in_group("look") and hero.look_body() is CanvasItem and hero.look_moves().size() >= 8, "the hero can be filmed")
-	check(hero.look_points().has("feet") and hero.look_points().has("tip") and hero.look_points().has("hand"), "its blade, hand and feet have places in the world")
+	check(["tip", "hand", "feet", "loose_scarf"].all(func(point: String) -> bool: return hero.look_points().has(point)), "its blade, hand, feet and scarf have places in the world")
+	check(hero.look_smear().is_inside_tree() and hero.look_body().find_children("*", "CanvasItem", true, false).is_empty(), "the way of the blade is a picture of its own, not a part of the body")
 	var feel := hero.feel
 	for move: String in feel.chain + feel.air_chain + feel.specials.values():
 		await _film(move)

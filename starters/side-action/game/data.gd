@@ -1,7 +1,11 @@
 class_name GameData
 extends RefCounted
 ## Every number, colour, word and the room itself. Change it here, run `check`, play.
-## Lengths in px of the 320 x 180 picture, times in steps (60 a second), speeds in px a step.
+## Lengths in px of the picture, times in steps (60 a second), speeds in px a step.
+
+## How much of the world one sees. 480 x 270 shows more, everybody stays as tall as they are; then make the window a whole multiple of it too
+## (project.godot, 1440 x 810). ROOM must be at least as large.
+const PICTURE: Vector2i = Vector2i(320, 180)
 
 const COLOURS: Dictionary = {
 	"coat": Color("#3557c9"), "trim": Color("#8fb4ff"), "scarf": Color("#ff5a4d"), "face": Color("#181428"), "eye": Color("#fff3b8"), "leg": Color("#3a4488"),
@@ -20,21 +24,20 @@ const HERO: Dictionary = {
 }
 
 ## Blows (kit/action/act_attack.gd). startup: winds up, active: hits, recovery: open. box: seen from the feet, facing right.
-## strength 1..4: how many sparks. freeze: steps the world stops. launch: px a step up. cancel: from which step something else may start.
+## weight: "light", "mid", "heavy" or "finisher". How long the world stops, shake, sparks, push and sound all follow from it (kit/action/act_weight.gd);
+## a number of your own beside it wins: freeze, knock, stun. launch: px a step up. cancel: from which step something else may start.
 const MOVES: Array[Dictionary] = [
-	{"name": "cut", "startup": 4, "active": 3, "recovery": 13, "box": Rect2i(2, -30, 34, 28), "damage": 2, "strength": 2, "freeze": 4, "knock": 1.9, "stun": 20, "lunge": 1.0,
+	{"name": "cut", "startup": 4, "active": 3, "recovery": 13, "box": Rect2i(2, -30, 34, 28), "weight": "mid", "damage": 2, "stun": 20, "lunge": 1.0,
 		"cancel": {"next": 10, "dash": 9, "jump": 9}, "cancel_hit": {"next": 8, "dash": 5, "jump": 7}},
-	{"name": "back_cut", "startup": 4, "active": 3, "recovery": 14, "box": Rect2i(2, -32, 36, 28), "damage": 2, "strength": 2, "freeze": 5, "knock": 1.9, "stun": 24, "lunge": 1.5,
+	{"name": "back_cut", "startup": 4, "active": 3, "recovery": 14, "box": Rect2i(2, -32, 36, 28), "weight": "mid", "damage": 2, "stun": 24, "lunge": 1.5,
 		"cancel": {"next": 11, "dash": 10, "jump": 10}, "cancel_hit": {"next": 9, "dash": 5, "jump": 7}},
-	{"name": "lift", "startup": 7, "active": 4, "recovery": 18, "box": Rect2i(0, -50, 34, 50), "damage": 3, "strength": 4, "freeze": 8, "knock": 0.5, "launch": 5.4, "stun": 30, "lunge": 1.2, "shake": 0.15,
+	{"name": "lift", "startup": 7, "active": 4, "recovery": 18, "box": Rect2i(0, -50, 34, 50), "weight": "finisher", "damage": 3, "knock": 0.5, "launch": 5.4, "stun": 30, "lunge": 1.2, "shake": 0.15,
 		"cancel": {"dash": 20}, "cancel_hit": {"jump": 9, "dash": 10}},
-	{"name": "air_cut", "startup": 3, "active": 3, "recovery": 9, "box": Rect2i(0, -34, 36, 40), "damage": 2, "strength": 2, "freeze": 4, "knock": 0.5, "launch": 2.8, "stun": 26, "hang": true,
+	{"name": "air_cut", "startup": 3, "active": 3, "recovery": 9, "box": Rect2i(0, -34, 36, 40), "weight": "mid", "damage": 2, "knock": 0.5, "launch": 2.8, "stun": 26, "hang": true,
 		"cancel": {"next": 10, "dash": 8}, "cancel_hit": {"next": 7, "dash": 5}},
-	{"name": "air_back", "startup": 4, "active": 3, "recovery": 12, "box": Rect2i(0, -38, 38, 42), "damage": 3, "strength": 3, "freeze": 6, "knock": 2.6, "launch": 3.0, "stun": 26, "hang": true,
+	{"name": "air_back", "startup": 4, "active": 3, "recovery": 12, "box": Rect2i(0, -38, 38, 42), "weight": "heavy", "damage": 3, "launch": 3.0, "stun": 26, "hang": true,
 		"cancel": {"dash": 10}, "cancel_hit": {"dash": 6}},
 ]
-
-const HIT_SOUNDS: Dictionary = {"cut": "hit_light", "back_cut": "hit_mid", "lift": "hit_heavy", "air_cut": "hit_light", "air_back": "hit_mid"}
 
 ## The foe: any number of ActFoe.REST and KINDS (kit/action/act_foe.gd). warn: steps between the sign and the blow.
 const FOE: Dictionary = {

@@ -5,9 +5,10 @@ extends TestKit
 const WISHES: Dictionary = {
 	"side-action": [
 		["game/data.gd", '"chain": ["cut", "back_cut", "lift"]', '"chain": ["cut", "back_cut", "stab", "lift"]'],
-		["game/data.gd", '	{"name": "lift",', '	{"name": "stab", "startup": 5, "active": 3, "recovery": 14, "box": Rect2i(2, -26, 44, 12), "damage": 2, "strength": 2, "freeze": 5, "knock": 1.9, "stun": 24, "lunge": 1.5, "cancel": {"next": 11}, "cancel_hit": {"next": 9}},\n	{"name": "lift",'],
+		["game/data.gd", '	{"name": "lift",', '	{"name": "stab", "startup": 5, "active": 3, "recovery": 14, "box": Rect2i(2, -26, 44, 12), "weight": "mid", "damage": 2, "stun": 24, "lunge": 1.5, "cancel": {"next": 11}, "cancel_hit": {"next": 9}},\n	{"name": "lift",'],
 		["game/data.gd", '"jump_height": 52.0', '"jump_height": 60.0'],
 		["game/data.gd", '"size": Vector2i(18, 20), "hp": 12', '"size": Vector2i(26, 30), "hp": 30'],
+		["game/data.gd", 'PICTURE: Vector2i = Vector2i(320, 180)', 'PICTURE: Vector2i = Vector2i(480, 270)'],
 	],
 }
 
@@ -65,4 +66,4 @@ func _wishes(kind: String, game: String) -> void:
 	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", game, "-s", "tools/studio.gd", "--", "check", "test_rules", "test_play"], out, true)
 	if code != 0:
 		print(out[0])
-	check(code == 0 and "CHECK: PASS" in out[0], "%s: still green with a chain of four, a higher jump and a bigger foe" % kind)
+	check(code == 0 and "CHECK: PASS" in out[0], "%s: still green with a chain of four, a higher jump, a bigger foe and a larger picture" % kind)

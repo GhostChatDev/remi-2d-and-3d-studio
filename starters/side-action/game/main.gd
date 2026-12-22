@@ -7,7 +7,7 @@ enum Mode { TITLE, PLAY, PAUSE, WON, LOST }
 static var settings_file: String = "user://settings.cfg"      # a test uses its own
 
 var mode: Mode = Mode.TITLE
-var view := ActPixelView.new()
+var view := ActPixelView.new(GameData.PICTURE)
 var hud := GameHud.new()
 var room: GameRoom
 var clock: int = 0                   # steps of this run

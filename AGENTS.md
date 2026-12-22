@@ -55,6 +55,7 @@ This studio is a handbook (00 to 42) and tested code (`proof/`) for original 2D 
 - Kits in a game's `kit/` stay unchanged. The people and places of our example games stay here.
 - `godot --headless -s tools/studio.gd -- check` in the game before every pull request. "Could not find base class": `godot --headless --import` once. Any SCRIPT ERROR is red, also with exit code 0.
 - Gray boxes first. Art only after moving and hitting feel good.
+- Motion is judged from pictures, not from code. The kit `look` belongs in every game: film a move with `kit/look/film.gd` (the comment at its top says how), LOOK at `film.png`, mend one thing, film again.
 - Every feel number has a name and a unit. Rules get tests that run without a screen; never weaken a test.
 - One step, one pull request, about 400 lines. Say what was not checked.
 - Each chapter from 32 on has "Not proven": read it before you promise something.
