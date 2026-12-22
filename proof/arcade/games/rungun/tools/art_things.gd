@@ -2,10 +2,7 @@ extends RefCounted
 ## Boxes, barrels, shields, flags, balloons, everything to pick up, and the pieces all of it breaks into.
 
 const B := preload("res://games/rungun/tools/run_brush.gd")
-const LETTERS: Dictionary = {
-	"h": ["#..#", "#..#", "####", "#..#", "#..#", "#..#"], "s": [".###", "#...", ".##.", "...#", "...#", "###."], "f": ["####", "#...", "###.", "#...", "#...", "#..."],
-	"r": ["###.", "#..#", "#..#", "###.", "#.#.", "#..#"], "l": ["#...", "#...", "#...", "#...", "#...", "####"], "g": [".###", "#...", "#.##", "#..#", "#..#", ".###"]}
-
+const RIMS: Dictionary = {"h": B.STEEL, "s": B.RED, "f": [3, 4, 5, 6, 7], "r": B.OLIVE, "l": B.WATER, "g": B.BRASS}
 
 static func paint(to: Object) -> void:
 	_boxes(to)
@@ -70,25 +67,21 @@ static func _boxes(to: Object) -> void:
 	to.add("sign", sign, Vector2i(17, 33))
 
 
-## The boxes of the guns turn a little and shine; the letter says which gun.
+## The sign of a gun: a drum skin with a coloured rim and an instrument on it. It rocks, and a light runs round the rim.
 static func _pickups(to: Object) -> void:
-	for id: String in LETTERS:
-		var ramp: Array = {"h": B.STEEL, "s": B.RED, "f": [3, 4, 5, 6, 7], "r": B.OLIVE, "l": B.WATER, "g": B.BRASS}[id]
+	for id: String in RIMS:
 		for i in 4:
-			var c := B.make(20, 18)
-			c.plate(1, 1, 18, 15, ramp, false)
-			c.rect(3, 3, 14, 11, 0)
-			c.rect(4, 4, 12, 9, 43 if i != 2 else 1)
-			for y in 6:
-				for x in 4:
-					if LETTERS[id][y][x] == "#":
-						c.rect(6 + x * 2, 5 + y, 2, 1, 0 if i != 2 else 26)
-						c.rect(6 + x * 2, 5 + y, 1, 1, 0)
-			for q in 16:                        # the shine runs over it
-				if i in [1, 3]:
-					c.put(q + (2 if i == 1 else 6), 16 - q, 1)
+			var c := B.make(24, 24)
+			c.ball(12, 12, 10.5, RIMS[id])
+			c.disc(12, 12, 8.6, 0)
+			c.disc(12, 12, 7.9, 44)
+			c.disc(11.5, 11.5, 7.2, 43)
+			for q in 8:                         # the pegs of the rim, one of them lit
+				var peg := Vector2(12, 12) + Vector2.from_angle(TAU * (q + 0.5) / 8.0) * 9.6
+				c.put(int(peg.x), int(peg.y), 1 if q % 4 == i else 0)
+			_instrument(c, id, [0, 1, 0, -1][i])
 			c.outline()
-			to.add("box_" + id, c, Vector2i(10, 16))
+			to.add("sign_" + id, c, Vector2i(12, 22))
 	var note := [".....#..", "....###.", "....#.##", "....#..#", "....#...", ".####...", "######..", "######..", ".####..."]
 	for spec: Array in [["note", 3, 21], ["note_big", 47, 48]]:
 		for i in 4:
@@ -122,6 +115,59 @@ static func _pickups(to: Object) -> void:
 			c.rect(roundi(8 - half), 7 + y, maxi(roundi(half * 2.0), 1), 1, 21 if y > 5 else 20)
 		c.outline()
 		to.add("medal", c, Vector2i(8, 17))
+
+
+static func _instrument(c: SprCanvas, id: String, rock: int) -> void:
+	match id:
+		"h":                                    # a snare with two sticks that beat in turn
+			c.line(Vector2(5, 5 + rock), Vector2(11, 9), 36, 1)
+			c.line(Vector2(18, 5 - rock), Vector2(12, 9), 36, 1)
+			c.rect(6, 10, 12, 8, 26)
+			c.rect(6, 10, 3, 8, 25)
+			for q in 4:
+				c.line(Vector2(6 + q * 3, 12), Vector2(8 + q * 3, 16), 43)
+			c.rect(5, 10, 14, 2, 21)
+			c.rect(5, 17, 14, 1, 22)
+		"s":                                    # a squeezebox that breathes
+			var wide := 8 + rock
+			var left := 12 - wide / 2
+			for q in wide:
+				c.rect(left + q, 8 + q % 2, 1, 9 - q % 2 * 2, 26 if q % 2 == 0 else 28)
+			c.rect(left - 3, 7, 3, 11, 0)
+			c.rect(left - 2, 8, 1, 9, 1)
+			c.rect(left + wide, 7, 3, 11, 0)
+			for q in 3:
+				c.put(left + wide + 1, 9 + q * 3, 20)
+		"f":                                    # a horn with a flame in its mouth
+			c.disc(9, 13, 4.2, 22)
+			c.disc(9, 13, 2.0, 43)
+			c.line(Vector2(8, 9), Vector2(13, 9), 22, 2)
+			c.poly([Vector2(12, 9), Vector2(16, 5), Vector2(16, 14), Vector2(12, 11)], 21)
+			c.rect(16, 5, 1, 9, 20)
+			c.poly([Vector2(17, 6), Vector2(20, 9 + rock), Vector2(17, 13)], 6)
+			c.rect(17, 9, 2, 2, 3)
+		"r":                                    # a trombone: a long slide and a wide mouth
+			c.line(Vector2(5, 9), Vector2(16, 9), 22, 1)
+			c.line(Vector2(7 + rock, 13), Vector2(18, 13), 22, 1)
+			c.rect(4, 8, 2, 3, 0)
+			c.rect(17, 9, 2, 5, 23)
+			c.rect(7 + rock, 13, 2, 4, 23)
+			c.line(Vector2(7 + rock, 16), Vector2(14, 16), 22, 1)
+			c.poly([Vector2(13, 15), Vector2(17, 13), Vector2(19, 13), Vector2(19, 19), Vector2(17, 19), Vector2(13, 17)], 21)
+		"l":                                    # a thin piccolo and its high note
+			c.line(Vector2(5, 17 + rock), Vector2(16, 6 + rock), 42, 3)
+			c.line(Vector2(5, 16 + rock), Vector2(15, 6 + rock), 40, 1)
+			for q in 4:
+				c.put(8 + q * 2, 14 - q * 2 + rock, 1)
+			c.rect(15, 15, 2, 2, 27)
+			c.rect(17, 11, 1, 5, 27)
+			c.rect(17, 11, 2, 1, 27)
+		"g":                                    # two cymbals: things to throw
+			for q in 2:
+				var x := 8.5 + q * 6 + rock * (1 - q * 2)
+				c.disc(x, 12, 3.4, 23, 1.9)
+				c.disc(x, 12, 2.4, 21, 2.2)
+				c.disc(x, 12, 1.0, 20, 1.6)
 
 
 static func _gear(to: Object) -> void:
@@ -173,6 +219,15 @@ static func _gear(to: Object) -> void:
 		c.rect(5, 1, 2, 4, spec[2])
 		c.outline()
 		to.add("life", c, Vector2i(0, 0))
+	var ladder := B.make(14, 40)                # hooked over the edge of a roof
+	for x: int in [2, 10]:
+		ladder.rect(x, 1, 2, 38, 11)
+		ladder.rect(x, 1, 1, 38, 9)
+	for q in 6:
+		ladder.rect(4, 6 + q * 6, 6, 1, 10)
+		ladder.rect(4, 7 + q * 6, 6, 1, 13)
+	ladder.outline()
+	to.add("ladder", ladder, Vector2i(7, 12))
 	var rope := B.make(24, 12)
 	for q in 3:
 		rope.line(Vector2(2, 3 + q * 3), Vector2(21, 2 + q * 3), 34, 1)

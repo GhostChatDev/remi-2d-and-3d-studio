@@ -21,7 +21,7 @@ static func machine(which: String, over: Dictionary = {}) -> RunMachine:
 	m.setup(which, base.merged(MACHINES[which], true).merged(over, true))
 	m.full = m.hp
 	m.gift = over.get("gift", "")
-	m.z_index = 4
+	m.z_index = 3                          # behind the walker and the people
 	m.data["touch"] = false                 # only while it rolls, see _brain
 	return m
 

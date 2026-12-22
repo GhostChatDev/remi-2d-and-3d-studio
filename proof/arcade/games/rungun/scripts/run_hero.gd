@@ -14,7 +14,7 @@ const BOMBS_OUT: int = 2                     # own bombs in the air at once
 const BOMB_SPEED: Vector2 = Vector2(2.9, -3.7)
 const THROW_STEPS: int = 14
 const EDGE: int = 8                          # px it keeps from the side of the picture
-const TALK: Dictionary = {"h": "HEAVY!", "s": "SCATTER!", "f": "FLAME!", "r": "ROCKETS!", "l": "LASER!"}
+const TALK: Dictionary = {"h": "DRUM ROLL!", "s": "BIG CHORD!", "f": "HOT HORN!", "r": "SLIDE THIS!", "l": "HIGH NOTE!"}
 
 var who: int = 0
 var gun_id: String = "pea"

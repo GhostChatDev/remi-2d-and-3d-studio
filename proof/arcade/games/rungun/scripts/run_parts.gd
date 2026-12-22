@@ -24,10 +24,10 @@ const ALL: Array[Dictionary] = [
 			{"x": 1568, "foes": [[0, "boat", "R", {"y": 172}], [80, "soldier", "L", {}], [200, "soldier", 90, {"from": "hang"}], [160, "soldier", 150, {"from": "hang"}]]}]},
 	{"id": "train", "title": "ON THE ROOFS OF THE NIGHT TRAIN", "place": "ruins", "music": "fight_1", "cols": 140, "train": 7.0, "arms": 640,
 		"cars": 7, "ground": [], "plat": [[24, 7, 5], [60, 7, 6], [98, 7, 5]],
-		"things": [[260, "soldier", {"act": "climb"}], [330, "crate", {"gift": "h"}], [352, "soldier", {}], [420, "thrower", {"row": 7}], [500, "soldier", {"act": "sit"}], [560, "guard", {}],
+		"things": [[280, "soldier", {"act": "climb", "side": 1}], [330, "crate", {"gift": "h"}], [352, "soldier", {}], [420, "thrower", {"row": 7}], [500, "soldier", {"act": "sit"}], [596, "guard", {}],
 			[640, "trumpet", {"gift": "g"}], [700, "soldier", {"from": "hang"}], [740, "soldier", {"from": "hang"}], [820, "bomber", {}], [900, "barrel", {}], [930, "soldier", {"act": "talk", "side": 1}], [954, "soldier", {"act": "talk"}],
-			[1010, "tuba", {"gift": "l", "row": 7}], [1100, "cook", {}], [1130, "cook", {}], [1240, "turret", {}], [1300, "crate", {"gift": "s"}], [1330, "guard", {}], [1380, "thrower", {}],
-			[1500, "officer", {}], [1600, "drum", {"gift": "h", "row": 7}], [1640, "bomber", {}], [1760, "soldier", {"act": "climb"}]],
+			[1010, "tuba", {"gift": "l", "row": 7}], [1100, "cook", {}], [1170, "cook", {}], [1240, "turret", {}], [1300, "crate", {"gift": "s"}], [1330, "guard", {}], [1380, "thrower", {}],
+			[1500, "officer", {}], [1600, "drum", {"gift": "h", "row": 7}], [1640, "bomber", {}], [1720, "soldier", {"act": "climb", "side": 1}]],
 		"gates": [{"x": 620, "foes": [[0, "gyro", "R", {"gift": "r"}]]}, {"x": 1220, "foes": [[0, "soldier", 60, {"from": "hang"}], [30, "soldier", 220, {"from": "hang"}], [40, "soldier", 140, {"from": "hang"}], [60, "guard", "R", {}], [30, "cook", "L", {}]]},
 			{"x": 1800, "foes": [[0, "gyro", "R", {}], [120, "gyro", "L", {"gift": "g"}], [100, "soldier", 160, {"from": "hang"}]]}]},
 	{"id": "yard", "title": "THE SCRAP YARD", "place": "desert", "music": "run_gun", "cols": 122,
@@ -101,6 +101,8 @@ static func problems() -> Array[String]:
 				out.append("%s: %s stands outside at %d" % [part.id, thing[1], thing[0]])
 			if not known(thing[1]):
 				out.append("%s: nobody knows '%s'" % [part.id, thing[1]])
+			elif not _stands(part, thing):
+				out.append("%s: %s at %d hangs in the air" % [part.id, thing[1], thing[0]])
 		var last := -1
 		for gate: Dictionary in part.gates:
 			if gate.x <= last or gate.x > wide - 320:
@@ -112,6 +114,20 @@ static func problems() -> Array[String]:
 				if not (RunFoe.PEOPLE.has(f[1]) or RunMachine.MACHINES.has(f[1])):
 					out.append("%s: no foe '%s'" % [part.id, f[1]])
 	return out
+
+
+## Has a thing firm ground under both feet? Who climbs must have a gap under him and the edge of a roof right beside him.
+static func _stands(part: Dictionary, thing: Array) -> bool:
+	var opts: Dictionary = thing[2]
+	if opts.has("y") or opts.get("from", "") == "hang":
+		return true
+	var rows := lines(part)
+	var floor_at := func(x: int) -> bool:
+		return range(maxi(int(opts.get("row", 8)), 0), ROWS).any(func(y: int) -> bool: return rows[y][clampi(x / TILE, 0, int(part.cols) - 1)] in ["#", "-"])
+	if opts.get("act", "") == "climb":
+		var side: int = opts.get("side", -1)
+		return not floor_at.call(thing[0] - 6) and not floor_at.call(thing[0] + 6) and floor_at.call(thing[0] + side * 9)
+	return floor_at.call(thing[0] - 5) and floor_at.call(thing[0] + 5)
 
 
 static func known(what: String) -> bool:

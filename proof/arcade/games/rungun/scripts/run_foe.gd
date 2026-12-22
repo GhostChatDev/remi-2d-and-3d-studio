@@ -3,7 +3,8 @@ extends ActFoe
 ## The men of the Hush. They fight, but they are people: they chat, eat, sleep, jump with fright, run away with waving arms,
 ## burn, laugh when you fall, and give up when their officer is gone. ActFoe gives the order warn, attack, recover;
 ## the attacks here are own ones, because each throws or fires something with its own picture.
-##   act   what it is busy with before it sees you: "", "talk", "sit", "laugh", "climb"
+##   act   what it is busy with before it sees you: "", "talk", "sit", "laugh"; or "climb": it comes up a ladder
+##         between two cars and hops onto the roof, side 1 to the right
 ##   from  "walk", "hang" (comes down under a balloon), "water" (a diver)
 
 const PEOPLE: Dictionary = {
@@ -23,6 +24,9 @@ const BURN: int = 54
 const PANIC_SPEED: float = 1.9
 const HOP: float = 4.6                 # px a step up, enough for two tiles
 const HEAR: int = 130                  # px: a man who is busy notices you that near
+const LADDER: float = 40.0             # px he climbs up to the edge
+const CLIMB: float = 0.5               # px a step
+const HOP_ON: Vector2 = Vector2(1.5, -3.0)
 const KIND_POSE: Dictionary = {"rifle": "stand~f", "tube": "crouch~f", "harpoon": "stand~f"}
 
 var act: String = ""
@@ -63,6 +67,8 @@ func place(at: Vector2) -> void:
 	rest_left = 20 + _tone
 	if from == "water":
 		hurt.on = false                     # under water
+	if act == "climb":
+		position.y += LADDER
 
 
 ## The nearest hero that can be hurt.
@@ -87,9 +93,18 @@ func _think() -> void:
 				SndBox.play("run_whee", position, 0.1)
 			elif from == "water":
 				_dive()
+			elif act == "climb":
+				if position.x < ActWorld.view().end.x - 8:
+					go("climb")
 			elif ActWorld.view().grow(20).intersects(box()):
 				go("busy" if act != "" else "move")
 		"busy": _busy()
+		"climb": _climb()
+		"hop":
+			vel.x = facing * HOP_ON.x
+			fall_and_move()
+			if on_floor:
+				go("move")
 		"fright":
 			fall_and_move()
 			if t >= FRIGHT:
@@ -119,6 +134,17 @@ func _busy() -> void:
 	var way := target_feet() - position
 	if target() != null and absf(way.x) < HEAR and absf(way.y) < 90 and on_picture():
 		notice()
+
+
+## Up the ladder with his face to the car; only on the roof he takes up his gun.
+func _climb() -> void:
+	position = home + Vector2(0, maxf(LADDER - t * CLIMB, 0.0))
+	vel = Vector2.ZERO
+	on_floor = false
+	walked += CLIMB
+	if t * CLIMB >= LADDER:
+		vel.y = HOP_ON.y
+		go("hop")
 
 
 ## Something loud: whoever is busy drops everything.
@@ -383,7 +409,9 @@ func _die(dir: int) -> void:
 func look() -> Array:
 	var loop := fmod((steps + _tone * 3) / 44.0, 1.0)
 	match st:
-		"busy": return [{"talk": "talk", "sit": "sit", "laugh": "laugh", "climb": "climb"}.get(act, "talk"), "loop", fmod((steps + _tone * 3) / 60.0, 1.0)]
+		"busy": return [{"talk": "talk", "sit": "sit", "laugh": "laugh"}.get(act, "talk"), "loop", fmod((steps + _tone * 3) / 60.0, 1.0)]
+		"climb": return ["climb", "loop", fmod(walked / 18.0, 1.0)]
+		"hop": return ["hang", "loop", 0.5]
 		"fright": return ["fright", "stun", clampf(float(t) / FRIGHT, 0.0, 0.999)]
 		"laugh": return ["laugh", "loop", fmod(steps / 26.0, 1.0)]
 		"cower": return ["cower", "loop", loop]

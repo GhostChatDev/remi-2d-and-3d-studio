@@ -8,6 +8,7 @@ const CREAM: Color = Color("#fff8ec")
 const GOLD: Color = Color("#ffe06a")
 const GREY: Color = Color("#9fb0b8")
 const RED: Color = Color("#ff6a4a")
+const HATS_MAX: int = 5
 const MID: Vector2 = Vector2(160, 90)
 const HOW: Array = [["stand~f", "p", "MOVE", "ARROWS OR A D", "STICK"], ["stand~u45", "p", "AIM UP, DOWN, SLANTED", "UP / DOWN", "STICK"], ["crouch~f", "p", "DUCK", "DOWN", "STICK DOWN"], ["air~f", "p", "JUMP", "Z OR SPACE", "A"],
 	["run~f", "g", "FIRE, KNIFE WHEN CLOSE", "X OR J", "X"], ["throw_item", "x", "THROW A CYMBAL BOMB", "C OR L", "B"], ["stand~d45", "g", "STAND STILL AND AIM", "SHIFT", "R SHOULDER"]]
@@ -96,8 +97,11 @@ func _player(h: RunHero, first: bool) -> void:
 	var x := 5.0 if first else 214.0
 	var own: int = game.score.points[h.who]
 	text("%d" % own, Vector2(x, 4), CREAM)
-	for i in mini(maxi(game.score.lives[h.who], 0), 5):
+	var life := life_look(game.score.lives[h.who])
+	for i in int(life[0]):
 		RunArt.draw(self, "life", h.who, Vector2(x - 1 + i * 11, 13))
+	if life[1] != "":
+		text(life[1], Vector2(x + 13, 17), CREAM)
 	var gun: Dictionary = RunGuns.ALL[h.gun_id]
 	var y := 166.0
 	draw_rect(Rect2(x - 2, y - 3, 100, 15), Color(0.08, 0.06, 0.1, 0.62))
@@ -105,7 +109,7 @@ func _player(h: RunHero, first: bool) -> void:
 		RunArt.draw(self, "pea", 0, Vector2(x + 7, y + 5))
 		text("--", Vector2(x + 18, y), GREY)
 	else:
-		RunArt.draw(self, "box_" + h.gun_id, 0, Vector2(x + 8, y + 10))
+		RunArt.draw(self, "sign_" + h.gun_id, 0, Vector2(x + 8, y + 14))
 		text(str(h.ammo), Vector2(x + 20, y), CREAM if h.ammo > int(gun.ammo) / 5 or game.clock % 16 < 8 else RED)
 	RunArt.draw(self, "grenade", 0, Vector2(x + 58, y + 5))
 	text(str(h.bombs), Vector2(x + 66, y), CREAM if h.bombs > 0 else RED)
@@ -115,6 +119,11 @@ func _player(h: RunHero, first: bool) -> void:
 		for i in RunWalker.HP:
 			draw_rect(Rect2(x + i * 9, y - 9, 8, 5), INK)
 			draw_rect(Rect2(x + 1 + i * 9, y - 8, 6, 3), RED if i < h.ride.hp else Color("#3a3444"))
+
+
+## Up to HATS_MAX lives are hats; more are one hat and a number, so none is ever hidden. [hats, words]
+static func life_look(lives: int) -> Array:
+	return [maxi(lives, 0), ""] if lives <= HATS_MAX else [1, "X %d" % lives]
 
 
 func _boss_bar(b: RunBoss) -> void:

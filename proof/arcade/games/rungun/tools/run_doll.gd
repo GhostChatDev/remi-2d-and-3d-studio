@@ -292,7 +292,7 @@ func _merge_poses(stand: bool, t: float) -> void:
 
 
 func _place_gun(clip: String, way: float, aims: bool) -> void:
-	gun.visible = gun_kind != "" and not clip in ["lie", "tied", "panic", "ko", "launched", "knockdown", "kneel_fall", "win", "hang", "sit", "cower", "fright", "throw_item"] and not clip.ends_with("~panic") and not clip.ends_with("~salute")
+	gun.visible = gun_kind != "" and not clip in ["lie", "tied", "panic", "ko", "launched", "knockdown", "kneel_fall", "win", "hang", "climb", "sit", "cower", "fright", "throw_item"] and not clip.ends_with("~panic") and not clip.ends_with("~salute")
 	var hand := body.joint("hand_r")
 	if aims:
 		gun.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(way)), hand)

@@ -43,6 +43,8 @@ func run() -> void:
 	await _band_and_walker()
 	await _bosses()
 	await _stage()
+	await _ladder()
+	await _in_sight()
 	_score()
 	world.free()
 
@@ -69,6 +71,11 @@ func _data() -> void:
 				if not SndBox.has(id) and id not in RunPad.MENU and id not in ["run_gun", "run_band_"]:
 					silent.append(id)
 	check(silent.is_empty(), "every sound that is asked for is there %s" % [silent])
+	var roof: Dictionary = RunParts.ALL[1]
+	check(not RunParts._stands(roof, [262, "soldier", {}]) and RunParts._stands(roof, [240, "soldier", {}]), "the check knows who would hang beside a wagon")
+	check(not RunParts._stands(roof, [1760, "soldier", {"act": "climb", "side": 1}]), "and that nobody climbs in the middle of a roof")
+	var signs := RunPickup.GUNS + ["g"]
+	check(signs.all(func(id: String) -> bool: return RunArt.count("sign_" + id) == 4), "every gun has its own sign, an instrument")
 
 
 ## Damage against a wall of flesh in 120 steps with the button held, and how far each gun reaches.
@@ -303,6 +310,44 @@ func _stage() -> void:
 		s.bridge = 20
 		await frames(90)
 		check((h.st == "dead") != low, "a low bridge: %s" % ("who ducks is safe" if low else "who stands is hit"))
+
+
+## A man of the train comes up between two cars, never aims from the ladder, and stands on the roof in the end.
+func _ladder() -> void:
+	world.free()
+	world = Node2D.new()
+	root.add_child(world)
+	ActStep.reset()
+	var s := RunStage.build(1, [func() -> int: return 0])
+	world.add_child(s)
+	await frames(2)
+	var man: RunFoe = null
+	for a in ActWorld.actors:
+		if a is RunFoe and (a as RunFoe).act == "climb":
+			man = a
+	check(man != null and man.position.y > 185.0, "he starts low between the cars")
+	var clips := {}
+	var floating := 0
+	for i in 150:
+		await physics_frame
+		if not is_instance_valid(man) or man.st == "dead":
+			break
+		if not man.on_floor:
+			clips[man.look()[0]] = true
+			floating += int(man.st not in ["climb", "hop"])
+	check(is_instance_valid(man) and man.on_floor and man.position.y == 160.0 and man.position.x > 288.0, "he climbs up and hops onto the roof")
+	check(floating == 0 and clips.keys() == ["climb", "hang"], "he never stands or aims in the air %s" % [clips.keys()])
+
+
+## Who can shoot you is drawn in front of what could hide him, and all lives can be read.
+func _in_sight() -> void:
+	await _room()
+	var w := RunWalker.put(world, Vector2(150, 160))
+	var tank := _man("tank", 190.0)
+	var crate := RunBox.put(world, "crate", Vector2(220, 160))
+	var kinds := RunFoe.PEOPLE.keys().filter(func(k: String) -> bool: return _man(k, 260.0).z_index <= maxi(w.z_index, maxi(tank.z_index, crate.z_index)))
+	check(kinds.is_empty() and w.z_index > tank.z_index, "nobody hides behind walker, tank or crate %s" % [kinds])
+	check(RunHud.life_look(5) == [5, ""] and RunHud.life_look(6) == [1, "X 6"] and RunHud.life_look(99) == [1, "X 99"] and RunHud.life_look(-1) == [0, ""], "more than five lives are a number")
 
 
 func _score() -> void:

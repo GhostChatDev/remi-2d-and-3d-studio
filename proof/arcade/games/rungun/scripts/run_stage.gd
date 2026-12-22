@@ -352,6 +352,8 @@ func _draw() -> void:
 			if x < view.end.x + 10 and x + wide > view.position.x:
 				var bob := int(t / 9 + i * 3) % 7 == 0
 				RunArt.draw(self, "car", i % 3, Vector2(x, 160 + int(bob)))
+				if i > 0:
+					RunArt.draw(self, "ladder", 0, Vector2(x - 7, 160))
 				RunArt.draw(self, "link", 0, Vector2(x + 256 + 4, 200))
 		RunArt.draw(self, "engine", t / 3 % 4, Vector2(part.cars * wide, 160))
 		RunArt.draw(self, "car", 2, Vector2(part.cars * wide + 196, 160))

@@ -1,6 +1,6 @@
 class_name RunPickup
 extends ActBody
-## A thing to walk into: a gun in its box, bombs, or something that only counts. It hops out, waits, blinks and goes.
+## A thing to walk into: a gun under its sign, an instrument on a drum skin, bombs, or something that only counts. It hops out, waits, blinks and goes.
 
 const POINTS: Dictionary = {"note": 200, "note_big": 1000, "fish": 500, "bun": 300, "medal": 2000}
 const GUNS: Array[String] = ["h", "s", "f", "r", "l"]
@@ -24,7 +24,7 @@ static func lay(into: Node, id: String, at: Vector2, v: Vector2 = Vector2(0, -3.
 
 
 func art() -> String:
-	return "box_" + what if what in GUNS or what == "g" else what
+	return "sign_" + what if what in GUNS or what == "g" else what
 
 
 func _physics_process(_delta: float) -> void:

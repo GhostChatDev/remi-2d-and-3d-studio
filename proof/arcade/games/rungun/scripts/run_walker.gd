@@ -30,7 +30,7 @@ var land: int = 0
 static func put(into: Node, feet: Vector2) -> RunWalker:
 	var w := RunWalker.new()
 	w.size = Vector2i(30, 48)
-	w.z_index = 9
+	w.z_index = 4                          # behind the people: nobody can hide behind the drum
 	into.add_child(w)
 	w.place(feet)
 	return w
