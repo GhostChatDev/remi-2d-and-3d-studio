@@ -6,6 +6,7 @@ extends RefCounted
 
 var room: GameRoom
 var marks: Array[Vector2] = []
+var at: int = 0                        # the mark it goes to
 var seen: Dictionary = {}              # states and moves of the hero so far -> the first step
 var steps: int = 0
 var _jumped: int = 0                   # steps since the last press
@@ -28,9 +29,11 @@ func think() -> int:
 	var foe := _foe_near()
 	if foe != null:
 		return _fight(hero, foe)
-	while marks.size() > 1 and hero.on_floor and absf(marks[0].x - hero.position.x) < 8.0 and absf(marks[0].y - hero.position.y) < 4.0:
-		marks.pop_front()
-	var way := marks[0] - hero.position
+	while at < marks.size() - 1 and hero.on_floor and absf(marks[at].x - hero.position.x) < 8.0 and absf(marks[at].y - hero.position.y) < 4.0:
+		at += 1
+	while at > 0 and hero.on_floor and hero.position.y - maxf(marks[at].y, marks[at - 1].y) > 24.0:      # it fell down: back to where the way goes up
+		at -= 1
+	var way := marks[at] - hero.position
 	var side := signi(roundi(way.x / 4.0))
 	var bits := ActInput.RIGHT if side > 0 else (ActInput.LEFT if side < 0 else 0)
 	_jumped += 1

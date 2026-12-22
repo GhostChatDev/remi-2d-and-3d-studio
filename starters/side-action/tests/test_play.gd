@@ -3,6 +3,7 @@ extends TestKit
 ## finished any more. Put the marks (the digits in GameData.ROOM) where a player would run, or make the way easier. The line "the bot:" says where it stood.
 
 var game: GameMain
+var bot: GameBot
 
 
 func run() -> void:
@@ -16,13 +17,13 @@ func run() -> void:
 	check(game.mode == GameMain.Mode.PLAY and not game.room.reached(), "standing still wins nothing")
 
 	SndBox.forget_counts()
-	var bot := GameBot.new(game.room)
+	bot = GameBot.new(game.room)
 	game.room.hero.control = bot.think
 	for i in 60 * 60:
 		await physics_frame
 		if game.mode != GameMain.Mode.PLAY:
 			break
-	print("the bot: %.1f s, health %d of %d, was at %s on the way to %s, did %s" % [bot.steps / 60.0, game.room.hero.hp, game.room.hero.feel.max_hp, game.room.hero.position, bot.marks[0], bot.seen.keys()])
+	print("the bot: %.1f s, health %d of %d, was at %s on the way to %s, did %s" % [bot.steps / 60.0, game.room.hero.hp, game.room.hero.feel.max_hp, game.room.hero.position, bot.marks[bot.at], bot.seen.keys()])
 	check(game.room.hero.hp > 0, "the bot lives (if not: the foes are too strong for a plain player. A longer warn, less damage, or more max_hp for the hero)")
 	check(game.mode == GameMain.Mode.WON and bot.steps > 60 * 5, "it reaches the goal within a minute, and not at once")
 	check(game.room.foes_left() < game.room.foes.size(), "a foe fell on the way")

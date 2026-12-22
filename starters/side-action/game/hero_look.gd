@@ -14,7 +14,7 @@ const POSES: Dictionary = {
 ## Move (GameData.MOVES) -> [wound up, the moment it hits, how it swings out]. A move that is not here looks like "cut".
 const BLOWS: Dictionary = {
 	"cut": [[-3, 10, -14, 6, 0, -6, 0, -5, 7, 7, 0, 222], [5, 9, 24, 11, 0, -9, 0, 10, -1, -7, 1, 78], [5, 9, 28, 11, 0, -9, 0, 8, -5, -8, 3, 58]],
-	"back_cut": [[3, 8, 34, 10, 0, -8, 0, -4, -6, 5, -6, -60], [6, 9, 12, 12, 0, -10, 0, 10, 1, -8, 2, 104], [6, 10, 2, 12, 0, -10, 0, 6, 8, -9, 0, 168]],
+	"back_cut": [[3, 8, 34, 10, 0, -6, 0, -4, -6, 5, -6, -60], [5, 9, 12, 12, 0, -5, 0, 10, 1, -8, 2, 104], [5, 10, 2, 12, 0, -5, 0, 6, 8, -9, 0, 168]],
 	"lift": [[-2, 6, 40, 8, 0, -8, 0, -6, -7, 6, -5, -80], [4, 12, -2, 7, 0, -7, 0, 8, 7, -7, -4, 146], [4, 15, -14, 5, 1, -5, -1, 1, 10, -8, -6, 214]],
 	"air_cut": [[0, 13, -16, 5, 6, -6, 3, -5, 8, 6, 2, 232], [3, 12, 30, 7, 3, -8, 6, 9, -2, -7, 4, 66], [3, 12, 34, 6, 3, -9, 6, 3, -8, -8, 4, 6]],
 	"air_back": [[2, 11, 36, 6, 4, -8, 6, -6, -6, 5, -5, -50], [3, 13, 2, 7, 5, -8, 2, 10, 2, -8, -1, 112], [2, 13, -10, 7, 5, -7, 1, 3, 9, -9, -3, 196]],
@@ -77,7 +77,8 @@ func _wanted() -> Array:
 	if s.attack != "":
 		var b := _blow()
 		match s.phase:
-			"startup": return _mix(b[0], b[1].slice(0, 7) + b[0].slice(7), smoothstep(0.4, 1.1, t) * 0.6)     # the body goes ahead of the blade
+			"startup":                       # the body goes ahead of the blade; that one leaves in the last step of a slow blow
+				return _mix(b[0], b[1], 0.35, true) if t > 0.9 else _mix(b[0], b[1].slice(0, 7) + b[0].slice(7), smoothstep(0.4, 1.1, t) * 0.6)
 			"active": return _mix(b[1], b[2], clampf(t * 1.3 - 0.45, 0.0, 1.0))     # its first step is the contact: a hit freezes on that
 		return _mix(b[2], POSES.idle if s.floor else POSES.fall, smoothstep(0.4, 1.0, t))
 	var out: Array = POSES.get(s.clip, POSES.idle)
@@ -98,7 +99,7 @@ func _stand(p: Array) -> Array:
 		var x := 3 + i * 2
 		var wanted: float = global_position.x + s.facing * p[x]
 		var foot := _feet[i]
-		if not stands or not foot.has("at") or absf(wanted - foot.at) > 20.0 or (foot.left > 0 and s.phase == "active"):
+		if not stands or not foot.has("at") or absf(wanted - foot.at) > 20.0 or (foot.left > 0 and s.phase == "active" and _same == 0):
 			_feet[i] = {"at": wanted, "left": 0}
 			continue
 		if foot.left == 0 and absf(wanted - foot.at) > SLIP:
