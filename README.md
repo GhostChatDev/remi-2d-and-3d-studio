@@ -1,8 +1,17 @@
-# 2D Game Studio for Godot
+# 2D and 3D Game Studio for Godot
 
-A handbook that turns Ghost Code into a small 2D game studio: one Ghost Code project, used for every 2D game you make in Godot 4 (Steam, Android, iOS and Web, with controller support). Each game gets its own repo; the studio stays the same.
+A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost Code project, used for every game you make in Godot 4 (Steam, Android, iOS and Web, with controller support). Each game gets its own repo; the studio stays the same.
 
-**Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 19 as project files.
+**Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 31 as project files.
+
+## Play the 3D proof game
+
+[proof/relay-yard](proof/relay-yard) is a small, complete 3D game made only with this handbook: a yard by the sea, a keeper, a choice and three endings. Models, sounds and music are all made by code. Open the folder in Godot 4.7 and press play.
+
+| | |
+|---|---|
+| <img src="design/proof/relay-yard-01-title.png" width="400" alt="Relay Yard, the title screen at evening"> | <img src="design/proof/relay-yard-02-gate-at-night.png" width="400" alt="Relay Yard, the gate lamp at night"> |
+| <img src="design/proof/relay-yard-03-ending-sent.png" width="400" alt="Relay Yard, the light was sent to the boat"> | <img src="design/proof/relay-yard-04-ending-kept.png" width="400" alt="Relay Yard, the light was kept in the yard"> |
 
 ## What is inside
 
@@ -34,6 +43,12 @@ A handbook that turns Ghost Code into a small 2D game studio: one Ghost Code pro
 | [23-DIALOGUE-AND-CUTSCENES.md](23-DIALOGUE-AND-CUTSCENES.md) | 2D and 3D: writing lines, choices that matter, the working dialogue system, 3D cutscene cameras, voice, translation |
 | [24-ART-DIRECTION.md](24-ART-DIRECTION.md) | 2D and 3D: five decisions, squint tests, colour script, key picture, the 3D style lock |
 | [25-3D-ART-STYLES.md](25-3D-ART-STYLES.md) | 12 3D art styles, each a real Godot screenshot of the same scene |
+| [26-3D-MODELS-AND-MATERIALS.md](26-3D-MODELS-AND-MATERIALS.md) | 3D models and materials: where models come from, sizes, budgets, textures, import, licences |
+| [27-3D-LIGHT-AND-EFFECTS.md](27-3D-LIGHT-AND-EFFECTS.md) | 3D light and effects: sun, night, fog, lamps, particles, screen effects, with numbers |
+| [28-3D-CHARACTERS-AND-ANIMATION.md](28-3D-CHARACTERS-AND-ANIMATION.md) | 3D characters and animation: parts or bones, feet that do not slide, blending, small life |
+| [29-3D-GENRES-AND-LEVELS.md](29-3D-GENRES-AND-LEVELS.md) | 3D genres and levels: 12 kinds of 3D game, sizes in metres, leading the player |
+| [30-3D-INTERFACE-SOUND-AND-SPEED.md](30-3D-INTERFACE-SOUND-AND-SPEED.md) | 3D interface, sound and speed: HUD in 3D, sound with a place, quality settings |
+| [31-3D-GAME-RECIPES.md](31-3D-GAME-RECIPES.md) | 3D game recipes: 4 complete plans that start from the proof game |
 
 ## The 33 genres
 

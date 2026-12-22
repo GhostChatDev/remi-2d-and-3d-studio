@@ -133,6 +133,7 @@ ODRUN, the keeper. Voice: dry, short, looks away from anything kind.
 THE WALKER, the player. No name, no lines except choices. Steady arc: changes Odrun, not themself.
 THE SWEEPER, the hazard. A cleaning machine that still tidies away anything that stands still.
   It is the theme in a machine: it gives and gives and never asks who for.
+THE FOX, a friend. Follows whoever carries light. No lines.
 
 ## The chain
 The lamp is failing, therefore Odrun needs the key, but the sweeper guards it, therefore he asks
@@ -142,7 +143,7 @@ a stranger, but the key holds one night, therefore boat or yard goes dark.
 Asks: Odrun. Doesn't say: whose boat it is, until you hold the key.
 Does: jump the sweeper, carry the key.       Turn: "My daughter's boat."
 Choice: send it (he goes cold) or keep it (the boat waits for morning). Nobody dies either way.
-Seen afterwards: the gate lamp lights.
+Seen afterwards: night falls, the gate lamp lights. Sent: the boat lights up. Kept: nine lamps on the wall.
 Flags: asked, place, kind, key, send, keep.
   kind -> he admits he will be cold, so the same choice now weighs more.
 

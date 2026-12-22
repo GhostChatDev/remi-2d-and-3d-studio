@@ -170,6 +170,8 @@ List the notes you did NOT fix and why.
 ---
 
 ## Step 7. Art style lock and first real art
+
+**Any game:** start with 24 (art direction). **3D models:** styles in 25, models in 26, light in 27.
 **Goal:** the look of the game, decided once, used everywhere.
 
 ```
@@ -186,6 +188,8 @@ Keep the gray-box collision shapes exactly as they are: art never changes the fe
 ---
 
 ## Step 8. Animation pass
+
+**3D characters:** use 28.
 **Goal:** the hero and the enemy move like living things.
 
 ```
@@ -202,6 +206,8 @@ If the art is more than this session can make, split it: 8a hero, 8b enemy.
 ---
 
 ## Step 9. Sound pass
+
+**3D:** sounds with a place are in 30.
 **Goal:** every action, hit and place sounds right.
 
 ```
@@ -285,6 +291,8 @@ Polish {AREA: combat / movement / pickups / UI / transitions}:
 ---
 
 ## Step 14. Performance and phone pass
+
+**3D:** quality settings and the order to look in are in 30.
 **Goal:** 60 fps on a mid-range phone, and the game fits phones well.
 
 ```
