@@ -80,6 +80,12 @@ func _bake(s: Dictionary) -> Dictionary:
 	return out
 
 
+## For after-images: the same shape in one colour.
+func look_ghost(on: CanvasItem, colour: Color) -> void:
+	var s := shown()
+	ActDoll._figure(on, ActDoll._pose(s), size.y, facing, {"skin": colour, "hair": colour, "coat": colour, "dark": colour, "leg": colour, "blade": colour, "gun": colour}, false, ActDoll._blade(s), false)
+
+
 func draw_shape() -> void:
 	var s := shown()
 	ActDoll._figure(self, ActDoll._pose(s), size.y, facing, colours, false, ActDoll._blade(s), false)

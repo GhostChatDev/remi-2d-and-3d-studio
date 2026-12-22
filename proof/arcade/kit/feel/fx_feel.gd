@@ -7,8 +7,10 @@ extends Node2D
 ## ActJuice.calm ("less motion") is obeyed: CALM says what is left of each layer.
 
 ## trail: light of the blade. star, spark, debris: where a blow lands. white: the picture of who is hit.
-const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white"]
-const CALM: Dictionary = {"spark": 0.5, "debris": 0.5}       # layer -> what is left of it with less motion; not named: all
+## ghost: after-images of a dash, a launcher, a signature move.
+const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white", "ghost"]
+const CALM: Dictionary = {"spark": 0.5, "debris": 0.5, "ghost": 0.0}      # layer -> what is left of it with less motion; not named: all
+const LAUNCH: float = 0.15             # body heights a step up: a blow that throws higher is a launcher
 const BODY: float = 60.0               # px of the body for which all numbers of this kit are written
 
 static var _off: Dictionary = {}
@@ -17,10 +19,13 @@ var hero: ActBody
 var style: FxStyle
 var tall: float = 1.0                  # times BODY
 var at: Dictionary = {}                # look_points() of this step, with a guess for what is missing
+var ghosts := FxGhosts.new()
 var trail := FxTrail.new()
 var contact := FxHit.new()
 var white := FxWhite.new()
 var _back: Array[Node2D] = []          # they hang on the hero and draw in the world, behind him
+var _clock: int = 0                    # steps that were not frozen
+var _fast: String = ""                 # what leaves after-images now: "dash", "blow" or nothing
 var _landed: Array[Vector2] = []       # contacts that the events of this step have told
 var _others: Array[Dictionary] = []    # contacts that only the juice knows: shots, guards, blows against the hero
 
@@ -82,6 +87,7 @@ func _meet(n: Node) -> void:
 
 func _dress() -> void:
 	trail.colours = style.blade
+	_behind(ghosts)
 	_behind(trail)
 	contact.tall = tall
 	add_child(contact)
@@ -103,7 +109,9 @@ func _physics_process(_delta: float) -> void:
 	for n in _back:
 		n.global_transform = Transform2D.IDENTITY
 	if ActStep.running():
+		_clock += 1
 		_light()
+		_images()
 	if ActJuice.current != null:
 		ActJuice.current.painter = _juice
 	for o in _others:
@@ -129,6 +137,8 @@ func heard(what: String, how: Dictionary) -> void:
 	match what:
 		"swing": _swing(how)
 		"hit": _hit(how)
+		"dash": _fast = "dash"
+		"dash_end": _fast = ""
 
 
 func _foe_heard(what: String, how: Dictionary, foe: ActBody) -> void:
@@ -144,6 +154,28 @@ func _swing(how: Dictionary) -> void:
 	trail.over = style.way.get(how.get("move", ""), "over" if trail.hand_was().y < at.get("neck", Vector2.ZERO).y + 0.12 * hero.size.y else "under")     # it began above the shoulder, or below
 	if much("trail") > 0.0:
 		trail.begin(how.get("weight", 1))
+	if _is_big(how):
+		_fast = "blow"
+
+
+## A signature move by the style, a finisher or a launcher.
+func _is_big(how: Dictionary) -> bool:
+	var a: Variant = hero.get("attack")
+	return how.get("move", "") in style.signature or how.get("weight", 1) == 4 or (a is ActAttack and a.launch > LAUNCH * hero.size.y)
+
+
+func _images() -> void:
+	if _fast == "blow" and hero.state().phase != "active":
+		_fast = ""
+	if _fast != "" and much("ghost") > 0.0 and _clock % FxGhosts.EVERY == 0:
+		ghosts.leave(body(), hero, style.ghost)
+	ghosts.step()
+
+
+## The node that draws the hero, or null when he draws himself.
+func body() -> CanvasItem:
+	var b: Variant = hero.call("look_body") if hero.has_method("look_body") else hero.skin
+	return b if b is CanvasItem and b != hero else null
 
 
 func _hit(how: Dictionary) -> void:
@@ -151,6 +183,7 @@ func _hit(how: Dictionary) -> void:
 	var push: Vector2 = how.get("push", Vector2(hero.facing, 0))
 	var where: Vector2 = how.get("at", at.get("tip", hero.middle()))
 	_landed.append(where)
+	ghosts.clear_at(where - Vector2(0, -0.4 * hero.size.y), 0.5 * hero.size.y)
 	if how.get("result", "hit") != "hit":
 		return _strike(where, -push, 1, style.guard)
 	_strike(where, push, weight, style.spark)
