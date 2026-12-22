@@ -7,8 +7,8 @@ extends Node2D
 ## ActJuice.calm ("less motion") is obeyed: CALM says what is left of each layer.
 
 ## trail: light of the blade. star, spark, debris: where a blow lands. white: the picture of who is hit.
-## ghost: after-images of a dash, a launcher, a signature move.
-const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white", "ghost"]
+## ghost: after-images of a dash, a launcher, a signature move. cloth: hair and cloth of the style.
+const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white", "ghost", "cloth"]
 const CALM: Dictionary = {"spark": 0.5, "debris": 0.5, "ghost": 0.0}      # layer -> what is left of it with less motion; not named: all
 const LAUNCH: float = 0.15             # body heights a step up: a blow that throws higher is a launcher
 const BODY: float = 60.0               # px of the body for which all numbers of this kit are written
@@ -23,9 +23,11 @@ var ghosts := FxGhosts.new()
 var trail := FxTrail.new()
 var contact := FxHit.new()
 var white := FxWhite.new()
+var loose: Array[Node2D] = []          # FxRope and FxCloth, as the style names them
 var _back: Array[Node2D] = []          # they hang on the hero and draw in the world, behind him
 var _clock: int = 0                    # steps that were not frozen
 var _fast: String = ""                 # what leaves after-images now: "dash", "blow" or nothing
+var _whip: float = 0.0                 # a blow will throw hair and cloth when it is over
 var _landed: Array[Vector2] = []       # contacts that the events of this step have told
 var _others: Array[Dictionary] = []    # contacts that only the juice knows: shots, guards, blows against the hero
 
@@ -89,6 +91,8 @@ func _dress() -> void:
 	trail.colours = style.blade
 	_behind(ghosts)
 	_behind(trail)
+	for what in style.loose:
+		_hang_on(what)
 	contact.tall = tall
 	add_child(contact)
 	add_child(white)
@@ -104,6 +108,20 @@ func _behind(n: Node2D) -> void:
 	_back.append(n)
 
 
+## Hair and cloth: behind the body, or with "place": "front" before it, but behind the front arm if the hero has a look_over().
+func _hang_on(what: Dictionary) -> void:
+	var n: Node2D = FxRope.make(what, tall)
+	loose.append(n)
+	if n.data.get("place", "behind") == "behind":
+		return _behind(n)
+	var arm: Variant = hero.call("look_over") if hero.has_method("look_over") else null
+	var next_to: Node = arm if arm is CanvasItem else null
+	(next_to.get_parent() if next_to != null else hero as Node).add_child(n)
+	if next_to != null:
+		n.get_parent().move_child(n, next_to.get_index())
+	_back.append(n)
+
+
 func _physics_process(_delta: float) -> void:
 	at = points()
 	for n in _back:
@@ -112,6 +130,7 @@ func _physics_process(_delta: float) -> void:
 		_clock += 1
 		_light()
 		_images()
+	_sway()
 	if ActJuice.current != null:
 		ActJuice.current.painter = _juice
 	for o in _others:
@@ -154,6 +173,7 @@ func _swing(how: Dictionary) -> void:
 	trail.over = style.way.get(how.get("move", ""), "over" if trail.hand_was().y < at.get("neck", Vector2.ZERO).y + 0.12 * hero.size.y else "under")     # it began above the shoulder, or below
 	if much("trail") > 0.0:
 		trail.begin(how.get("weight", 1))
+	_whip = 0.6 + 0.2 * float(how.get("weight", 1))
 	if _is_big(how):
 		_fast = "blow"
 
@@ -170,6 +190,20 @@ func _images() -> void:
 	if _fast != "" and much("ghost") > 0.0 and _clock % FxGhosts.EVERY == 0:
 		ghosts.leave(body(), hero, style.ghost)
 	ghosts.step()
+
+
+## Hair and cloth go on, slowly, while a hit holds the time. They are thrown when a blow is over: the body stands, they do not know it yet.
+func _sway() -> void:
+	var strength := much("cloth")
+	var thrown: bool = _whip > 0.0 and ActStep.running() and hero.state().phase != "active"
+	var ground := hero.position.y if hero.on_floor else INF
+	for n in loose:
+		n.visible = strength > 0.0
+		if thrown:
+			n.kick(Vector2(hero.facing, -0.75) * float(n.data.whip) * _whip * tall * minf(strength, 2.0))
+		if n.visible and (ActStep.running() or Engine.get_physics_frames() % 4 == 0):
+			n.step(at.get(n.data.at, at.neck) + Vector2(n.data.off[0] * hero.facing, n.data.off[1]) * tall, hero.facing, ground)
+	_whip = 0.0 if thrown else _whip
 
 
 ## The node that draws the hero, or null when he draws himself.
