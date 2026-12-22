@@ -2,7 +2,7 @@ extends SceneTree
 ## Makes the pictures of the front page from the shots of the games, and the icon, by code.
 ##   godot --headless -s tools/make_front.gd      then import again
 
-const SHOTS: Dictionary = {"arena": "5_guarded", "street": "2_glassworks", "rungun": "3_scrap_crab", "blade": "4_vesper", "castle": "3_host", "monsters": "1_battle",
+const SHOTS: Dictionary = {"arena": "5_palm_on_guard", "street": "2_glassworks", "rungun": "3_scrap_crab", "blade": "4_vesper", "castle": "3_host", "monsters": "1_battle",
 	"warden": "1_sail", "net_duel": "under_the_sea", "feel_room": "1_boss_lab"}
 ## The part of the shot without bars, names and numbers: a front page shows a game, not its display.
 ## The words of the page lie over the left third, two buttons over the right top corner: what counts stands between them.
