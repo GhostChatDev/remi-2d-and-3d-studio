@@ -2,7 +2,7 @@
 
 This project turns Ghost Code into a small game studio. It is built for 2D games, and it also handles a 2.5D board game (flat grid rules, shown with a 3D camera). You make ONE Ghost Code project with these files and use it for every game you make. Each game gets its own GitHub repo. The studio stays the same.
 
-**Real 3D movement is not covered yet.** The handbook has no chapters for 3D movement, 3D cameras or 3D models. If your brief says `3D space`, Ghost Code uses only the shared parts and tells you the 3D part is unproven.
+**Real 3D is covered only in part.** For `3D space` the handbook has 20 3D foundations and 21 3D movement and camera (walking, jump, slopes, camera limits). It has no chapters for 3D models, 3D art or lighting yet: for those Ghost Code uses only the shared parts and tells you that part is unproven.
 
 ## What is in the box
 
@@ -43,7 +43,7 @@ This project turns Ghost Code into a small game studio. It is built for 2D games
    **Pick your rules (section 1b of the brief).** Rules are how the player moves. Look is only how it is drawn. Skip 1b for a normal 2D game: it stays 2D with tiles. How Ghost Code reads your brief:
    - Old 2D brief, or sprites baked from 3D models: 2D tiles. Nothing to change.
    - Grid game shown with 3D toy models and a fixed camera (like the arena bomber), and you wrote `Grid board` in Rules: `Grid board`, units in cells.
-   - Explorer where ramps, heights or a wall hiding the hero change play, and you wrote `3D space` in Rules: `3D space`, units in metres (not covered by the handbook yet, see above).
+   - Explorer where ramps, heights or a wall hiding the hero change play, and you wrote `3D space` in Rules: `3D space`, units in metres (movement and camera: 20 and 21; models, art and lighting not covered by the handbook yet, see above).
    - You leave Rules empty and the art, the camera or your 1b Look or Camera asks for live 3D models (for example "3D style", an orbit camera, or the arena bomber with toy 3D models): Ghost Code asks one question, "Do height and depth change how you play?" It never guesses from the art. Yes gives `3D space`. No gives `Grid board` if your brief says the game is played on a grid of cells, otherwise `2D tiles`. It tells you the result in one line.
    - You leave Camera blank in 1b and in section 1: 2D tiles uses the camera the genre in 02 names; Grid board uses fixed 3D angle (a tilted fixed view of the board, as the arena example in 01 does; for a flat view write top-down in section 1 or here); 3D space uses behind the player (orbit). The Rules pick it, never the Look. Ghost Code says it in one line.
    - Two lines of your brief disagree: Ghost Code shows both and asks which is right.

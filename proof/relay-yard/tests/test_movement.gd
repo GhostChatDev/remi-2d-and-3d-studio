@@ -15,6 +15,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await _frames(2)
 	await _test_jump()
+	await _test_touch_buttons()
 	await _test_forward_after_turn()
 	await _test_slope()
 	_test_camera_limits()
@@ -70,12 +71,16 @@ func _test_jump() -> void:
 	await _frames(40)
 	_check(yard.player.is_on_floor() and absf(_feet() - start) < 0.02, "the player lands back on the floor (feet %.3f m)" % _feet())
 	# No jump in the air: a request while falling does nothing.
+	_place(Vector3(0.0, 0.0, 0.0))
+	await _frames(5)
+	yard.player.jump_request = true
+	await _frames(18)  # about 0.3 s up: still rising slowly, far from the 6 m/s of a take-off
+	var v_before := yard.player.velocity.y
 	yard.player.jump_request = true
 	await _frames(1)
-	yard.player.jump_request = true
-	await _frames(5)
-	var v_air := yard.player.velocity.y
-	_check(v_air < YardPlayer.JUMP_SPEED - 0.5, "a jump request in the air is ignored (vy %.2f m/s)" % v_air)
+	var v_after := yard.player.velocity.y
+	print("NUMBER: vy before a mid-air request %.2f m/s, one frame after %.2f m/s" % [v_before, v_after])
+	_check(not yard.player.is_on_floor() and v_after < v_before and v_after < YardPlayer.JUMP_SPEED - 3.0, "a jump request in the air is ignored (vy %.2f -> %.2f m/s)" % [v_before, v_after])
 	await _frames(60)
 	# No jump when the controls are off (a finished run).
 	_place(Vector3(0.0, 0.0, 0.0))
@@ -85,6 +90,38 @@ func _test_jump() -> void:
 	await _frames(10)
 	_check(absf(_feet()) < 0.02, "no jump while the controls are off (feet %.3f m)" % _feet())
 	yard.player.controls_enabled = true
+
+
+## The touch buttons press the same actions as the keys: jump, pause and retry work on a phone.
+func _test_touch_buttons() -> void:
+	var touch: TouchControls = yard.get_node("TouchControls")
+	for name_: String in ["jump", "pause", "retry"]:
+		_check(touch.buttons.has(name_) and touch.buttons[name_] is Button, "the touch control has a %s button" % name_)
+	_place(Vector3(0.0, 0.0, 0.0))
+	await _frames(5)
+	var start := _feet()
+	(touch.buttons["jump"] as Button).button_down.emit()
+	await _frames(24)
+	(touch.buttons["jump"] as Button).button_up.emit()
+	var h := _feet() - start
+	print("NUMBER: jump from the touch button reached %.3f m" % h)
+	_check(h > 1.0, "the touch Jump button makes the player jump (%.3f m)" % h)
+	await _frames(40)
+	var game := yard.game
+	(touch.buttons["pause"] as Button).button_down.emit()
+	await _frames(2)
+	(touch.buttons["pause"] as Button).button_up.emit()
+	_check(game.paused, "the touch Pause button pauses")
+	(touch.buttons["pause"] as Button).button_down.emit()
+	await _frames(2)
+	(touch.buttons["pause"] as Button).button_up.emit()
+	_check(not game.paused, "the touch Pause button resumes")
+	game.lose()
+	(touch.buttons["retry"] as Button).button_down.emit()
+	await _frames(2)
+	(touch.buttons["retry"] as Button).button_up.emit()
+	_check(game.state == RunGame.State.PLAYING, "the touch Retry button restarts a lost run")
+	_place(Vector3(0.0, 0.0, 0.0))
 
 
 ## Turn the view 90 degrees with a real mouse move, then push forward: the player must walk

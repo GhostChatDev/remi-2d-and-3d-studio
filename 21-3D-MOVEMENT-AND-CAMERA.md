@@ -10,12 +10,13 @@ Every number here was measured in the proof game `proof/relay-yard/` (Godot 4.7.
 |---|---|---|---|
 | move_left / right / forward / back | A D W S, arrows | left stick | left half: move stick |
 | look_left / right / up / down | J L I K, mouse (captured) | right stick | right half: drag |
-| jump | Space | A button | not built yet |
-| pause | P | Start | not built yet |
-| retry | R | Y button | not built yet |
+| jump | Space | A button | Jump button, bottom right |
+| pause | P | Start | Pause button, top right |
+| retry | R | Y button | Retry button, right side |
 
 - Button actions are added in code with `device = -1`, so any controller works (20 section 2).
-- A jump asked for in the air does nothing. A jump asked for while the controls are off (a finished run) does nothing. Both are tests.
+- A jump asked for in the air does nothing. A jump asked for while the controls are off (a finished run) does nothing. Both are tests. The air test starts a real jump, asks again 0.3 s later and checks the speed does not go back to 6 m/s (measured 1.75 -> 1.50 m/s); with the floor check removed it fails (0.00 -> 6.00 m/s).
+- The touch buttons press the same actions as the keys (`Input.action_press`), so one code path serves keyboard, controller and touch. Tested: Jump reached 1.246 m, Pause pauses and resumes, Retry restarts a lost run.
 - Pressing jump is read in `_physics_process`, the same fixed step as the movement, so it is never missed between frames.
 
 ## 2. Forward follows the view
@@ -73,6 +74,6 @@ The ramp is 15 degrees, 2 m wide and 4 m long.
 
 ## 8. The tests
 
-`test_movement.gd` (18 checks): jump height and time, landing, no air jump, no jump with controls off, the 90 degree turn, right after the turn, ramp climb, no slide, both pitch limits, yaw wrap, sensitivity (x2, both clamps), reduced motion. We also took the jump out of `player.gd`: the two jump checks failed (0.000 m), then passed again with it back.
+`test_movement.gd` (26 checks): jump height and time, landing, no air jump, no jump with controls off, the 90 degree turn, right after the turn, ramp climb, no slide, both pitch limits, yaw wrap, sensitivity (x2, both clamps), reduced motion. We also took the jump out of `player.gd`: the two jump checks failed (0.000 m), then passed again with it back.
 
-**Not proven here:** how it feels with a real controller or phone, a jump button on touch, coyote time and a jump buffer, steep slopes, moving platforms.
+**Not proven here:** how it feels with a real controller or phone, a real phone press on the touch buttons, coyote time and a jump buffer, steep slopes, moving platforms.
