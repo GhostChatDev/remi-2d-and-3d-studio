@@ -1,1 +1,18 @@
-{"title": "Murmur Vale", "line": "Listen, sing, and bring back the voice of the Old Bell: a small creature RPG.", "scene": "res://games/monsters/main.tscn", "order": 6}
+{
+	"title": "Murmur Vale",
+	"line": "Listen, sing, and bring back the voice of the Old Bell: a small creature RPG.",
+	"scene": "res://games/monsters/main.tscn",
+	"order": 6,
+	"kind": "Creature RPG",
+	"players": "1 player",
+	"keys": [
+		["Walk, choose", "Arrows, W A S D", "Stick, cross"],
+		["Talk, yes", "Z, Enter", "A"],
+		["Back; hold to run", "X, Shift", "B"],
+		["Menu", "Escape, C", "Start"]
+	],
+	"tip": "Creatures hide in the tall grass. Speak to everyone.",
+	"touch": {
+		"play": {"move": "cross4", "buttons": [["A", "YES"], ["B", "NO, RUN"]]}
+	}
+}

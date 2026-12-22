@@ -1,1 +1,21 @@
-{"title": "Lantern Row", "line": "Four rivals, three stages, one last light: a classic fighting game with motions, cancels and supers.", "scene": "res://games/street/main.tscn", "order": 2}
+{
+	"title": "Lantern Row",
+	"line": "Four rivals, three stages, one last light: a classic fighting game with motions, cancels and supers.",
+	"scene": "res://games/street/main.tscn",
+	"order": 2,
+	"kind": "2D fighting",
+	"players": "1-2 players",
+	"keys": [
+		["Move, jump, crouch", "W A S D", "Stick, cross"],
+		["Light and heavy punch", "U  I", "X  Y"],
+		["Light and heavy kick", "J  K", "A  B"],
+		["Lantern", "O", "RB"],
+		["Super", "L", "RT"],
+		["Throw", "H", "LB"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "Down, then toward, then punch: a special move. Every fighter has a move list in the pause.",
+	"touch": {
+		"play": {"move": "cross", "shape": "square", "buttons": [["X", "PUNCH"], ["Y", "HEAVY"], ["A", "KICK"], ["B", "HEAVY"], ["LB", "THROW"], ["RB", "LAMP"], ["RT", "SUPER"]]}
+	}
+}

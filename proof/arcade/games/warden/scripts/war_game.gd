@@ -151,7 +151,8 @@ func set_mode(m: Mode) -> void:
 	inp.on = m == Mode.PLAY
 	inp.forget()
 	get_tree().paused = m == Mode.PAUSE
-	if DisplayServer.get_name() != "headless":
+	TchPad.use("play" if m in [Mode.PLAY, Mode.DEAD] else "menu")
+	if DisplayServer.get_name() != "headless" and not TchPad.on():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if m in [Mode.PLAY, Mode.TALK, Mode.DEAD] else Input.MOUSE_MODE_VISIBLE
 
 

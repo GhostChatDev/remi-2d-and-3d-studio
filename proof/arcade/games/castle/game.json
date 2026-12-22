@@ -1,1 +1,23 @@
-{"title": "Lowcandle House", "line": "Two ways through one gothic house: explore it room by room, or run it anew each night.", "scene": "res://games/castle/main.tscn", "order": 5}
+{
+	"title": "Lowcandle House",
+	"line": "Two ways through one gothic house: explore it room by room, or run it anew each night.",
+	"scene": "res://games/castle/main.tscn",
+	"order": 5,
+	"kind": "Castle exploring, and runs",
+	"players": "1 player",
+	"keys": [
+		["Move, use what is here", "Arrows, W A S D", "Stick, cross"],
+		["Jump", "Z, Space", "A"],
+		["Strike", "X, J", "X"],
+		["Throw, second arm", "V, K", "Y"],
+		["Step back, roll", "C, L, Shift", "B"],
+		["Skills", "F  G", "LB  RB"],
+		["Flask", "Q", "Right stick in"],
+		["Map", "M", "Back"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "Hit back at once: the orange part of your candle returns.",
+	"touch": {
+		"play": {"move": "cross", "buttons": [["A", "JUMP"], ["X", "STRIKE"], ["B", "ROLL"], ["Y", "THROW"], ["LB", "SKILL"], ["RB", "SKILL 2"], ["R3", "FLASK"], ["BACK", "MAP"]]}
+	}
+}

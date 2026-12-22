@@ -27,7 +27,8 @@ func say(text: String, steps: int = 150) -> void:
 
 
 func _grab_mouse(on: bool) -> void:
-	if DisplayServer.get_name() != "headless":
+	TchPad.use("haul" if on else "off")
+	if DisplayServer.get_name() != "headless" and not TchPad.on():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
 
 

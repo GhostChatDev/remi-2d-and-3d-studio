@@ -1,1 +1,21 @@
-{"title": "Last Lantern", "line": "A 3D fighting game: side steps, strings, juggles, and one lantern that burns ten seconds.", "scene": "res://games/arena/main.tscn", "order": 1}
+{
+	"title": "Last Lantern",
+	"line": "A 3D fighting game: side steps, strings, juggles, and one lantern that burns ten seconds.",
+	"scene": "res://games/arena/main.tscn",
+	"order": 1,
+	"kind": "3D fighting",
+	"players": "1-2 players",
+	"keys": [
+		["Move, crouch, side step", "W A S D", "Stick, cross"],
+		["Left and right hand", "U  I", "X  Y"],
+		["Left and right leg", "J  K", "A  B"],
+		["Lantern", "O", "RB"],
+		["Super", "L", "RT"],
+		["Throw", "H", "LB"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "Tap up or down to step round a blow. Hold back to guard.",
+	"touch": {
+		"play": {"move": "cross", "shape": "square", "buttons": [["X", "HAND L"], ["Y", "HAND R"], ["A", "LEG L"], ["B", "LEG R"], ["LB", "THROW"], ["RB", "LAMP"], ["RT", "SUPER"]]}
+	}
+}

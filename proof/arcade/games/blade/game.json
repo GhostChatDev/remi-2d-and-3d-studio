@@ -1,1 +1,21 @@
-{"title": "Emberline", "line": "a courier, a burning scarf, a very fast blade: cut the dawn loose from three wardens and the one who ate it", "scene": "res://games/blade/main.tscn", "order": 4}
+{
+	"title": "Emberline",
+	"line": "A courier, a burning scarf, a very fast blade: cut the dawn loose from three wardens and the one who ate it.",
+	"scene": "res://games/blade/main.tscn",
+	"order": 4,
+	"kind": "Fast blade platformer",
+	"players": "1 player",
+	"keys": [
+		["Run", "Arrows, W A S D", "Stick, cross"],
+		["Jump, kick off walls", "Z, Space", "A"],
+		["Blade", "X, J", "X"],
+		["Dash", "C, L, Shift", "B"],
+		["Shot", "V, K", "Y"],
+		["Skill of a warden", "F, I", "LB"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "Dash, then jump: the speed stays with you.",
+	"touch": {
+		"play": {"move": "cross", "buttons": [["A", "JUMP"], ["X", "BLADE"], ["B", "DASH"], ["Y", "SHOT"], ["LB", "SKILL"]]}
+	}
+}

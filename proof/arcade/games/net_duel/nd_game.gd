@@ -299,6 +299,7 @@ func watch_last() -> void:
 	kind = Kind.HERE
 	_begin(Kind.HERE, NetMatch.replay(log), [str(log.names[0]), str(log.names[1])])
 	mode = Mode.REPLAY
+	TchPad.use("replay")
 	_speed = 2
 	_still = false
 

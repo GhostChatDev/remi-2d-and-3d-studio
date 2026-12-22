@@ -493,7 +493,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("nd_pause"):
 		get_viewport().set_input_as_handled()
 		hud.toggle_menu()
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseMotion and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or event.device == TchPad.SWIPE):
 		view.look(event.relative.x * 0.003, event.relative.y * 0.003)
 
 

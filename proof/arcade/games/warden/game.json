@@ -1,1 +1,25 @@
-{"title": "Hollow Tor", "line": "a 3D adventure with sword and sail: three embers, one dark beacon, and the warden who will not let go", "scene": "res://games/warden/main.tscn", "order": 7}
+{
+	"title": "Hollow Tor",
+	"line": "A 3D adventure with sword and sail: three embers, one dark beacon, and the warden who will not let go.",
+	"scene": "res://games/warden/main.tscn",
+	"order": 7,
+	"kind": "3D adventure",
+	"players": "1 player",
+	"keys": [
+		["Walk", "W A S D", "Left stick"],
+		["Look", "Mouse, arrows", "Right stick"],
+		["Jump, in the air: sail", "Space", "A"],
+		["Strike, heavy blow", "Left, right click", "X  Y"],
+		["Roll", "Shift", "B"],
+		["Parry", "F", "LB"],
+		["Use, take, talk", "E", "RB"],
+		["Drink", "R", "Cross up"],
+		["Look at one foe", "Q", "Right stick in"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "Parry just before a blow lands, and the foe stands open.",
+	"touch": {
+		"play": {"move": "stick", "look": true, "buttons": [["A", "JUMP"], ["X", "STRIKE"], ["B", "ROLL"], ["Y", "HEAVY"], ["LB", "PARRY"], ["RB", "USE"], ["R3", "AIM AT"], ["UP", "DRINK"]]},
+		"menu": {"move": "cross", "tap": true, "buttons": [["A", "YES"], ["B", "BACK"]]}
+	}
+}
