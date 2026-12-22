@@ -8,7 +8,8 @@ const DEEP := Color("#7a4a28")
 const PALE := Color("#f4e8c8")
 
 
-static func draw(stage: CasStage, on: CanvasItem) -> void:
+## What people stand in front of.
+static func furniture(stage: CasStage, on: CanvasItem) -> void:
 	for l in stage.lamps:
 		_lamp(on, l, stage.clock)
 	for s in stage.spots:
@@ -20,6 +21,10 @@ static func draw(stage: CasStage, on: CanvasItem) -> void:
 			"S": _goods(on, s, stage.clock)
 			"A": _altar(on, s.at, s.get("done", false), stage.clock)
 			"H": _fountain(on, s.at, s.get("done", false), stage.clock)
+
+
+## What lies in front of everybody.
+static func draw(stage: CasStage, on: CanvasItem) -> void:
 	for t in stage.things:
 		CasProps.draw_thing(on, t.sort, t.id, CasStage.feet(t.cell), stage.clock)
 	for d in stage.drops:

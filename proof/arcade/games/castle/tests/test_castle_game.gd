@@ -16,6 +16,7 @@ func run() -> void:
 	check(game.play is CasPlayHouse and not game.lines.is_empty(), "Z on the first row begins the House with its story")
 	await _all_said()
 	await _rooms()
+	await _throws()
 	await _stop_and_go()
 	await _fall()
 	await _ends()
@@ -48,6 +49,32 @@ func _all_said() -> void:
 		if game.lines.is_empty():
 			return
 		await _key(KEY_Z, 2)
+
+
+## Each thing one can throw, thrown with the real button at a butler: it leaves the hand, costs its wax and does what its line says.
+func _throws() -> void:
+	var p := game.play as CasPlayHouse
+	for id: String in CasArms.THROWN:
+		if id == "guard":
+			continue
+		p.enter("h6", -1, 0)
+		p.stage.start_at(p.hero.position + Vector2(60, 0), 1)
+		var foe := CasFoes.make("butler", 5.0)
+		p.stage.actors.add_child(foe)
+		foe.place(p.hero.position + Vector2(46, 0))
+		p.h.d.subs = [id]
+		p.h.d.sub = id
+		p.hero.wax = 20
+		await _key(KEY_V, 12)
+		var left := p.hero.wax
+		var pains: CasPains = p.stage.pains[foe]
+		var clip: String = p.stage.shots.list[0].clip if not p.stage.shots.list.is_empty() else "none"
+		var froze := false
+		for i in 60:
+			await physics_frame
+			froze = froze or pains.frozen > 0
+		check(foe.hp < int(foe.data.hp) and left == 20 - int(CasArms.THROWN[id].cost), "%s hits (%d of %d) for its wax (%d left, seen as '%s')" % [id, foe.hp, foe.data.hp, left, clip])
+		check(froze == (id == "bell"), "%s %s" % [id, "freezes" if froze else "does not freeze"])
 
 
 func _rooms() -> void:

@@ -42,6 +42,7 @@ var over: bool = false                       # the hero has left; wait for the n
 var _dark: CasDark
 var _fog: CasDark
 var _front: Node2D
+var _rear: Node2D
 var _tiles: Texture2D
 var _dice := RandomNumberGenerator.new()
 
@@ -72,12 +73,14 @@ func build(r: CasRooms.Room, zone_: String, by: CasHero, broken: Array, foes: Ar
 	_front = Node2D.new()
 	_front.z_index = 30
 	_front.draw.connect(_draw_front)
+	_rear = Node2D.new()
+	_rear.draw.connect(func() -> void: CasSpots.furniture(self, _rear))
 	_dark = CasDark.make(false, NIGHTS[zone])
 	_fog = CasDark.make(true, Color.BLACK, MISTS[zone], 1.0)
 	for n: Node in [CasScene.make(zone, r.size.y, "moon" in r.words or zone == "cellar"), map]:
 		add_child(n)
 	_furnish()
-	for n: Node in [actors, shots, _front, _fog, _dark, ActJuice.new(), camera]:
+	for n: Node in [_rear, actors, shots, _front, _fog, _dark, ActJuice.new(), camera]:
 		add_child(n)
 	_grates()
 	hero.hurt.taker = _hero_hit
@@ -221,6 +224,7 @@ func _physics_process(_delta: float) -> void:
 		_both_in_sight()
 	_light()
 	_front.queue_redraw()
+	_rear.queue_redraw()
 
 
 func _step_drops() -> void:

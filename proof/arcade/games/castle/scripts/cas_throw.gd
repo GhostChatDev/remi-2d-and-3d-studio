@@ -36,7 +36,8 @@ func go(id: String, harm: int) -> void:
 			for i in 3:
 				shots.fire(ActBox.HERO, hand, Vector2(hero.facing * (1.2 + 0.4 * i), -1.6 + 0.7 * i), rest.merged({"size": 6, "life": 170, "turn": 5.5, "through": true}))
 		"bell":
-			if shots.fire(ActBox.HERO, hero.middle(), Vector2.ZERO, rest.merged({"size": 10, "life": 26, "clip": "note", "pierce": true, "through": true, "knock": 0.0})):
+			rest.clip = "note"                    # the clip is also the name of the hit, and the modes freeze by that name
+			if shots.fire(ActBox.HERO, hero.middle(), Vector2.ZERO, rest.merged({"size": 10, "life": 26, "pierce": true, "through": true, "knock": 0.0})):
 				_keep("note")
 		"thorn":
 			rows.append({"x": hero.position.x, "y": hero.position.y, "dir": hero.facing, "n": 0, "t": 0, "data": rest})
