@@ -1,11 +1,19 @@
 class_name ActPixelView
 extends Node
-## A sharp 320 x 180 picture inside any window: every small pixel becomes a square of n x n window pixels, the rest is a dark edge.
-##   var view := ActPixelView.new(); add_child(view); view.world.add_child(hero)
+## The picture of a game in its own size inside any window.
+##   var view := ActPixelView.new(); add_child(view); view.world.add_child(hero)            320 x 180
+##   ActPixelView.new(Vector2i(480, 270))                                                   more room, still pixels
+##   ActPixelView.new(Vector2i(1920, 1080))                                                 painted: smooth
+## Pixels: each one becomes a square of n x n window pixels, the rest is a dark edge, everything stands on whole pixels.
+## Smooth (from 540 lines on, or the second value): it fills the window, and camera and actors also stand between two pixels.
+## An ActCamera in `world` takes size and smoothness from here.
 ## `world` moves with the camera, `hud` stands still.
 
 const SIZE: Vector2i = Vector2i(320, 180)
+const SMOOTH_LINES: int = 540
 
+var size: Vector2i
+var smooth: bool
 var world: Node2D
 var hud: CanvasLayer
 var small: SubViewport
@@ -15,12 +23,14 @@ var _back: ColorRect
 var _picture: TextureRect
 
 
-func _init() -> void:
+func _init(picture: Vector2i = SIZE, is_smooth: bool = picture.y >= SMOOTH_LINES) -> void:
+	size = picture
+	smooth = is_smooth
 	small = SubViewport.new()
-	small.size = SIZE
+	small.size = size
 	small.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	small.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-	small.snap_2d_transforms_to_pixel = true
+	small.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR if smooth else Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	small.snap_2d_transforms_to_pixel = not smooth
 	small.handle_input_locally = false
 	add_child(small)
 	world = Node2D.new()
@@ -39,7 +49,7 @@ func _init() -> void:
 	_layer.add_child(_back)
 	_picture = TextureRect.new()
 	_picture.texture = small.get_texture()
-	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if smooth else CanvasItem.TEXTURE_FILTER_NEAREST
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_picture)
@@ -50,9 +60,16 @@ func _ready() -> void:
 	fit()
 
 
+## The view a node is in, or null.
+static func of(node: Node) -> ActPixelView:
+	while node != null and not node is ActPixelView:
+		node = node.get_parent()
+	return node
+
+
 ## How many window pixels one small pixel gets in a window of this size.
-static func scale_for(window: Vector2i) -> int:
-	return maxi(mini(window.x / SIZE.x, window.y / SIZE.y), 1)
+static func scale_for(window: Vector2i, picture: Vector2i = SIZE) -> int:
+	return maxi(mini(window.x / picture.x, window.y / picture.y), 1)
 
 
 func fit() -> void:
@@ -60,7 +77,7 @@ func fit() -> void:
 	var stretch := get_viewport().get_screen_transform().get_scale()   # the project stretches its canvas; take that back
 	if stretch.x <= 0.0:
 		stretch = Vector2.ONE
-	var px := Vector2(SIZE * scale_for(win))
+	var px := Vector2(size) * (minf(float(win.x) / size.x, float(win.y) / size.y) if smooth else float(scale_for(win, size)))
 	var at := ((Vector2(win) - px) * 0.5).floor()
 	_picture.size = px / stretch
 	_picture.position = at / stretch
@@ -70,5 +87,5 @@ func fit() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var inner := event
 	if event is InputEventMouse:
-		inner = event.xformed_by(Transform2D(0.0, Vector2(SIZE) / _picture.size, 0.0, -_picture.position * Vector2(SIZE) / _picture.size))
+		inner = event.xformed_by(Transform2D(0.0, Vector2(size) / _picture.size, 0.0, -_picture.position * Vector2(size) / _picture.size))
 	small.push_input(inner, true)

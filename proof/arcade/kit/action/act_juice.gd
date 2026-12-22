@@ -5,7 +5,6 @@ extends Node2D
 ## ActJuice.calm = true (a setting for the player): no shake, no kick, no flash over the picture, fewer sparks.
 
 const SHAKE_MAX: float = 4.0         # px at most on a picture of 180 lines; on a taller one the same part of its height
-const LINES: float = 180.0
 const SPRING: float = 0.25           # how hard the pushed picture is pulled back, how much of its speed it keeps:
 const KEEP: float = 0.7              # it comes back in 4 steps and swings a little over
 const FADE: float = 0.05             # trauma lost in a step
@@ -99,7 +98,7 @@ func _spray(at: Vector2, count: int, colour: Color, dir: Vector2, speed: float, 
 
 ## How many px of this picture are one px of a picture of 180 lines.
 static func unit() -> float:
-	return ActWorld.camera.size.y / LINES if is_instance_valid(ActWorld.camera) else 1.0
+	return ActWorld.camera.unit() if is_instance_valid(ActWorld.camera) else 1.0
 
 
 ## A slow, smooth to and fro between -1 and 1. Chance in every step would only rattle.
@@ -131,27 +130,30 @@ func _physics_process(_delta: float) -> void:
 	veil = 0.0 if calm else maxf(veil - 0.06, 0.0)
 	if ActStep.running():
 		for s in sparks:
-			s.at += s.v
+			s.at += s.v * unit()
 			s.v.y += s.fall
 			s.left -= 1
 		sparks = sparks.filter(func(s: Dictionary) -> bool: return s.left > 0)
 		for t in texts:
 			t.left -= 1
-			t.at.y -= 0.8 if t.left > NUMBER_STEPS - 14 else 0.1
+			t.at.y -= (0.8 if t.left > NUMBER_STEPS - 14 else 0.1) * unit()
 		texts = texts.filter(func(t: Dictionary) -> bool: return t.left > 0)
 	queue_redraw()
 
 
 func _draw() -> void:
+	var big := unit()
 	for s in sparks:
 		var at: Vector2 = s.at.round()
 		if s.size > 2:       # the star of a hit
-			var r: float = s.size * (0.6 + 0.4 * s.left / s.all)
+			var r: float = s.size * big * (0.6 + 0.4 * s.left / s.all)
 			draw_colored_polygon([at + Vector2(-r, 0), at + Vector2(0, -r * 0.3), at + Vector2(r, 0), at + Vector2(0, r * 0.3)], s.colour)
 			draw_colored_polygon([at + Vector2(0, -r), at + Vector2(r * 0.3, 0), at + Vector2(0, r), at + Vector2(-r * 0.3, 0)], s.colour)
 		else:
-			draw_rect(Rect2(at, Vector2(s.size, s.size)), s.colour)
+			draw_rect(Rect2(at, (Vector2(s.size, s.size) * big).round()), s.colour)
 	for t in texts:
-		ActText.write(self, t.at.round(), t.text, t.colour if t.left > 8 or t.left % 2 == 0 else Color.TRANSPARENT, true)
+		draw_set_transform(t.at.round(), 0.0, Vector2.ONE * maxf(floorf(big), 1.0))
+		ActText.write(self, Vector2.ZERO, t.text, t.colour if t.left > 8 or t.left % 2 == 0 else Color.TRANSPARENT, true)
+	draw_set_transform(Vector2.ZERO)
 	if veil > 0.0:
 		draw_rect(Rect2(ActWorld.view()).grow(8), Color(veil_colour, veil))

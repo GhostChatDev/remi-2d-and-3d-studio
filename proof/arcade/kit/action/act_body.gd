@@ -195,7 +195,14 @@ func set_skin(node: Node) -> void:
 	queue_redraw()
 
 
+## Where the picture of it stands: whole pixels, or exactly where it is if the camera is smooth. The rules only know `position`.
+func drawn_at() -> Vector2:
+	return position + rest if is_instance_valid(ActWorld.camera) and ActWorld.camera.smooth else position
+
+
 func show_picture() -> void:
+	if is_instance_valid(ActWorld.camera) and ActWorld.camera.smooth:
+		RenderingServer.canvas_item_set_transform(get_canvas_item(), Transform2D(rotation, scale, skew, drawn_at()))
 	if skin != null and skin.has_method("show_state"):
 		skin.call("show_state", state())
 	queue_redraw()

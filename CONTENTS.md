@@ -546,16 +546,16 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 35 - | lines 111-114 | 55 tokens | Not proven
 35 - | lines 115-126 | 198 tokens | Ready prompt (after step 6, never at the end)
 
-36 = 36-2D-ACTION-KIT.md | whole file 1642 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
+36 = 36-2D-ACTION-KIT.md | whole file 1780 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
 36 §1 | lines 7-25 | 299 tokens | 1. Four heroes to start from
 36 §2 | lines 26-33 | 165 tokens | 2. Blows
 36 §3 | lines 34-51 | 349 tokens | 3. The world stops
 36 §4 | lines 52-64 | 96 tokens | 4. Foes that warn
 36 §5 | lines 65-80 | 225 tokens | 5. Bosses as data
-36 §6 | lines 81-86 | 115 tokens | 6. Camera
-36 §7 | lines 87-90 | 64 tokens | 7. A level is text
-36 - | lines 91-94 | 63 tokens | Not proven
-36 - | lines 95-104 | 148 tokens | Ready prompt (steps 2 to 4)
+36 §6 | lines 81-96 | 253 tokens | 6. Camera
+36 §7 | lines 97-100 | 64 tokens | 7. A level is text
+36 - | lines 101-104 | 63 tokens | Not proven
+36 - | lines 105-114 | 148 tokens | Ready prompt (steps 2 to 4)
 
 37 = 37-RUN-AND-GUN-AND-BLADE-ACTION.md | whole file 1505 tokens | 37. Run-and-gun and blade action: weapons, too much animation, breaking bosses, ranks
 37 part A | lines 9-51 | 576 tokens | Part A. Run-and-gun
@@ -587,10 +587,10 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 39 - | lines 102-105 | 44 tokens | Not proven
 39 - | lines 106-115 | 149 tokens | Ready prompt (step 3)
 
-40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 1734 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
+40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 1770 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
 40 §1 | lines 7-12 | 93 tokens | 1. Why bake
 40 §2 | lines 13-32 | 252 tokens | 2. What the tool does, in order
-40 §3 | lines 33-45 | 444 tokens | 3. Frames come from the rules
+40 §3 | lines 33-45 | 480 tokens | 3. Frames come from the rules
 40 §4 | lines 46-53 | 166 tokens | 4. Palettes, tiles, backgrounds
 40 §5 | lines 54-76 | 275 tokens | 5. Sound by maths
 40 §6 | lines 77-92 | 174 tokens | 6. Tunes as text

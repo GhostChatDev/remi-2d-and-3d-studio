@@ -39,7 +39,7 @@ Number of frames = startup / 1.6 (3 to 12), active / 2 (2 to 5), recovery / 2.6 
 - **Hands must stand out from the body.** Pale wraps, dark shirt front. A fist in front of a chest of the same colour is a blow nobody sees.
 
 - **Equal pictures are stored once.** Every sheet is a PNG and a JSON: where, how big, and where the feet are.
-- **Never move sprites by half pixels.** The whole game is drawn small (320 x 180, 480 x 270) and blown up by whole numbers.
+- **Never move sprites by half pixels.** The whole game is drawn small (320 x 180, 480 x 270) and blown up by whole numbers. In a painted HD picture it is the other way round: there whole pixels make slow things tremble. `ActPixelView.new(size)` knows both (36 §6).
 - **Hero lighter than the wall.** Measure it: see 37 section 6.
 - Second player: the same sheet, another palette, by a shader with at most 32 colours. A bug here made each second player too dark; only a picture showed it.
 

@@ -82,6 +82,16 @@ A boss is a table, not a script.
 
 It looks 28 px ahead after you have walked 12 steps one way, 1 px per step. Rooms slide in 32 steps. Up and down it only follows the floor you stand on.
 
+**The size of the picture is a setting of the game:** `ActPixelView.new(Vector2i(480, 270))`. The camera takes it from there, and look-ahead, feet line, shake and sparks grow with it.
+
+| Picture | For | How it moves |
+|---|---|---|
+| 320 x 180 (start value) | heroes of 24 to 32 px | whole pixels |
+| 480 x 270 | heroes of 36 to 56 px, more room to fight | whole pixels |
+| 1920 x 1080 | painted, heroes of about 240 px | camera and actors also between two pixels |
+
+The rules stay on whole pixels in all three: the same buttons end at the same place.
+
 **The worst fault of the round was here.** After a room change nobody was the camera, and the hero walked blind for 1,745 steps. All tests were green: the bot doesn't need a picture. Now the kit takes the camera back, and every bot test asks in each step whether the hero can be seen (41).
 
 ## 7. A level is text
