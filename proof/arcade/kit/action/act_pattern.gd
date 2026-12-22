@@ -1,7 +1,7 @@
 class_name ActPattern
 extends RefCounted
 ## The attacks of foes and bosses, as data: {"type": "fan", "count": 5, "warn": 30, "recover": 40, ...}.
-## Every pattern lives in three parts: warn (begin() has chosen its places), attack (run() for each step) and recover.
+## Every pattern lives in three parts: warn (begin() has chosen its places, mark() shows them), attack (run() for each step) and recover.
 ## So what is announced is what comes: a target chosen at the start of the warning does not move any more.
 ## Types and their numbers (all optional):
 ##   strike  box, active, lunge                  a blow ahead            charge  speed, steps, dizzy            runs until a wall stops it
@@ -9,9 +9,11 @@ extends RefCounted
 ##   aimed   shots, every, shot                  one after the other     fan     count, spread, shots, every    several at once
 ##   ring    count, shots, every, turn           to all sides            spiral  arms, steps, every, turn       turning arms
 ##   lob     count, spread, steps                falls on the hero       rain    columns, every, gap            from the top of the picture
+##   wave    sides, speed                        along the ground        beam    active, high                   a line to the edge
+##   blink   steps, away, then strike            gone, and there again   summon  kind, count, most              more foes
 ## `shot` is shot data for ActShots. A game may add its own: ActPattern.extra["name"] = func(foe: ActFoe, p: Dictionary, t: int) -> bool (true: done).
 
-const TYPES: Array[String] = ["strike", "charge", "leap", "swoop", "aimed", "fan", "ring", "spiral", "lob", "rain"]
+const TYPES: Array[String] = ["strike", "charge", "leap", "swoop", "aimed", "fan", "ring", "spiral", "lob", "rain", "wave", "beam", "blink", "summon"]
 const CLIPS: Dictionary = {"strike": "hook", "charge": "shoulder", "leap": "jump", "swoop": "flying_kick", "aimed": "projectile", "fan": "projectile", "lob": "throw_item", "wave": "overhead", "blink": "dash"}
 const RED: Color = Color("#ff4f64")
 
@@ -56,6 +58,10 @@ static func run(a: ActFoe, p: Dictionary, t: int) -> bool:
 		"charge": return _charge(a, p, t)
 		"leap": return _leap(a, p, t)
 		"swoop": return _swoop(a, p, t)
+		"wave": return _wave(a, p, t)
+		"beam": return _beam(a, p, t)
+		"blink": return _blink(a, p, t)
+		"summon": return _summon(a, p, t)
 		_: return _fire(a, p, t)
 
 
@@ -156,3 +162,105 @@ static func _fire(a: ActFoe, p: Dictionary, t: int) -> bool:
 				pool.fire(team, Vector2(top), Vector2(0, shot.get("speed", 2.6)), shot)
 		a.fired.emit(p.type)
 	return t >= (n - 1) * every
+
+
+static func _wave(a: ActFoe, p: Dictionary, _t: int) -> bool:
+	a.vel.x = 0.0
+	a.fall_and_move()
+	ActJuice.shake(0.4)
+	for side: int in ([1, -1] if p.get("sides", 2) == 2 else [a.facing]):
+		var shot: Dictionary = {"damage": a.data.damage, "owner": a, "size": 12, "clip": "wave"}.merged(p.get("shot", {}), true)
+		if ActShots.current != null:
+			ActShots.current.fire(a.hurt.team, a.position + Vector2(side * (a.size.x / 2 + 4), -int(shot.size) / 2 - 1), Vector2(side * float(p.get("speed", 2.4)), 0), shot)
+	a.fired.emit(p.type)
+	return true
+
+
+static func beam_box(a: ActFoe, p: Dictionary) -> Rect2i:
+	var view := ActWorld.view()
+	var high: int = p.get("high", 10)
+	var y := int(a.muzzle().y) - high / 2
+	var x := int(a.position.x) + a.facing * a.size.x / 2
+	var edge := view.end.x if a.facing > 0 else view.position.x
+	return Rect2i(mini(x, edge), y, absi(edge - x), high)
+
+
+static func _beam(a: ActFoe, p: Dictionary, t: int) -> bool:
+	if not a.flies():
+		a.vel.x = 0.0
+		a.fall_and_move()
+	ActJuice.shake(0.08)
+	_blow(a, p, beam_box(a, p))
+	return t >= int(p.get("active", 24)) - 1
+
+
+static func _blink(a: ActFoe, p: Dictionary, t: int) -> bool:
+	var gone: int = p.get("steps", 24)
+	if t == 0:
+		a.hurt.on = false
+		ActJuice.burst(a.middle(), 8, a.data.colour)
+	a.visible = t >= gone
+	if t == gone:
+		var goal := a.target_feet()
+		var away: int = p.get("away", 34)
+		var side := -1 if a.target_facing() > 0 else 1       # behind the hero, or in front when there is a wall
+		for s: int in [side, -side]:
+			var there := Vector2(goal.x + s * away, a.position.y)
+			var b := a.box()
+			if not ActWorld.solid(Rect2i(b.position + Vector2i(there - a.position), b.size)) and ActWorld.view().has_point(Vector2i(there) - Vector2i(0, 8)):
+				a.place(there)
+				break
+		a.face_target()
+		a.hurt.on = true
+		ActJuice.burst(a.middle(), 8, a.data.colour)
+	if t < gone + 14:                                          # it stands there for 14 steps before the blow
+		return false
+	return _strike(a, p, t - gone - 14)
+
+
+static func _summon(a: ActFoe, p: Dictionary, _t: int) -> bool:
+	a.mem.children = a.children.filter(func(c: Variant) -> bool: return is_instance_valid(c) and c.st != "dead")
+	a.children = a.mem.children
+	for i in int(p.get("count", 2)):
+		if a.children.size() >= int(p.get("most", 4)):
+			break
+		var foe := ActFoe.make(p.get("kind", "walker"), p.get("over", {}))
+		a.get_parent().add_child(foe)
+		var x := a.position.x + (1 if i % 2 == 0 else -1) * (a.size.x + 12 + 16 * (i / 2))
+		foe.place(Vector2(x, a.position.y - (30 if foe.flies() else 0)))
+		if ActWorld.solid(foe.box()):
+			foe.place(a.position)
+		ActJuice.burst(foe.middle(), 6, foe.data.colour)
+		a.children.append(foe)
+	a.fired.emit(p.type)
+	return true
+
+
+## Shows on the ground and in the air what is coming. `k` 0..1 is how far the warning has come. Drawn at the place of the foe.
+static func mark(c: ActFoe, p: Dictionary, k: float) -> void:
+	var on := int(k * 12.0) % 2 == 0 or ActJuice.calm
+	var soft := Color(RED, 0.25 + 0.35 * k)
+	match p.type:
+		"rain":
+			for x: float in c.mem.spots:
+				var view := ActWorld.view()
+				c.draw_rect(Rect2(x - 3 - c.position.x, view.position.y - c.position.y, 6, view.size.y), Color(RED, 0.10 + 0.12 * k))
+				if on:
+					c.draw_rect(Rect2(x - 3 - c.position.x, view.position.y + 2 - c.position.y, 6, 3), RED)
+		"beam":
+			var r := beam_box(c, p)
+			c.draw_rect(Rect2(Vector2(r.position) - c.position + Vector2(0, r.size.y * 0.5 * (1.0 - k)), Vector2(r.size.x, maxf(r.size.y * k, 1.0))), soft)
+		"leap":
+			var at: Vector2 = c.mem.goal - c.position
+			var wide: float = maxf(p.get("shock", 0), c.size.x * 0.5) * k
+			c.draw_rect(Rect2(at.x - wide, at.y - 2, wide * 2.0, 2), soft)
+		"charge":
+			for i in 3:
+				if int(k * 10.0 + i) % 3 != 0:
+					var x := c.facing * (c.size.x * 0.5 + 6.0 + i * 7.0)
+					c.draw_polyline([Vector2(x, -c.size.y * 0.7), Vector2(x + c.facing * 4, -c.size.y * 0.5), Vector2(x, -c.size.y * 0.3)], RED, 1.0)
+		"wave":
+			c.draw_rect(Rect2(-c.size.x * 0.5 - 14 * k, -3, c.size.x + 28 * k, 3), soft)
+		"aimed", "fan", "ring", "spiral", "lob":
+			c.draw_circle(c.muzzle() - c.position, 2.0 + 4.0 * k, soft)
+			c.draw_circle(c.muzzle() - c.position, 1.0 + 1.5 * k, Color.WHITE if on else RED)

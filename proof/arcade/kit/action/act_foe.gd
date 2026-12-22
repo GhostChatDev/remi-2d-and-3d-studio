@@ -355,7 +355,17 @@ func state() -> Dictionary:
 	return s
 
 
+func draw_shape() -> void:
+	ActFoeDoll.draw(self)
+
+
 func _draw() -> void:
+	if st == "warn":
+		ActPattern.mark(self, pattern, clampf(float(t) / int(pattern.get("warn", 24)), 0.0, 1.0))
+	elif st == "attack" and pattern.type == "beam":
+		var r := ActPattern.beam_box(self, pattern)
+		draw_rect(Rect2(Vector2(r.position) - position, r.size), ActPattern.RED)
+		draw_rect(Rect2(Vector2(r.position) - position, r.size).grow_individual(0, -2, 0, -2), Color.WHITE)
 	super()
 	if st == "warn":
 		var up := Vector2(0, -size.y - 11 - (t / 3 % 2))
