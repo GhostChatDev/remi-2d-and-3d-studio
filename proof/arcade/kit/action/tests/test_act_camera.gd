@@ -42,6 +42,7 @@ func _test_camera() -> void:
 		whole = whole and cam.position == cam.position.round() and b.position == b.position.round()
 		back += int(on_screen > last)
 		last = on_screen
+	near(b.position.x - 200.0, 255.0, 1.0, "the body walked px in 150 steps")
 	check(whole, "camera and body stand on whole pixels in all of 150 steps at 1.7 px a step")
 	check(back <= 1, "the body never trembles on the picture (%d steps back)" % back)
 	near(b.position.x - cam.position.x, 160 - ActCamera.LOOK, 2, "it looks ahead")
