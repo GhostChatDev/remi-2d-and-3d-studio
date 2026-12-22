@@ -213,6 +213,8 @@ func _think() -> void:
 
 
 func _run_pattern() -> void:
+	if t == ActPattern.first(pattern):
+		tell("swing", {"type": pattern.type})
 	if ActPattern.run(self, pattern, t) and st == "attack":
 		visible = true
 		hurt.on = true
@@ -235,6 +237,7 @@ func _warn(p: Dictionary) -> void:
 	go("warn")
 	ActPattern.begin(self, p)
 	warned.emit(p.type)
+	tell("warn", {"type": p.type})
 
 
 ## Falls (or hangs in the air when it flies) and moves by its speed.
@@ -302,6 +305,7 @@ func _fly() -> void:
 	move(vel)
 	if wall != 0:
 		vel.x = -x * 0.4
+		tell("bounce", {"speed": absf(x)})
 	if on_floor and down >= 0.0:
 		ActJuice.dust(position, 0.0)
 		hurt.safe = 30
@@ -321,8 +325,11 @@ func take(hit: Dictionary) -> String:
 	hp -= damage
 	_flash = 5
 	was_hit.emit(damage, "hit")
+	var where := {"at": hit.get("at", middle()), "push": hit.get("push", ActBox.push_of(hit))}
+	tell("hurt", where.merged({"weight": hit_weight}))
 	if hp <= 0:
 		_die(dir)
+		tell("die", where)
 		return "hit"
 	poise_left -= damage
 	if data.poise > 0 and poise_left > 0 and st != "fly" and st != "dizzy":
