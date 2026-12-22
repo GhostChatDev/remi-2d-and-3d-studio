@@ -17,6 +17,9 @@ var yaw: float = 0.0
 var pitch: float = PITCH_START
 var arm: SpringArm3D
 var camera: Camera3D
+## True after a real click asked to capture the mouse (Escape clears it). Kept apart from
+## Input.mouse_mode because a headless run always reports the mouse as visible.
+var capture_requested: bool = false
 
 
 func _init(p_player: YardPlayer) -> void:
@@ -55,8 +58,10 @@ func handle_look_input(event: InputEvent, captured: bool) -> bool:
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return false
 	if event is InputEventMouseButton and event.pressed:
+		capture_requested = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		capture_requested = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and captured:
 		var rel: Vector2 = event.relative

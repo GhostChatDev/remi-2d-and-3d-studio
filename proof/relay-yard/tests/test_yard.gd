@@ -137,8 +137,19 @@ func _test_mouse_look() -> void:
 	var tap := InputEventMouseButton.new()
 	tap.pressed = true
 	tap.device = InputEvent.DEVICE_ID_EMULATION
+	rig.capture_requested = false
 	rig.handle_look_input(tap, false)
-	_check(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "a tap copied from a touch does not capture the mouse")
+	_check(not rig.capture_requested, "a tap copied from a touch does not capture the mouse")
+	var click := InputEventMouseButton.new()
+	click.pressed = true
+	rig.handle_look_input(click, false)
+	_check(rig.capture_requested, "a real mouse click does capture the mouse")
+	var esc := InputEventKey.new()
+	esc.pressed = true
+	esc.keycode = KEY_ESCAPE
+	rig.handle_look_input(esc, true)
+	_check(not rig.capture_requested, "Escape lets the mouse go")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 ## Distance covered in 1 s at full speed (after a 0.5 s run-up), straight and diagonal.
