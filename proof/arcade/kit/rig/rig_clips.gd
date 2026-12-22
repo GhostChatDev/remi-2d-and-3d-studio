@@ -46,11 +46,10 @@ static func _raw() -> Dictionary:
 	return _data
 
 
-## Clips of a game's own, in the same form as clips/*.gd. A ready clip cannot be replaced, so no game changes the bodies of another.
-static func add(clips: Dictionary) -> void:
-	for id: String in clips:
-		if not has(id):
-			_data[id] = clips[id]
+## A clip of a game's own, in the same form as the ones here. A name that exists already is not taken over.
+static func add(id: String, clip: Dictionary) -> void:
+	if not _raw().has(id):
+		_data[id] = clip
 
 
 static func names() -> Array[String]:

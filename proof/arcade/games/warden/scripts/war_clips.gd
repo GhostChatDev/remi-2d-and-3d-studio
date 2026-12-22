@@ -48,13 +48,16 @@ static func _with_arms(from: Dictionary, arms: Dictionary) -> Dictionary:
 static func install() -> void:
 	if RigClips.has("war_parry"):
 		return
-	RigClips.add(ALL)
+	for id: String in ALL:
+		RigClips.add(id, ALL[id])
 	var hold := {"LW": [-0.24, 1.18, -0.40], "RW": [0.24, 1.18, -0.40], "el": [-0.9, -0.8, 0.2], "er": [0.9, -0.8, 0.2], "hl": [0, 0, 60], "hr": [0, 0, 60], "F": [0.5, 0.5, 0.2]}
 	var shield := {"LW": [-0.10, 1.24, -0.44], "RW": [0.34, 1.06, 0.02], "el": [-1, -0.5, 0.1], "er": [0.8, 0, 1], "hl": [0, 0, 40], "blade": [0.0, 0.25, -1.0], "F": [1, 1, 0]}
 	# the halves of a walk are mirrored, so a thing in both hands stays where it is; a shield must not change the arm
 	var step: Dictionary = RigClipsStand.ALL["walk"]
-	RigClips.add({"war_carry": _with_arms(RigClipsStand.ALL["idle"], hold), "war_carry_walk": _with_arms(step, hold),
-		"war_shield": _with_arms(RigClipsStand.ALL["guard_idle"], shield), "war_shield_walk": _with_arms(RigClipsStand.ALL["walk_f"], shield)})
+	RigClips.add("war_carry", _with_arms(RigClipsStand.ALL["idle"], hold))
+	RigClips.add("war_carry_walk", _with_arms(step, hold))
+	RigClips.add("war_shield", _with_arms(RigClipsStand.ALL["guard_idle"], shield))
+	RigClips.add("war_shield_walk", _with_arms(RigClipsStand.ALL["walk_f"], shield))
 
 
 static func _c(hex: String) -> Color:
