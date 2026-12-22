@@ -9,7 +9,8 @@ func run() -> void:
 	var front: Node = (load(Launcher.MAIN) as PackedScene).instantiate()
 	root.add_child(front)
 	await frames(2)
-	check(front.find_children("*", "Button", true, false).size() == games.size(), "one button for each of %d games" % games.size())
+	var cards := front.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b is FrontCard)
+	check(cards.size() == games.size() and games.all(func(g: Dictionary) -> bool: return cards.any(func(c: FrontCard) -> bool: return c.game.folder == g.folder)), "one button for each of %d games" % games.size())
 	front.free()
 	for game in games:
 		var whole: bool = ["title", "line", "scene"].all(func(k: String) -> bool: return game.has(k)) and ResourceLoader.exists(game.get("scene", ""))

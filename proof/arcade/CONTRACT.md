@@ -5,13 +5,13 @@ One Godot 4.7 project. Shared kits in `kit/`, one folder per game in `games/`. E
 ## Rules for all code
 - Typed GDScript, tabs, short `##` comment at the top of each file that says what it is. Plain words. Compatibility renderer. No addons, no downloads, no pictures or sounds from outside: art and sound are made by code.
 - Original names, characters, moves and looks. Never the name, look or special move name of an existing game or character.
-- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Snd` sound, `Net` online. A game uses its own prefix.
+- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Snd` sound, `Net` online, `Tch` touch, `Front` the front page (`front/`). A game uses its own prefix.
 - Rules and picture are apart: rules run without a screen, the picture only reads them.
 - 60 steps a second. Frames, not seconds, for anything that is timing in a fight or an attack. Numbers have a name and a unit.
 - Randomness in rules comes from a seeded generator that belongs to the rules.
 - Tests: `extends TestKit` (`kit/test/test_kit.gd`), files `tests/test_*.gd` inside the kit or game folder. Run with `proof/run-tests.sh <words>`. A test must fail when the thing it guards is removed. One file runs under 60 s.
 - Input actions are added by code if missing (`InputMap.has_action`), keyboard and controller both. No edit of `project.godot`.
-- Every game: `games/<name>/game.json`, `main.tscn`, a title, a pause or way back to `Launcher.MAIN` (Escape / Start), a way to win and lose.
+- Every game: `games/<name>/game.json` (title, line, scene, order, kind, players, keys, tip, touch), a picture `front/<name>.jpg` (made by `tools/make_front.gd`), `main.tscn`, a title, a pause or way back to `Launcher.MAIN` (Escape / Start), a way to win and lose.
 
 ## Fight rules (`kit/fight/`, prefix Fight): whole numbers only
 Lengths in mm, speeds in mm per step, no float anywhere in the rules, no engine physics, no nodes. Used by the 3D and the 2D fighter and by online play.
@@ -90,3 +90,14 @@ SndSong     tunes as lines of notes in a text form -> loop
 SndBox      also music(id, fade), stop_music(fade), duck(db, seconds), set_volume(bus, 0..1), add(id, stream, db)
             SndBox.play(id, at := null, pitch := 0.06): one place that plays and counts; silent without a screen; volumes by bus
 ```
+
+## Touch (`kit/touch/`, prefix Tch)
+A touch screen becomes controller 1: a game that plays with a controller plays with thumbs, without code of its own.
+```
+"touch": {"play": {"move": "cross"|"cross4"|"stick"|"", "shape": "diamond"|"square", "buttons": [["A", "JUMP"], ["LB", "PARRY"], ...], "look": bool, "tap": bool}}   in game.json
+TchPad.use("menu")     another layout of the same game.json; a name that is not there shows nothing (menus with buttons of their own)
+TchPad.on() -> bool    fingers are playing: do not catch the mouse. A finger beside the buttons (look) comes as InputEventMouseMotion, device TchPad.SWIPE
+```
+
+## Builds
+`proof/build.sh <folder outside the repository>` makes web (no threads), Windows, macOS and Linux. Files that are not Godot resources get into the pack only by their ending: `*.json` and `*.txt`; `tests/`, `tools/` and `shots/` stay out (`tests/test_export.gd` watches this). In a web page there is no UDP, no second thread, and sound starts with the first key.
