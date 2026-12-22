@@ -24,3 +24,8 @@ proof/relay-yard opens in Godot 4 headless with no errors over a 300-frame smoke
 - proof/relay-yard/FEEL.json
 - proof/relay-yard/main.tscn
 - proof/relay-yard/project.godot
+- proof/relay-yard/scripts/camera_rig.gd
+- proof/relay-yard/scripts/input_setup.gd
+- proof/relay-yard/scripts/player.gd
+- proof/relay-yard/scripts/touch_controls.gd
+- proof/relay-yard/scripts/yard.gd
