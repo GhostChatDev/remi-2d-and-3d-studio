@@ -70,6 +70,7 @@ func _whole_game() -> void:
 	var guns := {}
 	var rode := false
 	var steps := 0
+	var blind := 0
 	while steps < MOST_STEPS and game.mode in [RunGame.Mode.PLAY, RunGame.Mode.CONTINUE]:
 		steps += 1
 		if game.mode == RunGame.Mode.CONTINUE:
@@ -87,7 +88,10 @@ func _whole_game() -> void:
 			bosses[game.stage.boss.title] = true
 		bot.step(game.stage)
 		await physics_frame
+		if game.stage != null and parts.has(game.part_i) and steps > parts[game.part_i] + 5:
+			blind += int(game.view.small.get_camera_2d() != game.stage.camera)
 	bot.let_go()
+	check(blind == 0, "the picture follows the play in every part (%d steps without a camera)" % blind)
 	check(game.mode == RunGame.Mode.COUNT, "the bot plays from the first step to the end: %d steps (%.1f minutes), %d times gone on, %d musicians" % [steps, steps / 3600.0, game.score.continues, game.score.band()])
 	check(parts.size() == 5 and bosses.size() == 2, "through 5 parts %s and past %s" % [parts, bosses.keys()])
 	check(guns.size() >= 5 and rode, "with the guns %s and on the walker" % [guns.keys()])
