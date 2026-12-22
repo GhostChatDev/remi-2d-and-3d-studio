@@ -9,6 +9,11 @@ const LIMITS: Dictionary = {
 	"windup": 0.20,            # the wind-up must differ this much from the rest pose and from the strike
 	"held": 3,                 # steps the pose of the contact stands
 	"pictures": 0.45,          # different pictures for each step that is not frozen
+	"torn": 0.04,              # gap to a loose piece, in body heights
+	"smear_gap": 0.18,         # from the blade tip to the nearest bit of smear, in body heights
+	"smear_way": 0.5,          # part of the smear that lies where the blade passed
+	"hidden": 0.35,            # of the hero, at the contact
+	"blade": 0.6,              # of the blade, at the contact
 	"jump": 0.75}              # change between two neighbour steps, outside the strike
 const SAME: float = 0.04               # less change than this is the same picture
 const GRID: float = 64.0               # a body is measured this many squares high at most
@@ -143,6 +148,9 @@ func _all() -> Dictionary:
 	f.contact = _contact()
 	f.windup = _windup()
 	f.pictures = _pictures()
+	f.torn = LookParts.torn(self)
+	f.smear = LookParts.smear(self)
+	f.hidden = LookParts.hidden(self)
 	f.sounds = _sounds()
 	f.not_measured = unknown
 	f.faults = LookFaults.of(f, self)

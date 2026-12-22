@@ -14,6 +14,9 @@ const PHASES: Array[String] = ["loop", "startup", "startup", "startup", "active"
 
 func run() -> void:
 	_clean()
+	_torn()
+	_smear()
+	_hidden()
 	_no_windup()
 	_pictures()
 	_combo()
@@ -81,7 +84,25 @@ func _clean() -> void:
 	check(f.contact.held_steps == 5, "the pose of the contact stands for the freeze and one step more")
 	check(f.windup.step in [1, 2, 3] and f.windup.to_strike > 0.2, "the wind-up is found: %s" % [f.windup])
 	check(f.sounds.at_hit == 2 and f.sounds.all == 3, "two sounds at the hit, three in all: %s" % [f.sounds])
+	check(f.torn.is_empty(), "nothing is torn")
+	check(f.smear.gap_px <= 3.0 and f.smear.on_way > 0.8, "the smear lies on the way of the blade: %s" % [f.smear])
+	check(f.hidden.hero < 0.05 and f.hidden.blade < 0.1, "nothing hides the hero: %s" % [f.hidden])
 	check(f.faults.is_empty(), "a clean blow gets no complaint: %s" % [f.faults])
+
+
+func _torn() -> void:
+	var f := LookMeasure.facts(blow("torn"), 1, ORIGIN, 1.0)
+	check("torn" in faults(f) and f.torn[0].step == 4 and f.torn[0].gap_px >= 3.0, "an arm that left its shoulder is named with its step: %s" % [f.torn])
+
+
+func _smear() -> void:
+	var f := LookMeasure.facts(blow("smear"), 1, ORIGIN, 1.0)
+	check("smear_off" in faults(f) and f.smear.beside_px > 14.0 and f.smear.beside_px < 26.0 and f.smear.on_way < 0.5, "a smear 20 px beside the blade is named: %s" % [f.smear])
+
+
+func _hidden() -> void:
+	var f := LookMeasure.facts(blow("hidden"), 1, ORIGIN, 1.0)
+	check("hidden" in faults(f) and f.hidden.hero > 0.6 and f.hidden.by_effects > 0.6 and f.hidden.by_foe < 0.05, "a white cloud over the hero is named: %s" % [f.hidden])
 
 
 func _no_windup() -> void:
@@ -126,5 +147,6 @@ func _unknown() -> void:
 		s.smear = null
 		s.heard = false
 	var f := LookMeasure.facts(shots, 1, ORIGIN, 1.0)
+	check(f.smear.is_empty() and f.hidden.blade == null, "no smear and no blade known: nothing is claimed")
 	check(f.sounds.at_hit == null and not "thin_sound" in faults(f), "nobody counted sounds: no complaint about silence")
-	check(f.not_measured.size() >= 1, "and it is said: %s" % [f.not_measured])
+	check(f.not_measured.size() >= 3, "and it is said: %s" % [f.not_measured])
