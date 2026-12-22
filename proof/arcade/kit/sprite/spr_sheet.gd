@@ -1,15 +1,22 @@
 class_name SprSheet
 extends RefCounted
 ## A baked sheet: PNG + JSON {"clips": {clip: {phase: [[x, y, w, h, feet x, feet y], ...]}}, "times": {clip: {phase: [0..1, ...]}},
-## "ways": {clip: [[when, tip x, tip y, hand x, hand y], ...]}}.
+## "ways": {clip: [[when, tip x, tip y, hand x, hand y], ...]}}. Drawn bodies (kit/draw) also have "over", "points", "steps", "strides".
 ##   var art := SprSheet.open("res://art/hero")
 ##   art.show_on(sprite, "jab_l", "active", 0.5, looks_left)      a Sprite2D whose position is the feet
 ##   art.draw(canvas_item, "idle", "loop", 0.2, feet)             or straight from _draw
+##   art.show_over(front, "jab_l", "active", 0.5, looks_left)     the near arm and the weapon again, to lie before live cloth; false: there is none
+##   art.points("jab_l", "active", 0.5).hand                      where hand, tip, head ... are in that picture, from the feet, looking right
 
 var texture: Texture2D
 var clips: Dictionary = {}
 var times: Dictionary = {}             # clip -> phase -> the place 0..1 of each frame, where they do not lie evenly: more of them where much moves
 var ways: Dictionary = {}              # clip -> where the blade is from the wind-up (-1..0) to the end of the blow (0..1), 0 is the contact
+var begins: bool = false               # the places in `times` say from when on a picture is shown, not where its middle is
+var over: Dictionary = {}              # clip -> phase -> frames like those of `clips`
+var marks: Dictionary = {}             # clip -> phase -> [{name: [x, y]}, ...]; see points()
+var steps: Dictionary = {}             # clip -> phase -> steps it was made for
+var strides: Dictionary = {}           # clip -> px the body travels in one round of a loop, with feet that do not slide
 var palette: PackedColorArray = []
 var height_px: int = 0
 var problems: Array[String] = []
@@ -30,6 +37,11 @@ static func open(path: String) -> SprSheet:
 	sheet.clips = json.clips
 	sheet.times = json.get("times", {})
 	sheet.ways = json.get("ways", {})
+	sheet.begins = json.get("begins", false)
+	sheet.over = json.get("over", {})
+	sheet.marks = json.get("points", {})
+	sheet.steps = json.get("steps", {})
+	sheet.strides = json.get("strides", {})
 	sheet.height_px = json.get("height_px", 0)
 	sheet.palette = SprPalette.colors(json.get("palette", []))
 	var png := path + ".png"
@@ -63,9 +75,26 @@ func count(clip: String, phase: String) -> int:
 func numbers(clip: String, phase: String, t: float) -> Array:
 	if clips.is_empty():
 		return [0, 0, 1, 1, 0, 0]
-	var phases: Dictionary = clips.get(clip, clips.values()[0])
-	var frames: Array = phases.get(phase, phases.values()[-1 if phase == "recovery" or phase == "stun" else 0])
+	var frames := _of(clips, clip, phase)
 	return frames[which(clip, phase, t, frames.size())]
+
+
+## The list of a clip and phase, or of the nearest there is.
+static func _of(all: Dictionary, clip: String, phase: String) -> Array:
+	var phases: Dictionary = all.get(clip, all.values()[0])
+	return phases.get(phase, phases.values()[-1 if phase == "recovery" or phase == "stun" else 0])
+
+
+## Where neck, hip, head, hand, tip, base, foot_l, foot_r ... are in the picture shown at t: px from the feet, looking right. Empty: nobody wrote it down.
+func points(clip: String, phase: String, t: float) -> Dictionary:
+	if marks.is_empty():
+		return {}
+	var all := _of(marks, clip, phase)
+	var here: Dictionary = all[which(clip, phase, t, all.size())]
+	var out := {}
+	for name: String in here:
+		out[name] = Vector2(here[name][0], here[name][1])
+	return out
 
 
 ## Which of `n` frames is shown at t: the nearest place, or the even share. For everything that is written down per frame.
@@ -74,7 +103,7 @@ func which(clip: String, phase: String, t: float, n: int) -> int:
 	if when.size() != n:
 		return clampi(int(t * n + 0.0001), 0, n - 1)
 	var i := 0
-	while i < n - 1 and t >= (when[i] + when[i + 1]) * 0.5:
+	while i < n - 1 and t >= (when[i + 1] - 0.0001 if begins else (when[i] + when[i + 1]) * 0.5):
 		i += 1
 	return i
 
@@ -130,7 +159,19 @@ func frame(clip: String, phase: String, t: float) -> AtlasTexture:
 
 ## Shows a frame on a Sprite2D so that the sprite's position is between the feet. Frames look right; flip looks left.
 func show_on(sprite: Sprite2D, clip: String, phase: String, t: float, flip: bool = false) -> void:
-	var n := numbers(clip, phase, t)
+	_show(sprite, numbers(clip, phase, t), flip)
+
+
+## The same for the second picture, "over": what lies before live cloth. Draw order: body, cloth, over. Hides the sprite if there is none.
+func show_over(sprite: Sprite2D, clip: String, phase: String, t: float, flip: bool = false) -> bool:
+	sprite.visible = not over.is_empty()
+	if sprite.visible:
+		var frames := _of(over, clip, phase)
+		_show(sprite, frames[which(clip, phase, t, frames.size())], flip)
+	return sprite.visible
+
+
+func _show(sprite: Sprite2D, n: Array, flip: bool) -> void:
 	sprite.texture = texture
 	sprite.region_enabled = true
 	sprite.region_rect = Rect2(n[0], n[1], n[2], n[3])

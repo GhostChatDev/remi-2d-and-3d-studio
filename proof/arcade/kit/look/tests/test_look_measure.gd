@@ -33,6 +33,19 @@ func run() -> void:
 	_order()
 	_struck()
 	_unknown()
+	_as_the_rules()
+
+
+## A clip alone shows the pictures a game would show: the first active step is the contact, t 0, and the last picture of the startup is not the blow.
+func _as_the_rules() -> void:
+	var clip := LookClip.new()
+	clip._plan({"startup": 4, "active": 3, "recovery": 2}, "")
+	check(clip.plan.map(func(p: Array) -> float: return p[1]) == [0.125, 0.375, 0.625, 0.875, 0.0, 0.5, 1.0, 0.5, 1.0], "a clip alone counts as the rules do: %s" % [clip.plan])
+	clip.free()
+	clip = LookClip.new()
+	clip._plan({"loop": 4}, "")
+	check(clip.plan.map(func(p: Array) -> float: return p[1]) == [0.0, 0.25, 0.5, 0.75], "and a loop goes round")
+	clip.free()
 
 
 ## A blow as a list of steps; `fault` breaks one thing.

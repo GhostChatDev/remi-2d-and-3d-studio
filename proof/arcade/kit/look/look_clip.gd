@@ -3,7 +3,7 @@ extends Node2D
 ## One clip alone, without a game, as an actor of the motion viewer: a baked sheet (SprSheet) or a body of the kit rig (RigBody3).
 ##   LookClip.make({"sheet": "res://art/hero", "clip": "sword_1", "steps": "2,4,12"})
 ##   LookClip.make({"rig": "ren_hale", "clip": "run", "steps": "40", "hold": "sword"})
-## steps: of startup, active, recovery; one number for a loop. speed: world px a step the body travels (a rig knows its own).
+## steps: of startup, active, recovery; one number for a loop. speed: world px a step the body travels. A rig and a drawn body know their own.
 
 const PHASES: Array[String] = ["startup", "active", "recovery", "loop", "stun"]
 const METRE: float = 80.0                       # px for a metre of a RigBody3
@@ -49,8 +49,9 @@ func _sheet(o: Dictionary) -> String:
 		return "the sheet has no clip '%s', only: %s" % [clip, ", ".join(sheet.clips.keys())]
 	var counts := {}
 	for phase: String in sheet.clips[clip]:
-		counts[phase] = sheet.count(clip, phase) * (3 if phase == "loop" else 2)
+		counts[phase] = sheet.steps.get(clip, {}).get(phase, sheet.count(clip, phase) * (3 if phase == "loop" else 2))
 	_plan(counts, o.get("steps", ""))
+	speed = float(sheet.strides.get(clip, 0.0)) / plan.size()
 	rest = "idle" if sheet.has("idle") else "guard_idle" if sheet.has("guard_idle") else clip
 	bones = LookBones.of_sheet(LookClip.full(o.sheet), LookClip.full(o.get("job", "")))
 	return ""
@@ -91,7 +92,11 @@ func _plan(counts: Dictionary, wish: String) -> void:
 		var n := maxi(int(numbers[i]), 1) if i < numbers.size() else int(counts[phase])
 		i += 1
 		for k in n:
-			plan.append([phase, float(k) / n if phase == "loop" else float(k + 1) / n])
+			match phase:                      # as the rules count (ActAttack.phase_at): the first active step is the contact, t 0
+				"loop": plan.append([phase, float(k) / n])
+				"startup": plan.append([phase, (k + 0.5) / n])
+				"active": plan.append([phase, float(k) / maxi(n - 1, 1) if counts.has("startup") else float(k + 1) / n])
+				_: plan.append([phase, float(k + 1) / n])
 
 
 func _ready() -> void:
@@ -175,8 +180,10 @@ func look_frame() -> String:
 
 func look_points() -> Dictionary:
 	var out := {"feet": Vector2.ZERO}
-	if bones != null:
-		var s := _shown()
+	var s := _shown()
+	if sheet != null and not sheet.marks.is_empty():
+		out.merge(sheet.points(s[0], s[1], s[2]))
+	elif bones != null:
 		out.merge(bones.now() if sheet == null else bones.points(sheet, s[0], s[1], s[2]))
 	for id: String in out:
 		out[id] += position
