@@ -6,6 +6,10 @@ extends Node3D
 signal progress(share: float, what: String)
 
 const LAYER: int = 1                 ## physics layer of everything that never moves
+const LAYER_HERO: int = 2
+const LAYER_FOE: int = 4
+const LAYER_THING: int = 8           ## stones, crates, gates: things that can move
+const LAYER_LIMB: int = 16           ## the bodies of the fallen touch only the ground
 const FAR: Dictionary = {"low": 62.0, "medium": 90.0, "high": 130.0}
 const GRASS_FAR: Dictionary = {"low": 26.0, "medium": 42.0, "high": 60.0}
 
@@ -17,6 +21,7 @@ var grass: Array[MultiMeshInstance3D] = []
 var lamps: Array[OmniLight3D] = []
 var ruins: WarBuild
 var bake_ms: int = 0
+var doors: Dictionary[String, NavigationLink3D] = {}
 
 
 func build() -> void:
@@ -152,8 +157,41 @@ func _ways() -> void:
 	# joined at once instead of on another thread: a foe that asks in the first steps would get an empty way
 	NavigationServer3D.map_set_use_async_iterations(walk.get_navigation_map(), false)
 	NavigationServer3D.region_set_use_async_iterations(walk.get_rid(), false)
-	walk.bake_navigation_mesh(false)
+	var source := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(mesh, source, self)
+	for g: Array in WarSpots.GATES:
+		_doorway(source, g)
+	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
+	walk.navigation_mesh = mesh
+	for b: Array in WarSpots.BRIDGES:
+		var at: Vector3 = b[1]
+		_way_over(b[0], Vector3(at.x, at.y + 0.1, at.z - 1.6), Vector3(at.x, at.y + 0.1, at.z + float(b[2]) + 1.6))
 	bake_ms = Time.get_ticks_msec() - from
+
+
+## A gate cuts the way in two; a link joins it again while the gate is open. Baking again for each gate would cost 200 ms every time.
+func _doorway(source: NavigationMeshSourceGeometryData3D, g: Array) -> void:
+	var at: Vector3 = WarSpots.place(g[1])
+	var turn := Basis(Vector3.UP, deg_to_rad(g[4]))
+	var side: Vector3 = turn.x * (float(g[2]) * 0.5 + 0.8)
+	var deep: Vector3 = turn.z * 0.35
+	source.add_projected_obstruction(PackedVector3Array([at - side - deep, at + side - deep, at + side + deep, at - side + deep]), at.y - 1.5, 4.5, true)
+	_way_over(g[0], at - turn.z * 1.1 + Vector3(0, 0.2, 0), at + turn.z * 1.1 + Vector3(0, 0.2, 0))
+
+
+func _way_over(id: String, from: Vector3, to: Vector3) -> void:
+	var l := NavigationLink3D.new()
+	l.start_position = from
+	l.end_position = to
+	l.enabled = false
+	add_child(l)
+	doors[id] = l
+
+
+## A gate or a bridge is open now, or shut again.
+func open_way(id: String, on: bool) -> void:
+	if doors[id].enabled != on:
+		doors[id].enabled = on
 
 
 ## How far things are drawn. The mist hides the edge.

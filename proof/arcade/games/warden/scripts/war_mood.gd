@@ -7,7 +7,7 @@ const BLEND: float = 0.022           ## share of the way to the new mood, each s
 
 const MOODS: Dictionary = {
 	"shore": {"top": Color("8fa9c4"), "low": Color("f1cfa6"), "cloud": Color("fff0da"), "clouds": 0.42, "sun": Color("ffd9a0"), "sun_power": 1.25, "sun_size": 1.0,
-		"ambient": Color("93a5c4"), "ambient_power": 0.5, "fog": Color("cbb9ab"), "fog_thick": 0.0085, "wind": 0.18, "wet": 0.0,
+		"ambient": Color("93a5c4"), "ambient_power": 0.72, "fog": Color("cbb9ab"), "fog_thick": 0.0085, "wind": 0.18, "wet": 0.0,
 		"air": Color(1.0, 0.95, 0.8, 0.55), "air_amount": 0.5, "rain": 0.0, "lamp": 0.0, "glow": 0.5},
 	"cave": {"top": Color("0b1420"), "low": Color("0d1c2a"), "cloud": Color("0b1420"), "clouds": 0.0, "sun": Color("9fc4ff"), "sun_power": 0.0, "sun_size": 0.0,
 		"ambient": Color("5d7fa0"), "ambient_power": 0.62, "fog": Color("123444"), "fog_thick": 0.024, "wind": 0.0, "wet": 0.25,

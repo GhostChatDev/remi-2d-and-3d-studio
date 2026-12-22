@@ -131,6 +131,7 @@ func _gatehouses() -> void:
 		b.block(Vector3(6.0 + s * 4.6, 17.0, -32.6), Vector3(2.4, 0.5, 2.4), STONE)
 	b.lines = 0.0
 	b.block(Vector3(6.0, 1.2, -39.2), Vector3(5.4, 1.0, 13.0), STONE)
+	b.stairs(Vector3(6.0, -2.5, -51.6), Vector3(6.0, 2.2, -45.2), 4.4, STONE)
 	b.arch(Vector3(6.0, 2.1, -32.8), 4.2, 5.6, 0.9, STONE)
 	b.turned(Vector3(6.0, 11.0, -32.9), [[0, 0.0], [0.02, 1.6], [0.3, 1.6]], 3, STONE.lightened(0.1), false)
 	b.glow = 1.6
@@ -299,7 +300,7 @@ func _wild() -> void:
 		if y < 1.2 or (y > 6.0 and y < 21.0) or steep > 1.1 or WarIsle.in_hole(x, z) or _on_pad(x, z):
 			continue
 		var kind: float = r.randf()
-		if kind < 0.24 and clear > 3.4 and WarIsle.noise(x, z) > -0.25:
+		if kind < 0.24 and clear > 4.8 and not (absf(x) < 9.0 and z > 13.0) and WarIsle.noise(x, z) > -0.25:
 			pine(Vector3(x, y - 0.2, z), r.randf_range(0.8, 1.5) * (1.0 if y < 14.0 else 0.75), y > 14.0)
 		elif kind < 0.55 and clear > 2.6:
 			var s: float = r.randf_range(0.6, 1.4) if r.randf() < 0.75 else r.randf_range(1.6, 3.0)

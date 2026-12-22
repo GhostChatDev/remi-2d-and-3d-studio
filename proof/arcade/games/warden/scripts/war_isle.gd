@@ -107,7 +107,7 @@ static func cave_floor(x: float, z: float) -> float:
 	var n: float = noise(x * 2.3 + 90.0, z * 2.3)
 	var h: float = c.y + n * 0.5
 	# the lake in the hall
-	h -= 1.5 * (1.0 - smoothstep(3.0, 6.0, Vector2(x - 9.0, z + 63.0).length()))
+	h -= 1.1 * (1.0 - smoothstep(2.6, 7.0, Vector2(x - 9.0, z + 63.0).length()))
 	return h + 9.0 * pow(smoothstep(-1.2, 2.6, c.x + n * 0.8), 1.4)
 
 

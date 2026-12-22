@@ -30,11 +30,19 @@ func run() -> void:
 	var start: Vector3 = ground(0, 29)
 	for goal: Array in [["the ferry court", ground(4, 12)], ["the chapel", ground(-22, 4)], ["the wreck", ground(23, 9)]]:
 		check(short_of(start, goal[1]) < 1.2, "from the beach to %s on foot" % goal[0])
-	check(short_of(start, ground(6, -29)) > 6.0, "nobody walks over the tide to the cliff")
+	check(short_of(start, ground(6, -29)) > 6.0, "nobody walks over the tide to the cliff before the bridge is down")
+	near(short_of(ground(6, -29), cave(-4, -58)), 0.0, 1.2, "the great gate leads down to the hall without any key")
+	check(short_of(ground(6, -29), cave(-26, -69)) > 3.0, "a shut gate cuts the way to the west gallery")
+	for id: String in world.doors:
+		world.open_way(id, true)
+	await frames(3)
 	for goal: Array in [["the hall", cave(-4, -58)], ["the west gallery", cave(-26, -69)], ["the shaft", cave(0, -92)], ["the small door", cave(27, -46)]]:
 		check(short_of(ground(6, -29), goal[1]) < 1.2, "from the great gate to %s" % goal[0])
 	check(short_of(cave(0, -92), ground(13, -91)) > 8.0, "the Crown is only reached with the wind")
-	check(short_of(ground(13, -91), ground(-7, -96)) < 1.2 and short_of(ground(13, -91), ground(0, -118)) > 5.0, "the rift cuts the Crown")
+	check(short_of(ground(13, -91), ground(-7, -96)) < 1.2 and short_of(ground(13, -91), ground(0, -118)) < 1.2, "the second bridge joins the two sides of the Crown")
+	world.open_way("rift", false)
+	await frames(3)
+	check(short_of(ground(13, -91), ground(0, -118)) > 5.0, "without it the rift cuts the Crown")
 	check(short_of(ground(-7, -111), ground(0, -152)) < 1.5, "from the high court up to the beacon")
 	# rays: the ground is where the numbers say, all over the place
 	await frames(2)
