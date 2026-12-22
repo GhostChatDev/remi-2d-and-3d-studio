@@ -22,6 +22,7 @@ func run() -> void:
 	await frames(2)
 	await _in_bodies()
 	await _song()
+	await _side_by_side()
 	await _slow_hands()
 	await _again()
 	await _final()
@@ -126,6 +127,28 @@ func _song() -> void:
 	check(first_down == 8 and "bounce" in foe_told, "it does not touch the floor before the drop throws it there, and springs up: %s" % [foe_told])
 	var after := told.slice(told.find(got[7])).filter(func(e: Dictionary) -> bool: return e.what in ["apex", "land"])
 	check(after.size() >= 2 and after[0].what == "apex" and after[0].up > got[7].up + 30.0, "and he bounces off it, %d px higher" % (after[0].up - got[7].up))
+
+
+## Hit in the air, lower or higher than he is: after `hold` steps the foe is at the height of the higher one.
+func _side_by_side() -> void:
+	for off: float in [-34.0, 34.0]:
+		await _setup(60.0)
+		await steps(16, J)
+		foe.take({"damage": 0, "launch": 6.0, "weight": 1, "dir": 1})
+		foe.place(hero.position + Vector2(50, -off))
+		foe.vel = Vector2.ZERO
+		bits = J | A
+		while hits().is_empty() and hero.st != "stand":
+			await steps(1, J | A)
+		if hits().is_empty():
+			check(false, "air_1 hits a foe %d px higher" % off)
+			continue
+		var top := maxf(hits()[0].up, hits()[0].foe)
+		var left := hero.feel.attacks["air_1"].hold as int
+		while left > 0:
+			await steps(1, J)
+			left -= int(ActStep.running())
+		near(FLOOR - foe.position.y, top, 6.0, "a foe that hangs %s than he: %d px up at the hit, he %d; after %d steps" % ["lower" if off < 0.0 else "higher", hits()[0].foe, hits()[0].up, hero.feel.attacks["air_1"].hold])
 
 
 ## Slow hands and quick ones: the air chain finds the foe all the same, because each blow brings it back to his height.

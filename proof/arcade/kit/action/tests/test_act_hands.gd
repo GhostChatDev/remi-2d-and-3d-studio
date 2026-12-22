@@ -184,6 +184,13 @@ func _follow() -> void:
 			check(top == FLOOR and foe_top < FLOOR - 40, "a launcher alone: the foe goes up %d px, he stays" % (FLOOR - foe_top))
 		else:
 			near(FLOOR - top, 66.0, 1.5, "jump held for %d steps: he goes up behind it as far as follow says" % hold)
+	await _setup(f, 22.0)
+	await steps(2, UP | A | J)            # pressed with the blow: that press is long forgotten when he may leave, only the hand is still down
+	var high := 0.0
+	for i in 50:
+		await steps(1, J)
+		high = maxf(high, FLOOR - hero.position.y)
+	near(high, 66.0, 1.5, "a button that is only held is enough")
 	await _setup(f)
 	await steps(2, UP | A)
 	await steps(24, J)
