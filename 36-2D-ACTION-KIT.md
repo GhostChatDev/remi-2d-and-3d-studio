@@ -27,13 +27,17 @@ One kit for side-view action: `proof/arcade/kit/action`. *Brass and Boots*, *Emb
 | blade | 26 | 4.6 | 1.9 | 1.3 |
 | hunter | 28 | 3.2 | 1.6 | 1.5 |
 | runner | 26 | 5.5 | 2.1 | 1.2 |
+| pixel480 | 72 | 4.8 | 1.9 | 1.3 |
 | painted | 240 | 4.0 | 1.7 | 1.3 |
 
 - **Another picture size:** `ActFeel.preset("blade").scaled(1.5)` is 39 px tall, for 480 x 270. Every px grows, every step stays.
+- **Drawn pixels, 480 x 270:** `ActFeel.preset("pixel480")`, 72 px tall. Three cuts that climb in weight, up + blow lifts the foe, **holding jump goes up behind it**, three cuts in the air hold both there, down + blow drops on it and bounces off. `final` is the one blow with 12 steps of freeze: down + blow, or `feel.lock("final")` until the game gives it away.
 - **Painted, 1920 x 1080:** `ActFeel.preset("painted")`: four blows that grow, a launcher, a long time in the air (18, recipe 3).
 - **Foes and bosses the same way, by the same number:** `ActFoe.make("walker", {...}).scaled(1.5)`, `ActBoss.from({...}).scaled(1.5)`. Size, speed, pull, sight, boxes, shots and the foes they call grow; steps, health and damage stay. Beside the painted hero: `scaled(9.2)`.
 
-For all: 6 steps to jump after an edge, 5 steps a jump press is kept, 12 for an attack press, 4 px of help at corners.
+For all: 6 steps to jump after an edge, 5 steps a jump or dash press is kept, 12 for an attack press, 4 px of help at corners; a wall kick still works 5 steps after the stick left the wall and from 3 px away.
+
+**Extras, off until you ask:** `apex_part = 0.5` floats at the top of a jump while the button is held, the height stays the same. `hard_rest = 4` keeps the legs still for 4 steps after a deep fall, every button still works. For a blow: `follow` (px he goes up behind a launched foe while jump is held), `hold` (steps after which both are side by side again in the air), `still` (he stands in the air until the blow is over), `launch` below 0 (throws down). For a foe: `"bounce": 0.5` springs off the floor.
 
 **The jump you ask for is the jump you get.** The kit works out gravity from height and steps to the top: `gravity = 2 x height / (steps x (steps + 1))`. So "50 px in 20 steps" is exactly 50 px. Then your level can be measured in jumps.
 
@@ -101,7 +105,7 @@ It looks 28 px ahead after you have walked 12 steps one way, 1 px per step. Room
 | Picture | For | How it moves | Window to start with |
 |---|---|---|---|
 | 320 x 180 (start value) | heroes of 24 to 32 px | whole pixels | 1280 x 720 |
-| 480 x 270 | heroes of 36 to 56 px, more room to fight | whole pixels | 960 x 540 |
+| 480 x 270 | heroes of 36 to 72 px, more room to fight | whole pixels | 960 x 540 |
 | 1920 x 1080 | painted, heroes of about 240 px | camera and actors also between two pixels | 1280 x 720 |
 
 **Set the window in `project.godot` with the picture** (`display/window/size/viewport_width`, `viewport_height`). Pixels only grow by whole steps: 480 x 270 fills 960 x 540 and full screens of 1920 x 1080, but in a window of 1280 x 720 it takes 56 % and the rest is a dark frame.
@@ -114,9 +118,58 @@ The rules stay on whole pixels in all three: the same buttons end at the same pl
 
 `#` solid, `-` stand on it from above, `|` ladder, `^` spikes, `%` weak wall, `=` moving floor, letters for foes, `P` for the start. A level is read in a pull request, changed in seconds, and `ActMap.problems()` finds what is wrong.
 
+## 8. What he does: words to hear, clips to see
+
+**Words.** Hero, foe and boss have one signal: `moved(what: String, how: Dictionary)`. It comes once, in the very step it happens, never while the world stands still. Hang sound, dust and blade light on it; the rules know nothing of them.
+
+```
+hero.moved.connect(func(what: String, how: Dictionary) -> void:
+	if what == "land": SndBox.play("land_%d" % how.weight, hero.position))
+```
+
+| Hero | `how` | When |
+|---|---|---|
+| step | foot 0 or 1, speed | a foot comes down in the run |
+| start, turn, skid | -, speed, speed | sets off; turns around; lets go of the stick at 0.7 of full speed or more |
+| jump | kind: ground, wall, air | leaves the ground |
+| apex | - | the top, once |
+| land | speed, weight 1 to 4 | by the height fallen in body heights: from 0.4, 1, 2.5 and 5. A curb is no landing |
+| dash, dash_end | kind: dash, air, roll, backdash; - | |
+| wind, swing | move, weight | the blow begins; its first step that can hit |
+| hit | move, weight, at, push, result, other, combo | for each one it touched. `at` is the place of the contact, `push` the way, `combo` counts blows until 50 steps pass without one |
+| hurt, die | damage, push; - | |
+
+| Foe, boss | `how` |
+|---|---|
+| warn, swing | type of the pattern |
+| hurt, die | at, push; `hurt` also weight |
+| bounce, land | speed; `land` also weight |
+
+All carry `ground`: `"stone"`, or what you wrote into `stands_on`.
+
+**Clips.** `hero.state()` gives `clip`, `phase` and `t` from 0 to 1. The names are always these, and `ActClips` knows what is shown when a sheet lacks one. So a sheet of idle, run and jump is enough to play, and each new clip makes it better.
+
+| Clip | Phase | Steps | Without it |
+|---|---|---|---|
+| idle, run | loop | - ; `run` has foot 0 down at t 0, foot 1 at t 0.5 | run shows idle |
+| start | active | 6 | run |
+| turn | active | 8 | run |
+| skid | active | 10 | run |
+| jump, fall | active, loop | - | run, jump |
+| apex | active, t 0.5 is the top | about 9 | fall |
+| land | recovery | 5 | crouch, idle |
+| land_hard (weight 3 and 4) | recovery | 16, or 6 while he runs on | land |
+| dash, dash_end | active, recovery | - ; 8, or 5 while he runs on | run |
+| hurt, ko | stun | - | hit_mid, hurt |
+| a blow: the clip its ActAttack names | startup, active, recovery | its own | the first clip of the sheet, so draw every blow |
+
+- **They are pictures only.** A turn or a skid never holds the hero: every button works in every step of it.
+- **Your sheet says what it has:** `hero.has_clip = sheet.has`, or a method `has_clip(clip)` in your skin. Then old sheets show exactly what they showed before.
+- **See them before you draw:** `kit/look/film.sh turn stage=kit/action feel=pixel480` films the placeholder doll; `song` is the whole combo.
+
 ## Not proven
 
-The painted hero was played by tests, not by a person, and no painted game stands on him yet. No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons are in `proof/arcade/kit/touch` (a finger becomes controller 1, the layout stands in `game.json`); only programs have pressed them, no thumb.
+Nobody has held the pixel480 hero in his hands: a bot played his combo, early and late, and the films were looked at picture by picture. The painted hero was played by tests, not by a person, and no painted game stands on him yet. No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons are in `proof/arcade/kit/touch` (a finger becomes controller 1, the layout stands in `game.json`); only programs have pressed them, no thumb.
 
 ## Ready prompt (steps 2 to 4)
 
