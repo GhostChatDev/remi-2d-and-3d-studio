@@ -1,0 +1,249 @@
+extends SceneTree
+## The one command of the studio. It needs only Godot, so the same line works on Windows, macOS and Linux:
+##   godot --headless -s tools/studio.gd -- list                                    the kinds of game it can start
+##   godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"    makes a small whole game and tests it
+##   godot --headless -s tools/studio.gd -- check [folder] [words]                  imports, reads all code, runs all tests, compares the kits
+## `check` also works inside a game: every game gets its own copy of this file. With words only the tests with one of them in their path run.
+## Exit code: 0 all good, 1 something is red or refused, 2 the command was not understood.
+
+const KITS: String = "proof/arcade/kit"
+const TEXT: Array[String] = ["gd", "md", "json", "txt", "cfg", "godot", "gdshader", "tscn"]     # their line ends may differ
+const BESIDE: Array[String] = ["import", "uid"]          # Godot writes them again when it likes
+const LIMIT: int = 120 * 1000                            # ms one program may run
+const RED: String = "(?m)^.*(SCRIPT ERROR|Parse Error|^ERROR|^FAIL:).*(\\n +at: .*)?"
+
+var home: String = ProjectSettings.globalize_path((get_script() as Script).resource_path).get_base_dir().get_base_dir()
+var logs: DirAccess = DirAccess.create_temp("studio")    # gone when the command ends
+var red: int = 0
+
+
+func _initialize() -> void:
+	var words := OS.get_cmdline_user_args()
+	var code := 2
+	match words[0] if not words.is_empty() else "":
+		"list" when words.size() == 1: code = _list()
+		"new" when words.size() in [3, 4]: code = _new(words[1], _full(words[2]), words[3] if words.size() == 4 else "")
+		"check": code = _check(words.slice(1))
+		"read": code = _read()
+	if code == 2:
+		print("list | new <kind> <empty folder> \"Game name\" | check [folder] [words]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
+	quit(code)
+
+
+func _list() -> int:
+	for kind in _kinds():
+		print("%-14s %s" % [kind, _json(home.path_join("starters/%s/starter.json" % kind)).get("says", "")])
+	return 0
+
+
+func _kinds() -> Array:
+	return Array(DirAccess.get_directories_at(home.path_join("starters"))) if DirAccess.dir_exists_absolute(home.path_join("starters")) else []
+
+
+func _new(kind: String, folder: String, title: String) -> int:
+	var began := Time.get_ticks_msec()
+	if not kind in _kinds():
+		return _no("there is no kind '%s'. There is: %s" % [kind, ", ".join(_kinds())] if not _kinds().is_empty() else "`new` works only in the studio, not in a game")
+	var there := DirAccess.open(folder)
+	if there != null:
+		there.include_hidden = true
+		if not (Array(there.get_directories()) + Array(there.get_files())).all(func(f: String) -> bool: return f == ".git"):
+			return _no("%s is not empty. Name a new folder" % folder)
+	var from := home.path_join("starters").path_join(kind)
+	var kits := _with_needs(_json(from.path_join("starter.json")).get("kits", []))
+	for kit in kits:
+		if not DirAccess.dir_exists_absolute(home.path_join(KITS).path_join(kit)):
+			return _no("the kit '%s' is missing in %s" % [kit, KITS])
+	title = title.strip_edges().replace("\n", " ") if title.strip_edges() != "" else folder.get_file().capitalize()
+	var id := RegEx.create_from_string("[^a-z0-9]").sub(title.to_lower(), "", true)
+	var blanks := {"{{title}}": title, "{{name}}": title.c_escape(), "{{id}}": id if id != "" else "game", "{{studio}}": _way(folder, home)}
+	for file in _files(from):
+		if file != "starter.json":
+			_copy(from.path_join(file), folder.path_join(file), blanks)
+	_copy(home.path_join("tools/studio.gd"), folder.path_join("tools/studio.gd"))
+	var facts := {"kind": kind, "godot": "%d.%d" % [Engine.get_version_info().major, Engine.get_version_info().minor], "kits": {}}
+	for kit in kits:
+		for file in _files(home.path_join(KITS).path_join(kit)):
+			_copy(home.path_join(KITS).path_join(kit).path_join(file), folder.path_join("kit").path_join(kit).path_join(file))
+		facts.kits[kit] = {"version": _json(home.path_join(KITS).path_join(kit).path_join("kit.json")).get("version", "0"), "sha256": _hash(folder.path_join("kit").path_join(kit))}
+	_store(folder.path_join("studio.json"), JSON.stringify(facts, "\t") + "\n")
+	print("made  %s: %s with the kits %s" % [folder, kind, ", ".join(kits)])
+	if _check([folder]) != 0:
+		return 1
+	print("\n\"%s\" is ready after %.0f s. Next:\n  cd \"%s\"\n  godot                      plays it\n  read AGENTS.md there: it says what to change where" % [title, (Time.get_ticks_msec() - began) / 1000.0, folder])
+	return 0
+
+
+## The kits asked for and all that they need themselves (kit.json, "needs").
+func _with_needs(wanted: Array) -> Array[String]:
+	var out: Array[String] = []
+	var open := wanted.duplicate()
+	while not open.is_empty():
+		var kit: String = open.pop_front()
+		if not kit in out:
+			out.append(kit)
+			open.append_array(_json(home.path_join(KITS).path_join(kit).path_join("kit.json")).get("needs", []))
+	return out
+
+
+func _check(words: Array) -> int:
+	var began := Time.get_ticks_msec()
+	var folder := home
+	if not words.is_empty() and FileAccess.file_exists(_full(words[0]).path_join("project.godot")):
+		folder = _full(words.pop_front())
+	if not FileAccess.file_exists(folder.path_join("project.godot")):
+		return _no("%s is no Godot project. Say which: check ../my-game" % folder)
+	var kits: Dictionary = _json(folder.path_join("studio.json")).get("kits", {})
+	var changed := kits.keys().filter(func(kit: String) -> bool: return _hash(folder.path_join("kit").path_join(kit)) != kits[kit].sha256)
+	for kit: String in changed:
+		_say(false, "kit/%s was changed. Take that back (git diff kit/%s) and write your own rule in game/ instead" % [kit, kit])
+	if changed.is_empty():
+		_say(true, "kits unchanged: %s" % ", ".join(kits.keys().map(func(kit: String) -> String: return "%s %s" % [kit, kits[kit].version])))
+	var before := red
+	_run([_job(folder, "import", ["--import"])])
+	_run([_job(folder, "read all code", ["-s", home.path_join("tools/studio.gd"), "--", "read"])])
+	if red > before:
+		print("CHECK: FAIL. The code can not be read, so no test ran")
+		return 1
+	var tests: Array[Dictionary] = []
+	for file in _files(folder):
+		if file.get_file().match("test_*.gd") and file.get_file() != "test_kit.gd" and (words.is_empty() or words.any(func(w: String) -> bool: return w in file)):
+			tests.append(_job(folder, file, ["--fixed-fps", "60", "-s", file]))
+	if tests.is_empty():
+		_say(false, "no test matches %s" % " ".join(words))
+	_run(tests)
+	print("CHECK: %s (%d tests, %.0f s)" % ["PASS" if red == 0 else "FAIL, %d red" % red, tests.size(), (Time.get_ticks_msec() - began) / 1000.0])
+	return mini(red, 1)
+
+
+## Inside a game: loads every script and scene once, so that one nobody uses can not be broken in silence.
+func _read() -> int:
+	for file in _files(_full(".")):
+		if file.get_extension() in ["gd", "tscn"]:
+			if load("res://" + file) == null:
+				print("ERROR: %s can not be read" % file)
+	print("RESULT: PASS")
+	return 0
+
+
+func _job(folder: String, name: String, args: Array) -> Dictionary:
+	var log := logs.get_current_dir().path_join(name.validate_filename() + ".log")
+	return {"name": name, "log": log, "args": ["--headless", "--path", folder, "--log-file", log] + args}
+
+
+## Runs Godot once for each job, a few at the same time, and says ok or RED for each.
+func _run(jobs: Array[Dictionary]) -> void:
+	var busy: Array[Dictionary] = []
+	var next := 0
+	while next < jobs.size() or not busy.is_empty():
+		while next < jobs.size() and busy.size() < clampi(OS.get_processor_count(), 1, 4):
+			jobs[next].merge(OS.execute_with_pipe(OS.get_executable_path(), jobs[next].args, false).merged({"from": Time.get_ticks_msec()}))
+			busy.append(jobs[next])
+			next += 1
+		for job in busy.duplicate():
+			for pipe: FileAccess in [job.stdio, job.stderr]:
+				pipe.get_buffer(65536)               # its words are in the log; a full pipe would stop it
+			if OS.is_process_running(job.pid):
+				if Time.get_ticks_msec() - job.from < LIMIT:
+					continue
+				OS.kill(job.pid)
+				job["late"] = true
+			busy.erase(job)
+			_judge(job)
+		OS.delay_msec(20)
+
+
+## The exit code alone proves nothing: Godot leaves with 0 after a script error.
+func _judge(job: Dictionary) -> void:
+	var log := FileAccess.get_file_as_string(job.log)
+	var bad := RegEx.create_from_string(RED).search_all(log).map(func(m: RegExMatch) -> String: return "       " + m.get_string().strip_edges())
+	if job.has("late"):
+		bad.append("       stopped after %d s" % (LIMIT / 1000))
+	elif OS.get_process_exit_code(job.pid) != 0 and bad.is_empty():
+		bad.append("       ended with exit code %d" % OS.get_process_exit_code(job.pid))
+	if "-s" in job.args and not "\nRESULT: PASS" in log and bad.is_empty():
+		bad.append("       never said RESULT: PASS")
+	var checks := RegEx.create_from_string("(?m)^PASS:").search_all(log).size()
+	_say(bad.is_empty(), job.name + (" (%d checks)" % checks if checks > 0 else ""))
+	for line: String in bad.slice(0, 12):
+		print(line)
+
+
+func _say(ok: bool, what: String) -> void:
+	print(("ok    " if ok else "RED   ") + what)
+	red += int(not ok)
+
+
+func _no(why: String) -> int:
+	print("REFUSED: " + why)
+	return 1
+
+
+## One number for a whole folder: names and contents, without what Godot writes itself.
+func _hash(folder: String) -> String:
+	var sum := HashingContext.new()
+	sum.start(HashingContext.HASH_SHA256)
+	for file in _files(folder):
+		if file.get_extension() in BESIDE:
+			continue
+		var bytes := FileAccess.get_file_as_bytes(folder.path_join(file))
+		if file.get_extension() in TEXT:
+			bytes = bytes.get_string_from_utf8().replace("\r\n", "\n").to_utf8_buffer()
+		sum.update((file + "\n%d\n" % bytes.size()).to_utf8_buffer() + bytes)
+	return sum.finish().hex_encode()
+
+
+## Every file below a folder, sorted, as paths from there; not what Godot and git keep for themselves.
+func _files(folder: String, below: String = "") -> Array[String]:
+	var out: Array[String] = []
+	var dir := DirAccess.open(folder.path_join(below))
+	if dir == null:
+		return out
+	dir.include_hidden = true
+	for file in dir.get_files():
+		if file != ".DS_Store":
+			out.append(below.path_join(file))
+	for sub in dir.get_directories():
+		if not sub in [".godot", ".git"]:
+			out.append_array(_files(folder, below.path_join(sub)))
+	out.sort()
+	return out
+
+
+func _copy(from: String, to: String, blanks: Dictionary = {}) -> void:
+	DirAccess.make_dir_recursive_absolute(to.get_base_dir())
+	if blanks.is_empty() or not (from.get_extension() in TEXT):
+		DirAccess.copy_absolute(from, to)
+		return
+	var text := FileAccess.get_file_as_string(from)
+	for blank: String in blanks:
+		text = text.replace(blank, blanks[blank])
+	_store(to, text)
+
+
+func _store(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("can not write " + path)
+	else:
+		file.store_string(text)
+
+
+func _json(path: String) -> Dictionary:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	return data if data is Dictionary else {}
+
+
+## A path as typed, seen from where the command runs.
+func _full(path: String) -> String:
+	return (path if path.is_absolute_path() else DirAccess.open(".").get_current_dir().path_join(path)).simplify_path()
+
+
+## The way from one folder to another, "../studio". Between two disks there is none: the whole path.
+func _way(from: String, to: String) -> String:
+	var a := from.split("/", false)
+	var b := to.split("/", false)
+	var same := 0
+	while same < mini(a.size(), b.size()) and a[same] == b[same]:
+		same += 1
+	return to if same == 0 and ":" in b[0] else "../".repeat(a.size() - same) + "/".join(Array(b).slice(same))
