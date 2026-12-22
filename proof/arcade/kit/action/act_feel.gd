@@ -16,6 +16,7 @@ extends Resource
 @export var run_speed: float = 2.0
 @export var run_steps: int = 4            # from rest to full speed
 @export var stop_steps: int = 3           # from full speed to rest
+@export var look_ahead: float = 0.0       # part of the picture's width the ActCamera sees more of the way at full run, 0.15 to 0.25; 0: always 28 px of 180 lines
 @export var air_steps: int = 5            # from rest to full speed in the air
 @export var air_stop: int = 6             # and to rest; high numbers keep the swing
 @export_group("Jump")
@@ -23,6 +24,8 @@ extends Resource
 @export var rise_steps: int = 20          # to the top
 @export var fall_ratio: float = 1.0       # how much heavier it falls than it rises
 @export var fall_max: float = 5.0
+@export var apex_part: float = 1.0        # pull near the top while the button is held: at 0.5 it floats a moment there; the height stays the same
+@export var hard_rest: int = 0            # steps after a hard landing (weight 3 and 4) in which the stick is not heard; every button is
 @export var jump_cut: float = 0.35        # what is left of the rise when the button is let go; 1 is a fixed jump
 @export var coyote: int = 6               # steps after an edge in which a jump still counts
 @export var buffer: int = 5               # steps a press waits for its moment
@@ -62,6 +65,7 @@ extends Resource
 @export var chain: Array[String] = []     # on the ground, one after the other
 @export var air_chain: Array[String] = []
 @export var specials: Dictionary = {}     # "up", "crouch" (down on the ground), "dash", "air_up", "air_down" -> name of an attack
+@export var apart: int = -1               # px of air a blow leaves between him and the foe before him when it carries him forward; -1: he goes on, into it
 @export var chain_wait: int = 10          # steps after an attack in which the chain still goes on
 @export var gun: Dictionary = {}          # see ActHero.shoot; empty: no gun
 @export var eight_ways: bool = false      # aims with the stick
@@ -84,6 +88,9 @@ const TABLE: Dictionary = {
 @export var table: Dictionary = TABLE.duplicate(true)
 
 
+const APEX: int = 4                       # near the top: as slow as in the last 4 steps of the rise
+
+
 ## Pull per step while rising: after a jump speed of rise_steps times this, step n moves (rise_steps - n + 1) times this,
 ## so the top is exactly jump_height after exactly rise_steps.
 func gravity() -> float:
@@ -98,7 +105,8 @@ func tall() -> float:
 ## Speed up for a jump of that height under the same pull.
 func speed_for(height: float) -> float:
 	var g := gravity()
-	return g * (sqrt(1.0 + 8.0 * height / g) - 1.0) / 2.0
+	var h := maxf(height - 0.5 * APEX * APEX * g * (1.0 / apex_part - 1.0), height * 0.5)     # less what the slow top adds
+	return g * (sqrt(1.0 + 8.0 * h / g) - 1.0) / 2.0
 
 
 func has(skill: String) -> bool:
@@ -145,6 +153,7 @@ func scaled(k: float) -> ActFeel:
 	f.grown = grown * k
 	for px: String in ["crouch_height", "corner", "wall_reach"]:
 		f.set(px, roundi(int(get(px)) * k))
+	f.apart = roundi(apart * k) if apart >= 0 else apart
 	for px: String in ["run_speed", "jump_height", "air_jump_height", "fall_max", "dash_speed", "wall_slide", "kick_height", "kick_speed", "ladder_speed"]:
 		f.set(px, float(get(px)) * k)
 	f.hurt_knock = hurt_knock * k
@@ -156,7 +165,7 @@ func scaled(k: float) -> ActFeel:
 	return f
 
 
-## The heroes of a small picture, 24 to 28 px tall. "painted" is one of 240 px for 1920 x 1080.
+## The heroes of a small picture, 24 to 28 px tall. "pixel480" is one of 72 px for 480 x 270, "painted" one of 240 px for 1920 x 1080.
 static func names() -> Array[String]:
 	return ["blade", "gunner", "hunter", "runner"]
 
@@ -171,6 +180,7 @@ static func preset(which: String) -> ActFeel:
 		"hunter": _hunter(f)
 		"runner": _runner(f)
 		"painted": _painted(f)
+		"pixel480": _pixel480(f)
 		_: push_error("ActFeel: there is no preset '%s'" % which)
 	return f
 
@@ -239,6 +249,64 @@ static func _painted(f: ActFeel) -> void:
 	f.chain = ["cut_1", "cut_2", "cut_3", "cut_4"]
 	f.air_chain = ["air_cut", "air_cut", "air_cut"]
 	f.specials = {"up": "launcher", "air_down": "slam"}
+
+
+## For a drawn hero of 72 px in a picture of 480 x 270: the blade hero in body heights, with a float at the top of the jump and blows that
+## climb in weight. Three cuts; up + blow lifts the foe and holding jump goes up behind it; three cuts in the air hold both there; down +
+## blow drops on it, throws it to the floor and bounces off. "final" is the one blow for which the world stops 12 steps: down + blow on the
+## floor, up + blow in the air, or feel.lock("final") until the game gives it away. Its foes: ActFoe.make(kind, {"bounce": 0.5}).scaled(feel.grown).
+static func _pixel480(f: ActFeel) -> void:
+	f.max_hp = 20
+	f.size = Vector2i(28, 72)
+	f.grown = 2.77
+	f.crouch_height = 44
+	f.run_speed = 5.75
+	f.run_steps = 5
+	f.stop_steps = 4
+	f.look_ahead = 0.22
+	f.air_steps = 6
+	f.air_stop = 8
+	f.jump_height = 138.0
+	f.fall_ratio = 1.5
+	f.fall_max = 15.0
+	f.apex_part = 0.5
+	f.buffer = 6
+	f.corner = 11
+	f.dash_speed = 10.0
+	f.dash_steps = 18
+	f.dash_safe = Vector2i(1, 10)
+	f.air_dash_steps = 14
+	f.wall_slide = 3.3
+	f.wall_reach = 8
+	f.kick_height = 116.0
+	f.kick_speed = 6.6
+	f.ladder_speed = 4.2
+	f.hurt_knock = Vector2(4.4, 6.1)
+	f.chain_wait = 14
+	f.apart = 26
+	f.add([
+		{"name": "cut_1", "clip": "sword_1", "startup": 3, "active": 4, "recovery": 12, "box": Rect2i(4, -66, 88, 52), "weight": "light", "damage": 2, "knock": 2.5, "lunge": 4.7, "lunge_in": 3, "cuts_shots": true,
+			"cancel": {"next": 9, "dash": 10, "jump": 10}, "cancel_hit": {"next": 7, "up": 6, "dash": 5, "jump": 6}},
+		{"name": "cut_2", "clip": "sword_2", "startup": 3, "active": 4, "recovery": 13, "box": Rect2i(0, -62, 94, 52), "weight": "mid", "damage": 2, "knock": 3.0, "lunge": 5.7, "lunge_in": 3, "cuts_shots": true,
+			"cancel": {"next": 9, "dash": 10, "jump": 10}, "cancel_hit": {"next": 7, "up": 6, "dash": 5, "jump": 6}},
+		{"name": "cut_3", "clip": "sword_3", "startup": 6, "active": 5, "recovery": 17, "box": Rect2i(-14, -92, 118, 96), "weight": "heavy", "damage": 4, "knock": 4.0, "stun": 24, "lunge": 9.0, "lunge_in": 3, "cuts_shots": true,
+			"cancel": {"dash": 20}, "cancel_hit": {"up": 9, "crouch": 9, "dash": 9, "jump": 11}},
+		{"name": "lift", "clip": "sword_up", "startup": 4, "active": 7, "recovery": 14, "box": Rect2i(-8, -130, 88, 126), "weight": "heavy", "damage": 3, "knock": 0.3, "launch": 12.0, "stun": 30, "follow": 118.0, "lunge": 8.0, "lunge_in": 3,
+			"cancel_hit": {"jump": 7, "dash": 8}},
+		{"name": "air_1", "clip": "sword_air", "startup": 3, "active": 4, "recovery": 9, "box": Rect2i(-14, -84, 104, 92), "weight": "light", "damage": 2, "knock": 0.3, "launch": 5.5, "stun": 26, "hold": 10, "hang": true, "cuts_shots": true,
+			"cancel": {"next": 10, "dash": 9}, "cancel_hit": {"next": 8, "air_down": 7, "dash": 6, "jump": 6}},
+		{"name": "air_2", "clip": "sword_air_2", "startup": 3, "active": 4, "recovery": 9, "box": Rect2i(-14, -96, 104, 100), "weight": "mid", "damage": 2, "knock": 0.3, "launch": 5.5, "stun": 26, "hold": 12, "hang": true, "cuts_shots": true,
+			"cancel": {"next": 10, "dash": 9}, "cancel_hit": {"next": 8, "air_down": 7, "dash": 6, "jump": 6}},
+		{"name": "air_3", "clip": "sword_air_3", "startup": 6, "active": 4, "recovery": 13, "box": Rect2i(-28, -100, 128, 112), "weight": "heavy", "damage": 4, "knock": 0.3, "launch": 7.5, "stun": 30, "hold": 14, "hang": true, "cuts_shots": true,
+			"cancel": {"dash": 15}, "cancel_hit": {"air_down": 9, "air_up": 9, "dash": 9, "jump": 9}},
+		{"name": "drop", "clip": "sword_down", "startup": 8, "active": 60, "recovery": 12, "box": Rect2i(-32, -46, 76, 62), "weight": "finisher", "damage": 5, "knock": 1.0, "launch": -20.0, "slam": 20.0, "lunge": 9.0, "bounce": 9.0,
+			"land_box": Rect2i(-84, -40, 168, 44), "shake": 0.1, "cancel_hit": {}},
+		{"name": "final", "clip": "sword_final", "startup": 12, "active": 6, "recovery": 28, "box": Rect2i(-40, -120, 190, 156), "weight": "finisher", "damage": 20, "knock": 12.0, "launch": 11.0, "freeze": 12, "shake": 0.24, "still": true, "cuts_shots": true, "pierces_guard": true,
+			"cancel_hit": {"dash": 24, "jump": 24}},
+	])
+	f.chain = ["cut_1", "cut_2", "cut_3"]
+	f.air_chain = ["air_1", "air_2", "air_3"]
+	f.specials = {"up": "lift", "crouch": "final", "air_down": "drop", "air_up": "final"}
 
 
 ## Always on the run, one honest jump, fire to eight sides.

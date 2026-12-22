@@ -5,7 +5,7 @@ extends TestKit
 const WIDE: int = 60                 # tiles
 ## Every number of a hero and of a blow that is a length or a speed. They grow with the body. All others must stay.
 const PX_HERO: Array[String] = ["size", "grown", "crouch_height", "run_speed", "jump_height", "fall_max", "corner", "air_jump_height", "dash_speed", "wall_slide", "wall_reach", "kick_height", "kick_speed", "ladder_speed", "hurt_knock"]
-const PX_BLOW: Array[String] = ["box", "boxes", "land_box", "knock", "launch", "lunge", "hop", "bounce", "slam"]
+const PX_BLOW: Array[String] = ["box", "boxes", "land_box", "knock", "launch", "follow", "lunge", "hop", "bounce", "slam"]
 
 var hero: ActHero
 var map: ActMap
@@ -81,7 +81,7 @@ func _painted(all: Dictionary) -> void:
 ## A number that is forgotten in scaled() makes a big hero who lunges like a small one.
 func _every_number() -> void:
 	var a := ActFeel.new()
-	var blow := ActAttack.from({"name": "x", "weight": "mid", "box": Rect2i(2, -20, 30, 10), "boxes": [Rect2i(4, -8, 6, 4)], "land_box": Rect2i(-10, -6, 20, 6), "knock": 1.0, "launch": 2.0, "lunge": 3.0, "hop": 4.0, "bounce": 5.0, "slam": 6.0, "shake": 0.5, "stun": 7, "freeze": 8})
+	var blow := ActAttack.from({"name": "x", "weight": "mid", "box": Rect2i(2, -20, 30, 10), "boxes": [Rect2i(4, -8, 6, 4)], "land_box": Rect2i(-10, -6, 20, 6), "knock": 1.0, "launch": 2.0, "follow": 9.0, "lunge": 3.0, "hop": 4.0, "bounce": 5.0, "slam": 6.0, "shake": 0.5, "stun": 7, "freeze": 8})
 	a.attacks = {"x": blow}
 	for pair: Array in [["hero", a, a.scaled(2.0), PX_HERO], ["blow", blow, a.scaled(2.0).attacks.x, PX_BLOW]]:
 		var bad: Array[String] = []

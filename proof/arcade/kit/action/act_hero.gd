@@ -2,7 +2,8 @@ class_name ActHero
 extends ActHeroMove
 ## The hero of a 2D action game: ActHeroMove for the legs, and here blades, guns, health, parry and what a hit does to it.
 ##   var hero := ActHero.new(); hero.feel = ActFeel.preset("blade"); view.world.add_child(hero); hero.place(map.spawn("P"))
-## Connect the signals to sounds.
+##   var art := SprSheet.open("res://art/hero"); hero.wears(art)      once; then show it by s = hero.state() in every step:
+##   art.show_on(sprite, s.clip, s.phase, s.t, s.facing < 0)          sound, dust and light listen to the signal moved (chapter 36)
 
 signal attacked(attack_name: String)
 signal connected_hit(attack_name: String, result: String)
@@ -14,6 +15,7 @@ signal died
 
 const SHOOT_POSE: int = 16             # steps the arm stays up after a shot
 const GUN_KEYS: Array[String] = ["every", "max", "auto", "charge", "charged"]   # about the gun, not about its shots
+const COMBO_WAIT: int = 50             # steps without a hit after which a new row of hits begins
 const SEARCH: int = 600                # places looked at for a floor when the last safe one is taken
 
 var hp: int = 1
@@ -22,6 +24,8 @@ var attack: ActAttack = null
 var connected: bool = false            # this attack has hit something
 var chain_i: int = 0
 var chain_left: int = 0
+var combo: int = 0                     # blows and shots that hit, one after the other; being hurt ends the row
+var combo_left: int = 0
 var lost: int = 0                      # health that hitting back can still return
 var regain_left: int = 0
 var gun_wait: int = 0
@@ -35,6 +39,7 @@ var safe_ground: Vector2 = Vector2.ZERO
 var colours: Dictionary = ActDoll.COLOURS.duplicate()
 var _done: Dictionary = {}
 var _air_attack: bool = false
+var _spring: float = 0.0               # px a step up in the next step
 var _flash: int = 0
 var _parts: int = 0
 
@@ -76,6 +81,7 @@ func revive(at: Vector2) -> void:
 	lost = 0
 	vel = Vector2.ZERO
 	attack = null
+	_spring = 0.0
 	go("air")
 	place(at)
 	hurt.safe = feel.safe_steps
@@ -100,8 +106,11 @@ func _step() -> void:
 	shoot_t = maxi(shoot_t - 1, 0)
 	_flash = maxi(_flash - 1, 0)
 	regain_left = maxi(regain_left - 1, 0)
+	combo_left = maxi(combo_left - 1, 0)
 	if regain_left == 0:
 		lost = 0
+	if _spring > 0.0:
+		_spring_up()
 	super()
 	if st == "dead":
 		return
@@ -118,13 +127,29 @@ func _try_actions() -> void:
 	if feel.parry > 0 and on_floor and can("parry") and press(ActInput.SPECIAL):
 		go("parry")
 	_try_attack()
+	if _follows() and held & ActInput.JUMP:
+		buf[ActInput.JUMP] = maxi(buf[ActInput.JUMP], 1)      # held is enough
 	super()
 	_try_shoot()
 
 
+## A launcher that hit lets him go up behind.
+func _follows() -> bool:
+	return attack != null and attack.follow > 0.0 and connected and on_floor
+
+
+func jump(height: float, kind: String) -> void:
+	var up := attack.follow if _follows() else 0.0
+	super(up if up > 0.0 else height, kind)
+	_cut = _cut and up <= 0.0
+
+
 func _do_state() -> void:
 	match st:
-		"attack": _attack()
+		"attack":
+			if t == attack.startup:
+				tell("swing", {"move": attack.name, "weight": attack.felt()})
+			_attack()
 		"parry": _parry()
 		"hurt": _helpless()
 		"dead": _helpless()
@@ -181,20 +206,24 @@ func start_attack(attack_name: String) -> void:
 	_parts = 0
 	_air_attack = not on_floor
 	attacked.emit(attack_name)
+	tell("wind", {"move": attack_name, "weight": attack.felt(), "startup": attack.startup})
 
 
 func _attack() -> void:
 	var busy := t < attack.startup + attack.active
 	var down := vel.y
 	if attack.slam > 0.0 and not on_floor:
-		vel = Vector2.ZERO if t < attack.startup else Vector2(0.0, attack.slam)
+		vel = Vector2(_over(), 0.0) if t < attack.startup else Vector2(0.0, attack.slam)
 	elif on_floor:
-		vel = Vector2(facing * attack.lunge if busy and attack.lunge > 0.0 else _speed(vel.x, 0.0, 1, feel.stop_steps, feel.run_speed), 0.0)
+		vel = Vector2(_lunge(busy), 0.0)
 	else:
 		if t == attack.startup and attack.hop > 0.0:
 			vel.y = -attack.hop
 		_steer()
-		if attack.hang and busy:
+		if attack.still and busy:
+			vel = Vector2.ZERO
+			_fresh = false
+		elif attack.hang and busy:
 			vel.y = clampf(vel.y, -1.5 * feel.tall(), 0.6 * feel.tall())
 			_fresh = false
 		else:
@@ -217,6 +246,40 @@ func _attack() -> void:
 		go("stand" if on_floor else "air")
 
 
+## Forward with a blow: up to the foe before him and not into it, if ActFeel.apart says so.
+func _lunge(busy: bool) -> float:
+	var to_go := attack.startup - t
+	if attack.lunge <= 0.0 or not busy or (attack.lunge_in > 0 and to_go > attack.lunge_in):
+		return _speed(vel.x, 0.0, 1, feel.stop_steps, feel.run_speed)
+	if attack.lunge_in > 0 and to_go <= 0:
+		return 0.0
+	var foe := _foe_ahead(box().end.y) if feel.apart >= 0 else Rect2i()
+	return clampf(_room(foe), 0.0, attack.lunge) * facing if foe.has_area() else attack.lunge * facing
+
+
+## px he may still come nearer to this foe.
+func _room(foe: Rect2i) -> float:
+	return absf(foe.get_center().x - position.x) - (foe.size.x + size.x) * 0.5 - feel.apart
+
+
+## A slam slides over the foe before him while he winds up, and comes down on it. With nobody there it goes straight down.
+func _over() -> float:
+	var foe := _foe_ahead(ActWorld.bottom()) if attack.lunge > 0.0 else Rect2i()
+	var way := absf(foe.get_center().x - position.x) if foe.has_area() else INF
+	return minf(way, attack.lunge) * facing if way <= attack.lunge * (attack.startup - t) else 0.0
+
+
+## The nearest foe before him that is not above him and begins higher than `lowest`; no size: nobody.
+func _foe_ahead(lowest: int) -> Rect2i:
+	var best := Rect2i()
+	for b: ActBox in ActBox.all:
+		var r := b.rect()
+		var far := (r.get_center().x - position.x) * facing
+		if b.team != ActBox.HERO and b.on and far > 0.0 and r.end.y > box().position.y and r.position.y < lowest and (not best.has_area() or far < absf(best.get_center().x - position.x)):
+			best = r
+	return best
+
+
 func _hit_with(r: Rect2i) -> void:
 	var part := (t - attack.startup) * attack.hits / attack.active
 	if part != _parts:                     # an attack of several hits may hit again
@@ -236,6 +299,13 @@ func _answer(results: Array[Dictionary]) -> void:
 	if results.is_empty():
 		return
 	connected = true
+	tell_hits(attack.name, attack.felt(), results)
+	if attack.hold > 0 and not on_floor:
+		vel.y = 0.0
+		for r in results:
+			vel.y = minf(vel.y, ((r.box as ActBox).body.position.y - position.y) / attack.hold)
+		if feel.apart >= 0:               # as fast as runs out when he is there
+			vel.x = facing * sqrt(2.0 * maxf(_room((results[0].box as ActBox).rect()), 0.0) * feel.run_speed / feel.air_stop)
 	for r in results:
 		connected_hit.emit(attack.name, r.result)
 		if r.result == "hit" and lost > 0:
@@ -243,12 +313,32 @@ func _answer(results: Array[Dictionary]) -> void:
 			lost -= back
 			heal(back)
 	if attack.bounce > 0.0 and not on_floor:
-		var up := attack.bounce
-		air_jumps = feel.air_jumps
-		go("air")
-		vel.y = -up
-		_fresh = true
-		_cut = false
+		_spring = attack.bounce
+
+
+## Off the head it hit, in the step after: while the time stands still everybody sees the blow, not a jump.
+func _spring_up() -> void:
+	air_jumps = feel.air_jumps
+	air_dashes = feel.air_dashes
+	go("air")
+	vel.y = -_spring
+	_spring = 0.0
+	_fresh = true
+	_cut = false
+
+
+## Says who was hit by one blow or shot. All of them carry the same number of the row.
+func tell_hits(move_name: String, weight: int, results: Array[Dictionary]) -> void:
+	if results.any(func(r: Dictionary) -> bool: return r.result == "hit"):
+		combo = combo + 1 if combo_left > 0 else 1
+		combo_left = COMBO_WAIT
+	for r in results:
+		tell("hit", {"move": move_name, "weight": weight, "at": r.at, "push": r.push, "result": r.result, "other": (r.box as ActBox).body, "combo": combo})
+
+
+## Down with a slam it is never a light landing.
+func _came_down(speed: float, weight: int) -> void:
+	super(speed, maxi(weight, attack.felt()) if attack != null and attack.slam > 0.0 else weight)
 
 
 func _slam_down() -> void:
@@ -299,6 +389,7 @@ func take(hit: Dictionary) -> String:
 		regain_left = feel.regain_steps
 	go("hurt" if hp > 0 else "dead")
 	hurt.safe = feel.safe_steps
+	_spring = 0.0
 	charge = 0
 	carry = false
 	lock = 0
@@ -308,9 +399,12 @@ func take(hit: Dictionary) -> String:
 	_flash = 4
 	facing = -int(hit.get("dir", -facing))
 	vel = Vector2(-facing * feel.hurt_knock.x, -feel.hurt_knock.y)
+	combo_left = 0
 	was_hurt.emit(damage)
+	tell("hurt", {"damage": damage, "push": vel.normalized()})
 	if hp <= 0:
 		died.emit()
+		tell("die")
 	return "hit"
 
 
@@ -413,15 +507,15 @@ func muzzle() -> Vector2:
 	return hand if ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(2, 2), Vector2i(4, 4))) else at
 
 
-## clip, phase, t and facing by the contract; more for those who want it: aim, shooting, flash, charge 0..1, attack, state.
+## clip (its names: ActClips; one that his picture has, see wears), phase, t and facing by the contract; more for those who want it: aim, shooting, flash, charge 0..1, attack, state.
 func state() -> Dictionary:
-	var s := {"clip": "idle", "phase": "loop", "t": fmod(steps / 48.0, 1.0), "facing": facing, "aim": aim_way(), "shooting": shoot_t > 0, "flash": _flash > 0, "state": st,
+	var s := {"clip": "idle", "phase": "loop", "t": -1.0, "facing": facing, "aim": aim_way(), "shooting": shoot_t > 0, "flash": _flash > 0, "state": st,
 		"attack": attack.name if attack != null else "", "charge": clampf(float(charge) / int(feel.gun.get("charge", 1000000)), 0.0, 1.0)}
 	match st:
 		"stand":
-			if absf(vel.x) > 0.3:
+			if absf(vel.x) > 0.3 or _pushed_on:         # turning round, his speed goes through nothing
 				s.clip = "run"
-				s.t = fmod(walked / (feel.run_speed * 22.0), 1.0)
+				s.t = fmod(walked / stride(), 1.0)
 			elif land_t > 0:
 				s.merge({"clip": "land", "phase": "recovery", "t": 1.0 - float(land_t) / LAND_STEPS}, true)
 			elif shoot_t > 0 or _aim_only():
@@ -432,18 +526,26 @@ func state() -> Dictionary:
 				s.merge({"clip": "jump", "phase": "active", "t": clampf(1.0 + vel.y / feel.speed_for(feel.jump_height), 0.0, 1.0)}, true)
 			else:
 				s.clip = "fall"
+			var slow := ActClips.APEX * feel.speed_for(feel.jump_height)
+			if absf(vel.y) < slow and _top < _left and shows("apex"):
+				s.merge({"clip": "apex", "phase": "active", "t": 0.5 + 0.5 * vel.y / slow}, true)
 		"wall": s.clip = "wall_slide"
 		"ladder", "ledge", "climb_up":
 			s.clip = "climb"
-			s.t = fmod(walked / (24.0 * feel.tall()), 1.0) if st == "ladder" else (0.0 if st == "ledge" else float(t) / feel.ledge_steps)
+			s.t = fmod(walked / float(strides.get("climb", 24.0 * feel.tall())), 1.0) if st == "ladder" else (0.0 if st == "ledge" else float(t) / feel.ledge_steps)
 		"dash", "roll", "backdash":
 			s.merge({"clip": st, "phase": "active", "t": clampf(float(t + 1) / dash_len, 0.0, 1.0)}, true)
 		"attack":
 			s.clip = attack.clip
 			s.merge(attack.phase_at(t), true)
 		"parry": s.clip = "block_high"
-		"hurt": s.merge({"clip": "hit_mid", "phase": "stun", "t": clampf(float(t + 1) / feel.hurt_steps, 0.0, 1.0)}, true)
+		"hurt": s.merge({"clip": "hurt" if shows("hurt") else "hit_mid", "phase": "stun", "t": clampf(float(t + 1) / feel.hurt_steps, 0.0, 1.0)}, true)
 		"dead": s.merge({"clip": "ko", "phase": "stun", "t": clampf(t / 30.0, 0.0, 1.0)}, true)
+	if _short != "" and st in ["stand", "air"]:
+		s.merge({"clip": _short, "phase": ActClips.SHORT[_short][0], "t": ActClips.place(_short, _short_t, _pushed_on)}, true)
+	s.clip = picture_of(s.clip)
+	if s.t < 0.0:
+		s.t = round_at(s.clip, steps, 48.0)
 	return s
 
 

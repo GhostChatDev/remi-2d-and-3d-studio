@@ -16,6 +16,8 @@ func run() -> void:
 	await _again()
 	await _picture()
 	await _legs()
+	await _again()
+	await _short_pictures()
 	await _foe()
 	await _blows()
 	await _look()
@@ -62,9 +64,10 @@ func _legs() -> void:
 	var from := hero.position
 	held = ActInput.RIGHT
 	await frames(2)
-	check(hero.vel.x > 0.0 and hero.state().clip == "run", "two steps after the press the hero runs")
+	check(hero.vel.x > 0.0 and hero.state().clip == "start", "two steps after the press the hero sets off")
 	await frames(20)
 	near(hero.vel.x, hero.feel.run_speed, 0.01, "full speed")
+	check(hero.state().clip == "run", "and runs")
 	held = 0
 	await frames(20)
 	from = hero.position
@@ -88,6 +91,29 @@ func _legs() -> void:
 		await physics_frame
 		front = maxf(front, (hero.look.scarf[-1].x - hero.look.scarf[0].x) * hero.facing)
 	check(front < 0.0, "and when he stops the scarf never flies before his face: %.0f px" % front)
+
+
+## Turn, skid, the top of a jump and a deep landing have pictures of their own, and every foot that comes down is heard.
+func _short_pictures() -> void:
+	var seen: Dictionary = {}
+	var see := func(n: int, buttons: int) -> void:
+		held = buttons
+		for i in n:
+			await frames(1)
+			seen[hero.state().clip] = hero.look.pose.duplicate()
+	SndBox.forget_counts()
+	var x := hero.position.x
+	await see.call(40, ActInput.RIGHT)
+	near(SndBox.count("step"), (hero.position.x - x) / hero.stride() * 2.0, 1.0, "two steps are heard in %.0f px" % hero.stride())
+	await see.call(8, ActInput.LEFT)
+	await see.call(20, ActInput.LEFT)
+	await see.call(12, 0)
+	await see.call(60, ActInput.JUMP)
+	hero.place(hero.position - Vector2(0, hero.height() * 3.0))
+	hero.go("air")
+	await see.call(60, 0)
+	check(["turn", "skid", "apex", "land", "land_hard"].all(func(clip: String) -> bool: return seen.has(clip)), "turn, skid, top, landing and deep landing are seen: %s" % [seen.keys()])
+	check(["turn", "skid", "land_hard"].all(func(clip: String) -> bool: return seen.has(clip) and hero.look.has_clip(clip)), "and the look has a pose for each")
 
 
 ## A new game on the stage of the films: a foe of straw stands in reach. Then that move plays by itself.

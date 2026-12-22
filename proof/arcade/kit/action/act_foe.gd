@@ -12,7 +12,7 @@ signal was_hit(damage: int, result: String)
 signal died(foe: ActFoe)
 
 const REST: Dictionary = {"size": Vector2i(14, 16), "hp": 6, "damage": 2, "touch": true, "speed": 0.6, "pull": 0.22, "fall_max": 5.0, "sight": 90, "sight_y": 40, "rest": 40, "poise": 0, "weight": 1.0,
-	"juggle": 6, "guard": false, "turn": 1, "flies": false, "sees_first": true, "dead_steps": 24, "dizzy": 70, "colour": Color("#c2566b")}
+	"juggle": 6, "bounce": 0.0, "guard": false, "turn": 1, "flies": false, "sees_first": true, "dead_steps": 24, "dizzy": 70, "colour": Color("#c2566b")}
 ## What each kind changes. `brain`: how it moves while it does not attack.
 const KINDS: Dictionary = {
 	"walker": {"brain": "walk", "sight": 40, "pattern": {"type": "strike", "warn": 22, "active": 6, "lunge": 1.8, "recover": 34}},
@@ -38,6 +38,7 @@ var mem: Dictionary = {}          # what the pattern keeps
 var children: Array = []          # foes it called
 var juggled: int = 0              # hits in the air since it stood
 var steps: int = 0
+var paced: float = 0.0            # px, for the legs of a picture that knows its stride
 var home: Vector2 = Vector2.ZERO
 var stun_len: int = 0
 var poise_left: int = 0
@@ -213,6 +214,8 @@ func _think() -> void:
 
 
 func _run_pattern() -> void:
+	if t == ActPattern.first(pattern):
+		tell("swing", {"type": pattern.type})
 	if ActPattern.run(self, pattern, t) and st == "attack":
 		visible = true
 		hurt.on = true
@@ -235,6 +238,7 @@ func _warn(p: Dictionary) -> void:
 	go("warn")
 	ActPattern.begin(self, p)
 	warned.emit(p.type)
+	tell("warn", {"type": p.type, "startup": int(p.get("warn", 24)) + ActPattern.first(p)})
 
 
 ## Falls (or hangs in the air when it flies) and moves by its speed.
@@ -244,6 +248,7 @@ func fall_and_move() -> void:
 	else:
 		vel.y = minf(vel.y + pull(), data.fall_max)
 	move(vel)
+	paced += absf(vel.x)
 
 
 func _brain() -> void:
@@ -295,17 +300,37 @@ func _return_home() -> void:
 
 
 ## Thrown into the air: everyone may keep it there, each hit weighs more, and after `juggle` hits it falls untouchable.
+## With `bounce` (0.5: half of the speed it came down with) it springs off the floor until it is slow, still in reach.
 func _fly() -> void:
 	var down := vel.y
-	vel.y = minf(vel.y + pull() * (1.0 + 0.12 * juggled), data.fall_max)
+	vel.y = maxf(vel.y, minf(vel.y + _fly_pull(), data.fall_max))     # thrown down it may be faster
 	var x := vel.x
 	move(vel)
 	if wall != 0:
 		vel.x = -x * 0.4
+		tell("bounce", {"speed": absf(x)})
 	if on_floor and down >= 0.0:
 		ActJuice.dust(position, 0.0)
+		if _springs(down):
+			vel.y = -down * float(data.bounce)
+			on_floor = false
+			tell("bounce", {"speed": down})
+			return
 		hurt.safe = 30
 		go("down")
+
+
+func _fly_pull() -> float:
+	return pull() * (1.0 + 0.12 * juggled)
+
+
+func _springs(down: float) -> bool:
+	return st == "fly" and down * float(data.bounce) > 1.5 * tall
+
+
+func _came_down(speed: float, weight: int) -> void:
+	if not _springs(speed):
+		super(speed, weight)
 
 
 ## Everything that hits it comes in here.
@@ -321,8 +346,11 @@ func take(hit: Dictionary) -> String:
 	hp -= damage
 	_flash = 5
 	was_hit.emit(damage, "hit")
+	var where := {"at": hit.get("at", middle()), "push": hit.get("push", ActBox.push_of(hit))}
+	tell("hurt", where.merged({"weight": hit_weight}))
 	if hp <= 0:
 		_die(dir)
+		tell("die", where)
 		return "hit"
 	poise_left -= damage
 	if data.poise > 0 and poise_left > 0 and st != "fly" and st != "dizzy":
@@ -331,14 +359,18 @@ func take(hit: Dictionary) -> String:
 	visible = true
 	hurt.on = true
 	var up: float = hit.get("launch", 0.0)
+	var by: Variant = hit.get("from")
+	var held: bool = int(hit.get("hold", 0)) > 0 and st == "fly" and by is ActBody and not by.on_floor
 	vel.x = float(hit.get("knock", 0.0)) * float(data.weight)
-	if data.weight > 0.0 and (up > 0.0 or st == "fly"):
+	if data.weight > 0.0 and (up > 0.0 or st == "fly" or (up < 0.0 and not on_floor)):
 		juggled += 1
-		vel.y = -maxf(up, 2.0 * tall) * float(data.weight) * pow(0.92, juggled - 1)
+		vel.y = -up if up < 0.0 else -maxf(up, 2.0 * tall) * float(data.weight) * pow(0.92, juggled - 1)
 		on_floor = false
 		go("fly")
 		if juggled >= int(data.juggle):
 			hurt.safe = 600                      # until it lands
+		elif held:                               # as fast as brings it back to the height of the higher one in time
+			vel.y = -(maxf(position.y - by.position.y, 0.0) / hit.hold + _fly_pull() * (hit.hold + 1) * 0.5) * float(data.weight)
 	elif st != "dizzy":
 		stun_len = hit.get("stun", 12)
 		go("stun")
@@ -366,7 +398,7 @@ func _die(dir: int) -> void:
 
 
 func state() -> Dictionary:
-	var s := {"clip": "idle", "phase": "loop", "t": fmod(steps / 40.0, 1.0), "facing": facing, "flash": _flash > 2, "state": st, "kind": kind, "pattern": pattern.get("type", "")}
+	var s := {"clip": "idle", "phase": "loop", "t": -1.0, "facing": facing, "flash": _flash > 2, "state": st, "kind": kind, "pattern": pattern.get("type", "")}
 	match st:
 		"move":
 			if absf(vel.x) > 0.1:
@@ -379,6 +411,9 @@ func state() -> Dictionary:
 		"down": s.merge({"clip": "knockdown", "phase": "stun", "t": clampf(t / 26.0, 0.0, 1.0)}, true)
 		"dizzy": s.clip = "dizzy"
 		"dead": s.merge({"clip": "ko", "phase": "stun", "t": clampf(float(t) / int(data.dead_steps), 0.0, 1.0)}, true)
+	s.clip = picture_of(s.clip)
+	if s.t < 0.0:
+		s.t = fmod(paced / strides[s.clip], 1.0) if strides.has(s.clip) else round_at(s.clip, steps, 40.0)
 	return s
 
 

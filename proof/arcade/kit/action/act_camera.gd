@@ -10,7 +10,9 @@ signal room_changed(index: int)
 const SIZE: Vector2i = ActPixelView.SIZE
 const LINES: float = 180.0
 const FEET: int = 116              # px from the upper edge to the feet
-const LOOK: int = 28               # px it looks ahead
+const LOOK: int = 28               # px it looks ahead, for a hero whose ActFeel.look_ahead says nothing
+const FAR_SPEED: float = 2.5       # px a step it goes there for one who says it, and a third of that back to the middle
+const FAR_EASE: float = 0.12       # and how softly it sets off and stops
 const LOOK_WAIT: int = 12          # steps the hero must face that way first
 const ROOM_STEPS: int = 32         # steps to slide into the next room
 const TALL: int = 34               # px the hero may rise before the picture follows
@@ -27,6 +29,7 @@ var lock: Rect2i = Rect2i()        # with a size: stays inside this, for a boss 
 var corner: Vector2i = Vector2i.ZERO   # where it stands without the shake
 var exact: Vector2 = Vector2.ZERO      # the same, between two pixels if it is smooth
 var _look: float = 0.0
+var _drift: float = 0.0            # where _look is on its way to
 var _faced: int = 0
 var _last_face: int = 1
 var _y: float = 0.0
@@ -75,6 +78,7 @@ func unit() -> float:
 func follow(body: ActBody) -> void:
 	target = body
 	_look = 0.0
+	_drift = 0.0
 	_y = body.drawn_at().y
 	_slide = 0
 	room = _room_of(body)
@@ -114,13 +118,25 @@ func _physics_process(_delta: float) -> void:
 func _follow_step() -> void:
 	_faced = _faced + 1 if target.facing == _last_face else 0
 	_last_face = target.facing
-	if _faced >= LOOK_WAIT:
+	var feel: Variant = target.get("feel")
+	if feel is ActFeel and feel.look_ahead > 0.0:
+		_look_far(feel)
+	elif _faced >= LOOK_WAIT:
 		_look = move_toward(_look, target.facing * LOOK * unit(), unit())
 	var y := target.drawn_at().y
 	if target.on_floor:
 		_y = move_toward(_y, y, RISE_SPEED * unit())
 	else:
 		_y = clampf(_y, y - 8.0 * unit(), y + TALL * unit())
+
+
+## The faster he runs, the more of the way he sees. During a blow the picture stays where it is.
+func _look_far(feel: ActFeel) -> void:
+	if _faced >= LOOK_WAIT and target.get("st") != "attack":
+		var goal := target.facing * lerpf(LOOK * unit(), feel.look_ahead * size.x, clampf(absf(target.vel.x) / feel.run_speed, 0.0, 1.0))
+		var nearer := goal * _drift > 0.0 and absf(goal) < absf(_drift)
+		_drift = move_toward(_drift, goal, FAR_SPEED * unit() * (0.33 if nearer else 1.0))
+	_look = lerpf(_look, _drift, FAR_EASE)
 
 
 func _wanted() -> Vector2:

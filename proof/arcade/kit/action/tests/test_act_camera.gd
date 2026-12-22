@@ -20,6 +20,7 @@ func run() -> void:
 	await frames(2)
 	await _test_new_room()
 	await _test_camera()
+	await _test_far()
 	await _test_swapped()
 
 
@@ -118,6 +119,66 @@ func _test_camera() -> void:
 	check(frozen and ActStep.running(), "everyone waits while the room slides, not longer")
 	for n: Node in [m, b, juice, cam]:
 		n.free()
+
+
+## A hero who says how far he wants to see (ActFeel.look_ahead) leaves that much of the picture behind him at full run: he sees a second ahead,
+## softly, and never a step back. One who says nothing sees what he always saw.
+func _test_far() -> void:
+	ActStep.reset()
+	var line := ".".repeat(300)
+	var m := _map(range(20).map(func(_i: int) -> String: return line) + ["#".repeat(300)])
+	for which: String in ["pixel480", "blade"]:
+		var wide := 480 if which == "pixel480" else 320
+		var view := ActPixelView.new(Vector2i(wide, wide * 9 / 16))
+		var hero := ActHero.new()
+		var cam := ActCamera.new()
+		var way := {"bits": 0}
+		hero.set_feel(ActFeel.preset(which))
+		hero.control = func() -> int: return way.bits
+		root.add_child(view)
+		view.world.add_child(hero)
+		view.world.add_child(cam)
+		hero.place(Vector2(1200, 320))
+		cam.follow(hero)
+		await frames(30)
+		var on := func() -> float: return hero.position.x - cam.corner.x
+		var seen: Array[float] = [on.call()]
+		for part: Array in [[ActInput.RIGHT, 90], [0, 150], [ActInput.RIGHT, 90], [ActInput.LEFT, 120]]:
+			way.bits = part[0]
+			for i in part[1]:
+				await physics_frame
+				await process_frame
+				seen.append(on.call())
+		var ahead := func(i: int) -> float: return (wide * 0.5 - seen[i]) / wide
+		if which == "blade":
+			near(seen[90], 160 - ActCamera.LOOK, 1.0, "blade: %d px before the middle, as ever" % ActCamera.LOOK)
+		else:
+			check(ahead.call(90) >= 0.15 and ahead.call(90) <= 0.25, "at full run %.0f %% of the picture lie behind the middle" % (ahead.call(90) * 100.0))
+			check((wide - seen[90]) / hero.feel.run_speed >= 58.0, "he sees %.0f steps of his run ahead" % ((wide - seen[90]) / hero.feel.run_speed))
+			check(ahead.call(45) > 0.13, "after three quarters of a second he sees nearly as far: %.0f %%" % (ahead.call(45) * 100.0))
+			check(ahead.call(240) < 0.12, "standing he comes back towards the middle: %.0f %%" % (ahead.call(240) * 100.0))
+			check(ahead.call(340) > ahead.call(330) - 0.02 and ahead.call(450) <= -0.15, "he turns, and the picture follows when he means it: %.0f %%" % (ahead.call(450) * 100.0))
+			var jump := 0.0
+			var jerk := 0.0
+			for i in range(2, seen.size()):
+				jump = maxf(jump, absf(seen[i] - seen[i - 1]))
+				jerk = maxf(jerk, absf(seen[i] - 2.0 * seen[i - 1] + seen[i - 2]))
+			check(jump <= 5.0 and jerk <= 2.0, "softly: at most %.0f px in one step on the picture, and %.0f px more than in the step before" % [jump, jerk])
+			var back := range(2, 91).any(func(i: int) -> bool: return seen[i] > seen[i - 1])
+			check(not back, "and while he sets off never a step back: no trembling")
+			way.bits = ActInput.RIGHT
+			for i in 110:
+				await physics_frame
+			way.bits = ActInput.ATTACK
+			await physics_frame
+			await process_frame
+			var before: float = on.call()
+			for i in 14:
+				await physics_frame
+				await process_frame
+			check(hero.st == "attack" and absf(on.call() - before) <= 2.0, "a blow out of the run: he stands still on the picture, %.0f px" % (on.call() - before))
+		view.free()
+	m.free()
 
 
 ## Every part of the setting for less motion, each against the same call without it.

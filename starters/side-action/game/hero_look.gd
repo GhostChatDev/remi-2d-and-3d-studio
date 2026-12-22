@@ -6,9 +6,10 @@ extends Node2D
 ## from the shoulder),  where the blade points in degrees: 0 down, 90 ahead, 180 up, 270 behind].
 
 const POSES: Dictionary = {
-	"idle": [0, 11, 6, 5, 0, -4, 0, 5, -6, -4, -7, -62], "skid": [3, 8, 30, 7, 0, -12, 0, 4, -5, -8, 0, -80], "land": [1, 6, 26, 8, 0, -7, 0, 7, -4, -7, -1, -75],
+	"idle": [0, 11, 6, 5, 0, -4, 0, 5, -6, -4, -7, -62], "land": [1, 6, 26, 8, 0, -7, 0, 7, -4, -7, -1, -75], "land_hard": [2, 4, 46, 9, 0, -8, 0, 8, -8, -8, 3, -98],
+	"start": [4, 9, 36, 6, 2, -10, 0, -3, -6, 6, -4, -78], "turn": [3, 8, 30, 7, 0, -12, 0, 4, -5, -8, 0, -80], "skid": [-3, 8, -20, 9, 0, -3, 0, 7, -5, -7, 1, -72], "dash_end": [-2, 9, -12, 8, 0, -6, 0, 6, -5, -8, 0, -78],
 	"rise": [0, 13, 10, 5, 7, -4, -1, 5, 6, -7, -3, -70], "top": [0, 12, 4, 6, 6, -5, 4, 7, 1, -8, 2, -85], "fall": [0, 13, -6, 5, 3, -4, 0, 5, 7, -8, 6, -120],
-	"wall_slide": [-3, 12, -8, 5, 7, 3, 0, 7, 6, -6, -3, -45], "dash": [3, 8, 58, -9, 4, -13, 7, 4, -6, -8, 1, -96], "hit_mid": [-3, 10, -28, 6, 0, -5, 0, 6, 6, -3, 8, -150],
+	"wall_slide": [-3, 12, -8, 5, 7, 3, 0, 7, 6, -6, -3, -45], "dash": [3, 8, 58, -9, 4, -13, 7, 4, -6, -8, 1, -96], "hurt": [-3, 10, -28, 6, 0, -5, 0, 6, 6, -3, 8, -150],
 	"crouch": [0, 5, 20, 6, 0, -6, 0, 6, -5, -4, -5, -78], "roll": [0, 6, 75, 5, 4, -5, 5, 5, -3, 2, -5, -100], "backdash": [-3, 9, -24, 8, 1, 2, 3, 6, 2, -5, -3, -60],
 	"ko": [-4, 3, -84, 9, 1, 6, 3, 3, 8, -6, 5, -95],
 }
@@ -20,6 +21,8 @@ const BLOWS: Dictionary = {
 	"air_cut": [[0, 13, -16, 5, 6, -6, 3, -5, 8, 6, 2, 232], [3, 12, 30, 7, 3, -8, 6, 9, -2, -7, 4, 66], [3, 12, 34, 6, 3, -9, 6, 3, -8, -8, 4, 6]],
 	"air_back": [[2, 11, 36, 6, 4, -8, 6, -6, -6, 5, -5, -50], [3, 13, 2, 7, 5, -8, 2, 10, 2, -8, -1, 112], [2, 13, -10, 7, 5, -7, 1, 3, 9, -9, -3, 196]],
 }
+## Short pictures that lead into the next one -> part of their time they hold still first (when they come and how long they last: ActClips).
+const LEADS: Dictionary = {"start": 0.2, "turn": 0.4, "skid": 0.5, "land": 0.0, "land_hard": 0.35, "dash_end": 0.2}
 const LEG: float = 7.0                # px of thigh and of shin
 const ARM: float = 5.5
 const TRUNK: float = 9.0
@@ -44,6 +47,11 @@ var _feet: Array[Dictionary] = [{}, {}]      # where each foot stands in the wor
 func _init() -> void:
 	behind.draw.connect(_draw_ghosts)
 	swing.draw.connect(_draw_swing)
+
+
+## The hero asks which pictures there are; for one that is missing he shows its stand-in (ActClips).
+func has_clip(clip: String) -> bool:
+	return POSES.has(clip) or clip in ["run", "jump", "apex"]
 
 
 func squash(x: float, y: float) -> void:
@@ -84,15 +92,17 @@ func _wanted() -> Array:
 		"idle": out = _mix(out, POSES.crouch, 0.07 + 0.07 * sin(t * TAU))
 		"run": out = _run(t)
 		"jump": out = _mix(POSES.rise, POSES.top, t * t)
+		"apex": out = _mix(POSES.rise, POSES.top, 0.6 + 0.8 * t) if t < 0.5 else _mix(POSES.top, POSES.fall, t - 0.5)
 		"fall": out = _mix(POSES.top, out, clampf(s.speed.y / 2.5, 0.0, 1.0))
-		"land": out = _mix(out, POSES.idle, t)
-	return _mix(out, POSES.skid, minf(s.turn * 1.6, 1.0))
+	if LEADS.has(s.clip):
+		out = _mix(out, _run(0.2) if s.clip in ["start", "turn"] else POSES.idle, smoothstep(LEADS[s.clip], 1.0, t))
+	return out
 
 
 ## A foot that stands keeps its place on the ground while the body goes on. When the pose wants it too far away it makes a step, and a blow that lands ends it.
 func _stand(p: Array) -> Array:
 	var out := p.duplicate()
-	var stands: bool = s.floor and (s.attack != "" or s.clip in ["idle", "land", "crouch"])
+	var stands: bool = s.floor and (s.attack != "" or s.clip in ["idle", "land", "land_hard", "dash_end", "crouch"])
 	for i in 2:
 		var x := 3 + i * 2
 		var wanted: float = global_position.x + s.facing * p[x]

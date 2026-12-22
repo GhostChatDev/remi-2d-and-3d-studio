@@ -18,6 +18,7 @@ const CLIPS: Dictionary = {"strike": "hook", "charge": "shoulder", "leap": "jump
 ## What is px in a pattern and in a shot: it grows in ActFoe.scaled().
 const PX: Array[String] = ["box", "lunge", "speed", "shock", "gap", "high", "away"]
 const SHOT_PX: Array[String] = ["speed", "size", "pull", "knock", "launch"]
+const BLINK_WAIT: int = 14                                     # steps it stands there again before the blow
 const RED: Color = Color("#ff4f64")
 
 static var extra: Dictionary = {}
@@ -61,6 +62,11 @@ static func begin(a: ActFoe, p: Dictionary) -> void:
 		for i in n:
 			spots.append(clampf(a.mem.goal.x + (i - (n - 1) * 0.5) * gap, view.position.x + a.px(10), view.end.x - a.px(10)))
 		a.mem["spots"] = spots
+
+
+## The step of the attack in which the blow or the first shot comes.
+static func first(p: Dictionary) -> int:
+	return int(p.get("steps", 24)) + BLINK_WAIT if p.type == "blink" else 0
 
 
 ## One step of the attack; t counts from 0. True when it is over.
@@ -228,9 +234,9 @@ static func _blink(a: ActFoe, p: Dictionary, t: int) -> bool:
 		a.face_target()
 		a.hurt.on = true
 		ActJuice.burst(a.middle(), 8, a.data.colour)
-	if t < gone + 14:                                          # it stands there for 14 steps before the blow
+	if t < gone + BLINK_WAIT:
 		return false
-	return _strike(a, p, t - gone - 14)
+	return _strike(a, p, t - gone - BLINK_WAIT)
 
 
 static func _summon(a: ActFoe, p: Dictionary, _t: int) -> bool:

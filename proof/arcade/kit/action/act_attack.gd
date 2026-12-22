@@ -18,13 +18,17 @@ extends Resource
 @export var damage: int = 1
 @export var hits: int = 1                          # how often it hits the same target while active
 @export var knock: float = -1.0                    # px per step away, -1: by the weight
-@export var launch: float = 0.0                    # px per step up; above 0 lifts the target off its feet
+@export var launch: float = 0.0                    # px per step up; above 0 lifts the target off its feet, below 0 throws down whom it meets in the air
+@export var follow: float = 0.0                    # px he goes up behind whom he launched while jump is held (from cancel_hit "jump" on); 0: a jump as always
 @export var stun: int = -1                         # steps the target is helpless, -1: by the weight
 @export var freeze: int = -1                       # steps everyone stops, -1: by the weight
 @export var shake: float = 0.0                     # more shake than the weight gives, 0..1
-@export var lunge: float = 0.0                     # px per step forward until the active steps end
+@export var lunge: float = 0.0                     # px per step forward until the active steps end; for a slam: over the foe before him while he winds up
+@export var lunge_in: int = 0                      # all of the lunge lies in the last so many steps before the contact: the foot comes down with the blow, then he stands
 @export var hop: float = 0.0                       # px per step up at the first active step, in the air
 @export var hang: bool = false                     # falls slowly during it, in the air
+@export var hold: int = 0                          # blows of an air chain: after so many steps both are side by side again, at the height of the higher one (and as near as ActFeel.apart says)
+@export var still: bool = false                    # stands still in the air until the active steps end: for a blow that everybody waits for
 @export var bounce: float = 0.0                    # px per step up after a hit from above
 @export var slam: float = 0.0                      # px per step straight down until the floor
 @export var land_box: Rect2i = Rect2i()            # hits when a slam lands
@@ -54,7 +58,7 @@ func scaled(k: float) -> ActAttack:
 	a.boxes = boxes.map(func(b: Rect2i) -> Rect2i: return grown(b, k))
 	a.land_box = grown(land_box, k)
 	a.knock = (knock if knock >= 0.0 else ActWeight.KNOCK[weight if weight > 0 else ActWeight.MID]) * k
-	for px: String in ["launch", "lunge", "hop", "bounce", "slam"]:
+	for px: String in ["launch", "follow", "lunge", "hop", "bounce", "slam"]:
 		a.set(px, float(get(px)) * k)
 	return a
 
@@ -108,11 +112,16 @@ func phase_at(step: int) -> Dictionary:
 	return {"phase": "recovery", "t": clampf(float(step - startup - active + 1) / maxi(recovery, 1), 0.0, 1.0)}
 
 
+## Its weight as it is felt, 1 to 4: mid when nobody said it.
+func felt() -> int:
+	return weight if weight > 0 else ActWeight.MID
+
+
 ## What the target gets. `from` is the attacker.
 func hit(attacker: Node, facing: int) -> Dictionary:
-	var w := weight if weight > 0 else ActWeight.MID
+	var w := felt()
 	return {"name": name, "damage": damage, "knock": (knock if knock >= 0.0 else ActWeight.KNOCK[w]) * facing, "launch": launch, "stun": stun if stun >= 0 else ActWeight.STUN[w],
-		"freeze": freeze if freeze >= 0 else ActWeight.freeze(w), "shake": shake, "weight": w, "from": attacker, "dir": facing, "kind": "blow", "pierces_guard": pierces_guard}
+		"freeze": freeze if freeze >= 0 else ActWeight.freeze(w), "shake": shake, "weight": w, "from": attacker, "dir": facing, "kind": "blow", "hold": hold, "pierces_guard": pierces_guard}
 
 
 func problems() -> Array[String]:
@@ -121,6 +130,8 @@ func problems() -> Array[String]:
 		out.append("%s: needs at least 1 step of startup and of active" % name)
 	if not box.has_area() and boxes.is_empty() and not land_box.has_area():
 		out.append("%s: has no hit box" % name)
+	if follow > 0.0 and not cancel_hit.has("jump"):
+		out.append("%s: follow needs a step in cancel_hit \"jump\"" % name)
 	if weight == 0:
 		out.append("%s: names no weight (light, mid, heavy, finisher)" % name)
 	for table: Dictionary in [cancel, cancel_hit]:

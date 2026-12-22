@@ -6,8 +6,12 @@ extends CharacterBody2D
 ## Picture: give `painter` (called inside _draw) or set_skin(node); both read state().
 
 signal squashed                  # a moving block pressed it against a wall
+## What happens to it, told once, in the very step in which it happens, never while the time stands still. Dust, sound and light only
+## listen:  hero.moved.connect(func(what: String, how: Dictionary) -> void: ...)     All words and what is in `how`: chapter 36, section 9.
+signal moved(what: String, how: Dictionary)
 
 const LAYER_ACTOR: int = 2       # physics layer value of actors, for Area2D zones
+const LANDING: Array[float] = [0.4, 1.0, 2.5, 5.0]   # body heights fallen from the highest point, for a landing of weight 1, 2, 3, 4
 
 var vel: Vector2 = Vector2.ZERO  # px per step
 var rest: Vector2 = Vector2.ZERO # part of a pixel not walked yet
@@ -19,9 +23,17 @@ var head_hit: bool = false
 var drop: int = 0                # steps in which one-way platforms do not hold
 var corner: int = 0              # px of help at corners
 var ghost: bool = false          # flies through walls
+var stands_on: String = "stone"  # what the ground is made of, for dust and sound: the game says it
 var painter: Callable = Callable()  # func(body: ActBody, state: Dictionary) -> void, draws with body.draw_*
 var skin: Node = null
+var has_clip: Callable = Callable()   # func(clip: String) -> bool: does the picture know it? See wears()
+var strides: Dictionary = {}     # clip -> px the feet of the picture go in one round of a walk or run
+var made_for: Dictionary = {}    # clip -> {phase: steps it was drawn for}
 var _shape: CollisionShape2D = null
+var _worn: Object = null         # holds the sheet, or it could be gone while he still asks it
+var _aloft: bool = false         # was in the air at the end of the last move
+var _left: float = 0.0           # y at which it left the ground
+var _top: float = 0.0            # y of the highest point since then
 
 
 func _init() -> void:
@@ -62,6 +74,12 @@ func place(at: Vector2) -> void:
 	position = at.round()
 	rest = Vector2.ZERO
 	on_floor = _floor_below()
+	_aloft = false
+
+
+func tell(what: String, how: Dictionary = {}) -> void:
+	how["ground"] = stands_on
+	moved.emit(what, how)
 
 
 ## One step of movement by v px. Sets on_floor, wall, head_hit and stops the speed that ran into something.
@@ -75,10 +93,36 @@ func move(v: Vector2) -> void:
 		position += Vector2(whole)
 		on_floor = false
 		return
+	var from := position.y
 	_move_x(whole.x)
 	_move_y(whole.y)
 	on_floor = vel.y >= 0.0 and _floor_below()
 	velocity = vel * 60.0
+	if not on_floor:
+		if not _aloft:
+			_left = from
+			_top = from
+		_top = minf(_top, position.y)
+	elif _aloft:
+		_came_down(v.y, _landing())
+	_aloft = not on_floor
+
+
+## How heavy the landing is, 1 to 4 by LANDING, or 0: a step down a curb, nobody would call that a landing. After a jump it is at least 1.
+func _landing() -> int:
+	var fallen := (position.y - _top) / height()
+	var w := LANDING.filter(func(least: float) -> bool: return fallen >= least).size()
+	return maxi(w, int(_top < _left))
+
+
+func _came_down(speed: float, weight: int) -> void:
+	if weight > 0:
+		tell("land", {"speed": speed, "weight": weight})
+
+
+## px it is tall when it stands: the measure for how deep a fall is.
+func height() -> float:
+	return size.y
 
 
 func _move_x(n: int) -> void:
@@ -192,7 +236,39 @@ func set_skin(node: Node) -> void:
 	skin = node
 	if node != null:
 		add_child(node)
+		wears(node)
 	queue_redraw()
+
+
+## Learns from the picture what it knows:  hero.wears(sheet)  with an SprSheet, once. Then state() asks for no clip that is not there, the
+## legs turn as fast as the ground goes by, and he breathes as slowly as he was drawn. A skin of your own says what it can of the same:
+## has_clip(clip: String) -> bool,  strides = {"run": 82.8} in px,  steps = {"idle": {"loop": 96}}
+func wears(picture: Object) -> void:
+	_worn = picture
+	for word: String in ["has", "has_clip"]:
+		if picture.has_method(word):
+			has_clip = Callable(picture, word)
+	if picture.get("strides") is Dictionary:
+		strides = picture.get("strides")
+	if picture.get("steps") is Dictionary:
+		made_for = picture.get("steps")
+
+
+## Has his picture this clip? One that says nothing has the old names, the placeholder doll has all.
+func shows(clip: String) -> bool:
+	if has_clip.is_valid():
+		return has_clip.call(clip)
+	return not clip in ActClips.LATER or (skin == null and not painter.is_valid())
+
+
+## The clip that is shown for this name: itself, or its stand-in if the picture lacks it.
+func picture_of(clip: String) -> String:
+	return ActClips.known(clip, has_clip) if has_clip.is_valid() else clip
+
+
+## Where a loop is, 0 to 1, after so many steps lived: as slow as it was drawn, or one round in `usual` steps.
+func round_at(clip: String, step: int, usual: float) -> float:
+	return fmod(step / float(made_for.get(clip, {}).get("loop", usual)), 1.0)
 
 
 ## Where the picture of it stands: whole pixels, or exactly where it is if the camera is smooth. The rules only know `position`.

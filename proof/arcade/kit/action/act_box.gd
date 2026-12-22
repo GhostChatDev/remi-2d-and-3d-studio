@@ -51,7 +51,8 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Hits everyone of another team inside r who is not yet in `done` (one attack hits one target once; keep `done` for the whole attack).
-## Stops the time and makes the sparks, unless the hit says "quiet" (small shots by the hundred). Returns [{"box": ActBox, "result": String}].
+## Stops the time and makes the sparks, unless the hit says "quiet" (small shots by the hundred). Whoever is hit also learns "at", the contact
+## point, and "push", the way the blow goes. Returns [{"box": ActBox, "result": String, "at": Vector2, "push": Vector2}].
 static func strike(from_team: int, r: Rect2i, hit: Dictionary, done: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not r.has_area():
@@ -62,13 +63,25 @@ static func strike(from_team: int, r: Rect2i, hit: Dictionary, done: Dictionary)
 		var there := b.rect()
 		if not there.intersects(r):
 			continue
-		var result: String = b.taker.call(hit)
+		var touch := {"at": contact(there.intersection(r), hit.get("dir", 1)), "push": push_of(hit)}
+		var result: String = b.taker.call(hit.merged(touch, true))
 		if result == "miss":
 			continue
 		done[b.get_instance_id()] = true
-		out.append({"box": b, "result": result})
-		_feel(hit, result, Rect2(there.intersection(r)).get_center())
+		out.append({"box": b, "result": result}.merged(touch))
+		_feel(hit, result, touch.at)
 	return out
+
+
+## Where the two meet: a little inside the side the blow comes from, not in the middle of the body.
+static func contact(both: Rect2i, dir: int) -> Vector2:
+	return Vector2(both.position.x + both.size.x * (0.25 if dir > 0 else 0.75), both.position.y + both.size.y * 0.5)
+
+
+## The way a blow throws whom it hits, length 1.
+static func push_of(hit: Dictionary) -> Vector2:
+	var way := Vector2(hit.get("knock", 0.0), -float(hit.get("launch", 0.0)))
+	return way.normalized() if way.length() > 0.01 else Vector2(hit.get("dir", 1), 0.0)
 
 
 static func _feel(hit: Dictionary, result: String, at: Vector2) -> void:
