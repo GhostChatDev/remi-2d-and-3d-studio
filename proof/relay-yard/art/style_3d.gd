@@ -50,6 +50,15 @@ static func materials(id: String) -> Dictionary:
 	return {"main": _material(STYLES[id].get("surface", {})), "glow": glow}
 
 
+## The player's setting: turns screen effects, lines and glow on or off. The game stays readable without.
+static func set_effects(parent: Node, on: bool) -> void:
+	for c in parent.get_children():
+		if c.is_in_group("style_effects"):
+			c.set("visible", on)
+		elif c is WorldEnvironment and c.has_meta("glow"):
+			c.environment.glow_enabled = on
+
+
 ## Adds sun, sky, fog, lines and screen effects to a scene.
 static func light_up(parent: Node3D, id: String, sun_dir: Vector3) -> void:
 	var s: Dictionary = STYLES[id]
@@ -84,6 +93,8 @@ static func light_up(parent: Node3D, id: String, sun_dir: Vector3) -> void:
 		env.glow_hdr_threshold = 0.85
 	var world := WorldEnvironment.new()
 	world.environment = env
+	if s.has("glow"):
+		world.set_meta("glow", true)
 	parent.add_child(world)
 	if s.has("edges"):
 		var quad := MeshInstance3D.new()
@@ -98,6 +109,7 @@ static func light_up(parent: Node3D, id: String, sun_dir: Vector3) -> void:
 		e.set_shader_parameter("width", s.edges[1])
 		e.set_shader_parameter("limit", s.edges[2])
 		quad.material_override = e
+		quad.add_to_group("style_effects")
 		parent.add_child(quad)
 	if s.has("screen"):
 		var layer := CanvasLayer.new()
@@ -111,4 +123,5 @@ static func light_up(parent: Node3D, id: String, sun_dir: Vector3) -> void:
 			p.set_shader_parameter(k, s.screen[k])
 		rect.material = p
 		layer.add_child(rect)
+		layer.add_to_group("style_effects")
 		parent.add_child(layer)

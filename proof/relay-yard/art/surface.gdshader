@@ -63,6 +63,6 @@ void light() {
 	DIFFUSE_LIGHT += k * LIGHT_COLOR / PI;
 	vec3 h = normalize(LIGHT + VIEW);
 	float shine = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(160.0, 6.0, ROUGHNESS));
-	SPECULAR_LIGHT += shine * SPECULAR_AMOUNT * LIGHT_COLOR * ATTENUATION * gloss * 2.0;
+	SPECULAR_LIGHT += shine * SPECULAR_AMOUNT * LIGHT_COLOR * ATTENUATION * gloss * mix(2.0, 0.25, ROUGHNESS);  // rough = a wide but weak shine
 	SPECULAR_LIGHT += 0.25 * rim * upright * rim_color * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * clamp(d + 0.4, 0.0, 1.0) * LIGHT_COLOR * ATTENUATION;
 }
