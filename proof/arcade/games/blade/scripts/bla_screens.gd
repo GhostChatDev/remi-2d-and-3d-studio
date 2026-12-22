@@ -8,6 +8,10 @@ const GOLD: Color = Color("#ffd86a")
 const FIRE: Color = Color("#ff8a3c")
 const NIGHT: Color = Color("#140e22")
 const RED: Color = Color("#ff5a6c")
+const WORD_Y: float = 34.0           # px, a short word while playing: over the heads
+const NAME_BOX: Rect2 = Rect2(0, 28, 320, 29)      # px, the name of a stage at its start
+const COUNT_Y: float = 50.0          # px, the line on which the counter stands
+const POP: int = 5                   # steps the number is bigger after a hit
 const LETTER: Dictionary = {"S": "gold", "A": "fire", "B": "rose", "C": "ice", "D": "steel"}
 
 
@@ -36,11 +40,19 @@ static func draw(g: BlaGame, c: Node2D) -> void:
 				BlaGame.Mode.OVER: _over(g, c)
 	if g.word_left > 0 and g.mode != BlaGame.Mode.TALK:
 		var k := minf((80 - g.word_left) / 6.0, 1.0)
-		var y := 52.0 if g.mode == BlaGame.Mode.PLAY else 158.0
-		c.draw_rect(Rect2(0, y - 4, 320 * k, 17), Color(NIGHT, 0.8 if g.word_left > 8 else 0.4))
+		var y := WORD_Y if g.mode == BlaGame.Mode.PLAY else 158.0
+		_ribbon(c, y - 4, 17, (SprFont.measure(g.word).x * 0.5 + 10) * k, 0.8 if g.word_left > 8 else 0.4)
 		SprFont.draw(c, g.word, Vector2(160, y + 1), GOLD, {"align": 0.5, "shadow": Color.BLACK})
 	if g.wipe > 0:
 		_wipe(c, g.wipe)
+
+
+## A dark band behind words in the middle, only as wide as they need, with soft ends: what is beside it stays to be seen.
+static func _ribbon(c: Node2D, y: float, high: float, half: float, much: float) -> void:
+	c.draw_rect(Rect2(160 - half, y, half * 2, high), Color(NIGHT, much))
+	for i in 5:
+		for side: float in [160 - half - 4 - i * 4, 160 + half + i * 4]:
+			c.draw_rect(Rect2(side, y, 4, high), Color(NIGHT, much * (5 - i) / 6.0))
 
 
 ## Slanted bars that close and open.
@@ -107,9 +119,10 @@ static func _how(g: BlaGame, c: Node2D) -> void:
 
 static func _settings(g: BlaGame, c: Node2D) -> void:
 	_text(c, "PAUSE" if g.mode == BlaGame.Mode.PAUSE else "SETTINGS", Vector2(160, 22), GOLD, 0.5)
-	for i in BlaGame.PAUSE_ROWS.size():
-		var text := BlaGame.PAUSE_ROWS[i]
-		var y := 46 + i * 15
+	var rows := g.rows()
+	for i in rows.size():
+		var text := rows[i]
+		var y := (46 if g.mode == BlaGame.Mode.PAUSE else 62) + i * 15
 		if i == 4 and g.trial != null:
 			text = "BACK TO THE TRIALS"
 		if i == 3:
@@ -220,23 +233,43 @@ static func _play(g: BlaGame, c: Node2D) -> void:
 		_trial(g, c)
 	if g.mode == BlaGame.Mode.PLAY and g.steps < 130 and g.stage.clock < 135 and g.trial == null:
 		var k := clampf(g.steps / 14.0, 0.0, 1.0) * clampf((130 - g.steps) / 14.0, 0.0, 1.0)
-		c.draw_rect(Rect2(0, 72, 320, 34 * k), Color(NIGHT, 0.85))
+		var half := maxf(SprFont.measure(g.stage.data.name).x, SprFont.measure(g.stage.data.line, 1.0, true).x) * 0.5 + 8
+		_ribbon(c, NAME_BOX.position.y, NAME_BOX.size.y * k, half, 0.8)
 		if k >= 1.0:
-			_text(c, g.stage.data.name, Vector2(160, 79), GOLD, 0.5)
-			_small(c, g.stage.data.line, Vector2(160, 93), INK, 0.5)
+			_text(c, g.stage.data.name, Vector2(160, NAME_BOX.position.y + 5), GOLD, 0.5)
+			_small(c, g.stage.data.line, Vector2(160, NAME_BOX.position.y + 18), INK, 0.5)
+
+
+## Where the parts of the counter stand, for any number: the feet of number and letter are on one line, the bar under it, the word
+## under that. For POP steps after a hit the number is one size bigger and grows upwards only; the letter makes room to the left.
+static func counter_places(hits: int, left: int) -> Dictionary:
+	var size := 4 if left > BlaRank.GAP - POP else 3
+	var number := _big_box(str(hits), size, 314.0)
+	var letter := _big_box("S", 2, minf(_big_box(str(hits), 4, 314.0).position.x - 3.0, 278.0))
+	return {"size": size, "number": number, "letter": letter, "bar": Rect2(letter.position.x, COUNT_Y + 2, 314.0 - letter.position.x, 3), "word": Rect2(298, COUNT_Y + 7, 16, 5)}
+
+
+## The box of the strokes themselves: SprFont.HEIGHT rows, with 2 px round it (see SprBig).
+static func _big_box(text: String, size: int, right: float) -> Rect2:
+	var wide := SprBig.picture(text, size).get_size().x
+	return Rect2(right - wide, COUNT_Y - SprFont.HEIGHT * size, wide, SprFont.HEIGHT * size)
 
 
 static func _counter(g: BlaGame, c: Node2D) -> void:
 	var r := g.rank
 	if r.hits < 2 or g.stage.clock < 135:
 		return
-	var pop := 1.0 + maxf(r.left - BlaRank.GAP + 6, 0.0) * 0.08
+	var at := counter_places(r.hits, r.left)
 	var letter := r.heat_letter()
-	SprBig.text(c, str(r.hits), Vector2(315, 24), 3, LETTER[letter], 1.0, pop)
-	_small(c, "HITS", Vector2(315, 57), INK, 1.0)
-	c.draw_rect(Rect2(262, 52, 52, 3), NIGHT)
-	c.draw_rect(Rect2(262, 52, 52.0 * r.left / BlaRank.GAP, 2), GOLD)
-	SprBig.text(c, letter, Vector2(276, 32), 2, LETTER[letter], 1.0)
+	c.draw_rect((at.bar as Rect2).grow(1), NIGHT)
+	c.draw_rect(Rect2(at.bar.position, Vector2(at.bar.size.x * r.left / BlaRank.GAP, 3)), GOLD)
+	_big(c, letter, 2, at.letter, LETTER[letter])
+	_big(c, str(r.hits), at.size, at.number, LETTER[letter])
+	_small(c, "HITS", Vector2(315, COUNT_Y + 8), INK, 1.0)
+
+
+static func _big(c: Node2D, text: String, size: int, box: Rect2, style: String) -> void:
+	SprBig.text(c, text, box.position - Vector2(0, SprFont.ROOM * size + 2), size, style, 0.0)
 
 
 static func _boss(g: BlaGame, c: Node2D) -> void:

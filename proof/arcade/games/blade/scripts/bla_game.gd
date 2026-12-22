@@ -8,6 +8,7 @@ enum Mode { TITLE, HOW, SETTINGS, MAP, PLAY, TALK, PAUSE, CARD, RESULT, OVER, EN
 const LIVES: int = 3
 const TITLE_ROWS: Array[String] = ["START", "TRIALS", "HOW TO PLAY", "SETTINGS", "NEW JOURNEY", "LEAVE"]
 const PAUSE_ROWS: Array[String] = ["GO ON", "MUSIC", "SOUNDS", "LESS MOTION", "BACK TO THE MAP", "LEAVE THE GAME"]
+const SETTINGS_ROWS: Array[String] = ["BACK", "MUSIC", "SOUNDS", "LESS MOTION"]      # from the title; the same places as in the pause
 const SKILL_CARDS: Dictionary = {
 	"anvil": ["ANVIL FALL", "IN THE AIR: DOWN + BLADE", "BREAKS CRACKED STONE AND GLASS HEARTS"],
 	"gale": ["GALE STEP", "IN THE AIR: UP + BLADE", "RISES ONCE MORE. HAMMERS ARE SLOW TO LOOK UP"],
@@ -367,8 +368,13 @@ func _back() -> void:
 	go(before)
 
 
+## The lines of the list that is open: from the title there is no play to go on with and no map to go back to.
+func rows() -> Array[String]:
+	return PAUSE_ROWS if mode == Mode.PAUSE else SETTINGS_ROWS
+
+
 func _settings() -> void:
-	_move_row(PAUSE_ROWS.size())
+	_move_row(rows().size())
 	if Input.is_action_just_pressed("bla_pause") and steps > 1:
 		return _close_settings()
 	var by := BlaKeys.way("act_left", "act_right")

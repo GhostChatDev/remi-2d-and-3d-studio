@@ -236,12 +236,12 @@ static func _last_light(b: BlaBoss, p: Dictionary, t: int) -> bool:
 	if t / every >= int(p.sweeps):
 		b.ghost = false
 		return true
-	if k == 40:
+	if k == BlaBlaze.WARN:
 		SndBox.play("blast", b.position)
-		ActJuice.flash(0.5, Color("#ffd060"))
+		ActJuice.flash(0.22, Color("#ffd060"))
 		ActJuice.shake(0.8)
 		b.mem.done = {}
-	if k >= 40 and k < 56:
+	if k >= BlaBlaze.WARN and k < BlaBlaze.WARN + BlaBlaze.BURN:
 		ActPattern._blow(b, p, burning(b, t / every), 6)
 	return false
 
@@ -294,15 +294,14 @@ static func mark(b: BlaBoss, p: Dictionary, k: float) -> void:
 			if warn:
 				b.draw_arc(Vector2(0, -b.size.y * 0.5), 60.0 - 40.0 * k, 0, TAU, 24, Color("#ffd060"), 3.0)
 			else:
+				var step := b.t % int(p.every)             # the wall itself is BlaBlaze, behind the figures
 				var r := Rect2(burning(b, b.t / int(p.every)))
 				r.position -= here
-				var step := b.t % int(p.every)
-				if step < 40:
-					b.draw_rect(r, Color(RED, 0.1 + 0.2 * step / 40.0))
+				if step < BlaBlaze.WARN:
 					for x in range(0, int(r.size.x), 16):
-						b.draw_rect(Rect2(r.position.x + x + (b.t % 16), r.end.y - 4, 8, 4), RED)
-				elif step < 56:
-					b.draw_rect(r, Color("#ffb850") if step % 4 < 2 or ActJuice.calm else Color("#fff8d8"))
+						b.draw_rect(Rect2(r.position.x + x + (b.t % 16), r.end.y - 4, minf(8, r.size.x - x - b.t % 16), 4), RED) if x + b.t % 16 < r.size.x else null
+				else:
+					BlaBlaze.tongues(b, r, BlaBlaze.power(step))
 
 
 static func _dots(b: BlaBoss, from: Vector2, to: Vector2, k: float) -> void:

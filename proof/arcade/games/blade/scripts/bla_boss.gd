@@ -54,6 +54,8 @@ static func create(which: String) -> BlaBoss:
 	var b := BlaBoss.new()
 	b.setup(which, REST_BOSS.merged(ALL[which], true))
 	b.dice.seed = ALL[which].seed
+	if (ALL[which].patterns as Dictionary).has("last"):
+		b.add_child(BlaBlaze.make(b))
 	return b
 
 
