@@ -8,9 +8,12 @@ extends Node2D
 
 ## trail: light of the blade. star, spark, debris: where a blow lands. white: the picture of who is hit.
 ## ghost: after-images of a dash, a launcher, a signature move. cloth: hair and cloth of the style.
-const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white", "ghost", "cloth"]
-const CALM: Dictionary = {"spark": 0.5, "debris": 0.5, "ghost": 0.0}      # layer -> what is left of it with less motion; not named: all
+## dust: of the ground, at steps, start, turn, skid, jump, landing (with small stones at weight 4) and wall.
+const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white", "ghost", "cloth", "dust"]
+const CALM: Dictionary = {"spark": 0.5, "debris": 0.5, "ghost": 0.0, "dust": 0.5}      # layer -> what is left of it with less motion; not named: all
 const LAUNCH: float = 0.15             # body heights a step up: a blow that throws higher is a launcher
+const FULL: float = 0.8                # of the speed of a run: from here on steps raise dust
+const BRAKE: int = 7                   # steps a skid raises dust at least; while he still slides it goes on
 const BODY: float = 60.0               # px of the body for which all numbers of this kit are written
 
 static var _off: Dictionary = {}
@@ -21,6 +24,7 @@ var tall: float = 1.0                  # times BODY
 var at: Dictionary = {}                # look_points() of this step, with a guess for what is missing
 var ghosts := FxGhosts.new()
 var trail := FxTrail.new()
+var dust := FxDust.new()
 var contact := FxHit.new()
 var white := FxWhite.new()
 var loose: Array[Node2D] = []          # FxRope and FxCloth, as the style names them
@@ -28,6 +32,7 @@ var _back: Array[Node2D] = []          # they hang on the hero and draw in the w
 var _clock: int = 0                    # steps that were not frozen
 var _fast: String = ""                 # what leaves after-images now: "dash", "blow" or nothing
 var _whip: float = 0.0                 # a blow will throw hair and cloth when it is over
+var _brake: int = 0                    # steps of a skid that are left
 var _landed: Array[Vector2] = []       # contacts that the events of this step have told
 var _others: Array[Dictionary] = []    # contacts that only the juice knows: shots, guards, blows against the hero
 
@@ -89,6 +94,8 @@ func _meet(n: Node) -> void:
 
 func _dress() -> void:
 	trail.colours = style.blade
+	dust.tall = tall
+	_behind(dust)
 	_behind(ghosts)
 	_behind(trail)
 	for what in style.loose:
@@ -130,6 +137,8 @@ func _physics_process(_delta: float) -> void:
 		_clock += 1
 		_light()
 		_images()
+		_drags()
+		dust.step()
 	_sway()
 	if ActJuice.current != null:
 		ActJuice.current.painter = _juice
@@ -156,17 +165,71 @@ func heard(what: String, how: Dictionary) -> void:
 	match what:
 		"swing": _swing(how)
 		"hit": _hit(how)
-		"dash": _fast = "dash"
+		"dash":
+			_fast = "dash"
+			_puff("start", how, 1.7)
 		"dash_end": _fast = ""
+		"step":
+			if how.get("speed", 0.0) >= FULL * _run():
+				_puff("step", how)
+		"start", "turn", "jump", "land": _puff(what, how)
+		"skid": _brake = BRAKE
 
 
 func _foe_heard(what: String, how: Dictionary, foe: ActBody) -> void:
 	match what:
+		"land": _puff("land", how, 1.0, foe)
+		"bounce": _puff("land", {"weight": 2}, 1.0, foe)
 		"die": _break(foe, how.get("at", foe.middle()), how.get("push", Vector2.UP), 12)
 
 
-func _juice(_what: String, where: Vector2, weight: int, push: Vector2) -> void:
+func _juice(what: String, where: Vector2, weight: int, push: Vector2) -> void:
+	if what == "dust":                 # that of the hero is told by his events already
+		if where.distance_to(hero.position) > hero.size.y * 0.75:
+			dust.amount = much("dust")
+			dust.ball(where, push * 0.8 + Vector2(0, -0.3), 2.8, FxStyle.of(style.dust, "stone"))
+		return
 	_others.append({"at": where, "push": push, "weight": weight})
+
+
+func _run() -> float:
+	var f: Variant = hero.get("feel")
+	return f.run_speed if f is ActFeel else 0.03 * hero.size.y
+
+
+func _puff(what: String, how: Dictionary, hard: float = 1.0, who: ActBody = hero) -> void:
+	var ramp := FxStyle.of(style.dust, how.get("ground", "stone"))
+	var feet := who.position
+	dust.amount = much("dust")
+	if dust.amount <= 0.0 or not (who.on_floor or what == "jump"):
+		return
+	match what:
+		"step": dust.step_of(Vector2(at.get("foot_l" if how.get("foot", 0) == 0 else "foot_r", feet).x, feet.y), who.facing, ramp)
+		"start": dust.start(feet, who.facing, ramp, hard)
+		"turn": dust.start(feet, who.facing, ramp, 1.3)
+		"jump":
+			if how.get("kind", "ground") == "ground":
+				dust.jump(feet, who.facing, ramp)
+		"land":
+			var weight: int = clampi(how.get("weight", 1), 1, 4)
+			dust.land(feet, weight, ramp)
+			FxWind.blow(feet.x, 0.5 * weight)
+			if weight == 4:
+				contact.break_off(feet - Vector2(0, 2), Vector2.UP, roundi(7 * much("debris")), FxStyle.of(style.debris, how.get("ground", "stone")), hero.size.y * 0.5)
+
+
+## What goes on for many steps: a skid until he stands, a slide down a wall.
+func _drags() -> void:
+	var speed := absf(hero.vel.x)
+	if _brake > 0:
+		_brake = maxi(_brake - 1, 2 + _clock % 2 if speed > 0.3 * tall else 0) if hero.on_floor else 0
+	dust.amount = much("dust")
+	if _brake % 2 == 1 and dust.amount > 0.0:
+		var way := int(signf(hero.vel.x)) if hero.vel.x != 0.0 else hero.facing
+		dust.skid(Vector2(maxf(at.foot_l.x * way, at.foot_r.x * way) * way, hero.position.y), way, FxStyle.of(style.dust, "stone"), speed)
+	var wall: Variant = hero.get("wall_side")
+	if _clock % 5 == 0 and hero.get("st") == "wall" and wall is int and wall != 0 and hero.vel.y > 0.0 and dust.amount > 0.0:
+		dust.wall(hero.position + Vector2(wall * hero.size.x * 0.5, -hero.size.y * 0.1), -wall, FxStyle.of(style.dust, "stone"))
 
 
 func _swing(how: Dictionary) -> void:
