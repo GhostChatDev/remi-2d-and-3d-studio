@@ -18,7 +18,7 @@ const BODY: Dictionary = {
 	"over": ["upper_n", "cape", "head", "weapon", "lower_n", "hand_n"],
 	# Hangs on: a bone and a point of it, how long, in how many pieces; see DrwCloth.
 	"cloth": {
-		"tail": {"on": "head", "at": [-6.5, -5.0], "long": 46.0, "pieces": 4, "weight": 3.0},
+		"tail": {"on": "head", "at": [-6.5, -5.0], "long": 48.0, "pieces": 5, "weight": 1.7, "out": [-1.0, 0.45], "stiff": 0.08},
 		"coat_n": {"on": "trunk", "at": [-2.6, -2.0], "long": 32.0, "pieces": 3, "lining": 5.0},
 		"coat_f": {"on": "trunk", "at": [2.0, -2.0], "long": 28.0, "pieces": 3, "lining": 4.0}},
 	"groups": {

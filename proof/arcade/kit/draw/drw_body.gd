@@ -3,7 +3,7 @@ extends RefCounted
 ## A drawn body from data: which parts it has, on which bone, in which ramp; and how long its bones are.
 ##   var body := DrwBody.open("res://kit/draw/bodies/drw_winder.gd")        a script with const BODY; copy one to make your own
 ##   var ink := body.paint(body.stance({"lean": 20, "hand_n": [0.9, 0.0]}), Vector2i(176, 150), Vector2(80, 120))
-## A pose is numbers that fit every body (see DrwPose); stance() makes places in px of it for this body; paint() draws them.
+## A pose is numbers that fit every body (see drw_moves.gd); stance() makes places in px of it for this body; paint() draws them.
 ##
 ## BODY: {"bones", "ramps", "order", "groups", "far", "cloth", "over"}
 ##   bones    lengths in px, see BONES. The far and the near arm and leg share them.
@@ -12,12 +12,15 @@ extends RefCounted
 ##   groups   name -> {"on": bone, "parts": [...]}. Points are px on that bone, [x, y], as the body looks right with y down:
 ##            trunk (from the hip, leans), head (from the middle of the head), hand and foot (from wrist and ankle), weapon (x along it, from
 ##            the fist), thigh, shin, upper, lower (x along the bone; [part of its length, px more, y] for points near its end),
-##            on the trunk [x, y, dx, dy] moves out in the wind (cape points);
+##            on the trunk [x, y, dx, dy] moves out in the wind (cape points); load (between the two hands, for what they carry together);
 ##            or a cloth of `cloth`: a chain of points that hangs on the body
 ##   a part   {"ramp": name, "round": px of its body, and one of
 ##            "shape": points | "shapes": [points, ... or {"circle": [x, y, radius, narrow]}] | "limb": [width, width, muscle] | "ribbon": [widths]
 ##            | "stamp": rows of letters with "at" and "colours" (hard pixels, for eyes)},
 ##            and more words of DrwInk.WORDS. "under": 1 lays a ribbon to the under side of the cloth (a lining); "end": on the last point of it
+##            "block": [x, y] of the trunk: this part does not bend with it, its points are seen from there; "fly": [x, y, degrees] it moves away while
+##            the body is "loose"; "only_loose": it is not there before that
+##   stretchy arms may grow longer than their bones to hold a load with both hands: for blocks on a cord
 ##   over     groups that lie before live cloth, such as the near arm and the weapon
 
 const BONES: Dictionary = {
@@ -26,6 +29,7 @@ const BONES: Dictionary = {
 	"neck": [0.6, -17.0], "shoulder_n": [-1.5, -14.5], "shoulder_f": [2.5, -14.8], "hip_n": [-1.0, 0.0], "hip_f": [1.6, -0.4],      # on the trunk
 	"head": 6.0,                                          # from the neck to the middle of the head
 	"head_size": 1.0,                                     # of all that is drawn on it
+	"grip": -5.0,                                         # of the far hand, along the weapon from the near one
 	"heel": -3.4, "ball": 4.6,                            # where the sole rolls, from the ankle
 	"reach": 40.0}                                        # of the weapon, from the fist to its tip
 
@@ -34,6 +38,8 @@ const REST: Dictionary = {
 	"hip": Vector2(0, -0.97), "lean": 0.0, "curl": 0.0, "twist": 0.0, "stretch": 1.0, "neck": 0.0, "look": 0.0,
 	"hand_n": Vector2(0.2, 0.9), "hand_f": Vector2(0.2, 0.9), "bend_n": 1.0, "bend_f": 1.0, "grip": 0.0, "blade": 60.0, "reach": 1.0, "loose": 0.0, "roll": 0.0,
 	"foot_n": Vector3(-0.2, 0, 0), "foot_f": Vector3(0.2, 0, 0), "wind": Vector2.ZERO}
+
+const LOOSE: float = 0.4           # how much longer the bones of a loose body are
 
 var bones: Dictionary
 var data: Dictionary
@@ -75,7 +81,19 @@ func paint(s: Dictionary, size: Vector2i, feet: Vector2, which: String = "all") 
 
 func _part(ink: DrwInk, part: Dictionary, on: String, side: String, dim: float, s: Dictionary, feet: Vector2) -> void:
 	var cloth: bool = data.get("cloth", {}).has(on + side)
+	var loose: float = s.get("loose", 0.0)
+	if part.get("only_loose", false) and loose < 0.1:
+		return
 	var put := _onto(on + side, s, feet) if not cloth else Callable()
+	if part.has("block"):
+		var middle := on_trunk(s, _v(part.block)) + feet
+		var turned: float = s.lean + s.curl * minf(float(part.block[1]) / float(bones.neck[1]), 1.0)
+		put = func(p: Array) -> Vector2: return middle + Vector2(p[0], p[1]).rotated(deg_to_rad(turned))
+	if part.has("fly") and loose > 0.0:
+		var still := put
+		var away := _v(part.fly) * loose
+		var middle: Vector2 = still.call([0, 0])
+		put = func(p: Array) -> Vector2: return middle + (still.call(p) - middle).rotated(deg_to_rad(part.fly[2] * loose)) + away
 	if part.has("stamp"):
 		ink.stamp(part.stamp, put.call(part.at), part.colours)
 		return
@@ -128,6 +146,17 @@ func _outline(shape: Variant, put: Callable) -> PackedVector2Array:
 	return out
 
 
+## Named places of a stance, for effects and rules: px from the feet, looking right. The near hand holds the weapon and is the right one.
+func points(s: Dictionary) -> Dictionary:
+	var out := {"neck": s.neck, "hip": s.pelvis, "head": s.head, "hand": s.hand_n, "hand_l": s.hand_f, "base": on_bone("weapon", s, [4.0, 0.0]), "tip": s.tip}
+	for side: String in ["_n", "_f"]:              # the place of the flat sole: it stands still while the foot rolls
+		var deg: float = s["foot" + side + "_deg"]
+		out["foot_r" if side == "_n" else "foot_l"] = s["foot" + side] - _ankle(Vector3.ZERO, deg, 1.0)
+	for name: String in data.get("cloth", {}):     # where live cloth hangs
+		out[name] = DrwCloth.root(self, data.cloth[name], s)
+	return out
+
+
 ## The way from a point on a bone to its place in the picture.
 func _onto(bone: String, s: Dictionary, feet: Vector2) -> Callable:
 	match bone:
@@ -139,9 +168,12 @@ func _onto(bone: String, s: Dictionary, feet: Vector2) -> Callable:
 			return func(p: Array) -> Vector2:
 				var x: float = p[0] * s.reach if p[0] > 0 else float(p[0])
 				# In a fast swing the tip hangs back: the blade lies along its arc.
-				return fist + Vector2(x, p[1]).rotated(deg_to_rad(s.blade - s.get("bow", 0.0) * maxf(x, 0.0) / float(bones.reach)))
+				return fist + Vector2(x, p[1]).rotated(deg_to_rad(s.blade - s.get("bow", 0.0) * maxf(x, 0.0) / maxf(bones.reach, 1.0)))
 		"head":
 			return func(p: Array) -> Vector2: return s.head + feet + (Vector2(p[0], p[1]) * float(bones.head_size)).rotated(deg_to_rad(s.head_deg))
+		"load":
+			var between: Vector2 = (s.hand_n + s.hand_f) * 0.5 + feet
+			return func(p: Array) -> Vector2: return between + Vector2(p[0], p[1]).rotated(deg_to_rad(s.blade + s.roll))
 	if s.lines.has(bone):
 		var ends: Array = s.lines[bone]
 		var way: Vector2 = ends[1] - ends[0]
@@ -151,21 +183,99 @@ func _onto(bone: String, s: Dictionary, feet: Vector2) -> Callable:
 	return func(p: Array) -> Vector2: return at + Vector2(p[0], p[1]).rotated(deg_to_rad(s[bone + "_deg"]))
 
 
+## The places in px of a pose, for this body: hips and feet by the length of its leg, hands by the length of its arm.
+## A foot that stands is never moved: first its heel comes up, then the hips come down to it.
+func stance(pose: Dictionary) -> Dictionary:
+	var p := REST.merged(pose, true)
+	var leg := leg_px()
+	var arm: float = bones.upper + bones.lower
+	var apart: float = 1.0 + LOOSE * p.loose
+	var reach: float = (bones.thigh + bones.shin) * apart - 0.4
+	var s := {"pelvis": p.hip * leg, "lean": p.lean, "curl": p.curl, "twist": p.twist * -float(bones.neck[1]) * 0.12, "blade": p.blade, "reach": p.reach, "stretch": p.stretch * apart, "loose": p.loose, "roll": p.roll,
+		"bend_n": p.bend_n, "bend_f": p.bend_f, "knee_n": -1.0, "knee_f": -1.0, "wind": p.wind, "flutter": 0.0}
+	for turn in 2:
+		for side: String in ["_n", "_f"]:
+			var foot: Vector3 = p["foot" + side]
+			var hip := on_trunk(s, _v(bones["hip" + side]))
+			var deg := foot.z
+			var ankle := _ankle(foot, deg, leg)
+			while ankle.distance_to(hip) > reach and foot.y > -0.02 and deg >= 0.0 and deg < 64.0:
+				deg += 2.0
+				ankle = _ankle(foot, deg, leg)
+			var over := ankle.distance_to(hip) - reach
+			if over > 0.0:
+				if foot.y > -0.02:
+					s.pelvis += (ankle - hip).normalized() * over
+				else:
+					ankle += (hip - ankle).normalized() * over
+			s["foot" + side] = ankle
+			s["foot" + side + "_deg"] = deg
+	s.neck = on_trunk(s, _v(bones.neck))
+	var bow := deg_to_rad(16.0 + 0.8 * (p.lean + p.curl) + p.neck)
+	s.head = s.neck + Vector2(sin(bow), -cos(bow)) * float(bones.head) * apart
+	s.head_deg = p.look
+	s.hand_n = _reach("_n", s, p.hand_n, arm)
+	var free := _reach("_f", s, p.hand_f, arm)
+	var held: Vector2 = s.hand_n + Vector2(float(bones.grip), 0).rotated(deg_to_rad(p.blade))
+	s.hand_f = free.lerp(held, p.grip)
+	if not data.get("stretchy", false):
+		var from := on_trunk(s, _v(bones.shoulder_f) + Vector2(-s.twist, 0))
+		s.hand_f = from + (s.hand_f - from).limit_length(arm * apart * 0.99)
+	# A weapon that would go into the floor swings past the eye instead: it looks shorter.
+	var deep: float = sin(deg_to_rad(p.blade)) * bones.reach * p.reach
+	if deep > 1.0 and s.hand_n.y + deep > -1.0:
+		s.reach = maxf(p.reach * (-1.0 - s.hand_n.y) / deep, 0.3)
+	return joints(s)
+
+
+## A point of a bone in a stance, px from the feet. The bones: see "on" at the top.
+func on_bone(bone: String, s: Dictionary, p: Array) -> Vector2:
+	return _onto(bone, s, Vector2.ZERO).call(p)
+
+
+## About how tall it stands, px.
+func tall() -> float:
+	return leg_px() - float(bones.neck[1]) + float(bones.head) + 9.0 * float(bones.head_size)
+
+
+## Hip to sole of a straight leg: the measure of hips and feet.
+func leg_px() -> float:
+	return bones.thigh + bones.shin + bones.ankle
+
+
+## The ankle over a sole that rolls: over the ball when the heel is up (more than 0 degrees), over the heel when the toes are up.
+func _ankle(foot: Vector3, deg: float, leg: float) -> Vector2:
+	var pivot := Vector2(bones.ball if deg > 0.0 else bones.heel, 0)
+	return Vector2(foot.x, foot.y) * leg + pivot + (Vector2(0, -bones.ankle) - pivot).rotated(deg_to_rad(deg))
+
+
+func _reach(side: String, s: Dictionary, v: Vector2, arm: float) -> Vector2:
+	return on_trunk(s, _v(bones["shoulder" + side]) + Vector2(s.twist if side == "_n" else -s.twist, 0)) + v.limit_length(0.985) * arm * (1.0 + LOOSE * s.loose)
+
+
 ## All joints from the places a stance is made of (px from the feet): elbows and knees are found so that the bones keep their length.
 func joints(p: Dictionary) -> Dictionary:
-	var s := {"lean": 0.0, "curl": 0.0, "twist": 0.0, "blade": 0.0, "reach": 1.0, "head_deg": 0.0, "bend_n": 1.0, "bend_f": 1.0, "knee_n": -1.0, "knee_f": -1.0, "cloth": {}, "under": {}, "lines": {}}
+	var s := {"lean": 0.0, "curl": 0.0, "twist": 0.0, "blade": 0.0, "reach": 1.0, "head_deg": 0.0, "bend_n": 1.0, "bend_f": 1.0, "knee_n": -1.0, "knee_f": -1.0, "roll": 0.0, "cloth": {}, "under": {}, "lines": {}}
 	s.merge(p, true)
 	s.neck = on_trunk(s, _v(bones.neck))
+	var apart: float = 1.0 + LOOSE * s.get("loose", 0.0)
 	for side: String in ["_n", "_f"]:
 		var shoulder := on_trunk(s, _v(bones["shoulder" + side]) + Vector2(s.twist if side == "_n" else -s.twist, 0))
 		var hip := on_trunk(s, _v(bones["hip" + side]))
 		var hand: Vector2 = s["hand" + side]
 		var foot: Vector2 = s["foot" + side]
-		var elbow := DrwInk.knee(shoulder, hand, bones.upper, bones.lower, s["bend" + side])
-		var knee := DrwInk.knee(hip, foot, bones.thigh, bones.shin, s["knee" + side])
+		var elbow := DrwInk.knee(shoulder, hand, bones.upper * apart, bones.lower * apart, s["bend" + side])
+		var knee := DrwInk.knee(hip, foot, bones.thigh * apart, bones.shin * apart, s["knee" + side])
 		s["hand" + side + "_deg"] = rad_to_deg((hand - elbow).angle())
 		s.lines.merge({"upper" + side: [shoulder, elbow], "lower" + side: [elbow, hand], "thigh" + side: [hip, knee], "shin" + side: [knee, foot]}, true)
+	s.tip = tip(s)
 	return s
+
+
+## The end of the weapon, or of what BODY calls so: "tip": [bone, x, y].
+func tip(s: Dictionary) -> Vector2:
+	var at: Array = data.get("tip", ["weapon", bones.reach, 0])
+	return on_bone(at[0], s, [at[1], at[2]])
 
 
 static func _v(a: Array) -> Vector2:
@@ -175,6 +285,7 @@ static func _v(a: Array) -> Vector2:
 ## A point of the upright trunk in this stance: it leans at the hip and curls more the higher it lies.
 func on_trunk(s: Dictionary, p: Vector2) -> Vector2:
 	var curl: float = s.get("curl", 0.0)
+	p.y *= s.get("stretch", 1.0) if p.y < 0.0 else 1.0
 	if curl == 0.0 or p.y >= 0.0:
 		return s.pelvis + p.rotated(deg_to_rad(s.lean))
 	var high: float = -float(bones.neck[1])
