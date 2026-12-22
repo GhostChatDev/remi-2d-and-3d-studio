@@ -1,1 +1,24 @@
-{"title": "Long Line", "line": "Duels over the longest wires in the world, with rollback; and a haul for two to four, online.", "scene": "res://games/net_duel/main.tscn", "order": 8}
+{
+	"title": "Long Line",
+	"line": "Duels over the longest wires in the world, with rollback; and a haul for two to four, online.",
+	"scene": "res://games/net_duel/main.tscn",
+	"order": 8,
+	"kind": "Online duel and co-op",
+	"players": "1-4 players",
+	"keys": [
+		["Move", "W A S D", "Stick, cross"],
+		["Hands", "U  I", "X  Y"],
+		["Legs", "J  K", "A  B"],
+		["Lantern, super", "O  L", "LB  RB"],
+		["Haul: take hold, call", "E  Q", "A  X"],
+		["Haul: run", "Shift", "LB"],
+		["Line panel", "N", "Back"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "The numbers at the bottom show how bad the line is. You should hardly feel it.",
+	"touch": {
+		"play": {"move": "cross", "top": 60, "shape": "square", "buttons": [["X", "HAND L"], ["Y", "HAND R"], ["A", "LEG L"], ["B", "LEG R"], ["LB", "LAMP"], ["RB", "SUPER"], ["BACK", "LINE"]]},
+		"haul": {"move": "stick", "look": true, "buttons": [["A", "GRAB"], ["LB", "RUN"], ["X", "CALL"]]},
+		"replay": {"move": "cross", "buttons": [["A", "STOP"]]}
+	}
+}

@@ -58,11 +58,13 @@ func say(text: String) -> void:
 func close() -> void:
 	page = ""
 	visible = false
+	TchPad.use("play")
 
 
 func open(name: String) -> void:
 	page = name
 	visible = true
+	TchPad.use("off")                    # these buttons can be touched themselves
 	_live.clear()
 	for c: Node in _box.get_children() + _side.get_children():
 		c.get_parent().remove_child(c)   # not free(): this may be called by one of these buttons
@@ -219,8 +221,18 @@ func _page_here() -> void:
 	_back()
 
 
+## A web page may not open a direct line (UDP). Says so instead of offering buttons that cannot work.
+func _in_browser() -> bool:
+	if OS.has_feature("web"):
+		_back()
+		_text("A web page cannot open a direct line to another machine. For online play take the version for Windows, macOS or Linux. The tour, the haul with a helper and two players at one machine work here.", NdUi.INK)
+	return OS.has_feature("web")
+
+
 func _page_online() -> void:
 	_title("PLAY ONLINE", "Direct from machine to machine.")
+	if _in_browser():
+		return
 	_button("HOST A MATCH", game.host_online)
 	var to := LineEdit.new()
 	to.text = NdSave.address
@@ -412,6 +424,8 @@ func _page_ending() -> void:
 func _page_haul() -> void:
 	_title("HAUL", "Ninety kilos, four handles, three bridges, one storm.")
 	_button("WITH A HELPER", func() -> void: game.start_haul("alone"))
+	if _in_browser():
+		return
 	_button("HOST FOR FRIENDS", func() -> void: game.start_haul("host"))
 	var to := LineEdit.new()
 	to.text = NdSave.address

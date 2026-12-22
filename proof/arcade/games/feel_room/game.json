@@ -1,1 +1,22 @@
-{"title": "Feel Room", "line": "a training room: four ways to move and fight, foes to try them on, and a boss to beat", "scene": "res://games/feel_room/main.tscn", "order": 90}
+{
+	"title": "Feel Room",
+	"line": "A training room: four ways to move and fight, foes to try them on, and a boss to beat.",
+	"scene": "res://games/feel_room/main.tscn",
+	"order": 90,
+	"kind": "Training room",
+	"players": "1 player",
+	"keys": [
+		["Move, climb, aim", "Arrows, W A S D", "Stick, cross"],
+		["Jump", "Z, Space", "A"],
+		["Blade", "X, J", "X"],
+		["Gun (hold: big shot)", "V, K", "Y"],
+		["Dash, roll", "C, L, Shift", "B"],
+		["Parry, aim", "F  G", "LB  RB"],
+		["Next feel, foe, boss", "Tab  Q  E", "Back  Left stick in  Right stick in"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "All numbers of the hero are on the screen.",
+	"touch": {
+		"play": {"move": "cross", "beside": 96, "buttons": [["A", "JUMP"], ["X", "BLADE"], ["B", "DASH"], ["Y", "GUN"], ["RB", "AIM"], ["LB", "PARRY"], ["R3", "BOSS"], ["L3", "FOE"], ["BACK", "FEEL"]]}
+	}
+}

@@ -25,6 +25,8 @@ static func who(id: String) -> String:
 
 ## Puts the names of the buttons into a line.
 static func keys(line: String, inp: WarInput) -> String:
+	if TchPad.on():
+		line = line.replace("{move}", "Left thumb").replace("{look}", "swipe")
 	line = line.replace("{move}", "Left stick" if inp.pad else "W A S D").replace("{look}", "right stick" if inp.pad else "mouse or arrows")
 	for id: String in WarInput.ACTIONS:
 		if "{" + id + "}" in line:

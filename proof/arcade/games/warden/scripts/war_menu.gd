@@ -64,11 +64,10 @@ func step() -> void:
 		SndBox.play("menu", null, 0.0)
 	var side: int = int(Input.is_action_just_pressed("war_menu_right")) - int(Input.is_action_just_pressed("war_menu_left"))
 	var ok: bool = Input.is_action_just_pressed("war_ok")
-	var mouse: Vector2 = game.hud.get_local_mouse_position() if game.hud.is_inside_tree() else Vector2.ZERO
-	if ok and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if ok and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_joy_button_pressed(0, JOY_BUTTON_A):      # a thumb on YES is a finger too
 		ok = false
 		for i in _rows.size():
-			if _rows[i].has_point(mouse) and i < list.size():
+			if _rows[i].has_point(game.point) and i < list.size():
 				at = i
 				ok = true
 	if side != 0 and list[at].begins_with("opt_"):
