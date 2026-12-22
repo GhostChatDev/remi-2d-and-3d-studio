@@ -41,6 +41,8 @@ This is the one freeze table of the studio. In the code: `ActWeight`.
 | Duels, also 32 | 8 | 10 | 12 | 16 |
 | Shots | 0 | 1 | 3 | 5 |
 
+**While the time stands still, everyone looks at one picture. It must be the contact:** blade at the foe, foe already bent. So the first active step is the contact pose (`phase_at` gives t 0 there), the wind-up never shows it early, and the foe is drawn as hit in the same step. A blade still overhead in the freeze makes a good hit feel late.
+
 Short for crowds, or a combo through five foes stands still. Long for duels, where one clean hit is the event. A guarded hit stops 3 steps at most, a parry 8, nothing more than 30.
 
 Fire, poison and other small ticks don't stop the world. With 5 foes in one blow the longest stop counts, they aren't added.

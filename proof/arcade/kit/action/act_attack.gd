@@ -73,12 +73,13 @@ static func turned(b: Rect2i, feet: Vector2, facing: int) -> Rect2i:
 	return Rect2i(int(feet.x) + (b.position.x if facing > 0 else -b.end.x), int(feet.y) + b.position.y, b.size.x, b.size.y)
 
 
-## Startup, active or recovery with t 0..1 in it, for the picture.
+## Startup, active or recovery with t 0..1 in it, for the picture. The first active step has t 0: that is the contact, the pose
+## everyone sees while the hit stops the time. The startup never reaches 1, or the blow is seen before it lands.
 func phase_at(step: int) -> Dictionary:
 	if step < startup:
-		return {"phase": "startup", "t": float(step + 1) / startup}
+		return {"phase": "startup", "t": (step + 0.5) / startup}
 	if step < startup + active:
-		return {"phase": "active", "t": float(step - startup + 1) / active}
+		return {"phase": "active", "t": float(step - startup) / maxi(active - 1, 1)}
 	return {"phase": "recovery", "t": clampf(float(step - startup - active + 1) / maxi(recovery, 1), 0.0, 1.0)}
 
 

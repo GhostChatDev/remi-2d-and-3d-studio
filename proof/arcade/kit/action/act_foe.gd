@@ -121,6 +121,7 @@ func on_picture() -> bool:
 
 func _physics_process(_delta: float) -> void:
 	if not ActStep.running():
+		show_picture()                           # hit in this very step: seen now, not when the time goes on
 		return
 	t += 1
 	steps += 1
@@ -347,7 +348,7 @@ func state() -> Dictionary:
 			if absf(vel.x) > 0.1:
 				s.clip = "walk_f"
 		"warn": s.merge({"clip": ActPattern.clip(pattern), "phase": "startup", "t": clampf(float(t) / int(pattern.get("warn", 24)), 0.0, 1.0)}, true)
-		"attack": s.merge({"clip": ActPattern.clip(pattern), "phase": "active", "t": clampf(t / 20.0, 0.0, 1.0)}, true)
+		"attack": s.merge({"clip": ActPattern.clip(pattern), "phase": "active", "t": clampf(t / float(maxi(int(pattern.get("active", 21)) - 1, 1)), 0.0, 1.0)}, true)
 		"recover": s.merge({"clip": ActPattern.clip(pattern), "phase": "recovery", "t": clampf(float(t) / int(pattern.get("recover", 30)), 0.0, 1.0)}, true)
 		"stun": s.merge({"clip": "hit_mid", "phase": "stun", "t": clampf(float(t) / maxi(stun_len, 1), 0.0, 1.0)}, true)
 		"fly": s.merge({"clip": "launched", "phase": "stun", "t": clampf(0.5 + vel.y / 10.0, 0.0, 1.0)}, true)
