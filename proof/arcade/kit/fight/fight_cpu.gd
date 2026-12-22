@@ -584,7 +584,17 @@ func _next_of_combo(sim: FightSim, me: FightBody, m: FightMove, saw: PackedInt32
 		return
 	if me.contact != 1 and me.contact != 2:
 		return
-	var to: FightMove = me.data.get_move(_combo[0])
+	if _combo == ["dash"]:   # what followed was dropped
+		_combo = []
+		return
+	var runs_in: bool = _combo[0] == "dash"
+	var to: FightMove = me.data.get_move(_combo[1] if runs_in else _combo[0])
+	if runs_in:   # a short dash carries it nearer before the next blow
+		if me.pause == 0 and m.total - me.t <= 4:
+			_do(to)
+			_plan = [[6, 0, 2], [5, 0, 2], [6, 0, 5], [5, 0, 1]] + _plan
+			_combo = _combo.slice(2)
+		return
 	for link in m.next:
 		if link[2] == to.index:
 			if me.pause <= 2 and me.t >= link[3]:

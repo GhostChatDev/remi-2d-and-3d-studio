@@ -1,7 +1,7 @@
 {
 "id": "tove", "name": "Tove Harrow", "style": "Harbour boxing", "kind": "arena_3d",
 "line": "A dock worker who hits short and hard and never gives the other one air.",
-"hp": 175, "walk_f": 23, "walk_b": 17, "run": 62, "dash": 64, "backdash": 68, "jump_f": 38, "jump_b": 32,
+"hp": 173, "walk_f": 23, "walk_b": 17, "run": 62, "dash": 64, "backdash": 68, "jump_f": 38, "jump_b": 32,
 "moves": {
 "jab": {"name": "Mooring Jab", "cmd": "LP", "clip": "jab_l", "frames": [10, 2, 15], "level": "high", "damage": 7, "adv": [8, 1], "box": [0, 900], "track": [25, 25], "push": [150, 120], "next": [{"cmd": "RP", "to": "jab_cross", "at": 14}, {"cmd": "LK", "to": "jab_shin", "at": 15}]},
 "jab_cross": {"name": "Mooring Two", "from": "string", "kind": "string", "clip": "jab_r", "frames": [10, 2, 18], "level": "high", "damage": 9, "adv": [6, -1], "box": [0, 950], "push": [180, 150], "next": [{"cmd": "LP", "to": "jab_body", "at": 15}, {"cmd": "RK", "to": "jab_bell", "at": 16}]},
@@ -46,7 +46,7 @@
 "rise_low": {"name": "Deck Sweep", "cmd": "LK", "from": "down", "kind": "getup", "clip": "sweep", "frames": [18, 3, 28], "level": "low", "damage": 9, "adv": [0, -16], "box": [0, 1150], "safe": [1, 8], "low": true},
 "lantern": {"name": "Light the Lantern", "cmd": "RP+LK", "kind": "lantern", "clip": "palm", "frames": [16, 3, 24], "level": "mid", "weight": 2, "damage": 10, "adv": [6, 1], "box": [0, 950], "go": [[3, 15, 20]]},
 "snuff": {"name": "Snuff Out", "cmd": "RP+LK", "kind": "snuff", "clip": "palm", "frames": [15, 3, 27], "level": "mid", "weight": 3, "damage": 14, "adv": [6, -12], "vy": 110, "box": [0, 1000], "go": [[3, 14, 30]]},
-"super": {"name": "Hundred-Year Storm", "cmd": "2+LP+RP", "kind": "super", "clip": "super_pose", "frames": [16, 4, 38], "level": "mid", "weight": 4, "damage": 48, "adv": [0, -20], "effect": "knockdown", "box": [0, 1100], "go": [[4, 17, 45]], "cost": 1000, "gain": 0, "armor": [4, 18, 3], "track": [60, 60]}
+"super": {"name": "Hundred-Year Storm", "cmd": "2+LP+RP", "kind": "super", "clip": "uppercut", "frames": [16, 4, 38], "level": "mid", "weight": 4, "damage": 48, "adv": [0, -20], "effect": "knockdown", "box": [0, 1100], "go": [[4, 17, 45]], "cost": 1000, "gain": 0, "armor": [4, 18, 3], "track": [60, 60]}
 },
 "combos": [
 {"start": ["crane", "rising_crane", "roundhouse", "side_hook"], "if": "air", "then": ["anvil", "anvil_bound", "knee", "knee_elbow"]},

@@ -23,8 +23,51 @@ func run() -> void:
 		for id in FightData.ids(kind):
 			_moves(FightData.load_id(id), clips, body)
 			_smooth(id, kind, body)
+			_falls_once(id, kind, body)
 	for clip: String in FightBody.STRIDES:
 		check(absi(roundi(absf(clips.call("stride", clip)) * 1000) - int(FightBody.STRIDES[clip])) <= 1, "%s: the stride is the one of the body" % clip)
+
+
+## The last blow of a round, once with every move of this fighter: the beaten one goes down and stays down. While the hit
+## holds both still, a body that will fly has not yet swung its legs through the one who struck.
+func _falls_once(id: String, kind: String, body: Node3D) -> void:
+	var up_again: Array[String] = []
+	var through: Array[String] = []
+	var falls: int = 0
+	var flights: int = 0
+	for m in FightData.load_id(id).moves:
+		var sim := FightSim.new(FightRules.of_kind(kind), FightData.load_id(id), FightData.load_id(FightData.ids(kind)[0]), 3)
+		sim.rules.neutral_guard = false
+		while sim.phase_id == FightSim.INTRO:
+			sim.step(0, 0)
+		sim.fighters[0].x = -360
+		sim.fighters[1].x = 360
+		sim.fighters[1].hp = 1
+		sim.step(0, 0)
+		FightAct.start(sim, sim.fighters[0], m.index, true)
+		var b: FightBody = sim.fighters[1]
+		var lowest: float = 9.0
+		var rose: float = 0.0
+		for i in 260:
+			sim.step(0, 0)
+			var v: Dictionary = b.view()
+			body.call("snap", v.clip, v.phase, v.t / 1000.0)
+			if b.state == FightBody.State.HELD:           # the throw places both bodies itself
+				continue
+			var head: float = b.y / 1000.0 + float(body.call("joint", "head").y)
+			if b.hp <= 0 and (b.state == FightBody.State.DOWN or b.state == FightBody.State.LAUNCHED and b.vy < 0):
+				rose = maxf(rose, head - lowest)
+				lowest = minf(lowest, head)
+			if b.state == FightBody.State.LAUNCHED and b.pause > 0 and b.y < 60:
+				flights += 1
+				var legs: float = maxf(-body.call("joint", "foot_l").z, -body.call("joint", "foot_r").z)   # it looks along -z, at the other one
+				if (legs > 0.62 or body.call("joint", "head").y < 1.15) and not through.has(m.id):
+					through.append(m.id)
+		falls += int(lowest < 0.4)
+		if rose > 0.12:
+			up_again.append("%s %.2f m" % [m.id, rose])
+	check(falls > 12 and up_again.is_empty(), "%s: %d last blows, and nobody who lies stands up to fall again %s" % [id, falls, str(up_again)])
+	check(flights > 20 and through.is_empty(), "%s: a body that is struck into the air bends back first %s" % [id, str(through)])
 
 
 func _moves(c: FightData, clips: Object, body: Node3D) -> void:

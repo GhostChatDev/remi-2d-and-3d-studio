@@ -5,17 +5,21 @@ const MOST_HITS: Dictionary = {"arena_3d": 9, "classic_2d": 6}
 
 
 func run() -> void:
-	for kind: String in ["arena_3d", "classic_2d"]:
-		for id in FightData.ids(kind):
-			var foe: String = FightData.ids(kind)[1 - FightData.ids(kind).find(id)]
-			_written_combos(id, foe)
-			for by: String in ["damage", "hits"]:
-				for wall: bool in [false, true]:
-					var lab := FightLab.new(FightData.load_id(id), FightData.load_id(foe))
-					var best := lab.search({"by": by, "wall": wall, "counter": wall, "meter": wall, "width": 14 if by == "damage" else 30})
-					var share: int = best.damage * 100 / FightData.load_id(foe).hp
-					check(best.hits >= 2 and best.hits <= MOST_HITS[kind] and share <= 50, "%s, most %s%s: %d hits, %d%% of a bar, %d ways tried: %s" % [id, by, " at the wall with meter and a counter hit" if wall else "", best.hits, share, lab.tried, ", ".join(best.path)])
+	look_at("classic_2d", 0, 2)
 	_the_search_is_no_fool()
+
+
+## Some characters of one kind, from place `first` to before `last`. In parts, because the search takes its time.
+func look_at(kind: String, first: int, last: int) -> void:
+	for id in FightData.ids(kind).slice(first, last):
+		var foe: String = FightData.ids(kind)[(FightData.ids(kind).find(id) + 1) % FightData.ids(kind).size()]
+		_written_combos(id, foe)
+		for by: String in ["damage", "hits"]:
+			for wall: bool in [false, true]:
+				var lab := FightLab.new(FightData.load_id(id), FightData.load_id(foe))
+				var best := lab.search({"by": by, "wall": wall, "counter": wall, "meter": wall, "width": 14 if by == "damage" else 30})
+				var share: int = best.damage * 100 / FightData.load_id(foe).hp
+				check(best.hits >= 2 and best.hits <= MOST_HITS[kind] and share <= 50, "%s, most %s%s: %d hits, %d%% of a bar, %d ways tried: %s" % [id, by, " at the wall with meter and a counter hit" if wall else "", best.hits, share, lab.tried, ", ".join(best.path)])
 
 
 func _written_combos(id: String, foe: String) -> void:
@@ -27,7 +31,7 @@ func _written_combos(id: String, foe: String) -> void:
 			var m := c.get_move(start)
 			if m.from & (FightMove.From.STAND | FightMove.From.CROUCH) == 0:
 				continue
-			var got := lab.play([start] + combo.then, {"counter": combo.has("if") and m.effect == FightMove.Effect.NONE, "wall": combo.get("if", "") == "wall", "meter": combo.has("cost")})
+			var got := lab.play([start] + combo.then, {"counter": combo.get("if", "") == "crumple" or combo.has("if") and m.effect == FightMove.Effect.NONE, "wall": combo.get("if", "") == "wall", "meter": combo.has("cost")})
 			if not got.whole:
 				bad.append("%s %s: %d hits" % [start, combo.then, got.hits])
 	check(bad.is_empty(), "%s: all %d combos in the data work %s" % [id, c.combos.size(), bad])

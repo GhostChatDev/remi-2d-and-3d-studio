@@ -353,12 +353,12 @@ func _super_and_anger() -> void:
 	check(sim.fighters[0].move_name() == "super" and sim.fighters[0].meter == 0 and has_event(sim, "super") and sim.flash > 20, "with it the world stops for a moment")
 	check(until(sim, "hit", 80, 5, 6) > 0 and sim.fighters[1].hp == sim.fighters[1].data.hp - 48, "and it hits hard")
 	var lost: Array[int] = []
-	for hp: int in [180, 40]:
+	for hp: int in [170, 40]:
 		sim = bout("arena_3d", "tove", "idris", 750)
 		sim.fighters[0].hp = hp
 		do_move(sim, sim.fighters[0].data.get_move("anvil"), 6)
 		until(sim, "hit", 40, 5, 6)
-		lost.append(175 - sim.fighters[1].hp)
+		lost.append(sim.fighters[1].data.hp - sim.fighters[1].hp)
 	check(lost[1] > lost[0] and lost[1] * 100 <= lost[0] * 112, "with little health left a hit does a tenth more: %d, %d" % lost)
 
 

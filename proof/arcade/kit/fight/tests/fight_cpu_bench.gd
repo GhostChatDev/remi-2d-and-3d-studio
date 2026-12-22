@@ -33,7 +33,7 @@ func _matches(kind: String, better: int, other: int, count: int) -> Dictionary:
 	var out: Dictionary = {"wins": 0, "ended": true, "combos": 0, "odd": 0, "used": {}}
 	for i in count:
 		var side: int = i & 1
-		var sim := FightSim.new(FightRules.of_kind(kind), FightData.load_id(ids[(i >> 1) & 1]), FightData.load_id(ids[(i >> 2) & 1]), i)
+		var sim := FightSim.new(FightRules.of_kind(kind), FightData.load_id(ids[(i >> 1) % ids.size()]), FightData.load_id(ids[((i >> 1) + 1 + i / 8) % ids.size()]), i)
 		var cpu: Array[FightCpu] = [FightCpu.new(better if side == 0 else other, i * 7 + 1), FightCpu.new(better if side == 1 else other, i * 13 + 5)]
 		while sim.phase != "over" and sim.step_no < 60 * 60 * 9:
 			var rest: bool = sim.phase != "fight"
@@ -65,7 +65,7 @@ func _eyes_are_slow(kind: String) -> void:
 			var cpus: Array[FightCpu] = []
 			for n in 2:
 				var ids := FightData.ids(kind)
-				sims.append(bout(kind, ids[i & 1], ids[1 - (i & 1)], 1000 + i * 8))
+				sims.append(bout(kind, ids[i % ids.size()], ids[(i + 1) % ids.size()], 1000 + i * 8))
 				cpus.append(FightCpu.new(level, i + 1))
 				for j in 20 + i:
 					sims[n].step(0, cpus[n].think(sims[n], 1))

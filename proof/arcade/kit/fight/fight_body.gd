@@ -9,6 +9,9 @@ const STATE_NAMES: Array[String] = ["stand", "walk_f", "walk_b", "crouch", "rise
 	"hit", "block", "launched", "splat", "crumple", "down", "getup", "roll", "hold", "held", "tech"]
 ## How far the feet of the walking clips carry in one round of the loop, mm. The same as RigClips.stride().
 const STRIDES: Dictionary = {"walk_f": 460, "walk_b": 420, "run": 2650}
+const FALL_TO: int = 450         ## mm above the floor where a falling body begins to stretch out
+const TOUCH: int = 280           ## place in "knockdown" (0..1000) where the back meets the floor
+const CRUMPLED: int = 640        ## place in "ko" where the knees and the back have given way
 ## The parts of the state that are saved, in this order. A test compares this list with the variables below.
 const SAVED: Array[String] = ["x", "y", "z", "face_x", "face_z", "hp", "meter", "state", "t", "dur", "move_id", "contact", "contact_t", "queued", "pause",
 	"vy", "air_v", "dir_x", "dir_z", "push_left", "combo", "combo_damage", "taken", "taken_damage", "juggle", "extender", "bounce", "locked", "armor_left",
@@ -154,6 +157,7 @@ func load_from(s: PackedInt64Array, at: int) -> int:
 
 
 ## Clip, phase and place in the phase (0..1000), for the bodies of the contract.
+@warning_ignore("integer_division")
 func view() -> Dictionary:
 	match state:
 		State.ATTACK, State.HOLD:
@@ -191,15 +195,17 @@ func view() -> Dictionary:
 		State.HIT:
 			return _phase("hit_crouch" if low else ["hit_high", "hit_mid", "hit_low"][hit_level], "stun", t, dur)
 		State.LAUNCHED:
-			if vy > 20:
-				return _phase("launched", "stun", clampi(1000 - vy * 7, 0, 1000), 1000)
-			return _phase("knockdown" if locked else "hit_air", "stun", clampi(500 - vy * 5, 0, 1000), 1000)
+			if vy > 20:   # still at the floor it only bends back; it tips over on the way up, clear of the one who struck
+				return _phase("launched", "stun", clampi(mini(1000 - vy * 7, 120 + y * 2), 0, 1000), 1000)
+			if locked or y < FALL_TO:   # flatter and lower with every step, so that it is at the floor when the rules say so
+				return _phase("knockdown", "stun", TOUCH * (FALL_TO - mini(y, FALL_TO)) / FALL_TO, 1000)
+			return _phase("hit_air", "stun", clampi(500 - vy * 5, 0, 1000), 1000)
 		State.SPLAT:
 			return _phase("wall_splat", "stun", t, dur)
 		State.CRUMPLE:
-			return _phase("knockdown", "stun", t, dur)
-		State.DOWN:
-			return _phase("ko", "stun", mini(t * 40, 1000), 1000) if hp <= 0 else _loop("lie", 60)
+			return _phase("ko", "stun", t * CRUMPLED, dur * 1000)
+		State.DOWN:   # whoever comes here lies already, beaten or not: a small bounce, then still
+			return _phase("knockdown", "stun", TOUCH + t * 45, 1000) if t < 16 else _loop("lie", 60)
 		State.HELD:
 			return _phase("thrown", "stun", t, dur)
 		State.TECH:

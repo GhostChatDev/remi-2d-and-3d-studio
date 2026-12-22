@@ -41,7 +41,7 @@ static var _probe: RigPose
 
 static func _raw() -> Dictionary:
 	if _data.is_empty():
-		for part: Dictionary in [RigClipsStand.ALL, RigClipsPunch.ALL, RigClipsKick.ALL, RigClipsMove.ALL, RigClipsArms.ALL, RigClipsHurt.ALL]:
+		for part: Dictionary in [RigClipsStand.ALL, RigClipsPunch.ALL, RigClipsKick.ALL, RigClipsMove.ALL, RigClipsArms.ALL, RigClipsHurt.ALL, RigClipsHold.ALL]:
 			_data.merge(part)
 	return _data
 
