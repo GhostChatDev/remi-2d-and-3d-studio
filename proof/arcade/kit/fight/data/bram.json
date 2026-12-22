@@ -1,7 +1,7 @@
 {
 "id": "bram", "name": "Bram Oxley", "style": "Quarry wrestling", "kind": "classic_2d",
 "line": "A stone cutter who needs only one good grip.",
-"hp": 1080, "walk_f": 20, "walk_b": 15, "dash": 78, "backdash": 62, "jump_f": 34, "jump_b": 30,
+"hp": 1120, "walk_f": 20, "walk_b": 15, "dash": 78, "backdash": 62, "jump_f": 34, "jump_b": 30,
 "moves": {
 "light_punch": {"name": "Chisel", "cmd": "LP", "clip": "jab_l", "frames": [5, 2, 9], "level": "high", "damage": 34, "adv": [3, 1], "box": [0, 780, 900, 1550], "push": [160, 140], "cancel": ["special", "super"]},
 "light_kick": {"name": "Shin Bar", "cmd": "LK", "clip": "front_kick", "frames": [6, 2, 12], "level": "mid", "damage": 38, "adv": [3, -1], "box": [0, 900], "push": [200, 180], "cancel": ["special", "super"]},

@@ -150,7 +150,7 @@ func _counter_and_armor() -> void:
 	FightAct.start(sim, sim.fighters[1], sim.fighters[1].data.place("anvil"), true)
 	do_move(sim, sim.fighters[0].data.get_move("hook"), 5)
 	check(until(sim, "counter", 30) > 0 and sim.fighters[1].state == S.CRUMPLE, "a hook into a slow move is a counter hit and makes the knees give in")
-	check(sim.fighters[1].hp == 180 - 16 * 120 / 100, "with a fifth more damage")
+	check(sim.fighters[1].hp == sim.fighters[1].data.hp - 16 * 120 / 100, "with a fifth more damage")
 	sim = bout("arena_3d", "tove", "tove", 800)
 	FightAct.start(sim, sim.fighters[1], sim.fighters[1].data.place("icebreaker"), true)
 	hold(sim, 5, 0, 3)
@@ -186,7 +186,7 @@ func _throws() -> void:
 		sim.step((LP | LK) if i == 0 else 0, (LP | LK) if i == 0 else 0)
 		if has_event(sim, "tech"):
 			break
-	check(has_event(sim, "tech") and sim.fighters[0].hp == 180 and sim.fighters[1].hp == 180, "two throws at once cancel out")
+	check(has_event(sim, "tech") and sim.fighters[0].hp == sim.fighters[0].data.hp and sim.fighters[1].hp == sim.fighters[0].data.hp, "two throws at once cancel out")
 
 
 func _juggle() -> void:
@@ -347,7 +347,7 @@ func _super_and_anger() -> void:
 	sim.fighters[0].meter = 1000
 	hold(sim, 2, LP | RP, 1, 6)
 	check(sim.fighters[0].move_name() == "super" and sim.fighters[0].meter == 0 and has_event(sim, "super") and sim.flash > 20, "with it the world stops for a moment")
-	check(until(sim, "hit", 80, 5, 6) > 0 and sim.fighters[1].hp == 175 - 48, "and it hits hard")
+	check(until(sim, "hit", 80, 5, 6) > 0 and sim.fighters[1].hp == sim.fighters[1].data.hp - 48, "and it hits hard")
 	var lost: Array[int] = []
 	for hp: int in [180, 40]:
 		sim = bout("arena_3d", "tove", "idris", 750)
