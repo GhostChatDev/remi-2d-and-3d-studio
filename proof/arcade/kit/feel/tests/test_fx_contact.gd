@@ -54,7 +54,8 @@ func _others() -> void:
 func _pieces() -> void:
 	var map := ActMap.make(FxStage.room())
 	root.add_child(map)
-	var h := _hit(4)
+	var h := FxHit.new()
+	h.break_off(map.spawn("P") - Vector2(0, 40), Vector2(1, -0.2), FxHit.PIECES[4], FxStyle.new().debris.wood)
 	var deep := 0.0
 	var hops := 0
 	for i in FxHit.LIE * 2:

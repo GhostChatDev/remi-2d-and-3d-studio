@@ -127,20 +127,20 @@ func shape(reach: float = 1.0, begins: float = 0.0) -> Array[PackedVector2Array]
 		if k < 0.0:
 			continue
 		var steel := tips[i] - hands[i]
-		var wide := WIDE[weight] * reach * (0.4 + 0.6 * part) * steel.length()
+		var wide := WIDE[weight] * reach * (0.2 + 0.8 * part) * steel.length()
 		if turned < FLAT:                      # a stab
 			var across := (tips[-1] - tips[0]).orthogonal().normalized() * wide * 0.22 * sin(PI * pow(k, 1.6))
 			outer.append(tips[i] + across)
 			inner.append(tips[i] - across)
 		else:
 			outer.append(tips[i])
-			inner.append(tips[i] - steel.normalized() * wide * _swell(k))
+			inner.append(tips[i] - steel.normalized() * maxf(wide * _swell(k, 0.45 if lit else 1.0), 1.0 if reach == 1.0 else 0.0))     # no hole in its thin tail
 	return [outer, inner]
 
 
-## Thin where it began, widest shortly before the blade.
-static func _swell(k: float) -> float:
-	return pow(k / 0.78, 1.5) if k < 0.78 else 1.0 - pow((k - 0.78) / 0.22, 2.0) * 0.45
+## Thin where it began, widest shortly before the blade; `closed` 1: when the blade has gone on, it is pointed at that end too.
+static func _swell(k: float, closed: float) -> float:
+	return pow(k / 0.78, 1.5) if k < 0.78 else 1.0 - pow((k - 0.78) / 0.22, 2.0) * closed
 
 
 func _draw() -> void:
