@@ -43,6 +43,10 @@ func step(h: CasHero) -> void:
 		_lay(neck, hip)
 	var back := Vector2(-h.facing, 0)
 	_swing(hair, hair_old, neck, 3.2, back * 0.10 + Vector2(0, 0.24), 0.86)
+	for i in range(1, hair.size()):                      # a sudden stop throws the braid forward, but never across the face
+		var before := (hair[i].x - neck.x) * h.facing - 2.0
+		if before > 0.0:
+			hair[i].x -= before * h.facing * 0.7
 	for i in 2:
 		_swing(tails[i], tails_old[i], hip + Vector2(h.facing * (i * 3 - 1), 0), 4.4, back * (0.16 - 0.10 * i) + Vector2(0, 0.34), 0.80)
 		for k in tails[i].size():
