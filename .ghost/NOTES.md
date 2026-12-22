@@ -24,6 +24,7 @@ Written by Ghost Code from the task's records after each save.
 
 ## Files touched
 - 00-START-HERE.md
+- 07-BUILD-PLAN.md
 - 21-3D-MOVEMENT-AND-CAMERA.md
 - PROJECT-INSTRUCTIONS.md
 - README.md
