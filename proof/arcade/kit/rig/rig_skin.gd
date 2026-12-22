@@ -411,11 +411,3 @@ func _hand(side: float) -> void:
 		ring.bones = PackedInt32Array([h + 3, 0, 0, 0])
 		tr.append(ring)
 	mesh.tube(tr, 6, true, true)
-
-
-## A closed belt around the waist.
-func belt(y: float, half: float, thick: float, color: Color, loose: float = 0.004) -> void:
-	var pts: Array = []
-	for i in SIDES + 1:
-		pts.append([TAU * i / SIDES, y])
-	band(pts, half, thick, color, loose, 1)

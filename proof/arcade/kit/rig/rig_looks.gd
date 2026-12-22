@@ -55,7 +55,7 @@ static var ALL: Dictionary = {
 	"unit_osric": {"name": "Unit Osric", "height": 1.92, "legs": 0.99, "bulk": 1.20, "limb": 1.02, "shoulders": 1.22, "waist": 0.82, "hands": 1.30, "head": 0.98, "neck_wide": 0.9,
 		"skin": _c("2c3036"), "hair": "none", "mask": "machine", "mask_color": _c("d8dde2"), "mask_trim": _c("e07b22"), "glow": _c("3fe0ff"), "shine": 0.75,
 		"top": "shirt", "top_color": _c("2c3036"), "top_trim": _c("e07b22"), "glove_color": _c("5a626b"), "machine": true, "pads": 1.30, "plate_color": _c("d8dde2"), "plate_trim": _c("e07b22"),
-		"legs_color": _c("2c3036"), "trouser": 0.80, "trouser_loose": 0.002, "boot": 0.14, "boot_loose": 0.030, "shoe_color": _c("d8dde2"), "shoe_trim": _c("e07b22"), "shoe_big": 1.32, "sole_color": _c("33383e")},
+		"legs_color": _c("2c3036"), "trouser": 0.80, "trouser_loose": 0.002, "boot": 0.055, "boot_loose": 0.020, "shoe_color": _c("d8dde2"), "shoe_trim": _c("e07b22"), "shoe_big": 1.32, "sole_color": _c("33383e")},
 	# the dancer of kicks: short top, very wide trousers, long braid
 	"mara_sol": {"name": "Mara Sol", "height": 1.73, "legs": 1.05, "bulk": 0.93, "limb": 0.92, "shoulders": 0.92, "hips": 1.12, "waist": 0.86, "bust": 0.55, "neck_wide": 0.86, "head": 0.98, "hands": 0.98,
 		"skin": _c("8f5436"), "hair": "braid", "hair_color": _c("1b1216"), "hair_long": 0.66, "hair_tie": _c("f0b429"), "lips": _c("a8402f"), "jaw": 0.86, "chin": 0.85, "brow": 0.65, "nose": 0.9, "eyes": 1.15, "lash": 1.6, "eye_color": _c("4a2c12"), "gaunt": 0.4,

@@ -11,6 +11,9 @@ class Chain:
 	var parent: int
 	var points := PackedVector3Array()   ## rest places from the floor point, one more than bones
 	var stiff: float = 0.1
+	var clear: float = 0.035             ## metres its end keeps from the floor
+	var thigh: float = 0.105             ## metres it keeps from the middle of a thigh and of a shin
+	var shin: float = 0.085
 	var first: int = 0                   ## index of its first bone
 	var tips := PackedVector3Array()     ## world place of each bone's end, now and one step before
 	var old := PackedVector3Array()
@@ -45,6 +48,11 @@ static func plan(look: Dictionary, b: RigBones) -> Array[Chain]:
 			_add(out, "scarf%d" % int(side), RigBones.CHEST, from, Vector3(side * 0.12, -0.8, 0.6), scarf * k, 3, 0.02)
 	var at: int = RigBones.COUNT
 	for c: Chain in out:
+		if c.name.begins_with("coat"):                        # the hem is wider than its chains
+			c.clear = 0.10
+			if tails > 0.4:                                   # a long sheet must go around a bent knee
+				c.thigh = 0.125
+				c.shin = 0.180
 		c.first = at
 		at += c.points.size() - 1
 	return out
@@ -74,7 +82,7 @@ static func rest(c: Chain, pose: RigPose, world: Transform3D) -> void:
 static func step(c: Chain, pose: RigPose, world: Transform3D, skeleton: Skeleton3D) -> void:
 	var parent: Basis = world.basis * pose.turn[c.parent]
 	var a: Vector3 = world * (pose.place[c.parent] + pose.turn[c.parent] * (c.points[0] - pose.bones.rest[c.parent]))
-	var floor_y: float = world.origin.y + 0.035
+	var floor_y: float = world.origin.y + c.clear
 	var on_legs: bool = c.parent == RigBones.HIPS
 	for i in c.tips.size():
 		var rest_way: Vector3 = c.points[i + 1] - c.points[i]
@@ -84,9 +92,9 @@ static func step(c: Chain, pose: RigPose, world: Transform3D, skeleton: Skeleton
 		next = next.lerp(a + parent * rest_way, c.stiff)
 		if on_legs:
 			for l: int in [RigBones.THIGH_L, RigBones.THIGH_R]:
-				next = _out_of(next, world * pose.place[l], world * pose.place[l + 1], 0.105 * pose.bones.size)
+				next = _out_of(next, world * pose.place[l], world * pose.place[l + 1], c.thigh * pose.bones.size)
 				if i > 0:
-					next = _out_of(next, world * pose.place[l + 1], world * pose.place[l + 2], 0.085 * pose.bones.size)
+					next = _out_of(next, world * pose.place[l + 1], world * pose.place[l + 2], c.shin * pose.bones.size)
 		next = a + (next - a).normalized() * long
 		if next.y < floor_y:
 			next = _along_floor(a, next, long, floor_y)
