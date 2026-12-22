@@ -93,6 +93,22 @@ Rendering takes about 1 s for a tune here and an estimated 5 s on a phone, so th
 
 A tune in text can be read in a review, moved by two half notes, played faster for the last round.
 
+## 7. Drawn pixel heroes by data
+
+The third way beside baking a 3D body and drawing by hand: `proof/arcade/kit/draw` paints flat parts like a pixel artist (one lamp, five tones, a seam where parts meet, a dark line round everything), and code makes the pictures in between.
+
+![One move, two bodies: idle, wind-up, swing and contact of the winder and of the anchor smith; right the stone porter with moves of its own](design/arcade/drawn-heroes.png)
+
+- **A body is data, a move is data, and neither knows the other.** Hips count in leg lengths, hands in arm lengths. So the same `idle`, `run` and `cut` fit a slim swordswoman and a broad smith with an anchor. Copy a file in `kit/draw/bodies` for your own hero; read the guide at the top of `drw_moves.gd` for your own move.
+- **Draw the poses that count, not the pictures.** `cut` has eight keys and becomes 28 pictures. By itself the kit makes arcs, hips that sink, a head that comes late, holds that drift, tails and coats that follow, and feet that stand. More pictures come only where much moves, and the contact has its own.
+- **The wind-up decides.** Against the way of the blow, with the whole body, reached early and held. The picture before the contact must not show the blow yet.
+- **Judge the black shape first:** `draw.gd ... look=look.png` puts it under every picture. If hood, tail and blade are one lump, no colour helps.
+- **Look at it moving:** `kit/draw/tools/see.sh cut drw_winder` films it, with a strip, the paths and the faults it can measure.
+- Bake by command, or at the first start with `DrwBake.open(...)`: 50 pictures of 72 px took 1.6 s on 4 free cores, up to 5 s on busy ones. No screen needed.
+- The sheet also knows where hand, tip, head and feet are in each picture (`SprSheet.points`), and has a second picture for what lies before live cloth (`show_over`).
+
+Which way? A 3D body for many fighters with many moves; drawn by data for a few figures that must look painted.
+
 ## Not proven
 
 **Nobody has heard the sounds.** Length, loudness, pitch and clean loops are measured; if it's beautiful, ears must say. The pictures were looked at one by one, by a machine and not by an artist.
