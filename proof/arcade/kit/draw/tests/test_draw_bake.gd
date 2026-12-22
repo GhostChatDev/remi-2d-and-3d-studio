@@ -24,9 +24,9 @@ func run() -> void:
 	_live(body)
 	_stride(body)
 	_paper(body)
-	var one := DrwBake.open("res://kit/draw/bodies/drw_winder.gd", {"clips": ["sword_1"]})
+	var one := DrwBake.open("res://kit/draw/bodies/drw_winder.gd", {"clips": ["crouch"]})
 	start = Time.get_ticks_msec()
-	check(one.problems.is_empty() and DrwBake.open("res://kit/draw/bodies/drw_winder.gd", {"clips": ["sword_1"]}) == one and Time.get_ticks_msec() - start < 100, "baked at the first start, only opened later")
+	check(one.problems.is_empty() and DrwBake.open("res://kit/draw/bodies/drw_winder.gd", {"clips": ["crouch"]}) == one and Time.get_ticks_msec() - start < 100, "baked at the first start, only opened later")
 	var other := DrwBody.open("res://kit/draw/bodies/drw_winder.gd")
 	var name := DrwBake.key(other, {})
 	other.data = other.data.duplicate(true)
@@ -79,10 +79,12 @@ func _stride(body: DrwBody) -> void:
 
 ## Everything fits on its paper, in every move of every body: painted are the pictures that reach farthest. And what does not fit is told.
 func _paper(winder: DrwBody) -> void:
-	for body: DrwBody in [winder, DrwBody.open("res://kit/draw/bodies/drw_smith.gd")]:
+	var porter := DrwBody.open("res://kit/draw/bodies/drw_porter.gd")
+	for body: DrwBody in [winder, DrwBody.open("res://kit/draw/bodies/drw_smith.gd"), porter]:
+		var moves: Dictionary = body.data.get("moves", DrwMoves.ALL)
 		var most := {Vector2.UP: [0.0], Vector2.DOWN: [0.0], Vector2.LEFT: [0.0], Vector2.RIGHT: [0.0]}
-		for clip: String in DrwMoves.ALL:
-			for s: Dictionary in DrwTake.of(body, DrwMoves.move(clip)).stances:
+		for clip: String in moves:
+			for s: Dictionary in DrwTake.of(body, DrwMove.make(moves[clip], body.data.get("poses", DrwMoves.POSES), moves)).stances:
 				for p: Vector2 in body.points(s).values() + s.cloth.values().map(func(line: PackedVector2Array) -> Vector2: return line[-1]):
 					for way: Vector2 in most:
 						if p.dot(way) > most[way][0]:
@@ -95,7 +97,7 @@ func _paper(winder: DrwBody) -> void:
 			if not Rect2i(Vector2i.ZERO, paper).grow(-2).encloses(body.paint(most[way][2], paper, feet).image().get_used_rect()):
 				near.append("%s %s" % [most[way][1], way])
 		check(near.is_empty(), "the pictures that reach farthest up, down, back and ahead fit on the paper: %s %s" % [most.values().map(func(m: Array) -> String: return "%s %.0f px" % [m[1], m[0]]), near])
-	var made := DrwBake.bake(DrwBody.open("res://kit/draw/bodies/drw_porter.gd"), {"clips": ["ko", "launched"]})
+	var made := DrwBake.bake(porter, {"clips": ["launched"]})
 	check(made.cut_off.is_empty(), "a body that flies apart still fits on its paper %s" % [made.cut_off])
 	var high := {"high": {"phases": {"loop": 1}, "keys": [[0.0, {"hip": [0, -4.2], "foot_n": [0, -3.4, 0], "foot_f": [0.1, -3.4, 0], "air": 1}]]}, "low": {"phases": {"loop": 1}, "keys": [[0.0, {"hip": [0, -0.97]}]]}}
 	check(DrwBake.bake(winder, {"moves": high, "poses": {}}).cut_off == ["high loop"], "a picture that is cut off is named, and only that")
