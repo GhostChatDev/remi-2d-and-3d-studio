@@ -4,11 +4,11 @@
 // tap and drag use parts of the page (0..1). Ends with 1 if the console had an error.
 const { chromium } = require('playwright')
 const http = require('http'), fs = require('fs'), path = require('path')
-const [root, pics, kind, ...steps] = process.argv.slice(2)
+const [folder, pics, kind, ...steps] = process.argv.slice(2), root = path.resolve(folder)
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' }
 const server = http.createServer((q, r) => {
   const file = path.join(root, path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/\/$/, '/index.html'))
-  if (!file.startsWith(path.resolve(root)) || !fs.existsSync(file)) { r.writeHead(404); return r.end() }
+  if (!file.startsWith(root) || !fs.existsSync(file)) { r.writeHead(404); return r.end() }
   r.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' })
   fs.createReadStream(file).pipe(r)
 })
