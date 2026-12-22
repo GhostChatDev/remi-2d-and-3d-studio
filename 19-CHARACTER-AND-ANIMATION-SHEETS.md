@@ -72,8 +72,10 @@ Pick the in-game size from your base resolution (03 part 1). Draw the big sheet 
 | 16-bit pixel | 320x180 or 384x216 | 16 px | 24-32 px tall | 64-80 px |
 | 32-bit pixel | 480x270 | 16-24 px | 32-48 px tall | 72-96 px |
 | Detailed pixel | 640x360 | 32 px | 48-64 px tall | 96-128 px |
-| HD (hand-drawn, vector, painted) | 1920x1080 | 64-128 px | 160-300 px tall on screen | 600-1000 px (dialogue art) |
+| HD (hand-drawn, vector, painted) | 1920x1080 | 64-128 px | 160-300 px tall on screen; an action hero about 240 px | 600-1000 px (dialogue art) |
 
+- **The size decides the speed.** A bigger hero with the same px a second is slower. Count in body heights: an action hero runs 3 to 5.5 a second and jumps 1.6 to 2.1 (36 §1). `feel.scaled(1.5)` makes the same hero 1.5 times as tall.
+- **Painted action** (03 style 23): hero 240 px tall, 220-260. Above that the jump and the fight no longer fit into the picture.
 - **Pixel art:** draw at the real size. A 24 px sprite is drawn on a 24 px grid, then shown at 4x or 6x by the engine. Never draw big and shrink.
 - **HD art:** draw each frame at the size it is shown (or up to 2x if the camera zooms in), never smaller. An HD frame cell is at most 512x512 (13 section 9).
 - **Cell size** = the biggest pose (with the weapon and the smear) plus padding. Measure the widest attack frame first; every animation of that character uses the same cell size.

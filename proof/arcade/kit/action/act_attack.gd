@@ -47,6 +47,23 @@ static func from(data: Dictionary) -> ActAttack:
 	return a
 
 
+## A copy for a body k times as tall: every px of it grows, every step stays.
+func scaled(k: float) -> ActAttack:
+	var a := duplicate(true) as ActAttack
+	a.box = grown(box, k)
+	a.boxes = boxes.map(func(b: Rect2i) -> Rect2i: return grown(b, k))
+	a.land_box = grown(land_box, k)
+	a.knock = (knock if knock >= 0.0 else ActWeight.KNOCK[weight if weight > 0 else ActWeight.MID]) * k
+	for px: String in ["launch", "lunge", "hop", "bounce", "slam"]:
+		a.set(px, float(get(px)) * k)
+	return a
+
+
+static func grown(b: Rect2i, k: float) -> Rect2i:
+	var from := Vector2i((Vector2(b.position) * k).round())
+	return Rect2i(from, Vector2i((Vector2(b.end) * k).round()) - from)
+
+
 func length() -> int:
 	return startup + active + recovery
 

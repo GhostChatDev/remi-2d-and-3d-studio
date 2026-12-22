@@ -12,7 +12,7 @@ signal fell_out                  # below the map
 
 const LAND_STEPS: int = 5        # the picture bends its knees that long
 const WALL_LET_GO: int = 5       # steps the stick may leave the wall before the hero does
-const LEDGE_REACH: int = 5       # px between the hands and the edge
+const LEDGE_REACH: int = 5       # px between the hands and the edge, at least; a fifth of a taller body
 const LEDGE_REST: int = 14       # steps before it holds an edge again after letting go
 
 var feel: ActFeel = ActFeel.preset("blade"): set = set_feel
@@ -379,7 +379,7 @@ func _try_ledge(side: int) -> bool:
 		return false
 	var b := box()
 	var x := b.end.x if side > 0 else b.position.x - 1
-	for y in range(b.position.y - 1, b.position.y + LEDGE_REACH):
+	for y in range(b.position.y - 1, b.position.y + maxi(LEDGE_REACH, size.y / 5)):
 		var on_top := Rect2i(x if side > 0 else x - size.x + 1, y - size.y, size.x, size.y)
 		if ActWorld.solid(Rect2i(x, y, 1, 1)) and not ActWorld.solid(Rect2i(x, y - 1, 1, 1)) and not ActWorld.solid(on_top):
 			_ledge = Vector2i(on_top.position.x + size.x / 2, y)

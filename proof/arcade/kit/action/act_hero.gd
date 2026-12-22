@@ -195,7 +195,7 @@ func _attack() -> void:
 			vel.y = -attack.hop
 		_steer()
 		if attack.hang and busy:
-			vel.y = clampf(vel.y, -1.5, 0.6)
+			vel.y = clampf(vel.y, -1.5 * feel.tall(), 0.6 * feel.tall())
 			_fresh = false
 		else:
 			_fall()

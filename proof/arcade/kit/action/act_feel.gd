@@ -3,6 +3,8 @@ extends Resource
 ## How a hero moves and fights, as numbers. Start from a preset and change what you like:
 ##   var feel := ActFeel.preset("blade"); feel.run_speed = 2.2; feel.lock("air_dash"); ... feel.unlock("air_dash")
 ## Lengths in px, speeds in px per step, times in steps (60 a second).
+## A px means little by itself: 2 px a step is fast for a hero of 26 px and slow motion for one of 240. in_bodies() gives the
+## numbers in body heights, the same measure for every picture. scaled(k) makes the same hero k times as tall.
 
 @export var title: String = "blade"
 @export_group("Body")
@@ -87,6 +89,11 @@ func gravity() -> float:
 	return 2.0 * jump_height / (rise_steps * (rise_steps + 1))
 
 
+## How much taller than the small heroes it is; never below 1. For the few px that no preset names.
+func tall() -> float:
+	return maxf(1.0, size.y / 34.0)
+
+
 ## Speed up for a jump of that height under the same pull.
 func speed_for(height: float) -> float:
 	var g := gravity()
@@ -123,6 +130,33 @@ func problems() -> Array[String]:
 	return out
 
 
+## Run in body heights a second; jump, reach of the first blow and way of one dash in body heights.
+func in_bodies() -> Dictionary:
+	var first: ActAttack = attacks[chain[0]] if not chain.is_empty() else null
+	return {"run": run_speed * 60.0 / size.y, "jump": jump_height / size.y,
+		"reach": float(first.box.end.x) / size.y if first != null else 0.0, "dash": dash_speed * dash_steps / size.y if dash != "none" else 0.0}
+
+
+## The same hero for another picture: every px grows, every step stays. ActFeel.preset("blade").scaled(1.5) is 39 px tall, for 480 x 270.
+func scaled(k: float) -> ActFeel:
+	var f := duplicate(true) as ActFeel
+	f.size = Vector2i((Vector2(size) * k).round())
+	for px: String in ["crouch_height", "corner", "wall_reach"]:
+		f.set(px, roundi(int(get(px)) * k))
+	for px: String in ["run_speed", "jump_height", "air_jump_height", "fall_max", "dash_speed", "wall_slide", "kick_height", "kick_speed", "ladder_speed"]:
+		f.set(px, float(get(px)) * k)
+	f.hurt_knock = hurt_knock * k
+	f.attacks = {}
+	for key: String in attacks:
+		f.attacks[key] = (attacks[key] as ActAttack).scaled(k)
+	for shot: Dictionary in [f.gun, f.gun.get("charged", {})]:
+		for px: String in ["speed", "size"]:
+			if shot.has(px):
+				shot[px] = roundi(shot[px] * k) if px == "size" else shot[px] * k
+	return f
+
+
+## The heroes of a small picture, 24 to 28 px tall. "painted" is one of 240 px for 1920 x 1080.
 static func names() -> Array[String]:
 	return ["blade", "gunner", "hunter", "runner"]
 
@@ -136,6 +170,7 @@ static func preset(which: String) -> ActFeel:
 		"gunner": _gunner(f)
 		"hunter": _hunter(f)
 		"runner": _runner(f)
+		"painted": _painted(f)
 		_: push_error("ActFeel: there is no preset '%s'" % which)
 	return f
 
@@ -159,6 +194,50 @@ static func _blade(f: ActFeel) -> void:
 	f.air_chain = ["air_slash", "air_slash"]
 	f.specials = {"up": "rise", "dash": "dash_cut"}
 	f.gun = {"speed": 5.0, "every": 9, "max": 3, "damage": 1, "auto": false, "size": 5, "charge": 45, "charged": {"damage": 5, "weight": "heavy", "size": 12, "pierce": true, "speed": 5.5, "freeze": 5}}
+
+
+## For a painted picture of 1920 x 1080: 240 px tall, as fast as the small ones when you measure in body heights. Four blows
+## that grow, a launcher and a long time in the air (recipe 3 of chapter 18). Its foes need a pull of about 2.0 and a
+## fall_max of 46 (ActFoe): the numbers of the small ones let them sail away.
+static func _painted(f: ActFeel) -> void:
+	f.max_hp = 100
+	f.size = Vector2i(104, 240)
+	f.crouch_height = 148
+	f.run_speed = 16.0
+	f.run_steps = 5
+	f.jump_height = 408.0
+	f.fall_ratio = 1.8
+	f.fall_max = 46.0
+	f.jump_cut = 0.4
+	f.corner = 36
+	f.air_jumps = 1
+	f.air_jump_height = 340.0
+	f.dash = "roll"
+	f.dash_speed = 22.0
+	f.dash_steps = 18
+	f.dash_rest = 6
+	f.dash_safe = Vector2i(1, 11)
+	f.dash_jump = false
+	f.air_dashes = 0
+	f.wall_slide = 0.0
+	f.wall_reach = 24
+	f.kick_height = 340.0
+	f.kick_speed = 20.0
+	f.ladder_speed = 13.0
+	f.hurt_knock = Vector2(15.0, 20.0)
+	f.chain_wait = 18
+	f.add([
+		{"name": "cut_1", "clip": "sword_1", "startup": 4, "active": 3, "recovery": 8, "box": Rect2i(10, -224, 300, 190), "weight": "mid", "damage": 8, "knock": 12.0, "lunge": 7.0, "cancel": {"next": 10, "dash": 10, "jump": 11}, "cancel_hit": {"next": 8, "up": 7, "dash": 7, "jump": 8}},
+		{"name": "cut_2", "clip": "sword_2", "startup": 4, "active": 3, "recovery": 8, "box": Rect2i(0, -216, 310, 180), "weight": "mid", "damage": 8, "knock": 12.0, "lunge": 7.0, "cancel": {"next": 10, "dash": 10, "jump": 11}, "cancel_hit": {"next": 8, "up": 7, "dash": 7, "jump": 8}},
+		{"name": "cut_3", "clip": "sword_1", "startup": 5, "active": 3, "recovery": 10, "box": Rect2i(0, -240, 330, 210), "weight": "heavy", "damage": 10, "knock": 16.0, "lunge": 9.0, "cancel": {"next": 12, "dash": 13}, "cancel_hit": {"next": 9, "up": 8, "dash": 8, "jump": 9}},
+		{"name": "cut_4", "clip": "sword_3", "startup": 8, "active": 4, "recovery": 18, "box": Rect2i(-40, -330, 420, 340), "weight": "finisher", "damage": 18, "knock": 28.0, "launch": 22.0, "lunge": 12.0, "cancel": {"dash": 24}, "cancel_hit": {"dash": 13, "jump": 16}},
+		{"name": "launcher", "clip": "sword_up", "startup": 8, "active": 5, "recovery": 12, "box": Rect2i(-20, -400, 280, 390), "weight": "heavy", "damage": 8, "knock": 3.0, "launch": 41.0, "stun": 40, "cancel_hit": {"jump": 9, "dash": 13}},
+		{"name": "air_cut", "clip": "sword_air", "startup": 4, "active": 4, "recovery": 9, "box": Rect2i(-60, -300, 380, 330), "weight": "mid", "damage": 8, "knock": 5.0, "launch": 20.0, "stun": 30, "hang": true, "cancel": {"next": 11, "dash": 11, "jump": 10}, "cancel_hit": {"next": 8, "dash": 8, "jump": 8}},
+		{"name": "slam", "clip": "axe_kick", "startup": 8, "active": 60, "recovery": 14, "box": Rect2i(-90, -170, 180, 200), "weight": "finisher", "damage": 12, "slam": 68.0, "launch": 26.0, "knock": 14.0, "land_box": Rect2i(-280, -130, 560, 150), "shake": 0.2},
+	])
+	f.chain = ["cut_1", "cut_2", "cut_3", "cut_4"]
+	f.air_chain = ["air_cut", "air_cut", "air_cut"]
+	f.specials = {"up": "launcher", "air_down": "slam"}
 
 
 ## Always on the run, one honest jump, fire to eight sides.

@@ -11,7 +11,7 @@ Game feel is how the game feels in your hands: the jump, the hit, the camera. It
 4. Measure, then look. A headless test (or the playtest tool) prints the real jump height and times. Then a human plays it and says how it feels.
 5. Juice can be turned down: a "screen shake" and "flashes" setting (see 10 menus).
 
-All numbers below are **starting points** for a 2D action game. Units: tiles (T) and seconds (s). With 16 px tiles, 1 T = 16 px; with 64 px tiles, 1 T = 64 px.
+All numbers below are **starting points** for a 2D action game. Units: tiles (T) and seconds (s). With 16 px tiles, 1 T = 16 px; with 64 px tiles, 1 T = 64 px. They fit a hero of about 1.5 tiles (24 px with tiles of 16). **Is your hero 3 or 4 tiles tall, count in body heights:** 3 to 5.5 a second for the run, 1.6 to 2.1 for the jump (36 §1). With 8 T/s and 3 T a hero of 240 px is a slow giant who can hardly jump.
 
 ---
 
@@ -242,7 +242,7 @@ Juice = small extra effects that make actions feel alive. Each one is cheap. Tog
   "run": { "max_speed_tps": 8.0, "accel_time_s": 0.08, "decel_time_s": 0.06, "air_accel_pct": 65 },
   "jump": { "height_tiles": 3.5, "apex_time_s": 0.36, "fall_gravity_mult": 1.8, "cut_mult": 0.5,
             "coyote_s": 0.10, "buffer_s": 0.10, "max_fall_mult": 1.6 },
-  "combat": { "light": [4, 3, 10], "heavy": [12, 4, 20], "hitstop_light_ms": 67, "hitstop_heavy_ms": 100,
+  "combat": { "light": [4, 3, 10], "heavy": [12, 4, 20], "hitstop_steps": [2, 4, 6, 8],
               "iframes_s": 0.8, "enemy_telegraph_min_s": 0.3 },
   "camera": { "lookahead_pct": 20, "smoothing_speed": 6, "shake_max_px": 4, "shake_decay_per_s": 2.0 }
 }

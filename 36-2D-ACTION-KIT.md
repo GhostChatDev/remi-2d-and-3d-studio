@@ -19,6 +19,20 @@ One kit for side-view action: `proof/arcade/kit/action`. *Brass and Boots*, *Emb
 | Weapon | gun every 7 steps, 8 ways | blade in three blows, gun | long blade, 42 px | blade, parry 9 steps |
 | Health | 3 | 16 | 40 | 30 |
 
+**One measure for every picture: body heights.** 2 px a step is fast for a hero of 26 px and slow motion for one of 240. `feel.in_bodies()` gives these numbers for your own hero:
+
+| Preset | Height, px | Run, bodies a second | Jump, bodies | Reach of the first blow, bodies |
+|---|---|---|---|---|
+| gunner | 26 | 4.0 | 2.0 | 0.8 |
+| blade | 26 | 4.6 | 1.9 | 1.3 |
+| hunter | 28 | 3.2 | 1.6 | 1.5 |
+| runner | 26 | 5.5 | 2.1 | 1.2 |
+| painted | 240 | 4.0 | 1.7 | 1.3 |
+
+- **Another picture size:** `ActFeel.preset("blade").scaled(1.5)` is 39 px tall, for 480 x 270. Every px grows, every step stays.
+- **Painted, 1920 x 1080:** `ActFeel.preset("painted")`: four blows that grow, a launcher, a long time in the air (18, recipe 3).
+- **Foes don't grow by themselves.** Multiply their px numbers by the same factor; for the painted hero a pull of 2.0 and a fall_max of 46.
+
 For all: 6 steps to jump after an edge, 5 steps a jump press is kept, 12 for an attack press, 4 px of help at corners.
 
 **The jump you ask for is the jump you get.** The kit works out gravity from height and steps to the top: `gravity = 2 x height / (steps x (steps + 1))`. So "50 px in 20 steps" is exactly 50 px. Then your level can be measured in jumps.
@@ -100,7 +114,7 @@ The rules stay on whole pixels in all three: the same buttons end at the same pl
 
 ## Not proven
 
-No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons are in `proof/arcade/kit/touch` (a finger becomes controller 1, the layout stands in `game.json`); only programs have pressed them, no thumb.
+The painted hero was played by tests, not by a person, and no painted game stands on him yet. No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons are in `proof/arcade/kit/touch` (a finger becomes controller 1, the layout stands in `game.json`); only programs have pressed them, no thumb.
 
 ## Ready prompt (steps 2 to 4)
 

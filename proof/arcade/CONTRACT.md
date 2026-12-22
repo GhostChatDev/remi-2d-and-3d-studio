@@ -58,6 +58,7 @@ ActPixelView.new(size)    the picture inside the window; `world` is where the ga
 ActStep                   whole-step freeze for everyone: ActStep.freeze(steps), ActStep.running() -> bool. Actors skip their step while frozen.
                           ActStep.slow(steps, speed 0..1): slow motion in whole steps with ease
 ActHero (CharacterBody2D) movement from an ActFeel resource: run, variable jump, coyote, buffer, corner help, dash, dash jump, air dash, wall slide, wall kick, double jump, ledge, ladder; each can be switched off. States with a cancel table. signals for sound
+ActFeel                   the numbers of a hero: preset(name) (blade, gunner, hunter, runner; "painted" is 240 px tall), in_bodies() = run, jump, reach and dash in body heights, scaled(k) = the same hero k times as tall
 ActWeight                 how heavy a blow is: "light", "mid", "heavy", "finisher". The one table for freeze (crowd, duel, shot), shake, knock, stun, spark and sound
 ActAttack / ActBox        attacks as data (startup, active, recovery, box, weight, damage, launch, cancel; damage only takes health); hit boxes and hurt boxes; one hit per attack and target; steps without being hurt again.
                           phase_at(step) -> phase and t for the picture: the first active step is t 0, the contact pose, held while a hit stops the time

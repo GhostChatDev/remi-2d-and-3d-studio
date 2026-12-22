@@ -135,6 +135,7 @@ static func _joints(p: Array, h: float, f: float) -> Dictionary:
 static func _figure(c: CanvasItem, p: Array, h: float, f: float, col: Dictionary, white: bool, blade: float, gun: bool) -> void:
 	var paint := func(key: String) -> Color: return Color.WHITE if white else col[key]
 	var leg := h * 0.23
+	var k := thick(h)
 	var j := _joints(p, h, f)
 	var hip: Vector2 = j.hip
 	var up: Vector2 = j.up
@@ -148,23 +149,33 @@ static func _figure(c: CanvasItem, p: Array, h: float, f: float, col: Dictionary
 		var elbow := neck + up * -2.0 + _way(p[1 + i], f) * arm
 		var hand := elbow + _way(p[1 + i] + p[2 + i], f) * arm
 		if side == 1:
-			_limb(c, neck + up * -2.0, elbow, hand, (paint.call("dark") as Color), 3.0)
-		_limb(c, hip, knee, foot, (paint.call("leg") as Color).darkened(shade), 4.0)
-		c.draw_rect(Rect2((foot + Vector2(-2.0 if f > 0 else -3.0, -1.0)).round(), Vector2(5, 2)), (paint.call("hair") as Color))
+			_limb(c, neck + up * -2.0, elbow, hand, (paint.call("dark") as Color), 3.0 * k)
+		_limb(c, hip, knee, foot, (paint.call("leg") as Color).darkened(shade), 4.0 * k)
+		_block(c, foot, Vector2(-2.0 if f > 0 else -3.0, -1.0), Vector2(5, 2), paint.call("hair"), k)
 		if side == 0:
-			c.draw_line(hip, neck, paint.call("dark"), 8.0)
-			c.draw_line(hip + up, neck, paint.call("coat"), 6.0)
+			c.draw_line(hip, neck, paint.call("dark"), 8.0 * k)
+			c.draw_line(hip + up, neck, paint.call("coat"), 6.0 * k)
 			var head := neck + up * h * 0.1
-			c.draw_circle(head.round(), h * 0.13, paint.call("hair"))
-			c.draw_rect(Rect2((head + Vector2(0.0 if f > 0 else -3.0, -1.0)).round(), Vector2(3, 3)), paint.call("skin"))
-			_limb(c, neck + up * -2.0, elbow, hand, paint.call("coat"), 3.0)
-			c.draw_rect(Rect2((hand - Vector2.ONE).round(), Vector2(2, 2)), paint.call("skin"))
+			c.draw_circle(head.round() if k == 1.0 else head, h * 0.13, paint.call("hair"))
+			_block(c, head, Vector2(0.0 if f > 0 else -3.0, -1.0), Vector2(3, 3), paint.call("skin"), k)
+			_limb(c, neck + up * -2.0, elbow, hand, paint.call("coat"), 3.0 * k)
+			_block(c, hand, -Vector2.ONE, Vector2(2, 2), paint.call("skin"), k)
 			if not is_nan(blade):
 				var way := _way(blade, f)
-				c.draw_line(hand - way * 2.0, hand + way * h * LONG, paint.call("blade"), 2.0)
+				c.draw_line(hand - way * 2.0, hand + way * h * LONG, paint.call("blade"), 2.0 * k)
 			elif gun:
 				var way := (hand - elbow).normalized()
-				c.draw_line(hand - way, hand + way * 6.0, paint.call("gun"), 3.0)
+				c.draw_line(hand - way * k, hand + way * 6.0 * k, paint.call("gun"), 3.0 * k)
+
+
+## How much thicker the lines of a tall body are.
+static func thick(h: float) -> float:
+	return maxf(1.0, h / 34.0)
+
+
+## Foot, face and hand. On a small body on whole pixels.
+static func _block(c: CanvasItem, at: Vector2, off: Vector2, size: Vector2, colour: Color, k: float) -> void:
+	c.draw_rect(Rect2((at + off).round() if k == 1.0 else at + off * k, size * k), colour)
 
 
 static func _limb(c: CanvasItem, a: Vector2, b: Vector2, d: Vector2, colour: Color, width: float) -> void:
@@ -189,7 +200,7 @@ static func _trail(c: CanvasItem, h: float, f: float, from: float, to: float, co
 static func _ball(c: CanvasItem, t: float, f: float, h: float, col: Dictionary) -> void:
 	var r := h * 0.5
 	c.draw_circle(Vector2(0, -r), r, col.dark)
-	c.draw_circle(Vector2(0, -r), r - 2.0, col.coat)
+	c.draw_circle(Vector2(0, -r), r - 2.0 * thick(h), col.coat)
 	var way := Vector2.from_angle(t * TAU * 2.0 * f)
 	c.draw_circle(Vector2(0, -r) + way * r * 0.5, r * 0.4, col.hair)
-	c.draw_line(Vector2(0, -r), Vector2(0, -r) - way * (r - 1.0), col.leg, 3.0)
+	c.draw_line(Vector2(0, -r), Vector2(0, -r) - way * (r - 1.0), col.leg, 3.0 * thick(h))
