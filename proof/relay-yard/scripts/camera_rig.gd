@@ -45,13 +45,24 @@ func look(delta_yaw: float, delta_pitch: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	handle_look_input(event, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
+
+
+## Mouse look. Mouse events copied from a touch (device DEVICE_ID_EMULATION) are ignored:
+## touch_controls.gd handles touch, so a finger never captures the mouse or turns the view twice.
+## Returns true when the event turned the view.
+func handle_look_input(event: InputEvent, captured: bool) -> bool:
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return false
 	if event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseMotion and captured:
 		var rel: Vector2 = event.relative
 		look(-rel.x * MOUSE_SENS, -rel.y * MOUSE_SENS)
+		return true
+	return false
 
 
 func _physics_process(delta: float) -> void:

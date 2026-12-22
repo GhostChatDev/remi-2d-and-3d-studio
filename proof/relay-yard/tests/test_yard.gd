@@ -16,6 +16,8 @@ func _initialize() -> void:
 func _run() -> void:
 	await _frames(2)
 	_test_input_map()
+	await _test_real_input()
+	_test_mouse_look()
 	await _test_speed()
 	await _test_wall()
 	await _test_camera_arm()
@@ -56,6 +58,87 @@ func _test_input_map() -> void:
 			has_pad = has_pad or ev is InputEventJoypadMotion
 		_check(has_key and has_pad, "action %s has a key and a controller axis" % action)
 	_check(yard.get_node_or_null("TouchControls") != null, "touch controls are in the scene")
+
+
+## Moves the player for 0.5 s with real input (no input_override) and returns the flat move.
+func _move_with(press: Callable, release: Callable) -> Vector2:
+	_place(Vector3(0.0, 0.0, 3.0))
+	await _frames(3)
+	yard.player.input_override = null
+	var a := _flat(yard.player.global_position)
+	press.call()
+	await _frames(30)
+	release.call()
+	await _frames(15)
+	var moved := _flat(yard.player.global_position) - a
+	yard.player.input_override = Vector2.ZERO
+	return moved
+
+
+func _key(code: Key, down: bool) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	ev.pressed = down
+	Input.parse_input_event(ev)
+
+
+func _axis(axis: JoyAxis, value: float) -> void:
+	var ev := InputEventJoypadMotion.new()
+	ev.axis = axis
+	ev.axis_value = value
+	Input.parse_input_event(ev)
+
+
+func _test_real_input() -> void:
+	var by_key := await _move_with(func() -> void: _key(KEY_W, true), func() -> void: _key(KEY_W, false))
+	print("NUMBER: W key for 0.5 s moved (%.3f, %.3f) m" % [by_key.x, by_key.y])
+	_check(by_key.y < -1.5 and absf(by_key.x) < 0.01, "the W key moves the player forward (-Z)")
+	var by_pad := await _move_with(func() -> void: _axis(JOY_AXIS_LEFT_X, 1.0), func() -> void: _axis(JOY_AXIS_LEFT_X, 0.0))
+	print("NUMBER: left stick right for 0.5 s moved (%.3f, %.3f) m" % [by_pad.x, by_pad.y])
+	_check(by_pad.x > 1.5 and absf(by_pad.y) < 0.01, "the controller stick moves the player right (+X)")
+	var touch: TouchControls = yard.get_node("TouchControls")
+	var size := touch.get_viewport().get_visible_rect().size
+	var start := Vector2(size.x * 0.25, size.y * 0.5)
+	var press := func() -> void:
+		var t := InputEventScreenTouch.new()
+		t.index = 0
+		t.position = start
+		t.pressed = true
+		touch._input(t)
+		var d := InputEventScreenDrag.new()
+		d.index = 0
+		d.position = start + Vector2(0.0, -TouchControls.STICK_RADIUS)
+		touch._input(d)
+	var release := func() -> void:
+		var t := InputEventScreenTouch.new()
+		t.index = 0
+		t.position = start
+		t.pressed = false
+		touch._input(t)
+	var by_touch := await _move_with(press, release)
+	print("NUMBER: touch stick up for 0.5 s moved (%.3f, %.3f) m" % [by_touch.x, by_touch.y])
+	_check(by_touch.y < -1.5 and absf(by_touch.x) < 0.01, "the touch stick moves the player forward (-Z)")
+	_check(yard.player.touch_move == Vector2.ZERO, "lifting the finger stops the touch stick")
+
+
+func _test_mouse_look() -> void:
+	var rig := yard.rig
+	rig.yaw = 0.0
+	var real := InputEventMouseMotion.new()
+	real.relative = Vector2(100.0, 0.0)
+	var turned := rig.handle_look_input(real, true)
+	var real_yaw := rig.yaw
+	_check(turned and absf(real_yaw + 100.0 * CameraRig.MOUSE_SENS) < 0.0001, "a real mouse move turns the view (yaw %.3f rad)" % real_yaw)
+	rig.yaw = 0.0
+	var copied := InputEventMouseMotion.new()
+	copied.relative = Vector2(100.0, 0.0)
+	copied.device = InputEvent.DEVICE_ID_EMULATION
+	_check(not rig.handle_look_input(copied, true) and rig.yaw == 0.0, "a mouse move copied from a touch does not turn the view")
+	var tap := InputEventMouseButton.new()
+	tap.pressed = true
+	tap.device = InputEvent.DEVICE_ID_EMULATION
+	rig.handle_look_input(tap, false)
+	_check(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "a tap copied from a touch does not capture the mouse")
 
 
 ## Distance covered in 1 s at full speed (after a 0.5 s run-up), straight and diagonal.
