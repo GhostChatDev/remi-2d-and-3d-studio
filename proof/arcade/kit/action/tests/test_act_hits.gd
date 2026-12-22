@@ -17,6 +17,7 @@ func _block(at: Vector2, team: int, answer: String, got: Array) -> ActBody:
 func run() -> void:
 	await frames(2)
 	await _test_strike()
+	_test_gone()
 	await _test_pool()
 	await _test_patterns()
 	await _test_thin()
@@ -40,9 +41,26 @@ func _test_strike() -> void:
 	ActBox.strike(ActBox.HERO, Rect2i(40, 30, 20, 20), a.hit(null, 1), {})
 	check(got.size() == 3, "a safe target is not hit for 10 steps, then again")
 	check(ActStep.left() == a.hit(null, 1).freeze and ActStep.left() == 4, "a hit of 3 stops the time for %d steps" % ActStep.left())
+	ActStep.reset()
+	ActBox.strike(ActBox.HERO, Rect2i(40, 30, 20, 20), a.hit(null, 1).merged({"quiet": true}), {})
+	check(got.size() == 4 and ActStep.left() == 0, "a quiet hit counts, but does not stop the time")
 	foe.free()
 	friend.free()
 	await frames(6)
+
+
+## A shot outlives the one who fired it.
+func _test_gone() -> void:
+	var foe := Node2D.new()
+	var hit := {"damage": 1, "from": foe}
+	foe.free()
+	var hero := ActHero.new()
+	root.add_child(hero)
+	check(hero.take(hit) == "hit" and hero.hp == hero.feel.max_hp - 1, "a hit from somebody who is gone still hurts the hero")
+	hero.feel.parry = 8
+	hero.go("parry")
+	check(hero.take(hit) == "parry", "and can be turned away")
+	hero.free()
 
 
 func _test_pool() -> void:
