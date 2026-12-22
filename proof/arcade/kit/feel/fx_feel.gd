@@ -159,6 +159,7 @@ func _hang_all() -> void:
 func _physics_process(_delta: float) -> void:
 	if loose.is_empty() and not style.loose.is_empty():
 		_hang_all()
+	squash.step(pictures(), hero.drawn_at(), hero.size.y, much("squash"))
 	at = points()
 	for n in _back:
 		n.global_transform = Transform2D.IDENTITY
@@ -169,7 +170,6 @@ func _physics_process(_delta: float) -> void:
 		_drags()
 		dust.step()
 	_sway()
-	squash.step(body(), hero.drawn_at(), hero.size.y, much("squash"))
 	if ActJuice.current != null:
 		ActJuice.current.painter = _juice
 	for o in _others:
@@ -182,14 +182,19 @@ func _physics_process(_delta: float) -> void:
 	white.step()
 
 
-## Where things are, in world px. An actor that does not say it gets a guess from its box, so that everything works a little at once.
+## Where things are in the picture of this step, in world px: also when it is squashed. An actor that does not say it gets a guess from its box, so that everything works a little at once.
 func points() -> Dictionary:
 	var p: Dictionary = hero.call("look_points") if hero.has_method("look_points") else {}
 	var feet := hero.drawn_at()
 	var h := float(hero.size.y)
 	var ahead := Vector2(hero.facing, 0)
-	return {"feet": feet, "neck": feet + ahead * h * -0.05 - Vector2(0, h * 0.85), "hip": feet - Vector2(0, h * 0.48), "head": feet - Vector2(0, h * 0.97),
+	var out := {"feet": feet, "neck": feet + ahead * h * -0.05 - Vector2(0, h * 0.85), "hip": feet - Vector2(0, h * 0.48), "head": feet - Vector2(0, h * 0.97),
 		"foot_l": feet - ahead * h * 0.1, "foot_r": feet + ahead * h * 0.1, "base": p.get("hand", feet - Vector2(0, h * 0.6))}.merged(p, true)
+	if not squash.changed.is_empty():
+		var by := FxSquash.shape(squash.rows, h, feet)
+		for id: String in out:
+			out[id] = by * (out[id] as Vector2) if id != "feet" else feet
+	return out
 
 
 func heard(what: String, how: Dictionary) -> void:
@@ -331,6 +336,18 @@ func _throw(v: Vector2) -> void:
 func over() -> CanvasItem:
 	var o: Variant = hero.call("look_over") if hero.has_method("look_over") else null
 	return o if o is CanvasItem else null
+
+
+## All nodes that draw him, none of them below another one.
+func pictures() -> Array[CanvasItem]:
+	var out: Array[CanvasItem] = []
+	var b := body()
+	var o := over()
+	if b != null:
+		out.append(b)
+	if o != null and o != b and (b == null or not b.is_ancestor_of(o)):
+		out.append(o)
+	return out
 
 
 ## The node that draws the hero, or null when he draws himself.

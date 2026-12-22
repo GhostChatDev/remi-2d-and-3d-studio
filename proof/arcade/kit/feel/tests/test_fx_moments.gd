@@ -23,13 +23,13 @@ func _squash() -> void:
 		s.play("land", w)
 		var least := 0
 		for i in 10:
-			s.step(null, Vector2.ZERO, 60.0, 1.0)
+			s.step([], Vector2.ZERO, 60.0, 1.0)
 			least = mini(least, s.rows)
 		low.append(least)
 		check(s.rows == 0, "weight %d: and he stands as before" % w)
 	check(low[0] > low[1] and low[1] > low[2] and low[2] > low[3] and low[3] >= -8, "the heavier the landing, the lower: %s rows" % [low])
 	s.play("jump")
-	s.step(null, Vector2.ZERO, 60.0, 1.0)
+	s.step([], Vector2.ZERO, 60.0, 1.0)
 	check(s.rows > 0, "a jump makes him longer")
 
 
@@ -46,6 +46,31 @@ func _worn() -> void:
 		FxFeel.on("squash")
 	ActJuice.calm = false
 	check(got[0] < 0 and got[1] == 0 and got[2] == 0, "a landing presses the hero together, not when it is off, not with less motion: %s" % [got])
+	stage.free()
+	for nested: bool in [false, true]:
+		await _two(nested)
+
+
+## A hero of two pictures, arm and blade over live cloth: they are pressed as one, and what hangs on him goes with them.
+func _two(nested: bool) -> void:
+	await _open("jump")
+	var skin := Sprite2D.new()
+	var arm := Sprite2D.new()
+	stage.hero.add_child(skin)
+	(skin as Node if nested else stage.hero as Node).add_child(arm)
+	stage.hero.pictures = [skin, arm]
+	var stands: Dictionary = stage.feel.points()
+	stage.feel.heard("land", {"speed": 5.0, "weight": 3})
+	await frames(1)
+	var s := stage.feel.squash
+	check(s.rows == -5 and s.changed.has(skin) and s.changed.has(arm) != nested, "%d rows less: both pictures, but not twice" % -s.rows)
+	if not nested:
+		check(s.changed[skin] == s.changed[arm], "exactly the same way")
+	var at := stage.feel.at
+	check(at.neck.y > stands.neck.y + 2.0 and at.hand.y > stands.hand.y and at.feet == stands.feet, "neck and hand go down with them, the feet stay")
+	check(at.neck.is_equal_approx(stage.hero.position + s.changed[skin] * (stands.neck - stage.hero.position)), "so hair and light stay on the picture")
+	await frames(20)
+	check(s.changed.is_empty() and stage.feel.at.neck == stands.neck, "and all is as before")
 	stage.free()
 
 

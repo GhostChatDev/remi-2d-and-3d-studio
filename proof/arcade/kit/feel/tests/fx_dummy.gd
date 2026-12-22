@@ -15,6 +15,7 @@ const MOVES: Dictionary = {
 
 static var _baked: Dictionary = {}
 var more: Dictionary = {}              # points that only some sheets name, such as "tail": px from the feet, facing right
+var pictures: Array = []               # of a hero made of sprites: body, front arm
 var _to_press: Array = []
 
 
@@ -79,6 +80,14 @@ func _bake(s: Dictionary) -> Dictionary:
 	for id: String in out:
 		out[id] = [roundi(out[id].x), roundi(out[id].y)]
 	return out
+
+
+func look_body() -> CanvasItem:
+	return pictures[0] if not pictures.is_empty() else null
+
+
+func look_over() -> CanvasItem:
+	return pictures[1] if pictures.size() > 1 else null
 
 
 func look_smear() -> CanvasItem:

@@ -75,15 +75,10 @@ func _worn() -> void:
 
 ## A hero with a second picture for arm and weapon that he makes late, in _ready.
 class Layered extends FxDummy:
-	var skin_ := Sprite2D.new()
-	var arm := Sprite2D.new()
-
 	func _ready() -> void:
-		add_child(skin_)
-		add_child(arm)
-
-	func look_over() -> CanvasItem:
-		return arm if arm.is_inside_tree() else null
+		pictures = [Sprite2D.new(), Sprite2D.new()]
+		for p: Sprite2D in pictures:
+			add_child(p)
 
 
 func _between() -> void:
@@ -93,8 +88,8 @@ func _between() -> void:
 	stage.hero.control = func() -> int: return 0
 	root.add_child(stage)
 	await frames(5)
-	var hero: Layered = stage.hero
+	var hero := stage.hero
 	var near: Node2D = stage.feel.loose[1]
-	check(near.get_parent() == hero and near.get_index() == hero.arm.get_index() - 1 and near.get_index() > hero.skin_.get_index() and not near.show_behind_parent, "the near tail lies over the legs and under the front arm, however late the hero makes his pictures")
+	check(near.get_parent() == hero and near.get_index() == hero.pictures[1].get_index() - 1 and near.get_index() > hero.pictures[0].get_index() and not near.show_behind_parent, "the near tail lies over the legs and under the front arm, however late the hero makes his pictures")
 	check(stage.feel.loose[2].show_behind_parent and stage.feel.loose[0].show_behind_parent, "the far tail and the hair lie behind him")
 	stage.free()
