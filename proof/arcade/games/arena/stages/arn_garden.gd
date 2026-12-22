@@ -17,6 +17,7 @@ func build() -> void:
 	title = name_of(id)
 	tune = "fight_1"
 	wet = true
+	crack_height = 0.42                                # above it is only wire
 	dust = Color(0.62, 0.74, 0.84)
 	rim = Color(0.62, 0.82, 1.0)
 	shade = Color(0.20, 0.27, 0.40)

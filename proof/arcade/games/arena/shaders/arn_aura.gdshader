@@ -21,11 +21,11 @@ float noise(vec2 p) {
 
 void fragment() {
 	vec2 q = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y);
-	float n = noise(vec2(q.x * 3.6, q.y * 2.6 - clock * 2.6)) * 0.6 + noise(vec2(q.x * 8.0, q.y * 5.0 - clock * 4.4)) * 0.4;
-	float wide = 0.74 * (1.0 - 0.55 * q.y) + (n - 0.5) * 0.55 * (0.3 + q.y);
-	float edge = smoothstep(wide, wide - 0.38, abs(q.x));
-	float flame = edge * smoothstep(0.0, 0.12, q.y) * smoothstep(1.0, 0.35, q.y + (n - 0.5) * 0.7);
-	float line = edge * (1.0 - smoothstep(0.0, 0.30, wide - abs(q.x)));
-	ALBEDO = mix(tone.rgb, vec3(1.0, 0.92, 0.7), flame * 0.5);
-	ALPHA = clamp((flame * 0.55 + line * flame * 1.0) * strength, 0.0, 1.0);
+	float n = noise(vec2(q.x * 5.0 + 3.0, q.y * 2.6 - clock * 2.4)) * 0.62 + noise(vec2(q.x * 11.0, q.y * 5.6 - clock * 4.6)) * 0.38;
+	float shape = 1.0 - abs(q.x) / (0.80 - 0.40 * q.y) - q.y * 0.42;
+	float flame = smoothstep(0.02, 0.42, shape + (n - 0.5) * 1.5);
+	float rim = smoothstep(0.06, 0.40, q.y) * smoothstep(1.0, 0.72, q.y) * smoothstep(1.0, 0.70, abs(q.x));
+	float line = flame * (1.0 - flame) * 4.0;                       // the edge of a tongue is what one sees
+	ALBEDO = mix(tone.rgb, vec3(1.0, 0.90, 0.62), flame * flame * 0.6);
+	ALPHA = clamp((flame * 0.22 + line * 0.62) * rim * strength, 0.0, 1.0);
 }

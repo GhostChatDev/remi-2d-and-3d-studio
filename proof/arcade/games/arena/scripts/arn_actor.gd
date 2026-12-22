@@ -39,7 +39,7 @@ static func make(look: Dictionary, a_color: Color, number: int, stage: ArnStage)
 	if stage != null:
 		a.body.material.set_shader_parameter("rim_color", stage.rim)
 		a.body.material.set_shader_parameter("shadow_tint", stage.shade)
-		a.body.material.set_shader_parameter("rim", 0.75)
+		a.body.material.set_shader_parameter("rim", 1.25 if stage.night else 0.75)
 		a.body.material.set_shader_parameter("tint", Color(0.74, 0.72, 0.70))
 	for joint: String in ["hand_l", "hand_r", "foot_l", "foot_r"]:
 		var t := RigTrail.make(a.body, joint, Color(a_color, 0.75), 0.17 if joint.begins_with("foot") else 0.13)

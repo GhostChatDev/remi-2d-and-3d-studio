@@ -80,6 +80,8 @@ static func make(ids: Array[String], variants: PackedInt32Array, place: ArnStage
 
 func _ready() -> void:
 	camera.make_current()
+	if not demo:
+		add_child(ArnAir.make(stage.id))
 	_begin_round()
 	display()
 
@@ -236,6 +238,7 @@ func display() -> void:
 
 ## A throw is one motion of two bodies; the rules only know that one holds the other.
 func _grips(part: float) -> void:
+	camera.raised = 0.0
 	for a in actors:
 		a.grip = {}
 	for i in 2:
@@ -247,6 +250,7 @@ func _grips(part: float) -> void:
 		var big: bool = m.damage >= 50
 		var t: float = clampf((b.t - 1.0 + part) / b.dur, 0.0, 1.0)
 		var way: Dictionary = RigThrow.at(t, 1.0 - 18.0 / b.dur, (3 if m.damage >= 33 else 1) if m.swap else (2 if big else 0), not m.swap)
+		camera.raised = way.y
 		var yaw: float = atan2(-b.face_x, -b.face_z) + way.turn
 		var root_at: Vector3 = _place(i)
 		actors[i].grip = {"at": root_at, "yaw": yaw, "clip": way.own, "phase": "stun", "t": way.own_t}
@@ -328,7 +332,7 @@ func _event(e: Dictionary) -> void:
 				s.long = 16.0
 		"wall":
 			var out: Vector3 = _wall_normal(at)
-			stage.crack(at + Vector3(0, 1.0, 0), 2.1 if stage.cracked < 6 else 2.6)
+			stage.crack(at + Vector3(0, stage.crack_height, 0), minf(2.1, stage.crack_height * 3.2))
 			fx.splinters(at + Vector3(0, 1.0, 0) + out * 0.3, -out, 18, stage.dust.darkened(0.15))
 			fx.put(ArnFx.RING, at + Vector3(0, 1.0, 0) - out * 0.1 + camera.global_basis.z * 0.3, Vector3.ZERO, 16.0, 0.3, 1.5, Color(1, 0.92, 0.8, 0.75))
 			for i in 7:

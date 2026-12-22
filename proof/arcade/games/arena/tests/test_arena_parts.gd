@@ -24,6 +24,7 @@ func _ladder() -> void:
 			met[n.name] = true
 			levels.append(n.level)
 			words += n.words.size()
+			check(n.variant == (2 if l.at == 3 else 0) and n.night == (l.at == 4), "%s, fight %d: %s" % [hero, l.at + 1, ["own colours", "own colours", "own colours", "a shadow", "at night"][l.at]])
 			check(ArnStage.ids().has(n.stage), "%s, fight %d is on a real stage" % [hero, l.at + 1]) if not ArnStage.ids().has(n.stage) else null
 			l.won()
 		check(met.size() == 5 and met.has("The Snuffer") and met.has("Your own shadow") and not met.has(ArnCast.data(hero).name), "%s meets five different opponents: %s" % [hero, ", ".join(met.keys())])
@@ -139,5 +140,17 @@ func _stages() -> void:
 		check(s.cracked == 0, "and is whole again")
 		s.queue_free()
 		await process_frame
+	for id in ArnStage.ids():                          # the sound of the place: loud enough, never clipped, no click where it loops
+		var air := ArnAir.make(id)
+		var w: AudioStreamWAV = air.stream
+		air.free()
+		var most: int = 0
+		var sum: float = 0.0
+		for i in w.loop_end:
+			var v: int = w.data.decode_s16(i * 2)
+			most = maxi(most, absi(v))
+			sum += float(v) * v
+		var jump: int = absi(w.data.decode_s16(0) - w.data.decode_s16(w.loop_end * 2 - 2))
+		check(most < 32000 and sqrt(sum / w.loop_end) > 500.0 and jump < 9000, "air of %s: loudest %d, mean %d, step at the seam %d" % [id, most, sqrt(sum / w.loop_end), jump])
 	for id in ArnCast.PLAYABLE:
 		check(ArnCast.look(id, 0) != ArnCast.look(id, 1) and ArnCast.look(id, 2).skin.get_luminance() < 0.2, "%s has second colours and a shadow" % id)

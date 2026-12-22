@@ -22,6 +22,7 @@ var high: float = 1.0                 ## where it looks
 var push: float = 0.0                 ## 0..1 nearer after a blow
 var trauma: float = 0.0
 var clock: float = 0.0
+var raised: float = 0.0               ## how high a body is held in a throw, metres: the rules know nothing of that
 
 var _floor: float = 0.0               ## never nearer than this: both bodies must fit
 var _hero := Vector3.ZERO             ## of a special shot
@@ -156,7 +157,7 @@ func _track(sim: FightSim, amount: float) -> void:
 	between.y = 0.0
 	middle += (between - middle) * (1.0 - pow(1.0 - 0.17, amount))
 	angle = lerp_angle(angle, _line(sim), 1.0 - pow(1.0 - TURN, amount))
-	var up: float = maxf(a.y, b.y)
+	var up: float = maxf(maxf(a.y, b.y), raised * 0.8)
 	var wide: float = maxf(absf((a - middle).dot(line)), absf((b - middle).dot(line))) * 2.0 + ROOM
 	var half: float = tan(deg_to_rad(FOV * 0.5))
 	var want: float = clampf(maxf(wide / (2.0 * half * _aspect()), (1.95 + up * 0.72) / (2.0 * half) * 1.08), NEAREST, FARTHEST)
@@ -173,7 +174,7 @@ func _least(sim: FightSim) -> float:
 	var out: float = 0.0
 	for b in sim.fighters:
 		var at := Vector3(b.x, b.y, b.z) / 1000.0 - Vector3(middle.x, 0, middle.z)
-		var top: float = 2.0 + at.y - high
+		var top: float = 2.0 + maxf(at.y, raised * 0.65) - high
 		var lies: bool = b.state in [FightBody.State.LAUNCHED, FightBody.State.DOWN, FightBody.State.HELD]      # then it is as long as it is tall
 		out = maxf(out, at.dot(toward) + maxf((absf(at.dot(line)) + (1.4 if lies else 0.75)) / (half * _aspect()), maxf(top, high - at.y - 0.05) / half * 1.05))
 	return minf(out, FARTHEST + 1.0)

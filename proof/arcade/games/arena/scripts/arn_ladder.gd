@@ -34,9 +34,9 @@ func next() -> Dictionary:
 	var out := {"variant": 0, "night": false, "level": clampi(level + STEP_UP[at], 1, 5)}
 	match at:
 		3:
-			out.merge({"id": hero, "variant": 2, "stage": ArnCast.HOME[hero], "name": "Your own shadow", "words": person().before.shadow})
+			out.merge({"id": hero, "variant": 2, "stage": ArnCast.HOME[hero], "name": "Your own shadow", "words": person().before.shadow}, true)
 		4:
-			out.merge({"id": ArnCast.BOSS, "stage": "temple", "night": true, "name": story().boss, "words": person().before.snuffer})
+			out.merge({"id": ArnCast.BOSS, "stage": "temple", "night": true, "name": story().boss, "words": person().before.snuffer}, true)
 		_:
 			var id: String = person().ladder[at]
 			out.merge({"id": id, "stage": ArnCast.HOME[id], "name": ArnCast.data(id).name, "words": person().before[id]})

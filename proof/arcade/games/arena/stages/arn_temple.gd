@@ -14,6 +14,7 @@ var _chance := RandomNumberGenerator.new()
 
 func build() -> void:
 	id = "temple"
+	crack_height = 0.5
 	title = name_of(id)
 	tune = "fight_1"
 	wet = true

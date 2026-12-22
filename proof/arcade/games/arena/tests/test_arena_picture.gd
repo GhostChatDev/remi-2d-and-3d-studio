@@ -35,6 +35,7 @@ func run() -> void:
 	await _close_call()
 	await _super()
 	await _limbs()
+	await _throw()
 
 
 ## A whole match of two strong computer players: heads and feet of both are in the picture, and it never jumps.
@@ -189,3 +190,26 @@ func _limbs() -> void:
 				lit[id] = true
 				early = early or b.state != FightBody.State.ATTACK or b.t < b.move().startup * 0.4
 	check(lit.size() == 1 and lit.keys()[0].begins_with("foot") and not early, "a kick draws its ribbon with that foot only, in the fast part: %s" % str(lit.keys()))
+
+
+## Held over the head, thrown down: the held one stays in the picture and near the hands, and lies where the rules say.
+func _throw() -> void:
+	await begin("orso", "nima", "foundry")
+	near_by()
+	fight.sim.fighters[0].x = -300
+	fight.sim.fighters[1].x = 300
+	var top: float = 0.0
+	var out: int = 0
+	var apart: float = 0.0
+	for i in 130:
+		fight.tick(FightInput.LP | FightInput.LK if i < 3 else 0, 0)
+		fight.display()
+		if fight.sim.fighters[1].state == FightBody.State.HELD:
+			var hips: Vector3 = fight.actors[1].body.joint("hips")
+			top = maxf(top, hips.y)
+			apart = maxf(apart, hips.distance_to((fight.actors[0].body.joint("hand_l") + fight.actors[0].body.joint("hand_r")) * 0.5))
+			out += int(not fight.camera.sees(hips))
+	check(heard.any(func(e: Dictionary) -> bool: return e.id == "throw") and top > 1.7 and out == 0, "a throw lifts the other one to %.2f m and the camera sees it" % top)
+	check(apart < 0.95, "the hands hold it, never more than %.2f m away" % apart)
+	var b: FightBody = fight.sim.fighters[1]
+	check(b.state == FightBody.State.DOWN and Vector2(fight.actors[1].body.position.x - b.x / 1000.0, fight.actors[1].body.position.z - b.z / 1000.0).length() < 0.05, "then it lies where the rules have it")

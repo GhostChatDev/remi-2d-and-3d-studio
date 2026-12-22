@@ -73,7 +73,7 @@ static func _recolor(out: Dictionary) -> void:
 	for key in CLOTH:
 		if out.has(key) and out[key] != out.get("skin"):
 			var c: Color = out[key]
-			out[key] = Color.from_hsv(fmod(c.h + 0.46, 1.0), minf(c.s * 1.05, 1.0), clampf(c.v * 1.1, 0.14, 1.0))
+			out[key] = Color.from_hsv(fmod(c.h + 0.62, 1.0), minf(c.s * 1.05, 1.0), clampf(c.v * 1.1, 0.14, 1.0))
 	if out.has("wrap") and out["wrap"][2] is Color:
 		out["wrap"][2] = out["glove_color"]
 

@@ -24,6 +24,7 @@ var clock: float = 0.0               ## seconds of the fight; stands still when 
 var sides: Array[Node3D] = []
 var env: Environment
 var sun: DirectionalLight3D
+var crack_height: float = 1.0          ## metres: where the wall is solid behind a back
 var cracked: int = 0
 
 var _materials: Array[ShaderMaterial] = []
