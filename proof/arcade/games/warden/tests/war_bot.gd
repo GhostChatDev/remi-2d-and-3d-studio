@@ -102,7 +102,10 @@ func go(to: Vector3, near: float = 0.8, most: int = 2400, fight_too: bool = true
 	var way: PackedVector3Array = []
 	var n: int = 0
 	var last: Vector3 = at()
+	var top: float = at().y
 	for i in most:
+		if at().y < minf(top, to.y) - 10.0:
+			break                        # fell into the deep: the route must find a new way up
 		if fight_too and _danger() != null:
 			let_go()
 			await fight()

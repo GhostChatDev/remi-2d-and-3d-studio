@@ -108,11 +108,8 @@ func deep() -> bool:
 		return false
 	b.note("ember of noon")
 	return await _again(func() -> bool: return "crown" in g.save.lit, func() -> void:
-		if b.at().y < 15.0:
-			if not await b.go(cave(1.0, -89.5), 0.8):
-				return
-			if not await rise(Vector3(0.0, 0.0, -94.0), 24.6, Vector3(8.0, 23.0, -92.0)):
-				return
+		if not await _up(Vector3(8.0, 23.0, -92.0)):
+			return
 		await b.go(ground(11.6, -92.0), 0.7)
 		await b.rest("crown"))
 
@@ -137,6 +134,13 @@ func _key() -> void:
 	b.lean(Vector3.ZERO)
 	b.tap("war_use")
 	await b.wait(120)
+
+
+## Out of the deep to the Crown, also after a step too far into the shaft.
+func _up(out: Vector3) -> bool:
+	if b.at().y > 15.0:
+		return true
+	return await b.go(cave(1.0, -89.5), 0.8, 4000) and await rise(Vector3(0.0, 0.0, -94.0), 24.6, out)
 
 
 ## Into a column of wind, up to a height, and out of it to a place at the side.
@@ -180,7 +184,7 @@ func crown() -> bool:
 func _over_rift() -> bool:
 	if b.at().z < -108.0:
 		return true
-	if not await b.go(ground(-7.0, -96.4), 0.5):
+	if not await _up(Vector3(-9.0, 23.0, -92.0)) or not await b.go(ground(-7.0, -96.4), 0.5):
 		return false
 	await b.straight(Vector3(-7.0, 23.4, -101.6), 0.4, 200)
 	await b.glide(Vector3(-7.0, 23.4, -109.5), 1.2, 300)
@@ -259,11 +263,8 @@ func _shard_nook() -> void:
 
 ## Under the west edge of the Crown; the wind there brings her back up.
 func _shard_ledge() -> void:
-	if b.at().y < 15.0:
-		if not await b.go(cave(1.0, -89.5), 0.8, 4000):
-			return
-		if not await rise(Vector3(0.0, 0.0, -94.0), 24.6, Vector3(-9.0, 23.0, -90.0)):
-			return
+	if not await _up(Vector3(-9.0, 23.0, -90.0)):
+		return
 	if not await b.go(ground(-34.0, -80.0), 1.0):
 		return
 	await b.glide(Vector3(-42.0, 16.8, -80.0), 1.4)

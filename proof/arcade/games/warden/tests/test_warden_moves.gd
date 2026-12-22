@@ -100,3 +100,36 @@ func run() -> void:
 	await press("war_jump", 3)
 	check(count("jump") == 0, "no jump with a stone in the arms")
 	Input.action_release("war_up")
+	hero.held = null
+	await _hands()
+
+
+## Real events of keyboard and controller, not only actions: both reach the same hero.
+func _hands() -> void:
+	for pad: bool in [false, true]:
+		await clear()
+		for on: bool in [true, false]:
+			if pad:
+				var stick := InputEventJoypadMotion.new()
+				stick.axis = JOY_AXIS_LEFT_Y
+				stick.axis_value = -1.0 if on else 0.0
+				Input.parse_input_event(stick)
+			else:
+				var key := InputEventKey.new()
+				key.physical_keycode = KEY_W
+				key.pressed = on
+				Input.parse_input_event(key)
+			await go(15)
+			if on:
+				check(hero.speed.z < -5.0, "%s: she runs" % ("the stick" if pad else "the W key"))
+		said.clear()
+		var hit: InputEvent = InputEventJoypadButton.new() if pad else InputEventMouseButton.new()
+		hit.set("button_index", JOY_BUTTON_X if pad else MOUSE_BUTTON_LEFT)
+		hit.set("pressed", true)
+		Input.parse_input_event(hit)
+		await go(4)
+		check(hero.st == "attack", "%s: she strikes" % ("button X" if pad else "a click"))
+		hit = hit.duplicate()
+		hit.set("pressed", false)
+		Input.parse_input_event(hit)
+		await go(40)
