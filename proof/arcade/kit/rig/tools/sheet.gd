@@ -1,11 +1,13 @@
 extends SceneTree
 ## Contact sheets, to look at every clip and every look. Needs a screen:
-##   xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --resolution 1600x1000 -s kit/rig/tools/sheet.gd -- <folder> [clips|looks|heads] [clip names or look id=...]
+##   xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy -s kit/rig/tools/sheet.gd -- <folder> [clips|looks|heads] [clip names or look id=...]
 ## clips: one row per clip and side; columns run through the phases. The bright column is the first active step.
+## Every sheet is drawn at its own size, whatever the window is.
 
 const ROW_CLIPS: int = 4
 
 var folder: String = "user://"
+var paper: SubViewport
 var look: String = "ren_hale"
 var world: Node3D
 var cam: Camera3D
@@ -39,8 +41,14 @@ func _run() -> void:
 
 
 func _stage() -> void:
+	paper = SubViewport.new()
+	paper.size = Vector2i(1900, 1900)
+	paper.own_world_3d = true
+	paper.msaa_3d = Viewport.MSAA_4X
+	paper.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(paper)
 	world = Node3D.new()
-	root.add_child(world)
+	paper.add_child(world)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
@@ -56,15 +64,20 @@ func _stage() -> void:
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	world.add_child(cam)
+	cam.far = 60
 	cam.current = true
 
 
 func _shot(path: String) -> void:
+	(await _picture()).save_png(path)
+	print("saved ", path)
+
+
+func _picture() -> Image:
 	for i in 3:
 		await process_frame
 	await RenderingServer.frame_post_draw
-	root.get_viewport().get_texture().get_image().save_png(path)
-	print("saved ", path)
+	return paper.get_texture().get_image()
 
 
 func _label(text: String, at: Vector3, size: float = 0.0016) -> Label3D:
@@ -87,7 +100,6 @@ func _clips(ids: Array, path: String) -> void:
 	var cols: int = 9
 	cam.size = step_y * ids.size() * 2.0
 	cam.position = Vector3(step_x * (cols - 1) / 2.0, -step_y * (ids.size() * 2 - 1) / 2.0 + 1.05, 20)
-	cam.far = 60
 	for r in ids.size():
 		var id: String = ids[r]
 		var k: String = RigClips.kind(id)
@@ -128,36 +140,54 @@ func _clips(ids: Array, path: String) -> void:
 		n.queue_free()
 
 
+## Everybody in rows, so that all fit: "looks" in the stance from the front and at rest from behind, "shapes" in black.
 func _looks(what: String, wanted: Array[String]) -> void:
 	var ids: Array[String] = wanted if not wanted.is_empty() else RigLooks.names()
-	var rows: int = 1 if what != "looks" else 2
-	var step_x: float = 1.35 if what != "heads" else 0.46
+	if what == "heads":
+		await _heads(ids)
+		return
+	var views: int = 2 if what == "looks" else 1
+	var in_row: int = mini(ids.size(), 5)
+	var lines: int = ceili(float(ids.size()) / in_row) * views
+	var step := Vector2(1.45, 2.45)
 	for i in ids.size():
-		for view in (3 if what == "heads" else rows):
+		for view in views:
 			var b: RigBody3 = RigBody3.build(RigLooks.ALL[ids[i]])
 			world.add_child(b)
-			if what == "heads":
-				b.snap("idle", "loop", 0.0)
-				b.position = Vector3((i % 5) * step_x * 3.0 + view * step_x * 0.86, -b.joint("head").y - 3.0 * (i / 5), 0)
-				b.rotation_degrees.y = [180.0, 135.0, 90.0][view]
-			else:
-				b.position = Vector3(i * step_x, -2.3 * view, 0)
-				b.rotation_degrees.y = [150.0, -35.0][view]
-				b.snap("guard_idle" if view == 0 else "idle", "loop", 0.0)
-				if what == "shapes":
-					b.snap("idle", "loop", 0.0)
-					b.material.set_shader_parameter("tint", Color.BLACK)
-					b.material.set_shader_parameter("rim", 0.0)
-				_label(ids[i], Vector3(i * step_x, 2.12 - 2.3 * view, 3), 0.0016)
-	if what == "heads":
-		cam.size = 1.0 if ids.size() > 3 else 0.6
-		cam.position = Vector3(step_x * (1.5 * ids.size() - 0.64), 0.0, 10)
-		if ids.size() == 1:
-			cam.size = 0.45
-	else:
-		cam.size = 2.35 * rows if rows > 1 else 6.0
-		cam.position = Vector3((ids.size() - 1) * step_x / 2.0, 1.05 - 1.15 * (rows - 1), 10)
-	if ids.size() == 1 and what == "looks":
-		cam.size = 2.3
-		cam.position = Vector3(0.0, 1.0, 10)
+			b.position = Vector3(i % in_row * step.x, -(i / in_row * views + view) * step.y, 0)
+			b.rotation_degrees.y = [150.0, -35.0][view]
+			b.snap("guard_idle" if view == 0 and what == "looks" else "idle", "loop", 0.0)
+			if what == "shapes":
+				b.material.set_shader_parameter("tint", Color.BLACK)
+				b.material.set_shader_parameter("rim", 0.0)
+				b.material.set_shader_parameter("shine", 0.0)
+			if view == 0:
+				_label(ids[i], b.position + Vector3(0, 2.22, 3), 0.0016)
+	paper.size = Vector2i(in_row * 380, int(lines * 380 * step.y / step.x))
+	cam.size = lines * step.y
+	cam.position = Vector3((in_row - 1) * step.x / 2.0, 1.12 - (lines - 1) * step.y / 2.0, 20)
 	await _shot("%s/%s.png" % [folder, what])
+
+
+## Faces from three sides, two people in a row. One picture for each, put together, so that no body covers the next head.
+func _heads(ids: Array[String]) -> void:
+	paper.size = Vector2i(900, 380)
+	var all := Image.create_empty(900 * mini(ids.size(), 2), 380 * ceili(ids.size() / 2.0), false, Image.FORMAT_RGBA8)
+	cam.size = 0.50
+	cam.position = Vector3(0.40, 0, 20)
+	for i in ids.size():
+		var made: Array[Node] = [_label(ids[i], Vector3(0.40, 0.23, 5), 0.0004)]
+		for view in 3:
+			var b: RigBody3 = RigBody3.build(RigLooks.ALL[ids[i]])
+			world.add_child(b)
+			b.snap("idle", "loop", 0.0)
+			b.position = Vector3(view * 0.40, -b.joint("head").y, -2.0 * view)
+			b.rotation_degrees.y = [180.0, 135.0, 90.0][view]
+			made.append(b)
+		var one: Image = await _picture()
+		one.convert(Image.FORMAT_RGBA8)
+		all.blit_rect(one, Rect2i(0, 0, 900, 380), Vector2i(i % 2 * 900, i / 2 * 380))
+		for n: Node in made:
+			n.free()
+	all.save_png("%s/heads.png" % folder)
+	print("saved %s/heads.png" % folder)

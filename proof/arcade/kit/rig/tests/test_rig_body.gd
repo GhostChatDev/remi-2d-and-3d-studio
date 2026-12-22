@@ -51,6 +51,8 @@ func _looks() -> void:
 				if d < closest[0]:
 					closest = [d, a + " and " + b]
 	check(closest[0] > 0.6, "as black shapes the closest pair still differs by %.2f m over 40 lines (%s)" % [closest[0], closest[1]])
+	var ren: Dictionary = RigLooks.ALL["ren_hale"]
+	check(not ren.has("hat") and ren.get("shoes", "") != "bare" and (ren["legs_color"] as Color).get_luminance() < 0.35, "the main fighter is his own man: no brow band, dark trousers, boots")
 	var other: Dictionary = RigLooks.recolored("ren_hale")
 	check(other["top_color"] != RigLooks.ALL["ren_hale"]["top_color"] and other["height"] == RigLooks.ALL["ren_hale"]["height"], "a second colour keeps the body")
 

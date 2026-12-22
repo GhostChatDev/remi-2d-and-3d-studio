@@ -13,13 +13,13 @@ static func _c(hex: String) -> Color:
 
 
 static var ALL: Dictionary = {
-	# the all-round fighter: open teal jacket, wrapped arms, wide trousers, long belt ends
+	# the all-round fighter: open teal jacket over dark wide trousers, copper hair, one long ochre sash end, wrapped arms, boots
 	"ren_hale": {"name": "Ren Hale", "height": 1.80, "bulk": 1.10, "shoulders": 1.04, "hands": 1.06, "skin": _c("d9a07c"),
-		"hair": "swept", "hair_color": _c("2b1d17"), "stubble": 0.35, "eye_color": _c("3b5a48"), "hat": "band", "mask_trim": _c("c8452f"),
+		"hair": "swept", "hair_color": _c("9a4a24"), "brow_color": _c("6b3219"), "eye_color": _c("3b5a48"),
 		"top": "jacket", "top_color": _c("1f6f78"), "top_trim": _c("e8dcc0"), "vee": 0.34, "loose": 0.012, "sleeve": 0.12, "sleeve_loose": 0.026, "cuff": 0.004,
-		"wrap": [0.30, 0.555, _c("e6dcc4"), 0.004], "glove_color": _c("e6dcc4"), "finger_color": _c("d9a07c"),
-		"legs_color": _c("e2d8c2"), "trouser": 0.70, "trouser_loose": 0.050, "trouser_cuff": 0.003, "trouser_folds": 0.007, "shoes": "bare",
-		"belt_color": _c("c8452f"), "belt_ends": 0.46},
+		"wrap": [0.30, 0.555, _c("d9a441"), 0.004], "glove_color": _c("d9a441"), "finger_color": _c("d9a07c"),
+		"legs_color": _c("2b2f3d"), "trouser": 0.66, "trouser_loose": 0.046, "trouser_cuff": 0.003, "trouser_folds": 0.007, "boot": 0.16, "boot_loose": 0.010, "shoe_color": _c("5a3a28"), "shoe_trim": _c("d9a441"),
+		"belt_color": _c("d9a441"), "belt_high": 0.030, "belt_ends": 0.46},
 	# the wrestler: very wide, bald, great beard, bare chest with one strap
 	"bruno_kaz": {"name": "Bruno Kaz", "height": 1.94, "legs": 0.95, "bulk": 1.55, "limb": 1.38, "shoulders": 1.28, "hips": 1.18, "waist": 1.30, "belly": 0.55, "neck_wide": 1.45, "arms": 1.03, "hands": 1.28, "head": 1.04,
 		"skin": _c("b9805c"), "hair": "none", "beard": 0.13, "beard_color": _c("7a3a1c"), "brow_color": _c("5c2c16"), "brow": 1.5, "brow_tilt": 0.25, "jaw": 1.18, "nose": 1.25,
