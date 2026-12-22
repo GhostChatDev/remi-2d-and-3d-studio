@@ -1,21 +1,9 @@
 class_name GameHero
 extends ActHero
 ## The hero: moves and fights by GameData (rules in kit/action), here with its sounds. The picture is GameHeroLook.
-## look_moves(), look_play(), look_points() and look_body() are for the film tool and the motion viewer.
+## Everything that begins with look_ is for the film tools: they play a move by its name and ask where blade, hand and feet are.
 
 const TURN_STEPS: int = 6
-## move -> [[steps, buttons], ...] for look_play. Below: the same for the blows in "specials" of GameData.HERO, by their button.
-const SHOWN: Dictionary = {
-	"idle": [[60, 0]], "run": [[60, ActInput.RIGHT]], "turn": [[20, ActInput.RIGHT], [20, ActInput.LEFT]], "jump": [[14, 0], [40, ActInput.JUMP]], "run_jump": [[16, ActInput.RIGHT], [44, ActInput.RIGHT | ActInput.JUMP]],
-	"dash": [[8, 0], [30, ActInput.DASH]], "combo": [[8, 0], [2, ActInput.ATTACK], [12, 0], [2, ActInput.ATTACK], [12, 0], [2, ActInput.ATTACK], [40, 0]],
-	"air": [[4, 0], [16, ActInput.JUMP], [2, ActInput.JUMP | ActInput.ATTACK], [10, 0], [2, ActInput.ATTACK], [30, 0]],
-}
-const SPECIAL: Dictionary = {
-	"up": [[8, 0], [3, ActInput.UP | ActInput.ATTACK], [49, 0]], "crouch": [[8, 0], [3, ActInput.DOWN | ActInput.ATTACK], [49, 0]],
-	"dash": [[8, 0], [6, ActInput.DASH], [3, ActInput.ATTACK], [43, 0]],
-	"air_up": [[4, 0], [14, ActInput.JUMP], [3, ActInput.JUMP | ActInput.UP | ActInput.ATTACK], [39, 0]], "air_down": [[4, 0], [14, ActInput.JUMP], [3, ActInput.JUMP | ActInput.DOWN | ActInput.ATTACK], [39, 0]],
-}
-
 var look: GameHeroLook
 var turn_t: int = 0              # steps left of the skid after turning around at speed
 var _way: int = 1
@@ -74,24 +62,61 @@ func state() -> Dictionary:
 	return super().merged({"turn": float(turn_t) / TURN_STEPS, "speed": vel, "carry": carry, "floor": on_floor, "stride": stride()}, true)
 
 
+# ---- For the film tools (tools/film.gd): moves that play by their names. The game itself needs nothing below this line.
+
+## What the film tools can play besides the blows of GameData: move -> [[steps, buttons], ...].
+const SHOWN: Dictionary = {
+	"idle": [[60, 0]], "run": [[60, ActInput.RIGHT]], "turn": [[20, ActInput.RIGHT], [20, ActInput.LEFT]], "jump": [[14, 0], [40, ActInput.JUMP]], "run_jump": [[16, ActInput.RIGHT], [44, ActInput.RIGHT | ActInput.JUMP]],
+	"dash": [[8, 0], [30, ActInput.DASH]],
+}
+## The buttons of the blows in "specials" of GameData.HERO.
+const SPECIAL: Dictionary = {
+	"up": [[8, 0], [3, ActInput.UP | ActInput.ATTACK]], "crouch": [[8, 0], [3, ActInput.DOWN | ActInput.ATTACK]], "dash": [[8, 0], [6, ActInput.DASH], [3, ActInput.ATTACK]],
+	"air_up": [[4, 0], [14, ActInput.JUMP], [3, ActInput.JUMP | ActInput.UP | ActInput.ATTACK]], "air_down": [[4, 0], [14, ActInput.JUMP], [3, ActInput.JUMP | ActInput.DOWN | ActInput.ATTACK]],
+}
+
+var _to_press: Array = []        # by look_play: [[steps, buttons], ...]
+var _last_blow: int = -1         # by look_play: it cuts until this blow of the chain has begun
+
+
+## "combo" is the whole chain, "air" the whole chain in the air; every blow also has its own name.
 func look_moves() -> Array[String]:
 	var out: Array[String] = []
-	out.assign(SHOWN.keys() + feel.specials.values())
+	for move: String in SHOWN.keys() + ["combo", "air"] + feel.chain + feel.air_chain + feel.specials.values():
+		if not move in out:
+			out.append(move)
 	return out
 
 
-## Presses the buttons of that move by itself, from now on.
+## Presses the buttons of that move by itself, from now on. A blow plays alone, whatever its place in the chain.
 func look_play(move: String) -> void:
-	var plan: Array = SHOWN[move] if move in SHOWN else SPECIAL[feel.specials.find_key(move)]
-	var at := [0]
-	control = func() -> int:
-		var left: int = at[0]
-		at[0] += 1
-		for part: Array in plan:
-			if left < part[0]:
-				return part[1]
-			left -= part[0]
+	var up := move == "air" or (move in feel.air_chain and not move in feel.chain)
+	var chain := feel.air_chain if up else feel.chain
+	var special: Variant = null if move in chain else feel.specials.find_key(move)
+	_to_press = (SPECIAL[special] if special != null else SHOWN.get(move, [[4, 0], [16, ActInput.JUMP]] if up else [[8, 0]])).duplicate(true)
+	_last_blow = -1
+	if special == null and not move in SHOWN:
+		chain_i = maxi(chain.find(move), 0)
+		chain_left = 60
+		_last_blow = chain_i if move in chain else chain.size() - 1
+	control = _pressed.bind(up)
+
+
+func _pressed(up: bool) -> int:
+	while not _to_press.is_empty():
+		_to_press[0][0] -= 1
+		if _to_press[0][0] >= 0:
+			return _to_press[0][1]
+		_to_press.pop_front()
+	if chain_i > _last_blow or up == on_floor:
+		_last_blow = -1
 		return 0
+	return ActInput.ATTACK if steps % 6 < 2 else 0
+
+
+## The film goes on: buttons are still to come, or the hero is not back on its feet.
+func look_busy() -> bool:
+	return not _to_press.is_empty() or _last_blow >= 0 or st != "stand" or land_t > 0
 
 
 func look_points() -> Dictionary:

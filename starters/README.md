@@ -11,10 +11,10 @@
 | `AGENTS.md` | at most 3,000 characters: commands, what to change where, which sections to read for the next jobs, rules |
 | `game/data.gd` | every number, colour, word and the room, in one place |
 | `tests/test_play.gd`, `tests/test_rules.gd` | a bot reaches the goal with the buttons of a player; the rules hold however the numbers change |
-| `tools/film.gd` | pictures of moves for whoever can't play |
+| `tools/look_stage.gd`, `tools/film.gd` | the place where moves are filmed, with a foe in reach; pictures for whoever can't play |
 
 Blanks in text files: `{{title}}` the name as typed, `{{name}}` the same for inside quotes, `{{id}}` only a-z and 0-9, `{{studio}}` the way from the game to this repo.
 
 Keep it small. Somebody who has never seen it must be able to change the hero, the foe and the room at once.
 
-**Working on a starter:** it has no `project.godot` that runs here, because its kits are missing. Make a game (`new side-action /tmp/try "Try"`), change it there, copy `game/`, `tests/` and `tools/film.gd` back, then run the test above.
+**Working on a starter:** it has no `project.godot` that runs here, because its kits are missing. Make a game (`new side-action /tmp/try "Try"`), change it there, copy `game/`, `tests/` and `tools/film.gd` back, then run the test above. That test also changes what people change first (`WISHES` in `proof/arcade/tests/test_starters.gd`: a longer chain, a higher jump) and wants everything green: a rule may ask for good feel, never for the numbers we began with.

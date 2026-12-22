@@ -1,6 +1,16 @@
 extends TestKit
 ## Every starter of the studio: one command makes a whole game of it in a temporary folder, its own tests play that game, and it is ready to be exported.
 
+## What people ask for first, in the lines that say so: [file, what stands there, what comes instead]. The tests of a new game must stay green with all of it.
+const WISHES: Dictionary = {
+	"side-action": [
+		["game/data.gd", '"chain": ["cut", "back_cut", "lift"]', '"chain": ["cut", "back_cut", "stab", "lift"]'],
+		["game/data.gd", '	{"name": "lift",', '	{"name": "stab", "startup": 5, "active": 3, "recovery": 14, "box": Rect2i(2, -26, 44, 12), "damage": 2, "strength": 2, "freeze": 5, "knock": 1.9, "stun": 24, "lunge": 1.5, "cancel": {"next": 11}, "cancel_hit": {"next": 9}},\n	{"name": "lift",'],
+		["game/data.gd", '"jump_height": 52.0', '"jump_height": 60.0'],
+	],
+}
+
+
 func run() -> void:
 	var home := ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
 	var box := DirAccess.create_temp("starters_test")
@@ -19,6 +29,7 @@ func run() -> void:
 			check(FileAccess.file_exists(game.path_join(file)), "%s: %s" % [kind, file])
 		check(FileAccess.get_file_as_string(game.path_join("AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % kind)
 		_settings(kind, game)
+		_wishes(kind, game)
 
 
 func _settings(kind: String, game: String) -> void:
@@ -37,3 +48,17 @@ func _settings(kind: String, game: String) -> void:
 			check("*.json" in inside and "*.txt" in inside and "tests/*" in outside and "tools/*" in outside, "%s: %s takes data files along and leaves tests and tools at home" % [kind, names[-1]])
 	check(names == ["Web", "Windows", "macOS", "Linux"], "%s: web, Windows, macOS, Linux" % kind)
 	check(presets.get_value("preset.2.options", "application/bundle_identifier") == "com.example.mosslantern", "%s: a bundle name of its own" % kind)
+
+
+func _wishes(kind: String, game: String) -> void:
+	for wish: Array in WISHES.get(kind, []):
+		var text := FileAccess.get_file_as_string(game.path_join(wish[0]))
+		check(text.count(wish[1]) == 1, "%s: '%s' stands once in %s" % [kind, wish[1], wish[0]])
+		var file := FileAccess.open(game.path_join(wish[0]), FileAccess.WRITE)
+		file.store_string(text.replace(wish[1], wish[2]))
+		file.close()
+	var out: Array = []
+	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", game, "-s", "tools/studio.gd", "--", "check", "test_rules", "test_play"], out, true)
+	if code != 0:
+		print(out[0])
+	check(code == 0 and "CHECK: PASS" in out[0], "%s: still green with a chain of four and a higher jump" % kind)

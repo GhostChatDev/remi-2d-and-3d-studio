@@ -63,7 +63,7 @@ const ROOM: Array[String] = [
 	"##########################################",
 	"##########################################",
 ]
-const WAY_NEEDS: Array[String] = ["dash", "cut", "back_cut", "lift"]      # states and moves the way must ask for; the bot test checks it
+const WAY_NEEDS: Array[String] = ["dash", "wall", "attack"]      # what the way must ask for (states or blows of the hero); the bot test checks it
 const SIGNS: Dictionary = {"a": "ARROWS", "b": "Z JUMP", "c": "X X X CUT", "d": "C DASH", "e": "JUMP OFF WALLS"}
 
 ## Own sounds, written like those in kit/sound/snd_fx.gd. All others come from there by name.

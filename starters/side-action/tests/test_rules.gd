@@ -15,8 +15,8 @@ func run() -> void:
 	root.add_child(game)
 	await _again()
 	await _legs()
-	await _blows()
 	await _foe()
+	await _blows()
 	await _look()
 	await _pause()
 	DirAccess.remove_absolute(GameMain.settings_file)
@@ -69,31 +69,43 @@ func _legs() -> void:
 	check(hero.look.ghosts.size() > 1, "and leaves pictures behind")
 
 
-## The whole chain on one foe that only stands there.
-func _blows() -> void:
-	await _again()
-	var foe := room.foes[0]
-	foe.place(hero.position + Vector2(24, 0))
-	foe.rest_left = 999
-	foe.hp = 999
-	hero.facing = 1
-	var names: Array[String] = []
-	hero.connected_hit.connect(func(move: String, _r: String) -> void: names.append(move))
+## A new game on the stage of the films: a foe of straw stands in reach. Then that move plays by itself.
+func _film(move: String) -> void:
+	game.free()
+	game = load("res://tools/look_stage.gd").new()
+	game.look_for(move)
+	root.add_child(game)
+	room = game.room
+	hero = room.hero
+	await frames(20)
 	SndBox.forget_counts()
-	var stops: Array[int] = []
+
+
+## The whole chain, however long it is and whatever the blows are called.
+func _blows() -> void:
+	await _film("combo")
+	var foe: GameFoe = game.straw
+	var chain := hero.feel.chain
+	var began: Array[String] = []
+	var stops: Dictionary = {}            # blow -> steps the world stood still
+	hero.attacked.connect(func(move: String) -> void: began.append(move))
+	hero.connected_hit.connect(func(move: String, _r: String) -> void: stops[move] = stops.get(move, -1))
+	hero.look_play("combo")
 	var highest := 0.0
-	for i in 110:
-		held = ActInput.ATTACK if i % 6 < 2 and names.size() < 3 else 0
-		var before := names.size()
+	var i := 0
+	while i < 40 or (hero.look_busy() and i < 100 * chain.size()):
+		i += 1
 		await physics_frame
 		highest = maxf(highest, hero.position.y - foe.position.y)
-		if names.size() > before:
-			stops.append(ActStep.left())
-			check(ActJuice.current.trauma > 0.0 and ActJuice.current.sparks.size() > 3 and foe.state().flash, "%s: shake, sparks, a white foe in the same step" % names[-1])
-	check(names == Array(GameData.HERO.chain, TYPE_STRING, "", null), "the chain hits in its order: %s" % [names])
-	check(stops.size() == 3 and stops[0] >= 2 and stops[2] > stops[0], "the world stops with every hit, longest with the last: %s" % [stops])
-	check(highest > 30.0, "the last one throws the foe up: %.0f px" % highest)
-	check(SndBox.count("whoosh") == 3 and SndBox.count("slash") == 3, "each blow has its swing and its hit")
+		if stops.values().has(-1):
+			stops[began[-1]] = ActStep.left()
+			check(ActJuice.current.trauma > 0.0 and ActJuice.current.sparks.size() > 3 and foe.state().flash, "%s: shake, sparks, a white foe in the same step" % began[-1])
+	check(began == chain, "the chain comes in its order: %s" % [began])
+	check(chain.all(func(move: String) -> bool: return move in stops), "every blow of the chain hits: %s (does one miss? More lunge for it, or less knock for the one before)" % [stops.keys()])
+	check(stops.values().min() >= 2 and stops.get(chain[-1], 0) == stops.values().max(), "the world stops with every hit, longest with the last: %s (is the last not the heaviest? Then change the order of the chain, or the blow)" % [stops])
+	var up: float = hero.feel.attacks[chain[-1]].launch
+	check(highest >= up * up, "the last one throws the foe as high as its number says: launch %.1f, %.0f px" % [up, highest])
+	check(SndBox.count("whoosh") == chain.size() and SndBox.count("slash") >= chain.size(), "each blow has its swing and its hit")
 
 
 func _foe() -> void:
@@ -115,26 +127,31 @@ func _foe() -> void:
 	check(not is_instance_valid(foe) and room.foes_left() == room.foes.size() - 1, "a beaten foe is gone")
 
 
-## What the motion viewer and the film tool ask for.
+## Every blow plays by its name, alone, to be filmed, and the blade stays above the ground.
 func _look() -> void:
-	await _again()
 	check(hero.is_in_group("look") and hero.look_body() is CanvasItem and hero.look_moves().size() >= 8, "the hero can be filmed")
-	var still: Dictionary = hero.look_points()
-	hero.look_play("combo")
-	var far := 0.0
-	var deepest := -99.0
-	for i in 60:
-		await physics_frame
-		deepest = maxf(deepest, hero.look_points().tip.y - hero.position.y)
-		far = maxf(far, hero.look_points().tip.distance_to(hero.look_points().hand))
-	check(hero.look_points().has("feet") and far > 15.0 and hero.position.x > still.feet.x, "its blade, hand and feet have places in the world, and a move plays by itself")
-	for special: String in GameHero.SPECIAL.keys().filter(func(key: String) -> bool: return hero.feel.specials.has(key)).map(func(key: String) -> String: return hero.feel.specials[key]):
-		var seen := [false]
-		hero.look_play(special)
-		hero.attacked.connect(func(move: String) -> void: seen[0] = seen[0] or move == special)
-		await frames(70)
-		check(special in hero.look_moves() and seen[0], "'%s' plays by itself too, to be filmed" % special)
-	check(deepest < 1.5, "the blade never goes into the ground: %.1f px" % deepest)
+	check(hero.look_points().has("feet") and hero.look_points().has("tip") and hero.look_points().has("hand"), "its blade, hand and feet have places in the world")
+	var feel := hero.feel
+	for move: String in feel.chain + feel.air_chain + feel.specials.values():
+		await _film(move)
+		var began: Array[String] = []
+		var hits: Array[String] = []
+		hero.attacked.connect(func(id: String) -> void: began.append(id))
+		hero.connected_hit.connect(func(id: String, _r: String) -> void: hits.append(id))
+		hero.look_play(move)
+		var deepest := -99.0
+		var i := 0
+		while i < 40 or (hero.look_busy() and i < 600):
+			i += 1
+			await physics_frame
+			if hero.on_floor:
+				deepest = maxf(deepest, hero.look_points().tip.y - hero.position.y)
+		check(move in hero.look_moves() and began == ([move] as Array[String]), "'%s' plays by its name: %s" % [move, began])
+		check(deepest < 1.5, "'%s': the blade never goes into the ground: %.1f px" % [move, deepest])
+		check(move in hits or move in feel.specials.values(), "'%s' hits the foe of the film (tools/look_stage.gd says where it stands)" % move)
+	game.free()
+	game = load("res://game/main.tscn").instantiate()
+	root.add_child(game)
 
 
 func _pause() -> void:

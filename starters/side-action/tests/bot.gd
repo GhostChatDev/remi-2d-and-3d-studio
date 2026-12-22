@@ -47,14 +47,18 @@ func think() -> int:
 	return bits | (ActInput.JUMP if _jumped < 24 and (_jumped < 2 or hero.vel.y < 0.0) else 0)
 
 
+## The foe to fight now. Below an edge it first climbs up, whoever stands there.
 func _foe_near() -> GameFoe:
+	var me := room.hero
 	for f: Variant in room.foes:
-		if is_instance_valid(f) and f.st != "dead" and absf(f.position.x - room.hero.position.x) < 60.0 and absf(f.position.y - room.hero.position.y) < 70.0 and (f.st == "fly" or absf(f.position.y - room.hero.position.y) < 24.0):
-			return f
+		if is_instance_valid(f) and f.st != "dead":
+			var way: Vector2 = f.position - me.position
+			if absf(way.x) < 60.0 and absf(way.y) < (70.0 if f.st == "fly" else 24.0) and (me.on_floor or way.y > -4.0 or f.st == "fly"):
+				return f
 	return null
 
 
-## Close in, three cuts; the third throws it up, then after it. Steps back in time when it warns and no cut is on its way.
+## Close in and cut; when a cut throws it up, then after it. Steps back in time when it warns and no cut is on its way.
 func _fight(hero: GameHero, foe: GameFoe) -> int:
 	var dx := foe.position.x - hero.position.x
 	var side := ActInput.RIGHT if dx > 0.0 else ActInput.LEFT

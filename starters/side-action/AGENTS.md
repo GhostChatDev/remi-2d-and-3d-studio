@@ -21,7 +21,7 @@ A Godot 4.7 game seen from the side: run, jump, dash, a blade. It began as the s
 | Walls behind, light, goal | `game/room.gd` |
 | Title, health, menus | `game/hud.gd`, `game/main.gd` |
 
-New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`, a sound in `HIT_SOUNDS`, three poses in `BLOWS`. Then film it by its name.
+New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`, a sound in `HIT_SOUNDS`, three poses in `BLOWS`. Then film it by its name: a foe stands in reach, so you see the contact too (`tools/look_stage.gd`). `combo` and `air` are the whole chains.
 New room: draw `ROOM` with signs; the digits 1, 2, 3 ... are the way of the test bot, so move them too.
 
 ## Next jobs: read only these sections

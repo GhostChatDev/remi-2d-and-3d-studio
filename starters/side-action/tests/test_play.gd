@@ -23,8 +23,8 @@ func run() -> void:
 		if game.mode != GameMain.Mode.PLAY:
 			break
 	print("the bot: %.1f s, health %d of %d, was at %s on the way to %s, did %s" % [bot.steps / 60.0, game.room.hero.hp, game.room.hero.feel.max_hp, game.room.hero.position, bot.marks[0], bot.seen.keys()])
-	check(game.mode == GameMain.Mode.WON, "the bot reaches the goal within a minute")
-	check(game.room.hero.hp > 0 and bot.steps > 60 * 5, "alive, and the way is longer than 5 s")
+	check(game.room.hero.hp > 0, "the bot lives (if not: the foes are too strong for a plain player. A longer warn, less damage, or more max_hp for the hero)")
+	check(game.mode == GameMain.Mode.WON and bot.steps > 60 * 5, "it reaches the goal within a minute, and not at once")
 	check(game.room.foes_left() < game.room.foes.size(), "a foe fell on the way")
 	for what in GameData.WAY_NEEDS:
 		check(bot.seen.has(what), "the way needs '%s' (if it no longer shall: take that out of WAY_NEEDS in game/data.gd)" % what)
