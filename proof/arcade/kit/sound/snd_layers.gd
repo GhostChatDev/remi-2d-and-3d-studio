@@ -53,10 +53,20 @@ const TABLE: Dictionary = {
 	"foe_step": "thud_1",
 	"foe_warn": "warn | grind",
 	"foe_swing": "air_3 | {blade}",
+	"foe_swing_charge": "rush | scrape -2 @3",
+	"foe_swing_leap": "push x0.8 @2 | cloth_big",
+	"foe_swing_aimed": "puff +3 @2 | push +2 x1.3 @2",       # a shot is no blade
+	"foe_swing_fan": "puff +3 @2 | push +2 x1.3 @2",
+	"foe_swing_ring": "puff +3 @2 | push +2 x1.1 @2",
+	"foe_swing_spiral": "puff +3 @2 | push +2 x1.1 @2",
+	"foe_swing_lob": "puff +3 x0.8 @2 | push +2 @2",
 	"foe_hurt": "",                              # the blow that hurts it is heard already
 	"foe_bounce": "thud_2 | on_{material}_1",
+	"foe_land_1": "thud_1 | foot_{ground}",
+	"foe_land_2": "thud_2 | foot_{ground} +2",
 	"foe_land": "thud_3 | on_{material}_1 -4",
-	"foe_die": "rubble | body_4 -4 | on_{material}_2",
+	"foe_die": "on_{material}_2 +3 | on_{material}_2 x0.8 @6 | body_4 -4 | tail_3",
+	"foe_die_stone": "rubble | body_4 -4 | on_stone_2",
 }
 const GROUNDS: Array[String] = ["stone", "wood", "metal", "wet", "earth", "grass", "sand", "snow", "water"]       # each has a part "foot_..."
 const SOFT: Array[String] = ["earth", "grass", "sand", "snow", "water"]
@@ -82,7 +92,7 @@ static var _words: Dictionary = {}           # "foot_%s grass" -> the word that 
 static var _last: Dictionary = {}            # part -> brother it sounded with
 
 var _voices: Dictionary = {}                 # event -> [{player, weight, step, end}]
-var _waiting: Array[Dictionary] = []         # layers still to come: {start (step, with a fraction), actor, voice, ...}
+var _waiting: Array[Dictionary] = []         # layers still to come: {start (step, with a fraction), blade (whose, or 0), voice, ...}
 var _wound: Dictionary = {}                  # actor id -> {move, step, laid} of the blow it winds up for
 var _ahead: Dictionary = {}                  # move -> steps from its beginning to its first step that hits, as seen
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()    # for the ear only, never for rules
@@ -206,7 +216,7 @@ func _hear(actor: Node, what: String, how: Dictionary, style: Dictionary) -> voi
 	var at: Variant = how.get("at", actor.global_position if actor is Node2D or actor is Node3D else null)
 	how = how.merged({"material": made_of(how.other if what == "hit" and is_instance_valid(how.get("other")) else actor)})
 	if what in ["wind", "warn", "hurt", "die"]:
-		_waiting = _waiting.filter(func(w: Dictionary) -> bool: return w.actor != id)       # the blow before is over
+		_waiting = _waiting.filter(func(w: Dictionary) -> bool: return w.blade != id)       # the blow before is over
 		_wound.erase(id)
 	if what == "swing":
 		var w: Dictionary = _wound.get(id, {})
@@ -220,7 +230,7 @@ func _hear(actor: Node, what: String, how: Dictionary, style: Dictionary) -> voi
 	if what == "wind" or what == "warn":
 		var w := {"key": "%s %s" % [actor.get_script(), move], "step": now, "laid": false}
 		var plan: Variant = actor.get("attack")
-		var need: int = _ahead.get(w.key, how.get("startup", plan.startup if what == "wind" and plan is Resource and "startup" in plan else -1))
+		var need: int = how.get("startup", plan.startup if what == "wind" and plan is Resource and "startup" in plan else _ahead.get(w.key, -1))
 		_wound[id] = w
 		if need >= 0:
 			w.laid = true
@@ -235,7 +245,7 @@ func _lay(event: String, how: Dictionary, at: Variant, touch: int, actor: Node, 
 		return
 	var now := Engine.get_physics_frames()
 	var weight: int = how.get("weight", 2)
-	var voice := _voice(event, weight, now)
+	var voice := _voice(("foe_" if style.get("as", "") == "foe" else "") + event, weight, touch)
 	var note := {"event": event, "line": words, "step": now, "touch": touch, "db": style.get("db", 0.0) + voice.get("db", 0.0), "heard": not voice.is_empty(), "parts": []}
 	history.append(note)
 	if history.size() > keep:
@@ -261,7 +271,7 @@ func _lay(event: String, how: Dictionary, at: Variant, touch: int, actor: Node, 
 			start -= BEFORE + SndParts.ALL.get(l.part, {}).get("peak", 0.0) * 60.0 / pitch
 		var one := {"part": l.part, "brother": brother, "start": start, "pitch": pitch, "db": l.db + note.db + _level(l.part, brother) + _rng.randf_range(-LOUD, LOUD)}
 		note.parts.append(one)
-		one.merge({"stream": streams[brother], "voice": voice, "actor": actor.get_instance_id() if actor != null else 0})
+		one.merge({"stream": streams[brother], "voice": voice, "blade": actor.get_instance_id() if actor != null and event == "swing" else 0})
 		voice.end = maxf(voice.end, start + streams[brother].get_length() / one.pitch * 60.0)
 		_waiting.append(one)
 	_physics_process(0.0)
@@ -276,6 +286,8 @@ func _physics_process(_delta: float) -> void:
 	for w in _waiting.filter(func(w: Dictionary) -> bool: return ceilf(w.start) <= now):
 		_waiting.erase(w)
 		w.skip = (now - w.start) / 60.0
+		if w.blade != 0 and not is_instance_id_valid(w.blade):
+			continue                             # who is gone does not strike any more
 		if not SndBox.silent() and w.skip < w.stream.get_length():
 			if w.voice.player == null:
 				w.voice.player = _player(w.voice.at)
@@ -287,15 +299,18 @@ func _physics_process(_delta: float) -> void:
 				v.player.stop()
 
 
-## A place for a new sound: a free one, or the one of the weakest and oldest. {} = a stronger one keeps it.
-func _voice(event: String, weight: int, now: int) -> Dictionary:
+## A place for a new sound: a free one, or the one of the weakest and oldest. {} = a stronger one keeps it. Foes have places of their own,
+## and a blade that is still to come only competes with those of its own moment.
+func _voice(event: String, weight: int, touch: int) -> Dictionary:
 	var list: Array = _voices.get_or_add(event, [])
-	var under: bool = list.any(func(v: Dictionary) -> bool: return now - v.step < 2 or (v.weight > weight and now - v.step < STRONG))
-	var voice := {"weight": weight, "step": now, "end": float(now + 1), "db": UNDER if under else 0.0, "player": null}
-	if list.size() >= MOST.get(event, 1):
+	var now := Engine.get_physics_frames()
+	var near := list.filter(func(v: Dictionary) -> bool: return absi(v.step - touch) < 30 or maxi(v.step, touch) <= now)
+	var under: bool = near.any(func(v: Dictionary) -> bool: return absi(touch - v.step) < 2 or (v.weight > weight and absi(touch - v.step) < STRONG))
+	var voice := {"weight": weight, "step": touch, "end": float(touch + 1), "db": UNDER if under else 0.0, "player": null}
+	if near.size() >= MOST.get(event.trim_prefix("foe_"), 1):
 		var out: Dictionary = {}
-		for v: Dictionary in list:
-			if (v.weight <= weight or now - v.step >= STRONG) and (out.is_empty() or v.weight < out.weight):
+		for v: Dictionary in near:
+			if (v.weight <= weight or touch - v.step >= STRONG) and (out.is_empty() or v.weight < out.weight):
 				out = v
 		if out.is_empty():
 			return {}
@@ -309,7 +324,7 @@ func _voice(event: String, weight: int, now: int) -> Dictionary:
 
 ## A blow has the air for itself: the blade that brought it grows quiet, and the last blow of a combo also quietens the ones before.
 func _make_room(voice: Dictionary, weight: int) -> void:
-	for v: Dictionary in _voices.get("swing", []) + (_voices.get("hit", []) if weight == 4 else []):
+	for v: Dictionary in _voices.get("swing", []) + _voices.get("foe_swing", []) + (_voices.get("hit", []) if weight == 4 else []):
 		if not is_same(v, voice) and v.player != null:
 			v.player.volume_db = -10.0
 

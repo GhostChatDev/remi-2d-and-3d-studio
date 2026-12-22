@@ -34,6 +34,7 @@ func run() -> void:
 	await _never_twice()
 	await _blade()
 	await _crowd()
+	await _side_by_side()
 	await _really()
 
 
@@ -43,6 +44,7 @@ func _lines() -> void:
 	check(SndLayers.line("hit", {"weight": 3, "material": "cloth"}) == SndLayers.TABLE.hit_cloth_3 and SndLayers.line("hit", {"weight": 3, "result": "block"}) == SndLayers.TABLE.hit_block, "soft things and a raised guard have their own")
 	check(SndLayers.line("jump", {"kind": "air"}, {"jump": "puff"}) == "puff", "a line of the style comes before the table")
 	check(SndLayers.line("die", {}, {"as": "foe"}) != SndLayers.line("die", {}) and SndLayers.line("hurt", {"weight": 2}, {"as": "foe"}) == "", "a foe has its own lines")
+	check(not SndLayers.line("swing", {"type": "fan"}, {"as": "foe"}).contains("air") and not SndLayers.line("die", {"material": "cloth"}, {"as": "foe"}).contains("rubble"), "a shot is no blade, and a foe of cloth does not fall to stones")
 	check(SndLayers.layers("crack_2 -3 x0.9 @2 |  -4 | body_2") == [{"part": "crack_2", "db": -3.0, "pitch": 0.9, "late": 2.0}, {"part": "body_2", "db": 0.0, "pitch": 1.0, "late": 0.0}],
 		"a line is read; a blank filled with nothing falls out")
 
@@ -201,14 +203,24 @@ func _blade() -> void:
 	for weight: int in [1, 2, 3, 4]:
 		for startup: int in [4, 9, 16]:
 			hero.attack.startup = startup
-			var touch := await _blow(hero, "m%d_%d" % [weight, startup], weight, startup)
-			near(_loudest(SndEar.mix(_last("swing"))) * 60.0, -2.0, 1.0, "weight %d, %d steps of wind-up: the blade is loudest so many steps from the touch" % [weight, startup])
+			var touch := 0
+			var loudest := 0.0
+			for i in 4:                       # air is noise: the middle of four blows
+				touch = await _blow(hero, "m%d_%d" % [weight, startup], weight, startup)
+				loudest += _loudest(SndEar.mix(_last("swing"))) * 15.0
+			near(loudest, -2.0, 0.6, "weight %d, %d steps of wind-up: the blade is loudest so many steps from the touch" % [weight, startup])
 			check(_last("swing").touch == touch, "it knew the step")
 	hero.attack = null
 	await _blow(hero, "new", 2, 10)
 	check(_last("swing").step == _last("swing").touch, "a blow nobody announced: the first time only its end is heard")
 	await _blow(hero, "new", 2, 10)
 	check(_last("swing").touch - _last("swing").step == 10, "the second time it knows the way")
+	for startup: int in [22, 34, 22]:           # two kinds of foe with one script and one type of blow, and the later phase of a boss
+		hero.moved.emit("warn", {"type": "strike", "startup": startup})
+		await frames(startup)
+		hero.moved.emit("swing", {"type": "strike"})
+		check(_last("swing").touch == Engine.get_physics_frames(), "a warning of %d steps: what is said counts more than what was seen" % startup)
+		await frames(40)
 	var high := _pitch(await _swing_after(hero, 4))
 	var low := _pitch(await _swing_after(hero, 16))
 	check(high > low * 1.08, "of two blades of one weight the quicker one sounds higher: %.2f and %.2f" % [high, low])
@@ -297,6 +309,37 @@ func _crowd() -> void:
 	check(SndLayers.history[-1].db == SndLayers.UNDER and SndLayers.history[-2].db == 0.0, "two foes hit in one step are not twice as loud")
 	await frames(300)
 	check(hits.is_empty(), "and all of it ends")
+
+
+## Foes that raise their arms and land do not take the air from the hero.
+func _side_by_side() -> void:
+	await frames(200)
+	var hero := await _doll({})
+	var foes: Array[Doll] = []
+	for i in 4:
+		foes.append(await _doll({"as": "foe"}))
+	var touch := Engine.get_physics_frames() + 50
+	for foe in foes:
+		foe.moved.emit("warn", {"type": "slam", "startup": touch - Engine.get_physics_frames()})
+		await frames(3)
+	check(SndLayers._me._voices.foe_swing.size() == 2, "four foes strike in one step: %d of their blades are heard" % SndLayers._me._voices.foe_swing.size())
+	for i in 2:
+		hero.moved.emit("wind", {"move": "a", "weight": 1, "startup": 4})
+		check(_last("swing").heard, "blow %d of the hero while they warn: her blade is heard" % (i + 1))
+		await frames(4)
+		hero.moved.emit("swing", {"move": "a", "weight": 1})
+		await frames(4)
+	foes[0].moved.emit("warn", {"type": "slam", "startup": 90})
+	check(_last("swing").heard, "and a blade that comes much later has its own time")
+	hero.moved.emit("land", {"weight": 2})
+	foes[1].moved.emit("land", {})
+	check(SndLayers._me._voices.land.size() == 1 and _last("land").heard, "a foe that lands does not cut off her landing")
+	for d: Doll in foes + [hero]:
+		d.free()
+	SndBox.always = true
+	await frames(100)
+	check(SndLayers._me._waiting.is_empty() and SndLayers._me.get_child_count() == 0, "a foe that is gone does not strike any more")
+	SndBox.always = false
 
 
 ## The players themselves.
