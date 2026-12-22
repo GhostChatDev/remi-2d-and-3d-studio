@@ -123,7 +123,7 @@ Every hit has four parts (frame data in 04 section 3):
 - A **crescent** along the arc of the blade tip: thick at the leading end (where the blade is now), thin at the tail (where it came from).
 - **Pale and solid**, close to white but tinted toward the background (here a warm off-white). Pure white everywhere looks like a hole in the picture.
 - A 1-2 px **colored rim** on the outer edge is the blade trail. One accent color for the whole character (Runa's is teal) so every attack is "hers".
-- On the smear frame the sword itself can be half hidden or gone. The smear IS the sword for that tick.
+- On the smear frame the sword itself can be half hidden or gone. The smear IS the sword for that tick. With baked sheets `SprSmear` draws it from the way of the blade (40 §3).
 - The arc **covers the hitbox**. If the smear reaches somewhere, the hitbox reaches there too (the dashed boxes in the picture): players believe what they see.
 - Add 2-4 **speed lines** in the direction of the swing and a **dust puff** when a foot slams down. Dust is 3-6 small round puffs, light on top, dark underneath, fading over 3-4 frames.
 - **Follow-through:** hair, scarves and capes trail behind the move and keep going after it stops (04 section 6). Runa's scarf flies backward on the lunge and drops on the recovery.

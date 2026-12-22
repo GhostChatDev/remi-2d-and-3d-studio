@@ -8,6 +8,8 @@ extends RefCounted
 const HOLD: float = 0.35             ## metres that all points together move: less is the same picture twice
 const HEAD: int = 4
 const LATE: float = 0.88             ## later in a startup the blow is already seen
+## Chosen by eye, the best first: this blade goes round the body. Seen from the side its keys hide it (0.55) or lay it into the foe (0.82).
+const BY_EYE: Dictionary = {"sword_2": {"startup": [0.42, 0.30, 0.62]}}
 
 
 ## n places 0..1 in a phase, in order.
@@ -15,6 +17,11 @@ static func of(clip: String, phase: String, n: int) -> PackedFloat32Array:
 	var c := RigClips.find(clip)
 	if c.kind == "loop" or n < 1:
 		return PackedFloat32Array(range(n).map(func(i: int) -> float: return float(i) / n))
+	var seen: Array = BY_EYE.get(clip, {}).get(phase, [])
+	if n <= seen.size():
+		seen = seen.slice(0, n)
+		seen.sort()
+		return PackedFloat32Array(seen)
 	var from := 0.0 if c.kind == "stun" else float(maxi(RigClips.PHASES.find(phase), 0))
 	# From the pose before the phase to the pose at its end; what lies between are the pictures.
 	var at: Array[float] = [from]

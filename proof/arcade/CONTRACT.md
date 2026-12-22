@@ -86,6 +86,7 @@ MonSave     whole game to a dictionary with a check number and a second copy
 SprBake     any Node3D plus a pose call -> a sheet in a few colours: SprBake.sheet(...) (needs a screen; run by a tool script, sheets are saved as PNG + JSON in the game folder).
             {"startup": 2, "active": 2, "recovery": 2}: numbers are enough, a body with key_places(clip, phase, n) says where its poses are (RigBody3 does)
 SprSheet    loads PNG + JSON; frame(clip, phase, t) -> AtlasTexture / region; pivot at the feet; "times" in the JSON says where in a phase each frame lies, if not evenly
+SprSmear    the streak of a blade: SprSmear.draw(self, art, clip, step from the contact, active steps, facing < 0). It follows "ways" in the JSON (SprBake.ways, written by tools/bake.gd): it ends at the blade that is shown and is not there before the blow counts
 SprPalette  palettes of 16, recolour a sheet by palette swap
 SprPaint    small sprites and tiles from lines of text (one letter per pixel)
 ```

@@ -380,12 +380,12 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 18 - | lines 514-520 | 236 tokens | Mix and match
 18 - | lines 521-530 | 247 tokens | Which art style from 03 for each recipe
 
-19 = 19-CHARACTER-AND-ANIMATION-SHEETS.md | whole file 5387 tokens | 19. Character and animation sheets
+19 = 19-CHARACTER-AND-ANIMATION-SHEETS.md | whole file 5405 tokens | 19. Character and animation sheets
 19 §1 | lines 14-40 | 519 tokens | 1. Plan the cast
 19 §2 | lines 41-64 | 348 tokens | 2. The cast sheet layout
 19 §3 | lines 65-90 | 515 tokens | 3. Sizes per style
 19 §4 | lines 91-110 | 381 tokens | 4. How many frames
-19 §5 | lines 111-134 | 556 tokens | 5. Attacks: anticipation and smears
+19 §5 | lines 111-134 | 574 tokens | 5. Attacks: anticipation and smears
 19 §6 | lines 135-175 | 376 tokens | 6. Frame timing tables
 19 §7 | lines 176-201 | 301 tokens | 7. Naming files and folders
 19 §8 | lines 202-214 | 316 tokens | 8. Exporting a sprite sheet
@@ -587,15 +587,15 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 39 - | lines 102-105 | 44 tokens | Not proven
 39 - | lines 106-115 | 149 tokens | Ready prompt (step 3)
 
-40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 1770 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
+40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 2006 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
 40 §1 | lines 7-12 | 93 tokens | 1. Why bake
 40 §2 | lines 13-32 | 252 tokens | 2. What the tool does, in order
-40 §3 | lines 33-45 | 480 tokens | 3. Frames come from the rules
-40 §4 | lines 46-53 | 166 tokens | 4. Palettes, tiles, backgrounds
-40 §5 | lines 54-76 | 275 tokens | 5. Sound by maths
-40 §6 | lines 77-92 | 174 tokens | 6. Tunes as text
-40 - | lines 93-96 | 53 tokens | Not proven
-40 - | lines 97-106 | 164 tokens | Ready prompt (steps 7 and 9)
+40 §3 | lines 33-48 | 716 tokens | 3. Frames come from the rules
+40 §4 | lines 49-56 | 166 tokens | 4. Palettes, tiles, backgrounds
+40 §5 | lines 57-79 | 275 tokens | 5. Sound by maths
+40 §6 | lines 80-95 | 174 tokens | 6. Tunes as text
+40 - | lines 96-99 | 53 tokens | Not proven
+40 - | lines 100-109 | 164 tokens | Ready prompt (steps 7 and 9)
 
 41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 1549 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
 41 §1 | lines 5-20 | 186 tokens | 1. One runner for everything

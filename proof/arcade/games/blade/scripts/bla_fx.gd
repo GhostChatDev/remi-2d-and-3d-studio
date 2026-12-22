@@ -1,18 +1,16 @@
 class_name BlaFx
 extends Node2D
-## What is drawn over the fight and only looks: slash arcs of four frames, after-images, foes cut in two, rings, falling sparks of places.
+## What is drawn over the fight and only looks: the smears of her blade, arcs of her foes, after-images, foes cut in two, rings, falling sparks of places.
 ## Reads the hero, changes nothing in the rules.
 
 const GOLD: Color = Color("#ffe07a")
 const FRAME: int = 2                 # steps each picture of an arc stays
-## name -> [middle from the feet, radius, from angle, to angle (degrees, 0 ahead, minus is up), thickness, flatness, colour]
-const ARCS: Dictionary = {
-	"slash_1": [Vector2(4, -18), 36.0, -128.0, 44.0, 14.0, 0.72, Color("#ffb45a")],
-	"slash_2": [Vector2(4, -17), 39.0, 62.0, -112.0, 14.0, 0.55, Color("#ffb45a")],
-	"slash_3": [Vector2(4, -20), 48.0, -165.0, 70.0, 20.0, 0.92, Color("#ff7a3c")],
-	"rise": [Vector2(2, -24), 40.0, 76.0, -118.0, 17.0, 1.05, Color("#ffd05a")],
-	"air_slash": [Vector2(2, -18), 40.0, -150.0, 78.0, 15.0, 0.86, Color("#ffb45a")],
-	"great": [Vector2(4, -24), 66.0, -176.0, 84.0, 28.0, 0.78, Color("#ff5a3c")],
+## How the smear of a blow differs from SprSmear.STYLE. Its way is that of the blade in her sheet, nobody places it by hand.
+const SMEARS: Dictionary = {
+	"slash_1": {}, "slash_2": {}, "air_slash": {}, "dash_cut": {"thin": 0.17, "long": 1.3, "last": 7},
+	"slash_3": {"rim": Color("#ff7a3c"), "long": 1.3, "wide": 1.0, "from": 0.2},
+	"rise": {"rim": Color("#ffd05a"), "long": 1.2, "wide": 1.0, "from": 0.2},
+	"great": {"rim": Color("#ff5a3c"), "long": 2.0, "wide": 0.9, "from": 0.1, "last": 8},      # light that reaches farther than the blade
 }
 
 var arcs: Array[Dictionary] = []
@@ -45,8 +43,10 @@ func white(of: SprSheet) -> SprSheet:
 	return _whites[of]
 
 
+## Her blow begins: `t` is 0 in the first step that hits, not one earlier. This runs in the step of the press, and the clock below goes on once more in it.
 func slash(who: ActBody, attack_name: String) -> void:
-	arcs.append({"who": who, "name": attack_name, "f": who.facing, "t": -(who.get("attack") as ActAttack).startup, "at": who.position})
+	var a: ActAttack = who.get("attack")
+	arcs.append({"who": who, "name": attack_name, "clip": a.clip, "active": a.active, "f": who.facing, "t": -a.startup - 1, "at": who.position})
 
 
 ## A blade of somebody else: big arcs of the bosses. `turn` degrees.
@@ -86,11 +86,15 @@ func _physics_process(_delta: float) -> void:
 			h.t += 1
 		for r in rings:
 			r.t += 1
-		arcs = arcs.filter(func(a: Dictionary) -> bool: return a.t < (22 if a.name in ["gale", "rush", "anvil"] else 5 * FRAME) and (a.name != "anvil" or a.who.attack != null))
+		arcs = arcs.filter(func(a: Dictionary) -> bool: return a.t < _steps(a) and (a.name != "anvil" or a.who.attack != null))
 		ghosts = ghosts.filter(func(g: Dictionary) -> bool: return g.left > 0)
 		halves = halves.filter(func(h: Dictionary) -> bool: return h.t < 34)
 		rings = rings.filter(func(r: Dictionary) -> bool: return r.t < r.all)
 	queue_redraw()
+
+
+func _steps(a: Dictionary) -> int:
+	return SprSmear.steps(a.active, SMEARS[a.name]) if SMEARS.has(a.name) else (22 if a.name in ["gale", "rush", "anvil"] else 5 * FRAME)
 
 
 func _draw() -> void:
@@ -117,9 +121,11 @@ func _ellipse(at: Vector2, r: float, flat: float, colour: Color, wide: float) ->
 
 func _draw_arc(a: Dictionary) -> void:
 	var at: Vector2 = a.who.position if is_instance_valid(a.who) else a.at
+	if SMEARS.has(a.name):
+		return SprSmear.draw(self, BlaHero.sheet(), a.clip, a.t, a.active, a.f < 0, SMEARS[a.name].merged({"at": at}))
 	match a.name:
 		"gale": return _draw_gale(at, a.t)
-		"rush", "dash_cut": return _draw_thrust(at, a.f, a.t, a.name == "rush")
+		"rush": return _draw_thrust(at, a.f, a.t)
 		"anvil":
 			if a.who.attack != null and a.who.t >= a.who.attack.startup and not a.who.on_floor:
 				for i in 5:
@@ -127,7 +133,7 @@ func _draw_arc(a: Dictionary) -> void:
 					draw_rect(Rect2(at + Vector2(x, -78 + absf(x) * 3.0), Vector2(2, 48)), Color(GOLD, 0.35 + 0.12 * (2 - absi(i - 2))))
 				draw_colored_polygon([at + Vector2(-13, -8), at + Vector2(13, -8), at + Vector2(0, 11)], Color.WHITE if a.t % 4 < 2 else GOLD)
 			return
-	var d: Array = a.get("arc", ARCS.get(a.name, ARCS.slash_1))
+	var d: Array = a.arc
 	var frame := mini(a.t / FRAME, 4)
 	var middle := at + Vector2(d[0].x * a.f, d[0].y)
 	var from: float = d[2]
@@ -177,14 +183,12 @@ func _draw_gale(at: Vector2, t: int) -> void:
 		_tri(at + Vector2(-wide, y), at + Vector2(x * 0.5, y + 2), at + Vector2(wide, y - 2), Color(1, 1, 1, fade))
 
 
-func _draw_thrust(at: Vector2, f: int, t: int, great: bool) -> void:
-	var long := (92.0 if great else 58.0) * minf((t + 1) / 3.0, 1.0)
-	var fade := clampf(1.0 - (t - (12 if great else 5)) / 6.0, 0.0, 1.0)
-	var high := (13.0 if great else 9.0) * fade
-	var tip := at + Vector2(f * (34.0 if great else 44.0), -16)
+func _draw_thrust(at: Vector2, f: int, t: int) -> void:
+	var long := 92.0 * minf((t + 1) / 3.0, 1.0)
+	var high := 13.0 * clampf(1.0 - (t - 12) / 6.0, 0.0, 1.0)
+	var tip := at + Vector2(f * 34.0, -16)
 	var tail := tip - Vector2(f * long, 0)
-	var rim := Color("#ff70c8") if great else Color("#ffb45a")
-	for part: Array in [[high, rim], [high * 0.55, Color.WHITE]]:
+	for part: Array in [[high, Color("#ff70c8")], [high * 0.55, Color.WHITE]]:
 		var h: float = part[0]
 		if h > 0.6:
 			_tri(tail, tip + Vector2(-f * 14, -h), tip + Vector2(-f * 14, h), part[1])

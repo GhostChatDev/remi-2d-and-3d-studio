@@ -1,6 +1,7 @@
 class_name SprSheet
 extends RefCounted
-## A baked sheet: PNG + JSON {"clips": {clip: {phase: [[x, y, w, h, feet x, feet y], ...]}}, "times": {clip: {phase: [0..1, ...]}}}.
+## A baked sheet: PNG + JSON {"clips": {clip: {phase: [[x, y, w, h, feet x, feet y], ...]}}, "times": {clip: {phase: [0..1, ...]}},
+## "ways": {clip: [[when, tip x, tip y, hand x, hand y], ...]}}.
 ##   var art := SprSheet.open("res://art/hero")
 ##   art.show_on(sprite, "jab_l", "active", 0.5, looks_left)      a Sprite2D whose position is the feet
 ##   art.draw(canvas_item, "idle", "loop", 0.2, feet)             or straight from _draw
@@ -8,6 +9,7 @@ extends RefCounted
 var texture: Texture2D
 var clips: Dictionary = {}
 var times: Dictionary = {}             # clip -> phase -> the place 0..1 of each frame, where they do not lie evenly: more of them where much moves
+var ways: Dictionary = {}              # clip -> where the blade is from the wind-up (-1..0) to the end of the blow (0..1), 0 is the contact
 var palette: PackedColorArray = []
 var height_px: int = 0
 var problems: Array[String] = []
@@ -27,6 +29,7 @@ static func open(path: String) -> SprSheet:
 		return sheet
 	sheet.clips = json.clips
 	sheet.times = json.get("times", {})
+	sheet.ways = json.get("ways", {})
 	sheet.height_px = json.get("height_px", 0)
 	sheet.palette = SprPalette.colors(json.get("palette", []))
 	var png := path + ".png"
@@ -74,6 +77,33 @@ func which(clip: String, phase: String, t: float, n: int) -> int:
 	while i < n - 1 and t >= (when[i] + when[i + 1]) * 0.5:
 		i += 1
 	return i
+
+
+## Where in the phase, 0..1, the frame lies that is shown at t.
+func place(clip: String, phase: String, t: float) -> float:
+	var n := count(clip, phase)
+	if n == 0:
+		return t
+	var when: Array = times.get(clip, {}).get(phase, [])
+	var i := which(clip, phase, t, n)
+	return when[i] if when.size() == n else SprBake.places(phase, n)[i]
+
+
+## [tip, hand] of the blade, px from the feet, looking right, at a moment of "ways". Between two of them it turns round the hand.
+func blade(clip: String, when: float) -> PackedVector2Array:
+	var way: Array = ways.get(clip, [])
+	if way.is_empty():
+		return PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
+	var i := 0
+	while i < way.size() - 2 and when > way[i + 1][0]:
+		i += 1
+	var a: Array = way[i]
+	var b: Array = way[mini(i + 1, way.size() - 1)]
+	var k := clampf((when - a[0]) / maxf(b[0] - a[0], 0.0001), 0.0, 1.0)
+	var steel_a := Vector2(a[1] - a[3], a[2] - a[4])
+	var steel_b := Vector2(b[1] - b[3], b[2] - b[4])
+	var hand := Vector2(a[3], a[4]).lerp(Vector2(b[3], b[4]), k)
+	return PackedVector2Array([hand + Vector2.from_angle(lerp_angle(steel_a.angle(), steel_b.angle(), k)) * lerpf(steel_a.length(), steel_b.length(), k), hand])
 
 
 func region(clip: String, phase: String, t: float) -> Rect2:

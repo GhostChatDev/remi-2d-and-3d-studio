@@ -25,6 +25,7 @@ func _init() -> void:
 	hp = feel.max_hp
 	fall_damage = 3
 	spike_damage = 3
+	z_index = 5                      # before her foes: a foe that flashes white must not hide her blade
 
 
 func place(at: Vector2) -> void:

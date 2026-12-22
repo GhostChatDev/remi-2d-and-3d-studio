@@ -37,5 +37,6 @@ func run() -> void:
 		print("  ", line)
 	check(bad.is_empty(), "places in order, the wind-up in it, the contact first in active, nothing twice (%d wrong)" % bad.size())
 	check(RigPlaces.of("sword_up", "startup", 2) == PackedFloat32Array([0.55, 0.8]), "two pictures of a rising cut: low behind him, then on its way up")
+	check(RigPlaces.of("sword_2", "startup", 2) == PackedFloat32Array([0.3, 0.42]) and RigPlaces.of("sword_2", "startup", 4).size() == 4, "a flat cut round the body: places chosen by eye, as long as they are enough")
 	check(RigPlaces.of("walk_f", "loop", 4) == PackedFloat32Array([0.0, 0.25, 0.5, 0.75]), "a loop is cut evenly")
 	check(RigPlaces.of("ko", "stun", 3)[-1] == 1.0 and RigPlaces.of("hit_mid", "stun", 2)[-1] < 1.0, "who falls is seen lying, who is hit is not seen standing again")

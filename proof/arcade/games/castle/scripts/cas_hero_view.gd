@@ -136,58 +136,31 @@ func _band(h: ActBody, p: PackedVector2Array, wide: Array, colour: Color, grow: 
 		h.draw_colored_polygon([a - n * wa, a + n * wa, b + n * wb, b - n * wb], colour)
 
 
-## What the eye keeps of a blow. It covers exactly the box that hits.
+## What the eye keeps of a blow: the way of the weapon that the sheet knows. The bell rope is drawn whole, it hangs from the baked grip.
+const SMEARS: Dictionary = {"blade": {}, "chime": {"wide": 0.9}, "maul": {"wide": 0.7, "from": 0.15, "last": 7}, "knife": {"stab": true, "thin": 0.09, "long": 1.0, "last": 3}, "lance": {"stab": true, "thin": 0.10, "long": 1.45}}
+
+
 func _trace(h: ActBody, a: ActAttack, t: int) -> void:
 	var id := CasArms.of_attack(a.name)
-	var i := t - a.startup
-	if id == "" or i < 0 or i > a.active + 4:
-		return
+	if SMEARS.has(id):
+		SprSmear.draw(h, art, a.clip, t - a.startup, a.active, h.facing < 0, SMEARS[id].merged({"rim": CasArms.colour(id).darkened(0.25)}))
+	elif id == "rope" and t >= a.startup and t <= a.startup + a.active + 4:
+		_rope(h, a, t - a.startup)
+
+
+func _rope(h: ActBody, a: ActAttack, i: int) -> void:
 	var f := float(h.facing)
 	var k := clampf(float(i + 1) / a.active, 0.0, 1.0)
 	var fade := clampf(1.0 - float(i - a.active + 1) / 5.0, 0.0, 1.0)
-	var c := CasArms.colour(id)
 	var box := Rect2(a.box)
-	match CasArms.ALL[id].arc:
-		"cut":
-			var from := Vector2(0, box.get_center().y + 4)
-			var r := box.end.x
-			var high := box.size.y * 0.62
-			var first := -1.45 if "_1" in a.name or "air" in a.name or "_3" in a.name or "maul" in a.name else 0.95
-			var last := 0.95 if first < 0.0 else -1.1
-			var head := lerpf(first, last, minf(k * 1.3, 1.0))
-			var tail := lerpf(first, head, 0.25 + 0.75 * (1.0 - fade))
-			for layer in 2:
-				var pts: PackedVector2Array = []
-				var inner: PackedVector2Array = []
-				for n in 9:
-					var part := n / 8.0
-					var angle := lerpf(tail, head, part)
-					var way := Vector2(cos(angle) * r * f, sin(angle) * high)
-					var thick := (0.34 - 0.18 * layer) * sin(PI * clampf(part * 0.86 + 0.08, 0.0, 1.0)) * fade
-					pts.append((from + way).round())
-					inner.append((from + way * (1.0 - thick)).round())
-				for n in 8:
-					if pts[n].distance_to(inner[n]) + pts[n + 1].distance_to(inner[n + 1]) > 1.5:
-						h.draw_primitive([pts[n], pts[n + 1], inner[n + 1], inner[n]], [_tone(c, layer, fade), _tone(c, layer, fade), _tone(c, layer, fade), _tone(c, layer, fade)], [])
-		"stab":
-			var y := box.get_center().y
-			var long := box.end.x * minf(k * 1.4, 1.0)
-			for layer in 2:
-				var w := (4.0 - layer * 2.5) * fade
-				h.draw_primitive([Vector2(f * 8, y), Vector2(f * long * 0.7, y - w), Vector2(f * long, y), Vector2(f * long * 0.7, y + w)], [Color(c, 0.0), _tone(c, layer, fade), _tone(c, layer, fade), _tone(c, layer, fade)], [])
-		"rope":
-			var y := box.get_center().y
-			var long := box.end.x * minf(k * 1.5, 1.0) * (0.55 + 0.45 * fade)
-			var last := Vector2(f * 8, y + 4)
-			for n in range(1, 15):
-				var part := n / 14.0
-				var p := Vector2(f * (8 + (long - 8) * part), y + sin(part * 9.0 - i * 1.1) * (7.0 * (1.0 - k) + 2.0 * (1.0 - fade) * 6.0) * part + 4.0 * (1.0 - part)).round()
-				h.draw_line(last + Vector2(0, 1), p + Vector2(0, 1), Color("#4a3020"), 2.0)
-				h.draw_line(last, p, c, 1.0)
-				last = p
-			h.draw_circle(last, 3.5, Color("#4a3020"))
-			h.draw_circle(last, 2.5, GOLD)
-
-
-func _tone(c: Color, layer: int, fade: float) -> Color:
-	return Color(Color.WHITE if layer == 1 else c, (0.95 if layer == 1 else 0.6) * fade)
+	var y := box.get_center().y
+	var long := box.end.x * minf(k * 1.5, 1.0) * (0.55 + 0.45 * fade)
+	var last := Vector2(f * 8, y + 4)
+	for n in range(1, 15):
+		var part := n / 14.0
+		var p := Vector2(f * (8 + (long - 8) * part), y + sin(part * 9.0 - i * 1.1) * (7.0 * (1.0 - k) + 2.0 * (1.0 - fade) * 6.0) * part + 4.0 * (1.0 - part)).round()
+		h.draw_line(last + Vector2(0, 1), p + Vector2(0, 1), Color("#4a3020"), 2.0)
+		h.draw_line(last, p, CasArms.colour("rope"), 1.0)
+		last = p
+	h.draw_circle(last, 3.5, Color("#4a3020"))
+	h.draw_circle(last, 2.5, GOLD)

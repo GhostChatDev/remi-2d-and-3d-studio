@@ -26,6 +26,8 @@ const DEFAULTS: Dictionary = {
 	"width": 1024,                  # of the sheet, px
 }
 
+const STRIDE: float = 0.05          # of a phase, between two moments of ways()
+
 
 ## Renders everything and gives {"image": Image, "json": Dictionary, "paints": int}. `pose`: func(clip, phase, t).
 static func sheet(tree: SceneTree, body: Node3D, pose: Callable, job: Dictionary) -> Dictionary:
@@ -72,17 +74,14 @@ static func shoot(tree: SceneTree, body: Node3D, pose: Callable, j: Dictionary) 
 	shape.set_shader_parameter("span_m", 8.0)
 	var out: Array[SprInk.Raw] = []
 	for name: String in j.views:
-		var turn := deg_to_rad(j.views[name][0])
-		var down := deg_to_rad(j.views[name][1])
 		# From the right side of the body its -Z is the right side of the picture.
-		camera.basis = Basis(Vector3.UP, PI * 0.5 + turn) * Basis(Vector3.RIGHT, -down)
+		camera.basis = looks_from(j.views[name])
 		# The feet are drawn exactly on a corner between four big pixels, `below` pixels above the lower edge.
 		camera.position = camera.basis.z * away + camera.basis.y * (size.y * 0.5 - below) / px_m
 		for clip: String in j.clips:
 			for phase: String in j.clips[clip]:
 				var spec: Variant = j.clips[clip][phase]
-				var by_body := body.has_method("key_places") and not spec is Array
-				for t: float in (body.call("key_places", clip, phase, int(spec)) as PackedFloat32Array if by_body else places(phase, spec)):
+				for t in places_in(body, clip, phase, spec):
 					pose.call(clip, phase, t)
 					for i in 2:
 						await tree.process_frame     # the skin of a posed body follows one step later
@@ -97,6 +96,48 @@ static func shoot(tree: SceneTree, body: Node3D, pose: Callable, j: Dictionary) 
 					raw.t = t
 					out.append(raw)
 	view.queue_free()
+	return out
+
+
+## The basis of a camera that looks at the body as a view says: [turn, look down] in degrees.
+static func looks_from(view: Array) -> Basis:
+	return Basis(Vector3.UP, PI * 0.5 + deg_to_rad(view[0])) * Basis(Vector3.RIGHT, -deg_to_rad(view[1]))
+
+
+static func places_in(body: Node3D, clip: String, phase: String, spec: Variant) -> PackedFloat32Array:
+	return body.call("key_places", clip, phase, int(spec)) if body.has_method("key_places") and not spec is Array else places(phase, spec)
+
+
+## The way of a blade through each blow, for SprSmear: clip -> [[when, tip x, tip y, hand x, hand y], ...] in px from the feet, looking
+## right. `when` runs from the first picture of the wind-up (below 0) over the contact (0) to the last picture of the active part.
+## Asks body.joint("tip") and joint("hand_r"); a body without them, or with an empty hand, has no ways. Needs no screen.
+static func ways(body: Node3D, pose: Callable, job: Dictionary) -> Dictionary:
+	var j := DEFAULTS.merged(job, true)
+	var out := {}
+	var px_m: float = j.height_px / float(j.body_m)
+	for name: String in j.views if body.has_method("joint") else {}:
+		var eye := looks_from(j.views[name])
+		for clip: String in j.clips:
+			var phases: Dictionary = j.clips[clip]
+			if not (phases.has("startup") and phases.has("active")):
+				continue
+			var from := places_in(body, clip, "startup", phases.startup)[0] - 1.0
+			var to := places_in(body, clip, "active", phases.active)[-1]
+			var n := maxi(roundi((to - from) / STRIDE), 2)
+			var way: Array = []
+			for i in n + 1:
+				var u := lerpf(from, to, float(i) / n)
+				if absf(u) < STRIDE * 0.5:
+					u = 0.0                               # the contact itself is always one of them
+				pose.call(clip, "startup" if u < 0.0 else "active", u + 1.0 if u < 0.0 else u)
+				var one: Array = [snappedf(u, 0.001)]
+				for joint: String in ["tip", "hand_r"]:
+					var p: Vector3 = body.call("joint", joint)
+					one.append(snappedf(p.dot(eye.x) * px_m, 0.1))
+					one.append(snappedf(-p.dot(eye.y) * px_m, 0.1))
+				way.append(one)
+			if way.any(func(w: Array) -> bool: return Vector2(w[1] - w[3], w[2] - w[4]).length() > 2.0):
+				out[clip if name == "" else clip + "_" + name] = way
 	return out
 
 
