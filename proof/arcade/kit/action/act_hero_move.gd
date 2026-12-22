@@ -14,6 +14,8 @@ const LAND_STEPS: int = 5        # the picture bends its knees that long
 const WALL_LET_GO: int = 5       # steps the stick may leave the wall before the hero does
 const LEDGE_REACH: int = 5       # px between the hands and the edge, at least; a fifth of a taller body
 const LEDGE_REST: int = 14       # steps before it holds an edge again after letting go
+const SKID: float = 0.7          # part of the full speed from which letting go of the stick makes it skid
+const DASHES: Array[String] = ["dash", "roll", "backdash"]
 
 var feel: ActFeel = ActFeel.preset("blade"): set = set_feel
 var control: Callable = ActInput.read   # func() -> int, bits of ActInput
@@ -35,11 +37,22 @@ var land_t: int = 0
 var let_go: int = 0
 var ledge_rest: int = 0
 var steps: int = 0               # steps lived, for loops of the picture
-var walked: float = 0.0          # px run, for the legs
+var walked: float = 0.0          # px run, for the legs: one foot comes down at every half stride()
 var _before: int = 0
 var _fresh: bool = false         # the first step of a jump has its full speed
 var _cut: bool = false           # letting go may still shorten the jump
 var _ledge: Vector2i = Vector2i.ZERO
+var _pushed_on: bool = false     # the stick was held to a side in the last step on the feet, since it stands there
+var _rising: bool = false
+
+
+func height() -> float:
+	return feel.size.y
+
+
+## px of two steps of the run. The picture of the run uses the same number, so its feet stand still on the ground.
+func stride() -> float:
+	return feel.run_speed * 22.0
 
 
 func set_feel(f: ActFeel) -> void:
@@ -83,10 +96,14 @@ func can(action: String) -> bool:
 
 
 func go(to: String) -> void:
+	var was := st
 	st = to
 	t = 0
+	_pushed_on = false
 	_stand_tall()
 	entered.emit(to)
+	if was in DASHES and not to in DASHES:
+		tell("dash_end")
 
 
 ## Full height again as soon as there is room for it.
@@ -111,10 +128,17 @@ func _step() -> void:
 	if not on_floor:
 		coyote = maxi(coyote - 1, 0)
 	_do_state()
+	_know_the_top()
 	if on_floor:
 		coyote = feel.coyote
 	if position.y - size.y > ActWorld.bottom() + 24:
 		fell_out.emit()
+
+
+func _know_the_top() -> void:
+	if _rising and vel.y >= 0.0 and st in ["air", "attack", "wall"]:
+		tell("apex")
+	_rising = vel.y < 0.0 and st in ["air", "attack"]
 
 
 ## Order matters: on the floor a dash comes before a jump, so both together make a dash jump.
@@ -151,18 +175,33 @@ func _aim_only() -> bool:
 
 
 func _stand() -> void:
-	if stick.x != 0:
+	if stick.x != 0 and stick.x != facing:
 		facing = stick.x
+		tell("turn", {"speed": absf(vel.x)})
 	if stick.y > 0 and can("crouch") and not _aim_only():
 		go("crouch")
 		size = Vector2i(feel.size.x, feel.crouch_height)
 		return _crouch()
-	var stay := _aim_only() or (stick.x != 0 and wall_near(stick.x))
-	vel = Vector2(_speed(vel.x, 0.0 if stay else stick.x * feel.run_speed, feel.run_steps, feel.stop_steps, feel.run_speed), 0.0)
+	var walled := stick.x != 0 and wall_near(stick.x)
+	var push := 0.0 if walled or _aim_only() else stick.x * feel.run_speed
+	var before := vel.x
+	vel = Vector2(_speed(vel.x, push, feel.run_steps, feel.stop_steps, feel.run_speed), 0.0)
+	if push != 0.0 and before == 0.0 and not _pushed_on:
+		tell("start")
+	elif push == 0.0 and _pushed_on and not walled and absf(before) >= SKID * feel.run_speed:
+		tell("skid", {"speed": absf(before)})
+	_pushed_on = push != 0.0
+	_walk()
+	_off_the_edge()
+
+
+func _walk() -> void:
 	var from := position.x
+	var foot := int(walked / (stride() * 0.5))
 	move(vel)
 	walked += absf(position.x - from)
-	_off_the_edge()
+	if int(walked / (stride() * 0.5)) != foot:
+		tell("step", {"foot": (foot + 1) % 2, "speed": absf(vel.x)})
 
 
 func _off_the_edge() -> void:
@@ -229,6 +268,7 @@ func jump(height: float, kind: String) -> void:
 	_cut = feel.jump_cut < 1.0
 	ActJuice.dust(position, 0.0)
 	jumped.emit(kind)
+	tell("jump", {"kind": kind if kind in ["wall", "air"] else "ground"})
 
 
 func _kick_side() -> int:
@@ -291,6 +331,7 @@ func _wall() -> void:
 	facing = wall_side
 	let_go = WALL_LET_GO if stick.x == wall_side else let_go
 	vel = Vector2(0.0, minf(vel.y + feel.gravity(), feel.wall_slide))
+	_top = position.y - LANDING[0] * height()     # to slide down and arrive is a landing, a light one
 	move(vel)
 	if t % 8 == 4:
 		ActJuice.dust(position + Vector2(wall_side * size.x / 2, -size.y * 0.7), -wall_side)
@@ -323,6 +364,7 @@ func _try_dash() -> void:
 		size = Vector2i(feel.size.x, feel.crouch_height)
 	ActJuice.dust(position, -dash_dir)
 	dashed.emit("air" if in_air else feel.dash)
+	tell("dash", {"kind": "air" if in_air else feel.dash})
 
 
 func _dash() -> void:
@@ -365,6 +407,7 @@ func _ladder() -> void:
 	if stick.x != 0:
 		facing = stick.x
 	move(vel)
+	_aloft = false                    # held by its hands: to step off is no landing
 	walked += absf(vel.y)
 	if on_floor or not ActWorld.ladder(Rect2i(int(position.x) - 2, box().position.y, 4, size.y)):
 		drop = 0
@@ -394,6 +437,7 @@ func _try_ledge(side: int) -> bool:
 
 
 func _hang() -> void:
+	_aloft = false
 	facing = wall_side
 	vel = Vector2.ZERO
 	if stick.y > 0 or stick.x == -wall_side:
