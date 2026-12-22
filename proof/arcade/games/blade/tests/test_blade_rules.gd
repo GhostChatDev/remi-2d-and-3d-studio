@@ -70,8 +70,7 @@ func _stages() -> void:
 		check(wrong.is_empty(), "%s has all it needs %s" % [id, wrong])
 		var s := BlaStage.make(id, [], 0)
 		check(s.map.movers.size() <= (BlaStages.ALL[id].ways as Array).size(), "%s: every moving platform knows its way" % id)
-		s.map.free()
-		s.hero.free()
+		root.add_child(s)            # its parts come into the tree with it, so they go with it too
 		s.free()
 	check(BlaTrials.problems().is_empty() and BlaTrials.ALL.size() == 10, "ten trials without a fault %s" % [BlaTrials.problems()])
 

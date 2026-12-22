@@ -5,6 +5,7 @@ extends Node2D
 ## Painted by BlaPainter, kept as art/place_<name>.png (tools/paint.gd makes them).
 
 const VIEW: Vector2i = Vector2i(320, 180)
+const EDGE: int = 8                 # px painted outside the picture
 const WIDE: int = 640               # px until a layer comes again
 const HIGH: int = 228               # px of a layer: more than the picture, for looking up and down
 const FACTORS: Array[float] = [0.0, 0.16, 0.36, 0.62]
@@ -67,10 +68,13 @@ func shift(i: int) -> int:
 
 
 func _draw() -> void:
+	draw_rect(Rect2(-EDGE, -EDGE, VIEW.x + EDGE * 2, VIEW.y + EDGE * 2), Color("#120a16"))
+	var wide := VIEW.x + EDGE * 2            # a little more than the picture: the camera may shake
 	for i in layers:
-		var from := shift(i) if i > 0 else 0
+		var from := posmod((shift(i) if i > 0 else 0) - EDGE, WIDE)
 		var top := roundf((HIGH - VIEW.y) * _down * (0.35 + 0.65 * i / 3.0)) if i > 0 else 0.0
-		var first := mini(VIEW.x, WIDE - from)
-		draw_texture_rect_region(texture, Rect2(0, 0, first, VIEW.y), Rect2(from, i * HIGH + top, first, VIEW.y))
-		if first < VIEW.x:
-			draw_texture_rect_region(texture, Rect2(first, 0, VIEW.x - first, VIEW.y), Rect2(0, i * HIGH + top, VIEW.x - first, VIEW.y))
+		var first := mini(wide, WIDE - from)
+		var high := minf(VIEW.y + EDGE, HIGH - top)
+		draw_texture_rect_region(texture, Rect2(-EDGE, 0, first, high), Rect2(from, i * HIGH + top, first, high))
+		if first < wide:
+			draw_texture_rect_region(texture, Rect2(first - EDGE, 0, wide - first, high), Rect2(0, i * HIGH + top, wide - first, high))

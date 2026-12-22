@@ -321,14 +321,16 @@ static func _over(g: BlaGame, c: Node2D) -> void:
 
 static func _ending(g: BlaGame, c: Node2D) -> void:
 	SprBig.text(c, "MORNING", Vector2(160, 14), 4, "gold")
-	_text(c, "THE LETTER HAS ARRIVED", Vector2(160, 57), Color("#fff8e0"), 0.5)
-	var y := 74
+	c.draw_rect(Rect2(24, 52, 172, 78), Color(NIGHT, 0.82))
+	c.draw_rect(Rect2(24, 52, 172, 1), GOLD)
+	_text(c, "THE LETTER HAS ARRIVED", Vector2(110, 59), Color("#fff8e0"), 0.5)
+	var y := 76
 	for id: String in BlaStages.ORDER + ["dusk"]:
 		var best: Dictionary = g.save.data.best.get(id, {})
 		if best.is_empty():
 			continue
-		_small(c, "%s   %s   %s" % [BlaStages.ALL[id].name, best.letter, BlaRank.clock(best.time)], Vector2(160, y), Color("#fff8e0"), 0.5)
+		_small(c, "%s   %s   %s" % [BlaStages.ALL[id].name, best.letter, BlaRank.clock(best.time)], Vector2(110, y), Color("#fff8e0"), 0.5)
 		y += 9
-	_small(c, "HIDDEN LAMPS %d OF 3" % g.save.data.lamps.size(), Vector2(160, y + 3), Color("#fff8e0"), 0.5)
+	_small(c, "HIDDEN LAMPS %d OF 3" % g.save.data.lamps.size(), Vector2(110, y + 3), Color("#fff8e0"), 0.5)
 	if g.steps > 120 and g.steps / 24 % 2 == 0:
 		_small(c, BlaKeys.of("jump") + ": TITLE", Vector2(160, 170), INK, 0.5)
