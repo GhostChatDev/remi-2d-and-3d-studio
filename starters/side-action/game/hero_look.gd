@@ -24,14 +24,18 @@ const ARM: float = 5.5
 const TRUNK: float = 9.0
 const BLADE: float = 23.0
 const SCARF: int = 8                  # links of 3 px
+const SLIP: float = 4.0               # px the pose may be away from a standing foot before the foot makes a step
+const STEP: int = 3                   # steps of the game that one step of a foot takes
 
 var s: Dictionary = {}                # what the hero does now (ActHero.state)
-var pose: Array = POSES.idle
+var pose: Array = POSES.idle          # the one we see
 var grow: Vector2 = Vector2.ONE       # squash and stretch, springs back to 1
 var scarf: PackedVector2Array = []    # in the world
 var ghosts: Array[Dictionary] = []    # pictures a dash leaves behind
 var _before: PackedVector2Array = []
-var _same: int = 0                    # steps of the same clip
+var _body: Array = POSES.idle         # the pose before the feet found their place
+var _same: int = 0                    # steps of the same clip, or of the same part of the same blow
+var _feet: Array[Dictionary] = [{}, {}]      # where each foot stands in the world, and while it makes a step: from where, steps left
 var _behind := Node2D.new()
 var _swing := Node2D.new()
 
@@ -51,11 +55,12 @@ func squash(x: float, y: float) -> void:
 ## Called by the hero in every step, also while a hit holds the world: then only the scarf goes on.
 func show_state(now: Dictionary) -> void:
 	if ActStep.running():
-		_same = _same + 1 if s.get("clip") == now.clip else 0
+		_same = _same + 1 if ["clip", "attack", "phase"].all(func(key: String) -> bool: return s.get(key) == now[key]) else 0
 		s = now
 		grow = grow.lerp(Vector2.ONE, 0.22)
 		var at_once: bool = s.attack != "" and s.phase != "startup"
-		pose = _mix(pose, _wanted(), 1.0 if at_once else minf(0.42 + 0.08 * _same, 1.0))
+		_body = _mix(_body, _wanted(), 1.0 if at_once else minf(0.42 + 0.08 * _same, 1.0))
+		pose = _stand(_body)
 		for g in ghosts:
 			g.left -= 1
 		ghosts = ghosts.filter(func(g: Dictionary) -> bool: return g.left > 0)
@@ -72,7 +77,7 @@ func _wanted() -> Array:
 	if s.attack != "":
 		var b := _blow()
 		match s.phase:
-			"startup": return b[0]
+			"startup": return _mix(b[0], b[1].slice(0, 7) + b[0].slice(7), smoothstep(0.4, 1.1, t) * 0.6)     # the body goes ahead of the blade
 			"active": return _mix(b[1], b[2], clampf(t * 1.3 - 0.45, 0.0, 1.0))     # its first step is the contact: a hit freezes on that
 		return _mix(b[2], POSES.idle if s.floor else POSES.fall, smoothstep(0.4, 1.0, t))
 	var out: Array = POSES.get(s.clip, POSES.idle)
@@ -83,6 +88,27 @@ func _wanted() -> Array:
 		"fall": out = _mix(POSES.top, out, clampf(s.speed.y / 2.5, 0.0, 1.0))
 		"land": out = _mix(out, POSES.idle, t)
 	return _mix(out, POSES.skid, minf(s.turn * 1.6, 1.0))
+
+
+## A foot that stands keeps its place on the ground while the body goes on. When the pose wants it too far away it makes a step, and a blow that lands ends it.
+func _stand(p: Array) -> Array:
+	var out := p.duplicate()
+	var stands: bool = s.floor and (s.attack != "" or s.clip in ["idle", "land", "crouch"])
+	for i in 2:
+		var x := 3 + i * 2
+		var wanted: float = global_position.x + s.facing * p[x]
+		var foot := _feet[i]
+		if not stands or not foot.has("at") or absf(wanted - foot.at) > 20.0 or (foot.left > 0 and s.phase == "active"):
+			_feet[i] = {"at": wanted, "left": 0}
+			continue
+		if foot.left == 0 and absf(wanted - foot.at) > SLIP:
+			foot.merge({"from": foot.at, "left": STEP}, true)
+		if foot.left > 0:
+			foot.left -= 1
+			foot.at = lerpf(wanted, foot.from, float(foot.left) / STEP)
+			out[x + 1] += 2.5 * sin(PI * foot.left / STEP)
+		out[x] = (foot.at - global_position.x) * s.facing
+	return out
 
 
 func _blow() -> Array:

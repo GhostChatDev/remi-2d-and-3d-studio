@@ -104,10 +104,20 @@ func _blows() -> void:
 	hero.connected_hit.connect(func(move: String, _r: String) -> void: stops[move] = stops.get(move, -1))
 	hero.look_play("combo")
 	var highest := 0.0
+	var leap := 0.0                       # px of the hand in one step while a blow winds up, seen from the hero
+	var slide := 0.0                      # px that the front foot went without being lifted
+	var hand: Vector2
+	var foot := Vector2.INF
 	var i := 0
 	while i < 40 or (hero.look_busy() and i < 100 * chain.size()):
 		i += 1
 		await physics_frame
+		var before := [hand, foot]
+		hand = hero.look_points().hand - hero.position
+		foot = hero.position + Vector2(hero.look.pose[3], -hero.look.pose[4])
+		if hero.st == "attack" and hero.state().phase == "startup" and began.size() > 1:
+			leap = maxf(leap, hand.distance_to(before[0]))
+			slide += foot.distance_to(before[1]) if maxf(foot.y, before[1].y) > hero.position.y - 0.5 and minf(foot.y, before[1].y) > hero.position.y - 0.5 else 0.0
 		highest = maxf(highest, hero.position.y - foe.position.y)
 		if stops.values().has(-1):
 			stops[began[-1]] = ActStep.left()
@@ -117,6 +127,8 @@ func _blows() -> void:
 	check(stops.values().min() >= 2 and stops.get(chain[-1], 0) == stops.values().max(), "the world stops with every hit, longest with the last: %s (is the last not the heaviest? Then change the order of the chain, or the blow)" % [stops])
 	var up: float = hero.feel.attacks[chain[-1]].launch
 	check(highest >= up * up, "the last one throws the foe as high as its number says: launch %.1f, %.0f px" % [up, highest])
+	check(leap < hero.size.y * 0.5, "from blow to blow the arm swings over, it never jumps: at most %.0f px in one step" % leap)
+	check(slide < 3.0, "the front foot stands or makes a step, it does not slide along: %.1f px" % slide)
 	check(SndBox.count("whoosh") == chain.size() and SndBox.count("slash") >= chain.size(), "each blow has its swing and its hit")
 
 
