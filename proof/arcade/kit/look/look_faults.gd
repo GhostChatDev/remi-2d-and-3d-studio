@@ -34,7 +34,7 @@ static func of(f: Dictionary, m: LookMeasure) -> Array[Dictionary]:
 		add.call("hidden", f.hidden.step, "at the hit %d %% of the hero is covered (effects %d %%, foe %d %%), of the blade %s" % [f.hidden.hero * 100, f.hidden.by_effects * 100, f.hidden.by_foe * 100,
 			"nobody knows" if f.hidden.blade == null else "%d %%" % (f.hidden.blade * 100)])
 	if f.feet.slide_px > maxf(m.high * l.slide, 2.0):
-		add.call("feet_slide", f.feet.from, "a standing foot slides %.0f px from step %d to %d" % [f.feet.slide_px, f.feet.from, f.feet.to])
+		add.call("feet_slide", f.feet.from, _feet(f.feet, m.strike >= 0))
 	if f.pictures.biggest_jump > l.jump:
 		add.call("jump", f.pictures.jump_step, "%d %% of the outline changes in one step, without a picture in between" % (f.pictures.biggest_jump * 100))
 	if f.loose.held_steps >= 3 and f.loose.part < l.loose:
@@ -42,3 +42,17 @@ static func of(f: Dictionary, m: LookMeasure) -> Array[Dictionary]:
 	if m.hit and f.sounds.at_hit != null and f.sounds.at_hit < 2:
 		add.call("thin_sound", f.contact.step, "%d sounds at the hit" % f.sounds.at_hit)
 	return out
+
+
+## What is wrong with the feet, and which way to mend it.
+static func _feet(f: Dictionary, blow: bool) -> String:
+	var where := "%.0f px from step %d to %d" % [f.slide_px, f.from, f.to]
+	if f.glides:
+		return "the body glides: the feet go along with it on one picture, " + where
+	if blow or absf(f.with_body) < 0.05:
+		return "a standing foot slides " + where
+	if f.with_body < 0.0:
+		return "a standing foot slips back %s: the step is too long for this speed, or the legs too fast" % where
+	if f.with_body > 0.85:
+		return "the feet never stand, they go %s, faster than the body: the legs run the wrong way" % where if f.with_body > 1.05 else "the feet never stand, they go along with the body " + where
+	return "a standing foot goes along with the body for %d %% of the way, %s: the step is too short for this speed, or the legs too slow" % [f.with_body * 100, where]

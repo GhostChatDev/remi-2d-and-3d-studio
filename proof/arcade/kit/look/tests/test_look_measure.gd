@@ -20,6 +20,8 @@ func run() -> void:
 	_no_windup()
 	_slide()
 	_walk()
+	_run_cycle()
+	_lying_feet()
 	_pictures()
 	_combo()
 	_struck()
@@ -142,6 +144,56 @@ func _walk() -> void:
 		else:
 			check("feet_slide" in faults(f), "a body that goes 0.5 px a step faster than its feet slides: %s" % f.feet)
 			near(f.feet.slide_px, 6.0, 1.5, "... by so much in one stand of 12 steps, px")
+
+
+## A run as games draw it: each foot stands for a third of the time, comes down creeping low over the floor and leaves it as low.
+## wrong: "half" too short a step, "mirror" the picture turned round, "statue" one picture for all, "fast" legs that run too fast.
+func runner(wrong: String, named: bool = false, lie: bool = false) -> Array[LookShot]:
+	var out: Array[LookShot] = []
+	var speed := 2.3
+	var reach := speed * 22.0 * 0.17 * float({"half": 0.5, "fast": 1.5}.get(wrong, 1.0))
+	for i in 50:
+		var s := LookShot.new()
+		s.phase = "loop"
+		s.root = Vector2(roundf(100 + i * speed), 200)
+		s.points = {"feet": s.root}
+		s.body = Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+		_box(s.body, Rect2(-6, -40, 12, 34), SKIN)
+		for foot in 2:
+			var u := fmod(i / 22.0 + foot * 0.5, 1.0)
+			var k := smoothstep(0.34, 1.0, u)
+			var at := Vector2(lerpf(reach, -reach, u / 0.34), 0.0) if u < 0.34 else Vector2(lerpf(-reach, reach, k), -8.0 * sin(PI * pow(k, 0.7)))
+			if wrong == "statue":
+				at = Vector2(-6 + foot * 11, 0)
+			var drawn := at * Vector2(-1 if wrong == "mirror" else 1, 1)
+			var x := roundf(100 + i * speed + drawn.x) - s.root.x
+			_box(s.body, Rect2(x - 3, roundf(drawn.y) - 6, 8, 6), SKIN)
+			_line(s.body, Vector2(0, -10), Vector2(x, roundf(drawn.y) - 5), SKIN, 3)
+			if named:
+				s.points[["foot_l", "foot_r"][foot]] = Vector2(100 + i * speed + (at if lie else drawn).x, 200 + at.y)
+		out.append(s)
+	return out
+
+
+func _run_cycle() -> void:
+	for named: bool in [false, true]:
+		var by := " (feet named)" if named else " (seen in the picture)"
+		var f := LookMeasure.facts(runner("", named), 1, ORIGIN, 1.0)
+		check(f.feet.slide_px < 1.5 and f.faults.is_empty(), "a right run stands%s: %s" % [by, f.feet])
+		f = LookMeasure.facts(runner("half", named), 1, ORIGIN, 1.0)
+		check(faults(f) == ["feet_slide"] and f.feet.slide_px > 5.0 and absf(f.feet.with_body - 0.5) < 0.15 and "too short" in f.faults[0].says, "half a step slides half the way%s: %s" % [by, f.feet])
+		f = LookMeasure.facts(runner("mirror", named), 1, ORIGIN, 1.0)
+		check(faults(f) == ["feet_slide"] and f.feet.slide_px > 14.0 and "wrong way" in f.faults[0].says, "a body drawn the wrong way round is the worst%s: %s" % [by, f.feet])
+		f = LookMeasure.facts(runner("statue", named), 1, ORIGIN, 1.0)
+		check(faults(f) == ["feet_slide"] and f.feet.slide_px > 90.0 and "glides" in f.faults[0].says, "a statue glides all the way%s: %s" % [by, f.feet])
+		f = LookMeasure.facts(runner("fast", named), 1, ORIGIN, 1.0)
+		check(faults(f) == ["feet_slide"] and f.feet.with_body < -0.3 and "too long" in f.faults[0].says, "legs too fast run the floor away%s: %s %s" % [by, f.feet, f.faults])
+
+
+## Feet named where nothing is drawn are not believed.
+func _lying_feet() -> void:
+	var f := LookMeasure.facts(runner("mirror", true, true), 1, ORIGIN, 1.0)
+	check("feet_slide" in faults(f) and f.feet.by == "picture", "the names of the feet say a right run, the picture is turned round: the picture counts: %s" % f.feet)
 
 
 ## Baked pictures that stay for several steps, and a strike that begins with the last picture of the wind-up.

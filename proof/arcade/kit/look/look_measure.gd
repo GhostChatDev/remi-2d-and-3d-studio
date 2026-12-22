@@ -155,7 +155,7 @@ func _all() -> Dictionary:
 	f.smear = LookParts.smear(self)
 	f.hidden = LookParts.hidden(self)
 	f.tip = LookPaths.tip(self)
-	f.feet = LookPaths.feet(self)
+	f.feet = LookFeet.of(self)
 	f.loose = LookPaths.loose(self)
 	f.sounds = _sounds()
 	f.not_measured = unknown

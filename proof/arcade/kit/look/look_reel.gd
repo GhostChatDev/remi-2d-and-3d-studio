@@ -31,7 +31,7 @@ static func from(shots: Array[LookShot], begin: int, origin: Vector2, scale: flo
 				one = one.expand(Vector2i((s.points[id] - s.root) * scale + origin))
 		box = one if i == 0 else box.merge(one)
 		var step := {"phase": s.phase, "frozen": s.frozen, "change": snappedf(m.change[i], 0.001), "root": _list(s.root), "sounds": s.sounds,
-			"soles": LookPaths.soles(m, i).map(func(v: Vector2) -> Array: return _list(v))}
+			"soles": LookFeet.soles(m, i).map(func(v: Vector2) -> Array: return _list(v))}
 		for id: String in s.points:
 			step[id] = _list(s.points[id])
 		r.steps.append(step)
