@@ -26,7 +26,11 @@ var ghost: bool = false          # flies through walls
 var stands_on: String = "stone"  # what the ground is made of, for dust and sound: the game says it
 var painter: Callable = Callable()  # func(body: ActBody, state: Dictionary) -> void, draws with body.draw_*
 var skin: Node = null
+var has_clip: Callable = Callable()   # func(clip: String) -> bool: does the picture know it? See wears()
+var strides: Dictionary = {}     # clip -> px the feet of the picture go in one round of a walk or run
+var made_for: Dictionary = {}    # clip -> {phase: steps it was drawn for}
 var _shape: CollisionShape2D = null
+var _worn: Object = null         # holds the sheet, or it could be gone while he still asks it
 var _aloft: bool = false         # was in the air at the end of the last move
 var _left: float = 0.0           # y at which it left the ground
 var _top: float = 0.0            # y of the highest point since then
@@ -232,7 +236,39 @@ func set_skin(node: Node) -> void:
 	skin = node
 	if node != null:
 		add_child(node)
+		wears(node)
 	queue_redraw()
+
+
+## Learns from the picture what it knows:  hero.wears(sheet)  with an SprSheet, once. Then state() asks for no clip that is not there, the
+## legs turn as fast as the ground goes by, and he breathes as slowly as he was drawn. A skin of your own says what it can of the same:
+## has_clip(clip: String) -> bool,  strides = {"run": 82.8} in px,  steps = {"idle": {"loop": 96}}
+func wears(picture: Object) -> void:
+	_worn = picture
+	for word: String in ["has", "has_clip"]:
+		if picture.has_method(word):
+			has_clip = Callable(picture, word)
+	if picture.get("strides") is Dictionary:
+		strides = picture.get("strides")
+	if picture.get("steps") is Dictionary:
+		made_for = picture.get("steps")
+
+
+## Has his picture this clip? One that says nothing has the old names, the placeholder doll has all.
+func shows(clip: String) -> bool:
+	if has_clip.is_valid():
+		return has_clip.call(clip)
+	return not clip in ActClips.LATER or (skin == null and not painter.is_valid())
+
+
+## The clip that is shown for this name: itself, or its stand-in if the picture lacks it.
+func picture_of(clip: String) -> String:
+	return ActClips.known(clip, has_clip) if has_clip.is_valid() else clip
+
+
+## Where a loop is, 0 to 1, after so many steps lived: as slow as it was drawn, or one round in `usual` steps.
+func round_at(clip: String, step: int, usual: float) -> float:
+	return fmod(step / float(made_for.get(clip, {}).get("loop", usual)), 1.0)
 
 
 ## Where the picture of it stands: whole pixels, or exactly where it is if the camera is smooth. The rules only know `position`.

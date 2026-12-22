@@ -6,8 +6,6 @@ extends RefCounted
 ##   art.show_on(sprite, "jab_l", "active", 0.5, looks_left)      a Sprite2D whose position is the feet
 ##   art.draw(canvas_item, "idle", "loop", 0.2, feet)             or straight from _draw
 
-const NAMES: String = "res://kit/action/act_clips.gd"      # if that kit is there, it knows which clip stands in for one that was not baked
-
 var texture: Texture2D
 var clips: Dictionary = {}
 var times: Dictionary = {}             # clip -> phase -> the place 0..1 of each frame, where they do not lie evenly: more of them where much moves
@@ -18,7 +16,6 @@ var problems: Array[String] = []
 var _atlas: Dictionary = {}
 
 static var _open: Dictionary = {}
-static var _names: GDScript = load(NAMES) if ResourceLoader.exists(NAMES) else null
 
 
 ## Path without an ending. The same sheet is read only once.
@@ -61,17 +58,11 @@ func count(clip: String, phase: String) -> int:
 	return clips[clip][phase].size() if has(clip, phase) else 0
 
 
-## The clip, or the one that stands in for it here: run for start, land for land_hard ... (ActClips).
-func known(clip: String) -> String:
-	return clip if _names == null or clips.has(clip) else _names.known(clip, has)
-
-
 ## The numbers of a frame: x, y, w, h, feet x, feet y. A phase that was not baked shows the clip's nearest one,
-## a clip that was not baked and has no other shows the first clip of the sheet, so a fighter is never invisible.
+## a clip that was not baked shows the first clip of the sheet, so a fighter is never invisible.
 func numbers(clip: String, phase: String, t: float) -> Array:
 	if clips.is_empty():
 		return [0, 0, 1, 1, 0, 0]
-	clip = known(clip)
 	var phases: Dictionary = clips.get(clip, clips.values()[0])
 	var frames: Array = phases.get(phase, phases.values()[-1 if phase == "recovery" or phase == "stun" else 0])
 	return frames[which(clip, phase, t, frames.size())]

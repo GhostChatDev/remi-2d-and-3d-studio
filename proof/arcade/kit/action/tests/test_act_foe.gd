@@ -51,6 +51,7 @@ func run() -> void:
 	await _test_charger()
 	await _test_juggle()
 	await _test_death()
+	await _test_as_drawn()
 	_clean()
 
 
@@ -195,3 +196,31 @@ func _test_death() -> void:
 		Input.action_release("act_attack")
 		await steps(9)
 	check(not is_instance_valid(foe) or foe.hp <= 0, "the chain of the blade beats a walker of 6 health")
+
+
+## A picture that has a walk of 24 px in one round and breathes for 100 steps.
+class Drawn extends RefCounted:
+	var strides: Dictionary = {"walk": 24.0}
+	var steps: Dictionary = {"idle": {"loop": 100}}
+
+	func has(clip: String) -> bool:
+		return clip in ["idle", "walk", "hook"]
+
+
+## Its feet stand still on the ground, and it asks its picture for nothing that is not there.
+func _test_as_drawn() -> void:
+	await _setup("walker", 200.0, {"touch": false, "sight": 0, "rest": 99999, "speed": 0.8})
+	foe.wears(Drawn.new())
+	await steps(5)
+	var x := foe.position.x
+	var s := foe.state()
+	await steps(10)
+	near(fposmod(foe.state().t - s.t, 1.0), absf(foe.position.x - x) / 24.0, 0.05, "8 px are a third of a round of its walk")
+	check(s.clip == "walk", "it knows walk_f by the name of its picture: %s" % s.clip)
+	foe.data.speed = 0.0
+	await steps(3)
+	s = foe.state()
+	await steps(25)
+	near(fposmod(foe.state().t - s.t, 1.0), 0.25, 0.001, "and it breathes as slowly as it was drawn")
+	_blow(1)
+	check(foe.state().clip == "idle", "hit, without a picture for it: %s" % foe.state().clip)

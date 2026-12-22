@@ -19,7 +19,6 @@ const DASHES: Array[String] = ["dash", "roll", "backdash"]
 
 var feel: ActFeel = ActFeel.preset("blade"): set = set_feel
 var control: Callable = ActInput.read   # func() -> int, bits of ActInput
-var has_clip: Callable = Callable()     # func(clip: String) -> bool: does his picture know it? SprSheet.has fits; not set: it knows all
 var held: int = 0
 var stick: Vector2i = Vector2i.ZERO
 var buf: Dictionary = {ActInput.JUMP: 0, ActInput.DASH: 0, ActInput.ATTACK: 0, ActInput.SHOOT: 0, ActInput.SPECIAL: 0}
@@ -54,9 +53,9 @@ func height() -> float:
 	return feel.size.y
 
 
-## px of two steps of the run. The picture of the run uses the same number, so its feet stand still on the ground.
+## px of two steps of the run: as his picture was drawn (see wears), or 22 steps at full speed. Feet, their sound and their dust go by it.
 func stride() -> float:
-	return feel.run_speed * 22.0
+	return strides.get("run", feel.run_speed * 22.0)
 
 
 func set_feel(f: ActFeel) -> void:
@@ -65,16 +64,6 @@ func set_feel(f: ActFeel) -> void:
 	corner = f.corner
 	if st != "dead":
 		go("air")
-
-
-func set_skin(node: Node) -> void:
-	super(node)
-	if node != null and node.has_method("has_clip"):
-		has_clip = Callable(node, "has_clip")
-
-
-func shows(clip: String) -> bool:
-	return not has_clip.is_valid() or has_clip.call(clip)
 
 
 ## A short picture begins with its word. The run that follows always begins at the same place, so the last picture can lead into it.

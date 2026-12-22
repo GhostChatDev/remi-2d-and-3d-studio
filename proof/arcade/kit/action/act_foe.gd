@@ -38,6 +38,7 @@ var mem: Dictionary = {}          # what the pattern keeps
 var children: Array = []          # foes it called
 var juggled: int = 0              # hits in the air since it stood
 var steps: int = 0
+var paced: float = 0.0            # px, for the legs of a picture that knows its stride
 var home: Vector2 = Vector2.ZERO
 var stun_len: int = 0
 var poise_left: int = 0
@@ -247,6 +248,7 @@ func fall_and_move() -> void:
 	else:
 		vel.y = minf(vel.y + pull(), data.fall_max)
 	move(vel)
+	paced += absf(vel.x)
 
 
 func _brain() -> void:
@@ -396,7 +398,7 @@ func _die(dir: int) -> void:
 
 
 func state() -> Dictionary:
-	var s := {"clip": "idle", "phase": "loop", "t": fmod(steps / 40.0, 1.0), "facing": facing, "flash": _flash > 2, "state": st, "kind": kind, "pattern": pattern.get("type", "")}
+	var s := {"clip": "idle", "phase": "loop", "t": -1.0, "facing": facing, "flash": _flash > 2, "state": st, "kind": kind, "pattern": pattern.get("type", "")}
 	match st:
 		"move":
 			if absf(vel.x) > 0.1:
@@ -409,6 +411,9 @@ func state() -> Dictionary:
 		"down": s.merge({"clip": "knockdown", "phase": "stun", "t": clampf(t / 26.0, 0.0, 1.0)}, true)
 		"dizzy": s.clip = "dizzy"
 		"dead": s.merge({"clip": "ko", "phase": "stun", "t": clampf(float(t) / int(data.dead_steps), 0.0, 1.0)}, true)
+	s.clip = picture_of(s.clip)
+	if s.t < 0.0:
+		s.t = fmod(paced / strides[s.clip], 1.0) if strides.has(s.clip) else round_at(s.clip, steps, 40.0)
 	return s
 
 

@@ -22,6 +22,8 @@ func run() -> void:
 	await _old_sheet()
 	await _take_nothing()
 	await _skin()
+	await _as_drawn()
+	await _stands_in()
 	_clean()
 
 
@@ -167,3 +169,80 @@ func _skin() -> void:
 	made.reload()
 	hero.set_skin(made.new())
 	check(hero.shows("skid") and not hero.shows("turn"), "a skin with has_clip() says itself what it has")
+
+
+## A picture that says how far its run goes in one round and how long it breathes.
+class Drawn extends RefCounted:
+	var strides: Dictionary = {"run": 30.0}
+	var steps: Dictionary = {"idle": {"loop": 96}, "run": {"loop": 20}, "fall": {"loop": 12}}
+	var clips: Array[String] = ["idle", "run", "fall", "cut"]
+
+	func has(clip: String) -> bool:
+		return clip in clips
+
+
+## px the feet go for one round of the clip shown, from where t jumps back to 0 to where it does so again; -1: it never did.
+func _round(who: ActBody, clip: String, for_steps: int) -> float:
+	var from := NAN
+	var last := 0.0
+	for i in for_steps:
+		await frames(1)
+		await process_frame
+		var s := who.state()
+		if s.clip != clip:
+			return -1.0
+		if s.t < last - 0.5:
+			if not is_nan(from):
+				return absf(who.position.x - from)
+			from = who.position.x
+		last = s.t
+	return -1.0
+
+
+## The feet stand still on the ground only if the legs turn as fast as the ground goes by; sounds and dust hang on the same feet.
+func _as_drawn() -> void:
+	await _setup()
+	script_ = [[200, R]]
+	await frames(12)
+	near(await _round(hero, "run", 60), hero.feel.run_speed * 22.0, 2.0, "without a word from the picture one round of the run is 22 steps long")
+	await _setup()
+	hero.wears(Drawn.new())
+	var at: Array = []
+	hero.moved.connect(func(what: String, how: Dictionary) -> void:
+		if what == "step":
+			at.append([hero.position.x, how.foot, hero.state().t]))
+	script_ = [[200, R]]
+	await frames(12)
+	near(await _round(hero, "run", 60), 30.0, 2.0, "drawn for 30 px he runs 30 px in one round")
+	await frames(40)
+	var far := range(3, at.size()).map(func(i: int) -> float: return at[i][0] - at[i - 1][0])
+	check(at.size() > 4 and far.all(func(d: float) -> bool: return absf(d - 15.0) <= 2.0), "a foot comes down every 15 px: %s" % [far])
+	check(at.all(func(e: Array) -> bool: return absf(e[2] - 0.5 * e[1]) < 0.1), "foot 0 at t 0, foot 1 at t 0.5: %s" % [at.map(func(e: Array) -> String: return "%d %.2f" % [e[1], e[2]])])
+	script_ = []
+	await frames(20)
+	await process_frame
+	var t: float = hero.state().t
+	await frames(24)
+	await process_frame
+	near(fposmod(hero.state().t - t, 1.0), 0.25, 0.001, "24 steps are a quarter of a breath of 96")
+
+
+## The rules name only what the picture has, so whoever reads clip and t (body, hand, front arm, blade) gets one and the same.
+func _stands_in() -> void:
+	await _setup()
+	var art := Drawn.new()
+	hero.wears(art)
+	var seen := {}
+	script_ = [[20, R], [20, L], [12, 0], [24, J], [40, 0], [3, ActInput.DASH], [40, 0], [3, ActInput.ATTACK], [40, 0]]
+	for i in 230:
+		await frames(1)
+		await process_frame
+		seen[[hero.st, hero.state().clip]] = true
+		if i == 210:
+			hero.take({"damage": 1})
+	var names := seen.keys().map(func(k: Array) -> String: return "%s: %s" % k)
+	check(seen.keys().all(func(k: Array) -> bool: return art.has(k[1])), "he asks for no clip that is not there: %s" % [names])
+	check(["air: run", "air: fall", "dash: run", "attack: cut", "hurt: idle", "stand: run", "stand: idle"].all(func(k: String) -> bool: return k in names), "and has one for all he does")
+	await _setup()
+	hero.set_skin(Node2D.new())
+	check(not hero.shows("turn") and not hero.shows("hurt") and hero.shows("run"), "a skin that says nothing is asked for no clip of the new ones")

@@ -2,7 +2,8 @@ class_name ActHero
 extends ActHeroMove
 ## The hero of a 2D action game: ActHeroMove for the legs, and here blades, guns, health, parry and what a hit does to it.
 ##   var hero := ActHero.new(); hero.feel = ActFeel.preset("blade"); view.world.add_child(hero); hero.place(map.spawn("P"))
-## Connect the signals to sounds.
+##   var art := SprSheet.open("res://art/hero"); hero.wears(art)      once; then show it by s = hero.state() in every step:
+##   art.show_on(sprite, s.clip, s.phase, s.t, s.facing < 0)          sound, dust and light listen to the signal moved (chapter 36)
 
 signal attacked(attack_name: String)
 signal connected_hit(attack_name: String, result: String)
@@ -470,9 +471,9 @@ func muzzle() -> Vector2:
 	return hand if ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(2, 2), Vector2i(4, 4))) else at
 
 
-## clip (its names: ActClips), phase, t and facing by the contract; more for those who want it: aim, shooting, flash, charge 0..1, attack, state.
+## clip (its names: ActClips; one that his picture has, see wears), phase, t and facing by the contract; more for those who want it: aim, shooting, flash, charge 0..1, attack, state.
 func state() -> Dictionary:
-	var s := {"clip": "idle", "phase": "loop", "t": fmod(steps / 48.0, 1.0), "facing": facing, "aim": aim_way(), "shooting": shoot_t > 0, "flash": _flash > 0, "state": st,
+	var s := {"clip": "idle", "phase": "loop", "t": -1.0, "facing": facing, "aim": aim_way(), "shooting": shoot_t > 0, "flash": _flash > 0, "state": st,
 		"attack": attack.name if attack != null else "", "charge": clampf(float(charge) / int(feel.gun.get("charge", 1000000)), 0.0, 1.0)}
 	match st:
 		"stand":
@@ -495,7 +496,7 @@ func state() -> Dictionary:
 		"wall": s.clip = "wall_slide"
 		"ladder", "ledge", "climb_up":
 			s.clip = "climb"
-			s.t = fmod(walked / (24.0 * feel.tall()), 1.0) if st == "ladder" else (0.0 if st == "ledge" else float(t) / feel.ledge_steps)
+			s.t = fmod(walked / float(strides.get("climb", 24.0 * feel.tall())), 1.0) if st == "ladder" else (0.0 if st == "ledge" else float(t) / feel.ledge_steps)
 		"dash", "roll", "backdash":
 			s.merge({"clip": st, "phase": "active", "t": clampf(float(t + 1) / dash_len, 0.0, 1.0)}, true)
 		"attack":
@@ -506,6 +507,9 @@ func state() -> Dictionary:
 		"dead": s.merge({"clip": "ko", "phase": "stun", "t": clampf(t / 30.0, 0.0, 1.0)}, true)
 	if _short != "" and st in ["stand", "air"]:
 		s.merge({"clip": _short, "phase": ActClips.SHORT[_short][0], "t": ActClips.place(_short, _short_t, _pushed_on)}, true)
+	s.clip = picture_of(s.clip)
+	if s.t < 0.0:
+		s.t = round_at(s.clip, steps, 48.0)
 	return s
 
 
