@@ -29,6 +29,12 @@ const BONES: Dictionary = {
 	"heel": -3.4, "ball": 4.6,                            # where the sole rolls, from the ankle
 	"reach": 40.0}                                        # of the weapon, from the fist to its tip
 
+## The pose of a body of which nobody says anything: every word of a pose.
+const REST: Dictionary = {
+	"hip": Vector2(0, -0.97), "lean": 0.0, "curl": 0.0, "twist": 0.0, "stretch": 1.0, "neck": 0.0, "look": 0.0,
+	"hand_n": Vector2(0.2, 0.9), "hand_f": Vector2(0.2, 0.9), "bend_n": 1.0, "bend_f": 1.0, "grip": 0.0, "blade": 60.0, "reach": 1.0, "loose": 0.0, "roll": 0.0,
+	"foot_n": Vector3(-0.2, 0, 0), "foot_f": Vector3(0.2, 0, 0), "wind": Vector2.ZERO}
+
 var bones: Dictionary
 var data: Dictionary
 var ramps: Dictionary = {}

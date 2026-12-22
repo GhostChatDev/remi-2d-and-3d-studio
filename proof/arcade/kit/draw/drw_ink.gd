@@ -26,6 +26,7 @@ var size: Vector2i
 var lamp: Vector3 = LAMP.normalized()
 var line: int = Color("#170b20").to_abgr32()       # colour of outline()
 var pixels: PackedInt32Array                       # 0 = nothing
+var _used: Rect2i                                  # what outline() has to look at
 var _dark: PackedInt32Array                        # darkest tone of the part that lies on top here
 
 
@@ -47,6 +48,7 @@ func part(outlines: Array[PackedVector2Array], colours: PackedInt32Array, round_
 	var box := _box(outlines)
 	if box.size.x <= 0 or box.size.y <= 0:
 		return
+	_used = box if not _used.has_area() else _used.merge(box)
 	var w := box.size.x * S
 	var h := box.size.y * S
 	var at := box.position * S
@@ -73,6 +75,7 @@ func part(outlines: Array[PackedVector2Array], colours: PackedInt32Array, round_
 func dot(at: Vector2, colour: String) -> void:
 	var p := Vector2i(at.floor())
 	if Rect2i(Vector2i.ZERO, size).has_point(p):
+		_used = Rect2i(p, Vector2i.ONE) if not _used.has_area() else _used.expand(p).expand(p + Vector2i.ONE)
 		pixels[p.y * size.x + p.x] = Color(colour).to_abgr32()
 
 
@@ -86,8 +89,8 @@ func stamp(rows: Array, at: Vector2, colours: Dictionary) -> void:
 ## The dark line round everything. Last.
 func outline() -> void:
 	var old := pixels.duplicate()
-	for y in size.y:
-		for x in size.x:
+	for y in range(maxi(_used.position.y - 1, 0), mini(_used.end.y + 1, size.y)):
+		for x in range(maxi(_used.position.x - 1, 0), mini(_used.end.x + 1, size.x)):
 			var i := y * size.x + x
 			if old[i] == 0 and ((x > 0 and old[i - 1] != 0) or (x < size.x - 1 and old[i + 1] != 0) or (y > 0 and old[i - size.x] != 0) or (y < size.y - 1 and old[i + size.x] != 0)):
 				pixels[i] = line
