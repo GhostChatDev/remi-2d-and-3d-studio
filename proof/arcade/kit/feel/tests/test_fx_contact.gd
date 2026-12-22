@@ -55,6 +55,10 @@ func _pieces() -> void:
 	var map := ActMap.make(FxStage.room())
 	root.add_child(map)
 	var h := FxHit.new()
+	h.break_off(map.spawn("P") - Vector2(0, 2), Vector2.UP, 40, FxStyle.new().debris.stone, 30.0)
+	var under := h.pieces.filter(func(p: Dictionary) -> bool: return p.at.y > map.spawn("P").y).size()
+	check(under == 0, "stones of a landing do not begin in the ground: %d" % under)
+	h.pieces = []
 	h.break_off(map.spawn("P") - Vector2(0, 40), Vector2(1, -0.2), FxHit.PIECES[4], FxStyle.new().debris.wood)
 	var deep := 0.0
 	var hops := 0

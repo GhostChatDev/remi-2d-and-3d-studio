@@ -40,7 +40,10 @@ func strike(at: Vector2, push: Vector2, weight: int, ramp: PackedColorArray, sta
 func break_off(at: Vector2, push: Vector2, count: int, ramp: PackedColorArray, wide: float = 6.0) -> void:
 	for i in count:
 		var v := (push.normalized() * _dice.randf_range(0.8, 5.0) + Vector2(_dice.randf_range(-1.0, 1.0), -_dice.randf_range(0.8, 4.2))) * tall
-		_keep(pieces, {"at": at + Vector2(_dice.randf_range(-wide, wide), _dice.randf_range(-wide, wide)) * tall, "v": v, "size": _dice.randf_range(1.4, 3.4) * maxf(tall, 0.6), "turn": _dice.randi_range(0, 7),
+		var from := at + Vector2(_dice.randf_range(-wide, wide), _dice.randf_range(-wide, wide)) * tall
+		if ActWorld.solid(Rect2i(from, Vector2i.ONE)):
+			from.y = at.y              # none begins in the ground
+		_keep(pieces, {"at": from, "v": v, "size": _dice.randf_range(1.4, 3.4) * maxf(tall, 0.6), "turn": _dice.randi_range(0, 7),
 			"spin": _dice.randi_range(2, 5) * (1 if v.x > 0.0 else -1), "left": _dice.randi_range(LIE, LIE * 2), "hops": 0, "out": 0, "ramp": ramp, "seed": _dice.randi_range(0, 99)})
 
 

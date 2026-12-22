@@ -189,6 +189,8 @@ func _physics_process(_delta: float) -> void:
 		_images()
 		_drags()
 		dust.step()
+	else:
+		trail.wait()
 	_sway()
 	if ActJuice.current != null:
 		ActJuice.current.painter = _juice

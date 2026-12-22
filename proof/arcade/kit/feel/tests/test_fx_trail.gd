@@ -1,5 +1,6 @@
 extends TestKit
-## The light of the blade: it follows the real way, ends at the blade, is open behind, goes out from its tail and never covers the floor.
+## The light of the blade: it follows the real way, ends at the blade, is open behind, grows thinner while a hit holds the time, goes on with the
+## blade that swings through, leaves only a thin line, and never covers the floor.
 
 var stage: FxStage
 var made: Array[FxTrail] = []
@@ -7,7 +8,9 @@ var made: Array[FxTrail] = []
 
 func run() -> void:
 	_shape()
+	_after()
 	_stab()
+	_down()
 	_round()
 	await _blow("slash_1", 2)
 	await _blow("great", 4)
@@ -44,19 +47,48 @@ func _shape() -> void:
 	check(edges[0][0].distance_to(edges[1][0]) < 1.0 and edges[0][-8].distance_to(edges[1][-8]) > 20.0, "thin behind, wide in front")
 	var widest := {}
 	for w in range(1, 5):
-		var other := _cut(w).shape()
-		var most := 0.0
-		for i in other[0].size():
-			most = maxf(most, other[0][i].distance_to(other[1][i]))
-		widest[w] = most
+		widest[w] = _wide(_cut(w))
 	check(widest[1] < widest[2] and widest[2] < widest[3] and widest[3] < widest[4] and widest[4] < 60.0, "the heavier, the wider: %s" % widest)
-	var parts: Array[float] = []
-	for i in FxTrail.LIFE[2] + 1:
-		t.step(Vector2.ZERO, at(10), false)
-		parts.append(t.left())
-		if i == 3:
-			check(t.shape()[0][-1].distance_to(at(10)) < 0.1 and t.shape()[0][0].x > 0.0, "it goes out from its tail, the end at the blade goes last")
-	check(parts[0] == 1.0 and parts[3] < 0.8 and t.tips.is_empty(), "in steps, and then it is gone: %s" % [parts])
+
+
+## px of its widest place.
+static func _wide(t: FxTrail) -> float:
+	var edges := t.shape()
+	var most := 0.0
+	for i in edges[0].size():
+		most = maxf(most, edges[0][i].distance_to(edges[1][i]))
+	return most
+
+
+## What is left of it: a hit holds the time, then the blow is over and the blade stays, or swings on.
+func _after() -> void:
+	for w in range(1, 5):
+		var t := _cut(w)
+		var full := _wide(t)
+		for i in 3:
+			t.wait()
+		var early := _wide(t)
+		for i in 6:
+			t.wait()
+		check(early == full and _wide(t) < full * 0.6 and t.shape()[0].size() == t.tips.size(), "weight %d: whole at the contact, then thinner while the hit holds, so that the foe is seen" % w)
+		var parts: Array[float] = []
+		var lump := 0.0
+		for i in FxTrail.LIFE[w] + 1:
+			t.step(Vector2.ZERO, at(10), false)
+			parts.append(t.left())
+			lump = maxf(lump, _wide(t))
+			if i == 2:
+				check(t.shape()[0][-1].distance_to(at(10)) < 0.1 and t.shape()[0][0].x > 0.0, "weight %d: it goes out from its tail, the end at the blade goes last" % w)
+		check(parts[0] < 1.0 and parts[2] < parts[0] and t.tips.is_empty(), "weight %d: in steps, and then it is gone: %s" % [w, parts])
+		check(lump <= 5.0, "weight %d: after the blow only a line is left, no lump: %.1f px" % [w, lump])
+	var on := _cut(2)
+	on.step(Vector2.ZERO, at(50), false)
+	check(on.shape()[0][-1].distance_to(at(50)) < 0.1 and _wide(on) > 5.0 and _wide(on) < 20.0, "the blade swings through: the light goes with it, smaller: %.0f px" % _wide(on))
+	on.step(Vector2.ZERO, at(90), false)
+	check(on.shape()[0][0].angle() > deg_to_rad(9.0), "and nothing of it stays where the foe was hit")
+	var back := _cut(2)
+	back.step(Vector2.ZERO, at(-40), false)
+	check(back.tips[-1].distance_to(at(10)) < 0.1, "the blade goes back: the light does not")
 
 
 ## A thrust has no turn: a thin lens on its line.
@@ -67,6 +99,17 @@ func _stab() -> void:
 	t.step(Vector2(10, 0), Vector2(60, 0), true)
 	var edges := t.shape()
 	check(edges[0].size() > 5 and edges[0][edges[0].size() / 2].distance_to(edges[1][edges[1].size() / 2]) < 15.0, "a stab leaves a thin line, not a field")
+
+
+## A level blade that falls with him: the light stands over the blade, not as a spear at its tip.
+func _down() -> void:
+	var t := _new()
+	t.step(Vector2.ZERO, Vector2(60, 0), false)
+	t.begin(4)
+	for i in range(1, 5):
+		t.step(Vector2(0, i * 14), Vector2(60, i * 14), true)
+	var edges := t.shape()
+	check(edges[0].size() > 5 and Array(edges[0]).all(func(p: Vector2) -> bool: return absf(p.x - 60.0) < 0.1) and Array(edges[1]).all(func(p: Vector2) -> bool: return p.x <= 60.0) and _wide(t) > 25.0, "a blade that falls leaves light on its way, on the side of the hand: %.0f px" % _wide(t))
 
 
 func _round() -> void:
