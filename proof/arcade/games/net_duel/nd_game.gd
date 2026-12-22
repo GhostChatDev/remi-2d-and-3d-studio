@@ -42,7 +42,7 @@ var _slow: float = 0.0
 var _still: bool = false
 var _other: SubViewportContainer     # the picture of the far end
 var _other_stage: NdStage
-var _haul: Node
+var _haul: NhGame
 
 
 func _ready() -> void:
@@ -64,6 +64,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if not stage.is_inside_tree():
+		stage.free()
 	_hang_up()
 	SndBox.stop_music(0.2)
 
@@ -257,7 +259,7 @@ func to_title() -> void:
 	if _haul != null:
 		_haul.queue_free()
 		_haul = null
-		stage.visible = true
+		add_child(stage)
 		stage.camera.make_current()
 	mode = Mode.MENU
 	_start_demo()
@@ -444,4 +446,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## how: "alone" (with a helper), "host", "join"
 func start_haul(how: String, address: String = "") -> void:
-	menu.say("The haul is not here yet: %s %s" % [how, address])
+	if how == "join":
+		if NetEnet.parse(address).is_empty():
+			menu.say("Write an address such as 192.168.1.20")
+			return
+		NdSave.address = address
+		NdSave.write()
+	_hang_up()
+	mode = Mode.HAUL
+	menu.close()
+	hud.visible = false
+	remove_child(stage)              # its sky and lights must not shine into the other place
+	_haul = NhGame.new()
+	_haul.name = "Haul"
+	add_child(_haul)
+	_haul.left.connect(to_title)
+	_haul.begin(how, address)

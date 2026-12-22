@@ -401,4 +401,18 @@ func _page_ending() -> void:
 
 
 func _page_haul() -> void:
-	game.start_haul("alone")
+	_title("HAUL", "Ninety kilos, four handles, one bridge.")
+	_button("WITH A HELPER", func() -> void: game.start_haul("alone"))
+	_button("HOST FOR FRIENDS", func() -> void: game.start_haul("host"))
+	var to := LineEdit.new()
+	to.text = NdSave.address
+	to.placeholder_text = "address, such as 192.168.1.20"
+	to.custom_minimum_size = Vector2(400, 42)
+	_button("JOIN THIS ADDRESS:", func() -> void: game.start_haul("join", to.text))
+	_box.add_child(to)
+	_name_row()
+	_back()
+	_text("The last mast has lost its coil and a storm is coming. Take a handle each, turn the coil through the gate, up the ramp and over the bridge. When the flags stand out, do not be on the bridge.", NdUi.INK)
+	_text("Move W A S D, look with the mouse. E takes and lets go. Q calls. V talks to those who stand near.", NdUi.SOFT)
+	if NdSave.haul_steps > 0:
+		_text("Best: %s     coil at %d %%" % [NdSave.clock(NdSave.haul_steps), NdSave.haul_care], NdUi.MINT)
