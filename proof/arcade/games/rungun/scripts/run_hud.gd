@@ -118,8 +118,8 @@ func _player(h: RunHero, first: bool) -> void:
 
 
 func _boss_bar(b: RunBoss) -> void:
-	var r := Rect2(90, 14, 140, 6)
-	text(b.title, Vector2(160, 3), CREAM, 0.5)
+	var r := Rect2(108, 171, 100, 6)
+	text(b.title, Vector2(158, 160), CREAM, 0.5)
 	draw_rect(r.grow(1), INK)
 	draw_rect(r, Color("#3a2030"))
 	draw_rect(Rect2(r.position, Vector2(roundf(r.size.x * b.health()), 6)), RED if b.parts[b.core].flash < 2 else Color.WHITE)
@@ -217,6 +217,7 @@ func _count() -> void:
 	if game.two:
 		band.append(["hero2_x", "walk"])
 	_parade(160, band, 30.0, 1.0)
+	draw_rect(Rect2(40, 29, 240, 50), Color(0.05, 0.03, 0.1, 0.62))
 	SprBig.text(self, "THE BAND IS BACK!", Vector2(160, 8), 2)
 	var lines := game.score.count(game.two)
 	for i in lines.size():
@@ -229,9 +230,9 @@ func _count() -> void:
 		text(str(n * int(lines[i][2])), Vector2(274, y), GOLD, 1.0)
 	SprBig.text(self, str(game.score.total()), Vector2(160, 80), 3, "ice")
 	if game.count_over():
-		text("RANK: " + RunScore.rank(game.score.total()), Vector2(160, 106), GOLD, 0.5)
+		text("RANK: " + RunScore.rank(game.score.total()), Vector2(160, 110), GOLD, 0.5)
 		if game.new_best and game.clock % 24 < 17:
-			text("A NEW BEST!", Vector2(160, 117), RED, 0.5)
+			text("A NEW BEST!", Vector2(160, 121), RED, 0.5)
 
 
 func _won() -> void:

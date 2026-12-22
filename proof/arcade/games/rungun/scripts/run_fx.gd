@@ -195,6 +195,7 @@ func _bubble(b: Dictionary, used: Array[Rect2]) -> void:
 	var wide := SprFont.measure(b.text, 1.0, true).x + 7.0
 	var view := ActWorld.view()
 	var x := clampf(at.x - wide * 0.5, view.position.x + 2, view.end.x - wide - 2)
+	at.y = maxf(at.y, view.position.y + 14)
 	var r := Rect2(roundf(x), at.y - 11, wide, 11)
 	while used.any(func(o: Rect2) -> bool: return o.intersects(r)):
 		r.position.y -= 14

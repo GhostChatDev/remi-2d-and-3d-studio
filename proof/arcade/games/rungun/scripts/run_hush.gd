@@ -5,7 +5,7 @@ extends RunBoss
 ## the eyes open (a ray along the floor), the jaw drops (coals), and behind the jaw is the stove, its heart.
 ## `position` is the middle of the face.
 
-const SEAT: Vector2 = Vector2(0, -88)
+const SEAT: Vector2 = Vector2(0, -34)                 # the glass house in the forehead
 const MUFF: Vector2 = Vector2(84, -6)
 const EYE: Vector2 = Vector2(34, -10)
 const HEART: Vector2 = Vector2(0, 44)
@@ -37,7 +37,7 @@ static func put(into: Node, at: Vector2, ground: float) -> RunHush:
 	b.core = "heart"
 	b.attacks = {"slam": {"warn": 46, "active": 30, "recover": 44, "needs": "fist"}, "volley": {"warn": 34, "active": 62, "recover": 24, "needs": "barrel"},
 		"sweep": {"warn": 30, "active": 70, "recover": 30, "needs": "fist"}, "ray": {"warn": 50, "active": 74, "recover": 44}, "coals": {"warn": 30, "active": 90, "recover": 60}}
-	b.add_part("heart", 170, false)
+	b.add_part("heart", 140, false)
 	b.add_part("muff_l", 44)
 	b.add_part("muff_r", 44)
 	b.add_part("fist", 70)
@@ -182,7 +182,7 @@ func _part_gone(id: String) -> void:
 				RunShots.here().clear(ActBox.FOE)
 				go("change")
 				SndBox.play("run_fanfare", position)
-				RunFx.say(self, "MUUUSIC?! NOOO!", 100, 60)
+				RunFx.say(self, "MUUUSIC?! NOOO!", 100, 24)
 		"fist": RunFx.toss("hush_fist1", 0, at, Vector2(-1.0, -5.0))
 		"barrel": RunFx.toss("hush_gun1", 0, at, Vector2(1.0, -5.0))
 	if st in ["warn", "attack"] and attacks[now].get("needs", "") == id:
@@ -250,8 +250,11 @@ func _draw() -> void:
 			RunArt.draw(self, "hush_muff%d" % int(worn(muff) > 0.5), 0, o + Vector2(MUFF.x * s, MUFF.y) + Vector2(sin(steps * 0.2) * 1.4, 0), i == 1, 0.0, tint(muff))
 	RunArt.draw(self, "hush_seat", 0, o + SEAT)
 	if st != "dead":
-		RunArt.person(self, "officer", "fright" if mad and steps % 120 < 40 else ("laugh" if not mad else "talk"), "loop" if not (mad and steps % 120 < 40) else "stun", fmod(steps / 34.0, 1.0), o + SEAT + Vector2(0, 0), true)
-	RunArt.draw(self, "hush_seat", 0, o + SEAT + Vector2(0, 6), false, 0.0, Color(0.8, 0.8, 0.9))
+		RunArt.person(self, "officer", "fright" if mad and steps % 120 < 40 else ("laugh" if not mad else "talk"), "loop" if not (mad and steps % 120 < 40) else "stun", fmod(steps / 34.0, 1.0), o + SEAT + Vector2(0, 9), true)
+	draw_rect(Rect2(o + SEAT + Vector2(-24, -6), Vector2(48, 16)), Color("#15121c"))
+	draw_rect(Rect2(o + SEAT + Vector2(-23, -5), Vector2(46, 14)), Color("#f0b840"))
+	draw_rect(Rect2(o + SEAT + Vector2(-23, -5), Vector2(46, 2)), Color("#ffe890"))
+	draw_rect(Rect2(o + SEAT + Vector2(-23, 6), Vector2(46, 3)), Color("#8a5028"))
 	if has("fist") and st != "dead":
 		_arm(Vector2(-70, 50), fist, 1.0, tint("fist"))
 		RunArt.draw(self, "hush_fist%d" % int(worn("fist") > 0.5), 0, fist, false, 0.0, tint("fist"))

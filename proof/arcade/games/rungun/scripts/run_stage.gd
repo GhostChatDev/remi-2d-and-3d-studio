@@ -162,7 +162,7 @@ func _after_boss() -> void:
 func _send_boss(id: String) -> void:
 	SndBox.music("boss")
 	var left := float(part.gates[gate_i].x)
-	boss = RunCrab.put(self, Vector2(left + 226, 160)) if id == "crab" else RunHush.put(self, Vector2(left + 196, 88), 160.0)
+	boss = RunCrab.put(self, Vector2(left + 226, 160)) if id == "crab" else RunHush.put(self, Vector2(left + 196, 94), 160.0)
 	boss.wants.connect(func(what: String) -> void:
 		RunFx.puff(Vector2(left + 60, 10))
 		RunPickup.lay(self, what, Vector2(left + 40 + (t * 7) % 120, 8), Vector2.ZERO))
