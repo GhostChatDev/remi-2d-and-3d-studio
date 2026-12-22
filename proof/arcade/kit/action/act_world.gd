@@ -10,6 +10,7 @@ static var maps: Array[ActMap] = []
 static var solids: Array[ActSolid] = []
 static var actors: Array[ActBody] = []
 static var hero: ActBody = null          # whom foes look for
+static var camera: ActCamera = null      # what the player can see
 
 
 static func solid(r: Rect2i) -> bool:
@@ -62,6 +63,11 @@ static func strike_walls(r: Rect2i, damage: int) -> int:
 			s.strike(damage)
 			n += 1
 	return n
+
+
+## What the player sees now, in world pixels. Everything, when there is no camera (rules without a picture).
+static func view() -> Rect2i:
+	return camera.view() if is_instance_valid(camera) else EVERYWHERE
 
 
 ## The bottom of the lowest map: who falls below it is lost.

@@ -1,0 +1,71 @@
+extends TestKit
+## The camera: whole pixels, look ahead, rooms, and the shake of ActJuice.
+
+
+func _map(lines: Array, tile: int = 16, ways: Array = []) -> ActMap:
+	var m := ActMap.make(lines, tile, ways)
+	root.add_child(m)
+	return m
+
+
+func _body(at: Vector2, size: Vector2i = Vector2i(12, 24)) -> ActBody:
+	var b := ActBody.new()
+	b.size = size
+	root.add_child(b)
+	b.place(at)
+	return b
+
+
+func run() -> void:
+	await frames(2)
+	await _test_camera()
+
+
+func _test_camera() -> void:
+	ActStep.reset()
+	var line := ".".repeat(60)
+	var m := _map([line, line, line, line, line, line, line, line, line, line, line, "#".repeat(60)])
+	var b := _body(Vector2(200, 176))
+	var juice := ActJuice.new()
+	var cam := ActCamera.new()
+	root.add_child(juice)
+	root.add_child(cam)
+	cam.follow(b)
+	var whole := true
+	var back := 0
+	var last := b.position.x - cam.position.x
+	for i in 150:
+		b.vel.x = 1.7
+		b.move(Vector2(1.7, 0))
+		await physics_frame
+		var on_screen := b.position.x - cam.position.x
+		whole = whole and cam.position == cam.position.round() and b.position == b.position.round()
+		back += int(on_screen > last)
+		last = on_screen
+	check(whole, "camera and body stand on whole pixels in all of 150 steps at 1.7 px a step")
+	check(back <= 1, "the body never trembles on the picture (%d steps back)" % back)
+	near(b.position.x - cam.position.x, 160 - ActCamera.LOOK, 2, "it looks ahead")
+	ActJuice.calm = false
+	ActJuice.shake(1.0)
+	await frames(3)
+	var shook := cam.position == cam.position.round()
+	ActJuice.calm = true
+	ActJuice.shake(1.0)
+	await frames(3)
+	check(shook and juice.offset == Vector2i.ZERO, "a shake keeps whole pixels, and the calm setting takes it away")
+	ActJuice.calm = false
+	juice.trauma = 0.0
+	cam.rooms = [Rect2i(0, 0, 480, 192), Rect2i(480, 0, 480, 192)]
+	var changed: Array[int] = []
+	cam.room_changed.connect(func(i: int) -> void: changed.append(i))
+	b.place(Vector2(470, 176))
+	cam.follow(b)
+	var edge := cam.position.x
+	b.place(Vector2(486, 176))
+	await frames(3)
+	var frozen := not ActStep.running()
+	await frames(ActCamera.ROOM_STEPS + 2)
+	check(edge == 160 and cam.position.x == 480 and changed == [1], "a room holds the camera (x %d), the next one slides in (x %d)" % [edge, cam.position.x])
+	check(frozen and ActStep.running(), "everyone waits while the room slides, not longer")
+	for n: Node in [m, b, juice, cam]:
+		n.free()

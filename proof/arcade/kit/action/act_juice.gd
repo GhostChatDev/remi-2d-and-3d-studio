@@ -123,4 +123,4 @@ func _draw() -> void:
 	for t in texts:
 		ActText.write(self, t.at.round(), t.text, t.colour if t.left > 8 or t.left % 2 == 0 else Color.TRANSPARENT, true)
 	if veil > 0.0:
-		draw_rect(Rect2(-100000, -100000, 200000, 200000), Color(veil_colour, veil))
+		draw_rect(Rect2(ActWorld.view()).grow(8), Color(veil_colour, veil))
