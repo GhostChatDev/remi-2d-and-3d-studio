@@ -26,6 +26,7 @@ var _last_at := Vector2.ZERO
 var _tap: bool = false
 var _dodge: int = 0
 var _dull: int = 0
+var _used: int = 0
 var _dull_of: int = 0
 
 
@@ -174,18 +175,30 @@ func _fight() -> int:
 	var side := ActInput.RIGHT if d.x > 0 else ActInput.LEFT
 	var away := ActInput.LEFT if d.x > 0 else ActInput.RIGHT
 	var gap := absf(d.x) - f.size.x * 0.5 - 6.0
+	var boss_ := f is ActBoss
 	# What comes: a blow that is about to fall, or a shot.
-	var danger := (f.st == "warn" and f.t >= int(f.pattern.get("warn", 24)) - 5 or f.st == "attack" and f.t < 3) and gap < 46 and absf(d.y) < 60
+	var danger := (f.st == "warn" and f.t >= int(f.pattern.get("warn", 24)) - 5 or f.st == "attack" and f.t < 3) and gap < (34 if which == "hunter" else 46) and absf(d.y) < 60
 	if f.st == "attack" and gap < 34 and signf(f.vel.x) == -signf(d.x) and absf(f.vel.x) > 1.0 and absf(d.y) < 40:
 		danger = true                                 # it comes running
 	for s in ActShots.current.list:
-		if s.team == ActBox.FOE and (s.at + s.v * 9.0).distance_to(h.middle()) < 20.0:
+		if s.team == ActBox.FOE and (s.at + s.v * (13.0 if which == "hunter" else 9.0)).distance_to(h.middle()) < 20.0:
 			danger = true
+			if which == "hunter" and h.on_floor and h.st == "stand" and not s.v.y > 1.0:      # over an arrow
+				_dodge = 14
+				return ActInput.JUMP
+	if boss_ and which == "hunter" and h.on_floor and h.st in ["stand", "attack"]:      # what a lord shows, and the answer to it
+		var type: String = f.pattern.get("type", "")
+		var near_end := f.st == "warn" and f.t >= int(f.pattern.get("warn", 24)) - 4
+		if type == "blink" and f.st == "attack" and f.t >= int(f.pattern.get("steps", 24)) - 6 or type == "strike" and near_end and gap < 74.0:
+			danger = true
+		elif type == "charge" and f.st == "attack" and gap < 56.0 and h.st == "stand":
+			_dodge = 14
+			return ActInput.JUMP | side
 	if danger and h.on_floor and h.dash_rest == 0 and h.can("dash"):
 		_dodge = 2
 		return ActInput.DASH | (0 if which == "hunter" else (side if gap < 60 or h.position.x < 60 or h.position.x > stage().room.size.x * 320 - 60 else away))
 	var boss := f is ActBoss
-	var level := absf(f.position.y - h.position.y) < 26.0 or (f.flies() and d.y > -46.0 and d.y < 30.0)
+	var level := absf(f.position.y - h.position.y) < 26.0 or (f.flies() and d.y > -84.0 and d.y < 30.0)
 	if not level or (gap > 130.0 and not boss):
 		return -1
 	var long := float(CasArms.reach(h.arms[h.hand])) - 10.0
@@ -197,7 +210,9 @@ func _fight() -> int:
 		return tap(ActInput.ATTACK) | (ActInput.DOWN if f.size.y < 22 and not f.flies() else 0)      # grubs and hounds: crouch and cut low
 	if which == "runner" and gap < 110.0 and h.st == "stand" and _has_skill():
 		return tap(ActInput.SPECIAL)
-	if f.st in ["warn", "attack"] and gap < 90:
+	if which == "hunter" and gap < 130.0 and h.st == "stand" and h_faces() and absf(d.y) < 24.0 and h.wax >= 4 and steps % 40 < 2:
+		return ActInput.SHOOT
+	if gap < 90 and (f.st == "attack" or f.st == "warn" and f.t > int(f.pattern.get("warn", 24)) - 14):
 		return 0
 	if h.st == "attack" or not h.on_floor:
 		return 0
@@ -292,6 +307,11 @@ func _arrived(goal: Array) -> int:
 			if back == 0:
 				goals.pop_front()
 			return back
+		_used += 1
+		if spot.sign == "s" and _used > 5:            # sat down
+			_used = 0
+			goals.pop_front()
+			return 0
 		return tap(ActInput.UP)
 	if what.begins_with("walk"):
 		return ActInput.RIGHT if what == "walk_right" else ActInput.LEFT
@@ -367,7 +387,16 @@ func _on_edge() -> int:
 		_edge = {}
 		return 0
 	_edge_t += 1
-	return CasReach.bits(_edge.move, _edge.dir, _edge_t - 1)
+	return CasReach.bits(_edge.move, _edge.dir, _edge_t - 1) | _cut_in_air()
+
+
+## A cut on the way: it does not change the jump.
+func _cut_in_air() -> int:
+	var f := _near()
+	if f == null or hero().st != "air" or steps % 6 > 0:
+		return 0
+	var d := f.middle() - hero().middle()
+	return ActInput.ATTACK if absf(d.y) < 26.0 and d.x * hero().facing > -8.0 and absf(d.x) < 52.0 else 0
 
 
 func _weak_ahead() -> bool:

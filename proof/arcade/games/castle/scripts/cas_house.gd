@@ -19,7 +19,7 @@ var news: Array[String] = []           # what the game should say, oldest first
 
 
 static func fresh() -> Dictionary:
-	return {"room": "h1", "level": 1, "exp": 0, "hp": HP, "wax": 10, "flasks": 1, "seen": [], "taken": [], "broken": [], "beaten": [], "abilities": [], "arms": ["blade"], "hold": "blade", "sub": "taper", "subs": ["taper"], "chair": "h1", "met": false,
+	return {"room": "h1", "level": 1, "exp": 0, "hp": HP, "wax": 10, "flasks": 2, "seen": [], "taken": [], "broken": [], "beaten": [], "abilities": [], "arms": ["blade"], "hold": "blade", "sub": "taper", "subs": ["taper"], "chair": "h1", "met": false,
 		"gear": [], "coat": "", "charm": "", "names": [], "told": [], "loan": "", "due": 0, "owed": 0, "steps": 0, "kills": 0, "falls": 0, "ending": ""}
 
 
@@ -54,7 +54,7 @@ func wax_max() -> int:
 
 
 func flasks_max() -> int:
-	return 1 + count("flask")
+	return 2 + count("flask")
 
 
 func power() -> float:

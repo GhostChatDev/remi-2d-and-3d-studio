@@ -273,7 +273,7 @@ func _leave() -> void:
 	var side := -1 if b.position.x <= 1 else (1 if b.end.x >= room.size.x * 320 - 1 else 0)
 	if side == 0 or signf(hero.vel.x) == -side:
 		return
-	if hero.stick.x != side and hero.st in ["stand", "crouch", "air", "fall", "attack", "jump"]:      # a blow never throws anybody out of the room
+	if hero.stick.x != side and hero.st in ["stand", "crouch", "air", "attack", "backdash"]:      # neither a blow nor a step back takes anybody out of the room
 		hero.vel.x = 0.0
 		return
 	over = true
