@@ -124,27 +124,29 @@ FxFeel.wear(hero, FxStyle.from({"loose": [{"kind": "tail"}, {"kind": "coat"}], "
 
 ![The same blow without the line and with it: at the contact, in the freeze, after it](design/arcade/feel-one-line.png)
 
-It changes no rule: same steps, same places. It listens to the hero's signal `moved` and asks `look_points()` where hand, base and tip of the blade, neck, hip and feet are. An actor that doesn't say it gets a guess from its box, so begin with the line and give the true points later.
+It changes no rule: same steps, same places. It listens to the hero's signal `moved` and asks `look_points()` where hand, base and tip of the blade, neck, hip and feet are. An actor that doesn't say it gets a guess from its box, so begin with the line and give the true points later. If the sheet also names `tail`, `coat_n` and `coat_f` (near and far coat tail), hair and coat hang exactly there; else on neck and hip.
 
 | Layer | What you see | Less motion |
 |---|---|---|
-| `trail` | light on the real way of the blade, thin at its tail, never a ring; thicker and longer by weight | stays |
-| `ghost` | after-images of a dash, a launcher, a signature move; never on the contact | gone |
+| `trail` | light on the real way of the blade, thin at its tail, never a ring; thicker by weight. It gets thinner while the hit holds, so that the foe is seen, and leaves only a line | stays |
+| `ghost` | after-images of a dash, a launcher, a signature move; only where he has really gone away, never on the contact | gone |
 | `star`, `spark`, `debris`, `white` | a star at the contact, sparks along the push, pieces of the foe's material, one white picture of the foe | half the sparks and pieces |
-| `dust` | steps at full run, start, turn, skid, jump, landing by weight, wall; small stones at weight 4 | half |
-| `squash` | whole rows of pixels, feet stay; only for a hero whose picture is a node (`look_body()` or `set_skin`) | gone |
+| `dust` | steps at full run, start, turn, skid, jump, landing by weight, wall; pieces of the ground at weight 4; on wet ground drops and a ring instead | half |
+| `squash` | whole rows of pixels, feet stay; body and `look_over()` as one; only for a hero whose picture is a node (`look_body()` or `set_skin`) | gone |
 | `cloth` | `tail`, `scarf`, `braid`, `coat`, `cape`: they lag, whip after a cut and settle last | stays |
-| `camera`, `light` | weight 4 or signature: the picture leans up to 7 px to the contact, light on the wall | gone |
+| `camera`, `light` | weight 4 or signature: the picture leans up to 7 px to the contact; for 6 steps light on the stones of the wall, behind everybody | gone |
 | `slow`, `rumble` | the last foe of a fight falls slowly; the controller shakes by weight | stays |
 | `wet` | `FxWet.make(rect)`: wet ground mirrors what stands on it | stays, still |
 
-- **Colours and amounts are one resource, `FxStyle`:** ramps for blade, sparks, dust and debris by name, `"amount": {"dust": 0.5}`. A foe with `"material": "wood"` in its data breaks like wood.
+- **Colours and amounts are one resource, `FxStyle`:** ramps for blade, sparks, dust and debris by name, `"amount": {"dust": 0.5}`.
+- **The same words as in the sound kit.** Grounds: stone, wood, metal, wet, earth, grass, sand, snow, water; the event says it with `ground`. Materials: stone, wood, metal, cloth, glass, magic; a foe says it with `material_name`, or with `"material": "wood"` in its data. Iron means metal, mud means earth (`FxStyle.SAME`). A word nobody knows looks like stone and is told once.
 - **Switch a layer off:** `FxFeel.off("ghost")`. If the hero already draws a trail or a scarf of its own, take one of the two away: two are mush.
 - **One wind:** `FxWind.base = 0.6`. Let grass and banners ask `FxWind.at(x)` too; heavy landings push the air for all.
-- **Cloth that lies between body and front arm:** give the arm its own node, return it from `look_over()`, and write `"place": "front"`.
+- **Where cloth lies:** a `coat` is two tails. The far one hangs behind the body; the near one lies over the legs and under the front arm, if the arm is a picture of its own that `look_over()` returns, else behind too. Change it with `"place": "behind"`, `"mid"` or `"front"`.
+- **Your own room answers a great blow:** `FxFeel.of(hero).lit` tells place and strength, for lamps and windows.
 - **Check every move with the viewer.** Add `func look_smear(): return FxFeel.of(self).trail`, film, and look at `hidden` in `facts.json`: hero, blade and contact must be seen while the hit holds.
 
-The worst moment here, a great blow into three foes with tail and coat, takes under 1.5 ms a step; a test measures it. Another test switches each layer off and is red if it stays, or if another one goes with it.
+In the worst moment here, a great blow into three foes with tail and coat, nine of ten steps take under 1.5 ms (0.8 measured on the machine it was made on); a test measures it. Another test switches each layer off and is red if it stays, or if another one goes with it.
 
 ## Not proven
 
