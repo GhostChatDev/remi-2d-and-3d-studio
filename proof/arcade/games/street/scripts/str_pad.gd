@@ -23,6 +23,7 @@ const MENU: Dictionary = {
 var pressed: int = 0                     # menu bits that went down in this step; directions repeat
 var fresh: Array[int] = [0, 0]           # the same for the fight buttons of each player
 var waiting: Array = []                  # [who, action] while a new button is asked for
+var typing: bool = false                 # letters are being written: nothing counts as a button
 var _changed: Array = [{}, {}]           # who -> action -> [key, pad]
 var _was: int = 0
 var _was_held: Array[int] = [0, 0]
@@ -120,6 +121,13 @@ func reset(who: int) -> void:
 				_bind(1 - who, other)
 
 
+## The text is finished. The key that ended it is still down and must not count as OK on the page below.
+func stop_typing() -> void:
+	typing = false
+	_was = -1
+	_was_held = [-1, -1]
+
+
 func to_save() -> Array:
 	return _changed
 
@@ -175,8 +183,9 @@ func step() -> void:
 		now |= bits & 15
 		if bits & FightInput.LP:
 			now |= OK
-	if not waiting.is_empty():
+	if not waiting.is_empty() or typing:
 		now = 0
+		fresh = [0, 0]
 	pressed = now & ~_was
 	_since = 0 if now & 15 != _was & 15 else _since + 1
 	if _since >= 18 and _since % 5 == 0:

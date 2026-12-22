@@ -18,7 +18,7 @@ static var ALL: Dictionary = {
 	# the stone cutter: a wall of a man, bald, grey beard full of dust, one leather strap, rust-red trousers
 	"bram": {"name": "Bram Oxley", "height": 1.96, "legs": 0.93, "bulk": 1.62, "limb": 1.44, "shoulders": 1.34, "hips": 1.20, "waist": 1.30, "belly": 0.50, "neck_wide": 1.5, "arms": 1.04, "hands": 1.42, "head": 1.14,
 		"skin": _c("b9764e"), "hair": "none", "beard": 0.16, "beard_color": _c("cfc6b4"), "brow_color": _c("cfc6b4"), "brow": 1.9, "brow_tilt": 0.28, "jaw": 1.2, "nose": 1.35, "eyes": 1.1, "eye_color": _c("241a22"),
-		"top": "none", "sash": _c("5a3a26"), "wrap": [0.36, 0.555, _c("8c6238"), 0.010], "glove_color": _c("b9764e"),
+		"top": "none", "sash": _c("5a3a26"), "wrap": [0.36, 0.555, _c("d8c69a"), 0.010], "glove_color": _c("b9764e"),
 		"legs_color": _c("8a3430"), "trouser": 0.66, "trouser_loose": 0.034, "trouser_folds": 0.008, "boot": 0.26, "boot_loose": 0.012, "shoe_color": _c("4a3428"), "shoe_trim": _c("d9a441"), "shoe_big": 1.2,
 		"belt_color": _c("5a3a26"), "belt_high": 0.050, "buckle": _c("f0c04a")},
 	# the courier: small and quick, crest of red hair, yellow hooded top, short dark trousers, huge green shoes
@@ -31,16 +31,16 @@ static var ALL: Dictionary = {
 	# the glass blower: tall and cold, plum coat with ember trim, white hair up, long glowing gloves
 	"vesna": {"name": "Vesna Kolar", "height": 1.88, "legs": 1.06, "bulk": 0.96, "limb": 0.94, "shoulders": 1.00, "hips": 1.04, "waist": 0.84, "bust": 0.42, "neck_wide": 0.88, "head": 1.22, "hands": 1.24,
 		"skin": _c("f0c8a8"), "hair": "topknot", "hair_color": _c("eae6f2"), "hair_tie": _c("ff8a2e"), "brow_color": _c("8a7f9a"), "lips": _c("a82a4a"), "jaw": 0.86, "chin": 0.85, "brow": 0.9, "brow_tilt": 0.2, "nose": 0.95, "eyes": 1.25, "lash": 1.8, "eye_color": _c("2a1636"), "gaunt": 0.5,
-		"top": "jacket", "top_color": _c("7a4aa4"), "top_trim": _c("ff8a2e"), "vee": 0.15, "loose": 0.006, "collar": 1.4, "sleeve": 0.30, "sleeve_loose": 0.016, "cuff": 0.008,
+		"top": "jacket", "top_color": _c("7a4aa4"), "top_trim": _c("38304e"), "vee": 0.15, "loose": 0.006, "collar": 1.4, "sleeve": 0.30, "sleeve_loose": 0.016, "cuff": 0.008,
 		"wrap": [0.30, 0.555, _c("ff8a2e"), 0.007], "glove_color": _c("ff8a2e"), "glove_fat": 1.12, "legs_color": _c("38304e"), "trouser": 0.60, "trouser_loose": 0.008, "boot": 0.38, "boot_loose": 0.010, "shoe_color": _c("8c4a34"), "shoe_trim": _c("ffce6a"),
 		"coat": 0.60, "coat_color": _c("7a4aa4"), "coat_trim": _c("ff8a2e"), "belt_color": _c("ffce6a"), "belt_high": 0.022},
 }
 
 static var ALT: Dictionary = {
 	"suna": {"hair_color": _c("8a4a24"), "hair_tie": _c("f2d23c"), "top_color": _c("d84a5c"), "legs_color": _c("4a4668"), "shoe_color": _c("f2d23c"), "shoe_trim": _c("fff2d2"), "belt_color": _c("f2d23c"), "scarf_color": _c("f2d23c")},
-	"bram": {"skin": _c("d8a47c"), "glove_color": _c("d8a47c"), "beard_color": _c("6a3420"), "brow_color": _c("6a3420"), "legs_color": _c("2f6a72"), "wrap": [0.36, 0.555, _c("c9c2b0"), 0.010]},
+	"bram": {"skin": _c("d8a47c"), "glove_color": _c("d8a47c"), "beard_color": _c("6a3420"), "brow_color": _c("6a3420"), "legs_color": _c("2f6a72"), "wrap": [0.36, 0.555, _c("e0d8c4"), 0.010]},
 	"juno": {"hair_color": _c("58c8f0"), "top_color": _c("e8632e"), "top_trim": _c("a83a24"), "wrap": [0.42, 0.555, _c("3a6ac8"), 0.006], "glove_color": _c("3a6ac8"), "legs_color": _c("3c5a4a"), "shoe_color": _c("3a6ac8"), "belt_color": _c("58c8f0")},
-	"vesna": {"hair_color": _c("30283c"), "hair_tie": _c("5cf0c0"), "brow_color": _c("30283c"), "top_color": _c("d8dce8"), "top_trim": _c("2fb89a"), "wrap": [0.30, 0.555, _c("2fb89a"), 0.007], "glove_color": _c("2fb89a"), "coat_color": _c("d8dce8"), "coat_trim": _c("2fb89a"), "legs_color": _c("2c4a5e"), "shoe_color": _c("3c4a5c")},
+	"vesna": {"hair_color": _c("30283c"), "hair_tie": _c("5cf0c0"), "brow_color": _c("30283c"), "top_color": _c("d8dce8"), "top_trim": _c("2c4a5e"), "wrap": [0.30, 0.555, _c("2fb89a"), 0.007], "glove_color": _c("2fb89a"), "coat_color": _c("d8dce8"), "coat_trim": _c("2fb89a"), "legs_color": _c("2c4a5e"), "shoe_color": _c("3c4a5c")},
 }
 
 

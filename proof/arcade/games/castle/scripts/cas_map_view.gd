@@ -27,6 +27,16 @@ static func _rooms(on: CanvasItem, rooms: Dictionary, seen: Callable, colours: D
 		on.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color("#ffe27a"))
 
 
+## Where to go next: a ring that grows, also where nobody has been yet.
+static func _next(on: CanvasItem, rooms: Dictionary, id: String, cell: Vector2, from: Vector2, clock: int) -> void:
+	if not rooms.has(id):
+		return
+	var r: CasRooms.Room = rooms[id]
+	var at := from + (Vector2(r.at) + Vector2(r.size) * 0.5) * cell
+	on.draw_arc(at, 5.0 + clock / 6 % 5, 0.0, TAU, 20, Color("#ffe27a"), 1.0)
+	on.draw_arc(at, 4.0, 0.0, TAU, 16, Color.WHITE, 1.0)
+
+
 static func _mark(on: CanvasItem, r: CasRooms.Room, cell: Vector2, from: Vector2, sign: String) -> void:
 	var marks := {"s": ["S", Color("#8ad0ff")], "w": ["W", Color("#c8b0ff")], "l": ["L", Color("#8af0c0")], "S": ["$", Color("#ffe27a")], "T": ["T", Color("#ffe27a")], "K": ["K", Color("#ffe27a")], "H": ["+", Color("#ff8a9a")]}
 	if not r.find(sign).is_empty():
@@ -49,6 +59,7 @@ static func house(h: CasHouse, on: CanvasItem, clock: int) -> void:
 			if r.opts.has("boss"):
 				var p := from + (Vector2(r.at) + Vector2(r.size) * 0.5) * cell
 				SprFont.draw(on, "×" if r.opts.boss[0] in h.d.beaten else "!", p - Vector2(2, 4), Color("#ffb0a0"), {"outline": LINE})
+	_next(on, h.rooms, h.goal().get("room", ""), cell, from, clock)
 	SprFont.draw(on, "%d %%" % h.percent(), Vector2(12, 160), PALE, {"scale": 2, "shadow": LINE})
 	SprFont.draw(on, "Time %s" % CasHud.clock_text(h.d.steps), Vector2(308, 153), PALE, {"align": 1.0})
 	SprFont.draw(on, "S chair   W mirror   L librarian", Vector2(308, 166), Color("#a898b8"), {"align": 1.0})
@@ -73,6 +84,7 @@ static func turn(t: CasTurn, on: CanvasItem, clock: int) -> void:
 	for id: String in t.seen:
 		for sign: String in ["S", "T", "K", "H"]:
 			_mark(on, t.plan.rooms[id], cell, from, sign)
+	_next(on, t.plan.rooms, t.plan.first("lord" if t.gone.has("lock") else "ante") if t.key or t.gone.has("lock") else "", cell, from, clock)
 	SprFont.draw(on, "Seed %d" % t.seed_, Vector2(12, 154), PALE)
 	SprFont.draw(on, CasTurn.STEPS[t.step].title, Vector2(12, 166), Color("#a898b8"))
 	SprFont.draw(on, "Time %s" % CasHud.clock_text(t.steps), Vector2(308, 154), PALE, {"align": 1.0})

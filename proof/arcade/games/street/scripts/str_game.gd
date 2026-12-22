@@ -38,7 +38,11 @@ func step() -> void:
 		return
 	var top := pages[-1]
 	top.age += 1
-	top.step()
+	for p in pages.duplicate():
+		if p != top and not p.is_queued_for_deletion():
+			p.beneath()
+	if top == self.top():                # a page below may have taken it away
+		top.step()
 	for p in pages:
 		if p.visible:
 			p.queue_redraw()
@@ -92,9 +96,15 @@ func calm() -> bool:
 	return save.data.calm
 
 
+## Keys as letters go to a page that asks for them.
+func typed(event: InputEvent) -> void:
+	if top() is StrTyping:
+		(top() as StrTyping).typed(event)
+
+
 ## The window lost its focus: a running fight waits.
 func lost_focus() -> void:
-	if top() is StrFight:
+	if top() is StrFight and (top() as StrFight).mode != "online":
 		(top() as StrFight).pause()
 
 

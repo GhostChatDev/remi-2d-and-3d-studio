@@ -10,6 +10,7 @@ var fixed: bool = false              # opened from a fight: only this fighter
 var at: int = 0
 var from: int = 0
 var moves: Array[FightMove] = []
+var combos: bool = false             # shows the combos instead of the single moves
 var _t: int = 0
 
 
@@ -42,8 +43,14 @@ func step() -> void:
 	if p & (StrPad.BACK | StrPad.PAUSE):
 		game.pop()
 		return
+	if p & StrPad.OK:
+		combos = not combos
+		at = 0
+		from = 0
+		_t = 0
+		SndBox.play("menu", null, 0.0)
 	if p & (StrPad.UP | StrPad.DOWN):
-		at = posmod(at + (1 if p & StrPad.DOWN else -1), moves.size())
+		at = posmod(at + (1 if p & StrPad.DOWN else -1), StrTrials.of(id).size() if combos else moves.size())
 		from = clampi(from, at - LINES + 1, at)
 		_t = 0
 		SndBox.play("select", null, 0.0)
@@ -59,9 +66,13 @@ static func where(m: FightMove) -> String:
 
 func paint() -> void:
 	StrUi.night_sky(self, game.steps)
+	StrUi.foot(self, "↑↓ CHOOSE    %sENTER / A: %s    BACKSPACE / B: BACK" % ["" if fixed else "←→ FIGHTER    ", "MOVES" if combos else "COMBOS"])
 	SprBig.text(self, StrRoster.data(id).name.to_upper(), Vector2(14, 6), 2, "gold", 0.0)
 	StrUi.text(self, StrRoster.data(id).style.to_upper(), Vector2(466, 14), StrUi.DIM, 1.0)
 	StrUi.panel(self, Rect2(12, 34, 286, LINES * 16 + 4))
+	if combos:
+		_paint_combos()
+		return
 	for i in LINES:
 		var n := from + i
 		if n >= moves.size():
@@ -81,15 +92,51 @@ func paint() -> void:
 		draw_rect(Rect2(294, 36, 2, high), StrUi.INK)
 		draw_rect(Rect2(294, 36 + high * from / moves.size(), 2, high * LINES / moves.size()), StrUi.GOLD)
 	_show(moves[at])
-	StrUi.foot(self, "↑↓ MOVE    %sBACKSPACE / B: BACK    COMMANDS FOR A FIGHTER WHO LOOKS →" % ("" if fixed else "←→ FIGHTER    "))
 
 
-func _show(m: FightMove) -> void:
+func _paint_combos() -> void:
+	var list := StrTrials.of(id)
+	var data := StrRoster.data(id)
+	var done := game.save.has_learned(id)
+	for i in list.size():
+		var y := 38 + i * 29
+		if i == at:
+			draw_rect(Rect2(12, y - 3, 286, 28), Color(StrUi.FIRE, 0.6))
+		StrUi.text(self, list[i].name, Vector2(22, y), StrUi.PALE if i == at else Color("#d8cfe8"))
+		StrCoach._tick(self, Vector2(284, y - 1), done.has(i))
+		var x := 22
+		for move: String in list[i].moves:
+			var m := data.get_move(move)
+			if x > 22:
+				StrUi.text(self, "›" if SprFont.has("›") else ">", Vector2(x, y + 13), StrUi.GOLD)
+				x += 8
+			if m.from == FightMove.From.AIR:
+				x += int(StrUi.text(self, "AIR", Vector2(x, y + 14), StrUi.DIM, 0.0, true)) + 3
+			x += StrUi.command(self, m.cmd, Vector2(x, y + 12)) + 3
+	var trial: Dictionary = list[at]
+	var all: Array[FightMove] = []
+	all.assign(trial.moves.map(func(move: String) -> FightMove: return data.get_move(move)))
+	var now: int = _t % (all.reduce(func(sum: int, m: FightMove) -> int: return sum + m.startup + m.active + 6, 0) + 50)
+	var shown := 0
+	while shown < all.size() - 1 and now >= all[shown].startup + all[shown].active + 6:
+		now -= all[shown].startup + all[shown].active + 6
+		shown += 1
+	_figure(all[shown], now)
+	StrUi.text(self, SprFont.wrap("%d. %s" % [shown + 1, all[shown].name], 146), Vector2(316, 40), StrUi.GOLD)
+	var r := StrTrials.played(id, at)
+	StrUi.text(self, "HITS", Vector2(316, 180), StrUi.DIM)
+	StrUi.text(self, str(r.hits), Vector2(460, 180), StrUi.PALE, 1.0)
+	StrUi.text(self, "DAMAGE", Vector2(316, 193), StrUi.DIM)
+	StrUi.text(self, str(r.damage), Vector2(460, 193), StrUi.PALE, 1.0)
+	StrUi.text(self, SprFont.wrap(trial.tip, 146), Vector2(316, 208), StrUi.PALE)
+
+
+## The fighter in the panel on the right, `now` steps into a move.
+func _figure(m: FightMove, now: int) -> void:
 	StrUi.panel(self, Rect2(308, 34, 160, 212))
 	for row in range(-4, 5):
 		var half := roundf(28.0 * sqrt(1.0 - row * row / 20.0))
 		draw_rect(Rect2(366 - half, 166 + row, half * 2, 1), Color(0.02, 0.0, 0.06, 0.5))
-	var now := _t % (m.total + 34)
 	var clip := "guard_idle"
 	var phase := "loop"
 	var t := fmod(game.steps / 60.0, 1.0)
@@ -98,6 +145,10 @@ func _show(m: FightMove) -> void:
 		phase = "startup" if now < m.startup else "active" if now < m.startup + m.active else "recovery"
 		t = (now / float(m.startup)) if phase == "startup" else (now - m.startup) / float(m.active) if phase == "active" else (now - m.startup - m.active) / float(maxi(1, m.recovery))
 	StrArt.sheet(id).draw(self, clip, phase, clampf(t, 0, 1), Vector2(366, 166))
+
+
+func _show(m: FightMove) -> void:
+	_figure(m, _t % (m.total + 34))
 	StrUi.text(self, SprFont.wrap(m.name, 146), Vector2(316, 40), StrUi.GOLD)
 	var y := 180
 	var x := 316.0

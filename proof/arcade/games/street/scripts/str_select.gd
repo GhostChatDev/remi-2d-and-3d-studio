@@ -34,6 +34,11 @@ func back_on_top() -> void:
 	SndBox.music("menu")
 
 
+## One person chooses one fighter, nobody else.
+func alone() -> bool:
+	return mode in ["arcade", "trial"]
+
+
 ## Which cursor the buttons of this player move now; -1 for none.
 func hand(player: int) -> int:
 	if mode == "versus":
@@ -42,7 +47,7 @@ func hand(player: int) -> int:
 		return -1
 	if not chosen[0]:
 		return 0
-	return 1 if mode != "arcade" and not chosen[1] else -1
+	return 1 if not alone() and not chosen[1] else -1
 
 
 func step() -> void:
@@ -78,7 +83,7 @@ func step() -> void:
 				costume[one] = 1 - costume[one]
 			SndBox.play("coin", null, 0.0)
 			break
-	if chosen[0] and (chosen[1] or mode == "arcade"):
+	if chosen[0] and (chosen[1] or alone()):
 		_done = 1
 
 
@@ -86,6 +91,10 @@ func _go_on() -> void:
 	_done = 0
 	if mode == "arcade":
 		StrLadder.new(game, StrRoster.IDS[at[0]], costume[0]).start()
+		return
+	if mode == "trial":
+		var id := StrRoster.IDS[at[0]]
+		game.push(StrFight.trials(id, costume[0], game.save.next_task(id, StrTrials.of(id).size())))
 		return
 	place = StrStage.ids().find(StrLadder.home(StrRoster.IDS[at[1]]))
 	var titles: Array[String] = []
@@ -121,24 +130,30 @@ func paint() -> void:
 	for i in 4:
 		_plate(i)
 	_side(0)
-	if mode != "arcade":
+	if not alone():
 		_side(1)
-	else:
+	elif mode == "arcade":
 		_ladder_note()
+	else:
+		_trial_note()
 	if setup != null:
 		var r := Rect2(130, 178, 220, 52)
 		StrUi.panel(self, r)
 		setup.draw(self, r.position + Vector2(10, 7), 200)
 		StrUi.foot(self, "←→ CHANGE    ENTER / A: OK    BACKSPACE / B: BACK")
 	else:
-		StrUi.foot(self, "LIGHT BUTTON OR ENTER: OK    HEAVY BUTTON: SECOND COSTUME    BACKSPACE: BACK")
+		StrUi.foot(self, _hint())
+
+
+func _hint() -> String:
+	return "LIGHT BUTTON OR ENTER: OK    HEAVY BUTTON: SECOND COSTUME    BACKSPACE: BACK"
 
 
 func _plate(i: int) -> void:
 	var id := StrRoster.IDS[i]
 	var r := Rect2(PLATES[i], 38, 50, 92)
 	var mine := at[0] == i
-	var theirs := at[1] == i and (mode == "versus" or chosen[0] and mode != "arcade")
+	var theirs := at[1] == i and (mode == "versus" or chosen[0] and not alone())
 	var lift := -4.0 if mine or theirs else 0.0
 	r.position.y += lift
 	draw_rect(r.grow(3), StrUi.INK)
@@ -202,6 +217,7 @@ func _dressed(id: String) -> SprSheet:
 		var own := StrArt.sheet(id)
 		var s := SprSheet.new()
 		s.clips = own.clips
+		s.times = own.times
 		s.palette = StrArt.colors(id, 1)
 		s.texture = ImageTexture.create_from_image(SprPalette.recolour(own.texture.get_image(), own.palette, s.palette))
 		_dresses[id] = s
@@ -217,6 +233,17 @@ func _stats(d: FightData, p: Vector2) -> void:
 			draw_rect(Rect2(p.x + 52 + k * 10, y, 8, 6), StrUi.INK)
 			draw_rect(Rect2(p.x + 53 + k * 10, y + 1, 6, 4), StrUi.FIRE if k <= roundi(float(rows[name]) * 6) else Color("#3a2a5c"))
 		y += 11
+
+
+func _trial_note() -> void:
+	var id := StrRoster.IDS[at[0]]
+	var done := game.save.has_learned(id)
+	StrUi.text(self, "COMBO TRIALS", Vector2(472, 34), StrUi.DIM, 1.0)
+	var y := 52
+	for i in StrTrials.of(id).size():
+		StrUi.text(self, StrTrials.of(id)[i].name, Vector2(458, y), StrUi.PALE if done.has(i) else StrUi.DIM, 1.0)
+		StrCoach._tick(self, Vector2(463, y - 1), done.has(i))
+		y += 15
 
 
 func _ladder_note() -> void:

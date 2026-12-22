@@ -9,6 +9,7 @@ var build: Callable                      # makes the rows; called again after ch
 var box: Rect2 = Rect2(150, 70, 180, 120)
 var line: float = 16.0
 var can_leave: bool = true
+var renews: bool = false                 # looks again what belongs in the list when the page above it is gone
 var lined_up: bool = false               # rows start in the middle of the picture, with the logo above
 
 
@@ -22,12 +23,28 @@ static func make(name: String, rows: Callable, over: bool = false) -> StrMenu:
 
 func open() -> void:
 	list = StrList.new(build.call(self))
+	for i in list.rows.size():
+		if list.rows[i].get("start", false):          # the first of them is chosen
+			list.at = i
+			list.glide = i
+			break
 	var wide := 0.0
 	for r in list.rows:
 		wide = maxf(wide, SprFont.measure(r.text).x + (110.0 if r.has("get") else 0.0))
 	wide = maxf(wide, 130.0) + 8.0
 	var high := list.rows.size() * line
 	box = Rect2(roundf(240 - wide / 2), roundf((150 if lined_up else 138) - high / 2), wide, high)
+
+
+func back_on_top() -> void:
+	var was: String = list.rows[list.at].text
+	if renews and str(build.call(self).map(_text_of)) != str(list.rows.map(_text_of)):
+		open()
+		list.at = maxi(list.rows.map(_text_of).find(was), 0)
+
+
+func _text_of(row: Dictionary) -> String:
+	return row.text
 
 
 func step() -> void:
@@ -63,23 +80,65 @@ func paint() -> void:
 
 # ---- the pages ----
 
+const MAIN_NOTES: Dictionary = {
+	"FIRST LESSONS": "New here? Eleven short tasks, from the first step to the super.",
+	"LESSONS": "Go on where you stopped. The Training page keeps them, too.",
+	"ARCADE": "Beat three rivals and your own shadow, see an ending.",
+	"VERSUS: TWO PLAYERS": "Two people, one keyboard or two controllers.",
+	"VERSUS: COMPUTER": "One fight against level 1 to 5.",
+	"VERSUS: ONLINE": "Someone on another machine, by address.",
+	"TRAINING": "Lessons, combo trials, a practice room, all moves.",
+	"OPTIONS": "Sound, level, less motion, buttons.",
+	"LEAVE THE GAME": "Back to the choice of games."}
+
+
+## Whoever is new finds the lessons first and chosen; they go once they are done or an arcade run was won.
 static func main() -> StrMenu:
 	var m := make("LANTERN ROW", func(me: StrMenu) -> Array[Dictionary]:
 		var g := me.game
-		return [
-			{"text": "ARCADE", "do": func() -> void: g.push(StrSelect.make("arcade"))},
+		var rows: Array[Dictionary] = []
+		var many := StrLessons.tasks().size()
+		var done := g.save.has_learned("lessons").size()
+		if done < many and g.save.data.cleared.is_empty():
+			rows.append({"text": "FIRST LESSONS" if done == 0 else "LESSONS  (%d OF %d)" % [done, many], "start": done > 0 or not g.save.data.fought,
+				"do": func() -> void: g.push(StrFight.lessons(g.save.next_task("lessons", many)))})
+		rows.append_array([
+			{"text": "ARCADE", "start": true, "do": func() -> void: g.push(StrSelect.make("arcade"))},
 			{"text": "VERSUS: TWO PLAYERS", "do": func() -> void: g.push(StrSelect.make("versus"))},
-			{"text": "VERSUS: COMPUTER", "do": func() -> void: g.push(StrSelect.make("cpu"))},
-			{"text": "PRACTICE", "do": func() -> void: g.push(StrSelect.make("practice"))},
-			{"text": "HOW TO PLAY", "do": func() -> void: g.push(StrHelp.new())},
-			{"text": "MOVE LISTS", "do": func() -> void: g.push(StrMoves.make("suna"))},
+			{"text": "VERSUS: COMPUTER", "do": func() -> void: g.push(StrSelect.make("cpu"))}] as Array[Dictionary])
+		if StrOnline.possible:
+			rows.append({"text": "VERSUS: ONLINE", "do": func() -> void: g.push(StrOnline.menu())})
+		rows.append_array([
+			{"text": "TRAINING", "do": func() -> void: g.push(training())},
 			{"text": "OPTIONS", "do": func() -> void: g.push(options())},
-			{"text": "LEAVE THE GAME", "do": g.leave}])
+			{"text": "LEAVE THE GAME", "do": g.leave}] as Array[Dictionary])
+		return rows)
 	m.lined_up = true
 	m.line = 15.0
+	m.renews = true
 	m.note = func(at: int) -> String:
-		return ["Beat three rivals and your own shadow, see an ending.", "Two people, one keyboard or two controllers.", "One fight against level 1 to 5.", "Frame data, boxes, button history, a dummy that obeys.",
-			"The rules on four short pages.", "Every move of the four, with arrows.", "Sound, level, less motion, buttons.", "Back to the choice of games."][at]
+		var row: String = m.list.rows[at].text
+		if row == "VERSUS: TWO PLAYERS" and not StrOnline.possible:
+			return "Two people right here. Online play needs the computer version."
+		return MAIN_NOTES[row.get_slice("  (", 0)]
+	return m
+
+
+static func training() -> StrMenu:
+	var m := make("TRAINING", func(me: StrMenu) -> Array[Dictionary]:
+		var g := me.game
+		var many := StrLessons.tasks().size()
+		return [
+			{"text": "LESSONS", "do": func() -> void: g.push(StrFight.lessons(g.save.next_task("lessons", many)))},
+			{"text": "COMBO TRIALS", "do": func() -> void: g.push(StrSelect.make("trial"))},
+			{"text": "PRACTICE", "do": func() -> void: g.push(StrSelect.make("practice"))},
+			{"text": "HOW TO PLAY", "do": func() -> void: g.push(StrHelp.new())},
+			{"text": "MOVES AND COMBOS", "do": func() -> void: g.push(StrMoves.make("suna"))},
+			{"text": "BACK", "do": g.pop}])
+	m.note = func(at: int) -> String:
+		var s := m.game.save
+		return ["Eleven short tasks, from the first step to the super.  Done: %d of 11" % s.has_learned("lessons").size(), "Seven combos for each fighter, from easy to hard.", "Frame data, boxes, button history, a dummy that obeys.",
+			"The rules on four short pages.", "Every move and combo of the four, with arrows.", "Back to the main menu."][at]
 	return m
 
 

@@ -3,6 +3,8 @@ extends TestKit
 
 
 func run() -> void:
+	_falls()
+	_jumps()
 	StrSave.place = "user://street_test_parts.json"
 	_art()
 	_signs()
@@ -160,10 +162,12 @@ func _words() -> void:
 	for page: Array in StrHelp.PAGES:
 		for row: Array in page[1]:
 			told.append(row[1])
-	var main := StrMenu.main()
-	for i in 8:
-		told.append(main.note.call(i))
-	main.free()
+	told.append_array(StrMenu.MAIN_NOTES.values())
+	for task in StrLessons.tasks():
+		told.append(task.text)
+	for id in StrRoster.IDS:
+		for trial: Dictionary in StrTrials.of(id):
+			told.append(trial.tip)
 	var loud := RegEx.create_from_string("[A-Z]{2,}[ ,.!?']+[A-Z]{2,}")
 	var wrong := told.filter(func(t: String) -> bool: return loud.search(t) != null or not t.right(1) in [".", "!", "?", '"'])
 	check(told.size() > 80 and wrong.is_empty(), "%d sentences in normal writing %s" % [told.size(), wrong])
@@ -230,3 +234,57 @@ func _practice() -> void:
 func _run(m: StrMatch, bits: int, steps: int) -> void:
 	for i in steps:
 		m.step(bits, 0)
+
+
+## A body that turns over in the air needs many pictures, or it jumps: they were once so few that nine tenths of it moved at a time.
+func _falls() -> void:
+	var few: Array[String] = []
+	for id in StrRoster.IDS:
+		var sheet := StrArt.sheet(id)
+		for need: Array in [["thrown", 18], ["knockdown", 12], ["ko", 12], ["launched", 8]]:
+			var n: int = sheet.clips[need[0]].stun.size()
+			if n < need[1]:
+				few.append("%s %s %d" % [id, need[0], n])
+	check(few.is_empty(), "falls and throws have enough pictures %s" % [few])
+
+
+## Between two frames that follow each other no more than this part of the body may move; it was once 1.37, then 1.02.
+const JUMP: float = 0.72
+
+
+func _jumps() -> void:
+	for id in StrRoster.IDS:
+		var sheet := StrArt.sheet(id)
+		var image := sheet.texture.get_image()
+		image.decompress() if image.is_compressed() else null
+		image.convert(Image.FORMAT_RGBA8)
+		var bytes := image.get_data()
+		var most := 0.0
+		var where := ""
+		for clip: String in sheet.clips:
+			var frames_of: Array = []
+			for phase: String in ["loop", "startup", "active", "recovery", "stun"]:
+				frames_of.append_array(sheet.clips[clip].get(phase, []))
+			for i in range(1, frames_of.size()):
+				var moved := _moved(bytes, image.get_width(), frames_of[i - 1], frames_of[i])
+				if moved > most:
+					most = moved
+					where = "%s, picture %d of %d" % [clip, i + 1, frames_of.size()]
+		check(most > 0.2 and most <= JUMP, "%s: at most %.2f of the body moves from one picture to the next (%s)" % [id, most, where])
+
+
+## Counted in every second pixel of both ways.
+func _moved(bytes: PackedByteArray, wide: int, a: Array, b: Array) -> float:
+	var area := 0
+	var other := 0
+	for y in range(-maxi(a[5], b[5]), maxi(a[3] - a[5], b[3] - b[5]), 2):
+		for x in range(-maxi(a[4], b[4]), maxi(a[2] - a[4], b[2] - b[4]), 2):
+			var ax := x + int(a[4])
+			var ay := y + int(a[5])
+			var bx := x + int(b[4])
+			var by := y + int(b[5])
+			var in_a: bool = ax >= 0 and ay >= 0 and ax < a[2] and ay < a[3] and bytes[((int(a[1]) + ay) * wide + int(a[0]) + ax) * 4 + 3] != 0
+			var in_b: bool = bx >= 0 and by >= 0 and bx < b[2] and by < b[3] and bytes[((int(b[1]) + by) * wide + int(b[0]) + bx) * 4 + 3] != 0
+			area += int(in_a)
+			other += int(in_a != in_b)
+	return float(other) / maxi(area, 1)

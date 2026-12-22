@@ -11,9 +11,10 @@ signal picked(drop: Dictionary)
 signal wall_broke(cell: Vector2i)
 signal lord_met(boss: ActBoss)
 
-const NIGHTS: Dictionary = {"hall": Color(0.56, 0.56, 0.78), "cellar": Color(0.64, 0.53, 0.56), "library": Color(0.54, 0.62, 0.66), "attic": Color(0.54, 0.60, 0.82)}
-const MISTS: Dictionary = {"hall": Color("#7088c0"), "cellar": Color("#a8785a"), "library": Color("#5a988c"), "attic": Color("#7c94d0")}
+const NIGHTS: Dictionary = {"hall": Color(0.56, 0.56, 0.78), "cellar": Color(0.62, 0.68, 0.66), "library": Color(0.54, 0.62, 0.66), "attic": Color(0.54, 0.60, 0.82)}
+const MISTS: Dictionary = {"hall": Color("#7088c0"), "cellar": Color("#6c9a80"), "library": Color("#5a988c"), "attic": Color("#7c94d0")}
 const WARM := Color(1.0, 0.72, 0.42)
+const WARM_WALL := Color(1.08, 0.90, 0.76)
 const USE_FAR: float = 16.0                  # px to a place that can be used
 const MEET: float = 60.0                     # px from the doors, so nobody stands in a gate
 const MEET_FAR: float = 196.0                # px between the hero and the lord when they see each other
@@ -36,6 +37,7 @@ var spots: Array[Dictionary] = []            # {"sign", "at", "i"}, and what the
 var pains: Dictionary = {}                   # foe -> CasPains
 var gates: Array[ActSolid] = []
 var candles: int = 0
+var decor: Array[Dictionary] = []            # see CasDecor
 var lamps: Array[Vector2] = []
 var clock: int = 0
 var over: bool = false                       # the hero has left; wait for the next room
@@ -75,12 +77,19 @@ func build(r: CasRooms.Room, zone_: String, by: CasHero, broken: Array, foes: Ar
 	_front.draw.connect(_draw_front)
 	_rear = Node2D.new()
 	_rear.draw.connect(func() -> void: CasSpots.furniture(self, _rear))
-	_dark = CasDark.make(false, NIGHTS[zone])
+	decor = CasDecor.plan(r, zone)
+	var old := Node2D.new()
+	old.draw.connect(func() -> void: CasDecor.draw(old, zone, decor))
+	var good := "safe" in r.words or r.zone in ["shop", "treasure"]      # these are warm and lighter: one feels it before one reads it
+	_dark = CasDark.make(false, NIGHTS[zone].lerp(Color(1.0, 0.86, 0.72), 0.45) if good else NIGHTS[zone])
 	_fog = CasDark.make(true, Color.BLACK, MISTS[zone], 1.0)
-	for n: Node in [CasScene.make(zone, r.size.y, "moon" in r.words or zone == "cellar"), map]:
+	var scene := CasScene.make(zone, r.size.y, "moon" in r.words or zone == "cellar", r.id + r.name)
+	if good:
+		scene.tint = WARM_WALL
+	for n: Node in [scene, map]:
 		add_child(n)
 	_furnish()
-	for n: Node in [_rear, actors, shots, _front, _fog, _dark, ActJuice.new(), camera]:
+	for n: Node in [old, _rear, actors, shots, _front, _fog, _dark, ActJuice.new(), camera]:
 		add_child(n)
 	_grates()
 	hero.hurt.taker = _hero_hit

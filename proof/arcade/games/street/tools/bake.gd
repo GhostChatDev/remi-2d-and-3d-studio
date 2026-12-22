@@ -4,9 +4,12 @@ extends SceneTree
 ## "faces" bakes the portraits instead, "crowd" the people who look on. Which clips and how many frames follows from the moves in the data of each fighter.
 
 const LOOPS: Dictionary = {"guard_idle": 12, "walk_f": 12, "walk_b": 12, "crouch": 6, "block_high": 3, "block_low": 3, "fall": 4, "win": 10, "lie": 1, "talk": 8}
-const STUNS: Dictionary = {"hit_high": 7, "hit_mid": 7, "hit_low": 7, "hit_crouch": 6, "hit_air": 7, "launched": 6, "knockdown": 8, "thrown": 12, "ko": 6}
-const STEPS: Dictionary = {"dash": [3, 3, 3], "backdash": [3, 3, 3], "jump": [4, 7, 0], "land": [0, 0, 4], "get_up": [5, 5, 4]}
+const STUNS: Dictionary = {"hit_high": 7, "hit_mid": 7, "hit_low": 7, "hit_crouch": 6, "hit_air": 7, "launched": 9, "knockdown": 14, "thrown": 20, "ko": 13}
+const STEPS: Dictionary = {"dash": [3, 3, 3], "backdash": [3, 3, 3], "jump": [4, 7, 0], "land": [0, 0, 4], "get_up": [8, 6, 4]}
 const JOB: Dictionary = {"height_px": 110, "body_m": 1.8, "colours": 32, "steps": 4, "cast": 3, "speck": 20, "width": 2048, "views": {"": [30.0, 5.0]}}
+const JUMP: float = 0.6                        # more of the body than this may not move between two frames
+const FEWEST: float = 0.02                     # part of a stun between two frames at least
+const ROUNDS: int = 3
 const FACE: Dictionary = {"height_px": 330, "body_m": 1.8, "colours": 32, "steps": 4, "cast": 6, "speck": 60, "small_pixels": 3, "reach": 0.8, "views": {"": [48.0, 2.0]}}
 const CROWD: Dictionary = {"height_px": 74, "body_m": 1.8, "steps": 3, "cast": 2, "speck": 14, "width": 512, "views": {"": [58.0, 4.0]}, "clips": {"idle": {"loop": 6}, "talk": {"loop": 8}, "win": {"loop": 6}}}
 const FACE_SIZE: Vector2i = Vector2i(170, 150)
@@ -62,9 +65,10 @@ static func clips_of(data: FightData) -> Dictionary:
 				out[clip][RigClips.PHASES[i]] = STEPS[clip][i]
 	for m in data.moves:
 		var now: Dictionary = out.get_or_add(m.clip, {})
-		now.startup = maxi(now.get("startup", 0), clampi(m.startup / 2, 3, 7))
+		# what moves fast needs more pictures: the way out most of all
+		now.startup = maxi(now.get("startup", 0), clampi(ceili(m.startup / 1.6), 3, 12))
 		now.active = maxi(now.get("active", 0), clampi(ceili(m.active / 2.0), 2, 5))
-		now.recovery = maxi(now.get("recovery", 0), clampi(m.recovery / 3, 4, 8))
+		now.recovery = maxi(now.get("recovery", 0), clampi(ceili(m.recovery / 2.6), 4, 10))
 	return out
 
 
@@ -81,6 +85,16 @@ func _bake(id: String, only: PackedStringArray, folder: String) -> void:
 	look.id = id
 	var body := StrBody.build(look)
 	var raws := await SprBake.shoot(self, body, body.pose, job)
+	for i in ROUNDS:
+		var more := _closer(raws, clips, _least(StrRoster.data(id)))
+		if more.is_empty():
+			break
+		job.clips = more
+		body = StrBody.build(look)                 # the last one left with its stage
+		var again := await SprBake.shoot(self, body, body.pose, job)
+		raws = _swap(raws, again, clips)
+		clips.merge(more, true)
+	job.clips = clips
 	var plan := SprInk.plan(raws, [], job.colours, job.steps, job.cast, job.speck)
 	var made := SprBake.finish(raws, plan, job)
 	made.json.costume = await _costume(id, raws, plan, job)
@@ -90,6 +104,44 @@ func _bake(id: String, only: PackedStringArray, folder: String) -> void:
 			frames += phase.size()
 	var error := SprBake.save(made, folder.path_join(id))
 	print("%s: %d frames, sheet %s, %d paints, %.1f s %s" % [id, frames, made.image.get_size(), made.paints, (Time.get_ticks_msec() - start) / 1000.0, error_string(error)])
+
+
+## clip -> the smallest part of a phase between two frames: one step of the slowest move that shows it. More would never be seen.
+static func _least(data: FightData) -> Dictionary:
+	var out := {"jump": {"startup": 0.12, "active": 0.05}, "backdash": {"startup": 0.12, "active": 0.08}, "dash": {"startup": 0.12, "active": 0.08}, "get_up": {"startup": 0.05, "active": 0.05}}
+	for m in data.moves:
+		var now: Dictionary = out.get_or_add(m.clip, {})
+		for phase: String in ["startup", "active", "recovery"]:
+			now[phase] = minf(now.get(phase, 1.0), 0.8 / m[phase])
+	return out
+
+
+## Where too much moves between two frames, one more is put in the middle: the clips to shoot again, with places instead of numbers.
+static func _closer(raws: Array[SprInk.Raw], clips: Dictionary, least: Dictionary) -> Dictionary:
+	var out := {}
+	for i in range(1, raws.size()):
+		var a := raws[i - 1]
+		var b := raws[i]
+		if a.clip != b.clip or a.phase != b.phase or a.phase == "loop":
+			continue
+		if (b.t - a.t) * 0.5 < least.get(a.clip, {}).get(a.phase, FEWEST) or SprBake.change(a, b) <= JUMP:
+			continue
+		if not out.has(a.clip):
+			out[a.clip] = {}
+			for phase: String in clips[a.clip]:
+				out[a.clip][phase] = Array(SprBake.places(phase, clips[a.clip][phase]))
+		out[a.clip][a.phase].append((a.t + b.t) * 0.5)
+		out[a.clip][a.phase].sort()
+	return out
+
+
+## The new pictures of a clip take the place of its old ones; the order of the clips stays.
+static func _swap(old: Array[SprInk.Raw], fresh: Array[SprInk.Raw], clips: Dictionary) -> Array[SprInk.Raw]:
+	var out: Array[SprInk.Raw] = []
+	for clip: String in clips:
+		var of := func(r: SprInk.Raw) -> bool: return r.clip == clip
+		out.append_array(fresh.filter(of) if fresh.any(of) else old.filter(of))
+	return out
 
 
 ## The palette in the colours of the second costume: the same poses once more in the other clothes; what colour lies

@@ -21,6 +21,7 @@ const LINE_GAP: float = 0.085      # m between two depths that makes an inner li
 class Raw:
 	var clip: String
 	var phase: String
+	var t: float = 0.0               # its place 0..1 in the phase
 	var scale: int
 	var size: Vector2i               # in big pixels
 	var pivot: Vector2i              # the feet, in big pixels from the top left corner; may lie outside

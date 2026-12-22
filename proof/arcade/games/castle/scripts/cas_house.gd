@@ -10,6 +10,9 @@ const LEVEL_MOST: int = 30
 const LOAN_HARM: float = 1.2           # what an unpaid book costs you
 const LOAN_FOES: int = 8               # when every room is known, so many beaten foes count as a room
 
+const WAY: Array = [["h7", "doorman", "lord", "Meet the Doorman"], ["h10", "air_jump", "skill", "Look in the Cloakroom"], ["c5", "tallow", "lord", "Down to the Tallow Works"], ["c6", "slide", "skill", "Search the Low Drain"],
+	["l7", "archivist", "lord", "Find the Archivist"], ["l8", "rise", "skill", "Climb to the Wind Shelf"], ["a7", "mist", "skill", "Find the Breath Room"], ["a10", "host", "lord", "Sit at the Host's Table"]]
+
 static var _rooms: Dictionary = {}
 
 var rooms: Dictionary = {}
@@ -146,6 +149,22 @@ func borrow(i: int) -> bool:
 func wear(id: String) -> void:
 	d[CasThings.GEAR[id].slot] = id
 	d.hp = mini(d.hp, hp_max())
+
+
+## What to do next on the way to the end: {"room", "text", "sign" of the place there}. The torn names are never told here: they are a secret.
+func goal() -> Dictionary:
+	for g: Array in WAY:
+		if g[1] not in (d.beaten if g[2] == "lord" else d.abilities):
+			return {"room": g[0], "text": g[3], "sign": "B" if g[2] == "lord" else "a"}
+	return {}
+
+
+## The abilities as bits of CasReach.
+func skills() -> int:
+	var out := 0
+	for a: String in d.abilities:
+		out |= int(CasReach.SKILLS[a])
+	return out
 
 
 ## The things of a room that still lie there: [{"key", "id", "cell", "sort"}].

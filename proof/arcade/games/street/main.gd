@@ -33,6 +33,7 @@ func _ready() -> void:
 	add_child(_picture)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+	StrOnline.words(game, OS.get_cmdline_user_args())
 
 
 func _fit() -> void:
@@ -45,6 +46,7 @@ func _fit() -> void:
 
 func _input(event: InputEvent) -> void:
 	game.pad.catch_event(event)
+	game.typed(event)
 
 
 func _physics_process(_delta: float) -> void:

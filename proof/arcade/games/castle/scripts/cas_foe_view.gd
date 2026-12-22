@@ -4,6 +4,7 @@ extends RefCounted
 
 const CASTS: Array[String] = ["aimed", "fan", "ring", "spiral", "lob", "rain", "wave", "beam", "summon"]
 static var _white: Array[ShaderMaterial] = [null, null]
+static var _edge: ShaderMaterial = null
 
 var art: SprSheet
 var tint: Color = Color.WHITE         # frozen, burning ... set by CasPains
@@ -31,9 +32,24 @@ static func white(soft: bool) -> ShaderMaterial:
 	return _white[i]
 
 
+## A thin pale edge all round, so a dark foe never melts into a dark wall.
+static func edge() -> ShaderMaterial:
+	if _edge == null:
+		_edge = ShaderMaterial.new()
+		_edge.shader = Shader.new()
+		_edge.shader.code = "shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	vec2 d = TEXTURE_PIXEL_SIZE;
+	float near = min(min(texture(TEXTURE, UV + vec2(d.x, 0.0)).a, texture(TEXTURE, UV - vec2(d.x, 0.0)).a), min(texture(TEXTURE, UV + vec2(0.0, d.y)).a, texture(TEXTURE, UV - vec2(0.0, d.y)).a));
+	COLOR.rgb = mix(COLOR.rgb, vec3(0.80, 0.86, 1.0), (1.0 - step(0.5, near)) * step(0.5, c.a) * 0.6);
+}"
+	return _edge
+
+
 func draw(body: ActBody, s: Dictionary) -> void:
 	var f := body as ActFoe
-	body.material = white(f is ActBoss or ActJuice.calm) if s.flash else null
+	body.material = white(f is ActBoss or ActJuice.calm) if s.flash else edge()
 	var clip := "walk"
 	var phase := "loop"
 	var t: float = fmod(f.steps / 44.0, 1.0)

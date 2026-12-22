@@ -240,6 +240,9 @@ func close_menu() -> void:
 func open_pause() -> void:
 	var rows: Array = [{"text": "Go on", "go": close_menu}]
 	rows.append_array(play.pause_rows())
+	var next := play.goal()
+	if not next.is_empty():
+		rows[0]["line"] = "Next: %s." % next.text
 	rows.append({"text": "How to play", "go": func() -> void: open_help(open_pause)})
 	rows.append({"text": "Sound and motion", "go": func() -> void: open_settings(open_pause)})
 	rows.append({"text": "Leave for the title", "go": func() -> void: through(to_title)})
