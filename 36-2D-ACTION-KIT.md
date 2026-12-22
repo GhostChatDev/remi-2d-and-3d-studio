@@ -1,0 +1,97 @@
+# 36. 2D action kit: heroes, hits, foes that warn, bosses as data
+
+One kit for side-view action: `proof/arcade/kit/action`. *Brass and Boots*, *Emberline* and *Lowcandle House* stand on it, and the *Feel Room* lets you try every number. The ideas are in 04; here are the numbers that run. Units: a picture of 320 x 180, tiles of 16 px, steps of 1/60 s, speeds in px per step.
+
+![The Feel Room: the bar shows startup, active and recovery](design/arcade/feel-room.png)
+
+## 1. Four heroes to start from
+
+`ActFeel.preset("blade")` gives a whole hero. Then change numbers.
+
+| | gunner | blade | hunter | runner |
+|---|---|---|---|---|
+| Feels like | arcade commando | fast robot swordsman | heavy castle hero | acrobat of a castle run |
+| Run | 1.75 | 2.0 | 1.5 | 2.4 |
+| Steps to full speed, to stand | 1, 1 | 4, 3 | 6, 5 | 5, 3 |
+| Jump height | 52, always full | 50 | 46, falls 1.25 x faster | 54, second jump 44 |
+| Escape | none | dash 3.5 for 24 steps | back dash 3.0 for 18, safe in steps 0-6 | roll 3.4 for 22, safe in 1-17 |
+| In the air | full control | dash in the air, wall slide and kick | slow to turn; second jump is locked at first | ledges, two jumps |
+| Weapon | gun every 7 steps, 8 ways | blade in three blows, gun | long blade, 42 px | blade, parry 9 steps |
+| Health | 3 | 16 | 40 | 30 |
+
+For all: 6 steps to jump after an edge, 5 steps a jump press is kept, 12 for an attack press, 4 px of help at corners.
+
+**The jump you ask for is the jump you get.** The kit works out gravity from height and steps to the top: `gravity = 2 x height / (steps x (steps + 1))`. So "50 px in 20 steps" is exactly 50 px. Then your level can be measured in jumps.
+
+## 2. Blows
+
+A blow is startup / active / recovery, like in 32. Blade: 3 / 4 / 12 with 2 damage; the third one 6 / 5 / 18 with 5.
+
+**What may break off a blow?** Two lists for each blow: `cancel` (always) and `cancel_hit` (only if it touched). The second list is the reward. This table is the feel of your hero more than any speed.
+
+## 3. The world stops
+
+| | Steps |
+|---|---|
+| A hit | twice its strength: 2 to 8 |
+| A guarded hit | at most 3 |
+| A parry | 8 |
+| Never more than | 30 |
+
+Fire, poison and other small ticks don't stop the world. With 5 foes in one blow the longest stop counts, they aren't added.
+
+**Shake:** each blow adds `0.12 + 0.16 x strength`; the picture moves by the square of it, 5 px at most, and it fades in under half a second. A `calm` switch makes it small (15).
+
+## 4. Foes that warn
+
+| Foe | Warning (steps) | Idea |
+|---|---|---|
+| walker | 22 | walks and strikes |
+| shooter | 28 | stays and aims |
+| flyer | 24 | above, comes down |
+| charger | 34 | runs, hits the wall, is dizzy |
+| shield | 26 | guards the front, needs 26 steps to turn |
+| jumper | 20 | hops, then leaps at you |
+
+Three kinds with three questions beat ten kinds with one.
+
+## 5. Bosses as data
+
+A boss is a table, not a script.
+
+```
+"phases": [{"from": 1.0, "order": ["run", "fan", "jump"], "rest": 36},
+           {"from": 0.6, "pick": ["run", "wave", "jump", "rain"], "rest": 24},
+           {"from": 0.25, "order": ["spiral", "wave", "run", "rain"], "rest": 14, "speed": 1.2}]
+```
+
+- 14 patterns are ready: strike, charge, leap, swoop, aimed, fan, ring, spiral, lob, rain, wave, beam, blink, summon.
+- `order` can be learned, `pick` rolls dice. First phase `order`, or nobody learns.
+- Between two phases 70 steps in which nothing hurts and all shots are gone. A rest for the hand and a stage for the boss.
+- At the end 60 steps of slow motion.
+- `problems()` reads the table and complains: a warning under 15 steps, a pattern without a name, a phase that never comes.
+
+## 6. Camera
+
+It looks 28 px ahead after you have walked 12 steps one way, 1 px per step. Rooms slide in 32 steps. Up and down it only follows the floor you stand on.
+
+**The worst fault of the round was here.** After a room change nobody was the camera, and the hero walked blind for 1,745 steps. All tests were green: the bot doesn't need a picture. Now the kit takes the camera back, and every bot test asks in each step whether the hero can be seen (41).
+
+## 7. A level is text
+
+`#` solid, `-` stand on it from above, `|` ladder, `^` spikes, `%` weak wall, `=` moving floor, letters for foes, `P` for the start. A level is read in a pull request, changed in seconds, and `ActMap.problems()` finds what is wrong.
+
+## Not proven
+
+No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons: see each game's folder.
+
+## Ready prompt (steps 2 to 4)
+
+```
+Build it: the hero of {GAME} in gray boxes.
+Read 36 and 04. Copy proof/arcade/kit/action and kit/test, start from the preset {gunner / blade / hunter / runner}.
+1. My changes: {RUN, JUMP, ESCAPE, WEAPON}. One room of text with an edge, a wall, a ledge and three foes.
+2. The bar of the Feel Room over the picture: startup, active, recovery, jump height, speed.
+3. Tests: the jump is as high as the number says; a jump 6 steps after the edge works, 7 doesn't; the hero can be seen in every step.
+4. I play it in the browser before anything else is built.
+```

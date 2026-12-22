@@ -2,7 +2,9 @@
 
 This project turns Ghost Code into a small game studio. It makes 2D games, 2.5D board games (flat grid rules, shown with a 3D camera) and 3D games. You make ONE Ghost Code project with these files and use it for every game you make. Each game gets its own GitHub repo. The studio stays the same.
 
-**3D is newer than 2D here.** Files 20 to 31 cover it, and the small game proof/relay-yard shows that they work together. Each 3D chapter says what is proven there and what is not. Bones, baked light, walking enemies and speed on a real phone are not proven yet.
+**3D is newer than 2D here.** Files 20 to 31 cover it, and the small game proof/relay-yard shows that they work together. Bodies with bones, foes who find their way, physics with Jolt and falling bodies are proven in the arcade (*Last Lantern* and *Hollow Tor*). Still not proven: baked light, AnimationTree (our poses come from code), models from Blender or a pack with bones, and speed on a real phone.
+
+**Fighters, action, castles, monsters, co-op.** Files 32 to 42 come from proof/arcade: nine small games and rooms on shared, tested kits. If your game is of such a kind, start from its kit, not from nothing. The recipes are in 42 arcade recipes.
 
 ## What is in the box
 
@@ -36,15 +38,26 @@ This project turns Ghost Code into a small game studio. It makes 2D games, 2.5D 
 | 25 3D art styles | 12 live 3D styles with real Godot screenshots and the settings to copy. | Step 7 of a game with live 3D models |
 | 26 3D models and materials | Where models come from, sizes, budgets, textures, import, licences. | Step 7 and every 3D asset batch |
 | 27 3D light and effects | Sun, night, fog, lamps, particles, screen effects, with numbers. | Step 7 and 13 |
-| 28 3D characters and animation | Parts or bones, feet that do not slide, blending, small life. | Step 8 |
+| 28 3D characters and animation | Parts or bones (both proven), feet that do not slide, blending, small life. | Step 8 |
 | 29 3D genres and levels | 12 kinds of 3D game, sizes in metres, leading the player. | Step 0 and 5, every 3D level |
 | 30 3D interface, sound and speed | HUD in 3D, sound with a place, quality settings. | Step 9, 10 and 14 |
 | 31 3D game recipes | 4 complete plans that start from the proof game. | Step 0 of a 3D game |
+| 32 Fighting game rules | Steps, frame data, guard, throws, juggles, reading buttons, balance by machines. | Step 3 and 4 of any fighting game. |
+| 33 3D fighting games | Camera, side steps, bodies with bones, contact, stages, what a big studio has that we don't. | Step 2, 8 and 13 of a 3D fighter. |
+| 34 Computer opponents | Slow eyes, habits, five levels, attack tokens, fair warnings, walking foes in 3D. | Step 4, every game with foes. |
+| 35 Online play | Rollback, replays, co-op with one host, what the real internet still needs. | Before step 2 if you want online, and again after step 6. |
+| 36 2D action kit | Four heroes as numbers, dash, freeze, shake, foes that warn, bosses as data. | Step 2 to 4 of a side-view action game. |
+| 37 Run-and-gun and blade action | Weapons, waste of animation, bosses that break apart, ranks, trials. | Step 3, 11 and 13 of these games. |
+| 38 Castles and runs | Room graph, gates, proof that it can be finished, seeds, synergies. | Step 5 of a metroidvania or roguelite. |
+| 39 Monster RPG | Rules, balance by thousands of battles, maps and stories as data, legal care. | Step 0, 3 and 12 of a creature game. |
+| 40 Baked sprites and retro sound | Pixel sheets from 3D bodies, palettes, backgrounds, chip sound, tunes as text. | Step 7 and 9 of a pixel art game. |
+| 41 Testing games with bots | Bots that play to the end and look at the camera, breaking things on purpose, one test runner. | Every step with tests. |
+| 42 Arcade recipes | 8 plans that start from the tested kits in proof/arcade. | Step 0 of a fighter, action game, castle, monster RPG, sword adventure or co-op game. |
 
 ## Setup, once (about 10 minutes)
 1. In Ghost Code, make a new project. Name it "Game Studio" (or any name you like).
 2. Open PROJECT-INSTRUCTIONS.md, copy everything, paste it into the project's Instructions box.
-3. Add files 00 to 31 to the project as project files.
+3. Add files 00 to 42 to the project as project files.
 4. Pick the agent you build games with (a game agent, like Ghost Gamer, gets the game tools: game_kit, playtest, make_image).
 
 ## Make a game (every game)

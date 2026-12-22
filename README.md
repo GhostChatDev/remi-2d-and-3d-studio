@@ -2,7 +2,25 @@
 
 A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost Code project, used for every game you make in Godot 4 (Steam, Android, iOS and Web, with controller support). Each game gets its own repo; the studio stays the same.
 
-**Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 31 as project files.
+**Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 42 as project files.
+
+## The arcade
+
+[proof/arcade](proof/arcade) shows what this studio can build: the rules, timing, camera and contact of the great fighting and action games. Nine entries, one project, shared kits. Only the mechanics are inspired by games everybody knows; all names, people, pictures and sounds are our own and made by code.
+
+| | | |
+|---|---|---|
+| <img src="design/arcade/arena-tide-temple.png" width="260" alt="Last Lantern"><br><b>Last Lantern</b> (`games/arena`)<br>3D fighter. Four fighters and a last one, three stages, side steps, strings and juggles.<br>Light your lantern once a round: ten seconds in which your blows get through. | <img src="design/arcade/street-glassworks.png" width="260" alt="Lantern Row"><br><b>Lantern Row</b> (`games/street`)<br>2D fighter in big pixels. Four rivals, three streets, fireballs, cancels and supers.<br>Every fighter has more than 400 pictures, baked from a 3D body by code. | <img src="design/arcade/rungun-train.png" width="260" alt="Brass and Boots"><br><b>Brass and Boots</b> (`games/rungun`)<br>Run-and-gun for one or two. A marching band against an army that bans music.<br>Six guns, five parts, machines that lose their pieces, a lot of nonsense. |
+| <img src="design/arcade/blade-foundry.png" width="260" alt="Emberline"><br><b>Emberline</b> (`games/blade`)<br>Fast blade action. Dash, wall kick, air combos, ranks from D to S.<br>Four wardens, each weak to another one's skill, and ten trials. | <img src="design/arcade/castle-doorman.png" width="260" alt="Lowcandle House"><br><b>Lowcandle House</b> (`games/castle`)<br>A castle to explore, 40 rooms, and the Turning House: a new run from every seed.<br>A test proves that 1,000 of 1,000 runs can be finished. | <img src="design/arcade/monsters-battle.png" width="260" alt="Murmur Vale"><br><b>Murmur Vale</b> (`games/monsters`)<br>Monster RPG. 18 creatures that you win with songs, 12 maps, a whole short story.<br>Balanced by 2,156 battles that the computer plays in under a minute. |
+| <img src="design/arcade/warden-sail.png" width="260" alt="Hollow Tor"><br><b>Hollow Tor</b> (`games/warden`)<br>3D sword adventure on a small island. Blade, roll, parry, a sail in the wind.<br>Foes find their way, warn, and only two attack at once. | <img src="design/arcade/net-duel-far-end.png" width="260" alt="Long Line"><br><b>Long Line</b> (`games/net_duel`)<br>A duel on a bad line you can switch, to try rollback. And *Haul*: one to four people carry one heavy coil.<br>Tested with several programs on one machine, not over the internet. | <img src="design/arcade/feel-room.png" width="260" alt="Feel Room"><br><b>Feel Room</b> (`games/feel_room`)<br>The training room of the 2D action kit: four heroes, all numbers on the screen.<br>Not a game. Go there first when you build your own hero. |
+
+**Play:** open the folder `proof/arcade` in Godot 4.7 and press play. The first screen lists all games; each one has keyboard and controller, and its own help. For newer things like lessons, touch buttons and builds, see the game's folder.
+
+**Test:** `proof/run-tests.sh` runs everything, `proof/run-tests.sh castle` only one game. You need `godot` on the PATH. How it works is in [41](41-TESTING-GAMES-WITH-BOTS.md).
+
+**Make your own:** choose a recipe in [42](42-ARCADE-RECIPES.md). What was learned stands in chapters 32 to 41.
+
+**What is not proven:** computer players tried these games, people didn't. So whether they feel right in the hand is still open. No real controller, no phone, no graphics card, no internet line, and nobody has heard the sounds.
 
 ## Play the 3D proof game
 
@@ -58,6 +76,17 @@ A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost C
 | [29-3D-GENRES-AND-LEVELS.md](29-3D-GENRES-AND-LEVELS.md) | 3D genres and levels: 12 kinds of 3D game, sizes in metres, leading the player |
 | [30-3D-INTERFACE-SOUND-AND-SPEED.md](30-3D-INTERFACE-SOUND-AND-SPEED.md) | 3D interface, sound and speed: HUD in 3D, sound with a place, quality settings |
 | [31-3D-GAME-RECIPES.md](31-3D-GAME-RECIPES.md) | 3D game recipes: 4 complete plans that start from the proof game |
+| [32-FIGHTING-GAME-RULES.md](32-FIGHTING-GAME-RULES.md) | Steps, frame data, guard, throws, juggles, reading buttons, balance by machines |
+| [33-3D-FIGHTING-GAMES.md](33-3D-FIGHTING-GAMES.md) | Camera, side steps, bodies with bones, contact, stages, what a big studio has that we don't |
+| [34-COMPUTER-OPPONENTS.md](34-COMPUTER-OPPONENTS.md) | Slow eyes, habits, five levels, attack tokens, fair warnings, walking foes in 3D |
+| [35-ONLINE-PLAY.md](35-ONLINE-PLAY.md) | Rollback, replays, co-op with one host, what the real internet still needs |
+| [36-2D-ACTION-KIT.md](36-2D-ACTION-KIT.md) | Four heroes as numbers, dash, freeze, shake, foes that warn, bosses as data |
+| [37-RUN-AND-GUN-AND-BLADE-ACTION.md](37-RUN-AND-GUN-AND-BLADE-ACTION.md) | Weapons, waste of animation, bosses that break apart, ranks, trials |
+| [38-CASTLES-AND-RUNS.md](38-CASTLES-AND-RUNS.md) | Room graph, gates, proof that it can be finished, seeds, synergies |
+| [39-MONSTER-RPG.md](39-MONSTER-RPG.md) | Rules, balance by thousands of battles, maps and stories as data, legal care |
+| [40-BAKED-SPRITES-AND-RETRO-SOUND.md](40-BAKED-SPRITES-AND-RETRO-SOUND.md) | Pixel sheets from 3D bodies, palettes, backgrounds, chip sound, tunes as text |
+| [41-TESTING-GAMES-WITH-BOTS.md](41-TESTING-GAMES-WITH-BOTS.md) | Bots that play to the end and look at the camera, breaking things on purpose, one test runner |
+| [42-ARCADE-RECIPES.md](42-ARCADE-RECIPES.md) | 8 plans that start from the tested kits in proof/arcade |
 
 ## The 33 genres
 
