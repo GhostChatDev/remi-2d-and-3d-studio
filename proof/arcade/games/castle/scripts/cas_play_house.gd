@@ -335,6 +335,14 @@ func finish() -> void:
 	game.finish(how, ["%d %% of the house seen" % h.percent(), "Time %s" % CasHud.clock_text(h.d.steps), "Level %d, %d foes, %d falls" % [h.d.level, h.d.kills, h.d.falls]])
 
 
+func goal() -> Dictionary:
+	return h.goal()
+
+
+func rooms() -> Dictionary:
+	return h.rooms
+
+
 func draw_hud(on: CanvasItem) -> void:
 	CasHud.house(self, on)
 

@@ -115,6 +115,8 @@ func use(_spot: Dictionary) -> void: pass
 func lost() -> void: pass
 func flask() -> void: pass
 func pause_rows() -> Array: return []
+func goal() -> Dictionary: return {}         # {"text", "room"}
+func rooms() -> Dictionary: return {}
 func draw_hud(_on: CanvasItem) -> void: pass
 func draw_map(_on: CanvasItem) -> void: pass
 func _threw(_id: String) -> void: pass

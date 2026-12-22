@@ -80,6 +80,8 @@ static func draw_thing(on: CanvasItem, sort: String, id: String, at: Vector2, cl
 		c = Color("#8ae8ff")
 	elif sort == "name":
 		c = Color("#fff4dc")
+	on.draw_circle(p, 11.0 + sin(clock * 0.1), Color(c, 0.16))
+	on.draw_circle(p, 7.0, Color(c, 0.22))
 	for i in 4:
 		var a := clock * 0.03 + TAU * i / 4.0
 		var far := 9.0 + 2.0 * sin(clock * 0.1 + i)

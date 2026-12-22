@@ -12,6 +12,8 @@ func run() -> void:
 	_pains()
 	_run()
 	_data()
+	_goals()
+	_decor()
 
 
 func _house() -> void:
@@ -193,3 +195,54 @@ func _data() -> void:
 		h.free()
 	for id: String in CasArms.ALL:
 		check(not CasProps.ICONS.get(id, []).is_empty(), "%s has a picture" % id)
+
+
+## There is always a next goal, it always lies in a room of the house, and it moves on only when the thing is done.
+func _goals() -> void:
+	var h := CasHouse.new()
+	var told: Array[String] = []
+	var good := true
+	for g: Array in CasHouse.WAY:
+		var next := h.goal()
+		good = good and next.room == g[0] and h.rooms.has(next.room)
+		var r: CasRooms.Room = h.rooms[g[0]]
+		good = good and g[1] in (r.list("boss") if g[2] == "lord" else r.list("ability"))
+		told.append(next.text)
+		(h.d.beaten if g[2] == "lord" else h.d.abilities).append(g[1])
+	check(good and told.size() == 8 and h.goal().is_empty(), "eight goals, each in the room that holds it: %s" % [told])
+	var t := CasTurn.begin(61, 0, CasTurn.meta_from({}))
+	var p := CasPlayTurn.new()
+	p.t = t
+	var first: Dictionary = p.goal()
+	t.key = true
+	var then: Dictionary = p.goal()
+	t.key = false
+	t.gone["lock"] = true
+	var last: Dictionary = p.goal()
+	check(first.room == "" and t.plan.rooms[then.room].zone == "ante" and t.plan.rooms[last.room].zone == "lord", "in the turning house: %s, %s, %s" % [first.text, then.text, last.text])
+
+
+## What stands behind the play: on stone, never behind something one can use, the same each time, and not the same everywhere.
+func _decor() -> void:
+	var h := CasHouse.new()
+	var looks := {}
+	var n := 0
+	var bad: Array[String] = []
+	for r: CasRooms.Room in h.rooms.values():
+		var list := CasDecor.plan(r, r.zone)
+		if str(list) != str(CasDecor.plan(r, r.zone)):
+			bad.append(r.id + " changes")
+		for d in list:
+			n += 1
+			var cell := Vector2i(int(d.at.x) / 16, int(d.at.y) / 16)
+			if r.lines[cell.y][cell.x] != "#" or r.lines[cell.y - 1][cell.x] == "#":
+				bad.append("%s %s hangs in the air" % [r.id, d.kind])
+			for s: String in ["s", "w", "l", "c", "i", "a"]:
+				for at in r.find(s):
+					if at.y < cell.y and at.y > cell.y - 5 and absi(at.x - cell.x) < 3:
+						bad.append("%s %s behind %s" % [r.id, d.kind, s])
+		var scene := CasScene.make(r.zone, 1, true, r.id + r.name)
+		looks["%s %s %s" % [r.zone, scene.shift, scene.tint]] = true
+		scene.free()
+	check(bad.is_empty() and n >= h.rooms.size(), "%d old things in %d rooms stand well %s" % [n, h.rooms.size(), bad.slice(0, 4)])
+	check(looks.size() >= 28, "%d different walls in %d rooms" % [looks.size(), h.rooms.size()])

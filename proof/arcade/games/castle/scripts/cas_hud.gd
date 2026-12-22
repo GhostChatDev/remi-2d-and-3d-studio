@@ -17,6 +17,8 @@ static func draw(g: CasGame, on: CanvasItem) -> void:
 		g.ending.draw(on)
 	if g.play != null and is_instance_valid(g.play.stage):
 		g.play.draw_hud(on)
+		if not g.map_open and g.menu == null:
+			_goal(on, g)
 		if g.place_left > 0 and g.toasts.is_empty() and g.lines.is_empty():
 			_place(on, g)
 	if g.map_open and g.play != null:
@@ -139,6 +141,20 @@ static func _lord(on: CanvasItem, stage: CasStage) -> void:
 		if ph.from < 1.0:
 			on.draw_rect(Rect2(r.position.x + roundf(r.size.x * ph.from), r.position.y, 1, 3), PALE)
 	SprFont.draw(on, b.data.title, Vector2(160, 164), PALE, {"align": 0.5, "outline": LINE})
+
+
+## What is next, and in which direction it lies. It steps back in a fight with a lord.
+static func _goal(on: CanvasItem, g: CasGame) -> void:
+	var next := g.play.goal()
+	if next.is_empty() or (is_instance_valid(g.play.stage.boss) and g.play.stage.boss.st != "sleep") or not g.lines.is_empty():
+		return
+	var here := g.play.stage.room
+	var text: String = next.text
+	if next.room != "" and next.room != here.id:
+		var to: CasRooms.Room = g.play.rooms()[next.room]
+		var way := (Vector2(to.at) + Vector2(to.size) * 0.5) - (Vector2(here.at) + Vector2(here.size) * 0.5)
+		text += "  " + (("→" if way.x > 0 else "←") if absf(way.x) >= absf(way.y) else ("↓" if way.y > 0 else "↑"))
+	SprFont.draw(on, text, Vector2(312, 169), PALE, {"align": 1.0, "outline": LINE})
 
 
 static func _place(on: CanvasItem, g: CasGame) -> void:

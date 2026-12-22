@@ -349,6 +349,18 @@ func _won() -> void:
 	game.finish("night", ["%s, seed %d" % [CasTurn.STEPS[t.step].title, t.seed_], "Time %s" % CasHud.clock_text(t.steps), "%d foes" % t.kills])
 
 
+func goal() -> Dictionary:
+	if t.gone.has("lord"):
+		return {"text": "On to the next floor", "room": t.plan.first("lord")}
+	if t.gone.has("lock"):
+		return {"text": "Beat " + CasFoes.LORDS[CasFoes.FLOORS[t.floor_i].lord].title, "room": t.plan.first("lord")}
+	return {"text": "Open the locked hall", "room": t.plan.first("ante")} if t.key else {"text": "Find the key", "room": ""}
+
+
+func rooms() -> Dictionary:
+	return t.plan.rooms
+
+
 func draw_hud(on: CanvasItem) -> void:
 	CasHud.turn(self, on)
 
