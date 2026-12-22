@@ -2,13 +2,17 @@ class_name SndBox
 extends Node
 ## The one place that plays sound, from anywhere and without setting anything up:
 ##   SndBox.play("hit_heavy", position)      SndBox.music("fight_1")      SndBox.count("hit_heavy")
-## `at` is null (everywhere), a Vector2 or a Vector3. Without a screen nothing sounds, but everything is counted,
+## `at` is null (everywhere), a node, a Vector2 or a Vector3. Without a screen nothing sounds, but everything is counted,
 ## so a test can ask whether a blow made its noise. The buses Music and Sfx are made if they are missing.
+## A 2D game that paints itself into a SubViewport of its own puts that into the group "game_picture" (ActPixelView does it), so that a
+## sound comes from where it is seen. Without it a hero grows silent the farther she runs: the window does not know that camera.
 
 const VOICES: int = 16              # sounds at the same time, for each of flat, 2D and 3D; the oldest gives way
 const MUSIC_DB: float = -5.0
 const SILENT_DB: float = -60.0
 const BUSES: Array[String] = ["Music", "Sfx"]
+const PICTURE: String = "game_picture"
+const REACH: float = 1400.0         # px from the middle of the window to where a sound is gone; in a wide window more, or its edges were silent
 
 static var counts: Dictionary = {}  # id -> how often it was asked for
 static var tune: String = ""        # the tune that plays now, "" = none
@@ -29,7 +33,7 @@ static func play(id: String, at: Variant = null, pitch: float = 0.06) -> void:
 	counts[id] = counts.get(id, 0) + 1
 	var stream := _stream(id)
 	if stream != null and not silent():
-		_get_box()._start.call_deferred(id, stream, at, pitch)
+		_get_box()._start.call_deferred(id, stream, heard_at(at), pitch)
 
 
 ## Starts a tune of SndSong.NAMES (or one given with add) and fades out the one before. The same tune plays on.
@@ -90,6 +94,44 @@ static func volume(bus: String) -> float:
 	return 0.0 if AudioServer.is_bus_mute(i) else sqrt(db_to_linear(AudioServer.get_bus_volume_db(i)))
 
 
+## A place in the game -> where the ear of the window must have it. `view`: the picture it is in, else that of the group PICTURE.
+static func heard_at(at: Variant, view: Viewport = null) -> Variant:
+	if at is Node2D or at is Node3D:
+		view = at.get_viewport()
+		at = at.global_position
+	var window := (Engine.get_main_loop() as SceneTree).root
+	if at is Vector2 and view == null:
+		view = window.get_tree().get_nodes_in_group(PICTURE).pop_back()
+	if not at is Vector2 or view == null or view == window:
+		return at
+	var share: Vector2 = view.get_canvas_transform() * at / view.get_visible_rect().size          # 0..1 across the picture
+	return window.get_canvas_transform().affine_inverse() * (share * window.get_visible_rect().size)
+
+
+## A player for the bus of the effects: "flat", "2d" or "3d".
+static func make_player(kind: String) -> Node:
+	var player: Node
+	match kind:
+		"2d":
+			player = AudioStreamPlayer2D.new()
+			player.panning_strength = 0.6
+		"3d":
+			player = AudioStreamPlayer3D.new()
+			player.unit_size = 9.0
+			player.panning_strength = 0.6
+		_: player = AudioStreamPlayer.new()
+	player.bus = "Sfx"
+	return player
+
+
+## Puts a player where heard_at() says.
+static func put(player: Node, at: Variant) -> void:
+	if at != null:
+		player.position = at
+	if at is Vector2:
+		player.max_distance = maxf(REACH, (Engine.get_main_loop() as SceneTree).root.get_visible_rect().size.x * 1.25)
+
+
 static func silent() -> bool:
 	return DisplayServer.get_name() == "headless" and not always
 
@@ -139,8 +181,7 @@ func _start(id: String, stream: AudioStream, at: Variant, pitch: float) -> void:
 	player.stream = stream
 	player.volume_db = _levels.get(id, 0.0)
 	player.pitch_scale = 1.0 + _rng.randf_range(-pitch, pitch)
-	if at != null:
-		player.global_position = at
+	put(player, at)
 	player.play()
 
 
@@ -152,18 +193,7 @@ func _player(kind: String) -> Node:
 		var used: Node = pool.pop_at(maxi(free, 0))
 		pool.append(used)
 		return used
-	var player: Node
-	match kind:
-		"2d":
-			player = AudioStreamPlayer2D.new()
-			player.max_distance = 1400.0
-			player.panning_strength = 0.6
-		"3d":
-			player = AudioStreamPlayer3D.new()
-			player.unit_size = 9.0
-			player.panning_strength = 0.6
-		_: player = AudioStreamPlayer.new()
-	player.bus = "Sfx"
+	var player := make_player(kind)
 	add_child(player)
 	pool.append(player)
 	return player

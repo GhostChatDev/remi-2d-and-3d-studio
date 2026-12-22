@@ -58,6 +58,7 @@ const BEFORE: int = 2            # steps before the touch the blade is loudest: 
 const QUICK: float = 8.0         # steps of wind-up at which a blade sounds as its part was made
 const STRONG: int = 12           # steps in which a weaker blow may not take the place of a stronger one
 const UNDER: float = -6.0        # dB of a blow beside a stronger one, or beside others in the same moment
+const MIDDLE: float = 6.0        # dB: the engine plays a sound in the middle of the picture at half its strength on each side
 const PITCH: float = 0.045
 const LOUD: float = 0.9          # dB up or down each time
 
@@ -79,12 +80,13 @@ static func listen(actor: Node, style: Dictionary = {}) -> void:
 	if not actor.has_signal("moved"):
 		push_error("SndLayers: %s has no signal moved(what, how)" % actor)
 		return
+	_get_me()
 	actor.set_meta("snd_style", style)       # who hits it asks here what it is made of
 	actor.connect("moved", func(what: String, how: Dictionary) -> void: _get_me()._hear(actor, what, how, style))
 
 
-static func play(event: String, how: Dictionary = {}, at: Variant = null) -> void:
-	_get_me()._lay(event, how, at, Engine.get_physics_frames(), null)
+static func play(event: String, how: Dictionary = {}, at: Variant = null, style: Dictionary = {}) -> void:
+	_get_me()._lay(event, how, at, Engine.get_physics_frames(), null, style)
 
 
 ## An own part for the lines: one stream or some brothers.
@@ -195,13 +197,14 @@ func _lay(event: String, how: Dictionary, at: Variant, touch: int, actor: Node, 
 		return
 	var now := Engine.get_physics_frames()
 	var weight: int = how.get("weight", 2)
-	var voice := _voice(event, weight, at, now)
+	var voice := _voice(event, weight, now)
 	var note := {"event": event, "line": words, "step": now, "touch": touch, "db": style.get("db", 0.0) + voice.get("db", 0.0), "heard": not voice.is_empty(), "parts": []}
 	history.append(note)
 	if history.size() > keep:
 		history.pop_front()
 	if voice.is_empty():
 		return
+	voice.at = SndBox.heard_at(at, actor.get_viewport() if actor != null else null)
 	if event == "hit":
 		_make_room(voice, weight)
 	var up: float = (1.03 if how.get("foot", 0) == 1 else 1.0) / sqrt(style.get("size", 1.0))
@@ -227,13 +230,18 @@ func _lay(event: String, how: Dictionary, at: Variant, touch: int, actor: Node, 
 
 
 ## Layers whose time has come. One that should have begun a little earlier begins inside, so its loudest moment stays in its place.
+## The first sound of a game waits here until this node is in the tree, at the end of the same step: outside of it nothing can play.
 func _physics_process(_delta: float) -> void:
+	if not is_inside_tree():
+		return
 	var now := Engine.get_physics_frames()
 	for w in _waiting.filter(func(w: Dictionary) -> bool: return ceilf(w.start) <= now):
 		_waiting.erase(w)
 		w.skip = (now - w.start) / 60.0
-		if w.voice.player != null and w.skip < w.stream.get_length():
-			w.sound = w.voice.player.get_stream_playback().play_stream(w.stream, w.skip, w.db, w.pitch)
+		if not SndBox.silent() and w.skip < w.stream.get_length():
+			if w.voice.player == null:
+				w.voice.player = _player(w.voice.at)
+			w.sound = w.voice.player.get_stream_playback().play_stream(w.stream, w.skip, w.db + (MIDDLE if w.voice.at is Vector2 else 0.0), w.pitch)
 	for event: String in _voices:
 		for v: Dictionary in _voices[event].filter(func(v: Dictionary) -> bool: return v.end < now):
 			_voices[event].erase(v)
@@ -242,7 +250,7 @@ func _physics_process(_delta: float) -> void:
 
 
 ## A place for a new sound: a free one, or the one of the weakest and oldest. {} = a stronger one keeps it.
-func _voice(event: String, weight: int, at: Variant, now: int) -> Dictionary:
+func _voice(event: String, weight: int, now: int) -> Dictionary:
 	var list: Array = _voices.get_or_add(event, [])
 	var under: bool = list.any(func(v: Dictionary) -> bool: return now - v.step < 2 or (v.weight > weight and now - v.step < STRONG))
 	var voice := {"weight": weight, "step": now, "end": float(now + 1), "db": UNDER if under else 0.0, "player": null}
@@ -254,43 +262,32 @@ func _voice(event: String, weight: int, at: Variant, now: int) -> Dictionary:
 		if out.is_empty():
 			return {}
 		list.erase(out)
+		_waiting = _waiting.filter(func(w: Dictionary) -> bool: return not is_same(w.voice, out))
 		if out.player != null:
 			out.player.stop()
 	list.append(voice)
-	if not SndBox.silent():
-		voice.player = _player("2d" if at is Vector2 else "3d" if at is Vector3 else "flat")
-		voice.player.volume_db = 0.0
-		if at != null:
-			voice.player.position = at
-		voice.player.play()
 	return voice
 
 
 ## A blow has the air for itself: the blade that brought it grows quiet, and the last blow of a combo also quietens the ones before.
 func _make_room(voice: Dictionary, weight: int) -> void:
 	for v: Dictionary in _voices.get("swing", []) + (_voices.get("hit", []) if weight == 4 else []):
-		if v != voice and v.player != null:
+		if not is_same(v, voice) and v.player != null:
 			v.player.volume_db = -10.0
 
 
-func _player(kind: String) -> Node:
-	for p in get_children():
-		if p.get_meta("kind") == kind and not p.playing:
-			return p
-	var player: Node = AudioStreamPlayer.new()
-	if kind == "2d":
-		player = AudioStreamPlayer2D.new()
-		player.max_distance = 1400.0
-		player.panning_strength = 0.6
-	elif kind == "3d":
-		player = AudioStreamPlayer3D.new()
-		player.unit_size = 9.0
-		player.panning_strength = 0.6
-	player.stream = AudioStreamPolyphonic.new()
-	player.stream.polyphony = 8
-	player.bus = "Sfx"
-	player.set_meta("kind", kind)
-	add_child(player)
+func _player(at: Variant) -> Node:
+	var kind := "2d" if at is Vector2 else "3d" if at is Vector3 else "flat"
+	var i := get_children().find_custom(func(p: Node) -> bool: return p.get_meta("kind") == kind and not p.playing)
+	var player: Node = get_child(i) if i >= 0 else SndBox.make_player(kind)
+	if i < 0:
+		player.stream = AudioStreamPolyphonic.new()
+		player.stream.polyphony = 8
+		player.set_meta("kind", kind)
+		add_child(player)
+	SndBox.put(player, at)
+	player.volume_db = 0.0
+	player.play()
 	return player
 
 
@@ -298,3 +295,7 @@ func _enter_tree() -> void:
 	SndBox._make_buses()
 	if AudioServer.get_bus_effect_count(0) == 0:
 		AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())       # three blows and the music at once must not crackle
+
+
+func _ready() -> void:
+	_physics_process(0.0)
