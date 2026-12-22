@@ -1,0 +1,105 @@
+# 40. Baked sprites and retro sound: a pixel art game without files from others
+
+Look like 1995, made by code, and it can be made again tomorrow. Two kits: `proof/arcade/kit/sprite` turns 3D bodies into pixel sheets, `kit/sound` makes effects and tunes. *Lantern Row*, *Brass and Boots*, *Emberline* and *Lowcandle House* use them.
+
+![Lantern Row: fighters and crowd from one tool, the fighters about 110 px high](design/arcade/street-quarry.png)
+
+## 1. Why bake
+
+Hand-drawn fighters need hundreds of pictures each. If the timing of a kick changes, they are drawn again. Here the kick is a clip on a 3D body (33). The tool takes the pictures. New timing = run the tool again.
+
+It happens inside Godot: `SprBake` needs a screen (`xvfb-run` is enough), no Blender. The finished PNG is in the repo; the game never bakes.
+
+## 2. What the tool does, in order
+
+1. A flat camera looks at the body, 28 degrees turned and 6 down. Each frame is taken twice: once in plain colours, once as shape and distance. Four small pixels for each finished one.
+2. **One pixel, one vote.** The most common colour wins. Small things (eyes, buckle) count 2.2 times, or they vanish.
+3. **One palette for the whole sheet,** decided before the first frame. Else the colours flicker.
+4. **Light in steps,** always from above. No smooth shading.
+5. A line inside where an arm lies in front of the body.
+6. Lonely pixels go away.
+7. A dark line around it, in the body's own dark colour, not black.
+
+| | Small hero, 26-64 px | Fighter, about 110 px |
+|---|---|---|
+| Shades | 3 | 4 |
+| Colours | 16 | up to 32 |
+| Shadow of an arm on the body | none | 3 px |
+| Loose specks removed under | 7 px | 20 px |
+| Frames | a few per clip | 482 to 545 |
+
+With small settings a big fighter looks like a small one blown up. That was the biggest step in *Lantern Row*.
+
+## 3. Frames come from the rules
+
+Number of frames = startup / 1.6 (3 to 12), active / 2 (2 to 5), recovery / 2.6 (4 to 10), and the first active step has its own picture. No list by hand. All pictures of *Lantern Row*, with stages, portraits and crowd, are 3.4 MB.
+
+- **Fast things need more pictures, not fewer.** At first it was startup / 2 and recovery / 3, about 430 frames for a fighter. Swings and falls jumped. Now a throw has 20 pictures instead of 12, a knock-out 13 instead of 6, for 0.7 MB more.
+- **Hands must stand out from the body.** Pale wraps, dark shirt front. A fist in front of a chest of the same colour is a blow nobody sees.
+
+- **Equal pictures are stored once.** Every sheet is a PNG and a JSON: where, how big, and where the feet are.
+- **Never move sprites by half pixels.** The whole game is drawn small (320 x 180, 480 x 270) and blown up by whole numbers.
+- **Hero lighter than the wall.** Measure it: see 37 section 6.
+- Second player: the same sheet, another palette, by a shader with at most 32 colours. A bug here made each second player too dark; only a picture showed it.
+
+## 4. Palettes, tiles, backgrounds
+
+14 palettes of 16 colours with names like *harbour* or *frost*. Light and dark steps are searched in a colour space that fits the eye (Oklab), so a yellow gets an orange shadow and not a grey one.
+
+Six places (ruins, jungle, castle, desert, factory, harbour) are painted by code in layers that move at different speeds, with ground tiles in the same colours. Draw four quarters of a tile and the kit makes all 16 edges.
+
+For a deep fighting stage, floor rows slide at different speeds: 0.70 at the back, 1.00 at the feet, 1.2 in front. People at the back: at most 80 px high, 60 % of the colour strength. Else you look at them.
+
+## 5. Sound by maths
+
+A voice is a wave (pulse, triangle, saw, sine, noise, 4-bit wave) with a pitch that falls, a loudness that fades and a filter. An effect is two to five voices. 22 are ready: hits, guard, jump, dash, coin, door, warning ...
+
+**A blow has three parts:** a deep thump (weight), a crack in the first 30 thousandths of a second (contact), a tail of noise (room). Heavy blow: the thump starts at 170 Hz and falls to 44.
+
+```
+"hit_light": thump 420 -> 190 Hz, 0.09 s  +  crack of noise, 0.03 s  +  noise that gets duller, 0.14 s
+```
+
+| Loudness wanted | Value |
+|---|---|
+| step | 0.07 |
+| menu | 0.10 |
+| light, middle, heavy hit | 0.22, 0.28, 0.36 |
+| last blow | 0.38 |
+
+The kit measures the loudness of the finished sound and brings it there, lows count less, like the ear. So nothing is suddenly too loud.
+
+- `SndBox.play("hit_heavy", position)` is all a game needs. 16 at once; the oldest gives way.
+- Pitch differs by 6 % each time, or ten hits sound like a machine gun.
+- It counts what was asked for, even without a loudspeaker. So a test can say: "this kick made its sound".
+
+## 6. Tunes as text
+
+```
+bpm 106
+A p1 @soft o5 l8 | e4 g4 >c4. <b | b4 g4 d4 g4 |
+A w  @tuba o2 l4 | c g >c< g | <b >g< b >d |
+A d  l4 | k r k r | k r k k8 k8 |
+play A B
+```
+
+Five channels like an old console: two pulses, one bass wave, one noise, one of drums. Notes are letters; every bar is counted, and a bar that isn't full is an error with its place. Eight tunes are in the kit, the games add their own.
+
+Rendering takes about 1 s for a tune here and an estimated 5 s on a phone, so the finished loops lie in the repo: 0.7 MB each, 8 bits, 22,050 Hz. The end runs into the start, echo too.
+
+A tune in text can be read in a review, moved by two half notes, played faster for the last round.
+
+## Not proven
+
+**Nobody has heard the sounds.** Length, loudness, pitch and clean loops are measured; if it's beautiful, ears must say. The pictures were looked at one by one, by a machine and not by an artist.
+
+## Ready prompt (steps 7 and 9)
+
+```
+Build it: the hero sheet and the first ten sounds for {GAME}.
+Read 40, 03 and STYLE-LOCK.md. Copy proof/arcade/kit/sprite, kit/rig, kit/sound.
+1. A look as data; a job file with {HEIGHT} px, the clips {LIST}, frames from the timing in the data.
+2. Bake with kit/sprite/tools/bake.gd. Look at the sheet at 4 times its size and write down three things that are wrong. Repair them. Again.
+3. Hero in front of our darkest and lightest wall: print the share of pixels that are clearly lighter.
+4. Ten effects as voices, one tune of 16 bars as text. Tell me the lengths and loudness, and say that you could not hear them.
+```

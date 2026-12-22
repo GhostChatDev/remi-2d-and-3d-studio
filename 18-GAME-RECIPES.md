@@ -12,7 +12,8 @@ Six complete plans for making **our own** game with a much-loved kind of look, f
 1. Read the feeling, the special mechanics and the **small first version**. Your first game with a recipe is the small version, never the full game.
 2. Copy the recipe's **Ready prompt** into a new session. It is step 0 of 07 with the recipe filled in.
 3. Follow 07 step by step as usual. The recipe's **build order** says what each step adds for this kind of game.
-4. All six are "medium" or "hard" genres in 02. If this is your very first game, make an easier genre first, or cut the small version even more.
+4. **Start from tested code.** 01 and 02: 38 and 36. 03 and 05: 36 and 37. 06 for more people: 34 and 35. Pixel sheets made in Godot: 40. Eight shorter plans that start straight from the kits are in 42-ARCADE-RECIPES.md. Where a number there was measured and differs from one here, trust the measured one.
+5. All six are "medium" or "hard" genres in 02. If this is your very first game, make an easier genre first, or cut the small version even more.
 
 | Recipe | Genre (02) | Art style (03) | Hardness | Small first version |
 |---|---|---|---|---|

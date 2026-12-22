@@ -38,7 +38,7 @@ Look after every step. Stop when it looks right.
 - **One sun with shadows.** Shadow distance 40-60 m, not the default 100: sharper and cheaper. We use 45 m.
 - **Lamps without shadows.** Turn shadows on for at most 1-2 near the player.
 - In the Compatibility renderer each object takes light from at most 8 lamps (a project setting). Big floors made of one mesh reach that first: cut them into pieces of 4-8 m or use fewer lamps.
-- **Baked light** (`LightmapGI`) is for still places on weak phones: beautiful and cheap to run, but slow to work with. Use it when the level is final. Not used in the proof game, so not proven here.
+- **Baked light** (`LightmapGI`) is for still places on weak phones: beautiful and cheap to run, but slow to work with. Use it when the level is final. Not used in any of our games, the arcade too, so not proven here.
 
 ## 4. Effects (particles)
 

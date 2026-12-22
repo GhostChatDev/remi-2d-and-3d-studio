@@ -65,7 +65,7 @@ These follow from the measured hero in 21 (1.8 m tall, 5 m/s, jump 1.2 m high, 0
 
 - `CSGBox3D` and friends for gray boxes; turn them into meshes before you ship.
 - `GridMap` for rooms made of pieces: 2 m or 4 m tiles.
-- `NavigationRegion3D` with `NavigationAgent3D` for enemies who walk. Bake again after every change. Not used in the proof game, so not proven here.
+- `NavigationRegion3D` with `NavigationAgent3D` for enemies who walk. Bake again after every change. Proven in *Hollow Tor* (`proof/arcade/games/warden`): baked when the game loads in 146-277 ms, `NavigationLink3D` for gates that open later, a check for foes who hang on a stone. The numbers are in 34 section 6.
 - `Area3D` for "the player is here".
 
 ## Ready prompt (step 5, 3D)

@@ -1,6 +1,6 @@
 # 28. 3D characters and animation: parts or bones, walk without sliding, blending, faces
 
-For live 3D characters. 2D sheets are in 19; the ideas about anticipation and timing in 04 and 19 are the same here. *Measured* numbers come from `proof/relay-yard/`.
+For live 3D characters. 2D sheets are in 19; the ideas about anticipation and timing in 04 and 19 are the same here. *Measured* numbers come from `proof/relay-yard/` (parts) and `proof/arcade/` (bones: *Last Lantern*, *Hollow Tor*).
 
 ## 1. Parts or bones?
 
@@ -9,7 +9,7 @@ For live 3D characters. 2D sheets are in 19; the ideas about anticipation and ti
 | What it is | arm, leg, head are own nodes that turn | one skin bent by `Skeleton3D` |
 | Looks like | toy, puppet, robot, low-poly | real bodies and cloth |
 | Make it with | code or any model tool | Blender, or a pack with bones |
-| Proven here | yes: `art/people.gd` and `art/moves.gd` | no |
+| Proven here | yes: `art/people.gd` and `art/moves.gd` | yes, made by code: `proof/arcade/kit/rig`, 27 bones, 10 people, 77 clips (33). A body from Blender or a pack: no |
 
 Start with parts for a first game and for styles 1, 3, 4, 5, 9 and 10. Coats, sleeves and boots hide the joints, which is why everybody in *Relay Yard* wears them.
 
@@ -50,14 +50,14 @@ Sliding feet are the first thing that makes 3D look cheap. The rule:
 - **Blend 0.1-0.2 s** (0.15 here). Start a jump with less than 0.1 s, or the button feels slow.
 - **The rules decide, the animation follows.** The player script never waits for an animation. `YardArt` looks at speed and floor and picks the move.
 - **Turning:** the body turns to where it goes in about 0.15 s. The controls turn at once.
-- For more than about 6 moves, use an `AnimationTree` with a state machine and a blend space for walk and run. The proof game doesn't need one, so it isn't proven here.
+- For more than about 6 moves, use an `AnimationTree` with a state machine and a blend space for walk and run. None of our games uses one, so it isn't proven here. The arcade games let the rules say the clip and the place in it, and a script sets the bones: `RigBody3.pose("jab_l", "startup", 0.5)`, blending in 4 steps (33 section 3).
 - Things held in the hand hang from the hand node: the lantern is a child of `ArmR`, with its light.
 
 ## 5. Life for free
 
 Small code movements, on top of any animation:
 - **Look at you:** Odrun turns to the player within 4 m, slowly. Before that he looks out to sea. That is his story, without a word.
-- **Follow late:** coat hem, scarf, tail and ears arrive 0.1-0.2 s after the body.
+- **Follow late:** coat hem, scarf, tail and ears arrive 0.1-0.2 s after the body. With bones they are chains with a little weight (`kit/rig/rig_tails.gd`), pushed out of the legs.
 - **Breathing at different speeds** for each person, or a crowd looks like one machine.
 - **A friend who follows:** the fox keeps 1.5 m, has no collision, and can't be lost or hurt.
 - **Blink** every 3-6 s for 0.1 s if the eyes are visible.
@@ -73,7 +73,11 @@ At 3 m from the camera nobody sees a mouth. Spend the work on **head, hands and 
 - Loops need the `-loop` name or the loop setting, and the last frame equal to the first.
 - Keep the root in place: movement belongs to the code. Root motion only for attacks and climbing, if at all.
 
-## 8. Tests (`tests/test_art.gd`, `tests/test_show.gd`)
+## 8. Falling bodies
+
+In *Hollow Tor* a beaten foe becomes eleven rigid limbs on joints (Jolt), and the skeleton follows them (`war_ragdoll.gd`). So everybody falls in his own way, over walls and down stairs. After 150 steps the limbs are frozen, or a pile of the fallen costs time each step. A test checks that he lies on the floor and not in it.
+
+## 9. Tests (`tests/test_art.gd`, `tests/test_show.gd`)
 
 *Measured:* no pose sinks more than 6 cm into the floor (lowest 2.4 cm). The walk swings the leg from 0.62 to -0.62 rad and ends where it starts. Running plays walk, standing plays idle, a jump plays jump, with one sound each.
 
