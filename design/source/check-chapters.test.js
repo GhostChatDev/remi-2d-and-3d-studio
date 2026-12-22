@@ -1,0 +1,62 @@
+// Tests for check-chapters.js: it passes on the real handbook and fails on broken samples.
+// Run: node --test design/source/check-chapters.test.js
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { check } = require('./check-chapters.js');
+
+const ROOT = path.join(__dirname, '..', '..');
+const SCRIPT = path.join(__dirname, 'check-chapters.js');
+const run = (dir) => spawnSync(process.execPath, [SCRIPT, dir], { encoding: 'utf8' });
+
+// Copies the top-level pages into a temp folder so a sample can be broken without touching the repo.
+function copyTop() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chapters-'));
+  for (const f of fs.readdirSync(ROOT)) {
+    if (f.endsWith('.md') || f === 'index.html') fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
+  }
+  return dir;
+}
+
+test('passes on the real files', () => {
+  const r = check(ROOT);
+  assert.ok(r.chapters.length >= 19, `found ${r.chapters.length} chapters`);
+  assert.deepStrictEqual(r.broken, []);
+  assert.deepStrictEqual(r.missing, []);
+  assert.strictEqual(run(ROOT).status, 0);
+});
+
+test('fails on a broken chapter link', () => {
+  const dir = copyTop();
+  fs.appendFileSync(path.join(dir, '04-FEEL-AND-MOTION.md'), '\nSee [3D](99-NOT-A-CHAPTER.md).\n');
+  const r = check(dir);
+  assert.strictEqual(r.broken.length, 1);
+  assert.match(r.broken[0], /04-FEEL-AND-MOTION\.md:\d+ -> 99-NOT-A-CHAPTER\.md/);
+  const out = run(dir);
+  assert.strictEqual(out.status, 1);
+  assert.match(out.stdout, /BROKEN: 04-FEEL-AND-MOTION\.md/);
+});
+
+test('fails on a chapter missing from each of the four lists', () => {
+  const dir = copyTop();
+  fs.writeFileSync(path.join(dir, '20-NEW-CHAPTER.md'), '# New chapter\n');
+  const r = check(dir);
+  assert.deepStrictEqual(r.missing.sort(), [
+    '00-START-HERE.md: 20-NEW-CHAPTER.md is not in the list',
+    'PROJECT-INSTRUCTIONS.md: 20-NEW-CHAPTER.md is not in the list',
+    'README.md: 20-NEW-CHAPTER.md is not in the list',
+    'index.html: 20-NEW-CHAPTER.md is not in the list',
+  ]);
+  assert.strictEqual(run(dir).status, 1);
+});
+
+test('fails when a chapter is dropped from only the README list', () => {
+  const dir = copyTop();
+  const p = path.join(dir, 'README.md');
+  fs.writeFileSync(p, fs.readFileSync(p, 'utf8').split('\n').filter((l) => !l.includes('](15-ACCESSIBILITY.md)')).join('\n'));
+  const r = check(dir);
+  assert.deepStrictEqual(r.missing, ['README.md: 15-ACCESSIBILITY.md is not in the list']);
+});

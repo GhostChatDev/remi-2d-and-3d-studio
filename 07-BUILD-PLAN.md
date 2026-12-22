@@ -48,7 +48,7 @@ Make the Godot 4 project skeleton:
 - A placeholder main scene: a gray room, a box player that moves left and right, a pause menu with Resume and Quit.
 - Get game_kit "godot-smoke" and run its commands. Add export presets for Windows, macOS, Linux, Android, iOS and Web (keep the kit's Web and Linux presets).
 - A headless test that checks every action in the brief exists in the Input Map with a key, a joypad event and a touch button.
-- .gitignore: .godot/, build/, *.import cache files as 08 says.
+- .gitignore: .godot/ and build/ as 08 says. Commit the .import files next to assets and the .uid files next to scripts and shaders (Godot 4.4 and newer).
 ```
 **Done means:** SMOKE: PASS; the Web and Linux exports build; the input test passes; the box moves with keyboard, controller and touch (touch and controller: not checked on real devices unless you test them); the pause menu works.
 
