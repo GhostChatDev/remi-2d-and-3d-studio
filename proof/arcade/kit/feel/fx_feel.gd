@@ -8,12 +8,16 @@ extends Node2D
 
 ## trail: light of the blade. star, spark, debris: where a blow lands. white: the picture of who is hit.
 ## ghost: after-images of a dash, a launcher, a signature move. cloth: hair and cloth of the style.
-## dust: of the ground, at steps, start, turn, skid, jump, landing (with small stones at weight 4) and wall.
-const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white", "ghost", "cloth", "dust"]
-const CALM: Dictionary = {"spark": 0.5, "debris": 0.5, "ghost": 0.0, "dust": 0.5}      # layer -> what is left of it with less motion; not named: all
+## dust: of the ground, at steps, start, turn, skid, jump, landing (with small stones at weight 4) and wall. squash: body lower or higher for some steps.
+## camera: a lean to the contact of a great blow. slow: slow motion for the last foe of a fight. rumble: the controller.
+const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white", "ghost", "cloth", "dust", "squash", "camera", "slow", "rumble"]
+const CALM: Dictionary = {"spark": 0.5, "debris": 0.5, "ghost": 0.0, "dust": 0.5, "squash": 0.0, "camera": 0.0}      # layer -> what is left of it with less motion; not named: all
 const LAUNCH: float = 0.15             # body heights a step up: a blow that throws higher is a launcher
 const FULL: float = 0.8                # of the speed of a run: from here on steps raise dust
 const BRAKE: int = 7                   # steps a skid raises dust at least; while he still slides it goes on
+const LAST_OF: int = 2                 # so many foes at least, or a boss, make a fight whose end is slow
+const FIGHT: int = 900                 # steps after which a foe of before does not count any more
+const LAST: Vector2 = Vector2(44, 0.35)          # steps and speed of the slow motion
 const BODY: float = 60.0               # px of the body for which all numbers of this kit are written
 
 static var _off: Dictionary = {}
@@ -27,12 +31,15 @@ var trail := FxTrail.new()
 var dust := FxDust.new()
 var contact := FxHit.new()
 var white := FxWhite.new()
+var squash := FxSquash.new()
+var camera := FxCamera.new()
 var loose: Array[Node2D] = []          # FxRope and FxCloth, as the style names them
 var _back: Array[Node2D] = []          # they hang on the hero and draw in the world, behind him
 var _clock: int = 0                    # steps that were not frozen
 var _fast: String = ""                 # what leaves after-images now: "dash", "blow" or nothing
 var _whip: float = 0.0                 # a blow will throw hair and cloth when it is over
 var _brake: int = 0                    # steps of a skid that are left
+var _beaten: Array[int] = []           # when foes were beaten
 var _landed: Array[Vector2] = []       # contacts that the events of this step have told
 var _others: Array[Dictionary] = []    # contacts that only the juice knows: shots, guards, blows against the hero
 
@@ -100,7 +107,9 @@ func _dress() -> void:
 	_behind(trail)
 	for what in style.loose:
 		_hang_on(what)
+	squash.tall = tall
 	contact.tall = tall
+	add_child(camera)
 	add_child(contact)
 	add_child(white)
 	if hero.has_signal("moved"):
@@ -140,6 +149,7 @@ func _physics_process(_delta: float) -> void:
 		_drags()
 		dust.step()
 	_sway()
+	squash.step(body(), hero.drawn_at(), hero.size.y, much("squash"))
 	if ActJuice.current != null:
 		ActJuice.current.painter = _juice
 	for o in _others:
@@ -162,7 +172,10 @@ func points() -> Dictionary:
 
 
 func heard(what: String, how: Dictionary) -> void:
+	if FxSquash.PLAYS.has(what):
+		squash.play(what, how.get("weight", 1))
 	match what:
+		"hurt": FxCamera.rumble(3, much("rumble"))
 		"swing": _swing(how)
 		"hit": _hit(how)
 		"dash":
@@ -180,7 +193,20 @@ func _foe_heard(what: String, how: Dictionary, foe: ActBody) -> void:
 	match what:
 		"land": _puff("land", how, 1.0, foe)
 		"bounce": _puff("land", {"weight": 2}, 1.0, foe)
-		"die": _break(foe, how.get("at", foe.middle()), how.get("push", Vector2.UP), 12)
+		"die":
+			_break(foe, how.get("at", foe.middle()), how.get("push", Vector2.UP), 12)
+			_end_of_fight(foe)
+
+
+## The last one of a fight falls slowly.
+func _end_of_fight(foe: ActBody) -> void:
+	var now := Engine.get_physics_frames()
+	_beaten = _beaten.filter(func(t: int) -> bool: return now - t < FIGHT)
+	_beaten.append(now)
+	var others := ActBox.all.any(func(b: ActBox) -> bool: return b.team == ActBox.FOE and b.body != foe and is_instance_valid(b.body) and int(b.body.get("hp")) > 0)
+	if much("slow") > 0.0 and not others and (_beaten.size() >= LAST_OF or foe is ActBoss):
+		ActStep.slow(ActStep.left() + int(LAST.x * much("slow")), LAST.y)
+		_beaten = []
 
 
 func _juice(what: String, where: Vector2, weight: int, push: Vector2) -> void:
@@ -214,6 +240,8 @@ func _puff(what: String, how: Dictionary, hard: float = 1.0, who: ActBody = hero
 			var weight: int = clampi(how.get("weight", 1), 1, 4)
 			dust.land(feet, weight, ramp)
 			FxWind.blow(feet.x, 0.5 * weight)
+			if weight >= 3 and who == hero:
+				FxCamera.rumble(weight - 1, much("rumble"))
 			if weight == 4:
 				contact.break_off(feet - Vector2(0, 2), Vector2.UP, roundi(7 * much("debris")), FxStyle.of(style.debris, how.get("ground", "stone")), hero.size.y * 0.5)
 
@@ -284,6 +312,9 @@ func _hit(how: Dictionary) -> void:
 	if how.get("result", "hit") != "hit":
 		return _strike(where, -push, 1, style.guard)
 	_strike(where, push, weight, style.spark)
+	FxCamera.rumble(weight, much("rumble"))
+	if weight == 4 or how.get("move", "") in style.signature:
+		camera.lean(where, much("camera"))
 	var other: Variant = how.get("other")
 	if is_instance_valid(other) and other is ActBody:
 		_break(other, where, push, FxHit.PIECES[weight])
