@@ -19,7 +19,7 @@ var news: Array[String] = []           # what the game should say, oldest first
 
 
 static func fresh() -> Dictionary:
-	return {"room": "h1", "door": [0, 0], "level": 1, "exp": 0, "hp": HP, "wax": 10, "flasks": 1, "seen": [], "taken": [], "broken": [], "beaten": [], "abilities": [], "arms": ["blade"], "hold": "blade", "sub": "",
+	return {"room": "h1", "level": 1, "exp": 0, "hp": HP, "wax": 10, "flasks": 1, "seen": [], "taken": [], "broken": [], "beaten": [], "abilities": [], "arms": ["blade"], "hold": "blade", "sub": "taper", "subs": ["taper"], "chair": "h1", "met": false,
 		"gear": [], "coat": "", "charm": "", "names": [], "told": [], "loan": "", "due": 0, "owed": 0, "steps": 0, "kills": 0, "falls": 0, "ending": ""}
 
 
@@ -157,6 +157,8 @@ func things(r: CasRooms.Room) -> Array[Dictionary]:
 		out.append({"key": "%s:%d:%s" % [r.id, i, items[i]], "id": items[i], "cell": cells[i], "sort": "item"})
 	for cell in r.find("a"):
 		out.append({"key": "%s:a:%s" % [r.id, r.list("ability")[0]], "id": r.list("ability")[0], "cell": cell, "sort": "ability"})
+	for cell in r.find("u"):
+		out.append({"key": "%s:u:%s" % [r.id, r.list("sub")[0]], "id": r.list("sub")[0], "cell": cell, "sort": "item"})
 	for cell in r.find("n"):
 		out.append({"key": "%s:n:%s" % [r.id, r.list("name")[0]], "id": r.list("name")[0], "cell": cell, "sort": "name"})
 	return out.filter(func(t: Dictionary) -> bool: return t.key not in d.taken)
@@ -174,6 +176,9 @@ func take(thing: Dictionary) -> void:
 				d.gear.append(thing.id)
 				if d[CasThings.GEAR[thing.id].slot] == "":
 					wear(thing.id)
+			elif CasArms.THROWN.has(thing.id):
+				d.subs.append(thing.id)
+				d.sub = thing.id
 			elif thing.id == "heart":
 				d.hp = hp_max()
 			elif thing.id == "flask":
@@ -207,7 +212,7 @@ func percent() -> int:
 	var all := grid.size()
 	var have: int = d.seen.size() + d.taken.size() + d.beaten.size()
 	for r: CasRooms.Room in rooms.values():
-		all += r.find("i").size() + r.find("a").size() + r.find("n").size() + (1 if r.opts.has("boss") else 0)
+		all += r.find("i").size() + r.find("a").size() + r.find("n").size() + r.find("u").size() + (1 if r.opts.has("boss") else 0)
 	return floori(100.0 * have / all)
 
 
@@ -222,9 +227,9 @@ func from_dict(from: Dictionary) -> bool:
 			into[key] = from[key]
 			if into[key] is float:
 				into[key] = int(into[key])
-	for key: String in ["names", "told", "door"]:
+	for key: String in ["names", "told"]:
 		into[key] = into[key].map(func(v: Variant) -> int: return int(v))
-	if not rooms.has(into.room):
+	if not rooms.has(into.room) or not rooms.has(into.chair):
 		return false
 	d = into
 	return true

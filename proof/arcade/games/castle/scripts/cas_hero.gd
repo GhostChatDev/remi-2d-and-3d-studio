@@ -38,7 +38,8 @@ func _init() -> void:
 func learn(which: String) -> void:
 	var f := ActFeel.preset(which)
 	CasArms.teach(f, 1.0 if which == "hunter" else CasArms.RUN_PACE)
-	f.off.append_array(["parry"])
+	f.parry = 9                          # only the candle guard opens it
+	f.off.append("parry")
 	if which == "hunter":
 		f.off.append_array(DROP_SKILLS)
 		down_blow = "drop"

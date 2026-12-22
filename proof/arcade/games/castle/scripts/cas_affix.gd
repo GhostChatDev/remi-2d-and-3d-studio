@@ -36,8 +36,12 @@ static func names(affixes: Array) -> String:
 
 ## A weapon or thrown thing as it lies in the turning house: {"id", "affixes", "level"}. Deeper floors give more.
 static func roll(dice: RandomNumberGenerator, pool: Array, floor_i: int, sure: int = 0) -> Dictionary:
+	if sure > 0:                      # the guard does no damage: a second nature would be wasted on it
+		pool = pool.filter(func(id: String) -> bool: return id != "guard")
 	var out := {"id": pool[dice.randi_range(0, pool.size() - 1)], "affixes": [], "level": floor_i + 1}
 	var many := mini(sure + (1 if dice.randf() < 0.35 + 0.2 * floor_i else 0) + (1 if dice.randf() < 0.15 * floor_i else 0), 3)
+	if out.id == "guard":
+		return out
 	var free: Array = ALL.keys()
 	for i in many:
 		out.affixes.append(free.pop_at(dice.randi_range(0, free.size() - 1)))

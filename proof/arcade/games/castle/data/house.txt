@@ -134,7 +134,7 @@ room h7 hall 8,5 2x1 The Doorman's Arch | moon; boss=doorman
 ...c........................B.......c...
 ########################################
 
-room h8 hall 4,4 2x1 Portrait Gallery | moon; items=oilskin
+room h8 hall 4,4 2x1 Portrait Gallery | moon; items=oilskin; sub=guard
 ########################################
 #......................................#
 #......................................#
@@ -145,10 +145,10 @@ room h8 hall 4,4 2x1 Portrait Gallery | moon; items=oilskin
 #......................................#
 ...........----..........----...........
 ........................................
-......c.......g.......p..........c......
+...u..c.......g.......p..........c......
 ########################################
 
-room h9 hall 0,4 2x1 Chapel of Small Lights | moon; items=knife,heart
+room h9 hall 0,4 2x1 Chapel of Small Lights | moon; items=knife,heart; sub=halo
 ########################################
 #......................................#
 #......................................#
@@ -159,7 +159,7 @@ room h9 hall 0,4 2x1 Chapel of Small Lights | moon; items=knife,heart
 #...................-----..............#
 #.......----............................
 #.......................................
-#......C....b.c...c...c...c...g.........
+#..u...C....b.c...c...c...c...g.........
 ########################################
 
 room h10 hall 10,5 1x1 Cloakroom | safe; ability=air_jump
@@ -176,7 +176,7 @@ room h10 hall 10,5 1x1 Cloakroom | safe; ability=air_jump
 ...c..###.....##.c..
 ####################
 
-room c0 cellar 4,6 2x1 Pantry Passage
+room c0 cellar 4,6 2x1 Pantry Passage | sub=oil
 ########################################
 #......................................#
 #......................................#
@@ -312,7 +312,7 @@ room c7 cellar 7,7 2x1 Cold Larder | items=maul,jar
 ....c......m................m.......i..#
 ########################################
 
-room c9 cellar 1,8 2x1 Ossuary | items=heart; name=1
+room c9 cellar 1,8 2x1 Ossuary | items=heart; name=1; sub=thorn
 ########################################
 #....#...................######........#
 #....#...................######........#
@@ -323,7 +323,7 @@ room c9 cellar 1,8 2x1 Ossuary | items=heart; name=1
 #....#...................######........#
 #....%......----.........######.........
 #....%...................######.........
-#.n..%.........y....b..............c....
+#.n..%..u......y....b..............c....
 ########################################
 
 room c11 cellar 13,6 1x3 Dumb Waiter | items=jar
@@ -468,7 +468,7 @@ room l4 library 12,6 1x1 Miss Quill's Desk | safe
 ..c..s......l....c..
 ####################
 
-room l5 library 15,5 1x1 Map Room | safe; items=flask
+room l5 library 15,5 1x1 Map Room | safe; items=flask; sub=moths
 ####################
 #..................#
 #..................#
@@ -479,7 +479,7 @@ room l5 library 15,5 1x1 Map Room | safe; items=flask
 #..................#
 .................i.#
 ...............#####
-....c....w.....#####
+....c....w...u.#####
 ####################
 
 room l7 library 15,3 2x1 The Archivist's Rotunda | moon; boss=archivist
@@ -616,7 +616,7 @@ room a2 attic 10,2 2x1 Rafters
 ...c.........^^^^^^^^^^^^^^...b.....c...
 ########################################
 
-room a3 attic 12,2 1x1 Keeper's Bunk | safe
+room a3 attic 12,2 1x1 Keeper's Bunk | safe; sub=bell
 ####################
 #..................#
 #..................#
@@ -627,7 +627,7 @@ room a3 attic 12,2 1x1 Keeper's Bunk | safe
 #..................#
 ....................
 ....................
-....c....s....c.....
+....c....s...u..c...
 ####################
 
 room a4 attic 13,1 1x2 Pendulum Walk

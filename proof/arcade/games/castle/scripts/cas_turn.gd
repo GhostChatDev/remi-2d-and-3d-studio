@@ -158,9 +158,8 @@ func read_scroll(which: String) -> void:
 			hp += 15
 
 
-func beat(foe_exp: int, lord: bool) -> void:
+func beat(lord: bool) -> void:
 	kills += 1
-	coins += foe_exp + (60 if lord else 0)
 	cinders += roundi((12 if lord else 0) * float(STEPS[step].cinders))
 
 
