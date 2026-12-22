@@ -29,6 +29,8 @@ FightRules   what differs between kinds: FightRules.arena_3d() (side steps, limb
 FightCpu.new(level: int, seed: int)   think(sim, who) -> int input bits; only sees the state of REACTION steps ago
 ```
 
+More events: shot, clash, mark, glow, glow_end, armor, bound, quick, combo {hits, damage}, time, over. `who` did it; for land, wall, bound and ko it is the one it happened to. `sim.flash` = steps the world stands still in a super. AUX1 lights the lantern (10 s, once a round, hits set up to 3 marks) or snuffs it out, AUX2 is the super. Call `think()` once per step before `step()`. FightCpu is not in `save()`: online and replays record its bits.
+
 ## Bodies (`kit/rig/`, prefix Rig)
 One human body with real bones (`Skeleton3D`), skin made by code, posed by code. The picture asks for a clip, a phase and a place in the phase, so one clip fits any frame data.
 ```
@@ -36,12 +38,15 @@ RigBody3.build(look: Dictionary) -> RigBody3 (Node3D)     metres, feet at y 0, f
   pose(clip: String, phase: String, t: float) -> void     t 0..1 in that phase; blends from the last pose in about 4 steps
   snap(clip, phase, t) -> void                            the same without blending
   joint(name: String) -> Vector3                          world place of "hand_l", "hand_r", "foot_l", "foot_r", "head", "chest", "hips", for sparks and trails
+hold(kind) "sword" | "blaster" | ""     flash(amount, color)     mirrored: bool
+RigTrail.make(body, joint, color, width) -> RigTrail      .lit, .step(); put it beside the body
+RigClips.stride(clip) metres per loop: advance t by distance / stride, so feet do not slide. RigClips.warm() while loading
 RigClips.names() -> Array[String]                         RigClips.has(clip)
 RigLooks.ALL: Dictionary                                  id -> look; at least 8 original people who look different as black shapes too
 ```
 **Clip names.** Loops (phase "loop"): `idle` (a neutral stand), `guard_idle` (fighting stance), `walk_f`, `walk_b`, `run`, `crouch`, `block_high`, `block_low`, `fall`, `wall_slide`, `climb`, `win`, `lie`, `dizzy`, `talk`, `aim_f`, `aim_up`, `aim_down`, `crouch_aim`.
-Moves with phases startup, active, recovery: `jab_l`, `jab_r`, `hook`, `body_blow`, `uppercut`, `overhead`, `elbow`, `backfist`, `palm`, `low_kick`, `front_kick`, `mid_kick`, `high_kick`, `spin_kick`, `sweep`, `knee`, `axe_kick`, `flying_kick`, `air_punch`, `air_kick`, `throw`, `projectile`, `super_pose`, `shoulder`, `slide`, `dash`, `backdash`, `side_step_l`, `side_step_r`, `roll`, `jump`, `land`, `get_up`, `sword_1`, `sword_2`, `sword_3`, `sword_air`, `sword_up`, `shoot`, `shoot_up`, `throw_item`, `use`.
-Being hit (phase "stun"): `hit_high`, `hit_mid`, `hit_low`, `hit_air`, `launched`, `knockdown`, `wall_splat`, `thrown`, `ko`.
+Moves with phases startup, active, recovery: `jab_l`, `jab_r`, `hook`, `body_blow`, `uppercut`, `overhead`, `elbow`, `backfist`, `palm`, `low_kick`, `front_kick`, `mid_kick`, `high_kick`, `spin_kick`, `sweep`, `knee`, `axe_kick`, `flying_kick`, `air_punch`, `air_kick`, `throw`, `projectile`, `super_pose`, `shoulder`, `slide`, `dash`, `backdash`, `side_step_l`, `side_step_r`, `roll`, `jump`, `land`, `get_up`, `sword_1`, `sword_2`, `sword_3`, `sword_air`, `sword_up`, `shoot`, `shoot_up`, `throw_item`, `use`, `crouch_punch`, `crouch_kick`, `crouch_upper`. Loop extra: `walk`.
+Being hit (phase "stun"): `hit_high`, `hit_mid`, `hit_low`, `hit_air`, `launched`, `knockdown`, `wall_splat`, `thrown`, `ko`, `hit_crouch`.
 
 ## 2D action kit (`kit/action/`, prefix Act)
 Sizes in px of a small picture: 320 x 180, whole-number scaling.
@@ -82,5 +87,6 @@ SprPaint    small sprites and tiles from lines of text (one letter per pixel)
 SndChip     old-console sound by maths: 2 pulse, 1 wave, 1 noise, small samples -> AudioStreamWAV
 SndFx       ready effects by name: jump, dash, shot, blast, hit_light, hit_mid, hit_heavy, block, throw, coin, menu, select, step, hurt, ko, whoosh, slash, heal, level_up, catch, warn, door
 SndSong     tunes as lines of notes in a text form -> loop
-SndBox      SndBox.play(id, at := null, pitch := 0.06): one place that plays and counts; silent without a screen; volumes by bus
+SndBox      also music(id, fade), stop_music(fade), duck(db, seconds), set_volume(bus, 0..1), add(id, stream, db)
+            SndBox.play(id, at := null, pitch := 0.06): one place that plays and counts; silent without a screen; volumes by bus
 ```
