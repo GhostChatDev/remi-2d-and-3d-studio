@@ -5,6 +5,7 @@ extends RefCounted
 
 const SIZE: int = 64
 const BACK_ZOOM: float = 1.18
+const BACK_WIDTH: int = 84       # the view from behind is nearer, so it needs more room
 
 const ART: Dictionary = {
 	"fernip": {"ramps": ["#7cba4c", "#efe0b0", "#99643c"], "accent": "#5a3a1c", "parts": [
@@ -170,7 +171,9 @@ static var _kept: Dictionary = {}
 
 
 static func image(kind: String, from_behind: bool = false, frame: int = 0) -> Image:
-	return MonPaint.creature(ART[kind], SIZE, from_behind, frame, BACK_ZOOM if from_behind else 1.0)
+	if not from_behind:
+		return MonPaint.creature(ART[kind], SIZE, false, frame)
+	return MonPaint.creature(ART[kind], BACK_WIDTH, true, frame, BACK_ZOOM).get_region(Rect2i(0, 0, BACK_WIDTH, SIZE))
 
 
 static func texture(kind: String, from_behind: bool = false, frame: int = 0) -> Texture2D:

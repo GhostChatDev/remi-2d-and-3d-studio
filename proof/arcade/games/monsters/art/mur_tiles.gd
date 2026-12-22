@@ -43,6 +43,15 @@ static func texture(map: MonMap, p: Vector2i, beat: int) -> Texture2D:
 	return _kept[key]
 
 
+## The bare ground under something tall.
+static func plain(map: MonMap, letter: String, p: Vector2i) -> Texture2D:
+	var kind := (p.x * 7 + p.y * 13) % 4
+	var key := [set_of(map), letter, "plain", kind]
+	if not _kept.has(key):
+		_kept[key] = ImageTexture.create_from_image(paint(key[0], letter, 15, kind, 0))
+	return _kept[key]
+
+
 static func paint(look: String, letter: String, near: int, kind: int, beat: int, p: Vector2i = Vector2i.ZERO) -> Image:
 	_pal = PackedColorArray()
 	for c: String in PALETTES[look]:
