@@ -12,6 +12,11 @@ const FOE: Array = [["warn", {"type": "slam"}], ["swing", {}], ["bounce", {"spee
 class Doll extends Node2D:
 	signal moved(what: String, how: Dictionary)
 	var attack: Resource
+	var data: Dictionary = {}                  # as ActFoe has it
+
+
+class Carved extends Doll:
+	var material_name: String = "wood"
 
 
 class Plan extends Resource:
@@ -23,6 +28,7 @@ func run() -> void:
 	check(SndLayers.problems().is_empty(), "every line of the table can sound %s" % [SndLayers.problems()])
 	check(SndLayers.problems({"land_4": "thud_4 | boing"}) == ["land_4: there is no part 'boing'"], "a wrong part is named: %s" % [SndLayers.problems({"land_4": "thud_4 | boing"})])
 	_lines()
+	await _words()
 	await _wired()
 	await _weights()
 	await _never_twice()
@@ -32,18 +38,49 @@ func run() -> void:
 
 
 func _lines() -> void:
-	check(SndLayers.line("hit", {"weight": 3, "stuff": "metal"}) == SndLayers.TABLE.hit_3.replace("{stuff}", "metal"), "the exact line wins, and its blank is filled in")
+	check(SndLayers.line("hit", {"weight": 3, "material": "metal"}) == SndLayers.TABLE.hit_3.replace("{material}", "metal"), "the exact line wins, and its blank is filled in")
 	check(SndLayers.line("wind", {"weight": 1}) == "cloth" and SndLayers.line("jump", {"kind": "ground", "ground": "wood"}).contains("foot_wood"), "else the general one, with the ground it is on")
-	check(SndLayers.line("hit", {"weight": 3, "stuff": "cloth"}) == SndLayers.TABLE.hit_cloth_3 and SndLayers.line("hit", {"weight": 3, "result": "block"}) == SndLayers.TABLE.hit_block, "soft things and a raised guard have their own")
+	check(SndLayers.line("hit", {"weight": 3, "material": "cloth"}) == SndLayers.TABLE.hit_cloth_3 and SndLayers.line("hit", {"weight": 3, "result": "block"}) == SndLayers.TABLE.hit_block, "soft things and a raised guard have their own")
 	check(SndLayers.line("jump", {"kind": "air"}, {"jump": "puff"}) == "puff", "a line of the style comes before the table")
 	check(SndLayers.line("die", {}, {"as": "foe"}) != SndLayers.line("die", {}) and SndLayers.line("hurt", {"weight": 2}, {"as": "foe"}) == "", "a foe has its own lines")
 	check(SndLayers.layers("crack_2 -3 x0.9 @2 |  -4 | body_2") == [{"part": "crack_2", "db": -3.0, "pitch": 0.9, "late": 2.0}, {"part": "body_2", "db": 0.0, "pitch": 1.0, "late": 0.0}],
 		"a line is read; a blank filled with nothing falls out")
 
 
+## Grounds and materials: every word of the list has its own sound, others mean one of them, and nobody hears nothing.
+func _words() -> void:
+	var same: Array[String] = []
+	for ground in SndLayers.GROUNDS:
+		for event: String in SndLayers.FEET:
+			for weight: int in [1, 4]:
+				var words := SndLayers.line(event, {"weight": weight, "kind": "ground", "ground": ground})
+				if words.contains("foot_") and not words.contains("foot_" + ground) or (ground in SndLayers.SOFT and words.contains("stone")):
+					same.append("%s on %s: %s" % [event, ground, words])
+	check(same.is_empty(), "each ground is heard in every event of the feet, and nothing cracks like stone on a soft one %s" % [same])
+	check(SndLayers.line("land", {"weight": 4, "ground": "wood"}).contains("on_wood_2") and SndLayers.line("land", {"weight": 4, "ground": "wet"}).contains("on_stone_2"), "a hard landing strikes the floor itself")
+	check(SndLayers.line("step", {"ground": "dirt"}) == "foot_earth" and SndLayers.line("hit", {"weight": 1, "material": "iron"}).contains("on_metal_1"), "dirt is earth, iron is metal")
+	check(SndLayers.line("step", {"ground": "clouds"}) == "foot_stone" and SndLayers.line("hit", {"weight": 1, "material": "jelly"}).contains("on_stone_1"), "a word nobody knows sounds like stone")
+	check(SndLayers.problems({"ground": "clouds", "material": "iron"}) == ["ground: nobody knows 'clouds', it sounds like stone"], "and problems() names it: %s" % [SndLayers.problems({"ground": "clouds", "material": "iron"})])
+	SndLayers.add("foot_clouds", AudioStreamWAV.new())
+	check(SndLayers.line("step", {"ground": "clouds"}) == "foot_clouds" and SndLayers.problems({"ground": "clouds"}).is_empty(), "until the game adds its part")
+	check(SndLayers.line("land", {"weight": 4, "ground": "grass"}, {"land_grass_4": "thud_2"}) == "thud_2", "a line for one ground in a style")
+	check(not SndLayers.line("hit", {"weight": 3, "ground": "wood", "material": "cloth"}).contains("wood"), "a blow asks what it hits, not where one stands")
+	var hero := await _doll({})
+	var carved := Carved.new()
+	for pair: Array in [[await _doll({"as": "foe"}), "stone"], [await _doll({"as": "foe"}, {"material": "wood"}), "wood"], [await _doll({"material": "iron"}, {"material": "wood"}), "metal"], [carved, "wood"]]:
+		hero.moved.emit("hit", {"move": "a", "weight": 3, "at": Vector2.ZERO, "other": pair[0]})
+		check(_last("hit").line.contains("on_%s_2" % pair[1]), "a foe with data %s and style %s sounds like %s" % [pair[0].data, pair[0].get_meta("snd_style", {}), pair[1]])
+		pair[0].free()
+	hero.free()
+	var tone := {}
+	for ground in SndLayers.GROUNDS:
+		tone[ground] = await _tones("step", {"ground": ground}, 0.0)
+	_all_apart(tone, "nine grounds, nine sounds")
+
+
 func _wired() -> void:
 	var hero := await _doll({})
-	var foe := await _doll({"as": "foe", "stuff": "metal"})
+	var foe := await _doll({"as": "foe", "material": "metal"})
 	SndBox.forget_counts()
 	var dumb: Array[String] = []
 	for pair: Array in [[hero, HERO], [foe, FOE]]:
@@ -81,39 +118,49 @@ func _weights() -> void:
 		var before := {}
 		for w: int in [1, 2, 3, 4]:
 			var f: Dictionary = await _measured(event, {"weight": w})
-			print("%s %d: loud %.2f, low %.2f, %4.0f ms, crest %.1f dB, attack %.1f ms, centre %.0f Hz" % [event, w, f.loud, f.low * f.loud, f.length, f.crest, f.attack, f.centre])
+			print("%s %d: loud %.2f, share under 150 Hz %.2f, %4.0f ms, crest %.1f dB, attack %.1f ms, centre %.0f Hz" % [event, w, f.loud, f.low, f.length, f.crest, f.attack, f.centre])
 			if not before.is_empty():
 				check(linear_to_db(f.loud / before.loud) > 1.2, "%s %d is louder than %d by %.1f dB" % [event, w, w - 1, linear_to_db(f.loud / before.loud)])
-				check(f.low * f.loud > before.low * before.loud * 1.3, "%s %d has more low end" % [event, w])
+				check(f.low * f.loud > before.low * before.loud * 1.3, "%s %d has more low end: share times loudness %.2f after %.2f" % [event, w, f.low * f.loud, before.low * before.loud])
 				check(f.length > before.length * 1.25, "%s %d lasts longer: %.0f ms after %.0f" % [event, w, f.length, before.length])
 			if event == "hit":
 				check(f.crest > 7.0 and f.peak < 3.0, "hit %d has a point: its peak stands %.1f dB over it" % [w, f.crest])
 			before = f
 	var tone := {}
-	for stuff: String in ["stone", "cloth", "metal", "wood", "magic"]:
-		var sum: PackedFloat32Array = []
-		sum.resize(24)
-		for i in 4:
-			SndLayers.play("hit", {"weight": 2, "stuff": stuff})
-			var t := _tone(SndEar.mix(SndLayers.history[-1]))
-			for b in 24:
-				sum[b] += t[b] / 4.0
-			await frames(100)
-		tone[stuff] = sum
+	for material in SndLayers.MATERIALS:
+		tone[material] = await _tones("hit", {"weight": 2, "material": material})
+	_all_apart(tone, "six materials, six sounds")
+
+
+## The middle of four of them.
+func _tones(event: String, how: Dictionary, from: float = 0.015) -> PackedFloat32Array:
+	var sum: PackedFloat32Array = []
+	sum.resize(24)
+	for i in 4:
+		SndLayers.play(event, how)
+		var t := _tone(SndEar.mix(SndLayers.history[-1]), from)
+		for b in 24:
+			sum[b] += t[b] / 4.0
+		await frames(100)
+	return sum
+
+
+func _all_apart(tone: Dictionary, what: String) -> void:
 	var near_: Array[String] = []
 	for a: String in tone:
 		for b: String in tone:
-			if a < b and _apart(tone[a], tone[b]) < 3.0:
-				near_.append("%s and %s: %.1f dB" % [a, b, _apart(tone[a], tone[b])])
-			print("%s and %s are %.1f dB apart" % [a, b, _apart(tone[a], tone[b])]) if a < b else null
-	check(near_.is_empty(), "five materials, five sounds: more than 3 dB apart in every band and moment, on average %s" % [near_])
+			if a < b:
+				print("%s and %s are %.1f dB apart" % [a, b, _apart(tone[a], tone[b])])
+				if _apart(tone[a], tone[b]) < 3.0:
+					near_.append("%s and %s: %.1f dB" % [a, b, _apart(tone[a], tone[b])])
+	check(near_.is_empty(), "%s: more than 3 dB apart in every band and moment, on average %s" % [what, near_])
 
 
-## Loudness in dB in 12 bands from 200 to 10,000 Hz, once right after the touch and once a tenth of a second later: the ear knows
+## Loudness in dB in 12 bands from 200 to 10,000 Hz, once right after the touch (of a blow behind the crack, that all have) and once a tenth of a second later: the ear knows
 ## a material by its pitches and by how long each of them rings. What is 45 dB under the loudest counts as silence.
-func _tone(s: PackedFloat32Array) -> PackedFloat32Array:
+func _tone(s: PackedFloat32Array, start: float) -> PackedFloat32Array:
 	var out: PackedFloat32Array = []
-	for late: float in [0.015, 0.12]:
+	for late: float in [start, start + 0.105]:
 		var from := int((SndEar.LEAD + late) * SndParts.RATE)
 		var e := SndChip.spectrum(s.slice(from, from + 2560), 12)
 		for b in 12:
@@ -279,8 +326,9 @@ func _really() -> void:
 	OS.delay_msec(200)
 
 
-func _doll(style: Dictionary) -> Doll:
+func _doll(style: Dictionary, data: Dictionary = {}) -> Doll:
 	var d := Doll.new()
+	d.data = data
 	root.add_child(d)
 	SndLayers.listen(d, style)
 	await frames(2)

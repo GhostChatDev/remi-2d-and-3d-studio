@@ -1,8 +1,8 @@
 extends SceneTree
 ## Shows how something sounds to somebody who cannot hear it: numbers, a WAV and a picture (wave above, pitches below). From the project folder:
-##   godot --headless -s kit/sound/tools/hear.gd -- hit weight=3 stuff=metal out=/tmp/hear        one sound
+##   godot --headless -s kit/sound/tools/hear.gd -- hit weight=3 material=metal out=/tmp/hear        one sound
 ##   godot --headless -s kit/sound/tools/hear.gd -- hit swing land dash weight=1,2,3,4            all of them, a table
-## Words: events of SndLayers.TABLE. Options: what goes into `how` (weight, stuff, ground, kind, type), as=foe, out=<folder>.
+## Words: events of SndLayers.TABLE. Options: what goes into `how` (weight, material, ground, kind, type), as=foe, out=<folder>.
 ## loud: 0.05 a soft step .. 0.40 the last blow. attack and length in ms, low middle high: shares of energy (under 150 Hz, to 1500, above).
 
 

@@ -12,6 +12,7 @@ const FILE: String = "res://kit/sound/parts.res"
 
 const STONE: Array = [[1.0, 1.0, 1.0], [1.58, 0.8, 1.2], [2.24, 0.6, 1.3], [3.1, 0.4, 1.6], [4.3, 0.25, 2.0]]
 const METAL: Array = [[1.0, 1.0, 1.0], [1.007, 0.6, 1.0], [1.53, 0.3, 1.1], [2.76, 0.7, 1.5], [2.78, 0.35, 1.6], [5.4, 0.4, 2.6]]
+const GLASS: Array = [[1.0, 1.0, 1.0], [1.004, 0.5, 1.0], [2.32, 0.7, 1.3], [2.33, 0.3, 1.4], [4.25, 0.35, 1.9]]      # the partials of a wine glass
 const WOOD: Array = [[1.0, 1.0, 1.0], [2.57, 0.85, 1.3], [4.2, 0.5, 1.7]]
 
 const ALL: Dictionary = {
@@ -85,6 +86,14 @@ const ALL: Dictionary = {
 	"on_cloth_2": {"len": 0.3, "loud": 0.15, "squash": 0.8, "kin": 4, "voices": [
 		{"wave": "noise", "f0": 6000.0, "at": 0.0015, "len": 0.28, "attack": 0.004, "decay": 15.0, "lp": 900.0, "lp1": 300.0, "hp": 120.0},
 		{"wave": "noise", "f0": 12000.0, "at": 0.05, "len": 0.12, "attack": 0.03, "decay": 26.0, "vol": 0.2, "lp": 3000.0, "hp": 700.0}]},
+	"on_glass_1": {"len": 0.4, "loud": 0.115, "squash": 0.2, "kin": 4, "voices": [
+		{"wave": "modes", "modes": GLASS, "f0": 2050.0, "at": 0.0015, "len": 0.36, "attack": 0.0005, "decay": 15.0, "release": 0.05},
+		{"wave": "noise", "f0": 28000.0, "len": 0.018, "attack": 0.0004, "decay": 210.0, "vol": 0.6, "hp": 5000.0},
+		{"wave": "modes", "modes": GLASS, "f0": 3100.0, "high": 5600.0, "grains": 4, "at": 0.04, "to": 0.3, "len": 0.07, "attack": 0.0005, "decay": 60.0, "vol": 0.3}]},
+	"on_glass_2": {"len": 0.9, "loud": 0.14, "squash": 0.6, "kin": 4, "voices": [
+		{"wave": "noise", "f0": 26000.0, "len": 0.13, "attack": 0.0005, "decay": 36.0, "vol": 0.9, "hp": 2400.0},
+		{"wave": "modes", "modes": GLASS, "f0": 1180.0, "at": 0.0015, "len": 0.4, "attack": 0.0005, "decay": 14.0, "vol": 0.8, "release": 0.05},
+		{"wave": "modes", "modes": GLASS, "f0": 2300.0, "high": 6000.0, "grains": 20, "at": 0.02, "to": 0.82, "len": 0.08, "attack": 0.0005, "decay": 55.0, "vol": 0.45}]},
 	"on_magic_1": {"len": 0.36, "loud": 0.115, "kin": 4, "voices": [
 		{"wave": "bell", "f0": 1174.7, "len": 0.35, "attack": 0.001, "decay": 12.0, "release": 0.05},
 		{"wave": "sine", "f0": 1400.0, "f1": 3500.0, "bend": 18.0, "len": 0.2, "attack": 0.002, "decay": 16.0, "vol": 0.35},
@@ -127,9 +136,24 @@ const ALL: Dictionary = {
 	"foot_metal": {"len": 0.22, "loud": 0.05, "kin": 4, "voices": [
 		{"wave": "modes", "modes": METAL, "f0": 820.0, "len": 0.2, "attack": 0.0008, "decay": 26.0},
 		{"wave": "sine", "f0": 210.0, "f1": 110.0, "bend": 50.0, "len": 0.05, "decay": 50.0, "vol": 0.9}]},
-	"foot_earth": {"len": 0.11, "loud": 0.045, "kin": 4, "voices": [
+	"foot_earth": {"len": 0.16, "loud": 0.045, "kin": 4, "voices": [            # dull, and a few crumbs
+		{"wave": "noise", "f0": 5500.0, "grains": 5, "at": 0.03, "to": 0.15, "len": 0.03, "attack": 0.003, "decay": 80.0, "vol": 0.5, "lp": 900.0, "hp": 200.0},
 		{"wave": "sine", "f0": 140.0, "f1": 70.0, "bend": 45.0, "len": 0.07, "attack": 0.002, "decay": 42.0},
 		{"wave": "noise", "f0": 7000.0, "len": 0.1, "attack": 0.004, "decay": 45.0, "vol": 0.7, "lp": 1500.0, "hp": 200.0}]},
+	"foot_grass": {"len": 0.16, "loud": 0.042, "kin": 4, "voices": [            # blades brush past, and only then the soft earth
+		{"wave": "noise", "f0": 26000.0, "high": 30000.0, "grains": 5, "at": 0.0, "to": 0.11, "len": 0.045, "attack": 0.009, "decay": 48.0, "lp": 8500.0, "hp": 2600.0},
+		{"wave": "sine", "f0": 125.0, "f1": 72.0, "bend": 45.0, "at": 0.006, "len": 0.06, "attack": 0.004, "decay": 45.0, "vol": 0.26}]},
+	"foot_sand": {"len": 0.17, "loud": 0.042, "kin": 4, "voices": [             # pressed, then it runs
+		{"wave": "noise", "f0": 15000.0, "len": 0.07, "attack": 0.007, "decay": 40.0, "lp": 3200.0, "lp1": 1600.0, "hp": 700.0},
+		{"wave": "noise", "f0": 12000.0, "at": 0.05, "len": 0.115, "attack": 0.03, "decay": 26.0, "vol": 0.55, "lp": 2600.0, "hp": 900.0},
+		{"wave": "sine", "f0": 115.0, "f1": 66.0, "bend": 45.0, "len": 0.06, "attack": 0.003, "decay": 45.0, "vol": 0.42}]},
+	"foot_snow": {"len": 0.2, "loud": 0.045, "kin": 4, "voices": [              # many small cracks, low and close together: it creaks
+		{"wave": "modes", "modes": [[1.0, 1.0, 1.0], [1.7, 0.6, 1.2]], "f0": 480.0, "high": 1150.0, "grains": 22, "at": 0.0, "to": 0.17, "len": 0.012, "attack": 0.0008, "decay": 260.0},
+		{"wave": "noise", "f0": 6000.0, "len": 0.19, "attack": 0.02, "decay": 15.0, "vol": 0.45, "lp": 1500.0, "hp": 350.0}]},
+	"foot_water": {"len": 0.32, "loud": 0.055, "kin": 4, "voices": [            # a slap, spray, and bubbles that rise
+		{"wave": "noise", "f0": 14000.0, "len": 0.06, "attack": 0.002, "decay": 60.0, "lp": 2400.0, "hp": 250.0},
+		{"wave": "noise", "f0": 24000.0, "at": 0.012, "len": 0.24, "attack": 0.02, "decay": 17.0, "vol": 0.4, "lp": 7500.0, "hp": 1800.0},
+		{"wave": "sine", "f0": 380.0, "high": 900.0, "grains": 6, "at": 0.03, "to": 0.29, "len": 0.04, "attack": 0.003, "decay": 45.0, "vol": 0.55, "rise": 1.8}]},
 	"scuff": {"len": 0.13, "loud": 0.05, "kin": 4, "voices": [
 		{"wave": "noise", "f0": 11000.0, "len": 0.13, "attack": 0.012, "decay": 24.0, "lp": 4200.0, "lp1": 1500.0, "hp": 600.0}]},
 	"scrape": {"len": 0.34, "loud": 0.07, "kin": 3, "voices": [

@@ -41,7 +41,7 @@ func _initialize() -> void:
 	root.add_child(_hero)
 	root.add_child(_foe)
 	SndLayers.listen(_hero, {"blade": "edge", "ground": "wet"})
-	SndLayers.listen(_foe, {"as": "foe", "stuff": "stone", "size": 1.4})
+	SndLayers.listen(_foe, {"as": "foe", "material": "stone", "size": 1.4})
 	SndBand.start(id)
 	SndBand.listen(_hero)
 	_scene()

@@ -96,23 +96,26 @@ A tune in text can be read in a review, moved by two half notes, played faster f
 ## 7. A blow in layers: one line for a hero
 
 ```
-SndLayers.listen(hero, {"ground": "wet"})                      # hears hero.moved(what, how): step, jump, land, dash, wind, swing, hit ...
-SndLayers.listen(foe, {"as": "foe", "stuff": "metal", "size": 1.4})     # what it is made of: stone, cloth, metal, wood, magic
+SndLayers.listen(hero)                          # hears hero.moved(what, how): step, jump, land, dash, wind, swing, hit ...
+SndLayers.listen(foe, {"as": "foe", "size": 1.4})     # what it is made of stands in its data: "material": "metal"
 ```
+
+- **Grounds** (`hero.stands_on`): stone, wood, metal, wet, earth, grass, sand, snow, water. **Materials** of a foe: stone, wood, metal, cloth, glass, magic. The dust and the pieces of the feel kit go by the same words. Iron, brass, dirt, ice and the like mean one of them; an unknown word sounds like stone and is told once.
 
 Each event is a line of layers in `SndLayers.TABLE`; a style may replace any of them: `{"hit_4": "crack_4 | body_4 | on_magic_2 +3 | tail_4"}`.
 
 | Weight of the blow | Loudness | Share under 150 Hz | Length |
 |---|---|---|---|
-| 1 quick | 0.18 | 0.00 | 0.11 s |
-| 2 middle | 0.24 | 0.05 | 0.16 s |
-| 3 heavy | 0.30 | 0.12 | 0.40 s |
-| 4 the last one | 0.40 | 0.20 | 0.54 s |
+| 1 quick | 0.19 | 0.00 | 0.12 s |
+| 2 middle | 0.25 | 0.18 | 0.16 s |
+| 3 heavy | 0.30 | 0.43 | 0.38 s |
+| 4 the last one | 0.38 | 0.51 | 0.55 s |
 
-- **Crack, body, stuff, tail.** The body starts 2 to 5 ms after the crack: contact first, then weight.
+- **Crack, body, material, tail.** The body starts 2 to 5 ms after the crack: contact first, then weight.
 - **The blade comes before the blow.** It is loudest two steps before the touch, then it makes room.
 - **Never the same twice.** Each part has 2 to 4 brothers; pitch and loudness move a little.
 - **At most three blows at once.** The heaviest wins, the others go 6 dB down.
+- **Heard where it is seen.** A game in a `SubViewport` with its own camera puts it into the group `game_picture`; `ActPixelView` does it. Without that a hero 2,400 px into the room was silent.
 - You can't hear? `godot --headless -s kit/sound/tools/hear.gd -- hit weight=1,2,3,4 out=/tmp/hear` prints attack, length, low and high, and draws the sound.
 
 ## 8. Music that reacts

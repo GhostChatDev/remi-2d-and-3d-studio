@@ -2,13 +2,16 @@ class_name SndLayers
 extends Node
 ## The sound of the feel. One line, and every step, jump, blow and landing of an actor sounds, each made of layers:
 ##   SndLayers.listen(hero)                                      hears the signal moved(what, how) of any node (contract "Events")
-##   SndLayers.listen(foe, {"as": "foe", "stuff": "stone"})      stuff: what it is made of: stone cloth metal wood magic
-##   SndLayers.play("hit", {"weight": 3, "stuff": "metal"}, position)                                          by hand
-## Style, all of it optional: as, stuff, ground (wins over the one in `how`), blade ("" = no edge that sings), size (2.0 = a giant, deeper),
-## db, and any line of TABLE in your own words: SndLayers.listen(hero, {"land_4": "thud_4 +2 | rubble -6", "step": "foot_wet"}).
+##   SndLayers.listen(foe, {"as": "foe"})                         what it is made of: `material` in its data, or in this style
+##   SndLayers.play("hit", {"weight": 3, "material": "metal"}, position)                                       by hand
+## Style, all of it optional: as, material, ground (wins over the one in `how`), blade ("" = no edge that sings), size (2.0 = a giant,
+## deeper), db, and any line of TABLE in your own words: SndLayers.listen(hero, {"land_4": "thud_4 +2 | rubble -6", "step": "foot_wet"}).
+## Words for grounds and materials: GROUNDS, MATERIALS and SAME. An unknown word sounds like stone, and is told once. An own ground is
+## one line: SndLayers.add("foot_carpet", stream), an own material two: "on_bone_1" for light blows and "on_bone_2" for heavy ones.
 ##
 ## A line: layers with | between them. "part", then if you like "-4" dB, "x0.9" pitch, "@3" steps later. Parts: SndParts, own ones
-## with add(), or an effect of SndFx. {stuff}, {ground}, {blade} are filled in. The most exact line wins: "hit_cloth_3" before "hit_3" before "hit".
+## with add(), or an effect of SndFx. {material}, {ground}, {blade} are filled in, and {floor}: the ground as something that is struck.
+## The most exact line wins: "hit_cloth_3" before "hit_3" before "hit"; for feet "land_grass_4" before "land_soft_4" before "land_4".
 ## A sound is never the same twice: another brother of each part, a little other pitch. A few at a time (MOST), and the strongest blow wins.
 
 const TABLE: Dictionary = {
@@ -16,6 +19,7 @@ const TABLE: Dictionary = {
 	"start": "scuff -3 | foot_{ground} +1",
 	"turn": "scuff | cloth",
 	"skid": "scrape | cloth_big -4",
+	"skid_soft": "scuff +2 | foot_{ground} +5 | foot_{ground} +3 @6 | cloth_big -4",
 	"jump": "push | foot_{ground} +2 | cloth",
 	"jump_wall": "push x1.12 | foot_{ground} +4 | scuff",
 	"jump_air": "puff | cloth_big -2",
@@ -23,7 +27,8 @@ const TABLE: Dictionary = {
 	"land_1": "foot_{ground} +1 | thud_1 | cloth -2",
 	"land_2": "thud_2 | foot_{ground} +3 | cloth_big -4",
 	"land_3": "thud_3 | foot_{ground} +5 | scuff +2 @2 | cloth_big",
-	"land_4": "thud_4 | crack_2 -5 | on_stone_2 -5 @1 | cloth_big +2 | tail_3",
+	"land_4": "thud_4 | crack_2 -5 | on_{floor}_2 -5 @1 | cloth_big +2 | tail_3",
+	"land_soft_4": "thud_4 | foot_{ground} +9 | foot_{ground} +5 @4 | cloth_big +2 | tail_3",       # nothing breaks
 	"dash": "rush | foot_{ground} +2 | cloth_big",
 	"dash_end": "scuff -1 | cloth -2",
 	"wind": "cloth",
@@ -33,10 +38,10 @@ const TABLE: Dictionary = {
 	"swing_2": "air_2 | {blade}",
 	"swing_3": "air_3 | {blade} +1 x0.85",
 	"swing_4": "air_4 | {blade} +3 x0.7",
-	"hit_1": "crack_1 | body_1 | on_{stuff}_1 | tail_1",
-	"hit_2": "crack_2 | body_2 | on_{stuff}_1 +1 x0.88 | tail_2",
-	"hit_3": "crack_3 | body_3 | on_{stuff}_2 | tail_3",
-	"hit_4": "crack_4 | body_4 | on_{stuff}_2 +3 x0.8 | tail_4",
+	"hit_1": "crack_1 | body_1 | on_{material}_1 | tail_1",
+	"hit_2": "crack_2 | body_2 | on_{material}_1 +1 x0.88 | tail_2",
+	"hit_3": "crack_3 | body_3 | on_{material}_2 | tail_3",
+	"hit_4": "crack_4 | body_4 | on_{material}_2 +3 x0.8 | tail_4",
 	"hit_cloth_1": "crack_1 -9 | body_1 +2 | on_cloth_1 | tail_1",                        # soft things do not crack
 	"hit_cloth_2": "crack_2 -9 | body_2 +1 | on_cloth_1 +1 x0.88 | tail_2",
 	"hit_cloth_3": "crack_3 -9 | body_3 +1 | on_cloth_2 | tail_3",
@@ -49,10 +54,16 @@ const TABLE: Dictionary = {
 	"foe_warn": "warn | grind",
 	"foe_swing": "air_3 | {blade}",
 	"foe_hurt": "",                              # the blow that hurts it is heard already
-	"foe_bounce": "thud_2 | on_{stuff}_1",
-	"foe_land": "thud_3 | on_{stuff}_1 -4",
-	"foe_die": "rubble | body_4 -4 | on_{stuff}_2",
+	"foe_bounce": "thud_2 | on_{material}_1",
+	"foe_land": "thud_3 | on_{material}_1 -4",
+	"foe_die": "rubble | body_4 -4 | on_{material}_2",
 }
+const GROUNDS: Array[String] = ["stone", "wood", "metal", "wet", "earth", "grass", "sand", "snow", "water"]       # each has a part "foot_..."
+const SOFT: Array[String] = ["earth", "grass", "sand", "snow", "water"]
+const MATERIALS: Array[String] = ["stone", "wood", "metal", "cloth", "glass", "magic"]                             # "on_..._1" and "on_..._2"
+const SAME: Dictionary = {"iron": "metal", "steel": "metal", "brass": "metal", "bronze": "metal", "rock": "stone", "brick": "stone", "marble": "stone",
+	"dirt": "earth", "mud": "earth", "leaves": "grass", "ice": "glass", "crystal": "glass", "straw": "cloth", "leather": "cloth"}
+const FEET: Array[String] = ["step", "start", "turn", "skid", "jump", "apex", "land", "dash", "dash_end"]     # events that ask the ground, all others the material
 const MOST: Dictionary = {"hit": 3, "step": 2, "warn": 2, "swing": 2}      # this many of one event at the same time; all others 1
 const BEFORE: int = 2            # steps before the touch the blade is loudest: the ear hears it come, then the blow has the air for itself
 const QUICK: float = 8.0         # steps of wind-up at which a blade sounds as its part was made
@@ -67,6 +78,7 @@ static var keep: int = 40
 static var _bank: SndBank
 static var _own: Dictionary = {}             # name -> [streams, dB]
 static var _me: SndLayers
+static var _words: Dictionary = {}           # "foot_%s grass" -> the word that has a part
 static var _last: Dictionary = {}            # part -> brother it sounded with
 
 var _voices: Dictionary = {}                 # event -> [{player, weight, step, end}]
@@ -92,19 +104,42 @@ static func play(event: String, how: Dictionary = {}, at: Variant = null, style:
 ## An own part for the lines: one stream or some brothers.
 static func add(id: String, stream: Variant, db: float = 0.0) -> void:
 	_own[id] = [stream if stream is Array else [stream], db]
+	_words.clear()
 
 
 ## The line for an event with its blanks filled in: your style before TABLE, the exact before the general, "" if there is none.
 static func line(event: String, how: Dictionary, style: Dictionary = {}) -> String:
-	var found := ""
+	var feet := event in FEET
+	var said := [str(style.get("ground", how.get("ground", "stone"))), str(how.get("material", style.get("material", "stone")))]
+	var ground := _word("foot_%s", said[0])
+	var material := _word("on_%s_1", said[1])
+	var weight := str(how.get("weight", 2))
+	var words: Array = [said[0], ground] + (["soft"] if ground in SOFT else []) if feet else [said[1], material]
+	var kinds: Array = words.map(func(w: String) -> String: return w + "_" + weight) + [how.get("result", "?"), how.get("kind", "?"), how.get("type", "?")] + words + [weight, ""]
 	for book: Dictionary in [style, TABLE]:
 		for who: String in (["foe_", ""] if style.get("as", "") == "foe" else [""]):
-			for kind: String in ["%s_%s" % [how.get("stuff", "?"), how.get("weight", 2)], how.get("result", "?"), how.get("kind", "?"), how.get("type", "?"), str(how.get("weight", 2)), ""]:
+			for kind: String in kinds:
 				var key := who + event + ("_" + kind if kind != "" else "")
 				if book.has(key):
-					found = book[key]
-					return found.format({"ground": style.get("ground", how.get("ground", "stone")), "stuff": how.get("stuff", style.get("stuff", "stone")), "blade": style.get("blade", "edge")})
-	return found
+					return (book[key] as String).format({"ground": ground, "material": material, "floor": ground if ground in MATERIALS else "stone", "blade": style.get("blade", "edge")})
+	return ""
+
+
+## The word that has a part of its own: this one, the one it means, or stone.
+static func _word(part: String, word: String) -> String:
+	if not _words.has(part + word):
+		var known := [word, SAME.get(word, word)].filter(func(w: String) -> bool: return not _streams(part % w).is_empty())
+		_words[part + word] = "stone" if known.is_empty() else known[0]
+		if known.is_empty():
+			push_warning("SndLayers: '%s' has no sound of its own, it sounds like stone. There is %s, or SndLayers.add(\"%s\", stream)" % [word, ", ".join(GROUNDS if part.begins_with("foot") else MATERIALS), part % word])
+	return _words[part + word]
+
+
+## What somebody is made of: the word in its style, its `material_name`, or `material` in its data.
+static func made_of(who: Node) -> String:
+	var own: Variant = who.get_meta("snd_style", {}).get("material", who.get("material_name"))
+	var data: Variant = who.get("data")
+	return own if own is String else str(data.get("material", "stone")) if data is Dictionary else "stone"
 
 
 ## "crack_2 -3 x0.9 @2 | body_2" -> [{part, db, pitch, late}, ...]
@@ -127,14 +162,18 @@ static func layers(words: String) -> Array[Dictionary]:
 ## What is wrong with a style, in plain words; [] = every line can sound.
 static func problems(style: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
-	for key: String in TABLE.merged(style, true):
-		if key in ["as", "stuff", "ground", "blade", "size", "db"]:
+	var book := TABLE.merged(style, true)
+	for key: String in book:
+		if key in ["as", "material", "ground", "blade", "size", "db"]:
 			continue
-		for stuff: String in ["stone", "cloth", "metal", "wood", "magic"]:
-			var words := (TABLE.merged(style, true)[key] as String).format({"ground": style.get("ground", "stone"), "stuff": stuff, "blade": style.get("blade", "edge")})
-			for l in layers(words):
+		for i in GROUNDS.size():
+			var on := MATERIALS[i % MATERIALS.size()]
+			for l in layers((book[key] as String).format({"ground": GROUNDS[i], "material": on, "floor": on, "blade": style.get("blade", "edge")})):
 				if _streams(l.part).is_empty() and not out.has("%s: there is no part '%s'" % [key, l.part]):
 					out.append("%s: there is no part '%s'" % [key, l.part])
+	for ask: Array in [["ground", "foot_%s"], ["material", "on_%s_1"]]:
+		if _word(ask[1], style.get(ask[0], "stone")) == "stone" and SAME.get(style.get(ask[0], "stone"), style.get(ask[0], "stone")) != "stone":
+			out.append("%s: nobody knows '%s', it sounds like stone" % [ask[0], style[ask[0]]])
 	return out
 
 
@@ -165,8 +204,7 @@ func _hear(actor: Node, what: String, how: Dictionary, style: Dictionary) -> voi
 	var id := actor.get_instance_id()
 	var move: String = str(how.get("move", how.get("type", "")))
 	var at: Variant = how.get("at", actor.global_position if actor is Node2D or actor is Node3D else null)
-	if what == "hit" and how.get("other") is Node:
-		how = how.merged({"stuff": how.other.get_meta("snd_style", {}).get("stuff", "stone")})
+	how = how.merged({"material": made_of(how.other if what == "hit" and is_instance_valid(how.get("other")) else actor)})
 	if what in ["wind", "warn", "hurt", "die"]:
 		_waiting = _waiting.filter(func(w: Dictionary) -> bool: return w.actor != id)       # the blow before is over
 		_wound.erase(id)
