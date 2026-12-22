@@ -6,6 +6,7 @@ func run() -> void:
 	for name: String in ["runner", "guard", "sworder"]:
 		_sheet(name)
 	_hold()
+	_uneven()
 	var art := SprSheet.open("res://kit/sprite/tests/runner")
 	check(art.region("run", "loop", 0.0) != art.region("run", "loop", 0.5) and art.region("run", "loop", 0.999) == art.region("run", "loop", 0.9), "t picks the frame")
 	check(art.region("ko", "stun", 1.0) == art.region("ko", "stun", 0.99), "t = 1 is the last frame, not one after it")
@@ -33,6 +34,31 @@ func run() -> void:
 		for k in i:
 			clean = clean and not packed.rects[i].grow(1).intersects(packed.rects[k])
 	check(clean, "packed cells lie inside and apart")
+
+
+## Frames may lie closer where much moves: each has its place in the phase, and the nearest one is shown.
+func _uneven() -> void:
+	var raws: Array[SprInk.Raw] = []
+	for t: float in [0.0, 0.5, 0.75, 1.0]:
+		var raw := SprInk.Raw.new()
+		raw.clip = "fall"
+		raw.phase = "stun"
+		raw.t = t
+		raw.scale = 1
+		raw.size = Vector2i(4, 2)
+		raw.pivot = Vector2i(2 - raws.size(), 2)       # each one stands a pixel further to the right
+		raw.paint.resize(32)
+		raw.paint.fill(255)
+		raws.append(raw)
+	near(SprBake.change(raws[0], raws[0]), 0.0, 0.001, "the same picture: nothing moves")
+	near(SprBake.change(raws[0], raws[1]), 0.5, 0.001, "one of four columns goes, one comes: half of the body")
+	check(SprBake.times(raws) == {"fall": {"stun": [0.0, 0.5, 0.75, 1.0]}} and SprBake.times([raws[0], raws[1], raws[3]] as Array[SprInk.Raw]).is_empty(), "places are written down only when they are uneven")
+	var art := SprSheet.new()
+	art.clips = {"fall": {"stun": [[0, 0, 1, 1, 0, 0], [1, 0, 1, 1, 0, 0], [2, 0, 1, 1, 0, 0], [3, 0, 1, 1, 0, 0]]}}
+	var even := [0.3, 0.6, 0.7, 0.9].map(func(t: float) -> float: return art.region("fall", "stun", t).position.x)
+	art.times = SprBake.times(raws)
+	var uneven := [0.3, 0.6, 0.7, 0.9].map(func(t: float) -> float: return art.region("fall", "stun", t).position.x)
+	check(even == [1.0, 2.0, 2.0, 3.0] and uneven == [1.0, 1.0, 2.0, 3.0], "the nearest place is shown: %s, evenly it was %s" % [uneven, even])
 
 
 ## A job can put a sword in the hand; "sworder" is "runner" with one, baked by the tool.

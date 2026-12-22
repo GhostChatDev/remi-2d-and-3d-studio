@@ -217,6 +217,7 @@ func _dressed(id: String) -> SprSheet:
 		var own := StrArt.sheet(id)
 		var s := SprSheet.new()
 		s.clips = own.clips
+		s.times = own.times
 		s.palette = StrArt.colors(id, 1)
 		s.texture = ImageTexture.create_from_image(SprPalette.recolour(own.texture.get_image(), own.palette, s.palette))
 		_dresses[id] = s

@@ -1,12 +1,13 @@
 class_name SprSheet
 extends RefCounted
-## A baked sheet: PNG + JSON {"clips": {clip: {phase: [[x, y, w, h, feet x, feet y], ...]}}}.
+## A baked sheet: PNG + JSON {"clips": {clip: {phase: [[x, y, w, h, feet x, feet y], ...]}}, "times": {clip: {phase: [0..1, ...]}}}.
 ##   var art := SprSheet.open("res://games/x/art/hero")
 ##   art.show_on(sprite, "jab_l", "active", 0.5, looks_left)      a Sprite2D whose position is the feet
 ##   art.draw(canvas_item, "idle", "loop", 0.2, feet)             or straight from _draw
 
 var texture: Texture2D
 var clips: Dictionary = {}
+var times: Dictionary = {}             # clip -> phase -> the place 0..1 of each frame, where they do not lie evenly: more of them where much moves
 var palette: PackedColorArray = []
 var height_px: int = 0
 var problems: Array[String] = []
@@ -25,6 +26,7 @@ static func open(path: String) -> SprSheet:
 		sheet.problems.append("%s.json is missing or has no clips" % path)
 		return sheet
 	sheet.clips = json.clips
+	sheet.times = json.get("times", {})
 	sheet.height_px = json.get("height_px", 0)
 	sheet.palette = SprPalette.colors(json.get("palette", []))
 	var png := path + ".png"
@@ -60,6 +62,12 @@ func numbers(clip: String, phase: String, t: float) -> Array:
 		return [0, 0, 1, 1, 0, 0]
 	var phases: Dictionary = clips.get(clip, clips.values()[0])
 	var frames: Array = phases.get(phase, phases.values()[-1 if phase == "recovery" or phase == "stun" else 0])
+	var when: Array = times.get(clip, {}).get(phase, [])
+	if when.size() == frames.size():
+		var i := 0
+		while i < when.size() - 1 and t >= (when[i] + when[i + 1]) * 0.5:
+			i += 1
+		return frames[i]
 	return frames[clampi(int(t * frames.size() + 0.0001), 0, frames.size() - 1)]
 
 

@@ -125,6 +125,7 @@ static func people(who: String, which: String) -> SprSheet:
 		image.blend_rect_mask(air, image.duplicate(), Rect2i(Vector2i.ZERO, image.get_size()), Vector2i.ZERO)
 		var sheet := SprSheet.new()
 		sheet.clips = plain.clips
+		sheet.times = plain.times
 		sheet.height_px = plain.height_px
 		sheet.texture = ImageTexture.create_from_image(image)
 		_crowd[key] = sheet

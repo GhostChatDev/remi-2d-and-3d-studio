@@ -90,6 +90,7 @@ static func shoot(tree: SceneTree, body: Node3D, pose: Callable, j: Dictionary) 
 					var raw := _cut(paint, form, scale, Vector2i(half, above))
 					raw.clip = clip if name == "" else clip + "_" + name
 					raw.phase = phase
+					raw.t = t
 					out.append(raw)
 	view.queue_free()
 	return out
@@ -135,8 +136,48 @@ static func finish(raws: Array[SprInk.Raw], plan: SprInk.Plan, j: Dictionary) ->
 	var hexes: Array[String] = []
 	for c in plan.palette:
 		hexes.append(c.to_html(false))
-	return {"image": packed.image, "paints": plan.paints.size(),
-		"json": {"height_px": j.height_px, "palette": hexes, "frame": "x, y, w, h, feet x, feet y", "clips": clips}}
+	var described := {"height_px": j.height_px, "palette": hexes, "frame": "x, y, w, h, feet x, feet y", "clips": clips}
+	var when := times(raws)
+	if not when.is_empty():
+		described.times = when
+	return {"image": packed.image, "paints": plan.paints.size(), "json": described}
+
+
+## clip -> phase -> the place 0..1 of each frame, only for phases whose frames do not lie evenly.
+static func times(raws: Array[SprInk.Raw]) -> Dictionary:
+	var all := {}
+	for raw in raws:
+		(all.get_or_add(raw.clip, {}) as Dictionary).get_or_add(raw.phase, []).append(snappedf(raw.t, 0.0001))
+	for clip: String in all.keys():
+		for phase: String in all[clip].keys():
+			var list: Array = all[clip][phase]
+			var even := places(phase, list.size())
+			if range(list.size()).all(func(i: int) -> bool: return absf(even[i] - list[i]) < 0.001) or phase == "loop" or list.size() == 1:
+				all[clip].erase(phase)
+		if all[clip].is_empty():
+			all.erase(clip)
+	return all
+
+
+## How much of the outline moves from one frame to the next, as a part of the first one's area. Above about 0.7 an eye sees a jump.
+static func change(a: SprInk.Raw, b: SprInk.Raw) -> float:
+	var both := Rect2i(-a.pivot, a.size).merge(Rect2i(-b.pivot, b.size))
+	var area := 0
+	var other := 0
+	for y in range(both.position.y, both.end.y):
+		for x in range(both.position.x, both.end.x):
+			var in_a := _covers(a, x, y)
+			area += int(in_a)
+			other += int(in_a != _covers(b, x, y))
+	return float(other) / maxi(area, 1)
+
+
+static func _covers(raw: SprInk.Raw, x: int, y: int) -> bool:
+	var at := raw.pivot + Vector2i(x, y)
+	if at.x < 0 or at.y < 0 or at.x >= raw.size.x or at.y >= raw.size.y:
+		return false
+	var mid := raw.scale / 2
+	return raw.paint[((at.y * raw.scale + mid) * raw.size.x * raw.scale + at.x * raw.scale + mid) * 4 + 3] > 127
 
 
 ## Puts pictures on shelves in one picture, 1 px apart -> {"image": Image, "rects": Array[Rect2i]}.
