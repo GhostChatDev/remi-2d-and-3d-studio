@@ -61,7 +61,7 @@ extends Resource
 @export var attacks: Dictionary = {}      # name -> ActAttack
 @export var chain: Array[String] = []     # on the ground, one after the other
 @export var air_chain: Array[String] = []
-@export var specials: Dictionary = {}     # "up", "down", "air_up", "air_down", "dash", "crouch" -> name of an attack
+@export var specials: Dictionary = {}     # "up", "crouch" (down on the ground), "dash", "air_up", "air_down" -> name of an attack
 @export var chain_wait: int = 10          # steps after an attack in which the chain still goes on
 @export var gun: Dictionary = {}          # see ActHero.shoot; empty: no gun
 @export var eight_ways: bool = false      # aims with the stick

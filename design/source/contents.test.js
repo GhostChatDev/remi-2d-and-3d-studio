@@ -69,3 +69,24 @@ test('AGENTS.md is short enough for tools that read only its first 6,000 charact
   assert.ok(agents.length <= 6000, `${agents.length} characters`);
   assert.equal(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').trim(), '@AGENTS.md');
 });
+
+test('a new project is one command: AGENTS.md begins with it, and every page that names a kind names one that exists', () => {
+  const kinds = fs.readdirSync(path.join(ROOT, 'starters'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  assert.match(agents.split('\n')[2], /^\*\*New project: one command\.\*\*.*tools\/studio\.gd -- new /);
+  for (const page of fs.readdirSync(ROOT).filter((f) => f.endsWith('.md'))) {
+    for (const [, kind] of fs.readFileSync(path.join(ROOT, page), 'utf8').matchAll(/studio\.gd -- new ([\w-]+)/g)) assert.ok(kinds.includes(kind), `${page}: ${kind}`);
+  }
+});
+
+test('the AGENTS.md that a new game gets is short, and the sections it sends to exist', () => {
+  for (const kind of fs.readdirSync(path.join(ROOT, 'starters'), { withFileTypes: true }).filter((d) => d.isDirectory())) {
+    const page = fs.readFileSync(path.join(ROOT, 'starters', kind.name, 'AGENTS.md'), 'utf8');
+    assert.ok(page.length <= 2950, `${kind.name}: ${page.length} characters, and the name of the game comes on top`);
+    const jobs = page.slice(page.indexOf('## Next jobs')).split('\n').filter((l) => /^\| (?!Job \|)\w/.test(l));
+    assert.ok(jobs.length >= 4, `${kind.name}: ${jobs.length} jobs`);
+    for (const job of jobs) {
+      const heads = named(job);
+      assert.ok(heads.length > 0 && heads.reduce((n, h) => n + h.tokens, 0) <= MOST, `${kind.name}: ${job}`);
+    }
+  }
+});

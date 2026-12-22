@@ -41,6 +41,7 @@ No code in this step.
 
 ## Step 1. Project skeleton, input map, smoke test, export presets
 **Goal:** an empty game that starts on every platform and is checked on every push.
+**2D from the side with a blade?** Skip the prompt below. In the studio repo `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"` makes this step and a gray version of steps 2 to 4 in about 15 seconds, tested. Then change it to fit the brief. It has no touch buttons yet (the kit for them: `proof/arcade/kit/touch`).
 **Version: shared** for the project, export, smoke test, autoloads, pause and the input test. Only the base and the placeholder differ:
 - **2D tiles:** base resolution and stretch from 03; the placeholder is a box that moves left and right; actions as in the prompt.
 - **Grid board:** base resolution from 03; the placeholder is a gray board of cells and a marker that moves one cell per press; actions `move_left/right/up/down`, the verbs and `pause`. No jump action, no gravity.
