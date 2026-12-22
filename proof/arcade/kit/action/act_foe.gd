@@ -301,7 +301,7 @@ func _return_home() -> void:
 ## With `bounce` (0.5: half of the speed it came down with) it springs off the floor until it is slow, still in reach.
 func _fly() -> void:
 	var down := vel.y
-	vel.y = maxf(vel.y, minf(vel.y + pull() * (1.0 + 0.12 * juggled), data.fall_max))     # thrown down it may be faster
+	vel.y = maxf(vel.y, minf(vel.y + _fly_pull(), data.fall_max))     # thrown down it may be faster
 	var x := vel.x
 	move(vel)
 	if wall != 0:
@@ -316,6 +316,10 @@ func _fly() -> void:
 			return
 		hurt.safe = 30
 		go("down")
+
+
+func _fly_pull() -> float:
+	return pull() * (1.0 + 0.12 * juggled)
 
 
 func _springs(down: float) -> bool:
@@ -353,6 +357,8 @@ func take(hit: Dictionary) -> String:
 	visible = true
 	hurt.on = true
 	var up: float = hit.get("launch", 0.0)
+	var by: Variant = hit.get("from")
+	var held: bool = int(hit.get("hold", 0)) > 0 and st == "fly" and by is ActBody and not by.on_floor
 	vel.x = float(hit.get("knock", 0.0)) * float(data.weight)
 	if data.weight > 0.0 and (up > 0.0 or st == "fly" or (up < 0.0 and not on_floor)):
 		juggled += 1
@@ -361,6 +367,8 @@ func take(hit: Dictionary) -> String:
 		go("fly")
 		if juggled >= int(data.juggle):
 			hurt.safe = 600                      # until it lands
+		elif held:                               # as fast as brings it back to the height of the higher one in time
+			vel.y = -(maxf(position.y - by.position.y, 0.0) / hit.hold + _fly_pull() * (hit.hold + 1) * 0.5) * float(data.weight)
 	elif st != "dizzy":
 		stun_len = hit.get("stun", 12)
 		go("stun")

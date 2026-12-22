@@ -204,10 +204,15 @@ func _on_their_heads() -> void:
 	hero.vel = Vector2.ZERO
 	var times := 0
 	for i in 150:
-		await steps(1, ActInput.DOWN | (A if i % 6 < 2 else 0))
+		await steps(1, ActInput.DOWN | (A if hero.st == "air" and hero.vel.y >= 0.0 and i % 2 == 0 else 0))
 		if told.size() > 0 and told[-1][0] == "hit":
 			told.append(["seen", {}])
 			times += 1
+			var still := 0
+			while hero.st == "attack" and still < 20:
+				still += 1
+				await steps(1)
+			check(still == ActWeight.freeze(ActWeight.HEAVY) + 1, "the blow is seen as long as the time stands still, %d steps" % (still - 1))
 			check(hero.vel.y < 0.0 and hero.air_dashes == f.air_dashes, "off its head he goes up again, with a new dash")
 		if times == 3:
 			break

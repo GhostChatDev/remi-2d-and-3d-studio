@@ -26,6 +26,8 @@ extends Resource
 @export var lunge: float = 0.0                     # px per step forward until the active steps end
 @export var hop: float = 0.0                       # px per step up at the first active step, in the air
 @export var hang: bool = false                     # falls slowly during it, in the air
+@export var hold: int = 0                          # blows of an air chain: after so many steps both are side by side again, at the height of the higher one
+@export var still: bool = false                    # stands still in the air until the active steps end: for a blow that everybody waits for
 @export var bounce: float = 0.0                    # px per step up after a hit from above
 @export var slam: float = 0.0                      # px per step straight down until the floor
 @export var land_box: Rect2i = Rect2i()            # hits when a slam lands
@@ -118,7 +120,7 @@ func felt() -> int:
 func hit(attacker: Node, facing: int) -> Dictionary:
 	var w := felt()
 	return {"name": name, "damage": damage, "knock": (knock if knock >= 0.0 else ActWeight.KNOCK[w]) * facing, "launch": launch, "stun": stun if stun >= 0 else ActWeight.STUN[w],
-		"freeze": freeze if freeze >= 0 else ActWeight.freeze(w), "shake": shake, "weight": w, "from": attacker, "dir": facing, "kind": "blow", "pierces_guard": pierces_guard}
+		"freeze": freeze if freeze >= 0 else ActWeight.freeze(w), "shake": shake, "weight": w, "from": attacker, "dir": facing, "kind": "blow", "hold": hold, "pierces_guard": pierces_guard}
 
 
 func problems() -> Array[String]:

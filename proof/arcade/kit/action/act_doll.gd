@@ -20,6 +20,7 @@ const POSES: Dictionary = {
 	"backdash": [-22, 60, 40, 30, 60, 50, -20, -10, -40, 0.03],
 	"block_high": [-4, 95, 70, 70, 80, 20, -14, -24, -10, 0.03],
 	"hurt": [-30, 60, 20, 40, 30, 35, -10, -10, -30, 0.02],
+	"stab": [22, 30, 14, 40, 20, 74, -104, 30, -96, 0.0],
 	"start": [38, -60, 70, 70, 50, 62, -88, -38, -4, 0.08],
 	"turn": [34, 70, 40, -60, 40, 40, -78, -52, -6, 0.12],
 	"skid": [-20, 74, 20, -50, 60, 50, -4, 14, -66, 0.09],
@@ -41,6 +42,7 @@ const LEADS: Dictionary = {"start": ["run", 0.2], "turn": ["run", 0.4], "skid": 
 const MOVES: Dictionary = {
 	"sword_1": ["wind", "cut", 200.0, 98.0, 40.0], "sword_2": ["cut", "cut", -30.0, 84.0, 150.0], "sword_3": ["raise", "cut", 230.0, 94.0, 35.0],
 	"sword_up": ["low", "lift", -20.0, 104.0, 190.0, "raise"], "sword_air": ["raise", "cut", 220.0, 90.0, 20.0], "sweep": ["low", "low", -40.0, 82.0, 100.0],
+	"sword_air_2": ["low", "lift", -30.0, 84.0, 170.0], "sword_air_3": ["raise", "cut", 260.0, 100.0, 5.0], "sword_down": ["raise", "stab", 14.0, 4.0, 0.0], "sword_final": ["raise", "cut", 290.0, 96.0, -20.0, "cut"],
 	"axe_kick": ["raise", "stomp"], "flying_kick": ["jump", "stomp"], "jab_r": ["wind", "aim_f", 90.0, 90.0, 90.0],
 }
 

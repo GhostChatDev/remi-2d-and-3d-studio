@@ -38,6 +38,7 @@ var safe_ground: Vector2 = Vector2.ZERO
 var colours: Dictionary = ActDoll.COLOURS.duplicate()
 var _done: Dictionary = {}
 var _air_attack: bool = false
+var _spring: float = 0.0               # px a step up in the next step
 var _flash: int = 0
 var _parts: int = 0
 
@@ -79,6 +80,7 @@ func revive(at: Vector2) -> void:
 	lost = 0
 	vel = Vector2.ZERO
 	attack = null
+	_spring = 0.0
 	go("air")
 	place(at)
 	hurt.safe = feel.safe_steps
@@ -106,6 +108,8 @@ func _step() -> void:
 	combo_left = maxi(combo_left - 1, 0)
 	if regain_left == 0:
 		lost = 0
+	if _spring > 0.0:
+		_spring_up()
 	super()
 	if st == "dead":
 		return
@@ -215,7 +219,10 @@ func _attack() -> void:
 		if t == attack.startup and attack.hop > 0.0:
 			vel.y = -attack.hop
 		_steer()
-		if attack.hang and busy:
+		if attack.still and busy:
+			vel = Vector2.ZERO
+			_fresh = false
+		elif attack.hang and busy:
 			vel.y = clampf(vel.y, -1.5 * feel.tall(), 0.6 * feel.tall())
 			_fresh = false
 		else:
@@ -258,6 +265,10 @@ func _answer(results: Array[Dictionary]) -> void:
 		return
 	connected = true
 	tell_hits(attack.name, attack.felt(), results)
+	if attack.hold > 0 and not on_floor:
+		vel.y = 0.0
+		for r in results:
+			vel.y = minf(vel.y, ((r.box as ActBox).body.position.y - position.y) / attack.hold)
 	for r in results:
 		connected_hit.emit(attack.name, r.result)
 		if r.result == "hit" and lost > 0:
@@ -265,13 +276,18 @@ func _answer(results: Array[Dictionary]) -> void:
 			lost -= back
 			heal(back)
 	if attack.bounce > 0.0 and not on_floor:
-		var up := attack.bounce
-		air_jumps = feel.air_jumps
-		air_dashes = feel.air_dashes
-		go("air")
-		vel.y = -up
-		_fresh = true
-		_cut = false
+		_spring = attack.bounce
+
+
+## Off the head it hit, in the step after: while the time stands still everybody sees the blow, not a jump.
+func _spring_up() -> void:
+	air_jumps = feel.air_jumps
+	air_dashes = feel.air_dashes
+	go("air")
+	vel.y = -_spring
+	_spring = 0.0
+	_fresh = true
+	_cut = false
 
 
 ## Says who was hit by one blow or shot. All of them carry the same number of the row.
@@ -336,6 +352,7 @@ func take(hit: Dictionary) -> String:
 		regain_left = feel.regain_steps
 	go("hurt" if hp > 0 else "dead")
 	hurt.safe = feel.safe_steps
+	_spring = 0.0
 	charge = 0
 	carry = false
 	lock = 0

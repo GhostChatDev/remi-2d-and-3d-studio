@@ -17,6 +17,7 @@ const APEX: float = 0.22               # apex is shown while he is slower than t
 const INSTEAD: Dictionary = {
 	"start": "run", "turn": "run", "skid": "run", "dash_end": "run", "apex": "fall", "fall": "jump", "jump": "run", "run": "idle", "land_hard": "land", "land": "crouch", "crouch": "idle",
 	"roll": "dash", "backdash": "dash", "dash": "run", "wall_slide": "fall", "climb": "jump", "block_high": "idle", "hurt": "hit_mid", "hit_mid": "idle", "ko": "hurt",
+	"sword_air_2": "sword_air", "sword_air_3": "sword_air", "sword_down": "axe_kick", "axe_kick": "sword_air", "sword_final": "sword_3",
 }
 
 
