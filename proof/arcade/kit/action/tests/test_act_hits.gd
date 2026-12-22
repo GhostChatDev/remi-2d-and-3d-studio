@@ -89,6 +89,15 @@ func _test_patterns() -> void:
 	await frames(50)
 	check(shots.list.size() == 1 and shots.list[0].team == ActBox.HERO and shots.list[0].v.x < 0.0, "a parried shot flies back as mine")
 	hero.free()
+	shots.clear()
+	got.clear()
+	var archer := _block(Vector2(-200, 12), ActBox.FOE, "hit", [])
+	hero = _block(Vector2(60, 12), ActBox.HERO, "hit", got)
+	shots.fire(ActBox.FOE, Vector2(0, 0), Vector2(2, 0), {"owner": archer})
+	archer.free()
+	await frames(40)
+	check(got.size() == 1 and typeof(got[0].from) == TYPE_NIL, "the shot of someone who is gone still hits, and comes from nobody")
+	hero.free()
 	shots.free()
 
 
