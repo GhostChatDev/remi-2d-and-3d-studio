@@ -114,9 +114,41 @@ The rules stay on whole pixels in all three: the same buttons end at the same pl
 
 `#` solid, `-` stand on it from above, `|` ladder, `^` spikes, `%` weak wall, `=` moving floor, letters for foes, `P` for the start. A level is read in a pull request, changed in seconds, and `ActMap.problems()` finds what is wrong.
 
+## 8. All of it with one line
+
+The kit `proof/arcade/kit/feel` gives a hero everything that makes a move felt. It needs the action kit and nothing else:
+
+```
+FxFeel.wear(hero, FxStyle.from({"loose": [{"kind": "tail"}, {"kind": "coat"}], "signature": ["great"]}))
+```
+
+![The same blow without the line and with it: at the contact, in the freeze, after it](design/arcade/feel-one-line.png)
+
+It changes no rule: same steps, same places. It listens to the hero's signal `moved` and asks `look_points()` where hand, base and tip of the blade, neck, hip and feet are. An actor that doesn't say it gets a guess from its box, so begin with the line and give the true points later.
+
+| Layer | What you see | Less motion |
+|---|---|---|
+| `trail` | light on the real way of the blade, thin at its tail, never a ring; thicker and longer by weight | stays |
+| `ghost` | after-images of a dash, a launcher, a signature move; never on the contact | gone |
+| `star`, `spark`, `debris`, `white` | a star at the contact, sparks along the push, pieces of the foe's material, one white picture of the foe | half the sparks and pieces |
+| `dust` | steps at full run, start, turn, skid, jump, landing by weight, wall; small stones at weight 4 | half |
+| `squash` | whole rows of pixels, feet stay; only for a hero whose picture is a node (`look_body()` or `set_skin`) | gone |
+| `cloth` | `tail`, `scarf`, `braid`, `coat`, `cape`: they lag, whip after a cut and settle last | stays |
+| `camera`, `light` | weight 4 or signature: the picture leans up to 7 px to the contact, light on the wall | gone |
+| `slow`, `rumble` | the last foe of a fight falls slowly; the controller shakes by weight | stays |
+| `wet` | `FxWet.make(rect)`: wet ground mirrors what stands on it | stays, still |
+
+- **Colours and amounts are one resource, `FxStyle`:** ramps for blade, sparks, dust and debris by name, `"amount": {"dust": 0.5}`. A foe with `"material": "wood"` in its data breaks like wood.
+- **Switch a layer off:** `FxFeel.off("ghost")`. If the hero already draws a trail or a scarf of its own, take one of the two away: two are mush.
+- **One wind:** `FxWind.base = 0.6`. Let grass and banners ask `FxWind.at(x)` too; heavy landings push the air for all.
+- **Cloth that lies between body and front arm:** give the arm its own node, return it from `look_over()`, and write `"place": "front"`.
+- **Check every move with the viewer.** Add `func look_smear(): return FxFeel.of(self).trail`, film, and look at `hidden` in `facts.json`: hero, blade and contact must be seen while the hit holds.
+
+The worst moment here, a great blow into three foes with tail and coat, takes under 1.5 ms a step; a test measures it. Another test switches each layer off and is red if it stays, or if another one goes with it.
+
 ## Not proven
 
-The painted hero was played by tests, not by a person, and no painted game stands on him yet. No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons are in `proof/arcade/kit/touch` (a finger becomes controller 1, the layout stands in `game.json`); only programs have pressed them, no thumb.
+The painted hero was played by tests, not by a person, and no painted game stands on him yet. No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons are in `proof/arcade/kit/touch` (a finger becomes controller 1, the layout stands in `game.json`); only programs have pressed them, no thumb. Nobody has held a controller while `rumble` ran.
 
 ## Ready prompt (steps 2 to 4)
 

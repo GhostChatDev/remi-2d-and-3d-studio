@@ -56,6 +56,14 @@ static func wear(who: ActBody, look: FxStyle = FxStyle.new()) -> FxFeel:
 	return f
 
 
+## The feel that a hero wears, or null. For the motion viewer:  func look_smear() -> CanvasItem: return FxFeel.of(self).trail
+static func of(who: Node) -> FxFeel:
+	for n in who.get_children():
+		if n is FxFeel:
+			return n
+	return null
+
+
 static func off(layer: String) -> void:
 	if _named(layer):
 		_off[layer] = true

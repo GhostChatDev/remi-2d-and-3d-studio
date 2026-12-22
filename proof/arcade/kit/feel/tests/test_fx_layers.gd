@@ -27,7 +27,34 @@ func run() -> void:
 	for layer in FxFeel.LAYERS:
 		check((calm[layer] == 0.0) == (layer in ALONE), "less motion: %s %s" % [layer, "is gone" if layer in ALONE else "stays"])
 	check(calm.spark < usual.spark and calm.dust < usual.dust, "less motion: fewer sparks and less dust")
+	await _plain()
 	await _speed()
+
+
+## A hero as the action kit gives him, without look_points() and without a body of his own: guesses do, and what can not be known is not drawn.
+func _plain() -> void:
+	var map := ActMap.make(FxStage.room())
+	root.add_child(map)
+	var hero := ActHero.new()
+	var foe := ActFoe.make("walker", {"hp": 20, "speed": 0.0, "material": "wood"})
+	hero.control = func() -> int: return ActInput.ATTACK if hero.steps == 20 else (ActInput.RIGHT | ActInput.JUMP if hero.steps > 50 and hero.steps < 54 else 0)
+	FxEvents.give(hero)
+	var feel := FxFeel.wear(hero, FxStyle.from({"loose": [{"kind": "scarf"}, {"kind": "cape"}]}))
+	for a: ActBody in [hero, foe]:
+		root.add_child(a)
+	hero.place(map.spawn("P"))
+	foe.place(map.spawn("P") + Vector2(20, 0))
+	var seen: Dictionary = {"star": 0, "dust": 0, "wood": 0, "trail": 0}
+	for i in 100:
+		await physics_frame
+		seen.star += feel.contact.stars.size()
+		seen.dust += feel.dust.balls.size()
+		seen.trail += feel.trail.tips.size()
+		seen.wood += feel.contact.pieces.filter(func(p: Dictionary) -> bool: return p.ramp == feel.style.debris.wood).size()
+	check(seen.star > 0 and seen.dust > 0 and seen.wood > 0, "a plain hero: contact, dust, and a foe of wood breaks like wood: %s" % seen)
+	check(seen.trail == 0 and FxFeel.of(hero) == feel, "no blade is known, so no light of a blade")
+	for n: Node in [hero, foe, map]:
+		n.free()
 
 
 ## How much of each layer there was in one round of the moves.

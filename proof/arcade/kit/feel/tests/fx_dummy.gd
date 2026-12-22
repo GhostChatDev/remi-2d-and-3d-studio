@@ -80,6 +80,11 @@ func _bake(s: Dictionary) -> Dictionary:
 	return out
 
 
+func look_smear() -> CanvasItem:
+	var f := FxFeel.of(self)
+	return f.trail if f != null else null
+
+
 ## For after-images: the same shape in one colour.
 func look_ghost(on: CanvasItem, colour: Color) -> void:
 	var s := shown()

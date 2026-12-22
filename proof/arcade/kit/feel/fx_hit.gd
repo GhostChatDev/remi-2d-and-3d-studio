@@ -5,7 +5,7 @@ extends Node2D
 ##   hit.strike(at, push, weight, style.spark)      hit.break_off(at, push, count, FxStyle.of(style.debris, "stone"))
 ## All px are those of a body of 60, times `tall`.
 
-const STAR: Array[float] = [0.0, 9.0, 12.0, 17.0, 23.0]     # px of an arm, by weight
+const STAR: Array[float] = [0.0, 9.0, 12.0, 16.0, 20.0]     # px of an arm, by weight
 const STAR_STEPS: Array[int] = [0, 5, 7, 9, 12]
 const SPARKS: Array[int] = [0, 4, 7, 11, 16]
 const PIECES: Array[int] = [0, 0, 2, 6, 10]
@@ -17,7 +17,7 @@ const MOST: int = 90                   # sparks and pieces; the oldest go first
 var tall: float = 1.0
 var stars: Array[Dictionary] = []      # {at, turn, weight, t, ramp}
 var sparks: Array[Dictionary] = []     # {at, v, wide, t, all, ramp}
-var pieces: Array[Dictionary] = []     # {at, v, size, turn, spin, left, hops, ramp, seed}
+var pieces: Array[Dictionary] = []     # {at, v, size, turn, spin, left, hops, out, ramp, seed}
 var _dice := RandomNumberGenerator.new()                     # only for the picture
 var _ink := FxInk.new()
 
@@ -41,7 +41,7 @@ func break_off(at: Vector2, push: Vector2, count: int, ramp: PackedColorArray, w
 	for i in count:
 		var v := (push.normalized() * _dice.randf_range(0.8, 5.0) + Vector2(_dice.randf_range(-1.0, 1.0), -_dice.randf_range(0.8, 4.2))) * tall
 		_keep(pieces, {"at": at + Vector2(_dice.randf_range(-wide, wide), _dice.randf_range(-wide, wide)) * tall, "v": v, "size": _dice.randf_range(1.4, 3.4) * maxf(tall, 0.6), "turn": _dice.randi_range(0, 7),
-			"spin": _dice.randi_range(2, 5) * (1 if v.x > 0.0 else -1), "left": _dice.randi_range(LIE, LIE * 2), "hops": 0, "ramp": ramp, "seed": _dice.randi_range(0, 99)})
+			"spin": _dice.randi_range(2, 5) * (1 if v.x > 0.0 else -1), "left": _dice.randi_range(LIE, LIE * 2), "hops": 0, "out": 0, "ramp": ramp, "seed": _dice.randi_range(0, 99)})
 
 
 func _keep(list: Array[Dictionary], one: Dictionary) -> void:
@@ -68,6 +68,7 @@ func step() -> void:
 
 func _fall(p: Dictionary) -> void:
 	p.left -= 1
+	p.out += 1                         # the first one is the step of the blow itself
 	if p.hops >= 3:
 		return
 	p.v.y += PULL * tall
@@ -86,7 +87,7 @@ func _fall(p: Dictionary) -> void:
 
 func _draw() -> void:
 	for p in pieces:
-		if p.left > 14 or p.left % 4 < 2:
+		if p.out > 1 and (p.left > 14 or p.left % 4 < 2):          # not in the freeze: there they would lie on blade and contact
 			_piece(p)
 	for s in sparks:
 		_spark(s)
@@ -115,7 +116,7 @@ func _star(s: Dictionary) -> void:
 	var k: float = float(s.t) / STAR_STEPS[s.weight]
 	var r: float = STAR[s.weight] * tall * s.size
 	var turn: float = s.turn
-	if k < 0.45:
+	if k < 0.3:                        # full for a moment only: then blade and foe are seen again, while the hit still holds
 		_spikes(s.at, r + 2.0, turn, 0.24, 4, s.ramp[1])
 		_spikes(s.at, r * 0.62, turn + 0.65, 0.36, 5, s.ramp[2])
 		_spikes(s.at, r * 0.5, turn + 0.8, 0.42, 4, s.ramp[3])
