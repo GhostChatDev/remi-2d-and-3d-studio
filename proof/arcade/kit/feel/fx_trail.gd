@@ -127,7 +127,7 @@ func shape(reach: float = 1.0, begins: float = 0.0) -> Array[PackedVector2Array]
 		if k < 0.0:
 			continue
 		var steel := tips[i] - hands[i]
-		var wide := WIDE[weight] * reach * (0.2 + 0.8 * part) * steel.length()
+		var wide := WIDE[weight] * reach * pow(part, 1.5) * steel.length()
 		if turned < FLAT:                      # a stab
 			var across := (tips[-1] - tips[0]).orthogonal().normalized() * wide * 0.22 * sin(PI * pow(k, 1.6))
 			outer.append(tips[i] + across)
