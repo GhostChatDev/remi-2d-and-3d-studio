@@ -45,7 +45,7 @@
 "rise_low": {"name": "Dust-off Sweep", "cmd": "LK", "from": "down", "kind": "getup", "clip": "sweep", "frames": [19, 3, 28], "level": "low", "damage": 10, "adv": [0, -16], "box": [0, 1160], "safe": [1, 8], "low": true},
 "lantern": {"name": "Light the Lantern", "cmd": "RP+LK", "kind": "lantern", "clip": "palm", "frames": [16, 3, 24], "level": "mid", "weight": 2, "damage": 11, "adv": [6, 1], "box": [0, 970], "go": [[3, 15, 20]]},
 "snuff": {"name": "Snuff Out", "cmd": "RP+LK", "kind": "snuff", "clip": "overhead", "frames": [17, 3, 27], "level": "mid", "weight": 3, "damage": 16, "adv": [6, -12], "vy": 110, "box": [0, 1000], "go": [[3, 16, 28]]},
-"super": {"name": "The Whole Hill", "cmd": "2+LP+RP", "kind": "super", "clip": "super_pose", "frames": [18, 4, 38], "level": "mid", "weight": 4, "damage": 46, "adv": [0, -20], "effect": "knockdown", "box": [0, 1120], "go": [[4, 19, 42]], "cost": 1000, "gain": 0, "armor": [3, 21, 4], "track": [60, 60]}
+"super": {"name": "The Whole Hill", "cmd": "2+LP+RP", "kind": "super", "clip": "overhead", "frames": [18, 4, 38], "level": "mid", "weight": 4, "damage": 46, "adv": [0, -20], "effect": "knockdown", "box": [0, 1120], "go": [[4, 19, 42]], "cost": 1000, "gain": 0, "armor": [3, 21, 4], "track": [60, 60]}
 },
 "combos": [
 {"start": ["hoist", "rising_hoist"], "if": "air", "then": ["dash", "bulwark", "tamp"]},

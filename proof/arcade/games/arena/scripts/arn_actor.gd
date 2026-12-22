@@ -11,6 +11,7 @@ var color := Color.WHITE
 var who: int = 0
 var lit: float = 0.0                  ## how strong the lantern light is shown, 0..1
 var gathering: float = 0.0            ## 0..1 while the world stands still for its super
+var grip: Dictionary = {}             ## set while it throws or is thrown: {"at", "yaw", "clip", "phase", "t"}
 var shift := Vector3.ZERO             ## added by the fight, for intro and wins
 
 var _trails: Dictionary = {}          ## joint -> RigTrail
@@ -101,7 +102,11 @@ func display(part: float, moving: bool) -> void:
 			from -= 1000.0
 		if from <= t:
 			t = fposmod(lerpf(from, t, part), 1000.001)
-	if gathering > 0.0:
+	if not grip.is_empty():
+		body.position = grip.at
+		body.rotation.y = grip.yaw
+		body.pose(grip.clip, grip.phase, grip.t)
+	elif gathering > 0.0:
 		body.pose("super_pose", "startup" if gathering < 0.5 else "active", fposmod(gathering * 2.0, 1.0))
 	else:
 		body.pose(_now.clip, _now.phase, t / 1000.0)

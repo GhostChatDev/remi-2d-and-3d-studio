@@ -209,6 +209,7 @@ func display() -> void:
 	var part: float = _part if pace < 1.0 else 1.0
 	fx.shades.clear()
 	var moving: bool = sim.flash == 0 and not frozen
+	_grips(part)
 	for i in 2:
 		var a: ArnActor = actors[i]
 		a.gathering = clampf(1.0 - sim.flash / float(FLASH), 0.02, 0.98) if sim.flash > 0 and _super_of() == i else 0.0
@@ -231,6 +232,25 @@ func display() -> void:
 		_draw_boxes()
 	elif _boxes_node.visible:
 		_boxes_node.visible = false
+
+
+## A throw is one motion of two bodies; the rules only know that one holds the other.
+func _grips(part: float) -> void:
+	for a in actors:
+		a.grip = {}
+	for i in 2:
+		var b: FightBody = sim.fighters[i]
+		var o: FightBody = sim.fighters[1 - i]
+		if b.state != FightBody.State.HOLD or o.state != FightBody.State.HELD:
+			continue
+		var m: FightMove = b.move()
+		var big: bool = m.damage >= 50
+		var t: float = clampf((b.t - 1.0 + part) / b.dur, 0.0, 1.0)
+		var way: Dictionary = RigThrow.at(t, 1.0 - 18.0 / b.dur, (3 if m.damage >= 33 else 1) if m.swap else (2 if big else 0), not m.swap)
+		var yaw: float = atan2(-b.face_x, -b.face_z) + way.turn
+		var root_at: Vector3 = _place(i)
+		actors[i].grip = {"at": root_at, "yaw": yaw, "clip": way.own, "phase": "stun", "t": way.own_t}
+		actors[1 - i].grip = {"at": root_at + Vector3(0, way.y, way.z).rotated(Vector3.UP, yaw), "yaw": yaw + PI, "clip": way.clip, "phase": way.phase, "t": way.t}
 
 
 ## In a shot of one fighter the other one must not stand before the glass.
@@ -271,7 +291,7 @@ func _event(e: Dictionary) -> void:
 			var counter: bool = e.id == "counter"
 			var spot: Vector3 = _spot(who, m, at)
 			fx.hit(spot, way, level, actors[who].color, counter, a.glow > 0)
-			actors[1 - who].strike(Color("#ffc9b0") if not counter else Color("#ff5a78"), 0.16 + 0.07 * level + (0.12 if counter else 0.0))
+			actors[1 - who].strike(Color("#ffc9b0") if not counter else Color("#ff5a78"), 0.12 + 0.055 * level + (0.08 if counter else 0.0))
 			camera.bump(mini(4, level + (1 if counter and level < 3 else 0)))
 			_sound(["hit_light", "hit_light", "hit_mid", "hit_heavy", "blast"][level], spot)
 			if counter:
@@ -340,7 +360,7 @@ func _event(e: Dictionary) -> void:
 		"glow":
 			fx.gather(at, Color("#ffb648"), 30, 1.5)
 			fx.ring_on_floor(at, 2.6, Color("#ffb648"), 24.0)
-			fx.flash_light(at, Color("#ffb648"), 7.0, 26.0)
+			fx.flash_light(at, Color("#ffb648"), 2.4, 26.0)
 			camera.bump(2)
 			_sound("level_up", at)
 		"glow_end":
@@ -366,8 +386,14 @@ func _event(e: Dictionary) -> void:
 
 ## Where the hand or foot really is: sparks belong there, not in the middle of a box.
 func _spot(who: int, m: FightMove, fallback: Vector3) -> Vector3:
-	if m == null or m.level == FightMove.Level.THROW:
+	if m == null:
 		return fallback
+	if m.level == FightMove.Level.THROW:               # the floor hits, not the hand: dust and splinters where the body is
+		var down: Vector3 = actors[1 - who].body.joint("hips")
+		fx.puff(down, 12, 0.055)
+		fx.ring_on_floor(down, 1.8, Color(1, 0.95, 0.85))
+		stage.crack(Vector3(down.x, 0, down.z), 1.4, true)
+		return down + camera.global_basis.z * 0.3
 	var a: ArnActor = actors[who]
 	a.display(1.0, false)
 	var limb: String = RigClips.striker(m.clip)
@@ -411,7 +437,7 @@ func _phases() -> void:
 				camera.cut(ArnCamera.Shot.LAST, Vector3.ZERO, Vector3.RIGHT, 1.0 if real % 2 == 0 else -1.0, 8.0)
 				camera.trauma = 0.0 if _calm else 1.0
 				var loser: int = 0 if sim.fighters[0].hp <= 0 else 1
-				fx.flash_light(_place(loser) + Vector3(0, 1.2, 0), Color.WHITE, 9.0, 16.0)
+				fx.flash_light(_place(loser) + Vector3(0, 1.2, 0), Color.WHITE, 2.6, 16.0)
 		elif sim.phase_id == FightSim.OVER:
 			over.emit(sim.winner)
 	if sim.phase_id == FightSim.KO and not demo and t == 78 and sim.round_winner >= 0:
