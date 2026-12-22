@@ -20,12 +20,19 @@ proof/relay-yard opens in Godot 4 headless with no errors over a 300-frame smoke
 - UPGRADE-LOG.md does not exist yet, so step A is the first open step
 
 ## Files touched
+- UPGRADE-LOG.md
 - proof/relay-yard/.gitignore
 - proof/relay-yard/FEEL.json
 - proof/relay-yard/main.tscn
 - proof/relay-yard/project.godot
 - proof/relay-yard/scripts/camera_rig.gd
+- proof/relay-yard/scripts/camera_rig.gd.uid
 - proof/relay-yard/scripts/input_setup.gd
+- proof/relay-yard/scripts/input_setup.gd.uid
 - proof/relay-yard/scripts/player.gd
+- proof/relay-yard/scripts/player.gd.uid
 - proof/relay-yard/scripts/touch_controls.gd
+- proof/relay-yard/scripts/touch_controls.gd.uid
 - proof/relay-yard/scripts/yard.gd
+- proof/relay-yard/scripts/yard.gd.uid
+- proof/relay-yard/tests/test_yard.gd
