@@ -65,10 +65,11 @@ static func run(a: ActFoe, p: Dictionary, t: int) -> bool:
 		_: return _fire(a, p, t)
 
 
-static func _blow(a: ActFoe, p: Dictionary, r: Rect2i, freeze: int = 4) -> void:
+static func _blow(a: ActFoe, p: Dictionary, r: Rect2i, weight: String = "mid") -> void:
 	var dir := a.facing if absf(a.vel.x) < 0.1 else signi(roundi(signf(a.vel.x)))
-	ActBox.strike(a.hurt.team, r, {"name": p.type, "damage": p.get("damage", a.data.damage), "dir": dir, "kind": "blow", "from": a, "strength": p.get("strength", 2),
-		"freeze": p.get("freeze", freeze), "pierces_guard": p.get("pierces_guard", false)}, a.mem.done)
+	var w := ActWeight.of(p.get("weight", weight))
+	ActBox.strike(a.hurt.team, r, {"name": p.type, "damage": p.get("damage", a.data.damage), "dir": dir, "kind": "blow", "from": a, "weight": w,
+		"freeze": p.get("freeze", ActWeight.freeze(w)), "pierces_guard": p.get("pierces_guard", false)}, a.mem.done)
 
 
 static func _strike(a: ActFoe, p: Dictionary, t: int) -> bool:

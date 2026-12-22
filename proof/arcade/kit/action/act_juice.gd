@@ -37,14 +37,14 @@ func _exit_tree() -> void:
 		current = null
 
 
-## The usual answer to a hit. `strength` 1..4 as in the hit events of the fighter; `dir` is where the blow goes.
-static func hit(at: Vector2, strength: int, dir: Vector2 = Vector2.RIGHT, damage: int = 0, colour: Color = Color("#ffe9a8")) -> void:
+## The usual answer to a hit. `weight` 1..4 (ActWeight); `dir` is where the blow goes.
+static func hit(at: Vector2, weight: int, dir: Vector2 = Vector2.RIGHT, damage: int = 0, colour: Color = Color("#ffe9a8")) -> void:
 	if current == null:
 		return
-	shake(0.12 + 0.16 * strength)
-	push(dir.normalized() * strength)
-	current._spray(at, 3 + 3 * strength, colour, dir, 1.0 + 0.6 * strength)
-	current.sparks.append({"at": at, "v": Vector2.ZERO, "left": 5, "all": 5, "colour": Color.WHITE, "size": 3 + 2 * strength, "fall": 0.0})
+	shake(ActWeight.SHAKE[weight])
+	push(dir.normalized() * weight)
+	current._spray(at, 3 + 3 * weight, colour, dir, 1.0 + 0.6 * weight)
+	current.sparks.append({"at": at, "v": Vector2.ZERO, "left": 5, "all": 5, "colour": Color.WHITE, "size": 3 + 2 * weight, "fall": 0.0})
 	if damage > 0 and current.numbers:
 		number(at + Vector2(0, -10), str(damage))
 

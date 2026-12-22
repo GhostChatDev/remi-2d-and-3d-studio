@@ -3,7 +3,7 @@ extends Node2D
 ## All bullets of the world in one node, never more than `cap` at once. Put one into the world.
 ##   ActShots.current.fire(ActBox.FOE, from, Vector2(2, 0), {"damage": 2})
 ##   ActShots.current.fan(ActBox.FOE, from, to, {"speed": 1.6, "count": 5, "spread": 60.0})
-## Data of a shot (all optional): speed px a step, damage, size px, life steps, pull px per step² down, turn (degrees a step it bends to its target),
+## Data of a shot (all optional): speed px a step, damage, weight (ActWeight: "light", "mid", "heavy", "finisher"), size px, life steps, pull px per step² down, turn (degrees a step it bends to its target),
 ## pierce, through (flies through walls), colour, clip, knock, launch, stun, freeze, owner, count, spread degrees, steps (flight time of an arc).
 
 const STRIDE: float = 4.0         # px; a fast shot moves in pieces of this length, so it can not jump over a thin wall or a slim target
@@ -37,7 +37,7 @@ func fire(team: int, from: Vector2, v: Vector2, data: Dictionary = {}) -> bool:
 	if list.size() >= cap or (team == ActBox.FOE and not ActWorld.view().has_point(Vector2i(from))):
 		refused += 1
 		return false
-	var s := {"team": team, "at": from, "v": v, "damage": 1, "size": 5, "life": LIFE, "age": 0, "pull": 0.0, "turn": 0.0, "pierce": false,
+	var s := {"team": team, "at": from, "v": v, "damage": 1, "weight": ActWeight.MID if team == ActBox.FOE else ActWeight.LIGHT, "size": 5, "life": LIFE, "age": 0, "pull": 0.0, "turn": 0.0, "pierce": false,
 		"through": false, "colour": COLOURS[team], "clip": "", "owner": null, "done": {}}
 	s.merge(data, true)
 	s.done = {}
@@ -137,9 +137,9 @@ func _step(s: Dictionary, view: Rect2i) -> void:
 
 func _hit(s: Dictionary, r: Rect2i) -> void:
 	var dir := 1 if s.v.x >= 0.0 else -1
-	var strength := ActAttack.strength_of(s.damage)
-	var hit := {"name": s.clip, "damage": s.damage, "knock": s.get("knock", 1.0) * dir, "launch": s.get("launch", 0.0), "stun": s.get("stun", 8), "freeze": s.get("freeze", mini(s.damage, 4) - 1),
-		"strength": strength, "from": s.owner if is_instance_valid(s.owner) else null, "dir": dir, "kind": "shot", "shake": 0.0}
+	var weight := ActWeight.of(s.weight)
+	var hit := {"name": s.clip, "damage": s.damage, "knock": s.get("knock", 1.0) * dir, "launch": s.get("launch", 0.0), "stun": s.get("stun", 8), "freeze": s.get("freeze", ActWeight.SHOT[weight]),
+		"weight": weight, "from": s.owner if is_instance_valid(s.owner) else null, "dir": dir, "kind": "shot", "shake": 0.0}
 	for answer in ActBox.strike(s.team, r, hit, s.done):
 		if answer.result == "parry":          # it flies back to where it came from
 			s.team = (answer.box as ActBox).team

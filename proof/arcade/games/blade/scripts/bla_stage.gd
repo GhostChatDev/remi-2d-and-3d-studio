@@ -190,7 +190,7 @@ func _was_hit(damage: int, result: String, f: ActFoe) -> void:
 	if result == "block":
 		SndBox.play("block", f.position)
 	elif damage > 0 and f.get("last_hit") != "":
-		SndBox.play("hit_heavy" if damage >= 5 else ("hit_mid" if damage >= 3 else "hit_light"), f.position)
+		SndBox.play(ActWeight.sound(f.hit_weight), f.position)
 		hit_landed.emit(f.get("last_hit"), f)
 
 

@@ -27,20 +27,25 @@ For all: 6 steps to jump after an edge, 5 steps a jump press is kept, 12 for an 
 
 A blow is startup / active / recovery, like in 32. Blade: 3 / 4 / 12 with 2 damage; the third one 6 / 5 / 18 with 5.
 
+**Each blow names its weight:** `"weight": "light"`, `"mid"`, `"heavy"` or `"finisher"`. The weight decides how long the world stops, shake, sparks, sound, and knock and stun if the blow names none. The damage only takes health, so a game with 300 health feels like one with 3. A blow without a weight is told by `problems()`.
+
 **What may break off a blow?** Two lists for each blow: `cancel` (always) and `cancel_hit` (only if it touched). The second list is the reward. This table is the feel of your hero more than any speed.
 
 ## 3. The world stops
 
-| | Steps |
-|---|---|
-| A hit | twice its strength: 2 to 8 |
-| A guarded hit | at most 3 |
-| A parry | 8 |
-| Never more than | 30 |
+This is the one freeze table of the studio. In the code: `ActWeight`.
+
+| Steps | light | mid | heavy | finisher |
+|---|---|---|---|---|
+| Crowds (`ActWeight.crowd = true`, the start value) | 2 | 4 | 6 | 8 |
+| Duels, also 32 | 8 | 10 | 12 | 16 |
+| Shots | 0 | 1 | 3 | 5 |
+
+Short for crowds, or a combo through five foes stands still. Long for duels, where one clean hit is the event. A guarded hit stops 3 steps at most, a parry 8, nothing more than 30.
 
 Fire, poison and other small ticks don't stop the world. With 5 foes in one blow the longest stop counts, they aren't added.
 
-**Shake:** each blow adds `0.12 + 0.16 x strength`; the picture moves by the square of it, 5 px at most, and it fades in under half a second. A `calm` switch makes it small (15).
+**Shake:** each blow adds 0.28, 0.44, 0.60 or 0.76 by its weight; the picture moves by the square of it, 5 px at most, and it fades in under half a second. A `calm` switch makes it small (15).
 
 ## 4. Foes that warn
 

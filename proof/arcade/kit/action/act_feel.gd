@@ -143,22 +143,22 @@ static func preset(which: String) -> ActFeel:
 ## Dash, keep the speed in the jump, climb by kicks, cut and be gone.
 static func _blade(f: ActFeel) -> void:
 	f.add([
-		{"name": "slash_1", "clip": "sword_1", "startup": 3, "active": 4, "recovery": 12, "box": Rect2i(2, -26, 32, 22), "damage": 2, "lunge": 0.6, "cuts_shots": true,
+		{"name": "slash_1", "clip": "sword_1", "startup": 3, "active": 4, "recovery": 12, "box": Rect2i(2, -26, 32, 22), "weight": "mid", "damage": 2, "lunge": 0.6, "cuts_shots": true,
 			"cancel": {"next": 9, "dash": 10, "jump": 10}, "cancel_hit": {"next": 7, "dash": 6, "jump": 6}},
-		{"name": "slash_2", "clip": "sword_2", "startup": 3, "active": 4, "recovery": 13, "box": Rect2i(0, -24, 34, 20), "damage": 2, "lunge": 0.8, "cuts_shots": true,
+		{"name": "slash_2", "clip": "sword_2", "startup": 3, "active": 4, "recovery": 13, "box": Rect2i(0, -24, 34, 20), "weight": "mid", "damage": 2, "lunge": 0.8, "cuts_shots": true,
 			"cancel": {"next": 9, "dash": 11, "jump": 11}, "cancel_hit": {"next": 7, "dash": 6, "jump": 6}},
-		{"name": "slash_3", "clip": "sword_3", "startup": 6, "active": 5, "recovery": 18, "box": Rect2i(-6, -34, 44, 36), "damage": 5, "knock": 3.0, "launch": 2.5, "lunge": 1.4, "cuts_shots": true,
+		{"name": "slash_3", "clip": "sword_3", "startup": 6, "active": 5, "recovery": 18, "box": Rect2i(-6, -34, 44, 36), "weight": "heavy", "damage": 5, "knock": 3.0, "launch": 2.5, "lunge": 1.4, "cuts_shots": true,
 			"cancel": {"dash": 22}, "cancel_hit": {"dash": 10, "jump": 12}},
-		{"name": "rise", "clip": "sword_up", "startup": 4, "active": 7, "recovery": 14, "box": Rect2i(-2, -44, 28, 42), "damage": 3, "knock": 0.4, "launch": 5.2, "stun": 30,
+		{"name": "rise", "clip": "sword_up", "startup": 4, "active": 7, "recovery": 14, "box": Rect2i(-2, -44, 28, 42), "weight": "mid", "damage": 3, "knock": 0.4, "launch": 5.2, "stun": 30,
 			"cancel_hit": {"jump": 7, "dash": 8}},
-		{"name": "air_slash", "clip": "sword_air", "startup": 3, "active": 5, "recovery": 9, "box": Rect2i(-8, -32, 40, 36), "damage": 2, "knock": 0.8, "launch": 2.8, "stun": 26, "hang": true, "cuts_shots": true,
+		{"name": "air_slash", "clip": "sword_air", "startup": 3, "active": 5, "recovery": 9, "box": Rect2i(-8, -32, 40, 36), "weight": "mid", "damage": 2, "knock": 0.8, "launch": 2.8, "stun": 26, "hang": true, "cuts_shots": true,
 			"cancel": {"next": 10, "dash": 9}, "cancel_hit": {"next": 8, "dash": 6, "jump": 6}},
-		{"name": "dash_cut", "clip": "sword_2", "startup": 2, "active": 6, "recovery": 14, "box": Rect2i(0, -22, 36, 18), "damage": 3, "knock": 2.0, "lunge": 2.6, "cuts_shots": true, "cancel_hit": {"jump": 5, "next": 8}},
+		{"name": "dash_cut", "clip": "sword_2", "startup": 2, "active": 6, "recovery": 14, "box": Rect2i(0, -22, 36, 18), "weight": "mid", "damage": 3, "knock": 2.0, "lunge": 2.6, "cuts_shots": true, "cancel_hit": {"jump": 5, "next": 8}},
 	])
 	f.chain = ["slash_1", "slash_2", "slash_3"]
 	f.air_chain = ["air_slash", "air_slash"]
 	f.specials = {"up": "rise", "dash": "dash_cut"}
-	f.gun = {"speed": 5.0, "every": 9, "max": 3, "damage": 1, "auto": false, "size": 5, "charge": 45, "charged": {"damage": 5, "size": 12, "pierce": true, "speed": 5.5, "freeze": 5}}
+	f.gun = {"speed": 5.0, "every": 9, "max": 3, "damage": 1, "auto": false, "size": 5, "charge": 45, "charged": {"damage": 5, "weight": "heavy", "size": 12, "pierce": true, "speed": 5.5, "freeze": 5}}
 
 
 ## Always on the run, one honest jump, fire to eight sides.
@@ -179,7 +179,7 @@ static func _gunner(f: ActFeel) -> void:
 	f.hurt_steps = 24
 	f.safe_steps = 90
 	f.gun = {"speed": 5.0, "every": 7, "max": 8, "damage": 1, "auto": true, "size": 4}
-	f.add([{"name": "knife", "clip": "jab_r", "startup": 3, "active": 3, "recovery": 9, "box": Rect2i(2, -22, 18, 16), "damage": 3, "cancel": {"jump": 7, "shoot": 9}}])
+	f.add([{"name": "knife", "clip": "jab_r", "startup": 3, "active": 3, "recovery": 9, "box": Rect2i(2, -22, 18, 16), "weight": "mid", "damage": 3, "cancel": {"jump": 7, "shoot": 9}}])
 	f.chain = ["knife"]
 	f.air_chain = ["knife"]
 
@@ -210,11 +210,11 @@ static func _hunter(f: ActFeel) -> void:
 	f.hurt_steps = 24
 	f.regain_steps = 90
 	f.add([
-		{"name": "cut", "clip": "sword_1", "startup": 6, "active": 4, "recovery": 14, "box": Rect2i(4, -26, 38, 16), "damage": 4, "knock": 1.8, "cancel": {"dash": 15}, "cancel_hit": {"next": 13, "dash": 11}},
-		{"name": "cut_back", "clip": "sword_2", "startup": 6, "active": 4, "recovery": 18, "box": Rect2i(2, -28, 40, 20), "damage": 5, "knock": 2.6, "lunge": 0.8, "cancel": {"dash": 18}, "cancel_hit": {"dash": 11}},
-		{"name": "low_cut", "clip": "sweep", "startup": 5, "active": 4, "recovery": 12, "box": Rect2i(2, -12, 38, 10), "damage": 3, "cancel": {"dash": 14}},
-		{"name": "air_cut", "clip": "sword_air", "startup": 4, "active": 6, "recovery": 10, "box": Rect2i(0, -28, 38, 26), "damage": 4},
-		{"name": "drop_kick", "clip": "flying_kick", "startup": 3, "active": 40, "recovery": 6, "box": Rect2i(-6, -8, 14, 12), "damage": 3, "slam": 4.5, "bounce": 4.4, "knock": 0.0},
+		{"name": "cut", "clip": "sword_1", "startup": 6, "active": 4, "recovery": 14, "box": Rect2i(4, -26, 38, 16), "weight": "heavy", "damage": 4, "knock": 1.8, "stun": 14, "cancel": {"dash": 15}, "cancel_hit": {"next": 13, "dash": 11}},
+		{"name": "cut_back", "clip": "sword_2", "startup": 6, "active": 4, "recovery": 18, "box": Rect2i(2, -28, 40, 20), "weight": "heavy", "damage": 5, "knock": 2.6, "stun": 14, "lunge": 0.8, "cancel": {"dash": 18}, "cancel_hit": {"dash": 11}},
+		{"name": "low_cut", "clip": "sweep", "startup": 5, "active": 4, "recovery": 12, "box": Rect2i(2, -12, 38, 10), "weight": "mid", "damage": 3, "cancel": {"dash": 14}},
+		{"name": "air_cut", "clip": "sword_air", "startup": 4, "active": 6, "recovery": 10, "box": Rect2i(0, -28, 38, 26), "weight": "heavy", "damage": 4, "knock": 1.5, "stun": 14},
+		{"name": "drop_kick", "clip": "flying_kick", "startup": 3, "active": 40, "recovery": 6, "box": Rect2i(-6, -8, 14, 12), "weight": "mid", "damage": 3, "slam": 4.5, "bounce": 4.4, "knock": 0.0},
 	])
 	f.chain = ["cut", "cut_back"]
 	f.air_chain = ["air_cut"]
@@ -244,11 +244,11 @@ static func _runner(f: ActFeel) -> void:
 	f.regain_steps = 60
 	f.table["roll"] = ["jump"]
 	f.add([
-		{"name": "chop_1", "clip": "sword_1", "startup": 4, "active": 3, "recovery": 11, "box": Rect2i(0, -26, 30, 22), "damage": 3, "lunge": 0.8, "cancel": {"next": 9, "dash": 7, "jump": 9}},
-		{"name": "chop_2", "clip": "sword_2", "startup": 4, "active": 3, "recovery": 11, "box": Rect2i(0, -26, 30, 22), "damage": 3, "lunge": 0.8, "cancel": {"next": 9, "dash": 7, "jump": 9}},
-		{"name": "chop_3", "clip": "sword_3", "startup": 8, "active": 4, "recovery": 18, "box": Rect2i(-4, -36, 42, 38), "damage": 8, "knock": 3.2, "launch": 3.0, "lunge": 1.0, "cancel": {"dash": 14}},
-		{"name": "air_chop", "clip": "sword_air", "startup": 4, "active": 4, "recovery": 9, "box": Rect2i(-6, -30, 38, 34), "damage": 3, "launch": 2.6, "stun": 24, "hang": true, "cancel": {"next": 10, "jump": 8}},
-		{"name": "slam", "clip": "axe_kick", "startup": 9, "active": 60, "recovery": 14, "box": Rect2i(-10, -18, 20, 22), "damage": 6, "slam": 7.5, "launch": 3.0, "knock": 1.5, "land_box": Rect2i(-30, -14, 60, 16), "shake": 0.4, "cancel_hit": {}},
+		{"name": "chop_1", "clip": "sword_1", "startup": 4, "active": 3, "recovery": 11, "box": Rect2i(0, -26, 30, 22), "weight": "mid", "damage": 3, "lunge": 0.8, "cancel": {"next": 9, "dash": 7, "jump": 9}},
+		{"name": "chop_2", "clip": "sword_2", "startup": 4, "active": 3, "recovery": 11, "box": Rect2i(0, -26, 30, 22), "weight": "mid", "damage": 3, "lunge": 0.8, "cancel": {"next": 9, "dash": 7, "jump": 9}},
+		{"name": "chop_3", "clip": "sword_3", "startup": 8, "active": 4, "recovery": 18, "box": Rect2i(-4, -36, 42, 38), "weight": "finisher", "damage": 8, "knock": 3.2, "launch": 3.0, "lunge": 1.0, "cancel": {"dash": 14}},
+		{"name": "air_chop", "clip": "sword_air", "startup": 4, "active": 4, "recovery": 9, "box": Rect2i(-6, -30, 38, 34), "weight": "mid", "damage": 3, "launch": 2.6, "stun": 24, "hang": true, "cancel": {"next": 10, "jump": 8}},
+		{"name": "slam", "clip": "axe_kick", "startup": 9, "active": 60, "recovery": 14, "box": Rect2i(-10, -18, 20, 22), "weight": "finisher", "damage": 6, "slam": 7.5, "launch": 3.0, "knock": 1.5, "land_box": Rect2i(-30, -14, 60, 16), "shake": 0.4, "cancel_hit": {}},
 	])
 	f.chain = ["chop_1", "chop_2", "chop_3"]
 	f.air_chain = ["air_chop", "air_chop"]

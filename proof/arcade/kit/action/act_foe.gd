@@ -37,6 +37,7 @@ var steps: int = 0
 var home: Vector2 = Vector2.ZERO
 var stun_len: int = 0
 var poise_left: int = 0
+var hit_weight: int = 1           # of the last blow, for its sound (ActWeight.sound)
 var _turn_t: int = 0
 var _flash: int = 0
 
@@ -128,7 +129,7 @@ func _physics_process(_delta: float) -> void:
 	_think()
 	if data.touch and st not in ["dead", "down", "stun", "fly", "dizzy", "sleep"] and hurt.on:
 		var side := signi(roundi(target_feet().x - position.x))
-		ActBox.strike(hurt.team, hurt.rect(), {"name": "touch", "damage": data.damage, "dir": side if side != 0 else facing, "kind": "touch", "from": self, "strength": 1, "freeze": 2}, {})
+		ActBox.strike(hurt.team, hurt.rect(), {"name": "touch", "damage": data.damage, "dir": side if side != 0 else facing, "kind": "touch", "from": self, "weight": ActWeight.LIGHT}, {})
 	if position.y - size.y > ActWorld.bottom() + 40:
 		died.emit(self)
 		queue_free()
@@ -291,6 +292,7 @@ func take(hit: Dictionary) -> String:
 		was_hit.emit(0, "block")
 		return "block"
 	var damage: int = hit.get("damage", 1)
+	hit_weight = ActWeight.of(hit.get("weight", hit.get("strength", ActWeight.LIGHT)))
 	hp -= damage
 	_flash = 5
 	was_hit.emit(damage, "hit")

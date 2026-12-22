@@ -54,7 +54,8 @@ Sizes in px of a small picture: 320 x 180, whole-number scaling.
 ActPixelView (Node)       makes a sharp small picture inside the window; `world` is where the game puts its nodes
 ActStep                   whole-step freeze for everyone: ActStep.freeze(steps), ActStep.running() -> bool. Actors skip their step while frozen
 ActHero (CharacterBody2D) movement from an ActFeel resource: run, variable jump, coyote, buffer, corner help, dash, dash jump, air dash, wall slide, wall kick, double jump, ledge, ladder; each can be switched off. States with a cancel table. signals for sound
-ActAttack / ActBox        attacks as data (startup, active, recovery, box, damage, knock, launch, freeze, shake, cancel); hit boxes and hurt boxes; one hit per attack and target; steps without being hurt again
+ActWeight                 how heavy a blow is: "light", "mid", "heavy", "finisher". The one table for freeze (crowd, duel, shot), shake, knock, stun, spark and sound
+ActAttack / ActBox        attacks as data (startup, active, recovery, box, weight, damage, launch, cancel; damage only takes health); hit boxes and hurt boxes; one hit per attack and target; steps without being hurt again
 ActJuice                  shake with trauma, white flash, sparks, damage numbers, camera kick; a setting for less motion
 ActShots                  pool of bullets with a limit on the screen, patterns (aimed, fan, ring, arc)
 ActFoe                    foe as warn -> attack -> recover from data; never attacks from outside the picture

@@ -1,8 +1,9 @@
 class_name ActAttack
 extends Resource
 ## One attack as data. Steps: startup (nothing hits yet), active (the box hits), recovery (open to an answer).
-##   ActAttack.from({"name": "slash_1", "clip": "sword_1", "startup": 3, "active": 4, "recovery": 9, "box": Rect2i(4, -24, 28, 20), "damage": 2,
+##   ActAttack.from({"name": "slash_1", "clip": "sword_1", "startup": 3, "active": 4, "recovery": 9, "box": Rect2i(4, -24, 28, 20), "weight": "mid", "damage": 2,
 ##       "cancel": {"next": 8}, "cancel_hit": {"dash": 5, "jump": 5}})
+## Weight: "light", "mid", "heavy", "finisher". It decides how long the world stops, shake, knock, spark and sound (ActWeight). Damage only takes health.
 ## Cancel table: action -> step of this attack from which that action may break in. `cancel_hit` counts only after a hit.
 ## Actions: "next" (the next one of the chain), "up", "jump", "dash" (also roll and back dash), "shoot", "parry", or the name of an attack.
 
@@ -13,14 +14,14 @@ extends Resource
 @export var recovery: int = 10
 @export var box: Rect2i = Rect2i(4, -24, 24, 20)   # seen from the feet, facing right
 @export var boxes: Array = []                      # Rect2i for a swing in parts: spread over the active steps
+@export var weight: int = 0                        # 1 light, 2 mid, 3 heavy, 4 finisher; 0: nobody said it, felt as mid and told by problems()
 @export var damage: int = 1
 @export var hits: int = 1                          # how often it hits the same target while active
-@export var knock: float = 1.5                     # px per step away
+@export var knock: float = -1.0                    # px per step away, -1: by the weight
 @export var launch: float = 0.0                    # px per step up; above 0 lifts the target off its feet
-@export var stun: int = 14                         # steps the target is helpless
-@export var freeze: int = -1                       # steps everyone stops, -1: by the damage, 2 to 8
-@export var shake: float = 0.0                     # more shake than the damage gives, 0..1
-@export var strength: int = 0                      # 1..4 for spark and sound, 0: by the damage
+@export var stun: int = -1                         # steps the target is helpless, -1: by the weight
+@export var freeze: int = -1                       # steps everyone stops, -1: by the weight
+@export var shake: float = 0.0                     # more shake than the weight gives, 0..1
 @export var lunge: float = 0.0                     # px per step forward until the active steps end
 @export var hop: float = 0.0                       # px per step up at the first active step, in the air
 @export var hang: bool = false                     # falls slowly during it, in the air
@@ -37,7 +38,9 @@ extends Resource
 static func from(data: Dictionary) -> ActAttack:
 	var a := ActAttack.new()
 	for key: String in data:
-		if key in a:
+		if key == "weight" or key == "strength":       # the old word
+			a.weight = ActWeight.of(data[key])
+		elif key in a:
 			a.set(key, data[key])
 		else:
 			push_error("ActAttack %s: nobody knows '%s'" % [data.get("name", "?"), key])
@@ -79,16 +82,11 @@ func phase_at(step: int) -> Dictionary:
 	return {"phase": "recovery", "t": clampf(float(step - startup - active + 1) / maxi(recovery, 1), 0.0, 1.0)}
 
 
-## 1 light .. 4 heavy.
-static func strength_of(harm: int) -> int:
-	return clampi(1 + harm / 2, 1, 4)
-
-
 ## What the target gets. `from` is the attacker.
 func hit(attacker: Node, facing: int) -> Dictionary:
-	var s := strength if strength > 0 else strength_of(damage)
-	return {"name": name, "damage": damage, "knock": knock * facing, "launch": launch, "stun": stun, "freeze": freeze if freeze >= 0 else 2 * s,
-		"shake": shake, "strength": s, "from": attacker, "dir": facing, "kind": "blow", "pierces_guard": pierces_guard}
+	var w := weight if weight > 0 else ActWeight.MID
+	return {"name": name, "damage": damage, "knock": (knock if knock >= 0.0 else ActWeight.KNOCK[w]) * facing, "launch": launch, "stun": stun if stun >= 0 else ActWeight.STUN[w],
+		"freeze": freeze if freeze >= 0 else ActWeight.freeze(w), "shake": shake, "weight": w, "from": attacker, "dir": facing, "kind": "blow", "pierces_guard": pierces_guard}
 
 
 func problems() -> Array[String]:
@@ -97,6 +95,8 @@ func problems() -> Array[String]:
 		out.append("%s: needs at least 1 step of startup and of active" % name)
 	if not box.has_area() and boxes.is_empty() and not land_box.has_area():
 		out.append("%s: has no hit box" % name)
+	if weight == 0:
+		out.append("%s: names no weight (light, mid, heavy, finisher)" % name)
 	for table: Dictionary in [cancel, cancel_hit]:
 		for action: String in table:
 			if int(table[action]) < 0 or int(table[action]) > length():

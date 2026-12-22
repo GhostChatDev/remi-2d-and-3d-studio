@@ -182,7 +182,7 @@ func _wire(n: Node) -> void:
 		if answer == "block":
 			SndBox.play("block", foe.position)
 		elif answer == "hit":
-			SndBox.play("hit_heavy" if hit.damage >= 14 else ("hit_mid" if hit.damage >= 6 else "hit_light"), foe.position)
+			SndBox.play(ActWeight.sound(foe.hit_weight), foe.position)
 		return answer
 	foe.warned.connect(func(_t: String) -> void: SndBox.play("warn", foe.position))
 	foe.attacked.connect(func(t: String) -> void: SndBox.play("throw" if t in ["lob", "fan", "aimed", "rain"] else "whoosh", foe.position))

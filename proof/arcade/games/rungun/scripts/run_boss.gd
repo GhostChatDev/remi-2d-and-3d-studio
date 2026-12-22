@@ -163,7 +163,7 @@ func _choose() -> String:
 
 
 func strike(r: Rect2, kind: String = "blow") -> void:
-	ActBox.strike(ActBox.FOE, Rect2i(r), {"damage": 1, "dir": 1 if target_feet().x > r.get_center().x else -1, "from": self, "kind": kind, "freeze": 4, "strength": 2}, _done)
+	ActBox.strike(ActBox.FOE, Rect2i(r), {"damage": 1, "dir": 1 if target_feet().x > r.get_center().x else -1, "from": self, "kind": kind, "weight": "mid"}, _done)
 
 
 func shoot(from: Vector2, v: Vector2, art: String = "orb", more: Dictionary = {}) -> void:

@@ -55,7 +55,7 @@ static func _feel() -> ActFeel:
 	f.hurt_knock = Vector2(1.2, 2.6)
 	f.safe_steps = 130
 	f.corner = 4
-	var cut := {"clip": "jab_r", "startup": 3, "active": 4, "recovery": 8, "box": Rect2i(0, -30, 28, 28), "damage": 4, "knock": 1.6, "launch": 2.0, "lunge": 0.9, "cancel": {"jump": 6, "next": 8, "shoot": 11}}
+	var cut := {"clip": "jab_r", "startup": 3, "active": 4, "recovery": 8, "box": Rect2i(0, -30, 28, 28), "weight": "heavy", "stun": 14, "damage": 4, "knock": 1.6, "launch": 2.0, "lunge": 0.9, "cancel": {"jump": 6, "next": 8, "shoot": 11}}
 	f.add([cut.merged({"name": "knife"}), cut.merged({"name": "knife_2"})])
 	f.chain = ["knife", "knife_2"]
 	return f

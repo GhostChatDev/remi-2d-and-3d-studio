@@ -166,7 +166,7 @@ Write the timing as **ticks per frame** (60 ticks = 1 second), one row per anima
 | Death, 6 frames | 6 - 6 - 4 - 4 - 8 - hold |
 
 - Hold the **anticipation** and the **impact**; rush everything in between.
-- Hit-stop (freezing both fighters on impact, 04 section 3) is added by code on top of these numbers, not drawn as extra frames.
+- Hit-stop (freezing both fighters on impact, table in 36 §3) is added by code on top of these numbers, not drawn as extra frames.
 - If an animation feels slow, cut ticks from recovery first, never from anticipation (that is the tell) or the impact hold (that is the punch).
 
 ---

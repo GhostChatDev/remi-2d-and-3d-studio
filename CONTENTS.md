@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 151,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 152,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -40,12 +40,12 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 01 §10 | lines 173-175 | 19 tokens | 10. Must not
 01 §11 | lines 176-177 | 20 tokens | 11. Later
 
-02 = 02-GENRES.md | whole file 16858 tokens | 2D genre cookbook
+02 = 02-GENRES.md | whole file 16871 tokens | 2D genre cookbook
 02 genre 1 | lines 13-25 | 375 tokens | 1. Precision platformer
 02 genre 2 | lines 26-39 | 418 tokens | 2. Metroidvania
 02 genre 3 | lines 40-53 | 423 tokens | 3. Action roguelite
 02 genre 4 | lines 54-68 | 389 tokens | 4. Run-and-gun
-02 genre 5 | lines 69-82 | 446 tokens | 5. Beat-'em-up
+02 genre 5 | lines 69-82 | 454 tokens | 5. Beat-'em-up
 02 genre 6 | lines 83-94 | 308 tokens | 6. Shoot-'em-up (shmup)
 02 genre 7 | lines 95-106 | 326 tokens | 7. Endless runner / auto-runner
 02 genre 8 | lines 107-119 | 437 tokens | 8. Kart or combat racing (2D: top-down or side view)
@@ -55,7 +55,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 02 genre 12 | lines 157-168 | 318 tokens | 12. Tower defense
 02 genre 13 | lines 169-180 | 345 tokens | 13. Farming / life sim
 02 genre 14 | lines 181-192 | 324 tokens | 14. Deckbuilder roguelike
-02 genre 15 | lines 193-209 | 641 tokens | 15. Fighting game (2D, 1 vs 1)
+02 genre 15 | lines 193-209 | 646 tokens | 15. Fighting game (2D, 1 vs 1)
 02 genre 16 | lines 210-221 | 295 tokens | 16. Physics puzzle
 02 genre 17 | lines 222-233 | 347 tokens | 17. Survivors-like (bullet heaven)
 02 genre 18 | lines 234-245 | 528 tokens | 18. Twin-stick shooter
@@ -121,16 +121,16 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 03 part 4 | lines 520-587 | 897 tokens | Part 4. Prompt templates (all styles)
 03 part 5 | lines 588-595 | 167 tokens | Part 5. Quick checks after each art batch
 
-04 = 04-FEEL-AND-MOTION.md | whole file 4416 tokens | Game feel and motion
+04 = 04-FEEL-AND-MOTION.md | whole file 4437 tokens | Game feel and motion
 04 §1 | lines 18-54 | 478 tokens | 1. Movement (running)
 04 §2 | lines 55-95 | 607 tokens | 2. Jumping
-04 §3 | lines 96-139 | 729 tokens | 3. Combat
-04 §4 | lines 140-165 | 467 tokens | 4. Camera
-04 §5 | lines 166-186 | 294 tokens | 5. Juice
-04 §6 | lines 187-221 | 635 tokens | 6. The 12 animation principles, for sprites
-04 §7 | lines 222-234 | 373 tokens | 7. Input feel
-04 §8 | lines 235-251 | 238 tokens | 8. FEEL.json (the budget file)
-04 §9 | lines 252-270 | 310 tokens | 9. Tuning: from feelings to numbers
+04 §3 | lines 96-140 | 750 tokens | 3. Combat
+04 §4 | lines 141-166 | 467 tokens | 4. Camera
+04 §5 | lines 167-187 | 294 tokens | 5. Juice
+04 §6 | lines 188-222 | 635 tokens | 6. The 12 animation principles, for sprites
+04 §7 | lines 223-235 | 373 tokens | 7. Input feel
+04 §8 | lines 236-252 | 238 tokens | 8. FEEL.json (the budget file)
+04 §9 | lines 253-271 | 310 tokens | 9. Tuning: from feelings to numbers
 
 05 = 05-SOUND.md | whole file 2892 tokens | Sound
 05 §1 | lines 9-25 | 377 tokens | 1. The sound list (SFX per category)
@@ -386,7 +386,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 19 §3 | lines 65-88 | 417 tokens | 3. Sizes per style
 19 §4 | lines 89-108 | 381 tokens | 4. How many frames
 19 §5 | lines 109-132 | 556 tokens | 5. Attacks: anticipation and smears
-19 §6 | lines 133-173 | 375 tokens | 6. Frame timing tables
+19 §6 | lines 133-173 | 376 tokens | 6. Frame timing tables
 19 §7 | lines 174-199 | 301 tokens | 7. Naming files and folders
 19 §8 | lines 200-212 | 316 tokens | 8. Exporting a sprite sheet
 19 §9 | lines 213-304 | 1323 tokens | 9. Godot 4.4 setup
@@ -546,16 +546,16 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 35 - | lines 111-114 | 55 tokens | Not proven
 35 - | lines 115-126 | 198 tokens | Ready prompt (after step 6, never at the end)
 
-36 = 36-2D-ACTION-KIT.md | whole file 1302 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
+36 = 36-2D-ACTION-KIT.md | whole file 1467 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
 36 §1 | lines 7-25 | 299 tokens | 1. Four heroes to start from
-36 §2 | lines 26-31 | 83 tokens | 2. Blows
-36 §3 | lines 32-44 | 115 tokens | 3. The world stops
-36 §4 | lines 45-57 | 96 tokens | 4. Foes that warn
-36 §5 | lines 58-73 | 200 tokens | 5. Bosses as data
-36 §6 | lines 74-79 | 115 tokens | 6. Camera
-36 §7 | lines 80-83 | 64 tokens | 7. A level is text
-36 - | lines 84-87 | 63 tokens | Not proven
-36 - | lines 88-97 | 148 tokens | Ready prompt (steps 2 to 4)
+36 §2 | lines 26-33 | 165 tokens | 2. Blows
+36 §3 | lines 34-49 | 199 tokens | 3. The world stops
+36 §4 | lines 50-62 | 96 tokens | 4. Foes that warn
+36 §5 | lines 63-78 | 200 tokens | 5. Bosses as data
+36 §6 | lines 79-84 | 115 tokens | 6. Camera
+36 §7 | lines 85-88 | 64 tokens | 7. A level is text
+36 - | lines 89-92 | 63 tokens | Not proven
+36 - | lines 93-102 | 148 tokens | Ready prompt (steps 2 to 4)
 
 37 = 37-RUN-AND-GUN-AND-BLADE-ACTION.md | whole file 1505 tokens | 37. Run-and-gun and blade action: weapons, too much animation, breaking bosses, ranks
 37 part A | lines 9-51 | 576 tokens | Part A. Run-and-gun

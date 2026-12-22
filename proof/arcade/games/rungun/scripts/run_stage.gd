@@ -309,7 +309,7 @@ func _run_bridge(view: Rect2i) -> void:
 		for b: ActBox in ActBox.all.duplicate():
 			if b.taker.get_object() is RunFoe and ((b.taker.get_object() as RunFoe).st == "cower" or not (b.taker.get_object() as RunFoe).is_person()):
 				_bridge_done[b.get_instance_id()] = true
-		ActBox.strike(ActBox.NEUTRAL, r, {"damage": 3, "dir": -1, "knock": -4.0, "launch": 4.0, "kind": "blow", "pierces_guard": true, "freeze": 4, "strength": 3}, _bridge_done)
+		ActBox.strike(ActBox.NEUTRAL, r, {"damage": 3, "dir": -1, "knock": -4.0, "launch": 4.0, "kind": "blow", "pierces_guard": true, "freeze": 4, "weight": "heavy"}, _bridge_done)
 		if bridge_x < view.position.x - 60:
 			bridge = part.arms
 
