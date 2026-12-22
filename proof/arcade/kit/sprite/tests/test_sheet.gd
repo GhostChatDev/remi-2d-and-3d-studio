@@ -3,8 +3,9 @@ extends TestKit
 
 
 func run() -> void:
-	for name: String in ["runner", "guard"]:
+	for name: String in ["runner", "guard", "sworder"]:
 		_sheet(name)
+	_hold()
 	var art := SprSheet.open("res://kit/sprite/tests/runner")
 	check(art.region("run", "loop", 0.0) != art.region("run", "loop", 0.5) and art.region("run", "loop", 0.999) == art.region("run", "loop", 0.9), "t picks the frame")
 	check(art.region("ko", "stun", 1.0) == art.region("ko", "stun", 0.99), "t = 1 is the last frame, not one after it")
@@ -32,6 +33,46 @@ func run() -> void:
 		for k in i:
 			clean = clean and not packed.rects[i].grow(1).intersects(packed.rects[k])
 	check(clean, "packed cells lie inside and apart")
+
+
+## A job can put a sword in the hand; "sworder" is "runner" with one, baked by the tool.
+func _hold() -> void:
+	var tool: GDScript = load("res://kit/sprite/tools/bake.gd")
+	var job := {"body": "SprPuppet", "looks": "SprPuppet", "look": "runner", "clips": {"idle": {"loop": 1}, "slash": {"active": 1}}}
+	var held := func(more: Dictionary) -> Array:
+		var body: SprPuppet = tool.make_body(job.merged(more))
+		var pose: Callable = tool.posing(body, job.merged(more))
+		var out := []
+		for clip: String in ["idle", "slash", "idle"]:
+			pose.call(clip, job.clips[clip].keys()[0], 0.0)
+			out.append(body.joints.held.get_child(1).mesh.surface_get_material(0).albedo_color.to_html(false) if body.joints.has("held") else "")
+		body.free()
+		return out
+	check(held.call({}) == ["", "", ""], "without \"hold\" the hands stay empty")
+	check(held.call({"hold": "sword", "hold_color": "#ff0000"}) == ["ff0000", "ff0000", "ff0000"], "\"hold\" puts the sword into the hand in every clip, in the colour of the job")
+	check(held.call({"hold": {"slash": "sword"}}) == ["", "d9e6f2", ""], "or only in the clips named, and takes it away again")
+	for wrong: Dictionary in [{"body": "res://kit/sprite/tests/spr_fist.gd", "hold": "sword"}, {"body": "Nobody"}, {"hold": {"slsh": "sword"}}]:
+		var told: Variant = tool.make_body(wrong.merged(job))
+		check(told is String, "told in words: %s" % told)
+	var blade := BoxMesh.new()
+	blade.size = Vector3(0.01, 0.05, 1.0)
+	var thick: Vector3 = tool.thicken(blade, Vector3.ONE, 0.04).get_aabb().size
+	check(thick.is_equal_approx(Vector3(0.04, 0.05, 1.0)), "a blade seen on its edge is made thick enough for a pixel, nothing else grows: %s" % thick)
+	check(tool.thicken(blade, Vector3(2, 1, 1), 0.04).get_aabb().size.is_equal_approx(Vector3(0.02, 0.05, 1.0)), "also when it is scaled")
+	# In the picture: the blade is as pale as nothing on the bare figure, and it makes the cut wide.
+	var with := SprSheet.open("res://kit/sprite/tests/sworder")
+	check(_pale(with, "slash", "active") > 40 and _pale(with, "idle", "loop") == 0, "the baked sheet shows the blade in the cut and none at rest: %d and %d pale pixels" % [_pale(with, "slash", "active"), _pale(with, "idle", "loop")])
+
+
+func _pale(art: SprSheet, clip: String, phase: String) -> int:
+	var cell := Image.load_from_file("res://kit/sprite/tests/sworder.png").get_region(Rect2i(art.region(clip, phase, 0.0)))
+	var n := 0
+	for y in cell.get_height():
+		for x in cell.get_width():
+			var c := cell.get_pixel(x, y)
+			if c.a > 0.0 and c.b > 0.6 and c.s < 0.35:
+				n += 1
+	return n
 
 
 func _sheet(name: String) -> void:

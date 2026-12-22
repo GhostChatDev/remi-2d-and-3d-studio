@@ -16,6 +16,8 @@ const CLIPS: Dictionary = {
 		[0.90, 14, 60, 85, -55, 70, -35, 30, 50, 20, 0], [0.93, 14, 5, 80, 0, 80, 0, 95, 10, 5, 0]]},
 	"jab": {"startup": [[0.88, 2, 40, 110, 20, 125, 20, 25, -20, 20, 30]], "active": [[0.86, 12, 92, 4, 30, 120, 32, 40, -32, 12, -25]],
 		"recovery": [[0.88, 5, 60, 70, 40, 110, 22, 26, -18, 18, 10]]},
+	"slash": {"startup": [[0.88, -8, 40, 80, 165, 60, 10, 20, -20, 20, -20]], "active": [[0.84, 16, -20, 60, 80, 6, 40, 45, -34, 10, 25], [0.84, 20, -30, 60, 45, 4, 42, 48, -36, 10, 30]],
+		"recovery": [[0.88, 8, 20, 80, 30, 50, 26, 32, -20, 16, 15]]},
 	"kick": {"startup": [[0.90, -6, 30, 95, 50, 100, 70, 110, -6, 8, 0]], "active": [[0.92, -24, 10, 60, 40, 90, 112, 4, -12, 4, -20]],
 		"recovery": [[0.90, -4, 30, 90, 50, 100, 50, 80, -10, 12, 0]]},
 	"ko": {"stun": [[0.80, -30, 80, 30, 95, 20, 30, 40, 10, 50, 0], [0.18, -88, 130, 20, 150, 10, 25, 20, 8, 10, 0]]},
@@ -78,6 +80,18 @@ func snap(clip: String, phase: String, t: float) -> void:
 			var down := up - deg_to_rad(v[7 + k * 2])
 			lowest = minf(lowest, -THIGH * cos(up) - SHIN * cos(down))
 		joints.hips.position.y = 0.025 - lowest
+
+
+## The same call as RigBody3.hold: "sword" or "" in the right hand.
+func hold(kind: String, color: Color = Color("#d9e6f2")) -> void:
+	if joints.has("held"):
+		joints.held.free()
+		joints.erase("held")
+	if kind == "":
+		return
+	var held := _joint(joints.elbow_r, "held", Vector3(0, -0.30, 0))
+	_part(held, Vector3(0, 0, -0.10), Vector3(0.05, 0.09, 0.03), Color("#c8963c"))
+	_part(held, Vector3(0, 0, -0.52), Vector3(0.03, 0.05, 0.42), color)
 
 
 func _joint(parent: Node3D, id: String, at: Vector3) -> Node3D:
