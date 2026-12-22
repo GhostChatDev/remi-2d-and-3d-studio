@@ -1,0 +1,104 @@
+class_name ActAttack
+extends Resource
+## One attack as data. Steps: startup (nothing hits yet), active (the box hits), recovery (open to an answer).
+##   ActAttack.from({"name": "slash_1", "clip": "sword_1", "startup": 3, "active": 4, "recovery": 9, "box": Rect2i(4, -24, 28, 20), "damage": 2,
+##       "cancel": {"next": 8}, "cancel_hit": {"dash": 5, "jump": 5}})
+## Cancel table: action -> step of this attack from which that action may break in. `cancel_hit` counts only after a hit.
+## Actions: "next" (the next one of the chain), "up", "jump", "dash" (also roll and back dash), "shoot", "parry", or the name of an attack.
+
+@export var name: String = ""
+@export var clip: String = "sword_1"
+@export var startup: int = 4
+@export var active: int = 3
+@export var recovery: int = 10
+@export var box: Rect2i = Rect2i(4, -24, 24, 20)   # seen from the feet, facing right
+@export var boxes: Array = []                      # Rect2i for a swing in parts: spread over the active steps
+@export var damage: int = 1
+@export var hits: int = 1                          # how often it hits the same target while active
+@export var knock: float = 1.5                     # px per step away
+@export var launch: float = 0.0                    # px per step up; above 0 lifts the target off its feet
+@export var stun: int = 14                         # steps the target is helpless
+@export var freeze: int = -1                       # steps everyone stops, -1: by the damage, 2 to 8
+@export var shake: float = 0.0                     # more shake than the damage gives, 0..1
+@export var strength: int = 0                      # 1..4 for spark and sound, 0: by the damage
+@export var lunge: float = 0.0                     # px per step forward until the active steps end
+@export var hop: float = 0.0                       # px per step up at the first active step, in the air
+@export var hang: bool = false                     # falls slowly during it, in the air
+@export var bounce: float = 0.0                    # px per step up after a hit from above
+@export var slam: float = 0.0                      # px per step straight down until the floor
+@export var land_box: Rect2i = Rect2i()            # hits when a slam lands
+@export var breaks: bool = true                    # breaks weak walls
+@export var cuts_shots: bool = false               # wipes out shots it touches
+@export var pierces_guard: bool = false
+@export var cancel: Dictionary = {}
+@export var cancel_hit: Dictionary = {}
+
+
+static func from(data: Dictionary) -> ActAttack:
+	var a := ActAttack.new()
+	for key: String in data:
+		if key in a:
+			a.set(key, data[key])
+		else:
+			push_error("ActAttack %s: nobody knows '%s'" % [data.get("name", "?"), key])
+	return a
+
+
+func length() -> int:
+	return startup + active + recovery
+
+
+## Step counts from 0.
+func is_active(step: int) -> bool:
+	return step >= startup and step < startup + active
+
+
+func allows(action: String, step: int, connected: bool) -> bool:
+	if step >= length():
+		return true
+	return (cancel.has(action) and step >= int(cancel[action])) or (connected and cancel_hit.has(action) and step >= int(cancel_hit[action]))
+
+
+## The hit box in the world at this step; no size while nothing hits.
+func box_at(step: int, feet: Vector2, facing: int) -> Rect2i:
+	if not is_active(step):
+		return Rect2i()
+	return turned(boxes[(step - startup) * boxes.size() / active] if not boxes.is_empty() else box, feet, facing)
+
+
+static func turned(b: Rect2i, feet: Vector2, facing: int) -> Rect2i:
+	return Rect2i(int(feet.x) + (b.position.x if facing > 0 else -b.end.x), int(feet.y) + b.position.y, b.size.x, b.size.y)
+
+
+## Startup, active or recovery with t 0..1 in it, for the picture.
+func phase_at(step: int) -> Dictionary:
+	if step < startup:
+		return {"phase": "startup", "t": float(step + 1) / startup}
+	if step < startup + active:
+		return {"phase": "active", "t": float(step - startup + 1) / active}
+	return {"phase": "recovery", "t": clampf(float(step - startup - active + 1) / maxi(recovery, 1), 0.0, 1.0)}
+
+
+## 1 light .. 4 heavy.
+static func strength_of(harm: int) -> int:
+	return clampi(1 + harm / 2, 1, 4)
+
+
+## What the target gets. `from` is the attacker.
+func hit(attacker: Node, facing: int) -> Dictionary:
+	var s := strength if strength > 0 else strength_of(damage)
+	return {"name": name, "damage": damage, "knock": knock * facing, "launch": launch, "stun": stun, "freeze": freeze if freeze >= 0 else 2 * s,
+		"shake": shake, "strength": s, "from": attacker, "dir": facing, "kind": "blow", "pierces_guard": pierces_guard}
+
+
+func problems() -> Array[String]:
+	var out: Array[String] = []
+	if startup < 1 or active < 1 or recovery < 0:
+		out.append("%s: needs at least 1 step of startup and of active" % name)
+	if not box.has_area() and boxes.is_empty() and not land_box.has_area():
+		out.append("%s: has no hit box" % name)
+	for table: Dictionary in [cancel, cancel_hit]:
+		for action: String in table:
+			if int(table[action]) < 0 or int(table[action]) > length():
+				out.append("%s: cancel into %s at step %s is outside of its %d steps" % [name, action, table[action], length()])
+	return out
