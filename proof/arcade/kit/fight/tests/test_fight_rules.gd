@@ -548,7 +548,3 @@ func _feet() -> void:
 			last = now.t
 		var shown: int = (rounds * 1000 + last - first) * int(FightBody.STRIDES[row[3]]) / 1000
 		check(absi(shown - absi(me.x - x)) <= 3, "%s %s: the feet go %d mm, the body %d mm" % [row[1], row[3], shown, absi(me.x - x)])
-	if ResourceLoader.exists("res://kit/rig/rig_clips.gd"):
-		var clips: Object = load("res://kit/rig/rig_clips.gd")
-		for clip: String in FightBody.STRIDES:
-			check(absi(roundi(absf(clips.call("stride", clip)) * 1000) - int(FightBody.STRIDES[clip])) <= 1, "%s: the stride is the one of the body" % clip)

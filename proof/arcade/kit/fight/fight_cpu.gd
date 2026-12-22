@@ -352,6 +352,10 @@ func _answer_habit(sim: FightSim, me: FightBody, guarded: FightMove, gap: int) -
 	var trap: Array = FightChoice.meet(sim, me, again, gap, maxi(0, -guarded.adv_block), _foe_data.walk_f)
 	if not trap.is_empty():
 		_ready_to(trap[0], me.dur - me.t + trap[1])
+	elif _stuck > 2 and _chance(SMART[level] / 2):
+		back = FightChoice.reversal(sim, me, gap)
+		if back != null:
+			_ready_to(back, me.dur - me.t)
 
 
 ## Against a habit: be faster, be somewhere else, or wait for it with the right guard. Empty = nothing special to do now.
@@ -378,6 +382,8 @@ func _outwit(sim: FightSim, me: FightBody, saw: PackedInt32Array) -> Array:
 		return [_stance_for(m, sim.rules.depth), 0]
 	if m.shot_speed > 0 and gap > 900:
 		return _through_shots(me, m, saw)
+	if saw[SHOT] < 9999 or now != null and now.shot_speed > 0 and saw[T] <= now.startup:   # whatever it expects, that is on its way
+		return [1, 0]
 	if m.armor_hits > 0:   # it would only run into the armour
 		time = 0
 	var first: FightMove = FightChoice.punish(sim, me, time - 2, gap, false, 150, m.low_body)
@@ -415,6 +421,7 @@ func _through_shots(me: FightBody, m: FightMove, saw: PackedInt32Array) -> Array
 		if _chance(SMART[level]):
 			_plan = [[9, 0, 9], [5, 0, 4]]
 			_hard = true
+			_wait = 0   # and comes down with a kick
 			return _press()
 	if before + way / (m.shot_speed + 56) > 26:
 		_plan = [[6, 0, 2], [5, 0, 2], [6, 0, 2], [5, 0, 1]]

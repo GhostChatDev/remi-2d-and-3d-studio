@@ -8,8 +8,10 @@ const LOOPS: Array[String] = ["idle", "guard_idle", "walk_f", "walk_b", "run", "
 const CLIPS: Array[String] = ["jab_l", "jab_r", "hook", "body_blow", "uppercut", "overhead", "elbow", "backfist", "palm", "low_kick", "front_kick", "mid_kick",
 	"high_kick", "spin_kick", "sweep", "knee", "axe_kick", "flying_kick", "air_punch", "air_kick", "throw", "projectile", "super_pose", "shoulder", "slide",
 	"dash", "backdash", "side_step_l", "side_step_r", "roll", "jump", "land", "get_up", "sword_1", "sword_2", "sword_3", "sword_air", "sword_up", "shoot",
-	"shoot_up", "throw_item", "use"]
-const STUNS: Array[String] = ["hit_high", "hit_mid", "hit_low", "hit_air", "launched", "knockdown", "wall_splat", "thrown", "ko"]
+	"shoot_up", "throw_item", "use", "crouch_punch", "crouch_kick", "crouch_upper"]
+## The clips of a body that stays down: what is out of reach of high attacks must look like it.
+const LOW_CLIPS: Array[String] = ["crouch_punch", "crouch_kick", "crouch_upper", "sweep", "slide"]
+const STUNS: Array[String] = ["hit_high", "hit_mid", "hit_low", "hit_crouch", "hit_air", "launched", "knockdown", "wall_splat", "thrown", "ko"]
 const K := FightMove.Kind
 const L := FightMove.Level
 const E := FightMove.Effect
@@ -49,6 +51,8 @@ static func _keys(c: FightData, m: FightMove, out: Array[String]) -> void:
 			out.append("%s: %s \"%s\" is not known" % [m.id, pair[0], d[pair[0]]])
 	if not CLIPS.has(m.clip):
 		out.append("%s: there is no attack clip \"%s\"" % [m.id, m.clip])
+	elif m.low_body and not LOW_CLIPS.has(m.clip):
+		out.append("%s: it is done crouching, but \"%s\" shows a standing body" % [m.id, m.clip])
 	if String(d.get("from", "")) != "string" and m.buttons == 0:
 		out.append("%s: the command \"%s\" cannot be read" % [m.id, m.cmd])
 	for word in String(d.get("from", "")).split(",", false):

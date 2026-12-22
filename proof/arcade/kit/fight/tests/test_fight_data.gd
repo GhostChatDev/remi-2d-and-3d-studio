@@ -15,6 +15,7 @@ func run() -> void:
 	_finds("too good", "jab", {"adv": [8, 3]})
 	_finds("launcher must be punishable", "crane", {"adv": [0, -5]})
 	_finds("no attack clip", "jab", {"clip": "sleep"})
+	_finds("shows a standing body", "crouch_jab", {"clip": "jab_l"})
 	_finds("endless loop", "jab", {"adv": [11, 1]})
 	_finds("endless loop", "cross", {"next": [{"cmd": "LP", "to": "cross", "at": 15}]})
 	_finds("does not exist", "jab", {"next": [{"cmd": "RP", "to": "nothing"}]})

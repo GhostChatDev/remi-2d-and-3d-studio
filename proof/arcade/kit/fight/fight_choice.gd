@@ -52,6 +52,16 @@ static func punish(sim: FightSim, me: FightBody, steps: int, gap: int, ready: bo
 	return best
 
 
+## A move that nothing can hit until it hits itself: the way out from under quick blows without a gap.
+static func reversal(sim: FightSim, me: FightBody, gap: int) -> FightMove:
+	var best: FightMove = null
+	for m in me.data.moves:
+		if m.buttons != 0 and m.from & FightMove.From.STAND and m.safe_from <= 1 and m.safe_to >= m.startup and m.meter_cost <= me.meter and m.reach(sim.rules.hurt_radius) >= gap + 60 and loaded(sim, me, m):
+			if best == null or m.damage > best.damage:
+				best = m
+	return best
+
+
 ## A move to lay in the way of someone who walks in to do `habit` from its full range: [move, steps to wait], or empty.
 ## `free`: steps until the other one can walk.
 static func meet(sim: FightSim, me: FightBody, habit: FightMove, gap: int, free: int, walk: int) -> Array:

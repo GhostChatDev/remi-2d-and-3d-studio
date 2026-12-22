@@ -177,17 +177,19 @@ func view() -> Dictionary:
 		State.SIDE:
 			return _whole("side_step_l" if (side_dir < 0) == looks_right else "side_step_r")
 		State.ROLL:
-			return _whole("roll")
+			return _whole("roll", 45, 74)
 		State.PREJUMP:
-			return _phase("jump", "startup", t, dur)
+			return _phase("jump", "startup", t, dur * 2)
 		State.AIR:
+			if t < 4:   # the first half of the clip bends the knees, the second leaves the floor
+				return _phase("jump", "startup", 4 + t, 8)
 			return _phase("jump", "active", clampi(600 - vy * 5, 0, 1000), 1000) if vy > -40 else _loop("fall", 30)
 		State.LAND:
 			return _phase("land", "recovery", t, dur)
 		State.GETUP:
-			return _whole("get_up")
+			return _whole("get_up", 60, 85)
 		State.HIT:
-			return _phase(["hit_high", "hit_mid", "hit_low"][hit_level], "stun", t, dur)
+			return _phase("hit_crouch" if low else ["hit_high", "hit_mid", "hit_low"][hit_level], "stun", t, dur)
 		State.LAUNCHED:
 			if vy > 20:
 				return _phase("launched", "stun", clampi(1000 - vy * 7, 0, 1000), 1000)
@@ -230,11 +232,11 @@ func _walk(clip: String, speed: int) -> Dictionary:
 	return _phase(clip, "loop", t * speed % int(STRIDES[clip]), STRIDES[clip])
 
 
-## A clip with three phases spread over the whole state: a quarter, a half, a quarter.
-func _whole(clip: String) -> Dictionary:
-	var at: int = t * 4
-	if at < dur:
-		return _phase(clip, "startup", at, dur)
-	if at < dur * 3:
-		return _phase(clip, "active", at - dur, dur * 2)
-	return _phase(clip, "recovery", at - dur * 3, dur)
+## A clip with three phases spread over the whole state. The percent of the time when the second and the third begin.
+func _whole(clip: String, second: int = 25, third: int = 75) -> Dictionary:
+	var at: int = t * 100
+	if at < dur * second:
+		return _phase(clip, "startup", at, dur * second)
+	if at < dur * third:
+		return _phase(clip, "active", at - dur * second, dur * (third - second))
+	return _phase(clip, "recovery", at - dur * third, dur * (100 - third))
