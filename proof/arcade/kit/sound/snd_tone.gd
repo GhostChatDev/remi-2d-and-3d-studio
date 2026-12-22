@@ -12,7 +12,7 @@ const MODES: Dictionary = {
 	"pipe": [[1.0, 1.0, 1.0], [1.003, 0.45, 1.0], [2.0, 0.62, 1.0], [2.995, 0.3, 1.0], [4.0, 0.34, 1.0], [6.0, 0.12, 1.0], [8.0, 0.1, 1.0]],
 }
 const LESS: Dictionary = {"wire": 1.0, "bell": 0.4, "pipe": 0.5, "modes": 0.6}     # many tones at once are louder than one wave
-const PICK: float = 0.18         # where on the wire it is plucked; nearer to the end is thinner
+const PICK: float = 0.24         # where on the wire it is plucked, 0..0.5; nearer to the end is thinner
 
 
 static func voice(out: PackedFloat32Array, rate: int, given: Dictionary, wrap: bool = false) -> void:
@@ -62,7 +62,8 @@ static func _modes(v: Dictionary, rate: int, count: int, modes: Array) -> Packed
 	return part
 
 
-## A burst of noise runs round and round a line as long as one turn of the wave and loses its edge on the way: a plucked string.
+## The bend of a plucked string, with a little noise of the finger, runs round and round a line as long as one turn of the wave and
+## loses its edge on the way.
 static func _wire(v: Dictionary, rate: int, count: int) -> PackedFloat32Array:
 	var turn: float = rate / v.f0 - 0.5            # the softening costs half a sample
 	var n := maxi(int(turn - 0.1), 2)
@@ -74,12 +75,11 @@ static func _wire(v: Dictionary, rate: int, count: int) -> PackedFloat32Array:
 	rng.seed = v.seed
 	var soft := 0.0
 	var bright: float = v.get("bright", 0.6)
-	for i in n:
-		soft += (rng.randf_range(-1.0, 1.0) - soft) * bright
-		line[i] = soft
-	var pluck := line.duplicate()
-	for i in n:
-		line[i] = pluck[i] - pluck[(i + maxi(int(n * PICK), 1)) % n]
+	for turn_ in 2:                               # the second time round the start is as soft as the end
+		for i in n:
+			var pulled := 1.0 - PICK if i < n * PICK else -PICK
+			soft += (pulled + rng.randf_range(-0.3, 0.3) * bright - soft) * bright
+			line[i] = soft
 	var keep := minf(exp(-float(v.decay) / v.f0) / cos(PI * v.f0 / rate), 0.9999)     # the softening takes from the note too; that is given back
 	var part: PackedFloat32Array = []
 	part.resize(count)
