@@ -142,7 +142,7 @@ static func _goods(on: CanvasItem, s: Dictionary, clock: int) -> void:
 	on.draw_rect(Rect2(at.x - 7, at.y - 9, 14, 8), Color("#5a2444"))
 	if s.has("item") and not s.get("done", false):
 		CasProps.icon(on, s.item.id, (at + Vector2(0, -23 + sin(clock * 0.07 + at.x) * 1.5)).round(), CasArms.colour(s.item.id))
-		SprFont.draw(on, str(s.price), at + Vector2(1, -8), Color("#ffd860"), {"align": 0.5, "small": true})
+		SprFont.draw(on, str(s.price) if s.price > 0 else "FREE", at + Vector2(1, -8), Color("#ffd860"), {"align": 0.5, "small": true})
 
 
 static func _altar(on: CanvasItem, at: Vector2, done: bool, clock: int) -> void:

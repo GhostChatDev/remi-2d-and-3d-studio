@@ -24,6 +24,7 @@ var hero: CasHero
 var map: ActMap
 var shots: ActShots
 var camera: ActCamera
+var _cam_x: float = 0.0
 var actors: Node2D
 var hand: CasThrow
 var boss: ActBoss = null
@@ -217,6 +218,7 @@ func _physics_process(_delta: float) -> void:
 		_touch_things()
 		_wake()
 		_leave()
+		_both_in_sight()
 	_light()
 	_front.queue_redraw()
 
@@ -276,6 +278,23 @@ func _leave() -> void:
 		return
 	over = true
 	exit.emit(side, clampi(int(hero.position.y - 1) / 192, 0, room.size.y - 1))
+
+
+## While a lord is awake the picture keeps him and the hero both inside, as far as that goes.
+func _both_in_sight() -> void:
+	var awake := is_instance_valid(boss) and boss.st not in ["sleep", "dead"]
+	if not awake and not camera.lock.has_area():
+		return
+	if not camera.lock.has_area():
+		_cam_x = camera.corner.x
+	var goal := hero.position.x - 160.0
+	if awake:
+		goal = clampf((hero.position.x + boss.position.x) * 0.5 - 160.0, hero.position.x - 256.0, hero.position.x - 64.0)
+	goal = clampf(goal, 0.0, room.size.x * 320.0 - 320.0)
+	_cam_x = move_toward(_cam_x, goal, 3.0)
+	camera.lock = Rect2i(roundi(_cam_x), 0, 320, room.size.y * 192)
+	if not awake and is_equal_approx(_cam_x, goal):
+		camera.lock = Rect2i()
 
 
 func _light() -> void:

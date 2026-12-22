@@ -2,7 +2,9 @@ class_name CasWords
 extends RefCounted
 ## Everything that is said and written, in one place.
 
-const HELP: String = "Arrows or WASD move     Z jump   X strike   C step back or roll\nV throw or second arm     F and G skills     Q flask     M map\nUP at a chair, mirror, desk or chest uses it.\nDOWN and X in the air: come down on them. It bounces.\nHit back at once: lost health (orange) returns.\nFrom behind every blow does more.\nController: A jump, X strike, B step, Y throw, LB RB skills."
+const KEYS: Array = [["", "KEYBOARD", "CONTROLLER"], ["Move", "Arrows, WASD", "Stick, cross"], ["Jump", "Z, Space", "A"], ["Strike", "X", "X"], ["Throw / second arm", "V", "Y"], ["Step back / roll", "C", "B"],
+	["Skills", "F and G", "RB and LB"], ["Drink a flask", "Q", "Right stick in"], ["Use what is here", "Up", "Up"], ["Map", "M", "Back"], ["Pause", "Escape", "Start"]]
+const HELP: String = "Hit back at once and the orange part of your candle returns. From behind every blow does more.\n\nIn the air DOWN and strike falls on their heads. A hit bounces you up again.\n\nDOWN and jump drops through planks. Crouch to cut what crawls.\n\nWalls with cracks break. Candles give wax for what you throw."
 const INTRO: Array[String] = [
 	"|Lowcandle House has a hundred windows and no guests who ever left.",
 	"|This evening it lit all its candles and asked for Ilse Sable. She went in to be polite.",

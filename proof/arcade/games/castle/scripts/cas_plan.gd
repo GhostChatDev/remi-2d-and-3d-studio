@@ -201,9 +201,15 @@ func _fill(pool: Dictionary, more: float) -> void:
 		for cell in r.find("T"):
 			loot[id].append(CasAffix.roll(_dice, pool.arms if _dice.randf() < 0.55 else pool.thrown, floor_i, 1))
 		for i in r.find("S").size():
-			loot[id].append(CasAffix.roll(_dice, pool.arms if i % 2 == 0 else pool.thrown, floor_i, 1 if i == 2 else 0))
+			loot[id].append(_other(loot[id].map(func(x: Dictionary) -> String: return x.id), pool.arms if i % 2 == 0 else pool.thrown, 1 if i == 2 else 0))
 	# The first room behind the start always holds a present, so every run begins with a choice.
-	loot[order[0]] = [CasAffix.roll(_dice, pool.arms, floor_i, 0), CasAffix.roll(_dice, pool.thrown, floor_i, 0)]
+	loot[order[0]] = [_other(["blade"], pool.arms, 0), _other(["taper"], pool.thrown, 0)]
+
+
+## A thing whose kind is not in this list yet.
+func _other(there: Array, from: Array, sure: int) -> Dictionary:
+	var left := from.filter(func(x: String) -> bool: return not x in there)
+	return CasAffix.roll(_dice, left if not left.is_empty() else from, floor_i, sure)
 
 
 ## Short words that differ when the floor differs.
