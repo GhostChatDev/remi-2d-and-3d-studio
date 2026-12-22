@@ -11,6 +11,7 @@ extends Resource
 @export var size: Vector2i = Vector2i(12, 26)
 @export var crouch_height: int = 16
 @export var max_hp: int = 16
+@export var grown: float = 1.0            # times as tall as the small heroes; scaled() counts along
 @export_group("Run")
 @export var run_speed: float = 2.0
 @export var run_steps: int = 4            # from rest to full speed
@@ -91,7 +92,7 @@ func gravity() -> float:
 
 ## How much taller than the small heroes it is; never below 1. For the few px that no preset names.
 func tall() -> float:
-	return maxf(1.0, size.y / 34.0)
+	return maxf(grown, size.y / 34.0)
 
 
 ## Speed up for a jump of that height under the same pull.
@@ -141,6 +142,7 @@ func in_bodies() -> Dictionary:
 func scaled(k: float) -> ActFeel:
 	var f := duplicate(true) as ActFeel
 	f.size = Vector2i((Vector2(size) * k).round())
+	f.grown = grown * k
 	for px: String in ["crouch_height", "corner", "wall_reach"]:
 		f.set(px, roundi(int(get(px)) * k))
 	for px: String in ["run_speed", "jump_height", "air_jump_height", "fall_max", "dash_speed", "wall_slide", "kick_height", "kick_speed", "ladder_speed"]:
@@ -150,9 +152,7 @@ func scaled(k: float) -> ActFeel:
 	for key: String in attacks:
 		f.attacks[key] = (attacks[key] as ActAttack).scaled(k)
 	for shot: Dictionary in [f.gun, f.gun.get("charged", {})]:
-		for px: String in ["speed", "size"]:
-			if shot.has(px):
-				shot[px] = roundi(shot[px] * k) if px == "size" else shot[px] * k
+		ActAttack.grow(shot, ActPattern.SHOT_PX, k)
 	return f
 
 
@@ -197,11 +197,12 @@ static func _blade(f: ActFeel) -> void:
 
 
 ## For a painted picture of 1920 x 1080: 240 px tall, as fast as the small ones when you measure in body heights. Four blows
-## that grow, a launcher and a long time in the air (recipe 3 of chapter 18). Its foes need a pull of about 2.0 and a
-## fall_max of 46 (ActFoe): the numbers of the small ones let them sail away.
+## that grow, a launcher and a long time in the air (recipe 3 of chapter 18). Its foes: ActFoe.make(...).scaled(9.2); the numbers
+## of the small ones let them sail away.
 static func _painted(f: ActFeel) -> void:
 	f.max_hp = 100
 	f.size = Vector2i(104, 240)
+	f.grown = 9.2
 	f.crouch_height = 148
 	f.run_speed = 16.0
 	f.run_steps = 5

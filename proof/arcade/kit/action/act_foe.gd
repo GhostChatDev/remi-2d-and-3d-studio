@@ -3,6 +3,7 @@ extends ActBody
 ## A foe made of data: it moves by its kind, sees the hero, warns, attacks with an ActPattern, and is open while it recovers.
 ## It never begins an attack, and never fires, while the player can not see it.
 ##   var foe := ActFoe.make("walker", {"hp": 8}); world.add_child(foe); foe.place(map.spawn("w"))
+## For a bigger picture, beside a hero of ActFeel.scaled(1.5):  ActFoe.make("walker", {"hp": 8}).scaled(1.5)
 
 signal warned(type: String)
 signal attacked(type: String)
@@ -22,6 +23,9 @@ const KINDS: Dictionary = {
 	"jumper": {"brain": "hop", "size": Vector2i(16, 14), "hp": 6, "sight": 110, "sight_y": 80, "rest": 50, "colour": Color("#5fa84a"), "pattern": {"type": "leap", "warn": 20, "steps": 36, "recover": 28}},
 }
 
+## Its lengths and speeds, in px: they grow in scaled().
+const PX: Array[String] = ["size", "speed", "pull", "fall_max", "sight", "sight_y", "stay"]
+
 var kind: String = "walker"
 var data: Dictionary = REST.duplicate()
 var hp: int = 6
@@ -37,6 +41,7 @@ var steps: int = 0
 var home: Vector2 = Vector2.ZERO
 var stun_len: int = 0
 var poise_left: int = 0
+var tall: float = 1.0             # times as tall as its data was written for, see scaled()
 var hit_weight: int = 1           # of the last blow, for its sound (ActWeight.sound)
 var _turn_t: int = 0
 var _flash: int = 0
@@ -68,6 +73,25 @@ func setup(which: String, with: Dictionary) -> void:
 	poise_left = data.poise
 
 
+## The same foe for a bigger picture: everything in px grows k times, with its patterns, their shots and the foes they call.
+## Steps, health and damage stay. Call it before place(). An own pattern (ActPattern.extra) reads px() or `tall`.
+func scaled(k: float) -> ActFoe:
+	tall *= k
+	ActAttack.grow(data, PX, k)
+	for p: Variant in data.values() + (data.get("patterns", {}) as Dictionary).values():
+		if p is Dictionary and p.has("type"):
+			ActPattern.grow(p, k)
+	for part_: Dictionary in data.get("phases", []):
+		ActAttack.grow(part_, ["speed"], k)
+	size = data.size
+	return self
+
+
+## n px of a small picture, for this foe.
+func px(n: float) -> int:
+	return roundi(n * tall)
+
+
 func place(at: Vector2) -> void:
 	super(at)
 	home = position
@@ -92,11 +116,11 @@ func target() -> ActBody:
 
 
 func target_feet() -> Vector2:
-	return target().position if target() != null else position + Vector2(facing * 60, 0)
+	return target().position if target() != null else position + Vector2(facing * px(60), 0)
 
 
 func target_middle() -> Vector2:
-	return target().middle() if target() != null else middle() + Vector2(facing * 60, 0)
+	return target().middle() if target() != null else middle() + Vector2(facing * px(60), 0)
 
 
 func target_facing() -> int:
@@ -110,7 +134,7 @@ func face_target() -> void:
 
 
 func muzzle() -> Vector2:
-	return position + Vector2(facing * (size.x / 2 + 3), -roundi(size.y * 0.6))
+	return position + Vector2(facing * (size.x / 2 + px(3)), -roundi(size.y * 0.6))
 
 
 ## At least three quarters of it are inside the picture.
@@ -158,24 +182,24 @@ func _think() -> void:
 				_run_pattern()
 		"attack": _run_pattern()
 		"recover":
-			vel.x = move_toward(vel.x, 0.0, 0.3)
+			vel.x = move_toward(vel.x, 0.0, 0.3 * tall)
 			_return_home()
 			if t >= int(pattern.get("recover", 30)):
 				rest_left = data.rest
 				go("move")
 		"stun":
-			vel.x = move_toward(vel.x, 0.0, 0.12)
+			vel.x = move_toward(vel.x, 0.0, 0.12 * tall)
 			fall_and_move()
 			if t >= stun_len:
 				go("move")
 		"dizzy":
-			vel.x = move_toward(vel.x, 0.0, 0.3)
+			vel.x = move_toward(vel.x, 0.0, 0.3 * tall)
 			fall_and_move()
 			if t >= stun_len:
 				go("move")
 		"fly": _fly()
 		"down":
-			vel.x = move_toward(vel.x, 0.0, 0.3)
+			vel.x = move_toward(vel.x, 0.0, 0.3 * tall)
 			fall_and_move()
 			if t >= 26:
 				juggled = 0
@@ -216,7 +240,7 @@ func _warn(p: Dictionary) -> void:
 ## Falls (or hangs in the air when it flies) and moves by its speed.
 func fall_and_move() -> void:
 	if flies() and st not in ["dizzy", "dead"]:
-		vel.y = move_toward(vel.y, 0.0, 0.2)
+		vel.y = move_toward(vel.y, 0.0, 0.2 * tall)
 	else:
 		vel.y = minf(vel.y + pull(), data.fall_max)
 	move(vel)
@@ -228,9 +252,9 @@ func _brain() -> void:
 			var near: bool = target() != null and absf(target_feet().x - position.x) < data.sight * 1.5 and absf(target_feet().y - position.y) < data.sight_y
 			if near:
 				_turn_to(signi(roundi(target_feet().x - position.x)))
-			elif on_floor and (wall_near(facing, 2) or not ground_ahead(facing)):
+			elif on_floor and (wall_near(facing, px(2)) or not ground_ahead(facing, px(4))):
 				facing = -facing
-			vel.x = facing * float(data.speed) if on_floor and ground_ahead(facing) and not wall_near(facing) and not (near and absf(target_feet().x - position.x) < 12) else 0.0
+			vel.x = facing * float(data.speed) if on_floor and ground_ahead(facing, px(4)) and not wall_near(facing) and not (near and absf(target_feet().x - position.x) < px(12)) else 0.0
 			fall_and_move()
 		"hop":
 			if on_floor:
@@ -238,9 +262,9 @@ func _brain() -> void:
 				if t % 70 == 40:
 					if target() != null:
 						face_target()
-					if not ground_ahead(facing, 26) or wall_near(facing, 8):
+					if not ground_ahead(facing, px(26)) or wall_near(facing, px(8)):
 						facing = -facing
-					vel = Vector2(facing * 0.9, -2.6)
+					vel = Vector2(facing * 0.9, -2.6) * tall
 					on_floor = false
 			fall_and_move()
 		"hover": _return_home()
@@ -263,7 +287,7 @@ func _return_home() -> void:
 	if not flies():
 		fall_and_move()
 		return
-	var goal := home + Vector2(sin(steps / 40.0) * 24.0, sin(steps / 17.0) * 5.0)
+	var goal := home + Vector2(sin(steps / 40.0) * 24.0, sin(steps / 17.0) * 5.0) * tall
 	vel = vel.lerp(((goal - position) * 0.05).limit_length(data.speed * 2.5), 0.2)
 	if target() != null:
 		_turn_to(signi(roundi(target_feet().x - position.x)))
@@ -310,7 +334,7 @@ func take(hit: Dictionary) -> String:
 	vel.x = float(hit.get("knock", 0.0)) * float(data.weight)
 	if data.weight > 0.0 and (up > 0.0 or st == "fly"):
 		juggled += 1
-		vel.y = -maxf(up, 2.0) * float(data.weight) * pow(0.92, juggled - 1)
+		vel.y = -maxf(up, 2.0 * tall) * float(data.weight) * pow(0.92, juggled - 1)
 		on_floor = false
 		go("fly")
 		if juggled >= int(data.juggle):
@@ -326,7 +350,7 @@ func stagger(for_steps: int = 0) -> void:
 	if st == "dead":
 		return
 	stun_len = for_steps if for_steps > 0 else int(data.dizzy)
-	vel = Vector2(-facing * 1.2, 0.0)
+	vel = Vector2(-facing * 1.2 * tall, 0.0)
 	visible = true
 	hurt.on = true
 	go("dizzy")
@@ -336,7 +360,7 @@ func _die(dir: int) -> void:
 	go("dead")
 	visible = true
 	hurt.on = false
-	vel = Vector2(dir * 1.4, -2.4)
+	vel = Vector2(dir * 1.4, -2.4) * tall
 	ActJuice.burst(middle(), 12, data.colour)
 	died.emit(self)
 
@@ -360,6 +384,7 @@ func state() -> Dictionary:
 
 func draw_shape() -> void:
 	ActFoeDoll.draw(self)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw() -> void:
@@ -371,7 +396,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(r.position) - position, r.size).grow_individual(0, -2, 0, -2), Color.WHITE)
 	super()
 	if st == "warn":
-		var up := Vector2(0, -size.y - 11 - (t / 3 % 2))
+		draw_set_transform(Vector2(0, -size.y), 0.0, Vector2.ONE * tall)
+		var up := Vector2(0, -11 - (t / 3 % 2))
 		draw_rect(Rect2(up + Vector2(-2, -1), Vector2(4, 9)), Color("#2a0f1c"))
 		draw_rect(Rect2(up + Vector2(-1, 0), Vector2(2, 4)), Color("#ffe27a"))
 		draw_rect(Rect2(up + Vector2(-1, 5), Vector2(2, 2)), Color("#ffe27a"))

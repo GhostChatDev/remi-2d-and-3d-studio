@@ -281,7 +281,7 @@ func _land(down: float) -> void:
 	lock = 0
 	land_t = LAND_STEPS
 	go("stand")
-	if down > 2.5:
+	if down > 2.5 * feel.tall():
 		ActJuice.dust(position, -1.0)
 		ActJuice.dust(position, 1.0)
 	landed.emit(down)
@@ -346,7 +346,7 @@ func _dash() -> void:
 
 
 func _try_ladder() -> void:
-	if feel.ladder_speed <= 0.0 or stick.y == 0 or not can("ladder") or _aim_only() or (st == "air" and vel.y < -1.0):
+	if feel.ladder_speed <= 0.0 or stick.y == 0 or not can("ladder") or _aim_only() or (st == "air" and vel.y < -feel.tall()):
 		return
 	var b := box()
 	var slim := Rect2i(int(position.x) - 2, b.position.y, 4, b.size.y)

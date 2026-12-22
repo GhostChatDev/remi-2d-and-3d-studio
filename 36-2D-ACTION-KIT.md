@@ -31,7 +31,7 @@ One kit for side-view action: `proof/arcade/kit/action`. *Brass and Boots*, *Emb
 
 - **Another picture size:** `ActFeel.preset("blade").scaled(1.5)` is 39 px tall, for 480 x 270. Every px grows, every step stays.
 - **Painted, 1920 x 1080:** `ActFeel.preset("painted")`: four blows that grow, a launcher, a long time in the air (18, recipe 3).
-- **Foes don't grow by themselves.** Multiply their px numbers by the same factor; for the painted hero a pull of 2.0 and a fall_max of 46.
+- **Foes and bosses the same way, by the same number:** `ActFoe.make("walker", {...}).scaled(1.5)`, `ActBoss.from({...}).scaled(1.5)`. Size, speed, pull, sight, boxes, shots and the foes they call grow; steps, health and damage stay. Beside the painted hero: `scaled(9.2)`.
 
 For all: 6 steps to jump after an edge, 5 steps a jump press is kept, 12 for an attack press, 4 px of help at corners.
 
@@ -98,11 +98,13 @@ It looks 28 px ahead after you have walked 12 steps one way, 1 px per step. Room
 
 **The size of the picture is a setting of the game:** `ActPixelView.new(Vector2i(480, 270))`. The camera takes it from there, and look-ahead, feet line, shake and sparks grow with it.
 
-| Picture | For | How it moves |
-|---|---|---|
-| 320 x 180 (start value) | heroes of 24 to 32 px | whole pixels |
-| 480 x 270 | heroes of 36 to 56 px, more room to fight | whole pixels |
-| 1920 x 1080 | painted, heroes of about 240 px | camera and actors also between two pixels |
+| Picture | For | How it moves | Window to start with |
+|---|---|---|---|
+| 320 x 180 (start value) | heroes of 24 to 32 px | whole pixels | 1280 x 720 |
+| 480 x 270 | heroes of 36 to 56 px, more room to fight | whole pixels | 960 x 540 |
+| 1920 x 1080 | painted, heroes of about 240 px | camera and actors also between two pixels | 1280 x 720 |
+
+**Set the window in `project.godot` with the picture** (`display/window/size/viewport_width`, `viewport_height`). Pixels only grow by whole steps: 480 x 270 fills 960 x 540 and full screens of 1920 x 1080, but in a window of 1280 x 720 it takes 56 % and the rest is a dark frame.
 
 The rules stay on whole pixels in all three: the same buttons end at the same place.
 

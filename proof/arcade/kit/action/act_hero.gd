@@ -272,7 +272,7 @@ func _parry() -> void:
 
 func _helpless() -> void:
 	if on_floor:
-		vel.x = move_toward(vel.x, 0.0, 0.12)
+		vel.x = move_toward(vel.x, 0.0, 0.12 * feel.tall())
 	_fall()
 	move(vel)
 	if st == "hurt" and t >= feel.hurt_steps - 1:
@@ -409,7 +409,7 @@ func aim_way() -> Vector2:
 
 func muzzle() -> Vector2:
 	var hand := position - Vector2(0, roundi(size.y * 0.6))
-	var at := (hand + aim * (size.x * 0.5 + 5.0)).round()
+	var at := (hand + aim * (size.x * 0.5 + 5.0 * feel.tall())).round()
 	return hand if ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(2, 2), Vector2i(4, 4))) else at
 
 
@@ -435,7 +435,7 @@ func state() -> Dictionary:
 		"wall": s.clip = "wall_slide"
 		"ladder", "ledge", "climb_up":
 			s.clip = "climb"
-			s.t = fmod(walked / 24.0, 1.0) if st == "ladder" else (0.0 if st == "ledge" else float(t) / feel.ledge_steps)
+			s.t = fmod(walked / (24.0 * feel.tall()), 1.0) if st == "ladder" else (0.0 if st == "ledge" else float(t) / feel.ledge_steps)
 		"dash", "roll", "backdash":
 			s.merge({"clip": st, "phase": "active", "t": clampf(float(t + 1) / dash_len, 0.0, 1.0)}, true)
 		"attack":

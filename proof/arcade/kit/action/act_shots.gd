@@ -102,7 +102,7 @@ func _rect(s: Dictionary) -> Rect2i:
 
 func _physics_process(_delta: float) -> void:
 	if ActStep.running():
-		var view := ActWorld.view().grow(8)
+		var view := ActWorld.view().grow(roundi(8 * ActJuice.unit()))
 		for s in list.duplicate():
 			_step(s, view)
 		list = list.filter(func(s: Dictionary) -> bool: return s.life > 0)

@@ -33,6 +33,7 @@ func run() -> void:
 	check("36 §3" in style, "and that of style 23")
 	check(not "cheapest good way is a cut-out" in recipe and "drawn key poses" in recipe, "the hero of recipe 3 gets drawn key poses, not only a cut-out")
 	_table()
+	_windows()
 
 
 ## Chapter 36: how fast, how high and how far each preset is, in body heights.
@@ -49,6 +50,24 @@ func _table() -> void:
 		for k in said.size():
 			same = same and absf(said[k] - real[k]) < 0.051
 		check(same, "chapter 36 says of %s: %s, the kit %s" % [which, said, real])
+
+
+## The window that chapter 36 names for each picture is filled by it: no frame of darkness around the game.
+func _windows() -> void:
+	var text := part("36-2D-ACTION-KIT.md", "## 6. Camera", "\n## ")
+	var rows := 0
+	for line in text.split("\n"):
+		var found := RegEx.create_from_string("^\\| (\\d+) x (\\d+) .*\\| (\\d+) x (\\d+) \\|$").search(line)
+		if found == null:
+			continue
+		rows += 1
+		var picture := Vector2i(int(found.get_string(1)), int(found.get_string(2)))
+		var window := Vector2i(int(found.get_string(3)), int(found.get_string(4)))
+		var filled := float(mini(window.x * picture.y, window.y * picture.x)) / maxi(window.x * picture.y, window.y * picture.x) if picture.y >= ActPixelView.SMOOTH_LINES else Vector2(picture * ActPixelView.scale_for(window, picture)).x / window.x
+		check(filled == 1.0, "%s fills the window %s that the chapter names (%d %%)" % [picture, window, filled * 100])
+	check(rows == 3, "chapter 36 names a window for %d sizes of the picture" % rows)
+	var part_of: float = pow(480.0 * ActPixelView.scale_for(Vector2i(1280, 720), Vector2i(480, 270)) / 1280.0, 2)
+	check("%d %%" % roundi(part_of * 100) in text, "and says that 480 x 270 takes only %d %% of 1280 x 720" % roundi(part_of * 100))
 
 
 static func part(file: String, from: String, to: String) -> String:

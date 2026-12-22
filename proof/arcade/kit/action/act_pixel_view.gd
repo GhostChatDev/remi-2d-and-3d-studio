@@ -2,7 +2,7 @@ class_name ActPixelView
 extends Node
 ## The picture of a game in its own size inside any window.
 ##   var view := ActPixelView.new(); add_child(view); view.world.add_child(hero)            320 x 180
-##   ActPixelView.new(Vector2i(480, 270))                                                   more room, still pixels
+##   ActPixelView.new(Vector2i(480, 270))                 more room, still pixels; fills a window of 960 x 540, not 1280 x 720
 ##   ActPixelView.new(Vector2i(1920, 1080))                                                 painted: smooth
 ## Pixels: each one becomes a square of n x n window pixels, the rest is a dark edge, everything stands on whole pixels.
 ## Smooth (from 540 lines on, or the second value): it fills the window, and camera and actors also stand between two pixels.

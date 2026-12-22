@@ -64,6 +64,14 @@ static func grown(b: Rect2i, k: float) -> Rect2i:
 	return Rect2i(from, Vector2i((Vector2(b.end) * k).round()) - from)
 
 
+## Makes the named numbers of some data k times as big: whole ones stay whole.
+static func grow(data: Dictionary, keys: Array, k: float) -> void:
+	for key: String in keys:
+		if data.has(key):
+			var v: Variant = data[key]
+			data[key] = grown(v, k) if v is Rect2i else (Vector2i((Vector2(v) * k).round()) if v is Vector2i else (roundi(v * k) if v is int else v * k))
+
+
 func length() -> int:
 	return startup + active + recovery
 

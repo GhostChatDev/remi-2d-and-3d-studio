@@ -4,7 +4,7 @@ extends TestKit
 
 const WIDE: int = 60                 # tiles
 ## Every number of a hero and of a blow that is a length or a speed. They grow with the body. All others must stay.
-const PX_HERO: Array[String] = ["size", "crouch_height", "run_speed", "jump_height", "fall_max", "corner", "air_jump_height", "dash_speed", "wall_slide", "wall_reach", "kick_height", "kick_speed", "ladder_speed", "hurt_knock"]
+const PX_HERO: Array[String] = ["size", "grown", "crouch_height", "run_speed", "jump_height", "fall_max", "corner", "air_jump_height", "dash_speed", "wall_slide", "wall_reach", "kick_height", "kick_speed", "ladder_speed", "hurt_knock"]
 const PX_BLOW: Array[String] = ["box", "boxes", "land_box", "knock", "launch", "lunge", "hop", "bounce", "slam"]
 
 var hero: ActHero
@@ -26,7 +26,8 @@ func run() -> void:
 		near(did.jump / said.jump, 1.0, 0.03, "%s jumps %.2f body heights, as it says" % [which, did.jump])
 	_painted(all)
 	_every_number()
-	await _launched()
+	await _launched(ActFoe.make("walker", {"size": Vector2i(120, 200), "hp": 999, "pull": 2.0, "fall_max": 46.0, "speed": 0.0, "touch": false, "rest": 999, "sight": 0}))
+	await _launched(ActFoe.make("walker", {"hp": 999, "speed": 0.0, "touch": false, "rest": 999, "sight": 0}).scaled(ActFeel.preset("painted").grown))
 	for k: float in [1.5, 240.0 / 26.0]:
 		await _scaled(k)
 
@@ -101,7 +102,7 @@ func _every_number() -> void:
 
 
 ## Up and hit: the foe goes up as high as the hero can jump after it.
-func _launched() -> void:
+func _launched(foe: ActFoe) -> void:
 	map = ActMap.make(range(17).map(func(_i: int) -> String: return ".".repeat(30)) + ["#".repeat(30)], 64)
 	root.add_child(map)
 	hero = ActHero.new()
@@ -109,7 +110,6 @@ func _launched() -> void:
 	hero.set_feel(ActFeel.preset("painted"))
 	hero.control = func() -> int: return bits
 	hero.place(Vector2(600, 17 * 64))
-	var foe := ActFoe.make("walker", {"size": Vector2i(120, 200), "hp": 999, "pull": 2.0, "fall_max": 46.0, "speed": 0.0, "touch": false, "rest": 999, "sight": 0})
 	root.add_child(foe)
 	foe.place(Vector2(780, 17 * 64))
 	await frames(5)
@@ -121,7 +121,7 @@ func _launched() -> void:
 		await physics_frame
 		top = minf(top, foe.position.y)
 	var high := (17 * 64 - top) / hero.size.y
-	check(high > 1.4 and high < 2.0, "the launcher lifts a foe %.2f body heights, the hero jumps %.2f" % [high, hero.feel.in_bodies().jump])
+	check(high > 1.4 and high < 2.0, "the launcher lifts a foe of %d px %.2f body heights, the hero jumps %.2f" % [foe.size.y, high, hero.feel.in_bodies().jump])
 	foe.free()
 	hero.free()
 	map.free()

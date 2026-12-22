@@ -104,13 +104,13 @@ func _brain() -> void:
 		super()
 		return
 	var way := target_feet() - position
-	if absf(way.x) > 4.0:
+	if absf(way.x) > 4.0 * tall:
 		_turn_to(signi(roundi(signf(way.x))))
 	var off := absf(way.x) - float(data.stay)
 	var speed: float = part().get("speed", data.speed)
-	vel.x = signf(way.x) * signf(off) * speed if absf(off) > 6.0 else 0.0
+	vel.x = signf(way.x) * signf(off) * speed if absf(off) > 6.0 * tall else 0.0
 	if flies():
-		vel.y = clampf((home.y + sin(steps / 25.0) * 6.0 - position.y) * 0.08, -1.5, 1.5)
+		vel.y = clampf((home.y + sin(steps / 25.0) * 6.0 * tall - position.y) * 0.08, -1.5 * tall, 1.5 * tall)
 		move(vel)
 	else:
 		fall_and_move()

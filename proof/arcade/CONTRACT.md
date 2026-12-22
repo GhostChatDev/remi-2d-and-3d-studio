@@ -51,7 +51,7 @@ Moves with phases startup, active, recovery: `jab_l`, `jab_r`, `hook`, `body_blo
 Being hit (phase "stun"): `hit_high`, `hit_mid`, `hit_low`, `hit_air`, `launched`, `knockdown`, `wall_splat`, `thrown`, `ko`, `hit_crouch`.
 
 ## 2D action kit (`kit/action/`, prefix Act)
-Sizes in px of a small picture: 320 x 180, whole-number scaling, unless the game names another: ActPixelView.new(Vector2i(480, 270)), or 1920 x 1080 for a painted one.
+Sizes in px of a small picture: 320 x 180, whole-number scaling, unless the game names another: ActPixelView.new(Vector2i(480, 270)) in a window of 960 x 540 (1280 x 720 would frame it in black), or 1920 x 1080 for a painted one.
 ```
 ActPixelView.new(size)    the picture inside the window; `world` is where the game puts its nodes. Up to 539 lines sharp pixels, whole numbers; from 540 lines smooth: camera and actors
                           also stand between two pixels (ActBody.drawn_at()), the rules never do. ActCamera in `world` takes size and smoothness from it; look-ahead, feet line, shake and sparks are the same part of any picture
@@ -64,7 +64,7 @@ ActAttack / ActBox        attacks as data (startup, active, recovery, box, weigh
                           phase_at(step) -> phase and t for the picture: the first active step is t 0, the contact pose, held while a hit stops the time
 ActJuice                  a push of the picture along the blow and a smooth shake, white flash, sparks, damage numbers; `calm`: a setting for less motion
 ActShots                  pool of bullets with a limit on the screen, patterns (aimed, fan, ring, arc)
-ActFoe                    foe as warn -> attack -> recover from data; never attacks from outside the picture
+ActFoe                    foe as warn -> attack -> recover from data; never attacks from outside the picture. scaled(k): the same foe or boss for a bigger picture, as ActFeel.scaled(k) does it for the hero
 ActBoss                   phases by health, pattern lists by data, warn before each attack
 ActCamera                 camera with look ahead, limits, rooms, on whole pixels or smooth
 ActMap                    a level from lines of text (solid, one-way, ladder, spikes, spawn letters) to collision and tiles
