@@ -11,6 +11,9 @@ enum Mode { TITLE, WORLD, CREDITS }
 const SAVE: String = "user://murmur_vale.save"
 const FADE_STEPS: int = 14
 const START_PLACE: Array = ["home", Vector2i(5, 3), "down"]
+const CREDITS_X: int = 153          # the middle of the words, right of the creature
+const CREDITS_BEAST := Rect2(2, 92, 64, 64)
+const LEARN_PERCENT: int = 250     # a short story: creatures learn two and a half times as fast as the plain formula
 const BENCH_PERCENT: int = 50      # who only listens learns too, so a team grows together
 const START_MONEY: int = 600
 
@@ -314,6 +317,7 @@ func wild_battle(w: Dictionary) -> void:
 func _open_battle(fight: MonBattle, trainer: String, then: Callable) -> void:
 	MurUi.sound("hit_heavy")
 	fight.bench_percent = BENCH_PERCENT
+	fight.learn_percent = LEARN_PERCENT
 	_opens_battle = true
 	fade(func() -> void:
 		_opens_battle = false
@@ -386,33 +390,48 @@ func _paint_wipe(share: float) -> void:
 		draw_rect(Rect2(0.0 if (y / 16) % 2 == 0 else 240.0 - w, y, w, 16), MurUi.DARK)
 
 
+## Where things stand on the title; the test looks here that nothing covers anything.
+func title_places(count: int) -> Dictionary:
+	var wide := float(MurFont.width(book.ui("keys")))
+	var tall := 12.0 + count * 13
+	return {"subtitle": Rect2(120 - floorf(MurFont.width(book.ui("subtitle")) / 2.0), 34, MurFont.width(book.ui("subtitle")), 9),
+		"beasts": Rect2(-2, 83, 164, 64), "lines": Rect2(162, 144 - tall, 74, tall), "keys": Rect2(120 - floorf(wide / 2.0), 150, wide, 9)}
+
+
 func _paint_title() -> void:
+	var lines := title_lines()
+	var at := title_places(lines.size())
 	draw_texture(MurBackdrop.title(), Vector2.ZERO)
 	var kinds := ["fernip", "kindlam", "dribblet"]
 	for n in 3:
-		draw_texture(MurCreatures.texture(kinds[n], false, (frame / 28 + n) % 2), Vector2(-2 + n * 50, 92))
-	draw_set_transform(Vector2(120, 22), 0.0, Vector2(2, 2))
+		draw_texture(MurCreatures.texture(kinds[n], false, (frame / 28 + n) % 2), at.beasts.position + Vector2(n * 50, 0))
+	draw_set_transform(Vector2(120, 10), 0.0, Vector2(2, 2))
 	MurFont.write(self, Vector2(-MurFont.width(book.ui("title")) / 2, 0), book.ui("title"), Color("#ffe9a8"), -1, MurUi.DARK)
 	draw_set_transform(Vector2.ZERO)
-	MurUi.text_mid(self, 120, 46, book.ui("subtitle"), MurUi.LIGHT)
-	MurUi.text_mid(self, 120, 60, book.ui("keys"), MurUi.LIGHT)
-	var lines := title_lines()
-	var r := Rect2(162, 104, 74, 12 + lines.size() * 13)
+	MurUi.text_mid(self, 120, at.subtitle.position.y, book.ui("subtitle"), MurUi.LIGHT)
+	draw_rect(Rect2(0, 147, 240, 13), MurUi.DARK)
+	MurUi.text_mid(self, 120, at.keys.position.y, book.ui("keys"), MurUi.LIGHT)
+	var r: Rect2 = at.lines
 	MurUi.panel(self, r)
 	for n in lines.size():
 		MurUi.text(self, r.position.x + 18, r.position.y + 7 + n * 13, book.ui(lines[n]))
 	MurUi.hand(self, r.position.x + 8, r.position.y + 7 + title_at * 13, frame)
 
 
+func credits_lines() -> PackedStringArray:
+	return (book.ui("credits") + "\n\n" + book.ui("played", [team.owned.size(), book.rules.creatures.size()]) + "\n\n\n" + book.ui("the_end")).split("\n")
+
+
 func _paint_credits() -> void:
 	draw_texture(MurBackdrop.title(), Vector2.ZERO)
-	var lines := (book.ui("credits") + "\n\n" + book.ui("played", [team.owned.size(), book.rules.creatures.size()]) + "\n\n\n" + book.ui("the_end")).split("\n")
+	draw_rect(Rect2(0, 0, 240, 160), Color(MurUi.DARK, 0.6))   # words roll over the moon too
+	var lines := credits_lines()
 	for n in lines.size():
 		var y := 165.0 + n * 14 - credits_y
 		if n == lines.size() - 1:
 			y = maxf(y, 74.0)
 		if y > -14 and y < 160:
-			MurUi.text_mid(self, 120, floorf(y), lines[n], MurUi.LIGHT)
+			MurUi.text_mid(self, CREDITS_X, floorf(y), lines[n], MurUi.LIGHT)
 	var kinds: Array = team.owned.keys()
 	if not kinds.is_empty():
-		draw_texture(MurCreatures.texture(kinds[(frame / 240) % kinds.size()], false, (frame / 28) % 2), Vector2(4, 92))
+		draw_texture(MurCreatures.texture(kinds[(frame / 240) % kinds.size()], false, (frame / 28) % 2), CREDITS_BEAST.position)

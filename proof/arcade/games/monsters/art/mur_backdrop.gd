@@ -4,6 +4,9 @@ extends RefCounted
 
 const W: int = 240
 const FIELD_H: int = 112
+## The bright moon and the tower of the title picture: no words may lie on them.
+const MOON := Rect2(174, 56, 27, 27)
+const TOWER := Rect2(175, 28, 24, 80)
 ## sky from top to bottom, far hills, near hills, ground, ground dark, light spots
 const SETS: Dictionary = {
 	"field": [["#78b4dc", "#98cce0", "#c0e4dc", "#e8f4d0"], "#8cc08c", "#6cac64", "#a4cc74", "#84b45c", "#c4e08c"],

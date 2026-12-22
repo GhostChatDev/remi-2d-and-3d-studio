@@ -123,6 +123,28 @@ func _status() -> void:
 	var before := fight.expected(1, "bump")
 	fight.turn({"do": "move", "slot": 0}, {"do": "move", "slot": 0})
 	check(fight.sides[0].stages.guard == 2 and fight.expected(1, "bump") < before, "a stage up lowers the damage")
+	_critical()
+
+
+## A critical hit looks past what would weaken it (own attack lowered, foe's guard raised) but keeps what helps it.
+func _critical() -> void:
+	for row: Array in [["bump", "force", "guard"], ["flare", "voice", "calm"]]:
+		var fight := MonBattle.new(one(beast("cub", 30)), one(beast("cub", 30)), 5)
+		var mine: Dictionary = fight.sides[0].stages
+		var yours: Dictionary = fight.sides[1].stages
+		var move: String = row[0]
+		var plain := fight.expected(0, move, 100)
+		var crit := fight.expected(0, move, 100, true)
+		mine[row[1]] = -3
+		check(fight.expected(0, move, 100) < plain and fight.expected(0, move, 100, true) == crit, "%s: a critical hit ignores lowered %s" % [move, row[1]])
+		mine[row[1]] = 0
+		yours[row[2]] = 3
+		check(fight.expected(0, move, 100) < plain and fight.expected(0, move, 100, true) == crit, "%s: a critical hit ignores raised %s" % [move, row[2]])
+		yours[row[2]] = -2
+		check(fight.expected(0, move, 100, true) > crit, "%s: a critical hit keeps lowered %s of the foe" % [move, row[2]])
+		yours[row[2]] = 0
+		mine[row[1]] = 2
+		check(fight.expected(0, move, 100, true) > crit, "%s: a critical hit keeps raised %s" % [move, row[1]])
 
 
 func _items_and_levels() -> void:
@@ -181,6 +203,13 @@ func _switching() -> void:
 	fight.sides[1].beast().hp = 1
 	log = fight.turn({"do": "move", "slot": 0}, {"do": "move", "slot": 0}).filter(func(e: Dictionary) -> bool: return e.id == "points")
 	check(log.size() == 2 and log[1].amount == log[0].amount / 2, "a game can let the bench learn half")
+	for percent: int in [100, 250]:
+		fight = MonBattle.new(one(beast("cub", 9)), one(beast("bud", 5)), 9)
+		fight.learn_percent = percent
+		fight.sides[1].beast().hp = 1
+		var fallen := fight.sides[1].beast()
+		log = fight.turn({"do": "move", "slot": 0}, {"do": "move", "slot": 0}).filter(func(e: Dictionary) -> bool: return e.id == "points")
+		check(log.size() == 1 and log[0].amount == MonBattle.points_for(fallen, true) * percent / 100, "a game can teach at %d percent" % percent)
 
 
 func _catching() -> void:
@@ -207,6 +236,18 @@ func _catching() -> void:
 	check(not owned.can_choose(0, {"do": "sing", "reed": "reed", "song": "slow"}) and not owned.can_choose(0, {"do": "run"}), "no songs for creatures of others, no running from people")
 	var wild := MonBattle.new(one(beast("eel", 9)), one(beast("bud", 9)), 1, true)
 	check(wild.turn({"do": "run"}, {"do": "move", "slot": 0})[-1].id == "end" and wild.winner == 2, "a faster creature always gets away")
+	for row: Array in [["eel", "bud"], ["cub", "cub"], ["bud", "eel"]]:
+		var away := 0
+		var odds := 0
+		for s in 600:
+			var chase := MonBattle.new(one(beast(row[0], 9, ["bump"])), one(beast(row[1], 9, ["bump"])), s, true)
+			odds = mini(100, chase.stat(0, "speed") * 100 / chase.stat(1, "speed"))
+			away += 1 if ids(chase.turn({"do": "run"}, {"do": "move", "slot": 0})).has("run") else 0
+		if row[0] == "bud":
+			check(odds < 100, "the slow one is slow: %d" % odds)
+			near(away / 600.0, odds / 100.0, 0.06, "a slower creature gets away by its share of the speed")
+		else:
+			check(away == 600, "%s from %s: away 600 times of 600 (%d)" % [row[0], row[1], away])
 
 
 func _same_seed() -> void:

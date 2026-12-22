@@ -35,3 +35,43 @@ func run() -> void:
 				if float(both) / (shapes[a].size() + shapes[b].size() - both) > 0.82:
 					twins.append(a + "/" + b)
 	check(twins.is_empty(), "no two creatures have the same black shape %s" % [twins])
+	_furniture()
+	_title_and_credits()
+
+
+## Lamps and plants stand on the floor, also along the back wall: the floor shows in all four corners of the tile.
+func _furniture() -> void:
+	for letter: String in ["L", "P"]:
+		for y: int in [1, 5]:
+			var tile := MurTiles.paint("inside", letter, 0, 0, 0, Vector2i(4, y))
+			var ground := MurTiles.paint("inside", "_", 0, 0, 0, Vector2i(4, y))
+			var bare := 0
+			for corner: Vector2i in [Vector2i(0, 0), Vector2i(15, 0), Vector2i(0, 15), Vector2i(15, 15), Vector2i(0, 7), Vector2i(15, 11)]:
+				bare += 1 if tile.get_pixelv(corner) == ground.get_pixelv(corner) else 0
+			check(bare == 6 and tile.get_data() != ground.get_data(), "%s in row %d stands on the floor (%d of 6)" % [letter, y, bare])
+
+
+func _title_and_credits() -> void:
+	var g := MurGame.new()
+	var picture := MurBackdrop.title().get_image()
+	var bright := Rect2i(120, 60, 0, 0)
+	var begun := false
+	for y in 160:
+		for x in 240:
+			if picture.get_pixel(x, y).is_equal_approx(Color("#fff0c0")):
+				bright = bright.merge(Rect2i(x, y, 1, 1)) if begun else Rect2i(x, y, 1, 1)
+				begun = true
+	check(begun and MurBackdrop.MOON.encloses(Rect2(bright)), "the moon is where it says %s" % bright)
+	for count: int in [2, 3]:
+		var at := g.title_places(count)
+		var names: Array = at.keys()
+		for a: String in names:
+			check(Rect2(0, 0, 240, 160).grow(2).encloses(at[a]), "title: %s is inside the picture" % a)
+			for b: String in names:
+				check(a >= b or not at[a].intersects(at[b]), "title: %s and %s do not touch" % [a, b])
+		for words: String in ["keys", "subtitle"]:
+			check(not at[words].intersects(MurBackdrop.MOON) and not at[words].intersects(MurBackdrop.TOWER), "title: %s stay off moon and tower" % words)
+	for line in g.credits_lines():
+		var half := MurFont.width(line) / 2.0
+		check(MurGame.CREDITS_X - half > MurGame.CREDITS_BEAST.end.x and MurGame.CREDITS_X + half < 238, "credits: \"%s\" is beside the creature" % line)
+	g.free()

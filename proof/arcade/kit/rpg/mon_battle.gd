@@ -35,6 +35,7 @@ var data: MonData
 var sides: Array[Half] = [Half.new(), Half.new()]
 var wild: bool = false
 var soothe: bool = false     # the foe cannot be beaten by force; four fitting songs in all end the battle
+var learn_percent: int = 100   # experience in this game, as a share of the plain formula
 var bench_percent: int = 0   # experience for those who only watched, as a share of what a fighter gets
 var trust: int = 0           # fitting songs so far in a soothe battle
 var moods: Array[String] = []
@@ -224,7 +225,7 @@ func _act(who: int, c: Dictionary) -> void:
 		"run":
 			tries_to_run += 1
 			var odds := stat(0, "speed") * 100 / stat(1, "speed") + 25 * tries_to_run - 25
-			if odds >= 100 or rng.randi_range(1, 100) <= maxi(odds, 25):
+			if rng.randi_range(1, 100) <= maxi(odds, 25):   # as fast as the other: always
 				_say("run", who, {})
 				_end(2)
 			else:
@@ -382,7 +383,7 @@ func _told_fall(who: int) -> bool:
 
 func _share_points(fallen: MonBeast) -> void:
 	var here: Array = sides[0].met.filter(func(n: int) -> bool: return sides[0].party[n].alive())
-	var share := maxi(1, points_for(fallen, not wild) / maxi(1, here.size()))
+	var share := maxi(1, points_for(fallen, not wild) * learn_percent / 100 / maxi(1, here.size()))
 	for n in sides[0].party.size():
 		var b := sides[0].party[n]
 		var amount := share if n in here else share * bench_percent / 100

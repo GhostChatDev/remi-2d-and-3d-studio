@@ -5,6 +5,7 @@ extends TestKit
 const Bot := preload("res://games/monsters/tests/mur_bot.gd")
 const FILE: String = "user://test_murmur_story.save"
 const MOST_STEPS: int = 150000
+const MOST_BATTLES: int = 65       # a story of five maps: training in the grass must stay short
 
 
 func run() -> void:
@@ -28,6 +29,7 @@ func _play(place: int, starter: String, seed_n: int) -> void:
 	while g.mode != MurGame.Mode.CREDITS and bot.steps < MOST_STEPS:
 		bot.one()
 	check(g.mode == MurGame.Mode.CREDITS and g.flags.has("done"), "%s: from the title to the credits in %d steps, %d battles, %d lost" % [starter, bot.steps, bot.battles, bot.lost])
+	check(bot.battles <= MOST_BATTLES, "%s: %d battles, at most %d" % [starter, bot.battles, MOST_BATTLES])
 	check(g.first == starter and g.team.owned.has("vesperal"), "%s: the bell spirit came along" % starter)
 	for flag: String in ["warden_note", "wren_stair_done", "wren_top_done"]:
 		check(g.flags.has(flag), "%s: %s" % [starter, flag])

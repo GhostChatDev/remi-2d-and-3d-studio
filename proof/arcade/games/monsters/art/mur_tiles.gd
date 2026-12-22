@@ -354,9 +354,6 @@ static func _inside(letter: String, near: int, kind: int, beat: int, p: Vector2i
 			else:
 				box(0, 0, T, T, 0)
 		"s", "L", "P":
-			if p.y <= 1:   # against the wall
-				box(0, 0, T, T, 7)
-				box(0, 0, T, 2, 2)
 			if letter == "s":
 				box(0, 0, T, T, 2)
 				box(1, 1, 14, 6, 1)
