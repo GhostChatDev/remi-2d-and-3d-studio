@@ -110,7 +110,7 @@ func _behind(n: Node2D) -> void:
 
 ## Hair and cloth: behind the body, or with "place": "front" before it, but behind the front arm if the hero has a look_over().
 func _hang_on(what: Dictionary) -> void:
-	var n: Node2D = FxRope.make(what, tall)
+	var n: Node2D = FxCloth.make(what, tall) if FxCloth.KINDS.has(what.get("kind", "")) else FxRope.make(what, tall)
 	loose.append(n)
 	if n.data.get("place", "behind") == "behind":
 		return _behind(n)

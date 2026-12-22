@@ -38,6 +38,17 @@ func band(a: PackedVector2Array, b: PackedVector2Array, colour: Color) -> void:
 		quad(a[i], a[i + 1], b[i + 1], b[i], colour)
 
 
+## What is in it so far gets a dark line of one pixel around it, as one shape: first only the line is drawn, then the shape goes over it.
+func line_around(on: CanvasItem, colour: Color) -> void:
+	if places.is_empty():
+		return
+	var dark := PackedColorArray()
+	dark.resize(colours.size())
+	dark.fill(colour)
+	for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), places, Transform2D(0.0, d) * points, dark)
+
+
 func flush(on: CanvasItem) -> void:
 	if not places.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), places, points, colours)
