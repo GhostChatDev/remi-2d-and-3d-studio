@@ -248,12 +248,14 @@ func _flow(a: FightBody, b: FightBody) -> void:
 		var time_up: bool = rules.round_steps > 0 and timer <= 0
 		if a.hp > 0 and b.hp > 0 and not time_up:
 			return
-		if a.hp == b.hp or a.hp <= 0 and b.hp <= 0:
+		var a_part: int = a.hp * b.data.hp   # the longer bar wins, as everybody can see it, not the larger number behind it
+		var b_part: int = b.hp * a.data.hp
+		if a_part == b_part or a.hp <= 0 and b.hp <= 0:
 			round_winner = -1
 			wins[0] += 1
 			wins[1] += 1
 		else:
-			round_winner = 0 if a.hp > b.hp else 1
+			round_winner = 0 if a_part > b_part else 1
 			wins[round_winner] += 1
 		if time_up and a.hp > 0 and b.hp > 0:
 			say("time", maxi(round_winner, 0), a.x, 1500, a.z, 1)

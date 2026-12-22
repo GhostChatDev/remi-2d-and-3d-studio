@@ -27,7 +27,7 @@
 	}}}
 },
 "MARROW": {
-	"arena_3d": {"base": "tove", "more": {"name": "Marrow", "style": "Slow, and nothing stops him", "hp": 225, "walk_f": 18, "walk_b": 12, "run": 50, "moves": {
+	"arena_3d": {"base": "tove", "more": {"name": "Marrow", "style": "Slow, and nothing stops him", "hp": 205, "walk_f": 18, "walk_b": 12, "run": 50, "moves": {
 		"anvil": {"name": "Anchor", "damage": 21, "adv": [6, -9], "armor": [6, 21, 1], "want": 80},
 		"net_sweep": {"name": "Undertow", "want": 45},
 		"gangway": {"name": "Bow Wave", "armor": [5, 19, 1], "want": 50}

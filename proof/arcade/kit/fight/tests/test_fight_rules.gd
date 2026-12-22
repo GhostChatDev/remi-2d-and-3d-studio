@@ -451,6 +451,12 @@ func _trades() -> void:
 
 ## A throw that runs when the clock ends must not hurt the one who has just won.
 func _after_the_bell() -> void:
+	var bar := FightSim.new(FightRules.arena_3d(), FightData.load_id("tove"), FightData.from_dict(FightData.load_id("idris").raw.merged({"hp": 300}, true)), 1)
+	hold(bar, 5, 0, bar.rules.intro_steps + 2)
+	bar.fighters[0].hp = 100         # of 175
+	bar.fighters[1].hp = 140         # of 300
+	bar.timer = 2
+	check(until(bar, "time", 5) > 0 and bar.round_winner == 0, "when the time is up the longer bar wins, not the larger number")
 	var sim := bout("arena_3d", "tove", "idris", 750)
 	sim.rules.round_steps = 3600
 	sim.timer = 40
