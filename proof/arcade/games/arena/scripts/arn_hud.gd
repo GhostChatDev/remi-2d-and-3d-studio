@@ -12,6 +12,8 @@ var faces: Array[Texture2D] = [null, null]
 var tones: Array[Color] = [Color.WHITE, Color.WHITE]
 var practice: bool = false
 var calm: bool = false
+var online: String = ""             ## both names and the ping, for a match over a line
+var alarm: String = ""
 
 var clock: int = 0
 var _late: int = 0
@@ -33,6 +35,10 @@ func _init() -> void:
 
 func watch(f: ArnFight) -> void:
 	fight = f
+	_combo = [{}, {}]                                  # nothing of the fight before
+	_words = [{}, {}]
+	_shout_t = 999
+	_late = 0
 	f.said.connect(_hear)
 
 
@@ -138,6 +144,10 @@ func _draw() -> void:
 			_say_combo(i, wide)
 	elif sim.phase_id == FightSim.INTRO:
 		_name_card(sim, wide)
+	if online != "":
+		ArnStyle.text(self, Vector2(wide * 0.5, size.y - 16), online, 17, ArnStyle.PAPER, 0, false, 6)
+	if alarm != "":
+		ArnStyle.text(self, Vector2(wide * 0.5, 150), alarm, 24, ArnStyle.HOT.lightened(0.3), 0, true, 8)
 	_say_loud(wide)
 
 

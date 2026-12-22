@@ -106,16 +106,18 @@ func _strength() -> void:
 		var fx := ArnFx.new()
 		fx.hit(Vector3.ZERO, Vector3.RIGHT, row[0], Color.WHITE, row[1], false)
 		counts.append(fx.bits.size())
+		var ring: bool = fx.bits.any(func(b: ArnFx.Bit) -> bool: return b.shape in [ArnFx.THIN, ArnFx.RING])
+		check(ring == (row[0] >= 3), "a blow of strength %d has %s ring" % [row[0], "a" if row[0] >= 3 else "no"])
 		var most: float = 0.0
 		for b in fx.bits:
-			most = maxf(most, b.to)
+			most = maxf(most, maxf(b.from, b.to) * b.long)
 		sizes.append(most)
 		fx.free()
 	check(sizes[0] < sizes[1] and sizes[1] < sizes[2] and sizes[2] < sizes[3] and counts[0] < counts[3], "stronger blows make more: sizes %s, pieces %s" % [str(sizes), str(counts)])
 	check(sizes[4] > sizes[1] * 1.3 and counts[4] > counts[1], "a counter hit is bigger than the same hit")
 	var fx := ArnFx.new()
 	fx.block(Vector3.ZERO, Vector3.RIGHT, 2, false)
-	check(fx.bits.any(func(b: ArnFx.Bit) -> bool: return b.shape == ArnFx.PLATE) and not fx.bits.any(func(b: ArnFx.Bit) -> bool: return b.shape == ArnFx.STAR), "a guarded blow has its own shape")
+	check(fx.bits.any(func(b: ArnFx.Bit) -> bool: return b.shape == ArnFx.PLATE) and not fx.bits.any(func(b: ArnFx.Bit) -> bool: return b.shape == ArnFx.CORE), "a guarded blow has its own shape")
 	fx.clear()
 	fx.calm = true
 	fx.hit(Vector3.ZERO, Vector3.RIGHT, 3, Color.WHITE, false, false)

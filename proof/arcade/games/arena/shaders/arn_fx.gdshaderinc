@@ -46,12 +46,30 @@ float shape_of(vec2 q, out float white) {
 		vec2 row = vec2(g.x + 0.5 * mod(floor(g.y), 2.0), g.y);
 		float net = smoothstep(0.36, 0.5, max(abs(fract(row.x) - 0.5), abs(fract(row.y) - 0.5)));
 		white = edge * 0.7;
-		return step(six, 0.9) * (edge + net * 0.45 * (1.0 - r) + 0.10);
+		return step(six, 0.9) * (edge + net * 0.30 * (1.0 - r) + 0.04);
 	}
 	if (kind == 7) {                                  // half ring: a guarded blow slides off
 		float s = smoothstep(0.14, 0.0, abs(r - 0.8)) * smoothstep(-0.1, 0.8, q.x);
 		white = s * 0.5;
 		return s;
+	}
+	if (kind == 10) {                                 // the core of a blow: a hot point with a soft edge, a little ragged
+		float edge = 0.62 + 0.16 * sin(a * 5.0 + mark.y * 20.0) * sin(a * 3.0 + mark.y * 7.0);
+		white = smoothstep(edge, edge * 0.35, r) * 1.3;
+		return smoothstep(1.0, edge * 0.7, r);
+	}
+	if (kind == 11) {                                 // needle: thickest near its beginning, pointed at both ends
+		float along = q.x * 0.5 + 0.5;
+		float wide = smoothstep(0.0, 0.22, along) * (1.0 - along);
+		float s = smoothstep(1.0, 0.25, abs(q.y) / max(wide, 0.02));
+		white = s * (1.0 - mark.z) * 0.9;
+		return s;
+	}
+	if (kind == 12) {                                 // a thin ring that breaks up as it grows
+		float thick = mix(0.07, 0.02, mark.z);
+		float s = smoothstep(thick, 0.0, abs(r - 0.92));
+		white = s * 0.5;
+		return s * (1.0 - mark.z * smoothstep(0.2, 0.7, sin(a * 4.0 + mark.y * 30.0) * 0.5 + 0.5));
 	}
 	return 0.0;
 }

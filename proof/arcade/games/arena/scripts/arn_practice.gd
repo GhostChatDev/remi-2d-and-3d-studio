@@ -194,7 +194,7 @@ func _draw() -> void:
 	var words: String = "RECORDING  %d" % record.size() if recording else "The other one " + DUMMY[dummy]
 	ArnStyle.text(self, Vector2(size.x * 0.5, 118), words, 20, ArnStyle.HOT if recording else ArnStyle.PAPER, 0, true, 7)
 	ArnStyle.text(self, Vector2(size.x * 0.5, 142), "best: %d hits, %d damage" % _best, 17, ArnStyle.SOFT, 0, false, 5)
-	ArnStyle.text(self, Vector2(size.x * 0.5, size.y - 14), "R place back   T record   Y play it   B boxes   Esc what the other one does", 16, ArnStyle.SOFT, 0, false, 5)
+	ArnStyle.text(self, Vector2(size.x * 0.5, size.y - 14), "The pause button, top right: what the other one does, place back, boxes" if ArnPad.thumbs() else "R place back   T record   Y play it   B boxes   Esc what the other one does", 16, ArnStyle.SOFT, 0, false, 5)
 
 
 func _pair(at: Vector2, words: String, value: String, tone := ArnStyle.PAPER) -> void:

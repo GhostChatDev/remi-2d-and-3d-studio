@@ -31,6 +31,8 @@ func run() -> void:
 	root.add_child(game)
 	current_scene = game
 	await frames(4)
+	ArnSave.data.lesson = ArnLesson.STEPS.size()       # the lessons are behind this player; the first line is the Long Night
+	game._open("title")
 	game._rng.seed = 4
 	var brain := FightCpu.new(5, 11)
 	var steps: int = 0

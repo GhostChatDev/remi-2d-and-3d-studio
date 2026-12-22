@@ -5,7 +5,7 @@ extends Node3D
 
 const MOST: int = 420
 const PAUSE_PACE: float = 0.22        ## how fast sparks go on in a hit pause
-enum { SOFT, SPARK, STAR, RING, DUST, DROP, PLATE, HALF, SPLINTER, SHADE }
+enum { SOFT, SPARK, STAR, RING, DUST, DROP, PLATE, HALF, SPLINTER, SHADE, CORE, STREAK, THIN }
 enum { FACE, ALONG, FLAT, FIXED }     ## toward the camera, along its way, on the floor, as given
 
 
@@ -28,6 +28,7 @@ class Bit:
 	var how: int = FACE
 	var basis: Basis
 	var floor_y: float = -99.0        ## bounces there
+	var quick: bool = false           ## the flash of a blow: it does not wait for the end of the hit pause
 
 
 var calm: bool = false                ## less motion: fewer sparks, no big flashes
@@ -36,6 +37,7 @@ var wet: bool = false
 var bits: Array[Bit] = []
 var shades: Array[Array] = []         ## [place, radius, alpha] of this picture, from the bodies
 var chance := RandomNumberGenerator.new()
+var toward := Vector3.BACK            ## to the eye, from the last picture
 
 var _glow: MultiMeshInstance3D
 var _matter: MultiMeshInstance3D
@@ -116,59 +118,87 @@ func flash_light(at: Vector3, color: Color, power: float, life: float) -> void:
 	_light.visible = true
 
 
-## `way` is the direction of the blow, `level` 1 to 4. A counter hit is half as big again and has a second ring.
+## Something of the flash itself: there at once, gone after a few steps, also while the fighters stand still.
+func _quick(shape: int, at: Vector3, way: Vector3, life: float, from: float, to: float, color: Color) -> Bit:
+	var b: Bit = put(shape, at, way, life, from, to, color)
+	b.quick = true
+	return b
+
+
+## A needle of light that begins at the blow and runs out along `way`.
+func _streak(at: Vector3, way: Vector3, long: float, thick: float, life: float, color: Color) -> void:
+	var s: Bit = _quick(STREAK, at + way * long * 0.55, way * long * 0.10, life, thick, thick * 0.35, color)
+	s.how = ALONG
+	s.long = long * 0.5 / thick
+	s.drag = 0.80
+	s.fade = 0.8
+
+
+## `way` is the direction of the blow, `level` 1 to 4. A small hot core where it lands, needles along the blow, sparks that fall.
+## Only heavy blows have a ring, a thin one. A counter hit is red and is crossed out by two cuts. Bodies and faces stay in sight.
 func hit(at: Vector3, way: Vector3, level: int, color: Color, counter: bool, lit: bool) -> void:
-	var big: float = (0.24 + 0.10 * level) * (1.45 if counter else 1.0)
-	var hot: Color = Color("#ff4d6a") if counter else color.lerp(Color("#ffd9a0"), 0.35)
-	put(SOFT, at, Vector3.ZERO, 5.0 + level, big * 1.2, big * 1.7, Color(hot, 0.42)).fade = 1.4
-	var star: Bit = put(STAR, at, Vector3.ZERO, 5.0 + level * 1.5, big * 0.9, big * 1.55, Color(hot, 1.0))
-	star.turn = chance.randf() * TAU
-	star.fade = 0.8
-	if level >= 2 or counter:
-		put(RING, at, Vector3.ZERO, 9.0 + level * 2, big * 0.5, big * 2.6, Color(hot, 0.9))
+	way = way.normalized()
+	var hot: Color = Color("#ff3355") if counter else color.lerp(Color("#ffb860"), 0.6)
+	var core: float = (0.062 + 0.008 * level) * (1.15 if counter else 1.0)
+	_quick(CORE, at, Vector3.ZERO, 5.0 + level * 0.5, core * 1.5, core * 0.5, Color(hot, 1.0)).fade = 0.7
+	_quick(SOFT, at, Vector3.ZERO, 3.0, core * 2.4, core * 2.8, Color(hot, 0.35))
+	var needles: int = (2 + level + (2 if counter else 0)) / (2 if calm else 1)
+	for i in needles:
+		var d: Vector3 = (way + _any(0.42) + toward * 0.15).normalized()
+		_streak(at, d, (0.30 + 0.09 * level) * chance.randf_range(0.6, 1.15), 0.013 + 0.0015 * level, 5.0 + level, Color(hot, 1.0))
+	_streak(at, (-way + _any(0.5)).normalized(), 0.12 + 0.03 * level, 0.010, 4.0, Color(hot, 0.8))
+	if level >= 3:
+		var n: Vector3 = (way * 0.8 + toward * 0.6).normalized()
+		var x: Vector3 = Vector3.UP.cross(n)
+		x = x.normalized() if x.length() > 0.1 else Vector3.RIGHT
+		var ring: Bit = _quick(THIN, at, Vector3.ZERO, 7.0 + level, 0.10, 0.24 + 0.09 * level, Color(hot, 0.65))
+		ring.how = FIXED
+		ring.basis = Basis(x, n.cross(x), n)
 	if counter:
-		put(RING, at, Vector3.ZERO, 16.0 + level * 2, big * 0.3, big * 3.8, Color(Color("#ffb0c0"), 0.7))
-	var count: int = (7 + level * 7) * (3 if counter else 2) / 2
-	if calm:
-		count /= 3
+		for lean: float in [0.62, -0.62]:
+			var cut: Bit = _quick(STREAK, at + toward * 0.03, Vector3.ZERO, 8.0 + level, 0.015, 0.006, Color(hot, 1.0))
+			cut.how = ALONG
+			cut.way = (way + Vector3.UP * lean).normalized() * 0.0005
+			cut.long = 25.0 + level
+	var count: int = (4 + level * 5) * (3 if counter else 2) / (6 if calm else 2)
 	for i in count:
-		var d: Vector3 = (way * chance.randf_range(0.2, 1.4) + _any(0.75) + Vector3(0, 0.25, 0)).normalized()
-		var s: Bit = put(SPARK, at + d * 0.08, d * chance.randf_range(0.05, 0.11 + 0.035 * level), chance.randf_range(10, 17 + level * 4), 0.020 + 0.006 * level, 0.006, Color(hot.lerp(Color("#fff2c8"), chance.randf()), 1.0))
+		var d: Vector3 = (way * chance.randf_range(0.3, 1.5) + _any(0.6) + Vector3(0, 0.35, 0)).normalized()
+		var s: Bit = put(SPARK, at + d * 0.05, d * chance.randf_range(0.035, 0.08 + 0.02 * level), chance.randf_range(16, 24 + level * 4), 0.011 + 0.001 * level, 0.005, Color(hot.lerp(Color("#fff2c8") if not counter else Color("#ff8a96"), chance.randf() * 0.8), 1.0))
 		s.how = ALONG
-		s.long = chance.randf_range(5, 10)
-		s.drag = 0.90
-		s.pull = 0.0022
+		s.long = chance.randf_range(3, 6)
+		s.drag = 0.955
+		s.pull = 0.0032
 		s.floor_y = 0.02
 	if level >= 2:                                     # sweat, or embers when the lantern burns
-		for i in (3 + level * 3) / (2 if calm else 1):
-			var d: Vector3 = way * chance.randf_range(0.01, 0.06) + _any(0.035) + Vector3(0, chance.randf_range(0.01, 0.055), 0)
+		for i in (2 + level * 2) / (2 if calm else 1):
+			var d: Vector3 = way * chance.randf_range(0.01, 0.05) + _any(0.028) + Vector3(0, chance.randf_range(0.01, 0.045), 0)
 			if lit:
 				ember(at, d)
 			else:
-				var s: Bit = put(DROP, at, d, chance.randf_range(18, 34), 0.018, 0.008, Color(0.86, 0.94, 1.0, 0.75))
+				var s: Bit = put(DROP, at, d, chance.randf_range(18, 34), 0.012, 0.006, Color(0.86, 0.94, 1.0, 0.7))
 				s.pull = 0.0035
 				s.how = ALONG
 				s.long = 1.7
-	flash_light(at + Vector3(0, 0.2, 0), hot, 0.8 + level * 0.55, 7.0 + level * 3)
+	flash_light(at + toward * 0.4, hot, 0.25 + level * 0.20, 3.0 + level)
 
 
-## A guarded blow is cold and flat: a plate with six edges across the way of the blow, a half ring, few sparks that slide off.
+## A guarded blow is cold and flat: a small shield with six edges, and few sparks that slide off to both sides.
 func block(at: Vector3, way: Vector3, level: int, chip: bool) -> void:
-	var c: Color = Color("#ffcf6a") if chip else Color("#7fd0ff")
-	var big: float = 0.17 + 0.05 * level
-	var plate: Bit = put(PLATE, at, Vector3.ZERO, 10.0 + level * 2, big, big * 1.35, Color(c, 0.65))
-	plate.how = FACE
+	var c: Color = Color("#ffcf6a") if chip else Color("#5fbcff")
+	var big: float = 0.095 + 0.013 * level
+	var plate: Bit = _quick(PLATE, at, Vector3.ZERO, 7.0 + level * 2, big, big * 1.15, Color(c, 0.9))
+	plate.fade = 0.8
 	plate.turn = 0.2 * chance.randf()
-	put(SOFT, at, Vector3.ZERO, 5.0, big * 0.9, big * 1.3, Color(c, 0.5))
-	var half: Bit = put(HALF, at, -way * 0.01, 11.0, big * 0.7, big * 1.8, Color(c, 0.7))
-	half.turn = PI
+	var half: Bit = _quick(HALF, at, way * 0.004, 8.0 + level, big * 0.9, big * 1.7, Color(c, 0.6))
+	half.turn = PI if way.cross(Vector3.UP).dot(toward) > 0.0 else 0.0
 	for i in (3 + level * 2) / (2 if calm else 1):
-		var side: Vector3 = way.cross(Vector3.UP) * (1.0 if i % 2 == 0 else -1.0)
-		var s: Bit = put(SPARK, at, (side * 0.6 - way * 0.4 + Vector3(0, chance.randf_range(-0.2, 0.9), 0) + _any(0.3)).normalized() * chance.randf_range(0.04, 0.09), chance.randf_range(8, 15), 0.018, 0.006, Color(c, 1.0))
+		var side: Vector3 = Vector3(0, 1.0 if i % 2 == 0 else -0.7, 0) + toward * 0.3 - way * 0.5 + _any(0.35)
+		var s: Bit = put(SPARK, at, side.normalized() * chance.randf_range(0.03, 0.06), chance.randf_range(9, 16), 0.009, 0.004, Color(c, 1.0))
 		s.how = ALONG
-		s.long = 6.0
-		s.drag = 0.88
-	flash_light(at, c, 0.5 + level * 0.3, 7.0)
+		s.long = 5.0
+		s.drag = 0.90
+		s.pull = 0.0015
+	flash_light(at + toward * 0.4, c, 0.3 + level * 0.2, 6.0)
 
 
 func ember(at: Vector3, way: Vector3) -> void:
@@ -227,10 +257,11 @@ func gather(at: Vector3, color: Color, count: int, wide: float) -> void:
 		s.fade = 0.3
 
 
-## `amount` steps go by; less than one in a hit pause.
-func step(amount: float) -> void:
+## `slow` steps go by, less than one in a hit pause; for the flash of a blow `quick` steps.
+func step(slow: float, quick: float = slow) -> void:
 	var left: Array[Bit] = []
 	for b in bits:
+		var amount: float = quick if b.quick else slow
 		b.age += amount
 		if b.age >= b.life:
 			continue
@@ -244,7 +275,7 @@ func step(amount: float) -> void:
 		left.append(b)
 	bits = left
 	if _light.visible:
-		_light_age += amount
+		_light_age += quick
 		var k: float = 1.0 - _light_age / _light_life
 		_light.visible = k > 0.0
 		_light.light_energy = _light_power * maxf(k, 0.0)
@@ -252,6 +283,7 @@ func step(amount: float) -> void:
 
 ## Writes everything into the two meshes. Once per drawn picture.
 func show_from(eye: Basis) -> void:
+	toward = eye.z
 	var glow := PackedFloat32Array()
 	var matter := PackedFloat32Array()
 	for s in shades:

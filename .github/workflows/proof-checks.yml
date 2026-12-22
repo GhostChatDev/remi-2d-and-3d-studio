@@ -32,6 +32,8 @@ jobs:
           unzip -q godot.zip
           mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
           godot --version
+      - name: A screen without a monitor, for the tests that count pixels
+        run: command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri)
       - name: Relay Yard import
         working-directory: proof/relay-yard
         run: godot --headless --import

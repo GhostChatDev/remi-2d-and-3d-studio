@@ -47,7 +47,7 @@ static func _own_look(id: String) -> Dictionary:
 				out.erase(gone)
 			out.merge({"name": "Idris Quill", "height": 1.90, "legs": 1.10, "bulk": 0.96, "limb": 0.92, "shoulders": 1.02, "waist": 0.90, "hips": 0.94, "neck_wide": 0.95, "head": 0.97, "hands": 1.0,
 				"skin": Color("#6b4630"), "hair": "short", "hair_color": Color("#17131a"), "brow_color": Color("#17131a"), "beard": 0.022, "beard_color": Color("#17131a"), "jaw": 0.98, "chin": 1.0, "brow": 1.0, "nose": 1.05, "eyes": 1.0,
-				"eye_color": Color("#c9973a"), "gaunt": 0.8, "top_color": Color("#33466a"), "top_trim": Color("#d8a94a"), "vee": 0.20, "glove_color": Color("#d8a94a"), "legs_color": Color("#1b2236"),
+				"eye_color": Color("#c9973a"), "gaunt": 0.8, "top_color": Color("#33466a"), "top_trim": Color("#d8a94a"), "vee": 0.20, "glove_color": Color("#d8a94a"), "legs_color": Color("#46557d"),
 				"shoe_color": Color("#2a2028"), "shoe_trim": Color("#d8a94a"), "coat": 0.56, "coat_color": Color("#33466a"), "coat_trim": Color("#d8a94a"), "belt_color": Color("#d8a94a")}, true)
 		"nima":
 			out = RigLooks.ALL["mara_sol"].duplicate(true)

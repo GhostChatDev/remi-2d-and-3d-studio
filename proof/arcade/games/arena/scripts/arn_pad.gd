@@ -17,6 +17,22 @@ const EXTRA: Dictionary = {"pause": ["k%d" % KEY_ESCAPE, "k%d" % KEY_P, "b6"], "
 	"reset": ["k%d" % KEY_R, "b4"], "record": ["k%d" % KEY_T, "b7"], "play": ["k%d" % KEY_Y, "b8"], "boxes": ["k%d" % KEY_B]}
 
 
+const TOUCH_KIT: String = "res://kit/touch/tch_pad.gd"     ## buttons on the glass, if this build has them
+const THUMBS: Dictionary = {"up": "Up", "down": "Down", "left": "Left", "right": "Right", "lp": "HAND L", "rp": "HAND R", "lk": "LEG L", "rk": "LEG R", "lamp": "LAMP", "super": "SUPER", "throw": "THROW"}
+
+static var pretend_thumbs: bool = false                     ## for tests
+
+
+## Does the player use the buttons on the glass? Then hints may not name keys.
+static func thumbs() -> bool:
+	return pretend_thumbs or (ResourceLoader.exists(TOUCH_KIT) and load(TOUCH_KIT).on())
+
+
+## What the first player presses for a move, in the words he sees: a key or a button on the glass.
+static func word_for(move: String) -> String:
+	return THUMBS[move] if thumbs() else label(binding(0, move))
+
+
 static func action(player: int, move: String) -> String:
 	return "arn_p%d_%s" % [player + 1, move]
 

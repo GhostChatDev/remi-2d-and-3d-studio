@@ -28,8 +28,31 @@ func run() -> void:
 	await _one_back()
 	await _versus()
 	await _practice()
+	await _browser()
 	await _leave()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ArnSave.path))
+
+
+## In a web page there is no line: it says so, and offers nothing that cannot work.
+func _browser() -> void:
+	ArnMeet.in_browser = true
+	game._open_title()
+	await frames(5)
+	await row("online")
+	await hit("yes")
+	check(game.over == "online" and game.menu.rows.size() == 1 and game.menu.id_at() == "done", "in a browser the online page offers only the way back")
+	check(game.menu.rows[0].hint.contains("web page"), "and says why")
+	game.meet.choose("host")
+	check(game.meet.net == null and game.meet.note == "", "no door is opened and no false reason given")
+	await hit("yes")
+	check(game.over == "title", "back to the title")
+	ArnMeet.in_browser = false
+	ArnPad.pretend_thumbs = true
+	check(ArnLesson.keys_of("3+RP") == "HAND R" and ArnLesson.keys_of("4") == "Left" and not ArnLesson.way_out().contains("Esc"), "whoever has only thumbs reads the names on the glass: %s" % ArnLesson.keys_of("3+RP"))
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://games/arena/game.json")).get("touch", {})
+	for b: Array in layout.get("play", {}).get("buttons", []):
+		check(b[1] in ArnPad.THUMBS.values(), "%s on the glass is the word of the lessons" % b[1])
+	ArnPad.pretend_thumbs = false
 
 
 ## A real key, held for 2 steps. An action alone would miss that Escape means "no" and "pause" at once.
