@@ -1,7 +1,7 @@
 {
 "id": "idris", "name": "Idris Quill", "style": "Bell-tower kicking", "kind": "arena_3d",
 "line": "A bell ringer with long legs who fights from far away and is never where he was.",
-"hp": 180, "walk_f": 21, "walk_b": 20, "run": 64, "dash": 60, "backdash": 78, "jump_f": 42, "jump_b": 36,
+"hp": 188, "walk_f": 21, "walk_b": 20, "run": 64, "dash": 60, "backdash": 78, "jump_f": 42, "jump_b": 36,
 "moves": {
 "jab": {"name": "First Bell", "cmd": "LP", "clip": "jab_l", "frames": [10, 2, 15], "level": "high", "damage": 6, "adv": [8, 1], "box": [0, 930], "track": [20, 20], "push": [150, 120], "next": [{"cmd": "RP", "to": "jab_cross", "at": 14}, {"cmd": "RK", "to": "jab_knee", "at": 15}]},
 "jab_cross": {"name": "Second Bell", "from": "string", "kind": "string", "clip": "jab_r", "frames": [10, 2, 18], "level": "high", "damage": 8, "adv": [5, -1], "box": [0, 980], "push": [180, 150], "next": [{"cmd": "LK", "to": "jab_mid", "at": 15}, {"cmd": "2+RK", "to": "jab_low", "at": 16}]},

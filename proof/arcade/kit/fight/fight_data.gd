@@ -33,7 +33,7 @@ static func load_id(which: String) -> FightData:
 ## Ids of the characters that ship with the kit, for one kind of rules.
 static func ids(for_kind: String) -> Array[String]:
 	if for_kind == "arena_3d":
-		return ["tove", "idris"]
+		return ["tove", "idris", "nima", "orso"]
 	return ["suna", "bram"]
 
 
