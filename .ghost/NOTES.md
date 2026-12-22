@@ -6,13 +6,13 @@ Written by Ghost Code from the task's records after each save.
 07 line 51 agrees with 08 (commit .import/.uid, ignore .godot/ and build/); check-chapters.js passes on real files and its test shows it fails on a broken sample; check-links and all design/source tests pass; UPGRADE-LOG.md has the A line; check_ci passes
 
 ## Done
-- (none)
-
-## Left
-- Read instructions, notes, 07 line 51, 08, entry lists, check-links.js (in progress)
+- Read instructions, notes, 07 line 51, 08, entry lists, check-links.js
 - 07-BUILD-PLAN.md: fix line 51
 - design/source/check-chapters.js + test
 - UPGRADE-LOG.md with step A line; run checks; commit; check_ci
+
+## Left
+- (none)
 
 ## Decisions
 - No new workflow file: the test runs through the existing node --test design/source/*.test.js if a workflow already uses that glob

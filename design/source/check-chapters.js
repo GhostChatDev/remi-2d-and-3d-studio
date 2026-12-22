@@ -11,6 +11,24 @@ const fs = require('fs'), path = require('path');
 const CHAPTER = /^\d\d-[A-Z0-9-]+\.md$/;
 const NAME_IN_TEXT = /\b\d\d-[A-Z0-9][A-Z0-9-]*\.md\b/g;
 
+// PROJECT-INSTRUCTIONS lists chapters by number next to a word from the chapter's name:
+// "04 feel", "17 ideas", "brief (01)", "template: 01" or "07-BUILD-PLAN". A bare number
+// ("20 px", "15 degree") does not count, so a chapter left out of the list is caught.
+function listedByNumber(text, chapter) {
+  const num = chapter.slice(0, 2);
+  const parts = chapter.slice(3, -3).toLowerCase().split('-').filter(Boolean);
+  const fits = (w) => !!w && w.length >= 2 && parts.some((p) => w.startsWith(p) || p.startsWith(w));
+  const re = new RegExp(`(?<![0-9A-Za-z])${num}(?![0-9])`, 'g');
+  for (const m of text.matchAll(re)) {
+    const after = text.slice(m.index + 2);
+    if (after.startsWith('-') && after.slice(1).toUpperCase().startsWith(chapter.slice(3, -3).split('-')[0])) return true;
+    const next = (after.match(/^ +([A-Za-z0-9]+)/) || [])[1];
+    const prev = (text.slice(0, m.index).match(/([A-Za-z0-9]+)(?: \(|: | )$/) || [])[1];
+    if (fits(next && next.toLowerCase()) || fits(prev && prev.toLowerCase())) return true;
+  }
+  return false;
+}
+
 function check(root) {
   const top = fs.readdirSync(root);
   const chapters = top.filter((f) => CHAPTER.test(f) && !f.startsWith('00-')).sort();
@@ -28,7 +46,7 @@ function check(root) {
     'README.md': (t, c) => t.includes(`](${c})`),
     '00-START-HERE.md': (t, c) => t.includes(c),
     'index.html': (t, c) => t.includes(`href="${c}"`),
-    'PROJECT-INSTRUCTIONS.md': (t, c) => new RegExp(`(^|[^0-9-])${c.slice(0, 2)}(?![0-9])`).test(t),
+    'PROJECT-INSTRUCTIONS.md': listedByNumber,
   };
   const missing = [];
   for (const [file, has] of Object.entries(lists)) {

@@ -53,6 +53,25 @@ test('fails on a chapter missing from each of the four lists', () => {
   assert.strictEqual(run(dir).status, 1);
 });
 
+test('a bare number in PROJECT-INSTRUCTIONS does not count as listing the chapter', () => {
+  const dir = copyTop();
+  fs.writeFileSync(path.join(dir, '20-3D-FOUNDATIONS.md'), '# 3D foundations\n');
+  for (const f of ['README.md', '00-START-HERE.md']) fs.appendFileSync(path.join(dir, f), '\n[20-3D-FOUNDATIONS.md](20-3D-FOUNDATIONS.md)\n');
+  fs.appendFileSync(path.join(dir, 'index.html'), '\n<a href="20-3D-FOUNDATIONS.md">20</a>\n');
+  const pi = path.join(dir, 'PROJECT-INSTRUCTIONS.md');
+  fs.appendFileSync(pi, '\nKeep sprites under 20 px, a 15 degree ramp, made in 2020.\n');
+  assert.deepStrictEqual(check(dir).missing, ['PROJECT-INSTRUCTIONS.md: 20-3D-FOUNDATIONS.md is not in the list']);
+  fs.appendFileSync(pi, 'Also: 20 3D foundations.\n');
+  assert.deepStrictEqual(check(dir).missing, []);
+});
+
+test('fails when a chapter is dropped from only the PROJECT-INSTRUCTIONS list', () => {
+  const dir = copyTop();
+  const p = path.join(dir, 'PROJECT-INSTRUCTIONS.md');
+  fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace('15 accessibility', 'accessibility'));
+  assert.deepStrictEqual(check(dir).missing, ['PROJECT-INSTRUCTIONS.md: 15-ACCESSIBILITY.md is not in the list']);
+});
+
 test('fails when a chapter is dropped from only the README list', () => {
   const dir = copyTop();
   const p = path.join(dir, 'README.md');
