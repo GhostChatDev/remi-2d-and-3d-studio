@@ -23,6 +23,7 @@ var veil: float = 0.0                # flash over the picture, 0..1
 var veil_colour: Color = Color.WHITE
 var sparks: Array[Dictionary] = []   # {at, v, left, all, colour, size, fall}
 var texts: Array[Dictionary] = []    # {at, left, text, colour}
+var painter: Callable = Callable()   # func(what: String, at: Vector2, weight: int, dir: Vector2): draws the sparks of hits and the dust instead (kit feel)
 var _dice := RandomNumberGenerator.new()
 var _back: Vector2 = Vector2.ZERO    # speed of the kick
 var _clock: int = _dice.randi_range(0, 9999)
@@ -48,8 +49,11 @@ static func hit(at: Vector2, weight: int, dir: Vector2 = Vector2.RIGHT, damage: 
 		return
 	shake(ActWeight.SHAKE[weight])
 	push(dir.normalized() * ActWeight.KICK[weight])
-	current._spray(at, 3 + 3 * weight, colour, dir, 1.0 + 0.6 * weight)
-	current.sparks.append({"at": at, "v": Vector2.ZERO, "left": 5, "all": 5, "colour": Color.WHITE, "size": 3 + 2 * weight, "fall": 0.0})
+	if current.painter.is_valid():
+		current.painter.call("hit", at, weight, dir)
+	else:
+		current._spray(at, 3 + 3 * weight, colour, dir, 1.0 + 0.6 * weight)
+		current.sparks.append({"at": at, "v": Vector2.ZERO, "left": 5, "all": 5, "colour": Color.WHITE, "size": 3 + 2 * weight, "fall": 0.0})
 	if damage > 0 and current.numbers:
 		number(at + Vector2(0, -10), str(damage))
 
@@ -78,7 +82,9 @@ static func burst(at: Vector2, count: int, colour: Color) -> void:
 
 ## A little dust at the feet.
 static func dust(at: Vector2, dir: float = 0.0) -> void:
-	if current != null:
+	if current != null and current.painter.is_valid():
+		current.painter.call("dust", at, 0, Vector2(dir, 0))
+	elif current != null:
 		current._spray(at, 3, Color(0.8, 0.82, 0.9, 0.7), Vector2(dir, -0.3), 0.7, 0.02)
 
 

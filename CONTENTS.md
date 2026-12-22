@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 157,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 158,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -546,7 +546,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 35 - | lines 111-114 | 55 tokens | Not proven
 35 - | lines 115-126 | 198 tokens | Ready prompt (after step 6, never at the end)
 
-36 = 36-2D-ACTION-KIT.md | whole file 3515 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
+36 = 36-2D-ACTION-KIT.md | whole file 4470 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
 36 §1 | lines 7-45 | 930 tokens | 1. Four heroes to start from
 36 §2 | lines 46-53 | 165 tokens | 2. Blows
 36 §3 | lines 54-71 | 349 tokens | 3. The world stops
@@ -554,9 +554,10 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 36 §5 | lines 85-100 | 225 tokens | 5. Bosses as data
 36 §6 | lines 101-118 | 435 tokens | 6. Camera
 36 §7 | lines 119-122 | 64 tokens | 7. A level is text
-36 §9 | lines 123-173 | 897 tokens | 9. What he does: words to hear, clips to see
-36 - | lines 174-177 | 87 tokens | Not proven
-36 - | lines 178-187 | 148 tokens | Ready prompt (steps 2 to 4)
+36 §8 | lines 123-156 | 943 tokens | 8. All of it with one line
+36 §9 | lines 157-207 | 897 tokens | 9. What he does: words to hear, clips to see
+36 - | lines 208-211 | 99 tokens | Not proven
+36 - | lines 212-221 | 148 tokens | Ready prompt (steps 2 to 4)
 
 37 = 37-RUN-AND-GUN-AND-BLADE-ACTION.md | whole file 1505 tokens | 37. Run-and-gun and blade action: weapons, too much animation, breaking bosses, ranks
 37 part A | lines 9-51 | 576 tokens | Part A. Run-and-gun
