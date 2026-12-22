@@ -13,7 +13,7 @@ const COLOURS: Dictionary = {
 	"library": "0a0d15 121e2c 1c323e 2e4c54 4e7470 88a894 d8e2bc 23132c 432048 74346a ae5890 553628 90603a dcaa58 fff4b4 40b490",
 	"attic": "0a0c1a 141a36 222e56 384a7a 5c78a8 98b4d6 e4f2fc 1b1628 382a42 604662 926c84 4a3a3a 84684e d2aa62 fff2bc 5fd2da"}
 const STYLES: Dictionary = {
-	"hall": {"body": "block", "face": 3, "light": 4, "dark": 2, "deep": 0, "cap": [6, 5, 4], "wood": [12, 11, 8, 7], "metal": [6, 5, 4, 0], "lamp": [14, 13]},
+	"hall": {"body": "block", "face": 3, "light": 4, "dark": 2, "deep": 0, "cap": [6, 5, 4], "wood": [13, 12, 11, 7], "metal": [6, 5, 4, 0], "lamp": [14, 13]},
 	"cellar": {"body": "brick", "face": 3, "light": 4, "dark": 2, "deep": 0, "cap": [6, 5, 4], "wood": [13, 12, 11, 7], "metal": [6, 5, 4, 0], "lamp": [14, 13]},
 	"library": {"body": "block", "face": 11, "light": 12, "dark": 8, "deep": 0, "cap": [13, 12, 11], "wood": [13, 12, 11, 7], "metal": [6, 5, 4, 0], "lamp": [14, 15]},
 	"attic": {"body": "plate", "face": 3, "light": 4, "dark": 2, "deep": 0, "cap": [6, 5, 4], "wood": [13, 12, 11, 7], "metal": [6, 5, 4, 0], "lamp": [14, 13]}}
@@ -94,18 +94,23 @@ static func _cellar_wall(c: SprCanvas) -> void:
 				c.put(x, y, 1 if (x + y * 2) % 11 == 0 else 4 if posmod(x, step) > step / 2 else 3)
 	for k in 5:
 		var mid := k * step + step / 2
-		if k % 2 == 1:                       # shelves with jars and hanging pans
-			for row in 2:
-				var y := 92 + row * 30
-				c.rect(mid - 34, y, 68, 3, 11)
-				c.rect(mid - 34, y, 68, 1, 12)
-				for i in 7:
-					var x := mid - 31 + i * 9
-					var tall := c.rng.randi_range(6, 13)
-					var tone: int = [9, 15, 12, 5, 8][c.rng.randi() % 5]
-					c.rect(x, y - tall, 6, tall, tone)
-					c.rect(x, y - tall, 1, tall, 6 if tone == 5 else 13)
-					c.rect(x + 1, y - tall - 2, 4, 2, 11)
+		if k % 2 == 1:                       # a dark cupboard sunk into the wall: a frame all round, so nobody takes it for a plank to stand on
+			c.rect(mid - 27, 80, 54, 62, 0)
+			c.rect(mid - 25, 82, 50, 58, 7)
+			for row in 3:
+				var y := 99 + row * 19
+				c.rect(mid - 25, y, 50, 1, 1)
+				for i in 6:
+					var x := mid - 23 + i * 8
+					var tall := c.rng.randi_range(5, 10)
+					var tone: int = [8, 2, 11, 3, 8][c.rng.randi() % 5]
+					c.rect(x, y - tall, 5, tall, tone)
+					c.rect(x, y - tall, 1, tall, 3 if tone != 3 else 4)
+			for x: int in [mid - 28, mid - 1, mid + 26]:
+				c.rect(x, 80, 2, 62, 2)
+				c.rect(x, 80, 1, 62, 3)
+			for y: int in [79, 141]:
+				c.rect(mid - 28, y, 56, 2, 2)
 			c.rect(mid - 36, 52, 72, 2, 4)
 			for i in 5:
 				var x := mid - 28 + i * 14
@@ -218,8 +223,7 @@ static func _library_wall(c: SprCanvas) -> void:
 					if fat > 2:
 						c.rect(at, low - tall + 3, fat - 1, 1, 13 if c.rng.randi() % 3 == 0 else 12)
 					at += fat
-				c.rect(from, low, wide, 3, 11)
-				c.rect(from, low, wide, 1, 12)
+				c.rect(from, low, wide, 3, 7)      # no light on the edge: only what carries is lit
 	c.rect(0, 0, c.w, 14, 8)
 	c.rect(0, 10, c.w, 4, 11)
 	c.rect(0, 10, c.w, 1, 13)

@@ -1,10 +1,10 @@
 class_name CasHeroView
 extends RefCounted
 ## The picture of the hero: the baked sheet, and on it what must follow with weight and could not be baked:
-## a tail of pale hair, two tails of the coat, the trace of the weapon, and ghosts of himself when he is fast.
+## a copper braid, two tails of the coat, the trace of the weapon, and ghosts of himself when he is fast.
 
-const HAIR: Array[Color] = [Color("#3a3f5c"), Color("#a8b8dc"), Color("#e4eeff")]
-const COAT: Array[Color] = [Color("#2a0c1c"), Color("#741c38"), Color("#a3304a")]
+const HAIR: Array[Color] = [Color("#3a1418"), Color("#a8442a"), Color("#ee8c4a")]
+const COAT: Array[Color] = [Color("#2e1418"), Color("#b06c1c"), Color("#e8a42c")]
 const GOLD := Color("#d8a848")
 const GHOSTS: int = 4
 
@@ -94,11 +94,29 @@ func draw(h: ActBody, s: Dictionary) -> void:
 	art.draw(h, s.clip, s.phase, s.t, Vector2.ZERO, h.facing < 0)
 	_band(h, hair, [1.5, 2.0, 2.2, 2.0, 1.5, 0.8], HAIR[0], 1.0)
 	_band(h, hair, [1.5, 2.0, 2.2, 2.0, 1.5, 0.8], HAIR[1], 0.0)
-	for i in range(1, 5):
-		h.draw_rect(Rect2((hair[i] - h.position).round() + Vector2(-1, 0), Vector2(1, 2)), HAIR[2])
+	for i in range(1, 5):                                 # the strands of the braid cross from side to side
+		h.draw_rect(Rect2((hair[i] - h.position).round() + Vector2(-1 + i % 2, 0), Vector2(2, 1)), HAIR[2])
+	h.draw_rect(Rect2((hair[5] - h.position).round() + Vector2(-1, -1), Vector2(2, 2)), GOLD)
 	h.draw_rect(Rect2((hair[0] - h.position).round() + Vector2(-1, 0), Vector2(3, 2)), GOLD)
+	_hat_light(h, s)
 	if hero.attack != null:
 		_trace(h, hero.attack, hero.t)
+
+
+## The candle on his hat: it stands where the crown is in every frame, its flame bends back when he runs, and dies with him.
+func _hat_light(h: ActBody, s: Dictionary) -> void:
+	var head := _place(0, s.clip, s.phase, s.t, h.facing)
+	var up := (head - _place(1, s.clip, s.phase, s.t, h.facing)).normalized()
+	var foot := (head + up * 5.0).round()
+	h.draw_rect(Rect2(foot + Vector2(-2, -4), Vector2(4, 4)), HAIR[0])
+	h.draw_rect(Rect2(foot + Vector2(-1, -4), Vector2(2, 4)), Color("#fff4d0"))
+	if s.clip in ["ko", "lie"] or (h as CasHero).st == "mist":
+		return
+	var tall: float = [4.0, 5.0, 4.0, 3.0][steps / 5 % 4]
+	var bend := clampf(-h.vel.x * 0.9, -3.0, 3.0)
+	h.draw_rect(Rect2(foot + Vector2(-2, -7), Vector2(4, 3)), Color("#ff8a2a"))
+	h.draw_rect(Rect2((foot + Vector2(-1 + bend * 0.5, -6 - tall)).round(), Vector2(2, tall)), Color("#ffb040"))
+	h.draw_rect(Rect2(foot + Vector2(-1, -6), Vector2(2, 2)), Color("#fff6c8"))
 
 
 ## A soft band along a chain, `grow` px wider for the dark line round it.

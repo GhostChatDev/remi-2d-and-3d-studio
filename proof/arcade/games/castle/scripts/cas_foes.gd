@@ -43,11 +43,11 @@ const LORDS: Dictionary = {
 			"orbit": {"type": "spiral", "warn": 40, "arms": 3, "steps": 96, "every": 9, "recover": 50, "shot": {"speed": 1.5, "clip": "page", "size": 6}}, "shelf": {"type": "rain", "warn": 38, "columns": 7, "gap": 38.0, "every": 8, "recover": 30, "shot": {"clip": "tome", "size": 9}},
 			"stoop": {"type": "swoop", "warn": 32, "speed": 3.2, "steps": 46, "recover": 40}},
 		"phases": [{"from": 1.0, "order": ["pages", "index", "stoop"], "rest": 40}, {"from": 0.6, "order": ["shelf", "index", "pages", "stoop"], "rest": 30}, {"from": 0.3, "order": ["orbit", "index", "shelf", "stoop"], "rest": 22, "speed": 1.2}]},
-	"host": {"title": "The Host", "exp": 300, "size": Vector2i(18, 54), "hp": 300, "damage": 9, "stay": 76, "speed": 0.9, "colour": Color("#d83a50"),
+	"host": {"title": "The Host", "exp": 300, "size": Vector2i(18, 54), "hp": 300, "damage": 9, "stay": 76, "speed": 0.9, "colour": Color("#38b89c"),
 		"patterns": {"greet": {"type": "strike", "warn": 28, "active": 7, "lunge": 2.4, "recover": 34, "box": Rect2i(-6, -52, 66, 46)}, "guest": {"type": "blink", "warn": 26, "steps": 24, "away": 38, "active": 8, "recover": 40, "box": Rect2i(-6, -52, 60, 50)},
-			"toast": {"type": "fan", "warn": 30, "count": 7, "spread": 90.0, "shots": 2, "every": 28, "recover": 34, "shot": {"speed": 2.0, "clip": "ember", "size": 6}}, "carpet": {"type": "wave", "warn": 32, "sides": 2, "speed": 2.8, "recover": 32},
-			"candles": {"type": "rain", "warn": 36, "columns": 8, "gap": 36.0, "every": 7, "recover": 26, "shot": {"clip": "ember", "size": 8}}, "stare": {"type": "beam", "warn": 44, "active": 34, "high": 16, "recover": 44},
-			"dance": {"type": "spiral", "warn": 40, "arms": 4, "steps": 108, "every": 10, "recover": 50, "shot": {"speed": 1.5, "clip": "ember", "size": 6}}, "rush": {"type": "charge", "warn": 30, "speed": 3.8, "steps": 80, "dizzy": 60, "recover": 30}},
+			"toast": {"type": "fan", "warn": 30, "count": 7, "spread": 90.0, "shots": 2, "every": 28, "recover": 34, "shot": {"speed": 2.0, "clip": "glass", "size": 6}}, "carpet": {"type": "wave", "warn": 32, "sides": 2, "speed": 2.8, "recover": 32},
+			"candles": {"type": "rain", "warn": 36, "columns": 8, "gap": 36.0, "every": 7, "recover": 26, "shot": {"clip": "taper", "size": 8}}, "stare": {"type": "beam", "warn": 44, "active": 34, "high": 16, "recover": 44},
+			"dance": {"type": "spiral", "warn": 40, "arms": 4, "steps": 108, "every": 10, "recover": 50, "shot": {"speed": 1.5, "clip": "dish", "size": 6}}, "rush": {"type": "charge", "warn": 30, "speed": 3.8, "steps": 80, "dizzy": 60, "recover": 30}},
 		"phases": [{"from": 1.0, "order": ["greet", "toast", "guest", "carpet"], "rest": 36}, {"from": 0.65, "order": ["stare", "guest", "candles", "greet", "rush"], "rest": 26}, {"from": 0.3, "order": ["dance", "guest", "candles", "rush", "toast", "carpet"], "rest": 16, "speed": 1.2}]},
 }
 ## The turning house: who stands on the digits, for each of its three floors.

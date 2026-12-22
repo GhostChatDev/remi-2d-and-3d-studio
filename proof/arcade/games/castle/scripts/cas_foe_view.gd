@@ -119,7 +119,7 @@ static func shot(on: ActShots, s: Dictionary) -> void:
 				on.draw_rect(Rect2(-5, -4, 8, 8), Color("#dfe8f4"))
 				on.draw_rect(Rect2(3, -1, 7, 3), Color("#ff6b5a"))
 			elif s.clip == "taper":
-				on.draw_rect(Rect2(-7, -2, 14, 4), Color("#2a1020"))
+				on.draw_rect(Rect2(-7, -2, 14, 4), Color("#2a1020") if s.team == ActBox.HERO else Color("#d82a4a"))
 				on.draw_rect(Rect2(-6, -1, 11, 2), Color("#fff4d0"))
 				on.draw_rect(Rect2(4, -2, 4, 3), Color("#ffb040"))
 			elif s.clip == "tome":
@@ -151,6 +151,15 @@ static func shot(on: ActShots, s: Dictionary) -> void:
 				var low := at.y + (r if s.clip == "fire" else 3.0)
 				on.draw_primitive([Vector2(x - 4, low), Vector2(x, low - h - 5), Vector2(x + 4, low)], [Color("#d8402a"), Color("#ff8a3a"), Color("#d8402a")], [])
 				on.draw_primitive([Vector2(x - 2, low), Vector2(x, low - h), Vector2(x + 2, low)], [Color("#fff0a0"), Color("#ffd860"), Color("#fff0a0")], [])
+		"glass":                                 # the Host drinks to you
+			on.draw_set_transform(at, sin(spin) * 0.7, Vector2.ONE)
+			on.draw_colored_polygon([Vector2(-6, -8), Vector2(6, -8), Vector2(5, -1), Vector2(2, 2), Vector2(2, 5), Vector2(5, 8), Vector2(-5, 8), Vector2(-2, 5), Vector2(-2, 2), Vector2(-5, -1)], Color("#2a1020"))
+			on.draw_rect(Rect2(-4, -7, 8, 6), Color("#ff4a6a"))
+			on.draw_rect(Rect2(-4, -7, 8, 2), Color("#fff4dc"))
+			on.draw_rect(Rect2(-3, -1, 6, 1), Color("#ff4a6a"))
+			on.draw_rect(Rect2(-1, 1, 2, 5), Color("#fff4dc"))
+			on.draw_rect(Rect2(-3, 6, 6, 1), Color("#fff4dc"))
+			on.draw_set_transform(Vector2.ZERO)
 		"moth":
 			var flap := absf(sin(spin * 1.6)) * 4.0 + 1.0
 			on.draw_rect(Rect2(at.x - 4, at.y - flap, 3, flap + 1), c)
