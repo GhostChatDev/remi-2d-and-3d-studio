@@ -23,6 +23,8 @@ func run() -> void:
 		for id in FightData.ids(kind):
 			_moves(FightData.load_id(id), clips, body)
 			_smooth(id, kind, body)
+		for by: String in ["blow", "throw"]:
+			_beaten(kind, by, body)
 	for clip: String in FightBody.STRIDES:
 		check(absi(roundi(absf(clips.call("stride", clip)) * 1000) - int(FightBody.STRIDES[clip])) <= 1, "%s: the stride is the one of the body" % clip)
 
@@ -75,3 +77,42 @@ func _smooth(id: String, kind: String, body: Node3D) -> void:
 			last[joint] = at
 		before = now
 	check(worst < 0.45, "%s: no jerk of the body in a whole fight: %.2f m at the most (%s)" % [id, worst, where])
+
+
+## Who is knocked out falls once and stays down: the head only goes down, and nothing jumps when the back meets the floor.
+func _beaten(kind: String, by: String, body: Node3D) -> void:
+	var ids := FightData.ids(kind)
+	var sim := bout(kind, ids[0], ids[1], 700)
+	var loser: FightBody = sim.fighters[1]
+	loser.hp = 1
+	if by == "blow":
+		hold(sim, 5, FightInput.LP, 2, 6)                 # who walks forward does not guard
+		hold(sim, 5, 0, 12, 6)
+	else:
+		do_move(sim, sim.fighters[0].data.moves.filter(func(m: FightMove) -> bool: return m.kind == FightMove.Kind.THROW)[0])
+	var low: float = 9.0
+	var rise: float = 0.0
+	var jerk: float = 0.0
+	var last: float = -1.0
+	var lay: int = 0
+	for i in 300:
+		sim.step(0, 0)
+		if sim.round > 1:
+			break
+		if loser.pause > 0 or loser.state != S.DOWN and loser.state != S.LAUNCHED:
+			last = -1.0
+			continue
+		var view: Dictionary = loser.view()
+		body.call("snap", view.clip, view.phase, view.t / 1000.0)
+		var head: float = (body.call("joint", "head") as Vector3).y + loser.y / 1000.0
+		if last >= 0.0 and loser.vy <= 0:       # from the top of the flight on
+			jerk = maxf(jerk, absf(head - last))
+		if loser.state == S.DOWN:
+			lay += 1
+		if loser.vy <= 0:
+			low = minf(low, head)
+			rise = maxf(rise, head - low)
+		last = head
+	check(sim.wins[0] == 1 and lay > 60, "%s: knocked out by a %s (%d steps on the floor)" % [kind, by, lay])
+	check(rise < 0.2, "%s: after a %s the beaten one stays down (head rises %.2f m)" % [kind, by, rise])
+	check(jerk < 0.3, "%s: after a %s he falls without a jump in the picture (%.2f m in a step)" % [kind, by, jerk])

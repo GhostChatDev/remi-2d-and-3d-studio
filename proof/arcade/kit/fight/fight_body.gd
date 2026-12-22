@@ -9,6 +9,10 @@ const STATE_NAMES: Array[String] = ["stand", "walk_f", "walk_b", "crouch", "rise
 	"hit", "block", "launched", "splat", "crumple", "down", "getup", "roll", "hold", "held", "tech"]
 ## How far the feet of the walking clips carry in one round of the loop, mm. The same as RigClips.stride().
 const STRIDES: Dictionary = {"walk_f": 460, "walk_b": 420, "run": 2650}
+## The clip "knockdown" falls, touches the floor at this place (0..1000), bounces a little and lies.
+const TOUCH: int = 280
+const SINK: int = 600                     # mm above the floor where a falling body turns flat
+const SETTLE: int = 22                    # steps from the touch until it lies still
 ## The parts of the state that are saved, in this order. A test compares this list with the variables below.
 const SAVED: Array[String] = ["x", "y", "z", "face_x", "face_z", "hp", "meter", "state", "t", "dur", "move_id", "contact", "contact_t", "queued", "pause",
 	"vy", "air_v", "dir_x", "dir_z", "push_left", "combo", "combo_damage", "taken", "taken_damage", "juggle", "extender", "bounce", "locked", "armor_left",
@@ -193,13 +197,15 @@ func view() -> Dictionary:
 		State.LAUNCHED:
 			if vy > 20:
 				return _phase("launched", "stun", clampi(1000 - vy * 7, 0, 1000), 1000)
-			return _phase("knockdown" if locked else "hit_air", "stun", clampi(500 - vy * 5, 0, 1000), 1000)
+			if y < SINK:
+				return _phase("knockdown", "stun", TOUCH * (SINK - y) / SINK, 1000)
+			return _phase("knockdown", "stun", 0, 1000) if locked else _phase("hit_air", "stun", clampi(500 - vy * 5, 0, 1000), 1000)
 		State.SPLAT:
 			return _phase("wall_splat", "stun", t, dur)
 		State.CRUMPLE:
 			return _phase("knockdown", "stun", t, dur)
 		State.DOWN:
-			return _phase("ko", "stun", mini(t * 40, 1000), 1000) if hp <= 0 else _loop("lie", 60)
+			return _phase("knockdown", "stun", TOUCH + (1000 - TOUCH) * t / dur, 1000) if t < dur else _loop("lie", 60)
 		State.HELD:
 			return _phase("thrown", "stun", t, dur)
 		State.TECH:
