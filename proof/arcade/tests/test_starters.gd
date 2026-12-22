@@ -14,8 +14,8 @@ func run() -> void:
 			print(out[0])
 		check(code == 0 and "CHECK: PASS" in out[0], "%s: one command, everything green after %.0f s" % [kind, seconds])
 		check(seconds < 60.0, "%s: in less than a minute" % kind)
-		check("ok    tests/test_play.gd" in out[0], "%s: a bot played it to the goal" % kind)
-		for file in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "game/data.gd"]:
+		check("ok    tests/test_play.gd" in out[0] and "ok    tests/test_rules.gd" in out[0], "%s: a bot played it to the goal, its rules hold" % kind)
+		for file in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "game/data.gd"]:
 			check(FileAccess.file_exists(game.path_join(file)), "%s: %s" % [kind, file])
 		check(FileAccess.get_file_as_string(game.path_join("AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % kind)
 		_settings(kind, game)

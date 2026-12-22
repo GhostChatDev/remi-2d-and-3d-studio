@@ -15,6 +15,7 @@ func run() -> void:
 	await frames(120)
 	check(game.mode == GameMain.Mode.PLAY and not game.room.reached(), "standing still wins nothing")
 
+	SndBox.forget_counts()
 	var bot := GameBot.new(game.room)
 	game.room.hero.control = bot.think
 	for i in 60 * 60:
@@ -27,6 +28,8 @@ func run() -> void:
 	check(game.room.foes_left() < game.room.foes.size(), "a foe fell on the way")
 	for what in GameData.WAY_NEEDS:
 		check(bot.seen.has(what), "the way needs '%s' (if it no longer shall: take that out of WAY_NEEDS in game/data.gd)" % what)
+	for sound: String in ["step", "jump", "land", "dash", "whoosh", "slash", "blast", "level_up"]:
+		check(SndBox.count(sound) > 0, "heard: %s" % sound)
 
 	await frames(30)
 	await tap("act_jump")
