@@ -218,3 +218,29 @@ func _draw() -> void:
 ## The placeholder picture; every kind draws its own.
 func draw_shape() -> void:
 	draw_rect(Rect2(-size.x / 2, -size.y, size.x, size.y), Color("#8fa3bf"))
+
+
+# --- his picture, for those who add to it or look at it: feel, sound, the motion viewer. The skin answers (SprSkin); a game may do it itself. ------
+
+## The node that draws him; he himself, if he has no skin.
+func look_body() -> CanvasItem:
+	return _look("look_body", skin if skin is CanvasItem else self)
+
+
+## The picture that lies before live cloth: near arm and weapon. Null: there is none.
+func look_over() -> CanvasItem:
+	return _look("look_over", null)
+
+
+## The light of the blade, or null.
+func look_smear() -> CanvasItem:
+	return _look("look_smear", null)
+
+
+## Where hand, tip, neck, head, hip ... are in the picture of this step, in world px. "feet" is always there, the others if the picture knows them.
+func look_points() -> Dictionary:
+	return _look("look_points", {"feet": drawn_at()})
+
+
+func _look(what: String, otherwise: Variant) -> Variant:
+	return skin.call(what) if skin != null and skin.has_method(what) else otherwise

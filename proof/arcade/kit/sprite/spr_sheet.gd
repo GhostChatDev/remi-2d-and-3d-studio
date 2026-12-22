@@ -20,6 +20,8 @@ var strides: Dictionary = {}           # clip -> px the body travels in one roun
 var palette: PackedColorArray = []
 var height_px: int = 0
 var problems: Array[String] = []
+var missing: Array[String] = []        # clips somebody asked for that are not there; a warning tells of each one once
+var file: String = ""                  # where it comes from, without an ending
 var _atlas: Dictionary = {}
 
 static var _open: Dictionary = {}
@@ -30,6 +32,7 @@ static func open(path: String) -> SprSheet:
 	if _open.has(path):
 		return _open[path]
 	var sheet := SprSheet.new()
+	sheet.file = path
 	var json: Variant = JSON.parse_string(FileAccess.get_file_as_string(path + ".json")) if FileAccess.file_exists(path + ".json") else null
 	if not json is Dictionary or not json.has("clips"):
 		sheet.problems.append("%s.json is missing or has no clips" % path)
@@ -71,7 +74,7 @@ func count(clip: String, phase: String) -> int:
 
 
 ## The numbers of a frame: x, y, w, h, feet x, feet y. A phase that was not baked shows the clip's nearest one,
-## a clip that was not baked shows the first clip of the sheet, so a fighter is never invisible.
+## a clip that was not baked shows the first clip of the sheet, so a fighter is never invisible; a warning names it. So bake "idle" first.
 func numbers(clip: String, phase: String, t: float) -> Array:
 	if clips.is_empty():
 		return [0, 0, 1, 1, 0, 0]
@@ -80,7 +83,10 @@ func numbers(clip: String, phase: String, t: float) -> Array:
 
 
 ## The list of a clip and phase, or of the nearest there is.
-static func _of(all: Dictionary, clip: String, phase: String) -> Array:
+func _of(all: Dictionary, clip: String, phase: String) -> Array:
+	if not all.has(clip) and not clip in missing:
+		missing.append(clip)
+		push_warning("%s has no clip '%s' and shows '%s': bake it, or ask for one of %s" % [file, clip, all.keys()[0], ", ".join(clips.keys())])
 	var phases: Dictionary = all.get(clip, all.values()[0])
 	return phases.get(phase, phases.values()[-1 if phase == "recovery" or phase == "stun" else 0])
 
