@@ -52,7 +52,7 @@ func read(all: Array[LookShot], begin: int, at: Vector2, scale: float) -> Dictio
 	_prepare()
 	var from := blows()
 	if from.size() < 2:
-		return _all()
+		return LookFaults.sort(_all())
 	var f := {}
 	var each: Array[Dictionary] = []
 	for k in from.size():
@@ -60,14 +60,18 @@ func read(all: Array[LookShot], begin: int, at: Vector2, scale: float) -> Dictio
 		each.append(one)
 		if k == 0:
 			f = one.duplicate(true)
+			one.erase("faults")
+			for fault: Dictionary in f.faults:
+				fault.blow = 1
 			continue
 		for name: String in one.steps_of:
 			f.steps_of[name] = f.steps_of.get(name, 0) + one.steps_of[name]
 		for fault: Dictionary in one.faults:
 			f.faults.append(fault.merged({"blow": k + 1}))
+		one.erase("faults")
 	f.all_steps = shots.size() - first
 	f.blows = each                     # the numbers above are those of the first blow, steps and faults those of all
-	return f
+	return LookFaults.sort(f)
 
 
 ## Where each blow of a combo begins: a wind-up that comes after a strike.

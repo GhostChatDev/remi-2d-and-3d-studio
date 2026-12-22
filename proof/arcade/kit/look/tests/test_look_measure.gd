@@ -29,6 +29,7 @@ func run() -> void:
 	_lying_feet()
 	_pictures()
 	_combo()
+	_order()
 	_struck()
 	_unknown()
 
@@ -82,7 +83,7 @@ func _line(im: Image, a: Vector2, b: Vector2, c: Color, wide: int) -> void:
 
 
 func faults(f: Dictionary) -> Array:
-	return f.faults.map(func(x: Dictionary) -> String: return x.id)
+	return (f.faults + f.hints).map(func(x: Dictionary) -> String: return x.id)
 
 
 func _clean() -> void:
@@ -317,6 +318,38 @@ func _combo() -> void:
 	check(f.blows.size() == 2 and f.steps_of.active == 6, "two blows in a row are measured one by one, their steps added: %s" % f.steps_of)
 	check(f.blows[1].contact.step == f.blows[0].contact.step + 16, "the steps are counted on through the second blow: %d and %d" % [f.blows[0].contact.step, f.blows[1].contact.step])
 	check(faults(f) == ["no_windup"] and f.faults[0].blow == 2, "only the second one gets the complaint: %s" % [f.faults])
+
+
+## The three gravest first, each kind once; what comes with nearly every blow is only a hint.
+func _order() -> void:
+	var all: Array[LookShot] = []
+	for k in 3:                                      # one sound, torn, nothing wound up, the body covered, sliding: three times over
+		var bad := blow("torn")
+		for i in bad.size():
+			var other := blow("hidden")[i]
+			bad[i].whole = other.whole
+			bad[i].root.x += 6.0 * i
+			for id: String in bad[i].points:
+				bad[i].points[id].x += 6.0 * i
+			bad[i].sounds.resize(mini(bad[i].sounds.size(), 1))
+			bad[i].frame = "strike" if i < 10 else str(i)
+		all.append_array(bad.slice(0 if k == 0 else 1))
+	var f := LookMeasure.facts(all, 1, ORIGIN, 1.0)
+	var first: Array = f.faults.map(func(x: Dictionary) -> String: return x.id)
+	var rest: Array = f.hints.map(func(x: Dictionary) -> String: return x.id)
+	check(first.size() == 3 and "thin_sound" in rest and not "thin_sound" in first, "three complaints, the rest are hints: %s, %s" % [first, rest])
+	check(first.slice(0, 2) == ["torn", "feet_slide"], "the gravest come first: %s" % [f.faults.map(func(x: Dictionary) -> Array: return [x.id, x.grave])])
+	check((first + rest).all(func(id: String) -> bool: return (first + rest).count(id) == 1), "each kind of complaint is told once")
+	check(f.faults[0].grave >= f.faults[1].grave and f.faults[1].grave >= f.faults[2].grave, "in order")
+	check("blow" in f.faults[0].also[0] and f.faults[0].also.size() >= 1, "... with the other blows it is in: %s" % [f.faults[0]])
+	var few := LookMeasure.facts(_quiet(), 1, ORIGIN, 1.0)
+	check(few.faults.is_empty() and few.hints.map(func(x: Dictionary) -> String: return x.id) == ["thin_sound"], "a sound blow with one sound has no complaint, only a hint: %s" % [few.hints])
+
+
+func _quiet() -> Array[LookShot]:
+	var shots := blow()
+	shots[5].sounds.assign(["hit"])
+	return shots
 
 
 ## Somebody hits him while he runs: that freeze is no blow of his.

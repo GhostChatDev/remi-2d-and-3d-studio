@@ -4,7 +4,7 @@ extends TestKit
 
 const STAGE: String = "stage=kit/look/tests/look_dummy.gd"
 const WANTED: Dictionary = {"clean": [], "torn": ["torn"], "smear": ["smear_off"], "hidden": ["hidden"], "no_windup": ["no_windup"], "slide": ["feet_slide"], "button": [],
-	"inside": [], "inside_off": ["smear_off"], "early": ["no_windup", "strike_early"], "painted": [], "sheathed": [], "named": ["smear_off"]}
+	"inside": [], "inside_off": ["smear_off"], "early": ["strike_early", "no_windup"], "painted": [], "sheathed": [], "named": ["smear_off"]}
 
 var out: String = ""
 
@@ -42,7 +42,7 @@ func _faults() -> void:
 		if f.is_empty():
 			print(told[1])
 			continue
-		var ids: Array = f.faults.map(func(x: Dictionary) -> String: return x.id)
+		var ids: Array = (f.faults + f.hints).map(func(x: Dictionary) -> String: return x.id)
 		check(ids == WANTED[move], "%s: complaints %s, wanted %s" % [move, ids, WANTED[move]])
 	var clean := _facts("look_dummy_clean")
 	check(clean.steps_of == {"startup": 8.0, "active": 4.0, "recovery": 14.0, "frozen": 5.0}, "the steps of each phase are counted: %s" % clean.steps_of)

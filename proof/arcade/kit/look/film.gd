@@ -229,12 +229,15 @@ func _lay(a: LookReel, b: LookReel, folder: String) -> void:
 
 func _ids(r: LookReel) -> String:
 	var ids: Array = r.facts.faults.map(func(f: Dictionary) -> String: return f.id)
-	return "none" if ids.is_empty() else ", ".join(ids)
+	return ("none" if ids.is_empty() else ", ".join(ids)) + ("" if r.facts.get("hints", []).is_empty() else " (and %d hints)" % r.facts.hints.size())
 
 
 func _tell(r: LookReel, folder: String, ms: int) -> void:
 	print("LOOK: %s   %s   (%.1f s)" % [LookPaper._heading(r), folder, ms / 1000.0])
 	for f: Dictionary in r.facts.faults:
-		print("  %-14s step %2d: %s" % [f.id, f.step, f.says])
+		var also: Array = f.get("also", []).map(func(a: Dictionary) -> String: return str(int(a.step)))
+		print("  %-14s step %2d: %s%s" % [f.id, f.step, f.says, "" if also.is_empty() else "; also from step " + ", ".join(also)])
+	if not r.facts.hints.is_empty():
+		print("  hints          %s; more in facts.json" % ", ".join(r.facts.hints.map(func(f: Dictionary) -> String: return "%s (step %d)" % [f.id, f.step])))
 	for u: String in r.facts.not_measured:
 		print("  not measured   %s" % u)
