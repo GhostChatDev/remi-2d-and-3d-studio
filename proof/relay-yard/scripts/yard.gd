@@ -14,6 +14,7 @@ const SPAWN: Vector3 = Vector3(0.0, YardPlayer.HEIGHT * 0.5 + 0.01, 0.0)
 
 var player: YardPlayer
 var rig: CameraRig
+var game: RunGame
 
 
 func _ready() -> void:
@@ -48,6 +49,9 @@ func _ready() -> void:
 	var touch := TouchControls.new(player, rig)
 	touch.name = "TouchControls"
 	add_child(touch)
+	game = RunGame.new(player)
+	game.name = "RunGame"
+	add_child(game)
 
 
 func _add_box(box_name: String, size: Vector3, pos: Vector3, color: Color) -> StaticBody3D:

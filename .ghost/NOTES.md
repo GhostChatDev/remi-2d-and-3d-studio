@@ -26,4 +26,7 @@ Written by Ghost Code from the task's records after each save.
 - proof/relay-yard/scripts/camera_rig.gd
 - proof/relay-yard/scripts/input_setup.gd
 - proof/relay-yard/scripts/player.gd
+- proof/relay-yard/scripts/run_game.gd
 - proof/relay-yard/scripts/touch_controls.gd
+- proof/relay-yard/scripts/yard.gd
+- proof/relay-yard/tests/test_movement.gd
