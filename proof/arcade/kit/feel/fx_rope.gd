@@ -21,6 +21,7 @@ var data: Dictionary = {}
 var ramp: PackedColorArray = FxStyle.ramp(["3a0d2c", "86182f", "cc3329", "f4662f", "ffb35e"])
 var end_ramp: PackedColorArray = FxStyle.ramp(["3a1a2a", "7e4526", "c07f2c", "f2c04f", "fff3b0"])
 var tall: float = 1.0
+var turns: int = 3                     # of keeping its length; more is firmer
 var side: int = 1                      # where the hero looks
 var p: PackedVector2Array = []         # in the world, from the root to the end
 var _old: PackedVector2Array = []
@@ -69,20 +70,21 @@ func step(root: Vector2, looks: int, ground: float = INF) -> void:
 		hang(root)
 	var last := p.size() - 1
 	var long := link()
+	var wind := Vector2(FxWind.at(p[last].x) * tall * 2.0, 0.0)
+	var now := Engine.get_physics_frames() * 0.31
 	for i in range(1, p.size()):
 		var v := (p[i] - _old[i]).limit_length(FASTEST * tall)
 		var heavy: float = data.weight if i == last else 1.0
 		var air: float = float(data.air) / heavy
-		var wind := Vector2(FxWind.at(p[i].x) * tall * 2.0, 0.0)
 		v += (wind - v) * air + Vector2(0, PULL * tall)
-		v.y += 0.22 * tall * sin(Engine.get_physics_frames() * 0.31 - i * 1.1) * minf(v.length() / (4.0 * tall), 1.0) / heavy     # fast cloth flutters
+		v.y += 0.22 * tall * sin(now - i * 1.1) * minf(v.length() / (4.0 * tall), 1.0) / heavy     # fast cloth flutters
 		_old[i] = p[i]
 		p[i] += v
 	p[0] = root
 	_old[0] = root
 	p[1] = p[1].lerp(root + way() * long, float(data.stiff))
 	p[2] = p[2].lerp(p[1] + way() * long, float(data.stiff) * 0.35)
-	for turn in 4:                     # keeps its length; the heavy end gives way last
+	for turn in turns:                 # keeps its length; the heavy end gives way last
 		for i in range(1, p.size()):
 			var d := p[i] - p[i - 1]
 			var fix := d * (1.0 - long / maxf(d.length(), 0.01))
@@ -107,7 +109,7 @@ func half(k: float) -> float:
 
 func _draw() -> void:
 	if p.size() > 2:
-		var line := FxInk.smooth(p, 3)
+		var line := FxInk.smooth(p, 2)
 		line.resize(line.size() - (1 if data.end == "drop" else 0))
 		ribbon(_ink, line, half, ramp, side)
 		_end(line)
@@ -117,25 +119,32 @@ func _draw() -> void:
 ## A round band along a line, as the body is drawn: the light falls on it from above and from where he looks.
 static func ribbon(ink: FxInk, line: PackedVector2Array, wide: Callable, tones: PackedColorArray, looks: int) -> void:
 	var lamp := Vector2(0.55 * looks, -0.83)
-	var edges: Array[PackedVector2Array] = [[], [], [], [], [], []]          # two of the dark line, two of the shade, body from .. , light from .. to
 	var n := line.size()
+	var out_a := PackedVector2Array()  # dark line, from edge to edge
+	var out_b := PackedVector2Array()
+	var a := PackedVector2Array()      # the band itself, from its bright edge to the other
+	var b := PackedVector2Array()
+	var body := PackedVector2Array()   # as far as its own colour goes, and its light
+	var light := PackedVector2Array()
 	for i in n:
 		var along := (line[mini(i + 1, n - 1)] - line[maxi(i - 1, 0)]).normalized()
 		var up := along.orthogonal()
-		up *= signf(up.dot(lamp)) if up.dot(lamp) != 0.0 else 1.0
+		var bright := up.dot(lamp)
+		if bright < 0.0:
+			up = -up
+			bright = -bright
 		var h: float = wide.call(float(i) / (n - 1))
-		var bright := absf(up.dot(lamp))
-		var out := line[i] + along * (1.0 if i == n - 1 else (-1.0 if i == 0 else 0.0))
-		edges[0].append(out + up * (h + 1.0))
-		edges[1].append(out - up * (h + 1.0))
-		edges[2].append(line[i] + up * h)
-		edges[3].append(line[i] - up * h)
-		edges[4].append(line[i] - up * h * lerpf(0.0, 0.45, bright))
-		edges[5].append(line[i] + up * h * lerpf(1.0, 0.25, bright))
-	ink.band(edges[0], edges[1], tones[0])
-	ink.band(edges[2], edges[3], tones[1])
-	ink.band(edges[2], edges[4], tones[2])
-	ink.band(edges[2], edges[5], tones[3])
+		var end := line[i] + along * (1.0 if i == n - 1 else (-1.0 if i == 0 else 0.0))
+		out_a.append(end + up * (h + 1.0))
+		out_b.append(end - up * (h + 1.0))
+		a.append(line[i] + up * h)
+		b.append(line[i] - up * h)
+		body.append(line[i] - up * h * 0.45 * bright)
+		light.append(line[i] + up * h * (1.0 - 0.75 * bright))
+	ink.band(out_a, out_b, tones[0])
+	ink.band(a, b, tones[1])
+	ink.band(a, body, tones[2])
+	ink.band(a, light, tones[3])
 
 
 func _end(line: PackedVector2Array) -> void:

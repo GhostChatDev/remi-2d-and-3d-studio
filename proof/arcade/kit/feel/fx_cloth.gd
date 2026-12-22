@@ -33,6 +33,7 @@ static func make(what: Dictionary, how_tall: float = 1.0) -> FxCloth:
 		var k := float(i) / (n - 1)    # 0 at the back, 1 in front
 		var t := FxRope.make({"way": [c.data.way[0] * (1.0 - 0.8 * k), c.data.way[1]], "long": c.data.long * (1.0 - 0.18 * absf(k - 0.35)), "links": c.data.links,
 				"wide": [2.0, 2.0], "weight": 1.3, "stiff": c.data.stiff, "air": c.data.air * (1.0 + c.data.fan * (1.0 - 2.0 * k)), "end": ""}, how_tall)
+		t.turns = 2
 		t.visible = false              # only its movement is used
 		c.add_child(t)
 		c.threads.append(t)

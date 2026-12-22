@@ -10,8 +10,9 @@ extends Node2D
 ## ghost: after-images of a dash, a launcher, a signature move. cloth: hair and cloth of the style.
 ## dust: of the ground, at steps, start, turn, skid, jump, landing (with small stones at weight 4) and wall. squash: body lower or higher for some steps.
 ## camera: a lean to the contact of a great blow. slow: slow motion for the last foe of a fight. rumble: the controller.
-const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white", "ghost", "cloth", "dust", "squash", "camera", "slow", "rumble"]
-const CALM: Dictionary = {"spark": 0.5, "debris": 0.5, "ghost": 0.0, "dust": 0.5, "squash": 0.0, "camera": 0.0}      # layer -> what is left of it with less motion; not named: all
+## light: what a great blow throws on the wall. wet: the mirror of FxWet.
+const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white", "ghost", "cloth", "dust", "squash", "camera", "slow", "rumble", "light", "wet"]
+const CALM: Dictionary = {"spark": 0.5, "debris": 0.5, "ghost": 0.0, "dust": 0.5, "squash": 0.0, "camera": 0.0, "light": 0.0}      # layer -> what is left of it with less motion; not named: all
 const LAUNCH: float = 0.15             # body heights a step up: a blow that throws higher is a launcher
 const FULL: float = 0.8                # of the speed of a run: from here on steps raise dust
 const BRAKE: int = 7                   # steps a skid raises dust at least; while he still slides it goes on
@@ -31,6 +32,7 @@ var trail := FxTrail.new()
 var dust := FxDust.new()
 var contact := FxHit.new()
 var white := FxWhite.new()
+var light := FxPulse.new()
 var squash := FxSquash.new()
 var camera := FxCamera.new()
 var loose: Array[Node2D] = []          # FxRope and FxCloth, as the style names them
@@ -62,6 +64,10 @@ static func off(layer: String) -> void:
 static func on(layer: String) -> void:
 	if _named(layer):
 		_off.erase(layer)
+
+
+static func is_off(layer: String) -> bool:
+	return _off.has(layer)
 
 
 static func _named(layer: String) -> bool:
@@ -101,6 +107,8 @@ func _meet(n: Node) -> void:
 
 func _dress() -> void:
 	trail.colours = style.blade
+	light.tall = tall
+	_behind(light)
 	dust.tall = tall
 	_behind(dust)
 	_behind(ghosts)
@@ -157,6 +165,7 @@ func _physics_process(_delta: float) -> void:
 			_strike(o.at, o.push, o.weight, style.spark)
 	_others = []
 	_landed = []
+	light.step()
 	contact.step()
 	white.step()
 
@@ -185,7 +194,11 @@ func heard(what: String, how: Dictionary) -> void:
 		"step":
 			if how.get("speed", 0.0) >= FULL * _run():
 				_puff("step", how)
-		"start", "turn", "jump", "land": _puff(what, how)
+		"start", "turn", "jump": _puff(what, how)
+		"land":
+			_puff(what, how)
+			if how.get("weight", 1) >= 3:
+				FxCamera.rumble(how.weight - 1, much("rumble"))
 		"skid": _brake = BRAKE
 
 
@@ -240,8 +253,6 @@ func _puff(what: String, how: Dictionary, hard: float = 1.0, who: ActBody = hero
 			var weight: int = clampi(how.get("weight", 1), 1, 4)
 			dust.land(feet, weight, ramp)
 			FxWind.blow(feet.x, 0.5 * weight)
-			if weight >= 3 and who == hero:
-				FxCamera.rumble(weight - 1, much("rumble"))
 			if weight == 4:
 				contact.break_off(feet - Vector2(0, 2), Vector2.UP, roundi(7 * much("debris")), FxStyle.of(style.debris, how.get("ground", "stone")), hero.size.y * 0.5)
 
@@ -315,6 +326,7 @@ func _hit(how: Dictionary) -> void:
 	FxCamera.rumble(weight, much("rumble"))
 	if weight == 4 or how.get("move", "") in style.signature:
 		camera.lean(where, much("camera"))
+		light.flash(where, much("light"), style.blade)
 	var other: Variant = how.get("other")
 	if is_instance_valid(other) and other is ActBody:
 		_break(other, where, push, FxHit.PIECES[weight])

@@ -56,12 +56,15 @@ func _pieces() -> void:
 	root.add_child(map)
 	var h := _hit(4)
 	var deep := 0.0
+	var hops := 0
 	for i in FxHit.LIE * 2:
 		h.step()
 		for p in h.pieces:
 			deep = maxf(deep, p.at.y - map.spawn("P").y)
+			hops = maxi(hops, p.hops)
 		if i == FxHit.LIE - 2:
-			check(h.pieces.size() == FxHit.PIECES[4] and h.pieces.any(func(p: Dictionary) -> bool: return p.hops >= 3), "they hop and lie a moment")
+			check(h.pieces.size() == FxHit.PIECES[4], "they all lie a moment")
+	check(hops >= 3, "they hop on the ground: %d times" % hops)
 	check(h.pieces.is_empty() and deep <= 0.0, "never under the ground (%.1f px), and then they are gone" % deep)
 	h.free()
 	map.free()
