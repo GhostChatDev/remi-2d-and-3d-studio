@@ -16,6 +16,7 @@ extends Resource
 @export var run_speed: float = 2.0
 @export var run_steps: int = 4            # from rest to full speed
 @export var stop_steps: int = 3           # from full speed to rest
+@export var look_ahead: float = 0.0       # part of the picture's width the ActCamera sees more of the way at full run, 0.15 to 0.25; 0: always 28 px of 180 lines
 @export var air_steps: int = 5            # from rest to full speed in the air
 @export var air_stop: int = 6             # and to rest; high numbers keep the swing
 @export_group("Jump")
@@ -262,6 +263,7 @@ static func _pixel480(f: ActFeel) -> void:
 	f.run_speed = 5.75
 	f.run_steps = 5
 	f.stop_steps = 4
+	f.look_ahead = 0.22
 	f.air_steps = 6
 	f.air_stop = 8
 	f.jump_height = 138.0
