@@ -9,7 +9,7 @@ const START := Vector3(-1.6, G, 30.0)
 ## id, place, yaw the hero gets up with (degrees)
 const HEARTHS: Array = [["ferry", Vector3(1.5, 2.62, 9.0), 0.0], ["hall", Vector3(-6.5, C, -55.5), -30.0], ["crown", Vector3(13.0, G, -91.0), 60.0]]
 const EMBERS: Array = [["sail", Vector3(-29.8, 11.5, -0.8)], ["draught", Vector3(-29.5, C + 0.7, -73.0)], ["edge", Vector3(-26.0, 33.5, -110.4)]]
-const SHARDS: Array = [["stack", Vector3(-44.0, 5.2, 15.0)], ["nook", Vector3(19.4, C, -76.4)], ["ledge", Vector3(-42.0, 16.8, -80.0)], ["wreck", Vector3(28.0, 6.4, 5.0)]]
+const SHARDS: Array = [["stack", Vector3(-44.0, 5.2, 15.0)], ["nook", Vector3(19.4, C, -76.4)], ["ledge", Vector3(-41.4, 16.8, -79.0)], ["wreck", Vector3(28.0, 6.4, 5.0)]]
 ## id, place of the foot, wide, high, yaw, opened by: a plate, a lever, or the three embers
 const GATES: Array = [["west", Vector3(-11.6, C - 0.2, -62.6), 4.3, 3.9, 78.0, "plate"], ["east", Vector3(27.0, 2.2, -33.7), 2.9, 4.0, 0.0, "lever"], ["beacon", Vector3(0.0, 24.9, -135.0), 5.6, 6.9, 0.0, "embers"]]
 ## id, hinge, length to the south (+z), wide
@@ -24,7 +24,7 @@ const LOOSE: Array = [
 	["crate", Vector3(14.6, C, -69.0)], ["crate", Vector3(15.9, C, -69.6)], ["crate", Vector3(15.1, C + 1.1, -69.3)], ["crate", Vector3(-6.0, G, 13.4)], ["crate", Vector3(24.8, C, -47.0)], ["crate", Vector3(-20.5, G, 8.0)],
 ]
 ## foot, radius, height
-const WINDS: Array = [[Vector3(0.0, -4.6, -94.0), 3.9, 31.0], [Vector3(-26.0, 23.4, -114.0), 2.3, 13.0], [Vector3(-44.0, 15.5, -81.2), 1.5, 10.0]]
+const WINDS: Array = [[Vector3(0.0, -4.6, -94.0), 3.9, 31.0], [Vector3(-26.0, 23.4, -114.0), 2.3, 13.0], [Vector3(-42.6, 15.5, -80.9), 1.7, 11.0]]
 ## kind, x, z, yaw; "great" ones do not come back after a rest
 const FOES: Array = [
 	["drowned", -1.6, 16.6, 180.0], ["drowned", -15.5, 8.0, -90.0], ["drowned", -20.5, 6.6, -100.0], ["drowned", -23.0, 0.8, -140.0], ["reaver", -25.0, 4.2, -90.0],

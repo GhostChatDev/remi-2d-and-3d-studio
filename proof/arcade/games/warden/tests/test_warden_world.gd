@@ -44,6 +44,10 @@ func run() -> void:
 	await frames(3)
 	check(short_of(ground(13, -91), ground(0, -118)) > 5.0, "without it the rift cuts the Crown")
 	check(short_of(ground(-7, -111), ground(0, -152)) < 1.5, "from the high court up to the beacon")
+	world.open_way("tide", true)
+	await frames(3)
+	var way: PackedVector3Array = NavigationServer3D.map_get_path(world.walk.get_navigation_map(), Vector3(10, 2.4, -14), ground(6, -29), true)
+	check(way.size() > 1 and way[1].z < -14.0, "whoever stands on the bridge goes on over it")
 	# rays: the ground is where the numbers say, all over the place
 	await frames(2)
 	var space := world.get_world_3d().direct_space_state

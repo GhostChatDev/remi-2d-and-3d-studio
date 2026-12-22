@@ -21,7 +21,7 @@ var grass: Array[MultiMeshInstance3D] = []
 var lamps: Array[OmniLight3D] = []
 var ruins: WarBuild
 var bake_ms: int = 0
-var doors: Dictionary[String, NavigationLink3D] = {}
+var doors: Dictionary[String, Array] = {}     ## links and decks that are only ways while they are open
 
 
 func build() -> void:
@@ -165,7 +165,7 @@ func _ways() -> void:
 	walk.navigation_mesh = mesh
 	for b: Array in WarSpots.BRIDGES:
 		var at: Vector3 = b[1]
-		_way_over(b[0], Vector3(at.x, at.y + 0.1, at.z - 1.6), Vector3(at.x, at.y + 0.1, at.z + float(b[2]) + 1.6))
+		_deck(b[0], at + Vector3(0, 0.1, 0), float(b[3]) * 0.5 - 0.5, float(b[2]))
 	bake_ms = Time.get_ticks_msec() - from
 
 
@@ -179,19 +179,36 @@ func _doorway(source: NavigationMeshSourceGeometryData3D, g: Array) -> void:
 	_way_over(g[0], at - turn.z * 1.1 + Vector3(0, 0.2, 0), at + turn.z * 1.1 + Vector3(0, 0.2, 0))
 
 
+## The deck of a bridge is a piece of ground of its own with a short link at each end. One long link would do for a path, but whoever
+## stands in the middle of it is off the map and is sent back to its start.
+func _deck(id: String, at: Vector3, half: float, long: float) -> void:
+	var mesh := NavigationMesh.new()
+	mesh.vertices = PackedVector3Array([at + Vector3(-half, 0, 0.6), at + Vector3(half, 0, 0.6), at + Vector3(half, 0, long - 0.6), at + Vector3(-half, 0, long - 0.6)])
+	mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	var r := NavigationRegion3D.new()
+	r.navigation_mesh = mesh
+	r.enabled = false
+	add_child(r)
+	NavigationServer3D.region_set_use_async_iterations(r.get_rid(), false)
+	doors[id] = [r]
+	_way_over(id, at + Vector3(0, 0, -1.6), at + Vector3(0, 0, 0.7))
+	_way_over(id, at + Vector3(0, 0, long - 0.7), at + Vector3(0, 0, long + 1.6))
+
+
 func _way_over(id: String, from: Vector3, to: Vector3) -> void:
 	var l := NavigationLink3D.new()
 	l.start_position = from
 	l.end_position = to
 	l.enabled = false
 	add_child(l)
-	doors[id] = l
+	doors[id] = doors.get(id, []) + [l]
 
 
 ## A gate or a bridge is open now, or shut again.
 func open_way(id: String, on: bool) -> void:
-	if doors[id].enabled != on:
-		doors[id].enabled = on
+	for way: Node3D in doors[id]:
+		if way.get("enabled") != on:
+			way.set("enabled", on)
 
 
 ## How far things are drawn. The mist hides the edge.

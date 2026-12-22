@@ -69,13 +69,13 @@ func stand(at: Vector3, yaw: float) -> void:
 
 func _doors() -> void:
 	var gate: WarThings.Thing = things.get_thing("gate", "east")
-	check(not world.doors["east"].enabled, "a shut door is no way for foes")
+	check(not world.doors["east"][0].enabled, "a shut door is no way for foes")
 	await stand(Vector3(27.0, 2.4, -37.2), -90.0)
 	var near_now: WarThings.Thing = things.near()
 	check(near_now != null and near_now.kind == "lever", "the lever offers itself to the hand")
 	things.open("east")
 	await go(WarThings.GATE_STEPS + 5)
-	check(gate.x == 1.0 and world.doors["east"].enabled, "the lever opens the door, and foes know the way")
+	check(gate.x == 1.0 and world.doors["east"][0].enabled, "the lever opens the door, and foes know the way")
 	await stand(Vector3(0.0, 25.1, -133.0), 0.0)
 	check(things.near() != null and things.near().id == "beacon", "the great gate offers itself for the embers")
 

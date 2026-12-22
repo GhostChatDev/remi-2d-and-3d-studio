@@ -204,3 +204,79 @@ func _awake_near() -> Array:
 		if f.global_position.distance_to(cave(9.0, -63.0)) < 18.0:
 			out.append((f as WarFoe).kind)
 	return out
+
+
+# ---------------------------------------------------------------- off the way
+
+## The four hidden shards, each from the hearth that lies nearest.
+func shard(id: String) -> bool:
+	return await _again(func() -> bool: return id in g.save.shards, Callable(self, "_shard_" + id), 5)
+
+
+## Off the chapel tower with the sail, to the stack in the sea.
+func _shard_stack() -> void:
+	if not await b.go(Vector3(-28.4, 3.6, 4.9), 0.5):
+		return
+	for i in 3:
+		if not await b.climb(Vector3.FORWARD, 2.2):
+			return
+	await b.glide(Vector3(-44.0, 5.2, 15.0), 1.6)
+	await b.straight(Vector3(-44.0, 5.2, 15.0), 0.6, 120)
+	await b.wait(5)
+	if b.at().x < -40.0:                                     # home the short way: through the water
+		await b.straight(Vector3(-30.0, 0.0, 15.0), 1.0, 200)
+
+
+## The great stone to the wreck, up on it, up on the deck.
+func _shard_wreck() -> void:
+	await b.go(ground(20.6, 8.4), 0.6)
+	var stone: RigidBody3D = null
+	for t: WarThings.Thing in g.things.all:
+		if t.kind == "block":
+			stone = t.body
+	for i in 400:
+		if stone.global_position.x > 24.3 or not b.alive():
+			break
+		b.lean(Vector3(1.0, 0, clampf(stone.global_position.z - b.at().z, -0.5, 0.5)))
+		await b.step()
+	b.let_go()
+	if await b.climb(Vector3.RIGHT, 1.3) and await b.climb(Vector3(1, 0, -0.3), 1.6):
+		await b.straight(Vector3(28.0, 6.4, 5.0), 0.7, 200)
+	await b.wait(5)
+
+
+func _shard_nook() -> void:
+	if not await b.go(cave(13.0, -67.0), 0.8, 4000):
+		return
+	for i in 12:
+		b.lean(cave(17.0, -72.0) - b.at())
+		b.tap("war_light")
+		await b.wait(26)
+	await b.straight(cave(17.0, -72.6), 0.8, 300, true)
+	await b.straight(cave(19.4, -76.4), 0.6, 300, true)
+	await b.wait(5)
+
+
+## Under the west edge of the Crown; the wind there brings her back up.
+func _shard_ledge() -> void:
+	if b.at().y < 15.0:
+		if not await b.go(cave(1.0, -89.5), 0.8, 4000):
+			return
+		if not await rise(Vector3(0.0, 0.0, -94.0), 24.6, Vector3(-9.0, 23.0, -90.0)):
+			return
+	if not await b.go(ground(-34.0, -80.0), 1.0):
+		return
+	await b.glide(Vector3(-42.0, 16.8, -80.0), 1.4)
+	await b.straight(Vector3(-41.4, 16.8, -79.0), 0.6, 120)
+	await b.wait(5)
+	await rise(Vector3(-42.6, 0.0, -80.9), 25.6, Vector3(-33.0, 23.0, -80.0))
+
+
+## The two other short cuts, each opened from its far side.
+func lever(id: String) -> bool:
+	return await _again(func() -> bool: return id in g.save.opened, func() -> void:
+		if id == "rift" and not await _over_rift():
+			return
+		await b.go(ground(17.6, -110.6) if id == "rift" else Vector3(27.4, 2.35, -38.4), 0.8, 4000)
+		await b.use("lever", id)
+		await b.wait(100), 4)
