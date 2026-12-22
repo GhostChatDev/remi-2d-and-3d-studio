@@ -2,15 +2,15 @@ extends TestKit
 ## The motion clips by numbers: all there, feet on the floor, joints like a human's, no jumps, blows that reach.
 
 const LOOPS: Array[String] = ["idle", "guard_idle", "walk_f", "walk_b", "run", "crouch", "block_high", "block_low", "fall", "wall_slide", "climb", "win", "lie", "dizzy", "talk", "aim_f", "aim_up", "aim_down", "crouch_aim"]
-const MOVES: Array[String] = ["jab_l", "jab_r", "hook", "body_blow", "uppercut", "overhead", "elbow", "backfist", "palm", "low_kick", "front_kick", "mid_kick", "high_kick", "spin_kick", "sweep", "knee", "axe_kick", "flying_kick", "air_punch", "air_kick", "throw", "projectile", "super_pose", "shoulder", "slide", "dash", "backdash", "side_step_l", "side_step_r", "roll", "jump", "land", "get_up", "sword_1", "sword_2", "sword_3", "sword_air", "sword_up", "shoot", "shoot_up", "throw_item", "use"]
-const STUNS: Array[String] = ["hit_high", "hit_mid", "hit_low", "hit_air", "launched", "knockdown", "wall_splat", "thrown", "ko"]
+const MOVES: Array[String] = ["jab_l", "jab_r", "hook", "body_blow", "uppercut", "crouch_punch", "crouch_upper", "crouch_kick", "overhead", "elbow", "backfist", "palm", "low_kick", "front_kick", "mid_kick", "high_kick", "spin_kick", "sweep", "knee", "axe_kick", "flying_kick", "air_punch", "air_kick", "throw", "projectile", "super_pose", "shoulder", "slide", "dash", "backdash", "side_step_l", "side_step_r", "roll", "jump", "land", "get_up", "sword_1", "sword_2", "sword_3", "sword_air", "sword_up", "shoot", "shoot_up", "throw_item", "use"]
+const STUNS: Array[String] = ["hit_high", "hit_mid", "hit_low", "hit_crouch", "hit_air", "launched", "knockdown", "wall_splat", "thrown", "ko"]
 const FINE: int = 40                 ## places looked at in each phase
 const FLOOR_SLACK: float = 0.03      ## metres a foot may be under the floor
 ## Room the body needs above the floor around a joint, metres
 const FLESH: Dictionary[String, float] = {"head": 0.09, "chest": 0.08, "hips": 0.09, "hand_l": 0.01, "hand_r": 0.01, "elbow_l": 0.02, "elbow_r": 0.02, "knee_l": 0.03, "knee_r": 0.03}
 ## Smallest reach at the first active step, metres in front of the body
 const REACH: Dictionary[String, float] = {"jab_l": 0.85, "jab_r": 0.95, "hook": 0.6, "body_blow": 0.85, "uppercut": 0.45, "overhead": 0.85, "elbow": 0.55, "backfist": 0.75, "palm": 0.9, "shoulder": 0.55,
-	"low_kick": 0.85, "front_kick": 1.0, "mid_kick": 0.95, "high_kick": 0.75, "spin_kick": 0.9, "sweep": 0.9, "knee": 0.6, "axe_kick": 0.95, "flying_kick": 1.0, "air_punch": 0.75, "air_kick": 0.8, "throw": 0.75, "projectile": 0.75, "slide": 0.8}
+	"low_kick": 0.85, "front_kick": 1.0, "mid_kick": 0.95, "high_kick": 0.75, "spin_kick": 0.9, "sweep": 0.9, "crouch_punch": 0.85, "crouch_upper": 0.45, "crouch_kick": 0.9, "knee": 0.6, "axe_kick": 0.95, "flying_kick": 1.0, "air_punch": 0.75, "air_kick": 0.8, "throw": 0.75, "projectile": 0.75, "slide": 0.8}
 
 var pose: RigPose
 var ch := PackedVector3Array()
@@ -31,6 +31,7 @@ func run() -> void:
 	pose = RigPose.new(RigBones.make())
 	_smooth()
 	_blows()
+	_low()
 	_walks()
 	_joined()
 
@@ -116,7 +117,7 @@ func _blows() -> void:
 		at(id, "active", 0.0)
 		if -pose.joint(limb).z < before + 0.15:
 			late.append(id)
-	for pair: Array in [["jab_l", RigBones.UARM_L, 150.0], ["jab_r", RigBones.UARM_R, 150.0], ["palm", RigBones.UARM_R, 140.0], ["front_kick", RigBones.THIGH_R, 150.0], ["mid_kick", RigBones.THIGH_R, 150.0], ["high_kick", RigBones.THIGH_R, 150.0], ["spin_kick", RigBones.THIGH_R, 150.0], ["flying_kick", RigBones.THIGH_R, 145.0]]:
+	for pair: Array in [["jab_l", RigBones.UARM_L, 150.0], ["jab_r", RigBones.UARM_R, 150.0], ["palm", RigBones.UARM_R, 140.0], ["crouch_punch", RigBones.UARM_L, 150.0], ["crouch_kick", RigBones.THIGH_R, 145.0], ["front_kick", RigBones.THIGH_R, 150.0], ["mid_kick", RigBones.THIGH_R, 150.0], ["high_kick", RigBones.THIGH_R, 150.0], ["spin_kick", RigBones.THIGH_R, 150.0], ["flying_kick", RigBones.THIGH_R, 145.0]]:
 		at(pair[0], "active", 0.0)
 		if pose.fold(pair[1]) < pair[2]:
 			bent.append("%s %.0f" % [pair[0], pose.fold(pair[1])])
@@ -127,6 +128,22 @@ func _blows() -> void:
 	var from: Vector3 = pose.place[RigBones.HEAD]
 	at("spin_kick", "recovery", 1.0)
 	check(from.distance_to(pose.place[RigBones.HEAD]) < 0.01, "the spin kick ends where it began")
+
+
+## Moves out of the crouch stay under a standing blow: the head never comes near its height in the stance.
+func _low() -> void:
+	at("guard_idle", "loop", 0.0)
+	var tall: float = pose.joint("head").y
+	at("crouch", "loop", 0.0)
+	var low: float = pose.joint("head").y
+	for pair: Array in [["crouch_punch", 0.10], ["crouch_kick", 0.10], ["hit_crouch", 0.10], ["sweep", 0.10], ["crouch_upper", 0.30]]:
+		var most: float = 0.0
+		for phase: String in RigClips.phases(pair[0]):
+			for i in FINE + 1:
+				at(pair[0], phase, float(i) / FINE)
+				most = maxf(most, pose.joint("head").y)
+		check(most < low + pair[1] and most < tall - 0.10, "%s keeps the head at %.2f m or lower (crouch %.2f, stance %.2f)" % [pair[0], most, low, tall])
+	check(RigClips.strike_point("crouch_upper").y > RigClips.strike_point("crouch_punch").y + 0.3, "the low uppercut rises above the low punch")
 
 
 ## Feet on the floor go back as fast as the body goes ahead: no sliding.
@@ -151,7 +168,8 @@ func _walks() -> void:
 func _joined() -> void:
 	for pair: Array in [["jab_l", "recovery", 1.0, "guard_idle", "loop", 0.0], ["knockdown", "stun", 1.0, "lie", "loop", 0.0], ["thrown", "stun", 1.0, "lie", "loop", 0.0], ["ko", "stun", 1.0, "lie", "loop", 0.0],
 			["lie", "loop", 0.0, "get_up", "startup", 0.0], ["jump", "recovery", 1.0, "fall", "loop", 0.0], ["mid_kick", "startup", 1.0, "mid_kick", "active", 0.0], ["mid_kick", "active", 1.0, "mid_kick", "recovery", 0.0],
-			["run", "loop", 1.0, "run", "loop", 0.0], ["walk", "loop", 1.0, "walk", "loop", 0.0], ["climb", "loop", 1.0, "climb", "loop", 0.0], ["roll", "recovery", 1.0, "guard_idle", "loop", 0.0], ["hit_mid", "stun", 1.0, "guard_idle", "loop", 0.0]]:
+			["run", "loop", 1.0, "run", "loop", 0.0], ["walk", "loop", 1.0, "walk", "loop", 0.0], ["climb", "loop", 1.0, "climb", "loop", 0.0], ["roll", "recovery", 1.0, "guard_idle", "loop", 0.0], ["hit_mid", "stun", 1.0, "guard_idle", "loop", 0.0], ["hit_crouch", "stun", 1.0, "crouch", "loop", 0.0],
+			["crouch", "loop", 0.0, "crouch_punch", "startup", 0.0], ["crouch_punch", "recovery", 1.0, "crouch", "loop", 0.0], ["crouch_kick", "recovery", 1.0, "crouch", "loop", 0.0], ["crouch_upper", "recovery", 1.0, "crouch", "loop", 0.0]]:
 		at(pair[0], pair[1], pair[2])
 		var a: PackedVector3Array = pose.place.duplicate()
 		at(pair[3], pair[4], pair[5])
