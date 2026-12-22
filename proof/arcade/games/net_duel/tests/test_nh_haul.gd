@@ -6,6 +6,8 @@ func run() -> void:
 	await _strength()
 	await _knocks_and_falls()
 	await _wind()
+	await _lightning()
+	await _storm_matters()
 	await _rude()
 	await _same_end()
 	await _whole_way()
@@ -87,8 +89,71 @@ func _wind() -> void:
 		await frames(70)
 		gone.append(g.coil.global_position.x - 15.0)
 	check(absf(gone[0]) < 0.1 and gone[1] > 0.5, "still air leaves it, a gust pushes it %.1f m over the bridge" % gone[1])
+	for i in NhPlace.BRIDGES.size():
+		g.clock = NhPlace.GUST_EVERY - NhPlace.GUST_STEPS
+		var middle := NhPlace.BRIDGES[i].get_center()
+		g.coil.put(Vector3(middle.x, NhPlace.HIGH + 0.36, middle.z), 0.0 if i == 0 else PI / 2.0)
+		await frames(70)
+		check((g.coil.global_position - middle).dot(NhPlace.WINDS[i]) > 0.5, "bridge %d: the wind pushes across it" % (i + 1))
 	check(NhPlace.gust(NhPlace.GUST_EVERY - NhPlace.GUST_STEPS - 1) == 1, "a warning comes before each gust")
 	await away(g)
+
+
+## The ring lies where the coil will be, long enough to act; the stroke hits what is in it and nothing else.
+func _lightning() -> void:
+	var g := fresh()
+	g._enter(1, "Tester")
+	await frames(2)
+	g._put_back(5)
+	await frames(60)
+	g._next_bolt = 0
+	await frames(2)
+	check(g.bolt_clock - g.clock > 70 and NhGame._flat(g.bolt_at, g.coil.global_position) < 0.2, "a ring around the coil that stands still, %d steps before the stroke" % (g.bolt_clock - g.clock))
+	g.me().global_position = g.bolt_at + Vector3(1.0, 0, 0)
+	g.me().hold = 0
+	var before: int = g.care
+	await frames(NhGame.BOLT_WARN + 2)
+	check(g.care <= before - NhGame.BOLT_COST and g.me().hold == -1 and g.bolt_clock < 0, "who stays is hit: %d %% less, and the hands let go" % (before - g.care))
+	await frames(90)
+	g._next_bolt = 0
+	await frames(2)
+	before = g.care
+	g.coil.put(g.bolt_at + Vector3(NhPlace.RING_M + 0.3, 0.36, 0), 0.0)
+	await frames(NhGame.BOLT_WARN + 2)
+	check(g.care == before, "just outside of the ring nothing happens")
+	for at: Vector3 in [Vector3(15, 2, -16), Vector3(7.6, 2, -26), Vector3(3.2, 2, -26)]:
+		g.bolt_clock = -1
+		g._next_bolt = 0
+		g.coil.put(at, 0.0)
+		await frames(3)
+		check(g.bolt_clock < 0, "no lightning on a bridge or behind the wall between them (%s)" % at)
+	await away(g)
+
+
+## Two who look after the coil against two who just go on: the storm must make the difference.
+func _storm_matters() -> void:
+	var care: Array[float] = [0.0, 0.0]
+	var time: Array[float] = [0.0, 0.0]
+	for careless in 2:
+		for start in 2:
+			var g := fresh()
+			for n in 2:
+				g.add_helper()
+			for id in g.brains:
+				g.brains[id].careless = careless == 1
+			await frames(2)
+			for w in g.people():
+				w.global_position.x += start * 0.5
+			for i in NhGame.CLOCK + 10:
+				await physics_frame
+				if g.phase != NhGame.Phase.WORK:
+					break
+			care[careless] += (g.care if g.phase == NhGame.Phase.WON else 0) / 2.0
+			time[careless] += g.clock / 120.0
+			print("HAUL: %s, start %d: phase %d, %.0f s, coil %d %%" % [["careful", "careless"][careless], start, g.phase, g.clock / 60.0, g.care])
+			await away(g)
+	check(care[0] > 70.0 and care[1] < care[0] - 30.0, "careful people bring %.0f %% of the coil, careless ones %.0f %%" % [care[0], care[1]])
+	check(time[0] > 35.0 and time[0] < NhGame.CLOCK / 60.0 * 0.6, "the way is worth a storm: %.0f s of %.0f" % [time[0], NhGame.CLOCK / 60.0])
 
 
 ## Nonsense from the line changes nothing.
@@ -127,7 +192,7 @@ func _same_end() -> void:
 			if start == 2:
 				w.hold = -1
 				w.global_position = Vector3(3 + n, 0.05, -6)
-		for i in 60 * 45:
+		for i in 60 * 80:
 			await physics_frame
 			if g.phase != NhGame.Phase.WORK:
 				break
@@ -155,7 +220,7 @@ func _whole_way() -> void:
 	for i in 60 * 100:
 		var w := haul.me()
 		var was: int = w.grabs
-		brain.think(w, haul._taken(w), NhPlace.gust(haul.clock))
+		brain.think(w, haul._taken(w), haul.clock, haul.bolt_at if haul.bolt_clock >= 0 else Vector3.INF)
 		var want := w.move.rotated(haul.view.yaw)
 		var grab: bool = w.grabs != was
 		w.grabs = was                # the helper's thought only: what counts are the keys
@@ -172,7 +237,7 @@ func _whole_way() -> void:
 		send_key(k, false)
 	await steps(5)
 	print("HAUL: %.1f s, coil at %d %%, checkpoint %d" % [haul.clock / 60.0, haul.care, best_mark])
-	check(haul.phase == NhGame.Phase.WON and best_mark == 3, "the coil sits in the last mast, brought there with real keys")
+	check(haul.phase == NhGame.Phase.WON and best_mark == NhPlace.CHECKPOINTS.size() - 1, "the coil sits in the last mast, brought there with real keys")
 	check(NdSave.haul_steps == haul.clock and NdSave.haul_care == haul.care, "the best result is kept")
 	check(await press("AGAIN") and haul.phase == NhGame.Phase.WORK and haul.clock < 30, "once more from the end card")
 	await key(KEY_ESCAPE)

@@ -4,6 +4,8 @@ extends RefCounted
 ## Gives the same three things a person gives: a direction, run, and presses of the grab key.
 
 const AHEAD: float = 0.9             # m along the way
+const PACE: float = 1.5              # m a second two people make with the load, with some to spare
+var careless: bool = false           # tests: goes on through wind and lightning
 var presses: int = 0
 var _wait: int = 0
 
@@ -34,8 +36,9 @@ static func point(far: float) -> Vector3:
 	return NhPlace.WAY[-1]
 
 
-## Fills the input of a walker. `others` are the handles held by others. `wind` 1 or 2: does not start over the bridge.
-func think(w: NhWalker, others: Array[int], wind: int) -> void:
+## Fills the input of a walker. `others` are the handles held by others. It does not go on a bridge unless the wind
+## leaves it the time, and keeps the load out of the ring where lightning will strike (`bolt`, INF = none).
+func think(w: NhWalker, others: Array[int], clock: int, bolt: Vector3 = Vector3.INF) -> void:
 	_wait = maxi(_wait - 1, 0)
 	w.runs = false
 	w.move = Vector2.ZERO
@@ -75,9 +78,17 @@ func think(w: NhWalker, others: Array[int], wind: int) -> void:
 			_wait = 30
 		return
 	var far := along(c.global_position)
-	if wind > 0 and NhPlace.BRIDGE.grow(1.2).has_point(point(far + 1.0) + Vector3(0, 0.5, 0)) and not NhPlace.BRIDGE.has_point(c.global_position + Vector3(0, 0.5, 0)):
-		return                       # waits until the wind is over
 	var goal := point(far + AHEAD)
+	if not careless:
+		var next := NhPlace.bridge(point(far + 1.9) + Vector3(0, 0.5, 0))
+		if next >= 0 and NhPlace.bridge(c.global_position + Vector3(0, 0.2, 0), -0.4) != next:
+			var long: float = maxf(NhPlace.BRIDGES[next].size.x, NhPlace.BRIDGES[next].size.z) + 1.6
+			if NhPlace.calm_left(clock) < long / PACE * 60.0:
+				goal = point(far)    # waits here until the wind is over
+		if bolt.is_finite():
+			var there := along(bolt)
+			if far < there - 0.2 and Vector2(c.global_position.x - bolt.x, c.global_position.z - bolt.z).length() < NhPlace.RING_M + 1.0:
+				goal = point(maxf(far - 1.2, 0.0)) if far > there - NhPlace.RING_M - 0.5 else point(far)
 	var way := point(far + 1.6) - point(far - 0.4)
 	way = Vector3(way.x, 0, way.z).normalized()
 	var axis := Vector3(c.global_basis.z.x, 0, c.global_basis.z.z).normalized()
@@ -87,5 +98,5 @@ func think(w: NhWalker, others: Array[int], wind: int) -> void:
 	var want := goal + way * end * 1.38
 	var step := want - c.handle(w.hold)
 	w.move = (Vector2(step.x, step.z) * 1.6).limit_length(1.0)
-	if far > 26.5 and c.global_position.distance_to(NhPlace.SOCKET) < 0.8:
+	if c.global_position.distance_to(NhPlace.SOCKET) < 0.8:
 		w.move = Vector2.ZERO

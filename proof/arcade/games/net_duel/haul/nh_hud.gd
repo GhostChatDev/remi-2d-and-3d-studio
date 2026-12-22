@@ -45,8 +45,11 @@ func _draw() -> void:
 	_draw_people()
 	_draw_way()
 	_draw_hands()
-	if NhPlace.gust(game.clock) == 1 and _t % 20 < 13:
-		NdUi.write(self, Vector2(middle, 118), "WIND ON THE BRIDGE", 26, NdUi.RED, 1)
+	if NhPlace.gust(game.clock) == 1 and _t % 20 < 13 and game.bolt_clock < 0:
+		NdUi.write(self, Vector2(middle, 118), "WIND ON THE BRIDGES", 26, NdUi.RED, 1)
+	if game.bolt_clock >= 0 and game.phase == NhGame.Phase.WORK:
+		var in_ring: bool = NhGame._flat(game.coil.global_position, game.bolt_at) < NhPlace.RING_M
+		NdUi.write(self, Vector2(middle, 118), "LIGHTNING - %s" % ("GET THE COIL OUT OF THE RING" if in_ring else "KEEP THE COIL OUT OF THE RING"), 26, NdUi.RED if in_ring else NdUi.GOLD, 1)
 	if _said_t > 0:
 		var y: float = size.y * 0.26
 		draw_rect(Rect2(0, y - 40, size.x, 56), Color(0.04, 0.04, 0.10, 0.55 * minf(_said_t / 30.0, 1.0)))
@@ -121,6 +124,9 @@ func toggle_menu() -> void:
 			(NdSave as Script).set(row[0], snappedf(clampf((NdSave as Script).get(row[0]) + way * 0.1, 0.0, 1.0), 0.1))
 			NdSave.apply()
 			NdSave.write()))
+	_panel.get_child(0).add_child(NdUi.choice(func() -> String: return "LESS MOTION   <  %s  >" % ("on" if NdSave.calm else "off"), func(_way: int) -> void:
+		NdSave.calm = not NdSave.calm
+		NdSave.write()))
 	if game.hosting and game.people().size() < NhGame.MOST:
 		_add("CALL A HELPER", func() -> void:
 			game.add_helper()

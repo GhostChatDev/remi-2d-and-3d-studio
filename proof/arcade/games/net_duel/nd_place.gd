@@ -43,7 +43,7 @@ void sky() {
 	vec3 under = mix(mix(low, below, 0.6), below, smoothstep(0.0, -0.25, h));
 	c = h < 0.0 ? under : c;
 	float heavy = noise(at * vec2(0.5, 0.9) + TIME * 0.02);
-	c = mix(c, mix(vec3(0.020, 0.030, 0.060), vec3(0.085, 0.105, 0.150), heavy), storm * 0.93);
+	c = mix(c, mix(vec3(0.085, 0.105, 0.155), vec3(0.27, 0.31, 0.39), heavy) + vec3(0.10, 0.10, 0.09) * exp(-abs(h) * 14.0), storm * 0.93);
 	COLOR = c + flash * vec3(0.55, 0.62, 0.80) * (0.4 + 0.6 * heavy);
 }
 """
@@ -59,7 +59,7 @@ void fragment() {
 	float far = length(to.xz);
 	vec3 way = normalize(to);
 	float w = wave(world.xz * 0.9, TIME * 0.9);
-	vec3 c = mix(mix(near_color, vec3(0.010, 0.022, 0.036), storm), mix(far_color, vec3(0.018, 0.026, 0.045), storm), smoothstep(8.0, reach, far));
+	vec3 c = mix(mix(near_color, vec3(0.045, 0.085, 0.125), storm), mix(far_color, vec3(0.17, 0.20, 0.25), storm), smoothstep(8.0, reach, far));
 	vec2 sun = normalize(sun_way.xz);
 	float path = pow(max(dot(normalize(way.xz), sun), 0.0), 26.0);
 	c += vec3(0.05, 0.09, 0.12) * smoothstep(0.7, 1.7, w) * (1.0 - smoothstep(20.0, 80.0, far));
@@ -233,7 +233,7 @@ static func wires(parent: Node3D, pairs: Array, sag: float, thick: float = 0.018
 
 
 ## Low islands far away with small lights in the windows.
-static func islands(parent: Node3D, sea_y: float, color := Color("#3a2440"), lights: bool = true) -> void:
+static func islands(parent: Node3D, sea_y: float, color := Color("#3a2440"), lights: bool = true) -> StandardMaterial3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12
 	var rock := StandardMaterial3D.new()
@@ -255,3 +255,4 @@ static func islands(parent: Node3D, sea_y: float, color := Color("#3a2440"), lig
 		if lights and i % 2 == 0:
 			for k in 4:
 				box(parent, Vector3(0.5, 0.5, 0.5), at.normalized() * (far - hill.radius) + Vector3(rng.randf_range(-6, 6), 1.2 + rng.randf() * 2.0, rng.randf_range(-6, 6)), light, false)
+	return rock

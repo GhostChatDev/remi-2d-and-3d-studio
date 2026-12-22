@@ -12,7 +12,7 @@ func run() -> void:
 	_begin("host")
 	_wait(700)
 	_begin("carry")
-	_wait(10500)
+	_wait(8000)
 	_begin("late")
 	var began := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - began < 42000 and ids.any(func(id: int) -> bool: return OS.is_process_running(id)):

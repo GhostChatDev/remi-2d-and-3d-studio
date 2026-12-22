@@ -177,8 +177,9 @@ func _page_tour() -> void:
 		var s := NdRival.STATIONS[n]
 		var row := NdUi.label("%s   %d ms   %d %% lost" % [s.name, s.ping, s.loss * 100], 19, NdUi.INK, true)
 		_side.add_child(row)
-		_side.add_child(NdUi.label("%s: %s.  %s" % [s.who, NdRival.fighter(n, game.rules).more.style, s.line], 16, NdUi.GOLD))
+		_side.add_child(NdUi.label("%s: %s." % [s.who.capitalize(), NdRival.fighter(n, game.rules).more.style], 17, NdUi.GOLD))
 	_side_panel()
+	_text("The farther away, the later you see what the other one does, and the more often the match has to go back.")
 	refresh()
 
 
@@ -409,7 +410,7 @@ func _page_ending() -> void:
 
 
 func _page_haul() -> void:
-	_title("HAUL", "Ninety kilos, four handles, one bridge.")
+	_title("HAUL", "Ninety kilos, four handles, three bridges, one storm.")
 	_button("WITH A HELPER", func() -> void: game.start_haul("alone"))
 	_button("HOST FOR FRIENDS", func() -> void: game.start_haul("host"))
 	var to := LineEdit.new()
@@ -420,7 +421,7 @@ func _page_haul() -> void:
 	_box.add_child(to)
 	_name_row()
 	_back()
-	_text("The last mast has lost its coil and a storm is coming. Take a handle each, turn the coil through the gate, up the ramp and over the bridge. When the flags stand out, do not be on the bridge.", NdUi.INK)
+	_text("The last mast has lost its coil and a storm is coming. Take a handle each, turn the coil through the gate, up the ramp and over the bridges. When the flags stand out, do not be on a bridge. When a ring lies on the floor, keep the coil out of it: lightning strikes there.", NdUi.INK)
 	_text("Move W A S D, look with the mouse. E takes and lets go. Q calls. V talks to those who stand near.", NdUi.SOFT)
 	if NdSave.haul_steps > 0:
 		_text("Best: %s     coil at %d %%" % [NdSave.clock(NdSave.haul_steps), NdSave.haul_care], NdUi.MINT)

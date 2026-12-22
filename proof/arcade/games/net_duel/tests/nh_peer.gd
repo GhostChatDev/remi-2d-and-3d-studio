@@ -15,6 +15,7 @@ func go() -> void:
 	var game := NhGame.new()
 	game.name = "Haul"
 	root.add_child(game)
+	game.start_mark = 2              # without the yard and the ramp, so that the test stays short
 	game.begin("host" if part == "host" else "join", "127.0.0.1", args[1].to_int())
 	if part == "late":
 		var data := PackedByteArray()

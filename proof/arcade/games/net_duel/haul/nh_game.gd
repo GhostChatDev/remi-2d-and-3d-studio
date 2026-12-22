@@ -7,12 +7,15 @@ extends Node3D
 signal left
 
 const PORT: int = 47811
-const VERSION: int = 1
+const VERSION: int = 2
 const MOST: int = 4
-const CLOCK: int = 60 * 60 * 3       # steps until the storm
+const CLOCK: int = 60 * 130          # steps until the storm is here
 const FALL_Y: float = -3.0
 const FALL_COST: int = 25
-const GUST_N: float = 330.0          # push of the wind on the load
+const GUST_N: float = 330.0          # push of the wind on the load; half as much again at the end
+const BOLT_WARN: int = 84            # steps the ring lies on the floor before the lightning
+const BOLT_COST: int = 22
+const BOLT_FIRST: int = 240          # steps after the gate until the first one
 
 enum Phase { WORK, WON, LOST }
 
@@ -22,6 +25,8 @@ var clock: int = 0
 var care: int = 100                  # state of the coil, percent
 var mark: int = 0                    # checkpoint
 var why: String = ""
+var bolt_at := Vector3.ZERO          # where the next lightning strikes
+var bolt_clock: int = -1             # and when; -1 = none on its way
 
 var place: NhPlace
 var walkers: Node3D
@@ -37,6 +42,8 @@ var brains: Dictionary[int, NhBot] = {}
 var own_brain: NhBot                 # tests let the own body be moved by a helper too
 var menu_open: bool = false
 var best: bool = false
+var start_mark: int = 0              # tests begin later on the way
+var _next_bolt: int = BOLT_FIRST
 var _spawner: MultiplayerSpawner
 var _seq: int = 0
 var _grabs: int = 0
@@ -66,7 +73,7 @@ func _ready() -> void:
 	sync.name = "StateSync"
 	sync.replication_interval = 0.033    # clock and load in one packet, so they always belong together
 	sync.delta_interval = 0.05
-	sync.replication_config = NhWalker.shared(["clock", "Load:net_pos", "Load:net_rot", "Load:net_vel"], ["phase", "care", "mark", "why"])
+	sync.replication_config = NhWalker.shared(["clock", "Load:net_pos", "Load:net_rot", "Load:net_vel"], ["phase", "care", "mark", "why", "bolt_at", "bolt_clock"])
 	add_child(sync)
 	view = NhView.new()
 	view.game = self
@@ -97,6 +104,8 @@ static func actions() -> void:
 func begin(how: String, to: String = "", port: int = PORT) -> void:
 	hosting = how != "join"
 	coil.freeze = not hosting
+	if start_mark > 0:
+		_put_back(start_mark)
 	if how == "alone":
 		_enter(1, NdSave.name)
 		add_helper()
@@ -156,17 +165,19 @@ func _hello(version: int, title: String) -> void:
 		if people().size() >= MOST:
 			_refuse.rpc_id(id, "Four are at work already.")
 			return
-		_now.rpc_id(id, [phase, care, mark, clock], coil.global_position, coil.quaternion)
+		_now.rpc_id(id, [phase, care, mark, clock, bolt_clock], bolt_at, coil.global_position, coil.quaternion)
 		_enter(id, title.left(16).strip_escapes())
 
 
 ## Before his body appears a late one gets what the synchronizers would tell him only a moment later: no jump at the start.
 @rpc("authority", "call_remote", "reliable")
-func _now(state: PackedInt32Array, where: Vector3, turn: Quaternion) -> void:
+func _now(state: PackedInt32Array, bolt: Vector3, where: Vector3, turn: Quaternion) -> void:
 	phase = state[0]
 	care = state[1]
 	mark = state[2]
 	clock = state[3]
+	bolt_clock = state[4]
+	bolt_at = bolt
 	coil.net_pos = where
 	coil.net_rot = turn
 	coil.global_transform = Transform3D(Basis(turn), where)
@@ -282,7 +293,7 @@ func _physics_process(delta: float) -> void:
 func _read_hands(own: NhWalker) -> void:
 	talk.voice.talking = not menu_open and (NdSave.talk_open or Input.is_action_pressed("nh_talk"))
 	if own_brain != null:
-		own_brain.think(own, _taken(own), NhPlace.gust(clock))
+		own_brain.think(own, _taken(own), clock, bolt_at if bolt_clock >= 0 else Vector3.INF)
 		return
 	var stick := Vector2.ZERO
 	own.runs = false
@@ -327,20 +338,67 @@ func _host_step(delta: float) -> void:
 	var wind := NhPlace.gust(clock)
 	for w in people():
 		if brains.has(w.id):
-			brains[w.id].think(w, _taken(w), wind)
+			brains[w.id].think(w, _taken(w), clock, bolt_at if bolt_clock >= 0 else Vector3.INF)
 		w.host_step(delta, _taken(w))
-		if wind == 2 and NhPlace.BRIDGE.has_point(w.global_position + Vector3(0, 0.5, 0)) and w.hold < 0:
-			w.velocity.x += 16.0 * delta
+		var under := NhPlace.bridge(w.global_position + Vector3(0, 0.5, 0))
+		if wind == 2 and under >= 0 and w.hold < 0:
+			w.velocity += NhPlace.WINDS[under] * 16.0 * delta
 		if w.global_position.y < FALL_Y:
 			w.hold = -1
 			w.velocity = Vector3.ZERO
 			w.global_position = NhPlace.CHECKPOINTS[mark] + Vector3(1.4, 0.3, 1.0)
-	if wind == 2 and NhPlace.BRIDGE.has_point(coil.global_position):
-		coil.apply_central_force(Vector3(GUST_N * minf(1.0, (clock % NhPlace.GUST_EVERY - NhPlace.GUST_EVERY + NhPlace.GUST_STEPS) / 40.0), 0, 0))
+	var over := NhPlace.bridge(coil.global_position)
+	if wind == 2 and over >= 0:
+		coil.apply_central_force(NhPlace.WINDS[over] * GUST_N * (1.0 + 0.5 * clock / CLOCK) * minf(1.0, (clock % NhPlace.GUST_EVERY - NhPlace.GUST_EVERY + NhPlace.GUST_STEPS) / 40.0))
+	_lightning()
 	coil.net_pos = coil.global_position
 	coil.net_rot = coil.quaternion
 	coil.net_vel = coil.linear_velocity
 	_rules()
+
+
+## From the gate on lightning looks for the copper: first a ring where the coil will be if everybody just goes on, then the
+## stroke. Stop, go back or run on. It comes more often as the storm comes nearer, never on a bridge or behind the wall there.
+func _lightning() -> void:
+	if bolt_clock >= 0:
+		if clock >= bolt_clock:
+			_strike()
+		return
+	if mark == 0:
+		_next_bolt = clock + BOLT_FIRST
+	if clock < _next_bolt:
+		return
+	var flat := Vector3(coil.linear_velocity.x, 0, coil.linear_velocity.z)
+	var at := coil.global_position + flat * (BOLT_WARN / 60.0) * 0.85
+	if NhPlace.bridge(at, 2.6) >= 0 or NhPlace.bridge(coil.global_position, 2.6) >= 0:
+		_next_bolt = clock + 30
+		return
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 1.5, 0), at - Vector3(0, 3, 0), 1))
+	bolt_at = hit.position if not hit.is_empty() else coil.global_position - Vector3(0, 0.36, 0)
+	bolt_clock = clock + BOLT_WARN
+
+
+func _strike() -> void:
+	bolt_clock = -1
+	@warning_ignore("integer_division")
+	_next_bolt = clock + 480 - 200 * clock / CLOCK
+	_bolt.rpc(bolt_at)
+	for w in people():
+		if _flat(w.global_position, bolt_at) < NhPlace.RING_M:
+			w.hold = -1
+			w.velocity = (w.global_position - bolt_at).normalized() * 4.0 + Vector3(0, 3.0, 0)
+	if _flat(coil.global_position, bolt_at) < NhPlace.RING_M:
+		coil.apply_central_impulse(Vector3(0, 90.0, 0))
+		_on_knock(BOLT_COST)
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+@rpc("authority", "call_local", "reliable")
+func _bolt(at: Vector3) -> void:
+	view.bolt(at)
 
 
 func _rules() -> void:
@@ -351,7 +409,7 @@ func _rules() -> void:
 	if coil.global_position.y < FALL_Y:
 		for w in people():
 			w.hold = -1
-		coil.put(NhPlace.CHECKPOINTS[mark] + Vector3(0, 0.5, 0), 0.0 if mark != 1 else PI / 2.0)
+		_put_back(mark)
 		_hurt(FALL_COST)
 	var to := coil.global_position - NhPlace.SOCKET
 	if Vector2(to.x, to.z).length() < 0.85 and absf(to.y) < 1.0 and coil.linear_velocity.length() < 0.9 and absf(coil.global_basis.z.z) > 0.85:
@@ -363,6 +421,11 @@ func _rules() -> void:
 	elif clock >= CLOCK:
 		why = "The storm is here before the coil."
 		phase = Phase.LOST
+
+
+func _put_back(at_mark: int) -> void:
+	mark = at_mark
+	coil.put(NhPlace.CHECKPOINTS[mark] + Vector3(0, 0.5, 0), NhPlace.TURNS[mark])
 
 
 func _on_knock(damage: int) -> void:
@@ -406,6 +469,8 @@ func again() -> void:
 	care = 100
 	mark = 0
 	why = ""
+	bolt_clock = -1
+	_next_bolt = BOLT_FIRST
 	coil.freeze = false
 	coil.put(NhPlace.START, 0.0)
 	for w in people():

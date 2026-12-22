@@ -9,6 +9,8 @@ var yaw: float = 0.0
 var pitch: float = -0.28
 var looked: int = 0                  # steps since the player last turned the camera
 var _wind_was: int = 0
+var _ring: MeshInstance3D
+var _bolt_was: int = -1
 
 
 func _ready() -> void:
@@ -18,6 +20,54 @@ func _ready() -> void:
 	camera.make_current()
 	sparks = NdSparks.new()
 	add_child(sparks)
+	_ring = MeshInstance3D.new()
+	var tube := CylinderMesh.new()       # drawn on whatever it cuts through would need a decal; a low wall of light is seen from far
+	tube.top_radius = NhPlace.RING_M
+	tube.bottom_radius = NhPlace.RING_M
+	tube.height = 0.9
+	tube.radial_segments = 40
+	_ring.mesh = tube
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled; uniform float fill = 0.0; varying vec3 at; void vertex() { at = VERTEX; } void fragment() { float r = length(at.xz) / 1.7; float up = at.y + 0.45; float wall = step(0.98, r) * (1.0 - smoothstep(0.0, 0.9, up)); float floor_part = (1.0 - step(0.98, r)) * step(up, 0.05) * (0.22 + 0.55 * step(r, fill)); ALBEDO = mix(vec3(1.0, 0.75, 0.25), vec3(1.0, 0.25, 0.2), fill); ALPHA = clamp(wall * 0.9 + floor_part, 0.0, 1.0); }"
+	_ring.material_override = m
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ring.visible = false
+	add_child(_ring)
+
+
+## How near the storm is, 0 to 1: the light, the rain and the thunder follow it.
+func storm() -> float:
+	return smoothstep(0.02, 0.55, float(game.clock) / NhGame.CLOCK)
+
+
+## The stroke itself: a jagged line from the clouds, light on everything, thunder.
+func bolt(at: Vector3) -> void:
+	game.place.lightning(0.25 if NdSave.calm else 1.0)
+	var last := at
+	for i in 9:
+		var next := at + Vector3(randf_range(-0.8, 0.8), 1.6 * (i + 1), randf_range(-0.8, 0.8))
+		for k in 5:
+			sparks.add(1, last.lerp(next, k / 5.0), 0.34 - 0.02 * i, 12, Color(0.85, 0.93, 1.0, 0.95))
+		last = next
+	sparks.burst(at + Vector3(0, 0.1, 0), 30, 5.0, 0.035, Color(0.8, 0.92, 1.0), 26)
+	sparks.add(2, at + Vector3(0, 0.5, 0), 2.2, 24, Color(0.7, 0.88, 1.0, 0.9))
+	SndBox.play("blast", at)
+
+
+## The ring on the floor that says where: it fills until the stroke.
+func _show_ring() -> void:
+	var on: bool = game.bolt_clock >= 0 and game.phase == NhGame.Phase.WORK
+	if game.bolt_clock != _bolt_was:
+		_bolt_was = game.bolt_clock
+		if on:
+			SndBox.play("warn", game.bolt_at)
+	_ring.visible = on
+	if on:
+		_ring.global_position = game.bolt_at + Vector3(0, 0.45, 0)
+		(_ring.material_override as ShaderMaterial).set_shader_parameter("fill", clampf(1.0 - float(game.bolt_clock - game.clock) / NhGame.BOLT_WARN, 0.0, 1.0))
+		if game.clock % 5 == 0:
+			sparks.add(0, game.bolt_at + Vector3(randf_range(-1, 1), 0.1, randf_range(-1, 1)), 0.03, 20, Color(0.8, 0.92, 1.0), Vector3(0, 3.0, 0))
 
 
 func look(turn: float, nod: float) -> void:
@@ -40,7 +90,12 @@ func show_step(own: NhWalker) -> void:
 	var clock: int = game.clock
 	var coil := game.coil
 	var won: bool = game.phase == NhGame.Phase.WON
-	game.place.show_step(clock, won)
+	game.place.show_step(clock, won, storm())
+	_show_ring()
+	var rain: float = 0.0 if won else smoothstep(0.25, 0.9, storm())
+	for i in int(rain * 5.0 + randf()):
+		var near := camera.global_position + Vector3(randf_range(-7, 7), randf_range(2.5, 4.5), randf_range(-7, 7)) - camera.global_basis.z * 5.0
+		sparks.add(0, near, 0.011, 24, Color(0.7, 0.82, 1.0, 0.45), Vector3(1.5, -13.0, 0.6))
 	var wind := NhPlace.gust(clock)
 	if wind != _wind_was:
 		_wind_was = wind
@@ -49,8 +104,11 @@ func show_step(own: NhWalker) -> void:
 		elif wind == 2:
 			SndBox.play("whoosh")
 	if wind == 2:
-		for i in 2:
-			sparks.add(0, Vector3(randf_range(10, 13), NhPlace.HIGH + randf_range(0.2, 2.6), randf_range(-20, -12)), 0.02, 36, Color(1, 1, 1, 0.5), Vector3(randf_range(9, 13), 0.4, 0))
+		for i in NhPlace.BRIDGES.size():
+			var box := NhPlace.BRIDGES[i]
+			var from := Vector3(randf_range(box.position.x, box.end.x), NhPlace.HIGH + randf_range(0.2, 2.6), randf_range(box.position.z, box.end.z)) - NhPlace.WINDS[i] * 3.0
+			if from.distance_to(camera.global_position) > 3.5:
+				sparks.add(0, from, 0.02, 36, Color(1, 1, 1, 0.5), NhPlace.WINDS[i] * randf_range(9, 13) + Vector3(0, 0.4, 0))
 	if own != null:
 		var focus := own.global_position + Vector3(0, 1.45, 0)
 		var turn := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
