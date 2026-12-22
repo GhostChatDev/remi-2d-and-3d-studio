@@ -35,6 +35,7 @@ var data: MonData
 var sides: Array[Half] = [Half.new(), Half.new()]
 var wild: bool = false
 var soothe: bool = false     # the foe cannot be beaten by force; four fitting songs in all end the battle
+var bench_percent: int = 0   # experience for those who only watched, as a share of what a fighter gets
 var trust: int = 0           # fitting songs so far in a soothe battle
 var moods: Array[String] = []
 var mood: String = ""
@@ -381,9 +382,12 @@ func _told_fall(who: int) -> bool:
 
 func _share_points(fallen: MonBeast) -> void:
 	var here: Array = sides[0].met.filter(func(n: int) -> bool: return sides[0].party[n].alive())
-	for n: int in here:
+	var share := maxi(1, points_for(fallen, not wild) / maxi(1, here.size()))
+	for n in sides[0].party.size():
 		var b := sides[0].party[n]
-		var amount := maxi(1, points_for(fallen, not wild) / here.size())
+		var amount := share if n in here else share * bench_percent / 100
+		if amount < 1 or not b.alive():
+			continue
 		_say("points", 0, {"to": n, "amount": amount, "level": b.level})
 		for e in b.gain(amount):
 			e["to"] = n

@@ -8,12 +8,12 @@ extends RefCounted
 ##   ["battle", trainer id, [won], [lost]] then answer(0 won, 1 lost)
 ##   ["give", item, n] ["money", n] ["beast", kind, level] ["heal"] ["shop", [items]] ["storage"]
 ##   ["warp", map, x, y, face] ["move", person, "uuldr"] ["face", person, "up"] ["show", person] ["hide", person]
-##   ["sound", id] ["wait", steps] ["credits"]
+##   ["picture", creature or ""] ["sound", id] ["wait", steps] ["credits"]
 ##   ["soothe", trainer id, [won], [lost]] a battle that only songs can end
 
 const OWN: Array[String] = ["if", "set", "clear", "call", "end"]
 const GAME: Dictionary = {"say": 1, "choose": 2, "battle": 3, "soothe": 3, "give": 2, "money": 1, "beast": 2, "heal": 0, "shop": 1,
-	"storage": 0, "warp": 4, "move": 2, "face": 2, "show": 1, "hide": 1, "sound": 1, "wait": 1, "credits": 0}
+	"storage": 0, "picture": 1, "warp": 4, "move": 2, "face": 2, "show": 1, "hide": 1, "sound": 1, "wait": 1, "credits": 0}
 const MAX_DEPTH: int = 32
 
 var scripts: Dictionary = {}
@@ -63,6 +63,11 @@ func next() -> Dictionary:
 					_branches = [line[2], line[3]]
 				return {"do": line[0], "args": line.slice(1)}
 	return {}
+
+
+## The word of the line right after the last one, "" at the end of its list. So a game can show words and answers together.
+func peek() -> String:
+	return _stack[-1][0][_stack[-1][1]][0] if running() and _stack[-1][1] < _stack[-1][0].size() else ""
 
 
 ## Tells how a "choose" or a battle went; the matching lines run next.

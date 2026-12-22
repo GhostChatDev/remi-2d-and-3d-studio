@@ -176,6 +176,11 @@ func _switching() -> void:
 	var was := party[2].points
 	log = fight.turn({"do": "move", "slot": 0}, {"do": "move", "slot": 0})
 	check(ids(log).count("points") == 2 and party[2].points == was, "those who met the fallen one share the points, the bench gets none")
+	fight = MonBattle.new([beast("cub", 9), beast("eel", 9)] as Array[MonBeast], one(beast("bud", 5)), 9)
+	fight.bench_percent = 50
+	fight.sides[1].beast().hp = 1
+	log = fight.turn({"do": "move", "slot": 0}, {"do": "move", "slot": 0}).filter(func(e: Dictionary) -> bool: return e.id == "points")
+	check(log.size() == 2 and log[1].amount == log[0].amount / 2, "a game can let the bench learn half")
 
 
 func _catching() -> void:

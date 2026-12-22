@@ -87,7 +87,7 @@ static func _fx_worth(battle: MonBattle, who: int, fx: Dictionary, turns_left: f
 		var safe := foe.types().any(func(t: String) -> bool: return fx.status in battle.data.types[t].get("never", []))
 		if foe.status != "" or safe or foe.hp * 3 < foe.max_hp():
 			return 0.0
-		return {"sleep": 55.0, "thorn": 38.0, "burn": 26.0, "chill": 34.0}[fx.status] * minf(turns_left, 2.0) / 2.0
+		return {"sleep": 55.0, "thorn": 38.0, "burn": 22.0, "chill": 30.0}[fx.status] * clampf(turns_left - 1.0, 0.0, 2.0) / 2.0
 	if fx.has("stage"):
 		var mine: bool = fx.get("to", "foe") == "me"
 		var now: int = battle.sides[who if mine else 1 - who].stages[fx.stage]
@@ -102,7 +102,7 @@ static func _fx_worth(battle: MonBattle, who: int, fx: Dictionary, turns_left: f
 		return minf(100.0 - me.hp * 100.0 / me.max_hp(), 12.0)
 	if fx.has("recoil"):
 		return -6.0
-	return 4.0
+	return 2.0
 
 
 ## How good a creature of the bench would stand: chart of its moves against the foe minus the foe's against it.
@@ -124,7 +124,7 @@ static func match_up(battle: MonBattle, who: int, b: MonBeast) -> float:
 static func _better_place(battle: MonBattle, who: int, best_move: float) -> int:
 	var me := battle.sides[who].beast()
 	var danger := _best_hit(battle, 1 - who)
-	if best_move > 45.0 or danger * 100 < me.max_hp() * 45 or me.hp * 3 < me.max_hp():
+	if best_move > 22.0 or danger * 100 < me.max_hp() * 45 or me.hp * 3 < me.max_hp():
 		return -1
 	var to := next_one(battle, who, CLEVER)
 	if to < 0 or match_up(battle, who, battle.sides[who].party[to]) < match_up(battle, who, me) + 7.0:
