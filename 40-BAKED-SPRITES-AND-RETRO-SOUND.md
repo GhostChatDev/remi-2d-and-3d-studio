@@ -93,9 +93,53 @@ Rendering takes about 1 s for a tune here and an estimated 5 s on a phone, so th
 
 A tune in text can be read in a review, moved by two half notes, played faster for the last round.
 
+## 7. A blow in layers: one line for a hero
+
+```
+SndLayers.listen(hero, {"ground": "wet"})                      # hears hero.moved(what, how): step, jump, land, dash, wind, swing, hit ...
+SndLayers.listen(foe, {"as": "foe", "stuff": "metal", "size": 1.4})     # what it is made of: stone, cloth, metal, wood, magic
+```
+
+Each event is a line of layers in `SndLayers.TABLE`; a style may replace any of them: `{"hit_4": "crack_4 | body_4 | on_magic_2 +3 | tail_4"}`.
+
+| Weight of the blow | Loudness | Share under 150 Hz | Length |
+|---|---|---|---|
+| 1 quick | 0.18 | 0.00 | 0.11 s |
+| 2 middle | 0.24 | 0.05 | 0.16 s |
+| 3 heavy | 0.30 | 0.12 | 0.40 s |
+| 4 the last one | 0.40 | 0.20 | 0.54 s |
+
+- **Crack, body, stuff, tail.** The body starts 2 to 5 ms after the crack: contact first, then weight.
+- **The blade comes before the blow.** It is loudest two steps before the touch, then it makes room.
+- **Never the same twice.** Each part has 2 to 4 brothers; pitch and loudness move a little.
+- **At most three blows at once.** The heaviest wins, the others go 6 dB down.
+- You can't hear? `godot --headless -s kit/sound/tools/hear.gd -- hit weight=1,2,3,4 out=/tmp/hear` prints attack, length, low and high, and draws the sound.
+
+## 8. Music that reacts
+
+```
+SndBand.start("held_moon")     # one tune in 8 layers that run in step
+SndBand.listen(hero)           # its blows play a phrase, note by note, and heat the music up
+SndBand.finale()               # the signature blow: all stops, a bell and one full chord; back on a bar line, at least 2 s later, in another mood
+```
+
+- **Heat 0 to 1.** Calm: clock, low organ, plucked wire. Then bass (0.30), drums (0.45), a high part (0.70). Layers come and go on the bar line, never between.
+- **Every blow is right.** The n-th blow plays the n-th note, moved to the nearest one that fits the running chord, always higher than the last.
+- **Room for the blow.** Weight 3 and 4 turn the music down by 4 and 8 dB for a moment.
+- A band tune is one page of text with `layer`, `phrase`, `sting` and `shot` lines (`kit/sound/bands/held_moon.txt`). `make_sounds.gd` bakes it: 64 s are 3.3 MB and load in 25 ms.
+
+**What makes a tune one can hum** (counted by `test_tune.gd`):
+
+1. A motif of 3 to 7 notes with one wide leap, and a rest on its top note. Here D F E, then up to C; B flat hangs, A lets go.
+2. Say it again, but further: the tops are C, D, E. Then answer with the same shape upside down.
+3. Strong beats lean on a note outside of the chord and let go. Long notes are inside.
+4. One surprise: bar 13 of 32 lands on a chord the key doesn't have.
+5. The middle part has another rhythm. No shape more than three times in a row.
+6. The highest note comes once, near the end.
+
 ## Not proven
 
-**Nobody has heard the sounds.** Length, loudness, pitch and clean loops are measured; if it's beautiful, ears must say. The pictures were looked at one by one, by a machine and not by an artist.
+**Nobody has heard the sounds.** Length, loudness, pitch and clean loops are measured; if it's beautiful, ears must say. That goes for the tune of section 8 too: `hear_band.gd` writes it down as WAV files for them. The pictures were looked at one by one, by a machine and not by an artist.
 
 ## Ready prompt (steps 7 and 9)
 
