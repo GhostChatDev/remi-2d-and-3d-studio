@@ -1,0 +1,19 @@
+# The library: E minor, pages that turn by themselves.
+title Overdue
+bpm 96
+echo 0.75 0.36
+voice page pluck duty=0.25 decay=8 sustain=0.02
+
+A p1 @organ v12 o5 l4 | r1 | b2 a8 g8 f+4 | g2. e4 | f+2. r4 | r2 e8 g8 b4 | >c2< b8 a8 g4 | f+2 a8 g8 f+4 | e2. r4 |
+A p2 @page v14 o4 l16 | [e b >e g< b >e< b g]2 | [e b >e g< b >e< b g]2 | [c g >c e< g >c< g e]2 | [d a >d f+< a >d< a f+]2 | [e b >e g< b >e< b g]2 | [<a> e a >c< e a e c]2 | [<b> f+ b >d+< f+ b f+ d+]2 | [e b >e g< b >e< b g]2 |
+A w @bass v12 o2 l2 | e b | e b | c g | d a | e b | <a >e | <b >f+ | e b |
+A n l8 | [r r h r]2 | [r r h r]2 | [r r h r]2 | [r r h r]2 | [r r h r]2 | [r r h r]2 | [r r h r]2 | [r r h r]2 |
+A d l4 | k r t r | k r t r | k r t r | k r t r | k r t r | k r t r | k r t r | k r t8 t8 r |
+
+B p1 @flute v13 o5 l8 | g4 b4 >e4. d< | >c4 <b4 a2 | f+4 a4 >d4. c< | b2 r4 g4 | a4 >c4 e4. d< | b4 a4 g4 e4 | f+4 g a f+4 d+4 | e2. r4 |
+B p2 @page v14 o4 l16 | [e b >e g< b >e< b g]2 | [<a> e a >c< e a e c]2 | [d a >d f+< a >d< a f+]2 | [<g> d g b d g d <b>]2 | [<a> e a >c< e a e c]2 | [e b >e g< b >e< b g]2 | [<b> f+ b >d+< f+ b f+ d+]2 | [e b >e g< b >e< b g]2 |
+B w @bass v12 o2 l4 | e b e b | <a >e <a >e | d a d a | <g >d <g >d | <a >e <a >e | e b e b | <b >f+ <b> b | e b e2 |
+B n l8 | [r h h r]2 | [r h h r]2 | [r h h r]2 | [r h h r]2 | [r h h r]2 | [r h h r]2 | [r h h r]2 | [r h h r]2 |
+B d l4 | k c r c | k c r c | k c r c | k c r c | k c r c | k c r c | k c r c | k c t8 t8 c |
+
+play A B
