@@ -15,6 +15,7 @@ var rooms_seen: Dictionary = {}
 var tricks: int = 0                     # moves that landed elsewhere than expected
 var moves: int = 0
 var log: Array[String] = []
+var unseen: Array[String] = []          # steps in which nobody could have seen the hero
 var want_row: Callable = Callable()     # func(menu) -> int: which row to take
 var _held: int = 0
 var _reach: Dictionary = {}
@@ -55,6 +56,10 @@ func tap(b: int) -> int:
 ## One step. Call it once for each physics step.
 func step() -> void:
 	steps += 1
+	if game.play != null and game._fade == 0 and is_instance_valid(stage()):
+		var why := blind()
+		if why != "":
+			unseen.append(why)
 	send(_think())
 
 
@@ -139,6 +144,19 @@ func _play() -> int:
 
 func _flasks() -> int:
 	return game.play.t.flasks if which == "runner" else int(game.play.h.d.flasks)
+
+
+## What is wrong with the picture right now, or "". A room can be played by a bot that no human could see, so ask the view:
+## it must look through the camera of this room, stand where that camera stands, and have the hero in it.
+func blind() -> String:
+	var small := game.view.small
+	var cam := stage().camera
+	if small.get_camera_2d() != cam:
+		return "%s: the view looks through %s" % [room_id(), small.get_camera_2d()]
+	var seen := small.canvas_transform * hero().middle()
+	if not Rect2(-8, -8, 336, 196).has_point(seen):
+		return "%s: the hero is at %s of the picture" % [room_id(), seen.round()]
+	return ""
 
 
 # ---- fighting

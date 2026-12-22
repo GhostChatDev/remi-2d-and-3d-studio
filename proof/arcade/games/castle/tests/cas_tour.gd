@@ -55,6 +55,7 @@ func tour(way: Array, start: Dictionary) -> bool:
 			break
 	print("steps %d, rooms %d, moves %d, off %d, falls %d, log %s" % [bot.steps, bot.rooms_seen.size(), bot.moves, bot.tricks, falls, bot.log.slice(0, 5)])
 	bot.send(0)
+	check(bot.rooms_seen.size() > 1 and bot.unseen.is_empty(), "the hero is in the picture in every step of %d rooms (%d steps not: %s)" % [bot.rooms_seen.size(), bot.unseen.size(), bot.unseen.slice(0, 2)])
 	return bot.goals.is_empty() and bot.log.is_empty()
 
 

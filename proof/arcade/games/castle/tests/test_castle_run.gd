@@ -52,6 +52,7 @@ func run() -> void:
 	print("steps %d, runs %s, floors %s, moves %d, off %d, log %s" % [bot.steps, meta.get("runs"), floors.keys(), bot.moves, bot.tricks, bot.log.slice(0, 5)])
 	check(meta.get("wins", 0) == 1, "the bot finished a night")
 	check(floors.size() == 3, "it saw three floors")
+	check(bot.unseen.is_empty(), "the hero is in the picture in every step (%d steps not: %s)" % [bot.unseen.size(), bot.unseen.slice(0, 2)])
 	bot.send(0)
 	game.queue_free()
 	await frames(3)
