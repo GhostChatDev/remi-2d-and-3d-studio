@@ -48,4 +48,4 @@ func _input(event: InputEvent) -> void:
 		if d.index == move_finger:
 			player.touch_move = ((d.position - move_origin) / STICK_RADIUS).limit_length(1.0)
 		elif d.index == look_finger:
-			rig.look(-d.relative.x * LOOK_SENS, -d.relative.y * LOOK_SENS)
+			rig.look(-d.relative.x * LOOK_SENS * rig.sensitivity, -d.relative.y * LOOK_SENS * rig.sensitivity)

@@ -12,7 +12,15 @@ const PITCH_MAX: float = deg_to_rad(30.0)
 const MOUSE_SENS: float = 0.003        # rad per pixel
 const STICK_LOOK_SPEED: float = 2.5    # rad/s at full stick
 
+const SENS_MIN: float = 0.25           # look sensitivity multiplier limits
+const SENS_MAX: float = 4.0
+const REDUCED_MOTION_LOOK: float = 0.5 # stick look speed factor when reduced motion is on
+
 var player: YardPlayer
+## Look sensitivity multiplier (1.0 = the values above). Use set_sensitivity().
+var sensitivity: float = 1.0
+## Reduced motion: the stick turns the view at half speed. Mouse and touch stay direct.
+var reduced_motion: bool = false
 var yaw: float = 0.0
 var pitch: float = PITCH_START
 var arm: SpringArm3D
@@ -42,6 +50,10 @@ func _ready() -> void:
 	_follow()
 
 
+func set_sensitivity(value: float) -> void:
+	sensitivity = clampf(value, SENS_MIN, SENS_MAX)
+
+
 func look(delta_yaw: float, delta_pitch: float) -> void:
 	yaw = wrapf(yaw + delta_yaw, -PI, PI)
 	pitch = clampf(pitch + delta_pitch, PITCH_MIN, PITCH_MAX)
@@ -65,7 +77,7 @@ func handle_look_input(event: InputEvent, captured: bool) -> bool:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and captured:
 		var rel: Vector2 = event.relative
-		look(-rel.x * MOUSE_SENS, -rel.y * MOUSE_SENS)
+		look(-rel.x * MOUSE_SENS * sensitivity, -rel.y * MOUSE_SENS * sensitivity)
 		return true
 	return false
 
@@ -73,7 +85,8 @@ func handle_look_input(event: InputEvent, captured: bool) -> bool:
 func _physics_process(delta: float) -> void:
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if stick != Vector2.ZERO:
-		look(-stick.x * STICK_LOOK_SPEED * delta, -stick.y * STICK_LOOK_SPEED * delta)
+		var speed := STICK_LOOK_SPEED * sensitivity * (REDUCED_MOTION_LOOK if reduced_motion else 1.0)
+		look(-stick.x * speed * delta, -stick.y * speed * delta)
 	_follow()
 
 

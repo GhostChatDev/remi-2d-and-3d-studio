@@ -18,7 +18,28 @@ const ACTIONS: Dictionary = {
 }
 
 
+## Button actions: action -> [keys, joypad button]
+const BUTTONS: Dictionary = {
+	"jump": [[KEY_SPACE], JOY_BUTTON_A],
+	"pause": [[KEY_P], JOY_BUTTON_START],
+	"retry": [[KEY_R], JOY_BUTTON_Y],
+}
+
+
 static func setup() -> void:
+	for action: String in BUTTONS:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action)
+		var bspec: Array = BUTTONS[action]
+		for key: Key in bspec[0]:
+			var bk := InputEventKey.new()
+			bk.physical_keycode = key
+			InputMap.action_add_event(action, bk)
+		var bj := InputEventJoypadButton.new()
+		bj.device = -1
+		bj.button_index = bspec[1]
+		InputMap.action_add_event(action, bj)
 	for action: String in ACTIONS:
 		if InputMap.has_action(action):
 			continue

@@ -3,48 +3,27 @@
 Written by Ghost Code from the task's records after each save.
 
 ## Goal
-New workflow runs check-chapters, node tests and the Relay Yard tests + 300-frame smoke on GitHub and passes; 20-3D-FOUNDATIONS.md uses only numbers measured in step B; 04 and 08 link to it; check-chapters 20/0/0; UPGRADE-LOG has the C line; check_ci passes
+21 doc exists with measured jump 1.2 m / 0.4 s and is linked; jump and 90-degree-turn tests pass; 07 steps 0-5 each say shared or give 2D / grid / 3D versions; game tests (exit locked, opens, hazard loses, retry, 3x win/restart) pass; pause/save tests pass; check_ci passes
 
 ## Done
-- .github/workflows/proof-checks.yml: chapter check, node tests, Godot proof tests + smoke
-- 20-3D-FOUNDATIONS.md from step B (scale, axes, units, scenes, layers)
-- Link 20 from 04 and 08; add to README, 00, PROJECT-INSTRUCTIONS, index.html lists
-- UPGRADE-LOG C line, run checks, commit, check_ci
-
-## Left
 - (none)
 
+## Left
+- Read 07, UPGRADE-LOG, chapter checker, link lists (in progress)
+- D code: jump + camera/input in proof game, new test file, measure
+- F code: pickup, locked exit, hazard, retry, win/restart tests
+- G code: pause + local save tests
+- D doc: 21-3D-MOVEMENT-AND-CAMERA.md + links; E: 07 steps 0-5
+- Run tests, check_ci, report
+
 ## Decisions
-- No new workflow file: the test runs through the existing node --test design/source/*.test.js if a workflow already uses that glob
-- The check-chapters test goes in a new file design/source/check-chapters.test.js so the existing node --test glob runs it
-- UPGRADE-LOG.md does not exist yet, so step A is the first open step
+- Jump numbers are measured in the Godot proof game; the chapter only quotes what the tests print
+- Pickup, exit and hazard are simple boxes in the yard; the hazard slides back and forth
+- Save is a small JSON file in user:// with a version number; a bad file is ignored and replaced
+- Work stays in this repo on the ghost-code branch; no change to locked workflow or existing tests (new test files only)
 
 ## Files touched
-- .github/workflows/proof-checks.yml
-- 00-START-HERE.md
-- 04-FEEL-AND-MOTION.md
-- 08-GODOT-TECH.md
-- 20-3D-FOUNDATIONS.md
-- PROJECT-INSTRUCTIONS.md
-- README.md
-- UPGRADE-LOG.md
-- design/source/check-chapters-00.test.js
-- design/source/check-chapters.js
-- design/source/check-chapters.test.js
-- index.html
-- proof/relay-yard/.gitignore
-- proof/relay-yard/FEEL.json
-- proof/relay-yard/main.tscn
-- proof/relay-yard/project.godot
 - proof/relay-yard/scripts/camera_rig.gd
-- proof/relay-yard/scripts/camera_rig.gd.uid
 - proof/relay-yard/scripts/input_setup.gd
-- proof/relay-yard/scripts/input_setup.gd.uid
 - proof/relay-yard/scripts/player.gd
-- proof/relay-yard/scripts/player.gd.uid
 - proof/relay-yard/scripts/touch_controls.gd
-- proof/relay-yard/scripts/touch_controls.gd.uid
-- proof/relay-yard/scripts/yard.gd
-- proof/relay-yard/scripts/yard.gd.uid
-- proof/relay-yard/tests/test_yard.gd
-- proof/relay-yard/tests/test_yard.gd.uid
