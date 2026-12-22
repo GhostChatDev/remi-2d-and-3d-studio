@@ -52,7 +52,8 @@ Being hit (phase "stun"): `hit_high`, `hit_mid`, `hit_low`, `hit_air`, `launched
 Sizes in px of a small picture: 320 x 180, whole-number scaling.
 ```
 ActPixelView (Node)       makes a sharp small picture inside the window; `world` is where the game puts its nodes
-ActStep                   whole-step freeze for everyone: ActStep.freeze(steps), ActStep.running() -> bool. Actors skip their step while frozen
+ActStep                   whole-step freeze for everyone: ActStep.freeze(steps), ActStep.running() -> bool. Actors skip their step while frozen.
+                          ActStep.slow(steps, speed 0..1): slow motion in whole steps with ease
 ActHero (CharacterBody2D) movement from an ActFeel resource: run, variable jump, coyote, buffer, corner help, dash, dash jump, air dash, wall slide, wall kick, double jump, ledge, ladder; each can be switched off. States with a cancel table. signals for sound
 ActWeight                 how heavy a blow is: "light", "mid", "heavy", "finisher". The one table for freeze (crowd, duel, shot), shake, knock, stun, spark and sound
 ActAttack / ActBox        attacks as data (startup, active, recovery, box, weight, damage, launch, cancel; damage only takes health); hit boxes and hurt boxes; one hit per attack and target; steps without being hurt again

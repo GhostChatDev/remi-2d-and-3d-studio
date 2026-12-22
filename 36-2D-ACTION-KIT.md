@@ -73,7 +73,7 @@ A boss is a table, not a script.
 - 14 patterns are ready: strike, charge, leap, swoop, aimed, fan, ring, spiral, lob, rain, wave, beam, blink, summon.
 - `order` can be learned, `pick` rolls dice. First phase `order`, or nobody learns.
 - Between two phases 70 steps in which nothing hurts and all shots are gone. A rest for the hand and a stage for the boss.
-- At the end 60 steps of slow motion.
+- At the end 60 steps of slow motion: `ActStep.slow(60, 0.33)`. The number is the speed; it comes in within 3 steps and lets go over 12.
 - `problems()` reads the table and complains: a warning under 15 steps, a pattern without a name, a phase that never comes.
 
 ## 6. Camera

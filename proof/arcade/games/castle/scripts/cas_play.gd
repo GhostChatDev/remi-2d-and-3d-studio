@@ -34,7 +34,7 @@ func setup(g: CasGame, which: String) -> void:
 	hero.died.connect(func() -> void:
 		SndBox.play("ko", hero.position)
 		SndBox.stop_music(1.0)
-		ActStep.slow(50, 3)
+		ActStep.slow(50, 0.33)
 		dead_t = 1)
 
 

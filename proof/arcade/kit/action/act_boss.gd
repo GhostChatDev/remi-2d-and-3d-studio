@@ -147,7 +147,7 @@ func _die(dir: int) -> void:
 	super(dir)
 	vel = Vector2.ZERO
 	_clear_shots()
-	ActStep.slow(60, 3)
+	ActStep.slow(60, 0.33)
 	ActJuice.flash(0.6)
 
 

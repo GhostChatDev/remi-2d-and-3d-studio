@@ -546,12 +546,12 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 35 - | lines 111-114 | 55 tokens | Not proven
 35 - | lines 115-126 | 198 tokens | Ready prompt (after step 6, never at the end)
 
-36 = 36-2D-ACTION-KIT.md | whole file 1531 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
+36 = 36-2D-ACTION-KIT.md | whole file 1556 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
 36 §1 | lines 7-25 | 299 tokens | 1. Four heroes to start from
 36 §2 | lines 26-33 | 165 tokens | 2. Blows
 36 §3 | lines 34-49 | 263 tokens | 3. The world stops
 36 §4 | lines 50-62 | 96 tokens | 4. Foes that warn
-36 §5 | lines 63-78 | 200 tokens | 5. Bosses as data
+36 §5 | lines 63-78 | 225 tokens | 5. Bosses as data
 36 §6 | lines 79-84 | 115 tokens | 6. Camera
 36 §7 | lines 85-88 | 64 tokens | 7. A level is text
 36 - | lines 89-92 | 63 tokens | Not proven
