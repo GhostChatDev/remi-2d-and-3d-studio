@@ -1,0 +1,361 @@
+{
+ "intro": {
+  "suna": [
+   "A HUNDRED LAMPS USED TO BURN IN LANTERN ROW. LAST WINTER THEY WENT OUT, ONE BY ONE.",
+   "Only one flame is left. The town will give it to whoever wins four fights in the street.",
+   "Suna Ash builds kites. Her brother's ship is late, and the sea is black. A light that flies would show him the way home."
+  ],
+  "bram": [
+   "A HUNDRED LAMPS USED TO BURN IN LANTERN ROW. LAST WINTER THEY WENT OUT, ONE BY ONE.",
+   "Only one flame is left. The town will give it to whoever wins four fights in the street.",
+   "Bram Oxley cuts stone. Eleven of his people work under the mountain, and they count their steps in the dark."
+  ],
+  "juno": [
+   "A HUNDRED LAMPS USED TO BURN IN LANTERN ROW. LAST WINTER THEY WENT OUT, ONE BY ONE.",
+   "Only one flame is left. The town will give it to whoever wins four fights in the street.",
+   "Juno Pike carries letters. One has been in the bag since winter. The address says: TO THE KEEPER OF THE LIGHT."
+  ],
+  "vesna": [
+   "A HUNDRED LAMPS USED TO BURN IN LANTERN ROW. LAST WINTER THEY WENT OUT, ONE BY ONE.",
+   "Only one flame is left. The town will give it to whoever wins four fights in the street.",
+   "Vesna Kolar blew the glass of every single lamp. She knows why they went out, and she has told nobody."
+  ]
+ },
+ "ladder": {
+  "suna": [
+   {
+    "rival": "juno",
+    "stage": "quarry",
+    "say": [
+     [
+      "juno",
+      "A kite maker! Do you deliver, too?"
+     ],
+     [
+      "suna",
+      "I send things up. They come down where they want."
+     ],
+     [
+      "juno",
+      "Terrible service. Let me show you a straight line."
+     ]
+    ]
+   },
+   {
+    "rival": "bram",
+    "stage": "quarry",
+    "say": [
+     [
+      "bram",
+      "Go home, girl. The wind is strong up here."
+     ],
+     [
+      "suna",
+      "That is why I came, Mister Oxley. I need it."
+     ],
+     [
+      "bram",
+      "Then hold on to something."
+     ]
+    ]
+   },
+   {
+    "rival": "vesna",
+    "stage": "glass",
+    "say": [
+     [
+      "vesna",
+      "Paper and glass. Which of us burns better?"
+     ],
+     [
+      "suna",
+      "You could simply give me one good lamp."
+     ],
+     [
+      "vesna",
+      "I gave this town a hundred. Ask me where they are."
+     ]
+    ]
+   },
+   {
+    "rival": "suna",
+    "shadow": true,
+    "stage": "market",
+    "say": [
+     [
+      "suna",
+      "Who is there? You have my scarf."
+     ],
+     [
+      "shadow",
+      "Every light throws one. Did you think it would go with you for nothing?"
+     ],
+     [
+      "suna",
+      "I never had a kite without a line. Come, then."
+     ]
+    ]
+   }
+  ],
+  "bram": [
+   {
+    "rival": "suna",
+    "stage": "market",
+    "say": [
+     [
+      "suna",
+      "You are standing on my string, Mister Oxley."
+     ],
+     [
+      "bram",
+      "I am standing. That is all I plan to do."
+     ],
+     [
+      "suna",
+      "Mountains get wind, too, you know."
+     ]
+    ]
+   },
+   {
+    "rival": "juno",
+    "stage": "quarry",
+    "say": [
+     [
+      "juno",
+      "Letter for Oxley! It says: please move over."
+     ],
+     [
+      "bram",
+      "Who sent it?"
+     ],
+     [
+      "juno",
+      "Me. Just now. I am in a hurry."
+     ]
+    ]
+   },
+   {
+    "rival": "vesna",
+    "stage": "glass",
+    "say": [
+     [
+      "vesna",
+      "Mind the shelves. You break it, you buy it."
+     ],
+     [
+      "bram",
+      "My people need that flame below the ground."
+     ],
+     [
+      "vesna",
+      "Below the ground it goes out first. I have seen it."
+     ]
+    ]
+   },
+   {
+    "rival": "bram",
+    "shadow": true,
+    "stage": "market",
+    "say": [
+     [
+      "bram",
+      "Hm. You are heavy for a shadow."
+     ],
+     [
+      "shadow",
+      "I am every hour you spent in the dark."
+     ],
+     [
+      "bram",
+      "Then you know that I do not put things down."
+     ]
+    ]
+   }
+  ],
+  "juno": [
+   {
+    "rival": "suna",
+    "stage": "market",
+    "say": [
+     [
+      "suna",
+      "You came over the roofs again."
+     ],
+     [
+      "juno",
+      "The street has corners. Corners take four seconds each."
+     ],
+     [
+      "suna",
+      "Then this will be the longest corner of your day."
+     ]
+    ]
+   },
+   {
+    "rival": "bram",
+    "stage": "quarry",
+    "say": [
+     [
+      "bram",
+      "Nobody runs in my quarry."
+     ],
+     [
+      "juno",
+      "Nobody has caught me running in your quarry."
+     ],
+     [
+      "bram",
+      "Small difference. Come here."
+     ]
+    ]
+   },
+   {
+    "rival": "vesna",
+    "stage": "glass",
+    "say": [
+     [
+      "vesna",
+      "A letter to the keeper? Give it to me."
+     ],
+     [
+      "juno",
+      "Are you the keeper?"
+     ],
+     [
+      "vesna",
+      "I was. Until winter."
+     ],
+     [
+      "juno",
+      "Then you will have to sign for it with your fists."
+     ]
+    ]
+   },
+   {
+    "rival": "juno",
+    "shadow": true,
+    "stage": "market",
+    "say": [
+     [
+      "juno",
+      "Hey! Nobody is faster than ..."
+     ],
+     [
+      "shadow",
+      "I was here before you. I am always here before you."
+     ],
+     [
+      "juno",
+      "Good. Then you can watch how I pass."
+     ]
+    ]
+   }
+  ],
+  "vesna": [
+   {
+    "rival": "juno",
+    "stage": "quarry",
+    "say": [
+     [
+      "juno",
+      "Kolar! Your windows arrived. In pieces, sorry."
+     ],
+     [
+      "vesna",
+      "Glass forgives nothing, child. Neither do I."
+     ],
+     [
+      "juno",
+      "I will take that as a tip."
+     ]
+    ]
+   },
+   {
+    "rival": "suna",
+    "stage": "market",
+    "say": [
+     [
+      "suna",
+      "My brother steered by your lamps."
+     ],
+     [
+      "vesna",
+      "I know. I counted the ships as well as the lamps."
+     ],
+     [
+      "suna",
+      "So why did they go out?"
+     ],
+     [
+      "vesna",
+      "Win, and I will tell you."
+     ]
+    ]
+   },
+   {
+    "rival": "bram",
+    "stage": "quarry",
+    "say": [
+     [
+      "bram",
+      "Your sand comes from my mountain, Kolar."
+     ],
+     [
+      "vesna",
+      "And your lamps came from my fire. We are even."
+     ],
+     [
+      "bram",
+      "Nobody is even. Come."
+     ]
+    ]
+   },
+   {
+    "rival": "vesna",
+    "shadow": true,
+    "stage": "market",
+    "say": [
+     [
+      "shadow",
+      "One flame cannot feed a hundred lamps. You always knew."
+     ],
+     [
+      "vesna",
+      "I was proud. I wanted all of them to be mine."
+     ],
+     [
+      "shadow",
+      "And now?"
+     ],
+     [
+      "vesna",
+      "Now I would rather have a hundred neighbours."
+     ]
+    ]
+   }
+  ]
+ },
+ "ending": {
+  "suna": [
+   "The last flame goes up on a kite of red paper, higher than the tower, higher than the gulls.",
+   "At four in the morning a ship answers with its horn. It is out of coal, out of bread, and in a very good mood.",
+   "Since then the children of the Row fly lamps on strings, and nobody comes home late without being seen."
+  ],
+  "bram": [
+   "Bram carries the flame down in his two hands and says nothing the whole way. It is a long way.",
+   "Eleven people see each other's faces for the first time in a month. One of them has grown a beard. All of them laugh.",
+   "He takes the old lamps down with him, one for every bend. Now the mountain has a street of its own."
+  ],
+  "juno": [
+   "The keeper opens the letter. It is one line long: DEAR KEEPER, NOBODY CAN DO THIS ALONE. SEND A LIGHT TO EVERY DOOR.",
+   "A hundred doors. Juno looks at the list, looks at the flame, and grins. By sunrise the bag is empty.",
+   "The time still stands. People say nobody will beat it, and Juno says so, too, to everybody, without being asked."
+  ],
+  "vesna": [
+   "She does not hang the flame in the tower. She breaks it into a hundred small ones and knocks at the first door.",
+   "\"It goes out if you leave it alone,\" she says at each of them. \"That is how it is made. I should have told you.\"",
+   "Lantern Row is not as bright as it was. But there is somebody awake behind every lamp."
+  ]
+ },
+ "shadow_name": "YOUR SHADOW"
+}
