@@ -7,7 +7,9 @@ func run() -> void:
 	_test_phases()
 	await frames(2)
 	await _test_held()
+	await _test_solid()
 	await _test_foe()
+	_test_foe_blow()
 
 
 ## The first active step is the contact, t 0. No step before it shows it.
@@ -67,6 +69,50 @@ func _test_held() -> void:
 	ActStep.reset()
 
 
+## Right after being hurt a hero blinks. Hitting back is the best moment of the fight: he and his blade must be there in full,
+## from the first step of the blow to the last, and in every step in which the time stands still.
+func _test_solid() -> void:
+	ActStep.reset()
+	var hero := ActHero.new()
+	root.add_child(hero)
+	hero.set_feel(ActFeel.preset("blade"))
+	hero.control = func() -> int: return 0
+	hero.place(Vector2(100, 100))
+	hero.on_floor = true
+	hero.hurt.safe = 200
+	var ghost := 0
+	for i in 30:
+		await physics_frame
+		ghost += int(hero.modulate.a < 1.0)
+	check(ghost >= 10 and ghost <= 20, "who can not be hurt blinks while he stands: faint in %d of 30 steps" % ghost)
+	var faint: Array[String] = []
+	var blows := 0
+	for k in 6:                                       # a blow may begin in any step of the blink
+		hero.start_attack("slash_1")
+		while hero.attack != null:
+			if hero.t == hero.attack.startup and ActStep.left() == 0:
+				ActStep.freeze(6)
+			await physics_frame
+			if hero.attack != null:
+				blows += 1
+				if hero.modulate.a < 1.0:
+					faint.append("%s step %d" % [hero.attack.name, hero.t])
+		await frames(k + 1)
+	check(blows > 60 and faint.is_empty(), "but in none of %d steps of his blows is he a ghost: %d %s" % [blows, faint.size(), faint.slice(0, 3)])
+	faint.clear()
+	for k in 6:                                       # hit by a shot of his while he only stands there
+		await frames(k + 1)
+		ActStep.freeze(5)
+		await frames(1)
+		for i in 5:
+			await physics_frame
+			if hero.modulate.a < 1.0:
+				faint.append(hero.st)
+	check(faint.is_empty(), "nor while the time stands still: %d %s" % [faint.size(), faint.slice(0, 3)])
+	hero.free()
+	ActStep.reset()
+
+
 ## A foe that is hit after it has moved in this step shows it now, not when the time goes on.
 func _test_foe() -> void:
 	var foe := ActFoe.new()
@@ -83,3 +129,17 @@ func _test_foe() -> void:
 	check(foe.st == "stun" and foe.t == 0 and drawn[0] == "stun", "a foe is drawn as hit while the time stands still ('%s')" % drawn[0])
 	foe.free()
 	ActStep.reset()
+
+
+## Its blow runs over its own steps, whatever the pattern says: t 0 is the contact, t 1 the last of them.
+func _test_foe_blow() -> void:
+	for active: int in [2, 6, 21]:
+		var foe := ActFoe.make("walker", {"pattern": {"type": "strike", "active": active}})
+		foe.pattern = foe.data.pattern
+		foe.st = "attack"
+		var seen: Array[float] = []
+		for i in active:
+			foe.t = i
+			seen.append(foe.state().t)
+		check(seen[0] == 0.0 and seen[-1] == 1.0, "a blow of %d steps shows its whole picture: t %.2f to %.2f" % [active, seen[0], seen[-1]])
+		foe.free()

@@ -66,6 +66,13 @@ func _test_felt() -> void:
 	ActStep.reset()
 	ActBox.strike(ActBox.HERO, Rect2i(40, 30, 20, 20), {"weight": "heavy", "dir": 1}, {})
 	check(ActStep.left() == ActWeight.freeze(3), "a hit that names only its weight stops the world by the table: %d" % ActStep.left())
+	var said := []
+	for w: String in ["light", "mid", "heavy", "finisher"]:
+		ActStep.reset()
+		(foe.get_child(-1) as ActBox).taker = func(_hit: Dictionary) -> String: return "block"
+		ActBox.strike(ActBox.HERO, Rect2i(40, 30, 20, 20), _blow({"weight": w}), {})
+		said.append(ActStep.left())
+	check(said == [2, 3, 3, 3], "a guarded blow stops the world for 3 steps at most: %s" % [said])
 	ActStep.reset()
 	foe.free()
 	juice.free()

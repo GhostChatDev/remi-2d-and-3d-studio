@@ -3,6 +3,9 @@ extends TestKit
 ## of 240 px is as fast as the small ones, and a hero made k times as tall is the same hero.
 
 const WIDE: int = 60                 # tiles
+## Every number of a hero and of a blow that is a length or a speed. They grow with the body. All others must stay.
+const PX_HERO: Array[String] = ["size", "crouch_height", "run_speed", "jump_height", "fall_max", "corner", "air_jump_height", "dash_speed", "wall_slide", "wall_reach", "kick_height", "kick_speed", "ladder_speed", "hurt_knock"]
+const PX_BLOW: Array[String] = ["box", "boxes", "land_box", "knock", "launch", "lunge", "hop", "bounce", "slam"]
 
 var hero: ActHero
 var map: ActMap
@@ -22,6 +25,7 @@ func run() -> void:
 		near(did.run / said.run, 1.0, 0.02, "%s runs %.2f body heights a second, as it says" % [which, did.run])
 		near(did.jump / said.jump, 1.0, 0.03, "%s jumps %.2f body heights, as it says" % [which, did.jump])
 	_painted(all)
+	_every_number()
 	await _launched()
 	for k: float in [1.5, 240.0 / 26.0]:
 		await _scaled(k)
@@ -71,6 +75,29 @@ func _painted(all: Dictionary) -> void:
 		small.sort()
 		var it: float = all.painted[what]
 		check(it >= small[0] and it <= small[-1] * 1.05, "%s: %.2f body heights, the small heroes %.2f to %.2f" % [what, it, small[0], small[-1]])
+
+
+## A number that is forgotten in scaled() makes a big hero who lunges like a small one.
+func _every_number() -> void:
+	var a := ActFeel.new()
+	var blow := ActAttack.from({"name": "x", "weight": "mid", "box": Rect2i(2, -20, 30, 10), "boxes": [Rect2i(4, -8, 6, 4)], "land_box": Rect2i(-10, -6, 20, 6), "knock": 1.0, "launch": 2.0, "lunge": 3.0, "hop": 4.0, "bounce": 5.0, "slam": 6.0, "shake": 0.5, "stun": 7, "freeze": 8})
+	a.attacks = {"x": blow}
+	for pair: Array in [["hero", a, a.scaled(2.0), PX_HERO], ["blow", blow, a.scaled(2.0).attacks.x, PX_BLOW]]:
+		var bad: Array[String] = []
+		var grown := 0
+		for p: Dictionary in pair[1].get_script().get_script_property_list():
+			var one: Variant = pair[1].get(p.name)
+			var two: Variant = pair[2].get(p.name)
+			if p.name == "attacks" or p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
+				continue
+			if p.name in pair[3]:
+				grown += 1
+				var want: Variant = one.map(func(r: Rect2i) -> Rect2i: return Rect2i(r.position * 2, r.size * 2)) if one is Array else (Rect2i(one.position * 2, one.size * 2) if one is Rect2i else one * 2)
+				if two != want:
+					bad.append("%s is %s, wanted %s" % [p.name, two, want])
+			elif two != one:
+				bad.append("%s changed from %s to %s" % [p.name, one, two])
+		check(bad.is_empty() and grown == pair[3].size(), "%s twice as tall: its %d lengths and speeds double, everything else stays %s" % [pair[0], grown, bad])
 
 
 ## Up and hit: the foe goes up as high as the hero can jump after it.

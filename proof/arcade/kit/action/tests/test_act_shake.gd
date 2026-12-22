@@ -12,6 +12,7 @@ func run() -> void:
 	root.add_child(juice)
 	juice.set_physics_process(false)
 	_test_weights()
+	_test_tremble()
 	_test_calm()
 	juice.free()
 	_test_tall()
@@ -65,6 +66,20 @@ func _test_weights() -> void:
 		check(last >= 3 and last <= 36, "weight %d: over after %d steps" % [weight, last])
 		check(jump <= 3.2 and float(turns) / HITS < 4.0, "weight %d: it swings, it does not rattle: %.1f px at most from step to step, %.1f turns" % [weight, jump, float(turns) / HITS])
 	check(means[0] < means[1] and means[1] < means[2] and means[2] < means[3], "heavier blows shake more: %s" % [means])
+
+
+## The slow waves alone, without the push: light blows and small blasts have them too, and nobody sees half a pixel.
+func _test_tremble() -> void:
+	for weight in range(1, 5):
+		var seen := 0
+		for i in HITS:
+			juice._clock = i
+			juice.kick = Vector2.ZERO
+			juice.trauma = ActWeight.SHAKE[weight]
+			juice._physics_process(0.0)
+			seen += int(juice.offset != Vector2i.ZERO)
+		var part := float(seen) / HITS
+		check(part > [0.0, 0.2, 0.6, 0.75, 0.8][weight], "weight %d: the tremble alone moves the picture by a pixel in %d %% of the hits" % [weight, part * 100])
 
 
 func _test_calm() -> void:

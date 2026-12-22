@@ -447,8 +447,9 @@ func state() -> Dictionary:
 	return s
 
 
+## Blinks while nothing can hurt him, but never in a blow of his own nor while the time stands still: that picture is the one everybody looks at.
 func show_picture() -> void:
-	var blink := hurt.safe > 0 and st not in ["hurt", "dead"]
+	var blink := hurt.safe > 0 and st not in ["hurt", "dead", "attack"] and ActStep.running()
 	modulate.a = (0.55 if ActJuice.calm else (0.25 if hurt.safe / 3 % 2 == 0 else 1.0)) if blink else 1.0
 	super()
 
