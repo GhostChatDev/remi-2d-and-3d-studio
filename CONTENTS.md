@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 151,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 152,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -597,7 +597,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 40 - | lines 92-95 | 53 tokens | Not proven
 40 - | lines 96-105 | 164 tokens | Ready prompt (steps 7 and 9)
 
-41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 1549 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
+41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 2012 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
 41 §1 | lines 5-20 | 186 tokens | 1. One runner for everything
 41 §2 | lines 21-31 | 145 tokens | 2. Six kinds of tests, cheap to dear
 41 §3 | lines 32-42 | 257 tokens | 3. A bot that plays to the end
@@ -606,7 +606,8 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 41 §6 | lines 65-80 | 257 tokens | 6. Pictures by script
 41 §7 | lines 81-88 | 108 tokens | 7. Many builders, one repo
 41 §8 | lines 89-92 | 52 tokens | 8. What bots can't tell you
-41 - | lines 93-103 | 167 tokens | Ready prompt (any step)
+41 §9 | lines 93-120 | 463 tokens | 9. Judge motion: film the move
+41 - | lines 121-131 | 167 tokens | Ready prompt (any step)
 
 42 = 42-ARCADE-RECIPES.md | whole file 2347 tokens | 42. Arcade recipes: eight games that start from the kits
 42 A1 | lines 24-34 | 284 tokens | A1. 3D fighter

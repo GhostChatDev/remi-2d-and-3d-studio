@@ -90,6 +90,34 @@ This has no graphics card, so it says nothing about frames per second.
 
 Is it fun, fair, funny, too hard, too loud? Is the button where the thumb is? Do people understand the first minute? Only people can. Write "not checked" beside it, every time.
 
+## 9. Judge motion: film the move
+
+An AI sees no motion, only pictures. So lay each step of a move beside the others. One command, about 5 to 15 s a move:
+
+```
+kit/look/film.sh slash_1 stage=games/blade              played with the buttons, with foe, hit and freeze
+kit/look/film.sh sheet=games/blade/art/sael clip=run    a clip of a baked sheet alone; rig=ren_hale clip=run: a 3D body
+```
+
+In your game: put the actor in group `look` with four small functions (CONTRACT, "Motion viewer"), or write `tools/look_stage.gd`. It writes `look_film/<move>/`:
+
+| File | Look for |
+|---|---|
+| `film.png` | Is there a wind-up? Does the strike picture come with the hit, not before? Does the hit pose stand in the freeze? |
+| `shape.png` | Is the pose readable as a black shape? The bar is the part of the outline that changed. |
+| `path.png` | Is the way of the blade an arc? Does the smear lie on it? Feet: upright = stands, slanted = slides. |
+| `pair.png` | Before above, after below. Comes by itself when you film a move again. |
+| `clip.mp4` | For people: real time twice, then a quarter of the speed, with sound. |
+| `facts.json` | The numbers, and `faults` in plain words with the step. |
+
+![A hammer lies stretched through the foe eight steps before the blow counts](design/motion/film-maul.png)
+
+*Measured* in Lowcandle House: the hammer is already through the foe in step 7, the blow counts in step 15.
+
+![Left the smear lies on the way of the blade, right it floats 20 px beside it](design/motion/path-smear.png)
+
+How to work: film, read `faults`, **look at the pictures**, mend one thing, film again, compare in `pair.png`. The limits are opinion; "no faults" doesn't mean beautiful. The corners of the tip's way (`kink`) are the weakest number: with few baked pictures every way has corners. Weight, charm and rhythm need a person with `clip.mp4`.
+
 ## Ready prompt (any step)
 
 ```
