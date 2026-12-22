@@ -199,7 +199,7 @@ func view() -> Dictionary:
 		State.CRUMPLE:
 			return _phase("knockdown", "stun", t, dur)
 		State.DOWN:
-			return _phase("ko", "stun", mini(t * 40, 1000), 1000) if hp <= 0 else _loop("lie", 60)
+			return _loop("lie", 60)   # it fell on the way here, also when it is out: "ko" falls from the feet and would stand it up again
 		State.HELD:
 			return _phase("thrown", "stun", t, dur)
 		State.TECH:
