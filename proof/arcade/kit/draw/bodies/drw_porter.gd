@@ -1,10 +1,12 @@
 extends RefCounted
 ## The bearer, a foe: a stone porter that has let go of its arch. Loose blocks on a cord of light, a capital on its hands. About 90 px high with it.
-## Its moves are its own: idle, walk, blow (the startup is the warning), burst. "loose" opens the gaps between the blocks.
+## Its moves are its own, under the names ActFoe asks for: idle, walk_f, hook (its "strike"; the startup is the warning), hit_mid, launched,
+## knockdown, dizzy, ko. "loose" opens the gaps between the blocks.
+## A foe with another pattern needs the clip that ActPattern.CLIPS names for it: "shoulder" for a charge, "overhead" for a wave.
 
 const BODY: Dictionary = {
 	"bones": {"thigh": 15.0, "shin": 15.0, "ankle": 4.0, "upper": 17.0, "lower": 17.0, "neck": [1.0, -27.0], "shoulder_n": [-17.0, -24.0], "shoulder_f": [17.0, -24.0],
-		"hip_n": [-4.0, 0.0], "hip_f": [4.0, 0.0], "head": 7.5, "grip": 36.0, "heel": -8.0, "ball": 7.0, "reach": 0.0},
+		"hip_n": [-4.0, 0.0], "hip_f": [4.0, 0.0], "head": 7.5, "grip": 36.0, "heel": -8.0, "ball": 7.0, "toe": 11.0, "reach": 0.0},
 	"stretchy": true,
 	"tip": ["load", 0, -11.5],
 	"lamp": [0.5, -0.66, 0.46], "line": "#150a1e", "far": 0.41,
@@ -63,7 +65,9 @@ const BODY: Dictionary = {
 		"slam": {"hip": [-0.04, -0.57], "lean": 52, "curl": 34, "stretch": 1.04, "neck": -30, "look": 40, "hand_n": [0.52, 0.85], "bend_n": -1, "bend_f": 1, "blade": 9, "roll": 172, "loose": 0,
 			"foot_n": [-0.56, 0, 20], "foot_f": [0.50, 0, 0]},
 		"burst": {"hip": [-0.30, -1.16], "lean": -14, "curl": -36, "neck": -10, "look": -46, "hand_n": [-0.86, -0.1], "hand_f": [0.5, -0.7], "bend_n": -1, "bend_f": 1, "grip": 0, "blade": -20, "roll": 0, "loose": 1.0,
-			"foot_n": [-0.72, -0.26, 24], "foot_f": [0.26, -0.18, 30]}},
+			"foot_n": [-0.72, -0.26, 24], "foot_f": [0.26, -0.18, 30], "air": 1},
+		"jolt": {"from": "stand", "hip": [-0.20, -0.90], "lean": -16, "curl": -20, "stretch": 1.04, "neck": -18, "look": -30, "hand_n": [-0.40, -0.70], "blade": -26, "loose": 0.55, "foot_n": [-0.40, 0, 0], "foot_f": [0.22, 0, -14]},
+		"heap": {"from": "stand", "hip": [-0.34, -0.40], "lean": 14, "curl": 30, "stretch": 0.80, "neck": 20, "look": 44, "hand_n": [0.42, 0.72], "bend_n": -1, "bend_f": 1, "blade": 14, "loose": 0.10, "foot_n": [0.06, 0, 0], "foot_f": [0.56, 0, 0]}},
 	"moves": {
 		# It breathes with its gaps; the load answers late.
 		"idle": {"phases": {"loop": 120}, "pictures": 12, "keys": [[0.0, "stand"]], "tracks": {
@@ -73,7 +77,7 @@ const BODY: Dictionary = {
 			"look": [[0.0, 14.0], [0.45, 4.0], [0.85, 16.0]],
 			"hand_n": [[0.0, [-0.03, -0.74]], [0.42, [-0.06, -0.80]], [0.85, [0.0, -0.71]]],
 			"blade": [[0.05, 2.0], [0.5, -3.0], [0.9, 3.0]]}},
-		"walk": {"phases": {"loop": 48}, "pictures": 12, "stride": 1.35, "other_leg": true, "twice": ["hip", "stretch", "curl"], "keys": [[0.0, {"bend_n": 1, "bend_f": -1, "grip": 1, "roll": 0, "loose": 0}]], "tracks": {
+		"walk_f": {"phases": {"loop": 48}, "pictures": 12, "stride": 1.35, "other_leg": true, "twice": ["hip", "stretch", "curl"], "keys": [[0.0, {"bend_n": 1, "bend_f": -1, "grip": 1, "roll": 0, "loose": 0}]], "tracks": {
 			"foot_n": [[0.0, [0.42, 0, -12]], [0.08, [0.3, 0, 0]], [0.50, [0, 0, 6]], [0.60, [0, 0, 26]], [0.74, [-0.22, -0.17, 24]], [0.90, [0.36, -0.14, -6]]],
 			"hip": [[0.0, [0.02, -0.92]], [0.12, [0.03, -0.885]], [0.34, [0.0, -0.97]]],
 			"stretch": [[0.0, 1.0], [0.14, 0.95], [0.38, 1.08]],
@@ -82,7 +86,24 @@ const BODY: Dictionary = {
 			"look": [[0.1, 12.0], [0.6, 6.0]],
 			"hand_n": [[0.05, [0.02, -0.72]], [0.55, [-0.10, -0.76]]],
 			"blade": [[0.12, 6.0], [0.62, -5.0]]}},
-		"blow": {"phases": {"startup": 28, "active": 6, "recovery": 34}, "keys": [
+		"hook": {"phases": {"startup": 28, "active": 6, "recovery": 34}, "keys": [
 			[-1, "stand"], [13, "raise", {"ease": "both", "hold": 10}], [26, "over", "in"], [28, "slam", {"ease": "linear", "hold": 14}], [58, {"from": "stand", "hip": [-0.1, -0.88], "stretch": 1.08, "blade": -8, "foot_n": [-0.50, 0, 0]}, "both"], [67, "stand", "over"]]},
-		# Hit hard: it flies apart, hangs, and falls to pieces. The rules throw it; this is only the shape.
-		"burst": {"phases": {"stun": 34}, "keys": [[-1, "stand"], [4, "burst", {"ease": "out", "hold": 14, "drift": 0.16}], [33, {"from": "burst", "loose": 1.5, "lean": -30, "hip": [-0.3, -1.0]}, "in"]]}}}
+		# Hit: a jolt opens the gaps, and it pulls itself together.
+		"hit_mid": {"phases": {"stun": 16}, "whole": true, "keys": [
+			[-1, "stand"], [0, {"from": "jolt", "loose": 0.35, "lean": -8}], [2, "jolt", {"ease": "out", "hold": 3}], [11, {"from": "stand", "hip": [0.03, -0.90], "lean": 6, "curl": 8, "stretch": 0.95, "blade": 7}, "both"], [15, "stand", "out"]]},
+		# Thrown: the rules ask by its speed, 0 is up, 0.5 the top, 1 down. It hangs apart at the top, and closes as it comes down on its back.
+		"launched": {"phases": {"stun": 17}, "whole": true, "keys": [
+			[-1, {"from": "burst", "loose": 0.5}], [0, {"from": "burst", "hip": [-0.10, -1.10], "lean": -26, "loose": 0.55, "foot_n": [-0.10, -0.06, 40], "foot_f": [0.34, -0.10, 44]}],
+			[8, {"from": "burst", "hip": [-0.10, -1.04], "lean": -58, "curl": -30, "loose": 0.85, "hand_n": [-0.80, -0.4], "foot_n": [0.36, -0.50, -20], "foot_f": [0.80, -0.70, -30]}, "both"],
+			[16, {"from": "burst", "hip": [-0.06, -0.86], "lean": -78, "curl": -10, "loose": 0.45, "hand_n": [-0.5, -0.8], "hand_f": [-0.2, -0.9], "foot_n": [0.60, -0.90, -60], "foot_f": [0.90, -1.0, -60]}, "both"]]},
+		# A heap of stones, and the light draws it up again, stone by stone.
+		"knockdown": {"phases": {"stun": 27}, "whole": true, "keys": [
+			[-1, {"from": "heap", "hip": [-0.34, -0.66], "loose": 0.5}], [0, {"from": "heap", "loose": 0.40}], [3, "heap", {"ease": "out", "hold": 6}], [12, {"from": "heap", "hip": [-0.24, -0.52], "loose": 0.45, "look": 0, "stretch": 1.0}, "both"],
+			[20, {"from": "raise", "hip": [-0.06, -0.82], "lean": 4, "curl": 4, "blade": -10, "loose": 0.20, "foot_n": [-0.30, 0, 0], "foot_f": [0.30, 0, 0]}, "both"], [26, "stand", "over"]]},
+		# The light flickers: it sways in a ring, head down, and hardly holds the load.
+		"dizzy": {"phases": {"loop": 60}, "pictures": 12, "keys": [[0.0, {"from": "stand", "loose": 0.22, "look": 40, "neck": 14}]], "tracks": {
+			"hip": [[0.0, [-0.12, -0.92]], [0.25, [0.0, -0.88]], [0.5, [0.12, -0.93]], [0.75, [0.0, -0.96]]],
+			"lean": [[0.0, -12.0], [0.5, 12.0]], "curl": [[0.1, -8.0], [0.6, 14.0]], "neck": [[0.2, -14.0], [0.7, 26.0]],
+			"hand_n": [[0.0, [-0.16, -0.70]], [0.5, [0.14, -0.66]]], "blade": [[0.1, -18.0], [0.6, 18.0]], "loose": [[0.0, 0.12], [0.5, 0.30]]}},
+		# The last blow: it flies apart, hangs, and falls to pieces. The rules throw it; this is only the shape.
+		"ko": {"phases": {"stun": 34}, "keys": [[-1, "stand"], [4, "burst", {"ease": "out", "hold": 14, "drift": 0.16}], [33, {"from": "burst", "loose": 1.5, "lean": -30, "hip": [-0.3, -1.0]}, "in"]]}}}

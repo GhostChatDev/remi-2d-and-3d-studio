@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # See a move of a drawn body, from the project folder:
-#   kit/draw/tools/see.sh cut                 by drw_winder: film.png, shape.png, path.png, facts.json and clip.mp4 in look_film/drw_winder_cut/
-#   kit/draw/tools/see.sh run,cut drw_smith   more moves, another body of kit/draw/bodies, or game/hero_body.gd
-#   kit/draw/tools/see.sh cut drw_winder movie=0     more words go to kit/look/film.sh
+#   kit/draw/tools/see.sh sword_1                 by drw_winder: film.png, shape.png, path.png, facts.json and clip.mp4 in look_film/drw_winder_sword_1/
+#   kit/draw/tools/see.sh run,sword_1 drw_smith   more moves, another body of kit/draw/bodies, or game/hero_body.gd
+#   kit/draw/tools/see.sh sword_1 drw_winder movie=0     more words go to kit/look/film.sh
 # It bakes these moves and idle into look_film/drawn/<body>_<moves> and films them with the motion viewer.
 set -u
 here=$(cd "$(dirname "$0")/../../.." && pwd)

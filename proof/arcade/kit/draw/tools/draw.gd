@@ -1,8 +1,8 @@
 extends SceneTree
 ## Bakes a drawn body into a sheet, or shows it. Needs no screen. From the project folder:
 ##   godot --headless -s kit/draw/tools/draw.gd -- body=drw_winder out=art/hero                 all moves of the library -> art/hero.png and .json
-##   godot --headless -s kit/draw/tools/draw.gd -- body=game/hero_body.gd out=art/hero clips=idle,run,cut live=1
-##   godot --headless -s kit/draw/tools/draw.gd -- body=drw_winder look=look.png clips=cut      every step 3 times as big, below it the black shape
+##   godot --headless -s kit/draw/tools/draw.gd -- body=game/hero_body.gd out=art/hero clips=idle,run,sword_1 live=1
+##   godot --headless -s kit/draw/tools/draw.gd -- body=drw_winder look=look.png clips=sword_1      every step 3 times as big, below it the black shape
 ## body: a name in kit/draw/bodies or a file. live=1: without cloth, with "over" (see DrwBake). from=4 to=16: steps for look.
 
 
@@ -53,8 +53,9 @@ func _look(body: DrwBody, clips: PackedStringArray, o: Dictionary) -> Image:
 	var cell := Vector2i((Vector2(168, 128) * k).round())
 	var feet := (Vector2(80, 118) * k).round()
 	var stances: Array[Dictionary] = []
+	var library: Dictionary = body.data.get("moves", DrwMoves.ALL)
 	for clip in clips:
-		var take := DrwTake.of(body, DrwMove.make(body.data.get("moves", DrwMoves.ALL)[clip], body.data.get("poses", DrwMoves.POSES)))
+		var take := DrwTake.of(body, DrwMove.make(library[clip], body.data.get("poses", DrwMoves.POSES), library))
 		for step in take.shown:
 			if step >= int(o.get("from", 0)) and step <= int(o.get("to", 9999)):
 				stances.append(take.stances[step])

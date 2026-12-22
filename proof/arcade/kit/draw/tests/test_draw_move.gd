@@ -2,6 +2,7 @@ extends TestKit
 ## The in-between engine and the library, on every body: arcs instead of lines, late heads, feet that stand, bones that keep their length.
 
 const BODIES: Array[String] = ["drw_winder", "drw_smith", "drw_porter"]
+const ALOFT: Array[String] = ["apex", "fall", "sword_air", "sword_air_2", "sword_air_3", "sword_down", "launched"]        # there is no floor where these are shown
 
 
 func run() -> void:
@@ -11,7 +12,7 @@ func run() -> void:
 		var body := DrwBody.open("res://kit/draw/bodies/%s.gd" % name)
 		var moves: Dictionary = body.data.get("moves", DrwMoves.ALL)
 		for clip: String in moves:
-			_body(name, body, clip, DrwTake.of(body, DrwMove.make(moves[clip], body.data.get("poses", DrwMoves.POSES))))
+			_body(name, body, clip, DrwTake.of(body, DrwMove.make(moves[clip], body.data.get("poses", DrwMoves.POSES), moves)))
 	_cloth()
 
 
@@ -32,8 +33,12 @@ func _words() -> void:
 				if not word in known:
 					wrong.append("%s %s: %s" % [name, clip, word])
 			for k: Array in move.keys:
-				if k[1] is String and not poses.has(k[1]):
+				var there: Dictionary = data.get("moves", DrwMoves.ALL) if k[1] is String and "@" in k[1] else poses        # "run@0.18": of another move
+				if k[1] is String and not there.has(k[1].get_slice("@", 0)):
 					wrong.append("%s %s: no pose %s" % [name, clip, k[1]])
+				for word: String in k[1] if k[1] is Dictionary else {}:
+					if not word in known or word == "from" and not poses.has(k[1].from):
+						wrong.append("%s %s: %s" % [name, clip, word])
 	check(wrong.is_empty(), "every word of every pose is known %s" % [wrong])
 
 
@@ -90,7 +95,7 @@ func _body(name: String, body: DrwBody, clip: String, take: DrwTake) -> void:
 					slide = maxf(slide, absf(points[foot].x + travel - from.x))
 			last[foot] = stands
 			last[foot + "_at"] = points[foot]
-		deep = maxf(deep, s.tip.y)
+		deep = maxf(deep, s.tip.y if not (s.air and clip in ALOFT) else 0.0)
 	check((arm < 0.1 or body.data.get("stretchy", false)) and leg < 0.35, "%s: no arm is longer than its bones, thigh and shin keep their length: %.2f and %.2f px" % [title, arm, leg])
 	check(finite, "%s: every place is a place" % title)
 	check(under < 0.6 and deep < 1.5, "%s: nothing goes into the floor: feet %.1f, weapon %.1f px" % [title, under, deep])
@@ -110,7 +115,7 @@ func _cloth() -> void:
 	var run_ := DrwTake.of(body, DrwMoves.move("run"))
 	check(run_.stances.all(func(s: Dictionary) -> bool: return end.call(s).x < s.head.x - 25.0 and end.call(s).y < s.pelvis.y), "run: the tail streams behind her, above the hips")
 	check(end.call(run_.stances[0]).distance_to(end.call(run_.stances[-1])) < 8.0, "run: the tail goes round with the loop")
-	var cut := DrwTake.of(body, DrwMoves.move("cut"))
+	var cut := DrwTake.of(body, DrwMoves.move("sword_1"))
 	var c := int(cut.move.contact)
 	check(end.call(cut.stances[c]).x < cut.stances[c].head.x - 20.0, "cut: at the contact the tail is still far behind")
 	check(range(c, cut.stances.size()).any(func(i: int) -> bool: return end.call(cut.stances[i]).y < cut.stances[i].head.y - 10.0), "cut: then it whips over the head")
