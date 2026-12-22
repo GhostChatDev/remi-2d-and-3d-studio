@@ -7,7 +7,7 @@ const LEAD: float = 0.4          # s shown before the touch
 static var _made: Dictionary = {}
 
 
-## One entry of SndLayers.log -> its samples (rate SndParts.RATE). The touch lies LEAD seconds after the start.
+## One entry of SndLayers.history -> its samples (rate SndParts.RATE). The touch lies LEAD seconds after the start.
 static func mix(note: Dictionary, seconds: float = 2.0) -> PackedFloat32Array:
 	var out := SndChip.silence(seconds, SndParts.RATE)
 	for p: Dictionary in note.parts:

@@ -1,0 +1,299 @@
+class_name SndLayers
+extends Node
+## The sound of the feel. One line, and every step, jump, blow and landing of an actor sounds, each made of layers:
+##   SndLayers.listen(hero)                                      hears the signal moved(what, how) of any node (contract "Events")
+##   SndLayers.listen(foe, {"as": "foe", "stuff": "stone"})      stuff: what it is made of: stone cloth metal wood magic
+##   SndLayers.play("hit", {"weight": 3, "stuff": "metal"}, position)                                          by hand
+## Style, all of it optional: as, stuff, ground (wins over the one in `how`), blade ("" = no edge that sings), size (2.0 = a giant, deeper),
+## db, and any line of TABLE in your own words: SndLayers.listen(hero, {"land_4": "thud_4 +2 | rubble -6", "step": "foot_wet"}).
+##
+## A line: layers with | between them. "part", then if you like "-4" dB, "x0.9" pitch, "@3" steps later. Parts: SndParts, own ones
+## with add(), or an effect of SndFx. {stuff}, {ground}, {blade} are filled in. The most exact line wins: "hit_cloth_3" before "hit_3" before "hit".
+## A sound is never the same twice: another brother of each part, a little other pitch. A few at a time (MOST), and the strongest blow wins.
+
+const TABLE: Dictionary = {
+	"step": "foot_{ground}",
+	"start": "scuff -3 | foot_{ground} +1",
+	"turn": "scuff | cloth",
+	"skid": "scrape | cloth_big -4",
+	"jump": "push | foot_{ground} +2 | cloth",
+	"jump_wall": "push x1.12 | foot_{ground} +4 | scuff",
+	"jump_air": "puff | cloth_big -2",
+	"apex": "cloth -6",
+	"land_1": "foot_{ground} +1 | thud_1 | cloth -2",
+	"land_2": "thud_2 | foot_{ground} +3 | cloth_big -4",
+	"land_3": "thud_3 | foot_{ground} +5 | scuff +2 @2 | cloth_big",
+	"land_4": "thud_4 | crack_2 -5 | on_stone_2 -5 @1 | cloth_big +2 | tail_3",
+	"dash": "rush | foot_{ground} +2 | cloth_big",
+	"dash_end": "scuff -1 | cloth -2",
+	"wind": "cloth",
+	"wind_3": "cloth_big",
+	"wind_4": "cloth_big +2 | scuff",
+	"swing_1": "air_1 | {blade} -3",
+	"swing_2": "air_2 | {blade}",
+	"swing_3": "air_3 | {blade} +1 x0.85",
+	"swing_4": "air_4 | {blade} +3 x0.7",
+	"hit_1": "crack_1 | body_1 | on_{stuff}_1 | tail_1",
+	"hit_2": "crack_2 | body_2 | on_{stuff}_1 +1 x0.88 | tail_2",
+	"hit_3": "crack_3 | body_3 | on_{stuff}_2 | tail_3",
+	"hit_4": "crack_4 | body_4 | on_{stuff}_2 +3 x0.8 | tail_4",
+	"hit_cloth_1": "crack_1 -9 | body_1 +2 | on_cloth_1 | tail_1",                        # soft things do not crack
+	"hit_cloth_2": "crack_2 -9 | body_2 +1 | on_cloth_1 +1 x0.88 | tail_2",
+	"hit_cloth_3": "crack_3 -9 | body_3 +1 | on_cloth_2 | tail_3",
+	"hit_cloth_4": "crack_4 -8 | body_4 +1 | on_cloth_2 +3 x0.8 | tail_4",
+	"hit_block": "on_metal_1 +3 | crack_1 +2",
+	"hit_parry": "on_metal_2 +2 x1.2 | crack_2 +2 | tail_2",
+	"hurt": "hurt | body_2 -3 | cloth_big",
+	"die": "fall | body_3 -3",
+	"foe_step": "thud_1",
+	"foe_warn": "warn | grind",
+	"foe_swing": "air_3 | {blade}",
+	"foe_hurt": "",                              # the blow that hurts it is heard already
+	"foe_bounce": "thud_2 | on_{stuff}_1",
+	"foe_land": "thud_3 | on_{stuff}_1 -4",
+	"foe_die": "rubble | body_4 -4 | on_{stuff}_2",
+}
+const MOST: Dictionary = {"hit": 3, "step": 2, "warn": 2, "swing": 2}      # this many of one event at the same time; all others 1
+const BEFORE: int = 2            # steps before the touch the blade is loudest: the ear hears it come, then the blow has the air for itself
+const QUICK: float = 8.0         # steps of wind-up at which a blade sounds as its part was made
+const STRONG: int = 12           # steps in which a weaker blow may not take the place of a stronger one
+const UNDER: float = -6.0        # dB of a blow beside a stronger one, or beside others in the same moment
+const PITCH: float = 0.045
+const LOUD: float = 0.9          # dB up or down each time
+
+static var history: Array[Dictionary] = []  # the last 40 sounds, for tests and tools: {event, line, step, touch, db, heard, parts: [{part, brother, db, pitch, start}]}
+static var _bank: SndBank
+static var _own: Dictionary = {}             # name -> [streams, dB]
+static var _me: SndLayers
+static var _last: Dictionary = {}            # part -> brother it sounded with
+
+var _voices: Dictionary = {}                 # event -> [{player, weight, step, end}]
+var _waiting: Array[Dictionary] = []         # layers still to come: {start (step, with a fraction), actor, voice, ...}
+var _wound: Dictionary = {}                  # actor id -> {move, step, laid} of the blow it winds up for
+var _ahead: Dictionary = {}                  # move -> steps from its beginning to its first step that hits, as seen
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()    # for the ear only, never for rules
+
+
+static func listen(actor: Node, style: Dictionary = {}) -> void:
+	if not actor.has_signal("moved"):
+		push_error("SndLayers: %s has no signal moved(what, how)" % actor)
+		return
+	actor.set_meta("snd_style", style)       # who hits it asks here what it is made of
+	actor.connect("moved", func(what: String, how: Dictionary) -> void: _get_me()._hear(actor, what, how, style))
+
+
+static func play(event: String, how: Dictionary = {}, at: Variant = null) -> void:
+	_get_me()._lay(event, how, at, Engine.get_physics_frames(), null)
+
+
+## An own part for the lines: one stream or some brothers.
+static func add(id: String, stream: Variant, db: float = 0.0) -> void:
+	_own[id] = [stream if stream is Array else [stream], db]
+
+
+## The line for an event with its blanks filled in: your style before TABLE, the exact before the general, "" if there is none.
+static func line(event: String, how: Dictionary, style: Dictionary = {}) -> String:
+	var found := ""
+	for book: Dictionary in [style, TABLE]:
+		for who: String in (["foe_", ""] if style.get("as", "") == "foe" else [""]):
+			for kind: String in ["%s_%s" % [how.get("stuff", "?"), how.get("weight", 2)], how.get("result", "?"), how.get("kind", "?"), how.get("type", "?"), str(how.get("weight", 2)), ""]:
+				var key := who + event + ("_" + kind if kind != "" else "")
+				if book.has(key):
+					found = book[key]
+					return found.format({"ground": style.get("ground", how.get("ground", "stone")), "stuff": how.get("stuff", style.get("stuff", "stone")), "blade": style.get("blade", "edge")})
+	return found
+
+
+## "crack_2 -3 x0.9 @2 | body_2" -> [{part, db, pitch, late}, ...]
+static func layers(words: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for piece in words.split("|"):
+		var w := piece.strip_edges().split(" ", false)
+		if w.is_empty() or w[0][0] in "+-":           # a blank that was filled with nothing
+			continue
+		var layer := {"part": w[0], "db": 0.0, "pitch": 1.0, "late": 0.0}
+		for more in w.slice(1):
+			match more[0]:
+				"x": layer.pitch = float(more.substr(1))
+				"@": layer.late = float(more.substr(1))
+				_: layer.db = float(more)
+		out.append(layer)
+	return out
+
+
+## What is wrong with a style, in plain words; [] = every line can sound.
+static func problems(style: Dictionary = {}) -> Array[String]:
+	var out: Array[String] = []
+	for key: String in TABLE.merged(style, true):
+		if key in ["as", "stuff", "ground", "blade", "size", "db"]:
+			continue
+		for stuff: String in ["stone", "cloth", "metal", "wood", "magic"]:
+			var words := (TABLE.merged(style, true)[key] as String).format({"ground": style.get("ground", "stone"), "stuff": stuff, "blade": style.get("blade", "edge")})
+			for l in layers(words):
+				if _streams(l.part).is_empty() and not out.has("%s: there is no part '%s'" % [key, l.part]):
+					out.append("%s: there is no part '%s'" % [key, l.part])
+	return out
+
+
+static func _get_me() -> SndLayers:
+	if not is_instance_valid(_me):
+		_me = SndLayers.new()
+		_me.name = "SndLayers"
+		(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_me)
+	return _me
+
+
+static func _streams(part: String) -> Array:
+	if _bank == null:
+		_bank = load(SndParts.FILE)
+	if _own.has(part):
+		return _own[part][0]
+	if _bank.sounds.has(part):
+		return _bank.sounds[part]
+	return [SndBox._stream(part)] if SndBox.has(part) else []
+
+
+static func _level(part: String, brother: int) -> float:
+	return _own[part][1] if _own.has(part) else _bank.levels[part][brother] if _bank.levels.has(part) else SndBox._levels.get(part, 0.0)
+
+
+func _hear(actor: Node, what: String, how: Dictionary, style: Dictionary) -> void:
+	var now := Engine.get_physics_frames()
+	var id := actor.get_instance_id()
+	var move: String = str(how.get("move", how.get("type", "")))
+	var at: Variant = how.get("at", actor.global_position if actor is Node2D or actor is Node3D else null)
+	if what == "hit" and how.get("other") is Node:
+		how = how.merged({"stuff": how.other.get_meta("snd_style", {}).get("stuff", "stone")})
+	if what in ["wind", "warn", "hurt", "die"]:
+		_waiting = _waiting.filter(func(w: Dictionary) -> bool: return w.actor != id)       # the blow before is over
+		_wound.erase(id)
+	if what == "swing":
+		var w: Dictionary = _wound.get(id, {})
+		if not w.is_empty():
+			_ahead[w.key] = mini(now - w.step, _ahead.get(w.key, 999))        # the shortest: a freeze in between does not count
+		if not w.get("laid", false):
+			_lay(what, how, at, now, actor, style)                    # nobody knew it would come: only its end is heard
+		_wound.erase(id)
+		return
+	_lay(what, how, at, now, actor, style)
+	if what == "wind" or what == "warn":
+		var w := {"key": "%s %s" % [actor.get_script(), move], "step": now, "laid": false}
+		var plan: Variant = actor.get("attack")
+		var need: int = _ahead.get(w.key, how.get("startup", plan.startup if what == "wind" and plan is Resource and "startup" in plan else -1))
+		_wound[id] = w
+		if need >= 0:
+			w.laid = true
+			_lay("swing", how, at, now + need, actor, style)
+
+
+## Lays the layers of one sound. `touch` is the step it is about: now, or for a blade the step in which it can hit.
+func _lay(event: String, how: Dictionary, at: Variant, touch: int, actor: Node, style: Dictionary = {}) -> void:
+	SndBox.counts[event] = SndBox.counts.get(event, 0) + 1
+	var words := line(event, how, style)
+	if words == "":
+		return
+	var now := Engine.get_physics_frames()
+	var weight: int = how.get("weight", 2)
+	var voice := _voice(event, weight, at, now)
+	var note := {"event": event, "line": words, "step": now, "touch": touch, "db": style.get("db", 0.0) + voice.get("db", 0.0), "heard": not voice.is_empty(), "parts": []}
+	history.append(note)
+	if history.size() > 40:
+		history.pop_front()
+	if voice.is_empty():
+		return
+	if event == "hit":
+		_make_room(voice, weight)
+	var up: float = (1.03 if how.get("foot", 0) == 1 else 1.0) / sqrt(style.get("size", 1.0))
+	if event == "swing" and touch > now:
+		up *= clampf(pow(QUICK / (touch - now), 0.15), 0.85, 1.2)        # of two blades of one weight the quicker one sounds higher
+	for l in layers(words):
+		var streams := _streams(l.part)
+		if streams.is_empty():
+			push_error("SndLayers: there is no part '%s' in the line '%s'" % [l.part, words])
+			continue
+		var brother: int = 0 if streams.size() == 1 else (_last.get(l.part, 0) + _rng.randi_range(1, streams.size() - 1)) % streams.size()
+		_last[l.part] = brother
+		var pitch: float = l.pitch * up * _rng.randf_range(1.0 - PITCH, 1.0 + PITCH)
+		var start: float = touch + l.late
+		if event == "swing":
+			start -= BEFORE + SndParts.ALL.get(l.part, {}).get("peak", 0.0) * 60.0 / pitch
+		var one := {"part": l.part, "brother": brother, "start": start, "pitch": pitch, "db": l.db + note.db + _level(l.part, brother) + _rng.randf_range(-LOUD, LOUD)}
+		note.parts.append(one)
+		one.merge({"stream": streams[brother], "voice": voice, "actor": actor.get_instance_id() if actor != null else 0})
+		voice.end = maxf(voice.end, start + streams[brother].get_length() / one.pitch * 60.0)
+		_waiting.append(one)
+	_physics_process(0.0)
+
+
+## Layers whose time has come. One that should have begun a little earlier begins inside, so its loudest moment stays in its place.
+func _physics_process(_delta: float) -> void:
+	var now := Engine.get_physics_frames()
+	for w in _waiting.filter(func(w: Dictionary) -> bool: return ceilf(w.start) <= now):
+		_waiting.erase(w)
+		w.skip = (now - w.start) / 60.0
+		if w.voice.player != null and w.skip < w.stream.get_length():
+			w.sound = w.voice.player.get_stream_playback().play_stream(w.stream, w.skip, w.db, w.pitch)
+	for event: String in _voices:
+		for v: Dictionary in _voices[event].filter(func(v: Dictionary) -> bool: return v.end < now):
+			_voices[event].erase(v)
+			if v.player != null:
+				v.player.stop()
+
+
+## A place for a new sound: a free one, or the one of the weakest and oldest. {} = a stronger one keeps it.
+func _voice(event: String, weight: int, at: Variant, now: int) -> Dictionary:
+	var list: Array = _voices.get_or_add(event, [])
+	var under: bool = list.any(func(v: Dictionary) -> bool: return now - v.step < 2 or (v.weight > weight and now - v.step < STRONG))
+	var voice := {"weight": weight, "step": now, "end": float(now + 1), "db": UNDER if under else 0.0, "player": null}
+	if list.size() >= MOST.get(event, 1):
+		var out: Dictionary = {}
+		for v: Dictionary in list:
+			if (v.weight <= weight or now - v.step >= STRONG) and (out.is_empty() or v.weight < out.weight):
+				out = v
+		if out.is_empty():
+			return {}
+		list.erase(out)
+		if out.player != null:
+			out.player.stop()
+	list.append(voice)
+	if not SndBox.silent():
+		voice.player = _player("2d" if at is Vector2 else "3d" if at is Vector3 else "flat")
+		voice.player.volume_db = 0.0
+		if at != null:
+			voice.player.position = at
+		voice.player.play()
+	return voice
+
+
+## A blow has the air for itself: the blade that brought it grows quiet, and the last blow of a combo also quietens the ones before.
+func _make_room(voice: Dictionary, weight: int) -> void:
+	for v: Dictionary in _voices.get("swing", []) + (_voices.get("hit", []) if weight == 4 else []):
+		if v != voice and v.player != null:
+			v.player.volume_db = -10.0
+
+
+func _player(kind: String) -> Node:
+	for p in get_children():
+		if p.get_meta("kind") == kind and not p.playing:
+			return p
+	var player: Node = AudioStreamPlayer.new()
+	if kind == "2d":
+		player = AudioStreamPlayer2D.new()
+		player.max_distance = 1400.0
+		player.panning_strength = 0.6
+	elif kind == "3d":
+		player = AudioStreamPlayer3D.new()
+		player.unit_size = 9.0
+		player.panning_strength = 0.6
+	player.stream = AudioStreamPolyphonic.new()
+	player.stream.polyphony = 8
+	player.bus = "Sfx"
+	player.set_meta("kind", kind)
+	add_child(player)
+	return player
+
+
+func _enter_tree() -> void:
+	SndBox._make_buses()
+	if AudioServer.get_bus_effect_count(0) == 0:
+		AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())       # three blows and the music at once must not crackle

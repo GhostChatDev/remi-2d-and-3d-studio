@@ -1,0 +1,264 @@
+extends TestKit
+## The sound of the feel: one line wires an actor, weights and materials differ, nothing sounds twice the same, the blade is heard
+## two steps before it touches, and in a crowd of blows the strongest wins. Loudness and pitch are measured with SndEar.
+
+const HERO: Array = [["step", {"foot": 0, "speed": 2.0}], ["start", {}], ["turn", {"speed": 2.0}], ["skid", {"speed": 2.0}], ["jump", {"kind": "ground"}], ["jump", {"kind": "wall"}],
+	["jump", {"kind": "air"}], ["apex", {}], ["land", {"speed": 4.0, "weight": 1}], ["land", {"speed": 9.0, "weight": 4}], ["dash", {"kind": "dash"}], ["dash_end", {}],
+	["wind", {"move": "a", "weight": 1}], ["swing", {"move": "a", "weight": 1}], ["hit", {"move": "a", "weight": 1, "at": Vector2(5, 5), "result": "hit", "combo": 1}],
+	["hurt", {"damage": 2}], ["die", {}]]
+const FOE: Array = [["warn", {"type": "slam"}], ["swing", {}], ["bounce", {"speed": 3.0}], ["land", {}], ["die", {"at": Vector2.ZERO}]]
+
+
+class Doll extends Node2D:
+	signal moved(what: String, how: Dictionary)
+	var attack: Resource
+
+
+class Plan extends Resource:
+	var startup: int = 5
+
+
+func run() -> void:
+	SndLayers._get_me()._rng.seed = 20
+	check(SndLayers.problems().is_empty(), "every line of the table can sound %s" % [SndLayers.problems()])
+	check(SndLayers.problems({"land_4": "thud_4 | boing"}) == ["land_4: there is no part 'boing'"], "a wrong part is named: %s" % [SndLayers.problems({"land_4": "thud_4 | boing"})])
+	_lines()
+	await _wired()
+	await _weights()
+	await _never_twice()
+	await _blade()
+	await _crowd()
+	await _really()
+
+
+func _lines() -> void:
+	check(SndLayers.line("hit", {"weight": 3, "stuff": "metal"}) == SndLayers.TABLE.hit_3.replace("{stuff}", "metal"), "the exact line wins, and its blank is filled in")
+	check(SndLayers.line("wind", {"weight": 1}) == "cloth" and SndLayers.line("jump", {"kind": "ground", "ground": "wood"}).contains("foot_wood"), "else the general one, with the ground it is on")
+	check(SndLayers.line("hit", {"weight": 3, "stuff": "cloth"}) == SndLayers.TABLE.hit_cloth_3 and SndLayers.line("hit", {"weight": 3, "result": "block"}) == SndLayers.TABLE.hit_block, "soft things and a raised guard have their own")
+	check(SndLayers.line("jump", {"kind": "air"}, {"jump": "puff"}) == "puff", "a line of the style comes before the table")
+	check(SndLayers.line("die", {}, {"as": "foe"}) != SndLayers.line("die", {}) and SndLayers.line("hurt", {"weight": 2}, {"as": "foe"}) == "", "a foe has its own lines")
+	check(SndLayers.layers("crack_2 -3 x0.9 @2 |  -4 | body_2") == [{"part": "crack_2", "db": -3.0, "pitch": 0.9, "late": 2.0}, {"part": "body_2", "db": 0.0, "pitch": 1.0, "late": 0.0}],
+		"a line is read; a blank filled with nothing falls out")
+
+
+func _wired() -> void:
+	var hero := await _doll({})
+	var foe := await _doll({"as": "foe", "stuff": "metal"})
+	SndBox.forget_counts()
+	var dumb: Array[String] = []
+	for pair: Array in [[hero, HERO], [foe, FOE]]:
+		for e: Array in pair[1]:
+			await frames(30)
+			SndLayers.history.clear()
+			pair[0].moved.emit(e[0], e[1])
+			if SndLayers.history.is_empty() or SndLayers.history[0].parts.is_empty() or not SndLayers.history[0].heard:
+				dumb.append("%s %s" % e)
+	check(dumb.is_empty(), "one line, and every event of a hero and a foe sounds %s" % [dumb])
+	check(SndBox.count("step") == 1 and SndBox.count("jump") == 3 and SndBox.count("die") == 2, "and the box has counted them")
+	hero.moved.emit("hit", {"move": "a", "weight": 3, "at": Vector2.ZERO, "result": "hit", "other": foe})
+	check("on_metal_2" in SndLayers.history[-1].line, "a blow on somebody of metal rings like metal")
+	SndLayers.history.clear()
+	foe.moved.emit("hurt", {"weight": 3})
+	check(SndLayers.history.is_empty(), "the foe itself adds nothing: the blow is heard already")
+	hero.free()
+	foe.free()
+
+
+## Four of each kind, laid together and measured, the middle of them taken.
+func _measured(event: String, how: Dictionary) -> Dictionary:
+	var sum := {}
+	for i in 4:
+		await frames(100)
+		SndLayers.play(event, how)
+		var f := SndEar.facts(SndEar.mix(SndLayers.history[-1]))
+		for key: String in f:
+			sum[key] = sum.get(key, 0.0) + f[key] / 4.0
+	return sum
+
+
+func _weights() -> void:
+	for event: String in ["hit", "land"]:
+		var before := {}
+		for w: int in [1, 2, 3, 4]:
+			var f: Dictionary = await _measured(event, {"weight": w})
+			print("%s %d: loud %.2f, low %.2f, %4.0f ms, crest %.1f dB, attack %.1f ms, centre %.0f Hz" % [event, w, f.loud, f.low * f.loud, f.length, f.crest, f.attack, f.centre])
+			if not before.is_empty():
+				check(linear_to_db(f.loud / before.loud) > 1.2, "%s %d is louder than %d by %.1f dB" % [event, w, w - 1, linear_to_db(f.loud / before.loud)])
+				check(f.low * f.loud > before.low * before.loud * 1.3, "%s %d has more low end" % [event, w])
+				check(f.length > before.length * 1.25, "%s %d lasts longer: %.0f ms after %.0f" % [event, w, f.length, before.length])
+			if event == "hit":
+				check(f.crest > 7.0 and f.peak < 3.0, "hit %d has a point: its peak stands %.1f dB over it" % [w, f.crest])
+			before = f
+	var tone := {}
+	for stuff: String in ["stone", "cloth", "metal", "wood", "magic"]:
+		var sum: PackedFloat32Array = []
+		sum.resize(24)
+		for i in 4:
+			SndLayers.play("hit", {"weight": 2, "stuff": stuff})
+			var t := _tone(SndEar.mix(SndLayers.history[-1]))
+			for b in 24:
+				sum[b] += t[b] / 4.0
+			await frames(100)
+		tone[stuff] = sum
+	var near_: Array[String] = []
+	for a: String in tone:
+		for b: String in tone:
+			if a < b and _apart(tone[a], tone[b]) < 3.0:
+				near_.append("%s and %s: %.1f dB" % [a, b, _apart(tone[a], tone[b])])
+			print("%s and %s are %.1f dB apart" % [a, b, _apart(tone[a], tone[b])]) if a < b else null
+	check(near_.is_empty(), "five materials, five sounds: more than 3 dB apart in every band and moment, on average %s" % [near_])
+
+
+## Loudness in dB in 12 bands from 200 to 10,000 Hz, once right after the touch and once a tenth of a second later: the ear knows
+## a material by its pitches and by how long each of them rings. What is 45 dB under the loudest counts as silence.
+func _tone(s: PackedFloat32Array) -> PackedFloat32Array:
+	var out: PackedFloat32Array = []
+	for late: float in [0.015, 0.12]:
+		var from := int((SndEar.LEAD + late) * SndParts.RATE)
+		var e := SndChip.spectrum(s.slice(from, from + 2560), 12)
+		for b in 12:
+			var sum := 0.0
+			for i in range(int(200.0 * pow(50.0, b / 12.0) / SndParts.RATE * 4096), int(200.0 * pow(50.0, (b + 1) / 12.0) / SndParts.RATE * 4096)):
+				sum += e[i]
+			out.append(sqrt(sum))
+	var top := Array(out).max() as float
+	for i in 24:
+		out[i] = maxf(linear_to_db(out[i] / top + 0.0001), -45.0)
+	return out
+
+
+func _apart(a: PackedFloat32Array, b: PackedFloat32Array) -> float:
+	var sum := 0.0
+	for i in a.size():
+		sum += absf(a[i] - b[i]) / a.size()
+	return sum
+
+
+func _never_twice() -> void:
+	var same: Array[String] = []
+	for event: String in ["hit", "step", "swing"]:
+		var before := {}
+		for i in 30:
+			await frames(4)
+			SndLayers.play(event, {"weight": 1, "foot": i % 2})
+			for p: Dictionary in SndLayers.history[-1].parts:
+				if SndParts.kin(p.part) > 1 and before.get(p.part, -1) == p.brother:
+					same.append(p.part)
+				before[p.part] = p.brother
+	check(same.is_empty(), "30 blows, steps and swings in a row: no part comes twice in a row %s" % [same])
+
+
+func _blade() -> void:
+	var hero := await _doll({})
+	hero.attack = Plan.new()
+	for weight: int in [1, 2, 3, 4]:
+		for startup: int in [4, 9, 16]:
+			hero.attack.startup = startup
+			var touch := await _blow(hero, "m%d_%d" % [weight, startup], weight, startup)
+			near(_loudest(SndEar.mix(_last("swing"))) * 60.0, -2.0, 1.0, "weight %d, %d steps of wind-up: the blade is loudest so many steps from the touch" % [weight, startup])
+			check(_last("swing").touch == touch, "it knew the step")
+	hero.attack = null
+	await _blow(hero, "new", 2, 10)
+	check(_last("swing").step == _last("swing").touch, "a blow nobody announced: the first time only its end is heard")
+	await _blow(hero, "new", 2, 10)
+	check(_last("swing").touch - _last("swing").step == 10, "the second time it knows the way")
+	var high := _pitch(await _swing_after(hero, 4))
+	var low := _pitch(await _swing_after(hero, 16))
+	check(high > low * 1.08, "of two blades of one weight the quicker one sounds higher: %.2f and %.2f" % [high, low])
+	SndLayers.history.clear()
+	hero.moved.emit("wind", {"move": "new", "weight": 2, "startup": 10})
+	hero.moved.emit("hurt", {"damage": 1})
+	check(SndLayers._me._waiting.filter(func(w: Dictionary) -> bool: return w.part.begins_with("air")).is_empty(), "who is hit in the wind-up does not cut the air")
+	hero.free()
+
+
+## Middle of the loudest 50 ms, in s from the touch. A blade in the air has no single peak.
+func _loudest(s: PackedFloat32Array) -> float:
+	var n := SndParts.RATE / 20
+	var sum := 0.0
+	var best := 0.0
+	var at := 0
+	for i in range(n, s.size()):
+		sum += s[i] * s[i] - s[i - n] * s[i - n]
+		if sum > best:
+			best = sum
+			at = i
+	return float(at - n / 2) / SndParts.RATE - SndEar.LEAD
+
+
+func _blow(hero: Doll, move: String, weight: int, startup: int) -> int:
+	hero.moved.emit("wind", {"move": move, "weight": weight})
+	await frames(startup)
+	hero.moved.emit("swing", {"move": move, "weight": weight})
+	var touch := Engine.get_physics_frames()
+	await frames(40)
+	return touch
+
+
+func _swing_after(hero: Doll, startup: int) -> Dictionary:
+	await _blow(hero, "p%d" % startup, 2, startup)
+	await _blow(hero, "p%d" % startup, 2, startup)
+	return _last("swing")
+
+
+func _pitch(note: Dictionary) -> float:
+	return note.parts[0].pitch
+
+
+func _last(event: String) -> Dictionary:
+	for i in range(SndLayers.history.size() - 1, -1, -1):
+		if SndLayers.history[i].event == event:
+			return SndLayers.history[i]
+	return {}
+
+
+func _crowd() -> void:
+	await frames(200)
+	var hits: Array = SndLayers._get_me()._voices.get_or_add("hit", [])
+	for i in 8:
+		SndLayers.play("hit", {"weight": 2})
+		check(hits.size() <= 3, "blow %d of a storm: %d at once" % [i + 1, hits.size()]) if i in [0, 3, 7] else null
+		await frames(2)
+	await frames(200)
+	SndLayers.play("hit", {"weight": 4})
+	var great: Dictionary = hits[0]
+	for i in 4:
+		await frames(2)
+		SndLayers.play("hit", {"weight": 1})
+	check(great in hits and SndLayers.history[-1].db == SndLayers.UNDER, "four light blows after the last one of a combo: it still sounds, they stay under it")
+	await frames(200)
+	SndLayers.play("hit", {"weight": 3})
+	SndLayers.play("hit", {"weight": 3})
+	check(SndLayers.history[-1].db == SndLayers.UNDER and SndLayers.history[-2].db == 0.0, "two foes hit in one step are not twice as loud")
+	await frames(300)
+	check(hits.is_empty(), "and all of it ends")
+
+
+## The players themselves.
+func _really() -> void:
+	SndBox.always = true
+	SndLayers.play("hit", {"weight": 4}, Vector2(30, 40))
+	SndLayers.play("step", {})
+	var players := SndLayers._me.get_children()
+	check(players.size() == 2 and players[0] is AudioStreamPlayer2D and players[0].position == Vector2(30, 40) and players[1] is AudioStreamPlayer, "each sound has a player, in its place")
+	check(players.all(func(p: Node) -> bool: return p.playing and p.bus == "Sfx"), "that plays, on the bus of the effects")
+	check(SndLayers.history[-2].parts.all(func(p: Dictionary) -> bool: return players[0].get_stream_playback().is_stream_playing(p.sound)), "with all its layers in it")
+	await frames(4)
+	SndLayers.play("swing", {"weight": 2}, Vector2.ZERO)
+	SndLayers.play("hit", {"weight": 3}, Vector2.ZERO)
+	check(SndLayers._me._voices.swing[0].player.volume_db < -5.0, "the blow has the air for itself: the blade grows quiet")
+	check(AudioServer.get_bus_effect_count(0) == 1 and AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter, "and nothing can crackle")
+	await frames(300)
+	check(not SndLayers._me.get_children().any(func(p: Node) -> bool: return p.playing), "a player rests when its sound is over")
+	SndLayers._me.free()
+	SndBox.always = false
+	await frames(2)
+	OS.delay_msec(200)
+
+
+func _doll(style: Dictionary) -> Doll:
+	var d := Doll.new()
+	root.add_child(d)
+	SndLayers.listen(d, style)
+	await frames(2)
+	return d

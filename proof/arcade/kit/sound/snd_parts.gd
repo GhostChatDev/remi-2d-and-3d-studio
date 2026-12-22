@@ -12,7 +12,7 @@ const FILE: String = "res://kit/sound/parts.res"
 
 const STONE: Array = [[1.0, 1.0, 1.0], [1.58, 0.8, 1.2], [2.24, 0.6, 1.3], [3.1, 0.4, 1.6], [4.3, 0.25, 2.0]]
 const METAL: Array = [[1.0, 1.0, 1.0], [1.007, 0.6, 1.0], [1.53, 0.3, 1.1], [2.76, 0.7, 1.5], [2.78, 0.35, 1.6], [5.4, 0.4, 2.6]]
-const WOOD: Array = [[1.0, 1.0, 1.0], [2.57, 0.5, 1.5], [4.2, 0.25, 2.2]]
+const WOOD: Array = [[1.0, 1.0, 1.0], [2.57, 0.85, 1.3], [4.2, 0.5, 1.7]]
 
 const ALL: Dictionary = {
 	# --- a blow: the crack of the touch, the thump of its weight, and the room that answers. 1 light .. 4 finisher
@@ -22,7 +22,7 @@ const ALL: Dictionary = {
 	"crack_2": {"len": 0.05, "loud": 0.115, "squash": 1.0, "kin": 3, "voices": [
 		{"wave": "noise", "f0": 22000.0, "len": 0.048, "attack": 0.0004, "decay": 100.0, "hp": 1500.0},
 		{"wave": "tri", "f0": 1300.0, "f1": 330.0, "bend": 170.0, "len": 0.024, "attack": 0.0004, "decay": 110.0, "vol": 1.1}]},
-	"crack_3": {"len": 0.075, "loud": 0.14, "squash": 1.6, "kin": 3, "voices": [
+	"crack_3": {"len": 0.075, "loud": 0.15, "squash": 1.6, "kin": 3, "voices": [
 		{"wave": "noise", "f0": 21000.0, "len": 0.06, "attack": 0.0004, "decay": 74.0, "hp": 900.0},
 		{"wave": "noise", "f0": 12000.0, "at": 0.013, "len": 0.06, "attack": 0.0006, "decay": 70.0, "vol": 0.7, "hp": 600.0},
 		{"wave": "pulse", "f0": 900.0, "f1": 170.0, "bend": 120.0, "duty": 0.3, "len": 0.035, "attack": 0.0004, "decay": 80.0, "vol": 0.8}]},
@@ -36,7 +36,7 @@ const ALL: Dictionary = {
 	"body_2": {"len": 0.21, "loud": 0.15, "squash": 1.0, "kin": 2, "voices": [
 		{"wave": "sine", "f0": 330.0, "f1": 104.0, "bend": 42.0, "at": 0.003, "len": 0.2, "attack": 0.002, "decay": 19.0, "release": 0.07},
 		{"wave": "tri", "f0": 660.0, "f1": 200.0, "bend": 46.0, "at": 0.003, "len": 0.07, "attack": 0.002, "decay": 40.0, "vol": 0.4}]},
-	"body_3": {"len": 0.38, "loud": 0.205, "squash": 1.4, "kin": 2, "voices": [
+	"body_3": {"len": 0.38, "loud": 0.22, "squash": 1.4, "kin": 2, "voices": [
 		{"wave": "sine", "f0": 250.0, "f1": 68.0, "bend": 30.0, "at": 0.004, "len": 0.37, "attack": 0.002, "decay": 11.0, "release": 0.16, "drive": 0.8},
 		{"wave": "tri", "f0": 420.0, "f1": 130.0, "bend": 36.0, "at": 0.004, "len": 0.14, "attack": 0.002, "decay": 24.0, "vol": 0.5, "release": 0.04},
 		{"wave": "noise", "f0": 5000.0, "at": 0.004, "len": 0.25, "attack": 0.002, "decay": 17.0, "vol": 1.1, "lp": 1100.0, "lp1": 260.0, "release": 0.08}]},
@@ -57,35 +57,35 @@ const ALL: Dictionary = {
 		{"wave": "noise", "f0": 7000.0, "at": 0.23, "len": 0.25, "attack": 0.004, "decay": 17.0, "vol": 0.5, "lp": 1200.0, "hp": 200.0}]},
 
 	# --- what was hit; _1 for blows of weight 1 and 2, _2 for 3 and 4
-	"on_stone_1": {"len": 0.13, "loud": 0.085, "squash": 0.4, "kin": 4, "voices": [
-		{"wave": "modes", "modes": STONE, "f0": 1240.0, "len": 0.09, "attack": 0.0005, "decay": 85.0},
-		{"wave": "noise", "f0": 14000.0, "len": 0.06, "attack": 0.0005, "decay": 80.0, "vol": 0.6, "lp": 6500.0, "hp": 800.0},
-		{"wave": "modes", "modes": STONE, "f0": 1700.0, "high": 3200.0, "grains": 3, "at": 0.03, "to": 0.11, "len": 0.02, "attack": 0.0005, "decay": 260.0, "vol": 0.35}]},
-	"on_stone_2": {"len": 0.42, "loud": 0.125, "squash": 0.8, "kin": 4, "voices": [
-		{"wave": "modes", "modes": STONE, "f0": 610.0, "len": 0.14, "attack": 0.0005, "decay": 48.0},
-		{"wave": "noise", "f0": 9000.0, "len": 0.16, "attack": 0.0005, "decay": 34.0, "vol": 0.7, "lp": 4200.0, "lp1": 1400.0, "hp": 350.0},
-		{"wave": "modes", "modes": STONE, "f0": 900.0, "high": 2900.0, "grains": 11, "at": 0.035, "to": 0.4, "len": 0.03, "attack": 0.0005, "decay": 170.0, "vol": 0.45}]},
-	"on_metal_1": {"len": 0.42, "loud": 0.10, "squash": 0.3, "kin": 4, "voices": [
-		{"wave": "modes", "modes": METAL, "f0": 1480.0, "len": 0.42, "attack": 0.0005, "decay": 13.0, "release": 0.05},
+	"on_stone_1": {"len": 0.15, "loud": 0.125, "squash": 0.6, "kin": 4, "voices": [
+		{"wave": "modes", "modes": STONE, "f0": 1320.0, "at": 0.0015, "len": 0.11, "attack": 0.0005, "decay": 62.0},
+		{"wave": "noise", "f0": 14000.0, "at": 0.0015, "len": 0.07, "attack": 0.0005, "decay": 60.0, "vol": 0.7, "lp": 7500.0, "hp": 1100.0},
+		{"wave": "modes", "modes": STONE, "f0": 1700.0, "high": 3400.0, "grains": 4, "at": 0.03, "to": 0.13, "len": 0.02, "attack": 0.0005, "decay": 240.0, "vol": 0.45}]},
+	"on_stone_2": {"len": 0.42, "loud": 0.145, "squash": 0.8, "kin": 4, "voices": [
+		{"wave": "modes", "modes": STONE, "f0": 640.0, "at": 0.0015, "len": 0.16, "attack": 0.0005, "decay": 42.0},
+		{"wave": "noise", "f0": 9000.0, "at": 0.0015, "len": 0.18, "attack": 0.0005, "decay": 30.0, "vol": 0.8, "lp": 5200.0, "lp1": 1700.0, "hp": 500.0},
+		{"wave": "modes", "modes": STONE, "f0": 900.0, "high": 2900.0, "grains": 12, "at": 0.035, "to": 0.4, "len": 0.03, "attack": 0.0005, "decay": 160.0, "vol": 0.5}]},
+	"on_metal_1": {"len": 0.42, "loud": 0.12, "squash": 0.3, "kin": 4, "voices": [
+		{"wave": "modes", "modes": METAL, "f0": 1480.0, "at": 0.0015, "len": 0.41, "attack": 0.0005, "decay": 10.0, "release": 0.05},
 		{"wave": "noise", "f0": 26000.0, "len": 0.02, "attack": 0.0004, "decay": 190.0, "vol": 0.7, "hp": 3500.0}]},
 	"on_metal_2": {"len": 0.8, "loud": 0.14, "squash": 0.6, "kin": 4, "voices": [
 		{"wave": "modes", "modes": METAL, "f0": 690.0, "len": 0.8, "attack": 0.0005, "decay": 6.5, "release": 0.1},
 		{"wave": "modes", "modes": METAL, "f0": 1130.0, "at": 0.004, "len": 0.5, "attack": 0.0005, "decay": 11.0, "vol": 0.45, "release": 0.1},
 		{"wave": "noise", "f0": 24000.0, "len": 0.035, "attack": 0.0004, "decay": 110.0, "vol": 0.8, "hp": 2200.0}]},
-	"on_wood_1": {"len": 0.13, "loud": 0.10, "squash": 0.4, "kin": 4, "voices": [
-		{"wave": "modes", "modes": WOOD, "f0": 520.0, "len": 0.12, "attack": 0.0006, "decay": 52.0},
+	"on_wood_1": {"len": 0.19, "loud": 0.145, "squash": 0.4, "kin": 4, "voices": [
+		{"wave": "modes", "modes": WOOD, "f0": 640.0, "at": 0.0015, "len": 0.18, "attack": 0.0006, "decay": 24.0, "release": 0.04},
 		{"wave": "noise", "f0": 9000.0, "len": 0.03, "attack": 0.0005, "decay": 120.0, "vol": 0.6, "lp": 3500.0, "hp": 500.0}]},
-	"on_wood_2": {"len": 0.3, "loud": 0.15, "squash": 0.8, "kin": 4, "voices": [
-		{"wave": "modes", "modes": WOOD, "f0": 262.0, "len": 0.25, "attack": 0.0006, "decay": 27.0},
+	"on_wood_2": {"len": 0.34, "loud": 0.16, "squash": 0.8, "kin": 4, "voices": [
+		{"wave": "modes", "modes": WOOD, "f0": 330.0, "at": 0.0015, "len": 0.3, "attack": 0.0006, "decay": 19.0},
 		{"wave": "noise", "f0": 12000.0, "len": 0.05, "attack": 0.0005, "decay": 75.0, "vol": 0.7, "lp": 4500.0, "hp": 700.0},
 		{"wave": "modes", "modes": WOOD, "f0": 800.0, "high": 2100.0, "grains": 7, "at": 0.02, "to": 0.26, "len": 0.03, "attack": 0.0005, "decay": 150.0, "vol": 0.4}]},
-	"on_cloth_1": {"len": 0.12, "loud": 0.09, "squash": 0.4, "kin": 4, "voices": [
-		{"wave": "noise", "f0": 9000.0, "len": 0.11, "attack": 0.003, "decay": 42.0, "lp": 2400.0, "lp1": 900.0, "hp": 250.0},
-		{"wave": "sine", "f0": 260.0, "f1": 130.0, "bend": 40.0, "len": 0.08, "attack": 0.002, "decay": 40.0, "vol": 0.7}]},
-	"on_cloth_2": {"len": 0.26, "loud": 0.13, "squash": 0.8, "kin": 4, "voices": [
-		{"wave": "noise", "f0": 8000.0, "len": 0.25, "attack": 0.003, "decay": 20.0, "lp": 1900.0, "lp1": 500.0, "hp": 150.0},
-		{"wave": "noise", "f0": 12000.0, "at": 0.05, "len": 0.12, "attack": 0.02, "decay": 26.0, "vol": 0.5, "lp": 3800.0, "hp": 900.0}]},
-	"on_magic_1": {"len": 0.36, "loud": 0.09, "kin": 4, "voices": [
+	"on_cloth_1": {"len": 0.16, "loud": 0.12, "squash": 0.6, "kin": 4, "voices": [
+		{"wave": "noise", "f0": 7000.0, "at": 0.0015, "len": 0.15, "attack": 0.005, "decay": 24.0, "lp": 850.0, "lp1": 330.0, "hp": 150.0},
+		{"wave": "sine", "f0": 260.0, "f1": 130.0, "bend": 40.0, "at": 0.0015, "len": 0.1, "attack": 0.002, "decay": 32.0, "vol": 0.8}]},
+	"on_cloth_2": {"len": 0.3, "loud": 0.15, "squash": 0.8, "kin": 4, "voices": [
+		{"wave": "noise", "f0": 6000.0, "at": 0.0015, "len": 0.28, "attack": 0.004, "decay": 15.0, "lp": 900.0, "lp1": 300.0, "hp": 120.0},
+		{"wave": "noise", "f0": 12000.0, "at": 0.05, "len": 0.12, "attack": 0.03, "decay": 26.0, "vol": 0.2, "lp": 3000.0, "hp": 700.0}]},
+	"on_magic_1": {"len": 0.36, "loud": 0.115, "kin": 4, "voices": [
 		{"wave": "bell", "f0": 1174.7, "len": 0.35, "attack": 0.001, "decay": 12.0, "release": 0.05},
 		{"wave": "sine", "f0": 1400.0, "f1": 3500.0, "bend": 18.0, "len": 0.2, "attack": 0.002, "decay": 16.0, "vol": 0.35},
 		{"wave": "pulse", "f0": 2349.3, "duty": 0.12, "at": 0.03, "len": 0.25, "decay": 15.0, "vol": 0.12, "arp": [0, 7, 12], "arp_hz": 48.0}]},
@@ -147,10 +147,10 @@ const ALL: Dictionary = {
 	"thud_2": {"len": 0.18, "loud": 0.10, "squash": 0.4, "kin": 3, "voices": [
 		{"wave": "sine", "f0": 160.0, "f1": 70.0, "bend": 36.0, "len": 0.17, "attack": 0.0015, "decay": 21.0, "release": 0.06},
 		{"wave": "noise", "f0": 6000.0, "len": 0.1, "attack": 0.002, "decay": 38.0, "vol": 0.6, "lp": 1700.0, "lp1": 600.0}]},
-	"thud_3": {"len": 0.34, "loud": 0.16, "squash": 1.0, "kin": 3, "voices": [
-		{"wave": "sine", "f0": 150.0, "f1": 52.0, "bend": 27.0, "len": 0.33, "attack": 0.0015, "decay": 12.0, "release": 0.14, "vol": 1.2, "drive": 0.5},
-		{"wave": "noise", "f0": 6000.0, "len": 0.2, "attack": 0.002, "decay": 19.0, "vol": 1.2, "lp": 1800.0, "lp1": 420.0},
-		{"wave": "modes", "modes": STONE, "f0": 800.0, "high": 2000.0, "grains": 5, "at": 0.04, "to": 0.3, "len": 0.025, "attack": 0.001, "decay": 200.0, "vol": 0.25}]},
+	"thud_3": {"len": 0.42, "loud": 0.16, "squash": 1.0, "kin": 3, "voices": [
+		{"wave": "sine", "f0": 150.0, "f1": 52.0, "bend": 27.0, "len": 0.41, "attack": 0.0015, "decay": 9.0, "release": 0.2, "vol": 1.2, "drive": 0.6},
+		{"wave": "noise", "f0": 6000.0, "len": 0.32, "attack": 0.002, "decay": 14.0, "vol": 1.3, "lp": 1800.0, "lp1": 380.0, "release": 0.1},
+		{"wave": "modes", "modes": STONE, "f0": 800.0, "high": 2000.0, "grains": 6, "at": 0.04, "to": 0.38, "len": 0.025, "attack": 0.001, "decay": 200.0, "vol": 0.3}]},
 	"thud_4": {"len": 0.7, "loud": 0.21, "squash": 1.6, "kin": 3, "voices": [
 		{"wave": "sine", "f0": 150.0, "f1": 45.0, "bend": 19.0, "len": 0.69, "attack": 0.0015, "decay": 7.5, "release": 0.3, "vol": 1.2, "drive": 0.9},
 		{"wave": "noise", "f0": 7000.0, "len": 0.35, "attack": 0.001, "decay": 11.0, "vol": 1.4, "lp": 2100.0, "lp1": 320.0},
