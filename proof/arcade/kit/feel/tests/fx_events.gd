@@ -5,6 +5,7 @@ extends Node
 
 const STRIDE: float = 0.5              # of a loop of the run, for a foot
 
+static var ground: String = "stone"    # what everybody stands on
 var who: ActBody
 var _was: String = ""
 var _way: int = 1
@@ -33,7 +34,7 @@ func _init() -> void:
 
 
 func say(what: String, how: Dictionary = {}) -> void:
-	who.emit_signal("moved", what, how)
+	who.emit_signal("moved", what, {"ground": ground}.merged(how, true))
 
 
 func _listen(h: ActHero) -> void:

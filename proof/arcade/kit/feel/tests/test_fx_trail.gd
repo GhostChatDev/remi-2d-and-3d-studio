@@ -15,6 +15,7 @@ func run() -> void:
 	await _blow("slash_1", 2)
 	await _blow("great", 4)
 	await _off()
+	await _only_a_hand()
 	for t in made:
 		t.free()
 
@@ -170,3 +171,21 @@ func _off() -> void:
 	check(seen == 0, "switched off there is no light")
 	FxFeel.on("trail")
 	stage.free()
+
+
+## A sheet that names the hand and not where the blade begins: the light still turns around the hand, not around a guess.
+func _only_a_hand() -> void:
+	for less: Array in [["base"], ["hand"]]:
+		await _open()
+		stage.hero.less.assign(less)
+		stage.hero.look_play("slash_1")
+		var seen := 0
+		var far := 0.0
+		for i in 40:
+			await physics_frame
+			var trail := stage.feel.trail
+			if trail.lit and ActStep.running() and not trail.hands.is_empty():
+				seen += 1
+				far = maxf(far, trail.hands[-1].distance_to(stage.hero.look_points()["hand" if less == ["base"] else "base"]))
+		check(seen > 0 and far < 1.5, "without '%s': the light begins at the hand, %.1f px away, in %d steps" % [less[0], far, seen])
+		stage.free()

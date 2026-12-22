@@ -1,6 +1,7 @@
 class_name FxDust
 extends Node2D
 ## Dust of the ground in three hard colours: small balls that grow for a moment, melt into one cloud and are eaten up. The wind carries it.
+## On wet ground (`splash`) the same calls throw drops that fall back, and the ground answers with short bright lines that run apart.
 ##   dust.step_of(foot, facing, ramp)   start   skid   jump   land(feet, weight 1..4, ramp)   wall(place, away, ramp)      ramp: dark, body, light
 ##   dust.step() in every step that is not frozen
 
@@ -9,10 +10,15 @@ const MOST: int = 90
 const GROWS: Array[float] = [0.6, 0.85, 1.0, 1.0, 0.85, 0.65, 0.45, 0.25]              # of its size (it is up to twice the asked one, each differs), through its life
 const RING: Array[int] = [2, 4, 6, 9]             # balls to each side of a landing, by weight
 const FLAT: float = 0.16               # a ring is this high for its width
+const FALLS: float = 0.26              # px a step and step, for drops
+const RIPPLE: int = 12                 # steps
 
 var tall: float = 1.0
 var amount: float = 1.0
+var splash: bool = false               # what comes now is water
 var balls: Array[Dictionary] = []      # {at, v, r, t, life, ramp}
+var drops: Array[Dictionary] = []      # {at, v, low, wide, ramp}; low: where the ground is
+var rings: Array[Dictionary] = []      # {at, r, runs, t, ramp}
 var _dice := RandomNumberGenerator.new()
 var _ink := FxInk.new()
 
@@ -20,11 +26,24 @@ var _ink := FxInk.new()
 func ball(where: Vector2, v: Vector2, r: float, ramp: PackedColorArray, life: int = LIFE) -> void:
 	if amount < 1.0 and _dice.randf() > amount:
 		return
+	if splash:
+		return _throw(where, v, r, ramp)
 	if balls.size() >= MOST:
 		balls.pop_front()
 	r *= _dice.randf_range(1.2, 2.0)
 	where.x += _dice.randf_range(-2.0, 2.0) * tall
 	balls.append({"at": where - Vector2(0, r * tall * 0.6), "v": v * tall * _dice.randf_range(0.7, 1.25), "r": r * tall, "t": 0, "life": roundi(life * _dice.randf_range(0.55, 1.15)), "ramp": ramp})
+
+
+## Water: a ball of dust is two or three drops, higher the bigger it is.
+func _throw(where: Vector2, v: Vector2, r: float, ramp: PackedColorArray) -> void:
+	for i in 2 + int(r > 3.0):
+		if drops.size() >= MOST:
+			drops.pop_front()
+		var up := _dice.randf_range(0.5, 1.0) * (0.6 + 0.55 * r)
+		drops.append({"at": where + Vector2(_dice.randf_range(-2.0, 2.0) * tall, -1.0), "v": Vector2(v.x * _dice.randf_range(0.7, 1.6) + _dice.randf_range(-0.4, 0.4), v.y - up) * tall, "low": where.y, "wide": 2 if r > 2.5 and i == 0 else 1, "ramp": ramp})
+	if rings.size() < 12 and (rings.is_empty() or rings[-1].t > 2):
+		rings.append({"at": where, "r": 2.0 * tall, "runs": (0.5 + 0.35 * r) * tall, "t": 0, "ramp": ramp})
 
 
 ## A foot at full run: a small one, kicked back.
@@ -72,6 +91,15 @@ func step() -> void:
 		b.at += b.v + Vector2(FxWind.at(b.at.x) * 0.35, 0)
 		b.v = Vector2(b.v.x * 0.86, b.v.y * 0.88 - 0.006 * tall)
 	balls = balls.filter(func(b: Dictionary) -> bool: return b.t < b.life)
+	for d in drops:
+		d.at += d.v
+		d.v = Vector2(d.v.x * 0.97, d.v.y + FALLS * tall)
+	drops = drops.filter(func(d: Dictionary) -> bool: return d.at.y < d.low)
+	for w in rings:
+		w.t += 1
+		w.r += w.runs
+		w.runs *= 0.88
+	rings = rings.filter(func(w: Dictionary) -> bool: return w.t < RIPPLE)
 	queue_redraw()
 
 
@@ -87,6 +115,16 @@ func _draw() -> void:
 				_ink.dot(b.at + lift - Vector2(r, r) * 0.5, maxi(roundi(r * 1.4), 1), b.ramp[layer])
 			else:
 				_ink.fan(_round(b.at + lift, r), b.ramp[layer])
+	for w in rings:                    # lines on the ground, shorter the farther they are
+		var long := 5.0 * tall * (1.0 - float(w.t) / RIPPLE) + 1.0
+		for side: int in [-1, 1]:
+			var x: float = w.at.x + side * w.r
+			_ink.quad(Vector2(x, w.at.y - 1).round(), Vector2(x + side * long, w.at.y - 1).round(), Vector2(x + side * long, w.at.y).round(), Vector2(x, w.at.y).round(), w.ramp[2 if w.t < RIPPLE / 2 else 1])
+	for d in drops:
+		var tail: Vector2 = d.at - d.v * 0.9
+		_ink.dot(tail, 1, d.ramp[1])
+		_ink.dot((tail + d.at) * 0.5, 1, d.ramp[1])
+		_ink.dot(d.at, d.wide, d.ramp[2])
 	_ink.flush(self)
 
 

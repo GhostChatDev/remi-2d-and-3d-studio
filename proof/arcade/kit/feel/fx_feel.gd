@@ -44,6 +44,7 @@ var _clock: int = 0                    # steps that were not frozen
 var _fast: String = ""                 # what leaves after-images now: "dash", "blow" or nothing
 var _whip: float = 0.0                 # a blow will throw hair and cloth when it is over
 var _brake: int = 0                    # steps of a skid that are left
+var _ground: String = "stone"          # under him, as the last event of his feet said
 var _beaten: Array[int] = []           # when foes were beaten
 var _landed: Array[Vector2] = []       # contacts that the events of this step have told
 var _flash: Vector2 = Vector2.INF      # a great blow of this step lights the wall from here
@@ -243,7 +244,9 @@ func heard(what: String, how: Dictionary) -> void:
 			_throw(Vector2(0, -3.0 * how.get("weight", 1)))
 			if how.get("weight", 1) >= 3:
 				FxCamera.rumble(how.weight - 1, much("rumble"))
-		"skid": _brake = BRAKE
+		"skid":
+			_brake = BRAKE
+			_ground = how.get("ground", "stone")
 
 
 func _foe_heard(what: String, how: Dictionary, foe: ActBody) -> void:
@@ -269,8 +272,7 @@ func _end_of_fight(foe: ActBody) -> void:
 func _juice(what: String, where: Vector2, weight: int, push: Vector2) -> void:
 	if what == "dust":                 # that of the hero is told by his events already
 		if where.distance_to(hero.position) > hero.size.y * 0.75:
-			dust.amount = much("dust")
-			dust.ball(where, push * 0.8 + Vector2(0, -0.3), 2.8, FxStyle.of(style.dust, "stone"))
+			dust.ball(where, push * 0.8 + Vector2(0, -0.3), 2.8, _dust_of(_ground))
 		return
 	_others.append({"at": where, "push": push, "weight": weight})
 
@@ -280,10 +282,18 @@ func _run() -> float:
 	return f.run_speed if f is ActFeel else 0.03 * hero.size.y
 
 
-func _puff(what: String, how: Dictionary, hard: float = 1.0, who: ActBody = hero) -> void:
-	var ramp := FxStyle.of(style.dust, how.get("ground", "stone"))
-	var feet := who.position
+## Makes the dust ready for a ground.
+func _dust_of(ground: String) -> PackedColorArray:
 	dust.amount = much("dust")
+	dust.splash = ground in FxStyle.SPLASHES
+	return FxStyle.of(style.dust, ground)
+
+
+func _puff(what: String, how: Dictionary, hard: float = 1.0, who: ActBody = hero) -> void:
+	var ground: String = how.get("ground", "stone")
+	_ground = ground if who == hero else _ground
+	var ramp := _dust_of(ground)
+	var feet := who.position
 	if dust.amount <= 0.0 or not (who.on_floor or what == "jump"):
 		return
 	match what:
@@ -297,8 +307,9 @@ func _puff(what: String, how: Dictionary, hard: float = 1.0, who: ActBody = hero
 			var weight: int = clampi(how.get("weight", 1), 1, 4)
 			dust.land(feet, weight, ramp)
 			FxWind.blow(feet.x, 0.5 * weight)
-			if weight == 4:
-				contact.break_off(feet - Vector2(0, 2), Vector2.UP, roundi(7 * much("debris")), FxStyle.of(style.debris, how.get("ground", "stone")), hero.size.y * 0.5)
+			var clods := style.clods(ground)
+			if weight == 4 and not clods.is_empty():
+				contact.break_off(feet - Vector2(0, 2), Vector2.UP, roundi(7 * much("debris")), clods, hero.size.y * 0.5)
 
 
 ## What goes on for many steps: a skid until he stands, a slide down a wall.
@@ -306,13 +317,12 @@ func _drags() -> void:
 	var speed := absf(hero.vel.x)
 	if _brake > 0:
 		_brake = maxi(_brake - 1, 2 + _clock % 2 if speed > 0.3 * tall else 0) if hero.on_floor else 0
-	dust.amount = much("dust")
-	if _brake % 2 == 1 and dust.amount > 0.0:
+	if _brake % 2 == 1 and much("dust") > 0.0:
 		var way := int(signf(hero.vel.x)) if hero.vel.x != 0.0 else hero.facing
-		dust.skid(Vector2(maxf(at.foot_l.x * way, at.foot_r.x * way) * way, hero.position.y), way, FxStyle.of(style.dust, "stone"), speed)
+		dust.skid(Vector2(maxf(at.foot_l.x * way, at.foot_r.x * way) * way, hero.position.y), way, _dust_of(_ground), speed)
 	var wall: Variant = hero.get("wall_side")
-	if _clock % 5 == 0 and hero.get("st") == "wall" and wall is int and wall != 0 and hero.vel.y > 0.0 and dust.amount > 0.0:
-		dust.wall(hero.position + Vector2(wall * hero.size.x * 0.5, -hero.size.y * 0.1), -wall, FxStyle.of(style.dust, "stone"))
+	if _clock % 5 == 0 and hero.get("st") == "wall" and wall is int and wall != 0 and hero.vel.y > 0.0 and much("dust") > 0.0:
+		dust.wall(hero.position + Vector2(wall * hero.size.x * 0.5, -hero.size.y * 0.1), -wall, _dust_of("stone"))
 
 
 func _swing(how: Dictionary) -> void:

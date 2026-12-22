@@ -15,6 +15,7 @@ const MOVES: Dictionary = {
 
 static var _baked: Dictionary = {}
 var more: Dictionary = {}              # points that only some sheets name, such as "tail": px from the feet, facing right
+var less: Array[String] = []           # points that this sheet does not name
 var pictures: Array = []               # of a hero made of sprites: body, front arm
 var _to_press: Array = []
 
@@ -69,7 +70,8 @@ func look_points() -> Dictionary:
 	var out := {"feet": position}
 	for id: String in _baked[key].merged(more):
 		var p: Array = _baked[key].get(id, more.get(id))
-		out[id] = position + Vector2(p[0] * facing, p[1])
+		if not id in less:
+			out[id] = position + Vector2(p[0] * facing, p[1])
 	return out
 
 
