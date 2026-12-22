@@ -23,6 +23,17 @@ static func solid(r: Rect2i) -> bool:
 	return false
 
 
+## The same without travelling blocks: what stays where it is.
+static func fixed(r: Rect2i) -> bool:
+	return maps.any(func(m: ActMap) -> bool: return m.solid(r)) \
+			or solids.any(func(s: ActSolid) -> bool: return s.on and not s.one_way and s.steps <= 0 and s.rect().intersects(r))
+
+
+## Does a travelling solid block come through here?
+static func in_the_way(r: Rect2i) -> bool:
+	return solids.any(func(s: ActSolid) -> bool: return s.on and not s.one_way and s.steps > 0 and s.sweep().intersects(r))
+
+
 ## A one-way top exactly under the feet line y, somewhere between x0 and x1 (x1 not included).
 static func one_way(y: int, x0: int, x1: int) -> bool:
 	for map in maps:

@@ -95,7 +95,7 @@ func _physics_process(_delta: float) -> void:
 	# The shake goes on while everyone is frozen: that is what sells the freeze.
 	trauma = maxf(trauma - FADE, 0.0)
 	kick = kick.move_toward(Vector2.ZERO, 0.8)
-	veil = maxf(veil - 0.06, 0.0)
+	veil = 0.0 if calm else maxf(veil - 0.06, 0.0)
 	var power := trauma * trauma * SHAKE_MAX
 	offset = Vector2i.ZERO if calm else Vector2i((Vector2(_dice.randf_range(-power, power), _dice.randf_range(-power, power)) + kick).round())
 	if ActStep.running():

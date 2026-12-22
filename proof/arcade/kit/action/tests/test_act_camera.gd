@@ -54,6 +54,7 @@ func _test_camera() -> void:
 	ActJuice.shake(1.0)
 	await frames(3)
 	check(shook and juice.offset == Vector2i.ZERO, "a shake keeps whole pixels, and the calm setting takes it away")
+	await _test_calm(juice)
 	ActJuice.calm = false
 	juice.trauma = 0.0
 	cam.rooms = [Rect2i(0, 0, 480, 192), Rect2i(480, 0, 480, 192)]
@@ -70,3 +71,33 @@ func _test_camera() -> void:
 	check(frozen and ActStep.running(), "everyone waits while the room slides, not longer")
 	for n: Node in [m, b, juice, cam]:
 		n.free()
+
+
+## Every part of the setting for less motion, each against the same call without it.
+func _test_calm(juice: ActJuice) -> void:
+	var count := {}
+	for calm: bool in [false, true]:
+		ActJuice.calm = calm
+		juice.trauma = 0.0
+		juice.kick = Vector2.ZERO
+		juice.veil = 0.0
+		juice.sparks.clear()
+		ActJuice.shake(0.5)
+		check((juice.trauma == 0.0) == calm, "calm %s: shake gives trauma %.2f" % [calm, juice.trauma])
+		ActJuice.push(Vector2(4, 0))
+		check((juice.kick == Vector2.ZERO) == calm, "calm %s: the camera kick is %s" % [calm, juice.kick])
+		ActJuice.flash(0.6)
+		check((juice.veil == 0.0) == calm, "calm %s: the flash over the picture is %.2f" % [calm, juice.veil])
+		ActJuice.burst(Vector2.ZERO, 20, Color.WHITE)
+		count[calm] = juice.sparks.size()
+	check(count[false] == 20 and count[true] == 10, "calm: half the sparks (%s)" % count)
+	# Switched on in the middle of a shake and a flash, it stops them at once.
+	ActJuice.calm = false
+	ActJuice.shake(1.0)
+	ActJuice.push(Vector2(6, 0))
+	ActJuice.flash(0.7)
+	ActJuice.calm = true
+	await frames(1)
+	check(juice.offset == Vector2i.ZERO and juice.veil == 0.0, "switched on in the middle of it, the picture is still at once")
+	juice.sparks.clear()
+	ActJuice.calm = false

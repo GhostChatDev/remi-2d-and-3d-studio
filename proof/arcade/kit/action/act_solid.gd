@@ -15,6 +15,7 @@ var wait: int = 30                     # steps it rests at both ends
 var clock: int = 0
 var colour: Color = Color("#c08a52")
 var _home: Vector2i
+var _pressed: Array[int] = []           # ids of those it has squashed and still touches
 
 
 static func make(r: Rect2i, one_way_top: bool = false) -> ActSolid:
@@ -63,36 +64,75 @@ func _physics_process(_delta: float) -> void:
 	if lap >= steps + wait:
 		part = 1.0 - clampf(float(lap - steps - wait) / steps, 0.0, 1.0)
 	part = part * part * (3.0 - 2.0 * part)   # soft start and stop
-	shift(_home + Vector2i((Vector2(by) * part).round()) - rect().position)
+	if not shift(_home + Vector2i((Vector2(by) * part).round()) - rect().position):
+		clock -= 1                       # it waits until the way is free
 
 
-## Moves by whole pixels, carries who stands on it and pushes who is in the way.
-func shift(d: Vector2i) -> void:
-	if d == Vector2i.ZERO:
-		return
+## Every place it can be on its way.
+func sweep() -> Rect2i:
+	var r := Rect2i(_home, size)
+	return r.merge(Rect2i(_home + by, size)) if steps > 0 else rect()
+
+
+## Moves pixel by pixel, carries who stands on it and pushes who is in the way.
+## Who can not get away is squashed (once, however long the block presses). If that does not clear the way, the block stops
+## in front of them: nobody ends up inside it. False when it stopped early.
+func shift(d: Vector2i) -> bool:
+	for axis in 2:
+		var one := Vector2i.ZERO
+		one[axis] = signi(d[axis])
+		for i in absi(d[axis]):
+			if not _nudge(one):
+				return false
+	return true
+
+
+func _nudge(d: Vector2i) -> bool:
 	var old := rect()
-	var riders: Array[ActBody] = []
+	var before := {}                 # body -> where it was
 	for a in ActWorld.actors:
 		var b := a.box()
 		if not a.ghost and a.vel.y >= 0.0 and a.drop <= 0 and b.end.y == old.position.y and b.position.x < old.end.x and b.end.x > old.position.x:
-			riders.append(a)
-	on = false                       # it does not stop its own riders
+			before[a] = a.position
 	position += Vector2(d)
+	for a: ActBody in before:
+		_push(a, d)
+	if one_way:
+		return true
 	var now := rect()
-	for a in riders:
-		a.pushed(d)
-	if not one_way:
-		for a in ActWorld.actors.duplicate():
-			if a.ghost or a in riders or not a.box().intersects(old.merge(now)):
-				continue
-			var b: Rect2i = a.box()
-			var out := Vector2i.ZERO
-			if d.x != 0 and not old.intersects(b):
-				out.x = now.end.x - b.position.x if d.x > 0 else now.position.x - b.end.x
-			if d.y != 0 and out.x == 0:
-				out.y = now.end.y - b.position.y if d.y > 0 else now.position.y - b.end.y
-			if not a.pushed(out):
-				a.squashed.emit()
+	var stuck: Array[ActBody] = []
+	var inside: Array[ActBody] = []  # were in it already: they do not hold it
+	for a in ActWorld.actors:
+		if a.ghost or not a.box().intersects(now):
+			continue
+		if not before.has(a):
+			if a.box().intersects(old):
+				inside.append(a)
+			else:
+				before[a] = a.position
+				_push(a, d)
+		if a.box().intersects(now):
+			stuck.append(a)
+	_pressed = _pressed.filter(func(id: int) -> bool: return stuck.any(func(a: ActBody) -> bool: return a.get_instance_id() == id))
+	var free := true
+	for a in stuck:
+		if a.get_instance_id() not in _pressed:
+			_pressed.append(a.get_instance_id())
+			a.squashed.emit()
+		if not a.box().intersects(now):
+			before.erase(a)              # stands somewhere else now
+		elif a not in inside:
+			free = false
+	if not free:
+		position -= Vector2(d)
+		for a: ActBody in before:
+			a.position = before[a]
+	return free
+
+
+func _push(a: ActBody, d: Vector2i) -> void:
+	on = false                       # it does not stop those it moves itself
+	a.pushed(d)
 	on = true
 
 

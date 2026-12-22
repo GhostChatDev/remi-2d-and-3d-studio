@@ -14,6 +14,7 @@ signal died
 
 const SHOOT_POSE: int = 16             # steps the arm stays up after a shot
 const GUN_KEYS: Array[String] = ["every", "max", "auto", "charge", "charged"]   # about the gun, not about its shots
+const SEARCH: int = 600                # places looked at for a floor when the last safe one is taken
 
 var hp: int = 1
 var hurt: ActBox
@@ -104,7 +105,8 @@ func _step() -> void:
 	super()
 	if st == "dead":
 		return
-	if on_floor and st == "stand" and t > 8 and ActWorld.solid(Rect2i(box().position.x, box().end.y, size.x, 1)) and ground_ahead(1, 8) and ground_ahead(-1, 8):
+	if on_floor and st == "stand" and t > 8 and ActWorld.solid(Rect2i(box().position.x, box().end.y, size.x, 1)) and ground_ahead(1, 8) and ground_ahead(-1, 8) \
+			and not ActWorld.in_the_way(box().grow(1)):
 		safe_ground = position
 	if hurt.safe <= 0 and ActWorld.spikes(hurt.rect()):
 		take({"damage": spike_damage, "dir": -facing, "kind": "spikes", "pierces_guard": true})
@@ -329,7 +331,33 @@ func _out_of_the_world() -> void:
 	if hp > 0:
 		vel = Vector2.ZERO
 		go("air")
-		super.place(safe_ground)
+		super.place(_safe_place())
+
+
+## The last safe ground, or the nearest floor that can be reached from it when a moving block is there or comes through.
+func _safe_place() -> Vector2:
+	var from := box().position - Vector2i(position)
+	var free := func(p: Vector2i) -> bool:
+		var r := Rect2i(p + from, size)
+		return not ActWorld.solid(r) and not ActWorld.in_the_way(r.grow(1)) and not ActWorld.spikes(r)
+	var at := Vector2i(safe_ground)
+	if free.call(at):
+		return safe_ground
+	var open: Array[Vector2i] = [at]
+	var seen := {at: true}
+	while not open.is_empty() and seen.size() < SEARCH:
+		var p: Vector2i = open.pop_front()
+		var low := p
+		while low.y < p.y + 160 and free.call(low):
+			if ActWorld.fixed(Rect2i(low.x + from.x, low.y, size.x, 1)):
+				return low
+			low.y += 1
+		for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := p + way * 8
+			if not seen.has(next) and not ActWorld.fixed(Rect2i(next + from, size)):
+				seen[next] = true
+				open.append(next)
+	return safe_ground
 
 
 ## Gun data (ActFeel.gun): speed px a step, every (steps between shots), max (own shots in the air), auto (holding fires on),

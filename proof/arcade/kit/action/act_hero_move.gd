@@ -401,12 +401,24 @@ func _hang() -> void:
 		go("air")
 	elif stick.y < 0 or (stick.x == wall_side and t > 8):
 		go("climb_up")
+	elif not _edge_there():
+		go("air")
+
+
+## A block can travel away from under the hands.
+func _edge_there() -> bool:
+	var x := _ledge.x - size.x / 2 + (0 if wall_side > 0 else size.x - 1)
+	return ActWorld.solid(Rect2i(x, _ledge.y, 1, 1)) and not ActWorld.solid(Rect2i(x, _ledge.y - 1, 1, 1))
 
 
 func _climb_up() -> void:
 	var part := float(t + 1) / feel.ledge_steps
 	var from := Vector2(_ledge.x - wall_side * size.x, _ledge.y + size.y)
+	var before := position
 	position = Vector2(lerpf(from.x, _ledge.x, clampf(part * 2.0 - 1.0, 0.0, 1.0)), lerpf(from.y, _ledge.y, clampf(part * 2.0, 0.0, 1.0))).round()
+	if ActWorld.solid(box()):         # a block came in between
+		position = before
+		return go("air")
 	if part >= 1.0:
 		on_floor = _floor_below()
 		go("stand")
