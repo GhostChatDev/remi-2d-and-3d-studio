@@ -24,6 +24,7 @@ const VOICE: Dictionary = {
 	"attack": 0.002, "decay": 0.0, "sustain": 0.0, "release": 0.01,
 	"lp": 0.0, "lp1": 0.0, "hp": 0.0,              # filters in Hz; lp runs to lp1 with the same bend
 	"drive": 0.0,                                  # 0 = clean, 4 = very dirty
+	"seed": 0x4a35,                                # where the noise starts; another number, another breath of the same noise
 }
 
 
@@ -56,7 +57,7 @@ static func voice(out: PackedFloat32Array, rate: int, given: Dictionary, wrap: b
 	var filtered: bool = v.lp > 0.0
 	var hp_mem := 0.0
 	var hp := 1.0 - exp(-TAU * float(v.hp) * dt) if v.hp > 0.0 else 0.0
-	var reg := 0x4a35     # the noise register, 15 bits; the same start every time, so the sound is the same every time
+	var reg: int = v.seed     # the noise register, 15 bits, never 0; the same start, the same sound
 	var held := 1.0
 	for i in count:
 		if i % CONTROL == 0:
