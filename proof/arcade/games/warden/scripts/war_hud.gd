@@ -116,8 +116,10 @@ func _draw() -> void:
 		_foes()
 		if m != WarGame.Mode.TALK:
 			_status()
+		if m == WarGame.Mode.PLAY or m == WarGame.Mode.PAUSE:
 			_prompts()
-		_titles()
+		if m != WarGame.Mode.DEAD:
+			_titles()
 		if m == WarGame.Mode.TALK:
 			_talk()
 	if dark > 0.0 and m != WarGame.Mode.TITLE:
