@@ -1,6 +1,6 @@
 // Plays the web build in a real browser and reports what the console says.
 //   node proof/web-play.cjs <folder of the web build> <folder for pictures> [phone|desk] <step> <step> ...
-// Steps: key:Enter  hold:KeyD:800  down:KeyX  up:KeyX  wait:2000  shot:name  tap:x,y  drag:x1,y1,x2,y2,ms  go:?game=blade  size:390x844
+// Steps: key:Enter  hold:KeyD:800  down:KeyX  up:KeyX  wait:2000  shot:name  tap:x,y  drag:x1,y1,x2,y2,ms  go:?game=blade  size:390x844  sound (how loud it is now)
 // tap and drag use parts of the page (0..1). Ends with 1 if the console had an error.
 const { chromium } = require('playwright')
 const http = require('http'), fs = require('fs'), path = require('path')
@@ -19,6 +19,15 @@ server.listen(0, '127.0.0.1', async () => {
   const phone = kind === 'phone'
   const context = await browser.newContext(phone ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } })
   const page = await context.newPage()
+  await page.addInitScript(() => {                       // listens at the loudspeaker: is there really sound?
+    const connect = AudioNode.prototype.connect
+    AudioNode.prototype.connect = function (to, ...rest) {
+      if (to === this.context.destination) {
+        const ear = this.context.createAnalyser(); ear.fftSize = 32768; connect.call(this, ear); (window.ears ||= []).push(ear)
+      }
+      return connect.call(this, to, ...rest)
+    }
+  })
   const bad = []
   page.on('console', m => { const t = m.text(); if (m.type() === 'error' || /ERROR|error:/i.test(t)) bad.push(t); console.log(`[${m.type()}] ${t.slice(0, 400)}`) })
   page.on('pageerror', e => { bad.push(String(e)); console.log('[page error] ' + e) })
@@ -41,6 +50,7 @@ server.listen(0, '127.0.0.1', async () => {
     else if (what === 'down') await page.keyboard.down(a)
     else if (what === 'up') await page.keyboard.up(a)
     else if (what === 'wait') await wait(+a)
+    else if (what === 'sound') console.log('sound: ' + await page.evaluate(() => (window.ears || []).map(e => { const d = new Float32Array(e.fftSize); e.getFloatTimeDomainData(d); return e.context.state + ' peak ' + d.reduce((m, v) => Math.max(m, Math.abs(v)), 0).toFixed(3) }).join(', ') || 'nothing is connected'))
     else if (what === 'go') await open(a)
     else if (what === 'size') { const [width, height] = a.split('x').map(Number); await page.setViewportSize({ width, height }) }
     else if (what === 'shot') { await page.screenshot({ path: path.join(pics, a + '.png') }); console.log('picture ' + a) }

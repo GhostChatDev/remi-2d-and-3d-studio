@@ -43,6 +43,7 @@ func show_rows(a_title: String, a_rows: Array[Dictionary], keep_place: bool = fa
 	at = clampi(at, 0, maxi(rows.size() - 1, 0))
 	open = true
 	visible = true
+	TchPad.use("menu")                    # the lines can be touched themselves
 	mouse_filter = MOUSE_FILTER_PASS
 	queue_redraw()
 
@@ -50,6 +51,7 @@ func show_rows(a_title: String, a_rows: Array[Dictionary], keep_place: bool = fa
 func close() -> void:
 	open = false
 	visible = false
+	TchPad.use("play")
 
 
 func id_at() -> String:

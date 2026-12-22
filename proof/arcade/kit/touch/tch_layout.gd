@@ -6,7 +6,7 @@ extends RefCounted
 
 const AXIS: int = 100                    # numbers from here on are axes (triggers), not buttons
 const CODES: Dictionary = {"A": JOY_BUTTON_A, "B": JOY_BUTTON_B, "X": JOY_BUTTON_X, "Y": JOY_BUTTON_Y, "LB": JOY_BUTTON_LEFT_SHOULDER, "RB": JOY_BUTTON_RIGHT_SHOULDER,
-	"LT": AXIS + JOY_AXIS_TRIGGER_LEFT, "RT": AXIS + JOY_AXIS_TRIGGER_RIGHT, "L3": JOY_BUTTON_LEFT_STICK, "R3": JOY_BUTTON_RIGHT_STICK, "UP": JOY_BUTTON_DPAD_UP, "BACK": JOY_BUTTON_BACK, "START": JOY_BUTTON_START}
+	"LT": AXIS + JOY_AXIS_TRIGGER_LEFT, "RT": AXIS + JOY_AXIS_TRIGGER_RIGHT, "L3": JOY_BUTTON_LEFT_STICK, "R3": JOY_BUTTON_RIGHT_STICK, "UP": JOY_BUTTON_DPAD_UP, "DOWN": JOY_BUTTON_DPAD_DOWN, "BACK": JOY_BUTTON_BACK, "START": JOY_BUTTON_START}
 const SHAPES: Dictionary = {
 	"diamond": {"A": Vector2(0, 1.5), "B": Vector2(1.5, 0), "X": Vector2(-1.5, 0), "Y": Vector2(0, -1.5)},
 	"square": {"X": Vector2(-1.1, -1.1), "Y": Vector2(1.1, -1.1), "A": Vector2(-1.1, 1.1), "B": Vector2(1.1, 1.1)}}
@@ -37,8 +37,8 @@ static func problems(layout: Dictionary) -> Array[String]:
 		if (b[1] as String).length() > 8:
 			out.append("\"%s\" is too long for a button" % b[1])
 		ring += int(not SHAPES.diamond.has(b[0]) and not b[0] in ["START", "BACK"])
-	if "UP" in seen and layout.get("move", "cross") != "stick":
-		out.append("UP is the cross itself; as a button it needs \"move\": \"stick\"")
+	if ("UP" in seen or "DOWN" in seen) and layout.get("move", "cross") in ["cross", "cross4"]:
+		out.append("UP and DOWN are the cross itself; as buttons they need \"move\": \"stick\" or \"\"")
 	if ring > RING.size():
 		out.append("at most %d extra buttons" % RING.size())
 	return out

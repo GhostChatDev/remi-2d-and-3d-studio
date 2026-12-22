@@ -25,7 +25,7 @@ func run() -> void:
 	var below := Below.new()
 	root.add_child(below)
 	TchPad.fingers = false
-	TchPad.begin({"play": PLAY, "roam": ROAM})
+	TchPad.begin({"play": PLAY, "roam": ROAM, "menu": {"tap": true, "move": "cross", "buttons": [["A", "YES"]]}})
 	pad = TchPad._one
 	await frames(2)
 	check(not pad.visible and not TchPad.on(), "without a touch there is nothing to see")
@@ -96,6 +96,20 @@ func run() -> void:
 	touch(0, free, false)
 	await frames(2)
 	check(below.clicks == 1, "with no pad a touch is a click, for menus")
+	TchPad.use("menu")
+	await frames(2)
+	below.clicks = 0
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	InputMap.add_action("t_click")
+	InputMap.action_add_event("t_click", click)
+	touch(0, free, true)
+	await frames(2)
+	check(Input.is_action_pressed("t_click") and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and below.clicks == 1, "a tap in a menu is a click for games that read the mouse as an action (%d, %s, %s)" % [below.clicks, Input.is_action_pressed("t_click"), Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)])
+	check(root.get_mouse_position().distance_to(free) < 2.0, "at the place of the finger: %s" % root.get_mouse_position())
+	touch(0, free, false)
+	await frames(2)
+	check(not Input.is_action_pressed("t_click"), "and ends with it")
 	TchPad.use("play")
 	var k := InputEventKey.new()
 	k.physical_keycode = KEY_W

@@ -151,7 +151,7 @@ func _mouse_of_finger(event: InputEventMouse) -> void:
 	elif layout.get("tap", false):         # games that read the mouse as an action do not know the made-up mouse: tell them again
 		get_viewport().set_input_as_handled()
 		var real := event.xformed_by(get_viewport().get_final_transform())
-		real.device = 0
+		real.device = InputEventMouseButton.new().device          # what a real mouse has
 		Input.parse_input_event(real)
 	if event is InputEventMouseButton and not event.pressed:
 		_mouse_mine = false
@@ -308,7 +308,7 @@ func _draw_face() -> void:
 				_face.draw_rect(Rect2(b.at + Vector2(x, -0.36) * r, Vector2(0.18, 0.72) * r), Color(INK, 0.85))
 			continue
 		var word: String = b.word if b.word != "" else b.name
-		_write(word, b.at + Vector2(0, 0.02 * r), minf(r * 0.62, r * 3.2 / maxf(word.length(), 3.0)), 0.95)
+		_write(word, b.at + Vector2(0, 0.02 * r), r * 0.62, 0.95, r * 1.6)
 		if b.word != "":
 			_write(b.name, b.at + Vector2(0, 0.58 * r), r * 0.32, 0.6)
 	var view := _face.size
@@ -329,8 +329,8 @@ func _draw_pad() -> void:
 	_face.draw_circle(_middle + _thumb * r * 0.45, r * 0.34, Color(INK, 0.55 if _thumb != Vector2.ZERO else 0.22), true, -1.0, true)
 
 
-func _write(text: String, middle: Vector2, tall: float, alpha: float) -> void:
-	var px := maxi(int(tall), 6)
+func _write(text: String, middle: Vector2, tall: float, alpha: float, most: float = INF) -> void:
+	var px := maxi(int(tall * minf(1.0, most / _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(int(tall), 6)).x)), 6)
 	var wide := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var at := middle + Vector2(-wide * 0.5, px * 0.36)
 	_face.draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(int(px * 0.22), 2), Color(0.05, 0.03, 0.1, alpha * 0.7))
