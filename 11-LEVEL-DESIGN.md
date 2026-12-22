@@ -6,6 +6,9 @@ Numbers assume 60 fps and 16 px tiles (pixel) or 64 px tiles (HD), like 02 and 0
 
 ---
 
+
+> **Try it:** `proof/ember-post` holds a whole level as six lines of text (`scripts/level.gd`), a checker for mistakes in it, and a bot that plays it. The bot found three unfair thorns: on a step, on a narrow ledge before a hole, and at a landing spot. **Never put a danger where the player must land.**
+
 ## 1. Teaching without words: introduce, test, twist, master
 
 Every new idea (a hazard, an enemy, a verb) gets 4 beats. Players learn by doing, not by reading.

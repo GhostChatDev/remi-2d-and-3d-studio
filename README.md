@@ -13,6 +13,15 @@ A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost C
 | <img src="design/proof/relay-yard-01-title.png" width="400" alt="Relay Yard, the title screen at evening"> | <img src="design/proof/relay-yard-02-gate-at-night.png" width="400" alt="Relay Yard, the gate lamp at night"> |
 | <img src="design/proof/relay-yard-03-ending-sent.png" width="400" alt="Relay Yard, the light was sent to the boat"> | <img src="design/proof/relay-yard-04-ending-kept.png" width="400" alt="Relay Yard, the light was kept in the yard"> |
 
+## Play the 2D proof game
+
+[proof/ember-post](proof/ember-post) is one level of a side-view platformer in the silhouette style: a fox carries five embers to the last lamp while evening turns to night. Everything is drawn with shapes. The whole level is six lines of text in `scripts/level.gd`. A test bot finishes it with real button presses in about 30 seconds.
+
+| | |
+|---|---|
+| <img src="design/proof/ember-post-01-title.png" width="400" alt="Ember Post, the title at evening"> | <img src="design/proof/ember-post-02-jump.png" width="400" alt="Ember Post, the fox jumps with two embers"> |
+| <img src="design/proof/ember-post-03-sweeper.png" width="400" alt="Ember Post, a sweeper with a red light"> | <img src="design/proof/ember-post-04-last-lamp.png" width="400" alt="Ember Post, the last lamp is lit at night"> |
+
 ## What is inside
 
 | File | What it is for |
