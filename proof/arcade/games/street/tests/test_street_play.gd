@@ -17,6 +17,7 @@ func run() -> void:
 	g.save.data.level = 1
 	g.number = 40
 	check(g.top() is StrTitle, "it starts with the title")
+	await _newcomer(g)
 	var bot := Bot.new(g, 5)
 	var seen := {}
 	var most := 0
@@ -55,6 +56,50 @@ func run() -> void:
 	check(gone[0], "back on the title leaves the game")
 	main.queue_free()
 	await frames(2)
+
+
+func _fits(line: String) -> bool:
+	return line != "" and SprFont.measure(line).x <= 460
+
+
+func _rows(g: StrGame) -> Array:
+	return (g.top() as StrMenu).list.rows.map(func(r: Dictionary) -> String: return r.text)
+
+
+## Someone new presses OK twice and is in the first lesson. Later the arcade is chosen; in the end the row is gone.
+func _newcomer(g: StrGame) -> void:
+	await tap("str_ok")
+	await frames(3)
+	var m := g.top() as StrMenu
+	check(_rows(g)[0] == "FIRST LESSONS" and m.list.at == 0 and "VERSUS: ONLINE" in _rows(g), "a new player finds the lessons first and chosen: %s" % [_rows(g)])
+	for i in m.list.rows.size():
+		check(_fits(m.note.call(i)), "%s has a line of help" % m.list.rows[i].text)
+	await tap("str_ok")
+	await frames(3)
+	check(g.top() is StrFight and (g.top() as StrFight).mode == "lesson", "one more OK and the first lesson runs")
+	check(not g.save.data.fought, "a lesson is not a fight")
+	g.save.learned("lessons", 0)
+	g.pop()
+	check(_rows(g)[0] == "LESSONS  (1 OF 11)" and (g.top() as StrMenu).note.call(0) != "", "back in the menu it counts: %s" % _rows(g)[0])
+	g.save.data.learned = {}
+	g.save.data.fought = true
+	g.pop()
+	g.push(StrMenu.main())
+	check(_rows(g)[0] == "FIRST LESSONS" and _rows(g)[g.top().list.at] == "ARCADE", "who has fought before starts at the arcade")
+	g.save.data.learned = {"lessons": range(11)}
+	g.pop()
+	g.push(StrMenu.main())
+	check(_rows(g)[0] == "ARCADE", "after all eleven the row is gone")
+	StrOnline.possible = false                       # as in a web page
+	g.pop()
+	g.push(StrMenu.main())
+	check(not "VERSUS: ONLINE" in _rows(g) and "computer" in g.top().note.call(1) and _fits(g.top().note.call(1)), "a web page offers no online play and says what does: %s" % g.top().note.call(1))
+	StrOnline.host(g)
+	check(g.top().title == "NOT IN A WEB PAGE" and _fits(g.top().note.call(0)) and not g.pages.any(func(p: StrPage) -> bool: return p is StrLobby), "and no way round it gives a wrong reason")
+	StrOnline.possible = true
+	g.save.data.learned = {}
+	g.show_only(StrTitle.new())
+	await frames(3)
 
 
 func _defeat(g: StrGame) -> void:

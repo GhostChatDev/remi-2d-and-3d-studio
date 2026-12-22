@@ -22,6 +22,9 @@ static func make(with_plan: Dictionary, for_mode: String) -> StrFight:
 
 func open() -> void:
 	_begin()
+	if mode not in ["lesson", "demo"] and not game.save.data.fought:
+		game.save.data.fought = true              # no longer new: the menu starts with the arcade
+		game.save.write()
 
 
 ## Eleven tasks with Suna; goes on where the last evening ended.

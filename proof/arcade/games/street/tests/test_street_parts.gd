@@ -161,15 +161,12 @@ func _words() -> void:
 	for page: Array in StrHelp.PAGES:
 		for row: Array in page[1]:
 			told.append(row[1])
-	var main := StrMenu.main()
-	for i in 7:
-		told.append(main.note.call(i))
+	told.append_array(StrMenu.MAIN_NOTES.values())
 	for task in StrLessons.tasks():
 		told.append(task.text)
 	for id in StrRoster.IDS:
 		for trial: Dictionary in StrTrials.of(id):
 			told.append(trial.tip)
-	main.free()
 	var loud := RegEx.create_from_string("[A-Z]{2,}[ ,.!?']+[A-Z]{2,}")
 	var wrong := told.filter(func(t: String) -> bool: return loud.search(t) != null or not t.right(1) in [".", "!", "?", '"'])
 	check(told.size() > 80 and wrong.is_empty(), "%d sentences in normal writing %s" % [told.size(), wrong])

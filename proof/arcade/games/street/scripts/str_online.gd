@@ -3,6 +3,8 @@ extends RefCounted
 ## The pages round a match over a line: host or join, what the line does during a fight, what comes after it.
 ## A second window on one machine:  godot --path proof/arcade res://games/street/main.tscn -- join=127.0.0.1 name=ANN
 
+static var possible: bool = not OS.has_feature("web")      # a web page may not open a direct line (UDP)
+
 
 static func menu() -> StrMenu:
 	var m := StrMenu.make("ONLINE", func(me: StrMenu) -> Array[Dictionary]:
@@ -27,10 +29,13 @@ static func _ask_name(g: StrGame, _me: StrMenu) -> void:
 
 
 static func host(g: StrGame, port: int = NetEnet.PORT) -> void:
-	_start(g, NetEnet.host(port), true)
+	if not _refused(g):
+		_start(g, NetEnet.host(port), true)
 
 
 static func join(g: StrGame, address: String) -> void:
+	if _refused(g):
+		return
 	var to := NetEnet.parse(address)
 	if to.is_empty():
 		g.push(notice("THIS IS NO ADDRESS", "Write it such as 192.168.1.20", g.pop))
@@ -38,6 +43,12 @@ static func join(g: StrGame, address: String) -> void:
 	g.save.data.address = address
 	g.keep()
 	_start(g, NetEnet.join(to[0], to[1]), false)
+
+
+static func _refused(g: StrGame) -> bool:
+	if not possible:
+		g.push(notice("NOT IN A WEB PAGE", "A web page cannot call another machine. The computer version can.", g.pop))
+	return not possible
 
 
 static func _start(g: StrGame, line: NetEnet, as_host: bool) -> void:

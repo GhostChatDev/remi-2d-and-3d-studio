@@ -40,7 +40,8 @@ func _key(code: Key, letter: String = "") -> void:
 func _pages(g: StrGame) -> void:
 	await tap("str_ok")
 	await frames(3)
-	for i in 3:
+	var rows := (g.top() as StrMenu).list.rows.map(func(r: Dictionary) -> String: return r.text)
+	for i in rows.find("VERSUS: ONLINE"):
 		await tap("str_p1_down")
 		await frames(2)
 	await tap("str_ok")
