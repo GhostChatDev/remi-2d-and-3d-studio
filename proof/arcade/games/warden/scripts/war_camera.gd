@@ -6,7 +6,7 @@ extends Node3D
 const HIGH: float = 1.55             ## metres over the feet
 const LONG: float = 4.6              ## arm in the open
 const LONG_LOCK: float = 5.2
-const SIDE_LOCK: float = 1.0        ## with a lock she stands a little to the left, so that she does not hide the foe
+const SIDE_LOCK: float = 0.7        ## with a lock she stands a little to the left, so that she does not hide the foe
 const BALL: float = 0.22             ## radius of the ball on the arm; bigger than the near plane's corner
 const PITCH_LOW: float = -62.0
 const PITCH_HIGH: float = 35.0
@@ -23,7 +23,7 @@ var calm: bool = false               ## less motion: no shake, no kick of the vi
 var trauma: float = 0.0
 var far: float = LONG                ## the arm as shown
 var aim_at := Vector3.ZERO
-var talk_with: Node3D                ## during a talk the camera stands beside the two
+var talk_with := Vector3.INF         ## during a talk the camera stands beside the two
 var _mouse := Vector2.ZERO
 var _still: int = 0                  ## steps without a hand on the camera
 var _t: int = 0
@@ -62,12 +62,15 @@ func jump_to(hero: WarHero) -> void:
 	yaw = hero.yaw
 	pitch = deg_to_rad(-14.0)
 	aim_at = hero.global_position + Vector3(0, HIGH, 0)
-	far = 0.5
+	far = LONG_LOCK
 	step(hero, Vector2.ZERO)
 
 
 func step(hero: WarHero, stick: Vector2) -> void:
 	_t += 1
+	if talk_with != Vector3.INF:
+		_beside(hero)
+		return
 	var hand := Vector2(-_mouse.x, -_mouse.y) * MOUSE * sense
 	_mouse = Vector2.ZERO
 	hand -= Vector2(stick.x * absf(stick.x), stick.y * absf(stick.y) * 0.7) * deg_to_rad(STICK_DEG) * sense * (0.6 if calm else 1.0)
@@ -122,6 +125,37 @@ func _measure(want: float) -> void:
 	far = free if free < far else lerpf(far, free, 0.10)
 
 
+## Two people in the picture: from the side with more room, a little towards the face of the other one.
+func _beside(hero: WarHero) -> void:
+	_mouse = Vector2.ZERO
+	var a: Vector3 = hero.global_position + Vector3(0, 1.35, 0)
+	var way: Vector3 = (talk_with - a) * Vector3(1, 0, 1)
+	var mid: Vector3 = a.lerp(Vector3(talk_with.x, a.y, talk_with.z), 0.55)
+	if way.length() > 5.0:                  # far apart: over her shoulder
+		var over: Vector3 = a + Vector3(0, 0.45, 0) - way.normalized() * 2.7 - way.normalized().cross(Vector3.UP) * 1.0
+		eye.global_transform = Transform3D(Basis.IDENTITY, over).looking_at(talk_with + Vector3(0, 0.1, 0))
+		eye.fov = 42.0
+		yaw = WarActor.yaw_to(way)
+		return
+	var best := Vector3.ZERO
+	var most: float = -1.0
+	for side: float in [1.0, -1.0]:
+		var out: Vector3 = (way.normalized().cross(Vector3.UP) * side - way.normalized() * 0.62 + Vector3(0, 0.16, 0)).normalized()
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = arm.shape
+		q.transform = Transform3D(Basis.IDENTITY, mid)
+		q.motion = out * (2.4 + way.length() * 0.45)
+		q.collision_mask = WarWorld.LAYER
+		var free: float = get_world_3d().direct_space_state.cast_motion(q)[0]
+		if free > most + 0.05:
+			most = free
+			best = mid + q.motion * free
+	eye.global_transform = Transform3D(Basis.IDENTITY, best).looking_at(mid - Vector3(0, 0.12, 0))
+	eye.fov = 50.0
+	yaw = WarActor.yaw_to(way)
+	pitch = deg_to_rad(-12.0)
+
+
 func _free_side(way: Vector3) -> float:
 	if _side < 0.02:
 		return 0.0
@@ -135,7 +169,8 @@ func _free_side(way: Vector3) -> float:
 
 func _follow_lock(hero: WarHero, hand: Vector2) -> void:
 	var to: Vector3 = hero.lock.global_position + Vector3(0, 0.9 * hero.lock.size, 0) - (hero.global_position + Vector3(0, HIGH, 0))
-	var goal: float = WarActor.yaw_to(to)
+	# a little round her, so that a near foe stands beside her in the picture and not behind her
+	var goal: float = WarActor.yaw_to(to) + deg_to_rad(15.0) * clampf(4.5 / maxf(Vector2(to.x, to.z).length(), 1.0), 0.0, 1.0)
 	yaw = wrapf(yaw + wrapf(goal - yaw, -PI, PI) * 0.14, -PI, PI)
 	var up: float = hero.lock.global_position.y - hero.global_position.y
 	var wish: float = clampf(atan2(up, maxf(Vector2(to.x, to.z).length(), 4.0)) - deg_to_rad(13.0), deg_to_rad(-38.0), deg_to_rad(20.0))

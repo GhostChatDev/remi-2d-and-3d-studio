@@ -10,13 +10,13 @@ const MOODS: Dictionary = {
 		"ambient": Color("93a5c4"), "ambient_power": 0.72, "fog": Color("cbb9ab"), "fog_thick": 0.0085, "wind": 0.18, "wet": 0.0,
 		"air": Color(1.0, 0.95, 0.8, 0.55), "air_amount": 0.5, "rain": 0.0, "lamp": 0.0, "glow": 0.5},
 	"cave": {"top": Color("0b1420"), "low": Color("0d1c2a"), "cloud": Color("0b1420"), "clouds": 0.0, "sun": Color("9fc4ff"), "sun_power": 0.0, "sun_size": 0.0,
-		"ambient": Color("5d7fa0"), "ambient_power": 0.62, "fog": Color("123444"), "fog_thick": 0.024, "wind": 0.0, "wet": 0.25,
+		"ambient": Color("6c8aa6"), "ambient_power": 0.78, "fog": Color("123444"), "fog_thick": 0.024, "wind": 0.0, "wet": 0.25,
 		"air": Color(0.45, 1.0, 0.85, 0.9), "air_amount": 1.0, "rain": 0.0, "lamp": 1.0, "glow": 1.0},
 	"crown": {"top": Color("232c3f"), "low": Color("66748a"), "cloud": Color("3a4458"), "clouds": 0.95, "sun": Color("b4caf5"), "sun_power": 0.95, "sun_size": 0.0,
-		"ambient": Color("7284a6"), "ambient_power": 0.66, "fog": Color("55637a"), "fog_thick": 0.013, "wind": 0.95, "wet": 0.75,
+		"ambient": Color("8590a6"), "ambient_power": 0.70, "fog": Color("55637a"), "fog_thick": 0.013, "wind": 0.95, "wet": 0.75,
 		"air": Color(0.8, 0.9, 1.0, 0.3), "air_amount": 0.0, "rain": 1.0, "lamp": 0.55, "glow": 0.6},
-	"dawn": {"top": Color("6fa0d0"), "low": Color("ffc987"), "cloud": Color("ffdcc0"), "clouds": 0.5, "sun": Color("ffc879"), "sun_power": 2.1, "sun_size": 1.4,
-		"ambient": Color("a9a6c8"), "ambient_power": 0.7, "fog": Color("f5c99a"), "fog_thick": 0.004, "wind": 0.25, "wet": 0.3,
+	"dawn": {"top": Color("4f7fbe"), "low": Color("ffb377"), "cloud": Color("ffdcc0"), "clouds": 0.5, "sun": Color("ffc879"), "sun_power": 2.1, "sun_size": 1.4,
+		"ambient": Color("a9a6c8"), "ambient_power": 0.7, "fog": Color("e8b795"), "fog_thick": 0.0022, "wind": 0.25, "wet": 0.3,
 		"air": Color(1.0, 0.85, 0.55, 0.8), "air_amount": 0.8, "rain": 0.0, "lamp": 0.0, "glow": 0.8},
 }
 const SUN_WAY: Dictionary = {"shore": Vector3(0.75, 0.42, 0.62), "cave": Vector3(0.3, 1.0, 0.2), "crown": Vector3(-0.45, 0.85, 0.5), "dawn": Vector3(0.8, 0.30, -0.35)}
@@ -63,13 +63,14 @@ func _ready() -> void:
 	sun.directional_shadow_max_distance = 60.0
 	sun.directional_shadow_split_1 = 0.22
 	sun.shadow_bias = 0.05
-	sun.shadow_normal_bias = 2.4
+	sun.shadow_normal_bias = 3.4
 	add_child(sun)
 	var ball := SphereMesh.new()
 	ball.radius = 180.0
 	ball.height = 360.0
 	ball.radial_segments = 24
 	ball.rings = 12
+	_sky.render_priority = -100      # else it is drawn over every glowing thing further away than its own middle
 	_sky.shader = preload("res://games/warden/shaders/war_sky.gdshader")
 	_dome.mesh = ball
 	_dome.material_override = _sky

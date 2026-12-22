@@ -66,7 +66,8 @@ static func make(a_kind: String, a_data: Dictionary, look: Dictionary) -> WarFoe
 
 
 func _exit_tree() -> void:
-	game.give_back(self)
+	if game != null:
+		game.give_back(self)
 
 
 func put(at: Vector3, a_yaw: float) -> void:

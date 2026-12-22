@@ -3,9 +3,9 @@ extends RefCounted
 ## What stands on the island: walls, towers, trees, glowing plants. Only things that never move; the rest is in war_spots.gd.
 
 const STONE := Color(0.66, 0.62, 0.56, 0.8)
-const STONE_COLD := Color(0.50, 0.52, 0.60, 0.7)
+const STONE_COLD := Color(0.58, 0.57, 0.58, 0.7)
 const STONE_DARK := Color(0.60, 0.60, 0.65, 0.3)
-const FLAG := Color(0.47, 0.49, 0.57, 0.15)
+const FLAG := Color(0.56, 0.54, 0.54, 0.15)
 const WOOD := Color(0.42, 0.29, 0.20, 0.2)
 const BARK := Color(0.33, 0.25, 0.22, 0.2)
 const NEEDLES := Color(0.22, 0.36, 0.30, 0.3)
@@ -262,6 +262,11 @@ func _crown() -> void:
 	b.block(Vector3(0, 31.6, -135.0), Vector3(6.0, 1.4, 2.0), STONE_DARK)
 
 
+## Fire bowls on the wall round the arena: warm light against the cold storm.
+static func bowls() -> Array:
+	return [40.0, 140.0, 215.0, 325.0].map(func(deg: float) -> Vector3: return WarIsle.ARENA + Vector3(cos(deg_to_rad(deg)) * 16.2, 2.5, sin(deg_to_rad(deg)) * 16.2))
+
+
 func _beacon() -> void:
 	b.stairs(Vector3(0, 25.0, -136.6), Vector3(0, 30.08, -143.8), 5.0, STONE_DARK.lightened(0.1))
 	var c: Vector3 = WarIsle.ARENA
@@ -275,6 +280,13 @@ func _beacon() -> void:
 		b.block(c + p + Vector3(0, -0.4, 0), Vector3(1.3, b.rng.randf_range(1.6, 2.2), 5.4), STONE_DARK, -rad_to_deg(a))
 		if i % 2 == 0:
 			b.turned(c + p * 1.05, [[0, 0.9], [0.5, 0.9], [0.52, 0.62], [b.rng.randf_range(3.0, 8.0), 0.55]], 8, STONE_COLD)
+	for at: Vector3 in bowls():
+		b.turned(at - Vector3(0, 0.6, 0), [[0, 0.3], [0.3, 0.2], [0.6, 0.62], [0.72, 0.66]], 9, RUST, false)
+		b.glow = 2.4
+		for i in 5:
+			var a: float = TAU * i / 5.0
+			b.turned(at + Vector3(cos(a) * 0.24, 0.05, sin(a) * 0.24), [[0, 0.2], [0.4, 0.15], [0.8 + 0.3 * (i % 2), 0.0]], 5, Color(1.0, 0.50 + 0.08 * (i % 3), 0.14, 0.0), false, Vector3(cos(a), 0, sin(a)) * -0.12)
+		b.glow = 0.0
 	# the tower of the light
 	b.lines = 1.0
 	b.turned(c + Vector3(0, -1.0, -20.5), [[0, 3.8], [9.0, 2.9], [9.1, 3.6], [9.9, 3.6]], 12, STONE_COLD)
