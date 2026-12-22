@@ -68,6 +68,7 @@ func go_to(which: int) -> void:
 
 func _place_back() -> void:
 	fight.jump_to(_start)
+	fight.said.emit({"id": "new_round", "who": 0})   # the words of the last try go
 	@warning_ignore("integer_division")
 	var half: int = step().get("gap", 1400) / 2
 	fight.sim.fighters[0].x = -half

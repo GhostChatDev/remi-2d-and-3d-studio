@@ -35,6 +35,10 @@ func _init() -> void:
 
 func watch(f: ArnFight) -> void:
 	fight = f
+	_combo = [{}, {}]                                  # nothing of the fight before
+	_words = [{}, {}]
+	_shout_t = 999
+	_late = 0
 	f.said.connect(_hear)
 
 
