@@ -1,6 +1,21 @@
 extends SceneTree
-## One of three real programs of test_nh_net.gd: carries, or comes late and only looks and talks, and writes down what it saw.
+## One of three real programs of test_nh_net.gd: carries, or comes late, walks along talking and then stays behind, and writes
+## down what it saw.
 ##   godot --headless -s games/net_duel/tests/nh_peer.gd -- host|carry|late <port> <file>
+
+
+## Walks behind the load until he has been near it for four seconds, however late he came in; then he stands still and is left behind.
+class Talker extends NhBot:
+	var near_steps: int = 0
+
+	func think(w: NhWalker, _others: Array[int], _clock: int, _bolt: Vector3 = Vector3.INF) -> void:
+		var to := point(maxf(along(w.coil.global_position) - 3.5, 0.0)) - w.global_position
+		w.move = Vector2.ZERO
+		w.runs = to.length() > 4.0
+		if w.global_position.distance_to(w.coil.global_position) < 7.0:
+			near_steps += 1
+		if near_steps < 240 and to.length() > 0.4:
+			w.move = Vector2(to.x, to.z).limit_length(1.0)
 
 
 func _initialize() -> void:
@@ -29,9 +44,10 @@ func go() -> void:
 		tone.loop_end = data.size()
 		game.talk.voice.start(tone)
 		NdSave.talk_open = true
+		game.own_brain = Talker.new()
 	else:
 		game.own_brain = NhBot.new()
-	var out := {"first": {}, "track": {}, "near": 0, "far": 0, "worst_fix": 0.0, "fix": 0.0, "end": {}, "after": [], "best": false}
+	var out := {"first": {}, "track": {}, "near": 0, "far": 0, "far_steps": 0, "worst_fix": 0.0, "fix": 0.0, "end": {}, "after": [], "best": false}
 	var began := Time.get_ticks_msec()
 	var after: int = 0
 	var got: int = 0
@@ -56,6 +72,7 @@ func go() -> void:
 					out.near += w.speaker.got - got
 				elif far > NetSpeaker.NEAR_M + 1.0:
 					out.far += w.speaker.got - got
+					out.far_steps += 1
 				got = w.speaker.got
 		if game.phase != NhGame.Phase.WORK:
 			after += 1

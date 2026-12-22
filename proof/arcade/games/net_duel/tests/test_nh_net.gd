@@ -45,7 +45,7 @@ func run() -> void:
 		check(s.end.get("phase", -1) == NhGame.Phase.WON and s.end.care == host.end.care and s.end.mark == host.end.mark and s.end.clock == host.end.clock, "the same end: %s" % [s.end])
 		check(_same_people(s.end.get("people", []), host.end.get("people", [])), "the same people at the same places")
 	check(host.near > 40 and carry.near > 40, "his voice is heard near him (%d and %d packets)" % [host.near, carry.near])
-	check(host.far == 0 and carry.far == 0, "and not from afar (%d and %d)" % [host.far, carry.far])
+	check(host.far == 0 and carry.far == 0 and host.far_steps > 60 and carry.far_steps > 60, "and not from afar (%d and %d in %d and %d steps)" % [host.far, carry.far, host.far_steps, carry.far_steps])
 	check(host.after.size() == 2 and late.after.size() == 2, "who leaves is gone for all")
 	check(late.trouble.contains("gone"), "when the host leaves it is said: %s" % late.trouble)
 	# the average, not the worst: when this machine is busy one program may stand still for a moment, and then a jump is right
