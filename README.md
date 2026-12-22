@@ -32,6 +32,8 @@ A handbook that turns Ghost Code into a small 2D game studio: one Ghost Code pro
 | [21-3D-MOVEMENT-AND-CAMERA.md](21-3D-MOVEMENT-AND-CAMERA.md) | 3D space only: input, gravity, a 1.2 m jump, slopes, camera limits, sensitivity, reduced motion |
 | [22-STORY-BIBLE-AND-QUESTS.md](22-STORY-BIBLE-AND-QUESTS.md) | 2D and 3D: theme, character arcs, villains, quests, side stories, and one full story bible filled in |
 | [23-DIALOGUE-AND-CUTSCENES.md](23-DIALOGUE-AND-CUTSCENES.md) | 2D and 3D: writing lines, choices that matter, the working dialogue system, 3D cutscene cameras, voice, translation |
+| [24-ART-DIRECTION.md](24-ART-DIRECTION.md) | 2D and 3D: five decisions, squint tests, colour script, key picture, the 3D style lock |
+| [25-3D-ART-STYLES.md](25-3D-ART-STYLES.md) | 12 3D art styles, each a real Godot screenshot of the same scene |
 
 ## The 33 genres
 
@@ -68,6 +70,17 @@ Styles 1 to 20 and 22 to 24 show the same scene (a wanderer with a lantern, a fo
 | <a href="design/styles/22-3d-to-pixel.png"><img src="design/styles/22-3d-to-pixel.png" width="260" alt="3D-to-pixel"></a><br><b>22. 3D-to-pixel</b> | <a href="design/styles/23-painted-hd-action.png"><img src="design/styles/23-painted-hd-action.png" width="260" alt="Painted HD action"></a><br><b>23. Painted HD action</b> | <a href="design/styles/24-steampunk-cartoon-hd.png"><img src="design/styles/24-steampunk-cartoon-hd.png" width="260" alt="Steampunk cartoon HD"></a><br><b>24. Steampunk cartoon HD</b> |
 | <a href="design/styles/25-hi-bit-top-down-pixel.png"><img src="design/styles/25-hi-bit-top-down-pixel.png" width="260" alt="Hi-bit top-down pixel"></a><br><b>25. Hi-bit top-down pixel</b> | <a href="design/styles/26-cozy-chunky-pixel.png"><img src="design/styles/26-cozy-chunky-pixel.png" width="260" alt="Cozy chunky pixel"></a><br><b>26. Cozy chunky pixel</b> | <a href="design/styles/27-stylized-3d-top-down.png"><img src="design/styles/27-stylized-3d-top-down.png" width="260" alt="Stylized 3D, top-down"></a><br><b>27. Stylized 3D, top-down</b> |
 | <a href="design/styles/28-isometric-pixel-diorama.png"><img src="design/styles/28-isometric-pixel-diorama.png" width="260" alt="Isometric pixel diorama"></a><br><b>28. Isometric pixel diorama</b> |  |  |
+
+## The 12 3D art styles (25)
+
+Real screenshots from Godot: the same wanderer, fox and tower, built from code in [proof/relay-yard](proof/relay-yard).
+
+|   |   |   |
+|---|---|---|
+| <a href="design/styles-3d/01-low-poly-flat.png"><img src="design/styles-3d/01-low-poly-flat.png" width="260" alt="Low-poly flat"></a><br><b>1. Low-poly flat</b> | <a href="design/styles-3d/02-cel-cartoon.png"><img src="design/styles-3d/02-cel-cartoon.png" width="260" alt="Cel cartoon"></a><br><b>2. Cel cartoon</b> | <a href="design/styles-3d/03-clay-stop-motion.png"><img src="design/styles-3d/03-clay-stop-motion.png" width="260" alt="Clay stop-motion"></a><br><b>3. Clay stop-motion</b> |
+| <a href="design/styles-3d/04-early-3d-console.png"><img src="design/styles-3d/04-early-3d-console.png" width="260" alt="Early 3D console"></a><br><b>4. Early 3D console</b> | <a href="design/styles-3d/05-toy-diorama.png"><img src="design/styles-3d/05-toy-diorama.png" width="260" alt="Toy diorama"></a><br><b>5. Toy diorama</b> | <a href="design/styles-3d/06-painted.png"><img src="design/styles-3d/06-painted.png" width="260" alt="Painted"></a><br><b>6. Painted</b> |
+| <a href="design/styles-3d/07-ink-wash.png"><img src="design/styles-3d/07-ink-wash.png" width="260" alt="Ink wash"></a><br><b>7. Ink wash</b> | <a href="design/styles-3d/08-neon-night.png"><img src="design/styles-3d/08-neon-night.png" width="260" alt="Neon night"></a><br><b>8. Neon night</b> | <a href="design/styles-3d/09-pixel-3d.png"><img src="design/styles-3d/09-pixel-3d.png" width="260" alt="Pixel 3D"></a><br><b>9. Pixel 3D</b> |
+| <a href="design/styles-3d/10-papercraft.png"><img src="design/styles-3d/10-papercraft.png" width="260" alt="Papercraft"></a><br><b>10. Papercraft</b> | <a href="design/styles-3d/11-storybook-adventure.png"><img src="design/styles-3d/11-storybook-adventure.png" width="260" alt="Storybook adventure"></a><br><b>11. Storybook adventure</b> | <a href="design/styles-3d/12-silhouette-fog.png"><img src="design/styles-3d/12-silhouette-fog.png" width="260" alt="Silhouette and fog"></a><br><b>12. Silhouette and fog</b> |
 
 ## The 6 game recipes (18)
 

@@ -32,6 +32,8 @@ This project turns Ghost Code into a small game studio. It is built for 2D games
 | 21 3D movement and camera | 3D space only: input, forward follows the view, gravity, a 1.2 m jump in 0.4 s, slopes, camera limits, sensitivity, reduced motion. Measured in proof/relay-yard. | Step 2 of a 3D space game |
 | 22 Story bible and quests | Every game with a story: theme, arcs, villains, quests, side stories, one full worked example. | Step 0 (story) and content batches (12) |
 | 23 Dialogue and cutscenes | Writing lines, choices, the tested dialogue system in proof/relay-yard, cutscene cameras, voice, translation. | Step 5 and 12, whenever people talk |
+| 24 Art direction | 2D and 3D: five decisions, squint tests, colour script, key picture, the 3D style lock. | Step 7, before any final art |
+| 25 3D art styles | 12 live 3D styles with real Godot screenshots and the settings to copy. | Step 7 of a game with live 3D models |
 
 ## Setup, once (about 10 minutes)
 1. In Ghost Code, make a new project. Name it "2D Game Studio" (or any name you like).
