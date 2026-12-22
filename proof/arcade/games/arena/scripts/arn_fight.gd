@@ -210,6 +210,7 @@ func _go_on(amount: float) -> void:
 func display() -> void:
 	var part: float = _part if pace < 1.0 else 1.0
 	fx.shades.clear()
+	camera.points.clear()
 	var moving: bool = sim.flash == 0 and not frozen
 	_grips(part)
 	for i in 2:
@@ -217,6 +218,7 @@ func display() -> void:
 		a.gathering = clampf(1.0 - sim.flash / float(FLASH), 0.02, 0.98) if sim.flash > 0 and _super_of() == i else 0.0
 		a.display(part, moving and sim.fighters[i].pause == 0)
 		fx.shades.append_array(a.shades())
+		camera.points.append_array(a.outline())
 		if moving:
 			var foot: Vector3 = a.footfall()
 			var state: int = sim.fighters[i].state

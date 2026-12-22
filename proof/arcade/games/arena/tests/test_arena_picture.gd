@@ -32,6 +32,8 @@ func run() -> void:
 	await _pause_and_sparks()
 	await _strength()
 	await _last_blow()
+	await _all_of_the_fallen()
+	await _aura()
 	await _close_call()
 	await _super()
 	await _limbs()
@@ -139,6 +141,59 @@ func _last_blow() -> void:
 		fight.tick(0, 0)
 		fight.display()
 	check(fight.pace == 1.0 and fight.sim.phase_id == FightSim.OVER and fight.camera.shot == ArnCamera.Shot.WIN, "then the winner is shown and it is over")
+
+
+## Slow and low, the shot of the last blow still has to show the whole of both, until the winner gets his own.
+func _all_of_the_fallen() -> void:
+	for row: Array in [["tove", "nima", "crane"], ["idris", "orso", "jab"], ["orso", "idris", "grapple_l"]]:
+		await begin(row[0], row[1], "foundry")
+		near_by()
+		if row[2] == "grapple_l":
+			fight.sim.fighters[0].x = -300
+			fight.sim.fighters[1].x = 300
+		fight.sim.fighters[1].hp = 1
+		var m: FightMove = fight.sim.fighters[0].data.get_move(row[2])
+		check(m != null, "%s has %s" % [row[0], row[2]])
+		FightAct.start(fight.sim, fight.sim.fighters[0], m.index, true)
+		var looks: int = 0
+		var out: Array[String] = []
+		var nearest: float = 9.0
+		var alone: int = 0
+		for i in 330:
+			fight.tick(0, 0)
+			fight.display()
+			if fight.camera.shot == ArnCamera.Shot.WIN:
+				nearest = minf(nearest, fight.camera.global_position.distance_to(fight.actors[0].body.joint("chest")))
+				alone += int(not fight.camera.sees(fight.actors[0].body.joint("chest")))
+			if fight.camera.shot != ArnCamera.Shot.LAST:
+				continue
+			looks += 1
+			if looks < 10:                             # it is still coming from the shot before
+				continue
+			for a in fight.actors:
+				for joint: String in ["head", "hips", "foot_l", "foot_r"]:
+					if not fight.camera.sees(a.body.joint(joint), 0.02):
+						out.append("%d %s %s" % [looks, fight.sim.fighters[a.who].state_name(), joint])
+		check(looks > 60 and out.is_empty(), "%s, last blow with %s: both from head to foot in %d looks %s" % [row[0], row[2], looks, str(out.slice(0, 6))])
+		check(nearest > 1.5 and nearest < 4.0 and alone == 0, "and then it goes round the winner, not through (%.2f m), and never loses him (%d)" % [nearest, alone])
+
+
+## The light of the lantern lies along the outline of the body, and only while it burns.
+func _aura() -> void:
+	await begin("tove", "idris")
+	var a: ArnActor = fight.actors[0]
+	check(a.body.material.next_pass == null, "no fire on the body without the lantern")
+	fight.sim.fighters[0].glow = 60
+	for i in 30:
+		fight.tick(0, 0)
+		fight.display()
+	var fire: ShaderMaterial = a.body.material.next_pass
+	check(fire != null and fire.get_shader_parameter("strength") > 0.9 and a._aura.visible, "a burning lantern puts fire along the outline")
+	check(fight.actors[1].body.material.next_pass == null, "of the one who lit it")
+	for i in 70:
+		fight.tick(0, 0)
+		fight.display()
+	check(a.body.material.next_pass == null, "and it goes out")
 
 
 func _close_call() -> void:

@@ -9,6 +9,8 @@ const FOV: float = 36.0
 const NEAREST: float = 3.55           ## metres from the middle of the fight
 const FARTHEST: float = 8.2
 const ROOM: float = 1.75              ## metres kept free beside both bodies, together
+const WIN_NEAR: float = 2.0           ## metres to the winner, also while it moves to its place
+const LAST_EDGE: float = 0.30         ## metres kept free around everybody in the shot of the last blow
 const TURN: float = 0.085             ## part of the missing angle made good in each step
 const BACK_OFF: float = 0.16          ## it makes room fast ...
 const COME_IN: float = 0.045          ## ... and comes nearer slowly
@@ -24,6 +26,10 @@ var trauma: float = 0.0
 var clock: float = 0.0
 var raised: float = 0.0               ## how high a body is held in a throw, metres: the rules know nothing of that
 
+var points: Array[Vector3] = []       ## heads, hands and feet of both, as last shown: the last blow must keep them all inside
+
+var _last_mid: float = 0.0            ## in the shot of the last blow: how far beside the middle it looks ...
+var _last_away: float = 0.0           ## ... and from how far
 var _floor: float = 0.0               ## never nearer than this: both bodies must fit
 var _hero := Vector3.ZERO             ## of a special shot
 var _face := Vector3.RIGHT
@@ -70,6 +76,9 @@ func cut(to: Shot, at := Vector3.ZERO, face := Vector3.RIGHT, side: float = 1.0,
 	_blend_steps = maxf(steps, 1.0)
 	_blend = 1.0 if steps <= 0.0 else 0.0
 	shot = to
+	if to == Shot.LAST:
+		_last_mid = 0.0
+		_last_away = 0.0
 	_hero = at
 	_face = face
 	_side = side
@@ -109,9 +118,12 @@ func update(sim: FightSim, amount: float) -> void:
 		Shot.LAST:                           # the last blow, seen from low down while time crawls
 			var around: float = angle + _side * (0.30 + 0.0045 * t)
 			var d: float = lerpf(3.4, 2.75, minf(1.0, t / 40.0))
-			look = middle + Vector3(0, clampf(high, 0.8, 1.35), 0)
-			eye = middle + Vector3(-sin(around), 0, cos(around)) * d + Vector3(0, 0.72, 0)
 			lens = 38.0
+			var level: float = clampf(high, 0.8, 1.35)
+			_hold_all(around, level, lens, d, amount)
+			var at: Vector3 = middle + Vector3(cos(around), 0, sin(around)) * _last_mid
+			look = at + Vector3(0, level, 0)
+			eye = at + Vector3(-sin(around), 0, cos(around)) * _last_away + Vector3(0, 0.72, 0)
 		Shot.WIN:
 			var side := _face.cross(Vector3.UP)
 			var turn: float = 0.55 - 0.0035 * t
@@ -138,6 +150,11 @@ func update(sim: FightSim, amount: float) -> void:
 		_blend = minf(1.0, _blend + amount / _blend_steps)
 		var k: float = 1.0 - pow(1.0 - _blend, 3.0)
 		want = _from.interpolate_with(want, k)
+		if shot == Shot.WIN:                           # on its way round the winner, not through him
+			var gap := Vector3(want.origin.x - _hero.x, 0, want.origin.z - _hero.z)
+			if gap.length() < WIN_NEAR:
+				want.origin += (gap.normalized() if gap.length() > 0.01 else _face) * (WIN_NEAR - gap.length())
+			want.basis = _from.basis.slerp(Basis.looking_at(look - want.origin, Vector3.UP), minf(1.0, k * 2.0))   # and never looks away from him
 		lens = lerpf(_from_fov, lens, k)
 	if trauma > 0.0:
 		var s: float = trauma * trauma
@@ -164,6 +181,28 @@ func _track(sim: FightSim, amount: float) -> void:
 	var pace: float = BACK_OFF if want > away else COME_IN
 	away += (want - away) * (1.0 - pow(1.0 - pace, amount))
 	high += (1.02 + up * 0.40 - high) * (1.0 - pow(1.0 - 0.14, amount))
+
+
+## For the shot of the last blow: beside the middle and far enough back that nobody falls out of the picture.
+func _hold_all(around: float, level: float, lens: float, nearest: float, amount: float) -> void:
+	var line := Vector3(cos(around), 0, sin(around))
+	var toward := Vector3(-sin(around), 0, cos(around))
+	var low: float = INF
+	var top: float = -INF
+	for p in points:
+		low = minf(low, (p - middle).dot(line))
+		top = maxf(top, (p - middle).dot(line))
+	var want_mid: float = 0.0 if points.is_empty() else (low + top) * 0.5
+	var half: float = tan(deg_to_rad(lens * 0.5))
+	var want: float = nearest
+	for p in points:
+		var wide: float = (absf((p - middle).dot(line) - want_mid) + LAST_EDGE) / (half * _aspect())
+		want = maxf(want, (p - middle).dot(toward) + maxf(wide, (absf(p.y - level) + LAST_EDGE) / half))
+	if _last_away == 0.0:
+		_last_mid = want_mid
+		_last_away = want
+	_last_mid += (want_mid - _last_mid) * (1.0 - pow(1.0 - 0.30, amount))
+	_last_away += (want - _last_away) * (1.0 - pow(1.0 - (0.45 if want > _last_away else 0.05), amount))
 
 
 ## The nearest place from which both bodies, with their heads and arms, are inside the picture.

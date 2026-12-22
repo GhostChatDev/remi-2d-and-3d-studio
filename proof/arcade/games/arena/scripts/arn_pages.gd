@@ -102,9 +102,21 @@ func _select() -> void:
 		ArnStyle.text(self, tag.get_center() + Vector2(0, 7), "P1" if spot == 0 else ("P2" if main.mode == "versus" else "CPU" if main.mode == "cpu" else "2"), 18, ArnStyle.INK, 0, true)
 
 
+const CARD_WIDE: float = 400.0
+const CARD_DARK: float = 0.80         ## at the outer side; it has to hold white letters before a white sun
+
+
 func _card(spot: int) -> void:
 	var i: int = main.cursor[spot]
 	var side: int = -1 if spot == 0 else 1
+	var outer: float = 0.0 if spot == 0 else size.x
+	var full: float = outer - side * CARD_WIDE * 0.70
+	var inner: float = outer - side * CARD_WIDE
+	var bottom: float = 470.0 if i < 4 else 190.0
+	var dark := Color(ArnStyle.INK, CARD_DARK)
+	var clear := Color(ArnStyle.INK, 0.0)
+	draw_rect(Rect2(minf(outer, full), 96, absf(full - outer), bottom - 96), dark)
+	draw_polygon([Vector2(full, 96), Vector2(inner, 96), Vector2(inner, bottom), Vector2(full, bottom)], [dark, clear, clear, dark])
 	var x: float = 48.0 if spot == 0 else size.x - 48.0
 	var s: float = -side
 	if i >= 4:

@@ -4,6 +4,7 @@ extends Node3D
 ## It reads FightBody.view() and never writes into the rules.
 
 const SHAKE_M: float = 0.028          ## how far a struck body trembles in the hit pause
+const EDGE: Shader = preload("res://games/arena/shaders/arn_edge.gdshader")
 const AURA: Shader = preload("res://games/arena/shaders/arn_aura.gdshader")
 
 var body: RigBody3
@@ -25,6 +26,7 @@ var _flash: float = 0.0
 var _flash_color := Color.WHITE
 var _aura: MeshInstance3D
 var _aura_mat: ShaderMaterial
+var _edge_mat: ShaderMaterial          ## the fire along the outline; hangs on the skin only while it burns
 var _tremble: float = 0.0
 var _foot_y: PackedFloat32Array = [0.0, 0.0]
 var _clock: int = 0
@@ -48,12 +50,14 @@ static func make(look: Dictionary, a_color: Color, number: int, stage: ArnStage)
 		a._trails[joint] = t
 	a._aura = MeshInstance3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2(1.9, 2.7)
+	quad.size = Vector2(2.3, 2.9)
 	a._aura.mesh = quad
 	a._aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	a._aura_mat = ShaderMaterial.new()
 	a._aura_mat.shader = AURA
 	a._aura.material_override = a._aura_mat
+	a._edge_mat = ShaderMaterial.new()
+	a._edge_mat.shader = EDGE
 	a._aura.visible = false
 	a._aura.layers = 1 << 2
 	a.add_child(a._aura)
@@ -177,12 +181,22 @@ func footfall() -> Vector3:
 func show_aura(camera: Camera3D, clock: float, strong: float = -1.0, tone := Color("#ffa53a")) -> void:
 	var amount: float = lit if strong < 0.0 else strong
 	_aura.visible = amount > 0.01
+	body.material.next_pass = _edge_mat if _aura.visible else null
 	if not _aura.visible:
 		return
 	var mid: Vector3 = body.joint("hips") + Vector3(0, 0.28, 0)
 	var away: Vector3 = (mid - camera.global_position).normalized()
 	_aura.global_position = mid + away * 0.30
 	_aura.global_basis = Basis(camera.global_basis.x, Vector3.UP, camera.global_basis.z)
-	_aura_mat.set_shader_parameter("strength", amount)
-	_aura_mat.set_shader_parameter("clock", clock + who * 3.7)
-	_aura_mat.set_shader_parameter("tone", tone)
+	for m: ShaderMaterial in [_aura_mat, _edge_mat]:
+		m.set_shader_parameter("strength", amount)
+		m.set_shader_parameter("clock", clock + who * 3.7)
+		m.set_shader_parameter("tone", tone)
+
+
+## Places that must be inside a picture that shows the whole body.
+func outline() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for id: String in ["head", "chest", "hips", "hand_l", "hand_r", "foot_l", "foot_r"]:
+		out.append(body.joint(id))
+	return out

@@ -3,6 +3,7 @@ extends TestKit
 
 
 func run() -> void:
+	_letters_on_the_sun()
 	ArnSave.path = "user://arena_test_parts.json"
 	_ladder()
 	_save()
@@ -154,3 +155,10 @@ func _stages() -> void:
 		check(most < 32000 and sqrt(sum / w.loop_end) > 500.0 and jump < 9000, "air of %s: loudest %d, mean %d, step at the seam %d" % [id, most, sqrt(sum / w.loop_end), jump])
 	for id in ArnCast.PLAYABLE:
 		check(ArnCast.look(id, 0) != ArnCast.look(id, 1) and ArnCast.look(id, 2).skin.get_luminance() < 0.2, "%s has second colours and a shadow" % id)
+
+
+## White letters on the cards of the choice must be readable before the brightest sky: contrast 4.5 to 1 or more.
+func _letters_on_the_sun() -> void:
+	var behind: Color = Color.WHITE.lerp(ArnStyle.INK, ArnPages.CARD_DARK)
+	var ratio: float = (ArnStyle.PAPER.srgb_to_linear().get_luminance() + 0.05) / (behind.srgb_to_linear().get_luminance() + 0.05)
+	check(ratio >= 4.5, "the words about a fighter stand out %.1f to 1 before a white sun" % ratio)

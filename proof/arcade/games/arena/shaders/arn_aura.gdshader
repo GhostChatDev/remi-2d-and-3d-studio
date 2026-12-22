@@ -1,5 +1,6 @@
 shader_type spatial;
-// The light of a burning lantern: tongues of flame that rise behind the body.
+// The light of a burning lantern behind the body: a warm glow all round it, with broad soft flames that rise out of it.
+// The bright edge along the body itself is arn_edge.gdshader.
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 uniform float strength = 0.0;
@@ -20,12 +21,15 @@ float noise(vec2 p) {
 }
 
 void fragment() {
-	vec2 q = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y);
-	float n = noise(vec2(q.x * 5.0 + 3.0, q.y * 2.6 - clock * 2.4)) * 0.62 + noise(vec2(q.x * 11.0, q.y * 5.6 - clock * 4.6)) * 0.38;
-	float shape = 1.0 - abs(q.x) / (0.80 - 0.40 * q.y) - q.y * 0.42;
-	float flame = smoothstep(0.02, 0.42, shape + (n - 0.5) * 1.5);
-	float rim = smoothstep(0.06, 0.40, q.y) * smoothstep(1.0, 0.72, q.y) * smoothstep(1.0, 0.70, abs(q.x));
-	float line = flame * (1.0 - flame) * 4.0;                       // the edge of a tongue is what one sees
-	ALBEDO = mix(tone.rgb, vec3(1.0, 0.90, 0.62), flame * flame * 0.6);
-	ALPHA = clamp((flame * 0.22 + line * 0.62) * rim * strength, 0.0, 1.0);
+	vec2 q = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y);                       // x -1..1, y 0 at the floor, 1 at the top
+	float sway = (noise(vec2(q.y * 2.2 - clock * 1.1, 7.0)) - 0.5) * 0.28 * q.y;
+	float x = abs(q.x + sway);
+	float n = noise(vec2((q.x + sway) * 3.2 + 3.0, q.y * 2.0 - clock * 1.7)) * 0.66 + noise(vec2(q.x * 6.5, q.y * 3.8 - clock * 3.1)) * 0.34;
+	float wide = 0.92 * sqrt(clamp(q.y * 5.0, 0.0, 1.0)) * (1.0 - 0.62 * q.y * q.y);
+	float body = 1.0 - x / max(wide, 0.05);                            // 1 in the middle, 0 at the side
+	float flame = smoothstep(0.0, 0.85, body + (n - 0.62) * (0.9 + 1.5 * q.y));
+	float glow = clamp(1.0 - length(vec2(q.x, (q.y - 0.46) * 1.9)), 0.0, 1.0);
+	float edge = smoothstep(0.0, 0.14, q.y) * smoothstep(1.0, 0.66, q.y) * smoothstep(0.92, 0.18, abs(q.x));
+	ALBEDO = mix(tone.rgb * vec3(1.0, 0.72, 0.55), mix(tone.rgb, vec3(1.0, 0.86, 0.55), 0.5), flame);
+	ALPHA = clamp((flame * 0.42 + glow * glow * 0.22) * edge * strength, 0.0, 1.0);
 }
