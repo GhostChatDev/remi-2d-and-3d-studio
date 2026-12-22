@@ -202,12 +202,13 @@ func _replay() -> void:
 
 ## A rival made of a fighter of the kit and some changes, also from the file of the match.
 func _changed() -> void:
+	var was := FightData.load_id("idris")
 	var setup := short_setup()
 	setup.b_more = {"hp": 260, "moves": {"axe": {"damage": 30}, "extra": {"cmd": "1+LP", "clip": "palm", "frames": [15, 2, 25], "damage": 9}}}
 	var made := NetMatch.local(setup)
 	var data := made.sim.fighters[1].data
 	check(data.hp == 260 and data.get_move("axe").damage == 30 and data.get_move("axe").startup == 21 and data.get_move("extra").damage == 9, "changes lie over a fighter, the rest of a move stays")
-	check(FightData.load_id("idris").hp == 180 and NetSetup.fighter("idris").get_move("axe").damage == 21, "the fighter of the kit is as before")
+	check(was.hp != 260 and was.get_move("axe").damage != 30 and FightData.load_id("idris").hp == was.hp and NetSetup.fighter("idris").hp == was.hp and NetSetup.fighter("idris").get_move("axe").damage == was.get_move("axe").damage, "the fighter of the kit is as before")
 	var rng := RandomNumberGenerator.new()
 	var last: PackedInt32Array = [0, 0]
 	for i in 1200:
