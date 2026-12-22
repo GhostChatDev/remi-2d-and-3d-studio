@@ -15,6 +15,10 @@ const DEFAULTS: Dictionary = {
 	                                # With names, a clip is saved as clip_name (walk_down, walk_up ...)
 	"inner": 2,                     # inner lines: 0 none, 1 soft, 2 full
 	"outline": true,
+	"colours": 16,                  # of a palette of its own, up to SprPalette.MOST
+	"steps": 3,                     # of shading; 4 adds a deep shade, good from 80 px on
+	"cast": 0,                      # px of shadow a near part throws on what is behind it: 2 or 3 for a body of 100 px
+	"speck": SprInk.SPECK,          # loose islands of fewer pixels go away; 20 for a body of 100 px
 	"small_pixels": 4,              # rendered pixels across one finished pixel
 	"reach": 1.9,                   # how far from the feet a pose may go sideways, in body heights
 	"width": 1024,                  # of the sheet, px
@@ -26,7 +30,7 @@ static func sheet(tree: SceneTree, body: Node3D, pose: Callable, job: Dictionary
 	var j := DEFAULTS.merged(job, true)
 	var raws := await shoot(tree, body, pose, j)
 	var palette := PackedColorArray() if j.palette is String and j.palette == "own" else SprPalette.colors(j.palette)
-	return finish(raws, SprInk.plan(raws, palette), j)
+	return finish(raws, SprInk.plan(raws, palette, j.colours, j.steps, j.cast, j.speck), j)
 
 
 ## The part that needs a screen: every frame twice, once in its plain colours and once as shape and distance.

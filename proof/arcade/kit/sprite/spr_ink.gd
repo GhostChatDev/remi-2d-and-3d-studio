@@ -12,6 +12,7 @@ const SMALL: float = 0.035         # a paint with less of the body than this is 
 const DETAIL: float = 2.2          # ... and counts this much more when a pixel is decided
 const LIGHT_FROM: float = 0.80     # facing the light more than this = light, less than SHADE_BELOW = shade
 const SHADE_BELOW: float = 0.34
+const DEEP_BELOW: float = -0.02    # with 4 steps of shading: less than this = deep shade
 const LIGHT: Vector3 = Vector3(0.38, 0.80, 0.46)   # in the picture: from above, a little from the side it faces
 const LINE_GAP: float = 0.085      # m between two depths that makes an inner line
 
@@ -35,10 +36,13 @@ class Plan:
 	var small: PackedByteArray = []       # 1 = detail
 	var ramps: Array[PackedInt32Array] = []
 	var paint_of: Dictionary = {}         # colour of 15 bits -> paint
+	var steps: int = 3                    # of shading: 3, or 4 with a deep shade, for sprites of 80 px and more
+	var cast: int = 0                     # px a near part throws its shadow down on what lies behind it, 0 = none
+	var speck: int = SPECK                # px; loose islands smaller than this go away
 
 
 ## Looks at all frames and decides. `palette`: 16 colours, or empty to make one for this body.
-static func plan(frames: Array[Raw], palette: PackedColorArray) -> Plan:
+static func plan(frames: Array[Raw], palette: PackedColorArray, colours: int = SprPalette.SIZE, steps: int = 3, cast: int = 0, speck: int = SPECK) -> Plan:
 	var amount := {}
 	for f in frames:
 		var data := f.paint.to_int32_array()
@@ -73,7 +77,10 @@ static func plan(frames: Array[Raw], palette: PackedColorArray) -> Plan:
 		all += amount[key]
 	for w in weights:
 		p.small.append(1 if w / all < SMALL else 0)
-	p.palette = palette if not palette.is_empty() else SprPalette.of_figure(p.paints, weights)
+	p.palette = palette if not palette.is_empty() else SprPalette.of_figure(p.paints, weights, colours, steps)
+	p.steps = steps
+	p.cast = cast
+	p.speck = speck
 	for c in p.paints:
 		p.ramps.append(SprPalette.ramp(p.palette, c))
 	return p
@@ -131,10 +138,12 @@ static func frame(f: Raw, p: Plan, inner: int = 2, outline: bool = true) -> Pack
 			var at := y * w + x
 			var g := glow[won] / votes[won]
 			paint[at] = won
-			tone[at] = 3 if g > LIGHT_FROM else 1 if g < SHADE_BELOW else 2
+			tone[at] = 3 if g > LIGHT_FROM else 4 if g < DEEP_BELOW and p.steps > 3 else 1 if g < SHADE_BELOW else 2
 			depth[at] = far / inside / 255.0 * f.depth_span
-	_specks(paint, w, h)
+	_specks(paint, w, h, p.speck)
 	_calm(tone, paint, w, h)
+	if p.cast > 0:
+		_cast(tone, paint, depth, w, h, p)
 	if inner > 0:
 		var before := tone.duplicate()
 		for y in h:
@@ -162,8 +171,8 @@ static func frame(f: Raw, p: Plan, inner: int = 2, outline: bool = true) -> Pack
 	return out
 
 
-## Loose specks of fewer than SPECK pixels go away: what is left of a ribbon that is thinner than a pixel.
-static func _specks(paint: PackedInt32Array, w: int, h: int) -> void:
+## Loose specks of fewer than `least` pixels go away: what is left of a ribbon that is thinner than a pixel.
+static func _specks(paint: PackedInt32Array, w: int, h: int, least: int) -> void:
 	var seen := PackedByteArray()
 	seen.resize(w * h)
 	for start in w * h:
@@ -182,9 +191,27 @@ static func _specks(paint: PackedInt32Array, w: int, h: int) -> void:
 						seen[q] = 1
 						island.append(q)
 			i += 1
-		if island.size() < SPECK:
+		if island.size() < least:
 			for q in island:
 				paint[q] = -1
+
+
+## The shadow of a chin on the chest or of an arm on the body: one step darker where something nearer lies just above.
+static func _cast(tone: PackedByteArray, paint: PackedInt32Array, depth: PackedFloat32Array, w: int, h: int, p: Plan) -> void:
+	var darker: Array[int] = [0, 4 if p.steps > 3 else 1, 1, 2, 4]
+	var old := tone.duplicate()
+	for y in h:
+		for x in w:
+			var at := y * w + x
+			if paint[at] < 0 or p.small[paint[at]] == 1:
+				continue
+			for k in range(1, p.cast + 1):
+				var up := at - k * w - (k + 1) / 2     # the light comes from above, a little from the side it faces
+				if y - k < 0 or x - (k + 1) / 2 < 0 or paint[up] < 0:
+					continue
+				if depth[at] - depth[up] > LINE_GAP * 0.7:
+					tone[at] = darker[old[at]]
+					break
 
 
 ## A tone that stands alone between four others of the same paint takes theirs.

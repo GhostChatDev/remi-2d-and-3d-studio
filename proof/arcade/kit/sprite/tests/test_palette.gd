@@ -45,5 +45,8 @@ func run() -> void:
 	check(right and swapped.get_pixel(16, 0).a == 0.0, "a swap changes every colour and leaves the empty pixel")
 	var m := SprPalette.swap_material(red, blue)
 	check(m.shader != null and (m.get_shader_parameter("to_colors") as PackedColorArray)[3] == blue[3], "the swap material has the colours")
+	var shader := FileAccess.get_file_as_string(m.shader.resource_path)
+	check(shader.contains("from_colors[%d]" % SprPalette.MOST) and (m.get_shader_parameter("to_colors") as PackedColorArray).size() == SprPalette.MOST, "shader and palettes agree on the most colours")
+	check(not shader.contains("* COLOR"), "the texture is not multiplied in twice")
 	var other := SprPalette.turned(red, 0.5)
 	near(SprPalette.lab(other[4]).x, SprPalette.lab(red[4]).x, 0.05, "a turned palette keeps its lightness")

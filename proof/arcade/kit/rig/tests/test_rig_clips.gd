@@ -22,6 +22,7 @@ func at(clip: String, phase: String, t: float) -> void:
 
 
 func run() -> void:
+	_own()
 	ch.resize(RigPose.COUNT)
 	pose = RigPose.new(RigBones.make())
 	_all_there()
@@ -177,3 +178,21 @@ func _joined() -> void:
 		for b in RigBones.COUNT:
 			most = maxf(most, a[b].distance_to(pose.place[b]))
 		check(most < 0.012, "%s %s joins %s %s (%.1f mm)" % [pair[0], pair[1], pair[3], pair[4], most * 1000.0])
+
+
+## A game may bring a clip and a way of standing of its own.
+func _own() -> void:
+	var copy: Dictionary = (RigClips._raw()["guard_idle"] as Dictionary).duplicate(true)
+	RigClips.add("my_own_idle", copy)
+	RigClips.add("guard_idle", {})
+	check(RigClips.names().has("my_own_idle") and not (RigClips._raw()["guard_idle"] as Dictionary).is_empty(), "a new clip comes in, an old one is not overwritten")
+	RigClips._raw().erase("my_own_idle")
+	var body := RigBody3.build(RigLooks.ALL.values()[0])
+	body.snap("guard_idle", "loop", 0.0)
+	var before := body.joint("head")
+	body.style = func(_clip: String, _phase: String, _t: float, pose: PackedVector3Array) -> void:
+		for i in pose.size():
+			pose[i] += Vector3(0.2, 0, 0)
+	body.snap("guard_idle", "loop", 0.0)
+	check(body.joint("head").distance_to(before) > 0.02, "`style` changes the pose a clip asks for")
+	body.free()

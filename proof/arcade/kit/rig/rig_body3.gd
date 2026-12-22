@@ -21,6 +21,8 @@ var mirrored: bool = false
 var clip: String = ""
 var phase: String = ""
 var at: float = 0.0
+## The own way of standing and moving of one person: func(clip, phase, t, pose: PackedVector3Array), changes the pose a clip asks for.
+var style: Callable
 
 var _pose: RigPose
 var _next := PackedVector3Array()    ## what the clip asks for
@@ -86,6 +88,8 @@ func _bone(id: String, parent: int, offset: Vector3) -> void:
 ## A move runs on without blending from startup to active, so the limb is fully out on the first active step.
 func pose(a_clip: String, a_phase: String, t: float) -> void:
 	RigClips.sample(a_clip, a_phase, t, _next)
+	if style.is_valid():
+		style.call(a_clip, a_phase, t, _next)
 	if mirrored:
 		RigPose.mirror(_next)
 	if a_clip != clip or mirrored != _was_mirrored or _goes_back(a_phase, t):
@@ -106,6 +110,8 @@ func pose(a_clip: String, a_phase: String, t: float) -> void:
 ## The same at once, without blending: for the start of a round or a camera cut.
 func snap(a_clip: String, a_phase: String, t: float) -> void:
 	RigClips.sample(a_clip, a_phase, t, _next)
+	if style.is_valid():
+		style.call(a_clip, a_phase, t, _next)
 	if mirrored:
 		RigPose.mirror(_next)
 	_remember(a_clip, a_phase, t)

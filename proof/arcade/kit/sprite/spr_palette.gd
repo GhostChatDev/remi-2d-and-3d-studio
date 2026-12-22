@@ -6,6 +6,7 @@ extends RefCounted
 
 const SWAP: String = "res://kit/sprite/spr_swap.gdshader"
 const SIZE: int = 16
+const MOST: int = 32               # colours the swap shader can take; a big fighter may use more than 16
 
 ## Places first, then people. The places are painted by SprPlaces with exactly these colours.
 const ALL: Dictionary = {
@@ -73,16 +74,17 @@ static func nearest(palette: PackedColorArray, c: Color) -> int:
 	return _nearest_lab(palette, lab(c), -1.0, 2.0)
 
 
-## Line, shade, middle and light for a colour, before any palette. Shade turns to blue, light to yellow.
+## Line, shade, middle, light and deep shade for a colour, before any palette. Shade turns to blue, light to yellow.
 static func tones(c: Color) -> PackedColorArray:
 	var v := lab(c)
 	var line := Vector3(v.x * 0.36 + 0.03, v.y * 0.55 + 0.012, v.z * 0.45 - 0.02)
 	var shade := Vector3(v.x * 0.74, v.y * 0.95 + 0.006, v.z * 0.85 - 0.022)
 	var light := Vector3(minf(v.x * 0.9 + 0.2, 0.98), v.y * 0.85, v.z * 0.88 + 0.018)
-	return [from_lab(line), from_lab(shade), c, from_lab(light)]
+	var deep := Vector3(v.x * 0.53, v.y * 0.8 + 0.008, v.z * 0.62 - 0.03)
+	return [from_lab(line), from_lab(shade), c, from_lab(light), from_lab(deep)]
 
 
-## The same four as places in a palette. They are four different colours whenever the palette allows it.
+## The same as places in a palette. They are different colours whenever the palette allows it.
 static func ramp(palette: PackedColorArray, c: Color) -> PackedInt32Array:
 	var want := tones(c)
 	var mid := _nearest_lab(palette, lab(want[2]), -1.0, 2.0)
@@ -92,20 +94,22 @@ static func ramp(palette: PackedColorArray, c: Color) -> PackedInt32Array:
 	light = mid if light < 0 or lab(palette[light]).distance_to(lab(want[3])) > 0.2 else light
 	shade = mid if shade < 0 else shade
 	var line := _nearest_lab(palette, lab(want[0]), -1.0, lab(palette[shade]).x - 0.03)
-	return [shade if line < 0 else line, shade, mid, light]
+	line = shade if line < 0 else line
+	var deep := _nearest_lab(palette, lab(want[4]), lab(palette[line]).x + 0.01, lab(palette[shade]).x - 0.03)
+	return [line, shade, mid, light, shade if deep < 0 else deep]
 
 
-## A palette of its own for a figure: the tones of all its colours, the closest two made one until 16 are left.
+## A palette of its own for a figure: the tones of all its colours, the closest two made one until `colours` are left.
 ## `weights` says how much of the figure each colour covers.
-static func of_figure(main: PackedColorArray, weights: PackedFloat32Array) -> PackedColorArray:
+static func of_figure(main: PackedColorArray, weights: PackedFloat32Array, colours: int = SIZE, steps: int = 3) -> PackedColorArray:
 	var points: Array[Vector3] = []
 	var w: Array[float] = []
 	for i in main.size():
 		var four := tones(main[i])
-		for k in 4:
+		for k in steps + 1:
 			points.append(lab(four[k]))
-			w.append(sqrt(weights[i]) * (0.5 if k == 0 else 1.0))
-	while points.size() > SIZE:
+			w.append(sqrt(weights[i]) * (0.5 if k == 0 or k == 4 else 1.0))
+	while points.size() > colours:
 		var best := INF
 		var pair := Vector2i.ZERO
 		for i in points.size():
@@ -165,7 +169,7 @@ static func turned(palette: PackedColorArray, turn: float, strength: float = 1.0
 
 static func _padded(c: PackedColorArray) -> PackedColorArray:
 	var out := c.duplicate()
-	while out.size() < SIZE:
+	while out.size() < MOST:
 		out.append(Color.BLACK)
 	return out
 
