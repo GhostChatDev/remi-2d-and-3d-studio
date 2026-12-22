@@ -48,14 +48,6 @@ func band(a: PackedVector2Array, b: PackedVector2Array, colour: Color) -> void:
 	shapes.append([_bands[n], a + b, PackedColorArray([colour])])
 
 
-## All that is in it so far gets a dark line of one pixel around it, as one shape: first only the line is drawn, then the shape goes over it.
-func line_around(on: CanvasItem, colour: Color) -> void:
-	var dark := PackedColorArray([colour])
-	for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		for s in shapes:
-			RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), s[0], Transform2D(0.0, d) * (s[1] as PackedVector2Array), dark)
-
-
 func flush(on: CanvasItem) -> void:
 	for s in shapes:
 		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), s[0], s[1], s[2])

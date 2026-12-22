@@ -121,8 +121,6 @@ func _dress() -> void:
 	_behind(dust)
 	_behind(ghosts)
 	_behind(trail)
-	for what in style.loose:
-		_hang_on(what)
 	squash.tall = tall
 	contact.tall = tall
 	add_child(camera)
@@ -140,21 +138,27 @@ func _behind(n: Node2D) -> void:
 	_back.append(n)
 
 
-## Hair and cloth: behind the body, or with "place": "front" before it, but behind the front arm if the hero has a look_over().
-func _hang_on(what: Dictionary) -> void:
-	var n: Node2D = FxCloth.make(what, tall) if FxCloth.KINDS.has(what.get("kind", "")) else FxRope.make(what, tall)
-	loose.append(n)
-	if n.data.get("place", "behind") == "behind":
-		return _behind(n)
-	var arm: Variant = hero.call("look_over") if hero.has_method("look_over") else null
-	var next_to: Node = arm if arm is CanvasItem else null
-	(next_to.get_parent() if next_to != null else hero as Node).add_child(n)
-	if next_to != null:
-		n.get_parent().move_child(n, next_to.get_index())
-	_back.append(n)
+## Hair and cloth of the style. "place": "behind" the body; "mid": between it and the front arm, if the hero has a look_over(), else behind;
+## "front": the same, else before him. In the first step, because now the hero has all his pictures.
+func _hang_all() -> void:
+	var arm := over()
+	for what in style.loose:
+		for part in FxCloth.parts(what):
+			var n: Node2D = FxCloth.make(part, tall) if FxCloth.KINDS.has(part.kind) else FxRope.make(part, tall)
+			loose.append(n)
+			var place: String = n.data.get("place", "behind")
+			if place == "behind" or place == "mid" and arm == null:
+				_behind(n)
+				continue
+			_back.append(n)
+			(arm.get_parent() if arm != null else hero as Node).add_child(n)
+			if arm != null:
+				n.get_parent().move_child(n, arm.get_index())
 
 
 func _physics_process(_delta: float) -> void:
+	if loose.is_empty() and not style.loose.is_empty():
+		_hang_all()
 	at = points()
 	for n in _back:
 		n.global_transform = Transform2D.IDENTITY
@@ -205,6 +209,7 @@ func heard(what: String, how: Dictionary) -> void:
 		"start", "turn", "jump": _puff(what, how)
 		"land":
 			_puff(what, how)
+			_throw(Vector2(0, -3.0 * how.get("weight", 1)))
 			if how.get("weight", 1) >= 3:
 				FxCamera.rumble(how.weight - 1, much("rumble"))
 		"skid": _brake = BRAKE
@@ -283,7 +288,8 @@ func _swing(how: Dictionary) -> void:
 	trail.over = style.way.get(how.get("move", ""), "over" if trail.hand_was().y < at.get("neck", Vector2.ZERO).y + 0.12 * hero.size.y else "under")     # it began above the shoulder, or below
 	if much("trail") > 0.0:
 		trail.begin(how.get("weight", 1))
-	_whip = 0.6 + 0.2 * float(how.get("weight", 1))
+	_whip = 0.7 + 0.15 * float(how.get("weight", 1))
+	_throw(Vector2(-12, -7) * _whip)
 	if _is_big(how):
 		_fast = "blow"
 
@@ -302,18 +308,29 @@ func _images() -> void:
 	ghosts.step()
 
 
-## Hair and cloth go on, slowly, while a hit holds the time. They are thrown when a blow is over: the body stands, they do not know it yet.
+## Hair and cloth go on, slowly, while a hit holds the time. A blow blows them back; when it is over the body stands, but they do not know it
+## yet: they whip up and past him.
 func _sway() -> void:
-	var strength := much("cloth")
-	var thrown: bool = _whip > 0.0 and ActStep.running() and hero.state().phase != "active"
+	if _whip > 0.0 and ActStep.running() and hero.state().phase != "active":
+		_throw(Vector2(8, -20) * _whip)
+		_whip = 0.0
 	var ground := hero.position.y if hero.on_floor else INF
 	for n in loose:
-		n.visible = strength > 0.0
-		if thrown:
-			n.kick(Vector2(hero.facing, -0.75) * float(n.data.whip) * _whip * tall * minf(strength, 2.0))
+		n.visible = much("cloth") > 0.0
 		if n.visible and (ActStep.running() or Engine.get_physics_frames() % 4 == 0):
-			n.step(at.get(n.data.at, at.neck) + Vector2(n.data.off[0] * hero.facing, n.data.off[1]) * tall, hero.facing, ground)
-	_whip = 0.0 if thrown else _whip
+			n.step(FxRope.root_of(n.data, at, hero.facing, tall), hero.facing, ground)
+
+
+## Air on all hair and cloth, px a step, to the front and down.
+func _throw(v: Vector2) -> void:
+	for n in loose:
+		n.kick(Vector2(v.x * hero.facing, v.y) * minf(much("cloth"), 2.0))
+
+
+## The picture that lies over cloth, front arm and weapon, or null.
+func over() -> CanvasItem:
+	var o: Variant = hero.call("look_over") if hero.has_method("look_over") else null
+	return o if o is CanvasItem else null
 
 
 ## The node that draws the hero, or null when he draws himself.

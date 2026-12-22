@@ -14,6 +14,7 @@ const MOVES: Dictionary = {
 	"slash_1": [[3, A]], "combo": [[3, A], [9, 0], [3, A], [9, 0], [3, A]], "rise": [[3, A | ActInput.UP]], "great": [[3, A | ActInput.DOWN]], "air_slash": [[8, ActInput.JUMP], [3, ActInput.JUMP | A]]}
 
 static var _baked: Dictionary = {}
+var more: Dictionary = {}              # points that only some sheets name, such as "tail": px from the feet, facing right
 var _to_press: Array = []
 
 
@@ -65,8 +66,8 @@ func look_points() -> Dictionary:
 	if not _baked.has(key):
 		_baked[key] = _bake(s.merged({"facing": 1}, true))
 	var out := {"feet": position}
-	for id: String in _baked[key]:
-		var p: Array = _baked[key][id]
+	for id: String in _baked[key].merged(more):
+		var p: Array = _baked[key].get(id, more.get(id))
 		out[id] = position + Vector2(p[0] * facing, p[1])
 	return out
 

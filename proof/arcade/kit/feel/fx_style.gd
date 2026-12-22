@@ -1,7 +1,7 @@
 class_name FxStyle
 extends Resource
 ## How the feel of a game looks: colours from dark to light, and how much of everything. One for the hero, or one for the whole game.
-##   var style := FxStyle.from({"blade": ["0f3a52", "23808a", "6fd3be", "c8fbe2", "ffffff"], "signature": ["twelfth_blow"], "loose": [{"kind": "tail", "at": "neck"}]})
+##   var style := FxStyle.from({"blade": ["0f3a52", "23808a", "6fd3be", "c8fbe2", "ffffff"], "signature": ["twelfth_blow"], "loose": [{"kind": "tail"}, {"kind": "coat"}]})
 ##   FxFeel.wear(hero, style)
 ## Every ramp has five colours: the dark line around a thing, then shade, body, light, and the brightest spot.
 ## Sizes follow the hero: all px here are those of a body 60 px tall.
