@@ -25,10 +25,22 @@ func run() -> void:
 	current_scene = game
 	await frames(5)
 	await _options()
+	await _one_back()
 	await _versus()
 	await _practice()
 	await _leave()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ArnSave.path))
+
+
+## A real key, held for 2 steps. An action alone would miss that Escape means "no" and "pause" at once.
+func key(code: Key, wait: int = 4) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.keycode = code
+		e.pressed = down
+		Input.parse_input_event(e)
+		await frames(2 if down else wait)
 
 
 func _options() -> void:
@@ -65,6 +77,27 @@ func _options() -> void:
 	check(game.over == "title" and FileAccess.file_exists(ArnSave.path), "options are written when they close")
 
 
+## One Escape undoes one choice, for one player who chooses for both.
+func _one_back() -> void:
+	await row("ladder")
+	await hit("yes", 30)
+	await hit("yes", 10)
+	check(game.over == "setup", "one choice, and the long night can begin")
+	await key(KEY_ESCAPE, 30)
+	check(game.screen == ArnMain.Screen.SELECT and game.over == "" and game.picked[0] < 0, "Escape goes back to the choice, not to the title")
+	await key(KEY_ESCAPE, 30)
+	check(game.screen == ArnMain.Screen.TITLE, "and the next one to the title")
+	await row("cpu")
+	await hit("yes", 30)
+	await hit("yes", 10)
+	await hit("yes", 10)
+	await key(KEY_ESCAPE, 20)
+	check(game.over == "" and game.picked[0] >= 0 and game.picked[1] < 0, "choosing two: Escape takes back the second only")
+	await key(KEY_ESCAPE, 20)
+	await key(KEY_ESCAPE, 30)
+	check(game.screen == ArnMain.Screen.TITLE, "and two more lead to the title")
+
+
 func _versus() -> void:
 	await row("versus")
 	await hit("yes", 30)
@@ -76,6 +109,10 @@ func _versus() -> void:
 	check(game.picked[1] == 3 and game.picked[0] < 0, "player 2 has chosen with his own buttons, player 1 has not")
 	await hit("p1_lp", 10)
 	check(game.over == "setup" and game.picked[0] == 1, "both ready")
+	await key(KEY_ESCAPE, 20)
+	check(game.screen == ArnMain.Screen.SELECT and game.over == "" and game.picked[0] == 1 and game.picked[1] < 0, "Escape takes back one choice, not everything")
+	await hit("p2_lp", 10)
+	check(game.over == "setup" and game.picked[1] == 3, "and it can be made again")
 	await hit("yes", 30)
 	check(game.fight.sim.fighters[0].data.id == "idris" and game.fight.sim.fighters[1].data.id == "orso", "Idris against Orso")
 	while game.fight.sim.phase_id == FightSim.INTRO:
@@ -97,6 +134,22 @@ func _versus() -> void:
 	await hit("no")
 	await hit("pause")
 	check(game.over == "" , "and it goes on")
+	for i in 3:
+		await key(KEY_ESCAPE)
+		check(game.over == "pause", "Escape opens the pause")
+		await key(KEY_ESCAPE)
+		at = game.fight.sim.step_no
+		await frames(5)
+		check(game.over == "" and game.fight.sim.step_no >= at + 4, "and Escape closes it, and the fight runs")
+	await key(KEY_ESCAPE)
+	Input.action_press("arn_p1_lp")                    # "Go on" with the punch button, and hold it
+	await frames(8)
+	var still: bool = game.over == "" and game.fight.sim.fighters[0].move() == null
+	Input.action_release("arn_p1_lp")
+	await frames(3)
+	await tap("arn_p1_lp", 2)
+	await frames(2)
+	check(still and game.fight.sim.fighters[0].move() != null, "the punch that closes the pause is no punch in the fight, the next one is")
 	game.fight.sim.wins = [2, 0]
 	game.fight.sim.fighters[1].hp = 0
 	for i in 700:

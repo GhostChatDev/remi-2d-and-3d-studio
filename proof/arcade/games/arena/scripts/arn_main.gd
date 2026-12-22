@@ -37,6 +37,7 @@ var _then: Callable
 var _stack: Array[String] = []
 var _moves_of: int = 0
 var _opened_at: int = 0
+var _let_go: PackedInt32Array = [0, 0] ## buttons still held from a list that has just closed
 var _rng := RandomNumberGenerator.new()
 var _msaa_was: Viewport.MSAA
 
@@ -83,7 +84,8 @@ func _physics_process(_delta: float) -> void:
 	if waiting_for != "":
 		return
 	var closed: bool = _fade > FADE / 2                # nothing is chosen in the dark
-	if menu.open:
+	var listed: bool = menu.open                       # one press does one thing: what a list has read, nobody else reads
+	if listed:
 		menu.step({"x": 0, "y": 0, "yes": false, "no": false} if closed else ArnPad.menu())
 	match screen:
 		Screen.TITLE:
@@ -92,14 +94,14 @@ func _physics_process(_delta: float) -> void:
 			_run_demo()
 		Screen.SELECT:
 			show_room.step()
-			if over == "" and not closed:
+			if over == "" and not closed and not listed:
 				_step_select()
 		Screen.STORY, Screen.ENDING:
 			show_room.step()
 			if not closed:
 				_step_story()
 		Screen.FIGHT:
-			_step_fight(closed)
+			_step_fight(closed, listed)
 
 
 func _fading() -> void:
@@ -322,6 +324,8 @@ func _pop() -> void:
 
 
 func _open_none() -> void:
+	for i in 2:
+		_let_go[i] = ArnPad.bits(i) & ~15             # directions may stay held: a guard goes on
 	menu.close()
 	over = ""
 
@@ -635,17 +639,17 @@ func _place_back() -> void:
 		fight.camera.reset(fight.sim)
 
 
-func _step_fight(closed: bool) -> void:
+func _step_fight(closed: bool, listed: bool) -> void:
 	if over != "":
 		if over != "result" and ArnPad.hit("pause") and not closed and menu.open and over == "pause" and clock > _opened_at + 2:
 			_open_none()
 		if over != "result":
 			return
-	elif ArnPad.hit("pause") and not closed:
+	elif ArnPad.hit("pause") and not closed and not listed:
 		SndBox.play("menu")
 		_open("pause")
 		return
-	var a: int = 0 if closed or over != "" else ArnPad.bits(0)
+	var a: int = 0 if closed or over != "" else _buttons(0)
 	var b: int = 0
 	if practice != null:
 		_practice_keys()
@@ -655,7 +659,7 @@ func _step_fight(closed: bool) -> void:
 	elif _cpus[1] != null:
 		b = _cpus[1].think(fight.sim, 1) if fight.will_step() else 0
 	else:
-		b = 0 if closed or over != "" else ArnPad.bits(1)
+		b = 0 if closed or over != "" else _buttons(1)
 	fight.tick(a, b)
 	fight.display()
 	hud.step()
@@ -665,6 +669,13 @@ func _step_fight(closed: bool) -> void:
 		ladder.steps += 1
 	if fight.sim.phase_id == FightSim.OVER and over == "" and not busy():
 		_finish()
+
+
+## The button that has closed a list is no punch: it counts again once it has been let go.
+func _buttons(player: int) -> int:
+	var now: int = ArnPad.bits(player)
+	_let_go[player] &= now
+	return now & ~_let_go[player]
 
 
 func _practice_keys() -> void:
