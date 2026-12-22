@@ -1,7 +1,7 @@
 class_name LookClip
 extends Node2D
 ## One clip alone, without a game, as an actor of the motion viewer: a baked sheet (SprSheet) or a body of the kit rig (RigBody3).
-##   LookClip.make({"sheet": "res://games/x/art/hero", "clip": "sword_1", "steps": "2,4,12"})
+##   LookClip.make({"sheet": "res://art/hero", "clip": "sword_1", "steps": "2,4,12"})
 ##   LookClip.make({"rig": "ren_hale", "clip": "run", "steps": "40", "hold": "sword"})
 ## steps: of startup, active, recovery; one number for a loop. speed: world px a step the body travels (a rig knows its own).
 

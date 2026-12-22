@@ -46,7 +46,10 @@ func _faults() -> void:
 	var clean := _facts("look_dummy_clean")
 	check(clean.steps_of == {"startup": 8.0, "active": 4.0, "recovery": 14.0, "frozen": 5.0}, "the steps of each phase are counted: %s" % clean.steps_of)
 	check(clean.contact.step == 11.0 and clean.contact.held_steps == 6.0, "the hit is seen in step 11 and stands 6 steps: %s" % clean.contact)
-	check(clean.sounds.at_hit == 2.0, "two sounds at the hit: %s" % clean.sounds)
+	if LookEye.kit_class("SndBox") != null:
+		check(clean.sounds.at_hit == 2.0, "two sounds at the hit: %s" % clean.sounds)
+	else:                                      # the viewer needs only the kit test
+		check(clean.sounds.at_hit == null and clean.not_measured.any(func(u: String) -> bool: return u.begins_with("sounds")), "without a sound kit nothing is claimed about sounds, and it says so")
 	check(_facts("look_dummy_button").steps_of == clean.steps_of, "a move started with a pressed button is the same blow")
 	near(_facts("look_dummy_smear").smear.beside_px, 20.0, 4.0, "how far the smear floats beside the blade, px")
 	near(_facts("look_dummy_slide").feet.slide_px, 27.0, 2.0, "how far the feet slide, px")
@@ -71,6 +74,10 @@ func _colours(i: Image) -> int:
 func _command() -> void:
 	var told := _film(["nothing_like_this", STAGE])
 	check(told[0] != 0 and "clean torn smear" in told[1], "an unknown move is refused, and the known ones are named")
+	OS.execute("rm", ["-rf", out + "/look_dummy_clean", out + "/look_dummy_torn"])
+	told = _film(["clean", "nothing_like_this", "torn", STAGE, "movie=0"])
+	check(not _facts("look_dummy_clean").is_empty() and not _facts("look_dummy_torn").is_empty(), "one wrong name in a list stops none of the others")
+	check(told[0] != 0 and "nothing_like_this" in told[1], "... and it is told, and the command is red")
 	OS.set_environment("FFMPEG", "no_such_program")
 	told = _film(["clean", STAGE])
 	check(told[0] == 0 and FileAccess.file_exists(out + "/movie.avi") and "no ffmpeg here" in told[1], "without ffmpeg the movie stays, and it says so")

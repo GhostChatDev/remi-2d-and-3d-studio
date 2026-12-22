@@ -42,10 +42,12 @@ func _job() -> int:
 		words.assign(clip.split(","))
 	if words.is_empty():
 		return _no("name a move, or a clip: film.sh slash_1 | film.sh moves | film.sh sheet=<path> clip=<clip> | film.sh rig=<body> clip=<clip>")
+	var code := 0
 	for i in words.size():
 		var stage: Variant = _stage(words[i])
-		if stage is String:
-			return _no(stage)
+		if stage is String:                    # a wrong name costs only its own film
+			code = _no(stage)
+			continue
 		root.add_child(stage)
 		var actor := await _actor()
 		if actor == null:
@@ -54,14 +56,15 @@ func _job() -> int:
 			print("moves: ", " ".join(actor.look_moves()))
 			return 0
 		if not words[i] in actor.look_moves():
-			return _no("there is no move '%s', only: %s" % [words[i], " ".join(actor.look_moves())])
-		if not await _film(actor, words[i]):
-			return _no("look_body() of the actor draws nothing, or it stands outside of the world")
+			code = _no("there is no move '%s', only: %s" % [words[i], " ".join(actor.look_moves())])
+		elif not await _film(actor, words[i]):
+			code = _no("%s: look_body() of the actor draws nothing, or it stands outside of the world" % words[i])
 		stage.queue_free()
 		root.canvas_transform = Transform2D.IDENTITY
 		await process_frame
-	LookReel._write(out.path_join("cuts.txt"), "\n".join(cuts))
-	return 0
+	if not cuts.is_empty():
+		LookReel._write(out.path_join("cuts.txt"), "\n".join(cuts))
+	return code
 
 
 func _no(why: String) -> int:

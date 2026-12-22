@@ -1,7 +1,7 @@
 class_name LookBones
 extends RefCounted
 ## Where hand, blade tip and feet are in a picture of a baked sheet: poses the 3D body it was baked from once more and asks its joints.
-##   var bones := LookBones.of_sheet("res://games/x/art/hero")       null when the bake job is not beside the sheet
+##   var bones := LookBones.of_sheet("res://art/hero")       null when the bake job is not beside the sheet
 ##   bones.points(sheet, "sword_1", "active", 0.5, looks_left) -> {"tip", "hand", "foot_l", ...}   px from the feet
 ## Needs no screen. Kits sprite and rig are only looked for, never required.
 

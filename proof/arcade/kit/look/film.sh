@@ -2,7 +2,7 @@
 # The motion viewer: films a move, so that somebody who sees no motion can judge it. From the project folder:
 #   kit/look/film.sh moves                          which moves there are
 #   kit/look/film.sh slash_1 run                    moves of the actor in tools/look_stage.gd (or the main scene)
-#   kit/look/film.sh slash_1 stage=games/blade      ... in games/blade/tools/look_stage.gd; also a .tscn or .gd
+#   kit/look/film.sh slash_1 stage=<folder>         ... in <folder>/tools/look_stage.gd; also a .tscn or .gd
 #   kit/look/film.sh sheet=art/hero clip=sword_1 steps=2,4,12      a clip of a baked sheet alone; more clips: clip=a,b
 #   kit/look/film.sh rig=ren_hale clip=run hold=sword              a clip of a kit/rig body alone
 #   kit/look/film.sh pair slash_1 slash_2           two films one above the other
