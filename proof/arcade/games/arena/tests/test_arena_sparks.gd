@@ -47,7 +47,7 @@ func _pixels() -> void:
 	check(all is Array and all.size() >= 7, "the second program has drawn its fights and counted")
 	if not all is Array:
 		return
-	var red: Dictionary = {"hit": 0.0, "counter": 1.0}
+	var red: Dictionary = {"hit": -1.0, "counter": 1.0}       # how much more red than green
 	var blue: Dictionary = {"hit": 0.0, "block": 1.0}
 	for r: Dictionary in all:
 		var kind: String = (r["case"] as String).get_slice(" ", 3)
@@ -57,13 +57,14 @@ func _pixels() -> void:
 		check(r.cover.max() > 0.005, "%s: the blow can be seen (%.1f %% of a fighter)" % [r["case"], r.cover.max() * 100.0])
 		check(run_cover <= LONGEST, "%s: at most %.1f %% of a fighter covered, above %.0f %% for %d steps" % [r["case"], r.cover.max() * 100.0, MOST_COVER * 100.0, run_cover])
 		check(run_face <= LONGEST, "%s: at most %.0f %% of a face covered, above %.0f %% for %d steps" % [r["case"], r.face.max() * 100.0, MOST_FACE * 100.0, run_face])
+		var redder: float = r.red - (1.0 - r.red - r.blue)
 		match kind:
 			"hit":
-				red.hit = maxf(red.hit, r.red)
+				red.hit = maxf(red.hit, redder)
 				blue.hit = maxf(blue.hit, r.blue)
-			"counter": red.counter = minf(red.counter, r.red)
+			"counter": red.counter = minf(red.counter, redder)
 			"block": blue.block = minf(blue.block, r.blue)
-	check(red.counter > red.hit + 0.03, "the light of a counter hit is redder: %.2f of it, %.2f in other hits" % [red.counter, red.hit])
+	check(red.counter > red.hit + 0.03, "the light of a counter hit is red, that of others orange: red over green %+.2f, others %+.2f" % [red.counter, red.hit])
 	check(blue.block > blue.hit + 0.05, "the light of a guard is bluer: %.2f of it, %.2f in hits" % [blue.block, blue.hit])
 
 

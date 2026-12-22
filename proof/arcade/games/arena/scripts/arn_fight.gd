@@ -24,6 +24,7 @@ var pace: float = 1.0                 ## rule steps per step of the screen
 var real: int = 0                     ## steps of the screen
 var frozen: bool = false              ## practice: stands still, one step at a time
 var show_boxes: bool = false
+var wide: float = 0.0                 ## metres of air more around the two, for words over them
 var short: bool = false               ## no entrance: practice, and the fight behind the title
 var demo: bool = false                ## behind the title: no sounds, no slow motion
 var ghost: Array[float] = [0.0, 0.0]  ## health the late part of the bar still shows
@@ -248,7 +249,7 @@ func display() -> void:
 		a.visible = not _in_the_way(i)
 		a.show_aura(camera, stage.clock, 1.0 if sim.flash > 0 and _super_of() == i else -1.0, a.color if sim.flash > 0 else Color("#ffa53a"))
 	room.hold(sim, actors, pace)
-	camera.apart = room.gap
+	camera.apart = room.gap + wide
 	stage.look_from(camera)
 	fx.show_from(camera.global_basis)
 	if show_boxes:

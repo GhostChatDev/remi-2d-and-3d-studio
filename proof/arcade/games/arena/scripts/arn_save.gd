@@ -4,7 +4,7 @@ extends RefCounted
 
 const FRESH: Dictionary = {
 	"music": 7, "sound": 9, "calm": false, "mirror": true, "rounds": 3, "level": 2, "pad_first": 1,
-	"name": "Guest", "address": "", "keys": {}, "best": {}, "longest": 0, "wins": 0, "ended": {},
+	"name": "Guest", "address": "", "keys": {}, "best": {}, "longest": 0, "lesson": 0, "wins": 0, "ended": {},
 }
 
 static var path: String = "user://arena.json"

@@ -73,7 +73,7 @@ func _select() -> void:
 	var words: String = {"ladder": "WHO CARRIES THE FLAME?", "versus": "TWO PLAYERS", "cpu": "CHOOSE TWO", "online": "BOTH CHOOSE", "practice": "CHOOSE TWO"}[main.mode]
 	ArnStyle.text(self, Vector2(size.x * 0.5, 60), words, 42, ArnStyle.PAPER, 0, true, 12)
 	for spot in 2:
-		if spot == 1 and main.mode == "ladder" or main.turn_of(spot) < 0 and main.picked[spot] < 0:
+		if spot == 1 and main.mode == "ladder" or not main.is_seen(spot):
 			continue
 		_card(spot)
 	for i in 5:
@@ -90,7 +90,7 @@ func _select() -> void:
 			ArnStyle.text(self, r.get_center() + Vector2(0, 28), "?", 76, ArnStyle.PAPER, 0, true, 10)
 			ArnStyle.text(self, Vector2(r.get_center().x, r.end.y - 6), "Anyone", 19, ArnStyle.PAPER, 0, true, 7)
 	for spot in 2:
-		if main.turn_of(spot) < 0 and main.picked[spot] < 0:
+		if not main.is_seen(spot):
 			continue
 		var r := cell(main.cursor[spot]).grow(3 + (0.0 if main.picked[spot] >= 0 else 2.5 * sin(t * 0.15)))
 		if main.cursor[0] == main.cursor[1] and spot == 1:
@@ -191,7 +191,7 @@ func _how() -> void:
 		["Punish", "A blow that was guarded or missed leaves its owner open. Hit back at once."],
 		["Launch", "Some blows throw the other one up. Keep hitting before the floor does."],
 		["Lantern", "Once a round. Its blows burn through a guard and set marks. Press again to snuff it out in one great blow."],
-		["Throws", "Both left or both right buttons. Press the same pair to break one."],
+		["Throws", "Both left or both right buttons. To break one, press the hand of that side as it takes hold; both hands against the great ones."],
 	]
 	y = 122.0
 	x += 500
@@ -210,6 +210,7 @@ func _how() -> void:
 
 func _result() -> void:
 	var r: Dictionary = main.result
+	draw_rect(Rect2(Vector2.ZERO, size), Color(ArnStyle.INK, 0.5))
 	ArnStyle.text(self, Vector2(size.x * 0.5, 130), r.title, 62, r.tone, 0, true, 16)
 	for i in r.lines.size():
 		ArnStyle.text(self, Vector2(size.x * 0.5, 176 + i * 30), r.lines[i], 22, ArnStyle.PAPER, 0, false, 6)

@@ -9,7 +9,7 @@ const DEMO_STEPS: int = 60 * 40
 
 var screen: Screen = Screen.TITLE
 var over: String = "title"            ## the list that is open: title pause options keys moves how result setup practice, "" none
-var mode: String = "ladder"           ## ladder, versus, cpu, online, practice
+var mode: String = "ladder"           ## ladder, versus, cpu, online, practice, lesson
 var cursor: PackedInt32Array = [0, 1]
 var picked: PackedInt32Array = [-1, -1]
 var level: int = 2
@@ -27,6 +27,7 @@ var flat := ArnPages.new()
 var menu := ArnMenu.new()
 var practice: ArnPractice
 var meet: ArnMeet
+var lesson: ArnLesson
 var clock: int = 0
 
 var _cpus: Array[FightCpu] = [null, null]
@@ -140,12 +141,13 @@ func busy() -> bool:
 
 
 func _clear() -> void:
-	for node: Node in [fight, show_room, practice]:
+	for node: Node in [fight, show_room, practice, lesson]:
 		if node != null and is_instance_valid(node):
 			node.queue_free()
 	fight = null
 	show_room = null
 	practice = null
+	lesson = null
 	hud.fight = null
 	hud.visible = false
 	menu.close()
@@ -204,16 +206,20 @@ func _open(which: String, keep: bool = false) -> void:
 	var head: String = ""
 	match which:
 		"title":
-			rows = [{"id": "ladder", "text": "The Long Night", "hint": "Five fights up to the last lantern, with a story for each of the four."},
+			if ArnSave.data.lesson < ArnLesson.STEPS.size() and ArnSave.data.ended.is_empty():
+				rows.append({"id": "lesson", "text": "First lessons", "hint": "Ten short steps, about five minutes. Best before anything else."})
+			rows.append_array([{"id": "ladder", "text": "The Long Night", "hint": "Five fights up to the last lantern, with a story for each of the four."},
 				{"id": "cpu", "text": "Single fight", "hint": "Against the computer, on five levels."},
 				{"id": "versus", "text": "Two players", "hint": "One keyboard, or a pad each."},
 				{"id": "online", "text": "Play online", "hint": "Two machines, one address."},
 				{"id": "practice", "text": "Practice", "hint": "A dummy that does as it is told, and all the numbers."},
-				{"id": "how", "text": "How to play"}, {"id": "options", "text": "Options"}, {"id": "leave", "text": "Back to the arcade"}]
+				{"id": "how", "text": "How to play"}, {"id": "options", "text": "Options"}, {"id": "leave", "text": "Back to the arcade"}] as Array[Dictionary])
+			if rows[0].id != "lesson":                 # once learned, it moves down to the practice room
+				rows.insert(5, {"id": "lesson", "text": "First lessons", "hint": "Ten short steps: guard, throw, launch, lantern."})
 			menu.wide = 380.0
-			menu.origin.y = 266
-			menu.row_height = 41.0
-			menu.letters = 26
+			menu.origin.y = 252
+			menu.row_height = 39.0
+			menu.letters = 25
 		"online", "wait":
 			menu.origin = Vector2(330, 280)
 			menu.dark = 0.6
@@ -238,6 +244,8 @@ func _open(which: String, keep: bool = false) -> void:
 			if mode == "online":
 				head = "THE FIGHT GOES ON"
 				rows = [rows[0], rows[1], rows[2], {"id": "title", "text": "Leave the fight"}]
+			if mode == "lesson":
+				rows = [rows[0], {"id": "step_on", "text": "Leave out this step"}, {"id": "step_back", "text": "The step before", "off": lesson.at == 0}, rows[1], rows[2], rows[4]]
 			if mode == "practice":
 				rows.insert(1, {"id": "practice", "text": "The practice room"})
 		"practice":
@@ -281,7 +289,6 @@ func _open(which: String, keep: bool = false) -> void:
 			for m in data.moves:
 				rows.append({"id": m.id, "text": m.name, "cmd": _way_to(data, m), "value": "%s   %d dmg   step %d   hit %s   guard %s" % [FightMove.LEVELS[m.level], m.damage, m.startup, ArnPractice._word_of(m), "%+d" % m.adv_block if m.level != FightMove.Level.THROW else "-"]})
 		"result":
-			menu.dark = 0.5
 			menu.origin = Vector2(430, 300)
 			menu.wide = 400.0
 			rows = result.rows
@@ -375,7 +382,7 @@ func _choose(id: String) -> void:
 					_sub(id)
 				_:
 					mode = id
-					go(_open_select)
+					go(_open_select if id != "lesson" else _open_lesson)
 		"online", "wait":
 			meet.choose(id)
 		"setup":
@@ -385,6 +392,12 @@ func _choose(id: String) -> void:
 			match id:
 				"go_on":
 					_open_none()
+				"step_on", "step_back":
+					_open_none()
+					if id == "step_on" and lesson.at == ArnLesson.STEPS.size() - 1:
+						_lessons_done()
+					else:
+						lesson.go_to(lesson.at + (1 if id == "step_on" else -1))
 				"again":
 					go(_open_select)
 				"title":
@@ -415,6 +428,11 @@ func _choose(id: String) -> void:
 			if mode == "online" and meet.after(id):
 				return
 			match id:
+				"again" when mode == "lesson":
+					go(_open_lesson)
+				"ladder":
+					mode = id
+					go(_open_select)
 				"again", "next":
 					go(_begin if mode != "ladder" else _open_story)
 				"select":
@@ -513,6 +531,11 @@ func turn_of(spot: int) -> int:
 	return 0 if mode != "ladder" and picked[0] >= 0 else -1
 
 
+## Has this side something to show in the choice of characters?
+func is_seen(spot: int) -> bool:
+	return picked[spot] >= 0 or turn_of(spot) >= 0 or mode == "online" and over == ""
+
+
 func _step_select() -> void:
 	for spot in 2:
 		var who: int = turn_of(spot)
@@ -540,8 +563,7 @@ func _step_select() -> void:
 				go(_open_title)
 			break
 	for spot in 2:
-		var seen: bool = picked[spot] >= 0 or turn_of(spot) >= 0
-		if not seen or cursor[spot] == 4:
+		if not is_seen(spot) or cursor[spot] == 4:
 			show_room.put(spot, "")
 		elif picked[spot] < 0:
 			show_room.put(spot, ArnCast.PLAYABLE[cursor[spot]], _variant(spot))
@@ -625,6 +647,20 @@ func _step_story() -> void:
 
 # ---------------------------------------------------------------- the fight
 
+## Straight to the first step, or to where it was left.
+func _open_lesson() -> void:
+	picked = [ArnCast.PLAYABLE.find(ArnLesson.HERO), ArnCast.PLAYABLE.find(ArnLesson.OTHER)]
+	place = "temple"
+	_open_fight()
+
+
+func _lessons_done() -> void:
+	ArnSave.data.lesson = ArnLesson.STEPS.size()
+	ArnSave.write()
+	result = {"title": "YOU KNOW ENOUGH", "tone": ArnStyle.LAMP, "lines": ["The rest is practice. The night is long."], "rows": [{"id": "ladder", "text": "The Long Night"}, {"id": "again", "text": "The lessons again"}, {"id": "title", "text": "To the title"}] as Array[Dictionary]}
+	_open("result")
+
+
 func _open_fight() -> void:
 	result = {}
 	_clear()
@@ -649,8 +685,9 @@ func _open_fight() -> void:
 			where = place
 		ids = [ArnCast.PLAYABLE[picked[0]], ArnCast.PLAYABLE[picked[1]]]
 		variants[1] = 1 if ids[0] == ids[1] else 0
-	fight = ArnFight.make(ids, variants, _stage(where, night), _rng.randi() % 99999, 1 if mode == "practice" else ArnSave.data.rounds, 0 if mode == "practice" else 60, ArnSave.data.calm)
-	fight.short = mode == "practice"
+	var alone: bool = mode in ["practice", "lesson"]
+	fight = ArnFight.make(ids, variants, _stage(where, night), _rng.randi() % 99999, 1 if alone else ArnSave.data.rounds, 0 if alone else 60, ArnSave.data.calm)
+	fight.short = alone
 	if mode == "online":
 		fight.bout = meet.net.begin()
 		fight.sim = fight.bout.sim
@@ -666,7 +703,7 @@ func _open_fight() -> void:
 	add_child(fight)
 	hud.online = ""
 	hud.alarm = ""
-	hud.practice = mode == "practice"
+	hud.practice = alone
 	hud.calm = ArnSave.data.calm
 	hud.watch(fight)
 	hud.visible = true
@@ -675,6 +712,12 @@ func _open_fight() -> void:
 		_layer.add_child(practice)
 		_layer.move_child(practice, hud.get_index() + 1)
 		practice.begin(fight)
+	if mode == "lesson":
+		lesson = ArnLesson.new()
+		_layer.add_child(lesson)
+		_layer.move_child(lesson, hud.get_index() + 1)
+		lesson.finished.connect(_lessons_done)
+		lesson.begin(fight, ArnSave.data.lesson % ArnLesson.STEPS.size())
 	SndBox.music("boss" if night else fight.stage.tune)
 
 
@@ -702,7 +745,11 @@ func _step_fight(closed: bool, listed: bool) -> void:
 		return
 	var a: int = 0 if closed or over != "" else _buttons(0)
 	var b: int = 0
-	if practice != null:
+	if lesson != null:
+		var both: PackedInt32Array = lesson.think(a)
+		a = both[0]
+		b = both[1]
+	elif practice != null:
 		_practice_keys()
 		var both: PackedInt32Array = practice.think(a)
 		a = both[0]
@@ -714,7 +761,11 @@ func _step_fight(closed: bool, listed: bool) -> void:
 	fight.tick(a, b)
 	fight.display()
 	hud.step()
-	if practice != null:
+	if lesson != null:
+		if over == "":
+			lesson.watch()
+			ArnSave.data.lesson = maxi(ArnSave.data.lesson, lesson.at)
+	elif practice != null:
 		practice.watch()
 	elif fight.sim.phase_id == FightSim.FIGHT and ladder != null and mode == "ladder":
 		ladder.steps += 1

@@ -163,7 +163,7 @@ func hit(at: Vector3, way: Vector3, level: int, color: Color, counter: bool, lit
 	var count: int = (4 + level * 5) * (3 if counter else 2) / (6 if calm else 2)
 	for i in count:
 		var d: Vector3 = (way * chance.randf_range(0.3, 1.5) + _any(0.6) + Vector3(0, 0.35, 0)).normalized()
-		var s: Bit = put(SPARK, at + d * 0.05, d * chance.randf_range(0.035, 0.08 + 0.02 * level), chance.randf_range(16, 24 + level * 4), 0.011 + 0.001 * level, 0.005, Color(hot.lerp(Color("#fff2c8"), chance.randf() * 0.8), 1.0))
+		var s: Bit = put(SPARK, at + d * 0.05, d * chance.randf_range(0.035, 0.08 + 0.02 * level), chance.randf_range(16, 24 + level * 4), 0.011 + 0.001 * level, 0.005, Color(hot.lerp(Color("#fff2c8") if not counter else Color("#ff8a96"), chance.randf() * 0.8), 1.0))
 		s.how = ALONG
 		s.long = chance.randf_range(3, 6)
 		s.drag = 0.955
