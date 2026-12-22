@@ -12,7 +12,6 @@ static func tip(m: LookMeasure) -> Dictionary:
 	while last + 1 < m.shots.size() and m.shots[last + 1].phase == "active":
 		last += 1
 	var way: Array[Vector2] = []
-	var steps: Array[int] = []
 	var longest := 0.0
 	var long := 0.0
 	for i in range(maxi(m.first - 1, 0), last + 1):
@@ -24,16 +23,35 @@ static func tip(m: LookMeasure) -> Dictionary:
 				longest = maxf(longest, p.distance_to(way[-1]))
 				long += p.distance_to(way[-1])
 			way.append(p)
-			steps.append(m.n(i))
-	var kinks: Array[int] = []
-	var turns := 0
-	for k in range(1, way.size() - 1):
-		var bend := absf(rad_to_deg((way[k] - way[k - 1]).angle_to(way[k + 1] - way[k])))
-		if bend > float(LookMeasure.LIMITS.kink):
-			turns += 1
-			if turns > 1 or bend < 100.0 or steps[k] > m.n(m.strike):      # one way back, at the top of the wind-up, is right
-				kinks.append(steps[k])
-	return {"places": way.size(), "length_px": snappedf(long, 0.1), "longest_step_px": snappedf(longest, 0.1), "kinks": kinks}
+	return {"places": way.size(), "length_px": snappedf(long, 0.1), "longest_step_px": snappedf(longest, 0.1), "kinks": _kinks(m, last)}
+
+
+## Steps in which the blade turns the other way round. Once is right: from pulling back to hitting. Between two steps farther
+## apart than 120 degrees nobody can say which way it went.
+static func _kinks(m: LookMeasure, last: int) -> Array[int]:
+	var out: Array[int] = []
+	var side := 0.0                             # degrees turned in this direction
+	var back := 0
+	for i in range(m.first, last + 1):
+		var a := _blade(m, i - 1)
+		var b := _blade(m, i)
+		var turn := rad_to_deg(a.angle_to(b))
+		if absf(turn) > 120.0 or a == Vector2.ZERO or b == Vector2.ZERO:
+			side = 0.0
+			continue
+		if side == 0.0 or signf(turn) == signf(side) or turn == 0.0:
+			side += turn
+		elif absf(turn) >= float(LookMeasure.LIMITS.kink):
+			back += 1
+			if (i > m.strike + 1 or back > 1) and absf(side) >= float(LookMeasure.LIMITS.kink):
+				out.append(m.n(i))
+			side = turn
+	return out
+
+
+static func _blade(m: LookMeasure, i: int) -> Vector2:
+	var s := m.shots[i]
+	return (s.points.tip as Vector2) - (s.points.hand if s.points.has("hand") else s.root - Vector2(0, m.high * 0.6)) if s.points.has("tip") else Vector2.ZERO
 
 
 ## Hair, cloth, tails: do they move on while the body holds its picture? The points loose_... say it for each one.

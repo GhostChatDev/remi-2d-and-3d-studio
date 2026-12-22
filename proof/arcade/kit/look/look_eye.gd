@@ -218,7 +218,13 @@ func _only_new(now: Image) -> Image:
 static func phase_of(who: Node) -> String:
 	if who.has_method("look_phase"):
 		return who.look_phase()
-	return who.state().get("phase", "") if who.has_method("state") else ""
+	var s: Dictionary = who.state() if who.has_method("state") else {}
+	return "loop" if s.get("attack", "?") is String and s.get("attack", "?") == "" and s.phase != "stun" else s.get("phase", "")      # a dash and a jump are no strike
+
+
+## Does the move still go on, although no strike is seen?
+static func busy(who: Node) -> bool:
+	return who.look_busy() if who.has_method("look_busy") else who.has_method("state") and not who.state().get("phase", "loop") in ["loop", ""]
 
 
 static func frozen(who: Node) -> bool:

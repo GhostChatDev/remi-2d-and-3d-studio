@@ -9,7 +9,7 @@ const WINDOW: float = 4.0              # steps that say whether a foot stands
 const STANDS: float = 0.25             # of the way of the body: so much may a standing foot creep
 const LEAST: float = 3.0               # steps that make a stand
 const EDGE: float = 2.0                # steps of coming down and of leaving, for a foot of the picture that never stands; a named one says how high it is
-const NEAR: float = 0.12               # body heights a foot goes in one step at most; farther off it is another foot
+const NEAR: float = 0.07               # body heights a foot goes in one step at most; farther off it is another foot
 const HELD: int = 4                    # a baked picture rides along with the body for so many steps at most
 
 
@@ -33,7 +33,7 @@ static func of(m: LookMeasure) -> Dictionary:
 			var slid := _slid(w, part)
 			if slid.px > out.slide_px:
 				out.merge({"slide_px": snappedf(slid.px, 0.1), "from": maxi(m.n(int(slid.from)), 1), "to": m.n(ceili(slid.to)),
-					"with_body": snappedf(slid.with_body, 0.01), "glides": _glides(m, int(slid.from), ceili(slid.to))}, true)
+					"with_body": snappedf(slid.with_body, 0.01), "glides": slid.with_body > 0.85 and _glides(m, int(slid.from), ceili(slid.to))}, true)
 	return out
 
 

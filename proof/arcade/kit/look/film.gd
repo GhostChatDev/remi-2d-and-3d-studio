@@ -148,9 +148,7 @@ func _film(actor: Node, move: String) -> bool:
 		shots.append(s)
 		if i < before:
 			continue
-		var calm: bool = s.phase in ["loop", ""]
-		if actor.has_method("look_busy"):
-			calm = calm and not actor.look_busy()
+		var calm: bool = s.phase in ["loop", ""] and not LookEye.busy(actor)
 		left = left or not calm
 		quiet = quiet + 1 if calm else 0
 		if left and quiet >= AFTER or not left and quiet >= int(options.get("loop", 48)):

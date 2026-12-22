@@ -18,6 +18,10 @@ func run() -> void:
 	_smear()
 	_hidden()
 	_no_windup()
+	_early()
+	_late()
+	_kink()
+	_phases()
 	_slide()
 	_walk()
 	_run_cycle()
@@ -114,6 +118,87 @@ func _hidden() -> void:
 func _no_windup() -> void:
 	var f := LookMeasure.facts(blow("no_windup"), 1, ORIGIN, 1.0)
 	check("no_windup" in faults(f) and f.windup.from_rest < 0.05, "a blow out of the rest pose is named: %s" % [f.windup])
+
+
+## A hero drawn live: every step is a little different, and one in-between must not pass for a wind-up. "early": the arm is through the front
+## from the 4th step of 8 on. "late": he waits at rest and pulls back only in the last step.
+func live(kind: String) -> Array[LookShot]:
+	var shots := blow().slice(0, 1)
+	var at: float = SWING[0]
+	var swing := blow()
+	for i in 8:
+		var want: float = {"": -150.0, "early": 5.0, "late": SWING[0] if i < 7 else -150.0}[kind]
+		at = lerpf(at, want, 0.6 if kind != "late" else 1.0)
+		shots.append(_posed(swing[1], at + i % 2, int((SWING[0] - at) / 25.0) if kind != "early" else 0))
+	shots.append_array(swing.slice(4))
+	return shots
+
+
+## The same shot with the blade at another angle, and the body leaning back by some px.
+func _posed(from: LookShot, angle: float, back: int = 0) -> LookShot:
+	var s := LookShot.new()
+	s.phase = from.phase
+	s.root = from.root
+	var way := Vector2.from_angle(deg_to_rad(angle))
+	var hand := Vector2(8, -22) + way * 4.0
+	s.body = Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+	for part: Rect2 in [Rect2(-6 - back, -40, 12, 20), Rect2(-6, -22, 12, 16), Rect2(-9, -6, 6, 6), Rect2(4, -6, 6, 6)]:
+		_box(s.body, part, SKIN)
+	_line(s.body, Vector2(2 - back, -22), hand, SKIN, 2)
+	_line(s.body, hand, hand + way * 26.0, STEEL, 1)
+	s.whole = s.body
+	s.smear = Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+	s.points = from.points.merged({"hand": s.root + hand, "tip": s.root + hand + way * 26.0}, true)
+	return s
+
+
+func _early() -> void:
+	var f := LookMeasure.facts(live(""), 1, ORIGIN, 1.0)
+	check(f.windup.seen_steps >= 6 and f.pictures.strike_early == 0 and f.faults.is_empty(), "a wind-up that stands is one: %s %s" % [f.windup, f.faults])
+	var early := live("early")
+	early[9] = _posed(early[9], 5.0)               # the first picture of the strike itself
+	early[9].phase = "active"
+	f = LookMeasure.facts(early, 1, ORIGIN, 1.0)
+	check("strike_early" in faults(f) and f.pictures.strike_early >= 4, "the pose of the strike stands long before it: %s" % f.pictures.strike_early)
+	check("no_windup" in faults(f) and f.windup.to_strike < 0.2, "... and an in-between is no wind-up: %s" % f.windup)
+
+
+func _late() -> void:
+	var f := LookMeasure.facts(live("late"), 1, ORIGIN, 1.0)
+	check("no_windup" in faults(f) and f.windup.seen_steps == 1 and f.windup.from_rest < 0.2, "a wind-up of one step in eight is none: %s" % f.windup)
+	var waits := live("")                          # a player presses the button some steps after the film began
+	for i in 9:
+		waits.insert(1, waits[0])
+	f = LookMeasure.facts(waits, 1, ORIGIN, 1.0)
+	check(f.windup.steps == 8 and f.windup.held, "the steps before the button are no wind-up: %s" % f.windup)
+
+
+## The blade turns back in the middle of the strike. A clean swing goes one way, also when it is so fast that nobody can say which.
+func _kink() -> void:
+	var shots := blow()
+	shots[5] = _posed(shots[5], -110.0)
+	shots[5].phase = "active"
+	var f := LookMeasure.facts(shots, 1, ORIGIN, 1.0)
+	check(f.tip.kinks == [6] or f.tip.kinks == [5, 6], "a blade that turns back inside the strike is named: %s" % [f.tip])
+	check(LookMeasure.facts(blow(), 1, ORIGIN, 1.0).tip.kinks.is_empty(), "a swing round the hand has no corner")
+
+
+class Hero extends Node:
+	var now := {}
+	func state() -> Dictionary:
+		return now
+
+
+## The heroes of the action kit call a dash and a jump "active" too: that is no strike.
+func _phases() -> void:
+	var h := Hero.new()
+	h.now = {"phase": "active", "attack": ""}
+	check(LookEye.phase_of(h) == "loop" and LookEye.busy(h), "a dash is no strike, but the move goes on")
+	h.now = {"phase": "active", "attack": "cut"}
+	check(LookEye.phase_of(h) == "active", "a blow is one")
+	h.now = {"phase": "startup"}
+	check(LookEye.phase_of(h) == "startup", "a foe has no such word: his phase counts")
+	h.free()
 
 
 func _slide() -> void:

@@ -12,12 +12,11 @@ static func of(f: Dictionary, m: LookMeasure) -> Array[Dictionary]:
 		add.call("torn", t.step, "a piece of %d px hangs %.0f px away from the body, in %d steps" % [t.px, t.gap_px, f.torn.size()])
 	if m.strike >= 0:
 		var w: Dictionary = f.windup
-		if w.step < 0:
+		if w.steps == 0:
 			add.call("no_windup", 1, "the strike comes without any step of wind-up")
-		elif w.from_rest < l.windup:
-			add.call("no_windup", w.step, "the wind-up looks like the pose before it: only %d %% of the outline changes" % (w.from_rest * 100))
-		elif w.to_strike < l.windup:
-			add.call("no_windup", w.step, "the wind-up already looks like the strike: only %d %% of the outline changes" % (w.to_strike * 100))
+		elif not w.held:
+			var like := "looks like the pose before it: only %d %% of the outline changes" % (w.from_rest * 100) if w.from_rest < w.to_strike else "already looks like the strike: only %d %% of the outline changes" % (w.to_strike * 100)
+			add.call("no_windup", w.step, "a wind-up is seen in %d of the %d steps before the strike; most of the time the body %s" % [w.seen_steps, w.steps, like])
 		if f.pictures.strike_early > 0:
 			add.call("strike_early", m.n(m.strike) - f.pictures.strike_early, "the picture of the strike already stands %d steps before it: the blow has no first picture of its own" % f.pictures.strike_early)
 		if m.hit and not f.contact.held:
@@ -29,7 +28,7 @@ static func of(f: Dictionary, m: LookMeasure) -> Array[Dictionary]:
 		elif f.smear.get("steps", 0) > 0 and f.smear.gap_px > m.high * l.smear_gap:
 			add.call("smear_short", f.smear.gap_step, "the smear lies on the way of the blade but ends %.0f px short of its tip" % f.smear.gap_px)
 		if not f.tip.is_empty() and not f.tip.kinks.is_empty():
-			add.call("kink", f.tip.kinks[0], "the way of the tip has %d sharp corners" % f.tip.kinks.size())
+			add.call("kink", f.tip.kinks[0], "the blade turns back inside one swing, %d times" % f.tip.kinks.size())
 	if not f.hidden.is_empty() and (f.hidden.hero > l.hidden or (f.hidden.blade != null and f.hidden.blade > l.blade)):
 		add.call("hidden", f.hidden.step, "at the hit %d %% of the hero is covered (effects %d %%, foe %d %%), of the blade %s" % [f.hidden.hero * 100, f.hidden.by_effects * 100, f.hidden.by_foe * 100,
 			"nobody knows" if f.hidden.blade == null else "%d %%" % (f.hidden.blade * 100)])

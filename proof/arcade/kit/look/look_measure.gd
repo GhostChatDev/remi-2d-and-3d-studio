@@ -7,6 +7,8 @@ extends RefCounted
 
 const LIMITS: Dictionary = {
 	"windup": 0.20,            # the wind-up must differ this much from the rest pose and from the strike
+	"windup_steps": 0.3,       # ... in so many of the steps before the strike
+	"early": 0.12,             # a picture nearer to the strike than this is the strike already
 	"held": 3,                 # steps the pose of the contact stands
 	"pictures": 0.45,          # different pictures for each step that is not frozen
 	"torn": 0.04,              # gap to a loose piece, in body heights
@@ -17,7 +19,7 @@ const LIMITS: Dictionary = {
 	"slide": 0.10,             # of a standing foot, in body heights
 	"loose": 0.5,              # part of the held steps in which something still moves
 	"jump": 0.75,              # change between two neighbour steps, outside the strike
-	"kink": 75.0}              # degrees between two steps of the blade tip on its way
+	"kink": 15.0}              # degrees the blade turns back inside one swing
 const SAME: float = 0.04               # less change than this is the same picture
 const GRID: float = 64.0               # a body is measured this many squares high at most
 
@@ -182,19 +184,24 @@ func _same_pose(a: LookShot, b: LookShot, i: int, k: int) -> bool:
 	return apart(masks[i], masks[k]) <= SAME * 2.0
 
 
-## The picture before the strike that differs most from both the rest pose and the strike.
+## How long is something seen before the strike that is neither the rest pose nor the strike? One in-between of a blend is no wind-up. The numbers
+## are those of the best picture; if it is seen too shortly, those of a picture as it stands most of the time.
 func _windup() -> Dictionary:
 	if strike < 0:
 		return {}
-	var best := {"step": -1, "from_rest": 0.0, "to_strike": snappedf(apart(masks[first - 1], masks[strike]), 0.01)}
-	var most := -1.0
-	for i in range(first, strike):
-		var a := apart(masks[first - 1], masks[i])
-		var b := apart(masks[i], masks[strike])
-		if minf(a, b) > most:
-			most = minf(a, b)
-			best = {"step": n(i), "from_rest": snappedf(a, 0.01), "to_strike": snappedf(b, 0.01)}
-	return best
+	var all: Array[Dictionary] = []
+	var from := strike
+	while from > first and (shots[from - 1].phase == "startup" or shots[from - 1].phase == ""):
+		from -= 1
+	for i in range(from, strike):
+		all.append({"step": n(i), "from_rest": snappedf(apart(masks[from - 1], masks[i]), 0.01), "to_strike": snappedf(apart(masks[i], masks[strike]), 0.01)})
+	if all.is_empty():
+		return {"step": -1, "from_rest": 0.0, "to_strike": snappedf(apart(masks[from - 1], masks[strike]), 0.01), "seen_steps": 0, "steps": 0, "held": false}
+	var worth := func(w: Dictionary) -> float: return minf(w.from_rest, w.to_strike)
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return worth.call(a) > worth.call(b))
+	var seen := all.filter(func(w: Dictionary) -> bool: return worth.call(w) >= float(LIMITS.windup)).size()
+	var held := seen >= clampi(ceili(all.size() * float(LIMITS.windup_steps)), 1, 6)
+	return all[0 if held else all.size() / 2].merged({"seen_steps": seen, "steps": all.size(), "held": held})
 
 
 ## Is step i the same drawing as the step before it?
@@ -235,6 +242,10 @@ func _pictures() -> Dictionary:
 	var early := 0                         # steps in which the first picture of the strike already stood
 	while strike - early > first and same_picture(strike - early):
 		early += 1
+	var near := 0                          # the same for a body drawn live, which is never quite the same: one step may be the last in-between
+	while strike - near - 1 >= first and apart(masks[strike - near - 1], masks[strike]) <= float(LIMITS.early):
+		near += 1
+	early = maxi(early, near if near > 1 else 0)
 	return {"different": different, "steps": moving, "part": snappedf(float(different) / maxi(moving, 1), 0.01), "longest": longest, "longest_from": n(at),
 		"strike_early": early, "biggest_jump": snappedf(jump, 0.01), "jump_step": n(jump_at)}
 
