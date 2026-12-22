@@ -1,0 +1,18 @@
+{
+"names": {"sael": "SAEL", "odd": "ODD", "brasko": "BRASKO", "ilvane": "ILVANE", "mirelle": "MIRELLE", "vesper": "VESPER"},
+"start": [["odd", "Nine days without a morning, Sael. The lamps of the whole coast hang on yours."], ["sael", "Then I carry it faster. Who has the dawn?"], ["odd", "Vesper. He gave a key of the tower to each of three wardens. Cut them loose and bring me their sparks."], ["sael", "Three wardens, three keys. Keep the kettle warm."]],
+"foundry_0": [["odd", "The foundry never stops. A press trembles before it falls. Look up!"], ["sael", "And the red floor?"], ["odd", "Is not a floor."]],
+"foundry_1": [["brasko", "Who scratches at my door? I forge the bars for the night."], ["sael", "I bring a letter. It says: closing time."], ["brasko", "HA! Then deliver it, little lamp."]],
+"foundry_end": [["brasko", "Good steel... Take my spark. Fall like a hammer, courier. And break the glass lady's mirrors for me."]],
+"spires_0": [["odd", "Stand in the rising air and it takes you up. The wind along the roofs comes and goes. Wait for the lull, or lean in."], ["sael", "Or let it throw me."]],
+"spires_1": [["ilvane", "You climbed my wind. No one with feet does that."], ["sael", "I had the scarf for it."], ["ilvane", "Then dance, dear. I will hold the music."]],
+"spires_end": [["ilvane", "Oh... down here it is quiet. Take my gust. Brasko is slow to look up. He never looks up."]],
+"garden_0": [["odd", "The flowers decide which bridges are real. Strike one and the others wake."], ["sael", "In the middle of a jump?"], ["odd", "Best place for it."]],
+"garden_1": [["mirelle", "Which of us is the courier? I see a hundred of you, and all are tired."], ["sael", "The one with the sword."], ["mirelle", "They all have the sword."]],
+"garden_end": [["mirelle", "One of you was real after all. Take my step between. Ilvane cannot dodge what is already behind her."]],
+"open": [["odd", "All three sparks! The tower of dusk is open."], ["sael", "Is he as strong as they say?"], ["odd", "He ate a sun, child. Be stronger."]],
+"dusk_0": [["sael", "Presses, wind, glass. He copied everybody."], ["odd", "He never made a thing of his own. Remember that."]],
+"dusk_1": [["vesper", "A lamp. How sweet. I have a whole morning in here, and still I am hungry."], ["sael", "It was never food."], ["vesper", "Then come and take it back, little flame."]],
+"dusk_end": [["vesper", "So... bright... I had forgotten..."], ["sael", "Everybody gets it. Every day. That is how it works."]],
+"ending": [["odd", "Look at that. Pink, and gold, and late for work."], ["sael", "Kettle?"], ["odd", "Warm."]]
+}
