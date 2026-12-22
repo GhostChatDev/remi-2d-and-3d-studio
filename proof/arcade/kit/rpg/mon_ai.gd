@@ -127,6 +127,6 @@ static func _better_place(battle: MonBattle, who: int, best_move: float) -> int:
 	if best_move > 45.0 or danger * 100 < me.max_hp() * 45 or me.hp * 3 < me.max_hp():
 		return -1
 	var to := next_one(battle, who, CLEVER)
-	if to < 0 or match_up(battle, who, battle.sides[who].party[to]) < match_up(battle, who, me) + 4.0:
+	if to < 0 or match_up(battle, who, battle.sides[who].party[to]) < match_up(battle, who, me) + 7.0:
 		return -1
 	return to
