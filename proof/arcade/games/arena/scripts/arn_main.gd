@@ -9,7 +9,7 @@ const DEMO_STEPS: int = 60 * 40
 
 var screen: Screen = Screen.TITLE
 var over: String = "title"            ## the list that is open: title pause options keys moves how result setup practice, "" none
-var mode: String = "ladder"           ## ladder, versus, cpu, practice
+var mode: String = "ladder"           ## ladder, versus, cpu, online, practice
 var cursor: PackedInt32Array = [0, 1]
 var picked: PackedInt32Array = [-1, -1]
 var level: int = 2
@@ -26,6 +26,7 @@ var hud := ArnHud.new()
 var flat := ArnPages.new()
 var menu := ArnMenu.new()
 var practice: ArnPractice
+var meet: ArnMeet
 var clock: int = 0
 
 var _cpus: Array[FightCpu] = [null, null]
@@ -37,12 +38,14 @@ var _then: Callable
 var _stack: Array[String] = []
 var _moves_of: int = 0
 var _opened_at: int = 0
+var _deaf: int = 0                    ## steps in which no list listens: the key that was just written is no answer
 var _let_go: PackedInt32Array = [0, 0] ## buttons still held from a list that has just closed
 var _rng := RandomNumberGenerator.new()
 var _msaa_was: Viewport.MSAA
 
 
 func _ready() -> void:
+	meet = ArnMeet.new(self)
 	ArnSave.load_all()
 	ArnPad.ready_up()
 	ArnSave.use_volumes()
@@ -67,6 +70,9 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	get_viewport().msaa_3d = _msaa_was
+	meet.hang_up()
+	OS.delay_msec(30)
+	meet._close()
 
 
 func face(id: String, variant: int = 0) -> Texture2D:
@@ -81,12 +87,14 @@ func _physics_process(_delta: float) -> void:
 	if not is_inside_tree():                           # the arcade has taken over
 		return
 	flat.step()
+	_deaf = maxi(0, _deaf - 1)
 	if waiting_for != "":
 		return
-	var closed: bool = _fade > FADE / 2                # nothing is chosen in the dark
+	var closed: bool = _fade > FADE / 2 or _deaf > 0 or meet.typing != ""                # nothing is chosen in the dark
 	var listed: bool = menu.open                       # one press does one thing: what a list has read, nobody else reads
 	if listed:
 		menu.step({"x": 0, "y": 0, "yes": false, "no": false} if closed else ArnPad.menu())
+	meet.step(closed)
 	match screen:
 		Screen.TITLE:
 			if over == "how" and not closed:
@@ -96,6 +104,8 @@ func _physics_process(_delta: float) -> void:
 			show_room.step()
 			if over == "" and not closed and not listed:
 				_step_select()
+			if mode == "online":
+				meet.step_select()
 		Screen.STORY, Screen.ENDING:
 			show_room.step()
 			if not closed:
@@ -153,6 +163,8 @@ func _stage(id: String, night: bool = false) -> ArnStage:
 # ---------------------------------------------------------------- title
 
 func _open_title() -> void:
+	meet.hang_up()
+	result = {}
 	_clear()
 	screen = Screen.TITLE
 	var ids: Array[String] = [ArnCast.PLAYABLE[_rng.randi() % 4], ""]
@@ -195,9 +207,19 @@ func _open(which: String, keep: bool = false) -> void:
 			rows = [{"id": "ladder", "text": "The Long Night", "hint": "Five fights up to the last lantern, with a story for each of the four."},
 				{"id": "cpu", "text": "Single fight", "hint": "Against the computer, on five levels."},
 				{"id": "versus", "text": "Two players", "hint": "One keyboard, or a pad each."},
+				{"id": "online", "text": "Play online", "hint": "Two machines, one address."},
 				{"id": "practice", "text": "Practice", "hint": "A dummy that does as it is told, and all the numbers."},
 				{"id": "how", "text": "How to play"}, {"id": "options", "text": "Options"}, {"id": "leave", "text": "Back to the arcade"}]
 			menu.wide = 380.0
+			menu.origin.y = 266
+			menu.row_height = 41.0
+			menu.letters = 26
+		"online", "wait":
+			menu.origin = Vector2(330, 280)
+			menu.dark = 0.6
+			menu.wide = 620.0
+			head = meet.head(which)
+			rows = meet.rows(which)
 		"setup":
 			menu.origin = Vector2(410, 300)
 			menu.dark = 0.45
@@ -213,6 +235,9 @@ func _open(which: String, keep: bool = false) -> void:
 			menu.dark = 0.6
 			head = "PAUSE"
 			rows = [{"id": "go_on", "text": "Go on"}, {"id": "moves", "text": "All moves"}, {"id": "options", "text": "Options"}, {"id": "again", "text": "Choose again"}, {"id": "title", "text": "Leave for the title"}]
+			if mode == "online":
+				head = "THE FIGHT GOES ON"
+				rows = [rows[0], rows[1], rows[2], {"id": "title", "text": "Leave the fight"}]
 			if mode == "practice":
 				rows.insert(1, {"id": "practice", "text": "The practice room"})
 		"practice":
@@ -313,6 +338,8 @@ func _back() -> void:
 			_pop()
 		"result":
 			pass
+		"wait":
+			meet.choose("stop")
 		_:
 			_pop()
 
@@ -344,11 +371,13 @@ func _choose(id: String) -> void:
 			match id:
 				"leave":
 					go(_leave)
-				"how", "options":
+				"how", "options", "online":
 					_sub(id)
 				_:
 					mode = id
 					go(_open_select)
+		"online", "wait":
+			meet.choose(id)
 		"setup":
 			ArnSave.data.level = level
 			go(_begin)
@@ -383,6 +412,8 @@ func _choose(id: String) -> void:
 				waiting_for = id
 				menu.visible = false
 		"result":
+			if mode == "online" and meet.after(id):
+				return
 			match id:
 				"again", "next":
 					go(_begin if mode != "ladder" else _open_story)
@@ -430,8 +461,14 @@ func _turn(id: String, way: int) -> void:
 
 
 func _input(e: InputEvent) -> void:
+	if meet.typing != "" and e is InputEventKey:
+		meet.type(e)
+		_deaf = 3
+		get_viewport().set_input_as_handled()
+		return
 	if waiting_for == "":
 		return
+	_deaf = 3
 	if e.is_action_pressed("arn_pause") and e is InputEventKey:
 		waiting_for = ""
 	else:
@@ -467,6 +504,8 @@ func _open_select() -> void:
 func turn_of(spot: int) -> int:
 	if over != "" or picked[spot] >= 0:
 		return -1
+	if mode == "online":
+		return meet.turn_of(spot)
 	if mode == "versus":
 		return spot
 	if spot == 0:
@@ -506,7 +545,7 @@ func _step_select() -> void:
 			show_room.put(spot, "")
 		elif picked[spot] < 0:
 			show_room.put(spot, ArnCast.PLAYABLE[cursor[spot]], _variant(spot))
-	if picked[0] >= 0 and (picked[1] >= 0 or mode == "ladder"):
+	if mode != "online" and picked[0] >= 0 and (picked[1] >= 0 or mode == "ladder"):
 		if mode != "ladder":
 			place = ArnCast.HOME[ArnCast.PLAYABLE[picked[1]]]
 		_open("setup")
@@ -587,6 +626,7 @@ func _step_story() -> void:
 # ---------------------------------------------------------------- the fight
 
 func _open_fight() -> void:
+	result = {}
 	_clear()
 	screen = Screen.FIGHT
 	var ids: Array[String] = []
@@ -604,10 +644,16 @@ func _open_fight() -> void:
 		strength = next.level
 		hud.names[1] = next.name
 	else:
+		if mode == "online":
+			meet.open_fight()
+			where = place
 		ids = [ArnCast.PLAYABLE[picked[0]], ArnCast.PLAYABLE[picked[1]]]
 		variants[1] = 1 if ids[0] == ids[1] else 0
 	fight = ArnFight.make(ids, variants, _stage(where, night), _rng.randi() % 99999, 1 if mode == "practice" else ArnSave.data.rounds, 0 if mode == "practice" else 60, ArnSave.data.calm)
 	fight.short = mode == "practice"
+	if mode == "online":
+		fight.bout = meet.net.begin()
+		fight.sim = fight.bout.sim
 	_cpus = [null, null]
 	if mode in ["ladder", "cpu"]:
 		_cpus[1] = FightCpu.new(strength, _rng.randi() % 99999)
@@ -618,6 +664,8 @@ func _open_fight() -> void:
 		hud.faces[i] = face(ids[i], variants[i])
 		hud.tones[i] = ArnCast.color("shadow" if variants[i] == 2 else ids[i])
 	add_child(fight)
+	hud.online = ""
+	hud.alarm = ""
 	hud.practice = mode == "practice"
 	hud.calm = ArnSave.data.calm
 	hud.watch(fight)
@@ -640,6 +688,9 @@ func _place_back() -> void:
 
 
 func _step_fight(closed: bool, listed: bool) -> void:
+	if mode == "online":
+		meet.step_fight(closed, listed)
+		return
 	if over != "":
 		if over != "result" and ArnPad.hit("pause") and not closed and menu.open and over == "pause" and clock > _opened_at + 2:
 			_open_none()

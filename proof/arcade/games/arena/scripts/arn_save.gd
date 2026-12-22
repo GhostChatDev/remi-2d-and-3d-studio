@@ -4,7 +4,7 @@ extends RefCounted
 
 const FRESH: Dictionary = {
 	"music": 7, "sound": 9, "calm": false, "mirror": true, "rounds": 3, "level": 2, "pad_first": 1,
-	"keys": {}, "best": {}, "longest": 0, "wins": 0, "ended": {},
+	"name": "Guest", "address": "", "keys": {}, "best": {}, "longest": 0, "wins": 0, "ended": {},
 }
 
 static var path: String = "user://arena.json"
@@ -26,6 +26,9 @@ static func load_all() -> void:
 			TYPE_INT:
 				if kept is float or kept is int:
 					data[key] = int(kept)
+			TYPE_STRING:
+				if kept is String:
+					data[key] = kept.left(40)
 			TYPE_BOOL:
 				if kept is bool:
 					data[key] = kept

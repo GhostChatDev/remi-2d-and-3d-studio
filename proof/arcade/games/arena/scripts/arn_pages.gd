@@ -70,7 +70,7 @@ func cell(i: int) -> Rect2:
 
 func _select() -> void:
 	draw_polygon([Vector2(0, size.y * 0.62), Vector2(size.x, size.y * 0.62), Vector2(size.x, size.y), Vector2(0, size.y)], [Color(ArnStyle.INK, 0), Color(ArnStyle.INK, 0), Color(ArnStyle.INK, 0.94), Color(ArnStyle.INK, 0.94)])
-	var words: String = {"ladder": "WHO CARRIES THE FLAME?", "versus": "TWO PLAYERS", "cpu": "CHOOSE TWO", "practice": "CHOOSE TWO"}[main.mode]
+	var words: String = {"ladder": "WHO CARRIES THE FLAME?", "versus": "TWO PLAYERS", "cpu": "CHOOSE TWO", "online": "BOTH CHOOSE", "practice": "CHOOSE TWO"}[main.mode]
 	ArnStyle.text(self, Vector2(size.x * 0.5, 60), words, 42, ArnStyle.PAPER, 0, true, 12)
 	for spot in 2:
 		if spot == 1 and main.mode == "ladder" or main.turn_of(spot) < 0 and main.picked[spot] < 0:
@@ -99,7 +99,7 @@ func _select() -> void:
 		draw_rect(r, tone, false, 5.0)
 		var tag := Rect2(r.position + Vector2(0 if spot == 0 else r.size.x - 46, -24), Vector2(46, 24))
 		draw_rect(tag, tone)
-		ArnStyle.text(self, tag.get_center() + Vector2(0, 7), "P1" if spot == 0 else ("P2" if main.mode == "versus" else "CPU" if main.mode == "cpu" else "2"), 18, ArnStyle.INK, 0, true)
+		ArnStyle.text(self, tag.get_center() + Vector2(0, 7), ("P1" if main.mode != "online" else "YOU" if main.meet.net != null and main.meet.net.side == spot else "THEY") if spot == 0 or main.mode == "online" else ("P2" if main.mode == "versus" else "CPU" if main.mode == "cpu" else "2"), 18, ArnStyle.INK, 0, true)
 
 
 const CARD_WIDE: float = 400.0
