@@ -14,6 +14,7 @@ const FLASH: int = 36                 ## steps the rules stand still for a super
 const KO_CRAWL: int = 46              ## real steps of slow motion after a round is won
 
 var sim: FightSim
+var bout: NetMatch                    ## set for a match over a line: it owns the rules, may go back in time, and nothing can slow it down
 var stage: ArnStage
 var room := ArnRoom.new()
 var actors: Array[ArnActor] = []
@@ -40,6 +41,7 @@ var _boxes: ImmediateMesh
 var _boxes_node: MeshInstance3D
 var _calm: bool = false
 var _was_phase: int = -1
+var _round: int = 1
 
 
 static func make(ids: Array[String], variants: PackedInt32Array, place: ArnStage, rng_seed: int, rounds: int = 3, seconds: int = 60, calm: bool = false) -> ArnFight:
@@ -102,6 +104,7 @@ func _begin_round() -> void:
 		else:
 			camera.cut(ArnCamera.Shot.FIGHT)
 	_was_phase = sim.phase_id
+	_round = sim.round
 
 
 func _place(i: int) -> Vector3:
@@ -136,12 +139,19 @@ func will_step() -> bool:
 
 ## Slower for so many steps of the screen.
 func slow(to: float, steps: int) -> void:
+	if bout != null:
+		return
 	pace = to
 	_slow_left = steps
 
 
 func tick(in_a: int, in_b: int) -> void:
 	real += 1
+	if bout != null:
+		bout.tick(in_a)                                # the buttons of the one who sits here, whichever side is his
+		_follow(bout.events)
+		_go_on(1.0)
+		return
 	_held[0] |= in_a
 	_held[1] |= in_b
 	if _slow_left > 0:
@@ -164,15 +174,20 @@ func _one(in_a: int, in_b: int) -> void:
 	sim.rules.intro_steps = FIRST_INTRO if sim.round == 1 else NEXT_INTRO
 	if short:
 		sim.rules.intro_steps = 1
-	var round_was: int = sim.round
 	sim.step(in_a, in_b)
-	if sim.round != round_was:
+	_follow(sim.events)
+
+
+## The rules stand at a new step: bodies, sparks, words.
+func _follow(events: Array[Dictionary]) -> void:
+	if sim.round != _round:
+		_round = sim.round
 		_begin_round()
 		said.emit({"id": "new_round", "who": 0})
 		return
 	for i in 2:
 		actors[i].read(sim.fighters[i])
-	for e in sim.events:
+	for e in events:
 		_event(e)
 		said.emit(e)
 	_phases()
@@ -456,7 +471,8 @@ func _phases() -> void:
 		_was_phase = sim.phase_id
 		if sim.phase_id == FightSim.KO:
 			var decided: bool = is_decided()
-			sim.rules.ko_steps = LAST_KO if decided and not demo else NEXT_KO
+			if bout == null:
+				sim.rules.ko_steps = LAST_KO if decided and not demo else NEXT_KO
 			var by_blow: bool = sim.fighters[0].hp <= 0 or sim.fighters[1].hp <= 0
 			perfect = sim.round_winner >= 0 and sim.fighters[sim.round_winner].hp == sim.fighters[sim.round_winner].data.hp
 			if by_blow and not demo:
@@ -478,7 +494,7 @@ func is_decided() -> bool:
 
 ## Both strike at the same time, near each other, and the blow would end it for one of them: time crawls until it is known who was first.
 func _close_call() -> void:
-	if demo or sim.phase_id != FightSim.FIGHT or sim.flash > 0:
+	if demo or bout != null or sim.phase_id != FightSim.FIGHT or sim.flash > 0:
 		return
 	var a: FightBody = sim.fighters[0]
 	var b: FightBody = sim.fighters[1]
