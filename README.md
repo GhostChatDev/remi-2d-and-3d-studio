@@ -30,6 +30,8 @@ A handbook that turns Ghost Code into a small 2D game studio: one Ghost Code pro
 | [19-CHARACTER-AND-ANIMATION-SHEETS.md](19-CHARACTER-AND-ANIMATION-SHEETS.md) | Character sheets, turnarounds, pose and animation sheets |
 | [20-3D-FOUNDATIONS.md](20-3D-FOUNDATIONS.md) | 3D space only: metres, axes, scenes and collision layers, measured in the proof game |
 | [21-3D-MOVEMENT-AND-CAMERA.md](21-3D-MOVEMENT-AND-CAMERA.md) | 3D space only: input, gravity, a 1.2 m jump, slopes, camera limits, sensitivity, reduced motion |
+| [22-STORY-BIBLE-AND-QUESTS.md](22-STORY-BIBLE-AND-QUESTS.md) | 2D and 3D: theme, character arcs, villains, quests, side stories, and one full story bible filled in |
+| [23-DIALOGUE-AND-CUTSCENES.md](23-DIALOGUE-AND-CUTSCENES.md) | 2D and 3D: writing lines, choices that matter, the working dialogue system, 3D cutscene cameras, voice, translation |
 
 ## The 33 genres
 

@@ -3,6 +3,9 @@ extends Node3D
 ## The rules of the Relay Yard game: take the key, open the exit, avoid the sliding hazard.
 ## States: PLAYING, WON, LOST. Pause is a flag on top of PLAYING. Units: metres, seconds.
 
+signal run_started
+signal won
+
 enum State { PLAYING, WON, LOST }
 
 const SAVE_VERSION: int = 1
@@ -21,6 +24,7 @@ var player: YardPlayer
 var state: State = State.PLAYING
 var has_pickup: bool = false
 var paused: bool = false
+var talking: bool = false          # a conversation holds the clock and the hazard
 var hazard_time: float = 0.0       # s, only runs while playing and not paused
 var run_time: float = 0.0          # s of the current run
 var message: String = "Take the key, then reach the exit."
@@ -89,7 +93,7 @@ func _physics_process(delta: float) -> void:
 		toggle_pause()
 	if Input.is_action_just_pressed("retry") and not paused:
 		retry()
-	if state != State.PLAYING or paused:
+	if state != State.PLAYING or paused or talking:
 		return
 	run_time += delta
 	hazard_time += delta
@@ -131,6 +135,7 @@ func win() -> void:
 	player.controls_enabled = false
 	save_game()
 	_refresh()
+	won.emit()
 
 
 func lose() -> void:
@@ -143,6 +148,7 @@ func lose() -> void:
 ## Starts the run again: key back, hazard back, player at the start, controls on, unpaused.
 func retry() -> void:
 	paused = false
+	talking = false
 	if is_inside_tree():
 		get_tree().paused = false
 	state = State.PLAYING
@@ -154,6 +160,7 @@ func retry() -> void:
 	player.global_position = Yard.SPAWN
 	player.velocity = Vector3.ZERO
 	_refresh()
+	run_started.emit()
 
 
 func toggle_pause() -> void:
