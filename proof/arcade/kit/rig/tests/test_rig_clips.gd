@@ -183,8 +183,7 @@ func _joined() -> void:
 ## A game may bring a clip and a way of standing of its own.
 func _own() -> void:
 	var copy: Dictionary = (RigClips._raw()["guard_idle"] as Dictionary).duplicate(true)
-	RigClips.add("my_own_idle", copy)
-	RigClips.add("guard_idle", {})
+	RigClips.add({"my_own_idle": copy, "guard_idle": {}})
 	check(RigClips.names().has("my_own_idle") and not (RigClips._raw()["guard_idle"] as Dictionary).is_empty(), "a new clip comes in, an old one is not overwritten")
 	RigClips._raw().erase("my_own_idle")
 	var body := RigBody3.build(RigLooks.ALL.values()[0])

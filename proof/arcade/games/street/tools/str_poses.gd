@@ -38,8 +38,7 @@ const STYLE: Dictionary = {
 
 
 static func add_clips() -> void:
-	for id: String in CLIPS:
-		RigClips.add(id, CLIPS[id])
+	RigClips.add(CLIPS)
 
 
 static func source(who: String, clip: String) -> String:
