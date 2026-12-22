@@ -3,7 +3,7 @@ extends RefCounted
 ## Finds the frame of a baked sheet for what a foe does. White for a moment when it is hit, coloured by what it suffers.
 
 const CASTS: Array[String] = ["aimed", "fan", "ring", "spiral", "lob", "rain", "wave", "beam", "summon"]
-static var _white: ShaderMaterial
+static var _white: Array[ShaderMaterial] = [null, null]
 
 var art: SprSheet
 var tint: Color = Color.WHITE         # frozen, burning ... set by CasPains
@@ -20,17 +20,20 @@ static func dress(f: ActFoe, kind: String) -> void:
 	f.painter = view.draw
 
 
-static func white() -> ShaderMaterial:
-	if _white == null:
-		_white = ShaderMaterial.new()
-		_white.shader = Shader.new()
-		_white.shader.code = "shader_type canvas_item;\nvoid fragment() { COLOR = vec4(1.0, 0.97, 0.9, texture(TEXTURE, UV).a * COLOR.a); }"
-	return _white
+## The flash of a hit. A lord fills half the picture: he only grows lighter, and so does everybody with "less motion".
+static func white(soft: bool) -> ShaderMaterial:
+	var i := int(soft)
+	if _white[i] == null:
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = "shader_type canvas_item;\nvoid fragment() { vec4 c = texture(TEXTURE, UV); COLOR = vec4(mix(c.rgb, vec3(1.0, 0.97, 0.9), %s), c.a * COLOR.a); }" % ("0.38" if soft else "1.0")
+		_white[i] = m
+	return _white[i]
 
 
 func draw(body: ActBody, s: Dictionary) -> void:
 	var f := body as ActFoe
-	body.material = white() if s.flash else null
+	body.material = white(f is ActBoss or ActJuice.calm) if s.flash else null
 	var clip := "walk"
 	var phase := "loop"
 	var t: float = fmod(f.steps / 44.0, 1.0)
