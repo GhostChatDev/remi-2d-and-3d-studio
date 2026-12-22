@@ -47,3 +47,4 @@ New workflow runs check-chapters, node tests and the Relay Yard tests + 300-fram
 - proof/relay-yard/scripts/yard.gd
 - proof/relay-yard/scripts/yard.gd.uid
 - proof/relay-yard/tests/test_yard.gd
+- proof/relay-yard/tests/test_yard.gd.uid
