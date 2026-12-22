@@ -190,15 +190,17 @@ func end(big: String, small: String) -> void:
 	_ended = true
 	game.menu_open = true
 	_open(big, small)
-	_panel.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT)   # beside the coil in its place, not over it
-	_panel.position.x += 56
-	_panel.grow_horizontal = GROW_DIRECTION_END
 	if game.trouble == "":
 		if game.hosting:
 			_add("AGAIN", game.again)
 		else:
 			_words("The host can start again.", NdUi.SOFT)
 	_add("LEAVE", game.leave)
+	_panel.anchor_left = 0.0         # beside the coil in its place, not over it
+	_panel.anchor_right = 0.0
+	_panel.grow_horizontal = GROW_DIRECTION_END
+	_panel.offset_left = 56
+	_panel.offset_right = 56
 	_focus()
 
 

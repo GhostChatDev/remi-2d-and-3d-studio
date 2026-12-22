@@ -156,14 +156,17 @@ func _hello(version: int, title: String) -> void:
 		if people().size() >= MOST:
 			_refuse.rpc_id(id, "Four are at work already.")
 			return
-		_now.rpc_id(id, clock, coil.global_position, coil.quaternion)
+		_now.rpc_id(id, [phase, care, mark, clock], coil.global_position, coil.quaternion)
 		_enter(id, title.left(16).strip_escapes())
 
 
 ## Before his body appears a late one gets what the synchronizers would tell him only a moment later: no jump at the start.
 @rpc("authority", "call_remote", "reliable")
-func _now(at: int, where: Vector3, turn: Quaternion) -> void:
-	clock = at
+func _now(state: PackedInt32Array, where: Vector3, turn: Quaternion) -> void:
+	phase = state[0]
+	care = state[1]
+	mark = state[2]
+	clock = state[3]
 	coil.net_pos = where
 	coil.net_rot = turn
 	coil.global_transform = Transform3D(Basis(turn), where)
@@ -239,8 +242,13 @@ func walker_of(id: int) -> NhWalker:
 	return null
 
 
+## Can a word be sent? Between the break of a line and the signal that says so there are some steps.
+func linked() -> bool:
+	return hosting or (peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED)
+
+
 func me() -> NhWalker:
-	if not hosting and (peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED):
+	if not linked():
 		return null
 	return walker_of(multiplayer.get_unique_id())
 
@@ -255,13 +263,13 @@ func _physics_process(delta: float) -> void:
 		_host_step(delta)
 	else:
 		coil.follow()
-		if own != null:
+		if own != null and phase == Phase.WORK:
 			_seq += 1
 			own.seq = _seq
 			_buttons.rpc_id(1, _seq, own.move, own.runs, own.grabs)
 			own.own_step(delta)
 		for w in people():
-			if w != own:
+			if w != own or phase != Phase.WORK:   # after the end the host's word alone counts
 				w.other_step()
 	for w in people():
 		w.show_step(delta)

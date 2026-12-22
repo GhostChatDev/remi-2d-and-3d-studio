@@ -6,11 +6,11 @@ extends RigidBody3D
 const HANDLES: Array[Vector3] = [Vector3(-0.3, 0.05, -1.38), Vector3(0.3, 0.05, -1.38), Vector3(-0.3, 0.05, 1.38), Vector3(0.3, 0.05, 1.38)]
 const MASS_KG: float = 90.0
 const HAND_HIGH: float = 0.80        # m over the feet of the one who carries
-const HAND_FAR: float = 0.40         # m in front; must be the distance of stand(), or the two push each other along for ever
+const HAND_FAR: float = 0.40         # m in front
 const SPRING: float = 3400.0         # N per m
 const DAMP: float = 420.0
 const MOST_SIDE: float = 520.0       # N one person can push or pull
-const MOST_UP: float = 480.0         # N one person can lift; less than the weight, more than half of it
+const MOST_UP: float = 620.0         # N one person can lift; less than the weight, more than half of it
 const LETS_GO: float = 1.25          # m between hand and handle
 
 signal knocked(damage: int)
@@ -77,9 +77,8 @@ func stand(i: int) -> Vector3:
 func pull(i: int, feet: Vector3, speed: Vector3) -> bool:
 	var at := handle(i)
 	var arm := at - global_position
-	var way := Vector3(at.x - feet.x, 0, at.z - feet.z)
-	var goal := feet + (way.normalized() if way.length() > 0.05 else Vector3.FORWARD) * minf(HAND_FAR, way.length()) + Vector3(0, HAND_HIGH, 0)
-	var off := goal - at
+	var off := feet - stand(i)       # beside his place behind the handle: he also pulls sideways and so turns the load
+	off.y = feet.y + HAND_HIGH - at.y
 	if off.length() > LETS_GO:
 		return false
 	var f := off * SPRING + (speed - linear_velocity - angular_velocity.cross(arm)) * DAMP

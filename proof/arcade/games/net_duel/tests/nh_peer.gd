@@ -30,13 +30,13 @@ func go() -> void:
 		NdSave.talk_open = true
 	else:
 		game.own_brain = NhBot.new()
-	var out := {"first": {}, "track": {}, "near": 0, "far": 0, "worst_fix": 0.0, "end": {}, "after": [], "best": false}
+	var out := {"first": {}, "track": {}, "near": 0, "far": 0, "worst_fix": 0.0, "fix": 0.0, "end": {}, "after": [], "best": false}
 	var began := Time.get_ticks_msec()
 	var after: int = 0
 	var got: int = 0
 	while Time.get_ticks_msec() - began < 48000 and game.trouble == "":
 		await physics_frame
-		if not game.joined:
+		if game.me() == null:
 			continue
 		if out.first.is_empty():
 			await physics_frame
@@ -46,6 +46,7 @@ func go() -> void:
 			var c := game.coil.global_position
 			var t := game.coil.net_pos   # told, and shown
 			out.track[str(game.clock)] = [t.x, t.y, t.z, c.x, c.y, c.z]
+			out.fix += game.me().corrected
 			out.worst_fix = maxf(out.worst_fix, game.me().corrected)
 		for w in game.people():      # voice of the late one, by how far away he stands here
 			if w.title == "late" and w != game.me():
@@ -67,6 +68,7 @@ func go() -> void:
 		if after == 180:
 			out.after = game.digest().people
 	out.trouble = game.trouble
+	out.fix /= maxi(out.track.size(), 1)
 	game.free()
 	var file := FileAccess.open(args[2], FileAccess.WRITE)
 	file.store_string(JSON.stringify(out))

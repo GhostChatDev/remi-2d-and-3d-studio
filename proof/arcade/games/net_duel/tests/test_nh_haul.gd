@@ -7,6 +7,7 @@ func run() -> void:
 	await _knocks_and_falls()
 	await _wind()
 	await _rude()
+	await _same_end()
 	await _whole_way()
 
 
@@ -109,6 +110,29 @@ func _rude() -> void:
 	g.talk._voice_up(PackedByteArray([1, 2, 3]))
 	check(g.walker_of(1).speaker.got == 0, "a voice packet of a wrong size is not passed on")
 	await away(g)
+
+
+## Two helpers who grabbed the same end at the same moment sort it out and still arrive, from any place they start at.
+func _same_end() -> void:
+	for start in 3:
+		var g := fresh()
+		g.add_helper()
+		g.add_helper()
+		await frames(2)
+		var n: int = 0
+		for w in g.people():
+			w.global_position = g.coil.stand([0, 2, 2][start] + n)
+			w.hold = [0, 2, 2][start] + n
+			n += 1
+			if start == 2:
+				w.hold = -1
+				w.global_position = Vector3(3 + n, 0.05, -6)
+		for i in 60 * 45:
+			await physics_frame
+			if g.phase != NhGame.Phase.WORK:
+				break
+		check(g.phase == NhGame.Phase.WON, "start %d: two helpers arrive after %.0f s, coil at %d %%" % [start, g.clock / 60.0, g.care])
+		await away(g)
 
 
 func _whole_way() -> void:

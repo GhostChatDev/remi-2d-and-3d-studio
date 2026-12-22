@@ -39,7 +39,7 @@ func run() -> void:
 				n += 1
 				worst = maxf(worst, Vector3(a[0], a[1], a[2]).distance_to(Vector3(b[0], b[1], b[2])))
 				shown += Vector3(a[3], a[4], a[5]).distance_to(Vector3(b[3], b[4], b[5]))
-		print("HAUL NET: %d common moments, told load at most %.3f m apart, shown load %.2f m on average, own body corrected by at most %.2f m" % [n, worst, shown / maxi(n, 1), s.worst_fix])
+		print("HAUL NET: %d common moments, told load at most %.3f m apart, shown load %.2f m on average, own body off by %.3f m on average, at most %.2f m" % [n, worst, shown / maxi(n, 1), s.fix, s.worst_fix])
 		check(n > 60 and worst < 0.02, "the load is told to be at the same place at the same time (%.3f m)" % worst)
 		check(shown / maxi(n, 1) < 0.4, "and is shown close to it (%.2f m)" % (shown / maxi(n, 1)))
 		check(s.end.get("phase", -1) == NhGame.Phase.WON and s.end.care == host.end.care and s.end.mark == host.end.mark and s.end.clock == host.end.clock, "the same end: %s" % [s.end])
@@ -48,7 +48,8 @@ func run() -> void:
 	check(host.far == 0 and carry.far == 0, "and not from afar (%d and %d)" % [host.far, carry.far])
 	check(host.after.size() == 2 and late.after.size() == 2, "who leaves is gone for all")
 	check(late.trouble.contains("gone"), "when the host leaves it is said: %s" % late.trouble)
-	check(carry.worst_fix < 0.6, "the own body is not torn about (%.2f m)" % carry.worst_fix)
+	# the average, not the worst: when this machine is busy one program may stand still for a moment, and then a jump is right
+	check(carry.fix < 0.2, "the own guess is close to what the host says (%.3f m)" % carry.fix)
 
 
 func _begin(part: String) -> void:

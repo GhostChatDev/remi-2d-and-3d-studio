@@ -19,7 +19,7 @@ func _ready() -> void:
 func call_out() -> void:
 	if game.hosting:
 		_calling()
-	else:
+	elif game.linked():
 		_calling.rpc_id(1)
 
 
@@ -53,7 +53,7 @@ func _send_voice(p: PackedByteArray) -> void:
 		return
 	if game.hosting:
 		_pass_on(1, p)
-	else:
+	elif game.joined and game.linked():
 		_voice_up.rpc_id(1, p)
 
 

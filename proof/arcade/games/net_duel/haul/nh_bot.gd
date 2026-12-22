@@ -5,7 +5,6 @@ extends RefCounted
 
 const AHEAD: float = 0.9             # m along the way
 var presses: int = 0
-var alone: bool = false              # true = carries on although nobody else does
 var _wait: int = 0
 
 
@@ -67,8 +66,14 @@ func think(w: NhWalker, others: Array[int], wind: int) -> void:
 			w.grabs = presses
 			_wait = 20
 		return
-	if others.is_empty() and not alone:
+	if others.is_empty():
 		return                       # holds its end up and waits for the other one
+	if others.all(func(o: int) -> bool: return (o < 2) == (w.hold < 2)):   # all at one end: the last one goes round to the other
+		if _wait == 0 and w.hold > others.max():
+			presses += 1
+			w.grabs = presses
+			_wait = 30
+		return
 	var far := along(c.global_position)
 	if wind > 0 and NhPlace.BRIDGE.grow(1.2).has_point(point(far + 1.0) + Vector3(0, 0.5, 0)) and not NhPlace.BRIDGE.has_point(c.global_position + Vector3(0, 0.5, 0)):
 		return                       # waits until the wind is over

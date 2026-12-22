@@ -210,7 +210,7 @@ func _draw_panel() -> void:
 	for i in cells.size():
 		NdUi.write(self, Vector2(x, box.position.y + 21), cells[i][0], 12, NdUi.SOFT)
 		NdUi.write(self, Vector2(x, box.position.y + 48), cells[i][1], 22, cells[i][2])
-		x += [84, 56, 50, 66][i]
+		x += [98, 54, 48, 58][i]
 	var base := Vector2(x, box.position.y + 52)
 	draw_line(base, base + Vector2(BARS + 24, 0), Color("#3a4268"), 1.0)
 	draw_line(base - Vector2(0, 32), base + Vector2(BARS + 24, -32), Color(NdUi.RED, 0.35), 1.0)
