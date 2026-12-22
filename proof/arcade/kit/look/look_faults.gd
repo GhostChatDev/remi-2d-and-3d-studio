@@ -28,11 +28,17 @@ static func of(f: Dictionary, m: LookMeasure) -> Array[Dictionary]:
 			add.call("smear_off", f.smear.gap_step, "the smear does not follow the blade: %d %% of it lies where the blade passed, it reaches %.0f px out of the way" % [f.smear.on_way * 100, f.smear.beside_px])
 		elif f.smear.get("steps", 0) > 0 and f.smear.gap_px > m.high * l.smear_gap:
 			add.call("smear_short", f.smear.gap_step, "the smear lies on the way of the blade but ends %.0f px short of its tip" % f.smear.gap_px)
+		if not f.tip.is_empty() and not f.tip.kinks.is_empty():
+			add.call("kink", f.tip.kinks[0], "the way of the tip has %d sharp corners" % f.tip.kinks.size())
 	if not f.hidden.is_empty() and (f.hidden.hero > l.hidden or (f.hidden.blade != null and f.hidden.blade > l.blade)):
 		add.call("hidden", f.hidden.step, "at the hit %d %% of the hero is covered (effects %d %%, foe %d %%), of the blade %s" % [f.hidden.hero * 100, f.hidden.by_effects * 100, f.hidden.by_foe * 100,
 			"nobody knows" if f.hidden.blade == null else "%d %%" % (f.hidden.blade * 100)])
+	if f.feet.slide_px > maxf(m.high * l.slide, 2.0):
+		add.call("feet_slide", f.feet.from, "a standing foot slides %.0f px from step %d to %d" % [f.feet.slide_px, f.feet.from, f.feet.to])
 	if f.pictures.biggest_jump > l.jump:
 		add.call("jump", f.pictures.jump_step, "%d %% of the outline changes in one step, without a picture in between" % (f.pictures.biggest_jump * 100))
+	if f.loose.held_steps >= 3 and f.loose.part < l.loose:
+		add.call("stiff", f.pictures.longest_from, "the body holds its picture for %d steps, and in only %d of them something else moves" % [f.loose.held_steps, f.loose.moved_steps])
 	if m.hit and f.sounds.at_hit != null and f.sounds.at_hit < 2:
 		add.call("thin_sound", f.contact.step, "%d sounds at the hit" % f.sounds.at_hit)
 	return out

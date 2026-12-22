@@ -18,6 +18,8 @@ func run() -> void:
 	_smear()
 	_hidden()
 	_no_windup()
+	_slide()
+	_walk()
 	_pictures()
 	_combo()
 	_struck()
@@ -87,6 +89,8 @@ func _clean() -> void:
 	check(f.torn.is_empty(), "nothing is torn")
 	check(f.smear.gap_px <= 3.0 and f.smear.on_way > 0.8, "the smear lies on the way of the blade: %s" % [f.smear])
 	check(f.hidden.hero < 0.05 and f.hidden.blade < 0.1, "nothing hides the hero: %s" % [f.hidden])
+	check(f.feet.slide_px < 1.0, "the feet stand")
+	check(f.loose.parts == 1 and f.loose.moving == 1, "the scarf moves while the body stands: %s" % [f.loose])
 	check(f.faults.is_empty(), "a clean blow gets no complaint: %s" % [f.faults])
 
 
@@ -108,6 +112,36 @@ func _hidden() -> void:
 func _no_windup() -> void:
 	var f := LookMeasure.facts(blow("no_windup"), 1, ORIGIN, 1.0)
 	check("no_windup" in faults(f) and f.windup.from_rest < 0.05, "a blow out of the rest pose is named: %s" % [f.windup])
+
+
+func _slide() -> void:
+	var f := LookMeasure.facts(blow("slide"), 1, ORIGIN, 1.0)
+	check("feet_slide" in faults(f), "feet that slide are named: %s" % [f.feet])
+	near(f.feet.slide_px, 18.0, 1.5, "and measured, px")
+
+
+## Two feet in turn, 1.5 px a step under a body that goes as fast: nothing slides. A body that goes faster than its feet does.
+func _walk() -> void:
+	for extra: float in [0.0, 0.5]:
+		var shots: Array[LookShot] = []
+		for i in 42:
+			var s := LookShot.new()
+			s.phase = "loop"
+			s.root = Vector2(100 + roundf(i * (1.5 + extra)), 200)
+			s.points = {"feet": s.root}
+			s.body = Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+			_box(s.body, Rect2(-6, -40, 12, 34), SKIN)
+			for foot in 2:                       # 12 steps on the floor going back, 8 low over it going ahead
+				var t := (i + foot * 10) % 20
+				var x := 9.0 - 1.5 * t if t < 12 else -9.0 + (t - 11) * 2.25
+				_box(s.body, Rect2(roundf(x) - 3, -6 - int(t >= 12), 6, 6), SKIN)
+			shots.append(s)
+		var f := LookMeasure.facts(shots, 1, ORIGIN, 1.0)
+		if extra == 0.0:
+			check(not "feet_slide" in faults(f) and f.feet.slide_px < 3.0, "a clean walk does not slide, although a foot swings low over the floor: %s" % f.feet)
+		else:
+			check("feet_slide" in faults(f), "a body that goes 0.5 px a step faster than its feet slides: %s" % f.feet)
+			near(f.feet.slide_px, 6.0, 1.5, "... by so much in one stand of 12 steps, px")
 
 
 ## Baked pictures that stay for several steps, and a strike that begins with the last picture of the wind-up.

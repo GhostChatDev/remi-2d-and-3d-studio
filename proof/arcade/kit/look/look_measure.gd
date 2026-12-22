@@ -14,7 +14,10 @@ const LIMITS: Dictionary = {
 	"smear_way": 0.5,          # part of the smear that lies where the blade passed
 	"hidden": 0.35,            # of the hero, at the contact
 	"blade": 0.6,              # of the blade, at the contact
-	"jump": 0.75}              # change between two neighbour steps, outside the strike
+	"slide": 0.10,             # of a standing foot, in body heights
+	"loose": 0.5,              # part of the held steps in which something still moves
+	"jump": 0.75,              # change between two neighbour steps, outside the strike
+	"kink": 75.0}              # degrees between two steps of the blade tip on its way
 const SAME: float = 0.04               # less change than this is the same picture
 const GRID: float = 64.0               # a body is measured this many squares high at most
 
@@ -151,6 +154,9 @@ func _all() -> Dictionary:
 	f.torn = LookParts.torn(self)
 	f.smear = LookParts.smear(self)
 	f.hidden = LookParts.hidden(self)
+	f.tip = LookPaths.tip(self)
+	f.feet = LookPaths.feet(self)
+	f.loose = LookPaths.loose(self)
 	f.sounds = _sounds()
 	f.not_measured = unknown
 	f.faults = LookFaults.of(f, self)
