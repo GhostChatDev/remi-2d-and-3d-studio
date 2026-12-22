@@ -1,0 +1,32 @@
+# The last warden: a heavy walk in D minor, seven bars of anger and one of doubt.
+title He Who Stayed
+bpm 138
+echo 0.75 0.2
+voice horn pulse duty=0.12 duty1=0.45 attack=0.015 decay=1.5 sustain=0.7 release=0.04 vib=0.22 vib_hz=5.5 vib_wait=0.2
+voice knife pulse duty=0.18 decay=9 sustain=0.08 release=0.02 drive=0.5 lp=4200
+voice stone wave decay=5 sustain=0.35 release=0.02 drive=1.0
+
+A p1 @knife v12 o4 l16 | [d d a d f d a d]2 | [d d b- d g d b- d]2 | [d d a d f d a d]2 | [c+ c+ a c+ e c+ a c+]2 |
+A p2 @horn v0 o4 l1 | r | r | r | r |
+A w @stone o2 l8 | d d r d d r d c | <b- b-> r <b- b-> r <b- b-> | d d r d d r f e | <a a r a a> r <a >c+ |
+A d l8 | k4 s k r k s4 | k4 s k r k s4 | k4 s k r k s4 | k4 s k s16 s16 s s t |
+A n l8 | y4 [h]6 | [h]8 | [h]8 | [h]8 |
+
+B p1 @knife v10 o4 l16 | [d d a d f d a d]2 | [c c g c e c g c]2 | [<b- b-> f <b-> d <b-> f <b->]2 | [<a a> e <a> c+ <a> e <a>]2 |
+B p2 @horn v14 o5 l4 | d2. c8 <b-8 | a2 g4 a4 | b-2 a8 g8 f4 | e2. r4 |
+B w @stone o2 l8 | d d r d d r d a | c c r c c r c g | <b- b-> r <b- b-> r <b-> f | <a a> r <a a> r <a> e |
+B d l8 | k4 s k r k s4 | k4 s k r k s4 | k4 s k r k s4 | k4 s k s s t t |
+B n l8 | [h h o h]2 | [h h o h]2 | [h h o h]2 | [h h o h]2 |
+
+C p1 @knife v10 o4 l16 | [<g g> d <g> <b-> <g> d <g>]2 | [<a a> e <a> c+ <a> e <a>]2 | [d d a d f d a d]2 | [d d a d f d a d]2 |
+C p2 @horn v15 o5 l4 | <b-4> d4 g4. f8 | e4 <a4> >c+4 e4< | >f2 e8 d8 c+4 | d2. r4< |
+C w @stone o2 l8 | <g g> r <g g> r <g> d | <a a> r <a a> r <a> e | d d r d d r d a | d d r d f e d c |
+C d l8 | k k s k k k s4 | k k s k k k s4 | k k s k k k s4 | k s k s s16 s16 s16 s16 s s |
+C n l8 | [h h o h]2 | [h h o h]2 | [h h o h]2 | y1 |
+
+D p1 @harpsi v10 o4 l8 | d a >d f< a >d f a< | <b-> f b- >d< f b- >d f< | <g> d g b- d g b- >d< | <a1> |
+D p2 @flute v12 o5 l4 | a2. g8 f8 | f4. e8 d4 <b-4> | b-4. a8 g4 e4 | e1 |
+D w @tuba o2 l1 | d | <b-> | <g> | <a> |
+D d l4 | k r r r | k r r r | k r r r | s8 s8 s8 s8 s16 s16 s16 s16 s16 s16 s16 s16 |
+
+play A B C B C D

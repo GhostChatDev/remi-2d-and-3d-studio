@@ -1,0 +1,25 @@
+# The crown: the shore's air again, in a storm: faster, minor, drums like rain on a roof.
+title Under the Still Storm
+bpm 108
+echo 0.5 0.25
+voice wind pulse duty=0.12 duty1=0.4 attack=0.05 decay=1.2 sustain=0.65 release=0.08 vib=0.2 vib_hz=5 vib_wait=0.25
+voice rain pulse duty=0.25 decay=9 sustain=0.04 release=0.04 lp=2600
+
+A p1 @rain v11 o4 l16 | [d a >d< a f a >d< a]2 | [d a >d< a f a >d< a]2 | [<b-> f b- f d f b- f]2 | [c g >c< g e g >c< g]2 |
+A p2 @wind v0 o4 l1 | r | r | r | r |
+A w @tuba o2 l8 | d4. d d4 a4 | d4. d d4 f4 | <b-4. b- b-4 >f4 | c4. c c4 e4 |
+A d l8 | t4. t t4 r4 | t4. t t4 r8 t | t4. t t4 r4 | t4. t t t t t |
+
+B p1 @rain v10 o4 l16 | [d a >d< a f a >d< a]2 | [c g >c< g e g >c< g]2 | [<b-> f b- f d f b- f]2 | [<a> e a e c+ e a e]2 |
+B p2 @wind v13 o4 l4 | a2. g8 f8 | e2 g4. e8 | f4. e8 d4 <b-4> | <a2.> r4 |
+B w @tuba o2 l8 | d4. d d4 a4 | c4. c c4 g4 | <b-4. b- b-4 >f4 | <a4. a a4 >e4 |
+B d l8 | k4. t t4 s4 | k4. t t4 s4 | k4. t t4 s4 | k4. t s s t t |
+B n l8 | [r h]4 | [r h]4 | [r h]4 | [r h]4 |
+
+C p1 @rain v10 o4 l16 | [<g> d g d <b-> d g d]2 | [<a> e a e c+ e a e]2 | [d a >d< a f a >d< a]2 | [d a >d< a f a >d< a]2 |
+C p2 @wind v14 o5 l4 | d2 c8 <b-8 a4 | g4. f8 e4 c+4 | d1 | r1 |
+C w @tuba o2 l8 | <g4. g g4 >d4 | <a4. a a4 >e4 | d4. d d4 a4 | d4. d d4 <a4> |
+C d l8 | k4. t t4 s4 | k4. t t4 s4 | k4. t t4 s4 | k t t t s s s s |
+C n l8 | [r h]4 | [r h]4 | [r h]4 | y1 |
+
+play A B C B C
