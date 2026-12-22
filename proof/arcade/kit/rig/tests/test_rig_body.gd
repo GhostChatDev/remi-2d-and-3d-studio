@@ -15,6 +15,7 @@ func run() -> void:
 	_mirror()
 	await _tails()
 	_trail()
+	_hands()
 	_time()
 
 
@@ -186,6 +187,27 @@ func _trail() -> void:
 		t.step()
 	check(t.pieces() == 0 and t.mesh.get_surface_count() == 0, "and is gone %d steps later" % t.steps)
 	t.free()
+	b.free()
+
+
+## Both hands go to places in the world while the legs walk on.
+func _hands() -> void:
+	var b: RigBody3 = RigBody3.build(RigLooks.ALL["pip_arlo"])
+	root.add_child(b)
+	b.position = Vector3(3, 1, -2)
+	b.rotation.y = 0.8
+	var left: Vector3 = b.global_transform * Vector3(-0.2, 1.0, -0.42)
+	var right: Vector3 = b.global_transform * Vector3(0.2, 1.0, -0.42)
+	var worst: float = 0.0
+	for i in 30:
+		b.hands(left, right, 1.0)
+		b.pose("walk", "loop", i / 30.0)
+		worst = maxf(worst, maxf(b.joint("hand_l").distance_to(left), b.joint("hand_r").distance_to(right)))
+	check(worst < 0.05, "both hands stay on what they hold while the body walks (%.3f m off at most)" % worst)
+	b.hands(left, right, 0.0)
+	for i in 30:
+		b.pose("walk", "loop", i / 30.0)
+	check(b.joint("hand_l").distance_to(left) > 0.1, "and let go again")
 	b.free()
 
 

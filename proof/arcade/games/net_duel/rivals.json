@@ -1,0 +1,57 @@
+{
+"PORTER": {
+	"arena_3d": {"base": "tove", "more": {"name": "Porter", "style": "Trunks and throws", "hp": 150, "walk_f": 17, "walk_b": 13, "moves": {
+		"grapple_l": {"name": "Trunk Lift", "want": 50},
+		"grapple_r": {"name": "Over the Counter", "want": 50},
+		"icebreaker": {"name": "Trolley", "want": 45},
+		"boot": {"want": 15}
+	}}},
+	"classic_2d": {"base": "bram", "more": {"name": "Porter", "style": "Trunks and throws", "hp": 960, "walk_f": 17, "walk_b": 13, "moves": {
+		"throw": {"name": "Trunk Lift", "want": 70},
+		"ram_light": {"name": "Trolley", "want": 60},
+		"heavy_kick": {"want": 20}
+	}}}
+},
+"LARK": {
+	"arena_3d": {"base": "idris", "more": {"name": "Lark", "style": "Fast feet, thin skin", "hp": 145, "walk_f": 29, "walk_b": 26, "run": 76, "dash": 72, "backdash": 88, "moves": {
+		"hop_toll": {"name": "Skylark", "want": 60},
+		"pendulum": {"name": "Swoop", "want": 50},
+		"jab": {"want": 25},
+		"heel": {"name": "Under the Wire", "want": 35}
+	}}},
+	"classic_2d": {"base": "suna", "more": {"name": "Lark", "style": "Fast feet, thin skin", "hp": 820, "walk_f": 33, "walk_b": 27, "dash": 104, "jump_f": 50, "jump_b": 44, "moves": {
+		"crosswind": {"name": "Swoop", "want": 60},
+		"whirl_light": {"name": "Skylark", "want": 60},
+		"crouch_light_kick": {"want": 25},
+		"super": {"damage": 260}
+	}}}
+},
+"MARROW": {
+	"arena_3d": {"base": "tove", "more": {"name": "Marrow", "style": "Slow, and nothing stops him", "hp": 205, "walk_f": 18, "walk_b": 12, "run": 50, "moves": {
+		"anvil": {"name": "Anchor", "damage": 21, "adv": [6, -9], "armor": [6, 21, 1], "want": 80},
+		"net_sweep": {"name": "Undertow", "want": 45},
+		"gangway": {"name": "Bow Wave", "armor": [5, 19, 1], "want": 50}
+	}}},
+	"classic_2d": {"base": "bram", "more": {"name": "Marrow", "style": "Slow, and nothing stops him", "hp": 1300, "walk_f": 16, "walk_b": 12, "moves": {
+		"hammer": {"name": "Anchor", "damage": 118, "want": 80},
+		"stomp": {"name": "Undertow", "want": 50},
+		"ram_heavy": {"name": "Bow Wave", "want": 70},
+		"crouch_heavy_kick": {"name": "Riptide", "want": 45},
+		"throw": {"want": -15}
+	}}}
+},
+"THE STATIC": {
+	"arena_3d": {"base": "idris", "more": {"name": "The Static", "style": "Not where the picture says", "hp": 185, "moves": {
+		"dead_air": {"name": "Dead Air", "cmd": "4+RP", "clip": "shoulder", "frames": [18, 3, 28], "level": "mid", "weight": 3, "damage": 20, "adv": [0, -16], "effect": "splat", "box": [0, 900], "go": [[3, 18, 74]], "safe": [4, 15], "want": 95},
+		"feedback": {"name": "Feedback", "cmd": "6+RP", "clip": "backfist", "frames": [13, 2, 20], "level": "high", "damage": 12, "adv": [6, 0], "box": [0, 1040], "next": [{"cmd": "LP", "to": "feedback_two", "at": 18}], "want": 60},
+		"feedback_two": {"name": "Feedback Again", "from": "string", "kind": "string", "clip": "palm", "frames": [14, 2, 25], "level": "mid", "weight": 2, "damage": 16, "adv": [0, -11], "effect": "knockdown", "box": [0, 1000]},
+		"lantern": {"name": "Carrier Wave", "want": 60}
+	}}},
+	"classic_2d": {"base": "suna", "more": {"name": "The Static", "style": "Not where the picture says", "hp": 980, "moves": {
+		"dead_air": {"name": "Dead Air", "cmd": "4+RP", "kind": "command", "clip": "shoulder", "frames": [18, 3, 26], "level": "mid", "weight": 3, "damage": 90, "adv": [0, -16], "effect": "knockdown", "box": [0, 850], "go": [[3, 18, 74]], "safe": [4, 15], "want": 120},
+		"shot_light": {"name": "Slow Wave", "shot": {"speed": 26, "life": 190}, "want": 80},
+		"shot_heavy": {"name": "Fast Wave", "shot": {"speed": 120, "life": 80}, "want": 60},
+		"spindle": {"name": "Cross Talk", "want": 60}
+	}}}
+}
+}

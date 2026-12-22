@@ -14,7 +14,7 @@ const EFFECTS: Array[String] = ["none", "launch", "knockdown", "crumple", "splat
 const FROMS: Dictionary = {"stand": 1, "crouch": 2, "rise": 4, "air": 8, "run": 16, "side": 32, "down": 64, "string": 0}
 const KEYS: Array[String] = ["name", "cmd", "from", "kind", "clip", "frames", "level", "damage", "weight", "adv", "box", "wide", "effect", "vy", "ch", "ch_vy",
 	"push", "track", "go", "rise", "duck", "hop", "low", "armor", "safe", "cancel", "next", "cost", "gain", "break", "window", "hold", "swap", "shot", "ground",
-	"pop", "points", "shove"]
+	"pop", "points", "shove", "want"]
 const BOX_HEIGHTS: Array = [[1150, 1650], [450, 1500], [0, 420], [350, 1750], [600, 1400]]
 
 var index: int = -1
@@ -47,6 +47,7 @@ var counter_vy: int = 0
 var push: int = 300                 # mm the other one slides on hit
 var push_block: int = 200
 var pop: int = 60                   # mm per step upward when it hits a body in the air
+var want: int = 0                   # how much the computer player likes this move, on top of what it is worth; 10 is an ordinary move
 var points: int = 1                 # juggle points it uses
 var shove: int = 14                 # mm per step a body in the air is carried along
 
@@ -148,6 +149,7 @@ static func read(move_id: String, d: Dictionary, pauses: PackedInt32Array) -> Fi
 	m.push_block = push[1]
 	m.pop = int(d.get("pop", 52 + 6 * m.weight))
 	m.points = int(d.get("points", 1))
+	m.want = int(d.get("want", 0))
 	m.shove = int(d.get("shove", 4 + 5 * m.weight))
 	var box: Array = d.get("box", [0, 900])
 	var heights: Array = [-150, 900] if m.from == From.AIR else BOX_HEIGHTS[m.level]

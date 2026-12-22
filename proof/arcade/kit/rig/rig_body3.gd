@@ -34,6 +34,8 @@ var _was_mirrored: bool = false
 var _tails: Array[RigTails.Chain] = []
 var _prop: Node3D
 var _prop_tip := Vector3.ZERO
+var _hand_goal: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _hand_pull: float = 0.0          ## 0 = hands as the clip has them, 1 = at the goals
 static var _meshes: Dictionary[int, ArrayMesh] = {}
 
 
@@ -164,8 +166,36 @@ func _world() -> Transform3D:
 	return global_transform if is_inside_tree() else transform
 
 
+## Puts both hands to places in the world, on top of any clip: carrying, a wheel, a rail. Set it before pose(), each step;
+## amount 0 lets go. Arms do not grow: what is too far away is only pointed at.
+func hands(left: Vector3, right: Vector3, amount: float) -> void:
+	_hand_goal = [left, right]
+	_hand_pull = clampf(amount, 0.0, 1.0)
+
+
+## `miss` is how far the fists were off the goals after the first try.
+func _with_hands(miss: Array[Vector3]) -> PackedVector3Array:
+	var ch: PackedVector3Array = _shown.duplicate()
+	var home: Transform3D = _world().affine_inverse()
+	var chest: Basis = _pose.turn[RigBones.CHEST].transposed()
+	for side: int in 2:
+		var way: float = -1.0 if side == 0 else 1.0
+		var wrist: Vector3 = home * _hand_goal[side]
+		wrist -= (wrist - _pose.joint("shoulder_l" if side == 0 else "shoulder_r")).normalized() * 0.07 * bones.hand + miss[side]
+		var own: Vector3 = chest * (wrist - _pose.place[RigBones.CHEST]) - Vector3(way * RigBones.SHOULDER_X * bones.wide, 0, 0) - bones.shoulder_line()
+		ch[RigPose.LH + side * 3] = ch[RigPose.LH + side * 3].lerp(own / bones.arm, _hand_pull)
+		ch[RigPose.LE + side * 3] = ch[RigPose.LE + side * 3].lerp(Vector3(way * 0.8, -1.0, 0.3), _hand_pull)
+		ch[RigPose.LR + side * 3] = ch[RigPose.LR + side * 3].lerp(Vector3.ZERO, _hand_pull)
+	ch[RigPose.G] = ch[RigPose.G].lerp(Vector3(0.9, 0.9, 0), _hand_pull)
+	return ch
+
+
 func _apply() -> void:
 	_pose.solve(_shown)
+	if _hand_pull > 0.0:
+		_pose.solve(_with_hands([Vector3.ZERO, Vector3.ZERO]))
+		var home: Transform3D = _world().affine_inverse()
+		_pose.solve(_with_hands([_pose.joint("hand_l") - home * _hand_goal[0], _pose.joint("hand_r") - home * _hand_goal[1]]))
 	skeleton.set_bone_pose_position(0, _pose.hips_at)
 	var turns: Array[Quaternion] = _pose.local
 	for i in RigBones.COUNT:

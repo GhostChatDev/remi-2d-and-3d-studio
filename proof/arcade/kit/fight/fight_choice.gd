@@ -122,7 +122,8 @@ static func attack(sim: FightSim, me: FightBody, gap: int, foe_low: bool, smart:
 				weight = 2
 			if m.kind == K.SUPER:
 				weight = 3
-		weight = maxi(weight, 0)
+		if m.kind != K.SNUFF or weight > 0:
+			weight = maxi(weight + m.want, 0)
 		sum += weight
 		if weight > 0 and dice.call(sum) < weight:
 			pick = m

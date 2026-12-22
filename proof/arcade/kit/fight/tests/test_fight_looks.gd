@@ -26,6 +26,8 @@ func run() -> void:
 			_falls_once(id, kind, body)
 		for by: String in ["blow", "throw"]:
 			_beaten(kind, by, body)
+	for kind: String in ["arena_3d", "classic_2d"]:
+		_stays_down(kind, body)
 	for clip: String in FightBody.STRIDES:
 		check(absi(roundi(absf(clips.call("stride", clip)) * 1000) - int(FightBody.STRIDES[clip])) <= 1, "%s: the stride is the one of the body" % clip)
 
@@ -159,3 +161,43 @@ func _beaten(kind: String, by: String, body: Node3D) -> void:
 	check(sim.wins[0] == 1 and lay > 60, "%s: knocked out by a %s (%d steps on the floor)" % [kind, by, lay])
 	check(rise < 0.2, "%s: after a %s the beaten one stays down (head rises %.2f m)" % [kind, by, rise])
 	check(jerk < 0.3, "%s: after a %s he falls without a jump in the picture (%.2f m in a step)" % [kind, by, jerk])
+## Who is knocked out falls once and lies there: after touching the floor the head never comes up again.
+func _stays_down(kind: String, body: Node3D) -> void:
+	var outs: int = 0
+	var by_throw: int = 0
+	var up: float = 0.0
+	var end: float = 0.0
+	var ids := FightData.ids(kind)
+	for fight in 8:
+		var sim := FightSim.new(FightRules.of_kind(kind), FightData.load_id(ids[fight % 2]), FightData.load_id(ids[1 - fight % 2]), fight)
+		var cpu: Array[FightCpu] = [FightCpu.new(1, fight), FightCpu.new(5, fight + 40)]
+		var me: FightBody = sim.fighters[0]
+		if fight % 4 == 3:           # the last blow is a throw
+			me.hp = 1
+			sim.fighters[1].x = me.x + 600
+		var low: float = 9.0
+		var held: bool = false
+		var on_floor: int = 0
+		for i in 9000:
+			if fight % 4 == 3:
+				sim.step(0, FightInput.LP | FightInput.LK if i % 30 == 29 else 0)
+			else:
+				sim.step(cpu[0].think(sim, 0), cpu[1].think(sim, 1))
+			held = held or me.state == S.HELD
+			var view: Dictionary = me.view()
+			body.call("pose", view.clip, view.phase, view.t / 1000.0)
+			if me.hp > 0 or me.state != S.DOWN:
+				continue
+			var head: float = body.call("joint", "head").y
+			low = minf(low, head)
+			up = maxf(up, head - low)
+			on_floor += 1
+			if on_floor == 40:
+				end = maxf(end, head)
+				outs += 1
+				by_throw += int(held and fight % 4 == 3)
+				break
+			if sim.phase == "over":
+				break
+	check(outs >= 6 and by_throw >= 1, "%s: %d knock-outs looked at, %d by a throw" % [kind, outs, by_throw])
+	check(up < 0.12 and end < 0.5, "%s: who is out falls once and stays down (the head comes up %.2f m, ends at %.2f m)" % [kind, up, end])
