@@ -28,7 +28,8 @@ const TABLE: Dictionary = {
 	"land_2": "thud_2 | foot_{ground} +3 | cloth_big -4",
 	"land_3": "thud_3 | foot_{ground} +5 | scuff +2 @2 | cloth_big",
 	"land_4": "thud_4 | crack_2 -5 | on_{floor}_2 -5 @1 | cloth_big +2 | tail_3",
-	"land_soft_4": "thud_4 | foot_{ground} +9 | foot_{ground} +5 @4 | cloth_big +2 | tail_3",       # nothing breaks
+	"land_soft_3": "body_3 -2 | foot_{ground} +6 | scuff +2 @2 | cloth_big",                          # a thud has little stones in it
+	"land_soft_4": "body_4 -1 | foot_{ground} +9 | foot_{ground} +5 @4 | cloth_big +2 | tail_3",
 	"dash": "rush | foot_{ground} +2 | cloth_big",
 	"dash_end": "scuff -1 | cloth -2",
 	"wind": "cloth",

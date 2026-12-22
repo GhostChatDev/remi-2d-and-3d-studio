@@ -54,10 +54,11 @@ func _words() -> void:
 	var same: Array[String] = []
 	for ground in SndLayers.GROUNDS:
 		for event: String in SndLayers.FEET:
-			for weight: int in [1, 4]:
+			for weight: int in [1, 2, 3, 4]:
 				var words := SndLayers.line(event, {"weight": weight, "kind": "ground", "ground": ground})
-				if words.contains("foot_") and not words.contains("foot_" + ground) or (ground in SndLayers.SOFT and words.contains("stone")):
-					same.append("%s on %s: %s" % [event, ground, words])
+				var stony := SndLayers.layers(words).any(func(l: Dictionary) -> bool: return SndParts.ALL[l.part].voices.any(func(v: Dictionary) -> bool: return v.get("modes") == SndParts.STONE))
+				if words.contains("foot_") and not words.contains("foot_" + ground) or (ground in SndLayers.SOFT and stony):
+					same.append("%s %d on %s: %s" % [event, weight, ground, words])
 	check(same.is_empty(), "each ground is heard in every event of the feet, and nothing cracks like stone on a soft one %s" % [same])
 	check(SndLayers.line("land", {"weight": 4, "ground": "wood"}).contains("on_wood_2") and SndLayers.line("land", {"weight": 4, "ground": "wet"}).contains("on_stone_2"), "a hard landing strikes the floor itself")
 	check(SndLayers.line("step", {"ground": "dirt"}) == "foot_earth" and SndLayers.line("hit", {"weight": 1, "material": "iron"}).contains("on_metal_1"), "dirt is earth, iron is metal")
