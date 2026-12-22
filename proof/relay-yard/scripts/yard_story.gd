@@ -3,9 +3,11 @@ extends Node3D
 ## Puts the story in the yard: Odrun stands by the hazard, the player can talk to him, the key and
 ## the ending are story events. The game can be won without ever talking to him.
 
+signal ending_started(which: String)   # "send", "keep" or "quiet"
+
 const STORY: String = "res://story/lamp_key.json"
 const STRINGS: String = "res://story/strings.csv"
-const ODRUN_POS: Vector3 = Vector3(2.2, 0.0, -1.0)   # m
+const ODRUN_POS: Vector3 = Vector3(3.2, 0.0, -0.4)   # m
 const TALK_DISTANCE: float = 1.8                      # m, flat distance
 
 var player: YardPlayer
@@ -50,6 +52,7 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	quest = Label.new()
+	RunGame.style_label(quest, 24)
 	quest.position = Vector2(16.0, 80.0)
 	layer.add_child(quest)
 	prompt = Button.new()
@@ -60,7 +63,7 @@ func _ready() -> void:
 	prompt.pressed.connect(talk)
 	layer.add_child(prompt)
 	game.run_started.connect(_reset)
-	game.won.connect(func() -> void: box.open("endings"))
+	game.won.connect(_play_ending)
 	var body := StaticBody3D.new()  # so nobody walks through him
 	body.position = ODRUN_POS + Vector3(0.0, 0.8, 0.0)
 	body.collision_layer = 1
@@ -77,6 +80,11 @@ func _ready() -> void:
 	stand_in.mesh = mesh
 	body.add_child(stand_in)
 	add_child(body)
+
+
+func _play_ending() -> void:
+	box.open("endings")
+	ending_started.emit("send" if runner.flags.has("send") else "keep" if runner.flags.has("keep") else "quiet")
 
 
 func can_talk() -> bool:
