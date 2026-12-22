@@ -1,0 +1,61 @@
+# Game studio for Godot 4: read this page, then only what your job needs
+
+A handbook (00 to 42) and tested code (`proof/`) for making original 2D and 3D games. All of it together is about 150,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
+
+## How to read
+1. Find your kind of game in table A and your job in table B. Read those sections, nothing else.
+2. `36 §2` means chapter 36, section 2. Get its lines: `grep "^36" CONTENTS.md`, then `sed -n '26,31p' 36-*.md`. Can't run commands? Open the chapter and search for the heading.
+3. Need a word that is not in the tables? `grep -i "coyote" CONTENTS.md [0-9]*.md`, then open only those lines.
+4. Code: read the comment at the top of a kit file and its block in `proof/arcade/CONTRACT.md`. Open a whole file only to change it.
+5. Next job, next row. What you read for the last job does not need reading again.
+
+## A. Kind of game (read once, at the start)
+| Game | Read | Kits in `proof/arcade/kit/` | Example in `proof/arcade/games/` |
+|---|---|---|---|
+| Castle to explore, metroidvania | 42 A5, 38 §1-4, 36 §1 | action sprite rig sound test | `castle` |
+| Roguelite, new run every time | 42 A5, 38 §5-7, 36 §1 | action sprite rig sound test | `castle` |
+| Blade action | 42 A4, 37 part B, 36 §1-2 | action sprite rig sound test | `blade` |
+| Painted combo action RPG | 18 recipe 3, 36 §1-2 | action sound test | `blade` (pixels, not painted) |
+| Run-and-gun | 42 A3, 37 part A, 36 §1 | action sprite rig sound test | `rungun` |
+| 2D fighter | 42 A2, 32 §1-3 | fight rig sprite sound test | `street` |
+| 3D fighter | 42 A1, 32 §1-3, 33 §1-4 | fight rig sound test | `arena` |
+| Creature RPG | 39 §1-3, 42 A6 | rpg sound test | `monsters` |
+| 3D sword adventure | 42 A7, 21 §1-5 | rig action sound test | `warden` |
+| Online or co-op | 42 A8, 35 §1-3 | net fight rig sound test | `net_duel` |
+| Other 3D game | 29 §1-2, 20 §1-2, 31 (one recipe) | rig sound test | `proof/relay-yard` |
+| Other 2D game | 02 (one genre: `grep "^02" CONTENTS.md`) | action sound test | `feel_room` |
+
+## B. Job (read when you do it)
+| Job | 2D | More for 3D |
+|---|---|---|
+| Brief, idea | 01 §1-11, 07 step 0 | 01 §1b |
+| Project, input, tests | 07 step 1, 08 §1, 08 §5, 41 §1 | 20 §1-4 |
+| Move and jump | 04 §1-2, 04 §7, 36 §1 | 21 §1-5 |
+| Hits, combos, shake, freeze | 04 §3, 04 §5, 36 §2-3 | 33 §4 |
+| Camera | 04 §4, 36 §6 | 21 §5, 33 §2 |
+| Foes and bosses | 36 §4-5, 34 §4-5 | 34 §6 |
+| Levels | 11 §1-6, 36 §7 | 29 §2-4 |
+| Art style | 24 §1-5, 03 part 2, 03 (one style) | 25 §1-3, 27 §1-2 |
+| Animation | 04 §6, 19 §4-6 | 28 §1-5 |
+| Pixel sprites from 3D bodies | 40 §1-4 | |
+| Drawn sprites and sheets | 19 §2-3, 19 §8, 13 §3-6 | 26 §1-5 |
+| Sound and music | 05 §1-4, 05 §7, 40 §5-6 | 30 §2 |
+| Story, quests, talk | 22 §1-5, 23 §1-4 | |
+| HUD, menus, settings | 12 §1-7 | 30 §1 |
+| Saves | 08 §9 | |
+| Playtest, balance | 14 §1-4, 41 §3-4 | |
+| Accessibility | 15 §1-6 | 21 §7 |
+| Speed, phones | 07 step 14, 13 §9 | 30 §3 |
+| Export, store | 08 §10, 09 §1-5, 16 §1-4 | |
+| Names, licences, what not to copy | 10 §1-4 | |
+
+## Always
+- The person's idea leads. Games they name are references for feel, never for names, looks, levels or music.
+- Copy whole kit folders into `kit/` of the game's own repo and leave them unchanged. The people and places of our example games stay here.
+- Gray boxes first. Art only after moving and hitting feel good.
+- Every feel number has a name and a unit. Rules get tests that run without a screen; never weaken a test.
+- One step, one pull request, about 400 lines. Say what was not checked.
+- Each chapter from 32 on has "Not proven": read it before you promise something.
+
+## Changing the studio itself
+Run `node design/source/make-contents.js` after any change of a chapter, then `node design/source/check-chapters.js`, `node --test design/source/*.test.js` and `proof/run-tests.sh <word>`.

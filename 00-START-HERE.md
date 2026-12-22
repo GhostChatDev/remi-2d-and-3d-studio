@@ -6,6 +6,8 @@ This project turns Ghost Code into a small game studio. It makes 2D games, 2.5D 
 
 **Fighters, action, castles, monsters, co-op.** Files 32 to 42 come from proof/arcade: nine small games and rooms on shared, tested kits. If your game is of such a kind, start from its kit, not from nothing. The recipes are in 42 arcade recipes.
 
+**AIs read little, on purpose.** AGENTS.md is the table of contents: kind of game and job, then the few sections to read. CONTENTS.md lists every section with its lines and size. Together the chapters are about 150,000 tokens; the reading for one job is a few thousand.
+
 ## What is in the box
 
 | File | What it is for | When Ghost Code reads it |
@@ -57,7 +59,7 @@ This project turns Ghost Code into a small game studio. It makes 2D games, 2.5D 
 ## Setup, once (about 10 minutes)
 1. In Ghost Code, make a new project. Name it "Game Studio" (or any name you like).
 2. Open PROJECT-INSTRUCTIONS.md, copy everything, paste it into the project's Instructions box.
-3. Add files 00 to 42 to the project as project files.
+3. Add files 00 to 42, AGENTS.md and CONTENTS.md to the project as project files.
 4. Pick the agent you build games with (a game agent, like Ghost Gamer, gets the game tools: game_kit, playtest, make_image).
 
 ## Make a game (every game)
