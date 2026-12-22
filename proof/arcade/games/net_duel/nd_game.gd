@@ -412,7 +412,8 @@ func toggle_other() -> void:
 	elif rival != null and mode == Mode.FIGHT:
 		_other = SubViewportContainer.new()
 		_other.stretch = true
-		_other.size = Vector2(320, 180)
+		_other.size = Vector2(640, 360)   # drawn twice as large and shown at half size, so that it stays clear in a big window
+		_other.scale = Vector2(0.5, 0.5)
 		_other.position = Vector2(hud.size.x - 344, hud.size.y - 204)
 		var small := SubViewport.new()
 		small.own_world_3d = true
@@ -421,8 +422,8 @@ func toggle_other() -> void:
 		_other_stage = NdStage.new()
 		small.add_child(_other_stage)
 		_other_stage.start(rival.theirs, _looks_of(rival.theirs))
-		var words := NdUi.label("THE FAR END NOW", 13, NdUi.GOLD, true)
-		words.position = Vector2(8, 4)
+		var words := NdUi.label("THE FAR END NOW", 26, NdUi.GOLD, true)
+		words.position = Vector2(16, 8)
 		_other.add_child(words)
 
 

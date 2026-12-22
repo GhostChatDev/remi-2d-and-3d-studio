@@ -34,10 +34,10 @@ void sky() {
 	vec2 star = EYEDIR.xz / (h + 0.4) * 60.0;
 	c += stars * vec3(0.8, 0.9, 1.0) * step(0.9945, hash(floor(star))) * smoothstep(0.3, 0.7, h) * (1.0 - smoothstep(0.1, 0.3, length(fract(star) - 0.5)));
 	if (aurora > 0.0) {              // curtains of light that wander
-		float turn = atan(EYEDIR.x, -EYEDIR.z);
-		float fold = turn * 3.0 + 0.5 * sin(turn * 5.0 + TIME * 0.13) + 0.25 * sin(turn * 11.0 - TIME * 0.21);
-		float foot = 0.16 + 0.07 * sin(fold * 1.7) + 0.03 * sin(fold * 6.0);
-		float curtain = smoothstep(foot, foot + 0.03, h) * exp(-(h - foot) * 6.5) * (0.55 + 0.45 * sin(fold * 14.0 + TIME * 0.6)) * (0.6 + 0.4 * sin(turn * 2.0 + 1.0));
+		float turn = atan(EYEDIR.x, -EYEDIR.z);   // only whole numbers of waves round the sky, or there is a seam
+		float fold = 0.5 * sin(turn * 5.0 + TIME * 0.13) + 0.25 * sin(turn * 11.0 - TIME * 0.21);
+		float foot = 0.16 + 0.07 * sin(turn * 5.0 + fold * 1.7) + 0.03 * sin(turn * 18.0 + fold * 6.0);
+		float curtain = smoothstep(foot, foot + 0.03, h) * exp(-(h - foot) * 6.5) * (0.55 + 0.45 * sin(turn * 42.0 + fold * 14.0 + TIME * 0.6)) * (0.6 + 0.4 * sin(turn * 2.0 + 1.0));
 		c += aurora * curtain * mix(vec3(0.15, 1.0, 0.55), vec3(0.55, 0.25, 0.95), smoothstep(foot, foot + 0.32, h));
 	}
 	vec3 under = mix(mix(low, below, 0.6), below, smoothstep(0.0, -0.25, h));

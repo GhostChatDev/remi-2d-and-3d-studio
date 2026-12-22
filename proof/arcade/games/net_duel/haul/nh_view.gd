@@ -93,8 +93,9 @@ func show_step(own: NhWalker) -> void:
 	game.place.show_step(clock, won, storm())
 	_show_ring()
 	var rain: float = 0.0 if won else smoothstep(0.25, 0.9, storm())
-	for i in int(rain * 5.0 + randf()):
-		var near := camera.global_position + Vector3(randf_range(-7, 7), randf_range(2.5, 4.5), randf_range(-7, 7)) - camera.global_basis.z * 5.0
+	for i in int(rain * 7.0 + randf()):
+		var turn := randf() * TAU        # around the eye, never so near that one drop fills the picture
+		var near := camera.global_position + Vector3(sin(turn), 0, cos(turn)) * randf_range(3.5, 11.0) + Vector3(0, randf_range(2.5, 4.5), 0)
 		sparks.add(0, near, 0.011, 24, Color(0.7, 0.82, 1.0, 0.45), Vector3(1.5, -13.0, 0.6))
 	var wind := NhPlace.gust(clock)
 	if wind != _wind_was:
