@@ -4,6 +4,10 @@ extends TestKit
 ## SEE=<step> prints 400 steps of its thoughts, TRACE=1 every room.
 
 const LIMIT: int = 35000
+## The way to the better end is too long for one test. Each part starts with what the part before it really had written down
+## in its chair, and `brings` proves that it had at least this.
+const NIGHT_2: Dictionary = {"room": "l4", "chair": "l4", "level": 7, "hp": 80, "beaten": ["doorman", "tallow"], "abilities": ["air_jump", "slide"], "names": [0], "taken": ["h3:0:heart", "h10:a:air_jump", "c6:a:slide", "c9:n:1"]}
+const NIGHT_3: Dictionary = {"room": "l4", "chair": "l4", "level": 8, "hp": 85, "met": true, "beaten": ["doorman", "tallow", "archivist"], "abilities": ["air_jump", "slide", "rise", "mist"], "names": [0, 1, 2], "told": [0, 1, 2], "taken": ["h3:0:heart", "h10:a:air_jump", "c6:a:slide", "c9:n:1", "l8:a:rise", "a7:a:mist", "a11:n:3", "l9:0:vestment", "l9:n:2"], "gear": ["vestment"], "coat": "vestment"}
 
 var game: CasGame
 var bot: CasBot
@@ -13,7 +17,7 @@ var falls: int = 0
 
 ## From the title on. `start`: a saved House to go on with; empty: the first evening. True when the whole way was walked.
 func tour(way: Array, start: Dictionary) -> bool:
-	CasSave.path = "user://castle_test_%s.json" % ("end" if start.size() > 0 else "house")
+	CasSave.path = "user://castle_test_%s.json" % get_script().resource_path.get_file().get_basename()
 	CasSave.forget()
 	if not start.is_empty():
 		CasSave.write({"house": start})
@@ -24,6 +28,7 @@ func tour(way: Array, start: Dictionary) -> bool:
 	await frames(5)
 	bot = CasBot.new(game, "hunter")
 	bot.goals = way.duplicate()
+	bot.want_row = func(m: CasMenu) -> int: return m.rows.size() - 1 if m.rows[-1].text == "Good night" else 0
 	var last := ""
 	var from := 0
 	var hp := 0
@@ -54,9 +59,30 @@ func tour(way: Array, start: Dictionary) -> bool:
 			print("stuck in %s at %s, goal %s, edge %s, state %s" % [last, p.hero.position, bot.goals.slice(0, 1), bot._edge, p.hero.st])
 			break
 	print("steps %d, rooms %d, moves %d, off %d, falls %d, log %s" % [bot.steps, bot.rooms_seen.size(), bot.moves, bot.tricks, falls, bot.log.slice(0, 5)])
+	if OS.has_environment("TRACE"):
+		print(CasSave.read().get("house", {}))
 	bot.send(0)
 	check(bot.rooms_seen.size() > 1 and bot.unseen.is_empty(), "the hero is in the picture in every step of %d rooms (%d steps not: %s)" % [bot.rooms_seen.size(), bot.unseen.size(), bot.unseen.slice(0, 2)])
 	return bot.goals.is_empty() and bot.log.is_empty()
+
+
+## What the saved House lacks of this start, as "key: ..." lines.
+func lacks(start: Dictionary) -> Array:
+	var d: Dictionary = CasSave.read().get("house", {})
+	var out: Array = []
+	for key: String in start:
+		var have: Variant = d.get(key)
+		if start[key] is Array:
+			for x: Variant in start[key]:
+				if not (have is Array and have.any(func(y: Variant) -> bool: return str(y) == str(x) or (y is float and int(y) == int(x)))):
+					out.append("%s: %s" % [key, x])
+		elif start[key] is int and int(have if have != null else 0) < start[key] or not start[key] is int and have != start[key]:
+			out.append("%s: %s, not %s" % [key, have, start[key]])
+	return out
+
+
+static func from(start: Dictionary) -> Dictionary:
+	return CasHouse.fresh().merged(start.duplicate(true), true)
 
 
 func done() -> void:

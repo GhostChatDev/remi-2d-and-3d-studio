@@ -325,6 +325,9 @@ func _arrived(goal: Array) -> int:
 			if back == 0:
 				goals.pop_front()
 			return back
+		if spot.sign == "l" and game.play.h.d.met and game.play.h.untold() == 0:      # the librarian has heard it
+			goals.pop_front()
+			return 0
 		_used += 1
 		if spot.sign == "s" and _used > 5:            # sat down
 			_used = 0
