@@ -108,9 +108,14 @@ func phase_at(step: int) -> Dictionary:
 	return {"phase": "recovery", "t": clampf(float(step - startup - active + 1) / maxi(recovery, 1), 0.0, 1.0)}
 
 
+## Its weight as it is felt, 1 to 4: mid when nobody said it.
+func felt() -> int:
+	return weight if weight > 0 else ActWeight.MID
+
+
 ## What the target gets. `from` is the attacker.
 func hit(attacker: Node, facing: int) -> Dictionary:
-	var w := weight if weight > 0 else ActWeight.MID
+	var w := felt()
 	return {"name": name, "damage": damage, "knock": (knock if knock >= 0.0 else ActWeight.KNOCK[w]) * facing, "launch": launch, "stun": stun if stun >= 0 else ActWeight.STUN[w],
 		"freeze": freeze if freeze >= 0 else ActWeight.freeze(w), "shake": shake, "weight": w, "from": attacker, "dir": facing, "kind": "blow", "pierces_guard": pierces_guard}
 

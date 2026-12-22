@@ -140,7 +140,10 @@ func _hit(s: Dictionary, r: Rect2i) -> void:
 	var weight := ActWeight.of(s.weight)
 	var hit := {"name": s.clip, "damage": s.damage, "knock": s.get("knock", 1.0) * dir, "launch": s.get("launch", 0.0), "stun": s.get("stun", 8), "freeze": s.get("freeze", ActWeight.SHOT[weight]),
 		"weight": weight, "from": s.owner if is_instance_valid(s.owner) else null, "dir": dir, "kind": "shot", "shake": 0.0}
-	for answer in ActBox.strike(s.team, r, hit, s.done):
+	var answers := ActBox.strike(s.team, r, hit, s.done)
+	if not answers.is_empty() and hit.from is ActHero:
+		(hit.from as ActHero).tell_hits(s.clip if s.clip != "" else "shot", weight, answers)
+	for answer in answers:
 		if answer.result == "parry":          # it flies back to where it came from
 			s.team = (answer.box as ActBox).team
 			s.v = -s.v

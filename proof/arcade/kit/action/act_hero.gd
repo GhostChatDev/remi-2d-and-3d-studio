@@ -14,6 +14,7 @@ signal died
 
 const SHOOT_POSE: int = 16             # steps the arm stays up after a shot
 const GUN_KEYS: Array[String] = ["every", "max", "auto", "charge", "charged"]   # about the gun, not about its shots
+const COMBO_WAIT: int = 50             # steps without a hit after which a new row of hits begins
 const SEARCH: int = 600                # places looked at for a floor when the last safe one is taken
 
 var hp: int = 1
@@ -22,6 +23,8 @@ var attack: ActAttack = null
 var connected: bool = false            # this attack has hit something
 var chain_i: int = 0
 var chain_left: int = 0
+var combo: int = 0                     # blows and shots that hit, one after the other; being hurt ends the row
+var combo_left: int = 0
 var lost: int = 0                      # health that hitting back can still return
 var regain_left: int = 0
 var gun_wait: int = 0
@@ -100,6 +103,7 @@ func _step() -> void:
 	shoot_t = maxi(shoot_t - 1, 0)
 	_flash = maxi(_flash - 1, 0)
 	regain_left = maxi(regain_left - 1, 0)
+	combo_left = maxi(combo_left - 1, 0)
 	if regain_left == 0:
 		lost = 0
 	super()
@@ -124,7 +128,10 @@ func _try_actions() -> void:
 
 func _do_state() -> void:
 	match st:
-		"attack": _attack()
+		"attack":
+			if t == attack.startup:
+				tell("swing", {"move": attack.name, "weight": attack.felt()})
+			_attack()
 		"parry": _parry()
 		"hurt": _helpless()
 		"dead": _helpless()
@@ -181,6 +188,7 @@ func start_attack(attack_name: String) -> void:
 	_parts = 0
 	_air_attack = not on_floor
 	attacked.emit(attack_name)
+	tell("wind", {"move": attack_name, "weight": attack.felt()})
 
 
 func _attack() -> void:
@@ -236,6 +244,7 @@ func _answer(results: Array[Dictionary]) -> void:
 	if results.is_empty():
 		return
 	connected = true
+	tell_hits(attack.name, attack.felt(), results)
 	for r in results:
 		connected_hit.emit(attack.name, r.result)
 		if r.result == "hit" and lost > 0:
@@ -249,6 +258,20 @@ func _answer(results: Array[Dictionary]) -> void:
 		vel.y = -up
 		_fresh = true
 		_cut = false
+
+
+## Says who was hit by one blow or shot. All of them carry the same number of the row.
+func tell_hits(move_name: String, weight: int, results: Array[Dictionary]) -> void:
+	if results.any(func(r: Dictionary) -> bool: return r.result == "hit"):
+		combo = combo + 1 if combo_left > 0 else 1
+		combo_left = COMBO_WAIT
+	for r in results:
+		tell("hit", {"move": move_name, "weight": weight, "at": r.at, "push": r.push, "result": r.result, "other": (r.box as ActBox).body, "combo": combo})
+
+
+## Down with a slam it is never a light landing.
+func _came_down(speed: float, weight: int) -> void:
+	super(speed, maxi(weight, attack.felt()) if attack != null and attack.slam > 0.0 else weight)
 
 
 func _slam_down() -> void:
@@ -308,9 +331,12 @@ func take(hit: Dictionary) -> String:
 	_flash = 4
 	facing = -int(hit.get("dir", -facing))
 	vel = Vector2(-facing * feel.hurt_knock.x, -feel.hurt_knock.y)
+	combo_left = 0
 	was_hurt.emit(damage)
+	tell("hurt", {"damage": damage, "push": vel.normalized()})
 	if hp <= 0:
 		died.emit()
+		tell("die")
 	return "hit"
 
 
