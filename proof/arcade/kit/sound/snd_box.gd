@@ -12,12 +12,13 @@ const BUSES: Array[String] = ["Music", "Sfx"]
 
 static var counts: Dictionary = {}  # id -> how often it was asked for
 static var tune: String = ""        # the tune that plays now, "" = none
+static var always: bool = false     # true = really play without a screen too; for tests
 static var _box: SndBox
 static var _streams: Dictionary = {}
-static var _levels: Dictionary = {}
+static var _levels: Dictionary = {} # id -> dB; the ready effects from levels.json, the game's own from add()
+static var _levels_read: bool = false
 
-var _pools: Dictionary = {}         # "flat" / "2d" / "3d" -> players
-var _next: Dictionary = {}
+var _pools: Dictionary = {}         # "flat" / "2d" / "3d" -> players, the one that started longest ago first
 var _played: Dictionary = {}        # id -> step it last sounded; the same sound twice in a step would only be louder
 var _music: Array[AudioStreamPlayer] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()   # only for pitch, never for rules
@@ -64,6 +65,7 @@ static func forget_counts() -> void:
 
 ## A sound of the game's own, made with SndChip or loaded.
 static func add(id: String, stream: AudioStream, db: float = 0.0) -> void:
+	_read_levels()
 	_streams[id] = stream
 	_levels[id] = db
 
@@ -87,7 +89,7 @@ static func volume(bus: String) -> float:
 
 
 static func silent() -> bool:
-	return DisplayServer.get_name() == "headless"
+	return DisplayServer.get_name() == "headless" and not always
 
 
 static func _make_buses() -> void:
@@ -98,8 +100,7 @@ static func _make_buses() -> void:
 
 
 static func _stream(id: String, complain: bool = true) -> AudioStream:
-	if _levels.is_empty():
-		_levels = JSON.parse_string(FileAccess.get_file_as_string(SndFx.FOLDER + "levels.json"))
+	_read_levels()
 	if not _streams.has(id):
 		var path := SndSong.path(id) if SndSong.NAMES.has(id) else SndFx.path(id)
 		if ResourceLoader.exists(path):
@@ -109,6 +110,13 @@ static func _stream(id: String, complain: bool = true) -> AudioStream:
 		elif complain:
 			push_error("SndBox: there is no sound '%s'" % id)
 	return _streams.get(id)
+
+
+## Has its own flag: a game may add its own sound before the first ready one is played.
+static func _read_levels() -> void:
+	if not _levels_read:
+		_levels_read = true
+		_levels.merge(JSON.parse_string(FileAccess.get_file_as_string(SndFx.FOLDER + "levels.json")))
 
 
 static func _get_box() -> SndBox:
@@ -134,18 +142,14 @@ func _start(id: String, stream: AudioStream, at: Variant, pitch: float) -> void:
 	player.play()
 
 
-## A free player of a pool, or the one that started first. Players are made when first needed.
+## A free player of a pool, or the one that started longest ago. Players are made when first needed.
 func _player(kind: String) -> Node:
-	if not _pools.has(kind):
-		_pools[kind] = []
-		_next[kind] = 0
-	var pool: Array = _pools[kind]
-	for p: Node in pool:
-		if not p.playing:
-			return p
-	if pool.size() == VOICES:
-		_next[kind] = (_next[kind] + 1) % VOICES
-		return pool[_next[kind] - 1]
+	var pool: Array = _pools.get_or_add(kind, [])
+	var free := pool.find_custom(func(p: Node) -> bool: return not p.playing)
+	if free >= 0 or pool.size() == VOICES:
+		var used: Node = pool.pop_at(maxi(free, 0))
+		pool.append(used)
+		return used
 	var player: Node
 	match kind:
 		"2d":
@@ -164,6 +168,8 @@ func _player(kind: String) -> Node:
 
 
 func _cross(stream: AudioStream, fade: float) -> void:
+	if _duck != null:
+		_duck.kill()                # it would pull on a tune that is on its way out
 	for old in _music:
 		var t := create_tween()
 		t.tween_property(old, "volume_db", SILENT_DB, maxf(fade, 0.01))
