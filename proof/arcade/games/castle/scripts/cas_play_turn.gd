@@ -357,8 +357,8 @@ func goal() -> Dictionary:
 	return {"text": "Open the locked hall", "room": t.plan.first("ante")} if t.key else {"text": "Find the key", "room": ""}
 
 
-func rooms() -> Dictionary:
-	return t.plan.rooms
+func route(to: Dictionary) -> Dictionary:
+	return CasRoute.next(t.plan.rooms, t.plan.grid, stage.room.id, "", to.room, "", -1)
 
 
 func draw_hud(on: CanvasItem) -> void:

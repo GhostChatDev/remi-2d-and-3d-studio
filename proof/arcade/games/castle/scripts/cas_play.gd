@@ -100,7 +100,26 @@ func step() -> void:
 var _up_before: bool = true
 
 
+## Where to go for the goal, see CasRoute.next. Searched again only when the room, the goal or the skills change.
+func way() -> Dictionary:
+	var to := goal()
+	if to.get("room", "") == "":
+		return {}
+	var key := "%d %s %d" % [stage.get_instance_id(), to.room, _skills()]
+	if key != _way_of:
+		_way_of = key
+		_way = route(to)
+	return _way
+
+
+var came: String = ""                        # the door or place by which the hero came into this room
+var _way: Dictionary = {}
+var _way_of: String = ""
+
+
 # ---- what the modes do
+
+func _skills() -> int: return 0
 
 func harm_out(_foe: ActFoe, _hit: Dictionary) -> void: pass
 func harm_in(damage: int) -> int: return damage
@@ -116,7 +135,7 @@ func lost() -> void: pass
 func flask() -> void: pass
 func pause_rows() -> Array: return []
 func goal() -> Dictionary: return {}         # {"text", "room"}
-func rooms() -> Dictionary: return {}
+func route(_to: Dictionary) -> Dictionary: return {}
 func draw_hud(_on: CanvasItem) -> void: pass
 func draw_map(_on: CanvasItem) -> void: pass
 func _threw(_id: String) -> void: pass

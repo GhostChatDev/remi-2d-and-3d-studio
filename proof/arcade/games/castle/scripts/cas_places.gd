@@ -9,7 +9,7 @@ const ZONES: Array[String] = ["hall", "cellar", "library", "attic"]
 ## 0 line, 1 to 6 stone from dark to light, 7 to 10 cloth, 11 to 14 wood to flame, 15 the odd one
 const COLOURS: Dictionary = {
 	"hall": "0d0b17 1a1830 2a2a4c 40446e 5f6a94 8f9fc0 cfdcea 2c1a2a 4a2633 7a2f3a b5443f 6b4a3a a87a48 e6b45a fff0a8 3f6f86",
-	"cellar": "0e0a0e 21151c 38242a 573c3c 806050 b09478 e4d2a8 2a1216 4c1e1c 88341f cc642a 5c3a28 98663a e4a44a fff2a4 4a806a",
+	"cellar": "0a0f10 16221f 243a34 385a4e 5a8472 92b89c e2efcc 2a1216 4c1e1c 88341f cc642a 5c3a28 98663a e4a44a fff2a4 4a806a",
 	"library": "0a0d15 121e2c 1c323e 2e4c54 4e7470 88a894 d8e2bc 23132c 432048 74346a ae5890 553628 90603a dcaa58 fff4b4 40b490",
 	"attic": "0a0c1a 141a36 222e56 384a7a 5c78a8 98b4d6 e4f2fc 1b1628 382a42 604662 926c84 4a3a3a 84684e d2aa62 fff2bc 5fd2da"}
 const STYLES: Dictionary = {
@@ -17,6 +17,10 @@ const STYLES: Dictionary = {
 	"cellar": {"body": "brick", "face": 3, "light": 4, "dark": 2, "deep": 0, "cap": [6, 5, 4], "wood": [13, 12, 11, 7], "metal": [6, 5, 4, 0], "lamp": [14, 13]},
 	"library": {"body": "block", "face": 11, "light": 12, "dark": 8, "deep": 0, "cap": [13, 12, 11], "wood": [13, 12, 11, 7], "metal": [6, 5, 4, 0], "lamp": [14, 15]},
 	"attic": {"body": "plate", "face": 3, "light": 4, "dark": 2, "deep": 0, "cap": [6, 5, 4], "wood": [13, 12, 11, 7], "metal": [6, 5, 4, 0], "lamp": [14, 13]}}
+
+
+## Barrels are darker than the planks one can stand on. The kitchens are green stone, so that all of wood, fur and copper stands out.
+const OLD_WOOD: Array = [11, 11, 8, 8, 7, 7]
 
 
 static func palette(zone: String) -> PackedColorArray:
@@ -121,14 +125,14 @@ static func _cellar_wall(c: SprCanvas) -> void:
 		else:                                # barrels before the vault
 			for b in 2:
 				var x := mid - 25 + b * 26
-				c.tube(x, 117, 24, 29, [12, 12, 11, 11, 8, 7])
+				c.tube(x, 117, 24, 29, OLD_WOOD)
 				for hoop in [120, 131, 142]:
 					c.rect(x, hoop, 24, 2, 2)
-					c.rect(x + 3, hoop, 7, 1, 5)
-			c.tube(mid - 12, 91, 24, 26, [12, 12, 11, 11, 8, 7])
+					c.rect(x + 3, hoop, 7, 1, 4)
+			c.tube(mid - 12, 91, 24, 26, OLD_WOOD)
 			for hoop in [94, 104, 113]:
 				c.rect(mid - 12, hoop, 24, 2, 2)
-				c.rect(mid - 9, hoop, 7, 1, 5)
+				c.rect(mid - 9, hoop, 7, 1, 4)
 	c.rect(0, 146, c.w, 4, 4)
 	c.rect(0, 146, c.w, 1, 5)
 	c.rect(0, 150, c.w, 2, 0)

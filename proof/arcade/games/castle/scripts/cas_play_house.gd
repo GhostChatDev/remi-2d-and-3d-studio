@@ -23,6 +23,7 @@ func begin(g: CasGame, from: Dictionary) -> void:
 		wake()
 	else:
 		enter(h.d.room, -1, -1)
+		came = "P"
 		stage.start_at(CasStage.feet(stage.room.find("P")[0]), 1)
 		game.talk(CasWords.INTRO, func() -> void: game.talk(CasWords.HOUSE_FIRST))
 
@@ -40,6 +41,7 @@ func _dress() -> void:
 
 func enter(id: String, side: int, k: int) -> void:
 	h.enter(id)
+	came = CasRoute.door(side, k)
 	var r := h.room()
 	var foes: Array = []
 	for sign: String in CasFoes.LETTERS:
@@ -84,6 +86,7 @@ func wake() -> void:
 	var spots: Array[Vector2i] = h.rooms[h.d.chair].find("s")
 	enter(h.d.chair, -1, -1)
 	hero.st = "air"
+	came = "P" if spots.is_empty() else "s"
 	stage.start_at(CasStage.feet(spots[0] if not spots.is_empty() else stage.room.find("P")[0]), 1)
 
 
@@ -242,6 +245,7 @@ func _mirrors() -> void:
 				SndBox.play("door")
 				game.through(func() -> void:
 					enter(id, -1, -1)
+					came = "w"
 					stage.start_at(CasStage.feet(stage.room.find("w")[0]), 1))})
 	if rows.is_empty():
 		game.talk(["Orrin|A mirror that shows another room. Somewhere there must be a second one."])
@@ -339,8 +343,12 @@ func goal() -> Dictionary:
 	return h.goal()
 
 
-func rooms() -> Dictionary:
-	return h.rooms
+func _skills() -> int:
+	return h.skills()
+
+
+func route(to: Dictionary) -> Dictionary:
+	return CasRoute.next(h.rooms, h.grid, stage.room.id, came, to.room, to.sign, h.skills())
 
 
 func draw_hud(on: CanvasItem) -> void:

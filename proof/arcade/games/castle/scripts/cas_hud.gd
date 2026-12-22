@@ -143,23 +143,46 @@ static func _lord(on: CanvasItem, stage: CasStage) -> void:
 	SprFont.draw(on, b.data.title, Vector2(160, 164), PALE, {"align": 0.5, "outline": LINE})
 
 
-## What is next, and in which direction it lies. It steps back in a fight with a lord.
+## What is next, and which door leads there: an arrow behind the words, and a small one that beckons over the door itself.
+## It steps back in a fight with a lord.
 static func _goal(on: CanvasItem, g: CasGame) -> void:
 	var next := g.play.goal()
 	if next.is_empty() or (is_instance_valid(g.play.stage.boss) and g.play.stage.boss.st != "sleep") or not g.lines.is_empty():
 		return
-	var here := g.play.stage.room
+	var way := g.play.way()
 	var text: String = next.text
-	if next.room != "" and next.room != here.id:
-		var to: CasRooms.Room = g.play.rooms()[next.room]
-		var way := (Vector2(to.at) + Vector2(to.size) * 0.5) - (Vector2(here.at) + Vector2(here.size) * 0.5)
-		text += "  " + (("→" if way.x > 0 else "←") if absf(way.x) >= absf(way.y) else ("↓" if way.y > 0 else "↑"))
+	var floor_ := clampi(int(g.play.hero.position.y - 1) / (CasRooms.CELL.y * CasRooms.TILE), 0, g.play.stage.room.size.y - 1)
+	if way.has("side"):
+		text += "  " + arrow(way, floor_)
+		var at := CasRooms.door_place(g.play.stage.room, way.side, way.k) - Vector2(g.play.stage.camera.view().position)
+		at += Vector2(way.side * (g.clock / 14 % 3 - 7), -62)
+		if Rect2(0, 34, 320, 124).has_point(at):
+			SprFont.draw(on, "→" if way.side > 0 else "←", at.round(), GOLD, {"align": 0.5, "scale": 2, "outline": LINE})
 	SprFont.draw(on, text, Vector2(312, 169), PALE, {"align": 1.0, "outline": LINE})
+
+
+## The side of the door, and before it up or down when it is on another floor of this room.
+static func arrow(way: Dictionary, floor_: int) -> String:
+	if not way.has("side"):
+		return ""
+	return ("↓" if way.k > floor_ else "↑" if way.k < floor_ else "") + ("→" if way.side > 0 else "←")
+
+
+## The dark ground of a room's name, `w` px wide, because candles and banners hang right behind it. Its ends run out in steps.
+static func ribbon(w: float) -> Array[Rect2]:
+	var half := roundf(w * 0.5) + 40.0
+	var out: Array[Rect2] = [Rect2(160 - half, 46, half * 2, 19)]
+	for i in 2:
+		out.append(Rect2(160 - half - 6 * (i + 1), 46 + 3 * (i + 1), 6, 19 - 6 * (i + 1)))
+		out.append(Rect2(160 + half + 6 * i, 46 + 3 * (i + 1), 6, 19 - 6 * (i + 1)))
+	return out
 
 
 static func _place(on: CanvasItem, g: CasGame) -> void:
 	var a := clampf(minf(g.place_left / 30.0, (130 - g.place_left) / 16.0), 0.0, 1.0)
 	var w := SprFont.measure(g.place_text).x
+	for r in ribbon(w):
+		on.draw_rect(r, Color(LINE, 0.86 * a))
 	SprFont.draw(on, g.place_text, Vector2(160, 52), Color(PALE, a), {"align": 0.5, "outline": Color(LINE, a)})
 	for side: float in [-1.0, 1.0]:
 		on.draw_rect(Rect2(160 + side * (w * 0.5 + 8) - (24 if side < 0 else 0), 55, 24, 1), Color(GOLD, a))

@@ -11,8 +11,8 @@ signal picked(drop: Dictionary)
 signal wall_broke(cell: Vector2i)
 signal lord_met(boss: ActBoss)
 
-const NIGHTS: Dictionary = {"hall": Color(0.56, 0.56, 0.78), "cellar": Color(0.64, 0.53, 0.56), "library": Color(0.54, 0.62, 0.66), "attic": Color(0.54, 0.60, 0.82)}
-const MISTS: Dictionary = {"hall": Color("#7088c0"), "cellar": Color("#a8785a"), "library": Color("#5a988c"), "attic": Color("#7c94d0")}
+const NIGHTS: Dictionary = {"hall": Color(0.56, 0.56, 0.78), "cellar": Color(0.62, 0.68, 0.66), "library": Color(0.54, 0.62, 0.66), "attic": Color(0.54, 0.60, 0.82)}
+const MISTS: Dictionary = {"hall": Color("#7088c0"), "cellar": Color("#6c9a80"), "library": Color("#5a988c"), "attic": Color("#7c94d0")}
 const WARM := Color(1.0, 0.72, 0.42)
 const WARM_WALL := Color(1.08, 0.90, 0.76)
 const USE_FAR: float = 16.0                  # px to a place that can be used
