@@ -106,12 +106,12 @@ TchPad.on() -> bool    fingers are playing: do not catch the mouse. A finger bes
 ```
 look_moves() -> Array[String]           what it can play
 look_play(move: String) -> void         starts it, best with the buttons a player would press (LookPlayer does that from a list)
-look_points() -> Dictionary             world px: "tip" (end of the weapon, or of the limb that strikes), "hand", "feet"; any "loose_..." (hair, cloth) is watched too
+look_points() -> Dictionary             world px: "tip" (end of the weapon, or of the limb that strikes), "hand", "feet"; better also "foot_l" and "foot_r" (the soles); any "loose_..." (hair, cloth) is watched too
 look_body() -> CanvasItem               draws the body and nothing else; left out = the actor itself
 ```
-Only if it has them: `look_smear() -> CanvasItem` (draws the smear or the effects alone, no child of the body; without it everything new in the picture counts), `look_phase() -> String` (else `state().phase`), `look_frozen() -> bool` (else ActStep), `look_frame() -> String` (name of the baked picture that is shown), `look_busy() -> bool` (the move goes on), `look_camera() -> Vector2` (when the world is slid by hand). Foes: group `look_foe`, else team 1 of ActBox. A stage is a node (`tools/look_stage.gd`, or the main scene) with the actor in it; `look_for(move: String)` is called before it enters the tree.
+Only if it has them: `look_smear() -> CanvasItem` (draws the smear or the effects alone, may be a child of the body; without it what is new in the picture counts, and what hangs on the body and draws nothing at rest), `look_phase() -> String` (else `state().phase`), `look_frozen() -> bool` (else ActStep), `look_frame() -> String` (name of the baked picture that is shown), `look_busy() -> bool` (the move goes on), `look_camera() -> Vector2` (when the world is slid by hand). Foes: group `look_foe`, else team 1 of ActBox. A stage is a node (`tools/look_stage.gd`, or the main scene) with the actor in it; `look_for(move: String)` is called before it enters the tree.
 
-`facts.json` has the numbers and `faults`: [{id, step, says}]. The limits (`LookMeasure.LIMITS`) are an opinion: they say where to look, a person decides.
+`facts.json` has the numbers, `faults` (the three gravest) and `hints` (the rest): [{id, step, says, grave, also}], and `not_measured`: what nobody could know. The limits (`LookMeasure.LIMITS`) are an opinion: they say where to look, a person decides.
 
 ## Builds
 `proof/build.sh <folder outside the repository>` makes web (no threads), Windows, macOS and Linux. Files that are not Godot resources get into the pack only by their ending: `*.json` and `*.txt`; `tests/`, `tools/` and `shots/` stay out (`tests/test_export.gd` watches this). In a web page there is no UDP, no second thread, and sound starts with the first key.

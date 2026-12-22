@@ -23,7 +23,23 @@ static func tip(m: LookMeasure) -> Dictionary:
 				longest = maxf(longest, p.distance_to(way[-1]))
 				long += p.distance_to(way[-1])
 			way.append(p)
-	return {"places": way.size(), "length_px": snappedf(long, 0.1), "longest_step_px": snappedf(longest, 0.1), "kinks": _kinks(m, last)}
+	return {"places": way.size(), "length_px": snappedf(long, 0.1), "longest_step_px": snappedf(longest, 0.1), "kinks": _kinks(m, last), "beside_px": _beside(m, last)}
+
+
+## From the named tip to the nearest place where the body draws something, in most of the steps.
+static func _beside(m: LookMeasure, last: int) -> float:
+	var all: Array[float] = []
+	for i in range(m.first, last + 1):
+		if not m.shots[i].points.has("tip"):
+			continue
+		var tip: Vector2 = ((m.shots[i].points.tip - m.shots[i].root) * m.zoom + m.origin) * m.fine
+		var best := INF
+		for k in m.masks[i].size():
+			if m.masks[i][k] == 1:
+				best = minf(best, tip.distance_squared_to(Vector2(k % m.size.x, k / m.size.x)))
+		all.append(maxf(sqrt(best) - 1.0, 0.0) / m.fine / m.zoom)
+	all.sort()
+	return snappedf(all[all.size() / 2], 0.1)
 
 
 ## Steps in which the blade turns the other way round. Once is right: from pulling back to hitting. Between two steps farther

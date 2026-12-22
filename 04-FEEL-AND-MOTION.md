@@ -199,6 +199,8 @@ Juice = small extra effects that make actions feel alive. Each one is cheap. Tog
 11. **Solid drawing:** the character keeps the same volume and size in every frame (check drift!).
 12. **Appeal:** clear, pleasing shapes; the hero is easy to like at a glance.
 
+**See it, do not guess:** `kit/look/film.sh <move>` lays every step of a move side by side and names the worst faults: no wind-up, sliding feet, a smear beside the blade (41 §9).
+
 ### Frame counts per action (pixel or drawn)
 | Action | Frames | Speed | Key frames |
 |---|---|---|---|

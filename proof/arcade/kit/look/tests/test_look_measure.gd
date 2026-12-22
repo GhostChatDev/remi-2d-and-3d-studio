@@ -22,6 +22,7 @@ func run() -> void:
 	_early()
 	_late()
 	_kink()
+	_wrong_tip()
 	_phases()
 	_slide()
 	_walk()
@@ -200,6 +201,16 @@ func _kink() -> void:
 	var f := LookMeasure.facts(shots, 1, ORIGIN, 1.0)
 	check(f.tip.kinks == [6] or f.tip.kinks == [5, 6], "a blade that turns back inside the strike is named: %s" % [f.tip])
 	check(LookMeasure.facts(blow(), 1, ORIGIN, 1.0).tip.kinks.is_empty(), "a swing round the hand has no corner")
+
+
+## The actor names a tip where he draws no blade: then nothing that follows from it is worth reading, and that is said first.
+func _wrong_tip() -> void:
+	var shots := blow()
+	for s in shots:
+		s.points.tip = s.root + (s.points.tip - s.root) * Vector2(-1.6, 1)
+	var f := LookMeasure.facts(shots, 1, ORIGIN, 1.0)
+	check(f.faults[0].id == "wrong_tip" and f.tip.beside_px > 8.0, "a tip that is named where nothing is drawn: %s" % [f.faults[0]])
+	check(LookMeasure.facts(blow(), 1, ORIGIN, 1.0).tip.beside_px < 2.0, "the right one lies on the blade")
 
 
 class Hero extends Node:

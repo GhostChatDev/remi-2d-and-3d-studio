@@ -121,16 +121,16 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 03 part 4 | lines 520-587 | 897 tokens | Part 4. Prompt templates (all styles)
 03 part 5 | lines 588-595 | 167 tokens | Part 5. Quick checks after each art batch
 
-04 = 04-FEEL-AND-MOTION.md | whole file 4416 tokens | Game feel and motion
+04 = 04-FEEL-AND-MOTION.md | whole file 4461 tokens | Game feel and motion
 04 §1 | lines 18-54 | 478 tokens | 1. Movement (running)
 04 §2 | lines 55-95 | 607 tokens | 2. Jumping
 04 §3 | lines 96-139 | 729 tokens | 3. Combat
 04 §4 | lines 140-165 | 467 tokens | 4. Camera
 04 §5 | lines 166-186 | 294 tokens | 5. Juice
-04 §6 | lines 187-221 | 635 tokens | 6. The 12 animation principles, for sprites
-04 §7 | lines 222-234 | 373 tokens | 7. Input feel
-04 §8 | lines 235-251 | 238 tokens | 8. FEEL.json (the budget file)
-04 §9 | lines 252-270 | 310 tokens | 9. Tuning: from feelings to numbers
+04 §6 | lines 187-223 | 680 tokens | 6. The 12 animation principles, for sprites
+04 §7 | lines 224-236 | 373 tokens | 7. Input feel
+04 §8 | lines 237-253 | 238 tokens | 8. FEEL.json (the budget file)
+04 §9 | lines 254-272 | 310 tokens | 9. Tuning: from feelings to numbers
 
 05 = 05-SOUND.md | whole file 2892 tokens | Sound
 05 §1 | lines 9-25 | 377 tokens | 1. The sound list (SFX per category)
@@ -597,7 +597,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 40 - | lines 92-95 | 53 tokens | Not proven
 40 - | lines 96-105 | 164 tokens | Ready prompt (steps 7 and 9)
 
-41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 2012 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
+41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 2100 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
 41 §1 | lines 5-20 | 186 tokens | 1. One runner for everything
 41 §2 | lines 21-31 | 145 tokens | 2. Six kinds of tests, cheap to dear
 41 §3 | lines 32-42 | 257 tokens | 3. A bot that plays to the end
@@ -606,8 +606,8 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 41 §6 | lines 65-80 | 257 tokens | 6. Pictures by script
 41 §7 | lines 81-88 | 108 tokens | 7. Many builders, one repo
 41 §8 | lines 89-92 | 52 tokens | 8. What bots can't tell you
-41 §9 | lines 93-120 | 463 tokens | 9. Judge motion: film the move
-41 - | lines 121-131 | 167 tokens | Ready prompt (any step)
+41 §9 | lines 93-122 | 551 tokens | 9. Judge motion: film the move
+41 - | lines 123-133 | 167 tokens | Ready prompt (any step)
 
 42 = 42-ARCADE-RECIPES.md | whole file 2347 tokens | 42. Arcade recipes: eight games that start from the kits
 42 A1 | lines 24-34 | 284 tokens | A1. 3D fighter

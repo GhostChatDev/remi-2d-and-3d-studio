@@ -3,7 +3,7 @@ extends RefCounted
 ## The complaints that follow from the numbers: [{id, step, says, grave}]. Each one names a step to look at in film.png.
 ## `faults` has the three gravest, `hints` the rest: when everything is blamed nobody reads on.
 
-const GRAVE: Dictionary = {"torn": 5.0, "feet_slide": 4.0, "strike_early": 4.0, "no_windup": 4.0, "smear_off": 3.0, "hidden": 3.0, "contact_short": 3.0, "few_pictures": 2.0, "jump": 2.0,
+const GRAVE: Dictionary = {"wrong_tip": 10.0, "torn": 5.0, "feet_slide": 4.0, "strike_early": 4.0, "no_windup": 4.0, "smear_off": 3.0, "hidden": 3.0, "contact_short": 3.0, "few_pictures": 2.0, "jump": 2.0,
 	"stiff": 1.0, "smear_short": 1.0, "kink": 1.0, "thin_sound": 1.0}      # times how far it is over its limit; an opinion
 const HINT: float = 1.5                # less grave than this is never more than a hint
 const MOST: int = 3
@@ -34,6 +34,8 @@ static func of(f: Dictionary, m: LookMeasure) -> Array[Dictionary]:
 			add.call("smear_off", f.smear.gap_step, maxf(2.0 - f.smear.on_way / l.smear_way, f.smear.beside_px / m.high / l.smear_beside), "the smear does not follow the blade: %d %% of it lies where the blade passed, it reaches %.0f px out of the way" % [f.smear.on_way * 100, f.smear.beside_px])
 		elif f.smear.get("steps", 0) > 0 and f.smear.gap_px > m.high * l.smear_gap:
 			add.call("smear_short", f.smear.gap_step, 1.0, "the smear lies on the way of the blade but ends %.0f px short of its tip" % f.smear.gap_px)
+		if not f.tip.is_empty() and f.tip.beside_px > maxf(m.high * l.tip, 3.0):
+			add.call("wrong_tip", m.n(m.strike), f.tip.beside_px / m.high / l.tip, "look_points() names a tip %.0f px away from anything the body draws: mend that first, all about blade and smear follows from it" % f.tip.beside_px)
 		if not f.tip.is_empty() and not f.tip.kinks.is_empty():
 			add.call("kink", f.tip.kinks[0], 1.0, "the blade turns back inside one swing%s" % ("" if f.tip.kinks.size() == 1 else ", %d times" % f.tip.kinks.size()))
 	if not f.hidden.is_empty() and (f.hidden.hero > l.hidden or (f.hidden.blade != null and f.hidden.blade > l.blade)):

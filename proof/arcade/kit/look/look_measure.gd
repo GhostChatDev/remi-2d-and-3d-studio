@@ -20,6 +20,7 @@ const LIMITS: Dictionary = {
 	"slide": 0.10,             # of a standing foot, in body heights
 	"loose": 0.5,              # part of the held steps in which something still moves
 	"jump": 0.75,              # change between two neighbour steps, outside the strike
+	"tip": 0.12,               # from the named tip to anything drawn, in body heights
 	"kink": 15.0}              # degrees the blade turns back inside one swing
 const SAME: float = 0.04               # less change than this is the same picture
 const GRID: float = 64.0               # a body is measured this many squares high at most
