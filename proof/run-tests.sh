@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Runs every Godot test of the proof games, a few at a time.  proof/run-tests.sh [words in the path] ...
+# A test passes only if it prints "RESULT: PASS" and no FAIL or engine error, even when Godot exits with 0.
+set -u
+cd "$(dirname "$0")" || exit 2
+jobs=${JOBS:-4}
+mapfile -t tests < <(find . -path '*/.godot' -prune -o -name 'test_*.gd' ! -name 'test_kit.gd' -print | sort)
+picked=()
+for t in "${tests[@]}"; do
+  if [ $# -eq 0 ]; then picked+=("$t"); else for w in "$@"; do [[ $t == *$w* ]] && picked+=("$t") && break; done; fi
+done
+[ ${#picked[@]} -eq 0 ] && { echo "no test matches: $*"; exit 2; }
+for p in $(printf '%s\n' "${picked[@]}" | cut -d/ -f2 | sort -u); do
+  (cd "$p" && godot --headless --import 2>&1 | grep -E 'SCRIPT ERROR|Parse Error' && exit 1; exit 0) || { echo "import failed: $p"; exit 1; }
+done
+one() {
+  local project rest log
+  project=$(cut -d/ -f2 <<<"$1"); rest=${1#./"$project"/}; log=$(mktemp)
+  (cd "$project" && timeout "${LIMIT:-300}" godot --headless --fixed-fps 60 -s "$rest") >"$log" 2>&1
+  local code=$?
+  if [ $code -eq 0 ] && grep -q '^RESULT: PASS' "$log" && ! grep -qE '^FAIL:|SCRIPT ERROR|Parse Error|^ERROR' "$log"; then
+    echo "ok   $1  $(grep -c '^PASS:' "$log") checks"; rm -f "$log"
+  else
+    echo "FAIL $1 (exit $code)"; grep -E '^FAIL:|SCRIPT ERROR|Parse Error|^ERROR|^RESULT' -A2 "$log" | head -40; rm -f "$log"; return 1
+  fi
+}
+export -f one
+printf '%s\0' "${picked[@]}" | xargs -0 -P "$jobs" -I{} bash -c 'one "$1"' _ {}
+code=$?
+[ $code -eq 0 ] && echo "ALL PASS: ${#picked[@]} test files" || echo "SOME FAILED"
+exit $code

@@ -12,7 +12,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       GODOT_VERSION: 4.7.2-stable
     steps:
@@ -35,12 +35,8 @@ jobs:
       - name: Relay Yard import
         working-directory: proof/relay-yard
         run: godot --headless --import
-      - name: Relay Yard headless tests
-        working-directory: proof/relay-yard
-        run: |
-          godot --headless --fixed-fps 60 -s tests/test_yard.gd 2>&1 | tee test.log
-          grep -q "^RESULT: PASS" test.log
-          if grep -E "^FAIL:|SCRIPT ERROR|^ERROR" test.log; then exit 1; fi
+      - name: Every Godot test of every proof game
+        run: proof/run-tests.sh
       - name: Relay Yard 300-frame smoke run
         working-directory: proof/relay-yard
         run: |

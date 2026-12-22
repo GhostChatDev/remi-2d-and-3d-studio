@@ -1,0 +1,86 @@
+# Studio Arcade: the contract between its parts
+
+One Godot 4.7 project. Shared kits in `kit/`, one folder per game in `games/`. Everything here must stay true; change it only on purpose, with the code.
+
+## Rules for all code
+- Typed GDScript, tabs, short `##` comment at the top of each file that says what it is. Plain words. Compatibility renderer. No addons, no downloads, no pictures or sounds from outside: art and sound are made by code.
+- Original names, characters, moves and looks. Never the name, look or special move name of an existing game or character.
+- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Snd` sound, `Net` online. A game uses its own prefix.
+- Rules and picture are apart: rules run without a screen, the picture only reads them.
+- 60 steps a second. Frames, not seconds, for anything that is timing in a fight or an attack. Numbers have a name and a unit.
+- Randomness in rules comes from a seeded generator that belongs to the rules.
+- Tests: `extends TestKit` (`kit/test/test_kit.gd`), files `tests/test_*.gd` inside the kit or game folder. Run with `proof/run-tests.sh <words>`. A test must fail when the thing it guards is removed. One file runs under 60 s.
+- Input actions are added by code if missing (`InputMap.has_action`), keyboard and controller both. No edit of `project.godot`.
+- Every game: `games/<name>/game.json`, `main.tscn`, a title, a pause or way back to `Launcher.MAIN` (Escape / Start), a way to win and lose.
+
+## Fight rules (`kit/fight/`, prefix Fight): whole numbers only
+Lengths in mm, speeds in mm per step, no float anywhere in the rules, no engine physics, no nodes. Used by the 3D and the 2D fighter and by online play.
+```
+FightInput   bits: UP 1, DOWN 2, LEFT 4, RIGHT 8, LP 16, RP 32, LK 64, RK 128, AUX1 256, AUX2 512   (LEFT/RIGHT as seen on the screen)
+FightSim.new(rules: FightRules, a: FightData, b: FightData, seed: int)
+  step(in_a: int, in_b: int) -> void
+  save() -> PackedInt64Array        load_state(s: PackedInt64Array) -> void        checksum() -> int
+  events: Array[Dictionary]         things of the last step only: {"id": "hit"|"block"|"counter"|"throw"|"tech"|"whiff"|"land"|"launch"|"wall"|"ko"|"round"|"super"..., "who": 0|1, "x","y","z", "level": 1..4}
+  fighters: Array[FightBody] (2)    round, timer, wins, phase ("intro","fight","ko","over")
+FightBody    x, y, z, face_x, face_z (a direction, length 1000), hp, meter, state, move_id, combo, pause (hit pause steps left)
+  view() -> Dictionary {"clip": String, "phase": "loop"|"startup"|"active"|"recovery"|"stun", "t": int 0..1000}   what the picture shows
+FightData    a character: stats and moves as data (Dictionary / JSON), with problems() -> Array[String] in plain words
+FightRules   what differs between kinds: FightRules.arena_3d() (side steps, limb buttons, strings, wall) and FightRules.classic_2d() (motions, jumps, cancels, supers)
+FightCpu.new(level: int, seed: int)   think(sim, who) -> int input bits; only sees the state of REACTION steps ago
+```
+
+## Bodies (`kit/rig/`, prefix Rig)
+One human body with real bones (`Skeleton3D`), skin made by code, posed by code. The picture asks for a clip, a phase and a place in the phase, so one clip fits any frame data.
+```
+RigBody3.build(look: Dictionary) -> RigBody3 (Node3D)     metres, feet at y 0, faces -Z, 1.6 to 2.0 m
+  pose(clip: String, phase: String, t: float) -> void     t 0..1 in that phase; blends from the last pose in about 4 steps
+  snap(clip, phase, t) -> void                            the same without blending
+  joint(name: String) -> Vector3                          world place of "hand_l", "hand_r", "foot_l", "foot_r", "head", "chest", "hips", for sparks and trails
+RigClips.names() -> Array[String]                         RigClips.has(clip)
+RigLooks.ALL: Dictionary                                  id -> look; at least 8 original people who look different as black shapes too
+```
+**Clip names.** Loops (phase "loop"): `idle` (a neutral stand), `guard_idle` (fighting stance), `walk_f`, `walk_b`, `run`, `crouch`, `block_high`, `block_low`, `fall`, `wall_slide`, `climb`, `win`, `lie`, `dizzy`, `talk`, `aim_f`, `aim_up`, `aim_down`, `crouch_aim`.
+Moves with phases startup, active, recovery: `jab_l`, `jab_r`, `hook`, `body_blow`, `uppercut`, `overhead`, `elbow`, `backfist`, `palm`, `low_kick`, `front_kick`, `mid_kick`, `high_kick`, `spin_kick`, `sweep`, `knee`, `axe_kick`, `flying_kick`, `air_punch`, `air_kick`, `throw`, `projectile`, `super_pose`, `shoulder`, `slide`, `dash`, `backdash`, `side_step_l`, `side_step_r`, `roll`, `jump`, `land`, `get_up`, `sword_1`, `sword_2`, `sword_3`, `sword_air`, `sword_up`, `shoot`, `shoot_up`, `throw_item`, `use`.
+Being hit (phase "stun"): `hit_high`, `hit_mid`, `hit_low`, `hit_air`, `launched`, `knockdown`, `wall_splat`, `thrown`, `ko`.
+
+## 2D action kit (`kit/action/`, prefix Act)
+Sizes in px of a small picture: 320 x 180, whole-number scaling.
+```
+ActPixelView (Node)       makes a sharp small picture inside the window; `world` is where the game puts its nodes
+ActStep                   whole-step freeze for everyone: ActStep.freeze(steps), ActStep.running() -> bool. Actors skip their step while frozen
+ActHero (CharacterBody2D) movement from an ActFeel resource: run, variable jump, coyote, buffer, corner help, dash, dash jump, air dash, wall slide, wall kick, double jump, ledge, ladder; each can be switched off. States with a cancel table. signals for sound
+ActAttack / ActBox        attacks as data (startup, active, recovery, box, damage, knock, launch, freeze, shake, cancel); hit boxes and hurt boxes; one hit per attack and target; steps without being hurt again
+ActJuice                  shake with trauma, white flash, sparks, damage numbers, camera kick; a setting for less motion
+ActShots                  pool of bullets with a limit on the screen, patterns (aimed, fan, ring, arc)
+ActFoe                    foe as warn -> attack -> recover from data; never attacks from outside the picture
+ActBoss                   phases by health, pattern lists by data, warn before each attack
+ActCamera                 whole-pixel camera with look ahead, limits, rooms
+ActMap                    a level from lines of text (solid, one-way, ladder, spikes, spawn letters) to collision and tiles
+```
+
+## Monster RPG kit (`kit/rpg/`, prefix Mon)
+Pure rules without nodes.
+```
+MonData     creatures, moves, types, items from JSON, with problems()
+MonBeast    one creature: kind, level, exp, stats, 4 moves, status, to_dict()/from_dict()
+MonBattle.new(party_a, party_b, seed, wild: bool)   turn(choice_a, choice_b) -> Array[Dictionary] of events to show; capture by menu, never by throwing at something in the field
+MonAi       choose(battle, side, level) -> choice
+MonStory    event scripts as data (say, choose, set flag, give, battle, warp, heal, move) run one step at a time
+MonSave     whole game to a dictionary with a check number and a second copy
+```
+
+## Sprites (`kit/sprite/`, prefix Spr)
+```
+SprBake     any Node3D plus a pose call -> a sheet in a few colours: SprBake.sheet(...) (needs a screen; run by a tool script, sheets are saved as PNG + JSON in the game folder)
+SprSheet    loads PNG + JSON; frame(clip, phase, t) -> AtlasTexture / region; pivot at the feet
+SprPalette  palettes of 16, recolour a sheet by palette swap
+SprPaint    small sprites and tiles from lines of text (one letter per pixel)
+```
+
+## Sound (`kit/sound/`, prefix Snd)
+```
+SndChip     old-console sound by maths: 2 pulse, 1 wave, 1 noise, small samples -> AudioStreamWAV
+SndFx       ready effects by name: jump, dash, shot, blast, hit_light, hit_mid, hit_heavy, block, throw, coin, menu, select, step, hurt, ko, whoosh, slash, heal, level_up, catch, warn, door
+SndSong     tunes as lines of notes in a text form -> loop
+SndBox      SndBox.play(id, at := null, pitch := 0.06): one place that plays and counts; silent without a screen; volumes by bus
+```
