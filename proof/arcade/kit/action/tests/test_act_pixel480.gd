@@ -22,11 +22,13 @@ func run() -> void:
 	await frames(2)
 	await _in_bodies()
 	await _song()
+	await _before_the_foe()
 	await _side_by_side()
 	await _slow_hands()
 	await _again()
 	await _final()
 	await _alone_in_the_air()
+	_smaller_and_larger()
 	_clean()
 
 
@@ -54,7 +56,7 @@ func _setup(foe_at: float = 0.0) -> void:
 	told = []
 	foe_told = []
 	hero.moved.connect(func(what: String, how: Dictionary) -> void:
-		told.append({"what": what, "how": how, "up": FLOOR - hero.position.y, "foe": FLOOR - foe.position.y if foe != null else 0.0}))
+		told.append({"what": what, "how": how, "x": hero.position.x, "up": FLOOR - hero.position.y, "foe": FLOOR - foe.position.y if foe != null else 0.0}))
 	if foe_at > 0.0:
 		foe = ActFoe.make("walker", {"hp": 999, "speed": 0.0, "touch": false, "rest": 99999, "sight": 0, "bounce": 0.5}).scaled(hero.feel.grown)
 		foe.moved.connect(func(what: String, _how: Dictionary) -> void: foe_told.append(what))
@@ -116,6 +118,11 @@ func _sing(last: int, late: int = 0) -> int:
 	return first_down
 
 
+func _smaller_and_larger() -> void:
+	for k: float in [0.3, 0.5, 2.0]:
+		check(ActFeel.preset("blade").scaled(k).apart < 0 and ActFeel.preset("pixel480").scaled(k).apart == roundi(26 * k), "%.1f times the size: who goes on into the foe still does, who stops before him stops as much nearer" % k)
+
+
 func _song() -> void:
 	var first_down: int = await _sing(DOWN)
 	var got := hits()
@@ -124,9 +131,39 @@ func _song() -> void:
 	if got.size() < 8:
 		return
 	check(got.slice(4, 7).all(func(e: Dictionary) -> bool: return e.up > 20.0 and absf(e.foe - e.up) < 40.0), "in the air both stay beside each other: %s" % [got.slice(4, 7).map(func(e: Dictionary) -> String: return "%d and %d px up" % [e.up, e.foe])])
+	var far := got.map(func(e: Dictionary) -> int: return int(e.how.at.x - e.x))
+	check(far.slice(0, 7).all(func(px: int) -> bool: return px >= 38 and px <= 92) and absf(far[7]) < 30, "the stars lie on the blade, not on his chest, and the last one under him: %s px before him" % [far])
 	check(first_down == 8 and "bounce" in foe_told, "it does not touch the floor before the drop throws it there, and springs up: %s" % [foe_told])
 	var after := told.slice(told.find(got[7])).filter(func(e: Dictionary) -> bool: return e.what in ["apex", "land"])
 	check(after.size() >= 2 and after[0].what == "apex" and after[0].up > got[7].up + 30.0, "and he bounces off it, %d px higher" % (after[0].up - got[7].up))
+
+
+## The three cuts step up to the foe and not into it: the bodies stay apart, and the star lies on the blade, not on his own chest.
+func _before_the_foe() -> void:
+	for spec: Array in [[62.0, 1.0], [80.0, 1.0], [100.0, 1.0], [80.0, 0.0], [-80.0, 1.0]]:      # px away, how light the foe is
+		await _setup(absf(spec[0]) if spec[0] > 0.0 else 1.0)
+		if spec[0] < 0.0:
+			foe.place(Vector2(400 + spec[0], FLOOR))
+			await steps(1, ActInput.LEFT)
+		foe.data.weight = spec[1]
+		var side := hero.facing
+		var least := 999.0
+		var glides := 0.0
+		for i in 90:
+			var x := hero.position.x
+			await steps(1, A if i % 4 < 2 and hits().size() < 3 else 0)
+			least = minf(least, absf(foe.position.x - hero.position.x) - (foe.size.x + hero.size.x) / 2)
+			if hero.attack != null and hero.t > hero.attack.startup:
+				glides += absf(hero.position.x - x)
+		var stars := hits().map(func(e: Dictionary) -> int: return int(e.how.at.x - e.x) * side)
+		check(hits().size() == 3 and least >= 20.0, "from %d px, weight %.0f: all three hit and at least %d px of air stay between them" % [spec[0], spec[1], least])
+		check(stars.all(func(px: int) -> bool: return px >= 38 and px <= 92), "the stars are so many px before him, on the blade: %s" % [stars])
+		check(glides <= 3.0, "once a blow has landed his feet stand: %.0f px in all three" % glides)
+	await _setup()
+	var from := hero.position.x
+	for i in 60:
+		await steps(1, A if i % 4 < 2 and i < 36 else 0)
+	check(hero.position.x - from > 50.0, "with nobody there three cuts carry him %d px forward" % (hero.position.x - from))
 
 
 ## Hit in the air, lower or higher than he is: after `hold` steps the foe is at the height of the higher one.
@@ -195,6 +232,13 @@ func _alone_in_the_air() -> void:
 		i += 1
 		await steps(1, J | (A if i % 4 < 2 else 0))
 	check(i < 110, "who hammers in the air without a foe comes down all the same, after %d steps" % i)
+	await _setup()
+	var x := hero.position.x
+	await steps(14, J)
+	await steps(3, DOWN | A)
+	check(hero.attack != null and hero.attack.name == "drop", "down and blow in the air: the drop")
+	await steps(30)
+	check(hero.position.x == x and hero.on_floor, "with nobody there he drops straight down")
 	await _setup()
 	hero.feel.lock("final")
 	await steps(2, DOWN | A)

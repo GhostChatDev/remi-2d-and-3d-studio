@@ -213,9 +213,9 @@ func _attack() -> void:
 	var busy := t < attack.startup + attack.active
 	var down := vel.y
 	if attack.slam > 0.0 and not on_floor:
-		vel = Vector2.ZERO if t < attack.startup else Vector2(0.0, attack.slam)
+		vel = Vector2(_over(), 0.0) if t < attack.startup else Vector2(0.0, attack.slam)
 	elif on_floor:
-		vel = Vector2(facing * attack.lunge if busy and attack.lunge > 0.0 else _speed(vel.x, 0.0, 1, feel.stop_steps, feel.run_speed), 0.0)
+		vel = Vector2(_lunge(busy), 0.0)
 	else:
 		if t == attack.startup and attack.hop > 0.0:
 			vel.y = -attack.hop
@@ -246,6 +246,40 @@ func _attack() -> void:
 		go("stand" if on_floor else "air")
 
 
+## Forward with a blow: up to the foe before him and not into it, if ActFeel.apart says so.
+func _lunge(busy: bool) -> float:
+	var to_go := attack.startup - t
+	if attack.lunge <= 0.0 or not busy or (attack.lunge_in > 0 and to_go > attack.lunge_in):
+		return _speed(vel.x, 0.0, 1, feel.stop_steps, feel.run_speed)
+	if attack.lunge_in > 0 and to_go <= 0:
+		return 0.0
+	var foe := _foe_ahead(box().end.y) if feel.apart >= 0 else Rect2i()
+	return clampf(_room(foe), 0.0, attack.lunge) * facing if foe.has_area() else attack.lunge * facing
+
+
+## px he may still come nearer to this foe.
+func _room(foe: Rect2i) -> float:
+	return absf(foe.get_center().x - position.x) - (foe.size.x + size.x) * 0.5 - feel.apart
+
+
+## A slam slides over the foe before him while he winds up, and comes down on it. With nobody there it goes straight down.
+func _over() -> float:
+	var foe := _foe_ahead(ActWorld.bottom()) if attack.lunge > 0.0 else Rect2i()
+	var way := absf(foe.get_center().x - position.x) if foe.has_area() else INF
+	return minf(way, attack.lunge) * facing if way <= attack.lunge * (attack.startup - t) else 0.0
+
+
+## The nearest foe before him that is not above him and begins higher than `lowest`; no size: nobody.
+func _foe_ahead(lowest: int) -> Rect2i:
+	var best := Rect2i()
+	for b: ActBox in ActBox.all:
+		var r := b.rect()
+		var far := (r.get_center().x - position.x) * facing
+		if b.team != ActBox.HERO and b.on and far > 0.0 and r.end.y > box().position.y and r.position.y < lowest and (not best.has_area() or far < absf(best.get_center().x - position.x)):
+			best = r
+	return best
+
+
 func _hit_with(r: Rect2i) -> void:
 	var part := (t - attack.startup) * attack.hits / attack.active
 	if part != _parts:                     # an attack of several hits may hit again
@@ -270,6 +304,8 @@ func _answer(results: Array[Dictionary]) -> void:
 		vel.y = 0.0
 		for r in results:
 			vel.y = minf(vel.y, ((r.box as ActBox).body.position.y - position.y) / attack.hold)
+		if feel.apart >= 0:               # as fast as runs out when he is there
+			vel.x = facing * sqrt(2.0 * maxf(_room((results[0].box as ActBox).rect()), 0.0) * feel.run_speed / feel.air_stop)
 	for r in results:
 		connected_hit.emit(attack.name, r.result)
 		if r.result == "hit" and lost > 0:

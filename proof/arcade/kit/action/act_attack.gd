@@ -23,10 +23,11 @@ extends Resource
 @export var stun: int = -1                         # steps the target is helpless, -1: by the weight
 @export var freeze: int = -1                       # steps everyone stops, -1: by the weight
 @export var shake: float = 0.0                     # more shake than the weight gives, 0..1
-@export var lunge: float = 0.0                     # px per step forward until the active steps end
+@export var lunge: float = 0.0                     # px per step forward until the active steps end; for a slam: over the foe before him while he winds up
+@export var lunge_in: int = 0                      # all of the lunge lies in the last so many steps before the contact: the foot comes down with the blow, then he stands
 @export var hop: float = 0.0                       # px per step up at the first active step, in the air
 @export var hang: bool = false                     # falls slowly during it, in the air
-@export var hold: int = 0                          # blows of an air chain: after so many steps both are side by side again, at the height of the higher one
+@export var hold: int = 0                          # blows of an air chain: after so many steps both are side by side again, at the height of the higher one (and as near as ActFeel.apart says)
 @export var still: bool = false                    # stands still in the air until the active steps end: for a blow that everybody waits for
 @export var bounce: float = 0.0                    # px per step up after a hit from above
 @export var slam: float = 0.0                      # px per step straight down until the floor

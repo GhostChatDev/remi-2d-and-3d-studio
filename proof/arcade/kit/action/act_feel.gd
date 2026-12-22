@@ -64,6 +64,7 @@ extends Resource
 @export var chain: Array[String] = []     # on the ground, one after the other
 @export var air_chain: Array[String] = []
 @export var specials: Dictionary = {}     # "up", "crouch" (down on the ground), "dash", "air_up", "air_down" -> name of an attack
+@export var apart: int = -1               # px of air a blow leaves between him and the foe before him when it carries him forward; -1: he goes on, into it
 @export var chain_wait: int = 10          # steps after an attack in which the chain still goes on
 @export var gun: Dictionary = {}          # see ActHero.shoot; empty: no gun
 @export var eight_ways: bool = false      # aims with the stick
@@ -151,6 +152,7 @@ func scaled(k: float) -> ActFeel:
 	f.grown = grown * k
 	for px: String in ["crouch_height", "corner", "wall_reach"]:
 		f.set(px, roundi(int(get(px)) * k))
+	f.apart = roundi(apart * k) if apart >= 0 else apart
 	for px: String in ["run_speed", "jump_height", "air_jump_height", "fall_max", "dash_speed", "wall_slide", "kick_height", "kick_speed", "ladder_speed"]:
 		f.set(px, float(get(px)) * k)
 	f.hurt_knock = hurt_knock * k
@@ -279,14 +281,15 @@ static func _pixel480(f: ActFeel) -> void:
 	f.ladder_speed = 4.2
 	f.hurt_knock = Vector2(4.4, 6.1)
 	f.chain_wait = 14
+	f.apart = 26
 	f.add([
-		{"name": "cut_1", "clip": "sword_1", "startup": 3, "active": 4, "recovery": 12, "box": Rect2i(4, -66, 88, 52), "weight": "light", "damage": 2, "knock": 2.5, "lunge": 2.0, "cuts_shots": true,
+		{"name": "cut_1", "clip": "sword_1", "startup": 3, "active": 4, "recovery": 12, "box": Rect2i(4, -66, 88, 52), "weight": "light", "damage": 2, "knock": 2.5, "lunge": 4.7, "lunge_in": 3, "cuts_shots": true,
 			"cancel": {"next": 9, "dash": 10, "jump": 10}, "cancel_hit": {"next": 7, "up": 6, "dash": 5, "jump": 6}},
-		{"name": "cut_2", "clip": "sword_2", "startup": 3, "active": 4, "recovery": 13, "box": Rect2i(0, -62, 94, 52), "weight": "mid", "damage": 2, "knock": 3.0, "lunge": 2.4, "cuts_shots": true,
+		{"name": "cut_2", "clip": "sword_2", "startup": 3, "active": 4, "recovery": 13, "box": Rect2i(0, -62, 94, 52), "weight": "mid", "damage": 2, "knock": 3.0, "lunge": 5.7, "lunge_in": 3, "cuts_shots": true,
 			"cancel": {"next": 9, "dash": 10, "jump": 10}, "cancel_hit": {"next": 7, "up": 6, "dash": 5, "jump": 6}},
-		{"name": "cut_3", "clip": "sword_3", "startup": 6, "active": 5, "recovery": 17, "box": Rect2i(-14, -92, 118, 96), "weight": "heavy", "damage": 4, "knock": 4.0, "stun": 24, "lunge": 3.6, "cuts_shots": true,
+		{"name": "cut_3", "clip": "sword_3", "startup": 6, "active": 5, "recovery": 17, "box": Rect2i(-14, -92, 118, 96), "weight": "heavy", "damage": 4, "knock": 4.0, "stun": 24, "lunge": 9.0, "lunge_in": 3, "cuts_shots": true,
 			"cancel": {"dash": 20}, "cancel_hit": {"up": 9, "crouch": 9, "dash": 9, "jump": 11}},
-		{"name": "lift", "clip": "sword_up", "startup": 4, "active": 7, "recovery": 14, "box": Rect2i(-8, -130, 88, 126), "weight": "heavy", "damage": 3, "knock": 0.3, "launch": 12.0, "stun": 30, "follow": 118.0,
+		{"name": "lift", "clip": "sword_up", "startup": 4, "active": 7, "recovery": 14, "box": Rect2i(-8, -130, 88, 126), "weight": "heavy", "damage": 3, "knock": 0.3, "launch": 12.0, "stun": 30, "follow": 118.0, "lunge": 8.0, "lunge_in": 3,
 			"cancel_hit": {"jump": 7, "dash": 8}},
 		{"name": "air_1", "clip": "sword_air", "startup": 3, "active": 4, "recovery": 9, "box": Rect2i(-14, -84, 104, 92), "weight": "light", "damage": 2, "knock": 0.3, "launch": 5.5, "stun": 26, "hold": 10, "hang": true, "cuts_shots": true,
 			"cancel": {"next": 10, "dash": 9}, "cancel_hit": {"next": 8, "air_down": 7, "dash": 6, "jump": 6}},
@@ -294,7 +297,7 @@ static func _pixel480(f: ActFeel) -> void:
 			"cancel": {"next": 10, "dash": 9}, "cancel_hit": {"next": 8, "air_down": 7, "dash": 6, "jump": 6}},
 		{"name": "air_3", "clip": "sword_air_3", "startup": 6, "active": 4, "recovery": 13, "box": Rect2i(-28, -100, 128, 112), "weight": "heavy", "damage": 4, "knock": 0.3, "launch": 7.5, "stun": 30, "hold": 14, "hang": true, "cuts_shots": true,
 			"cancel": {"dash": 15}, "cancel_hit": {"air_down": 9, "air_up": 9, "dash": 9, "jump": 9}},
-		{"name": "drop", "clip": "sword_down", "startup": 8, "active": 60, "recovery": 12, "box": Rect2i(-32, -46, 76, 62), "weight": "finisher", "damage": 5, "knock": 1.0, "launch": -20.0, "slam": 20.0, "bounce": 9.0,
+		{"name": "drop", "clip": "sword_down", "startup": 8, "active": 60, "recovery": 12, "box": Rect2i(-32, -46, 76, 62), "weight": "finisher", "damage": 5, "knock": 1.0, "launch": -20.0, "slam": 20.0, "lunge": 9.0, "bounce": 9.0,
 			"land_box": Rect2i(-84, -40, 168, 44), "shake": 0.1, "cancel_hit": {}},
 		{"name": "final", "clip": "sword_final", "startup": 12, "active": 6, "recovery": 28, "box": Rect2i(-40, -120, 190, 156), "weight": "finisher", "damage": 20, "knock": 12.0, "launch": 11.0, "freeze": 12, "shake": 0.24, "still": true, "cuts_shots": true, "pierces_guard": true,
 			"cancel_hit": {"dash": 24, "jump": 24}},
