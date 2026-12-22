@@ -16,13 +16,16 @@ const NAME_IN_TEXT = /\b\d\d-[A-Z0-9][A-Z0-9-]*\.md\b/g;
 // ("20 px", "15 degree") does not count, so a chapter left out of the list is caught.
 function listedByNumber(text, chapter) {
   const num = chapter.slice(0, 2);
-  const parts = chapter.slice(3, -3).toLowerCase().split('-').filter(Boolean);
-  const fits = (w) => !!w && w.length >= 2 && parts.some((p) => w.startsWith(p) || p.startsWith(w));
+  // Filler words ("and", "the") and the shared 2d/3d tag never identify a chapter on their own.
+  const FILLER = new Set(['and', 'the', 'of', 'to', 'for', 'a', 'in', 'on', 'with', '2d', '3d']);
+  const parts = chapter.slice(3, -3).toLowerCase().split('-').filter((p) => p && !FILLER.has(p));
+  const fits = (w) => !!w && !FILLER.has(w) &&
+    parts.some((p) => w === p || (w.length >= 4 && p.length >= 4 && (w.startsWith(p) || p.startsWith(w))));
   const re = new RegExp(`(?<![0-9A-Za-z])${num}(?![0-9])`, 'g');
   for (const m of text.matchAll(re)) {
     const after = text.slice(m.index + 2);
     if (after.startsWith('-') && after.slice(1).toUpperCase().startsWith(chapter.slice(3, -3).split('-')[0])) return true;
-    const next = (after.match(/^ +([A-Za-z0-9]+)/) || [])[1];
+    const next = (after.match(/^ +(?:[23]D +)?([A-Za-z0-9]+)/i) || [])[1];
     const prev = (text.slice(0, m.index).match(/([A-Za-z0-9]+)(?: \(|: | )$/) || [])[1];
     if (fits(next && next.toLowerCase()) || fits(prev && prev.toLowerCase())) return true;
   }

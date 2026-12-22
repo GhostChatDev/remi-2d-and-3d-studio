@@ -65,6 +65,30 @@ test('a bare number in PROJECT-INSTRUCTIONS does not count as listing the chapte
   assert.deepStrictEqual(check(dir).missing, []);
 });
 
+test('filler words like "and" next to a number do not count as listing the chapter', () => {
+  const dir = copyTop();
+  for (const c of ['22-3D-ASSETS-AND-LIGHTING.md', '23-3D-TESTS-AND-PERFORMANCE.md']) {
+    fs.writeFileSync(path.join(dir, c), '# chapter\n');
+    for (const f of ['README.md', '00-START-HERE.md']) fs.appendFileSync(path.join(dir, f), `\n[${c}](${c})\n`);
+    fs.appendFileSync(path.join(dir, 'index.html'), `\n<a href="${c}">x</a>\n`);
+  }
+  const pi = path.join(dir, 'PROJECT-INSTRUCTIONS.md');
+  fs.appendFileSync(pi, '\nSee 22 and 23 for 3D.\n');
+  assert.deepStrictEqual(check(dir).missing, [
+    'PROJECT-INSTRUCTIONS.md: 22-3D-ASSETS-AND-LIGHTING.md is not in the list',
+    'PROJECT-INSTRUCTIONS.md: 23-3D-TESTS-AND-PERFORMANCE.md is not in the list',
+  ]);
+  fs.appendFileSync(pi, 'Also: 22 3D assets, 23 3D tests.\n');
+  assert.deepStrictEqual(check(dir).missing, []);
+});
+
+test('"04 and 08" alone does not list 04-FEEL-AND-MOTION', () => {
+  const dir = copyTop();
+  const p = path.join(dir, 'PROJECT-INSTRUCTIONS.md');
+  fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace('04 feel', 'feel') + '\nRead 04 and 08.\n');
+  assert.deepStrictEqual(check(dir).missing, ['PROJECT-INSTRUCTIONS.md: 04-FEEL-AND-MOTION.md is not in the list']);
+});
+
 test('fails when a chapter is dropped from only the PROJECT-INSTRUCTIONS list', () => {
   const dir = copyTop();
   const p = path.join(dir, 'PROJECT-INSTRUCTIONS.md');
