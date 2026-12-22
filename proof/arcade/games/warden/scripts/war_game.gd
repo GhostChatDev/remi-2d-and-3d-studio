@@ -34,6 +34,7 @@ var lantern := OmniLight3D.new()     ## goes with her where the sun does not rea
 var wall: StaticBody3D               ## mist that closes the arena during the last fight
 var ending: String = ""
 var ready_ms: int = 0
+var point: Vector2 = Vector2.ZERO      ## where the mouse was last seen, or a finger: the system does not count that as the mouse
 var _flick: float = 0.0
 var _hints: Array = []
 
@@ -151,6 +152,7 @@ func set_mode(m: Mode) -> void:
 	inp.on = m == Mode.PLAY
 	inp.forget()
 	get_tree().paused = m == Mode.PAUSE
+	inp.pad = inp.pad or TchPad.on()       # hints name the buttons under the thumbs
 	TchPad.use("play" if m in [Mode.PLAY, Mode.DEAD] else "menu")
 	if DisplayServer.get_name() != "headless" and not TchPad.on():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if m in [Mode.PLAY, Mode.TALK, Mode.DEAD] else Input.MOUSE_MODE_VISIBLE
@@ -200,6 +202,8 @@ func leave() -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouse and e.device != TchPad.SWIPE:
+		point = e.position
 	if e is InputEventMouseMotion and mode == Mode.PLAY:
 		camera.feed(e.relative)
 		_flick += e.relative.x
@@ -215,7 +219,8 @@ func _physics_process(_delta: float) -> void:
 		Mode.LOADING: return
 		Mode.TITLE:
 			menu.step()
-			_title_view()
+			if is_inside_tree():               # not when the last line was chosen: back to the arcade
+				_title_view()
 		Mode.PAUSE:
 			menu.step()
 			if Input.is_action_just_pressed("war_pause") and t > 2 and mode == Mode.PAUSE:
