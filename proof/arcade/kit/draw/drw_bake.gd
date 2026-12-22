@@ -8,9 +8,9 @@ extends RefCounted
 ## moves in the game; "moves" and "poses": a library of your own in place of DrwMoves.
 ## The JSON has clips, times, ways as every sheet, and "points", "steps", "strides", "over": see SprSheet.
 
-const HEIGHT: int = 176            # of the paper a picture is painted on, for a body of 72 px, and how far it goes to each side
+const HEIGHT: int = 214            # of the paper a picture is painted on, for a body of 72 px, and how far it goes to each side
 const SIDE: int = 140
-const BELOW: int = 12
+const BELOW: int = 46               # below the feet: a blade that points down in the air
 
 
 ## {"image", "json"} for SprBake.save, and "cut_off": the pictures that did not fit on their paper.
@@ -27,8 +27,8 @@ static func bake(body: DrwBody, how: Dictionary = {}) -> Dictionary:
 		json.over = {}
 	var places: Array[Array] = []                  # [clip, phase] of each picture
 	for clip: String in how.get("clips", moves.keys()):
-		var move := DrwMove.make(moves[clip], poses)
-		var take := DrwTake.of(body, move)
+		var move := DrwMove.make(moves[clip], poses, moves)
+		var take := DrwTake.of(body, move, layers.size() == 1)
 		json.steps[clip] = move.phases
 		if move.stride > 0.0:
 			json.strides[clip] = snappedf(move.stride * body.leg_px(), 0.01)
@@ -61,7 +61,8 @@ static func bake(body: DrwBody, how: Dictionary = {}) -> Dictionary:
 	return out
 
 
-## The sheet of a body script: from user:// if this very body and these moves were baked before, else baked now (a few seconds).
+## The sheet of a body script: from user:// if this very body and these moves were baked before, else baked now: some seconds for a few clips,
+## most of a minute for the whole library. For players bake with tools/draw.gd when you build and open the file with SprSheet.open.
 static func open(path: String, how: Dictionary = {}) -> SprSheet:
 	var body := DrwBody.open(path)
 	var file := "user://drawn/%s_%s" % [path.get_file().get_basename(), key(body, how)]

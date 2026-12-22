@@ -30,13 +30,13 @@ const BONES: Dictionary = {
 	"head": 6.0,                                          # from the neck to the middle of the head
 	"head_size": 1.0,                                     # of all that is drawn on it
 	"grip": -5.0,                                         # of the far hand, along the weapon from the near one
-	"heel": -3.4, "ball": 4.6,                            # where the sole rolls, from the ankle
+	"heel": -3.4, "ball": 4.6, "toe": 8.4,                # where the sole rolls, and where it ends, from the ankle
 	"reach": 40.0}                                        # of the weapon, from the fist to its tip
 
 ## The pose of a body of which nobody says anything: every word of a pose.
 const REST: Dictionary = {
 	"hip": Vector2(0, -0.97), "lean": 0.0, "curl": 0.0, "twist": 0.0, "stretch": 1.0, "neck": 0.0, "look": 0.0,
-	"hand_n": Vector2(0.2, 0.9), "hand_f": Vector2(0.2, 0.9), "bend_n": 1.0, "bend_f": 1.0, "grip": 0.0, "blade": 60.0, "reach": 1.0, "loose": 0.0, "roll": 0.0,
+	"hand_n": Vector2(0.2, 0.9), "hand_f": Vector2(0.2, 0.9), "bend_n": 1.0, "bend_f": 1.0, "grip": 0.0, "blade": 60.0, "reach": 1.0, "loose": 0.0, "roll": 0.0, "spin": 0.0, "air": 0.0,
 	"foot_n": Vector3(-0.2, 0, 0), "foot_f": Vector3(0.2, 0, 0), "wind": Vector2.ZERO}
 
 const LOOSE: float = 0.4           # how much longer the bones of a loose body are
@@ -191,7 +191,7 @@ func stance(pose: Dictionary) -> Dictionary:
 	var arm: float = bones.upper + bones.lower
 	var apart: float = 1.0 + LOOSE * p.loose
 	var reach: float = (bones.thigh + bones.shin) * apart - 0.4
-	var s := {"pelvis": p.hip * leg, "lean": p.lean, "curl": p.curl, "twist": p.twist * -float(bones.neck[1]) * 0.12, "blade": p.blade, "reach": p.reach, "stretch": p.stretch * apart, "loose": p.loose, "roll": p.roll,
+	var s := {"pelvis": p.hip * leg, "lean": p.lean, "curl": p.curl, "twist": p.twist * -float(bones.neck[1]) * 0.12, "blade": p.blade, "reach": p.reach, "stretch": p.stretch * apart, "loose": p.loose, "roll": p.roll, "air": p.air > 0.5,
 		"bend_n": p.bend_n, "bend_f": p.bend_f, "knee_n": -1.0, "knee_f": -1.0, "wind": p.wind, "flutter": 0.0}
 	for turn in 2:
 		for side: String in ["_n", "_f"]:
@@ -204,7 +204,7 @@ func stance(pose: Dictionary) -> Dictionary:
 				ankle = _ankle(foot, deg, leg)
 			var over := ankle.distance_to(hip) - reach
 			if over > 0.0:
-				if foot.y > -0.02:
+				if foot.y > -0.02 and not s.air:
 					s.pelvis += (ankle - hip).normalized() * over
 				else:
 					ankle += (hip - ankle).normalized() * over
@@ -223,9 +223,20 @@ func stance(pose: Dictionary) -> Dictionary:
 		s.hand_f = from + (s.hand_f - from).limit_length(arm * apart * 0.99)
 	# A weapon that would go into the floor swings past the eye instead: it looks shorter.
 	var deep: float = sin(deg_to_rad(p.blade)) * bones.reach * p.reach
-	if deep > 1.0 and s.hand_n.y + deep > -1.0:
+	if p.spin != 0.0:
+		_spin(s, p.spin)
+	elif deep > 1.0 and not s.air and s.hand_n.y + deep > -1.0:
 		s.reach = maxf(p.reach * (-1.0 - s.hand_n.y) / deep, 0.3)
 	return joints(s)
+
+
+## The whole figure turns over, round the middle of its trunk: for a somersault.
+func _spin(s: Dictionary, degrees: float) -> void:
+	var middle := on_trunk(s, _v(bones.neck) * 0.3)
+	for place: String in ["pelvis", "head", "hand_n", "hand_f", "foot_n", "foot_f"]:
+		s[place] = middle + (s[place] - middle).rotated(deg_to_rad(degrees))
+	for angle: String in ["lean", "blade", "head_deg", "foot_n_deg", "foot_f_deg"]:
+		s[angle] += degrees
 
 
 ## A point of a bone in a stance, px from the feet. The bones: see "on" at the top.
@@ -244,9 +255,11 @@ func leg_px() -> float:
 
 
 ## The ankle over a sole that rolls: over the ball when the heel is up (more than 0 degrees), over the heel when the toes are up.
+## The toes are stiff: high on the ball it comes up on their tips, so that they do not go into the floor.
 func _ankle(foot: Vector3, deg: float, leg: float) -> Vector2:
 	var pivot := Vector2(bones.ball if deg > 0.0 else bones.heel, 0)
-	return Vector2(foot.x, foot.y) * leg + pivot + (Vector2(0, -bones.ankle) - pivot).rotated(deg_to_rad(deg))
+	var tips := maxf(bones.toe - bones.ball, 0.0) * sin(deg_to_rad(clampf(deg, 0.0, 90.0)))
+	return Vector2(foot.x, foot.y) * leg + pivot + (Vector2(0, -bones.ankle) - pivot).rotated(deg_to_rad(deg)) - Vector2(0, tips)
 
 
 func _reach(side: String, s: Dictionary, v: Vector2, arm: float) -> Vector2:
@@ -255,7 +268,7 @@ func _reach(side: String, s: Dictionary, v: Vector2, arm: float) -> Vector2:
 
 ## All joints from the places a stance is made of (px from the feet): elbows and knees are found so that the bones keep their length.
 func joints(p: Dictionary) -> Dictionary:
-	var s := {"lean": 0.0, "curl": 0.0, "twist": 0.0, "blade": 0.0, "reach": 1.0, "head_deg": 0.0, "bend_n": 1.0, "bend_f": 1.0, "knee_n": -1.0, "knee_f": -1.0, "roll": 0.0, "cloth": {}, "under": {}, "lines": {}}
+	var s := {"lean": 0.0, "curl": 0.0, "twist": 0.0, "blade": 0.0, "reach": 1.0, "head_deg": 0.0, "bend_n": 1.0, "bend_f": 1.0, "knee_n": -1.0, "knee_f": -1.0, "roll": 0.0, "air": false, "cloth": {}, "under": {}, "lines": {}}
 	s.merge(p, true)
 	s.neck = on_trunk(s, _v(bones.neck))
 	var apart: float = 1.0 + LOOSE * s.get("loose", 0.0)

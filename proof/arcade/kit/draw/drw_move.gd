@@ -1,13 +1,13 @@
 class_name DrwMove
 extends RefCounted
 ## The in-between engine: a move is a few key poses with step numbers, this makes the pose of every step.
-##   var move := DrwMove.make(DrwMoves.ALL.cut, DrwMoves.POSES)
+##   var move := DrwMove.make(DrwMoves.ALL.sword_1, DrwMoves.POSES)
 ##   move.pose(8.0) -> {"hip": ..., "lean": ..., "hand_n": ...}      8 = steps from the start of the move, may lie between two steps
 ## A move and the words of a pose: see the guide at the top of drw_moves.gd. What it does by itself, so that no key is needed for it:
 ## - Hands go round the shoulder and blades round the fist: arcs. Hips sink a little between two stands. Nothing goes in a straight line.
 ## - The hips lead, the head, the look and the free arm come later (LAG, in steps). At "contact" and at both ends all have arrived.
 ## - A hold drifts on by a few percent, or the body looks frozen. A standing foot stays exactly where it is; a foot that steps is lifted.
-## - A foot on the ground in a loop with "stride" goes back as fast as the floor.
+## - A foot on the ground goes back as fast as the floor, in a loop with "stride" and in a move with "way".
 
 const LAG: Dictionary = {"hip": -0.8, "lean": -0.3, "curl": 0.5, "twist": 0.0, "hand_n": 0.0, "blade": 0.3, "hand_f": 1.3, "neck": 1.4, "look": 1.0, "grip": 0.0}
 const DRIFT: float = 0.06          # of the last way, during a hold
@@ -18,12 +18,16 @@ var length: int = 1                # steps
 var phases: Dictionary = {}        # phase -> steps, in order; "loop" goes round
 var round_: bool = false
 var stride: float = 0.0            # of a loop, in leg lengths
-var pictures: int = 0              # 0: as many as the movement needs
+var way: Array = []                # of a move: leg lengths the body has gone at each step
+var whole: bool = false            # its places go from exactly 0 to exactly 1
+var blown: Vector2 = Vector2.ZERO  # the wind on hair and cloth before it begins
+var pictures: Dictionary = {}      # phase -> how many, or in which steps of it; not named: as many as the movement needs
 var contact: float = -1.0          # the step in which the blow counts
 var _tracks: Dictionary = {}       # channel -> [[step, PackedFloat32Array, ease], ...]
 
 
-static func make(data: Dictionary, poses: Dictionary) -> DrwMove:
+## `moves`: the library, for keys like "run@0.18", the pose another move has there.
+static func make(data: Dictionary, poses: Dictionary, moves: Dictionary = {}) -> DrwMove:
 	var m := DrwMove.new()
 	m.phases = data.phases
 	m.length = 0
@@ -33,17 +37,37 @@ static func make(data: Dictionary, poses: Dictionary) -> DrwMove:
 		m.length += int(m.phases[phase])
 	m.round_ = m.phases.has("loop")
 	m.stride = data.get("stride", 0.0)
-	m.pictures = data.get("pictures", 0)
-	m._read(data, poses)
+	m.way = data.get("way", [])
+	m.whole = data.get("whole", false)
+	m.blown = Vector2(data.blown[0], data.blown[1]) if data.has("blown") else Vector2.ZERO
+	var many: Variant = data.get("pictures", {})
+	m.pictures = many if many is Dictionary else {m.phases.keys()[0]: many}
+	m._read(data, poses, moves)
 	return m
 
 
-## The pose of a name with all it is built "from".
-static func full(pose: Variant, poses: Dictionary) -> Dictionary:
+## The feet have gone so far over the floor at a step, in leg lengths.
+func gone(step: float) -> float:
+	if way.is_empty() or step <= -1.0:
+		return 0.0
+	var i := mini(floori(step), way.size() - 1)
+	var a: float = way[i] if i >= 0 else 0.0
+	return lerpf(a, way[mini(i + 1, way.size() - 1)], step - floorf(step)) if step < way.size() - 1 else float(way[-1])
+
+
+## The pose of a name with all it is built "from". "run@0.18" is the pose of the move run at 0.18 of its way.
+static func full(pose: Variant, poses: Dictionary, moves: Dictionary = {}) -> Dictionary:
+	if pose is String and "@" in pose:
+		var other := make(moves[pose.get_slice("@", 0)], poses, moves)
+		var there := other.pose(float(pose.get_slice("@", 1)) * other.length)
+		for channel: String in there:
+			var v: Variant = there[channel]
+			there[channel] = v if v is float else ([v.x, v.y] if v is Vector2 else [v.x, v.y, v.z])
+		return there
 	var p: Dictionary = poses[pose] if pose is String else pose
 	if not p.has("from"):
 		return p
-	var out := full(p.from, poses).merged(p, true)
+	var out := full(p.from, poses, moves).merged(p, true)
 	out.erase("from")
 	return out
 
@@ -54,6 +78,8 @@ func place(step: int) -> Array:
 	for phase: String in phases:
 		var n: int = phases[phase]
 		if left < n:
+			if whole:
+				return [phase, float(left) / maxi(n - 1, 1)]
 			match phase:
 				"loop": return [phase, float(left) / n]
 				"startup": return [phase, (left + 0.5) / n]
@@ -71,16 +97,18 @@ func pose(step: float) -> Dictionary:
 			out[channel] = Vector2.from_angle(v[0]) * v[1]
 		else:
 			out[channel] = v[0] if v.size() == 1 else (Vector2(v[0], v[1]) if v.size() == 2 else Vector3(v[0], v[1], v[2]))
+			if channel.begins_with("foot"):
+				out[channel].x -= gone(step)
 	return out
 
 
 # --- reading ----------------------------------------------------------------------------------------------------------------------
 
-func _read(data: Dictionary, poses: Dictionary) -> void:
+func _read(data: Dictionary, poses: Dictionary, moves: Dictionary) -> void:
 	var keys: Array = []
 	for k: Array in data.keys:
 		var how: Dictionary = {"ease": k[2]} if k.size() > 2 and k[2] is String else (k[2] if k.size() > 2 else {})
-		keys.append([float(k[0]) * (length if round_ else 1), full(k[1], poses), how])
+		keys.append([float(k[0]) * (length if round_ else 1), full(k[1], poses, moves), how])
 	for k: Array in keys:
 		for channel: String in k[1]:
 			_key(channel, k[0], k[1][channel], k[2])
@@ -91,10 +119,14 @@ func _read(data: Dictionary, poses: Dictionary) -> void:
 		_tracks.erase(channel)
 		for k: Array in data.tracks[channel]:
 			_key(channel, k[0] * (length if round_ else 1), k[1], {"ease": k[2]} if k.size() > 2 else {})
-	for channel: String in ["foot_n", "foot_f"] if stride > 0.0 else []:
-		_floor(_tracks.get(channel, []))
+	for channel: String in ["foot_n", "foot_f"]:
+		if stride > 0.0:
+			_floor(_tracks.get(channel, []))
+		elif not way.is_empty():
+			_ground(_tracks.get(channel, []))
 	if data.get("other_leg", false):
-		_tracks.foot_f = _shifted(_tracks.foot_n, length * 0.5)
+		var by: String = "foot_n" if data.tracks.has("foot_n") else "foot_f"
+		_tracks["foot_f" if by == "foot_n" else "foot_n"] = _shifted(_tracks[by], length * 0.5)
 	# "twice": these channels are written for half a loop, for one step of the two, and repeat.
 	for channel: String in data.get("twice", []):
 		_tracks[channel] = _tracks[channel] + _tracks[channel].map(func(k: Array) -> Array: return [k[0] + length * 0.5, k[1], k[2]])
@@ -127,6 +159,12 @@ func _floor(track: Array) -> void:
 		if _stands(track[i - 1]) and _stands(track[i]):
 			track[i][1][0] = track[i - 1][1][0] - stride * (track[i][0] - track[i - 1][0]) / length
 			track[i][2] = "linear"
+
+
+## The same for a move with "way": its feet are kept as places on the ground, and pose() takes away what the body has gone.
+func _ground(track: Array) -> void:
+	for i in track.size():
+		track[i][1][0] = track[i - 1][1][0] if i > 0 and _stands(track[i - 1]) and _stands(track[i]) else track[i][1][0] + gone(track[i][0])
 
 
 func _shifted(track: Array, by: float) -> Array:
