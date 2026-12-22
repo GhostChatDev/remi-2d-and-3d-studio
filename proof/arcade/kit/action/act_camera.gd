@@ -36,6 +36,15 @@ func _init() -> void:
 
 func _enter_tree() -> void:
 	ActWorld.camera = self
+	_look_through.call_deferred()
+
+
+## Inside a physics step the engine forgets a new camera when the old one went in the same step: nobody looks through it
+## and the picture stays at the corner of the world. So it says so itself, once the step is over.
+func _look_through() -> void:
+	if is_inside_tree() and enabled and ActWorld.camera == self:
+		make_current()
+		_show()
 
 
 func _exit_tree() -> void:

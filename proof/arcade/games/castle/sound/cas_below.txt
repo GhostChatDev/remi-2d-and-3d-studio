@@ -1,0 +1,19 @@
+# The kitchens: G minor, pots, hooks and somebody who hums.
+title Steam and Copper
+bpm 112
+echo 0.5 0.22
+voice pot pluck duty=0.5 decay=12 sustain=0.0
+
+A p1 @soft v12 o4 l8 | r1 | r2 r8 d g b- | a4. g f+4 d4 | g2. r4 | r2 r8 g b- >d< | >c4. <b- a4 f+4 | b-4 a4 g4 f+4 | g2. r4 |
+A p2 @pot v14 o5 l16 | [g r d r b- r d g]2 | [g r d r b- r d g]2 | [f+ r d r a r d f+]2 | [g r d r b- r d g]2 | [e- r <b-> r g r <b-> e-]2 | [f+ r d r a r d f+]2 | [g r d r]2 [f+ r d r]2 | [g r d r b- r d g]2 |
+A w @slap o2 l8 | g r g r >d< r g r | g r g >d< r d f f+ | d r d r a r d r | g r g r b- a g f | e- r e- r b- r e- r | d r d r a r d r | g r g r d r d r | g r g r d e f f+ |
+A n l8 | [r h]4 | [r h]4 | [r h]4 | [r h]4 | [r h]4 | [r h]4 | [r h]4 | r h r h o4 h h |
+A d l8 | k r r k s r r r | k r r k s r t t | k r r k s r r r | k r r k s r m t | k r r k s r r r | k r r k s r t t | k r r k s r r r | k r k r s s16 s16 s r |
+
+B p1 @growl v11 o4 l8 | g4. a b-4 >d4< | >c4. <b- a4 g4 | f+4. g a4 >c4< | b-2 r4 d4 | e-4. f g4 b-4 | a4. g f+4 e-4 | d4 e- f+ g4 a4 | g2. r4 |
+B p2 @stab v11 o4 l8 | r {gb->d<} r {gb->d<} r {gb->d<} r {gb->d<} | r {ce-g} r {ce-g} r {ce-g} r {ce-g} | r {df+a} r {df+a} r {df+a} r {df+a} | r {gb->d<} r {gb->d<} r {gb->d<} r4 | r {e-gb-} r {e-gb-} r {e-gb-} r {e-gb-} | r {df+a} r {df+a} r {df+a} r {df+a} | r {df+a} r {df+a} r {gb->d<} r {df+a} | r {gb->d<} r {gb->d<} {gb->d<}2 |
+B w @slap o2 l8 | g g r g >d< r g r | c c r c g r c r | d d r d a r d r | g g r g b- a g f | e- e- r e- b- r e- r | d d r d a r d r | d r d r g r d r | g g r g d e f f+ |
+B n l8 | [h h o h]2 | [h h o h]2 | [h h o h]2 | [h h o h]2 | [h h o h]2 | [h h o h]2 | [h h o h]2 | h h h h o4 r4 |
+B d l8 | k r s k k r s r | k r s k k r s r | k r s k k r s r | k r s k k t t m | k r s k k r s r | k r s k k r s r | k r s k k r s r | k k s r s s16 s16 s4 |
+
+play A A B

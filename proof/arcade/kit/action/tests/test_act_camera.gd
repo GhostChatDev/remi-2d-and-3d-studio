@@ -18,8 +18,54 @@ func _body(at: Vector2, size: Vector2i = Vector2i(12, 24)) -> ActBody:
 
 func run() -> void:
 	await frames(2)
+	await _test_new_room()
 	await _test_camera()
 	await _test_swapped()
+
+
+## A game that builds each room anew while the world stands still behind the dark of a door: the old camera goes and the
+## new one comes inside one physics step. The new one must be the one the view looks through, or the picture is empty.
+class Builder extends Node:
+	var make: Callable
+
+	func _physics_process(_delta: float) -> void:
+		if make.is_valid():
+			make.call()
+			make = Callable()
+
+
+func _test_new_room() -> void:
+	var view := ActPixelView.new()
+	var builder := Builder.new()
+	builder.process_mode = Node.PROCESS_MODE_ALWAYS
+	root.add_child(view)
+	root.add_child(builder)
+	var b := ActBody.new()
+	b.size = Vector2i(12, 24)
+	var now := {"place": null, "cam": null}
+	for i in 3:
+		paused = i > 0
+		await frames(3)
+		builder.make = func() -> void:
+			if now.place != null:
+				now.place.remove_child(b)
+				now.place.free()
+			now.place = Node2D.new()
+			now.cam = ActCamera.new()
+			now.cam.limits = Rect2i(0, 0, 1600, 192)
+			view.world.add_child(now.place)
+			now.place.add_child(b)
+			now.place.add_child(now.cam)
+			b.place(Vector2(800 + i * 100, 176))
+			now.cam.follow(b)
+		await frames(3)
+		check(view.small.get_camera_2d() == now.cam, "room %d: the view looks through its camera behind the dark" % i)
+		paused = false
+		await frames(3)
+		check(view.small.get_camera_2d() == now.cam, "room %d: and when the game goes on" % i)
+		near(view.small.canvas_transform.origin.x, -now.cam.position.x, 0.5, "room %d: the picture stands where the camera stands" % i)
+	view.free()
+	builder.free()
 
 
 func _test_camera() -> void:

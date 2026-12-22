@@ -139,7 +139,7 @@ func _hit(s: Dictionary, r: Rect2i) -> void:
 	var dir := 1 if s.v.x >= 0.0 else -1
 	var strength := ActAttack.strength_of(s.damage)
 	var hit := {"name": s.clip, "damage": s.damage, "knock": s.get("knock", 1.0) * dir, "launch": s.get("launch", 0.0), "stun": s.get("stun", 8), "freeze": s.get("freeze", mini(s.damage, 4) - 1),
-		"strength": strength, "from": s.owner, "dir": dir, "kind": "shot", "shake": 0.0}
+		"strength": strength, "from": s.owner if is_instance_valid(s.owner) else null, "dir": dir, "kind": "shot", "shake": 0.0}
 	for answer in ActBox.strike(s.team, r, hit, s.done):
 		if answer.result == "parry":          # it flies back to where it came from
 			s.team = (answer.box as ActBox).team
