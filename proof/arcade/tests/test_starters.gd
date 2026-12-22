@@ -29,6 +29,9 @@ func run() -> void:
 			check(FileAccess.file_exists(game.path_join(file)), "%s: %s" % [kind, file])
 		check(FileAccess.get_file_as_string(game.path_join("AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % kind)
 		_settings(kind, game)
+		for folder: String in ["game", "tools"]:
+			for file in DirAccess.get_files_at(game.path_join(folder)):
+				check(file == "data.gd" or not "320" in FileAccess.get_file_as_string(game.path_join(folder).path_join(file)), "%s: %s/%s asks how large the picture is, instead of knowing it" % [kind, folder, file])
 		_wishes(kind, game)
 
 

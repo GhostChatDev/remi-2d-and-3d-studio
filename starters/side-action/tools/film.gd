@@ -29,17 +29,16 @@ func _film(move: String) -> void:
 		hero.control = bot.think
 	else:
 		hero.look_play(move)
-	var seen := Vector2i(root.size) if whole else Vector2i(110, 90)
+	var all: Vector2i = game.view.small.size
+	var seen := all if whole else Vector2i(110, 90)
 	var every := 45 if whole else 2
 	var shots: Array[Image] = []
 	for step in (every * 40 if whole else 160):
 		await physics_frame
 		await RenderingServer.frame_post_draw
 		if step % every == 0:
-			var picture: Image = game.view.small.get_texture().get_image()
 			var from := Vector2i(hero.position - game.room.camera.position) - Vector2i(55, 70)
-			seen = seen.min(picture.get_size())
-			shots.append(picture.get_region(Rect2i(Vector2i.ZERO if whole else from.clamp(Vector2i.ZERO, picture.get_size() - seen), seen)))
+			shots.append(game.view.small.get_texture().get_image().get_region(Rect2i(from.clamp(Vector2i.ZERO, all - seen), seen)))
 		if game.mode != 1 if whole else step > 40 and not hero.look_busy():
 			break
 	var sheet := Image.create_empty(ACROSS * (seen.x + 2), ceili(shots.size() / float(ACROSS)) * (seen.y + 2), false, shots[0].get_format())

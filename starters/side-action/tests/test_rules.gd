@@ -14,6 +14,7 @@ func run() -> void:
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await _again()
+	await _picture()
 	await _legs()
 	await _foe()
 	await _blows()
@@ -39,8 +40,19 @@ func _data() -> void:
 	check(ActPattern.problems(GameData.FOE.pattern).is_empty(), "the foe's attack is one a player can see coming %s" % [ActPattern.problems(GameData.FOE.pattern)])
 	var map := ActMap.make(GameData.ROOM)
 	check(map.spawns.has("G") and map.spawns.has("f") and map.spawns.has("1"), "the room has a goal G, a foe f and marks for the bot")
-	check(map.spawn("G").distance_to(map.spawn("P")) < 320.0 and absf(map.spawn("G").y - map.spawn("P").y) < 130.0, "the goal is on the first picture")
 	map.free()
+
+
+## Everything fills the picture, whatever its size: here the one of the game and a larger one.
+func _picture() -> void:
+	var seen := Rect2(Vector2(room.camera.corner), room.get_viewport_rect().size)
+	check(seen.grow(-8.0).has_point(room.goal), "the goal is on the first picture")
+	for size: Vector2i in [game.view.small.size, Vector2i(480, 270)]:
+		game.view.small.size = size
+		seen = Rect2(Vector2(room.camera.corner), Vector2(size))
+		check(room.behind().encloses(seen), "the wall far behind fills a picture of %s: %s" % [size, room.behind()])
+		check(Rect2(Vector2.ZERO, size).encloses(game.hud.menu_box()) and game.hud.menu_box().get_center().is_equal_approx(Vector2(size) * 0.5), "the menu stands in its middle")
+	await _again()
 
 
 func _legs() -> void:

@@ -48,21 +48,26 @@ func _physics_process(_delta: float) -> void:
 	get_child(1).queue_redraw()
 
 
+## What the picture shows of the world, and a little more for the shake.
+func behind() -> Rect2:
+	return Rect2(Vector2(camera.corner), get_viewport_rect().size).grow(8.0)
+
+
 ## Behind the walls: two rows of pillars and arches, and a shaft of light over the goal.
 func _draw() -> void:
 	var col := GameData.COLOURS
 	var at := Vector2(camera.corner)
-	draw_rect(Rect2(at - Vector2(8, 8), Vector2(ActCamera.SIZE) + Vector2(16, 16)), col.sky)
+	draw_rect(behind(), col.sky)
 	for layer in 2:
 		var slow: float = [0.75, 0.5][layer]          # 1: stands still on the picture
 		var gap: float = [74.0, 118.0][layer]
 		var wide: float = [16.0, 26.0][layer]
 		var left := at.x * slow
-		for i in range(int((at.x - left) / gap) - 1, int((at.x - left + 340.0) / gap) + 1):
+		for i in range(int((at.x - left) / gap) - 1, int((behind().end.x - left) / gap) + 1):
 			var x := left + i * gap
 			var top := at.y * slow * 0.6 + 24.0 + layer * 14.0 + 9.0 * (i * 7 % 3)
 			var c: Color = [col.far, col.near][layer]
-			draw_rect(Rect2(x, top, wide, 400), c)
+			draw_rect(Rect2(x, top, wide, maxf(behind().end.y - top, 0.0)), c)
 			draw_rect(Rect2(x - 4, top + 10, wide + 8, 5), c)
 			draw_arc(Vector2(x + (wide + gap) * 0.5, top + 46), (gap - wide) * 0.5 + 3, PI, TAU, 14, c, 7.0)
 	for i in 3:
