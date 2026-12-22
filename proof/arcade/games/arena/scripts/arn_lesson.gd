@@ -216,7 +216,7 @@ func _draw() -> void:
 	for i in STEPS.size():
 		draw_circle(Vector2(r.end.x - 22 - (STEPS.size() - 1 - i) * 20, r.position.y + 20), 6.0, ArnStyle.GOOD if i < at or i == at and cheer > 0 else (ArnStyle.LAMP if i == at else Color("#3a3542")))
 	ArnStyle.command(self, Vector2(r.end.x - 200, r.position.y + 54), s.cmd, 26)
-	ArnStyle.text(self, Vector2(r.end.x - 200, r.position.y + 88), keys_of(s.cmd), 17 if keys_of(s.cmd).length() < 22 else 12, ArnStyle.SOFT)
+	ArnStyle.text(self, Vector2(r.end.x - 200, r.position.y + 88), keys_of(s.cmd), 17 if keys_of(s.cmd).length() < 22 else 14, ArnStyle.SOFT)
 	if s.times > 1:
 		for i in s.times:
 			ArnStyle.lantern(self, Vector2(r.end.x - 26 - i * 26, r.position.y + 80), 9.0, ArnStyle.LAMP if i < done else Color("#3a3542"), 1.0 if i < done else 0.0)
@@ -240,9 +240,12 @@ static func keys_of(cmd: String) -> String:
 			if FightInput.NAMES.has(word):
 				now.append(ArnPad.word_for(["lp", "rp", "lk", "rk", "lamp", "super"][FightInput.NAMES.keys().find(word)]))
 				continue
+			if ArnPad.thumbs() and (cmd.contains("P") or cmd.contains("K")):
+				continue                               # the arrow above says it, the words on the glass are long
 			var d: int = word.to_int()
 			for way: Array in [["up", d >= 7], ["down", d <= 3], ["left", d % 3 == 1], ["right", d % 3 == 0]]:
 				if way[1]:
 					now.append(ArnPad.word_for(way[0]))
-		out.append(" + ".join(now))
+		if not now.is_empty():
+			out.append(" + ".join(now))
 	return ",  ".join(out)

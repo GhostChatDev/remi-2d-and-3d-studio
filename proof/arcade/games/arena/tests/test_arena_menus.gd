@@ -48,7 +48,7 @@ func _browser() -> void:
 	check(game.over == "title", "back to the title")
 	ArnMeet.in_browser = false
 	ArnPad.pretend_thumbs = true
-	check(ArnLesson.keys_of("3+RP") == "Down + Right + HAND R" and not ArnLesson.way_out().contains("Esc"), "whoever has only thumbs reads the names on the glass: %s" % ArnLesson.keys_of("3+RP"))
+	check(ArnLesson.keys_of("3+RP") == "HAND R" and ArnLesson.keys_of("4") == "Left" and not ArnLesson.way_out().contains("Esc"), "whoever has only thumbs reads the names on the glass: %s" % ArnLesson.keys_of("3+RP"))
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://games/arena/game.json")).get("touch", {})
 	for b: Array in layout.get("play", {}).get("buttons", []):
 		check(b[1] in ArnPad.THUMBS.values(), "%s on the glass is the word of the lessons" % b[1])
