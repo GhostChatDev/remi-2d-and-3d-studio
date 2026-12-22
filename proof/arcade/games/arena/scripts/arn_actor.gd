@@ -17,6 +17,9 @@ var shift := Vector3.ZERO             ## added by the fight, for intro and wins
 
 var reach: float = 9.0                ## metres ahead a blow may go: to the skin of the other one, not through him
 
+var _jolt: float = 0.0                ## how far the last blow still folds the body, 0..1
+var _side: float = 1.0                ## each blow folds and turns it the other way
+var _twist: float = 0.0               ## a body in the air never hangs straight
 var _probe: RigPose
 var _reach_now: float = 9.0
 var _trails: Dictionary = {}          ## joint -> RigTrail
@@ -43,7 +46,7 @@ static func make(look: Dictionary, a_color: Color, number: int, stage: ArnStage)
 	a.body = RigBody3.build(look)
 	a.add_child(a.body)
 	a._probe = RigPose.new(a.body.bones)
-	a.body.style = a._shorten
+	a.body.style = a._bend
 	if stage != null:
 		a.body.material.set_shader_parameter("rim_color", stage.rim)
 		a.body.material.set_shader_parameter("shadow_tint", stage.shade)
@@ -84,6 +87,8 @@ func reset(b: FightBody) -> void:
 	shift = Vector3.ZERO
 	reach = 9.0
 	_reach_now = 9.0
+	_jolt = 0.0
+	_twist = 0.0
 
 
 ## The rules have made one step.
@@ -102,6 +107,8 @@ func read(b: FightBody) -> void:
 	_tremble = 1.0 if b.pause > 0 and (b.state == FightBody.State.HIT or b.state == FightBody.State.LAUNCHED or b.state == FightBody.State.SPLAT or b.state == FightBody.State.CRUMPLE) else (0.35 if b.pause > 0 and b.state == FightBody.State.BLOCK else 0.0)
 	lit = move_toward(lit, 1.0 if b.glow > 0 else 0.0, 0.06)
 	_flash = maxf(0.0, _flash - 0.09)
+	_jolt *= 0.97 if b.pause > 0 else 0.88
+	_twist = move_toward(_twist, _side if b.state == FightBody.State.LAUNCHED and b.y > 250 and not b.locked else 0.0, 0.09)
 	_light_limbs(b)
 
 
@@ -153,7 +160,23 @@ func strike_height() -> float:
 	return RigClips.strike_point(c, body.bones).y if RigClips.striker(c) != "" else 1.2
 
 
-## Between the clip and the bones: a blow thrown very near bends the arm or the knee instead of coming out at the back of the other one.
+## Between the clip and the bones: what the last blow and the flight do to the body, and what the distance does to a blow.
+func _bend(clip: String, phase: String, t: float, pose: PackedVector3Array) -> void:
+	if grip.is_empty() and (_jolt > 0.02 or absf(_twist) > 0.01) and _now.phase == "stun":
+		var flies: bool = _at_now.y > 0.25
+		pose[RigPose.S] += Vector3(16.0 if flies else 5.0, 14.0 * _side, 6.0 * _side) * _jolt + Vector3(0, 13, 5) * _twist
+		pose[RigPose.C] += Vector3(10.0 if flies else 4.0, 9.0 * _side, 0) * _jolt
+		pose[RigPose.H] += Vector3(-14.0, 12.0 * _side, 0) * _jolt
+		if flies:
+			pose[RigPose.R] += Vector3(-6.0 * _jolt, 0, 9.0 * _twist)
+			pose[RigPose.LF] += Vector3(0, 0.20 * _jolt + 0.07 * _twist, -0.12 * _jolt)
+			pose[RigPose.RF] += Vector3(0, 0.12 * _jolt - 0.07 * _twist, -0.18 * _jolt)
+			pose[RigPose.LH] += Vector3(-0.10, -0.12, -0.14) * _jolt
+			pose[RigPose.RH] += Vector3(0.10, -0.12, -0.14) * _jolt
+	_shorten(clip, phase, t, pose)
+
+
+## A blow thrown very near bends the arm or the knee instead of coming out at the back of the other one.
 func _shorten(clip: String, _phase: String, _t: float, pose: PackedVector3Array) -> void:
 	if not grip.is_empty() or gathering > 0.0:
 		return
@@ -173,6 +196,12 @@ func _shorten(clip: String, _phase: String, _t: float, pose: PackedVector3Array)
 		if far > _reach_now:
 			var i: int = RigPose.LH if limb == "hand_l" else RigPose.RH
 			pose[i] += _probe.turn[RigBones.CHEST].transposed() * Vector3(0, 0, far - _reach_now) / body.bones.arm
+
+
+## A blow has landed on this body.
+func jolt(amount: float) -> void:
+	_jolt = amount
+	_side = -_side
 
 
 func strike(color_now: Color, amount: float) -> void:

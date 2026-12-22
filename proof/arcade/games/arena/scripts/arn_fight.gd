@@ -302,6 +302,7 @@ func _event(e: Dictionary) -> void:
 			var spot: Vector3 = _spot(who, m, at)
 			fx.hit(spot, _blow_way(who, m), level, actors[who].color, counter, a.glow > 0)
 			actors[1 - who].strike(Color("#ffc9b0") if not counter else Color("#ff5a78"), 0.06 + 0.025 * level + (0.03 if counter else 0.0))
+			actors[1 - who].jolt(minf(1.0, 0.45 + 0.17 * level))
 			camera.bump(mini(4, level + (1 if counter and level < 3 else 0)))
 			_sound(["hit_light", "hit_light", "hit_mid", "hit_heavy", "blast"][level], spot)
 			if counter:

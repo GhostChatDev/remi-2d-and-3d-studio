@@ -12,6 +12,7 @@ func run() -> void:
 	for pair: Array in [["tove", "idris"], ["idris", "nima"], ["nima", "orso"], ["orso", "tove"]]:
 		await _pair(pair[0], pair[1])
 	await _walls()
+	await _folds()
 
 
 func _begin(a: String, b: String) -> void:
@@ -97,3 +98,32 @@ func _walls() -> void:
 		fight.tick(0, 0)
 		fight.display()
 	check(fight.room.gap < 0.12, "and once there is room, both stand where the rules have them (%.2f m)" % fight.room.gap)
+
+
+## A blow that meets a body in the air folds it: the same step of the flight looks different, and half a second later it no longer does.
+func _folds() -> void:
+	await _begin("idris", "tove")
+	var b: FightBody = fight.sim.fighters[1]
+	b.state = FightBody.State.LAUNCHED
+	b.y = 1300
+	b.vy = 0
+	var actor: ArnActor = fight.actors[1]
+	actor.reset(b)
+	var feet := func() -> Vector3:
+		actor.read(b)
+		actor.display(1.0, false)
+		return actor.body.joint("foot_r") - actor.body.joint("head")
+	for i in 20:
+		feet.call()
+	var calm: Vector3 = feet.call()
+	actor.jolt(0.8)
+	var most: float = 0.0
+	for i in 5:
+		most = maxf(most, calm.distance_to(feet.call()))
+	check(most > 0.12, "a blow in the air folds the body by %.2f m" % most)
+	for i in 60:
+		feet.call()
+	actor._side = -actor._side
+	for i in 30:
+		feet.call()
+	check(calm.distance_to(feet.call()) < 0.03, "and it goes limp again (%.2f m)" % calm.distance_to(feet.call()))
