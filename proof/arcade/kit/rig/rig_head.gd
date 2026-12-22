@@ -102,6 +102,7 @@ func _skull(mask: String) -> void:
 	var hair: Color = s.col("hair_color", Color(0.1, 0.08, 0.07))
 	var v: RigMesh = s.mesh
 	var first: int = v.verts.size()
+	var from: int = v.index.size()
 	var b := PackedInt32Array([RigBones.HEAD, 0, 0, 0])
 	var w := PackedFloat32Array([1, 0, 0, 0])
 	for y: float in ROWS:
@@ -135,6 +136,7 @@ func _skull(mask: String) -> void:
 	var c0: int = v.vertex(at + Vector3(0, 0.004, -0.02) * k, skin.darkened(0.1), b, w, 0.0, 0.6)
 	for i in n:
 		v.tri(first + i, first + (i + 1) % n, c0)
+	v.mark("skull", from)
 
 
 func _eyes() -> void:
@@ -183,14 +185,15 @@ func cap(line: Callable, off: float, color: Color, top_off: float = -1.0, rows: 
 	var v: RigMesh = s.mesh
 	var b := PackedInt32Array([RigBones.HEAD, 0, 0, 0])
 	var w := PackedFloat32Array([1, 0, 0, 0])
+	var from: int = v.index.size()
 	var first: int = v.verts.size()
 	var n: int = 24
 	for r in rows + 1:
 		for i in n:
 			var a: float = TAU * i / n
-			var from: float = line.call(a)
+			var low: float = line.call(a)
 			var t: float = maxf(0.0, float(r - 1) / (rows - 1))
-			var y: float = lerpf(from, 0.2375, sin(t * PI / 2.0))
+			var y: float = lerpf(low, 0.2375, sin(t * PI / 2.0))
 			var o: float = -0.004 if r == 0 else lerpf(off, top_off if top_off >= 0.0 else off, t)
 			var p: Vector3 = on_head(a, y, o, false) + Vector3(0, o * smoothstep(0.19, 0.235, y), 0) * k
 			v.vertex(p, color.darkened(0.10 if (i % 2 == 0) else 0.0), b, w, 0.0, 0.55 if r <= 1 else 1.0)
@@ -203,6 +206,7 @@ func cap(line: Callable, off: float, color: Color, top_off: float = -1.0, rows: 
 	var crown: int = v.vertex(at + Vector3(0, 0.238 + (top_off if top_off >= 0.0 else off), 0) * k, color, b, w)
 	for i in n:
 		v.tri(first + rows * n + i, crown, first + rows * n + (i + 1) % n)
+	v.mark("hair", from)
 
 
 static func hairline(a: float, front: float, side: float, back: float) -> float:
@@ -252,7 +256,7 @@ func _hair() -> void:
 				var a: float = PI / 2.0 if x < 0.5 else -PI / 2.0
 				var y: float = [0.185, 0.208, 0.226, 0.236, 0.232, 0.210, 0.175, 0.130][i]
 				tuft(a, y, Vector3(0, 1.0 - 0.5 * x, -0.55 + 1.5 * x), 0.105 - 0.03 * x, 0.030, c.lightened(0.05 * (i % 2)), 0.1, 0.45)
-			cap(func(a: float) -> float: return hairline(a, 0.185, 0.150, 0.060), 0.002, s.col("skin").lerp(c, 0.45), 0.002)
+			cap(func(a: float) -> float: return hairline(a, 0.185, 0.150, 0.060), 0.006, s.col("skin").lerp(c, 0.45), 0.006)
 		"bob":
 			cap(func(a: float) -> float: return hairline(a, 0.168, 0.110, 0.030), 0.014, c, 0.016)
 			for i in 15:

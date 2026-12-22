@@ -5,6 +5,7 @@ extends RefCounted
 
 const B := preload("res://kit/rig/rig_bones.gd")
 const SIDES: int = 28
+const TUCK: float = 0.030            ## metres the ribs of a shirt draw in under a cape
 ## Torso from the crotch to the skull: height, half width, front, back
 const TORSO: Array = [
 	[0.845, 0.060, 0.050, 0.060], [0.865, 0.118, 0.080, 0.100], [0.90, 0.158, 0.098, 0.128], [0.94, 0.168, 0.102, 0.134],
@@ -46,10 +47,15 @@ static func build(a_look: Dictionary, a_bones: RigBones) -> RigMesh:
 	s.bulk = a_look.get("bulk", 1.0)
 	s.limb = a_look.get("limb", s.bulk)
 	s._torso()
+	s.mesh.mark("torso", 0)
 	for side: float in [-1.0, 1.0]:
+		var from: int = s.mesh.index.size()
 		s._arm(side)
+		s.mesh.mark("arm", from)
 		s._hand(side)
+		from = s.mesh.index.size()
 		s._leg(side)
+		s.mesh.mark("leg", from)
 		s._foot(side)
 	RigHead.build(s)
 	RigDress.build(s)
@@ -88,7 +94,7 @@ func girth(y: float, loose: float = 0.0) -> Vector3:
 
 
 ## Extra shape of the chest and back, metres outwards.
-func _form(a: float, y: float) -> float:
+func form(a: float, y: float) -> float:
 	var front: float = sin(a)
 	var x: float = cos(a)
 	var out: float = 0.0
@@ -108,11 +114,20 @@ func _form(a: float, y: float) -> float:
 ## A place on the skin or cloth of the torso: angle (0 = right side, 90 degrees = front) and reference height.
 func on_torso(a: float, y: float, loose: float = 0.0) -> Vector3:
 	var g: Vector3 = girth(y, loose)
-	var o: float = _form(a, y)
-	return Vector3(cos(a) * (g.x + o), up(y), _lean(y) - sin(a) * ((g.y if sin(a) > 0.0 else g.z) + o))
+	var o: float = form(a, y)
+	var c: float = cos(a)
+	var n: float = sin(a)
+	var box: float = _corner(y)
+	var k: float = pow(pow(absf(c), box) + pow(absf(n), box), -1.0 / box)
+	return Vector3(c * (g.x * k + o), up(y), lean(y) - n * ((g.y if n > 0.0 else g.z) * k + o))
 
 
-func _lean(y: float) -> float:
+## How square the torso is at a height (see RigMesh.Ring.box).
+static func _corner(y: float) -> float:
+	return 2.25 if y > 0.88 and y < 1.42 else 2.0
+
+
+func lean(y: float) -> float:
 	return (0.012 * smoothstep(1.15, 1.45, y) + 0.010 * (1.0 - smoothstep(0.90, 1.02, y)) - 0.010 * smoothstep(1.50, 1.575, y)) * bones.size
 
 
@@ -130,9 +145,15 @@ func torso_weights(p: Vector3) -> Array:
 			return [PackedInt32Array([w[0][0], w[0][1], B.CLAV_L if left else B.CLAV_R, B.UARM_L if left else B.UARM_R]),
 				PackedFloat32Array([w[1][0] * (1.0 - arm - clav), w[1][1] * (1.0 - arm - clav), clav, arm])]
 	elif y < 0.98:
-		var k: float = (1.0 - smoothstep(0.86, 0.98, y)) * smoothstep(0.0, 0.07, x) * 0.62
+		# cloth stretches with the thigh, the hip plate of a machine does not
+		var k: float = (1.0 - smoothstep(0.86, 0.98, y)) * smoothstep(0.0, 0.07, x) * (0.0 if look.get("machine", false) else 0.62)
 		return [PackedInt32Array([B.HIPS, B.THIGH_L if left else B.THIGH_R, 0, 0]), PackedFloat32Array([1.0 - k, k, 0, 0])]
 	return w
+
+
+## Half the open angle of a jacket at a height: the lapels lie on this line.
+func vee_angle(y: float) -> float:
+	return asin(clampf((y - 1.44 + float(look.get("vee", 0.0))) * 2.1, 0.0, 0.7))
 
 
 func _torso() -> void:
@@ -176,51 +197,50 @@ func _torso() -> void:
 					c = cloth
 					l = loose + 0.004
 			var g: Vector3 = girth(y, l)
-			var ring: RigMesh.Ring = RigMesh.ring(Vector3(0, up(y), _lean(y)), g.x, g.y, g.z, c, 2.25 if y > 0.88 and y < 1.42 else 2.0)
+			var ring: RigMesh.Ring = RigMesh.ring(Vector3(0, up(y), lean(y)), g.x, g.y, g.z, c, _corner(y))
 			rings.append(ring)
 			heights.append(y)
-	var push := func(a: float, n: int, _p: Vector3) -> float: return _form(a, heights[n])
+	var cape: float = look.get("cape", 0.0)
+	var push := func(a: float, n: int, _p: Vector3) -> float:
+		# a shirt under a cape draws in, most at the ribs, so that a raised arm does not pull the cape through it
+		var under: float = smoothstep(1.465 - cape - 0.03, 1.465 - cape + 0.06, heights[n]) * (1.0 - smoothstep(1.42, 1.465, heights[n])) if cape > 0.0 else 0.0
+		return form(a, heights[n]) - under * (0.010 + TUCK * pow(cos(a), 2.0)) * bones.size
 	var paint := func(a: float, n: int, p: Vector3, c: Color) -> Color:
 		var y: float = heights[n]
 		if c == cloth and top != "none":
-			var x: float = absf(p.x) / bones.size
-			if sin(a) > 0.0 and vee > 0.0 and x < (y - (1.44 - vee)) * 0.36 + 0.004:
+			if vee > 0.0 and y > 1.44 - vee and absf(a - PI / 2.0) < vee_angle(y):
 				return skin
 		return c
 	mesh.tube(rings, SIDES, true, false, push, paint, func(p: Vector3, _r: RigMesh.Ring) -> Array: return torso_weights(p))
 
 
-## A flat band over the torso through [angle, reference height] points: collar, strap, belt, lapel.
+## A flat band over the torso through [angle, reference height] points: collar, strap, lapel. Every point of its width lies on the body.
 func band(corners: Array, half: float, thick: float, color: Color, loose: float = 0.0, fine: int = 3) -> void:
-	var points: Array = []
+	const ACROSS: Array[Vector2] = [Vector2(-1.0, -0.4), Vector2(-0.92, 0.8), Vector2(-0.45, 1.0), Vector2(0.0, 1.0), Vector2(0.45, 1.0), Vector2(0.92, 0.8), Vector2(1.0, -0.4)]   ## place in the width, share of the thickness
+	var points: Array[Vector2] = []
 	for i in corners.size() - 1:
 		for n in fine:
-			points.append([lerpf(corners[i][0], corners[i + 1][0], float(n) / fine), lerpf(corners[i][1], corners[i + 1][1], float(n) / fine)])
-	points.append(corners[-1])
-	var rings: Array[RigMesh.Ring] = []
+			points.append(Vector2(corners[i][0], corners[i][1]).lerp(Vector2(corners[i + 1][0], corners[i + 1][1]), float(n) / fine))
+	points.append(Vector2(corners[-1][0], corners[-1][1]))
+	var first: int = mesh.verts.size()
+	var row: int = ACROSS.size()
 	for i in points.size():
-		var p: Vector3 = on_torso(points[i][0], points[i][1], loose)
-		var q: Vector3 = on_torso(points[mini(i + 1, points.size() - 1)][0], points[mini(i + 1, points.size() - 1)][1], loose)
-		var o: Vector3 = on_torso(points[maxi(i - 1, 0)][0], points[maxi(i - 1, 0)][1], loose)
-		var way: Vector3 = (q - o).normalized()
-		var out: Vector3 = Vector3(cos(points[i][0]), 0.15, -sin(points[i][0])).normalized()
-		out = (out - way * out.dot(way)).normalized()
-		var r: RigMesh.Ring = RigMesh.ring(p, half * bones.size, thick * bones.size, thick * bones.size, color, 4.0)
-		r.side = way.cross(out)
-		r.front = out
-		var w: Array = torso_weights(p)
-		r.bones = w[0]
-		r.weights = w[1]
-		rings.append(r)
-	mesh.tube(rings, 8, true, true)
-
-
-## A closed belt around the waist.
-func belt(y: float, half: float, thick: float, color: Color, loose: float = 0.004) -> void:
-	var pts: Array = []
-	for i in SIDES + 1:
-		pts.append([TAU * i / SIDES, y])
-	band(pts, half, thick, color, loose, 1)
+		var q: Vector2 = points[i]
+		# metres on the body for one step of angle and of height, here
+		var scale := Vector2((on_torso(q.x + 0.02, q.y) - on_torso(q.x - 0.02, q.y)).length() / 0.04, (on_torso(q.x, q.y + 0.004) - on_torso(q.x, q.y - 0.004)).length() / 0.008)
+		var way: Vector2 = ((points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]) * scale).normalized()
+		var wide: Vector2 = Vector2(-way.y, way.x) * half * bones.size / scale
+		for x: Vector2 in ACROSS:
+			var at: Vector2 = q + wide * x.x
+			var end: bool = i == 0 or i == points.size() - 1
+			var p: Vector3 = on_torso(at.x, at.y, loose + thick * (minf(x.y, 0.2) if end else x.y))
+			var w: Array = torso_weights(p)
+			mesh.vertex(p, color, w[0], w[1], 0.0, 0.7 if x.y < 0.0 else 1.0, Vector2(x.x, float(i)))
+	for i in points.size() - 1:
+		for n in row - 1:
+			var a0: int = first + i * row + n
+			mesh.tri(a0, a0 + 1, a0 + row)
+			mesh.tri(a0 + 1, a0 + row + 1, a0 + row)
 
 
 func _limb_ring(table: Array, s: float, fat: float, loose: float) -> Vector3:
@@ -261,6 +281,29 @@ func sleeve(table: Array, from: Vector3, dir: Vector3, chain: Array, joints: Arr
 	mesh.tube(rings, sides, false, false)
 
 
+func arm_ring(way: float, off: float) -> Vector3:
+	return _limb_ring(ARM, way, limb, off)
+
+
+func leg_ring(way: float, off: float) -> Vector3:
+	return _limb_ring(LEG, way, _leg_fat(), off)
+
+
+func _leg_fat() -> float:
+	return 1.0 + (limb - 1.0) * 0.75
+
+
+## How far trousers or a boot stand off the leg at a place, metres.
+func leg_cloth(way: float) -> float:
+	var end: float = look.get("trouser", 0.80)
+	var out: float = 0.0
+	if way < end + 0.012:
+		out = lerpf(0.006, float(look.get("trouser_loose", 0.012)), pow(clampf((way + 0.06) / (end + 0.06), 0.0, 1.0), 2.0))
+	if way > 0.833 - float(look.get("boot", 0.0)) and look.has("boot"):
+		out = maxf(out, float(look.get("boot_loose", 0.012)) + 0.005)
+	return out
+
+
 func arm_part(side: float, a: float, b: float, loose_a: float, loose_b: float, color: Color, cuff: float = 0.0, folds: float = 0.0) -> void:
 	var c: int = B.CLAV_L if side < 0.0 else B.CLAV_R
 	sleeve(ARM, bones.rest[c + 1], B.arm_dir(side), [c, c + 1, c + 2, c + 3], [-0.005, B.UPPER_ARM, 0.545], [0.055, 0.045, 0.02], bones.arm, a, b, limb, loose_a, loose_b, color, 14, cuff, folds)
@@ -268,8 +311,7 @@ func arm_part(side: float, a: float, b: float, loose_a: float, loose_b: float, c
 
 func leg_part(side: float, a: float, b: float, loose_a: float, loose_b: float, color: Color, cuff: float = 0.0, folds: float = 0.0) -> void:
 	var t: int = B.THIGH_L if side < 0.0 else B.THIGH_R
-	var fat: float = 1.0 + (limb - 1.0) * 0.75
-	sleeve(LEG, bones.rest[t], Vector3.DOWN, [B.HIPS, t, t + 1, t + 2], [0.0, B.THIGH, 0.84], [0.06, 0.055, 0.02], bones.leg, a, b, fat, loose_a, loose_b, color, 16, cuff, folds)
+	sleeve(LEG, bones.rest[t], Vector3.DOWN, [B.HIPS, t, t + 1, t + 2], [0.0, B.THIGH, 0.84], [0.06, 0.055, 0.02], bones.leg, a, b, _leg_fat(), loose_a, loose_b, color, 16, cuff, folds)
 
 
 func _arm(side: float) -> void:
@@ -279,7 +321,7 @@ func _arm(side: float) -> void:
 	if end > 0.0:
 		arm_part(side, -0.075, end, 0.008, loose, col("sleeve_color", col("top_color")), look.get("cuff", 0.006), look.get("folds", 0.004))
 	if end < 0.53:
-		arm_part(side, -0.075 if end <= 0.0 else end - 0.05, 0.552, 0.0, 0.0, skin)
+		arm_part(side, -0.075 if end <= 0.0 else end - 0.05, 0.540, 0.0, 0.0, skin)
 	var wrap: Array = look.get("wrap", [])                # [from, to, colour, thickness]
 	if not wrap.is_empty():
 		arm_part(side, wrap[0], wrap[1], wrap[3], wrap[3], wrap[2], 0.0, 0.004)
@@ -369,3 +411,11 @@ func _hand(side: float) -> void:
 		ring.bones = PackedInt32Array([h + 3, 0, 0, 0])
 		tr.append(ring)
 	mesh.tube(tr, 6, true, true)
+
+
+## A closed belt around the waist.
+func belt(y: float, half: float, thick: float, color: Color, loose: float = 0.004) -> void:
+	var pts: Array = []
+	for i in SIDES + 1:
+		pts.append([TAU * i / SIDES, y])
+	band(pts, half, thick, color, loose, 1)

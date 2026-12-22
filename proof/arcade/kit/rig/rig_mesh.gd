@@ -25,6 +25,15 @@ var bones := PackedInt32Array()
 var weights := PackedFloat32Array()
 var index := PackedInt32Array()
 var hard_from := PackedInt32Array()     ## ranges [first, end) of vertices that keep sharp edges between parts
+var marks: Dictionary = {}               ## name of a part -> places [first, end) in `index`, to ask later which triangle is what
+
+
+## Gives everything added since index place `from` a name.
+func mark(part: String, from: int) -> void:
+	if index.size() > from:
+		if not marks.has(part):
+			marks[part] = []
+		marks[part].append(Vector2i(from, index.size()))
 
 
 static func ring(at: Vector3, w: float, f: float, b: float, color: Color, box: float = 2.0) -> Ring:
