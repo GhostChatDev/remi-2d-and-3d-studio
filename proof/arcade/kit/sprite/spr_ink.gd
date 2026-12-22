@@ -6,6 +6,7 @@ extends RefCounted
 ## Colours are decided for the whole sheet before the first frame (Plan), so nothing flickers between frames.
 
 const NEAR: float = 0.055          # colours closer than this (Oklab) are one paint
+const SPECK: int = 7              # px; see _specks
 const COVER: float = 0.42          # part of a pixel that must be body
 const SMALL: float = 0.035         # a paint with less of the body than this is a detail (eyes, buckle) ...
 const DETAIL: float = 2.2          # ... and counts this much more when a pixel is decided
@@ -132,6 +133,7 @@ static func frame(f: Raw, p: Plan, inner: int = 2, outline: bool = true) -> Pack
 			paint[at] = won
 			tone[at] = 3 if g > LIGHT_FROM else 1 if g < SHADE_BELOW else 2
 			depth[at] = far / inside / 255.0 * f.depth_span
+	_specks(paint, w, h)
 	_calm(tone, paint, w, h)
 	if inner > 0:
 		var before := tone.duplicate()
@@ -158,6 +160,31 @@ static func frame(f: Raw, p: Plan, inner: int = 2, outline: bool = true) -> Pack
 	if outline:
 		_outline(out, paint, p, w, h)
 	return out
+
+
+## Loose specks of fewer than SPECK pixels go away: what is left of a ribbon that is thinner than a pixel.
+static func _specks(paint: PackedInt32Array, w: int, h: int) -> void:
+	var seen := PackedByteArray()
+	seen.resize(w * h)
+	for start in w * h:
+		if paint[start] < 0 or seen[start] == 1:
+			continue
+		var island := PackedInt32Array([start])
+		seen[start] = 1
+		var i := 0
+		while i < island.size():
+			var x := island[i] % w
+			var y := island[i] / w
+			for yy in range(maxi(y - 1, 0), mini(y + 2, h)):
+				for xx in range(maxi(x - 1, 0), mini(x + 2, w)):
+					var q := yy * w + xx
+					if paint[q] >= 0 and seen[q] == 0:
+						seen[q] = 1
+						island.append(q)
+			i += 1
+		if island.size() < SPECK:
+			for q in island:
+				paint[q] = -1
 
 
 ## A tone that stands alone between four others of the same paint takes theirs.

@@ -71,6 +71,8 @@ func _dirt() -> void:
 	_box(f, Rect2i(15, 34, 1, 1), Color("#c23b3a"), 0.5)
 	_box(f, Rect2i(20, 14, 1, 1), Color("#101010"), 0.5)
 	_box(f, Rect2i(36, 3, 1, 1), Color("#c23b3a"), 0.5)
+	_box(f, Rect2i(3, 20, 2, 2), Color("#c23b3a"), 0.5)
+	_box(f, Rect2i(34, 40, 4, 4), Color("#c23b3a"), 0.5)
 	var plan := SprInk.plan([f], SprPalette.colors("ember"))
 	var cells := SprInk.frame(f, plan)
 	var w := W + 2
@@ -78,6 +80,8 @@ func _dirt() -> void:
 	check(at.call(15, 34) == at.call(17, 34), "a lonely pixel of another paint is cleaned away")
 	check(at.call(20, 14) != at.call(22, 14), "an eye of one pixel stays")
 	check(at.call(36, 3) == 0, "a crumb in the air is gone")
+	check(at.call(3, 20) == 0 and at.call(4, 21) == 0, "a loose speck of four pixels is gone, for a tail thinner than a pixel leaves such")
+	check(at.call(35, 41) != 0, "a loose thing of 16 pixels stays")
 	check(cells.count(0) < cells.size() and SprInk.image(cells, w, plan.palette).get_pixel(20, 20).a == 1.0, "the picture is whole")
 
 
