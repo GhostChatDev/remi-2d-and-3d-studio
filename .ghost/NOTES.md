@@ -6,13 +6,13 @@ Written by Ghost Code from the task's records after each save.
 New workflow runs check-chapters, node tests and the Relay Yard tests + 300-frame smoke on GitHub and passes; 20-3D-FOUNDATIONS.md uses only numbers measured in step B; 04 and 08 link to it; check-chapters 20/0/0; UPGRADE-LOG has the C line; check_ci passes
 
 ## Done
-- (none)
-
-## Left
-- .github/workflows/proof-checks.yml: chapter check, node tests, Godot proof tests + smoke (in progress)
+- .github/workflows/proof-checks.yml: chapter check, node tests, Godot proof tests + smoke
 - 20-3D-FOUNDATIONS.md from step B (scale, axes, units, scenes, layers)
 - Link 20 from 04 and 08; add to README, 00, PROJECT-INSTRUCTIONS, index.html lists
 - UPGRADE-LOG C line, run checks, commit, check_ci
+
+## Left
+- (none)
 
 ## Decisions
 - No new workflow file: the test runs through the existing node --test design/source/*.test.js if a workflow already uses that glob
@@ -28,6 +28,7 @@ New workflow runs check-chapters, node tests and the Relay Yard tests + 300-fram
 - PROJECT-INSTRUCTIONS.md
 - README.md
 - UPGRADE-LOG.md
+- design/source/check-chapters-00.test.js
 - design/source/check-chapters.js
 - design/source/check-chapters.test.js
 - index.html

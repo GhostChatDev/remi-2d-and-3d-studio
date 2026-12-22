@@ -12,12 +12,12 @@ Everything here was built and measured in the proof game `proof/relay-yard/` (Go
 
 | Thing | Proof game value | Why it works |
 |---|---|---|
-| Player capsule | 1.8 m high, 0.3 m radius | Adult height; 0.6 m wide fits a 1 m door |
+| Player capsule | 1.8 m high, 0.3 m radius | Adult height; walls stop its centre 0.3 m from the face (measured) |
 | Run speed | 5.0 m/s | Measured: 5.000 m in 1 s at full speed |
 | Reach full speed / stop | 0.1 s / 0.1 s | Snappy, as 04's run numbers ask |
 | Gravity | 9.8 m/s² | Real gravity; jump numbers come in 21 |
 | Yard | 12 x 12 m | Crossed in about 2.4 s at 5 m/s |
-| Ramp | 15 degrees, 2 m wide, 4 m long | Under the CharacterBody3D floor limit (45 degrees by default) |
+| Ramp | 15 degrees, 2 m wide, 4 m long | In the room; climbing it is not tested yet (21) |
 | Corner wall | 2.5 m high L shape | Taller than the camera pivot, so it blocks the camera |
 | Camera arm | 3.0 m SpringArm3D, pivot 1.5 m above the feet | Measured: 3.000 m in the open, 0.592 m in the corner |
 
@@ -78,8 +78,8 @@ arm.collision_mask = 1
 arm.add_excluded_object(player.get_rid())
 ```
 
-- **The camera arm checks only the world** and excludes the player. Otherwise it would hit the capsule and pull the camera into the player's head.
-- **Give the arm a sphere shape** (the proof game uses 0.2 m). A thin ray lets the near plane clip through wall corners.
+- **The camera arm checks only the world** (mask 1) and excludes the player. With that setup it measured 3.000 m in the open, so the capsule never shortened it. We did not test the arm without the exclusion.
+- **The arm uses a 0.2 m sphere shape.** With it, the arm measured 0.592 m in the corner and 3.000 m back in the open. We did not compare it with a plain ray.
 - **Walls stop the player at the capsule's radius.** Measured: walking into a wall face at z = 4.8 for 2 s stopped the player's centre at z = 4.500 (4.8 - 0.3), with 0.000 m/s left into the wall.
 
 ## 5. Tests that prove the foundations
