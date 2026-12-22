@@ -30,6 +30,7 @@ var t: int = 0                       ## steps in this mode
 var rest_left: int = 0
 var rest_at: WarThings.Thing
 var light: OmniLight3D               ## the beacon, dark until the end
+var lantern := OmniLight3D.new()     ## goes with her where the sun does not reach: people must stand out from stone
 var wall: StaticBody3D               ## mist that closes the arena during the last fight
 var ending: String = ""
 var ready_ms: int = 0
@@ -112,6 +113,9 @@ func _beacon() -> void:
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		beam.transform = Transform3D(Basis(Vector3.UP, side) * Basis(Vector3.RIGHT, PI * 0.5 + 0.03), Vector3.ZERO).translated_local(Vector3(0, -35.0, 0))
 		light.add_child(beam)
+	lantern.omni_range = 7.5
+	lantern.light_color = Color(1.0, 0.80, 0.56)
+	world.add_child(lantern)
 	wall = StaticBody3D.new()
 	wall.collision_layer = 0
 	wall.collision_mask = 0
@@ -282,6 +286,9 @@ func _world_step(runs: bool) -> void:
 	fx.step()
 	camera.step(hero, inp.look())
 	world.mood.step(camera.eye.global_position, WarIsle.place(hero.global_position))
+	lantern.position = hero.global_position + Vector3(0.9, 2.3, 0.0) - hero.ahead() * 0.7
+	lantern.light_energy = 2.3 * float(world.mood.now.lamp)
+	lantern.visible = lantern.light_energy > 0.05
 	WarLand.grass_material().set_shader_parameter("war_hero", hero.global_position)
 
 

@@ -13,7 +13,7 @@ const MOODS: Dictionary = {
 		"ambient": Color("6c8aa6"), "ambient_power": 0.78, "fog": Color("123444"), "fog_thick": 0.024, "wind": 0.0, "wet": 0.25,
 		"air": Color(0.45, 1.0, 0.85, 0.9), "air_amount": 1.0, "rain": 0.0, "lamp": 1.0, "glow": 1.0},
 	"crown": {"top": Color("232c3f"), "low": Color("66748a"), "cloud": Color("3a4458"), "clouds": 0.95, "sun": Color("b4caf5"), "sun_power": 0.95, "sun_size": 0.0,
-		"ambient": Color("8590a6"), "ambient_power": 0.70, "fog": Color("55637a"), "fog_thick": 0.013, "wind": 0.95, "wet": 0.75,
+		"ambient": Color("8d97ab"), "ambient_power": 0.98, "fog": Color("55637a"), "fog_thick": 0.013, "wind": 0.95, "wet": 0.75,
 		"air": Color(0.8, 0.9, 1.0, 0.3), "air_amount": 0.0, "rain": 1.0, "lamp": 0.55, "glow": 0.6},
 	"dawn": {"top": Color("4f7fbe"), "low": Color("ffb377"), "cloud": Color("ffdcc0"), "clouds": 0.5, "sun": Color("ffc879"), "sun_power": 2.1, "sun_size": 1.4,
 		"ambient": Color("a9a6c8"), "ambient_power": 0.7, "fog": Color("e8b795"), "fog_thick": 0.0022, "wind": 0.25, "wet": 0.3,

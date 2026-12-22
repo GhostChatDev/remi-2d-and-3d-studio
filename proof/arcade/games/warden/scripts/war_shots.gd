@@ -95,12 +95,22 @@ func bolt(at: Vector3, way: Vector3, mark: WarActor, blow: Dictionary) -> void:
 
 
 func wave(at: Vector3, way: Vector3, blow: Dictionary) -> void:
-	var b := BoxMesh.new()
-	b.size = Vector3(1.9, 1.15, 0.16)
-	var s: Shot = _add("wave", b, Color(1.0, 0.58, 0.20, 0.8), at, blow)
+	var s: Shot = _add("wave", null, Color.WHITE, at, blow)
+	s.node.add_child(_crest())
 	s.way = way.normalized()
 	s.node.rotation.y = WarActor.yaw_to(way)
 	did.emit("wave", at, {})
+
+
+## A crest of flames, bent forward, highest in the middle.
+static func _crest() -> Node3D:
+	var b := WarBuild.new(null, 4)
+	for i in 9:
+		var x: float = (i - 4) / 4.0
+		b.glow = 2.4 if i % 2 == 0 else 1.6
+		var high: float = (1.5 - 0.8 * x * x) * (1.0 if i % 2 == 0 else 0.72)
+		b.turned(Vector3(x * 0.95, -0.5, 0.25 * absf(x)), [[0, 0.20], [high * 0.35, 0.17], [high, 0.0]], 5, Color(1.0, 0.62 - 0.2 * absf(x), 0.16, 0.0), false, Vector3(x * 0.2, 0, -0.35 * high))
+	return WarArms._node(b)
 
 
 func ring(at: Vector3, size: float, blow: Dictionary) -> void:

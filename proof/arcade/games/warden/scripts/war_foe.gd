@@ -6,6 +6,8 @@ extends WarActor
 const LOSE: float = 30.0             ## metres from home at which a foe gives up
 const NEW_WAY: int = 10              ## steps between two questions to the map
 
+static var foes_made: int = 0
+
 var kind: String
 var data: Dictionary
 var home := Vector3.ZERO
@@ -78,6 +80,8 @@ func put(at: Vector3, a_yaw: float) -> void:
 	rng.seed = hash(at)
 	ring_way = 1.0 if rng.randf() < 0.5 else -1.0
 	enter("idle")
+	t = foes_made % 6                # not all of them look in the same step
+	foes_made += 1
 	_show()
 
 
@@ -88,6 +92,13 @@ func step() -> void:
 	asleep = d > 42.0 and st == "idle"
 	visible = d < 75.0
 	if asleep:
+		return
+	# one that stands and waits needs no 60 looks a second: it moves its bones every third step and does not ask the floor
+	if st == "idle" and d > 14.0 and t > 30:
+		t += 1
+		if t % 3 == 0:
+			_idle(hero, d)
+			_show()
 		return
 	t += 1
 	rest = maxi(rest - 1, 0)
@@ -206,6 +217,8 @@ func _come(hero: WarActor, way: Vector3, d: float) -> void:
 	turn_to(yaw_to(way), float(data.turn) * 1.6)
 	if d <= float(plan.to) - 0.2 and (d >= float(plan.from) or t > 50) and absf(rad_to_deg(ahead().angle_to(way))) < 30.0 and game.sees(global_position + Vector3(0, 1.2, 0), hero.global_position + Vector3(0, 1.2, 0)):
 		blow(plan)
+	elif d < float(plan.from) and t % 12 == 0 and not choose(d).is_empty():
+		plan = choose(d)                 # she came nearer: something else fits now
 	elif t > 200:
 		game.give_back(self)
 		rest = 40

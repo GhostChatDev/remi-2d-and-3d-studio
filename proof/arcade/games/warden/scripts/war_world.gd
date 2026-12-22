@@ -115,7 +115,7 @@ func _water() -> void:
 func _lamps() -> void:
 	for l: Array in [
 		[Vector3(9, -0.6, -63), Color("4ff0dc"), 13.0, 2.2], [Vector3(-5, 0.6, -56), Color("ffb45a"), 9.0, 1.6], [Vector3(3, 1.0, -73), Color("b77cff"), 9.0, 1.7],
-		[Vector3(-16, 1.6, -64.5), Color("4ff0dc"), 8.0, 1.6], [Vector3(-27, 3.0, -71), Color("b77cff"), 13.0, 2.4], [Vector3(2, -0.6, -84), Color("4ff0dc"), 8.0, 1.6],
+		[Vector3(-16, 1.6, -64.5), Color("4ff0dc"), 8.0, 1.6], [Vector3(-27, 3.0, -71), Color("c79aff"), 15.0, 4.2], [Vector3(2, -0.6, -84), Color("4ff0dc"), 8.0, 1.6],
 		[Vector3(0, 3.0, -94), Color("a8ccff"), 12.0, 2.6], [Vector3(14, -0.4, -80), Color("b77cff"), 9.0, 1.6], [Vector3(26, 1.8, -62), Color("4ff0dc"), 10.0, 1.6],
 		[Vector3(6, 5.0, -45), Color("ffb45a"), 9.0, 1.4], [Vector3(19, 0.4, -73), Color("ffd27a"), 6.0, 1.6], [Vector3(27, 4.6, -42), Color("ffb45a"), 7.0, 1.2]] + WarRuins.bowls().map(func(at: Vector3) -> Array: return [at + Vector3(0, 1.2, 0), Color("ff9a44"), 15.0, 2.2]):
 		lamp(l[0], l[1], l[2], l[3])
