@@ -61,7 +61,8 @@ const UNDER: float = -6.0        # dB of a blow beside a stronger one, or beside
 const PITCH: float = 0.045
 const LOUD: float = 0.9          # dB up or down each time
 
-static var history: Array[Dictionary] = []  # the last 40 sounds, for tests and tools: {event, line, step, touch, db, heard, parts: [{part, brother, db, pitch, start}]}
+static var history: Array[Dictionary] = []  # the last `keep` sounds, for tests and tools: {event, line, step, touch, db, heard, parts: [{part, brother, db, pitch, start}]}
+static var keep: int = 40
 static var _bank: SndBank
 static var _own: Dictionary = {}             # name -> [streams, dB]
 static var _me: SndLayers
@@ -197,7 +198,7 @@ func _lay(event: String, how: Dictionary, at: Variant, touch: int, actor: Node, 
 	var voice := _voice(event, weight, at, now)
 	var note := {"event": event, "line": words, "step": now, "touch": touch, "db": style.get("db", 0.0) + voice.get("db", 0.0), "heard": not voice.is_empty(), "parts": []}
 	history.append(note)
-	if history.size() > 40:
+	if history.size() > keep:
 		history.pop_front()
 	if voice.is_empty():
 		return

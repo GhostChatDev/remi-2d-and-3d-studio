@@ -36,6 +36,7 @@ static func play(id: String, at: Variant = null, pitch: float = 0.06) -> void:
 static func music(id: String, fade: float = 0.5) -> void:
 	if id == tune:
 		return
+	SndBand.stop(fade)
 	tune = id
 	counts[id] = counts.get(id, 0) + 1
 	var stream := _stream(id)
@@ -44,6 +45,7 @@ static func music(id: String, fade: float = 0.5) -> void:
 
 
 static func stop_music(fade: float = 0.5) -> void:
+	SndBand.stop(fade)
 	tune = ""
 	if _box != null:
 		_box._cross.call_deferred(null, fade)
