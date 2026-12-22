@@ -29,6 +29,7 @@ This project turns Ghost Code into a small game studio. It is built for 2D games
 | 18-GAME-RECIPES.md | 6 full recipes for a kind of game (gothic castle metroidvania, roguevania action, painted combo action RPG, side-view tactics shooter, arcade commando run-and-gun, 2.5D arena bomber party game): mechanics, numbers, art, sound, build order and a ready prompt. | Step 0, when you want that kind of game; step 7 for its art |
 | 19-CHARACTER-AND-ANIMATION-SHEETS.md | Character sheets, turnarounds, pose and animation sheets, with picture examples. | Step 7 and 8, and every character batch (12) |
 | 20 3D foundations | 3D space only: metres, axes, scenes, collision layers, measured in the proof game proof/relay-yard. | Step 1 and 2 of a 3D space game |
+| 21 3D movement and camera | 3D space only: input, forward follows the view, gravity, a 1.2 m jump in 0.4 s, slopes, camera limits, sensitivity, reduced motion. Measured in proof/relay-yard. | Step 2 of a 3D space game |
 
 ## Setup, once (about 10 minutes)
 1. In Ghost Code, make a new project. Name it "2D Game Studio" (or any name you like).

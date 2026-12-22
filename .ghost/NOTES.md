@@ -23,6 +23,11 @@ Written by Ghost Code from the task's records after each save.
 - Work stays in this repo on the ghost-code branch; no change to locked workflow or existing tests (new test files only)
 
 ## Files touched
+- 00-START-HERE.md
+- 21-3D-MOVEMENT-AND-CAMERA.md
+- PROJECT-INSTRUCTIONS.md
+- README.md
+- index.html
 - proof/relay-yard/scripts/camera_rig.gd
 - proof/relay-yard/scripts/input_setup.gd
 - proof/relay-yard/scripts/player.gd
