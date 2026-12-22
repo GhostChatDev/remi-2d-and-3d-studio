@@ -55,7 +55,7 @@ func step() -> void:
 		var b := game.sim.fighters[who]
 		var part := b.hp / float(b.data.hp)
 		_shown[who] = part
-		_wait[who] = _wait[who] - 1 if not b.is_stunned() or b.state == FightBody.State.BLOCK else maxi(_wait[who], 8)
+		_wait[who] = _wait[who] - 1 if not b.is_stunned() or b.state == FightBody.State.BLOCK or b.hp <= 0 else maxi(_wait[who], 8)
 		if _late[who] < part:
 			_late[who] = part
 		elif _wait[who] <= 0:

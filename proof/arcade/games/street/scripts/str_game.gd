@@ -9,6 +9,7 @@ var save: StrSave
 var pages: Array[StrPage] = []
 var steps: int = 0
 var ladder: StrLadder               # the arcade run that goes on; held here, pages only call back to it
+var _curtain := ColorRect.new()     # dark for a moment when one page takes the place of all others
 var number: int = 1                 # makes each match a different one
 
 
@@ -20,6 +21,10 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_curtain.size = Vector2(StrMain.SIZE)
+	_curtain.color = StrUi.INK
+	_curtain.z_index = 100
+	add_child(_curtain)
 	SndBox.set_volume("Music", save.data.music)
 	SndBox.set_volume("Sfx", save.data.sfx)
 	show_only(StrTitle.new())
@@ -28,6 +33,7 @@ func _ready() -> void:
 func step() -> void:
 	steps += 1
 	pad.step()
+	_curtain.color.a = maxf(0.0, _curtain.color.a - 0.08)
 	if pages.is_empty():
 		return
 	var top := pages[-1]
@@ -64,6 +70,7 @@ func show_only(page: StrPage) -> void:
 	for p in pages:
 		p.queue_free()
 	pages.clear()
+	_curtain.color.a = 1.0
 	push(page)
 
 

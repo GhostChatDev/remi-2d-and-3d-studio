@@ -6,7 +6,7 @@ extends SceneTree
 const LOOPS: Dictionary = {"guard_idle": 12, "walk_f": 12, "walk_b": 12, "crouch": 6, "block_high": 3, "block_low": 3, "fall": 4, "win": 10, "lie": 1, "talk": 8}
 const STUNS: Dictionary = {"hit_high": 7, "hit_mid": 7, "hit_low": 7, "hit_crouch": 6, "hit_air": 7, "launched": 6, "knockdown": 8, "thrown": 12, "ko": 6}
 const STEPS: Dictionary = {"dash": [3, 3, 3], "backdash": [3, 3, 3], "jump": [4, 7, 0], "land": [0, 0, 4], "get_up": [5, 5, 4]}
-const JOB: Dictionary = {"height_px": 110, "body_m": 1.8, "colours": 24, "steps": 4, "cast": 3, "speck": 20, "width": 2048, "views": {"": [30.0, 5.0]}}
+const JOB: Dictionary = {"height_px": 110, "body_m": 1.8, "colours": 32, "steps": 4, "cast": 3, "speck": 20, "width": 2048, "views": {"": [30.0, 5.0]}}
 const FACE: Dictionary = {"height_px": 330, "body_m": 1.8, "colours": 32, "steps": 4, "cast": 6, "speck": 60, "small_pixels": 3, "reach": 0.8, "views": {"": [48.0, 2.0]}}
 const CROWD: Dictionary = {"height_px": 86, "body_m": 1.8, "steps": 3, "cast": 2, "speck": 14, "width": 512, "views": {"": [58.0, 4.0]}, "clips": {"idle": {"loop": 6}, "talk": {"loop": 8}, "win": {"loop": 6}}}
 const FACE_SIZE: Vector2i = Vector2i(170, 150)
@@ -117,11 +117,10 @@ func _costume(id: String, raws: Array[SprInk.Raw], plan: SprInk.Plan, job: Dicti
 			if a[p] & 0xff000000 != 0 and b[p] & 0xff000000 != 0:
 				var k: int = plan.paint_of.get((a[p] & 0xf8) >> 3 | (a[p] & 0xf800) >> 6 | (a[p] & 0xf80000) >> 9, 0)
 				seen[k][b[p]] = seen[k].get(b[p], 0) + 1
-	var sum: Array[Vector3] = []
-	var weight: Array[float] = []
-	for i in plan.palette.size():
-		sum.append(Vector3.ZERO)
-		weight.append(0.0)
+	# A colour that two paints share follows the larger one: a mean of both would be a third, dirty colour.
+	var most: Array[int] = []
+	most.resize(plan.palette.size())
+	var to_palette := plan.palette.duplicate()
 	for k in plan.paints.size():
 		var many := 0
 		var to := plan.paints[k]
@@ -133,11 +132,13 @@ func _costume(id: String, raws: Array[SprInk.Raw], plan: SprInk.Plan, job: Dicti
 				to = Color8(c & 255, c >> 8 & 255, c >> 16 & 255)
 		var tones := SprPalette.tones(to)
 		for j in tones.size():
-			sum[plan.ramps[k][j]] += SprPalette.lab(tones[j]) * all
-			weight[plan.ramps[k][j]] += all
+			var place := plan.ramps[k][j]
+			if all > most[place]:
+				most[place] = all
+				to_palette[place] = tones[j]
 	var out: Array[String] = []
 	for i in plan.palette.size():
-		out.append((plan.palette[i] if weight[i] == 0.0 else SprPalette.from_lab(sum[i] / weight[i])).to_html(false))
+		out.append(to_palette[i].to_html(false))
 	return out
 
 

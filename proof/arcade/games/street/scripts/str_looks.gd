@@ -39,7 +39,7 @@ static var ALL: Dictionary = {
 static var ALT: Dictionary = {
 	"suna": {"hair_color": _c("8a4a24"), "hair_tie": _c("f2d23c"), "top_color": _c("d84a5c"), "legs_color": _c("4a4668"), "shoe_color": _c("f2d23c"), "shoe_trim": _c("fff2d2"), "belt_color": _c("f2d23c"), "scarf_color": _c("f2d23c")},
 	"bram": {"skin": _c("d8a47c"), "glove_color": _c("d8a47c"), "beard_color": _c("6a3420"), "brow_color": _c("6a3420"), "legs_color": _c("2f6a72"), "wrap": [0.36, 0.555, _c("c9c2b0"), 0.010]},
-	"juno": {"hair_color": _c("58c8f0"), "top_color": _c("e8ecf4"), "top_trim": _c("7a88b0"), "wrap": [0.42, 0.555, _c("d8405a"), 0.006], "glove_color": _c("d8405a"), "legs_color": _c("3c5a4a"), "shoe_color": _c("d8405a"), "belt_color": _c("58c8f0")},
+	"juno": {"hair_color": _c("58c8f0"), "top_color": _c("e8632e"), "top_trim": _c("a83a24"), "wrap": [0.42, 0.555, _c("3a6ac8"), 0.006], "glove_color": _c("3a6ac8"), "legs_color": _c("3c5a4a"), "shoe_color": _c("3a6ac8"), "belt_color": _c("58c8f0")},
 	"vesna": {"hair_color": _c("30283c"), "hair_tie": _c("5cf0c0"), "brow_color": _c("30283c"), "top_color": _c("d8dce8"), "top_trim": _c("2fb89a"), "wrap": [0.30, 0.555, _c("2fb89a"), 0.007], "glove_color": _c("2fb89a"), "coat_color": _c("d8dce8"), "coat_trim": _c("2fb89a"), "legs_color": _c("2c4a5e"), "shoe_color": _c("3c4a5c")},
 }
 

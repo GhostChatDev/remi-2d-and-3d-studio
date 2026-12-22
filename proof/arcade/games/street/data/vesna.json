@@ -1,7 +1,7 @@
 {
 "id": "vesna", "name": "Vesna Kolar", "style": "Furnace and pipe", "kind": "classic_2d",
 "line": "A glass blower who keeps everyone at the end of her pipe, where it is hot.",
-"hp": 1000, "walk_f": 24, "walk_b": 21, "dash": 80, "backdash": 78, "jump_f": 38, "jump_b": 36,
+"hp": 1035, "walk_f": 24, "walk_b": 21, "dash": 80, "backdash": 78, "jump_f": 38, "jump_b": 36,
 "moves": {
 "light_punch": {"name": "Tap", "cmd": "LP", "clip": "jab_l", "frames": [5, 2, 9], "level": "high", "damage": 28, "adv": [3, 1], "box": [0, 900, 900, 1550], "push": [180, 170], "cancel": ["special", "super"]},
 "light_kick": {"name": "Cold Heel", "cmd": "LK", "clip": "low_kick", "frames": [6, 2, 12], "level": "mid", "damage": 34, "adv": [2, -1], "box": [0, 980, 150, 1100], "push": [220, 200], "cancel": ["special", "super"]},

@@ -85,6 +85,6 @@ func paint() -> void:
 	if match_ != null and match_.practice != null:
 		match_.practice.draw(self)
 	if mode == "demo" and age / 40 % 3 != 2:
-		SprFont.draw(self, "DEMO: PRESS A BUTTON", Vector2(240, 226), StrUi.GOLD, {"align": 0.5, "outline": StrUi.INK})
+		SprFont.draw(self, "DEMO: PRESS A BUTTON", Vector2(240, 46), StrUi.GOLD, {"align": 0.5, "outline": StrUi.INK})
 	elif mode == "versus" and tally[0] + tally[1] > 0:
 		StrUi.text(self, "%d : %d" % tally, Vector2(240, 34), StrUi.PALE, 0.5)
