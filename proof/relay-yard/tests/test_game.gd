@@ -21,6 +21,9 @@ func _run() -> void:
 	game = yard.game
 	game.save_path = TEST_SAVE  # never touch the real save
 	_remove_save()
+	# The game already read the real save file when it started: forget it, so the tests
+	# begin from a fresh game on every machine.
+	game.load_save()
 	game.retry()
 	await _test_exit_locked_then_open()
 	await _test_hazard()

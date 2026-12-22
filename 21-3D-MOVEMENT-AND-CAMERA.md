@@ -74,6 +74,6 @@ The ramp is 15 degrees, 2 m wide and 4 m long.
 
 ## 8. The tests
 
-`test_movement.gd` (26 checks): jump height and time, landing, no air jump, no jump with controls off, the 90 degree turn, right after the turn, ramp climb, no slide, both pitch limits, yaw wrap, sensitivity (x2, both clamps), reduced motion. We also took the jump out of `player.gd`: the two jump checks failed (0.000 m), then passed again with it back.
+`test_movement.gd` (25 PASS lines, counted with `grep -c "^PASS"`): jump height and time, landing, no air jump, no jump with controls off, the 90 degree turn, right after the turn, ramp climb, no slide, both pitch limits, yaw wrap, sensitivity (x2, both clamps), reduced motion. We also took the jump out of `player.gd`: the two jump checks failed (0.000 m), then passed again with it back.
 
 **Not proven here:** how it feels with a real controller or phone, a real phone press on the touch buttons, coyote time and a jump buffer, steep slopes, moving platforms.
