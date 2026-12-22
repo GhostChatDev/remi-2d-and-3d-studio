@@ -206,7 +206,7 @@ func start_attack(attack_name: String) -> void:
 	_parts = 0
 	_air_attack = not on_floor
 	attacked.emit(attack_name)
-	tell("wind", {"move": attack_name, "weight": attack.felt()})
+	tell("wind", {"move": attack_name, "weight": attack.felt(), "startup": attack.startup})
 
 
 func _attack() -> void:
@@ -477,7 +477,7 @@ func state() -> Dictionary:
 		"attack": attack.name if attack != null else "", "charge": clampf(float(charge) / int(feel.gun.get("charge", 1000000)), 0.0, 1.0)}
 	match st:
 		"stand":
-			if absf(vel.x) > 0.3:
+			if absf(vel.x) > 0.3 or _pushed_on:         # turning round, his speed goes through nothing
 				s.clip = "run"
 				s.t = fmod(walked / stride(), 1.0)
 			elif land_t > 0:

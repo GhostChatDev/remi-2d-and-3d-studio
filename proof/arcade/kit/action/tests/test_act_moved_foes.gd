@@ -19,7 +19,7 @@ func run() -> void:
 
 
 func _clean() -> void:
-	for n: Node in [foe, hero, map]:
+	for n: Variant in [hero, map] + (foe.children + [foe] if is_instance_valid(foe) else []):
 		if is_instance_valid(n):
 			n.free()
 	ActStep.reset()
@@ -37,7 +37,7 @@ func _setup(who: ActFoe, hero_at: float) -> void:
 	hero.place(Vector2(hero_at, 160))
 	foe.place(map.spawn("w"))
 	told = []
-	foe.moved.connect(func(word: String, how: Dictionary) -> void: told.append({"what": word, "how": how, "st": foe.st, "t": foe.t, "running": ActStep.running()}))
+	foe.moved.connect(func(word: String, how: Dictionary) -> void: told.append({"what": word, "how": how, "st": foe.st, "t": foe.t, "running": ActStep.running(), "frame": Engine.get_physics_frames()}))
 
 
 func words(only: Array = []) -> Array:
@@ -66,6 +66,16 @@ func _attack() -> void:
 	await _setup(ActFoe.make("walker", {"rest": 999, "pattern": {"type": "blink", "warn": 20, "steps": 24}}), 160.0)
 	await _until("swing")
 	check(one("swing").t == 24 + ActPattern.BLINK_WAIT, "who blinks away swings when it is back and strikes, step %d" % one("swing").t)
+	# The sound of a blade begins before its touch: it must know from the first attack on when that will be.
+	var off: Array[String] = []
+	for type: String in ActPattern.TYPES:
+		for warn: Variant in [null, 31]:
+			await _setup(ActFoe.make("walker", {"rest": 999, "touch": false, "sight": 200, "sight_y": 200, "pattern": {"type": type}.merged({"warn": warn} if warn != null else {})}), 120.0)
+			await _until("swing", 120)
+			var steps: int = one("swing").get("frame", 0) - one("warn").get("frame", 0)
+			if one("warn").how.get("startup", -1) != steps:
+				off.append("%s: says %s, was %d" % [type, one("warn").how.get("startup"), steps])
+	check(off.is_empty(), "warn says in how many steps the swing comes, for each kind of attack %s" % [off])
 
 
 func _thrown() -> void:

@@ -122,6 +122,11 @@ func _old_sheet() -> void:
 	hero.has_clip = func(c: String) -> bool: return c in OLD
 	var f: Array = await film([[30, R], [20, L], [16, 0], [30, J], [30, 0], [3, ActInput.DASH], [40, 0]], 170)
 	check(clips(f).all(func(c: String) -> bool: return c in OLD), "an old sheet is never asked for a new picture: %s" % [clips(f)])
+	for which: String in ["blade", "pixel480"]:
+		await _setup(which)
+		hero.has_clip = func(c: String) -> bool: return c in OLD
+		f = await film([[30, R], [20, L], [20, R], [2, 0]], 72)
+		check(clips(f) == ["run"], "%s: without a picture for the turn he runs on through it, no step of standing in between: %s" % [which, f.map(func(e: Array) -> String: return "%s %d" % [e[0], e[1]])])
 	hero.take({"damage": 1})
 	check(hero.state().clip == "hit_mid", "and shows its old one when he is hurt")
 

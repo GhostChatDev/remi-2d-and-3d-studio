@@ -238,7 +238,7 @@ func _warn(p: Dictionary) -> void:
 	go("warn")
 	ActPattern.begin(self, p)
 	warned.emit(p.type)
-	tell("warn", {"type": p.type})
+	tell("warn", {"type": p.type, "startup": int(p.get("warn", 24)) + ActPattern.first(p)})
 
 
 ## Falls (or hangs in the air when it flies) and moves by its speed.

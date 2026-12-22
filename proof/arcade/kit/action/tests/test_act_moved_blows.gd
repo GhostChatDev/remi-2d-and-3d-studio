@@ -52,7 +52,7 @@ func _setup(which: String, at: Array) -> void:
 		posts.append(post)
 	await frames(4)
 	told = []
-	hero.moved.connect(func(word: String, how: Dictionary) -> void: told.append({"what": word, "how": how, "t": hero.t, "running": ActStep.running()}))
+	hero.moved.connect(func(word: String, how: Dictionary) -> void: told.append({"what": word, "how": how, "t": hero.t, "running": ActStep.running(), "frame": Engine.get_physics_frames()}))
 
 
 func press(b: int, n: int = 1) -> void:
@@ -95,6 +95,16 @@ func _one_blow() -> void:
 	await press(A, 2)
 	await frames(40)
 	check(words() == ["wind", "swing"], "a blow at nobody: %s" % [words()])
+	var off: Array[String] = []
+	for which: String in ["blade", "pixel480"]:
+		for blow: String in ActFeel.preset(which).attacks:
+			await _setup(which, [300.0])
+			hero.feel.chain = [blow]
+			await press(A, 2)
+			await frames(20)
+			if told.size() < 2 or told[0].how.get("startup") != told[1].frame - told[0].frame:
+				off.append("%s: %s" % [blow, told.map(func(e: Dictionary) -> Array: return [e.what, e.frame, e.how.get("startup")])])
+	check(off.is_empty(), "wind says in how many steps the swing comes %s" % [off])
 
 
 ## The number of the row goes up with every blow, not with every foe in it, and a pause ends it.
