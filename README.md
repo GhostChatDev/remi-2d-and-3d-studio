@@ -29,6 +29,7 @@ A handbook that turns Ghost Code into a small 2D game studio: one Ghost Code pro
 | [18-GAME-RECIPES.md](18-GAME-RECIPES.md) | 6 full game plans: mechanics, numbers, art, sound, build order and a ready prompt |
 | [19-CHARACTER-AND-ANIMATION-SHEETS.md](19-CHARACTER-AND-ANIMATION-SHEETS.md) | Character sheets, turnarounds, pose and animation sheets |
 | [20-3D-FOUNDATIONS.md](20-3D-FOUNDATIONS.md) | 3D space only: metres, axes, scenes and collision layers, measured in the proof game |
+| [21-3D-MOVEMENT-AND-CAMERA.md](21-3D-MOVEMENT-AND-CAMERA.md) | 3D space only: input, gravity, a 1.2 m jump, slopes, camera limits, sensitivity, reduced motion |
 
 ## The 33 genres
 

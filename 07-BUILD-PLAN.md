@@ -9,6 +9,8 @@ Each step is **one Ghost Code session and one pull request**. Merge it, play it,
 - `{FEEDBACK}`: your notes from playing the last build (or "none yet").
 - `{STEP}`: the step number.
 
+**Which version (steps 0 to 5):** the brief's 1b Rules line picks it: `2D tiles` (the default), `Grid board` or `3D space`. Each step below starts with **Version:** and says "shared" (same for all three) or gives the 2D, grid board and 3D version. Use only your line. A grid board gets no gravity, jump or fall tasks. A 3D space game gets no tile, tilemap or pixel tasks: it uses metres (20, 21). Steps 6 and up are not adapted yet.
+
 **Size rule:** a step's pull request stays under about 400 lines of code (tests, docs and art files don't count). If a step is bigger, Ghost Code splits it into parts (5a, 5b...) and says so first. Each part is complete, green and playable on its own.
 
 **Every step ends the same way** (it is in the project instructions, but the prompts repeat the key part):
@@ -22,6 +24,7 @@ Each step is **one Ghost Code session and one pull request**. Merge it, play it,
 
 ## Step 0. The brief
 **Goal:** a clear, small, original game on paper. No code.
+**Version: shared.** Same for 2D tiles, grid board and 3D space. Only check that 1b Rules is filled in (or asked once) and that Units match it: px for 2D, cells for a grid board, metres for 3D space.
 
 ```
 Build it: step 0 for a new game, {GAME}, in {REPO}.
@@ -38,6 +41,10 @@ No code in this step.
 
 ## Step 1. Project skeleton, input map, smoke test, export presets
 **Goal:** an empty game that starts on every platform and is checked on every push.
+**Version: shared** for the project, export, smoke test, autoloads, pause and the input test. Only the base and the placeholder differ:
+- **2D tiles:** base resolution and stretch from 03; the placeholder is a box that moves left and right; actions as in the prompt.
+- **Grid board:** base resolution from 03; the placeholder is a gray board of cells and a marker that moves one cell per press; actions `move_left/right/up/down`, the verbs and `pause`. No jump action, no gravity.
+- **3D space:** no pixel base (a window of 1280 x 720 is fine); the placeholder is a gray room, a 1 m reference cube and a capsule you move with `Node3D` axes (20); actions as in 21 section 1 (move, look, jump, pause), keyboard with mouse look, controller sticks, touch stick and look drag.
 
 ```
 Build it: step 1 for {GAME}. Read GAME-BRIEF.md and 08-GODOT-TECH.
@@ -56,6 +63,10 @@ Make the Godot 4 project skeleton:
 
 ## Step 2. Core movement feel (graybox)
 **Goal:** moving around is fun with no art, no enemies, no goal.
+**Version: not shared. Use only your line; the prompt below is the 2D tiles version.**
+- **2D tiles:** the prompt below as written (px, px/s, tiles; gravity, jump, coyote, buffer).
+- **Grid board:** replace the prompt's list with: one cell per move, move time 0.08-0.15 s, a held key repeats, a blocked cell refuses the move, the cursor or piece snaps to cell centres, a move that is pressed early is queued. Test room: an open board, a wall of blocked cells, an edge. Headless test: every move lands on one cell centre; a blocked move changes nothing. No gravity, jump, coyote or fall tasks.
+- **3D space:** replace the prompt's list with chapter 21: forward follows the view, run speed in m/s, gravity from the jump height and rise time (1.2 m, 0.4 s as the start), slopes, camera pitch limits, sensitivity and reduced motion. FEEL.json in metres. Headless test (`--fixed-fps 60`): jump height and rise time within 5%, forward after a 90 degree turn, a ramp climb. No tile, tilemap or pixel tasks.
 
 ```
 Build it: step 2 for {GAME}. Read GAME-BRIEF.md, the {GENRE} part of 02, and 04 sections 1, 2, 4 and 8.
@@ -75,6 +86,10 @@ Build the player's movement in a gray test room: {run, jump, ... the movement ve
 
 ## Step 3. The core action (the main verb)
 **Goal:** the thing you do most (attack, shoot, place, grab, drift) feels great.
+**Version: shared** (frame data, hit feedback, dummy, tests, every input device). Only the space differs:
+- **2D tiles:** hitboxes in px, aimed left or right (or 8 ways).
+- **Grid board:** the action targets cells (a range of cells, a pattern); a hit is "the cell is in the pattern" in code, no physics hitbox; no knockback through space, a pushed piece moves whole cells.
+- **3D space:** the hitbox is a shape in metres in front of the player, turned with the view; the hit test uses collision layers (20 section 4); the camera shake is small and goes off with reduced motion (21 section 7).
 
 ```
 Build it: step 3 for {GAME}. Read GAME-BRIEF.md, 02 ({GENRE}) and 04 section 3.
@@ -92,6 +107,10 @@ Add the main action: {VERB, e.g. "a 3-hit sword combo with a dash cancel"}.
 
 ## Step 4. One enemy and one hazard
 **Goal:** something that fights back, and something that hurts.
+**Version: shared** (state machine, stats in a .tres, hearts, i-frames, respawn, tests). Only the movement and the hazard differ:
+- **2D tiles:** the enemy walks and charges along tiles; the hazard hitbox is a few px smaller than its art.
+- **Grid board:** the enemy moves by cells on its own turn or timer (one cell per step); the telegraph shows the cells it will hit; the hazard is a set of cells that hurt. No gravity, no falling rock that drops through space: a hazard that "falls" is a cell that turns dangerous after a warning.
+- **3D space:** the enemy chases in metres with a speed limit under the player's 5 m/s; the telegraph is at least 0.3 s and visible from any camera angle; the hazard is a shape that can be jumped (the proof game's 0.6 m box is cleared by a 1.2 m jump). Hit shapes are a little smaller than their art.
 
 ```
 Build it: step 4 for {GAME}. Read 02 ({GENRE}) and 04 section 3.
@@ -110,6 +129,10 @@ Add one enemy: {ENEMY IDEA, e.g. "a slow patrolling beetle that charges when it 
 
 ## Step 5. First level, graybox (the vertical slice)
 **Goal:** one complete level from start to finish, still gray. This is the game in miniature.
+**Version: shared** for the pacing, HUD, win and retry, title screen, checkpoints and the load-and-exit test. Only the level itself differs:
+- **2D tiles:** rooms built from tiles; a pickup and an exit on the tilemap.
+- **Grid board:** one board or a few boards of cells; the pickup and exit are cells; win and retry reset the board. No fall-into-a-pit tasks.
+- **3D space:** a graybox room set in metres (no tilemap); the exit refuses until the pickup is taken, a moving hazard, retry resets everything (the proof game `proof/relay-yard/` is this level in miniature, tested); the level is checked with the 300-frame smoke run.
 
 ```
 Build it: step 5 for {GAME}. Read GAME-BRIEF.md, 02 ({GENRE}) and 06 section 8 (pacing).

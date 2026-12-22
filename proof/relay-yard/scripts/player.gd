@@ -8,8 +8,15 @@ const RADIUS: float = 0.3
 const RUN_SPEED: float = 5.0        # m/s at full stick
 const ACCEL_TIME: float = 0.1       # s from rest to RUN_SPEED
 const STOP_TIME: float = 0.1        # s from RUN_SPEED to rest
-const GRAVITY: float = 9.8          # m/s^2
+const JUMP_HEIGHT: float = 1.2      # m, peak above the take-off point
+const JUMP_RISE_TIME: float = 0.4   # s from take-off to the peak
+const GRAVITY: float = 2.0 * JUMP_HEIGHT / (JUMP_RISE_TIME * JUMP_RISE_TIME)  # 15 m/s^2
+const JUMP_SPEED: float = 2.0 * JUMP_HEIGHT / JUMP_RISE_TIME                   # 6 m/s up
 
+## False while the run is over: the player ignores move and jump input.
+var controls_enabled: bool = true
+## Set by a touch button (or a test) to ask for a jump on the next physics frame.
+var jump_request: bool = false
 ## Yaw of the camera rig in radians; set by CameraRig every physics frame.
 var view_yaw: float = 0.0
 ## Stick from the touch controls (x right, y down, like Input.get_vector).
@@ -39,6 +46,8 @@ func _ready() -> void:
 
 
 func read_move() -> Vector2:
+	if not controls_enabled:
+		return Vector2.ZERO
 	if input_override != null:
 		return (input_override as Vector2).limit_length(1.0)
 	var v := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -55,8 +64,10 @@ func _physics_process(delta: float) -> void:
 	flat = flat.move_toward(target, rate * delta)
 	velocity.x = flat.x
 	velocity.z = flat.z
+	var wants_jump := controls_enabled and (jump_request or Input.is_action_just_pressed("jump"))
+	jump_request = false
 	if is_on_floor():
-		velocity.y = 0.0
+		velocity.y = JUMP_SPEED if wants_jump else 0.0
 	else:
 		velocity.y -= GRAVITY * delta
 	move_and_slide()
