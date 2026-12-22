@@ -114,6 +114,8 @@ func _move_beads() -> void:
 func _draw() -> void:
 	if bout == null:
 		return
+	var dark := Color(0.03, 0.03, 0.09, 0.45)   # names can be read before any sky
+	draw_polygon([Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, 130), Vector2(0, 130)], [dark, dark, Color(dark, 0.0), Color(dark, 0.0)])
 	for i in 2:
 		_draw_side(i)
 	_draw_clock()

@@ -28,6 +28,7 @@ var end_t: int = 0
 # choices of the menus
 var rules: String = "arena_3d"
 var picks: PackedInt32Array = [0, 1]
+var place: int = 0                   # where a match outside of the tour is fought (NdScene)
 var free_line: Dictionary = {"ping": 120, "jitter": 15, "loss": 5, "level": 3}
 
 # the tour
@@ -94,7 +95,7 @@ func fighter_name(player: int) -> String:
 
 
 func _setup_here(more: Dictionary = {}) -> Dictionary:
-	var out := {"rules": rules, "a": fighters()[picks[0] % 2], "b": fighters()[picks[1] % 2], "seed": randi() & 0xffffff}
+	var out := {"rules": rules, "a": fighters()[picks[0] % 2], "b": fighters()[picks[1] % 2], "seed": randi() & 0xffffff, "place": place}
 	out.merge(more, true)
 	return out
 
@@ -201,7 +202,7 @@ func _new_lobby() -> void:
 	var before := lobby
 	lobby = NetLobby.new(line, line.is_host, NdSave.name, played)
 	lobby.rules = rules
-	lobby.extra = {"rounds": 2, "clock": 60 * 60}
+	lobby.extra = {"rounds": 2, "clock": 60 * 60, "place": (place + played) % NdScene.NAMES.size()}   # after each match on to the next place
 	if before != null:               # known from the match before
 		lobby.me.pick = before.me.pick
 		lobby.rules = before.rules

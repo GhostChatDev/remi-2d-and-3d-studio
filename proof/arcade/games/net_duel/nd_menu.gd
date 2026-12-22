@@ -154,6 +154,11 @@ func _rules_choice() -> void:
 		open.call_deferred(page))
 
 
+func _place_choice() -> void:
+	_choice(func() -> String: return "WHERE   <  %s  >" % NdScene.NAMES[game.place], func(way: int) -> void:
+		game.place = posmod(game.place + way, NdScene.NAMES.size()))
+
+
 func _fighter_choice(player: int, words: String) -> void:
 	_choice(func() -> String: return "%s   <  %s  >" % [words, game.fighter_name(player)], func(way: int) -> void:
 		game.picks[player] = posmod(game.picks[player] + way, 2)
@@ -198,6 +203,7 @@ func _page_free() -> void:
 	_rules_choice()
 	_fighter_choice(0, "YOU")
 	_fighter_choice(1, "THEM")
+	_place_choice()
 	_back()
 
 
@@ -207,6 +213,7 @@ func _page_here() -> void:
 	_rules_choice()
 	_fighter_choice(0, "LEFT")
 	_fighter_choice(1, "RIGHT")
+	_place_choice()
 	_text("Left: W A S D and U I J K, or the first controller.\nRight: arrows and number pad 4 5 1 2, or the second controller.")
 	_back()
 

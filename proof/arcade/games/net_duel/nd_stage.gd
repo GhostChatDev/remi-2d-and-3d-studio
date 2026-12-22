@@ -1,6 +1,6 @@
 class_name NdStage
 extends Node3D
-## The picture of a match: one plain stage on the roof of a relay station, two bodies, sparks and camera. It only reads the rules.
+## The picture of a match: one of four places (NdScene), two bodies, sparks and camera. It only reads the rules.
 ##   stage.start(match)      stage.show_step(match) once per step, after match.tick()
 
 const MM: float = 0.001
@@ -11,6 +11,7 @@ const SMOOTH: float = 0.72           # what is left of a jump of the truth after
 
 var bodies: Array[RigBody3] = []
 var camera: Camera3D
+var scene: NdScene
 var sparks: NdSparks
 var calm: bool = false               # less motion: no shaking, no pushing in
 var jumps: int = 0                   # corrections that had to be smoothed; for tests
@@ -32,9 +33,6 @@ var _edge: Node3D
 
 func _ready() -> void:
 	RigClips.warm()
-	NdPlace.evening(self)
-	NdPlace.islands(self, -5.0)
-	_build_roof()
 	camera = Camera3D.new()
 	camera.fov = 42
 	add_child(camera)
@@ -42,53 +40,14 @@ func _ready() -> void:
 	add_child(sparks)
 
 
-func _build_roof() -> void:
-	var stone := NdPlace.surface(Color("#3a4560"), 0.75)
-	var dark := NdPlace.surface(Color("#2c3650"), 0.8)
-	var trim := NdPlace.surface(Color("#6b4a3c"), 0.45, 0.5)
-	NdPlace.box(self, Vector3(14.4, 1.0, 14.4), Vector3(0, -0.52, 0), NdPlace.surface(Color("#222a40"), 0.9))
-	NdPlace.box(self, Vector3(12.6, 9, 12.6), Vector3(0, -5.5, 0), NdPlace.surface(Color("#1a2135"), 0.95))
-	for x in 7:
-		for z in 7:
-			NdPlace.box(self, Vector3(1.94, 0.06, 1.94), Vector3(x * 2 - 6, -0.03, z * 2 - 6), stone if (x + z) % 2 == 0 else dark)
-	for r: float in [1.0, 2.6]:
-		var ring := TorusMesh.new()
-		ring.inner_radius = r - 0.035
-		ring.outer_radius = r + 0.035
-		ring.rings = 48
-		ring.ring_segments = 4
-		var m := NdPlace.put(self, ring, Vector3(0, 0.0, 0), trim, false)
-		m.scale.y = 0.15
-	for i in 4:
-		var s := NdPlace.box(self, Vector3(1.6, 0.012, 0.07), Vector3.ZERO, trim, false)
-		s.position = Vector3(1.8, 0.0, 0).rotated(Vector3.UP, i * PI / 2.0)
-		s.rotation.y = i * PI / 2.0
-	var tops: Array = []
-	for i in 4:
-		var a: float = i * PI / 2.0 + PI / 4.0
-		tops.append(NdPlace.mast(self, Vector3(sin(a) * 9.4, -0.4, cos(a) * 9.4), 8.5, a, NdPlace.COPPER if i % 2 == 0 else NdPlace.MINT))
-	var pairs: Array = []
-	for i in 4:
-		for k in 4:
-			pairs.append([tops[i][k], tops[(i + 1) % 4][k ^ 1]])
-		var a: float = i * PI / 2.0 + PI / 4.0
-		var last: Array[Vector3] = tops[i]
-		for n in 3:                  # the line goes on over the sea, from mast to mast
-			var next := NdPlace.mast(self, Vector3(sin(a) * (34 + n * 30), -5.0, cos(a) * (34 + n * 30)), 12.0, a)
-			for k in 4:
-				pairs.append([last[k], next[k]])
-			last = next
-	NdPlace.wires(self, pairs, 0.9, 0.022)
-	for i in 4:                      # houses with cables at the rim, so that the roof has a story
-		var a: float = i * PI / 2.0
-		var hut := Node3D.new()
-		hut.position = Vector3(sin(a) * 6.75, 0, cos(a) * 6.75) + Vector3(cos(a), 0, -sin(a)) * (3.4 if i % 2 == 0 else -3.0)
-		hut.rotation.y = a
-		add_child(hut)
-		NdPlace.box(hut, Vector3(1.7, 0.75, 0.8), Vector3(0, 0.375, 0), NdPlace.surface(Color("#46506c"), 0.6))
-		NdPlace.box(hut, Vector3(1.8, 0.07, 0.9), Vector3(0, 0.78, 0), trim)
-		for k in 4:
-			NdPlace.box(hut, Vector3(0.10, 0.10, 0.02), Vector3(-0.6 + k * 0.4, 0.5, -0.41), NdPlace.surface(TINTS[(k + i) % 2], 0.4, 0.0, TINTS[(k + i) % 2]), false)
+## Another place than the one that stands there.
+func go_to(place: int) -> void:
+	if scene != null:
+		if scene.place == posmod(place, NdScene.NAMES.size()):
+			return
+		scene.free()
+	scene = NdScene.make(place)
+	add_child(scene)
 
 
 ## The glowing edge is where the wall of the rules is.
@@ -97,7 +56,8 @@ func _build_edge(half: Vector2) -> void:
 		_edge.queue_free()
 	_edge = Node3D.new()
 	add_child(_edge)
-	var glow := NdPlace.surface(NdPlace.MINT.darkened(0.2), 0.4, 0.0, NdPlace.MINT * 0.7)
+	var color := NdScene.EDGES[scene.place]
+	var glow := NdPlace.surface(color.darkened(0.2), 0.4, 0.0, color * 0.7)
 	var post := NdPlace.surface(Color("#1b2133"), 0.5, 0.4)
 	var x: float = half.x + 0.3
 	var z: float = half.y + 0.3 if half.y > 1.0 else 3.6
@@ -111,6 +71,8 @@ func _build_edge(half: Vector2) -> void:
 
 ## New bodies for the two of this match. `looks` may give other people than the usual ones.
 func start(bout: NetMatch, looks: Array[String] = ["", ""]) -> void:
+	var asked: Variant = bout.setup.get("place", 0)
+	go_to(asked if asked is int else 0)
 	for n: Node in bodies + _trails + _shots:
 		n.queue_free()
 	bodies.clear()
@@ -181,6 +143,7 @@ func show_step(bout: NetMatch) -> void:
 	for e in bout.events:
 		_show_event(sim, e)
 	_show_shots(sim)
+	scene.step(_t)
 	_aim(sim, 0.14)
 	sparks.step(camera)
 
@@ -299,6 +262,7 @@ func _aim(sim: FightSim, k: float) -> void:
 		look.x = clampf(look.x, -_half.x + 1.5, _half.x - 1.5)
 	_look = _look.lerp(look, k)
 	_eye = _eye.lerp(look + out * far + Vector3(0, 0.40 + high * 0.1, 0), k)
+	scene.clear_view(_eye, _look)
 	var jolt := Vector3.ZERO
 	if _shake > 0.005:
 		jolt = camera.basis * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.16
