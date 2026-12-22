@@ -71,10 +71,12 @@ func _exit_tree() -> void:
 
 
 func _read_words(words: PackedStringArray) -> void:
+	for word in words:               # the name first, wherever it stands: hosting and joining already tell it to the other one
+		if word.begins_with("name=") and word.length() > 5:
+			NdSave.other_player(word.get_slice("=", 1).left(16))
 	for word in words:
 		var value := word.get_slice("=", 1)
 		match word.get_slice("=", 0):
-			"name": NdSave.name = value.left(16)
 			"host": host_online()
 			"join": join_online(value)
 			"haul_host": start_haul("host")
@@ -213,9 +215,10 @@ func _new_lobby() -> void:
 
 
 ## Another window of the same program on this machine that joins at once.
-func second_window() -> void:
-	OS.create_instance(["--path", ProjectSettings.globalize_path("res://"), "res://games/net_duel/main.tscn", "--", "join=127.0.0.1", "name=Second"])
+func second_window(engine_words: PackedStringArray = []) -> int:
+	var id := OS.create_instance(engine_words + PackedStringArray(["--path", ProjectSettings.globalize_path("res://"), "res://games/net_duel/main.tscn", "--", "join=127.0.0.1", "name=Second"]))
 	host_online()
+	return id
 
 
 func rematch() -> void:

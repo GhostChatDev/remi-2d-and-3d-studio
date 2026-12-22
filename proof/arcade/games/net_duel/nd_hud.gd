@@ -3,6 +3,8 @@ extends Control
 ## Everything on top of a match: health, meter, clock, big words, the line with its packets, and the panel that shows how the line is.
 
 const BARS: int = 120                # steps in the little graph
+const WORDS_Y: float = 0.242         # line of the big words, part of the height: over the heads, under the line
+const KO_LATER: int = 48             # steps the last blow is shown before a word is said about it
 
 var bout: NetMatch
 var names: Array[String] = ["", ""]
@@ -17,6 +19,7 @@ var _hp: PackedInt32Array = [0, 0]
 var _word: String = ""
 var _word_small: String = ""
 var _word_t: int = 0
+var _next: Array = []                # a word that waits: text, small, color, steps, wait
 var _word_color := NdUi.INK
 var _combo: Array = [[0, 0, 0], [0, 0, 0]]    # hits, damage, steps left
 var _depth: PackedInt32Array = []
@@ -39,6 +42,7 @@ func start(a_bout: NetMatch, a_names: Array[String]) -> void:
 	_beads.clear()
 	_depth.clear()
 	_depth.resize(BARS)
+	_next.clear()
 	_say("ROUND 1", "", NdUi.INK, 80)
 
 
@@ -54,17 +58,23 @@ func step() -> void:
 	_t += 1
 	var sim := bout.sim
 	_word_t = maxi(_word_t - 1, 0)
+	if not _next.is_empty():
+		_next[4] -= 1
+		if _next[4] <= 0:
+			_say(_next[0], _next[1], _next[2], _next[3])
+			_next.clear()
 	if sim.phase == "intro" and sim.phase_t == 1 and sim.round > 1:
 		_say("ROUND %d" % sim.round, "", NdUi.INK, 80)
 	for e in bout.events:
 		match e.id:
-			"round": _say("FIGHT", "", NdUi.GOLD, 40)
+			"round": _say("FIGHT", "", NdUi.GOLD, 32)
 			"ko":
-				_say("DOWN", names[sim.round_winner] + " TAKES THE ROUND" if sim.round_winner >= 0 else "BOTH AT ONCE", NdUi.RED, 110)
+				_next = ["DOWN", names[sim.round_winner] + " TAKES THE ROUND" if sim.round_winner >= 0 else "BOTH AT ONCE", NdUi.RED, 90, KO_LATER]
 			"time": _say("TIME", "", NdUi.GOLD, 110)
 			"counter": _combo[e.who][2] = maxi(_combo[e.who][2], 40)
 			"over":
 				var w: int = sim.winner
+				_next.clear()
 				_say("DRAW" if w < 0 else names[w] + " WINS", "", NdUi.GOLD, 100000)
 	for i in 2:
 		var f: FightBody = sim.fighters[i]
@@ -220,18 +230,29 @@ func _draw_panel() -> void:
 	NdUi.write(self, Vector2(base.x, box.position.y + 14), "STEPS PLAYED AGAIN", 10, NdUi.SOFT)
 
 
+## The band of the big words, empty when nothing is said. It never lies over the heads: see NdStage.EYE_UP.
+func band() -> Rect2:
+	return Rect2(0, size.y * WORDS_Y - 42, size.x, 54 if _word_small == "" else 78) if _word_t > 0 else Rect2()
+
+
 func _draw_words() -> void:
-	var middle := Vector2(size.x / 2.0, size.y * 0.42)
 	if _word_t > 0:
-		var text := _word
+		var middle := Vector2(size.x / 2.0, size.y * WORDS_Y)
 		var grow: float = 1.0
 		if not calm and _word_t > 66 and _word_t < 1000:
-			grow = 1.0 + (_word_t - 66) / 14.0 * 0.5
+			grow = 1.0 + (_word_t - 66) / 14.0 * 0.4
 		var a: float = clampf(_word_t / 10.0, 0.0, 1.0)
-		draw_rect(Rect2(0, middle.y - 62, size.x, 84 if _word_small == "" else 118), Color(0.03, 0.03, 0.09, 0.42 * a))
-		NdUi.write(self, middle, text, int(68 * grow), Color(_word_color, a), 1, NdUi.wide())
+		var b := band()
+		var dark := Color(0.03, 0.03, 0.09, 0.62 * a)
+		var none := Color(dark, 0.0)
+		for side: float in [-1.0, 1.0]:   # dark in the middle, nothing at the edges of the picture
+			var out := Vector2(side * size.x * 0.34, 0)
+			var top := Vector2(middle.x, b.position.y)
+			var low := Vector2(middle.x, b.end.y)
+			draw_polygon([top, top + out, low + out, low], [dark, none, none, dark])
+		NdUi.write(self, middle, _word, int(50 * grow), Color(_word_color, a), 1, NdUi.wide())
 		if _word_small != "":
-			NdUi.write(self, middle + Vector2(0, 38), _word_small, 24, Color(NdUi.INK, a), 1)
+			NdUi.write(self, middle + Vector2(0, 28), _word_small, 20, Color(NdUi.INK, a), 1)
 	if note != "":
 		var y: float = size.y * 0.64
 		draw_rect(Rect2(0, y - 32, size.x, 48), Color(0.10, 0.03, 0.06, 0.85))

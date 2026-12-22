@@ -6,6 +6,7 @@ extends Node3D
 const MM: float = 0.001
 const LOOKS: Dictionary = {"tove": "greta_stahl", "idris": "tobias_reed", "suna": "mara_sol", "bram": "bruno_kaz"}
 const TINTS: Array[Color] = [Color("#5ff2c8"), Color("#ff9a5c")]
+const EYE_UP: float = 0.17           # m the picture looks higher than the middle of the bodies: room for the big words over the heads
 const SMOOTH: float = 0.72           # what is left of a jump of the truth after each step
 
 var bodies: Array[RigBody3] = []
@@ -23,6 +24,7 @@ var _push: float = 0.0
 var _eye := Vector3(0, 1.6, 6)
 var _look := Vector3(0, 1.0, 0)
 var _t: int = 0
+var _round: int = 1
 var _shots: Array[MeshInstance3D] = []
 var _half := Vector2(5, 5)
 var _edge: Node3D
@@ -132,6 +134,7 @@ func start(bout: NetMatch, looks: Array[String] = ["", ""]) -> void:
 	_half = Vector2(bout.sim.rules.half_x, bout.sim.rules.half_z) * MM
 	_build_edge(_half)
 	_t = 0
+	_round = bout.sim.round
 	_shake = 0.0
 	_push = 0.0
 	for i in 2:
@@ -158,6 +161,14 @@ static func _place(sim: FightSim, i: int) -> Vector3:
 func show_step(bout: NetMatch) -> void:
 	var sim := bout.sim
 	_t += 1
+	if sim.round != _round:          # both stand at their places again: a cut, not a flight of the camera
+		_round = sim.round
+		_push = 0.0
+		for i in 2:
+			_off[i] = Vector3.ZERO
+			_at[i] = _place(sim, i)
+			_pose(sim, i, true)
+		_aim(sim, 1.0)
 	var corrected: bool = bout.net != null and bout.net.went_back_to >= 0
 	for i in 2:
 		var now := _place(sim, i)
@@ -278,10 +289,12 @@ func _aim(sim: FightSim, k: float) -> void:
 	var wide: float = maxf(absf((b - a).dot(right)), 1.0)
 	var high: float = maxf(a.y, b.y)
 	var far: float = clampf(2.7 + wide * 0.80, 3.7, 5.4) + high * 0.75
+	if sim.phase == "ko":
+		far = maxf(far, 4.5)         # after the last blow a step back: the words and the raised arm need the room
 	_push = maxf(_push - 0.03, 0.0)
 	if not calm:
 		far -= 0.8 * smoothstep(0.0, 1.0, _push)
-	var look := Vector3(middle.x, 0.93 + high * 0.62, middle.z)
+	var look := Vector3(middle.x, 0.93 + EYE_UP + high * 0.62, middle.z)
 	if not sim.rules.depth:
 		look.x = clampf(look.x, -_half.x + 1.5, _half.x - 1.5)
 	_look = _look.lerp(look, k)

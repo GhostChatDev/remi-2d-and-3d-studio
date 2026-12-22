@@ -223,7 +223,7 @@ func _page_online() -> void:
 	_name_row()
 	_delay_choice()
 	if OS.has_feature("pc"):
-		_button("TEST: A SECOND WINDOW HERE", game.second_window)
+		_button("TEST: A SECOND WINDOW HERE", func() -> void: game.second_window())
 	_back()
 	_text("In one house this works at once. Across the internet the host must let UDP port %d in at the router, or both use a VPN." % NetEnet.PORT)
 

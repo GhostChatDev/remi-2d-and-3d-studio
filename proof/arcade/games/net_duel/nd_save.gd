@@ -30,6 +30,13 @@ static func read() -> void:
 	apply()
 
 
+## A window started for somebody else has a file of its own: it must not write its name and address over the first one's.
+static func other_player(who: String) -> void:
+	path = "user://net_duel_%s.cfg" % who.to_lower().validate_filename().replace(" ", "_")
+	read()
+	name = who
+
+
 static func write() -> void:
 	var file := ConfigFile.new()
 	var me: Script = NdSave
