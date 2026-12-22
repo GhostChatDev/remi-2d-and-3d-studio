@@ -246,7 +246,7 @@ Each biome gets its own color family (cold teal stone, red grass under pink clou
 ![Pre-rendered 3D sprites](design/styles/11-pre-rendered-3d-sprites.png)
 
 - **Look:** 3D models turned into 2D frames. Every frame matches, any angle is possible, smooth animation.
-- **How:** a 3D model (GLB or Blender file you own) is rendered from a fixed orthographic camera with fixed lights. The bake-kit, when offered, does this: one camera fitted over all frames, 3 fixed lights, flat 3-band shading. Note: Blender in the sandbox is not proven yet; test small first.
+- **How:** a 3D model (GLB or Blender file you own) is rendered from a fixed orthographic camera with fixed lights. The bake-kit, when offered, does this: one camera fitted over all frames, 3 fixed lights, flat 3-band shading. Note: Blender in the sandbox is not proven yet; test small first. Proven without Blender: `proof/arcade/kit/sprite` bakes sheets from 3D bodies inside Godot (40).
 - **Settings:** render at 2x the size shown, then shrink (sharper edges). Side view: 1 angle (mirror for the other side). Top-down: 8 directions. 12-24 fps baked, or fewer for a retro feel.
 - **Pixel look option:** render small (64-128 px), no anti-aliasing, then palette-snap.
 - **Consistency:** the same camera, lights and shading for every character. Write them in the lock sheet.

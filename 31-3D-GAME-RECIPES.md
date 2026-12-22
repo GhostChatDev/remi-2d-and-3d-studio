@@ -1,6 +1,6 @@
 # 31. 3D game recipes: four complete plans
 
-The 3D partner of 18. Each recipe is an original idea to rename and change freely. All of them start from code that is already tested in `proof/relay-yard/`: movement and camera (21), dialogue and quests (23), the art kit (25, 26, 28), title, settings, saves and sounds. That is why their first version is small enough to finish.
+The 3D partner of 18. Each recipe is an original idea to rename and change freely. All of them start from code that is already tested in `proof/relay-yard/`: movement and camera (21), dialogue and quests (23), the art kit (25, 26, 28), title, settings, saves and sounds. That is why their first version is small enough to finish. A 3D fighter, a sword adventure and online co-op are in 42: they start from `proof/arcade`.
 
 How to read "Small first version": build this, let people play it, and only then make more.
 
@@ -67,7 +67,7 @@ How to read "Small first version": build this, let people play it, and only then
 
 **Small first version:** 1 floor, 9 rooms, 1 creature, 2 endings, 25 minutes.
 
-**Build order:** 1-2 first person or 2 m camera arm · 3 noise as a circle, tested with numbers · 4 the creature: listen, walk, search, hunt (`NavigationAgent3D`; new here, so prove it first in a test room) · 5-6 four rooms, playtest with sound on · 9 sound is half the game: do it early.
+**Build order:** 1-2 first person or 2 m camera arm · 3 noise as a circle, tested with numbers · 4 the creature: listen, walk, search, hunt (`NavigationAgent3D`: start from `war_foe.gd` in `proof/arcade/games/warden`, see 34 section 6; hearing is new, so prove that in a test room) · 5-6 four rooms, playtest with sound on · 9 sound is half the game: do it early.
 
 **Mistakes:** showing it in the first 5 minutes; loud surprises instead of fear; no option to switch off dots, shaking and flashes. Say in the store what kind of fear it is (09).
 
