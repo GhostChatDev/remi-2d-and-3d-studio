@@ -3,16 +3,16 @@
 Written by Ghost Code from the task's records after each save.
 
 ## Goal
-proof/relay-yard opens in Godot 4 headless with no errors over a 300-frame smoke run; headless tests pass: 5 m in 1 s at full speed within 5%, diagonal no faster, wall stops the player, camera arm shortens in the corner and returns to 3 m; FEEL.json has the numbers; UPGRADE-LOG has the B line with r
+New workflow runs check-chapters, node tests and the Relay Yard tests + 300-frame smoke on GitHub and passes; 20-3D-FOUNDATIONS.md uses only numbers measured in step B; 04 and 08 link to it; check-chapters 20/0/0; UPGRADE-LOG has the C line; check_ci passes
 
 ## Done
-- proof/relay-yard: project.godot, main.tscn, .gitignore, FEEL.json
-- scripts: input_setup.gd, yard.gd, player.gd, touch_controls.gd
-- tests/test_yard.gd: speed, diagonal, wall, camera arm, input; run + 300-frame smoke
-- UPGRADE-LOG B line, handbook checks, commit, check_ci
+- (none)
 
 ## Left
-- (none)
+- .github/workflows/proof-checks.yml: chapter check, node tests, Godot proof tests + smoke (in progress)
+- 20-3D-FOUNDATIONS.md from step B (scale, axes, units, scenes, layers)
+- Link 20 from 04 and 08; add to README, 00, PROJECT-INSTRUCTIONS, index.html lists
+- UPGRADE-LOG C line, run checks, commit, check_ci
 
 ## Decisions
 - No new workflow file: the test runs through the existing node --test design/source/*.test.js if a workflow already uses that glob
@@ -20,7 +20,15 @@ proof/relay-yard opens in Godot 4 headless with no errors over a 300-frame smoke
 - UPGRADE-LOG.md does not exist yet, so step A is the first open step
 
 ## Files touched
+- .github/workflows/proof-checks.yml
+- 00-START-HERE.md
+- 04-FEEL-AND-MOTION.md
+- 08-GODOT-TECH.md
+- 20-3D-FOUNDATIONS.md
+- PROJECT-INSTRUCTIONS.md
+- README.md
 - UPGRADE-LOG.md
+- index.html
 - proof/relay-yard/.gitignore
 - proof/relay-yard/FEEL.json
 - proof/relay-yard/main.tscn
