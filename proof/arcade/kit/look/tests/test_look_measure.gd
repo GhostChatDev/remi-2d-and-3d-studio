@@ -1,0 +1,130 @@
+extends TestKit
+## The numbers of the motion viewer, on pictures painted here: each planted fault is named, and a clean blow gets no complaint.
+
+const SIZE := Vector2i(160, 100)
+const ORIGIN := Vector2(60, 80)
+const SKIN := Color("#c8783c")
+const STEEL := Color("#dce6ff")
+const FLAME := Color("#ffe070")
+
+## step -> angle of the blade (degrees, 0 ahead, minus is up): wind-up behind the head, through the front, down.
+const SWING: Array[float] = [-20.0, -90.0, -135.0, -100.0, -45.0, 5.0, 5.0, 5.0, 5.0, 5.0, 30.0, 40.0, 30.0, 10.0, -10.0, -20.0, -20.0]
+const PHASES: Array[String] = ["loop", "startup", "startup", "startup", "active", "active", "active", "active", "active", "active", "recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "loop"]
+
+
+func run() -> void:
+	_clean()
+	_no_windup()
+	_pictures()
+	_combo()
+	_struck()
+	_unknown()
+
+
+## A blow as a list of steps; `fault` breaks one thing.
+func blow(fault: String = "") -> Array[LookShot]:
+	var out: Array[LookShot] = []
+	for i in SWING.size():
+		var s := LookShot.new()
+		s.phase = PHASES[i]
+		s.frozen = i in [6, 7, 8]
+		s.root = Vector2(100 + (mini(i, 9) * 2 if fault == "slide" else 0), 200)
+		var way := Vector2.from_angle(deg_to_rad(SWING[i]))
+		if fault == "no_windup" and i in [1, 2, 3]:
+			way = Vector2.from_angle(deg_to_rad(SWING[0]))
+		var hand := Vector2(8, -22) + way * 4.0
+		var tip := hand + way * 26.0
+		var apart := Vector2(12, -3) if fault == "torn" and i in [4, 5] else Vector2.ZERO
+		s.body = Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+		_box(s.body, Rect2(-6, -40, 12, 34), SKIN)
+		_box(s.body, Rect2(-9, -6, 6, 6), SKIN)
+		_box(s.body, Rect2(4, -6, 6, 6), SKIN)
+		_line(s.body, Vector2(4, -22) + apart, hand + apart, SKIN, 2)
+		_line(s.body, hand + apart, tip + apart, STEEL, 1)
+		s.points = {"hand": s.root + hand, "tip": s.root + tip, "feet": s.root, "loose_scarf": s.root + Vector2(-14 - (i * 5) % 7, -30)}
+		s.whole = Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+		s.whole.fill(Color("#203040"))
+		s.whole.blend_rect(s.body, Rect2i(Vector2i.ZERO, SIZE), Vector2i.ZERO)
+		s.smear = Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+		if i in [4, 5]:
+			for a in range(-10, 1):
+				var old := Vector2.from_angle(deg_to_rad(SWING[i] + a * 4.0))
+				_line(s.smear, hand + old * 14.0 + (Vector2(20, 14) if fault == "smear" else Vector2.ZERO), hand + old * 26.0 + (Vector2(20, 14) if fault == "smear" else Vector2.ZERO), FLAME, 1)
+			s.sounds.assign(["slash"] if i == 4 else ["hit", "crack"])
+		if i in [6, 7, 8] and fault == "hidden":
+			_box(s.whole, Rect2(-20, -46, 50, 40), Color.WHITE)
+		s.foe = Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+		_box(s.foe, Rect2(34, -36, 12, 36), Color("#402020"))
+		out.append(s)
+	return out
+
+
+func _box(im: Image, r: Rect2, c: Color) -> void:
+	im.fill_rect(Rect2i(r.position + ORIGIN, r.size), c)
+
+
+func _line(im: Image, a: Vector2, b: Vector2, c: Color, wide: int) -> void:
+	for k in 41:
+		var p := (a.lerp(b, k / 40.0) + ORIGIN).round()
+		im.fill_rect(Rect2i(Vector2i(p) - Vector2i.ONE * (wide / 2), Vector2i.ONE * (wide + 1)), c)
+
+
+func faults(f: Dictionary) -> Array:
+	return f.faults.map(func(x: Dictionary) -> String: return x.id)
+
+
+func _clean() -> void:
+	var f := LookMeasure.facts(blow(), 1, ORIGIN, 1.0)
+	print(JSON.stringify(f))
+	check(f.steps_of == {"startup": 3, "active": 3, "recovery": 6, "frozen": 3}, "steps of each phase, frozen ones apart: %s" % [f.steps_of])
+	check(f.contact.step == 5 and f.contact.hit, "the blow lands in the last step before the freeze: %s" % [f.contact])
+	check(f.contact.held_steps == 5, "the pose of the contact stands for the freeze and one step more")
+	check(f.windup.step in [1, 2, 3] and f.windup.to_strike > 0.2, "the wind-up is found: %s" % [f.windup])
+	check(f.sounds.at_hit == 2 and f.sounds.all == 3, "two sounds at the hit, three in all: %s" % [f.sounds])
+	check(f.faults.is_empty(), "a clean blow gets no complaint: %s" % [f.faults])
+
+
+func _no_windup() -> void:
+	var f := LookMeasure.facts(blow("no_windup"), 1, ORIGIN, 1.0)
+	check("no_windup" in faults(f) and f.windup.from_rest < 0.05, "a blow out of the rest pose is named: %s" % [f.windup])
+
+
+## Baked pictures that stay for several steps, and a strike that begins with the last picture of the wind-up.
+func _pictures() -> void:
+	var shots := blow()
+	for i in shots.size():
+		shots[i].frame = ["a", "b", "b", "c", "c", "c", "c", "c", "c", "c", "d", "d", "d", "d", "d", "d", "a"][i]
+	var f := LookMeasure.facts(shots, 1, ORIGIN, 1.0)
+	check(f.pictures.different == 3 and f.pictures.strike_early == 1, "three pictures, the strike shows none of its own at first: %s" % [f.pictures])
+	check(f.pictures.longest == 6 and "few_pictures" in faults(f) and "strike_early" in faults(f), "the longest stands six steps, and both are named")
+
+
+## Two blows in a row: each is judged alone.
+func _combo() -> void:
+	var both := blow()
+	both.append_array(blow("no_windup").slice(1))
+	var f := LookMeasure.facts(both, 1, ORIGIN, 1.0)
+	check(f.blows.size() == 2 and f.steps_of.active == 6, "two blows in a row are measured one by one, their steps added: %s" % f.steps_of)
+	check(f.blows[1].contact.step == f.blows[0].contact.step + 16, "the steps are counted on through the second blow: %d and %d" % [f.blows[0].contact.step, f.blows[1].contact.step])
+	check(faults(f) == ["no_windup"] and f.faults[0].blow == 2, "only the second one gets the complaint: %s" % [f.faults])
+
+
+## Somebody hits him while he runs: that freeze is no blow of his.
+func _struck() -> void:
+	var shots := blow()
+	for s in shots:
+		s.phase = "loop"
+	var f := LookMeasure.facts(shots, 1, ORIGIN, 1.0)
+	check(not f.contact.hit and not "thin_sound" in faults(f), "a freeze without a strike of his own is no hit: %s" % f.contact)
+
+
+## What nobody can know is said so, never guessed as fine.
+func _unknown() -> void:
+	var shots := blow()
+	for s in shots:
+		s.points = {"feet": s.root}
+		s.smear = null
+		s.heard = false
+	var f := LookMeasure.facts(shots, 1, ORIGIN, 1.0)
+	check(f.sounds.at_hit == null and not "thin_sound" in faults(f), "nobody counted sounds: no complaint about silence")
+	check(f.not_measured.size() >= 1, "and it is said: %s" % [f.not_measured])

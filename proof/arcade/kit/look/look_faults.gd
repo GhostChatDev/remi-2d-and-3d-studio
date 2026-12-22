@@ -1,0 +1,28 @@
+class_name LookFaults
+extends RefCounted
+## The complaints that follow from the numbers: [{id, step, says}]. Each one names a step to look at in film.png.
+
+
+static func of(f: Dictionary, m: LookMeasure) -> Array[Dictionary]:
+	var l := LookMeasure.LIMITS
+	var out: Array[Dictionary] = []
+	var add := func(id: String, step: int, says: String) -> void: out.append({"id": id, "step": step, "says": says})
+	if m.strike >= 0:
+		var w: Dictionary = f.windup
+		if w.step < 0:
+			add.call("no_windup", 1, "the strike comes without any step of wind-up")
+		elif w.from_rest < l.windup:
+			add.call("no_windup", w.step, "the wind-up looks like the pose before it: only %d %% of the outline changes" % (w.from_rest * 100))
+		elif w.to_strike < l.windup:
+			add.call("no_windup", w.step, "the wind-up already looks like the strike: only %d %% of the outline changes" % (w.to_strike * 100))
+		if f.pictures.strike_early > 0:
+			add.call("strike_early", m.n(m.strike) - f.pictures.strike_early, "the picture of the strike already stands %d steps before it: the blow has no first picture of its own" % f.pictures.strike_early)
+		if m.hit and not f.contact.held:
+			add.call("contact_short", f.contact.step, "the pose of the hit stands only %d steps" % f.contact.held_steps)
+		if f.pictures.part < l.pictures:
+			add.call("few_pictures", f.pictures.longest_from, "%d pictures in %d steps, one stands for %d steps" % [f.pictures.different, f.pictures.steps, f.pictures.longest])
+	if f.pictures.biggest_jump > l.jump:
+		add.call("jump", f.pictures.jump_step, "%d %% of the outline changes in one step, without a picture in between" % (f.pictures.biggest_jump * 100))
+	if m.hit and f.sounds.at_hit != null and f.sounds.at_hit < 2:
+		add.call("thin_sound", f.contact.step, "%d sounds at the hit" % f.sounds.at_hit)
+	return out
