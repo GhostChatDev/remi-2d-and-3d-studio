@@ -7,15 +7,16 @@ extends Node2D
 
 const WIDE: Array[float] = [0.0, 0.34, 0.5, 0.68, 0.85]      # of the blade, by weight
 const LIFE: Array[int] = [0, 5, 6, 8, 11]                    # steps until it is gone, after the blow
-const FRESH: Array[int] = [0, 2, 2, 3, 4]                    # steps that a place stays while the blade goes on
+const FRESH: Array[int] = [0, 2, 2, 3, 4]                    # steps before its tail begins to go, while the blade goes on
 const MOST: float = 3.6                # of a turn, 206 degrees: more would be a ring around the hero
 const FLAT: float = 0.5                # a blow that turned less than this is a stab: a lens on its line
+const FAR: float = 2.3                 # of a turn from one picture to the next: either way round is possible
 const NEXT: float = 3.0                # px between two places of the way
 ## Each layer: its colour in the ramp, how far it reaches in, where it begins between tail (0) and blade (1).
 const SKINS: Array[Vector3] = [Vector3(1, 1.0, 0.0), Vector3(2, 0.70, 0.07), Vector3(3, 0.42, 0.16), Vector3(4, 0.20, 0.30)]
 
 var colours: PackedColorArray = FxStyle.ramp(["0f3a52", "23808a", "6fd3be", "c8fbe2", "ffffff"])
-var over: String = ""                  # "over" or "under" for the next blow; "": the shorter way
+var over: String = ""                  # "over" or "under": which way round if two pictures lie so far apart that nobody can know it; "": the shorter way
 var hands: PackedVector2Array = []     # the way so far, from the oldest place to the blade
 var tips: PackedVector2Array = []
 var ground: float = INF                # the light does not go through the floor
@@ -59,6 +60,11 @@ func clear() -> void:
 	queue_redraw()
 
 
+## Where the hand was in the last step.
+func hand_was() -> Vector2:
+	return _hand
+
+
 ## No blade in this step: what comes next is not a way from here.
 func forget() -> void:
 	_known = false
@@ -69,14 +75,17 @@ func _go_on(hand: Vector2, tip: Vector2) -> void:
 	var a := _tip - _hand
 	var b := tip - hand
 	var turn := a.angle_to(b)
-	if over != "" and absf(turn) > 1.0:
+	if over != "" and absf(turn) > FAR:
 		var high := (a.rotated(turn * 0.5)).y < 0.0
 		if high != (over == "over"):
 			turn -= signf(turn) * TAU
-	if _new.size() >= FRESH[weight]:
-		hands = hands.slice(_new[0])
-		tips = tips.slice(_new[0])
-		_new.remove_at(0)
+	if _new.size() >= FRESH[weight]:            # its tail goes, half of the oldest step at a time
+		var go := ceili(_new[0] * 0.5) if _new[0] > 5 else _new[0]
+		hands = hands.slice(go)
+		tips = tips.slice(go)
+		_new[0] -= go
+		if _new[0] == 0:
+			_new.remove_at(0)
 	var n := maxi(ceili(maxf(absf(turn) * b.length(), _tip.distance_to(tip)) / NEXT), 1)
 	_new.append(n)
 	for i in range(1, n + 1):

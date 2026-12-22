@@ -11,7 +11,7 @@ var feel: FxFeel
 var foes: Array[ActFoe] = []
 var camera := ActCamera.new()
 var many: int = 1                      # foes
-var alone: bool = false                # nobody in his way
+var ahead: int = 58                    # px to the first one
 var style := FxStyle.new()
 
 
@@ -24,7 +24,7 @@ static func room() -> Array[String]:
 
 
 func look_for(move: String) -> void:
-	alone = move in ["idle", "run", "turn", "stop", "jump", "dash"]
+	ahead = 400 if move in ["idle", "run", "turn", "stop", "jump", "dash"] else (96 if move == "great" else 58)
 
 
 func _ready() -> void:
@@ -39,7 +39,7 @@ func _ready() -> void:
 		FxEvents.give(foe)
 		foes.append(foe)
 		view.world.add_child(foe)
-		foe.place(map.spawn("P") + Vector2(400 if alone else 58 + i * 14, 0))
+		foe.place(map.spawn("P") + Vector2(ahead + i * 14, 0))
 		foe.rest_left = 9999
 	if not bare:
 		FxEvents.give(hero)

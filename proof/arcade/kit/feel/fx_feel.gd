@@ -6,9 +6,9 @@ extends Node2D
 ## Switches for tests, settings and taste:  FxFeel.off("ghost")   FxFeel.on("ghost")      less or more of it: "amount" in FxStyle.
 ## ActJuice.calm ("less motion") is obeyed: CALM says what is left of each layer.
 
-## trail: light of the blade.
-const LAYERS: Array[String] = ["trail"]
-const CALM: Dictionary = {}            # layer -> what is left of it with less motion; not named: all
+## trail: light of the blade. star, spark, debris: where a blow lands. white: the picture of who is hit.
+const LAYERS: Array[String] = ["trail", "star", "spark", "debris", "white"]
+const CALM: Dictionary = {"spark": 0.5, "debris": 0.5}       # layer -> what is left of it with less motion; not named: all
 const BODY: float = 60.0               # px of the body for which all numbers of this kit are written
 
 static var _off: Dictionary = {}
@@ -18,7 +18,11 @@ var style: FxStyle
 var tall: float = 1.0                  # times BODY
 var at: Dictionary = {}                # look_points() of this step, with a guess for what is missing
 var trail := FxTrail.new()
+var contact := FxHit.new()
+var white := FxWhite.new()
 var _back: Array[Node2D] = []          # they hang on the hero and draw in the world, behind him
+var _landed: Array[Vector2] = []       # contacts that the events of this step have told
+var _others: Array[Dictionary] = []    # contacts that only the juice knows: shots, guards, blows against the hero
 
 
 static func wear(who: ActBody, look: FxStyle = FxStyle.new()) -> FxFeel:
@@ -58,9 +62,30 @@ func _init() -> void:
 	process_physics_priority = 85      # after the actors, before shake and camera
 
 
+func _enter_tree() -> void:
+	get_tree().node_added.connect(_meet)
+	for b in ActBox.all:
+		_meet(b.body)
+
+
+func _exit_tree() -> void:
+	get_tree().node_added.disconnect(_meet)
+	if ActJuice.current != null and ActJuice.current.painter == _juice:
+		ActJuice.current.painter = Callable()
+
+
+## Everybody else who tells his moves is heard too, whenever he comes.
+func _meet(n: Node) -> void:
+	if n is ActBody and n != hero and n.has_signal("moved") and not n.is_connected("moved", _foe_heard.bind(n)):
+		n.connect("moved", _foe_heard.bind(n))
+
+
 func _dress() -> void:
 	trail.colours = style.blade
 	_behind(trail)
+	contact.tall = tall
+	add_child(contact)
+	add_child(white)
 	if hero.has_signal("moved"):
 		hero.connect("moved", heard)
 	else:
@@ -79,6 +104,15 @@ func _physics_process(_delta: float) -> void:
 		n.global_transform = Transform2D.IDENTITY
 	if ActStep.running():
 		_light()
+	if ActJuice.current != null:
+		ActJuice.current.painter = _juice
+	for o in _others:
+		if not _landed.any(func(p: Vector2) -> bool: return p.distance_to(o.at) < hero.size.y):
+			_strike(o.at, o.push, o.weight, style.spark)
+	_others = []
+	_landed = []
+	contact.step()
+	white.step()
 
 
 ## Where things are, in world px. An actor that does not say it gets a guess from its box, so that everything works a little at once.
@@ -94,12 +128,48 @@ func points() -> Dictionary:
 func heard(what: String, how: Dictionary) -> void:
 	match what:
 		"swing": _swing(how)
+		"hit": _hit(how)
+
+
+func _foe_heard(what: String, how: Dictionary, foe: ActBody) -> void:
+	match what:
+		"die": _break(foe, how.get("at", foe.middle()), how.get("push", Vector2.UP), 12)
+
+
+func _juice(_what: String, where: Vector2, weight: int, push: Vector2) -> void:
+	_others.append({"at": where, "push": push, "weight": weight})
 
 
 func _swing(how: Dictionary) -> void:
-	trail.over = style.way.get(how.get("move", ""), "")
+	trail.over = style.way.get(how.get("move", ""), "over" if trail.hand_was().y < at.get("neck", Vector2.ZERO).y + 0.12 * hero.size.y else "under")     # it began above the shoulder, or below
 	if much("trail") > 0.0:
 		trail.begin(how.get("weight", 1))
+
+
+func _hit(how: Dictionary) -> void:
+	var weight: int = how.get("weight", 1)
+	var push: Vector2 = how.get("push", Vector2(hero.facing, 0))
+	var where: Vector2 = how.get("at", at.get("tip", hero.middle()))
+	_landed.append(where)
+	if how.get("result", "hit") != "hit":
+		return _strike(where, -push, 1, style.guard)
+	_strike(where, push, weight, style.spark)
+	var other: Variant = how.get("other")
+	if is_instance_valid(other) and other is ActBody:
+		_break(other, where, push, FxHit.PIECES[weight])
+		if much("white") > 0.0:
+			white.strike(other, weight)
+
+
+func _strike(where: Vector2, push: Vector2, weight: int, ramp: PackedColorArray) -> void:
+	contact.strike(where, push, weight, ramp, much("star"), much("spark"))
+
+
+func _break(who: ActBody, where: Vector2, push: Vector2, count: int) -> void:
+	var of: Variant = who.get("material_name")
+	var data: Variant = who.get("data")
+	var what: String = of if of is String else (data.get("material", style.material) if data is Dictionary else style.material)
+	contact.break_off(where, push, roundi(count * much("debris")), FxStyle.of(style.debris, what), 10.0 if count > 10 else 5.0)
 
 
 func _light() -> void:
