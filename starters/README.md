@@ -6,7 +6,7 @@
 
 | File | What |
 |---|---|
-| `starter.json` | `{"says": "one line for the list", "kits": ["action", "sound", "test"]}`. Kits that these need (their `kit.json`) come along by themselves |
+| `starter.json` | `{"says": "one line for the list", "kits": ["action", "sound", "test"]}`. Kits that these need (their `kit.json`) come along by themselves. `"slow": ["test_x"]`: tests of a minute or more, which `check` runs only when they are named; those of a kit stand in its `kit.json` |
 | `project.godot`, `export_presets.cfg`, `.gitignore`, `CLAUDE.md` | as in `side-action` |
 | `AGENTS.md` | at most 3,000 characters: commands, what to change where, which sections to read for the next jobs, rules |
 | `game/data.gd` | every number, colour, word and the room, in one place |

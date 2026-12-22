@@ -1,7 +1,7 @@
 extends TestKit
 ## tools/studio.gd, the one command, on a tiny made-up studio in a temporary folder: what it copies, what it refuses, what it calls red.
 
-const KIT_JSON: String = '{"version": "%s", "godot": "4.7", "needs": %s, "says": "made up"}'
+const KIT_JSON: String = '{"version": "%s", "godot": "4.7", "needs": %s, "says": "made up", "slow": ["test_hours"]}'
 const GOOD: String = "extends SceneTree\n\n\nfunc _initialize() -> void:\n\tprint(\"PASS: \", Low.new().n)\n\tprint(\"RESULT: PASS (1 checks)\")\n\tquit(0)\n"
 
 var box: DirAccess                       # goes away with everything in it
@@ -50,11 +50,13 @@ func _refuse() -> void:
 func _check() -> void:
 	put("g ame/kit/low/low.gd", "class_name Low\nextends RefCounted\r\n\nvar n: int = 7\n")
 	check(own(["check"]) == 0 and "CHECK: PASS" in said and "test_mini" in said, "check works inside the game, without the studio; other line ends are no change of a kit")
+	check("not run" in said and "test_hours" in said and "test_days" in said, "tests that the kit or the starter calls slow are left out, and it says so")
 
 	put("g ame/kit/low/low.gd", "class_name Low\nextends RefCounted\n\nvar n: int = 8\n")
 	put("g ame/tests/test_quiet.gd", "extends SceneTree\n\n\nfunc _initialize() -> void:\n\tprint(\"PASS: x\")\n\tvar no: Variant = null\n\t_later.call_deferred()\n\tno.fall()\n\n\nfunc _later() -> void:\n\tprint(\"RESULT: PASS (1 checks)\")\n\tquit(0)\n")
 	put("g ame/tests/test_mute.gd", "extends SceneTree\n\n\nfunc _initialize() -> void:\n\tquit(0)\n")
-	check(own(["check", "test_quiet", "test_mute"]) == 1 and "CHECK: FAIL, 3 red" in said, "red: the exit code is 1")
+	check(own(["check", "test_quiet", "test_mute", "test_hours"]) == 1 and "CHECK: FAIL, 4 red" in said, "red: the exit code is 1")
+	check("RED   kit/low/tests/test_hours.gd" in said and not "not run" in said, "a slow test runs when it is named")
 	check("RED   tests/test_quiet.gd" in said and "SCRIPT ERROR" in said, "an error in a script is red, even when the test says PASS and leaves with 0")
 	check("RED   tests/test_mute.gd" in said, "a test that says nothing is red")
 	check("RED   kit/low" in said and not "kit/top" in said, "a changed kit is red and named")
@@ -66,11 +68,13 @@ func _check() -> void:
 
 func _small_studio() -> void:
 	put("studio/tools/studio.gd", FileAccess.get_file_as_string(real_root().path_join("tools/studio.gd")))
-	put("studio/starters/mini/starter.json", '{"says": "one line about it", "kits": ["top"]}')
+	put("studio/starters/mini/starter.json", '{"says": "one line about it", "kits": ["top"], "slow": ["test_days"]}')
 	put("studio/starters/mini/project.godot", "config_version=5\n\n[application]\n\nconfig/name=\"{{name}}\"\n")
 	put("studio/starters/mini/.gitignore", ".godot/\n")
 	put("studio/starters/mini/AGENTS.md", "# {{title}}\n{{studio}}\n")
 	put("studio/starters/mini/tests/test_mini.gd", GOOD)
+	put("studio/starters/mini/tests/test_days.gd", GOOD.replace("PASS", "FAIL"))
+	put("studio/proof/arcade/kit/low/tests/test_hours.gd", GOOD.replace("PASS", "FAIL"))
 	put("studio/proof/arcade/kit/top/kit.json", KIT_JSON % ["1.0.0", '["low"]'])
 	put("studio/proof/arcade/kit/top/top.gd", "class_name Top\nextends Low\n")
 	put("studio/proof/arcade/kit/low/kit.json", KIT_JSON % ["2.1.0", "[]"])

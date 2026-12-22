@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"    makes a small whole game and tests it
 ##   godot --headless -s tools/studio.gd -- check [folder] [words]                  imports, reads all code, runs all tests, compares the kits
 ## `check` also works inside a game: every game gets its own copy of this file. With words only the tests with one of them in their path run.
+## Tests that take a minute (kit.json or starter.json, "slow") run only when a word names them.
 ## Exit code: 0 all good, 1 something is red or refused, 2 the command was not understood.
 
 const KITS: String = "proof/arcade/kit"
@@ -50,7 +51,8 @@ func _new(kind: String, folder: String, title: String) -> int:
 		if not (Array(there.get_directories()) + Array(there.get_files())).all(func(f: String) -> bool: return f == ".git"):
 			return _no("%s is not empty. Name a new folder" % folder)
 	var from := home.path_join("starters").path_join(kind)
-	var kits := _with_needs(_json(from.path_join("starter.json")).get("kits", []))
+	var starter := _json(from.path_join("starter.json"))
+	var kits := _with_needs(starter.get("kits", []))
 	for kit in kits:
 		if not DirAccess.dir_exists_absolute(home.path_join(KITS).path_join(kit)):
 			return _no("the kit '%s' is missing in %s" % [kit, KITS])
@@ -61,11 +63,13 @@ func _new(kind: String, folder: String, title: String) -> int:
 		if file != "starter.json":
 			_copy(from.path_join(file), folder.path_join(file), blanks)
 	_copy(home.path_join("tools/studio.gd"), folder.path_join("tools/studio.gd"))
-	var facts := {"kind": kind, "godot": "%d.%d" % [Engine.get_version_info().major, Engine.get_version_info().minor], "kits": {}}
+	var facts := {"kind": kind, "godot": "%d.%d" % [Engine.get_version_info().major, Engine.get_version_info().minor], "kits": {}, "slow": starter.get("slow", [])}
 	for kit in kits:
 		for file in _files(home.path_join(KITS).path_join(kit)):
 			_copy(home.path_join(KITS).path_join(kit).path_join(file), folder.path_join("kit").path_join(kit).path_join(file))
-		facts.kits[kit] = {"version": _json(home.path_join(KITS).path_join(kit).path_join("kit.json")).get("version", "0"), "sha256": _hash(folder.path_join("kit").path_join(kit))}
+		var about := _json(home.path_join(KITS).path_join(kit).path_join("kit.json"))
+		facts.kits[kit] = {"version": about.get("version", "0"), "sha256": _hash(folder.path_join("kit").path_join(kit))}
+		facts.slow += about.get("slow", [])
 	_store(folder.path_join("studio.json"), JSON.stringify(facts, "\t") + "\n")
 	print("made  %s: %s with the kits %s" % [folder, kind, ", ".join(kits)])
 	if _check([folder]) != 0:
@@ -106,8 +110,13 @@ func _check(words: Array) -> int:
 		print("CHECK: FAIL. The code can not be read, so no test ran")
 		return 1
 	var tests: Array[Dictionary] = []
+	var slow: Array = _json(folder.path_join("studio.json")).get("slow", [])
 	for file in _files(folder):
-		if file.get_file().match("test_*.gd") and file.get_file() != "test_kit.gd" and (words.is_empty() or words.any(func(w: String) -> bool: return w in file)):
+		if not file.get_file().match("test_*.gd") or file.get_file() == "test_kit.gd" or not (words.is_empty() or words.any(func(w: String) -> bool: return w in file)):
+			continue
+		if words.is_empty() and file.get_file().get_basename() in slow:
+			print("      not run, it is slow: %s (check %s)" % [file, file.get_file().get_basename()])
+		else:
 			tests.append(_job(folder, file, ["--fixed-fps", "60", "-s", file]))
 	if tests.is_empty():
 		_say(false, "no test matches %s" % " ".join(words))
