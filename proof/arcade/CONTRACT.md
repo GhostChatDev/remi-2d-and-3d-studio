@@ -5,7 +5,7 @@ One Godot 4.7 project. Shared kits in `kit/`, one folder per game in `games/`. E
 ## Rules for all code
 - Typed GDScript, tabs, short `##` comment at the top of each file that says what it is. Plain words. Compatibility renderer. No addons, no downloads, no pictures or sounds from outside: art and sound are made by code.
 - Original names, characters, moves and looks. Never the name, look or special move name of an existing game or character.
-- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Snd` sound, `Net` online, `Tch` touch, `Look` the motion viewer, `Front` the front page (`front/`). A game uses its own prefix.
+- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Drw` drawn heroes, `Fx` feel, `Snd` sound, `Net` online, `Tch` touch, `Look` the motion viewer, `Front` the front page (`front/`). A game uses its own prefix.
 - **To take a kit into a new game:** copy `kit/<name>` and every kit that its `kit.json` names under `needs` (and what these need) to the same places, then `godot --headless --import` once. `kit.json` = `{"version", "godot", "needs": [...], "says": "one line", "slow": [tests of minutes]}`. `tests/test_kits_alone*.gd` does just that for every kit in an empty project: it imports, loads every script and passes its fast tests there. No file of a kit names `games/`, `front/` or `Launcher`; version goes up when a caller must change something.
 - Rules and picture are apart: rules run without a screen, the picture only reads them.
 - 60 steps a second. Frames, not seconds, for anything that is timing in a fight or an attack. Numbers have a name and a unit.
@@ -66,6 +66,10 @@ ActJuice                  a push of the picture along the blow and a smooth shak
 ActShots                  pool of bullets with a limit on the screen, patterns (aimed, fan, ring, arc)
 ActFoe                    foe as warn -> attack -> recover from data; never attacks from outside the picture. scaled(k): the same foe or boss for a bigger picture, as ActFeel.scaled(k) does it for the hero
 ActBoss                   phases by health, pattern lists by data, warn before each attack
+ActHero.moved(what, how)  what a hero, foe or boss does, once, in its very step: step, start, turn, skid, jump, apex, land, dash, wind, swing, hit, hurt, die ... All words: chapter 36, section 9.
+                          `wind` and `warn` carry `startup`; all carry `ground` (stone, wood, metal, wet, earth, grass, sand, snow, water). A foe's material: stone, wood, metal, cloth, glass, magic
+ActClips                  the names of all clips, and what is shown when a sheet lacks one. `actor.wears(sheet)`: he takes clips, stride and breath from his sheet
+ActBody.look_points()     hand, base, tip, neck, hip, head, feet in world px, also when he looks left; optional tail, coat_n, coat_f. look_body(), look_over(): his picture, and arm and weapon before it
 ActCamera                 camera with look ahead, limits, rooms, on whole pixels or smooth
 ActMap                    a level from lines of text (solid, one-way, ladder, spikes, spawn letters) to collision and tiles
 ```
@@ -91,6 +95,21 @@ SprPalette  palettes of 16, recolour a sheet by palette swap
 SprPaint    small sprites and tiles from lines of text (one letter per pixel)
 ```
 
+## Drawn pixel heroes (`kit/draw/`, prefix Drw)
+```
+DrwBody     a hero or foe as data: bones, colour ramps, parts, cloth. Copy a file of kit/draw/bodies into your game and change it
+DrwMoves    25 moves that fit every such body, as key poses; the guide for a move of your own stands at the top
+DrwBake     body + moves -> SprSheet:  godot --headless -s kit/draw/tools/draw.gd -- body=res://game/hero_body.gd out=res://art/hero   (about a minute; do it when you build)
+SprSkin     SprSkin.wear(actor, SprSheet.open("res://art/hero")): dresses hero, foe or boss. `SprSheet.missing` must be empty in a finished game
+```
+See a move: `kit/draw/tools/see.sh sword_1 res://game/hero_body.gd`. Chapter 40, section 7.
+
+## Feel in one line (`kit/feel/`, prefix Fx)
+```
+FxFeel.wear(hero, FxStyle.from({"loose": [{"kind": "tail"}, {"kind": "coat"}], "signature": ["great"]}))
+```
+Blade light, after-images, sparks, pieces, dust, squash, cloth, camera, light on the wall, slow last foe, rumble. It hears `moved` and changes no rule. `FxFeel.off("ghost")` switches a layer off; ActJuice.calm is obeyed. Chapter 36, section 8. Don't draw a trail, dust or after-images of your own beside it.
+
 ## Sound (`kit/sound/`, prefix Snd)
 ```
 SndChip     old-console sound by maths: 2 pulse, 1 wave, 1 noise, small samples -> AudioStreamWAV
@@ -98,6 +117,8 @@ SndFx       ready effects by name: jump, dash, shot, blast, hit_light, hit_mid, 
 SndSong     tunes as lines of notes in a text form -> loop
 SndBox      also music(id, fade), stop_music(fade), duck(db, seconds), set_volume(bus, 0..1), add(id, stream, db)
             SndBox.play(id, at := null, pitch := 0.06): one place that plays and counts; silent without a screen; volumes by bus
+SndLayers   SndLayers.listen(hero): every happening of `moved` as layers of sound, by weight, ground and material. A game with a SubViewport of its own puts it into the group `game_picture`
+SndBand     music in layers: SndBand.start("held_moon"), SndBand.listen(hero): blows play its phrase and heat it up; finale(). Chapter 40, sections 8 and 9
 ```
 
 ## Touch (`kit/touch/`, prefix Tch)
