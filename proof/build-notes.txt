@@ -1,0 +1,16 @@
+STUDIO ARCADE
+
+@web Put this folder on any web host (no special headers needed) and open index.html there.
+@web To try it on your own machine:  python3 -m http.server   in this folder, then http://localhost:8000
+@web Opening index.html straight from the disk does not work: browsers forbid it. A link can name a game: index.html?game=blade
+@windows Start studio-arcade.exe. Windows may warn, because the file is not signed: "More info", then "Run anyway".
+@macos Open "Studio Arcade.app". It is not signed by a known developer, so the first time macOS refuses:
+@macos open System Settings, Privacy & Security, and choose "Open Anyway".
+@linux Start ./studio-arcade.x86_64 (64-bit PC). If it does not start:  chmod +x studio-arcade.x86_64
+
+Keyboard, controller or touch. Every game shows its keys the first time you start it.
+Your progress stays on your machine; nothing is sent anywhere, except to the player you connect to in online play.
+
+All pictures and sounds were made by code for these games.
+Made with the Godot Engine, copyright (c) 2014-present Godot Engine contributors, (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+Godot is free under the MIT licence; its text and those of its parts are in the game under ABOUT.
