@@ -54,12 +54,10 @@ func _worn() -> void:
 
 ## A hero of two pictures, arm and blade over live cloth: they are pressed as one, and what hangs on him goes with them.
 func _two(nested: bool) -> void:
-	await _open("jump")
-	var skin := Sprite2D.new()
-	var arm := Sprite2D.new()
-	stage.hero.add_child(skin)
-	(skin as Node if nested else stage.hero as Node).add_child(arm)
-	stage.hero.pictures = [skin, arm]
+	var hero := FxSprites.new(nested)
+	await _open("jump", 1, FxDummy.make(Vector2.ZERO, hero))
+	var skin := hero.pictures[0]
+	var arm := hero.pictures[1]
 	var stands: Dictionary = stage.feel.points()
 	stage.feel.heard("land", {"speed": 5.0, "weight": 3})
 	await frames(1)
@@ -75,8 +73,9 @@ func _two(nested: bool) -> void:
 	stage.free()
 
 
-func _open(move: String, foes: int = 1) -> void:
+func _open(move: String, foes: int = 1, hero: FxDummy = null) -> void:
 	stage = FxStage.new()
+	stage.hero = hero
 	stage.many = foes
 	stage.look_for(move)
 	root.add_child(stage)

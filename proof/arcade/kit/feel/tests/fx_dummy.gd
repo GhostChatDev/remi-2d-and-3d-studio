@@ -16,12 +16,11 @@ const MOVES: Dictionary = {
 static var _baked: Dictionary = {}
 var more: Dictionary = {}              # points that only some sheets name, such as "tail": px from the feet, facing right
 var less: Array[String] = []           # points that this sheet does not name
-var pictures: Array = []               # of a hero made of sprites: body, front arm
 var _to_press: Array = []
 
 
-static func make(feet: Vector2 = Vector2.ZERO) -> FxDummy:
-	var d := FxDummy.new()
+static func make(feet: Vector2 = Vector2.ZERO, d: FxDummy = null) -> FxDummy:
+	d = d if d != null else FxDummy.new()
 	var f := ActFeel.preset("blade")
 	f.add([{"name": "great", "clip": "sword_3", "startup": 10, "active": 4, "recovery": 24, "box": Rect2i(-6, -34, 44, 36), "weight": "finisher", "damage": 8, "launch": 3.0, "lunge": 1.4}])
 	f.specials["crouch"] = "great"
@@ -82,14 +81,6 @@ func _bake(s: Dictionary) -> Dictionary:
 	for id: String in out:
 		out[id] = [roundi(out[id].x), roundi(out[id].y)]
 	return out
-
-
-func look_body() -> CanvasItem:
-	return pictures[0] if not pictures.is_empty() else null
-
-
-func look_over() -> CanvasItem:
-	return pictures[1] if pictures.size() > 1 else null
 
 
 func look_smear() -> CanvasItem:

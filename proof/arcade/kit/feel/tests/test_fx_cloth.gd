@@ -73,22 +73,13 @@ func _worn() -> void:
 	stage.free()
 
 
-## A hero with a second picture for arm and weapon that he makes late, in _ready.
-class Layered extends FxDummy:
-	func _ready() -> void:
-		pictures = [Sprite2D.new(), Sprite2D.new()]
-		for p: Sprite2D in pictures:
-			add_child(p)
-
-
 func _between() -> void:
 	var stage := FxStage.new()
 	stage.style = FxStyle.from({"loose": [{"kind": "tail"}, {"kind": "coat"}]})
-	stage.hero = Layered.new()
-	stage.hero.control = func() -> int: return 0
+	stage.hero = FxDummy.make(Vector2.ZERO, FxSprites.new())
 	root.add_child(stage)
 	await frames(5)
-	var hero := stage.hero
+	var hero: FxSprites = stage.hero
 	var near: Node2D = stage.feel.loose[1]
 	check(near.get_parent() == hero and near.get_index() == hero.pictures[1].get_index() - 1 and near.get_index() > hero.pictures[0].get_index() and not near.show_behind_parent, "the near tail lies over the legs and under the front arm, however late the hero makes his pictures")
 	check(stage.feel.loose[2].show_behind_parent and stage.feel.loose[0].show_behind_parent, "the far tail and the hair lie behind him")

@@ -28,7 +28,18 @@ func run() -> void:
 		check((calm[layer] == 0.0) == (layer in ALONE), "less motion: %s %s" % [layer, "is gone" if layer in ALONE else "stays"])
 	check(calm.spark < usual.spark and calm.dust < usual.dust, "less motion: fewer sparks and less dust")
 	await _plain()
+	await _filmed()
 	await _speed()
+
+
+## The motion viewer asks an actor for the picture that it shall film: the stand-in of these tests gives one, or is one itself.
+func _filmed() -> void:
+	stage = FxStage.new()
+	root.add_child(stage)
+	await frames(3)
+	var picture: Variant = stage.hero.call("look_body") if stage.hero.has_method("look_body") else stage.hero
+	check(picture is CanvasItem and (picture as CanvasItem).is_visible_in_tree(), "the stage can be filmed, as its first lines say")
+	stage.free()
 
 
 ## A hero as the action kit gives him, without look_points() and without a body of his own: guesses do, and what can not be known is not drawn.
