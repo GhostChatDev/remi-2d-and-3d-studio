@@ -1,0 +1,207 @@
+class_name SprBake
+extends RefCounted
+## Any Node3D plus a pose call -> a sheet of small hand-made looking pictures (PNG + JSON for SprSheet).
+## Needs a screen (xvfb-run is enough), so it is run by tools/bake.gd when the game is built, never while playing.
+##   var made: Dictionary = await SprBake.sheet(tree, body, body.snap, {"height_px": 64, "clips": {"idle": {"loop": 4}, "jab_l": {"startup": 2, "active": 1, "recovery": 2}}})
+##   SprBake.save(made, "res://games/x/art/hero")
+## The body stands with its feet at 0, 0, 0 and looks along -Z, sizes in metres.
+
+const DEFAULTS: Dictionary = {
+	"clips": {},                    # clip -> phase -> number of frames, or a list of places 0..1 in the phase
+	"height_px": 64,                # a body of body_m metres is this high
+	"body_m": 1.8,
+	"palette": "own",               # "own" makes one for this body; else a name of SprPalette or a list of 16 colours
+	"views": {"": [28.0, 6.0]},     # name -> [turn, look down] in degrees; 0 = seen from the side, looking right; 90 = from the front.
+	                                # With names, a clip is saved as clip_name (walk_down, walk_up ...)
+	"inner": 2,                     # inner lines: 0 none, 1 soft, 2 full
+	"outline": true,
+	"small_pixels": 4,              # rendered pixels across one finished pixel
+	"reach": 1.9,                   # how far from the feet a pose may go sideways, in body heights
+	"width": 1024,                  # of the sheet, px
+}
+
+
+## Renders everything and gives {"image": Image, "json": Dictionary, "paints": int}. `pose`: func(clip, phase, t).
+static func sheet(tree: SceneTree, body: Node3D, pose: Callable, job: Dictionary) -> Dictionary:
+	var j := DEFAULTS.merged(job, true)
+	var raws := await shoot(tree, body, pose, j)
+	var palette := PackedColorArray() if j.palette is String and j.palette == "own" else SprPalette.colors(j.palette)
+	return finish(raws, SprInk.plan(raws, palette), j)
+
+
+## The part that needs a screen: every frame twice, once in its plain colours and once as shape and distance.
+static func shoot(tree: SceneTree, body: Node3D, pose: Callable, j: Dictionary) -> Array[SprInk.Raw]:
+	var scale: int = j.small_pixels
+	var px_m: float = j.height_px / float(j.body_m)
+	var half := ceili(j.reach * j.height_px)
+	var below := ceili(j.height_px * 0.45)
+	var above := ceili(j.height_px * 1.75)
+	var size := Vector2i(half * 2, below + above)
+	var view := SubViewport.new()
+	view.own_world_3d = true
+	view.transparent_bg = true
+	view.size = size * scale
+	view.msaa_3d = Viewport.MSAA_DISABLED
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var world := WorldEnvironment.new()
+	world.environment = Environment.new()
+	world.environment.background_mode = Environment.BG_COLOR
+	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	world.environment.ambient_light_color = Color.WHITE
+	world.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	view.add_child(world)
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = size.y / px_m
+	var away := 6.0
+	camera.near = 0.1
+	camera.far = away * 2.0
+	view.add_child(camera)
+	view.add_child(body)
+	tree.root.add_child(view)
+	camera.make_current()
+	var shape := ShaderMaterial.new()
+	shape.shader = load("res://kit/sprite/spr_shape.gdshader")
+	shape.set_shader_parameter("near_m", away - 4.0)
+	shape.set_shader_parameter("span_m", 8.0)
+	var out: Array[SprInk.Raw] = []
+	for name: String in j.views:
+		var turn := deg_to_rad(j.views[name][0])
+		var down := deg_to_rad(j.views[name][1])
+		# From the right side of the body its -Z is the right side of the picture.
+		camera.basis = Basis(Vector3.UP, PI * 0.5 + turn) * Basis(Vector3.RIGHT, -down)
+		# The feet are drawn exactly on a corner between four big pixels, `below` pixels above the lower edge.
+		camera.position = camera.basis.z * away + camera.basis.y * (size.y * 0.5 - below) / px_m
+		for clip: String in j.clips:
+			for phase: String in j.clips[clip]:
+				for t: float in places(phase, j.clips[clip][phase]):
+					pose.call(clip, phase, t)
+					for i in 2:
+						await tree.process_frame     # the skin of a posed body follows one step later
+					var paint := await _picture(tree, view)
+					var kept := _dress(body, shape)
+					var form := await _picture(tree, view)
+					for m: GeometryInstance3D in kept:
+						m.material_override = kept[m]
+					var raw := _cut(paint, form, scale, Vector2i(half, above))
+					raw.clip = clip if name == "" else clip + "_" + name
+					raw.phase = phase
+					out.append(raw)
+	view.queue_free()
+	return out
+
+
+## Where in a phase the frames are taken. A loop never shows its end, which is its start; a move shows both ends.
+static func places(phase: String, spec: Variant) -> PackedFloat32Array:
+	if spec is Array:
+		return PackedFloat32Array(spec)
+	var n := int(spec)
+	var out := PackedFloat32Array()
+	for i in n:
+		out.append(float(i) / n if phase == "loop" else 0.5 if n == 1 else float(i) / (n - 1))
+	return out
+
+
+## The part that needs no screen: ink, pack, describe.
+static func finish(raws: Array[SprInk.Raw], plan: SprInk.Plan, j: Dictionary) -> Dictionary:
+	var cells: Array[Image] = []
+	cells.resize(raws.size())
+	var work := func(i: int) -> void:
+		cells[i] = SprInk.image(SprInk.frame(raws[i], plan, j.inner, j.outline), raws[i].size.x + 2, plan.palette)
+	var id := WorkerThreadPool.add_group_task(work, raws.size())
+	WorkerThreadPool.wait_for_group_task_completion(id)
+	# Cut to what is drawn, find frames that are the same, and put the tall ones first on shelves.
+	var places_of: Array[Array] = []
+	var known := {}
+	var unique: Array[Image] = []
+	for i in raws.size():
+		var used := cells[i].get_used_rect()
+		var cell := cells[i].get_region(used)
+		var key := "%s %s" % [used.size, cell.get_data().hex_encode().md5_text()]
+		if not known.has(key):
+			known[key] = unique.size()
+			unique.append(cell)
+		places_of.append([known[key], raws[i].pivot.x + 1 - used.position.x, raws[i].pivot.y + 1 - used.position.y])
+	var packed := pack(unique, j.width)
+	var clips := {}
+	for i in raws.size():
+		var rect: Rect2i = packed.rects[places_of[i][0]]
+		var phases: Dictionary = clips.get_or_add(raws[i].clip, {})
+		phases.get_or_add(raws[i].phase, []).append([rect.position.x, rect.position.y, rect.size.x, rect.size.y, places_of[i][1], places_of[i][2]])
+	var hexes: Array[String] = []
+	for c in plan.palette:
+		hexes.append(c.to_html(false))
+	return {"image": packed.image, "paints": plan.paints.size(),
+		"json": {"height_px": j.height_px, "palette": hexes, "frame": "x, y, w, h, feet x, feet y", "clips": clips}}
+
+
+## Puts pictures on shelves in one picture, 1 px apart -> {"image": Image, "rects": Array[Rect2i]}.
+static func pack(images: Array[Image], width: int) -> Dictionary:
+	var order := range(images.size())
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var d := images[a].get_height() - images[b].get_height()
+		return a < b if d == 0 else d > 0)
+	var rects: Array[Rect2i] = []
+	rects.resize(images.size())
+	var at := Vector2i(1, 1)
+	var shelf := 0
+	var right := 1
+	for i: int in order:
+		var size := images[i].get_size()
+		if at.x + size.x + 1 > width and at.x > 1:
+			at = Vector2i(1, at.y + shelf + 1)
+			shelf = 0
+		rects[i] = Rect2i(at, size)
+		at.x += size.x + 1
+		right = maxi(right, at.x)
+		shelf = maxi(shelf, size.y)
+	var out := Image.create_empty(right, at.y + shelf + 1, false, Image.FORMAT_RGBA8)
+	for i in images.size():
+		out.blit_rect(images[i], Rect2i(Vector2i.ZERO, images[i].get_size()), rects[i].position)
+	return {"image": out, "rects": rects}
+
+
+## Writes path.png and path.json.
+static func save(made: Dictionary, path: String) -> Error:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var error: Error = made.image.save_png(path + ".png")
+	if error != OK:
+		return error
+	var json: Dictionary = made.json.duplicate()
+	json.image = path.get_file() + ".png"
+	var f := FileAccess.open(path + ".json", FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_string(JSON.stringify(json) + "\n")
+	return OK
+
+
+static func _picture(tree: SceneTree, view: SubViewport) -> Image:
+	await RenderingServer.frame_post_draw
+	await tree.process_frame
+	await RenderingServer.frame_post_draw
+	var image := view.get_texture().get_image()
+	image.convert(Image.FORMAT_RGBA8)
+	return image
+
+
+static func _dress(body: Node, material: Material) -> Dictionary:
+	var kept := {}
+	for m: GeometryInstance3D in body.find_children("*", "GeometryInstance3D", true, false):
+		kept[m] = m.material_override
+		m.material_override = material
+	return kept
+
+
+static func _cut(paint: Image, form: Image, scale: int, feet: Vector2i) -> SprInk.Raw:
+	var used := paint.get_used_rect()
+	var from := Vector2i(used.position.x / scale, used.position.y / scale)
+	var to := Vector2i(ceili(float(used.end.x) / scale), ceili(float(used.end.y) / scale))
+	var raw := SprInk.Raw.new()
+	raw.scale = scale
+	raw.size = (to - from).max(Vector2i.ONE)
+	raw.pivot = feet - from
+	var region := Rect2i(from * scale, raw.size * scale)
+	raw.paint = paint.get_region(region).get_data()
+	raw.shape = form.get_region(region).get_data()
+	return raw
