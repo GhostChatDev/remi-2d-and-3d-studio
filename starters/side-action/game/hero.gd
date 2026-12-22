@@ -18,7 +18,7 @@ func _init() -> void:
 	moved.connect(_heard)
 
 
-## What he does is said once, in its very step (all words: chapter 36, section 8). Sounds, dust and the squash of the body hang here.
+## What he does is said once, in its very step (all words: chapter 36, section 9). Sounds, dust and the squash of the body hang here.
 func _heard(what: String, how: Dictionary) -> void:
 	match what:
 		"step":

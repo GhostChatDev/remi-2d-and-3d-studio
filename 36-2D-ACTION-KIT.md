@@ -37,7 +37,9 @@ One kit for side-view action: `proof/arcade/kit/action`. *Brass and Boots*, *Emb
 
 For all: 6 steps to jump after an edge, 5 steps a jump or dash press is kept, 12 for an attack press, 4 px of help at corners; a wall kick still works 5 steps after the stick left the wall and from 3 px away.
 
-**Extras, off until you ask:** `apex_part = 0.5` floats at the top of a jump while the button is held, the height stays the same. `hard_rest = 4` keeps the legs still for 4 steps after a deep fall, every button still works. For a blow: `follow` (px he goes up behind a launched foe while jump is held), `hold` (steps after which both are side by side again in the air), `still` (he stands in the air until the blow is over), `launch` below 0 (throws down). For a foe: `"bounce": 0.5` springs off the floor.
+**Extras, off until you ask:** `apex_part = 0.5` floats at the top of a jump while the button is held, the height stays the same. `hard_rest = 4` keeps the legs still for 4 steps after a deep fall, every button still works. For a blow: `lunge_in = 3` (the whole step forward lies in the last 3 steps before the contact, then the foot stands), `follow` (px he goes up behind a launched foe while jump is held), `hold` (steps after which both are side by side again in the air), `still` (he stands in the air until the blow is over), `launch` below 0 (throws down). For a foe: `"bounce": 0.5` springs off the floor.
+
+**A blow stops before the foe, not in him:** `feel.apart = 26` leaves 26 px of air between the two bodies, on the floor and in the air. Then the star lies on the blade and not on the hero's own chest, and he doesn't glide on through the freeze. A slam with a `lunge` slides over the foe before him while it winds up. `pixel480` has this; without the number (-1) a lunge goes on into the foe, as in the small heroes.
 
 **The jump you ask for is the jump you get.** The kit works out gravity from height and steps to the top: `gravity = 2 x height / (steps x (steps + 1))`. So "50 px in 20 steps" is exactly 50 px. Then your level can be measured in jumps.
 
@@ -98,7 +100,7 @@ A boss is a table, not a script.
 
 ## 6. Camera
 
-It looks 28 px ahead after you have walked 12 steps one way, 1 px per step. Rooms slide in 32 steps. Up and down it only follows the floor you stand on.
+It looks 28 px of 180 lines ahead after you have walked 12 steps one way, 1 px per step. **For a fast hero that is too little:** `feel.look_ahead = 0.22` lets him see 22 % of the width more of his way at full run, softly, less when he is slow. Good are 0.15 to 0.25; ask for a second of his run (`pixel480`: 60 steps, before it 49). During a blow it stands still. A camera that shows more also wakes foes earlier, so play your levels again when you change it. Rooms slide in 32 steps. Up and down it only follows the floor you stand on.
 
 **The size of the picture is a setting of the game:** `ActPixelView.new(Vector2i(480, 270))`. The camera takes it from there, and look-ahead, feet line, shake and sparks grow with it.
 
@@ -118,7 +120,7 @@ The rules stay on whole pixels in all three: the same buttons end at the same pl
 
 `#` solid, `-` stand on it from above, `|` ladder, `^` spikes, `%` weak wall, `=` moving floor, letters for foes, `P` for the start. A level is read in a pull request, changed in seconds, and `ActMap.problems()` finds what is wrong.
 
-## 8. What he does: words to hear, clips to see
+## 9. What he does: words to hear, clips to see
 
 **Words.** Hero, foe and boss have one signal: `moved(what: String, how: Dictionary)`. It comes once, in the very step it happens, never while the world stands still. Hang sound, dust and blade light on it; the rules know nothing of them.
 
@@ -135,17 +137,17 @@ hero.moved.connect(func(what: String, how: Dictionary) -> void:
 | apex | - | the top, once |
 | land | speed, weight 1 to 4 | by the height fallen in body heights: from 0.4, 1, 2.5 and 5. A curb is no landing |
 | dash, dash_end | kind: dash, air, roll, backdash; - | |
-| wind, swing | move, weight | the blow begins; its first step that can hit |
+| wind, swing | move, weight; `wind` also startup | the blow begins; its first step that can hit, `startup` steps later |
 | hit | move, weight, at, push, result, other, combo | for each one it touched. `at` is the place of the contact, `push` the way, `combo` counts blows until 50 steps pass without one |
 | hurt, die | damage, push; - | |
 
 | Foe, boss | `how` |
 |---|---|
-| warn, swing | type of the pattern |
+| warn, swing | type of the pattern; `warn` also startup: in so many steps it can hit |
 | hurt, die | at, push; `hurt` also weight |
 | bounce, land | speed; `land` also weight |
 
-All carry `ground`: `"stone"`, or what you wrote into `stands_on`.
+All carry `ground`: `"stone"`, or what you wrote into `stands_on`. With `startup` a sound can begin early, so that its loudest moment falls on the swing.
 
 **Clips.** `hero.state()` gives `clip`, `phase` and `t` from 0 to 1. The names are always these, and `ActClips` knows what is shown when a sheet lacks one. So a sheet of idle, run and jump is enough to play, and each new clip makes it better.
 
@@ -161,15 +163,17 @@ All carry `ground`: `"stone"`, or what you wrote into `stands_on`.
 | land_hard (weight 3 and 4) | recovery | 16, or 6 while he runs on | land |
 | dash, dash_end | active, recovery | - ; 8, or 5 while he runs on | run |
 | hurt, ko | stun | - | hit_mid, hurt |
-| a blow: the clip its ActAttack names | startup, active, recovery | its own | the first clip of the sheet, so draw every blow |
+| a blow: the clip its ActAttack names | startup, active, recovery | its own | its nearest relation (`ActClips.INSTEAD`), at last sword_1, then cut. A sheet without cut shows its first clip, so draw every blow |
 
 - **They are pictures only.** A turn or a skid never holds the hero: every button works in every step of it.
-- **Your sheet says what it has:** `hero.has_clip = sheet.has`, or a method `has_clip(clip)` in your skin. Then old sheets show exactly what they showed before.
+- **Show him your sheet once: `hero.wears(sheet)`**, foes too. He asks it which clips it has (`has`, or `has_clip` in a skin), how far one round of its run goes (`strides`) and how long it breathes (`steps`). `state()` then names only clips that are there, so body, front arm, blade and points always come from one clip, and a standing foot stands. Without `strides` a round of the run is 22 steps long.
+- **The run goes on where `start` and `turn` end.** Draw their last picture like the run at t 0.35 and t 0.30 (`pixel480`, a stride of 83 px).
 - **See them before you draw:** `kit/look/film.sh turn stage=kit/action feel=pixel480` films the placeholder doll; `song` is the whole combo.
+- **Not proven:** nobody has held the pixel480 hero in his hands. A bot played his combo, early and late, and the films were looked at picture by picture.
 
 ## Not proven
 
-Nobody has held the pixel480 hero in his hands: a bot played his combo, early and late, and the films were looked at picture by picture. The painted hero was played by tests, not by a person, and no painted game stands on him yet. No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons are in `proof/arcade/kit/touch` (a finger becomes controller 1, the layout stands in `game.json`); only programs have pressed them, no thumb.
+The painted hero was played by tests, not by a person, and no painted game stands on him yet. No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons are in `proof/arcade/kit/touch` (a finger becomes controller 1, the layout stands in `game.json`); only programs have pressed them, no thumb.
 
 ## Ready prompt (steps 2 to 4)
 

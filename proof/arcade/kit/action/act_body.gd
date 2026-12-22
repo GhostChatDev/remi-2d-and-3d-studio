@@ -7,7 +7,7 @@ extends CharacterBody2D
 
 signal squashed                  # a moving block pressed it against a wall
 ## What happens to it, told once, in the very step in which it happens, never while the time stands still. Dust, sound and light only
-## listen:  hero.moved.connect(func(what: String, how: Dictionary) -> void: ...)     All words and what is in `how`: chapter 36, section 8.
+## listen:  hero.moved.connect(func(what: String, how: Dictionary) -> void: ...)     All words and what is in `how`: chapter 36, section 9.
 signal moved(what: String, how: Dictionary)
 
 const LAYER_ACTOR: int = 2       # physics layer value of actors, for Area2D zones

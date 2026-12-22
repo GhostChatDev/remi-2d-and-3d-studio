@@ -166,6 +166,17 @@ func _test_far() -> void:
 			check(jump <= 5.0 and jerk <= 2.0, "softly: at most %.0f px in one step on the picture, and %.0f px more than in the step before" % [jump, jerk])
 			var back := range(2, 91).any(func(i: int) -> bool: return seen[i] > seen[i - 1])
 			check(not back, "and while he sets off never a step back: no trembling")
+			way.bits = ActInput.RIGHT
+			for i in 110:
+				await physics_frame
+			way.bits = ActInput.ATTACK
+			await physics_frame
+			await process_frame
+			var before: float = on.call()
+			for i in 14:
+				await physics_frame
+				await process_frame
+			check(hero.st == "attack" and absf(on.call() - before) <= 2.0, "a blow out of the run: he stands still on the picture, %.0f px" % (on.call() - before))
 		view.free()
 	m.free()
 
