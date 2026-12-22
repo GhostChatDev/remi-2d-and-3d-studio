@@ -53,6 +53,7 @@ class Hands extends LookPlayer:
 		for c: String in baked.HERO:
 			names[c] = baked.HERO_CLIPS.get(c, [c, ""])
 		names.merge(baked.MOVES)
+		RigClips.add(baked.get("OWN", {}))                   # poses that only this house has
 		var body := CasBody.build("hero", names)
 		var last := ["", ""]                                 # clip and phase
 		bones = LookBones.make(body, func(clip: String, phase: String, t: float) -> void:
@@ -69,7 +70,9 @@ class Hands extends LookPlayer:
 				var way: Vector3 = spec[3][mini({"startup": 0, "active": 1}.get(last[1], 2), spec[3].size() - 1)]
 				return at.place[RigBones.HAND_R] + at.turn[RigBones.HAND_R] * grip.origin + way.normalized() * long
 			return at.place[RigBones.HAND_R] + at.turn[RigBones.HAND_R] * (grip * Vector3(0, 0, -long))
-		bones.places = func(clip: String, phase: String, _n: int) -> PackedFloat32Array: return SprBake.places(phase, (baked.HERO[clip] if baked.HERO.has(clip) else baked.MOVE)[phase])
+		bones.places = func(clip: String, phase: String, _n: int) -> PackedFloat32Array:
+			var spec: Variant = (baked.HERO[clip] if baked.HERO.has(clip) else baked.MOVE)[phase]
+			return body.call("key_places", clip, phase, int(spec)) if body.has_method("key_places") and not spec is Array else SprBake.places(phase, spec)
 
 	func look_play(move: String) -> void:
 		var thing := move.get_slice("_", 0)

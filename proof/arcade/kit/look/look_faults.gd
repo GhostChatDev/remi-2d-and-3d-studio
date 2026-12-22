@@ -44,7 +44,7 @@ static func of(f: Dictionary, m: LookMeasure) -> Array[Dictionary]:
 		if f.hidden.hero <= l.hidden:
 			out[-1].grave = 1.0                  # only the blade: sparks lie there in most games
 	if f.feet.slide_px > maxf(m.high * l.slide, 2.0):
-		add.call("feet_slide", f.feet.from, f.feet.slide_px / maxf(m.high * l.slide, 2.0), _feet(f.feet, m.strike >= 0))
+		add.call("feet_slide", f.feet.from, f.feet.slide_px / maxf(m.high * l.slide, 2.0) * (0.6 if m.strike >= 0 else 1.0), _feet(f.feet, m.strike >= 0))      # a lunge may glide a little
 	if f.pictures.biggest_jump > l.jump:
 		add.call("jump", f.pictures.jump_step, f.pictures.biggest_jump / l.jump, "%d %% of the outline changes in one step, without a picture in between" % (f.pictures.biggest_jump * 100))
 	if f.loose.held_steps >= 3 and f.loose.part < l.loose:
