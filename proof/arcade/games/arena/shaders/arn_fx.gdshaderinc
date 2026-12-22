@@ -27,13 +27,13 @@ float shape_of(vec2 q, out float white) {
 		float n = 5.0 + floor(mark.y * 3.0);
 		float ray = pow(abs(cos(a * n * 0.5 + mark.y * 6.0)), 14.0);
 		float small = pow(abs(cos(a * n + mark.y * 9.0)), 10.0) * 0.55;
-		float reach = 0.24 + 0.76 * max(ray, small) * (1.0 - 0.35 * mark.z);
+		float reach = 0.17 + 0.83 * max(ray, small) * (1.0 - 0.35 * mark.z);
 		float s = smoothstep(reach, reach * 0.35, r);
-		white = smoothstep(0.55, 0.1, r / reach);
+		white = smoothstep(0.62, 0.25, r / reach) * (1.0 - mark.z);
 		return s;
 	}
 	if (kind == 3) {                                  // ring
-		float thick = mix(0.16, 0.03, mark.z);
+		float thick = mix(0.11, 0.025, mark.z);
 		float s = smoothstep(thick, 0.0, abs(r - 0.90 + thick));
 		white = s * 0.4;
 		return s;
