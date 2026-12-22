@@ -28,6 +28,8 @@ var _foe: SubViewport
 var _rest: SubViewport                 # everything but body and foe, or only the smear when the actor names it
 var _above: SubViewport                # null when nobody above the body draws
 var _smear: CanvasItem
+var _dressed: SubViewport              # the body with the smear that hangs on it; null when the actor names a smear outside of the body
+var _guessed: int = 0                  # parts of the body that draw nothing at rest: the smear, if nobody names it
 var _plate: Image                      # the empty place before the move
 var _plate_at: Vector2                 # world px of its left upper corner
 var _root: Vector2
@@ -46,13 +48,18 @@ func _ready() -> void:
 	_mark(body, BODY)
 	for f in foes:
 		_mark(f, FOE)
-	if _smear != null:
+	var inside := _smear != null and body.is_ancestor_of(_smear)
+	if inside:
+		_put(_smear, SMEAR)
+	elif _smear != null:
 		_mark(_smear, SMEAR)
 	_whole = _view(ALL, false)
 	_body = _view(BODY, true)
 	_foe = _view(FOE, true)
 	_rest = _view(SMEAR if _smear != null else ALL & ~BODY & ~FOE & ~ABOVE, _smear != null)
 	_above = _view(ABOVE, true)
+	if inside or _smear == null:
+		_dressed = _view(BODY | SMEAR, true)
 
 
 ## The foes: group "look_foe", and whoever the action kit knows as somebody to hit.
@@ -84,8 +91,36 @@ func _mark(item: CanvasItem, layer: int) -> void:
 		if up is CanvasItem:
 			(up as CanvasItem).visibility_layer |= layer | ABOVE
 		up = up.get_parent()
+	_put(item, layer)
+
+
+func _put(item: CanvasItem, layer: int) -> void:
 	for n: Node in [item] + item.find_children("*", "CanvasItem", true, false):
 		(n as CanvasItem).visibility_layer = layer
+
+
+## Nobody names the smear: whatever hangs on the body and draws nothing at rest may be it. settle() says after the film if that was right.
+func _guess(of: Node) -> void:
+	var kids := of.get_children().filter(func(n: Node) -> bool: return n is CanvasItem)
+	if kids.is_empty() or await _nothing(kids):
+		return
+	for k: CanvasItem in kids:
+		if kids.size() == 1 or not await _nothing([k]):
+			await _guess(k)
+
+
+## Do these draw nothing now? Then they are taken off the body.
+func _nothing(items: Array) -> bool:
+	for k: CanvasItem in items:
+		_put(k, SMEAR)
+	follow()
+	await RenderingServer.frame_post_draw
+	if _picture(_dressed).get_data() == _picture(_body).get_data():
+		_guessed += items.size()
+		return true
+	for k: CanvasItem in items:
+		_put(k, BODY)
+	return false
 
 
 func _view(mask: int, clear: bool) -> SubViewport:
@@ -111,8 +146,9 @@ func root_place() -> Vector2:
 
 func _eyes() -> Array[SubViewport]:
 	var all: Array[SubViewport] = [_whole, _body, _foe, _rest]
-	if _above != null:
-		all.append(_above)
+	for v in [_above, _dressed]:
+		if v != null:
+			all.append(v)
 	return all
 
 
@@ -151,6 +187,8 @@ func fit() -> bool:
 		_plate_at = _root - origin / zoom
 		origin -= Vector2((_rest.size - wide) / 2)
 		_rest.size = wide
+	if _smear == null:
+		await _guess(body)
 	follow()
 	await _drawn()
 	return true
@@ -170,12 +208,54 @@ func shoot() -> LookShot:
 	s.body = _alone(_body)
 	s.foe = _alone(_foe) if not foes.is_empty() else null
 	s.smear = _alone(_rest) if _smear != null else _only_new(_picture(_rest))
+	s.smear_by = "look_smear()" if _smear != null else "what is new in the picture"
+	if _dressed != null:
+		for n in body.get_children():          # came into being during the move
+			if n is CanvasItem and not n.visibility_layer & (BODY | SMEAR):
+				_put(n, SMEAR)
+				_guessed += 1
+		s.dressed = _alone(_dressed)
+		if s.dressed.get_data() == s.body.get_data():
+			s.dressed = null
 	for id: String in actor.look_points():
 		s.points[id] = actor.look_points()[id] - slid
 	s.phase = LookEye.phase_of(actor)
 	s.frozen = LookEye.frozen(actor)
 	s.frame = actor.look_frame() if actor.has_method("look_frame") else ""
 	return s
+
+
+## After the film: takes the smear off the body. What is seen through most of the wind-up is no smear but a part of the body that was hidden at rest,
+## and so is what leaves less than half of him when it is taken away.
+func settle(shots: Array[LookShot]) -> void:
+	var rest := _much(shots[0].body)
+	var wound := shots.filter(func(s: LookShot) -> bool: return s.phase == "startup")
+	var part := _smear == null and (wound.filter(func(s: LookShot) -> bool: return s.dressed != null).size() * 2 > wound.size()
+		or shots.any(func(s: LookShot) -> bool: return s.dressed != null and _much(s.body) < rest * 0.5 and _much(s.dressed) > _much(s.body) * 1.5))
+	for s in shots:
+		if _guessed > 0 and not part:
+			s.smear_by = "what hangs on the body and draws nothing at rest (%d), and %s" % [_guessed, s.smear_by]
+		if s.dressed != null and part:
+			s.body = s.dressed
+		elif s.dressed != null:
+			_undress(s)
+		s.dressed = null
+
+
+## How much is drawn, in small squares.
+static func _much(image: Image) -> int:
+	return LookMeasure.mask_of(image, image.get_size() / maxi(image.get_height() / 100, 1)).count(1)
+
+
+## The smear is what the dressed body shows more, or in another colour.
+static func _undress(s: LookShot) -> void:
+	var a := s.body.get_data().to_int32_array()
+	var b := s.dressed.get_data().to_int32_array()
+	var to := s.smear.get_data().to_int32_array()
+	for k in a.size():
+		if a[k] != b[k]:
+			to[k] = b[k]
+	s.smear = Image.create_from_data(s.body.get_width(), s.body.get_height(), false, Image.FORMAT_RGBA8, to.to_byte_array())
 
 
 func _picture(v: SubViewport) -> Image:

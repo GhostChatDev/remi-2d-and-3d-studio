@@ -14,6 +14,7 @@ const LIMITS: Dictionary = {
 	"torn": 0.04,              # gap to a loose piece, in body heights
 	"smear_gap": 0.18,         # from the blade tip to the nearest bit of smear, in body heights
 	"smear_way": 0.5,          # part of the smear that lies where the blade passed
+	"smear_beside": 0.3,       # how far it reaches out of that way, in body heights
 	"hidden": 0.35,            # of the hero, at the contact
 	"blade": 0.6,              # of the blade, at the contact
 	"slide": 0.10,             # of a standing foot, in body heights

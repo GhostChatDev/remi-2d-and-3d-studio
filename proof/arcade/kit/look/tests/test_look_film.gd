@@ -3,7 +3,8 @@ extends TestKit
 ## each planted fault its own one and no other. Then the command itself: a clip with sound, and what it says without ffmpeg.
 
 const STAGE: String = "stage=kit/look/tests/look_dummy.gd"
-const WANTED: Dictionary = {"clean": [], "torn": ["torn"], "smear": ["smear_off"], "hidden": ["hidden"], "no_windup": ["no_windup"], "slide": ["feet_slide"], "button": []}
+const WANTED: Dictionary = {"clean": [], "torn": ["torn"], "smear": ["smear_off"], "hidden": ["hidden"], "no_windup": ["no_windup"], "slide": ["feet_slide"], "button": [],
+	"inside": [], "inside_off": ["smear_off"], "early": ["no_windup", "strike_early"], "painted": [], "sheathed": [], "named": ["smear_off"]}
 
 var out: String = ""
 
@@ -55,6 +56,13 @@ func _faults() -> void:
 	near(_facts("look_dummy_slide").feet.slide_px, 27.0, 2.0, "how far the feet slide, px")
 	check(_facts("look_dummy_torn").torn[0].gap_px > 5.0, "how far the blade is torn off: %s px" % _facts("look_dummy_torn").torn[0].gap_px)
 	check(_facts("look_dummy_hidden").hidden.by_effects > 0.6, "how much the light hides: %s" % _facts("look_dummy_hidden").hidden.by_effects)
+	var inside := _facts("look_dummy_inside")      # the smear hangs on the hero and nobody names it
+	check(inside.smear.steps >= 3.0 and "nothing at rest" in inside.smear.by, "what hangs on the body and draws nothing at rest is taken for the smear, and that is said: %s" % inside.smear)
+	near(_facts("look_dummy_inside_off").smear.beside_px, 20.0, 4.0, "how far it floats beside the blade, px")
+	var drawn := _facts("look_dummy_sheathed")
+	check(drawn.smear.steps == 0.0 and drawn.windup.from_rest > 0.4 and drawn.hidden.blade != null, "a blade that is hidden at rest is a part of the body, no smear: %s" % drawn.windup)
+	check(_facts("look_dummy_named").smear.by == "look_smear()", "a smear that hangs on the body can be named")
+	check(_facts("look_dummy_painted").smear.steps == 0.0 and _facts("look_dummy_painted").not_measured.any(func(u: String) -> bool: return "look_smear" in u), "a smear the body draws itself can't be told from the body, and that is said")
 	for file: String in ["film.png", "shape.png", "path.png"]:
 		var i := Image.load_from_file("%s/look_dummy_clean/%s" % [out, file])
 		check(i != null and i.get_width() > 600 and _colours(i) > 8, "%s is a picture with something in it" % file)

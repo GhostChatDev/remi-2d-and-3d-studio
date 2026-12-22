@@ -159,6 +159,7 @@ func _film(actor: Node, move: String) -> bool:
 	for i in 12:
 		await _step()
 	var close := _close(eye, sought)
+	eye.settle(shots)
 	var folder := out.path_join(_name(move))
 	var old := LookReel.open(folder)
 	var reel := LookReel.from(shots, before, eye.origin, eye.zoom, _name(move))

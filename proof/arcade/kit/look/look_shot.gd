@@ -12,5 +12,7 @@ var body: Image                      # the body alone on nothing
 var whole: Image                     # everything, as the player sees it
 var foe: Image                       # the foe alone; null = no foe
 var smear: Image                     # effects alone on nothing; null = nobody looked
+var smear_by: String = ""            # who says what the smear is
+var dressed: Image                   # the body with what hangs on it and may be the smear; null = nothing is drawn there now
 var sounds: Array[String] = []       # that began in this step
 var heard: bool = true               # false = nobody counts the sounds here

@@ -3,6 +3,7 @@ extends RefCounted
 ## What LookMeasure reads from the pictures themselves: pieces that came off, a smear beside its blade, what hides the hero.
 
 const TRACE: int = 6                   # steps of the blade that a smear may still show
+const FAR: float = 1.75                # of a turn in one step, 100 degrees: nobody can say which way round it went
 const LOUD: float = 0.45               # of the picture: more change than this is a flash or a moving place, not a smear
 
 
@@ -78,11 +79,28 @@ static func smear(m: LookMeasure) -> Dictionary:
 	if not (m.shots[m.strike].points.has("tip") and m.shots[m.strike].points.has("hand")):
 		m.unknown.append("smear: the actor gives no tip and hand")
 		return {}
+	var f := _fit(m, false)
+	if f.wide:                                  # so fast that it can have gone either way round: the smear shows which
+		var round_ := _fit(m, true)
+		f = round_ if round_.on > f.on else f
+	var by := m.shots[m.strike].smear_by
+	if by != "look_smear()" and (f.seen == 0 or m.hit and f.begun == m.contact and m.contact > m.strike):      # the sparks of the hit are no smear
+		m.unknown.append("smear: nothing new is seen before the hit. If the body draws a smear itself it counts as body here: let a child draw it, or name it in look_smear()")
+		return {"steps": 0, "by": by}
+	if f.seen == 0:
+		return {"steps": 0, "by": by}
+	return {"steps": f.seen, "by": by, "gap_px": snappedf(f.gap, 0.1), "gap_step": f.step, "beside_px": snappedf(f.beside, 0.1), "on_way": snappedf(float(f.on) / maxi(f.all, 1), 0.01)}
+
+
+## Lays the smear of each step on the way of the blade. round_: where the blade turned very far in one step it went the longer way.
+static func _fit(m: LookMeasure, round_: bool) -> Dictionary:
 	var gap := INF                             # at its best
+	var wide := false
 	var beside := 0.0
 	var on := 0
 	var all := 0
 	var seen := 0
+	var begun := -1
 	var step := -1
 	var last := maxi(m.contact, m.strike)
 	if m.hit and last - m.strike < 2:            # hit at once: the smear is drawn while everyone stands
@@ -94,7 +112,9 @@ static func smear(m: LookMeasure) -> Dictionary:
 		if here < 4 or here > mask.size() * LOUD:
 			continue
 		seen += 1
-		var way := _way(m, i)
+		begun = i if begun < 0 else begun
+		var way := _way(m, i, round_)
+		wide = wide or _turned_far(m, i)
 		var tip := (s.points.tip as Vector2 - s.root) * m.zoom * m.fine + m.origin * m.fine
 		var near := INF
 		for k in mask.size():
@@ -109,9 +129,7 @@ static func smear(m: LookMeasure) -> Dictionary:
 		if near < gap:
 			gap = near
 			step = m.n(i)
-	if seen == 0:
-		return {"steps": 0}
-	return {"steps": seen, "gap_px": snappedf(gap, 0.1), "gap_step": step, "beside_px": snappedf(beside, 0.1), "on_way": snappedf(float(on) / maxi(all, 1), 0.01)}
+	return {"seen": seen, "begun": begun, "gap": gap, "step": step, "beside": beside, "on": on, "all": all, "wide": wide}
 
 
 ## How far the smear reaches out of the way of the blade: 9 of 10 squares are nearer.
@@ -136,7 +154,7 @@ static func _beside(mask: PackedByteArray, way: PackedByteArray, wide: int) -> f
 
 
 ## The squares the blade has passed in the last steps, a little wider.
-static func _way(m: LookMeasure, i: int) -> PackedByteArray:
+static func _way(m: LookMeasure, i: int, round_: bool) -> PackedByteArray:
 	var out := PackedByteArray()
 	out.resize(m.masks[0].size())
 	var wide := maxi(roundi(m.high * m.zoom * m.fine * 0.10), 2)
@@ -151,14 +169,26 @@ static func _way(m: LookMeasure, i: int) -> PackedByteArray:
 		# between two steps the blade turns round the hand: go along the arc, not along the chord
 		var a: Vector2 = before.tip - before.hand
 		var b: Vector2 = now.tip - now.hand
-		var parts := clampi(ceili(maxf(b.distance_to(a), before.hand.distance_to(now.hand)) / wide), 1, 40)
+		var turn := a.angle_to(b)
+		if round_ and absf(turn) > FAR:
+			turn -= signf(turn) * TAU
+		var parts := clampi(ceili(maxf(absf(turn) * b.length(), before.hand.distance_to(now.hand)) / wide), 1, 40)
 		for n in parts + 1:
 			var part := float(n) / parts
 			var hand: Vector2 = before.hand.lerp(now.hand, part)
-			var blade := Vector2.from_angle(lerp_angle(a.angle(), b.angle(), part)) * lerpf(a.length(), b.length(), part)
+			var blade := Vector2.from_angle(a.angle() + turn * part) * lerpf(a.length(), b.length(), part)
 			_stroke(out, m.size, hand, hand + blade, wide)
 		before = now
 	return out
+
+
+static func _turned_far(m: LookMeasure, i: int) -> bool:
+	for k in range(maxi(i - TRACE, maxi(m.strike - 2, 0)) + 1, i + 1):
+		var a := m.shots[k - 1].points
+		var b := m.shots[k].points
+		if a.has("tip") and a.has("hand") and b.has("tip") and b.has("hand") and absf((a.tip - a.hand as Vector2).angle_to(b.tip - b.hand)) > FAR:
+			return true
+	return false
 
 
 static func _stroke(out: PackedByteArray, size: Vector2i, a: Vector2, b: Vector2, wide: int) -> void:

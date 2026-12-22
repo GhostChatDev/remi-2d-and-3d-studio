@@ -23,7 +23,7 @@ static func of(f: Dictionary, m: LookMeasure) -> Array[Dictionary]:
 			add.call("contact_short", f.contact.step, "the pose of the hit stands only %d steps" % f.contact.held_steps)
 		if f.pictures.part < l.pictures:
 			add.call("few_pictures", f.pictures.longest_from, "%d pictures in %d steps, one stands for %d steps" % [f.pictures.different, f.pictures.steps, f.pictures.longest])
-		if f.smear.get("steps", 0) > 0 and f.smear.on_way < l.smear_way:
+		if f.smear.get("steps", 0) > 0 and (f.smear.on_way < l.smear_way or f.smear.beside_px > m.high * l.smear_beside):
 			add.call("smear_off", f.smear.gap_step, "the smear does not follow the blade: %d %% of it lies where the blade passed, it reaches %.0f px out of the way" % [f.smear.on_way * 100, f.smear.beside_px])
 		elif f.smear.get("steps", 0) > 0 and f.smear.gap_px > m.high * l.smear_gap:
 			add.call("smear_short", f.smear.gap_step, "the smear lies on the way of the blade but ends %.0f px short of its tip" % f.smear.gap_px)

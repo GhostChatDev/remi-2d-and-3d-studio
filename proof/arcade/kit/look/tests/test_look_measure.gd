@@ -16,6 +16,7 @@ func run() -> void:
 	_clean()
 	_torn()
 	_smear()
+	_far_swing()
 	_hidden()
 	_no_windup()
 	_early()
@@ -108,6 +109,23 @@ func _torn() -> void:
 func _smear() -> void:
 	var f := LookMeasure.facts(blow("smear"), 1, ORIGIN, 1.0)
 	check("smear_off" in faults(f) and f.smear.beside_px > 14.0 and f.smear.beside_px < 26.0 and f.smear.on_way < 0.5, "a smear 20 px beside the blade is named: %s" % [f.smear])
+
+
+## From behind the back to the front in one step: the smear shows the long way round, and lies right. Turned by 35 degrees it does not.
+func _far_swing() -> void:
+	for wrong: float in [0.0, 35.0]:
+		var shots := blow()
+		for i in [1, 2, 3]:
+			shots[i] = _posed(shots[i], -170.0)
+			shots[i].phase = "startup"
+		shots[4] = _posed(shots[4], 45.0)              # 145 degrees over the front or 215 over the back
+		shots[4].phase = "active"
+		for a in 44:
+			var way := Vector2.from_angle(deg_to_rad(45.0 + a * 4.5 + wrong))
+			_line(shots[4].smear, Vector2(8, -22) + way * 18.0, Vector2(8, -22) + way * 30.0, FLAME, 1)
+		shots[5].smear.fill(Color.TRANSPARENT)
+		var f := LookMeasure.facts(shots, 1, ORIGIN, 1.0)
+		check(("smear_off" in faults(f)) == (wrong > 0.0), "a very fast swing, its smear turned by %d degrees: %s" % [wrong, f.smear])
 
 
 func _hidden() -> void:

@@ -1,9 +1,12 @@
 extends Node2D
 ## A drawn swordsman and his victim for the tests of the motion viewer. "clean" is a sound blow; each other move has one planted fault;
-## "button" is the clean blow, but only when ui_accept is pressed (press=ui_accept:3-2).
+## "button" is the clean blow, but only when ui_accept is pressed (press=ui_accept:3-2). In the moves of INSIDE the smear hangs on the hero and he
+## does not name it: "inside" is right, "inside_off" floats; "early" shows the strike from the 3rd step of the wind-up on; "painted": he draws it himself;
+## "named": it hangs on him, floats and he names it; "sheathed": at rest there is no blade, it is a child that is shown with the blow.
 ##   kit/look/film.sh clean torn smear hidden no_windup slide stage=kit/look/tests/look_dummy.gd
 
-const MOVES: Array[String] = ["clean", "torn", "smear", "hidden", "no_windup", "slide", "button"]
+const MOVES: Array[String] = ["clean", "torn", "smear", "hidden", "no_windup", "slide", "button", "inside", "inside_off", "early", "painted", "sheathed", "named"]
+const INSIDE: Array[String] = ["inside", "inside_off", "early", "painted", "sheathed"]
 const STARTUP: int = 8
 const ACTIVE: int = 4
 const RECOVERY: int = 14
@@ -13,7 +16,8 @@ const REST: Array = [30.0, 0.0, 6.0, 6.0]        # degrees of the blade (up = pl
 const WIND: Array = [150.0, -7.0, 6.0, 9.0]
 const DONE: Array = [-40.0, 9.0, 15.0, 9.0]
 
-var hero := Hero.new()
+var hero: Hero
+var on_him: bool = false              # the smear is a child of the hero
 var foe := Foe.new()
 var smear := Smear.new()
 var flash := Flash.new()
@@ -24,6 +28,7 @@ class Hero extends Node2D:
 	var step: int = 0                    # of the game, stands still in the freeze
 	var pause: int = 0
 	var held: bool = false
+	var sword: Node2D                    # null: he draws his blade himself
 	var clock: int = 0
 	var pose: Array = REST.duplicate()
 	var before: Array = REST.duplicate()
@@ -47,9 +52,6 @@ class Hero extends Node2D:
 	func look_phase() -> String:
 		return "loop" if move == "" else "startup" if step <= STARTUP else "active" if step <= STARTUP + ACTIVE else "recovery"
 
-	func look_smear() -> CanvasItem:
-		return get_parent().smear
-
 	func neck() -> Vector2:
 		return Vector2(pose[1], -44)
 
@@ -69,6 +71,8 @@ class Hero extends Node2D:
 		clock += 1
 		held = pause > 0
 		queue_redraw()
+		if sword != null:
+			sword.queue_redraw()
 		if held:
 			pause -= 1
 			return
@@ -96,12 +100,18 @@ class Hero extends Node2D:
 			t = smoothstep(0.2, 1.0, float(step - STARTUP - ACTIVE) / RECOVERY)
 		if move == "no_windup" and step <= STARTUP:
 			t = 0.0
+		if move == "early" and step <= STARTUP + 1:
+			to = lerp_all(WIND, DONE, 1.0 / ACTIVE) if step > 2 else WIND
+			from = to if step > 2 else REST
 		for i in 4:
 			pose[i] = lerpf(from[i], to[i], t)
 		if move == "slide" and step > STARTUP and step <= STARTUP + ACTIVE + RECOVERY:
 			position.x += 1.5              # both feet stand, and he glides
 		if step == HIT:
 			pause = FREEZE
+
+	func lerp_all(a: Array, b: Array, t: float) -> Array:
+		return range(4).map(func(i: int) -> float: return lerpf(a[i], b[i], t))
 
 	func _draw() -> void:
 		var hip := Vector2(pose[1] * 0.4, -24)
@@ -114,7 +124,15 @@ class Hero extends Node2D:
 		draw_line(neck() + Vector2(-3, 0), ribbon(), Color("e05030"), 4.0)
 		var torn := Vector2(16, -9) if move == "torn" and step > STARTUP and step <= STARTUP + ACTIVE else Vector2.ZERO
 		draw_line(Vector2(pose[1], -40), hand(), blue.lightened(0.2), 5.0)
-		draw_line(hand() + torn, tip() + torn, Color("d8e8f0"), 4.0)
+		if sword == null:
+			draw_line(hand() + torn, tip() + torn, Color("d8e8f0"), 4.0)
+		if move == "painted" and step > STARTUP and step <= STARTUP + ACTIVE:
+			Smear.arc(self, self, Vector2.ZERO)
+
+
+class Named extends Hero:                      # says who draws his smear
+	func look_smear() -> CanvasItem:
+		return get_parent().smear
 
 
 class Foe extends Node2D:
@@ -135,9 +153,11 @@ class Smear extends Node2D:                    # an arc between the last and thi
 		queue_redraw()
 
 	func _draw() -> void:
-		if hero.move == "" or hero.step <= STARTUP or hero.step > STARTUP + ACTIVE:
+		if hero.move in ["", "painted"] or hero.step <= STARTUP or hero.step > STARTUP + ACTIVE:
 			return
-		var off := hero.position + (Vector2(20, -20) if hero.move == "smear" else Vector2.ZERO)
+		arc(self, hero, (hero.position if get_parent() != hero else Vector2.ZERO) + (Vector2(20, -20) if hero.move in ["smear", "inside_off", "named"] else Vector2.ZERO))
+
+	static func arc(on: CanvasItem, hero: Hero, off: Vector2) -> void:
 		var fan := PackedVector2Array()
 		var back := PackedVector2Array()
 		for i in 7:
@@ -146,7 +166,7 @@ class Smear extends Node2D:                    # an arc between the last and thi
 			fan.append(hero.tip(p) + off)
 			back.append(hero.tip(p).lerp(hero.hand(p), 0.5 * i / 6.0 + 0.1) + off)
 		back.reverse()
-		draw_colored_polygon(fan + back, Color("fff0a0"))
+		on.draw_colored_polygon(fan + back, Color("fff0a0"))
 
 
 class Flash extends Node2D:                    # a small light where it lands, or one that swallows him
@@ -162,13 +182,29 @@ class Flash extends Node2D:                    # a small light where it lands, o
 				draw_circle(hero.position + Vector2(8, -32), 26.0, Color("ffe8b0"))
 
 
+func look_for(move: String) -> void:
+	hero = Hero.new() if move in INSIDE else Named.new()
+	on_him = move in INSIDE or move == "named"
+	if move == "sheathed":
+		var sword := Node2D.new()
+		hero.sword = sword
+		hero.add_child(sword)
+		sword.draw.connect(func() -> void:
+			if hero.move != "":
+				sword.draw_line(hero.hand(), hero.tip(), Color("d8e8f0"), 4.0))
+
+
 func _ready() -> void:
+	if hero == null:
+		look_for("")
 	smear.hero = hero
 	flash.hero = hero
 	foe.position.x = 44
 	for n: Node2D in [foe, hero, smear, flash]:
 		n.position += Vector2(200, 200)
 		add_child(n)
+	if on_him:
+		smear.reparent(hero)
 	for n: Node2D in [smear, flash]:
 		n.position = Vector2.ZERO
 

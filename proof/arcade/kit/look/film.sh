@@ -34,7 +34,7 @@ command -v xvfb-run >/dev/null && run=(xvfb-run -a "${run[@]}" --audio-driver Du
 log=$(mktemp)
 "${run[@]}" -s res://kit/look/film.gd -- "$@" >"$log" 2>&1
 code=$?
-grep -E '^LOOK:|^  [a-z]|^moves:|SCRIPT ERROR|Parse Error' -A0 "$log"
+grep -E '^LOOK:|^  [a-z]|^moves:|SCRIPT ERROR|Parse Error' "$log"
 grep -qE 'SCRIPT ERROR|Parse Error' "$log" && code=1
 rm -f "$log"
 [ -f "$out/cuts.txt" ] || exit $code
