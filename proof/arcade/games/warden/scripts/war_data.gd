@@ -31,15 +31,15 @@ const HERO_ATTACKS: Dictionary = {
 const PARRY_OPEN: int = 92           ## steps a parried foe stands open
 const OPEN_FACTOR: float = 2.2       ## damage into an opening
 const TOKENS: int = 2                ## foes that may attack at the same time
-const TOKEN_GAP: int = 42            ## steps between two attack starts
+const TOKEN_GAP: int = 34            ## steps between two attack starts
 
 ## warn = the startup of a foe's attack. `from`, `to` = the distance (middle to middle) at which it is chosen. `lock` = last steps of the warning without turning.
 const FOES: Dictionary = {
-	"drowned": {"name": "Drowned Hand", "hp": 46, "poise": 10, "radius": 0.36, "walk": 1.5, "run": 3.5, "ring": 3.4, "sight": 11.0, "turn": 5.0, "arms": "hook", "rest": Vector2i(40, 85), "attacks": [
+	"drowned": {"name": "Drowned Hand", "hp": 58, "poise": 14, "radius": 0.36, "walk": 1.5, "run": 3.5, "ring": 3.4, "sight": 11.0, "turn": 5.0, "arms": "hook", "rest": Vector2i(28, 70), "attacks": [
 		{"clip": "sword_3", "startup": 38, "active": 4, "recovery": 34, "damage": 20, "reach": 1.85, "arc": 70.0, "step": 1.3, "from": 0.0, "to": 2.9, "lock": 9, "freeze": 6, "shake": 0.3, "knock": 6.0, "odds": 3},
 		{"clip": "sword_1", "startup": 30, "active": 3, "recovery": 12, "damage": 13, "reach": 1.75, "arc": 120.0, "step": 0.9, "from": 0.0, "to": 2.4, "lock": 6, "freeze": 4, "shake": 0.2, "knock": 4.0, "odds": 2,
 			"more": {"clip": "sword_2", "startup": 18, "active": 3, "recovery": 34, "damage": 13, "reach": 1.8, "arc": 140.0, "step": 0.9, "lock": 6, "freeze": 4, "shake": 0.2, "knock": 5.0}}]},
-	"reaver": {"name": "Tide Reaver", "hp": 40, "poise": 14, "radius": 0.34, "walk": 2.3, "run": 5.4, "ring": 4.6, "sight": 13.0, "turn": 8.0, "arms": "sword", "rest": Vector2i(26, 60), "back": 0.5, "attacks": [
+	"reaver": {"name": "Tide Reaver", "hp": 54, "poise": 22, "radius": 0.34, "walk": 2.3, "run": 5.4, "ring": 4.6, "sight": 13.0, "turn": 8.0, "arms": "sword", "rest": Vector2i(26, 60), "back": 0.5, "attacks": [
 		{"clip": "sword_up", "startup": 27, "active": 4, "recovery": 26, "damage": 15, "reach": 1.8, "arc": 90.0, "step": 3.4, "from": 2.6, "to": 5.4, "lock": 8, "freeze": 5, "shake": 0.2, "knock": 5.0, "odds": 3},
 		{"clip": "sword_1", "startup": 22, "active": 3, "recovery": 8, "damage": 11, "reach": 1.75, "arc": 120.0, "step": 1.0, "from": 0.0, "to": 2.6, "lock": 6, "freeze": 4, "shake": 0.15, "knock": 3.0, "odds": 3,
 			"more": {"clip": "sword_2", "startup": 14, "active": 3, "recovery": 8, "damage": 11, "reach": 1.8, "arc": 140.0, "step": 1.0, "lock": 5, "freeze": 4, "shake": 0.15, "knock": 3.0,
@@ -47,7 +47,7 @@ const FOES: Dictionary = {
 	"bulwark": {"name": "Gate Bulwark", "hp": 72, "poise": 40, "radius": 0.44, "walk": 1.3, "run": 2.8, "ring": 3.0, "sight": 10.0, "turn": 4.0, "arms": "spear", "shield": 110.0, "rest": Vector2i(45, 90), "attacks": [
 		{"clip": "shoulder", "startup": 32, "active": 5, "recovery": 30, "damage": 16, "reach": 1.5, "arc": 90.0, "step": 2.4, "from": 0.0, "to": 3.6, "lock": 8, "freeze": 7, "shake": 0.35, "knock": 9.0, "odds": 2},
 		{"clip": "sword_2", "startup": 36, "active": 4, "recovery": 40, "damage": 22, "reach": 2.3, "arc": 150.0, "step": 0.8, "from": 0.0, "to": 3.4, "lock": 8, "freeze": 6, "shake": 0.3, "knock": 6.0, "odds": 3}]},
-	"witch": {"name": "Lamp Caller", "hp": 34, "poise": 8, "radius": 0.34, "walk": 1.8, "run": 4.0, "ring": 9.0, "sight": 17.0, "turn": 7.0, "arms": "lamp", "rest": Vector2i(80, 130), "shy": 5.0, "attacks": [
+	"witch": {"name": "Lamp Caller", "hp": 40, "poise": 8, "radius": 0.34, "walk": 1.8, "run": 4.0, "ring": 9.0, "sight": 17.0, "turn": 7.0, "arms": "lamp", "rest": Vector2i(80, 130), "shy": 5.0, "attacks": [
 		{"clip": "projectile", "startup": 44, "active": 4, "recovery": 40, "damage": 16, "reach": 0.0, "arc": 0.0, "step": 0.0, "from": 4.0, "to": 17.0, "lock": 4, "freeze": 4, "shake": 0.2, "knock": 5.0, "odds": 4, "bolt": 1},
 		{"clip": "sword_up", "startup": 50, "active": 4, "recovery": 48, "damage": 13, "reach": 0.0, "arc": 0.0, "step": 0.0, "from": 4.0, "to": 13.0, "lock": 4, "freeze": 4, "shake": 0.2, "knock": 5.0, "odds": 2, "bolt": 3},
 		{"clip": "palm", "startup": 26, "active": 4, "recovery": 34, "damage": 8, "reach": 1.9, "arc": 160.0, "step": 0.3, "from": 0.0, "to": 2.6, "lock": 6, "freeze": 6, "shake": 0.3, "knock": 11.0, "odds": 5}]},
