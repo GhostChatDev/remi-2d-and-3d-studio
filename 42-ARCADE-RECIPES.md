@@ -6,8 +6,8 @@ The partner of 18 (2D plans) and 31 (3D plans). The difference: here the hard pa
 
 | Recipe | Chapters | Kits to copy (`proof/arcade/kit/`) | Look at | Hardness |
 |---|---|---|---|---|
-| A1 3D fighter | 32, 33, 34 | fight, rig, sound, test | `games/arena` | hard |
-| A2 2D fighter | 32, 34, 40 | fight, rig, sprite, sound, test | `games/street` | hard |
+| A1 3D fighter | 32, 33, 34; online 35 | fight, rig, sound, test; online net | `games/arena` | hard |
+| A2 2D fighter | 32, 34, 40; online 35 | fight, rig, sprite, sound, test; online net | `games/street` | hard |
 | A3 Run-and-gun | 36, 37, 40 | action, sprite, rig, sound, test | `games/rungun` | medium |
 | A4 Blade action | 36, 37, 40 | action, sprite, rig, sound, test | `games/blade` | medium |
 | A5 Castle or run | 36, 38, 40 | action, sprite, rig, sound, test | `games/castle` | hard |
@@ -22,14 +22,15 @@ The partner of 18 (2D plans) and 31 (3D plans). The difference: here the hard pa
 ---
 
 ## A1. 3D fighter
-![Last Lantern in the rain garden](design/arcade/arena-rain-garden.png)
+![Last Lantern in the rain garden, a juggle](design/arcade/arena-rain-garden.png)
 
 - **Feeling:** "I saw it coming, stepped aside, and it cost him half his bar."
 - **Our example:** *Ferry Nights*. Rowers settle who carries the last passenger, on a wet landing stage.
 - **Small first version:** 2 fighters, 1 stage, the first to 3 rounds, 3 levels of computer, training room with the step bar.
 - **Numbers:** 60 s rounds, jab 10 steps, launcher 15 and -13 on guard, worst combo 50 % of a bar, 18-25 moves each to begin with, side step 22 steps.
 - **Build order:** 1 kits in, tests green · 2 two people as data, boxes only · 3 four moves each, then all · 4 the computer rival · 5 camera · 6 **play it with a friend** · 7-8 looks, clips, film strips · 9 sound · 10 menus · 12 third fighter · 13 contact, shots of the last blow.
-- **Mistakes:** four fighters before two are fun; long combos because they look good; beauty before the side step works.
+- **Mistakes:** four fighters before two are fun; long combos because they look good; beauty before the side step works; sparks that hide the blow.
+- **Online later:** both fighters have it, by address. Copy the pages from `arn_online.gd` and `arn_meet.gd`. Not in a browser (35 section 7).
 
 ## A2. 2D fighter
 - **Feeling:** "One jump too many, and he had me."
@@ -38,6 +39,7 @@ The partner of 18 (2D plans) and 31 (3D plans). The difference: here the hard pa
 - **Numbers:** light punch 4 steps, fireball 14, buffer 5 steps, quarter circle in 14 steps, freeze 7-16, picture 480 x 270.
 - **Build order:** 1-3 rules in boxes, one motion at a time · 4 rival · 6 playtest: can people make the fireball? · 7 bake one fighter, look, bake again · 8 the second · 9-10 · 12 stage with layers.
 - **Mistakes:** too many colours at the back; baking 400 frames before the timing is final; only testing with people who know such games.
+- **Online later:** `str_session.gd`, `str_lobby.gd` and `str_online.gd` show the whole way from address to rematch (35 section 7).
 
 ## A3. Run-and-gun
 - **Feeling:** "Everything explodes and I'm laughing."
@@ -90,7 +92,7 @@ The partner of 18 (2D plans) and 31 (3D plans). The difference: here the hard pa
 - **Our example:** *Piano Movers*. Up to four people, one piano, a crooked house.
 - **Small first version:** 1 way of 3 minutes, 1 thing to carry, 2 dangers, 2 people, a helper by computer for who is alone.
 - **Numbers:** one lifts 620 N and the thing weighs 880 N, clock 130 s, warning 84 steps, hand lets go at 1.25 m, at most 4 people.
-- **Build order:** 2 carrying alone on one machine · 3 two programs on one machine, host decides · 4 dangers · 5 way · 6 **playtest with real friends in one house** · 9 voice · then the choice from 35 section 7, with its price.
+- **Build order:** 2 carrying alone on one machine · 3 two programs on one machine, host decides · 4 dangers · 5 way · 6 **playtest with real friends in one house** · 9 voice · then the choice from 35 section 8, with its price.
 - **Mistakes:** promising internet play before the choice is made; a helper who does everything; punishing the one who lets go.
 
 ---

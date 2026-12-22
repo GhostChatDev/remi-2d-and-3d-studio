@@ -16,7 +16,7 @@ Every test extends `TestKit`: `check(ok, "what")`, `near(...)`, `frames(60)`, `t
 
 `--fixed-fps 60` is the important word: each step counts as 1/60 s, and the computer runs as fast as it can.
 
-There were 96 test files in the arcade when this was written. Each should take under a minute.
+The arcade has more than 100 test files. Each should take under a minute.
 
 ## 2. Six kinds of tests, cheap to dear
 
@@ -72,6 +72,8 @@ xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --resolution 1
 - **A film strip** for motion: 12 pictures of one move beside each other. For a whole level one picture every 90 to 250 steps.
 - Draw only the frames you save: 1,500 steps in full HD in 10 s, before that not done after 115 s.
 - Then **look at each picture** and write down what is wrong. A picture nobody looked at isn't a test.
+- **Take the pictures again after each change of the looks.** Old pictures lie: ours still showed the big white star when the game had lost it.
+- **Count pixels.** Draw the same step with and without the sparks; the difference is what they hide (33 section 4). `games/arena/tools/measure_hits.gd`.
 - What can be measured, measure: text at least 4.5:1 against its ground, both fighters inside the picture, hero lighter than the wall.
 
 This has no graphics card, so it says nothing about frames per second.

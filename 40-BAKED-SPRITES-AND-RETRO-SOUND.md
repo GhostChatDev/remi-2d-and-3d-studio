@@ -2,7 +2,7 @@
 
 Look like 1995, made by code, and it can be made again tomorrow. Two kits: `proof/arcade/kit/sprite` turns 3D bodies into pixel sheets, `kit/sound` makes effects and tunes. *Lantern Row*, *Brass and Boots*, *Emberline* and *Lowcandle House* use them.
 
-![Lantern Row: four fighters from one tool, about 110 px high](design/arcade/street-super.png)
+![Lantern Row: fighters and crowd from one tool, the fighters about 110 px high](design/arcade/street-quarry.png)
 
 ## 1. Why bake
 
@@ -26,13 +26,16 @@ It happens inside Godot: `SprBake` needs a screen (`xvfb-run` is enough), no Ble
 | Colours | 16 | up to 32 |
 | Shadow of an arm on the body | none | 3 px |
 | Loose specks removed under | 7 px | 20 px |
-| Frames | a few per clip | 405 to 449 |
+| Frames | a few per clip | 482 to 545 |
 
 With small settings a big fighter looks like a small one blown up. That was the biggest step in *Lantern Row*.
 
 ## 3. Frames come from the rules
 
-Number of frames = startup / 2, recovery / 3, and the first active step has its own picture. No list by hand. The four fighters, with all sheets, are 2.9 MB together with the rest of the game's art.
+Number of frames = startup / 1.6 (3 to 12), active / 2 (2 to 5), recovery / 2.6 (4 to 10), and the first active step has its own picture. No list by hand. All pictures of *Lantern Row*, with stages, portraits and crowd, are 3.4 MB.
+
+- **Fast things need more pictures, not fewer.** At first it was startup / 2 and recovery / 3, about 430 frames for a fighter. Swings and falls jumped. Now a throw has 20 pictures instead of 12, a knock-out 13 instead of 6, for 0.7 MB more.
+- **Hands must stand out from the body.** Pale wraps, dark shirt front. A fist in front of a chest of the same colour is a blow nobody sees.
 
 - **Equal pictures are stored once.** Every sheet is a PNG and a JSON: where, how big, and where the feet are.
 - **Never move sprites by half pixels.** The whole game is drawn small (320 x 180, 480 x 270) and blown up by whole numbers.

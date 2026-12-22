@@ -1,6 +1,6 @@
 # 35. Online play: rollback, replays, and what is missing for the real internet
 
-Two ways are built: **rollback** for fast fights with few numbers, and **one host decides** for walking and carrying together. The kit is `proof/arcade/kit/net`. The room to try it is *Long Line* (`games/net_duel`): a duel on a bad line you can switch, and *Haul* for one to four people. All tests ran on one machine. That is said again at the end, because it matters.
+Two ways are built: **rollback** for fast fights with few numbers, and **one host decides** for walking and carrying together. The kit is `proof/arcade/kit/net`. The room to try it is *Long Line* (`games/net_duel`): a duel on a bad line you can switch, and *Haul* for one to four people. *Last Lantern* (`games/arena`) and *Lantern Row* (`games/street`) use the same kit as whole games: lobby, match, rematch, goodbye. Start from them. All tests ran on one machine. That is said again at the end, because it matters.
 
 ![Long Line, 249 ms ping and 13 % loss, the far end in the small picture](design/arcade/net-duel-far-end.png)
 
@@ -76,7 +76,27 @@ One to four people carry a coil of 90 kg over the roofs before the storm. The ho
 
 What makes people laugh together: something heavy, a clock, and a voice only near people hear. `NetVoice` fades out by 14 m.
 
-## 7. What is needed for real internet play
+## 7. From rollback to a game: everything around the match
+
+The fight was the easy half. Look at `arn_online.gd` and `arn_meet.gd` (3D) or `str_online.gd`, `str_session.gd` and `str_lobby.gd` (2D). They need:
+
+| Moment | What must be there |
+|---|---|
+| Before | write a name and an address (letters, not game buttons), host or join, the own address to read to a friend, a way back while waiting |
+| Nothing works | in plain words: "cannot be read", "Nobody answers at this address.", "Port ... is in use by another program." |
+| Lobby | both choose, each sees the other's mark and the ping; the host sets rounds and stage; other rules or another version are refused at once |
+| Match | names and ping on the screen. **No slow motion, no pause:** nothing may slow down one of the two |
+| End | the match answers 45 steps longer (*Last Lantern*), or the other one never gets the last buttons |
+| After | matches won are counted, once more with one button, choose again |
+| Leaving | "Bob has left." is not the same as "does not answer any more". Say goodbye first, close the line a moment later |
+
+- **Each picture shows an event once,** also after going back: one knock-out, one sound.
+- **A game with fighters of its own** needs its own fingerprint in the lobby (`print_number`), or two versions meet and drift apart.
+- *Tested:* for each of the two games two programs on one machine over UDP choose, fight, fight again, and one leaves. All check numbers were the same: 100 in the first fight of *Last Lantern* (3,024 steps), 57 in each match of *Lantern Row* (1,738 steps). *Last Lantern* also over a line made bad by code, 120 ms and one packet in twenty lost.
+
+**Not in a browser.** A web page can't open a UDP line, so none of this works in the web build. Ask `OS.has_feature("web")` and say it on the page, as *Long Line* does. For browsers you need WebRTC or WebSocket and a server. That isn't built.
+
+## 8. What is needed for real internet play
 
 `NetEnet` reaches an address that answers: the same machine, the same house, a VPN, or a host whose router lets UDP port 47810 through. Most home routers don't let strangers in. For a game you sell, choose one:
 
@@ -101,5 +121,6 @@ Read 35 and proof/arcade/kit/net/NOTES.md. Copy kit/net and kit/fight (net needs
 2. NetMatch instead of the step loop. Local, online and replay with the same lines.
 3. NetLoop: 60, 120 and 200 ms, 0 and 20 % loss. Print the deepest way back, the waits and the worst step.
 4. Two programs on one machine over UDP: the same check numbers.
-5. Write into the report: not tested on two machines and not over the internet. Ask me which way of section 7 we take, before any account or cost.
+5. The pages around the match (section 7), and a test in which one leaves in the middle.
+6. Write into the report: not tested on two machines and not over the internet. Ask me which way of section 8 we take, before any account or cost.
 ```

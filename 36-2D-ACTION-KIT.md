@@ -83,7 +83,7 @@ It looks 28 px ahead after you have walked 12 steps one way, 1 px per step. Room
 
 ## Not proven
 
-No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons: see each game's folder.
+No human hand has compared these heroes. "Feels like" is what the numbers aim at. Touch buttons are in `proof/arcade/kit/touch` (a finger becomes controller 1, the layout stands in `game.json`); only programs have pressed them, no thumb.
 
 ## Ready prompt (steps 2 to 4)
 

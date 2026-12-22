@@ -102,7 +102,16 @@ People feel balance. Machines find holes. We use four checks, and each one found
 
 Thirty matches are few: 63 % can be luck. Believe a number after some hundred.
 
-## 7. Mistakes we made
+## 7. Teach it, and let a program take the lesson
+
+Both fighters have lessons: ten steps in *Last Lantern*, eleven in *Lantern Row*, which also has seven combos to try for each fighter.
+
+- **One new thing per step.** Walk, guard, guard low, side step, punish, throw ... The other one does only what this step needs, slowly (in *Last Lantern* at 0.45 to 0.7 of the speed when he strikes).
+- **Done only when the rules say so:** "a guard happened", not "the key was pressed".
+- **Say what went wrong** in one line: "Nearer. An arm is long, a throw is short."
+- **A program takes every lesson** and plays every combo with nothing but buttons, against each of the four fighters. If a number changes and a combo breaks, the test says it before a beginner does. It also checks that doing nothing is never enough.
+
+## 8. Mistakes we made
 
 - The body in the picture and the body of the rules were not in the same place. Then a kick "misses" and hits. Ask the skeleton where the foot is on the first active step, and write that reach into the data.
 - A combo from the design that never worked. Every combo in the data is now played by a test.

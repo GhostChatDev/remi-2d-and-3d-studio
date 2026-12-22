@@ -2,7 +2,7 @@
 
 The rules are in 32. This chapter is about what makes the same rules look and feel like a big 3D fighter. *Measured* numbers come from `proof/arcade/games/arena` (*Last Lantern*: four fighters and a last one, three stages) and from `kit/rig`, the bodies.
 
-![Last Lantern, the tide temple at night](design/arcade/arena-tide-temple.png)
+![Last Lantern, the tide temple in the evening](design/arcade/arena-tide-temple.png)
 
 ## 1. One line between two people
 
@@ -33,7 +33,7 @@ It looks across the line, never along it. All of this is in `arn_camera.gd`.
 
 **Never cut off a head.** Each step works out the nearest place from which both whole bodies fit, and never goes nearer.
 
-Own shots: entrance, super, last blow, winner. The last blow keeps every head, hand and foot 0.30 m inside the picture. The winner's shot stays 2.0 m away while it moves, or it flies through him.
+Own shots: entrance, super, last blow, winner. The last blow keeps every head, hand and foot 0.38 m inside the picture. The winner's shot stays 2.0 m away while it moves, or it flies through him.
 
 ## 3. The bodies
 
@@ -56,10 +56,21 @@ The moment of the hit is the game. In this order:
 
 1. **Both stop** for 8 to 16 steps. Heavy blows longer.
 2. **Sparks go on slowly** at 22 % speed while the bodies stand, then fly.
-3. **The one who is hit flashes** a little and shakes. The one who hits stands still.
+3. **The one who is hit flashes** a little, shakes, and folds. Every blow bends him to the other side; in the air he turns, he never hangs straight. The one who hits stands still.
 4. **The camera trembles** (squared, so small blows are nearly nothing) and comes nearer after a launch or a heavy blow.
 5. **Guard looks cold:** a flat plate and few sparks. You must see without words whether it hit.
-6. **A counter hit** is half as big again, with a second ring.
+6. **A counter hit** is another colour, not a bigger size: red, crossed by two cuts, only 1.15 times as big. Only heavy blows have a ring, a thin one.
+
+![A counter hit with both lanterns lit: small, red, and you see both people](design/arcade/arena-counter.png)
+
+**The light must be small.** Our first sparks were big white stars, with one ring more for a counter hit. In a film strip they hid half a fighter exactly when it mattered. You want to see the fist on the jaw, not a lamp. So now: a hot core of 10 to 14 cm radius that shrinks and is gone after about 6 steps, thin needles along the blow, sparks that fall. A test draws eight blows with and without sparks and counts the pixels:
+
+| Covered by light | Allowed for longer than 3 steps | *Measured* at most |
+|---|---|---|
+| of a fighter | 8 % | 3.6-7.6 % |
+| of a face | 25 % | 0-14 % |
+
+**Two bodies need room.** The rules know circles on the floor. Bent backs, heads and knees are bigger, so bodies stood inside each other. Now the picture holds them apart where trunks or heads would meet, by up to 0.46 m, and gives it back slowly. The rules don't notice. At the wall only the front one moves. A blow thrown too near bends the arm; it doesn't come out at the back. *Measured* in 254 blows: heads and trunks at most 0.13 m in each other. (`arn_room.gd`)
 
 Everything that sparkles is two draw calls (`MultiMesh`), at most 420 pieces.
 
@@ -80,6 +91,8 @@ A single picture lies. Make a **film strip**: 12 pictures of one move beside eac
 | Tide temple | 103-124 | 113,000-125,000 |
 | Temple at night, both lanterns lit | 127-145 | 167,000-176,000 |
 
+The sparks of section 4 changed nothing here: the same count before and after. (Counted by the builder at 1920 x 1080 with the bars on top. A second count without them gave less, 17-33 calls, so use these numbers to compare stages, not as a promise.)
+
 The scripts need 0.42 to 0.79 ms per step, with peaks from 3 to 10 ms.
 
 ## 7. What a big studio has and we don't
@@ -94,13 +107,13 @@ Be honest about this when you plan.
 | Fighters | commonly reported 20-40, not checked | 4 and a last one |
 | Moves for each | commonly reported over 100 for some, not checked | 42 to 49 |
 | Balance | years of matches between people | computer matches |
-| Online | own servers, ranks | see 35 |
+| Online | own servers, ranks, finding a rival | by address, no server, no ranks (35) |
 
 What we do have: the rules, the timing, the camera and the contact. That is what you feel in the hands. The rest is people and years. So choose a style that doesn't ask for faces: painted, toon, masks, small figures.
 
 ## Not proven
 
-The feel in human hands, a real controller, frames per second on a real graphics card or phone, and the sound. For lessons, online play and touch in the game itself, see its folder.
+The feel in human hands, a real controller, frames per second on a real graphics card or phone, and the sound. Lessons and online play in the game are tested by programs only (32 section 6, 35). Touch buttons come from `proof/arcade/kit/touch`; no thumb has tried them.
 
 ## Ready prompt (step 8 of a 3D fighter)
 
@@ -109,7 +122,7 @@ Build it: bodies, camera and contact for {GAME}. The rules in gray boxes are don
 Read 33. Copy proof/arcade/kit/rig, and take games/arena/scripts/arn_camera.gd, arn_fx.gd and arn_actor.gd as the start.
 1. Two looks as data (RigLooks), different as black shapes too.
 2. Every pose comes from the rules (clip, phase, part of the phase). No animation decides anything.
-3. Contact in the order of 33 section 4.
+3. Contact in the order of 33 section 4. Light small: at most 8 % of a fighter covered for longer than 3 steps.
 4. Pictures: a film strip of 12 for 6 moves. Look at each one and write down what is wrong.
 5. Tests: both bodies inside the picture for 3,000 steps of a computer fight; the reach in the data fits the foot of the body.
 ```
