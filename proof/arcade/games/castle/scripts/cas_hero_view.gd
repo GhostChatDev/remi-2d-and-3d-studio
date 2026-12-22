@@ -29,7 +29,7 @@ func _place(id: int, clip: String, phase: String, t: float, facing: int) -> Vect
 	if phases.is_empty():
 		return Vector2.ZERO
 	var list: Array = phases.get(phase, phases.values()[0])
-	var j: Array = list[clampi(int(t * list.size() + 0.0001), 0, list.size() - 1)]
+	var j: Array = list[art.which(clip, phase, t, list.size())]
 	return Vector2(j[id * 2] * facing, j[id * 2 + 1])
 
 

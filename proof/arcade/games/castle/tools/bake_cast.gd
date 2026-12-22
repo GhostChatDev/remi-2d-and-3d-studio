@@ -16,19 +16,29 @@ const MOVES: Dictionary = {
 	"maul_1": ["sword_3", "maul"], "maul_air": ["sword_air", "maul"], "maul_low": ["crouch_punch", "maul", "", [Vector3(0, 0.8, 0.6), Vector3(0, -0.1, -1)]],
 	"rope_1": ["sword_1", "rope"], "rope_air": ["sword_air", "rope"], "rope_low": ["crouch_punch", "rope", "", [FORE]],
 	"chime_1": ["sword_1", "chime"], "chime_2": ["sword_2", "chime"], "chime_3": ["sword_3", "chime"], "chime_air": ["sword_air", "chime"], "chime_low": ["crouch_punch", "chime", "", [Vector3(0, 0.5, 0.9), Vector3(0, -0.05, -1), Vector3(0, 0.1, -1)]]}
-const MOVE: Dictionary = {"startup": [0.3, 1.0], "active": [0.0, 0.6], "recovery": [0.2, 0.75]}
+const MOVE: Dictionary = {"startup": 2, "active": 2, "recovery": 2}
 const HERO: Dictionary = {
 	"idle": {"loop": 6}, "run": {"loop": 10}, "jump": {"active": [0.1, 0.55, 1.0]}, "fall": {"loop": 2}, "crouch": {"loop": 1}, "land": {"recovery": 2}, "backdash": {"active": 3}, "roll": {"active": 7},
 	"slide": {"active": [0.4]}, "climb": {"loop": 4}, "wall_slide": {"loop": 1}, "throw_item": {"startup": 2, "active": 2, "recovery": 2}, "block_high": {"loop": 1}, "use": {"active": 1}, "rise": {"loop": 1},
-	"drop": {"active": [0.6]}, "hit_mid": {"stun": [0.1, 0.6]}, "ko": {"stun": 5}, "lie": {"loop": 1}, "win": {"loop": 2}}
+	"drop": {"active": [0.6]}, "hit_mid": {"stun": 2}, "ko": {"stun": 5}, "lie": {"loop": 1}, "win": {"loop": 2}}
 const HERO_CLIPS: Dictionary = {"roll": ["roll", ""], "rise": ["super_pose", ""], "drop": ["flying_kick", ""], "slide": ["slide", ""]}
-const FOE: Dictionary = {"walk": {"loop": 8}, "warn": {"startup": [0.2, 0.6, 1.0]}, "attack": {"active": [0.0, 0.6], "recovery": [0.2, 0.7]}, "hit": {"stun": [0.2]}, "ko": {"stun": [0.2, 0.6, 1.0]}, "idle": {"loop": 4}}
-const LORD: Dictionary = {"cast": {"startup": [0.3, 1.0], "active": [0.3, 0.9], "recovery": [0.3]}, "rush": {"startup": [0.6], "active": [0.3, 0.8], "recovery": [0.4]}, "leap": {"startup": [0.8], "active": [0.3, 0.9], "recovery": [0.5]}, "pose": {"active": [0.3, 0.8]}}
+const FOE: Dictionary = {"walk": {"loop": 8}, "warn": {"startup": 3}, "attack": {"active": 2, "recovery": 2}, "hit": {"stun": 1}, "ko": {"stun": 3}, "idle": {"loop": 4}}
+const LORD: Dictionary = {"cast": {"startup": 2, "active": 2, "recovery": 1}, "rush": {"startup": 1, "active": 2, "recovery": 1}, "leap": {"startup": 1, "active": 2, "recovery": 1}, "pose": {"active": 2}}
 ## name -> [height px, right hand, left hand, walk, attack, cast, more clips]
 const CAST: Dictionary = {
-	"footman": [42, "sword", "", "walk_f", "sword_1"], "archer": [42, "bow", "", "walk_f", "shoot"], "plate": [47, "cleaver", "shield", "walk_f", "sword_2"], "maid": [44, "plate", "plate", "idle", "throw_item"],
+	"footman": [42, "sword", "", "walk_f", "sword_1"], "archer": [42, "bow", "", "walk_f", "bow"], "plate": [47, "cleaver", "shield", "walk_f", "sword_2"], "maid": [44, "plate", "plate", "idle", "throw_item"],
 	"cook": [42, "cleaver", "", "walk_f", "throw_item"], "butler": [58, "maul", "", "walk_f", "overhead"],
 	"doorman": [72, "hammer", "", "walk_f", "sword_3", "overhead"], "archivist": [62, "", "book", "idle", "sword_1", "super_pose"], "host": [66, "cane", "", "walk_f", "sword_1", "super_pose"], "librarian": [40, "lamp", "book", "talk", "use"]}
+
+## The kit's "shoot" is for a gun: it is only aimed. A bow is lifted and drawn, and that is the warning.
+const OWN: Dictionary = {"bow": {"kind": "move", "strike": "hand_r", "keys": [
+	[0.0, {"base": "aim", "RW": [0.12, 1.00, -0.46], "LW": [0.02, 0.98, -0.38], "h": [8, -3, 0]}],
+	[0.55, {"RW": [0.06, 1.66, -0.52], "LW": [0.00, 1.60, -0.36], "p": [0, -0.05, 0.05], "r": [-4, -34, 0], "c": [-8, 0, 0], "h": [-8, -3, 0]}, "hold"],
+	[0.82, {"RW": [0.055, 1.36, -0.66], "LW": [-0.12, 1.40, -0.02], "el": [-1, 0.1, 0.5], "p": [0, -0.10, 0.02], "r": [2, -44, 0], "c": [0, -8, 0], "h": [2, -3, 0]}],
+	[1.0, {"RW": [0.055, 1.34, -0.68], "LW": [-0.26, 1.38, 0.10], "p": [0, -0.10, 0.04]}, "hit"],
+	[1.4, {"LW": [-0.46, 1.42, 0.16], "RW": [0.055, 1.44, -0.62], "r": [-2, -50, 0]}],
+	[2.0, {"LW": [-0.40, 1.30, 0.12], "RW": [0.06, 1.36, -0.60]}],
+	[3.0, {"base": "aim", "RW": [0.12, 1.00, -0.46], "LW": [0.02, 0.98, -0.38], "h": [8, -3, 0]}]]}}
 
 
 func _initialize() -> void:
@@ -36,6 +46,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	RigClips.add(OWN)
 	var only := OS.get_cmdline_user_args()
 	if only.is_empty() or only.has("hero"):
 		await _hero()

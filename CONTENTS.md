@@ -587,15 +587,15 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 39 - | lines 102-105 | 44 tokens | Not proven
 39 - | lines 106-115 | 149 tokens | Ready prompt (step 3)
 
-40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 1601 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
+40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 1734 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
 40 §1 | lines 7-12 | 93 tokens | 1. Why bake
 40 §2 | lines 13-32 | 252 tokens | 2. What the tool does, in order
-40 §3 | lines 33-44 | 311 tokens | 3. Frames come from the rules
-40 §4 | lines 45-52 | 166 tokens | 4. Palettes, tiles, backgrounds
-40 §5 | lines 53-75 | 275 tokens | 5. Sound by maths
-40 §6 | lines 76-91 | 174 tokens | 6. Tunes as text
-40 - | lines 92-95 | 53 tokens | Not proven
-40 - | lines 96-105 | 164 tokens | Ready prompt (steps 7 and 9)
+40 §3 | lines 33-45 | 444 tokens | 3. Frames come from the rules
+40 §4 | lines 46-53 | 166 tokens | 4. Palettes, tiles, backgrounds
+40 §5 | lines 54-76 | 275 tokens | 5. Sound by maths
+40 §6 | lines 77-92 | 174 tokens | 6. Tunes as text
+40 - | lines 93-96 | 53 tokens | Not proven
+40 - | lines 97-106 | 164 tokens | Ready prompt (steps 7 and 9)
 
 41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 1549 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
 41 §1 | lines 5-20 | 186 tokens | 1. One runner for everything

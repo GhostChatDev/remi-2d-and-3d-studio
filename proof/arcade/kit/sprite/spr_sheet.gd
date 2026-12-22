@@ -62,13 +62,18 @@ func numbers(clip: String, phase: String, t: float) -> Array:
 		return [0, 0, 1, 1, 0, 0]
 	var phases: Dictionary = clips.get(clip, clips.values()[0])
 	var frames: Array = phases.get(phase, phases.values()[-1 if phase == "recovery" or phase == "stun" else 0])
+	return frames[which(clip, phase, t, frames.size())]
+
+
+## Which of `n` frames is shown at t: the nearest place, or the even share. For everything that is written down per frame.
+func which(clip: String, phase: String, t: float, n: int) -> int:
 	var when: Array = times.get(clip, {}).get(phase, [])
-	if when.size() == frames.size():
-		var i := 0
-		while i < when.size() - 1 and t >= (when[i] + when[i + 1]) * 0.5:
-			i += 1
-		return frames[i]
-	return frames[clampi(int(t * frames.size() + 0.0001), 0, frames.size() - 1)]
+	if when.size() != n:
+		return clampi(int(t * n + 0.0001), 0, n - 1)
+	var i := 0
+	while i < n - 1 and t >= (when[i] + when[i + 1]) * 0.5:
+		i += 1
+	return i
 
 
 func region(clip: String, phase: String, t: float) -> Rect2:

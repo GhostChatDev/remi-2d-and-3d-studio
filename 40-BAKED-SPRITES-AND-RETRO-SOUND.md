@@ -35,6 +35,7 @@ With small settings a big fighter looks like a small one blown up. That was the 
 Number of frames = startup / 1.6 (3 to 12), active / 2 (2 to 5), recovery / 2.6 (4 to 10), and the first active step has its own picture. No list by hand. All pictures of *Lantern Row*, with stages, portraits and crowd, are 4.0 MB.
 
 - **Fast things need more pictures, not fewer.** At first it was startup / 2 and recovery / 3, about 430 frames for a fighter. Swings and falls jumped. Then each clip got more pictures (a throw 20 instead of 12). At last the bake measured its own frames and added more only where much of the body moves; so the frames of a sheet may lie unevenly in time. Together 1.3 MB more.
+- **With only 2 or 3 pictures, take them where the poses are, not at even places.** At first the two pictures of a startup were its start and its end: the stance, and already the blow. The wind-up in between was in no picture, in 52 of 64 blows of two games. Now the body says where its poses are (`RigPlaces`): startup = the wind-up at its widest, then the way to the blow; active = the contact first, then the way through; recovery = the way back. `test_baked_poses` finds pictures that stand twice and wind-ups that show the hit.
 - **Hands must stand out from the body.** Pale wraps, dark shirt front. A fist in front of a chest of the same colour is a blow nobody sees.
 
 - **Equal pictures are stored once.** Every sheet is a PNG and a JSON: where, how big, and where the feet are.

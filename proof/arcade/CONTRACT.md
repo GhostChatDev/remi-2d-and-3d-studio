@@ -41,6 +41,7 @@ RigBody3.build(look: Dictionary) -> RigBody3 (Node3D)     metres, feet at y 0, f
 hold(kind) "sword" | "blaster" | ""     flash(amount, color)     mirrored: bool
 RigTrail.make(body, joint, color, width) -> RigTrail      .lit, .step(); put it beside the body
 RigClips.stride(clip) metres per loop: advance t by distance / stride, so feet do not slide. RigClips.warm() while loading
+RigPlaces.of(clip, phase, n) -> places 0..1             where n pictures show the poses: wind-up, contact first in active, the way back
 RigClips.names() -> Array[String]                         RigClips.has(clip)
 RigLooks.ALL: Dictionary                                  id -> look; at least 8 original people who look different as black shapes too
 ```
@@ -78,7 +79,8 @@ MonSave     whole game to a dictionary with a check number and a second copy
 
 ## Sprites (`kit/sprite/`, prefix Spr)
 ```
-SprBake     any Node3D plus a pose call -> a sheet in a few colours: SprBake.sheet(...) (needs a screen; run by a tool script, sheets are saved as PNG + JSON in the game folder)
+SprBake     any Node3D plus a pose call -> a sheet in a few colours: SprBake.sheet(...) (needs a screen; run by a tool script, sheets are saved as PNG + JSON in the game folder).
+            {"startup": 2, "active": 2, "recovery": 2}: numbers are enough, a body with key_places(clip, phase, n) says where its poses are (RigBody3 does)
 SprSheet    loads PNG + JSON; frame(clip, phase, t) -> AtlasTexture / region; pivot at the feet; "times" in the JSON says where in a phase each frame lies, if not evenly
 SprPalette  palettes of 16, recolour a sheet by palette swap
 SprPaint    small sprites and tiles from lines of text (one letter per pixel)

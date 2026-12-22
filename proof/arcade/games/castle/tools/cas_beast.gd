@@ -3,7 +3,7 @@ extends Node3D
 ## The creatures of the castle that are not people, put together from balls and cones on joints, for the bake only.
 ## They look along -Z with the feet (or the lowest point) at 0; 1.8 m is `px` high.
 
-const CLIPS: Dictionary = {"walk": {"loop": 8}, "warn": {"startup": [0.2, 0.6, 1.0]}, "attack": {"active": [0.0, 0.5, 1.0], "recovery": [0.5]}, "hit": {"stun": [0.5]}, "ko": {"stun": [0.0, 0.5, 1.0]}}
+const CLIPS: Dictionary = {"walk": {"loop": 8}, "warn": {"startup": [0.2, 0.6, 1.0]}, "attack": {"active": [0.0, 0.6], "recovery": [0.5]}, "hit": {"stun": [0.5]}, "ko": {"stun": [0.0, 0.5, 1.0]}}
 const ALL: Dictionary = {
 	"flitter": {"px": 42, "turn": 40.0}, "hound": {"px": 42, "turn": 18.0}, "wickling": {"px": 44, "turn": 30.0}, "crawler": {"px": 40, "turn": 20.0}, "biter": {"px": 40, "turn": 35.0}, "sitter": {"px": 40, "turn": 28.0}, "tallow": {"px": 56, "turn": 30.0}}
 
@@ -22,9 +22,7 @@ static func build(which: String) -> CasBeast:
 func snap(clip: String, phase: String, t: float) -> void:
 	var s := t * TAU if clip == "walk" else 0.6
 	var w := t if clip == "warn" else 0.0
-	var a := (1.0 if phase == "active" else 0.5) if clip == "attack" else 0.0
-	if clip == "attack" and phase == "active":
-		a = 0.6 + 0.4 * sin(t * PI)
+	var a := (1.0 - 0.35 * t if phase == "active" else 0.35) if clip == "attack" else 0.0     # farthest out at the first step: that is the hit
 	var hurt := 1.0 if clip == "hit" else 0.0
 	call("_pose_" + id, s, w, a, hurt, t if clip == "ko" else 0.0, clip)
 

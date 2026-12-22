@@ -4,10 +4,12 @@ extends RefCounted
 ## Needs a screen (xvfb-run is enough), so it is run by tools/bake.gd when the game is built, never while playing.
 ##   var made: Dictionary = await SprBake.sheet(tree, body, body.snap, {"height_px": 64, "clips": {"idle": {"loop": 4}, "jab_l": {"startup": 2, "active": 1, "recovery": 2}}})
 ##   SprBake.save(made, "res://games/x/art/hero")
+## In a move the pictures are: startup = the wind-up and the way to the blow, active = the contact first, then the way through, recovery = the way back.
 ## The body stands with its feet at 0, 0, 0 and looks along -Z, sizes in metres.
 
 const DEFAULTS: Dictionary = {
-	"clips": {},                    # clip -> phase -> number of frames, or a list of places 0..1 in the phase
+	"clips": {},                    # clip -> phase -> number of frames, or a list of places 0..1 in the phase. A number asks the body
+	                                # for the places of its poses, key_places(clip, phase, n), if it has that; else see places()
 	"height_px": 64,                # a body of body_m metres is this high
 	"body_m": 1.8,
 	"palette": "own",               # "own" makes one for this body; else a name of SprPalette or a list of 16 colours
@@ -78,7 +80,9 @@ static func shoot(tree: SceneTree, body: Node3D, pose: Callable, j: Dictionary) 
 		camera.position = camera.basis.z * away + camera.basis.y * (size.y * 0.5 - below) / px_m
 		for clip: String in j.clips:
 			for phase: String in j.clips[clip]:
-				for t: float in places(phase, j.clips[clip][phase]):
+				var spec: Variant = j.clips[clip][phase]
+				var by_body := body.has_method("key_places") and not spec is Array
+				for t: float in (body.call("key_places", clip, phase, int(spec)) as PackedFloat32Array if by_body else places(phase, spec)):
 					pose.call(clip, phase, t)
 					for i in 2:
 						await tree.process_frame     # the skin of a posed body follows one step later
@@ -96,14 +100,18 @@ static func shoot(tree: SceneTree, body: Node3D, pose: Callable, j: Dictionary) 
 	return out
 
 
-## Where in a phase the frames are taken. A loop never shows its end, which is its start; a move shows both ends.
+## Where in a phase the frames are taken when the body does not know better. A loop never shows its end, which is its start.
+## A startup never shows its end either: that is the blow, and it comes too early if it is seen here. The active part begins with it.
 static func places(phase: String, spec: Variant) -> PackedFloat32Array:
 	if spec is Array:
 		return PackedFloat32Array(spec)
 	var n := int(spec)
 	var out := PackedFloat32Array()
 	for i in n:
-		out.append(float(i) / n if phase == "loop" else 0.5 if n == 1 else float(i) / (n - 1))
+		match phase:
+			"loop", "active": out.append(float(i) / n)
+			"startup", "recovery": out.append((i + 0.5) / n)
+			_: out.append(0.5 if n == 1 else float(i) / (n - 1))
 	return out
 
 
@@ -143,7 +151,7 @@ static func finish(raws: Array[SprInk.Raw], plan: SprInk.Plan, j: Dictionary) ->
 	return {"image": packed.image, "paints": plan.paints.size(), "json": described}
 
 
-## clip -> phase -> the place 0..1 of each frame, only for phases whose frames do not lie evenly.
+## clip -> phase -> the place 0..1 of each frame, only for phases whose frames do not lie where t * n finds them.
 static func times(raws: Array[SprInk.Raw]) -> Dictionary:
 	var all := {}
 	for raw in raws:

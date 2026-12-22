@@ -56,6 +56,10 @@ static func build(id: String, clips: Dictionary) -> CasBody:
 	return b
 
 
+func key_places(clip: String, phase: String, n: int) -> PackedFloat32Array:
+	return rig.key_places(names[clip][0], phase, n)
+
+
 func snap(clip: String, phase: String, t: float) -> void:
 	var spec: Array = names[clip]
 	var things: String = "%s %s" % [spec[1], spec[2] if spec.size() > 2 else ""]
