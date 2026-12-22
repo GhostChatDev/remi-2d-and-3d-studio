@@ -29,6 +29,7 @@ static func setup() -> void:
 			ev_key.physical_keycode = key
 			InputMap.action_add_event(action, ev_key)
 		var ev_axis := InputEventJoypadMotion.new()
+		ev_axis.device = -1  # all controllers, like the Input Map editor
 		ev_axis.axis = spec[1]
 		ev_axis.axis_value = spec[2]
 		InputMap.action_add_event(action, ev_axis)

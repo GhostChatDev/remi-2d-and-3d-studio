@@ -14,7 +14,7 @@ Everything here was built and measured in the proof game `proof/relay-yard/` (Go
 |---|---|---|
 | Player capsule | 1.8 m high, 0.3 m radius | Adult height; walls stop its centre 0.3 m from the face (measured) |
 | Run speed | 5.0 m/s | Measured: 5.000 m in 1 s at full speed |
-| Reach full speed / stop | 0.1 s / 0.1 s | Snappy, as 04's run numbers ask |
+| Reach full speed / stop | 0.1 s / 0.1 s | Measured: 6 frames (0.100 s) from rest to 5 m/s, 6 frames to a stop |
 | Gravity | 9.8 m/s² | Real gravity; jump numbers come in 21 |
 | Yard | 12 x 12 m | Crossed in about 2.4 s at 5 m/s |
 | Ramp | 15 degrees, 2 m wide, 4 m long | In the room; climbing it is not tested yet (21) |
@@ -37,7 +37,8 @@ var target := dir * RUN_SPEED
 ```
 
 - **Diagonals:** `Input.get_vector()` already clamps the stick to length 1. When you add a second source (touch), clamp the sum again with `limit_length(1.0)`. Measured: a diagonal covered 5.000 m in 1 s, the same as straight (ratio 1.0000).
-- **Turns:** keep yaw and pitch as two numbers in radians (`wrapf` the yaw, `clampf` the pitch) and set `rotation = Vector3(pitch, yaw, 0.0)`. Never add rotations frame by frame.
+- **Turns:** the proof game keeps yaw and pitch as two numbers in radians (`wrapf` the yaw, `clampf` the pitch to -60..30 degrees) and sets `rotation = Vector3(pitch, yaw, 0.0)`. Measured: a 100 px mouse move turned the yaw by exactly -0.300 rad. We did not compare this with other ways of turning.
+- **Controllers:** made in code, a joypad event uses device 0 unless you set `device = -1` (all controllers, as the Input Map editor does). Measured: without it, a second controller (device 1) moved the player 0.000 m; with it, 2.500 m in 0.5 s.
 
 ## 3. Scenes
 

@@ -82,8 +82,9 @@ func _key(code: Key, down: bool) -> void:
 	Input.parse_input_event(ev)
 
 
-func _axis(axis: JoyAxis, value: float) -> void:
+func _axis(axis: JoyAxis, value: float, device: int = 0) -> void:
 	var ev := InputEventJoypadMotion.new()
+	ev.device = device
 	ev.axis = axis
 	ev.axis_value = value
 	Input.parse_input_event(ev)
@@ -96,6 +97,9 @@ func _test_real_input() -> void:
 	var by_pad := await _move_with(func() -> void: _axis(JOY_AXIS_LEFT_X, 1.0), func() -> void: _axis(JOY_AXIS_LEFT_X, 0.0))
 	print("NUMBER: left stick right for 0.5 s moved (%.3f, %.3f) m" % [by_pad.x, by_pad.y])
 	_check(by_pad.x > 1.5 and absf(by_pad.y) < 0.01, "the controller stick moves the player right (+X)")
+	var by_pad2 := await _move_with(func() -> void: _axis(JOY_AXIS_LEFT_X, 1.0, 1), func() -> void: _axis(JOY_AXIS_LEFT_X, 0.0, 1))
+	print("NUMBER: second controller (device 1) stick right for 0.5 s moved (%.3f, %.3f) m" % [by_pad2.x, by_pad2.y])
+	_check(by_pad2.x > 1.5, "a second controller (device 1) also moves the player")
 	var touch: TouchControls = yard.get_node("TouchControls")
 	var size := touch.get_viewport().get_visible_rect().size
 	var start := Vector2(size.x * 0.25, size.y * 0.5)
@@ -165,7 +169,25 @@ func _distance_in_1s(start: Vector3, stick: Vector2) -> float:
 	return a.distance_to(b)
 
 
+## Frames until the flat speed reaches (or drops to) a target, at most 60.
+func _frames_until(stick: Vector2, done: Callable) -> int:
+	yard.player.input_override = stick
+	for i in range(1, 61):
+		await physics_frame
+		if done.call():
+			return i
+	return 99
+
+
 func _test_speed() -> void:
+	_place(Vector3(0.0, 0.0, 5.5))
+	await _frames(3)
+	var up := await _frames_until(Vector2(0.0, -1.0), func() -> bool: return yard.player.flat_speed() >= YardPlayer.RUN_SPEED - 0.001)
+	print("NUMBER: rest to full speed = %d frames = %.3f s" % [up, up / 60.0])
+	_check(up / 60.0 <= YardPlayer.ACCEL_TIME + 0.001, "full speed in %.3f s (ACCEL_TIME %.2f s)" % [up / 60.0, YardPlayer.ACCEL_TIME])
+	var down := await _frames_until(Vector2.ZERO, func() -> bool: return yard.player.flat_speed() <= 0.001)
+	print("NUMBER: full speed to stop = %d frames = %.3f s" % [down, down / 60.0])
+	_check(down / 60.0 <= YardPlayer.STOP_TIME + 0.001, "stops in %.3f s (STOP_TIME %.2f s)" % [down / 60.0, YardPlayer.STOP_TIME])
 	var straight := await _distance_in_1s(Vector3(0.0, 0.0, 5.5), Vector2(0.0, -1.0))
 	print("NUMBER: straight distance in 1 s = %.3f m" % straight)
 	_check(absf(straight - 5.0) <= 0.25, "5 m in 1 s at full speed, within 5%% (got %.3f m)" % straight)
