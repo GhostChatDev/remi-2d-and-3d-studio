@@ -14,6 +14,10 @@ func run() -> void:
 		check(g.get("kind", "") != "" and g.get("players", "") != "" and g.get("tip", "") != "" and keys.size() >= 4 and keys.all(func(k: Array) -> bool: return k.size() == 3 and not "" in k), "%s: kind, players, a tip and keys for both hands" % g.folder)
 		check(ResourceLoader.exists("res://front/%s.jpg" % g.folder), "%s has a picture" % g.folder)
 
+	check(Launcher.game_in("?x=1&game=blade") == "blade" and Launcher.game_in("?game=feel%5Froom") == "feel_room" and Launcher.game_in("") == "" and Launcher.game_in("?nogame=blade") == "", "a link can name a game")
+	for at: String in ["res://launcher.gd", "res://kit/touch/tch_pad.gd"]:
+		check(not "JavaScriptBridge.eval(" in FileAccess.get_file_as_string(at), "%s also runs on a page that forbids eval" % at.get_file())
+
 	var f := await _open()
 	check(f.at == 0 and f.cards[0].has_focus() and not f.cards.any(func(c: FrontCard) -> bool: return c.last), "nothing played yet: the first game is chosen")
 	await key(KEY_RIGHT)

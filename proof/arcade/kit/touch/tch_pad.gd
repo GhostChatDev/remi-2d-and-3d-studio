@@ -47,7 +47,8 @@ static func begin(p_layouts: Dictionary) -> void:
 ## Is a finger the main pointer here? Known before the first touch.
 static func on_a_phone() -> bool:
 	if OS.has_feature("web"):
-		return str(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches ? 'finger' : ''", true)) == "finger"
+		# no JavaScriptBridge.eval: a page with a strict policy forbids it
+		return bool(JavaScriptBridge.get_interface("window").matchMedia("(pointer: coarse)").matches)
 	return OS.has_feature("mobile")
 
 

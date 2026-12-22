@@ -91,7 +91,15 @@ static func _named() -> String:
 		if word.begins_with("--game="):
 			return word.get_slice("=", 1)
 	if OS.has_feature("web"):
-		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('game') || ''", true))
+		return game_in(str(JavaScriptBridge.get_interface("window").location.search))
+	return ""
+
+
+## The game in the last part of a web address, such as "?game=blade&x=1".
+static func game_in(search: String) -> String:
+	for word in search.trim_prefix("?").split("&"):
+		if word.begins_with("game="):
+			return word.get_slice("=", 1).uri_decode()
 	return ""
 
 
