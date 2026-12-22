@@ -53,7 +53,7 @@ func _ready() -> void:
 	add_child(view)
 	view.world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	hud = Node2D.new()
-	pass
+	hud.draw.connect(func() -> void: BlaScreens.draw(self, hud))
 	view.hud.add_child(hud)
 	to_title()
 
@@ -165,6 +165,24 @@ func _bind() -> void:
 		rank.was_hurt(damage)
 		SndBox.play("hurt", h.position)
 		SndBox.duck(-7.0, 0.3))
+
+
+func start_trial(i: int) -> void:
+	empty_world()
+	rank = BlaRank.new()
+	var t := BlaTrial.make(i)
+	stage = t.stage
+	_bind()
+	trial = t
+	t.begin()
+	stage.fell.connect(func() -> void: curtain(start_trial.bind(t.i)))
+	stage.hero.was_hurt.connect(func(_d: int) -> void:
+		if t.data.get("clean", false) or t.data.task == "cuts":
+			say("NOT A SCRATCH ALLOWED")
+			later(24, func() -> void: curtain(start_trial.bind(t.i))))
+	SndBox.music("fight_1")
+	go(Mode.PLAY)
+	pick = i
 
 
 ## A talk that is heard once in a journey; in later tries it is skipped.
@@ -285,6 +303,7 @@ func _physics_process(_delta: float) -> void:
 			if steps > 8 and (BlaKeys.ok() or Input.is_action_just_pressed("bla_pause")):
 				_back()
 		Mode.MAP: _map()
+		Mode.TRIALS: _trials()
 		Mode.CARD:
 			if steps > 40 and BlaKeys.ok():
 				_show_result()
@@ -400,6 +419,19 @@ func _map() -> void:
 			say("THREE KEYS OPEN THE TOWER")
 
 
+func _trials() -> void:
+	var n := BlaTrials.ALL.size()
+	var by := BlaKeys.way("act_up", "act_down") + BlaKeys.way("act_left", "act_right") * 5
+	if by != 0:
+		pick = posmod(pick + by, n)
+		SndBox.play("menu")
+	if Input.is_action_just_pressed("bla_pause"):
+		curtain(to_title)
+	elif steps > 8 and BlaKeys.ok():
+		SndBox.play("select")
+		curtain(start_trial.bind(pick))
+
+
 func _over() -> void:
 	_move_row(2)
 	if steps > 40 and BlaKeys.ok():
@@ -435,3 +467,14 @@ func _play() -> void:
 		elif steps > 20 or boss_shown > 0.0:
 			boss_shown = minf(boss_shown + 0.016, 1.0)
 		boss_meter.step(float(maxi(b.hp, 0)) / int(b.data.hp))
+	if trial != null and _wait == 0 and trial.step():
+		var best: float = save.data.trials.get(trial.data.id, INF)
+		news = trial.seconds() < best
+		if news:
+			save.data.trials[trial.data.id] = snappedf(trial.seconds(), 0.01)
+			save.write()
+		SndBox.play("level_up")
+		say("GOLD!" if trial.gold() else "DONE!")
+		later(90, func() -> void: curtain(start_trial.bind(trial.i + 1) if trial.i + 1 < BlaTrials.ALL.size() else func() -> void:
+			empty_world()
+			go(Mode.TRIALS)))
