@@ -70,7 +70,7 @@ The moment of the hit is the game. In this order:
 | of a fighter | 8 % | 3.6-7.6 % |
 | of a face | 25 % | 0-14 % |
 
-**Two bodies need room.** The rules know circles on the floor. Bent backs, heads and knees are bigger, so bodies stood inside each other. Now the picture holds them apart where trunks or heads would meet, by up to 0.46 m, and gives it back slowly. The rules don't notice. At the wall only the front one moves. A blow thrown too near bends the arm; it doesn't come out at the back. *Measured* in 254 blows: heads and trunks at most 0.13 m in each other. (`arn_room.gd`)
+**Two bodies need room.** The rules know circles on the floor. Bent backs, heads and knees are bigger, so bodies stood inside each other. Now the picture holds them apart where trunks or heads would meet, by up to 0.46 m, and gives it back slowly. The rules don't notice. At the wall only the front one moves. A blow thrown too near bends the arm; it doesn't come out at the back. *Measured* in 254 blows, from the step of contact on: heads and trunks at most 0.02 m in each other. (`arn_room.gd`)
 
 Everything that sparkles is two draw calls (`MultiMesh`), at most 420 pieces.
 
