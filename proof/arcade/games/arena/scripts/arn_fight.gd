@@ -15,6 +15,7 @@ const KO_CRAWL: int = 46              ## real steps of slow motion after a round
 
 var sim: FightSim
 var stage: ArnStage
+var room := ArnRoom.new()
 var actors: Array[ArnActor] = []
 var fx: ArnFx
 var camera: ArnCamera
@@ -90,6 +91,7 @@ func _begin_round() -> void:
 	for i in 2:
 		actors[i].reset(sim.fighters[i])
 		ghost[i] = sim.fighters[i].hp
+	room.gap = 0.0
 	camera.reset(sim)
 	fx.clear()
 	pace = 1.0
@@ -199,7 +201,7 @@ func _one(in_a: int, in_b: int) -> void:
 ## What runs on the clock of the screen: sparks, stage, camera, light.
 func _go_on(amount: float) -> void:
 	var held_still: bool = sim.fighters[0].pause > 0 and sim.fighters[1].pause > 0
-	fx.step(amount * (ArnFx.PAUSE_PACE if held_still else 1.0))
+	fx.step(amount * (ArnFx.PAUSE_PACE if held_still else 1.0), maxf(amount, 0.4))
 	stage.step(amount * (0.15 if sim.flash > 0 else 1.0) / 60.0)
 	_dim = move_toward(_dim, 1.0 if sim.flash > 0 else 0.0, 0.14 if sim.flash > 0 else 0.07)
 	stage.set_dim(_dim)
@@ -230,6 +232,8 @@ func display() -> void:
 					fx.puff(foot, 2, 0.008)
 		a.visible = not _in_the_way(i)
 		a.show_aura(camera, stage.clock, 1.0 if sim.flash > 0 and _super_of() == i else -1.0, a.color if sim.flash > 0 else Color("#ffa53a"))
+	room.hold(sim, actors, pace)
+	camera.apart = room.gap
 	stage.look_from(camera)
 	fx.show_from(camera.global_basis)
 	if show_boxes:
@@ -296,8 +300,8 @@ func _event(e: Dictionary) -> void:
 			var m: FightMove = a.data.get_move(e.move)
 			var counter: bool = e.id == "counter"
 			var spot: Vector3 = _spot(who, m, at)
-			fx.hit(spot, way, level, actors[who].color, counter, a.glow > 0)
-			actors[1 - who].strike(Color("#ffc9b0") if not counter else Color("#ff5a78"), 0.12 + 0.055 * level + (0.08 if counter else 0.0))
+			fx.hit(spot, _blow_way(who, m), level, actors[who].color, counter, a.glow > 0)
+			actors[1 - who].strike(Color("#ffc9b0") if not counter else Color("#ff5a78"), 0.06 + 0.025 * level + (0.03 if counter else 0.0))
 			camera.bump(mini(4, level + (1 if counter and level < 3 else 0)))
 			_sound(["hit_light", "hit_light", "hit_mid", "hit_heavy", "blast"][level], spot)
 			if counter:
@@ -312,8 +316,8 @@ func _event(e: Dictionary) -> void:
 			if m.kind == FightMove.Kind.SNUFF:
 				fx.gather(spot, Color("#ffb648"), 14, 0.9)
 		"block":
-			fx.block(_spot(who, a.data.get_move(e.move), at) - way * 0.12, way, level, a.glow > 0)
-			actors[1 - who].strike(Color("#a8dcff"), 0.16)
+			fx.block(_guard_spot(who, a.data.get_move(e.move), at, way), way, level, a.glow > 0)
+			actors[1 - who].strike(Color("#a8dcff"), 0.08)
 			camera.bump(1 if level < 3 else 2)
 			_sound("block", at)
 		"armor":
@@ -326,12 +330,8 @@ func _event(e: Dictionary) -> void:
 			_sound("whoosh", at)
 		"launch":
 			camera.bump(3, true)
-			fx.ring_on_floor(at, 1.5, Color(stage.dust, 0.8))
+			fx.ring_on_floor(at, 1.1, Color(stage.dust, 0.5))
 			fx.puff(at, 9, 0.045)
-			for i in 7:
-				var s := fx.put(ArnFx.SPARK, at + Vector3(sin(i * 2.4) * 0.3, 0.3 + 0.1 * i, cos(i * 2.4) * 0.3), Vector3(0, 0.12, 0), 14.0, 0.012, 0.004, Color(actors[who].color, 0.8))
-				s.how = ArnFx.ALONG
-				s.long = 16.0
 		"wall":
 			var out: Vector3 = _wall_normal(at)
 			stage.crack(at + Vector3(0, stage.crack_height, 0), minf(2.1, stage.crack_height * 3.2))
@@ -390,6 +390,19 @@ func _event(e: Dictionary) -> void:
 			most_hits[1 - who] = maxi(most_hits[1 - who], 0)
 
 
+## Which way a blow goes through the other one: forward, up and to the side that the limb swings to, by clip.
+const SWINGS: Dictionary = {"uppercut": [0.35, 1.0, 0.0], "crouch_upper": [0.35, 1.0, 0.0], "front_kick": [1.0, 0.45, 0.0], "knee": [0.8, 0.7, 0.0], "overhead": [0.6, -0.8, 0.0], "axe_kick": [0.5, -0.9, 0.0],
+	"hook": [0.7, 0.0, 0.7], "mid_kick": [0.7, 0.2, -0.7], "high_kick": [0.7, 0.25, -0.7], "spin_kick": [0.7, 0.1, 0.7], "backfist": [0.7, 0.0, -0.7], "low_kick": [0.7, -0.1, -0.7], "sweep": [0.5, 0.2, -0.8]}
+
+
+func _blow_way(who: int, m: FightMove) -> Vector3:
+	var way: Vector3 = _facing(who)
+	var s: Array = SWINGS.get(m.clip, [1.0, 0.0, 0.0])
+	if m.level == FightMove.Level.THROW:
+		s = [0.3, 1.0, 0.0]
+	return (way * s[0] + Vector3.UP * s[1] + way.cross(Vector3.UP) * s[2] * (-1.0 if actors[who].body.mirrored else 1.0)).normalized()
+
+
 ## Where the hand or foot really is: sparks belong there, not in the middle of a box.
 func _spot(who: int, m: FightMove, fallback: Vector3) -> Vector3:
 	if m == null:
@@ -411,10 +424,17 @@ func _spot(who: int, m: FightMove, fallback: Vector3) -> Vector3:
 	var other: Vector3 = _place(1 - who)
 	var way: Vector3 = _facing(who)
 	var flat := Vector3(at.x - other.x, 0, at.z - other.z)
-	var before: float = clampf(-flat.dot(way), 0.20, 0.42)       # always on the near side of the body that is hit
+	var before: float = clampf(-flat.dot(way), 0.12, 0.32)       # always on the near side of the body that is hit
 	var beside: float = clampf(flat.dot(way.cross(Vector3.UP)), -0.18, 0.18)
+	at.y = clampf(at.y, 0.12, maxf(0.3, actors[1 - who].body.joint("head").y - 0.06))   # an uppercut ends above the head but lands on the jaw
 	at = Vector3(other.x, at.y, other.z) - way * before + way.cross(Vector3.UP) * beside
 	return at + camera.global_basis.z * 0.22
+
+
+## A guarded blow lands on the arms, or on the shin when it is low.
+func _guard_spot(who: int, m: FightMove, at: Vector3, way: Vector3) -> Vector3:
+	var chest: Vector3 = actors[1 - who].body.joint("chest")
+	return Vector3(chest.x, clampf(_spot(who, m, at).y, 0.2, chest.y + 0.06), chest.z) - way * 0.27 + camera.global_basis.z * 0.18
 
 
 static func _wall_normal(at: Vector3) -> Vector3:

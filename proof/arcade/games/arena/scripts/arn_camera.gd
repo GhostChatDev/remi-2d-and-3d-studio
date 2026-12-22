@@ -10,7 +10,7 @@ const NEAREST: float = 3.55           ## metres from the middle of the fight
 const FARTHEST: float = 8.2
 const ROOM: float = 1.75              ## metres kept free beside both bodies, together
 const WIN_NEAR: float = 2.0           ## metres to the winner, also while it moves to its place
-const LAST_EDGE: float = 0.30         ## metres kept free around everybody in the shot of the last blow
+const LAST_EDGE: float = 0.38         ## metres kept free around everybody in the shot of the last blow
 const TURN: float = 0.085             ## part of the missing angle made good in each step
 const BACK_OFF: float = 0.16          ## it makes room fast ...
 const COME_IN: float = 0.045          ## ... and comes nearer slowly
@@ -24,6 +24,7 @@ var high: float = 1.0                 ## where it looks
 var push: float = 0.0                 ## 0..1 nearer after a blow
 var trauma: float = 0.0
 var clock: float = 0.0
+var apart: float = 0.0                ## metres the picture holds the two bodies farther apart than the rules
 var raised: float = 0.0               ## how high a body is held in a throw, metres: the rules know nothing of that
 
 var points: Array[Vector3] = []       ## heads, hands and feet of both, as last shown: the last blow must keep them all inside
@@ -215,7 +216,7 @@ func _least(sim: FightSim) -> float:
 		var at := Vector3(b.x, b.y, b.z) / 1000.0 - Vector3(middle.x, 0, middle.z)
 		var top: float = 2.0 + maxf(at.y, raised * 0.65) - high
 		var lies: bool = b.state in [FightBody.State.LAUNCHED, FightBody.State.DOWN, FightBody.State.HELD]      # then it is as long as it is tall
-		out = maxf(out, at.dot(toward) + maxf((absf(at.dot(line)) + (1.4 if lies else 0.75)) / (half * _aspect()), maxf(top, high - at.y - 0.05) / half * 1.05))
+		out = maxf(out, at.dot(toward) + maxf((absf(at.dot(line)) + (1.4 if lies else 0.75) + apart) / (half * _aspect()), maxf(top, high - at.y - 0.05) / half * 1.05))
 	return minf(out, FARTHEST + 1.0)
 
 
