@@ -13,6 +13,7 @@ const ROOM_STEPS: int = 32         # steps to slide into the next room
 const TALL: int = 34               # px the hero may rise before the picture follows
 const RISE_SPEED: int = 4          # px a step it moves to the height of a new floor
 
+var size: Vector2i = SIZE
 var target: ActBody = null
 var rooms: Array[Rect2i] = []      # empty: `limits` alone
 var room: int = -1

@@ -45,7 +45,7 @@ Short for crowds, or a combo through five foes stands still. Long for duels, whe
 
 Fire, poison and other small ticks don't stop the world. With 5 foes in one blow the longest stop counts, they aren't added.
 
-**Shake:** each blow adds 0.28, 0.44, 0.60 or 0.76 by its weight; the picture moves by the square of it, 5 px at most, and it fades in under half a second. A `calm` switch makes it small (15).
+**Shake:** two things at once. The picture is **pushed along the blow** (1.4, 1.9, 2.6 or 3.0 px by the weight), swings back in 4 steps and a little over. Then it trembles in slow waves, never by chance in each step. At 180 lines a light blow moves 1 px or a little more, a finisher 2 to 4, nothing more than 4; 11 steps and it is over. A taller picture shakes by the same part of its height. A `calm` switch takes shake, push and flash away (15).
 
 ## 4. Foes that warn
 

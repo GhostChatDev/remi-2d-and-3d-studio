@@ -14,6 +14,7 @@ const SHOT: Array[int] = [0, 0, 1, 3, 5]           # shots come by the dozen
 const GUARDED: int = 3                             # steps at most when the blow is guarded
 const PARRIED: int = 8
 const SHAKE: Array[float] = [0.0, 0.28, 0.44, 0.60, 0.76]   # trauma for ActJuice
+const KICK: Array[float] = [0.0, 1.4, 1.9, 2.6, 3.0]        # px the picture is pushed along the blow, at 180 lines
 const KNOCK: Array[float] = [0.0, 1.0, 1.5, 2.6, 3.4]       # px a step away, when the move names none
 const STUN: Array[int] = [0, 12, 14, 18, 22]                # steps helpless, when the move names none
 const SOUND: Array[String] = ["", "hit_light", "hit_mid", "hit_heavy", "hit_heavy"]   # names of SndFx

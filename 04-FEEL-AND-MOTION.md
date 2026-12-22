@@ -151,7 +151,8 @@ Every attack has three parts. They are the same every time, counted in frames.
 
 **Screen shake (trauma method):**
 - Keep one `trauma` value from 0 to 1. Events add to it (see the table above), capped at 1.
-- Each frame: `shake = trauma * trauma` (squared: small hits barely shake, big ones really shake).
+- Each frame: `shake = trauma * trauma` (squared: small hits barely shake, big ones really shake). At 180 lines squared alone rounds a light hit to nothing: use `trauma * (0.4 + 0.6 * trauma)`.
+- Push the picture along the blow first, let it swing back in 4 frames, and let the noise come in behind it (tested: `ActJuice`, 36 §3).
 - Offset = `max_offset * shake * noise(time)` on x and y, and rotation `max_angle * shake * noise`. Use smooth noise (`FastNoiseLite`), never pure random every frame (jittery).
 - Max offset: about 1.5-2% of screen height (16-20 px at 1080p, 3-4 px at 180p pixel art). Max angle 1-3 degrees (0 for pixel art: rotation breaks pixels).
 - Decay: trauma goes down by 1.5-3 per second (a big shake is gone in about 0.3-0.6 s).

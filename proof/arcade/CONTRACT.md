@@ -56,7 +56,7 @@ ActStep                   whole-step freeze for everyone: ActStep.freeze(steps),
 ActHero (CharacterBody2D) movement from an ActFeel resource: run, variable jump, coyote, buffer, corner help, dash, dash jump, air dash, wall slide, wall kick, double jump, ledge, ladder; each can be switched off. States with a cancel table. signals for sound
 ActWeight                 how heavy a blow is: "light", "mid", "heavy", "finisher". The one table for freeze (crowd, duel, shot), shake, knock, stun, spark and sound
 ActAttack / ActBox        attacks as data (startup, active, recovery, box, weight, damage, launch, cancel; damage only takes health); hit boxes and hurt boxes; one hit per attack and target; steps without being hurt again
-ActJuice                  shake with trauma, white flash, sparks, damage numbers, camera kick; a setting for less motion
+ActJuice                  a push of the picture along the blow and a smooth shake, white flash, sparks, damage numbers; `calm`: a setting for less motion
 ActShots                  pool of bullets with a limit on the screen, patterns (aimed, fan, ring, arc)
 ActFoe                    foe as warn -> attack -> recover from data; never attacks from outside the picture
 ActBoss                   phases by health, pattern lists by data, warn before each attack

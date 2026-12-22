@@ -4,7 +4,10 @@ extends Node2D
 ## Put one into the world. Everything can be called from anywhere (ActJuice.hit(...)); without one, nothing happens.
 ## ActJuice.calm = true (a setting for the player): no shake, no kick, no flash over the picture, fewer sparks.
 
-const SHAKE_MAX: float = 5.0         # px at full trauma
+const SHAKE_MAX: float = 4.0         # px at most on a picture of 180 lines; on a taller one the same part of its height
+const LINES: float = 180.0
+const SPRING: float = 0.25           # how hard the pushed picture is pulled back, how much of its speed it keeps:
+const KEEP: float = 0.7              # it comes back in 4 steps and swings a little over
 const FADE: float = 0.05             # trauma lost in a step
 const SPARKS_MAX: int = 160
 const NUMBER_STEPS: int = 36
@@ -13,14 +16,17 @@ static var calm: bool = false
 static var current: ActJuice = null
 
 var trauma: float = 0.0              # 0..1, the shake is its square
-var kick: Vector2 = Vector2.ZERO     # px, falls back quickly
-var offset: Vector2i = Vector2i.ZERO # what the camera adds, whole px
+var kick: Vector2 = Vector2.ZERO     # px at 180 lines, swings back quickly
+var shift: Vector2 = Vector2.ZERO    # what the camera adds, exact
+var offset: Vector2i = Vector2i.ZERO # the same in whole px
 var numbers: bool = true             # damage numbers on or off
 var veil: float = 0.0                # flash over the picture, 0..1
 var veil_colour: Color = Color.WHITE
 var sparks: Array[Dictionary] = []   # {at, v, left, all, colour, size, fall}
 var texts: Array[Dictionary] = []    # {at, left, text, colour}
 var _dice := RandomNumberGenerator.new()
+var _back: Vector2 = Vector2.ZERO    # speed of the kick
+var _clock: int = _dice.randi_range(0, 9999)
 
 
 func _init() -> void:
@@ -42,7 +48,7 @@ static func hit(at: Vector2, weight: int, dir: Vector2 = Vector2.RIGHT, damage: 
 	if current == null:
 		return
 	shake(ActWeight.SHAKE[weight])
-	push(dir.normalized() * weight)
+	push(dir.normalized() * ActWeight.KICK[weight])
 	current._spray(at, 3 + 3 * weight, colour, dir, 1.0 + 0.6 * weight)
 	current.sparks.append({"at": at, "v": Vector2.ZERO, "left": 5, "all": 5, "colour": Color.WHITE, "size": 3 + 2 * weight, "fall": 0.0})
 	if damage > 0 and current.numbers:
@@ -56,7 +62,7 @@ static func shake(amount: float) -> void:
 
 static func push(by: Vector2) -> void:
 	if current != null and not calm:
-		current.kick = (current.kick + by).limit_length(6.0)
+		current.kick = (current.kick + by).limit_length(SHAKE_MAX)
 
 
 static func flash(strength: float, colour: Color = Color.WHITE) -> void:
@@ -91,13 +97,38 @@ func _spray(at: Vector2, count: int, colour: Color, dir: Vector2, speed: float, 
 		sparks.append({"at": at, "v": Vector2.from_angle(angle) * speed * _dice.randf_range(0.4, 1.3), "left": steps, "all": steps, "colour": colour, "size": _dice.randi_range(1, 2), "fall": fall})
 
 
-func _physics_process(_delta: float) -> void:
-	# The shake goes on while everyone is frozen: that is what sells the freeze.
+## How many px of this picture are one px of a picture of 180 lines.
+static func unit() -> float:
+	return ActWorld.camera.size.y / LINES if is_instance_valid(ActWorld.camera) else 1.0
+
+
+## A slow, smooth to and fro between -1 and 1. Chance in every step would only rattle.
+func _wave(of: int) -> float:
+	return 0.6 * sin(_clock * 0.61 + of * 2.4) + 0.4 * sin(_clock * 1.07 + of * 4.1)
+
+
+## The shake goes on while everyone is frozen: that is what sells the freeze. Shown first, then faded, so the first step is the strongest.
+## Trauma counts partly straight and partly squared: squared alone, light blows are less than half a pixel and nobody sees them.
+func _tremble() -> void:
+	if calm:
+		trauma = 0.0
+		kick = Vector2.ZERO
+		_back = Vector2.ZERO
+	_clock += 1
+	var power := SHAKE_MAX * trauma * (0.4 + 0.6 * trauma) * (1.0 - minf(kick.length() / SHAKE_MAX, 1.0))   # first the push, then the tremble
+	shift = (kick + Vector2(_wave(0), _wave(1)) * power).limit_length(SHAKE_MAX) * unit()
+	offset = Vector2i(shift.round())
 	trauma = maxf(trauma - FADE, 0.0)
-	kick = kick.move_toward(Vector2.ZERO, 0.8)
+	_back = (_back - kick * SPRING) * KEEP
+	kick += _back
+	if kick.length_squared() + _back.length_squared() < 0.01:
+		kick = Vector2.ZERO
+		_back = Vector2.ZERO
+
+
+func _physics_process(_delta: float) -> void:
+	_tremble()
 	veil = 0.0 if calm else maxf(veil - 0.06, 0.0)
-	var power := trauma * trauma * SHAKE_MAX
-	offset = Vector2i.ZERO if calm else Vector2i((Vector2(_dice.randf_range(-power, power), _dice.randf_range(-power, power)) + kick).round())
 	if ActStep.running():
 		for s in sparks:
 			s.at += s.v

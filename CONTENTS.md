@@ -121,16 +121,16 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 03 part 4 | lines 520-587 | 897 tokens | Part 4. Prompt templates (all styles)
 03 part 5 | lines 588-595 | 167 tokens | Part 5. Quick checks after each art batch
 
-04 = 04-FEEL-AND-MOTION.md | whole file 4437 tokens | Game feel and motion
+04 = 04-FEEL-AND-MOTION.md | whole file 4495 tokens | Game feel and motion
 04 §1 | lines 18-54 | 478 tokens | 1. Movement (running)
 04 §2 | lines 55-95 | 607 tokens | 2. Jumping
 04 §3 | lines 96-140 | 750 tokens | 3. Combat
-04 §4 | lines 141-166 | 467 tokens | 4. Camera
-04 §5 | lines 167-187 | 294 tokens | 5. Juice
-04 §6 | lines 188-222 | 635 tokens | 6. The 12 animation principles, for sprites
-04 §7 | lines 223-235 | 373 tokens | 7. Input feel
-04 §8 | lines 236-252 | 238 tokens | 8. FEEL.json (the budget file)
-04 §9 | lines 253-271 | 310 tokens | 9. Tuning: from feelings to numbers
+04 §4 | lines 141-167 | 525 tokens | 4. Camera
+04 §5 | lines 168-188 | 294 tokens | 5. Juice
+04 §6 | lines 189-223 | 635 tokens | 6. The 12 animation principles, for sprites
+04 §7 | lines 224-236 | 373 tokens | 7. Input feel
+04 §8 | lines 237-253 | 238 tokens | 8. FEEL.json (the budget file)
+04 §9 | lines 254-272 | 310 tokens | 9. Tuning: from feelings to numbers
 
 05 = 05-SOUND.md | whole file 2892 tokens | Sound
 05 §1 | lines 9-25 | 377 tokens | 1. The sound list (SFX per category)
@@ -546,10 +546,10 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 35 - | lines 111-114 | 55 tokens | Not proven
 35 - | lines 115-126 | 198 tokens | Ready prompt (after step 6, never at the end)
 
-36 = 36-2D-ACTION-KIT.md | whole file 1467 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
+36 = 36-2D-ACTION-KIT.md | whole file 1531 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
 36 §1 | lines 7-25 | 299 tokens | 1. Four heroes to start from
 36 §2 | lines 26-33 | 165 tokens | 2. Blows
-36 §3 | lines 34-49 | 199 tokens | 3. The world stops
+36 §3 | lines 34-49 | 263 tokens | 3. The world stops
 36 §4 | lines 50-62 | 96 tokens | 4. Foes that warn
 36 §5 | lines 63-78 | 200 tokens | 5. Bosses as data
 36 §6 | lines 79-84 | 115 tokens | 6. Camera
