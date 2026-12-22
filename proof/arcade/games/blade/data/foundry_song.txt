@@ -1,0 +1,24 @@
+# The rolling foundry: E minor with a flat second, hammers on every beat, a riff that never rests.
+title Iron Does Not Sleep
+bpm 156
+echo 0.75 0.28
+
+A p1 @crunch v13 o3 l8 | {eb} {eb} r {eb} r {eb} {fa} {eb} | {eb} {eb} r {eb} r {ga} {f>c<} {eb} | {eb} {eb} r {eb} r {eb} {fa} {eb} | {gb} {gb} r {fa} r {fa} {eb} r |
+A p2 @lead v11 o5 l8 | r1 | r2 r4 e f | g4. f e4 d4 | e2. r4 |
+A w @slap o2 l8 | e e >e< e e e f e | e e >e< e g g f e | e e >e< e e e f e | g g >g< f f >f< e e |
+A n l8 | [h h o h]2 | [h h o h]2 | [h h o h]2 | h h o h [h16]8 |
+A d l8 | k k s k k k s k | k k s k k k s m | k k s k k k s k | k k s k s s [s16]4 |
+
+B p1 @lead v14 o5 l8 | b4. a g4 f4 | e4. f g4 e4 | a4. g f4 a4 | g+4. a b2 |
+B p2 @stab v11 o4 l8 | r {eg} r {eg} r {eg} r {eg} | r {eg} r {eg} r {eg} r {eg} | r {fa} r {fa} r {fa} r {fa} | r {eg+} r {eg+} r {eg+} {eg+} {eg+} |
+B w @slap o2 l8 | e e >e< e e e >e< e | e e >e< e d d c d | f f >f< f f f >f< f | e e >e< e g+ g+ b b |
+B n l8 | [h h o h]2 | [h h o h]2 | [h h o h]2 | [h h o h]2 |
+B d l8 | [k k s k]2 | [k k s k]2 | [k k s k]2 | k k s k s16 s16 s m t |
+
+C p1 @growl v13 o4 l4 | e2 f2 | g2 f4 e4 | c2 d2 | <b2> r2 |
+C p2 @harpsi v10 o4 l16 | [e g b g]4 | [f a >c< a]4 | [c e g e]4 | [<b> d+ f+ d+]4 |
+C w @bass o2 l8 | [e e]4 | [f f]4 | [c c]4 | [<b> <b>]4 |
+C n l8 | y4 [h]6 | [h]8 | [h]8 | [h16]16 |
+C d l8 | k4 c4 k4 c4 | k4 c4 k4 c4 | k4 c4 k4 c4 | k t m t s s [s16]4 |
+
+play A A B B C

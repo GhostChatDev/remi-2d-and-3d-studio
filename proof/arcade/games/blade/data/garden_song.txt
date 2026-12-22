@@ -1,0 +1,25 @@
+# The glass garden: F sharp minor, bells that answer each other, a light quick beat under them.
+title Every Window A Moon
+bpm 138
+echo 0.75 0.42
+voice bell pulse duty=0.5 duty1=0.12 decay=6 sustain=0.1 vib=0.08 vib_hz=6 vib_wait=0.1
+
+A p1 @bell v14 o5 l8 | f+ a >c+< a e a >c+< a | d f+ a f+ c+ f+ a f+ | <b> d f+ d <a> d f+ d | c+ e g+ e c+2 |
+A p2 @flute v11 o5 l4 | r1 | r2 r4 c+ | f+2 e4 d4 | c+2. r4 |
+A w @bass o2 l8 | f+ r f+ >c+< f+ r e e | d r d a d r c+ c+ | <b> r <b> f+ <b> r <a> <a> | c+ r c+ g+ c+ c+ e e |
+A n l8 | [r h r h]2 | [r h r h]2 | [r h r h]2 | [r h r h]2 |
+A d l8 | k4 r k s4 r4 | k4 r k s4 r k | k4 r k s4 r4 | k4 r k s4 m t |
+
+B p1 @flute v15 o5 l8 | a4. g+ f+4 >c+4< | b4. a g+4 e4 | f+4. g+ a4 b4 | >c+2. r4< |
+B p2 @bell v11 o4 l16 | [f+ a >c+< a]4 | [e g+ b g+]4 | [d f+ a f+]4 | [c+ f g+ f]4 |
+B w @bass o2 l8 | f+ f+ >f+< f+ f+ f+ >f+< f+ | e e >e< e e e >e< e | d d >d< d d d >d< d | c+ c+ >c+< c+ c+ c+ f g+ |
+B n l8 | y4 [h]6 | [h h o h]2 | [h h o h]2 | [h h o h]2 |
+B d l8 | [k r s k]2 | [k r s k]2 | [k r s k]2 | k k s k s s [s16]4 |
+
+C p1 @bell v14 o5 l8 | >c+4< a4 f+4 a4 | b4 g+4 e4 g+4 | a f+ d f+ a >d< a f+ | g+ f c+ f g+2 |
+C p2 @soft v10 o4 l2 | {f+a} {ac+} | {eg+} {g+b} | {df+} {f+a} | {c+f} {fg+} |
+C w @tuba o2 l4 | f+ >c+< f+ a | e b e g+ | d a d f+ | c+ g+ c+ f |
+C n l8 | r1 | r1 | [r h]4 | [h16]16 |
+C d l8 | k4 r4 r4 r4 | k4 r4 r4 r4 | k4 r4 k4 r4 | k r k r t t m m |
+
+play A B A C B
