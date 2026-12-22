@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 154,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 157,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -546,16 +546,17 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 35 - | lines 111-114 | 55 tokens | Not proven
 35 - | lines 115-126 | 198 tokens | Ready prompt (after step 6, never at the end)
 
-36 = 36-2D-ACTION-KIT.md | whole file 2142 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
-36 §1 | lines 7-39 | 550 tokens | 1. Four heroes to start from
-36 §2 | lines 40-47 | 165 tokens | 2. Blows
-36 §3 | lines 48-65 | 349 tokens | 3. The world stops
-36 §4 | lines 66-78 | 96 tokens | 4. Foes that warn
-36 §5 | lines 79-94 | 225 tokens | 5. Bosses as data
-36 §6 | lines 95-112 | 339 tokens | 6. Camera
-36 §7 | lines 113-116 | 64 tokens | 7. A level is text
-36 - | lines 117-120 | 87 tokens | Not proven
-36 - | lines 121-130 | 148 tokens | Ready prompt (steps 2 to 4)
+36 = 36-2D-ACTION-KIT.md | whole file 3515 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
+36 §1 | lines 7-45 | 930 tokens | 1. Four heroes to start from
+36 §2 | lines 46-53 | 165 tokens | 2. Blows
+36 §3 | lines 54-71 | 349 tokens | 3. The world stops
+36 §4 | lines 72-84 | 96 tokens | 4. Foes that warn
+36 §5 | lines 85-100 | 225 tokens | 5. Bosses as data
+36 §6 | lines 101-118 | 435 tokens | 6. Camera
+36 §7 | lines 119-122 | 64 tokens | 7. A level is text
+36 §9 | lines 123-173 | 897 tokens | 9. What he does: words to hear, clips to see
+36 - | lines 174-177 | 87 tokens | Not proven
+36 - | lines 178-187 | 148 tokens | Ready prompt (steps 2 to 4)
 
 37 = 37-RUN-AND-GUN-AND-BLADE-ACTION.md | whole file 1505 tokens | 37. Run-and-gun and blade action: weapons, too much animation, breaking bosses, ranks
 37 part A | lines 9-51 | 576 tokens | Part A. Run-and-gun
@@ -587,15 +588,18 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 39 - | lines 102-105 | 44 tokens | Not proven
 39 - | lines 106-115 | 149 tokens | Ready prompt (step 3)
 
-40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 2006 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
+40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 3609 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
 40 §1 | lines 7-12 | 93 tokens | 1. Why bake
 40 §2 | lines 13-32 | 252 tokens | 2. What the tool does, in order
 40 §3 | lines 33-48 | 716 tokens | 3. Frames come from the rules
 40 §4 | lines 49-56 | 166 tokens | 4. Palettes, tiles, backgrounds
 40 §5 | lines 57-79 | 275 tokens | 5. Sound by maths
 40 §6 | lines 80-95 | 174 tokens | 6. Tunes as text
-40 - | lines 96-99 | 53 tokens | Not proven
-40 - | lines 100-109 | 164 tokens | Ready prompt (steps 7 and 9)
+40 §7 | lines 96-115 | 775 tokens | 7. Drawn pixel heroes by data
+40 §8 | lines 116-140 | 432 tokens | 8. A blow in layers: one line for a hero
+40 §9 | lines 141-162 | 372 tokens | 9. Music that reacts
+40 - | lines 163-166 | 76 tokens | Not proven
+40 - | lines 167-176 | 164 tokens | Ready prompt (steps 7 and 9)
 
 41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 2100 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
 41 §1 | lines 5-20 | 186 tokens | 1. One runner for everything

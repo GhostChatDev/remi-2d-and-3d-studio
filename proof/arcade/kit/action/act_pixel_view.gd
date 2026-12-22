@@ -32,6 +32,7 @@ func _init(picture: Vector2i = SIZE, is_smooth: bool = picture.y >= SMOOTH_LINES
 	small.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR if smooth else Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	small.snap_2d_transforms_to_pixel = not smooth
 	small.handle_input_locally = false
+	small.add_to_group("game_picture")         # so SndBox hears everything where it is seen
 	add_child(small)
 	world = Node2D.new()
 	world.name = "World"

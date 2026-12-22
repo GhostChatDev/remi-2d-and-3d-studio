@@ -10,13 +10,19 @@ extends RefCounted
 ##
 ## Notes: a-g, + or - for half notes, a length (4 = quarter), dots, ^8 to hold on. o5 octave, < > octave down and up,
 ## l8 usual length, v0..v15 loudness, @name voice, r rest, {ace} chord as a fast arpeggio, [ ... ]4 again and again.
-## On n and d the letters are: k kick, s snare, t low tom, m high tom, c clap, y cymbal, h hat, o open hat.
+## On n, d and h the letters are: k kick, s snare, t low tom, m high tom, c clap, y cymbal, h hat, o open hat.
 ## Every | is checked: a bar must be exactly full.
+## A tune in layers for SndBand may use more channels: o1 o2 organs ({ace} there sounds as a whole chord), b a bell, h hats beside a
+## ticking clock on n (i tick, u tock). Lines that begin with a word of BAND are kept in `band` for it.
 
 const FOLDER: String = "res://kit/sound/songs/"
 const NAMES: Array[String] = ["menu", "fight_1", "fight_2", "run_gun", "blade", "castle", "town", "boss"]
 const RATE: int = 22050
-const CHANNELS: Dictionary = {"p1": 0.30, "p2": 0.21, "w": 0.42, "n": 0.20, "d": 0.62}   # loudness in the mix
+const CHANNELS: Dictionary = {"p1": 0.30, "p2": 0.21, "w": 0.42, "n": 0.20, "d": 0.62, "o1": 0.26, "o2": 0.26, "b": 0.30, "h": 0.20}   # loudness in the mix
+const ECHO: Array[String] = ["p1", "p2", "b"]     # these are heard again from the walls
+const BEATS: Array[String] = ["n", "d", "h"]      # these take the letters of DRUMS
+const BAND: Array[String] = ["layer", "chords", "phrase", "sting", "shot", "mood"]
+const MORE: Array[String] = ["glide", "ring", "bright", "whole"]     # fields beside SndChip.VOICE; ring: s a note sounds on; whole: 1 = chord at once
 const WHOLE: int = 960            # ticks in a whole note
 const GATE: float = 0.93          # part of a note's time that sounds
 const LOUD: float = 0.17          # average level of a finished tune
@@ -36,8 +42,12 @@ const VOICES: Dictionary = {
 	"growl": {"wave": "saw", "decay": 2.0, "sustain": 0.6, "drive": 1.5, "lp": 2800.0, "lp1": 1200.0, "bend": 6.0, "vib": 0.25, "vib_hz": 6.5, "vib_wait": 0.2, "vol": 0.8, "release": 0.02},
 	"bass": {"wave": "wave", "decay": 4.0, "sustain": 0.5, "release": 0.015},
 	"slap": {"wave": "wave", "decay": 9.0, "sustain": 0.2, "release": 0.015, "drive": 1.2},
+	"wire": {"wave": "wire", "decay": 2.4, "bright": 0.5, "ring": 0.45, "release": 0.2, "vol": 1.1},
+	"bell": {"wave": "bell", "decay": 1.5, "ring": 1.6, "release": 0.6, "attack": 0.001},
+	"pipes": {"wave": "pipe", "attack": 0.06, "ring": 0.12, "release": 0.16, "whole": 1.0},
 	"tuba": {"wave": "tri", "decay": 5.0, "sustain": 0.35, "release": 0.03, "vol": 1.15},
 }
+const TICK: Array = [[1.0, 1.0, 1.0], [1.63, 0.7, 1.3], [2.71, 0.4, 1.8]]
 const DRUMS: Dictionary = {
 	"k": [{"wave": "sine", "f0": 190.0, "f1": 46.0, "bend": 30.0, "len": 0.2, "decay": 13.0, "vol": 1.1}, {"wave": "noise", "f0": 9000.0, "len": 0.012, "vol": 0.35}],
 	"s": [{"wave": "noise", "f0": 11000.0, "f1": 7000.0, "len": 0.16, "decay": 21.0, "vol": 0.62}, {"wave": "tri", "f0": 260.0, "f1": 170.0, "bend": 40.0, "len": 0.08, "decay": 26.0, "vol": 0.7}],
@@ -46,6 +56,8 @@ const DRUMS: Dictionary = {
 	"c": [{"wave": "noise", "f0": 8000.0, "len": 0.02, "decay": 60.0, "vol": 0.6, "hp": 700.0}, {"wave": "noise", "f0": 8000.0, "at": 0.022, "len": 0.12, "decay": 26.0, "vol": 0.7, "hp": 700.0}],
 	"y": [{"wave": "noise", "f0": 20000.0, "len": 0.8, "decay": 4.5, "vol": 0.8, "hp": 2500.0}],
 	"h": [{"wave": "noise", "f0": 21000.0, "len": 0.045, "decay": 60.0, "vol": 0.75, "hp": 5000.0}],
+	"i": [{"wave": "modes", "modes": TICK, "f0": 2093.0, "len": 0.06, "attack": 0.0005, "decay": 75.0, "vol": 1.0}, {"wave": "noise", "f0": 21000.0, "len": 0.008, "attack": 0.0005, "vol": 0.5, "hp": 3000.0}],
+	"u": [{"wave": "modes", "modes": TICK, "f0": 1568.0, "len": 0.08, "attack": 0.0005, "decay": 60.0, "vol": 0.9}, {"wave": "noise", "f0": 15000.0, "len": 0.008, "attack": 0.0005, "vol": 0.4, "hp": 2000.0}],
 	"o": [{"wave": "noise", "f0": 21000.0, "len": 0.22, "decay": 13.0, "vol": 0.7, "hp": 4500.0}],
 }
 
@@ -57,6 +69,7 @@ var voices: Dictionary = VOICES.duplicate(true)
 var order: PackedStringArray = []
 var patterns: Dictionary = {}          # name -> {channel -> [notes]}; a note is {at, len, midi, chord, voice, vol, drum}
 var pattern_ticks: Dictionary = {}
+var band: Array[PackedStringArray] = []   # lines for SndBand, cut into words
 var problems: Array[String] = []
 
 
@@ -85,6 +98,7 @@ static func parse(text: String) -> SndSong:
 				song.echo_gain = float(words[2])
 			"voice": song._voice(words)
 			"play": song.order.append_array(words.slice(1))
+			_ when words[0] in BAND: song.band.append(words)
 			_:
 				if words.size() < 3 or not CHANNELS.has(words[1]):
 					song.problems.append("'%s' is not a line this format knows" % line.left(40))
@@ -97,18 +111,18 @@ static func parse(text: String) -> SndSong:
 	return song
 
 
-func seconds() -> float:
+func seconds(only: String = "") -> float:
 	var ticks := 0
-	for name in order:
+	for name in ([only] if only != "" else order):
 		ticks += pattern_ticks.get(name, 0)
 	return ticks * 240.0 / bpm / WHOLE
 
 
 ## Every note of the whole tune in playing order, with "t" in seconds and its channel.
-func notes(channel: String = "") -> Array[Dictionary]:
+func notes(channel: String = "", only: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var tick := 0
-	for name in order:
+	for name in ([only] if only != "" else order):
 		for c: String in patterns.get(name, {}):
 			if channel == "" or c == channel:
 				for n: Dictionary in patterns[name][c]:
@@ -119,37 +133,53 @@ func notes(channel: String = "") -> Array[Dictionary]:
 
 ## The finished loop. Notes, echo and drum tails that pass the end go on at the start, so the seam cannot be heard.
 func render(rate: int = RATE) -> PackedFloat32Array:
-	var tune := SndChip.silence(seconds(), rate)
-	var beat := SndChip.silence(seconds(), rate)
+	var out := part(CHANNELS.keys(), rate)
+	var sum := 0.0
+	for x in out:
+		sum += x * x
+	var gain := LOUD / maxf(sqrt(sum / out.size()), 0.0001)
+	for i in out.size():
+		out[i] = tanh(out[i] * gain * 1.1) * 0.93
+	return out
+
+
+## Some of the channels, or a pattern outside of `play`, as they are: parts of a tune add up to the whole.
+func part(channels: Array, rate: int = RATE, only: String = "") -> PackedFloat32Array:
+	var tune := SndChip.silence(seconds(only), rate)
+	var beat := SndChip.silence(seconds(only), rate)
 	var kit := {}
-	for id: String in DRUMS:
-		kit[id] = SndChip.silence(0.85 if id == "y" else 0.26, rate)
-		for v: Dictionary in DRUMS[id]:
-			SndChip.voice(kit[id], rate, v)
 	var before := {}
-	for n in notes():
+	for n in notes("", only):
+		if not n.channel in channels:
+			continue
 		var loud: float = CHANNELS[n.channel] * n.vol
 		if n.drum != "":
+			if not kit.has(n.drum):
+				kit[n.drum] = SndChip.silence(0.85 if n.drum == "y" else 0.26, rate)
+				for v: Dictionary in DRUMS[n.drum]:
+					SndTone.voice(kit[n.drum], rate, v)
 			_mix(beat, kit[n.drum], int(n.t * rate), loud)
 			continue
 		var v: Dictionary = voices[n.voice].duplicate()
 		var hz := 440.0 * pow(2.0, (n.midi - 69) / 12.0)
-		v.merge({"at": n.t, "len": n.s * GATE, "vol": loud * v.get("vol", 1.0), "f0": hz, "arp": n.chord}, true)
+		v.merge({"at": n.t, "len": n.s * GATE + v.get("ring", 0.0), "vol": loud * v.get("vol", 1.0), "f0": hz, "arp": n.chord}, true)
 		if v.get("glide", 0.0) > 0.0 and before.has(n.channel):
 			v.merge({"f0": before[n.channel], "f1": hz, "bend": 4.0 / v.glide}, true)
 		before[n.channel] = hz
-		SndChip.voice(beat if n.channel == "w" else tune, rate, v, true)
+		if v.get("whole", 0.0) > 0.0 and not n.chord.is_empty():
+			v.vol /= sqrt(n.chord.size())
+			for up: int in n.chord:
+				SndTone.voice(beat, rate, v.merged({"f0": hz * pow(2.0, up / 12.0), "arp": []}, true), only == "")
+		else:
+			SndTone.voice(tune if n.channel in ECHO else beat, rate, v, only == "")
 	var size := tune.size()
 	var late := int(echo_beats * 60.0 / bpm * rate)
-	var sum := 0.0
-	var out := beat
 	for i in size:
-		out[i] += tune[i] + echo_gain * (tune[i - late] + echo_gain * tune[i - 2 * late])   # below 0 counts from the end
-		sum += out[i] * out[i]
-	var gain := LOUD / maxf(sqrt(sum / size), 0.0001)
-	for i in size:
-		out[i] = tanh(out[i] * gain * 1.1) * 0.93
-	return out
+		if only == "" or i >= 2 * late:
+			beat[i] += tune[i] + echo_gain * (tune[i - late] + echo_gain * tune[i - 2 * late])   # below 0 counts from the end
+		else:
+			beat[i] += tune[i] + (echo_gain * tune[i - late] if i >= late else 0.0)
+	return beat
 
 
 func _mix(out: PackedFloat32Array, part: PackedFloat32Array, at: int, loud: float) -> void:
@@ -163,10 +193,10 @@ func _voice(words: PackedStringArray) -> void:
 	for w in words.slice(2):
 		if w.contains("="):
 			var field := w.get_slice("=", 0)
-			if not SndChip.VOICE.has(field) and field != "glide":
+			if not SndChip.VOICE.has(field) and not field in MORE:
 				problems.append("voice %s: there is no field '%s'" % [words[1], field])
 			v[field] = float(w.get_slice("=", 1))
-		elif SndChip.WAVES.has(w):
+		elif SndChip.WAVES.has(w) or SndTone.MODES.has(w) or w == "wire":
 			v.wave = w
 		elif voices.has(w):
 			v = voices[w].duplicate()
@@ -178,7 +208,7 @@ func _voice(words: PackedStringArray) -> void:
 func _pattern(name: String, channel: String, text: String) -> void:
 	var where := "%s %s" % [name, channel]
 	var found: Array[Dictionary] = []
-	var drums: bool = channel == "n" or channel == "d"
+	var drums := channel in BEATS
 	var state := {"octave": 4, "length": WHOLE / 8, "vol": 1.0, "voice": "bass" if channel == "w" else "lead"}
 	var tick := 0
 	var bar := 0

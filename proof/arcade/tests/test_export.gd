@@ -2,6 +2,7 @@ extends TestKit
 ## The playable builds: every file the games read is let into the pack, tests and tools stay out, and nothing left in needs what is left out.
 
 const CODE: Array[String] = ["gd", "tscn", "gdshader", "gdshaderinc"]
+const OWN: Array[String] = ["res"]        # Godot's own files: with export_filter "all_resources" they go in by themselves
 const BESIDE: Array[String] = ["uid", "import", "gdignore", "gitignore", "godot", "cfg", "md"]     # not read by a game
 
 var presets: Array[Dictionary] = []
@@ -12,7 +13,7 @@ func run() -> void:
 	check(file.load("res://export_presets.cfg") == OK, "the export presets can be read")
 	for part in file.get_sections():
 		if file.has_section_key(part, "platform"):
-			presets.append({"name": file.get_value(part, "name"), "in": _list(file.get_value(part, "include_filter")), "out": _list(file.get_value(part, "exclude_filter")), "options": part + ".options"})
+			presets.append({"name": file.get_value(part, "name"), "in": _list(file.get_value(part, "include_filter")), "out": _list(file.get_value(part, "exclude_filter")), "all": file.get_value(part, "export_filter"), "options": part + ".options"})
 	check(presets.map(func(p: Dictionary) -> String: return p.name) == ["Web", "Windows", "macOS", "Linux"], "web, windows, macos and linux")
 	check(file.get_value(presets[0].options, "variant/thread_support") == false, "the web build needs no threads, so any simple host will do")
 	var text := FileAccess.get_file_as_string("res://export_presets.cfg").to_lower()
@@ -33,6 +34,8 @@ func _look(p: Dictionary, all: Array[String]) -> void:
 			continue
 		kept.append(path)
 		var kind := path.get_extension()
+		if kind in OWN and p.all == "all_resources":
+			continue
 		if not kind in CODE and not kind in BESIDE and not FileAccess.file_exists(path + ".import") and not _fits(path, p.in):
 			missing.append(path)
 	check(missing.is_empty(), "%s: every data file is in the pack %s" % [p.name, missing.slice(0, 5)])

@@ -24,6 +24,7 @@ const VOICE: Dictionary = {
 	"attack": 0.002, "decay": 0.0, "sustain": 0.0, "release": 0.01,
 	"lp": 0.0, "lp1": 0.0, "hp": 0.0,              # filters in Hz; lp runs to lp1 with the same bend
 	"drive": 0.0,                                  # 0 = clean, 4 = very dirty
+	"seed": 0x4a35,                                # where the noise starts; another number, another breath of the same noise
 }
 
 
@@ -56,7 +57,7 @@ static func voice(out: PackedFloat32Array, rate: int, given: Dictionary, wrap: b
 	var filtered: bool = v.lp > 0.0
 	var hp_mem := 0.0
 	var hp := 1.0 - exp(-TAU * float(v.hp) * dt) if v.hp > 0.0 else 0.0
-	var reg := 0x4a35     # the noise register, 15 bits; the same start every time, so the sound is the same every time
+	var reg: int = v.seed     # the noise register, 15 bits, never 0; the same start, the same sound
 	var held := 1.0
 	for i in count:
 		if i % CONTROL == 0:
@@ -186,8 +187,8 @@ static func finish(s: PackedFloat32Array, rate: int, loud: float, squash: float 
 	return out
 
 
-## Energy between two pitches as a share of everything (0..1), by a Fourier sum over the first 2^order samples.
-static func band_share(s: PackedFloat32Array, rate: int, from_hz: float, to_hz: float, order: int = 13) -> float:
+## Energy at each pitch, by a Fourier sum over the first 2^order samples: [i] belongs to i * rate / 2^order Hz.
+static func spectrum(s: PackedFloat32Array, order: int = 13) -> PackedFloat32Array:
 	var n := 1 << order
 	var re: PackedFloat32Array = []
 	var im: PackedFloat32Array = []
@@ -212,14 +213,23 @@ static func band_share(s: PackedFloat32Array, rate: int, from_hz: float, to_hz: 
 				re[i] += x
 				im[i] += y
 		half *= 2
+	var out: PackedFloat32Array = []
+	out.resize(n / 2)
+	for i in range(1, n / 2):
+		out[i] = re[i] * re[i] + im[i] * im[i]
+	return out
+
+
+## Energy between two pitches as a share of everything, 0..1.
+static func band_share(s: PackedFloat32Array, rate: int, from_hz: float, to_hz: float, order: int = 13) -> float:
 	var all := 0.0
 	var part := 0.0
-	for i in range(1, n / 2):
-		var e := re[i] * re[i] + im[i] * im[i]
-		all += e
-		var hz := float(i) * rate / n
+	var energy := spectrum(s, order)
+	for i in range(1, energy.size()):
+		all += energy[i]
+		var hz := float(i) * rate / (1 << order)
 		if hz >= from_hz and hz < to_hz:
-			part += e
+			part += energy[i]
 	return part / maxf(all, 0.000001)
 
 
