@@ -21,7 +21,7 @@ func build() -> void:
 	rim = Color(0.62, 0.82, 1.0)
 	shade = Color(0.20, 0.27, 0.40)
 	_chance.seed = 11
-	make_air(Color("#16232f"), 16.0, 78.0, Color("#7f9fc0"), 1.05, 1.06, 1.12)
+	make_air(Color("#16232f"), 16.0, 78.0, Color("#7f9fc0"), 1.05, 1.05, 0.98)
 	make_sky(0, Color("#21323f"), Color("#070c14"), Color("#3a4a52"))
 	make_sun(Vector3(-46, -32, 0), Color("#a9cdf2"), 1.7)
 	lamp(Vector3(-1.5, 2.6, -6.2), WARM, 3.4, 10.0)

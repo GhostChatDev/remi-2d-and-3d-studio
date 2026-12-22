@@ -120,7 +120,7 @@ func make_sun(turn: Vector3, color: Color, energy: float) -> void:
 
 
 ## Fog, light from all sides, glow and the colours of the picture.
-func make_air(fog: Color, fog_from: float, fog_to: float, ambient: Color, ambient_energy: float, contrast: float = 1.08, colourful: float = 1.12) -> void:
+func make_air(fog: Color, fog_from: float, fog_to: float, ambient: Color, ambient_energy: float, contrast: float = 1.03, colourful: float = 1.0) -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = fog
