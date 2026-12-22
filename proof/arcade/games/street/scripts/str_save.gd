@@ -2,7 +2,7 @@ class_name StrSave
 extends RefCounted
 ## What stays between two evenings: buttons, volumes, options, best times. One JSON file in user://.
 
-const DEFAULTS: Dictionary = {"music": 0.8, "sfx": 0.9, "calm": false, "level": 2, "best": {}, "cleared": {}, "streak": 0, "name": "LAMPLIGHTER", "address": "127.0.0.1", "pads": [{}, {}]}
+const DEFAULTS: Dictionary = {"music": 0.8, "sfx": 0.9, "calm": false, "level": 2, "best": {}, "cleared": {}, "learned": {}, "streak": 0, "name": "LAMPLIGHTER", "address": "127.0.0.1", "pads": [{}, {}]}
 
 static var place: String = "user://street.json"      # tests write somewhere else
 
@@ -42,6 +42,30 @@ func finished(id: String, steps: int, level: int) -> bool:
 		data.best[id] = steps
 	write()
 	return better
+
+
+## A task of the lessons or of a fighter's trials was done.
+func learned(what: String, n: int) -> void:
+	var done: Array = data.learned.get(what, [])
+	if not done.any(func(d: float) -> bool: return int(d) == n):
+		done.append(n)
+		data.learned[what] = done
+		write()
+
+
+func has_learned(what: String) -> Array[int]:
+	var out: Array[int] = []
+	for n: float in data.learned.get(what, []):
+		out.append(int(n))
+	return out
+
+
+## The first task that is still open; 0 when all are done.
+func next_task(what: String, many: int) -> int:
+	for n in many:
+		if not has_learned(what).has(n):
+			return n
+	return 0
 
 
 static func clock(steps: int) -> String:

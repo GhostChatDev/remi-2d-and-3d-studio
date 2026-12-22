@@ -20,6 +20,7 @@ var cpus: Array[FightCpu] = [null, null]
 var stage: StrStage
 var hud: StrHud
 var practice: StrPractice
+var coach: StrCoach                       # lessons and trials: leads through tasks
 var bout: NetMatch                        # only online: plays the rules over a line
 var calm: bool = false
 var over: bool = false
@@ -114,7 +115,9 @@ func step(in_a: int, in_b: int) -> void:
 	for who in 2:
 		if cpus[who] != null:
 			bits[who] = cpus[who].think(sim, who)
-	if practice != null:
+	if coach != null:
+		coach.lead(bits)
+	elif practice != null:
 		bits[1] = practice.dummy(bits[1])
 	for who in 2:
 		_was[who] = sim.fighters[who].state
@@ -130,6 +133,8 @@ func step(in_a: int, in_b: int) -> void:
 		_moves()
 	if practice != null:
 		practice.after(bits)
+	if coach != null:
+		coach.after()
 	hud.step()
 	if went_on and sim.phase_id == FightSim.INTRO and sim.phase_t == 8:
 		hud.say("FINAL ROUND" if sim.round >= 3 else "ROUND %d" % sim.round, "gold", 62, 3)

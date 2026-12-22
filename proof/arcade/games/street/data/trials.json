@@ -1,0 +1,38 @@
+{
+"suna": [
+{"name": "First Thread", "moves": ["light_punch", "heavy_punch"], "tip": "Press the heavy one while the light one still touches."},
+{"name": "Wind in the Sail", "moves": ["heavy_punch", "shot_heavy"], "tip": "Draw the quarter circle during the pause of the hit."},
+{"name": "Straight Up", "moves": ["crouch_heavy_punch", "rise_heavy"], "tip": "From the crouch: forward, down, down-forward, punch."},
+{"name": "Untied Laces", "moves": ["crouch_light_kick", "crouch_light_punch", "crouch_heavy_punch", "whirl_light"], "tip": "Starts low. Tap the three evenly, then the circle back."},
+{"name": "Cross and Turn", "moves": ["crosswind", "light_punch", "heavy_punch", "whirl_heavy"], "tip": "Wait until the long kick has ended, then tap at once."},
+{"name": "Heron Falls", "moves": ["jump_heavy_kick", "heavy_punch", "rise_heavy"], "gap": 1700, "tip": "Kick late in the jump, just over the ground."},
+{"name": "The Whole Sky", "moves": ["jump_heavy_kick", "light_punch", "heavy_punch", "super"], "gap": 1700, "tip": "Two quarter circles during the pause of the heavy hit, or the super button."}
+],
+"bram": [
+{"name": "Mallet and Cart", "moves": ["heavy_punch", "ram_light"], "tip": "Hold away while the mallet swings, then forward and punch."},
+{"name": "Boot from Above", "moves": ["jump_heavy_kick", "heavy_kick"], "gap": 1700, "tip": "Kick late in the jump, then again when you have landed."},
+{"name": "Quarry Morning", "moves": ["crouch_heavy_punch", "burst_heavy"], "tip": "Hold down the whole time, then up and kick."},
+{"name": "Pebble, Rock, Blast", "moves": ["crouch_light_kick", "crouch_light_punch", "burst_heavy"], "tip": "Stay low: the hold for the blast goes on under the light ones."},
+{"name": "Chisel Rush", "moves": ["jump_heavy_punch", "crouch_light_punch", "burst_heavy"], "gap": 1700, "tip": "Hold down already in the air."},
+{"name": "Falling Wall", "moves": ["jump_heavy_kick", "crouch_heavy_punch", "burst_heavy"], "gap": 1700, "tip": "Three heavy ones. Hold down from the jump on."},
+{"name": "Nothing Left Standing", "moves": ["jump_heavy_kick", "heavy_punch", "super"], "gap": 1700, "tip": "The mountain comes during the long pause of the mallet."}
+],
+"juno": [
+{"name": "Ring, Kick, Sign", "moves": ["light_punch", "light_kick", "heavy_punch"], "tip": "Three buttons in a steady rhythm."},
+{"name": "Same Day Delivery", "moves": ["light_punch", "light_kick", "heavy_punch", "express_heavy"], "tip": "The same three, then the quarter circle."},
+{"name": "Down the Stairs", "moves": ["crouch_light_kick", "crouch_light_punch", "crouch_heavy_punch", "lift_heavy"], "tip": "Starts low, ends in the air."},
+{"name": "Over the Kerb", "moves": ["kerb_hop", "light_kick", "heavy_punch", "express_light"], "tip": "The hop leaves you free first: kick as soon as you stand."},
+{"name": "Skylight", "moves": ["jump_heavy_kick", "heavy_punch", "lift_heavy"], "gap": 1700, "tip": "Kick late in the jump, just over the ground."},
+{"name": "The Long Round", "moves": ["jump_heavy_kick", "kerb_hop", "light_punch", "light_kick", "heavy_punch", "lift_heavy"], "gap": 1700, "tip": "Six hits. Everything you have learned, in one breath."},
+{"name": "Every Bell at Once", "moves": ["jump_heavy_kick", "kerb_hop", "light_kick", "heavy_punch", "super"], "gap": 1700, "tip": "Two quarter circles during the pause of the heavy hit, or the super button."}
+],
+"vesna": [
+{"name": "Turned Glass", "moves": ["heavy_punch", "spin_light"], "tip": "Down, down-back, back and punch during the pause of the hit."},
+{"name": "Low Heat", "moves": ["crouch_light_kick", "crouch_light_punch", "spin_light"], "tip": "Two light ones from the crouch, then the circle back."},
+{"name": "Chimney Fire", "moves": ["crouch_heavy_punch", "kiln_heavy"], "tip": "Hold down the whole time, then up and kick."},
+{"name": "Hot and Cold", "moves": ["bubble_heavy", "super"], "gap": 1900, "tip": "From far away: the door opens while the bubble still flies."},
+{"name": "Chandelier", "moves": ["jump_heavy_kick", "heavy_punch", "spin_heavy"], "gap": 1700, "tip": "Kick late in the jump, just over the ground."},
+{"name": "Splinters", "moves": ["jump_heavy_kick", "crouch_light_kick", "crouch_light_punch", "kiln_heavy"], "gap": 1700, "tip": "Hold down from the jump on. The light ones do not break the hold."},
+{"name": "The Door Stands Open", "moves": ["jump_heavy_kick", "heavy_punch", "super"], "gap": 1700, "tip": "Two quarter circles during the pause of the pipe, or the super button."}
+]
+}

@@ -71,16 +71,32 @@ static func main() -> StrMenu:
 			{"text": "VERSUS: TWO PLAYERS", "do": func() -> void: g.push(StrSelect.make("versus"))},
 			{"text": "VERSUS: COMPUTER", "do": func() -> void: g.push(StrSelect.make("cpu"))},
 			{"text": "VERSUS: ONLINE", "do": func() -> void: g.push(StrOnline.menu())},
-			{"text": "PRACTICE", "do": func() -> void: g.push(StrSelect.make("practice"))},
-			{"text": "HOW TO PLAY", "do": func() -> void: g.push(StrHelp.new())},
-			{"text": "MOVE LISTS", "do": func() -> void: g.push(StrMoves.make("suna"))},
+			{"text": "TRAINING", "do": func() -> void: g.push(training())},
 			{"text": "OPTIONS", "do": func() -> void: g.push(options())},
 			{"text": "LEAVE THE GAME", "do": g.leave}])
 	m.lined_up = true
 	m.line = 15.0
 	m.note = func(at: int) -> String:
-		return ["Beat three rivals and your own shadow, see an ending.", "Two people, one keyboard or two controllers.", "One fight against level 1 to 5.", "Someone on another machine, by address.", "Frame data, boxes, button history, a dummy that obeys.",
-			"The rules on four short pages.", "Every move of the four, with arrows.", "Sound, level, less motion, buttons.", "Back to the choice of games."][at]
+		return ["Beat three rivals and your own shadow, see an ending.", "Two people, one keyboard or two controllers.", "One fight against level 1 to 5.", "Someone on another machine, by address.", "Lessons, combo trials, a practice room, all moves.",
+			"Sound, level, less motion, buttons.", "Back to the choice of games."][at]
+	return m
+
+
+static func training() -> StrMenu:
+	var m := make("TRAINING", func(me: StrMenu) -> Array[Dictionary]:
+		var g := me.game
+		var many := StrLessons.tasks().size()
+		return [
+			{"text": "LESSONS", "do": func() -> void: g.push(StrFight.lessons(g.save.next_task("lessons", many)))},
+			{"text": "COMBO TRIALS", "do": func() -> void: g.push(StrSelect.make("trial"))},
+			{"text": "PRACTICE", "do": func() -> void: g.push(StrSelect.make("practice"))},
+			{"text": "HOW TO PLAY", "do": func() -> void: g.push(StrHelp.new())},
+			{"text": "MOVES AND COMBOS", "do": func() -> void: g.push(StrMoves.make("suna"))},
+			{"text": "BACK", "do": g.pop}])
+	m.note = func(at: int) -> String:
+		var s := m.game.save
+		return ["Eleven short tasks, from the first step to the super.  Done: %d of 11" % s.has_learned("lessons").size(), "Seven combos for each fighter, from easy to hard.", "Frame data, boxes, button history, a dummy that obeys.",
+			"The rules on four short pages.", "Every move and combo of the four, with arrows.", "Back to the main menu."][at]
 	return m
 
 

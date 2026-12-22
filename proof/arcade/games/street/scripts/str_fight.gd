@@ -2,7 +2,7 @@ class_name StrFight
 extends StrPage
 ## A fight as a page: takes the buttons, runs the match, pauses, and says what happens afterwards.
 
-var mode: String = "versus"            # arcade, versus, cpu, online, practice, demo
+var mode: String = "versus"            # arcade, versus, cpu, online, practice, lesson, trial, demo
 var plan: Dictionary = {}
 var match_: StrMatch
 var ladder: StrLadder
@@ -24,6 +24,25 @@ func open() -> void:
 	_begin()
 
 
+## Eleven tasks with Suna; goes on where the last evening ended.
+static func lessons(from: int) -> StrFight:
+	return StrFight.make({"ids": StrLessons.WHO, "stage": "market", "practice": true, "from": from}, "lesson")
+
+
+## The combos of one fighter, one after another.
+static func trials(id: String, costume: int, from: int) -> StrFight:
+	return StrFight.make({"ids": [id, StrTrials.rival(id)], "costumes": [costume, 0], "stage": StrLadder.home(id), "practice": true, "from": from}, "trial")
+
+
+func _coach() -> void:
+	var trial := mode == "trial"
+	var c := StrCoach.new(match_, StrTrials.tasks(plan.ids[0]) if trial else StrLessons.tasks(), plan.from)
+	c.tag = "TRIAL" if trial else "LESSON"
+	match_.coach = c
+	c.solved.connect(func(n: int) -> void: game.save.learned(plan.ids[0] if trial else "lessons", n))
+	c.finished.connect(func() -> void: game.push(StrPause.learned(self)))
+
+
 func _begin() -> void:
 	if match_ != null:
 		match_.queue_free()
@@ -33,6 +52,8 @@ func _begin() -> void:
 		session.begin(match_)
 	match_.show_behind_parent = true
 	add_child(match_)
+	if mode in ["lesson", "trial"]:
+		_coach()
 	_after = 0
 	_asked = false
 	match_.ended.connect(func(winner: int) -> void:
@@ -62,6 +83,8 @@ func step() -> void:
 	elif game.pad.pressed & StrPad.PAUSE:
 		pause()
 		return
+	elif match_.coach != null and game.pad.pressed & StrPad.RESET:
+		match_.coach.begin(match_.coach.at)
 	elif mode == "practice" and game.pad.pressed & StrPad.RESET:
 		match_.practice.reset()
 	_run([0, 0] if mode == "demo" else [game.pad.held(0), game.pad.held(1)])
@@ -117,6 +140,8 @@ func rematch() -> void:
 func paint() -> void:
 	if match_ != null and match_.practice != null:
 		match_.practice.draw(self)
+	if match_ != null and match_.coach != null:
+		match_.coach.draw(self)
 	if mode == "demo" and age / 40 % 3 != 2:
 		SprFont.draw(self, "DEMO: PRESS A BUTTON", Vector2(240, 46), StrUi.GOLD, {"align": 0.5, "outline": StrUi.INK})
 	elif session != null:
