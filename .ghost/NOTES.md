@@ -28,6 +28,8 @@ New workflow runs check-chapters, node tests and the Relay Yard tests + 300-fram
 - PROJECT-INSTRUCTIONS.md
 - README.md
 - UPGRADE-LOG.md
+- design/source/check-chapters.js
+- design/source/check-chapters.test.js
 - index.html
 - proof/relay-yard/.gitignore
 - proof/relay-yard/FEEL.json

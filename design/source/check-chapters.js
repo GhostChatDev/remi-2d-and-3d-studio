@@ -47,7 +47,9 @@ function check(root) {
   const read = (f) => (fs.existsSync(path.join(root, f)) ? fs.readFileSync(path.join(root, f), 'utf8') : null);
   const lists = {
     'README.md': (t, c) => t.includes(`](${c})`),
-    '00-START-HERE.md': (t, c) => t.includes(c),
+    // 00 lists chapters by file name, or by number and name ("20 3D foundations") for chapters
+    // that routing-cases.test.js does not yet allow by file name (20 and up, until step K).
+    '00-START-HERE.md': (t, c) => t.includes(c) || listedByNumber(t, c),
     'index.html': (t, c) => t.includes(`href="${c}"`),
     'PROJECT-INSTRUCTIONS.md': listedByNumber,
   };
