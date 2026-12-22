@@ -19,7 +19,13 @@ const POSES: Dictionary = {
 	"dash": [48, 30, 20, -80, 10, 70, -60, -70, -10, 0.12],
 	"backdash": [-22, 60, 40, 30, 60, 50, -20, -10, -40, 0.03],
 	"block_high": [-4, 95, 70, 70, 80, 20, -14, -24, -10, 0.03],
-	"hit_mid": [-30, 60, 20, 40, 30, 35, -10, -10, -30, 0.02],
+	"hurt": [-30, 60, 20, 40, 30, 35, -10, -10, -30, 0.02],
+	"start": [38, -60, 70, 70, 50, 62, -88, -38, -4, 0.08],
+	"turn": [34, 70, 40, -60, 40, 40, -78, -52, -6, 0.12],
+	"skid": [-20, 74, 20, -50, 60, 50, -4, 14, -66, 0.09],
+	"apex": [6, 110, 40, -92, 40, 74, -104, 14, -84, 0.0],
+	"land_hard": [50, 24, 14, -76, 20, 78, -118, 26, -112, 0.3],
+	"dash_end": [14, 60, 40, -60, 40, 46, -16, -44, -28, 0.08],
 	"aim_f": [2, 90, 0, 70, 30, 14, -8, -16, -8, 0.0],
 	"wind": [-14, -120, -30, -40, 40, 26, -20, -26, -8, 0.03],
 	"cut": [22, 80, 10, -50, 20, 44, -30, -40, -4, 0.07],
@@ -28,6 +34,8 @@ const POSES: Dictionary = {
 	"low": [30, 50, 10, -60, 30, 80, -100, 10, -100, 0.0],
 	"stomp": [6, 120, 30, -120, 30, 6, 0, 60, -110, 0.0],
 }
+## Short pictures: clip -> [where it goes on, part of its time it holds still first]. "run" goes on where a run begins.
+const LEADS: Dictionary = {"start": ["run", 0.2], "turn": ["run", 0.4], "skid": ["idle", 0.5], "land_hard": ["idle", 0.35], "dash_end": ["idle", 0.2]}
 ## clip -> [pose of the wind-up, pose of the contact, angle of the blade in the wind-up, at the contact, at the end, pose of the end if it is another]; no angles: no blade.
 ## The contact is the first step of the active part. There the time stands still, so there the blade must be at the foe.
 const MOVES: Dictionary = {
@@ -50,10 +58,6 @@ static func draw(c: CanvasItem, s: Dictionary, size: Vector2i, colours: Dictiona
 	if MOVES.has(clip):
 		if s.phase == "active" and not is_nan(blade):
 			_trail(c, h, f, lerpf(MOVES[clip][2], blade, t * 0.7), blade, colours.blade)     # the crescent lies behind the blade and closes up
-	elif clip == "run":
-		var a := sin(t * TAU)
-		var b := cos(t * TAU)
-		pose = [16, -50.0 * a, 60, 50.0 * a, 60, 46.0 * a, -35.0 - 35.0 * b, -46.0 * a, -35.0 + 35.0 * b, 0.05 * absf(b)]
 	elif clip == "climb":
 		var a := sin(t * TAU) * 30.0
 		pose = [4, 150 + a, 10, 150 - a, 10, 50 + a, -80, 50 - a, -80, 0.0]
@@ -75,12 +79,26 @@ static func draw(c: CanvasItem, s: Dictionary, size: Vector2i, colours: Dictiona
 	c.draw_set_transform(Vector2.ZERO)
 
 
-## The pose of a blow; everything else stands in POSES.
+## At t 0 the near foot comes down in front, at t 0.5 the far one: there the hero tells his steps (moved "step").
+static func _run(t: float) -> Array:
+	var a := cos(t * TAU)
+	var b := sin(t * TAU)
+	return [18, -50.0 * a, 60, 50.0 * a, 60, 46.0 * a, -14.0 - 62.0 * maxf(-b, 0.0), -46.0 * a, -14.0 - 62.0 * maxf(b, 0.0), 0.05 * absf(b)]
+
+
+## The pose of a blow or of a picture that moves; everything else stands in POSES.
 static func _pose(s: Dictionary) -> Array:
-	if not MOVES.has(s.clip):
-		return POSES.get(s.clip, POSES.idle)
-	var m: Array = MOVES[s.clip]
 	var t: float = s.t
+	if s.clip == "run":
+		return _run(t)
+	if s.clip == "apex":
+		return _mix(POSES.jump, POSES.apex, t * 2.0) if t < 0.5 else _mix(POSES.apex, POSES.fall, t * 2.0 - 1.0)
+	if LEADS.has(s.clip):
+		var on: Array = LEADS[s.clip]
+		return _mix(POSES[s.clip], _run(0.2) if on[0] == "run" else POSES[on[0]], smoothstep(on[1], 1.0, t))
+	if not MOVES.has(s.clip):
+		return POSES[ActClips.known(s.clip, func(c: String) -> bool: return POSES.has(c))] if ActClips.INSTEAD.has(s.clip) else POSES.get(s.clip, POSES.idle)
+	var m: Array = MOVES[s.clip]
 	var end: Array = POSES[m[5] if m.size() > 5 else m[1]]
 	match s.phase:
 		"startup": return _mix(POSES.idle, POSES[m[0]], 1.0 - (1.0 - t) * (1.0 - t))

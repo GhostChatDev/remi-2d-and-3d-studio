@@ -19,6 +19,7 @@ const DASHES: Array[String] = ["dash", "roll", "backdash"]
 
 var feel: ActFeel = ActFeel.preset("blade"): set = set_feel
 var control: Callable = ActInput.read   # func() -> int, bits of ActInput
+var has_clip: Callable = Callable()     # func(clip: String) -> bool: does his picture know it? SprSheet.has fits; not set: it knows all
 var held: int = 0
 var stick: Vector2i = Vector2i.ZERO
 var buf: Dictionary = {ActInput.JUMP: 0, ActInput.DASH: 0, ActInput.ATTACK: 0, ActInput.SHOOT: 0, ActInput.SPECIAL: 0}
@@ -42,6 +43,8 @@ var _before: int = 0
 var _fresh: bool = false         # the first step of a jump has its full speed
 var _cut: bool = false           # letting go may still shorten the jump
 var _ledge: Vector2i = Vector2i.ZERO
+var _short: String = ""          # the short picture on top of standing, running or falling: see ActClips.SHORT
+var _short_t: int = 0
 var _pushed_on: bool = false     # the stick was held to a side in the last step on the feet, since it stands there
 var _rising: bool = false
 
@@ -61,6 +64,26 @@ func set_feel(f: ActFeel) -> void:
 	corner = f.corner
 	if st != "dead":
 		go("air")
+
+
+func set_skin(node: Node) -> void:
+	super(node)
+	if node != null and node.has_method("has_clip"):
+		has_clip = Callable(node, "has_clip")
+
+
+func shows(clip: String) -> bool:
+	return not has_clip.is_valid() or has_clip.call(clip)
+
+
+## A short picture begins with its word. The run that follows always begins at the same place, so the last picture can lead into it.
+func tell(what: String, how: Dictionary = {}) -> void:
+	var clip := "land_hard" if what == "land" and how.weight >= ActClips.HARD else what
+	if ActClips.SHORT.has(clip) and shows(clip):
+		_short = clip
+		_short_t = 0
+		walked = 0.0
+	super(what, how)
 
 
 func _physics_process(_delta: float) -> void:
@@ -100,6 +123,8 @@ func go(to: String) -> void:
 	st = to
 	t = 0
 	_pushed_on = false
+	if _short != "land_hard" or to != "stand":
+		_short = ""
 	_stand_tall()
 	entered.emit(to)
 	if was in DASHES and not to in DASHES:
@@ -114,6 +139,7 @@ func _stand_tall() -> void:
 
 func _step() -> void:
 	t += 1
+	_short_t += 1
 	_stand_tall()
 	steps += 1
 	drop = maxi(drop - 1, 0)
@@ -129,6 +155,8 @@ func _step() -> void:
 		coyote = maxi(coyote - 1, 0)
 	_do_state()
 	_know_the_top()
+	if _short != "" and ActClips.place(_short, _short_t, _pushed_on) < 0.0:
+		_short = ""
 	if on_floor:
 		coyote = feel.coyote
 	if position.y - size.y > ActWorld.bottom() + 24:

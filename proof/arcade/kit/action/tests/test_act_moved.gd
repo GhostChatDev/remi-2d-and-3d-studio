@@ -86,7 +86,8 @@ func _run() -> void:
 	check(one("start").how.ground == "stone", "what the ground is made of comes along")
 	var feet := told.filter(func(e: Dictionary) -> bool: return e.what == "step")
 	near(feet.size(), (60 + 30) * 2.0 / 22.0, 2.0, "two steps in every 22 at full speed")
-	check(range(1, feet.size()).all(func(i: int) -> bool: return feet[i].how.foot != feet[i - 1].how.foot), "left and right by turns")
+	var order := told.map(func(e: Dictionary) -> String: return "o" if e.what in ["start", "turn"] else (str(e.how.foot) if e.what == "step" else ""))
+	check("".join(order) == "o10101o101" or "".join(order) == "o10101o10", "left and right by turns, the push-off of a start or turn is foot 0: %s" % ["".join(order)])
 	check(feet.slice(2, 5).all(func(e: Dictionary) -> bool: return absf(e.how.speed - 2.0) < 0.01), "with their speed")
 	hero.stands_on = "grass"
 	script_ = [[2, L], [20, 0]]

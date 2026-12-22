@@ -46,6 +46,11 @@ func _init() -> void:
 	swing.draw.connect(_draw_swing)
 
 
+## The hero asks which pictures there are; for one that is missing he shows its stand-in (ActClips).
+func has_clip(clip: String) -> bool:
+	return clip in ["run", "jump"] or (POSES.has(clip) and clip != "skid")
+
+
 func squash(x: float, y: float) -> void:
 	grow = Vector2(x, y).clamp(Vector2(0.6, 0.6), Vector2(1.5, 1.4))
 

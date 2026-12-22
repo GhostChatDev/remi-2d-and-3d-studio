@@ -439,7 +439,7 @@ func muzzle() -> Vector2:
 	return hand if ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(2, 2), Vector2i(4, 4))) else at
 
 
-## clip, phase, t and facing by the contract; more for those who want it: aim, shooting, flash, charge 0..1, attack, state.
+## clip (its names: ActClips), phase, t and facing by the contract; more for those who want it: aim, shooting, flash, charge 0..1, attack, state.
 func state() -> Dictionary:
 	var s := {"clip": "idle", "phase": "loop", "t": fmod(steps / 48.0, 1.0), "facing": facing, "aim": aim_way(), "shooting": shoot_t > 0, "flash": _flash > 0, "state": st,
 		"attack": attack.name if attack != null else "", "charge": clampf(float(charge) / int(feel.gun.get("charge", 1000000)), 0.0, 1.0)}
@@ -447,7 +447,7 @@ func state() -> Dictionary:
 		"stand":
 			if absf(vel.x) > 0.3:
 				s.clip = "run"
-				s.t = fmod(walked / (feel.run_speed * 22.0), 1.0)
+				s.t = fmod(walked / stride(), 1.0)
 			elif land_t > 0:
 				s.merge({"clip": "land", "phase": "recovery", "t": 1.0 - float(land_t) / LAND_STEPS}, true)
 			elif shoot_t > 0 or _aim_only():
@@ -458,6 +458,9 @@ func state() -> Dictionary:
 				s.merge({"clip": "jump", "phase": "active", "t": clampf(1.0 + vel.y / feel.speed_for(feel.jump_height), 0.0, 1.0)}, true)
 			else:
 				s.clip = "fall"
+			var slow := ActClips.APEX * feel.speed_for(feel.jump_height)
+			if absf(vel.y) < slow and _top < _left and shows("apex"):
+				s.merge({"clip": "apex", "phase": "active", "t": 0.5 + 0.5 * vel.y / slow}, true)
 		"wall": s.clip = "wall_slide"
 		"ladder", "ledge", "climb_up":
 			s.clip = "climb"
@@ -468,8 +471,10 @@ func state() -> Dictionary:
 			s.clip = attack.clip
 			s.merge(attack.phase_at(t), true)
 		"parry": s.clip = "block_high"
-		"hurt": s.merge({"clip": "hit_mid", "phase": "stun", "t": clampf(float(t + 1) / feel.hurt_steps, 0.0, 1.0)}, true)
+		"hurt": s.merge({"clip": "hurt" if shows("hurt") else "hit_mid", "phase": "stun", "t": clampf(float(t + 1) / feel.hurt_steps, 0.0, 1.0)}, true)
 		"dead": s.merge({"clip": "ko", "phase": "stun", "t": clampf(t / 30.0, 0.0, 1.0)}, true)
+	if _short != "" and st in ["stand", "air"]:
+		s.merge({"clip": _short, "phase": ActClips.SHORT[_short][0], "t": ActClips.place(_short, _short_t, _pushed_on)}, true)
 	return s
 
 

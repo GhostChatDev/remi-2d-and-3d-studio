@@ -30,6 +30,7 @@ var _throwing: String = ""
 func _init() -> void:
 	super()
 	painter = view.draw
+	has_clip = view.art.has
 	buf[ActInput.AIM] = 0
 	spike_damage = 6
 
