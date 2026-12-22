@@ -1,5 +1,5 @@
 extends TestKit
-## Squash by rows, the lean of the camera, the slow end of a fight, the rumble.
+## Squash by rows, the light on the wall, the lean of the camera, the slow end of a fight, the rumble.
 
 var stage: FxStage
 
@@ -7,6 +7,7 @@ var stage: FxStage
 func run() -> void:
 	_squash()
 	await _worn()
+	await _light()
 	await _camera()
 	await _last()
 	await _rumble()
@@ -80,6 +81,61 @@ func _open(move: String, foes: int = 1) -> void:
 	stage.look_for(move)
 	root.add_child(stage)
 	await frames(10)
+
+
+## The light of a great blow: one short flash on the wall along the way of the blade, not on the floor, behind everybody.
+func _light() -> void:
+	await _open("great")
+	var light := stage.feel.light
+	var told: Array = []
+	stage.feel.lit.connect(func(at: Vector2, how: float) -> void: told.append([at, how]))
+	stage.hero.look_play("great")
+	var steps := 0
+	var frozen_after := 0
+	for i in 60:
+		await physics_frame
+		var on := light.t < FxPulse.SEEN.size()
+		if on and steps == 0:
+			_stones(light, stage.feel.trail.places(5))
+		steps += int(on)
+		frozen_after += int(not on and steps > 0 and not ActStep.running())
+	check(steps >= 4 and steps <= 7 and frozen_after >= 3, "a flash of %d steps; for %d more steps the hit holds without it" % [steps, frozen_after])
+	check(told.size() == 1, "and lamps of the room hear of it, once")
+	var actors := stage.view.world.get_children().filter(func(n: Node) -> bool: return n is ActBody)
+	check(actors.size() == 2 and actors.all(func(n: Node) -> bool: return n.get_index() > light.get_parent().get_index()), "it lies behind hero and foe")
+	var best := INF
+	for i in 5:
+		var t := Time.get_ticks_usec()
+		light.flash(PackedVector2Array([Vector2(290, 160), Vector2(300, 150), Vector2(330, 140), Vector2(360, 150), Vector2(380, 180), Vector2(385, 210)]), 1.0, stage.style.blade)
+		best = minf(best, (Time.get_ticks_usec() - t) / 1000.0)
+	check(best < 1.5, "the step in which it begins costs %.2f ms" % best)
+	stage.free()
+	await _doors()
+
+
+func _stones(light: FxPulse, way: PackedVector2Array) -> void:
+	var on_floor := 0
+	var reached: Array[int] = []
+	for r in light.rows:
+		on_floor += int(ActWorld.solid(r[0]))
+		for k in way.size():
+			if r[1] == 0 and Rect2(r[0]).grow(1.0).has_point(way[k]) and not k in reached:
+				reached.append(k)
+	check(light.rows.size() > 30 and on_floor == 0, "%d rows of stones, none in solid ground" % light.rows.size())
+	check(reached.size() == way.size(), "brightest along the whole way of the blade: %s" % [reached])
+
+
+## In another room there is another wall.
+func _doors() -> void:
+	await _open("great")
+	var room := Node2D.new()
+	stage.view.world.add_child(room)
+	var old := stage.feel.light
+	stage.view.world.remove_child(stage.hero)
+	room.add_child(stage.hero)
+	await frames(3)
+	check(not is_instance_valid(old) and stage.feel.light.is_inside_tree() and stage.feel.light.get_parent().get_parent() == room, "after a door light and after-images lie in the new room")
+	stage.free()
 
 
 ## The most px the picture stands away from where the camera wants it, over a great blow; and in how many steps of the freeze.

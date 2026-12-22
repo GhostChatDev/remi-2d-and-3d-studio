@@ -60,6 +60,14 @@ func clear() -> void:
 	queue_redraw()
 
 
+## So many places on the way of the tip, from the oldest to the blade.
+func places(many: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in many if not tips.is_empty() else 0:
+		out.append(tips[(tips.size() - 1) * i / (many - 1)])
+	return out
+
+
 ## Where the hand was in the last step.
 func hand_was() -> Vector2:
 	return _hand

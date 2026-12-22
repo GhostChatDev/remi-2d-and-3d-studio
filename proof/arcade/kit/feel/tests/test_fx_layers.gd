@@ -101,7 +101,7 @@ func _count(out: Dictionary) -> void:
 	out.dust += f.dust.balls.size()
 	out.squash += absi(f.squash.rows)
 	out.camera += int(f.camera._t >= 0)
-	out.light += int(f.light.t < FxPulse.OPENS.size())
+	out.light += int(f.light.t < FxPulse.SEEN.size())
 	out.wet += int(wet.visible)
 
 
@@ -124,7 +124,7 @@ func _speed() -> void:
 			stage.feel._physics_process(0.0)
 			stage.feel.camera._physics_process(0.0)
 			for n: Node2D in stage.feel.loose + [stage.feel.dust, stage.feel.trail, stage.feel.contact]:
-				n._draw()              # what is left out here, after-images and light, is a handful of pictures
+				n._draw()              # what is left out here, after-images and light, is a handful of pictures; for the light see test_fx_moments
 			each.append(Time.get_ticks_usec() - t)
 		each.sort()
 		best = minf(best, each[each.size() * 9 / 10] / 1000.0)

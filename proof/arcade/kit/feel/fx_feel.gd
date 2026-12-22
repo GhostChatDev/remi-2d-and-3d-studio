@@ -21,21 +21,24 @@ const FIGHT: int = 900                 # steps after which a foe of before does 
 const LAST: Vector2 = Vector2(44, 0.35)          # steps and speed of the slow motion
 const BODY: float = 60.0               # px of the body for which all numbers of this kit are written
 
+signal lit(at: Vector2, strength: float)         # a great blow lights the room: let lamps and windows answer too
+
 static var _off: Dictionary = {}
 
 var hero: ActBody
 var style: FxStyle
 var tall: float = 1.0                  # times BODY
 var at: Dictionary = {}                # look_points() of this step, with a guess for what is missing
-var ghosts := FxGhosts.new()
+var ghosts: FxGhosts                   # these two hang in the world, behind all actors: _wall
+var light: FxPulse
 var trail := FxTrail.new()
 var dust := FxDust.new()
 var contact := FxHit.new()
 var white := FxWhite.new()
-var light := FxPulse.new()
 var squash := FxSquash.new()
 var camera := FxCamera.new()
 var loose: Array[Node2D] = []          # FxRope and FxCloth, as the style names them
+var _wall: Node2D
 var _back: Array[Node2D] = []          # they hang on the hero and draw in the world, behind him
 var _clock: int = 0                    # steps that were not frozen
 var _fast: String = ""                 # what leaves after-images now: "dash", "blow" or nothing
@@ -43,6 +46,7 @@ var _whip: float = 0.0                 # a blow will throw hair and cloth when i
 var _brake: int = 0                    # steps of a skid that are left
 var _beaten: Array[int] = []           # when foes were beaten
 var _landed: Array[Vector2] = []       # contacts that the events of this step have told
+var _flash: Vector2 = Vector2.INF      # a great blow of this step lights the wall from here
 var _others: Array[Dictionary] = []    # contacts that only the juice knows: shots, guards, blows against the hero
 
 
@@ -103,6 +107,8 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	get_tree().node_added.disconnect(_meet)
+	if is_instance_valid(_wall):
+		_wall.queue_free()
 	if ActJuice.current != null and ActJuice.current.painter == _juice:
 		ActJuice.current.painter = Callable()
 
@@ -115,11 +121,8 @@ func _meet(n: Node) -> void:
 
 func _dress() -> void:
 	trail.colours = style.blade
-	light.tall = tall
-	_behind(light)
 	dust.tall = tall
 	_behind(dust)
-	_behind(ghosts)
 	_behind(trail)
 	squash.tall = tall
 	contact.tall = tall
@@ -136,6 +139,21 @@ func _behind(n: Node2D) -> void:
 	n.show_behind_parent = true
 	hero.add_child(n)
 	_back.append(n)
+
+
+## Light on the wall and after-images lie in the world before its first actor, so they cover nobody. New in every room he comes to.
+func _stand_back() -> void:
+	_wall = Node2D.new()
+	light = FxPulse.new()
+	light.tall = tall
+	ghosts = FxGhosts.new()
+	_wall.add_child(light)
+	_wall.add_child(ghosts)
+	hero.get_parent().add_child(_wall)
+	for n in hero.get_parent().get_children():
+		if n is ActBody or n.get_children().any(func(c: Node) -> bool: return c is ActBody):
+			hero.get_parent().move_child(_wall, n.get_index())
+			return
 
 
 ## Hair and cloth of the style. "place": "behind" the body; "mid": between it and the front arm, if the hero has a look_over(), else behind;
@@ -159,6 +177,8 @@ func _hang_all() -> void:
 func _physics_process(_delta: float) -> void:
 	if loose.is_empty() and not style.loose.is_empty():
 		_hang_all()
+	if not is_instance_valid(_wall) or _wall.is_queued_for_deletion():
+		_stand_back()
 	squash.step(pictures(), hero.drawn_at(), hero.size.y, much("squash"))
 	at = points()
 	for n in _back:
@@ -177,6 +197,10 @@ func _physics_process(_delta: float) -> void:
 			_strike(o.at, o.push, o.weight, style.spark)
 	_others = []
 	_landed = []
+	if _flash != Vector2.INF and much("light") > 0.0:
+		light.flash(trail.places(5) + PackedVector2Array([_flash]), much("light"), style.blade)
+		lit.emit(_flash, much("light"))
+	_flash = Vector2.INF
 	light.step()
 	contact.step()
 	white.step()
@@ -308,9 +332,9 @@ func _is_big(how: Dictionary) -> bool:
 func _images() -> void:
 	if _fast == "blow" and hero.state().phase != "active":
 		_fast = ""
-	if _fast != "" and much("ghost") > 0.0 and _clock % FxGhosts.EVERY == 0:
+	ghosts.step(hero.drawn_at())
+	if _fast != "" and much("ghost") > 0.0:
 		ghosts.leave(body(), hero, style.ghost)
-	ghosts.step()
 
 
 ## Hair and cloth go on, slowly, while a hit holds the time. A blow blows them back; when it is over the body stands, but they do not know it
@@ -368,7 +392,7 @@ func _hit(how: Dictionary) -> void:
 	FxCamera.rumble(weight, much("rumble"))
 	if weight == 4 or how.get("move", "") in style.signature:
 		camera.lean(where, much("camera"))
-		light.flash(where, much("light"), style.blade)
+		_flash = where
 	var other: Variant = how.get("other")
 	if is_instance_valid(other) and other is ActBody:
 		_break(other, where, push, FxHit.PIECES[weight])
