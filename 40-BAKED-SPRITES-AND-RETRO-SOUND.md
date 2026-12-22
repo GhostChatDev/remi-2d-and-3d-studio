@@ -93,6 +93,26 @@ Rendering takes about 1 s for a tune here and an estimated 5 s on a phone, so th
 
 A tune in text can be read in a review, moved by two half notes, played faster for the last round.
 
+## 7. Drawn pixel heroes by data
+
+The third way beside baking a 3D body and drawing by hand: `proof/arcade/kit/draw` paints flat parts like a pixel artist (one lamp, five tones, a seam where parts meet, a dark line round everything), and code makes the pictures in between.
+
+![The same moves on two bodies: run, first blow, drop point, launcher and last blow of the winder and of the anchor smith; below, the stone porter with moves of its own](design/arcade/drawn-heroes.png)
+
+- **One line dresses anybody**, hero or foe: `SprSkin.wear(hero, SprSheet.open("res://art/hero"))`. It shows body and "over" picture, turns with him, and answers `look_points()`, `look_body()`, `look_over()` for feel and viewer.
+- **A body is data, a move is data, and neither knows the other.** Hips count in leg lengths, hands in arm lengths. So the same moves fit a slim swordswoman and a broad smith with an anchor. Copy a file in `kit/draw/bodies` for your own hero; read the guide at the top of `drw_moves.gd` for your own move.
+- **The library has a hero's whole life:** idle, run, start, turn, skid, crouch, jump, apex, fall, wall_slide, land, land_hard, dash, dash_end, hurt, ko, and nine blows (`sword_1` to `sword_3`, `sword_up`, `sword_air`, `sword_air_2`, `sword_air_3`, `sword_down`, `sword_final`). A foe brings idle, walk_f, hit_mid, launched, knockdown, dizzy, ko and one clip for each pattern (`strike` asks for `hook`).
+- **A clip that is not there gives a warning** and stands in `sheet.missing`; the first clip of the sheet is shown instead. So bake idle first, and let a test ask that `missing` is empty.
+- **Draw the poses that count, not the pictures.** By itself the kit makes arcs, hips that sink, a head that comes late, holds that drift, tails and coats that follow, and feet that stand. More pictures come only where much moves, and the contact has its own.
+- **Moves join.** A clip may begin with a pose out of another (`"run@0.4"`), so that starting, turning and stopping have no jump.
+- **The wind-up decides.** Against the way of the blow, with the whole body, reached early and held. The picture before the contact must not show the blow yet.
+- **Judge the black shape first:** `draw.gd ... look=look.png` puts it under every picture. If hood, tail and blade are one lump, no colour helps.
+- **Look at it moving:** `kit/draw/tools/see.sh sword_1 drw_winder` films it, with a strip, the paths and the faults it can measure.
+- **Bake the whole library when you build, not at the first start:** `godot --headless -s kit/draw/tools/draw.gd -- body=... out=...`. The winder with 25 moves became 397 pictures (0.8 MB) in 55 s, on 4 cores that others were using too. `DrwBake.open(...)` bakes at the first start and keeps the sheet: good for trying a few clips, too slow for a player. No screen needed.
+- The sheet also knows where hand, tip, head and feet are in each picture (`SprSheet.points`), and how far one round of running goes (`strides`), so that feet stand on the floor.
+
+Which way? A 3D body for many fighters with many moves; drawn by data for a few figures that must look painted.
+
 ## Not proven
 
 **Nobody has heard the sounds.** Length, loudness, pitch and clean loops are measured; if it's beautiful, ears must say. The pictures were looked at one by one, by a machine and not by an artist.

@@ -266,7 +266,7 @@ static func save(made: Dictionary, path: String) -> Error:
 	var f := FileAccess.open(path + ".json", FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
-	f.store_string(JSON.stringify(json) + "\n")
+	f.store_string(JSON.stringify(json, "", false) + "\n")          # the clips stay in order: the first one stands in for a missing one
 	return OK
 
 
