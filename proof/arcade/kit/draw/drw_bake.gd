@@ -63,13 +63,20 @@ static func bake(body: DrwBody, how: Dictionary = {}) -> Dictionary:
 
 ## The sheet of a body script: from user:// if this very body and these moves were baked before, else baked now (a few seconds).
 static func open(path: String, how: Dictionary = {}) -> SprSheet:
-	var sources := FileAccess.get_file_as_string(path)
-	for script: Script in [DrwMoves, DrwMove, DrwBody, DrwTake, DrwCloth, DrwInk]:
-		sources += FileAccess.get_file_as_string(script.resource_path)
-	var file := "user://drawn/%s_%s" % [path.get_file().get_basename(), (sources + str(how) + Engine.get_version_info().string).md5_text().left(12)]
+	var body := DrwBody.open(path)
+	var file := "user://drawn/%s_%s" % [path.get_file().get_basename(), key(body, how)]
 	if not FileAccess.file_exists(file + ".json"):
-		SprBake.save(bake(DrwBody.open(path), how), file)
+		SprBake.save(bake(body, how), file)
 	return SprSheet.open(file)
+
+
+## Changes with the body, the moves, the engine and the painter. An exported game has no source text of these: there its version stands for them.
+static func key(body: DrwBody, how: Dictionary) -> String:
+	var all := str([body.data, how, DrwMoves.ALL, DrwMoves.POSES, Engine.get_version_info().string, ProjectSettings.get_setting("application/config/version", "")])
+	for script: Script in [DrwMove, DrwBody, DrwTake, DrwCloth, DrwInk]:
+		if FileAccess.file_exists(script.resource_path):
+			all += FileAccess.get_file_as_string(script.resource_path)
+	return all.md5_text().left(12)
 
 
 ## Cuts every picture to what is drawn, stores equal ones once and puts them on shelves.

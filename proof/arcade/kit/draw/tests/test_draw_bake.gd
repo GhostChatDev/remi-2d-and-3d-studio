@@ -27,6 +27,11 @@ func run() -> void:
 	var one := DrwBake.open("res://kit/draw/bodies/drw_winder.gd", {"clips": ["cut"]})
 	start = Time.get_ticks_msec()
 	check(one.problems.is_empty() and DrwBake.open("res://kit/draw/bodies/drw_winder.gd", {"clips": ["cut"]}) == one and Time.get_ticks_msec() - start < 100, "baked at the first start, only opened later")
+	var other := DrwBody.open("res://kit/draw/bodies/drw_winder.gd")
+	var name := DrwBake.key(other, {})
+	other.data = other.data.duplicate(true)
+	other.data.bones.thigh = 30.0
+	check(DrwBake.key(other, {}) != name and DrwBake.key(DrwBody.open("res://kit/draw/bodies/drw_winder.gd"), {}) == name, "another body is baked anew, even in an exported game that has no source text")
 
 
 ## Outside of a hold two neighbours are never the same picture, or a step is wasted.
