@@ -3,6 +3,7 @@ extends TestKit
 
 
 func run() -> void:
+	_falls()
 	StrSave.place = "user://street_test_parts.json"
 	_art()
 	_signs()
@@ -235,3 +236,15 @@ func _practice() -> void:
 func _run(m: StrMatch, bits: int, steps: int) -> void:
 	for i in steps:
 		m.step(bits, 0)
+
+
+## A body that turns over in the air needs many pictures, or it jumps: they were once so few that nine tenths of it moved at a time.
+func _falls() -> void:
+	var few: Array[String] = []
+	for id in StrRoster.IDS:
+		var sheet := StrArt.sheet(id)
+		for need: Array in [["thrown", 18], ["knockdown", 12], ["ko", 12], ["launched", 8]]:
+			var n: int = sheet.clips[need[0]].stun.size()
+			if n < need[1]:
+				few.append("%s %s %d" % [id, need[0], n])
+	check(few.is_empty(), "falls and throws have enough pictures %s" % [few])

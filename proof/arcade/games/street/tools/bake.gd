@@ -4,8 +4,8 @@ extends SceneTree
 ## "faces" bakes the portraits instead, "crowd" the people who look on. Which clips and how many frames follows from the moves in the data of each fighter.
 
 const LOOPS: Dictionary = {"guard_idle": 12, "walk_f": 12, "walk_b": 12, "crouch": 6, "block_high": 3, "block_low": 3, "fall": 4, "win": 10, "lie": 1, "talk": 8}
-const STUNS: Dictionary = {"hit_high": 7, "hit_mid": 7, "hit_low": 7, "hit_crouch": 6, "hit_air": 7, "launched": 6, "knockdown": 8, "thrown": 12, "ko": 6}
-const STEPS: Dictionary = {"dash": [3, 3, 3], "backdash": [3, 3, 3], "jump": [4, 7, 0], "land": [0, 0, 4], "get_up": [5, 5, 4]}
+const STUNS: Dictionary = {"hit_high": 7, "hit_mid": 7, "hit_low": 7, "hit_crouch": 6, "hit_air": 7, "launched": 9, "knockdown": 14, "thrown": 20, "ko": 13}
+const STEPS: Dictionary = {"dash": [3, 3, 3], "backdash": [3, 3, 3], "jump": [4, 7, 0], "land": [0, 0, 4], "get_up": [8, 6, 4]}
 const JOB: Dictionary = {"height_px": 110, "body_m": 1.8, "colours": 32, "steps": 4, "cast": 3, "speck": 20, "width": 2048, "views": {"": [30.0, 5.0]}}
 const FACE: Dictionary = {"height_px": 330, "body_m": 1.8, "colours": 32, "steps": 4, "cast": 6, "speck": 60, "small_pixels": 3, "reach": 0.8, "views": {"": [48.0, 2.0]}}
 const CROWD: Dictionary = {"height_px": 74, "body_m": 1.8, "steps": 3, "cast": 2, "speck": 14, "width": 512, "views": {"": [58.0, 4.0]}, "clips": {"idle": {"loop": 6}, "talk": {"loop": 8}, "win": {"loop": 6}}}
@@ -62,9 +62,10 @@ static func clips_of(data: FightData) -> Dictionary:
 				out[clip][RigClips.PHASES[i]] = STEPS[clip][i]
 	for m in data.moves:
 		var now: Dictionary = out.get_or_add(m.clip, {})
-		now.startup = maxi(now.get("startup", 0), clampi(m.startup / 2, 3, 7))
+		# what moves fast needs more pictures: the way out most of all
+		now.startup = maxi(now.get("startup", 0), clampi(ceili(m.startup / 1.6), 3, 12))
 		now.active = maxi(now.get("active", 0), clampi(ceili(m.active / 2.0), 2, 5))
-		now.recovery = maxi(now.get("recovery", 0), clampi(m.recovery / 3, 4, 8))
+		now.recovery = maxi(now.get("recovery", 0), clampi(ceili(m.recovery / 2.6), 4, 10))
 	return out
 
 
