@@ -79,14 +79,14 @@ func _ready() -> void:
 	add_child(back)
 	fx = BlaFx.new()
 	hero.fx = fx
-	pass
+	map.painter = BlaView.tile.bind(id)
 	for m in map.movers:
 		m.colour = Color("#c8a050")
 	shots = Shots.new()
 	shots.painter = BlaPaint.shot
 	camera = ActCamera.new()
 	var low := Node2D.new()                      # things and decoration behind everyone
-	pass
+	low.draw.connect(func() -> void: BlaView.draw(self, low))
 	low.name = "Low"
 	for n: Node in [map, low, shots, fx, ActJuice.new()]:
 		add_child(n)
