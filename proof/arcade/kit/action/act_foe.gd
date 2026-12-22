@@ -12,7 +12,7 @@ signal was_hit(damage: int, result: String)
 signal died(foe: ActFoe)
 
 const REST: Dictionary = {"size": Vector2i(14, 16), "hp": 6, "damage": 2, "touch": true, "speed": 0.6, "pull": 0.22, "fall_max": 5.0, "sight": 90, "sight_y": 40, "rest": 40, "poise": 0, "weight": 1.0,
-	"juggle": 6, "guard": false, "turn": 1, "flies": false, "sees_first": true, "dead_steps": 24, "dizzy": 70, "colour": Color("#c2566b")}
+	"juggle": 6, "bounce": 0.0, "guard": false, "turn": 1, "flies": false, "sees_first": true, "dead_steps": 24, "dizzy": 70, "colour": Color("#c2566b")}
 ## What each kind changes. `brain`: how it moves while it does not attack.
 const KINDS: Dictionary = {
 	"walker": {"brain": "walk", "sight": 40, "pattern": {"type": "strike", "warn": 22, "active": 6, "lunge": 1.8, "recover": 34}},
@@ -298,9 +298,10 @@ func _return_home() -> void:
 
 
 ## Thrown into the air: everyone may keep it there, each hit weighs more, and after `juggle` hits it falls untouchable.
+## With `bounce` (0.5: half of the speed it came down with) it springs off the floor until it is slow, still in reach.
 func _fly() -> void:
 	var down := vel.y
-	vel.y = minf(vel.y + pull() * (1.0 + 0.12 * juggled), data.fall_max)
+	vel.y = maxf(vel.y, minf(vel.y + pull() * (1.0 + 0.12 * juggled), data.fall_max))     # thrown down it may be faster
 	var x := vel.x
 	move(vel)
 	if wall != 0:
@@ -308,8 +309,22 @@ func _fly() -> void:
 		tell("bounce", {"speed": absf(x)})
 	if on_floor and down >= 0.0:
 		ActJuice.dust(position, 0.0)
+		if _springs(down):
+			vel.y = -down * float(data.bounce)
+			on_floor = false
+			tell("bounce", {"speed": down})
+			return
 		hurt.safe = 30
 		go("down")
+
+
+func _springs(down: float) -> bool:
+	return st == "fly" and down * float(data.bounce) > 1.5 * tall
+
+
+func _came_down(speed: float, weight: int) -> void:
+	if not _springs(speed):
+		super(speed, weight)
 
 
 ## Everything that hits it comes in here.
@@ -339,9 +354,9 @@ func take(hit: Dictionary) -> String:
 	hurt.on = true
 	var up: float = hit.get("launch", 0.0)
 	vel.x = float(hit.get("knock", 0.0)) * float(data.weight)
-	if data.weight > 0.0 and (up > 0.0 or st == "fly"):
+	if data.weight > 0.0 and (up > 0.0 or st == "fly" or (up < 0.0 and not on_floor)):
 		juggled += 1
-		vel.y = -maxf(up, 2.0 * tall) * float(data.weight) * pow(0.92, juggled - 1)
+		vel.y = -up if up < 0.0 else -maxf(up, 2.0 * tall) * float(data.weight) * pow(0.92, juggled - 1)
 		on_floor = false
 		go("fly")
 		if juggled >= int(data.juggle):

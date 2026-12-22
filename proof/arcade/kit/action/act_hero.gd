@@ -122,8 +122,21 @@ func _try_actions() -> void:
 	if feel.parry > 0 and on_floor and can("parry") and press(ActInput.SPECIAL):
 		go("parry")
 	_try_attack()
+	if _follows() and held & ActInput.JUMP:
+		buf[ActInput.JUMP] = maxi(buf[ActInput.JUMP], 1)      # held is enough
 	super()
 	_try_shoot()
+
+
+## A launcher that hit lets him go up behind.
+func _follows() -> bool:
+	return attack != null and attack.follow > 0.0 and connected and on_floor
+
+
+func jump(height: float, kind: String) -> void:
+	var up := attack.follow if _follows() else 0.0
+	super(up if up > 0.0 else height, kind)
+	_cut = _cut and up <= 0.0
 
 
 func _do_state() -> void:
@@ -254,6 +267,7 @@ func _answer(results: Array[Dictionary]) -> void:
 	if attack.bounce > 0.0 and not on_floor:
 		var up := attack.bounce
 		air_jumps = feel.air_jumps
+		air_dashes = feel.air_dashes
 		go("air")
 		vel.y = -up
 		_fresh = true

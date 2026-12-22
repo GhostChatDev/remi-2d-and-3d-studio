@@ -23,6 +23,8 @@ extends Resource
 @export var rise_steps: int = 20          # to the top
 @export var fall_ratio: float = 1.0       # how much heavier it falls than it rises
 @export var fall_max: float = 5.0
+@export var apex_part: float = 1.0        # pull near the top while the button is held: at 0.5 it floats a moment there; the height stays the same
+@export var hard_rest: int = 0            # steps after a hard landing (weight 3 and 4) in which the stick is not heard; every button is
 @export var jump_cut: float = 0.35        # what is left of the rise when the button is let go; 1 is a fixed jump
 @export var coyote: int = 6               # steps after an edge in which a jump still counts
 @export var buffer: int = 5               # steps a press waits for its moment
@@ -84,6 +86,9 @@ const TABLE: Dictionary = {
 @export var table: Dictionary = TABLE.duplicate(true)
 
 
+const APEX: int = 4                       # near the top: as slow as in the last 4 steps of the rise
+
+
 ## Pull per step while rising: after a jump speed of rise_steps times this, step n moves (rise_steps - n + 1) times this,
 ## so the top is exactly jump_height after exactly rise_steps.
 func gravity() -> float:
@@ -98,7 +103,8 @@ func tall() -> float:
 ## Speed up for a jump of that height under the same pull.
 func speed_for(height: float) -> float:
 	var g := gravity()
-	return g * (sqrt(1.0 + 8.0 * height / g) - 1.0) / 2.0
+	var h := maxf(height - 0.5 * APEX * APEX * g * (1.0 / apex_part - 1.0), height * 0.5)     # less what the slow top adds
+	return g * (sqrt(1.0 + 8.0 * h / g) - 1.0) / 2.0
 
 
 func has(skill: String) -> bool:

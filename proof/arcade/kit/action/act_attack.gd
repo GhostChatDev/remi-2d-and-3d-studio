@@ -18,7 +18,8 @@ extends Resource
 @export var damage: int = 1
 @export var hits: int = 1                          # how often it hits the same target while active
 @export var knock: float = -1.0                    # px per step away, -1: by the weight
-@export var launch: float = 0.0                    # px per step up; above 0 lifts the target off its feet
+@export var launch: float = 0.0                    # px per step up; above 0 lifts the target off its feet, below 0 throws down whom it meets in the air
+@export var follow: float = 0.0                    # px he goes up behind whom he launched while jump is held (from cancel_hit "jump" on); 0: a jump as always
 @export var stun: int = -1                         # steps the target is helpless, -1: by the weight
 @export var freeze: int = -1                       # steps everyone stops, -1: by the weight
 @export var shake: float = 0.0                     # more shake than the weight gives, 0..1
@@ -54,7 +55,7 @@ func scaled(k: float) -> ActAttack:
 	a.boxes = boxes.map(func(b: Rect2i) -> Rect2i: return grown(b, k))
 	a.land_box = grown(land_box, k)
 	a.knock = (knock if knock >= 0.0 else ActWeight.KNOCK[weight if weight > 0 else ActWeight.MID]) * k
-	for px: String in ["launch", "lunge", "hop", "bounce", "slam"]:
+	for px: String in ["launch", "follow", "lunge", "hop", "bounce", "slam"]:
 		a.set(px, float(get(px)) * k)
 	return a
 
@@ -126,6 +127,8 @@ func problems() -> Array[String]:
 		out.append("%s: needs at least 1 step of startup and of active" % name)
 	if not box.has_area() and boxes.is_empty() and not land_box.has_area():
 		out.append("%s: has no hit box" % name)
+	if follow > 0.0 and not cancel_hit.has("jump"):
+		out.append("%s: follow needs a step in cancel_hit \"jump\"" % name)
 	if weight == 0:
 		out.append("%s: names no weight (light, mid, heavy, finisher)" % name)
 	for table: Dictionary in [cancel, cancel_hit]:

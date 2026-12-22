@@ -34,6 +34,7 @@ var dash_rest: int = 0
 var dash_dir: int = 1
 var dash_len: int = 0
 var wall_side: int = 0
+var shaken: int = 0              # steps after a hard landing without the stick, see ActFeel.hard_rest
 var land_t: int = 0
 var let_go: int = 0
 var ledge_rest: int = 0
@@ -140,6 +141,7 @@ func _stand_tall() -> void:
 func _step() -> void:
 	t += 1
 	_short_t += 1
+	shaken = maxi(shaken - 1, 0)
 	_stand_tall()
 	steps += 1
 	drop = maxi(drop - 1, 0)
@@ -211,7 +213,7 @@ func _stand() -> void:
 		size = Vector2i(feel.size.x, feel.crouch_height)
 		return _crouch()
 	var walled := stick.x != 0 and wall_near(stick.x)
-	var push := 0.0 if walled or _aim_only() else stick.x * feel.run_speed
+	var push := 0.0 if walled or shaken > 0 or _aim_only() else stick.x * feel.run_speed
 	var before := vel.x
 	vel = Vector2(_speed(vel.x, push, feel.run_steps, feel.stop_steps, feel.run_speed), 0.0)
 	if push != 0.0 and before == 0.0 and not _pushed_on:
@@ -315,7 +317,9 @@ func _fall(part: float = 1.0) -> void:
 		vel.y *= feel.jump_cut
 		_cut = false
 	if not _fresh:
-		vel.y = minf(vel.y + feel.gravity() * part * (feel.fall_ratio if vel.y >= 0.0 else 1.0), feel.fall_max)
+		var g := feel.gravity()
+		var floats := feel.apex_part < 1.0 and held & ActInput.JUMP and st in ["air", "attack"] and absf(vel.y) <= g * ActFeel.APEX
+		vel.y = minf(vel.y + g * part * (feel.apex_part if floats else feel.fall_ratio if vel.y >= 0.0 else 1.0), feel.fall_max)
 	_fresh = false
 
 
@@ -353,6 +357,11 @@ func _land(down: float) -> void:
 		ActJuice.dust(position, -1.0)
 		ActJuice.dust(position, 1.0)
 	landed.emit(down)
+
+
+func _came_down(speed: float, weight: int) -> void:
+	shaken = feel.hard_rest + 1 if weight >= ActClips.HARD and feel.hard_rest > 0 else 0
+	super(speed, weight)
 
 
 func _wall() -> void:
