@@ -1,13 +1,14 @@
 # Game studio for Godot 4: read this page, then only what your job needs
 
-A handbook (00 to 42) and tested code (`proof/`) for making original 2D and 3D games. All of it together is about 150,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
+**New project: one command.** With Godot 4.7, in this folder: `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. In about 15 seconds there is a small whole game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its own AGENTS.md says what to change where and which sections to read next. `side-action` is the start for the first five rows of table A; `-- list` shows all kinds. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
+
+This studio is a handbook (00 to 42) and tested code (`proof/`) for original 2D and 3D games, together about 150,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
 
 ## How to read
 1. Find your kind of game in table A and your job in table B. Read those sections, nothing else.
 2. `36 §2` means chapter 36, section 2. Get its lines: `grep "^36" CONTENTS.md`, then `sed -n '26,31p' 36-*.md`. Can't run commands? Open the chapter and search for the heading.
 3. Need a word that is not in the tables? `grep -i "coyote" CONTENTS.md [0-9]*.md`, then open only those lines.
 4. Code: read the comment at the top of a kit file and its block in `proof/arcade/CONTRACT.md`. Open a whole file only to change it.
-5. Next job, next row. What you read for the last job does not need reading again.
 
 ## A. Kind of game (read once, at the start)
 | Game | Read | Kits in `proof/arcade/kit/` | Example in `proof/arcade/games/` |
@@ -51,11 +52,12 @@ A handbook (00 to 42) and tested code (`proof/`) for making original 2D and 3D g
 
 ## Always
 - The person's idea leads. Games they name are references for feel, never for names, looks, levels or music.
-- Copy whole kit folders into `kit/` of the game's own repo and leave them unchanged. The people and places of our example games stay here.
+- Kits in a game's `kit/` stay unchanged. The people and places of our example games stay here.
+- `godot --headless -s tools/studio.gd -- check` in the game before every pull request. "Could not find base class": `godot --headless --import` once. Any SCRIPT ERROR is red, also with exit code 0.
 - Gray boxes first. Art only after moving and hitting feel good.
 - Every feel number has a name and a unit. Rules get tests that run without a screen; never weaken a test.
 - One step, one pull request, about 400 lines. Say what was not checked.
 - Each chapter from 32 on has "Not proven": read it before you promise something.
 
 ## Changing the studio itself
-Run `node design/source/make-contents.js` after any change of a chapter, then `node design/source/check-chapters.js`, `node --test design/source/*.test.js` and `proof/run-tests.sh <word>`.
+Run `node design/source/make-contents.js` after any change of a chapter, then `node design/source/check-chapters.js`, `node --test design/source/*.test.js` and `proof/run-tests.sh <word>`. A new kind of start: `starters/README.md`.

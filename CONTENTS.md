@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 151,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 152,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -156,25 +156,25 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 06 §8 | lines 141-153 | 140 tokens | 8. Pacing per level
 06 §9 | lines 154-169 | 296 tokens | 9. Naming things originally
 
-07 = 07-BUILD-PLAN.md | whole file 6248 tokens | Build plan: from idea to store
+07 = 07-BUILD-PLAN.md | whole file 6334 tokens | Build plan: from idea to store
 07 step 0 | lines 25-41 | 303 tokens | Step 0. The brief
-07 step 1 | lines 42-63 | 604 tokens | Step 1. Project skeleton, input map, smoke test, export presets
-07 step 2 | lines 64-86 | 568 tokens | Step 2. Core movement feel (graybox)
-07 step 3 | lines 87-107 | 406 tokens | Step 3. The core action (the main verb)
-07 step 4 | lines 108-129 | 478 tokens | Step 4. One enemy and one hazard
-07 step 5 | lines 130-153 | 477 tokens | Step 5. First level, graybox (the vertical slice)
-07 step 6 | lines 154-171 | 282 tokens | Step 6. Playtest pass
-07 step 7 | lines 172-189 | 300 tokens | Step 7. Art style lock and first real art
-07 step 8 | lines 190-207 | 271 tokens | Step 8. Animation pass
-07 step 9 | lines 208-225 | 237 tokens | Step 9. Sound pass
-07 step 10 | lines 226-241 | 327 tokens | Step 10. UI, menus, settings
-07 step 11 | lines 242-260 | 254 tokens | Step 11. Save system
-07 step 12 | lines 261-276 | 265 tokens | Step 12. Content in small batches (repeat many times)
-07 step 13 | lines 277-292 | 198 tokens | Step 13. Juice and polish pass (repeat when needed)
-07 step 14 | lines 293-310 | 275 tokens | Step 14. Performance and phone pass
-07 step 15 | lines 311-328 | 296 tokens | Step 15. Store builds
-07 step 16 | lines 329-342 | 188 tokens | Step 16. Launch checklist
-07 - | lines 343-346 | 58 tokens | After launch
+07 step 1 | lines 42-64 | 689 tokens | Step 1. Project skeleton, input map, smoke test, export presets
+07 step 2 | lines 65-87 | 568 tokens | Step 2. Core movement feel (graybox)
+07 step 3 | lines 88-108 | 406 tokens | Step 3. The core action (the main verb)
+07 step 4 | lines 109-130 | 478 tokens | Step 4. One enemy and one hazard
+07 step 5 | lines 131-154 | 477 tokens | Step 5. First level, graybox (the vertical slice)
+07 step 6 | lines 155-172 | 282 tokens | Step 6. Playtest pass
+07 step 7 | lines 173-190 | 300 tokens | Step 7. Art style lock and first real art
+07 step 8 | lines 191-208 | 271 tokens | Step 8. Animation pass
+07 step 9 | lines 209-226 | 237 tokens | Step 9. Sound pass
+07 step 10 | lines 227-242 | 327 tokens | Step 10. UI, menus, settings
+07 step 11 | lines 243-261 | 254 tokens | Step 11. Save system
+07 step 12 | lines 262-277 | 265 tokens | Step 12. Content in small batches (repeat many times)
+07 step 13 | lines 278-293 | 198 tokens | Step 13. Juice and polish pass (repeat when needed)
+07 step 14 | lines 294-311 | 275 tokens | Step 14. Performance and phone pass
+07 step 15 | lines 312-329 | 296 tokens | Step 15. Store builds
+07 step 16 | lines 330-343 | 188 tokens | Step 16. Launch checklist
+07 - | lines 344-347 | 58 tokens | After launch
 
 08 = 08-GODOT-TECH.md | whole file 5429 tokens | Godot 4 tech handbook
 08 §1 | lines 9-48 | 492 tokens | 1. Project structure
@@ -608,15 +608,15 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 41 §8 | lines 89-92 | 52 tokens | 8. What bots can't tell you
 41 - | lines 93-103 | 167 tokens | Ready prompt (any step)
 
-42 = 42-ARCADE-RECIPES.md | whole file 2347 tokens | 42. Arcade recipes: eight games that start from the kits
-42 A1 | lines 24-34 | 284 tokens | A1. 3D fighter
-42 A2 | lines 35-43 | 213 tokens | A2. 2D fighter
-42 A3 | lines 44-51 | 181 tokens | A3. Run-and-gun
-42 A4 | lines 52-61 | 184 tokens | A4. Blade action
-42 A5 | lines 62-69 | 179 tokens | A5. Castle or run
-42 A6 | lines 70-77 | 178 tokens | A6. Monster RPG
-42 A7 | lines 78-87 | 238 tokens | A7. 3D sword adventure
-42 A8 | lines 88-99 | 204 tokens | A8. Online co-op
-42 - | lines 100-103 | 56 tokens | Not proven
-42 - | lines 104-113 | 139 tokens | Ready prompt (step 0, any arcade recipe)
+42 = 42-ARCADE-RECIPES.md | whole file 2410 tokens | 42. Arcade recipes: eight games that start from the kits
+42 A1 | lines 26-36 | 284 tokens | A1. 3D fighter
+42 A2 | lines 37-45 | 213 tokens | A2. 2D fighter
+42 A3 | lines 46-53 | 181 tokens | A3. Run-and-gun
+42 A4 | lines 54-63 | 184 tokens | A4. Blade action
+42 A5 | lines 64-71 | 179 tokens | A5. Castle or run
+42 A6 | lines 72-79 | 178 tokens | A6. Monster RPG
+42 A7 | lines 80-89 | 238 tokens | A7. 3D sword adventure
+42 A8 | lines 90-101 | 204 tokens | A8. Online co-op
+42 - | lines 102-105 | 56 tokens | Not proven
+42 - | lines 106-115 | 139 tokens | Ready prompt (step 0, any arcade recipe)
 ```
