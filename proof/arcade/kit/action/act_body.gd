@@ -1,0 +1,213 @@
+class_name ActBody
+extends CharacterBody2D
+## Base of everything that moves: `position` is the middle of the feet and always a whole pixel; the rest of a pixel waits in `rest`.
+## It moves one axis at a time against ActWorld, so it can not pass a wall at any speed.
+## It is still a CharacterBody2D with a collision shape: Area2D zones of a game notice it.
+## Picture: give `painter` (called inside _draw) or set_skin(node); both read state().
+
+signal squashed                  # a moving block pressed it against a wall
+
+const LAYER_ACTOR: int = 2       # physics layer value of actors, for Area2D zones
+
+var vel: Vector2 = Vector2.ZERO  # px per step
+var rest: Vector2 = Vector2.ZERO # part of a pixel not walked yet
+var size: Vector2i = Vector2i(12, 24): set = _set_size
+var facing: int = 1              # 1 right, -1 left
+var on_floor: bool = false
+var wall: int = 0                # side of the wall that stopped the last move: -1, 0, 1
+var head_hit: bool = false
+var drop: int = 0                # steps in which one-way platforms do not hold
+var corner: int = 0              # px of help at corners
+var ghost: bool = false          # flies through walls
+var painter: Callable = Callable()  # func(body: ActBody, state: Dictionary) -> void, draws with body.draw_*
+var skin: Node = null
+var _shape: CollisionShape2D = null
+
+
+func _init() -> void:
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	collision_layer = LAYER_ACTOR
+	collision_mask = 0
+	_shape = CollisionShape2D.new()
+	_shape.shape = RectangleShape2D.new()
+	add_child(_shape)
+	_set_size(size)
+
+
+func _enter_tree() -> void:
+	ActWorld.actors.append(self)
+
+
+func _exit_tree() -> void:
+	ActWorld.actors.erase(self)
+
+
+func _set_size(s: Vector2i) -> void:
+	size = s
+	if _shape != null:
+		(_shape.shape as RectangleShape2D).size = Vector2(s)
+		_shape.position = Vector2(0.0, -s.y * 0.5)
+
+
+func box() -> Rect2i:
+	return Rect2i(int(position.x) - size.x / 2, int(position.y) - size.y, size.x, size.y)
+
+
+func middle() -> Vector2:
+	return position - Vector2(0.0, size.y / 2)
+
+
+## Puts the feet on a place at once.
+func place(at: Vector2) -> void:
+	position = at.round()
+	rest = Vector2.ZERO
+	on_floor = _floor_below()
+
+
+## One step of movement by v px. Sets on_floor, wall, head_hit and stops the speed that ran into something.
+func move(v: Vector2) -> void:
+	wall = 0
+	head_hit = false
+	rest += v
+	var whole := Vector2i(roundi(rest.x), roundi(rest.y))
+	rest -= Vector2(whole)
+	if ghost:
+		position += Vector2(whole)
+		on_floor = false
+		return
+	_move_x(whole.x)
+	_move_y(whole.y)
+	on_floor = vel.y >= 0.0 and _floor_below()
+	velocity = vel * 60.0
+
+
+func _move_x(n: int) -> void:
+	var dir := signi(n)
+	if n == 0:
+		return
+	var b := box()
+	if not ActWorld.solid(Rect2i(b.position.x + mini(n, 0), b.position.y, b.size.x + absi(n), b.size.y)):
+		position.x += n
+		return
+	for i in absi(n):
+		b.position.x += dir
+		if ActWorld.solid(b):
+			var lift := _step_up(b)
+			if lift == 0:
+				wall = dir
+				rest.x = 0.0
+				vel.x = 0.0
+				return
+			b.position.y -= lift
+			position.y -= lift
+		position.x += dir
+
+
+## In the air, a foot that catches a corner by a few pixels is lifted over it.
+func _step_up(b: Rect2i) -> int:
+	if on_floor or vel.y < 0.0:
+		return 0
+	for i in range(1, corner + 1):
+		if not ActWorld.solid(Rect2i(b.position - Vector2i(0, i), b.size)):
+			return i
+	return 0
+
+
+func _move_y(n: int) -> void:
+	var dir := signi(n)
+	for i in absi(n):
+		if dir > 0 and _floor_below():
+			_stop_y()
+			return
+		var b := box()
+		b.position.y += dir
+		if dir < 0 and ActWorld.solid(b):
+			var side := _slip(b)
+			if side == 0:
+				head_hit = true
+				_stop_y()
+				return
+			position.x += side
+		position.y += dir
+
+
+func _stop_y() -> void:
+	rest.y = 0.0
+	vel.y = 0.0
+
+
+## A head that meets a corner by a few pixels slides around it. Returns the px to move aside, 0 when there is no way.
+func _slip(b: Rect2i) -> int:
+	for i in range(1, corner + 1):
+		for side: int in [1, -1]:
+			if not ActWorld.solid(Rect2i(b.position + Vector2i(i * side, 0), b.size)) \
+					and not ActWorld.solid(Rect2i(b.position + Vector2i(i * side, 1), b.size)):
+				return i * side
+	return 0
+
+
+func _floor_below() -> bool:
+	var b := box()
+	if ActWorld.solid(Rect2i(b.position.x, b.end.y, b.size.x, 1)):
+		return true
+	return drop <= 0 and ActWorld.one_way(b.end.y, b.position.x, b.end.x)
+
+
+## Is there a wall within `reach` px on that side?
+func wall_near(side: int, reach: int = 1) -> bool:
+	var b := box()
+	return ActWorld.solid(Rect2i(b.end.x if side > 0 else b.position.x - reach, b.position.y, reach, b.size.y))
+
+
+## Would the feet still have ground after walking `ahead` px?
+func ground_ahead(side: int, ahead: int = 4) -> bool:
+	var b := box()
+	var x := b.end.x + ahead - 1 if side > 0 else b.position.x - ahead
+	return ActWorld.solid(Rect2i(x, b.end.y, 1, 2)) or ActWorld.one_way(b.end.y, x, x + 1)
+
+
+## A moving block carries or pushes it. True when it could move all the way.
+func pushed(by: Vector2i) -> bool:
+	for axis in 2:
+		for i in absi(by[axis]):
+			var d := Vector2i.ZERO
+			d[axis] = signi(by[axis])
+			var b := box()
+			b.position += d
+			if ActWorld.solid(b):
+				return false
+			position += Vector2(d)
+	return true
+
+
+## What the picture shows: clip and phase by the names of the contract, t 0..1, facing 1 or -1.
+func state() -> Dictionary:
+	return {"clip": "idle", "phase": "loop", "t": 0.0, "facing": facing}
+
+
+## Replaces the drawn shape. If the node has show_state(state: Dictionary), it is called every step.
+func set_skin(node: Node) -> void:
+	if skin != null:
+		skin.queue_free()
+	skin = node
+	if node != null:
+		add_child(node)
+	queue_redraw()
+
+
+func show_picture() -> void:
+	if skin != null and skin.has_method("show_state"):
+		skin.call("show_state", state())
+	queue_redraw()
+
+
+func _draw() -> void:
+	if painter.is_valid():
+		painter.call(self, state())
+	elif skin == null:
+		draw_shape()
+
+
+## The placeholder picture; every kind draws its own.
+func draw_shape() -> void:
+	draw_rect(Rect2(-size.x / 2, -size.y, size.x, size.y), Color("#8fa3bf"))
