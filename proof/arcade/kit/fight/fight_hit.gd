@@ -320,6 +320,7 @@ static func hold(sim: FightSim, a: FightBody, d: FightBody) -> void:
 			a.face_z = -a.face_z
 		apart = 900
 		d.state = S.DOWN
+		d.dur = 0
 		d.t = 0
 		d.juggle = 100
 		a.state = S.STAND

@@ -479,6 +479,7 @@ static func _fall(sim: FightSim, b: FightBody) -> void:
 
 
 static func _lie(sim: FightSim, b: FightBody) -> void:
+	b.dur = FightBody.SETTLE if b.state == S.LAUNCHED else 0   # who sank down lies already
 	b.state = S.DOWN
 	b.t = 0
 	b.y = 0

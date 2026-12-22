@@ -61,6 +61,26 @@ func run() -> void:
 		last = now
 	check(worst <= 40, "at most %d of %d pixels change when the body moves by 1/32 pixel" % [worst, seen.values().reduce(func(s: int, n: int) -> int: return s + n) - seen[-1]])
 	_dirt()
+	_big()
+
+
+## For large sprites: a deep shade below the shade, a shadow under what is nearer, bigger crumbs gone.
+func _big() -> void:
+	var a := _figure(0.0)
+	var plain := SprInk.plan([a], [], 24)
+	var rich := SprInk.plan([a], [], 24, 4, 3)
+	check(rich.palette.size() == rich.paints.size() * 5, "with room for 24 colours every paint keeps its five tones: %d" % rich.palette.size())
+	var k := _paint(rich, Color("#c23b3a"))
+	check(rich.ramps[k].size() == 5 and rich.ramps[k][4] < rich.ramps[k][1], "the deep shade is darker than the shade: %s" % rich.ramps[k])
+	check(SprInk.frame(a, rich).count(rich.ramps[k][4] + 1) > 10, "and is used")
+	var cast := SprInk.plan([a], [], 24, 3, 3)
+	var dark := func(p: SprInk.Plan) -> int: return SprInk.frame(a, p, 0).count(p.ramps[_paint(p, Color("#c23b3a"))][1] + 1)
+	check(dark.call(cast) > dark.call(plain) + 5, "the near arm throws a shadow on the body: %d, without %d" % [dark.call(cast), dark.call(plain)])
+	var f := _empty()
+	_box(f, Rect2i(8, 8, 24, 30), Color("#c23b3a"), 0.5)
+	_box(f, Rect2i(34, 40, 4, 4), Color("#c23b3a"), 0.5)
+	var at := 42 * (W + 2) + 36
+	check(SprInk.frame(f, SprInk.plan([f], []))[at] != 0 and SprInk.frame(f, SprInk.plan([f], [], 16, 3, 0, 20))[at] == 0, "`speck` says how large a loose crumb may be")
 
 
 ## A single pixel of other colour goes, a detail (an eye) stays, a crumb in the air goes.

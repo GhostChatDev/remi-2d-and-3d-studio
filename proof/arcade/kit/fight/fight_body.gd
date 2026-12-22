@@ -12,6 +12,7 @@ const STRIDES: Dictionary = {"walk_f": 460, "walk_b": 420, "run": 2650}
 const FALL_TO: int = 450         ## mm above the floor where a falling body begins to stretch out
 const TOUCH: int = 280           ## place in "knockdown" (0..1000) where the back meets the floor
 const CRUMPLED: int = 640        ## place in "ko" where the knees and the back have given way
+const SETTLE: int = 22             ## steps from the touch until it lies still
 ## The parts of the state that are saved, in this order. A test compares this list with the variables below.
 const SAVED: Array[String] = ["x", "y", "z", "face_x", "face_z", "hp", "meter", "state", "t", "dur", "move_id", "contact", "contact_t", "queued", "pause",
 	"vy", "air_v", "dir_x", "dir_z", "push_left", "combo", "combo_damage", "taken", "taken_damage", "juggle", "extender", "bounce", "locked", "armor_left",
