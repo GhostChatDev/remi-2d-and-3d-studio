@@ -1,7 +1,7 @@
 extends SceneTree
 ## Bakes sprite sheets from job files. From proof/arcade:
 ##   xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy -s kit/sprite/tools/bake.gd -- path/to/hero.json [more.json]
-## A job: {"body": "RigBody3", "look": "id or a dictionary", "looks": "RigLooks", "output": "res://games/x/art/hero",
+## A job: {"body": "RigBody3", "look": "id or a dictionary", "looks": "RigLooks", "output": "res://art/hero",
 ##         "height_px": 64, "palette": "own", "clips": {"idle": {"loop": 6}, "jab_l": {"startup": 2, "active": 1, "recovery": 2}}}
 ## and everything of SprBake.DEFAULTS. "body" is a class name or a res:// path of a script with build(look) and
 ## snap(clip, phase, t) or pose(clip, phase, t). A look that is a name is found in `looks`.ALL.

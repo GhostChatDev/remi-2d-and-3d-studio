@@ -6,6 +6,7 @@ One Godot 4.7 project. Shared kits in `kit/`, one folder per game in `games/`. E
 - Typed GDScript, tabs, short `##` comment at the top of each file that says what it is. Plain words. Compatibility renderer. No addons, no downloads, no pictures or sounds from outside: art and sound are made by code.
 - Original names, characters, moves and looks. Never the name, look or special move name of an existing game or character.
 - A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Snd` sound, `Net` online, `Tch` touch, `Front` the front page (`front/`). A game uses its own prefix.
+- **To take a kit into a new game:** copy `kit/<name>` and every kit that its `kit.json` names under `needs` (and what these need) to the same places, then `godot --headless --import` once. `kit.json` = `{"version", "godot", "needs": [...], "says": "one line", "slow": [tests of minutes]}`. `tests/test_kits_alone*.gd` does just that for every kit in an empty project: it imports, loads every script and passes its fast tests there. No file of a kit names `games/`, `front/` or `Launcher`; version goes up when a caller must change something.
 - Rules and picture are apart: rules run without a screen, the picture only reads them.
 - 60 steps a second. Frames, not seconds, for anything that is timing in a fight or an attack. Numbers have a name and a unit.
 - Randomness in rules comes from a seeded generator that belongs to the rules.

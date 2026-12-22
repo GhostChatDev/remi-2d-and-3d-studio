@@ -126,15 +126,6 @@ func run() -> void:
 	await frames(3)
 	check(_none() and not is_instance_valid(pad), "the end of a game lets go and takes them away")
 
-	for g: String in ["arena", "street", "blade", "castle", "rungun", "warden"]:
-		check(JSON.parse_string(FileAccess.get_file_as_string("res://games/%s/game.json" % g)).touch.has("menu"), "%s: few buttons in its menus" % g)
-	for g in DirAccess.get_directories_at("res://games"):
-		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://games/%s/game.json" % g))
-		var bad: Array[String] = []
-		for l: Dictionary in j.get("touch", {}).values():
-			bad.append_array(TchLayout.problems(l))
-		check(j.get("touch", {}).has("play") and bad.is_empty(), "%s: a layout for thumbs %s" % [g, bad])
-
 
 const HOLDS: int = 6
 

@@ -1,7 +1,7 @@
 class_name SprSheet
 extends RefCounted
 ## A baked sheet: PNG + JSON {"clips": {clip: {phase: [[x, y, w, h, feet x, feet y], ...]}}, "times": {clip: {phase: [0..1, ...]}}}.
-##   var art := SprSheet.open("res://games/x/art/hero")
+##   var art := SprSheet.open("res://art/hero")
 ##   art.show_on(sprite, "jab_l", "active", 0.5, looks_left)      a Sprite2D whose position is the feet
 ##   art.draw(canvas_item, "idle", "loop", 0.2, feet)             or straight from _draw
 

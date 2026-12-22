@@ -3,7 +3,7 @@ extends RefCounted
 ## Any Node3D plus a pose call -> a sheet of small hand-made looking pictures (PNG + JSON for SprSheet).
 ## Needs a screen (xvfb-run is enough), so it is run by tools/bake.gd when the game is built, never while playing.
 ##   var made: Dictionary = await SprBake.sheet(tree, body, body.snap, {"height_px": 64, "clips": {"idle": {"loop": 4}, "jab_l": {"startup": 2, "active": 1, "recovery": 2}}})
-##   SprBake.save(made, "res://games/x/art/hero")
+##   SprBake.save(made, "res://art/hero")
 ## In a move the pictures are: startup = the wind-up and the way to the blow, active = the contact first, then the way through, recovery = the way back.
 ## The body stands with its feet at 0, 0, 0 and looks along -Z, sizes in metres.
 
