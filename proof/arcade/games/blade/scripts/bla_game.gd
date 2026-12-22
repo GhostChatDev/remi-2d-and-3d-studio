@@ -79,6 +79,7 @@ func go(to: Mode) -> void:
 	steps = 0
 	row = 0
 	_sure = false
+	TchPad.use("play" if to == Mode.PLAY else "menu")
 	get_tree().paused = to in [Mode.TALK, Mode.PAUSE, Mode.CARD, Mode.RESULT, Mode.OVER]
 	if to == Mode.PLAY and is_instance_valid(stage):
 		stage.hero.set("_before", 0x3ff)       # the button that closed a menu is no jump

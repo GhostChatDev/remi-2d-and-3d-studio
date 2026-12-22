@@ -96,6 +96,10 @@ func look() -> Vector2:
 func hint(id: String) -> String:
 	const PAD: Dictionary = {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_DPAD_UP: "D-pad up", JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_START: "Start"}
 	var a: Array = ACTIONS[id]
+	if TchPad.on() and not a[1].is_empty():
+		var word := TchPad.word_of(a[1][0], "menu" if id == "war_ok" else "play")
+		if word != "":
+			return word
 	if pad:
 		return PAD.get(a[1][0], "?") if not a[1].is_empty() else "Stick"
 	if a.size() > 2:

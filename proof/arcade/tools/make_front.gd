@@ -2,21 +2,23 @@ extends SceneTree
 ## Makes the pictures of the front page from the shots of the games, and the icon, by code.
 ##   godot --headless -s tools/make_front.gd      then import again
 
-const SHOTS: Dictionary = {"arena": "1_rain_garden", "street": "2_glassworks", "rungun": "3_scrap_crab", "blade": "4_vesper", "castle": "1_doorman", "monsters": "1_battle",
+const SHOTS: Dictionary = {"arena": "1_rain_garden", "street": "2_glassworks", "rungun": "3_scrap_crab", "blade": "4_vesper", "castle": "3_host", "monsters": "1_battle",
 	"warden": "1_sail", "net_duel": "under_the_sea", "feel_room": "1_boss_lab"}
-const CUT: Dictionary = {"monsters": Rect2i(240, 60, 1440, 810)}       # the part of the shot that is the game
+## The part of the shot without bars, names and numbers: a front page shows a game, not its display.
+const CUT: Dictionary = {"arena": Rect2i(300, 146, 1520, 855), "street": Rect2i(200, 186, 1440, 810), "rungun": Rect2i(384, 96, 1440, 810), "blade": Rect2i(384, 174, 1440, 810), "castle": Rect2i(420, 180, 1376, 774),
+	"monsters": Rect2i(240, 60, 1440, 810), "warden": Rect2i(480, 160, 1440, 810), "net_duel": Rect2i(300, 160, 1400, 787), "feel_room": Rect2i(96, 378, 1152, 648)}
+const MADE: String = "res://tools/front_made.json"       # from which shots; tests/test_front.gd says when a picture is old
 const SIZE := Vector2i(960, 540)
 const ICON: int = 256
 
 
 func _initialize() -> void:
 	for game: String in SHOTS:
-		var img := Image.load_from_file(ProjectSettings.globalize_path("res://games/%s/shots/%s.png" % [game, SHOTS[game]]))
-		if CUT.has(game):
-			img = img.get_region(CUT[game])
+		var img := Image.load_from_file(ProjectSettings.globalize_path(shot(game))).get_region(CUT[game])
 		img.convert(Image.FORMAT_RGB8)
 		img.resize(SIZE.x, SIZE.y, Image.INTERPOLATE_LANCZOS)
 		img.save_jpg("res://front/%s.jpg" % game, 0.86)
+	FileAccess.open(MADE, FileAccess.WRITE).store_string(JSON.stringify(marks(), "\t") + "\n")
 	var icon := Image.create_empty(ICON, ICON, false, Image.FORMAT_RGBA8)
 	for y in ICON:
 		for x in ICON:
@@ -27,6 +29,18 @@ func _initialize() -> void:
 			icon.set_pixel(x, y, Color(sum.r / sum.a, sum.g / sum.a, sum.b / sum.a, sum.a / 4.0) if sum.a > 0.0 else sum)
 	icon.save_png("res://front/icon.png")
 	quit()
+
+
+static func shot(game: String) -> String:
+	return "res://games/%s/shots/%s.png" % [game, SHOTS[game]]
+
+
+## What each picture is made from: the content of the shot and the part of it.
+static func marks() -> Dictionary:
+	var out := {}
+	for game: String in SHOTS:
+		out[game] = "%s %s" % [FileAccess.get_md5(shot(game)), CUT[game]]
+	return out
 
 
 ## A joystick whose ball is a lantern: warm light on a dark plum square.

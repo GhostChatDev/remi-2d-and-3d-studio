@@ -16,7 +16,7 @@
 	],
 	"tip": "Tap up or down to step round a blow. Hold back to guard.",
 	"touch": {
-		"play": {"move": "cross", "shape": "square", "buttons": [["X", "HAND L"], ["Y", "HAND R"], ["A", "LEG L"], ["B", "LEG R"], ["LB", "THROW"], ["RB", "LAMP"], ["RT", "SUPER"]]},
-		"menu": {"move": "", "shape": "diamond", "buttons": [["A", "YES"], ["B", "BACK"], ["DOWN", "DOWN"], ["UP", "UP"]]}
+		"play": {"move": "cross", "top": 60, "shape": "square", "buttons": [["X", "HAND L"], ["Y", "HAND R"], ["A", "LEG L"], ["B", "LEG R"], ["LB", "THROW"], ["RB", "LAMP"], ["RT", "SUPER"]]},
+		"menu": {"move": "", "shape": "diamond", "buttons": [["A", "YES"], ["B", "BACK"], ["DOWN", ""], ["UP", ""]]}
 	}
 }

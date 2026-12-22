@@ -126,6 +126,8 @@ func run() -> void:
 	await frames(3)
 	check(_none() and not is_instance_valid(pad), "the end of a game lets go and takes them away")
 
+	for g: String in ["arena", "street", "blade", "castle", "rungun", "warden"]:
+		check(JSON.parse_string(FileAccess.get_file_as_string("res://games/%s/game.json" % g)).touch.has("menu"), "%s: few buttons in its menus" % g)
 	for g in DirAccess.get_directories_at("res://games"):
 		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://games/%s/game.json" % g))
 		var bad: Array[String] = []

@@ -64,7 +64,7 @@ func step() -> void:
 		SndBox.play("menu", null, 0.0)
 	var side: int = int(Input.is_action_just_pressed("war_menu_right")) - int(Input.is_action_just_pressed("war_menu_left"))
 	var ok: bool = Input.is_action_just_pressed("war_ok")
-	if ok and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if ok and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_joy_button_pressed(0, JOY_BUTTON_A):      # a thumb on YES is a finger too
 		ok = false
 		for i in _rows.size():
 			if _rows[i].has_point(game.point) and i < list.size():

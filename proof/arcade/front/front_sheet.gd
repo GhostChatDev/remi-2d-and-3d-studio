@@ -46,24 +46,47 @@ func _init(head: String, small: String) -> void:
 static func keys(game: Dictionary, start: bool) -> FrontSheet:
 	var s := FrontSheet.new(game.title, "Before the first time" if start else "Keys")
 	var table := GridContainer.new()
-	table.columns = 3
+	var thumbs := TchPad.fingers and game.has("touch")
+	table.columns = 2 if thumbs else 3
 	table.size_flags_horizontal = SIZE_EXPAND_FILL
 	table.add_theme_constant_override("h_separation", 22)
 	table.add_theme_constant_override("v_separation", 7)
-	for row: Array in [["", "KEYBOARD", "CONTROLLER"]] + game.get("keys", []):
-		for i in 3:
-			var top: bool = row[1] == "KEYBOARD"
+	var rows: Array = [["", "ON THE PICTURE"]] + thumb_rows(game) if thumbs else [["", "KEYBOARD", "CONTROLLER"]] + game.get("keys", [])
+	for row: Array in rows:
+		for i in table.columns:
+			var top: bool = row == rows[0]
 			var l := FrontUi.label(row[i], 15 if top else 19, FrontUi.SOFT if top or i == 0 else FrontUi.INK, 0.4 if i > 0 else 0.0)
 			l.size_flags_horizontal = SIZE_EXPAND_FILL
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			table.add_child(l)
 	s._body.add_child(table)
-	s.words("Touch: the buttons lie on the picture as soon as you touch the screen. Slide the left thumb to move." if TchPad.fingers else "On a touch screen buttons appear on the picture.", FrontUi.SOFT)
+	s.words("The buttons appear with the first touch. A thumb may slide from one to the next." if thumbs else "On a touch screen buttons appear on the picture.", FrontUi.SOFT)
 	s.words(game.get("tip", ""), FrontUi.LIGHT)
 	if start:
 		s._add("PLAY", true, func() -> void: s.go.emit())
 	s._add("BACK", not start, func() -> void: s.closed.emit())
 	return s
+
+
+## The keys of a game in the words that stand on its thumb buttons. What has no such button is left out.
+static func thumb_rows(game: Dictionary) -> Array:
+	const PLACES: Dictionary = {"Stick, cross": "Left thumb", "Left stick": "Left thumb", "Right stick": "Swipe over the picture", "Start": "The two bars, top right",
+		"Left stick in": "L3", "Right stick in": "R3", "Cross up": "UP", "Back": "BACK"}
+	var out: Array = []
+	for row: Array in game.get("keys", []):
+		var which: String = (row[0] as String).get_slice(":", 0).to_lower() if ":" in row[0] else "play"      # "Haul: run" is a key of the layout "haul"
+		var layout: Dictionary = game.touch.get(which, game.touch.play)
+		var found: Array[String] = []
+		for pad: String in (row[2] as String).split("  ", false):
+			var id: String = PLACES.get(pad, pad)
+			if not TchLayout.CODES.has(id):
+				found.append(id)
+			for b: Array in layout.get("buttons", []):
+				if b[0] == id:
+					found.append(b[1])
+		if not found.is_empty():
+			out.append([row[0], "   ".join(found)])
+	return out
 
 
 static func about() -> FrontSheet:

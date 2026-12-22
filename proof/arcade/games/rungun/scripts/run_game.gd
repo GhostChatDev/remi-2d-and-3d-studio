@@ -66,6 +66,7 @@ func go(to: Mode) -> void:
 	mode = to
 	t = 0
 	menu_i = 0
+	TchPad.use("play" if to == Mode.PLAY else "menu")
 	get_tree().paused = to in [Mode.PAUSE, Mode.CONTINUE]
 
 

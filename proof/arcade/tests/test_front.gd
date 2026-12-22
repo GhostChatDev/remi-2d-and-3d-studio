@@ -42,6 +42,21 @@ func run() -> void:
 	check(current_scene.scene_file_path.contains(folder), "the second time it starts at once")
 
 	f = await _open()
+	TchPad.fingers = true
+	for g in f.list:
+		var rows := FrontSheet.thumb_rows(g)
+		var said := "".join(rows.map(func(r: Array) -> String: return r[1]))
+		var mute: Array = (g.touch.play.buttons as Array).filter(func(b: Array) -> bool: return not b[1] in said)
+		check(mute.is_empty() and rows.size() >= 3 and "Left thumb" in said, "%s: every thumb button is explained before the first time %s" % [g.folder, mute])
+	f._open(FrontSheet.keys(f.list[0], true))
+	var told := " ".join(f.sheet.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+	check("HAND L" in told and not "KEYBOARD" in told, "with fingers the sheet speaks of thumb buttons")
+	TchPad.fingers = false
+	f._open(FrontSheet.keys(f.list[0], true))
+	told = " ".join(f.sheet.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+	check("KEYBOARD" in told, "with keys of keys")
+	var maker: GDScript = load("res://tools/make_front.gd")
+	check(maker.marks() == JSON.parse_string(FileAccess.get_file_as_string(maker.MADE)), "the pictures are made from the shots of today (if not: godot --headless -s tools/make_front.gd)")
 	f._open(FrontSheet.about())
 	await frames(2)
 	var words := ""

@@ -16,6 +16,7 @@
 	],
 	"tip": "Dash, then jump: the speed stays with you.",
 	"touch": {
-		"play": {"move": "cross", "buttons": [["A", "JUMP"], ["X", "BLADE"], ["B", "DASH"], ["Y", "SHOT"], ["LB", "SKILL"]]}
+		"play": {"move": "cross", "beside": 96, "buttons": [["A", "JUMP"], ["X", "BLADE"], ["B", "DASH"], ["Y", "SHOT"], ["LB", "SKILL"]]},
+		"menu": {"move": "cross", "beside": 96, "buttons": [["A", "YES"], ["B", "BACK"]]}
 	}
 }

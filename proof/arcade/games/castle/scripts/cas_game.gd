@@ -119,6 +119,8 @@ func _physics_process(_delta: float) -> void:
 			toasts.pop_front()
 	if not is_inside_tree():                 # left for the arcade
 		return
+	if _fade == 0:
+		TchPad.use("play" if quiet() else "menu")
 	var stop := play != null and not quiet()
 	if get_tree().paused and not stop and play != null:
 		play.hero._before = 0x3ff            # the button that closed a menu does nothing more

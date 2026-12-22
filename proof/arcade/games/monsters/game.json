@@ -13,6 +13,6 @@
 	],
 	"tip": "Creatures hide in the tall grass. Speak to everyone.",
 	"touch": {
-		"play": {"move": "cross4", "buttons": [["A", "YES"], ["B", "NO, RUN"]]}
+		"play": {"move": "cross4", "beside": 96, "buttons": [["A", "YES"], ["B", "NO, RUN"]]}
 	}
 }

@@ -52,6 +52,8 @@ static func finish() -> void:
 
 
 static func use(which: String) -> void:
+	if which == _asked:
+		return
 	_asked = which
 	if is_instance_valid(_one):
 		_one._arrange()
@@ -60,6 +62,15 @@ static func use(which: String) -> void:
 ## Is the pad in the player's hands now? Then a game must not catch the mouse.
 static func on() -> bool:
 	return fingers and is_instance_valid(_one)
+
+
+## The word on the thumb button that acts as this button of a controller: hints say what the player sees. "" if there is none.
+static func word_of(button: int, which: String = "play") -> String:
+	if is_instance_valid(_one):
+		for b: Array in _one.layouts.get(which, {}).get("buttons", []):
+			if TchLayout.CODES[b[0]] == button:
+				return b[1]
+	return ""
 
 
 func _init() -> void:
@@ -307,6 +318,9 @@ func _draw_face() -> void:
 			for x: float in [-0.28, 0.10]:
 				_face.draw_rect(Rect2(b.at + Vector2(x, -0.36) * r, Vector2(0.18, 0.72) * r), Color(INK, 0.85))
 			continue
+		if b.word == "" and b.name in ["UP", "DOWN"]:
+			_arrow(b.at, Vector2.UP if b.name == "UP" else Vector2.DOWN, b.r * 0.8, Color(INK, 0.95))
+			continue
 		var word: String = b.word if b.word != "" else b.name
 		_write(word, b.at + Vector2(0, 0.02 * r), r * 0.62, 0.95, r * 1.6)
 		if b.word != "":
@@ -323,10 +337,13 @@ func _draw_pad() -> void:
 	if layout.get("move", "") != "stick":
 		for way: String in WAYS:
 			var d: Vector2 = {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}[way]
-			var side := d.orthogonal()
-			var lit: bool = _down.has(WAYS[way])
-			_face.draw_colored_polygon([_middle + d * r * 0.86, _middle + (d * 0.58 + side * 0.26) * r, _middle + (d * 0.58 - side * 0.26) * r], Color(LIT, 0.95) if lit else Color(INK, 0.55))
+			_arrow(_middle + d * r * 0.68, d, r * 0.36, Color(LIT, 0.95) if _down.has(WAYS[way]) else Color(INK, 0.55))
 	_face.draw_circle(_middle + _thumb * r * 0.45, r * 0.34, Color(INK, 0.55 if _thumb != Vector2.ZERO else 0.22), true, -1.0, true)
+
+
+func _arrow(at: Vector2, way: Vector2, r: float, color: Color) -> void:
+	var side := way.orthogonal() * 0.72
+	_face.draw_colored_polygon([at + way * r * 0.5, at + (side - way * 0.3) * r, at - (side + way * 0.3) * r], color)
 
 
 func _write(text: String, middle: Vector2, tall: float, alpha: float, most: float = INF) -> void:

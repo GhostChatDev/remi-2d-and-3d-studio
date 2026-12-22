@@ -42,6 +42,7 @@ func step() -> void:
 	for p in pages:
 		if p.visible:
 			p.queue_redraw()
+	TchPad.use("play" if self.top() is StrFight else "menu")
 
 
 func push(page: StrPage) -> void:

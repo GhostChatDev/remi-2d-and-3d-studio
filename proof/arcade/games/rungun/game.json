@@ -15,6 +15,7 @@
 	],
 	"tip": "One hit and you are out. Down and fire in the air shoots below you.",
 	"touch": {
-		"play": {"move": "cross", "buttons": [["A", "JUMP"], ["X", "FIRE"], ["B", "BOMB"], ["RB", "AIM"]]}
+		"play": {"move": "cross", "beside": 96, "buttons": [["A", "JUMP"], ["X", "FIRE"], ["B", "BOMB"], ["RB", "AIM"]]},
+		"menu": {"move": "cross", "beside": 96, "buttons": [["A", "YES"], ["B", "BACK"]]}
 	}
 }
