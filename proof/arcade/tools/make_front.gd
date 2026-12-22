@@ -2,10 +2,11 @@ extends SceneTree
 ## Makes the pictures of the front page from the shots of the games, and the icon, by code.
 ##   godot --headless -s tools/make_front.gd      then import again
 
-const SHOTS: Dictionary = {"arena": "1_rain_garden", "street": "2_glassworks", "rungun": "3_scrap_crab", "blade": "4_vesper", "castle": "3_host", "monsters": "1_battle",
+const SHOTS: Dictionary = {"arena": "5_guarded", "street": "2_glassworks", "rungun": "3_scrap_crab", "blade": "4_vesper", "castle": "3_host", "monsters": "1_battle",
 	"warden": "1_sail", "net_duel": "under_the_sea", "feel_room": "1_boss_lab"}
 ## The part of the shot without bars, names and numbers: a front page shows a game, not its display.
-const CUT: Dictionary = {"arena": Rect2i(300, 146, 1520, 855), "street": Rect2i(200, 186, 1440, 810), "rungun": Rect2i(384, 96, 1440, 810), "blade": Rect2i(384, 174, 1440, 810), "castle": Rect2i(420, 180, 1376, 774),
+## The words of the page lie over the left third, two buttons over the right top corner: what counts stands between them.
+const CUT: Dictionary = {"arena": Rect2i(200, 146, 1520, 855), "street": Rect2i(200, 186, 1440, 810), "rungun": Rect2i(384, 96, 1440, 810), "blade": Rect2i(264, 174, 1440, 810), "castle": Rect2i(270, 180, 1376, 774),
 	"monsters": Rect2i(240, 60, 1440, 810), "warden": Rect2i(480, 160, 1440, 810), "net_duel": Rect2i(300, 160, 1400, 787), "feel_room": Rect2i(96, 378, 1152, 648)}
 const MADE: String = "res://tools/front_made.json"       # from which shots; tests/test_front.gd says when a picture is old
 const SIZE := Vector2i(960, 540)

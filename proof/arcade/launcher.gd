@@ -56,6 +56,7 @@ static func games() -> Array[Dictionary]:
 
 func _ready() -> void:
 	TchPad.finish()
+	TchPad.fingers = TchPad.fingers or TchPad.on_a_phone()
 	FrontSave.read()
 	list = games()
 	_build()

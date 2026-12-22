@@ -40,6 +40,7 @@ var _hints: Array = []
 
 
 func _ready() -> void:
+	TchPad.use("off")                      # nothing to press while the boat comes in
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var from: int = Time.get_ticks_msec()
 	WarInput.add_actions()

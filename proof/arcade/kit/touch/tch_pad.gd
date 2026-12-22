@@ -37,11 +37,18 @@ static func begin(p_layouts: Dictionary) -> void:
 	_asked = "play"
 	if p_layouts.is_empty():
 		return
-	fingers = fingers or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+	fingers = fingers or on_a_phone()
 	_one = TchPad.new()
 	_one.name = "TchPad"
 	_one.layouts = p_layouts
 	(Engine.get_main_loop() as SceneTree).root.add_child(_one)
+
+
+## Is a finger the main pointer here? Known before the first touch.
+static func on_a_phone() -> bool:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches ? 'finger' : ''", true)) == "finger"
+	return OS.has_feature("mobile")
 
 
 static func finish() -> void:

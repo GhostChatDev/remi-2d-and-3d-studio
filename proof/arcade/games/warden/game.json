@@ -19,7 +19,7 @@
 	],
 	"tip": "Parry just before a blow lands, and the foe stands open.",
 	"touch": {
-		"play": {"move": "stick", "look": true, "buttons": [["A", "JUMP"], ["X", "STRIKE"], ["B", "ROLL"], ["Y", "HEAVY"], ["LB", "PARRY"], ["RB", "USE"], ["R3", "AIM AT"], ["UP", "DRINK"]]},
-		"menu": {"move": "cross", "tap": true, "buttons": [["A", "YES"], ["B", "BACK"]]}
+		"play": {"move": "stick", "look": true, "top": 40, "buttons": [["A", "JUMP"], ["X", "STRIKE"], ["B", "ROLL"], ["Y", "HEAVY"], ["LB", "PARRY"], ["RB", "USE"], ["R3", "AIM AT"], ["UP", "DRINK"]]},
+		"menu": {"move": "cross", "beside": 88, "tap": true, "buttons": [["A", "YES"], ["B", "BACK"]]}
 	}
 }

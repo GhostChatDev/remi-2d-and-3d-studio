@@ -17,7 +17,7 @@
 	],
 	"tip": "The numbers at the bottom show how bad the line is. You should hardly feel it.",
 	"touch": {
-		"play": {"move": "cross", "shape": "square", "buttons": [["X", "HAND L"], ["Y", "HAND R"], ["A", "LEG L"], ["B", "LEG R"], ["LB", "LAMP"], ["RB", "SUPER"], ["BACK", "LINE"]]},
+		"play": {"move": "cross", "top": 60, "shape": "square", "buttons": [["X", "HAND L"], ["Y", "HAND R"], ["A", "LEG L"], ["B", "LEG R"], ["LB", "LAMP"], ["RB", "SUPER"], ["BACK", "LINE"]]},
 		"haul": {"move": "stick", "look": true, "buttons": [["A", "GRAB"], ["LB", "RUN"], ["X", "CALL"]]},
 		"replay": {"move": "cross", "buttons": [["A", "STOP"]]}
 	}
