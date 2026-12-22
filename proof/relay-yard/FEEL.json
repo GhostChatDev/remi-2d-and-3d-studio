@@ -1,0 +1,29 @@
+{
+  "units": "metres, metres per second, seconds, degrees",
+  "yard_size_m": [12, 12],
+  "player_height_m": 1.8,
+  "player_radius_m": 0.3,
+  "run_speed_mps": 5.0,
+  "accel_time_s": 0.1,
+  "stop_time_s": 0.1,
+  "gravity_mps2": 9.8,
+  "ramp_angle_deg": 15,
+  "reference_cube_m": 1.0,
+  "camera_arm_m": 3.0,
+  "camera_pivot_height_m": 1.5,
+  "camera_pitch_start_deg": -20,
+  "camera_pitch_limits_deg": [-60, 30],
+  "camera_probe_radius_m": 0.2,
+  "mouse_sensitivity_rad_per_px": 0.003,
+  "stick_look_speed_rad_per_s": 2.5,
+  "stick_deadzone": 0.2,
+  "touch_stick_radius_px": 80,
+  "touch_look_rad_per_px": 0.005,
+  "budgets": {
+    "distance_in_1s_at_full_speed_m": { "target": 5.0, "tolerance_pct": 5 },
+    "diagonal_vs_straight_ratio_max": 1.0,
+    "wall_overlap_max_m": 0.02,
+    "camera_arm_in_corner_max_m": 2.0,
+    "camera_arm_back_min_m": 2.9
+  }
+}

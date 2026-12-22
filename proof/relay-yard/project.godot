@@ -1,0 +1,22 @@
+; Relay Yard: the 3D proof game of the handbook (step B: the test room).
+config_version=5
+
+[application]
+
+config/name="Relay Yard"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

@@ -3,16 +3,16 @@
 Written by Ghost Code from the task's records after each save.
 
 ## Goal
-07 line 51 agrees with 08 (commit .import/.uid, ignore .godot/ and build/); check-chapters.js passes on real files and its test shows it fails on a broken sample; check-links and all design/source tests pass; UPGRADE-LOG.md has the A line; check_ci passes
+proof/relay-yard opens in Godot 4 headless with no errors over a 300-frame smoke run; headless tests pass: 5 m in 1 s at full speed within 5%, diagonal no faster, wall stops the player, camera arm shortens in the corner and returns to 3 m; FEEL.json has the numbers; UPGRADE-LOG has the B line with r
 
 ## Done
-- Read instructions, notes, 07 line 51, 08, entry lists, check-links.js
-- 07-BUILD-PLAN.md: fix line 51
-- design/source/check-chapters.js + test
-- UPGRADE-LOG.md with step A line; run checks; commit; check_ci
+- (none)
 
 ## Left
-- (none)
+- proof/relay-yard: project.godot, main.tscn, .gitignore, FEEL.json (in progress)
+- scripts: input_setup.gd, yard.gd, player.gd, touch_controls.gd
+- tests/test_yard.gd: speed, diagonal, wall, camera arm, input; run + 300-frame smoke
+- UPGRADE-LOG B line, handbook checks, commit, check_ci
 
 ## Decisions
 - No new workflow file: the test runs through the existing node --test design/source/*.test.js if a workflow already uses that glob
@@ -20,7 +20,7 @@ Written by Ghost Code from the task's records after each save.
 - UPGRADE-LOG.md does not exist yet, so step A is the first open step
 
 ## Files touched
-- 07-BUILD-PLAN.md
-- UPGRADE-LOG.md
-- design/source/check-chapters.js
-- design/source/check-chapters.test.js
+- proof/relay-yard/.gitignore
+- proof/relay-yard/FEEL.json
+- proof/relay-yard/main.tscn
+- proof/relay-yard/project.godot
