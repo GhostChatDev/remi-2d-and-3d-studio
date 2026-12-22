@@ -1,7 +1,7 @@
 extends TestKit
 ## The in-between engine and the library, on every body: arcs instead of lines, late heads, feet that stand, bones that keep their length.
 
-const BODIES: Array[String] = ["drw_winder"]
+const BODIES: Array[String] = ["drw_winder", "drw_smith", "drw_porter"]
 
 
 func run() -> void:

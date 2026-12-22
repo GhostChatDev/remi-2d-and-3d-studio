@@ -22,7 +22,8 @@ func run() -> void:
 			ramp[Color8(c & 255, c >> 8 & 255, c >> 16 & 255).to_html(false)] = true
 	check(art.palette.size() < 40 and Array(art.palette).filter(func(c: Color) -> bool: return not ramp.has(c.to_html(false))).size() <= 2, "only the colours of its ramps, the outline and the eye")
 	_live(body)
-	check(made.cut_off.is_empty(), "every picture fits on its paper")
+	made = DrwBake.bake(DrwBody.open("res://kit/draw/bodies/drw_porter.gd"), {"clips": ["burst"]})
+	check(made.cut_off.is_empty(), "a body that flies apart still fits on its paper %s" % [made.cut_off])
 	var one := DrwBake.open("res://kit/draw/bodies/drw_winder.gd", {"clips": ["cut"]})
 	start = Time.get_ticks_msec()
 	check(one.problems.is_empty() and DrwBake.open("res://kit/draw/bodies/drw_winder.gd", {"clips": ["cut"]}) == one and Time.get_ticks_msec() - start < 100, "baked at the first start, only opened later")
