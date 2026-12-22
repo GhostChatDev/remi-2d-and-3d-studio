@@ -45,12 +45,15 @@ static func make(kind: String, color: Color, scale_by: float) -> RigProp:
 	mat.shader = RigBody3.SHADER
 	mat.set_shader_parameter("shine", 1.0)
 	p.material_override = mat
-	# in the fist: through the hollow of the hand, thumb side first (sword) or along the fingers (blaster)
+	p.transform = grip(kind, scale_by)
+	return p
+
+
+## How a thing lies in the fist: through the hollow of the hand, thumb side first (sword), or along the fingers (blaster).
+static func grip(kind: String, scale_by: float) -> Transform3D:
 	var d: Vector3 = RigBones.arm_dir(1.0)
 	var palm := Vector3(-cos(deg_to_rad(RigBones.ARM_REST_DEG)), -sin(deg_to_rad(RigBones.ARM_REST_DEG)), 0)
-	var grip: Vector3 = (d * 0.088 + palm * 0.030) * scale_by
+	var at: Vector3 = (d * 0.088 + palm * 0.030) * scale_by
 	if kind == "sword":
-		p.transform = Transform3D(Basis(palm, d, Vector3.BACK).orthonormalized(), grip)
-	else:
-		p.transform = Transform3D(Basis(-palm, Vector3.FORWARD, -d).orthonormalized(), grip)
-	return p
+		return Transform3D(Basis(palm, d, Vector3.BACK).orthonormalized(), at)
+	return Transform3D(Basis(-palm, Vector3.FORWARD, -d).orthonormalized(), at)

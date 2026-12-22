@@ -198,10 +198,21 @@ func hold(kind: String, color: Color = Color(0.85, 0.90, 0.98)) -> void:
 		_prop = null
 	if kind == "":
 		return
+	var made: RigProp = RigProp.make(kind, color, bones.hand)
+	_take(made, made.tip)
+
+
+## Puts a game's own thing into the right hand like a sword: its -Z runs out of the fist on the thumb side. `tip` is its far end, for joint("tip") and trails.
+func hold_own(thing: Node3D, tip: Vector3) -> void:
+	hold("")
+	thing.transform = RigProp.grip("sword", bones.hand) * thing.transform
+	_take(thing, tip)
+
+
+func _take(thing: Node3D, tip: Vector3) -> void:
 	var hook := BoneAttachment3D.new()
 	skeleton.add_child(hook)
 	hook.bone_idx = RigBones.HAND_R
-	var made: RigProp = RigProp.make(kind, color, bones.hand)
-	hook.add_child(made)
+	hook.add_child(thing)
 	_prop = hook
-	_prop_tip = made.transform * made.tip
+	_prop_tip = thing.transform * tip
