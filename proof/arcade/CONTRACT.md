@@ -5,7 +5,7 @@ One Godot 4.7 project. Shared kits in `kit/`, one folder per game in `games/`. E
 ## Rules for all code
 - Typed GDScript, tabs, short `##` comment at the top of each file that says what it is. Plain words. Compatibility renderer. No addons, no downloads, no pictures or sounds from outside: art and sound are made by code.
 - Original names, characters, moves and looks. Never the name, look or special move name of an existing game or character.
-- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Snd` sound, `Net` online, `Tch` touch, `Front` the front page (`front/`). A game uses its own prefix.
+- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Snd` sound, `Net` online, `Tch` touch, `Look` the motion viewer, `Front` the front page (`front/`). A game uses its own prefix.
 - **To take a kit into a new game:** copy `kit/<name>` and every kit that its `kit.json` names under `needs` (and what these need) to the same places, then `godot --headless --import` once. `kit.json` = `{"version", "godot", "needs": [...], "says": "one line", "slow": [tests of minutes]}`. `tests/test_kits_alone*.gd` does just that for every kit in an empty project: it imports, loads every script and passes its fast tests there. No file of a kit names `games/`, `front/` or `Launcher`; version goes up when a caller must change something.
 - Rules and picture are apart: rules run without a screen, the picture only reads them.
 - 60 steps a second. Frames, not seconds, for anything that is timing in a fight or an attack. Numbers have a name and a unit.
@@ -109,6 +109,18 @@ TchPad.use("menu")     another layout of the same game.json; a name that is not 
 TchPad.word_of(JOY_BUTTON_X) -> String     the word on that thumb button, for hints
 TchPad.on() -> bool    fingers are playing: do not catch the mouse. A finger beside the buttons (look) comes as InputEventMouseMotion, device TchPad.SWIPE
 ```
+
+## Motion viewer (`kit/look/`, prefix Look)
+`kit/look/film.sh <move> stage=games/<name>` films a move of an actor in group `look`; the words are at the top of the file. It needs only kit `test`; other kits are used when they are there. Not in builds.
+```
+look_moves() -> Array[String]           what it can play
+look_play(move: String) -> void         starts it, best with the buttons a player would press (LookPlayer does that from a list)
+look_points() -> Dictionary             world px: "tip" (end of the weapon, or of the limb that strikes), "hand", "feet"; better also "foot_l" and "foot_r" (the soles); any "loose_..." (hair, cloth) is watched too
+look_body() -> CanvasItem               draws the body and nothing else; left out = the actor itself
+```
+Only if it has them: `look_smear() -> CanvasItem` (draws the smear or the effects alone, may be a child of the body; without it what is new in the picture counts, and what hangs on the body and draws nothing at rest), `look_phase() -> String` (else `state().phase`), `look_frozen() -> bool` (else ActStep), `look_frame() -> String` (name of the baked picture that is shown), `look_busy() -> bool` (the move goes on), `look_camera() -> Vector2` (when the world is slid by hand). Foes: group `look_foe`, else team 1 of ActBox. A stage is a node (`tools/look_stage.gd`, or the main scene) with the actor in it; `look_for(move: String)` is called before it enters the tree.
+
+`facts.json` has the numbers, `faults` (the three gravest) and `hints` (the rest): [{id, step, says, grave, also}], and `not_measured`: what nobody could know. The limits (`LookMeasure.LIMITS`) are an opinion: they say where to look, a person decides.
 
 ## Builds
 `proof/build.sh <folder outside the repository>` makes web (no threads), Windows, macOS and Linux. Files that are not Godot resources get into the pack only by their ending: `*.json` and `*.txt`; `tests/`, `tools/` and `shots/` stay out (`tests/test_export.gd` watches this). In a web page there is no UDP, no second thread, and sound starts with the first key.
