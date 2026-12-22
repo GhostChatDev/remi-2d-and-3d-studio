@@ -48,6 +48,8 @@ func _init(with_rules: FightRules, a: FightData, b: FightData, rng_seed: int) ->
 
 func _start_round() -> void:
 	for b in fighters:
+		if b.glow > 0:
+			say_at("glow_end", b)
 		var meter: int = b.meter
 		var fresh := FightBody.new(b.who, b.data)
 		for field in FightBody.SAVED:
@@ -88,7 +90,8 @@ func step(in_a: int, in_b: int) -> void:
 	if flash > 0:
 		flash -= 1
 		return
-	var was_x: int = a.x
+	var a_was: int = a.x
+	var b_was: int = b.x
 	if b.state == FightBody.State.HOLD:   # who throws goes first, whichever number it has
 		_one(b, a)
 		_one(a, b)
@@ -99,7 +102,7 @@ func step(in_a: int, in_b: int) -> void:
 	_walls(a, b)
 	_walls(b, a)
 	if rules.max_gap > 0:
-		_keep_on_picture(a, b, was_x)
+		_keep_on_picture(a, b, a_was, b_was)
 	_measure()
 	if phase_id == FIGHT:
 		FightHit.meet(self, a, b)
@@ -220,15 +223,22 @@ func _walls(b: FightBody, o: FightBody) -> void:
 		say_at("wall", b, 3)
 
 
-## A 2D game never shows less than both fighters: who walks away stops at the edge.
-func _keep_on_picture(a: FightBody, b: FightBody, a_was: int) -> void:
+## A 2D game never shows less than both fighters: who walks away stops at the edge,
+## and when both do, each gives up his share of the way.
+func _keep_on_picture(a: FightBody, b: FightBody, a_was: int, b_was: int) -> void:
 	var over: int = absi(b.x - a.x) - rules.max_gap
 	if over <= 0:
 		return
 	var toward: int = 1 if b.x > a.x else -1
-	var a_took: int = clampi((a_was - a.x) * toward, 0, over)
-	a.x += a_took * toward
-	b.x -= (over - a_took) * toward
+	var a_went: int = maxi(0, (a_was - a.x) * toward)
+	var b_went: int = maxi(0, (b.x - b_was) * toward)
+	if a_went + b_went == 0:
+		a_went = 1
+		b_went = 1
+	var both: int = a_went + b_went
+	# rounded alike for both, so an odd mm in the middle is given up by both and nobody gains by his number
+	a.x += (over * a_went * 2 + both) / (both * 2) * toward
+	b.x -= (over * b_went * 2 + both) / (both * 2) * toward
 
 
 func _flow(a: FightBody, b: FightBody) -> void:

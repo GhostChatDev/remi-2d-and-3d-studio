@@ -55,6 +55,8 @@ static func act(sim: FightSim, b: FightBody, o: FightBody) -> void:
 		if b.glow == 0:
 			b.marks = 0
 			sim.say_at("glow_end", b)
+	elif b.marks > 0 and (b.state != S.ATTACK or b.contact != 0 or b.data.moves[b.move_id].kind != K.SNUFF):
+		b.marks = 0   # put out: the marks live only as long as the stroke that spends them
 	match b.state:
 		S.ATTACK:
 			_attack(sim, b, o)
@@ -199,6 +201,7 @@ static func start(sim: FightSim, b: FightBody, move_id: int, turn: bool) -> void
 		b.marks = 0
 	elif m.kind == K.SNUFF:
 		b.glow = 0
+		sim.say_at("glow_end", b)
 	_move_along(b, m)
 
 

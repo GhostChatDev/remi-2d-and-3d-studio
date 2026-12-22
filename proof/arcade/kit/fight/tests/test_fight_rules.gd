@@ -20,6 +20,10 @@ func run() -> void:
 	_lantern()
 	_super_and_anger()
 	_classic()
+	_trades()
+	_after_the_bell()
+	_out_of_reach_of_rules()
+	_feet()
 
 
 ## What this move does to someone who holds that direction.
@@ -396,3 +400,155 @@ func _classic() -> void:
 	for i in 90:
 		sim.step(0, (LP | LK) if i % 3 == 0 else 0)
 	check(hp - sim.fighters[1].hp == 170, "and there is no way out of it")
+
+
+## Both hit in the same step: what each one gets must not depend on his number.
+func _trades() -> void:
+	for id: String in ["jab", "shot_light"]:
+		var seen: Array = []
+		var kind: String = "arena_3d" if id == "jab" else "classic_2d"
+		for who: int in 2:   # who spends three marks while the other one hits him
+			var name: String = "tove" if id == "jab" else "suna"
+			var sim := bout(kind, name, name, 750)
+			var me: FightBody = sim.fighters[who]
+			var they: FightBody = sim.fighters[1 - who]
+			me.marks = 3
+			they.glow = 100
+			they.marks = 3
+			they.hp = they.data.hp / 4 + 5   # this very hit brings him under the line where the last stand begins
+			FightAct.start(sim, me, me.data.place("snuff"), true)
+			me.t = me.move().startup - 1
+			if id == "jab":
+				FightAct.start(sim, they, they.data.place("jab"), true)
+				they.t = 9
+			else:
+				var shot := FightShot.new()
+				shot.who = they.who
+				shot.move_id = they.data.place(id)
+				shot.speed = 1 if they.who == 0 else -1
+				shot.x = me.x
+				shot.y = 1050
+				shot.life = 9
+				sim.shots.append(shot)
+			var hp: Array[int] = [me.hp, they.hp]
+			sim.step(0, 0)
+			check(me.hp < hp[0] and they.hp < hp[1], "%s against Snuff Out: both hit in one step" % id)
+			seen.append([hp[0] - me.hp, hp[1] - they.hp, me.marks, they.marks, me.state, they.state])
+		check(seen[0] == seen[1], "%s: a trade gives the same from both places: %s" % [id, seen])
+	# both walk out of the picture
+	var ends: Array = []
+	for swap: bool in [false, true]:
+		var sim := bout("classic_2d", "bram" if swap else "suna", "suna" if swap else "bram", 3000)
+		for i in 14:
+			sim.step(FightInput.LEFT, FightInput.RIGHT)
+		var at: Array = [sim.fighters[0].x, sim.fighters[1].x]
+		for i in 15:
+			sim.step(FightInput.LEFT, FightInput.RIGHT)
+		check(at == [sim.fighters[0].x, sim.fighters[1].x], "2D: at the edge of the picture nobody drags the other one along")
+		ends.append(at if not swap else [-at[1], -at[0]])
+	check(ends[0] == ends[1], "2D: and who walks apart stands in the same place from both sides %s" % str(ends))
+
+
+## A throw that runs when the clock ends must not hurt the one who has just won.
+func _after_the_bell() -> void:
+	var sim := bout("arena_3d", "tove", "idris", 750)
+	sim.rules.round_steps = 3600
+	sim.timer = 40
+	sim.fighters[0].hp = 20
+	sim.fighters[1].hp = 30
+	do_move(sim, sim.fighters[0].data.get_move("grapple_l"))
+	check(until(sim, "time", 60) > 0 and sim.fighters[1].state == S.HELD and sim.round_winner == 1, "the clock ends in the middle of a throw")
+	hold(sim, 5, 0, 100)
+	check(sim.phase == "ko" and sim.fighters[1].hp == 30, "and the winner of the round keeps his health (%d)" % sim.fighters[1].hp)
+	check(sim.fighters[1].view().clip != "ko", "and does not lie there as if beaten: %s" % sim.fighters[1].view().clip)
+	# a stroke that puts the lantern out takes the marks with it, whether it hits or not
+	for apart: int in [750, 2500]:
+		sim = bout("arena_3d", "tove", "idris", apart)
+		var me: FightBody = sim.fighters[0]
+		me.glow = 300
+		me.glow_used = 1
+		me.marks = 3
+		var out: int = 0
+		var with_marks: int = 0
+		for i in 80:
+			sim.step((RP | LK) if i == 0 else 0, 0)
+			out += 1 if has_event(sim, "glow_end") else 0
+			with_marks += 1 if me.marks == 3 and me.move_name() == "snuff" and me.t < 15 else 0
+		check(out == 1 and with_marks >= 12 and me.marks == 0, "Snuff Out %s: one glow_end, marks kept until the stroke and then gone (%d)" % ["guarded" if apart == 750 else "in the air", me.marks])
+
+
+## Four rules that a careless change could take away without anybody seeing it.
+func _out_of_reach_of_rules() -> void:
+	# a super stops the world, not only the hits
+	var sim := bout("classic_2d", "suna", "bram", 1500)
+	var they: FightBody = sim.fighters[1]
+	sim.fighters[0].meter = 1000
+	hold(sim, 5, 0, 10, 6)
+	FightAct.start(sim, sim.fighters[0], sim.fighters[0].data.place("super"), true)
+	var frozen: Array = [sim.fighters[0].x, sim.fighters[0].t, they.x, they.t, sim.timer]
+	var length: int = sim.flash
+	hold(sim, 5, 0, length, 6)
+	check(length > 20 and frozen == [sim.fighters[0].x, sim.fighters[0].t, they.x, they.t, sim.timer], "a super: for %d steps nobody moves and the clock stands" % length)
+	hold(sim, 5, 0, 1, 6)
+	check(sim.fighters[0].t == frozen[1] + 1 and they.x != frozen[2], "and then the world goes on")
+	# no throw catches someone in stun, or throws would join every combo
+	for kind: String in ["arena_3d", "classic_2d"]:
+		var id: String = "tove" if kind == "arena_3d" else "suna"
+		for state: int in [S.HIT, S.BLOCK, S.LAUNCHED, S.SPLAT, S.CRUMPLE, S.DOWN, S.GETUP, S.TECH, S.STAND]:
+			sim = bout(kind, id, id, 560)
+			they = sim.fighters[1]
+			they.state = state
+			they.t = 0
+			they.dur = 60
+			they.y = 200 if state == S.LAUNCHED else 0
+			FightAct.start(sim, sim.fighters[0], sim.fighters[0].data.place("grapple_r" if kind == "arena_3d" else "throw"), true)
+			sim.fighters[0].t = sim.fighters[0].move().startup - 1
+			sim.step(0, 0)
+			check(has_event(sim, "throw") == (state == S.STAND), "%s: a throw %s someone in state %s" % [kind, "catches" if state == S.STAND else "slips off", FightBody.STATE_NAMES[state]])
+	# what goes through a guard never takes the last point
+	for kind: String in ["arena_3d", "classic_2d"]:
+		sim = bout(kind, "tove" if kind == "arena_3d" else "suna", "idris" if kind == "arena_3d" else "bram", 700)
+		sim.fighters[0].glow = 500
+		sim.fighters[1].hp = 2
+		for i in 6:
+			apart_by(sim, 700)
+			FightAct.start(sim, sim.fighters[0], sim.fighters[0].data.place("boot" if kind == "arena_3d" else "whirl_light"), true)
+			hold(sim, 5, 0, 60, 4)
+		check(sim.fighters[1].hp == 1 and sim.phase == "fight", "%s: guarding wears down to 1 and never to nothing (%d)" % [kind, sim.fighters[1].hp])
+	# whoever stands at the wall stays there when the other one leans on him
+	for side: int in [1, -1]:
+		sim = bout("arena_3d", "tove", "idris", 900)
+		sim.fighters[1].x = sim.rules.half_x * side
+		sim.fighters[0].x = sim.fighters[1].x - 660 * side
+		sim.step(0, 0)
+		var least: int = 9999
+		for i in 40:
+			FightAct.start(sim, sim.fighters[0], sim.fighters[0].data.place("gangway"), true)
+			sim.fighters[0].t = 4
+			they = sim.fighters[1]
+			sim.step(0, 0)
+			least = mini(least, sim.gap)
+		check(sim.fighters[1].x == sim.rules.half_x * side and least >= sim.rules.push_radius * 2 - 5, "a body with its back to the wall does not give way and is not run into (%d mm)" % least)
+
+
+## The walking clips turn as fast as the way that is walked.
+func _feet() -> void:
+	for row: Array in [["arena_3d", "tove", 6, "walk_f"], ["arena_3d", "idris", 4, "walk_b"], ["classic_2d", "bram", 6, "walk_f"]]:
+		var sim := bout(row[0], row[1], row[1], 3000)
+		var me: FightBody = sim.fighters[0]
+		hold(sim, row[2], 0, 3)
+		var x: int = me.x
+		var rounds: int = 0
+		var last: int = me.view().t
+		var first: int = last
+		for i in 40:
+			hold(sim, row[2], 0, 1)
+			var now: Dictionary = me.view()
+			rounds += 1 if now.t < last and now.clip == row[3] else 0
+			last = now.t
+		var shown: int = (rounds * 1000 + last - first) * int(FightBody.STRIDES[row[3]]) / 1000
+		check(absi(shown - absi(me.x - x)) <= 3, "%s %s: the feet go %d mm, the body %d mm" % [row[1], row[3], shown, absi(me.x - x)])
+	if ResourceLoader.exists("res://kit/rig/rig_clips.gd"):
+		var clips: Object = load("res://kit/rig/rig_clips.gd")
+		for clip: String in FightBody.STRIDES:
+			check(absi(roundi(absf(clips.call("stride", clip)) * 1000) - int(FightBody.STRIDES[clip])) <= 1, "%s: the stride is the one of the body" % clip)

@@ -23,6 +23,9 @@ static func meet(sim: FightSim, a: FightBody, b: FightBody) -> void:
 		by_b = Touch.NONE
 	var early_a: bool = _early(a)
 	var early_b: bool = _early(b)
+	var before := _before(sim)
+	_mark(sim, a, b, by_a)
+	_mark(sim, b, a, by_b)
 	var move_a: FightMove = a.move()
 	var move_b: FightMove = b.move()
 	for pair: Array in [[a, by_a], [b, by_b]]:
@@ -30,9 +33,23 @@ static func meet(sim: FightSim, a: FightBody, b: FightBody) -> void:
 			pair[0].contact_t = pair[0].t
 			pair[0].contact = 1 if pair[1] == Touch.HIT else (2 if pair[1] == Touch.BLOCK else 3)
 	if by_a != Touch.NONE:
-		_apply(sim, a, b, move_a, by_a, early_b, false)
+		_apply(sim, a, b, move_a, by_a, early_b, false, before)
 	if by_b != Touch.NONE:
-		_apply(sim, b, a, move_b, by_b, early_a, false)
+		_apply(sim, b, a, move_b, by_b, early_a, false, before)
+
+
+## Marks of both, then health of both, before any hit of this step: a trade must not depend on who is worked out first.
+static func _before(sim: FightSim) -> PackedInt32Array:
+	var a: FightBody = sim.fighters[0]
+	var b: FightBody = sim.fighters[1]
+	return [a.marks, b.marks, a.hp, b.hp]
+
+
+## A touch with the lantern burning leaves a mark, guarded or not. Marks are set for both sides before a hit wipes any off.
+static func _mark(sim: FightSim, a: FightBody, d: FightBody, touch: Touch) -> void:
+	if (touch == Touch.HIT or touch == Touch.BLOCK) and a.glow > 0 and a.marks < sim.rules.marks_max:
+		a.marks += 1
+		sim.say("mark", a.who, d.x, d.y + 1000, d.z, a.marks)
 
 
 ## Before the end of its active steps: being hit now is a counter hit.
@@ -100,7 +117,7 @@ static func guards(sim: FightSim, d: FightBody, m: FightMove) -> bool:
 	return m.level != L.LOW
 
 
-static func _apply(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, touch: Touch, early: bool, from_shot: bool) -> void:
+static func _apply(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, touch: Touch, early: bool, from_shot: bool, before: PackedInt32Array) -> void:
 	if touch == Touch.THROW:
 		_grab(sim, a, d, m)
 		return
@@ -112,9 +129,6 @@ static func _apply(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, touc
 		a.pause = maxi(a.pause, stop)
 	var lit: bool = a.glow > 0 or m.kind == K.SNUFF
 	if touch != Touch.ARMOR:
-		if a.glow > 0 and a.marks < r.marks_max:
-			a.marks += 1
-			sim.say("mark", a.who, d.x, d.y + 1000, d.z, a.marks)
 		a.meter = mini(r.meter_max, a.meter + (m.meter_gain if touch == Touch.HIT else m.meter_gain / 2))
 		d.meter = mini(r.meter_max, d.meter + m.meter_gain / 3)
 	var spot_x: int = d.x - a.face_x * r.hurt_radius / 1000
@@ -133,11 +147,11 @@ static func _apply(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, touc
 		return
 	var damage: int = m.damage
 	if m.kind == K.SNUFF:
-		damage += m.damage * a.marks / 2
+		damage += m.damage * before[a.who] / 2
 	damage = damage * r.scale[mini(d.taken, r.scale.size() - 1)] / 100
 	if early:
 		damage = damage * r.counter_damage / 100
-	if a.hp * 100 <= a.data.hp * r.low_health:
+	if before[2 + a.who] * 100 <= a.data.hp * r.low_health:
 		damage = damage * r.low_health_damage / 100
 	damage = maxi(1, damage)
 	if touch == Touch.ARMOR:
@@ -157,7 +171,7 @@ static func _apply(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, touc
 	d.marks = maxi(0, d.marks - 1)
 	d.hit_level = 0 if m.level == L.HIGH or m.level == L.OVERHEAD else (2 if m.level == L.LOW else 1)
 	sim.say("counter" if early else "hit", a.who, spot_x, spot_y, spot_z, heavy, {"move": m.id, "damage": damage, "combo": d.taken, "punish": late})
-	_suffer(sim, a, d, m, early)
+	_suffer(sim, a, d, m, early, before[a.who])
 
 
 static func _guarded(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, chip: int) -> void:
@@ -173,7 +187,7 @@ static func _guarded(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, ch
 
 
 ## What the hit does to the body: stun, launch, juggle, bounce, wall, floor.
-static func _suffer(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, early: bool) -> void:
+static func _suffer(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, early: bool, marks: int) -> void:
 	var r: FightRules = sim.rules
 	var effect: E = m.effect
 	var lift: int = m.vy
@@ -181,7 +195,7 @@ static func _suffer(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, ear
 		effect = m.counter_effect
 		lift = m.counter_vy
 	if m.kind == K.SNUFF:
-		effect = [E.NONE, E.NONE, E.SPLAT, E.LAUNCH][mini(a.marks, 3)]
+		effect = [E.NONE, E.NONE, E.SPLAT, E.LAUNCH][mini(marks, 3)]
 		a.marks = 0
 	var was: int = d.state
 	d.move_id = -1
@@ -291,7 +305,7 @@ static func hold(sim: FightSim, a: FightBody, d: FightBody) -> void:
 		_break_throw(sim, a, d)
 		return
 	var apart: int = 620
-	if a.t == a.dur - 18:
+	if a.t == a.dur - 18 and sim.phase_id == FightSim.FIGHT:   # once the round is decided a throw still ends, but no longer hurts
 		var damage: int = maxi(1, m.damage * (sim.rules.low_health_damage if a.hp * 100 <= a.data.hp * sim.rules.low_health else 100) / 100)
 		d.hp = maxi(0, d.hp - damage)
 		d.taken = 1
@@ -327,6 +341,8 @@ static func fly_shots(sim: FightSim) -> void:
 		sim.say("clash", 0, (left[0].x + left[1].x) / 2, left[0].y, 0, 2)
 		left.clear()
 	sim.shots = left.duplicate()
+	var before := _before(sim)
+	var landed: Array[Array] = []
 	for shot in left:
 		var a: FightBody = sim.fighters[shot.who]
 		var d: FightBody = sim.fighters[1 - shot.who]
@@ -337,4 +353,7 @@ static func fly_shots(sim: FightSim) -> void:
 		if touch == Touch.NONE:
 			continue
 		sim.shots.erase(shot)
-		_apply(sim, a, d, m, touch, _early(d), true)
+		_mark(sim, a, d, touch)
+		landed.append([a, d, m, touch, _early(d)])
+	for one in landed:
+		_apply(sim, one[0], one[1], one[2], one[3], one[4], true, before)

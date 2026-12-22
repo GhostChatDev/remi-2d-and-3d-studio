@@ -7,6 +7,8 @@ enum State { STAND, WALK_F, WALK_B, CROUCH, RISE, RUN, DASH, BACKDASH, SIDE, SID
 
 const STATE_NAMES: Array[String] = ["stand", "walk_f", "walk_b", "crouch", "rise", "run", "dash", "backdash", "side", "sidewalk", "prejump", "air", "land", "attack",
 	"hit", "block", "launched", "splat", "crumple", "down", "getup", "roll", "hold", "held", "tech"]
+## How far the feet of the walking clips carry in one round of the loop, mm. The same as RigClips.stride().
+const STRIDES: Dictionary = {"walk_f": 460, "walk_b": 420, "run": 2650}
 ## The parts of the state that are saved, in this order. A test compares this list with the variables below.
 const SAVED: Array[String] = ["x", "y", "z", "face_x", "face_z", "hp", "meter", "state", "t", "dur", "move_id", "contact", "contact_t", "queued", "pause",
 	"vy", "air_v", "dir_x", "dir_z", "push_left", "combo", "combo_damage", "taken", "taken_damage", "juggle", "extender", "bounce", "locked", "armor_left",
@@ -156,10 +158,14 @@ func view() -> Dictionary:
 	match state:
 		State.ATTACK, State.HOLD:
 			return _view_move()
-		State.WALK_F, State.WALK_B, State.RUN:
-			return _loop(["walk_f", "walk_b", "run"][[State.WALK_F, State.WALK_B, State.RUN].find(state)], 40)
+		State.WALK_F:
+			return _walk("walk_f", data.walk_f)
+		State.WALK_B:
+			return _walk("walk_b", data.walk_b)
+		State.RUN:
+			return _walk("run", data.run)
 		State.SIDEWALK:
-			return _loop("walk_f", 40)
+			return _walk("walk_f", 34)
 		State.CROUCH:
 			return _loop("crouch", 60)
 		State.BLOCK:
@@ -217,6 +223,11 @@ func _phase(clip: String, phase: String, now: int, of: int) -> Dictionary:
 
 func _loop(clip: String, length: int) -> Dictionary:
 	return _phase(clip, "loop", t % length, length)
+
+
+## A walking loop that turns as fast as the feet carry, so they do not slide.
+func _walk(clip: String, speed: int) -> Dictionary:
+	return _phase(clip, "loop", t * speed % int(STRIDES[clip]), STRIDES[clip])
 
 
 ## A clip with three phases spread over the whole state: a quarter, a half, a quarter.

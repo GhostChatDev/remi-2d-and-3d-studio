@@ -3,6 +3,7 @@ extends FightBench
 
 const SEEDS: int = 12
 const STEPS: int = 3600
+const MIRRORS: int = 40
 
 
 func run() -> void:
@@ -129,7 +130,7 @@ func _go_back(kind: String) -> void:
 ## Nobody is better off for being fighter 0: with places and buttons swapped the fight is its own mirror picture.
 func _mirror(kind: String) -> void:
 	var good: int = 0
-	for rng_seed in SEEDS:
+	for rng_seed in MIRRORS:
 		var ids := FightData.ids(kind)
 		var one := FightSim.new(FightRules.of_kind(kind), FightData.load_id(ids[0]), FightData.load_id(ids[1]), 1)
 		var two := FightSim.new(FightRules.of_kind(kind), FightData.load_id(ids[1]), FightData.load_id(ids[0]), 1)
@@ -141,9 +142,9 @@ func _mirror(kind: String) -> void:
 		for i in 1500:
 			one.step(buttons[i * 2], buttons[i * 2 + 1])
 			two.step(_swap(buttons[i * 2 + 1]), _swap(buttons[i * 2]))
-			same = same and one.fighters[0].hp == two.fighters[1].hp and one.fighters[1].hp == two.fighters[0].hp and one.fighters[0].state == two.fighters[1].state and one.fighters[0].x == -two.fighters[1].x and one.fighters[1].z == two.fighters[0].z
+			same = same and one.fighters[0].hp == two.fighters[1].hp and one.fighters[1].hp == two.fighters[0].hp and one.fighters[0].state == two.fighters[1].state and one.fighters[0].x == -two.fighters[1].x and one.fighters[1].z == two.fighters[0].z and one.fighters[0].marks == two.fighters[1].marks
 		good += 1 if same else 0
-	check(good == SEEDS, "%s: %d of %d fights are the same with the two places swapped" % [kind, good, SEEDS])
+	check(good == MIRRORS, "%s: %d of %d fights are the same with the two places swapped" % [kind, good, MIRRORS])
 
 
 func _swap(bits_in: int) -> int:
