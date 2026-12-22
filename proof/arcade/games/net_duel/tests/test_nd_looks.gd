@@ -6,6 +6,7 @@ func run() -> void:
 	await open_game()
 	for kind: String in ["arena_3d", "classic_2d"]:
 		await _faces(kind)
+	await _places()
 	await _second_window()
 	await close_game()
 
@@ -40,6 +41,38 @@ func _faces(kind: String) -> void:
 		send_key(NdPad.KEYS[0][k], false)
 	check(said.has("ROUND 1") and said.has("FIGHT") and said.has("DOWN") and said.size() >= 5, "%s: the words were said: %s" % [kind, said.keys()])
 	check(near_by > 0.0, "%s: no word lies over a face (nearest %.0f px under the band, at %s)" % [kind, near_by, when])
+
+
+## Each station is a place of its own, a replay shows the same one, and nothing on the rim stands before the fighters.
+func _places() -> void:
+	var seen: Array = []
+	for station in 4:
+		game.station = station
+		var began := Time.get_ticks_msec()
+		game.start_station()
+		var ms := Time.get_ticks_msec() - began
+		await steps(4)
+		seen.append(game.stage.scene.place)
+		check(ms < 3000, "%s is built in %d ms, %d things" % [NdScene.NAMES[game.stage.scene.place], ms, game.stage.scene.get_child_count()])
+	check(seen == [0, 1, 2, 3], "four stations, four places: %s" % [seen])
+	var log := game.bout.log
+	log.print_number = NetSetup.fingerprint()
+	log.setup.place = 3
+	log.save()
+	game.stage.go_to(0)
+	game.watch_last()
+	check(game.mode == NdGame.Mode.REPLAY and game.stage.scene.place == 3, "a replay is shown where it was fought")
+	var hidden: int = 0
+	var blocks: int = 0
+	for i in 24:                     # once round the floor, from the farthest the camera stands
+		var out := Vector3(sin(i * TAU / 24.0), 0, cos(i * TAU / 24.0))
+		var look := out * 4.6 + Vector3(0, 1.1, 0)
+		game.stage.scene.clear_view(look + out * 5.4, look)
+		for n in game.stage.scene.rim:
+			hidden += int(not n.visible)
+			var way := (n.position - look).dot(out)
+			blocks += int(n.visible and way > 1.0 and way < 5.4)
+	check(hidden > 24 and blocks == 0, "what would stand before the picture steps aside")
 
 
 ## The button for real: a second program is started, comes in by itself and has its own name and file.
