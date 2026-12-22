@@ -3,6 +3,9 @@ extends Control
 ## Everything flat on the screen: health, stamina, draughts, embers, the foe in the lock, prompts, hints, titles, talks, the end.
 ## It only reads the game. Sizes are for 1280 x 720; the window stretches them.
 
+const TALK_BIG: int = 32             ## sizes of the letters that must be read from a sofa
+const SAY_BIG: int = 27
+const TALK_HIGH: float = 228.0       ## the dark field under a talk
 const INK := Color("12151d")
 const PAPER := Color("f3ead6")
 const FIRE := Color("f0772e")
@@ -25,6 +28,7 @@ var _boss_shown: float = 1.0
 var _banner: Array = ["", "", 0]
 var _said: Array = ["", 0]
 var _place: Array = ["", 0]
+var _clear: float = 1.0              ## 0 = the titles are hidden by a talk
 var _hint_shown: String = ""
 var _hint_x: float = 0.0
 
@@ -53,8 +57,11 @@ func show_place(id: String) -> void:
 
 func _physics_process(_delta: float) -> void:
 	_t += 1
+	# the title of a place or a find waits until a talk or a pause is over: it must not stand on the faces or the menu
+	var quiet: bool = game.mode not in [WarGame.Mode.TALK, WarGame.Mode.PAUSE]
+	_clear = move_toward(_clear, 1.0 if quiet else 0.0, 0.05)
 	for a: Array in [_banner, _said, _place]:
-		a[-1] = maxi(int(a[-1]) - 1, 0)
+		a[-1] = maxi(int(a[-1]) - int(quiet), 0)
 	if game.mode in [WarGame.Mode.PLAY, WarGame.Mode.TALK] and game.rest_left == 0:
 		dark = maxf(dark - 0.03, 0.0)
 	if hint != "":
@@ -116,9 +123,9 @@ func _draw() -> void:
 		_foes()
 		if m != WarGame.Mode.TALK:
 			_status()
-		if m == WarGame.Mode.PLAY or m == WarGame.Mode.PAUSE:
+		if m == WarGame.Mode.PLAY:
 			_prompts()
-		if m != WarGame.Mode.DEAD:
+		if m == WarGame.Mode.PLAY:
 			_titles()
 		if m == WarGame.Mode.TALK:
 			_talk()
@@ -127,7 +134,7 @@ func _draw() -> void:
 	if m == WarGame.Mode.DEAD:
 		var a: float = clampf((game.t - 20) / 40.0, 0.0, 1.0)
 		words(Vector2(size.x * 0.5, size.y * 0.47), WarText.t("dead"), 54, Color(FIRE, a), wide, true)
-		words(Vector2(size.x * 0.5, size.y * 0.47 + 42), WarText.t("dead_text"), 20, Color(PAPER, a * 0.85), null, true)
+		words(Vector2(size.x * 0.5, size.y * 0.47 + 46), WarText.t("dead_text"), 26, Color(PAPER, a * 0.85), null, true)
 	game.menu.draw(self)
 
 
@@ -135,7 +142,7 @@ func _loading() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), INK)
 	var mid: Vector2 = size * 0.5
 	words(mid + Vector2(0, -10), WarText.t("title"), 58, PAPER, wide, true)
-	words(mid + Vector2(0, 26), WarText.t("loading"), 18, Color(PAPER, 0.6), null, true)
+	words(mid + Vector2(0, 32), WarText.t("loading"), 24, Color(PAPER, 0.6), null, true)
 	draw_rect(Rect2(mid + Vector2(-160, 52), Vector2(320, 5)), Color(PAPER, 0.15))
 	draw_rect(Rect2(mid + Vector2(-160, 52), Vector2(320 * loaded, 5)), FIRE)
 
@@ -199,7 +206,7 @@ func _foes() -> void:
 		_boss_shown = maxf(x, _boss_shown - 0.003) if _boss_shown > x else x
 		var long: float = minf(size.x * 0.52, 760.0)
 		var at := Vector2((size.x - long) * 0.5, size.y - 58)
-		words(at + Vector2(4, -12), WarData.BOSS.name, 20, PAPER)
+		words(at + Vector2(4, -12), WarData.BOSS.name, 26, PAPER)
 		bar(at, long, 13, x, _boss_shown, FIRE)
 		for p: Dictionary in WarData.BOSS.phases:
 			if p.from < 1.0:
@@ -217,15 +224,18 @@ func _prompts() -> void:
 			key = "use_hearth_new"
 		text = WarText.keys("{war_use}  ", game.inp) + WarText.t(key)
 	if text != "":
-		_strip(low, text, 21, 1.0)
+		_strip(low, text, SAY_BIG, 1.0)
 	elif _hint_x > 0.01:
-		_strip(low, _hint_shown, 19, _hint_x)
+		_strip(low, _hint_shown, SAY_BIG, _hint_x)
 	if int(_said[1]) > 0:
-		_strip(low - 46, _said[0], 19, minf(int(_said[1]) / 20.0, 1.0))
+		_strip(low - 56, _said[0], SAY_BIG, minf(int(_said[1]) / 20.0, 1.0))
 
 
 func _strip(y: float, text: String, big: int, alpha: float) -> void:
 	var w: float = plain.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+	while w > size.x - 80.0 and big > 16:
+		big -= 1
+		w = plain.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 	var r := Rect2(size.x * 0.5 - w * 0.5 - 22, y - big - 8, w + 44, big + 20)
 	draw_rect(r, Color(INK, 0.62 * alpha))
 	draw_rect(Rect2(r.position + Vector2(0, r.size.y - 2), Vector2(r.size.x, 2)), Color(GOLD, 0.7 * alpha))
@@ -235,30 +245,34 @@ func _strip(y: float, text: String, big: int, alpha: float) -> void:
 func _titles() -> void:
 	var left: int = _place[1]
 	if left > 0 and int(_banner[2]) == 0:
-		var a: float = minf(minf(left / 40.0, (210 - left) / 30.0), 1.0)
+		var a: float = minf(minf(left / 40.0, (210 - left) / 30.0), 1.0) * _clear
 		words(Vector2(size.x * 0.5, size.y * 0.27), _place[0], 38, Color(PAPER, a), wide, true)
 		var w: float = 190.0 * a
 		draw_line(Vector2(size.x * 0.5 - w, size.y * 0.27 + 18), Vector2(size.x * 0.5 + w, size.y * 0.27 + 18), Color(GOLD, a * 0.9), 2.0)
 	left = _banner[2]
 	if left > 0:
-		var a: float = minf(minf(left / 40.0, (230 - left) / 15.0), 1.0)
+		var a: float = minf(minf(left / 40.0, (230 - left) / 15.0), 1.0) * _clear
 		var y: float = size.y * 0.27
-		draw_rect(Rect2(0, y - 58, size.x, 116 if _banner[1] != "" else 84), Color(INK, 0.55 * a))
+		draw_rect(Rect2(0, y - 58, size.x, 118 if _banner[1] != "" else 84), Color(INK, 0.55 * a))
 		words(Vector2(size.x * 0.5, y), _banner[0], 42, Color(GOLD, a), wide, true)
-		words(Vector2(size.x * 0.5, y + 36), _banner[1], 20, Color(PAPER, a), null, true)
+		words(Vector2(size.x * 0.5, y + 40), _banner[1], SAY_BIG, Color(PAPER, a), null, true)
+
+
+func talk_wide() -> float:
+	return minf(1040.0, size.x - 120.0)
 
 
 func _talk() -> void:
 	var k: WarTalk = game.talk
 	draw_rect(Rect2(0, 0, size.x, 54), INK)
-	draw_rect(Rect2(0, size.y - 178, size.x, 178), Color(INK, 0.92))
-	var w: float = minf(880.0, size.x - 120.0)
-	var at := Vector2((size.x - w) * 0.5, size.y - 132)
-	words(at, k.who(), 20, GOLD)
+	draw_rect(Rect2(0, size.y - TALK_HIGH, size.x, TALK_HIGH), Color(INK, 0.92))
+	var w: float = talk_wide()
+	var at := Vector2((size.x - w) * 0.5, size.y - TALK_HIGH + 44)
+	words(at, k.who(), 26, GOLD)
 	var shown: String = k.line().left(int(k.letters))
-	draw_multiline_string(plain, at + Vector2(0, 36), shown, HORIZONTAL_ALIGNMENT_LEFT, w, 24, 3, PAPER)
+	draw_multiline_string(plain, at + Vector2(0, 44), shown, HORIZONTAL_ALIGNMENT_LEFT, w, TALK_BIG, 3, PAPER)
 	if k.whole():
-		words(Vector2(at.x + w - 60, size.y - 24), WarText.keys(WarText.t("continue"), game.inp), 17, Color(PAPER, 0.6 + 0.3 * sin(_t * 0.1)))
+		words(Vector2(at.x + w - 90, size.y - 18), WarText.keys(WarText.t("continue"), game.inp), 22, Color(PAPER, 0.6 + 0.3 * sin(_t * 0.1)))
 
 
 func _ending() -> void:
@@ -270,11 +284,11 @@ func _ending() -> void:
 	var into: float = (game.t - 60 - page * WarEnding.TURN) / 30.0
 	if page < 3:
 		var out: float = (WarEnding.TURN - (game.t - 60 - page * WarEnding.TURN)) / 20.0
-		words(Vector2(size.x * 0.5, size.y - 48), WarText.lines(game.ending)[page], 25, Color(PAPER, clampf(minf(into, out), 0.0, 1.0)), null, true)
+		words(Vector2(size.x * 0.5, size.y - 44), WarText.lines(game.ending)[page], 32, Color(PAPER, clampf(minf(into, out), 0.0, 1.0)), null, true)
 		return
 	var a: float = clampf(into, 0.0, 1.0)
 	draw_rect(Rect2(0, size.y * 0.33 - 66, size.x, 180), Color(INK, 0.72 * a))
 	words(Vector2(size.x * 0.5, size.y * 0.33), WarText.t("won_title"), 50, Color(GOLD, a), wide, true)
-	words(Vector2(size.x * 0.5, size.y * 0.33 + 52), WarText.t("won_stats") % final, 24, Color(PAPER, a), null, true)
-	words(Vector2(size.x * 0.5, size.y * 0.33 + 88), WarText.t("won_best") if new_best else WarText.t("won_last") % WarSave.clock(int(game.save.best.steps)), 19, Color(SEA, a), null, true)
-	words(Vector2(size.x * 0.5, size.y - 48), WarText.t("end_thanks") + "     " + WarText.keys(WarText.t("continue"), game.inp), 19, Color(PAPER, a * 0.8), null, true)
+	words(Vector2(size.x * 0.5, size.y * 0.33 + 52), WarText.t("won_stats") % final, 28, Color(PAPER, a), null, true)
+	words(Vector2(size.x * 0.5, size.y * 0.33 + 92), WarText.t("won_best") if new_best else WarText.t("won_last") % WarSave.clock(int(game.save.best.steps)), 24, Color(SEA, a), null, true)
+	words(Vector2(size.x * 0.5, size.y - 48), WarText.t("end_thanks") + "     " + WarText.keys(WarText.t("continue"), game.inp), 24, Color(PAPER, a * 0.8), null, true)

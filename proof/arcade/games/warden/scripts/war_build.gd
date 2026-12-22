@@ -4,6 +4,7 @@ extends RefCounted
 ## blocks cost one draw call. Every solid thing also gets a simple collision shape. Colour is in the corners, light comes from the shader.
 
 const CELL: float = 28.0             ## metres; one mesh each, hidden as a whole when far away
+const VEIL: float = 1.1              ## metres; what is smaller and not solid may stand before the camera
 const SHADER: Shader = preload("res://games/warden/shaders/war_stone.gdshader")
 
 class Batch:
@@ -17,6 +18,7 @@ static var _material: ShaderMaterial
 
 var batches: Dictionary[Vector3i, Batch] = {}
 var solids: StaticBody3D
+var veils: StaticBody3D              ## roofs, tree tops, mushroom caps: nobody walks into them, only the camera must not look through them
 var rng := RandomNumberGenerator.new()
 var glow: float = 0.0                ## for the next faces
 var lines: float = 0.0
@@ -26,6 +28,11 @@ var _batch: Batch
 
 func _init(a_solids: StaticBody3D, a_seed: int = 7) -> void:
 	solids = a_solids
+	if solids != null:
+		veils = StaticBody3D.new()
+		veils.collision_layer = WarWorld.LAYER_SIGHT
+		veils.collision_mask = 0
+		solids.add_sibling(veils)
 	rng.seed = a_seed
 
 
@@ -61,11 +68,11 @@ func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, low: Color, high: Colo
 	tri(a, c, d, low, high, low)
 
 
-func shape(form: Shape3D, at: Transform3D) -> void:
+func shape(form: Shape3D, at: Transform3D, body: StaticBody3D = solids) -> void:
 	var s := CollisionShape3D.new()
 	s.shape = form
 	s.transform = at
-	solids.add_child(s)
+	body.add_child(s)
 
 
 ## A block with broken edges. `at` is its middle, `size` its full size. The foot is darker than the head, as if light were caught there.
@@ -120,10 +127,11 @@ func box(at: Vector3, size: Vector3, color: Color, turn := Basis.IDENTITY, solid
 			tri(corner.call(s, 0), corner.call(s, 2), corner.call(s, 1), t, t, t)
 		else:
 			tri(corner.call(s, 0), corner.call(s, 1), corner.call(s, 2), t, t, t)
-	if solid:
+	var veil: bool = veils != null and int(size.x > VEIL) + int(size.y > VEIL) + int(size.z > VEIL) >= 2
+	if solid or veil:
 		var form := BoxShape3D.new()
 		form.size = size
-		shape(form, Transform3D(turn, at))
+		shape(form, Transform3D(turn, at), solids if solid else veils)
 
 
 ## A block turned about the upright axis, `yaw` in degrees; `at` is the middle of its foot.
@@ -163,6 +171,18 @@ func turned(at: Vector3, rings: Array, sides: int, color: Color, solid: bool = t
 		form.radius = float(rings[0][1]) * 0.94
 		form.height = high
 		shape(form, Transform3D(Basis.IDENTITY, at + Vector3(0, high * 0.5, 0)))
+	elif veils != null:
+		var most: float = 0.0
+		for r: Array in rings:
+			most = maxf(most, r[1])
+		if most * 2.0 > VEIL:
+			var points := PackedVector3Array()
+			for r: Array in rings:
+				for i in 7:
+					points.append(Vector3(cos(TAU * i / 7.0) * r[1], r[0], sin(TAU * i / 7.0) * r[1]) + lean * float(r[0]) / maxf(high, 0.01))
+			var form := ConvexPolygonShape3D.new()
+			form.points = points
+			shape(form, Transform3D(Basis.IDENTITY, at), veils)
 
 
 ## A boulder: a ball pushed in and out, with flat faces.

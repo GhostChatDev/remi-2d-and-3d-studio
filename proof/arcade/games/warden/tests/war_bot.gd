@@ -9,9 +9,13 @@ var care: float = 1.0                ## share of the blows it answers; the rest 
 var log: bool = false
 var steps: int = 0
 var worst_buried: int = 0            ## steps the camera was inside a wall
+var hidden: int = 0                  ## steps nothing of her could be seen
+var hidden_run: int = 0
+var hidden_most: int = 0             ## the longest time without a sight of her
 var fights: int = 0
 var _rng := RandomNumberGenerator.new()
 var _seen: Dictionary = {}           ## attack already judged
+var _leave: Dictionary = {}          ## foe -> until this step she lets it be: it stands behind bars or out of reach
 var _down: Dictionary[String, int] = {}
 
 
@@ -30,6 +34,12 @@ func step() -> void:
 		if _down[a] <= 0:
 			Input.action_release(a)
 			_down.erase(a)
+	if g.mode == WarGame.Mode.PLAY and g.rest_left == 0:
+		hidden_run = hidden_run + 1 if g.camera.hides(g.hero) else 0
+		hidden += signi(hidden_run)
+		hidden_most = maxi(hidden_most, hidden_run)
+		if log and hidden_run == 5:
+			note("nothing to be seen of her from %s" % g.camera.eye.global_position)
 	if steps % 7 == 0 and g.mode == WarGame.Mode.PLAY and g.camera.buried():
 		worst_buried += 1
 		if log and worst_buried % 10 == 1:
@@ -138,6 +148,8 @@ func _danger() -> WarFoe:
 	var best: WarFoe = null
 	for f: WarActor in g.fight.foes:
 		var w := f as WarFoe
+		if int(_leave.get(w.get_instance_id(), 0)) > steps:
+			continue
 		if w.dead() or not w.fights() or w.st == "beaten" or absf(w.global_position.y - at().y) > 3.0:
 			continue
 		if w.global_position.distance_to(at()) < 14.0 and (best == null or far(w.global_position) < far(best.global_position)):
@@ -150,6 +162,7 @@ func fight(most: int = 7200) -> void:
 	fights += 1
 	var quiet: int = 0
 	var lost: int = 0
+	var away: int = 0                    # steps in which the foe was never near enough for a blow
 	for i in most:
 		if not alive():
 			break
@@ -162,6 +175,12 @@ func fight(most: int = 7200) -> void:
 			await step()
 			continue
 		quiet = 0
+		away = away + 1 if far(foe.global_position) > 3.4 else 0
+		if away > 480:
+			_leave[foe.get_instance_id()] = steps + 1800
+			note("lets the %s at %s be" % [foe.kind, foe.global_position])
+			away = 0
+			continue
 		if g.hero.lock != foe and i % 24 == 0:
 			tap("war_lock") if g.hero.lock == null or i % 72 == 0 else null
 		if not _answer():

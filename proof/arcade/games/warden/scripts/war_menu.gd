@@ -147,7 +147,7 @@ func draw(h: WarHud) -> void:
 			h.words(Vector2(left + 4, s.y * 0.5 - 92), WarText.t("subtitle"), 25, WarHud.GOLD)
 			y = s.y * 0.5 - 16
 			if not game.save.best.is_empty():
-				h.words(Vector2(left, s.y - 40), WarText.t("best") % [WarSave.clock(int(game.save.best.steps)), int(game.save.best.deaths), int(game.save.best.shards)], 17, Color(WarHud.PAPER, 0.75))
+				h.words(Vector2(left, s.y - 40), WarText.t("best") % [WarSave.clock(int(game.save.best.steps)), int(game.save.best.deaths), int(game.save.best.shards)], 22, Color(WarHud.PAPER, 0.75))
 		"choice":
 			left = s.x * 0.5 - 170
 			y = s.y - 92
@@ -160,12 +160,12 @@ func draw(h: WarHud) -> void:
 				y = s.y * 0.5 + 200
 			h.words(Vector2(left, (s.y * 0.5 - 230) if p == "how" else y - 62), WarText.t(head), 44, WarHud.PAPER, h.wide)
 	if p == "sure":
-		h.words(Vector2(left, y - 18), WarText.t("menu_sure"), 21, WarHud.PAPER)
+		h.words(Vector2(left, y - 18), WarText.t("menu_sure"), 26, WarHud.PAPER)
 		y += 24
 	if p == "how":
 		var list: Array = WarText.lines("how")
 		for i in list.size():
-			h.words(Vector2(left, s.y * 0.5 - 172 + i * 37), WarText.keys(list[i], game.inp), 20, WarHud.PAPER if i < 7 else WarHud.SEA)
+			h.words(Vector2(left, s.y * 0.5 - 172 + i * 37), WarText.keys(list[i], game.inp), 24, WarHud.PAPER if i < 7 else WarHud.SEA)
 	var rows: Array[String] = items()
 	for i in rows.size():
 		var at_row := Vector2(left, y + i * 42.0)

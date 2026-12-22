@@ -34,6 +34,14 @@ func run() -> void:
 	await bot.wait(3)
 	check(g.hero.hp == g.hero.hp_most - WarGame.FALL_HURT and g.hero.global_position.distance_to(before) < 6.0, "out of the sea with a little less life")
 	report(0, await route.shore())
+	# a title that comes up with a talk waits for its end
+	g.hud.banner("A title", "")
+	g._talk_to(g.things.get_thing("person", "pell"))
+	await bot.wait(60)
+	check(int(g.hud._banner[2]) >= 229 and g.hud._clear == 0.0 and not g.hero.armed, "during a talk no title lies on the faces and the blade is put away")
+	g.talk_done("")
+	await bot.wait(30)
+	check(int(g.hud._banner[2]) < 229 and g.hud._clear == 1.0 and g.hero.armed, "after it the title comes and she has her blade again")
 	# death: the hearth, all life, the foes stand again
 	var awake: int = g.fight.foes.size()
 	g.hero.lose(9999, "test")

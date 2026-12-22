@@ -217,6 +217,10 @@ func step() -> void:
 					t.spin.scale = Vector3(1.0 + 0.06 * sin(steps * 0.31), 1.0 + 0.12 * sin(steps * 0.23) + 0.06 * sin(steps * 0.57), 1.0)
 			"person":
 				if t.at.distance_to(hero.global_position) < 40.0:
+					var look: float = t.yaw          # turns to her while they talk
+					if hero.st == "talk" and t.at.distance_to(hero.global_position) < 5.0:
+						look = WarActor.yaw_to(hero.global_position - t.at)
+					t.spin.rotation.y = lerp_angle(t.spin.rotation.y, look, 0.12)
 					(t.spin as RigBody3).pose(t.by, "loop", fmod(steps / 130.0, 1.0))
 	for i in range(all.size() - 1, -1, -1):
 		if all[i].kind in ["ember", "shard"] and _found.has(all[i].id):

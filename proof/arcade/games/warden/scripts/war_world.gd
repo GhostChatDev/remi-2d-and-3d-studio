@@ -10,6 +10,8 @@ const LAYER_HERO: int = 2
 const LAYER_FOE: int = 4
 const LAYER_THING: int = 8           ## stones, crates, gates: things that can move
 const LAYER_LIMB: int = 16           ## the bodies of the fallen touch only the ground
+const LAYER_SIGHT: int = 32          ## what only stops the camera
+const RIM: float = 5.9               ## metres around the middle of the shaft that nobody walks on
 const FAR: Dictionary = {"low": 62.0, "medium": 90.0, "high": 130.0}
 const GRASS_FAR: Dictionary = {"low": 26.0, "medium": 42.0, "high": 60.0}
 
@@ -161,6 +163,11 @@ func _ways() -> void:
 	NavigationServer3D.parse_source_geometry_data(mesh, source, self)
 	for g: Array in WarSpots.GATES:
 		_doorway(source, g)
+	# no way over the low stones around the shaft: one step too far there is a fall into the deep
+	var rim := PackedVector3Array()
+	for i in 16:
+		rim.append(Vector3(WarIsle.SHAFT.x + cos(TAU * i / 16.0) * RIM, 22.0, WarIsle.SHAFT.z + sin(TAU * i / 16.0) * RIM))
+	source.add_projected_obstruction(rim, 22.0, 3.0, true)
 	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
 	walk.navigation_mesh = mesh
 	for b: Array in WarSpots.BRIDGES:

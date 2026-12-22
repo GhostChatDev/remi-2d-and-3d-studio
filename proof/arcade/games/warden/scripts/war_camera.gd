@@ -8,6 +8,9 @@ const LONG: float = 4.6              ## arm in the open
 const LONG_LOCK: float = 5.2
 const SIDE_LOCK: float = 0.7        ## with a lock she stands a little to the left, so that she does not hide the foe
 const BALL: float = 0.22             ## radius of the ball on the arm; bigger than the near plane's corner
+const HARD: int = WarWorld.LAYER | WarWorld.LAYER_THING
+const LIFTS: Array[float] = [0.0, 11.0, 22.0, 34.0, 48.0]  ## degrees the arm may rise to look over what hides her
+const BLIND_STEPS: int = 7           ## hidden longer than this: the arm comes in until she is seen
 const PITCH_LOW: float = -62.0
 const PITCH_HIGH: float = 35.0
 const MOUSE: float = 0.0026          ## radians per pixel
@@ -29,6 +32,11 @@ var _still: int = 0                  ## steps without a hand on the camera
 var _t: int = 0
 var _fov: float = 62.0
 var _side: float = 0.0
+var _lift: float = 0.0               ## radians the arm stands higher than the player's pitch
+var _lift_goal: float = 0.0
+var _pull: float = 1.0               ## share of the arm that is left when nothing else shows her
+var _aside: bool = true              ## the step to the side in a lock is free
+var _blind: int = 0                  ## steps in a row without a sight of her
 
 
 func _ready() -> void:
@@ -36,7 +44,7 @@ func _ready() -> void:
 	var ball := SphereShape3D.new()
 	ball.radius = BALL
 	arm.shape = ball
-	arm.collision_mask = WarWorld.LAYER | WarWorld.LAYER_THING
+	arm.collision_mask = HARD | WarWorld.LAYER_SIGHT
 	arm.margin = 0.03
 	arm.spring_length = LONG
 	add_child(arm)
@@ -63,6 +71,9 @@ func jump_to(hero: WarHero) -> void:
 	pitch = deg_to_rad(-14.0)
 	aim_at = hero.global_position + Vector3(0, HIGH, 0)
 	far = LONG_LOCK
+	_lift = 0.0
+	_pull = 1.0
+	_blind = 0
 	step(hero, Vector2.ZERO)
 
 
@@ -88,26 +99,37 @@ func step(hero: WarHero, stick: Vector2) -> void:
 			if absf(off) < deg_to_rad(140.0):
 				yaw = wrapf(yaw + off * 0.012, -PI, PI)
 			pitch = lerpf(pitch, deg_to_rad(-14.0), 0.01)
-	_side = lerpf(_side, SIDE_LOCK if hero.lock != null else 0.0, 0.07)
+	_side = lerpf(_side, SIDE_LOCK if hero.lock != null and _aside else 0.0, 0.07 if _aside else 0.2)
 	# the point it looks at follows softly in height: steps and small hops do not shake the picture
 	var goal: Vector3 = hero.global_position + Vector3(0, HIGH, 0)
 	aim_at.x = lerpf(aim_at.x, goal.x, 0.42)
 	aim_at.z = lerpf(aim_at.z, goal.z, 0.42)
 	aim_at.y = lerpf(aim_at.y, goal.y, 0.16 if absf(aim_at.y - goal.y) < 1.6 else 0.4)
 	global_position = aim_at
-	arm.rotation = Vector3(pitch, yaw, 0)
 	var want: float = LONG_LOCK if hero.lock != null else LONG
 	if hero.gliding:
 		want = 6.4
 	arm.spring_length = want
+	arm.collision_mask = _mask()
+	if _t % 3 == 0:
+		_lift_goal = _over(hero, want)
+	_lift = lerpf(_lift, _lift_goal, 0.22 if _lift_goal > _lift else 0.05)
+	var tilt: float = _tilted(_lift)
+	arm.rotation = Vector3(tilt, yaw, 0)
 	arm.force_update_transform()
 	_measure(want)
 	var way: Vector3 = arm.global_basis.z
 	var at: Vector3 = aim_at + way * far + arm.global_basis.x * _free_side(way)
+	if _t % 3 == 0 and hero.lock != null:         # no step to the side if a pillar would then stand before her
+		_aside = _sees(aim_at + way * far + arm.global_basis.x * SIDE_LOCK, hero.body.joint("chest"))
+	# judged at the full arm, not at the one drawn in, or it would go in and out for ever
+	_blind = 0 if _sees(at, hero.body.joint("chest")) else _blind + 1
+	_pull = lerpf(_pull, _drawn_in(at - aim_at, hero) if _blind > BLIND_STEPS else 1.0, 0.3 if _blind > BLIND_STEPS else 0.06)
+	at = aim_at + (at - aim_at) * _pull
 	trauma = maxf(trauma - 0.035, 0.0)
 	var s: float = trauma * trauma
 	var kick := Vector3(sin(_t * 1.9), sin(_t * 2.7 + 1.0), 0) * s * 0.16
-	eye.global_transform = Transform3D(Basis.from_euler(Vector3(pitch + sin(_t * 2.3) * s * 0.018, yaw + sin(_t * 1.7) * s * 0.018, sin(_t * 1.3) * s * 0.02)), at)
+	eye.global_transform = Transform3D(Basis.from_euler(Vector3(tilt + sin(_t * 2.3) * s * 0.018, yaw + sin(_t * 1.7) * s * 0.018, sin(_t * 1.3) * s * 0.02)), at)
 	eye.global_position += eye.global_basis * kick
 	var fov: float = 62.0 + (6.0 if hero.sprinting or hero.gliding else 0.0) * (0.0 if calm else 1.0)
 	_fov = lerpf(_fov, fov, 0.08)
@@ -116,13 +138,34 @@ func step(hero: WarHero, stick: Vector2) -> void:
 
 ## The arm's own query runs with the physics step; the length is asked for here once more so that the very first picture is right too.
 func _measure(want: float) -> void:
+	var free: float = _room(arm.global_basis.z, want)
+	far = free if free < far else lerpf(far, free, 0.10)
+
+
+## Branches and caps stop the arm, but not while she herself stands in them: then it would shrink to nothing.
+func _mask() -> int:
+	var q := PhysicsPointQueryParameters3D.new()
+	q.position = aim_at
+	q.collision_mask = WarWorld.LAYER_SIGHT
+	return HARD if not get_world_3d().direct_space_state.intersect_point(q, 1).is_empty() else HARD | WarWorld.LAYER_SIGHT
+
+
+## How far the ball gets from her shoulders along `way`, metres.
+func _room(way: Vector3, want: float) -> float:
+	return _room_from(aim_at, way, want)
+
+
+func _room_from(from: Vector3, way: Vector3, want: float) -> float:
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = arm.shape
-	q.transform = Transform3D(Basis.IDENTITY, aim_at)
-	q.motion = arm.global_basis.z * want
+	q.transform = Transform3D(Basis.IDENTITY, from)
+	q.motion = way * want
 	q.collision_mask = arm.collision_mask
-	var free: float = want * get_world_3d().direct_space_state.cast_motion(q)[0]
-	far = free if free < far else lerpf(far, free, 0.10)
+	var space := get_world_3d().direct_space_state
+	var free: float = want * space.cast_motion(q)[0]
+	# a ball that touches something from the start is let through by the engine: a ray in its middle is not
+	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way * want, arm.collision_mask))
+	return free if hit.is_empty() else minf(free, maxf(from.distance_to(hit.position) - BALL, 0.1))
 
 
 ## Two people in the picture: from the side with more room, a little towards the face of the other one.
@@ -130,26 +173,28 @@ func _beside(hero: WarHero) -> void:
 	_mouse = Vector2.ZERO
 	var a: Vector3 = hero.global_position + Vector3(0, 1.35, 0)
 	var way: Vector3 = (talk_with - a) * Vector3(1, 0, 1)
-	var mid: Vector3 = a.lerp(Vector3(talk_with.x, a.y, talk_with.z), 0.55)
+	var mid: Vector3 = a.lerp(talk_with, 0.55)      # their heights too: one of the two may stand on a slope
 	if way.length() > 5.0:                  # far apart: over her shoulder
 		var over: Vector3 = a + Vector3(0, 0.45, 0) - way.normalized() * 2.7 - way.normalized().cross(Vector3.UP) * 1.0
 		eye.global_transform = Transform3D(Basis.IDENTITY, over).looking_at(talk_with + Vector3(0, 0.1, 0))
 		eye.fov = 42.0
 		yaw = WarActor.yaw_to(way)
 		return
-	var best := Vector3.ZERO
+	var best := mid + Vector3(0, 0.5, 0)
 	var most: float = -1.0
-	for side: float in [1.0, -1.0]:
-		var out: Vector3 = (way.normalized().cross(Vector3.UP) * side - way.normalized() * 0.62 + Vector3(0, 0.16, 0)).normalized()
-		var q := PhysicsShapeQueryParameters3D.new()
-		q.shape = arm.shape
-		q.transform = Transform3D(Basis.IDENTITY, mid)
-		q.motion = out * (2.4 + way.length() * 0.45)
-		q.collision_mask = WarWorld.LAYER
-		var free: float = get_world_3d().direct_space_state.cast_motion(q)[0]
-		if free > most + 0.05:
-			most = free
-			best = mid + q.motion * free
+	var ahead: Vector3 = way.normalized()
+	var want: float = 2.4 + (talk_with - a).length() * 0.45
+	for back: float in [0.62, 0.25, 1.1]:
+		for side: float in [1.0, -1.0]:
+			for up: float in [0.16, 0.45]:
+				var out: Vector3 = (ahead.cross(Vector3.UP) * side - ahead * back + Vector3(0, up, 0)).normalized()
+				var free: float = _room_from(mid, out, want)
+				var at: Vector3 = mid + out * free
+				# both faces first, then room, then the liked side
+				var good: float = 4.0 * (int(_sees(at, a + Vector3(0, 0.2, 0))) + int(_sees(at, talk_with + Vector3(0, 0.1, 0)))) + 2.0 * free / want - 0.3 * absf(back - 0.62) - 0.6 * (up - 0.16)
+				if good > most + 0.1:
+					most = good
+					best = at
 	eye.global_transform = Transform3D(Basis.IDENTITY, best).looking_at(mid - Vector3(0, 0.12, 0))
 	eye.fov = 50.0
 	yaw = WarActor.yaw_to(way)
@@ -176,6 +221,43 @@ func _follow_lock(hero: WarHero, hand: Vector2) -> void:
 	var wish: float = clampf(atan2(up, maxf(Vector2(to.x, to.z).length(), 4.0)) - deg_to_rad(13.0), deg_to_rad(-38.0), deg_to_rad(20.0))
 	pitch = lerpf(pitch, wish, 0.10)
 	pitch = clampf(pitch + hand.y * 0.3, deg_to_rad(PITCH_LOW), deg_to_rad(PITCH_HIGH))
+
+
+## The pitch of the arm when it stands `more` radians higher.
+func _tilted(more: float) -> float:
+	return maxf(pitch - more, minf(pitch, deg_to_rad(PITCH_LOW)))
+
+
+## The smallest rise of the arm from which head and chest can be seen over a crate or a low wall. If none helps it goes back.
+func _over(hero: WarHero, want: float) -> float:
+	for deg: float in LIFTS:
+		var way: Vector3 = Basis.from_euler(Vector3(_tilted(deg_to_rad(deg)), yaw, 0)).z
+		if _seen_from(aim_at + way * _room(way, want), hero) == 2:
+			return deg_to_rad(deg)
+	return 0.0
+
+
+## The longest share of the arm from which her chest can be seen.
+func _drawn_in(whole: Vector3, hero: WarHero) -> float:
+	for share: float in [0.85, 0.7, 0.55, 0.4, 0.3]:
+		if _sees(aim_at + whole * share, hero.body.joint("chest")):
+			return share
+	return 0.2
+
+
+## How much of her can be seen from there: 0 nothing, 1 head or chest, 2 both.
+func _seen_from(from: Vector3, hero: WarHero) -> int:
+	return int(_sees(from, hero.body.joint("head"))) + int(_sees(from, hero.body.joint("chest")))
+
+
+func _sees(from: Vector3, to: Vector3) -> bool:
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, arm.collision_mask)).is_empty()
+
+
+## True if a wall, a crate or branches hide her chest in the picture as it is now. For tests.
+func hides(hero: WarHero) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(eye.global_position, hero.body.joint("chest"), HARD | WarWorld.LAYER_SIGHT)
+	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 ## True if a wall stands between the hero and the eye, or cuts the front of the picture. For tests.

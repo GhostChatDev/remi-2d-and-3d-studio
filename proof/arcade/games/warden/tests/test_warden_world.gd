@@ -40,6 +40,13 @@ func run() -> void:
 		check(short_of(ground(6, -29), goal[1]) < 1.2, "from the great gate to %s" % goal[0])
 	check(short_of(cave(0, -92), ground(13, -91)) > 8.0, "the Crown is only reached with the wind")
 	check(short_of(ground(13, -91), ground(-7, -96)) < 1.2 and short_of(ground(13, -91), ground(0, -118)) < 1.2, "the second bridge joins the two sides of the Crown")
+	var least: float = INF
+	var past: PackedVector3Array = NavigationServer3D.map_get_path(world.walk.get_navigation_map(), ground(13, -91), ground(-8, -91), true)
+	for i in past.size() - 1:
+		for k in 21:
+			var p: Vector3 = past[i].lerp(past[i + 1], k / 20.0)
+			least = minf(least, Vector2(p.x - WarIsle.SHAFT.x, p.z - WarIsle.SHAFT.z).length())
+	check(past.size() > 1 and least > 5.6, "the way past the shaft keeps off its rim (%.1f m from the middle)" % least)
 	world.open_way("rift", false)
 	await frames(3)
 	check(short_of(ground(13, -91), ground(0, -118)) > 5.0, "without it the rift cuts the Crown")
@@ -51,6 +58,11 @@ func run() -> void:
 	# rays: the ground is where the numbers say, all over the place
 	await frames(2)
 	var space := world.get_world_3d().direct_space_state
+	# the roof of the ferry house stops nobody but the camera, which must not look through it
+	var roof := PhysicsRayQueryParameters3D.create(Vector3(-7.4, 9, 12.3), Vector3(-7.4, 4.4, 12.3), WarWorld.LAYER_SIGHT)
+	check(not space.intersect_ray(roof).is_empty(), "the roof of the ferry house is in the way of the camera")
+	roof.collision_mask = WarWorld.LAYER
+	check(space.intersect_ray(roof).is_empty(), "and of nobody else")
 	var off: int = 0
 	for i in 200:
 		var x: float = -30.0 + fmod(i * 7.31, 60.0)

@@ -19,6 +19,7 @@ var target: WarActor
 var last_hurt_by: String = ""
 var counts: Dictionary = {"blows": 0, "parries": 0, "rolls": 0, "hurts": 0}
 var _roll_way := Vector3.ZERO
+var armed: bool = false
 var _dodged: bool = false
 var _look: float = 0.0
 
@@ -31,11 +32,18 @@ func born() -> void:
 	setup(WarClips.looks()["hero"], 0.32)
 	collision_layer = WarWorld.LAYER_HERO
 	collision_mask = WarWorld.LAYER | WarWorld.LAYER_THING | WarWorld.LAYER_FOE
-	body.hold("sword", Color(0.92, 0.95, 1.0))
+	arm(true)
 	trail.color = Color(1.0, 0.86, 0.62, 0.75)
 	make_sail(Color("e2482a"))
 	hp_most = H.hp
 	hp = hp_most
+
+
+## The blade in her hand, or put away.
+func arm(on: bool) -> void:
+	if armed != on:
+		armed = on
+		body.hold("sword" if on else "", Color(0.92, 0.95, 1.0))
 
 
 func step(inp: WarInput, cam_yaw: float) -> void:

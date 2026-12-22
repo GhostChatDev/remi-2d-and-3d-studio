@@ -22,10 +22,13 @@ func run() -> void:
 	SndBox.add("war_thunder", null)
 	_saves()
 	_words()
+	_room_for_words()
 	world = WarWorld.new()
 	root.add_child(world)
 	await world.build()
 	await _build(WarSave.new())
+	await _talks()
+	await _around()
 	await _doors()
 	await _weight()
 	await _push()
@@ -65,6 +68,37 @@ func stand(at: Vector3, yaw: float) -> void:
 	hero.speed = Vector3.ZERO
 	hero.yaw = deg_to_rad(yaw)
 	await go(4)
+
+
+## What the map does not know of stands between a foe and her: he comes round it instead of pushing against it for ever.
+func _around() -> void:
+	var here: Vector3 = WarSpots.place(Vector3(0.0, WarSpots.G + 0.1, 11.0))
+	var block := StaticBody3D.new()
+	block.collision_layer = WarWorld.LAYER
+	var form := CollisionShape3D.new()
+	form.shape = BoxShape3D.new()
+	form.shape.size = Vector3(2.6, 1.0, 0.8)
+	block.add_child(form)
+	world.add_child(block)
+	block.global_position = here + Vector3(0, 0.4, 2.0)
+	var foe := WarFoe.make("drowned", WarData.FOES.drowned, WarClips.looks().drowned)
+	foe.game = hero.game
+	world.add_child(foe)
+	foe.put(here + Vector3(0, 0, 4.5), 0.0)
+	hero.game.foes.append(foe)
+	foe.enter("ring")
+	var blows: int = 0
+	for i in 900:
+		hero.global_position = here
+		hero.game.step()
+		foe.step()
+		await go(1)
+		hero.hp = hero.hp_most
+		blows += int(foe.st == "attack" and foe.t == 1)
+	check(blows > 1, "a foe finds his way round a stone the map does not know (%d blows)" % blows)
+	hero.game.foes.erase(foe)
+	foe.queue_free()
+	block.queue_free()
 
 
 func _doors() -> void:
@@ -160,6 +194,51 @@ func _saves() -> void:
 	check(not s.started() and s.best.steps == 4000 and s.embers.is_empty(), "a new watch keeps the best and nothing else")
 	DirAccess.remove_absolute(WarSave.path)
 	DirAccess.remove_absolute(WarSave.path + ".old")
+
+
+## Whoever talks stands on level ground, and from every side she can come from the camera shows both faces over the dark field.
+func _talks() -> void:
+	var camera := WarCamera.new()
+	world.add_child(camera)
+	for p: WarThings.Thing in things.all.filter(func(t: WarThings.Thing) -> bool: return t.kind == "person"):
+		var bad: Array[String] = []
+		var sides: int = 0
+		for i in 8:
+			var from: Vector3 = p.at + Vector3(cos(TAU * i / 8.0), 0, sin(TAU * i / 8.0)) * 1.7
+			hero.global_position = WarSpots.place(Vector3(from.x, WarSpots.C if p.at.z < -44.0 else WarSpots.G, from.z)) + Vector3(0, 0.1, 0)
+			await go(6)
+			if not camera._sees(hero.global_position + Vector3(0, 1.2, 0), p.at + Vector3(0, 1.2, 0)):
+				continue
+			sides += 1
+			if absf(hero.global_position.y - p.at.y) > 0.6:
+				bad.append("%d: %.1f m of height between them" % [i, hero.global_position.y - p.at.y])
+			hero.enter("talk")
+			camera.talk_with = p.at + Vector3(0, 1.4, 0)
+			camera.step(hero, Vector2.ZERO)
+			for face: Vector3 in [hero.body.joint("head"), (p.spin as RigBody3).joint("head")]:
+				var seen: Vector3 = camera.eye.global_transform.affine_inverse() * face
+				var high: float = seen.y / -seen.z / tan(deg_to_rad(camera.eye.fov * 0.5))      # -1 the lower edge, 1 the upper
+				if seen.z > -0.5 or high > 0.80 or high < 1.0 - 2.0 * (1.0 - WarHud.TALK_HIGH / 720.0) or absf(seen.x / seen.z) > 0.7 or not camera._sees(camera.eye.global_position, face):
+					bad.append("%d: a face at %s" % [i, seen])
+			hero.enter("free")
+		check(sides >= 6 and bad.is_empty(), "%s: both faces are in the picture from %d sides %s" % [p.id, sides, bad])
+	camera.queue_free()
+
+
+## Every line of every talk fits into its field, every hint into the window, in letters big enough for a sofa.
+func _room_for_words() -> void:
+	var font: Font = ThemeDB.fallback_font
+	var most: float = WarHud.TALK_HIGH - 88.0 - 6.0
+	var long: Array[String] = []
+	for k: String in WarText.all():
+		if k.begins_with("talk_"):
+			for line: Array in WarText.lines(k):
+				if font.get_multiline_string_size(line[1], HORIZONTAL_ALIGNMENT_LEFT, 1040.0, WarHud.TALK_BIG).y > most:
+					long.append(k)
+		if k.begins_with("hint_") and font.get_string_size(WarText.keys(WarText.t(k), inp), HORIZONTAL_ALIGNMENT_LEFT, -1, WarHud.SAY_BIG).x > 1200.0:
+			long.append(k)
+	check(long.is_empty(), "every line fits %s" % [long])
+	check(WarHud.TALK_BIG >= 30 and WarHud.SAY_BIG >= 26, "the letters are 1/28 of the window or more")
 
 
 func _words() -> void:

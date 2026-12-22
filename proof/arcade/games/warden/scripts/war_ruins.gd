@@ -14,6 +14,8 @@ const TEAL := Color(0.25, 0.95, 0.85, 0.0)
 const VIOLET := Color(0.72, 0.42, 1.0, 0.0)
 const AMBER := Color(1.0, 0.72, 0.30, 0.0)
 
+const HEAD_ROOM: float = 2.3         ## metres under the branches of a pine
+
 var b: WarBuild
 
 
@@ -173,6 +175,9 @@ func _cave() -> void:
 			var big: float = r.randf_range(0.25, 0.8) if r.randf() < 0.8 else r.randf_range(1.2, 2.3)
 			if c.x < -2.0:
 				big = minf(big, 0.5)
+			for p: Vector3 in WarSpots.CLEAR:       # nothing tall between two who talk and the camera, or over a climb
+				if Vector2(x - p.x, z - p.z).length() < p.y:
+					big = minf(big, 0.3)
 			shroom(at, big, TEAL if WarIsle.noise(x * 0.8, z * 0.8) > -0.1 else VIOLET)
 			spots += 1
 		elif c.x > -1.6:
@@ -338,9 +343,11 @@ static func _on_pad(x: float, z: float) -> bool:
 
 func pine(at: Vector3, size: float, storm: bool) -> void:
 	var lean := Vector3(1.1 if storm else 0.35, 0, 0.3) * size
-	b.turned(at, [[0, 0.26 * size], [2.0 * size, 0.18 * size], [5.0 * size, 0.05 * size]], 6, BARK, true, lean)
+	# the lowest branches hang over her head: inside them neither she nor her foe could be seen
+	var up: float = maxf(HEAD_ROOM - 1.7 * size, 0.0)
+	b.turned(at, [[0, 0.26 * size], [2.0 * size + up, 0.18 * size], [5.0 * size + up, 0.05 * size]], 6, BARK, true, lean)
 	for i in 4:
 		var h: float = (1.7 + i * 0.95) * size
 		var wide: float = (1.75 - i * 0.36) * size
 		var off: Vector3 = lean * pow(h / (5.0 * size), 1.5)
-		b.turned(at + off + Vector3(0, h, 0), [[0, wide * 0.25], [0.05, wide], [1.5 * size, 0.0]], 7, NEEDLES.lightened(0.05 * i), false, lean * 0.12)
+		b.turned(at + off + Vector3(0, h + up, 0), [[0, wide * 0.25], [0.05, wide], [1.5 * size, 0.0]], 7, NEEDLES.lightened(0.05 * i), false, lean * 0.12)

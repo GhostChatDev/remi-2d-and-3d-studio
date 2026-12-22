@@ -35,7 +35,9 @@ const FOES: Array = [
 	["tolman", -24.0, -108.0, 230.0, "great"], ["reaver", 20.0, -119.0, 0.0], ["bulwark", 20.0, -126.0, 0.0],
 	["drowned", 9.5, -73.0, 170.0], ["drowned", -23.0, -76.0, -60.0], ["reaver", 9.0, -122.0, 120.0], ["witch", -16.0, -120.0, 60.0], ["drowned", 24.0, -66.5, 20.0], ["reaver", 11.0, -124.0, 90.0],
 ]
-const PEOPLE: Array = [["maud", Vector3(-4.8, G, 9.0), -70.0, "talk"], ["pell", Vector3(-10.2, C, -54.2), -60.0, "idle"]]
+const PEOPLE: Array = [["maud", Vector3(-4.8, G, 9.0), -70.0, "talk"], ["pell", Vector3(-5.4, C, -53.2), 26.0, "idle"]]
+## x, radius, z: here only small mushrooms grow. Around Pell, and over the crates before the nook.
+const CLEAR: Array[Vector3] = [Vector3(-5.4, 5.5, -53.2), Vector3(16.0, 3.2, -70.4)]
 const BOSS := Vector3(0.0, 30.1, -166.0)
 ## x, z, radius, key of the text, only while this is missing ("" = always)
 const HINTS: Array = [

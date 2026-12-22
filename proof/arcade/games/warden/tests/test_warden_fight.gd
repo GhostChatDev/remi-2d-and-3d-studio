@@ -203,3 +203,21 @@ func _camera() -> void:
 		longest = maxf(longest, camera.far)
 	check(bad == 0, "in a corner the camera was in a wall in %d of 240 pictures" % bad)
 	check(longest > 2.0, "and still goes out where there is room: %.1f m" % longest)
+	camera.queue_free()
+	# a crate as high as her chest between her and the eye, and she kneels: the arm rises or comes in until she is seen again
+	hero.global_position = Vector3(20, 100.05, -28)
+	block(Vector3(20, 100.75, -26.4), Vector3(9, 1.5, 0.8))
+	var over := WarCamera.new()
+	world.add_child(over)
+	hero.yaw = 0.0
+	over.jump_to(hero)
+	over.pitch = deg_to_rad(-9.0)
+	var blind: int = 0
+	var first: int = 0
+	for i in 90:
+		hero.show_pose("war_kneel", "loop", 0.5)
+		over.step(hero, Vector2.ZERO)
+		await go(1)
+		first += int(i < 4 and over.hides(hero))
+		blind += int(i > 24 and over.hides(hero))
+	check(first > 0 and blind == 0, "behind a crate she is lost for a moment only (%d steps later than 24)" % blind)

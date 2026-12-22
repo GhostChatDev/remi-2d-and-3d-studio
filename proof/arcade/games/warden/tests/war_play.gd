@@ -48,7 +48,14 @@ func report(part: int, ok: bool) -> void:
 	var c: Dictionary = g.hero.counts
 	print("part %d: %.1f min of play, %d deaths, %s" % [part + 1, bot.steps / 3600.0, g.save.deaths, c])
 	check(bot.worst_buried * 7 < bot.steps * 0.01, "the camera stood in a wall for %.2f %% of the time" % (700.0 * bot.worst_buried / bot.steps))
+	seen()
 	check(g.fight.most_seen <= WarData.TOKENS, "never more than %d attack together" % WarData.TOKENS)
+
+
+## The camera may lose her behind a crate or a pillar for a moment, not for longer.
+func seen() -> void:
+	print("she was hidden for %d of %d steps, at most %d in a row" % [bot.hidden, bot.steps, bot.hidden_most])
+	check(bot.hidden_most <= 15, "never hidden for more than a quarter of a second (%d steps)" % bot.hidden_most)
 
 
 func close() -> void:

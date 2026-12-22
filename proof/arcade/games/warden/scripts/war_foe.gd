@@ -27,7 +27,10 @@ var rng := RandomNumberGenerator.new()
 var _safe := Vector3.ZERO
 var _reach_way: float = 0.0
 var _shield: Node3D
-var _stuck: int = 0
+var _stuck: int = 0                  ## steps since the last look whether it gets on
+var _round_left: int = 0             ## steps it still walks sideways around what stands in its way
+var _round: float = 1.0
+var _was := Vector3.ZERO
 var _pace: float = 1.0
 var _lost: int = 0
 
@@ -182,7 +185,7 @@ func _ring(hero: WarActor, way: Vector3, d: float) -> void:
 		var n: Vector3 = way / maxf(d, 0.01)
 		var side: Vector3 = Vector3(-n.z, 0, n.x) * ring_way
 		steer((side * 0.85 + n * clampf((d - ring) * 0.8, -1.0, 1.0)).limit_length(1.0) * float(data.walk))
-		if is_on_wall():
+		if _held_up():                   # not at the first touch: turning at each one he would only tremble in a corner
 			ring_way = -ring_way
 	if rest <= 0:
 		plan = choose(d)
@@ -301,7 +304,25 @@ func go(goal: Vector3, fast: float) -> void:
 		asks += 1
 	var next: Vector3 = agent.get_next_path_position()
 	var way := Vector3(next.x - global_position.x, 0, next.z - global_position.z)
+	# close to a stone the map may name a point on top of it: then feel the way round, each time to the other side
+	if _held_up() and _round_left == 0:
+		_round = -_round
+		_round_left = 60
+	if _round_left > 0:
+		_round_left -= 1
+		way = flat_to(goal).rotated(Vector3.UP, _round * 1.75)
 	steer(way.normalized() * fast if way.length() > 0.05 else Vector3.ZERO)
+
+
+## Asked in each step of walking: true once if half a second brought him less than 20 cm on.
+func _held_up() -> bool:
+	_stuck += 1
+	if _stuck < 30:
+		return false
+	var stays: bool = flat_to(_was).length() < 0.20
+	_stuck = 0
+	_was = global_position
+	return stays
 
 
 func steer(want: Vector3) -> void:

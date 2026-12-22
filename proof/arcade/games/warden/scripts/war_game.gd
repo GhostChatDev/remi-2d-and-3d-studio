@@ -368,6 +368,7 @@ func _rest() -> void:
 
 func _talk_to(p: WarThings.Thing) -> void:
 	var key: String = WarTalk.next_line(p.id, save)
+	hero.arm(false)                      # among friends the blade is put away
 	hero.yaw = WarActor.yaw_to(hero.flat_to(p.at))
 	start_talk(key, p.at + Vector3(0, 1.4, 0))
 
@@ -385,6 +386,7 @@ func start_talk(key: String, with: Vector3) -> void:
 ## Called when the last line is over.
 func talk_done(key: String) -> void:
 	camera.talk_with = Vector3.INF
+	hero.arm(true)
 	hero.enter("free")
 	if key == "talk_end":
 		WarEnding.begin(self)
