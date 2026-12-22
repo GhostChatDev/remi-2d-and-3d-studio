@@ -13,6 +13,7 @@ func run() -> void:
 	_sounds_once()
 	_short_press()
 	_replay()
+	_changed()
 	_lobby()
 	_other_version()
 
@@ -199,6 +200,23 @@ func _replay() -> void:
 	check(NetReplay.read("user://test.rep") == null and NetReplay.read("user://nothing.rep") == null, "a broken or missing file is no replay")
 
 
+## A rival made of a fighter of the kit and some changes, also from the file of the match.
+func _changed() -> void:
+	var setup := short_setup()
+	setup.b_more = {"hp": 260, "moves": {"axe": {"damage": 30}, "extra": {"cmd": "1+LP", "clip": "palm", "frames": [15, 2, 25], "damage": 9}}}
+	var made := NetMatch.local(setup)
+	var data := made.sim.fighters[1].data
+	check(data.hp == 260 and data.get_move("axe").damage == 30 and data.get_move("axe").startup == 21 and data.get_move("extra").damage == 9, "changes lie over a fighter, the rest of a move stays")
+	check(FightData.load_id("idris").hp == 180 and NetSetup.fighter("idris").get_move("axe").damage == 21, "the fighter of the kit is as before")
+	var rng := RandomNumberGenerator.new()
+	var last: PackedInt32Array = [0, 0]
+	for i in 1200:
+		last = [mash(rng, last[0]), mash(rng, last[1])]
+		made.tick(last[0], last[1])
+	made.log.save("user://test_changed.rep")
+	check(NetReplay.read("user://test_changed.rep").first_wrong() == -1, "and its replay is the same match")
+
+
 func _lobby() -> void:
 	var lines := NetLoop.pair(2, 60.0, 10.0, 0.3)
 	var a := NetLobby.new(lines[0], true, "Ann")
@@ -238,7 +256,7 @@ func _lobby() -> void:
 			bout_b.tick(0)
 	check(a.setup == b.setup and a.setup.a == a.fighters()[0] and a.setup.b == a.fighters()[0], "with 30%% loss both begin with the same setup: %s" % str(a.setup))
 	check(bout_b != null and bout_b.net.sure > 100 and bout_a.net.state == NetRollback.State.PLAY, "and the match runs")
-	for wrong: Variant in [null, 7, {}, {"rules": "arena_3d", "a": "res://project.godot", "b": "tove", "seed": 1}, {"rules": "arena_3d", "a": "tove", "b": "tove", "seed": 1, "rounds": -4}, {"rules": "arena_3d", "a": "tove", "b": "tove", "seed": "x"}]:
+	for wrong: Variant in [null, 7, {}, {"rules": "arena_3d", "a": "res://project.godot", "b": "tove", "seed": 1}, {"rules": "arena_3d", "a": "tove", "b": "tove", "seed": 1, "rounds": -4}, {"rules": "arena_3d", "a": "tove", "b": "tove", "seed": 1, "b_more": {"hp": 9000}}, {"rules": "arena_3d", "a": "tove", "b": "tove", "seed": "x"}]:
 		check(not NetSetup.problems(wrong, a.known).is_empty(), "a bad setup is refused: %s" % str(wrong))
 
 

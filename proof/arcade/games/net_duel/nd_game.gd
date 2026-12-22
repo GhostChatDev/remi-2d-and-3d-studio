@@ -147,7 +147,10 @@ func start_tour() -> void:
 func start_station() -> void:
 	var s := NdRival.STATIONS[station]
 	var setup := _setup_here(tour_rules)
-	setup.b = fighters()[(picks[0] + 1 + station) % 2]
+	var they := NdRival.fighter(station, rules)
+	setup.b = they.base
+	setup.b_more = they.more
+	setup.place = station
 	setup.looks = ["", s.look]
 	rival = NdRival.make(setup, s.level, s.ping, s.jitter, s.loss, NdSave.delay)
 	_begin(Kind.TOUR, rival.mine, [NdSave.name.to_upper(), s.who])

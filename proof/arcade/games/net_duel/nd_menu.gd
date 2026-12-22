@@ -168,10 +168,11 @@ func _page_tour() -> void:
 	var who := _text("", NdUi.INK)
 	_live.append(func() -> void: who.text = "%s: %s" % [game.fighter_name(0).capitalize(), FightData.load_id(game.fighters()[game.picks[0] % 2]).line])
 	_back()
-	for s in NdRival.STATIONS:
+	for n in NdRival.STATIONS.size():
+		var s := NdRival.STATIONS[n]
 		var row := NdUi.label("%s   %d ms   %d %% lost" % [s.name, s.ping, s.loss * 100], 19, NdUi.INK, true)
 		_side.add_child(row)
-		_side.add_child(NdUi.label(s.line, 16, NdUi.GOLD))
+		_side.add_child(NdUi.label("%s: %s.  %s" % [s.who, NdRival.fighter(n, game.rules).more.style, s.line], 16, NdUi.GOLD))
 	_side_panel()
 	refresh()
 
