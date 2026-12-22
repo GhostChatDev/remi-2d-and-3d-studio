@@ -190,7 +190,7 @@ static func _suffer(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, ear
 	d.push_left = 0
 	d.queued = -1
 	if d.taken >= r.combo_cap or d.hp <= 0:
-		_throw_off(d, 80, 30)
+		_throw_off(d, 72, 30)
 		d.locked = 1
 		return
 	if was == S.DOWN:
@@ -208,7 +208,7 @@ static func _suffer(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, ear
 			d.juggle += 1
 			d.t = maxi(0, r.splat_steps - 34 + d.juggle * 2)
 			return
-		_throw_off(d, m.pop, m.shove)
+		_throw_off(d, m.pop - maxi(0, d.y - 300) / r.juggle_fade, m.shove)
 		if effect == E.LAUNCH and fresh:
 			d.vy = lift
 			sim.say("launch", a.who, d.x, d.y, d.z, m.weight)
@@ -235,7 +235,7 @@ static func _suffer(sim: FightSim, a: FightBody, d: FightBody, m: FightMove, ear
 			_throw_off(d, lift, 9)
 			sim.say("launch", a.who, d.x, d.y, d.z, m.weight)
 		E.KNOCKDOWN:
-			_throw_off(d, 70, 24)
+			_throw_off(d, 62, 24)
 			d.locked = 1
 		E.CRUMPLE:
 			d.state = S.CRUMPLE

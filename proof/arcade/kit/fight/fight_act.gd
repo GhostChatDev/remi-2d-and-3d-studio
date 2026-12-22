@@ -330,7 +330,7 @@ static func _enter(b: FightBody, state: int, dur: int = 0) -> void:
 static func _walk(sim: FightSim, b: FightBody) -> void:
 	var r: FightRules = sim.rules
 	var fresh: bool = b.runs[b.head] >> 4 == sim.step_no
-	if fresh and (b.dir == 6 or b.dir == 4):
+	if sim.step_no - (b.runs[b.head] >> 4) <= r.buffer and (b.dir == 6 or b.dir == 4):   # a double tap may come early too
 		var tap: int = FightInput.double_tap(b.runs, b.head, sim.step_no)
 		if tap != 0:
 			_enter(b, S.DASH if tap == FightInput.M_66 else S.BACKDASH, r.dash_steps if tap == FightInput.M_66 else r.backdash_steps)

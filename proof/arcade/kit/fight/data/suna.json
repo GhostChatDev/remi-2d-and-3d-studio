@@ -28,5 +28,13 @@
 "snuff": {"name": "Snuff Out", "cmd": "RP+RK", "kind": "snuff", "clip": "palm", "frames": [10, 3, 26], "level": "mid", "weight": 3, "damage": 70, "adv": [4, -10], "vy": 120, "box": [0, 950], "go": [[3, 9, 30]]},
 "super": {"name": "Sky Full of Kites", "cmd": "236236+RP", "kind": "super", "clip": "super_pose", "frames": [8, 8, 45], "level": "mid", "weight": 4, "damage": 300, "adv": [0, -28], "effect": "knockdown", "box": [0, 1300, 0, 1900], "go": [[3, 14, 70]], "cost": 1000, "gain": 0, "safe": [1, 9], "points": 0}
 },
-"combos": []
+"combos": [
+{"start": ["heavy_punch", "crouch_heavy_punch"], "cost": 1000, "then": ["super"]},
+{"start": ["crouch_light_kick"], "then": ["crouch_light_punch", "crouch_heavy_punch", "rise_heavy"]},
+{"start": ["crouch_light_punch"], "then": ["crouch_heavy_punch", "rise_heavy"]},
+{"start": ["light_punch"], "then": ["heavy_punch", "rise_heavy"]},
+{"start": ["heavy_punch", "crouch_heavy_punch"], "then": ["rise_heavy"]},
+{"start": ["light_kick"], "then": ["whirl_light"]},
+{"start": ["crosswind"], "then": ["light_punch", "rise_heavy"]}
+]
 }

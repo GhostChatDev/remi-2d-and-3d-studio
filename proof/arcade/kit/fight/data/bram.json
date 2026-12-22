@@ -28,5 +28,9 @@
 "snuff": {"name": "Snuff Out", "cmd": "RP+RK", "kind": "snuff", "clip": "palm", "frames": [11, 3, 26], "level": "mid", "weight": 3, "damage": 76, "adv": [4, -10], "vy": 120, "box": [0, 950], "go": [[3, 9, 28]]},
 "super": {"name": "The Whole Mountain", "cmd": "236236+RP", "kind": "super", "clip": "super_pose", "frames": [9, 6, 48], "level": "mid", "weight": 4, "damage": 330, "adv": [0, -30], "effect": "knockdown", "box": [0, 1050, 0, 1900], "go": [[3, 14, 60]], "cost": 1000, "gain": 0, "safe": [1, 9], "points": 0}
 },
-"combos": []
+"combos": [
+{"start": ["heavy_punch", "crouch_heavy_punch"], "cost": 1000, "then": ["super"]},
+{"start": ["heavy_punch", "crouch_heavy_punch", "light_punch", "light_kick", "crouch_light_punch"], "then": ["burst_heavy"]},
+{"start": ["crouch_light_kick"], "then": ["crouch_light_punch", "burst_heavy"]}
+]
 }

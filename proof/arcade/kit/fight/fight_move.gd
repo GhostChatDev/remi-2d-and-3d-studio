@@ -146,9 +146,9 @@ static func read(move_id: String, d: Dictionary, pauses: PackedInt32Array) -> Fi
 	var push := pair(d.get("push"), 180 + 130 * m.weight, 140 + 110 * m.weight)
 	m.push = push[0]
 	m.push_block = push[1]
-	m.pop = int(d.get("pop", 50 + 6 * m.weight))
+	m.pop = int(d.get("pop", 52 + 6 * m.weight))
 	m.points = int(d.get("points", 1))
-	m.shove = int(d.get("shove", 10 + 4 * m.weight))
+	m.shove = int(d.get("shove", 4 + 5 * m.weight))
 	var box: Array = d.get("box", [0, 900])
 	var heights: Array = [-150, 900] if m.from == From.AIR else BOX_HEIGHTS[m.level]
 	m.near = int(box[0])
@@ -161,6 +161,8 @@ static func read(move_id: String, d: Dictionary, pauses: PackedInt32Array) -> Fi
 	m.track_right = track[1]
 	for part: Array in d.get("go", []):
 		m.go.append_array([int(part[0]), int(part[1]), int(part[2])])
+	if m.kind == Kind.STRING and not d.has("go"):
+		m.go = [2, m.startup - 1, 15]   # a follow-up always steps in a little
 	var rise: Array = d.get("rise", [0, -1, 0])
 	m.rise_from = int(rise[0])
 	m.rise_to = int(rise[1])
