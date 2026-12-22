@@ -437,6 +437,8 @@ func _spot(who: int, m: FightMove, fallback: Vector3) -> Vector3:
 		return fallback
 	if a.body.mirrored:
 		limb = limb.replace("_l", "_x").replace("_r", "_l").replace("_x", "_r")
+	if a.lead > 0.5:                                   # it is led to the skin, so that is the place
+		return a.goal + camera.global_basis.z * 0.12
 	var at: Vector3 = a.body.joint(limb)
 	var other: Vector3 = _place(1 - who)
 	var way: Vector3 = _facing(who)
@@ -451,7 +453,11 @@ func _spot(who: int, m: FightMove, fallback: Vector3) -> Vector3:
 ## A guarded blow lands on the arms, or on the shin when it is low.
 func _guard_spot(who: int, m: FightMove, at: Vector3, way: Vector3) -> Vector3:
 	var chest: Vector3 = actors[1 - who].body.joint("chest")
-	return Vector3(chest.x, clampf(_spot(who, m, at).y, 0.2, chest.y + 0.06), chest.z) - way * 0.27 + camera.global_basis.z * 0.18
+	var high: float = clampf(_spot(who, m, at).y, 0.2, chest.y + 0.06)
+	var head: Vector3 = actors[who].body.joint("head")
+	if high > 0.8 and (chest - head).dot(way) < 0.55:  # whoever leans into the blow has his face there
+		high = clampf(high, 0.8, maxf(0.8, head.y - 0.24))
+	return Vector3(chest.x, high, chest.z) - way * 0.22 + camera.global_basis.z * 0.18
 
 
 static func _wall_normal(at: Vector3) -> Vector3:

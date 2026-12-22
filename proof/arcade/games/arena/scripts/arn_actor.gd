@@ -4,6 +4,8 @@ extends Node3D
 ## It reads FightBody.view() and never writes into the rules.
 
 const SHAKE_M: float = 0.028          ## how far a struck body trembles in the hit pause
+const LEAN: float = 0.5               ## share of a missing way that the hips make, the limb makes the rest
+const LUNGE: float = 0.30             ## metres the hips go at most in one try
 const EDGE: Shader = preload("res://games/arena/shaders/arn_edge.gdshader")
 const AURA: Shader = preload("res://games/arena/shaders/arn_aura.gdshader")
 
@@ -16,11 +18,14 @@ var grip: Dictionary = {}             ## set while it throws or is thrown: {"at"
 var shift := Vector3.ZERO             ## added by the fight, for intro and wins
 
 var reach: float = 9.0                ## metres ahead a blow may go: to the skin of the other one, not through him
+var goal := Vector3.ZERO              ## where the blow should touch, in the world,
+var lead: float = 0.0                 ## and how much it is led there, 0..1
 
 var _jolt: float = 0.0                ## how far the last blow still folds the body, 0..1
 var _side: float = 1.0                ## each blow folds and turns it the other way
 var _twist: float = 0.0               ## a body in the air never hangs straight
 var _probe: RigPose
+var _strikes: Dictionary = {}         ## clip -> place of its limb at the first active step
 var _reach_now: float = 9.0
 var _trails: Dictionary = {}          ## joint -> RigTrail
 var _was: Dictionary = {}             ## view one step ago
@@ -87,6 +92,7 @@ func reset(b: FightBody) -> void:
 	shift = Vector3.ZERO
 	reach = 9.0
 	_reach_now = 9.0
+	lead = 0.0
 	_jolt = 0.0
 	_twist = 0.0
 
@@ -173,7 +179,60 @@ func _bend(clip: String, phase: String, t: float, pose: PackedVector3Array) -> v
 			pose[RigPose.RF] += Vector3(0, 0.12 * _jolt - 0.07 * _twist, -0.18 * _jolt)
 			pose[RigPose.LH] += Vector3(-0.10, -0.12, -0.14) * _jolt
 			pose[RigPose.RH] += Vector3(0.10, -0.12, -0.14) * _jolt
+	if lead > 0.0 and grip.is_empty() and gathering <= 0.0:
+		_go_to(clip, phase, pose)
 	_shorten(clip, phase, t, pose)
+
+
+## Where the clip shown now has its limb at the first active step, in the world.
+func strike_place() -> Vector3:
+	var clip: String = _now.get("clip", "idle")
+	if not _strikes.has(clip):
+		_strikes[clip] = RigClips.strike_point(clip, body.bones)
+	return body.transform * (_strikes[clip] as Vector3 * Vector3(-1 if body.mirrored else 1, 1, 1))
+
+
+## Leads the striking limb to the goal: the body leans and steps into it, the arm or leg does the rest.
+func _go_to(clip: String, phase: String, pose: PackedVector3Array) -> void:
+	var limb: String = RigClips.striker(clip)
+	var mirror := Vector3(-1 if body.mirrored else 1, 1, 1)
+	var to: Vector3 = body.transform.affine_inverse() * goal * mirror
+	strike_place()
+	_probe.solve(pose)
+	var want: Vector3 = (to - (_strikes[clip] if phase == "startup" else _probe.joint(limb))) * lead
+	var long: bool = limb.begins_with("hand") or limb.begins_with("foot")
+	var part: float = 1.0 if not long else (LEAN if want.z < 0.0 else 0.2)
+	var step := Vector3(want.x * part, 0.0 if long else clampf(want.y, -0.12, 0.12), want.z * part).limit_length(LUNGE)
+	var i: int = {"hand_l": RigPose.LH, "hand_r": RigPose.RH, "foot_l": RigPose.LF, "foot_r": RigPose.RF}.get(limb, -1)
+	var start: Vector3 = _probe.joint(limb)
+	for turn in 3:                                     # what the limb cannot do in the first try, the body adds
+		_lean(clip, i, pose, step)
+		_probe.solve(pose)
+		var left: Vector3 = start + want - _probe.joint(limb)
+		if long:
+			_move_limb(i, pose, left)
+			_probe.solve(pose)
+			left = start + want - _probe.joint(limb)
+		if left.length() < 0.01:
+			break
+		step = Vector3(left.x, 0, left.z).limit_length(LUNGE)
+
+
+func _lean(clip: String, limb: int, pose: PackedVector3Array, step: Vector3) -> void:
+	var by: Vector3 = step / body.bones.leg
+	pose[RigPose.P] += by
+	for foot: int in [RigPose.LF, RigPose.RF]:
+		if foot == limb or RigClips.find(clip).air:
+			pose[foot] += by
+
+
+func _move_limb(i: int, pose: PackedVector3Array, by: Vector3) -> void:
+	if i == RigPose.LF or i == RigPose.RF:
+		pose[i] += by / body.bones.leg
+		if by.z > 0.15:
+			pose[i + 2] += Vector3(0, minf(1.0, by.z * 2.0), 0)      # too near: the knee goes up
+	else:
+		pose[i] += _probe.turn[RigBones.CHEST].transposed() * by / body.bones.arm
 
 
 ## A blow thrown very near bends the arm or the knee instead of coming out at the back of the other one.
