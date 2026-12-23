@@ -91,3 +91,40 @@ test('Godot, the code, the project: he opens Keep and offers the whole of it; fo
   for (const t of ['export for unity', 'can i open it in unreal', 'make it a unity game']) assert.match(told(t), /other engines/, t);
   for (const t of ['save my project', 'save the game', 'cheat code', 'let ghost code build it', 'make the light brighter']) { const a = wish(t, now); assert.ok(!(a.offers || []).some((o) => o.act === 'project'), t); }
 });
+
+test('what somebody complains about gets better, not worse', () => {
+  const fast = (g) => g.feel.speed > 50, fewer = (g) => count(g, 'f') < count(now, 'f'), more = (g) => count(g, 'f') > count(now, 'f'), soft = (g) => g.sound.music < now.sound.music, loud = (g) => g.sound.music > now.sound.music;
+  for (const [ok, ...all] of [[fast, 'he is slow', 'the hero is very slow', "he's slow", 'it is slow', 'my frog is so slow'], [(g) => g.feel.jump > 50, 'his jump is low', 'the jumps are very low'], [(g) => g.feel.blow > 50, 'he is weak', 'the hero is weak', 'his blows are soft'],
+    [soft, 'the music is loud', 'it is loud', 'the music is too loud'], [loud, 'the music is quiet', 'it is very quiet'], [fewer, 'this is hard', 'the game is hard', 'its hard', "it's difficult", 'this level is so hard', 'it is too difficult', 'das ist schwer'], [more, 'this game is easy', "it's easy", 'the room is very easy', 'its too easy']]) for (const t of all) assert.ok(ok(after(t)), t + ' -> ' + wish(t, now).says);
+  for (const t of ['the light is weak', 'the room is low', 'take the coin']) same(t);
+  for (const t of ['it is hard to win', "it's so hard to get up there"]) { same(t); assert.match(wish(t, now).says, /Shall I help/, t); }
+  assert.ok(more(after('make a hard game')) && more(after('make it hard')) && fewer(after('i want an easy game')), 'a wish is still one');
+});
+
+test('who is fed up with foes, coins or spikes gets rid of them', () => {
+  const full = C.change(now, { room: after('add 3 spikes').room }), left = (t, sign) => [count(full, sign), count(after(t, full), sign)];
+  for (const [sign, ...all] of [['f', 'kill the foes', 'kill all the foes', 'kill all monsters', 'get rid of the monsters', 'destroy all the enemies', 'clear the foes', 'please remove the enemies', 'take the foes away', 'can you kill the foes please'], ['o', 'take away all the coins', 'get rid of all the coins', 'erase the coins'], ['^', 'take away the spikes', 'take the spikes away', 'delete all spikes from the room']])
+    for (const t of all) { const [was, is] = left(t, sign); assert.ok(was > 0 && is === 0, t + ' -> ' + wish(t, full).says); }
+  for (const [t, sign] of [['take away one foe', 'f'], ['kill one foe', 'f'], ['take away a coin', 'o'], ['remove one spike', '^']]) { const [was, is] = left(t, sign); assert.strictEqual(is, was - 1, t + ' -> ' + wish(t, full).says); }
+  for (const t of ['kill the foes faster', 'kill foes harder', 'hit the foes harder']) assert.strictEqual(count(after(t, full), 'f'), count(full, 'f'), t);
+});
+
+test('whoever wants to play plays, and nothing is lost by "start over"', () => {
+  for (const t of ['play now', 'restart', 'start again', 'play again', 'lets play', "let's play", 'i want to play', 'can i play now', 'start the game', 'run the game', 'play the game', 'once more', 'again', 'try again', 'restart the game', 'test my game', 'test the jump', 'opnieuw spelen']) { const a = wish(t, now); assert.strictEqual(a.act, 'play', t + ' -> ' + a.says); assert.strictEqual(a.order, undefined, t); same(t); }
+  const over = wish('start over', now); assert.strictEqual(over.act, undefined); assert.deepStrictEqual(over.offers.map((o) => o.act), ['play', 'new']); same('start over');
+  const all = wish('delete everything', now); same('delete everything'); assert.deepStrictEqual([all.offers[0].say, all.offers[1].act, all.order], ['clear the room', 'new', undefined]);
+  assert.strictEqual(wish('new game', now).act, 'new'); for (const t of ['play as the knight', 'play with the knight']) { assert.strictEqual(wish(t, now).act, undefined); assert.strictEqual(after(t).hero.look, 'tin'); } assert.strictEqual(wish('you play', now).act, 'way');
+});
+
+test('the name of a person or of the hero does not become the name of the game by itself', () => {
+  for (const [t, says] of [['my name is Bob', /^Hello Bob!/], ['call me Bob', /^Hello Bob!/], ['hi, my name is Bob', /^Hello Bob!/], ["my hero's name is Bob", /Bob/], ['his name is Bob', /Bob/], ['the hero is called Bob', /Bob/], ['he is called Bob', /Bob/], ['call him Bob', /Bob/]]) { const a = wish(t, now); same(t); assert.match(a.says, says, t); assert.strictEqual(a.order, undefined, t); assert.strictEqual(after(a.offers[0].say).name, 'Bob', t); }
+  for (const t of ['the name is Moss Bell', "my game's name is Moss Bell", 'call it Moss Bell', 'name: Moss Bell', 'the game is called Moss Bell']) assert.strictEqual(after(t).name, 'Moss Bell', t);
+  assert.match(wish('what is your name', now).says, /^I'm Remi/);
+});
+
+test('who asks for the builders gets them, with the wish already written down', () => {
+  for (const t of ['let ghost code build it', 'let the builders do it', 'ghost code', 'send it to ghost code', 'build my game', 'let ghost code do it', 'ask the builders', 'open ghost code']) { const a = wish(t, now); assert.deepStrictEqual([a.act, a.tool, a.order], ['open', 'build', undefined], t + ' -> ' + a.says); same(t); }
+  for (const [t, order] of [['let ghost code build a shop', 'build a shop'], ['ask ghost code to build a shop', 'build a shop'], ['ask the builders for a shop', 'a shop'], ['tell Gamer to add a dragon', 'add a dragon']]) { const a = wish(t, now); assert.strictEqual(a.order, order, t); assert.match(a.says, /write/, t); }
+  assert.strictEqual(after('ask ghost code to make it night').world.time, 'night');
+  for (const t of ['kill the music', 'mute the music']) assert.strictEqual(after(t).sound.tune, 'none', t);
+});

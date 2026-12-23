@@ -142,21 +142,25 @@
 
   // --- how many ---------------------------------------------------------------------------------------------------------------------------------
   var COUNTS = /\b(more|add|another|fewer|less|no|remove|delete|without|some|lots|give me|not enough|too (few|many|much)|half|twice|double|triple|\d+)\b/;
-  function counts(t) { return COUNTS.test(digits(t)); }
+  // Fed up with them: "kill all the foes", "take the spikes away". "Kill the foes faster" is about his blows.
+  var ASKING = "^(?:(?:please|can you|could you|i want to|i want you to|let'?s|just|now) )*", GONE = '(?: please| (?:from|in|of) (?:the|this|my) (?:room|game|level|map))*$';
+  var AWAY = re(ASKING + '(?:(?:kill|destroy|defeat|clear|erase|remove|delete|wipe out|get rid of|throw (?:out|away)|take (?:away|out))(?: off?)?' + THE + ' ' + THING + '|(?:take|throw|put)' + THE + ' ' + THING + ' (?:away|out|off))' + GONE);
+  var ONE_LESS = re(ASKING + '(?:kill|destroy|defeat|erase|remove|delete|get rid of|throw (?:out|away)|take(?: away| out)?) (?:just |only )?(?:one|an?|another) (?:of (?:the|those) )?' + THING + '(?: away| out| off)?' + GONE);
+  function counts(t) { return COUNTS.test(digits(t)) || AWAY.test(t) || ONE_LESS.test(t); }
   var NONE = /\b(no|none|without|remove|delete|off|stop|kill all|take away)\b/, LESS = /\b(less|fewer|lower|smaller|reduce|not so|too (much|many|hard|strong))\b/, NO_COUNT = /\b(worth|points?|scores?|value|costs?|price|collect\w*|until|unlock\w*|seconds?|minutes?|to (win|open|finish|get)|when|if)\b/;
   function things(t, now) {
     var what = kind(t), n, f, room = now.room, before, want, next, after, name, many, made;
-    if (!what || NO_COUNT.test(t) || /^(make|let|change|set)( the| my| all)? [\w ]+$/.test(t) && !counts(t)) return null;
+    if (!what || NO_COUNT.test(t) || /^((make|let|change|set)( the| my| all)?|(take|get|grab|catch|pick( up)?) the) [\w ]+$/.test(t) && !counts(t)) return null;
     t = digits(t); f = times(t); before = rooms.count(room, what[0]); name = function (k) { return k + ' ' + what[1] + (k === 1 ? '' : 's'); };
     n = /(?:^|[\s:=+])(\d+)\b(?!%)/.exec(t); n = n ? +n[1] : re('\\b(?:one|another|an?)(?: single| new| extra| more| less| fewer| other)* (?:of |the )*' + what[2] + '\\b').test(t) ? 1 : 0;
-    var said = n > 0 || /(?:^|\s)0\b/.test(t), takes = /\b(less|fewer|remove|delete|take|minus|without|kill|erase|lose)\b/.test(t), adds = /\b(more|add|another|extra|plus|additional|give me|put|place|send|new)\b|\+/.test(t) || !/\bone\b/.test(t) && re('\\ban? (?:\\w+ )?' + what[2] + '\\b').test(t);
+    var said = n > 0 || /(?:^|\s)0\b/.test(t), takes = /\b(less|fewer|remove|delete|take|minus|without|kill|erase|lose|destroy|defeat|rid|throw)\b/.test(t), adds = /\b(more|add|another|extra|plus|additional|give me|put|place|send|new)\b|\+/.test(t) || !/\bone\b/.test(t) && re('\\ban? (?:\\w+ )?' + what[2] + '\\b').test(t);
     many = said || f;
     if (f) want = Math.ceil(before * f - 1e-9);
     else if (said && /\b(at most|no more than|not more than|up to|max(imum)?)\b/.test(t)) want = Math.min(before, n);
     else if (said && /\b(at least|min(imum)?|no (less|fewer) than|not (less|fewer) than)\b/.test(t)) want = Math.max(before, n);
     else if (said && !/\b(only|just|exactly)\b/.test(t) && (takes || adds)) want = before + (takes ? -n : n);
     else if (said) want = n;
-    else want = NONE.test(t) ? 0 : before + (LESS.test(t) ? -1 : 1) * { f: 2, o: 6, '^': 3 }[what[0]];
+    else want = NONE.test(t) || AWAY.test(t) ? 0 : before + (LESS.test(t) ? -1 : 1) * { f: 2, o: 6, '^': 3 }[what[0]];
     want = Math.max(want, 0);
     next = want < before ? rooms.fewer(room, what[0], before - want) : rooms.more(room, what[0], want - before); after = rooms.count(next, what[0]); made = Math.abs(after - before);
     if (!made) return { n: 1, says: want === before && many ? 'There ' + (before === 1 ? 'is ' : 'are ') + (before ? name(before) : 'no ' + what[1] + 's') + ' already.' : want < before || !before && !want ? 'There is no ' + what[1] + ' left to take away.' : what[0] === 'f' && before >= all.room.foes ? 'Twelve foes are enough for one room.' : 'There is no good place left for another ' + what[1] + '. Draw some ground first.', pose: 'think' };
