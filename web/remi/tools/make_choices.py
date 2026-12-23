@@ -98,7 +98,8 @@ POSE = {"hip": [[-1.5, 1.5], [-1.9, -0.1]], "lean": [[-180, 180]], "curl": [[-90
 # How he gets to a pose: the words of DrwMove.eased, and what they mean.
 EASES = {"both": "Soft", "out": "Quick, then soft", "in": "Slow, then quick", "linear": "Even", "snap": "All at once", "over": "Too far and back", "slow": "Very soft", "flow": "Without a stop"}
 
-ROOM = [
+# The yard: the room of the starter with coins in it. Its light can also be reached over the left wall, so it is no beginning here. Whoever leaves it as it is gets the tests of the starter as they are (tools/remi.gd).
+YARD = [
     "############################################################", *["#..........................................................#"] * 4,
     "#.....................................d....................#", *["#..........................................................#"] * 2,
     "#...................................ooo.....ooo............#", "#..........................................f...............#",
@@ -109,6 +110,45 @@ ROOM = [
     "#........................................................--#", "#..............................ooo.........................#",
     "#...............................#..........................#".replace("...#...", ".###...", 1), "#...P..........................###.......f........f........#",
     "############################################################", "############################################################"]
+
+
+def room(*puts):
+    """A room out of blocks: (sign, x, y) or (sign, x, y, wide, high), counted from the upper left corner; walls, ground and air are there."""
+    rows = [list("#" * 60)] + [list("#" + "." * 58 + "#") for _ in range(21)] + [list("#" * 60) for _ in range(2)]
+    for sign, x, y, *size in puts:
+        for j in range(size[1] if len(size) > 1 else 1):
+            for i in range(size[0] if size else 1):
+                rows[y + j][x + i] = sign
+    return ["".join(r) for r in rows]
+
+
+def start(name, says, rows, look, mood, time, tune, feel=None, main="own", second="own"):
+    return {"name": name, "says": says, "game": {"hero": {"look": look, "main": main, "second": second}, "world": {"mood": mood, "time": time},
+            "feel": {k: (feel or {}).get(k, 50) for k in FEEL}, "sound": {"tune": tune, "music": 6, "loud": 8}, "room": rows}}
+
+
+# Whole small games to begin with. The first one is what everybody meets first: run right, jump, one foe, and there is the light.
+# tests/page.test.js finds a way through each, tests/godot/test_remi.gd wins each in the real game.
+def starts():
+    return {
+        "steps": start("First steps", "one foe, and the light at the end", room(
+            ("P", 4, 21), ("a", 7, 17), ("b", 12, 17), ("#", 14, 21, 5), ("#", 19, 20, 6), ("o", 15, 19, 3), ("o", 20, 18, 4), ("c", 31, 17), ("f", 36, 21),
+            ("#", 44, 21, 3), ("#", 47, 20, 3), ("#", 50, 19, 9), ("o", 48, 18), ("o", 50, 17, 2), ("G", 55, 18)), "remi", "mist", "morning", "run"),
+        "climb": start("The climb", "up and up, plank after plank", room(
+            ("P", 5, 21), ("b", 10, 16), ("#", 12, 20, 5), ("-", 19, 17, 7), ("o", 21, 16, 3), ("-", 29, 14, 7), ("o", 31, 13, 3), ("#", 39, 11, 9), ("f", 44, 10),
+            ("-", 30, 8, 6), ("o", 31, 7, 3), ("-", 20, 5, 7), ("o", 22, 4, 3), ("#", 8, 5, 9), ("w", 11, 6), ("G", 11, 4), ("o", 30, 21, 5), ("o", 50, 21, 5)),
+            "nettle", "lilac", "night", "pond", {"air": 35, "jump": 60}),
+        "coins": start("Coin run", "fast, with fifty coins on the way", room(
+            ("P", 3, 21), ("o", 8, 21, 6), ("#", 16, 21, 2), ("o", 15, 18, 4), ("^", 20, 21, 2), ("o", 19, 17, 4), ("o", 24, 21, 4), ("-", 29, 18, 6), ("o", 29, 17, 6), ("o", 29, 21, 6), ("^", 37, 21, 3), ("o", 36, 17, 5),
+            ("#", 42, 20, 3, 2), ("o", 42, 19, 3), ("^", 46, 21, 2), ("o", 45, 16, 4), ("#", 49, 19, 3, 3), ("o", 49, 18, 3), ("o", 53, 21, 3), ("o", 11, 18, 2), ("G", 57, 21)), "wanderer", "meadow", "noon", "run", {"speed": 72, "shake": 35}),
+        "hall": start("Hall of hammers", "five foes, and heavy blows", room(
+            ("P", 4, 21), ("c", 11, 17), ("f", 15, 21), ("#", 21, 19, 12, 3), ("f", 28, 18), ("f", 38, 21), ("-", 35, 15, 9), ("o", 37, 14, 5), ("f", 44, 21), ("#", 48, 20, 3, 2), ("#", 51, 18, 8, 4), ("f", 53, 17), ("G", 57, 17),
+            ("w", 24, 1), ("w", 40, 1), ("h", 30, 15)), "tin", "ember", "evening", "clock", {"blow": 78, "shake": 65}),
+        "long": start("The long way", "over the roof and back, for good jumpers", room(
+            ("P", 4, 21), ("a", 6, 17), ("o", 21, 17, 3), ("b", 27, 17), ("#", 31, 20, 3, 2), ("o", 31, 19, 3), ("c", 37, 17), ("f", 41, 21), ("h", 44, 17), ("f", 50, 21), ("e", 52, 17), ("-", 57, 18, 2),
+            ("#", 31, 10, 24, 2), ("#", 54, 10, 1, 9), ("w", 33, 12), ("l", 37, 12), ("w", 45, 12), ("l", 49, 12), ("f", 43, 9), ("o", 44, 8, 3), ("o", 36, 8, 3), ("d", 36, 5),
+            ("-", 20, 12, 5), ("o", 21, 11, 3), ("#", 1, 12, 14), ("l", 11, 13), ("G", 6, 11)), "wanderer", "mist", "evening", "run")}
+
 
 TUNES = {
     "run": {"name": "Run to the light", "says": "quick, a harp and a horn"}, "pond": {"name": "Moonlit pond", "says": "slow and round"},
@@ -144,10 +184,11 @@ def main():
         "times": {k: {"name": v[0], "sun": v[7], "high": v[8]} for k, v in TIMES.items()},
         "worlds": {m: {t: world(m, t) for t in TIMES} for m in MOODS},
         "feel": FEEL, "body": BODY, "tunes": TUNES, "noises": NOISES, "kinds": KINDS, "dials": DIALS, "signs": SIGNS, "pose": POSE, "eases": EASES, "keys": 16, "moves": moves(),
-        "room": {"wide": 60, "high": 24, "tile": 24, "picture": [480, 270], "hidden": "abchdelw", "coins": 99, "foes": 12, "first": ROOM},
+        "room": {"wide": 60, "high": 24, "tile": 24, "picture": [480, 270], "hidden": "abchdelw", "coins": 99, "foes": 12, "first": starts()["steps"]["game"]["room"], "starter": YARD}, "starts": starts(),
         "first": {"hero": {"look": "remi", "main": "own", "second": "own"}, "world": {"mood": "mist", "time": "morning"},
                   "feel": {k: 50 for k in FEEL}, "sound": {"tune": "run", "music": 6, "loud": 8}}}
-    assert all(len(r) == 60 for r in ROOM) and len(ROOM) == 24, [len(r) for r in ROOM]
+    for s in data["starts"].values():
+        assert all(len(r) == 60 for r in s["game"]["room"]) and len(s["game"]["room"]) == 24, [len(r) for r in s["game"]["room"]]
     dense = data.pop("moves")                            # many numbers: one line for each move
     text = json.dumps(data, indent=1)[:-2] + ',\n "moves": {\n' + ",\n".join('  "%s": %s' % (k, json.dumps(v, separators=(",", ":"))) for k, v in dense.items()) + "\n }\n}"
     (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "choices.json").write_text(text + "\n")

@@ -75,7 +75,13 @@
       });
       input.addEventListener('blur', function () { input.value = o.now().name; });
       fresh.push(function () { if (document.activeElement !== input) input.value = o.now().name; });
-      into.append(input, el('p', { class: 'hint', text: 'It stands on the title of your game. Up to ' + all.name.most + ' letters.' }), el('h3', { text: 'Or take one of mine' }),
+      var starts = Object.keys(all.starts), cards = starts.concat('empty').map(function (id) {
+        var s = all.starts[id], c = el('canvas', { class: 'map', 'aria-hidden': 'true' }), w = s ? s.game.world : { mood: 'mist', time: 'night' };
+        Remi.paper.map(c, s ? s.game.room : Remi.room.empty(), all.worlds[w.mood][w.time].air, null, null);
+        return { id: id, node: el('button', { class: 'pick begin' }, [c, el('b', { text: s ? s.name : 'Empty room' }), el('small', { text: s ? s.says : 'you draw it all' })]) };
+      });
+      var which = function () { var room = o.now().room.join(), hit = starts.filter(function (id) { return all.starts[id].game.room.join() === room; })[0]; return hit || (room === Remi.room.empty().join() ? 'empty' : ''); };
+      into.append(input, el('p', { class: 'hint', text: 'It stands on the title of your game. Up to ' + all.name.most + ' letters.' }), el('h3', { text: 'How it begins' }), group('How it begins', 'cards', cards, which, o.begin), el('h3', { text: 'Or take a name of mine' }),
         el('div', { class: 'chips' }, NAMES.slice(0, 8).map(function (n) { return el('button', { type: 'button', class: 'chip', text: n, onclick: function () { o.set({ name: n }); } }); })));
     },
     hero: function (into) {

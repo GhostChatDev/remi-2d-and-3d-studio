@@ -32,7 +32,11 @@ function main() {
     const room = drawn(), feel = { ...all.first.feel, jump: rnd(101), air: rnd(101), speed: rnd(101) }, s = W.find(room, C.numbers(feel), all.body);
     if (s.way && s.way.length > 1) ways.push({ room, feel, way: s.way });
   }
-  return { 'same.json': JSON.stringify(same) + '\n', 'ways.json': JSON.stringify(ways).replace(/\},\{"room"/g, '},\n{"room"') + '\n' };
+  // The beginnings, and two rooms with foes right on the way: there he fell when he only wanted to show it.
+  const guarded = (r) => R.put(R.put(R.put(r, 30, 21, 'f').room, 52, 21, 'f').room, 40, 21, '^').room, light = (r) => R.put(r, 55, 21, 'G').room;
+  const starts = Object.entries(all.starts).map(([id, s]) => [id, { remi: 1, ...s.game }]).concat([['guarded', { remi: 1, room: guarded(light(R.empty())) }], ['three in a row', { remi: 1, room: [44, 47, 50].reduce((r, x) => R.put(r, x, 21, 'f').room, light(R.empty())) }]])
+    .map(([id, g]) => { const game = C.clean(g); return { id, game, way: W.find(game.room, C.numbers(game.feel), all.body).way }; });
+  return { 'starts.json': JSON.stringify(starts).replace(/\},\{"id"/g, '},\n{"id"') + '\n', 'same.json': JSON.stringify(same) + '\n', 'ways.json': JSON.stringify(ways).replace(/\},\{"room"/g, '},\n{"room"') + '\n' };
 }
 module.exports = main;
 if (require.main === module) for (const [name, text] of Object.entries(main())) { fs.writeFileSync(path.join(__dirname, 'godot', name), text); console.log(name, text.length); }

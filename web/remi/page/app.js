@@ -136,7 +136,7 @@
   var ACT = {
     undo: function () { step(past, next, 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
     way: function () { showWay(); }, 'new': fresh, great: function () { great(); }, keep: function () { open('keep'); }, moves: function () { open('moves'); }, dance: function () { Remi.animate.pick('cheer'); open('moves'); },
-    open: function (a) { open(a.tool); }, surprise: function () { var a = Remi.words.surprise(now); set(a.changes); say(a.says, { pose: a.pose, acts: offered(a), must: true }); },
+    open: function (a) { open(a.tool); }, begin: function (a) { beginning(a.start); }, surprise: function () { var a = Remi.words.surprise(now); set(a.changes); say(a.says, { pose: a.pose, acts: offered(a), must: true }); },
     noise: function (a) { Remi.tools.sounds(a.sound); open('sound'); Remi.game.send({ do: 'hear', sound: a.sound }); }
   };
   /** The buttons under his words: a wish that is said for you, or a thing to do. */
@@ -150,7 +150,12 @@
   }
   function great() { var f = {}; Object.keys(all.feel).forEach(function (k) { f[k] = 50; }); say(set({ feel: f }) ? 'The feel of the great ones. Those are the numbers we tested.' : 'It already has the feel of the great ones.', { pose: 'cheer' }); }
   function showWay() { if (!way.way) { say(way.done ? "I can't find one myself." : 'One moment, I am still looking.', { pose: 'think' }); return; } draw(false); Remi.game.send({ do: 'way', way: way.way }); say('Watch me. This is one way, there may be better ones.'); }
-  function fresh() { var n = Remi.tools.NAMES; load({ remi: 1, name: n[Math.floor(Math.random() * n.length)] }, 'A fresh game. What shall it be called?'); open('name'); menu(false); }
+  /** Another beginning for this game: hero, world, feel, tune and room. Its name, own moves and own sounds stay, and one Undo brings all of it back. */
+  function beginning(id) {
+    var s = all.starts[id];
+    if (set(s ? s.game : { room: Remi.room.empty() })) say(s ? s.name + ': ' + s.says + '.' : 'A clean room. Draw your first block in Room.', { pose: 'cheer', acts: s ? [['Play', function () { play(true); }, true]] : [['Draw', function () { open('room'); }, true]] });
+  }
+  function fresh() { var n = Remi.tools.NAMES; load({ remi: 1, name: n[Math.floor(Math.random() * n.length)] }, 'A fresh game. Pick how it begins, or just press Play.'); open('name'); menu(false); }
 
   /** A game that comes in as text. What of it was broken he tells, for it does not look as it did. */
   function openText(text) {
@@ -187,7 +192,7 @@
 
   // --- what he says to what one does ----------------------------------------------------------------------------------------------------
   var told = {}, HELLO = {
-    name: 'A good name is half the game. Look, it stands on the title.', hero: 'Pick somebody. Then tap a colour, he changes at once.', world: 'When is it, and how is the air?',
+    name: 'Pick how it begins, and give it a name. Look, it stands on the title.', hero: 'Pick somebody. Then tap a colour, he changes at once.', world: 'When is it, and how is the air?',
     room: 'Draw with your finger or the mouse. I watch that the light can be reached.', feel: 'My favourite. Move one, then jump in the game.', sound: 'Turn it up a little. Every tune is ours.', moves: 'Take his hand and pull. Then press Play.', build: "Ask for anything. These four can build what I can't.", keep: 'Take your game with you. It is yours.' };
   var FEELS = { jump: ['Small, careful hops.', 'Up he goes!'], air: ['Floaty, like a leaf.', 'Snappy! Up and down like a spring.'], speed: ['A stroll in the evening.', 'Quick feet!'], blow: ['Light as a feather.', 'Now that is a blow.'], shake: ['Quite still.', 'Hold on tight!'] };
   function react(p) {
@@ -244,7 +249,7 @@
     if (games[id]) { now = games[id].game; wishes = games[id].wishes; } else id = 'g' + Date.now().toString(36);
     Remi.icons(); Remi.frog.begin();
     paper = Remi.paper.begin({ canvas: by('grid'), draw: stamp, end: function () { merged = ''; }, pan: function (x, y) { was.cx = x; was.cy = y; Remi.game.send({ do: 'show', x: x, y: y }); Remi.tools.map(); } });
-    Remi.tools.begin({ now: function () { return now; }, set: function (parts, key) { var did = set(parts, key); if (did) react(parts); return did; }, say: say, open: open, great: great, keep: keepPanel, build: { now: function () { return now; }, wishes: asks, settled: function () { keepNow(); return settled(); }, say: say, copy: Remi.share.copy, show: function (t) { open('keep'); showText(t); } }, showWay: showWay, way: function () { return way; }, drawing: function () { return drawing; }, draw: draw, corner: function () { return paper.corner(); },
+    Remi.tools.begin({ now: function () { return now; }, set: function (parts, key) { var did = set(parts, key); if (did) react(parts); return did; }, say: say, open: open, great: great, begin: beginning, keep: keepPanel, build: { now: function () { return now; }, wishes: asks, settled: function () { keepNow(); return settled(); }, say: say, copy: Remi.share.copy, show: function (t) { open('keep'); showText(t); } }, showWay: showWay, way: function () { return way; }, drawing: function () { return drawing; }, draw: draw, corner: function () { return paper.corner(); },
       goTo: function (x, y) { if (!drawing) draw(true); var c = paper.corner(); paper.pan(x - c.x, y - c.y); }, sign: function (s) { if (s) { sign = s; paper.sign = s; by('grid').classList.toggle('hand', s === 'hand'); if (!drawing) draw(true); Remi.tools.update(); } return sign; }, calm: function () { return !!prefs.calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } });
     Remi.ghost.begin(root, function () {                                    // Ghost Chat says who is there: the panel anew, the pen stays where it was
       if (Remi.tools.which() !== 'build') return;

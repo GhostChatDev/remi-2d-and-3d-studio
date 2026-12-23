@@ -74,6 +74,15 @@ test('one sound is asked for by its moment, and by what it shall be like', () =>
   const two = wish('make it night and the coins sound like glass', now); assert.deepStrictEqual([two.changes.world.time, two.changes.noises.coin.kind], ['night', 'bell']);
   for (const t of ['louder sounds', 'the music should sound like a bell', 'no sound', 'the jump is too loud', 'more coins', 'quieter steps', 'a slow tune']) assert.notStrictEqual(wish(t, now).act, 'noise', t);
 });
+test('every beginning is a whole game of its own, with a way to the light', () => {
+  const W = require('../page/way.js'), rooms = new Set();
+  for (const [id, s] of Object.entries(C.all.starts)) {
+    const g = C.clean({ remi: 1, name: s.name, ...s.game }); for (const part of ['hero', 'world', 'feel', 'sound', 'room']) assert.deepStrictEqual(g[part], s.game[part], id + ' ' + part);
+    assert.ok(W.find(g.room, C.numbers(g.feel), C.all.body).way, id); rooms.add(g.room.join()); const a = wish(s.name, now); assert.deepStrictEqual([a.act, a.start, a.order], ['begin', id, undefined], s.name);
+  }
+  assert.ok(rooms.size === Object.keys(C.all.starts).length && rooms.size >= 5); assert.deepStrictEqual(now.room, C.all.starts.steps.game.room); assert.strictEqual(wish("let's play the climb", now).start, 'climb'); assert.notStrictEqual(wish('climb the wall', now).act, 'begin');
+  const parts = (id) => C.all.starts[id].game; assert.ok(parts('coins').room.join('').match(/o/g).length >= 50 && parts('hall').room.join('').match(/f/g).length === 5, 'what their words promise is in them');
+});
 test('every way to give a name gives that name, and nothing else', () => {
   for (const [t, name] of [['name: Leap', 'Leap'], ['change the name to Frog Hero', 'Frog Hero'], ['my game is called Pond Run', 'Pond Run'], ['the title should be Moon Yard', 'Moon Yard'], ['please rename it to Night Jump', 'Night Jump'], ['Can you call it Red Knight?', 'Red Knight']]) {
     const a = wish(t, now); assert.deepStrictEqual([a.changes, a.order], [{ name }, undefined], t); assert.doesNotMatch(a.says, /can't/, t);

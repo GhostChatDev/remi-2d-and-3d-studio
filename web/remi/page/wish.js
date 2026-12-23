@@ -117,6 +117,8 @@
     if (/^(play|start|let me play|try it)\b[!. ]*$/.test(t)) return { act: 'play', says: 'Have fun!' };
     if (/\b(show me (the )?way|play it yourself|you play|can (it|this) be won|is it possible)\b/.test(t)) return { act: 'way', says: 'Watch me.' };
     if (/\b(empty|blank|clear|new) (room|level|page)\b|\bclear (the )?(room|level)\b/.test(t)) return { changes: { room: rooms.empty() }, says: 'A clean room. Draw your first block. Undo brings the old one back.' };
+    var to = /^(?:(?:i|we|please|can|you|want|to|let'?s|give|me|make|it|play|start|begin|with|take|try|do|a|the|room|like|level|now) +)*(?:the +)?(first steps|climb|coin run|hall of hammers|long way)( +(?:room|level|please|one))*$/.exec(t);
+    if (to) { to = Object.keys(all.starts).filter(function (k) { return all.starts[k].name.toLowerCase().replace(/^the /, '') === to[1]; })[0]; return { act: 'begin', start: to, says: '' }; }
     if (/^(new game|start over|begin again)\b/.test(t)) return { act: 'new', says: 'A fresh game.' };
     if (/^(save|keep|download|share)\b/.test(t)) return { act: 'keep', says: 'Here you can keep it and take it with you.' };
     if (/^(hi|hello|hey|good (morning|evening))( remi)?[!. ]*$/.test(t)) return { says: 'Hi! Tell me what to change, or tap something beside the game.', pose: 'wave' };
@@ -188,12 +190,12 @@
     return out;
   }
   /** Would it change anything? He offers no mist to a game that lies in the mist. */
-  function news(a, now) { return JSON.stringify(choices.change(now, a.changes)) !== JSON.stringify(now); }
+  function news(a, now) { return a.act === 'begin' || JSON.stringify(choices.change(now, a.changes)) !== JSON.stringify(now); }
   /** An answer has the same shape as a change that changes nothing. */
   function whole(a) { return Object.assign({ changes: {} }, a); }
 
   function parse(raw, now) {
-    var parts, done = [], changes = {}, state = now, act = null, which = '', pose = '', offers;
+    var parts, done = [], changes = {}, state = now, act = null, which = '', begin = '', pose = '', offers;
     raw = raw.replace(/^(?:(?:hey|hi|hello|ok|okay|dear) +)?remi *[,:!.] *(?=\S)/i, '').replace(/, *remi *[!.?]*$/i, '');        // he is spoken to, not asked for
     var naming = /\byour name\b/i.test(raw) ? null : /\b(call|name|rename|called|title)\b/i.exec(raw);
     var head = naming ? raw.slice(0, naming.index) : raw;
@@ -212,7 +214,7 @@
     if (results.some(function (r) { return r && r !== LEAVE; })) results = results.filter(function (r) { return r !== LEAVE; }); else if (results.indexOf(LEAVE) >= 0) results = [LEAVE];
     results.forEach(function (r) {
       if (!r) return;
-      done.push(r.says); act = r.act || act; which = r.sound || which; pose = r.pose || pose; offers = r.offers || offers;
+      done.push(r.says); act = r.act || act; which = r.sound || which; begin = r.start || begin; pose = r.pose || pose; offers = r.offers || offers;
       Object.keys(r.changes || {}).forEach(function (k) {
         if (k === 'name' || k === 'room') changes[k] = r.changes[k]; else changes[k] = Object.assign(changes[k] || {}, r.changes[k]);
       });
@@ -222,6 +224,7 @@
     if (offers) out.offers = offers;
     if (act) out.act = act;
     if (which) out.sound = which;
+    if (begin) out.start = begin;
     if (pose) out.pose = pose;
     if (missed.length) { out.says += ' "' + missed[0].slice(0, 40) + '" I can\'t do here.'; out.order = missed.join(', '); }
     return out;

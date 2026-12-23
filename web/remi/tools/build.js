@@ -51,7 +51,7 @@ function dancing(text) {
 
 function makeGame() {
   fs.rmSync(GAME, { recursive: true, force: true });
-  write(path.join(WORK, 'first.json'), JSON.stringify({ remi: 1, name: choices.name.first, ...choices.first, room: choices.room.first }));
+  write(path.join(WORK, 'first.json'), JSON.stringify({ remi: 1, name: choices.name.first, ...choices.first, room: choices.room.starter }));
   console.log('the game'); godot(['-s', 'tools/studio.gd', '--', 'new', 'side-action', GAME, choices.name.first, 'from=' + path.join(WORK, 'first.json')], STUDIO);
   const own = path.join(GAME, 'remi');
   for (const file of ['choices.gd', 'bridge.gd', 'moves.gd', 'way_bot.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));

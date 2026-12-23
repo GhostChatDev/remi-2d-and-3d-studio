@@ -222,6 +222,6 @@ func world_ramps(world: Dictionary) -> Dictionary:
 	return {"air": w.air, "sun": all.times[world.time].sun, "cloth": w.cloth}
 
 
-## A room drawn by hand, not the one of the start.
+## A room of one's own, not the yard of the starter, whose tests know their way through it.
 func is_drawn(lines: Array) -> bool:
-	return lines != all.room.first
+	return lines != all.room.starter
