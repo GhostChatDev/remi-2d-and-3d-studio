@@ -7,7 +7,9 @@ Anybody can say an idea or show a picture and get an original 2D or 3D game with
 
 **How we know that it is good:** each part is built, then marked by a strict reviewer from 0 to 10 and mended, with 9 as the aim. The last point only the owner can give, by playing.
 
-**Words used below:** *done* = built, reviewed, tests green, in this folder. *In work* = being built or mended on a branch of its own. *Next* = planned.
+**How we work now:** at most three tasks at once, finished before the next begins. First Remi Studio (section 4, 5 and the web Godot of section 3), then the rest of sections 2 and 3, then 6.
+
+**Words used below:** *done* = built, reviewed, tests green, in this folder. *In work* = being built or mended on a branch of its own. *Waits* = begun, saved, goes on after Remi Studio. *Next* = planned.
 
 ## 1. The base
 | Part | What it gives | State |
@@ -22,20 +24,20 @@ Anybody can say an idea or show a picture and get an original 2D or 3D game with
 ## 2. Wave 1: art and tools
 | Part | What it gives | State |
 |---|---|---|
-| Painted look and ink look | 3D fighters that look like a moving painting or a comic page | in work |
-| `place` | Painted worlds from a few pictures | in work |
-| `ground` | Pixel ground, slopes, lamps | in work |
-| `bang`, `mech` | Explosions and machines | in work |
-| `sound` | Real instruments, rooms, voices | in work |
-| Shelf, judge, ready | One shelf for all extras; finds ugly pictures; says what is missing | in work |
-| 18 skills | Short job guides for any coding agent | in work |
+| Painted look and ink look | 3D fighters that look like a moving painting or a comic page | half done, waits |
+| `place` | Painted worlds from a few pictures | half done, waits |
+| `ground` | Pixel ground, slopes, lamps | half done, waits |
+| `bang`, `mech` | Explosions and machines | half done, waits |
+| `sound` | Real instruments, rooms, voices | half done, waits |
+| Shelf, judge, ready | One shelf for all extras; finds ugly pictures; says what is missing | half done, waits |
+| 18 skills | Short job guides for any coding agent | half done, waits |
 
 ## 3. Out of the source of Godot
 Read: the owner's forks `godot`, `godot-mcp`, `godot-build-scripts`, and about 25 other open projects. Only code whose licence allows it is taken, with its notice.
 | Part | What it gives | State |
 |---|---|---|
-| `light` | True colours in 3D, real glow in 2D, marks on the ground | in work |
-| `even` | Smooth on fast screens, feet on stairs, hair that swings | in work |
+| `light` | True colours in 3D, real glow in 2D, marks on the ground | half done, waits |
+| `even` | Smooth on fast screens, feet on stairs, hair that swings | half done, waits |
 | `answers` | Errors that say why, warnings about settings that do nothing, a test that plays by itself | next |
 | `hand_out` | A game ready to give away for each system, with icon and web page | next |
 | Own web Godot | A small engine for the browser, so that no agent needs the big download | in work |
@@ -47,7 +49,9 @@ A page where anybody makes a game: Remi the workshop frog greets, a real game ru
 - **Keep it:** as a file, as a web page to share, or as a full Godot game that an agent can go on with.
 - **Look:** the same family as Ghost Chat and PipReader, in Remi's green with a little orange, light and dark.
 - **First version:** one kind of game, 2D action. State: in work.
-- **Later:** more kinds of games as their start games are ready; Ghost Code behind the box, so that Remi can do every wish.
+- **Second version (next):** Remi with AI, inside Ghost Chat.
+- **All stages, prices and rules:** [REMI-STUDIO.md](REMI-STUDIO.md).
+- **Later:** more kinds of games as their start games are ready.
 
 ## 5. With Ghost Code, Chat and Media
 Aim: say an idea or give a picture in Ghost Chat, get a game to play by a link. Agents are looking for each place where that breaks today; then come small changes on both sides, at most 400 lines each, money changes alone. State: being studied, no change made yet.

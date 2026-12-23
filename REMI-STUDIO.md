@@ -1,0 +1,94 @@
+# Remi Studio: the complete build plan 🐸
+
+State: 23 December 2026. For the owner and for those who build it. The plan of the whole studio is [PLAN.md](PLAN.md).
+
+## In one line
+Tell Remi your idea or give Remi a picture, watch the game change while it runs, play it at once, and share it by a link.
+
+## What a person does
+1. **Open.** Remi greets. A real game runs within ten seconds on a computer; no sign-in needed.
+2. **Change.** With big simple tools, or by writing to Remi in the box at the bottom.
+3. **Bring.** A photo or a drawing becomes the hero; words become a world or a tune.
+4. **Play.** On the page, full screen, with keys, controller or thumbs.
+5. **Share.** A link for friends, or a file to keep.
+6. **Go further.** The same game opens in Ghost Code as a full Godot project.
+
+## How it is built
+| Part | Job | Where it lives |
+|---|---|---|
+| The page | Remi, the tools, the box. The design of Ghost Chat and PipReader in Remi's green | studio repo, `web/remi/`; later its own address, like PipReader |
+| The game window | The real Godot game, in our own small web Godot | in the page |
+| `remi.json` | The whole game in one small text. Every way of changing a game writes only this, and code checks each value | the person's browser, or their file |
+| The bridge | Page and Ghost Chat talk by checked messages. The page never sees sign-in or keys | Ghost Chat, `/remi`, the same way as `/reader` |
+| The brain | Chooses who does a wish: rules, a small AI, Media or Ghost Code | Ghost Chat's server |
+
+**Three kinds of wishes**
+| The person says | Who does it | Price |
+|---|---|---|
+| "Make it night", "jump higher" | Rules in the page, at once | free |
+| "Make it feel lonely, like after rain" | A small AI that may only fill in `remi.json` | very small; measured before launch |
+| "This photo is my hero" | Media draws, our `hero.py` makes all moves | about 7 to 11 cents by today's price tables, no real order made yet |
+| "A painted world of glass hills" | Media paints seven layers, our `place.py` builds it | about 35 to 39 cents by the same tables |
+| "Add a boss who throws bells" | Ghost Code writes it, tests it, brings the new game back | as Ghost Code costs today, with its Stop and Continue card |
+
+**Rules that never bend:** the price stands there before anything is paid. A failed wish leaves the game as it was. Undo always works. No AI text is ever run as code in the page. Photos of people stay private and are never put into a repository by themselves.
+
+## The stages
+At most three tasks run at once. A stage is finished before the next begins.
+
+### Stage 1: Remi Studio works, without AI (now)
+1. The page with Remi: name, hero, world, room, feel, sound, play, keep, share as a file.
+2. Our own small web Godot, put under it.
+3. The way from Ghost Code, Chat and Media to a game, tried and written down.
+
+**Finished when:** a reviewer makes three different games on a desk and a phone size without help; the mark is 9 or near it; the owner has a private link and says yes.
+
+### Stage 2: The road into Ghost Chat
+Each line is a small change of its own, at most 400 lines, tests first.
+1. The studio light enough for Ghost Code to copy (it would be 118 MB, the limit is 60).
+2. Ghost Code knows a game of our studio and follows its rules, not a second set.
+3. A person's own photo may be the model for the hero (today it is refused), and the AI sees its own picture before the next is paid for.
+4. Our picture orders are not mixed with the colours of an earlier picture.
+5. A play link when Ghost Code has built a game (the parts are there, the join is missing).
+6. The page `/remi` in Ghost Chat with the bridge.
+
+**Finished when:** one sentence in Ghost Chat ends in a game to play by a link, tried from start to end.
+
+### Stage 3: Remi with AI
+1. Small wishes: any words become checked changes of `remi.json`. A list of 200 wishes is its exam.
+2. Hero from a photo or drawing, with "This one? Change something? New one?" before the next step.
+3. World and tune from words.
+4. Big wishes: handed to Ghost Code with the game; the new game comes back into the page.
+5. Money, as changes of their own: price shown, holds and refunds as in Ghost Chat, limits a day, free share for new people if the owner wants it.
+6. Safety: the same checks of words and pictures as in Ghost Media.
+
+**Finished when:** ten people's wishes of each kind work, no wish can cost more than was shown, and a wish that fails costs nothing or says why.
+
+### Stage 4: More kinds of games
+Each kind comes when its toolbox part is finished (PLAN.md, waves 1 to 3): painted action, pixel castle, run-and-gun, 2D fighter, 3D fighter, 3D adventure. In the page the person then first picks the kind of game.
+
+**Finished when:** each kind has its own start game with a mark of 9 or near it.
+
+### Stage 5: Sharing
+1. Play links that stay, with a picture of the game.
+2. "Make your own from this" on a shared game, if its maker allows it.
+3. Report button, and rules for what may be shared.
+4. Download for Windows, Mac, Linux; later phone stores (needs the owner's keys).
+
+## What can go wrong, and what we do
+| Danger | Answer |
+|---|---|
+| Too big for phones: Godot alone is 39.5 MB, 11.8 packed | Our own small Godot; packed files; Remi works while it loads |
+| AI makes ugly things | Remi shows it before it goes in; rules of the studio check what code can check |
+| People copy known heroes | Orders ask for original ones; the check of Ghost Media; the report button |
+| Costs run away | Free things by rules first; shown price; limits; one judge for "stop" |
+| Everything at once, nothing finished | The stages above, three tasks at most |
+
+## What the owner decides, when its time comes
+1. Stage 1: play it and say what does not feel right.
+2. Stage 2: read and merge the small changes; tap once to make the start game a template on GitHub.
+3. Stage 3: the free share for new people, and whether all agents or only the game agents may use the Godot tools.
+4. Stage 5: what may be shared, and the address (for example remi.ghostchat.tech).
+
+## Not known yet
+No real picture order was made and paid. No real phone was used. The small AI's price for a wish is not measured. Whether the name "Remi Studio" is free was not checked.
