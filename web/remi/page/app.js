@@ -132,7 +132,7 @@
   // --- words --------------------------------------------------------------------------------------------------------------------------------
   function say(words, how) { Remi.frog.say(words, how); }
   /** What is asked for and Remi cannot do himself. It is kept with the game, so that it is still there after a sign-in. */
-  function asks(list) { if (list) { wishes = list.slice(-20); Remi.tools.update(); clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400); } return wishes; }
+  function asks(list) { if (list) { wishes = Remi.builder.lines(list.join('\n')); Remi.tools.update(); clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400); } return wishes; }
   var ACT = {
     undo: function () { step(past, next, 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
     way: function () { showWay(); }, 'new': fresh, great: function () { great(); }, keep: function () { open('keep'); }
@@ -240,9 +240,13 @@
     if (games[id]) { now = games[id].game; wishes = games[id].wishes; } else id = 'g' + Date.now().toString(36);
     Remi.icons(); Remi.frog.begin();
     paper = Remi.paper.begin({ canvas: by('grid'), draw: stamp, end: function () { merged = ''; }, pan: function (x, y) { was.cx = x; was.cy = y; Remi.game.send({ do: 'show', x: x, y: y }); Remi.tools.map(); } });
-    Remi.tools.begin({ now: function () { return now; }, set: function (parts, key) { var did = set(parts, key); if (did) react(parts); return did; }, say: say, open: open, great: great, keep: keepPanel, build: { now: function () { return now; }, wishes: asks, settled: settled, say: say, copy: Remi.share.copy, show: function (t) { open('keep'); showText(t); } }, showWay: showWay, way: function () { return way; }, drawing: function () { return drawing; }, draw: draw, corner: function () { return paper.corner(); },
+    Remi.tools.begin({ now: function () { return now; }, set: function (parts, key) { var did = set(parts, key); if (did) react(parts); return did; }, say: say, open: open, great: great, keep: keepPanel, build: { now: function () { return now; }, wishes: asks, settled: function () { keepNow(); return settled(); }, say: say, copy: Remi.share.copy, show: function (t) { open('keep'); showText(t); } }, showWay: showWay, way: function () { return way; }, drawing: function () { return drawing; }, draw: draw, corner: function () { return paper.corner(); },
       goTo: function (x, y) { if (!drawing) draw(true); var c = paper.corner(); paper.pan(x - c.x, y - c.y); }, sign: function (s) { if (s) { sign = s; paper.sign = s; by('grid').classList.toggle('hand', s === 'hand'); if (!drawing) draw(true); Remi.tools.update(); } return sign; }, calm: function () { return !!prefs.calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } });
-    Remi.ghost.begin(root, function () { if (Remi.tools.which() === 'build') Remi.tools.open('build'); });
+    Remi.ghost.begin(root, function () {                                    // Ghost Chat says who is there: the panel anew, the pen stays where it was
+      if (Remi.tools.which() !== 'build') return;
+      var pen = by('asks') === document.activeElement ? by('asks') : null; Remi.tools.open('build');
+      if (pen) { by('asks').value = pen.value; by('asks').focus({ preventScroll: true }); by('asks').setSelectionRange(pen.selectionStart, pen.selectionEnd); }
+    });
     Remi.tools.open('hero'); show(); look(); listGames(); Remi.tools.faces().then(Remi.tools.update);
     Remi.game.pad(by('pad'), Remi.game.send);
 

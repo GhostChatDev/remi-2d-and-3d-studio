@@ -3,7 +3,8 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, chosen = '', IDEAS = ['A boss at the end', 'A second room behind the light', 'A story with somebody to talk to', 'A new move for the hero'];
-  var lines = function (text) { return text.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 20); };
+  /** One wish on each line. More than twenty stand together on the last one: none is dropped in silence. */
+  var lines = function (text) { var l = text.split('\n').map(function (l) { return l.trim(); }).filter(Boolean); return l.length > 20 ? l.slice(0, 19).concat(l.slice(19).join('; ')) : l; };
 
   function panel(into, el, button, group, o) {
     var ghost = Remi.ghost, ids = ghost.offered(), inside = ghost.inside(), busy = false;

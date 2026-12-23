@@ -97,7 +97,7 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 .composer { display: flex; align-items: center; gap: 8px; max-width: 720px; margin: 0 auto; padding: 8px 8px 8px 12px; background: var(--composer-bg); border: 1px solid var(--composer-border); border-radius: 26px; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06); transition: box-shadow var(--dur-base) var(--ease), border-color var(--dur-base); }
 .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), 0 2px 14px rgba(0, 0, 0, 0.08); }
 .composer input { flex: 1; min-width: 0; min-height: 36px; padding: 4px 6px; border: 0; outline: none; background: none; font-size: 16px; }
-.composer input::placeholder { color: var(--ink-faint); }
+.composer input::placeholder, .box::placeholder, .field::placeholder { color: var(--ink-faint); opacity: 1; }
 .send { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); transition: transform 240ms var(--spring), background var(--dur-fast); }
 .send:not(:disabled):hover { background: var(--accent-hover); }
 .pad { display: none; }
