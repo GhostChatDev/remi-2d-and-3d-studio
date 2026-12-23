@@ -12,6 +12,8 @@ class Sheet:
         if s.x + w > N: s.x = 0; s.y += s.row; s.row = 0
         assert s.y + h <= N, name
         s.c.paste(im, (s.x, s.y)); s.a.paste(glow, (s.x, s.y)); s.at[name] = [(s.x + 1) / N, (s.y + 1) / N, (s.x + w - 1) / N, (s.y + h - 1) / N]; s.x += w; s.row = max(s.row, h)
+    def at_place(s, name, im, x, y):
+        w, h = im[0].size; assert x + w <= N and y + h <= N; s.c.paste(im[0], (x, y)); s.a.paste(im[1], (x, y)); s.at[name] = [(x + 1) / N, (y + 1) / N, (x + w - 1) / N, (y + h - 1) / N]
 def fit(text, font, w, h):
     k = h
     while k > 6:
@@ -50,7 +52,18 @@ def main():
     s.put("sea", *sea()); s.put("line7", *board("LINE 7", 256, 96, "f0ece0", "24406a", HEAVY, "24406a")); s.put("halt", *hand(False)); s.put("walk", *hand(True)); s.put("plate_a", *plate("H4K 210")); s.put("plate_b", *plate("LV7 635")); s.put("plate_c", *plate("R20 88M"))
     for i in range(6): s.put(f"poster{i}", *poster(i))
     s.put("taxi", *board("CAB 24", 256, 72, "f4e8c0", "20201c", HEAVY, None, "paint")); s.put("bus", *board("7  HARBOR", 384, 72, "0c0c0c", "ffa020", F + "truetype/dejavu/DejaVuSansMono-Bold.ttf", None, "letters")); s.put("ferry", *board("LINE 7  FERRY", 768, 96, "17364a", "f4ecd8", HEAVY, "f4ecd8", "letters")); s.put("tickets", *board("TICKETS", 384, 72, "8c2c20", "fbeacb", HEAVY, None, "letters"))
+    # what came later stands in the free corner beside the hotel's blade, so that every older place stays where it was
+    s.at_place("soups", chalk("TODAY'S SOUPS", [("Leek and barley", "4"), ("Hot red bean", "5"), ("Clear mushroom", "4"), ("Fish and dill", "6"), ("Pumpkin", "4")], "bread is on us"), 136, 742)
+    s.at_place("times", chalk("LINE 7  FERRY", [("Lantern Pier", "6.10"), ("Old Baths", "6.24"), ("Mill Steps", "6.41"), ("North Quay", "6.58"), ("last boat", "23.40")], "mind the wet planks", "17364a"), 462, 742)
+    for i, a in enumerate((("NET LOFT", "2c4a44", "f0e6c8", HEAVY), ("ROPE & SAIL", "6a2c22", "fbe6c0", SERIF), ("FISH SUPPER", "1c3c5c", "ffe2a0", HEAVY), ("THE BELL ROOMS", "3c3428", "f0d8a0", BOOK), ("MARLOW TEA CO", "5a4a1c", "f8ecd0", SERIF), ("PIANOS TUNED", "28323a", "f0ece0", BOOK))): s.at_place(f"quay{i}", board(a[0], 768, 72, a[1], a[2], a[3], None, "letters"), 790, 742 + i * 76)
     a = np.dstack([np.asarray(s.c), np.asarray(s.a)]); Image.fromarray(a).save("made/signs.png"); json.dump(s.at, open("made/signs.json", "w")); print("signs", s.y + s.row, "of", N)
+def chalk(title, rows, foot, ground="22282a"):       # a board written on with chalk
+    def p(d, g, W, H):
+        f, b = fit(title, HEAVY, W * .84, H * .10); d.text(((W - b[2]) / 2, H * .055), title, font=f, fill=(246, 232, 190)); d.line([(W * .08, H * .185), (W * .92, H * .185)], fill=(214, 206, 180), width=5); f = ImageFont.truetype(THIN, int(H * .062))
+        for i, (a, c) in enumerate(rows): y = H * (.23 + i * .115); d.text((W * .08, y), a, font=f, fill=(236, 236, 226)); b = f.getbbox(c); d.text((W * .92 - b[2], y), c, font=f, fill=(240, 196, 110))
+        f, b = fit(foot, BOOK, W * .8, H * .06); d.text(((W - b[2]) / 2, H * .87), foot, font=f, fill=(206, 214, 206))
+        rng = np.random.default_rng(len(title)); [d.line([(x, y), (x + rng.uniform(20, 90), y + rng.uniform(-6, 6))], fill=(58, 64, 66), width=3) for x, y in zip(rng.random(26) * W * .85, H * (.2 + rng.random(26) * .7))]
+    return plain(312, 468, ground, p)
 def turned(t, w, h, ground, ink):
     def p(d, g, W, H):
         k = H / (len(t) + .6); f = ImageFont.truetype(HEAVY, int(k * .95))

@@ -4,7 +4,7 @@ import json, math, sys, time, numpy as np, bpy
 from PIL import Image
 from mathutils import Vector
 name, when = sys.argv[1], sys.argv[2]; samples = int(sys.argv[3]) if len(sys.argv) > 3 else 48
-data = np.load(f"made/{name}.npz"); meta = json.load(open(f"made/{name}.json")); SIZE = 2048; light = json.load(open("make/light.json"))[when]
+data = np.load(f"made/{name}.npz"); meta = json.load(open(f"made/{name}.json")); SIZE = meta.get("light_size", 2048); light = json.load(open("make/light.json"))[when]
 LAYER = np.array([.22, .22, .06, .10, .34, .85, .90, .28, .08, .10, .10, .07, .22, .16, .95, .3])     # how bright each surface is, in the mean
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((np.maximum(c, 0) + .055) / 1.055) ** 2.4); hexa = lambda h: lin(np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]))
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = samples; cy.use_adaptive_sampling = False; cy.max_bounces = 5; cy.diffuse_bounces = 4; cy.sample_clamp_indirect = 6; cy.use_light_tree = True; sc.render.threads_mode = "FIXED"; sc.render.threads = 4

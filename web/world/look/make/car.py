@@ -284,7 +284,8 @@ def main(kind, name=None, light=False):
                     ids.append(idx[key])
                 I += [ids[0], ids[1], ids[2]] + ([ids[0], ids[2], ids[3]] if len(ids) == 4 else [])
             arr[(level, part)] = dict(P=np.array(P, "f4"), N=np.array(N, "f4"), U=np.array(U, "f4"), V=np.array(V, "f4"), C=np.array(C, "f4"), I=np.array(I, "u4"))
-    arr[("far", "body")] = lighter(arr[("away", "body")], 1300); arr[("far", "glass")] = arr[("away", "glass")]
+    arr[("far", "body")] = lighter(arr[("away", "body")], 1300); far, g = arr[("far", "body")], arr[("away", "glass")]; n = len(g["P"])      # far away the panes are dark paint, that saves a call
+    arr[("far", "body")] = {k: np.concatenate([far[k], v]) for k, v in dict(P=g["P"], N=g["N"], U=np.tile([-1, 1.], (n, 1)).astype("f4"), V=np.tile([.10, 0], (n, 1)).astype("f4"), C=np.tile([.20, .23, .26, 0], (n, 1)).astype("f4"), I=g["I"] + len(far["P"])).items()}
     write_glb(f"made/car_{name or kind}.glb", arr); print(name or kind, {p: len(a["I"]) // 3 for p, a in arr.items()})
 if __name__ == "__main__":
     for q in (sys.argv[1:] or ["sedan", "wagon", "van", "cab"]): main("sedan" if q == "cab" else q, q, q == "cab")

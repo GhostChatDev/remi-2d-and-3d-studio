@@ -13,4 +13,4 @@ for x, y, w, h in spots:
         b = np.where((n > 1e-6)[..., None], s / np.maximum(n, 1e-6)[..., None], b)
     a[y - 1:y + h + 1, x - 1:x + w + 1] = np.pad(b, ((1, 1), (1, 1), (0, 0)), "edge")
 rng = np.random.default_rng(1); c = np.sqrt(np.clip(a / 4, 0, 1)) * 255 + rng.random(a.shape[:2])[..., None] - .5; Image.fromarray(np.clip(c, 0, 255).round().astype("u1")).save(f"made/baked_{when}.png")
-open(f"made/baked_{when}.png.import", "w").write(f'[remap]\nimporter="texture"\ntype="CompressedTexture2D"\n[deps]\nsource_file="res://made/baked_{when}.png"\n[params]\ncompress/mode=0\nmipmaps/generate=false\n') if not __import__("os").path.exists(f"made/baked_{when}.png.import") else None
+open(f"made/baked_{when}.png.import", "w").write(f'[remap]\nimporter="texture"\ntype="CompressedTexture2D"\n[deps]\nsource_file="res://made/baked_{when}.png"\n[params]\ncompress/mode=2\ncompress/high_quality=true\nmipmaps/generate=false\n') if not __import__("os").path.exists(f"made/baked_{when}.png.import") else None

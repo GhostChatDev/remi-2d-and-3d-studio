@@ -28,5 +28,5 @@ void fragment() {
 		}
 	}
 	vec3 n = normalize(out_n + right * tilt + vec3(0.0, tilt * 0.6, 0.0)); NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(right * tilt + vec3(0.0, tilt * 0.6, 0.0), 0.0)).xyz); float f = 0.055 + 0.945 * pow(1.0 - clamp(dot(-look, n), 0.0, 1.0), 5.0); f = min(f * 1.6, 1.0);
-	ALBEDO = vec3(0.0); EMISSION = c * (1.0 - f); ROUGHNESS = 0.05; SPECULAR = 0.75;
+	ALBEDO = vec3(shop ? 0.08 : 0.15); METALLIC = 1.0; EMISSION = c * (1.0 - f); ROUGHNESS = 0.05;      // two panes, one behind the other, mirror about so much
 }

@@ -3,14 +3,14 @@ import math
 from mesh import *
 from facade import sign, signs, R
 GREEN = hexa("2a3a34"); IRON = hexa("2c2e30"); GREY = hexa("8c8e8c")
-def kerb(t, path, inner):
+def kerb(t, path, inner, step=1.4):
     """path: points on the road's edge, the pavement lies to the left. Stones, and a gutter of concrete before them."""
     pts = [np.array(p, float) for p in path]; run = 0; stone = 0
     dirs = [(b - a) / np.linalg.norm(b - a) for a, b in zip(pts, pts[1:])]; nor = [np.array([d[1], -d[0]]) for d in dirs]      # to the left (into the pavement)
     corner = [nor[0]] + [(a + b) / (1 + a @ b) for a, b in zip(nor, nor[1:])] + [nor[-1]]
     prof = [(-.36, .004), (0, .004), (0, .128), (.022, .15), (.17, .15)]
     for i in range(len(pts) - 1):
-        l = np.linalg.norm(pts[i + 1] - pts[i]); m = max(1, round(l / 1.4)); n3 = (nor[i][0], 0, nor[i][1])
+        l = np.linalg.norm(pts[i + 1] - pts[i]); m = max(1, round(l / step)); n3 = (nor[i][0], 0, nor[i][1])
         for k in range(m):
             a = pts[i] + (pts[i + 1] - pts[i]) * k / m; b = pts[i] + (pts[i + 1] - pts[i]) * (k + 1) / m; ca = corner[i] + (corner[i + 1] - corner[i]) * k / m; cb = corner[i] + (corner[i + 1] - corner[i]) * (k + 1) / m; stone += 1; c = mul((.78, .77, .75), R.uniform(.86, 1.04))
             for j in range(len(prof) - 1):
@@ -30,6 +30,26 @@ def pavement(t, x0, x1, z0, z1, corners, r=2.8):
 def arc(mx, mz, r, a0, a1, n=8): return [(mx + r * math.cos(a0 + (a1 - a0) * i / n), mz + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
 def line(t, x0, z0, x1, z1, col="e8e4d8"):
     p = [(x0, .007, z1), (x1, .007, z1), (x1, .007, z0), (x0, .007, z0)]; t.face("paint", p, (*hexa(col), 10.5 / 16), 10)
+def strip(t, x0, x1, z0, z1, fine=1.2):       # pavement far from the crossing, in a few big pieces
+    n = max(1, round((x1 - x0) / 14)); m = max(1, round((z1 - z0) / 14))
+    for i in range(n):
+        for k in range(m):
+            a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n; c, d = z0 + (z1 - z0) * k / m, z0 + (z1 - z0) * (k + 1) / m; ch = t.chart(b - a, d - c, fine); t.face("ground", [(a, .15, d), (b, .15, d), (b, .15, c), (a, .15, c)], (1, 1, 1, 12.5 / 16), 12, light=(ch, [(0, 0), (1, 0), (1, 1), (0, 1)]))
+def hydrant(t, x, z, turn, y=.15):          # our own: barrel, bonnet, three caps with a nut, a flange with bolts
+    f = Frame((x, y, z), turn); c = hexa("8a2a1c"); d = mul(c, .8); L = lambda g, rows, col=c, n=12: t.lathe("wall", g, rows, col, 6, n)
+    L(f, [(0, .17), (.045, .17), (.055, .115), (.10, .105), (.50, .10), (.53, .135), (.565, .135), (.58, .115), (.64, .105), (.70, .075), (.735, .035)]); L(f.sub(0, .735, 0), [(0, .030), (.05, .028), (.052, 0)], d, 5)
+    [t.box("wall", Frame(f(.142 * math.cos(a), .05, .142 * math.sin(a)), turn - a), (0, 0, 0), (.026, .03, .026), d, 6, "fblru") for a in (i * math.tau / 6 for i in range(6))]
+    for q, r in ((0, .062), (math.pi / 2, .048), (-math.pi / 2, .048)):       # the caps look forward and to both sides
+        g = f.sub(0, .40, 0, q)
+        for (z0, r0), (z1, r1), col in (((.08, r), (.135, r), c), ((.135, r * 1.35), (.165, r * 1.35), d), ((.165, r * 1.35), (.185, r * .8), d)): t.tube("wall", g(0, 0, z0), g(0, 0, z1), r0, col, 6, 10, r1)
+        t.tube("wall", g(0, 0, .13), g(0, 0, .1351), r, d, 6, 10, r * 1.35); t.tube("wall", g(0, 0, .185), g(0, 0, .222), .017, d, 6, 5, ends=True); t.tube("wall", g(0, 0, .1849), g(0, 0, .1855), r * .8, d, 6, 10, .001)
+def easel(t, x, z, turn, face, y=.15, k=1.0):          # a board on two pairs of legs that somebody has written on
+    f = Frame((x, y, z), turn); wood = hexa("7a5634"); W, H = .76 * k, 1.14 * k; low, high = .16 * k, 1.36 * k; lean = .20 * k
+    for s in (1, -1):
+        g = f.sub(0, 0, 0, 0 if s > 0 else math.pi); at = lambda u, v, o=0: g(u, low * 0 + v, lean * (1 - v / high) + .015 + o)
+        for e in (-1, 1): u = e * (W / 2 + .025); t.tube("wall", at(u, 0), at(u, high), .028, wood, 8, 4)
+        for v in (low, low + H): t.tube("wall", at(-W / 2, v), at(W / 2, v), .026, wood, 8, 4)
+        a, b, c, d = signs[face]; t.face("sign", [at(-W / 2, low, .004), at(W / 2, low, .004), at(W / 2, low + H, .004), at(-W / 2, low + H, .004)], (1, 1, 1), 5, uv=[(a, d), (c, d), (c, b), (a, b)])
 def lamp_post(t, x, z, turn, h=6.4, arm=1.9, y=.15):
     f = Frame((x, y, z), turn); t.lathe("wall", f, [(0, .21), (.08, .21), (.16, .16), (.62, .13), (.72, .15), (.80, .09)], GREEN, 6, 8); t.tube("wall", f(0, .8, 0), f(0, h, 0), .075, GREEN, 6, 8, .05)
     p = [(0, h - .7, 0), (0, h - .1, .22), (0, h + .22, .8), (0, h + .22, arm)]

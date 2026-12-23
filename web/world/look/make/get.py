@@ -6,8 +6,8 @@ AGENT = "Mozilla/5.0 (compatible; asset-fetch)"; API = "https://api.polyhaven.co
 SURFACES = """church_bricks_02 brick_wall_09 brick_wall_10 brick_wall_11 concrete_wall_008 painted_plaster_wall green_metal_rust
  painted_metal_shutter weathered_planks bark_brown_02 asphalt_04 asphalt_02 concrete_pavement large_sandstone_blocks_01""".split()
 SKIES = "kloofendal_48d_partly_cloudy_puresky belfast_sunset_puresky".split()
-STREET = """fire_hydrant trashbag utility_box_01 utility_box_02 metal_trash_can planter_box_01 
- outdoor_table_chair_set_01 cardboard_box_01 water_manhole_cover standing_chalkboard_01 lifebuoy wooden_crate_02 potted_plant_04""".split()
+STREET = """trashbag utility_box_01 utility_box_02 metal_trash_can planter_box_01 
+ outdoor_table_chair_set_01 cardboard_box_01 water_manhole_cover lifebuoy wooden_crate_02 potted_plant_04""".split()
 ROOMS = """CashRegister_01 hanging_industrial_lamp bar_chair_round_01 metal_stool_01
  round_wooden_table_01 tea_set_01 wooden_bowl_02 brass_pot_01 plastic_crate_02 wicker_basket_01 wicker_basket_02 plastic_monobloc_chair_01
  multi_cleaner_5_litre bleach_bottle Ukulele_01 Television_01 television_02 boombox Camera_01 cassette_player vintage_suitcase mantel_clock_01

@@ -90,7 +90,7 @@ def loft(t, x, z, w, d, h, tone, turn=0, rich=2, board=None):     # an old store
     if rich > 1: s.ribs(0, h, w, d, 4.2, .35, .7)
     if board:
         hi = 7.0; [s.box(e * w * .4, h, h + 3, 1, .3, .3, (.16, .16, .16)) for e in (-1, -.33, .33, 1)]; s.box(0, h + 2.8, h + 2.8 + hi, 1, w * .98, .3, (.12, .12, .13), faces="flru"); a, b, c, e = board; W = w * .92
-        t.face("sign", [s.f(-W / 2, h + 3.1, 1.2), s.f(W / 2, h + 3.1, 1.2), s.f(W / 2, h + 2.5 + hi, 1.2), s.f(-W / 2, h + 2.5 + hi, 1.2)], (1, 1, 1), 5, uv=[(a, e), (c, e), (c, b), (a, b)])
+        t.face("sign", [s.f(-W / 2, h + 3.1, 1.2), s.f(W / 2, h + 3.1, 1.2), s.f(W / 2, h + 2.5 + hi, 1.2), s.f(-W / 2, h + 2.5 + hi, 1.2)], (.62, .60, .58), 5, uv=[(a, e), (c, e), (c, b), (a, b)])
     else: s.tank(w * .2, h, 0, 1.1)
     s.vents(h, w, d, 3)
 def frame(t, x, z, w, d, h, tone, turn=0):    # one that is still being built, with a crane
@@ -112,6 +112,14 @@ def street_end(t, board):
     lantern(t, .5, -232, 15, 15, 72, LIME, .05); glass(t, -25, -215, 17, 17, 64, INK, -.10); stone(t, 29, -222, 19, 18, 66, SAND, .10); loft(t, -9, -190, 14, 14, 27, RED, .05, 2, board); bands(t, 15, -186, 13, 14, 34, LIME, -.06); frame(t, -44, -240, 18, 18, 62, GREY, .08); pointed(t, 47, -236, 18, 18, 58, ROSE, -.05); flats(t, -64, -205, 20, 16, 52, LIME, .1); bands(t, 66, -205, 20, 18, 48, SLATE, -.1)
     # about 500 metres: pale, only boxes with windows
     for a in ((glass, -19, -430, 24, 22, 128, SLATE, .14), (stone, 21, -470, 26, 24, 142, LIME, -.08), (pointed, -52, -480, 26, 24, 118, SAND, .1), (bands, 44, -420, 24, 22, 96, GREY, .12), (glass, 68, -470, 26, 24, 134, INK, -.1), (brick, 3, -500, 22, 22, 74, ROSE, 0), (stone, -80, -440, 26, 24, 108, OLIVE, .06), (flats, -38, -400, 20, 18, 78, GREY, -.05), (brick, 92, -430, 28, 22, 86, RED, .05), (bands, -110, -470, 30, 22, 98, GREY, .1)): a[0](t, *a[1:], rich=1)
+def other_ends(t):
+    """East and west along Harbor St and south of Lantern Av: blocks on, one across the end, and paler ones over it. turn: where the front looks."""
+    E, W, N = -math.pi / 2, math.pi / 2, math.pi
+    for x in (61.5, 79): (brick if x < 70 else loft)(t, x, -20.2, 16, 16, 22 + x * .06, SAND if x < 70 else RED, 0, 2); (loft if x < 70 else brick)(t, x + 3, 14.2, 16, 16, 15.5 if x < 70 else 20, ROSE if x < 70 else SAND, N, 2)
+    for x in (-62.5, -79.5): (loft if x > -70 else brick)(t, x, -20.2, 16.5, 16, 24 if x > -70 else 19, RED if x > -70 else LIME, 0, 2); (brick if x > -70 else flats)(t, x - 4, 14.2, 16.5, 16, 18 if x > -70 else 27, DARK if x > -70 else GREY, N, 2)
+    stone(t, 168, -9, 20, 18, 66, LIME, E + .1, 1); flats(t, 150, 18, 18, 16, 46, GREY, E, 1); glass(t, 250, 12, 22, 20, 104, SLATE, E - .1, 1); bands(t, 142, -30, 18, 16, 40, SAND, E, 1); brick(t, 240, -46, 24, 20, 78, ROSE, E, 1)
+    pointed(t, -172, -2, 20, 20, 62, ROSE, W - .06, 2); bands(t, -150, 20, 18, 16, 42, LIME, W, 1); glass(t, -248, -26, 22, 20, 98, INK, W + .1, 1); flats(t, -146, -27, 18, 16, 38, OLIVE, W, 1); stone(t, -260, 24, 24, 20, 90, SAND, W, 1)
+    stone(t, -6, 138, 22, 18, 62, SAND, N + .05, 2); flats(t, 20, 116, 16, 15, 38, GREY, N, 1); brick(t, -30, 112, 18, 16, 34, DARK, N, 1); glass(t, 28, 205, 22, 20, 96, SLATE, N - .1, 1); bands(t, -34, 200, 20, 18, 74, LIME, N, 1)
 def shore(t, board):
     """The same towers across the water, for the pier: x to the right, the bank lies at z = -190. A gap is left where the sun goes down."""
     for i in range(16): x = -190 + i * 25 + R.uniform(-4, 4); (brick if i % 3 else loft)(t, x, -206 - R.uniform(0, 8), R.uniform(17, 24), 16, R.uniform(9, 22), R.choice([RED, ROSE, DARK, SAND, GREY]), 0, 1)

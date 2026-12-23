@@ -28,7 +28,7 @@ def front(t, f, w, floors, wall, trim, col, tcol, near=True, frame="e6dfcf", g=S
         cell(a, y + SILL, w / 2, y + SILL + OH)
         for x in xs:
             y0 = y + SILL; y1 = y0 + OH; x0 = x - OW / 2; x1 = x + OW / 2; d = -.22
-            for p in ([(x0, y0, d), (x0, y0, 0), (x0, y1, 0), (x0, y1, d)][::-1], [(x1, y0, 0), (x1, y0, d), (x1, y1, d), (x1, y1, 0)][::-1], [(x0, y1, d), (x1, y1, d), (x1, y1, 0), (x0, y1, 0)][::-1]): t.face("wall", [f(*q) for q in p], mul(col, .92), wall)
+            for p in ([(x0, y0, d), (x0, y0, 0), (x0, y1, 0), (x0, y1, d)][::-1], [(x1, y0, 0), (x1, y0, d), (x1, y1, d), (x1, y1, 0)][::-1], [(x0, y1, d), (x1, y1, d), (x1, y1, 0), (x0, y1, 0)]): t.face("wall", [f(*q) for q in p], mul(col, .92), wall)
             seed = R.random(); glass(t, f, x0, y0, x1, y1, d, 0, ROOM_W, seed, 0.0 if near else 1.0, (x - ROOM_W / 2, y + .02))
             if near: sash(t, f, x, y0, d, mul(hexa(frame), R.uniform(.86, 1)))
             t.box("wall", f, (x, y0 - .07, .04), (OW + .3, .14, .30), tcol, trim, "fudlr", .02 if near else 0)
@@ -47,6 +47,10 @@ def cornice(t, f, w, H, trim, col, near):
     for i in range(L):
         (y0, z0), (y1, z1) = prof[i:i + 2]; q = [(0, i / L), (1, i / L), (1, (i + 1) / L), (0, (i + 1) / L)]
         t.face("wall", [f(-w / 2 - z0, H + y0, z0), f(w / 2 + z0, H + y0, z0), f(w / 2 + z1, H + y1, z1), f(-w / 2 - z1, H + y1, z1)], col, trim, light=(c, q))
+    for s in (-1, 1):       # both ends are shut
+        for (y0, z0), (y1, z1) in zip(prof, prof[1:]):
+            p = [f(s * (w / 2 + z0), H + y0, z0), f(s * (w / 2), H + y0, -.01), f(s * (w / 2), H + y1, -.01), f(s * (w / 2 + z1), H + y1, z1)]
+            if z0 + z1 > .02: t.face("wall", p if s > 0 else p[::-1], mul(col, .9), trim, uv2=None, light=(c, [(.5, .5)] * 4), uv=[(0, 0), (.1, 0), (.1, .1), (0, .1)])
     if near:
         n = int(w / .74)
         for i in range(n):
@@ -96,6 +100,7 @@ def shop(t, f, w, name, paint, rooms, near=True, awn=None, order="", lamps=True,
         elif kind == "r":
             t.face("wall", [f(a, 0, -.06), f(b, 0, -.06), f(b, H, -.06), f(a, H, -.06)], hexa("b4b2ac"), 7); t.box("wall", f, (mid, H - .16, .02), (bw, .32, .26), hexa("8c8a84"), 6, "fd")
         else: t.face("wall", [f(a, 0, 0), f(b, 0, 0), f(b, H, 0), f(a, H, 0)], paint, 6)
+    t.box("wall", f, (0, 3.235, .0), (w, .11, .26), dark, 6, "fdb")       # the lintel: no gap over the panes
     # the board with the name
     t.box("wall", f, (0, 3.70, .08), (w, .84, .30), dark, 6, "fudlr", .02 if near else 0); sign(t, f, name, 0, 3.70, .238, w - .24, .72); t.box("wall", f, (0, 4.16, .16), (w + .06, .10, .46), paint, 6, "fudlr", .02 if near else 0); t.box("wall", f, (0, 3.30, .12), (w + .02, .06, .38), paint, 6, "fud")
     if lamps and near:

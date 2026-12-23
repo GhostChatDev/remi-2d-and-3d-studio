@@ -4,6 +4,7 @@ from mesh import *
 from facade import *
 import facade as F, things as T, tree as TR, towers as TW
 P2 = math.pi / 2
+SHADE = ("right_row", "right_far", "left_far", "behind", "ends", "quay")
 def house(t, x0, x1, z0, z1, floors, wall, col, stone, look, sides):
     """sides: {"s": front to the cross street, "e"/"w": front to the main street}: a dict for shop() each, or None for a bare wall."""
     H = SHOP + FLOOR * floors; f = {"s": Frame(((x0 + x1) / 2, .15, z1), 0), "e": Frame((x1, .15, (z0 + z1) / 2), P2), "w": Frame((x0, .15, (z0 + z1) / 2), -P2), "n": Frame(((x0 + x1) / 2, .15, z0), math.pi)}; W = {"s": x1 - x0, "n": x1 - x0, "e": z1 - z0, "w": z1 - z0}
@@ -14,8 +15,12 @@ def house(t, x0, x1, z0, z1, floors, wall, col, stone, look, sides):
             t.face("wall", [f[k](-W[k] / 2, 0, 0), f[k](W[k] / 2, 0, 0), f[k](W[k] / 2, H + 1.3, 0), f[k](-W[k] / 2, H + 1.3, 0)], mul(col, .9), wall); continue
         s = dict(s); near = s.get("near", True); front(t, f[k], W[k], floors, wall, WALL["stone"], col, stone, near, look.get("frame", "e6dfcf"), style=look.get("style", 0)); shop(t, f[k], W[k], **s)
     t.face("wall", [(x0, H, z1), (x1, H, z1), (x1, H, z0), (x0, H, z0)], (.35, .34, .33), 5)
+    if t.chunk in SHADE:       # a plain box throws the shadow of this house, its fine parts need not be drawn a second time
+        w = t.chunk; t.chunk = "shade"; a, b, c, d, h = x0 + .1, x1 - .1, z0 + .1, z1 - .1, H + 1.2
+        for p in ([(a, 0, d), (b, 0, d), (b, h, d), (a, h, d)], [(b, 0, c), (a, 0, c), (a, h, c), (b, h, c)], [(a, 0, c), (a, 0, d), (a, h, d), (a, h, c)], [(b, 0, d), (b, 0, c), (b, h, c), (b, h, d)], [(a, h, d), (b, h, d), (b, h, c), (a, h, c)]): t.face("shade", p, (1, 1, 1), 5, uv=[(0, 0)] * 4, uv2=[(0, 0)] * 4)
+        t.chunk = w
 def ground(t):
-    xs = [-90, -40, -22, -7.0, -6.2, -4.4, -.2, 4.0, 5.7, 6.5, 22, 40, 90]; zs = [-130, -90, -64, -44, -26, -9, -8.2, -3, 2.2, 3, 14, 40, 60]
+    xs = [-300, -90, -40, -22, -7.0, -6.2, -4.4, -.2, 4.0, 5.7, 6.5, 22, 40, 90, 300]; zs = [-300, -130, -90, -64, -44, -26, -9, -8.2, -3, 2.2, 3, 14, 40, 60, 300]
     big = t.chart(44, 70, 9); st = lambda x, z: ((x + 22) / 44, (26 - z) / 70 if False else (14 - z) / 58)
     for a, b in zip(xs, xs[1:]):
         for c, d in zip(zs, zs[1:]):
@@ -24,6 +29,8 @@ def ground(t):
             t.face("ground", p, None, 10, uv=[(q[0] / 4, q[2] / 4) for q in p], light=(big, [st(q[0], q[2]) for q in p]) if inside else None, grade=[(1, damp(q[0], q[2]), 1, 10.5 / 16) for q in p])
     for x0, x1, z0, z1, k in ((-90, -7, -90, -9, (1, 1)), (6.5, 90, -90, -9, (-1, 1)), (-90, -7, 3, 60, (1, -1)), (6.5, 90, 3, 60, (-1, -1))):
         a, b = (max(x0, -36), x1) if x0 < 0 else (x0, min(x1, 36)); c, d = max(z0, -64), min(z1, 24); T.pavement(t, a, b, c, d, [k])
+    for a in ((-96, -36, -13, -9), (36, 96, -13, -9), (-96, -36, 3, 7), (36, 96, 3, 7), (-11, -7, 24, 60), (6.5, 10.4, 24, 60)): T.strip(t, *a)
+    for a, b in (((-36, -9), (-96, -9)), ((96, -9), (36, -9)), ((-96, 3), (-36, 3)), ((36, 3), (96, 3)), ((-7, 24), (-7, 60)), ((6.5, 60), (6.5, 24))): T.kerb(t, [a, b], 0, 6.0)
     r = 2.8; pi = math.pi
     T.kerb(t, [(-7, -64), (-7, -9 - r)] + T.arc(-7 - r, -9 - r, r, 0, pi / 2)[1:] + [(-36, -9)], 0); T.kerb(t, [(36, -9), (6.5 + r, -9)] + T.arc(6.5 + r, -9 - r, r, pi / 2, pi)[1:] + [(6.5, -64)], 0)
     T.kerb(t, [(-36, 3), (-7 - r, 3)] + T.arc(-7 - r, 3 + r, r, -pi / 2, 0)[1:] + [(-7, 24)], 0); T.kerb(t, [(6.5, 24), (6.5, 3 + r)] + T.arc(6.5 + r, 3 + r, r, -pi, -pi / 2)[1:] + [(36, 3)], 0)
@@ -50,7 +57,7 @@ def main():
     t.chunk = "ground"; ground(t)
     stone = (.86, .83, .77); red = (.98, .90, .86); W = {"near": True}
     t.chunk = "right_corner"
-    house(t, 9.6, 23.4, -25, -12.2, 3, 0, red, stone, dict(style=1, frame="e2dccb"), {"s": dict(name="noodles", paint=hexa("1c4450"), rooms=[0, 1], order="wdww", awn=("2c6a78", "e6dcc2", [(-5.05, 3.0), (1.75, 6.4)]), tubes=[("noodle_tube", -5.05, 2.0, 1.5, .38), ("open", -1.2, 2.72, .6, .3)]),
+    house(t, 9.6, 23.4, -25, -12.2, 3, 0, red, stone, dict(style=1, frame="e2dccb"), {"s": dict(name="noodles", paint=hexa("1c4450"), rooms=[0, 1], order="wdww", awn=("2c6a78", "e6dcc2", [(-5.05, 3.0), (1.75, 6.4)]), tubes=[("late", -5.05, 2.0, 1.5, .38), ("open", -1.2, 2.72, .6, .3)]),
                                                                      "w": dict(name="wash", paint=hexa("b8b2a2"), rooms=[2, 2], order="wdw", lamps=False, awn=("96362a", "e8e0cc", [(0, 11.2)]))})
     f = Frame((16.5, .15, -12.2)); stairs(t, f.sub(3.9, 0, 0), 3); sign_hang(t, Frame((9.6, .15, -14.0), -P2), "eat", 5.0, 1.5, .94)
     t.chunk = "right_row"
@@ -69,7 +76,6 @@ def main():
     t.chunk = "behind"; t.fine = 3
     house(t, 9.6, 24, 6.2, 22, 0, 3, (1, .95, .88), stone, dict(style=0), {"w": dict(name="books", paint=hexa("24324e"), rooms=[5, 4], order="wdww", near=False), "n": dict(name="bakery", paint=hexa("6a3a20"), rooms=[4, 4], order="wdww", near=False)})
     house(t, 24, 40, 6.2, 22, 3, 4, (.9, .88, .84), stone, dict(style=0), {"n": dict(name="savings", paint=hexa("3a4254"), rooms=[6, 6], order="wdww", near=False)}); house(t, -26, -10.1, 6.2, 22, 2, 0, (1, .9, .84), stone, dict(style=0), {"e": dict(name="radio", paint=hexa("6a5420"), rooms=[7, 3], order="wdww", near=False), "n": dict(name="wash", paint=hexa("8a3a30"), rooms=[2, 2], order="wdww", near=False)})
-    t.face("wall", [(24, 0, 60), (-26, 0, 60), (-26, 24, 60), (24, 24, 60)], (.7, .66, .6), 3)
     t.fine = 7; t.chunk = "right_corner"; quoins(t, 9.6, -12.2, -1, .15 + SHOP, SHOP + 3 * FLOOR, stone); t.chunk = "left_corner"; quoins(t, -10.1, -12.2, 1, .15 + SHOP, SHOP + 4 * FLOOR, stone)
     t.chunk = "roofs"      # what stands on the roofs
     f = Frame((15.2, 15.6, -15.5), .12)
@@ -89,22 +95,28 @@ def main():
         x = -8.6 + i * 2.6; T.wire(t, (x, 9.85, -12.3), (x, 9.85, -31.9), .5); T.wire(t, (x, 9.85, -31.9), (x, 9.85, -53.9), .5); T.wire(t, (x, 9.85, -12.3), (x - .3, 10.2, 24), .9) if abs(i) > .3 else None
     T.wire(t, (-8.6, 8.9, -12.3), (9.6, 12.4, -13), .9, .02); T.wire(t, (-8.6, 8.9, -31.9), (9.6, 11, -28), .8, .02); T.wire(t, (-8.6, 8.8, -12.3), (-14, 9.2, -12.2), .3)
     for x, z, h in ((11.6, -10.0, 6.0), (20.4, -10.0, 6.6), (7.5, -28.5, 6.2), (7.5, -43, 6.4), (-8.0, -26.5, 6.4), (-8.0, -42, 6.8), (-19.5, -10.0, 6.4), (-8.0, -57, 6.6)): pit(t, x, z, h)
+    T.hydrant(t, -10.0, -9.75, .4); T.hydrant(t, 7.35, -30.2, -1.2); T.easel(t, 13.6, -10.9, .15, "soups")
     newsbox(t, 8.75, -10.0, "8a2c22"); newsbox(t, 9.35, -10.0, "2a4e70"); newsbox(t, 9.95, -10.0, "96782c")
     for x, z, a in ((7.05, -15.5, P2), (7.05, -19.5, P2), (7.05, -25.5, P2), (7.05, -31.5, P2), (-7.55, -15.8, -P2), (-7.55, -22, -P2), (-7.55, -29, -P2), (-13, -9.55, 0), (16.6, -9.55, 0), (23, -9.55, 0)): meter(t, x, z, a)
     f = Frame((-10.9, .15, -9.9)); t.tube("wall", f(0, 0, 0), f(0, 2.6, 0), .025, T.GREY, 6, 6); sign(t, f, "no_park", 0, 2.3, .03, .36, .6); t.box("wall", f, (0, 2.3, 0), (.36, .6, .02), T.GREY, 6, "b")
     f = Frame((-10.1, .15, -13.5), P2)
     for i, x in enumerate((-24.2, -24.95)): pass
     t.chunk = "rail"; t.fine = 3; T.rail(t, -65.0, (-30, -19, -7.8, 7.3, 19, 30))
-    t.chunk = "far"; TW.street_end(t, signs["sea"])
+    t.chunk = "far"; TW.street_end(t, signs["sea"]); ends(t, stone)
     t.chunk = "trees"; t.fine = 5; [TR.tree(t, x, y, z, h * 1.05, 20 + i) for i, (x, y, z, h) in enumerate(t.meta["trees"])]
+    t.chunk = "things_ends"; t.fine = 4; n = len(t.meta["trees"]); [T.lamp_post(t, x, z, a) for x, z, a in ((7.15, 6.7, -P2), (-7.65, 6.2, P2), (7.15, 21, -P2), (-7.65, 26, P2), (7.15, 38, -P2), (-7.65, 44, P2), (7.15, 54, -P2), (41, -9.65, 0), (-43, -9.65, 0), (55, 3.65, math.pi), (-57, 3.65, math.pi), (70, -9.65, 0), (-73, -9.65, 0), (29, 3.65, math.pi), (-29, 3.65, math.pi))]
+    [pit(t, x, z, h) for x, z, h in ((7.5, 13.5, 6.0), (-8.0, 17.5, 6.4), (7.5, 30, 6.6), (-8.0, 35, 6.2), (47, -10, 6.4), (-35, -10, 6.2), (36, 4.6, 6.2), (-37, 4.6, 6.6))]
+    t.chunk = "trees_ends"; t.fine = 3; [TR.tree(t, x, y, z, h * 1.05, 40 + i) for i, (x, y, z, h) in enumerate(t.meta["trees"][n:])]
     q = 2 * P2; t.meta["cars"] = [[3.0, 0, -14.6, 0, "sedan", "1f3f74", 1], [-3.4, 0, -4.0, P2 + .03, "sedan", "1b1d20", 1], [5.35, 0, -20.4, 0, "wagon", "8c8a82", 0], [5.35, 0, -26.6, 0, "sedan", "6e1c18", 0], [5.35, 0, -38.6, 0, "van", "dcd8cc", 0], [5.35, 0, -45, 0, "sedan", "3c4a5c", 0],
         [-5.85, 0, -17.6, q, "sedan", "b8a47c", 0], [-5.85, 0, -24.0, q, "van", "2f5a50", 0], [-5.85, 0, -30.4, q, "sedan", "a8aaa8", 0], [-5.85, 0, -43, q, "wagon", "34463c", 0], [-2.6, 0, -37, q, "cab", "d9a528", 1], [2.0, 0, -50, 0, "sedan", "8a8c90", 1],
-        [17.2, 0, -7.85, P2, "cab", "d9a528", 0], [23.8, 0, -7.85, P2, "wagon", "4a1c1c", 0], [-15.6, 0, -7.85, P2, "wagon", "6c7a80", 0], [-22, 0, -7.85, P2, "sedan", "7c2a22", 0]]
-    props(t); t.meta["car_light"] = [t.probe((c[0], 1.75, c[2])) for c in t.meta["cars"]]; t.meta["people_light"] = [t.probe(p) for p in PEOPLE]; t.meta["people"] = [[p[0], .15 if p[1] > 1.95 else 0, p[2], a] for p, a in zip(PEOPLE, (0, .2, 1.3, -1.9, 1.6, .6, .1, 0))]; save(t, "street", 2048)
-PEOPLE = [(1.4, 1.9, 4.0), (8.6, 2.0, -11.2), (12.4, 2.0, -10.6), (13.3, 2.0, -10.2), (-1.6, 1.9, -7.2), (-8.6, 2.0, -11.0), (8.4, 2.0, -20), (-9.0, 2.0, -19)]
+        [17.2, 0, -7.85, P2, "cab", "d9a528", 0], [23.8, 0, -7.85, P2, "wagon", "4a1c1c", 0], [-15.6, 0, -7.85, P2, "wagon", "6c7a80", 0], [-22, 0, -7.85, P2, "sedan", "7c2a22", 0],
+        [45.5, 0, -7.85, P2, "van", "c8c0ac", 0], [-38, 0, 1.85, -P2, "wagon", "3a4a5a", 0], [-5.85, 0, 25, q, "sedan", "5a5c58", 0], [5.35, 0, 33, 0, "wagon", "7a3a24", 0], [2.6, 0, 27, 0, "sedan", "2a4a44", 1], [-30, 0, -4.6, -P2, "cab", "d9a528", 1]]
+    props(t); t.meta["car_light"] = [t.probe((c[0], 1.75, c[2])) for c in t.meta["cars"]]; t.meta["people_light"] = [t.probe((p[0], p[1] + 1.95, p[2])) for p in PEOPLE]; t.meta["people"] = [list(p) for p in PEOPLE]; save(t, "street", 2048)
+# who stands where: x, height over the ground, z, turn, who, what, at which part of the step
+PEOPLE = [(1.4, 0, 4.0, 0, "hero", "walk", .12), (8.75, .15, -13.2, math.pi - .1, "nadia", "walk", .30), (12.95, .15, -9.95, math.pi / 2 + .15, "lia", "talk", .25), (12.15, .15, -9.85, -math.pi / 2 + .1, "teo", "listen", .10), (3.9, 0, -6.9, math.pi / 2, "mira", "walk", .62), (-9.4, .15, -10.9, 2.5, "bruno", "idle", .30), (8.5, .15, -20.5, .1, "haru", "walk", .85), (-8.55, .15, -14.55, math.pi + .05, "emil", "walk", .45)]
 def props(t):
     a = np.load("made/props.npz"); g = lambda n: {k: a[f"{n}|{k}"] for k in "PNUI"}; t.chunk = "props"; put = lambda n, x, z, turn=0, y=.15, k=1.0, col=(1, 1, 1): t.shape("prop", g(n), Frame((x, y, z), turn), col, k)
-    put("hydrant", -10.0, -9.75, .4); put("hydrant", 7.35, -30.2, -1.2); put("box_b", -11.9, -11.6, 0, k=1.1); put("box_a", 9.25, -16.4, -P2); put("can", 7.4, -17.0, .3); put("can", 14.9, -9.9, 1.2); put("carton", -9.6, -17.2, .5); put("carton", -9.5, -17.9, 1.4, k=.8); put("crate", 9.1, -23.2, .1); put("board", 13.6, -10.9, .15)
+    put("box_b", -11.9, -11.6, 0, k=1.1); put("box_a", 9.25, -16.4, -P2); put("can", 7.4, -17.0, .3); put("can", 14.9, -9.9, 1.2); put("carton", -9.6, -17.2, .5); put("carton", -9.5, -17.9, 1.4, k=.8); put("crate", 9.1, -23.2, .1)
     for x, z, r in ((-9.4, -16.4, .4), (-9.0, -16.0, 2.0), (-9.6, -15.7, 3.1), (7.3, -21.0, 1.0), (7.6, -21.6, 2.6), (7.2, -21.9, .2), (19.0, -10.2, 1.7), (18.5, -10.1, .2)): put("bag", x, z, r, k=1.3)
     for x in (11.9, 15.0, 18.4): put("planter", x, -11.75, 0); [put("plant", x + e, -11.75, e * 9, .52, 1.6) for e in (-.25, .05, .28)]
     for x, z, r in ((16.2, -10.9, 0), (18.9, -11.0, .5)): put("table", x, z, r); put("chair", x - .62, z + .05, P2 + r); put("chair", x + .62, z - .08, -P2 + r * .5)
@@ -116,10 +128,26 @@ def sign_hang(t, f, name, y, w, h):     # a board that stands out from the wall,
     for s in (-1, 1): g = f.sub(s * .082, 0, w / 2 + .18, s * P2); sign(t, g, name, 0, y, 0, w, h)
     for e in (-1, 1): t.tube("wall", f(0, y + e * h * .42, 0), f(0, y + e * h * .42, .2), .03, T.IRON, 6, 4)
     t.meta.setdefault("hangs", []).append([*f(0, y, w / 2 + .18), f.turn, w, h, name])
+def ends(t, stone):
+    """The other three ways out of the crossing: house rows, a house across the end of each, towers over it. From no place on the crossing may one see where the world stops."""
+    t.chunk = "ends"; t.fine = 1.2; S = lambda name, paint, rooms, order="wdww", **k: dict(name=name, paint=hexa(paint), rooms=rooms, order=order, near=False, lamps=False, **k)
+    # Lantern Av to the south: two houses on each side, one across
+    house(t, 9.6, 24, 22, 40, 2, 1, (.98, .92, .82), stone, dict(style=0), {"w": S("bakery", "7a4a20", [4, 4]), "n": None}); house(t, 9.6, 24, 40, 60, 3, 0, (1, .88, .8), stone, dict(style=1), {"w": S("tools", "28463c", [5, 7], "wwdww"), "n": None})
+    house(t, -26, -10.1, 22, 41, 3, 3, (1, .95, .88), stone, dict(style=1), {"e": S("hotel", "2c3c2a", [6, 6]), "n": None}); house(t, -26, -10.1, 41, 60, 2, 2, (1.05, .98, .92), stone, dict(style=2), {"e": S("pawn", "46304e", [3, 3], "wwdww")})
+    house(t, -26, 24, 66, 80, 4, 0, (1, .9, .82), stone, dict(style=1), {"n": S("savings", "3a4254", [6, 1, 5, 6], "wwdwwwwdww", awn=("3c5a3a", "e6dcc2", [(-9, 9), (9, 9)]))}); T.strip(t, -26, 24, 62, 66)
+    # Harbor St, one more house on each side
+    house(t, 38, 53, -27, -12.2, 4, 0, (1, .86, .76), stone, dict(style=2), {"s": S("bakery", "6a3a20", [4, 0])}); house(t, 40, 56, 6.2, 22, 2, 1, (.96, .92, .84), stone, dict(style=0), {"n": S("radio", "6a5420", [7, 3])})
+    house(t, -54, -40, -27, -12.2, 3, 4, (.96, .92, .84), stone, dict(style=1), {"s": S("books", "24324e", [5, 5])}); house(t, -42, -26, 6.2, 22, 3, 3, (1, .95, .88), stone, dict(style=1), {"n": S("diner", "6a2420", [1, 0])}); house(t, -58, -42, 6.2, 22, 2, 0, (1, .88, .8), stone, dict(style=0), {"n": S("tools", "28463c", [7, 5])})
+    house(t, 100, 114, -23, 17, 5, 4, (1.05, 1.0, .92), stone, dict(style=1, frame="3a3a36"), {"w": S("savings", "3a4254", [6, 4, 5, 6], "wwdwwwwdww", awn=("8a3a2c", "e6dcc2", [(-9, 8), (9, 8)]))}); T.strip(t, 96, 100, -23, 17)
+    house(t, -114, -100, -23, 17, 4, 1, (1, .94, .84), stone, dict(style=0), {"e": S("books", "24324e", [5, 7, 1, 5], "wwdwwwwdww", awn=("2c5a50", "e6dcc2", [(-9, 8), (9, 8)]))}); T.strip(t, -100, -96, -23, 17)
+    # a tea merchant's old board on the bare wall over the bakery
+    f = Frame((23.94, 0, 14.1), -P2); t.box("wall", f, (0, 10.9, .0), (12.8, 1.6, .12), hexa("2c2620"), 8, "fud"); sign(t, f, "quay4", 0, 10.9, .07, 12.2, 1.144)
+    t.chunk = "far"; TW.other_ends(t)
 def quoins(t, x, z, s, y0, y1, col):
     n = int((y1 - y0) / .56)
     for i in range(n): a, b = (.62, .40) if i % 2 else (.40, .62); t.box("wall", Frame((x - s * (a / 2 - .05), y0 + (i + .5) * .56, z - b / 2 + .05)), (0, 0, 0), (a, .53, b), mul(col, R.uniform(.9, 1)), 4, "flr", .02)
 def save(t, name, size):
+    t.meta["light_size"] = size
     print("used rows", t.pack(size), "of", size, "charts", len(t.charts)); a = t.arrays(); write_glb(f"made/{name}.glb", {k: v for k, v in a.items() if k[1] != "probe"})
     for k in ("car_light", "people_light"): t.meta[k] = [[t.spots[i][0] + t.spots[i][2] // 2, t.spots[i][1] + t.spots[i][3] // 2] for i in t.meta.get(k, [])]
     json.dump(t.meta, open(f"made/{name}.json", "w"))

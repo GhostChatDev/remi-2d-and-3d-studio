@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // The last hand on the picture: a filmic curve, warm light and cool shade, a little sharpness, soft corners, fine steps of colour.
-uniform float sharp = 0.30;
+uniform float sharp = 0.12;
 void fragment() {
 	vec2 p = TEXTURE_PIXEL_SIZE; vec3 c = texture(TEXTURE, UV).rgb;
 	vec3 r = (texture(TEXTURE, UV + vec2(p.x, 0)).rgb + texture(TEXTURE, UV - vec2(p.x, 0)).rgb + texture(TEXTURE, UV + vec2(0, p.y)).rgb + texture(TEXTURE, UV - vec2(0, p.y)).rgb) * 0.25;
