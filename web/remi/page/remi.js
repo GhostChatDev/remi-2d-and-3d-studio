@@ -35,7 +35,7 @@
     bubble.classList.toggle('must', !!(how.must || (how.acts && how.acts.length)));
     if (!calm()) { bubble.classList.remove('new'); void bubble.offsetWidth; bubble.classList.add('new'); }
     if (how.pose) pose(how.pose, how.pose === 'think' ? 2600 : 1700);
-    busy = Date.now() + (how.acts ? 9000 : 3500);
+    busy = Date.now() + (acts.firstChild ? 20000 : 3500);
   }
   /** Something he remarks while one plays: only when he has nothing more important to say. */
   function remark(text, how) { if (Date.now() > busy) say(text, how); }

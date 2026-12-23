@@ -71,14 +71,23 @@
     return out;
   }
 
-  /** The text of a file or of the clipboard. Throws in Remi's words when it is none of his. */
-  function read(text) {
+  /** Which parts could not be taken as they were. What is left out is no fault. */
+  function mended(v, whole) {
+    return ['name', 'hero', 'world', 'room', 'feel', 'sound'].filter(function (k) {
+      if (!has(v, k)) return false;
+      return is(whole[k]) ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);
+    });
+  }
+  /** The text of a file or of the clipboard. Throws in Remi's words when it is none of his. The names of the parts he had to mend go into `torn`. */
+  function read(text, torn) {
     var v;
     if (String(text).length > 200000) throw new Error('That text is far too long for one of my games.');
     try { v = JSON.parse(String(text).replace(/^\uFEFF/, '').replace(/^[\s\S]*?```(?:json)?\s*(\{[\s\S]*?\})\s*```[\s\S]*$/, '$1')); } catch (e) { throw new Error("I can't read that text. It has to be a file that Keep has saved."); }
     if (!is(v) || !has(v, 'remi')) throw new Error("That is a text, but none of my games.");
     if (typeof v.remi === 'number' && v.remi > all.version) throw new Error('A newer Remi Studio made that game. This one is too old for it.');
-    return clean(v);
+    var game = clean(v);
+    if (torn) mended(v, game).forEach(function (k) { torn.push(k); });
+    return game;
   }
 
   /** Parts laid over choices, then cleaned: the only way in for tools, word rules and, one day, answers from a server. */

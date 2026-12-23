@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone]        needs playwright with chromium */
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd]        needs playwright with chromium */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
 const [PAGE, SHOTS, ONLY] = process.argv.slice(2).map((a, i) => (i < 2 ? path.resolve(a) : a));
@@ -98,13 +98,66 @@ async function badDay(browser, url) {
   await ready(page); await page.evaluate(() => Remi.app.wish('make it night')); await wait(600); check((await now(page)).world.time === 'night' && /may not keep/.test(await page.locator('#games').textContent()) && !errors.length, 'a host that forbids storage: it works, and says so ' + errors); await page.context().close();
 }
 
+/** Hands that do what one does not expect: keys while playing in a window of another shape, leaving at once, two tabs, a held key, words while foes come. */
+async function oddDesk(browser, url) {
+  console.log('\n--- odd hands on a desk'); const errors = [], size = { width: 1100, height: 900 };
+  let page = await open(browser, { viewport: size }, errors, url, () => { delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen; });      // as in a frame of another page
+  check(await page.locator('#play').isDisabled(), 'Play waits until there is a game'); await ready(page); await wait(400); check(await page.locator('#play').isEnabled(), 'then it can be pressed');
+  const mode = () => page.evaluate(() => Remi.app.game().mode), says = () => page.locator('#says').textContent(), names = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('remi.games'))).map((g) => g.game.name));
+  const active = () => page.evaluate(() => { const a = document.activeElement; return a === document.body ? 'canvas' : a.id || a.textContent.trim(); });
+
+  await page.locator('#play').click(); await wait(300); await page.keyboard.press('ArrowRight'); await wait(300); const png = await page.screenshot({ path: path.join(SHOTS, 'odd-play.png') });
+  const edge = await page.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); let most = 0; for (const y of [4, 60, 120, 780, 840, 895]) for (let x = 0; x < 1000; x += 5) most = Math.max(most, ...g.getImageData(x, y, 1, 1).data.slice(0, 3)); return most; }, png.toString('base64'));
+  check(edge < 40, 'playing: nothing of the studio beside the game, also after a key ' + edge);
+  await page.keyboard.press('Escape'); await wait(500); check(!await page.evaluate(() => document.body.classList.contains('playing')) && await mode() === 'play', 'Esc brings back the studio, and the game does not stay in its pause menu: ' + await mode());
+
+  await page.locator('#canvas').focus(); await page.keyboard.press('Tab'); await wait(100); check(await active() !== 'canvas', 'Tab leads out of the game: ' + await active());
+  await page.locator('#canvas').focus(); await page.keyboard.press('Shift+Tab'); await wait(100); check(await active() !== 'canvas', 'and Shift Tab too: ' + await active());
+  await page.locator('#canvas').focus(); await page.keyboard.down('ArrowRight'); await wait(150); await page.locator('#wish').focus(); await wait(250); const x = await page.evaluate(() => Remi.app.game().x); await wait(500); check(Math.abs(await page.evaluate(() => Remi.app.game().x) - x) < 3, 'a key that is held while one goes elsewhere does not keep him running'); await page.keyboard.up('ArrowRight');
+
+  await page.evaluate(() => { Remi.app.wish('make it evening'); RemiPage.heard(JSON.stringify({ e: 'now', mode: 'lost' })); }); check(/sun goes down/.test(await says()), 'the answer to a wish is not talked over by the game: ' + await says()); await page.evaluate(() => Remi.game.send({ do: 'play' }));
+  await page.evaluate(() => { let r = Remi.app.now().room; const y = r.findIndex((l) => l.includes('P')), at = r[y].indexOf('P'); Remi.app.set({ room: Remi.room.put(r, at, y - 1, '#').room }); });
+  await page.waitForFunction(() => Remi.app.way().done, null, { timeout: 60000 }); check(!/no ground/.test(await says()) && /stand/.test(await says()), 'a block on the hero: he says what is true: ' + await says()); await page.locator('#undo').click();
+
+  await page.evaluate(() => { Remi.app.set({ name: 'Keep Me Please' }); document.getElementById('new').click(); }); await wait(700); check((await names()).includes('Keep Me Please'), 'a change right before New game is kept');
+  await page.evaluate(() => { Remi.app.set({ name: 'Just Before' }); location.reload(); }); await wait(300); await ready(page); check((await now(page)).name === 'Just Before', 'and right before the page is closed: ' + (await now(page)).name);
+  for (let i = 0; i < 15; i++) await page.evaluate((n) => { document.getElementById('new').click(); Remi.app.set({ name: 'Many ' + n }); }, i); await wait(700); const all = await names(); check(all.includes('Keep Me Please') && Array.from({ length: 15 }, (_, i) => 'Many ' + i).every((n) => all.includes(n)), 'fifteen more games push none out: ' + all.length);
+  const other = await page.context().newPage(); await other.goto(url); await ready(other); await other.evaluate(() => { document.getElementById('new').click(); Remi.app.set({ name: 'Second Tab' }); }); await wait(700);
+  await page.bringToFront(); await page.evaluate(() => Remi.app.set({ name: 'First Tab' })); await page.waitForFunction(() => /First Tab/.test(localStorage.getItem('remi.games')), null, { timeout: 15000 }).catch(() => {}); await wait(1500); const both = await names(); check(both.includes('Second Tab') && both.includes('First Tab'), 'two tabs do not wipe out each other: ' + both.slice(-3)); await other.close();
+
+  await page.evaluate(() => Remi.tools.open('keep')); await page.locator('.box').fill(JSON.stringify({ remi: 1, name: 'Torn Room', room: ['###'], world: { mood: 'ember', time: 'never' } })); await page.getByRole('button', { name: 'Open the text' }).click(); await wait(200); check(/Torn Room/.test(await says()) && /room/.test(await says()) && /world/.test(await says()), 'a torn game opens, and he says what he had to mend: ' + await says());
+  await page.locator('.box').fill(JSON.stringify({ remi: 1, name: 'Whole', hero: { look: 'tin' } })); await page.getByRole('button', { name: 'Open the text' }).click(); await wait(200); check(await says() === '"Whole" is open.', 'one that only leaves things out needs no mending: ' + await says());
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
+async function oddPhone(browser, url) {
+  console.log('\n--- odd hands on a phone'); const errors = [], page = await open(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url, () => { delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen; }); await ready(page); await wait(600);
+  const cdp = await page.context().newCDPSession(page), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.map(([x, y], id) => ({ x, y, id })) }), box = (s) => page.locator(s).boundingBox(), mid = (b) => [b.x + b.width / 2, b.y + b.height / 2];
+  const down = () => page.evaluate(() => [...document.querySelectorAll('.thumb.down')].map((b) => b.getAttribute('aria-label')).join());
+  const [f, bubble, head] = [await box('#frame'), await box('#bubble'), await box('.pageHeader')], tabs = await box('.tabs'); check(bubble.y + bubble.height <= f.y - 4 && bubble.y >= head.y + head.height, 'his bubble covers neither the game nor the header'); check(tabs.y >= f.y + f.height + 6, 'the ring of the game is whole at the bottom too: ' + (tabs.y - f.y - f.height));
+  await page.evaluate(() => { let r = Remi.app.now().room; for (let y = 1; y < 23; y++) r = Remi.room.put(r, 12, y, '#').room; Remi.app.set({ room: r }); }); await page.waitForFunction(() => Remi.app.way().done, null, { timeout: 60000 }); await wait(400); await page.screenshot({ path: path.join(SHOTS, 'odd-phone-wall.png') });
+  for (const [width, height] of [[390, 844], [360, 640], [320, 568], [667, 375], [844, 390]]) {
+    await page.setViewportSize({ width, height }); await wait(500); const [f2, b2, h2] = [await box('#frame'), await box('#bubble'), await box('.pageHeader')]; if (width !== 390) await page.screenshot({ path: path.join(SHOTS, `odd-phone-${width}.png`) });
+    check(b2.y + b2.height <= f2.y - 4 && b2.y >= h2.y + h2.height, `nor with buttons in it, ${width} x ${height}: ` + [h2.y + h2.height, b2.y, b2.y + b2.height, f2.y].map(Math.round));
+  }
+  await page.setViewportSize({ width: 390, height: 844 }); await page.locator('#undo').click(); await wait(400);
+
+  await page.touchscreen.tap(...mid(await box('#frame'))); await wait(700); check(await page.evaluate(() => document.body.classList.contains('playing')), 'a tap on the picture plays it');
+  const l = mid(await box('.thumb[aria-label=Left]')), r = mid(await box('.thumb[aria-label=Right]')), x = () => page.evaluate(() => Remi.app.game().x);
+  await touch('touchStart', l); await wait(200); check(await down() === 'Left', 'the thumb on Left'); for (let i = 1; i <= 6; i++) { await touch('touchMove', [l[0] + (r[0] - l[0]) * i / 6, l[1]]); await wait(20); }
+  check(await down() === 'Right', 'slides to Right without lifting: ' + await down()); const from = await x(); await wait(500); check(await x() > from + 20, 'and he turns round'); await touch('touchEnd'); await wait(100); check(await down() === '', 'lifted: nothing stays pressed');
+  const j = mid(await box('.thumb[aria-label=Jump]')); await touch('touchStart', r, j); await wait(100); check(await down() === 'Right,Jump', 'two thumbs at once: ' + await down()); await touch('touchEnd'); await wait(200);
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true }); await new Promise((r) => server.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({ channel: process.env.CHROME ? undefined : 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }).catch(() => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }));
   try {
     let made = null;
-    if (ONLY !== 'phone') made = await person(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
-    if (ONLY !== 'desk') await person(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (!ONLY || ONLY === 'desk') made = await person(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
+    if (!ONLY || ONLY === 'phone') await person(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (!ONLY || ONLY === 'odd') { await oddDesk(browser, url); await oddPhone(browser, url); }
     if (made) { await outOfTheZip(browser, made.zipFile, made.n); await badDay(browser, url); }
   } catch (e) { check(false, String(e.stack || e).slice(0, 900)); }
   await browser.close(); server.close(); console.log(red ? `RED: ${red}` : 'GREEN'); process.exit(red ? 1 : 0);

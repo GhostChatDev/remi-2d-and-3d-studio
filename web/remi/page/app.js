@@ -2,26 +2,30 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi, all = Remi.all, C = Remi.choices, by = function (id) { return document.getElementById(id); }, html = document.documentElement;
-  var now = C.first(), past = [], next = [], id = '', merged = '', mergedAt = 0, way = { done: false }, wayTimer = 0, wayRun = 0, drawing = false, sign = '#', wishes = [], games = {}, prefs = {}, paper, sent = 0, sendTimer = 0, was = { mode: '' }, stroke = null, returnTo = null, ready = false;
+  var now = C.first(), past = [], next = [], id = '', merged = '', mergedAt = 0, way = { done: false }, wayTimer = 0, wayRun = 0, drawing = false, sign = '#', wishes = [], games = {}, keepTimer = 0, prefs = {}, paper, sent = 0, sendTimer = 0, was = { mode: '' }, stroke = null, returnTo = null, ready = false;
 
   // --- kept in this browser, if it may be ------------------------------------------------------------------------------------------------
   var store = { can: true, get: function (k) { try { return JSON.parse(localStorage.getItem('remi.' + k)); } catch (e) { store.can = false; return null; } }, set: function (k, v) { try { localStorage.setItem('remi.' + k, JSON.stringify(v)); return true; } catch (e) { store.can = false; return false; } } };
   function keepHere() {
-    games[id] = { at: Date.now(), game: now };
+    var there = store.get('games') || {};                                  // another tab may have written here since
+    Object.keys(there).forEach(function (k) { var t = there[k]; if (k !== id && t && t.game && !(games[k] && games[k].at >= t.at)) games[k] = { at: t.at, game: C.clean(t.game) }; });
+    clearTimeout(keepTimer); keepTimer = 0; games[id] = { at: Date.now(), game: now };
     var ids = Object.keys(games).sort(function (a, b) { return games[b].at - games[a].at; });
-    ids.slice(12).forEach(function (k) { delete games[k]; });
+    ids.slice(99).forEach(function (k) { delete games[k]; });
     store.set('games', games); store.set('now', id); listGames();
   }
+  /** Before another game comes, and before the page goes. */
+  function keepNow() { if (keepTimer) keepHere(); }
   function listGames() {
     var box = by('games'), ids = Object.keys(games).sort(function (a, b) { return games[b].at - games[a].at; });
     box.textContent = '';
     if (!store.can) { box.append(Remi.tools.el('p', { class: 'empty', text: 'This page may not keep anything here. Use Keep to save a file.' })); return; }
     ids.forEach(function (k) {
       var g = games[k].game, a = all.worlds[g.world.mood][g.world.time].air;
-      box.append(Remi.tools.el('button', { type: 'button', class: 'navItem', 'aria-current': k === id, html: '<i style="background:linear-gradient(' + a[6] + ',' + a[3] + ')"></i>', onclick: function () { if (k !== id) { id = k; load(g, 'Here is "' + g.name + '" again.'); } menu(false); } }, [Remi.tools.el('span', { text: g.name })]));
+      box.append(Remi.tools.el('button', { type: 'button', class: 'navItem', 'aria-current': k === id, html: '<i style="background:linear-gradient(' + a[6] + ',' + a[3] + ')"></i>', onclick: function () { if (k !== id) load(games[k].game, 'Here is "' + games[k].game.name + '" again.', k); menu(false); } }, [Remi.tools.el('span', { text: g.name })]));
     });
   }
-  function load(game, words) { past = []; next = []; now = C.clean(game); wishes = []; after({ whole: true }); if (words) say(words, { pose: 'cheer' }); }
+  function load(game, words, as) { keepNow(); id = as || 'g' + Date.now().toString(36); past = []; next = []; now = C.clean(game); wishes = []; after({ whole: true }); if (words) say(words, { pose: 'cheer' }); }
 
   // --- changing ---------------------------------------------------------------------------------------------------------------------------
   /** The only way to change anything. key: changes with the same key within a second are one step for Undo (a slider, a name being written). */
@@ -40,7 +44,7 @@
   function after(what) {
     var old = what.old;
     if (!old || JSON.stringify(old.room) !== JSON.stringify(now.room) || JSON.stringify(old.feel) !== JSON.stringify(now.feel)) find();
-    send(); show(); clearTimeout(after.t); after.t = setTimeout(keepHere, 400);
+    send(); show(); clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400);
   }
   /** Not more than ten times a second: a slider sends faster than anybody sees. */
   function send() {
@@ -67,7 +71,7 @@
       if (!search.done) { wayTimer = setTimeout(slice, 0); return; }
       search.next(); way = { done: true, way: search.way, seen: search.seen, start: search.start };
       now.way = search.way || []; keepHere(); Remi.tools.map();
-      if (before !== false && !way.way) say(way.start ? 'Wait. Like this nobody can reach the light.' : 'There is no ground under the start.', { must: true, pose: 'oops', acts: [['Undo', function () { step(past, next, 'Taken back. The light can be reached.'); }], ['Draw', function () { open('room'); }]] });
+      if (before !== false && !way.way) say(way.start ? 'Wait. Like this nobody can reach the light.' : "He can't stand at the start. Give him ground and room.", { must: true, pose: 'oops', acts: [['Undo', function () { step(past, next, 'Taken back. The light can be reached.'); }], ['Draw', function () { open('room'); }]] });
       else if (before === false && way.way) say('Good. Now the light can be reached.', { pose: 'cheer' });
     }, 260);
   }
@@ -85,7 +89,7 @@
     if (typeof w.coins === 'number' && was.coins !== undefined && w.coins > was.coins && w.coins === was.all) frog.say('Every single coin!', { pose: 'cheer' });
     if (w.mode && w.mode !== was.mode) {
       if (w.mode === 'won') frog.say('You are there! ' + w.time + ' seconds.' + (was.all && (w.coins === undefined ? was.coins : w.coins) < was.all ? ' Some coins are still waiting.' : ''), { pose: 'cheer' });
-      if (w.mode === 'lost') frog.say('Down. It happens to the best. Jump to try again.', { pose: 'oops' });
+      if (w.mode === 'lost') frog.remark('Down. It happens to the best. Jump to try again.', { pose: 'oops' });
     }
     Object.keys(w).forEach(function (k) { was[k] = w[k]; });
     if (w.cx !== undefined || w.cy !== undefined) { if (paper && drawing) paper.show(null, { x: was.cx, y: was.cy }); if (drawing) Remi.tools.map(); }
@@ -116,6 +120,7 @@
       if (want) try { Promise.resolve(want.call(html)).then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) { /* the window is large enough too */ }
     } else {
       document.body.classList.remove('playing');
+      if (was.mode === 'pause') Remi.game.send({ do: 'play' });            // nobody finds the pause menu from out here
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
       by('canvas').focus({ preventScroll: true });
     }
@@ -137,15 +142,21 @@
   function great() { var f = {}; Object.keys(all.feel).forEach(function (k) { f[k] = 50; }); say(set({ feel: f }) ? 'The feel of the great ones. Those are the numbers we tested.' : 'It already has the feel of the great ones.', { pose: 'cheer' }); }
   function copyOrder() { var t = Remi.share.order(now, wishes); (way.done ? Remi.share.copy(t) : settled().then(function () { t = Remi.share.order(now, wishes); return Remi.share.copy(t); })).then(function (ok) { if (ok) say('Copied. Give it to Ghost Code, or to any coding agent that has the studio.', { pose: 'cheer' }); else { open('keep'); showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }
   function showWay() { if (!way.way) { say(way.done ? "I can't find one myself." : 'One moment, I am still looking.', { pose: 'think' }); return; } draw(false); Remi.game.send({ do: 'way', way: way.way }); say('Watch me. This is one way, there may be better ones.'); }
-  function fresh() { var n = Remi.tools.NAMES; id = 'g' + Date.now().toString(36); load({ remi: 1, name: n[Math.floor(Math.random() * n.length)] }, 'A fresh game. What shall it be called?'); open('name'); menu(false); }
+  function fresh() { var n = Remi.tools.NAMES; load({ remi: 1, name: n[Math.floor(Math.random() * n.length)] }, 'A fresh game. What shall it be called?'); open('name'); menu(false); }
+
+  /** A game that comes in as text. What of it was broken he tells, for it does not look as it did. */
+  function openText(text) {
+    var torn = [], g;
+    try { g = C.read(text, torn); } catch (e) { say(e.message, { pose: 'oops' }); return false; }
+    load(g, '"' + g.name + '" is open.' + (torn.length ? ' Not all of it was whole. I mended the ' + torn.join(', the ').replace(/, ([^,]*)$/, ' and $1') + '.' : '')); return true;
+  }
 
   // --- the panel "Keep" ---------------------------------------------------------------------------------------------------------------------
   var showText = function () {};
   function keepPanel(into, el, button) {
     var box = el('textarea', { class: 'box', spellcheck: 'false', 'aria-label': 'Text of a game', placeholder: 'Put the text of a game here, then press Open the text.' }), pick = el('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: '' });
-    var take = function (text) { try { var g = C.read(text); id = 'g' + Date.now().toString(36); load(g, '"' + g.name + '" is open.'); box.value = ''; } catch (e) { say(e.message, { pose: 'oops' }); } };
     showText = function (t) { box.value = t; box.focus(); box.select(); };
-    pick.addEventListener('change', function () { var f = pick.files[0]; if (!f) return; if (f.size > 200000) { say('That file is far too big for one of my games.', { pose: 'oops' }); return; } f.text().then(take); pick.value = ''; });
+    pick.addEventListener('change', function () { var f = pick.files[0]; if (!f) return; if (f.size > 200000) { say('That file is far too big for one of my games.', { pose: 'oops' }); return; } f.text().then(openText); pick.value = ''; });
     var zip = button('quiet wide', 'page', 'My game as a page', function () {
       zip.disabled = true; say('Let me pack that for a moment.', { pose: 'think' });
       settled().then(function () { return Remi.share.zip(now, function (w) { say(w, { pose: 'think' }); }); }).then(function (bytes) { zip.disabled = false; Remi.lastZip = bytes; Remi.share.down(Remi.share.slug(now.name) + '.zip', new Blob([bytes], { type: 'application/zip' })); say('Your game is packed: ' + Math.round(bytes.length / 1e6) + ' MB. Unpack it and open index.html.', { pose: 'cheer' }); })
@@ -156,7 +167,7 @@
       button('quiet wide', 'copy', 'Copy the text', function () { var t = Remi.share.text(now); Remi.share.copy(t).then(function (ok) { if (ok) say('Copied. Paste it anywhere to keep it.', { pose: 'cheer' }); else { showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }),
       zip, el('p', { class: 'hint', text: 'A zip with your whole game. It runs in any browser, also without the internet. If no download starts here, open Remi Studio in a tab of its own.' }),
       button('quiet wide', 'agent', 'Give it to an agent', copyOrder), el('p', { class: 'hint', text: 'Copies a ready order for Ghost Code with everything you chose, and the wishes I could not do.' })]),
-    el('h3', { text: 'Open a game' }), el('div', { class: 'stack' }, [button('quiet wide', 'open', 'Open a file', function () { pick.click(); }), pick, box, button('quiet wide', 'file', 'Open the text', function () { take(box.value); })]));
+    el('h3', { text: 'Open a game' }), el('div', { class: 'stack' }, [button('quiet wide', 'open', 'Open a file', function () { pick.click(); }), pick, box, button('quiet wide', 'file', 'Open the text', function () { if (openText(box.value)) box.value = ''; })]));
   }
   function credits() {
     var el = Remi.tools.el; open('keep');
@@ -211,7 +222,7 @@
       var n = Math.round(p * 100); by('bar').setAttribute('aria-valuenow', n); by('bar').firstChild.style.width = n + '%';
       by('loadSays').textContent = p < 1 ? 'Remi is unpacking his workshop: ' + n + ' %' : 'All here. He lights the lamps.'; Remi.frog.look(by('bar'));
     } }).then(function () {
-      ready = true; document.body.classList.remove('loading'); Remi.game.fit(by('canvas')); look(); send(); Remi.game.send({ do: 'play' });
+      ready = true; by('play').disabled = false; document.body.classList.remove('loading'); Remi.game.fit(by('canvas')); look(); send(); Remi.game.send({ do: 'play' });
       if (matchMedia('(pointer: fine)').matches) by('canvas').focus({ preventScroll: true });
       if (Remi.tools.which() === 'name') { Remi.tools.open('hero'); Remi.tools.update(); }
       say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.' : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });
@@ -239,17 +250,25 @@
     by('theme').addEventListener('click', function () { pref('dark', html.dataset.theme !== 'dark'); }); by('calm').addEventListener('click', function () { pref('calm', !prefs.calm); });
     by('bubbles').addEventListener('click', function () { pref('quiet', !prefs.quiet); if (!prefs.quiet) say('Here I am again.', { pose: 'wave' }); });
     by('credits').addEventListener('click', function () { credits(); menu(false); }); by('again').addEventListener('click', start);
-    by('canvas').addEventListener('pointerdown', function () { by('canvas').focus({ preventScroll: true }); });
+    var touched = null;
+    by('canvas').addEventListener('pointerdown', function (e) { by('canvas').focus({ preventScroll: true }); touched = e.pointerType === 'touch' ? [e.clientX, e.clientY] : null; });
+    by('canvas').addEventListener('pointerup', function (e) { if (touched && !document.body.classList.contains('playing') && Math.hypot(e.clientX - touched[0], e.clientY - touched[1]) < 12) play(true); touched = null; });
     document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && document.body.classList.contains('playing')) play(false); });
     addEventListener('pointerdown', function (e) { document.body.classList.toggle('touch', e.pointerType === 'touch'); }, true);
     if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
     addEventListener('keydown', function (e) {
       var writing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range';
       if ((e.ctrlKey || e.metaKey) && !writing && /^[zy]$/i.test(e.key)) { e.preventDefault(); (e.key.toLowerCase() === 'y' || e.shiftKey ? ACT.redo : ACT.undo)(); }
-      if (e.key === 'Escape') { if (document.body.classList.contains('menuOpen')) { menu(false); by('menu').focus(); } else if (document.body.classList.contains('playing') && !document.fullscreenElement) play(false); }
+      var playing = document.body.classList.contains('playing');
+      if (e.key === 'Tab' && (playing || e.target === by('canvas'))) {      // the game would swallow it, and nobody could get out without a mouse
+        e.stopPropagation();
+        if (playing) { e.preventDefault(); by(e.target === by('canvas') ? 'leave' : 'canvas').focus(); }
+      }
+      if (e.key === 'Escape') { if (document.body.classList.contains('menuOpen')) { menu(false); by('menu').focus(); } else if (playing && !document.fullscreenElement) { e.stopPropagation(); play(false); } }
     }, true);
     addEventListener('dragover', function (e) { e.preventDefault(); });
-    addEventListener('drop', function (e) { e.preventDefault(); var f = e.dataTransfer.files[0]; if (f && f.size < 200000) f.text().then(function (t) { try { var g = C.read(t); id = 'g' + Date.now().toString(36); load(g, '"' + g.name + '" is open.'); } catch (x) { say(x.message, { pose: 'oops' }); } }); });
+    addEventListener('drop', function (e) { e.preventDefault(); var f = e.dataTransfer.files[0]; if (f && f.size < 200000) f.text().then(openText); });
+    addEventListener('pagehide', keepNow); document.addEventListener('visibilitychange', function () { if (document.hidden) keepNow(); });
     addEventListener('error', function (e) { if (ready && e.message) console.warn('Remi heard: ' + e.message); });
     start();
   }
