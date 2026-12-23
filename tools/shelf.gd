@@ -2,7 +2,8 @@ extends RefCounted
 ## The shelf of checked outside art and add-ons (shelf/shelf.json), for tools/studio.gd:
 ##   godot --headless -s tools/studio.gd -- shelf [words]                lists the items with all these words in name, kind or text; one name shows how to use it
 ##   godot --headless -s tools/studio.gd -- add <item> [game folder]     copies an item and what it needs into art/shelf/ of the game, with its licence and its credit line
-##                                                                       an add-on goes into addons/ and gets its lines in project.godot (tools/addon.gd)
+##                                                                       an add-on goes into addons/ and gets its lines in project.godot (tools/addon.gd);
+##                                                                       one that is "fetched" comes over the net first and must be the very same that was tried (tools/fetch.gd)
 ## The licences ask for one thing: that their text goes out with the game. `add` writes all of them into THIRD-PARTY.txt and sees that every export takes it along.
 ## Both also work inside a game made by the studio.
 
@@ -56,7 +57,7 @@ func _list(words: Array) -> int:
 	if found.is_empty():
 		return _no("nothing on the shelf has the words: %s. `shelf` alone lists everything" % " ".join(words))
 	for item: Dictionary in found:
-		print("%-18s %-8s %8s  %s" % [item.name, item.kind, "%d kB" % item.size_kb if item.kind != "listed" else "", item.says])
+		print("%-18s %-8s %8s  %s" % [item.name, item.kind, "%d kB" % item.size_kb if item.has("size_kb") else "", item.says])
 	print("\nshelf <name> shows how to use one, add <name> [game folder] puts it into a game")
 	return 0
 
@@ -65,6 +66,14 @@ func _show(item: Dictionary) -> void:
 	print("%s (%s)\n  %s\n  For: %s\n  Licence: %s, https://github.com/%s at %s" % [item.name, item.kind, item.says, item.when, item.licence, item.from, item.get("tag", item.commit)])
 	if item.kind == "listed":
 		print("  Commit: %s\n  It is not carried here. %s" % [item.commit, item.note])
+		return
+	if item.kind == "fetched":
+		print("  Not carried here: `add` fetches %d kB and keeps it only when it is the very same that we tried in Godot 4.7.2\n  In a web game: %s\n  Credit: %s\n  Lives in: res://addons/%s" % [item.size_kb, "yes" if item.web else "no", "; ".join(item.credit.map(func(line: Array) -> String: return line[0])), item.folder])
+		if item.plugin != "":
+			print("  In the Godot editor: %s, Project Settings, Plugins" % ("switched on" if item.plugin_on else "off, switch it on in"))
+		for trap: String in item.mind:
+			print("  Mind: " + trap)
+		print("  Use:\n    " + "\n    ".join(item.use))
 		return
 	if item.kind == "addon":
 		print("  Not for: %s\n  Beside our kits: %s\n  See it: %s\n  Credit: %s\n  Lives in: res://addons/%s (%d files, %d kB)" % [item.not, item.ours, studio.path_join("shelf").path_join(item.look), "; ".join(item.credit.map(func(line: Array) -> String: return line[0])), item.folder, item.count, item.size_kb])
@@ -92,7 +101,7 @@ func _add(name: String, game: String) -> int:
 		return _no("%s is only named here, not carried: https://github.com/%s, %s. %s" % [item.name, item.from, item.tag, item.note])
 	if not FileAccess.file_exists(game.path_join("project.godot")):
 		return _no("%s is no Godot project. Say which game: add %s ../my-game" % [game, item.name])
-	if item.kind == "addon":
+	if item.kind in ["addon", "fetched"]:
 		return _add_addon(item, game)
 	if DirAccess.dir_exists_absolute(game.path_join("art/shelf").path_join(item.name)):
 		return _no("%s is there already: art/shelf/%s. To get it fresh, delete that folder first" % [item.name, item.name])
@@ -112,7 +121,15 @@ func _add(name: String, game: String) -> int:
 
 
 func _add_addon(item: Dictionary, game: String) -> int:
-	var addon: RefCounted = load(studio.path_join("tools/addon.gd")).new(studio.path_join("shelf/addons").path_join(item.name), game, item)
+	var from := studio.path_join("shelf/addons").path_join(item.name)
+	if item.kind == "fetched":
+		var fetch: RefCounted = load(studio.path_join("tools/fetch.gd")).new(item)
+		if DirAccess.dir_exists_absolute(game.path_join("addons").path_join(item.folder)):
+			return _no("%s is there already: addons/%s. To get it fresh, delete that folder first" % [item.name, item.folder])
+		if not fetch.get_it():
+			return _no(fetch.why)
+		from = fetch.folder
+	var addon: RefCounted = load(studio.path_join("tools/addon.gd")).new(from, game, item)
 	if addon.why_not() != "":
 		return _no(addon.why_not())
 	addon.put()
