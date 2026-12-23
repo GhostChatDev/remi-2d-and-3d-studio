@@ -384,6 +384,7 @@
     by('canvas').addEventListener('pointerdown', function (e) { by('canvas').focus({ preventScroll: true }); touched = e.pointerType === 'touch' ? [e.clientX, e.clientY] : null; if (touched && document.body.classList.contains('playing')) Remi.game.send({ do: 'tap' }); });
     by('canvas').addEventListener('pointerup', function (e) { if (touched && !document.body.classList.contains('playing') && Math.hypot(e.clientX - touched[0], e.clientY - touched[1]) < 12) play(true); touched = null; });
     document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && document.body.classList.contains('playing')) play(false); });
+    addEventListener('resize', function () { var e = document.activeElement; if (innerHeight <= 470 && e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && e.type !== 'range' && e.closest('.panel')) e.scrollIntoView({ block: 'center' }); });      // a phone's keyboard opened
     addEventListener('keydown', function (e) {
       var writing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range';
       if ((e.ctrlKey || e.metaKey) && !writing && /^[zy]$/i.test(e.key)) { e.preventDefault(); (e.key.toLowerCase() === 'y' || e.shiftKey ? ACT.redo : ACT.undo)(); }

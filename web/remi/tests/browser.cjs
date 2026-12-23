@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|kinds|kinds-desk|kinds-phone|inside]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|kinds|kinds-desk|kinds-phone|inside|keyboard]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
@@ -366,6 +366,20 @@ async function kinds(browser, name, how, url) {
   await wait(400); await tell('make it an endless runner'); check((await now(page)).kind === 'endless-run', 'a wish makes it too'); check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
+/** A phone's keyboard takes half of the picture: the box one types in stays whole, on top, and nothing hangs over the side. */
+async function keyboard(browser, url, width, height, left) {
+  console.log(`\n--- keyboard, ${width} x ${left} of ${height}`); const errors = [], page = await open(browser, { viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url); page.setDefaultTimeout(12000); await ready(page); await wait(500);
+  const type = async (what, box) => {
+    await box.scrollIntoViewIfNeeded(); await box.tap(); await page.setViewportSize({ width, height: left }); await wait(400);
+    const s = await box.evaluate((e) => { const q = e.getBoundingClientRect(), on = (y) => { const t = document.elementFromPoint(q.x + q.width / 2, y); return t === e; }; return { whole: q.top >= 0 && q.bottom <= innerHeight + 0.5 && on(q.top + 4) && on(q.bottom - 4), typing: document.activeElement === e, side: document.documentElement.scrollWidth <= innerWidth, at: [Math.round(q.top), Math.round(q.bottom)] }; });
+    const g = await page.locator('#frame').boundingBox(); await page.screenshot({ path: path.join(SHOTS, `keyboard-${width}-${what}.png`) });
+    check(s.whole && s.typing && s.side && g.width > 100, `${what}: the box is seen whole while one types ${JSON.stringify(s)}`); await page.setViewportSize({ width, height }); await wait(300);
+  };
+  await type('wish', page.locator('#wish'));
+  for (const [id, box] of [['name', '.panel input:not([type=range]):not([type=file])'], ['build', '#asks'], ['keep', '.panel textarea']]) { await page.locator(`.tabs [data-tool=${id}]`).click(); await wait(400); await type(id, page.locator(box).first()); }
+  await page.locator('.tabs [data-tool=hero]').click(); await wait(300); check((await page.locator('#frame').boundingBox()).width > width - 60, 'the keyboard is gone, the game is big again'); check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true }); await new Promise((r) => server.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({ channel: process.env.CHROME ? undefined : 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }).catch(() => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }));
@@ -387,6 +401,7 @@ async function kinds(browser, name, how, url) {
     if (!ONLY || /^kinds(-desk)?$/.test(ONLY)) await kinds(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^kinds(-phone)?$/.test(ONLY)) await kinds(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
+    if (!ONLY || ONLY === 'keyboard') { await keyboard(browser, url, 412, 874, 422); await keyboard(browser, url, 360, 640, 330); }
   } catch (e) { check(false, String(e.stack || e).slice(0, 900)); }
   await browser.close(); server.close(); console.log(red ? `RED: ${red}` : 'GREEN'); process.exit(red ? 1 : 0);
 })();

@@ -17,13 +17,13 @@
 4. More 2D kinds: Guard the light, Run and shoot, One against hundreds, Sky shooter, Lamp puzzle.
 
 ## Asked of Ghost Chat
-1. Review and merge the branch above. It is behind `main`, so bring `main` in first.
+1. Review the branch above. The Remi side brings `main` in and tests it; faults go to the Remi side. The owner merges.
 2. Set `NEXT_PUBLIC_REMI_URL` once the owner has put Remi on its address (planned: `remi.ghostchat.tech`).
 3. The owner's switch for Slash, where money is involved, stays the owner's.
 
 ## Asked of Ghost Code
 1. In a game repository that has `tools/godot/`, let the game agents run `node tools/godot/cli.mjs list` first and read the game's `AGENTS.md`. Nothing has to be copied into the prompts: the list and `help <tool>` always fit the version in the repository.
-2. Use the games image (it already has Godot and Blender) for these repositories. Our Blender tool will take the Blender that is there and only fetch one when it is missing.
+2. Nothing to build for the games computer: a repository with a `project.godot` already gets the image with Godot and Blender, and every game of Remi has one. Our Blender tool takes the Blender that is there and only fetches one when it is missing.
 3. A small line on tools in the agents' rules comes from us as a separate change; please don't write a second one.
 
 ## Asked of Ghost Media
