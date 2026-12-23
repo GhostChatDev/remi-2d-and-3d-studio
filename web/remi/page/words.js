@@ -34,6 +34,7 @@
       if (is(/\bjump/)) return { says: touch ? 'Tap Jump, and hold it to jump higher. At a wall tap it again and he climbs.' : 'Z or the space bar, and hold it to jump higher. At a wall press it again and he climbs.', offers: [PLAY] };
       if (is(/\bdash/)) return { says: touch ? 'Tap Dash. It also works in the air.' : 'Press C. It also works in the air.', offers: [PLAY] };
       if (is(/\b(hit|attack|fight|kill|strike|cut|beat|punch)/)) return { says: touch ? 'Tap Hit. Tap it three times for three blows.' : 'Press X. Press it three times for three blows.', offers: [PLAY] };
+      if (is(/\b(restart|start (it )?(again|over|anew)|begin again|from the start|play again|try again)\b/)) return { says: touch ? 'Tap the round arrow beside the cross.' : 'While you play, click the round arrow beside the cross.', offers: [PLAY] };
       if (is(/\b(pause|quit|leave|stop playing)\b/)) return { says: touch ? 'Tap the cross in the corner.' : 'Press Escape, or the cross in the corner.' };
       if (is(/\b(play|control\w*|move|walk|run|start|begin|keys?|buttons?)\b/) && is(/\b(how|what|which|where)\b/)) return { says: touch ? 'Tap Play. Left thumb walks, right thumb has Jump, Hit and Dash.' : 'Walk with the arrows, jump with Z or space, hit with X, dash with C.', offers: [PLAY] };
     }

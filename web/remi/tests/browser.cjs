@@ -134,9 +134,13 @@ async function person(browser, name, how, url) {
 
   if (phone) await page.touchscreen.tap(...Object.values(await page.locator('#play').boundingBox().then((q) => ({ x: q.x + q.width / 2, y: q.y + q.height / 2 })))); else await page.locator('#play').click();
   await wait(900); await shot('c-play'); const x = await page.evaluate(() => Remi.app.game().x);
+  if (phone) {
+    await page.locator('#anew').tap(); await page.waitForFunction(() => document.querySelector('.thumb.want'), null, { timeout: 8000 }).catch(() => {}); check(await page.locator('.thumb.want').count() > 0, 'THUMBS: the button that is wanted glows: ' + await page.locator('.thumb.want').evaluateAll((e) => e.map((b) => b.dataset.act))); await shot('c-glow');
+    const apart = await page.evaluate(() => { const r = (e) => e.getBoundingClientRect(), b = r(document.getElementById('bubble')), f = r(document.getElementById('frame')), m = r(document.getElementById('mascot')); const hits = (q) => !(b.right <= q.left || b.left >= q.right || b.bottom <= q.top || b.top >= q.bottom); return { below: m.top >= f.bottom - 14 && getComputedStyle(document.getElementById('host')).visibility === 'visible', free: ![...document.querySelectorAll('.thumb')].some((t) => hits(r(t))) }; }); check(apart.below && apart.free, 'held upright he stands below the picture and covers no button ' + JSON.stringify(apart));
+  }
   if (phone) { const t = await page.locator('.thumb[aria-label=Right]').boundingBox(), cdp = await page.context().newCDPSession(page), p = [{ x: t.x + 20, y: t.y + 20 }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: p }); await wait(700); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
   else { await page.keyboard.down('ArrowRight'); await wait(700); await page.keyboard.up('ArrowRight'); }
-  await wait(200); check(await page.evaluate(() => Remi.app.game().x) > x + 20, 'PLAY: he walks'); await page.locator('#leave').click(); await wait(500); check(!await page.evaluate(() => document.body.classList.contains('playing')), 'and back to the studio');
+  await wait(200); check(await page.evaluate(() => Remi.app.game().x) > x + 20, 'PLAY: he walks'); { const far = await page.evaluate(() => Remi.app.game().x); await page.locator('#anew').click(); await wait(300); check(await page.evaluate(() => Remi.app.game().x) < far - 20, 'AGAIN: from the start'); } await page.locator('#leave').click(); await wait(500); check(!await page.evaluate(() => document.body.classList.contains('playing')), 'and back to the studio');
   if (!phone) { await page.locator('#theme').click(); await wait(500); await shot('d-dark'); await page.locator('#theme').click(); }
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
   return { zipFile, n };
@@ -152,7 +156,11 @@ async function outOfTheZip(browser, zipFile, n) {
   const said = await page.evaluate(() => window.said), mine = JSON.parse(fs.readFileSync(path.join(top, 'remi.json')));
   check(said.some((w) => w.mode === 'play') && said.filter((w) => w.x).length > 3, 'the game out of the zip is played, straight from the disk'); check(mine.name === n.name && await page.title() === n.name, 'with the name it was given');
   await page.waitForFunction(() => said.some((w) => w.e === 'painted'), null, { timeout: 60000 }).then(() => check(!!mine.moves.run, 'and with his own way to run'), () => check(false, 'and with his own way to run'));
-  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+  await page.context().close();
+  const hand = await open(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, errors, 'file://' + encodeURI(path.join(top, 'index.html')));
+  await hand.waitForFunction(() => document.getElementById('wait').hidden, null, { timeout: 120000 }); await hand.evaluate(() => { const h = RemiPage.heard; window.mode = 'title'; RemiPage.heard = (l) => { const w = JSON.parse(l); if (w.mode) window.mode = w.mode; h(l); }; }); await wait(1200); await hand.screenshot({ path: path.join(SHOTS, 'zip-phone.png') });
+  const c = await hand.locator('#canvas').boundingBox(); await hand.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2); await wait(500); check(await hand.evaluate(() => window.mode) === 'play', 'on a phone a tap in the middle begins'); await hand.locator('#anew').tap(); await wait(300); check(await hand.evaluate(() => window.mode) === 'play', 'and there is a button for the start'); await hand.context().close();
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | '));
 }
 
 async function inGhostChat(browser, url) {

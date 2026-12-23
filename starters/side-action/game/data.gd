@@ -80,6 +80,12 @@ const HINTS: Dictionary = {
 	"c": {"press": ["act_attack"], "until": "attack"}, "h": {"press": ["act_up", "act_attack"], "until": "lift", "wait": 90}, "d": {"press": ["act_dash"], "until": "dash"}, "e": {"press": ["act_jump"], "until": "wall"},
 }
 
+## The words on the title and at the end. keys: which button does what, in small letters below the name; "" for none.
+const WORDS: Dictionary = {
+	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT     UP + X LIFT     DOWN + X FINAL     C DASH     ESC PAUSE",
+	"won": "YOU ARE THERE", "lost": "DOWN", "again": "JUMP: AGAIN",
+}
+
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none
 
 

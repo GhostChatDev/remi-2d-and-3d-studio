@@ -270,24 +270,22 @@
     by('composer').addEventListener('submit', function (e) { e.preventDefault(); var t = by('wish').value.trim(); if (!t) return; wish(t); by('wish').value = ''; by('send').disabled = true; });
     by('wish').addEventListener('input', function () { by('send').disabled = !by('wish').value.trim(); });
     by('undo').addEventListener('click', ACT.undo); by('redo').addEventListener('click', ACT.redo);
-    by('play').addEventListener('click', function () { play(true); }); by('tap').addEventListener('click', function () { play(true); }); by('leave').addEventListener('click', function () { play(false); });
+    by('play').addEventListener('click', function () { play(true); }); by('tap').addEventListener('click', function () { play(true); }); by('leave').addEventListener('click', function () { play(false); }); by('anew').addEventListener('click', function () { Remi.game.send({ do: 'again' }); by('canvas').focus({ preventScroll: true }); });
     by('new').addEventListener('click', fresh); by('menu').addEventListener('click', function () { menu(true); }); by('scrim').addEventListener('click', function () { menu(false); });
     by('theme').addEventListener('click', function () { pref('dark', html.dataset.theme !== 'dark'); }); by('calm').addEventListener('click', function () { pref('calm', !prefs.calm); });
     by('bubbles').addEventListener('click', function () { pref('quiet', !prefs.quiet); if (!prefs.quiet) say('Here I am again.', { pose: 'wave' }); });
     by('credits').addEventListener('click', function () { credits(); menu(false); }); by('again').addEventListener('click', start);
     var touched = null;
-    by('canvas').addEventListener('pointerdown', function (e) { by('canvas').focus({ preventScroll: true }); touched = e.pointerType === 'touch' ? [e.clientX, e.clientY] : null; });
+    by('canvas').addEventListener('pointerdown', function (e) { by('canvas').focus({ preventScroll: true }); touched = e.pointerType === 'touch' ? [e.clientX, e.clientY] : null; if (touched && document.body.classList.contains('playing')) Remi.game.send({ do: 'tap' }); });
     by('canvas').addEventListener('pointerup', function (e) { if (touched && !document.body.classList.contains('playing') && Math.hypot(e.clientX - touched[0], e.clientY - touched[1]) < 12) play(true); touched = null; });
     document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && document.body.classList.contains('playing')) play(false); });
-    addEventListener('pointerdown', function (e) { document.body.classList.toggle('touch', e.pointerType === 'touch'); }, true);
-    if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
     addEventListener('keydown', function (e) {
       var writing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range';
       if ((e.ctrlKey || e.metaKey) && !writing && /^[zy]$/i.test(e.key)) { e.preventDefault(); (e.key.toLowerCase() === 'y' || e.shiftKey ? ACT.redo : ACT.undo)(); }
       var playing = document.body.classList.contains('playing');
       if (e.key === 'Tab' && (playing || e.target === by('canvas'))) {      // the game would swallow it, and nobody could get out without a mouse
         e.stopPropagation();
-        if (playing) { e.preventDefault(); by(e.target === by('canvas') ? 'leave' : 'canvas').focus(); }
+        if (playing) { e.preventDefault(); by(e.target === by('canvas') ? 'anew' : e.target === by('anew') ? 'leave' : 'canvas').focus(); }
       }
       if (e.key === 'Escape') { if (document.body.classList.contains('menuOpen')) { menu(false); by('menu').focus(); } else if (playing && !document.fullscreenElement) { e.stopPropagation(); play(false); } }
     }, true);

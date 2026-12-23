@@ -58,7 +58,7 @@ function makeGame() {
   copy(path.join(WEB, 'choices.json'), path.join(own, 'choices.json'));
   copy(path.join(GAME, 'tests/bot.gd'), path.join(own, 'bot.gd'));
   for (const gone of ['tests', 'art/hero.png', 'art/hero.png.import', 'art/hero.json', 'game/tune.res', 'game/tune.txt', 'remi.json', 'tools/look_stage.gd', 'tools/film.gd']) fs.rmSync(path.join(GAME, gone), { recursive: true, force: true });
-  edit(path.join(GAME, 'game/data.gd'), ['HERO: Dictionary', 'FEEL: Dictionary', 'HINTS: Dictionary', 'ROOM: Array[String]', 'MUSIC: String', 'BLOW: float', 'SHAKE: float'].map((n) => [`const ${n}`, `static var ${n}`]));
+  edit(path.join(GAME, 'game/data.gd'), ['HERO: Dictionary', 'FEEL: Dictionary', 'HINTS: Dictionary', 'ROOM: Array[String]', 'MUSIC: String', 'WORDS: Dictionary', 'BLOW: float', 'SHAKE: float'].map((n) => [`const ${n}`, `static var ${n}`]));
   edit(path.join(GAME, 'game/main.tscn'), [['res://game/main.gd', 'res://remi/bridge.gd']]);
   const text = read(path.join(GAME, 'export_presets.cfg')).split('[preset.1]')[0];
   const template = settings.template ? path.resolve(WEB, settings.template) : '';

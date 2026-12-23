@@ -72,7 +72,8 @@
         var late = setTimeout(function () { bad(new Error('the game did not begin')); }, 90000);
         root.RemiPage = { start: JSON.stringify(o.start), studio: o.studio, tell: null, heard: function (line) {
           var word; try { word = JSON.parse(line); } catch (e) { return; }
-          if (word.e === 'ready') { clearTimeout(late); opened = true; letGo(o.canvas); fine(word); }
+          if (word.e === 'ready') { clearTimeout(late); opened = true; letGo(o.canvas); Remi.game.send({ do: 'touch', on: thumbs }); fine(word); }
+          if (word.e === 'want') document.querySelectorAll('.thumb').forEach(function (b) { b.classList.toggle('want', word.acts.indexOf('act_' + b.dataset.act) >= 0); });
           o.onEvent(word);
         } };
         var engine = new root.Engine({ args: [], canvas: o.canvas, canvasResizePolicy: 0, executable: 'game/godot', experimentalVK: false, fileSizes: { 'game/godot.pck': Remi.sizes.game[0], 'game/godot.wasm': Remi.sizes.engine[0] },
@@ -98,16 +99,26 @@
     var held = {};
     canvas.addEventListener('keydown', function (e) { held[e.code] = e.key; }, true);
     canvas.addEventListener('keyup', function (e) { delete held[e.code]; }, true);
+    canvas.addEventListener('keydown', function (e) { if (e.isTrusted) hand(false); }, true);
     canvas.addEventListener('blur', function () { Object.keys(held).forEach(function (code) { canvas.dispatchEvent(new KeyboardEvent('keyup', { code: code, key: held[code], bubbles: true, cancelable: true })); }); });
   }
 
-  /** Buttons for thumbs over the picture, for playing by touch. */
+  /** Thumbs or keys: the page and the game speak of what was used last. */
+  var thumbs = false;
+  function hand(on) {
+    if (on === thumbs) return;
+    thumbs = on; document.body.classList.toggle('touch', on); Remi.game.send({ do: 'touch', on: on });
+  }
+
+  /** Buttons for thumbs over the picture, for playing by touch. The one that the game waits for is lit. */
   function pad(into, send) {
     var icon = Remi.icon || function () { return ''; };
     var B = [['left', 'Left', 'left:max(18px,env(safe-area-inset-left));bottom:calc(var(--low) + 34px);width:76px;height:76px', icon('left')], ['right', 'Right', 'left:calc(max(18px,env(safe-area-inset-left)) + 92px);bottom:calc(var(--low) + 34px);width:76px;height:76px', icon('right')],
       ['up', 'Up', 'left:calc(max(18px,env(safe-area-inset-left)) + 60px);bottom:calc(var(--low) + 116px);width:50px;height:50px', icon('high')], ['down', 'Down', 'left:calc(max(18px,env(safe-area-inset-left)) + 60px);bottom:calc(var(--low) - 22px);width:50px;height:50px', icon('down')],
       ['jump', 'Jump', 'right:max(18px,env(safe-area-inset-right));bottom:calc(var(--low) + 20px);width:88px;height:88px', 'Jump'], ['attack', 'Hit', 'right:calc(max(18px,env(safe-area-inset-right)) + 98px);bottom:calc(var(--low) + 6px);width:72px;height:72px', 'Hit'], ['dash', 'Dash', 'right:calc(max(18px,env(safe-area-inset-right)) + 22px);bottom:calc(var(--low) + 118px);width:66px;height:66px', 'Dash']];
     into.style.setProperty('--low', 'max(26px, env(safe-area-inset-bottom))');
+    addEventListener('pointerdown', function (e) { hand(e.pointerType === 'touch'); }, true);
+    if (matchMedia('(pointer: coarse)').matches) hand(true);
     var fingers = {};                                                      // which finger is on which button
     var press = function (el, down) { el.classList.toggle('down', down); send({ do: 'press', act: el.dataset.act, down: down }); };
     var walks = function (el) { return el && (el.dataset.act === 'left' || el.dataset.act === 'right'); };

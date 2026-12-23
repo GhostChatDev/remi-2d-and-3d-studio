@@ -39,10 +39,10 @@
     frog.setAttribute('data-pose', 'wave'); frog.querySelectorAll('.remi-pupil').forEach(function (p) { p.removeAttribute('style'); });
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>' + name + '</title>\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">\n<style>\n' +
       'html,body{margin:0;height:100%;background:#07070c;color:#fff3d9;font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none}\n' +
-      '#frame{position:fixed;inset:0;margin:auto;width:min(100vw,177.78vh);width:min(100dvw,177.78dvh);aspect-ratio:16/9}\n@media(orientation:portrait) and (pointer:coarse){#frame{margin-top:max(12vh,env(safe-area-inset-top))}}\n' +
+      '#frame{position:fixed;inset:0;margin:auto;width:min(100vw,177.78vh);width:min(100dvw,177.78dvh);aspect-ratio:16/9}\n@media(orientation:portrait) and (pointer:coarse){#frame{margin-top:max(12vh,env(safe-area-inset-top))}}\n#anew{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:none;width:44px;height:44px;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(16,36,31,.55);color:#fff3d9}.touch #anew{display:flex}#anew svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.thumb.want{border-color:#ffd15c;box-shadow:0 0 0 6px rgba(255,209,92,.28),0 0 26px rgba(255,209,92,.75);animation:want .8s ease-in-out infinite alternate}@keyframes want{to{background:rgba(255,209,92,.6);color:#10241f}}\n' +
       'canvas{width:100%;height:100%;display:block;outline:none}\n#wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fff6e4;color:#17352f;text-align:center;padding:24px}\n#wait svg{width:200px;height:195px}\nh1{margin:0;font-size:28px}\n#wait p{margin:0;max-width:34em}\n' +
       '#bar{width:260px;height:10px;border-radius:5px;background:#ddf1d5;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#1f7a58}\n[hidden]{display:none!important}\n.thumb{position:fixed;touch-action:none;display:none;align-items:center;justify-content:center;border:2px solid rgba(255,243,217,.55);border-radius:50%;background:rgba(16,36,31,.42);color:#fff3d9;font:700 14px system-ui,sans-serif;user-select:none;-webkit-user-select:none}.thumb.down{background:#4db87a;color:#10241f}.touch .thumb{display:flex}\n.thumb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n' +
-      '#made{position:fixed;right:10px;bottom:6px;font-size:12px;opacity:.55}\n</style>\n</head>\n<body>\n<div id="frame"><canvas id="canvas" tabindex="0" width="960" height="540"></canvas></div>\n<div id="pad"></div>\n<div id="wait">' + frog.outerHTML + '<h1>' + name + '</h1><div id="bar"><i></i></div><p id="says">One moment, the lamps are being lit.</p></div>\n<div id="made">Made with Godot Engine</div>\n' +
+      '#made{position:fixed;right:10px;bottom:6px;font-size:12px;opacity:.55}\n</style>\n</head>\n<body>\n<div id="frame"><canvas id="canvas" tabindex="0" width="960" height="540"></canvas></div>\n<div id="pad"></div>\n<button id="anew" type="button" aria-label="From the start">' + Remi.icon('again') + '</button>\n<div id="wait">' + frog.outerHTML + '<h1>' + name + '</h1><div id="bar"><i></i></div><p id="says">One moment, the lamps are being lit.</p></div>\n<div id="made">Made with Godot Engine</div>\n' +
       '<script src="game/start.js"></script>\n<script src="game/icons.js"></script>\n<script src="game/loader.js"></script>\n<script src="game/play.js"></script>\n</body>\n</html>\n';
   }
 
@@ -56,8 +56,8 @@
         .then(function () { by('wait').hidden = true; Remi.game.fit(by('canvas')); by('canvas').focus(); }).catch(bad);
     };
     Remi.game.pad(by('pad'), Remi.game.send);
-    addEventListener('pointerdown', function (e) { document.body.classList.toggle('touch', e.pointerType === 'touch'); by('canvas').focus(); }, true);
-    if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+    by('canvas').addEventListener('pointerdown', function (e) { by('canvas').focus(); if (e.pointerType === 'touch') Remi.game.send({ do: 'tap' }); });
+    by('anew').addEventListener('click', function () { Remi.game.send({ do: 'again' }); by('canvas').focus(); });
     next();
   }
 

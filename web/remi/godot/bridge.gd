@@ -6,6 +6,8 @@ extends GameMain
 ##   {"do": "draw", "on": true}               the world stands still and the picture goes where {"do": "show", "x": 0, "y": 306} says
 ##   {"do": "clip", "clip": "run"}            shows the page every picture of a move; {"do": "pose", ...} one pose: both see moves.gd
 ##   {"do": "hear", "sound": "jump"}          plays one sound by itself and tells the page its line: {"e": "noise", "wave": [...]}
+##   {"do": "touch", "on": true}              thumbs play: no keys on the title, and instead of a key over his head the page is told which button: {"e": "want", "acts": ["act_jump"]}
+##   {"do": "tap"} a finger on the picture: begins, or goes on     {"do": "again"} from the start of the room
 ##   {"do": "play"} {"do": "title"} {"do": "press", "act": "jump", "down": true} {"do": "way", "way": [...]} {"do": "calm", "on": true}
 ## On a page: window.RemiPage = {start: "<remi.json>", studio: true, heard: function (line) {}}; the game puts its ear there as RemiPage.tell.
 ## Pictures and tunes from outside have one door each: wear(sheet), paint(ramps, high), tune(path).
@@ -14,6 +16,8 @@ const Choices := preload("res://remi/choices.gd")
 const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
 const PAINT: Shader = preload("res://remi/paint.gdshader")
 const EVERY: int = 6                             # steps between two words about where the hero is
+const THUMBS: Dictionary = {"begin": "TAP TO PLAY", "keys": "", "again": "TAP: AGAIN"}      # instead of those in GameData.WORDS
+const CALM: int = 30                             # steps after the end in which a tap is still one of the fight
 const STILL: int = 30                            # so long he stands before a picture is painted while somebody plays
 
 var limits := Choices.new()
@@ -31,6 +35,10 @@ var _hints: Dictionary = {}                      # all of the starter
 var _guide: WayBot
 var _was: Dictionary = {}
 var _dials: int = 0                              # steps until own sounds are worked out
+var thumbs: bool = false                         # played by touch
+var _words: Dictionary                           # those of the starter
+var _want: Array = []                            # the buttons that the page lights up
+var _since: int = 0                              # steps since the last change of mode
 
 
 func _ready() -> void:
@@ -43,6 +51,7 @@ func _ready() -> void:
 		_ear = JavaScriptBridge.create_callback(func(words: Array) -> void: hear(str(words[0]) if not words.is_empty() else ""))
 		_page.tell = _ear
 	settings_file = "user://remi.cfg"
+	_words = GameData.WORDS
 	mine = limits.clean(first)
 	_moves.limits = limits
 	_moves.say = _say
@@ -78,6 +87,9 @@ func hear(line: String) -> void:
 		"show": _show_at(Vector2(_number(w.get("x")), _number(w.get("y"))))
 		"play": play()
 		"title": title()
+		"touch": touch(bool(w.get("on", false)))
+		"tap" when mode != Mode.PLAY and _since > CALM: play()
+		"again": again()
 		"glad":                              # his dance, there where he stands, until somebody moves him
 			play()
 			room.hero.glad = true
@@ -311,6 +323,34 @@ func play() -> void:
 		start()
 
 
+## From the start of the room, whatever is going on.
+func again() -> void:
+	draw(false)
+	start()
+
+
+## Thumbs or keys: the game speaks of what was used last.
+func touch(on: bool) -> void:
+	thumbs = on
+	GameData.WORDS = _words.merged(THUMBS, true) if on else _words
+	_want = []
+
+
+## The key signs over his head (kit/action/act_hint.gd) are for whoever has keys. For thumbs the page lights up its own button.
+func _signs() -> void:
+	var acts := []
+	for sign_: Node in room.get_children():
+		if sign_ is ActHint:
+			sign_.modulate.a = 0.0 if thumbs else 1.0
+			if sign_.visible and not sign_.is_queued_for_deletion():
+				acts = sign_.actions
+	if not thumbs or mode != Mode.PLAY or drawing:
+		acts = []
+	if acts != _want:
+		_want = acts
+		_say({"e": "want", "acts": acts})
+
+
 func title() -> void:
 	draw(false)
 	if mode != Mode.TITLE:
@@ -386,6 +426,8 @@ func _physics_process(delta: float) -> void:
 	_moves.slow = mode == Mode.PLAY and _still < STILL
 	if not drawing:
 		super(delta)
+	_signs()
+	_since += 1
 	var now := {"mode": Mode.find_key(mode).to_lower() if not drawing else "draw", "coins": room.coins.has()}
 	if Engine.get_physics_frames() % EVERY == 0:
 		var c := room.camera.corner
@@ -397,6 +439,7 @@ func _physics_process(delta: float) -> void:
 			_was[key] = now[key]
 	if not news.is_empty():
 		if news.has("mode"):
+			_since = 0
 			news["time"] = snappedf(clock / 60.0, 0.1)
 			news["all"] = room.coins.all
 		_say(news.merged({"e": "now"}))
