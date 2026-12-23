@@ -1,0 +1,13 @@
+{
+	"say": "Dapper boxer with oiled hair, a thin moustache and braces",
+	"height": 1.8,
+	"years": 31,
+	"targets": {"caucasian-male-young": 0.585, "caucasian-male-old": 0.065, "african-male-young": 0.135, "african-male-old": 0.015, "asian-male-young": 0.18, "asian-male-old": 0.02, "universal-male-young-maxmuscle-averageweight": 0.8, "universal-male-young-averagemuscle-averageweight": 0.2, "torso-vshape-incr": 0.5, "nose-hump-incr": 0.4, "nose-scale-depth-incr": 0.2, "chin-cleft-incr": 0.6, "chin-width-incr": 0.4, "both-upperarm-muscle-incr": 0.3, "head-square": 0.35},
+	"skin": ["b98058", "63361f"],
+	"eyes": "4b3016",
+	"hair": {"cut": "slick", "colour": "221916"},
+	"beard": {"only": "lip", "long": 0.16, "cards": 70, "lip": 0.13},
+	"brows": {"thick": 1.2, "arch": 1.2},
+	"stubble": 0.45,
+	"wear": [{"piece": "trousers", "colour": "5b4a3c", "cut": [0.95, 4.3], "loose": 0.014}, {"piece": "vest", "colour": "d9d4c8", "neck": [0.066, 0.075]}, {"piece": "gloves", "colour": "7a2018", "arm": [1.7, 9]}, {"piece": "shoes", "colour": "2b1a12", "sole_colour": "120c0a"}, {"piece": "belt", "colour": "2b1a12", "weave": "leather", "buckle": "b8975a", "high": 0.03, "at": 4.2}]
+}

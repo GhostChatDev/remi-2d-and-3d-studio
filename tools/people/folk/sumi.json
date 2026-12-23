@@ -1,0 +1,11 @@
+{
+	"say": "Small quick woman with a long braid and a short wrapped jacket",
+	"height": 1.6,
+	"years": 24,
+	"targets": {"asian-female-young": 1.0, "universal-female-young-averagemuscle-averageweight": 0.35, "universal-female-young-averagemuscle-minweight": 0.3, "universal-female-young-maxmuscle-averageweight": 0.35, "head-oval": 0.4, "chin-width-decr": 0.4, "stomach-tone-incr": 0.6, "mouth-scale-horiz-decr": 0.2},
+	"skin": ["d9ab86", "7d4630"],
+	"eyes": "3a2214",
+	"hair": {"cut": "knot", "colour": "221a18", "tail": "braid", "thick": 0.3, "knot": [0, 7.75, -0.35]},
+	"loose": {"hair_long": 0.62, "head": 0.48, "belt_ends": 0.3},
+	"wear": [{"piece": "trousers", "colour": "e2ddd0", "cut": [1.35, 3.95], "loose": 0.03}, {"piece": "jacket", "colour": "b0402f", "trim": "232030", "arm": 0.75, "open": [0.0, 0.045], "cut": [3.45, 9]}, {"piece": "crop", "colour": "232030"}, {"piece": "sash", "colour": "232030", "high": 0.07}, {"piece": "shoes", "colour": "232030", "sole_colour": "d8d0c0"}, {"piece": "wraps", "colour": "232030", "sleeve": [1.5, 1.93]}]
+}

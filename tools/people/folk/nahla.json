@@ -1,0 +1,13 @@
+{
+	"say": "Desert runner with two braids, a short open coat and bare feet in bands",
+	"height": 1.68,
+	"years": 26,
+	"targets": {"caucasian-female-young": 0.5, "african-female-young": 0.5, "universal-female-young-averagemuscle-averageweight": 0.4, "universal-female-young-maxmuscle-minweight": 0.6, "head-oval": 0.5, "nose-hump-incr": 0.3, "nose-point-down": 0.2, "both-eye-scale-incr": 0.3, "stomach-tone-incr": 0.9, "mouth-lowerlip-volume-incr": 0.2, "chin-width-decr": 0.2},
+	"skin": ["b07a50", "5c321c"],
+	"eyes": "7a5a22",
+	"hair": {"cut": "part", "colour": "2a1712", "tips": "6a341c", "tail": "braid", "two": 0.42, "thick": 0.17, "part": 0.0, "knot": [0, 7.35, -0.35], "kind": "knot", "cap": [0.06, "full"], "mess": 0.1, "lift": 0.0},
+	"loose": {"hair_long": 0.4, "head": 0.4, "belt_ends": 0.26},
+	"brows": {"thick": 1.1, "arch": 1.2},
+	"wear": [{"piece": "shorts", "colour": "3d4a3a", "cut": [2.3, 3.9]}, {"piece": "crop", "colour": "d8c29a"}, {"piece": "jacket", "colour": "c4702c", "trim": "3c1f1a", "arm": 0.6, "open": [0.05, 0.09], "cut": [4.3, 9]}, {"piece": "sash", "colour": "3c1f1a", "high": 0.06}, {"piece": "band", "on": "leg", "at": 1.15, "high": 0.045, "colour": "d8c29a"}, {"piece": "band", "on": "leg", "at": 2.45, "high": 0.02, "colour": "3c1f1a", "weave": "leather", "sides": "r"}, {"piece": "wraps", "colour": "d8c29a", "sleeve": [1.35, 1.93]}],
+	"freckles": 0.35
+}

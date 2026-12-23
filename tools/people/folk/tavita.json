@@ -1,0 +1,14 @@
+{
+	"lean": 0.4,
+	"say": "Heavy islander with a crown of curls, ink on arm and chest, a wrapped skirt",
+	"height": 1.88,
+	"years": 35,
+	"targets": {"asian-male-young": 0.45, "asian-male-old": 0.05, "african-male-young": 0.45, "african-male-old": 0.05, "universal-male-young-maxmuscle-maxweight": 0.75, "universal-male-young-maxmuscle-averageweight": 0.4, "head-round": 0.5, "nose-scale-horiz-incr": 0.5, "both-lowerleg-muscle-incr": 0.7, "both-upperarm-fat-incr": 0.3, "measure-neck-circ-incr": 0.5, "both-lowerarm-muscle-incr": 0.5, "mouth-scale-horiz-incr": 0.2, "head-fat-incr": 0.25},
+	"skin": ["a8714b", "55301b"],
+	"eyes": "38220f",
+	"hair": {"cut": "coils", "colour": "1a100c", "tips": "3a2114"},
+	"brows": {"thick": 1.4},
+	"stubble": 0.5,
+	"wear": [{"piece": "skirt", "colour": "a24a24", "trim": "e6d3a8", "cut": [1.75, 3.8], "trim_wide": 0.03, "slit": 2.6, "gap": 0.01}, {"piece": "tights", "colour": "2a1f1a", "cut": [2.5, 3.6]}, {"piece": "belt", "colour": "e6d3a8", "high": 0.075, "at": 3.78, "thick": 0.01, "out": 0.016}, {"piece": "band", "on": "leg", "at": 1.62, "high": 0.04, "colour": "e6d3a8"}, {"piece": "band", "on": "arm", "at": 1.8, "high": 0.035, "colour": "5a3a24", "weave": "leather"}],
+	"marks": ["ink_arm", "ink_chest"]
+}

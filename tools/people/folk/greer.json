@@ -1,0 +1,14 @@
+{
+	"say": "Short broad woman of forty with cropped red hair, old scars and heavy boots",
+	"height": 1.66,
+	"years": 41,
+	"targets": {"caucasian-female-young": 0.75, "caucasian-female-old": 0.25, "universal-female-young-maxmuscle-averageweight": 0.55, "universal-female-young-maxmuscle-maxweight": 0.45, "head-square": 0.55, "chin-width-incr": 0.5, "nose-scale-horiz-incr": 0.3, "nose-point-up": 0.3, "both-upperarm-muscle-incr": 0.5, "both-lowerarm-muscle-incr": 0.5, "measure-neck-circ-incr": 0.4, "torso-scale-horiz-incr": 0.2},
+	"skin": ["e0b096", "8c4a3a"],
+	"eyes": "5d7f57",
+	"hair": {"cut": "crop", "colour": "8f3d1c", "tips": "b9592a", "sides": 0.45, "long": [0.35, 0.6], "high": [0.05, 0.12]},
+	"brows": {"colour": "7a3c20", "thick": 1.0},
+	"freckles": 0.9,
+	"lashes": 0.5,
+	"wear": [{"piece": "trousers", "colour": "6a5b45", "cut": [1.2, 3.9], "loose": 0.02}, {"piece": "boots", "colour": "231c1a", "cut": [-9, 1.6], "sole": 0.016}, {"piece": "vest", "colour": "6f7a72", "cut": [3.6, 9]}, {"piece": "belt", "colour": "231c1a", "weave": "leather", "buckle": "8d8f90", "high": 0.05}, {"piece": "band", "on": "arm", "at": 1.75, "high": 0.07, "colour": "231c1a", "weave": "leather", "thick": 0.007}],
+	"marks": ["scar_cheek", "scar_lip"]
+}
