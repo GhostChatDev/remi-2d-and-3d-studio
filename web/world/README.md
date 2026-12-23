@@ -16,8 +16,8 @@ Each step ends with pictures from the same three places (street corner, water at
 
 | | Step | Done when |
 |---|---|---|
-| 1 | The street corner: surfaces, light, houses, shops | **Tried, see `look/`.** The owner sees the first picture |
-| 2 | Photo surfaces (CC0) where they beat ours; relief and shine for each | Ground and walls hold up close to the camera |
+| 1 | The street corner: surfaces, light, houses, shops | **Tried, see `look/`.** The owner: "Good, improve it more, to higher" |
+| 2 | Photo surfaces (CC0) where they beat ours; relief and shine for each; real window frames, fire stairs, street things | **Tried, `look/city3.gd`.** Ground and walls hold up |
 | 3 | Cars: smoother bodies, lamps, mirrors, seats behind the glass, dirt | A car fills half the picture and still looks right |
 | 4 | People: faces, hair, jackets with collar and hem, bags; a calm way of standing | The hero from behind and a talk face to face |
 | 5 | Life: walkers, cars that drive and brake, signals that change, birds, paper in the wind | Ten seconds of film without anything odd |
@@ -31,7 +31,7 @@ Each step ends with pictures from the same three places (street corner, water at
 | Download, engine and game | 20 MB |
 | Memory of the page's own process, after five minutes | 450 MB |
 | Textures on the graphics card | 64 MB packed; the shadow 2048 px, 1024 on weak machines |
-| Triangles in the picture / calls to draw | 150,000 / 250 (same things are drawn together, MultiMesh). The trial: 146,000 / 286, not yet merged |
+| Triangles in the picture / calls to draw | 150,000 / 250 (same things are drawn together, MultiMesh). The trial with photographs: 244,000 / 451 and 360 MB of pictures, nothing merged or packed yet |
 | Script in one step, 12 people alive | 4 ms on this test machine |
 | A new thing, a new world | 5 ms / 1.5 s |
 It steps down by itself when pictures come too slowly: dark corners, then shadow, then 960 x 540; never the rules of the game. **Not measured yet:** pictures per second on a real graphics card or phone. This machine has none.

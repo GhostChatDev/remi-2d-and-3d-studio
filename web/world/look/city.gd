@@ -102,7 +102,7 @@ func wire(a: Vector3, z: Vector3, sag: float) -> void:
 func lights(at: Vector3, turn: float, arm: float) -> void:
 	var b := Basis(Vector3.UP, turn); pole(at, at + Vector3(0, 6.6, 0), 0.09, Color("6a6a5e")); pole(at + Vector3(0, 6.45, 0), at + b * Vector3(0, 6.7, arm), 0.055, Color("6a6a5e")); bx("metal", at + Vector3(0, 0.25, 0), Vector3(0.34, 0.5, 0.34), Color("5a5a50"))
 	for p: Vector3 in [b * Vector3(0, 6.1, arm - 0.2), Vector3(0, 3.0, 0) + b * Vector3(0.25, 0, 0)]:
-		bx("plain", at + p, Vector3(0.30, 0.92, 0.26), Color("8a6a1c"), turn)
+		bx("plain", at + p, Vector3(0.30, 0.92, 0.26), Color("2e2f2a"), turn)
 		for k in 3:
 			var c: Color = [Color("ff4a30"), Color("4a3a18"), Color("183a20")][k]; bx("lamp" if k == 0 else "plain", at + p + b * Vector3(-0.19, 0.3 - k * 0.3, 0), Vector3(0.03, 0.2, 0.2), c, turn); bx("lamp" if k == 0 else "plain", at + p + b * Vector3(0, 0.3 - k * 0.3, 0.18), Vector3(0.2, 0.2, 0.03), c, turn)
 ## Our own car: rings along its length. [z, low, belt, half width, roof, half roof]
@@ -183,7 +183,7 @@ func _ready() -> void:
 	_folk(); _air()
 func _folk() -> void:
 	var c := func(h: String) -> Color: return Color(h)
-	var man := {"name": "a", "height": 1.80, "bulk": 1.02, "skin": c.call("c89a78"), "hair": "short", "hair_color": c.call("2a201a"), "stubble": 0.5, "top": "jacket", "top_color": c.call("8a6a4c"), "top_trim": c.call("3a2c22"), "vee": 0.12, "loose": 0.022, "sleeve": 0.53, "sleeve_loose": 0.026, "cuff": 0.004, "folds": 0.008, "legs_color": c.call("5c6474"), "trouser": 0.80, "trouser_loose": 0.034, "trouser_folds": 0.008, "shoe_color": c.call("6a5844"), "shoe_trim": c.call("d8d0c0"), "belt_color": c.call("201a16")}
+	var man := {"name": "a", "height": 1.80, "bulk": 0.92, "shoulders": 0.94, "limb": 0.94, "head": 0.96, "waist": 1.02, "waist_y": 0.94, "hands": 0.92, "skin": c.call("c89a78"), "hair": "short", "hair_color": c.call("2a201a"), "stubble": 0.5, "top": "jacket", "top_color": c.call("8a6a4c"), "top_trim": c.call("3a2c22"), "vee": 0.12, "loose": 0.022, "sleeve": 0.53, "sleeve_loose": 0.026, "cuff": 0.004, "folds": 0.008, "legs_color": c.call("5c6474"), "trouser": 0.80, "trouser_loose": 0.034, "trouser_folds": 0.008, "shoe_color": c.call("6a5844"), "shoe_trim": c.call("d8d0c0"), "belt_color": c.call("201a16")}
 	var all := [[man, Vector3(1.4, 0.0, 4.0), 0.0, "walk_f", 0.12]]
 	var tops := ["4a5a70", "8a3c30", "c8bca0", "3c4a38", "a88848", "30343c", "7a6a80"]
 	for i in 7:
