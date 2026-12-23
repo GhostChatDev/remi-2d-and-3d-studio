@@ -17,6 +17,11 @@ func run() -> void:
 	check("\t\"jump\": {\"kind\":\"zap\",\"high\":80,\"long\":50,\"slide\":50,\"rough\":50},\n\t\"light\": {\"kind\":\"bell\"" in sounds, "low: his own sounds stand in game/sounds.gd, one on a line")
 	_put("low/game/data.gd", RegEx.create_from_string("\"jump_height\": [0-9.]+").sub(FileAccess.get_file_as_string(_at("low/game/data.gd")), "\"jump_height\": 84.0"))
 	check(_command(_at("low"), ["check", "tests/test_rules"]) == 0, "low: its rules hold with the smallest hop there is%s" % ("" if "CHECK: PASS" in said else "\n" + said))
+	var data := FileAccess.get_file_as_string(_at("low/game/data.gd"))      # two sliders between the ends: a jump of two bodies and a half, and a shake that is over at once
+	for number: Array in [["\"jump_height\"", "187.68"], ["\"rise_steps\"", "20"], ["\"fall_ratio\"", "1.5"], ["\"apex_part\"", "0.5"], ["const SHAKE: float", "0.1"]]:
+		data = RegEx.create_from_string("(%s(?::| =) )[0-9.]+" % number[0]).sub(data, "${1}" + number[1])
+	_put("low/game/data.gd", data)
+	check("187.68" in data and "SHAKE: float = 0.1" in data and _command(_at("low"), ["check", "tests/test_rules"]) == 0, "low: and with a high jump and hardly any shake%s" % ("" if "CHECK: PASS" in said else "\n" + said))
 	ways.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.feel.jump - a.feel.air < b.feel.jump - b.feel.air)
 	_whole("long", _text("Long in the Air", ways[-1], 100, "nettle"), [], "Long in the Air")
 

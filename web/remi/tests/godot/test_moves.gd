@@ -22,6 +22,8 @@ func run() -> void:
 	await _other_hero()
 	await _poses()
 	await _nonsense()
+	await _on_the_way()
+	await _full()
 	await _begins_with()
 	await _dance()
 
@@ -188,6 +190,49 @@ func _nonsense() -> void:
 	await _choose({"moves": {}})
 
 
+## Undo, another hero and another game come while he paints: what counts is what was chosen last, and nothing of the rest is worn.
+func _on_the_way() -> void:
+	var first := _keys("jump", func(k: Dictionary) -> void: k.pose.lean = 11.0)
+	var second := _keys("jump", func(k: Dictionary) -> void: k.pose.lean = -23.0)
+	var tested: Dictionary = _sheet().clips.jump.duplicate(true)
+	await _choose({"moves": {"jump": first}})
+	await steps(5)
+	await _choose({"moves": {}})
+	await steps(12)
+	check(game._moves.left() == 0 and _sheet().clips.jump == tested, "undo while he paints: the tested move, and he paints no further")
+	await _choose({"moves": {"jump": first}})
+	await steps(5)
+	await _choose({"moves": {"jump": second}, "hero": {"look": "nettle", "main": "own", "second": "own"}})
+	await steps(5)
+	await _choose({"moves": {"jump": second}, "hero": {"look": "remi", "main": "own", "second": "own"}})
+	await _painted()
+	var remi: Dictionary = game._moves._looks.remi
+	check(remi.own.keys() == ["jump"] and remi.own.jump.mark == RemiMoves._mark(game.mine.moves.jump) and _sheet().clips.jump != tested, "another hero and back: he wears the move that was chosen last")
+	check(game._moves._looks.nettle.own.is_empty(), "and the other one nothing half painted")
+	await _choose({"moves": {}})
+
+
+## No room is left below the tested pictures: then beside them. And if there is none at all, the tested move stays, and he says so once.
+func _full() -> void:
+	var sheet := _sheet()
+	var tested: Dictionary = sheet.clips.duplicate(true)
+	var base: Vector2i = game._moves._looks.remi.image.get_size()
+	game._moves.high = base.y + 20
+	await _choose({"moves": {"jump": _keys("jump", func(k: Dictionary) -> void: k.pose.lean = 9.0), "land": _keys("land", func(k: Dictionary) -> void: k.pose.lean = 9.0)}})
+	await _painted()
+	var all: Array = sheet.clips.jump.values() + sheet.clips.land.values()
+	var beside: bool = all.all(func(frames: Array) -> bool: return frames.all(func(f: Array) -> bool: return f[0] >= base.x and f[0] + f[2] <= sheet.texture.get_width() and f[1] + f[3] <= sheet.texture.get_height()))
+	check(beside and sheet.texture.get_height() <= game._moves.high and _heard("full").is_empty(), "no room below: the new pictures lie beside the tested ones %s" % sheet.texture.get_size())
+	game._moves.high = 10
+	game.said.clear()
+	await _choose({"moves": {"jump": _keys("jump", func(k: Dictionary) -> void: k.pose.lean = 8.0), "land": _keys("land", func(k: Dictionary) -> void: k.pose.lean = 8.0), "apex": _keys("apex", func(k: Dictionary) -> void: k.pose.lean = 8.0)}})
+	await _painted()
+	check(_heard("full").size() == 3 and sheet.clips == tested, "no room at all: he says so once for each move, and the tested ones stay: %d" % _heard("full").size())
+	await _choose({"moves": {}})
+	check(sheet.clips == tested and game._moves.left() == 0 and game._moves._looks.remi.own.is_empty(), "and from there the way back is open too")
+	game._moves.high = RemiMoves.HIGH
+
+
 func _begins_with() -> void:
 	game.queue_free()
 	await steps(2)
@@ -197,9 +242,29 @@ func _begins_with() -> void:
 	game.play()
 	await steps(5)
 	check(game._moves.slow, "out in the world he paints slowly while somebody plays")
+	for by_page: bool in [false, true]:                # out of the zip, and with Play on the page
+		game.studio = by_page
+		game.said.clear()
+		await _choose({"moves": {"run": _keys("run", func(k: Dictionary) -> void: k.pose.lean = -11.0 if by_page else -12.0)}})
+		Input.action_press("act_right")
+		await steps(20)
+		var before: int = _cells()
+		await steps(40)
+		check(_cells() == before and game._moves.left() == 1, "no picture is painted while he runs, for each would make the game stand still")
+		Input.action_release("act_right")
+		Input.action_press("act_left")
+		await steps(200)
+		check(_cells() == before and absf(game.room.hero.vel.x) < 0.3, "nor while he pushes against a wall: a key is down")
+		Input.action_release("act_left")
+		await steps(120)
+		check(game._moves.left() == 0, "as soon as he stands he paints on")
 	var hp: int = game.room.hero.hp
 	await steps(30)
 	check(game.room.hero.hp == hp and game.mode == GameMain.Mode.PLAY, "and the game goes on")
+
+
+func _cells() -> int:
+	return game._moves._jobs[0].get("cells", []).size() if game._moves.left() > 0 else -1
 
 
 func steps(n: int) -> void:
@@ -226,6 +291,10 @@ func _dance() -> void:
 	game.hear(JSON.stringify({"do": "glad"}))
 	await steps(40)
 	check(game.mode == game.Mode.PLAY and game.room.hero.state().clip == "cheer", "the page can ask for it too: %s %s %s" % [game.mode, game.room.hero.st, game.room.hero.state().clip])
+	await _choose({"moves": {"cheer": _keys("cheer", func(k: Dictionary) -> void: k.pose.lean = 12.0)}})
+	await _painted()
+	check(game._moves.left() == 0 and game.room.hero.state().clip == "cheer", "a change of the dance is painted while he dances, nobody has to stop him")
+	await _choose({"moves": {}})
 	Input.action_press("act_right")
 	await steps(8)
 	Input.action_release("act_right")

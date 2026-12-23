@@ -213,7 +213,7 @@ func _noises() -> void:
 func _tests() -> void:
 	if choices.sound.loud != 8:            # the test of the menu begins at the number it was written for
 		_edit("tests/test_rules.gd", [["func _pause() -> void:\n\tawait _again()\n", "func _pause() -> void:\n\tawait _again()\n\tgame.settings.SOUND = 8\n\tgame._apply()\n"]])
-	_edit("tests/test_rules.gd", [["check(ActJuice.current.trauma > 0.0 and", "check((ActJuice.current.trauma > 0.0 or GameData.SHAKE == 0.0) and"]])      # who chose no shake gets none
+	_edit("tests/test_rules.gd", [["check(ActJuice.current.trauma > 0.0 and", "check((ActJuice.current.trauma > 0.0 or ActWeight.SHAKE[1] * GameData.SHAKE <= ActJuice.FADE) and"]])      # who chose no shake gets none, and a very small one is over in the same step
 	if as_tested():
 		return
 	if choices.way.is_empty():

@@ -14,6 +14,7 @@ const Choices := preload("res://remi/choices.gd")
 const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
 const PAINT: Shader = preload("res://remi/paint.gdshader")
 const EVERY: int = 6                             # steps between two words about where the hero is
+const STILL: int = 30                            # so long he stands before a picture is painted while somebody plays
 
 var limits := Choices.new()
 var mine: Dictionary
@@ -25,6 +26,7 @@ var _page: JavaScriptObject
 var _ear: JavaScriptObject
 var _sheets: Dictionary = {}                     # look -> {sheet, view, paint, own}
 var _moves := RemiMoves.new()                    # own moves of the hero
+var _still: int = 0                              # steps he has been standing, or dancing at the light
 var _hints: Dictionary = {}                      # all of the starter
 var _guide: WayBot
 var _was: Dictionary = {}
@@ -374,11 +376,13 @@ func _moved(what: String, how: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_moves.slow = mode == Mode.PLAY and not studio
 	if mode == Mode.PLAY and room.hero.glad and (absf(room.hero.vel.x) > 0.3 or room.hero.vel.y < 0.0):
 		room.hero.glad = false
 	if _dials > 0:
 		_tune_noises()
+	var stands: bool = mode == Mode.PLAY and room.hero.state().clip in ["idle", "cheer"] and not ActInput.ACTIONS.keys().any(func(act: String) -> bool: return Input.is_action_pressed(act))
+	_still = _still + 1 if drawing or stands else 0
+	_moves.slow = mode == Mode.PLAY and _still < STILL
 	if not drawing:
 		super(delta)
 	var now := {"mode": Mode.find_key(mode).to_lower() if not drawing else "draw", "coins": room.coins.has()}

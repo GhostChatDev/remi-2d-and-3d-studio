@@ -25,9 +25,9 @@
   }
 
   function panel(into, el, button, group, slider, o) {
-    var M = Remi.moves, all = Remi.all, me = s = { cells: [], begins: [], coming: null, answer: null, n: 0, playing: false, drag: null, over: 0 }, at = 0, slow = false, clock = 0, last = 0, timers = [];
+    var M = Remi.moves, all = Remi.all, me = s = { cells: [], begins: [], coming: null, answer: null, n: 0, playing: false, drag: null, over: 0 }, at = 0, slow = false, clock = 0, last = 0, timers = [], down = [];
     var about = function () { return M.about(clip); }, list = function () { return M.keys(o.now(), clip); }, key = function () { return M.which(list(), at); }, tones = null, toneOf = '', seen = '';
-    var canvas = el('canvas', { 'aria-hidden': 'true' }), marks = el('canvas', { class: 'marks', 'aria-hidden': 'true' }), stage = el('div', { class: 'puppet' }, [canvas]), says = el('div', { class: 'puppetSays', role: 'status' });
+    var canvas = el('canvas', { 'aria-hidden': 'true' }), marks = el('canvas', { class: 'marks', 'aria-hidden': 'true' }), stage = el('div', { class: 'puppet' }, [canvas]), says = el('div', { class: 'puppetSays' });
     var line = el('input', { type: 'range', class: 'range time', 'aria-label': 'Time in the move', step: 1 }), place = el('p', { class: 'hint place', role: 'status' });
     var pick = el('select', { class: 'field', id: 'movePick', 'aria-label': 'Which move' }, Object.keys(GROUPS).map(function (g) {
       return el('optgroup', { label: GROUPS[g] }, Object.keys(all.moves).filter(function (c) { return all.moves[c].group === g; }).map(function (c) { return el('option', { value: c, text: all.moves[c].name }); }));
@@ -55,7 +55,7 @@
     }
     function keep(to, as) { var m = {}; m[clip] = to; return o.set({ moves: m }, as ? 'move.' + clip + '.' + at + '.' + as : ''); }
     function go(step) {
-      var l = list(), i = M.near(l, step); at = Math.abs(l[i].at - step) < 0.55 ? l[i].at : Math.min(Math.max(step, M.low(clip)), about().steps - 1);
+      at = M.step(list(), clip, at, step);
       ask(); show();
     }
     function next(by) { stop(); var l = list(), i = key(), n = i >= 0 ? i + by : by > 0 ? l.findIndex(function (k) { return k.at > at; }) : l.filter(function (k) { return k.at < at; }).length - 1; go(l[(n + l.length) % l.length].at); }
@@ -152,16 +152,19 @@
       }, function (v) { return v < 25 ? f[3] : v > 75 ? f[4] : ''; });
     }));
     var elbow = function (text, name) { return button('quiet', '', text, function () { if (me.answer) { var p = {}; p[name] = me.answer.pose[name] > 0 ? -1 : 1; stop(); edit(p); } }); };
+    function press(act, on) { down = down.filter(function (a) { return a !== act; }).concat(on ? act : []); o.send({ do: 'press', act: act, down: on }); }
+    /** Nothing more is shown, and no key stays down. */
+    me.hush = function () { timers.forEach(clearTimeout); timers = []; down.forEach(function (act) { press(act, false); }); };
     var tryIt = button('quiet', 'hand', 'See it in the game', function () {
-      timers.forEach(clearTimeout); timers = []; o.send({ do: clip === 'cheer' ? 'glad' : 'play' }); var t = 120;
-      SHOW[clip].forEach(function (p) { [true, false].forEach(function (down) { timers.push(setTimeout(function () { o.send({ do: 'press', act: p[0], down: down }); }, t)); t += down ? p[1] : 170; }); });
+      me.hush(); o.send({ do: clip === 'cheer' ? 'glad' : 'play' }); var t = 120;
+      SHOW[clip].forEach(function (p) { [true, false].forEach(function (on) { timers.push(setTimeout(press, t, p[0], on)); t += on ? p[1] : 170; }); });
     });
     var tempo = button('quiet', '', 'Slowly', function () { slow = !slow; show(); });
     pick.addEventListener('change', function () { clip = pick.value; at = 0; clock = 0; me.playing = false; line.min = M.low(clip); go(M.about(clip).contact > 0 ? M.about(clip).contact : 0); watch(); show(); });
     line.addEventListener('input', function () { me.playing = false; go(+line.value); });
 
     function show() {
-      var l = list(), i = key(), a = about(), own = M.own(o.now(), clip), left = me.coming ? me.coming.begins.length - me.coming.cells.length : 0;
+      var l = list(), i = key(), a = about(), own = M.own(o.now(), clip), left = me.coming && me.coming.painting ? me.coming.begins.length - me.coming.cells.length : 0;
       if (pick.value !== clip) pick.value = clip;
       Array.from(pick.options).forEach(function (op) { op.textContent = all.moves[op.value].name + (M.own(o.now(), op.value) ? ' (yours)' : ''); });
       line.min = M.low(clip); line.max = a.steps - 1; line.value = Math.round(me.playing ? clock : at); line.style.setProperty('--at', '0%');
@@ -212,6 +215,6 @@
 
   Remi.animate = {
     panel: panel, heard: function (w) { if (s) s.heard(w); }, wake: function () { if (s) s.wake(); },
-    leave: function () { if (s) { s = null; Remi.game.send({ do: 'clip', clip: '' }); } }, pick: function (c) { if (Remi.all.moves[c]) clip = c; }
+    leave: function () { if (s) { s.hush(); s = null; Remi.game.send({ do: 'clip', clip: '' }); } }, pick: function (c) { if (Remi.all.moves[c]) clip = c; }
   };
 })(globalThis);
