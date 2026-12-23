@@ -14,6 +14,8 @@
     architect: 'M4 20V10l8-6 8 6v10zM9 20v-6h6v6M12 9h.01', duo: 'M9 7a5 5 0 100 10A5 5 0 009 7zM15 7a5 5 0 110 10 5 5 0 010-10z',
     keep: 'M12 4v11M7 10l5 5 5-5M4 20h16', file: 'M7 3h7l4 4v14H7zM14 3v4h4', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', page: 'M4 5h16v14H4zM4 9h16M7 7h.01', agent: 'M4 6h16v12H4zM8 10l2 2-2 2M12.5 14H16', open: 'M3 7h6l2 2h10v10H3z',
     hand: 'M8 12V6a1.5 1.5 0 013 0v5M11 10V4.5a1.5 1.5 0 013 0V11M14 10V6a1.5 1.5 0 013 0v8a6 6 0 01-6 6c-3 0-4-1.5-6-5l-1-2a1.5 1.5 0 012.5-1.5L8 13', way: 'M5 20c6 0 0-8 7-8s2-8 7-8M16 2l3 2-2 3', broom: 'M14 4l-3 8M7 12h8l2 8H5z', star: 'M12 4l2.3 5 5.4.600-4 3.7 1.1 5.4L12 16l-4.8 2.7 1.1-5.4-4-3.7 5.4-.600z',
+    again: 'M19.500 12a7.500 7.500 0 11-2.200-5.300M19.500 3.500v4.500H15',
+    send: 'M21 3L3 10.500l7 3 3 7.500zM10 13.500L21 3',
     left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', down: 'M5 9l7 7 7-7', high: 'M5 15l7-7 7 7', dice: 'M5 5h14v14H5zM9 9h.01M15 15h.01M12 12h.01M15 9h.01M9 15h.01', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13'
   };
   Remi.icon = function (name) { return '<svg data-icon="' + name + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + I[name] + '"/></svg>'; };

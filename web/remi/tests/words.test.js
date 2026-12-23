@@ -78,3 +78,9 @@ test('another language is not taken for bad English', () => {
   for (const [t, ok] of [['speel als de ridder', (g) => g.hero.look === 'tin' && g.feel.speed === 50], ['er springt zu niedrig', (g) => g.feel.jump > 50 && g.world.mood === 'mist'], ['lass ihn höher springen', (g) => g.feel.jump > 50 && g.world.mood === 'mist'], ['salta más bajo', (g) => g.feel.jump < 50], ['saute plus bas', (g) => g.feel.jump < 50], ["c'est trop difficile", (g) => !count(g, 'f')], ["c'est trop facile", (g) => count(g, 'f') > 1], ['es demasiado fácil', (g) => count(g, 'f') > 1],
     ['quita la música', (g) => g.sound.tune === 'none'], ['make it geen frog', (g) => g.hero.main === 'leaf'], ['noem het spel Kikkerland', (g) => g.name === 'Kikkerland'], ['appelle le jeu Lune', (g) => g.name === 'Lune']]) assert.ok(ok(after(t)), t + ' -> ' + wish(t, now).says);
 });
+
+test('share, a link, a game site: he opens Keep and says what it is for', () => {
+  for (const t of ['share my game', 'how do I share this', 'can i send it to my friends', 'make a link', 'where is the link', 'share', 'deel mijn spel', 'spiel teilen', 'comparte el juego', 'partager le jeu']) { const a = wish(t, now); assert.ok(a.tool === 'keep' && /link/.test(a.says) && a.offers[0].act === 'send' && !a.order, t + ': ' + a.says); }
+  for (const t of ['how do I put it on itch.io', 'upload to itch', 'publish my game', 'put it on the internet', 'make a zip']) { const a = wish(t, now); assert.ok(a.tool === 'keep' && /itch\.io/.test(a.says) && !a.order, t + ': ' + a.says); }
+  assert.match(wish('make him look like Link', now).says, /looks of my own/); assert.match(wish('I want to play with my friend', now).says, /one player/); assert.strictEqual(wish('shake more', now).act, undefined);
+});

@@ -23,6 +23,7 @@ Needs node and Godot 4.7: `node tools/setup.mjs godot` fetches it, checked, and 
 | `page/exact.js` | What is said exactly, asked by `wish.js` before its own rules: who is meant ("slower foes" is no wish for a slower hero), numbers ("jump 20", "10% higher" is 10% more height, "only 3 foes"), and `receipt()`: what a wish has changed, in a few words, shown with Undo. `tests/exact.test.js` holds about 200 sentences with their exact results, and 1,300 everyday words that are never bent into others |
 | `page/way.js`, `godot/way_bot.gd` | can the light be reached? The page plays the hero's real moving and finds the presses; the bot plays them again in the real game |
 | `page/app.js`, `tools.js`, `paper.js`, `remi.js`, `share.js`, `loader.js` | the parts of the page |
+| `page/link.js`, `card.jpg` | a game as a link: every choice lies in the address itself (behind `#game=`), no server sees it. Whoever opens it sees only the game, Remi and one way on (`body.guest` in `app.js`), and nothing is kept before "Make your own from this". `card.jpg` is the picture that chats show under a link; `tools/card.cjs` makes it from the real game, and the build names it once it knows the address of the page (`REMI_HOME`, or Vercel's own) |
 | `page/ghost.js`, `builder.js` | the four builders of Ghost Code (Gamer, Slash, Architect, Duo): who fits, the order, and the messages with Ghost Chat's page `/remi` (its side: `lib/remi/bridge.ts` there) |
 | `page/tokens.css` | colours and shapes, with the names of Ghost Chat and PipReader |
 | `../../tools/remi.gd` | makes the whole Godot project out of a `remi.json` |
@@ -35,12 +36,9 @@ One small text with a version number. `Keep` saves and opens it. The whole Godot
 
 ## Tests
 ```
-node --test web/remi/tests/page.test.js                          choices, word rules, drawing, zip, contrast; one second
-node --test web/remi/tests/moves.test.js                         own moves: pulling at a joint, poses in and out, what may come in; one second
-node --test web/remi/tests/noises.test.js                        own sounds: what may come in, dice that always fit; one second
-node --test web/remi/tests/ghost.test.js                         the four builders, the order, who is listened to; one second
+node --test web/remi/tests/*.test.js                             everything that needs no game: choices, words, exact wishes, moves, sounds, links, zip, builders; five seconds
 node web/remi/tests/godot.js --work <the folder of the build>    the real game takes every change, and wins 60 drawn rooms on the ways that the page found; own moves are painted and worn (--only moves or noises: this part alone)
-node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk; one part alone: desk, phone, moves, odd (hands that do what one does not expect) or inside (in a stand-in for Ghost Chat)
+node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk; one part alone: desk, phone, moves, odd (hands that do what one does not expect), friend (a link is made, opened, won and made one's own) or inside (in a stand-in for Ghost Chat)
 proof/run-tests.sh test_from_remi                                two texts of `Keep` become whole games, one with kits= too, and their own tests are green; two minutes
 ```
 After a change of `choices.json`, `page/choices.js` or `page/way.js`: `node web/remi/tests/make_same.js`. LOOK at the pictures too.

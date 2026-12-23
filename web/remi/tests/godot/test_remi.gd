@@ -21,6 +21,7 @@ func run() -> void:
 	await _nonsense()
 	await _light_and_way()
 	await _presses()
+	await _thumbs()
 
 
 func _load(name_: String) -> Variant:
@@ -217,6 +218,41 @@ func _presses() -> void:
 	await _tell({"do": "press", "act": "right", "down": true}, 30)
 	await _tell({"do": "press", "act": "right", "down": false})
 	check(game.room.hero.position.x > x + 30.0, "the thumb buttons of the page walk")
+
+
+func _thumbs() -> void:
+	await _tell({"do": "choose", "choices": {}})
+	await _tell({"do": "title"})
+	check("Z" in GameData.WORDS.begin and GameData.WORDS.keys != "", "with keys the title speaks of keys")
+	await _tell({"do": "touch", "on": true})
+	check(GameData.WORDS.begin == "TAP TO PLAY" and GameData.WORDS.keys == "" and not "JUMP" in GameData.WORDS.again, "with thumbs of a tap, and of no key")
+	await steps(40)
+	await _tell({"do": "tap"}, 3)
+	var up := game.room.hero.vel.y
+	check(game.mode == GameMain.Mode.PLAY and up >= 0.0 and game.room.hero.st != "jump", "a tap begins, and is not the first jump")
+	await steps(150)
+	var wants := _heard("want")
+	var signs := game.room.get_children().filter(func(n: Node) -> bool: return n is ActHint)
+	check(not wants.is_empty() and wants.back().acts == ["act_right"], "the page hears which button is wanted: %s" % [wants])
+	check(not signs.is_empty() and signs.all(func(n: Node) -> bool: return n.modulate.a == 0.0), "and no key hangs over his head")
+	await _tell({"do": "press", "act": "right", "down": true}, 60)
+	await _tell({"do": "press", "act": "right", "down": false})
+	check(not "act_right" in _heard("want").back().acts, "done: that button goes out, the next one comes: %s" % [_heard("want").back().acts])
+	var far := game.room.hero.position.x
+	await _tell({"do": "tap"}, 3)
+	check(absf(game.room.hero.position.x - far) < 12.0, "a tap on the picture while one plays does nothing")
+	await _tell({"do": "again"}, 2)
+	check(game.mode == GameMain.Mode.PLAY and game.clock < 6 and absf(game.room.hero.position.x - game.room.map.spawn("P").x) < 2.0, "Again: from the start, the clock too")
+	game.room.hero.place(Vector2(game.room.goal))
+	await steps(6)
+	await _tell({"do": "tap"}, 3)
+	check(game.mode == GameMain.Mode.WON, "a tap right at the light is still one of the fight")
+	await steps(40)
+	await _tell({"do": "tap"}, 3)
+	check(game.mode == GameMain.Mode.PLAY, "a later one plays again")
+	await _tell({"do": "touch", "on": false}, 120)
+	signs = game.room.get_children().filter(func(n: Node) -> bool: return n is ActHint)
+	check("Z" in GameData.WORDS.begin and not signs.is_empty() and signs.all(func(n: Node) -> bool: return n.modulate.a == 1.0) and _heard("want").back().acts == [], "keys again: the signs are back, no button is lit")
 	game.queue_free()
 
 

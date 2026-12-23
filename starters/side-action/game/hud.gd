@@ -15,11 +15,11 @@ func _draw() -> void:
 		GameMain.Mode.TITLE:
 			draw_rect(Rect2(0, 36, picture.x, 88), Color(col.line, 0.7))
 			_big(Vector2(middle.x, 46), ProjectSettings.get_setting("application/config/name"), 5.0, col.ink)
-			_big(Vector2(middle.x, 86), "PRESS JUMP  (Z, SPACE OR A)", 2.0, col.goal if game.clock / 30 % 2 == 0 else col.ink)
-			ActText.write(self, Vector2(middle.x, 108), "X CUT     UP + X LIFT     DOWN + X FINAL     C DASH     ESC PAUSE", col.soft, true)
+			_big(Vector2(middle.x, 86), GameData.WORDS.begin, 2.0, col.goal if game.clock / 30 % 2 == 0 else col.ink)
+			ActText.write(self, Vector2(middle.x, 108), GameData.WORDS.keys, col.soft, true)
 			return
-		GameMain.Mode.WON: _words("YOU ARE THERE", "%d.%d S    JUMP: AGAIN" % [game.clock / 60, game.clock % 60 / 6], col.goal)
-		GameMain.Mode.LOST: _words("DOWN", "JUMP: AGAIN", col.health)
+		GameMain.Mode.WON: _words(GameData.WORDS.won, "%d.%d S    %s" % [game.clock / 60, game.clock % 60 / 6, GameData.WORDS.again], col.goal)
+		GameMain.Mode.LOST: _words(GameData.WORDS.lost, GameData.WORDS.again, col.health)
 		GameMain.Mode.PAUSE:
 			draw_rect(menu_box(), Color(col.line, 0.92))
 			for i in game.menu.size():

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|inside]        needs playwright with chromium */
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|inside]        needs playwright with chromium */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
 const [PAGE, SHOTS, ONLY] = process.argv.slice(2).map((a, i) => (i < 2 ? path.resolve(a) : a));
@@ -112,7 +112,7 @@ async function person(browser, name, how, url) {
   n = await now(page); check(/^20 now, 4\.4 blocks high/.test(await say('jump 20')) && (await now(page)).feel.jump === 20 && /^Jump \d+ to 20Undo$/.test(await under.textContent()), 'EXACT numbers: "jump 20" is 20, and what changed stands below with Undo'); await shot('a-receipt');
   await under.getByRole('button', { name: 'Undo' }).click(); await wait(200); check((await now(page)).feel.jump === n.feel.jump && /^Jump 20 to \d+$/.test(await under.textContent()), 'that Undo takes it back');
   await say('jump 30'); await page.evaluate(() => Remi.app.set({ feel: { speed: 41 } })); await wait(150); check(await under.textContent() === '', 'an Undo that would take back something else is gone'); await page.locator('#undo').click(); await page.locator('#undo').click(); await wait(150);
-  check(/foes are I can't change/.test(await say('make the foes slower')) && (await now(page)).feel.speed === n.feel.speed && /faster hero/.test(await under.textContent()), 'slower FOES do not make the hero slow'); check(/keep it/.test(await say('share my game')) && await page.locator('[data-tool=keep][aria-selected=true]:visible').count() > 0, '"share" opens Keep and shakes nothing');
+  check(/foes are I can't change/.test(await say('make the foes slower')) && (await now(page)).feel.speed === n.feel.speed && /faster hero/.test(await under.textContent()), 'slower FOES do not make the hero slow'); check(/^A link holds/.test(await say('share my game')) && await page.locator('[data-tool=keep][aria-selected=true]:visible').count() > 0, '"share" opens Keep and shakes nothing');
   n = await now(page); await page.locator('#dice').click(); await wait(400); const rolled = await now(page); check(rolled.hero.look !== n.hero.look && rolled.world.time !== n.world.time && /Ta-da/.test(await page.locator('#says').textContent()), 'DICE: one tap, a whole new look'); await shot('a-dice');
   await under.getByRole('button', { name: 'Undo' }).click(); await wait(300); check(JSON.stringify(await now(page)) === JSON.stringify(n), 'and one tap takes it back');
   check(/one kind of foe/.test(await say('give him a dragon to ride')) && /^Two more foes/.test(await under.textContent()), 'what he cannot do he says, with the nearest thing first'); await shot('a-words');
@@ -134,9 +134,13 @@ async function person(browser, name, how, url) {
 
   if (phone) await page.touchscreen.tap(...Object.values(await page.locator('#play').boundingBox().then((q) => ({ x: q.x + q.width / 2, y: q.y + q.height / 2 })))); else await page.locator('#play').click();
   await wait(900); await shot('c-play'); const x = await page.evaluate(() => Remi.app.game().x);
+  if (phone) {
+    await page.locator('#anew').tap(); await page.waitForFunction(() => document.querySelector('.thumb.want'), null, { timeout: 8000 }).catch(() => {}); check(await page.locator('.thumb.want').count() > 0, 'THUMBS: the button that is wanted glows: ' + await page.locator('.thumb.want').evaluateAll((e) => e.map((b) => b.dataset.act))); await shot('c-glow');
+    const apart = await page.evaluate(() => { const r = (e) => e.getBoundingClientRect(), b = r(document.getElementById('bubble')), f = r(document.getElementById('frame')), m = r(document.getElementById('mascot')); const hits = (q) => !(b.right <= q.left || b.left >= q.right || b.bottom <= q.top || b.top >= q.bottom); return { below: m.top >= f.bottom - 14 && getComputedStyle(document.getElementById('host')).visibility === 'visible', free: ![...document.querySelectorAll('.thumb')].some((t) => hits(r(t))) }; }); check(apart.below && apart.free, 'held upright he stands below the picture and covers no button ' + JSON.stringify(apart));
+  }
   if (phone) { const t = await page.locator('.thumb[aria-label=Right]').boundingBox(), cdp = await page.context().newCDPSession(page), p = [{ x: t.x + 20, y: t.y + 20 }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: p }); await wait(700); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
   else { await page.keyboard.down('ArrowRight'); await wait(700); await page.keyboard.up('ArrowRight'); }
-  await wait(200); check(await page.evaluate(() => Remi.app.game().x) > x + 20, 'PLAY: he walks'); await page.locator('#leave').click(); await wait(500); check(!await page.evaluate(() => document.body.classList.contains('playing')), 'and back to the studio');
+  await wait(200); check(await page.evaluate(() => Remi.app.game().x) > x + 20, 'PLAY: he walks'); { const far = await page.evaluate(() => Remi.app.game().x); await page.locator('#anew').click(); await wait(300); check(await page.evaluate(() => Remi.app.game().x) < far - 20, 'AGAIN: from the start'); } await page.locator('#leave').click(); await wait(500); check(!await page.evaluate(() => document.body.classList.contains('playing')), 'and back to the studio');
   if (!phone) { await page.locator('#theme').click(); await wait(500); await shot('d-dark'); await page.locator('#theme').click(); }
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
   return { zipFile, n };
@@ -145,14 +149,18 @@ async function person(browser, name, how, url) {
 async function outOfTheZip(browser, zipFile, n) {
   console.log('\n--- the zip'); const dir = path.join(SHOTS, 'zip'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
   check(spawnSync('python3', ['-I', '-m', 'zipfile', '-e', zipFile, dir]).status === 0, `another program opens it, ${(fs.statSync(zipFile).size / 1e6).toFixed(1)} MB`);
-  const top = path.join(dir, fs.readdirSync(dir)[0]), errors = [], page = await open(browser, { viewport: { width: 1280, height: 720 } }, errors, 'file://' + encodeURI(path.join(top, 'index.html')));
+  check(fs.readdirSync(dir).includes('index.html') && fs.readdirSync(dir).filter((f) => /html$/.test(f)).length === 1, 'index.html lies on top, where game sites look for it'); const top = dir, errors = [], page = await open(browser, { viewport: { width: 1280, height: 720 } }, errors, 'file://' + encodeURI(path.join(top, 'index.html')));
   await page.evaluate(() => { const t = setInterval(() => { if (window.RemiPage) { clearInterval(t); const h = RemiPage.heard; window.said = []; RemiPage.heard = (l) => { said.push(JSON.parse(l)); h(l); }; } }, 5); });
   await page.waitForFunction(() => document.getElementById('wait').hidden, null, { timeout: 120000 }); await wait(1500); await page.screenshot({ path: path.join(SHOTS, 'zip-title.png') });
   await page.keyboard.press('KeyZ', { delay: 90 }); await wait(900); await page.keyboard.down('ArrowRight'); await wait(800); await page.keyboard.up('ArrowRight'); await page.keyboard.press('KeyX'); await wait(150); await page.screenshot({ path: path.join(SHOTS, 'zip-play.png') });
   const said = await page.evaluate(() => window.said), mine = JSON.parse(fs.readFileSync(path.join(top, 'remi.json')));
   check(said.some((w) => w.mode === 'play') && said.filter((w) => w.x).length > 3, 'the game out of the zip is played, straight from the disk'); check(mine.name === n.name && await page.title() === n.name, 'with the name it was given');
   await page.waitForFunction(() => said.some((w) => w.e === 'painted'), null, { timeout: 60000 }).then(() => check(!!mine.moves.run, 'and with his own way to run'), () => check(false, 'and with his own way to run'));
-  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+  await page.context().close();
+  const hand = await open(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, errors, 'file://' + encodeURI(path.join(top, 'index.html')));
+  await hand.waitForFunction(() => document.getElementById('wait').hidden, null, { timeout: 120000 }); await hand.evaluate(() => { const h = RemiPage.heard; window.mode = 'title'; RemiPage.heard = (l) => { const w = JSON.parse(l); if (w.mode) window.mode = w.mode; h(l); }; }); await wait(1200); await hand.screenshot({ path: path.join(SHOTS, 'zip-phone.png') });
+  const c = await hand.locator('#canvas').boundingBox(); await hand.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2); await wait(500); check(await hand.evaluate(() => window.mode) === 'play', 'on a phone a tap in the middle begins'); await hand.locator('#anew').tap(); await wait(300); check(await hand.evaluate(() => window.mode) === 'play', 'and there is a button for the start'); await hand.context().close();
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | '));
 }
 
 async function inGhostChat(browser, url) {
@@ -167,6 +175,33 @@ async function inGhostChat(browser, url) {
   check(await again.evaluate(() => { const a = document.activeElement; return a.id === 'asks' && a.selectionStart === 3 && a.value === 'one\ntwo'; }) && await again.locator('.builders [role=radio]').count() === 2, 'Ghost Chat says who is there while one writes: the pen stays where it was');
   check(got.length === 1 && got[0].agent === 'architect' && /ten levels and saving/.test(got[0].order) && got[0].order.length < 20000, 'Ghost Chat gets the order, once, for the right one'); check(/in the box/.test(await again.locator('#says').textContent()), 'and he says what comes next');
   await page.screenshot({ path: path.join(SHOTS, 'inside.png') }); check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
+/** Two people: one makes a link of a game, the other one opens it, wins, and makes it their own. No game of theirs is touched by it. */
+async function friend(browser, name, how, url) {
+  console.log('\n--- a friend, ' + name); const phone = name === 'phone', errors = [], shot = (page, what) => page.screenshot({ path: path.join(SHOTS, `friend-${name}-${what}.png`) }), said = (page) => page.locator('#says').textContent();
+  const maker = await open(browser, how, errors, url, phone ? () => { navigator.share = (d) => { window.shared = d; return Promise.resolve(); }; } : undefined); await ready(maker);
+  await maker.evaluate(() => { Remi.app.wish('first steps'); Remi.app.wish('call it Moss & Bell'); Remi.app.wish('play as Tin'); Remi.app.set({ moves: { run: Remi.all.moves.run.keys } }); }); await wait(300);
+  await maker.locator((phone ? '.tabs ' : '#nav ') + '[data-tool=keep]').click(); await wait(400); await shot(maker, '0-keep'); await maker.getByRole('button', { name: 'Send to a friend' }).click(); await wait(400);
+  const link = phone ? await maker.evaluate(() => window.shared && window.shared.url) : await maker.evaluate(() => navigator.clipboard.readText()), game = await now(maker);
+  check(link && link.startsWith(url + '#game=1') && !/\s/.test(link), 'one tap makes the link: ' + String(link).slice(0, 60) + ' ... ' + String(link).length + ' letters'); if (phone) check(/Moss and Bell/.test(await maker.evaluate(() => window.shared.text)), 'the phone\'s own way to share gets it, with a line of words'); else check(/^Copied/.test(await said(maker)), 'and he says so: ' + await said(maker));
+  await maker.context().close();
+
+  const mine = () => { if (!localStorage.getItem('remi.games')) { localStorage.setItem('remi.games', JSON.stringify({ g1: { at: 5, game: { remi: 1, name: 'Mine' }, wishes: ['a boat'] } })); localStorage.setItem('remi.now', '"g1"'); } };
+  const page = await open(browser, how, errors, link, mine), kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('remi.games'))); const first = await said(page); check(/^Somebody made/.test(first), 'he knows at once that it is a present: ' + first); await shot(page, '1-load');
+  await ready(page); await wait(1500); await shot(page, '2-there'); const got = await now(page); check(JSON.stringify({ ...got, way: 0 }) === JSON.stringify({ ...game, way: 0 }) && await page.locator('#gameName').textContent() === game.name && await page.evaluate(() => Remi.app.game().mode) === 'title', 'the same game, on its title');
+  check(!await page.locator('#panel').isVisible() && !await page.locator('#composer').isVisible() && !await page.locator('#nav').isVisible() && await page.locator('#tap').isVisible() && await page.locator('#own').isVisible(), 'only the game, Remi and one way on');
+  const over = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(), t = r('tap'), f = r('frame'), o = r('own'); return t.left >= f.left && t.right <= f.right && t.top >= f.top && t.bottom <= f.bottom && o.top >= f.bottom && o.bottom <= innerHeight && document.documentElement.scrollHeight <= innerHeight; }); check(over, 'Play lies in the picture, the rest below, nothing over the edge');
+  if (phone) { await page.setViewportSize({ width: 844, height: 390 }); await wait(500); await shot(page, '2-across'); await page.setViewportSize({ width: 390, height: 844 }); await wait(400); }
+  await page.waitForFunction(() => Remi.app.way().done, null, { timeout: 60000 }); check(Object.keys(await kept()).join() === 'g1' && (await kept()).g1.game.name === 'Mine', 'nothing of it is kept in the friend\'s browser');
+  if (phone) await page.locator('#tap').tap(); else await page.locator('#tap').click(); await wait(900); check(await page.evaluate(() => Remi.app.game().mode === 'play' && document.body.classList.contains('playing')) && !await page.locator('#tap').isVisible(), 'Play plays');
+  await page.evaluate(() => Remi.game.send({ do: 'way', way: Remi.app.way().way })); await page.waitForFunction(() => Remi.app.game().mode === 'won', null, { timeout: 90000 }).catch(() => {}); await wait(700); await shot(page, '3-won'); check(await page.locator('#endAgain').isVisible() && await page.locator('#endOwn').isVisible(), 'at the light: Again, or make your own');
+  await page.locator('#endAgain').click(); await wait(500); check(await page.evaluate(() => Remi.app.game().mode) === 'play' && !await page.locator('#endOwn').isVisible(), 'Again plays again'); await page.locator('#leave').click(); await wait(500);
+  await page.locator('#own').click(); await wait(900); await shot(page, '4-own'); const all = await kept(), ids = Object.keys(all);
+  check(ids.length === 2 && all.g1.game.name === 'Mine' && all.g1.wishes[0] === 'a boat' && ids.some((k) => all[k].game.name === game.name) && !/#/.test(page.url()), 'their own copy beside their own game: ' + ids.map((k) => all[k].game.name)); check(await page.locator('#composer').isVisible() && /yours too/.test(await said(page)), 'and the whole workshop is open: ' + await said(page));
+  await page.evaluate(() => Remi.app.wish('make it night')); await wait(700); check(Object.values(await kept()).filter((g) => g.game.world.time === 'night').length === 1, 'what they change is kept from now on');
+  await page.goto(url + '#game=1abc'); await wait(300); await ready(page); check(/torn/.test(await said(page)) && !/#/.test(page.url()) && (await now(page)).name === game.name && await page.locator('#composer').isVisible(), 'a torn link: ' + await said(page)); await shot(page, '5-torn');
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
 async function badDay(browser, url) {
@@ -249,6 +284,8 @@ async function oddPhone(browser, url) {
     if (!ONLY || ONLY === 'phone') await person(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || /^moves(-desk)?$/.test(ONLY)) await puppet(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^moves(-phone)?$/.test(ONLY)) await puppet(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (!ONLY || /^friend(-desk)?$/.test(ONLY)) await friend(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
+    if (!ONLY || /^friend(-phone)?$/.test(ONLY)) await friend(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'odd') { await oddDesk(browser, url); await oddPhone(browser, url); }
     if (made) { await outOfTheZip(browser, made.zipFile, made.n); await badDay(browser, url); }
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
