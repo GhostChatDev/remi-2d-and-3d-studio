@@ -23,6 +23,7 @@ func run() -> void:
 	await _answers()
 	await _hints()
 	await _foe()
+	await _won()
 	await _blows()
 	await _look()
 	await _pause()
@@ -259,6 +260,21 @@ func _foe() -> void:
 	foe.take({"damage": 999, "dir": 1})
 	await frames(int(foe.data.dead_steps) + 20)
 	check(not is_instance_valid(foe) and room.foes_left() == room.foes.size() - 1, "a beaten foe is gone")
+
+
+## The light comes in the very moment in which a foe raises its weapon.
+func _won() -> void:
+	await _again()
+	var foe := room.foes[0]
+	foe.place(hero.position + Vector2(hero.size.y, 0))
+	foe.rest_left = 0
+	for i in 150:
+		if foe.st != "warn":
+			await physics_frame
+	var hp := hero.hp
+	room.goal = hero.position
+	await frames(400)
+	check(foe.st == "move" and game.mode == GameMain.Mode.WON and hero.hp == hp, "who has reached the light has won: no foe strikes him down there")
 
 
 ## Every blow plays by its name, alone, to be filmed; the blade stays above the ground, and who is thrown up flies as high as the number says.
