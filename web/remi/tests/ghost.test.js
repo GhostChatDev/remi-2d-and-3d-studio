@@ -19,7 +19,8 @@ test('the four builders the owner asked for, in plain words', () => {
 });
 
 test('who fits what is asked for', () => {
-  for (const [words, who] of [['add a boss who throws bells', 'gamer'], ['', 'gamer'], ['make it 3D', 'slash'], ['more particles when I hit', 'slash'], ['ten levels and saving', 'architect'], ['a story with talking frogs', 'architect'], ['the jump is broken', 'duo'], ['the door does not open', 'duo'], ["the foe doesn\u2019t move", 'duo'], ['a sword that saves energy', 'gamer']]) assert.equal(ghost.fits(words), who, words);
+  for (const [words, who] of [['add a boss who throws bells', 'gamer'], ['', 'gamer'], ['make it 3D', 'slash'], ['more particles when I hit', 'slash'], ['ten levels and saving', 'architect'], ['a story with talking frogs', 'architect'], ['the jump is broken', 'duo'], ['the door does not open', 'duo'], ["the foe doesn\u2019t move", 'duo'], ['a sword that saves energy', 'gamer'],
+    ["the door won\u2019t open", 'duo'], ["the jump isn't working", 'duo'], ['he cant move any more', 'duo'], ['light effects when I hit', 'slash'], ['snow and glowing lamps', 'slash'], ['save my progress', 'architect'], ['a light sword', 'gamer'], ['the boss never stops shooting', 'gamer'], ['a wrong turn that leads to a secret', 'gamer']]) assert.equal(ghost.fits(words), who, words);
 });
 
 test('the order holds the game, the wishes, the word for that agent, and works without the studio', () => {
@@ -41,6 +42,8 @@ test('only Ghost Chat around the page counts as Ghost Chat', () => {
   assert.equal(ghost.hostOf(win('https://www.ghostchat.tech')), 'https://www.ghostchat.tech');
   for (const bad of ['https://evil.example', 'https://ghostchat.tech.evil.example', 'http://ghostchat.tech', '']) assert.equal(ghost.hostOf(win(bad)), null, bad);
   assert.equal(ghost.hostOf(win('', { document: { referrer: GC + '/remi' } })), GC, 'a browser without ancestorOrigins');
+  const local = (hostname) => { const w = win('http://localhost:3000'); w.location.hostname = hostname; return ghost.hostOf(w); };
+  assert.equal(local('127.0.0.1'), 'http://localhost:3000', 'both at home, while we build it'); assert.equal(local('remi.ghostchat.tech'), null, 'the real page does not talk to whatever runs on somebody\u2019s computer');
   const alone = win(GC); alone.parent = alone;
   assert.equal(ghost.hostOf(alone), null, 'in a tab of its own');
 });
@@ -55,6 +58,7 @@ test('inside Ghost Chat: calls until somebody answers, hands over, and hears the
   w.hears({ type: 'ghostchat:remi', agents: ['duo', 'gamer'] }, { source: {} }); assert.equal(ghost.inside(), false, 'another window');
   w.hears({ type: 'ghostchat:remi', agents: ['duo', 'gamer', 'constructor', 7] });
   assert.deepEqual(ghost.offered(), ['gamer', 'duo']); assert.equal(news, 1);
+  w.hears({ type: 'ghostchat:remi', agents: ['duo', 'gamer'] }); assert.equal(news, 1, 'the same answer again changes nothing');
   w.timers.shift()[0](); assert.equal(w.said.length, 2, 'it stops calling');
   const asked = ghost.build('gamer', 'Build it'), [m, to] = w.said[2];
   assert.equal(to, GC); assert.deepEqual({ ...m, id: 0 }, { type: 'remi:build', id: 0, agent: 'gamer', order: 'Build it' });
@@ -75,7 +79,7 @@ test('on its own website nothing is said to anybody, and all four stand there', 
 
 test('one wish on each line; and the new files fetch nothing, the address of Ghost Code is only opened by a tap', () => {
   assert.deepEqual(builder.lines(' a boss \n\n  more foes\n'), ['a boss', 'more foes']);
-  assert.equal(builder.lines('x\n'.repeat(50)).length, 20);
+  const many = builder.lines(Array.from({ length: 50 }, (_, i) => 'wish ' + i).join('\n')); assert.equal(many.length, 20); for (let i = 0; i < 50; i++) assert.ok(many.join('; ').split('; ').includes('wish ' + i), 'wish ' + i + ' is not lost');
   const both = ['ghost.js', 'builder.js'].map((f) => fs.readFileSync(path.join(__dirname, '../page', f), 'utf8')).join('\n');
   assert.doesNotMatch(both, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.src\s*=|innerHTML/);
   assert.deepEqual(both.match(/https?:\/\/[^'\s]+/g), ['https://ghostchat.tech/code']);

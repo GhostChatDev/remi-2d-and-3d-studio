@@ -18,8 +18,8 @@
     architect: { name: 'Ghost Architect', good: 'Many levels, saving, menus, a story', how: 'You are the planner here. First a short plan of the parts (levels as data, saving, menus, story), then build them one after the other. The game can be played after each.' },
     duo: { name: 'Ghost Duo', good: 'Something is wrong: it finds and mends it', how: 'You are the mender here. First show the fault with a test that fails, then the smallest mend, then the whole check. No new things unless they are asked for.' }
   };
-  var RULES = [['duo', /\b(bug|bugs|broken|fix|mend|crash\w*|wrong|stuck|glitch\w*|(does ?n[o']?t|not|never) (work|open|start|stop|move)\w*)\b/], ['slash', /\b(3 ?d|three dimension\w*|shaders?|particles?|lighting|cinematic)\b/],
-    ['architect', /\b(levels|chapters?|saving|save (games?|progress|the game|my game|points?|slots?)|saved games?|menus?|settings|story|quests?|dialogue|talk\w*|shop|inventory|online|high ?scores?|many rooms|world map)\b/]];
+  var RULES = [['duo', /\b(bugs?|broken|fix|mend|crash\w*|(is|goes|went|something|feels|looks) wrong|stuck|glitch\w*|((does|do|is|wo|ca|can|did) ?n[o']?t|not|never) (work|open|start|stop|move)(s|ing)?(?! (shoot|jump|fir)ing)( any ?more)?)\b/], ['slash', /\b(3 ?d|three dimension\w*|shaders?|particles?|effects?|lighting|glow\w*|snow|rain|fog|cinematic)\b/],
+    ['architect', /\b(levels|chapters?|saving|save (my |the )?(games?|progress|points?|slots?)|saved games?|menus?|settings|story|quests?|dialogue|talk\w*|shop|inventory|online|high ?scores?|many rooms|world map)\b/]];
   /** Who fits what was asked for. A plain guess by words; the person can always take another. */
   function fits(words) { var t = String(words || '').toLowerCase().replace(/\u2019/g, "'"), hit = RULES.filter(function (r) { return r[1].test(t); })[0]; return hit ? hit[0] : 'gamer'; }
 
@@ -42,13 +42,18 @@
     if (win.parent === win) return null;
     var list = win.location.ancestorOrigins, from = list && list.length ? list[0] : '';
     if (!from) try { from = new URL(win.document.referrer).origin; } catch (e) { from = ''; }
+    var home = /^http:/.test(from);                                        // Ghost Chat on one's own computer: only for a Remi that runs there too
+    if (home && !/^(localhost|127\.0\.0\.1)$/.test(win.location.hostname)) return null;
     return HOSTS.some(function (h) { return h.test(from); }) ? from : null;
   }
   function heard(e) {
     if (!host || e.origin !== host || e.source !== here.parent) return;
     var d = e.data;
     if (!d || typeof d !== 'object') return;
-    if (d.type === 'ghostchat:remi' && Array.isArray(d.agents)) { offered = Object.keys(AGENTS).filter(function (a) { return d.agents.indexOf(a) >= 0; }); changed(); }
+    if (d.type === 'ghostchat:remi' && Array.isArray(d.agents)) {
+      var had = offered.join(); offered = Object.keys(AGENTS).filter(function (a) { return d.agents.indexOf(a) >= 0; });
+      if (offered.join() !== had) changed();
+    }
     if (d.type === 'ghostchat:remi-build' && typeof d.id === 'string' && Object.prototype.hasOwnProperty.call(waits, d.id)) { waits[d.id](d.ok === true ? 'ok' : d.error === 'sign_in' ? 'sign_in' : 'no'); }
   }
   function begin(win, onChange) {
