@@ -55,3 +55,26 @@ test('the dice always gives a whole look that the game knows, and another one th
   for (let i = 0; i < 300; i++) { const a = W.surprise(game, dice), next = C.change(game, a.changes); for (const part of ['hero', 'world', 'sound']) for (const k of Object.keys(a.changes[part])) assert.strictEqual(next[part][k], a.changes[part][k], k); assert.notStrictEqual(next.hero.look, game.hero.look); assert.notStrictEqual(next.world.time, game.world.time); assert.deepStrictEqual(next.room, game.room); seen.add(JSON.stringify(a.changes)); game = next; }
   assert.ok(seen.size > 200); assert.ok(W.surprise(now, () => 1).says); for (const t of ['surprise me', 'random', 'this is boring', 'make it cool']) assert.strictEqual(wish(t, now).act, 'surprise', t);
 });
+
+test('small talk is no order for a builder, and a cry for help is heard', () => {
+  for (const t of ['yes', 'ok', 'no', 'cool', 'wow!', 'lol', 'i love it', 'i won', 'Good job Remi', 'this is so cool']) { const a = wish(t, now); same(t); assert.strictEqual(a.order, undefined, t); assert.ok(a.says && a.offers.length, t); }
+  for (const t of ['i need help', 'can you help me', 'i dont understand', "i don't get it", 'hilfe', 'ayuda', 'aide']) { const a = wish(t, now); same(t); assert.strictEqual(a.order, undefined, t); assert.match(a.says, /own words|Try: /, t); }
+  for (const t of ['is it night', 'is there a dragon', 'when will it be night', 'does it cost anything', 'are there more coins']) { const a = wish(t, now); same(t); assert.notStrictEqual(a.act, 'surprise', t); assert.strictEqual(a.order, undefined, t); }
+  for (const [t, says] of [['how do i climb', /he climbs/], ['how do i get up there', /he climbs/], ['how can he get over the wall', /he climbs/], ['how do i beat the monster', /Press X/], ['where do i go', /^Get to the light/], ['how does this work', /^My workshop/], ['how do i move the light', /draw yourself/], ['how do i undo', /arrow/]]) assert.match(wish(t, now).says, says, t);
+  assert.strictEqual(wish('is it possible to win?', now).act, 'way'); assert.strictEqual(wish('does he dance when he wins?', now).act, 'dance');
+});
+
+test('what the workshop has is shown, not handed to a builder', () => {
+  for (const [t, tool] of [['draw a wall', 'room'], ['add a platform', 'room'], ['add a block', 'room'], ['delete the floor', 'room'], ['change the hero', 'hero'], ['another character', 'hero'], ['change the world', 'world'], ['change the background', 'world'], ['change the time', 'world'], ['turn the lights off', 'world']]) { const a = wish(t, now); same(t); assert.ok(a.offers && a.offers.some((o) => o.tool === tool), t + ': ' + a.says); }
+});
+
+test('a right English word is never taken for a mistake', () => {
+  for (const w of 'block blocks blank swap down file scare stage stranger friendly feast fist stamp shower shame blame fired spoke drawn firm grew guide gross remote root stats dare stroke lover stays trips fever blown blake stake forecast slot loser chin weigh sprint spine mint stare players movies starts frog'.split(' ')) assert.strictEqual(W.hear('add a ' + w, true), null, w);
+  const loud = C.change(now, { sound: { loud: 8, music: 6 } }), quieter = after('turn the music down', loud); assert.deepStrictEqual([quieter.sound.music, quieter.sound.tune], [4, now.sound.tune]); same('turn it down'); same('swap the hero');
+});
+
+test('another language is not taken for bad English', () => {
+  for (const t of ['ich verstehe das nicht', 'mach es nicht dunkel', 'ik wil niet dat het donker is']) same(t);
+  for (const [t, ok] of [['speel als de ridder', (g) => g.hero.look === 'tin' && g.feel.speed === 50], ['er springt zu niedrig', (g) => g.feel.jump > 50 && g.world.mood === 'mist'], ['lass ihn höher springen', (g) => g.feel.jump > 50 && g.world.mood === 'mist'], ['salta más bajo', (g) => g.feel.jump < 50], ['saute plus bas', (g) => g.feel.jump < 50], ["c'est trop difficile", (g) => !count(g, 'f')], ["c'est trop facile", (g) => count(g, 'f') > 1], ['es demasiado fácil', (g) => count(g, 'f') > 1],
+    ['quita la música', (g) => g.sound.tune === 'none'], ['make it geen frog', (g) => g.hero.main === 'leaf'], ['noem het spel Kikkerland', (g) => g.name === 'Kikkerland'], ['appelle le jeu Lune', (g) => g.name === 'Lune']]) assert.ok(ok(after(t)), t + ' -> ' + wish(t, now).says);
+});
