@@ -16,7 +16,9 @@ A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost C
 godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"
 ```
 
-About 15 seconds later `../my-game` holds a small whole game: a gray room, a hero who runs, jumps, dashes and cuts, a foe, sound, menus, exports and tests. Play it with `godot --path ../my-game`, then tell your AI what it shall become.
+About 15 seconds later `../my-game` holds a small whole game: a gray room, a hero who runs, jumps, dashes and cuts, a foe, sound, menus, exports and tests. The folder may also be a repository that GitHub just made: its README, licence and .gitignore stay. Play it with `godot --path ../my-game`, then tell your AI what it shall become.
+
+**How to get it whole.** "Download ZIP" on GitHub, and an AI app that opens this repository that way, get about 23 MB: all chapters, code, kits and starts, without the example pictures of `design/` and the pictures and sounds of the example games. `git clone` gets everything, and only there the example games run.
 
 **For an AI (Ghost Code, Claude Code, Codex, Cursor and others):** start at [AGENTS.md](AGENTS.md). It names the few sections to read for each kind of game and each job; [CONTENTS.md](CONTENTS.md) gives the lines and size of every section. Never read everything.
 

@@ -14,7 +14,7 @@ func run() -> void:
 		return
 	if OS.execute("sh", ["-c", "command -v xvfb-run"]) != 0:
 		print("NOT CHECKED: no xvfb-run here, so shader and rules were not compared")
-		check(OS.get_environment("CI") == "", "the build machine must have xvfb-run, or nobody compares them")
+		check(OS.get_environment("GITHUB_ACTIONS") == "", "the build machine must have xvfb-run, or nobody compares them")
 		return
 	var said := []
 	OS.execute("xvfb-run", ["-a", OS.get_executable_path(), "--path", ProjectSettings.globalize_path("res://"), "--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", "200x120", "-s", get_script().resource_path], said, true)

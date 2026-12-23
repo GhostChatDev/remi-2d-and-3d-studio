@@ -30,12 +30,12 @@ async function command(ctx, script, words, project) {
   return { text: [text, ...own.map((e) => `${e.file}:${e.line} ${e.text}`)].join('\n'), red: said.code !== 0 || own.length > 0 };
 }
 
-async function make(ctx, { kind, folder, title = '' }) {
+async function make(ctx, { kind, folder, title = '', kits: more = [] }) {
   const all = Object.keys(starters(ctx.studio));
   if (!all.includes(kind)) throw new Misread(`There is no kind "${kind}".${meant(kind, all)} There is: ${all.join(', ')}.`);
-  ctx.progress('making the game and running its tests');
+  ctx.progress('making the game');
   const home = resolve(ctx.cwd, folder);
-  return command(ctx, join(ctx.studio, 'tools', 'studio.gd'), ['new', kind, home, title], home);
+  return command(ctx, join(ctx.studio, 'tools', 'studio.gd'), ['new', kind, home, title, ...(more.length ? [`kits=${more.join(',')}`] : [])], home);
 }
 
 function check(ctx, { words = '' }) {
@@ -104,8 +104,8 @@ export default {
   ops: {
     kinds: { says: 'Kinds of game that `new` can start.', args: {}, example: {}, reads: true, run: kinds },
     new: {
-      says: 'Makes a new game in an empty folder and tests it. About 15 to 60 seconds.',
-      args: { kind: { type: 'string', says: 'one of kinds', required: true }, folder: { type: 'string', says: 'a new folder, seen from where you are', required: true }, title: { type: 'string', says: 'name of the game' } },
+      says: 'Makes a new game that can be played, in an empty folder or a repository with only README, licence, .gitignore. About 15 seconds; then op check.',
+      args: { kind: { type: 'string', says: 'one of kinds', required: true }, folder: { type: 'string', says: 'a new folder, seen from where you are', required: true }, title: { type: 'string', says: 'name of the game' }, kits: { type: 'array', items: 'string', says: 'more kits than this kind has: pic,rig' } },
       example: { kind: 'side-action', folder: '../my-game', title: 'My Game' }, runs: true, run: make,
     },
     check: {

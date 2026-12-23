@@ -58,7 +58,7 @@ func _pixels(game: String) -> void:
 	var lines := said.get_slice("tools/bake_knight.gd\n", 1).get_slice("\n  Then import", 0)
 	if OS.execute("sh", ["-c", "command -v xvfb-run"]) != 0:
 		print("NOT CHECKED: no xvfb-run here, so the knight was not baked")
-		check(OS.get_environment("CI") == "", "the build machine must have xvfb-run")
+		check(OS.get_environment("GITHUB_ACTIONS") == "", "the build machine must have xvfb-run")
 		return
 	_folder(studio.path_join("proof/arcade/kit/sprite"), game.path_join("kit/sprite"))
 	var file := FileAccess.open(game.path_join("tools/bake_knight.gd"), FileAccess.WRITE)

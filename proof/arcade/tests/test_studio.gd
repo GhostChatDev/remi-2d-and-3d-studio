@@ -34,6 +34,8 @@ func _make() -> void:
 	check(FileAccess.file_exists(game("tools/studio.gd")), "the game has its own copy of the command")
 	check(FileAccess.file_exists(game("tools/godot/cli.mjs")) and FileAccess.file_exists(game("tools/godot/editor-link/link.gd")) and FileAccess.file_exists(game("tools/godot/.gdignore")), "and of the Godot tools, closed for Godot itself")
 	check(not DirAccess.dir_exists_absolute(game("tools/godot/tests")), "but not their tests")
+	check(FileAccess.file_exists(game("tools/pictures/hero.py")) and FileAccess.file_exists(game("tools/pictures/.gdignore")), "and of the picture tools, so a drawing becomes a hero without the studio")
+	check(not DirAccess.dir_exists_absolute(game("tools/pictures/tests")) and not DirAccess.dir_exists_absolute(game("tools/pictures/__pycache__")), "without their tests and what Python leaves behind")
 	check(FileAccess.file_exists(game(".mcp.json")) and FileAccess.file_exists(game(".codex/config.toml")), "with the settings by which an AI app finds them")
 	var project := ConfigFile.new()
 	check(project.load(game("project.godot")) == OK and project.get_value("application", "config/name") == "Moss & Iron's", "the name arrives whole")
@@ -48,9 +50,27 @@ func _refuse() -> void:
 	check(not "Again" in FileAccess.get_file_as_string(game("project.godot")), "and nothing in it is touched")
 	check(studio(["new", "nothing", "../other", "X"]) == 1 and "mini" in said and not DirAccess.dir_exists_absolute(base.path_join("other")), "an unknown kind is refused, the known ones are named")
 	check(studio(["new", "mini"]) == 2, "new without a folder shows how to use it")
-	DirAccess.make_dir_recursive_absolute(base.path_join("fresh/.git"))
-	check(studio(["new", "mini", "../fresh"]) == 0, "an empty git repository counts as empty, and a game without a name gets the one of its folder")
-	check('config/name="Fresh"' in FileAccess.get_file_as_string(base.path_join("fresh/project.godot")), "that name is Fresh")
+	check(studio(["new", "mini", "../other", "X", "kits=alone,nobody"]) == 1 and "'nobody'" in said and "alone" in said and not DirAccess.dir_exists_absolute(base.path_join("other")), "a kit that is not there is refused, before anything is made, and the others are named")
+	check(studio(["new", "mini", "../other", "X", "Y"]) == 2 and studio(["new", "kits=alone", "mini"]) == 2, "a word too many, or no folder, shows how to use it")
+	_fresh()
+
+
+## A repository as GitHub makes it: README, licence and .gitignore are the person's own and stay.
+func _fresh() -> void:
+	put("fresh/.git/HEAD", "ref: refs/heads/main\n")
+	put("fresh/README.md", "# Mine\n")
+	put("fresh/LICENSE", "all mine\n")
+	put("fresh/.gitignore", "*.blend1\r\n.godot/")
+	put("full/README.md", "# Mine\n")
+	put("full/notes.txt", "more\n")
+	put("folder/LICENSE/old.txt", "a folder with that name\n")
+	check(studio(["new", "mini", "../full"]) == 1 and "notes.txt" in said and studio(["new", "mini", "../folder"]) == 1, "a file more than README, licence and .gitignore is refused and named")
+	check(studio(["new", "mini", "../fresh", "kits=alone"]) == 0, "a new repository counts as empty, and a game without a name gets the one of its folder")
+	check('config/name="Fresh"' in read("fresh/project.godot"), "that name is Fresh")
+	check(FileAccess.file_exists(base.path_join("fresh/kit/alone/alone.gd")) and FileAccess.file_exists(base.path_join("fresh/kit/top/top.gd")), "kits= brings more kits than the kind has by itself")
+	check(read("fresh/README.md") == "# Mine\n" and read("fresh/LICENSE") == "all mine\n", "the person's README and licence stay, also when the start has a README")
+	check(read("fresh/.gitignore") == "*.blend1\n.godot/\nbuild/*\n", "the lines of both .gitignore are joined, none twice")
+	check(read("g ame/README.md") == "# Moss & Iron's\n", "in an empty folder the README of the start is taken")
 
 
 ## On the game made above. Each check starts the editor for the import, about 5 s, so one look answers several questions.
@@ -67,6 +87,10 @@ func _check() -> void:
 	check(not "addons/" in said, "code of others in addons/ is not judged and its test_*.gd are not run")
 	check("not run" in said and "test_hours" in said and "test_days" in said, "tests that the kit or the starter calls slow are left out, and it says so")
 	check(own(["check", "test_mini"]) == 0 and "import: nothing new" in said, "no file is new and no class: the import, some seconds each time, is not done again")
+
+	put("g ame/tests/test_blind.gd", GOOD.replace("Low.new().n", "7)\n\tprint(\"NOT CHECKED: no screen here, so nothing was drawn\""))
+	check(own(["check", "test_blind", "test_mini"]) == 0 and "test_blind.gd (1 checks)\n      NOT CHECKED: no screen here" in said and "CHECK: PASS (2 tests, 1 of them could not check all, " in said, "what a test could not check here is told, and it is no fault")
+	DirAccess.remove_absolute(game("tests/test_blind.gd"))
 
 	put("g ame/kit/low/low.gd", "class_name Low\nextends RefCounted\n\nvar n: int = 8\n")
 	put("g ame/tests/test_quiet.gd", "extends SceneTree\n\n\nfunc _initialize() -> void:\n\tprint(\"PASS: x\")\n\tvar no: Variant = null\n\t_later.call_deferred()\n\tno.fall()\n\n\nfunc _later() -> void:\n\tprint(\"RESULT: PASS (1 checks)\")\n\tquit(0)\n")
@@ -128,11 +152,16 @@ func _small_studio() -> void:
 	put("studio/tools/godot/cli.mjs", "// the tools\n")
 	put("studio/tools/godot/editor-link/link.gd", "extends Nobody\nthis is no code; a check of the game must not even look at it\n")
 	put("studio/tools/godot/tests/cli.test.mjs", "// their tests\n")
+	put("studio/tools/pictures/.gdignore", "")
+	put("studio/tools/pictures/hero.py", "# the picture tool\n")
+	put("studio/tools/pictures/tests/test_hero.py", "# its tests\n")
+	put("studio/tools/pictures/__pycache__/hero.pyc", "x")
 	put("studio/.mcp.json", "{}\n")
 	put("studio/.codex/config.toml", "\n")
 	put("studio/starters/mini/starter.json", '{"says": "one line about it", "kits": ["top"], "slow": ["test_days"]}')
 	put("studio/starters/mini/project.godot", "config_version=5\n\n[application]\n\nconfig/name=\"{{name}}\"\n")
-	put("studio/starters/mini/.gitignore", ".godot/\n")
+	put("studio/starters/mini/.gitignore", ".godot/\nbuild/*\n")
+	put("studio/starters/mini/README.md", "# {{title}}\n")
 	put("studio/starters/mini/AGENTS.md", "# {{title}}\n{{studio}}\n")
 	put("studio/starters/mini/tests/test_mini.gd", GOOD)
 	put("studio/starters/mini/tests/test_days.gd", GOOD.replace("PASS", "FAIL"))
@@ -142,6 +171,10 @@ func _small_studio() -> void:
 	put("studio/proof/arcade/kit/low/kit.json", KIT_JSON % ["2.1.0", "[]"])
 	put("studio/proof/arcade/kit/low/low.gd", "class_name Low\nextends RefCounted\n\nvar n: int = 7\n")
 	put("studio/proof/arcade/kit/alone/alone.gd", "class_name Alone\nextends RefCounted\n")
+
+
+func read(path: String) -> String:
+	return FileAccess.get_file_as_string(base.path_join(path))
 
 
 func put(path: String, text: String) -> void:

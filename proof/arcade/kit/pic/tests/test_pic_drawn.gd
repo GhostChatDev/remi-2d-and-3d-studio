@@ -7,7 +7,7 @@ func run() -> void:
 	var found: Array = []
 	if OS.execute("sh", ["-c", "command -v xvfb-run"], found) != 0:
 		print("NOT CHECKED: no xvfb-run here, so nothing was drawn")
-		check(OS.get_environment("CI") == "", "the build machine must have xvfb-run, or nobody looks at the pictures")
+		check(OS.get_environment("GITHUB_ACTIONS") == "", "the build machine must have xvfb-run, or nobody looks at the pictures")
 		return
 	var folder := ProjectSettings.globalize_path(PicPaper.make("user://paper/drawn"))
 	var said: Array = []

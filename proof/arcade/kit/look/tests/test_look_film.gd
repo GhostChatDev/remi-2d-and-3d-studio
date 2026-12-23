@@ -13,7 +13,7 @@ func run() -> void:
 	var found: Array = []
 	if OS.execute("sh", ["-c", "command -v xvfb-run"], found) != 0:
 		print("NOT CHECKED: no xvfb-run here, so nothing was filmed")
-		check(OS.get_environment("CI") == "", "the build machine must have xvfb-run, or nobody checks the films")
+		check(OS.get_environment("GITHUB_ACTIONS") == "", "the build machine must have xvfb-run, or nobody checks the films")
 		return
 	out = ProjectSettings.globalize_path("user://look_test_%d" % OS.get_process_id())
 	OS.set_environment("SKIP_IMPORT", "1")

@@ -1,6 +1,6 @@
 # 43. A hero from pictures: one picture, cut by Python, moved by the kit
 
-You can make pictures, and you have Python. That is enough for a painted hero who can do every move of the move library, without paying for a picture of each move. `tools/pictures/hero.py` leads you: start with its first command and do what the last line of each answer says (`next: ...`).
+You can make pictures, and you have Python. That is enough for a painted hero who can do every move of the move library, without paying for a picture of each move. `tools/pictures/hero.py`, which lies in every new game too, leads you: start with its first command and do what the last line of each answer says (`next: ...`).
 
 **Not proven yet:** all numbers here come from two sample heroes painted by code (a slim one with soft paint, a stout bearded one with ink lines), with the usual faults of picture makers built in. Nobody has run a picture of a real picture maker through it. Look at every `sheet.png` with that in mind.
 

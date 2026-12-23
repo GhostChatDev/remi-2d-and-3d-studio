@@ -65,4 +65,4 @@ This studio is a handbook (00 to 42) and tested code (`proof/`) for original 2D 
 - Each chapter from 32 on has "Not proven": read it before you promise something.
 
 ## Changing the studio itself
-Run `node design/source/make-contents.js` after any change of a chapter, then `node design/source/check-chapters.js`, `node --test design/source/*.test.js` and `proof/run-tests.sh <word>`. A new kind of start: `starters/README.md`.
+Run `node design/source/make-contents.js` after any change of a chapter, then `node design/source/check-chapters.js`, `node --test design/source/*.test.js` and `proof/run-tests.sh <word>`. A new kind of start, or the ready game that people copy on GitHub: `starters/README.md`.
