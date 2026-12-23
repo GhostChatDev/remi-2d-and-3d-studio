@@ -270,6 +270,7 @@
     var zip = packing('zipIt', 'page', 'My game as a page', Remi.share.zip, '.zip', function (mb) { return 'Packed, ' + mb + ' MB. Unpack it and open index.html. For a game site leave it packed.'; });
     var whole = !Remi.sizes.project ? [] : [packing('projectIt', 'box', 'As a Godot project', Remi.share.project, '-godot.zip', function (mb) { return 'All of it, ' + mb + ' MB. Unpack it, then open project.godot in Godot 4.7.'; }),
       el('p', { class: 'hint', text: 'Everything to build on: code, pictures, sounds and tests, with all you chose. For Godot 4.7, which is free.' })];
+    if (Remi.editor && whole.length) whole.push(button('quiet wide', 'open', 'Open in the big workshop', workshop), el('p', { class: 'hint', text: 'The whole editor of Godot in a tab of its own, with this game in it. For a computer with a mouse. 54 MB come the first time.' }));
     into.append(el('div', { class: 'stack' }, [
       button('primary wide', 'send', 'Send to a friend', sendIt), el('p', { class: 'hint', text: 'A link with your whole game in it. Your friend plays at once, and can make their own from it.' }),
       zip, el('p', { class: 'hint', text: 'A zip that runs in any browser, also without the internet. For itch.io load the zip up as it is, as HTML, and tick "This file will be played in the browser".' })].concat(whole, [
@@ -277,6 +278,15 @@
       button('quiet wide', 'copy', 'Copy the text', function () { var t = Remi.share.text(now); Remi.share.copy(t).then(function (ok) { if (ok) say('Copied. Paste it anywhere to keep it.', { pose: 'cheer' }); else { showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }),
       button('quiet wide', 'build', 'Let Ghost Code build on', function () { open('build'); }), el('p', { class: 'hint', text: 'A ready order with everything you chose, and the wishes I could not do.' })])),
     el('h3', { text: 'Open a game' }), el('div', { class: 'stack' }, [button('quiet wide', 'open', 'Open a file', function () { pick.click(); }), pick, box, button('quiet wide', 'file', 'Open the text', function () { if (openText(box.value)) box.value = ''; })]));
+  }
+  /** The tab opens at once, or the browser would hold it back; it waits there until the game is packed. */
+  function workshop() {
+    if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) { say('The big workshop needs a computer with a mouse. Here you have everything else.', { pose: 'think' }); return; }
+    var tab = window.open(Remi.editor + '#coming', 'remi-workshop'); if (!tab) { say('The browser held the new tab back. Allow it for this page, then press once more.', { pose: 'oops' }); return; }
+    say('I carry your game over to the big workshop.', { pose: 'think' });
+    Remi.box.empty().then(settled).then(function () { return Remi.share.project(now, function () {}); }).then(function (zip) { return Remi.box.put({ name: now.name, folder: Remi.share.slug(now.name), zip: zip }); })
+      .then(function () { say('Your game is over there. What you change there stays there: take it home with the button at the top.', { pose: 'cheer' }); })
+      .catch(function (e) { console.warn(e); Remi.box.put({ failed: true }).catch(function () {}); say('That did not work. Your game here is safe. Try once more.', { pose: 'oops' }); });
   }
   function credits() {
     var el = Remi.tools.el; open('keep');

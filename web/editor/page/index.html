@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remi Studio: the big workshop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icon_32.png" type="image/png">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header class="bar" id="bar" hidden>
+  <span class="brand"><img src="../icon_small.svg" alt="" width="26" height="26"><b id="title">Your game</b></span>
+  <span id="kept" role="status"></span>
+  <button type="button" id="home">Take it home</button>
+  <button type="button" id="full">Whole screen</button>
+</header>
+<main class="card" id="card">
+  <img src="../remi.svg" alt="" width="120">
+  <h1>The big workshop</h1>
+  <p id="says">This is the whole editor of Godot, in your browser. It is made for people who know Godot, or want to learn it.</p>
+  <div id="choices"></div>
+  <div class="way" id="way" hidden><i id="done"></i></div>
+  <p class="small" id="small">54 MB come once. A computer with a mouse and 8 GB of memory is best. Save with Ctrl+S inside the editor.</p>
+</main>
+<canvas id="canvas" tabindex="0" hidden></canvas>
+<footer class="small" id="foot"><a href="../">Back to Remi</a> · Godot Engine, <a href="LICENSE.txt">MIT licence</a> · <a href="COPYRIGHT.txt">who made what</a></footer>
+<script src="../zip.js"></script>
+<script src="sizes.js"></script>
+<script src="files.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>
