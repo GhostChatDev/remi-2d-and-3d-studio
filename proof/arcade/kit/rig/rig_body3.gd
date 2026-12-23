@@ -4,11 +4,13 @@ extends Node3D
 ##   var b := RigBody3.build(RigLooks.ALL["ren_hale"]); add_child(b)
 ##   b.pose("jab_l", "startup", 0.5)      once per step of 1/60 s; blends by itself when the clip changes
 ## Feet at y 0, faces -Z, metres.
+## On a screen with more than 60 pictures a second his bones glide between two steps too, if his game does (Even.keep).
 
 const BLEND_STEPS: int = 4          ## between clips that are close to each other
 const BLEND_HIT: int = 3            ## into a "stun" clip: a hit must snap
 const BLEND_HIT_MOST: int = 5       ## and never slower than this, unless the body has to turn over
 const BLEND_MOST: int = 14          ## from lying to standing and the like
+const JUMP: float = 0.8             ## metres in one step: he was put there, he did not go
 const SHADER: Shader = preload("res://kit/rig/rig_body.gdshader")
 
 var look: Dictionary
@@ -31,6 +33,7 @@ var _gap := PackedVector3Array()     ## shown minus asked, at the start of a ble
 var _blend: int = 0
 var _blend_all: int = 0
 var _was_mirrored: bool = false
+var _stood := Vector3.ZERO           ## his place at the last pose
 var _tails: Array[RigTails.Chain] = []
 var _prop: Node3D
 var _prop_tip := Vector3.ZERO
@@ -51,6 +54,7 @@ static func build(a_look: Dictionary) -> RigBody3:
 	b._gap.resize(RigPose.COUNT)
 	b._tails = RigTails.plan(a_look, b.bones)
 	b._make_skeleton()
+	EvenBones.wear(b.skeleton)
 	var key: int = hash(a_look)
 	if not _meshes.has(key):
 		_meshes[key] = RigSkin.build(a_look, b.bones).commit()
@@ -126,6 +130,7 @@ func snap(a_clip: String, a_phase: String, t: float) -> void:
 	for c: RigTails.Chain in _tails:
 		RigTails.rest(c, _pose, world)
 	_apply()
+	Even.jump(self)
 
 
 func _remember(a_clip: String, a_phase: String, t: float) -> void:
@@ -133,6 +138,9 @@ func _remember(a_clip: String, a_phase: String, t: float) -> void:
 	phase = a_phase
 	at = t
 	_was_mirrored = mirrored
+	if position.distance_squared_to(_stood) > JUMP * JUMP:
+		Even.jump(self)
+	_stood = position
 
 
 ## Where SprBake takes its pictures of a clip.

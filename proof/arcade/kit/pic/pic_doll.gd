@@ -6,7 +6,7 @@ extends Node2D
 ##   doll.light(Color("#ffe9d0"), Color("#7fd0ff"), Vector2(0.8, -0.6))     the light of the room: its colour, the rim, where the rim comes from
 ##   doll.gaze(foe_head)                                                    his face looks there, Vector2.INF: ahead
 ## From one clip to the next he goes over in a few steps, never at the contact of a blow: that pose is there at once and stands still.
-## On a screen faster than 60 pictures a second he also has the places between two steps.
+## On a screen with more than 60 pictures a second he also has the poses between two steps, if his game glides (Even.on()).
 
 const BLEND: int = 4                   # steps to go over into another clip
 const QUICK: Dictionary = {"hurt": 0, "ko": 0, "jump": 1, "land": 2, "land_hard": 1, "sword_final": 4}
@@ -204,21 +204,15 @@ func _smear(s: Dictionary) -> Array[PicShape.Layer]:
 # --- drawing ----------------------------------------------------------------------------------------------------------------------
 
 func _process(_delta: float) -> void:
-	if not _before.is_empty() and _fast_screen():
+	if not _before.is_empty() and Even.on():
 		body.queue_redraw()
 		over.queue_redraw()
-
-
-static func _fast_screen() -> bool:
-	return DisplayServer.screen_get_refresh_rate() > Engine.physics_ticks_per_second * 1.15
 
 
 func _paint(n: Node2D) -> void:
 	if shown.is_empty() or n == over and over.get_index() == body.get_index() + 1:
 		return                                                        # nothing to show yet; or nothing hangs between the two: once is enough
-	var part := 1.0
-	if _fast_screen() and _step == Engine.get_physics_frames():
-		part = Engine.get_physics_interpolation_fraction()
+	var part := Even.part() if _step == Engine.get_physics_frames() else 1.0
 	var all: Array[PicShape.Layer] = []
 	var places: Array[PackedVector2Array] = []
 	var head := PicShape.head_of(_layers)

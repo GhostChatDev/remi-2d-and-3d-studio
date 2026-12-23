@@ -1,6 +1,7 @@
 class_name RigTrail
 extends MeshInstance3D
 ## A ribbon that follows a fist, a foot or a blade for some steps and fades. Add it next to the body, not under it.
+## Between two steps (Even) it ends where the limb is shown, not where it will be.
 ##   var t := RigTrail.make(body, "foot_r"); world.add_child(t)      t.lit = body.phase == "active"      t.step() once per step, after pose()
 
 const FINE: int = 3                  ## curve points per step
@@ -15,6 +16,7 @@ var _outer := PackedVector3Array()
 var _inner := PackedVector3Array()
 var _on := PackedByteArray()
 var _mesh := ImmediateMesh.new()
+var _step: int = -1                  ## in which it was remembered last
 
 
 static func make(a_body: RigBody3, a_joint: String, a_color: Color = Color(0.7, 0.9, 1.0, 0.75), a_width: float = 0.13) -> RigTrail:
@@ -54,7 +56,13 @@ func step() -> void:
 		_outer.resize(steps)
 		_inner.resize(steps)
 		_on.resize(steps)
+	_step = Engine.get_physics_frames()
 	_draw()
+
+
+func _process(_delta: float) -> void:
+	if not _on.is_empty() and Even.on() and pieces() > 0:
+		_draw()
 
 
 func clear() -> void:
@@ -78,18 +86,20 @@ func _draw() -> void:
 		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n: int = _outer.size()
+	var late: float = 1.0 - Even.part() if _step == Engine.get_physics_frames() else 0.0      # steps from the newest place back to the limb
 	for i in n - 1:
 		if _on[i] == 0 or _on[i + 1] == 0:
 			continue
 		for f in FINE:
-			var a: float = float(f) / FINE
-			var b: float = float(f + 1) / FINE
+			var from: float = late if i == 0 else 0.0
+			var a: float = lerpf(from, 1.0, float(f) / FINE)
+			var b: float = lerpf(from, 1.0, float(f + 1) / FINE)
 			var o0: Vector3 = _curve(_outer, i, a)
 			var o1: Vector3 = _curve(_outer, i, b)
 			var i0: Vector3 = _curve(_inner, i, a)
 			var i1: Vector3 = _curve(_inner, i, b)
-			var c0: Color = _fade((i + a) / (n - 1))
-			var c1: Color = _fade((i + b) / (n - 1))
+			var c0: Color = _fade((i + a - late) / (n - 1))
+			var c1: Color = _fade((i + b - late) / (n - 1))
 			for v: Array in [[o0, c0], [i0, Color(c0, 0.0)], [o1, c1], [o1, c1], [i0, Color(c0, 0.0)], [i1, Color(c1, 0.0)]]:
 				_mesh.surface_set_color(v[1])
 				_mesh.surface_add_vertex(v[0])

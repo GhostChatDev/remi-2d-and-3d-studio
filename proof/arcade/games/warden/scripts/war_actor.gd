@@ -48,6 +48,12 @@ func setup(look: Dictionary, a_radius: float, a_size: float = 1.0) -> void:
 	add_child(trail)
 
 
+## With her the island glides on a screen with more than 60 pictures a second; it goes back when she is gone.
+func _ready() -> void:
+	if good:
+		Even.keep(self)
+
+
 func ahead() -> Vector3:
 	return Vector3(-sin(yaw), 0, -cos(yaw))
 

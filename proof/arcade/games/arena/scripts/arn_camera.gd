@@ -48,6 +48,10 @@ func _init() -> void:
 	far = 240.0
 
 
+func _ready() -> void:
+	Even.keep(self)                    # a screen with 90 to 144 pictures a second sees the fight glide
+
+
 func reset(sim: FightSim) -> void:
 	angle = _line(sim)
 	shot = Shot.FIGHT
@@ -57,6 +61,7 @@ func reset(sim: FightSim) -> void:
 	_floor = 0.0
 	for i in 200:
 		_track(sim, 1.0)
+	Even.jump(self)
 
 
 static func _line(sim: FightSim) -> float:
@@ -76,6 +81,8 @@ func cut(to: Shot, at := Vector3.ZERO, face := Vector3.RIGHT, side: float = 1.0,
 	_from_fov = fov
 	_blend_steps = maxf(steps, 1.0)
 	_blend = 1.0 if steps <= 0.0 else 0.0
+	if steps <= 0.0:
+		Even.jump(self)
 	shot = to
 	if to == Shot.LAST:
 		_last_mid = 0.0

@@ -1,0 +1,6 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["test"],
+	"says": "Smooth on every screen: above 66 pictures a second the places between two steps are shown too, of nodes, cameras and bones. The rules never notice."
+}

@@ -87,6 +87,8 @@ func follow(body: ActBody) -> void:
 	room = _room_of(body)
 	_stand(_wanted())
 	_show()
+	Even.jump(body)
+	Even.jump(self)
 
 
 ## For a moment that everybody shall remember: in so many steps the picture glides until the world point `at` stands at `place` of it (0 to 1,

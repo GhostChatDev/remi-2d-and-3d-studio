@@ -8,6 +8,7 @@ extends Node
 ##   ActPixelView.new(Vector2i(1920, 1080))                                                 painted: smooth
 ## Pixels: each one becomes a square of n x n window pixels, the rest is a dark edge, everything stands on whole pixels.
 ## Smooth (from 540 lines on, or the second value): it fills the window, and camera and actors also stand between two pixels.
+## On a screen with more than 60 pictures a second a smooth one glides (kit even); one of pixels goes on in whole steps.
 ## An ActCamera in `world` takes size and smoothness from here.
 ## `world` moves with the camera, `hud` stands still.
 
@@ -44,6 +45,9 @@ func _init(picture: Vector2i = SIZE, is_smooth: bool = picture.y >= SMOOTH_LINES
 	hud = CanvasLayer.new()
 	hud.layer = 10
 	small.add_child(hud)
+	if not smooth:                             # between two steps would be between two pixels
+		world.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		hud.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_layer = CanvasLayer.new()
 	_layer.layer = -1
 	add_child(_layer)
@@ -74,6 +78,8 @@ func _set_fills(on: bool) -> void:
 func _ready() -> void:
 	get_viewport().size_changed.connect(fit)
 	fit()
+	if smooth:
+		Even.keep(self)
 
 
 ## The view a node is in, or null.
