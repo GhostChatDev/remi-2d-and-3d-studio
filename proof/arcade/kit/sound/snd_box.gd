@@ -2,16 +2,20 @@ class_name SndBox
 extends Node
 ## The one place that plays sound, from anywhere and without setting anything up:
 ##   SndBox.play("hit_heavy", position)      SndBox.music("fight_1")      SndBox.count("hit_heavy")
+##   SndBox.play("blast_fuel", position)      any line of SndLayers.TABLE that is no effect of its own
+##   SndBox.play("call_round_1")              the announcer (shelf item "announcer"): call_1 .. call_10, call_fight, call_winner, call_final_round ...
 ## `at` is null (everywhere), a node, a Vector2 or a Vector3. Without a screen nothing sounds, but everything is counted,
 ## so a test can ask whether a blow made its noise. The buses Music and Sfx are made if they are missing.
 ## A 2D game that paints itself into a SubViewport of its own puts that into the group "game_picture" (ActPixelView does it), so that a
 ## sound comes from where it is seen. Without it a hero grows silent the farther she runs: the window does not know that camera.
 
+const CEILING: float = -0.6         # dB no sum of sounds goes over: a limiter on Master, or a big blast in a loud tune crackles
 const VOICES: int = 16              # sounds at the same time, for each of flat, 2D and 3D; the oldest gives way
 const MUSIC_DB: float = -5.0
 const SILENT_DB: float = -60.0
 const SONG: String = "song "           # before the name of a tune: "menu" is an effect and a tune too
 const BUSES: Array[String] = ["Music", "Sfx"]
+const CALLS: String = "res://art/shelf/announcer/"
 const PICTURE: String = "game_picture"
 const REACH: float = 1400.0         # px from the middle of the window to where a sound is gone; in a wide window more, or its edges were silent
 
@@ -31,6 +35,10 @@ var _duck: Tween
 
 
 static func play(id: String, at: Variant = null, pitch: float = 0.06) -> void:
+	if SndLayers.TABLE.has(id) and not SndFx.ALL.has(id) and not _streams.has(id):
+		SndLayers.play(id, {}, at)
+		return
+	pitch = 0.0 if id.begins_with("call_") else pitch
 	counts[id] = counts.get(id, 0) + 1
 	var stream := _stream(id)
 	if stream != null and not silent():
@@ -143,6 +151,12 @@ static func _make_buses() -> void:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+	for i in AudioServer.get_bus_effect_count(0):
+		if AudioServer.get_bus_effect(0, i) is AudioEffectHardLimiter:
+			return
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = CEILING
+	AudioServer.add_bus_effect(0, limiter)
 
 
 static func _stream(id: String, complain: bool = true) -> AudioStream:
@@ -150,7 +164,14 @@ static func _stream(id: String, complain: bool = true) -> AudioStream:
 	if not _streams.has(id):
 		var song := id.begins_with(SONG) or SndSong.NAMES.has(id) and not SndFx.ALL.has(id)
 		var path := SndSong.path(id.trim_prefix(SONG)) if song else SndFx.path(id)
-		if ResourceLoader.exists(path):
+		if id.begins_with("call_"):
+			path = CALLS + id + ".ogg"
+			_streams[id] = SndBank.recording(path)
+			if _streams[id] == null:
+				push_warning("SndBox: %s is not there, a mouth by maths calls instead. next: studio.gd -- add announcer" % path)
+				_streams[id] = SndTalk.stream(id.trim_prefix("call_").replace("_", " ") + "!", {"voice": "giant", "speed": 5.5})
+			_levels[id] = -3.0
+		elif ResourceLoader.exists(path):
 			_streams[id] = load(path)
 			if song:
 				SndChip.loop_whole(_streams[id])

@@ -210,15 +210,23 @@ const ALL: Dictionary = {
 		{"wave": "noise", "f0": 9000.0, "f1": 900.0, "bend": 6.0, "len": 0.8, "attack": 0.002, "decay": 6.5, "vol": 0.8, "lp": 3800.0, "lp1": 350.0},
 		{"wave": "modes", "modes": STONE, "f0": 420.0, "high": 1100.0, "grains": 9, "at": 0.02, "to": 0.7, "len": 0.09, "attack": 0.001, "decay": 60.0, "vol": 0.6},
 		{"wave": "modes", "modes": STONE, "f0": 900.0, "high": 3000.0, "grains": 24, "at": 0.05, "to": 1.15, "len": 0.03, "attack": 0.001, "decay": 170.0, "vol": 0.35}]},
+	"clods": {"len": 1.3, "loud": 0.09, "kin": 3, "voices": [
+		{"wave": "noise", "f0": 5000.0, "high": 9000.0, "grains": 26, "at": 0.12, "to": 1.2, "len": 0.055, "attack": 0.002, "decay": 65.0, "lp": 1900.0, "hp": 160.0},
+		{"wave": "sine", "f0": 150.0, "high": 340.0, "grains": 12, "at": 0.18, "to": 1.15, "len": 0.06, "attack": 0.002, "decay": 55.0, "vol": 0.8}]},
 }
 
 
 static func kin(id: String) -> int:
-	return ALL[id].get("kin", 1)
+	return about(id).get("kin", 1)
+
+
+## A part by its name, from here or from SndGuns; {} = there is none.
+static func about(id: String) -> Dictionary:
+	return ALL.get(id, SndGuns.ALL.get(id, {}))
 
 
 static func render(id: String, brother: int = 0) -> PackedFloat32Array:
-	var part: Dictionary = ALL[id]
+	var part: Dictionary = about(id)
 	var out := SndChip.silence(part.len, RATE)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(id) + brother * 7919
@@ -237,9 +245,10 @@ static func render(id: String, brother: int = 0) -> PackedFloat32Array:
 static func _strewn(v: Dictionary, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for i in int(v.grains):
-		var way: float = (i + rng.randf()) / v.grains
+		var even: float = v.get("even", 0.0)                         # 1 = like steps or wings, 0 = like stones that fall
+		var way: float = (i + rng.randf() * (1.0 - even * 0.9)) / v.grains
 		var g: Dictionary = v.duplicate()
-		g.at = lerpf(v.at, v.to, way * way * 0.5 + way * 0.5)      # thick at first, then single stones
+		g.at = lerpf(v.at, v.to, way if even > 0.0 else way * way * 0.5 + way * 0.5)      # thick at first, then single stones
 		g.f0 = v.f0 * pow(v.get("high", v.f0) / v.f0, rng.randf())
 		if v.has("rise"):
 			g.merge({"f1": g.f0 * v.rise, "bend": 40.0}, true)

@@ -8,8 +8,9 @@ extends Node
 ##   SndBand.sting("seen")             a call, on the next beat, in the chord of that beat
 ##   SndBand.finale()                  the signature blow: everything stops, the shot "finale" sounds alone, and at least 2 s later the
 ##                                     music comes back on a bar line, in the mood "after"
+##   SndBand.to_beat(22) == 0          what begins now and takes 22 steps ends on a beat: let stones fall, doors shut, lamps go on in time
 ##   SndBand.halt(1.5)   SndBand.mood("after")   SndBand.duck(-6.0, 20)   SndBand.stop(0.5)
-## The band follows what is heard, so no rule of a game may ask it for anything.
+## The band follows what is heard, so no rule of a game may ask it for anything (but see to_beat).
 
 const DB: float = -5.0           # beside the effects, as SndBox.MUSIC_DB
 const COME: int = 4              # steps a layer needs to come in; it begins so early that it is whole on the bar line
@@ -83,6 +84,12 @@ static func sting(id: String) -> void:
 static func duck(db: float = -6.0, steps: int = 20) -> void:
 	if on():
 		_me._duck = [db, steps]
+
+
+## Steps from `ahead` steps from now to the next beat; 0: it is on one. Always 0 without music, so nobody waits for it. It goes with
+## what is heard, so it is not for games that are played over the net or again from a record.
+static func to_beat(ahead: int = 0) -> int:
+	return posmod(-(_me.at + ahead), int(_me.tune.beat)) if on() and _me._silent < 0 else 0
 
 
 ## Silence now, for at least `seconds`; then the music comes back on the next bar line, in the mood `then` if it is named.

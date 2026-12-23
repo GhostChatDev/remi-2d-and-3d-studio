@@ -1,7 +1,7 @@
 {
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"godot": "4.7",
 	"needs": ["test"],
-	"says": "Effects, music and voices made by code; every move of a hero sounds in layers, and music that reacts to the fight.",
+	"says": "Effects, music, voices, beasts and the air of rooms; every move of a hero sounds in layers, music reacts to the fight, and tunes may use real instruments from the shelf.",
 	"long": ["test_layers"]
 }

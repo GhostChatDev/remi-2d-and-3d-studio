@@ -1,0 +1,102 @@
+# The Stone Remembers: 32 bars for a great fight in an old place, in layers for SndBand. C minor, 100 beats a minute, 77 s.
+# Ours, made for this studio. Nobody has heard this yet: it was checked by counting and measuring only.
+# The theme (oboe, then violins): one long note, two quick ones, a leap that is held. Each time the leap goes further: a fifth, a seventh,
+# an octave. Bars 1-8 one voice tells it, 9-16 the strings take it, 17-24 another rhythm climbs, 25-32 it comes back with a chord nobody
+# expects (D flat, bar 26) and its highest note (bar 29), then it goes home.
+title The Stone Remembers
+bpm 100
+hall 0.3 2.4
+wide 1.75
+channels ob vn va vc cb cs vs hn tb tp hp ch be ti dr*
+
+voice oboe sample=res://art/shelf/band/oboe attack=0.03 release=0.18 slur=1 swell=1.5 pan=0.12 hall=1.4 db=-2
+voice violins sample=res://art/shelf/band/violins attack=0.05 release=0.3 slur=1 swell=1.5 pan=-0.25 double=0.3 hp=170 air=3 db=1.8
+voice violas sample=res://art/shelf/band/violas attack=0.08 release=0.35 slur=1 swell=1 pan=0.2 double=0.2 hp=140 db=-6
+voice celli sample=res://art/shelf/band/celli attack=0.06 release=0.35 slur=1 swell=1.5 pan=0.4 hp=60 db=-5
+voice basses sample=res://art/shelf/band/basses attack=0.05 release=0.3 pan=0.3 hall=0.4 hp=32 db=-4
+voice bounce sample=res://art/shelf/band/celli_short release=0.08 pan=0.3 double=0.25 hp=75 hall=0.7 db=-1
+voice flicker sample=res://art/shelf/band/violins_short release=0.08 pan=-0.3 double=0.25 hp=190 hall=0.8 air=4 db=-5
+voice horn sample=res://art/shelf/band/horns attack=0.03 release=0.25 slur=1 swell=2 pan=-0.12 double=0.12 hall=1.6 hp=90 db=-3
+voice trombones sample=res://art/shelf/band/trombones attack=0.02 release=0.2 swell=1.5 pan=0.18 double=0.2 hall=1.2 hp=60 db=-6
+voice trumpets sample=res://art/shelf/band/trumpets attack=0.015 release=0.2 slur=1 swell=1.5 pan=0.08 double=0.1 hall=1.5 hp=160 db=-9
+voice harp sample=res://art/shelf/band/harp release=1.2 gate=1.6 pan=-0.5 hall=1.2 hp=70 db=-6
+voice choir sample=mouth:a attack=0.35 release=0.7 slur=1 double=0.65 hall=1.8 hp=170 db=-9
+voice bells sample=res://art/shelf/band/bells release=2 gate=3 pan=0.45 hall=1.6 hp=150 db=-9
+voice timpani sample=res://art/shelf/band/timpani release=0.9 gate=1.5 pan=0.1 hall=0.8 db=1
+voice drums sample=res://art/shelf/band/drums db=5 hall=0.8 air=4 beater=0.6
+voice call sample=res://art/shelf/band/harp release=1 hp=90 hall=1.5
+
+# A: bars 1-8, one voice over a harp
+A ob @oboe o5 v8~10 | c4 e-8 d8 v9~12 g2 | v10 f4 e-8 d8 v10~7 < b-2 > | v9 c4 e-8 d8 v10~13 b-2 | v12 a-4 g8 f8 v11~8 g2 | v10 c4 e-8 d8 v11~14 > c2 < | v12 b-4 a-8 g8 v11~8 e-2 | v9 f8 g8 a-4 g8 f8 d4 | v10~4 c1 |
+A hp @harp l8 | v11 o3 c v8 g > c e- g e- c < g | v11 o2 b- v8 > f b- > d f d < b- f | v11 e- v8 b- > e- g b- g e- < b- | v11 o2 f v8 > c f a- v11 o2 g v8 > d g b | v11 o2 a- v8 > e- a- > c e- c < a- e- | v11 e- v8 b- > e- g b- g e- < b- | v11 o2 f v8 > c f a- v11 o2 g v8 > d g b | v11 c v8 g > c e- g2 |
+A ch @choir o4 l1 v5~7 | {ce-g} | {<b->df} | {<b->e-g} | {<a->cf}2 {<b>dg}2 | v6~8 {<a->ce-} | {<b->e-g} | {<a->cf}2 {<b>dg}2 | v7~4 {ce-g} |
+A vc @celli o3 l2 v6~8 | e- g | f d | g e- | a- g | v7~9 e- a- | g b- | a- g4 f4 | v8~5 e-1 |
+A cb @basses o2 l1 v8 | c | < b- > | e- | f2 g2 | < a- > | e- | f2 g2 | c |
+A va @violas o4 l1 r | r | r | r | v4~7 c | < b- > | c2 d2 | v7~4 e- |
+A cs @bounce l8 v9 | o3 c! c16 c16 e- c g! c e- d | o2 b-! b-16 b-16 > d < b- > f! < b- > d < b- | o3 e-! e-16 e-16 g e- b-! e- g e- | f! f16 f16 a- f o2 g! g b > d | o2 a-! a-16 a-16 > c < a- > e-! < a- > c < a- | o3 e-! e-16 e-16 g e- b-! e- g e- | f! f16 f16 a- f o2 g! g b > d | o3 c! c16 c16 e- c g! e- c < g |
+A ti @timpani o2 v8 | c2 r2 | r1 | r1 | f4 r4 g4 r4 | r1 | r1 | f4 r4 g4 g8 g8 | c4 r4 r2 |
+A dr @drums v9 | k2 r4 k8 k8 | k2 r2 | k2 r4 k8 k8 | k2 t4 t4 | k2 r4 k8 k8 | k2 r2 | k2 t4 t8 t8 | v10 k4 v9 x2. |
+A be @bells o5 l1 v9 | c | r | r | r | r | r | r | r |
+
+# B: bars 9-16, the strings take it; the horn answers where the theme holds its breath
+B vn @violins o5 v10~11 | c4 e-8 d8 v11~13 g2 | v12 f4 e-8 d8 v12~9 < b-2 > | v11 c4 e-8 d8 v12~14 b-2 | v13 a-4 g8 f8 v12~10 g2 | v12 c4 e-8 d8 v12~15 > c2 < | v14 b-4 a-8 g8 v13~10 e-2 | v11 f8 g8 a-4 g8 a-8 b4 | v13~9 > c1 |
+B va @violas o4 l2 v9 | e- g | f d | g b- | a- b | a- e- | b- g | a- f | v10~6 e-1 |
+B vc @celli o3 l2 v9 | c g | b- f | e- b- | f g | a- e- | g b- | a- g | v10~6 a-1 |
+B cb @basses o2 l2 v10 | c c | < b- b- > | e- e- | f g | < a- a- > | e- e- | f g | < a-1 > |
+B hp @harp l8 v8 | o3 c g > c e- g4 r4 | o2 b- > f b- > d f4 r4 | o3 e- b- > e- g b-4 r4 | o2 f > c f a- o2 g > d g b | o2 a- > e- a- > c e-4 r4 | o3 e- b- > e- g b-4 r4 | o2 f > c f a- o2 g > d g b | o2 a- > e- a- > c e- a- > c4 |
+B hn @horn o3 v9 | r2 g4 > c4 | v10~7 < b-2 v8 f4 b-4 | v9 > e-2 < b-4 > e-4 | v11~8 c2 < b2 | v9 > c2 e-2 | < b-2 > e-2 | v10 c2 d2 | v11~6 e-1 |
+B ch @choir o4 l1 v7~9 | {ce-g} | {<b->df} | {<b->e-g} | {<a->cf}2 {<b>dg}2 | v8~10 {ce-a-} | {<b->e-g} | {<a->cf}2 {<b>dg}2 | v9~6 {ce-a-} |
+B cs @bounce l8 v11 | o3 c! c16 c16 e- c g! c e- d | o2 b-! b-16 b-16 > d < b- > f! < b- > d < b- | o3 e-! e-16 e-16 g e- b-! e- g e- | f! f16 f16 a- f o2 g! g b > d | o2 a-! a-16 a-16 > c < a- > e-! < a- > c < a- | o3 e-! e-16 e-16 g e- b-! e- g e- | f! f16 f16 a- f o2 g! g b > d | o2 a-! a-16 a-16 > c < a- > e-! c < a- > e- |
+B ti @timpani o2 v10 | c4 r4 r4 g8 g8 | <b-4> r4 r2 | e-4 r4 r2 | f4 r8 f8 g4 g8 g8 | <a-4> r4 r2 | e-4 r4 r2 | f4 r8 f8 g8 g8 g16 g16 g16 g16 | <a-4> r4 r2 |
+B dr @drums v11 | k4 r8 t8 k8 k8 t4 | k4 r8 t8 k4 t8 t8 | k4 r8 t8 k8 k8 t4 | k4 t8 t8 k8 t8 t8 t8 | k4 r8 t8 k8 k8 t4 | k4 r8 t8 k4 t8 t8 | k4 t8 t8 k8 t8 s16 s16 s16 s16 | v12 k4 y4 x2 |
+
+# C: bars 17-24, the climb: long notes and a dotted step, first in the light of A flat
+C vn @violins o5 v11~13 | e-2. f8 g8 | v13~11 f2 < b-2 > | v11~13 f2. g8 a-8 | v13~11 g2 c2 | v12~14 a-2. b-8 > c8 | v14~12 < b-2 d2 | v12 a-4 ) b-4 ) > c4 ) d4 < | v11~15 b1 |
+C hn @horn o4 v10~12 | e-2. f8 g8 | v12~10 f2 < b-2 > | v10~12 d2. e-8 f8 | v12~9 e-2 < g2 > | v11~13 c2. d8 e-8 | v13~10 d2 < b-2 > | v11 c4 d4 e-4 f4 | v10~15 g1 |
+C va @violas o4 l2 v10 | c e- | d f | b- a- | g e- | c a- | f b- | v11 e- a- | v11~14 g1 |
+C vc @celli o3 l2 v10 | a- e- | b- f | d f | c g | f > c < | b- f | v11 a- f+ | v11~14 g1 |
+C cb @basses o1 l2 v11 | a- a- | b- b- | > d d | c c | f f | < b- b- | a- > f+ < | g1 |
+C tb @trombones o3 l1 v8~11 | {ca-} | {<b->f} | {<b->f} | {cg} | {ca-} | {<b->f} | {ca-} | v9~14 {<b>g} |
+C ch @choir o4 l1 v9~11 | {ce-a-} | {<b->df} | {<b->df} | {<g>ce-} | {<a->cf} | {<b->df} | {ce-a-} | v9~13 {dgb} |
+C hp @harp l8 v9 | o2 a- > e- a- > c e- c < a- e- | o2 b- > f b- > d f d < b- f | o3 d f b- > d f d < b- f | o3 c g > c e- g e- c < g | o2 f > c f a- > c < a- f c | o2 b- > f b- > d f d < b- f | o2 a- > e- a- > c e- c < a- e- | v11 o2 g16 b16 > d16 g16 b16 > d16 g16 b16 > d4 r4 |
+C cs @bounce l8 v11 | o2 a-! a-16 a-16 > e- < a- > a-! e- c < a- | b-! b-16 b-16 > f < b- > b-! f d < b- | o3 d! d16 d16 f d b-! f d < b- | o3 c! c16 c16 g c > c! < g e- c | o3 f! f16 f16 a- f > c! < a- f c | o2 b-! b-16 b-16 > f < b- > b-! f d < b- | o2 a-! a- > e- c o3 f+! f+ a a | v12 o2 g16 g16 g16 g16 ) g16 g16 g16 g16 ) g16 g16 g16 g16 ) g16 g16 g16 g16 |
+C ti @timpani o2 v11 | <a-4> r4 r4 e-8 e-8 | <b-4> r4 r4 f8 f8 | <b-4> r4 r4 f8 f8 | c4 r4 r4 g8 g8 | f4 r4 r4 c8 c8 | <b-4> r4 r4 f8 f8 | <a-4> r4 f+4 f+4 | v5 g16 g16 g16 g16 ) g16 g16 ) g16 g16 ) g16 g16 ) g16 g16 ) g16 g16 ) g16 g16 |
+C dr @drums v11 | k4 y4 k8 k8 t4 | k4 m8 m8 k4 m8 m8 | k4 m8 m8 k8 k8 t4 | k4 m8 m8 k8 t8 t8 t8 | k4 m8 m8 k8 k8 t4 | k4 m8 m8 k8 m8 t8 t8 | k8 m8 t8 t8 k8 t8 t8 t8 | v6 s16 s16 s16 ) s16 s16 ) s16 s16 ) s16 s16 ) s16 s16 ) s16 s16 ) s16 s16 ) s16 |
+C be @bells o5 l1 v10 | e- | r | r | r | r | r | r | r |
+
+# D: bars 25-32, the theme again with all there is, and the turn
+D vn @violins o5 v13 | c4 e-8 d8 v13~15 g2 | v14 f4 e-8 d-8 v13~15 a-2 | v14 c4 e-8 d8 v14~15 b-2 | v14 a-4 g8 f8 v13~15 > d2 | v15 e-2. d8 c8 < | v14 b-4 a-8 g8 v13~11 e-2 | v12 f8 g8 a-4 g8 f8 d4 | v14~7 c1 |
+D tp @trumpets o4 v10 | c4 e-8 d8 v11~13 g2 | v12 f4 e-8 d-8 v11~13 a-2 | v12 c4 e-8 d8 v12~14 b-2 | v13 a-4 g8 f8 v12~14 > d2 | v14 e-2. d8 c8 < | v13 b-4 a-8 g8 v12~9 e-2 | r1 | v10~5 {<g>c}1 |
+D hn @horn o4 v12 | c4 e-8 d8 v12~14 g2 | v13 f4 e-8 d-8 v12~14 a-2 | v13 c4 e-8 d8 v13~10 b-2 | v12 a-4 g8 f8 v12~14 f2 | v13 e-2. d8 c8 | v12 b-4 a-8 g8 v12~9 e-2 | v11 f8 g8 a-4 g8 f8 d4 | v12~5 c1 |
+D va @violas o4 l2 v11 | e- g | d- f | g b- | a- f | a- e- | g b- | a- g | v11~5 e-1 |
+D vc @celli o3 l2 v11 | c g | d- a- | e- b- | a- b- | a- e- | g e- | f g | v12~6 c1 |
+D cb @basses o2 l2 v12 | c c | d- d- | e- e- | < a- b- | a- a- > | g e- | f g | v12~7 c1 |
+D tb @trombones o3 l2 v12 | {cg} {cg}4 {cg}4 | {d-a-} {d-a-}4 {d-a-}4 | {e-b-} {e-b-}4 {e-b-}4 | {ca-} {<b->f} | {ca-} {ca-}4 {ca-}4 | {<b->g} {<b->g} | {ca-} {<b>g} | v13~5 {cg}1 |
+D ch @choir o4 l1 v11~13 | {ce-g} | {d-fa-} | {e-gb-} | {cfa-}2 {dfb-}2 | {e-a->c} | {<b->e-g} | {cfa-}2 {<b>dg}2 | v11~4 {ce-g} |
+D vs @flicker o5 l16 v10 | c e- g e- c e- g e- c e- g e- c e- g e- | d- f a- f d- f a- f d- f a- f d- f a- f | < b- > e- g e- < b- > e- g e- < b- > e- g e- < b- > e- g e- | c f a- f c f a- f d f b- f d f b- f | c e- a- e- c e- a- e- c e- a- e- c e- a- e- | < b- > e- g e- < b- > e- g e- < b- > e- g e- < b- > e- g e- | c f a- f c f a- f < b > d g d < b > d g d | v11 c8 r8 r4 r2 |
+D cs @bounce l8 v12 | o3 c! c16 c16 g c > c! < g e- c | d-! d-16 d-16 a- d- > d-! < a- f d- | e-! e-16 e-16 b- e- > e-! < b- g e- | o2 a-! a- > e- a- o2 b-! b- > f b- | o2 a-! a-16 a-16 > e- < a- > a-! e- c < a- | o2 g! g16 g16 > e- < g > e-! < b- > e- < b- | o2 f! f > c f o2 g! g > d g | o3 c4! r4 r2 |
+D ti @timpani o2 v12 | c4 c8 c8 g4 c8 g8 | d-4 d-8 d-8 a-4 d-4 | e-4 e-8 e-8 <b-4> e-4 | <a-4> a-8 a-8 <b-4> b-8 b-8 | <a-4> a-8 a-8 e-4 <a-4> | g4 g8 g8 e-4 e-4 | f4 f8 f8 g8 g8 g16 g16 g16 g16 | v13 c4 r4 r2 |
+D dr @drums v13 | k8 t8 y8 t8 k8 k8 t8 t8 | k8 t8 t8 t8 k8 k8 t8 t8 | k8 t8 t8 t8 k8 k8 t8 t8 | k8 t8 t8 t8 k8 t8 s16 s16 s16 s16 | k8 k8 y8 t8 k8 k8 t8 t8 | k8 t8 t8 t8 k4 t8 t8 | k8 t8 t8 t8 k8 t8 s16 s16 s16 s16 | v14 k4 g4 r2 |
+D hp @harp l8 v9 | o3 c g > c e- g e- c < g | o3 d- a- > d- f a- f d- < a- | o3 e- b- > e- g b- g e- < b- | o3 f a- > c f o2 b- > f b- > d | o2 a- > e- a- > c e- c < a- e- | o2 g > e- g b- > e- < b- g e- | o2 f > c f a- o2 g > d g b | o3 c g > c e- g > c e- g |
+D be @bells o5 l1 v11 | c | r | r | r | e- | r | r | v8 c |
+
+# F: the signature blow. Everything has stopped; this rings alone
+F dr @drums v15 | k4 g2. | r1 | r1 |
+F tb @trombones o2 l1 v15~8 | {cg>ce-}2. r4 | r1 | r1 |
+F hn @horn o4 v15~9 | c2. r4 | r1 | r1 |
+F vn @violins o6 v10~4 | c1 | r1 | r1 |
+F cb @basses o2 v14~6 | c1 | r1 | r1 |
+F be @bells o5 v14 | c1 | r1 | r1 |
+F ch @choir o4 v11~3 | {ce-g}1 | r1 | r1 |
+play A B C D
+
+layer song ob vn
+layer bed hp ch va vc cb be db=-2
+layer march cs vs ti from=0.15 full=0.35
+layer drums dr from=0.3 full=0.5
+layer brass hn tb tp from=0.5 full=0.75
+mood after 17
+chords ch
+phrase @call o4 l4 c d e- f g b- > c d e- f g > c
+sting seen @call o4 l8 c g > c4
+shot finale F

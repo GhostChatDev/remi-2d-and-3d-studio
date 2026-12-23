@@ -1,0 +1,18 @@
+{"says": "viola section, held notes with vibrato, soft and loud", "kind": "held", "rate": 32000, "samples": 1460800, "notes": [
+{"layer": 0, "take": 0, "midi": 48.0, "lead": 8960, "loop": 29612, "db": -0.0, "at": 1600, "len": 89600},
+{"layer": 1, "take": 0, "midi": 48.0, "lead": 5120, "loop": 40229, "db": -0.0, "at": 92800, "len": 89600},
+{"layer": 0, "take": 0, "midi": 52.01, "lead": 22080, "loop": 57543, "db": -0.0, "at": 184000, "len": 89600},
+{"layer": 1, "take": 0, "midi": 52.0, "lead": 1600, "loop": 31899, "db": -0.0, "at": 275200, "len": 89600},
+{"layer": 0, "take": 0, "midi": 54.96, "lead": 15680, "loop": 42333, "db": -0.0, "at": 366400, "len": 89600},
+{"layer": 1, "take": 0, "midi": 54.96, "lead": 1600, "loop": 56695, "db": 0.9, "at": 457600, "len": 89600},
+{"layer": 0, "take": 0, "midi": 58.99, "lead": 5760, "loop": 22528, "db": -0.0, "at": 548800, "len": 89600},
+{"layer": 1, "take": 0, "midi": 59.01, "lead": 1600, "loop": 35288, "db": -0.0, "at": 640000, "len": 89600},
+{"layer": 0, "take": 0, "midi": 61.95, "lead": 16320, "loop": 60736, "db": -0.0, "at": 731200, "len": 89600},
+{"layer": 1, "take": 0, "midi": 61.99, "lead": 3520, "loop": 43564, "db": -0.0, "at": 822400, "len": 89600},
+{"layer": 0, "take": 0, "midi": 65.0, "lead": 16640, "loop": 60461, "db": -0.0, "at": 913600, "len": 89600},
+{"layer": 1, "take": 0, "midi": 64.99, "lead": 1920, "loop": 34807, "db": -0.0, "at": 1004800, "len": 89600},
+{"layer": 0, "take": 0, "midi": 69.01, "lead": 4160, "loop": 26968, "db": -0.0, "at": 1096000, "len": 89600},
+{"layer": 1, "take": 0, "midi": 69.06, "lead": 2880, "loop": 53356, "db": -0.0, "at": 1187200, "len": 89600},
+{"layer": 0, "take": 0, "midi": 71.98, "lead": 8960, "loop": 32744, "db": -0.0, "at": 1278400, "len": 89600},
+{"layer": 1, "take": 0, "midi": 72.0, "lead": 1600, "loop": 51176, "db": -0.0, "at": 1369600, "len": 89600}
+]}

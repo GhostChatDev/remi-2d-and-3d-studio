@@ -1,0 +1,9 @@
+{"says": "oboe, held notes with vibrato", "kind": "held", "rate": 32000, "samples": 684800, "notes": [
+{"layer": 0, "take": 0, "midi": 58.02, "lead": 1280, "loop": 63480, "db": -0.0, "at": 1600, "len": 96000},
+{"layer": 0, "take": 0, "midi": 62.0, "lead": 960, "loop": 63194, "db": -0.0, "at": 99200, "len": 96000},
+{"layer": 0, "take": 0, "midi": 65.0, "lead": 640, "loop": 62009, "db": -0.0, "at": 196800, "len": 96000},
+{"layer": 0, "take": 0, "midi": 70.0, "lead": 1280, "loop": 53421, "db": -0.0, "at": 294400, "len": 96000},
+{"layer": 0, "take": 0, "midi": 74.04, "lead": 1280, "loop": 60875, "db": -0.0, "at": 392000, "len": 96000},
+{"layer": 0, "take": 0, "midi": 82.02, "lead": 320, "loop": 61637, "db": -0.0, "at": 489600, "len": 96000},
+{"layer": 0, "take": 0, "midi": 85.99, "lead": 1280, "loop": 60738, "db": -0.0, "at": 587200, "len": 96000}
+]}

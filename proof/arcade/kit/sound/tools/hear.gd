@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless -s kit/sound/tools/hear.gd -- hit weight=3 material=metal out=/tmp/hear        one sound
 ##   godot --headless -s kit/sound/tools/hear.gd -- hit swing land dash weight=1,2,3,4            all of them, a table
 ## Words: events of SndLayers.TABLE. Options: what goes into `how` (weight, material, ground, kind, type), as=foe, out=<folder>.
-## loud: 0.05 a soft step .. 0.40 the last blow. attack and length in ms, low middle high: shares of energy (under 150 Hz, to 1500, above).
+## loud: 0.05 a soft step .. 0.40 the last blow. attack and length in ms, low middle high: shares of energy (under 150 Hz, to 1500, above), phone: from 200 to 4000.
 
 
 func _initialize() -> void:
@@ -17,7 +17,7 @@ func _initialize() -> void:
 		elif "=" in a: how[a.get_slice("=", 0)] = a.get_slice("=", 1)
 		else: events.append(a)
 	DirAccess.make_dir_recursive_absolute(out)
-	print("%-16s  loud  peak crest attack length    low middle high centre  layers" % "")
+	print("%-16s  loud  peak crest attack length    low middle high centre phone  layers" % "")
 	for event in events:
 		for w: int in weights:
 			if w > 0:
@@ -31,7 +31,7 @@ func _initialize() -> void:
 			var s := SndEar.mix(SndLayers.history[-1])
 			var f := SndEar.facts(s)
 			var name_ := event + ("_%d" % w if w > 0 else "")
-			print("%-16s %5.2f %5.1f %5.1f %6.1f %6.0f  %5.2f %5.2f %5.2f %6.0f  %s" % [name_, f.loud, f.peak, f.crest, f.attack, f.length, f.low, f.middle, f.high, f.centre, SndLayers.history[-1].line])
+			print("%-16s %5.2f %5.1f %5.1f %6.1f %6.0f  %5.2f %5.2f %5.2f %6.0f %5.2f  %s" % [name_, f.loud, f.peak, f.crest, f.attack, f.length, f.low, f.middle, f.high, f.centre, f.phone, SndLayers.history[-1].line])
 			SndChip.stream(s, SndParts.RATE).save_to_wav(out.path_join(name_ + ".wav"))
 			SndEar.picture(s).save_png(out.path_join(name_ + ".png"))
 	print("written to ", out)

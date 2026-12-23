@@ -56,7 +56,7 @@ func _words() -> void:
 		for event: String in SndLayers.FEET:
 			for weight: int in [1, 2, 3, 4]:
 				var words := SndLayers.line(event, {"weight": weight, "kind": "ground", "ground": ground})
-				var stony := SndLayers.layers(words).any(func(l: Dictionary) -> bool: return SndParts.ALL[l.part].voices.any(func(v: Dictionary) -> bool: return v.get("modes") == SndParts.STONE))
+				var stony := SndLayers.layers(words).any(func(l: Dictionary) -> bool: return SndParts.about(l.part).voices.any(func(v: Dictionary) -> bool: return v.get("modes") == SndParts.STONE))
 				if words.contains("foot_") and not words.contains("foot_" + ground) or (ground in SndLayers.SOFT and stony):
 					same.append("%s %d on %s: %s" % [event, weight, ground, words])
 	check(same.is_empty(), "each ground is heard in every event of the feet, and nothing cracks like stone on a soft one %s" % [same])

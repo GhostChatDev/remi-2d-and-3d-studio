@@ -10,10 +10,18 @@ extends RefCounted
 ##
 ## Notes: a-g, + or - for half notes, a length (4 = quarter), dots, ^8 to hold on. o5 octave, < > octave down and up,
 ## l8 usual length, v0..v15 loudness, @name voice, r rest, {ace} chord as a fast arpeggio, [ ... ]4 again and again.
-## On n, d and h the letters are: k kick, s snare, t low tom, m high tom, c clap, y cymbal, h hat, o open hat.
+## On n, d and h the letters are: k kick, s snare, t low tom, m high tom, c clap, y cymbal, h hat, o open hat, x a cymbal that
+## swells to the end of its note, g gong, d ride.
 ## Every | is checked: a bar must be exactly full.
 ## A tune in layers for SndBand may use more channels: o1 o2 organs ({ace} there sounds as a whole chord), b a bell, h hats beside a
 ## ticking clock on n (i tick, u tock). Lines that begin with a word of BAND are kept in `band` for it.
+## Real instruments: `studio.gd -- add band`, then a voice names one, and the tools play it on a stereo desk (its fields: SndDesk):
+##   channels vln vlc horn drum*                                           channels of your own; the star: it takes the letters of drums
+##   voice strings sample=res://art/shelf/band/violins attack=0.05 release=0.4 pan=-0.3        voice kit sample=res://art/shelf/band/drums
+##   hall 0.28 2.2                                                         how much of it, and the seconds until it is silent
+##   wide 1.6                                                              more between the two loudspeakers; through a single one nothing changes
+## v4~12 lets every note from here on swell from 4 to 12 (12~4: die away), ) and ( are one louder, one softer, c4! leans on this one note.
+## Without the recordings the same tune plays with the voice of FALL, and `missing` names what is not there.
 
 const FOLDER: String = "res://kit/sound/songs/"
 const NAMES: Array[String] = ["menu", "fight_1", "fight_2", "run_gun", "blade", "castle", "town", "boss"]
@@ -22,7 +30,9 @@ const CHANNELS: Dictionary = {"p1": 0.30, "p2": 0.21, "w": 0.42, "n": 0.20, "d":
 const ECHO: Array[String] = ["p1", "p2", "b"]     # these are heard again from the walls
 const BEATS: Array[String] = ["n", "d", "h"]      # these take the letters of DRUMS
 const BAND: Array[String] = ["layer", "chords", "phrase", "sting", "shot", "mood"]
-const MORE: Array[String] = ["glide", "ring", "bright", "whole"]     # fields beside SndChip.VOICE; ring: s a note sounds on; whole: 1 = chord at once
+const MORE: Array[String] = ["glide", "ring", "bright", "whole", "swell", "scoop"]     # fields beside SndChip.VOICE; ring: s a note sounds on; whole: 1 = chord at once
+const FALL: Dictionary = {"violins": "bow", "violas": "bow", "celli": "bow", "basses": "bow", "violins_short": "pluck", "celli_short": "pluck", "horns": "tuba", "trombones": "brass", "trumpets": "brass",
+	"oboe": "flute", "harp": "wire", "bells": "bell", "timpani": "tuba", "bass": "slap", "guitar": "wire", "mouth:a": "flute", "mouth:o": "flute", "mouth:u": "flute", "mouth:m": "flute"}
 const WHOLE: int = 960            # ticks in a whole note
 const GATE: float = 0.93          # part of a note's time that sounds
 const LOUD: float = 0.17          # average level of a finished tune
@@ -45,6 +55,7 @@ const VOICES: Dictionary = {
 	"wire": {"wave": "wire", "decay": 2.4, "bright": 0.5, "ring": 0.45, "release": 0.2, "vol": 1.1},
 	"bell": {"wave": "bell", "decay": 1.5, "ring": 1.6, "release": 0.6, "attack": 0.001},
 	"pipes": {"wave": "pipe", "attack": 0.06, "ring": 0.12, "release": 0.16, "whole": 1.0},
+	"bow": {"wave": "saw", "attack": 0.09, "decay": 1.0, "sustain": 0.85, "release": 0.2, "lp": 2400.0, "vib": 0.18, "vib_hz": 5.6, "vib_wait": 0.2, "vol": 0.6},
 	"tuba": {"wave": "tri", "decay": 5.0, "sustain": 0.35, "release": 0.03, "vol": 1.15},
 }
 const TICK: Array = [[1.0, 1.0, 1.0], [1.63, 0.7, 1.3], [2.71, 0.4, 1.8]]
@@ -55,9 +66,12 @@ const DRUMS: Dictionary = {
 	"m": [{"wave": "sine", "f0": 270.0, "f1": 130.0, "bend": 14.0, "len": 0.2, "decay": 12.0, "vol": 0.85}],
 	"c": [{"wave": "noise", "f0": 8000.0, "len": 0.02, "decay": 60.0, "vol": 0.6, "hp": 700.0}, {"wave": "noise", "f0": 8000.0, "at": 0.022, "len": 0.12, "decay": 26.0, "vol": 0.7, "hp": 700.0}],
 	"y": [{"wave": "noise", "f0": 20000.0, "len": 0.8, "decay": 4.5, "vol": 0.8, "hp": 2500.0}],
+	"x": [{"wave": "noise", "f0": 20000.0, "len": 0.8, "attack": 0.7, "release": 0.1, "vol": 0.5, "hp": 2500.0}],
+	"g": [{"wave": "modes", "modes": [[1.0, 1.0, 1.0], [1.52, 0.6, 1.4], [2.31, 0.5, 2.0], [3.6, 0.4, 3.0], [5.2, 0.3, 4.5]], "f0": 98.0, "len": 0.84, "decay": 2.5, "vol": 0.8}],
 	"h": [{"wave": "noise", "f0": 21000.0, "len": 0.045, "decay": 60.0, "vol": 0.75, "hp": 5000.0}],
 	"i": [{"wave": "modes", "modes": TICK, "f0": 2093.0, "len": 0.06, "attack": 0.0005, "decay": 75.0, "vol": 1.0}, {"wave": "noise", "f0": 21000.0, "len": 0.008, "attack": 0.0005, "vol": 0.5, "hp": 3000.0}],
 	"u": [{"wave": "modes", "modes": TICK, "f0": 1568.0, "len": 0.08, "attack": 0.0005, "decay": 60.0, "vol": 0.9}, {"wave": "noise", "f0": 15000.0, "len": 0.008, "attack": 0.0005, "vol": 0.4, "hp": 2000.0}],
+	"d": [{"wave": "noise", "f0": 21000.0, "len": 0.1, "decay": 30.0, "vol": 0.4, "hp": 6000.0}, {"wave": "modes", "modes": TICK, "f0": 3100.0, "len": 0.2, "decay": 20.0, "vol": 0.3}],
 	"o": [{"wave": "noise", "f0": 21000.0, "len": 0.22, "decay": 13.0, "vol": 0.7, "hp": 4500.0}],
 }
 
@@ -65,9 +79,16 @@ var title: String = ""
 var bpm: float = 120.0
 var echo_beats: float = 0.75
 var echo_gain: float = 0.0
+var hall_gain: float = 0.0
+var hall_seconds: float = 2.0
+var wide: float = 1.0                   # how far apart the two loudspeakers are
+var channels: Dictionary = CHANNELS.duplicate()
+var beats: Array[String] = BEATS.duplicate()
+var real: bool = false                 # it wants the stereo desk: real instruments or a hall
+var missing: Array[String] = []        # recordings it names that are not here
 var voices: Dictionary = VOICES.duplicate(true)
 var order: PackedStringArray = []
-var patterns: Dictionary = {}          # name -> {channel -> [notes]}; a note is {at, len, midi, chord, voice, vol, drum}
+var patterns: Dictionary = {}          # name -> {channel -> [notes]}; a note is {at, len, midi, chord, voice, vol, vol1, drum}
 var pattern_ticks: Dictionary = {}
 var band: Array[PackedStringArray] = []   # lines for SndBand, cut into words
 var problems: Array[String] = []
@@ -96,11 +117,21 @@ static func parse(text: String) -> SndSong:
 			"echo":
 				song.echo_beats = float(words[1])
 				song.echo_gain = float(words[2])
+			"hall":
+				song.hall_gain = float(words[1])
+				song.hall_seconds = float(words[2]) if words.size() > 2 else 2.0
+				song.real = true
+			"wide": song.wide = float(words[1])
+			"channels":
+				for own in words.slice(1):
+					song.channels[own.trim_suffix("*")] = 0.3
+					if own.ends_with("*"):
+						song.beats.append(own.trim_suffix("*"))
 			"voice": song._voice(words)
 			"play": song.order.append_array(words.slice(1))
 			_ when words[0] in BAND: song.band.append(words)
 			_:
-				if words.size() < 3 or not CHANNELS.has(words[1]):
+				if words.size() < 3 or not song.channels.has(words[1]):
 					song.problems.append("'%s' is not a line this format knows" % line.left(40))
 				else:
 					var key := words[0] + " " + words[1]
@@ -155,7 +186,7 @@ func part(channels: Array, rate: int = RATE, only: String = "") -> PackedFloat32
 		var loud: float = CHANNELS[n.channel] * n.vol
 		if n.drum != "":
 			if not kit.has(n.drum):
-				kit[n.drum] = SndChip.silence(0.85 if n.drum == "y" else 0.26, rate)
+				kit[n.drum] = SndChip.silence(0.85 if n.drum in ["y", "x", "g"] else 0.26, rate)
 				for v: Dictionary in DRUMS[n.drum]:
 					SndTone.voice(kit[n.drum], rate, v)
 			_mix(beat, kit[n.drum], int(n.t * rate), loud)
@@ -193,23 +224,28 @@ func _voice(words: PackedStringArray) -> void:
 	for w in words.slice(2):
 		if w.contains("="):
 			var field := w.get_slice("=", 0)
-			if not SndChip.VOICE.has(field) and not field in MORE:
+			if not SndChip.VOICE.has(field) and not field in MORE and not field in SndDesk.FIELDS:
 				problems.append("voice %s: there is no field '%s'" % [words[1], field])
-			v[field] = float(w.get_slice("=", 1))
+			v[field] = float(w.get_slice("=", 1)) if field != "sample" else w.get_slice("=", 1)
 		elif SndChip.WAVES.has(w) or SndTone.MODES.has(w) or w == "wire":
 			v.wave = w
 		elif voices.has(w):
 			v = voices[w].duplicate()
 		else:
 			problems.append("voice %s: '%s' is no wave and no voice" % [words[1], w])
+	if v.has("sample"):
+		real = true
+		if not SndReal.here(v.sample):
+			missing.append(v.sample)
+			v = VOICES[FALL.get((v.sample as String).get_file(), "lead")].merged(v)
 	voices[words[1]] = v
 
 
 func _pattern(name: String, channel: String, text: String) -> void:
 	var where := "%s %s" % [name, channel]
 	var found: Array[Dictionary] = []
-	var drums := channel in BEATS
-	var state := {"octave": 4, "length": WHOLE / 8, "vol": 1.0, "voice": "bass" if channel == "w" else "lead"}
+	var drums := channel in beats
+	var state := {"octave": 4, "length": WHOLE / 8, "vol": 1.0, "vol1": 1.0, "voice": "bass" if channel == "w" else "lead"}
 	var tick := 0
 	var bar := 0
 	var s := _unroll(text, where)
@@ -237,10 +273,19 @@ func _pattern(name: String, channel: String, text: String) -> void:
 			var n := _number(s, i)
 			i += str(n).length()
 			if c == "l": state.length = WHOLE / maxi(n, 1)
-			elif c == "v": state.vol = n / 15.0
-			else: state.octave = n
+			elif c == "o": state.octave = n
+			else:
+				state.vol = n / 15.0
+				state.vol1 = state.vol
+				if s[i] == "~":
+					n = _number(s, i + 1)
+					i += 1 + str(n).length()
+					state.vol1 = n / 15.0
+		elif c == ")" or c == "(":
+			state.vol = clampf(state.vol + (1.0 if c == ")" else -1.0) / 15.0, 0.0, 1.0)
+			state.vol1 = state.vol
 		else:
-			var note := {"at": tick, "midi": 0, "chord": [], "voice": state.voice, "vol": state.vol, "drum": ""}
+			var note := {"at": tick, "midi": 0, "chord": [], "voice": state.voice, "vol": state.vol, "vol1": state.vol1, "drum": ""}
 			var sounds := true
 			if c == "r":
 				sounds = false
@@ -277,6 +322,9 @@ func _pattern(name: String, channel: String, text: String) -> void:
 				i = held.y
 				note.len += held.x
 			tick += note.len
+			if i < s.length() and s[i] == "!":
+				i += 1
+				note.vol = minf(note.vol * 1.35, 1.2)
 			if sounds:
 				found.append(note)
 	if not patterns.has(name):

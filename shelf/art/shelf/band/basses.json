@@ -1,0 +1,7 @@
+{"says": "double bass, held notes", "kind": "held", "rate": 32000, "samples": 521600, "notes": [
+{"layer": 0, "take": 0, "midi": 30.01, "lead": 320, "loop": 59205, "db": 0.5, "at": 1600, "len": 102400},
+{"layer": 0, "take": 0, "midi": 34.01, "lead": 1920, "loop": 49705, "db": -0.0, "at": 105600, "len": 102400},
+{"layer": 0, "take": 0, "midi": 38.02, "lead": 3520, "loop": 72029, "db": 0.3, "at": 209600, "len": 102400},
+{"layer": 0, "take": 0, "midi": 42.0, "lead": 2880, "loop": 58402, "db": -0.0, "at": 313600, "len": 102400},
+{"layer": 0, "take": 0, "midi": 45.0, "lead": 5440, "loop": 47751, "db": -0.0, "at": 417600, "len": 102400}
+]}

@@ -1,0 +1,18 @@
+{"says": "electric bass, plucked with a pick, two strings for most notes", "kind": "struck", "rate": 32000, "samples": 1051200, "notes": [
+{"layer": 0, "take": 0, "midi": 28.01, "lead": 0, "db": 0.1, "at": 1600, "len": 64000},
+{"layer": 0, "take": 0, "midi": 30.16, "lead": 0, "db": -0.0, "at": 67200, "len": 64000},
+{"layer": 0, "take": 0, "midi": 32.11, "lead": 0, "db": 0.2, "at": 132800, "len": 64000},
+{"layer": 0, "take": 0, "midi": 34.18, "lead": 0, "db": -0.0, "at": 198400, "len": 64000},
+{"layer": 0, "take": 1, "midi": 34.08, "lead": 0, "db": -0.0, "at": 264000, "len": 64000},
+{"layer": 0, "take": 0, "midi": 36.11, "lead": 0, "db": -0.0, "at": 329600, "len": 64000},
+{"layer": 0, "take": 1, "midi": 36.11, "lead": 0, "db": -0.0, "at": 395200, "len": 64000},
+{"layer": 0, "take": 0, "midi": 38.08, "lead": 0, "db": -0.0, "at": 460800, "len": 64000},
+{"layer": 0, "take": 1, "midi": 38.01, "lead": 0, "db": -0.0, "at": 526400, "len": 64000},
+{"layer": 0, "take": 0, "midi": 40.06, "lead": 0, "db": -0.0, "at": 592000, "len": 64000},
+{"layer": 0, "take": 1, "midi": 40.07, "lead": 0, "db": -0.0, "at": 657600, "len": 64000},
+{"layer": 0, "take": 0, "midi": 42.07, "lead": 0, "db": -0.0, "at": 723200, "len": 64000},
+{"layer": 0, "take": 1, "midi": 42.05, "lead": 0, "db": -0.0, "at": 788800, "len": 64000},
+{"layer": 0, "take": 0, "midi": 45.02, "lead": 0, "db": -0.0, "at": 854400, "len": 64000},
+{"layer": 0, "take": 1, "midi": 45.07, "lead": 0, "db": -0.0, "at": 920000, "len": 64000},
+{"layer": 0, "take": 0, "midi": 48.05, "lead": 0, "db": -0.0, "at": 985600, "len": 64000}
+]}

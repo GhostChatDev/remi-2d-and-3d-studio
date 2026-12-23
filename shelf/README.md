@@ -1,6 +1,6 @@
 # The shelf: checked outside art and add-ons for games
 
-Models, moves, shaders, pictures and add-ons by other people, free to use in games that are sold, cut down to what a game needs. `shelf.json` says the same for programs, with lines of code to use each item.
+Models, moves, shaders, pictures and add-ons by other people, free to use in games that are sold, cut down to what a game needs. `shelf.json` and the files in `items/` say the same for programs, with lines of code to use each item.
 
 ```
 godot --headless -s tools/studio.gd -- shelf                       everything; "shelf water" searches; "shelf knight" shows how to use one, and a picture of it
@@ -62,9 +62,12 @@ Other games use these bodies too. As they come they look like a free pack; after
 | `water_2d` | shader | Water seen from the side that mirrors the world above it, with a moving edge and glints; pixel art or smooth. | Lakes, canals, wet ground in 2D games. | [side](demo/side.png) | MIT | 5 |
 | `blur` | shader | The world goes soft, darker and a little grey behind a menu. | Pause, inventory, dialogue. | [side](demo/side.png) | MIT | 4 |
 | `shockwave` | shader | A ring that runs over the screen and bends what lies behind it. | Explosion, heavy landing, parry; once in a while, not for every blow. | [side](demo/side.png) | MIT | 4 |
+| `announcer` | sounds | A deep voice that announces a fight: rounds 1 to 5 and the final one, ready, fight, the numbers 1 to 10, winner, you win, you lose, time, tie, sudden death, game over, player 1 and 2, five modes. 38 calls, all equally loud. | A fighter or an arcade game with rounds and a clock. | [call_fight](art/shelf/announcer/call_fight.ogg) | CC0-1.0 | 530 |
+| `band` | sounds | 17 real instruments in 4.8 MB, note by note: violins, violas, celli (held and short bows), double bass, horns, trombones, trumpets, oboe, harp, timpani, bells, big drums, a drum kit, electric bass, steel guitar. | Music that shall sound like people playing: a line of a tune names one (kit/sound: voice strings sample=res://art/shelf/band/violins). Only the baked tune goes into the game. | [celli](art/shelf/band/celli.vorbis) | CC0-1.0 | 4807 |
 | `lights` | texture | 12 pictures of light: soft glows, stars, a glint, bursts of rays, a swirl, a sheet of dying sparks. | Glow behind a pickup, muzzle flash, magic, hits: white, so any colour; best added. | [side](demo/side.png) | CC0-1.0 | 253 |
+| `voices` | sounds | Seven throats for fighters: two women, two men, an ogre, a troll and a giant, with 117 efforts, cries of pain and last cries (and a laugh for the beasts), all equally loud. | A hero or a foe that strikes, is struck and dies: one line per fighter, and it breathes, shouts and cries by the weight of the blow (kit/sound: SndShout.listen(hero, "mara")). | [heavy_1](art/shelf/voices/mara/heavy_1.ogg) | CC-BY-4.0 | 1068 |
 
-All of it: 5.3 MB.
+All of it: 11.5 MB.
 
 **Add-ons: code of others that a game may take along.** Every one was tried in Godot 4.7.2 twice, by two different hands. `add` copies it to `addons/`, writes its lines into `project.godot` and brings a start file of ours and a test; `shelf <name>` shows the traps and the code.
 
@@ -104,7 +107,22 @@ All of it: 5.3 MB.
 | `godotsteam` | GodotSteam/GodotSteam v4.24 | The functions of Steam: achievements, friends, lobbies; compiled. | A game that goes to Steam. | unclear in GitHub's record |
 <!-- up to here -->
 
-**The rule.** Nothing gets on the shelf without a licence file in its folder, a pinned commit of its source in `shelf.json`, and a look at it in the game's own renderer. Only CC0 and MIT (a font that only an editor window uses may be OFL): nothing with NC, nothing "free for personal use", nothing without a licence.
+**The rule.** Nothing gets on the shelf without a licence file in its folder, a source in `sources.json` whose licence somebody read at that very commit, and a look at it in the game's own renderer. Taken are CC0-1.0, MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, OFL-1.1 (letters) and CC-BY-4.0, which wants a full credit line: `"Title" by Maker (https://...), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), changed by us: what`. Nothing with NC, nothing "free for personal use", nothing without a licence. `tests/test_shelf.gd` turns red, and `add` refuses such an item.
+
+**An item as its own file.** `items/<name>.json` holds one entry with the fields of `shelf.json`; `items/lights.json` is an example. Nothing else has to be touched to put something on the shelf, so several people can do it at once.
+
+| Field | What |
+|---|---|
+| `name`, `kind` | the folder `art/shelf/<name>/`; `body`, `people`, `moves`, `props`, `shader`, `texture`, `sounds` or `letters` |
+| `says`, `when` | what it is, and for which game; one or two sentences, `shelf <words>` searches them |
+| `look`, `shown_by` | a picture in this folder, and the script that makes it (from the studio's folder; left out: the `.gd` beside the picture). Sounds may have `hear`, a file to listen to, instead |
+| `licence`, `licence_file` | one of the list above; the file in the item, left out: `LICENSE.txt` |
+| `credit`, `from`, `commit` | the thanks as a player shall read them, `owner/repository`, the whole commit |
+| `also` | more makers: a list of `{"credit", "licence_file"}`, and `licence`, `from`, `commit` where they differ |
+| `needs`, `kits` | other items that come along; kits of the studio without which it is of no use (then its own `tests/test_<name>.gd` tries its lines) |
+| `use` | 3 to 8 lines of code that run as they stand |
+| `pack` or `made_by` | where the files come from: `{"<clone>/<file>": "<file here>"}`, copied by `tools/pack.gd` as they are, or the command that makes them |
+| `files`, `size_kb` | written by `tools/tables.gd`; folders inside an item are fine |
 
 **This folder is a small Godot project** laid out like a game: an item lies in `art/shelf/<item>/` here and in every game, so its paths are the same in both. `tools/pack.gd` makes the models again from their sources, `tools/tables.gd` makes the tables (a test fails when they are old), `tools/photo.gd` and `tools/addon_photo.gd` take the pictures, `../proof/run-tests.sh shelf` runs the tests.
 

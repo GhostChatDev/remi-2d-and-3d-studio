@@ -2,6 +2,7 @@ class_name ShfTables
 extends SceneTree
 ## Writes the tables that a person or an AI reads, from the things themselves, so that they can not lie. A test compares them with what lies there.
 ##   godot --headless --path shelf -s tools/tables.gd
+## An entry stands in shelf.json or in a file of its own, items/<name>.json. Both have the same fields: README.md, "An item as its own file".
 
 const SHELF: String = "res://shelf.json"
 const README: String = "res://README.md"
@@ -23,25 +24,44 @@ const GROUPS: Dictionary = {               # a word in the name; "=" the whole n
 
 func _initialize() -> void:
 	_store(MOVES, moves())
-	var shelf := read()
+	var shelf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SHELF))
 	for item: Dictionary in shelf["items"]:
-		if item.kind == "addon":
-			item.count = addon_files(item).size()
-			item.size_kb = addon_weight(item)
-		elif item.kind != "listed":
-			item.files = files(item.name)
-			item.size_kb = weight(item.name)
+		_count(item)
 	_store(SHELF, JSON.stringify(shelf, "\t", false) + "\n")
+	for file: String in rules().own_files(home()):
+		var item: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+		_count(item)
+		_store(file, JSON.stringify(item, "\t", false) + "\n")
 	_store(README, readme())
 	quit(0)
 
 
-static func read() -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string(SHELF))
+func _count(item: Dictionary) -> void:
+	if item.kind == "addon":
+		item.count = addon_files(item).size()
+		item.size_kb = addon_weight(item)
+	elif item.kind != "listed":
+		item.files = files(item.name)
+		item.size_kb = weight(item.name)
 
 
+## The folder of the studio, and tools/shelf.gd in it: what reads the entries and knows the licences stands there once.
+static func home() -> String:
+	return ProjectSettings.globalize_path("res://").trim_suffix("/").get_base_dir()
+
+
+static func rules() -> GDScript:
+	return load(home().path_join("tools/shelf.gd"))
+
+
+## Every entry, those of the list and those in files of their own.
+static func read() -> Array:
+	return rules().items(home())
+
+
+## The files of an item as paths from its folder, those in folders below it too.
 static func files(item: String) -> Array:
-	return Array(DirAccess.get_files_at(ITEMS + item)).filter(func(file: String) -> bool: return not file.get_extension() in BESIDE)
+	return below(ITEMS + item).filter(func(file: String) -> bool: return not file.get_extension() in BESIDE)
 
 
 ## Kilobytes of these files, rounded up.
@@ -82,13 +102,13 @@ static func readme() -> String:
 	var named := "\n**Only named, not here.** For special wishes; each has its commit in `shelf.json`. Read the licence first and ask the person before you download anything.\n\n| Name | From, version | What | When | Licence |\n|---|---|---|---|---|\n"
 	var addons := "\n**Add-ons: code of others that a game may take along.** Every one was tried in Godot 4.7.2 twice, by two different hands. `add` copies it to `addons/`, writes its lines into `project.godot` and brings a start file of ours and a test; `shelf <name>` shows the traps and the code.\n\n![The start files of all five at work](demo/addons.png)\n\n| Add-on | What | Take it for | Not for | Beside our own kits | Licence | Files, kB |\n|---|---|---|---|---|---|---|\n"
 	var sum := 0
-	for item: Dictionary in read()["items"]:
+	for item: Dictionary in read():
 		if item.kind == "addon":
 			addons += "| `%s` | %s | %s | %s | %s | %s | %d, %d |\n" % [item.name, item.says, item.when, item.not, item.ours, item.licence, item.count, item.size_kb]
 		elif item.kind == "listed":
 			named += "| `%s` | %s %s | %s | %s | %s |\n" % [item.name, item.from, item.tag, item.says, item.when, item.licence]
 		else:
-			table += "| `%s` | %s | %s | %s | [%s](%s) | %s | %d |\n" % [item.name, item.kind, item.says, item.when, (item.look as String).get_file().get_basename(), item.look, item.licence, item.size_kb]
+			table += "| `%s` | %s | %s | %s | [%s](%s) | %s | %d |\n" % [item.name, item.kind, item.says, item.when, (item.get("look", item.get("hear", "")) as String).get_file().get_basename(), item.get("look", item.get("hear", "")), item.licence, item.size_kb]
 			sum += int(item.size_kb)
 	table += "\nAll of it: %.1f MB.\n" % (sum / 1024.0) + addons + named
 	return text.get_slice(MARKS[0], 0) + MARKS[0] + table + MARKS[1] + text.get_slice(MARKS[1], 1)

@@ -26,10 +26,10 @@ const TABLE: Dictionary = {
 	"apex": "cloth -6",
 	"land_1": "foot_{ground} +1 | thud_1 | cloth -2",
 	"land_2": "thud_2 | foot_{ground} +3 | cloth_big -4",
-	"land_3": "thud_3 | foot_{ground} +5 | scuff +2 @2 | cloth_big",
-	"land_4": "thud_4 | crack_2 -5 | on_{floor}_2 -5 @1 | cloth_big +2 | tail_3",
-	"land_soft_3": "body_3 -2 | foot_{ground} +6 | scuff +2 @2 | cloth_big",                          # a thud has little stones in it
-	"land_soft_4": "body_4 -1 | foot_{ground} +9 | foot_{ground} +5 @4 | cloth_big +2 | tail_3",
+	"land_3": "thud_3 -1 | crack_2 -1 | foot_{ground} +6 | scuff +5 @2 | cloth_big +1",
+	"land_4": "thud_4 -0.5 | crack_3 -1.5 | on_{floor}_2 @1 | cloth_big +2 | tail_3 +4",
+	"land_soft_3": "body_3 -3 | foot_{ground} +8 | scuff +5 @2 | cloth_big +2",                          # a thud has little stones in it
+	"land_soft_4": "body_4 -4 | clods -2 | crack_3 -6 | foot_{ground} +11 | foot_{ground} +7 @4 | scuff +7 @2 | cloth_big +4 | tail_3 +2",
 	"dash": "rush | foot_{ground} +2 | cloth_big",
 	"dash_end": "scuff -1 | cloth -2",
 	"wind": "cloth",
@@ -42,11 +42,11 @@ const TABLE: Dictionary = {
 	"hit_1": "crack_1 | body_1 | on_{material}_1 | tail_1",
 	"hit_2": "crack_2 | body_2 | on_{material}_1 +1 x0.88 | tail_2",
 	"hit_3": "crack_3 | body_3 | on_{material}_2 | tail_3",
-	"hit_4": "crack_4 | body_4 | on_{material}_2 +3 x0.8 | tail_4",
+	"hit_4": "crack_4 +1 | body_4 | on_{material}_2 +4 x0.8 | tail_4 +1",
 	"hit_cloth_1": "crack_1 -9 | body_1 +2 | on_cloth_1 | tail_1",                        # soft things do not crack
-	"hit_cloth_2": "crack_2 -9 | body_2 +1 | on_cloth_1 +1 x0.88 | tail_2",
-	"hit_cloth_3": "crack_3 -9 | body_3 +1 | on_cloth_2 | tail_3",
-	"hit_cloth_4": "crack_4 -8 | body_4 +1 | on_cloth_2 +3 x0.8 | tail_4",
+	"hit_cloth_2": "crack_2 -9 | body_2 -1 | on_cloth_1 +5 x0.82 | tail_2 +1",
+	"hit_cloth_3": "crack_3 -6 | body_3 -1 | on_cloth_2 +5 | tail_3 +2",
+	"hit_cloth_4": "crack_4 -4 | body_4 -2 | on_cloth_2 +5 x0.8 | cloth_big +4 | tail_4 +3",
 	"hit_block": "on_metal_1 +3 | crack_1 +2",
 	"hit_parry": "on_metal_2 +2 x1.2 | crack_2 +2 | tail_2",
 	"hurt": "hurt | body_2 -3 | cloth_big",
@@ -68,14 +68,31 @@ const TABLE: Dictionary = {
 	"foe_land": "thud_3 | on_{material}_1 -4",
 	"foe_die": "on_{material}_2 +3 | on_{material}_2 x0.8 @6 | body_4 -4 | tail_3",
 	"foe_die_stone": "rubble | body_4 -4 | on_stone_2",
+	"shot": "bang_1 | iron | tail_1 +3",                                                             # play("shot", {"kind": "rifle"}, at)
+	"shot_rifle": "bang_2 | iron +1 x0.9 | tail_2 +3",
+	"shot_scatter": "bang_3 | bang_1 -4 @1 | tail_3 +1 | pump @16",
+	"shot_cannon": "bang_3 +2 x0.8 | crack_4 -2 | deep -5 | iron +2 x0.5 | tail_4 +1",
+	"shot_bow": "edge +8 x0.6 | push +3 x0.7 | cloth",
+	"shot_beam": "zap_1 | crack_1 -4",
+	"shot_charged": "zap_2 | bang_2 -3 | tail_3",
+	"charge": "gather",                           # 54 steps up to the shot
+	"casing": "shell_hard @24",                   # it is in the air for so long
+	"casing_soft": "shell_soft @24",
+	"blast": "burst_2 | crack_4 | deep -4 | tail_4 +1",                                              # play("blast", {"kind": "fuel"}, at), or SndBox.play("blast_fuel", at)
+	"blast_ground": "burst_2 x0.92 | crack_4 | deep -3 | clods +8 | tail_4 +1",
+	"blast_air": "burst_2 x1.2 | crack_4 | echo +7",
+	"blast_fuel": "burst_2 -2 x0.8 | fire +6 @3 | deep -3 | tail_4",
+	"blast_metal": "burst_2 -2 | crack_4 -3 | shrapnel +7 | on_metal_2 +3 x0.6 | deep -7",
+	"blast_water": "body_4 -3 | burst_2 -7 x0.7 | fountain +7 @1",
+	"blast_small": "burst_1 | crack_2 | tail_2 +2",
 }
 const GROUNDS: Array[String] = ["stone", "wood", "metal", "wet", "earth", "grass", "sand", "snow", "water"]       # each has a part "foot_..."
 const SOFT: Array[String] = ["earth", "grass", "sand", "snow", "water"]
 const MATERIALS: Array[String] = ["stone", "wood", "metal", "cloth", "glass", "magic"]                             # "on_..._1" and "on_..._2"
 const SAME: Dictionary = {"iron": "metal", "steel": "metal", "brass": "metal", "bronze": "metal", "rock": "stone", "brick": "stone", "marble": "stone",
 	"dirt": "earth", "mud": "earth", "leaves": "grass", "ice": "glass", "crystal": "glass", "straw": "cloth", "leather": "cloth"}
-const FEET: Array[String] = ["step", "start", "turn", "skid", "jump", "apex", "land", "dash", "dash_end"]     # events that ask the ground, all others the material
-const MOST: Dictionary = {"hit": 3, "step": 2, "warn": 2, "swing": 2}      # this many of one event at the same time; all others 1
+const FEET: Array[String] = ["step", "start", "turn", "skid", "jump", "apex", "land", "dash", "dash_end", "casing"]     # events that ask the ground, all others the material
+const MOST: Dictionary = {"hit": 3, "step": 2, "warn": 2, "swing": 2, "shot": 4, "blast": 3, "casing": 3}      # this many of one event at the same time; all others 1
 const BEFORE: int = 2            # steps before the touch the blade is loudest: the ear hears it come, then the blow has the air for itself
 const QUICK: float = 8.0         # steps of wind-up at which a blade sounds as its part was made
 const STRONG: int = 12           # steps in which a weaker blow may not take the place of a stronger one
@@ -201,6 +218,9 @@ static func _streams(part: String) -> Array:
 		_bank = load(SndParts.FILE)
 	if _own.has(part):
 		return _own[part][0]
+	if SndGuns.ALL.has(part) and not _bank.sounds.has(part):
+		var guns: SndBank = load(SndGuns.FILE)
+		_bank = _bank.with(guns)
 	if _bank.sounds.has(part):
 		return _bank.sounds[part]
 	return [SndBox._stream(part)] if SndBox.has(part) else []
@@ -269,7 +289,7 @@ func _lay(event: String, how: Dictionary, at: Variant, touch: int, actor: Node, 
 		var pitch: float = l.pitch * up * _rng.randf_range(1.0 - PITCH, 1.0 + PITCH)
 		var start: float = touch + l.late
 		if event == "swing":
-			start -= BEFORE + SndParts.ALL.get(l.part, {}).get("peak", 0.0) * 60.0 / pitch
+			start -= BEFORE + SndParts.about(l.part).get("peak", 0.0) * 60.0 / pitch
 		var one := {"part": l.part, "brother": brother, "start": start, "pitch": pitch, "db": l.db + note.db + _level(l.part, brother) + _rng.randf_range(-LOUD, LOUD)}
 		note.parts.append(one)
 		one.merge({"stream": streams[brother], "voice": voice, "blade": actor.get_instance_id() if actor != null and event == "swing" else 0})
@@ -346,9 +366,7 @@ func _player(at: Variant) -> Node:
 
 
 func _enter_tree() -> void:
-	SndBox._make_buses()
-	if AudioServer.get_bus_effect_count(0) == 0:
-		AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())       # three blows and the music at once must not crackle
+	SndBox._make_buses()                                 # with a limiter: three blows and the music at once must not crackle
 
 
 func _ready() -> void:

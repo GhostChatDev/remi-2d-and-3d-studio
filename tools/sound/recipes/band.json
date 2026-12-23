@@ -1,0 +1,191 @@
+{
+	"parts": {
+		"violins": {
+			"says": "violin section, held notes with vibrato, soft and loud",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "held",
+			"files": "Strings/Violin Section/susVib/VlnEns_susVib_{note}_v{layer}.wav",
+			"up": 12,
+			"notes": ["G2", "B2", "D3", "F#3", "A3", "C4", "E4", "G4", "B4", "D5"],
+			"layers": [1, 2],
+			"keep": 3.0
+		},
+		"violins_short": {
+			"says": "violin section, short bouncing bows, two takes",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "struck",
+			"files": "Strings/Violin Section/Spic/VlnEns_Spic_{note}_v{layer}_rr{take}.wav",
+			"up": 12,
+			"notes": ["G2", "B2", "D3", "F#3", "A3", "C4", "E4", "G4", "B4", "D5"],
+			"layers": [1, 2],
+			"takes": [1, 2],
+			"keep": 0.55
+		},
+		"violas": {
+			"says": "viola section, held notes with vibrato, soft and loud",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "held",
+			"files": "Strings/Viola Section/susvib/ViolaEns_susvib_{note}_v{layer}_1.wav",
+			"up": 12,
+			"notes": ["C2", "E2", "G2", "B2", "D3", "F3", "A3", "C4"],
+			"layers": [1, 2],
+			"keep": 2.8,
+			"quality": 3
+		},
+		"celli": {
+			"says": "cello section, held notes with vibrato, soft and loud",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "held",
+			"files": "Strings/Cello Section/susvib/susvib_{note}_v{layer}_1.wav",
+			"up": 12,
+			"notes": ["C1", "E1", "G1", "B1", "D2", "F2", "A2", "C3", "E3", "G3"],
+			"layers": [1, 3],
+			"keep": 3.0,
+			"quality": 3
+		},
+		"celli_short": {
+			"says": "cello section, short bouncing bows, two takes",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "struck",
+			"files": "Strings/Cello Section/spic/spic_{note}_v{layer}_RR{take}.wav",
+			"up": 12,
+			"notes": ["C1", "E1", "G1", "B1", "D2", "F2", "A2", "C3", "E3", "G3"],
+			"layers": [1, 2],
+			"takes": [1, 2],
+			"keep": 0.55
+		},
+		"basses": {
+			"says": "double bass, held notes",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "held",
+			"files": "Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_{note}_v{layer}_rr1.wav",
+			"up": 12,
+			"notes": ["F#0", "A#0", "D1", "F#1", "A1"],
+			"layers": [3],
+			"keep": 3.2,
+			"quality": 2
+		},
+		"horns": {
+			"says": "French horn, held notes, soft and loud",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "held",
+			"files": "Brass/F Horn/sus/MOHorn_sus_{note}_v{layer}_1.wav",
+			"up": 12,
+			"notes": ["D#1", "G1", "A#1", "D2", "F2", "A2", "C3", "D4", "F4"],
+			"layers": ["2|1", "4|3"],
+			"keep": 2.8
+		},
+		"trombones": {
+			"says": "tenor trombone, held notes, middle and loud",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "held",
+			"files": "Brass/Tenor Trombone/sus/tenortbn_sus_{note}_v{layer}_1.wav",
+			"up": 12,
+			"notes": ["A#0", "D#1", "F1", "A#1", "D2", "F2", "C3", "D#3", "F3"],
+			"layers": [2, 3],
+			"keep": 2.6,
+			"quality": 2
+		},
+		"trumpets": {
+			"says": "trumpet, held notes, loud",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "held",
+			"files": "Brass/Trumpet/sus/Sum_SHTrumpet_sus_{note}_v{layer}_rr1.wav",
+			"up": 12,
+			"notes": ["F2", "A2", "C3", "D#3", "G3", "A#3", "D4", "F4", "A4"],
+			"layers": [3],
+			"keep": 2.4
+		},
+		"oboe": {
+			"says": "oboe, held notes with vibrato",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "held",
+			"files": "Woodwinds/Oboe/Vib/Oboe_Vib_{note}_v{layer}_Main.wav",
+			"up": 12,
+			"notes": ["A#2", "D3", "F3", "A#3", "D4", "A#4", "D5"],
+			"layers": [3],
+			"keep": 3.0
+		},
+		"harp": {
+			"says": "concert harp",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "struck",
+			"files": "Strings/Harp/KSHarp_{note}_mf.wav",
+			"notes": ["D2", "F2", "A2", "C3", "E3", "G3", "B3", "D4", "F4", "A4", "C5", "E5", "G5", "B5", "D6"],
+			"layers": [1],
+			"keep": 2.6,
+			"quality": 3
+		},
+		"timpani": {
+			"says": "five kettle drums, soft to loud, two takes",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "struck",
+			"files": "Percussion/Timpani/Timpani{note}_Hit_v{layer}_rr{take}_Sum.wav",
+			"notes": ["1", "2", "3", "4", "5"],
+			"tuned": {"1": 41.46, "2": 46.83, "3": 49.52, "4": 52.46, "5": 54.6},
+			"layers": [1, 3, 4],
+			"takes": [1, 2],
+			"keep": 1.8,
+			"quality": 1
+		},
+		"bells": {
+			"says": "tubular bells",
+			"from": "sgossner/VCSL",
+			"kind": "struck",
+			"files": "Idiophones/Struck Idiophones/Tubular Bells 1/chimes_{note}_{layer}.wav",
+			"notes": ["C3", "E3", "G#3", "C4", "E4"],
+			"tuned": {"C3": 60.0, "E3": 64.03, "G#3": 68.07, "C4": 72.07, "E4": 76.12},
+			"layers": ["ff_rr1|ff_rr2|f_rr1|f_rr2"],
+			"keep": 4.0,
+			"quality": 3
+		},
+		"drums": {
+			"says": "big drums: k bass drum, t m skin drums, s snare, y clash of cymbals, x a cymbal that swells, g gong",
+			"from": "sgossner/VSCO-2-CE",
+			"kind": "drums",
+			"hits": {"k": {"keep": 1.6, "layers": [["Percussion/BDrumNewhit_v3_rr1_Sum.wav", "Percussion/BDrumNewhit_v3_rr2_Sum.wav"], ["Percussion/BDrumNewhit_v5_rr1_Sum.wav", "Percussion/BDrumNewhit_v5_rr2_Sum.wav"], ["Percussion/BDrumNewhit_v7_rr1_Sum.wav", "Percussion/BDrumNewhit_v7_rr2_Sum.wav"]]}, "t": {"keep": 1.5, "folder": "VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_", "layers": [["mf_1.wav"], ["f_1.wav"], ["ff_1.wav", "ff_2.wav"]]}, "m": {"keep": 0.9, "folder": "VSCO 1 Percussion/drums/other/ethnic/giant/sticks/EthnicLargeSticks_hit_", "layers": [["mf_1.wav", "mf_2.wav"], ["f_1.wav", "f_2.wav"], ["fff_1.wav"]]}, "s": {"keep": 0.7, "layers": [["Percussion/Snare2-HitSN_v3_rr1_Sum.wav", "Percussion/Snare2-HitSN_v3_rr2_Sum.wav"], ["Percussion/Snare2-HitSN_v5_rr1_Sum.wav", "Percussion/Snare2-HitSN_v5_rr2_Sum.wav"], ["Percussion/Snare2-HitSN_v7_rr1_Sum.wav", "Percussion/Snare2-HitSN_v7_rr2_Sum.wav"], ["Percussion/Snare2-HitSN_v9_rr1_Sum.wav", "Percussion/Snare2-HitSN_v9_rr2_Sum.wav"]]}, "y": {"keep": 3.0, "layers": [["Percussion/cymbal-crash1_mf_rr1.wav"], ["Percussion/cymbal-crash1_ff_rr1.wav", "Percussion/cymbal-crash1_ff_rr2.wav"]]}, "x": {"keep": 4.0, "swells": true, "layers": [["Percussion/susCymb1-cresc-Short_v1.wav", "Percussion/susCymb1-cresc-Median_v1.wav"]]}, "g": {"keep": 4.5, "layers": [["Percussion/gongHit_mf.wav"], ["Percussion/gongHit_fff.wav"]]}},
+			"quality": 2
+		},
+		"kit": {
+			"says": "drum kit: k kick, s snare, c snare on the rim, h hat, o open hat, y crash, d ride, t m toms",
+			"from": "sfzinstruments/virtuosity_drums",
+			"kind": "drums",
+			"hits": {"k": {"keep": 0.55, "folder": "Samples/", "mics": {"kickmic": 1.0, "oh": 0.35}, "layers": [["{mic}/kick/{mic}_kick_snon_vl2_rr1.flac", "{mic}/kick/{mic}_kick_snon_vl2_rr2.flac", "{mic}/kick/{mic}_kick_snon_vl2_rr3.flac"], ["{mic}/kick/{mic}_kick_snon_vl3_rr1.flac", "{mic}/kick/{mic}_kick_snon_vl3_rr2.flac", "{mic}/kick/{mic}_kick_snon_vl3_rr3.flac"], ["{mic}/kick/{mic}_kick_snon_vl4_rr1.flac", "{mic}/kick/{mic}_kick_snon_vl4_rr2.flac", "{mic}/kick/{mic}_kick_snon_vl4_rr3.flac"]]}, "s": {"keep": 0.6, "folder": "Samples/", "mics": {"snaremic": 0.8, "oh": 0.6}, "layers": [["{mic}/snare/{mic}_snare_center_vl8.flac", "{mic}/snare/{mic}_snare_center_vl9.flac", "{mic}/snare/{mic}_snare_center_vl10.flac"], ["{mic}/snare/{mic}_snare_center_vl18.flac", "{mic}/snare/{mic}_snare_center_vl19.flac", "{mic}/snare/{mic}_snare_center_vl20.flac"], ["{mic}/snare/{mic}_snare_center_vl27.flac", "{mic}/snare/{mic}_snare_center_vl28.flac", "{mic}/snare/{mic}_snare_center_vl29.flac"], ["{mic}/snare/{mic}_snare_center_vl34.flac", "{mic}/snare/{mic}_snare_center_vl35.flac", "{mic}/snare/{mic}_snare_center_vl36.flac"]]}, "c": {"keep": 0.6, "folder": "Samples/", "mics": {"snaremic": 0.8, "oh": 0.6}, "layers": [["{mic}/snare/{mic}_snare_rimshot_vl10.flac", "{mic}/snare/{mic}_snare_rimshot_vl11.flac", "{mic}/snare/{mic}_snare_rimshot_vl12.flac"]]}, "h": {"keep": 0.3, "folder": "Samples/", "mics": {"oh": 0.7, "mid": 0.5}, "layers": [["{mic}/hh/{mic}_hh_closed_vl2_rr1.flac", "{mic}/hh/{mic}_hh_closed_vl2_rr2.flac", "{mic}/hh/{mic}_hh_closed_vl2_rr3.flac"], ["{mic}/hh/{mic}_hh_closed_vl3_rr1.flac", "{mic}/hh/{mic}_hh_closed_vl3_rr2.flac", "{mic}/hh/{mic}_hh_closed_vl3_rr3.flac"], ["{mic}/hh/{mic}_hh_closed_vl4_rr1.flac", "{mic}/hh/{mic}_hh_closed_vl4_rr2.flac", "{mic}/hh/{mic}_hh_closed_vl4_rr3.flac"]]}, "o": {"keep": 1.1, "folder": "Samples/", "mics": {"oh": 0.7, "mid": 0.5}, "layers": [["{mic}/hh/{mic}_hh_open_vl2_rr1.flac", "{mic}/hh/{mic}_hh_open_vl2_rr2.flac"], ["{mic}/hh/{mic}_hh_open_vl4_rr1.flac", "{mic}/hh/{mic}_hh_open_vl4_rr2.flac"]]}, "y": {"keep": 3.2, "folder": "Samples/", "mics": {"oh": 0.7, "mid": 0.5}, "layers": [["{mic}/crash/{mic}_crash_crash_vl2_rr1.flac", "{mic}/crash/{mic}_crash_crash_vl2_rr2.flac"], ["{mic}/crash/{mic}_crash_crash_vl3_rr1.flac", "{mic}/crash/{mic}_crash_crash_vl3_rr2.flac"]]}, "d": {"keep": 1.6, "folder": "Samples/", "mics": {"oh": 0.7, "mid": 0.5}, "layers": [["{mic}/ride/{mic}_ride_ride_vl2_rr1.flac", "{mic}/ride/{mic}_ride_ride_vl2_rr2.flac", "{mic}/ride/{mic}_ride_ride_vl2_rr3.flac"], ["{mic}/ride/{mic}_ride_ride_vl3_rr1.flac", "{mic}/ride/{mic}_ride_ride_vl3_rr2.flac", "{mic}/ride/{mic}_ride_ride_vl3_rr3.flac"]]}, "t": {"keep": 1.0, "folder": "Samples/", "mics": {"kickmic": 0.4, "oh": 0.7, "mid": 0.4}, "layers": [["{mic}/ltom/{mic}_ltom_center_vl8.flac", "{mic}/ltom/{mic}_ltom_center_vl9.flac"], ["{mic}/ltom/{mic}_ltom_center_vl12.flac", "{mic}/ltom/{mic}_ltom_center_vl13.flac"], ["{mic}/ltom/{mic}_ltom_center_vl15.flac", "{mic}/ltom/{mic}_ltom_center_vl16.flac"]]}, "m": {"keep": 0.9, "folder": "Samples/", "mics": {"oh": 0.8, "mid": 0.5}, "layers": [["{mic}/htom/{mic}_htom_center_vl8.flac", "{mic}/htom/{mic}_htom_center_vl9.flac"], ["{mic}/htom/{mic}_htom_center_vl12.flac", "{mic}/htom/{mic}_htom_center_vl13.flac"], ["{mic}/htom/{mic}_htom_center_vl15.flac", "{mic}/htom/{mic}_htom_center_vl16.flac"]]}},
+			"quality": 3
+		},
+		"bass": {
+			"says": "electric bass, plucked with a pick, two strings for most notes",
+			"from": "facebookincubator/Meta-open-sound",
+			"kind": "struck",
+			"files": "systems/instruments/meta-electric-bass/ogg/INSBassElectric_String{string}_Pick_{note}_01.ogg",
+			"notes": ["E:E1", "E:Fs1", "E:Gs1", "E:As1", "A:As1", "E:C2", "A:C2", "A:D2", "E:D2", "D:E2", "A:E2", "A:Fs2", "D:Fs2", "D:A2", "G:A2", "G:C3"],
+			"layers": [1],
+			"keep": 2.0
+		},
+		"guitar": {
+			"says": "steel string guitar, hard and middle pick; with drive in the voice line it is an electric one",
+			"from": "facebookincubator/Meta-open-sound",
+			"kind": "struck",
+			"files": "systems/instruments/meta-steel-guitar/ogg/INSGuitarSteel_String{string}_Vel0{take}_{note}_01.ogg",
+			"notes": ["LowE:E2", "LowE:G2", "A:A2", "LowE:A2", "A:C3", "A:Ds3", "D:E3", "D:Fs3", "D:A3", "G:C4", "G:Ds4", "B:Fs4", "B:A4", "HighE:C5", "HighE:Ds5", "HighE:Fs5", "HighE:A5"],
+			"layers": [1],
+			"takes": [3, 2],
+			"keep": 2.6,
+			"quality": 2
+		}
+	},
+	"licences": {
+		"sgossner/VSCO-2-CE": {
+			"LICENSE": "LICENSE.txt"
+		},
+		"sgossner/VCSL": {
+			"LICENSE": "LICENSE-VCSL.txt"
+		},
+		"sfzinstruments/virtuosity_drums": {
+			"LICENSE": "LICENSE-Virtuosity.txt"
+		},
+		"facebookincubator/Meta-open-sound": {
+			"LICENSE": "LICENSE-Meta.txt"
+		}
+	}
+}

@@ -1,0 +1,22 @@
+{"says": "violin section, held notes with vibrato, soft and loud", "kind": "held", "rate": 32000, "samples": 1953600, "notes": [
+{"layer": 0, "take": 0, "midi": 54.98, "lead": 18880, "loop": 47451, "db": -0.0, "at": 1600, "len": 96000},
+{"layer": 1, "take": 0, "midi": 55.0, "lead": 13760, "loop": 41524, "db": -0.0, "at": 99200, "len": 96000},
+{"layer": 0, "take": 0, "midi": 58.98, "lead": 23360, "loop": 48250, "db": -0.0, "at": 196800, "len": 96000},
+{"layer": 1, "take": 0, "midi": 59.0, "lead": 15040, "loop": 66391, "db": -0.0, "at": 294400, "len": 96000},
+{"layer": 0, "take": 0, "midi": 62.01, "lead": 16640, "loop": 39595, "db": -0.0, "at": 392000, "len": 96000},
+{"layer": 1, "take": 0, "midi": 62.03, "lead": 5440, "loop": 61012, "db": -0.0, "at": 489600, "len": 96000},
+{"layer": 0, "take": 0, "midi": 66.0, "lead": 12480, "loop": 61047, "db": -0.0, "at": 587200, "len": 96000},
+{"layer": 1, "take": 0, "midi": 66.0, "lead": 7040, "loop": 60093, "db": -0.0, "at": 684800, "len": 96000},
+{"layer": 0, "take": 0, "midi": 68.97, "lead": 16320, "loop": 37896, "db": -0.0, "at": 782400, "len": 96000},
+{"layer": 1, "take": 0, "midi": 68.98, "lead": 2880, "loop": 50777, "db": -0.0, "at": 880000, "len": 96000},
+{"layer": 0, "take": 0, "midi": 72.01, "lead": 10560, "loop": 57580, "db": -0.0, "at": 977600, "len": 96000},
+{"layer": 1, "take": 0, "midi": 72.0, "lead": 2560, "loop": 28112, "db": -0.0, "at": 1075200, "len": 96000},
+{"layer": 0, "take": 0, "midi": 76.01, "lead": 22080, "loop": 62760, "db": -0.0, "at": 1172800, "len": 96000},
+{"layer": 1, "take": 0, "midi": 76.0, "lead": 3840, "loop": 59863, "db": -0.0, "at": 1270400, "len": 96000},
+{"layer": 0, "take": 0, "midi": 78.98, "lead": 28480, "loop": 47214, "db": -0.0, "at": 1368000, "len": 96000},
+{"layer": 1, "take": 0, "midi": 78.98, "lead": 8000, "loop": 39455, "db": -0.0, "at": 1465600, "len": 96000},
+{"layer": 0, "take": 0, "midi": 83.01, "lead": 28160, "loop": 63075, "db": 0.8, "at": 1563200, "len": 96000},
+{"layer": 1, "take": 0, "midi": 82.97, "lead": 4160, "loop": 51640, "db": -0.0, "at": 1660800, "len": 96000},
+{"layer": 0, "take": 0, "midi": 85.99, "lead": 19520, "loop": 46956, "db": -0.0, "at": 1758400, "len": 96000},
+{"layer": 1, "take": 0, "midi": 86.05, "lead": 8960, "loop": 62608, "db": -0.0, "at": 1856000, "len": 96000}
+]}

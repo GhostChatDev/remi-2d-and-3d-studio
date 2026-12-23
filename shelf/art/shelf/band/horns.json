@@ -1,0 +1,18 @@
+{"says": "French horn, held notes, soft and loud", "kind": "held", "rate": 32000, "samples": 1460800, "notes": [
+{"layer": 0, "take": 0, "midi": 39.0, "lead": 1920, "loop": 27870, "db": -0.0, "at": 1600, "len": 89600},
+{"layer": 1, "take": 0, "midi": 39.02, "lead": 960, "loop": 37788, "db": -0.0, "at": 92800, "len": 89600},
+{"layer": 0, "take": 0, "midi": 43.0, "lead": 640, "loop": 38635, "db": 0.5, "at": 184000, "len": 89600},
+{"layer": 1, "take": 0, "midi": 42.99, "lead": 1280, "loop": 54319, "db": -0.0, "at": 275200, "len": 89600},
+{"layer": 0, "take": 0, "midi": 45.94, "lead": 3200, "loop": 60635, "db": -0.0, "at": 366400, "len": 89600},
+{"layer": 1, "take": 0, "midi": 45.99, "lead": 2560, "loop": 25092, "db": -0.0, "at": 457600, "len": 89600},
+{"layer": 0, "take": 0, "midi": 49.98, "lead": 1280, "loop": 54698, "db": -0.0, "at": 548800, "len": 89600},
+{"layer": 1, "take": 0, "midi": 50.01, "lead": 1920, "loop": 60609, "db": -0.0, "at": 640000, "len": 89600},
+{"layer": 0, "take": 0, "midi": 53.0, "lead": 960, "loop": 53680, "db": 0.4, "at": 731200, "len": 89600},
+{"layer": 1, "take": 0, "midi": 53.01, "lead": 2560, "loop": 41424, "db": -0.0, "at": 822400, "len": 89600},
+{"layer": 0, "take": 0, "midi": 56.99, "lead": 1600, "loop": 21653, "db": -0.0, "at": 913600, "len": 89600},
+{"layer": 1, "take": 0, "midi": 57.01, "lead": 960, "loop": 59803, "db": -0.0, "at": 1004800, "len": 89600},
+{"layer": 0, "take": 0, "midi": 60.0, "lead": 2560, "loop": 21442, "db": -0.0, "at": 1096000, "len": 89600},
+{"layer": 1, "take": 0, "midi": 59.99, "lead": 1280, "loop": 59628, "db": -0.0, "at": 1187200, "len": 89600},
+{"layer": 0, "take": 0, "midi": 74.0, "lead": 960, "loop": 48528, "db": -0.0, "at": 1278400, "len": 89600},
+{"layer": 0, "take": 0, "midi": 77.01, "lead": 4160, "loop": 34093, "db": -0.0, "at": 1369600, "len": 89600}
+]}

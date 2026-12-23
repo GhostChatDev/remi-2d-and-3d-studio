@@ -1,0 +1,7 @@
+{"says": "tubular bells", "kind": "struck", "rate": 32000, "samples": 649600, "notes": [
+{"layer": 0, "take": 0, "midi": 60.0, "lead": 0, "db": -0.0, "at": 1600, "len": 128000},
+{"layer": 0, "take": 0, "midi": 64.03, "lead": 0, "db": -0.0, "at": 131200, "len": 128000},
+{"layer": 0, "take": 0, "midi": 68.07, "lead": 0, "db": -0.0, "at": 260800, "len": 128000},
+{"layer": 0, "take": 0, "midi": 72.07, "lead": 0, "db": -0.0, "at": 390400, "len": 128000},
+{"layer": 0, "take": 0, "midi": 76.12, "lead": 0, "db": -0.0, "at": 520000, "len": 128000}
+]}

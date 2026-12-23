@@ -26,6 +26,7 @@ static func mix(note: Dictionary, seconds: float = 2.0) -> PackedFloat32Array:
 
 ## loud: as SndChip.loudness. peak and crest (peak over the loudest 50 ms) in dB. attack: ms from a tenth to the top. length: ms until
 ## it is 30 dB under its top. top: s where it is loudest. low, middle, high: shares of energy under 150 Hz, to 1500 Hz, above. centre: Hz.
+## phone: share of energy from 200 to 4000 Hz, what the small loudspeaker of a phone can give; a loud sound needs PHONE there.
 static func facts(s: PackedFloat32Array, rate: int = SndParts.RATE) -> Dictionary:
 	var block := rate / 500
 	var shape: PackedFloat32Array = []
@@ -55,14 +56,43 @@ static func facts(s: PackedFloat32Array, rate: int = SndParts.RATE) -> Dictionar
 	var energy := SndChip.spectrum(s.slice(on * block), 14)
 	var share: Array[float] = [0.0, 0.0, 0.0]
 	var centre := 0.0
+	var phone := 0.0
 	var all := 0.0001
 	for i in energy.size():
 		var hz := float(i) * rate / (1 << 14)
 		share[0 if hz < 150.0 else 1 if hz < 1500.0 else 2] += energy[i]
 		centre += energy[i] * hz
+		phone += energy[i] if hz >= 200.0 and hz < 4000.0 else 0.0
 		all += energy[i]
 	return {"loud": SndChip.loudness(s, rate), "peak": linear_to_db(peak), "crest": linear_to_db(peak / _strongest(s, rate)), "attack": 1000.0 * (peak_at - fine) / rate,
-		"length": (end - on) * 2.0, "top": at / 500.0, "low": share[0] / all, "middle": share[1] / all, "high": share[2] / all, "centre": centre / all}
+		"length": (end - on) * 2.0, "top": at / 500.0, "low": share[0] / all, "middle": share[1] / all, "high": share[2] / all, "centre": centre / all, "phone": phone / all}
+
+
+## The midi number of a note, to a hundredth, looked for within half a step of `near`: the middle of the strength around its first eight
+## tones, so a note that trembles counts with the middle of its tremble.
+static func pitch(s: PackedFloat32Array, rate: int, near: float) -> float:
+	var size := 1 << 16
+	var n := mini(s.size(), size)
+	var cut := s.slice(0, n)
+	for i in n:
+		cut[i] *= 0.5 - 0.5 * cos(TAU * i / n)
+	var energy := SndChip.spectrum(cut, 16)
+	var note := near
+	for again in 4:
+		var sum := 0.0
+		var all := 0.0
+		for h in range(1, 9):
+			var at := 440.0 * pow(2.0, (note - 69.0) / 12.0) * h * size / rate
+			var strong := 0.0
+			var middle := 0.0
+			for i in range(int(at / 1.023), mini(int(at * 1.023) + 2, energy.size())):
+				strong += energy[i]
+				middle += energy[i] * i
+			if strong > 0.0:
+				sum += 12.0 * log(middle / strong / at) / log(2.0) * strong
+				all += strong
+		note += sum / maxf(all, 1e-20)
+	return note
 
 
 static func _strongest(s: PackedFloat32Array, rate: int) -> float:

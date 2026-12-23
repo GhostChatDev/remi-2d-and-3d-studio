@@ -1,0 +1,81 @@
+{
+	"name": "band",
+	"kind": "sounds",
+	"says": "17 real instruments in 4.8 MB, note by note: violins, violas, celli (held and short bows), double bass, horns, trombones, trumpets, oboe, harp, timpani, bells, big drums, a drum kit, electric bass, steel guitar.",
+	"when": "Music that shall sound like people playing: a line of a tune names one (kit/sound: voice strings sample=res://art/shelf/band/violins). Only the baked tune goes into the game.",
+	"hear": "art/shelf/band/celli.vorbis",
+	"licence": "CC0-1.0",
+	"credit": "Orchestra: Versilian Studios Chamber Orchestra 2 Community Edition by Versilian Studios LLC, recorded by Sam Gossner and Simon Dalzell (Ivy Audio) (vis.versilstudios.com), CC0",
+	"from": "sgossner/VSCO-2-CE",
+	"commit": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+	"also": [
+		{
+			"credit": "Bells: Versilian Community Sample Library by Versilian Studios LLC (vis.versilstudios.com), CC0",
+			"licence_file": "LICENSE-VCSL.txt",
+			"from": "sgossner/VCSL",
+			"commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e"
+		},
+		{
+			"credit": "Drum kit: Virtuosity Drums by Versilian Studios, played by Austin McMahon (github.com/sfzinstruments/virtuosity_drums), CC0",
+			"licence_file": "LICENSE-Virtuosity.txt",
+			"from": "sfzinstruments/virtuosity_drums",
+			"commit": "9f04cf9a734527edfbb0a4eee1f674e45bbf71bc"
+		},
+		{
+			"credit": "Electric bass and steel guitar: Meta Open Sound by Meta (github.com/facebookincubator/Meta-open-sound), CC0",
+			"licence_file": "LICENSE-Meta.txt",
+			"from": "facebookincubator/Meta-open-sound",
+			"commit": "a35af6ccc89efbb119778d41d12db03ecafb3889"
+		}
+	],
+	"needs": [],
+	"files": [
+		"LICENSE-Meta.txt",
+		"LICENSE-VCSL.txt",
+		"LICENSE-Virtuosity.txt",
+		"LICENSE.txt",
+		"bass.json",
+		"bass.vorbis",
+		"basses.json",
+		"basses.vorbis",
+		"bells.json",
+		"bells.vorbis",
+		"celli.json",
+		"celli.vorbis",
+		"celli_short.json",
+		"celli_short.vorbis",
+		"drums.json",
+		"drums.vorbis",
+		"guitar.json",
+		"guitar.vorbis",
+		"harp.json",
+		"harp.vorbis",
+		"horns.json",
+		"horns.vorbis",
+		"kit.json",
+		"kit.vorbis",
+		"oboe.json",
+		"oboe.vorbis",
+		"timpani.json",
+		"timpani.vorbis",
+		"trombones.json",
+		"trombones.vorbis",
+		"trumpets.json",
+		"trumpets.vorbis",
+		"violas.json",
+		"violas.vorbis",
+		"violins.json",
+		"violins.vorbis",
+		"violins_short.json",
+		"violins_short.vorbis"
+	],
+	"size_kb": 4807,
+	"use": [
+		"var player := AudioStreamPlayer.new()",
+		"player.stream = AudioStreamOggVorbis.load_from_file(\"res://art/shelf/band/violins.vorbis\")     # all its notes in a row; violins.json says where each one lies",
+		"add_child(player)",
+		"player.play()",
+		"# in a tune: voice strings sample=res://art/shelf/band/violins attack=0.05 release=0.4, then: A o1 @strings o4 l2 | c e- | g1 |"
+	],
+	"made_by": "python3 tools/sound/cut.py get band --from <folder>, then: python3 tools/sound/cut.py band --from <folder>"
+}

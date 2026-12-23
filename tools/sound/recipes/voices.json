@@ -1,0 +1,104 @@
+{
+	"parts": {
+		"mara": {
+			"says": "a woman, clear and hard",
+			"from": "facebookincubator/Meta-open-sound",
+			"folder": "corpora/oculus-audio-pack/ogg/",
+			"to": "mara",
+			"shouts": {
+				"light": [["VOXEfrt_Female01Effort_OS_01.ogg", 2.2, 0.24], ["VOXFem_Female01Hurt_OS_03.ogg", 1.8, 0.2], ["VOXEfrt_Female01Effort_OS_01.ogg", 0.9, 0.3], ["VOXFem_Female01Hurt_OS_01.ogg", 2.4, 0.18]],
+				"heavy": [["VOXEfrt_Female01Effort_OS_01.ogg", 0, 0.6], ["VOXFem_Female01Death_OS_02.ogg", 1.2, 0.42], ["VOXEfrt_Female01Effort_OS_01.ogg", -1.4, 0.7], ["VOXFem_Female01Death_OS_03.ogg", 0.6, 0.45]],
+				"hurt": [["VOXFem_Female01Hurt_OS_01.ogg", 0, 0.6], ["VOXFem_Female01Hurt_OS_02.ogg", 0, 0.7], ["VOXFem_Female01Hurt_OS_03.ogg", 0, 0.6], ["VOXFem_Female01Hurt_OS_01.ogg", -1.3, 0.6]],
+				"hurt_big": [["VOXFem_Female01Death_OS_01.ogg", 0, 0.62], ["VOXFem_Female01Hurt_OS_02.ogg", -1.6, 0.9], ["VOXFem_Female01Death_OS_03.ogg", -0.8, 0.7]],
+				"die": [["VOXFem_Female01Death_OS_01.ogg", -0.6, 1.3], ["VOXFem_Female01Death_OS_02.ogg", -1.0, 1.3], ["VOXFem_Female01Death_OS_03.ogg", -0.5, 1.5], ["VOXFem_Female01DeathScream_OS_01.ogg", 0, 1.9]]
+			}
+		},
+		"ines": {
+			"says": "a woman, deeper and rough",
+			"from": "facebookincubator/Meta-open-sound",
+			"folder": "corpora/oculus-audio-pack/ogg/",
+			"to": "ines",
+			"shouts": {
+				"light": [["VOXEfrt_Female02Effort_OS_01.ogg", 2.2, 0.24], ["VOXFem_Female02Hurt_OS_03.ogg", 1.8, 0.2], ["VOXEfrt_Female02Effort_OS_01.ogg", 0.9, 0.3], ["VOXFem_Female02Hurt_OS_01.ogg", 2.4, 0.18]],
+				"heavy": [["VOXEfrt_Female02Effort_OS_01.ogg", 0, 0.6], ["VOXFem_Female02Death_OS_02.ogg", 1.2, 0.42], ["VOXEfrt_Female02Effort_OS_01.ogg", -1.4, 0.7], ["VOXFem_Female02Death_OS_03.ogg", 0.6, 0.45]],
+				"hurt": [["VOXFem_Female02Hurt_OS_01.ogg", 0, 0.6], ["VOXFem_Female02Hurt_OS_02.ogg", 0, 0.7], ["VOXFem_Female02Hurt_OS_03.ogg", 0, 0.6], ["VOXFem_Female02Hurt_OS_01.ogg", -1.3, 0.6]],
+				"hurt_big": [["VOXFem_Female02Death_OS_01.ogg", 0, 0.62], ["VOXFem_Female02Hurt_OS_02.ogg", -1.6, 0.9], ["VOXFem_Female02Death_OS_03.ogg", -0.8, 0.7]],
+				"die": [["VOXFem_Female02Death_OS_01.ogg", -0.6, 1.3], ["VOXFem_Female02Death_OS_02.ogg", -1.0, 1.3], ["VOXFem_Female02Death_OS_03.ogg", -0.5, 1.5], ["VOXFem_Female02DeathScream_OS_01.ogg", 0, 1.9]]
+			}
+		},
+		"tobin": {
+			"says": "a man, light",
+			"from": "facebookincubator/Meta-open-sound",
+			"folder": "corpora/oculus-audio-pack/ogg/",
+			"to": "tobin",
+			"shouts": {
+				"light": [["VOXEfrt_Male01Effort_OS_01.ogg", 2.2, 0.24], ["VOXMale_Male01Hurt_OS_03.ogg", 1.8, 0.2], ["VOXEfrt_Male01Effort_OS_01.ogg", 0.9, 0.3], ["VOXMale_Male01Hurt_OS_01.ogg", 2.4, 0.18]],
+				"heavy": [["VOXEfrt_Male01Effort_OS_01.ogg", 0, 0.6], ["VOXMale_Male01Death_OS_02.ogg", 1.2, 0.42], ["VOXEfrt_Male01Effort_OS_01.ogg", -1.4, 0.7], ["VOXMale_Male01Death_OS_03.ogg", 0.6, 0.45]],
+				"hurt": [["VOXMale_Male01Hurt_OS_01.ogg", 0, 0.6], ["VOXMale_Male01Hurt_OS_02.ogg", 0, 0.7], ["VOXMale_Male01Hurt_OS_03.ogg", 0, 0.6], ["VOXMale_Male01Hurt_OS_01.ogg", -1.3, 0.6]],
+				"hurt_big": [["VOXMale_Male01Death_OS_01.ogg", 0, 0.62], ["VOXMale_Male01Hurt_OS_02.ogg", -1.6, 0.9], ["VOXMale_Male01Death_OS_03.ogg", -0.8, 0.7]],
+				"die": [["VOXMale_Male01Death_OS_01.ogg", -0.6, 1.3], ["VOXMale_Male01Death_OS_02.ogg", -1.0, 1.3], ["VOXMale_Male01Death_OS_03.ogg", -0.5, 1.5], ["VOXMale_Male01DeathScream_OS_01.ogg", 0, 1.9]]
+			}
+		},
+		"bruno": {
+			"says": "a man, broad",
+			"from": "facebookincubator/Meta-open-sound",
+			"folder": "corpora/oculus-audio-pack/ogg/",
+			"to": "bruno",
+			"shouts": {
+				"light": [["VOXEfrt_Male02Effort_OS_01.ogg", 2.2, 0.24], ["VOXMale_Male02Hurt_OS_03.ogg", 1.8, 0.2], ["VOXEfrt_Male02Effort_OS_01.ogg", 0.9, 0.3], ["VOXMale_Male02Hurt_OS_01.ogg", 2.4, 0.18]],
+				"heavy": [["VOXEfrt_Male02Effort_OS_01.ogg", 0, 0.6], ["VOXMale_Male02Death_OS_02.ogg", 1.2, 0.42], ["VOXEfrt_Male02Effort_OS_01.ogg", -1.4, 0.7], ["VOXMale_Male02Death_OS_03.ogg", 0.6, 0.45]],
+				"hurt": [["VOXMale_Male02Hurt_OS_01.ogg", 0, 0.6], ["VOXMale_Male02Hurt_OS_02.ogg", 0, 0.7], ["VOXMale_Male02Hurt_OS_03.ogg", 0, 0.6], ["VOXMale_Male02Hurt_OS_01.ogg", -1.3, 0.6]],
+				"hurt_big": [["VOXMale_Male02Death_OS_01.ogg", 0, 0.62], ["VOXMale_Male02Hurt_OS_02.ogg", -1.6, 0.9], ["VOXMale_Male02Death_OS_03.ogg", -0.8, 0.7]],
+				"die": [["VOXMale_Male02Death_OS_01.ogg", -0.6, 1.3], ["VOXMale_Male02Death_OS_02.ogg", -1.0, 1.3], ["VOXMale_Male02Death_OS_03.ogg", -0.5, 1.5], ["VOXMale_Male02DeathScream_OS_01.ogg", 0, 1.9]]
+			}
+		},
+		"ogre": {
+			"says": "a great rough beast",
+			"from": "facebookincubator/Meta-open-sound",
+			"folder": "corpora/oculus-audio-pack/ogg/",
+			"to": "ogre",
+			"shouts": {
+				"light": [["CREAHmn_OgreEffort_OS_01.ogg", 1.6, 0.4], ["CREAHmn_OgreHurt_OS_03.ogg", 1.2, 0.3]],
+				"heavy": [["CREAHmn_OgreEffort_OS_01.ogg", 0, 1.0], ["CREAHmn_OgreHurt_OS_02.ogg", -1.2, 0.9]],
+				"hurt": [["CREAHmn_OgreHurt_OS_01.ogg", 0, 0.7], ["CREAHmn_OgreHurt_OS_02.ogg", 0, 0.7], ["CREAHmn_OgreHurt_OS_03.ogg", 0, 0.7]],
+				"hurt_big": [["CREAHmn_OgreHurt_OS_01.ogg", -1.5, 1.0], ["CREAHmn_OgreHurt_OS_02.ogg", -0.8, 1.0]],
+				"die": [["CREAHmn_OgreDeath_OS_01.ogg", 0, 1.6], ["CREAHmn_OgreDeath_OS_02.ogg", 0, 1.6], ["CREAHmn_OgreDeath_OS_03.ogg", 0, 1.6]],
+				"laugh": [["CREAHmn_OgreLaugh_OS_01.ogg", 0, 1.6], ["CREAHmn_OgreLaugh_OS_02.ogg", 0, 1.6]]
+			}
+		},
+		"troll": {
+			"says": "a middle one, hoarse",
+			"from": "facebookincubator/Meta-open-sound",
+			"folder": "corpora/oculus-audio-pack/ogg/",
+			"to": "troll",
+			"shouts": {
+				"light": [["CREAHmn_TrollEffort_OS_01.ogg", 1.6, 0.4], ["CREAHmn_TrollHurt_OS_03.ogg", 1.2, 0.3]],
+				"heavy": [["CREAHmn_TrollEffort_OS_01.ogg", 0, 1.0], ["CREAHmn_TrollHurt_OS_02.ogg", -1.2, 0.9]],
+				"hurt": [["CREAHmn_TrollHurt_OS_01.ogg", 0, 0.7], ["CREAHmn_TrollHurt_OS_02.ogg", 0, 0.7], ["CREAHmn_TrollHurt_OS_03.ogg", 0, 0.7]],
+				"hurt_big": [["CREAHmn_TrollHurt_OS_01.ogg", -1.5, 1.0], ["CREAHmn_TrollHurt_OS_02.ogg", -0.8, 1.0]],
+				"die": [["CREAHmn_TrollDeath_OS_01.ogg", 0, 1.6], ["CREAHmn_TrollDeath_OS_02.ogg", 0, 1.6]],
+				"laugh": [["CREAHmn_TrollLaugh_OS_01.ogg", 0, 1.6], ["CREAHmn_TrollLaugh_OS_02.ogg", 0, 1.6]]
+			}
+		},
+		"giant": {
+			"says": "huge and slow",
+			"from": "facebookincubator/Meta-open-sound",
+			"folder": "corpora/oculus-audio-pack/ogg/",
+			"to": "giant",
+			"clear": 0.5,
+			"shouts": {
+				"light": [["CREAHmn_GiantEffort_OS_01.ogg", 1.6, 0.4], ["CREAHmn_GiantHurt_OS_03.ogg", 1.2, 0.3]],
+				"heavy": [["CREAHmn_GiantEffort_OS_01.ogg", 0, 1.0], ["CREAHmn_GiantHurt_OS_02.ogg", -1.2, 0.9]],
+				"hurt": [["CREAHmn_GiantHurt_OS_01.ogg", 0, 0.7], ["CREAHmn_GiantHurt_OS_02.ogg", 0, 0.7], ["CREAHmn_GiantHurt_OS_03.ogg", 0, 0.7]],
+				"hurt_big": [["CREAHmn_GiantHurt_OS_01.ogg", -1.5, 1.0], ["CREAHmn_GiantHurt_OS_02.ogg", -0.8, 1.0]],
+				"die": [["CREAHmn_GiantDeath_OS_01.ogg", 0, 1.6], ["CREAHmn_GiantDeath_OS_02.ogg", 0, 1.6], ["CREAHmn_GiantDeath_OS_03.ogg", 0, 1.6]],
+				"laugh": [["CREAHmn_GiantLaugh_OS_01.ogg", 0, 1.6], ["CREAHmn_GiantLaugh_OS_02.ogg", 0, 1.6]]
+			}
+		}
+	},
+	"licences": {
+		"facebookincubator/Meta-open-sound": {
+			"corpora/oculus-audio-pack/LICENSE": "LICENSE.txt"
+		}
+	}
+}

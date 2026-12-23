@@ -1,0 +1,58 @@
+{
+	"parts": {
+		"calls": {
+			"says": "a deep voice that announces a fight",
+			"from": "kapishdima/soundcn",
+			"folder": "assets/kenney_voiceover-pack-fighter/",
+			"to": "",
+			"quality": 3,
+			"clear": 0.6,
+			"lift": 5,
+			"shouts": {
+				"call_1": [["1.ogg", 0, 3.0]],
+				"call_2": [["2.ogg", 0, 3.0]],
+				"call_3": [["3.ogg", 0, 3.0]],
+				"call_4": [["4.ogg", 0, 3.0]],
+				"call_5": [["5.ogg", 0, 3.0]],
+				"call_6": [["6.ogg", 0, 3.0]],
+				"call_7": [["7.ogg", 0, 3.0]],
+				"call_8": [["8.ogg", 0, 3.0]],
+				"call_9": [["9.ogg", 0, 3.0]],
+				"call_10": [["10.ogg", 0, 3.0]],
+				"call_round_1": [["round_1.ogg", 0, 3.0]],
+				"call_round_2": [["round_2.ogg", 0, 3.0]],
+				"call_round_3": [["round_3.ogg", 0, 3.0]],
+				"call_round_4": [["round_4.ogg", 0, 3.0]],
+				"call_round_5": [["round_5.ogg", 0, 3.0]],
+				"call_final_round": [["final_round.ogg", 0, 3.0]],
+				"call_ready": [["ready.ogg", 0, 3.0]],
+				"call_fight": [["fight.ogg", 0, 3.0]],
+				"call_begin": [["begin.ogg", 0, 3.0]],
+				"call_prepare_yourself": [["prepare_yourself.ogg", 0, 3.0]],
+				"call_winner": [["winner.ogg", 0, 3.0]],
+				"call_you_win": [["you_win.ogg", 0, 3.0]],
+				"call_you_lose": [["you_lose.ogg", 0, 3.0]],
+				"call_loser": [["loser.ogg", 0, 3.0]],
+				"call_player_1": [["player_1.ogg", 0, 3.0]],
+				"call_player_2": [["player_2.ogg", 0, 3.0]],
+				"call_time": [["time.ogg", 0, 3.0]],
+				"call_tie": [["tie.ogg", 0, 3.0]],
+				"call_tie_breaker": [["tie_breaker.ogg", 0, 3.0]],
+				"call_sudden_death": [["sudden_death.ogg", 0, 3.0]],
+				"call_game_over": [["game_over.ogg", 0, 3.0]],
+				"call_choose_your_character": [["choose_your_character.ogg", 0, 3.0]],
+				"call_combo": [["combo.ogg", 0, 3.0]],
+				"call_arcade_mode": [["arcade_mode.ogg", 0, 3.0]],
+				"call_story_mode": [["story_mode.ogg", 0, 3.0]],
+				"call_battle_mode": [["battle_mode.ogg", 0, 3.0]],
+				"call_survival_mode": [["survival_mode.ogg", 0, 3.0]],
+				"call_championship_mode": [["championship_mode.ogg", 0, 3.0]]
+			}
+		}
+	},
+	"licences": {
+		"kapishdima/soundcn": {
+			"assets/kenney_voiceover-pack-fighter/License.txt": "License.txt"
+		}
+	}
+}

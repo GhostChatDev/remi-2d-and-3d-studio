@@ -1,10 +1,10 @@
 extends RefCounted
-## The shelf of checked outside art and add-ons (shelf/shelf.json), for tools/studio.gd:
+## The shelf of checked outside art and add-ons (shelf/shelf.json and one file each in shelf/items/), for tools/studio.gd:
 ##   godot --headless -s tools/studio.gd -- shelf [words]                lists the items with all these words in name, kind or text; one name shows how to use it
 ##   godot --headless -s tools/studio.gd -- add <item> [game folder]     copies an item and what it needs into art/shelf/ of the game, with its licence and its credit line
 ##                                                                       an add-on goes into addons/ and gets its lines in project.godot (tools/addon.gd)
 ## The licences ask for one thing: that their text goes out with the game. `add` writes all of them into THIRD-PARTY.txt and sees that every export takes it along.
-## Both also work inside a game made by the studio.
+## Both also work inside a game made by the studio. An item under a licence that is not in LICENCES, or whose maker is not thanked as it asks, is refused.
 
 ## A body in a 2D game: a whole script. %s is its file and its name.
 const PIXELS: Array[String] = [
@@ -17,6 +17,19 @@ const PIXELS: Array[String] = [
 	"	quit()",
 ]
 
+const KINDS: Array[String] = ["body", "people", "moves", "props", "shader", "texture", "sounds", "letters"]      # beside "addon" and "listed"
+## The licences that may lie here, each with words that stand in its text. All of them allow a game that is sold.
+const LICENCES: Dictionary = {
+	"CC0-1.0": ["CC0 1.0 Universal", "Creative Commons Zero, CC0"],
+	"MIT": ["Permission is hereby granted, free of charge"],
+	"BSD-2-Clause": ["Redistribution and use in source and binary forms"],
+	"BSD-3-Clause": ["Redistribution and use in source and binary forms"],
+	"Apache-2.0": ["Apache License"],
+	"OFL-1.1": ["SIL OPEN FONT LICENSE Version 1.1"],
+	"CC-BY-4.0": ["Attribution 4.0 International"],
+}
+## What CC-BY-4.0 wants to be told in `credit`, and how each part is known.
+const BY: Dictionary = {"the title in quotes": "\"[^\"]+\"", "its maker (by ...)": "(?<!changed )\\bby \\S", "a link": "https?://\\S+", "the licence (CC BY 4.0)": "CC[ -]BY[ -]4\\.0", "what we did to it (changed by us: ...)": "changed by us"}
 const NOTICES: String = "THIRD-PARTY.txt"
 const HEAD: String = "This game holds work of others. Here is who made what, each with the whole text of its licence.\nThis file must go out with the game: see include_filter in export_presets.cfg.\n"
 
@@ -34,9 +47,62 @@ func run(a_studio: String, words: Array, here: String) -> int:
 	return _no("say what to add: add <item> [game folder]. `shelf` lists the items")
 
 
+## Every item: the list, then the files in shelf/items/ by name.
+static func items(a_studio: String) -> Array:
+	var out: Array = _json(a_studio.path_join("shelf/shelf.json")).get("items", [])
+	for file in own_files(a_studio):
+		out.append(_json(file))
+	return out.filter(func(item: Dictionary) -> bool: return item.has("name"))
+
+
+## The items that are files of their own.
+static func own_files(a_studio: String) -> Array[String]:
+	var out: Array[String] = []
+	var folder := a_studio.path_join("shelf/items")
+	if DirAccess.dir_exists_absolute(folder):
+		for file in DirAccess.get_files_at(folder):
+			if file.get_extension() == "json":
+				out.append(folder.path_join(file))
+	return out
+
+
+static func _json(path: String) -> Dictionary:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	return data if data is Dictionary else {}
+
+
+## Whose work an item is: [{from, commit, licence, credit, file}], `file` as seen from the game. Most have one maker; more of them stand in "also".
+static func sources(item: Dictionary) -> Array:
+	if item.kind == "addon":
+		return item.credit.map(func(line: Array) -> Dictionary: return {"from": item.from, "commit": item.commit, "licence": item.licence, "credit": line[0], "file": "addons/%s/%s" % [item.folder, line[1]]})
+	return ([item] + item.get("also", [])).map(func(one: Dictionary) -> Dictionary:
+		return {"from": one.get("from", item.from), "commit": one.get("commit", item.commit), "licence": one.get("licence", item.licence), "credit": one.get("credit", ""),
+			"file": "art/shelf/%s/%s" % [item.name, one.get("licence_file", "LICENSE.txt")]})
+
+
+## Why an item may not go into a game, or nothing. `there` is the folder that holds art/shelf/ or addons/ with its files.
+static func why_not(item: Dictionary, there: String) -> String:
+	for one: Dictionary in sources(item):
+		var words: Array = []
+		for part in (one.licence as String).split(", "):                     # "MIT, two fonts OFL-1.1"
+			var licence := part.get_slice(" ", part.count(" "))
+			if not LICENCES.has(licence):
+				return "its licence, %s, is not one that we take: %s" % [one.licence, ", ".join(LICENCES.keys())]
+			words.append_array(LICENCES[licence])
+		var text := FileAccess.get_file_as_string(there.path_join(one.file)) if FileAccess.file_exists(there.path_join(one.file)) else ""
+		if not words.any(func(some: String) -> bool: return some in text):
+			return "%s does not hold the text of the licence %s" % [one.file, one.licence]
+		if (one.credit as String).strip_edges() == "":
+			return "no credit line thanks %s" % one.from
+		if one.licence == "CC-BY-4.0":
+			var lacks := BY.keys().filter(func(part: String) -> bool: return RegEx.create_from_string(BY[part]).search(one.credit) == null)
+			if not lacks.is_empty():
+				return "CC-BY-4.0 wants more in the credit line \"%s\": %s" % [one.credit, ", ".join(lacks)]
+	return ""
+
+
 func _items() -> Array:
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(studio.path_join("shelf/shelf.json")))
-	return data["items"] if data is Dictionary else []
+	return items(studio)
 
 
 func _find(name: String) -> Dictionary:
@@ -66,6 +132,8 @@ func _show(item: Dictionary) -> void:
 	if item.kind == "listed":
 		print("  Commit: %s\n  It is not carried here. %s" % [item.commit, item.note])
 		return
+	for one: Dictionary in item.get("also", []):
+		print("  Also from: https://github.com/%s at %s, %s" % [one.get("from", item.from), one.get("commit", item.commit), one.get("licence", item.licence)])
 	if item.kind == "addon":
 		print("  Not for: %s\n  Beside our kits: %s\n  See it: %s\n  Credit: %s\n  Lives in: res://addons/%s (%d files, %d kB)" % [item.not, item.ours, studio.path_join("shelf").path_join(item.look), "; ".join(item.credit.map(func(line: Array) -> String: return line[0])), item.folder, item.count, item.size_kb])
 		if not item.plugin_on and item.plugin != "":
@@ -74,7 +142,16 @@ func _show(item: Dictionary) -> void:
 			print("  Mind: " + trap)
 		print("  Use:\n    " + "\n    ".join(item.use))
 		return
-	print("  See it: %s\n  Credit: %s\n  Files: %s (%d kB)%s\n  Use:" % [studio.path_join("shelf").path_join(item.look), item.credit, ", ".join(item.files), item.size_kb, "" if item.needs.is_empty() else ". Comes with: " + ", ".join(item.needs)])
+	for way: Array in [["look", "See it"], ["hear", "Hear it"]]:
+		if item.has(way[0]):
+			print("  %s: %s" % [way[1], studio.path_join("shelf").path_join(item[way[0]])])
+	print("  Credit: %s\n  Files: %s (%d kB)%s" % ["; ".join(sources(item).map(func(one: Dictionary) -> String: return one.credit)), ", ".join(item.files.slice(0, 40)) + (" and %d more" % (item.files.size() - 40) if item.files.size() > 40 else ""),
+		item.size_kb, "" if item.needs.is_empty() else ". Comes with: " + ", ".join(item.needs)])
+	if item.has("kits"):
+		print("  Works with the kit %s: copy it from %s" % [", ".join(item.kits), studio.path_join("proof/arcade/kit")])
+	if sources(item).any(func(one: Dictionary) -> bool: return one.licence == "CC-BY-4.0"):
+		print("  Mind: its licence wants the credit line where a player can read it, in the game or on its page")
+	print("  Use:")
 	for line: String in item.use:
 		print("    " + line)
 	if item.kind == "body":
@@ -92,23 +169,36 @@ func _add(name: String, game: String) -> int:
 		return _no("%s is only named here, not carried: https://github.com/%s, %s. %s" % [item.name, item.from, item.tag, item.note])
 	if not FileAccess.file_exists(game.path_join("project.godot")):
 		return _no("%s is no Godot project. Say which game: add %s ../my-game" % [game, item.name])
+	var all := _with_needs(item)
+	for one: Dictionary in all:
+		var why := why_not(one, studio.path_join("shelf/addons").path_join(one.name) if one.kind == "addon" else studio.path_join("shelf"))
+		if why != "":
+			return _no("%s may not go into a game: %s" % [one.name, why])
 	if item.kind == "addon":
 		return _add_addon(item, game)
 	if DirAccess.dir_exists_absolute(game.path_join("art/shelf").path_join(item.name)):
 		return _no("%s is there already: art/shelf/%s. To get it fresh, delete that folder first" % [item.name, item.name])
-	var open: Array = [item.name]
 	var came: Array[String] = []
-	while not open.is_empty():
-		var one := _find(open.pop_front())
+	for one: Dictionary in all:
 		var to := game.path_join("art/shelf").path_join(one.name)
 		if DirAccess.dir_exists_absolute(to):
 			continue
 		_copy(studio.path_join("shelf/art/shelf").path_join(one.name), to)
-		_credit(game, one.from, one.credit, "art/shelf/%s/LICENSE.txt" % one.name)
+		for source: Dictionary in sources(one):
+			_credit(game, source.from, source.credit, source.file)
 		came.append(one.name)
-		open.append_array(one.needs)
 	print("added %s in %s/art/shelf, thanks written into CREDITS.md, licences into %s" % [" and ".join(came), game, NOTICES])
 	return _import(game, item)
+
+
+## The item and all that it needs, and what these need.
+func _with_needs(item: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [item]
+	for one in out:
+		for need: String in one.get("needs", []):
+			if not out.any(func(there: Dictionary) -> bool: return there.name == need):
+				out.append(_find(need))
+	return out
 
 
 func _add_addon(item: Dictionary, game: String) -> int:
@@ -118,8 +208,8 @@ func _add_addon(item: Dictionary, game: String) -> int:
 	addon.put()
 	for line: String in addon.told:
 		print(line)
-	for line: Array in item.credit:                    # [thanks, the file of the licence]
-		_credit(game, item.from, line[0], "addons/%s/%s" % [item.folder, line[1]])
+	for source: Dictionary in sources(item):
+		_credit(game, source.from, source.credit, source.file)
 	print("added %s in %s/addons/%s, thanks written into CREDITS.md, licences into %s" % [item.name, game, item.folder, NOTICES])
 	return _import(game, item)
 
@@ -204,6 +294,8 @@ func _copy(from: String, to: String) -> void:
 	DirAccess.make_dir_recursive_absolute(to)
 	for file in DirAccess.get_files_at(from):
 		DirAccess.copy_absolute(from.path_join(file), to.path_join(file))
+	for sub in DirAccess.get_directories_at(from):
+		_copy(from.path_join(sub), to.path_join(sub))
 
 
 ## Names that look like the word, else items that speak of it.

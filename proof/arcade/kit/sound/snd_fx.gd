@@ -22,7 +22,8 @@ const ALL: Dictionary = {
 		{"wave": "sine", "f0": 150.0, "f1": 30.0, "bend": 9.0, "len": 0.75, "decay": 5.0, "vol": 1.5},
 		{"wave": "noise", "f0": 12000.0, "f1": 700.0, "bend": 7.0, "len": 0.92, "decay": 4.6, "vol": 1.3, "lp": 6000.0, "lp1": 500.0},
 		{"wave": "noise", "f0": 20000.0, "len": 0.05, "decay": 70.0, "vol": 1.2},
-		{"wave": "noise", "f0": 1800.0, "f1": 500.0, "at": 0.11, "len": 0.5, "attack": 0.02, "decay": 8.0, "vol": 0.7}]},
+		{"wave": "noise", "f0": 1800.0, "f1": 500.0, "at": 0.11, "len": 0.5, "attack": 0.02, "decay": 8.0, "vol": 0.7},
+		{"wave": "noise", "f0": 21000.0, "len": 0.8, "attack": 0.001, "decay": 6.0, "vol": 3.4, "lp": 1500.0, "lp1": 700.0, "bend": 5.0, "hp": 320.0}]},
 	"hit_light": {"len": 0.15, "loud": 0.22, "squash": 1.0, "voices": [
 		{"wave": "sine", "f0": 420.0, "f1": 190.0, "bend": 45.0, "len": 0.09, "decay": 34.0, "vol": 0.9},
 		{"wave": "noise", "f0": 18000.0, "f1": 6000.0, "bend": 40.0, "len": 0.03, "attack": 0.0006, "decay": 95.0, "vol": 1.3, "hp": 1200.0},
@@ -31,13 +32,15 @@ const ALL: Dictionary = {
 		{"wave": "sine", "f0": 260.0, "f1": 82.0, "bend": 32.0, "len": 0.2, "decay": 16.0, "vol": 1.3},
 		{"wave": "noise", "f0": 20000.0, "f1": 7000.0, "bend": 40.0, "len": 0.035, "attack": 0.0006, "decay": 80.0, "vol": 1.4, "hp": 700.0},
 		{"wave": "pulse", "f0": 310.0, "f1": 95.0, "bend": 40.0, "duty": 0.3, "len": 0.08, "decay": 34.0, "vol": 0.5, "lp": 2600.0},
-		{"wave": "noise", "f0": 5200.0, "f1": 1500.0, "at": 0.008, "len": 0.25, "decay": 20.0, "vol": 0.6, "lp": 4200.0, "lp1": 800.0}]},
+		{"wave": "noise", "f0": 5200.0, "f1": 1500.0, "at": 0.008, "len": 0.25, "decay": 20.0, "vol": 0.6, "lp": 4200.0, "lp1": 800.0},
+		{"wave": "noise", "f0": 21000.0, "at": 0.002, "len": 0.2, "attack": 0.001, "decay": 22.0, "vol": 3.8, "lp": 1500.0, "lp1": 900.0, "hp": 420.0}]},
 	"hit_heavy": {"len": 0.56, "loud": 0.36, "squash": 2.0, "voices": [
 		{"wave": "sine", "f0": 170.0, "f1": 44.0, "bend": 21.0, "len": 0.5, "decay": 7.0, "vol": 2.3},
 		{"wave": "tri", "f0": 90.0, "f1": 48.0, "bend": 18.0, "len": 0.3, "decay": 11.0, "vol": 0.8},
 		{"wave": "noise", "f0": 21000.0, "f1": 9000.0, "bend": 30.0, "len": 0.05, "attack": 0.0006, "decay": 60.0, "vol": 1.7, "hp": 500.0},
 		{"wave": "noise", "f0": 7000.0, "f1": 1200.0, "at": 0.022, "len": 0.09, "attack": 0.001, "decay": 38.0, "vol": 0.9, "hp": 250.0},
-		{"wave": "noise", "f0": 3600.0, "f1": 700.0, "bend": 8.0, "at": 0.03, "len": 0.5, "attack": 0.01, "decay": 9.0, "vol": 0.5, "lp": 2600.0, "lp1": 500.0}]},
+		{"wave": "noise", "f0": 3600.0, "f1": 700.0, "bend": 8.0, "at": 0.03, "len": 0.5, "attack": 0.01, "decay": 9.0, "vol": 0.5, "lp": 2600.0, "lp1": 500.0},
+		{"wave": "noise", "f0": 21000.0, "at": 0.002, "len": 0.4, "attack": 0.001, "decay": 13.0, "vol": 11.0, "lp": 1300.0, "lp1": 800.0, "bend": 12.0, "hp": 420.0}]},
 	"block": {"len": 0.17, "loud": 0.17, "squash": 0.8, "voices": [
 		{"wave": "pulse", "f0": 930.0, "f1": 860.0, "duty": 0.5, "len": 0.09, "decay": 42.0, "vol": 0.5, "hp": 500.0},
 		{"wave": "pulse", "f0": 1387.0, "f1": 1290.0, "duty": 0.3, "len": 0.07, "decay": 52.0, "vol": 0.42, "hp": 500.0},
@@ -46,7 +49,8 @@ const ALL: Dictionary = {
 	"throw": {"len": 0.48, "loud": 0.24, "squash": 1.6, "voices": [
 		{"wave": "noise", "f0": 5000.0, "f1": 14000.0, "bend": 8.0, "len": 0.22, "attack": 0.14, "decay": 2.0, "vol": 0.55, "lp": 900.0, "lp1": 5000.0, "hp": 300.0},
 		{"wave": "sine", "f0": 150.0, "f1": 48.0, "bend": 24.0, "at": 0.21, "len": 0.26, "decay": 12.0, "vol": 1.8},
-		{"wave": "noise", "f0": 16000.0, "f1": 1500.0, "bend": 22.0, "at": 0.21, "len": 0.24, "attack": 0.001, "decay": 19.0, "vol": 1.0, "lp": 5000.0, "lp1": 900.0}]},
+		{"wave": "noise", "f0": 16000.0, "f1": 1500.0, "bend": 22.0, "at": 0.21, "len": 0.24, "attack": 0.001, "decay": 19.0, "vol": 1.0, "lp": 5000.0, "lp1": 900.0},
+		{"wave": "noise", "f0": 21000.0, "at": 0.212, "len": 0.24, "attack": 0.001, "decay": 17.0, "vol": 5.5, "lp": 1300.0, "lp1": 700.0, "hp": 380.0}]},
 	"coin": {"len": 0.42, "loud": 0.15, "voices": [
 		{"wave": "pulse", "f0": 987.8, "duty": 0.5, "len": 0.075, "decay": 5.0, "sustain": 0.6, "vol": 0.6},
 		{"wave": "pulse", "f0": 1480.0, "duty": 0.5, "at": 0.07, "len": 0.34, "decay": 9.0, "vol": 0.6},
@@ -68,7 +72,8 @@ const ALL: Dictionary = {
 		{"wave": "noise", "f0": 21000.0, "f1": 4000.0, "bend": 12.0, "len": 0.09, "attack": 0.0006, "decay": 34.0, "vol": 1.8, "hp": 300.0},
 		{"wave": "noise", "f0": 5000.0, "f1": 500.0, "bend": 3.5, "at": 0.03, "len": 1.4, "decay": 3.4, "vol": 0.9, "lp": 3800.0, "lp1": 350.0},
 		{"wave": "pulse", "f0": 330.0, "f1": 41.0, "bend": 4.5, "duty": 0.5, "duty1": 0.1, "at": 0.06, "len": 1.1, "decay": 3.4, "vol": 0.55, "lp": 2200.0},
-		{"wave": "noise", "f0": 9000.0, "f1": 900.0, "at": 0.2, "len": 0.3, "decay": 14.0, "vol": 0.5, "lp": 3000.0, "lp1": 500.0}]},
+		{"wave": "noise", "f0": 9000.0, "f1": 900.0, "at": 0.2, "len": 0.3, "decay": 14.0, "vol": 0.5, "lp": 3000.0, "lp1": 500.0},
+		{"wave": "noise", "f0": 21000.0, "at": 0.002, "len": 1.2, "attack": 0.001, "decay": 4.6, "vol": 5.5, "lp": 1500.0, "lp1": 650.0, "bend": 4.0, "hp": 330.0}]},
 	"whoosh": {"len": 0.24, "loud": 0.12, "voices": [
 		{"wave": "noise", "f0": 18000.0, "f1": 9000.0, "len": 0.23, "attack": 0.09, "decay": 9.0, "sustain": 0.0, "release": 0.09, "lp": 700.0, "lp1": 3800.0, "bend": 11.0, "hp": 350.0, "vol": 1.6}]},
 	"slash": {"len": 0.27, "loud": 0.19, "squash": 0.6, "voices": [

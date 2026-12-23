@@ -179,7 +179,7 @@ func _read() -> int:
 
 ## tools/shelf.gd lies only in the studio. A game finds it by the word STUDIO of the system or by the way in its AGENTS.md.
 func _shelf(words: Array) -> int:
-	var way := RegEx.create_from_string("in the studio, `([^`]+)`").search(FileAccess.get_file_as_string(home.path_join("AGENTS.md")))
+	var way := RegEx.create_from_string("(?i)in the studio, `([^`]+)`").search(FileAccess.get_file_as_string(home.path_join("AGENTS.md")))
 	for studio: String in [home, OS.get_environment("STUDIO"), _full(way.get_string(1)) if way != null else ""]:
 		if FileAccess.file_exists(studio.path_join("tools/shelf.gd")):
 			return load(studio.path_join("tools/shelf.gd")).new().run(studio, words, _full("."))

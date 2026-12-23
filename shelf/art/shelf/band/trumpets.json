@@ -1,0 +1,11 @@
+{"says": "trumpet, held notes, loud", "kind": "held", "rate": 32000, "samples": 707200, "notes": [
+{"layer": 0, "take": 0, "midi": 53.0, "lead": 960, "loop": 40874, "db": 2.3, "at": 1600, "len": 76800},
+{"layer": 0, "take": 0, "midi": 56.98, "lead": 640, "loop": 37613, "db": 1.2, "at": 80000, "len": 76800},
+{"layer": 0, "take": 0, "midi": 59.97, "lead": 640, "loop": 39926, "db": 1.0, "at": 158400, "len": 76800},
+{"layer": 0, "take": 0, "midi": 63.0, "lead": 640, "loop": 25567, "db": -0.0, "at": 236800, "len": 76800},
+{"layer": 0, "take": 0, "midi": 67.03, "lead": 640, "loop": 46728, "db": -0.0, "at": 315200, "len": 76800},
+{"layer": 0, "take": 0, "midi": 70.01, "lead": 320, "loop": 26378, "db": -0.0, "at": 393600, "len": 76800},
+{"layer": 0, "take": 0, "midi": 74.01, "lead": 320, "loop": 46578, "db": -0.0, "at": 472000, "len": 76800},
+{"layer": 0, "take": 0, "midi": 77.0, "lead": 960, "loop": 47984, "db": -0.0, "at": 550400, "len": 76800},
+{"layer": 0, "take": 0, "midi": 81.03, "lead": 1280, "loop": 21452, "db": -0.0, "at": 628800, "len": 76800}
+]}

@@ -1,6 +1,6 @@
 extends SceneTree
-## Makes the effects, the parts of the layers and the tunes: wav/, parts.res, songs/, and bands/ for SndBand. From the project folder:
-##   godot --headless -s kit/sound/tools/make_sounds.gd -- [names]      no names = everything, about 45 s; "parts" = the parts
+## Makes the effects, the parts of the layers and the tunes: wav/, parts.res, guns.res, air.res, songs/, and bands/ for SndBand. From the project folder:
+##   godot --headless -s kit/sound/tools/make_sounds.gd -- [names]      no names = everything, minutes; "parts" = the parts and guns.res, "air" = the air of places
 ##   godot --headless -s kit/sound/tools/make_sounds.gd -- res://game/my_tune.txt        a tune in layers of your own, beside its text
 ## Run "godot --headless --import" after it. levels.json says how much SndBox turns each effect down.
 
@@ -18,8 +18,12 @@ func _initialize() -> void:
 			print("%-10s %.2f s  peak %.2f  loudness %.3f  played at %.1f dB" % [id, float(s.size()) / SndFx.RATE, SndChip.peak(s), loud, levels[id]])
 	var f := FileAccess.open(SndFx.FOLDER + "levels.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(levels, "\t") + "\n")
+	f.close()                                          # a tune takes minutes, and somebody may want to hear an effect meanwhile
 	if wanted.is_empty() or wanted.has("parts"):
-		_parts()
+		_parts(SndParts.ALL, SndParts.FILE, -1.0)
+		_parts(SndGuns.ALL, SndGuns.FILE, 0.0)
+	if wanted.is_empty() or wanted.has("air"):
+		_air()
 	for file in DirAccess.get_files_at(SndBank.BANDS):
 		if file.get_extension() == "txt" and (wanted.is_empty() or wanted.has(file.get_basename())):
 			_band(SndBank.BANDS + file)
@@ -43,15 +47,36 @@ func _initialize() -> void:
 	quit()
 
 
-func _parts() -> void:
+func _parts(all: Dictionary, file: String, ogg: float) -> void:
 	var bank := SndBank.new()
-	bank.made_from = hash(SndParts.ALL)
-	for id: String in SndParts.ALL:
+	bank.made_from = hash(all)
+	for id: String in all:
 		var brothers: Array[PackedFloat32Array] = []
 		for i in SndParts.kin(id):
 			brothers.append(SndParts.render(id, i))
-		bank.add(id, brothers, SndParts.RATE, SndParts.ALL[id].loud)
-	print("parts: %d with their brothers, %s" % [bank.sounds.size(), error_string(ResourceSaver.save(bank, SndParts.FILE, ResourceSaver.FLAG_COMPRESS))])
+		bank.add(id, brothers, SndParts.RATE, all[id].loud, ogg)
+	print("%s: %d with their brothers, %s, %.2f MB" % [file.get_file(), bank.sounds.size(), error_string(ResourceSaver.save(bank, file, ResourceSaver.FLAG_COMPRESS)), FileAccess.get_file_as_bytes(file).size() / 1000000.0])
+
+
+## Beds are packed as Ogg, like the tunes with real instruments, single sounds as the parts.
+func _air() -> void:
+	var bank := SndBank.new()
+	bank.made_from = hash([SndAir.BEDS, SndAir.DOTS])
+	for id: String in SndAir.BEDS:
+		var both := SndAir.bed(id)
+		var loud := maxf(SndChip.loudness(both[0], SndAir.RATE), 0.0001)
+		var top := maxf(maxf(SndChip.peak(both[0]), SndChip.peak(both[1])), 0.0001)
+		for side in 2:
+			for i in both[side].size():
+				both[side][i] *= 0.7 / top
+		bank.sounds["bed " + id] = [SndBank.pack_ogg(both, SndAir.RATE, true, 0.0)]
+		bank.levels["bed " + id] = [snappedf(linear_to_db(0.03 / (loud * 0.7 / top)), 0.1)]
+	for what: String in SndAir.DOTS:
+		var brothers: Array[PackedFloat32Array] = []
+		for i in SndAir.DOTS[what].kin:
+			brothers.append(SndAir.dot(what, i))
+		bank.add(what, brothers, SndAir.RATE, 0.04, 0.0)
+	print("air: %d sounds, %s, %.2f MB" % [bank.sounds.size(), error_string(ResourceSaver.save(bank, SndAir.FILE, ResourceSaver.FLAG_COMPRESS)), FileAccess.get_file_as_bytes(SndAir.FILE).size() / 1000000.0])
 
 
 func _band(path: String) -> void:

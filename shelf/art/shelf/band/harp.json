@@ -1,0 +1,17 @@
+{"says": "concert harp", "kind": "struck", "rate": 32000, "samples": 1244800, "notes": [
+{"layer": 0, "take": 0, "midi": 37.92, "lead": 0, "db": -0.0, "at": 1600, "len": 83200},
+{"layer": 0, "take": 0, "midi": 40.92, "lead": 0, "db": -0.0, "at": 86400, "len": 83200},
+{"layer": 0, "take": 0, "midi": 44.93, "lead": 0, "db": -0.0, "at": 171200, "len": 83200},
+{"layer": 0, "take": 0, "midi": 47.97, "lead": 0, "db": -0.0, "at": 256000, "len": 83200},
+{"layer": 0, "take": 0, "midi": 51.94, "lead": 0, "db": -0.0, "at": 340800, "len": 83200},
+{"layer": 0, "take": 0, "midi": 54.91, "lead": 0, "db": -0.0, "at": 425600, "len": 83200},
+{"layer": 0, "take": 0, "midi": 58.87, "lead": 0, "db": -0.0, "at": 510400, "len": 83200},
+{"layer": 0, "take": 0, "midi": 61.88, "lead": 0, "db": -0.0, "at": 595200, "len": 83200},
+{"layer": 0, "take": 0, "midi": 64.99, "lead": 0, "db": -0.0, "at": 680000, "len": 83200},
+{"layer": 0, "take": 0, "midi": 68.89, "lead": 0, "db": -0.0, "at": 764800, "len": 83200},
+{"layer": 0, "take": 0, "midi": 71.89, "lead": 0, "db": -0.0, "at": 849600, "len": 83200},
+{"layer": 0, "take": 0, "midi": 75.91, "lead": 0, "db": -0.0, "at": 934400, "len": 83200},
+{"layer": 0, "take": 0, "midi": 78.95, "lead": 0, "db": -0.0, "at": 1019200, "len": 83200},
+{"layer": 0, "take": 0, "midi": 82.92, "lead": 0, "db": -0.0, "at": 1104000, "len": 80640},
+{"layer": 0, "take": 0, "midi": 85.93, "lead": 0, "db": -0.0, "at": 1186240, "len": 56960}
+]}
