@@ -30,6 +30,10 @@ func frame(order: Dictionary) -> Dictionary:
 		return _frame_3d(scene, solid, view if view != "" else "quarter")
 	if scene is Control or _tree.root.get_camera_2d() != null:
 		return {"text": "As it stands in the window."}
+	if order.get("player", false):                   # a room that fills the window is judged as the player sees it, a small thing alone from near
+		var part := _drawn_part()
+		if part.size.x > 0.6 and part.size.y > 0.6:
+			return {"text": "As it stands in the window."}
 	return _frame_2d()
 
 

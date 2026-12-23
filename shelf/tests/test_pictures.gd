@@ -34,7 +34,7 @@ func run() -> void:
 ## No shader and none of its numbers is left out.
 func _complete() -> void:
 	var wrong: Array[String] = []
-	for item: Dictionary in ShfTables.read()["items"]:
+	for item: Dictionary in ShfTables.read():
 		if item.kind != "shader":
 			continue
 		var shader: Shader = load(ShfTables.ITEMS + "%s/%s.gdshader" % [item.name, item.name])

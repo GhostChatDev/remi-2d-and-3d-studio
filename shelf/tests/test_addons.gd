@@ -8,7 +8,7 @@ const MOST_KB: int = 1500
 
 
 func run() -> void:
-	var items: Array = ShfTables.read()["items"].filter(func(item: Dictionary) -> bool: return item.kind == "addon")
+	var items: Array = ShfTables.read().filter(func(item: Dictionary) -> bool: return item.kind == "addon")
 	var names := items.map(func(item: Dictionary) -> String: return item.name)
 	names.sort()
 	check(names == Array(DirAccess.get_directories_at(ShfTables.ADDONS)), "every folder has its entry, every entry its folder")

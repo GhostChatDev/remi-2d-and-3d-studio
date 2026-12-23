@@ -4,7 +4,8 @@ extends SceneTree
 ##   godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"    makes a small whole game and tests it
 ##   godot --headless -s tools/studio.gd -- check [folder] [words]                  imports, reads all code, runs all tests, compares the kits
 ##   godot --headless -s tools/studio.gd -- shelf [words]                           free models, moves, shaders, pictures and add-ons; add <item> [folder] puts one into a game
-## `check` also works inside a game: every game gets its own copy of this file. With words only the tests with one of them in their path run.
+##   godot --headless -s tools/studio.gd -- ready                                   is everything here: Godot, pictures, Node, Python, ffmpeg, export templates
+## `check` and `ready` also work inside a game: every game gets its own copy of this file. With words only the tests with one of them in their path run.
 ## Tests that take a minute (kit.json or starter.json, "slow") run only when a word names them. Those of many seconds ("long") begin first.
 ## Code of others in addons/ is imported, but not read or tested here: it is not ours to judge.
 ## Exit code: 0 all good, 1 something is red or refused, 2 the command was not understood.
@@ -30,9 +31,10 @@ func _initialize() -> void:
 		"new" when words.size() in [3, 4]: code = _new(words[1], _full(words[2]), words[3] if words.size() == 4 else "")
 		"check": code = _check(words.slice(1))
 		"shelf", "add": code = _shelf(words)
+		"ready" when words.size() == 1: code = _ready_here()
 		"read": code = _read()
 	if code == 2:
-		print("list | new <kind> <empty folder> \"Game name\" | check [folder] [words] | shelf [words] | add <item> [folder]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
+		print("list | new <kind> <empty folder> \"Game name\" | check [folder] [words] | shelf [words] | add <item> [folder] | ready\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
 	quit(code)
 
 
@@ -67,7 +69,8 @@ func _new(kind: String, folder: String, title: String) -> int:
 	for file in _files(from):
 		if file != "starter.json":
 			_copy(from.path_join(file), folder.path_join(file), blanks)
-	_copy(home.path_join("tools/studio.gd"), folder.path_join("tools/studio.gd"))
+	for file: String in ["tools/studio.gd", "tools/ready.gd"]:
+		_copy(home.path_join(file), folder.path_join(file))
 	for file in _files(home.path_join("tools/godot")):          # the Godot tools for any AI app; their own tests stay here
 		if not file.begins_with("tests/"):
 			_copy(home.path_join("tools/godot").path_join(file), folder.path_join("tools/godot").path_join(file))
@@ -177,13 +180,26 @@ func _read() -> int:
 	return 0
 
 
-## tools/shelf.gd lies only in the studio. A game finds it by the word STUDIO of the system or by the way in its AGENTS.md.
+## tools/shelf.gd lies only in the studio.
 func _shelf(words: Array) -> int:
-	var way := RegEx.create_from_string("in the studio, `([^`]+)`").search(FileAccess.get_file_as_string(home.path_join("AGENTS.md")))
-	for studio: String in [home, OS.get_environment("STUDIO"), _full(way.get_string(1)) if way != null else ""]:
-		if FileAccess.file_exists(studio.path_join("tools/shelf.gd")):
-			return load(studio.path_join("tools/shelf.gd")).new().run(studio, words, _full("."))
+	var studio := _studio_with("tools/shelf.gd")
+	if studio != "":
+		return load(studio.path_join("tools/shelf.gd")).new().run(studio, words, _full("."))
 	return _no("the shelf lies in the studio, which I can't find from here. Say where it is: STUDIO=/path/to/studio godot --headless -s tools/studio.gd -- %s" % " ".join(words))
+
+
+func _ready_here() -> int:
+	var studio := _studio_with("tools/ready.gd")           # an older game has no copy of its own
+	return load(studio.path_join("tools/ready.gd")).new().run() if studio != "" else _no("tools/ready.gd is not here. Take it from the studio")
+
+
+## The folder with this file: here, or in the studio. A game finds that by the word STUDIO of the system or by the way in its AGENTS.md.
+func _studio_with(file: String) -> String:
+	var way := RegEx.create_from_string("(?i)in the studio, `([^`]+)`").search(FileAccess.get_file_as_string(home.path_join("AGENTS.md")))
+	for studio: String in [home, OS.get_environment("STUDIO"), _full(way.get_string(1)) if way != null else ""]:
+		if FileAccess.file_exists(studio.path_join(file)):
+			return studio
+	return ""
 
 
 func _job(folder: String, name: String, args: Array) -> Dictionary:

@@ -15,6 +15,7 @@ const Find := preload("bridge_find.gd")
 const Code := preload("bridge_code.gd")
 const Ask := preload("bridge_ask.gd")
 const Ui := preload("bridge_ui.gd")
+const Judge := preload("bridge_judge.gd")
 const Frame := preload("bridge_frame.gd")
 const Names := preload("names.gd")
 const Clock := preload("bridge_clock.gd")
@@ -37,6 +38,7 @@ var find := Find.new(self)
 var eye := Eye.new(self, find)
 var hand := Hand.new(eye)
 var ui := Ui.new(find, eye, hand)
+var judge := Judge.new(find, eye)
 var clock := Clock.new(self)
 var frame := Frame.new(self, find)
 var code := Code.new(find, ear)
@@ -64,7 +66,7 @@ func _init() -> void:                          # before the autoloads, so their 
 		return
 	seed(int(_start.seed))
 	_ops = {"step": _do_step, "state": _do_state, "errors": _do_errors, "until": _do_until, "strip": _do_strip, "scene": _do_scene, "click": _do_click, "perf": _do_perf,
-		"ui": ui.ui, "shot": eye.shot}
+		"ui": ui.ui, "shot": eye.shot, "judge": judge.judge}
 	_ops.merge(asked.ops())
 	_ops.merge(frame.ops())
 

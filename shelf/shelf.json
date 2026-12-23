@@ -1,5 +1,5 @@
 {
-	"about": "What lies on the shelf. files and size_kb are written by tools/tables.gd, README.md too.",
+	"about": "What lies on the shelf, with the files in items/. files and size_kb are written by tools/tables.gd, README.md too.",
 	"items": [
 		{
 			"name": "moves",
@@ -643,43 +643,6 @@
 				"ring.material = load(\"res://art/shelf/shockwave/shockwave.tres\").duplicate()",
 				"add_child(ring)                                                    # after the world, before the words",
 				"create_tween().tween_property(ring.material, \"shader_parameter/progress\", 1.0, 0.4)"
-			]
-		},
-		{
-			"name": "lights",
-			"kind": "texture",
-			"says": "12 pictures of light: soft glows, stars, a glint, bursts of rays, a swirl, a sheet of dying sparks.",
-			"when": "Glow behind a pickup, muzzle flash, magic, hits: white, so any colour; best added.",
-			"look": "demo/side.png",
-			"licence": "CC0-1.0",
-			"credit": "Light pictures by Raffaele Picca (raffaelepicca.com), CC0",
-			"from": "RPicster/Godot-particle-and-vfx-textures",
-			"commit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
-			"needs": [],
-			"files": [
-				"LICENSE.txt",
-				"burst_few.png",
-				"burst_full.png",
-				"burst_thin.png",
-				"bursts_3x1.png",
-				"glint.png",
-				"glow.png",
-				"glow_cross.png",
-				"glow_wide.png",
-				"sparks_7x7.png",
-				"star_eight.png",
-				"star_four.png",
-				"swirl.png"
-			],
-			"size_kb": 253,
-			"use": [
-				"var glow := Sprite2D.new()",
-				"glow.texture = load(\"res://art/shelf/lights/burst_full.png\")",
-				"glow.material = CanvasItemMaterial.new()",
-				"(glow.material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_ADD",
-				"glow.modulate = Color(\"ffb347\")",
-				"add_child(glow)",
-				"# sparks_7x7.png: hframes = 7, vframes = 7, run frame from 0 to 48; bursts_3x1.png: hframes = 3, one at random"
 			]
 		},
 		{

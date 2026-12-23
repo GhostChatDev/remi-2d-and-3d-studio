@@ -6,7 +6,7 @@ const MINE: Array[String] = ["hint_screen_texture", "hint_depth_texture"]
 
 func run() -> void:
 	var seen := 0
-	for item: Dictionary in ShfTables.read()["items"]:
+	for item: Dictionary in ShfTables.read():
 		if item.kind == "shader":
 			seen += 1
 			_shader(item.name)

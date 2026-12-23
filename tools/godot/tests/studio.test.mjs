@@ -1,6 +1,6 @@
 // The tool studio, on a tiny made-up studio in a throw-away folder: new, check, kits, the shelf.
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { STUDIO, cli, folder, inStudio, put, read, withTools } from './helper.mjs';
@@ -71,20 +71,51 @@ test('kit_add never writes over a folder, and check is red for a changed kit', o
   assert.deepEqual([check.code, /RED +kit\/low was changed/.test(check.text)], [1, true]);
 });
 
-test('the shelf: empty is said, a thing on it is copied, never from outside', only, () => {
-  assert.match(ask(['shelf'], game).text, /The shelf is empty/);
-  assert.equal(ask(['shelf_add', 'talk'], game).code, 1);
-  put(join(home, 'shelf', 'shelf.json'), JSON.stringify({ addons: [{ name: 'talk', says: 'Speech.', version: '3.1', licence: 'MIT', folder: 'talk' }, { name: 'evil', folder: '../CONTENTS.md' }, { name: 'out', folder: 'talk', to: '../out' }] }));
-  put(join(home, 'shelf', 'talk', 'plugin.cfg'), 'x');
-  assert.match(ask(['shelf'], game).text, /^talk 3\.1: Speech\. Licence MIT\./);
-  assert.match(ask(['shelf_add', 'talk'], game).text, /^addons\/talk is there: .*MIT/);
-  assert.ok(existsSync(join(game, 'addons', 'talk', 'plugin.cfg')));
-  assert.equal(ask(['shelf_add', 'talk'], game).code, 1, 'not twice');
-  assert.equal(ask(['shelf_add', 'tlak'], game).code, 2);
-  for (const name of ['evil', 'out']) assert.match(ask(['shelf_add', name], game).text, /not inside/);
+const DRUM = { name: 'drum', kind: 'sounds', says: 'One big drum.', when: 'Marches.', look: 'demo/drum.png', licence: 'CC0-1.0', credit: 'Drum by Ada Reed, CC0', from: 'ada/drum', commit: '0'.repeat(40), needs: [], files: ['hit.txt'], size_kb: 1, use: ['print("boom")'] };
+
+test('the shelf: found by words, shown with its picture and its lines, copied with thanks, also from inside a game', only, () => {
+  for (const [path, text] of [['tools/shelf.gd', read(STUDIO, 'tools', 'shelf.gd')], ['tools/addon.gd', read(STUDIO, 'tools', 'addon.gd')], ['shelf/shelf.json', '{"items": []}'], ['shelf/demo/drum.png', 'x'],
+    ['shelf/items/drum.json', JSON.stringify(DRUM)], ['shelf/items/noise.json', JSON.stringify({ ...DRUM, name: 'noise', says: 'Much noise.', licence: 'CC-BY-NC-4.0' })],
+    ['shelf/art/shelf/drum/LICENSE.txt', 'CC0 1.0 Universal\n'], ['shelf/art/shelf/drum/hit.txt', 'boom']]) put(join(home, path), text);
+  const own = (words) => cli(['studio', ...words], { cwd: game, tools: join(game, 'tools', 'godot') });
+  assert.match(own(['shelf']).text, /^drum +sounds .*One big drum\.\nnoise [\s\S]*op=shelf_add/);
+  const one = own(['shelf', 'drum']);
+  assert.match(one.text, /Drum by Ada Reed[\s\S]*print\("boom"\)[\s\S]*\npicture: .*drum\.png$/);
+  assert.match(own(['shelf', 'marches big']).text, /^drum/, 'the words may stand anywhere in its text');
+  assert.deepEqual([own(['shelf', 'xylophone']).code, own(['shelf_add', 'drums']).code], [1, 1]);
+  assert.match(own(['shelf_add', 'drums']).text, /Did you mean drum\?/);
+  const got = own(['shelf_add', 'drum']);
+  assert.equal(got.code, 0, got.text);
+  assert.ok(existsSync(join(game, 'art', 'shelf', 'drum', 'hit.txt')) && got.text.includes('print("boom")') && /picture: /.test(got.text));
+  assert.match(read(game, 'CREDITS.md'), /Drum by Ada Reed/);
+  assert.match(own(['shelf_add', 'drum']).text, /is there already/);
+  assert.match(own(['shelf_add', 'noise']).text, /REFUSED: noise may not go into a game: its licence, CC-BY-NC-4\.0/);
+});
+
+test('shelf_add never writes through a link out of the game', { skip: only.skip || (process.platform === 'win32' && 'links need rights there') }, () => {
+  const other = folder({ 'project.godot': 'config_version=5\n', 'AGENTS.md': '' });
+  symlinkSync(folder({}), join(other, 'art'));
+  assert.match(ask(['shelf_add', 'drum'], other).text, /not inside/);
+});
+
+test('the real shelf has art and add-ons', only, () => {
+  assert.match(cli(['studio', 'shelf', 'water'], { cwd: STUDIO }).text, /^water_3d[\s\S]*^water_2d/m);
+  assert.match(cli(['studio', 'shelf', 'tilemap_dual'], { cwd: STUDIO }).text, /addon[\s\S]*Use:[\s\S]*picture: .*addons\.png/);
 });
 
 test('the real studio lists its kinds and kits', only, () => {
   assert.match(cli(['studio', 'kinds'], { cwd: STUDIO }).text, /^side-action: /m);
   assert.match(cli(['studio', 'kits'], { cwd: STUDIO }).text, /^action \d[\s\S]*^test \d/m);
+});
+
+test('ready: what is there, what is missing and what for; without Godot it still answers', only, () => {
+  put(join(home, 'tools/ready.gd'), read(STUDIO, 'tools', 'ready.gd'));
+  const all = cli(['studio', 'ready'], { tools: mine });
+  assert.match(all.text, /^ok +Godot 4\.\d+\.\d+: /m);
+  assert.match(all.text, /^ok +Node \d+/m);
+  assert.match(all.text, /^(ok|MISSING) +Pictures[^]*^READY: (yes|NO, \d+ needed)/m);
+  assert.equal(all.code, /^MISSING/m.test(all.text) ? 1 : 0);
+  const none = cli(['studio', 'ready'], { tools: mine, env: { GODOT: '/nowhere/godot' } });
+  assert.equal(none.code, 1);
+  assert.match(none.text, /^MISSING +GODOT is set to \/nowhere\/godot[^]*^READY: NO$/m);
 });

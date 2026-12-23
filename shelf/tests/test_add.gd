@@ -9,7 +9,8 @@ func run() -> void:
 	_finds()
 	var temp := DirAccess.create_temp("shelf_add")
 	var game := temp.get_current_dir().path_join("game")
-	check(_studio(["new", "side-action", game, "Shelf Try"]) == 0, "a new game stands and is green")
+	var made := _studio(["new", "side-action", game, "Shelf Try"]) == 0
+	check(made, "a new game stands and is green" + ("" if made else ": " + said.right(1500)))
 	var agents := FileAccess.get_file_as_string(game.path_join("AGENTS.md"))
 	check("tools/studio.gd -- shelf" in agents and "-- add" in agents and "Never change `addons/`" in agents, "the AGENTS.md of a new game tells of the shelf, and to leave addons/ alone")
 	_adds(game)

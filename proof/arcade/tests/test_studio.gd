@@ -20,6 +20,7 @@ func run() -> void:
 	_make()
 	_refuse()
 	_check()
+	_ready_()
 	_runner()
 
 
@@ -103,6 +104,23 @@ func _runner() -> void:
 	check(_bash() != 0 and "FAIL ./one/game/addons/test_own.gd" in said, "and still finds our own that fail")
 
 
+## The words of `ready` for machines that are not this one, and the command itself, also inside a game.
+func _ready_() -> void:
+	var r: GDScript = load(real_root().path_join("tools/ready.gd"))
+	var all := {"godot": [4, 7, 2, "stable"], "program": "/bin/godot", "system": "Linux", "drawn": true, "by": "Some Card", "screen": true, "xvfb": "", "node": "22.1.0", "python": "3.12.1", "parts": ["PIL", "numpy"], "ffmpeg": "/bin/ffmpeg", "folder": "/t", "templates": ["web_release.zip", "macos.zip"]}
+	var signs := func(change: Dictionary) -> String: return " ".join(r.told(all.merged(change, true)).map(func(l: Array) -> String: return l[0]))
+	var words := func(change: Dictionary) -> String: return "\n".join(r.told(all.merged(change, true)).map(func(l: Array) -> String: return l[1]))
+	check(signs.call({}) == "ok ok ok ok ok ok" and "macOS, the web can be made, not yet for Windows" in words.call({}), "ready: with everything there it says ok six times, and for which systems a game can be made")
+	check(signs.call({"python": "", "parts": [], "ffmpeg": "", "templates": []}) == "ok ok ok not here not here not here", "what is only good to have is not called missing")
+	check("Pillow for Python 3.12.1" in words.call({"parts": ["numpy"]}) and "pip install Pillow" in words.call({"parts": ["numpy"]}), "it says which part of Python is not there and how to get it")
+	check(signs.call({"godot": [4, 6, 1, "stable"]}).begins_with("MISSING") and "4.6.1, too old" in words.call({"godot": [4, 6, 1, "stable"]}) and "newer" in words.call({"godot": [4, 8, 0, "stable"]}), "an old Godot is missing, a newer one is told")
+	check(signs.call({"node": "16.2.0"}) == "ok ok MISSING ok ok ok" and signs.call({"node": ""}) == "ok ok MISSING ok ok ok", "so is a Node that is too old or not there")
+	check("apt install xvfb" in words.call({"drawn": false, "screen": false}) and "driver for OpenGL" in words.call({"drawn": false}), "no picture: it says whether a screen or a driver is missing")
+	check(FileAccess.file_exists(game("tools/ready.gd")), "a new game has its own copy")
+	var code := own(["ready"])
+	check(code == int("MISSING" in said) and "Godot %s" % Engine.get_version_info().string.get_slice("-", 0) in said and "\nREADY: " in said, "the command says it for this machine, inside a game too")
+
+
 func _bash() -> int:
 	var out: Array = []
 	var code := OS.execute("bash", [base.path_join("sh/proof/run-tests.sh")], out, true)
@@ -112,6 +130,7 @@ func _bash() -> int:
 
 func _small_studio() -> void:
 	put("studio/tools/studio.gd", FileAccess.get_file_as_string(real_root().path_join("tools/studio.gd")))
+	put("studio/tools/ready.gd", FileAccess.get_file_as_string(real_root().path_join("tools/ready.gd")))
 	put("studio/tools/godot/.gdignore", "")
 	put("studio/tools/godot/cli.mjs", "// the tools\n")
 	put("studio/tools/godot/editor-link/link.gd", "extends Nobody\nthis is no code; a check of the game must not even look at it\n")

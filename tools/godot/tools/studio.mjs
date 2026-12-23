@@ -1,11 +1,10 @@
-// What the studio gives: a new game from a starter, the check of everything, its kits and the shelf with outside add-ons.
+// What the studio gives: a new game from a starter, the check of everything, its kits, and the shelf with art and add-ons of others.
 import { existsSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { store } from '../lib/files.mjs';
-import { blank, wasImported } from '../lib/godot.mjs';
-import { copyIn, hash, kitsOf, KITS, shelf, withNeeds } from '../lib/kits.mjs';
-import { inside } from '../lib/paths.mjs';
-import { Misread, Refusal, meant } from '../lib/words.mjs';
+import { blank, program, wasImported } from '../lib/godot.mjs';
+import { copyIn, hash, kitsOf, KITS, withNeeds } from '../lib/kits.mjs';
+import { FROM, Misread, Refusal, meant } from '../lib/words.mjs';
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const facts = (project) => (existsSync(join(project, 'studio.json')) ? json(join(project, 'studio.json')) : { kits: {}, slow: [] });
@@ -24,9 +23,9 @@ async function command(ctx, script, words, project) {
     onText: (text) => { const last = /^(?:ok|RED) +(.*)$/m.exec(text); if (last) ctx.progress(last[1]); },
   });
   const text = said.out.split(/\r?\n/).filter((line) => !/^Godot Engine v/.test(line)).join('\n').trim();
-  const own = said.errors.filter((e) => e.file.endsWith('studio.gd'));
+  const own = said.errors.filter((e) => /(studio|shelf|addon)\.gd$/.test(e.file));
   if (said.late) return { text: `${text}\nStopped: it took longer than 25 minutes.`, red: true };
-  if (existsSync(join(project, '.godot'))) wasImported(realpathSync.native(project));
+  if (project && existsSync(join(project, '.godot'))) wasImported(realpathSync.native(project));
   return { text: [text, ...own.map((e) => `${e.file}:${e.line} ${e.text}`)].join('\n'), red: said.code !== 0 || own.length > 0 };
 }
 
@@ -41,6 +40,13 @@ async function make(ctx, { kind, folder, title = '' }) {
 function check(ctx, { words = '' }) {
   const own = join(ctx.project, 'tools', 'studio.gd');
   return command(ctx, existsSync(own) ? own : join(ctx.studio, 'tools', 'studio.gd'), ['check', ctx.project, ...words.split(/[\s,]+/).filter(Boolean)], ctx.project);
+}
+
+/** tools/ready.gd looks at everything with Godot; when that is what is missing, only this can say so. */
+async function ready(ctx) {
+  try { program(); } catch (error) { return { text: `MISSING  ${error.message} Nothing works without it, so nothing else was looked at.\nok       Node ${process.versions.node}\nREADY: NO`, red: true }; }
+  const own = ctx.maybe && join(ctx.maybe, 'tools', 'studio.gd');
+  return command(ctx, own && existsSync(join(ctx.maybe, 'tools', 'ready.gd')) ? own : join(ctx.studio, 'tools', 'studio.gd'), ['ready']);
 }
 
 function kits(ctx) {
@@ -78,29 +84,26 @@ function kitAdd(ctx, { kit }) {
   return [`In kit/ now: ${fresh.map((k) => `${k} ${all[k].version}`).join(', ')}. They stay unchanged; your own rules go into game/.`, ...other, `Not tried yet in this game: studio op=check words=kit/${kit}`].join('\n');
 }
 
-function shelfList(ctx) {
-  const all = shelf(ctx.studio);
-  if (!all.length) return 'The shelf is empty: this studio has no checked outside add-ons yet. Our own building blocks: op kits.';
-  return all.map((a) => `${a.name} ${a.version ?? ''}: ${a.says ?? ''} Licence ${a.licence ?? 'not said'}.${ctx.maybe && existsSync(join(ctx.maybe, a.to ?? `addons/${a.name}`)) ? '  [in this game]' : ''}`).join('\n');
+/** tools/shelf.gd finds and copies, for the shell and for us; the picture of what it shows comes along when that is one thing, or two. */
+async function onShelf(ctx, words, project = '') {
+  const said = await command(ctx, join(ctx.studio, 'tools', 'studio.gd'), words, project);
+  const pictures = [...new Set([...said.text.matchAll(/^ *See it: (.+)$/gm)].map((m) => m[1]))];
+  const text = said.text.replace(/^shelf <name> shows.*$/m, 'op=shelf words=<name> shows how to use one, op=shelf_add item=<name> puts it into the game.');
+  return { ...said, text, pictures: pictures.length < 3 ? pictures.filter((p) => existsSync(p)) : [] };
 }
 
-function shelfAdd(ctx, { addon }) {
-  const all = shelf(ctx.studio);
-  if (!all.length) throw new Refusal(shelfList(ctx));
-  const one = all.find((a) => a.name === addon);
-  if (!one) throw new Misread(`"${addon}" is not on the shelf.${meant(addon, all.map((a) => a.name))} There is: ${all.map((a) => a.name).join(', ')}.`);
-  const way = one.to ?? `addons/${one.name}`;
-  const to = ctx.toWrite(way);
-  if (existsSync(to)) throw new Refusal(`${way} is there already.`);
-  copyIn(inside(join(ctx.studio, 'shelf'), one.folder ?? one.name), to);
-  return `${way} is there: ${one.name} ${one.version ?? ''}, licence ${one.licence ?? 'not said'}. Name it in the credits of the game.\nNot tried yet in this game: studio op=check`;
+const shelf = (ctx, { words = '' }) => onShelf(ctx, ['shelf', ...words.split(/[\s,]+/).filter(Boolean)]);
+
+function shelfAdd(ctx, { item }) {
+  for (const way of ['art/shelf', 'addons']) ctx.toWrite(way);                  // not through a link out of the game
+  return onShelf(ctx, ['add', item, ctx.project], ctx.project);
 }
 
 const WHICH = { type: 'string', says: 'its name', required: true };
 
 export default {
   name: 'studio',
-  says: 'Makes a new small game that already plays, checks a whole game, adds tested kits. The first step of a new game and the last of every change.',
+  says: 'Makes a small game that already plays, checks a whole game, adds our kits and free art of others. The first step of a new game and the last of every change.',
   ops: {
     kinds: { says: 'Kinds of game that `new` can start.', args: {}, example: {}, reads: true, run: kinds },
     new: {
@@ -113,9 +116,13 @@ export default {
       args: { words: { type: 'string', says: 'only tests with one of these words in their path' } },
       example: { words: 'rules' }, runs: true, narrow: 'Say words= for fewer tests.', run: check,
     },
+    ready: { says: 'Is all here: Godot, pictures, Node, Python, ffmpeg, export templates; what is missing and what for.', args: {}, example: {}, reads: true, run: ready },
     kits: { says: 'Our tested building blocks, what they need, and which ones this game has.', args: {}, example: {}, reads: true, run: kits },
     kit_add: { says: 'Copies a kit into kit/, with the ones it needs.', args: { kit: WHICH }, example: { kit: 'look' }, run: kitAdd },
-    shelf: { says: 'Checked add-ons of other people, with licence.', args: {}, example: {}, reads: true, run: shelfList },
-    shelf_add: { says: 'Copies one from the shelf into addons/.', args: { addon: WHICH }, example: { addon: 'name' }, run: shelfAdd },
+    shelf: {
+      says: 'Free art and add-ons, checked: bodies, moves, props, shaders, lights, sounds, letters, code. A name shows how to use one, and its picture.',
+      args: { words: { type: 'string', says: 'what it is about, or the name of one' }, from: FROM }, example: { words: 'water' }, reads: true, run: shelf,
+    },
+    shelf_add: { says: 'Copies one into the game, thanks its maker in CREDITS.md, keeps its licence, and shows the lines to use it.', args: { item: WHICH }, example: { item: 'water_2d' }, runs: true, run: shelfAdd },
   },
 };

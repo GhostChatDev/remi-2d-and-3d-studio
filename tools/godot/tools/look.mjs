@@ -1,14 +1,15 @@
 // Pictures of things that are not the running game: one scene, one move, two pictures side by side, a movie.
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { film, ffmpeg, mp4 } from '../lib/film.mjs';
 import { cache } from '../lib/files.mjs';
+import { judge as judged, verdict } from '../lib/judge.mjs';
 import { toRead } from '../lib/paths.mjs';
 import { Live } from '../lib/live.mjs';
 import { pictureFile, sceneOf, windowOf } from '../lib/live_start.mjs';
 import { told } from '../lib/live_words.mjs';
 import { moves as hands } from '../lib/moves.mjs';
-import { count } from '../lib/words.mjs';
+import { Misread, count } from '../lib/words.mjs';
 
 /** A game of its own for one picture or movie; a game that runs in `game` is not touched. */
 async function live(ctx, how, work) {
@@ -25,7 +26,7 @@ async function scene(ctx, { scene: path, view, size, steps = 2, to }) {
     const { text } = await game.ask({ op: 'frame', view }, ctx);
     const said = await game.ask({ op: 'shot', to: file }, ctx);
     said.news.errors.unshift(...first);
-    return { ...told(said, text), pictures: [file] };
+    return { ...told(said, `${text} What would a player find ugly here? op=judge, the same words.`), pictures: [file] };
   });
 }
 
@@ -61,19 +62,52 @@ async function movie(ctx, { scene: path, seconds = 5, do: list, size, to }) {
   } finally { if (ffmpeg()) rmSync(avi, { force: true }); }
 }
 
+/** A picture as { w, h, d } from the bytes that Godot left beside it (gd/pixels.gd, gd/bridge_judge.gd). */
+const dots = (file, [w, h]) => { const d = readFileSync(`${file}.raw`); rmSync(`${file}.raw`, { force: true }); return { w, h, d }; };
+
+async function judge(ctx, { picture, scene: path, hero, view, size, steps = 2, do: list, to }) {
+  const file = pictureFile(ctx, to, 'judge'), bare = pictureFile(ctx, undefined, 'bare'), box = hero && /^\d+(,\d+){3}$/.test(hero.replaceAll(' ', '')) ? hero.split(',').map(Number) : null;
+  if (picture && path) throw new Misread('Either picture= or scene=, not both.');
+  if (picture && hero && !box) throw new Misread(`A picture knows no nodes. Say hero=x,y,w,h in its pixels, or scene= and hero=${hero}.`);
+  let p, more, said, plain = file;
+  if (picture) {
+    plain = toRead([ctx.project, ctx.maybeStudio, cache('pictures')], picture);
+    const { value } = await ctx.job('pixels.gd', { read: [plain], to: [file] });
+    [p, more] = [dots(file, value.sizes[0]), { box, lossy: /\.(jpe?g|webp)$/i.test(plain) }];
+  } else {
+    said = await live(ctx, { scene: sceneOf(ctx, path), window: windowOf(ctx, size) }, async (game) => {
+      const errors = [...game.hello.news.errors, ...(await game.ask({ op: 'step', n: steps, do: hands(list) }, ctx)).news.errors];
+      await game.ask({ op: 'frame', view, player: true }, ctx);
+      const answer = await game.ask({ op: 'judge', to: file, bare, ...(hero && !box ? { hero } : {}) }, ctx);
+      answer.news.errors.unshift(...errors);
+      return answer;
+    });
+    p = dots(file, said.size);
+    more = { box, words: said.words, writes: said.writes, over: said.over, dots: said.dots, cut: said.cut, ...(said.hero ? { bare: dots(bare, said.size), alone: [0, 1, 2, 3].map((i) => dots(`${bare}.${i}`, said.size)), name: said.hero } : {}) };
+  }
+  const found = judged(p, more), text = verdict(p, found), marks = found.notes.filter((n) => n.box);
+  rmSync(bare, { force: true });
+  let shown = plain;
+  if (marks.length) await ctx.job('pixels.gd', { mark: plain, boxes: marks.map((n) => n.box), numbers: marks.map((n) => n.number), faults: marks.map((n) => n.fault), to: shown = pictureFile(ctx, undefined, 'marked') });
+  const answer = said ? told(said, text) : { text, red: false };
+  return { text: `${answer.text}${marks.length ? `\nThe numbers stand in the picture below, faults pink, hints yellow. Without them: ${plain}` : ''}`, red: answer.red || found.notes.some((n) => n.fault), pictures: [shown] };
+}
+
 const TO = { type: 'string', says: 'a file in the project; without it one of our own notes' };
 const STAGE = { type: 'string', says: 'where the actor stands: a .tscn, a .gd or a folder with tools/look_stage.gd; without it tools/look_stage.gd' };
 const SCENE = { type: 'string', says: 'a scene file; without it the main scene' };
+const VIEW = { type: 'string', says: '3D, from where', one_of: ['quarter', 'front', 'side', 'back', 'top'] };
+const STEPS = { type: 'integer', says: 'that run first, 2 if not said', min: 1, max: 6000 };
 const SIZE = { type: 'string', says: 'of the window, "1280x720"' };
 const DO = { type: 'array', items: 'string', says: 'what the hands do, as in game op=input: "hold right for 60"' };
 
 export default {
   name: 'look',
-  says: 'Pictures without starting the game yourself: one scene, one move of a figure with measured faults, before and after, a movie. After every change that one can see.',
+  says: 'Pictures without playing: a scene, a judge of what is ugly, a move filmed and measured, before and after, a movie. After every change that one can see.',
   ops: {
     scene: {
       says: 'A picture of any scene, with a camera and a light of ours when it has none.',
-      args: { scene: SCENE, view: { type: 'string', says: '3D, from where', one_of: ['quarter', 'front', 'side', 'back', 'top'] }, size: SIZE, steps: { type: 'integer', says: 'that run first, 2 if not said', min: 1, max: 6000 }, to: TO },
+      args: { scene: SCENE, view: VIEW, size: SIZE, steps: STEPS, to: TO },
       example: { scene: 'game/foe.tscn' }, runs: true, run: scene,
     },
     move: {
@@ -83,6 +117,12 @@ export default {
       example: { move: 'combo' }, runs: true, run: move,
     },
     moves: { says: 'Which moves can be filmed.', args: { stage: STAGE }, example: {}, runs: true, run: async (ctx, { stage }) => { const { text, red } = await film(ctx, ['moves'], { stage }); return { text, red }; } },
+    judge: {
+      says: 'What a player would find ugly in a picture or scene, with numbers and places.',
+      more: 'It finds a dark frame, blurred, uneven or mixed pixels, bare parts, a piece that repeats, straight cuts, letters that are small, pale or cut off, and a hero who gets lost in what is behind him. About one FAULT in five is wrong: look at its numbered box before you mend. A hint may be meant. A clean result is no beauty: look at the picture yourself. With a scene it knows more than with a picture: words, sprites and the outline of the hero.',
+      args: { picture: { type: 'string', says: 'a picture; else the scene is shown' }, scene: SCENE, hero: { type: 'string', says: 'the node with his picture; in a picture x,y,w,h' }, view: VIEW, size: SIZE, steps: STEPS, do: DO, to: TO },
+      example: { scene: 'game/main.tscn', hero: 'Hero' }, breaks: true, runs: true, run: judge,
+    },
     compare: {
       says: 'Two pictures and their difference side by side, with numbers.', args: { a: { type: 'string', says: 'a picture', required: true }, b: { type: 'string', says: 'another one', required: true }, to: TO },
       example: { a: 'shots/before.png', b: 'shots/after.png' }, breaks: true, run: compare,

@@ -51,7 +51,7 @@ async function run(ctx, { words = '', limit = 120 }) {
 
 export default {
   name: 'test',
-  says: 'Runs the tests of the game without a screen: which are red, the failing lines, the times. After every change; before a pull request rather studio op=check.',
+  says: 'Runs the tests of the game without a screen: which are red and where, the times. After every change; before a pull request rather studio op=check.',
   ops: {
     list: { says: 'The tests there are.', args: {}, example: {}, reads: true, run: list },
     run: {

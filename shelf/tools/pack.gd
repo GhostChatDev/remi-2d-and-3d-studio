@@ -4,12 +4,12 @@ extends SceneTree
 ## A model is taken as it is, but for three things: its animations go out (all bodies share one library, the item `moves`), the picture stands
 ## beside the file instead of inside it (one picture for all pieces: change it, and all of them change), and .gltf + .bin become one .glb.
 ## Pictures and licences are copied byte for byte. No script of a source is run.
+## An entry with "pack": {"<file in the clones>": "<file in the item>"} needs no line here: its files are copied as they are. One with "made_by" names its own tool.
 
 const KIT: String = "KayKit-Game-Assets_KayKit-"
 const HEROES: String = KIT + "Character-Pack-Adventures-1.0/addons/kaykit_character_pack_adventures/"
 const BONES: String = KIT + "Character-Pack-Skeletons-1.0/addons/kaykit_character_pack_skeletons/"
 const DUNGEON: String = KIT + "Dungeon-Remastered-1.0/addons/kaykit_dungeon_remastered/"
-const LIGHTS: String = "RPicster_Godot-particle-and-vfx-textures/"
 
 ## Item -> source folder, models (without ending), pictures, licence.
 const MODELS: Array[Dictionary] = [
@@ -26,8 +26,6 @@ const MODELS: Array[Dictionary] = [
 		"floor_tile_big_grate", "floor_tile_big_spikes", "floor_wood_large", "rubble_half", "torch_mounted", "candle_triple", "candle_lit", "banner_red", "banner_shield_red", "barrel_large", "barrel_small_stack",
 		"box_large", "box_stacked", "crates_stacked", "chest_gold", "coin", "coin_stack_medium", "key", "keg", "table_long_decorated_A", "table_medium_broken", "chair", "stool", "sword_shield"], "pictures": ["dungeon_texture"]},
 ]
-const LIGHT_NAMES: Dictionary = {"effect_1": "burst_thin", "effect_2": "burst_full", "effect_3": "burst_few", "effect_4": "swirl", "spotlight_1": "glow", "spotlight_2": "glow_wide", "spotlight_3": "glow_cross",
-	"spotlight_4": "star_four", "spotlight_5": "star_eight", "spotlight_8": "glint", "floaty_64": "sparks_7x7", "random_selection": "bursts_3x1"}
 ## Only these bones are kept in the moves; the others are handles of the animator.
 const KEPT: Array[String] = ["root", "hips", "spine", "chest", "head", "upperarm", "lowerarm", "wrist", "hand", "handslot", "upperleg", "lowerleg", "foot", "toes"]
 ## Moves that go on and on. Every other one ends, and its last pose stays (aiming, blocking, lying dead).
@@ -49,7 +47,7 @@ func _initialize() -> void:
 	for job in MODELS:
 		_models(job)
 	_moves()
-	_lights()
+	_copies()
 	quit(0)
 
 
@@ -100,15 +98,19 @@ func _moves() -> void:
 	body.free()
 
 
-## Twelve pictures of light: white, the light in the alpha, so that they can be coloured and added or laid over.
-func _lights() -> void:
-	var to := _fresh("lights")
-	for picture: String in ["effect_1", "effect_2", "effect_3", "effect_4", "spotlight_1", "spotlight_2", "spotlight_3", "spotlight_4", "spotlight_5", "spotlight_8"]:
-		DirAccess.copy_absolute(clones.path_join(LIGHTS + "textures/256/alpha/%s.png" % picture), to.path_join(LIGHT_NAMES[picture] + ".png"))
-	for picture: String in ["floaty_64", "random_selection"]:
-		DirAccess.copy_absolute(clones.path_join(LIGHTS + "textures/particle_examples/alpha/%s.png" % picture), to.path_join(LIGHT_NAMES[picture] + ".png"))
-	DirAccess.copy_absolute(clones.path_join(LIGHTS + "LICENSE"), to.path_join("LICENSE.txt"))
-	print("%-18s 12 pictures, %d kB" % ["lights", _weight(to) / 1024])
+## The items whose entry says itself what is copied from where, and those that a tool of ours makes.
+func _copies() -> void:
+	for item: Dictionary in ShfTables.read():
+		if item.has("made_by"):
+			print("%-18s is made by its own tool: %s" % [item.name, item.made_by])
+		var pack: Dictionary = item.get("pack", {})
+		var to := _fresh(item.name) if not pack.is_empty() else ""
+		for file: String in pack:
+			DirAccess.make_dir_recursive_absolute(to.path_join(pack[file]).get_base_dir())
+			if DirAccess.copy_absolute(clones.path_join(file), to.path_join(pack[file])) != OK:
+				push_error("%s: can not copy %s" % [item.name, file])
+		if not pack.is_empty():
+			print("%-18s %d files, %d kB" % [item.name, pack.size(), ShfTables.weight(item.name)])
 
 
 ## The model without animations and without the picture inside. The parts that nothing names any more go out with them.

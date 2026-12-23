@@ -1,9 +1,8 @@
-// Kits and add-ons of the studio, and how they come into a game.
+// Kits of the studio, and how they come into a game. (The shelf is the work of tools/shelf.gd.)
 //   kitsOf(studio)                    { action: { version, needs, says, slow } }
 //   withNeeds(kits, ['look'])         the kit and all that it needs, in order
 //   hash(folder)                      the number that studio.json keeps, the same as tools/studio.gd counts (_hash there)
 //   copyIn(from, to)                  a whole folder or nothing
-//   shelf(studio)                     the checked outside add-ons: shelf/shelf.json, { "addons": [{ name, says, version, licence, folder, to }] }
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -54,9 +53,4 @@ export function copyIn(from, to) {
     rmSync(beside, { recursive: true, force: true });
     throw new Refusal(`Can not copy to ${to}: ${error.code ?? error.message}`);
   }
-}
-
-export function shelf(studio) {
-  const file = join(studio, 'shelf', 'shelf.json');
-  return existsSync(file) ? json(file).addons ?? [] : [];
 }
