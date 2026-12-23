@@ -35,10 +35,11 @@ func run() -> void:
 		else:
 			print("NOT CHECKED: %s in less than a minute. It took %.0f s, but %.1f programs were waiting for each core before it began" % [kind, seconds, busy])
 		check("ok    tests/test_play.gd" in out[0] and "ok    tests/test_rules.gd" in out[0], "%s: a bot played it to the goal, its rules hold" % kind)
-		for file in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml", "game/data.gd", "game/hero_body.gd", "game/foe_body.gd", "game/place.gd", "art/hero.png", "art/foe.json", "art/place.json"]:
+		for file in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", "tools/pictures/hero.py", "tools/pictures/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml", "game/data.gd", "game/hero_body.gd", "game/foe_body.gd", "game/place.gd", "art/hero.png", "art/foe.json", "art/place.json"]:
 			check(FileAccess.file_exists(game.path_join(file)), "%s: %s" % [kind, file])
 		check(FileAccess.get_file_as_string(game.path_join("AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % kind)
 		check("node tools/godot/cli.mjs" in FileAccess.get_file_as_string(game.path_join("AGENTS.md")), "%s: AGENTS.md says how to reach the Godot tools" % kind)
+		_own_hero(kind, game)
 		_settings(kind, game)
 		_packed(kind, game)
 		_clocks(kind, game)
@@ -47,6 +48,19 @@ func run() -> void:
 			for file in DirAccess.get_files_at(game.path_join(folder)):
 				check(file == "data.gd" or number.search(FileAccess.get_file_as_string(game.path_join(folder).path_join(file))) == null, "%s: %s/%s asks how large the picture is, instead of knowing it" % [kind, folder, file])
 		_wishes(kind, game)
+
+
+## A drawing becomes a hero in the game alone, with no studio beside it.
+func _own_hero(kind: String, game: String) -> void:
+	var out: Array = []
+	if OS.execute("python3", ["-c", "import PIL, numpy"], out, true) != 0:
+		print("NOT CHECKED: %s: the picture tool in the game, there is no python3 with Pillow and numpy here" % kind)
+		return
+	out.clear()
+	# The path stands in the words: Godot sends them through a shell of its own first, which would read a $1 as its own.
+	var code := OS.execute("sh", ["-c", "cd '%s' && python3 tools/pictures/hero.py order --who 'a small beekeeper in yellow wax armour' --out art/hero" % game], out, true)
+	check(code == 0 and "=== PICTURE 1" in out[0] and "next: " in out[0] and FileAccess.file_exists(game.path_join("art/hero/raw/order.json")), "%s: hero.py order answers inside the game%s" % [kind, "" if code == 0 else "\n" + out[0]])
+	OS.execute("rm", ["-r", game.path_join("art/hero")])
 
 
 ## Programs that want a core, for each core there is, or 0 where Godot can not ask (Windows, macOS). Above 1 the clock tells about them, not about us.

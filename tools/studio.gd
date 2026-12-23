@@ -1,7 +1,9 @@
 extends SceneTree
 ## The one command of the studio. It needs only Godot, so the same line works on Windows, macOS and Linux:
 ##   godot --headless -s tools/studio.gd -- list                                    the kinds of game it can start
-##   godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"    makes a small whole game, ready to be played
+##   godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"    makes a small whole game, ready to be played.
+##                                                                                  The folder is new, or a repository with only README, licence and .gitignore
+##   godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game" kits=pic,rig      the same with more kits
 ##   godot --headless -s tools/studio.gd -- check [folder] [words]                  imports, reads all code, runs all tests, compares the kits.
 ##                                                                                  About a minute, on a busy machine more than two
 ##   godot --headless -s tools/studio.gd -- shelf [words]                           free models, moves, shaders, pictures and add-ons; add <item> [folder] puts one into a game
@@ -14,6 +16,7 @@ const KITS: String = "proof/arcade/kit"
 const TEXT: Array[String] = ["gd", "md", "json", "txt", "cfg", "godot", "gdshader", "tscn"]     # their line ends may differ
 const OTHERS: String = "addons/"
 const APPS: Array[String] = [".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json", ".codex/config.toml", ".gemini/settings.json", "opencode.json"]     # switch the Godot tools on
+const OWN: Array[String] = ["README", "README.md", "LICENSE", "LICENSE.md", "LICENSE.txt", ".gitignore"]     # what a new repository of a person may hold already
 const BESIDE: Array[String] = ["import", "uid"]          # Godot writes them again when it likes
 const LIMIT: int = 120 * 1000                            # ms one program may run
 const LONG: String = "about a minute, on a busy machine more than two: give it five, it ends with a line CHECK"
@@ -22,6 +25,7 @@ const RED: String = "(?m)^.*(SCRIPT ERROR|Parse Error|^ERROR|^FAIL:).*(\\n +at: 
 var home: String = ProjectSettings.globalize_path((get_script() as Script).resource_path).get_base_dir().get_base_dir()
 var logs: DirAccess = DirAccess.create_temp("studio")    # gone when the command ends
 var red: int = 0
+var blind: int = 0                                       # tests that could not check all they want, for want of a screen for example: no fault, but it is told
 
 
 func _initialize() -> void:
@@ -29,12 +33,12 @@ func _initialize() -> void:
 	var code := 2
 	match words[0] if not words.is_empty() else "":
 		"list" when words.size() == 1: code = _list()
-		"new" when words.size() in [3, 4]: code = _new(words[1], _full(words[2]), words[3] if words.size() == 4 else "")
+		"new" when words.size() in [3, 4, 5]: code = _new(words)
 		"check": code = _check(words.slice(1))
 		"shelf", "add": code = _shelf(words)
 		"read": code = _read()
 	if code == 2:
-		print("list | new <kind> <empty folder> \"Game name\" | check [folder] [words] | shelf [words] | add <item> [folder]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
+		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] | check [folder] [words] | shelf [words] | add <item> [folder]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
 	quit(code)
 
 
@@ -48,31 +52,43 @@ func _kinds() -> Array:
 	return Array(DirAccess.get_directories_at(home.path_join("starters"))) if DirAccess.dir_exists_absolute(home.path_join("starters")) else []
 
 
-func _new(kind: String, folder: String, title: String) -> int:
+func _new(words: Array) -> int:
 	var began := Time.get_ticks_msec()
+	var more := words.filter(func(w: String) -> bool: return w.begins_with("kits="))
+	words = words.filter(func(w: String) -> bool: return not w in more)
+	if more.size() > 1 or words.size() not in [3, 4]:
+		return 2
+	var kind: String = words[1]
+	var folder := _full(words[2])
+	var title: String = words[3] if words.size() == 4 else ""
 	if not kind in _kinds():
 		return _no("there is no kind '%s'. There is: %s" % [kind, ", ".join(_kinds())] if not _kinds().is_empty() else "`new` works only in the studio, not in a game")
 	var there := DirAccess.open(folder)
 	if there != null:
 		there.include_hidden = true
-		if not (Array(there.get_directories()) + Array(there.get_files())).all(func(f: String) -> bool: return f == ".git"):
-			return _no("%s is not empty. Name a new folder" % folder)
+		var full := Array(there.get_directories()).filter(func(f: String) -> bool: return f != ".git") + Array(there.get_files()).filter(func(f: String) -> bool: return not f in OWN and f != ".git")
+		if not full.is_empty():
+			return _no("%s is not empty, it has %s. Name a new folder" % [folder, ", ".join(full.slice(0, 3))])
 	var from := home.path_join("starters").path_join(kind)
 	var starter := _json(from.path_join("starter.json"))
-	var kits := _with_needs(starter.get("kits", []))
+	var wanted: Array = Array("".join(more).trim_prefix("kits=").split(",", false)).map(func(kit: String) -> String: return kit.strip_edges())
+	var kits := _with_needs(starter.get("kits", []) + wanted)
 	for kit in kits:
 		if not DirAccess.dir_exists_absolute(home.path_join(KITS).path_join(kit)):
-			return _no("the kit '%s' is missing in %s" % [kit, KITS])
+			return _no("there is no kit '%s'. There is: %s" % [kit, ", ".join(DirAccess.get_directories_at(home.path_join(KITS)))])
 	title = title.strip_edges().replace("\n", " ") if title.strip_edges() != "" else folder.get_file().capitalize()
 	var id := RegEx.create_from_string("[^a-z0-9]").sub(title.to_lower(), "", true)
 	var blanks := {"{{title}}": title, "{{name}}": title.c_escape(), "{{id}}": id if id != "" else "game", "{{studio}}": _way(folder, home)}
 	for file in _files(from):
-		if file != "starter.json":
+		if file == ".gitignore" and FileAccess.file_exists(folder.path_join(file)):
+			_join(folder.path_join(file), from.path_join(file))
+		elif file != "starter.json" and not (file in OWN and FileAccess.file_exists(folder.path_join(file))):
 			_copy(from.path_join(file), folder.path_join(file), blanks)
 	_copy(home.path_join("tools/studio.gd"), folder.path_join("tools/studio.gd"))
-	for file in _files(home.path_join("tools/godot")):          # the Godot tools for any AI app; their own tests stay here
-		if not file.begins_with("tests/"):
-			_copy(home.path_join("tools/godot").path_join(file), folder.path_join("tools/godot").path_join(file))
+	for tool: String in ["tools/godot", "tools/pictures"]:      # the Godot tools for any AI app and those that make a hero of a drawing; their own tests stay here
+		for file in _files(home.path_join(tool)):
+			if not file.begins_with("tests/") and not "__pycache__/" in file:
+				_copy(home.path_join(tool).path_join(file), folder.path_join(tool).path_join(file))
 	for file in APPS:
 		if FileAccess.file_exists(home.path_join(file)) and not FileAccess.file_exists(folder.path_join(file)):
 			_copy(home.path_join(file), folder.path_join(file))
@@ -139,7 +155,7 @@ func _check(words: Array) -> int:
 	elif tests.size() > 20:
 		print("      %d tests now, %s" % [tests.size(), LONG])
 	_run(tests)
-	print("CHECK: %s (%d tests, %.0f s)" % ["PASS" if red == 0 else "FAIL, %d red" % red, tests.size(), (Time.get_ticks_msec() - began) / 1000.0])
+	print("CHECK: %s (%d tests, %s%.0f s)" % ["PASS" if red == 0 else "FAIL, %d red" % red, tests.size(), "%d of them could not check all, " % blind if blind > 0 else "", (Time.get_ticks_msec() - began) / 1000.0])
 	return mini(red, 1)
 
 
@@ -242,6 +258,10 @@ func _judge(job: Dictionary) -> void:
 	_say(bad.is_empty(), job.name + (" (%d checks)" % checks if checks > 0 else ""))
 	for line: String in bad.slice(0, 12):
 		print(line)
+	var open := RegEx.create_from_string("(?m)^NOT CHECKED.*").search_all(log)
+	for line in open:
+		print("      " + line.get_string().strip_edges())
+	blind += int(not open.is_empty())
 
 
 func _say(ok: bool, what: String) -> void:
@@ -297,6 +317,15 @@ func _copy(from: String, to: String, blanks: Dictionary = {}) -> void:
 	for blank: String in blanks:
 		text = text.replace(blank, blanks[blank])
 	_store(to, text)
+
+
+## Adds the lines of the second file that the first lacks, so a person's own .gitignore stays.
+func _join(path: String, other: String) -> void:
+	var lines := FileAccess.get_file_as_string(path).replace("\r\n", "\n").strip_edges(false).split("\n")
+	for line in FileAccess.get_file_as_string(other).strip_edges(false).split("\n"):
+		if not line in lines:
+			lines.append(line)
+	_store(path, "\n".join(lines) + "\n")
 
 
 func _store(path: String, text: String) -> void:

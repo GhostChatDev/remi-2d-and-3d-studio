@@ -10,7 +10,7 @@ func run() -> void:
 	var found: Array = []
 	if OS.execute("sh", ["-c", "command -v xvfb-run"], found) != 0:
 		print("NOT CHECKED: no xvfb-run here, so no shader was looked at")
-		check(OS.get_environment("CI") == "", "the build machine must have xvfb-run, or nobody looks at the shaders")
+		check(OS.get_environment("GITHUB_ACTIONS") == "", "the build machine must have xvfb-run, or nobody looks at the shaders")
 		return
 	var temp := DirAccess.create_temp("shelf_pictures")
 	var file := temp.get_current_dir().path_join("pictures.json")

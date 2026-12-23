@@ -627,7 +627,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 42 - | lines 102-105 | 56 tokens | Not proven
 42 - | lines 106-115 | 139 tokens | Ready prompt (step 0, any arcade recipe)
 
-43 = 43-HERO-FROM-PICTURES.md | whole file 3415 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
+43 = 43-HERO-FROM-PICTURES.md | whole file 3424 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
 43 §1 | lines 9-21 | 196 tokens | 1. Which way
 43 §2 | lines 22-37 | 561 tokens | 2. Way A, step by step
 43 §3 | lines 38-49 | 334 tokens | 3. Way B: a picture that is already there

@@ -2,8 +2,10 @@
 // usage (from the repository root): node design/source/check-links.js
 // Finds ![...](design/...) and src="design/..." / href="design/..." in every .md file,
 // reports links to files that don't exist, and PNGs in design/ that no page links to.
+// A copy made as one file (copy-of.txt names its commit) has no PNGs in design/: links to them are then NOT CHECKED, all others are.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
+const small = require('./copy.js').commit !== '';
 
 function walk(dir, ext, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -18,7 +20,7 @@ function walk(dir, ext, out = []) {
 const pattern = /!\[[^\]]*\]\((design\/[^)\s]+)\)|(?:src|href)="(design\/[^"]+)"/g;
 const linked = new Set();
 const broken = [];
-let count = 0;
+let count = 0, unseen = 0;
 for (const md of walk(ROOT, '.md')) {
   const rel = path.relative(ROOT, md);
   if (rel.startsWith('_drafts')) continue;
@@ -27,7 +29,9 @@ for (const md of walk(ROOT, '.md')) {
       const target = m[1] || m[2];
       count++;
       linked.add(target);
-      if (!fs.existsSync(path.join(ROOT, target))) broken.push(`${rel}:${i + 1} -> ${target}`);
+      if (fs.existsSync(path.join(ROOT, target))) continue;
+      if (small && target.endsWith('.png')) unseen++;
+      else broken.push(`${rel}:${i + 1} -> ${target}`);
     }
   });
 }
@@ -49,7 +53,8 @@ const unlinked = walk(path.join(ROOT, 'design'), '.png')
   .map((p) => path.relative(ROOT, p).split(path.sep).join('/'))
   .filter((p) => !linked.has(p));
 
-console.log(`Picture links checked: ${count}, broken: ${broken.length}`);
+if (unseen) console.log(`NOT CHECKED: ${unseen} picture links, this copy of the studio came without the pictures of design/`);
+console.log(`Picture links checked: ${count - unseen}, broken: ${broken.length}`);
 for (const b of broken) console.log('BROKEN: ' + b);
 console.log(`PNGs in design/ that no page links to: ${unlinked.length}`);
 for (const u of unlinked) console.log('UNLINKED: ' + u);

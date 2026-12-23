@@ -34,13 +34,17 @@ test('kinds and a wrong kind', only, () => {
 test('new makes a game that has the tools itself, for every app', only, () => {
   const got = ask(['new', 'mini', `../game-${process.pid}`, "Moss & Iron's"]);
   assert.equal(got.code, 0, got.text);
-  assert.match(got.text, /^made .*mini with the kits top, low\n[\s\S]*CHECK: PASS/);
+  assert.match(got.text, /^made .*mini with the kits top, low\nok +import\nok +read all code[\s\S]*can be played, after/);
+  assert.match(ask(['check'], game).text, /test_mini[\s\S]*CHECK: PASS/, 'and its tests are green');
   assert.match(read(game, 'project.godot'), /config\/name="Moss & Iron\\?'s"/);
   for (const app of APPS) assert.equal(read(game, app), read(STUDIO, app), app);
   assert.ok(existsSync(join(game, 'tools', 'godot', '.gdignore')) && !existsSync(join(game, 'tools', 'godot', 'tests')));
   const own = cli(['project', 'info'], { cwd: game, tools: join(game, 'tools', 'godot') });
   assert.match(own.text, /^Moss & Iron's[\s\S]*kits: low 2\.1\.0, top 1\.0\.0/, 'its own copy works');
   assert.match(cli(['studio', 'kinds'], { cwd: game, tools: join(game, 'tools', 'godot') }).text, /^mini:/, 'and finds the studio through its AGENTS.md');
+  put(join(home, '..', `more-${process.pid}`, 'README.md'), '# Mine\n');
+  const more = ask(['new', 'mini', `../more-${process.pid}`, 'title=More', 'kits=side']);
+  assert.match(more.text, /^made .*mini with the kits top, side, low\n[\s\S]*can be played/, 'more kits than the kind has, in a repository with a README');
   const again = ask(['new', 'mini', `../game-${process.pid}`]);
   assert.deepEqual([again.code, /not empty/.test(again.text)], [1, true]);
 });

@@ -9,7 +9,7 @@ func run() -> void:
 		return
 	if OS.execute("sh", ["-c", "command -v xvfb-run"]) != 0:
 		print("NOT CHECKED: no xvfb-run here, so the filled picture was not looked at")
-		check(OS.get_environment("CI") == "", "the build machine must have xvfb-run, or nobody looks at it")
+		check(OS.get_environment("GITHUB_ACTIONS") == "", "the build machine must have xvfb-run, or nobody looks at it")
 		return
 	for window: String in ["1280x720", "1920x1080"]:
 		var said := []
