@@ -27,18 +27,19 @@ Needs node and Godot 4.7: `node tools/setup.mjs godot` fetches it, checked, and 
 | `page/ghost.js`, `builder.js` | the four builders of Ghost Code (Gamer, Slash, Architect, Duo): who fits, the order, and the messages with Ghost Chat's page `/remi` (its side: `lib/remi/bridge.ts` there) |
 | `page/tokens.css` | colours and shapes, with the names of Ghost Chat and PipReader |
 | `../../tools/remi.gd` | makes the whole Godot project out of a `remi.json` |
+| `godot/project.gd` | "As a Godot project" in Keep: the same, but inside the running page. The game writes the choices into a plain project with that very `tools/remi.gd` and packs its own pictures; `page/share.js` lays the kits and tools beside it, still packed (`join` in `zip.js`). About 19 MB in 8 seconds, and no file is different from the one a computer makes. It hands the source code of game and kits to everybody who uses the page: `project` in `remi.build.json` switches it off |
 
 A hero from outside comes in through `wear(sheet)` in `bridge.gd`, colours of a place through `paint(ramps, high)`, a tune through `tune(path)`.
 
 ## remi.json
 One small text with a version number. `Keep` saves and opens it. The whole Godot project of it, with its tests:
-`godot --headless -s tools/studio.gd -- new side-action ../my-game "Moss Bell" from=remi.json`
+`godot --headless -s tools/studio.gd -- new side-action ../my-game "Moss Bell" from=remi.json`, or one tap in Keep.
 
 ## Tests
 ```
 node --test web/remi/tests/*.test.js                             everything that needs no game: choices, words, exact wishes, moves, sounds, links, zip, builders; five seconds
-node web/remi/tests/godot.js --work <the folder of the build>    the real game takes every change, and wins 60 drawn rooms on the ways that the page found; own moves are painted and worn (--only moves or noises: this part alone)
-node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk; one part alone: desk, phone, moves, odd (hands that do what one does not expect), friend (a link is made, opened, won and made one's own) or inside (in a stand-in for Ghost Chat)
+node web/remi/tests/godot.js --work <the folder of the build>    the real game takes every change, and wins 60 drawn rooms on the ways that the page found; own moves are painted and worn; the project out of the page is file by file the one of tools/studio.gd (--only moves, noises, starts or project: this part alone)
+node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk; one part alone: desk, phone, moves, odd (hands that do what one does not expect), friend (a link is made, opened, won and made one's own), project (the whole Godot project comes down, and Godot runs its tests) or inside (in a stand-in for Ghost Chat)
 proof/run-tests.sh test_from_remi                                two texts of `Keep` become whole games, one with kits= too, and their own tests are green; two minutes
 ```
 After a change of `choices.json`, `page/choices.js` or `page/way.js`: `node web/remi/tests/make_same.js`. LOOK at the pictures too.

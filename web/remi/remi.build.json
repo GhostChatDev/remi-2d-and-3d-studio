@@ -1,5 +1,6 @@
 {
-	"about": "Settings of tools/build.js. template: a web template of Godot of our own (a .zip, without threads); empty: the official one of the installed Godot.",
+	"about": "Settings of tools/build.js. template: a web template of Godot of our own (a .zip, without threads); empty: the official one of the installed Godot. project: Keep has \"As a Godot project\", which gives everybody who uses the page the source code of the game and its kits; false: it has not.",
 	"template": "../../tools/web/web_2d.zip",
-	"title": "Remi Studio"
+	"title": "Remi Studio",
+	"project": true
 }

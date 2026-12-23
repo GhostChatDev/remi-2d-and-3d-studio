@@ -14,6 +14,7 @@ const GAME = path.join(WORK, 'game'), WEBOUT = path.join(WORK, 'export'), GODOT 
 const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
 const copy = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
+const TITLE = 'Q7 Title';                                                       // of the plain project; the same word in godot/project.gd
 const settings = JSON.parse(read(path.join(WEB, 'remi.build.json')));
 const choices = JSON.parse(read(path.join(WEB, 'choices.json')));
 
@@ -54,7 +55,7 @@ function makeGame() {
   write(path.join(WORK, 'first.json'), JSON.stringify({ remi: 1, name: choices.name.first, ...choices.first, room: choices.room.starter }));
   console.log('the game'); godot(['-s', 'tools/studio.gd', '--', 'new', 'side-action', GAME, choices.name.first, 'from=' + path.join(WORK, 'first.json')], STUDIO);
   const own = path.join(GAME, 'remi');
-  for (const file of ['choices.gd', 'bridge.gd', 'moves.gd', 'way_bot.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));
+  for (const file of ['choices.gd', 'bridge.gd', 'moves.gd', 'project.gd', 'way_bot.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));
   copy(path.join(WEB, 'choices.json'), path.join(own, 'choices.json'));
   copy(path.join(GAME, 'tests/bot.gd'), path.join(own, 'bot.gd'));
   for (const gone of ['tests', 'art/hero.png', 'art/hero.png.import', 'art/hero.json', 'game/tune.res', 'game/tune.txt', 'remi.json', 'tools/look_stage.gd', 'tools/film.gd']) fs.rmSync(path.join(GAME, gone), { recursive: true, force: true });
@@ -99,6 +100,19 @@ function exportGame() {
   godot(['--path', GAME, '--export-release', 'Web', path.join(WEBOUT, 'index.html')], GAME);
 }
 
+/** The plain project in parts, for "As a Godot project" (page/share.js, godot/project.gd): the game itself, each kit, the tools. */
+async function projects() {
+  const plain = path.join(WORK, 'plain'), into = path.join(WORK, 'project'), Zip = require(path.join(WEB, 'page/zip.js')), when = new Date(Date.UTC(2026, 0, 1, 12));
+  fs.rmSync(plain, { recursive: true, force: true }); fs.rmSync(into, { recursive: true, force: true }); fs.mkdirSync(into, { recursive: true });
+  console.log('the project'); godot(['-s', 'tools/studio.gd', '--', 'new', 'side-action', plain, TITLE], STUDIO);
+  const agents = path.join(plain, 'AGENTS.md'), away = path.relative(plain, STUDIO).split(path.sep).join('/'); edit(agents, [[`\`${away}\``, '`../remi-2d-and-3d-studio`']]);
+  const parts = { game: [] }, all = (dir) => fs.readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => !f.startsWith('.godot/') && fs.statSync(path.join(dir, f)).isFile()).sort();
+  for (const f of all(plain)) { const m = /^(kit\/(\w+)|tools)\//.exec(f), part = m ? (m[2] ? 'kit-' + m[2] : 'tools') : 'game'; (parts[part] = parts[part] || []).push({ name: f, bytes: fs.readFileSync(path.join(plain, f)) }); }
+  const lent = ['tools/remi.gd', 'web/remi/choices.json', 'starters/side-action/game/data.gd', ...all(path.join(WEB, 'godot')).filter((f) => /^(heroes|tunes|drawn)\/|^(choices|coins|juice|sounds|way_bot)\.gd$/.test(f)).map((f) => 'web/remi/godot/' + f)];
+  for (const f of lent) parts.game.push({ name: 'studio/' + f, bytes: fs.readFileSync(path.join(STUDIO, f)) });
+  for (const [part, files] of Object.entries(parts)) fs.writeFileSync(path.join(into, part + '.zip'), await Zip.zip(files, when));
+}
+
 /** Engine and game packed, the page around them. All names are flat enough for any host; no hidden files, no source maps. */
 function layPage() {
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -120,14 +134,16 @@ function layPage() {
     write(path.join(OUT, 'game', name + '.bin'), zlib.gzipSync(bytes, { level: 9 }));
   }
   for (const file of ['index.js', 'index.audio.worklet.js', 'index.audio.position.worklet.js']) copy(path.join(WEBOUT, file), path.join(OUT, 'game', file.replace('index.', 'godot.')));
+  if (settings.project) sizes.project = fs.readdirSync(path.join(WORK, 'project')).map((f) => f.replace('.zip', '')).sort((a, b) => (b === 'game') - (a === 'game') || (a < b ? -1 : 1));      // the game first: the maker reads that one
+  for (const part of sizes.project || []) copy(path.join(WORK, 'project', part + '.zip'), path.join(OUT, 'project', part + '.zip'));
   write(path.join(OUT, 'game/sizes.js'), `(function (root) { (root.Remi = root.Remi || {}).sizes = ${JSON.stringify(sizes)}; })(globalThis);\n`);
   const all = fs.readdirSync(OUT, { recursive: true }).filter((f) => fs.statSync(path.join(OUT, f)).isFile());
   const sum = all.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0);
   console.log(`the page: ${all.length} files, ${(sum / 1e6).toFixed(1)} MB; engine ${(sizes.engine[1] / 1e6).toFixed(1)}, game ${(sizes.game[1] / 1e6).toFixed(1)}\n${OUT}`);
 }
 
-if (require.main === module) {
-  if (!process.argv.includes('--page')) { makeGame(); exportGame(); }
+if (require.main === module) (async () => {
+  if (!process.argv.includes('--page')) { makeGame(); exportGame(); if (settings.project) await projects(); }
   layPage();
-}
+})().catch((e) => { console.error(e); process.exit(1); });
 module.exports = { numbered };

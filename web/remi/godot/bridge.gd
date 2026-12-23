@@ -8,6 +8,7 @@ extends GameMain
 ##   {"do": "hear", "sound": "jump"}          plays one sound by itself and tells the page its line: {"e": "noise", "wave": [...]}
 ##   {"do": "touch", "on": true}              thumbs play: no keys on the title, and instead of a key over his head the page is told which button: {"e": "want", "acts": ["act_jump"]}
 ##   {"do": "tap"} a finger on the picture: begins, or goes on     {"do": "again"} from the start of the room
+##   {"do": "project", "zip": "/remi/project.zip", "choices": {}}      the whole Godot project (project.gd): {"e": "project", "files": {path: base64}}, only what is not as in the zip
 ##   {"do": "play"} {"do": "title"} {"do": "press", "act": "jump", "down": true} {"do": "way", "way": [...]} {"do": "calm", "on": true}
 ## On a page: window.RemiPage = {start: "<remi.json>", studio: true, heard: function (line) {}}; the game puts its ear there as RemiPage.tell.
 ## Pictures and tunes from outside have one door each: wear(sheet), paint(ramps, high), tune(path).
@@ -39,6 +40,7 @@ var thumbs: bool = false                         # played by touch
 var _words: Dictionary                           # those of the starter
 var _want: Array = []                            # the buttons that the page lights up
 var _since: int = 0                              # steps since the last change of mode
+var _zip: String = ""                            # somebody waits for the whole project
 
 
 func _ready() -> void:
@@ -106,6 +108,9 @@ func hear(line: String) -> void:
 			Input.action_release.call_deferred("game_pause")
 		"way": show_way(limits.way(w.get("way")))
 		"hear": _hear(str(w.get("sound")))
+		"project":
+			choose(limits.clean(w.get("choices")))
+			_zip = str(w.get("zip"))
 		"clip": _moves.tell(str(w.get("clip")))
 		"pose": _moves.pose(w)
 
@@ -195,19 +200,33 @@ func _numbers() -> void:
 	get_window().title = mine.name + (" · Remi Studio" if studio else "")
 
 
-func _look() -> void:
-	var hero: Dictionary = limits.all.heroes[mine.hero.look]
-	GameData.FEEL = {"blade": hero.blade, "ghost": hero.ghost, "signature": GameData.FEEL.signature}
-	if not _sheets.has(mine.hero.look):
-		_sheets[mine.hero.look] = _open(mine.hero.look)
-	var s: Dictionary = _sheets[mine.hero.look]
+func _project() -> void:
+	var p := RemiProject.new()
+	p.make(_zip, mine, _moves.pictures, _tones(_sheets[mine.hero.look]))
+	_zip = ""
+	var files := {}
+	for file: String in p.files:
+		files[file] = Marshalls.raw_to_base64(p.files[file])
+	_say({"e": "project", "files": files, "problems": p.problems, "notes": p.notes})
+
+
+func _tones(s: Dictionary) -> PackedColorArray:
 	var ramps: Dictionary = limits.hero_ramps(mine.hero, s.own)
 	var tones := PackedColorArray()
 	for name: String in s.own:
 		for c: String in ramps[name]:
 			tones.append(Color(c))
 	tones.resize(40)
-	(s.paint as ShaderMaterial).set_shader_parameter("tones", tones)
+	return tones
+
+
+func _look() -> void:
+	var hero: Dictionary = limits.all.heroes[mine.hero.look]
+	GameData.FEEL = {"blade": hero.blade, "ghost": hero.ghost, "signature": GameData.FEEL.signature}
+	if not _sheets.has(mine.hero.look):
+		_sheets[mine.hero.look] = _open(mine.hero.look)
+	var s: Dictionary = _sheets[mine.hero.look]
+	(s.paint as ShaderMaterial).set_shader_parameter("tones", _tones(s))
 	(s.view as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
 	wear(s.sheet)
 	_moves.wear(mine.hero.look, s, mine.moves)
@@ -423,11 +442,13 @@ func _physics_process(delta: float) -> void:
 		_tune_noises()
 	var stands: bool = mode == Mode.PLAY and room.hero.state().clip in ["idle", "cheer"] and not ActInput.ACTIONS.keys().any(func(act: String) -> bool: return Input.is_action_pressed(act))
 	_still = _still + 1 if drawing or stands else 0
-	_moves.slow = mode == Mode.PLAY and _still < STILL
+	_moves.slow = mode == Mode.PLAY and _still < STILL and _zip == ""
 	if not drawing:
 		super(delta)
 	_signs()
 	_since += 1
+	if _zip != "" and _moves.left() == 0:              # his own moves have to be painted first
+		_project()
 	var now := {"mode": Mode.find_key(mode).to_lower() if not drawing else "draw", "coins": room.coins.has()}
 	if Engine.get_physics_frames() % EVERY == 0:
 		var c := room.camera.corner

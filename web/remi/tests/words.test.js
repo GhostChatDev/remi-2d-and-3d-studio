@@ -61,3 +61,10 @@ test('share, a link, a game site: he opens Keep and says what it is for', () => 
   for (const t of ['how do I put it on itch.io', 'upload to itch', 'publish my game', 'put it on the internet', 'make a zip']) { const a = wish(t, now); assert.ok(a.tool === 'keep' && /itch\.io/.test(a.says) && !a.order, t + ': ' + a.says); }
   assert.match(wish('make him look like Link', now).says, /looks of my own/); assert.match(wish('I want to play with my friend', now).says, /one player/); assert.strictEqual(wish('shake more', now).act, undefined);
 });
+
+test('Godot, the code, the project: he opens Keep and offers the whole of it; for other engines he promises nothing', () => {
+  const told = (t) => { const a = wish(t, now); assert.ok(a.tool === 'keep' && a.offers && a.offers[0].act === 'project' && /Godot/.test(a.says) && !a.order, t + ': ' + a.says); return a.says; };
+  for (const t of ['export to godot', 'godot project', 'open it in Godot', 'give me the source code', 'can i get the code', 'where is the code?', 'download the whole project', 'i want to code it myself', 'can i program it myself', 'how do i code this', 'edit the code', 'is this made in godot', 'what engine is this', 'ik wil de broncode', 'gib mir den Quellcode', 'dame el código fuente', 'le code source']) assert.match(told(t), /code, pictures/, t);
+  for (const t of ['export for unity', 'can i open it in unreal', 'make it a unity game']) assert.match(told(t), /other engines/, t);
+  for (const t of ['save my project', 'save the game', 'cheat code', 'let ghost code build it', 'make the light brighter']) { const a = wish(t, now); assert.ok(!(a.offers || []).some((o) => o.act === 'project'), t); }
+});

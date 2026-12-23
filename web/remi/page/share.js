@@ -79,5 +79,21 @@
     });
   }
 
-  Remi.share = { slug: slug, text: text, down: down, copy: copy, order: order, zip: zip };
+  /** The whole Godot project, as tools/studio.gd makes it on a computer. The game itself writes the choices in (godot/project.gd); here the parts are laid together. */
+  function project(now, onStep) {
+    if (!Remi.game.running()) return Promise.reject(Object.assign(new Error('The game is still loading. Try it again in a moment.'), { plain: true }));
+    var get = function (part) { return fetch('project/' + part + '.zip').then(function (r) { if (!r.ok) throw new Error(part + ' did not come'); return r.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); }); };
+    onStep('I fetch the tools that it runs on.');
+    return Promise.all(Remi.sizes.project.map(get)).then(function (parts) {
+      onStep('I write everything you chose into it.');
+      Remi.game.file('/remi/project.zip', parts[0]);
+      return Remi.game.ask({ do: 'project', zip: '/remi/project.zip', choices: now }, 'project').then(function (made) {
+        if (made.problems.length) throw new Error(made.problems.join(' | '));
+        Object.keys(made.files).forEach(function (f) { made.files[f] = Remi.zip.bytes(made.files[f]); });
+        return Remi.zip.join(parts, made.files, slug(now.name) + '/', /^studio\//);
+      });
+    });
+  }
+
+  Remi.share = { project: project, slug: slug, text: text, down: down, copy: copy, order: order, zip: zip };
 })(globalThis);

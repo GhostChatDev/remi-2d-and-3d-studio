@@ -51,6 +51,15 @@
     });
   }
 
+  /** Asks the game for something and waits for the word that answers. */
+  var waits = {}, engine = null;
+  function ask(what, word) {
+    return new Promise(function (fine, bad) {
+      var late = setTimeout(function () { delete waits[word]; bad(new Error('no answer: ' + word)); }, 120000);
+      waits[word] = function (w) { clearTimeout(late); delete waits[word]; fine(w); }; Remi.game.send(what);
+    });
+  }
+
   function open(o) {
     var no = missing(), sum = Remi.sizes.engine[1] + Remi.sizes.game[1], came = 0;
     if (no) return Promise.reject(Object.assign(new Error(no), { plain: true }));
@@ -74,9 +83,10 @@
           var word; try { word = JSON.parse(line); } catch (e) { return; }
           if (word.e === 'ready') { clearTimeout(late); opened = true; letGo(o.canvas); Remi.game.send({ do: 'touch', on: thumbs }); fine(word); }
           if (word.e === 'want') document.querySelectorAll('.thumb').forEach(function (b) { b.classList.toggle('want', word.acts.indexOf('act_' + b.dataset.act) >= 0); });
+          if (waits[word.e]) waits[word.e](word);
           o.onEvent(word);
         } };
-        var engine = new root.Engine({ args: [], canvas: o.canvas, canvasResizePolicy: 0, executable: 'game/godot', experimentalVK: false, fileSizes: { 'game/godot.pck': Remi.sizes.game[0], 'game/godot.wasm': Remi.sizes.engine[0] },
+        engine = new root.Engine({ args: [], canvas: o.canvas, canvasResizePolicy: 0, executable: 'game/godot', experimentalVK: false, fileSizes: { 'game/godot.pck': Remi.sizes.game[0], 'game/godot.wasm': Remi.sizes.engine[0] },
           focusCanvas: false, gdextensionLibs: [], serviceWorker: '', ensureCrossOriginIsolationHeaders: false,
           onPrintError: function () { console.warn.apply(console, arguments); }, onExit: function () { opened = false; } });
         engine.startGame({ onProgress: function () {} }).catch(function (e) { clearTimeout(late); bad(e instanceof Error ? e : new Error(String(e))); });
@@ -138,7 +148,8 @@
   }
 
   Remi.game = {
-    open: open, fit: fit, pad: pad, get: get,
+    open: open, fit: fit, pad: pad, get: get, ask: ask,
+    file: function (path, all) { engine.copyToFS(path, all); },              // a file for the game to read
     send: function (what) { if (opened && root.RemiPage && root.RemiPage.tell) root.RemiPage.tell(JSON.stringify(what)); },
     running: function () { return opened; }
   };

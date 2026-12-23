@@ -72,6 +72,7 @@ func _whole(folder: String, text: Dictionary, more: Array, called: String) -> vo
 	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_at(folder + "/remi.json")))
 	check(kept.room == text.room and kept.feel.blow == text.feel.blow and kept.hero.look == text.hero.look, "%s: remi.json stays in the game as it was" % folder)
 	check(FileAccess.get_file_as_string(_at(folder + "/AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % folder)
+	check("keep it" in FileAccess.get_file_as_string(_at(folder + "/AGENTS.md")) and FileAccess.get_file_as_string(_at(folder + "/README.md")).begins_with("# " + called), "%s: a helper reads what to keep, a person how to open it" % folder)
 	code = _command(_at(folder), ["check", "tests/test_rules", "tests/test_play"])
 	check(code == 0 and "CHECK: PASS (2 tests" in said, "%s: a bot reaches the light, and its rules hold with these numbers%s" % [folder, "" if code == 0 else "\n" + said])
 

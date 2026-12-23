@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|inside]        needs playwright with chromium */
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|inside]
+   Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
 const [PAGE, SHOTS, ONLY] = process.argv.slice(2).map((a, i) => (i < 2 ? path.resolve(a) : a));
@@ -163,6 +164,23 @@ async function outOfTheZip(browser, zipFile, n) {
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | '));
 }
 
+/** The whole Godot project, made in the browser out of a game with something of everything. On the desk Godot itself then opens it and runs all its tests. */
+async function godotProject(browser, name, how, url) {
+  console.log('\n--- as a Godot project, ' + name); const errors = [], page = await open(browser, how, errors, url), dir = path.join(SHOTS, 'project-' + name); await ready(page); await wait(600);
+  await page.evaluate(() => { const run = JSON.parse(JSON.stringify(Remi.all.moves.run.keys)); run[0].pose.lean += 14; Remi.app.set({ name: "Zoe's Harbour", hero: { look: 'nettle', main: 'sky' }, world: { mood: 'ember', time: 'night' }, moves: { run }, noises: { hit: { kind: 'bell', high: 70, long: 40, slide: 50, rough: 10 } }, sound: { tune: 'clock' } }); });
+  await page.evaluate(() => Remi.app.wish('can I open it in Godot?')); await wait(500); check(await page.evaluate(() => Remi.tools.which()) === 'keep' && await page.locator('#projectIt').isVisible(), 'asked about Godot he opens Keep'); await page.screenshot({ path: path.join(SHOTS, `project-${name}.png`) });
+  const from = Date.now(), [got] = await Promise.all([page.waitForEvent('download', { timeout: 240000 }), page.locator('#bubbleActs').getByRole('button', { name: 'As a Godot project' }).click()]), file = path.join(SHOTS, `project-${name}.zip`); await got.saveAs(file); const took = (Date.now() - from) / 1000;
+  await wait(300); await page.screenshot({ path: path.join(SHOTS, `project-${name}-done.png`) }); check(got.suggestedFilename() === 'zoe-s-harbour-godot.zip' && took < 60, `one tap, and it comes down: ${(fs.statSync(file).size / 1e6).toFixed(1)} MB in ${took.toFixed(1)} s`);
+  const before = await page.evaluate(() => Remi.app.game().x); await page.locator('#canvas').focus(); await page.keyboard.down('ArrowRight'); await wait(700); await page.keyboard.up('ArrowRight'); check(await page.evaluate(() => Remi.app.game().x) > before + 20 && await page.locator('#projectIt').isEnabled(), 'the game goes on, and it can be made again');
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); const mine = await now(page); await page.context().close();
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir); check(spawnSync('python3', ['-I', '-m', 'zipfile', '-e', file, dir]).status === 0, 'another program opens it'); const top = path.join(dir, 'zoe-s-harbour'), has = (f) => fs.existsSync(path.join(top, f));
+  check(fs.readdirSync(dir).length === 1 && ['project.godot', 'README.md', 'AGENTS.md', 'game/hero.gd', 'art/hero.png', 'kit/action/act_hero.gd', 'tools/studio.gd', 'tests/way.json'].every(has) && !has('studio'), 'one folder with all of it, and nothing that was only lent'); const inside = JSON.parse(fs.readFileSync(path.join(top, 'remi.json'))), sorted = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x)); check(sorted(inside) === sorted(mine) && Object.keys(inside)[1] === 'name', 'with the very game in it');
+  if (name !== 'desk') return;
+  const godot = process.env.GODOT || 'godot', run = spawnSync(godot, ['--headless', '-s', 'tools/studio.gd', '--', 'check'], { cwd: top, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 600000 });
+  if (run.error) { console.log('NOT CHECKED: Godot is not here, so nobody opened the project'); return; }
+  fs.writeFileSync(path.join(SHOTS, 'project-check.txt'), (run.stdout || '') + (run.stderr || '')); check(run.status === 0 && /^CHECK: PASS/m.test(run.stdout), 'Godot opens it, and all its tests are green: ' + (run.stdout.match(/^CHECK.*$/m) || ['no CHECK line'])[0].slice(0, 160));
+}
+
 async function inGhostChat(browser, url) {
   console.log('\n--- inside Ghost Chat'); const errors = [], page = await open(browser, { viewport: { width: 1280, height: 860 } }, errors, url + 'ghost-chat'), remi = page.frames()[1];
   await remi.waitForFunction(() => window.Remi && Remi.app && Remi.game.running() && !document.body.classList.contains('loading'), null, { timeout: 120000 });
@@ -278,6 +296,8 @@ async function oddPhone(browser, url) {
     if (!ONLY || /^moves(-phone)?$/.test(ONLY)) await puppet(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || /^friend(-desk)?$/.test(ONLY)) await friend(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^friend(-phone)?$/.test(ONLY)) await friend(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (!ONLY || /^project(-desk)?$/.test(ONLY)) await godotProject(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
+    if (!ONLY || /^project(-phone)?$/.test(ONLY)) await godotProject(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'odd') { await oddDesk(browser, url); await oddPhone(browser, url); }
     if (made) { await outOfTheZip(browser, made.zipFile, made.n); await badDay(browser, url); }
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);

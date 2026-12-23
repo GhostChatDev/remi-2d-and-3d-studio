@@ -141,7 +141,7 @@
   function asks(list) { if (list) { wishes = Remi.builder.lines(list.join('\n')); Remi.tools.update(); clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400); } return wishes; }
   var ACT = {
     undo: function () { step(past, next, 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
-    way: function () { showWay(); }, 'new': fresh, send: sendIt, great: function () { great(); }, keep: function () { open('keep'); }, moves: function () { open('moves'); }, dance: function () { Remi.animate.pick('cheer'); open('moves'); },
+    way: function () { showWay(); }, 'new': fresh, send: sendIt, project: function () { open('keep'); by('projectIt').click(); }, great: function () { great(); }, keep: function () { open('keep'); }, moves: function () { open('moves'); }, dance: function () { Remi.animate.pick('cheer'); open('moves'); },
     open: function (a) { open(a.tool); }, begin: function (a) { beginning(a.start); }, surprise: function () { var a = Remi.words.surprise(now); set(a.changes); say(a.says, { pose: a.pose, acts: offered(a), must: true }); },
     noise: function (a) { Remi.tools.sounds(a.sound); open('sound'); Remi.game.send({ do: 'hear', sound: a.sound }); }
   };
@@ -204,18 +204,25 @@
     showText = function (t) { box.value = t; box.focus(); box.select(); };
     pick.addEventListener('change', function () { var f = pick.files[0]; if (!f) return; if (f.size > 200000) { say('That file is far too big for one of my games.', { pose: 'oops' }); return; } f.text().then(openText); pick.value = ''; });
     packed();
-    var zip = button('quiet wide', 'page', 'My game as a page', function () {
-      zip.disabled = true; say('Let me pack that for a moment.', { pose: 'think' });
-      settled().then(function () { return Remi.share.zip(now, function (w) { say(w, { pose: 'think' }); }); }).then(function (bytes) { zip.disabled = false; Remi.lastZip = bytes; Remi.share.down(Remi.share.slug(now.name) + '.zip', new Blob([bytes], { type: 'application/zip' })); say('Your game is packed: ' + Math.round(bytes.length / 1e6) + ' MB. Unpack it and open index.html. For a game site leave it packed.', { pose: 'cheer' }); })
-        .catch(function (e) { console.warn(e); zip.disabled = false; say('Oops, a piece is missing. Your game is safe. Check the net and try once more.', { pose: 'oops' }); });
-    });
-    zip.id = 'zipIt';
+    /** A button for something large: it waits until he knows the way, tells each step and gives the file. */
+    function packing(id, icon, label, make, ending, done) {
+      var b = button('quiet wide', icon, label, function () {
+        b.disabled = true; say('Let me pack that for a moment.', { pose: 'think' });
+        settled().then(function () { return make(now, function (w) { say(w, { pose: 'think' }); }); }).then(function (bytes) {
+          b.disabled = false; Remi.lastZip = bytes; Remi.share.down(Remi.share.slug(now.name) + ending, new Blob([bytes], { type: 'application/zip' })); say(done(Math.round(bytes.length / 1e6)), { pose: 'cheer' });
+        }).catch(function (e) { console.warn(e); b.disabled = false; say(e.plain ? e.message : 'Oops, a piece is missing. Your game is safe. Check the net and try once more.', { pose: 'oops' }); });
+      });
+      b.id = id; return b;
+    }
+    var zip = packing('zipIt', 'page', 'My game as a page', Remi.share.zip, '.zip', function (mb) { return 'Packed, ' + mb + ' MB. Unpack it and open index.html. For a game site leave it packed.'; });
+    var whole = !Remi.sizes.project ? [] : [packing('projectIt', 'box', 'As a Godot project', Remi.share.project, '-godot.zip', function (mb) { return 'All of it, ' + mb + ' MB. Unpack it, then open project.godot in Godot 4.7.'; }),
+      el('p', { class: 'hint', text: 'Everything to build on: code, pictures, sounds and tests, with all you chose. For Godot 4.7, which is free.' })];
     into.append(el('div', { class: 'stack' }, [
       button('primary wide', 'send', 'Send to a friend', sendIt), el('p', { class: 'hint', text: 'A link with your whole game in it. Your friend plays at once, and can make their own from it.' }),
-      zip, el('p', { class: 'hint', text: 'A zip that runs in any browser, also without the internet. For itch.io load the zip up as it is, as HTML, and tick "This file will be played in the browser".' }),
+      zip, el('p', { class: 'hint', text: 'A zip that runs in any browser, also without the internet. For itch.io load the zip up as it is, as HTML, and tick "This file will be played in the browser".' })].concat(whole, [
       button('quiet wide', 'keep', 'Save the file', function () { settled().then(function () { Remi.share.down(Remi.share.slug(now.name) + '.remi.json', new Blob([Remi.share.text(now)], { type: 'application/json' })); }); say('Look in your downloads. If nothing came, this page may not save: use Copy the text.'); }),
       button('quiet wide', 'copy', 'Copy the text', function () { var t = Remi.share.text(now); Remi.share.copy(t).then(function (ok) { if (ok) say('Copied. Paste it anywhere to keep it.', { pose: 'cheer' }); else { showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }),
-      button('quiet wide', 'build', 'Let Ghost Code build on', function () { open('build'); }), el('p', { class: 'hint', text: 'A ready order with everything you chose, and the wishes I could not do.' })]),
+      button('quiet wide', 'build', 'Let Ghost Code build on', function () { open('build'); }), el('p', { class: 'hint', text: 'A ready order with everything you chose, and the wishes I could not do.' })])),
     el('h3', { text: 'Open a game' }), el('div', { class: 'stack' }, [button('quiet wide', 'open', 'Open a file', function () { pick.click(); }), pick, box, button('quiet wide', 'file', 'Open the text', function () { if (openText(box.value)) box.value = ''; })]));
   }
   function credits() {

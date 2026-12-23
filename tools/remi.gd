@@ -17,6 +17,35 @@ func state() -> Dictionary:
 		_glad_from = steps
 	return s
 """
+const KEEP: String = """## Chosen by the person: keep it
+Name, hero, colours, moves, room, feel, sounds and tune come from Remi Studio (`remi.json`) and stand in `game/` already. Change none of it unasked.
+The foe is still everybody's. A look of its own is `BODY` in `game/foe_body.gd`:
+1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=game/foe_body.gd look=shots/look.png clips=idle,run`, LOOK, change, again.
+2. Bake: the same with `out=art/foe` instead of `look=` and `clips=`, then `godot --headless --import`. The hero: `hero_body.gd`, `art/hero`. Before that `check` is red.
+
+"""
+const README: String = """# %s
+
+A small game seen from the side, made in Remi Studio. This folder is all of it: code, pictures, sounds and tests.
+
+1. Get Godot 4.7, the standard one. It is free: https://godotengine.org/download
+2. Open it, press Import and choose `project.godot` in this folder. The first time it reads all the pictures, that takes a minute.
+3. F5 plays it.
+
+| To change | Look in |
+|---|---|
+| Speeds, jumps, blows, the room | `game/data.gd` |
+| The hero: colours, moves | `game/hero_body.gd`; its first lines say how to paint him anew |
+| The place behind | `game/place.gd` |
+| Foes, coins, the light | `game/foe.gd`, `game/coins.gd`, `game/room.gd` |
+| Title and menus | `game/hud.gd`, `game/main.gd` |
+
+`kit/` holds the tools that the game runs on. Leave them as they are and write your own rules in `game/`.
+All tests: `godot --headless -s tools/studio.gd -- check`. A page for the web: `godot --headless --export-release Web build/index.html`.
+An AI app reads `AGENTS.md` first. `remi.json` is your game for Remi Studio: Keep, Open a file.
+
+Godot Engine is not ours. Its licence: https://godotengine.org/license
+"""
 const FEEL_TAIL: String = "\t\t\tf.set(key, HERO[key])\n\treturn f"
 
 var problems: Array[String] = []
@@ -56,8 +85,10 @@ func dress(folder: String) -> void:
 	if choices.sound.tune not in ["run", "none"]:
 		_copy("tunes/%s.txt" % choices.sound.tune, "game/tune.txt")
 	_tests()
-	_write("remi.json", JSON.stringify(choices, "\t") + "\n")
-	_edit("AGENTS.md", [], "\n## From Remi Studio\n`remi.json` holds what was chosen there. It all stands in game/ already: change it there.\n")
+	_write("remi.json", JSON.stringify(choices, "\t", false) + "\n")
+	_edit("AGENTS.md", [[_part(_text("AGENTS.md"), "## First: give hero and foe a look of their own\n", "## Commands"), KEEP]])
+	if not FileAccess.file_exists(_folder.path_join("README.md")):
+		_write("README.md", README % choices.name)
 
 
 ## What has to be painted anew, as the words after `godot --headless` and what the studio calls it.

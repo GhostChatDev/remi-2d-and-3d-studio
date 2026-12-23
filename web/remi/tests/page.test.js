@@ -130,6 +130,18 @@ test('the zip is one that others can open', async () => {
   const run = spawnSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(len(z.read("a b/x.txt")), list(z.read("a b/ö.bin")))', f], { encoding: 'utf8' });
   assert.strictEqual(run.stdout.trim(), '3000 [1, 2, 3]', run.stderr);
 });
+test('zips are joined as they are: what is changed takes the place of the old, what is only lent stays out', async () => {
+  const text = (s) => new TextEncoder().encode(s), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'remi-')), f = path.join(dir, 'z.zip');
+  // one made here, one by another program, and one of no bytes at all in it
+  const one = await Z.zip([{ name: 'game/a.gd', bytes: text('old '.repeat(400)) }, { name: 'studio/lent.txt', bytes: text('not yours') }, { name: 'empty', bytes: new Uint8Array(0) }]);
+  assert.strictEqual(spawnSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED); z.writestr("kit/b.gd","kit "*900); z.writestr("kit/ü.gd","x"); z.comment=b"with a word at the end"', f]).status, 0);
+  const all = await Z.join([one, new Uint8Array(fs.readFileSync(f))], { 'game/a.gd': text('new'), 'art/c.bin': new Uint8Array([7, 8]) }, 'moss/', /^studio\//);
+  assert.deepStrictEqual(Z.list(all).map((x) => x.name).sort(), ['moss/art/c.bin', 'moss/empty', 'moss/game/a.gd', 'moss/kit/b.gd', 'moss/kit/ü.gd']);
+  fs.writeFileSync(f, all);
+  const run = spawnSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; r=lambda n: z.read("moss/"+n); print(r("game/a.gd").decode(), len(r("kit/b.gd")), r("kit/ü.gd").decode(), list(r("art/c.bin")), len(r("empty")))', f], { encoding: 'utf8' });
+  assert.strictEqual(run.stdout.trim(), 'new 3600 x [7, 8] 0', run.stderr);
+  assert.throws(() => Z.list(text('<!DOCTYPE html> no such page, says the host')), /no zip/); assert.throws(() => Z.list(new Uint8Array(0)), /no zip/);
+});
 
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
