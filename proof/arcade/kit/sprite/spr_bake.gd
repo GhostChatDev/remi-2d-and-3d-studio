@@ -30,73 +30,17 @@ const STRIDE: float = 0.05          # of a phase, between two moments of ways()
 
 
 ## Renders everything and gives {"image": Image, "json": Dictionary, "paints": int}. `pose`: func(clip, phase, t).
-static func sheet(tree: SceneTree, body: Node3D, pose: Callable, job: Dictionary) -> Dictionary:
+static func sheet(tree: SceneTree, body: Node, pose: Callable, job: Dictionary) -> Dictionary:
 	var j := DEFAULTS.merged(job, true)
 	var raws := await shoot(tree, body, pose, j)
 	var palette := PackedColorArray() if j.palette is String and j.palette == "own" else SprPalette.colors(j.palette)
 	return finish(raws, SprInk.plan(raws, palette, j.colours, j.steps, j.cast, j.speck), j)
 
 
-## The part that needs a screen: every frame twice, once in its plain colours and once as shape and distance.
-static func shoot(tree: SceneTree, body: Node3D, pose: Callable, j: Dictionary) -> Array[SprInk.Raw]:
-	var scale: int = j.small_pixels
-	var px_m: float = j.height_px / float(j.body_m)
-	var half := ceili(j.reach * j.height_px)
-	var below := ceili(j.height_px * 0.45)
-	var above := ceili(j.height_px * 1.75)
-	var size := Vector2i(half * 2, below + above)
-	var view := SubViewport.new()
-	view.own_world_3d = true
-	view.transparent_bg = true
-	view.size = size * scale
-	view.msaa_3d = Viewport.MSAA_DISABLED
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	var world := WorldEnvironment.new()
-	world.environment = Environment.new()
-	world.environment.background_mode = Environment.BG_COLOR
-	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	world.environment.ambient_light_color = Color.WHITE
-	world.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	view.add_child(world)
-	var camera := Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = size.y / px_m
-	var away := 6.0
-	camera.near = 0.1
-	camera.far = away * 2.0
-	view.add_child(camera)
-	view.add_child(body)
-	tree.root.add_child(view)
-	camera.make_current()
-	var shape := ShaderMaterial.new()
-	shape.shader = load("res://kit/sprite/spr_shape.gdshader")
-	shape.set_shader_parameter("near_m", away - 4.0)
-	shape.set_shader_parameter("span_m", 8.0)
-	var out: Array[SprInk.Raw] = []
-	for name: String in j.views:
-		# From the right side of the body its -Z is the right side of the picture.
-		camera.basis = looks_from(j.views[name])
-		# The feet are drawn exactly on a corner between four big pixels, `below` pixels above the lower edge.
-		camera.position = camera.basis.z * away + camera.basis.y * (size.y * 0.5 - below) / px_m
-		for clip: String in j.clips:
-			for phase: String in j.clips[clip]:
-				var spec: Variant = j.clips[clip][phase]
-				for t in places_in(body, clip, phase, spec):
-					pose.call(clip, phase, t)
-					for i in 2:
-						await tree.process_frame     # the skin of a posed body follows one step later
-					var paint := await _picture(tree, view)
-					var kept := _dress(body, shape)
-					var form := await _picture(tree, view)
-					for m: GeometryInstance3D in kept:
-						m.material_override = kept[m]
-					var raw := _cut(paint, form, scale, Vector2i(half, above))
-					raw.clip = clip if name == "" else clip + "_" + name
-					raw.phase = phase
-					raw.t = t
-					out.append(raw)
-	view.queue_free()
-	return out
+## The part that needs a screen and 3D: every frame twice, once in its plain colours and once as shape and distance. It lies in a file of
+## its own, loaded only here by a name in two pieces: so a 2D game that uses this class also runs in an engine without 3D (tools/web).
+static func shoot(tree: SceneTree, body: Node, pose: Callable, j: Dictionary) -> Array[SprInk.Raw]:
+	return await load("res://kit/sprite/spr_shoot" + ".gd").shoot(tree, body, pose, j)
 
 
 ## The basis of a camera that looks at the body as a view says: [turn, look down] in degrees.
@@ -104,14 +48,14 @@ static func looks_from(view: Array) -> Basis:
 	return Basis(Vector3.UP, PI * 0.5 + deg_to_rad(view[0])) * Basis(Vector3.RIGHT, -deg_to_rad(view[1]))
 
 
-static func places_in(body: Node3D, clip: String, phase: String, spec: Variant) -> PackedFloat32Array:
+static func places_in(body: Node, clip: String, phase: String, spec: Variant) -> PackedFloat32Array:
 	return body.call("key_places", clip, phase, int(spec)) if body.has_method("key_places") and not spec is Array else places(phase, spec)
 
 
 ## The way of a blade through each blow, for SprSmear: clip -> [[when, tip x, tip y, hand x, hand y], ...] in px from the feet, looking
 ## right. `when` runs from the first picture of the wind-up (below 0) over the contact (0) to the last picture of the active part.
 ## Asks body.joint("tip") and joint("hand_r"); a body without them, or with an empty hand, has no ways. Needs no screen.
-static func ways(body: Node3D, pose: Callable, job: Dictionary) -> Dictionary:
+static func ways(body: Node, pose: Callable, job: Dictionary) -> Dictionary:
 	var j := DEFAULTS.merged(job, true)
 	var out := {}
 	var px_m: float = j.height_px / float(j.body_m)
@@ -268,34 +212,3 @@ static func save(made: Dictionary, path: String) -> Error:
 		return FileAccess.get_open_error()
 	f.store_string(JSON.stringify(json, "", false) + "\n")          # the clips stay in order: the first one stands in for a missing one
 	return OK
-
-
-static func _picture(tree: SceneTree, view: SubViewport) -> Image:
-	await RenderingServer.frame_post_draw
-	await tree.process_frame
-	await RenderingServer.frame_post_draw
-	var image := view.get_texture().get_image()
-	image.convert(Image.FORMAT_RGBA8)
-	return image
-
-
-static func _dress(body: Node, material: Material) -> Dictionary:
-	var kept := {}
-	for m: GeometryInstance3D in body.find_children("*", "GeometryInstance3D", true, false):
-		kept[m] = m.material_override
-		m.material_override = material
-	return kept
-
-
-static func _cut(paint: Image, form: Image, scale: int, feet: Vector2i) -> SprInk.Raw:
-	var used := paint.get_used_rect()
-	var from := Vector2i(used.position.x / scale, used.position.y / scale)
-	var to := Vector2i(ceili(float(used.end.x) / scale), ceili(float(used.end.y) / scale))
-	var raw := SprInk.Raw.new()
-	raw.scale = scale
-	raw.size = (to - from).max(Vector2i.ONE)
-	raw.pivot = feet - from
-	var region := Rect2i(from * scale, raw.size * scale)
-	raw.paint = paint.get_region(region).get_data()
-	raw.shape = form.get_region(region).get_data()
-	return raw

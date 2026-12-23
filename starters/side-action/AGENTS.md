@@ -1,10 +1,10 @@
 # {{title}}
 
-A Godot 4.7 game seen from the side: run, jump, dash, a blade. One lit room, one kind of foe. Make it this person's own game, step by step.
+A Godot 4.7 game seen from the side: run, jump, dash, a blade. One lit room, one kind of foe. Make it this person's own, step by step.
 
 ## First: give hero and foe a look of their own
-All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bones, parts. Everybody else has the ones you see now.
-1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=game/hero_body.gd look=shots/look.png clips=idle,run,sword_1`, LOOK at the picture, change, again.
+All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bones, parts. Everybody else has these.
+1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=game/hero_body.gd look=shots/look.png clips=idle,run,sword_1`, LOOK, change, again.
 2. Bake: the same with `out=art/hero` instead of `look=` and `clips=` (a minute), then `godot --headless --import`. Before that `check` is red.
 
 ## Commands (in this folder; on Windows Godot's `_console.exe`)
@@ -14,22 +14,22 @@ All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bone
 | Godot tools | `godot` in your app; in a shell `node tools/godot/cli.mjs list`. After each change `script check` |
 | Test all | `godot --headless -s tools/studio.gd -- check` (`check rules`: only those) |
 | Film a move | `node tools/godot/cli.mjs look move combo`, LOOK at `look_film/combo/film.png`, `faults` in `facts.json`. `look moves`: all names |
-| Tune | `godot --headless -s kit/sound/tools/make_sounds.gd -- res://game/tune.txt`, then import |
-| Export | `godot --headless --export-release Web build/index.html`, Windows, macOS, Linux too |
+| Tune | `godot --headless -s kit/sound/tools/make_sounds.gd -- res://game/tune.txt`, import |
+| Export | `godot --headless --export-release Web build/index.html`; what the engine in `tools/web` lacks, `check` says. Windows, macOS, Linux: with the editor's templates |
 
-"Could not find base class": import once. Exit code 0 proves nothing: any SCRIPT ERROR is red.
+"Could not find base class": import once. Any SCRIPT ERROR is red, also with exit code 0.
 
 ## What to change where
 | Wish | Place |
 |---|---|
-| Run, jump, dash, blows, foe, light of the blade, room, button hints, picture size | `game/data.gd` |
-| The place behind: its colours, sun, walls, lamps | `game/place.gd`; see and bake: its first lines |
-| Walls in front, goal, what answers a blow | `game/room.gd` |
+| Run, jump, dash, blows, foe, blade light, room, button hints, picture size | `game/data.gd` |
+| The place behind: colours, sun, walls, lamps | `game/place.gd`; see and bake: its first lines |
+| Walls in front, goal, answers to a blow | `game/room.gd` |
 | Title, health, menus | `game/hud.gd`, `game/main.gd` |
 | Free bodies, moves, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, then `-- add <name>`. Never change `addons/` |
 
-New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`; `clip` is a move of `kit/draw/drw_moves.gd` or your own in `own_moves` of the body.
-New room: draw `ROOM`; the digits 1, 2, 3 ... are the way of the test bot, move them too. Then bake the place.
+New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`; `clip` is a move of `kit/draw/drw_moves.gd` or one of `own_moves` in the body.
+New room: draw `ROOM`; its digits are the way of the test bot, move them too. Then bake the place.
 
 ## Next jobs: read only these sections
 In the studio, `{{studio}}`: `grep "^36" CONTENTS.md` gives the lines of 36.
@@ -43,6 +43,6 @@ In the studio, `{{studio}}`: `grep "^36" CONTENTS.md` gives the lines of 36.
 
 ## Rules
 - Never change `kit/`: `check` turns red. Your rules live in `game/`.
-- Film after every change of a number. Tests first, never weaken one. One step, one pull request, 400 lines.
-- Own names, looks, music. A game the person names is a feeling, not a template.
+- Film after each changed number. Tests first, never weaken one. One step, one pull request, 400 lines.
+- Own names, looks, music. A game the person names is a feeling, no template.
 - Say what you did not check.

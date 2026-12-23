@@ -27,9 +27,21 @@ func clean(from: Variant) -> Dictionary:
 		"world": {"mood": _one(world.get("mood"), all.moods, first.world.mood), "time": _one(world.get("time"), all.times, first.world.time)},
 		"room": room(c.get("room")), "feel": {},
 		"sound": {"tune": _one(sound.get("tune"), all.tunes, first.sound.tune), "music": _whole(sound.get("music"), 0, 10, first.sound.music), "loud": _whole(sound.get("loud"), 0, 10, first.sound.loud)},
-		"moves": moves(c.get("moves")), "way": way(c.get("way"))}
+		"noises": noises(c.get("noises")), "moves": moves(c.get("moves")), "way": way(c.get("way"))}
 	for key: String in all.feel:
 		out.feel[key] = _whole(feel.get(key), 0, 100, first.feel[key])
+	return out
+
+
+## Own sounds: only events and kinds that there are, four dials from 0 to 100. The making: sounds.gd.
+func noises(v: Variant) -> Dictionary:
+	var out := {}
+	for id: String in all.noises:
+		var how: Variant = v.get(id) if v is Dictionary else null
+		if how is Dictionary and _one(how.get("kind"), all.kinds, "") != "":
+			out[id] = {"kind": how.kind}
+			for dial: String in all.dials:
+				out[id][dial] = _whole(how.get(dial), 0, 100, 50)
 	return out
 
 

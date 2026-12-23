@@ -5,6 +5,18 @@ extends RefCounted
 ## bake() paints hero, place and tune anew. A place that is not there any more is told, never skipped: then starter and this file have to meet again.
 
 const WEB: String = "web/remi"
+const GLAD: String = "var glad: bool = false                 # he has reached the light and dances: the move \"cheer\" in hero_body.gd\nvar _glad_from: int = 0\n"
+const DANCE: String = """
+
+## While nobody moves him: a dance has no say in the rules.
+func state() -> Dictionary:
+	var s := super()
+	if glad and s.clip in ["idle", "land"] and shows("cheer"):
+		s.merge({"clip": "cheer", "phase": "loop", "t": round_at("cheer", steps - _glad_from, 100.0)}, true)
+	else:
+		_glad_from = steps
+	return s
+"""
 const FEEL_TAIL: String = "\t\t\tf.set(key, HERO[key])\n\treturn f"
 
 var problems: Array[String] = []
@@ -39,6 +51,7 @@ func dress(folder: String) -> void:
 	_hero()
 	_place()
 	_coins()
+	_noises()
 	_edit("game/main.gd", [['{"SOUND": 8, "MUSIC": 6,', '{"SOUND": %d, "MUSIC": %d,' % [choices.sound.loud, choices.sound.music]]])
 	if choices.sound.tune not in ["run", "none"]:
 		_copy("tunes/%s.txt" % choices.sound.tune, "game/tune.txt")
@@ -122,7 +135,14 @@ func _needs() -> Array:
 func _hero() -> void:
 	var look: String = choices.hero.look
 	var text := _text("game/hero_body.gd") if look == "wanderer" else FileAccess.get_file_as_string(_studio.path_join(WEB).path_join("godot/heroes/%s.gd" % look))
-	_write("game/hero_body.gd", own_moves(recoloured(text, choices.hero, _all), choices.moves, _all))
+	_write("game/hero_body.gd", own_moves(recoloured(text, choices.hero, _all), dance(_all).merged(choices.moves, true), _all))
+	_edit("game/hero.gd", [["\n\nfunc _init() -> void:\n", "\n" + GLAD + "\n\nfunc _init() -> void:\n"]], DANCE)
+	_edit("game/main.gd", [["\tmode = how\n", "\tmode = how\n\troom.hero.glad = how == Mode.WON\n"]])
+
+
+## The move that is not in the library: what he does when he has reached the light. Every hero of Remi Studio has it.
+static func dance(all: RefCounted) -> Dictionary:
+	return {"cheer": all.all.moves.cheer.keys}
 
 
 ## The text of a body with the ramps in the chosen colours. The comments behind them stay.
@@ -138,7 +158,7 @@ static func recoloured(text: String, hero: Dictionary, all: RefCounted) -> Strin
 static func own_moves(text: String, moves: Dictionary, all: RefCounted) -> String:
 	if moves.is_empty():
 		return text
-	var out := "\t# Moves made in Remi Studio, in place of those of the library. See one: kit/draw/tools/see.sh run game/hero_body.gd\n\t\"own_moves\": {\n"
+	var out := "\t# Moves from Remi Studio: his dance, and those that somebody made by hand in place of those of the library. See one: kit/draw/tools/see.sh run game/hero_body.gd\n\t\"own_moves\": {\n"
 	for clip: String in moves:
 		var move: Dictionary = all.kit_move(clip, moves[clip])
 		var keys: Array = move.keys
@@ -176,6 +196,18 @@ func _coins() -> void:
 		"\tif game.room.coins.all > 0:\n\t\tGameCoins.coin(self, Vector2(picture.x - 18, 16), 6.0)\n"
 		+ "\t\tvar many := \"%d/%d\" % [game.room.coins.has(), game.room.coins.all]\n\t\t_big(Vector2(picture.x - 32 - ActText.width(many), 11), many, 2.0, col.ink)\n"
 		+ "\tif game.combo_left > 0 and game.combo > 1:\n"]])
+
+
+## Sounds made by hand, as numbers: game/sounds.gd works them out.
+func _noises() -> void:
+	_copy("sounds.gd", "game/sounds.gd")
+	var lines := PackedStringArray()
+	for id: String in choices.noises:
+		lines.append("\t\"%s\": %s," % [id, JSON.stringify(choices.noises[id], "", false)])
+	if not lines.is_empty():
+		_edit("game/sounds.gd", [["const MINE: Dictionary = {}", "const MINE: Dictionary = {\n%s}" % "\n".join(lines).trim_suffix(",")]])
+	_edit("game/hero.gd", [["\tSndLayers.listen(self) ", "\tSndLayers.listen(self, GameSounds.hero) "]])
+	_edit("game/foe.gd", [["SndLayers.listen(f, {\"as\": \"foe\"})", "SndLayers.listen(f, GameSounds.foe)"]])
 
 
 func _tests() -> void:

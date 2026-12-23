@@ -1,6 +1,6 @@
 // The tool project: one line of project.godot changes and Godot understands it; files, import, export.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { FILE, PROJECT, TEMPLATES, cli, folder, put, read } from './helper.mjs';
@@ -122,6 +122,17 @@ test('info, files and search', async () => {
   const shell = cli(['project', 'files', 'match=game/*', '--project', project]);
   assert.deepEqual([shell.code, shell.text], [0, (await good(project, 'files', { match: 'game/*' }))]);
   await no(1, /no Godot project.*op new|no Godot project/, folder(), 'info');
+});
+
+test('export for the web with the small template of the studio alone, as in a sandbox without the official ones', async () => {
+  const project = make({ 'main.tscn': '[gd_scene format=3]\n\n[node name="Main" type="Node2D"]\n', 'export_presets.cfg': '[preset.0]\n\nname="Web"\nplatform="Web"\nrunnable=true\nexport_filter="all_resources"\ninclude_filter=""\nexclude_filter="tools/*"\nscript_export_mode=2\nexport_path=""\n\n[preset.0.options]\n\ncustom_template/release="res://tools/web/web_2d.zip"\nvariant/thread_support=false\n' });
+  put(join(project, 'project.godot'), FILE.replace('[display]', 'run/main_scene="res://main.tscn"\n\n[display]'));
+  assert.match(await good(project, 'exports'), /template missing/);
+  put(join(project, 'tools', 'web', 'web_2d.zip'), readFileSync(new URL('../../web/web_2d.zip', import.meta.url)));
+  put(join(project, 'tools', 'web', '.gdignore'), '');
+  assert.doesNotMatch(await good(project, 'exports'), /template missing/);
+  await no(1, /debug template for Web is not in/, project, 'export', { preset: 'Web', debug: true });
+  assert.match(await good(project, 'export', { preset: 'Web' }), /index\.wasm [\d.]+ MB/);
 });
 
 test('import and export: what is broken is red, what is made is really there', async (t) => {

@@ -81,6 +81,16 @@
     return out;
   }
 
+  /** Own sounds: only events and kinds that there are, four dials from 0 to 100. */
+  function noises(v) {
+    var out = {};
+    if (is(v)) Object.keys(all.noises).forEach(function (id) {
+      if (!is(v[id]) || !has(v[id], 'kind') || one(v[id].kind, all.kinds, '') === '') return;
+      out[id] = { kind: v[id].kind }; Object.keys(all.dials).forEach(function (d) { out[id][d] = whole(v[id][d], 0, 100, 50); });
+    });
+    return out;
+  }
+
   /** Whatever comes in, whole and allowed choices come out. */
   function clean(v) {
     var c = is(v) ? v : {}, first = all.first, part = function (k) { return is(c[k]) ? c[k] : {}; };
@@ -92,13 +102,13 @@
       world: { mood: one(world.mood, all.moods, first.world.mood), time: one(world.time, all.times, first.world.time) },
       room: room(c.room), feel: {},
       sound: { tune: one(sound.tune, all.tunes, first.sound.tune), music: whole(sound.music, 0, 10, first.sound.music), loud: whole(sound.loud, 0, 10, first.sound.loud) },
-      moves: moves(c.moves), way: way(c.way)
+      noises: noises(c.noises), moves: moves(c.moves), way: way(c.way)
     };
     Object.keys(all.feel).forEach(function (k) { out.feel[k] = whole(feel[k], 0, 100, first.feel[k]); });
     return out;
   }
 
-  /** Does everything of an own move lie in what was made of it? A number may be rounded. */
+  /** Does everything of an own move or sound lie in what was made of it? A number may be rounded. */
   function same(v, w) {
     if (Array.isArray(v)) return Array.isArray(w) && v.length === w.length && v.every(function (x, i) { return same(x, w[i]); });
     if (is(v)) return is(w) && Object.keys(v).every(function (k) { return has(w, k) && same(v[k], w[k]); });
@@ -106,9 +116,9 @@
   }
   /** Which parts could not be taken as they were. What is left out is no fault. */
   function mended(v, whole) {
-    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'moves'].filter(function (k) {
+    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'noises', 'moves'].filter(function (k) {
       if (!has(v, k)) return false;
-      if (k === 'moves') return !same(v[k], whole[k]);
+      if (k === 'moves' || k === 'noises') return !same(v[k], whole[k]);
       return is(whole[k]) ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);
     });
   }
@@ -129,7 +139,7 @@
     var out = JSON.parse(JSON.stringify(now));
     if (is(parts)) ['name', 'room', 'way'].forEach(function (k) { if (has(parts, k)) out[k] = parts[k]; });
     if (is(parts)) ['hero', 'world', 'feel', 'sound'].forEach(function (k) { if (is(parts[k])) Object.keys(out[k]).forEach(function (n) { if (has(parts[k], n)) out[k][n] = parts[k][n]; }); });
-    if (is(parts) && is(parts.moves)) Object.keys(parts.moves).forEach(function (clip) { if (parts.moves[clip] === null) delete out.moves[clip]; else out.moves[clip] = parts.moves[clip]; });      // null: the tested one again
+    ['moves', 'noises'].forEach(function (k) { if (is(parts) && is(parts[k])) Object.keys(parts[k]).forEach(function (n) { if (parts[k][n] === null) delete out[k][n]; else out[k][n] = parts[k][n]; }); });      // null: the tested one again
     if (is(parts) && !has(parts, 'way') && (has(parts, 'room') || has(parts, 'feel'))) out.way = [];
     return clean(out);
   }

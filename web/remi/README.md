@@ -6,7 +6,7 @@ A page that opens a small game studio. Remi the frog greets, a real game runs in
 node web/remi/tools/build.js --out <page folder> --work <folder for the Godot project>     about 2 minutes, later only what changed
 node web/remi/tools/build.js --out <page folder> --work <the same> --page                  only the page, a second
 ```
-Needs node and Godot 4.7 with its web template: `node tools/setup.mjs godot web` fetches both, checked, and `vercel.json` shall do all of it for a website of its own (its two commands were tried from an empty folder, not yet on Vercel itself). The folder has `index.html` at the top and works on any host for plain files. Which engine goes in is one setting: `template` in `remi.build.json` (empty: the official template without threads; else the path of a zip of our own).
+Needs node and Godot 4.7: `node tools/setup.mjs godot` fetches it, checked, and `vercel.json` shall do all of it for a website of its own (its two commands were tried from an empty folder, not yet on Vercel itself). The folder has `index.html` at the top and works on any host for plain files. Which engine goes in is one setting: `template` in `remi.build.json`. It is our own small one (`tools/web/web_2d.zip`, 6.8 MB to load instead of 10.2; how it is made: `tools/engine/README.md`); empty would take the official one without threads, which `node tools/setup.mjs web` fetches. The build stops if the game uses something that the small one lacks.
 
 ## Where what is
 | | |
@@ -14,8 +14,9 @@ Needs node and Godot 4.7 with its web template: `node tools/setup.mjs godot web`
 | `tools/make_choices.py` → `choices.json` | every choice, its words, limits and colours. Change it here, run it, build |
 | `page/choices.js`, `godot/choices.gd` | the same rules twice: whatever comes in, whole and allowed choices come out |
 | `godot/bridge.gd` | the running game with an ear for the page: one line of JSON each way, only known words |
-| `tools/moves.gd` → `moves.json` | the 25 tested moves of the kit as key poses. After a change in `kit/draw/drw_moves.gd`: run it, then `make_choices.py` |
+| `tools/moves.gd` → `moves.json` | the 25 tested moves of the kit as key poses, and `CHEER`, the dance at the light, which only heroes of Remi Studio have. After a change in `kit/draw/drw_moves.gd`: run it, then `make_choices.py` |
 | `page/moves.js`, `animate.js`, `godot/moves.gd` | the tool Moves: one pulls at the hero's hands, feet or blade, the game paints the move anew, one picture in a frame, and he wears it. `moves.js` is the arithmetic (tested in node), `animate.js` the panel, `moves.gd` the painter. Length and phases of a move never change, so the rules do not either |
+| `page/noises.js`, `godot/sounds.gd` | every sound by hand: when one hears it, a kind, four dials, dice. The page holds only the numbers, the game works the sound out from them (under 30 ms each) and wears it; `sounds.gd` goes into whole projects too, as `game/sounds.gd` |
 | `page/wish.js` | "Tell Remi what to change": `wish(text, now) -> {says, changes, act, pose, order}`. Honest word rules, nothing thinks in here. Whatever answers one day answers in this shape, and its `changes` go through `choices.change()` like everything else |
 | `page/way.js`, `godot/way_bot.gd` | can the light be reached? The page plays the hero's real moving and finds the presses; the bot plays them again in the real game |
 | `page/app.js`, `tools.js`, `paper.js`, `remi.js`, `share.js`, `loader.js` | the parts of the page |
@@ -33,8 +34,9 @@ One small text with a version number. `Keep` saves and opens it. The whole Godot
 ```
 node --test web/remi/tests/page.test.js                          choices, word rules, drawing, zip, contrast; one second
 node --test web/remi/tests/moves.test.js                         own moves: pulling at a joint, poses in and out, what may come in; one second
+node --test web/remi/tests/noises.test.js                        own sounds: what may come in, dice that always fit; one second
 node --test web/remi/tests/ghost.test.js                         the four builders, the order, who is listened to; one second
-node web/remi/tests/godot.js --work <the folder of the build>    the real game takes every change, and wins 60 drawn rooms on the ways that the page found; own moves are painted and worn (--only moves: this part alone)
+node web/remi/tests/godot.js --work <the folder of the build>    the real game takes every change, and wins 60 drawn rooms on the ways that the page found; own moves are painted and worn (--only moves or noises: this part alone)
 node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk; one part alone: desk, phone, moves, odd (hands that do what one does not expect) or inside (in a stand-in for Ghost Chat)
 proof/run-tests.sh test_from_remi                                two texts of `Keep` become whole games, one with kits= too, and their own tests are green; two minutes
 ```

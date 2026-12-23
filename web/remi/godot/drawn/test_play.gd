@@ -35,5 +35,6 @@ func run() -> void:
 	check(SndBox.count("level_up") > 0, "and it is heard")
 
 	await frames(30)
+	check(game.room.hero.state().clip == "cheer", "and he dances there")
 	await tap("act_jump")
 	check(game.mode == GameMain.Mode.PLAY and game.room.foes_left() == game.room.foes.size() and game.room.coins.has() == 0, "jump starts it again from the beginning")

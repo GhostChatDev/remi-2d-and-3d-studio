@@ -114,6 +114,12 @@ TUNES = {
     "run": {"name": "Run to the light", "says": "quick, a harp and a horn"}, "pond": {"name": "Moonlit pond", "says": "slow and round"},
     "clock": {"name": "The clockwork", "says": "it ticks, it hurries"}, "none": {"name": "No tune", "says": "only steps and blows"}}
 
+# Own sounds: when one hears it, of what kind it is (the making: godot/sounds.gd), and the four dials, 0 to 100, 50 is the middle.
+NOISES = {"jump": "Jump", "land": "Landing", "step": "Step", "dash": "Dash", "swing": "Swing", "hit": "A hit", "hurt": "He is hurt", "fall": "A foe falls",
+          "coin": "Coin", "light": "The light", "start": "Start"}
+KINDS = {"chirp": "Chirp", "round": "Round", "zap": "Zap", "thump": "Thump", "puff": "Puff", "bell": "Bell", "string": "String", "knock": "Knock", "notes": "Notes", "crunch": "Crunch"}
+DIALS = {"high": ["Pitch", "deep", "high"], "long": ["Length", "short", "long"], "slide": ["Slide", "it falls", "it rises"], "rough": ["Edge", "soft", "rough"]}
+
 SIGNS = {"#": ["block", "Block", "solid ground and walls"], "-": ["plank", "Plank", "jump through it from below"], "^": ["spikes", "Spikes", "they hurt"],
          "o": ["coin", "Coin", "to be collected"], "f": ["foe", "Foe", "wants a fight"], "P": ["start", "Start", "here the hero begins"], "G": ["light", "The light", "here the game is won"],
          ".": ["air", "Rubber", "takes away"]}
@@ -137,7 +143,7 @@ def main():
         "moods": {k: {"name": v[0]} for k, v in MOODS.items()},
         "times": {k: {"name": v[0], "sun": v[7], "high": v[8]} for k, v in TIMES.items()},
         "worlds": {m: {t: world(m, t) for t in TIMES} for m in MOODS},
-        "feel": FEEL, "body": BODY, "tunes": TUNES, "signs": SIGNS, "pose": POSE, "eases": EASES, "keys": 16, "moves": moves(),
+        "feel": FEEL, "body": BODY, "tunes": TUNES, "noises": NOISES, "kinds": KINDS, "dials": DIALS, "signs": SIGNS, "pose": POSE, "eases": EASES, "keys": 16, "moves": moves(),
         "room": {"wide": 60, "high": 24, "tile": 24, "picture": [480, 270], "hidden": "abchdelw", "coins": 99, "foes": 12, "first": ROOM},
         "first": {"hero": {"look": "remi", "main": "own", "second": "own"}, "world": {"mood": "mist", "time": "morning"},
                   "feel": {k: 50 for k in FEEL}, "sound": {"tune": "run", "music": 6, "loud": 8}}}

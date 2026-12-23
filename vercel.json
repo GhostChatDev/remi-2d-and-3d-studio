@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "node tools/setup.mjs godot web",
+  "installCommand": "node tools/setup.mjs godot",
   "buildCommand": "GODOT=\"$(node tools/setup.mjs path)\" node web/remi/tools/build.js --out web/remi/build --work /tmp/remi-studio",
   "outputDirectory": "web/remi/build",
   "headers": [

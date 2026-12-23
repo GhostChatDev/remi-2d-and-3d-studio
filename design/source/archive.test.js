@@ -37,7 +37,7 @@ test('a copy of the studio as one file', { skip }, async (t) => {
 
   await t.test('lacks only pictures and sounds of the handbook and the example games', () => {
     const gone = git('ls-tree', '-r', '-z', '--name-only', 'HEAD').stdout.split('\0').filter((f) => f && !fs.existsSync(path.join(copy, f)));
-    const wrong = gone.filter((f) => !/^(design|proof\/arcade\/games)\/.*\.(png|wav|ogg|res|glb)$/.test(f));
+    const wrong = gone.filter((f) => !/^((design|proof\/arcade\/games)\/.*\.(png|wav|ogg|res|glb)|handoff\/pictures\/[^/]+\.jpg)$/.test(f));
     assert.deepStrictEqual(wrong, []);
     for (const f of ['AGENTS.md', 'tools/studio.gd', 'starters/side-action/art/hero.png', 'starters/side-action/game/tune.res', 'proof/arcade/kit/sound/kit.json']) {
       assert.ok(fs.existsSync(path.join(copy, f)), f);

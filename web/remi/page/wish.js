@@ -21,6 +21,8 @@
   var TUNES = [[/\b(pond|moonlit|slow(er)?|calm(er)?|gentle(r)?|sad(der)?)\b/, 'pond'], [/\b(clock(work)?|tick(ing)?|hurr(y|ies)|tense|scary)\b/, 'clock'], [/\b(run|harp|quick(er)?|fast(er)?|first|happ(y|ier))\b/, 'run']];
   var LESS = /\b(less|fewer|lower|smaller|slower|softer|weaker|lighter|quieter|down|reduce|not so|too (much|many|high|fast|loud|hard|strong))\b/, NONE = /\b(no|none|without|remove|delete|off|stop|kill all)\b/, MUCH = /\b(much|way|a lot|far|very|really|lots)\b/, BIT = /\b(bit|little|slightly|touch)\b/;
   /** "Do not ...": then nothing is done. "Not enough" and "not so dark" are wishes like any other. */
+  /* A wish for an own move: only when every word belongs to it, because "a dancing dragon" is something else. */
+  var PLAIN = /^((please|can|could|you|i|we|want|need|would|like|to|let|make|have|give|do|does|change|edit|draw|create|add|new|own|custom|a|an|the|my|his|her|their|its|him|he|she|they|them|it|remi|hero|character|frog|some|more|at|when|wins?|won|end|light|and|then|danc(e|es|ing)|cheers?|celebrat(e|es|ion)|victory|animat(e|es|ion|ions)|moves?|poses?|key ?frames?)( |$))+$/;
   var NOT = /\b(do not|don'?t|never|not(?! (so|as|that|too|enough)\b))\b/, ENOUGH = /\benough\b/, WANTS = /\b(want|need|any|shake|shaking)\b/;
   var TINTS = /\b((dark|light|bright|pale|deep|night|navy) )?(turquoise|teal|aqua|cyan|blue|green|purple|violet|lilac|lavender|pink|rose|magenta|red|crimson|scarlet|orange|gold(en)?|yellow|sand|beige|brown|tan|cream|white|snow|silver|gr[ae]y|black|coal)\b/g;
 
@@ -73,6 +75,19 @@
     return { changes: { room: next }, says: after < before ? (after ? d + ' ' + word + (d > 1 ? 's' : '') + ' less.' : 'All ' + word + 's are gone.') : d + ' more ' + word + (d > 1 ? 's' : '') + ', where there was room.' };
   }
 
+  var HEARD = [[/\bjump(s|ing)?\b/, 'jump'], [/\bland(s|ing)?\b/, 'land'], [/\b((foot)?steps?|feet|walk(s|ing)?)\b/, 'step'], [/\bdash(es|ing)?\b/, 'dash'], [/\b(swings?|swinging|sword|blade|pencil)\b/, 'swing'], [/\b(hits?|blows?|punch(es)?|strikes?)\b/, 'hit'],
+    [/\b(hurt|ouch|pain)\b/, 'hurt'], [/\b(foes?|enem(y|ies)|monsters?)\b/, 'fall'], [/\bcoins?\b/, 'coin'], [/\b(light|win(s|ning)?|victory)\b/, 'light'], [/\b(start|beginning)\b/, 'start']];
+  var LIKE = [[/\b(chirps?|beeps?|bird|whistle)\b/, 'chirp'], [/\b(round|bubbles?|water|drops?|soft)\b/, 'round'], [/\b(zap|laser|electric(ity)?|lightning)\b/, 'zap'], [/\b(thump|drums?|boom|thud|heavy)\b/, 'thump'], [/\b(puff|air|wind|whoosh|breath)\b/, 'puff'],
+    [/\b(bells?|ring(s|ing)?|ding|chime|glass)\b/, 'bell'], [/\b(strings?|guitar|harp|pluck)\b/, 'string'], [/\b(knock|wood(en)?|door)\b/, 'knock'], [/\b(notes?|fanfare|melody|arcade|retro|8.?bit)\b/, 'notes'], [/\b(crunch(y)?|bones?|gravel|crash|break(s|ing)?)\b/, 'crunch']];
+  /** "Make the coin sound like a bell": one sound of the game, by its moment and, if somebody says so, its kind. */
+  function noise(t) {
+    var id = /\b(sounds?|noise)\b/.test(t) && !/\b(music|tune|song|loud(er)?|quiet(er)?|volume)\b/.test(t) && !NONE.test(t) && pick(t, HEARD), kind = id && pick(t.replace(/^.*?\b(sounds?|noise)\b/, ''), LIKE), n = {};
+    if (!id) return null;
+    if (!kind) return { act: 'noise', sound: id, says: all.noises[id] + ': take a kind, turn the dials, or let the dice choose.' };
+    n[id] = { kind: kind, high: 50, long: 50, slide: 50, rough: 50 };
+    return { changes: { noises: n }, act: 'noise', sound: id, says: all.noises[id] + ' sounds new. Listen.', pose: 'cheer' };
+  }
+
   function sound(t, now) {
     if (!/\b(music|tune|song|sounds?|loud(er)?|quiet(er)?|volume|noise|melody)\b/.test(t)) return null;
     var both = !/\b(music|tune|song|melody|sounds?|noise)\b/.test(t), music = both || /\b(music|tune|song|melody)\b/.test(t), out = {}, up = /\b(loud(er)?|up|more)\b/.test(t) && !LESS.test(t), down = LESS.test(t) || /\b(quiet(er)?)\b/.test(t);
@@ -109,7 +124,9 @@
       var no = /\b(foes?|enem(y|ies)|monsters?|coins?|spikes?|traps?|music|tune|sounds?|shak(e|ing))\b/.exec(t);
       return no && WANTS.test(t) && !/\b(more|less|fewer|remove|delete|stop)\b/.test(t) ? one('no ' + no[0], now) : LEAVE;
     }
-    if ((found = sound(t, now))) return found;
+    if (PLAIN.test(t) && /\b(danc|cheer|celebrat|victory)/.test(t)) return { act: 'dance', says: 'He dances when he reaches the light. Pull him and the dance is yours.', pose: 'cheer' };
+    if (PLAIN.test(t) && /\b(animat|moves|poses?|key)/.test(t)) return { act: 'moves', says: 'Take his hand and pull. Then press Play.', pose: 'cheer' };
+    if ((found = noise(t) || sound(t, now))) return found;
     look = pick(t, LOOKS); colour = pick(t, COLOURS);
     if ((look || (colour && HERO.test(t))) && NONE.test(t)) return LEAVE;
     if (/\b(play as|be|become|change to|switch to|as (a|the)|want (a|the))\b/.test(t) && look) { found = { changes: { hero: { look: look } }, says: look === 'remi' ? "That's me! I'll bring my pencil." : all.heroes[look].name + ', ' + all.heroes[look].says + '.' }; }
@@ -144,7 +161,7 @@
   var FILL = /(^|[\s,;])(please|can|could|would|will|you|let'?s|i|want|to|change|set|make|give|the|my|its|this|game('s)?|it|is|be|a|an|new)[\s,]*$/i;
   /** Several wishes in one line go one after the other: "make it night and jump higher". */
   function wish(text, now) {
-    var raw = String(text || '').slice(0, 300).trim(), parts, done = [], changes = {}, state = now, act = null, pose = '';
+    var raw = String(text || '').slice(0, 300).trim(), parts, done = [], changes = {}, state = now, act = null, which = '', pose = '';
     if (!raw) return { says: 'Tell me what to change.', changes: {} };
     raw = raw.replace(/^(?:(?:hey|hi|hello|ok|okay|dear) +)?remi *[,:!.] *(?=\S)/i, '').replace(/, *remi *[!.?]*$/i, '');        // he is spoken to, not asked for
     var naming = /\byour name\b/i.test(raw) ? null : /\b(call|name|rename|called|title)\b/i.exec(raw);
@@ -164,7 +181,7 @@
     if (results.some(function (r) { return r && r !== LEAVE; })) results = results.filter(function (r) { return r !== LEAVE; }); else if (results.indexOf(LEAVE) >= 0) results = [LEAVE];
     results.forEach(function (r) {
       if (!r) return;
-      done.push(r.says); act = r.act || act; pose = r.pose || pose;
+      done.push(r.says); act = r.act || act; which = r.sound || which; pose = r.pose || pose;
       Object.keys(r.changes || {}).forEach(function (k) {
         if (k === 'name' || k === 'room') changes[k] = r.changes[k]; else changes[k] = Object.assign(changes[k] || {}, r.changes[k]);
       });
@@ -172,6 +189,7 @@
     if (!done.length) return { says: "I can't do that one here. I can write the order for Ghost Code, it can.", changes: {}, order: raw, pose: 'think' };
     var out = { says: done.slice(0, 2).join(' '), changes: changes };
     if (act) out.act = act;
+    if (which) out.sound = which;
     if (pose) out.pose = pose;
     if (missed.length) { out.says += ' "' + missed[0].slice(0, 40) + '" I can\'t do here.'; out.order = missed.join(', '); }
     return out;

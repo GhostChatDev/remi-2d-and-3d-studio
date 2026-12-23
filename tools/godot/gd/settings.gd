@@ -203,6 +203,13 @@ func _templates() -> Dictionary:
 	return {"folder": folder, "files": Array(DirAccess.get_files_at(folder)) if DirAccess.dir_exists_absolute(folder) else []}
 
 
+## Which templates of its own a preset names (custom_template) that are really there, such as the small one in tools/web.
+func _own(all: ConfigFile, options: String, folder: String) -> Array:
+	return ["debug", "release"].filter(func(kind: String) -> bool:
+		var file: String = all.get_value(options, "custom_template/" + kind, "")
+		return file != "" and FileAccess.file_exists(file if file.is_absolute_path() and not file.begins_with("res://") else folder.path_join(file.trim_prefix("res://"))))
+
+
 func _presets(path: String) -> Variant:
 	var all := ConfigFile.new()
 	if all.load(path) != OK:
@@ -210,5 +217,5 @@ func _presets(path: String) -> Variant:
 	var out := []
 	for section in all.get_sections():
 		if section.begins_with("preset.") and not section.ends_with(".options"):
-			out.append({"name": all.get_value(section, "name", ""), "platform": all.get_value(section, "platform", ""), "path": all.get_value(section, "export_path", "")})
+			out.append({"name": all.get_value(section, "name", ""), "platform": all.get_value(section, "platform", ""), "path": all.get_value(section, "export_path", ""), "own": _own(all, section + ".options", path.get_base_dir())})
 	return {"presets": out, "templates": _templates()}

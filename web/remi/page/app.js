@@ -83,7 +83,7 @@
 
   // --- the game -----------------------------------------------------------------------------------------------------------------------------
   function heard(w) {
-    Remi.animate.heard(w);
+    Remi.animate.heard(w); Remi.noises.heard(w);
     var frog = Remi.frog;
     if (w.e === 'jump') frog.hop();
     if (w.e === 'hurt') frog.pose('oops', 900);
@@ -135,13 +135,14 @@
   function asks(list) { if (list) { wishes = Remi.builder.lines(list.join('\n')); Remi.tools.update(); clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400); } return wishes; }
   var ACT = {
     undo: function () { step(past, next, 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
-    way: function () { showWay(); }, 'new': fresh, great: function () { great(); }, keep: function () { open('keep'); }
+    way: function () { showWay(); }, 'new': fresh, great: function () { great(); }, keep: function () { open('keep'); }, moves: function () { open('moves'); }, dance: function () { Remi.animate.pick('cheer'); open('moves'); },
+    noise: function (a) { Remi.tools.sounds(a.sound); open('sound'); Remi.game.send({ do: 'hear', sound: a.sound }); }
   };
   function wish(text) {
     var a = Remi.wish(text, now), acts = null, changed = Object.keys(a.changes).length ? set(a.changes) : false;
     if (a.order) { asks(wishes.concat(a.order)); acts = [['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(wishes.join('\n'))].name + ' build it', function () { open('build'); }, true]]; }
     if (a.changes.room) Remi.tools.which() !== 'room' && open('room', true);
-    if (a.act) ACT[a.act]();
+    if (a.act) ACT[a.act](a);
     say(a.says, { pose: a.pose || (changed ? 'cheer' : ''), acts: acts, must: true });
   }
   function great() { var f = {}; Object.keys(all.feel).forEach(function (k) { f[k] = 50; }); say(set({ feel: f }) ? 'The feel of the great ones. Those are the numbers we tested.' : 'It already has the feel of the great ones.', { pose: 'cheer' }); }

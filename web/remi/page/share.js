@@ -24,7 +24,7 @@
   function order(now, wishes, brief) {
     var own = Object.keys(now.moves).map(function (clip) { return Remi.all.moves[clip].name; });
     if (brief) now = Object.assign({}, now, { moves: {} });
-    return ['Build this game further. It was begun in Remi Studio; the text at the end (remi.json) holds every choice: name, hero, colours, own moves, room, feel and sound.', '',
+    return ['Build this game further. It was begun in Remi Studio; the text at the end (remi.json) holds every choice: name, hero, colours, own moves, own sounds, room, feel and tune.', '',
       '1. Save the text at the end as remi.json.' + (brief && own.length ? ' The hero has moves of his own that are too long for this text: ' + own.join(', ') + '. Ask for the file from Remi Studio (Keep, Save the file) and take that one instead.' : ''),
       '2. In the game studio repository, make the whole Godot 4.7 project from it:',
       '   godot --headless -s tools/studio.gd -- new side-action ../' + slug(now.name) + ' "' + now.name + '" from=remi.json',

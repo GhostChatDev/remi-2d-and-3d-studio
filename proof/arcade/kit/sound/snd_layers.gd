@@ -214,7 +214,7 @@ func _hear(actor: Node, what: String, how: Dictionary, style: Dictionary) -> voi
 	var now := Engine.get_physics_frames()
 	var id := actor.get_instance_id()
 	var move: String = str(how.get("move", how.get("type", "")))
-	var at: Variant = how.get("at", actor.global_position if actor is Node2D or actor is Node3D else null)
+	var at: Variant = how.get("at", actor.global_position if actor is Node2D or actor.is_class("Node3D") else null)
 	how = how.merged({"material": made_of(how.other if what == "hit" and is_instance_valid(how.get("other")) else actor)})
 	if what in ["wind", "warn", "hurt", "die"]:
 		_waiting = _waiting.filter(func(w: Dictionary) -> bool: return w.blade != id)       # the blow before is over

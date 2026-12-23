@@ -5,8 +5,8 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, WIDE = 176, HIGH = 132, FEET = [82, 116], NEAR = 26, clip = 'run', copied = null, s = null;
-  var PHASE = { startup: 'He winds up.', active: 'Here the blow counts.', recovery: 'He finds back.' }, GROUPS = { ground: 'On the ground', air: 'In the air', blow: 'Blows' };
-  var SHOW = { run: [['right', 900]], start: [['right', 250]], turn: [['right', 250], ['left', 300]], skid: [['right', 500]], crouch: [['down', 700]], jump: [['jump', 300]], apex: [['jump', 300]], fall: [['jump', 300]], land: [['jump', 300]], dash: [['dash', 60]], dash_end: [['dash', 60]],
+  var PHASE = { startup: 'He winds up.', active: 'Here the blow counts.', recovery: 'He finds back.' }, GROUPS = { ground: 'On the ground', air: 'In the air', blow: 'Blows', light: 'At the light' };
+  var SHOW = { run: [['right', 900]], start: [['right', 250]], turn: [['right', 250], ['left', 300]], skid: [['right', 500]], crouch: [['down', 700]], cheer: [], jump: [['jump', 300]], apex: [['jump', 300]], fall: [['jump', 300]], land: [['jump', 300]], dash: [['dash', 60]], dash_end: [['dash', 60]],
     sword_1: [['attack', 60]], sword_2: [['attack', 60], ['attack', 60]], sword_3: [['attack', 60], ['attack', 60], ['attack', 60]] };
   var FINE = [['look', 0, 'Face', 'looks up', 'looks down', -60, 60], ['curl', 0, 'Back', 'bent back', 'a stoop', -60, 60], ['twist', 0, 'Shoulders', 'the far one ahead', 'the near one ahead', -1.2, 1.2], ['stretch', 0, 'Body', 'pressed together', 'drawn long', 0.8, 1.25],
     ['foot_n', 2, 'Near foot', 'toes up', 'heel up', -60, 100], ['foot_f', 2, 'Far foot', 'toes up', 'heel up', -60, 100]];
@@ -156,7 +156,7 @@
     /** Nothing more is shown, and no key stays down. */
     me.hush = function () { timers.forEach(clearTimeout); timers = []; down.forEach(function (act) { press(act, false); }); };
     var tryIt = button('quiet', 'hand', 'See it in the game', function () {
-      me.hush(); o.send({ do: 'play' }); var t = 120;
+      me.hush(); o.send({ do: clip === 'cheer' ? 'glad' : 'play' }); var t = 120;
       SHOW[clip].forEach(function (p) { [true, false].forEach(function (on) { timers.push(setTimeout(press, t, p[0], on)); t += on ? p[1] : 170; }); });
     });
     var tempo = button('quiet', '', 'Slowly', function () { slow = !slow; show(); });

@@ -36,7 +36,7 @@ A fourth part has no door: **the workshop**, a computer of ours that switches on
 | **The game folder** | One project with its history: every change is a step one can go back to | `remi.json` stays the fast way for simple games; `tools/remi.gd` already makes a whole project from it |
 | **The keeper** | Saves the folder: at once in the browser, and in the person's Ghost Chat account when signed in | Ghost Chat's file storage and sign-in; the page never sees the sign-in |
 | **The scene ear** | The running game listens to the page: show what is there, choose, move, turn, size, change a value, save | `web/remi/godot/bridge.gd`, today for the game's settings, then for every part of a scene |
-| **The small web Godot** | Runs the game in the page | part `webengine`, almost finished, not reviewed: 2D 6.8 MB, 3D 8.2 MB |
+| **The small web Godot** | Runs the game in the page | `tools/engine` makes it, `tools/web` holds it, Remi Studio runs on the 2D one: 2D 6.8 MB, 3D 8.2 MB to download. Review still to come |
 | **The big web Godot** | Door 3 | the official browser build. `tools/setup.mjs` shall fetch and check it like the rest; today it does not yet |
 | **The workshop** | Downloads for each system, baked light, the tests, big imports | `tools/setup.mjs` and `tools/studio.gd` in the same kind of cloud computer that Ghost Code uses |
 | **The builders' hands** | The four agents change the same folder | `tools/godot`, 15 tools, tested |

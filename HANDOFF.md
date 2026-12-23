@@ -1,6 +1,6 @@
 # Handoff: Remi 2D and 3D Studio 🐸
 
-Written on 23 December 2026 for the session that goes on. The session before stopped all its work at 08:10 UTC, so nothing runs any more and nobody else works on this.
+Written on 23 December 2026 for the session that goes on, and brought up to date the same day by the session after it (branch `claude/friendly-hamilton-xpwrse`). What is new since then is marked **new**.
 
 **Read in this order:** this page, then [REMI-STUDIO.md](REMI-STUDIO.md) (six stages, then the apps), then [REMI-STUDIO-STAGE-2.md](REMI-STUDIO-STAGE-2.md) (the exact fixes), and [PLAN.md](PLAN.md) for the whole studio. The folder [handoff/](handoff/) holds studies, reviews, notes and scripts: open a file there only when its part is your job.
 
@@ -30,7 +30,8 @@ They are not a developer: write in short, plain words. Their wishes, in their wo
 | `main` | the studio as it was before all this |
 | Remi Studio to try (only the owner can open it) | https://claude.ai/artifact/TZzJgjSqAJBJMepoZaG58d |
 | The Held Moon, our golden room (only the owner) | https://claude.ai/artifact/2SLGL3FcFfcdZb7CdesHPE |
-| Ghost Chat | `GhostChatDev/ghost-chat`: **nothing was changed there yet** |
+| **new** The work after this page was first written | branch **`claude/friendly-hamilton-xpwrse`**, on top of `claude/studio-blueprint` |
+| **new** Ghost Chat | `GhostChatDev/ghost-chat`, branch `claude/friendly-hamilton-xpwrse`: Remi Studio as a page `/remi`, in a frame, as PipReader is. Hidden everywhere until `NEXT_PUBLIC_REMI_URL` has an address |
 
 ## 3. How to take over an unfinished part
 Each part is saved as **one commit** inside the history of `claude/studio-blueprint`. It is not in the files you see; you bring it in like this:
@@ -44,7 +45,7 @@ Tried from a fresh copy: each alone comes in clean, except `skills` (ten files).
 |---|---|---|
 | `road` | `ddbc209efe9e` | Studio fixes A1 to A4: light copy for Ghost Code (118 MB become 23), no false red without a screen, a game that stands alone, the ready start game. **Built, tests green, not reviewed** |
 | `remi` | `974e2a74a58a` | Remi Studio, the web page (`web/remi/`, read its README). **Built, tests green, not reviewed** |
-| `webengine` | `d999b725a4af` | Our own small web Godot (`tools/engine`, `tools/web`): 2D 6.8 MB and 3D 8.2 MB to download, the official one 10.2. **Almost finished, not reviewed** |
+| `webengine` | `d999b725a4af` | Our own small web Godot (`tools/engine`, `tools/web`): 2D 6.8 MB and 3D 8.2 MB to download, the official one 10.2. **new** Brought in on `claude/friendly-hamilton-xpwrse`, Remi Studio runs on it; review still to come |
 | `doors` | `5c065fe7ce9b` | Godot tools: one shelf for all, a judge for ugly pictures, a "ready?" check. Mended after a review, not looked at again |
 | `place` | `ff7eed98975e` | Painted worlds from a few pictures (`place.py`). Nearly finished, not reviewed |
 | `skills` | `bb60d59922a9` | 18 skills for any coding agent. Nearly finished. Ten files clash when it is brought in; keep the meaning of both sides |
@@ -63,9 +64,11 @@ Order that fits: `road`, `remi`, `webengine`, `doors`, `place`, `skills`, then t
 **`git merge` with these commits does nothing** ("already up to date"), because they already lie in the history. Use `cherry-pick`.
 
 ## 4. What to do next, in this order
+**new** Done since: `road` and `remi` are brought in and `remi` is reviewed and mended; `tools/setup.mjs` fetches Godot and the web template, checked; `vercel.json` makes a website of Remi Studio. Remi Studio has four more tools: **Build** (the order for Ghost Gamer, Slash, Architect and Duo), **Moves** (the hero is pulled into poses, the game paints the move anew), his **dance** at the light, and **Every sound** (eleven sounds, ten kinds, four dials, dice). All of it goes into `remi.json` and into whole Godot projects.
+
 ### First: finish stage 1
 1. **`remi`: review it strictly.** It was built and its own tests are green, but nobody else has looked at it. The review and mending steps, with the exact words, are in `handoff/scripts/remi-studio-web-*.js` (phases Review and Mend). Then make the film and the new page for the owner. Known: in the claude.ai page the browser forbids downloads, so "Keep" as a file works only on a normal website; there it needs the "copy" way or the page's download ability.
-2. **`webengine`: finish it.** Left: the two `{{...}}` places in `tools/engine/README.md` (build time: 2D about 12 minutes on 4 cores; what was tried), all example games once with the 3D template, review. Then put the small engine under Remi: `template` in `web/remi/remi.build.json`.
+2. **`webengine`: new, done except the review.** It was left: the two `{{...}}` places in `tools/engine/README.md` (build time: 2D about 12 minutes on 4 cores; what was tried), all example games once with the 3D template, review. Then put the small engine under Remi: `template` in `web/remi/remi.build.json`.
 3. Let the owner play both, and listen.
 
 ### Then: stage 2, "solve all problems"
@@ -90,7 +93,7 @@ The scripts are for Claude Code's Workflow tool. They name folders of the old ma
 - Joined studio (this branch): handbook links, chapters and contents green. The whole golden-room suite (61 files) was green the evening before.
 - `remi`: 12 page tests green; the real game takes every change and wins 60 drawn rooms; the browser test plays it on desk and phone size, out of the saved zip, with a missing part and without storage: green, no console errors.
 - `road`: `test_starters` 77 checks, `test_studio` 53, `test_template` 22, archive, contents, pictures and routing tests green. `tools/godot`: 217 of 220 green, 3 red, see below. **Not run:** its whole Godot suite.
-- `webengine`: 14 engine tests and 22 Godot checks green. In Chromium both small engines start and run about as fast as the official one. The side-action start and two arcade games (blade, monsters) ran with the 2D engine without errors; no example game was played with the final 3D one.
+- `webengine`: 14 engine tests and 22 Godot checks green. In Chromium both small engines start and run about as fast as the official one. The side-action start and two arcade games (blade, monsters) ran with the 2D engine without errors; no example game was played with the final 3D one. **new** All ten example games were played some seconds each with the final 3D engine in Chromium: no errors. Remi Studio's whole browser visit is green on the 2D one.
 - **Known red tests of `tools/godot`, older than `road`:** (1) "the example of the help is true": the start game's room is new, so the example way in `tools/godot/lib/played.mjs` (STORY) must be found again; (2) "routes: the row of a game or a job": the row for castles now names the kits `draw` and `feel` too, so the test's pattern is behind. (3) "a game that quits, crashes, hangs" was red once on a busy machine and green alone.
 - All other parts: only what their builders ran while they worked. Run their tests first.
 
