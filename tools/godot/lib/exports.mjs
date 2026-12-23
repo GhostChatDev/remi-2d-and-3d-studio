@@ -15,8 +15,8 @@ async function known(ctx) {
   return ask(ctx, 'presets', { presets });
 }
 
-/** Without templates only the data of the game can be packed. */
-const ready = (preset, templates, debug = false) => templates.files.some((f) => NEEDS[preset.platform]?.test(f) && (!/release|debug/.test(f) || f.includes(debug ? 'debug' : 'release')));
+/** Without templates only the data of the game can be packed. `own`: a template the preset itself names and that is there. */
+const ready = (preset, templates, debug = false) => preset.own.includes(debug ? 'debug' : 'release') || templates.files.some((f) => NEEDS[preset.platform]?.test(f) && (!/release|debug/.test(f) || f.includes(debug ? 'debug' : 'release')));
 
 export async function list(ctx) {
   const { presets, templates } = await known(ctx);
