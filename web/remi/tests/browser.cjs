@@ -317,7 +317,8 @@ async function oddPhone(browser, url) {
   await page.evaluate(() => { let r = Remi.app.now().room; for (let y = 1; y < 23; y++) r = Remi.room.put(r, 12, y, '#').room; Remi.app.set({ room: r }); }); await page.waitForFunction(() => Remi.app.way().done, null, { timeout: 60000 }); await wait(400); await page.screenshot({ path: path.join(SHOTS, 'odd-phone-wall.png') });
   for (const [width, height] of [[390, 844], [360, 640], [320, 568], [667, 375], [844, 390]]) {
     await page.setViewportSize({ width, height }); await wait(500); const [f2, b2, h2] = [await box('#frame'), await box('#bubble'), await box('.pageHeader')]; if (width !== 390) await page.screenshot({ path: path.join(SHOTS, `odd-phone-${width}.png`) });
-    check(b2.y + b2.height <= f2.y - 4 && b2.y >= h2.y + h2.height, `nor with buttons in it, ${width} x ${height}: ` + [h2.y + h2.height, b2.y, b2.y + b2.height, f2.y].map(Math.round));
+    const beside = width === 320;      // a small phone: the picture stands beside his words (part small), and never under them
+    check((beside ? f2.x + f2.width <= b2.x - 4 : b2.y + b2.height <= f2.y - 4) && b2.y >= h2.y + h2.height, `nor with buttons in it, ${width} x ${height}: ` + [h2.y + h2.height, b2.y, b2.y + b2.height, f2.y].map(Math.round));
   }
   await page.setViewportSize({ width: 390, height: 844 }); await page.locator('#undo').click(); await wait(400);
 
