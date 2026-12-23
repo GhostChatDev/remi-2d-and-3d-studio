@@ -45,7 +45,7 @@ p.pose("walk", 0.25)                    # stands still in a move, for pictures
 ```
 
 People face -Z, with the feet at the origin. They blink by themselves and the mouth moves in `talk`.
-Nearer than 11 m the fine body is drawn, up to 90 m the far one.
+Nearer than 11 m the fine body is drawn, up to 90 m the far one. With the light bodies of `light/` beside it a person has four sizes, and the machine (4 GB, 6 GB or more) chooses the distances: see `light/README.md`.
 
 ## What is in a file
 

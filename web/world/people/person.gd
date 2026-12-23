@@ -3,6 +3,7 @@ extends Node3D
 ## One person of the city: a made .glb with skin, hair and clothes, moves, a face that blinks and feels, and a far version.
 ## Faces -Z like every body of the studio. Feet stand at the origin.
 ##   var p := CityPerson.make("hero"); add_child(p); p.move("walk"); p.look("smile")
+## With the light bodies of light/ beside it, a person gets lighter with the distance by itself; make("hero", "low") asks for one of them.
 
 const NEAR_TO: float = 11.0        ## metres: nearer than this the fine body is shown
 const SLOW_FROM: float = 22.0      ## metres: from here the bones move only every third frame
@@ -39,13 +40,33 @@ var _owed: float = 0.0
 var _dice := RandomNumberGenerator.new()
 var _eyes_at: Node3D
 var _head_turn := Vector2.ZERO
+var _near_to: float = NEAR_TO
+var _gone_at: float = GONE_AT
+var _zooms: bool = false           ## light bodies: a long lens counts like coming nearer
 
 
-static func make(who: String) -> CityPerson:
+## size: "" = the distance chooses; "near", "middle", "low" or "far" = always this one (needs the files of light/).
+static func make(who: String, size: String = "") -> CityPerson:
 	var p := CityPerson.new()
 	p.name = who.capitalize()
 	p._build(who)
+	var l := _light()
+	if l != null and l.call("has", who):
+		l.call("dress", p, size)
 	return p
+
+
+## The script of the light bodies, if it was copied too.
+static func _light() -> Script:
+	var path := (CityPerson as Script).resource_path.get_base_dir() + "/light/city_light.gd"
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+## How far the fine body and the person are shown. CityLight.dress says it, with the distances of the machine.
+func reach(near_to: float, gone_at: float) -> void:
+	_near_to = near_to
+	_gone_at = gone_at
+	_zooms = true
 
 
 ## Everyone who was made.
@@ -194,6 +215,8 @@ func _build(who: String) -> void:
 	far.visibility_range_begin = NEAR_TO
 	far.visibility_range_begin_margin = 0.5
 	far.visibility_range_end = GONE_AT
+	for m: MeshInstance3D in [head, body, far]:    # the engine measures to the middle of this box: one box for all three, else a head loses its body for some steps
+		m.custom_aabb = AABB(Vector3(-0.9, -0.1, -0.9), Vector3(1.8, 2.2, 1.8))
 	var fm := far.mesh.surface_get_material(0) as BaseMaterial3D
 	if fm != null:
 		fm.vertex_color_use_as_albedo = false
@@ -257,15 +280,17 @@ func _process(dt: float) -> void:
 		return
 	var cam := get_viewport().get_camera_3d()
 	var dist := cam.global_position.distance_to(global_position) if cam != null else 0.0
+	if _zooms and cam != null:
+		dist *= tan(deg_to_rad(cam.fov) / 2.0) / 0.57735
 	_owed += dt
-	if dist > GONE_AT + 5.0:
+	if dist > (_gone_at * 1.1 if _zooms else _gone_at + 5.0):
 		return
 	_skip = (_skip + 1) % 3
 	if dist > SLOW_FROM and _skip != 0:
 		return
 	if player.is_playing():
 		player.advance(_owed)
-	if dist < NEAR_TO + 1.0:
+	if dist < (_near_to * 1.1 if _zooms else _near_to + 1.0):
 		_live(_owed)
 	_owed = 0.0
 
