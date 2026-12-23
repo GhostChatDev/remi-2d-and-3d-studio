@@ -128,3 +128,9 @@ test('who asks for the builders gets them, with the wish already written down', 
   assert.strictEqual(after('ask ghost code to make it night').world.time, 'night');
   for (const t of ['kill the music', 'mute the music']) assert.strictEqual(after(t).sound.tune, 'none', t);
 });
+
+test('copy, delete and bring back a game by saying so', () => {
+  const acts = { copy: ['copy this game', 'copy my game', 'duplicate the game', 'make a copy', 'make a copy of this game', 'kopieer mijn spel', 'kopiere das spiel'], drop: ['delete this game', 'delete my game', 'remove the game', 'throw this game away', 'please delete this game', 'verwijder dit spel', 'lösche das spiel'], back: ['bring it back', 'bring back my game', 'bring my game back', 'restore my game', 'undelete', 'get my game back'] };
+  for (const act of Object.keys(acts)) for (const t of acts[act]) { const a = wish(t, now); assert.strictEqual(a.act, act, t + ' -> ' + a.says); assert.deepStrictEqual([a.order, a.says], [undefined, ''], t); same(t); }
+  for (const t of ['copy the text', 'delete the floor', 'bring back the frog', 'delete the foes', 'back', 'save the game', 'make a game like mario']) assert.ok(!['copy', 'drop', 'back'].includes(wish(t, now).act), t);
+});

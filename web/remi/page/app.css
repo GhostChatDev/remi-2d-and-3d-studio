@@ -34,6 +34,16 @@ svg[data-icon] { width: 20px; height: 20px; flex: none; fill: none; stroke: curr
 .games { flex: 1; min-height: 44px; overflow: hidden auto; }
 .games .empty { padding: 4px 10px; color: var(--ink-faint); font-size: 13px; }
 .games .navItem span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game { position: relative; }
+.game .navItem { padding-right: 44px; }
+.dots { position: absolute; top: 0; right: 0; width: 42px; height: 40px; border-radius: 10px; color: var(--ink-faint); }
+.dots:hover, .dots[aria-expanded="true"] { color: var(--ink); }
+.dots svg { stroke-width: 2.6; }
+.gameActs { display: flex; gap: 6px; padding: 4px 6px 10px 34px; }
+.gameActs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-height: 40px; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-size: 13px; font-weight: 500; }
+.gameActs button:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+.gameActs svg { width: 16px; height: 16px; }
+.lost { color: var(--ink-faint); }
 .games i { width: 14px; height: 14px; flex: none; border-radius: 5px; border: 1px solid var(--border); }
 .foot { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px; }
 .foot [aria-pressed="false"] span { color: var(--ink-faint); text-decoration: line-through; text-decoration-color: var(--border-strong); }

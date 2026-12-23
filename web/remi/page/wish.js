@@ -1,6 +1,6 @@
 /* "Tell Remi what to change". One seam: wish(text, now, how) -> {says, changes, act, tool, pose, offers, order}. how: {touch: true} on a phone.
      changes   a part of remi.json, for example {feel: {jump: 70}}. Whoever uses it sends it through Remi.choices.change(), which checks and clamps it.
-     act       a thing to do instead of a change: undo, redo, play, way, new, great, keep, moves, dance, noise, surprise, open (then `tool` says which)
+     act       a thing to do instead of a change: undo, redo, play, way, new, copy, drop, back, great, keep, moves, dance, noise, surprise, open (then `tool` says which)
      offers    buttons under his words, as words.js describes them: the nearest thing he can do
      order     the words that nobody here can do; the page offers them to the builders of Ghost Code, and only a tap puts them on their list
    Today honest word rules fill it, nothing thinks in here. Whatever answers one day has to answer in the same shape. */
@@ -43,6 +43,12 @@
   var PLAY = /^(?:(?:please|ok|okay|now|again|can (?:i|we)|could i|may i|let'?s|let (?:me|us)|(?:i|we) (?:want|wanna|would like|like)(?: to)?|to|i'?d like to) )*(?:(?:play|start|restart|try|test)(?: (?:it|this|the|my|game|room|level|now|again|out|once|more|please|from|start|beginning))*|(?:run|begin) (?:it|the game|my game|this game)(?: again| now| please)*|(?:try|test) (?:the|his|my) (?:jumps?|blows?|hero|feel)|again|(?:once|one) more(?: time)?)$/;
 
   var low = function (s) { return choices.plain(s).toLowerCase().replace(/[.!?\s]+$/, '').trim(); };
+
+  // One game of the shelf as a whole. "Das Spiel" comes here as "the play".
+  var MINE = '(?:it|(?:this|my|the)(?: whole| last| old| deleted)? GAME)';
+  var SHELF = [['(?:copy|duplicate|clone) ' + MINE + '|(?:make|give me|save|i want)(?: me)? (?:a|another) (?:copy|duplicate)(?: (?:of|from) ' + MINE + ')?', 'copy'],
+    ['(?:delete|remove|erase|trash|throw away|get rid of) (?:this|my|the)(?: whole| old)? GAME|throw (?:this|my|the) GAME away', 'drop'],
+    ['(?:bring|get|give me|i want|take) (?:back ' + MINE + '|' + MINE + ' back)|(?:restore|recover|undelete) ' + MINE + '|undelete', 'back']].map(function (s) { return [new RegExp('^(?:(?:please|can you|could you|now) )*(?:' + s[0].replace(/GAME/g, '(?:game|play)') + ')(?: please| again)?$'), s[1]]; });
 
   /** Somebody says their own name, or that of the hero. The game keeps its name, unless they want it so. */
   function person(raw) {
@@ -132,7 +138,8 @@
     if (PLAY.test(t)) return { act: 'play', says: 'Have fun!' };
     if (/\b(show me (the )?way|play it yourself|you play|can (it|this) be won|is it possible)\b/.test(t)) return { act: 'way', says: 'Watch me.' };
     if (/\b(empty|blank|clear|new) (room|level|page)\b|\bclear (the )?(room|level)\b/.test(t)) return { changes: { room: rooms.empty() }, says: 'A clean room. Draw your first block. Undo brings the old one back.' };
-    if (/^(delete|remove|clear|erase|reset|empty) (everything|it all|all|(the|my|this) (whole )?game)$/.test(t)) return { says: 'Shall I clear the room, or begin a new game? This one stays in your list.', offers: [{ label: 'Clear the room', say: 'clear the room' }, { label: 'A new game', act: 'new' }], pose: 'think' };
+    if ((found = SHELF.filter(function (s) { return s[0].test(t); })[0])) return { act: found[1], says: '' };
+    if (/^((delete|remove|clear|erase|reset|empty) (everything|it all|all)|(clear|reset|empty) (the|my|this) (whole )?game)$/.test(t)) return { says: 'Shall I clear the room, or begin a new game? This one stays in your list.', offers: [{ label: 'Clear the room', say: 'clear the room' }, { label: 'A new game', act: 'new' }], pose: 'think' };
     var to = /^(?:(?:i|we|please|can|you|want|to|let'?s|give|me|make|it|play|start|begin|with|take|try|do|a|the|room|like|level|now) +)*(?:the +)?(first steps|climb|coin run|hall of hammers|long way)( +(?:room|level|please|one))*$/.exec(t);
     if (to) { to = Object.keys(all.starts).filter(function (k) { return all.starts[k].name.toLowerCase().replace(/^the /, '') === to[1]; })[0]; return { act: 'begin', start: to, says: '' }; }
     if (/^new game\b/.test(t)) return { act: 'new', says: 'A fresh game.' };
@@ -199,7 +206,7 @@
       if (out.missed < first.missed || !first.done && out.done) { first = out; heard = raw = second; }
     }
     if (heard && (out = words.answer(heard, how))) return whole(out);
-    if (heard && first.done) first.says = '"' + heard.slice(0, 60) + '": ' + first.says;
+    if (heard && first.done && first.says) first.says = '"' + heard.slice(0, 60) + '": ' + first.says;
     if (first.act === 'open' || !first.order) return first;
     near = exact.whose(low(first.order)) || words.near(first.order, (colour = TINTS.exec(first.order), TINTS.lastIndex = 0, colour && colour[0])); out = first;
     if (near && near.act === 'surprise') { if (first.done) { delete out.order; return out; } return whole({ says: '', act: 'surprise' }); }

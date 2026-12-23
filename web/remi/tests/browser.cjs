@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|inside]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|inside]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
@@ -273,6 +273,38 @@ async function oddDesk(browser, url) {
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
+/** Nothing is lost: Undo after the page was loaded again, a copy to try something wild in, a deleted game that comes back. */
+async function shelf(browser, who, how, url) {
+  console.log(`\n--- the shelf, ${who}`); const phone = who === 'phone', errors = [], page = await open(browser, how, errors, url); await ready(page);
+  const says = () => page.locator('#says').textContent(), kept = () => page.waitForFunction(() => Remi.app.way().done, null, { timeout: 60000 }).then(() => wait(600)), menu = async () => { if (phone) { await page.locator('#menu').click(); await wait(350); } };
+  const names = async () => { await menu(); const n = await page.locator('#games .navItem:not(.lost) span').allTextContents(); if (phone) { await page.keyboard.press('Escape'); await wait(350); } return n; }, again = async () => { await page.reload(); await ready(page); await wait(300); };
+  const act = async (name, label, shot) => { await menu(); await page.getByRole('button', { name: 'Copy or delete ' + name, exact: true }).click(); await wait(200); if (shot) await page.screenshot({ path: path.join(SHOTS, `shelf-${who}-${shot}.png`) }); await page.locator('.gameActs button', { hasText: label }).click(); await wait(400); };
+  const pick = async (name) => { await menu(); await page.locator('#games .navItem', { has: page.getByText(name, { exact: true }) }).click(); await wait(400); }, press = (label) => page.locator('#bubbleActs button', { hasText: label }).click();
+
+  await page.evaluate(() => { Remi.app.set({ name: 'Moss Bell' }); let r = Remi.app.now().room; for (let x = 20; x < 30; x++) r = Remi.room.put(r, x, 12, '#').room; Remi.app.set({ room: r }); }); await kept(); const drawn = await now(page);
+  await page.evaluate(() => Remi.app.wish('empty room')); await kept(); check((await now(page)).room.join() !== drawn.room.join(), 'an empty room, by accident'); await again();
+  check(await page.locator('#undo').isEnabled(), 'the page was loaded again, and the arrow back still works'); await page.locator('#undo').click(); await kept(); check((await now(page)).room.join() === drawn.room.join(), 'the drawn room is there again'); await again();
+  await page.locator('#redo').click(); await wait(200); check((await now(page)).room.join() !== drawn.room.join(), 'and so does the arrow forward'); await page.locator('#undo').click(); await kept();
+
+  await act('Moss Bell', 'Copy', 'open'); check((await now(page)).name === 'Moss Bell 2', 'a copy: ' + await says()); await page.screenshot({ path: path.join(SHOTS, `shelf-${who}-copied.png`) });
+  await page.evaluate(() => Remi.app.wish('make it night and no foes')); await kept(); await pick('Moss Bell'); await kept(); const same = await now(page); check(JSON.stringify({ ...same, way: 0 }) === JSON.stringify({ ...drawn, way: 0 }), 'something wild in the copy, and the first one is as it was');
+  check(await page.locator('#undo').isEnabled(), 'its own steps came with it');
+
+  await act('Moss Bell 2', 'Delete'); check(/"Moss Bell 2" is gone/.test(await says()) && !(await names()).includes('Moss Bell 2') && (await now(page)).name === 'Moss Bell', 'deleted: ' + await says()); await page.screenshot({ path: path.join(SHOTS, `shelf-${who}-gone.png`) });
+  await press('Bring it back'); await wait(300); check((await now(page)).name === 'Moss Bell 2' && (await now(page)).world.time === 'night', 'and brought back: ' + await says());
+  await page.evaluate(() => Remi.app.wish('delete this game')); await wait(400); check((await now(page)).name === 'Moss Bell', 'the open one deleted by saying so: ' + await says()); await kept(); await again();
+  await menu(); check(await page.locator('#games .lost').textContent() === 'Bring back "Moss Bell 2"', 'after another reload it can still be had'); await page.screenshot({ path: path.join(SHOTS, `shelf-${who}-lost.png`) }); await page.locator('#games .lost').click(); await wait(400); check((await now(page)).name === 'Moss Bell 2', await says());
+
+  const other = await page.context().newPage(); await other.goto(url); await ready(other); await page.bringToFront(); await page.evaluate(() => Remi.app.wish('delete this game')); await wait(700);
+  await other.bringToFront(); await other.evaluate(() => { document.getElementById('new').click(); Remi.app.set({ name: 'Other Tab' }); }); await wait(900); await page.bringToFront(); await again(); const all = await names(); check(!all.includes('Moss Bell 2') && all.includes('Other Tab') && all.includes('Moss Bell'), 'a second tab does not bring a deleted game back: ' + all); await other.close();
+  for (const n of all) { await act(n, 'Delete'); } const last = await names(); check(last.length === 1 && !all.includes(last[0]), 'who deletes all of them stands in a fresh one: ' + last); await page.evaluate(() => Remi.app.wish('bring it back')); await wait(400); check(all.includes((await now(page)).name), 'and gets them back by saying so: ' + await says());
+
+  await page.evaluate(() => { for (let size = 1e6; size > 10; size = Math.floor(size / 4)) try { for (let i = 0; ; i++) localStorage.setItem('full' + size + i, 'x'.repeat(size)); } catch (e) { /* that size no longer fits */ } });
+  let games = 0; while (games < 12 && !/No room left/.test(await says())) { await page.evaluate((n) => { Remi.app.wish('new game'); Remi.app.set({ name: 'Tight ' + n }); }, games++); await wait(700); }      // the steps and the deleted games make room for the first ones
+  check(games > 1 && /No room left/.test(await says()), 'a full browser is told, after ' + games + ' more games: ' + await says()); await page.screenshot({ path: path.join(SHOTS, `shelf-${who}-full.png`) }); await again(); check((await now(page)).name === 'Tight ' + (games - 2), 'and all that was kept before is there: ' + (await now(page)).name);
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 async function oddPhone(browser, url) {
   console.log('\n--- odd hands on a phone'); const errors = [], page = await open(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url, () => { delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen; }); await ready(page); await wait(600);
   const cdp = await page.context().newCDPSession(page), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.map(([x, y], id) => ({ x, y, id })) }), box = (s) => page.locator(s).boundingBox(), mid = (b) => [b.x + b.width / 2, b.y + b.height / 2];
@@ -306,6 +338,8 @@ async function oddPhone(browser, url) {
     if (!ONLY || /^friend(-phone)?$/.test(ONLY)) await friend(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || /^project(-desk)?$/.test(ONLY)) await godotProject(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^project(-phone)?$/.test(ONLY)) await godotProject(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (!ONLY || /^shelf(-desk)?$/.test(ONLY)) await shelf(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
+    if (!ONLY || /^shelf(-phone)?$/.test(ONLY)) await shelf(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'odd') { await oddDesk(browser, url); await oddPhone(browser, url); }
     if (made) { await outOfTheZip(browser, made.zipFile, made.n); await badDay(browser, url); }
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
