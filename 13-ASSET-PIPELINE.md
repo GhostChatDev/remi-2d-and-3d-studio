@@ -110,7 +110,7 @@ In Godot 4 the **filter is not an import setting**: it comes from the project de
 03 ("Backgrounds for cutting out") says how to ask for a clean key background. Then:
 1. **Pixel art:** shrink to the real size with nearest-neighbor first (03 part 1). Then only exact `#ff00ff` becomes transparent. Any pixel that is "almost magenta" is a mistake: snap it to the palette by hand or by script.
 2. **HD art:** pixels very close to `#ff00ff` become transparent; edge pixels a little further away become half transparent, and their pink tint is taken out. Then check the edges at 400% zoom (03).
-3. **Tool:** the sprite kit when offered (key, align, pack, drift check). If not, a small Python (Pillow) or GDScript tool in `tools/` (never exported). Ghost Code says which one it used.
+3. **Tool:** a hero from one painted picture: `python3 tools/pictures/hero.py --help` leads you (43). Else the sprite kit when offered (key, align, pack, drift check). If not, a small Python (Pillow) or GDScript tool in `tools/` (never exported). Ghost Code says which one it used.
 4. **Test, on every PNG in `art/`:** no visible pixel is still magenta-ish.
 ```gdscript
 # in tests/test_art.gd

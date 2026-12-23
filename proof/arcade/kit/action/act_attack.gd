@@ -91,6 +91,11 @@ func allows(action: String, step: int, connected: bool) -> bool:
 	return (cancel.has(action) and step >= int(cancel[action])) or (connected and cancel_hit.has(action) and step >= int(cancel_hit[action]))
 
 
+## May anything at all break in at this step?
+func opens(step: int, connected: bool) -> bool:
+	return (cancel.keys() + cancel_hit.keys() + ["next"]).any(func(action: String) -> bool: return allows(action, step, connected))
+
+
 ## The hit box in the world at this step; no size while nothing hits.
 func box_at(step: int, feet: Vector2, facing: int) -> Rect2i:
 	if not is_active(step):

@@ -1,0 +1,298 @@
+{
+	"picture": [
+		480,
+		270
+	],
+	"size": [
+		3720,
+		270
+	],
+	"ramps": {
+		"night": [
+			"#0a0818",
+			"#14122e",
+			"#1b2246",
+			"#1f3a5a",
+			"#25586c",
+			"#35797e",
+			"#5a9f94",
+			"#94c5a6",
+			"#d3e3b2",
+			"#fff5cc"
+		],
+		"moon": [
+			"#4d2242",
+			"#96484e",
+			"#d0855a",
+			"#eebf7e",
+			"#fbe6b4",
+			"#fffdf0"
+		]
+	},
+	"light": {
+		"pivot": [
+			992,
+			-330
+		],
+		"long": 430.0,
+		"turn": 24.0,
+		"depth": 0.9,
+		"home": 760,
+		"rings": [
+			92,
+			128,
+			215,
+			420
+		],
+		"cell": [
+			10,
+			6
+		],
+		"rays": [
+			[
+				-74,
+				4
+			],
+			[
+				-55,
+				3
+			],
+			[
+				-20,
+				5
+			],
+			[
+				14,
+				3
+			],
+			[
+				43,
+				7
+			],
+			[
+				66,
+				2.5
+			]
+		],
+		"ray": [
+			68,
+			330
+		]
+	},
+	"layers": [
+		{
+			"name": "far",
+			"depth": 0.108,
+			"takes": []
+		},
+		{
+			"name": "mist",
+			"depth": 0.28,
+			"takes": [
+				"ray"
+			],
+			"drift": 0.06,
+			"wide": 900
+		},
+		{
+			"name": "end",
+			"depth": 0.35,
+			"takes": [
+				"ray"
+			]
+		},
+		{
+			"name": "wall",
+			"depth": 0.6,
+			"pool": [
+				418,
+				86,
+				27,
+				96,
+				260,
+				0.62,
+				1.35,
+				420
+			]
+		},
+		{
+			"name": "porters",
+			"depth": 0.85,
+			"takes": [
+				"glow"
+			],
+			"top": 6
+		},
+		{
+			"name": "lamps",
+			"depth": 0.85,
+			"top": 6,
+			"hang": [
+				{
+					"kind": "lamp",
+					"at": [
+						92,
+						-2
+					],
+					"long": 74
+				},
+				{
+					"kind": "lamp",
+					"at": [
+						206,
+						-2
+					],
+					"long": 58
+				},
+				{
+					"kind": "lamp",
+					"at": [
+						112,
+						-2
+					],
+					"long": 34
+				},
+				{
+					"kind": "cloth",
+					"at": [
+						262,
+						-2
+					],
+					"long": 60
+				},
+				{
+					"kind": "lamp",
+					"at": [
+						462,
+						-2
+					],
+					"long": 58
+				},
+				{
+					"kind": "lamp",
+					"at": [
+						738,
+						-2
+					],
+					"long": 74
+				},
+				{
+					"kind": "lamp",
+					"at": [
+						852,
+						-2
+					],
+					"long": 58
+				},
+				{
+					"kind": "lamp",
+					"at": [
+						758,
+						-2
+					],
+					"long": 34
+				},
+				{
+					"kind": "bell",
+					"at": [
+						966,
+						-2
+					],
+					"long": 46
+				},
+				{
+					"kind": "lamp",
+					"at": [
+						1130,
+						-2
+					],
+					"long": 66
+				},
+				{
+					"kind": "chain",
+					"at": [
+						1146,
+						-2
+					],
+					"long": 96
+				},
+				{
+					"kind": "lamp",
+					"at": [
+						1220,
+						-2
+					],
+					"long": 40
+				},
+				{
+					"kind": "bell",
+					"at": [
+						1338,
+						-2
+					],
+					"long": 52
+				},
+				{
+					"kind": "chain",
+					"at": [
+						1488,
+						-2
+					],
+					"long": 44
+				}
+			]
+		},
+		{
+			"name": "moon",
+			"depth": 0.9,
+			"light": [
+				-76,
+				-190,
+				152,
+				264
+			]
+		},
+		{
+			"name": "lake",
+			"water": [
+				200,
+				70
+			],
+			"glitter": "moon"
+		},
+		{
+			"name": "way",
+			"depth": 1.0,
+			"takes": [
+				"glow"
+			],
+			"top": 6,
+			"low": -1,
+			"warm": 160
+		},
+		{
+			"name": "dust",
+			"dust": 220,
+			"to": 224
+		},
+		{
+			"name": "heroes",
+			"actors": true
+		},
+		{
+			"name": "wet",
+			"water": [
+				231,
+				5
+			],
+			"squeeze": 4.0,
+			"stroke": 2,
+			"hold": 0.4
+		},
+		{
+			"name": "near",
+			"depth": 1.35,
+			"takes": []
+		}
+	]
+}

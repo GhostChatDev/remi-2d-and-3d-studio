@@ -225,18 +225,29 @@ func _light(cells: PackedByteArray, w: int, h: int, round_: float, lift: float, 
 	for d in top + 1:
 		var t := 1.0 - minf(sqrt(d) / S / round_, 1.0)
 		high_at[d] = round_ * sqrt(1.0 - t * t) * S
+	var spans := PackedInt32Array()                # first inner cell of each piece of a row, and the first behind it
+	var i := cells.find(1)
+	while i >= 0:
+		var x := i % w
+		if x > 0 and x < w - 1:
+			var end := cells.find(0, i)
+			end = mini(end if end >= 0 else w * h, i - x + w - 1)
+			spans.append(i)
+			spans.append(end)
+			i = end - 1
+		i = cells.find(1, i + 1)
 	var up := PackedInt32Array()                   # square of the distance to the edge, only up and down
+	var down := PackedInt32Array()
 	up.resize(w * h)
-	for x in w:
-		var d := 0
-		for i in range(x, x + w * h, w):
-			d = d + 1 if cells[i] else 0
-			up[i] = d
-		d = 0
-		for i in range(x + w * (h - 1), -1, -w):
-			d = d + 1 if cells[i] else 0
-			var one := mini(mini(up[i], d), most)
-			up[i] = one * one
+	down.resize(w * h)
+	for s in range(0, spans.size(), 2):
+		for k in range(spans[s], spans[s + 1]):
+			up[k] = up[k - w] + 1 if k >= w else 1
+	for s in range(spans.size() - 2, -1, -2):
+		for k in range(spans[s], spans[s + 1]):
+			down[k] = down[k + w] + 1 if k + w < w * h else 1
+			var one := mini(mini(up[k], down[k]), most)
+			up[k] = one * one
 	# In each row the lowest sum of up and the square of the way sideways, by the lower envelope of parabolas.
 	var z := PackedFloat32Array()
 	z.resize(w * h)
@@ -244,52 +255,43 @@ func _light(cells: PackedByteArray, w: int, h: int, round_: float, lift: float, 
 	var low_from := PackedInt32Array()
 	low_at.resize(w + 2)
 	low_from.resize(w + 2)
-	var spans := PackedInt32Array()                # first and last inner cell of each piece of a row
-	for y in h:
-		var row := y * w
-		var x := 1
-		while x < w - 1:
-			if not cells[row + x]:
-				x += 1
-				continue
-			var from := x
-			while x < w - 1 and cells[row + x]:
-				x += 1
-			spans.append(row + from)
-			spans.append(row + x)
-			var k := 0
-			low_at[0] = from - 1
-			low_from[0] = from - 1
-			for q in range(from, x + 1):
-				var f := up[row + q] + q * q if q < x else q * q
-				var s := 0
-				while true:
-					var p := low_at[k]
-					var fp := up[row + p] + p * p if p >= from else p * p
-					s = (f - fp) / (2 * (q - p)) + 1 if f > fp else -((fp - f) / (2 * (q - p)))
-					if s > low_from[k] or k == 0:
-						break
-					k -= 1
-				if s <= x:
-					k += 1
-					low_at[k] = q
-					low_from[k] = maxi(s, from)
-			var i := 0
-			for q in range(from, x):
-				while i < k and low_from[i + 1] <= q:
-					i += 1
-				var p := low_at[i]
-				z[row + q] = high_at[mini(top, (up[row + p] if p >= from else 0) + (q - p) * (q - p))]
+	for s in range(0, spans.size(), 2):
+		var row := spans[s] - spans[s] % w
+		var from := spans[s] - row
+		var x := spans[s + 1] - row
+		var k := 0
+		low_at[0] = from - 1
+		low_from[0] = from - 1
+		for q in range(from, x + 1):
+			var f := up[row + q] + q * q if q < x else q * q
+			var cut := 0
+			while true:
+				var p := low_at[k]
+				var fp := up[row + p] + p * p if p >= from else p * p
+				cut = (f - fp) / (2 * (q - p)) + 1 if f > fp else -((fp - f) / (2 * (q - p)))
+				if cut > low_from[k] or k == 0:
+					break
+				k -= 1
+			if cut <= x:
+				k += 1
+				low_at[k] = q
+				low_from[k] = maxi(cut, from)
+		var at := 0
+		for q in range(from, x):
+			while at < k and low_from[at + 1] <= q:
+				at += 1
+			var p := low_at[at]
+			z[row + q] = high_at[mini(top, (up[row + p] if p >= from else 0) + (q - p) * (q - p))]
 	# Softened over 5 x 5 cells; its slope is a difference of sums.
 	var sums := PackedFloat32Array()
 	var steps := PackedFloat32Array()
 	sums.resize(w * h)
 	steps.resize(w * h)
 	for s in range(0, spans.size(), 2):
-		for i in range(maxi(spans[s] - 2, 3), mini(spans[s + 1] + 2, w * h - 3)):
-			var inner := z[i - 2] + z[i + 2]
-			sums[i] = inner + z[i - 1] + z[i] + z[i + 1]
-			steps[i] = z[i + 3] + z[i + 2] - z[i - 2] - z[i - 3]
+		for k in range(maxi(spans[s] - 2, 3), mini(spans[s + 1] + 2, w * h - 3)):
+			var inner := z[k - 2] + z[k + 2]
+			sums[k] = inner + z[k - 1] + z[k] + z[k + 1]
+			steps[k] = z[k + 3] + z[k + 2] - z[k - 2] - z[k - 3]
 	var tones := PackedByteArray()
 	tones.resize(w * h)
 	var w2 := w * 2
@@ -300,18 +302,18 @@ func _light(cells: PackedByteArray, w: int, h: int, round_: float, lift: float, 
 	var many := limits.size()
 	var folded := not creases.is_empty()
 	for s in range(0, spans.size(), 2):
-		for i in range(spans[s], spans[s + 1]):
-			if i < w3 or i >= w * h - w3:
+		for k in range(spans[s], spans[s + 1]):
+			if k < w3 or k >= w * h - w3:
 				continue
-			var gx := steps[i - w2] + steps[i - w] + steps[i] + steps[i + w] + steps[i + w2]
-			var gy := sums[i + w3] + sums[i + w2] - sums[i - w2] - sums[i - w3]
+			var gx := steps[k - w2] + steps[k - w] + steps[k] + steps[k + w] + steps[k + w2]
+			var gy := sums[k + w3] + sums[k + w2] - sums[k - w2] - sums[k - w3]
 			var lit := (bright - gx * lx - gy * ly) / sqrt((gx * gx + gy * gy) * 0.0004 + 1.0) + lift
 			if folded:
-				lit += creases[i]
+				lit += creases[k]
 			var t := 0
 			while t < many and lit >= limits[t]:
 				t += 1
-			tones[i] = t
+			tones[k] = t
 	return tones
 
 
@@ -353,23 +355,16 @@ func _set_pixels(cells: PackedByteArray, tones: PackedByteArray, box: Rect2i, co
 	there.resize(w * h)
 	for y in h:
 		for x in w:
-			var count := 0
-			var sum := 0
-			var i := y * S * cw + x * S
-			for k in S:
-				if cells[i]:
-					count += 1
-					sum += tones[i]
-				if cells[i + 1]:
-					count += 1
-					sum += tones[i + 1]
-				if cells[i + 2]:
-					count += 1
-					sum += tones[i + 2]
-				if cells[i + 3]:
-					count += 1
-					sum += tones[i + 3]
-				i += cw
+			var i := y * S * cw + x * S                # four cells at a time: each is a byte, 1 if it is there
+			var c0 := cells.decode_u32(i)
+			var c1 := cells.decode_u32(i + cw)
+			var c2 := cells.decode_u32(i + cw * 2)
+			var c3 := cells.decode_u32(i + cw * 3)
+			if c0 | c1 | c2 | c3 == 0:
+				continue
+			var count := (c0 + c1 + c2 + c3) * 0x01010101 >> 24 & 255                # the four bytes added up
+			var sum := ((tones.decode_u32(i) & c0 * 255) + (tones.decode_u32(i + cw) & c1 * 255) + (tones.decode_u32(i + cw * 2) & c2 * 255)
+				+ (tones.decode_u32(i + cw * 3) & c3 * 255)) * 0x01010101 >> 24 & 255
 			if count >= need:
 				var t := (sum * 2 + count) / (count * 2)
 				if t % 2 == 1 and (sum * 2 + count) % (count * 2) == 0:       # exactly between two: the even one

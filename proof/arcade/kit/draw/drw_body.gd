@@ -5,7 +5,7 @@ extends RefCounted
 ##   var ink := body.paint(body.stance({"lean": 20, "hand_n": [0.9, 0.0]}), Vector2i(176, 150), Vector2(80, 120))
 ## A pose is numbers that fit every body (see drw_moves.gd); stance() makes places in px of it for this body; paint() draws them.
 ##
-## BODY: {"bones", "ramps", "order", "groups", "far", "cloth", "over"}
+## BODY: {"bones", "ramps", "order", "groups", "far", "cloth", "over", "moves", "poses", "own_moves", "own_poses"}
 ##   bones    lengths in px, see BONES. The far and the near arm and leg share them.
 ##   ramps    name -> 3 to 5 colours, dark to light
 ##   order    names of groups, back to front. A group "leg" is written once: "leg_f" is the far one (darker by `far`), "leg_n" the near one
@@ -22,6 +22,9 @@ extends RefCounted
 ##            the body is "loose"; "only_loose": it is not there before that
 ##   stretchy arms may grow longer than their bones to hold a load with both hands: for blocks on a cord
 ##   over     groups that lie before live cloth, such as the near arm and the weapon
+##   own_moves, own_poses   moves and poses of this body alone, beside the library or in place of one of its names: a new blow gets its picture here.
+##            moves, poses  another library: "moves": DrwFoeMoves.ALL, "poses": DrwFoeMoves.POSES. Left out: DrwMoves
+## problems() names what is wrong in it, in plain words; kit/draw/tools/draw.gd says it before it paints.
 
 const BONES: Dictionary = {
 	"thigh": 18.0, "shin": 17.5, "ankle": 3.0,            # ankle: height above the sole
@@ -39,6 +42,7 @@ const REST: Dictionary = {
 	"hand_n": Vector2(0.2, 0.9), "hand_f": Vector2(0.2, 0.9), "bend_n": 1.0, "bend_f": 1.0, "grip": 0.0, "blade": 60.0, "reach": 1.0, "loose": 0.0, "roll": 0.0, "spin": 0.0, "air": 0.0,
 	"foot_n": Vector3(-0.2, 0, 0), "foot_f": Vector3(0.2, 0, 0), "wind": Vector2.ZERO}
 
+const PLACES: Array[String] = ["trunk", "head", "weapon", "load", "hand", "foot", "thigh", "shin", "upper", "lower"]      # what "on" may name, beside a cloth
 const LOOSE: float = 0.4           # how much longer the bones of a loose body are
 
 var bones: Dictionary
@@ -55,8 +59,59 @@ static func make(from: Dictionary) -> DrwBody:
 	b.data = from
 	b.bones = BONES.merged(from.get("bones", {}), true)
 	for name: String in from.ramps:
-		b.ramps[name] = DrwInk.ramp(from.ramps[name])
+		if from.ramps[name].all(func(c: Variant) -> bool: return c is String and Color.html_is_valid(c)):      # else problems() says so
+			b.ramps[name] = DrwInk.ramp(from.ramps[name])
 	return b
+
+
+## Every move this body can do: the library, and its own.
+func moves() -> Dictionary:
+	return (data.get("moves", DrwMoves.ALL) as Dictionary).merged(data.get("own_moves", {}), true)
+
+
+func poses() -> Dictionary:
+	return (data.get("poses", DrwMoves.POSES) as Dictionary).merged(data.get("own_poses", {}), true)
+
+
+func move(clip: String) -> DrwMove:
+	return DrwMove.make(moves()[clip], poses(), moves())
+
+
+## Changes with everything that is written in the body and its moves. A baked sheet keeps it ("body"): is it another one, bake again.
+func mark() -> String:
+	return JSON.stringify([data, moves(), poses()]).md5_text().left(12)
+
+
+## What is wrong in the data, in plain words. Empty: it can be painted.
+func problems() -> PackedStringArray:
+	var out := PackedStringArray()
+	var cloth: Dictionary = data.get("cloth", {})
+	for name: String in data.get("bones", {}):
+		if not BONES.has(name):
+			out.append("no bone '%s', only: %s" % [name, ", ".join(BONES.keys())])
+	for name: String in data.ramps:
+		var colours: Array = data.ramps[name]
+		if colours.size() < 3 or colours.size() > 5:
+			out.append("ramp '%s' has %d colours: 3 to 5, dark to light" % [name, colours.size()])
+		for c: Variant in colours:
+			if not (c is String and Color.html_is_valid(c)):
+				out.append("ramp '%s': %s is no colour like \"#dc8327\"" % [name, c])
+	for name: String in cloth:
+		if name.right(2) in ["_n", "_f"] and not data.groups.values().any(func(g: Dictionary) -> bool: return g.on == name.left(-2)):
+			out.append("cloth '%s': _n and _f mean the near and the far of two, write one group on '%s'" % [name, name.left(-2)])
+	for name: String in data.order + data.get("over", []):
+		if not data.groups.has(name) and not (name.right(2) in ["_n", "_f"] and data.groups.has(name.left(-2))):
+			out.append("order: there is no group '%s'" % name)
+	for name: String in data.groups:
+		var group: Dictionary = data.groups[name]
+		if not (name in data.order or name + "_n" in data.order or name + "_f" in data.order):
+			out.append("group '%s' is not in order: nobody paints it" % name)
+		if not (group.on in PLACES or group.on.trim_suffix("_n").trim_suffix("_f") in PLACES or cloth.has(group.on) or cloth.has(group.on + "_n") or cloth.has(group.on + "_f")):
+			out.append("group '%s' is on '%s', which is no bone and no cloth" % [name, group.on])
+		for part: Dictionary in group.parts:
+			if not part.has("stamp") and not data.ramps.has(part.get("ramp", "")):
+				out.append("group '%s': there is no ramp '%s'" % [name, part.get("ramp", "")])
+	return out
 
 
 # --- painting ---------------------------------------------------------------------------------------------------------------------

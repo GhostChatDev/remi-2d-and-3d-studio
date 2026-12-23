@@ -18,7 +18,12 @@ func _init() -> void:
 		return
 	var body := DrwBody.open(path)
 	var start := Time.get_ticks_msec()
-	var library: Dictionary = body.data.get("moves", DrwMoves.ALL)
+	for problem in body.problems():
+		printerr("DRAW: ERROR in %s: %s" % [path, problem])
+	if not body.problems().is_empty():
+		quit(1)
+		return
+	var library := body.moves()
 	var clips := PackedStringArray(o.get("clips", ",".join(library.keys())).split(",", false))
 	for clip in clips:
 		if not library.has(clip):
@@ -53,9 +58,8 @@ func _look(body: DrwBody, clips: PackedStringArray, o: Dictionary) -> Image:
 	var cell := Vector2i((Vector2(168, 128) * k).round())
 	var feet := (Vector2(80, 118) * k).round()
 	var stances: Array[Dictionary] = []
-	var library: Dictionary = body.data.get("moves", DrwMoves.ALL)
 	for clip in clips:
-		var take := DrwTake.of(body, DrwMove.make(library[clip], body.data.get("poses", DrwMoves.POSES), library))
+		var take := DrwTake.of(body, body.move(clip))
 		for step in take.shown:
 			if step >= int(o.get("from", 0)) and step <= int(o.get("to", 9999)):
 				stances.append(take.stances[step])

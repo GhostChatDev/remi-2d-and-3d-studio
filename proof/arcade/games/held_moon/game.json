@@ -1,0 +1,21 @@
+{
+	"title": "The Held Moon",
+	"line": "One room, one minute: twelve blows wind a stopped clock, and the moon that hangs in it begins to swing.",
+	"scene": "res://games/held_moon/main.tscn",
+	"order": 0,
+	"kind": "Blade action, one room",
+	"players": "1 player",
+	"keys": [
+		["Move", "Arrows, W A S D", "Stick, cross"],
+		["Jump", "Z, Space", "A"],
+		["Blade", "X, J", "X"],
+		["Lift the foe, then jump after it", "Up + X", "Up + X"],
+		["Dash", "C, L, Shift", "B"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "Every blow lights an hour. The twelfth is the one you came for.",
+	"touch": {
+		"play": {"move": "cross", "beside": 75, "buttons": [["A", "JUMP"], ["X", "BLADE"], ["B", "DASH"]]},
+		"menu": {"move": "cross", "beside": 75, "buttons": [["A", "YES"], ["B", "BACK"]]}
+	}
+}

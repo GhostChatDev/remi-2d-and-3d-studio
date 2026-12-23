@@ -2,7 +2,7 @@
 
 A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost Code project, used for every game you make in Godot 4 (Steam, Android, iOS and Web, with controller support). Each game gets its own repo; the studio stays the same.
 
-**Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 42, AGENTS.md and CONTENTS.md as project files.
+**Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 44, AGENTS.md and CONTENTS.md as project files.
 
 **Start a new game with one command.** It needs only Godot 4.7 and is written for Windows, macOS and Linux (tried on Linux only). In this folder, with the way to your Godot program in place of `godot` (on Windows the `_console.exe`):
 
@@ -102,6 +102,8 @@ About 15 seconds later `../my-game` holds a small whole game: a gray room, a her
 | [40-BAKED-SPRITES-AND-RETRO-SOUND.md](40-BAKED-SPRITES-AND-RETRO-SOUND.md) | Pixel sheets from 3D bodies, palettes, backgrounds, chip sound, tunes as text |
 | [41-TESTING-GAMES-WITH-BOTS.md](41-TESTING-GAMES-WITH-BOTS.md) | Bots that play to the end and look at the camera, breaking things on purpose, one test runner |
 | [42-ARCADE-RECIPES.md](42-ARCADE-RECIPES.md) | 8 plans that start from the tested kits in proof/arcade |
+| [43-HERO-FROM-PICTURES.md](43-HERO-FROM-PICTURES.md) | One picture of a hero, cut by Python into pieces that do every move |
+| [44-GODOT-TOOLS-FOR-AI.md](44-GODOT-TOOLS-FOR-AI.md) | The tools in tools/godot: which one when, the working loop of an AI, what not to believe |
 
 ## The 33 genres
 

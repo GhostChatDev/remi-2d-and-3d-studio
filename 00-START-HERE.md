@@ -55,11 +55,13 @@ This project turns Ghost Code into a small game studio. It makes 2D games, 2.5D 
 | 40 Baked sprites and retro sound | Pixel sheets from 3D bodies, palettes, backgrounds, chip sound, tunes as text. | Step 7 and 9 of a pixel art game. |
 | 41 Testing games with bots | Bots that play to the end and look at the camera, breaking things on purpose, one test runner. | Every step with tests. |
 | 42 Arcade recipes | 8 plans that start from the tested kits in proof/arcade. | Step 0 of a fighter, action game, castle, monster RPG, sword adventure or co-op game. |
+| 43 Hero from pictures | One picture of a hero, cut by Python into pieces that do every move. | Step 7, when the hero is painted and seen from the side. |
+| 44 Godot tools for AI | Which tool in tools/godot for which moment, and the working loop. | From the first line of code on, when an AI builds the game. |
 
 ## Setup, once (about 10 minutes)
 1. In Ghost Code, make a new project. Name it "Game Studio" (or any name you like).
 2. Open PROJECT-INSTRUCTIONS.md, copy everything, paste it into the project's Instructions box.
-3. Add files 00 to 42, AGENTS.md and CONTENTS.md to the project as project files.
+3. Add files 00 to 44, AGENTS.md and CONTENTS.md to the project as project files.
 4. Pick the agent you build games with (a game agent, like Ghost Gamer, gets the game tools: game_kit, playtest, make_image).
 
 ## Make a game (every game)

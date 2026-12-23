@@ -15,7 +15,7 @@ The partner of 18 (2D plans) and 31 (3D plans). The difference: here the hard pa
 | A7 3D sword adventure | 33, 34, 21 | rig, action (for `act_step.gd`), sound, test | `games/warden` | hard |
 | A8 Online co-op | 35 | net, fight, rig, sound, test | `games/net_duel/haul` | hard |
 
-**A3, A4 and A5: one command.** `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"` makes the project with its kits, a gray room, a hero, a foe and tests. Add the kits sprite and rig when you bake sprites (40).
+**A3, A4 and A5: one command.** `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"` makes the project: kits, a plain room, a drawn hero and foe, a tune, tests. First give both your own look (its AGENTS.md: how).
 
 **How to copy (all others).** Copy the kit folders whole into `kit/` of your game and don't change them; your numbers and data go beside them. Copy `proof/run-tests.sh` too. *Checked:* each of these lists was copied into an empty project, and every script in it loads. The net kit needs the fight kit beside it; `rig` is there for baking sprites (40). `project.godot` must have 60 physics steps, and Jolt for A7 and A8. Then try the game itself: open `proof/arcade`, choose it, play ten minutes. That says more than this page.
 

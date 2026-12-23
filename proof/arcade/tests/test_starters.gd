@@ -4,11 +4,11 @@ extends TestKit
 ## What people ask for first, in the lines that say so: [file, what stands there, what comes instead]. The tests of a new game must stay green with all of it.
 const WISHES: Dictionary = {
 	"side-action": [
-		["game/data.gd", '"chain": ["cut", "back_cut", "lift"]', '"chain": ["cut", "back_cut", "stab", "lift"]'],
-		["game/data.gd", '	{"name": "lift",', '	{"name": "stab", "startup": 5, "active": 3, "recovery": 14, "box": Rect2i(2, -26, 44, 12), "weight": "mid", "damage": 2, "stun": 24, "lunge": 1.5, "cancel": {"next": 11}, "cancel_hit": {"next": 9}},\n	{"name": "lift",'],
-		["game/data.gd", '"jump_height": 52.0', '"jump_height": 60.0'],
-		["game/data.gd", '"size": Vector2i(18, 20), "hp": 12', '"size": Vector2i(26, 30), "hp": 30'],
-		["game/data.gd", 'PICTURE: Vector2i = Vector2i(320, 180)', 'PICTURE: Vector2i = Vector2i(480, 270)'],
+		["game/data.gd", '"chain": ["cut_1", "cut_2", "cut_3"]', '"chain": ["cut_1", "cut_2", "stab", "cut_3"]'],
+		["game/data.gd", '	{"name": "final",', '	{"name": "stab", "clip": "sword_1", "startup": 6, "active": 4, "recovery": 14, "box": Rect2i(0, -80, 104, 80), "weight": "mid", "damage": 3, "stun": 26, "lunge": 2.4, "cancel_hit": {"next": 12}},\n	{"name": "final",'],
+		["game/data.gd", '"jump_height": 138.0', '"jump_height": 160.0'],
+		["game/data.gd", '"size": Vector2i(34, 62), "hp": 18', '"size": Vector2i(44, 74), "hp": 44'],
+		["game/data.gd", 'PICTURE: Vector2i = Vector2i(480, 270)', 'PICTURE: Vector2i = Vector2i(640, 360)'],
 	],
 }
 
@@ -27,13 +27,16 @@ func run() -> void:
 		check(code == 0 and "CHECK: PASS" in out[0], "%s: one command, everything green after %.0f s" % [kind, seconds])
 		check(seconds < 60.0, "%s: in less than a minute" % kind)
 		check("ok    tests/test_play.gd" in out[0] and "ok    tests/test_rules.gd" in out[0], "%s: a bot played it to the goal, its rules hold" % kind)
-		for file in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "game/data.gd"]:
+		for file in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml", "game/data.gd", "game/hero_body.gd", "game/foe_body.gd", "art/hero.png", "art/foe.json"]:
 			check(FileAccess.file_exists(game.path_join(file)), "%s: %s" % [kind, file])
 		check(FileAccess.get_file_as_string(game.path_join("AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % kind)
+		check("node tools/godot/cli.mjs" in FileAccess.get_file_as_string(game.path_join("AGENTS.md")), "%s: AGENTS.md says how to reach the Godot tools" % kind)
 		_settings(kind, game)
+		_packed(kind, game)
+		var number := RegEx.create_from_string("\\b(480|270)\\b")
 		for folder: String in ["game", "tools"]:
 			for file in DirAccess.get_files_at(game.path_join(folder)):
-				check(file == "data.gd" or not "320" in FileAccess.get_file_as_string(game.path_join(folder).path_join(file)), "%s: %s/%s asks how large the picture is, instead of knowing it" % [kind, folder, file])
+				check(file == "data.gd" or number.search(FileAccess.get_file_as_string(game.path_join(folder).path_join(file))) == null, "%s: %s/%s asks how large the picture is, instead of knowing it" % [kind, folder, file])
 		_wishes(kind, game)
 
 
@@ -50,9 +53,27 @@ func _settings(kind: String, game: String) -> void:
 			names.append(presets.get_value(part, "name"))
 			var inside: String = presets.get_value(part, "include_filter")
 			var outside: String = presets.get_value(part, "exclude_filter")
-			check("*.json" in inside and "*.txt" in inside and "tests/*" in outside and "tools/*" in outside, "%s: %s takes data files along and leaves tests and tools at home" % [kind, names[-1]])
+			check("*.json" in inside and "*.txt" in inside and "tests/*" in outside and "tools/*" in outside and ".mcp.json,opencode.json" in outside, "%s: %s takes data files along and leaves tests, tools and the settings of AI apps at home" % [kind, names[-1]])
 	check(names == ["Web", "Windows", "macOS", "Linux"], "%s: web, Windows, macOS, Linux" % kind)
 	check(presets.get_value("preset.2.options", "application/bundle_identifier") == "com.example.mosslantern", "%s: a bundle name of its own" % kind)
+
+
+## What a player gets, with the link to the editor switched on as a person may have it: the game, and nothing of the workshop.
+func _packed(kind: String, game: String) -> void:
+	var project := FileAccess.open(game.path_join("project.godot"), FileAccess.READ_WRITE)
+	project.seek_end()
+	project.store_string("\n[editor_plugins]\n\nenabled=PackedStringArray(\"res://tools/godot/editor-link/plugin.cfg\")\n")
+	project.close()
+	var pack := game.path_join("build/all.zip")
+	DirAccess.make_dir_recursive_absolute(pack.get_base_dir())
+	var out: Array = []
+	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", game, "--export-pack", "Linux", pack], out, true)
+	var zip := ZIPReader.new()
+	check(code == 0 and zip.open(pack) == OK and not "ERROR" in out[0], "%s: it can be packed" % kind)
+	var files := Array(zip.get_files())
+	check("project.binary" in files and files.any(func(f: String) -> bool: return f.begins_with("game/")), "%s: the game is in the pack" % kind)
+	var strange := files.filter(func(f: String) -> bool: return f.begins_with("tools/") or f.begins_with("tests/") or f.get_extension() in ["mjs", "toml", "md"] or f.get_file() in [".mcp.json", "mcp.json", "opencode.json", "settings.json"])
+	check(strange.is_empty(), "%s: no tools, no tests and no settings of an AI app are in it %s" % [kind, strange])
 
 
 func _wishes(kind: String, game: String) -> void:

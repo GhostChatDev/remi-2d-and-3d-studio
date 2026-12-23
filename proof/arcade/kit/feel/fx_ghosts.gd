@@ -3,7 +3,7 @@ extends Node2D
 ## After-images: flat pictures of the body where it was, for a dash, a launcher, a signature move. One is seen only when the body has gone away
 ## from it, so a blow on the spot leaves none; and none lies on the place where a blow has landed. FxFeel hangs them behind all actors.
 ##   ghosts.leave(hero.look_body(), hero, ramp)      in the steps that shall leave one; then in every step:  ghosts.step(hero.drawn_at())
-## A body of sprites needs nothing more. A body drawn by code has a method  look_ghost(on: CanvasItem, colour: Color)  that draws its shape,
+## A body of sprites needs nothing more. A body drawn by code (or the hero himself) has a method  look_ghost(on: CanvasItem, colour: Color)  that draws its shape,
 ## feet at 0,0 and turned as it is now.
 
 const LIFE: int = 12
@@ -36,12 +36,13 @@ func leave(body: CanvasItem, who: ActBody, ramp: PackedColorArray) -> void:
 			if s != null and s.texture != null and s.is_visible_in_tree():
 				var region := s.region_rect if s.region_enabled else Rect2(Vector2.ZERO, s.texture.get_size())
 				_next.pictures.append({"texture": s.texture, "from": region, "to": s.get_rect(), "place": s.global_transform, "flip": Vector2(-1.0 if s.flip_h else 1.0, -1.0 if s.flip_v else 1.0)})
-	if _next.pictures.is_empty() and who.has_method("look_ghost"):
-		_next.item = _drawn(who, feet)
+	for by: CanvasItem in [body, who]:
+		if _next.pictures.is_empty() and _next.item == null and by != null and by.has_method("look_ghost"):
+			_next.item = _drawn(by, feet)
 
 
 ## The shape is drawn once by the hero himself, on a picture of its own; after that it only changes its colour.
-func _drawn(who: ActBody, feet: Vector2) -> Node2D:
+func _drawn(who: CanvasItem, feet: Vector2) -> Node2D:
 	var n := Node2D.new()
 	n.position = feet
 	n.use_parent_material = true
