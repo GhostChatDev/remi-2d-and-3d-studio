@@ -60,6 +60,11 @@ func _refuse() -> void:
 	check(_new("no", [good, "kits=nobody"]) == 1 and "'nobody'" in said, "from= does not hide a kit that is not there")
 	check(_new("no", [good, good]) == 2 and _new("no", ["kits=rig", good, "kits=pic"]) == 2, "each of the two words stands there once")
 	check(not DirAccess.dir_exists_absolute(_at("no")), "and none of them left a folder behind")
+	var remi: RefCounted = load(home.path_join("tools/remi.gd")).new()
+	remi.read(home, _at("good.json"))
+	check(remi.notes.is_empty(), "a text that leaves out the room gets the first one, and nobody is told that a room was mended %s" % [remi.notes])
+	_put("broken.json", JSON.stringify({"remi": 1, "room": "a yard"}))
+	check(remi.read(home, _at("broken.json")).get("room", []).size() == 24 and remi.notes.size() == 1, "a room that is none is mended, and that is said %s" % [remi.notes])
 
 
 ## One command, then the tests of the new game that play its room and press its buttons.
