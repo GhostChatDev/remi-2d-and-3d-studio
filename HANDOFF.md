@@ -88,7 +88,7 @@ The scripts are for Claude Code's Workflow tool. They name folders of the old ma
 **Checked on 23 December**
 - Joined studio (this branch): handbook links, chapters and contents green. The whole golden-room suite (61 files) was green the evening before.
 - `remi`: 12 page tests green; the real game takes every change and wins 60 drawn rooms; the browser test plays it on desk and phone size, out of the saved zip, with a missing part and without storage: green, no console errors.
-- `road`: `test_starters` 77 checks, `test_studio` 53, `test_template` 22, archive, contents, pictures and routing tests green. `tools/godot`: 138 green, 3 red, see below. **Not run:** its whole Godot suite.
+- `road`: `test_starters` 77 checks, `test_studio` 53, `test_template` 22, archive, contents, pictures and routing tests green. `tools/godot`: 217 of 220 green, 3 red, see below. **Not run:** its whole Godot suite.
 - `webengine`: 14 engine tests and 22 Godot checks green. In Chromium both small engines start and run about as fast as the official one. The side-action start and two arcade games (blade, monsters) ran with the 2D engine without errors; no example game was played with the final 3D one.
 - **Known red tests of `tools/godot`, older than `road`:** (1) "the example of the help is true": the start game's room is new, so the example way in `tools/godot/lib/played.mjs` (STORY) must be found again; (2) "routes: the row of a game or a job": the row for castles now names the kits `draw` and `feel` too, so the test's pattern is behind. (3) "a game that quits, crashes, hangs" was red once on a busy machine and green alone.
 - All other parts: only what their builders ran while they worked. Run their tests first.
