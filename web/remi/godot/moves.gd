@@ -1,7 +1,7 @@
 class_name RemiMoves
 extends Node
 ## Own moves: key poses out of remi.json (choices.gd, "moves") become pictures here, painted by the same painter that made the tested ones (kit/draw).
-## One picture in a frame, so nothing stands still for long; when a move is whole the hero wears it. The rules never change: length and phases of a
+## One picture in a frame, and none while somebody plays and the hero is on his way; when a move is whole the hero wears it. The rules never change: length and phases of a
 ## move are those of the tested one. What was painted once lies in user://moves and is there at once the next time.
 ##   moves.wear(look, sheet of bridge.gd, choices.moves)       whenever hero or moves may have changed
 ##   moves.tell(clip)             all pictures of a move for the page: {"e": "clip"} with the times, then {"e": "cell"} for each, also of one still being painted
@@ -11,11 +11,13 @@ extends Node
 const KEPT: String = "user://moves"
 const MOST: int = 60                    # moves kept there
 const HIGH: int = 4096                  # of the whole sheet: more than that some screens cannot show
+const WIDE: int = 1024                  # of the pictures of one move; where no room is left below the tested ones, a second column begins beside them
 const REST_FRAMES: int = 15             # after a pose was asked for: somebody is pulling at the hero, and he comes first
 
 var limits: RefCounted                  # choices.gd
 var say: Callable
-var slow: bool = false                  # somebody plays: a picture only now and then
+var high: int = HIGH
+var slow: bool = false                  # somebody plays, and the hero is on his way: nothing is painted, for each picture makes the game stand still for a moment
 var _looks: Dictionary = {}             # look -> {sheet, view, paper, image, body, tested: {clip: ...}, own: {clip: {mark, image, json}}}
 var _look: String = ""
 var _jobs: Array[Dictionary] = []       # {clip, mark, json, stances, places, cells}
@@ -41,7 +43,8 @@ func wear(look: String, s: Dictionary, moves: Dictionary) -> void:
 	for clip: String in now.own.keys():
 		if not moves.has(clip) or now.own[clip].mark != _mark(moves[clip]):
 			now.own.erase(clip)
-			_put(now.sheet, clip, now.tested[clip])
+			if now.tested.has(clip):            # else it never had room on the sheet
+				_put(now.sheet, clip, now.tested[clip])
 			laid = true
 			changed = changed or clip == _watched
 	var jobs: Array[Dictionary] = []
@@ -87,7 +90,7 @@ func _process(_delta: float) -> void:
 	for i in mini(_letters.size(), 6):
 		say.call(_letters.pop_front())
 	_wait -= 1
-	if _jobs.is_empty() or _wait > 0 or slow and Engine.get_process_frames() % 12 != 0:
+	if _jobs.is_empty() or _wait > 0 or slow:
 		return
 	var job := _jobs[0]
 	if not job.has("json"):
@@ -133,7 +136,7 @@ func _paint(stance: Dictionary) -> Dictionary:
 func _finish(job: Dictionary) -> void:
 	var images: Array[Image] = []
 	images.assign(job.cells.map(func(c: Dictionary) -> Image: return c.image))
-	var packed := SprBake.pack(images, 1024)
+	var packed := SprBake.pack(images, WIDE)
 	var clip := {}
 	for i in images.size():
 		var r: Rect2i = packed.rects[i]
@@ -145,35 +148,43 @@ func _finish(job: Dictionary) -> void:
 	say.call({"e": "painted", "clip": job.clip, "left": _jobs.size()})
 
 
-## The sheet of the hero with his own moves below the tested ones. The tested pictures stay where they are.
+## The sheet of the hero with his own moves below the tested ones, or beside them. The tested pictures stay where they are.
 func _lay() -> void:
 	var now: Dictionary = _looks[_look]
 	var sheet: SprSheet = now.sheet
-	var wide: int = now.image.get_width()
-	var high: int = now.image.get_height()
+	var ends: Array[int] = [now.image.get_height(), 0]                 # how far down the two columns are filled
+	var size: Vector2i = now.image.get_size()
 	var places := {}
 	for clip: String in now.own:
-		var strip: Image = now.own[clip].image
-		if high + strip.get_height() > HIGH:
-			say.call({"e": "full", "clip": clip})
-			continue
-		places[clip] = high
-		high += strip.get_height()
-		wide = maxi(wide, strip.get_width())
+		var own: Dictionary = now.own[clip]
+		var strip: Vector2i = own.image.get_size()
+		var column := 0 if ends[0] + strip.y <= high else 1
+		var full := ends[column] + strip.y > high
+		if full:
+			if not own.get("full", false):
+				say.call({"e": "full", "clip": clip})
+			if now.tested.has(clip):
+				_put(sheet, clip, now.tested[clip])
+		else:
+			places[clip] = Vector2i(column * maxi(now.image.get_width(), WIDE), ends[column])
+			ends[column] += strip.y
+			size = size.max(places[clip] + strip)
+		own.full = full
 	var whole: Image = now.image
 	if not places.is_empty():
-		whole = Image.create_empty(wide, high, false, Image.FORMAT_RGBA8)
+		whole = Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
 		whole.blit_rect(now.image, Rect2i(Vector2i.ZERO, now.image.get_size()), Vector2i.ZERO)
 	for clip: String in places:
 		var json: Dictionary = now.own[clip].json
 		var strip: Image = now.own[clip].image
-		whole.blit_rect(strip, Rect2i(Vector2i.ZERO, strip.get_size()), Vector2i(0, places[clip]))
+		whole.blit_rect(strip, Rect2i(Vector2i.ZERO, strip.get_size()), places[clip])
 		if not now.tested.has(clip):
 			now.tested[clip] = _piece(sheet, clip)
 		var clips: Dictionary = json.clips[clip].duplicate(true)
 		for phase: String in clips:
 			for frame: Array in clips[phase]:
-				frame[1] += places[clip]
+				frame[0] += places[clip].x
+				frame[1] += places[clip].y
 		_put(sheet, clip, {"clips": clips, "times": json.times[clip], "marks": json.points[clip], "steps": json.steps[clip], "ways": json.ways.get(clip), "strides": json.strides.get(clip)})
 	sheet._atlas.clear()
 	(now.paper as Sprite2D).texture = ImageTexture.create_from_image(whole)
