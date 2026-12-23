@@ -1,0 +1,15 @@
+{
+	"say": [
+		"The evening in the yard: one wave after the other. names: foes of kit/combo/data/foes.json, 4 to 8 of them. turns: how many may strike at once.",
+		"over: other numbers for all of this wave, in the words of the same file. line: what Mote says when it begins (data/words.json)."
+	],
+	"rest": 100,
+	"heals": 15,
+	"waves": [
+		{"names": ["grunt", "grunt", "grunt", "grunt"], "turns": 1, "line": "wave_1"},
+		{"names": ["grunt", "flitter", "grunt", "grunt", "flitter"], "turns": 2, "line": "wave_2"},
+		{"names": ["plated", "grunt", "grunt", "grunt", "slinger"], "turns": 2, "line": "wave_3"},
+		{"names": ["grunt", "grunt", "flitter", "slinger", "grunt", "flitter", "slinger"], "turns": 2, "line": "wave_4"},
+		{"names": ["plated", "grunt", "plated", "grunt", "slinger", "grunt", "flitter", "grunt"], "turns": 3, "line": "wave_5"}
+	]
+}

@@ -197,6 +197,7 @@ Start from recipe 02 (Roguevania action) in 18-GAME-RECIPES. My changes: {e.g. "
 8. **Light RPG levels.** Level-ups give 1 point to spend on Health, Attack, Defence or Companion (Mote's spark damage). Small numbers, clear choices.
 
 ### The numbers (starting targets)
+- **The fighting is ready:** `kit/combo` holds points 1 to 5 as data (`data/hero.json`, `data/foes.json`), played in `proof/arcade/games/reed_yard`. Try moves in the lab (`kit/combo/lab.tscn`); `kit/combo/tools/check.gd` reads a combo list and says in plain words what is wrong with it. The figures are gray stand-ins. What comes next: `proof/arcade/PAINTED.md`.
 - **All of it is a preset you can play:** `ActFeel.preset("painted")` (36 §1). Body heights come first: with a hero of 240 px, "8 tiles a second" is a slow giant.
 - **Movement:** run 4 body heights a second (15 T/s of 64 px), full speed in 0.08 s; jump 1.7 body heights (6.4 T), apex 0.33 s, fall gravity 1.8x; double jump; a dodge roll of 0.3 s over 1.6 body heights with i-frames on frames 2-12.
 - **Ground combo:** hits 1-4 at 4/3/8, 4/3/8, 5/3/10 and 8/4/18 frames (startup / active / recovery); damage 8, 8, 10, 18; reach 1.3 body heights; combo window 0.3 s; the 4th hit throws the enemy back at 7 body heights a second.

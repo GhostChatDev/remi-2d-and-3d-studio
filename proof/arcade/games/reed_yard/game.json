@@ -1,0 +1,23 @@
+{
+	"title": "Reed Yard",
+	"line": "A yard in the reeds, a blade like an oar and a moth that throws sparks: long combos against a whole crowd.",
+	"scene": "res://games/reed_yard/main.tscn",
+	"order": 9,
+	"kind": "Combo action, gray boxes",
+	"players": "1 player",
+	"keys": [
+		["Move", "Arrows, W A S D", "Stick, cross"],
+		["Jump, after a launcher: hold", "Z, Space", "A"],
+		["Blade, with up or down too", "X, J", "X"],
+		["Mote's sparks (hold)", "V, K", "Y"],
+		["Spin (hold): gathers who is marked", "F, I", "LB"],
+		["Roll", "C, L, Shift", "B"],
+		["Other sparks", "G, O", "RB"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "Two blows, a short pause, one more: another ending. Watch for the small light on the blade.",
+	"touch": {
+		"play": {"move": "cross", "beside": 96, "buttons": [["A", "JUMP"], ["X", "BLADE"], ["B", "ROLL"], ["Y", "SPARKS"], ["LB", "SPIN"], ["RB", "OTHER"]]},
+		"menu": {"move": "cross", "beside": 96, "buttons": [["A", "YES"], ["B", "BACK"]]}
+	}
+}

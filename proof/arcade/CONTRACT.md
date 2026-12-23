@@ -5,7 +5,7 @@ One Godot 4.7 project. Shared kits in `kit/`, one folder per game in `games/`. E
 ## Rules for all code
 - Typed GDScript, tabs, short `##` comment at the top of each file that says what it is. Plain words. Compatibility renderer. No addons, no downloads, no pictures or sounds from outside in the kits and examples: art and sound are made by code (a game may take those of `../../shelf`).
 - Original names, characters, moves and looks. Never the name, look or special move name of an existing game or character.
-- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Drw` drawn heroes, `Pic` heroes from pictures, `Stg` lit rooms, `Fx` feel, `Snd` sound, `Net` online, `Tch` touch, `Look` the motion viewer, `Front` the front page (`front/`). A game uses its own prefix.
+- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Cmb` painted combos, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Drw` drawn heroes, `Pic` heroes from pictures, `Stg` lit rooms, `Fx` feel, `Snd` sound, `Net` online, `Tch` touch, `Look` the motion viewer, `Front` the front page (`front/`). A game uses its own prefix.
 - **To take a kit into a new game:** copy `kit/<name>` and every kit that its `kit.json` names under `needs` (and what these need) to the same places, then `godot --headless --import` once. `kit.json` = `{"version", "godot", "needs": [...], "says": "one line", "slow": [tests of minutes]}`. `tests/test_kits_alone*.gd` does just that for every kit in an empty project: it imports, loads every script and passes its fast tests there. No file of a kit names `games/`, `front/` or `Launcher`; version goes up when a caller must change something.
 - Rules and picture are apart: rules run without a screen, the picture only reads them.
 - 60 steps a second. Frames, not seconds, for anything that is timing in a fight or an attack. Numbers have a name and a unit.
@@ -73,6 +73,17 @@ ActBody.look_points()     hand, base, tip, neck, hip, head, feet in world px, al
 ActCamera                 camera with look ahead, limits, rooms, on whole pixels or smooth
 ActMap                    a level from lines of text (solid, one-way, ladder, spikes, spawn letters) to collision and tiles
 ```
+
+## Painted combos (`kit/combo/`, prefix Cmb)
+On top of `kit/action` and `kit/feel`; no other kit is named. Lengths in body heights of the hero, times in steps, so a list fits every size.
+- Data: `data/hero.json` is the combo list (rows, moves, timing, sparks, spin, counter), `data/foes.json` the foes. A game copies both and names its own: `CmbList.open(file)`, and in that list `"foes": "foes.json"` (beside it) for waves, lab and check. What each word means stands at the end of both files and in `CmbWords`, the one table (usual, least, most, meaning) that reader, lab and check use.
+- Slips of the pen never stop a game: `CmbReader` puts the usual number there and tells it in a plain sentence, `list.problems()` (list and its foes), `CmbFoe.told(file)`. Show them while a game is made, as Reed Yard does on its title.
+- `CmbScene.make(world, map, {list, tall, seed})` puts everything in: `hero`, `mote`, `sparks`, `crowd`, `counter`, `shots`, `juice`, `show`, `camera`; `foe(kind, at)`, `play(way)` (a bot has the buttons), `clear()`.
+- `CmbHero` is an ActHero with a list. Buttons: attack the row, shoot a spark, special held the spin, aim the next kind of spark, dash the roll. `CmbHero.easy`: holding makes the row. Signals `glint` (a pause would now bring another blow), `slipped`, `spark_changed`.
+- `CmbFoe` is an ActFoe that is thrown, juggled, slammed, bounced and bowled. `juggle` and `patience` end every row; 0 means never, and the check calls that an error. Signals `struck`, `guard_broke`, `spent`, `pushed_free`, `slammed`. `take(hit)` reads `lifts pop down cost cracks quake bowls` beside the words of the action kit.
+- `CmbCrowd` gives turns (`turns`, signals `took_turn`, `beaten`). `CmbCounter`: `grew`, `reached(reward)`, `ranked`, `ended(count, xp, by_hurt)`. `CmbMote.said(id, how)`: ids in `CmbMote.SAYS`, the words belong to the game. `CmbSpin`: `meter`, `ready()`. `CmbSparks`: `stuck`, `burst`.
+- Picture: gray people (`CmbDoll`) until a skin is worn (`ActHero.skin`, `painter`). A clip `spin` is used when the picture has it, else `sword_2` to both sides in turn.
+- Tools: the lab `kit/combo/lab.tscn`; the check `godot --headless --fixed-fps 60 -s kit/combo/tools/check.gd -- list=... foe=... bots=1 words=1` (exit 1 when something is wrong); films `kit/look/film.sh row rise_row spin crowd stage=kit/combo` (`paper=1` with a painted figure).
 
 ## Monster RPG kit (`kit/rpg/`, prefix Mon)
 Pure rules without nodes.

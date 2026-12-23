@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 163,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 164,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -320,7 +320,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 17   idea 30 | lines 162-168 | 89 tokens | 30. Rockpool Shuffle
 17 - | lines 169-177 | 193 tokens | Ready prompt (step 0, from an idea)
 
-18 = 18-GAME-RECIPES.md | whole file 17002 tokens | Game recipes
+18 = 18-GAME-RECIPES.md | whole file 17093 tokens | Game recipes
 18 recipe 1 | lines 29-104 | 2414 tokens | Recipe 01. Gothic castle metroidvania
 18   - | lines 37-46 | 462 tokens | What makes it special
 18   - | lines 47-54 | 370 tokens | The numbers (starting targets)
@@ -339,46 +339,46 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 18   - | lines 148-158 | 299 tokens | Build order (steps in 07)
 18   - | lines 159-167 | 154 tokens | Common mistakes
 18   - | lines 168-180 | 315 tokens | Ready prompt (step 0)
-18 recipe 3 | lines 181-260 | 2606 tokens | Recipe 03. Painted combo action RPG
+18 recipe 3 | lines 181-261 | 2697 tokens | Recipe 03. Painted combo action RPG
 18   - | lines 189-198 | 390 tokens | What makes it special
-18   - | lines 199-209 | 565 tokens | The numbers (starting targets)
-18   - | lines 210-219 | 548 tokens | Art recipe
-18   - | lines 220-224 | 101 tokens | Sound recipe
-18   - | lines 225-227 | 42 tokens | Small first version
-18   - | lines 228-238 | 312 tokens | Build order (steps in 07)
-18   - | lines 239-247 | 163 tokens | Common mistakes
-18   - | lines 248-260 | 289 tokens | Ready prompt (step 0)
-18 recipe 4 | lines 261-345 | 2471 tokens | Recipe 04. Side-view tactics shooter
-18   - | lines 269-278 | 383 tokens | What makes it special
-18   - | lines 279-288 | 400 tokens | The numbers (starting targets)
-18   - | lines 289-295 | 302 tokens | How it is built in Godot
-18   - | lines 296-304 | 367 tokens | Art recipe
-18   - | lines 305-309 | 102 tokens | Sound recipe
-18   - | lines 310-312 | 40 tokens | Small first version
-18   - | lines 313-323 | 277 tokens | Build order (steps in 07)
-18   - | lines 324-332 | 142 tokens | Common mistakes
-18   - | lines 333-345 | 279 tokens | Ready prompt (step 0)
-18 recipe 5 | lines 346-429 | 3232 tokens | Recipe 05. Arcade commando run-and-gun
-18   - | lines 354-363 | 491 tokens | What makes it special
-18   - | lines 364-377 | 666 tokens | The numbers (starting targets)
-18   - | lines 378-387 | 579 tokens | Art recipe
-18   - | lines 388-392 | 174 tokens | Sound recipe
-18   - | lines 393-395 | 74 tokens | Small first version
-18   - | lines 396-406 | 462 tokens | Build order (steps in 07)
-18   - | lines 407-416 | 206 tokens | Common mistakes
-18   - | lines 417-429 | 327 tokens | Ready prompt (step 0)
-18 recipe 6 | lines 430-513 | 2740 tokens | Recipe 06. 2.5D arena bomber party game
-18   - | lines 438-447 | 376 tokens | What makes it special
-18   - | lines 448-456 | 315 tokens | The numbers (starting targets)
-18   - | lines 457-464 | 425 tokens | How it is built in Godot
-18   - | lines 465-472 | 353 tokens | Art recipe
-18   - | lines 473-477 | 144 tokens | Sound recipe
-18   - | lines 478-480 | 64 tokens | Small first version
-18   - | lines 481-491 | 326 tokens | Build order (steps in 07)
-18   - | lines 492-500 | 152 tokens | Common mistakes
-18   - | lines 501-513 | 303 tokens | Ready prompt (step 0)
-18 - | lines 514-520 | 236 tokens | Mix and match
-18 - | lines 521-530 | 247 tokens | Which art style from 03 for each recipe
+18   - | lines 199-210 | 655 tokens | The numbers (starting targets)
+18   - | lines 211-220 | 548 tokens | Art recipe
+18   - | lines 221-225 | 101 tokens | Sound recipe
+18   - | lines 226-228 | 42 tokens | Small first version
+18   - | lines 229-239 | 312 tokens | Build order (steps in 07)
+18   - | lines 240-248 | 163 tokens | Common mistakes
+18   - | lines 249-261 | 289 tokens | Ready prompt (step 0)
+18 recipe 4 | lines 262-346 | 2471 tokens | Recipe 04. Side-view tactics shooter
+18   - | lines 270-279 | 383 tokens | What makes it special
+18   - | lines 280-289 | 400 tokens | The numbers (starting targets)
+18   - | lines 290-296 | 302 tokens | How it is built in Godot
+18   - | lines 297-305 | 367 tokens | Art recipe
+18   - | lines 306-310 | 102 tokens | Sound recipe
+18   - | lines 311-313 | 40 tokens | Small first version
+18   - | lines 314-324 | 277 tokens | Build order (steps in 07)
+18   - | lines 325-333 | 142 tokens | Common mistakes
+18   - | lines 334-346 | 279 tokens | Ready prompt (step 0)
+18 recipe 5 | lines 347-430 | 3232 tokens | Recipe 05. Arcade commando run-and-gun
+18   - | lines 355-364 | 491 tokens | What makes it special
+18   - | lines 365-378 | 666 tokens | The numbers (starting targets)
+18   - | lines 379-388 | 579 tokens | Art recipe
+18   - | lines 389-393 | 174 tokens | Sound recipe
+18   - | lines 394-396 | 74 tokens | Small first version
+18   - | lines 397-407 | 462 tokens | Build order (steps in 07)
+18   - | lines 408-417 | 206 tokens | Common mistakes
+18   - | lines 418-430 | 327 tokens | Ready prompt (step 0)
+18 recipe 6 | lines 431-514 | 2740 tokens | Recipe 06. 2.5D arena bomber party game
+18   - | lines 439-448 | 376 tokens | What makes it special
+18   - | lines 449-457 | 315 tokens | The numbers (starting targets)
+18   - | lines 458-465 | 425 tokens | How it is built in Godot
+18   - | lines 466-473 | 353 tokens | Art recipe
+18   - | lines 474-478 | 144 tokens | Sound recipe
+18   - | lines 479-481 | 64 tokens | Small first version
+18   - | lines 482-492 | 326 tokens | Build order (steps in 07)
+18   - | lines 493-501 | 152 tokens | Common mistakes
+18   - | lines 502-514 | 303 tokens | Ready prompt (step 0)
+18 - | lines 515-521 | 236 tokens | Mix and match
+18 - | lines 522-531 | 247 tokens | Which art style from 03 for each recipe
 
 19 = 19-CHARACTER-AND-ANIMATION-SHEETS.md | whole file 5405 tokens | 19. Character and animation sheets
 19 §1 | lines 14-40 | 519 tokens | 1. Plan the cast
