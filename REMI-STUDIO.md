@@ -39,17 +39,17 @@ At most three tasks run at once. A stage is finished before the next begins.
 ### Stage 1: Remi Studio works, without AI (now)
 1. The page with Remi: name, hero, world, room, feel, sound, play, keep, share as a file.
 2. Our own small web Godot, put under it.
-3. The way from Ghost Code, Chat and Media to a game, tried and written down.
+3. The way from Ghost Code, Chat and Media to a game, tried and written down. **Done:** [REMI-STUDIO-STAGE-2.md](REMI-STUDIO-STAGE-2.md).
 
 **Finished when:** a reviewer makes three different games on a desk and a phone size without help; the mark is 9 or near it; the owner has a private link and says yes.
 
 ### Stage 2: The road into Ghost Chat
-Each line is a small change of its own, at most 400 lines, tests first.
+Each line is a small change of its own, at most 400 lines, tests first. The exact work, file by file: [REMI-STUDIO-STAGE-2.md](REMI-STUDIO-STAGE-2.md).
 1. The studio light enough for Ghost Code to copy (it would be 118 MB, the limit is 60).
 2. Ghost Code knows a game of our studio and follows its rules, not a second set.
 3. A person's own photo may be the model for the hero (today it is refused), and the AI sees its own picture before the next is paid for.
 4. Our picture orders are not mixed with the colours of an earlier picture.
-5. A play link when Ghost Code has built a game (the parts are there, the join is missing).
+5. A play link when Ghost Code has built a game: one while it works, one that stays after publishing.
 6. The page `/remi` in Ghost Chat with the bridge.
 
 **Finished when:** one sentence in Ghost Chat ends in a game to play by a link, tried from start to end.

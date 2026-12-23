@@ -54,7 +54,7 @@ A page where anybody makes a game: Remi the workshop frog greets, a real game ru
 - **Later:** more kinds of games as their start games are ready.
 
 ## 5. With Ghost Code, Chat and Media
-Aim: say an idea or give a picture in Ghost Chat, get a game to play by a link. Agents are looking for each place where that breaks today; then come small changes on both sides, at most 400 lines each, money changes alone. State: being studied, no change made yet.
+Aim: say an idea or give a picture in Ghost Chat, get a game to play by a link. Agents are looking for each place where that breaks today; then come small changes on both sides, at most 400 lines each, money changes alone. State: studied and planned ([REMI-STUDIO-STAGE-2.md](REMI-STUDIO-STAGE-2.md)), no change made yet.
 
 ## 6. Wave 2 and 3: what great games still need
 All next, in this order.
