@@ -1,0 +1,13 @@
+{
+	"say": "Young street fighter with wild hair, light at the tips, and an open sleeveless coat",
+	"height": 1.75,
+	"years": 22,
+	"targets": {"asian-male-young": 0.9, "caucasian-male-young": 0.1, "universal-male-young-maxmuscle-averageweight": 0.6, "universal-male-young-averagemuscle-minweight": 0.35, "stomach-tone-incr": 1.0, "head-invertedtriangular": 0.5, "nose-hump-incr": 0.2, "torso-vshape-incr": 0.4, "chin-prominent-incr": 0.3},
+	"skin": ["d3a07a", "73402c"],
+	"eyes": "4a2f1c",
+	"hair": {"cut": "messy", "colour": "1b1413", "tips": "b0562a", "long": [0.7, 1.25]},
+	"brows": {"thick": 1.2, "tilt": 0.6},
+	"stubble": 0.05,
+	"wear": [{"piece": "trousers", "colour": "23252d", "cut": [1.0, 3.9], "loose": 0.012}, {"piece": "jacket", "colour": "7d1f28", "trim": "d9cfb8", "arm": 0.1, "open": [0.05, 0.1], "cut": [3.2, 9]}, {"piece": "gloves", "colour": "1c1c20", "fingers": 2.62}, {"piece": "shoes", "colour": "d9cfb8", "sole_colour": "7d1f28"}, {"piece": "belt", "colour": "d9cfb8", "weave": "leather", "buckle": "8f9296", "high": 0.03}],
+	"marks": ["scar_nose"]
+}

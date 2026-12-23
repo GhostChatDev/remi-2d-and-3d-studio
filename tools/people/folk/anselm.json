@@ -1,0 +1,13 @@
+{
+	"say": "Wiry old fencer with silver hair, a moustache and rolled sleeves",
+	"height": 1.77,
+	"years": 63,
+	"targets": {"caucasian-male-young": 0.15, "caucasian-male-old": 0.85, "universal-male-young-averagemuscle-minweight": 0.75, "universal-male-young-maxmuscle-averageweight": 0.2, "head-rectangular": 0.4, "nose-scale-vert-incr": 0.4, "nose-hump-incr": 0.7, "nose-scale-depth-incr": 0.3, "both-cheek-volume-decr": 0.5, "both-cheek-bones-incr": 0.5, "both-ear-scale-incr": 0.3, "chin-prominent-incr": 0.4},
+	"skin": ["d2a083", "74402e"],
+	"eyes": "5f6f63",
+	"hair": {"cut": "swept", "colour": "a9a49c", "tips": "d2cec6", "back": 0.42, "cards": 150},
+	"beard": {"only": "lip", "long": 0.3, "cards": 110, "lip": 0.26},
+	"brows": {"thick": 1.3, "colour": "8d877e"},
+	"stubble": 0.2,
+	"wear": [{"piece": "trousers", "colour": "3b3430", "cut": [0.95, 4.05], "loose": 0.012}, {"piece": "shirt", "colour": "cfc8b8", "arm": 0.95, "cut": [3.7, 9], "neck": [0.07, 0.05]}, {"piece": "jacket", "colour": "4f2530", "trim": "b59a5c", "arm": 0.1, "open": [0.02, 0.075], "cut": [3.6, 9], "trim_wide": 0.008}, {"piece": "shoes", "colour": "241c18"}, {"piece": "belt", "colour": "241c18", "weave": "leather", "buckle": "b59a5c", "high": 0.03, "at": 3.85}]
+}
