@@ -83,7 +83,7 @@
 
   // --- the game -----------------------------------------------------------------------------------------------------------------------------
   function heard(w) {
-    Remi.animate.heard(w);
+    Remi.animate.heard(w); Remi.noises.heard(w);
     var frog = Remi.frog;
     if (w.e === 'jump') frog.hop();
     if (w.e === 'hurt') frog.pose('oops', 900);

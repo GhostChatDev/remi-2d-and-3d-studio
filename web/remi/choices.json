@@ -802,6 +802,53 @@
    "says": "only steps and blows"
   }
  },
+ "noises": {
+  "jump": "Jump",
+  "land": "Landing",
+  "step": "Step",
+  "dash": "Dash",
+  "swing": "Swing",
+  "hit": "A hit",
+  "hurt": "He is hurt",
+  "fall": "A foe falls",
+  "coin": "Coin",
+  "light": "The light",
+  "start": "Start"
+ },
+ "kinds": {
+  "chirp": "Chirp",
+  "round": "Round",
+  "zap": "Zap",
+  "thump": "Thump",
+  "puff": "Puff",
+  "bell": "Bell",
+  "string": "String",
+  "knock": "Knock",
+  "notes": "Notes",
+  "crunch": "Crunch"
+ },
+ "dials": {
+  "high": [
+   "Pitch",
+   "deep",
+   "high"
+  ],
+  "long": [
+   "Length",
+   "short",
+   "long"
+  ],
+  "slide": [
+   "Slide",
+   "it falls",
+   "it rises"
+  ],
+  "rough": [
+   "Edge",
+   "soft",
+   "rough"
+  ]
+ },
  "signs": {
   "#": [
    "block",

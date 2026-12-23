@@ -30,7 +30,7 @@
     var more = ['For ' + AGENTS[agent].name + ': ' + AGENTS[agent].how, '',
       'If the game studio (tools/studio.gd) is neither in this repository nor among its references, leave out steps 1 to 3 and make the game from the text below, in Godot 4.7, with tests:',
       '- room: rows of signs, each ' + all.room.tile + ' pixels wide and high. ' + signs + '. Small letters are decoration, a dot is air.',
-      '- feel: 0 to 100, 50 is the middle. ' + feel + '.', Object.keys(now.moves).length ? '- moves: key poses of a puppet, for the painter of the studio. Without the studio leave them out.' : '', '- Names, looks and tunes stay original.', ''].join('\n');
+      '- feel: 0 to 100, 50 is the middle. ' + feel + '.', Object.keys(now.moves).length ? '- moves: key poses of a puppet, for the painter of the studio. Without the studio leave them out.' : '', Object.keys(now.noises).length ? '- noises: sounds made by hand, as dials from 0 to 100 (50 is the middle): kind, high = pitch, long = length, slide = falls or rises, rough = edge.' : '', '- Names, looks and tunes stay original.', ''].join('\n');
     var whole = function (brief) { var text = Remi.share.order(now, wishes, brief), at = text.lastIndexOf('remi.json:\n'); return text.slice(0, at) + more + '\n' + text.slice(at); }, long = whole();
     return long.length > MOST ? whole(true) : long;
   }

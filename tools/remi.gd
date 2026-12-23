@@ -51,6 +51,7 @@ func dress(folder: String) -> void:
 	_hero()
 	_place()
 	_coins()
+	_noises()
 	_edit("game/main.gd", [['{"SOUND": 8, "MUSIC": 6,', '{"SOUND": %d, "MUSIC": %d,' % [choices.sound.loud, choices.sound.music]]])
 	if choices.sound.tune not in ["run", "none"]:
 		_copy("tunes/%s.txt" % choices.sound.tune, "game/tune.txt")
@@ -195,6 +196,18 @@ func _coins() -> void:
 		"\tif game.room.coins.all > 0:\n\t\tGameCoins.coin(self, Vector2(picture.x - 18, 16), 6.0)\n"
 		+ "\t\tvar many := \"%d/%d\" % [game.room.coins.has(), game.room.coins.all]\n\t\t_big(Vector2(picture.x - 32 - ActText.width(many), 11), many, 2.0, col.ink)\n"
 		+ "\tif game.combo_left > 0 and game.combo > 1:\n"]])
+
+
+## Sounds made by hand, as numbers: game/sounds.gd works them out.
+func _noises() -> void:
+	_copy("sounds.gd", "game/sounds.gd")
+	var lines := PackedStringArray()
+	for id: String in choices.noises:
+		lines.append("\t\"%s\": %s," % [id, JSON.stringify(choices.noises[id], "", false)])
+	if not lines.is_empty():
+		_edit("game/sounds.gd", [["const MINE: Dictionary = {}", "const MINE: Dictionary = {\n%s}" % "\n".join(lines).trim_suffix(",")]])
+	_edit("game/hero.gd", [["\tSndLayers.listen(self) ", "\tSndLayers.listen(self, GameSounds.hero) "]])
+	_edit("game/foe.gd", [["SndLayers.listen(f, {\"as\": \"foe\"})", "SndLayers.listen(f, GameSounds.foe)"]])
 
 
 func _tests() -> void:

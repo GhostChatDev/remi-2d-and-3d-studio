@@ -2,7 +2,7 @@
    A tool changes nothing by itself: it calls o.set({part of remi.json}), and o does the checking, the undo and the game. */
 (function (root) {
   'use strict';
-  var Remi = root.Remi = root.Remi || {}, all = Remi.all, o = null, panel, open = null, fresh = [], cells = {}, clock = 0;
+  var Remi = root.Remi = root.Remi || {}, all = Remi.all, o = null, panel, open = null, fresh = [], cells = {}, clock = 0, part = 'tune';
   var LIST = [['name', 'Name', 'What is your game called?'], ['hero', 'Hero', 'Who do you play?'], ['moves', 'Moves', 'Pull him into a pose. He finds the way between.'], ['world', 'World', 'Where does it happen, and when?'], ['room', 'Room', 'Draw the way to the light.'], ['feel', 'Feel', 'How does it feel in the hands?'], ['sound', 'Sound', 'What does one hear?'], ['build', 'Build', 'Ask for more. Four builders from Ghost Code make it.'], ['keep', 'Keep', 'Save it, share it, take it with you.']];
   var NAMES = ['Moss Bell', 'Night Frog', 'The Last Lamp', 'Pencil Quest', 'Red Lantern', 'Pond of Stars', 'Quick Tin', 'Under the Arches', 'Ember Steps', 'Leaf and Blade', 'The Long Jump Home', 'Silver Reeds'];
   var PLACE = ['jump', 'air', 'speed', 'blow', 'shake'];
@@ -149,6 +149,8 @@
       into.append(stack, el('p', { class: 'hint', text: 'Change something, then jump in the game. In the middle stand the numbers we tested.' }));
     },
     sound: function (into) {
+      into.append(group('Music or sounds', 'seg', [{ id: 'tune', node: el('button', { text: 'Music' }) }, { id: 'noise', node: el('button', { text: 'Every sound' }) }], function () { return part; }, function (id) { part = id; show('sound'); panel.querySelector('.seg [aria-checked=true]').focus(); }));
+      if (part === 'noise') { Remi.noises.panel(into, el, button, group, slider, { now: o.now, set: o.set, send: Remi.game.send, fresh: function (f) { fresh.push(f); }, refresh: function () { fresh.forEach(function (f) { f(); }); } }); return; }
       into.append(group('Tune', 'stack', Object.keys(all.tunes).map(function (id) { return { id: id, node: el('button', { class: 'pick row', html: Remi.icon(id === 'none' ? 'close' : 'sound') }, [el('span', {}, [el('b', { text: all.tunes[id].name }), el('small', { text: all.tunes[id].says })])]) }; }), function () { return o.now().sound.tune; }, function (id) { o.set({ sound: { tune: id } }); }));
       var loud = function (v) { return v === 0 ? 'off' : String(v); };
       into.append(el('h3', { text: 'How loud' }), el('div', { class: 'stack' }, [slider('music', 'Music', '', '', 10, function () { return o.now().sound.music; }, function (v) { o.set({ sound: { music: v } }, 'music'); }, loud), slider('loud', 'Steps and blows', '', '', 10, function () { return o.now().sound.loud; }, function (v) { o.set({ sound: { loud: v } }, 'loud'); }, loud)]));
@@ -159,7 +161,7 @@
   };
 
   function show(id) {
-    Remi.animate.leave(); open = id; fresh = []; draw.tick = null; draw.map = null;
+    Remi.animate.leave(); Remi.noises.leave(); open = id; fresh = []; draw.tick = null; draw.map = null;
     var it = LIST.filter(function (l) { return l[0] === id; })[0], body = el('div', { class: 'tool', id: 'tool-' + id });
     panel.textContent = '';
     panel.append(el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'What to change' }, LIST.map(function (l) { return el('button', { type: 'button', role: 'tab', 'data-tool': l[0], 'aria-selected': l[0] === id, html: Remi.icon(l[0]) + '<span>' + l[1] + '</span>', onclick: function () { o.open(l[0]); } }); })),
@@ -185,7 +187,7 @@
     map: function () { if (draw.map) draw.map(); },
     update: function () {
       fresh.forEach(function (f) { f(); });
-      var n = o.now(), own = Object.keys(n.moves).length, asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, moves: own ? own + ' yours' : '', world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) ? 'as tested' : 'yours', sound: n.sound.tune === 'none' ? 'no tune' : '', build: asks ? asks + (asks === 1 ? ' wish' : ' wishes') : '', keep: '' };
+      var n = o.now(), own = Object.keys(n.moves).length, asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, moves: own ? own + ' yours' : '', world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) ? 'as tested' : 'yours', sound: Object.keys(n.noises).length ? Object.keys(n.noises).length + ' yours' : n.sound.tune === 'none' ? 'no tune' : '', build: asks ? asks + (asks === 1 ? ' wish' : ' wishes') : '', keep: '' };
       document.querySelectorAll('#nav .navItem').forEach(function (b) { b.querySelector('.state').textContent = s[b.dataset.tool]; });
     }
   };

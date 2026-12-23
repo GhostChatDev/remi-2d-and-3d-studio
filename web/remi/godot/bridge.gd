@@ -5,6 +5,7 @@ extends GameMain
 ##   {"do": "choose", "choices": remi.json}   changes the running game, only what is different, without a reload
 ##   {"do": "draw", "on": true}               the world stands still and the picture goes where {"do": "show", "x": 0, "y": 306} says
 ##   {"do": "clip", "clip": "run"}            shows the page every picture of a move; {"do": "pose", ...} one pose: both see moves.gd
+##   {"do": "hear", "sound": "jump"}          plays one sound by itself and tells the page its line: {"e": "noise", "wave": [...]}
 ##   {"do": "play"} {"do": "title"} {"do": "press", "act": "jump", "down": true} {"do": "way", "way": [...]} {"do": "calm", "on": true}
 ## On a page: window.RemiPage = {start: "<remi.json>", studio: true, heard: function (line) {}}; the game puts its ear there as RemiPage.tell.
 ## Pictures and tunes from outside have one door each: wear(sheet), paint(ramps, high), tune(path).
@@ -27,6 +28,7 @@ var _moves := RemiMoves.new()                    # own moves of the hero
 var _hints: Dictionary = {}                      # all of the starter
 var _guide: WayBot
 var _was: Dictionary = {}
+var _dials: int = 0                              # steps until own sounds are worked out
 
 
 func _ready() -> void:
@@ -46,6 +48,7 @@ func _ready() -> void:
 	_numbers()
 	_look()
 	settings.merge({"SOUND": mine.sound.loud, "MUSIC": mine.sound.music}, true)
+	_dials = 6 if not mine.noises.is_empty() else 0
 	super()
 	if studio:
 		settings.merge({"SOUND": mine.sound.loud, "MUSIC": mine.sound.music, "LESS MOTION": 0}, true)
@@ -88,6 +91,7 @@ func hear(line: String) -> void:
 			Input.action_press("game_pause")
 			Input.action_release.call_deferred("game_pause")
 		"way": show_way(limits.way(w.get("way")))
+		"hear": _hear(str(w.get("sound")))
 		"clip": _moves.tell(str(w.get("clip")))
 		"pose": _moves.pose(w)
 
@@ -110,6 +114,8 @@ func choose(new: Dictionary) -> void:
 		_again()
 	elif new.hero != old.hero:
 		_glow()
+	if new.noises != old.noises:
+		_dials = 6
 	if new.feel != old.feel and not anew:
 		var hp := room.hero.hp
 		room.hero.set_feel(GameData.feel())
@@ -122,6 +128,35 @@ func choose(new: Dictionary) -> void:
 	if new.sound.tune != old.sound.tune:
 		tune(GameData.MUSIC)
 	hud.queue_redraw()
+
+
+## A dial that is still being turned makes no sound yet: a sound a frame, once the hand rests.
+func _tune_noises() -> void:
+	_dials -= 1
+	if _dials > 0:
+		return
+	for event: String in GameSounds.EVENTS:
+		if GameSounds.wear_one(event, mine.noises.get(event)):
+			_dials = 1
+			return
+
+
+## Somebody wants to hear one sound now. The page draws the line of it.
+func _hear(event: String) -> void:
+	if not GameSounds.EVENTS.has(event):
+		return
+	var how: Variant = mine.noises.get(event)
+	GameSounds.wear_one(event, how)
+	GameSounds.hear(event)
+	var wave := []
+	if how != null:
+		var s := GameSounds.render(event, how)
+		for i in 72:
+			var top := 0.0
+			for k in range(i * s.size() / 72, (i + 1) * s.size() / 72, 3):
+				top = maxf(top, absf(s[k]))
+			wave.append(roundi(top * 100.0))
+	_say({"e": "noise", "sound": event, "own": how != null, "wave": wave})
 
 
 ## The numbers of GameData, which are changeable here (see tools/build.js).
@@ -340,6 +375,8 @@ func _physics_process(delta: float) -> void:
 	_moves.slow = mode == Mode.PLAY and not studio
 	if mode == Mode.PLAY and room.hero.glad and (absf(room.hero.vel.x) > 0.3 or room.hero.vel.y < 0.0):
 		room.hero.glad = false
+	if _dials > 0:
+		_tune_noises()
 	if not drawing:
 		super(delta)
 	var now := {"mode": Mode.find_key(mode).to_lower() if not drawing else "draw", "coins": room.coins.has()}

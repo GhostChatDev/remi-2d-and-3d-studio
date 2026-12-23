@@ -12,7 +12,8 @@ const junk = first.map((l, y) => l.split('').map((c, x) => ((x * 7 + y * 5) % 11
 const inputs = [null, {}, [], 'a', { remi: 1 }, { name: '  the   MOON & sun!! ' }, { name: 'a very long name that does not fit at all' }, { name: 5 }, { name: '森' }, { name: 'Moss Bell' },
   { hero: { look: 'king', main: 'sky', second: 'plaid' } }, { hero: { look: 'tin', main: 'rose', second: 'gold' } }, { hero: 'tin' }, { world: { mood: 'ember', time: 'night' } }, { world: { mood: 1, time: 'never' } },
   { feel: { jump: 1000, air: -5, speed: 33.4, blow: '90', shake: 0 } }, { feel: { jump: 10.5, air: 49.5 } }, { sound: { tune: 'clock', music: 11, loud: -1 } }, { sound: { tune: 'none', music: 3.6 } }, { room: [] }, { room: first.slice(1) }, { room: junk }, { room: wild() }, { room: wild() },
-  { room: first.map((l) => l.replace('P', '.')) }, { room: first.map((l) => l.replace('G', '.')) }, { way: [[1, 2, [[3, 4]]], [5, 6]] }, { way: [[1, 2, [[4000, 9000], [-1, -1]]]] }, { way: 'left' }, { way: [[1]] }, { way: [[1, 2, 'x']] }];
+  { room: first.map((l) => l.replace('P', '.')) }, { room: first.map((l) => l.replace('G', '.')) }, { way: [[1, 2, [[3, 4]]], [5, 6]] }, { way: [[1, 2, [[4000, 9000], [-1, -1]]]] }, { way: 'left' }, { noises: { jump: { kind: 'zap', high: 90 }, hit: { kind: 'boom' }, horn: { kind: 'bell' }, coin: { kind: 'bell', high: '4', long: -9, slide: 1e12, rough: 33.5 }, step: null, land: { kind: 'constructor' } } }, { noises: ['jump'] },
+  { moves: { run: [{ at: 3, pose: { lean: 9 } }], fly: [], cheer: [{ at: 1.26, pose: { hand_n: [5, -0.12345] }, ease: 'x', hold: 1 }] } }, { way: [[1]] }, { way: [[1, 2, 'x']] }];
 const feels = [all.first.feel, { jump: 0, air: 0, speed: 0, blow: 0, shake: 0 }, { jump: 100, air: 100, speed: 100, blow: 100, shake: 100 }, { jump: 37, air: 81, speed: 12, blow: 66, shake: 94 }];
 
 /** Rooms as people draw them: steps, pits with spikes, walls, the light somewhere on the ground. */

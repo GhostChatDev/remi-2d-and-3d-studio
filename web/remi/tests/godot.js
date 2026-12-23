@@ -5,6 +5,7 @@ const fs = require('fs'), path = require('path'), { spawnSync } = require('child
 const work = path.resolve(process.argv[process.argv.indexOf('--work') + 1]), game = path.join(work, 'game'), into = path.join(game, 'remi_tests'), from = path.join(__dirname, 'godot');
 fs.rmSync(into, { recursive: true, force: true }); fs.mkdirSync(into);
 for (const f of ['choices.gd', 'bridge.gd', 'moves.gd', 'way_bot.gd']) fs.copyFileSync(path.join(__dirname, '../godot', f), path.join(game, 'remi', f));
+fs.copyFileSync(path.join(__dirname, '../godot/sounds.gd'), path.join(game, 'game/sounds.gd'));
 fs.copyFileSync(path.join(__dirname, '../choices.json'), path.join(game, 'remi/choices.json')); fs.copyFileSync(path.join(__dirname, '../tools/moves.gd'), path.join(into, 'moves_tool.gd'));
 for (const f of fs.readdirSync(from)) fs.copyFileSync(path.join(from, f), path.join(into, f));
 let red = 0;
