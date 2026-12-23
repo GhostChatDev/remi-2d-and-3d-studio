@@ -39,4 +39,5 @@ Measured with `measure.cjs --again 2` in Chromium on a computer without a graphi
 
 - Remi Studio (`web/remi`) runs on `web_2d.zip`: its whole visit in a real browser is green with it, on desk and phone size.
 - What a game needs and a template lacks is asked before the export (`web.gd`, `missing`). In Remi Studio that found a line that a browser would only have told in its console.
+- All ten games of `proof/arcade` were exported with `web_3d.zip`, begun and played for some seconds each in Chromium: none wrote an error, and their pictures were looked at.
 - Not tried: Safari, Firefox, a real phone, a real graphics card.
