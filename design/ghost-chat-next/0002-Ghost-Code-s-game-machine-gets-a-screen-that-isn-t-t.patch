@@ -1,0 +1,88 @@
+From e392aff07925728645be3ebe7e39bf5bba297b42 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 22:23:09 +0000
+Subject: [PATCH 2/2] Ghost Code's game machine gets a screen that isn't there,
+ so Godot can take pictures of a game; an image made before gets it too
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0112wmXnX7s99QoFPpM6UmqC
+---
+ lib/code/sandbox-tools.ts            |  8 +++++++-
+ tests/sandbox-tools-profiles.test.ts | 28 +++++++++++++++++++++++++++-
+ 2 files changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/lib/code/sandbox-tools.ts b/lib/code/sandbox-tools.ts
+index 45be716c..e8cc8b3a 100644
+--- a/lib/code/sandbox-tools.ts
++++ b/lib/code/sandbox-tools.ts
+@@ -143,6 +143,12 @@ const GAMES_PART = `if [ ! -f ${TOOLS_DIR}/games ] || { [ -e /usr/local/bin/blen
+   chmod -R a+rX ${TOOLS_DIR}
+   [ -f $t/version.txt ] && [ -x /usr/local/bin/blender-python ] && touch ${TOOLS_DIR}/games
+ fi`;
++// A screen that isn't there, so Godot can draw a game and take pictures of it (xvfb-run), and the X libraries it opens at its start.
++// Its own marker: a games image that was marked ready before this gets it too.
++const SCREEN_PART = `if [ ! -f ${TOOLS_DIR}/screen ]; then
++  dnf install -y -q --setopt=skip_missing_names_on_install=True xorg-x11-server-Xvfb xorg-x11-xauth libXcursor libXinerama libXrandr libXext >>$log 2>&1
++  command -v xvfb-run >/dev/null 2>&1 && touch ${TOOLS_DIR}/screen || echo "xvfb-run could not be installed: Godot can't take pictures here (see $log)"
++fi`;
+ const ANDROID_PART = `if [ ! -f ${TOOLS_DIR}/android ]; then
+   a=${ANDROID_HOME}; sdk=$a/cmdline-tools/latest/bin/sdkmanager
+   if [ ! -x $sdk ] && fetch "${ANDROID_SDK.url}" /tmp/clt.zip ${ANDROID_SDK.sha1} sha1; then
+@@ -155,7 +161,7 @@ const ANDROID_PART = `if [ ! -f ${TOOLS_DIR}/android ]; then
+   printf 'export ANDROID_HOME=%s ANDROID_SDK_ROOT=%s\\nexport PATH="$PATH:%s/cmdline-tools/latest/bin:%s/platform-tools"\\n' $a $a $a $a > /etc/profile.d/ghost-android.sh
+ fi`;
+ export function toolsSetup(profile: ToolsProfile): string {
+-  return [`log=${TOOLS_LOG}`, FETCH, BASE_PART, profile === "games" ? GAMES_PART : "", profile === "android" ? ANDROID_PART : "", TOOLS_VERSIONS].filter(Boolean).join("\n");
++  return [`log=${TOOLS_LOG}`, FETCH, BASE_PART, profile === "games" ? `${GAMES_PART}\n${SCREEN_PART}` : "", profile === "android" ? ANDROID_PART : "", TOOLS_VERSIONS].filter(Boolean).join("\n");
+ }
+ export const TOOLS_SETUP = toolsSetup("base");
+ 
+diff --git a/tests/sandbox-tools-profiles.test.ts b/tests/sandbox-tools-profiles.test.ts
+index 54dfbfca..92f588b8 100644
+--- a/tests/sandbox-tools-profiles.test.ts
++++ b/tests/sandbox-tools-profiles.test.ts
+@@ -28,6 +28,32 @@ test("games: Godot's Linux and Web export templates and Blender (bpy), pinned an
+   execFileSync("bash", ["-n", "-c", s]);
+ });
+ 
++// Godot draws only on a screen, and this machine has none: a game's builder could run a game but never look at it.
++test("games: a screen that isn't there (Xvfb), so Godot can take pictures; an image that was marked ready before gets it too", () => {
++  const run = (had: string[], installs: boolean) => {
++    const dir = mkdtempSync(join(tmpdir(), "ghost-screen-"));
++    const bin = join(dir, "bin"), home = join(dir, "opt"), calls = join(dir, "calls");
++    mkdirSync(bin), mkdirSync(home), writeFileSync(calls, "");
++    writeFileSync(join(bin, "dnf"), `#!/bin/sh\necho "$@" >> ${calls}\n${installs ? `printf '#!/bin/sh\\n' > ${bin}/xvfb-run; chmod 755 ${bin}/xvfb-run` : ""}\n`);
++    chmodSync(join(bin, "dnf"), 0o755);
++    for (const m of ["base", "games", ...had]) writeFileSync(join(home, m), "");
++    // Only this folder and a few plain commands on the path: the machine that runs this test may have xvfb-run itself.
++    for (const t of ["touch", "sh", "chmod", "cut", "head", "grep", "tr", "ls", "getent"]) execFileSync("bash", ["-c", `ln -s "$(command -v ${t})" ${bin}/${t}`]);
++    const s = tools.toolsSetup("games").split(tools.TOOLS_DIR).join(home).split(tools.TOOLS_LOG).join(join(dir, "log"));
++    const out = execFileSync("/bin/bash", ["-c", s], { env: { PATH: bin } as unknown as NodeJS.ProcessEnv, encoding: "utf8" });
++    return { out, calls: readFileSync(calls, "utf8"), marked: existsSync(join(home, "screen")) };
++  };
++  const old = run([], true);
++  assert.match(old.calls, /^install .*\bxorg-x11-server-Xvfb\b/, "one install, of the screen only");
++  for (const lib of ["libXcursor", "libXinerama", "libXrandr", "libXext"]) assert.match(old.calls, new RegExp(`\\b${lib}\\b`), "Godot opens it at its start");
++  assert.equal(old.marked, true);
++  assert.equal(run(["screen"], true).calls, "", "once");
++  const none = run([], false);
++  assert.equal(none.marked, false, "not there: it is tried again in the next sandbox");
++  assert.match(none.out, /Godot can't take pictures here/, "and said");
++  assert.doesNotMatch(tools.TOOLS_SETUP + tools.toolsSetup("android"), /Xvfb/, "only games carry it");
++});
++
+ test("android: Google's command-line tools (checked), licenses accepted without a prompt, one platform and its build tools", () => {
+   const s = tools.toolsSetup("android");
+   assert.match(tools.ANDROID_SDK.url, /^https:\/\/dl\.google\.com\/android\/repository\/commandlinetools-linux-\d+_latest\.zip$/);
+@@ -52,7 +78,7 @@ test("with every marker there, each profile installs nothing again and prints it
+     }
+     const home = join(dir, "opt");
+     mkdirSync(home);
+-    for (const m of ["base", "games", "android"]) writeFileSync(join(home, m), "");
++    for (const m of ["base", "games", "screen", "android"]) writeFileSync(join(home, m), "");
+     const out = execFileSync("bash", ["-c", tools.toolsSetup(profile).split(tools.TOOLS_DIR).join(home)], { env: { PATH: `${bin}:/usr/bin:/bin` } as unknown as NodeJS.ProcessEnv, encoding: "utf8" });
+     assert.equal(existsSync(calls), false, `${profile}: ${existsSync(calls) ? readFileSync(calls, "utf8") : ""}`);
+     assert.match(out, /^TOOLS: .* · blender .* · android .*$/m);
+-- 
+2.43.0
+
