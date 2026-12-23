@@ -1,0 +1,166 @@
+{
+ "say": "Heavy islander with a crown of curls, ink on arm and chest, a wrapped skirt",
+ "height": 1.88,
+ "years": 35,
+ "targets": {
+  "asian-male-young": 0.45,
+  "asian-male-old": 0.05,
+  "african-male-young": 0.45,
+  "african-male-old": 0.05,
+  "universal-male-young-maxmuscle-maxweight": 0.75,
+  "universal-male-young-maxmuscle-averageweight": 0.4,
+  "head-round": 0.5,
+  "nose-scale-horiz-incr": 0.5,
+  "both-lowerleg-muscle-incr": 0.7,
+  "both-upperarm-fat-incr": 0.3,
+  "measure-neck-circ-incr": 0.5,
+  "both-lowerarm-muscle-incr": 0.5,
+  "mouth-scale-horiz-incr": 0.35,
+  "head-fat-incr": 0.25,
+  "both-hand-scale-incr": 0.8,
+  "l-eye-scale-incr": 0.7,
+  "r-eye-scale-incr": 0.7
+ },
+ "skin": [
+  "a8714b",
+  "55301b"
+ ],
+ "eyes": "38220f",
+ "hair": {
+  "cut": "coils",
+  "colour": "1a100c",
+  "tips": "3a2114"
+ },
+ "brows": {
+  "thick": 1.4
+ },
+ "stubble": 0.5,
+ "marks": [
+  "ink_arm",
+  "ink_chest"
+ ],
+ "ink": {
+  "light": "c98552",
+  "shade": "71382f",
+  "high": "e9ae72",
+  "hair": {
+   "light": "3d2733",
+   "shade": "1a0f1a",
+   "band": [
+    0.36,
+    0.16
+   ],
+   "shine": "8d5a55",
+   "jump": 0.06
+  },
+  "brow": {
+   "light": "1c1019",
+   "shade": "1c1019",
+   "shine": "1c1019"
+  },
+  "abs": 0.5,
+  "face": {
+   "line": 1.05
+  },
+  "sign": "22131f",
+  "lip": "94453c",
+  "signs": [
+   {
+    "at": "arm",
+    "side": -1,
+    "from": -0.1,
+    "to": 0.86,
+    "many": 7,
+    "rows": [
+     "solid",
+     "teeth",
+     "thin",
+     "diamond",
+     "thin",
+     "down",
+     "solid"
+    ]
+   },
+   {
+    "at": "chest",
+    "side": -1,
+    "middle": [
+     1.55,
+     4.5
+    ],
+    "from": 0.55,
+    "to": 1.3,
+    "many": 13,
+    "rows": [
+     "solid",
+     "teeth",
+     "thin"
+    ]
+   },
+   {
+    "at": "calf",
+    "side": 1,
+    "from": 0.1,
+    "to": 0.55,
+    "many": 7,
+    "rows": [
+     "solid",
+     "teeth",
+     "thin",
+     "down",
+     "solid"
+    ]
+   }
+  ]
+ },
+ "dress": [
+  {
+   "piece": "skirt",
+   "colour": [
+    "e2622c",
+    "96302f"
+   ],
+   "trim": [
+    "f3e0b4",
+    "b0907a"
+   ],
+   "cut": [
+    1.55,
+    3.95
+   ],
+   "rows": 22,
+   "cols": 96,
+   "band": 0.085
+  },
+  {
+   "piece": "cuffs",
+   "limb": [
+    "farm",
+    "hand"
+   ],
+   "off": 0.006,
+   "rings": [
+    [
+     0.8,
+     0.0
+    ],
+    [
+     0.83,
+     0.004
+    ],
+    [
+     0.9,
+     0.004
+    ],
+    [
+     0.93,
+     0.0
+    ]
+   ],
+   "colour": [
+    "4a2f36",
+    "21141f"
+   ]
+  }
+ ]
+}

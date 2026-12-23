@@ -1,0 +1,13 @@
+{
+	"say": "Huge wrestler past fifty, bald, with a grey beard and a belly over his belt",
+	"height": 1.93,
+	"years": 52,
+	"targets": {"caucasian-male-young": 0.55, "caucasian-male-old": 0.45, "universal-male-young-maxmuscle-maxweight": 0.85, "universal-male-young-maxmuscle-averageweight": 0.35, "head-square": 0.5, "nose-scale-horiz-incr": 0.6, "nose-hump-incr": 0.5, "nose-volume-incr": 0.4, "chin-width-incr": 0.6, "measure-neck-circ-incr": 0.7, "both-lowerarm-muscle-incr": 0.7, "both-upperarm-muscle-incr": 0.5, "head-fat-incr": 0.35, "torso-scale-depth-incr": 0.4, "forehead-scale-vert-incr": 0.2},
+	"skin": ["cc987c", "6d3526"],
+	"eyes": "6d8596",
+	"hair": {"cut": "bald", "colour": "6f665e"},
+	"beard": {"long": 0.62, "cards": 330},
+	"brows": {"thick": 1.5, "colour": "5a4f48"},
+	"freckles": 0.15,
+	"wear": [{"piece": "tights", "colour": "1f3a34", "cut": [2.35, 3.9], "stripe": "c9b27a"}, {"piece": "boots", "colour": "43281c", "cut": [-9, 1.75], "trim": "c9b27a"}, {"piece": "belt", "colour": "2c1d15", "weave": "leather", "buckle": "c8a24c", "high": 0.085, "at": 3.75, "thick": 0.01}, {"piece": "wraps", "colour": "3a2a20", "weave": "leather", "sleeve": [1.55, 2.0]}]
+}

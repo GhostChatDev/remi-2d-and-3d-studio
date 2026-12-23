@@ -1,0 +1,410 @@
+{
+ "say": "Huge wrestler past fifty, bald, with a grey beard and a belly over his belt",
+ "height": 1.93,
+ "years": 52,
+ "targets": {
+  "caucasian-male-young": 0.55,
+  "caucasian-male-old": 0.45,
+  "universal-male-young-maxmuscle-maxweight": 0.85,
+  "universal-male-young-maxmuscle-averageweight": 0.35,
+  "head-square": 0.5,
+  "nose-scale-horiz-incr": 0.6,
+  "nose-hump-incr": 0.5,
+  "nose-volume-incr": 0.4,
+  "chin-width-incr": 0.6,
+  "measure-neck-circ-incr": 0.7,
+  "both-lowerarm-muscle-incr": 0.7,
+  "both-upperarm-muscle-incr": 0.5,
+  "head-fat-incr": 0.35,
+  "torso-scale-depth-incr": 0.4,
+  "forehead-scale-vert-incr": 0.2,
+  "both-hand-scale-incr": 1.0,
+  "both-hand-fingers-diameter-incr": 0.6,
+  "both-lowerarm-scale-horiz-incr": 0.4,
+  "both-lowerarm-scale-vert-incr": 0.4,
+  "l-eye-scale-incr": 0.6,
+  "r-eye-scale-incr": 0.6,
+  "stomach-pregnant-incr": 0.75,
+  "measure-waist-circ-incr": 0.45,
+  "torso-scale-horiz-incr": 0.35,
+  "stomach-tone-decr": 0.4
+ },
+ "skin": [
+  "cc987c",
+  "6d3526"
+ ],
+ "eyes": "6d8596",
+ "hair": {
+  "cut": "bald",
+  "colour": "6f665e"
+ },
+ "beard": {
+  "long": 0.62,
+  "cards": 330
+ },
+ "brows": {
+  "thick": 1.5,
+  "colour": "5a4f48"
+ },
+ "freckles": 0.15,
+ "ink": {
+  "light": "f0bf9c",
+  "shade": "a35a55",
+  "high": "ffe3c4",
+  "hair": {
+   "light": "bdb4b8",
+   "shade": "6f6478",
+   "band": [
+    0.36,
+    0.05
+   ],
+   "shine": "efe8df"
+  },
+  "beard": {
+   "light": "dccfc4",
+   "shade": "8b7a86",
+   "band": [
+    0.34,
+    0.075
+   ],
+   "shine": "f8f0e4",
+   "jump": 0.1,
+   "soften": 1.0,
+   "black_much": 0.0
+  },
+  "brow": {
+   "light": "75676e",
+   "shade": "3f3544",
+   "shine": "75676e"
+  },
+  "abs": 0.8,
+  "face": {
+   "old": 1.0,
+   "line": 1.1
+  },
+  "sign": "6e4a48",
+  "lip": "b0645c",
+  "sign_lit": 1.25
+ },
+ "dress": [
+  {
+   "piece": "shorts",
+   "colour": [
+    "2f7a5c",
+    "174238"
+   ],
+   "trim": [
+    "efdcae",
+    "a08a78"
+   ],
+   "cut": [
+    2.16,
+    3.5
+   ],
+   "loose": 0.012,
+   "smooth": 9,
+   "draw": [
+    [
+     "strip",
+     "leg",
+     [
+      [
+       0.5,
+       3.05
+      ],
+      [
+       0.5,
+       2.6
+      ],
+      [
+       0.5,
+       2.2
+      ]
+     ],
+     0.13,
+     {}
+    ],
+    [
+     "band",
+     "leg",
+     2.0,
+     2.27,
+     {}
+    ],
+    [
+     "line",
+     "leg",
+     [
+      [
+       -0.55,
+       2.8
+      ],
+      [
+       -0.3,
+       2.68
+      ],
+      [
+       0.02,
+       2.7
+      ]
+     ],
+     0.05,
+     {
+      "taper": [
+       0.6,
+       0.0
+      ]
+     }
+    ],
+    [
+     "line",
+     "leg",
+     [
+      [
+       -0.55,
+       2.66
+      ],
+      [
+       -0.36,
+       2.54
+      ],
+      [
+       -0.14,
+       2.5
+      ]
+     ],
+     0.04,
+     {
+      "taper": [
+       0.6,
+       0.0
+      ]
+     }
+    ],
+    [
+     "line",
+     "trunk",
+     [
+      [
+       0.02,
+       2.9
+      ],
+      [
+       0.1,
+       3.02
+      ],
+      [
+       0.23,
+       3.1
+      ]
+     ],
+     0.05,
+     {
+      "taper": [
+       0.7,
+       0.0
+      ],
+      "both": true
+     }
+    ],
+    [
+     "line",
+     "trunk",
+     [
+      [
+       0.3,
+       3.44
+      ],
+      [
+       0.27,
+       3.28
+      ],
+      [
+       0.3,
+       3.14
+      ]
+     ],
+     0.04,
+     {
+      "taper": [
+       0.6,
+       0.0
+      ],
+      "both": true
+     }
+    ],
+    [
+     "shade",
+     "leg",
+     [
+      [
+       -0.55,
+       2.82
+      ],
+      [
+       -0.3,
+       2.7
+      ],
+      [
+       0.0,
+       2.71
+      ],
+      [
+       -0.2,
+       2.6
+      ],
+      [
+       -0.55,
+       2.58
+      ]
+     ],
+     -0.6,
+     {}
+    ],
+    [
+     "inner",
+     1.92,
+     {
+      "wide": 0.24
+     }
+    ]
+   ]
+  },
+  {
+   "piece": "boots",
+   "colour": [
+    "7a4a34",
+    "3c2128"
+   ],
+   "trim": [
+    "efdcae",
+    "a08a78"
+   ],
+   "cut": [
+    -9,
+    1.72
+   ],
+   "loose": 0.006,
+   "smooth": 3,
+   "draw": [
+    [
+     "band",
+     "leg",
+     1.6,
+     1.76,
+     {}
+    ],
+    [
+     "line",
+     "leg",
+     [
+      [
+       -0.5,
+       0.98
+      ],
+      [
+       -0.1,
+       0.9
+      ],
+      [
+       0.35,
+       1.0
+      ]
+     ],
+     0.072,
+     {
+      "taper": [
+       0.2,
+       0.0
+      ]
+     }
+    ],
+    [
+     "line",
+     "leg",
+     [
+      [
+       -0.3,
+       1.12
+      ],
+      [
+       0.0,
+       1.05
+      ],
+      [
+       0.3,
+       1.12
+      ]
+     ],
+     0.048,
+     {
+      "taper": [
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    [
+     "line",
+     "leg",
+     [
+      [
+       0.45,
+       0.86
+      ],
+      [
+       0.2,
+       0.96
+      ],
+      [
+       -0.2,
+       0.98
+      ]
+     ],
+     0.048,
+     {
+      "taper": [
+       0.2,
+       0.0
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "piece": "belt",
+   "colour": [
+    "5a3430",
+    "2a1722"
+   ],
+   "buckle": [
+    "e9b64c",
+    "8a5a34"
+   ],
+   "high": 0.1,
+   "at": 3.5,
+   "thick": 0.014,
+   "buckle_size": 1.25,
+   "out": 0.016,
+   "dip": 0.22
+  },
+  {
+   "piece": "guards",
+   "colour": [
+    "4a2f36",
+    "21141f"
+   ],
+   "strap": [
+    "8a5a42",
+    "4a2a30"
+   ],
+   "off": 0.007,
+   "straps": [
+    0.52,
+    0.8
+   ],
+   "from": 0.4,
+   "to": 0.93
+  }
+ ]
+}
