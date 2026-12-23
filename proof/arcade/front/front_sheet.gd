@@ -78,12 +78,16 @@ static func thumb_rows(game: Dictionary) -> Array:
 		var layout: Dictionary = game.touch.get(which, game.touch.play)
 		var found: Array[String] = []
 		for pad: String in (row[2] as String).split("  ", false):
-			var id: String = PLACES.get(pad, pad)
-			if not TchLayout.CODES.has(id):
-				found.append(id)
-			for b: Array in layout.get("buttons", []):
-				if b[0] == id:
-					found.append(b[1])
+			var both: Array[String] = []                    # "Up + X" becomes "Up + BLADE"
+			for part in pad.split(" + "):
+				var id: String = PLACES.get(part, part)
+				if not TchLayout.CODES.has(id):
+					both.append(id)
+				for b: Array in layout.get("buttons", []):
+					if b[0] == id:
+						both.append(b[1])
+			if both.size() == pad.count(" + ") + 1:
+				found.append(" + ".join(both))
 		if not found.is_empty():
 			out.append([row[0], "   ".join(found)])
 	return out

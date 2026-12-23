@@ -63,7 +63,7 @@ static func strike(from_team: int, r: Rect2i, hit: Dictionary, done: Dictionary)
 		var there := b.rect()
 		if not there.intersects(r):
 			continue
-		var touch := {"at": contact(there.intersection(r), hit.get("dir", 1)), "push": push_of(hit)}
+		var touch := {"at": contact(there.intersection(r), hit.get("dir", 1)) if hit.get("blade", []).is_empty() else on_blade(there, hit.blade), "push": push_of(hit)}
 		var result: String = b.taker.call(hit.merged(touch, true))
 		if result == "miss":
 			continue
@@ -76,6 +76,23 @@ static func strike(from_team: int, r: Rect2i, hit: Dictionary, done: Dictionary)
 ## Where the two meet: a little inside the side the blow comes from, not in the middle of the body.
 static func contact(both: Rect2i, dir: int) -> Vector2:
 	return Vector2(both.position.x + both.size.x * (0.25 if dir > 0 else 0.75), both.position.y + both.size.y * 0.5)
+
+
+## The same when the picture knows its blade, [where the steel begins, its tip]: where the steel goes into the body. If it passes beside it, the
+## place of the body that is nearest to the steel, so the star is never on the chest of whoever strikes.
+static func on_blade(body_: Rect2i, blade: PackedVector2Array) -> Vector2:
+	var deep := Vector2(body_.size) / 6.0
+	var from := Vector2(body_.position) + deep
+	var to := Vector2(body_.end) - deep
+	var best := Vector2.INF
+	var least := INF
+	for i in 13:
+		var p := blade[0].lerp(blade[1], 0.28 + 0.06 * i)
+		var far := p.distance_to(p.clamp(from, to))
+		if far < least - 0.01:
+			least = far
+			best = p.clamp(from, to)
+	return best.round()
 
 
 ## The way a blow throws whom it hits, length 1.

@@ -91,6 +91,8 @@ func _share(t: Image, r: Rect2i, c: Color) -> float:
 static func _same(a: Image, b: Image) -> bool:
 	if a.get_size() != b.get_size():
 		return false
+	if a.get_format() == b.get_format() and a.get_data() == b.get_data():
+		return true
 	for y in a.get_height():
 		for x in a.get_width():
 			var p := a.get_pixel(x, y)

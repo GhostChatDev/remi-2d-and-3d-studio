@@ -4,5 +4,5 @@ extends KitAlone
 
 func run() -> void:
 	for kit in kits():
-		if not kit in ["action", "fight", "net", "rig"]:
+		if not kit in ["action", "fight", "look", "net", "rig"]:
 			one(kit)

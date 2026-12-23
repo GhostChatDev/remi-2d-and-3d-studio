@@ -5,8 +5,8 @@ extends RefCounted
 ## or when the game starts for the first time; later starts open the finished sheet:
 ##   var art := DrwBake.open("res://kit/draw/bodies/drw_winder.gd")
 ## Words of `how`: "clips": ["idle", "run"] (all of the library if left out), "live": true leaves the cloth out and adds "over", for cloth that
-## moves in the game; "moves" and "poses": a library of your own in place of DrwMoves.
-## The JSON has clips, times, ways as every sheet, and "points", "steps", "strides", "over": see SprSheet.
+## moves in the game; "moves" and "poses": a library of your own in place of DrwMoves; "paint": false for the numbers alone, at once.
+## The JSON has clips, times, ways as every sheet, and "points", "steps", "strides", "over", "body": see SprSheet.
 
 const HEIGHT: int = 214            # of the paper a picture is painted on, for a body of 72 px, and how far it goes to each side
 const SIDE: int = 140
@@ -15,13 +15,13 @@ const BELOW: int = 46               # below the feet: a blade that points down i
 
 ## {"image", "json"} for SprBake.save, and "cut_off": the pictures that did not fit on their paper.
 static func bake(body: DrwBody, how: Dictionary = {}) -> Dictionary:
-	var moves: Dictionary = how.get("moves", body.data.get("moves", DrwMoves.ALL))
-	var poses: Dictionary = how.get("poses", body.data.get("poses", DrwMoves.POSES))
+	var moves: Dictionary = how.get("moves", body.moves())
+	var poses: Dictionary = how.get("poses", body.poses())
 	var k := maxf(body.tall() / 72.0, 0.5)
 	var feet := (Vector2(SIDE, HEIGHT - BELOW) * k).round()
 	var paper := Vector2i((Vector2(SIDE * 2, HEIGHT) * k).round())
 	var jobs: Array[Array] = []                    # [stance, which]
-	var json := {"height_px": roundi(body.tall()), "begins": true, "clips": {}, "times": {}, "ways": {}, "points": {}, "steps": {}, "strides": {}}
+	var json := {"height_px": roundi(body.tall()), "begins": true, "clips": {}, "times": {}, "ways": {}, "points": {}, "steps": {}, "strides": {}, "body": body.mark()}
 	var layers := ["body", "over"] if how.get("live", false) else ["all"]
 	if layers.size() > 1:
 		json.over = {}
@@ -52,7 +52,8 @@ static func bake(body: DrwBody, how: Dictionary = {}) -> Dictionary:
 			json.ways[clip] = _way(body, move)
 	var cells: Array[Image] = []
 	cells.resize(jobs.size())
-	var work := func(i: int) -> void: cells[i] = body.paint(jobs[i][0], paper, feet, jobs[i][1]).image()
+	var painted: bool = how.get("paint", true)
+	var work := func(i: int) -> void: cells[i] = body.paint(jobs[i][0], paper, feet, jobs[i][1]).image() if painted else Image.create_empty(paper.x, paper.y, false, Image.FORMAT_RGBA8)
 	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(work, jobs.size(), -1, true))
 	json.merge(_pack(cells, feet, places, layers), true)
 	var out := {"image": json.image, "cut_off": json.cut_off, "json": json}
@@ -73,7 +74,7 @@ static func open(path: String, how: Dictionary = {}) -> SprSheet:
 
 ## Changes with the body, the moves, the engine and the painter. An exported game has no source text of these: there its version stands for them.
 static func key(body: DrwBody, how: Dictionary) -> String:
-	var all := str([body.data, how, DrwMoves.ALL, DrwMoves.POSES, Engine.get_version_info().string, ProjectSettings.get_setting("application/config/version", "")])
+	var all := str([body.mark(), how, Engine.get_version_info().string, ProjectSettings.get_setting("application/config/version", "")])
 	for script: Script in [DrwMove, DrwBody, DrwTake, DrwCloth, DrwInk]:
 		if FileAccess.file_exists(script.resource_path):
 			all += FileAccess.get_file_as_string(script.resource_path)

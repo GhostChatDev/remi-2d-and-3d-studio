@@ -55,6 +55,7 @@ func _pieces() -> void:
 	var map := ActMap.make(FxStage.room())
 	root.add_child(map)
 	var h := FxHit.new()
+	h._dice.seed = 7                   # always the same throw, so that a red can be played again
 	h.break_off(map.spawn("P") - Vector2(0, 2), Vector2.UP, 40, FxStyle.new().debris.stone, 30.0)
 	var under := h.pieces.filter(func(p: Dictionary) -> bool: return p.at.y > map.spawn("P").y).size()
 	check(under == 0, "stones of a landing do not begin in the ground: %d" % under)

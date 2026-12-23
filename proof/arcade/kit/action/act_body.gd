@@ -318,5 +318,12 @@ func look_points() -> Dictionary:
 	return _look("look_points", {"feet": drawn_at()})
 
 
+## [where the steel begins, its tip] in the picture that state() asks for in this very step, in world px: a blow lands there (ActBox.contact).
+## Empty: the picture does not know.
+func blade() -> PackedVector2Array:
+	var at: Dictionary = skin.call("points_of", state()) if skin != null and skin.has_method("points_of") else {}
+	return PackedVector2Array([at.base, at.tip]) if at.has("base") and at.has("tip") else PackedVector2Array()
+
+
 func _look(what: String, otherwise: Variant) -> Variant:
 	return skin.call(what) if skin != null and skin.has_method(what) else otherwise

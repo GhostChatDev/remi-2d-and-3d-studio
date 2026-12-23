@@ -23,10 +23,13 @@ func run() -> void:
 	await _in_bodies()
 	await _song()
 	await _before_the_foe()
+	await _too_near()
+	await _on_the_steel()
 	await _side_by_side()
 	await _slow_hands()
 	await _again()
 	await _final()
+	await _stage()
 	await _alone_in_the_air()
 	_smaller_and_larger()
 	_clean()
@@ -56,7 +59,7 @@ func _setup(foe_at: float = 0.0) -> void:
 	told = []
 	foe_told = []
 	hero.moved.connect(func(what: String, how: Dictionary) -> void:
-		told.append({"what": what, "how": how, "x": hero.position.x, "up": FLOOR - hero.position.y, "foe": FLOOR - foe.position.y if foe != null else 0.0}))
+		told.append({"what": what, "how": how, "x": hero.position.x, "up": FLOOR - hero.position.y, "foe": FLOOR - foe.position.y if foe != null else 0.0, "foe_x": foe.position.x if foe != null else 0.0}))
 	if foe_at > 0.0:
 		foe = ActFoe.make("walker", {"hp": 999, "speed": 0.0, "touch": false, "rest": 99999, "sight": 0, "bounce": 0.5}).scaled(hero.feel.grown)
 		foe.moved.connect(func(what: String, _how: Dictionary) -> void: foe_told.append(what))
@@ -164,6 +167,68 @@ func _before_the_foe() -> void:
 	for i in 60:
 		await steps(1, A if i % 4 < 2 and i < 36 else 0)
 	check(hero.position.x - from > 50.0, "with nobody there three cuts carry him %d px forward" % (hero.position.x - from))
+
+
+## He begins with his nose at the stone: he steps back and the stone slides, and from the second blow on there is room for the blade.
+func _too_near() -> void:
+	await _setup(24.0)
+	var gaps: Array[int] = []
+	for i in 60:
+		var n := hits().size()
+		await steps(1, A if i % 4 < 2 and n < 3 else 0)
+		if hits().size() > n:
+			gaps.append(int(absf(foe.position.x - hero.position.x)))
+	check(gaps.size() == 3 and gaps[0] >= 36 and gaps[1] >= 48 and gaps[2] >= 54, "from 24 px, breast to breast: the two stand %s px apart at the three blows" % [gaps])
+
+
+## A picture that knows its blade: the star lies where the steel goes into the foe, or beside it, but never behind the fist.
+func _on_the_steel() -> void:
+	for far: float in [14.0, 24.0, 40.0, 70.0]:
+		await _setup(far)
+		hero.set_skin(Steel.new(hero))
+		await steps(2, A)
+		await steps(12)
+		var star: Vector2 = hits()[0].how.at - Vector2(hits()[0].x, FLOOR)
+		var body := Rect2(foe.position.x - hits()[0].x - 30.0, -80, 60, 80)
+		check(star.x >= 26.0 and star.x <= 80.0 and absf(star.y + 40.0) <= 14.0 and body.has_point(star), "foe at %d px, steel from 30 to 80: the star at %s" % [far, star])
+
+
+class Steel extends Node2D:
+	var who: ActBody
+
+	func _init(of: ActBody) -> void:
+		who = of
+
+	func points_of(state: Dictionary) -> Dictionary:
+		return {"base": who.position + Vector2(30 * state.facing, -40), "tip": who.position + Vector2(80 * state.facing, -36)}
+
+
+## The one blow everybody looks at. Wherever the two are when he winds up, when it lands they stand as in a picture: 70 px, level, off the floor.
+func _stage() -> void:
+	for from: Array in [["both on the floor, near", 20.0, 0, 0.0], ["both on the floor, far", 110.0, 0, 0.0], ["he in the air", 60.0, 12, 0.0], ["the foe in the air", 40.0, 0, 90.0], ["the foe behind him", -40.0, 0, 0.0], ["a wall behind him", 20.0, -1, 0.0]]:
+		await _setup(absf(from[1]))
+		foe.place(hero.position + Vector2(from[1], 0))
+		if from[2] < 0:
+			hero.place(Vector2(32, FLOOR))
+			foe.place(Vector2(32 + from[1], FLOOR))
+		await steps(maxi(from[2], 0), J)
+		if from[3] > 0.0:
+			foe.take({"damage": 0, "launch": 6.0, "weight": 1, "dir": 1})
+			foe.place(Vector2(foe.position.x, FLOOR - from[3]))
+		hero.start_attack("final")
+		var most := 0.0
+		for i in 20:
+			var was := hero.position
+			await steps(1)
+			most = maxf(most, hero.position.distance_to(was))
+			if not hits().is_empty():
+				break
+		check(hits().size() == 1, "%s: it lands" % from[0])
+		if hits().size() == 1:
+			var e: Dictionary = hits()[0]
+			check(absf(absf(e.foe_x - e.x) - 70.0) <= 4.0 and absf(e.foe - e.up) <= 8.0 and e.up >= 28.0, "%s: %d px apart, %d px higher, %d px off the floor" % [from[0], absf(e.foe_x - e.x), e.foe - e.up, e.up])
+			check((e.foe_x - e.x) * hero.facing > 0.0, "... and he looks at it")
+			check(most < 24.0, "... and nobody jumped there: at most %d px a step" % most)
 
 
 ## Hit in the air, lower or higher than he is: after `hold` steps the foe is at the height of the higher one.

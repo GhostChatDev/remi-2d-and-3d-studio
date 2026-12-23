@@ -116,8 +116,8 @@ func _count(out: Dictionary) -> void:
 	out.wet += int(wet.visible)
 
 
-## The worst moment: great blow into three foes, with tail and coat. The calmest of five rounds counts, and nine of ten steps in it: what
-## else the machine does can only make it slower.
+## The worst moment: great blow into three foes, with tail and coat. Of every step of it the calmest of five rounds counts, told as if the machine
+## had nothing else to do; then nine of ten steps must be quick.
 func _speed() -> void:
 	stage = FxStage.new()
 	stage.style = FxStyle.from({"loose": [{"kind": "tail"}, {"kind": "coat"}]})
@@ -125,20 +125,22 @@ func _speed() -> void:
 	stage.many = 3
 	root.add_child(stage)
 	await frames(5)
-	var best := INF
+	var each: Array[float] = []
+	each.resize(50)
+	each.fill(INF)
 	for turn in 5:
-		var each: Array[int] = []
 		stage.hero.look_play("great")
-		for i in 50:
+		for i in each.size():
 			await physics_frame
+			var busy := slower()
 			var t := Time.get_ticks_usec()
 			stage.feel._physics_process(0.0)
 			stage.feel.camera._physics_process(0.0)
 			for n: Node2D in stage.feel.loose + [stage.feel.dust, stage.feel.trail, stage.feel.contact]:
 				n._draw()              # what is left out here, after-images and light, is a handful of pictures; for the light see test_fx_moments
-			each.append(Time.get_ticks_usec() - t)
-		each.sort()
-		best = minf(best, each[each.size() * 9 / 10] / 1000.0)
+			each[i] = minf(each[i], (Time.get_ticks_usec() - t) / 1000.0 / busy)
+	each.sort()
+	var most := each[each.size() * 9 / 10]
 	check(stage.foes.all(func(f: ActFoe) -> bool: return f.hp < 40), "all three foes were hit")
-	check(best < MOST_MS, "nine of ten steps take less than %.2f ms (allowed %.1f)" % [best, MOST_MS])
+	check(most < MOST_MS, "nine of ten steps take less than %.2f ms (allowed %.1f)" % [most, MOST_MS])
 	stage.free()

@@ -1,12 +1,12 @@
 extends GameMain
-## The stage of the motion viewer (kit/look/film.gd) and of the tests of the blows: the real game, and in front of the hero a foe of straw who only
-## stands there. So a film shows the contact too: the world that stops, sparks, shake and the white foe. For a blow in the air the foe hangs there
-## until it is hit.
+## The stage of the motion viewer (kit/look/film.gd) and of the tests of the blows: the real game, a pair of hands that plays every move by its name,
+## and in front of the hero a foe who only stands there. So a film shows the contact too: the world that stops, sparks, shake and the white foe.
+## For a blow in the air the foe hangs there until it is hit. No foe for moves without a blow (AWAY).
 
-const AHEAD: int = 26                  # px from the hero to the foe
-const HIGH: int = 40                   # px above the floor, for blows in the air
+const AWAY: Array[String] = ["idle", "start", "run", "turn", "skid", "jump", "hop", "run_jump", "dash", "crouch"]
 
 var straw: GameFoe
+var hands: ActHands
 var _move: String = ""
 
 
@@ -18,16 +18,21 @@ func look_for(move: String) -> void:
 func _ready() -> void:
 	super()
 	start()
+	room.teaches = false                              # no buttons over his head
 	ActJuice.calm = false
-	if _move in GameHero.SHOWN:
+	var hero := room.hero
+	hands = ActHands.new(hero)
+	room.add_child(hands)
+	hero.place(hero.position + Vector2(GameData.TILE * 3, 0))      # room behind him for the wind-up
+	if _move in AWAY:
 		return
-	var feel := room.hero.feel
-	var up: bool = _move == "air" or (_move in feel.air_chain and not _move in feel.chain)
-	straw = GameFoe.make_at(room.hero.position)
+	var up: bool = _move == "air" or (_move in hero.feel.air_chain and not _move in hero.feel.chain)
+	straw = GameFoe.make_at(hero.position)
 	room.add_child(straw)
-	room.move_child(straw, room.hero.get_index())      # behind the hero, as in the game
-	straw.place(room.hero.position + Vector2(AHEAD, -HIGH if up else 0))
-	straw.data.merge({"speed": 0.0, "poise": 0, "weight": 1.0, "guard": false, "touch": false}, true)
+	room.move_child(straw, hero.get_index())           # behind the hero, as in the game
+	room.place.light_on(straw)
+	straw.place(hero.position + Vector2(roundi(hero.size.y * 0.95), -roundi(hero.size.y * 2.1) if up else 0))      # as high as a foe flies whom a lift has thrown
+	straw.data.merge({"speed": 0.0, "poise": 0, "guard": false, "touch": false, "sight": 0}, true)
 	straw.hp = 9999
 	straw.rest_left = 9999
 	if up:

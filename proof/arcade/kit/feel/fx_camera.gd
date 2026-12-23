@@ -47,6 +47,7 @@ func _physics_process(_delta: float) -> void:
 		shift = shift.round()
 	var edge := _edge(c)
 	c.position += shift.clamp(Vector2(edge.position - c.corner).min(Vector2.ZERO), Vector2(edge.end - c.corner - c.size).max(Vector2.ZERO))
+	c.force_update_scroll()                # a painted room asks for it in this very step (StgRoom)
 
 
 ## It never shows what is outside of the room.

@@ -1,6 +1,18 @@
 extends TestKit
 ## Squash by rows, the light on the wall, the lean of the camera, the slow end of a fight, the rumble.
 
+## One that asks the camera at the end of a step, as a painted room does (StgRoom).
+class Asks extends Node:
+	var most: float = 0.0              # px between what it is told and where the picture stands
+
+	func _init() -> void:
+		process_physics_priority = 200
+
+	func _physics_process(_delta: float) -> void:
+		var c := ActWorld.camera as ActCamera
+		most = maxf(most, (c.get_screen_center_position() - Vector2(c.size) * 0.5 - c.position).length())
+
+
 var stage: FxStage
 
 
@@ -104,9 +116,10 @@ func _light() -> void:
 	check(actors.size() == 2 and actors.all(func(n: Node) -> bool: return n.get_index() > light.get_parent().get_index()), "it lies behind hero and foe")
 	var best := INF
 	for i in 5:
+		var busy := slower()
 		var t := Time.get_ticks_usec()
 		light.flash(PackedVector2Array([Vector2(290, 160), Vector2(300, 150), Vector2(330, 140), Vector2(360, 150), Vector2(380, 180), Vector2(385, 210)]), 1.0, stage.style.blade)
-		best = minf(best, (Time.get_ticks_usec() - t) / 1000.0)
+		best = minf(best, (Time.get_ticks_usec() - t) / 1000.0 / busy)
 	check(best < 1.5, "the step in which it begins costs %.2f ms" % best)
 	stage.free()
 	await _doors()
@@ -141,6 +154,8 @@ func _doors() -> void:
 func _leans() -> Vector2i:
 	await _open("great")
 	stage.hero.look_play("great")
+	var asks := Asks.new()
+	stage.add_child(asks)
 	var out := Vector2i.ZERO
 	var whole := true
 	for i in 60:
@@ -151,6 +166,7 @@ func _leans() -> Vector2i:
 		out.x = maxi(out.x, int(by.length()))
 		out.y += int(by.length() > 2.0 and not ActStep.running())
 	check(whole, "a picture of pixels only leans by whole pixels, and does not come nearer")
+	check(asks.most < 0.01, "who asks the camera in the same step is told where the picture stands: %.0f px beside it" % asks.most)
 	check(stage.feel.camera._t == -1 and stage.camera.zoom == Vector2.ONE, "it stands as before")
 	stage.free()
 	return out

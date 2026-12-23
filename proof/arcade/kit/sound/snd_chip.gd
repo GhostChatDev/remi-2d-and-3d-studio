@@ -194,11 +194,12 @@ static func spectrum(s: PackedFloat32Array, order: int = 13) -> PackedFloat32Arr
 	var im: PackedFloat32Array = []
 	re.resize(n)
 	im.resize(n)
-	for i in n:
-		var j := 0
-		for b in order:
-			j |= ((i >> b) & 1) << (order - 1 - b)
-		re[j] = s[i] if i < s.size() else 0.0
+	var turned: PackedInt32Array = [0]        # 0, 1, 2 ... with their bits read backwards
+	for b in order:
+		for k in 1 << b:
+			turned.append(turned[k] | 1 << (order - 1 - b))
+	for i in mini(n, s.size()):
+		re[turned[i]] = s[i]
 	var half := 1
 	while half < n:
 		for m in half:

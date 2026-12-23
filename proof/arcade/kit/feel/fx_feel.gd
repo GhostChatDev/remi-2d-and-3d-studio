@@ -342,7 +342,7 @@ func _is_big(how: Dictionary) -> bool:
 
 
 func _images() -> void:
-	if _fast == "blow" and hero.state().phase != "active":
+	if _fast == "blow" and not _hitting():
 		_fast = ""
 	ghosts.step(hero.drawn_at())
 	if _fast != "" and much("ghost") > 0.0:
@@ -423,9 +423,14 @@ func _break(who: ActBody, where: Vector2, push: Vector2, count: int) -> void:
 	contact.break_off(where, push, roundi(count * much("debris")), FxStyle.of(style.debris, what), 10.0 if count > 10 else 5.0)
 
 
+## In the part of a blow that hits. Rising in a jump is "active" for the picture too: a blow that throws him up is over.
+func _hitting() -> bool:
+	return hero.state().phase == "active" and hero.get("st") in ["attack", null]
+
+
 func _light() -> void:
 	trail.ground = hero.position.y if hero.on_floor else INF
 	if at.has("tip"):
-		trail.step(at.base, at.tip, hero.state().phase == "active")
+		trail.step(at.base, at.tip, _hitting())
 	else:
 		trail.forget()

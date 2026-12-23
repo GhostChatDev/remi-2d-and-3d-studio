@@ -3,6 +3,8 @@ extends Node
 ## The picture of a game in its own size inside any window.
 ##   var view := ActPixelView.new(); add_child(view); view.world.add_child(hero)            320 x 180
 ##   ActPixelView.new(Vector2i(480, 270))                 more room, still pixels; fills a window of 960 x 540, not 1280 x 720
+##   view.fills = true                                    pixels that fill every window all the same: where a number of them does not fit, a
+##                                                        window pixel between two of them is a mix of both. Take it for 480 x 270
 ##   ActPixelView.new(Vector2i(1920, 1080))                                                 painted: smooth
 ## Pixels: each one becomes a square of n x n window pixels, the rest is a dark edge, everything stands on whole pixels.
 ## Smooth (from 540 lines on, or the second value): it fills the window, and camera and actors also stand between two pixels.
@@ -11,9 +13,11 @@ extends Node
 
 const SIZE: Vector2i = Vector2i(320, 180)
 const SMOOTH_LINES: int = 540
+const FILL: Shader = preload("act_fill.gdshader")
 
 var size: Vector2i
 var smooth: bool
+var fills: bool = false: set = _set_fills
 var world: Node2D
 var hud: CanvasLayer
 var small: SubViewport
@@ -56,6 +60,17 @@ func _init(picture: Vector2i = SIZE, is_smooth: bool = picture.y >= SMOOTH_LINES
 	_layer.add_child(_picture)
 
 
+func _set_fills(on: bool) -> void:
+	fills = on
+	_picture.material = null
+	if on and not smooth:
+		_picture.material = ShaderMaterial.new()
+		_picture.material.shader = FILL
+	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if smooth or on else CanvasItem.TEXTURE_FILTER_NEAREST
+	if is_inside_tree():
+		fit()
+
+
 func _ready() -> void:
 	get_viewport().size_changed.connect(fit)
 	fit()
@@ -78,7 +93,7 @@ func fit() -> void:
 	var stretch := get_viewport().get_screen_transform().get_scale()   # the project stretches its canvas; take that back
 	if stretch.x <= 0.0:
 		stretch = Vector2.ONE
-	var px := Vector2(size) * (minf(float(win.x) / size.x, float(win.y) / size.y) if smooth else float(scale_for(win, size)))
+	var px := Vector2(size) * (minf(float(win.x) / size.x, float(win.y) / size.y) if smooth or fills else float(scale_for(win, size)))
 	var at := ((Vector2(win) - px) * 0.5).floor()
 	_picture.size = px / stretch
 	_picture.position = at / stretch

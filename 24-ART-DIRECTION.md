@@ -107,6 +107,33 @@ Never:                 {pure black, pure white, textures from photos, ...}
 - [ ] It doesn't look like a certain other game (10). If someone says its name, change the shape or the colours.
 - [ ] A person looked at it. Tests can count triangles; only eyes can see.
 
+## 9. A lit room by code
+
+For a pixel game the kit `proof/arcade/kit/stage` paints a whole room from data and lights it while you play: no picture from outside, no screen needed.
+
+![The same hall with its moon at two places, and the same wood with its sun at two places](design/arcade/lit-rooms.png)
+
+**The trick:** the picture holds no colours but steps of one ramp, dark to light. Light only adds a step or takes one away, so a shader can move it, and no colour appears that you did not choose.
+
+```
+godot --headless -s kit/stage/tools/stage.gd -- place=res://game/hall.gd look=hall.png x=200 swing=0.5 big=3     see it
+godot --headless -s kit/stage/tools/stage.gd -- place=res://game/hall.gd out=res://art/hall                       bake it, then --import
+var room := StgRoom.open("res://art/hall");  view.world.add_child(room);  room.light_on(hero)
+room.light.swing = 0.6    room.light.power = 1.0    room.answer(place, 1.0)
+```
+
+- **Start from an example:** `kit/stage/places/wood.gd` (grown things) or `games/held_moon/hall.gd` (stone). The words of a stroke stand at the top of `stg_strokes.gd`, those of a place in `stg_bake.gd`.
+- **Paint in this order:** far view, one light, big shapes one step apart, holes, then the edges that look at the light. Joints, leaves and windows last, in groups, and only where the eye should go.
+- **Depth is contrast:** far layers use the two or three brightest steps, the layer behind the heroes the dark ones. A layer may have few steps, never a blur. The wood: sky 5, far trunks 4, middle ones 3, near ones 2.
+- **The light is what the eye finds first:** two steps brighter than the sky round it and the only warm thing. Let far crowns, roofs or mist cut the lower edge of its glow.
+- **Glow goes along with the light one sees.** A wall says `"still": true`: the light on it then keeps its place while the camera moves.
+- **What hangs answers blows:** lamps, bells, vines, torn cloth (`stg_hang.gd`). Nothing near may cover what the player must read.
+- **Calm behind the fight.** Where blows fall, the wall is one or two tones. The loud second ramp belongs to the light and to life.
+- **Each thing has a side for the light:** pillars, arches and trunks shine on the other edge when it has gone over them.
+- **Judge it moving:** `kit/stage/tools/film.gd` (needs a screen) shows a pan, a swing or a blow as one sheet of pictures.
+
+The hall is 2400 px wide, eight layers, 50 KB. Not proven: pictures of 540 lines and more, and phones.
+
 ## Ready prompt (step 7, before the first real art)
 
 ```

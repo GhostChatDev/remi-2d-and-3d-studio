@@ -301,7 +301,7 @@ static func _pixel480(f: ActFeel) -> void:
 			"cancel": {"dash": 15}, "cancel_hit": {"air_down": 9, "air_up": 9, "dash": 9, "jump": 9}},
 		{"name": "drop", "clip": "sword_down", "startup": 8, "active": 60, "recovery": 12, "box": Rect2i(-32, -46, 76, 62), "weight": "finisher", "damage": 5, "knock": 1.0, "launch": -20.0, "slam": 20.0, "lunge": 9.0, "bounce": 9.0,
 			"land_box": Rect2i(-84, -40, 168, 44), "shake": 0.1, "cancel_hit": {}},
-		{"name": "final", "clip": "sword_final", "startup": 12, "active": 6, "recovery": 28, "box": Rect2i(-40, -120, 190, 156), "weight": "finisher", "damage": 20, "knock": 12.0, "launch": 11.0, "freeze": 12, "shake": 0.24, "still": true, "cuts_shots": true, "pierces_guard": true,
+		{"name": "final", "clip": "sword_final", "startup": 12, "active": 6, "recovery": 28, "box": Rect2i(-40, -120, 190, 156), "weight": "finisher", "damage": 20, "knock": 12.0, "launch": 11.0, "freeze": 12, "shake": 0.24, "still": true, "stage": Vector2(70, 36), "cuts_shots": true, "pierces_guard": true,
 			"cancel_hit": {"dash": 24, "jump": 24}},
 	])
 	f.chain = ["cut_1", "cut_2", "cut_3"]

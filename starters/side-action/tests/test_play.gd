@@ -29,7 +29,7 @@ func run() -> void:
 	check(game.room.foes_left() < game.room.foes.size(), "a foe fell on the way")
 	for what in GameData.WAY_NEEDS:
 		check(bot.seen.has(what), "the way needs '%s' (if it no longer shall: take that out of WAY_NEEDS in game/data.gd)" % what)
-	for sound: String in ["step", "jump", "land", "dash", "whoosh", "slash", "blast", "level_up"]:
+	for sound: String in ["step", "jump", "land", "dash", "swing", "hit", "die", "level_up"]:
 		check(SndBox.count(sound) > 0, "heard: %s" % sound)
 
 	await frames(30)

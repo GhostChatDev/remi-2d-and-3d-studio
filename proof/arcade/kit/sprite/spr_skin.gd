@@ -48,11 +48,16 @@ func show_state(state: Dictionary) -> void:
 
 ## Where hand, tip, neck, foot_l ... are in the picture that is shown, in world px, and "feet", where he stands. An old sheet knows only the feet.
 func look_points() -> Dictionary:
+	return points_of(shown)
+
+
+## The same for a state() that is not drawn yet: in the step in which a blow lands the rules ask before the picture is there.
+func points_of(state: Dictionary) -> Dictionary:
 	var feet: Vector2 = _who.call("drawn_at") if _who.has_method("drawn_at") else _who.global_position
 	var out := {"feet": feet}
-	var there := sheet.points(shown.clip, shown.phase, shown.t)
+	var there := sheet.points(state.clip, state.phase, state.t)
 	for id: String in there:
-		out[id] = feet + there[id] * Vector2(shown.facing, 1)
+		out[id] = feet + there[id] * Vector2(state.facing, 1)
 	return out
 
 

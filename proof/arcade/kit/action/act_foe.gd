@@ -11,7 +11,7 @@ signal fired(type: String)
 signal was_hit(damage: int, result: String)
 signal died(foe: ActFoe)
 
-const REST: Dictionary = {"size": Vector2i(14, 16), "hp": 6, "damage": 2, "touch": true, "speed": 0.6, "pull": 0.22, "fall_max": 5.0, "sight": 90, "sight_y": 40, "rest": 40, "poise": 0, "weight": 1.0,
+const REST: Dictionary = {"size": Vector2i(14, 16), "hp": 6, "damage": 2, "touch": true, "speed": 0.6, "pull": 0.22, "fall_max": 5.0, "sight": 90, "sight_y": 40, "near": 12, "rest": 40, "poise": 0, "weight": 1.0,
 	"juggle": 6, "bounce": 0.0, "guard": false, "turn": 1, "flies": false, "sees_first": true, "dead_steps": 24, "dizzy": 70, "colour": Color("#c2566b")}
 ## What each kind changes. `brain`: how it moves while it does not attack.
 const KINDS: Dictionary = {
@@ -23,8 +23,10 @@ const KINDS: Dictionary = {
 	"jumper": {"brain": "hop", "size": Vector2i(16, 14), "hp": 6, "sight": 110, "sight_y": 80, "rest": 50, "colour": Color("#5fa84a"), "pattern": {"type": "leap", "warn": 20, "steps": 36, "recover": 28}},
 }
 
+const SLIDE: float = 0.12          # px a step and step: how soon who was hit stands again
+
 ## Its lengths and speeds, in px: they grow in scaled().
-const PX: Array[String] = ["size", "speed", "pull", "fall_max", "sight", "sight_y", "stay"]
+const PX: Array[String] = ["size", "speed", "pull", "fall_max", "sight", "sight_y", "stay", "near"]
 
 var kind: String = "walker"
 var data: Dictionary = REST.duplicate()
@@ -189,7 +191,7 @@ func _think() -> void:
 				rest_left = data.rest
 				go("move")
 		"stun":
-			vel.x = move_toward(vel.x, 0.0, 0.12 * tall)
+			vel.x = move_toward(vel.x, 0.0, SLIDE * tall)
 			fall_and_move()
 			if t >= stun_len:
 				go("move")
@@ -259,7 +261,7 @@ func _brain() -> void:
 				_turn_to(signi(roundi(target_feet().x - position.x)))
 			elif on_floor and (wall_near(facing, px(2)) or not ground_ahead(facing, px(4))):
 				facing = -facing
-			vel.x = facing * float(data.speed) if on_floor and ground_ahead(facing, px(4)) and not wall_near(facing) and not (near and absf(target_feet().x - position.x) < px(12)) else 0.0
+			vel.x = facing * float(data.speed) if on_floor and ground_ahead(facing, px(4)) and not wall_near(facing) and not (near and absf(target_feet().x - position.x) < data.near) else 0.0
 			fall_and_move()
 		"hop":
 			if on_floor:
@@ -375,6 +377,12 @@ func take(hit: Dictionary) -> String:
 		stun_len = hit.get("stun", 12)
 		go("stun")
 	return "hit"
+
+
+## Hit from so near that the fist met it and not the blade: it slides at least so many px back, so that the next blow has its room.
+func make_room(way: float, dir: int) -> void:
+	if st == "stun" and data.weight > 0.0 and way > 0.0:
+		vel.x = dir * maxf(absf(vel.x), sqrt(2.0 * SLIDE * tall * way))
 
 
 ## Turned away or run into a wall: open for a long time.

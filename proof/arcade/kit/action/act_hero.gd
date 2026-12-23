@@ -24,6 +24,7 @@ var attack: ActAttack = null
 var connected: bool = false            # this attack has hit something
 var chain_i: int = 0
 var chain_left: int = 0
+var armed: String = ""                 # the attack that comes next, whatever way he presses: a meter is full, the story wants it. "": the one he asks for
 var combo: int = 0                     # blows and shots that hit, one after the other; being hurt ends the row
 var combo_left: int = 0
 var lost: int = 0                      # health that hitting back can still return
@@ -159,6 +160,10 @@ func _do_state() -> void:
 func _try_attack() -> void:
 	if buf[ActInput.ATTACK] <= 0 or feel.attacks.is_empty():
 		return
+	if armed != "":
+		if can("attack") or (st == "attack" and attack.name != armed and attack.opens(t, connected)):
+			start_attack(armed)
+		return
 	var way := ""
 	if st == "dash" and on_floor:
 		way = "dash"
@@ -212,7 +217,10 @@ func start_attack(attack_name: String) -> void:
 func _attack() -> void:
 	var busy := t < attack.startup + attack.active
 	var down := vel.y
-	if attack.slam > 0.0 and not on_floor:
+	var staged := attack.stage != Vector2.ZERO and t < attack.startup and _take_stage()
+	if staged:
+		pass
+	elif attack.slam > 0.0 and not on_floor:
 		vel = Vector2(_over(), 0.0) if t < attack.startup else Vector2(0.0, attack.slam)
 	elif on_floor:
 		vel = Vector2(_lunge(busy), 0.0)
@@ -234,7 +242,7 @@ func _attack() -> void:
 		_hit_with(attack.box_at(t, position, facing))
 		if st != "attack":
 			return
-	if _air_attack and on_floor:
+	if _air_attack and on_floor and not staged:
 		if attack.slam > 0.0 and t < attack.startup + attack.active:
 			t = attack.startup + attack.active - 1
 			_slam_down()
@@ -246,7 +254,42 @@ func _attack() -> void:
 		go("stand" if on_floor else "air")
 
 
-## Forward with a blow: up to the foe before him and not into it, if ActFeel.apart says so.
+## Everybody will look at this blow: while he winds up the two come to stand as ActAttack.stage says. He goes there; the foe only rises off its
+## floor, and goes back when he has a wall behind him. False: there is nobody.
+func _take_stage() -> bool:
+	var foe := _nearest_foe(attack.stage.x * 3.0)
+	if foe == null:
+		return false
+	if t == 0 and (foe.position.x - position.x) * facing < 0.0:
+		facing = -facing
+	var data: Variant = foe.get("data")
+	var light: bool = data is Dictionary and float(data.get("weight", 1.0)) > 0.0
+	if light:
+		foe.vel = Vector2.ZERO
+		if ActWorld.solid(Rect2i(Vector2i(foe.position), Vector2i(1, int(attack.stage.y)))):
+			foe.pushed(Vector2i(0, -ceili(attack.stage.y / attack.startup) - 1))
+	vel = (foe.position - Vector2(attack.stage.x * facing, 0) - position) / (attack.startup - t)
+	if light and vel.x * facing < 0.0 and wall_near(-facing, ceili(absf(vel.x))):
+		foe.pushed(Vector2i(ceili(absf(vel.x)) * facing, 0))
+	on_floor = false
+	return true
+
+
+## The nearest foe within `reach` px on all sides; one behind him counts as twice as far.
+func _nearest_foe(reach: float) -> ActBody:
+	var best: ActBody = null
+	for b: ActBox in ActBox.all:
+		if b.team == ActBox.HERO or not b.on:
+			continue
+		var way := b.body.position - position
+		var far := maxf(absf(way.x) * (1.0 if way.x * facing >= 0.0 else 2.0), absf(way.y))
+		if far <= reach:
+			reach = far
+			best = b.body
+	return best
+
+
+## Forward with a blow: up to the foe before him and not into it, if ActFeel.apart says so. Too near he steps back: his blade needs the room.
 func _lunge(busy: bool) -> float:
 	var to_go := attack.startup - t
 	if attack.lunge <= 0.0 or not busy or (attack.lunge_in > 0 and to_go > attack.lunge_in):
@@ -254,7 +297,7 @@ func _lunge(busy: bool) -> float:
 	if attack.lunge_in > 0 and to_go <= 0:
 		return 0.0
 	var foe := _foe_ahead(box().end.y) if feel.apart >= 0 else Rect2i()
-	return clampf(_room(foe), 0.0, attack.lunge) * facing if foe.has_area() else attack.lunge * facing
+	return clampf(_room(foe), -attack.lunge, attack.lunge) * facing if foe.has_area() else attack.lunge * facing
 
 
 ## px he may still come nearer to this foe.
@@ -292,7 +335,7 @@ func _hit_with(r: Rect2i) -> void:
 		connected = true
 		ActStep.freeze(2)
 		ActJuice.shake(0.25)
-	_answer(ActBox.strike(ActBox.HERO, r, attack.hit(self, facing), _done))
+	_answer(ActBox.strike(ActBox.HERO, r, attack.hit(self, facing).merged({"blade": blade()}), _done))
 
 
 func _answer(results: Array[Dictionary]) -> void:
@@ -307,6 +350,9 @@ func _answer(results: Array[Dictionary]) -> void:
 		if feel.apart >= 0:               # as fast as runs out when he is there
 			vel.x = facing * sqrt(2.0 * maxf(_room((results[0].box as ActBox).rect()), 0.0) * feel.run_speed / feel.air_stop)
 	for r in results:
+		var body_: ActBody = (r.box as ActBox).body
+		if feel.apart >= 0 and on_floor and r.result == "hit" and body_ is ActFoe:
+			(body_ as ActFoe).make_room(-_room((r.box as ActBox).rect()), facing)
 		connected_hit.emit(attack.name, r.result)
 		if r.result == "hit" and lost > 0:
 			var back := mini(lost, ceili(attack.damage * feel.regain_part))

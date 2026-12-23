@@ -46,6 +46,7 @@ func _layers() -> void:
 	SndBand.heat(0.375)
 	_go_to(720)
 	check(_b.gains.drums == 1.0, "what goes away still plays into the next bar line")
+	check(SndBand.to_beat() == 0 and SndBand.to_beat(22) == 8, "it says when the next beat is: now, or 8 steps after a stone that falls 22 steps")
 	_go_to(735)
 	near(_b.gains.drums, 0.5, 0.05, "and is half gone 15 steps later")
 	_go_to(760)

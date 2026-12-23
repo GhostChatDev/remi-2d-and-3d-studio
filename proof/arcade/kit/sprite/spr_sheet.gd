@@ -19,6 +19,7 @@ var steps: Dictionary = {}             # clip -> phase -> steps it was made for
 var strides: Dictionary = {}           # clip -> px the body travels in one round of a loop, with feet that do not slide
 var palette: PackedColorArray = []
 var height_px: int = 0
+var made_from: String = ""             # DrwBody.mark() of the body it was baked from: another one now means bake again. Empty: nobody wrote it down
 var problems: Array[String] = []
 var missing: Array[String] = []        # clips somebody asked for that are not there; a warning tells of each one once
 var file: String = ""                  # where it comes from, without an ending
@@ -46,6 +47,7 @@ static func open(path: String) -> SprSheet:
 	sheet.steps = json.get("steps", {})
 	sheet.strides = json.get("strides", {})
 	sheet.height_px = json.get("height_px", 0)
+	sheet.made_from = json.get("body", "")
 	sheet.palette = SprPalette.colors(json.get("palette", []))
 	var png := path + ".png"
 	if ResourceLoader.exists(png):

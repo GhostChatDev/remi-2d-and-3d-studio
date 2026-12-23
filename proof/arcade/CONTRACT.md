@@ -3,9 +3,9 @@
 One Godot 4.7 project. Shared kits in `kit/`, one folder per game in `games/`. Everything here must stay true; change it only on purpose, with the code.
 
 ## Rules for all code
-- Typed GDScript, tabs, short `##` comment at the top of each file that says what it is. Plain words. Compatibility renderer. No addons, no downloads, no pictures or sounds from outside: art and sound are made by code.
+- Typed GDScript, tabs, short `##` comment at the top of each file that says what it is. Plain words. Compatibility renderer. No addons, no downloads, no pictures or sounds from outside in the kits and examples: art and sound are made by code (a game may take those of `../../shelf`).
 - Original names, characters, moves and looks. Never the name, look or special move name of an existing game or character.
-- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Drw` drawn heroes, `Fx` feel, `Snd` sound, `Net` online, `Tch` touch, `Look` the motion viewer, `Front` the front page (`front/`). A game uses its own prefix.
+- A kit never uses a file of a game. Games never use each other. Class names start with the prefix of their part: `Act` action, `Fight` fighting rules, `Rig` 3D bodies, `Mon` monster RPG, `Spr` sprites, `Drw` drawn heroes, `Pic` heroes from pictures, `Stg` lit rooms, `Fx` feel, `Snd` sound, `Net` online, `Tch` touch, `Look` the motion viewer, `Front` the front page (`front/`). A game uses its own prefix.
 - **To take a kit into a new game:** copy `kit/<name>` and every kit that its `kit.json` names under `needs` (and what these need) to the same places, then `godot --headless --import` once. `kit.json` = `{"version", "godot", "needs": [...], "says": "one line", "slow": [tests of minutes]}`. `tests/test_kits_alone*.gd` does just that for every kit in an empty project: it imports, loads every script and passes its fast tests there. No file of a kit names `games/`, `front/` or `Launcher`; version goes up when a caller must change something.
 - Rules and picture are apart: rules run without a screen, the picture only reads them.
 - 60 steps a second. Frames, not seconds, for anything that is timing in a fight or an attack. Numbers have a name and a unit.
@@ -104,6 +104,23 @@ SprSkin     SprSkin.wear(actor, SprSheet.open("res://art/hero")): dresses hero, 
 ```
 See a move: `kit/draw/tools/see.sh sword_1 res://game/hero_body.gd`. Chapter 40, section 7.
 
+## Heroes from pictures (`kit/pic/`, prefix Pic)
+A pack is a folder: `pack.json` and one picture for each piece, made by `tools/pictures/hero.py` (chapter 43). All moves of kit draw fit every pack.
+```
+PicSkin.wear(hero, "res://art/hero")                    -> PicSkin   painted and live; .light(room colour, rim colour, where the rim comes from)
+SprSkin.wear(hero, SprSheet.open("res://art/hero_px"))                the pixel hero, baked before: kit/pic/tools/hero.gd -- pack=res://art/hero out=art/hero_px pixel=72
+```
+Words by hand in `pack.json`: a piece may have `"over"` (the name of a piece, or `"behind"`), `head` may have `"eye": [x, y]`, the top may have `"lines": true` or `false`. `PicShape.ORDER` and `STAND` of `tools/pictures/pic_pack.py` are the same order: change both.
+
+## Lit rooms (`kit/stage/`, prefix Stg)
+A room is data and strokes, painted once by code (chapter 24 section 9): `kit/stage/tools/stage.gd place=... out=...` bakes it, start from `kit/stage/places/wood.gd`.
+```
+StgRoom.open("res://game/art/hall")  -> StgRoom (add it once; it follows the camera; actors stand between .back and .front)
+  light.swing  -1..1      light.power  0 dark, 1 as painted, 2 burning      light.push(0.8)      light_on(actor): after he has his skin
+  answer(at, strength)    below 0.5 only water, dust and hanging things; 0.5 and more: light runs over the stones; 1.5: the greatest
+  place_of(layer, px)     where a pixel of a layer stands in the world now
+```
+
 ## Feel in one line (`kit/feel/`, prefix Fx)
 ```
 FxFeel.wear(hero, FxStyle.from({"loose": [{"kind": "tail"}, {"kind": "coat"}], "signature": ["great"]}))
@@ -142,6 +159,31 @@ look_body() -> CanvasItem               draws the body and nothing else; left ou
 Only if it has them: `look_smear() -> CanvasItem` (draws the smear or the effects alone, may be a child of the body; without it what is new in the picture counts, and what hangs on the body and draws nothing at rest), `look_phase() -> String` (else `state().phase`), `look_frozen() -> bool` (else ActStep), `look_frame() -> String` (name of the baked picture that is shown), `look_busy() -> bool` (the move goes on), `look_camera() -> Vector2` (when the world is slid by hand). Foes: group `look_foe`, else team 1 of ActBox. A stage is a node (`tools/look_stage.gd`, or the main scene) with the actor in it; `look_for(move: String)` is called before it enters the tree.
 
 `facts.json` has the numbers, `faults` (the three gravest) and `hints` (the rest): [{id, step, says, grave, also}], and `not_measured`: what nobody could know. The limits (`LookMeasure.LIMITS`) are an opinion: they say where to look, a person decides.
+
+## Shapes that several parts share
+Fixed before the parts were built; change one only with all that read it.
+
+**`place.json`**, a painted place in a folder of its own: `tools/pictures/place.py` writes it, `kit/paint` opens it.
+```json
+{"format": 1, "name": "ford", "view": [1920, 1080], "size": [5760, 1080], "horizon": 610,
+ "light": {"from": [-0.5, -0.8], "colour": "ffe2b0", "shade": "5a5f8f"}, "haze": "cfd8d2",
+ "layers": [{"id": "sky", "files": ["sky_0.png"], "depth": 0.0, "y": 0, "loop": true},
+            {"id": "trees", "files": ["trees_0.png", "trees_1.png"], "depth": 0.6, "y": 220, "loop": true, "haze": 0.25},
+            {"id": "near", "files": ["near_0.png"], "depth": 1.35, "y": 760, "loop": true, "blur": 3}],
+ "ground": {"top": "top.png", "side": "side.png", "fill": "fill.png", "steep": "steep.png", "lip_px": 22},
+ "props": [{"id": "willow", "file": "props_0.png", "box": [0, 0, 610, 780], "foot": [240, 690], "sway": 0.6}],
+ "told": ["trees: lit from the right, the sky from the left"]}
+```
+`depth`: 0 stands still with the camera, 1 is the layer of the actors, above 1 is in front. `light.from` points from the picture to the light, y down. Files of a layer stand side by side, left to right.
+
+**`ActMap.outline()`** `-> Array[PackedVector2Array]`: the edges of the solid ground as closed lines in world px, clockwise as seen on the screen, the ground on the right-hand side of the way, corner points only, first point not repeated.
+
+**Face shapes** (blend shapes of a person, moved by `RigFace`), 0 to 1: `blink_l`, `blink_r`, `brow_down`, `brow_up`, `squint`, `jaw_open`, `grit`, `pain`, `shout`, `smile`. `_l` and `_r` are the person's own left and right.
+
+**Blasts** (kinds of `kit/bang`, sound ids `blast_<kind>`): `ground`, `air`, `fuel`, `metal`, `water`, `small`.
+
+## The shelf (`../../shelf`, prefix Shf)
+Art and add-ons of other people, checked, with licence and credit: `tools/studio.gd -- shelf [words]`, `-- add <item> [game]`. Moves of an animator on RigBody3: `RigClips.add(ShfCarry.rig_clips([...]))`. `shelf/kit/test` is a copy of `kit/test`; a test compares them. `proof/run-tests.sh` runs the tests of the shelf too.
 
 ## Builds
 `proof/build.sh <folder outside the repository>` makes web (no threads), Windows, macOS and Linux. Files that are not Godot resources get into the pack only by their ending: `*.json` and `*.txt`; `tests/`, `tools/` and `shots/` stay out (`tests/test_export.gd` watches this). In a web page there is no UDP, no second thread, and sound starts with the first key.

@@ -22,17 +22,19 @@ func _place(place: String, view: Vector2i) -> void:
 	for c in SprPalette.colors(place):
 		allowed[c.to_rgba32()] = true
 	var seen := {}
-	var holes := 0
-	var data := img.get_data()
-	for i in range(0, data.size(), 4):
-		if data[i + 3] > 0:
-			seen[data[i] << 24 | data[i + 1] << 16 | data[i + 2] << 8 | data[i + 3]] = true
-	for y in view.y:
-		for x in view.x:
-			holes += 1 if img.get_pixel(x, y).a < 1.0 else 0
+	var data := img.get_data().to_int32_array()          # one number a pixel: red in the lowest byte, alpha in the highest
+	var sorted_ := data.duplicate()
+	sorted_.sort()
+	var next := 0                                        # each colour once: from the first of its pixels to behind the last
+	while next < sorted_.size():
+		var c := sorted_[next]
+		if c >> 24 & 255 > 0:
+			seen[(c & 255) << 24 | (c >> 8 & 255) << 16 | (c >> 16 & 255) << 8 | c >> 24 & 255] = true
+		next = sorted_.bsearch(c, false)
+	var whole := img.get_region(Rect2i(Vector2i.ZERO, view)).detect_alpha() == Image.ALPHA_NONE
 	var strange := seen.keys().filter(func(c: int) -> bool: return not allowed.has(c))
 	check(strange.is_empty() and seen.size() >= 12, "%s: %d colours, all from its palette" % [what, seen.size()])
-	check(layers[0][1] == 0.0 and holes == 0, "%s: the still layer fills the whole view" % what)
+	check(layers[0][1] == 0.0 and whole, "%s: the still layer fills the whole view" % what)
 	var speeds := layers.map(func(l: Array) -> float: return l[1])
 	var sorted := speeds.duplicate()
 	sorted.sort()
@@ -43,8 +45,9 @@ func _place(place: String, view: Vector2i) -> void:
 		var wide := view.x * SprScene.WIDE
 		for x in wide:
 			var n := 0
-			for y in range(i * view.y, (i + 1) * view.y):
-				n += 1 if img.get_pixel(x, y) != img.get_pixel((x + 1) % wide, y) else 0
+			var right := (x + 1) % wide - x
+			for k in range(i * view.y * wide + x, (i + 1) * view.y * wide + x, wide):
+				n += int(data[k] != data[k + right])
 			steps.append(n)
 		var seam := steps[-1]
 		steps.sort()

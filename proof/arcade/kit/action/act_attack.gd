@@ -29,6 +29,7 @@ extends Resource
 @export var hang: bool = false                     # falls slowly during it, in the air
 @export var hold: int = 0                          # blows of an air chain: after so many steps both are side by side again, at the height of the higher one (and as near as ActFeel.apart says)
 @export var still: bool = false                    # stands still in the air until the active steps end: for a blow that everybody waits for
+@export var stage: Vector2 = Vector2.ZERO          # px (far, up): while he winds up, he and the foe before him come to stand so far from each other, level, and at least so high over the floor
 @export var bounce: float = 0.0                    # px per step up after a hit from above
 @export var slam: float = 0.0                      # px per step straight down until the floor
 @export var land_box: Rect2i = Rect2i()            # hits when a slam lands
@@ -60,6 +61,7 @@ func scaled(k: float) -> ActAttack:
 	a.knock = (knock if knock >= 0.0 else ActWeight.KNOCK[weight if weight > 0 else ActWeight.MID]) * k
 	for px: String in ["launch", "follow", "lunge", "hop", "bounce", "slam"]:
 		a.set(px, float(get(px)) * k)
+	a.stage = stage * k
 	return a
 
 
@@ -89,6 +91,11 @@ func allows(action: String, step: int, connected: bool) -> bool:
 	if step >= length():
 		return true
 	return (cancel.has(action) and step >= int(cancel[action])) or (connected and cancel_hit.has(action) and step >= int(cancel_hit[action]))
+
+
+## May anything at all break in at this step?
+func opens(step: int, connected: bool) -> bool:
+	return (cancel.keys() + cancel_hit.keys() + ["next"]).any(func(action: String) -> bool: return allows(action, step, connected))
 
 
 ## The hit box in the world at this step; no size while nothing hits.

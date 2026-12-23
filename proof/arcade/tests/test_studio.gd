@@ -1,8 +1,9 @@
 extends TestKit
 ## tools/studio.gd, the one command, on a tiny made-up studio in a temporary folder: what it copies, what it refuses, what it calls red.
 
-const KIT_JSON: String = '{"version": "%s", "godot": "4.7", "needs": %s, "says": "made up", "slow": ["test_hours"]}'
+const KIT_JSON: String = '{"version": "%s", "godot": "4.7", "needs": %s, "says": "made up", "slow": ["test_hours"], "long": ["test_last"]}'
 const GOOD: String = "extends SceneTree\n\n\nfunc _initialize() -> void:\n\tprint(\"PASS: \", Low.new().n)\n\tprint(\"RESULT: PASS (1 checks)\")\n\tquit(0)\n"
+const BAD: String = "extends Node\n\nvar x: int = \"no number\"\n"
 
 var box: DirAccess                       # goes away with everything in it
 var base: String
@@ -19,15 +20,21 @@ func run() -> void:
 	_make()
 	_refuse()
 	_check()
+	_runner()
 
 
 func _make() -> void:
-	check(studio(["new", "mini", "../g ame", "Moss & Iron's"]) == 0, "new makes a game and its tests pass")
-	check("CHECK: PASS" in said, "and says so")
+	check(studio(["new", "mini", "../g ame", "Moss & Iron's"]) == 0 and "can be played, after" in said, "new makes a game and says when it can be played")
+	check("ok    import" in said and "ok    read all code" in said, "that is true: it is imported and its code was read")
+	check(not "test_mini" in said and "-- check" in said and "minute" in said, "it does not hold anybody up with the tests: it names the command for them and how long they take")
+	check(own(["check"]) == 0 and "CHECK: PASS" in said and "test_mini" in said, "and the tests of the new game pass")
 	check(FileAccess.file_exists(game("kit/top/top.gd")) and FileAccess.file_exists(game("kit/low/low.gd")), "a kit brings the kit it needs")
 	check(not FileAccess.file_exists(game("kit/alone/alone.gd")), "a kit nobody needs stays away")
 	check(FileAccess.file_exists(game(".gitignore")) and not FileAccess.file_exists(game("starter.json")), "hidden files come too, the starter's own note does not")
 	check(FileAccess.file_exists(game("tools/studio.gd")), "the game has its own copy of the command")
+	check(FileAccess.file_exists(game("tools/godot/cli.mjs")) and FileAccess.file_exists(game("tools/godot/editor-link/link.gd")) and FileAccess.file_exists(game("tools/godot/.gdignore")), "and of the Godot tools, closed for Godot itself")
+	check(not DirAccess.dir_exists_absolute(game("tools/godot/tests")), "but not their tests")
+	check(FileAccess.file_exists(game(".mcp.json")) and FileAccess.file_exists(game(".codex/config.toml")), "with the settings by which an AI app finds them")
 	var project := ConfigFile.new()
 	check(project.load(game("project.godot")) == OK and project.get_value("application", "config/name") == "Moss & Iron's", "the name arrives whole")
 	var agents := FileAccess.get_file_as_string(game("AGENTS.md"))
@@ -49,13 +56,23 @@ func _refuse() -> void:
 ## On the game made above. Each check starts the editor for the import, about 5 s, so one look answers several questions.
 func _check() -> void:
 	put("g ame/kit/low/low.gd", "class_name Low\nextends RefCounted\r\n\nvar n: int = 7\n")
+	put("g ame/addons/other/bad.gd", BAD)
+	put("g ame/addons/other/test_scene.gd", GOOD.replace("PASS", "FAIL"))
+	DirAccess.remove_absolute(game(".godot/global_script_class_cache.cfg"))
 	check(own(["check"]) == 0 and "CHECK: PASS" in said and "test_mini" in said, "check works inside the game, without the studio; other line ends are no change of a kit")
+	var facts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(game("studio.json")))
+	check(load(real_root().path_join("tools/studio.gd")).long_first(["a/test_a.gd", "a/test_last.gd", "b/test_b.gd"], facts.get("long", [])) == ["a/test_last.gd", "a/test_a.gd", "b/test_b.gd"], "a test that a kit calls long begins first, so nobody waits for it at the end")
+	check(not "nothing new" in said, "a copy without its class list is imported, whatever the last import noted")
+	check("never imported here" in said, "in a fresh copy it says that errors before the first import don't count")
+	check(not "addons/" in said, "code of others in addons/ is not judged and its test_*.gd are not run")
 	check("not run" in said and "test_hours" in said and "test_days" in said, "tests that the kit or the starter calls slow are left out, and it says so")
+	check(own(["check", "test_mini"]) == 0 and "import: nothing new" in said, "no file is new and no class: the import, some seconds each time, is not done again")
 
 	put("g ame/kit/low/low.gd", "class_name Low\nextends RefCounted\n\nvar n: int = 8\n")
 	put("g ame/tests/test_quiet.gd", "extends SceneTree\n\n\nfunc _initialize() -> void:\n\tprint(\"PASS: x\")\n\tvar no: Variant = null\n\t_later.call_deferred()\n\tno.fall()\n\n\nfunc _later() -> void:\n\tprint(\"RESULT: PASS (1 checks)\")\n\tquit(0)\n")
 	put("g ame/tests/test_mute.gd", "extends SceneTree\n\n\nfunc _initialize() -> void:\n\tquit(0)\n")
 	check(own(["check", "test_quiet", "test_mute", "test_hours"]) == 1 and "CHECK: FAIL, 4 red" in said, "red: the exit code is 1")
+	check(not "nothing new" in said, "new files are imported")
 	check("RED   kit/low/tests/test_hours.gd" in said and not "not run" in said, "a slow test runs when it is named")
 	check("RED   tests/test_quiet.gd" in said and "SCRIPT ERROR" in said, "an error in a script is red, even when the test says PASS and leaves with 0")
 	check("RED   tests/test_mute.gd" in said, "a test that says nothing is red")
@@ -63,11 +80,56 @@ func _check() -> void:
 	check(not "test_mini" in said, "with words only the tests with one of them in their path run")
 
 	put("g ame/unused.gd", "extends Node\n\nvar x: int = \"no number\"\n")
+	put("g ame/torn.png", "no picture")
 	check(studio(["check", "../g ame"]) == 1 and "unused.gd" in said, "from the studio: a script that nobody runs, but that can not be read, is red")
+	check("RED   import" in said and "torn.png" in said, "a picture that can not be imported is red and named")
+	DirAccess.remove_absolute(game("torn.png"))
+	put("g ame/unused.gd", "class_name Newcomer\nextends Node\n")
+	put("g ame/kit/low/low.gd", "class_name Low\nextends RefCounted\n\nvar n: int = 7\n")
+	put("g ame/tests/test_mini.gd", GOOD.replace("Low.new().n", "Newcomer.new().name"))
+	var data := OS.get_environment("XDG_DATA_HOME")
+	OS.set_environment("XDG_DATA_HOME", base.path_join("no/../data"))      # on Linux: the editor can not make a folder for a panel of its own there
+	check(own(["check", "test_mini"]) == 0 and not "nothing new" in said, "a script of before that is a class now is found by that name")
+	check(OS.get_name() != "Linux" or ("not counted" in said and "ok    import" in said), "what the editor says of its own panels is no fault of the game")
+	if data != "":
+		OS.set_environment("XDG_DATA_HOME", data)
+	else:
+		OS.unset_environment("XDG_DATA_HOME")
+
+	put("g ame/game/addons/unused.gd", BAD)
+	check(studio(["check", "../g ame"]) == 1 and "game/addons/unused.gd" in said and not "other/bad.gd" in said, "from the studio: a script of our own that nobody runs, but that can not be read, is red, beside an add-on too")
+
+
+## proof/run-tests.sh on a made-up proof folder: the same rule for add-ons.
+func _runner() -> void:
+	if OS.execute("bash", ["--version"]) != 0:
+		print("NOT CHECKED: proof/run-tests.sh, there is no bash here")
+		return
+	put("sh/proof/run-tests.sh", FileAccess.get_file_as_string(real_root().path_join("proof/run-tests.sh")))
+	put("sh/proof/one/project.godot", "config_version=5\n")
+	put("sh/proof/one/tests/test_mini.gd", GOOD.replace("Low.new().n", "7"))
+	put("sh/proof/one/addons/other/test_scene.gd", GOOD.replace("PASS", "FAIL"))
+	put("sh/shelf/addons/other/tests/test_example.gd", GOOD.replace("PASS", "FAIL"))
+	check(_bash() == 0 and "ALL PASS: 1 test files" in said, "run-tests.sh leaves out the test_*.gd in addons/")
+	put("sh/proof/one/game/addons/test_own.gd", GOOD.replace("PASS", "FAIL"))
+	check(_bash() != 0 and "FAIL ./one/game/addons/test_own.gd" in said, "and still finds our own that fail")
+
+
+func _bash() -> int:
+	var out: Array = []
+	var code := OS.execute("bash", [base.path_join("sh/proof/run-tests.sh")], out, true)
+	said = out[0]
+	return code
 
 
 func _small_studio() -> void:
 	put("studio/tools/studio.gd", FileAccess.get_file_as_string(real_root().path_join("tools/studio.gd")))
+	put("studio/tools/godot/.gdignore", "")
+	put("studio/tools/godot/cli.mjs", "// the tools\n")
+	put("studio/tools/godot/editor-link/link.gd", "extends Nobody\nthis is no code; a check of the game must not even look at it\n")
+	put("studio/tools/godot/tests/cli.test.mjs", "// their tests\n")
+	put("studio/.mcp.json", "{}\n")
+	put("studio/.codex/config.toml", "\n")
 	put("studio/starters/mini/starter.json", '{"says": "one line about it", "kits": ["top"], "slow": ["test_days"]}')
 	put("studio/starters/mini/project.godot", "config_version=5\n\n[application]\n\nconfig/name=\"{{name}}\"\n")
 	put("studio/starters/mini/.gitignore", ".godot/\n")

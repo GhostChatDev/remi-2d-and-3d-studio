@@ -16,6 +16,7 @@ func run() -> void:
 	await _test_same_rules()
 	await _test_smooth()
 	await _test_rooms()
+	await _test_fills()
 
 
 func _open(size: Vector2i) -> void:
@@ -110,3 +111,25 @@ func _test_rooms() -> void:
 	check(cam.view().position.x == 3200 and cam.room == 1, "and it slides into the next one: from %s" % cam.view().position)
 	await _close()
 	ActStep.reset()
+
+
+## 480 x 270 has no whole number of pixels in 1280 x 720: 44 % of the window is dark there without this.
+func _test_fills() -> void:
+	for window: Vector2i in [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1024, 768), Vector2i(1920, 1080)]:
+		root.size = window
+		await _open(Vector2i(480, 270))
+		var one := _part()
+		view.fills = true
+		await frames(1)
+		var all := _part()
+		check(all > 0.99 and all >= one, "%s: the picture goes from side to side: %d %%, by whole pixels %d %%" % [window, all * 100, one * 100])
+		view.fills = false
+		check(is_equal_approx(_part(), one) and view._picture.material == null, "%s: and back" % window)
+		await _close()
+	root.size = Vector2i(1366, 768)
+
+
+## How much of the window the picture covers, of its width or height, whichever is more.
+func _part() -> float:
+	var px := view._picture.size * view.get_viewport().get_screen_transform().get_scale() / Vector2(view.get_window().size)
+	return maxf(px.x, px.y)
