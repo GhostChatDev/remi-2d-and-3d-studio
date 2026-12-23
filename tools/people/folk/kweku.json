@@ -1,0 +1,12 @@
+{
+	"say": "Long lean kicker, very dark skin, hair short as velvet",
+	"height": 1.9,
+	"years": 28,
+	"targets": {"african-male-young": 1.0, "universal-male-young-maxmuscle-minweight": 0.35, "universal-male-young-maxmuscle-averageweight": 0.65, "torso-vshape-incr": 0.5, "both-lowerleg-muscle-incr": 0.4, "head-oval": 0.5, "chin-height-incr": 0.2, "both-cheek-bones-incr": 0.6, "mouth-lowerlip-volume-incr": 0.2, "measure-upperleg-height-incr": 0.3, "stomach-tone-incr": 1.0},
+	"skin": ["5d3a28", "2a140c"],
+	"eyes": "2e1a0e",
+	"hair": {"cut": "buzz", "colour": "0d0a0a"},
+	"brows": {"thick": 0.9},
+	"stubble": 0.25,
+	"wear": [{"piece": "shorts", "colour": "d6a21f", "trim": "16325c", "stripe": "16325c", "trim_wide": 0.03}, {"piece": "belt", "colour": "16325c", "high": 0.05, "thick": 0.004, "name": "waist"}, {"piece": "wraps", "colour": "d8d2c4", "sleeve": [1.45, 2.05]}, {"piece": "band", "on": "leg", "at": 1.12, "high": 0.05, "colour": "d8d2c4"}, {"piece": "band", "on": "arm", "at": 0.42, "high": 0.02, "colour": "b03a24", "sides": "r"}]
+}

@@ -1,0 +1,13 @@
+{
+	"say": "Tall strong woman with an ash blonde crest, shaved sides and freckles",
+	"height": 1.86,
+	"years": 33,
+	"targets": {"caucasian-female-young": 1.0, "universal-female-young-maxmuscle-averageweight": 1.0, "both-upperarm-muscle-incr": 0.7, "both-upperarm-shoulder-muscle-incr": 0.6, "both-lowerarm-muscle-incr": 0.5, "torso-vshape-incr": 0.35, "torso-muscle-dorsi-incr": 0.5, "chin-jaw-drop-incr": 0.2, "chin-width-incr": 0.45, "head-rectangular": 0.45, "nose-point-up": 0.2, "nose-hump-incr": 0.25, "stomach-tone-incr": 0.7, "mouth-upperlip-volume-decr": 0.3},
+	"skin": ["dba98a", "804434"],
+	"eyes": "7fa3b5",
+	"hair": {"cut": "swept", "colour": "b39a74", "tips": "d9c7a0", "sides": 0.82, "long": [1.2, 2.0], "high": [0.14, 0.42], "lift": 0.1},
+	"brows": {"colour": "8a6c49", "thick": 0.9},
+	"freckles": 0.7,
+	"lashes": 0.6,
+	"wear": [{"piece": "trousers", "colour": "4b4f43", "cut": [1.2, 3.9], "loose": 0.016}, {"piece": "boots", "colour": "37261b", "cut": [-9, 1.5]}, {"piece": "vest", "colour": "2a2d31"}, {"piece": "gloves", "colour": "5a3a26", "fingers": 2.62}, {"piece": "belt", "colour": "5a3a26", "weave": "leather", "buckle": "9a9a98"}]
+}

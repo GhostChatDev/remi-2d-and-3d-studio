@@ -1,0 +1,137 @@
+{
+ "say": "Huge wrestler past fifty, bald, with a grey beard and a belly over his belt",
+ "height": 1.93,
+ "years": 52,
+ "targets": {
+  "caucasian-male-young": 0.55,
+  "caucasian-male-old": 0.45,
+  "universal-male-young-maxmuscle-maxweight": 0.85,
+  "universal-male-young-maxmuscle-averageweight": 0.35,
+  "head-square": 0.5,
+  "nose-scale-horiz-incr": 0.6,
+  "nose-hump-incr": 0.5,
+  "nose-volume-incr": 0.4,
+  "chin-width-incr": 0.6,
+  "measure-neck-circ-incr": 0.7,
+  "both-lowerarm-muscle-incr": 0.7,
+  "both-upperarm-muscle-incr": 0.5,
+  "head-fat-incr": 0.35,
+  "torso-scale-depth-incr": 0.4,
+  "forehead-scale-vert-incr": 0.2
+ },
+ "skin": [
+  "b9815f",
+  "65301f"
+ ],
+ "eyes": "6d8596",
+ "hair": {
+  "cut": "bald",
+  "colour": "5c4a3c",
+  "tips": "8a7461"
+ },
+ "beard": {
+  "form": "full",
+  "long": 0.95,
+  "locks": 260,
+  "wisps": 150
+ },
+ "brows": {
+  "thick": 1.5,
+  "colour": "5a4f48"
+ },
+ "freckles": 0.15,
+ "wear": [
+  {
+   "piece": "boots",
+   "colour": "3b2417",
+   "cut": [
+    -9,
+    1.62
+   ],
+   "loose": 0.008,
+   "worn": 0.8
+  },
+  {
+   "piece": "gloves",
+   "colour": "cdbf9f",
+   "weave": "bandage",
+   "arm": [
+    1.72,
+    9
+   ],
+   "fingers": 2.3,
+   "loose": 0.0022
+  },
+  {
+   "piece": "legs",
+   "colour": "1c3b33",
+   "cut": [
+    2.32,
+    3.86
+   ],
+   "loose": [
+    0.16,
+    0.42,
+    0.6
+   ],
+   "long": [
+    0.0,
+    0.004,
+    0.0
+   ],
+   "stripe": "b9a468",
+   "wet": 0.25,
+   "steps": 110,
+   "stiff": 0.22,
+   "folds": 0.6
+  },
+  {
+   "piece": "cuff",
+   "at": 1.6,
+   "high": 0.075,
+   "colour": "5a3b26",
+   "thick": 0.007,
+   "out": 0.003,
+   "flare": 0.01,
+   "worn": 0.9
+  },
+  {
+   "piece": "cuff",
+   "at": 1.22,
+   "high": 0.022,
+   "colour": "24150d",
+   "thick": 0.004,
+   "out": 0.0015,
+   "name": "strap"
+  },
+  {
+   "piece": "girdle",
+   "at": 3.82,
+   "high": 0.115,
+   "colour": "35200f",
+   "thick": 0.008,
+   "dip": 0.022,
+   "double": 0.036,
+   "strap": "1d110a",
+   "plate": "a88b52",
+   "size": 0.062,
+   "worn": 0.8
+  },
+  {
+   "piece": "guard",
+   "colour": "402717",
+   "strap": "1d110a",
+   "plate": "8d8f94",
+   "buckle": "b19a68",
+   "on": [
+    0.34,
+    0.9
+   ],
+   "worn": 0.9
+  }
+ ],
+ "cut_deep": 0.9,
+ "broad": 1.15,
+ "fur": 0.75,
+ "veins": 1.0
+}
