@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "node tools/setup.mjs godot web",
+  "buildCommand": "GODOT=\"$(node tools/setup.mjs path)\" node web/remi/tools/build.js --out web/remi/build --work /tmp/remi-studio",
+  "outputDirectory": "web/remi/build",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'self' https://ghostchat.tech https://www.ghostchat.tech" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
