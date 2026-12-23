@@ -23,12 +23,13 @@ func run() -> void:
 	await _poses()
 	await _nonsense()
 	await _begins_with()
+	await _dance()
 
 
 func _from_the_kit() -> void:
 	var tool: GDScript = load("res://remi_tests/moves_tool.gd")
 	var other := PackedStringArray()
-	for clip: String in DrwMoves.ALL:
+	for clip: String in DrwMoves.ALL.keys() + ["cheer"]:
 		var here: Dictionary = limits.all.moves.get(clip, {})
 		if here.is_empty():
 			other.append(clip + " is missing")
@@ -36,7 +37,7 @@ func _from_the_kit() -> void:
 		var kit: Dictionary = tool.about(clip)
 		if _plain(kit.merged({"keys": limits.moves({clip: _plain(kit.keys)})[clip]}, true)) != _plain(here):
 			other.append(clip)
-	check(other.is_empty() and limits.all.moves.size() == DrwMoves.ALL.size(), "all %d moves of choices.json are those of the kit %s (else: tools/moves.gd, tools/make_choices.py)" % [DrwMoves.ALL.size(), other])
+	check(other.is_empty() and limits.all.moves.size() == DrwMoves.ALL.size() + 1, "all %d moves of choices.json are those of the kit, and one more is his dance %s (else: tools/moves.gd, tools/make_choices.py)" % [DrwMoves.ALL.size(), other])
 
 
 static func _plain(v: Variant) -> Variant:
@@ -204,3 +205,32 @@ func _begins_with() -> void:
 func steps(n: int) -> void:
 	for i in n:
 		await physics_frame
+
+
+## At the light he dances, in the tested pictures and in his own, and walks on as soon as somebody moves him.
+func _dance() -> void:
+	await _choose({"moves": {}})
+	game.play()
+	await steps(5)
+	game.room.hero.place(game.room.goal)
+	var n := 0
+	while game.room.hero.state().clip != "cheer" and n < 200:
+		n += 1
+		await steps(1)
+	check(game.mode == game.Mode.WON and n < 200, "at the light he dances (%d steps)" % n)
+	var seen := {}
+	for i in 100:
+		seen[roundi(game.room.hero.state().t * 100)] = game.room.hero.state().phase
+		await steps(1)
+	check(seen.size() > 90 and seen.values().all(func(p: String) -> bool: return p == "loop"), "the whole dance, over and over")
+	game.hear(JSON.stringify({"do": "glad"}))
+	await steps(40)
+	check(game.mode == game.Mode.PLAY and game.room.hero.state().clip == "cheer", "the page can ask for it too: %s %s %s" % [game.mode, game.room.hero.st, game.room.hero.state().clip])
+	Input.action_press("act_right")
+	await steps(8)
+	Input.action_release("act_right")
+	await steps(40)
+	check(game.room.hero.state().clip == "idle", "and whoever moves him ends it: %s" % game.room.hero.state().clip)
+	await _choose({"moves": {"cheer": _keys("cheer", func(k: Dictionary) -> void: k.pose.lean = -30.0)}})
+	await _painted()
+	check(_sheet().clips.cheer.loop.size() > 6 and game._moves.left() == 0, "a dance of one's own")

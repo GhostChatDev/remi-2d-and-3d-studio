@@ -60,6 +60,7 @@ async function puppet(browser, name, how, url) {
   await page.evaluate(() => { heard.length = 0; }); await page.locator('.composer input').fill('play as Tin'); await page.locator('.composer input').press('Enter'); await done(); check((await now(page)).hero.look === 'tin', 'another hero learns the move'); await page.locator('.puppet').scrollIntoViewIfNeeded(); await wait(200); await shot('tin');
   await wait(600); await page.reload(); await ready(page); check(JSON.stringify(await moves()) === JSON.stringify(deep.moves), 'after a reload the move is still there');
   await page.locator((phone ? '.tabs ' : '#nav ') + '[data-tool=moves]').click(); await wait(500); await page.locator('#movePick').selectOption('sword_1'); await page.getByRole('button', { name: 'Back to the tested move' }).click(); await wait(300); check(!Object.keys(await moves()).length && !await page.getByRole('button', { name: 'Back to the tested move' }).isVisible(), 'and the way back to the tested move');
+  await page.locator('.composer input').fill('make him dance'); await page.locator('.composer input').press('Enter'); await wait(400); check(await page.locator('#movePick').inputValue() === 'cheer', 'his dance at the light is a move too'); await page.getByRole('button', { name: 'See it in the game' }).click(); await wait(400); check(await page.evaluate(() => Remi.app.game().mode) === 'play', 'and is shown in the game'); await shot('dance');
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 

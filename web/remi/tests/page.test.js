@@ -62,6 +62,11 @@ test('Remi hears all of it, or says what he left out', () => {
   assert.strictEqual(after('a hero with a red scarf').hero.second, 'red'); assert.match(wish('add 3 coins with a dragon', now).order, /dragon/); assert.deepStrictEqual(wish('change the music with something slow', now).changes, { sound: { tune: 'pond' } });
   for (const t of ['add a double jump', 'give him a wall jump']) { const a = wish(t, now); assert.ok(a.order && !Object.keys(a.changes).length, t); }
 });
+test('a dance and moves of one\'s own open the tool for them, a dancing dragon does not', () => {
+  for (const [t, act] of [['make him dance', 'dance'], ['Can he dance when I win?', 'dance'], ['a victory dance please', 'dance'], ['custom animations', 'moves'], ['I want to animate Remi', 'moves'], ['make my own moves', 'moves']]) { const a = wish(t, now); assert.deepStrictEqual([a.act, a.changes, a.order], [act, {}, undefined], t); }
+  for (const t of ['a dancing dragon', 'animate the clouds', 'dance music', 'call it Victory Road', "don't dance", 'make him faster', 'he moves too slowly']) assert.ok(!/^(dance|moves)$/.test(wish(t, now).act), t);
+  assert.strictEqual(wish('call it Victory Road', now).changes.name, 'Victory Road');
+});
 test('every way to give a name gives that name, and nothing else', () => {
   for (const [t, name] of [['name: Leap', 'Leap'], ['change the name to Frog Hero', 'Frog Hero'], ['my game is called Pond Run', 'Pond Run'], ['the title should be Moon Yard', 'Moon Yard'], ['please rename it to Night Jump', 'Night Jump'], ['Can you call it Red Knight?', 'Red Knight']]) {
     const a = wish(t, now); assert.deepStrictEqual([a.changes, a.order], [{ name }, undefined], t); assert.doesNotMatch(a.says, /can't/, t);

@@ -135,7 +135,7 @@
   function asks(list) { if (list) { wishes = Remi.builder.lines(list.join('\n')); Remi.tools.update(); clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400); } return wishes; }
   var ACT = {
     undo: function () { step(past, next, 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
-    way: function () { showWay(); }, 'new': fresh, great: function () { great(); }, keep: function () { open('keep'); }
+    way: function () { showWay(); }, 'new': fresh, great: function () { great(); }, keep: function () { open('keep'); }, moves: function () { open('moves'); }, dance: function () { Remi.animate.pick('cheer'); open('moves'); }
   };
   function wish(text) {
     var a = Remi.wish(text, now), acts = null, changed = Object.keys(a.changes).length ? set(a.changes) : false;

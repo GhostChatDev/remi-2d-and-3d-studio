@@ -14,7 +14,7 @@ Needs node and Godot 4.7 with its web template: `node tools/setup.mjs godot web`
 | `tools/make_choices.py` → `choices.json` | every choice, its words, limits and colours. Change it here, run it, build |
 | `page/choices.js`, `godot/choices.gd` | the same rules twice: whatever comes in, whole and allowed choices come out |
 | `godot/bridge.gd` | the running game with an ear for the page: one line of JSON each way, only known words |
-| `tools/moves.gd` → `moves.json` | the 25 tested moves of the kit as key poses. After a change in `kit/draw/drw_moves.gd`: run it, then `make_choices.py` |
+| `tools/moves.gd` → `moves.json` | the 25 tested moves of the kit as key poses, and `CHEER`, the dance at the light, which only heroes of Remi Studio have. After a change in `kit/draw/drw_moves.gd`: run it, then `make_choices.py` |
 | `page/moves.js`, `animate.js`, `godot/moves.gd` | the tool Moves: one pulls at the hero's hands, feet or blade, the game paints the move anew, one picture in a frame, and he wears it. `moves.js` is the arithmetic (tested in node), `animate.js` the panel, `moves.gd` the painter. Length and phases of a move never change, so the rules do not either |
 | `page/wish.js` | "Tell Remi what to change": `wish(text, now) -> {says, changes, act, pose, order}`. Honest word rules, nothing thinks in here. Whatever answers one day answers in this shape, and its `changes` go through `choices.change()` like everything else |
 | `page/way.js`, `godot/way_bot.gd` | can the light be reached? The page plays the hero's real moving and finds the presses; the bot plays them again in the real game |

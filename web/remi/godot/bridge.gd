@@ -73,6 +73,9 @@ func hear(line: String) -> void:
 		"show": _show_at(Vector2(_number(w.get("x")), _number(w.get("y"))))
 		"play": play()
 		"title": title()
+		"glad":                              # his dance, there where he stands, until somebody moves him
+			play()
+			room.hero.glad = true
 		"calm":
 			settings["LESS MOTION"] = int(bool(w.get("on", false)))
 			_apply()
@@ -335,6 +338,8 @@ func _moved(what: String, how: Dictionary) -> void:
 
 func _physics_process(delta: float) -> void:
 	_moves.slow = mode == Mode.PLAY and not studio
+	if mode == Mode.PLAY and room.hero.glad and (absf(room.hero.vel.x) > 0.3 or room.hero.vel.y < 0.0):
+		room.hero.glad = false
 	if not drawing:
 		super(delta)
 	var now := {"mode": Mode.find_key(mode).to_lower() if not drawing else "draw", "coins": room.coins.has()}

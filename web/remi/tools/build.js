@@ -43,6 +43,12 @@ function numbered(text) {
   return { body: out, own };
 }
 
+/** His dance, which the library of the kit does not have (tools/moves.gd, CHEER): every hero gets it. The same as dance() in tools/remi.gd. */
+function dancing(text) {
+  const m = choices.moves.cheer, keys = m.keys.map((k) => [k.at / m.steps, k.pose, k.hold ? { ease: k.ease, hold: k.hold } : { ease: k.ease }]);
+  return text.replace('const BODY: Dictionary = {\n', () => `const BODY: Dictionary = {\n\t"own_moves": {"cheer": ${JSON.stringify({ ...m.kit, keys })}},\n`);
+}
+
 function makeGame() {
   fs.rmSync(GAME, { recursive: true, force: true });
   write(path.join(WORK, 'first.json'), JSON.stringify({ remi: 1, name: choices.name.first, ...choices.first, room: choices.room.first }));
@@ -60,7 +66,7 @@ function makeGame() {
     .replace('custom_template/release=""', `custom_template/release="${template}"`));
   godot(['--import'], GAME);
   for (const look of Object.keys(choices.heroes)) {
-    const made = numbered(read(look === 'wanderer' ? path.join(START, 'game/hero_body.gd') : path.join(WEB, 'godot/heroes', look + '.gd')));
+    const made = numbered(dancing(read(look === 'wanderer' ? path.join(START, 'game/hero_body.gd') : path.join(WEB, 'godot/heroes', look + '.gd'))));
     const key = crypto.createHash('sha256').update(made.body + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
     write(path.join(own, 'heroes', look + '.gd'), made.body);
     if (!fs.existsSync(kept + '.png')) { console.log('hero ' + look); fs.mkdirSync(path.dirname(kept), { recursive: true }); godot(['-s', 'kit/draw/tools/draw.gd', '--', `body=remi/heroes/${look}.gd`, `out=${kept}`], GAME); }
