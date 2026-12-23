@@ -1,0 +1,5 @@
+{
+	"shops": {
+		"cobb": {"keeper": "cobb", "sells": {"bread": 5, "honey_cake": 2, "cord": 4, "willow_ring": 1}, "pays": 0.5, "fills": 3, "asks": 2.0}
+	}
+}

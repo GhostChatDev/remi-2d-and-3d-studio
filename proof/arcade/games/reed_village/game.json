@@ -1,0 +1,26 @@
+{
+	"title": "Reed Village",
+	"line": "A street with six people, three jobs, a coat to make and a bell without a tongue: talk, trade, craft and a map that opens as you walk.",
+	"scene": "res://games/reed_village/main.tscn",
+	"order": 10,
+	"kind": "Adventure, gray boxes",
+	"players": "1 player",
+	"keys": [
+		["Walk", "Arrows, W A S D", "Stick, cross"],
+		["Talk, open, take, go in", "Up, W", "Up"],
+		["Jump; yes in a screen", "Z, Space", "A"],
+		["Blade; yes in a screen", "X, J", "X"],
+		["Mote's sparks (hold); skip a talk", "V, K", "Y"],
+		["Spin (hold)", "F, I", "LB"],
+		["Roll; back in a screen", "C, L, Shift", "B"],
+		["Bag, jobs, level", "Tab, B", "Back"],
+		["Map", "M", "Left stick"],
+		["Eat", "Q", "Right stick"],
+		["Pause and settings", "Escape", "Start"]
+	],
+	"tip": "Whoever has a job for you wears a sign over the head. The stones save the game.",
+	"touch": {
+		"play": {"move": "cross", "buttons": [["A", "JUMP"], ["X", "BLADE"], ["B", "ROLL"], ["Y", "SPARKS"], ["LB", "SPIN"]]},
+		"menu": {"move": "cross", "buttons": [["A", "YES"], ["B", "BACK"]]}
+	}
+}

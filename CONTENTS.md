@@ -320,7 +320,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 17   idea 30 | lines 162-168 | 89 tokens | 30. Rockpool Shuffle
 17 - | lines 169-177 | 193 tokens | Ready prompt (step 0, from an idea)
 
-18 = 18-GAME-RECIPES.md | whole file 17093 tokens | Game recipes
+18 = 18-GAME-RECIPES.md | whole file 17150 tokens | Game recipes
 18 recipe 1 | lines 29-104 | 2414 tokens | Recipe 01. Gothic castle metroidvania
 18   - | lines 37-46 | 462 tokens | What makes it special
 18   - | lines 47-54 | 370 tokens | The numbers (starting targets)
@@ -339,9 +339,9 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 18   - | lines 148-158 | 299 tokens | Build order (steps in 07)
 18   - | lines 159-167 | 154 tokens | Common mistakes
 18   - | lines 168-180 | 315 tokens | Ready prompt (step 0)
-18 recipe 3 | lines 181-261 | 2697 tokens | Recipe 03. Painted combo action RPG
+18 recipe 3 | lines 181-261 | 2754 tokens | Recipe 03. Painted combo action RPG
 18   - | lines 189-198 | 390 tokens | What makes it special
-18   - | lines 199-210 | 655 tokens | The numbers (starting targets)
+18   - | lines 199-210 | 713 tokens | The numbers (starting targets)
 18   - | lines 211-220 | 548 tokens | Art recipe
 18   - | lines 221-225 | 101 tokens | Sound recipe
 18   - | lines 226-228 | 42 tokens | Small first version

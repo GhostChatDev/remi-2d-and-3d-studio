@@ -16,7 +16,7 @@ This studio is a handbook (00 to 42) and tested code (`proof/`) for original 2D 
 | Castle to explore, metroidvania | 42 A5, 38 §1-4, 36 §1 | action draw feel sprite rig sound test | `castle` |
 | Roguelite, new run every time | 42 A5, 38 §5-7, 36 §1 | action draw feel sprite rig sound test | `castle` |
 | Blade action | 42 A4, 37 part B, 36 §1-2 | action draw feel sprite rig sound test | `blade` |
-| Painted combo action RPG | 18 recipe 3, 36 §1-2 | combo action feel sound test | `reed_yard` |
+| Painted combo action RPG | 18 recipe 3, 36 §1-2 | combo tale action feel sound test | `reed_yard`, `reed_village` |
 | Run-and-gun | 42 A3, 37 part A, 36 §1 | action draw feel sprite rig sound test | `rungun` |
 | 2D fighter | 42 A2, 32 §1-3 | fight rig sprite sound test | `street` |
 | 3D fighter | 42 A1, 32 §1-3, 33 §1-4 | fight rig sound test | `arena` |
@@ -43,7 +43,7 @@ This studio is a handbook (00 to 42) and tested code (`proof/`) for original 2D 
 | Pixel sprites from 3D bodies, blade smears | 40 §1-4 | |
 | Drawn sprites and sheets | 19 §2-3, 19 §8, 13 §3-6 | 26 §1-5 |
 | Sound and music | 05 §1-4, 05 §7, 40 §5-6, 40 §8-9 | 30 §2 |
-| Story, quests, talk | 22 §1-5, 23 §1-4 | |
+| Story, quests, talk; kit `tale`: also shop, crafting, levels, map | 22 §1-5, 23 §1-4 | |
 | HUD, menus, settings | 12 §1-7 | 30 §1 |
 | Saves | 08 §9 | |
 | Playtest, balance | 14 §1-4, 41 §3-4 | |

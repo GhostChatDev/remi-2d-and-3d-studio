@@ -1,0 +1,22 @@
+{
+	"slots": ["blade", "coat", "charm"],
+	"items": {
+		"bread": {"kind": "food", "price": 10, "heals": 25, "shape": "bread", "colour": "#d8a25a"},
+		"honey_cake": {"kind": "food", "price": 26, "heals": 70, "shape": "bread", "colour": "#f0c14e"},
+		"scale": {"kind": "material", "price": 12, "shape": "scale", "colour": "#7fae9a"},
+		"cord": {"kind": "material", "price": 8, "shape": "cloth", "colour": "#c9b07a"},
+		"copper": {"kind": "material", "price": 20, "shape": "metal", "colour": "#d07a48"},
+		"old_oar": {"kind": "gear", "slot": "blade", "price": 20, "attack": 0, "health": 5, "shape": "blade", "colour": "#a9835a"},
+		"copper_oar": {"kind": "gear", "slot": "blade", "price": 260, "attack": 3, "shape": "blade", "colour": "#e08a50"},
+		"reed_coat": {"kind": "gear", "slot": "coat", "price": 180, "defence": 2, "health": 10, "shape": "coat", "colour": "#8fae5e"},
+		"willow_ring": {"kind": "gear", "slot": "charm", "price": 60, "companion": 1, "shape": "ring", "colour": "#cfd6a0"},
+		"ferry_charm": {"kind": "gear", "slot": "charm", "price": 120, "companion": 3, "health": -5, "shape": "ring", "colour": "#ffd27a"},
+		"tin_key": {"kind": "key", "shape": "key", "colour": "#c3ccd6"},
+		"bell_tongue": {"kind": "thing", "shape": "metal", "colour": "#d9b45a"},
+		"brass_button": {"kind": "thing", "shape": "ring", "colour": "#e8c25a"}
+	},
+	"patterns": {
+		"reed_coat": {"makes": "reed_coat", "of": {"scale": 3, "cord": 2}, "coins": 40, "at": "hessa"},
+		"copper_oar": {"makes": "copper_oar", "of": {"copper": 2, "scale": 2}, "coins": 80, "at": "hessa"}
+	}
+}

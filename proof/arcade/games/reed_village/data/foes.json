@@ -1,0 +1,6 @@
+{
+	"foes": {
+		"nibbler": {"fights_as": "grunt", "over": {"health": 48, "damage": 7, "tall": 0.62, "wide": 0.4, "colour": "#7f9a86"}, "xp": 10, "coins": [3, 7], "drops": [{"item": "scale", "chance": 0.35}, {"item": "cord", "chance": 0.1}]},
+		"mudback": {"fights_as": "plated", "over": {"health": 90, "damage": 12, "colour": "#8a7566"}, "xp": 25, "coins": [8, 16], "drops": [{"item": "scale", "chance": 0.5}, {"item": "copper", "chance": 0.3}]}
+	}
+}
