@@ -26,12 +26,13 @@
     }));
     function show() {
       var g = wave.getContext('2d'), look = getComputedStyle(wave), w = s.wave, i, h;
+      if (s && s.of !== (h = which + JSON.stringify(own()))) { if (s.of) { clearTimeout(wait); wait = setTimeout(hear, 0); } s.of = h; }      // it came from Undo: heard, and its line is asked for
       marks.forEach(function (m) { m(); }); dials.hidden = !own();
       wave.setAttribute('aria-label', all.noises[which] + (own() ? ', your sound' : ', as tested'));
       g.clearRect(0, 0, 288, 64); g.fillStyle = look.color;
       for (i = 0; i < 72; i++) { h = w && w.length ? Math.max(2, w[i] / 100 * 60) : own() ? 2 : 4 + 14 * Math.abs(Math.sin(i * 0.9) * Math.exp(-i / 26)); g.globalAlpha = w && w.length ? 1 : 0.45; g.fillRect(i * 4, 32 - h / 2, 3, h); }
     }
-    s = { show: show, wave: null }; o.fresh(show);
+    s = { show: show, wave: null, of: '' }; o.fresh(show);
     into.append(events, el('div', { class: 'noiseRow' }, [button('primary', 'play', 'Hear it', hear), wave]), el('div', { class: 'rowBtns' }, [button('quiet', 'dice', 'Surprise me', function () { put(dice(which, Math.random)); })]),
       el('h3', { text: 'What kind' }), kinds, dials, el('p', { class: 'hint', text: 'Heavy blows sound deeper by themselves. A dot marks what is yours.' }));
     show();
