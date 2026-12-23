@@ -3,6 +3,7 @@ extends Node
 ## Own moves: key poses out of remi.json (choices.gd, "moves") become pictures here, painted by the same painter that made the tested ones (kit/draw).
 ## One picture in a frame, and none while somebody plays and the hero is on his way; when a move is whole the hero wears it. The rules never change: length and phases of a
 ## move are those of the tested one. What was painted once lies in user://moves and is there at once the next time.
+## Some moves lean on another one: the start ends in a pose of the run, the turn too. When the run is changed they are painted anew as well, so he still flows from one into the other.
 ##   moves.wear(look, sheet of bridge.gd, choices.moves)       whenever hero or moves may have changed
 ##   moves.tell(clip)             all pictures of a move for the page: {"e": "clip"} with the times, then {"e": "cell"} for each, also of one still being painted
 ##   moves.pose(words)            one pose: where the joints are, and its picture if "paint" is true
@@ -18,7 +19,7 @@ var limits: RefCounted                  # choices.gd
 var say: Callable
 var high: int = HIGH
 var slow: bool = false                  # somebody plays, and the hero is on his way: nothing is painted, for each picture makes the game stand still for a moment
-var _looks: Dictionary = {}             # look -> {sheet, view, paper, image, body, tested: {clip: ...}, own: {clip: {mark, image, json}}}
+var _looks: Dictionary = {}             # look -> {sheet, view, paper, image, body, leans: {clip: [other, ...]}, tested: {clip: ...}, own: {clip: {mark, image, json}}}
 var _look: String = ""
 var _jobs: Array[Dictionary] = []       # {clip, mark, json, stances, places, cells}
 var _watched: String = ""
@@ -35,21 +36,22 @@ func wear(look: String, s: Dictionary, moves: Dictionary) -> void:
 	if not _looks.has(look):
 		var image: Image = (s.paper as Sprite2D).texture.get_image()
 		image.convert(Image.FORMAT_RGBA8)
-		_looks[look] = {"sheet": s.sheet, "view": s.view, "paper": s.paper, "image": image, "body": null, "tested": {}, "own": {}}
+		_looks[look] = {"sheet": s.sheet, "view": s.view, "paper": s.paper, "image": image, "body": null, "leans": {}, "tested": {}, "own": {}}
 	var now: Dictionary = _looks[look]
 	var changed := look != _look
 	var laid := false
 	_look = look
+	var marks := _marks(moves)
 	for clip: String in now.own.keys():
-		if not moves.has(clip) or now.own[clip].mark != _mark(moves[clip]):
+		if now.own[clip].mark != marks.get(clip):
 			now.own.erase(clip)
 			if now.tested.has(clip):            # else it never had room on the sheet
 				_put(now.sheet, clip, now.tested[clip])
 			laid = true
 			changed = changed or clip == _watched
 	var jobs: Array[Dictionary] = []
-	for clip: String in moves:
-		var mark := _mark(moves[clip])
+	for clip: String in marks:
+		var mark: String = marks[clip]
 		if now.own.has(clip):
 			continue
 		var same := _jobs.filter(func(j: Dictionary) -> bool: return j.clip == clip and j.mark == mark and j.look == look)
@@ -59,7 +61,7 @@ func wear(look: String, s: Dictionary, moves: Dictionary) -> void:
 		changed = changed or clip == _watched
 		var kept := _kept(look, clip, mark)
 		if kept.is_empty():
-			jobs.append({"look": look, "clip": clip, "mark": mark, "keys": moves[clip]})
+			jobs.append({"look": look, "clip": clip, "mark": mark, "moves": moves})
 		else:
 			now.own[clip] = kept
 			laid = true
@@ -75,8 +77,36 @@ func left() -> int:
 	return _jobs.size()
 
 
+## Every picture of a move as it lies here, its colours as numbers: the sheet, where they are on it, and the numbers of an own move.
+func pictures(clip: String) -> Dictionary:
+	var now: Dictionary = _looks[_look]
+	if now.own.has(clip):
+		return {"image": now.own[clip].image, "phases": now.own[clip].json.clips[clip], "json": now.own[clip].json}
+	return {"image": now.image, "phases": now.tested[clip].clips if now.tested.has(clip) else now.sheet.clips[clip]}
+
+
 static func _mark(keys: Array) -> String:
 	return JSON.stringify(keys).md5_text().left(12)
+
+
+## What has to be painted for these own moves: clip -> its mark. First the own ones, then those that lean on them.
+func _marks(moves: Dictionary) -> Dictionary:
+	var out := {}
+	for clip: String in moves:
+		out[clip] = _mark(moves[clip])
+	if out.is_empty():
+		return out
+	var leans: Dictionary = _looks[_look].leans
+	if leans.is_empty():
+		var library := _body().moves()
+		var other := RegEx.create_from_string('"(\\w+)@[-0-9.]+"')
+		for clip: String in library:
+			leans[clip] = other.search_all(JSON.stringify(library[clip])).map(func(m: RegExMatch) -> String: return m.get_string(1))
+	for clip: String in leans:
+		var on: Array = leans[clip].filter(func(c: String) -> bool: return moves.has(c))
+		if not out.has(clip) and not on.is_empty():
+			out[clip] = _mark(on.map(func(c: String) -> Array: return moves[c]))
+	return out
 
 
 func _body() -> DrwBody:
@@ -107,7 +137,9 @@ func _process(_delta: float) -> void:
 ## Which steps get a picture, and all numbers of the sheet: DrwBake's own, without the painting.
 func _begin(job: Dictionary) -> void:
 	var body := _body()
-	var library := body.moves().merged({job.clip: limits.kit_move(job.clip, job.keys)}, true)
+	var library := body.moves()
+	for clip: String in job.moves:
+		library = library.merged({clip: limits.kit_move(clip, job.moves[clip])}, true)
 	var take := DrwTake.of(body, DrwMove.make(library[job.clip], body.poses(), library))
 	var spans := take.spans()
 	job.json = DrwBake.bake(body, {"clips": PackedStringArray([job.clip]), "moves": library, "paint": false}).json

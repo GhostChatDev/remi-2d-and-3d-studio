@@ -154,7 +154,11 @@ func _loops() -> void:
 	var took := await _painted()
 	check(_sheet().clips.run.loop.size() == 22 and _sheet().clips.idle.loop.size() == 12 and took >= 34, "a run and a stand are painted too: 34 pictures")
 	check(is_equal_approx(_sheet().strides.run, stride), "the run keeps its stride")
+	var own: Array = game._moves._looks.remi.own.keys()
+	check(own == ["idle", "run", "start", "turn", "skid", "land_hard", "dash_end"], "who leans on them is painted anew too, after them: he starts into this run and stops into this stand %s" % [own])
+	game.said.clear()
 	await _choose({"moves": {}})
+	check(game._moves._looks.remi.own.is_empty() and _heard("painted").is_empty(), "and all of them go back together")
 
 
 func _other_hero() -> void:
@@ -250,7 +254,7 @@ func _begins_with() -> void:
 		await steps(20)
 		var before: int = _cells()
 		await steps(40)
-		check(_cells() == before and game._moves.left() == 1, "no picture is painted while he runs, for each would make the game stand still")
+		check(_cells() == before and game._moves.left() == 4, "no picture is painted while he runs, for each would make the game stand still")
 		Input.action_release("act_right")
 		Input.action_press("act_left")
 		await steps(200)
