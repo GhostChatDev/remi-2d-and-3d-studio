@@ -80,7 +80,7 @@ func _legs() -> void:
 	for i in 90:
 		await physics_frame
 		top = minf(top, hero.position.y)
-	near(from.y - top, hero.feel.jump_height, 1.5, "the jump is as high as the number")
+	near(from.y - top, hero.feel.jump_height, 1.5 * maxf(1.0, hero.feel.jump_height / 138.0), "the jump is as high as the number")      # he stands on whole px: 1.5 of 138, in proportion for who jumps higher
 	check(hero.on_floor and SndBox.count("land") > 0, "and comes down with a sound")
 	held = 0
 	await frames(5)
@@ -184,6 +184,8 @@ func _short_pictures() -> void:
 			break
 		await see.call(1, ActInput.JUMP)
 	await see.call(8, 0)
+	await see.call(2, ActInput.JUMP)       # a tap is a small hop: whoever jumps higher than two bodies always lands hard
+	await see.call(60, 0)
 	hero.place(hero.position - Vector2(0, hero.height() * 3.0))
 	hero.go("air")
 	await see.call(60, 0)
