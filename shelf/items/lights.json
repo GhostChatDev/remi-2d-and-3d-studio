@@ -1,0 +1,52 @@
+{
+	"name": "lights",
+	"kind": "texture",
+	"says": "12 pictures of light: soft glows, stars, a glint, bursts of rays, a swirl, a sheet of dying sparks.",
+	"when": "Glow behind a pickup, muzzle flash, magic, hits: white, so any colour; best added.",
+	"look": "demo/side.png",
+	"licence": "CC0-1.0",
+	"credit": "Light pictures by Raffaele Picca (raffaelepicca.com), CC0",
+	"from": "RPicster/Godot-particle-and-vfx-textures",
+	"commit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
+	"needs": [],
+	"files": [
+		"LICENSE.txt",
+		"burst_few.png",
+		"burst_full.png",
+		"burst_thin.png",
+		"bursts_3x1.png",
+		"glint.png",
+		"glow.png",
+		"glow_cross.png",
+		"glow_wide.png",
+		"sparks_7x7.png",
+		"star_eight.png",
+		"star_four.png",
+		"swirl.png"
+	],
+	"size_kb": 253,
+	"use": [
+		"var glow := Sprite2D.new()",
+		"glow.texture = load(\"res://art/shelf/lights/burst_full.png\")",
+		"glow.material = CanvasItemMaterial.new()",
+		"(glow.material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_ADD",
+		"glow.modulate = Color(\"ffb347\")",
+		"add_child(glow)",
+		"# sparks_7x7.png: hframes = 7, vframes = 7, run frame from 0 to 48; bursts_3x1.png: hframes = 3, one at random"
+	],
+	"pack": {
+		"RPicster_Godot-particle-and-vfx-textures/LICENSE": "LICENSE.txt",
+		"RPicster_Godot-particle-and-vfx-textures/textures/256/alpha/effect_1.png": "burst_thin.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/256/alpha/effect_2.png": "burst_full.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/256/alpha/effect_3.png": "burst_few.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/256/alpha/effect_4.png": "swirl.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/256/alpha/spotlight_1.png": "glow.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/256/alpha/spotlight_2.png": "glow_wide.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/256/alpha/spotlight_3.png": "glow_cross.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/256/alpha/spotlight_4.png": "star_four.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/256/alpha/spotlight_5.png": "star_eight.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/256/alpha/spotlight_8.png": "glint.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/particle_examples/alpha/floaty_64.png": "sparks_7x7.png",
+		"RPicster_Godot-particle-and-vfx-textures/textures/particle_examples/alpha/random_selection.png": "bursts_3x1.png"
+	}
+}

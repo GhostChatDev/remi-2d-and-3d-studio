@@ -1,0 +1,104 @@
+{
+	"about": "Whose work may lie on the shelf: somebody read the licence at this very commit, file by file. An item from elsewhere, under another licence or from another commit turns tests/test_shelf.gd red. Add a line only after you have read the licence yourself.",
+	"sources": {
+		"KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "672074b73ba276876a19e8816ecdc5241817ab47",
+			"take": "everything"
+		},
+		"KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "15b62b9bad122f72926c10fb14d622c73819fa54",
+			"take": "everything"
+		},
+		"KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07",
+			"take": "everything"
+		},
+		"RPicster/Godot-particle-and-vfx-textures": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
+			"take": "everything"
+		},
+		"gdquest-demos/godot-shaders": {
+			"licences": [
+				"MIT"
+			],
+			"commit": "158a4905165afc27cd8f91e4b296aa7ba41c1df0",
+			"take": "the text of the shaders. Its pictures and models are not free for us"
+		},
+		"makehumancommunity/makehuman": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+			"take": "makehuman/data: base mesh, targets, rig, weights, eyes. The program is AGPL: not one line of its code"
+		},
+		"makehumancommunity/mpfb2": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "30c159e4632ce72a6c0c6ec9650987cf432608cc",
+			"take": "its data, only when a mask is missing. The code is GPL: none of it"
+		},
+		"scottpetrovic/mesh2motion-app": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "573db9d92144088181d8ec87ef51e6ebb6097691",
+			"take": "static/animations: the motions, not the figures"
+		},
+		"sgossner/VSCO-2-CE": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+			"take": "the samples. The maker asks for thanks: we give them"
+		},
+		"sgossner/VCSL": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+			"take": "the samples"
+		},
+		"sfzinstruments/virtuosity_drums": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "9f04cf9a734527edfbb0a4eee1f674e45bbf71bc",
+			"take": "the samples"
+		},
+		"facebookincubator/Meta-open-sound": {
+			"licences": [
+				"CC0-1.0",
+				"CC-BY-4.0"
+			],
+			"commit": "a35af6ccc89efbb119778d41d12db03ecafb3889",
+			"take": "systems/instruments under CC0; corpora/oculus-audio-pack under CC BY 4.0, with its credit line"
+		},
+		"kapishdima/soundcn": {
+			"licences": [
+				"CC0-1.0"
+			],
+			"commit": "7cbfbb3f56e8548b81fb26410bdcea657447d087",
+			"take": "assets/kenney_voiceover-pack-fighter: the maker's own License.txt lies beside it. Nothing else from there"
+		},
+		"google/fonts": {
+			"licences": [
+				"OFL-1.1"
+			],
+			"commit": "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9",
+			"take": "fonts under ofl/, each with its own OFL.txt. Many names are reserved: never change a font file"
+		}
+	}
+}

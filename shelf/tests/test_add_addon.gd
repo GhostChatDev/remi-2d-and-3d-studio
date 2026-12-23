@@ -6,7 +6,7 @@ const PROJECT: String = "config_version=5\n\n; ours\n[autoload]\n\nMine=\"*res:/
 
 var studio: String = ProjectSettings.globalize_path("res://").trim_suffix("/").get_base_dir()
 var addon: GDScript = load(ProjectSettings.globalize_path("res://").path_join("../tools/addon.gd").simplify_path())
-var items: Array = ShfTables.read()["items"].filter(func(item: Dictionary) -> bool: return item.kind == "addon")
+var items: Array = ShfTables.read().filter(func(item: Dictionary) -> bool: return item.kind == "addon")
 var temp: DirAccess = DirAccess.create_temp("shelf_addon")
 var game: String = temp.get_current_dir().path_join("game")
 var said: String = ""
