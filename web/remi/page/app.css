@@ -63,6 +63,7 @@ svg[data-icon] { width: 20px; height: 20px; flex: none; fill: none; stroke: curr
 .bubbleActs { display: flex; flex-wrap: wrap; gap: 8px; }
 .bubbleActs:not(:empty) { margin-top: 8px; }
 .bubbleActs button { min-height: 36px; padding: 5px 14px; border-radius: var(--radius-pill); font-size: 14px; }
+.receipt { align-self: center; color: var(--ink-faint); font-size: 13px; font-variant-numeric: tabular-nums; }
 .quietRemi .bubble { opacity: 0; pointer-events: none; }
 .quietRemi .bubble.must { opacity: 1; pointer-events: auto; }
 .frame { position: relative; width: min(100cqw, (100cqh - 132px) * 16 / 9); aspect-ratio: 16 / 9; border-radius: 22px; background: #0b1020; box-shadow: 0 0 0 2px var(--accent-bright), 0 0 0 7px var(--surface), 0 0 0 8px var(--border), var(--shadow-float); }
@@ -135,6 +136,7 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
   .bubbleActs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -12px; padding-right: 12px; }
   .bubbleActs:not(:empty) { margin-top: 5px; }
   .bubbleActs button { flex: none; min-height: 36px; padding: 3px 12px; }
+  .receipt { flex: none; }
   .frame { width: 100%; border-radius: 16px; box-shadow: 0 0 0 2px var(--accent-bright), 0 0 0 5px var(--surface), 0 0 0 6px var(--border); }
   .drawing .frame { box-shadow: 0 0 0 2px var(--warm), 0 0 0 5px var(--surface), 0 0 0 6px var(--border); }
   .composerWrap { padding: 6px 12px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--canvas); }

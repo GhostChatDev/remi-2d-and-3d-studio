@@ -1,5 +1,6 @@
 /* Remi himself: he looks where something happens, changes his pose, and says one short line at a time.
      Remi.frog.say('Saved.', {pose: 'cheer', acts: [['Open it', fn]], must: true})     must: also when his bubble is switched off (he needs an answer)
+     also in how: line: what has changed, in a few words, and undo: the function that takes it back. Both go away with the next change: Remi.frog.settle()
      Remi.frog.look(element) or look(x, y)      Remi.frog.pose('oops', 1200)      Remi.frog.hop() */
 (function (root) {
   'use strict';
@@ -26,17 +27,21 @@
     how = how || {};
     words.textContent = text;
     acts.textContent = '';
-    (how.acts || []).forEach(function (a) {
+    (how.acts || []).concat(how.undo ? [['Undo', how.undo]] : []).forEach(function (a) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = a[2] ? 'primary' : 'quiet'; b.textContent = a[0];
       b.addEventListener('click', function () { a[1](b); });
+      if (a[0] === 'Undo') b.dataset.undo = '';
       acts.appendChild(b);
     });
+    if (how.line) { var line = document.createElement('span'); line.className = 'receipt'; line.textContent = how.line; acts.insertBefore(line, how.undo ? acts.lastChild : acts.firstChild); }
     bubble.classList.toggle('must', !!(how.must || (how.acts && how.acts.length)));
     if (!calm()) { bubble.classList.remove('new'); void bubble.offsetWidth; bubble.classList.add('new'); }
     if (how.pose) pose(how.pose, how.pose === 'think' ? 2600 : 1700);
-    busy = Date.now() + (acts.firstChild ? 20000 : 3500);
+    busy = Date.now() + (how.acts && how.acts.length ? 20000 : 3500);
   }
+  /** Something else has changed since: what stands below his words is no longer the last thing that Undo takes back. */
+  function settle() { acts.querySelectorAll('.receipt, [data-undo]').forEach(function (e) { e.remove(); }); }
   /** Something he remarks while one plays: only when he has nothing more important to say. */
   function remark(text, how) { if (Date.now() > busy) say(text, how); }
 
@@ -50,7 +55,7 @@
       var lines = ['Tap something beside the game and I change it.', 'You can also write to me, down there.', 'Every game starts small. Mine too.', 'Draw a room. I tell you if nobody can get through.'], n = 0;
       box.addEventListener('click', function () { hop(); say(lines[n++ % lines.length], { pose: 'cheer' }); });
     },
-    say: say, remark: remark, pose: pose, hop: hop, look: look,
+    say: say, settle: settle, remark: remark, pose: pose, hop: hop, look: look,
     still: function (on) { if (on) svg.setAttribute('data-still', ''); else svg.removeAttribute('data-still'); }
   };
 })(globalThis);

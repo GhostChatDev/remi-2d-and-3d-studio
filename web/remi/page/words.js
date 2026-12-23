@@ -80,18 +80,22 @@
   var SPEAK = {
     nl: table(`maak zet doe=make|het=it|de=the|een=a|nacht=night|dag=day|ochtend=morning|avond=evening|donker=dark|donkerder=darker|lichter=brighter|licht=light|sneller=faster|snel=fast|langzamer trager=slower|langzaam traag=slow|spring springen sprong=jump|springt=jumps|hoger=higher|hoog=high|lager=lower|laag=low
       meer=more|minder=less|munt=coin|munten geld=coins|vijand=foe|vijanden=foes|stekels=spikes|held=hero|kikker=frog|ridder=knight|heks=witch|tovenaar=wizard|blauw blauwe=blue|rood rode=red|groen groene=green|geel gele=yellow|paars paarse=purple|roze=pink|zwart zwarte=black|wit witte=white|oranje=orange|gouden=gold
+      alleen slechts=only|twee=two|drie=three|vier=four|vijf=five|snelheid=speed
       muziek=music|geluid=sound|harder=louder|zachter stiller=quieter|uit=off|geen=no|zonder=without|en=and|ik=i|wil=want|dat=that|hij=he|hem=him|te=too|moeilijk=difficult|makkelijker=easier|moeilijker=harder|kamer=room|leeg lege=empty|speel spelen=play|terug=undo|dans dansen=dance|hoe=how|winnen=win|waar=where|wat=what
       bos=forest|vuur=fire|wereld=world|verras=surprise|mij=me|hallo=hello|dank bedankt=thanks|noem=call|vriend vriendin=friend|stuur sturen=send|kan=can|dit deze=this|is=is|van=of|op=on|in=in|met=with|slaan sla=hit`),
     de: table(`mach mache machen macht=make|es=it|das der die den dem=the|ein eine einen einer=a|nacht=night|tag=day|morgen=morning|abend=evening|dunkel=dark|dunkler=darker|hell=bright|heller=brighter|licht=light|schneller=faster|schnell=fast|langsamer=slower|langsam=slow|spring springe springen sprung=jump|springt=jumps|hoher=higher|hoch=high|niedriger tiefer=lower
       mehr=more|weniger=less|munze=coin|munzen geld=coins|feind gegner=foe|feinde=foes|stacheln=spikes|held helden=hero|frosch=frog|ritter=knight|hexe=witch|zauberer=wizard|blau blauer blaue blauen=blue|rot roter rote roten=red|grun gruner grune grunen=green|gelb gelber gelbe=yellow|lila=purple|rosa=pink|schwarz schwarzer schwarze=black|weiss weisser weisse=white|goldener goldene=gold
+      nur=only|zwei=two|drei=three|vier=four|funf=five|geschwindigkeit=speed|lautstarke=volume
       musik=music|ton=sound|laut lauter=louder|leise leiser=quieter|aus=off|kein keine keinen=no|ohne=without|und=and|ich=i|will mochte=want|dass=that|er=he|ihn ihm=him|zu=too|schwer schwierig=difficult|leichter einfacher=easier|schwerer schwieriger=harder|raum=room|leer leerer=empty|spiel spiele spielen=play|zuruck=undo|tanz tanze tanzen=dance|wie=how|gewinne gewinnen=win|wo=where|was=what
       wald=forest|nebel=mist|feuer=fire|welt=world|uberrasch uberrasche=surprise|mich=me|hallo=hello|danke=thanks|nenn nenne=call|freund freundin=friend|schicken schicke=send|kann=can|ist=is|von=of|im in=in|mit=with|schlag schlage=hit`),
     es: table(`haz pon=make|hazlo ponlo=make it|el la los las=the|un una=a|noche=night|dia=day|manana=morning|tarde=evening|oscuro oscura=dark|claro clara=bright|luz=light|rapido rapida=fast|lento lenta despacio=slow|salta salte saltar salto=jump|alto alta=high|bajo baja=low|mas=more|menos=less
       moneda=coin|monedas dinero=coins|enemigo=foe|enemigos=foes|monstruos=monsters|pinchos=spikes|heroe=hero|rana=frog|caballero=knight|bruja=witch|mago=wizard|azul=blue|rojo roja=red|verde=green|amarillo amarilla=yellow|morado morada=purple|rosa=pink|negro negra=black|blanco blanca=white|naranja=orange|dorado dorada=gold
+      solo solamente=only|dos=two|tres=three|cuatro=four|cinco=five|velocidad=speed|volumen=volume
       musica=music|sonido=sound|fuerte=louder|sin=without|no=no|y=and|yo=i|quiero=want|que=what|sea=be|de del=of|en=in|muy=very|demasiado=too|dificil=difficult|facil=easier|sala cuarto=room|vacia vacio=empty|juega jugar=play|atras deshacer=undo|baila bailar baile=dance|como=how|gano ganar=win|donde=where|esta es=is
       bosque=forest|niebla=mist|fuego=fire|mundo=world|sorprendeme=surprise me|hola=hello|gracias=thanks|llamalo=call it|amigo amiga=friend|enviar mandar=send|con=with|golpe golpes=hit`),
     fr: table(`fais fait faire mets=make|le la les l=the|un une=a|nuit=night|jour=day|matin=morning|soir=evening|sombre=dark|clair claire=bright|lumiere=light|vite rapide=fast|lent lente lentement=slow|saute sauter saut=jump|haut=high|bas=low|plus=more|moins=less
       piece=coin|pieces argent=coins|ennemi=foe|ennemis=foes|monstres=monsters|piques=spikes|heros=hero|grenouille=frog|chevalier=knight|sorciere=witch|magicien=wizard|bleu bleue=blue|rouge=red|vert verte=green|jaune=yellow|violette=purple|noir noire=black|blanc blanche=white|dore doree=gold
+      seulement=only|deux=two|trois=three|quatre=four|cinq=five|vitesse=speed
       musique=music|son=sound|fort=louder|doucement=quieter|sans pas=without|et=and|je j=i|veux=want|que=that|il=he|lui=him|ce=it|soit=be|de des du d=of|en dans=in|tres=very|trop=too|difficile=difficult|facile=easier|salle=room|vide=empty|joue jouer=play|retour annule annuler=undo|danse danser=dance|comment=how|gagne gagner=win|ou=where|est=is
       foret=forest|brume brouillard=mist|feu=fire|monde=world|surprends=surprise|moi=me|bonjour salut=hello|merci=thanks|appelle=call|ami amie=friend|envoyer=send|avec=with|coup coups=hit`)
   };
@@ -104,7 +108,11 @@
     much music must nail near neck need nest never next nice nine nobody noise none nose note nothing number ocean often only open other outside over owner page paint pair panda pants paper park part party past path pause peace people pepper person phone photo piano pick picture pig pilot pipe pirate pizza place plan plane plant plate player playing please pocket point poison police pool poop poor pork portal potato power present press pretty prince princess prison prize problem pull pumpkin puppy push put
     puzzle queen question quick quiet rabbit race rain rainbow raise rat read ready real really rest rice rich ride right ring river road roar robot rock rocket roof room rope rose rot round rule sail salad same sand sauce save says scary school score screen seat second secret seed seen send seven shape shark sharp sheep shell shield shine ship shirt shoe shoes shop short should show side sign silly simple since sing sister size skate skeleton skin skull sleep slide slime slip small smart smell
     smile smoke snack snail snake snow soap socks soft some someone song soon soup space speak spell spend spider spoon sport square squid stairs stand star start station stay steal step stick still stone stop store storm story straight street string strong stupid such sugar suit summer super sure swamp sweet swim table tail take talk tall tank taste teacher team tell than that their them then there these they thing think this those three throne throw ticket tiger time tiny tired toast today together
-    told tomorrow tooth touch tower town toys track train trap treasure tree trick trip troll truck true trumpet trust turn turtle twin under unicorn until upon uses very village visit voice wait wake walk want warm wash watch water wave wear week well went were west wet whale what wheel when where which while white whole wide wife wild will wind window wing wings winter wish with wolf woman wood word words work worm would write wrong yard year yellow young your zebra zero zombie zoo tag die son pics fort orange van sea ton rode wit den lent piece bas sale pour coup dank hem`);
+    told tomorrow tooth touch tower town toys track train trap treasure tree trick trip troll truck true trumpet trust turn turtle twin under unicorn until upon uses very village visit voice wait wake walk want warm wash watch water wave wear week well went were west wet whale what wheel when where which while white whole wide wife wild will wind window wing wings winter wish with wolf woman wood word words work worm would write wrong yard year yellow young your zebra zero zombie zoo
+    blame blaze block blocks blank blur blown brow creak whine sliver violent dare dart darn dork down drawn ease east essay feast fist fever file fare firm friendly fiend gray greet greed greek grasp gross grabs guide glade harbor harm hare herb herd heron hooked jingle juggle larva lover loser loner loader
+    mint mast moist midst minty musty modes moles moved movies neon noun pinch pine ping pint punk plum plumb played players prayer remote removed ransom root ruining sake scar scare scars shade shame share shares shared sharing shaping shave shaving shower slot slop slowly spice spices spine spire spite spoke spokes spied sped sprint
+    stake stamp stare stays stow stranger strangers stride stripe stroke strive strung swap sworn tease tens trams trays trips tramps unto weigh attach dagger dancer dessert dreams fasten fatter foster foxes coil coils heaven
+    tag die son pics fort orange van sea ton rode wit den lent piece bas sale pour coup dank hem`);
   // The words of wish.js and of the questions: what a mistyped word may have meant.
   var MEANT = set(`night midnight darker dark moonlight stars evening sunset sundown noon midday daytime brighter bright sunny daylight morning dawn sunrise mist misty foggy harbour rainy meadow forest grass spring jungle woods swamp ember lava fire fiery autumn desert volcano lilac dreamy magic magical turquoise blue green purple violet lavender pink magenta crimson scarlet orange golden yellow beige brown cream white silver black grey
     wanderer swordsman knight robot nettle witch wizard hooded apron pencil scarf feather plume ribbon hero character player jacket armour clothes slower slow calmer gentle sadder clockwork tense scary harp quicker faster fast happier happy fewer lower smaller softer weaker lighter quieter reduce without remove delete enough shake shaking earthquake jump jumps jumping higher float floaty floatier glide snappy crisp speed running punch strike sword blade attack weight harder heavy heavier stronger strong
@@ -128,7 +136,8 @@
   }
   function mend(w) {
     if (has(SHORT, w)) return SHORT[w];
-    w = w.replace(/(.)\1{2,}/g, '$1');
+    var twice = w.replace(/([a-z])\1{2,}/g, '$1$1');                         // "speeed" is speed, "sooo" is so
+    if (twice !== w) w = has(MEANT, twice) || has(KNOWN, twice) ? twice : w.replace(/([a-z])\1{2,}/g, '$1');
     if (w.length < 4 || has(MEANT, w) || has(KNOWN, w) || !/^[a-z]+$/.test(w)) return w;
     var most = w.length < 8 ? 1 : 2, best = most + 1, hits = [];
     Object.keys(MEANT).forEach(function (m) {
@@ -154,19 +163,18 @@
     return best && most * 2 >= words.length && !(words.length === 1 && has(KNOWN, words[0])) ? best : null;
   }
   /** A line that is all of one other language, with at least one word that is none in English: "spring hoger" is about jumping, not about spring. */
-  var cut = function (text) { return low(text).replace(/\b([dljmns]|qu)'/g, '$1 ').split(/[^a-z0-9']+/).filter(Boolean); };        // d'ennemis are two words
+  var cut = function (text) { return low(text).replace(/\b([dljmns]|qu)'/g, '$1 ').match(/(?:(?:^|\s)[+-])?\d+(?:\.\d+)?%?(?![a-z])|[a-z0-9']+/g) || []; }, count = /^\s*[+-]?\d+(?:\.\d+)?%?$/;        // d'ennemis are two words, 20% is one
   function abroad(text) {
-    var words = cut(text), of = Object.keys(SPEAK).filter(function (l) { return words.length && words.every(function (w) { return has(SPEAK[l], bare(SPEAK[l], w)); }); })[0];
-    return of && words.some(function (w) { return !has(KNOWN, w) && !has(MEANT, w) && SPEAK[of][bare(SPEAK[of], w)] !== w; }) ? words.map(function (w) { return SPEAK[of][bare(SPEAK[of], w)]; }).join(' ') : null;
+    var words = cut(text), number = function (w) { return count.test(w); }, of = Object.keys(SPEAK).filter(function (l) { return !words.every(number) && words.every(function (w) { return number(w) || has(SPEAK[l], bare(SPEAK[l], w)); }); })[0];
+    return of && words.some(function (w) { return number(w) || !has(KNOWN, w) && !has(MEANT, w) && SPEAK[of][bare(SPEAK[of], w)] !== w; }) ? words.map(function (w) { return number(w) ? w.trim() : SPEAK[of][bare(SPEAK[of], w)]; }).join(' ') : null;
   }
   /** What stands after "call it" is a name and stays as it was written. */
   var NAMING = /\b(call(ed)?|name|rename|title|noem|nenne?|appelle|llamalo)\b/i;
   function hear(text, only) {
-    var raw = choices.plain(text).trim(), m = NAMING.exec(raw), head = m ? raw.slice(0, m.index) : raw, tail = m ? raw.slice(m.index) : '';
+    var raw = choices.plain(text).trim(), m = NAMING.exec(raw), head = m ? raw.slice(0, m.index) : raw, was = m ? raw.slice(m.index) : '', tail = was;
     tail = tail.replace(/^(noem|nenne?|appelle)[ -]+(het|es|le|la|das spiel|spiel)\b/i, 'call it').replace(/^llamalo\b/i, 'call it');
-    var words = cut(head), out = words.length ? (!only && english(words) || words.map(mend)).join(' ') : '';
-    out = (out + ' ' + tail).trim();
-    return out && out !== raw.toLowerCase().split(/[^a-z0-9']+/).filter(Boolean).join(' ') && out !== raw ? out : null;
+    var words = cut(head).map(function (w) { return w.trim(); }), out = words.length ? !only && english(words) || words.map(mend) : [];
+    return out.join(' ') === words.join(' ') && tail === was ? null : (out.join(' ') + ' ' + tail).trim() || null;
   }
 
   // --- the dice ------------------------------------------------------------------------------------------------------------------------------
