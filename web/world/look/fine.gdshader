@@ -6,9 +6,9 @@ void fragment() {
 	vec3 r = (texture(TEXTURE, UV + vec2(p.x, 0)).rgb + texture(TEXTURE, UV - vec2(p.x, 0)).rgb + texture(TEXTURE, UV + vec2(0, p.y)).rgb + texture(TEXTURE, UV - vec2(0, p.y)).rgb) * 0.25;
 	c = max(c + clamp((c - r) * sharp, -0.06, 0.06), 0.0);
 	float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, 0.92);
-	c *= mix(vec3(0.93, 0.99, 1.08), vec3(1.06, 1.01, 0.90), smoothstep(0.10, 0.70, l));
-	c = mix(c, c * c * (3.0 - 2.0 * c), 0.15);
-	vec2 v = UV - 0.5; c *= 1.0 - dot(v, v) * 0.34;
+	c *= mix(vec3(0.97, 1.00, 1.04), vec3(1.04, 1.01, 0.94), smoothstep(0.10, 0.70, l));
+	c = mix(c, c * c * (3.0 - 2.0 * c), 0.10);
+	vec2 v = UV - 0.5; c *= 1.0 - dot(v, v) * 0.26;
 	float g = fract(sin(dot(floor(UV / p), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
 	COLOR = vec4(c + g * 0.012, 1.0);
 }
