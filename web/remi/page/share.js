@@ -73,8 +73,8 @@
         var files = [['index.html', enc.encode(html(now))], ['game/start.js', enc.encode('var Remi = { sizes: ' + JSON.stringify(Remi.sizes) + ', start: ' + JSON.stringify(now) + ' };\n')], ['game/icons.js', enc.encode(p[6])], ['game/loader.js', enc.encode(p[5])], ['game/play.js', enc.encode('(' + player.toString() + ')();\n')],
           ['game/worklets.js', packed({ 'godot.audio.worklet.js': p[3], 'godot.audio.position.worklet.js': p[4] })], ['game/engine.js', packed({ engine: p[0] })], ['game/game.js', packed({ game: p[1] })], ['game/godot.js', p[2]],
           ['remi.json', enc.encode(text(now))], ['LICENCES.txt', enc.encode(p[7])],
-          ['READ ME.txt', enc.encode(now.name + '\n\nUnpack this folder, then open index.html in a browser. It also works without the internet.\nTo put it on the web, load the whole folder up to any place for web pages.\nremi.json holds your choices: open it in Remi Studio to go on.\n\nArrows walk, Z or space jumps, X hits, C dashes, Esc pauses. A controller works too.\n\nMade in Remi Studio. Made with Godot Engine. All licences: LICENCES.txt\n')]];
-        return Remi.zip.zip(files.map(function (f) { return { name: slug(now.name) + '/' + f[0], bytes: f[1] }; }));
+          ['READ ME.txt', enc.encode(now.name + '\n\nUnpack the zip, then open index.html in a browser. It also works without the internet.\n\nFor a game site like itch.io: load the zip up as it is, do not unpack it.\nChoose HTML as the kind of project, tick "This file will be played in the browser",\nset the size to 960 x 540, and tick the buttons for fullscreen and for phones.\nFor any other place for web pages: unpack it and load everything up.\n\nremi.json holds your choices: open it in Remi Studio to go on.\n\nArrows walk, Z or space jumps, X hits, C dashes, Esc pauses. A controller works too.\n\nMade in Remi Studio. Made with Godot Engine. All licences: LICENCES.txt\n')]];
+        return Remi.zip.zip(files.map(function (f) { return { name: f[0], bytes: f[1] }; }));      // index.html on top: game sites look for it there
       });
     });
   }

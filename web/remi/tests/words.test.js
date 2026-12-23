@@ -55,3 +55,9 @@ test('the dice always gives a whole look that the game knows, and another one th
   for (let i = 0; i < 300; i++) { const a = W.surprise(game, dice), next = C.change(game, a.changes); for (const part of ['hero', 'world', 'sound']) for (const k of Object.keys(a.changes[part])) assert.strictEqual(next[part][k], a.changes[part][k], k); assert.notStrictEqual(next.hero.look, game.hero.look); assert.notStrictEqual(next.world.time, game.world.time); assert.deepStrictEqual(next.room, game.room); seen.add(JSON.stringify(a.changes)); game = next; }
   assert.ok(seen.size > 200); assert.ok(W.surprise(now, () => 1).says); for (const t of ['surprise me', 'random', 'this is boring', 'make it cool']) assert.strictEqual(wish(t, now).act, 'surprise', t);
 });
+
+test('share, a link, a game site: he opens Keep and says what it is for', () => {
+  for (const t of ['share my game', 'how do I share this', 'can i send it to my friends', 'make a link', 'where is the link', 'share', 'deel mijn spel', 'spiel teilen', 'comparte el juego', 'partager le jeu']) { const a = wish(t, now); assert.ok(a.tool === 'keep' && /link/.test(a.says) && a.offers[0].act === 'send' && !a.order, t + ': ' + a.says); }
+  for (const t of ['how do I put it on itch.io', 'upload to itch', 'publish my game', 'put it on the internet', 'make a zip']) { const a = wish(t, now); assert.ok(a.tool === 'keep' && /itch\.io/.test(a.says) && !a.order, t + ': ' + a.says); }
+  assert.match(wish('make him look like Link', now).says, /looks of my own/); assert.match(wish('I want to play with my friend', now).says, /one player/); assert.strictEqual(wish('shake more', now).act, undefined);
+});

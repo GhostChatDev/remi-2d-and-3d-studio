@@ -108,6 +108,19 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(16, 36, 31, 0.4); animation: fade 200ms var(--ease); }
 @keyframes fade { from { opacity: 0; } }
 
+/* A game that came as a link: only the game, Remi, and one way on. */
+.ownRow, .end { display: none; }
+.guest .sidebar, .guest .panel, .guest .composerWrap, .guest .menuBtn, .guest .pageHeader .icon, .guest .pageHeader .play { display: none; }
+.guest .content { grid-template: "head" auto "stage" minmax(0, 1fr) "own" auto / minmax(0, 1fr); }
+.guest .pageHeader { padding-top: max(18px, env(safe-area-inset-top)); }
+.guest .gameName { font-size: clamp(24px, 3.4vw, 36px); font-weight: 700; letter-spacing: -0.02em; text-align: center; }
+.guest .ownRow { grid-area: own; display: flex; justify-content: center; padding: 14px 20px max(18px, env(safe-area-inset-bottom)); }
+.guest .tap { inset: auto auto 13% 50%; translate: -50% 0; min-height: 60px; padding: 10px 34px 10px 28px; background: var(--accent); color: var(--on-accent); font-size: 20px; }
+.guest[data-mode="title"]:not(.loading) .tap { display: inline-flex; }
+.guest:not([data-mode="title"]) .tap { display: none !important; }
+.end { position: absolute; inset: auto 12px 9%; z-index: 4; justify-content: center; gap: 10px; }
+.guest[data-mode="won"] .end, .guest[data-mode="lost"] .end { display: flex; }
+
 /* Playing: only the game. */
 .playing .frame { position: fixed; inset: 0; margin: auto; z-index: 30; border-radius: 0; box-shadow: 0 0 0 100vmax #07070c; width: min(100dvw, 100dvh * 16 / 9); }
 .playing .leave { display: flex; position: fixed; }
@@ -160,6 +173,9 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
   .content { --panel-width: min(320px, 40vw); }
 }
 @media (max-height: 560px) and (orientation: landscape) {
+  .guest .tap { min-height: 46px; padding: 6px 24px 6px 18px; font-size: 16px; }
+  .guest .pageHeader { padding-top: max(8px, env(safe-area-inset-top)); }
+  .guest .ownRow { padding-block: 8px max(8px, env(safe-area-inset-bottom)); }
   .pageHeader { min-height: 48px; padding-block: 2px; }
   .host { height: 68px; }
   .stage .host, .stage .frame { width: min(100cqw, (100cqh - 78px) * 16 / 9); }

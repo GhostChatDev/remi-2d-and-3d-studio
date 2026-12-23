@@ -6,6 +6,9 @@
 <meta name="claude:search" content="Remi Studio: make a small game of your own in the browser with Remi the frog. Pick a hero, colours and a time of day, draw the room, turn the feel from floaty to snappy, play at once, and take the game with you as a page or as a whole Godot project.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fff6e4">
+<meta property="og:title" content="A small game, made in Remi Studio">
+<meta property="og:description" content="Open it and play. Then make your own from it, with Remi the frog.">
+<meta property="og:type" content="website">
 <link rel="icon" href="icon_32.png" type="image/png">
 <link rel="apple-touch-icon" href="icon_192.png">
 <link rel="stylesheet" href="tokens.css">
@@ -46,13 +49,16 @@
       <div class="frame" id="frame">
         <canvas id="canvas" tabindex="0" aria-label="Your game. Arrows walk, Z or space jumps, X hits, C dashes." width="960" height="540"></canvas>
         <canvas id="grid" tabindex="-1" aria-label="Drawing paper. Arrows move the marker, space draws." hidden></canvas>
-        <button class="tap" id="tap" type="button"><svg data-icon="play"></svg>Tap to play</button>
+        <button class="tap" id="tap" type="button"><svg data-icon="play"></svg><span>Tap to play</span></button>
         <button class="leave anew" id="anew" type="button" aria-label="From the start" title="From the start"><svg data-icon="again"></svg></button>
         <button class="leave" id="leave" type="button" aria-label="Back to the studio"><svg data-icon="close"></svg></button>
+        <div class="end" id="end"><button class="primary" id="endAgain" type="button"><svg data-icon="again"></svg>Again</button><button class="quiet" id="endOwn" type="button">Make your own from this</button></div>
         <div class="load" id="load"><div class="bar" id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><p id="loadSays">Remi is unpacking his workshop</p><button class="primary" id="again" type="button" hidden>Try again</button></div>
       </div>
       <div class="pad" id="pad" aria-label="Buttons for your thumbs"></div>
     </section>
+
+    <div class="ownRow"><button class="quiet" id="own" type="button"><svg data-icon="name"></svg>Make your own from this</button></div>
 
     <section class="panel" id="panel" role="tabpanel" tabindex="-1" aria-labelledby="panelTitle"></section>
 
@@ -79,6 +85,7 @@
 <script src="exact.js"></script>
 <script src="wish.js"></script>
 <script src="zip.js"></script>
+<script src="link.js"></script>
 <script src="icons.js"></script>
 <script src="remi.js"></script>
 <script src="loader.js"></script>

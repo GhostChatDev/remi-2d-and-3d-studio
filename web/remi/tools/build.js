@@ -110,6 +110,9 @@ function layPage() {
   for (const face of Object.values(faces)) face.cells = zlib.gzipSync(Buffer.from(face.cells, 'base64'), { level: 9 }).toString('base64');
   write(path.join(OUT, 'game/faces.js'), `(function (root) { (root.Remi = root.Remi || {}).faces = ${JSON.stringify(faces)}; })(globalThis);\n`);
   edit(path.join(OUT, 'index.html'), [['<!--remi-->', read(path.join(from, 'remi.svg')).replace(/<!--[\s\S]*?-->\s*/, '')]]);
+  // The picture that chats show under a link wants its whole address. Vercel says it while it builds; without one the picture is left out.
+  const home = process.env.REMI_HOME || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}/` : '');
+  if (/^https:\/\/[a-z0-9.-]+\/$/.test(home)) edit(path.join(OUT, 'index.html'), [['<meta property="og:type"', `<meta property="og:image" content="${home}card.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta property="og:type"`]]);
   const sizes = {};
   for (const [name, file] of [['engine', 'index.wasm'], ['game', 'index.pck']]) {
     const bytes = fs.readFileSync(path.join(WEBOUT, file));
