@@ -209,6 +209,14 @@ async function oddDesk(browser, url) {
 
   await page.evaluate(() => Remi.tools.open('keep')); await page.locator('.box').fill(JSON.stringify({ remi: 1, name: 'Torn Room', room: ['###'], world: { mood: 'ember', time: 'never' } })); await page.getByRole('button', { name: 'Open the text' }).click(); await wait(200); check(/Torn Room/.test(await says()) && /room/.test(await says()) && /world/.test(await says()), 'a torn game opens, and he says what he had to mend: ' + await says());
   await page.locator('.box').fill(JSON.stringify({ remi: 1, name: 'Whole', hero: { look: 'tin' } })); await page.getByRole('button', { name: 'Open the text' }).click(); await wait(200); check(await says() === '"Whole" is open.', 'one that only leaves things out needs no mending: ' + await says());
+
+  await page.evaluate(() => { Remi.app.set({ name: 'My Own', noises: { jump: { kind: 'zap' } }, sound: { loud: 2, music: 1 } }); Remi.tools.open('name'); }); await wait(300); const mine = await now(page), card = (n) => page.getByRole('radio', { name: new RegExp('^' + n) });
+  for (const n of ['The climb', 'Coin run', 'Hall of hammers', 'The long way', 'First steps']) {
+    await card(n).click(); await wait(250); const g = await now(page), of = await page.evaluate((x) => Object.values(Remi.choices.all.starts).find((s) => s.name === x).game, n);
+    check(await card(n).getAttribute('aria-checked') === 'true' && g.room.join() === of.room.join() && g.hero.look === of.hero.look && g.sound.tune === of.sound.tune && JSON.stringify([g.world, g.feel]) === JSON.stringify([of.world, of.feel]), n + ' begins: ' + await says());
+    check(g.name === mine.name && JSON.stringify(g.noises) === JSON.stringify(mine.noises) && g.sound.loud === 2 && g.sound.music === 1, 'its name, his own sounds and how loud it is stay: ' + JSON.stringify(g.sound));
+    await page.locator('#undo').click(); await wait(200); check(JSON.stringify(await now(page)) === JSON.stringify(mine), 'and one Undo brings all of it back');
+  }
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
