@@ -151,16 +151,21 @@ func _hints() -> void:
 	for letter: String in GameData.HINTS:
 		check(room.map.spawns.has(letter) and GameData.HINTS[letter].press.all(func(b: String) -> bool: return ActInput.ACTIONS.has(b)), "hint %s has its place in ROOM, and its buttons exist" % letter)
 	await _again()
-	var first: Dictionary = GameData.HINTS.a
-	hero.place(room.map.spawn("a"))
-	await frames(int(first.wait) + 10)
+	var known: Array = ["a", "b", "c", "d", "h"].filter(func(l: String) -> bool: return GameData.HINTS.has(l))      # e wants a wall: nobody presses that where he stands
+	if known.is_empty():
+		check(room.teaches and over.call().is_empty(), "no hint in HINTS: nothing hangs over his head")
+		return
+	var first: Dictionary = GameData.HINTS[known[0]]
+	hero.place(room.map.spawn(known[0]))
+	await frames(int(first.get("wait", 0)) + 10)
 	check(over.call() == [first.press], "who only stands there sees what to press: %s" % [over.call()])
-	held = ActInput.RIGHT
+	held = first.press.reduce(func(bits: int, b: String) -> int: return bits | int(ActInput.ACTIONS[b][0]), 0)
 	await frames(25)
 	held = 0
-	check(not first.press in over.call(), "he runs: it is gone")
-	hero.place(room.map.spawn("a"))
-	await frames(int(first.wait) + 10)
+	check(not first.press in over.call(), "he does it: it is gone")
+	await frames(60)
+	hero.place(room.map.spawn(known[0]))
+	await frames(int(first.get("wait", 0)) + 10)
 	check(not first.press in over.call(), "and does not come back")
 
 
