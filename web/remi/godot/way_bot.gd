@@ -1,7 +1,7 @@
 class_name WayBot
 extends GameBot
 ## Plays the way that Remi Studio found through a room (remi.json, "way"): goes to where a flight begins, stands still, and presses what stands there.
-## Foes on the way are fought like GameBot does it. When a blow threw it off the way, it looks for the nearest place where the way comes by.
+## Foes on the way are fought like GameBot does it, or walked past (fights = false: they must not hurt then). When a blow threw it off the way, it looks for the nearest place where the way comes by.
 ##   bot = WayBot.new(room, way); room.hero.control = bot.think
 
 const NEAR: int = 1                    # px beside the place are good enough
@@ -9,6 +9,7 @@ const PATIENCE: int = 420              # steps without coming on: once more from
 
 var way: Array = []                    # [[x, y, [[buttons, steps], ...]], ..., [x, y]]
 var leg: int = 0
+var fights: bool = true
 var lost: int = 0                      # how often it had to look for the way again
 var _keys: Array = []
 var _playing: bool = false
@@ -41,7 +42,7 @@ func think() -> int:
 			return _play(hero)
 	if hero.st in ["dash", "wall", "air", "hurt"]:
 		return 0
-	var foe := _foe_near()
+	var foe := _foe_near() if fights else null
 	if foe != null:
 		_since = 0
 		return _fight(hero, foe)

@@ -47,8 +47,9 @@ func _ready() -> void:
 	hero.moved.connect(_felt)
 
 
+## Whoever touches the flame is there, also in the middle of a jump.
 func reached() -> bool:
-	return hero.on_floor and hero.position.distance_to(goal) < GameData.TILE
+	return hero.st != "dead" and Rect2i(hero.box()).intersects(Rect2i(Vector2i(goal) - Vector2i(14, 52), Vector2i(28, 52)))
 
 
 func foes_left() -> int:

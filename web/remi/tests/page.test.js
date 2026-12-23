@@ -83,6 +83,17 @@ test('every beginning is a whole game of its own, with a way to the light', () =
   assert.ok(rooms.size === Object.keys(C.all.starts).length && rooms.size >= 5); assert.deepStrictEqual(now.room, C.all.starts.steps.game.room); assert.strictEqual(wish("let's play the climb", now).start, 'climb'); assert.notStrictEqual(wish('climb the wall', now).act, 'begin');
   const parts = (id) => C.all.starts[id].game; assert.ok(parts('coins').room.join('').match(/o/g).length >= 50 && parts('hall').room.join('').match(/f/g).length === 5, 'what their words promise is in them');
 });
+test('the way finder says why nobody can start, counts the foes on the way, and a touch of the light is enough', () => {
+  const W = require('../page/way.js'), n = C.numbers(now.feel), find = (r) => W.find(r, n, C.all.body), empty = R.empty(), put = (r, ...s) => s.reduce((q, [x, y, c]) => R.put(q, x, y, c).room, r);
+  const px = empty.map((l) => l.indexOf('P')).find((x) => x > 0), py = empty.findIndex((l) => l.includes('P'));
+  assert.strictEqual(find(empty).start, 'ground'); assert.ok(find(empty).way);
+  for (const [room, why] of [[put(empty, [px, py - 2, '#']), 'head'], [put(empty, [px, py - 1, '#']), 'head']]) { const f = find(room); assert.deepStrictEqual([f.start, f.way, f.done], [why, null, true]); assert.ok(W.WHY[why]); }
+  const spiked = find(put(empty, [px - 1, py, '^'], [px + 1, py, '^'])); assert.ok(spiked.start === 'ground' || W.WHY[spiked.start]);
+  assert.strictEqual(find(empty).foes, 0); const gx = empty.map((l) => l.indexOf('G')).find((x) => x > 0), mid = Math.round((px + gx) / 2);
+  assert.strictEqual(find(put(empty, [mid, py, 'f'])).foes, 1); assert.strictEqual(find(put(empty, [mid, py, 'f'], [mid + 4, py, 'f'])).foes, 2);
+  assert.strictEqual(find(put(empty, [mid, 9, '#'], [mid, 8, 'f'])).foes, 0, 'one far above the way does not count');
+  const hung = find(put(empty, [mid, py - 4, 'G'])); assert.ok(hung.way && hung.way.length === 2, 'a light that hangs over the ground is touched in a jump'); assert.strictEqual(find(put(empty, [mid, 5, 'G'])).way, null, 'one under the roof is not');
+});
 test('every way to give a name gives that name, and nothing else', () => {
   for (const [t, name] of [['name: Leap', 'Leap'], ['change the name to Frog Hero', 'Frog Hero'], ['my game is called Pond Run', 'Pond Run'], ['the title should be Moon Yard', 'Moon Yard'], ['please rename it to Night Jump', 'Night Jump'], ['Can you call it Red Knight?', 'Red Knight']]) {
     const a = wish(t, now); assert.deepStrictEqual([a.changes, a.order], [{ name }, undefined], t); assert.doesNotMatch(a.says, /can't/, t);

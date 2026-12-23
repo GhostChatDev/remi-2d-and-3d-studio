@@ -1,11 +1,12 @@
 /* The way finder: can the hero come from the start to the light? It plays his real moving, step by step, with the rules of kit/action
    (act_hero_move.gd, act_body.gd) and the numbers of the sliders, and finds presses that lead there. What it finds is played again by the real game in
-   tests/godot/test_remi.gd, so a yes is a yes. Foes are left out: they fight, they block nothing.
+   tests/godot/test_remi.gd, so a yes is a yes. Foes are left out: they fight, they block nothing. Whoever touches the light has won, also in a jump.
      var found = Remi.way.find(room, numbers, body)     found.way: [[x, y, [[buttons, steps], ...]], ..., [x, y]], or null; found.seen: [[y, x0, x1], ...]
+     found.start: 'ground', or why he cannot stand there: 'head', 'spikes', 'air'         found.foes: how many stand on this way
    One finder for all rooms: it never needs more than some tenths of a second, and find.steps() gives it in slices. */
 (function (root) {
   'use strict';
-  var L = 1, R = 2, DOWN = 8, JUMP = 16, DASH = 128, T = 24;
+  var L = 1, R = 2, DOWN = 8, JUMP = 16, DASH = 128, T = 24, LIGHT = [14, 52];             // the light: half its width, its height (game/room.gd, reached)
   var round = function (v) { return v < 0 ? -Math.round(-v) : Math.round(v); };
   var toward = function (from, to, by) { return Math.abs(to - from) <= by ? to : from + Math.sign(to - from) * by; };
 
@@ -194,6 +195,12 @@
     return out;
   }
 
+  /** The hand that presses what is written down, then lets go: [[buttons, steps], ...]. */
+  function played(keys) {
+    var ends = [], n = 0; keys.forEach(function (k) { ends.push(n += k[1]); });
+    return function (i) { for (var k = 0; k < ends.length; k++) if (i < ends[k]) return keys[k][0]; return 0; };
+  }
+
   /** All floors: runs of px on which he can stand and walk without a jump. */
   function floors(world, b) {
     var out = [];
@@ -216,10 +223,12 @@
       if (line.indexOf('G') >= 0) light = [line.indexOf('G') * T + T / 2, y * T + T];
     });
     var on = function (x, y) { for (var i = 0; i < all.length; i++) if (all[i].y === y && x >= all[i].x0 && x <= all[i].x1) return all[i]; return null; };
-    var win = function (f) { return Math.abs(f.y - light[1]) < T && Math.sqrt(Math.pow(f.y - light[1], 2) + Math.pow(Math.max(f.x0 + 4 - light[0], light[0] - f.x1 + 4, 0), 2)) < T - 4; };
+    var lit = function (x, y) { return Math.abs(x - light[0]) < b.w / 2 + LIGHT[0] && y > light[1] - LIGHT[1] && y - b.h < light[1]; };
+    var win = function (f) { return lit(Math.max(f.x0 + 4, Math.min(light[0], f.x1 - 4)), f.y); };
+    var stuck = world.solid(start[0] - b.w / 2, start[1] - b.h, b.w, b.h) ? 'head' : '';
     legs.stand(start[0], start[1]); legs.ground = false; legs.st = 'air';
-    for (var i = 0; i < 400 && !legs.ground && !legs.pricked(); i++) legs.step(0);
-    var first = legs.ground ? on(legs.x, legs.y) : null, won = null;
+    for (var i = 0; i < 400 && !stuck && !legs.ground; i++) { legs.step(0); if (legs.pricked()) stuck = 'spikes'; }
+    var first = !stuck && legs.ground ? on(legs.x, legs.y) : null, won = null, last = null, stood = first ? [legs.x, legs.y] : null;
     if (first) { at[first.id] = { from: null, x: legs.x }; open.push(first); if (win(first)) won = first; }
 
     function fly(f, x, hand) {
@@ -230,6 +239,7 @@
         if (keys.length && keys[keys.length - 1][0] === bits) keys[keys.length - 1][1]++; else keys.push([bits, 1]);
         legs.step(bits);
         if (legs.pricked() || legs.y > world.h * T + 80 || keys.length > 38) return null;
+        if (lit(legs.x, legs.y)) return { keys: keys, x: legs.x, y: legs.y, lit: true };
         left = left || !legs.ground;
         if (legs.ground && left && legs.st === 'stand') {
           for (var k = 0; k < 12 && legs.vx !== 0; k++) { legs.step(0); if (legs.pricked()) return null; }
@@ -240,8 +250,8 @@
       return null;
     }
 
-    /** Nobody stands to the pixel: a flight counts only if it also ends there from one to the left and one to the right. */
-    function same(f, x, hand, to) { var end = fly(f, x, hand); return !!end && on(end.x, end.y) === to; }
+    /** Nobody stands to the pixel: a flight counts only if the same presses also end there from one to the left and one to the right. `to`: a floor, or the light. */
+    function same(f, x, keys, to) { var end = fly(f, x, played(keys)); return !!end && (to === LIGHT ? !!end.lit : !end.lit && on(end.x, end.y) === to); }
 
     function* work() {
       while (open.length && !won) {
@@ -251,8 +261,9 @@
         xs.push(f.x1 - off);
         for (var m = 0; m < moves.length && !won; m++) {
           for (var i = 0; i < xs.length && !won; i++) {
-            var end = fly(f, xs[i], moves[m]), to = end && on(end.x, end.y);
-            if (to && !at[to.id] && same(f, xs[i] - 1, moves[m], to) && same(f, xs[i] + 1, moves[m], to)) {
+            var end = fly(f, xs[i], moves[m]), to = end && !end.lit && on(end.x, end.y);
+            if (end && end.lit && same(f, xs[i] - 1, end.keys, LIGHT) && same(f, xs[i] + 1, end.keys, LIGHT)) { won = f; last = [xs[i], f.y, end.keys]; }
+            if (to && !at[to.id] && same(f, xs[i] - 1, end.keys, to) && same(f, xs[i] + 1, end.keys, to)) {
               at[to.id] = { from: f, x: end.x, off: xs[i], keys: end.keys }; open.push(to);
               if (win(to)) won = to;
             }
@@ -262,15 +273,26 @@
       }
       return true;
     }
-    var run = work(), out = { done: !first, way: null, seen: null, start: !!first };
+    /** Foes that stand where he runs, takes off or comes down. */
+    function past(path) {
+      var n = 0;
+      room.forEach(function (line, row) { for (var i = line.indexOf('f'); i >= 0; i = line.indexOf('f', i + 1)) {
+        var x = i * T + T / 2, y = (row + 1) * T; while (y < world.h * T && !world.floor(x - b.w / 2, y, b.w, false)) y += T;
+        n += +path.some(function (p, k) { var q = path[k - 1]; return q && (y === p[1] || y === q[1]) && x > Math.min(p[0], q[0]) - T && x < Math.max(p[0], q[0]) + T; });
+      } });
+      return n;
+    }
+    var run = work(), out = { done: !first, way: null, seen: null, start: first ? 'ground' : stuck || 'air', foes: 0 };
     out.next = function () {
       if (!out.done) out.done = !!run.next().done;
       if (out.done && !out.seen) {
         out.seen = all.filter(function (f) { return at[f.id]; }).map(function (f) { return [f.y / T - 1, Math.floor(f.x0 / T), Math.floor(f.x1 / T)]; });
         if (won) {
-          var rim = Math.min(4, Math.floor((won.x1 - won.x0) / 2));
-          out.way = [[Math.min(Math.max(light[0], won.x0 + rim), won.x1 - rim), won.y]];
-          for (var f = won; at[f.id].from; f = at[f.id].from) out.way.unshift([at[f.id].off, at[f.id].from.y, at[f.id].keys]);
+          var rim = Math.min(4, Math.floor((won.x1 - won.x0) / 2)), path = [];
+          out.way = last ? [last, light] : [[Math.min(Math.max(light[0], won.x0 + rim), won.x1 - rim), won.y]];
+          path = out.way.map(function (l) { return [l[0], l[1]]; });
+          for (var f = won; at[f.id].from; f = at[f.id].from) { out.way.unshift([at[f.id].off, at[f.id].from.y, at[f.id].keys]); path.unshift([at[f.id].off, at[f.id].from.y], [at[f.id].x, f.y]); }
+          out.foes = past([stood].concat(path));
         }
       }
       return out.done;
@@ -281,7 +303,9 @@
 
   function find(room, n, b) { var s = search(room, n, b); while (!s.next()); return s; }
 
-  var api = { find: find, search: search, Legs: Legs, World: World };
+  /** Why nobody can stand at the start, in his words. */
+  var WHY = { head: 'A block is too close above his head. Give him room at the start.', spikes: 'He starts on spikes. Ouch! Take them away.', air: "There is no ground under the start, he falls. Give him some." };
+  var api = { WHY: WHY, find: find, search: search, Legs: Legs, World: World };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   (root.Remi = root.Remi || {}).way = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -23,6 +23,7 @@ func run() -> void:
 	await _answers()
 	await _hints()
 	await _foe()
+	await _there()
 	await _blows()
 	await _look()
 	await _pause()
@@ -295,6 +296,23 @@ func _look() -> void:
 	game.free()
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
+
+
+## Whoever touches the flame is there, also in the middle of a jump, and nothing takes it away again.
+func _there() -> void:
+	await _again()
+	var hero := game.room.hero
+	hero.place(game.room.goal - Vector2(0, 130))
+	hero.go("air")
+	hero.vel = Vector2.ZERO
+	await frames(2)
+	check(game.mode == GameMain.Mode.PLAY and not hero.on_floor, "above the flame nothing is won yet")
+	for i in 60:
+		await physics_frame
+		if game.mode != GameMain.Mode.PLAY:
+			break
+	check(game.mode == GameMain.Mode.WON and not hero.on_floor, "touching the flame wins, before he stands")
+	check(hero.take({"damage": 99, "dir": 1}) == "miss" and hero.hp > 0 and game.mode == GameMain.Mode.WON, "and who has won is not hurt any more")
 
 
 func _pause() -> void:

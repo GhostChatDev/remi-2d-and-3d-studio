@@ -36,9 +36,16 @@ function main() {
     const room = drawn(), feel = { ...all.first.feel, jump: rnd(101), air: rnd(101), speed: rnd(101) }, s = W.find(room, C.numbers(feel), all.body);
     if (s.way && s.way.length > 1) ways.push({ room, feel, way: s.way });
   }
-  // The beginnings, and two rooms with foes right on the way: there he fell when he only wanted to show it.
+  // The beginnings; rooms with foes right on the way (there he fell when he only wanted to show it); a light that one only touches in a jump.
+  const hung = R.put(R.empty(), 34, 17, 'G').room, ledge = [[8, 10, 20], [13, 15, 18], [17, 19, 15]].reduce((r, s) => { for (let x = s[0]; x <= s[1]; x++) r = R.put(r, x, s[2], '#').room; return r; }, R.empty());
+  let edge = ledge; for (let x = 11; x <= 16; x++) edge = R.put(edge, x, 21, '^').room; edge = R.put(R.put(edge, 14, 17, 'f').room, 18, 14, 'G').room;
+  const met = []; for (const w of ways) {
+    let q = w.room, k = 0;
+    for (const leg of w.way.slice(1, -1)) { const x = Math.floor(leg[0] / 24), y = leg[1] / 24 - 1, d = [1, 0, -1, 2, -2].find((i) => R.at(q, x + i, y) === '.' && '#-'.includes(R.at(q, x + i, y + 1)) && R.at(q, x + i, y - 1) !== '#' && R.at(q, x + i, y - 2) !== '#'); if (d !== undefined && k < 3) { q = R.put(q, x + d, y, 'f').room; k++; } }
+    if (k && met.length < 24) met.push(['foes ' + met.length, { remi: 1, room: q, feel: w.feel }]);
+  }
   const guarded = (r) => R.put(R.put(R.put(r, 30, 21, 'f').room, 52, 21, 'f').room, 40, 21, '^').room, light = (r) => R.put(r, 55, 21, 'G').room;
-  const starts = Object.entries(all.starts).map(([id, s]) => [id, { remi: 1, ...s.game }]).concat([['guarded', { remi: 1, room: guarded(light(R.empty())) }], ['three in a row', { remi: 1, room: [44, 47, 50].reduce((r, x) => R.put(r, x, 21, 'f').room, light(R.empty())) }]])
+  const starts = Object.entries(all.starts).map(([id, s]) => [id, { remi: 1, ...s.game }]).concat([['guarded', { remi: 1, room: guarded(light(R.empty())) }], ['three in a row', { remi: 1, room: [44, 47, 50].reduce((r, x) => R.put(r, x, 21, 'f').room, light(R.empty())) }], ['ledge', { remi: 1, room: edge }], ['hung', { remi: 1, room: hung }]], met)
     .map(([id, g]) => { const game = C.clean(g); return { id, game, way: W.find(game.room, C.numbers(game.feel), all.body).way }; });
   return { 'starts.json': JSON.stringify(starts).replace(/\},\{"id"/g, '},\n{"id"') + '\n', 'same.json': JSON.stringify(same) + '\n', 'ways.json': JSON.stringify(ways).replace(/\},\{"room"/g, '},\n{"room"') + '\n' };
 }

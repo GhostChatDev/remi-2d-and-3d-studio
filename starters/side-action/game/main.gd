@@ -82,6 +82,7 @@ func _go_on() -> void:
 
 func _end(how: Mode, sound: String) -> void:
 	mode = how
+	room.hero.there = how == Mode.WON
 	SndBox.play(sound)
 	room.hero.control = func() -> int: return 0
 	room.teaches = false
