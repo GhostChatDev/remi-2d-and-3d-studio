@@ -3,6 +3,9 @@ extends TestKit
 ## Whoever draws a piece of the way sees here whether it can be run, slowly at the beginning and as fast as it ever gets.
 ## Pictures, blows, the place and the menu: test_base.gd. From the title to the end of a run: test_play.gd.
 
+## True: speed and jump come from the sliders of Remi Studio, not from here. Then a plain bot that gets hurt is told, not red. A piece where he gets stuck is red all the same.
+const OWN_FEEL: bool = false
+
 var game: GameMain
 var room: GameRun
 var hero: GameRunner
@@ -89,8 +92,12 @@ func _track() -> void:
 	check(same == rows.call(5, GameRoad.MANY) and same != rows.call(6, GameRoad.MANY), "the same number is the same way, another number another one")
 	var first := GameTrack.new(7).next()
 	for i in GameTrack.SCHOOL:
-		var middle: String = GameRoad.PIECES[i].rows[-1]
-		check(middle in first[-1], "piece %d, one of the first %d, comes in every run" % [i, GameTrack.SCHOOL])
+		if GameTrack.new(7).share_of(i) <= 0.0:                    # MANY has none of what it is made of
+			continue
+		var there := [0, 1].any(func(posts: int) -> bool:           # its holes as narrow as the way makes them for whoever is slow
+			var most := maxi(int(GameTrack.jump_steps() * GameTrack.pace(posts * int(GameRoad.RUN.every)) / GameData.TILE * 0.7), 2)
+			return GameTrack.narrow(GameTrack.whole(GameRoad.PIECES[i].rows), most)[-1] in first[-1])
+		check(there, "piece %d, one of the first %d, comes in every run" % [i, GameTrack.SCHOOL])
 	var ones := {"foes": 1.0, "boxes": 1.0, "spikes": 1.0, "holes": 1.0, "coins": 1.0}
 	for thing: String in ones:
 		var without: String = rows.call(3, ones.merged({thing: 0.0}, true))
@@ -223,6 +230,9 @@ func _pieces() -> void:
 				hurt.append("%.1f px a step: %s near its column %d" % [(way.hero as GameRunner).pace(), ("fell or ran into spikes" if way.hero.position.y > (GameRoad.HIGH - 2) * GameData.TILE + 8 else "lost a heart, state %s, %d px over the ground" % [way.hero.st, (GameRoad.HIGH - 2) * GameData.TILE - way.hero.position.y]) if way.hero.hp < hp - 2 else "came no further", where])
 			way.free()
 			await physics_frame
+		if OWN_FEEL and not hurt.is_empty() and not hurt.any(func(why: String) -> bool: return "came no further" in why):
+			print("NOT CHECKED: a plain bot gets hurt on piece %d (level %d) with this speed and jump. Is it too hard? Try it yourself. %s" % [i, GameRoad.PIECES[i].level, hurt])
+			continue
 		check(hurt.is_empty(), "piece %d (level %d) can be run, slowly and as fast as it gets %s" % [i, GameRoad.PIECES[i].level, hurt])
 
 
@@ -271,6 +281,10 @@ func _falls() -> void:
 			await physics_frame
 			if runner.position.y > (GameRoad.HIGH - 1) * GameData.TILE or runner.hp < hp:
 				break
+		if OWN_FEEL and runner.hp == hp and runner.on_floor:      # so fast that he runs right over it
+			way.free()
+			await physics_frame
+			continue
 		var fell := runner.position.x
 		for step in 120:
 			await physics_frame

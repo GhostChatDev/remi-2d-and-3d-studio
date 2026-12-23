@@ -87,7 +87,7 @@
     return Promise.all(Remi.sizes.project.map(function (part) { return get(part === 'game' && now.kind ? 'game-' + now.kind : part); })).then(function (parts) {
       onStep('I write everything you chose into it.');
       Remi.game.file('/remi/project.zip', parts[0]);
-      return Remi.game.ask({ do: 'project', zip: '/remi/project.zip', choices: now }, 'project').then(function (made) {
+      return Remi.game.ask({ do: 'project', zip: '/remi/project.zip', choices: now }, 'project', { left: function (n) { onStep('I still paint your moves, ' + n + ' to go.'); } }).then(function (made) {
         if (made.problems.length) throw new Error(made.problems.join(' | '));
         Object.keys(made.files).forEach(function (f) { made.files[f] = Remi.zip.bytes(made.files[f]); });
         return Remi.zip.join(parts, made.files, slug(now.name) + '/', /^studio\//);

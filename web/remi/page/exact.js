@@ -54,7 +54,7 @@
     var m = /\b(\d+(?:\.\d+)?|two|three|four|five|ten) times\b|\b(\d+)x\b|\bx(\d+)\b/.exec(t);
     if (/\b(twice|double (the|his|my|as)|double (speed|volume|coins?|foes?|enemies|monsters?|spikes?))\b/.test(t)) return 2;
     if (/\btriple (the|his|my|as)\b|\btriple (speed|volume|coins|foes|enemies|spikes)\b/.test(t)) return 3;
-    if (/\bhalf (the|his|my|as|of|speed|volume)\b/.test(t)) return 0.5;
+    if (/\bhalf (the|his|my|as|of|speed|volume)\b|\bhalve\b/.test(t)) return 0.5;
     return m ? +(WORDS[m[1]] || m[1] || m[2] || m[3]) : 0;
   }
 
@@ -62,8 +62,8 @@
   var DIAL = [['shake', /\b(shak(e|es|ing|y)|earthquake)\b/], ['jump', /\b(jump(s|ing|ed)?|hops?|leaps?)\b/], ['air', /\b(air|gravity|float(y|ier|ing|s)?|snapp(y|ier))\b/],
     ['blow', /\b(blows?|hits?|punch(es)?|strikes?|strength|stronger|weaker|power|weight)\b/], ['speed', /\b(speed|fast(er|est)?|slow(er|est)?|quick(er|est)?|runs?|running)\b/], ['jump', /\b(high(er|est)?|low(er|est)?)\b/]];
   var REAL = { jump: 'jump_height', speed: 'run_speed', blow: 'BLOW', shake: 'SHAKE' };
-  var UP = /\b(more|higher|faster|quicker|louder|stronger|harder|heavier|snappier|up|increase|raise|add|plus|bigger|boost)\b/, LOWER = /\b(less|fewer|lower|slower|quieter|softer|weaker|lighter|calmer|smaller|floatier|down|decrease|reduce|minus|drop)\b/;
-  var MOST = /\b(max(imum|imal)?|full|highest|fastest|loudest|strongest|hardest|top)\b|\bas (high|fast|quick|loud|hard|strong|much) as (possible|he can|you can|it goes)\b/, LEAST = /\b(min(imum|imal)?|lowest|slowest|quietest|weakest|softest)\b|\bas (low|slow|quiet|soft|weak|little) as (possible|he can|you can|it goes)\b/;
+  var UP = /\b(more|higher|faster|quicker|louder|stronger|harder|heavier|snappier|up|increase|raise|add|plus|bigger|boost)\b/, LOWER = /\b(less|fewer|lower|slower|quieter|softer|weaker|lighter|calmer|smaller|shorter|floatier|down|decrease|reduce|minus|drop)\b/;
+  var MOST = /\b(max(imum|imal)?|full|highest|fastest|loudest|strongest|hardest|top)\b|\bas (high|fast|quick|loud|hard|strong|much) as (possible|he can|you can|it goes)\b/, LEAST = /\b(zero|min(imum|imal)?|lowest|slowest|quietest|weakest|softest)\b|\bas (low|slow|quiet|soft|weak|little) as (possible|he can|you can|it goes)\b/;
   var USUAL = /\b(normal|default|standard|reset|usual)\b/;
   var short = function (n) { return String(Math.round(n * 10) / 10); };
 
@@ -141,13 +141,13 @@
   }
 
   // --- how many ---------------------------------------------------------------------------------------------------------------------------------
-  var COUNTS = /\b(more|add|another|fewer|less|no|remove|delete|without|some|lots|give me|not enough|too (few|many|much)|half|twice|double|triple|\d+)\b/;
+  var COUNTS = /\b(more|add|another|fewer|less|no|remove|delete|without|some|lots|give me|not enough|too (few|many|much)|half|halve|zero|increase|decrease|reduce|twice|double|triple|\d+)\b/;
   // Fed up with them: "kill all the foes", "take the spikes away". "Kill the foes faster" is about his blows.
   var ASKING = "^(?:(?:please|can you|could you|i want to|i want you to|let'?s|just|now) )*", GONE = '(?: please| (?:from|in|of) (?:the|this|my) (?:room|game|level|map))*$';
   var AWAY = re(ASKING + '(?:(?:kill|destroy|defeat|clear|erase|remove|delete|wipe out|get rid of|throw (?:out|away)|take (?:away|out))(?: off?)?' + THE + ' ' + THING + '|(?:take|throw|put)' + THE + ' ' + THING + ' (?:away|out|off))' + GONE);
   var ONE_LESS = re(ASKING + '(?:kill|destroy|defeat|erase|remove|delete|get rid of|throw (?:out|away)|take(?: away| out)?) (?:just |only )?(?:one|an?|another) (?:of (?:the|those) )?' + THING + '(?: away| out| off)?' + GONE);
   function counts(t) { return COUNTS.test(digits(t)) || AWAY.test(t) || ONE_LESS.test(t); }
-  var NONE = /\b(no|none|without|remove|delete|off|stop|kill all|take away)\b/, LESS = /\b(less|fewer|lower|smaller|reduce|not so|too (much|many|hard|strong))\b/, NO_COUNT = /\b(worth|points?|scores?|value|costs?|price|collect\w*|until|unlock\w*|seconds?|minutes?|to (win|open|finish|get)|when|if)\b/;
+  var NONE = /\b(no|none|zero|without|remove|delete|off|stop|kill all|take away)\b/, LESS = /\b(less|fewer|lower|smaller|reduce|decrease|not so|too (much|many|hard|strong))\b/, NO_COUNT = /\b(worth|points?|scores?|value|costs?|price|collect\w*|until|unlock\w*|seconds?|minutes?|to (win|open|finish|get)|when|if)\b/;
   function things(t, now) {
     var what = kind(t), n, f, room = now.room, before, want, next, after, name, many, made;
     if (!what || NO_COUNT.test(t) || /^((make|let|change|set)( the| my| all)?|(take|get|grab|catch|pick( up)?) the) [\w ]+$/.test(t) && !counts(t)) return null;

@@ -242,6 +242,8 @@ func _tests() -> void:
 	if choices.sound.loud != 8:            # the test of the menu begins at the number it was written for
 		_edit("tests/test_base.gd", [["func _pause() -> void:\n\tawait _again()\n", "func _pause() -> void:\n\tawait _again()\n\tgame.settings.SOUND = 8\n\tgame._apply()\n"]])
 	_edit("tests/test_base.gd", [["check(ActJuice.current.trauma > 0.0 and", "check((ActJuice.current.trauma > 0.0 or ActWeight.SHAKE[1] * GameData.SHAKE <= ActJuice.FADE) and"]])      # who chose no shake gets none, and a very small one is over in the same step
+	if not _draws and _all.numbers(choices.feel) != _all.numbers(_all.all.first.feel):      # there is no practice room for a run: its pieces are tried with these numbers
+		_edit("tests/test_rules.gd", [["const OWN_FEEL: bool = false", "const OWN_FEEL: bool = true"]])
 	if not _draws or as_tested():
 		return
 	if choices.way.is_empty():

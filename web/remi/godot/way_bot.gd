@@ -80,6 +80,7 @@ func _go_to(hero: GameHero, x: float) -> int:
 	if absf(far) <= NEAR:
 		if hero.vel.x == 0.0 and hero.on_floor and hero.st == "stand" and hero.t > 8 and way[leg].size() > 2:
 			_keys = (way[leg][2] as Array).duplicate(true)
+			hero.rest = Vector2.ZERO                          # the way was looked for from a whole point of the picture
 			_playing = true
 			return _play(hero)
 		return 0

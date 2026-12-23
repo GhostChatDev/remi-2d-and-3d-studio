@@ -50,8 +50,16 @@ func _clean() -> void:
 ## After a long run: heard what belongs to it, coins in his pocket, and nothing of the way behind him is left to be counted, drawn or thought of.
 func _long_way() -> void:
 	var room := game.room as GameRun
-	check(room.coins.has() >= 20, "there are coins on the way: %d" % room.coins.has())
-	for sound: String in ["step", "jump", "land", "swing", "hit", "die", "coin", "select"]:
+	var many := GameRoad.MANY
+	check(room.coins.has() >= 20 * minf(many.coins, 1.0) * (1.0 if many.coins >= 1.0 else 0.5), "there are coins on the way: %d" % room.coins.has())
+	var heard: Array[String] = ["step", "jump", "land", "select"]
+	if many.coins >= 0.5:                  # where there are hardly any, a run may come by none
+		heard.append("coin")
+	if many.foes >= 0.5:
+		heard.append_array(["hit", "die"])
+	if maxf(many.foes, many.boxes) >= 0.5:
+		heard.append("swing")
+	for sound in heard:
 		check(SndBox.count(sound) > 0, "heard: %s" % sound)
 	check(room.parts.size() <= 3 and room.foes.size() < 24 and room.coins.lie.size() < 200, "what is far behind him is gone: %d parts, %d foes, %d coins" % [room.parts.size(), room.foes.size(), room.coins.lie.size()])
 	check(room.get_child_count() < 90, "and nothing else piles up: %d nodes" % room.get_child_count())

@@ -45,7 +45,8 @@
       try { words = new TextDecoder('utf-8', { fatal: true }).decode(b); JSON.parse(words); } catch (e) { throw new Error(TORN); }
       return choices.read(words);
     };
-    t = String(t || '').replace(/[^A-Za-z0-9_-]+$/, '');                          // a full stop or a bracket that the chat took for a part of it
+    t = String(t || ''); if (t.length > MOST + 200) return fail(LONG);             // before a pattern looks at it
+    t = t.replace(/[^A-Za-z0-9_-]{1,200}$/, '');                          // a full stop or a bracket that the chat took for a part of it
     if (t.length > MOST) return fail(LONG);
     if (!/^[01][A-Za-z0-9_-]+$/.test(t)) return fail(TORN);
     try { bytes = Uint8Array.from(atob(t.slice(1).replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); } catch (e) { return fail(TORN); }

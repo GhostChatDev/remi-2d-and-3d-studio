@@ -55,11 +55,14 @@
   Legs.prototype.near = function (side, reach) {
     return this.world.solid(side > 0 ? this.x + this.b.w / 2 : this.x - this.b.w / 2 - reach, this.y - this.b.h, reach, this.b.h);
   };
+  /* The game keeps speeds and what is left of a step in 32 bits (Vector2). Without the same rounding a jump that just reaches a ledge here misses it there. */
+  var f32 = Math.fround;
   Legs.prototype.move = function () {
     var i, d, k, s;
-    this.wall = 0; this.rx += this.vx; this.ry += this.vy;
+    this.vx = f32(this.vx); this.vy = f32(this.vy);
+    this.wall = 0; this.rx = f32(this.rx + this.vx); this.ry = f32(this.ry + this.vy);
     var nx = round(this.rx), ny = round(this.ry);
-    this.rx -= nx; this.ry -= ny;
+    this.rx = f32(this.rx - nx); this.ry = f32(this.ry - ny);
     d = Math.sign(nx);
     for (i = 0; i < Math.abs(nx); i++) {
       if (this.hits(d, 0)) {

@@ -27,8 +27,8 @@
       if (busy) return;
       var agent = who(), name = ghost.AGENTS[agent].name, over = function () { busy = false; go.disabled = false; };
       busy = true; go.disabled = true;
-      o.settled().then(function () {
-        var text = ghost.order(o.now(), o.wishes(), agent);
+      o.settled().then(function (game) {
+        var text = ghost.order(game || o.now(), o.wishes(), agent);
         return (inside ? ghost.build(agent, text) : Promise.resolve('no')).then(function (did) {
           if (did === 'ok') return o.say('Here you go. ' + name + ' has my order in the box. Read it, then tap Send.', { pose: 'cheer', must: true });
           if (did === 'sign_in') return o.say('Sign in first, then tap it once more. Your game waits here.', { must: true });

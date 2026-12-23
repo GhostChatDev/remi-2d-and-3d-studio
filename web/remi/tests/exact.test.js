@@ -93,3 +93,51 @@ test('what came of it, in a few words', () => {
   assert.strictEqual(X.receipt(now, now), ''); assert.strictEqual(X.receipt(now, after('red hero')), 'Skin as painted to red'); assert.match(X.receipt(now, C.change(now, { room: R.empty() })), /^Room/); assert.strictEqual(X.receipt(now, C.change(now, { noises: { coin: { kind: 'bell' } } })), 'Sound: Coin');
   const much = X.receipt(now, C.change(now, C.all.starts.hall.game)); assert.ok(much.length < 90, much); assert.match(much, /and \d+ more$/);
 });
+
+// --- what a bug scan before the merge into Ghost Chat found: he praised the opposite, dropped a half, or sent people to the builders for what he has himself ---
+
+const fields = (g) => ({ jump: g.feel.jump - 50, speed: g.feel.speed - 50, air: g.feel.air - 50, blow: g.feel.blow - 50, foes: count(g, 'f') - 1, coins: count(g, 'o') - 10, spikes: count(g, '^'), music: g.sound.music - 6, loud: g.sound.loud - 8 });
+/** Only these dials moved, each in this direction. */
+const only = (t, want, from = now) => { const f = fields(after(t, from)), b = fields(from); for (const k of Object.keys(f)) assert.strictEqual(Math.sign(f[k] - b[k]), want[k] || 0, `${t}: ${k} ${b[k]} -> ${f[k]}, he says ${wish(t, from).says}`); };
+
+test('low, small, short, decrease: less is less in every word for it', () => {
+  for (const t of ['make him jump low', 'low jumps', 'small jumps', 'tiny jumps', 'make him jump really low', 'jump very low', 'make jumps shorter', 'make the jump small', 'short hops', 'salta muy bajo', 'decrease the jump']) only(t, { jump: -1 });
+  for (const t of ['decrease speed', 'zero speed', 'halve the speed', 'low speed', 'decrease the speed a little']) only(t, { speed: -1 });
+  for (const t of ['he falls too fast', 'make him fall slower', 'low gravity', 'less gravity', 'no gravity', 'zero gravity', 'he should fall slowly']) only(t, { air: -1 });
+  for (const t of ['more gravity', 'high gravity', 'he falls too slow', 'make him fall faster']) only(t, { air: 1 });
+  for (const t of ['decrease the volume', 'low volume', 'lower the volume']) { only(t, { music: -1, loud: -1 }); assert.strictEqual(after(t).sound.tune, now.sound.tune, t); }
+  only('decrease the coins', { coins: -1 }); only('high jumps', { jump: 1 }); only('jump a little higher', { jump: 1 }); only('his jumps are too small', { jump: 1 }); only('the jump is tiny', { jump: 1 });
+});
+
+test('from A to B, A to B, B instead of A: it becomes B', () => {
+  const night = C.change(now, { world: { time: 'night' } }), green = C.change(now, { hero: { main: 'leaf' } });
+  for (const t of ['change night to day', 'make it day instead of night', 'turn the night into day', 'make it bright instead of dark', 'instead of night make it day', 'from night to day', 'switch from night to noon', 'day not night']) assert.strictEqual(after(t, night).world.time, 'noon', t + ' -> ' + wish(t, night).says);
+  assert.strictEqual(after('change the night to morning', night).world.time, 'morning'); assert.strictEqual(after('change the forest to lava', after('forest')).world.mood, 'ember'); assert.strictEqual(after('make it night time instead of morning').world.time, 'night');
+  for (const t of ['change his skin from green to red', 'make him red instead of green', 'turn the green skin into red', 'make him red not green']) assert.strictEqual(after(t, green).hero.main, 'red', t + ' -> ' + wish(t, green).says);
+  for (const t of ['turn the frog into a knight', 'turn him into a knight', 'use the knight instead of the frog', 'switch from remi to tin', 'change the frog to a knight', 'make the frog a knight', 'i want the knight not the frog']) assert.strictEqual(after(t).hero.look, 'tin', t + ' -> ' + wish(t, now).says);
+  const both = after('turn the blue frog into a red knight'); assert.deepStrictEqual([both.hero.look, both.hero.main], ['tin', 'red']); const knight = after('change the knight to blue', after('play as the knight')); assert.deepStrictEqual([knight.hero.look, knight.hero.main], ['tin', 'sky']);
+  only('change jump from 50 to 20', { jump: -1 }); only('jump lower instead of higher', { jump: -1 });
+});
+
+test('too easy, very easy, is easy: harder, in every language', () => {
+  for (const t of ['es muy fácil', "c'est très facile", 'het is te makkelijk', 'es ist zu leicht', 'es ist zu einfach', 'het is heel makkelijk']) only(t, { foes: 1 });
+  for (const t of ['más fácil', 'plus facile', 'makkelijker', 'leichter']) only(t, { foes: -1 });
+});
+
+test('one thing for another, and what only shall go elsewhere is not more of it', () => {
+  for (const t of ['replace the foes with coins', 'turn the foes into coins', 'i want coins instead of foes', 'change the foes to coins']) only(t, { foes: -1, coins: 1 });
+  only('turn the coins into foes', { foes: 1, coins: -1 });
+  for (const t of ['move the coins', 'hide the coins', 'swap foes and coins', 'move the foes', 'i hate coins', 'protect the coins']) { same(t); assert.doesNotMatch(wish(t, now).says, /more|gone/, t); }
+  for (const t of ['coins', 'coins please', 'i want coins', 'more coins', 'increase the coins']) only(t, { coins: 1 });
+});
+
+test('but, without, and two wishes with nothing between them: both are done, each in its own direction', () => {
+  const both = (t, want) => { only(t, want); assert.doesNotMatch(wish(t, now).says, /can't/, t); }, night = (t) => assert.strictEqual(after(t).world.time, 'night', t);
+  both('make it faster but jump lower', { speed: 1, jump: -1 }); both('jump higher but slower', { jump: 1, speed: -1 }); both('higher jumps but slower', { jump: 1, speed: -1 }); both('more coins but no foes', { coins: 1, foes: -1 }); both('more coins without foes', { coins: 1, foes: -1 }); both('no foes but more coins', { coins: 1, foes: -1 });
+  both('less foes more coins', { coins: 1, foes: -1 }); both('more coins no foes', { coins: 1, foes: -1 }); both('more foes less coins', { coins: -1, foes: 1 }); both('i want more coins not foes', { coins: 1, foes: -1 }); both('louder music but quieter sounds', { music: 1, loud: -1 }); both('keep the foes but remove the coins', { coins: -1 }); only('keep the foes', {});
+  only('more foes but no spikes', { foes: 1 }); night('make it night but no music'); assert.strictEqual(after('make it night but no music').sound.tune, 'none'); night('make it night but keep the foes'); night('make it night but not too dark'); only('jump higher but not too high', { jump: 1 }); only('make it faster but not too fast', { speed: 1 });
+  const g = after('no sounds only music'); assert.deepStrictEqual([g.sound.loud, g.sound.tune, g.sound.music], [0, now.sound.tune, now.sound.music]); assert.deepStrictEqual(after('only music').sound, { ...now.sound, loud: 0 }); assert.strictEqual(wish('keep my game', now).act, 'keep');
+  const run = C.change(now, { kind: 'endless-run' }), road = (t) => { const r = after(t, run).road, o = {}; for (const k of Object.keys(r)) if (r[k] !== run.road[k]) o[k] = Math.sign(r[k] - run.road[k]); return o; };
+  assert.deepStrictEqual(road('more foes but no spikes'), { foes: 1, spikes: -1 }); assert.deepStrictEqual(road('less foes more coins'), { foes: -1, coins: 1 }); assert.deepStrictEqual(road('more foes and no spikes'), { foes: 1, spikes: -1 }); assert.deepStrictEqual(road('decrease the foes'), { foes: -1 });
+  assert.deepStrictEqual(road('geen gaten'), { holes: -1 }); assert.deepStrictEqual(road('mehr kisten'), { boxes: 1 }); assert.deepStrictEqual(road('keine Löcher'), { holes: -1 }); assert.deepStrictEqual(road('replace the foes with coins'), { foes: -1, coins: 1 });
+});

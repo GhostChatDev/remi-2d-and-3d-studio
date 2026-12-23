@@ -63,10 +63,17 @@ function layKinds(own) {
   }
 }
 
+/** Both folders are emptied before they are filled. Whoever types a wrong name must not lose what lies there: only an earlier build goes. */
+function ours(folder, sign) {
+  if (fs.existsSync(folder) && !(fs.statSync(folder).isDirectory() && (!fs.readdirSync(folder).length || fs.existsSync(path.join(folder, sign))))) throw new Error(`${folder} is not empty and no earlier build. Choose another folder.`);
+}
+
 function makeGame() {
   fs.rmSync(GAME, { recursive: true, force: true });
   write(path.join(WORK, 'first.json'), JSON.stringify({ remi: 1, name: choices.name.first, ...choices.first, room: choices.room.starter }));
   console.log('the game'); godot(['-s', 'tools/studio.gd', '--', 'new', 'side-action', GAME, choices.name.first, 'from=' + path.join(WORK, 'first.json')], STUDIO);
+  // What the game keeps lies in one folder, whatever it is called: the folder of a game follows its name, and here the name changes while it runs.
+  edit(path.join(GAME, 'project.godot'), [['[application]\n', '[application]\n\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="remi-studio"']]);
   const own = path.join(GAME, 'remi');
   for (const file of ['choices.gd', 'bridge.gd', 'moves.gd', 'project.gd', 'way_bot.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));
   copy(path.join(WEB, 'choices.json'), path.join(own, 'choices.json'));
@@ -133,7 +140,7 @@ async function projects() {
 
 /** Engine and game packed, the page around them. All names are flat enough for any host; no hidden files, no source maps. */
 function layPage() {
-  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.rmSync(OUT, { recursive: true, force: true }); write(path.join(OUT, 'game/sizes.js'), '');      // the sign of a build, also of one that breaks off
   const from = path.join(WEB, 'page');
   for (const file of fs.readdirSync(from, { recursive: true })) if (fs.statSync(path.join(from, file)).isFile()) copy(path.join(from, file), path.join(OUT, file));
   write(path.join(OUT, 'choices.data.js'), `/* made by tools/build.js from choices.json */\n(function (root) { (root.Remi = root.Remi || {}).all = ${JSON.stringify(choices)}; })(globalThis);\n`);
@@ -164,6 +171,7 @@ function layPage() {
 }
 
 if (require.main === module) (async () => {
+  ours(OUT, 'game/sizes.js'); ours(WORK, 'first.json');
   if (!process.argv.includes('--page')) { makeGame(); exportGame(); if (settings.project) await projects(); }
   layPage();
 })().catch((e) => { console.error(e); process.exit(1); });

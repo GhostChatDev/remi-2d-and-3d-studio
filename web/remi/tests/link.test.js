@@ -34,3 +34,17 @@ test('a link that is torn, empty, far too long, swollen, from tomorrow or none o
   await no(link('{"remi": 99}'), /newer/); await no(link('{"hello": 1}'), /none of my games/); await no(link('[1,2'), /torn/);
   assert.strictEqual((await L.unpack(link(JSON.stringify({ remi: 1, name: '<b>Bad</b>\u0000', room: ['###'], hero: { look: '__proto__' }, feel: { jump: 9999 } })))).feel.jump, 100, 'what comes in is cleaned like everything else');
 });
+
+test('words made to keep him busy are refused at once', async () => {
+  const soon = (name, f) => { const at = Date.now(); const out = f(); const ms = Date.now() - at; assert.ok(ms < 200, `${name}: ${ms} ms`); return out; }, no = (t) => assert.throws(() => C.read(t), /can't read that text|none of my games/);
+  const x = '{"remi":1,"name":"Moss Bell","x":"' + '```{'.repeat(25000) + '"' + '}'.repeat(99000), y = '```{'.repeat(20000) + '} '.repeat(59000);
+  soon('fences and braces', () => no(x)); soon('fences and spaces', () => no(y)); soon('fences', () => no('```json {'.repeat(20000))); soon('spaces', () => no('```' + ' '.repeat(190000)));
+  assert.strictEqual(soon('fences in a name', () => C.read('{"remi":1,"name":"Moss Bell","x":"' + '```{'.repeat(25000) + '"}')).name, 'Moss Bell');
+  const at = Date.now(); for (const t of ['0' + '!'.repeat(200000), '1' + '!A'.repeat(100000), '!'.repeat(5e6)]) await assert.rejects(L.unpack(t), /torn|too long/); assert.ok(Date.now() - at < 200, Date.now() - at + ' ms');
+});
+
+test('a text out of a chat is read with its fence and the words around it', () => {
+  const g = JSON.stringify({ remi: 1, name: 'Moss Bell' }), a = '```';
+  for (const t of [g, '\uFEFF' + g, `${a}json\n${g}\n${a}`, `Here is my game:\n\n${a}\n${g}\n${a}\nHave fun { with } it!`, `${a}${g}${a}`, `a ${a}js\nlet a = {b: 1}\n${a}\n${g}`.replace(/^a .*\n.*\n.*\n/, ''), '  ' + g + '\n']) assert.strictEqual(C.read(t).name, 'Moss Bell', t);
+  for (const t of ['', 'hello', '{', `${a}\nhello\n${a}`, `${a}{${a}`]) assert.throws(() => C.read(t), /can't read that text/, t);
+});

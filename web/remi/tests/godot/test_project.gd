@@ -17,7 +17,8 @@ func run() -> void:
 	get_root().add_child(game)
 	await frames(3)
 	var games := {"first": limits.clean({"name": "Moss Bell"}), "own": _own(),
-		"run": limits.clean({"name": "Far Lamps", "kind": "endless-run", "hero": {"look": "tin"}, "world": {"mood": "ember", "time": "evening"}, "road": {"foes": 85, "boxes": 0, "spikes": 45, "holes": 50, "coins": 100}, "feel": {"jump": 70}})}
+		"run": limits.clean({"name": "Far Lamps", "kind": "endless-run", "hero": {"look": "tin"}, "world": {"mood": "ember", "time": "evening"}, "road": {"foes": 85, "boxes": 0, "spikes": 45, "holes": 50, "coins": 100}, "feel": {"jump": 70}}),
+		"bare": limits.clean({"name": "Bare Road", "kind": "endless-run", "road": {"foes": 0, "boxes": 0, "spikes": 50, "holes": 50, "coins": 0}, "feel": {"speed": 0, "jump": 100}})}
 	var temp := DirAccess.create_temp("remi_same")
 	var at := temp.get_current_dir()
 	var works := {}
@@ -29,6 +30,7 @@ func run() -> void:
 		while OS.is_process_running(works[id]):
 			OS.delay_msec(200)
 		_same(id, at.path_join(id), made)
+	_green("bare", at.path_join("bare"))
 	await _refused()
 	for id: String in games:
 		_clear(at.path_join(id))
@@ -42,6 +44,13 @@ func _own() -> Dictionary:
 	run_[0].pose.lean = 25.0
 	return limits.clean(start.merged({"remi": 1, "name": "Zoe's \"Old\" Hall", "hero": {"look": "nettle", "main": "mint", "second": "gold"}, "moves": {"run": run_},
 		"noises": {"hit": {"kind": "bell", "high": 80, "long": 40, "slide": 50, "rough": 10}}, "sound": {"tune": "clock", "loud": 5, "music": 3}}, true))
+
+
+## Whoever downloads a run without foes and coins, slow and with high jumps, must not find a red test in it.
+func _green(id: String, folder: String) -> void:
+	var out: Array = []
+	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", folder, "-s", "tools/studio.gd", "--", "check", "tests/test_rules", "tests/test_play"], out, true)
+	check(code == 0 and "CHECK: PASS" in out[0], "%s: its own tests are green%s" % [id, "" if code == 0 else "\n" + (out[0] as String).right(3000)])
 
 
 ## What the page gets, with the bytes unpacked.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|kinds|kinds-desk|kinds-phone|inside|keyboard]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|kinds|kinds-desk|kinds-phone|inside|keyboard|tabs|named|thumbs]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
@@ -14,9 +14,9 @@ const AROUND = `<!doctype html><title>around</title><link rel="icon" href="/icon
 <script>window.got = []; window.signedIn = false; addEventListener('message', (e) => { const d = e.data; if (e.source !== frames[0]) return; if (d.type === 'remi:ready') e.source.postMessage({ type: 'ghostchat:remi', agents: ['gamer', 'slash', 'architect', 'duo'] }, e.origin);
   if (d.type === 'remi:build') { got.push(d); e.source.postMessage({ type: 'ghostchat:remi-build', id: d.id, ok: signedIn, error: signedIn ? undefined : 'sign_in' }, e.origin); } });</script>`;
 const server = http.createServer((q, a) => {
-  const f = path.join(PAGE, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  const packed = q.url.startsWith('/packed/'), from = packed ? SHOTS : PAGE, f = path.join(from, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));      // packed: games that named() has packed
   if (q.url === '/ghost-chat') { a.writeHead(200, { 'content-type': 'text/html' }); a.end(AROUND); return; }
-  if (!f.startsWith(PAGE) || !fs.existsSync(f) || (broken && f.endsWith('game.bin'))) { a.writeHead(404); a.end(); return; }
+  if (!f.startsWith(from) || !fs.existsSync(f) || (broken && f.endsWith('game.bin'))) { a.writeHead(404); a.end(); return; }
   a.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(a);
 });
 
@@ -218,6 +218,10 @@ async function friend(browser, name, how, url) {
   await page.locator('#own').click(); await wait(900); await shot(page, '4-own'); const all = await kept(), ids = Object.keys(all);
   check(ids.length === 2 && all.g1.game.name === 'Mine' && all.g1.wishes[0] === 'a boat' && ids.some((k) => all[k].game.name === game.name) && !/#/.test(page.url()), 'their own copy beside their own game: ' + ids.map((k) => all[k].game.name)); check(await page.locator('#composer').isVisible() && /yours too/.test(await said(page)), 'and the whole workshop is open: ' + await said(page));
   await page.evaluate(() => Remi.app.wish('make it night')); await wait(700); check(Object.values(await kept()).filter((g) => g.game.world.time === 'night').length === 1, 'what they change is kept from now on');
+  if (!phone) {      // two links, one after the other in the same tab, and Back
+    await page.goto(url + '#game=' + link.split('#game=')[1]); await wait(300); await ready(page); check(!await page.locator('.skip').isVisible() && await page.evaluate(() => { document.activeElement.blur(); return getComputedStyle(document.querySelector('.skip')).display; }) === 'none', 'no way to skip to a box that is not there');
+    await page.goBack(); await wait(500); await ready(page); await wait(300); check(!/#/.test(page.url()) && await page.locator('#composer').isVisible() && !await page.evaluate(() => document.body.classList.contains('guest')), 'Back from a link: his own workshop again');
+  }
   await page.goto(url + '#game=1abc'); await wait(300); await ready(page); check(/torn/.test(await said(page)) && !/#/.test(page.url()) && (await now(page)).name === game.name && await page.locator('#composer').isVisible(), 'a torn link: ' + await said(page)); await shot(page, '5-torn');
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
@@ -268,7 +272,7 @@ async function oddDesk(browser, url) {
     await card(n).click(); await wait(250); const g = await now(page), of = await page.evaluate((x) => Object.values(Remi.choices.all.starts).find((s) => s.name === x).game, n);
     check(await card(n).getAttribute('aria-checked') === 'true' && g.room.join() === of.room.join() && g.hero.look === of.hero.look && g.sound.tune === of.sound.tune && JSON.stringify([g.world, g.feel]) === JSON.stringify([of.world, of.feel]), n + ' begins: ' + await says());
     check(g.name === mine.name && JSON.stringify(g.noises) === JSON.stringify(mine.noises) && g.sound.loud === 2 && g.sound.music === 1, 'its name, his own sounds and how loud it is stay: ' + JSON.stringify(g.sound));
-    await page.locator('#undo').click(); await wait(200); check(JSON.stringify(await now(page)) === JSON.stringify(mine), 'and one Undo brings all of it back');
+    await page.locator('#undo').click(); await wait(200); check(JSON.stringify({ ...await now(page), way: 0 }) === JSON.stringify({ ...mine, way: 0 }), 'and one Undo brings all of it back');      // the way is looked for by itself
   }
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
@@ -372,12 +376,83 @@ async function keyboard(browser, url, width, height, left) {
   const type = async (what, box) => {
     await box.scrollIntoViewIfNeeded(); await box.tap(); await page.setViewportSize({ width, height: left }); await wait(400);
     const s = await box.evaluate((e) => { const q = e.getBoundingClientRect(), on = (y) => { const t = document.elementFromPoint(q.x + q.width / 2, y); return t === e; }; return { whole: q.top >= 0 && q.bottom <= innerHeight + 0.5 && on(q.top + 4) && on(q.bottom - 4), typing: document.activeElement === e, side: document.documentElement.scrollWidth <= innerWidth, at: [Math.round(q.top), Math.round(q.bottom)] }; });
-    const g = await page.locator('#frame').boundingBox(); await page.screenshot({ path: path.join(SHOTS, `keyboard-${width}-${what}.png`) });
+    const g = await page.locator('#frame').boundingBox(); await page.screenshot({ path: path.join(SHOTS, `keyboard-${width}-${left}-${what}.png`) });
     check(s.whole && s.typing && s.side && g.width > 100, `${what}: the box is seen whole while one types ${JSON.stringify(s)}`); await page.setViewportSize({ width, height }); await wait(300);
   };
   await type('wish', page.locator('#wish'));
   for (const [id, box] of [['name', '.panel input:not([type=range]):not([type=file])'], ['build', '#asks'], ['keep', '.panel textarea']]) { await page.locator(`.tabs [data-tool=${id}]`).click(); await wait(400); await type(id, page.locator(box).first()); }
   await page.locator('.tabs [data-tool=hero]').click(); await wait(300); check((await page.locator('#frame').boundingBox()).width > width - 60, 'the keyboard is gone, the game is big again'); check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
+/** One game in two tabs, and hands that are quicker than the page: nothing that somebody made is lost, and what is packed is what was on the picture at the tap. */
+async function tabs(browser, url) {
+  console.log('\n--- two tabs, quick hands'); const errors = [], a = await open(browser, { viewport: { width: 1280, height: 800 } }, errors, url); a.setDefaultTimeout(12000); await ready(a); await a.evaluate(() => Remi.app.set({ name: 'Two Tabs' })); await wait(1200);
+  const b = await a.context().newPage(); b.on('pageerror', (e) => errors.push(String(e))); await b.goto(url); await ready(b); await wait(900);
+  const says = (p) => p.locator('#says').textContent(), games = () => a.evaluate(() => Object.values(JSON.parse(localStorage.getItem('remi.games'))).map((g) => g.game));
+  check((await now(b)).name === 'Two Tabs' && !/another tab/.test(await says(a)), 'the same game in a second tab: nobody makes a fuss'); await b.evaluate(() => Remi.app.wish('make it night')); await a.waitForFunction(() => /in another tab/.test(document.getElementById('says').textContent), null, { timeout: 20000 }).catch(() => {}); await wait(300);
+  check((await now(a)).world.time === 'night' && /in another tab/.test(await says(a)), 'what one makes there comes over: ' + await says(a)); await a.bringToFront(); await wait(300);
+  await a.locator('#games .navItem[aria-current=true]').click(); await wait(900); check((await games()).some((g) => g.name === 'Two Tabs' && g.world.time === 'night'), 'a click on it in the older tab takes nothing back'); await a.locator('#undo').click(); await wait(900); check((await now(a)).world.time !== 'night', 'its steps came along: ' + await says(a));
+  await Promise.all([a.evaluate(() => Remi.app.set({ hero: { look: 'tin' } })), b.evaluate(() => Remi.app.set({ hero: { look: 'nettle' } }))]); await a.waitForFunction(() => /"Two Tabs 2"/.test(localStorage.getItem('remi.games')), null, { timeout: 20000 }).catch(() => {}); await wait(900);
+  const both = (await games()).filter((g) => /^Two Tabs/.test(g.name)); check(both.length === 2 && both.map((g) => g.hero.look).sort().join() === 'nettle,tin', 'changed in both at once: both are kept, ' + both.map((g) => g.name + ' ' + g.hero.look)); check(/another tab too/.test(await says(a) + await says(b)), 'and that is said'); await a.screenshot({ path: path.join(SHOTS, 'tabs.png') }); await b.close();
+
+  await a.evaluate(() => { Remi.app.wish('new game'); Remi.app.set({ name: 'Twice' }); }); await wait(900); await a.getByRole('button', { name: 'Copy or delete Twice', exact: true }).click(); await wait(200); const bin = await a.locator('.gameActs button', { hasText: 'Delete' }).boundingBox(), count = (await games()).length;
+  await a.mouse.dblclick(bin.x + bin.width / 2, bin.y + bin.height / 2); await wait(600); check((await games()).length === count - 1 && !/""/.test(await says(a)) && !(await a.locator('#games .navItem').allTextContents()).some((t) => t === 'Twice' || /""/.test(t)), 'a double click on Delete deletes one game: ' + await says(a)); await a.locator('#games .lost').click(); await wait(400); check((await now(a)).name === 'Twice', 'and it can be brought back');
+
+  await a.evaluate(() => { window.files = []; Remi.share.down = (name, blob) => blob.text().then((t) => files.push([name, blob.size, t.length < 1e5 ? t : ''])); Remi.app.set({ name: 'First Packed' }); Remi.app.open('keep'); }); await wait(500);
+  await a.evaluate(() => { let r = Remi.app.now().room; for (let x = 20; x < 30; x++) r = Remi.room.put(r, x, 12, '#').room; Remi.app.set({ room: r }); [...document.querySelectorAll('#panel button')].filter((q) => /Save the file|My game as a page/.test(q.textContent)).forEach((q) => q.click()); Remi.app.wish('new game'); });
+  await a.waitForFunction(() => files.length === 2, null, { timeout: 60000 }).catch(() => {}); const files = await a.evaluate(() => window.files), text = files.find((f) => /json$/.test(f[0])), kept = text && JSON.parse(text[2]);
+  check(files.length === 2 && files.every((f) => /^first-packed/.test(f[0])) && kept.name === 'First Packed' && kept.way.length > 0 && (await now(a)).name !== 'First Packed', 'another game opened while he packs: the files are those of the first one, ' + files.map((f) => f[0]));
+
+  await a.evaluate(() => Remi.app.wish('new game')); await wait(500); await a.evaluate(() => Remi.app.wish('undo')); check(/nothing more to take back/i.test(await says(a)), 'nothing to undo: ' + await says(a)); await a.evaluate(() => Remi.app.wish('redo')); check(/nothing more to bring back/i.test(await says(a)), 'nothing to redo: ' + await says(a));
+  await a.evaluate(() => { const d = new DataTransfer(); d.items.add(new File(['x'.repeat(300000)], 'film.txt')); document.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); }); await wait(200); check(/far too big/.test(await says(a)), 'a far too big file dropped on him: ' + await says(a));
+  const slow = await a.evaluate(async () => { const left = [], t = setInterval(() => RemiPage.heard('{"e":"painted","left":3}'), 700), from = performance.now(); let over = 0; const p = Remi.game.ask({ do: 'nothing' }, 'never', { wait: 1500, left: (n) => left.push(n) }).then(() => 'answered', (e) => { over = performance.now() - from; return e.plain ? e.message : 'not in plain words'; }); await new Promise((r) => setTimeout(r, 4000)); const early = over; clearInterval(t); return [early, left.length, await p]; });
+  check(slow[0] === 0 && slow[1] >= 4 && /did not answer/.test(slow[2]), 'as long as he paints, nobody gives up; then it is said plainly: ' + slow[2]);
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await a.context().close();
+}
+
+/** What the game itself keeps: under another name too, and for each packed game apart. And the pause menu and the page speak of the same loudness. */
+async function named(browser, url) {
+  console.log('\n--- a name of its own'); const errors = [], hear = () => { let it; Object.defineProperty(window, 'RemiPage', { configurable: true, get: () => it, set: (v) => { it = v; window.words = []; let h = v.heard; Object.defineProperty(v, 'heard', { configurable: true, get: () => (l) => { window.words.push(l); if (h) h(l); }, set: (f) => { h = f; } }); } }); };
+  const page = await open(browser, { viewport: { width: 1280, height: 800 } }, errors, url, hear), painted = () => page.evaluate(() => words.filter((l) => JSON.parse(l).e === 'painted').length); await ready(page); await page.evaluate(() => Remi.app.set({ name: 'Brass Owl' })); await wait(700); await page.reload(); await ready(page);
+  await page.evaluate(() => { const run = JSON.parse(JSON.stringify(Remi.all.moves.run.keys)); run[0].pose.lean += 14; Remi.app.set({ moves: { run } }); }); await page.waitForFunction(() => words.some((l) => { const w = JSON.parse(l); return w.e === 'painted' && w.left === 0; }), null, { timeout: 60000 }).catch(() => {}); check(await painted() > 0, 'a move of his own is painted: ' + await painted()); await wait(2500);
+  await page.reload(); await ready(page); await wait(4000); check(await painted() === 0, 'after a reload it lies there ready: painted again ' + await painted());
+  await page.locator('#canvas').click(); await page.evaluate(() => Remi.game.send({ do: 'play' })); await wait(300); const had = (await now(page)).sound.music; await page.evaluate(() => Remi.game.send({ do: 'pause' })); await wait(300); for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowLeft']) { await page.keyboard.press(k, { delay: 150 }); await wait(150); }
+  await wait(400); const music = (await now(page)).sound.music; check(music === had - 2, `music turned down in the pause menu, from ${had} to ${music}: the page knows it`); await page.locator('#nav [data-tool=sound]').click(); await wait(400); check(await page.evaluate((m) => [...document.querySelectorAll('#panel input[type=range]')].some((r) => +r.value === m), music), 'and its slider stands there'); await page.screenshot({ path: path.join(SHOTS, 'named-sound.png') });
+  await page.evaluate(() => Remi.app.wish('play as Tin')); await wait(1200); const one = await look(page); let moved = 0; for (let i = 0; i < 6; i++) { await wait(350); moved = Math.max(moved, apart(one, await look(page))); } check(moved > 0.02 && await page.evaluate(() => Remi.app.game().mode) !== 'pause', 'another hero wished for in the pause menu: the picture moves again ' + moved.toFixed(2)); await page.screenshot({ path: path.join(SHOTS, 'named-pause.png') });
+
+  const pack = async (name) => { await page.evaluate((n) => { Remi.app.set({ name: n, kind: 'endless-run' }); Remi.lastZip = null; Remi.share.down = () => {}; Remi.app.open('keep'); }, name); await wait(400); await page.getByRole('button', { name: 'My game as a page' }).click(); await page.waitForFunction(() => Remi.lastZip, null, { timeout: 60000 }); const dir = path.join(SHOTS, 'packed', name.replace(' ', '')), zip = path.join(SHOTS, 'packed.zip'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(zip, Buffer.from(await page.evaluate(() => { let s = ''; for (let i = 0; i < Remi.lastZip.length; i += 32768) s += String.fromCharCode.apply(null, Remi.lastZip.subarray(i, i + 32768)); return btoa(s); }), 'base64')); check(spawnSync('python3', ['-I', '-m', 'zipfile', '-e', zip, dir]).status === 0, 'packed as ' + name); return url + 'packed/' + name.replace(' ', '') + '/index.html'; };
+  const owl = await pack('Night Owl'), bell = await pack('Moss Bell'), out = await page.context().newPage(); out.on('pageerror', (e) => errors.push(String(e))); out.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.location().url)) errors.push(m.text() + ' ' + m.location().url); }); await page.goto('about:blank');
+  const play = async (at) => { await out.goto(at); await out.waitForFunction(() => document.getElementById('wait').hidden, null, { timeout: 120000 }); await wait(800); }, best = () => out.evaluate(() => Math.max(0, ...words.map((l) => JSON.parse(l).best || 0)));
+  await play(owl); check(await best() === 0, 'a packed run nobody has played has no best'); await out.evaluate(() => Remi.game.send({ do: 'play' })); await out.waitForFunction(() => words.some((l) => JSON.parse(l).mode === 'lost'), null, { timeout: 180000 }).catch(() => check(false, 'the run is lost at some time')); await wait(600); const far = await best(); await out.evaluate(() => Remi.game.send({ do: 'again' })); await wait(300); await out.evaluate(() => Remi.game.send({ do: 'pause' })); await wait(300); for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowLeft']) { await out.keyboard.press(k, { delay: 150 }); await wait(150); }
+  const files = () => out.evaluate(() => new Promise((go) => { indexedDB.databases().then((l) => { const all = {}; let n = l.length; if (!n) go(all); l.forEach((d) => { const q = indexedDB.open(d.name); q.onsuccess = () => { const s = [...q.result.objectStoreNames]; if (!s.length) { q.result.close(); if (!--n) go(all); return; } const c = q.result.transaction(s[0]).objectStore(s[0]).openCursor(); c.onsuccess = () => { const r = c.result; if (r) { if (r.value.contents) all[r.key] = new TextDecoder().decode(r.value.contents).slice(0, 400); r.continue(); } else { q.result.close(); if (!--n) go(all); } }; }; }); }); }));
+  const his = (all) => Object.keys(all).find((f) => /night_owl\.cfg$/.test(f)); let lies = await files(); for (let i = 0; i < 20 && !his(lies); i++) { await wait(1000); lies = await files(); } const set = his(lies);      // the browser writes it down only when no move is being painted
+  check(!!set && /"MUSIC": *\d/.test(lies[set]), 'what one sets in it is kept: ' + Object.keys(lies).filter((f) => /cfg$/.test(f)));
+  await out.reload(); await out.waitForFunction(() => document.getElementById('wait').hidden, null, { timeout: 120000 }); await wait(900); check(far > 0 && await best() === far, `loaded again, his best stands there: ${await best()} of ${far}`); await out.screenshot({ path: path.join(SHOTS, 'named-packed.png') });
+  await play(bell); check(await best() === 0, 'and another packed game at the same address has its own');
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
+/** Thumbs of many sizes, and what stands beside the picture when a phone lies on its side. */
+async function thumbs(browser, url) {
+  console.log('\n--- thumbs'); const errors = [], page = await open(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url); page.setDefaultTimeout(12000); await ready(page); await wait(500);
+  await page.evaluate(() => { document.querySelectorAll('html, body').forEach((e) => { e.requestFullscreen = undefined; }); }); await page.locator('#play').tap(); await wait(900);
+  for (const [width, height] of [[360, 740], [360, 640], [375, 667], [390, 844], [412, 915], [740, 360], [667, 375], [844, 390]]) {
+    await page.setViewportSize({ width, height }); await wait(500); await page.screenshot({ path: path.join(SHOTS, `thumbs-${width}x${height}.png`) });
+    const s = await page.evaluate(() => { const c = [...document.querySelectorAll('.thumb')].filter((t) => t.offsetWidth).map((t) => { const r = t.getBoundingClientRect(); return { a: t.dataset.act, x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2, in: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; }), near = []; c.forEach((p, i) => c.slice(i + 1).forEach((q) => { if (Math.hypot(p.x - q.x, p.y - q.y) < p.r + q.r - 0.5) near.push(p.a + ' ' + q.a); }));
+      const f = document.getElementById('frame').getBoundingClientRect(), coins = { left: f.right - 0.15 * f.width, right: f.right, top: f.top + 0.017 * f.width, bottom: f.top + 0.05 * f.width }, on = ['anew', 'leave'].filter((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.width && r.left < coins.right && r.right > coins.left && r.top < coins.bottom && r.bottom > coins.top; }); return { near, out: c.filter((p) => !p.in).map((p) => p.a), on }; });
+    check(!s.near.length && !s.out.length, `${width} x ${height}: every thumb button lies alone and whole ${JSON.stringify([s.near, s.out])}`); check(!s.on.includes('anew'), 'and "from the start" does not lie on the coins ' + s.on);
+  }
+  for (const [width, height] of [[1440, 900], [1280, 800], [1366, 768], [1920, 1080], [1700, 1000]]) {      // a desk
+    await page.setViewportSize({ width, height }); await wait(500); await page.screenshot({ path: path.join(SHOTS, `coins-${width}x${height}.png`) });
+    const on = await page.evaluate(() => { const f = document.getElementById('frame').getBoundingClientRect(), r = document.getElementById('anew').getBoundingClientRect(), c = document.getElementById('leave').getBoundingClientRect(); return { coins: r.right > f.right - 0.15 * f.width && r.left < f.right && r.bottom > f.top + 0.017 * f.width && r.top < f.top + 0.05 * f.width, cross: !(r.right <= c.left || r.top >= c.bottom) }; }); check(!on.coins && !on.cross, `${width} x ${height}: "from the start" lies on nothing ${JSON.stringify(on)}`);
+  }
+  await page.setViewportSize({ width: 844, height: 390 }); await wait(400); await page.locator('#leave').tap(); await wait(500);
+  for (const [width, height] of [[844, 390], [740, 360]]) for (const t of ['make the foes slower', 'make it an endless run']) {
+    await page.setViewportSize({ width, height }); await wait(300); await page.evaluate((w) => Remi.app.wish(w), t); await wait(900); await page.screenshot({ path: path.join(SHOTS, `aside-${width}-${t.replace(/ /g, '-')}.png`) });
+    const s = await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), b = r('#bubble'), h = r('.pageHeader'), f = r('#frame'), w = document.getElementById('says'); return { between: b.top >= h.bottom - 1 && b.bottom <= f.top - 2, words: [w.clientWidth, w.clientHeight, w.scrollHeight], side: document.documentElement.scrollWidth <= innerWidth }; });
+    check(s.between && s.side && s.words[0] >= 240 && s.words[2] <= s.words[1] + 2, `on its side, "${t}": his words can be read, between the header and the game ${JSON.stringify(s)}`);
+  }
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
 (async () => {
@@ -401,7 +476,10 @@ async function keyboard(browser, url, width, height, left) {
     if (!ONLY || /^kinds(-desk)?$/.test(ONLY)) await kinds(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^kinds(-phone)?$/.test(ONLY)) await kinds(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
-    if (!ONLY || ONLY === 'keyboard') { await keyboard(browser, url, 412, 874, 422); await keyboard(browser, url, 360, 640, 330); }
+    if (!ONLY || ONLY === 'keyboard') { await keyboard(browser, url, 412, 874, 422); await keyboard(browser, url, 360, 640, 330); for (const left of [480, 500, 540, 580]) await keyboard(browser, url, 412, 800, left); }
+    if (!ONLY || ONLY === 'tabs') await tabs(browser, url);
+    if (!ONLY || ONLY === 'named') await named(browser, url);
+    if (!ONLY || ONLY === 'thumbs') await thumbs(browser, url);
   } catch (e) { check(false, String(e.stack || e).slice(0, 900)); }
   await browser.close(); server.close(); console.log(red ? `RED: ${red}` : 'GREEN'); process.exit(red ? 1 : 0);
 })();

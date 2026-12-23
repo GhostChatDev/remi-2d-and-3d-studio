@@ -1,6 +1,8 @@
 /* The shelf with the games of this browser. All that is kept here goes in and out through it.
      var shelf = Remi.shelf(box)                 box: localStorage, or something like it. Reads all, and makes it whole
-     shelf.put(id, game, wishes, past, next)     keeps one: 'ok', 'full' (no room left) or 'shut' (this page may not keep anything)
+     shelf.put(id, game, wishes, past, next)     keeps one: 'ok', 'full' (no room left), 'shut' (this page may not keep anything) or 'newer' (another tab has
+                                                 changed it since this page read it: nothing is written). With true at the end the same game again is not written
+     shelf.look(), newer(id), know(id)           reads what other tabs wrote; is there a newer one than this page knows? This page shows it now
      shelf.list(), last()                        all games, the latest first; the one that was open
      shelf.at(id), name(id), strange(id)         {at, game, wishes}; its name; is it of a newer Remi? Such a one is kept as it is, but not opened
      shelf.steps(id)                             {past, next}: what Undo and Redo need, twenty steps far
@@ -33,7 +35,7 @@
   }
 
   function shelf(box) {
-    var me = { can: true }, games = {}, gone = {};
+    var me = { can: true }, games = {}, gone = {}, known = {};      // known: of each game the time at which this page last read or wrote it
     var by = function (of) { return function (a, b) { return of[b].at - of[a].at; }; };
 
     me.get = function (k) { var v; try { v = box.getItem('remi.' + k); } catch (e) { me.can = false; return null; } try { return JSON.parse(v); } catch (e) { return null; } };
@@ -65,8 +67,15 @@
     me.name = function (id) { return games[id] ? C.word(String(games[id].game.name)) : ''; };
     me.last = function () { var id = me.get('now'); return typeof id === 'string' && me.at(id) ? id : ''; };
 
-    me.put = function (id, game, wishes, past, next) {
-      join(); games[id] = { at: Date.now(), game: game, wishes: wishes }; delete gone[id];
+    me.look = join;
+    me.know = function (id) { if (games[id]) known[id] = games[id].at; };
+    me.newer = function (id) { return !!games[id] && games[id].at > (known[id] || 0); };
+
+    me.put = function (id, game, wishes, past, next, still) {
+      join(); var old = games[id], at = old ? old.at : 0;
+      if (old && still && !newer(old) && text([old.game, old.wishes]) === text([game, wishes])) { me.know(id); me.set('now', id); return 'ok'; }
+      if (old && me.newer(id)) return 'newer';
+      games[id] = { at: Math.max(Date.now(), at + 1), game: game, wishes: wishes }; delete gone[id]; me.know(id);
       me.list().slice(GAMES).forEach(function (k) { delete games[k]; });
       var did = write();
       if (did === 'ok') { me.set('now', id); if (me.set('steps', steps(id, past, next)) === 'full') forget('steps'); }
@@ -97,7 +106,7 @@
     };
     me.back = function () {
       join(); var k = dead()[0]; if (!k) return '';
-      games[k] = tidy(gone[k].was); delete gone[k]; write(); return k;
+      games[k] = tidy(gone[k].was); delete gone[k]; me.know(k); write(); return k;
     };
 
     me.copied = function (name) {
@@ -106,7 +115,7 @@
       return out;
     };
 
-    join();
+    join(); Object.keys(games).forEach(me.know);
     return me;
   }
 

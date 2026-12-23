@@ -111,3 +111,21 @@ test('ninety-nine games are the most, and the oldest makes room', () => {
   try { for (let i = 0; i < 103; i++) a.put('g' + i, first, [], [], []); } finally { Date.now = clock; }
   const b = Shelf(box).list(); assert.strictEqual(b.length, 99); assert.strictEqual(b[0], 'g102'); assert.ok(!b.includes('g3') && b.includes('g4'));
 });
+
+test('the same game in two tabs: the older one never lays its copy over newer work', () => {
+  const box = store(), named = (n) => C.change(first, { name: n }), a = Shelf(box); a.put('g1', named('Old'), [], [], []);
+  const b = Shelf(box); b.know('g1'); assert.strictEqual(a.put('g1', named('Newer'), ['a boss'], [first], []), 'ok');      // b shows the old one still
+  assert.strictEqual(b.put('g1', named('Old'), [], [], []), 'newer'); assert.strictEqual(b.put('g1', named('Other'), [], [], []), 'newer', 'and not at the second try either');
+  assert.strictEqual(Shelf(box).name('g1'), 'Newer'); assert.deepStrictEqual(Shelf(box).at('g1').wishes, ['a boss']); assert.strictEqual(Shelf(box).steps('g1').past.length, 1);
+  const c = Shelf(box); a.put('g1', named('Newest'), [], [], []); assert.strictEqual(c.name('g1'), 'Newer'); c.look(); assert.ok(c.newer('g1')); assert.strictEqual(c.name('g1'), 'Newest'); assert.strictEqual(c.put('g1', named('Newer'), [], [], []), 'newer', 'to look into the store is not to have it open');
+  c.know('g1'); assert.ok(!c.newer('g1')); assert.strictEqual(c.put('g1', named('From There'), [], [], []), 'ok'); a.look(); assert.ok(a.newer('g1'));
+  assert.strictEqual(c.put('g1', named('Twice'), [], [], []), 'ok', 'its own writing is known'); assert.ok(!c.newer('g1'));
+});
+
+test('two tabs that show the same do not write to and fro, and one that wrote in the same moment is still the newer one', () => {
+  const box = store(), a = Shelf(box); a.put('g1', first, [], [], []); const b = Shelf(box); b.know('g1'); const at = JSON.parse(box.all.get('remi.games')).g1.at;
+  assert.strictEqual(b.put('g1', first, [], [], [], true), 'ok'); assert.strictEqual(JSON.parse(box.all.get('remi.games')).g1.at, at, 'nothing new: nothing is written');
+  const clock = Date.now; Date.now = () => at; try { b.put('g1', C.change(first, { name: 'Same Moment' }), [], [], []); } finally { Date.now = clock; }
+  a.look(); assert.ok(a.newer('g1')); assert.strictEqual(a.name('g1'), 'Same Moment'); assert.strictEqual(a.put('g1', first, [], [], []), 'newer');
+  assert.strictEqual(a.put('g1', C.change(first, { name: 'Same Moment' }), [], [], [], true), 'ok', 'the same words are no quarrel');
+});

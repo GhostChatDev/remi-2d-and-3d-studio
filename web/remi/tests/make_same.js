@@ -37,6 +37,9 @@ function main() {
     const room = drawn(), feel = { ...all.first.feel, jump: rnd(101), air: rnd(101), speed: rnd(101) }, s = W.find(room, C.numbers(feel), all.body);
     if (s.way && s.way.length > 1) ways.push({ room, feel, way: s.way });
   }
+  // A gap of two walls that he just reaches: here it counts that the page rounds like the game (found among 300 rooms).
+  const tight = JSON.parse(fs.readFileSync(path.join(__dirname, 'godot/tight.json'), 'utf8'));
+  for (const g of tight) ways.push({ room: g.room, feel: g.feel, way: W.find(g.room, C.numbers(g.feel), all.body).way });
   // The beginnings; rooms with foes right on the way (there he fell when he only wanted to show it); a light that one only touches in a jump.
   const hung = R.put(R.empty(), 34, 17, 'G').room, ledge = [[8, 10, 20], [13, 15, 18], [17, 19, 15]].reduce((r, s) => { for (let x = s[0]; x <= s[1]; x++) r = R.put(r, x, s[2], '#').room; return r; }, R.empty());
   let edge = ledge; for (let x = 11; x <= 16; x++) edge = R.put(edge, x, 21, '^').room; edge = R.put(R.put(edge, 14, 17, 'f').room, 18, 14, 'G').room;

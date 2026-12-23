@@ -22,6 +22,8 @@ func run() -> void:
 	await _light_and_way()
 	await _presses()
 	await _thumbs()
+	await _paused()
+	await _kept()
 	await _kinds()
 
 
@@ -254,6 +256,47 @@ func _thumbs() -> void:
 	await _tell({"do": "touch", "on": false}, 120)
 	signs = game.room.get_children().filter(func(n: Node) -> bool: return n is ActHint)
 	check("Z" in GameData.WORDS.begin and not signs.is_empty() and signs.all(func(n: Node) -> bool: return n.modulate.a == 1.0) and _heard("want").back().acts == [], "keys again: the signs are back, no button is lit")
+
+
+## Somebody pauses and then wishes something: what is new must not stand there gray. And the pause menu and the sliders of the page speak of the same loudness.
+func _paused() -> void:
+	await _tell({"do": "choose", "choices": {}})
+	await _tell({"do": "title"})
+	await _tell({"do": "play"}, 10)
+	await _tell({"do": "pause"}, 10)
+	check(game.mode == GameMain.Mode.PAUSE and game.get_tree().paused, "it pauses")
+	await _put("hero", "look", "tin")
+	check(not game.get_tree().paused and game.mode != GameMain.Mode.PAUSE, "another hero out of the pause menu: nothing stands still any more")
+	await _tell({"do": "play"}, 10)
+	await _tell({"do": "pause"}, 10)
+	await _put("room", "", (limits.all.starts.climb.game as Dictionary).room)
+	check(not game.get_tree().paused, "nor after another room")
+	await _tell({"do": "play"}, 10)
+	await _tell({"do": "pause"}, 10)
+	game.said.clear()
+	game.menu_at = game.menu.find("MUSIC")
+	await _tap("act_left")
+	check(_heard("loud").size() == 1 and _heard("loud")[0].music == int(game.settings.MUSIC) and int(game.mine.sound.music) == int(game.settings.MUSIC), "music turned down in the pause menu: the page hears it %s" % [_heard("loud")])
+	var low := int(game.settings.MUSIC)
+	await _put("sound", "loud", 3)
+	check(int(game.settings.SOUND) == 3 and int(game.settings.MUSIC) == low, "and the next choice of the page does not turn it up again")
+	await _put("sound", "music", 0)
+	await _tell({"do": "pause"}, 10)
+
+
+func _tap(act: String) -> void:
+	Input.action_press(act)
+	await steps(2)
+	Input.action_release(act)
+	await steps(2)
+
+
+## What the game keeps lies in a folder that is always the same, or a game with another name keeps nothing at all. Packed games have a file each.
+func _kept() -> void:
+	var at := OS.get_user_data_dir()
+	await _put("name", "", "Quite Another Name")
+	check(OS.get_user_data_dir() == at and DirAccess.dir_exists_absolute(OS.get_user_data_dir()), "another name keeps its things in the same folder: %s" % OS.get_user_data_dir())
+	check(RemiBridge.kept_as("Moss Bell") != RemiBridge.kept_as("Far Lamps") and RemiBridge.kept_as("Zoe's \"Old\" Hall!") == "user://game_zoe_s__old__hall_.cfg", "packed games have a file each, with a name that any disk takes")
 
 
 func steps(n: int) -> void:

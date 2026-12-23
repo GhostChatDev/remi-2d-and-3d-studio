@@ -128,11 +128,19 @@
       return is(whole[k]) ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);
     });
   }
+  /** A game between two fences ```, as chats show it, with words around it. Only places are looked for: a long text made for it would keep a pattern busy for minutes. */
+  function fenced(text) {
+    var a = text.indexOf('```'), from = text.indexOf('{', a), end = text.indexOf('```', from), to = text.lastIndexOf('}', end);
+    if (a < 0 || from < 0 || end < 0 || to < from || !/^\w{0,9}\s*$/.test(text.slice(a + 3, Math.min(from, a + 200)))) return undefined;
+    try { return JSON.parse(text.slice(from, to + 1)); } catch (e) { return undefined; }
+  }
   /** The text of a file or of the clipboard. Throws in Remi's words when it is none of his. The names of the parts he had to mend go into `torn`. */
   function read(text, torn) {
     var v;
     if (String(text).length > 200000) throw new Error('That text is far too long for one of my games.');
-    try { v = JSON.parse(String(text).replace(/^\uFEFF/, '').replace(/^[\s\S]*?```(?:json)?\s*(\{[\s\S]*?\})\s*```[\s\S]*$/, '$1')); } catch (e) { throw new Error("I can't read that text. It has to be a file that Keep has saved."); }
+    text = String(text).replace(/^\uFEFF/, '');
+    try { v = JSON.parse(text); } catch (e) { v = fenced(text); }
+    if (v === undefined) throw new Error("I can't read that text. It has to be a file that Keep has saved.");
     if (!is(v) || !has(v, 'remi')) throw new Error("That is a text, but none of my games.");
     if (newer(v)) throw new Error('A newer Remi Studio made that game. This one is too old for it.');
     var game = clean(v);
@@ -147,8 +155,9 @@
     if (is(parts)) ['name', 'room', 'way'].forEach(function (k) { if (has(parts, k)) out[k] = parts[k]; });
     if (is(parts)) ['hero', 'world', 'feel', 'sound', 'road'].forEach(function (k) { if (is(parts[k]) && out[k]) Object.keys(out[k]).forEach(function (n) { if (has(parts[k], n)) out[k][n] = parts[k][n]; }); });
     ['moves', 'noises'].forEach(function (k) { if (is(parts) && is(parts[k])) Object.keys(parts[k]).forEach(function (n) { if (parts[k][n] === null) delete out[k][n]; else out[k][n] = parts[k][n]; }); });      // null: the tested one again
-    if (is(parts) && !has(parts, 'way') && (has(parts, 'room') || has(parts, 'feel'))) out.way = [];
-    return clean(out);
+    out = clean(out);
+    if (!(is(parts) && has(parts, 'way')) && ['room', 'feel', 'kind'].some(function (k) { return JSON.stringify(out[k]) !== JSON.stringify(now[k]); })) out.way = [];      // only then the way has to be looked for anew
+    return out;
   }
 
   function numbers(feel) {

@@ -134,3 +134,30 @@ test('copy, delete and bring back a game by saying so', () => {
   for (const act of Object.keys(acts)) for (const t of acts[act]) { const a = wish(t, now); assert.strictEqual(a.act, act, t + ' -> ' + a.says); assert.deepStrictEqual([a.order, a.says], [undefined, ''], t); same(t); }
   for (const t of ['copy the text', 'delete the floor', 'bring back the frog', 'delete the foes', 'back', 'save the game', 'make a game like mario']) assert.ok(!['copy', 'drop', 'back'].includes(wish(t, now).act), t);
 });
+
+test('what the workshop can do is done, and not sent to the builders', () => {
+  for (const t of ['start a new game', 'make a new game', 'i want a new game', 'a new game', 'new game please', 'neues Spiel', 'nieuw spel', 'nuevo juego', 'nouveau jeu', 'begin a new game']) { const a = wish(t, now); assert.deepStrictEqual([a.act, a.order], ['new', undefined], t + ' -> ' + a.says); same(t); }
+  for (const t of ['ongedaan maken', 'rückgängig', 'rueckgaengig machen', 'undo that']) assert.strictEqual(wish(t, now).act, 'undo', t);
+  for (const t of ['change the name', 'rename the game', 'another name', 'change the title']) { const a = wish(t, now); assert.deepStrictEqual([a.act, a.tool, a.order], ['open', 'name', undefined], t + ' -> ' + a.says); same(t); }
+  for (const t of ['load the climb', 'open the climb', 'start the climb']) assert.deepStrictEqual([wish(t, now).act, wish(t, now).start], ['begin', 'climb'], t);
+  const quiet = after('no sound'); assert.strictEqual(quiet.sound.loud, 0); for (const t of ['turn the sound back on', 'unmute', 'sound on', 'turn the sounds on']) assert.strictEqual(after(t, quiet).sound.loud, now.sound.loud, t);
+  const still = after('no music'); for (const t of ['turn the music on', 'bring the music back', 'music on', 'unmute the music']) assert.strictEqual(after(t, still).sound.tune, now.sound.tune, t); assert.match(wish('sound on', now).says, /already/);
+});
+
+test('a name stays as it was written, a complaint is no name, and a name ends where the next wish begins', () => {
+  for (const [t, name] of [['noem het spel Nacht Kikker', 'Nacht Kikker'], ['nenne es Nacht Frosch', 'Nacht Frosch'], ['appelle le jeu Nuit Bleue', 'Nuit Bleue'], ['llamalo Rana Azul', 'Rana Azul'], ['call it Salt and Pepper', 'Salt and Pepper'], ['call it Jump and Run', 'Jump and Run'], ['call it Run and Jump Higher', 'Run and Jump Higher'], ['call it Rock, Paper', 'Rock, Paper']]) assert.strictEqual(after(t).name, C.word(C.plain(name)), t + ' -> ' + wish(t, now).says);
+  for (const t of ['the title is boring', 'the name is bad', 'the title is ugly', 'the name should be better', 'the name is too long', 'change the name to something better']) { const a = wish(t, now); same(t); assert.deepStrictEqual([a.act, a.tool, a.order], ['open', 'name', undefined], t + ' -> ' + a.says); }
+  for (const [t, name, ok] of [['call it Night Frog and make it night', 'Night Frog', (g) => g.world.time === 'night'], ['call it Moss Bell, then make it night', 'Moss Bell', (g) => g.world.time === 'night'], ['name it Zoe and jump higher', 'Zoe', (g) => g.feel.jump > 50], ['call it Night Frog but no foes', 'Night Frog', (g) => !count(g, 'f')], ['maak het nacht en noem het Kikkerland', 'Kikkerland', (g) => g.world.time === 'night']]) { const g = after(t); assert.strictEqual(g.name, name, t); assert.ok(ok(g), t + ' -> ' + wish(t, now).says); }
+});
+
+test('one sound by itself is not all of them, and other words about music start no new tune', () => {
+  for (const t of ['remove the jump sound', 'turn off the coin sound', 'no jump sound', 'no coin sound', 'make the jump quieter', 'the jump is too loud']) { const a = wish(t, now); same(t); assert.match(a.says, /by itself/, t + ' -> ' + a.says); assert.ok(a.offers.some((o) => o.act === 'noise'), t); }
+  assert.ok(after('sube la música').sound.music > now.sound.music); assert.ok(after('baja la música').sound.music < now.sound.music); for (const t of ['coupe la musique', 'apaga la música', 'cut the music']) assert.strictEqual(after(t).sound.tune, 'none', t);
+  for (const t of ['sube la música', 'baja la música']) assert.strictEqual(after(t).sound.tune, now.sound.tune, t); for (const t of ['another tune', 'change the music', 'music', 'play other music', 'the music is boring']) assert.notStrictEqual(after(t).sound.tune, now.sound.tune, t);
+});
+
+test('nothing new is praised as new, and what is asked for beside a mood is not swallowed', () => {
+  assert.match(wish('make it misty', now).says, /^It is Mist already/); assert.match(wish('make the background blue', now).says, /already/); assert.match(wish('make it morning', now).says, /already/); for (const t of ['make it rain', 'it should rain']) { same(t); assert.match(wish(t, now).says, /No weather/, t); }
+  for (const t of ['I want a dragon that breathes fire', 'add a dragon that breathes fire', 'add a fire sword', 'give him a fire sword', 'I want a car in the rain', 'I want a magic wand', 'add a magic door', 'I want a hot air balloon', 'a dog that glows in the dark', 'a fire monster', 'a snow monster', 'more fire monsters']) { const a = wish(t, now); same(t); assert.ok(a.order, t + ' -> ' + a.says); }
+  assert.strictEqual(after('a magic world').world.mood, 'lilac'); assert.strictEqual(after('make the forest dark').world.time, 'night'); assert.strictEqual(after('rainy night').world.time, 'night'); assert.match(wish('rainy night', now).says, /[Rr]ain/); assert.strictEqual(after('i want a dark forest').world.mood, 'meadow'); assert.strictEqual(after('add some magic').world.mood, 'lilac');
+});

@@ -51,12 +51,17 @@
     });
   }
 
-  /** Asks the game for something and waits for the word that answers. */
+  /** Asks the game for something and waits for the word that answers. It may paint own moves first, which takes minutes on a slow phone: each painted one is a sign of life,
+      and a page that nobody looks at stands still. how: left(n) is told how many are still to come; wait: ms without a sign until he gives up. */
   var waits = {}, engine = null;
-  function ask(what, word) {
+  function ask(what, word, how) {
+    how = how || {};
     return new Promise(function (fine, bad) {
-      var late = setTimeout(function () { delete waits[word]; bad(new Error('no answer: ' + word)); }, 120000);
-      waits[word] = function (w) { clearTimeout(late); delete waits[word]; fine(w); }; Remi.game.send(what);
+      var late = 0, over = function () { clearTimeout(late); delete waits[word]; if (waits.painted === paints) delete waits.painted; document.removeEventListener('visibilitychange', wait); };
+      var wait = function () { clearTimeout(late); late = document.hidden ? 0 : setTimeout(function () { over(); bad(Object.assign(new Error('The game did not answer. Your game is safe. Press once more.'), { plain: true })); }, how.wait || 120000); };
+      var paints = function (w) { wait(); if (w.left > 0 && how.left) how.left(w.left); };
+      waits.painted = paints; waits[word] = function (w) { over(); fine(w); };
+      document.addEventListener('visibilitychange', wait); wait(); Remi.game.send(what);
     });
   }
 
@@ -161,7 +166,7 @@
     var icon = Remi.icon || function () { return ''; };
     var B = [['left', 'Left', 'left:max(18px,env(safe-area-inset-left));bottom:calc(var(--low) + 34px);width:76px;height:76px', icon('left')], ['right', 'Right', 'left:calc(max(18px,env(safe-area-inset-left)) + 92px);bottom:calc(var(--low) + 34px);width:76px;height:76px', icon('right')],
       ['up', 'Up', 'left:calc(max(18px,env(safe-area-inset-left)) + 60px);bottom:calc(var(--low) + 116px);width:50px;height:50px', icon('high')], ['down', 'Down', 'left:calc(max(18px,env(safe-area-inset-left)) + 60px);bottom:calc(var(--low) - 22px);width:50px;height:50px', icon('down')],
-      ['jump', 'Jump', 'right:max(18px,env(safe-area-inset-right));bottom:calc(var(--low) + 20px);width:88px;height:88px', 'Jump'], ['attack', 'Hit', 'right:calc(max(18px,env(safe-area-inset-right)) + 98px);bottom:calc(var(--low) + 6px);width:72px;height:72px', 'Hit'], ['dash', 'Dash', 'right:calc(max(18px,env(safe-area-inset-right)) + 22px);bottom:calc(var(--low) + 118px);width:66px;height:66px', 'Dash']];
+      ['jump', 'Jump', 'right:max(18px,env(safe-area-inset-right));bottom:calc(var(--low) + 20px);width:88px;height:88px', 'Jump'], ['attack', 'Hit', 'right:calc(max(18px,env(safe-area-inset-right)) + clamp(82px,100vw - 278px,98px));bottom:calc(var(--low) + clamp(-14px,100vw - 374px,6px));width:72px;height:72px', 'Hit'], ['dash', 'Dash', 'right:calc(max(18px,env(safe-area-inset-right)) + 22px);bottom:calc(var(--low) + 118px);width:66px;height:66px', 'Dash']];
     into.style.setProperty('--low', 'max(26px, env(safe-area-inset-bottom))');
     addEventListener('pointerdown', function (e) { hand(e.pointerType === 'touch'); }, true);
     if (matchMedia('(pointer: coarse)').matches) hand(true);

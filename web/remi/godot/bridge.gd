@@ -58,9 +58,9 @@ func _ready() -> void:
 		studio = bool(_page.studio)
 		_ear = JavaScriptBridge.create_callback(func(words: Array) -> void: hear(str(words[0]) if not words.is_empty() else ""))
 		_page.tell = _ear
-	settings_file = "user://remi.cfg"
 	_words = GameData.WORDS
 	mine = limits.clean(first)
+	settings_file = "user://remi.cfg" if studio else kept_as(mine.name)
 	if mine.has("kind"):
 		_lay(mine.kind)
 	_moves.limits = limits
@@ -75,6 +75,22 @@ func _ready() -> void:
 		settings.merge({"SOUND": mine.sound.loud, "MUSIC": mine.sound.music, "LESS MOTION": 0}, true)
 		_apply()
 	_say({"e": "ready", "choices": mine})
+
+
+## Packed games of one address share one folder (tools/build.js), so each keeps its settings and its best run under its own name.
+static func kept_as(name_: String) -> String:
+	var plain := ""
+	for c in name_.to_lower():
+		plain += c if c in "abcdefghijklmnopqrstuvwxyz0123456789" else "_"
+	return "user://game_%s.cfg" % plain
+
+
+## What somebody sets in the pause menu, the page has to know: its sliders show the same.
+func _menu(chosen: bool) -> void:
+	super(chosen)
+	if studio and (int(settings.SOUND) != int(mine.sound.loud) or int(settings.MUSIC) != int(mine.sound.music)):
+		mine.sound.merge({"loud": int(settings.SOUND), "music": int(settings.MUSIC)}, true)
+		_say({"e": "loud", "loud": mine.sound.loud, "music": mine.sound.music})
 
 
 func _say(what: Dictionary) -> void:
@@ -388,6 +404,7 @@ func _again() -> void:
 	var at := room.hero.position
 	var faces := room.hero.facing
 	var was := mode
+	get_tree().paused = false                        # out of the pause menu too: a paused room is never drawn
 	build()
 	if was == Mode.PLAY:
 		_go_on()

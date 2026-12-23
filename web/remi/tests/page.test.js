@@ -171,3 +171,20 @@ test('the page fetches nothing from outside, and every part it names is there', 
   }
   const icons = read('icons.js'); for (const f of ['index.html', 'tools.js', 'app.js', 'loader.js', 'builder.js']) for (const m of read(f).matchAll(/data-icon="(\w+)"|\bicon\('(\w+)'\)/g)) assert.match(icons, new RegExp("\\b" + (m[1] || m[2]) + ": '"), m[0]);
 });
+
+test('a feel that is the same again does not lose the way to the light', () => {
+  const g = { ...C.first() }; g.way = W.find(g.room, C.numbers(g.feel), all.body).way; assert.ok(g.way.length > 1); const whole = C.clean(g);
+  assert.deepStrictEqual(C.change(whole, { feel: whole.feel }), whole); assert.deepStrictEqual(C.change(whole, { feel: { jump: 50 } }), whole); assert.deepStrictEqual(C.change(whole, { room: whole.room.slice() }), whole); assert.deepStrictEqual(C.change(whole, { feel: { shake: 50, jump: 50.2 } }).way, whole.way);
+  assert.deepStrictEqual(C.change(whole, { feel: { jump: 60 } }).way, []); assert.deepStrictEqual(C.change(whole, { room: R.empty() }).way, []); assert.deepStrictEqual(C.change(whole, { feel: { jump: 60 }, way: whole.way }).way, whole.way);
+});
+test('a build empties only a folder of an earlier build', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'remi-out-')), at = (n) => path.join(base, n), tool = path.join(__dirname, '../tools/build.js');
+  const build = (out, work) => { const r = spawnSync(process.execPath, [tool, '--page', '--out', at(out), '--work', at(work)], { encoding: 'utf8' }); return [r.status, r.stderr]; };
+  try {
+    for (const d of ['mine', 'work', 'empty']) fs.mkdirSync(at(d));
+    fs.writeFileSync(at('mine/letters.txt'), 'dear'); fs.writeFileSync(at('work/first.json'), '{}');
+    const [code, said] = build('mine', 'work'); assert.ok(code === 1 && /not empty and no earlier build/.test(said), said); assert.strictEqual(fs.readFileSync(at('mine/letters.txt'), 'utf8'), 'dear');
+    assert.match(build('new', 'mine')[1], /mine is not empty and no earlier build/); assert.strictEqual(fs.readFileSync(at('mine/letters.txt'), 'utf8'), 'dear');
+    for (let i = 0; i < 2; i++) assert.doesNotMatch(build('empty', 'work')[1], /no earlier build/);      // the second time it finds what the first one, which broke off, has left
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
