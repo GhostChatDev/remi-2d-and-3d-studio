@@ -2,7 +2,7 @@ extends SceneTree
 ## Paints a place and bakes it for StgRoom.open. Needs no screen. From the project folder:
 ##   godot --headless -s kit/stage/tools/stage.gd -- place=res://game/hall.gd out=res://art/hall
 ##   godot --headless -s kit/stage/tools/stage.gd -- place=res://game/hall.gd look=hall.png x=760 swing=0.5 power=1 big=3        only a picture
-## look: a few seconds, painted layers in their light, seen from x. film.gd beside this file shows all of it, moving, with a screen.
+## look: a few seconds, painted layers in their light, seen from x (and y). film.gd beside this file shows all of it, moving, with a screen.
 ## Then once: godot --headless --import
 
 
@@ -33,7 +33,7 @@ func _run() -> void:
 		room._build(made.json, func(name_: String) -> Texture2D: return ImageTexture.create_from_image(made.images[name_]))
 		room.light.swing = float(o.get("swing", "0"))
 		room.light.power = float(o.get("power", "1"))
-		room.at_camera(Rect2(Vector2(float(o.get("x", "0")), 0), room.view.size))
+		room.at_camera(Rect2(Vector2(float(o.get("x", "0")), float(o.get("y", "0"))), room.view.size))
 		var im := StgView.picture(room)
 		var big := int(o.get("big", "1"))
 		im.resize(im.get_width() * big, im.get_height() * big, Image.INTERPOLATE_NEAREST)

@@ -16,7 +16,7 @@ static func picture(room: StgRoom, part: Rect2i = Rect2i()) -> Image:
 			if im.is_compressed():
 				im.decompress()
 			im.convert(Image.FORMAT_RGB8)
-			painted.push_front({"layer": l, "art": im.get_data(), "size": im.get_size(), "from": room.light.on_layer(l.depth)})
+			painted.push_front({"layer": l, "art": im.get_data(), "size": im.get_size(), "from": room.light.at(l)})
 	for y in part.size.y:
 		for x in part.size.x:
 			var here := Vector2(part.position + Vector2i(x, y)) + Vector2(0.5, 0.5)

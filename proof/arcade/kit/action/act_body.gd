@@ -18,6 +18,7 @@ var rest: Vector2 = Vector2.ZERO # part of a pixel not walked yet
 var size: Vector2i = Vector2i(12, 24): set = _set_size
 var facing: int = 1              # 1 right, -1 left
 var on_floor: bool = false
+var on_slope: int = 0            # the ground under its feet: 1 goes up to the right, -1 to the left, 0 it is flat or in the air
 var wall: int = 0                # side of the wall that stopped the last move: -1, 0, 1
 var head_hit: bool = false
 var drop: int = 0                # steps in which one-way platforms do not hold
@@ -97,6 +98,7 @@ func move(v: Vector2) -> void:
 	_move_x(whole.x)
 	_move_y(whole.y)
 	on_floor = vel.y >= 0.0 and _floor_below()
+	on_slope = ActWorld.lean(int(position.x), int(position.y)) if on_floor else 0
 	velocity = vel * 60.0
 	if not on_floor:
 		if not _aloft:
@@ -130,6 +132,9 @@ func _move_x(n: int) -> void:
 	if n == 0:
 		return
 	var b := box()
+	if ActWorld.has_slope(Rect2i(b.position.x + mini(n, 0), b.position.y, b.size.x + absi(n), b.size.y + absi(n) + 1)):
+		_walk_slopes(n)
+		return
 	if not ActWorld.solid(Rect2i(b.position.x + mini(n, 0), b.position.y, b.size.x + absi(n), b.size.y)):
 		position.x += n
 		return
@@ -145,6 +150,30 @@ func _move_x(n: int) -> void:
 			b.position.y -= lift
 			position.y -= lift
 		position.x += dir
+
+
+## Beside slopes: a px to the side, and with the ground a px up or down. So it goes down a hill as fast as on the flat and never hops at the top.
+func _walk_slopes(n: int) -> void:
+	var dir := signi(n)
+	for i in absi(n):
+		var b := box()
+		var falls := vel.y >= 0.0 and drop <= 0
+		var stood := falls and (on_floor or ActWorld.lean(int(position.x), int(position.y), true) != 0)
+		b.position.x += dir
+		var by := 0
+		var up := Rect2i(b.position - Vector2i(0, 1), b.size)
+		if ActWorld.solid(b):
+			by = -maxi(int(not ActWorld.solid(up)), _step_up(b))
+			if by == 0:
+				wall = dir
+				rest.x = 0.0
+				vel.x = 0.0
+				return
+		elif stood and ActWorld.lean(int(position.x) + dir, int(position.y) - 1, true) == dir and not ActWorld.solid(up):
+			by = -1                      # the foot of a stair
+		elif on_floor and vel.y >= 0.0 and not _floor_under(b) and _floor_under(Rect2i(b.position + Vector2i(0, 1), b.size)):
+			by = 1
+		position += Vector2(dir, by)
 
 
 ## In the air, a foot that catches a corner by a few pixels is lifted over it.
@@ -191,7 +220,10 @@ func _slip(b: Rect2i) -> int:
 
 
 func _floor_below() -> bool:
-	var b := box()
+	return _floor_under(box())
+
+
+func _floor_under(b: Rect2i) -> bool:
 	if ActWorld.solid(Rect2i(b.position.x, b.end.y, b.size.x, 1)):
 		return true
 	return drop <= 0 and ActWorld.one_way(b.end.y, b.position.x, b.end.x)
@@ -200,6 +232,14 @@ func _floor_below() -> bool:
 ## Is there a wall within `reach` px on that side?
 func wall_near(side: int, reach: int = 1) -> bool:
 	var b := box()
+	if ActWorld.has_slope(b.grow_individual(reach, 0, reach, 0)):
+		for i in reach:                  # what it can walk up is no wall
+			b.position.x += side
+			if ActWorld.solid(b):
+				b.position.y -= 1
+				if ActWorld.solid(b):
+					return true
+		return false
 	return ActWorld.solid(Rect2i(b.end.x if side > 0 else b.position.x - reach, b.position.y, reach, b.size.y))
 
 
@@ -207,6 +247,9 @@ func wall_near(side: int, reach: int = 1) -> bool:
 func ground_ahead(side: int, ahead: int = 4) -> bool:
 	var b := box()
 	var x := b.end.x + ahead - 1 if side > 0 else b.position.x - ahead
+	var far := absi(x - int(position.x)) + 1
+	if ActWorld.has_slope(Rect2i(mini(x, b.position.x), b.end.y - far, absi(x - int(position.x)) + b.size.x, far * 2)):
+		return ActWorld.floor_at(x, b.end.y - far) <= b.end.y + far
 	return ActWorld.solid(Rect2i(x, b.end.y, 1, 2)) or ActWorld.one_way(b.end.y, x, x + 1)
 
 
@@ -281,6 +324,8 @@ func show_picture() -> void:
 		RenderingServer.canvas_item_set_transform(get_canvas_item(), Transform2D(rotation, scale, skew, drawn_at()))
 	if skin != null and skin.has_method("show_state"):
 		skin.call("show_state", state())
+	if skin != null:
+		ActLegs.stand(self)
 	queue_redraw()
 
 
@@ -315,7 +360,7 @@ func look_smear() -> CanvasItem:
 
 ## Where hand, tip, neck, head, hip ... are in the picture of this step, in world px. "feet" is always there, the others if the picture knows them.
 func look_points() -> Dictionary:
-	return _look("look_points", {"feet": drawn_at()})
+	return ActLegs.moved(self, _look("look_points", {"feet": drawn_at()}))
 
 
 func _look(what: String, otherwise: Variant) -> Variant:

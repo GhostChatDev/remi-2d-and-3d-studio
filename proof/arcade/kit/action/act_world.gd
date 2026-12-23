@@ -47,6 +47,28 @@ static func one_way(y: int, x0: int, x1: int) -> bool:
 	return false
 
 
+## Slopes (ActMap): is there one in this place? Which way does the ground under a foot go up: 1 right, -1 left, 0: it is flat, or there is none.
+static func has_slope(r: Rect2i) -> bool:
+	for map in maps:
+		if map.sloped and map.has_slope(r):
+			return true
+	return false
+
+
+static func lean(x: int, y: int, stairs: bool = false) -> int:
+	for map in maps:
+		if map.sloped:
+			var way := map.lean(x, y, stairs)
+			if way != 0:
+				return way
+	return 0
+
+
+## The height of the ground of all maps under a foot at x, y: see ActMap.floor_at.
+static func floor_at(x: int, y: int) -> int:
+	return maps.reduce(func(best: int, m: ActMap) -> int: return mini(best, m.floor_at(x, y)), ActMap.NONE)
+
+
 static func ladder(r: Rect2i) -> bool:
 	return maps.any(func(m: ActMap) -> bool: return m.touches(r, ActMap.LADDER))
 

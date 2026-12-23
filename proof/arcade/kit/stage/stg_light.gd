@@ -7,7 +7,8 @@ extends RefCounted
 ##   room.light.in_ray(at)         is this place of the world in a shaft; steps_at(at): how many steps brighter than painted
 ## The same rules stand in stg_light.gdshaderinc for the picture; a test compares the two.
 ## In the data of a place, "light": pivot [x, y] and long: px, as seen when the camera stands at `home`; turn: degrees at swing 1; depth;
-##   rings [r, r, r, r]: px round it; inside the first one 2 steps are added, then 1, 0, -1 and outside of all -2; cell [x, y]: their edge follows such stones
+##   rings [r, r, r, r]: px round it; inside the first one 2 steps are added, then 1, 0, -1 and outside of all -2
+##   cell [x, y]: the edges of the rings follow stones of this size; left out they are round, as in air
 ##   rays [[degrees from straight down, half width], ...], ray [from, to] px: shafts in the air; one step more
 
 const MOST_RAYS: int = 6
@@ -28,10 +29,11 @@ var air: Vector2                       # what to add to a place of the world to 
 var rays: Array[Vector2] = []          # middle, half width, in radians
 var cell: Vector2
 var _free: bool = false
+var _corner: Vector2                   # of the picture, px of its own layer
 
 
 func _init(about: Dictionary) -> void:
-	data = {"pivot": [240, -300], "long": 380.0, "turn": 20.0, "depth": 1.0, "home": 0.0, "rings": [86, 118, 205, 9999], "cell": [10, 6], "rays": [], "ray": [70, 300]}.merged(about, true)
+	data = {"pivot": [240, -300], "long": 380.0, "turn": 20.0, "depth": 1.0, "home": 0.0, "rings": [86, 118, 205, 9999], "cell": [1, 1], "rays": [], "ray": [70, 300]}.merged(about, true)
 	cell = Vector2(data.cell[0], data.cell[1])
 	for r: Array in data.rays.slice(0, MOST_RAYS):
 		rays.append(Vector2(deg_to_rad(r[0]), deg_to_rad(r[1])))
@@ -70,7 +72,15 @@ func step() -> void:
 	_set_swing(to)
 
 
-## Where it is for a layer of this depth. It does not depend on the camera, so nothing crawls when the picture moves.
+## Where it is for a layer of the room, in px of the layer: where one sees it, so that a glow in the sky has the sun in its middle from everywhere.
+## "still": a wall it shines on. There its light stays in its place when the camera goes, and no edge crawls over the stones.
+func at(layer: Dictionary) -> Vector2:
+	if layer.get("still", false):
+		return on_layer(layer.depth)
+	return on_layer(data.depth) - _corner + Vector2(layer.get("shift", Vector2i.ZERO))
+
+
+## Where it is for a layer of this depth, seen from `home`: the same for every camera.
 func on_layer(depth: float) -> Vector2:
 	return Vector2(place.x - float(data.home) * (1.0 - depth), place.y)
 
@@ -117,13 +127,13 @@ func dark(d: float, own: bool = false) -> int:
 
 ## Is a place of a layer so far from the light that it shows its "away" tone?
 func is_far(p: Vector2, layer: Dictionary) -> bool:
-	return cell_distance(p, on_layer(layer.depth)) >= float(layer.get("warm", data.rings[1])) * power
+	return cell_distance(p, at(layer)) >= float(layer.get("warm", data.rings[1])) * power
 
 
 ## The number that is seen for a painted one. layer: {"depth", "top", "low", "takes": {"glow", "ray", "pool"}}, p: px of the layer, world: the same place in the world.
 func lit(number: int, layer: Dictionary, p: Vector2, world: Vector2) -> int:
 	var ramp := number >> 4
-	var from := on_layer(layer.depth)
+	var from := at(layer)
 	var d := cell_distance(p, from)
 	var add := 0
 	if layer.takes.glow:
@@ -159,12 +169,13 @@ func steps_at(world: Vector2) -> int:
 
 ## The corner of the picture in the world, in every step.
 func camera_at(corner: Vector2) -> void:
-	air = (corner * float(data.depth)).round() - corner
+	_corner = (corner * float(data.depth)).round()
+	air = _corner - corner
 
 
-## Tells a shader all that has changed.
-func tell(m: ShaderMaterial, depth: float) -> void:
-	m.set_shader_parameter("light", on_layer(depth))
+## Tells a shader all that has changed; from: at() of its layer.
+func tell(m: ShaderMaterial, from: Vector2 = Vector2.ZERO) -> void:
+	m.set_shader_parameter("light", from)
 	m.set_shader_parameter("light_air", on_layer(data.depth))
 	m.set_shader_parameter("light_angle", angle)
 	m.set_shader_parameter("power", power)

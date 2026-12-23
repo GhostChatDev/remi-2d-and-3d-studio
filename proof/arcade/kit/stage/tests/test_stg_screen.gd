@@ -94,6 +94,7 @@ func _things() -> void:
 	check(_other(bare, await _shot()) > 200, "the answer to a blow is seen on the stones: %d px" % _other(bare, await _shot()))
 	await frames(20)
 	check(_other(bare, await _shot()) == 0, "and leaves no trace")
+	await _ring()
 	var im := Image.create_empty(20, 40, false, Image.FORMAT_RGBA8)
 	im.fill_rect(Rect2i(4, 4, 12, 32), Color("#808080"))
 	var actor := Sprite2D.new()
@@ -107,6 +108,35 @@ func _things() -> void:
 	room.at_camera(Rect2(0, 0, 200, 120))
 	near_ = await _shot()
 	check(near_.get_pixel(69, 36).r > near_.get_pixel(80, 36).r, "and on the other one when the light has gone over")
+
+
+## A light step sends a ring over the water, and nothing else. The clock of the water stands still here, so that only the ring can be the difference.
+func _ring() -> void:
+	var lake: Node2D = room.layers.filter(func(l: Dictionary) -> bool: return l.name == "lake")[0].node
+	lake.visible = true
+	room.set_physics_process(false)
+	var m: ShaderMaterial = lake.material
+	var none: PackedVector3Array = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+	room._drops = none.duplicate()             # the blow before is over
+	room.answer(Vector2(100, 100), 0.4)
+	var began := room._drops[2].y
+	var shots: Array[Image] = []
+	for steps: int in [8, 24, 8, 24]:          # with what answer() told the water, then without
+		if shots.size() == 2:
+			m.set_shader_parameter("drops", none)
+		m.set_shader_parameter("clock", began + steps)
+		shots.append(await _shot())
+	var out: Array[int] = []
+	for i in 2:
+		var from := 100
+		for x in 100:
+			for y in range(100, 110):
+				from = mini(from, x) if shots[i].get_pixel(x, y) != shots[i + 2].get_pixel(x, y) else from
+		out.append(100 - from)
+		check(_other(shots[i].get_region(Rect2i(0, 0, 200, 100)), shots[i + 2].get_region(Rect2i(0, 0, 200, 100))) == 0, "a light step changes nothing but the water")
+	check(out[0] > 5 and out[1] > out[0] + 10, "a ring runs over the water: %d px out, then %d" % out)
+	room.set_physics_process(true)
+	lake.visible = false
 
 
 func _shot() -> Image:

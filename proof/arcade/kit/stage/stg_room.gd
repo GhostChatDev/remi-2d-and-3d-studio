@@ -7,6 +7,7 @@ extends Node2D
 ##   room.light_on(hero)                                 the same light on an actor: shafts run over him, his edge shines on the side of the light
 ##   room.answer(place, 1.0)                             a blow or a landing: light runs over the stones, dust flies, chains swing, water rings
 ##   FxFeel.of(hero).lit.connect(room.answer)            every great blow by itself
+##   room.level = true                                   a camera that rises over a lake: near and far rise together
 ## `back` lies behind the actors, `front` before them; both are Node2D and may hold things of your own. How a place is written: StgBake.
 ## A camera of your own: call at_camera(rect) in every step. Colours come from the ramps of the place only; whole pixels only.
 
@@ -27,6 +28,7 @@ var layers: Array[Dictionary] = []     # as in the data, painted ones with "text
 var problems: Array[String] = []
 var view := Rect2i(0, 0, 480, 270)     # what is seen of the world
 var colours: ImageTexture
+var level: bool = false                # near and far go up and down as one: every shore stays on the water it stands in
 var _by_hand: bool = false
 var _pulse := Vector4.ZERO
 var _pulse_age: int = PULSE
@@ -197,12 +199,16 @@ func at_camera(rect: Rect2) -> void:
 func _stand(rect: Rect2) -> void:
 	view.position = Vector2i((rect.position + Vector2(0.01, 0.01)).floor())
 	light.camera_at(view.position)
+	if level:
+		light.air.y = 0.0
 	var clock := Engine.get_physics_frames()
 	for l in layers:
 		var to := Vector2i((Vector2(view.position) * float(l.depth)).round())
+		if level:
+			to.y = view.position.y
 		if l.drift != 0.0 and not ActJuice.calm:
 			to.x += roundi(clock * float(l.drift))
-		l.shift = to
+		l.shift = to - l.get("off", Vector2i.ZERO)
 		if l.has("node"):
 			l.node.position = Vector2(view.position) if not l.has("water") else Vector2(view.position.x, l.water[0])
 
@@ -215,8 +221,10 @@ func _tell() -> void:
 		m.set_shader_parameter("shift", Vector2(l.shift))
 		m.set_shader_parameter("camera", Vector2(view.position))
 		m.set_shader_parameter("air", light.air)
-		if light.changed:
-			light.tell(m, l.depth if not l.has("water") else 1.0)
+		var from := light.at(l)
+		if light.changed or from != l.get("from"):
+			light.tell(m, from)
+			l.from = from
 		if l.has("water"):
 			m.set_shader_parameter("clock", 0.0 if ActJuice.calm else float(Engine.get_physics_frames()))
 		if l.has("takes") and (l.takes.glow or l.takes.ray):
@@ -224,7 +232,7 @@ func _tell() -> void:
 	_worn = _worn.filter(func(w: Dictionary) -> bool: return is_instance_valid(w.who))
 	for w in _worn:
 		w.m.set_shader_parameter("air", light.air)
-		light.tell(w.m, 1.0)
+		light.tell(w.m)
 	light.changed = false
 
 
@@ -254,6 +262,11 @@ func _answer_step() -> void:
 		_pulse = Vector4.ZERO
 
 
+## The ground of a map, painted, right behind the heroes:  room.wear(StgGround.make(map, "mossy_brick", 7))
+func wear(ground: StgGround) -> void:
+	ground.put_into(self)
+
+
 ## Where a px of a layer is seen now, as a place of the world: for a thing of the game that begins in a layer, a statue that steps down.
 func place_of(layer: String, px: Vector2) -> Vector2:
 	for l in layers:
@@ -268,7 +281,7 @@ func light_on(who: CanvasItem) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = ACTOR
 	light.tell_once(m)
-	light.tell(m, 1.0)
+	light.tell(m)
 	var items: Array = []
 	for ask: String in ["look_body", "look_over"]:
 		if who.has_method(ask):

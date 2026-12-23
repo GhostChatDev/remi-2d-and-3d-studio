@@ -1,5 +1,6 @@
 extends RefCounted
 ## A second place, as an example that is as different as can be: a wood in autumn with a low sun, 900 px of it. Only data, the same kit.
+## Value steps make the depth: sky 5, brighter round the sun; far crowns and trunks 4; the middle ones 3 and 2; the near ones 2 and 1. Only the sun is warm, and what has fallen.
 ## Things that grow are made of three words: "line" with tones across it is a trunk or a branch, "leaves" is a clump, "grass" is grass.
 ##   see it:  godot --headless -s kit/stage/tools/stage.gd -- place=res://kit/stage/places/wood.gd look=wood.png x=200 big=3
 
@@ -13,14 +14,14 @@ static func place() -> Dictionary:
 			"wood": ["#0e0b1c", "#181a30", "#1d303e", "#295047", "#43704b", "#6f9450", "#a9b65a", "#dcd077", "#f7e9a8", "#fffbe2"],
 			"fire": ["#3a1226", "#7a2230", "#c0432e", "#ef7d36", "#ffc463", "#fff1ba"]},
 		# A sun: a pendulum with a very long rope, so it goes along the sky; its shafts come down between the crowns.
-		"light": {"pivot": [440, -1530], "long": 1600.0, "turn": 5.0, "depth": 0.3, "home": 200, "rings": [70, 120, 230, 380], "cell": [8, 8],
-			"rays": [[-58, 4], [-42, 5], [-9, 3.5], [14, 5], [35, 3], [55, 5]], "ray": [44, 330]},
+		"light": {"pivot": [440, -1512], "long": 1600.0, "turn": 5.0, "depth": 0.3, "home": 200, "rings": [30, 92, 210, 380],
+			"rays": [[-66, 4], [-46, 5], [-12, 3.5], [14, 5], [38, 3], [60, 5]], "ray": [30, 330]},
 		"layers": [
-			{"name": "sky", "depth": 0.1, "low": 0, "strokes": _sky()},
-			{"name": "sun", "depth": 0.3, "light": [-30, -30, 60, 60], "strokes": [{"ball": [0, 0, 27], "tone": "fire 4"}, {"ball": [0, 0, 24], "tone": "fire 5"}]},
-			{"name": "far", "depth": 0.35, "takes": ["glow", "ray"], "strokes": _trunks(9, 80, 5, [5, 6, 5], [6, 11], 5, 211)},
+			{"name": "sky", "depth": 0.1, "low": 0, "top": 7, "strokes": [{"rect": [0, 0, 660, 270], "tone": 5}]},
+			{"name": "sun", "depth": 0.3, "light": [-30, -30, 60, 60], "strokes": [{"ball": [0, 0, 27], "tone": "fire 4"}, {"ball": [0, 0, 22], "tone": "fire 5"}]},
+			{"name": "far", "depth": 0.35, "takes": ["ray"], "strokes": _crowns() + _trunks(9, 80, 5, [4, 4, 5], [4, 5], 5, 211)},
 			{"name": "mist", "depth": 0.45, "takes": ["ray"], "drift": 0.1, "wide": 720, "strokes": _mist()},
-			{"name": "middle", "depth": 0.6, "takes": ["glow", "ray"], "strokes": _trunks(6, 140, 11, [3, 4, 5, 4, 3], [3, 4, 5], 9, 216)},
+			{"name": "middle", "depth": 0.6, "takes": ["ray"], "strokes": _trunks(6, 140, 11, [4, 3, 3, 2, 3], [3, 3, 4], 9, 216)},
 			{"name": "brook", "water": [214, 14], "glitter": "fire", "squeeze": 3.4},
 			{"name": "vines", "depth": 1.0, "top": 6, "hang": [{"kind": "vine", "at": [118, 20], "long": 90}, {"kind": "vine", "at": [176, 10], "long": 62}, {"kind": "vine", "at": [470, 14], "long": 104}, {"kind": "lamp", "at": [545, 30], "long": 66}, {"kind": "vine", "at": [610, 10], "long": 70}, {"kind": "vine", "at": [806, 16], "long": 96}]},
 			{"name": "near", "depth": 1.0, "takes": ["glow"], "top": 5, "low": 0, "strokes": _near()},
@@ -29,12 +30,15 @@ static func place() -> Dictionary:
 			{"name": "leaves", "depth": 1.4, "takes": [], "strokes": _front()}]}
 
 
-static func _sky() -> Array:
-	return [
-		{"rect": [0, 0, 600, 270], "tone": 5},
-		{"shape": [[-10, 40], [80, 26], [200, 36], [330, 20], [460, 34], [610, 22], [610, 270], [-10, 270]], "soft": true, "tone": 6},
-		{"leaves": [90, 176, 110, 26], "n": 90, "size": [8, 16], "thin": 0.6, "tones": [5], "seed": 2}, {"leaves": [330, 182, 130, 30], "n": 110, "size": [8, 16], "thin": 0.6, "tones": [5], "seed": 3},
-		{"rect": [0, 186, 600, 84], "tone": 5}]
+## Far crowns, one behind the other: the glow of the sun ends behind them and not in the open sky.
+static func _crowns() -> Array:
+	var out: Array = []
+	for i in 22:
+		var x := i * 30 + i * i * 7 % 13
+		var y := 146 + i * 5 % 4 * 5
+		out.append({"ball": [x, y + 16, 22 + i * 3 % 4 * 3, 20], "tone": 4})
+	out.append({"rect": [0, 160, 700, 60], "tone": 4})
+	return out
 
 
 static func _mist() -> Array:
@@ -63,7 +67,7 @@ static func _trunks(n: int, by: int, wide: float, tones: Array, leaves: Array, s
 	return out
 
 
-## Two old trunks with bark and roots, the bank to walk on, red leaves: what is warm here is what has fallen.
+## Two old trunks with bark and roots, the bank to walk on, red leaves.
 static func _near() -> Array:
 	var out: Array = []
 	var bark := [2, 1, 2, 3, 2, 1, 2, 4, 3, 5]

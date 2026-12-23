@@ -1,7 +1,7 @@
 extends SceneTree
 ## Films a room as the game shows it: light, water, dust and hanging things together. Needs a screen (xvfb-run is enough):
 ##   xvfb-run -a godot --fixed-fps 60 --rendering-driver opengl3 --audio-driver Dummy -s kit/stage/tools/film.gd -- room=res://art/hall out=/tmp/hall x=760 swing=0.5
-##   ... x=600:700 swing=-1:1 power=1 steps=120 every=20 big=2 columns=3      from:to over all steps; every so many steps a picture, all on one sheet out.png
+##   ... x=600:700 swing=-1:1 power=1 steps=120 every=20 big=2 columns=3      from:to over all steps, y= too; every so many steps a picture, all on one sheet out.png
 ##   ... blow=900,150,1.0,30                                                    room.answer() at that place, strength, step
 ## place=<script with place()> paints it now instead of room=. frames=1 also writes each picture as out_000.png. It prints how long a step takes.
 
@@ -39,7 +39,7 @@ func _run() -> void:
 	await physics_frame
 	for i in steps:
 		var k := float(i) / maxi(steps - 1, 1)
-		camera.position = Vector2(roundf(_at(o.get("x", "0"), k)), 0)
+		camera.position = Vector2(_at(o.get("x", "0"), k), _at(o.get("y", "0"), k)).round()
 		camera.force_update_scroll()
 		if o.has("swing"):
 			room.light.swing = _at(o.swing, k)
