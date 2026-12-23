@@ -136,14 +136,17 @@
   var ACT = {
     undo: function () { step(past, next, 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
     way: function () { showWay(); }, 'new': fresh, great: function () { great(); }, keep: function () { open('keep'); }, moves: function () { open('moves'); }, dance: function () { Remi.animate.pick('cheer'); open('moves'); },
+    open: function (a) { open(a.tool); }, surprise: function () { var a = Remi.words.surprise(now); set(a.changes); say(a.says, { pose: a.pose, acts: offered(a), must: true }); },
     noise: function (a) { Remi.tools.sounds(a.sound); open('sound'); Remi.game.send({ do: 'hear', sound: a.sound }); }
   };
+  /** The buttons under his words: a wish that is said for you, or a thing to do. */
+  function offered(a) { return (a.offers || []).map(function (o, i) { return [o.label, function () { if (o.say) wish(o.say); else ACT[o.act](o); }, i === 0]; }); }
   function wish(text) {
-    var a = Remi.wish(text, now), acts = null, changed = Object.keys(a.changes).length ? set(a.changes) : false;
-    if (a.order) { asks(wishes.concat(a.order)); acts = [['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(wishes.join('\n'))].name + ' build it', function () { open('build'); }, true]]; }
+    var a = Remi.wish(text, now, { touch: document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches }), acts = offered(a), changed = Object.keys(a.changes).length ? set(a.changes) : false;
+    if (a.order) acts.push(['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(a.order)].name + ' build it', function () { if (wishes.indexOf(a.order) < 0) asks(wishes.concat(a.order)); open('build'); }, !acts.length]);
     if (a.changes.room) Remi.tools.which() !== 'room' && open('room', true);
     if (a.act) ACT[a.act](a);
-    say(a.says, { pose: a.pose || (changed ? 'cheer' : ''), acts: acts, must: true });
+    if (a.says) say(a.says, { pose: a.pose || (changed ? 'cheer' : ''), acts: acts, must: true });
   }
   function great() { var f = {}; Object.keys(all.feel).forEach(function (k) { f[k] = 50; }); say(set({ feel: f }) ? 'The feel of the great ones. Those are the numbers we tested.' : 'It already has the feel of the great ones.', { pose: 'cheer' }); }
   function showWay() { if (!way.way) { say(way.done ? "I can't find one myself." : 'One moment, I am still looking.', { pose: 'think' }); return; } draw(false); Remi.game.send({ do: 'way', way: way.way }); say('Watch me. This is one way, there may be better ones.'); }
@@ -252,6 +255,9 @@
     Remi.game.pad(by('pad'), Remi.game.send);
 
     ['Make it night', 'Jump higher', 'More foes', 'Blue hero', 'Slower music', 'Call it Moss Bell'].forEach(function (t) { by('ideas').append(Remi.tools.el('button', { type: 'button', text: t, onclick: function () { wish(t); } })); });
+    by('dice').addEventListener('click', ACT.surprise);
+    var tips = ['Tell Remi what to change', 'Make it night', 'How do I win?', 'Jump higher', 'Blue frog', 'More coins'], tip = 0;
+    setInterval(function () { if (!by('wish').value && document.activeElement !== by('wish') && !document.hidden) by('wish').placeholder = (tip = (tip + 1) % tips.length) ? 'Say: ' + tips[tip].toLowerCase().replace(/\bi\b/, 'I') : tips[0]; }, 5000);
     by('composer').addEventListener('submit', function (e) { e.preventDefault(); var t = by('wish').value.trim(); if (!t) return; wish(t); by('wish').value = ''; by('send').disabled = true; });
     by('wish').addEventListener('input', function () { by('send').disabled = !by('wish').value.trim(); });
     by('undo').addEventListener('click', ACT.undo); by('redo').addEventListener('click', ACT.redo);

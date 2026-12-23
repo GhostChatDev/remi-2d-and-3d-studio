@@ -98,6 +98,7 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), 0 2px 14px rgba(0, 0, 0, 0.08); }
 .composer input { flex: 1; min-width: 0; min-height: 36px; padding: 4px 6px; border: 0; outline: none; background: none; font-size: 16px; }
 .composer input::placeholder, .box::placeholder, .field::placeholder { color: var(--ink-faint); opacity: 1; }
+.composer .icon { height: 40px; border-radius: 50%; color: var(--ink-muted); }
 .send { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); transition: transform 240ms var(--spring), background var(--dur-fast); }
 .send:not(:disabled):hover { background: var(--accent-hover); }
 .pad { display: none; }
@@ -128,8 +129,10 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
   .mascot { width: 88px; height: 86px; margin-bottom: -7px; }
   .bubble { font-size: 14px; line-height: 1.35; padding: 8px 12px; max-width: none; flex: 0 1 auto; }
   .bubble #says { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .bubble { min-width: 0; }
+  .bubbleActs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -12px; padding-right: 12px; }
   .bubbleActs:not(:empty) { margin-top: 5px; }
-  .bubbleActs button { min-height: 36px; padding: 3px 12px; }
+  .bubbleActs button { flex: none; min-height: 36px; padding: 3px 12px; }
   .frame { width: 100%; border-radius: 16px; box-shadow: 0 0 0 2px var(--accent-bright), 0 0 0 5px var(--surface), 0 0 0 6px var(--border); }
   .drawing .frame { box-shadow: 0 0 0 2px var(--warm), 0 0 0 5px var(--surface), 0 0 0 6px var(--border); }
   .composerWrap { padding: 6px 12px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--canvas); }

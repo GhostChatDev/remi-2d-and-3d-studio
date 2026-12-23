@@ -1,12 +1,13 @@
-/* "Tell Remi what to change". One seam: wish(text, now) -> {says, changes, act, pose, order}.
+/* "Tell Remi what to change". One seam: wish(text, now, how) -> {says, changes, act, tool, pose, offers, order}. how: {touch: true} on a phone.
      changes   a part of remi.json, for example {feel: {jump: 70}}. Whoever uses it sends it through Remi.choices.change(), which checks and clamps it.
-     act       a thing to do instead of a change: undo, redo, play, way, new, great, keep
-     order     true: nobody here can do that; the page offers the ready order for Ghost Code
+     act       a thing to do instead of a change: undo, redo, play, way, new, great, keep, moves, dance, noise, surprise, open (then `tool` says which)
+     offers    buttons under his words, as words.js describes them: the nearest thing he can do
+     order     the words that nobody here can do; the page offers them to the builders of Ghost Code, and only a tap puts them on their list
    Today honest word rules fill it, nothing thinks in here. Whatever answers one day has to answer in the same shape. */
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, node = typeof module !== 'undefined' && module.exports;
-  var choices = node ? require('./choices.js') : Remi.choices, rooms = node ? require('./room.js') : Remi.room, all = choices.all;
+  var choices = node ? require('./choices.js') : Remi.choices, rooms = node ? require('./room.js') : Remi.room, words = node ? require('./words.js') : Remi.words, all = choices.all;
   var pick = function (text, of) { for (var i = 0; i < of.length; i++) if (of[i][0].test(text)) return of[i][1]; return null; };
 
   var TIMES = [[/\b(too|less|(not|n't) (so|that|as|too)) (dark(er)?|gloomy)\b/, 'noon'], [/\b(too|less|(not|n't) (so|that|as|too)) (bright(er)?|sunny|light)\b/, 'evening'],
@@ -26,9 +27,10 @@
   var NOT = /\b(do not|don'?t|never|not(?! (so|as|that|too|enough)\b))\b/, ENOUGH = /\benough\b/, WANTS = /\b(want|need|any|shake|shaking)\b/;
   var TINTS = /\b((dark|light|bright|pale|deep|night|navy) )?(turquoise|teal|aqua|cyan|blue|green|purple|violet|lilac|lavender|pink|rose|magenta|red|crimson|scarlet|orange|gold(en)?|yellow|sand|beige|brown|tan|cream|white|snow|silver|gr[ae]y|black|coal)\b/g;
 
+  var SIZE = /\b(big|bigger|small|smaller|larger|tiny|huge|taller|fat(ter)?|size)\b.*\b(hero|him|he|frog|remi|knight|witch|character|player)\b|\b(hero|him|he|frog|remi|knight|witch|character|player)\b.*\b(bigger|smaller|larger|taller|fatter|tiny|huge)\b(?!.*\bjump)/;
   /** "Too slow" asks for the opposite of slow. */
-  var TOO = [[/\btoo (slow|sluggish)\b/, 'faster'], [/\btoo fast\b/, 'slower'], [/\btoo (quiet|silent)\b/, 'louder'], [/\btoo (weak|soft)\b/, 'harder'], [/\btoo (floaty|snappy)\b/, 'less $1'], [/\btoo low\b/, 'higher'],
-    [/\btoo (sad|calm|gentle)\b/, 'happier'], [/\btoo (tense|scary)\b/, 'calmer'], [/\btoo (easy|simple)\b/, 'harder'], [/^(it|this|that|the game|the room)?( is|'s)? ?too (hard|difficult)$/, 'easier']];
+  var TOO = [[/\btoo (slow|sluggish)\b/, 'faster'], [/\btoo fast\b/, 'slower'], [/\btoo (quiet|silent)\b/, 'louder'], [/\btoo (weak|soft)\b/, 'harder'], [/\btoo (floaty|snappy)\b/, 'less $1'], [/\btoo (low|small|short|little|tiny)\b/, 'higher'],
+    [/\btoo (sad|calm|gentle)\b/, 'happier'], [/\btoo (tense|scary)\b/, 'calmer'], [/\btoo (easy|simple)\b/, 'harder'], [/^(it|this|that|the game|the room)?( is|'?s)? ?(way |much |just )?too (hard|difficult)$/, 'easier']];
   var LEAVE = { says: 'Then I leave that as it is. What would you like instead?', pose: 'think' };
   var step = function (t) { return MUCH.test(t) ? 35 : BIT.test(t) ? 10 : 20; };
   var says = { morning: 'Good morning! First light over the yard.', noon: 'High noon it is.', evening: 'The sun goes down. Nice and warm.', night: 'Night it is. I lit the moon.' };
@@ -114,12 +116,12 @@
     if (/^redo\b/.test(t)) return { act: 'redo', says: 'There it is again.' };
     if (/^(play|start|let me play|try it)\b[!. ]*$/.test(t)) return { act: 'play', says: 'Have fun!' };
     if (/\b(show me (the )?way|play it yourself|you play|can (it|this) be won|is it possible)\b/.test(t)) return { act: 'way', says: 'Watch me.' };
-    if (/\b(empty|blank|clear|new) (room|level|page)\b|\bclear (the )?(room|level)\b/.test(t)) return { changes: { room: rooms.empty() }, says: 'A clean room. Draw your first block.' };
+    if (/\b(empty|blank|clear|new) (room|level|page)\b|\bclear (the )?(room|level)\b/.test(t)) return { changes: { room: rooms.empty() }, says: 'A clean room. Draw your first block. Undo brings the old one back.' };
     if (/^(new game|start over|begin again)\b/.test(t)) return { act: 'new', says: 'A fresh game.' };
     if (/^(save|keep|download|share)\b/.test(t)) return { act: 'keep', says: 'Here you can keep it and take it with you.' };
     if (/^(hi|hello|hey|good (morning|evening))( remi)?[!. ]*$/.test(t)) return { says: 'Hi! Tell me what to change, or tap something beside the game.', pose: 'wave' };
     if (/^(thanks?|thank you)\b/.test(t)) return { says: 'Any time.', pose: 'cheer' };
-    if (/^(help|what can (you|i) (do|say))\b/.test(t)) return { says: 'Try: make it night. Jump higher. Call it Moss Bell. More foes. Play as Remi. Blue hero.' };
+    if (/^(help|what can (you|i) (do|say))\b/.test(t)) return { says: 'Try: make it night. Jump higher. Call it Moss Bell. More foes. Play as Remi. Blue hero.', offers: [{ label: 'Surprise me', act: 'surprise' }] };
     if (NOT.test(t) && !ENOUGH.test(t)) {
       var no = /\b(foes?|enem(y|ies)|monsters?|coins?|spikes?|traps?|music|tune|sounds?|shak(e|ing))\b/.exec(t);
       return no && WANTS.test(t) && !/\b(more|less|fewer|remove|delete|stop)\b/.test(t) ? one('no ' + no[0], now) : LEAVE;
@@ -127,7 +129,10 @@
     if (PLAIN.test(t) && /\b(danc|cheer|celebrat|victory)/.test(t)) return { act: 'dance', says: 'He dances when he reaches the light. Pull him and the dance is yours.', pose: 'cheer' };
     if (PLAIN.test(t) && /\b(animat|moves|poses?|key)/.test(t)) return { act: 'moves', says: 'Take his hand and pull. Then press Play.', pose: 'cheer' };
     if ((found = noise(t) || sound(t, now))) return found;
+    if (words.does.test(t) || SIZE.test(t)) return null;                 // "he should shoot fire" is no wish for a fiery world
     look = pick(t, LOOKS); colour = pick(t, COLOURS);
+    var into = /\b(?:change|turn|switch|swap|make)\b.*?\b(?:in)?to (.+)$/.exec(t);
+    if (into && look && !colour) look = pick(into[1], LOOKS);             // "the frog to a cat" is no wish for the frog
     if ((look || (colour && HERO.test(t))) && NONE.test(t)) return LEAVE;
     if (/\b(play as|be|become|change to|switch to|as (a|the)|want (a|the))\b/.test(t) && look) { found = { changes: { hero: { look: look } }, says: look === 'remi' ? "That's me! I'll bring my pencil." : all.heroes[look].name + ', ' + all.heroes[look].says + '.' }; }
     if (colour && (look || HERO.test(t) || SECOND.test(t))) {
@@ -160,9 +165,35 @@
   /** What may stand before a name without being a wish of its own: "please change the ... name to". */
   var FILL = /(^|[\s,;])(please|can|could|would|will|you|let'?s|i|want|to|change|set|make|give|the|my|its|this|game('s)?|it|is|be|a|an|new)[\s,]*$/i;
   /** Several wishes in one line go one after the other: "make it night and jump higher". */
-  function wish(text, now) {
-    var raw = String(text || '').slice(0, 300).trim(), parts, done = [], changes = {}, state = now, act = null, which = '', pose = '';
+  function wish(text, now, how) {
+    var raw = String(text || '').slice(0, 300).trim(), heard = words.abroad(raw), first, second, out, near, colour;
     if (!raw) return { says: 'Tell me what to change.', changes: {} };
+    if (heard) raw = heard; else raw = words.quick(raw);
+    if ((out = words.answer(raw, how))) return whole(out);
+    if (/^(why|who)\b(?! are you)/i.test(raw) && !/^why (not|don'?t (we|you))\b/i.test(raw)) return whole(words.unknown);
+    first = parse(raw, now); second = heard ? raw : words.hear(raw, true);     // mistakes mended; what has none stays as it is
+    if (!heard && second) { out = parse(second, now); if (out.missed <= first.missed && out.done >= first.done) { first = out; heard = raw = second; } }
+    if (first.order && !heard && (second = words.hear(raw))) {               // not all of it was understood: is it half of another language?
+      if ((out = words.answer(second, how))) return whole(out);
+      out = parse(second, now);
+      if (out.missed < first.missed || !first.done && out.done) { first = out; heard = raw = second; }
+    }
+    if (heard && (out = words.answer(heard, how))) return whole(out);
+    if (heard && first.done) first.says = '"' + heard.slice(0, 60) + '": ' + first.says;
+    if (first.act === 'open' || !first.order) return first;
+    near = words.near(first.order, (colour = TINTS.exec(first.order), TINTS.lastIndex = 0, colour && colour[0])); out = first;
+    if (near && near.act === 'surprise') { if (first.done) { delete out.order; return out; } return whole({ says: '', act: 'surprise' }); }
+    if (!first.done && words.question(raw) && (!near || /^(what|who|when|which|where)\b/i.test(raw))) return whole(words.place(raw) || words.unknown);
+    if (near) { out.says = first.done ? first.says + ' ' + near.says : near.says; out.offers = near.offers.filter(function (o) { return !o.say || news(parse(o.say, now), now); }); }
+    return out;
+  }
+  /** Would it change anything? He offers no mist to a game that lies in the mist. */
+  function news(a, now) { return JSON.stringify(choices.change(now, a.changes)) !== JSON.stringify(now); }
+  /** An answer has the same shape as a change that changes nothing. */
+  function whole(a) { return Object.assign({ changes: {} }, a); }
+
+  function parse(raw, now) {
+    var parts, done = [], changes = {}, state = now, act = null, which = '', pose = '', offers;
     raw = raw.replace(/^(?:(?:hey|hi|hello|ok|okay|dear) +)?remi *[,:!.] *(?=\S)/i, '').replace(/, *remi *[!.?]*$/i, '');        // he is spoken to, not asked for
     var naming = /\byour name\b/i.test(raw) ? null : /\b(call|name|rename|called|title)\b/i.exec(raw);
     var head = naming ? raw.slice(0, naming.index) : raw;
@@ -173,7 +204,7 @@
       return two.length === 2 && !sound(p.toLowerCase(), now) && one(two[0], now) ? two : [p];
     }));
     if (naming) parts.push(raw.slice(naming.index));
-    var whole = parts.length > 1 ? null : one(raw, now), results = whole ? [whole] : parts.map(function (p) {
+    var all1 = parts.length > 1 ? null : one(raw, now), results = all1 ? [all1] : parts.map(function (p) {
       var r = one(p, state);
       if (r && r.changes) state = choices.change(state, r.changes);
       return r;
@@ -181,13 +212,14 @@
     if (results.some(function (r) { return r && r !== LEAVE; })) results = results.filter(function (r) { return r !== LEAVE; }); else if (results.indexOf(LEAVE) >= 0) results = [LEAVE];
     results.forEach(function (r) {
       if (!r) return;
-      done.push(r.says); act = r.act || act; which = r.sound || which; pose = r.pose || pose;
+      done.push(r.says); act = r.act || act; which = r.sound || which; pose = r.pose || pose; offers = r.offers || offers;
       Object.keys(r.changes || {}).forEach(function (k) {
         if (k === 'name' || k === 'room') changes[k] = r.changes[k]; else changes[k] = Object.assign(changes[k] || {}, r.changes[k]);
       });
     });
-    if (!done.length) return { says: "I can't do that one here. I can write the order for Ghost Code, it can.", changes: {}, order: raw, pose: 'think' };
-    var out = { says: done.slice(0, 2).join(' '), changes: changes };
+    if (!done.length) return { says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", changes: {}, order: raw, pose: 'think', done: 0, missed: missed.length };
+    var out = { says: done.filter(function (s, i) { return done.indexOf(s) === i; }).slice(0, 2).join(' '), changes: changes, done: done.length, missed: missed.length };
+    if (offers) out.offers = offers;
     if (act) out.act = act;
     if (which) out.sound = which;
     if (pose) out.pose = pose;
