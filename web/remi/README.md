@@ -6,7 +6,7 @@ A page that opens a small game studio. Remi the frog greets, a real game runs in
 node web/remi/tools/build.js --out <page folder> --work <folder for the Godot project>     about 2 minutes, later only what changed
 node web/remi/tools/build.js --out <page folder> --work <the same> --page                  only the page, a second
 ```
-Needs node and Godot 4.7 with its web template: `node tools/setup.mjs godot web` fetches both, checked, and `vercel.json` shall do all of it for a website of its own (its two commands were tried from an empty folder, not yet on Vercel itself). The folder has `index.html` at the top and works on any host for plain files. Which engine goes in is one setting: `template` in `remi.build.json`. It is our own small one (`tools/web/web_2d.zip`, 6.8 MB to load instead of 10.2; how it is made: `tools/engine/README.md`); empty would take the official one without threads. The build stops if the game uses something that the small one lacks.
+Needs node and Godot 4.7: `node tools/setup.mjs godot` fetches it, checked, and `vercel.json` shall do all of it for a website of its own (its two commands were tried from an empty folder, not yet on Vercel itself). The folder has `index.html` at the top and works on any host for plain files. Which engine goes in is one setting: `template` in `remi.build.json`. It is our own small one (`tools/web/web_2d.zip`, 6.8 MB to load instead of 10.2; how it is made: `tools/engine/README.md`); empty would take the official one without threads, which `node tools/setup.mjs web` fetches. The build stops if the game uses something that the small one lacks.
 
 ## Where what is
 | | |
