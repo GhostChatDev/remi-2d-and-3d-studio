@@ -1,0 +1,76 @@
+/* Keep and share: a file down and up, the text, the game as a page in a zip, the order for an agent. Nothing leaves this browser by itself. */
+(function (root) {
+  'use strict';
+  var Remi = root.Remi = root.Remi || {};
+  var slug = function (name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-game'; };
+  var text = function (now) { return JSON.stringify(now, null, 1).replace(/\[\s+(-?\d+),\s+(-?\d+)\s+\]/g, '[$1, $2]') + '\n'; };
+
+  function down(name, blob) {
+    var a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  /** True when it lies in the clipboard. Some pages may not write there: then the text is shown to be copied by hand. */
+  function copy(words) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return Promise.resolve(false);
+    return navigator.clipboard.writeText(words).then(function () { return true; }, function () { return false; });
+  }
+
+  function order(now, wishes) {
+    return ['Build this game further. It was begun in Remi Studio; the text at the end (remi.json) holds every choice: name, hero, colours, room, feel and sound.', '',
+      '1. Save the text at the end as remi.json.',
+      '2. In the game studio repository, make the whole Godot 4.7 project from it:',
+      '   godot --headless -s tools/studio.gd -- new side-action ../' + slug(now.name) + ' "' + now.name + '" from=remi.json',
+      '3. In the new folder read AGENTS.md, then run: godot --headless -s tools/studio.gd -- check',
+      '   Everything has to be green before and after your work. Never weaken a test.',
+      wishes && wishes.length ? '4. Then build what was asked for and Remi Studio could not do:\n' + wishes.map(function (w) { return '   - ' + w; }).join('\n') : '4. Then ask what the game should get next: a second room, a boss, a story?',
+      '5. Keep the feel numbers as they are unless asked. Show pictures of what you changed.', '', 'remi.json:', '```json', text(now).trim(), '```', ''].join('\n');
+  }
+
+  function html(now) {
+    var frog = document.querySelector('#mascot svg.remi').cloneNode(true), name = now.name.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    frog.setAttribute('data-pose', 'wave'); frog.querySelectorAll('.remi-pupil').forEach(function (p) { p.removeAttribute('style'); });
+    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>' + name + '</title>\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">\n<style>\n' +
+      'html,body{margin:0;height:100%;background:#07070c;color:#fff3d9;font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none}\n' +
+      '#frame{position:fixed;inset:0;margin:auto;width:min(100vw,177.78vh);width:min(100dvw,177.78dvh);aspect-ratio:16/9}\n@media(orientation:portrait) and (pointer:coarse){#frame{margin-top:max(12vh,env(safe-area-inset-top))}}\n' +
+      'canvas{width:100%;height:100%;display:block;outline:none}\n#wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fff6e4;color:#17352f;text-align:center;padding:24px}\n#wait svg{width:200px;height:195px}\nh1{margin:0;font-size:28px}\n#wait p{margin:0;max-width:34em}\n' +
+      '#bar{width:260px;height:10px;border-radius:5px;background:#ddf1d5;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#1f7a58}\n[hidden]{display:none!important}\n.thumb{position:fixed;touch-action:none;display:none;align-items:center;justify-content:center;border:2px solid rgba(255,243,217,.55);border-radius:50%;background:rgba(16,36,31,.42);color:#fff3d9;font:700 14px system-ui,sans-serif;user-select:none;-webkit-user-select:none}.thumb.down{background:#4db87a;color:#10241f}.touch .thumb{display:flex}\n.thumb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n' +
+      '#made{position:fixed;right:10px;bottom:6px;font-size:12px;opacity:.55}\n</style>\n</head>\n<body>\n<div id="frame"><canvas id="canvas" tabindex="0" width="960" height="540"></canvas></div>\n<div id="pad"></div>\n<div id="wait">' + frog.outerHTML + '<h1>' + name + '</h1><div id="bar"><i></i></div><p id="says">One moment, the lamps are being lit.</p></div>\n<div id="made">Made with Godot Engine</div>\n' +
+      '<script src="game/start.js"></script>\n<script src="game/icons.js"></script>\n<script src="game/loader.js"></script>\n<script src="game/play.js"></script>\n</body>\n</html>\n';
+  }
+
+  /** Runs in the page of the game itself, see the zip. */
+  function player() {
+    var by = function (id) { return document.getElementById(id); }, parts = ['worklets', 'game', 'engine'], n = 0;
+    var bad = function (e) { by('says').textContent = (e && e.plain ? e.message : 'Oops, the game did not begin. Load this page again; if it still does not, try another browser.'); by('wait').querySelector('svg').setAttribute('data-pose', 'oops'); if (window.console) console.warn(e); };
+    var next = function () {
+      if (n < parts.length) { var s = document.createElement('script'); s.src = 'game/' + parts[n++] + '.js'; s.onload = function () { by('bar').firstChild.style.width = n * 25 + '%'; next(); }; s.onerror = bad; document.head.appendChild(s); return; }
+      Remi.game.open({ canvas: by('canvas'), start: Remi.start, studio: false, onProgress: function () { by('bar').firstChild.style.width = '90%'; }, onEvent: function () {} })
+        .then(function () { by('wait').hidden = true; Remi.game.fit(by('canvas')); by('canvas').focus(); }).catch(bad);
+    };
+    Remi.game.pad(by('pad'), Remi.game.send);
+    addEventListener('pointerdown', function (e) { document.body.classList.toggle('touch', e.pointerType === 'touch'); by('canvas').focus(); }, true);
+    if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+    next();
+  }
+
+  /** The whole game as a zip: open index.html in it and play, also without any net. */
+  function zip(now, onStep) {
+    var enc = new TextEncoder(), get = function (f) { return fetch(f).then(function (r) { if (!r.ok) throw new Error(f + ' did not come'); return r.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); }); };
+    var word = function (f) { return get(f).then(function (b) { return new TextDecoder().decode(b); }); }, none = function () {};
+    var packed = function (o) { return enc.encode('Remi.packed = Remi.packed || {};\n' + Object.keys(o).map(function (k) { return 'Remi.packed[' + JSON.stringify(k) + '] = "' + Remi.zip.base64(o[k]) + '";\n'; }).join('')); };
+    onStep('I pick up the pieces.');
+    return Promise.all([Remi.game.get('engine', none), Remi.game.get('game', none), get('game/godot.js'), get('game/godot.audio.worklet.js'), get('game/godot.audio.position.worklet.js'), word('loader.js'), word('icons.js'), word('licences.txt')]).then(function (p) {
+      onStep('I fold them small. This takes a few seconds.');
+      return new Promise(function (go) { setTimeout(go, 60); }).then(function () {
+        var files = [['index.html', enc.encode(html(now))], ['game/start.js', enc.encode('var Remi = { sizes: ' + JSON.stringify(Remi.sizes) + ', start: ' + JSON.stringify(now) + ' };\n')], ['game/icons.js', enc.encode(p[6])], ['game/loader.js', enc.encode(p[5])], ['game/play.js', enc.encode('(' + player.toString() + ')();\n')],
+          ['game/worklets.js', packed({ 'godot.audio.worklet.js': p[3], 'godot.audio.position.worklet.js': p[4] })], ['game/engine.js', packed({ engine: p[0] })], ['game/game.js', packed({ game: p[1] })], ['game/godot.js', p[2]],
+          ['remi.json', enc.encode(text(now))], ['LICENCES.txt', enc.encode(p[7])],
+          ['READ ME.txt', enc.encode(now.name + '\n\nUnpack this folder, then open index.html in a browser. It also works without the internet.\nTo put it on the web, load the whole folder up to any place for web pages.\nremi.json holds your choices: open it in Remi Studio to go on.\n\nArrows walk, Z or space jumps, X hits, C dashes, Esc pauses. A controller works too.\n\nMade in Remi Studio. Made with Godot Engine. All licences: LICENCES.txt\n')]];
+        return Remi.zip.zip(files.map(function (f) { return { name: slug(now.name) + '/' + f[0], bytes: f[1] }; }));
+      });
+    });
+  }
+
+  Remi.share = { slug: slug, text: text, down: down, copy: copy, order: order, zip: zip };
+})(globalThis);

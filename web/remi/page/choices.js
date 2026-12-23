@@ -1,0 +1,102 @@
+/* remi.json in the page: what somebody chose, whole and inside its limits. The same rules as godot/choices.gd; both read choices.json
+   (here Remi.all), and tests/test_remi.gd gives both the same broken texts and compares what they make of them. */
+(function (root) {
+  'use strict';
+  var Remi = root.Remi = root.Remi || {}, node = typeof module !== 'undefined' && module.exports;
+  var all = node ? require('../choices.json') : Remi.all;
+  var is = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
+  var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  var round = function (v) { return v < 0 ? -Math.round(-v) : Math.round(v); };
+  var number = function (v) { return typeof v === 'number' && isFinite(v) && Math.abs(v) < 10000; };
+  var one = function (v, of, otherwise) { return typeof v === 'string' && has(of, v) ? v : otherwise; };
+  var whole = function (v, low, high, otherwise) { return typeof v === 'number' && isFinite(v) ? Math.min(Math.max(round(v), low), high) : otherwise; };
+
+  /** A name in the letters that the game can draw. Accents are taken off first, so that a "Café" stays a "Cafe". */
+  function plain(v) { return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/ß/g, 'ss'); }
+  function word(v) {
+    var out = '';
+    Array.from(typeof v === 'string' ? v : '').forEach(function (c) {
+      if (c.toUpperCase().length === 1 && all.name.signs.indexOf(c.toUpperCase()) >= 0 && out.length < all.name.most && !(c === ' ' && (out === '' || out.slice(-1) === ' '))) out += c;
+    });
+    return out.trim() || all.name.first;
+  }
+
+  function room(v) {
+    var wide = all.room.wide, high = all.room.high, out = [], left = { P: 1, G: 1, o: all.room.coins, f: all.room.foes }, x, y;
+    if (!Array.isArray(v) || v.length !== high || !v.every(function (l) { return typeof l === 'string' && Array.from(l).length === wide; })) return all.room.first.slice();
+    all.room.hidden.split('').forEach(function (c) { left[c] = c === 'l' || c === 'w' ? 99 : 1; });
+    for (y = 0; y < high; y++) {
+      var line = '', from = Array.from(v[y]);
+      for (x = 0; x < wide; x++) {
+        var c = from[x];
+        if (x === 0 || y === 0 || x === wide - 1 || y === high - 1) c = '#';
+        else if (!has(all.signs, c) && all.room.hidden.indexOf(c) < 0) c = '.';
+        else if (has(left, c) && --left[c] < 0) c = '.';
+        line += c;
+      }
+      out.push(line);
+    }
+    for (y = 1; y < high; y++) out[y] = out[y].split('').map(function (c, x) { return (c === 'l' || c === 'w') && '#-'.indexOf(out[y - 1][x]) < 0 ? '.' : c; }).join('');
+    return left.P <= 0 && left.G <= 0 ? out : all.room.first.slice();
+  }
+
+  function way(v) {
+    if (!Array.isArray(v) || v.length > 80) return [];
+    var press = function (p) { return Array.isArray(p) && p.length === 2 && p.every(number); };
+    var fine = v.every(function (l) { return Array.isArray(l) && l.length >= 2 && number(l[0]) && number(l[1]) && (l.length === 2 || (Array.isArray(l[2]) && l[2].length <= 40 && l[2].every(press))); });
+    return fine ? v.map(function (l) {
+      var at = [Math.trunc(l[0]), Math.trunc(l[1])];
+      return l.length > 2 ? at.concat([l[2].map(function (p) { return [Math.trunc(p[0]) & 0x3ff, Math.min(Math.max(Math.trunc(p[1]), 1), 600)]; })]) : at;
+    }) : [];
+  }
+
+  /** Whatever comes in, whole and allowed choices come out. */
+  function clean(v) {
+    var c = is(v) ? v : {}, first = all.first, part = function (k) { return is(c[k]) ? c[k] : {}; };
+    var hero = part('hero'), world = part('world'), sound = part('sound'), feel = part('feel'), out;
+    var colour = function (v) { return v === 'own' ? v : one(v, all.colours, 'own'); };
+    out = {
+      remi: all.version, name: word(c.name),
+      hero: { look: one(hero.look, all.heroes, first.hero.look), main: colour(hero.main), second: colour(hero.second) },
+      world: { mood: one(world.mood, all.moods, first.world.mood), time: one(world.time, all.times, first.world.time) },
+      room: room(c.room), feel: {},
+      sound: { tune: one(sound.tune, all.tunes, first.sound.tune), music: whole(sound.music, 0, 10, first.sound.music), loud: whole(sound.loud, 0, 10, first.sound.loud) },
+      way: way(c.way)
+    };
+    Object.keys(all.feel).forEach(function (k) { out.feel[k] = whole(feel[k], 0, 100, first.feel[k]); });
+    return out;
+  }
+
+  /** The text of a file or of the clipboard. Throws in Remi's words when it is none of his. */
+  function read(text) {
+    var v;
+    if (String(text).length > 200000) throw new Error('That text is far too long for one of my games.');
+    try { v = JSON.parse(String(text).replace(/^\uFEFF/, '').replace(/^[\s\S]*?```(?:json)?\s*(\{[\s\S]*?\})\s*```[\s\S]*$/, '$1')); } catch (e) { throw new Error("I can't read that text. It has to be a file that Keep has saved."); }
+    if (!is(v) || !has(v, 'remi')) throw new Error("That is a text, but none of my games.");
+    if (typeof v.remi === 'number' && v.remi > all.version) throw new Error('A newer Remi Studio made that game. This one is too old for it.');
+    return clean(v);
+  }
+
+  /** Parts laid over choices, then cleaned: the only way in for tools, word rules and, one day, answers from a server. */
+  function change(now, parts) {
+    var out = JSON.parse(JSON.stringify(now));
+    if (is(parts)) ['name', 'room', 'way'].forEach(function (k) { if (has(parts, k)) out[k] = parts[k]; });
+    if (is(parts)) ['hero', 'world', 'feel', 'sound'].forEach(function (k) { if (is(parts[k])) Object.keys(out[k]).forEach(function (n) { if (has(parts[k], n)) out[k][n] = parts[k][n]; }); });
+    if (is(parts) && !has(parts, 'way') && (has(parts, 'room') || has(parts, 'feel'))) out.way = [];
+    return clean(out);
+  }
+
+  function numbers(feel) {
+    var out = {};
+    Object.keys(all.feel).forEach(function (k) {
+      Object.keys(all.feel[k].at).forEach(function (name) {
+        var at = all.feel[k].at[name], v = feel[k] / 50, n = v <= 1 ? at[0] + (at[1] - at[0]) * v : at[1] + (at[2] - at[1]) * (v - 1);
+        out[name] = name === 'rise_steps' ? round(n) : round(n * 100) / 100;
+      });
+    });
+    return out;
+  }
+
+  Remi.choices = { all: all, clean: clean, read: read, change: change, numbers: numbers, word: word, plain: plain, first: function () { return clean({}); } };
+  if (node) module.exports = Remi.choices;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

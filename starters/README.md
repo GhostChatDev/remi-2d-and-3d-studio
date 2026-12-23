@@ -20,4 +20,6 @@ Blanks in text files: `{{title}}` the name as typed, `{{name}}` the same for ins
 
 Keep it small. Somebody who has never seen it must be able to change the hero, the foe and the room at once.
 
+`from=remi.json` at the end of the command makes `side-action` with all that was chosen in Remi Studio (`web/remi`); `tools/remi.gd` writes it in. Each of its changes looks for one exact line of the starter and says so when that line is gone.
+
 **Working on a starter:** it has no `project.godot` that runs here, because its kits are missing. Make a game (`new side-action /tmp/try "Try"`), change it there, copy `game/`, `art/`, `tests/` and `tools/` (without `studio.gd`) back, then run the test above. That test also changes what people change first (`WISHES` in `proof/arcade/tests/test_starters.gd`: a longer chain, a higher jump, a larger picture) and wants everything green: a rule may ask for good feel, never for the numbers we began with.

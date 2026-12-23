@@ -1,0 +1,258 @@
+/* Puts the parts together: what is chosen now, undo, what is kept in this browser, the game, Remi's answers. */
+(function (root) {
+  'use strict';
+  var Remi = root.Remi, all = Remi.all, C = Remi.choices, by = function (id) { return document.getElementById(id); }, html = document.documentElement;
+  var now = C.first(), past = [], next = [], id = '', merged = '', mergedAt = 0, way = { done: false }, wayTimer = 0, wayRun = 0, drawing = false, sign = '#', wishes = [], games = {}, prefs = {}, paper, sent = 0, sendTimer = 0, was = { mode: '' }, stroke = null, returnTo = null, ready = false;
+
+  // --- kept in this browser, if it may be ------------------------------------------------------------------------------------------------
+  var store = { can: true, get: function (k) { try { return JSON.parse(localStorage.getItem('remi.' + k)); } catch (e) { store.can = false; return null; } }, set: function (k, v) { try { localStorage.setItem('remi.' + k, JSON.stringify(v)); return true; } catch (e) { store.can = false; return false; } } };
+  function keepHere() {
+    games[id] = { at: Date.now(), game: now };
+    var ids = Object.keys(games).sort(function (a, b) { return games[b].at - games[a].at; });
+    ids.slice(12).forEach(function (k) { delete games[k]; });
+    store.set('games', games); store.set('now', id); listGames();
+  }
+  function listGames() {
+    var box = by('games'), ids = Object.keys(games).sort(function (a, b) { return games[b].at - games[a].at; });
+    box.textContent = '';
+    if (!store.can) { box.append(Remi.tools.el('p', { class: 'empty', text: 'This page may not keep anything here. Use Keep to save a file.' })); return; }
+    ids.forEach(function (k) {
+      var g = games[k].game, a = all.worlds[g.world.mood][g.world.time].air;
+      box.append(Remi.tools.el('button', { type: 'button', class: 'navItem', 'aria-current': k === id, html: '<i style="background:linear-gradient(' + a[6] + ',' + a[3] + ')"></i>', onclick: function () { if (k !== id) { id = k; load(g, 'Here is "' + g.name + '" again.'); } menu(false); } }, [Remi.tools.el('span', { text: g.name })]));
+    });
+  }
+  function load(game, words) { past = []; next = []; now = C.clean(game); wishes = []; after({ whole: true }); if (words) say(words, { pose: 'cheer' }); }
+
+  // --- changing ---------------------------------------------------------------------------------------------------------------------------
+  /** The only way to change anything. key: changes with the same key within a second are one step for Undo (a slider, a name being written). */
+  function set(parts, key) {
+    var to = C.change(now, parts), t = Date.now();
+    if (JSON.stringify(to) === JSON.stringify(now)) { Remi.tools.update(); return false; }
+    if (!(key && key === merged && t - mergedAt < 1200)) { past.push(now); if (past.length > 80) past.shift(); }
+    merged = key || ''; mergedAt = t; next = [];
+    var old = now; now = to; after({ room: old.room !== to.room || old.feel !== to.feel, old: old });
+    return true;
+  }
+  function step(from, to, words) {
+    if (!from.length) { say('There is nothing more to take back.'); return; }
+    to.push(now); now = from.pop(); merged = ''; after({}); say(words);
+  }
+  function after(what) {
+    var old = what.old;
+    if (!old || JSON.stringify(old.room) !== JSON.stringify(now.room) || JSON.stringify(old.feel) !== JSON.stringify(now.feel)) find();
+    send(); show(); clearTimeout(after.t); after.t = setTimeout(keepHere, 400);
+  }
+  /** Not more than ten times a second: a slider sends faster than anybody sees. */
+  function send() {
+    var wait = 90 - (Date.now() - sent);
+    clearTimeout(sendTimer);
+    if (wait > 0) { sendTimer = setTimeout(send, wait); return; }
+    sent = Date.now(); Remi.game.send({ do: 'choose', choices: now });
+  }
+  function show() {
+    by('gameName').textContent = now.name; document.title = now.name + ' · Remi Studio';
+    by('undo').disabled = !past.length; by('redo').disabled = !next.length;
+    Remi.tools.update(); if (paper) paper.show(now.room);
+  }
+
+  // --- is there a way to the light? ---------------------------------------------------------------------------------------------------------
+  function find() {
+    var mine = ++wayRun, before = way.done ? !!way.way : null, search;
+    way = { done: false, start: true }; clearTimeout(wayTimer);
+    wayTimer = setTimeout(function slice() {
+      if (mine !== wayRun) return;
+      if (!search) search = Remi.way.search(now.room, C.numbers(now.feel), all.body);
+      var end = performance.now() + 7;
+      while (!search.done && performance.now() < end) search.next();
+      if (!search.done) { wayTimer = setTimeout(slice, 0); return; }
+      search.next(); way = { done: true, way: search.way, seen: search.seen, start: search.start };
+      now.way = search.way || []; keepHere(); Remi.tools.map();
+      if (before !== false && !way.way) say(way.start ? 'Wait. Like this nobody can reach the light.' : 'There is no ground under the start.', { must: true, pose: 'oops', acts: [['Undo', function () { step(past, next, 'Taken back. The light can be reached.'); }], ['Draw', function () { open('room'); }]] });
+      else if (before === false && way.way) say('Good. Now the light can be reached.', { pose: 'cheer' });
+    }, 260);
+  }
+
+  /** What is saved carries the way with it, for the tests of the game: so it waits until the search is over. */
+  function settled() { return new Promise(function (go) { (function look() { if (way.done || !ready) go(now); else setTimeout(look, 30); })(); }); }
+
+  // --- the game -----------------------------------------------------------------------------------------------------------------------------
+  function heard(w) {
+    var frog = Remi.frog;
+    if (w.e === 'jump') frog.hop();
+    if (w.e === 'hurt') frog.pose('oops', 900);
+    if (w.e === 'foe') { frog.pose('cheer', 1300); frog.remark(w.left ? 'One less. ' + w.left + ' to go.' : 'That was the last one!'); }
+    if (w.e !== 'now') return;
+    if (typeof w.coins === 'number' && was.coins !== undefined && w.coins > was.coins && w.coins === was.all) frog.say('Every single coin!', { pose: 'cheer' });
+    if (w.mode && w.mode !== was.mode) {
+      if (w.mode === 'won') frog.say('You are there! ' + w.time + ' seconds.' + (was.all && (w.coins === undefined ? was.coins : w.coins) < was.all ? ' Some coins are still waiting.' : ''), { pose: 'cheer' });
+      if (w.mode === 'lost') frog.say('Down. It happens to the best. Jump to try again.', { pose: 'oops' });
+    }
+    Object.keys(w).forEach(function (k) { was[k] = w[k]; });
+    if (w.cx !== undefined || w.cy !== undefined) { if (paper && drawing) paper.show(null, { x: was.cx, y: was.cy }); if (drawing) Remi.tools.map(); }
+  }
+  function draw(on) {
+    if (on === drawing) return;
+    drawing = on; document.body.classList.toggle('drawing', on);
+    Remi.game.send({ do: 'draw', on: on }); paper.open(on);
+    if (on) { paper.show(now.room, { x: was.cx || 0, y: was.cy === undefined ? 306 : was.cy }); Remi.frog.look(by('grid')); } else by('canvas').focus({ preventScroll: true });
+    Remi.tools.update();
+  }
+  var WHY = { needed: 'That one has to stay. Take its own sign to move it.', edge: 'The outer wall stays, or he falls out of the world.', coins: 'My purse is full: 99 coins.', foes: 'Twelve foes are enough for one room.' };
+  function stamp(cells, what, first) {
+    var room = now.room, why = '', at = null;
+    cells.forEach(function (c) { var r = Remi.room.put(room, c[0], c[1], what); room = r.room; if (r.why) { why = r.why; at = c; } });
+    if (first) stroke = 'stroke' + Date.now();
+    mergedAt = Date.now();                                                 // a stroke is one step for Undo, however long it takes
+    if (room !== now.room) set({ room: room }, stroke);
+    if (why && (first || why !== 'needed')) { paper.warn(at[0], at[1]); if (first) say(WHY[why], { pose: 'think' }); }
+  }
+
+  function play(on) {
+    if (on) {
+      if (!ready) return;
+      returnTo = document.activeElement; draw(false); document.body.classList.add('playing');
+      Remi.game.send({ do: 'play' }); by('canvas').focus();
+      var want = html.requestFullscreen || html.webkitRequestFullscreen;
+      if (want) try { Promise.resolve(want.call(html)).then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) { /* the window is large enough too */ }
+    } else {
+      document.body.classList.remove('playing');
+      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      by('canvas').focus({ preventScroll: true });
+    }
+  }
+
+  // --- words --------------------------------------------------------------------------------------------------------------------------------
+  function say(words, how) { Remi.frog.say(words, how); }
+  var ACT = {
+    undo: function () { step(past, next, 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
+    way: function () { showWay(); }, 'new': fresh, great: function () { great(); }, keep: function () { open('keep'); }
+  };
+  function wish(text) {
+    var a = Remi.wish(text, now), acts = null, changed = Object.keys(a.changes).length ? set(a.changes) : false;
+    if (a.order) { wishes.push(a.order); acts = [['Copy the order', copyOrder, true]]; }
+    if (a.changes.room) Remi.tools.which() !== 'room' && open('room', true);
+    if (a.act) ACT[a.act]();
+    say(a.says, { pose: a.pose || (changed ? 'cheer' : ''), acts: acts, must: true });
+  }
+  function great() { var f = {}; Object.keys(all.feel).forEach(function (k) { f[k] = 50; }); say(set({ feel: f }) ? 'The feel of the great ones. Those are the numbers we tested.' : 'It already has the feel of the great ones.', { pose: 'cheer' }); }
+  function copyOrder() { var t = Remi.share.order(now, wishes); (way.done ? Remi.share.copy(t) : settled().then(function () { t = Remi.share.order(now, wishes); return Remi.share.copy(t); })).then(function (ok) { if (ok) say('Copied. Give it to Ghost Code, or to any coding agent that has the studio.', { pose: 'cheer' }); else { open('keep'); showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }
+  function showWay() { if (!way.way) { say(way.done ? "I can't find one myself." : 'One moment, I am still looking.', { pose: 'think' }); return; } draw(false); Remi.game.send({ do: 'way', way: way.way }); say('Watch me. This is one way, there may be better ones.'); }
+  function fresh() { var n = Remi.tools.NAMES; id = 'g' + Date.now().toString(36); load({ remi: 1, name: n[Math.floor(Math.random() * n.length)] }, 'A fresh game. What shall it be called?'); open('name'); menu(false); }
+
+  // --- the panel "Keep" ---------------------------------------------------------------------------------------------------------------------
+  var showText = function () {};
+  function keepPanel(into, el, button) {
+    var box = el('textarea', { class: 'box', spellcheck: 'false', 'aria-label': 'Text of a game', placeholder: 'Put the text of a game here, then press Open the text.' }), pick = el('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: '' });
+    var take = function (text) { try { var g = C.read(text); id = 'g' + Date.now().toString(36); load(g, '"' + g.name + '" is open.'); box.value = ''; } catch (e) { say(e.message, { pose: 'oops' }); } };
+    showText = function (t) { box.value = t; box.focus(); box.select(); };
+    pick.addEventListener('change', function () { var f = pick.files[0]; if (!f) return; if (f.size > 200000) { say('That file is far too big for one of my games.', { pose: 'oops' }); return; } f.text().then(take); pick.value = ''; });
+    var zip = button('quiet wide', 'page', 'My game as a page', function () {
+      zip.disabled = true; say('Let me pack that for a moment.', { pose: 'think' });
+      settled().then(function () { return Remi.share.zip(now, function (w) { say(w, { pose: 'think' }); }); }).then(function (bytes) { zip.disabled = false; Remi.lastZip = bytes; Remi.share.down(Remi.share.slug(now.name) + '.zip', new Blob([bytes], { type: 'application/zip' })); say('Your game is packed: ' + Math.round(bytes.length / 1e6) + ' MB. Unpack it and open index.html.', { pose: 'cheer' }); })
+        .catch(function (e) { console.warn(e); zip.disabled = false; say('Oops, a piece is missing. Your game is safe. Check the net and try once more.', { pose: 'oops' }); });
+    });
+    into.append(el('div', { class: 'stack' }, [
+      button('primary wide', 'keep', 'Save the file', function () { settled().then(function () { Remi.share.down(Remi.share.slug(now.name) + '.remi.json', new Blob([Remi.share.text(now)], { type: 'application/json' })); }); say('Look in your downloads. If nothing came, this page may not save: use Copy the text.'); }),
+      button('quiet wide', 'copy', 'Copy the text', function () { var t = Remi.share.text(now); Remi.share.copy(t).then(function (ok) { if (ok) say('Copied. Paste it anywhere to keep it.', { pose: 'cheer' }); else { showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }),
+      zip, el('p', { class: 'hint', text: 'A zip with your whole game. It runs in any browser, also without the internet. If no download starts here, open Remi Studio in a tab of its own.' }),
+      button('quiet wide', 'agent', 'Give it to an agent', copyOrder), el('p', { class: 'hint', text: 'Copies a ready order for Ghost Code with everything you chose, and the wishes I could not do.' })]),
+    el('h3', { text: 'Open a game' }), el('div', { class: 'stack' }, [button('quiet wide', 'open', 'Open a file', function () { pick.click(); }), pick, box, button('quiet wide', 'file', 'Open the text', function () { take(box.value); })]));
+  }
+  function credits() {
+    var el = Remi.tools.el; open('keep');
+    by('panelTitle').textContent = 'Credits'; document.querySelector('.panel .lead').textContent = 'Who made what.';
+    var box = el('pre', { text: 'One moment.' }), d = el('details', {}, [el('summary', { text: 'All licences' }), box]), body = document.querySelector('.tool');
+    d.addEventListener('toggle', function () { fetch('licences.txt').then(function (r) { return r.text(); }).then(function (t) { box.textContent = t; }).catch(function () { box.textContent = 'The text lies beside this page as licences.txt.'; }); }, { once: true });
+    body.textContent = ''; body.append(el('div', { class: 'credits' }, [el('p', { text: 'Remi, the heroes, the places and the tunes are our own.' }), el('p', { text: 'Made with Godot Engine (MIT licence). Remi Studio is not made or approved by the Godot project.' }), el('p', { text: 'Letters: Inter (SIL Open Font License).' }), d]));
+  }
+
+  // --- what he says to what one does ----------------------------------------------------------------------------------------------------
+  var told = {}, HELLO = {
+    name: 'A good name is half the game. Look, it stands on the title.', hero: 'Pick somebody. Then tap a colour, he changes at once.', world: 'When is it, and how is the air?',
+    room: 'Draw with your finger or the mouse. I watch that the light can be reached.', feel: 'My favourite. Move one, then jump in the game.', sound: 'Turn it up a little. Every tune is ours.', keep: 'Take your game with you. It is yours.' };
+  var FEELS = { jump: ['Small, careful hops.', 'Up he goes!'], air: ['Floaty, like a leaf.', 'Snappy! Up and down like a spring.'], speed: ['A stroll in the evening.', 'Quick feet!'], blow: ['Light as a feather.', 'Now that is a blow.'], shake: ['Quite still.', 'Hold on tight!'] };
+  function react(p) {
+    if (p.hero && p.hero.look) say(p.hero.look === 'remi' ? "That's me! I brought my pencil." : all.heroes[p.hero.look].name + ', ' + all.heroes[p.hero.look].says + '.', { pose: 'cheer' });
+    else if (p.hero) Remi.frog.pose('cheer', 700);
+    if (p.world) say(p.world.time ? { morning: 'First light over the yard.', noon: 'High noon it is.', evening: 'The sun goes down. Nice and warm.', night: 'Night it is. I lit the moon.' }[p.world.time] : all.moods[p.world.mood].name + '. A whole new air.', { pose: 'cheer' });
+    if (p.sound && p.sound.tune) say(p.sound.tune === 'none' ? 'Only steps and blows.' : 'Listen: ' + all.tunes[p.sound.tune].says + '.');
+    if (p.feel) Object.keys(p.feel).forEach(function (k) { var v = p.feel[k]; if (Object.keys(p.feel).length === 1 && (v < 30 || v > 70)) { var line = FEELS[k][v > 70 ? 1 : 0]; if (by('says').textContent !== line) say(line); } });
+  }
+
+  // --- the page ---------------------------------------------------------------------------------------------------------------------------
+  function open(tool, soft) {
+    menu(false);
+    if (tool !== 'room') draw(false);
+    if (Remi.tools.which() !== tool || by('panelTitle').textContent === 'Credits') Remi.tools.open(tool);
+    if (tool === 'name' && ready && !soft) Remi.game.send({ do: 'title' }); else if (ready && was.mode === 'title') Remi.game.send({ do: 'play' });
+    if (tool === 'room' && ready && !soft) draw(true);
+    Remi.tools.update(); Remi.frog.look(by('panel'));
+    if (ready && !soft && !told[tool]) { told[tool] = true; say(HELLO[tool]); }
+  }
+  function menu(on) { document.body.classList.toggle('menuOpen', on); by('scrim').hidden = !on; if (on) by('new').focus(); }
+  function look() {
+    var dark = prefs.dark === undefined ? matchMedia('(prefers-color-scheme: dark)').matches : prefs.dark;
+    html.dataset.theme = dark ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]').content = dark ? '#10241f' : '#fff6e4';
+    by('theme').innerHTML = Remi.icon(dark ? 'sun' : 'moon') + '<span>' + (dark ? 'Light' : 'Dark') + '</span>';
+    html.classList.toggle('quietRemi', !!prefs.quiet); by('bubbles').setAttribute('aria-pressed', !prefs.quiet);
+    html.classList.toggle('calm', !!prefs.calm); by('calm').setAttribute('aria-pressed', !!prefs.calm); Remi.frog.still(!!prefs.calm);
+    Remi.game.send({ do: 'calm', on: !!prefs.calm || matchMedia('(prefers-reduced-motion: reduce)').matches });
+  }
+  function pref(k, v) { prefs[k] = v; store.set('prefs', prefs); look(); }
+
+  function start() {
+    var first = !games[id], broken = function (e) {
+      console.warn(e); document.body.classList.add('broken'); Remi.frog.say(e && e.plain ? e.message : 'Oops, that was me. A piece of my workshop did not come.', { must: true }); Remi.frog.pose('oops');
+      by('loadSays').textContent = store.can ? 'Your games are safe in this browser.' : 'Nothing of yours is lost.'; by('again').hidden = false; by('bar').hidden = true;
+    };
+    by('again').hidden = true; by('bar').hidden = false; document.body.classList.remove('broken');
+    Remi.game.open({ canvas: by('canvas'), start: now, studio: true, onEvent: heard, onProgress: function (p) {
+      if (document.body.classList.contains('broken')) return;
+      var n = Math.round(p * 100); by('bar').setAttribute('aria-valuenow', n); by('bar').firstChild.style.width = n + '%';
+      by('loadSays').textContent = p < 1 ? 'Remi is unpacking his workshop: ' + n + ' %' : 'All here. He lights the lamps.'; Remi.frog.look(by('bar'));
+    } }).then(function () {
+      ready = true; document.body.classList.remove('loading'); Remi.game.fit(by('canvas')); look(); send(); Remi.game.send({ do: 'play' });
+      if (matchMedia('(pointer: fine)').matches) by('canvas').focus({ preventScroll: true });
+      if (Remi.tools.which() === 'name') { Remi.tools.open('hero'); Remi.tools.update(); }
+      say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.' : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });
+      find();
+    }).catch(broken);
+  }
+
+  function begin() {
+    games = store.get('games') || {}; prefs = store.get('prefs') || {}; id = store.get('now') || '';
+    Object.keys(games).forEach(function (k) { if (!games[k] || !games[k].game) delete games[k]; else games[k].game = C.clean(games[k].game); });
+    if (games[id]) now = games[id].game; else id = 'g' + Date.now().toString(36);
+    Remi.icons(); Remi.frog.begin();
+    paper = Remi.paper.begin({ canvas: by('grid'), draw: stamp, end: function () { merged = ''; }, pan: function (x, y) { was.cx = x; was.cy = y; Remi.game.send({ do: 'show', x: x, y: y }); Remi.tools.map(); } });
+    Remi.tools.begin({ now: function () { return now; }, set: function (parts, key) { var did = set(parts, key); if (did) react(parts); return did; }, say: say, open: open, great: great, keep: keepPanel, showWay: showWay, way: function () { return way; }, drawing: function () { return drawing; }, draw: draw, corner: function () { return paper.corner(); },
+      goTo: function (x, y) { if (!drawing) draw(true); var c = paper.corner(); paper.pan(x - c.x, y - c.y); }, sign: function (s) { if (s) { sign = s; paper.sign = s; by('grid').classList.toggle('hand', s === 'hand'); if (!drawing) draw(true); Remi.tools.update(); } return sign; }, calm: function () { return !!prefs.calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } });
+    Remi.tools.open('hero'); show(); look(); listGames(); Remi.tools.faces().then(Remi.tools.update);
+    Remi.game.pad(by('pad'), Remi.game.send);
+
+    ['Make it night', 'Jump higher', 'More foes', 'Blue hero', 'Slower music', 'Call it Moss Bell'].forEach(function (t) { by('ideas').append(Remi.tools.el('button', { type: 'button', text: t, onclick: function () { wish(t); } })); });
+    by('composer').addEventListener('submit', function (e) { e.preventDefault(); var t = by('wish').value.trim(); if (!t) return; wish(t); by('wish').value = ''; by('send').disabled = true; });
+    by('wish').addEventListener('input', function () { by('send').disabled = !by('wish').value.trim(); });
+    by('undo').addEventListener('click', ACT.undo); by('redo').addEventListener('click', ACT.redo);
+    by('play').addEventListener('click', function () { play(true); }); by('tap').addEventListener('click', function () { play(true); }); by('leave').addEventListener('click', function () { play(false); });
+    by('new').addEventListener('click', fresh); by('menu').addEventListener('click', function () { menu(true); }); by('scrim').addEventListener('click', function () { menu(false); });
+    by('theme').addEventListener('click', function () { pref('dark', html.dataset.theme !== 'dark'); }); by('calm').addEventListener('click', function () { pref('calm', !prefs.calm); });
+    by('bubbles').addEventListener('click', function () { pref('quiet', !prefs.quiet); if (!prefs.quiet) say('Here I am again.', { pose: 'wave' }); });
+    by('credits').addEventListener('click', function () { credits(); menu(false); }); by('again').addEventListener('click', start);
+    by('canvas').addEventListener('pointerdown', function () { by('canvas').focus({ preventScroll: true }); });
+    document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && document.body.classList.contains('playing')) play(false); });
+    addEventListener('pointerdown', function (e) { document.body.classList.toggle('touch', e.pointerType === 'touch'); }, true);
+    if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+    addEventListener('keydown', function (e) {
+      var writing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range';
+      if ((e.ctrlKey || e.metaKey) && !writing && /^[zy]$/i.test(e.key)) { e.preventDefault(); (e.key.toLowerCase() === 'y' || e.shiftKey ? ACT.redo : ACT.undo)(); }
+      if (e.key === 'Escape') { if (document.body.classList.contains('menuOpen')) { menu(false); by('menu').focus(); } else if (document.body.classList.contains('playing') && !document.fullscreenElement) play(false); }
+    }, true);
+    addEventListener('dragover', function (e) { e.preventDefault(); });
+    addEventListener('drop', function (e) { e.preventDefault(); var f = e.dataTransfer.files[0]; if (f && f.size < 200000) f.text().then(function (t) { try { var g = C.read(t); id = 'g' + Date.now().toString(36); load(g, '"' + g.name + '" is open.'); } catch (x) { say(x.message, { pose: 'oops' }); } }); });
+    addEventListener('error', function (e) { if (ready && e.message) console.warn('Remi heard: ' + e.message); });
+    start();
+  }
+  Remi.app = { now: function () { return now; }, set: set, open: open, wish: wish, way: function () { return way; }, game: function () { return was; }, drawing: function () { return drawing; } };
+  begin();
+})(globalThis);

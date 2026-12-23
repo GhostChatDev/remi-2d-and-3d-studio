@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Writes choices.json: every choice of Remi Studio, its words, its limits and its colours. The page (choices.js), the game
+(godot/choices.gd) and tools/remi.gd of the studio read only that file, so the three can never disagree.
+   python3 web/remi/tools/make_choices.py            after a change here; tests/page.test.js says when it was forgotten"""
+import json, math, pathlib, sys
+
+HERE = pathlib.Path(__file__).resolve().parent.parent
+
+
+# --- colours: mixed in a space where equal steps look equal (OKLCH) ------------------------------------------------------------------
+def hexed(L, C, h):
+    for _ in range(40):                                  # less colour until the screen can show it
+        a, b = C * math.cos(math.radians(h)), C * math.sin(math.radians(h))
+        l, m, s = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+        rgb = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+        if all(-0.002 <= v <= 1.002 for v in rgb):
+            break
+        C *= 0.95
+    return "#" + "".join("%02x" % round(255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)) for v in (min(max(x, 0), 1) for x in rgb))
+
+
+def mix(a, b, t):
+    turn = (b[2] - a[2] + 180) % 360 - 180
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + turn * t)
+
+
+def ramp(points, n):
+    """points: [(place 0..1, L, C, h)]"""
+    out = []
+    for i in range(n):
+        t = i / (n - 1)
+        k = max(j for j in range(len(points) - 1) if points[j][0] <= t + 1e-9)
+        a, b = points[k], points[k + 1]
+        out.append(hexed(*mix(a[1:], b[1:], (t - a[0]) / (b[0] - a[0]))))
+    return out
+
+
+# Moods: hue of the shadows, hue of the middle, how strong, and the hue of what hangs.
+MOODS = {
+    "mist": ("Mist", 265, 205, 1.0, 340), "meadow": ("Meadow", 235, 145, 1.25, 20),
+    "ember": ("Ember", 330, 35, 1.45, 285), "lilac": ("Lilac", 280, 312, 1.35, 200)}
+# Times: lightness of the darkest, of the middle and of the brightest tone; hue and strength of the sky near the light; the light itself; how high it stands (px in place.gd).
+TIMES = {
+    "morning": ("Morning", 0.175, 0.60, 0.96, 95, 0.055, 0.0, ["#7a2f3c", "#c4543f", "#f08c48", "#ffc566", "#ffe9a6", "#fffbe6"], 1750),
+    "noon": ("Noon", 0.21, 0.69, 0.98, 215, 0.035, 0.0, ["#8a5a2a", "#d08a3a", "#f4bc58", "#ffe08a", "#fff4c8", "#ffffff"], 1815),
+    "evening": ("Evening", 0.165, 0.53, 0.90, 52, 0.125, 0.45, ["#5a1838", "#a02c44", "#e4563c", "#ff8a4a", "#ffb868", "#ffe2a4"], 1712),
+    "night": ("Night", 0.12, 0.385, 0.76, 235, 0.045, 0.0, ["#26305e", "#4a5c94", "#8094c4", "#b4c8e4", "#dcecf8", "#ffffff"], 1790)}
+FIRST = {"air": ["#0b1020", "#141c34", "#1d2f4b", "#294661", "#3a6077", "#558089", "#7ba39a", "#a9c4a6", "#d9dfb6", "#fbf3cf"],      # mist in the morning is the tested place itself
+         "cloth": ["#241634", "#45264c", "#6e3c5e", "#9c5c6c", "#c98a80"]}
+
+
+def world(mood, time):
+    if (mood, time) == ("mist", "morning"):
+        return FIRST
+    _, dark, mid, much, cloth = MOODS[mood]
+    _, low, half, top, sky, strong, turns, _, _ = TIMES[time]
+    m = mix((half, 0.055 * much, mid), (half, 0.09, 25), turns)
+    air = ramp([(0, low, 0.030 * much, dark), (0.22, low + (half - low) * 0.36, 0.045 * much, dark + ((mid - dark + 180) % 360 - 180) * 0.35), (0.6, *m), (1, top, strong, sky)], 10)
+    return {"air": air, "cloth": ramp([(0, low + 0.02, 0.05, cloth - 25), (0.5, half * 0.72, 0.085, cloth), (1, half + 0.10, 0.08, cloth + 30)], 5)}
+
+
+COLOURS = {
+    "leaf": ("Leaf green", ["#17463a", "#2f9168", "#4db87a", "#86db93", "#c9f2b4"]), "sea": ("Sea", ["#0f3a48", "#1f7f8a", "#3fb8b4", "#8ae4d0", "#dcfbea"]),
+    "sky": ("Sky blue", ["#1a2f66", "#3268b4", "#4f9ee4", "#94cdf8", "#dff4ff"]), "night": ("Night blue", ["#0f1230", "#222a5c", "#3a478c", "#6478bc", "#a8bce4"]),
+    "lilac": ("Lilac", ["#26124a", "#54308a", "#8a54c4", "#bd8ae6", "#f0ccff"]), "rose": ("Rose", ["#5a1a44", "#b03c78", "#ec6ea0", "#ffa8c0", "#ffe0e4"]),
+    "red": ("Red", ["#4a1030", "#a02440", "#e04848", "#ff8a68", "#ffd0a8"]), "orange": ("Orange", ["#7a2f1c", "#d8652a", "#f5863a", "#ffa659", "#ffd29a"]),
+    "gold": ("Gold", ["#6e4418", "#c4841f", "#f2b63c", "#ffdc78", "#fff6cf"]), "sand": ("Sand", ["#5a4038", "#a07a5c", "#d4ae84", "#f0d8b0", "#fff6e0"]),
+    "snow": ("Snow", ["#3c4a70", "#8c9cbc", "#ccd8e8", "#f0f6fa", "#ffffff"]), "coal": ("Coal", ["#0a0a14", "#1e2030", "#363a50", "#5c6480", "#98a4bc"])}
+
+# A hero: his file in godot/heroes, two zones for colours (words, ramps of that file, his own colour), the light his blade leaves.
+HEROES = {
+    "remi": {"name": "Remi", "says": "the frog with the giant pencil", "zones": [["Skin", ["skin"]], ["Apron and pencil", ["apron"]]],
+             "blade": ["7a2f1c", "e06a2c", "ffb454", "ffe9a8", "ffffff"], "ghost": ["5cc98a", "3f9a72", "2f6f5c"], "show": ["#4db87a", "#f5863a"]},
+    "wanderer": {"name": "Wanderer", "says": "a short coat and a long scarf", "zones": [["Coat", ["coat"]], ["Scarf", ["sash"]]],
+                 "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "show": ["#4f86b8", "#f2742f"]},
+    "tin": {"name": "Tin", "says": "a small knight with a lamp inside", "zones": [["Armour", ["coat"]], ["Feather and cape", ["sash"]]],
+            "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["5c8ea4", "3f6a84", "2f4a66"], "show": ["#5c8ea4", "#e4564a"]},
+    "nettle": {"name": "Nettle", "says": "a pointed hood and a long cape", "zones": [["Hood and cape", ["coat"]], ["Lining", ["sash"]]],
+               "blade": ["143a3a", "2f8a72", "7ad8a4", "d4fbd0", "ffffff"], "ghost": ["8a54c4", "5f3a90", "43286a"], "show": ["#8a54c4", "#a6d69a"]}}
+
+# A slider goes from 0 to 100; 50 is the number we tested. at: the numbers at 0, 50 and 100, straight lines between them.
+FEEL = {
+    "jump": {"name": "Jump", "low": "small hops", "high": "over the house", "at": {"jump_height": [84.0, 138.0, 192.0], "kick_height": [84.0, 116.0, 146.0]}},
+    "air": {"name": "In the air", "low": "floaty", "high": "snappy", "at": {"rise_steps": [30, 20, 14], "fall_ratio": [1.0, 1.5, 2.1], "apex_part": [0.4, 0.5, 0.9]}},
+    "speed": {"name": "Speed", "low": "a stroll", "high": "a storm", "at": {"run_speed": [3.5, 5.75, 8.5], "dash_speed": [7.0, 10.0, 13.0], "kick_speed": [5.0, 6.6, 8.4]}},
+    "blow": {"name": "Weight of a blow", "low": "a feather", "high": "a hammer", "at": {"BLOW": [0.35, 1.0, 1.9]}},
+    "shake": {"name": "Shake", "low": "calm", "high": "an earthquake", "at": {"SHAKE": [0.0, 1.0, 2.0]}}}
+
+# The hero's body and all of his moving that no slider changes: way.js plays it, tests/test_remi.gd compares it with the kit.
+BODY = {"w": 28, "h": 72, "run_steps": 5, "stop_steps": 4, "air_steps": 6, "air_stop": 8, "fall_max": 15.0, "jump_cut": 0.35, "coyote": 6, "buffer": 6, "corner": 11,
+        "dash_steps": 18, "air_dash_steps": 14, "dash_rest": 4, "air_dashes": 1, "wall_slide": 3.3, "wall_reach": 8, "kick_lock": 7, "apex": 4}
+
+ROOM = [
+    "############################################################", *["#..........................................................#"] * 4,
+    "#.....................................d....................#", *["#..........................................................#"] * 2,
+    "#...................................ooo.....ooo............#", "#..........................................f...............#",
+    "#..............................########################....#", "#..............................########################....#",
+    "#................................w...l.......w...l....#....#", "#............o........................................#....#",
+    "#............G........................................#....#", "#..........------.....................................#....#",
+    "#...........l.........................................#....#", "#.....a..............ooo...b..........c......h.......e.....#",
+    "#........................................................--#", "#..............................ooo.........................#",
+    "#...............................#..........................#".replace("...#...", ".###...", 1), "#...P..........................###.......f........f........#",
+    "############################################################", "############################################################"]
+
+TUNES = {
+    "run": {"name": "Run to the light", "says": "quick, a harp and a horn"}, "pond": {"name": "Moonlit pond", "says": "slow and round"},
+    "clock": {"name": "The clockwork", "says": "it ticks, it hurries"}, "none": {"name": "No tune", "says": "only steps and blows"}}
+
+SIGNS = {"#": ["block", "Block", "solid ground and walls"], "-": ["plank", "Plank", "jump through it from below"], "^": ["spikes", "Spikes", "they hurt"],
+         "o": ["coin", "Coin", "to be collected"], "f": ["foe", "Foe", "wants a fight"], "P": ["start", "Start", "here the hero begins"], "G": ["light", "The light", "here the game is won"],
+         ".": ["air", "Rubber", "takes away"]}
+
+
+def main():
+    data = {
+        "about": "Written by tools/make_choices.py. Change it there.", "version": 1,
+        "name": {"first": "Little Lantern", "most": 24, "signs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-+/'"},
+        "heroes": HEROES, "colours": {k: {"name": n, "ramp": r} for k, (n, r) in COLOURS.items()},
+        "moods": {k: {"name": v[0]} for k, v in MOODS.items()},
+        "times": {k: {"name": v[0], "sun": v[7], "high": v[8]} for k, v in TIMES.items()},
+        "worlds": {m: {t: world(m, t) for t in TIMES} for m in MOODS},
+        "feel": FEEL, "body": BODY, "tunes": TUNES, "signs": SIGNS,
+        "room": {"wide": 60, "high": 24, "tile": 24, "picture": [480, 270], "hidden": "abchdelw", "coins": 99, "foes": 12, "first": ROOM},
+        "first": {"hero": {"look": "remi", "main": "own", "second": "own"}, "world": {"mood": "mist", "time": "morning"},
+                  "feel": {k: 50 for k in FEEL}, "sound": {"tune": "run", "music": 6, "loud": 8}}}
+    assert all(len(r) == 60 for r in ROOM) and len(ROOM) == 24, [len(r) for r in ROOM]
+    text = json.dumps(data, indent=1)
+    (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "choices.json").write_text(text + "\n")
+
+
+main()

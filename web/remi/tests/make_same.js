@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+/* Writes tests/godot/same.json (broken and whole texts and what has to become of them) and ways.json (rooms with a way through them).
+   The page and the game read both: they have to agree on every line.     node web/remi/tests/make_same.js */
+'use strict';
+const fs = require('fs'), path = require('path');
+const C = require('../page/choices.js'), R = require('../page/room.js'), W = require('../page/way.js'), all = C.all;
+let seed = 20;
+const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * n); };
+const signs = Object.keys(all.signs), first = all.room.first;
+const wild = () => { let r = first; for (let i = 0; i < 40; i++) r = R.put(r, rnd(60), rnd(24), signs[rnd(signs.length)]).room; return r; };
+const junk = first.map((l, y) => l.split('').map((c, x) => ((x * 7 + y * 5) % 11 === 0 ? 'P' : (x + y) % 9 === 0 ? 'f' : (x * y) % 13 === 0 ? 'Z' : c)).join(''));
+const inputs = [null, {}, [], 'a', { remi: 1 }, { name: '  the   MOON & sun!! ' }, { name: 'a very long name that does not fit at all' }, { name: 5 }, { name: '森' }, { name: 'Moss Bell' },
+  { hero: { look: 'king', main: 'sky', second: 'plaid' } }, { hero: { look: 'tin', main: 'rose', second: 'gold' } }, { hero: 'tin' }, { world: { mood: 'ember', time: 'night' } }, { world: { mood: 1, time: 'never' } },
+  { feel: { jump: 1000, air: -5, speed: 33.4, blow: '90', shake: 0 } }, { feel: { jump: 10.5, air: 49.5 } }, { sound: { tune: 'clock', music: 11, loud: -1 } }, { sound: { tune: 'none', music: 3.6 } }, { room: [] }, { room: first.slice(1) }, { room: junk }, { room: wild() }, { room: wild() },
+  { room: first.map((l) => l.replace('P', '.')) }, { room: first.map((l) => l.replace('G', '.')) }, { way: [[1, 2, [[3, 4]]], [5, 6]] }, { way: [[1, 2, [[4000, 9000], [-1, -1]]]] }, { way: 'left' }, { way: [[1]] }, { way: [[1, 2, 'x']] }];
+const feels = [all.first.feel, { jump: 0, air: 0, speed: 0, blow: 0, shake: 0 }, { jump: 100, air: 100, speed: 100, blow: 100, shake: 100 }, { jump: 37, air: 81, speed: 12, blow: 66, shake: 94 }];
+
+/** Rooms as people draw them: steps, pits with spikes, walls, the light somewhere on the ground. */
+function drawn() {
+  let r = R.empty(); const put = (x, y, s) => { r = R.put(r, x, y, s).room; };
+  for (let i = 0; i < 9 + rnd(8); i++) { const x = 4 + rnd(50), y = 8 + rnd(13), w = 2 + rnd(7), s = rnd(3) ? '#' : '-'; for (let k = 0; k < w; k++) put(x + k, y, s); }
+  for (let i = 0; i < 3; i++) { const x = 10 + rnd(45); for (let y = 16 + rnd(4); y < 22; y++) put(x, y, '#'); }
+  for (let i = 0; i < 4; i++) { const x = 9 + rnd(46); for (let k = 0; k < 1 + rnd(3); k++) if (R.at(r, x + k, 22) === '#' && R.at(r, x + k, 21) === '.') put(x + k, 21, '^'); }
+  const ground = []; for (let y = 4; y < 22; y++) for (let x = 14; x < 58; x++) if (R.at(r, x, y) === '.' && R.at(r, x, y - 1) === '.' && R.at(r, x, y - 2) === '.' && '#-'.includes(R.at(r, x, y + 1))) ground.push([x, y]);
+  const far = ground[rnd(ground.length)]; put(far[0], far[1], 'G');
+  return r;
+}
+function main() {
+  const same = { clean: inputs.map((i) => [i, C.clean(i)]), numbers: feels.map((f) => [f, C.numbers(f)]) }, ways = [];
+  for (let i = 0; ways.length < 60 && i < 400; i++) {
+    const room = drawn(), feel = { ...all.first.feel, jump: rnd(101), air: rnd(101), speed: rnd(101) }, s = W.find(room, C.numbers(feel), all.body);
+    if (s.way && s.way.length > 1) ways.push({ room, feel, way: s.way });
+  }
+  return { 'same.json': JSON.stringify(same) + '\n', 'ways.json': JSON.stringify(ways).replace(/\},\{"room"/g, '},\n{"room"') + '\n' };
+}
+module.exports = main;
+if (require.main === module) for (const [name, text] of Object.entries(main())) { fs.writeFileSync(path.join(__dirname, 'godot', name), text); console.log(name, text.length); }

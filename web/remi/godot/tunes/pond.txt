@@ -1,0 +1,45 @@
+# Moonlit pond: D major, 16 bars, slow and round, for SndBand (how to write one: kit/sound/snd_song.gd). A fight brings bass, drums and horn.
+title Moonlit Pond
+bpm 100
+echo 0.75 0.34
+
+voice tune flute vol=1.25 attack=0.03
+voice harp wire bright=0.22 decay=2.2 ring=0.6
+voice horn brass vol=0.6 lp=2600
+voice low pipes attack=0.16 ring=0.35 release=0.35
+voice drive bass drive=0.9
+voice chime bell decay=1.0 ring=1.8
+
+layer song  p1    db=1
+layer harp  p2    db=1
+layer pad   o1    db=-3
+layer bass  w     db=-4 from=0.20 full=0.32
+layer drums d h   db=-2 from=0.35 full=0.50
+layer horns b     db=-3 from=0.65 full=0.80
+chords o1
+phrase @harp o4 l4 d f+ a b >d f+ a b >d f+
+sting won @chime o5 l8 d f+ a >d4 f+4 a2
+shot finale F
+
+A p1 @tune v14 o5 l8 | f+4. e d4 <a4 | b4. a f+2 | g4. a b4 >d4< | a2. r4 | f+4. a >d4 e4 | c+4. <b a4 f+4 | g4 b4 >d4. e< | e2. r4 |
+A p2 @harp v11 o3 l8 | d a >d f+ a f+ d <a | <b> f+ b >d f+ d <b f+ | <g> d g b >d <b g d | <a> e a >c+ e c+ <a e | d a >d f+ a f+ d <a | <f+> c+ f+ a >c+ <a f+ c+ | <g> d g b >d <b g d | <a> e a >c+ e c+ <a e |
+A o1 @low v12 o2 l1 | {da>df+} | {<b>f+b>d} | {<g>dgb} | {<a>ea>c+} | {da>df+} | {<f+>c+f+a} | {<g>dgb} | {<a>ea>c+} |
+A w @drive v13 o2 l8 | d4. d a4 d4 | <b4. b> f+4 <b4> | <g4. g> d4 <g4> | <a4. a> e4 <a4> | d4. d a4 d4 | <f+4. f+> c+4 <f+4> | <g4. g> d4 <g4> | <a4. a> e4 a4 |
+A d l8 | [k r r k s r k r]7 k r r k s r t m |
+A h l8 | [h h h h h h h h]8 |
+A b @horn v10 o4 l2 | f+ a | f+ d | g b | a e | f+ a | c+ f+ | b g | e a |
+
+B p1 @tune v14 o5 l8 | b4. a g4 d4 | f+4. e d2 | e4. f+ g4 e4 | f+2. a4 | b4. >d< a4 f+4 | g4. f+ e4 d4 | e4 g4 f+4 c+4 | d2. r4 |
+B p2 @harp v11 o3 l8 | <g> d g b >d <b g d | d a >d f+ a f+ d <a | <e> <b> e g b g e <b> | <b> f+ b >d f+ d <b f+ | <g> d g b >d <b g d | <e> <b> e g b g e <b> | <a> e a >c+ e c+ <a e | d a >d f+ a f+ d <a |
+B o1 @low v12 o2 l1 | {<g>dgb} | {da>df+} | {<e>egb} | {<b>f+b>d} | {<g>dgb} | {<e>egb} | {<a>ea>c+} | {da>df+} |
+B w @drive v13 o2 l8 | <g4. g> d4 <g4> | d4. d a4 d4 | <e4. e b4 e4> | <b4. b> f+4 <b4> | <g4. g> d4 <g4> | <e4. e b4 e4> | <a4. a> e4 a4 | d4. d a4 d4 |
+B d l8 | [k r r k s r k r]7 k r s s t t m s |
+B h l8 | [h h h h h h h h]7 h h h h y2 |
+B b @horn v10 o4 l2 | g b | a f+ | g e | f+ b | b g | e g | a e | f+ d |
+
+F b @chime v15 o4 l1 | {df+} | r1 |
+F o1 @low v15 o2 l1 | {da>df+} | r1 |
+F d l1 | k | r1 |
+F h v15 l1 | y | r1 |
+
+play A B

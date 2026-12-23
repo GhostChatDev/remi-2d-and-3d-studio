@@ -12,6 +12,8 @@ godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"
 
 About 15 seconds later `../my-game` holds a small whole game: a gray room, a hero who runs, jumps, dashes and cuts, a foe, sound, menus, exports and tests. Play it with `godot --path ../my-game`, then tell your AI what it shall become.
 
+**In a browser: Remi Studio** ([web/remi](web/remi)). Remi the frog, a game that runs at once, and seven tools that change it while one plays. What was chosen there comes here as one small file: `new side-action ../my-game "My Game" from=remi.json` makes the whole Godot project of it.
+
 **For an AI (Ghost Code, Claude Code, Codex, Cursor and others):** start at [AGENTS.md](AGENTS.md). It names the few sections to read for each kind of game and each job; [CONTENTS.md](CONTENTS.md) gives the lines and size of every section. Never read everything.
 
 ## The arcade

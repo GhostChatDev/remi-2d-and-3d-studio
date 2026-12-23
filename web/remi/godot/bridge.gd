@@ -1,0 +1,339 @@
+class_name RemiBridge
+extends GameMain
+## The game of the starter with an ear for the page around it. The page sends one line of JSON, {"do": ...}; the game answers with lines, {"e": ...}.
+## Everything that comes in goes through choices.gd first: only known words and numbers inside their limits reach the game. No network, no eval.
+##   {"do": "choose", "choices": remi.json}   changes the running game, only what is different, without a reload
+##   {"do": "draw", "on": true}               the world stands still and the picture goes where {"do": "show", "x": 0, "y": 306} says
+##   {"do": "play"} {"do": "title"} {"do": "press", "act": "jump", "down": true} {"do": "way", "way": [...]} {"do": "calm", "on": true}
+## On a page: window.RemiPage = {start: "<remi.json>", studio: true, heard: function (line) {}}; the game puts its ear there as RemiPage.tell.
+## Pictures and tunes from outside have one door each: wear(sheet), paint(ramps, high), tune(path).
+
+const Choices := preload("res://remi/choices.gd")
+const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
+const PAINT: Shader = preload("res://remi/paint.gdshader")
+const EVERY: int = 6                             # steps between two words about where the hero is
+
+var limits := Choices.new()
+var mine: Dictionary
+var studio: bool = true                          # false: the game out of the zip, without tools
+var drawing: bool = false
+var shown := Vector2.ZERO                        # upper left corner of the picture while somebody draws
+var said: Array[Dictionary] = []                 # without a page (tests): the last words of the game
+var _page: JavaScriptObject
+var _ear: JavaScriptObject
+var _sheets: Dictionary = {}                     # look -> {sheet, view, paint, own}
+var _hints: Dictionary = {}                      # all of the starter
+var _guide: WayBot
+var _was: Dictionary = {}
+
+
+func _ready() -> void:
+	var first: Variant = null
+	if OS.has_feature("web"):
+		_page = JavaScriptBridge.get_interface("RemiPage")
+	if _page != null:
+		first = JSON.parse_string(str(_page.start))
+		studio = bool(_page.studio)
+		_ear = JavaScriptBridge.create_callback(func(words: Array) -> void: hear(str(words[0]) if not words.is_empty() else ""))
+		_page.tell = _ear
+	settings_file = "user://remi.cfg"
+	mine = limits.clean(first)
+	_numbers()
+	_look()
+	settings.merge({"SOUND": mine.sound.loud, "MUSIC": mine.sound.music}, true)
+	super()
+	if studio:
+		settings.merge({"SOUND": mine.sound.loud, "MUSIC": mine.sound.music, "LESS MOTION": 0}, true)
+		_apply()
+	_say({"e": "ready", "choices": mine})
+
+
+func _say(what: Dictionary) -> void:
+	if _page != null:
+		_page.heard(JSON.stringify(what))
+	else:
+		said.append(what)
+		if said.size() > 60:
+			said.pop_front()
+
+
+## A line from the page. What nobody knows is left lying.
+func hear(line: String) -> void:
+	var w: Variant = JSON.parse_string(line)
+	if not w is Dictionary or not w.get("do") is String:
+		return
+	match w.do:
+		"choose": choose(limits.clean(w.get("choices")))
+		"draw": draw(bool(w.get("on", false)))
+		"show": _show_at(Vector2(_number(w.get("x")), _number(w.get("y"))))
+		"play": play()
+		"title": title()
+		"calm":
+			settings["LESS MOTION"] = int(bool(w.get("on", false)))
+			_apply()
+		"press" when w.get("act") is String and ActInput.ACTIONS.has("act_" + w.act):
+			if bool(w.get("down", false)):
+				Input.action_press("act_" + w.act)
+			else:
+				Input.action_release("act_" + w.act)
+		"pause" when mode == Mode.PLAY or mode == Mode.PAUSE:
+			Input.action_press("game_pause")
+			Input.action_release.call_deferred("game_pause")
+		"way": show_way(limits.way(w.get("way")))
+
+
+func _number(v: Variant) -> float:
+	return clampf(v, -10000.0, 10000.0) if (v is float or v is int) and is_finite(v) else 0.0
+
+
+# --- what somebody chose ----------------------------------------------------------------------------------------------------------
+
+## Only what differs from now is touched, and only as much of the game as it needs.
+func choose(new: Dictionary) -> void:
+	var old := mine
+	mine = new
+	var anew: bool = new.room != old.room or new.hero.look != old.hero.look
+	_numbers()
+	if new.hero != old.hero:
+		_look()
+	if anew:
+		_again()
+	elif new.hero != old.hero:
+		_glow()
+	if new.feel != old.feel and not anew:
+		var hp := room.hero.hp
+		room.hero.set_feel(GameData.feel())
+		room.hero.hp = hp
+	if new.world != old.world:
+		_paint_place()
+	if new.sound != old.sound:
+		settings.merge({"SOUND": new.sound.loud, "MUSIC": new.sound.music}, true)
+		_apply()
+	if new.sound.tune != old.sound.tune:
+		tune(GameData.MUSIC)
+	hud.queue_redraw()
+
+
+## The numbers of GameData, which are changeable here (see tools/build.js).
+func _numbers() -> void:
+	var n: Dictionary = limits.numbers(mine.feel)
+	for key: String in n:
+		if key in ["BLOW", "SHAKE"]:
+			continue
+		GameData.HERO[key] = n[key]
+	GameData.BLOW = n.BLOW
+	GameData.SHAKE = n.SHAKE
+	GameData.ROOM.assign(mine.room)
+	var whole := "".join(mine.room)
+	if _hints.is_empty():
+		_hints = GameData.HINTS.duplicate()
+	GameData.HINTS = {}
+	for letter: String in _hints:                # a hint whose place somebody drew over is not given
+		if letter in whole:
+			GameData.HINTS[letter] = _hints[letter]
+	GameData.MUSIC = "" if mine.sound.tune == "none" else "res://remi/tunes/%s.res" % mine.sound.tune
+	ProjectSettings.set_setting("application/config/name", mine.name)
+	get_window().title = mine.name + (" · Remi Studio" if studio else "")
+
+
+func _look() -> void:
+	var hero: Dictionary = limits.all.heroes[mine.hero.look]
+	GameData.FEEL = {"blade": hero.blade, "ghost": hero.ghost, "signature": GameData.FEEL.signature}
+	if not _sheets.has(mine.hero.look):
+		_sheets[mine.hero.look] = _open(mine.hero.look)
+	var s: Dictionary = _sheets[mine.hero.look]
+	var ramps: Dictionary = limits.hero_ramps(mine.hero, s.own)
+	var tones := PackedColorArray()
+	for name: String in s.own:
+		for c: String in ramps[name]:
+			tones.append(Color(c))
+	tones.resize(40)
+	(s.paint as ShaderMaterial).set_shader_parameter("tones", tones)
+	(s.view as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
+	wear(s.sheet)
+
+
+## A sheet whose colours are only numbers of tones (tools/build.js), painted once on the graphics card whenever somebody picks a colour.
+func _open(look: String) -> Dictionary:
+	var sheet := SprSheet.open("res://remi/heroes/" + look)
+	var view_ := SubViewport.new()
+	view_.size = Vector2i(sheet.texture.get_size())
+	view_.transparent_bg = true
+	view_.disable_3d = true
+	view_.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	var paper := Sprite2D.new()
+	paper.centered = false
+	paper.texture = sheet.texture
+	paper.material = ShaderMaterial.new()
+	paper.material.shader = PAINT
+	view_.add_child(paper)
+	add_child(view_)
+	sheet.texture = view_.get_texture()
+	return {"sheet": sheet, "view": view_, "paint": paper.material, "own": JSON.parse_string(FileAccess.get_file_as_string("res://remi/heroes/%s.ramps.json" % look))}
+
+
+## From the next build() on the hero wears this sheet.
+func wear(sheet: SprSheet) -> void:
+	SprSheet._open[HERO_ART] = sheet
+
+
+func _glow() -> void:
+	var feels := FxFeel.of(room.hero)
+	if feels != null:
+		feels.style = FxStyle.from(GameData.FEEL)
+		feels.trail.colours = feels.style.blade
+
+
+func tune(path: String) -> void:
+	if path == "":
+		SndBand.stop()
+	else:
+		SndBand.start(path)
+
+
+func _paint_place() -> void:
+	paint(limits.world_ramps(mine.world), int(limits.all.times[mine.world.time].high))
+
+
+## Other colours for the place, at once: its pictures hold only numbers of tones. high: how high the light stands, as in place.gd.
+func paint(ramps: Dictionary, high: int) -> void:
+	var place := room.place
+	var im := Image.create_empty(16, ramps.size(), false, Image.FORMAT_RGB8)
+	var i := 0
+	for name: String in place.data.ramps:
+		var row := PackedColorArray(Array(ramps[name]).map(func(c: String) -> Color: return Color(c)))
+		place.ramps[i] = row
+		for x in 16:
+			im.set_pixel(x, i, row[mini(x, row.size() - 1)])
+		i += 1
+	place.colours.update(im)
+	var floor_y := room.map.area().size.y - GameData.PICTURE.y
+	place.light.data.pivot[1] = floor_y * 0.12 + GameData.PICTURE.y - high
+	place.light.swing = place.light.swing
+	room.map.colours.merge({"wood": place.colour(8), "spike": place.colour(7)}, true)
+	for part in room.map.get_children():
+		if part is Node2D:
+			part.queue_redraw()
+
+
+# --- the room ---------------------------------------------------------------------------------------------------------------------
+
+func build() -> void:
+	super()
+	_guide = null
+	_was = {}
+	_paint_place()
+	for l: Dictionary in room.place.layers:          # what hangs, hangs only where its beam still is
+		if l.has("hang"):
+			l.node.things.assign(l.node.things.filter(_holds))
+	room.hero.moved.connect(_moved)
+	room.hero.was_hurt.connect(func(_n: int) -> void: _say({"e": "hurt", "hp": room.hero.hp}))
+	for f in room.foes:
+		f.died.connect(func(_f: ActFoe) -> void: _say({"e": "foe", "left": room.foes_left()}))
+
+
+func _holds(thing: Dictionary) -> bool:
+	return room.map.kind(int(thing.x.x) / GameData.TILE, (int(thing.x.y) - 5) / GameData.TILE) in [ActMap.SOLID, ActMap.ONE_WAY]
+
+
+## Everyone new, he himself where he was if there is still room for him.
+func _again() -> void:
+	var at := room.hero.position
+	var was := mode
+	build()
+	if was == Mode.PLAY:
+		_go_on()
+		if not ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(14, 72), Vector2i(28, 72))):
+			room.hero.place(at)
+			room.camera.follow(room.hero)
+	else:
+		mode = Mode.TITLE
+	if drawing:
+		_freeze()
+
+
+## Into the game, from wherever it is.
+func play() -> void:
+	draw(false)
+	if mode == Mode.PAUSE:
+		_go_on()
+	elif mode != Mode.PLAY:
+		start()
+
+
+func title() -> void:
+	draw(false)
+	if mode != Mode.TITLE:
+		get_tree().paused = false
+		build()
+		mode = Mode.TITLE
+
+
+func draw(on: bool) -> void:
+	if on == drawing:
+		return
+	drawing = on
+	if on:
+		if mode != Mode.PLAY:
+			start()
+		shown = Vector2(room.camera.corner)
+		_freeze()
+	else:
+		room.place._by_hand = false
+		_go_on()
+		room.camera.follow(room.hero)
+
+
+func _freeze() -> void:
+	get_tree().paused = true
+	room.teaches = false
+	room.hero.show_picture()
+	for f in room.foes:
+		f.show_picture()
+	_show_at(shown)
+
+
+func _show_at(at: Vector2) -> void:
+	if not drawing:
+		return
+	shown = at.round().clamp(Vector2.ZERO, Vector2(room.map.area().size - GameData.PICTURE))
+	room.camera._stand(shown)
+	room.camera._show()
+	room.place.at_camera(Rect2(shown, GameData.PICTURE))
+	room.coins.queue_redraw()
+	room.front.queue_redraw()
+
+
+## Remi takes the buttons and goes the way that the page has found.
+func show_way(way: Array) -> void:
+	draw(false)
+	mode = Mode.WON
+	start()
+	_guide = WayBot.new(room, way)
+	room.hero.control = _guide.think
+
+
+# --- what the game tells ----------------------------------------------------------------------------------------------------------
+
+func _moved(what: String, how: Dictionary) -> void:
+	if what in ["jump", "land", "dash", "swing", "hit"]:
+		_say({"e": what, "weight": int(how.get("weight", 0))})
+
+
+func _physics_process(delta: float) -> void:
+	if not drawing:
+		super(delta)
+	var now := {"mode": Mode.find_key(mode).to_lower() if not drawing else "draw", "coins": room.coins.has()}
+	if Engine.get_physics_frames() % EVERY == 0:
+		var c := room.camera.corner
+		now.merge({"x": int(room.hero.position.x), "y": int(room.hero.position.y), "cx": c.x, "cy": c.y, "face": room.hero.facing})
+	var news := {}
+	for key: String in now:
+		if _was.get(key) != now[key]:
+			news[key] = now[key]
+			_was[key] = now[key]
+	if not news.is_empty():
+		if news.has("mode"):
+			news["time"] = snappedf(clock / 60.0, 0.1)
+			news["all"] = room.coins.all
+		_say(news.merged({"e": "now"}))

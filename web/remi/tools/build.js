@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+/* Builds Remi Studio: one folder that any web host can show, or a claude.ai page.
+     node web/remi/tools/build.js --out <page folder> [--work <folder for the Godot project>] [--page]       --page: only the page, the game stays as it is
+   1 makes a game with tools/studio.gd as everybody does, from the first choices   2 puts the ear for the page (godot/bridge.gd) and all heroes and tunes in
+   3 exports it for the web with the template named in remi.build.json             4 packs engine and game (.bin) and lays the page around them
+   Needs node and Godot 4.7 (GODOT, or godot on the path). Nothing is fetched from anywhere. */
+'use strict';
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), { spawnSync } = require('child_process');
+
+const WEB = path.resolve(__dirname, '..'), STUDIO = path.resolve(WEB, '../..'), START = path.join(STUDIO, 'starters/side-action');
+const arg = (name, otherwise) => { const i = process.argv.indexOf('--' + name); return i < 0 ? otherwise : process.argv[i + 1]; };
+const OUT = path.resolve(arg('out', path.join(WEB, 'build'))), WORK = path.resolve(arg('work', path.join(require('os').tmpdir(), 'remi-studio')));
+const GAME = path.join(WORK, 'game'), WEBOUT = path.join(WORK, 'export'), GODOT = process.env.GODOT || 'godot';
+const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
+const copy = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
+const settings = JSON.parse(read(path.join(WEB, 'remi.build.json')));
+const choices = JSON.parse(read(path.join(WEB, 'choices.json')));
+
+function godot(args, cwd) {
+  const run = spawnSync(GODOT, ['--headless', ...args], { cwd, encoding: 'utf8', maxBuffer: 1 << 26 });
+  const said = (run.stdout || '') + (run.stderr || ''), bad = said.match(/^.*(SCRIPT ERROR|Parse Error|^ERROR|FAIL|RED ).*(\n +at: .*)?/gm);
+  if (run.status !== 0 || bad) { console.error(said.slice(-6000)); throw new Error('Godot: ' + args.join(' ').slice(0, 200)); }
+  return said;
+}
+function edit(file, changes) {
+  let text = read(file);
+  for (const [a, b] of changes) {
+    if (text.split(a).length !== 2) throw new Error(`${file}: has to stand there once: ${a}`);
+    text = text.replace(a, () => b);
+  }
+  write(file, text);
+}
+
+/** The body of a hero with numbers instead of colours: green 254, blue 1, red says which tone. godot/paint.gdshader turns them back. */
+function numbered(text) {
+  const own = {}; let n = 0;
+  const out = text.replace(/"(\w+)": (\["#[0-9a-f]{6}"(?:, "#[0-9a-f]{6}"){4}\])/g, (_, name, list) => {
+    own[name] = JSON.parse(list);
+    return `"${name}": [${own[name].map(() => `"#${(10 + 6 * n++).toString(16).padStart(2, '0')}fe01"`).join(', ')}]`;
+  });
+  if (n > 40) throw new Error('a hero has at most 8 ramps');
+  return { body: out, own };
+}
+
+function makeGame() {
+  fs.rmSync(GAME, { recursive: true, force: true });
+  write(path.join(WORK, 'first.json'), JSON.stringify({ remi: 1, name: choices.name.first, ...choices.first, room: choices.room.first }));
+  console.log('the game'); godot(['-s', 'tools/studio.gd', '--', 'new', 'side-action', GAME, choices.name.first, 'from=' + path.join(WORK, 'first.json')], STUDIO);
+  const own = path.join(GAME, 'remi');
+  for (const file of ['choices.gd', 'bridge.gd', 'way_bot.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));
+  copy(path.join(WEB, 'choices.json'), path.join(own, 'choices.json'));
+  copy(path.join(GAME, 'tests/bot.gd'), path.join(own, 'bot.gd'));
+  for (const gone of ['tests', 'art/hero.png', 'art/hero.png.import', 'art/hero.json', 'game/tune.res', 'game/tune.txt', 'remi.json', 'tools/look_stage.gd', 'tools/film.gd']) fs.rmSync(path.join(GAME, gone), { recursive: true, force: true });
+  edit(path.join(GAME, 'game/data.gd'), ['HERO: Dictionary', 'FEEL: Dictionary', 'HINTS: Dictionary', 'ROOM: Array[String]', 'MUSIC: String', 'BLOW: float', 'SHAKE: float'].map((n) => [`const ${n}`, `static var ${n}`]));
+  edit(path.join(GAME, 'game/main.tscn'), [['res://game/main.gd', 'res://remi/bridge.gd']]);
+  const text = read(path.join(GAME, 'export_presets.cfg')).split('[preset.1]')[0];
+  const template = settings.template ? path.resolve(WEB, settings.template) : '';
+  write(path.join(GAME, 'export_presets.cfg'), text.replace('exclude_filter="', 'exclude_filter="kit/sound/songs/*,kit/sound/bands/*,remi/heroes/*.gd,game/hero_body.gd,kit/draw/bodies/*,kit/stage/places/*,')
+    .replace('custom_template/release=""', `custom_template/release="${template}"`));
+  godot(['--import'], GAME);
+  for (const look of Object.keys(choices.heroes)) {
+    const made = numbered(read(look === 'wanderer' ? path.join(START, 'game/hero_body.gd') : path.join(WEB, 'godot/heroes', look + '.gd')));
+    const key = crypto.createHash('sha256').update(made.body + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
+    write(path.join(own, 'heroes', look + '.gd'), made.body);
+    if (!fs.existsSync(kept + '.png')) { console.log('hero ' + look); fs.mkdirSync(path.dirname(kept), { recursive: true }); godot(['-s', 'kit/draw/tools/draw.gd', '--', `body=remi/heroes/${look}.gd`, `out=${kept}`], GAME); }
+    for (const end of ['.png', '.json']) copy(kept + end, path.join(own, 'heroes', look + end));
+    write(path.join(own, 'heroes', look + '.ramps.json'), JSON.stringify(made.own));
+  }
+  for (const id of Object.keys(choices.tunes).filter((t) => t !== 'none')) {
+    copy(id === 'run' ? path.join(START, 'game/tune.txt') : path.join(WEB, 'godot/tunes', id + '.txt'), path.join(own, 'tunes', id + '.txt'));
+    if (id === 'run') copy(path.join(START, 'game/tune.res'), path.join(own, 'tunes/run.res'));
+    else { console.log('tune ' + id); godot(['-s', 'kit/sound/tools/make_sounds.gd', '--', `res://remi/tunes/${id}.txt`], GAME); }
+  }
+  godot(['--import'], GAME);
+  godot(['-s', path.join(WEB, 'tools/faces.gd'), '--', 'out=' + path.join(WORK, 'faces.json'), Object.keys(choices.heroes).join(',')], GAME);
+  godot(['-s', path.join(WEB, 'tools/licences.gd'), '--', 'out=' + path.join(WORK, 'licences.txt')], GAME);
+}
+
+function exportGame() {
+  console.log('the web game');
+  fs.rmSync(WEBOUT, { recursive: true, force: true }); fs.mkdirSync(WEBOUT, { recursive: true });
+  godot(['--path', GAME, '--export-release', 'Web', path.join(WEBOUT, 'index.html')], GAME);
+}
+
+/** Engine and game packed, the page around them. All names are flat enough for any host; no hidden files, no source maps. */
+function layPage() {
+  fs.rmSync(OUT, { recursive: true, force: true });
+  const from = path.join(WEB, 'page');
+  for (const file of fs.readdirSync(from, { recursive: true })) if (fs.statSync(path.join(from, file)).isFile()) copy(path.join(from, file), path.join(OUT, file));
+  write(path.join(OUT, 'choices.data.js'), `/* made by tools/build.js from choices.json */\n(function (root) { (root.Remi = root.Remi || {}).all = ${JSON.stringify(choices)}; })(globalThis);\n`);
+  write(path.join(OUT, 'licences.txt'), read(path.join(WORK, 'licences.txt')) + '\nTHE LETTERS of Remi Studio are Inter.\n\n' + read(path.join(from, 'fonts/Inter-LICENSE.txt')));
+  const faces = JSON.parse(read(path.join(WORK, 'faces.json')));
+  for (const face of Object.values(faces)) face.cells = zlib.gzipSync(Buffer.from(face.cells, 'base64'), { level: 9 }).toString('base64');
+  write(path.join(OUT, 'game/faces.js'), `(function (root) { (root.Remi = root.Remi || {}).faces = ${JSON.stringify(faces)}; })(globalThis);\n`);
+  edit(path.join(OUT, 'index.html'), [['<!--remi-->', read(path.join(from, 'remi.svg')).replace(/<!--[\s\S]*?-->\s*/, '')]]);
+  const sizes = {};
+  for (const [name, file] of [['engine', 'index.wasm'], ['game', 'index.pck']]) {
+    const bytes = fs.readFileSync(path.join(WEBOUT, file));
+    sizes[name] = [bytes.length, (sizes[name] = zlib.gzipSync(bytes, { level: 9 })).length];
+    write(path.join(OUT, 'game', name + '.bin'), zlib.gzipSync(bytes, { level: 9 }));
+  }
+  for (const file of ['index.js', 'index.audio.worklet.js', 'index.audio.position.worklet.js']) copy(path.join(WEBOUT, file), path.join(OUT, 'game', file.replace('index.', 'godot.')));
+  write(path.join(OUT, 'game/sizes.js'), `(function (root) { (root.Remi = root.Remi || {}).sizes = ${JSON.stringify(sizes)}; })(globalThis);\n`);
+  const all = fs.readdirSync(OUT, { recursive: true }).filter((f) => fs.statSync(path.join(OUT, f)).isFile());
+  const sum = all.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0);
+  console.log(`the page: ${all.length} files, ${(sum / 1e6).toFixed(1)} MB; engine ${(sizes.engine[1] / 1e6).toFixed(1)}, game ${(sizes.game[1] / 1e6).toFixed(1)}\n${OUT}`);
+}
+
+if (require.main === module) {
+  if (!process.argv.includes('--page')) { makeGame(); exportGame(); }
+  layPage();
+}
+module.exports = { numbered };
