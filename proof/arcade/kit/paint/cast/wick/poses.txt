@@ -1,0 +1,62 @@
+// Wick never stands still for long: one hip out, a hand at his neck. He talks quickly, from the wrist, and points at where he would rather be.
+
+pose stand
+like stand
+hips -0.018 0.497 0
+yaw 50
+side 5
+tip -5
+bend 6
+look 40
+tilt 6
+hand_r -0.09 -0.26 0.19
+hand_l 0.15 -0.115 0.02
+elbow_r -0.8 -0.2 0.8
+elbow_l 1 0.1 -0.5
+fist_r 0.35
+fist_l 0.55
+foot_r -0.07 0 0.075 0 70
+foot_l 0.11 0 -0.05 0 16
+
+pose stand_b
+like stand
+hips 0.02 0.499 0
+side -4
+tip 4
+tilt -4
+look 30
+
+pose habit
+like stand
+bend 9
+nod 11
+tilt 11
+look 34
+hand_r -0.055 0.135 0.11
+elbow_r -0.5 0.35 1
+fist_r 0.5
+
+pose talk_a
+like stand
+bend 3
+look 30
+nod -4
+hand_r 0.12 0.00 0.21
+elbow_r -0.6 -0.9 0.4
+fist_r 0.1
+face talking
+
+pose talk_b
+like talk_a
+hips 0.015 0.50 0
+look 22
+tilt -6
+hand_r 0.05 -0.09 0.24
+hand_l 0.31 0.03 -0.06
+elbow_l 0.2 -0.9 -0.4
+fist_r 0.15
+fist_l 0.3
+face talking
+
+pose carry
+like stand

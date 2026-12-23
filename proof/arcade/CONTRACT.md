@@ -134,6 +134,23 @@ SprSkin.wear(hero, SprSheet.open("res://art/hero_px"))                the pixel 
 ```
 Words by hand in `pack.json`: a piece may have `"over"` (the name of a piece, or `"behind"`), `head` may have `"eye": [x, y]`, the top may have `"lines": true` or `false`. `PicShape.ORDER` and `STAND` of `tools/pictures/pic_pack.py` are the same order: change both.
 
+## Painted figures (`kit/paint/`, prefix Pnt)
+A figure is a folder: `figure.txt` (what a person writes), `figure.json` and `paint.webp` (made). It is a body with depth whose paint, brush strokes, light, line and rim are laid on anew in every picture, so it turns, bends and reaches toward the viewer. On top of `kit/action`; a hero, foe or companion of `kit/combo` wears it too.
+```
+python3 tools/pictures/pnt_make.py art/kesra/figure.txt [--sheet sheet.png]     makes a figure; "words" in place of the file lists every word of the text
+PntSkin.wear(hero, "res://art/kesra")  -> PntSkin or null      hero, foe, companion, villager (any Node2D: skin.clip "idle walk run talk", skin.facing)
+  light(room colour, rim colour, where the rim comes from, shade)      mood = "calm effort hurt glad worried sad angry surprised"      talk(true)
+  gone()  to ash and leaves      calm = true      PntSkin.air(wind)      PntSkin.weak(true): small pictures for slow machines, before the first wear()
+```
+- Look before a game wears it: `kit/paint/tools/sheet.gd` (figures and poses side by side), `kit/paint/tools/check.gd -- figure=res://art/kesra list=res://kit/combo/data/hero.json back=res://art/yard.png` (whole paths; joints, size, every move and blow step by step against the floor, contacts of a row that look alike in black, outline before a colour or a picture; plain sentences, exit 1, also when a file can't be opened). Films: `kit/look/film.sh row run spin stage=kit/paint wear=...` as for kit combo, the words stand on top of `tools/look_stage.gd`.
+- Poses are text: `poses/hero.txt` (`reed_1.wind`, `.hit`, `.end`: words in degrees and body heights, `PntPose.WORDS`). A figure's folder may have its own `poses.txt` with only what differs, as `cast/odo/poses.txt`: `stand`, `stand_b` (the other leg), `habit` (once in ten seconds), `talk_a`, `talk_b`; `carry` and `behind` say where the weapon hangs, `spring` is the leap off the ground. The body goes smoothly between them. The brush smear stands for two steps and dries in real steps, also while a hit stops the time.
+- Weight is not in the poses but in `PntBeats`: a landing goes on under the next clip, and outside a blow the weapon turns at most 8 degrees in a step and stays behind him for a while after a run. `rest 1` in a pose lays the body on the floor, `drop 1` lets the weapon fall beside him.
+- Smaller than about 300 px the eyes, brows and mouth are drawn over the paint, so a mood can be read (`PntBody.LINES`; `drawn` 0 to 1 sets it by hand).
+- Own drawings for a blow: `python3 tools/pictures/pnt_blow.py my_drawings/ --figure art/kesra --blow reed_1`, a folder of numbered pictures and `timing.txt`; while they last they take the place of the body.
+- Talk box of kit tale: `kit/paint/tools/portrait.gd -- figure=res://art/kesra` writes `faces/<mood>.webp` and prints the words for `faces` in `people.json`.
+- Numbers: figure space is one body height from sole to crown, x to its own left, y up, z ahead. Pose space: x ahead, y up, z to the viewer. The picture of a figure is a SubViewport, so each one in sight costs 1 to 24 MB (a foe 1 to 9, the hero 24, Kesra, Mote and four foes 59 with their paint): more than eight people at once want `PntSkin.weak(true)`.
+- The cast in `cast/` (Kesra, Mote, four foes, three villagers) belongs to the example world Reedwake: write your own `figure.txt`.
+
 ## Lit rooms (`kit/stage/`, prefix Stg)
 A room is data and strokes, painted once by code (chapter 24 section 9): `kit/stage/tools/stage.gd place=... out=...` bakes it, start from `kit/stage/places/wood.gd`.
 ```
