@@ -83,6 +83,7 @@
 
   // --- the game -----------------------------------------------------------------------------------------------------------------------------
   function heard(w) {
+    Remi.animate.heard(w);
     var frog = Remi.frog;
     if (w.e === 'jump') frog.hop();
     if (w.e === 'hurt') frog.pose('oops', 900);
@@ -183,7 +184,7 @@
   // --- what he says to what one does ----------------------------------------------------------------------------------------------------
   var told = {}, HELLO = {
     name: 'A good name is half the game. Look, it stands on the title.', hero: 'Pick somebody. Then tap a colour, he changes at once.', world: 'When is it, and how is the air?',
-    room: 'Draw with your finger or the mouse. I watch that the light can be reached.', feel: 'My favourite. Move one, then jump in the game.', sound: 'Turn it up a little. Every tune is ours.', build: "Ask for anything. These four can build what I can't.", keep: 'Take your game with you. It is yours.' };
+    room: 'Draw with your finger or the mouse. I watch that the light can be reached.', feel: 'My favourite. Move one, then jump in the game.', sound: 'Turn it up a little. Every tune is ours.', moves: 'Take his hand and pull. Then press Play.', build: "Ask for anything. These four can build what I can't.", keep: 'Take your game with you. It is yours.' };
   var FEELS = { jump: ['Small, careful hops.', 'Up he goes!'], air: ['Floaty, like a leaf.', 'Snappy! Up and down like a spring.'], speed: ['A stroll in the evening.', 'Quick feet!'], blow: ['Light as a feather.', 'Now that is a blow.'], shake: ['Quite still.', 'Hold on tight!'] };
   function react(p) {
     if (p.hero && p.hero.look) say(p.hero.look === 'remi' ? "That's me! I brought my pencil." : all.heroes[p.hero.look].name + ', ' + all.heroes[p.hero.look].says + '.', { pose: 'cheer' });
@@ -225,7 +226,7 @@
       var n = Math.round(p * 100); by('bar').setAttribute('aria-valuenow', n); by('bar').firstChild.style.width = n + '%';
       by('loadSays').textContent = p < 1 ? 'Remi is unpacking his workshop: ' + n + ' %' : 'All here. He lights the lamps.'; Remi.frog.look(by('bar'));
     } }).then(function () {
-      ready = true; by('play').disabled = false; document.body.classList.remove('loading'); Remi.game.fit(by('canvas')); look(); send(); Remi.game.send({ do: 'play' });
+      ready = true; by('play').disabled = false; document.body.classList.remove('loading'); Remi.game.fit(by('canvas')); look(); send(); Remi.animate.wake(); Remi.game.send({ do: 'play' });
       if (matchMedia('(pointer: fine)').matches) by('canvas').focus({ preventScroll: true });
       if (Remi.tools.which() === 'name') { Remi.tools.open('hero'); Remi.tools.update(); }
       say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.' : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });

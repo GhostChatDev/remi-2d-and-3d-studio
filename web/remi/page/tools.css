@@ -37,6 +37,23 @@
 .builders { margin-bottom: 12px; }
 .fits { margin-left: auto; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--ink); font-size: 12px; font-style: normal; white-space: nowrap; }
 
+/* The hero as a puppet: a stage with grips on his joints, a line of time with his poses. */
+.puppet { position: relative; aspect-ratio: 176 / 132; margin-top: 10px; border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; background: var(--surface-sunken); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.puppet canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.hold { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--warm); box-shadow: 0 0 0 1.5px rgba(16, 36, 31, 0.75); pointer-events: none; }
+.hold.held { transform: scale(1.35); background: var(--accent-bright); }
+.hold:focus-visible { outline: 3px solid #10241f; outline-offset: 3px; }
+.puppetSays { min-height: 20px; margin-top: 4px; color: var(--ink-muted); font-size: 13px; }
+.timeline { position: relative; margin-top: 2px; }
+.timeline .marks { display: block; width: 100%; height: 24px; }
+.timeline .time { height: 34px; }
+.place { min-height: 38px; margin: 0; }
+.transport { align-items: center; }
+.transport .quiet[aria-pressed="true"] { background: var(--khaki); border-color: var(--accent); }
+.fine { margin: 16px 0; }
+.fine summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer; }
+.fine .rowBtns { margin-top: 10px; }
+
 /* Big sliders with words at both ends. */
 .slide { padding: 12px 14px 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
 .slide label { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 600; }
@@ -79,8 +96,8 @@
   .panel > h2 { display: none; }
   .panel > .lead { margin: 2px 0 10px; font-size: 13px; }
   .panel h3 { margin: 14px 0 6px; }
-  .tabs { display: flex; position: sticky; top: 0; z-index: 4; margin: 0 -14px 8px; padding: 8px 8px 6px; gap: 2px; background: var(--canvas); border-bottom: 1px solid var(--border); }
-  .tabs button { flex: 1; min-width: 0; min-height: 50px; padding: 5px 0 3px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; border-radius: 12px; background: none; color: var(--ink-muted); font-size: 12px; }
+  .tabs { display: flex; position: sticky; top: 0; z-index: 4; margin: 0 -14px 8px; padding: 8px 8px 6px; gap: 2px; overflow-x: auto; scrollbar-width: none; background: var(--canvas); border-bottom: 1px solid var(--border); }
+  .tabs button { flex: 1 0 50px; min-width: 0; min-height: 50px; padding: 5px 0 3px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; border-radius: 12px; background: none; color: var(--ink-muted); font-size: 12px; }
   .tabs button[aria-selected="true"] { background: var(--khaki); color: var(--ink); font-weight: 600; }
   .tabs button[aria-selected="true"] svg { color: var(--accent); }
   .cards { gap: 8px; }

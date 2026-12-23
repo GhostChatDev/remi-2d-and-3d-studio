@@ -1,9 +1,9 @@
-/* The eight tools beside the game. Each draws its panel once and is told of every change: Remi.tools.open('hero'), Remi.tools.update().
+/* The nine tools beside the game. Each draws its panel once and is told of every change: Remi.tools.open('hero'), Remi.tools.update().
    A tool changes nothing by itself: it calls o.set({part of remi.json}), and o does the checking, the undo and the game. */
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, all = Remi.all, o = null, panel, open = null, fresh = [], cells = {}, clock = 0;
-  var LIST = [['name', 'Name', 'What is your game called?'], ['hero', 'Hero', 'Who do you play?'], ['world', 'World', 'Where does it happen, and when?'], ['room', 'Room', 'Draw the way to the light.'], ['feel', 'Feel', 'How does it feel in the hands?'], ['sound', 'Sound', 'What does one hear?'], ['build', 'Build', 'Ask for more. Four builders from Ghost Code make it.'], ['keep', 'Keep', 'Save it, share it, take it with you.']];
+  var LIST = [['name', 'Name', 'What is your game called?'], ['hero', 'Hero', 'Who do you play?'], ['moves', 'Moves', 'Pull him into a pose. He finds the way between.'], ['world', 'World', 'Where does it happen, and when?'], ['room', 'Room', 'Draw the way to the light.'], ['feel', 'Feel', 'How does it feel in the hands?'], ['sound', 'Sound', 'What does one hear?'], ['build', 'Build', 'Ask for more. Four builders from Ghost Code make it.'], ['keep', 'Keep', 'Save it, share it, take it with you.']];
   var NAMES = ['Moss Bell', 'Night Frog', 'The Last Lamp', 'Pencil Quest', 'Red Lantern', 'Pond of Stars', 'Quick Tin', 'Under the Arches', 'Ember Steps', 'Leaf and Blade', 'The Long Jump Home', 'Silver Reeds'];
   var PLACE = ['jump', 'air', 'speed', 'blow', 'shake'];
 
@@ -42,11 +42,16 @@
       return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function (a) { cells[look] = new Uint8Array(a); });
     }));
   }
+  /** The colours of a hero as he is chosen, in the order of the numbers in his pictures. */
+  function tones(hero) {
+    var own = Remi.faces[hero.look].own, zones = all.heroes[hero.look].zones, out = [];
+    Object.keys(own).forEach(function (n) { var ramp = own[n]; zones.forEach(function (z, i) { var c = i ? hero.second : hero.main; if (z[1].indexOf(n) >= 0 && c !== 'own') ramp = all.colours[c].ramp; }); out = out.concat(ramp); });
+    return out.concat(new Array(40 - out.length).fill('#000000'));
+  }
   function face(canvas, hero, step) {
-    var f = Remi.faces[hero.look], data = cells[hero.look], g = canvas.getContext('2d'), tones = [], zones = all.heroes[hero.look].zones, clip = canvas.matches('.pick:hover canvas') ? f.clips.run : f.clips.idle;
+    var f = Remi.faces[hero.look], data = cells[hero.look], g = canvas.getContext('2d'), clip = canvas.matches('.pick:hover canvas') ? f.clips.run : f.clips.idle;
     if (!data) return;
-    Object.keys(f.own).forEach(function (n) { var ramp = f.own[n]; zones.forEach(function (z, i) { var c = i ? hero.second : hero.main; if (z[1].indexOf(n) >= 0 && c !== 'own') ramp = all.colours[c].ramp; }); tones = tones.concat(ramp); });
-    var map = tones.concat(new Array(40 - tones.length).fill('#000000'), f.fixed).map(function (c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; });
+    var map = tones(hero).concat(f.fixed).map(function (c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; });
     canvas.width = f.w; canvas.height = f.h;
     var im = g.createImageData(f.w, f.h), from = (clip[0] + step % clip[1]) * f.w * f.h;
     for (var i = 0; i < f.w * f.h; i++) { var v = data[from + i]; if (v) { var c = map[v - 1]; im.data[i * 4] = c[0]; im.data[i * 4 + 1] = c[1]; im.data[i * 4 + 2] = c[2]; im.data[i * 4 + 3] = 255; } }
@@ -148,17 +153,19 @@
       var loud = function (v) { return v === 0 ? 'off' : String(v); };
       into.append(el('h3', { text: 'How loud' }), el('div', { class: 'stack' }, [slider('music', 'Music', '', '', 10, function () { return o.now().sound.music; }, function (v) { o.set({ sound: { music: v } }, 'music'); }, loud), slider('loud', 'Steps and blows', '', '', 10, function () { return o.now().sound.loud; }, function (v) { o.set({ sound: { loud: v } }, 'loud'); }, loud)]));
     },
+    moves: function (into) { fresh.push(Remi.animate.panel(into, el, button, group, slider, { now: o.now, set: o.set, say: o.say, send: Remi.game.send, tones: tones, refresh: function () { fresh.forEach(function (f) { f(); }); } })); },
     build: function (into) { fresh.push(Remi.builder.panel(into, el, button, group, o.build)); },
     keep: function (into) { o.keep(into, el, button); }
   };
 
   function show(id) {
-    open = id; fresh = []; draw.tick = null; draw.map = null;
+    Remi.animate.leave(); open = id; fresh = []; draw.tick = null; draw.map = null;
     var it = LIST.filter(function (l) { return l[0] === id; })[0], body = el('div', { class: 'tool', id: 'tool-' + id });
     panel.textContent = '';
     panel.append(el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'What to change' }, LIST.map(function (l) { return el('button', { type: 'button', role: 'tab', 'data-tool': l[0], 'aria-selected': l[0] === id, html: Remi.icon(l[0]) + '<span>' + l[1] + '</span>', onclick: function () { o.open(l[0]); } }); })),
       el('h2', { id: 'panelTitle', text: it[1] }), el('p', { class: 'lead', text: it[2] }), body);
     panel.scrollTop = 0;
+    var tab = panel.querySelector('.tabs [aria-selected=true]'); tab.parentNode.scrollLeft = tab.offsetLeft - tab.parentNode.clientWidth / 2 + tab.offsetWidth / 2;      // on a narrow phone not all nine fit
     draw[id](body);
     document.querySelectorAll('#nav [role=tab]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tool === id); b.tabIndex = b.dataset.tool === id ? 0 : -1; });
   }
@@ -178,7 +185,7 @@
     map: function () { if (draw.map) draw.map(); },
     update: function () {
       fresh.forEach(function (f) { f(); });
-      var n = o.now(), asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) ? 'as tested' : 'yours', sound: n.sound.tune === 'none' ? 'no tune' : '', build: asks ? asks + (asks === 1 ? ' wish' : ' wishes') : '', keep: '' };
+      var n = o.now(), own = Object.keys(n.moves).length, asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, moves: own ? own + ' yours' : '', world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) ? 'as tested' : 'yours', sound: n.sound.tune === 'none' ? 'no tune' : '', build: asks ? asks + (asks === 1 ? ' wish' : ' wishes') : '', keep: '' };
       document.querySelectorAll('#nav .navItem').forEach(function (b) { b.querySelector('.state').textContent = s[b.dataset.tool]; });
     }
   };
