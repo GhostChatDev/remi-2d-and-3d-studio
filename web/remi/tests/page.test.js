@@ -118,8 +118,9 @@ test('words can be read on every ground, in light and in dark', () => {
 test('the page fetches nothing from outside, and every part it names is there', () => {
   const made = ['choices.data.js', 'game/sizes.js', 'game/faces.js'];
   for (const f of fs.readdirSync(PAGE).filter((n) => /\.(js|css|html|svg)$/.test(n))) {
-    const text = read(f); assert.doesNotMatch(text.replace(/http:\/\/www\.w3\.org\/\S+/g, ''), /https?:\/\/|\beval\(|import\(/, f); assert.doesNotMatch(text, /\u2014/, f);
+    const text = f === 'ghost.js' ? read(f).replace("CODE = 'https://ghostchat.tech/code',", '') : read(f);      // one link that a person taps, never fetched: the next test
+    assert.doesNotMatch(text.replace(/http:\/\/www\.w3\.org\/\S+/g, ''), /https?:\/\/|\beval\(|import\(/, f); assert.doesNotMatch(text, /\u2014/, f);
     for (const m of text.matchAll(/(?:src|href)="([^"#+]+)"|url\("([^"]+)"\)/g)) { const n = m[1] || m[2]; if (f !== 'share.js' && !made.includes(n)) assert.ok(fs.existsSync(path.join(PAGE, n)), f + ' names ' + n); }
   }
-  const icons = read('icons.js'); for (const f of ['index.html', 'tools.js', 'app.js', 'loader.js']) for (const m of read(f).matchAll(/data-icon="(\w+)"|\bicon\('(\w+)'\)/g)) assert.match(icons, new RegExp("\\b" + (m[1] || m[2]) + ": '"), m[0]);
+  const icons = read('icons.js'); for (const f of ['index.html', 'tools.js', 'app.js', 'loader.js', 'builder.js']) for (const m of read(f).matchAll(/data-icon="(\w+)"|\bicon\('(\w+)'\)/g)) assert.match(icons, new RegExp("\\b" + (m[1] || m[2]) + ": '"), m[0]);
 });

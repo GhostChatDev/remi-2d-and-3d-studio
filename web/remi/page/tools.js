@@ -1,9 +1,9 @@
-/* The seven tools beside the game. Each draws its panel once and is told of every change: Remi.tools.open('hero'), Remi.tools.update().
+/* The eight tools beside the game. Each draws its panel once and is told of every change: Remi.tools.open('hero'), Remi.tools.update().
    A tool changes nothing by itself: it calls o.set({part of remi.json}), and o does the checking, the undo and the game. */
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, all = Remi.all, o = null, panel, open = null, fresh = [], cells = {}, clock = 0;
-  var LIST = [['name', 'Name', 'What is your game called?'], ['hero', 'Hero', 'Who do you play?'], ['world', 'World', 'Where does it happen, and when?'], ['room', 'Room', 'Draw the way to the light.'], ['feel', 'Feel', 'How does it feel in the hands?'], ['sound', 'Sound', 'What does one hear?'], ['keep', 'Keep', 'Save it, share it, take it with you.']];
+  var LIST = [['name', 'Name', 'What is your game called?'], ['hero', 'Hero', 'Who do you play?'], ['world', 'World', 'Where does it happen, and when?'], ['room', 'Room', 'Draw the way to the light.'], ['feel', 'Feel', 'How does it feel in the hands?'], ['sound', 'Sound', 'What does one hear?'], ['build', 'Build', 'Ask for more. Four builders from Ghost Code make it.'], ['keep', 'Keep', 'Save it, share it, take it with you.']];
   var NAMES = ['Moss Bell', 'Night Frog', 'The Last Lamp', 'Pencil Quest', 'Red Lantern', 'Pond of Stars', 'Quick Tin', 'Under the Arches', 'Ember Steps', 'Leaf and Blade', 'The Long Jump Home', 'Silver Reeds'];
   var PLACE = ['jump', 'air', 'speed', 'blow', 'shake'];
 
@@ -58,7 +58,7 @@
     return '<svg class="sky" viewBox="0 0 150 62" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="' + a[4] + '" d="M0 0h150v62H0z"/><path fill="' + a[5] + '" d="M0 18h150v44H0z"/><path fill="' + a[6] + '" d="M0 34h150v28H0z"/><circle cx="104" cy="' + y + '" r="10" fill="' + s[3] + '"/><circle cx="104" cy="' + y + '" r="7.5" fill="' + s[5] + '"/><path fill="' + a[4] + '" d="M0 48l30-10 34 8 40-9 46 8v17H0z"/><path fill="' + a[2] + '" d="M0 62V22h12v14q8-10 16 0v18h8V36q8-10 16 0v18h6v8zM118 62V30h32v32z"/><path fill="' + a[1] + '" d="M0 55h150v7H0z"/><path fill="' + a[7] + '" d="M0 54.5h150v1.2H0z"/></svg>';
   };
 
-  // --- the seven panels --------------------------------------------------------------------------------------------------------------------
+  // --- the eight panels --------------------------------------------------------------------------------------------------------------------
   var draw = {
     name: function (into) {
       var input = el('input', { class: 'field', id: 'nameField', maxlength: all.name.most, autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Name of the game', value: o.now().name });
@@ -148,6 +148,7 @@
       var loud = function (v) { return v === 0 ? 'off' : String(v); };
       into.append(el('h3', { text: 'How loud' }), el('div', { class: 'stack' }, [slider('music', 'Music', '', '', 10, function () { return o.now().sound.music; }, function (v) { o.set({ sound: { music: v } }, 'music'); }, loud), slider('loud', 'Steps and blows', '', '', 10, function () { return o.now().sound.loud; }, function (v) { o.set({ sound: { loud: v } }, 'loud'); }, loud)]));
     },
+    build: function (into) { fresh.push(Remi.builder.panel(into, el, button, group, o.build)); },
     keep: function (into) { o.keep(into, el, button); }
   };
 
@@ -177,7 +178,7 @@
     map: function () { if (draw.map) draw.map(); },
     update: function () {
       fresh.forEach(function (f) { f(); });
-      var n = o.now(), s = { name: '', hero: all.heroes[n.hero.look].name, world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) ? 'as tested' : 'yours', sound: n.sound.tune === 'none' ? 'no tune' : '', keep: '' };
+      var n = o.now(), asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) ? 'as tested' : 'yours', sound: n.sound.tune === 'none' ? 'no tune' : '', build: asks ? asks + (asks === 1 ? ' wish' : ' wishes') : '', keep: '' };
       document.querySelectorAll('#nav .navItem').forEach(function (b) { b.querySelector('.state').textContent = s[b.dataset.tool]; });
     }
   };

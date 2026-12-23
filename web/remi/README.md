@@ -1,12 +1,12 @@
 # Remi Studio: make a small game in the browser
 
-A page that opens a small game studio. Remi the frog greets, a real game runs in the middle (`starters/side-action`, untouched), and seven tools change it while it runs: name, hero, world, room, feel, sound, keep. Nothing is sent anywhere: no network, no account, no packages.
+A page that opens a small game studio. Remi the frog greets, a real game runs in the middle (`starters/side-action`, untouched), and eight tools change it while it runs: name, hero, world, room, feel, sound, build, keep. Nothing is sent anywhere by itself: no network, no account, no packages. Only a tap on "Build with ..." hands the game over, and only to Ghost Chat's own page around it.
 
 ```
 node web/remi/tools/build.js --out <page folder> --work <folder for the Godot project>     about 2 minutes, later only what changed
 node web/remi/tools/build.js --out <page folder> --work <the same> --page                  only the page, a second
 ```
-Needs node and Godot 4.7 with its web template. The folder has `index.html` at the top and works on any host for plain files. Which engine goes in is one setting: `template` in `remi.build.json` (empty: the official template without threads; else the path of a zip of our own).
+Needs node and Godot 4.7 with its web template: `node tools/setup.mjs godot web` fetches both, checked, and `vercel.json` does all of it for a website of its own. The folder has `index.html` at the top and works on any host for plain files. Which engine goes in is one setting: `template` in `remi.build.json` (empty: the official template without threads; else the path of a zip of our own).
 
 ## Where what is
 | | |
@@ -17,6 +17,7 @@ Needs node and Godot 4.7 with its web template. The folder has `index.html` at t
 | `page/wish.js` | "Tell Remi what to change": `wish(text, now) -> {says, changes, act, pose, order}`. Honest word rules, nothing thinks in here. Whatever answers one day answers in this shape, and its `changes` go through `choices.change()` like everything else |
 | `page/way.js`, `godot/way_bot.gd` | can the light be reached? The page plays the hero's real moving and finds the presses; the bot plays them again in the real game |
 | `page/app.js`, `tools.js`, `paper.js`, `remi.js`, `share.js`, `loader.js` | the parts of the page |
+| `page/ghost.js`, `builder.js` | the four builders of Ghost Code (Gamer, Slash, Architect, Duo): who fits, the order, and the messages with Ghost Chat's page `/remi` (its side: `lib/remi/bridge.ts` there) |
 | `page/tokens.css` | colours and shapes, with the names of Ghost Chat and PipReader |
 | `../../tools/remi.gd` | makes the whole Godot project out of a `remi.json` |
 
@@ -29,8 +30,9 @@ One small text with a version number. `Keep` saves and opens it. The whole Godot
 ## Tests
 ```
 node --test web/remi/tests/page.test.js                          choices, word rules, drawing, zip, contrast; one second
+node --test web/remi/tests/ghost.test.js                         the four builders, the order, who is listened to; one second
 node web/remi/tests/godot.js --work <the folder of the build>    the real game takes every change, and wins 60 drawn rooms on the ways that the page found
-node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk
+node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk; one part alone: desk, phone, odd (hands that do what one does not expect) or inside (in a stand-in for Ghost Chat)
 proof/run-tests.sh test_from_remi                                two texts of `Keep` become whole games, one with kits= too, and their own tests are green; two minutes
 ```
 After a change of `choices.json`, `page/choices.js` or `page/way.js`: `node web/remi/tests/make_same.js`. LOOK at the pictures too.

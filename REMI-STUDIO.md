@@ -75,8 +75,16 @@ Each kind comes when its toolbox part is finished (PLAN.md, waves 1 to 3): paint
 3. Report button, and rules for what may be shared.
 4. Download of a finished game for Windows, Mac and Linux.
 
-### Stage 6: The Remi Studio apps (the final step)
-Begins only when stages 1 to 5 are finished. One studio, three shells round the same page, made the way PipReader's apps are made (its Android project, and its one Apple project for iPhone, iPad and Mac).
+### Stage 6: Our own Godot studio for 2D and 3D
+The owner, 23 December: "Remi studio will be the self hosted godot 2d and 3d studio." One address, nothing to install, whole games in 2D and 3D. The plan with its steps: [REMI-STUDIO-GODOT.md](REMI-STUDIO-GODOT.md).
+1. Three doors into one game folder: Remi's simple tools, the four builders of Ghost Code, and Godot's whole editor in a tab of its own.
+2. A workshop of ours makes the downloads for each system.
+3. Earlier than the rest: the animation tool, and three small proofs after stage 2.
+
+**Finished when:** a person makes a small 2D game and a small 3D game there from nothing, and downloads both for their computer.
+
+### Stage 7: The Remi Studio apps (the final step)
+Begins only when stages 1 to 6 are finished. One studio, three shells round the same page, made the way PipReader's apps are made (its Android project, and its one Apple project for iPhone, iPad and Mac).
 1. **Android:** an APK to install by hand, and the bundle that Google Play wants.
 2. **Mac:** an app in a DMG, signed and checked by Apple, so that it opens without a warning.
 3. **iPhone and iPad:** first by TestFlight for testers, then the App Store.
@@ -105,7 +113,8 @@ Begins only when stages 1 to 5 are finished. One studio, three shells round the 
 2. Stage 2: read and merge the small changes; tap once to make the start game a template on GitHub.
 3. Stage 3: the free share for new people, and whether all agents or only the game agents may use the Godot tools.
 4. Stage 5: what may be shared, and the address (for example remi.ghostchat.tech).
-5. Stage 6: the Android signing key, the store accounts, and a Mac to build on.
+5. Stage 6: two more addresses, what is free, and a question to the Godot Foundation about its name.
+6. Stage 7: the Android signing key, the store accounts, and a Mac to build on.
 
 ## Not known yet
 No real picture order was made and paid. No real phone was used. The small AI's price for a wish is not measured. Whether the name "Remi Studio" is free was not checked.

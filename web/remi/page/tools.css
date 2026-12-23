@@ -31,6 +31,12 @@
 .swatch i { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-strong); background: linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%); }
 .swatch[aria-checked="true"] i { box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--accent); }
 
+/* Who builds the game further: what is asked for, and the four of Ghost Code. */
+.asksLabel { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.box.asks { min-height: 92px; margin-bottom: 8px; font: inherit; font-size: 16px; }
+.builders { margin-bottom: 12px; }
+.fits { margin-left: auto; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--ink); font-size: 12px; font-style: normal; white-space: nowrap; }
+
 /* Big sliders with words at both ends. */
 .slide { padding: 12px 14px 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
 .slide label { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 600; }

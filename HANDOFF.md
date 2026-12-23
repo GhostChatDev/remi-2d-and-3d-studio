@@ -2,14 +2,15 @@
 
 Written on 23 December 2026 for the session that goes on. The session before stopped all its work at 08:10 UTC, so nothing runs any more and nobody else works on this.
 
-**Read in this order:** this page, then [REMI-STUDIO.md](REMI-STUDIO.md) (five stages, then the apps), then [REMI-STUDIO-STAGE-2.md](REMI-STUDIO-STAGE-2.md) (the exact fixes), and [PLAN.md](PLAN.md) for the whole studio. The folder [handoff/](handoff/) holds studies, reviews, notes and scripts: open a file there only when its part is your job.
+**Read in this order:** this page, then [REMI-STUDIO.md](REMI-STUDIO.md) (six stages, then the apps), then [REMI-STUDIO-STAGE-2.md](REMI-STUDIO-STAGE-2.md) (the exact fixes), and [PLAN.md](PLAN.md) for the whole studio. The folder [handoff/](handoff/) holds studies, reviews, notes and scripts: open a file there only when its part is your job.
 
 ## 1. The owner, and what they want
 They are not a developer: write in short, plain words. Their wishes, in their words where it matters:
 - A studio, not games: "all i want is build a system" that gives any coding AI (Ghost Code, Claude Code, Cursor) what it needs for original 2D and 3D games with the feel of the great ones. "Dont stop until it feels 10".
 - "Make that godot studio on web version name it remi studio the 🐸 mascot": the workshop frog, "same design of ghost chat and pip reader but the color is same as the frog remi design".
 - Remi "should have" an AI inside: stage 3.
-- "Make the studio apk and mac app and ios app when everything is finished": the final step, stage 6.
+- "Make the studio apk and mac app and ios app when everything is finished": the final step, stage 7.
+- "Remi studio will be the self hosted godot 2d and 3d studio": stage 6, planned in [REMI-STUDIO-GODOT.md](REMI-STUDIO-GODOT.md).
 - "Solve all problems and fix risks": the work of stage 2. "Ok build remi studio completely mate i trust you": go on without asking at each step.
 - **"Limit your task to 3. Do not run a lot of task. Finished first before moving to other task."**
 
@@ -72,7 +73,7 @@ Order that fits: `road`, `remi`, `webengine`, `doors`, `place`, `skills`, then t
 2. **Ghost Chat**, B1 to B6, not begun. Script ready: `handoff/scripts/solve-app-side.js`. B7 needs the template on GitHub, B8 is money: alone, and only with the owner's yes.
 
 ### After that
-Stage 3 (Remi with AI), then the waiting parts of the toolbox (section 5), waves 2 and 3 in `handoff/studies/toolbox-waves.md`, stages 4 to 6.
+Stage 3 (Remi with AI), then the waiting parts of the toolbox (section 5), waves 2 and 3 in `handoff/studies/toolbox-waves.md`, stages 4 to 7.
 
 The scripts are for Claude Code's Workflow tool. They name folders of the old machine (`/home/user/wt/<part>`, scratch folders): change those first. Without that tool, use the texts inside as orders for one builder, one strict reviewer, one mender.
 

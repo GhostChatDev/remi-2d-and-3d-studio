@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd]        needs playwright with chromium */
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|inside]        needs playwright with chromium */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
 const [PAGE, SHOTS, ONLY] = process.argv.slice(2).map((a, i) => (i < 2 ? path.resolve(a) : a));
@@ -8,16 +8,21 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let red = 0; const check = (ok, what) => { console.log((ok ? 'PASS: ' : 'FAIL: ') + what); if (!ok) red++; };
 let broken = false;
+/* Stands for Ghost Chat's page /remi: the same frame and the same answers as components/remi/RemiFrame.tsx there. */
+const AROUND = `<!doctype html><title>around</title><link rel="icon" href="/icon_32.png"><style>*{margin:0}iframe{border:0;width:100vw;height:100vh;display:block}</style><iframe src="/index.html" allow="autoplay; fullscreen; clipboard-write"></iframe>
+<script>window.got = []; window.signedIn = false; addEventListener('message', (e) => { const d = e.data; if (e.source !== frames[0]) return; if (d.type === 'remi:ready') e.source.postMessage({ type: 'ghostchat:remi', agents: ['gamer', 'slash', 'architect', 'duo'] }, e.origin);
+  if (d.type === 'remi:build') { got.push(d); e.source.postMessage({ type: 'ghostchat:remi-build', id: d.id, ok: signedIn, error: signedIn ? undefined : 'sign_in' }, e.origin); } });</script>`;
 const server = http.createServer((q, a) => {
   const f = path.join(PAGE, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  if (q.url === '/ghost-chat') { a.writeHead(200, { 'content-type': 'text/html' }); a.end(AROUND); return; }
   if (!f.startsWith(PAGE) || !fs.existsSync(f) || (broken && f.endsWith('game.bin'))) { a.writeHead(404); a.end(); return; }
   a.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(a);
 });
 
 async function open(browser, how, errors, url, before) {
-  const context = await browser.newContext({ acceptDownloads: true, ...how }); if (before) await context.addInitScript(before);
+  const context = await browser.newContext({ acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...how }); if (before) await context.addInitScript(before);
   const page = await context.newPage();
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text() + ' ' + m.location().url); }); page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url); return page;
 }
 const ready = (page) => page.waitForFunction(() => Remi.app && Remi.game.running() && !document.body.classList.contains('loading'), null, { timeout: 120000 });
@@ -60,6 +65,12 @@ async function person(browser, name, how, url) {
   await say('make it evening and jump higher'); let n = await now(page); check(n.world.time === 'evening' && n.feel.jump > 50, 'words change the game'); await say('play as Remi'); check((await now(page)).hero.look === 'remi', 'play as Remi');
   check(/Ghost Code/.test(await say('give him a dragon to ride')), 'what he cannot do he says'); await shot('a-words');
 
+  check(/Ghost Gamer/.test(await page.locator('#bubbleActs').textContent()), 'and names who can'); await page.locator('#bubbleActs button').first().click(); await wait(300);
+  check(await page.locator('#asks').inputValue() === 'give him a dragon to ride', 'BUILD: the wish stands there'); await page.locator('#asks').fill('give him a dragon to ride\nmake it 3D'); await wait(200);
+  check(/Ghost Slash/.test(await page.locator('.builders [aria-checked=true]').textContent()), 'who fits is chosen by itself'); await page.getByRole('radio', { name: /Ghost Duo/ }).click();
+  await page.locator('.builders').scrollIntoViewIfNeeded(); await wait(250); await shot('a-build'); await page.getByRole('button', { name: 'Copy the order for Ghost Duo' }).click(); await wait(500);
+  const order = await page.evaluate(() => navigator.clipboard.readText()); check(/make it 3D/.test(order) && /For Ghost Duo:/.test(order) && order.includes('remi.json:') && /Ghost Duo/.test(await page.locator('#says').textContent()), 'the order for the one who was tapped is copied');
+
   await tool('keep'); await shot('b-keep'); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save the file' }).click()]), saved = path.join(SHOTS, name + '.remi.json'); await file.saveAs(saved);
   n = await now(page); check(JSON.stringify(JSON.parse(fs.readFileSync(saved))) === JSON.stringify(n) && n.way.length > 0, 'KEEP: the file holds everything, with the way');
   await page.locator('.box').fill('{"hello": 1}'); await page.getByRole('button', { name: 'Open the text' }).click(); check(/none of my games/.test(await page.locator('#says').textContent()), 'a wrong text is refused in plain words');
@@ -88,6 +99,18 @@ async function outOfTheZip(browser, zipFile, n) {
   const said = await page.evaluate(() => window.said), mine = JSON.parse(fs.readFileSync(path.join(top, 'remi.json')));
   check(said.some((w) => w.mode === 'play') && said.filter((w) => w.x).length > 3, 'the game out of the zip is played, straight from the disk'); check(mine.name === n.name && await page.title() === n.name, 'with the name it was given');
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
+async function inGhostChat(browser, url) {
+  console.log('\n--- inside Ghost Chat'); const errors = [], page = await open(browser, { viewport: { width: 1280, height: 860 } }, errors, url + 'ghost-chat'), remi = page.frames()[1];
+  await remi.waitForFunction(() => window.Remi && Remi.app && Remi.game.running() && !document.body.classList.contains('loading'), null, { timeout: 120000 });
+  await remi.locator('#nav [data-tool=build]').click(); await remi.locator('#asks').fill('ten levels and saving'); const go = remi.getByRole('button', { name: 'Build with Ghost Architect' }); check(await go.count() === 1, 'the button hands it over instead of copying');
+  await go.click(); await wait(400); check(/Sign in/.test(await remi.locator('#says').textContent()), 'signed out: he says so'); await wait(500); await page.reload(); const again = page.frames()[1];
+  await again.waitForFunction(() => window.Remi && Remi.app && Remi.game.running() && !document.body.classList.contains('loading'), null, { timeout: 120000 }); await again.locator('#nav [data-tool=build]').click();
+  check(await again.locator('#asks').inputValue() === 'ten levels and saving', 'after the sign-in the wishes are still there'); await page.evaluate(() => { signedIn = true; });
+  await again.getByRole('button', { name: 'Build with Ghost Architect' }).click(); await wait(400); const got = await page.evaluate(() => window.got);
+  check(got.length === 1 && got[0].agent === 'architect' && /ten levels and saving/.test(got[0].order) && got[0].order.length < 20000, 'Ghost Chat gets the order, once, for the right one'); check(/in the box/.test(await again.locator('#says').textContent()), 'and he says what comes next');
+  await page.screenshot({ path: path.join(SHOTS, 'inside.png') }); check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
 async function badDay(browser, url) {
@@ -159,6 +182,7 @@ async function oddPhone(browser, url) {
     if (!ONLY || ONLY === 'phone') await person(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'odd') { await oddDesk(browser, url); await oddPhone(browser, url); }
     if (made) { await outOfTheZip(browser, made.zipFile, made.n); await badDay(browser, url); }
+    if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
   } catch (e) { check(false, String(e.stack || e).slice(0, 900)); }
   await browser.close(); server.close(); console.log(red ? `RED: ${red}` : 'GREEN'); process.exit(red ? 1 : 0);
 })();
