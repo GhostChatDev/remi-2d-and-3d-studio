@@ -13,6 +13,10 @@ static func make_at(place_: Vector2) -> GameFoe:
 	SprSkin.wear(f, SprSheet.open("res://art/foe"))
 	SndLayers.listen(f, {"as": "foe"})
 	f.position = place_
+	FxPieces.warm(SprSheet.open("res://art/foe").texture)
+	f.moved.connect(func(what: String, how: Dictionary) -> void:
+		if what == "die":
+			FxPieces.shatter(f, how.at, how.push))     # beaten he flies apart into what he is made of
 	f.died.connect(func(_foe: ActFoe) -> void:
 		ActStep.freeze(10)
 		ActJuice.shake(0.5))

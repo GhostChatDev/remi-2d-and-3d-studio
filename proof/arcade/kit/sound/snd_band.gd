@@ -91,10 +91,14 @@ static func halt(seconds: float = 2.0, then: String = "") -> void:
 		_me._halt(seconds, then)
 
 
+## A tune without a line `shot finale` stops all the same, in silence.
 static func finale(seconds: float = 2.0, then: String = "after") -> void:
 	if on():
 		_me._halt(seconds, then)
 		_me._glow = 0.0
+		if not _me._bank.sounds.has("finale"):
+			push_warning("SndBand: this tune has no line `shot finale`, so the great blow is only a silence")
+			return
 		_me._play("finale", 0, _me._bank.sounds.finale[0], 0.0, 1.0)
 
 
@@ -271,6 +275,9 @@ func _climb(n: int, weight: int) -> void:
 
 func _call(id: String) -> void:
 	var beat: int = tune.beat
+	if not tune.stings.has(id):
+		push_warning("SndBand: this tune has no line `sting %s`, only %s" % [id, tune.stings.keys()])
+		return
 	var from := clock + beat - at % beat
 	for n: Array in tune.stings[id].notes:
 		_waiting.append({"clock": from + n[0], "voice": tune.stings[id].voice, "midi": n[1], "vol": n[2]})

@@ -1,6 +1,12 @@
 extends TestKit
 ## Every starter of the studio: one command makes a whole game of it in a temporary folder, its own tests play that game, and it is ready to be exported.
 
+## What each kind must have, and what is said with the command. A kind that is not here has to be a whole game, played by a bot.
+const KINDS: Dictionary = {
+	"empty": {"words": ["kits=fight,rig,sound"], "tests": ["test_start"], "files": ["game/main.gd", "game/main.tscn", "kit/fight/kit.json", "kit/rig/kit.json"]},
+}
+const WHOLE: Dictionary = {"words": [], "tests": ["test_play", "test_rules"], "files": ["tools/film.gd", "game/data.gd", "game/hero_body.gd", "game/foe_body.gd", "art/hero.png", "art/foe.json"]}
+
 ## What people ask for first, in the lines that say so: [file, what stands there, what comes instead]. The tests of a new game must stay green with all of it.
 const WISHES: Dictionary = {
 	"side-action": [
@@ -8,6 +14,8 @@ const WISHES: Dictionary = {
 		["game/data.gd", '	{"name": "final",', '	{"name": "stab", "clip": "sword_1", "startup": 6, "active": 4, "recovery": 14, "box": Rect2i(0, -80, 104, 80), "weight": "mid", "damage": 3, "stun": 26, "lunge": 2.4, "cancel_hit": {"next": 12}},\n	{"name": "final",'],
 		["game/data.gd", '"jump_height": 138.0', '"jump_height": 160.0'],
 		["game/data.gd", '"size": Vector2i(34, 62), "hp": 18', '"size": Vector2i(44, 74), "hp": 44'],
+		["game/data.gd", '#...P........1.................####', '#...P......f.1.................####'],
+		["game/data.gd", '#.....a....................b....', '#.....a....------..........b....'],
 		["game/data.gd", 'PICTURE: Vector2i = Vector2i(480, 270)', 'PICTURE: Vector2i = Vector2i(640, 360)'],
 	],
 }
@@ -17,19 +25,21 @@ func run() -> void:
 	var home := ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
 	var box := DirAccess.create_temp("starters_test")
 	for kind in DirAccess.get_directories_at(home.path_join("starters")):
+		var must: Dictionary = KINDS.get(kind, WHOLE)
 		var game := box.get_current_dir().path_join(kind)
 		var from := Time.get_ticks_msec()
 		var out: Array = []
-		var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", home, "-s", "tools/studio.gd", "--", "new", kind, game, "Moss Lantern"], out, true)
+		var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", home, "-s", "tools/studio.gd", "--", "new", kind, game, "Moss Lantern"] + must.words, out, true)
 		var seconds := (Time.get_ticks_msec() - from) / 1000.0
 		if code != 0:
 			print(out[0])
 		check(code == 0 and "CHECK: PASS" in out[0], "%s: one command, everything green after %.0f s" % [kind, seconds])
 		check(seconds < 60.0, "%s: in less than a minute" % kind)
-		check("ok    tests/test_play.gd" in out[0] and "ok    tests/test_rules.gd" in out[0], "%s: a bot played it to the goal, its rules hold" % kind)
-		for file in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml", "game/data.gd", "game/hero_body.gd", "game/foe_body.gd", "art/hero.png", "art/foe.json"]:
+		check(must.tests.all(func(test: String) -> bool: return "ok    tests/%s.gd" % test in out[0]), "%s: its own tests ran, %s" % [kind, must.tests])
+		for file in ["project.godot", "AGENTS.md", "CLAUDE.md", "GAME-BRIEF.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml"] + must.files:
 			check(FileAccess.file_exists(game.path_join(file)), "%s: %s" % [kind, file])
 		check(FileAccess.get_file_as_string(game.path_join("AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % kind)
+		_skills(kind, game, home)
 		check("node tools/godot/cli.mjs" in FileAccess.get_file_as_string(game.path_join("AGENTS.md")), "%s: AGENTS.md says how to reach the Godot tools" % kind)
 		_settings(kind, game)
 		_packed(kind, game)
@@ -37,7 +47,24 @@ func run() -> void:
 		for folder: String in ["game", "tools"]:
 			for file in DirAccess.get_files_at(game.path_join(folder)):
 				check(file == "data.gd" or number.search(FileAccess.get_file_as_string(game.path_join(folder).path_join(file))) == null, "%s: %s/%s asks how large the picture is, instead of knowing it" % [kind, folder, file])
-		_wishes(kind, game)
+		if WISHES.has(kind):
+			_wishes(kind, game)
+
+
+## One page for each job, in every folder where AI apps look, and named for those that do not look.
+func _skills(kind: String, game: String, home: String) -> void:
+	var agents := FileAccess.get_file_as_string(game.path_join("AGENTS.md"))
+	var without: Array = JSON.parse_string(FileAccess.get_file_as_string(home.path_join("starters/%s/starter.json" % kind))).get("without", [])
+	var wanted := Array(DirAccess.get_directories_at(home.path_join(".agents/skills"))).filter(func(skill: String) -> bool: return not skill in without)
+	check("play-and-look" in wanted and ".agents/skills/<name>/SKILL.md" in agents, "%s: AGENTS.md says how to open a skill" % kind)
+	for place: String in [".agents/skills", ".claude/skills"]:
+		check(Array(DirAccess.get_directories_at(game.path_join(place))) == wanted, "%s: %s has the skills that this kind of game needs" % [kind, place])
+	for skill: String in wanted:
+		check(skill in agents, "%s: AGENTS.md names %s" % [kind, skill])
+		check(FileAccess.get_file_as_string(game.path_join(".claude/skills").path_join(skill).path_join("SKILL.md")) == FileAccess.get_file_as_string(home.path_join(".agents/skills").path_join(skill).path_join("SKILL.md")), "%s: %s is whole" % [kind, skill])
+	var put := FileAccess.open(game.path_join(".agents/skills/play-and-look/steps.json"), FileAccess.WRITE)      # `include_filter` takes every *.json; _packed looks for it
+	put.store_string("{}")
+	put.close()
 
 
 func _settings(kind: String, game: String) -> void:
@@ -72,12 +99,12 @@ func _packed(kind: String, game: String) -> void:
 	check(code == 0 and zip.open(pack) == OK and not "ERROR" in out[0], "%s: it can be packed" % kind)
 	var files := Array(zip.get_files())
 	check("project.binary" in files and files.any(func(f: String) -> bool: return f.begins_with("game/")), "%s: the game is in the pack" % kind)
-	var strange := files.filter(func(f: String) -> bool: return f.begins_with("tools/") or f.begins_with("tests/") or f.get_extension() in ["mjs", "toml", "md"] or f.get_file() in [".mcp.json", "mcp.json", "opencode.json", "settings.json"])
-	check(strange.is_empty(), "%s: no tools, no tests and no settings of an AI app are in it %s" % [kind, strange])
+	var strange := files.filter(func(f: String) -> bool: return f.begins_with("tools/") or f.begins_with("tests/") or f.begins_with(".agents/") or f.begins_with(".claude/") or f.get_extension() in ["mjs", "toml", "md"] or f.get_file() in [".mcp.json", "mcp.json", "opencode.json", "settings.json"])
+	check(strange.is_empty(), "%s: no tools, no tests, no skills and no settings of an AI app are in it %s" % [kind, strange])
 
 
 func _wishes(kind: String, game: String) -> void:
-	for wish: Array in WISHES.get(kind, []):
+	for wish: Array in WISHES[kind]:
 		var text := FileAccess.get_file_as_string(game.path_join(wish[0]))
 		check(text.count(wish[1]) == 1, "%s: '%s' stands once in %s" % [kind, wish[1], wish[0]])
 		var file := FileAccess.open(game.path_join(wish[0]), FileAccess.WRITE)
@@ -87,4 +114,4 @@ func _wishes(kind: String, game: String) -> void:
 	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", game, "-s", "tools/studio.gd", "--", "check", "test_rules", "test_play"], out, true)
 	if code != 0:
 		print(out[0])
-	check(code == 0 and "CHECK: PASS" in out[0], "%s: still green with a chain of four, a higher jump, a bigger foe and a larger picture" % kind)
+	check(code == 0 and "CHECK: PASS" in out[0], "%s: still green with a chain of four, a higher jump, a bigger foe that stands beside the start, a platform above it and a larger picture" % kind)

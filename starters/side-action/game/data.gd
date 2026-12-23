@@ -15,6 +15,7 @@ const COLOURS: Dictionary = {
 
 ## The hero: all numbers of this preset (kit/action/act_feel.gd shows them), and here those that you want different. Every name of ActFeel may stand here.
 ## chain: X, X, X. air_chain: the same in the air. specials: "up" (up + X), "crouch" (down + X), "dash" (X in a dash), "air_up", "air_down".
+## gather: X held: after `wait` steps he winds up, `full` steps later it is ready; letting go gives `move`, from half way on `early`.
 const PRESET: String = "pixel480"
 const HERO: Dictionary = {
 	"max_hp": 12,
@@ -23,6 +24,7 @@ const HERO: Dictionary = {
 	"dash_speed": 10.0, "dash_steps": 18, "air_dash_steps": 14, "dash_rest": 4,
 	"chain": ["cut_1", "cut_2", "cut_3"], "air_chain": ["air_1", "air_2", "air_3"],
 	"specials": {"up": "lift", "air_down": "drop", "crouch": "final", "air_up": "final"},
+	"gather": {"move": "crush", "early": "cut_3", "wait": 22, "full": 32},
 }
 
 ## Blows of your own, or one of the preset written anew. The preset has cut_1 cut_2 cut_3 lift air_1 air_2 air_3 drop final: copy a line of it.
@@ -31,11 +33,13 @@ const HERO: Dictionary = {
 const MOVES: Array[Dictionary] = [
 	{"name": "final", "clip": "sword_final", "startup": 12, "active": 6, "recovery": 28, "box": Rect2i(-40, -120, 180, 156), "weight": "finisher", "damage": 12, "knock": 9.0, "launch": 11.0,
 		"freeze": 12, "shake": 0.24, "still": true, "cancel_hit": {"dash": 24, "jump": 24}},
+	{"name": "crush", "clip": "crush", "startup": 7, "active": 6, "recovery": 24, "box": Rect2i(-20, -104, 176, 108), "weight": "finisher", "damage": 16, "knock": 13.0, "launch": 7.0, "stun": 40, "lunge": 22.0, "lunge_in": 3,
+		"freeze": 14, "shake": 0.3, "cuts_shots": true, "pierces_guard": true, "cancel_hit": {"dash": 20, "jump": 20}},
 ]
 
 ## The light that a blade, a hit and a dash leave: FxStyle (kit/feel/fx_style.gd). Five colours each, dark to light. signature: the blow that gets everything.
 const FEEL: Dictionary = {
-	"blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "signature": ["final"],
+	"blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "signature": ["final", "crush"],
 }
 
 ## The foe: any number of ActFoe.REST and KINDS (kit/action/act_foe.gd). material: what it sounds and breaks like. warn: steps between the sign and the blow.
@@ -44,7 +48,7 @@ const FOE: Dictionary = {
 	"pattern": {"type": "strike", "warn": 28, "active": 6, "lunge": 4.0, "recover": 34, "box": Rect2i(0, -56, 72, 56)},
 }
 
-## One sign is one tile. # wall, - platform to jump through, ^ spikes, P hero, f foe, G goal, a..e words of SIGNS,
+## One sign is one tile. # wall, - platform to jump through, ^ spikes, P hero, f foe, G goal, a..e and g words of SIGNS,
 ## 1 2 3 ...: the way the test bot walks (two tiles away from an edge it falls over). More signs: kit/action/act_map.gd.
 const TILE: int = 24
 const ROOM: Array[String] = [
@@ -65,16 +69,16 @@ const ROOM: Array[String] = [
 	"#............G........................................#....#",
 	"#..........------.....................................#....#",
 	"#.....................................................#....#",
-	"#.....a....................b..........c..............e...5.#",
+	"#.....a....................b..........c......g.......e...5.#",
 	"#........................................................--#",
 	"#..........................................................#",
-	"#..............................###.........................#",
-	"#...P........1.................###..2....f...3....f....4...#",
+	"#..............................####........................#",
+	"#...P........1.................####..2...f...3....f....4...#",
 	"############################################################",
 	"############################################################",
 ]
 const WAY_NEEDS: Array[String] = ["dash", "wall", "attack"]      # what the way must ask for (states or blows of the hero); the bot test checks it
-const SIGNS: Dictionary = {"a": "ARROWS", "b": "Z JUMP", "c": "X X X, UP + X", "d": "C DASH", "e": "JUMP OFF WALLS"}
+const SIGNS: Dictionary = {"a": "ARROWS", "b": "Z JUMP", "c": "X X X, UP + X", "d": "C DASH", "e": "JUMP OFF WALLS", "g": "HOLD X"}
 
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none
 

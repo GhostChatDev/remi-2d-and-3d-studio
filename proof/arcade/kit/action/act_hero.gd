@@ -13,6 +13,7 @@ signal healed(amount: int)
 signal parried(attacker: Node)
 signal died
 
+const COIL: int = 7                    # steps of the picture that leads from the stand into gathering
 const SHOOT_POSE: int = 16             # steps the arm stays up after a shot
 const GUN_KEYS: Array[String] = ["every", "max", "auto", "charge", "charged"]   # about the gun, not about its shots
 const COMBO_WAIT: int = 50             # steps without a hit after which a new row of hits begins
@@ -38,6 +39,7 @@ var spike_damage: int = 4
 var fall_damage: int = 4
 var safe_ground: Vector2 = Vector2.ZERO
 var colours: Dictionary = ActDoll.COLOURS.duplicate()
+var _hand: int = 0                     # steps the button of a blow is held
 var _done: Dictionary = {}
 var _air_attack: bool = false
 var _spring: float = 0.0               # px a step up in the next step
@@ -112,6 +114,10 @@ func _step() -> void:
 		lost = 0
 	if _spring > 0.0:
 		_spring_up()
+	_hand = _hand + 1 if held & ActInput.ATTACK else 0
+	if st == "stand" and not feel.gather.is_empty() and _hand >= int(feel.gather.get("wait", 22)) and feel.has("gather") and feel.has(feel.gather.move):
+		go("gather")
+		tell("gather")
 	super()
 	if st == "dead":
 		return
@@ -127,6 +133,8 @@ func _try_actions() -> void:
 		return
 	if feel.parry > 0 and on_floor and can("parry") and press(ActInput.SPECIAL):
 		go("parry")
+	if st == "gather" and _hand == 0:
+		_let_go()
 	_try_attack()
 	if _follows() and held & ActInput.JUMP:
 		buf[ActInput.JUMP] = maxi(buf[ActInput.JUMP], 1)      # held is enough
@@ -151,6 +159,7 @@ func _do_state() -> void:
 			if t == attack.startup:
 				tell("swing", {"move": attack.name, "weight": attack.felt()})
 			_attack()
+		"gather": _gather()
 		"parry": _parry()
 		"hurt": _helpless()
 		"dead": _helpless()
@@ -197,7 +206,8 @@ func _try_attack() -> void:
 	chain_i = next
 
 
-func start_attack(attack_name: String) -> void:
+## `from`: the step it begins at, for a wind-up that was seen already.
+func start_attack(attack_name: String, from: int = 0) -> void:
 	press(ActInput.ATTACK)
 	if stick.x != 0 and st != "wall":
 		facing = stick.x
@@ -211,7 +221,46 @@ func start_attack(attack_name: String) -> void:
 	_parts = 0
 	_air_attack = not on_floor
 	attacked.emit(attack_name)
-	tell("wind", {"move": attack_name, "weight": attack.felt(), "startup": attack.startup})
+	tell("wind", {"move": attack_name, "weight": attack.felt(), "startup": attack.startup - from})
+	t = from
+
+
+## The blow of a held button, all of it numbers in ActFeel.gather: a tap cuts as always; who holds on for `wait` steps winds up, and after `full` more
+## it is ready (told as gather_full). Letting go lets `move` fly; from half of it on `early`, if there is one; before that nothing. The stick only
+## turns him. A jump, a dash or a hit breaks it off. at: the step of `move` where he holds it, and from which it goes on.
+func _gather() -> void:
+	facing = stick.x if stick.x != 0 else facing
+	vel = Vector2(_speed(vel.x, 0.0, 1, feel.stop_steps, feel.run_speed), 0.0)
+	move(vel)
+	if not on_floor:
+		go("air")
+	elif t == int(feel.gather.get("full", 32)):
+		tell("gather_full")
+
+
+func _let_go() -> void:
+	var part := gathered()
+	if part >= 1.0:
+		start_attack(feel.gather.move, feel.gather.get("at", 0))
+	elif part >= 0.5 and feel.gather.get("early", "") != "":
+		start_attack(feel.gather.early)
+	else:
+		go("stand")
+
+
+## How far the blow of the held button is: 0 not at all, 1 ready.
+func gathered() -> float:
+	return clampf(float(t) / int(feel.gather.get("full", 32)), 0.0, 1.0) if st == "gather" else 0.0
+
+
+## Its picture: clips gather_in and gather, or the wind-up of the blow itself, held at `at`.
+func _coiled() -> Dictionary:
+	if not (has_clip.is_valid() and has_clip.call("gather")):
+		var blow: ActAttack = feel.attacks[feel.gather.move]
+		return {"clip": blow.clip}.merged(blow.phase_at(mini(t, feel.gather.get("at", blow.startup - 1))))
+	if t < COIL and has_clip.call("gather_in"):
+		return {"clip": "gather_in", "phase": "startup", "t": (t + 0.5) / COIL}
+	return {"clip": "gather", "phase": "loop", "t": fmod((t - COIL) / 24.0, 1.0)}
 
 
 func _attack() -> void:
@@ -515,7 +564,7 @@ func muzzle() -> Vector2:
 ## clip (its names: ActClips; one that his picture has, see wears), phase, t and facing by the contract; more for those who want it: aim, shooting, flash, charge 0..1, attack, state.
 func state() -> Dictionary:
 	var s := {"clip": "idle", "phase": "loop", "t": -1.0, "facing": facing, "aim": aim_way(), "shooting": shoot_t > 0, "flash": _flash > 0, "state": st,
-		"attack": attack.name if attack != null else "", "charge": clampf(float(charge) / int(feel.gun.get("charge", 1000000)), 0.0, 1.0)}
+		"attack": attack.name if attack != null else "", "charge": maxf(gathered(), clampf(float(charge) / int(feel.gun.get("charge", 1000000)), 0.0, 1.0))}
 	match st:
 		"stand":
 			if absf(vel.x) > 0.3 or _pushed_on:         # turning round, his speed goes through nothing
@@ -543,6 +592,7 @@ func state() -> Dictionary:
 		"attack":
 			s.clip = attack.clip
 			s.merge(attack.phase_at(t), true)
+		"gather": s.merge(_coiled(), true)
 		"parry": s.clip = "block_high"
 		"hurt": s.merge({"clip": "hurt" if shows("hurt") else "hit_mid", "phase": "stun", "t": clampf(float(t + 1) / feel.hurt_steps, 0.0, 1.0)}, true)
 		"dead": s.merge({"clip": "ko", "phase": "stun", "t": clampf(t / 30.0, 0.0, 1.0)}, true)

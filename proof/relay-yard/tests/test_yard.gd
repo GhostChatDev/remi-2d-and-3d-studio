@@ -227,9 +227,18 @@ func _test_camera_arm() -> void:
 	var corner_len := yard.rig.arm_length()
 	print("NUMBER: arm length in the corner = %.3f m" % corner_len)
 	_check(corner_len < 2.0, "the arm gets shorter in the corner (%.3f m)" % corner_len)
+	# As far into the corner as the walls let him: he would fill the picture, so he is not shown.
+	var body := Node3D.new()
+	yard.player.add_child(body)
+	yard.rig.body = body
+	_place(Vector3(4.5, 0.0, 4.5), PI / 4.0)
+	await _frames(10)
+	print("NUMBER: arm length with the back in the corner = %.3f m" % yard.rig.arm_length())
+	_check(yard.rig.arm_length() < CameraRig.NEAR and not body.visible, "too near: the body is not shown")
 	# Back in the open: the arm comes back.
 	_place(Vector3(0.0, 0.0, 0.0), PI / 4.0)
 	await _frames(10)
 	var back_len := yard.rig.arm_length()
 	print("NUMBER: arm length back in the open = %.3f m" % back_len)
 	_check(back_len >= 2.9, "the arm comes back to about 3 m (%.3f m)" % back_len)
+	_check(body.visible, "and he is seen again")

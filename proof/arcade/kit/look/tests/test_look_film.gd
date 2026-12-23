@@ -83,9 +83,13 @@ func _command() -> void:
 	var told := _film(["nothing_like_this", STAGE])
 	check(told[0] != 0 and "clean torn smear" in told[1], "an unknown move is refused, and the known ones are named")
 	OS.execute("rm", ["-rf", out + "/look_dummy_clean", out + "/look_dummy_torn"])
+	told = _film(["clean", "stage=torn", "movie=0"])
+	check(told[0] != 0 and "clean,torn" in told[1], "a second move that was taken for a stage: it says how to name two")
 	told = _film(["clean", "nothing_like_this", "torn", STAGE, "movie=0"])
 	check(not _facts("look_dummy_clean").is_empty() and not _facts("look_dummy_torn").is_empty(), "one wrong name in a list stops none of the others")
 	check(told[0] != 0 and "nothing_like_this" in told[1], "... and it is told, and the command is red")
+	told = _film(["clean", STAGE, "movie=0", "press=nobody:0-4,left:0-4"])
+	check('no action "nobody", only: ' in told[1] and not '"left"' in told[1], "a button that the game does not have is told, and left is enough for ui_left")
 	OS.set_environment("FFMPEG", "no_such_program")
 	told = _film(["clean", STAGE])
 	check(told[0] == 0 and FileAccess.file_exists(out + "/movie.avi") and "no ffmpeg here" in told[1], "without ffmpeg the movie stays, and it says so")
@@ -94,7 +98,10 @@ func _command() -> void:
 	if OS.execute("sh", ["-c", "command -v ffmpeg ffprobe"]) != 0:
 		print("NOT CHECKED: no ffmpeg here, so no clip.mp4 was made")
 		return
+	OS.execute("sh", ["-c", "echo a mark >> '%s/look_dummy_clean/first/film.png'" % out])
 	told = _film(["clean", STAGE])
+	check("first.png: look_dummy_clean (the first film) above" in told[1] and FileAccess.file_exists(out + "/look_dummy_clean/first.png"), "the third film is laid below the last one and below the very first")
+	check(FileAccess.get_file_as_bytes(out + "/look_dummy_clean/first/film.png").slice(-7) == "a mark\n".to_utf8_buffer(), "... and that very first one stays as it was")
 	var streams: Array = []
 	OS.execute("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,duration", "-of", "csv=p=0", out + "/look_dummy_clean/clip.mp4"], streams)
 	check("video" in streams[0] and "audio" in streams[0], "clip.mp4 has a picture and a sound track: %s" % streams[0].strip_edges().replace("\n", " "))

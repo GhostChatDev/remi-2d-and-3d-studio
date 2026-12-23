@@ -104,7 +104,7 @@ Write `tools/<name>.mjs` as the head of `lib/registry.mjs` shows. Nothing else h
 | File | What |
 |---|---|
 | `lib/context.mjs` | everything an op gets as `ctx` |
-| `lib/words.mjs`, `lib/args.mjs` | refusals, the nearest right name, cutting; types of keys |
+| `lib/words.mjs`, `lib/args.mjs`, `lib/typed.mjs` | refusals, the nearest right name, cutting; types of keys; a typed line as a call |
 | `lib/godot.mjs`, `gd/job.gd` | run Godot, give a job to a `.gd` file and get a value back |
 | `gd/start.gd`, `gd/inside.gd` | start a job also where the game calls untyped code an error; a job that needs the classes and pictures of the game, without its autoloads |
 | `gd/doc.gd`, `gd/nodes.gd`, `gd/place.gd` | a `.tscn` or `.tres` as text: read it, know its nodes, change only the lines that are meant |

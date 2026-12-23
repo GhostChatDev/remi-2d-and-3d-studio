@@ -4,7 +4,8 @@ extends Node2D
 ##   var room := StgRoom.open("res://art/hall")          baked by kit/stage/tools/stage.gd; StgRoom.make(place) paints it now, for trying
 ##   view.world.add_child(room)
 ##   room.light.swing = 0.7; room.light.power = 1.0      the light and all its shafts and shadows; room.light.push(0.6) lets it swing by itself
-##   room.light_on(hero)                                 the same light on an actor: shafts run over him, his edge shines on the side of the light
+##   room.light_on(hero)                                 the same light on an actor: shafts run over him, his edge shines on the side of the light;
+##                                                       room.light_on(hero, 0.4): he gets less dark where the light is far
 ##   room.answer(place, 1.0)                             a blow or a landing: light runs over the stones, dust flies, chains swing, water rings
 ##   FxFeel.of(hero).lit.connect(room.answer)            every great blow by itself
 ## `back` lies behind the actors, `front` before them; both are Node2D and may hold things of your own. How a place is written: StgBake.
@@ -263,10 +264,12 @@ func place_of(layer: String, px: Vector2) -> Vector2:
 	return px
 
 
-## Light of the room on an actor dressed with SprSkin, or on any CanvasItem that shows a texture.
-func light_on(who: CanvasItem) -> void:
+## Light of the room on an actor dressed with SprSkin, or on any CanvasItem that shows a texture. `much`: how much darker he gets far from the light;
+## 1 is a dark hall, where he may get lost for a moment; 0.4 keeps the colours of a hero in a room that is hardly brighter than he is.
+func light_on(who: CanvasItem, much: float = 1.0) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = ACTOR
+	m.set_shader_parameter("much", clampf(much, 0.0, 1.0))
 	light.tell_once(m)
 	light.tell(m, 1.0)
 	var items: Array = []
@@ -276,6 +279,7 @@ func light_on(who: CanvasItem) -> void:
 	for item: Variant in items if not items.is_empty() else [who]:
 		if item is CanvasItem:
 			item.material = m
+	_worn = _worn.filter(func(w: Dictionary) -> bool: return is_instance_valid(w.who) and w.who != who)
 	_worn.append({"who": who, "m": m})
 
 

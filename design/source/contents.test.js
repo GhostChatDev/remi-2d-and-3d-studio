@@ -5,10 +5,20 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { sections, text, ROOT } = require('./make-contents.js');
+const { skills } = require('./make-skills.js');
+const { namedInAgents } = require('./check-skills.js');
 
 const agents = fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8');
 const all = sections();
-const rows = agents.split('\n').filter((l) => /^\| (?!Game \||Job \|)/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+// Tables A and B: every row with the names of its columns, { Game: ..., Skill: ..., Read: ... } and { Job: ..., Skill: ..., '2D': ... }
+const rows = [];
+let head = null;
+for (const line of agents.split('\n')) {
+  const cells = line.startsWith('|') ? line.split('|').slice(1, -1).map((c) => c.trim()) : null;
+  if (!cells) head = null;
+  else if (!head) head = cells;
+  else if (!cells.every((c) => /^-+$/.test(c))) rows.push(Object.fromEntries(head.map((name, i) => [name, cells[i]])));
+}
 const MOST = 6000;      // tokens one row may cost; a whole read is about 150,000
 
 // "04 §1-2", "01 §1b", "37 part B", "07 step 14", "42 A4", "18 recipe 3" -> the sections it names
@@ -45,20 +55,21 @@ test('every row of AGENTS.md names real sections and stays small', () => {
   assert.ok(rows.length > 25, `${rows.length} rows`);
   let named_ = 0;
   for (const row of rows) {
-    const heads = named(row.slice(1, 3).join(', '));
+    const [name] = Object.values(row);
+    const heads = named(row.Game ? row.Read : [row['2D'], row['More for 3D']].join(', '));
     const cost = heads.reduce((n, h) => n + h.tokens, 0);
     named_ += heads.length;
-    assert.ok(cost <= MOST, `"${row[0]}" costs ${cost} tokens`);
-    if (!/one genre|one recipe/.test(row.join())) assert.ok(heads.length > 0, `"${row[0]}" names nothing`);
+    assert.ok(cost <= MOST, `"${name}" costs ${cost} tokens`);
+    if (!/one genre|one recipe/.test(Object.values(row).join())) assert.ok(heads.length > 0, `"${name}" names nothing`);
   }
   assert.ok(named_ > 90, `${named_} sections named`);
 });
 
 test('kits and example games in table A exist', () => {
   const arcade = path.join(ROOT, 'proof', 'arcade');
-  const games = rows.filter((r) => r.length === 4);
+  const games = rows.filter((r) => r.Game);
   assert.equal(games.length, 12);
-  for (const [game, , kits, example] of games) {
+  for (const { Game: game, 'Kits in `proof/arcade/kit/`': kits, 'Example in `proof/arcade/games/`': example } of games) {
     for (const kit of kits.split(' ')) assert.ok(fs.existsSync(path.join(arcade, 'kit', kit)), `${game}: kit ${kit}`);
     const place = example.match(/`([^`]+)`/)[1];
     assert.ok(fs.existsSync(path.join(arcade, 'games', place)) || fs.existsSync(path.join(ROOT, place)), `${game}: ${place}`);
@@ -80,7 +91,10 @@ test('a new project is one command: AGENTS.md begins with it, and every page tha
 
 test('the AGENTS.md that a new game gets is short, and the sections it sends to exist', () => {
   for (const kind of fs.readdirSync(path.join(ROOT, 'starters'), { withFileTypes: true }).filter((d) => d.isDirectory())) {
-    const page = fs.readFileSync(path.join(ROOT, 'starters', kind.name, 'AGENTS.md'), 'utf8');
+    const without = JSON.parse(fs.readFileSync(path.join(ROOT, 'starters', kind.name, 'starter.json'), 'utf8')).without ?? [];
+    const blank = fs.readFileSync(path.join(ROOT, 'starters', kind.name, 'AGENTS.md'), 'utf8');
+    assert.match(blank, /`\.agents\/skills\/<name>\/SKILL\.md`: \{\{skills\}\}/, `${kind.name}: how to open a skill, and which there are`);
+    const page = blank.replace('{{skills}}', [...new Set([...skills().map((s) => s.name), ...namedInAgents()])].filter((s) => !without.includes(s)).join(', '));
     assert.ok(page.length <= 2950, `${kind.name}: ${page.length} characters, and the name of the game comes on top`);
     const jobs = page.slice(page.indexOf('## Next jobs')).split('\n').filter((l) => /^\| (?!Job \|)\w/.test(l));
     assert.ok(jobs.length >= 4, `${kind.name}: ${jobs.length} jobs`);

@@ -113,6 +113,16 @@ func _halt() -> void:
 		quiet += 1
 	check(quiet == 170, "it comes back on the first bar line after 2 s: %d steps" % quiet)
 	check(_b.at == 16 * 120 and _b.level == 1.0 and _on() == ["tick", "full", "bell"], "in the mood after, from bar 17: %s" % [_on()])
+	var shot: Variant = _b._bank.sounds.finale
+	_b._bank.sounds.erase("finale")           # a tune of somebody who wrote no line for it
+	SndBand.history.clear()
+	SndBand.finale(0.1, "")
+	SndBand.sting("nobody wrote this")
+	_steps(3)
+	check(_b.level == 0.0 and SndBand.history.is_empty(), "a tune without a great blow or this call stops all the same and says what is missing")
+	_b._bank.sounds.finale = shot
+	while _b._silent >= 0:
+		_steps(1)
 	SndBand.mood("")
 	_go_to(17 * 120)
 	check(_on() == ["tick", "organ", "wire"] or _b.gains.organ == 1.0, "and the usual mood comes back on a bar line too: %s" % [_on()])

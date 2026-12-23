@@ -41,7 +41,7 @@ static func begin(p_layouts: Dictionary) -> void:
 	_one = TchPad.new()
 	_one.name = "TchPad"
 	_one.layouts = p_layouts
-	(Engine.get_main_loop() as SceneTree).root.add_child(_one)
+	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_one)      # in the _ready() of a scene root takes nobody yet
 
 
 ## Is a finger the main pointer here? Known before the first touch.

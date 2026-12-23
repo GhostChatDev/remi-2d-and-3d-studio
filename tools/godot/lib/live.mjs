@@ -170,7 +170,7 @@ export class Live {
     const way = [...back.matchAll(/\[\d+\] (.*) \((?:res:\/\/)?(.*)\)/g)].filter((m) => !m[2].includes('/gd/bridge')).slice(0, 6).map((m) => `\n  ${m[2]} in ${m[1]}`).join('');
     const where = way ? ` It was here:${way}` : '';
     const at = `in step ${this.#step + 1}`;
-    if (this.#hung) return `The game hung ${at}: no sign of life for ${this.patience / 1000} s, so it was stopped. An endless loop?${where || (process.platform === 'win32' ? '' : ' Godot could not say this time where it was. Start again with the same seed and do the same: it hangs in the same step, and nearly always the line is told.')}`;
+    if (this.#hung) return `The game hung ${at}: no sign of life for ${this.patience / 1000} s, so it was stopped. An endless loop, or a step that takes that long here (a big window, 3D without a graphics card: a smaller size or more patience helps)?${where || (process.platform === 'win32' ? '' : ' Godot could not say this time where it was. Start again with the same seed and do the same: it hangs in the same step, and nearly always the line is told.')}`;
     if (this.#stopping) return 'The game was stopped.';
     if (this.#bye && code === 0) return `The game quit by itself in step ${this.#step}.`;
     if (this.#bye) return `The game quit by itself in step ${this.#step}, with exit code ${code}.`;

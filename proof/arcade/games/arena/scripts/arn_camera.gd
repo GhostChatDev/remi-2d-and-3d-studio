@@ -9,6 +9,7 @@ const FOV: float = 36.0
 const NEAREST: float = 3.55           ## metres from the middle of the fight
 const FARTHEST: float = 8.2
 const ROOM: float = 1.75              ## metres kept free beside both bodies, together
+const WIN_STEPS: float = 200.0        ## steps the shot of the winner moves
 const WIN_NEAR: float = 2.0           ## metres to the winner, also while it moves to its place
 const LAST_EDGE: float = 0.38         ## metres kept free around everybody in the shot of the last blow
 const TURN: float = 0.085             ## part of the missing angle made good in each step
@@ -127,8 +128,9 @@ func update(sim: FightSim, amount: float) -> void:
 			eye = at + Vector3(-sin(around), 0, cos(around)) * _last_away + Vector3(0, 0.72, 0)
 		Shot.WIN:
 			var side := _face.cross(Vector3.UP)
-			var turn: float = 0.55 - 0.0035 * t
-			eye = _hero + (_face * cos(turn) - side * _side * sin(turn)) * (2.75 - 0.0025 * t) + Vector3(0, 0.95, 0)
+			var part: float = minf(t, WIN_STEPS)           # then it stands: a result page may stay open for minutes
+			var turn: float = 0.55 - 0.0035 * part
+			eye = _hero + (_face * cos(turn) - side * _side * sin(turn)) * (2.75 - 0.0025 * part) + Vector3(0, 0.95, 0)
 			look = _hero + Vector3(0, 1.08, 0) + side * _side * 0.34
 			lens = 36.0
 		Shot.SHOW:                           # for menus: goes slowly around

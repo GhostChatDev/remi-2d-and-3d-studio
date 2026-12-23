@@ -3,7 +3,8 @@ extends Node
 ## A pair of hands that plays every move of an ActHero by its name, with the buttons of a player: for the motion viewer (kit/look) and for tests.
 ##   var hands := ActHands.new(hero); world.add_child(hands)          on the stage of the films: tools/look_stage.gd of a game
 ##   hands.look_play("combo")                                         from now on it presses the buttons; look_busy() until the move is over
-## Names (look_moves): those of MOVES, every blow of his ActFeel, "combo" the whole chain, "air" the whole chain in the air, and "song" all of
+## Names (look_moves): those of MOVES, every blow of his ActFeel, "combo" the whole chain, "air" the whole chain in the air, "gather" the blow of the
+## held button (also under its own name), and "song" all of
 ## it on one foe: the chain, up, behind it, the chain in the air, down on it (if the last blow of the chain has "up" in its cancel_hit).
 ## A move of your own: hands.moves.slide = [[steps, buttons], ...].
 
@@ -37,7 +38,7 @@ func _init(who: ActHero) -> void:
 func look_moves() -> Array[String]:
 	var out: Array[String] = []
 	var f := hero.feel
-	var rows := (["combo"] if not f.chain.is_empty() else []) + (["air"] if not f.air_chain.is_empty() else []) + (["song"] if _sings() else [])
+	var rows := (["combo"] if not f.chain.is_empty() else []) + (["air"] if not f.air_chain.is_empty() else []) + (["song"] if _sings() else []) + (["gather", f.gather.move] if not f.gather.is_empty() else [])
 	for move: String in moves.keys() + rows + f.chain + f.air_chain + f.specials.values():
 		if not move in out:
 			out.append(move)
@@ -52,17 +53,20 @@ func _sings() -> bool:
 func look_play(move: String) -> void:
 	var f := hero.feel
 	playing = move
+	_song = 0
+	_way = 0
 	_up = move == "air" or (move in f.air_chain and not move in f.chain)
 	_last = -1
 	var chain := f.air_chain if _up else f.chain
 	var special: Variant = null if move in chain else f.specials.find_key(move)
+	if not f.gather.is_empty() and (move == "gather" or (move == f.gather.move and special == null and not move in chain)):
+		_left = [[2, 0], [int(f.gather.get("wait", 22)) + int(f.gather.get("full", 32)) + 8, A], [2, 0]]
+		return
 	_left = (SPECIAL[special] if special != null else moves.get(move, [[2, 0], [16, J]] if _up else [[2, 0]])).duplicate(true)
 	if special == null and not moves.has(move):
 		hero.chain_i = maxi(chain.find(move), 0)
 		hero.chain_left = 60
 		_last = hero.chain_i if move in chain else chain.size() - 1
-	_song = 0
-	_way = 0
 
 
 ## The film goes on: buttons are still to come, or the hero is not back on his feet.

@@ -6,7 +6,8 @@
 #   kit/look/film.sh sheet=art/hero clip=sword_1 steps=2,4,12      a clip of a baked sheet alone; more clips: clip=a,b
 #   kit/look/film.sh rig=ren_hale clip=run hold=sword              a clip of a kit/rig body alone
 #   kit/look/film.sh pair slash_1 slash_2           two films one above the other
-# Writes look_film/<move>/: film.png shape.png path.png facts.json clip.mp4, and pair.png (before and after) from the second time on.
+# Writes look_film/<move>/: film.png shape.png path.png facts.json clip.mp4, and from the second time on pair.png (the last film
+# above this one) and first.png (the very first above this one; delete the folder to begin anew).
 # Options: out=<folder>  as=<name of the film>  pair=<other film>  press=act_attack:0-3,act_jump:9-2 (action, from step, for steps)
 #   speed=2.2 (px a step, a run of a sheet)  loop=48 (steps of a loop)  most=110 (steps at most)  movie=0 (no clip, faster)
 set -u

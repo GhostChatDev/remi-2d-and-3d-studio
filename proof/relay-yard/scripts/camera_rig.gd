@@ -4,6 +4,7 @@ extends Node3D
 ## The arm gets shorter when a wall is between the player and the camera, and comes back.
 
 const ARM_LENGTH: float = 3.0          # m
+const NEAR: float = 0.9                # m, a shorter arm than this looks out of the player's neck
 const PIVOT_HEIGHT: float = 1.5        # m above the player's feet
 const PROBE_RADIUS: float = 0.2        # m, the arm's sphere probe
 const PITCH_START: float = deg_to_rad(-20.0)
@@ -17,6 +18,8 @@ const SENS_MAX: float = 4.0
 const REDUCED_MOTION_LOOK: float = 0.5 # stick look speed factor when reduced motion is on
 
 var player: YardPlayer
+## What one sees of the player. In a tight corner, with the arm shorter than NEAR, it is not shown.
+var body: Node3D
 ## Look sensitivity multiplier (1.0 = the values above). Use set_sensitivity().
 var sensitivity: float = 1.0
 ## Reduced motion: the stick turns the view at half speed. Mouse and touch stay direct.
@@ -28,6 +31,7 @@ var camera: Camera3D
 ## True after a real click asked to capture the mouse (Escape clears it). Kept apart from
 ## Input.mouse_mode because a headless run always reports the mouse as visible.
 var capture_requested: bool = false
+var _born: int = Engine.get_physics_frames()
 
 
 func _init(p_player: YardPlayer) -> void:
@@ -94,6 +98,8 @@ func _follow() -> void:
 	global_position = player.global_position + Vector3(0.0, PIVOT_HEIGHT - YardPlayer.HEIGHT * 0.5, 0.0)
 	rotation = Vector3(pitch, yaw, 0.0)
 	player.view_yaw = yaw
+	if is_instance_valid(body):
+		body.visible = arm_length() > NEAR or Engine.get_physics_frames() - _born < 3      # the arm has measured nothing yet
 
 
 ## Current arm length in metres (3.0 when nothing is in the way).

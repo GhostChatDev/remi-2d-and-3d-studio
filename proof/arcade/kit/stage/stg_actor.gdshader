@@ -4,6 +4,7 @@ shader_type canvas_item;
 uniform vec3 in_shade : source_color = vec3(0.82, 0.83, 0.95);
 uniform vec3 far_off : source_color = vec3(0.67, 0.69, 0.88);
 uniform vec3 edge : source_color = vec3(0.98, 0.90, 0.71);
+uniform float much = 1.0;            // of the shade: 0 none, 1 as in a dark hall
 varying vec2 world;
 
 void vertex() {
@@ -24,5 +25,6 @@ void fragment() {
 	if (ring < -3) {
 		shade = vec3(max(0.0, 0.66 + 0.09 * float(ring + 3))) * vec3(0.8, 0.85, 1.0);
 	}
+	shade = mix(vec3(1.0), shade, much);
 	COLOR = vec4(rim && ring >= 1 ? edge : c.rgb * shade, c.a);
 }

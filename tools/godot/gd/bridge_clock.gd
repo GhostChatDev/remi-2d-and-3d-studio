@@ -34,9 +34,15 @@ func _look_at(node: Node) -> void:
 ## Right before a step; `left`: how many are still to come, 0 when nobody knows.
 func before(left: int) -> void:
 	if not _all:
-		var wanted := RenderingServer.frame_post_draw.has_connections() or RenderingServer.frame_pre_draw.has_connections()
-		RenderingServer.render_loop_enabled = _on or _asks or wanted or (_dust and left <= LAST)
+		RenderingServer.render_loop_enabled = _on or _asks or _waits() or (_dust and left <= LAST)
 	_marks[3] = Time.get_ticks_usec()
+
+
+## Somebody waits for a drawn picture. Particles of the processor hang on it too, but only to hand over where they are: they move without it.
+func _waits() -> bool:
+	return RenderingServer.frame_post_draw.has_connections() or RenderingServer.frame_pre_draw.get_connections().any(func(c: Dictionary) -> bool:
+		var who: Object = (c.callable as Callable).get_object()
+		return not (who is CPUParticles2D or who is CPUParticles3D))
 
 
 ## The three places in a step that the bridge sees: it begins, its rules are over, its _process is over.

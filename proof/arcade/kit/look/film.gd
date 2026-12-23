@@ -3,6 +3,7 @@ extends SceneTree
 ## film.sh turns into clip.mp4. Use film.sh; without a shell, from the project folder:
 ##   godot --rendering-driver opengl3 --fixed-fps 60 -s res://kit/look/film.gd -- slash_1 stage=res://tools/look_stage.gd
 ## Words: moves (or "moves" for a list). Options: see film.sh.
+## The first film of a move is kept in <move>/first, and from the second on first.png has it above today's; delete the folder to begin anew.
 
 const STAGES: Array[String] = ["res://tools/look_stage.gd", "res://look_stage.gd", "res://look_stage.tscn"]
 const SETTLE: int = 45                 # steps before the move
@@ -42,7 +43,7 @@ func _job() -> int:
 		words.assign(clip.split(","))
 	if words.is_empty():
 		return _no("name a move, or a clip: film.sh slash_1 | film.sh moves | film.sh sheet=<path> clip=<clip> | film.sh rig=<body> clip=<clip>")
-	var code := 0
+	var code := 0 if words == (["moves"] as Array[String]) else _old_sheets()
 	for i in words.size():
 		var stage: Variant = _stage(words[i])
 		if stage is String:                    # a wrong name costs only its own film
@@ -72,6 +73,19 @@ func _no(why: String) -> int:
 	return 1
 
 
+## A film of an old sheet shows a move that is there no more and looks right. game/hero_body.gd is baked into art/hero: is the sheet older, say it, red.
+func _old_sheets() -> int:
+	var body := LookEye.kit_class("DrwBody")
+	var code := 0
+	for file in DirAccess.get_files_at("res://game") if body != null and DirAccess.dir_exists_absolute("res://game") else PackedStringArray():
+		var art := "res://art/%s.json" % file.trim_suffix("_body.gd")
+		if file.ends_with("_body.gd") and FileAccess.file_exists(art):
+			var json: Variant = JSON.parse_string(FileAccess.get_file_as_string(art))
+			if json is Dictionary and json.get("body", "") != "" and json.body != body.open("res://game/" + file).mark():
+				code = _no("%s is older than game/%s, so this film shows the old one. Bake it (the first lines of that file say how), import, film again" % [art.trim_prefix("res://").get_basename(), file])
+	return code
+
+
 ## The world with the actor in it, or in words what is wrong.
 func _stage(move: String) -> Variant:
 	if options.has("sheet") or options.has("rig"):
@@ -93,7 +107,7 @@ func _stage(move: String) -> Variant:
 			if made.has_method("look_for"):
 				made.look_for(move)
 			return made
-	return "there is no stage at %s" % " or ".join(tries)
+	return "there is no stage at %s%s" % [" or ".join(tries), ". More than one move? With a comma: %s,%s" % [move, options.stage] if options.has("stage") else ""]
 
 
 func _actor() -> Node:
@@ -162,6 +176,12 @@ func _film(actor: Node, move: String) -> bool:
 	eye.settle(shots)
 	var folder := out.path_join(_name(move))
 	var old := LookReel.open(folder)
+	var kept := folder.path_join("first")
+	if old != null and not DirAccess.dir_exists_absolute(kept):      # the very first film of a move stays, so that one sees the whole way
+		for file: String in ["film.png", "facts.json"] + Array(DirAccess.get_files_at(folder.path_join("raw"))).map(func(f: String) -> String: return "raw".path_join(f)):
+			DirAccess.make_dir_recursive_absolute(kept.path_join(file).get_base_dir())
+			DirAccess.copy_absolute(folder.path_join(file), kept.path_join(file))
+	var first := LookReel.open(kept)
 	var reel := LookReel.from(shots, before, eye.origin, eye.zoom, _name(move))
 	eye.queue_free()
 	reel.save(folder)
@@ -175,6 +195,9 @@ func _film(actor: Node, move: String) -> bool:
 	elif old != null:
 		old.title += " (before)"
 		await _lay(old, reel, folder)
+		if first != null:
+			first.title += " (the first film)"
+			await _lay(first, reel, folder, "first.png")
 	return true
 
 
@@ -200,8 +223,20 @@ func _presses() -> Array:
 	var all := []
 	for p: String in (options.get("press", "") as String).split(",", false):
 		var when := p.get_slice(":", 1)
-		all.append([p.get_slice(":", 0), int(when.get_slice("-", 0)), maxi(int(when.get_slice("-", 1)), 1)])
+		all.append([_action(p.get_slice(":", 0)), int(when.get_slice("-", 0)), maxi(int(when.get_slice("-", 1)), 1)])
 	return all
+
+
+## "attack" is enough for "act_attack", as in the tool `game`.
+func _action(name: String) -> String:
+	if InputMap.has_action(name):
+		return name
+	var like := InputMap.get_actions().filter(func(a: StringName) -> bool: return a.ends_with("_" + name))
+	if like.size() != 1:
+		var own := InputMap.get_actions().filter(func(a: StringName) -> bool: return not a.begins_with("ui_"))
+		push_error("film: this game has no action \"%s\", only: %s" % [name, ", ".join(own)])
+		return name
+	return like[0]
 
 
 func _sounds() -> Dictionary:
@@ -222,9 +257,9 @@ func _folder(name: String) -> String:
 	return name if name.is_absolute_path() and not name.begins_with("res://") else ProjectSettings.globalize_path(name) if name.begins_with("res://") else out.path_join(name)
 
 
-func _lay(a: LookReel, b: LookReel, folder: String) -> void:
-	(await LookPaper.pair(self, a, b)).save_png(folder.path_join("pair.png"))
-	print("LOOK: pair.png: %s above, %s below. Complaints: %s -> %s" % [a.title, b.title, _ids(a), _ids(b)])
+func _lay(a: LookReel, b: LookReel, folder: String, file: String = "pair.png") -> void:
+	(await LookPaper.pair(self, a, b)).save_png(folder.path_join(file))
+	print("LOOK: %s: %s above, %s below. Complaints: %s -> %s" % [file, a.title, b.title, _ids(a), _ids(b)])
 
 
 func _ids(r: LookReel) -> String:

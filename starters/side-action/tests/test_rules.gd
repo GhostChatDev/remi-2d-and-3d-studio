@@ -1,5 +1,6 @@
 extends TestKit
 ## What must stay true however the numbers in GameData change: the hero does what the numbers say, blows are felt, the foe is fair, the settings work.
+## Nothing here knows your room: legs, jumps and the foe are tried in a bare one, blows on the stage of the films.
 
 var game: GameMain
 var room: GameRoom
@@ -15,25 +16,40 @@ func run() -> void:
 	root.add_child(game)
 	await _again()
 	await _picture()
+	await _bare()
 	await _legs()
-	await _again()
+	await _bare()
 	await _short_pictures()
 	_drawn()
 	await _foe()
+	await _lose()
 	await _blows()
 	await _look()
 	await _pause()
 	DirAccess.remove_absolute(GameMain.settings_file)
 
 
-## A new room without foes near, the buttons in `held`.
+## The room from the beginning, the buttons in `held`.
 func _again() -> void:
-	held = 0
 	game.start()
+	await _hold()
+
+
+func _hold() -> void:
+	held = 0
 	room = game.room
 	hero = room.hero
 	hero.control = func() -> int: return held
 	await frames(5)
+
+
+## The same with a room of nothing but floor: 60 tiles long, 22 high, a foe at its far end.
+func _bare() -> void:
+	var rows: Array[String] = []
+	for y in 24:
+		rows.append("#".repeat(60) if y in [0, 23] else "#" + ".".repeat(58) + "#" if y != 22 else "#...P" + ".".repeat(49) + "f..G.#")
+	game.build(rows)
+	await _hold()
 
 
 func _data() -> void:
@@ -108,6 +124,15 @@ func _drawn() -> void:
 	var sheet := SprSheet.open("res://art/hero")
 	var gone := hero.feel.attacks.values().filter(func(a: ActAttack) -> bool: return not sheet.has(a.clip, "active")).map(func(a: ActAttack) -> String: return a.clip)
 	check(gone.is_empty(), "every blow has its picture %s (own_moves in hero_body.gd, or a clip that is there: %s)" % [gone, sheet.clips.keys()])
+	var feel := hero.feel
+	var deep: Dictionary = {}
+	for clip: String in ["start", "land", "land_hard"] + (feel.chain + [feel.specials.get("up"), feel.specials.get("crouch"), feel.gather.get("move")]).filter(func(id: Variant) -> bool: return feel.attacks.has(id)).map(func(id: String) -> String: return feel.attacks[id].clip):
+		for phase: String in sheet.clips.get(clip, {}):
+			if not (clip == "sword_final" and phase == "active"):
+				for n: Array in sheet.clips[clip][phase]:
+					if n[3] - n[5] > 0.06 * sheet.height_px:
+						deep[clip] = maxi(deep.get(clip, 0), n[3] - n[5])
+	check(deep.is_empty(), "nothing he holds is painted into the floor, px below the feet: %s (a scythe, an axe: \"tip\" in hero_body.gd, the head of kit/draw/drw_body.gd)" % [deep])
 
 
 ## Turn, skid, the top of a jump and a deep landing have pictures of their own, and every foot that comes down is heard.
@@ -183,7 +208,7 @@ func _blows() -> void:
 
 
 func _foe() -> void:
-	await _again()
+	await _bare()
 	var foe := room.foes[0]
 	foe.place(hero.position + Vector2(hero.size.y, 0))
 	foe.rest_left = 0
@@ -201,6 +226,18 @@ func _foe() -> void:
 	check(not is_instance_valid(foe) and room.foes_left() == room.foes.size() - 1, "a beaten foe is gone")
 
 
+## Who loses all health is down, hears it, and is whole again with one button.
+func _lose() -> void:
+	await _again()
+	SndBox.forget_counts()
+	hero.take({"damage": 999, "dir": 1})
+	await frames(5)
+	check(game.mode == GameMain.Mode.LOST and SndBox.count("ko") == 1, "without health the run is lost, and one hears it")
+	await tap("act_jump")
+	await frames(2)
+	check(game.mode == GameMain.Mode.PLAY and game.room.hero.hp == game.room.hero.feel.max_hp, "jump begins again, with all health")
+
+
 ## Every blow plays by its name, alone, to be filmed; the blade stays above the ground, and who is thrown up flies as high as the number says.
 func _look() -> void:
 	await _film("combo")
@@ -208,7 +245,10 @@ func _look() -> void:
 	check(["tip", "hand", "feet"].all(func(point: String) -> bool: return hero.look_points().has(point)), "its blade, hand and feet have places in the world")
 	check(hero.look_smear() != null and hero.look_smear().is_inside_tree(), "the light of the blade is a picture of its own, not a part of the body")
 	var feel := hero.feel
-	for move: String in feel.chain + feel.air_chain + feel.specials.values():
+	var held_long: Array = [feel.gather.move] if not feel.gather.is_empty() else []       # a hand that stays begins with a cut
+	for move: String in feel.chain + feel.air_chain + feel.specials.values() + held_long:
+		var wanted: Array[String] = []
+		wanted.assign([feel.chain[0], move] if move in held_long and not move in feel.specials.values() else [move])
 		await _film(move)
 		var hands: ActHands = game.hands
 		var foe: GameFoe = game.straw
@@ -227,7 +267,7 @@ func _look() -> void:
 			highest = maxf(highest, from - foe.position.y)
 			if hero.on_floor:
 				deepest = maxf(deepest, hero.look_points().tip.y - hero.position.y)
-		check(move in hands.look_moves() and began == ([move] as Array[String]), "'%s' plays by its name: %s" % [move, began])
+		check(move in hands.look_moves() and began == wanted, "'%s' plays by its name: %s" % [move, began])
 		check(deepest < 2.5, "'%s': the blade never goes into the ground: %.1f px" % [move, deepest])
 		check(move in hits or move in feel.specials.values(), "'%s' hits the foe of the film (tools/look_stage.gd says where it stands)" % move)
 		var up: float = feel.attacks[move].launch

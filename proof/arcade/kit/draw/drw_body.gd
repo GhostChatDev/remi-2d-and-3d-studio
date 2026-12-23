@@ -5,7 +5,7 @@ extends RefCounted
 ##   var ink := body.paint(body.stance({"lean": 20, "hand_n": [0.9, 0.0]}), Vector2i(176, 150), Vector2(80, 120))
 ## A pose is numbers that fit every body (see drw_moves.gd); stance() makes places in px of it for this body; paint() draws them.
 ##
-## BODY: {"bones", "ramps", "order", "groups", "far", "cloth", "over", "moves", "poses", "own_moves", "own_poses"}
+## BODY: {"bones", "ramps", "order", "groups", "far", "cloth", "over", "tip", "moves", "poses", "own_moves", "own_poses"}
 ##   bones    lengths in px, see BONES. The far and the near arm and leg share them.
 ##   ramps    name -> 3 to 5 colours, dark to light
 ##   order    names of groups, back to front. A group "leg" is written once: "leg_f" is the far one (darker by `far`), "leg_n" the near one
@@ -21,6 +21,8 @@ extends RefCounted
 ##            "block": [x, y] of the trunk: this part does not bend with it, its points are seen from there; "fly": [x, y, degrees] it moves away while
 ##            the body is "loose"; "only_loose": it is not there before that
 ##   stretchy arms may grow longer than their bones to hold a load with both hands: for blocks on a cord
+##   tip      ["weapon", x, y]: the lowest point of a weapon that is no sword, as the point of a scythe below its shaft. It is kept above the ground, and
+##            light and rules take it for the end. Left out: ["weapon", reach, 0]
 ##   over     groups that lie before live cloth, such as the near arm and the weapon
 ##   own_moves, own_poses   moves and poses of this body alone, beside the library or in place of one of its names: a new blow gets its picture here.
 ##            moves, poses  another library: "moves": DrwFoeMoves.ALL, "poses": DrwFoeMoves.POSES. Left out: DrwMoves
@@ -276,12 +278,21 @@ func stance(pose: Dictionary) -> Dictionary:
 	if not data.get("stretchy", false):
 		var from := on_trunk(s, _v(bones.shoulder_f) + Vector2(-s.twist, 0))
 		s.hand_f = from + (s.hand_f - from).limit_length(arm * apart * 0.99)
-	# A weapon that would go into the floor swings past the eye instead: it looks shorter.
-	var deep: float = sin(deg_to_rad(p.blade)) * bones.reach * p.reach
+	# A weapon that would go into the floor swings past the eye instead: it looks shorter. What hangs from it (the blade of a scythe) does not get
+	# shorter by that: for it the hands go up.
 	if p.spin != 0.0:
 		_spin(s, p.spin)
-	elif deep > 1.0 and not s.air and s.hand_n.y + deep > -1.0:
-		s.reach = maxf(p.reach * (-1.0 - s.hand_n.y) / deep, 0.3)
+	elif not s.air:
+		var ends: Array = [[bones.reach, 0.0]] + ([[data.tip[1], data.tip[2]]] if data.get("tip", [""])[0] == "weapon" else [])
+		var down := sin(deg_to_rad(p.blade))
+		var low := func(end: Array) -> float: return s.hand_n.y + down * end[0] * s.reach + cos(deg_to_rad(p.blade)) * end[1]
+		for end: Array in ends:
+			if down * end[0] * p.reach > 1.0 and low.call(end) > -1.0:
+				s.reach = clampf(s.reach - (low.call(end) + 1.0) / (down * end[0]), 0.3, s.reach)
+		if ends.size() > 1:
+			var up := maxf(maxf(low.call(ends[0]), low.call(ends[1])) + 1.0, 0.0)
+			s.hand_n.y -= up
+			s.hand_f.y -= up * p.grip
 	return joints(s)
 
 

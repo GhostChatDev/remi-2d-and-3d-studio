@@ -126,7 +126,7 @@ No person has fought here yet. "Balanced" means balanced between computer player
 ```
 Build it: two fighters in gray boxes for {GAME}.
 Copy proof/arcade/kit/fight and kit/test. Read 32, and 33 if it is 3D. Rules: {arena_3d / classic_2d}.
-1. Write {NAME A} and {NAME B} as data: 8 moves each (light, heavy, low, overhead or mid, launcher, throw, special, super). Advantage in the data, not stun.
+1. Write {NAME A} and {NAME B} as data: 11 to 22 moves each, until `FightCheck.problems()` names no kind that is missing. Advantage in the data, not stun.
 2. Boxes only. Show startup, active and recovery in three colours, and the advantage as a number.
 3. Tests: FightCheck finds nothing, worst combo at most 50 % of a bar, one-move players win at most 6 %, the two places swapped give the same fight.
 4. Say what was measured, and that no person has played it yet.

@@ -127,6 +127,8 @@ room.light.swing = 0.6    room.light.power = 1.0    room.answer(place, 1.0)
 - **Depth is contrast:** far layers use the two or three brightest steps, the layer behind the heroes the dark ones. A layer may have few steps, never a blur.
 - **Calm behind the fight.** Where blows fall, the wall is one or two tones. The loud second ramp belongs to the light and to life.
 - **Each thing has a side for the light:** pillars, arches and trunks shine on the other edge when it has gone over them.
+- **A room higher than the picture:** `"size"` has its height. A layer goes up and down by its depth, so its floor lies at `picture + (size - picture) x depth`, not at the floor of the room: see it with `y=` in the look. Leaves in front that must stay beside the feet: depth 1.
+- **Heroes stay bright:** `room.light_on(hero)` is for a dark hall. In a room hardly brighter than he is `room.light_on(hero, 0.4)` keeps his colours far from the light.
 - **Judge it moving:** `kit/stage/tools/film.gd` (needs a screen) shows a pan, a swing or a blow as one sheet of pictures.
 
 The hall is 2400 px wide, eight layers, 50 KB. Not proven: pictures of 540 lines and more, and phones.

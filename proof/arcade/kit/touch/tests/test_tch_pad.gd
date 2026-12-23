@@ -17,6 +17,11 @@ class Below extends Node:
 			turned += e.relative
 
 
+class First extends Node:
+	func _ready() -> void:
+		TchPad.begin({"play": PLAY})
+
+
 func run() -> void:
 	root.size = Vector2i(1280, 720)
 	for a: Array in [["t_a", _button(JOY_BUTTON_A)], ["t_x", _button(JOY_BUTTON_X)], ["t_rt", _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)], ["t_l", _button(JOY_BUTTON_DPAD_LEFT)], ["t_r", _button(JOY_BUTTON_DPAD_RIGHT)], ["t_d", _button(JOY_BUTTON_DPAD_DOWN)], ["t_sx", _axis(JOY_AXIS_LEFT_X, 1.0)]]:
@@ -24,6 +29,11 @@ func run() -> void:
 		InputMap.action_add_event(a[0], a[1])
 	var below := Below.new()
 	root.add_child(below)
+	var first := First.new()
+	root.add_child(first)
+	await frames(1)
+	check(TchPad._one.is_inside_tree(), "a first scene may ask for the buttons in its _ready()")
+	first.free()
 	TchPad.fingers = false
 	TchPad.begin({"play": PLAY, "roam": ROAM, "menu": {"tap": true, "move": "cross", "buttons": [["A", "YES"]]}})
 	pad = TchPad._one

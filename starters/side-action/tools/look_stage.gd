@@ -19,6 +19,9 @@ func _ready() -> void:
 	super()
 	start()
 	ActJuice.calm = false
+	for foe in room.foes:
+		foe.free()                     # who lives here would strike into the film
+	room.foes = []
 	var hero := room.hero
 	hands = ActHands.new(hero)
 	room.add_child(hands)

@@ -8,6 +8,7 @@ extends RefCounted
 const S := FightBody.State
 const DASHES: Array[int] = [0, 4, 9]   # steps of a dash before the next move; 0 is none
 const DEEPEST: int = 24                # moves in a row; the rules must stop a combo long before
+const LATE: int = 90                   # steps before his own move, for who shall be hit in it by a blow that is slower still
 
 var sim: FightSim
 var tried: int = 0
@@ -28,7 +29,8 @@ func _init(a: FightData, b: FightData) -> void:
 
 ## Options: width (ways kept for each length), wall (start with the back of the other one near the wall), counter (the first hit is a counter hit),
 ## meter (start with a full one), by ("damage" or "hits"), starts (ids; empty = every move).
-## Gives {"path", "hits", "damage", "steps", "all"}: the best one, and in "all" the best for each starting move.
+## Gives {"path", "hits", "damage", "steps", "all", "missed"}: the best one, in "all" the best for each starting move, in "missed" the moves that did not
+## touch him as a start: of these the search says nothing. Look at them: is a launcher among them, it stands too far off for this lab.
 func search(options: Dictionary = {}) -> Dictionary:
 	var width: int = options.get("width", 10)
 	var by: String = options.get("by", "damage")
@@ -39,7 +41,7 @@ func search(options: Dictionary = {}) -> Dictionary:
 	_me.x = _they.x - gap
 	sim.step(0, 0)
 	var clean := sim.save()
-	var best: Dictionary = {"path": [], "hits": 0, "damage": 0, "steps": 0, "all": {}}
+	var best: Dictionary = {"path": [], "hits": 0, "damage": 0, "steps": 0, "all": {}, "missed": []}
 	var ways: Array[Dictionary] = []
 	for m in _me.data.moves:
 		if m.buttons == 0 or not m.from & (FightMove.From.STAND | FightMove.From.CROUCH) or not starts.is_empty() and not starts.has(m.id) or m.meter_cost > _me.meter:
@@ -48,13 +50,13 @@ func search(options: Dictionary = {}) -> Dictionary:
 		if m.kind == FightMove.Kind.SNUFF:
 			continue
 		if options.get("counter", false):
-			_they.state = S.ATTACK
-			_they.move_id = _slowest(_they.data)
-			_they.t = 1
+			_wind_up(m)
 		FightAct.start(sim, _me, m.index, true)
 		sim.flash = 0
 		if _run(0):
 			ways.append(_way([m.id], 0))
+		elif _they.taken == 0:
+			best.missed.append(m.id)
 	for depth in DEEPEST:
 		for way in ways:
 			if way[by] > best[by]:
@@ -94,9 +96,7 @@ func play(path: Array, options: Dictionary = {}) -> Dictionary:
 		var to: int = _me.data.place(path[i])
 		if i == 0:
 			if options.get("counter", false):
-				_they.state = S.ATTACK
-				_they.move_id = _slowest(_they.data)
-				_they.t = 1
+				_wind_up(_me.data.moves[to])
 		elif not _ready_for(to, dash):
 			break
 		FightAct.start(sim, _me, to, true)
@@ -222,6 +222,14 @@ func _different(sorted: Array[Dictionary], width: int, by: String) -> Array[Dict
 			if out.size() >= width:
 				break
 	return out
+
+
+## The other one is in the middle of a blow of his own, the slowest he has. A first move that comes later than that one would be hit itself and
+## never be looked at: for it he begins later, too.
+func _wind_up(first: FightMove) -> void:
+	_they.state = S.ATTACK
+	_they.move_id = _slowest(_they.data)
+	_they.t = 1 if first.startup + first.active < _they.move().startup and first.shot_speed == 0 else -LATE
 
 
 func _slowest(c: FightData) -> int:

@@ -106,7 +106,7 @@ In your game: put the actor in group `look` with four small functions (CONTRACT,
 | `film.png` | Is there a wind-up? Does the strike picture come with the hit, not before? Does the hit pose stand in the freeze? |
 | `shape.png` | Is the pose readable as a black shape? The bar is the part of the outline that changed. |
 | `path.png` | Is the way of the blade an arc? Does the smear lie on it? Feet: upright = stands, slanted = slides. |
-| `pair.png` | Before above, after below. Comes by itself when you film a move again. |
+| `pair.png`, `first.png` | Before above, after below: the last film, and the very first one. They come by themselves when you film a move again. |
 | `clip.mp4` | For people: real time twice, then a quarter of the speed, with sound. |
 | `facts.json` | The numbers; `faults`: the three gravest in plain words with the step; `hints`: the rest; `not_measured`: what it could not know. |
 
@@ -116,7 +116,7 @@ In your game: put the actor in group `look` with four small functions (CONTRACT,
 
 ![Left the smear lies on the way of the blade, right it floats 20 px beside it](design/motion/path-smear.png)
 
-How to work: film, read `faults`, **look at the pictures**, mend one thing, film again, compare in `pair.png`. The feet say how to mend them: 0 % along with the body is right, 50 % is half a step, 100 % glides, more runs the wrong way, less than 0 has legs too fast.
+How to work: film, read `faults`, **look at the pictures**, mend one thing, film again, compare in `pair.png`. A film of a sheet that is older than its body is red: bake first. The feet say how to mend them: 0 % along with the body is right, 50 % is half a step, 100 % glides, more runs the wrong way, less than 0 has legs too fast.
 
 The limits are opinion; "no faults" doesn't mean beautiful. A hint is no order: one sound at the hit or sparks over the blade can be wanted. The numbers are only as true as `look_points()`: see in `path.png` that the dots lie on the blade (`wrong_tip` says when nothing is drawn there). Weight, charm and rhythm need a person with `clip.mp4`.
 

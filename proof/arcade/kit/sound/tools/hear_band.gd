@@ -2,7 +2,8 @@ extends SceneTree
 ## Writes down how a tune of SndBand sounds in a game, as WAV files. The engine itself mixes them, so they are what a player hears.
 ##   godot --headless --fixed-fps 60 -s kit/sound/tools/hear_band.gd -- held_moon out=/tmp/hear
 ## calm, fight, after: the whole loop with the heat at 0, at 1, and in the mood "after". scene: a fight of 54 s with a hero and a foe made of nothing but
-## their events: walk, warning, combos, a wound, the twelve blows, the stop, the calm afterwards. Prints how far the blows stand over the music.
+## their events: walk, warning, combos, a wound, the twelve blows, the stop, the calm afterwards. "after" only for a tune with
+## a layer that has in=after. Of the peaks only the one of "scene" has to stay below 0: there the limiter of the game has worked. Prints how far the blows stand over the music.
 
 const RATE: int = 44100
 const HITS: Dictionary = {0: [1, 1, 2], 1: [1, 2, 3], 2: [1, 1, 2, 2, 3], 3: [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4]}
@@ -31,6 +32,9 @@ func _initialize() -> void:
 	SndLayers.keep = 100000
 	for kind: Array in [["calm", 0.0, ""], ["fight", 1.0, ""], ["after", 0.0, "after"]]:
 		SndBand.start(id)
+		if kind[2] != "" and not SndBand._me.tune.layers.any(func(l: Dictionary) -> bool: return l.get("in", "") == kind[2]):
+			print("%s: no layer of this tune has in=%s, so there is nothing to hear" % [kind[0], kind[2]])
+			continue
 		SndBand.heat(kind[1])
 		SndBand.mood(kind[2])
 		SndBand._me._decide()

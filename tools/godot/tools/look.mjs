@@ -37,7 +37,7 @@ const press = (list) => hands(list).map((m) => {
 async function move(ctx, { move: names, stage, sheet, rig, do: list, clip = false }) {
   const { text, red, folders } = await film(ctx, sheet || rig ? [] : names, { stage, sheet, rig, ...(sheet || rig ? { clip: names.join(',') } : {}), press: list?.length ? press(list) : '' }, { movie: clip });
   const pictures = folders.map((f) => join(f, 'film.png')).filter(existsSync);
-  const more = folders.length ? `\nBeside film.png: shape.png (outline), path.png (ways of hand and blade), facts.json${clip ? ', clip.mp4' : ''}${folders.some((f) => existsSync(join(f, 'pair.png'))) ? ', pair.png (before and after)' : ''}. LOOK at film.png; no complaint does not mean beautiful.` : '';
+  const more = folders.length ? `\nBeside film.png: shape.png (outline), path.png (ways of hand and blade), facts.json${clip ? ', clip.mp4' : ''}${folders.some((f) => existsSync(join(f, 'pair.png'))) ? ', pair.png (the last film above this one), first.png (the very first above this one)' : ''}. LOOK at film.png; no complaint does not mean beautiful.` : '';
   return { text: text + more, red, pictures };
 }
 
@@ -78,7 +78,7 @@ export default {
     },
     move: {
       says: 'Films a move step by step and measures it: startup, contact, freeze, sliding feet, jumps in the outline. Needs the kit look.',
-      more: 'Every step is one cell of film.png. Filming the same move again lays before and after side by side (pair.png). A clip of a sheet or a rig body alone: sheet= or rig=, and move= is the clip. Files go to look_film/ in the project, which git and Godot leave out.',
+      more: 'Every step is one cell of film.png. Filming the same move again lays the last film above this one (pair.png) and the very first above this one (first.png). A clip of a sheet or a rig body alone: sheet= or rig=, and move= is the clip. Files go to look_film/ in the project, which git and Godot leave out.',
       args: { move: { type: 'array', items: 'string', says: 'one or more; the names: op=moves', required: true }, stage: STAGE, sheet: { type: 'string', says: 'a baked sheet, art/hero' }, rig: { type: 'string', says: 'a body of kit/rig' }, do: DO, clip: { type: 'boolean', says: 'also clip.mp4 with sound, for people (slower, needs ffmpeg)' } },
       example: { move: 'combo' }, runs: true, run: move,
     },

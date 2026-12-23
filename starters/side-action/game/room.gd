@@ -9,16 +9,16 @@ var camera: ActCamera
 var foes: Array[GameFoe] = []
 var goal: Vector2
 var clock: int = 0
+var front := Node2D.new()              # before the walls, behind hero and foes
 
 
-func _init() -> void:
-	map = ActMap.make(GameData.ROOM, GameData.TILE)
+func _init(rows: Array[String] = GameData.ROOM) -> void:
+	map = ActMap.make(rows, GameData.TILE)
 	map.colours.merge(GameData.COLOURS, true)
 	map.painter = _tile
 	goal = map.spawn("G")
 	hero = GameHero.new()
 	camera = ActCamera.new()
-	var front := Node2D.new()
 	front.draw.connect(_draw_front.bind(front))
 	add_child(map)
 	add_child(front)
@@ -49,7 +49,7 @@ func foes_left() -> int:
 func _physics_process(_delta: float) -> void:
 	clock += 1
 	queue_redraw()
-	get_child(1).queue_redraw()
+	front.queue_redraw()
 
 
 ## What the picture shows of the world, and a little more for the shake.
@@ -57,12 +57,17 @@ func behind() -> Rect2:
 	return Rect2(Vector2(camera.corner), get_viewport_rect().size).grow(12.0)
 
 
-## A wall is one dark shape with a light edge where one can stand; ActMap draws all other signs itself.
+## A wall is one dark shape with a light edge where one can stand, a platform a board with a shadow; ActMap draws all other signs itself.
 func _tile(canvas: Node2D, m: ActMap, cell: Vector2i, kind: int, at: Vector2) -> bool:
-	if kind != ActMap.SOLID:
-		return false
 	var col := GameData.COLOURS
 	var t := float(m.tile)
+	if kind == ActMap.ONE_WAY:
+		canvas.draw_rect(Rect2(at, Vector2(t, 8)), (col.wood as Color).darkened(0.45))
+		canvas.draw_rect(Rect2(at, Vector2(t, 5)), (col.wood as Color).darkened(0.15))
+		canvas.draw_rect(Rect2(at, Vector2(t, 2)), (col.wood as Color).lightened(0.2))
+		return true
+	if kind != ActMap.SOLID:
+		return false
 	var free := func(dx: int, dy: int) -> bool: return cell.y + dy in range(m.rows) and cell.x + dx in range(m.cols) and m.kind(cell.x + dx, cell.y + dy) != ActMap.SOLID
 	canvas.draw_rect(Rect2(at, Vector2(t, t)), col.deep if (cell.x / 2 + cell.y) % 2 == 0 else (col.deep as Color).lerp(col.wall, 0.35))
 	for side: int in [-1, 1]:
@@ -105,12 +110,16 @@ func _disc(c: CanvasItem, middle: Vector2, r: float, colour: Color) -> void:
 		c.draw_rect(Rect2((middle + Vector2(-half, y)).round(), Vector2(half * 2.0, 4)), colour)
 
 
-## Before the walls: the words, the flame of the goal, slow sparks in its light.
+## Before the walls: the words on dark boards, the flame of the goal, slow sparks in its light.
 func _draw_front(c: Node2D) -> void:
 	var col := GameData.COLOURS
 	for letter: String in GameData.SIGNS:
+		if not map.spawns.has(letter):
+			continue
+		var half := ceilf(ActText.width(GameData.SIGNS[letter]) * 0.5) + 4.0
 		c.draw_set_transform(map.spawn(letter), 0.0, Vector2(2, 2))
-		ActText.write(c, Vector2.ZERO, GameData.SIGNS[letter], col.soft, true, false)
+		c.draw_rect(Rect2(-half, -4, half * 2.0, 14), Color(col.line, 0.72))
+		ActText.write(c, Vector2.ZERO, GameData.SIGNS[letter], col.ink, true, false)
 	c.draw_set_transform(Vector2.ZERO)
 	c.draw_rect(Rect2(goal + Vector2(-14, -8), Vector2(28, 8)), col.wall)
 	c.draw_rect(Rect2(goal + Vector2(-14, -8), Vector2(28, 2)), col.edge)

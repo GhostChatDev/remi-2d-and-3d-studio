@@ -1,0 +1,5 @@
+{
+	"says": "Nothing but a green start with the Godot tools, tests and exports, for a fighter, a creature RPG, 3D. Name its kits: \"My Game\" kits=fight,rig,sound",
+	"kits": ["test"],
+	"first": ["tests/"]
+}

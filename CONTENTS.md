@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 163,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 164,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -156,9 +156,9 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 06 §8 | lines 141-153 | 140 tokens | 8. Pacing per level
 06 §9 | lines 154-169 | 296 tokens | 9. Naming things originally
 
-07 = 07-BUILD-PLAN.md | whole file 6334 tokens | Build plan: from idea to store
+07 = 07-BUILD-PLAN.md | whole file 6365 tokens | Build plan: from idea to store
 07 step 0 | lines 25-41 | 303 tokens | Step 0. The brief
-07 step 1 | lines 42-64 | 689 tokens | Step 1. Project skeleton, input map, smoke test, export presets
+07 step 1 | lines 42-64 | 720 tokens | Step 1. Project skeleton, input map, smoke test, export presets
 07 step 2 | lines 65-87 | 568 tokens | Step 2. Core movement feel (graybox)
 07 step 3 | lines 88-108 | 406 tokens | Step 3. The core action (the main verb)
 07 step 4 | lines 109-130 | 478 tokens | Step 4. One enemy and one hazard
@@ -393,8 +393,8 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 19 §10 | lines 307-318 | 198 tokens | 10. Checklist (every character)
 19 - | lines 319-329 | 275 tokens | Ready prompt (cast and animation part of step 7)
 
-20 = 20-3D-FOUNDATIONS.md | whole file 1665 tokens | 20. 3D foundations: scale, axes, units, scenes, collision layers
-20 §1 | lines 7-25 | 332 tokens | 1. One unit is one metre
+20 = 20-3D-FOUNDATIONS.md | whole file 1675 tokens | 20. 3D foundations: scale, axes, units, scenes, collision layers
+20 §1 | lines 7-25 | 342 tokens | 1. One unit is one metre
 20 §2 | lines 26-42 | 331 tokens | 2. Axes
 20 §3 | lines 43-63 | 314 tokens | 3. Scenes
 20 §4 | lines 64-85 | 274 tokens | 4. Collision layers
@@ -430,7 +430,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 23 §6 | lines 101-108 | 139 tokens | 6. Translation
 23 - | lines 109-118 | 188 tokens | Ready prompt (when people start to talk)
 
-24 = 24-ART-DIRECTION.md | whole file 2096 tokens | 24. Art direction: make every picture look like one game
+24 = 24-ART-DIRECTION.md | whole file 2208 tokens | 24. Art direction: make every picture look like one game
 24 §1 | lines 7-20 | 202 tokens | 1. The five decisions
 24 §2 | lines 21-30 | 149 tokens | 2. The squint tests
 24 §3 | lines 31-44 | 183 tokens | 3. Building a picture in depth
@@ -439,8 +439,8 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 24 §6 | lines 70-81 | 182 tokens | 6. From idea to final art
 24 §7 | lines 82-99 | 181 tokens | 7. The style lock for 3D
 24 §8 | lines 100-109 | 124 tokens | 8. Checklist for every art batch
-24 §9 | lines 110-133 | 494 tokens | 9. A lit room by code
-24 - | lines 134-143 | 143 tokens | Ready prompt (step 7, before the first real art)
+24 §9 | lines 110-135 | 606 tokens | 9. A lit room by code
+24 - | lines 136-145 | 143 tokens | Ready prompt (step 7, before the first real art)
 
 25 = 25-3D-ART-STYLES.md | whole file 1935 tokens | 25. 3D art styles: twelve looks from the same models
 25 §1 | lines 9-24 | 199 tokens | 1. How a style is written down
@@ -467,8 +467,8 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 27 §6 | lines 69-77 | 85 tokens | 6. Checklist
 27 - | lines 78-85 | 107 tokens | Ready prompt (step 7 or 13)
 
-28 = 28-3D-CHARACTERS-AND-ANIMATION.md | whole file 1379 tokens | 28. 3D characters and animation: parts or bones, walk without sliding, blending, faces
-28 §1 | lines 5-24 | 228 tokens | 1. Parts or bones?
+28 = 28-3D-CHARACTERS-AND-ANIMATION.md | whole file 1393 tokens | 28. 3D characters and animation: parts or bones, walk without sliding, blending, faces
+28 §1 | lines 5-24 | 242 tokens | 1. Parts or bones?
 28 §2 | lines 25-39 | 158 tokens | 2. The moves a hero needs
 28 §3 | lines 40-47 | 94 tokens | 3. No sliding feet
 28 §4 | lines 48-55 | 204 tokens | 4. Changing from one move to another
@@ -501,7 +501,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 31 - | lines 76-96 | 310 tokens | Recipe 3D-4. Harbour on a tray (toy builder)
 31 - | lines 97-106 | 145 tokens | Ready prompt (step 0, any 3D recipe)
 
-32 = 32-FIGHTING-GAME-RULES.md | whole file 2069 tokens | 32. Fighting game rules: steps, guard, throws, juggles, buttons, balance
+32 = 32-FIGHTING-GAME-RULES.md | whole file 2068 tokens | 32. Fighting game rules: steps, guard, throws, juggles, buttons, balance
 32 §1 | lines 7-24 | 279 tokens | 1. Rules without a picture
 32 §2 | lines 25-48 | 293 tokens | 2. What a move is
 32 §3 | lines 49-56 | 143 tokens | 3. Guard and throw: the triangle
@@ -513,7 +513,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 32 - | lines 120-123 | 48 tokens | Not proven
 32 - | lines 124-133 | 168 tokens | Ready prompt (step 3 of a fighting game)
 
-33 = 33-3D-FIGHTING-GAMES.md | whole file 1965 tokens | 33. 3D fighting games: camera, side steps, bodies, blows you believe
+33 = 33-3D-FIGHTING-GAMES.md | whole file 2481 tokens | 33. 3D fighting games: camera, side steps, bodies, blows you believe
 33 §1 | lines 7-20 | 157 tokens | 1. One line between two people
 33 §2 | lines 21-37 | 205 tokens | 2. The camera
 33 §3 | lines 38-52 | 220 tokens | 3. The bodies
@@ -521,8 +521,9 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 33 §5 | lines 79-82 | 78 tokens | 5. How to look at motion
 33 §6 | lines 83-97 | 168 tokens | 6. Speed
 33 §7 | lines 98-113 | 229 tokens | 7. What a big studio has and we don't
-33 - | lines 114-117 | 71 tokens | Not proven
-33 - | lines 118-128 | 187 tokens | Ready prompt (step 8 of a 3D fighter)
+33 §8 | lines 114-135 | 529 tokens | 8. The stage, and which files of ours you may take
+33 - | lines 136-139 | 71 tokens | Not proven
+33 - | lines 140-150 | 174 tokens | Ready prompt (step 8 of a 3D fighter)
 
 34 = 34-COMPUTER-OPPONENTS.md | whole file 1392 tokens | 34. Computer opponents: slow eyes, habits, levels, taking turns
 34 §1 | lines 5-24 | 280 tokens | 1. The rule of slow eyes
@@ -547,18 +548,18 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 35 - | lines 111-114 | 55 tokens | Not proven
 35 - | lines 115-126 | 198 tokens | Ready prompt (after step 6, never at the end)
 
-36 = 36-2D-ACTION-KIT.md | whole file 4470 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
+36 = 36-2D-ACTION-KIT.md | whole file 4688 tokens | 36. 2D action kit: heroes, hits, foes that warn, bosses as data
 36 §1 | lines 7-45 | 930 tokens | 1. Four heroes to start from
-36 §2 | lines 46-53 | 165 tokens | 2. Blows
-36 §3 | lines 54-71 | 349 tokens | 3. The world stops
-36 §4 | lines 72-84 | 96 tokens | 4. Foes that warn
-36 §5 | lines 85-100 | 225 tokens | 5. Bosses as data
-36 §6 | lines 101-118 | 435 tokens | 6. Camera
-36 §7 | lines 119-122 | 64 tokens | 7. A level is text
-36 §8 | lines 123-156 | 943 tokens | 8. All of it with one line
-36 §9 | lines 157-207 | 897 tokens | 9. What he does: words to hear, clips to see
-36 - | lines 208-211 | 99 tokens | Not proven
-36 - | lines 212-221 | 148 tokens | Ready prompt (steps 2 to 4)
+36 §2 | lines 46-55 | 359 tokens | 2. Blows
+36 §3 | lines 56-73 | 349 tokens | 3. The world stops
+36 §4 | lines 74-86 | 96 tokens | 4. Foes that warn
+36 §5 | lines 87-102 | 225 tokens | 5. Bosses as data
+36 §6 | lines 103-120 | 435 tokens | 6. Camera
+36 §7 | lines 121-124 | 64 tokens | 7. A level is text
+36 §8 | lines 125-158 | 943 tokens | 8. All of it with one line
+36 §9 | lines 159-210 | 921 tokens | 9. What he does: words to hear, clips to see
+36 - | lines 211-214 | 99 tokens | Not proven
+36 - | lines 215-224 | 148 tokens | Ready prompt (steps 2 to 4)
 
 37 = 37-RUN-AND-GUN-AND-BLADE-ACTION.md | whole file 1505 tokens | 37. Run-and-gun and blade action: weapons, too much animation, breaking bosses, ranks
 37 part A | lines 9-51 | 576 tokens | Part A. Run-and-gun
@@ -590,12 +591,12 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 39 - | lines 102-105 | 44 tokens | Not proven
 39 - | lines 106-115 | 149 tokens | Ready prompt (step 3)
 
-40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 3609 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
+40 = 40-BAKED-SPRITES-AND-RETRO-SOUND.md | whole file 3650 tokens | 40. Baked sprites and retro sound: a pixel art game without files from others
 40 §1 | lines 7-12 | 93 tokens | 1. Why bake
 40 §2 | lines 13-32 | 252 tokens | 2. What the tool does, in order
 40 §3 | lines 33-48 | 716 tokens | 3. Frames come from the rules
 40 §4 | lines 49-56 | 166 tokens | 4. Palettes, tiles, backgrounds
-40 §5 | lines 57-79 | 275 tokens | 5. Sound by maths
+40 §5 | lines 57-79 | 317 tokens | 5. Sound by maths
 40 §6 | lines 80-95 | 174 tokens | 6. Tunes as text
 40 §7 | lines 96-115 | 775 tokens | 7. Drawn pixel heroes by data
 40 §8 | lines 116-140 | 432 tokens | 8. A blow in layers: one line for a hero
@@ -603,7 +604,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 40 - | lines 163-166 | 76 tokens | Not proven
 40 - | lines 167-176 | 164 tokens | Ready prompt (steps 7 and 9)
 
-41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 2100 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
+41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 2131 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
 41 §1 | lines 5-20 | 186 tokens | 1. One runner for everything
 41 §2 | lines 21-31 | 145 tokens | 2. Six kinds of tests, cheap to dear
 41 §3 | lines 32-42 | 257 tokens | 3. A bot that plays to the end
@@ -612,7 +613,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 41 §6 | lines 65-80 | 257 tokens | 6. Pictures by script
 41 §7 | lines 81-88 | 108 tokens | 7. Many builders, one repo
 41 §8 | lines 89-92 | 52 tokens | 8. What bots can't tell you
-41 §9 | lines 93-122 | 551 tokens | 9. Judge motion: film the move
+41 §9 | lines 93-122 | 582 tokens | 9. Judge motion: film the move
 41 - | lines 123-133 | 167 tokens | Ready prompt (any step)
 
 42 = 42-ARCADE-RECIPES.md | whole file 2410 tokens | 42. Arcade recipes: eight games that start from the kits
@@ -627,15 +628,15 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 42 - | lines 102-105 | 56 tokens | Not proven
 42 - | lines 106-115 | 139 tokens | Ready prompt (step 0, any arcade recipe)
 
-43 = 43-HERO-FROM-PICTURES.md | whole file 3416 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
+43 = 43-HERO-FROM-PICTURES.md | whole file 3415 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
 43 §1 | lines 9-21 | 196 tokens | 1. Which way
 43 §2 | lines 22-37 | 561 tokens | 2. Way A, step by step
 43 §3 | lines 38-49 | 334 tokens | 3. Way B: a picture that is already there
 43 §4 | lines 50-63 | 334 tokens | 4. Way C: a picture for each pose
 43 §5 | lines 64-77 | 255 tokens | 5. Faults and answers
 43 §6 | lines 78-134 | 719 tokens | 6. Moving the hero in Godot
-43 §7 | lines 135-162 | 638 tokens | 7. When he moves and something looks wrong
-43 §8 | lines 163-167 | 169 tokens | 8. What was measured
+43 §7 | lines 135-161 | 638 tokens | 7. When he moves and something looks wrong
+43 §8 | lines 162-166 | 169 tokens | 8. What was measured
 
 44 = 44-GODOT-TOOLS-FOR-AI.md | whole file 1321 tokens | 44. The Godot tools: how an AI sees, plays and checks a game
 44 §1 | lines 5-11 | 137 tokens | 1. The way in

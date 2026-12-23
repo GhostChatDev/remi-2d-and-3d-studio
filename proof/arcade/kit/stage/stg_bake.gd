@@ -3,11 +3,12 @@ extends RefCounted
 ## Paints a place and keeps it: one PNG of steps for each layer and one JSON. Once, when the game is built; needs no screen:
 ##   godot --headless -s kit/stage/tools/stage.gd -- place=res://game/hall.gd out=res://art/hall look=hall.png
 ## A place is a script with `static func place() -> Dictionary`:
-##   "size": [2400, 270]        px of the room, the picture that looks into it is "picture": [480, 270]
+##   "size": [2400, 270]        px of the room, the picture that looks into it is "picture": [480, 270]. A room higher than the picture is painted down to its
+##                              floor: a layer of depth 1 is as high as the room, a far one less, a near one more, as it is with their width
 ##   "ramps": {"night": ["#0a0818", ...], "moon": [...]}      dark to light, at most 16 steps each; a step without a name is one of the first ramp
 ##   "light": {...}             see StgLight
 ##   "layers": [...]            from the far end to the front. Each has "name", "depth" (0 stands still, 1 goes with the heroes, more: nearer) and one of
-##       "strokes": [...]       painted, see StgStrokes. Its picture is picture + (size - picture) * depth px wide. More words, if wanted:
+##       "strokes": [...]       painted, see StgStrokes. Its picture is picture + (size - picture) * depth px wide and high. More words, if wanted:
 ##                              "takes": ["glow", "ray"] what the light does to it (all, if left out); "top": 8 the brightest step light can make, "low": -2 what being far from it takes,
 ##                              "warm": px round the light in which strokes with an "away" show their near tone (its second ring, if left out);
 ##                              "pool": [x, every, half, spring, base, k, sharp, reach] arches of light on it (StgLight.in_pool);
@@ -59,9 +60,13 @@ static func width_of(json: Dictionary, layer: Dictionary) -> int:
 	return int(layer.get("wide", ceili(json.picture[0] + (json.size[0] - json.picture[0]) * float(layer.get("depth", 1.0)))))
 
 
+static func height_of(json: Dictionary, layer: Dictionary) -> int:
+	return ceili(json.picture[1] + maxf(json.size[1] - json.picture[1], 0.0) * float(layer.get("depth", 1.0)))
+
+
 static func _paint(job: Dictionary, json: Dictionary) -> void:
 	var l: Dictionary = job.layer
-	var box: Array = l.get("light", [0, 0, width_of(json, l), json.picture[1]])
+	var box: Array = l.get("light", [0, 0, width_of(json, l), height_of(json, l)])
 	var ink := StgInk.new(int(box[2]) * (ZOOM if l.has("light") else 1), int(box[3]) * (ZOOM if l.has("light") else 1))
 	if l.has("light"):
 		ink.zoom = ZOOM

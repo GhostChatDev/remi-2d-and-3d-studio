@@ -19,6 +19,8 @@ var _who: Node2D
 
 
 static func wear(who: Node2D, art: SprSheet) -> SprSkin:
+	if art.clips.is_empty():
+		push_warning("SprSkin: nothing to wear, so nobody is seen: %s" % ", ".join(art.problems))
 	var skin := SprSkin.new()
 	skin.name = "skin"
 	skin.sheet = art

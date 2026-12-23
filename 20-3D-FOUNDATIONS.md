@@ -15,7 +15,7 @@ Everything here was built and measured in the proof game `proof/relay-yard/` (Go
 | Player capsule | 1.8 m high, 0.3 m radius | Adult height; walls stop its centre 0.3 m from the face (measured) |
 | Run speed | 5.0 m/s | Measured: 5.000 m in 1 s at full speed |
 | Reach full speed / stop | 0.1 s / 0.1 s | Measured: 6 frames (0.100 s) from rest to 5 m/s, 6 frames to a stop |
-| Gravity | 9.8 m/s² | Real gravity; jump numbers come in 21 |
+| Gravity | 15 m/s² | Half as much again as the real one: a jump of 1.2 m with 0.4 s to the top (21 §3) |
 | Yard | 12 x 12 m | Crossed in about 2.4 s at 5 m/s |
 | Ramp | 15 degrees, 2 m wide, 4 m long | In the room; climbing it is not tested yet (21) |
 | Corner wall | 2.5 m high L shape | Taller than the camera pivot, so it blocks the camera |

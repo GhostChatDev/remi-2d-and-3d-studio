@@ -6,7 +6,7 @@ extends Node2D
 ## Switches for tests, settings and taste:  FxFeel.off("ghost")   FxFeel.on("ghost")      less or more of it: "amount" in FxStyle.
 ## ActJuice.calm ("less motion") is obeyed: CALM says what is left of each layer.
 
-## trail: light of the blade. star, spark, debris: where a blow lands. white: the picture of who is hit.
+## trail: light of the blade, also the one that gathers on it while a button is held (FxGather). star, spark, debris: where a blow lands. white: the picture of who is hit.
 ## ghost: after-images of a dash, a launcher, a signature move. cloth: hair and cloth of the style.
 ## dust: of the ground, at steps, start, turn, skid, jump, landing (with small stones at weight 4) and wall. squash: body lower or higher for some steps.
 ## camera: a lean to the contact of a great blow. slow: slow motion for the last foe of a fight. rumble: the controller.
@@ -32,6 +32,7 @@ var at: Dictionary = {}                # look_points() of this step, with a gues
 var ghosts: FxGhosts                   # these two hang in the world, behind all actors: _wall
 var light: FxPulse
 var trail := FxTrail.new()
+var gather := FxGather.new()           # over him, under foes and sparks
 var dust := FxDust.new()
 var contact := FxHit.new()
 var white := FxWhite.new()
@@ -127,6 +128,9 @@ func _dress() -> void:
 	_behind(trail)
 	squash.tall = tall
 	contact.tall = tall
+	gather.tall = tall
+	gather.colours = style.blade
+	add_child(gather)
 	add_child(camera)
 	add_child(contact)
 	add_child(white)
@@ -193,6 +197,7 @@ func _physics_process(_delta: float) -> void:
 	else:
 		trail.wait()
 	_sway()
+	_gather()
 	if ActJuice.current != null:
 		ActJuice.current.painter = _juice
 	for o in _others:
@@ -239,6 +244,8 @@ func heard(what: String, how: Dictionary) -> void:
 			if how.get("speed", 0.0) >= FULL * _run():
 				_puff("step", how)
 		"start", "turn", "jump": _puff(what, how)
+		"gather": _puff("start", how)
+		"gather_full": FxCamera.rumble(2, much("rumble"))
 		"land":
 			_puff(what, how)
 			_throw(Vector2(0, -3.0 * how.get("weight", 1)))
@@ -426,6 +433,16 @@ func _break(who: ActBody, where: Vector2, push: Vector2, count: int) -> void:
 ## In the part of a blow that hits. Rising in a jump is "active" for the picture too: a blow that throws him up is over.
 func _hitting() -> bool:
 	return hero.state().phase == "active" and hero.get("st") in ["attack", null]
+
+
+## The blow of a held button: how far it is, and all of its light until it has hit.
+func _gather() -> void:
+	var coiled: bool = hero.get("st") == "gather"
+	var a: Variant = hero.get("attack")
+	var f: Variant = hero.get("feel")
+	var flies: bool = gather.part >= 1.0 and a is ActAttack and f is ActFeel and a.name == f.gather.get("move", "") and hero.t < a.startup + a.active
+	gather.calm = ActJuice.calm
+	gather.step(at.base, at.get("tip", at.base), 0.0 if much("trail") <= 0.0 else hero.gathered() if coiled else 1.0 if flies else 0.0, coiled)
 
 
 func _light() -> void:

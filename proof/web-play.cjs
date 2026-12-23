@@ -1,6 +1,7 @@
 // Plays the web build in a real browser and reports what the console says.
 //   node proof/web-play.cjs <folder of the web build> <folder for pictures> [phone|desk] <step> <step> ...
-// Steps: key:Enter  hold:KeyD:800  down:KeyX  up:KeyX  wait:2000  shot:name  tap:x,y  drag:x1,y1,x2,y2,ms  go:?game=blade  size:390x844  sound (how loud it is now)
+// Steps: key:Enter  hold:KeyD:800  down:KeyX  up:KeyX  wait:2000  shot:name  tap:x,y  drag:x1,y1,x2,y2,ms  go:?game=blade  size:640x360  sound (how loud it is now)
+// size: a smaller window; a 3D game on a machine without a graphics card can be too slow for a picture of 1280x720.
 // tap and drag use parts of the page (0..1). Ends with 1 if the console had an error.
 const { chromium } = require('playwright')
 const http = require('http'), fs = require('fs'), path = require('path')
@@ -53,7 +54,11 @@ server.listen(0, '127.0.0.1', async () => {
     else if (what === 'sound') console.log('sound: ' + await page.evaluate(() => (window.ears || []).map(e => { const d = new Float32Array(e.fftSize); e.getFloatTimeDomainData(d); return e.context.state + ' peak ' + d.reduce((m, v) => Math.max(m, Math.abs(v)), 0).toFixed(3) }).join(', ') || 'nothing is connected'))
     else if (what === 'go') await open(a)
     else if (what === 'size') { const [width, height] = a.split('x').map(Number); await page.setViewportSize({ width, height }) }
-    else if (what === 'shot') { await page.screenshot({ path: path.join(pics, a + '.png') }); console.log('picture ' + a) }
+    else if (what === 'shot') {
+      const told = await page.screenshot({ path: path.join(pics, a + '.png') }).then(() => '', e => String(e))
+      if (!told) console.log('picture ' + a)
+      else { bad.push(told); console.log(`no picture ${a}: ${/timeout/i.test(told) ? 'this machine draws the page too slowly. Put size:640x360 before it (a 3D game on a machine without a graphics card needs that)' : told}`) }
+    }
     else if (what === 'tap') { const [x, y, ms] = a.split(',').map(Number); fingers.set(1, { ...px(x, y), id: 1 }); await dot('touchStart', [...fingers.values()]); await wait(ms || 90); fingers.delete(1); await dot(fingers.size ? 'touchMove' : 'touchEnd', [...fingers.values()]); await wait(250) }
     else if (what === 'drag') {
       const [x1, y1, x2, y2, ms] = a.split(',').map(Number)

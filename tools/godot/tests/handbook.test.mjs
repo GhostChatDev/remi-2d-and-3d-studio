@@ -1,8 +1,9 @@
 // The tools help and handbook: exact lines, never a whole chapter by accident, and every place that AGENTS.md sends a reader to.
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import test from 'node:test';
-import { STUDIO, inStudio, read } from './helper.mjs';
+import { PROJECT, STUDIO, folder, inStudio, put, read } from './helper.mjs';
 import { call } from '../lib/call.mjs';
 import { chapters, nameOf, tables, wanted } from '../lib/handbook.mjs';
 import { load, opsOf } from '../lib/registry.mjs';
@@ -35,7 +36,7 @@ test('every heading without a number is found by the name we print for it', only
 test('read understands every cell of the tables in AGENTS.md', only, () => {
   const { games, jobs } = tables(STUDIO);
   assert.ok(games.length > 8 && jobs.length > 15);
-  for (const cell of [...games.map((r) => r.Read), ...jobs.flatMap((r) => Object.values(r).slice(1))]) {
+  for (const cell of [...games.map((r) => r.Read), ...jobs.flatMap((r) => Object.entries(r).filter(([k]) => !['Job', 'Skill'].includes(k)).map(([, cell]) => cell))]) {
     const { found, lists, problems } = wanted(chapters(STUDIO), cell);
     assert.deepEqual(problems, [], cell);
     assert.ok(cell === '' || found.length + lists.length > 0, cell);
@@ -81,11 +82,28 @@ test('find: all words, the rare one counts most, with the line', only, async () 
 });
 
 test('routes: the row of a game or a job', only, async () => {
-  assert.match((await ask('routes', { game: 'metroidvania' })).text, /Read: 42 A5, 38 §1-4, 36 §1\n.*action sprite rig sound test/);
-  assert.match((await ask('routes', { job: 'camera' })).text, /2D: 04 §4, 36 §6\n.*3D: 21 §5/);
+  assert.match((await ask('routes', { game: 'metroidvania' })).text, /Read: 42 A5, 38 §1-4, 36 §1\n.*action draw feel sprite rig sound test/);
+  assert.match((await ask('routes', { job: 'camera' })).text, /Skill: game-feel\n.*2D: 04 §4, 36 §6\n.*3D: 21 §5/);
   assert.match((await ask('routes', { game: 'rougelite' })).text, /^Roguelite/, 'also with a slip');
   assert.match((await ask('routes', {})).text, /2D fighter; 3D fighter[\s\S]*Camera/);
   assert.equal((await ask('routes', { game: 'zzzz' })).code, 2);
+});
+
+test('routes: the skill of a game or a job with the way to its page, in the studio and from a game', only, async () => {
+  const page = '.agents/skills/play-and-look/SKILL.md', first = /Open the skill first/;
+  const here = await ask('routes', { job: 'tests' });
+  assert.match(here.text, /\n {2}Skill: play-and-look\n/);
+  assert.ok(here.text.includes(`Open the skill first: ${page}\n`), here.text);
+  assert.doesNotMatch((await ask('routes', { game: 'roguelite' })).text, /Skill/, 'no skill, no word about it');
+  const away = folder({ 'project.godot': PROJECT, 'AGENTS.md': `In the studio, \`${STUDIO}\`.\n` });
+  const lent = await ask('routes', { job: 'tests' }, { cwd: away });
+  assert.ok(lent.text.includes(`Open the skill first: ${join(STUDIO, page)}\n`), 'the game has no copy: the page of the studio, with its whole path');
+  put(join(away, page), 'x');
+  assert.ok((await ask('routes', { job: 'tests' }, { cwd: away })).text.includes(`Open the skill first: ${page}\n`), 'the game has its own');
+  assert.match((await ask('routes', { game: 'creature' })).text, /Skill: creature-rpg/);
+  const none = folder({ 'CONTENTS.md': '', 'tools/studio.gd': '', 'AGENTS.md': '| Job | Skill | 2D |\n|---|---|---|\n| Lamps | lamp-work | 36 §2 |\n' });
+  process.env.STUDIO = none;
+  try { assert.doesNotMatch((await ask('routes', { job: 'lamps' })).text, first, 'a skill that nobody wrote is not promised'); } finally { delete process.env.STUDIO; }
 });
 
 test('routes: a kind or a job without a row of its own leads to its sections, never to a dead end', only, async () => {

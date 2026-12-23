@@ -112,6 +112,24 @@ test('a game that asks what is on the screen, or waits for a picture, is drawn a
   await a.call('game', { op: 'stop', project: mine });
 });
 
+test('sparks of the processor do not make each step a drawn one, and still they are in the picture', async () => {
+  const mine = await toy({ 'foe.gd': 'extends Node2D\nfunc _init() -> void:\n\tadd_to_group("foes")\nfunc _ready() -> void:\n\tvar sparks := CPUParticles2D.new()\n\tsparks.amount = 40\n\tsparks.use_fixed_seed = true\n\tsparks.scale_amount_min = 6\n\tsparks.color = Color.MAGENTA\n\tadd_child(sparks)\nfunc _physics_process(_d: float) -> void:\n\tpass\n' });
+  const seen = async (pictures) => {
+    await a.call('game', { op: 'start', project: mine, pictures });
+    const s = await a.call('game', { op: 'step', project: mine, n: 40, show: ['RenderingServer.render_loop_enabled'] });
+    return [s.text.split('\n')[0], readFileSync(pathOf(await a.call('game', { op: 'shot', project: mine }))).toString('base64')];
+  };
+  const [few, fewPicture] = await seen('few');
+  const [all, allPicture] = await seen('all');
+  assert.match(few, /false/);
+  assert.match(all, /true/);
+  assert.ok(fewPicture === allPicture, 'the same picture, byte by byte');
+  await a.call('game', { op: 'eval', project: mine, code: 'scene.get_tree().call_group("foes", "queue_free")' });
+  await a.call('game', { op: 'step', project: mine, n: 2 });
+  assert.ok(readFileSync(pathOf(await a.call('game', { op: 'shot', project: mine }))).toString('base64') !== allPicture, 'without them it is another one');
+  await a.call('game', { op: 'stop', project: mine });
+});
+
 test('when the server is killed hard, the game goes and its screen too, also out of an endless loop', async () => {
   for (const wish of ['', 'loop']) {
     const mine = await toy();

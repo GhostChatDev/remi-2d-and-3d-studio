@@ -13,6 +13,7 @@ func run() -> void:
 	_depth()
 	await _camera()
 	await _answer()
+	_high()
 	_files()
 	_faults()
 	room.free()
@@ -82,6 +83,24 @@ func _answer() -> void:
 	dust.queue_redraw()
 	check(room.colour(99) == room.ramps[0][-1] and room.colour(-4) == room.ramps[0][0], "a step out of the ramp is its end")
 	room.light.power = 1.0
+
+
+## A room of two pictures, one above the other: each layer is painted down to the lowest px that one ever sees of it.
+func _high() -> void:
+	var p: Dictionary = PLACE.place()
+	p.size = [600, 240]
+	p.layers[0].strokes.append({"rect": [0, 170, 400, 10], "tone": 7})       # the last rows: 120 + 120 * 0.5
+	p.layers[-1].strokes = [{"rect": [0, 290, 800, 10], "tone": 6}]            # 120 + 120 * 1.5
+	var high := StgRoom.make(p)
+	root.add_child(high)
+	var sizes: Array = ["far", "wall", "near"].map(func(name_: String) -> int: return high.layers.filter(func(l: Dictionary) -> bool: return l.name == name_)[0].texture.get_height())
+	check(sizes == [180, 240, 300], "far, wall and near layer are as high as their depth asks: %s" % [sizes])
+	high.at_camera(Rect2(0, 0, 200, 120))
+	var above := StgView.picture(high, Rect2i(0, 90, 30, 30))
+	high.at_camera(Rect2(0, 120, 200, 120))
+	var below := StgView.picture(high, Rect2i(0, 90, 30, 30))
+	check(below.get_pixel(4, 25) != below.get_pixel(4, 15) and above.get_pixel(4, 25) == above.get_pixel(4, 15), "from below one sees the floor of the near layer, and nothing is smeared over the rows above it")
+	high.free()
 
 
 func _files() -> void:

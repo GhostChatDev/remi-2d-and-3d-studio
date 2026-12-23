@@ -4,6 +4,8 @@ extends RefCounted
 ## order they happened, and the picture shows them one after another. The same seed and choices give the same list.
 ## Choices:  {"do": "move", "slot": 0..3}   {"do": "switch", "to": n}   {"do": "item", "item": id, "to": n}
 ##           {"do": "sing", "reed": item id, "song": song id}   {"do": "run"}
+## An event: {"id": "damage", "who": the side it happens to, ...}. What else is in it stands in its _say line below. Events that change health carry "from",
+## "hp" and "max": the bar goes from "from" to "hp". The rules themselves are at the end of the turn already, so never read them for a bar.
 ## Catching: a wild creature is in a mood. You choose a song from a menu; four notes sound, and each note it
 ## answers holds. When all four hold it comes along. A song that fits the mood holds much better.
 

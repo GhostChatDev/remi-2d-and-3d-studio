@@ -41,6 +41,8 @@ test('new makes a game that has the tools itself, for every app', only, () => {
   const own = cli(['project', 'info'], { cwd: game, tools: join(game, 'tools', 'godot') });
   assert.match(own.text, /^Moss & Iron's[\s\S]*kits: low 2\.1\.0, top 1\.0\.0/, 'its own copy works');
   assert.match(cli(['studio', 'kinds'], { cwd: game, tools: join(game, 'tools', 'godot') }).text, /^mini:/, 'and finds the studio through its AGENTS.md');
+  const more = ask(['new', 'mini', `../more-${process.pid}`, 'title=More', 'kits=side']);
+  assert.match(more.text, /^made .*mini with the kits top, side, low\n[\s\S]*CHECK: PASS/, 'more kits than the kind has');
   const again = ask(['new', 'mini', `../game-${process.pid}`]);
   assert.deepEqual([again.code, /not empty/.test(again.text)], [1, true]);
 });
@@ -86,5 +88,6 @@ test('the shelf: empty is said, a thing on it is copied, never from outside', on
 
 test('the real studio lists its kinds and kits', only, () => {
   assert.match(cli(['studio', 'kinds'], { cwd: STUDIO }).text, /^side-action: /m);
+  assert.match(cli(['studio', 'kinds'], { cwd: STUDIO }).text, /^empty: /m);
   assert.match(cli(['studio', 'kits'], { cwd: STUDIO }).text, /^action \d[\s\S]*^test \d/m);
 });

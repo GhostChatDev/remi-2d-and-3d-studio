@@ -55,8 +55,8 @@ static func names() -> Array:
 ## Steps side by side on a floor line, eight in a row; below each row the same as black shapes.
 func _look(body: DrwBody, clips: PackedStringArray, o: Dictionary) -> Image:
 	var k := body.tall() / 72.0
-	var cell := Vector2i((Vector2(168, 128) * k).round())
-	var feet := (Vector2(80, 118) * k).round()
+	var paper := Vector2i((Vector2(DrwBake.SIDE * 2, DrwBake.HEIGHT) * k).round())
+	var feet := (Vector2(DrwBake.SIDE, DrwBake.HEIGHT - DrwBake.BELOW) * k).round()
 	var stances: Array[Dictionary] = []
 	for clip in clips:
 		var take := DrwTake.of(body, body.move(clip))
@@ -65,7 +65,13 @@ func _look(body: DrwBody, clips: PackedStringArray, o: Dictionary) -> Image:
 				stances.append(take.stances[step])
 	var cells: Array[Image] = []
 	cells.resize(stances.size())
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: cells[i] = body.paint(stances[i], cell, feet).image(), stances.size(), -1, true))
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: cells[i] = body.paint(stances[i], paper, feet).image(), stances.size(), -1, true))
+	var box := Rect2i((feet - Vector2(80, 118) * k).round(), (Vector2(168, 128) * k).round())          # and as much more as a long weapon needs
+	for one in cells:
+		box = box.merge(one.get_used_rect().grow(2)) if one.get_used_rect().has_area() else box
+	box = box.intersection(Rect2i(Vector2i.ZERO, paper))
+	var cell := box.size
+	feet -= Vector2(box.position)
 	var rows := ceili(stances.size() / 8.0)
 	var board := Image.create_empty(cell.x * mini(stances.size(), 8), cell.y * rows * 2, false, Image.FORMAT_RGBA8)
 	for i in stances.size():
@@ -74,11 +80,11 @@ func _look(body: DrwBody, clips: PackedStringArray, o: Dictionary) -> Image:
 			board.fill_rect(Rect2i(at, cell), Color("#1f3a5a") if part == 0 else Color("#d3e3b2"))
 			board.fill_rect(Rect2i(at + Vector2i(2, int(feet.y)), Vector2i(cell.x - 4, 1)), Color("#5a9f94"))
 			if part == 1:
-				var black := Image.create_empty(cell.x, cell.y, false, Image.FORMAT_RGBA8)
+				var black := Image.create_empty(paper.x, paper.y, false, Image.FORMAT_RGBA8)
 				black.fill(Color("#0a0818"))
-				board.blit_rect_mask(black, cells[i], Rect2i(Vector2i.ZERO, cell), at)
+				board.blit_rect_mask(black, cells[i], box, at)
 			else:
-				board.blend_rect(cells[i], Rect2i(Vector2i.ZERO, cell), at)
+				board.blend_rect(cells[i], box, at)
 			at.y += cell.y
 	board.resize(board.get_width() * 3, board.get_height() * 3, Image.INTERPOLATE_NEAREST)
 	return board

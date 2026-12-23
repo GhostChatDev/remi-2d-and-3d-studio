@@ -39,7 +39,7 @@ static func at(body: DrwBody, move_: DrwMove, step: float) -> Dictionary:
 	if not is_equal_approx(step, move_.contact) and absf(turned) > FAST and step >= 1.0:
 		s.bow = clampf(turned * BOW, -62.0, 62.0)
 		s.tip = body.tip(s)
-		if s.tip.y > -1.0 and not s.air:           # not into the floor
+		if maxf(s.tip.y, body.on_bone("weapon", s, [body.bones.reach, 0]).y) > -1.0 and not s.air:           # not into the floor
 			s.bow = 0.0
 			s.tip = body.tip(s)
 	return s

@@ -51,6 +51,8 @@ A blow is startup / active / recovery, like in 32. Blade: 3 / 4 / 12 with 2 dama
 
 **What may break off a blow?** Two lists for each blow: `cancel` (always) and `cancel_hit` (only if it touched). The second list is the reward. This table is the feel of your hero more than any speed.
 
+**The heavy blow of a held button** is one line of the hero: `"gather": {"move": "crush", "early": "cut_3", "wait": 22, "full": 32}`. A tap cuts as always. Who holds on for `wait` steps winds up (longer than the first blow lasts, or every slow finger does it); after `full` more it is ready: `move` when he lets go, from half way on `early`, before that nothing. Jump, dash and a hit break it off. Light on the blade and sound come by themselves. Its pictures are the clips `gather_in` and `gather`; a sheet without them holds the wind-up of the blow itself at step `at`. Film: `look move gather`. It must be worth the wait: more damage than the whole chain, and the longest stop of all. A new game has one, and its three moves stand in `own_moves` of `game/hero_body.gd`.
+
 ## 3. The world stops
 
 This is the one freeze table of the studio. In the code: `ActWeight`.
@@ -173,6 +175,7 @@ hero.moved.connect(func(what: String, how: Dictionary) -> void:
 | dash, dash_end | kind: dash, air, roll, backdash; - | |
 | wind, swing | move, weight; `wind` also startup | the blow begins; its first step that can hit, `startup` steps later |
 | hit | move, weight, at, push, result, other, combo | for each one it touched. `at` is the place of the contact, `push` the way, `combo` counts blows until 50 steps pass without one |
+| gather, gather_full | - | the button of a blow is held long enough: he winds up; it is ready |
 | hurt, die | damage, push; - | |
 
 | Foe, boss | `how` |

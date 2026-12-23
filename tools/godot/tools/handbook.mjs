@@ -1,6 +1,6 @@
 // The handbook of the studio: find a section, read only that section, or ask which ones a game or a job needs.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { chapters, lineOf, lines, nameOf, tables, wanted } from '../lib/handbook.mjs';
 import { FROM, Misread, count, distance } from '../lib/words.mjs';
 
@@ -54,6 +54,16 @@ function read(ctx, { what }) {
 
 const row = (r) => Object.entries(r).map(([k, v], i) => (i === 0 ? v : v && `  ${k}: ${v.replaceAll('`', '')}`)).filter(Boolean).join('\n');
 
+/** The pages of the skills that these rows name: as they lie in the game, else in the studio. */
+function pages(ctx, rows) {
+  const names = [...new Set(rows.flatMap((r) => (r.Skill ?? '').split(/,\s*/).filter(Boolean)))];
+  const here = ctx.maybe || (resolve(ctx.cwd) === resolve(ctx.studio) ? ctx.studio : '');
+  return names.map((name) => `.agents/skills/${name}/SKILL.md`).flatMap((page) => {
+    if (here && existsSync(join(here, page))) return [page];
+    return existsSync(join(ctx.studio, page)) ? [join(ctx.studio, page)] : [];
+  });
+}
+
 /** The same word, a slip of the fingers away, or of the same family: fighting, fighter. */
 function alike(a, b) {
   let same = 0;
@@ -82,8 +92,9 @@ function routes(ctx, { game, job }) {
   const out = [];
   for (const [rows, column, word] of [[games, 'Game', game], [jobs, 'Job', job]]) {
     if (!word) continue;
-    const found = pick(rows, column, word).map(row);
-    out.push(...(found.length ? [...found, 'Read them with op read; what= takes the list as it stands here.'] : elsewhere(rows, column, word)));
+    const found = pick(rows, column, word), skills = pages(ctx, found);
+    if (!found.length) out.push(...elsewhere(rows, column, word));
+    else out.push(...found.map(row), ...(skills.length ? [`Open the skill first: ${skills.join(', ')}`] : []), 'Read them with op read; what= takes the list as it stands here.');
   }
   if (out.length) return out.join('\n');
   return `Kinds of game (game=...): ${games.map((r) => r.Game).join('; ')}\nJobs (job=...): ${jobs.map((r) => r.Job).join('; ')}`;
@@ -110,7 +121,7 @@ export default {
       run: read,
     },
     routes: {
-      says: 'Which sections, kits and example a kind of game or a job needs (tables A and B of AGENTS.md). Without words: all kinds and jobs.',
+      says: 'Which skill, sections, kits and example a kind of game or a job needs (tables A and B of AGENTS.md). Without words: all kinds and jobs.',
       args: { game: { type: 'string', says: 'kind of game, like "roguelite"' }, job: { type: 'string', says: 'job, like "camera" or "sound"' } },
       example: { game: 'metroidvania' },
       reads: true,

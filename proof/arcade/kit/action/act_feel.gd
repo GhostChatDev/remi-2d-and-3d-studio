@@ -67,10 +67,11 @@ extends Resource
 @export var specials: Dictionary = {}     # "up", "crouch" (down on the ground), "dash", "air_up", "air_down" -> name of an attack
 @export var apart: int = -1               # px of air a blow leaves between him and the foe before him when it carries him forward; -1: he goes on, into it
 @export var chain_wait: int = 10          # steps after an attack in which the chain still goes on
+@export var gather: Dictionary = {}       # a blow of a held button, see ActHero._gather: {"move": "crush", "early": "cut_3", "wait": 22, "full": 32}; empty: none
 @export var gun: Dictionary = {}          # see ActHero.shoot; empty: no gun
 @export var eight_ways: bool = false      # aims with the stick
 @export_group("What is not there yet")
-@export var off: Array[String] = []       # "dash", "air_dash", "wall", "air_jump", "ledge", "ladder", "parry", "gun", "crouch", or an attack
+@export var off: Array[String] = []       # "dash", "air_dash", "wall", "air_jump", "ledge", "ladder", "parry", "gun", "crouch", "gather", or an attack
 
 ## Which action may start in which state. An attack has its own table (ActAttack.cancel). Change it for one feel with `table`.
 const TABLE: Dictionary = {
@@ -83,6 +84,7 @@ const TABLE: Dictionary = {
 	"backdash": ["jump", "attack"],
 	"ladder": ["jump", "attack", "shoot"],
 	"ledge": ["jump"],
+	"gather": ["jump", "dash"],
 	"climb_up": [], "parry": [], "hurt": [], "dead": [], "attack": [],
 }
 @export var table: Dictionary = TABLE.duplicate(true)
@@ -134,8 +136,26 @@ func problems() -> Array[String]:
 	for key: String in chain + air_chain + specials.values():
 		if not attacks.has(key):
 			out.append("%s: there is no attack '%s'" % [title, key])
+	if not gather.is_empty():
+		out.append_array(_gather_problems())
 	if rise_steps < 1 or jump_height <= 0.0:
 		out.append("%s: a jump needs a height and at least 1 step" % title)
+	return out
+
+
+func _gather_problems() -> Array[String]:
+	var out: Array[String] = []
+	for key: String in ["move", "early"]:
+		if gather.get(key, "") != "" and not attacks.has(gather[key]):
+			out.append("%s: gather names the blow '%s', which is not there" % [title, gather[key]])
+	var first: ActAttack = attacks.get(chain[0]) if not chain.is_empty() else null
+	if first != null and int(gather.get("wait", 0)) < first.length():
+		out.append("%s: gather waits %d steps, but %s lasts %d, so every slow finger gathers: wait longer" % [title, gather.get("wait", 0), first.name, first.length()])
+	var blow: ActAttack = attacks.get(gather.get("move", ""))
+	if blow == null and not gather.has("move"):
+		out.append("%s: gather needs a \"move\"" % title)
+	elif blow != null and int(gather.get("at", 0)) >= blow.startup:
+		out.append("%s: gather holds at step %d of %s, which hits from step %d on: at must be smaller" % [title, gather.at, blow.name, blow.startup])
 	return out
 
 

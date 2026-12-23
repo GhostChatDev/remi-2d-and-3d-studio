@@ -111,6 +111,28 @@ Be honest about this when you plan.
 
 What we do have: the rules, the timing, the camera and the contact. That is what you feel in the hands. The rest is people and years. So choose a style that doesn't ask for faces: painted, toon, masks, small figures.
 
+## 8. The stage, and which files of ours you may take
+
+**A stage for two** (measured in the three of `arena`, and in the one a trial built from this list):
+- Floor 10 x 10 m, the rules stop a body at 5.0 m, walls stand at 5.35. The camera looks across the line, so one side of the room is never in front of it: put nothing high near the bodies.
+- Three lights: a key light from high in front (about 50 degrees down, energy 1.35) with the only shadow, a weak one of the other colour from behind (0.45), a small fill that hangs at the camera without `light_specular` (energy 1.3, 10 m). Without the fill the winner is a black shape before a bright sky.
+- The wall behind the bodies is greyer and darker than both. No fire and no lamp at head height. The strongest colours belong to the two people.
+- Words of the fight stand over the legs, at 80 % of the height of the picture: a "K.O." in the middle hides the head of the loser in the best moment. On the page of the winner the bars go away.
+- The shot of the winner stops moving after 2 to 3 seconds. For a body of 1.95 m go back to 3.5 m, or his head is cut off.
+
+**Code you may copy** out of `proof/arcade/games/arena/` and give names of your own. Its people, places, names and words stay there.
+
+| File | What it does | Needs |
+|---|---|---|
+| `scripts/arn_camera.gd` (10 KB) | the eye: fight, entrance, super, last blow, winner | nothing |
+| `scripts/arn_room.gd` (9) | holds the two pictures apart, leads a blow to the skin | actor |
+| `scripts/arn_fx.gd` (13) | sparks, rings, dust in two draw calls | `arn_glow`, `arn_matter` and the shader file they include |
+| `scripts/arn_actor.gd` (14) | a body that reads the rules, ribbons, shadow under the feet | kit rig, `arn_edge`, `arn_aura` |
+| `scripts/arn_fight.gd` (21) | one match: rules, bodies, stage, freeze, sound | the four above, kits fight and sound |
+| `stages/arn_build.gd` (6) | walls, bars, boxes of a stage in few draw calls | `arn_world` |
+
+Take them in this order and look after each one. In a copied shader the colour is squared: a mild brick red comes out burning, so begin with grey tones.
+
 ## Not proven
 
 The feel in human hands, a real controller, frames per second on a real graphics card or phone, and the sound. Lessons and online play in the game are tested by programs only (32 section 6, 35). Touch buttons come from `proof/arcade/kit/touch`; no thumb has tried them.
@@ -119,7 +141,7 @@ The feel in human hands, a real controller, frames per second on a real graphics
 
 ```
 Build it: bodies, camera and contact for {GAME}. The rules in gray boxes are done.
-Read 33. Copy proof/arcade/kit/rig, and take games/arena/scripts/arn_camera.gd, arn_fx.gd and arn_actor.gd as the start.
+Read 33. Take the kit rig, and the files of section 8 as the start.
 1. Two looks as data (RigLooks), different as black shapes too.
 2. Every pose comes from the rules (clip, phase, part of the phase). No animation decides anything.
 3. Contact in the order of 33 section 4. Light small: at most 8 % of a fighter covered for longer than 3 steps.

@@ -47,10 +47,10 @@ func _exit_tree() -> void:
 	get_tree().paused = false
 
 
-func build() -> void:
+func build(rows: Array[String] = GameData.ROOM) -> void:
 	if room != null:
 		room.free()
-	room = GameRoom.new()
+	room = GameRoom.new(rows)
 	view.world.add_child(room)
 	room.hero.control = func() -> int: return 0        # waits on the title
 	room.hero.connected_hit.connect(func(move: String, result: String) -> void:

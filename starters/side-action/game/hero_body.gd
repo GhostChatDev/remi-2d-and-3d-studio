@@ -65,4 +65,23 @@ const BODY: Dictionary = {
 			{"ramp": "sash", "round": 1.8, "shapes": [{"circle": [-7.6, 0, 2.2]}]},
 			{"ramp": "steel", "round": 2.8, "lift": 0.2, "shape": [[3, -2.0], [16, -2.4], [31, -4.0], [38, -5.0], [45, 1.4], [30, 2.6], [14, 1.8], [3, 2.0]]},
 			{"ramp": "steel", "round": 2.4, "seam": false, "flat": 0.0, "shape": [[3, 0.6], [16, 0.5], [32, 0.4], [45, 1.0], [30, 2.8], [14, 2.0], [3, 2.1]]},
-			{"ramp": "sash", "round": 1.8, "shape": [[1.6, -4.2], [3.8, -4.2], [3.8, 4.2], [1.6, 4.2]]}]}}}
+			{"ramp": "sash", "round": 1.8, "shape": [[1.6, -4.2], [3.8, -4.2], [3.8, 4.2], [1.6, 4.2]]}]}},
+	# Moves of his own, written as those of kit/draw/drw_moves.gd are. gather_in and gather: coiled low, both hands far behind, as one holds a heavy door
+	# before he throws it shut. crush: out of the hips, low past the back foot and flat through whoever stands there, then on over the shoulder.
+	"own_moves": {
+		"gather": {"phases": {"loop": 24}, "pictures": 6, "keys": [[0.0, {"from": "ready", "hip": [-0.24, -0.68], "lean": 20, "curl": 16, "twist": -1, "stretch": 0.95, "neck": -14, "look": -4,
+			"hand_n": [-0.84, 0.28], "hand_f": [-0.45, 0.5], "bend_f": 1, "grip": 1, "blade": -170, "foot_n": [-0.62, 0, 8], "foot_f": [0.38, 0, 0], "wind": [-5, -8]}]], "tracks": {
+			"hip": [[0.0, [-0.24, -0.68]], [0.5, [-0.27, -0.66]]], "blade": [[0.0, -170.0], [0.25, -173.0], [0.5, -169.0], [0.75, -174.0]], "wind": [[0.0, [-4, -6]], [0.5, [-7, -12]]]}},
+		"gather_in": {"phases": {"startup": 7}, "whole": true, "keys": [[-1, {"from": "ready", "blade": -330}],
+			[2.5, {"from": "ready", "hip": [-0.10, -0.78], "lean": 14, "twist": -0.4, "hand_n": [0.05, 0.92], "hand_f": [0.0, 0.7], "grip": 0.5, "blade": -262, "foot_n": [-0.45, -0.08, 20], "foot_f": [0.32, 0, 0], "wind": [2, -6]}, "in"],
+			[6, {"hip": [-0.24, -0.68], "lean": 20, "curl": 16, "twist": -1, "neck": -14, "look": -4, "hand_n": [-0.84, 0.28], "hand_f": [-0.45, 0.5], "grip": 1, "blade": -170, "foot_n": [-0.62, 0, 8], "foot_f": [0.38, 0, 0]}, "out"]]},
+		"crush": {"phases": {"startup": 7, "active": 6, "recovery": 24}, "keys": [
+			[-1, {"from": "ready", "hip": [-0.24, -0.68], "lean": 20, "curl": 16, "twist": -1, "neck": -14, "look": -4, "hand_n": [-0.84, 0.28], "hand_f": [-0.45, 0.5], "grip": 1, "blade": -170, "foot_n": [-0.62, 0, 8], "foot_f": [0.38, 0, 0]}],
+			[2, {"hip": [-0.34, -0.64], "lean": 6, "curl": 10, "twist": -1, "stretch": 0.95, "neck": 0, "hand_n": [-0.95, 0.02], "hand_f": [-0.5, 0.3], "grip": 1, "blade": -164, "foot_f": [0.30, -0.14, -18], "wind": [-2, -4]}, {"ease": "out", "hold": 1}],
+			[4, {"hip": [-0.20, -0.84], "lean": 10, "foot_n": [-0.70, -0.14, 46], "foot_f": [0.44, -0.30, -14], "blade": -158, "air": 1}, "both"],
+			[5.8, {"hip": [0.10, -0.70], "lean": 24, "curl": 4, "twist": 0.2, "neck": -8, "hand_n": [-0.55, 0.62], "blade": -215, "foot_n": [-0.74, -0.05, 40], "foot_f": [0.80, -0.10, -10], "wind": [-10, -6]}, "in"],
+			[7, {"hip": [0.36, -0.68], "lean": 32, "curl": 8, "twist": 1, "stretch": 1.08, "neck": -10, "look": 0, "hand_n": [0.98, 0.05], "hand_f": [0.8, 0.12], "bend_f": 1, "grip": 1, "blade": -364, "foot_n": [-0.76, 0, 50], "foot_f": [0.86, 0, 0], "air": 0,
+				"wind": [-16, -8]}, {"ease": "linear", "hold": 3}],
+			[12, {"hip": [0.36, -0.82], "lean": -6, "curl": -16, "twist": -0.4, "stretch": 1.06, "neck": 8, "look": -6, "hand_n": [0.10, -0.98], "hand_f": [0.1, -0.9], "bend_f": -1, "blade": -490, "wind": [6, -14]}, {"ease": "out", "hold": 8, "drift": 0.10}],
+			[28, {"from": "ready", "hip": [0.10, -0.84], "lean": 12, "hand_n": [0.62, 0.10], "hand_f": [0.0, 0.7], "grip": 0, "blade": -385, "foot_n": [-0.46, 0, 14], "foot_f": [0.56, 0, 0]}, "both"],
+			[36, {"from": "ready", "blade": -330}, "out"]]}}}

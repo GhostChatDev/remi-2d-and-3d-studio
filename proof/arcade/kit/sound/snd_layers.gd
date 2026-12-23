@@ -35,6 +35,8 @@ const TABLE: Dictionary = {
 	"wind": "cloth",
 	"wind_3": "cloth_big",
 	"wind_4": "cloth_big +2 | scuff",
+	"gather": "scrape -5 | cloth_big",            # a held button: cloth and grit, then steel that sings: ready
+	"gather_full": "on_metal_2 -2 x1.3 | rush -6",
 	"swing_1": "air_1 | {blade} -3",
 	"swing_2": "air_2 | {blade}",
 	"swing_3": "air_3 | {blade} +1 x0.85",

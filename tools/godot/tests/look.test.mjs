@@ -82,6 +82,19 @@ test('without the kit look it says what to do; with it a move is filmed', { skip
   assert.match(none.text, /no move 'jmp', only: wave bow/);
 });
 
+test('a sheet that is older than its body is red: the film would show the old one', { skip: !inStudio && 'the kits lie in the studio' }, async () => {
+  for (const kit of ['look', 'test', 'draw', 'sprite']) cpSync(join(STUDIO, 'proof/arcade/kit', kit), join(root, 'kit', kit), { recursive: true });
+  const body = readFileSync(join(STUDIO, 'starters/side-action/game/hero_body.gd'), 'utf8');
+  put(join(root, 'game/hero_body.gd'), body);
+  cpSync(join(STUDIO, 'starters/side-action/art'), join(root, 'art'), { recursive: true });
+  await good('move', { move: ['bow'] });
+  put(join(root, 'game/hero_body.gd'), body.replace('"thigh": ', '"thigh": 1'));
+  const old = await look('move', { move: ['bow'] });
+  assert.ok(old.red);
+  assert.match(old.text, /art\/hero is older than game\/hero_body\.gd.*Bake it/);
+  assert.match(old.text, /film\.png/, 'the film is made all the same');
+});
+
 test('a movie with sound is an mp4', { skip: !ffmpeg() && 'no ffmpeg here' }, async () => {
   const film = await good('movie', { seconds: 0.5, do: ['hold go_right'], to: 'shots/a.mp4' });
   assert.match(film.text, /0\.5 seconds with sound/);

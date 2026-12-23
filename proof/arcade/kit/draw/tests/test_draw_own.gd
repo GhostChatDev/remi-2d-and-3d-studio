@@ -1,3 +1,4 @@
+@warning_ignore_start("integer_division")
 extends TestKit
 ## What a new game asks of this kit: moves for any foe that strikes, a blow of its own with its own picture, faults of a body in plain words,
 ## and a sheet that knows which body it was baked from. Measured on stances, almost nothing is painted.
@@ -16,6 +17,7 @@ func run() -> void:
 	_falls(foe, takes)
 	_walks(foe, takes.walk_f)
 	_own(smith)
+	_scythe(smith)
 	_problems(smith)
 	_marked(smith)
 
@@ -63,6 +65,32 @@ func _own(smith: DrwBody) -> void:
 	check(DrwTake.of(body, body.move("stab")).stances[5].tip.x > body.bones.reach and body.problems().is_empty(), "and play like those")
 	var other := DrwBody.make(smith.data.merged({"own_moves": {"jump": stab}, "own_poses": {"low": {"from": "ready"}}}))
 	check(other.moves().size() == smith.moves().size() and other.move("jump").length == 17, "one with the name of a library move takes its place")
+
+
+## A weapon whose lowest point hangs 35 px below the shaft: BODY says where with "tip", and it stays above the floor where the library puts a sword low.
+func _scythe(smith: DrwBody) -> void:
+	var blade: Array = [{"ramp": smith.data.ramps.keys()[0], "round": 2.0, "shape": [[-10, -1], [50, -1], [54, 10], [33, 35], [44, 8], [44, 1], [-10, 1]]}]
+	var long: Dictionary = smith.data.duplicate(true).merged({"bones": smith.bones.merged({"reach": 50.0}, true), "tip": ["weapon", 33, 35]}, true)
+	long.groups.weapon.parts = blade
+	var body := DrwBody.make(long)
+	check(body.problems().is_empty(), "a scythe is a weapon like any other %s" % [body.problems()])
+	for clip: String in ["start", "land", "sword_1"]:
+		var deep: float = DrwTake.of(body, body.move(clip)).stances.map(func(s: Dictionary) -> float: return maxf(s.tip.y, body.on_bone("weapon", s, [50, 0]).y)).max()
+		check(deep < 1.5, "%s: the point of the scythe and the end of its shaft stay above the floor: %.1f px" % [clip, deep])
+	var file := FileAccess.open("user://draw_scythe.gd", FileAccess.WRITE)
+	file.store_string("extends RefCounted\nconst BODY: Dictionary = %s\n" % JSON.stringify(long))
+	file.close()
+	var out: Array = []
+	var picture := ProjectSettings.globalize_path("user://draw_scythe.png")
+	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "res://kit/draw/tools/draw.gd", "--", "body=user://draw_scythe.gd", "look=" + picture, "clips=sword_1", "to=6"], out, true)
+	var look := Image.load_from_file(picture)
+	var row := look.get_height() / 2                            # above the colours, below the black shapes of the same steps
+	var cells: int = Array(DrwTake.of(body, body.move("sword_1")).shown).filter(func(step: int) -> bool: return step <= 6).size()
+	var wide := look.get_width() / cells
+	var black := func(p: Vector2i) -> bool: return look.get_pixelv(p).get_luminance() < 0.1
+	var cut := range(cells).filter(func(i: int) -> bool: return range(row, look.get_height(), 3).any(func(y: int) -> bool: return black.call(Vector2i(i * wide, y)) or black.call(Vector2i((i + 1) * wide - 1, y))))
+	check(range(cells).all(func(i: int) -> bool: return range(row, look.get_height(), 3).any(func(y: int) -> bool: return black.call(Vector2i(i * wide + wide / 2, y)))), "below each picture stands its black shape")
+	check(cut.is_empty(), "the look sheet shows the whole blade in every step, none is cut off at the edge of its cell %s" % [cut])
 
 
 ## The mistakes one makes when changing a body: each is said with the word to look for, not with an error from the painter.

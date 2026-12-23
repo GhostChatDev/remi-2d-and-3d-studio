@@ -59,6 +59,10 @@ func _alone(preset: String, feel: ActFeel) -> void:
 		if seen.began != ([move] as Array[String]) or not seen.over:
 			wrong.append("%s: %s" % [move, seen.began])
 	check(wrong.is_empty(), "%s: each of its %d blows plays alone, by its name %s" % [preset, feel.attacks.size(), wrong])
+	feel = feel.duplicate(true)
+	feel.gather = {"move": feel.chain[-1], "wait": 22, "full": 20}
+	var gathers := await _play(feel, "gather")
+	check(gathers.began == ([feel.chain[0], feel.chain[-1]] as Array[String]) and gathers.over, "%s: gather holds the button until it is ready: %s" % [preset, gathers.began])
 	for move: String in ["turn", "skid", "jump", "dash", "crouch"]:
 		var seen := await _play(feel, move)
 		check(seen.clips.has(move) and seen.began.is_empty(), "%s: %s shows itself: %s" % [preset, move, seen.clips.keys()])

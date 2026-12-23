@@ -107,6 +107,14 @@ func _things() -> void:
 	room.at_camera(Rect2(0, 0, 200, 120))
 	near_ = await _shot()
 	check(near_.get_pixel(69, 36).r > near_.get_pixel(80, 36).r, "and on the other one when the light has gone over")
+	room.light.power = 0.05
+	var dark: float = (await _shot()).get_pixel(75, 46).r
+	room.light_on(actor, 0.4)
+	var less: float = (await _shot()).get_pixel(75, 46).r
+	room.light_on(actor, 0.0)
+	var none: float = (await _shot()).get_pixel(75, 46).r
+	check(dark < less and less < none and absf(none - 0.5) < 0.01, "far from the light an actor gets darker, as much as the game asks for: %.2f, %.2f, %.2f" % [dark, less, none])
+	check(room._worn.size() == 1, "and he wears one light at a time")
 
 
 func _shot() -> Image:

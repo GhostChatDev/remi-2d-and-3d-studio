@@ -9,7 +9,7 @@ For live 3D characters. 2D sheets are in 19; the ideas about anticipation and ti
 | What it is | arm, leg, head are own nodes that turn | one skin bent by `Skeleton3D` |
 | Looks like | toy, puppet, robot, low-poly | real bodies and cloth |
 | Make it with | code or any model tool | Blender, or a pack with bones |
-| Proven here | yes: `art/people.gd` and `art/moves.gd` | yes, made by code: `proof/arcade/kit/rig`, 27 bones, 10 people, 77 clips (33). A body from Blender or a pack: no |
+| Proven here | yes: `art/people.gd` and `art/moves.gd` | yes, made by code: `proof/arcade/kit/rig`, 27 bones, 10 people, 77 clips (33). Bodies of packs: yes, those on the shelf (`studio shelf`). One of your own from Blender: no |
 
 Start with parts for a first game and for styles 1, 3, 4, 5, 9 and 10. Coats, sleeves and boots hide the joints, which is why everybody in *Relay Yard* wears them.
 

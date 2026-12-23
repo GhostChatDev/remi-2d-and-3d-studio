@@ -58,7 +58,7 @@ ActPixelView.new(size)    the picture inside the window; `world` is where the ga
 ActStep                   whole-step freeze for everyone: ActStep.freeze(steps), ActStep.running() -> bool. Actors skip their step while frozen.
                           ActStep.slow(steps, speed 0..1): slow motion in whole steps with ease
 ActHero (CharacterBody2D) movement from an ActFeel resource: run, variable jump, coyote, buffer, corner help, dash, dash jump, air dash, wall slide, wall kick, double jump, ledge, ladder; each can be switched off. States with a cancel table. signals for sound
-ActFeel                   the numbers of a hero: preset(name) (blade, gunner, hunter, runner; "painted" is 240 px tall), in_bodies() = run, jump, reach and dash in body heights, scaled(k) = the same hero k times as tall
+ActFeel                   the numbers of a hero: preset(name) (blade, gunner, hunter, runner; "painted" is 240 px tall), gather = the blow of a held button (36 section 2), in_bodies() = run, jump, reach and dash in body heights, scaled(k) = the same hero k times as tall
 ActWeight                 how heavy a blow is: "light", "mid", "heavy", "finisher". The one table for freeze (crowd, duel, shot), shake, knock, stun, spark and sound
 ActAttack / ActBox        attacks as data (startup, active, recovery, box, weight, damage, launch, cancel; damage only takes health); hit boxes and hurt boxes; one hit per attack and target; steps without being hurt again.
                           phase_at(step) -> phase and t for the picture: the first active step is t 0, the contact pose, held while a hit stops the time
@@ -116,7 +116,7 @@ Words by hand in `pack.json`: a piece may have `"over"` (the name of a piece, or
 A room is data and strokes, painted once by code (chapter 24 section 9): `kit/stage/tools/stage.gd place=... out=...` bakes it, start from `kit/stage/places/wood.gd`.
 ```
 StgRoom.open("res://game/art/hall")  -> StgRoom (add it once; it follows the camera; actors stand between .back and .front)
-  light.swing  -1..1      light.power  0 dark, 1 as painted, 2 burning      light.push(0.8)      light_on(actor): after he has his skin
+  light.swing  -1..1      light.power  0 dark, 1 as painted, 2 burning      light.push(0.8)      light_on(actor, 0.4): after he has his skin; 0.4 of the shade
   answer(at, strength)    below 0.5 only water, dust and hanging things; 0.5 and more: light runs over the stones; 1.5: the greatest
   place_of(layer, px)     where a pixel of a layer stands in the world now
 ```

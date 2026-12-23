@@ -71,7 +71,7 @@ A voice is a wave (pulse, triangle, saw, sine, noise, 4-bit wave) with a pitch t
 | light, middle, heavy hit | 0.22, 0.28, 0.36 |
 | last blow | 0.38 |
 
-The kit measures the loudness of the finished sound and brings it there, lows count less, like the ear. So nothing is suddenly too loud.
+The kit measures the loudness of the finished sound and brings it there, lows count less, like the ear. So nothing is suddenly too loud. Very soft sounds are made louder than asked, so that the samples stay fine (0.14 comes out as 0.28): give the dB to `SndBox.add`, which puts them back in their place.
 
 - `SndBox.play("hit_heavy", position)` is all a game needs. 16 at once; the oldest gives way.
 - Pitch differs by 6 % each time, or ten hits sound like a machine gun.

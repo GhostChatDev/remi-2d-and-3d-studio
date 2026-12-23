@@ -10,7 +10,7 @@ A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost C
 godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"
 ```
 
-About 15 seconds later `../my-game` holds a small whole game: a gray room, a hero who runs, jumps, dashes and cuts, a foe, sound, menus, exports and tests. Play it with `godot --path ../my-game`, then tell your AI what it shall become.
+One to three minutes later `../my-game` holds a small whole game: a gray room, a hero who runs, jumps, dashes and cuts, a foe, sound, menus, exports and tests. Play it with `godot --path ../my-game`, then tell your AI what it shall become.
 
 **For an AI (Ghost Code, Claude Code, Codex, Cursor and others):** start at [AGENTS.md](AGENTS.md). It names the few sections to read for each kind of game and each job; [CONTENTS.md](CONTENTS.md) gives the lines and size of every section. Never read everything.
 
