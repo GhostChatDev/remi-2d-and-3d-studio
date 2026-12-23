@@ -63,7 +63,7 @@ function makeGame() {
   const text = read(path.join(GAME, 'export_presets.cfg')).split('[preset.1]')[0];
   const template = settings.template ? path.resolve(WEB, settings.template) : '';
   write(path.join(GAME, 'export_presets.cfg'), text.replace('exclude_filter="', 'exclude_filter="kit/sound/songs/*,kit/sound/bands/*,game/hero_body.gd,kit/draw/bodies/*,kit/stage/places/*,')
-    .replace('custom_template/release=""', `custom_template/release="${template}"`));
+    .replace(/custom_template\/release="[^"]*"/, `custom_template/release="${template}"`));
   godot(['--import'], GAME);
   for (const look of Object.keys(choices.heroes)) {
     const made = numbered(dancing(read(look === 'wanderer' ? path.join(START, 'game/hero_body.gd') : path.join(WEB, 'godot/heroes', look + '.gd'))));
@@ -83,7 +83,17 @@ function makeGame() {
   godot(['-s', path.join(WEB, 'tools/licences.gd'), '--', 'out=' + path.join(WORK, 'licences.txt')], GAME);
 }
 
+/** An engine of our own leaves out what no game of ours uses. Whether this one uses it after all is asked before the export, not in the browser of a player. */
+function lacking() {
+  const small = path.resolve(WEB, settings.template), about = small.replace(/\.zip$/, '.json');
+  if (!fs.existsSync(small)) throw new Error(`remi.build.json names ${settings.template}, but it is not there`);
+  if (!fs.existsSync(about)) return;
+  write(path.join(WORK, 'lacking.gd'), `extends SceneTree\nfunc _init() -> void:\n\tvar out: Array[String] = load(${JSON.stringify(path.join(STUDIO, 'tools/web/web.gd'))}).new().missing(${JSON.stringify(GAME)}, JSON.parse_string(FileAccess.get_file_as_string(${JSON.stringify(about)})))\n\tfor line in out:\n\t\tprinterr("the small engine lacks  " + line)\n\tquit(1 if out.size() > 0 else 0)\n`);
+  godot(['-s', path.join(WORK, 'lacking.gd')], GAME);
+}
+
 function exportGame() {
+  if (settings.template) lacking();
   console.log('the web game');
   fs.rmSync(WEBOUT, { recursive: true, force: true }); fs.mkdirSync(WEBOUT, { recursive: true });
   godot(['--path', GAME, '--export-release', 'Web', path.join(WEBOUT, 'index.html')], GAME);

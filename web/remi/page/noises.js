@@ -39,5 +39,5 @@
   function heard(w) { if (s && w.e === 'noise' && w.sound === which) { s.wave = w.wave; s.show(); } }
 
   window.Remi = window.Remi || {};
-  Remi.noises = { panel: panel, heard: heard, dice: dice, leave: function () { s = null; clearTimeout(wait); } };
+  Remi.noises = { pick: function (id) { if (Remi.all.noises[id]) which = id; }, panel: panel, heard: heard, dice: dice, leave: function () { s = null; clearTimeout(wait); } };
 })();

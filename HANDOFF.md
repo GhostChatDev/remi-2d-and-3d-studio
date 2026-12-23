@@ -1,6 +1,6 @@
 # Handoff: Remi 2D and 3D Studio 🐸
 
-Written on 23 December 2026 for the session that goes on. The session before stopped all its work at 08:10 UTC, so nothing runs any more and nobody else works on this.
+Written on 23 December 2026 for the session that goes on, and brought up to date the same day by the session after it (branch `claude/friendly-hamilton-xpwrse`). What is new since then is marked **new**.
 
 **Read in this order:** this page, then [REMI-STUDIO.md](REMI-STUDIO.md) (six stages, then the apps), then [REMI-STUDIO-STAGE-2.md](REMI-STUDIO-STAGE-2.md) (the exact fixes), and [PLAN.md](PLAN.md) for the whole studio. The folder [handoff/](handoff/) holds studies, reviews, notes and scripts: open a file there only when its part is your job.
 
@@ -30,7 +30,8 @@ They are not a developer: write in short, plain words. Their wishes, in their wo
 | `main` | the studio as it was before all this |
 | Remi Studio to try (only the owner can open it) | https://claude.ai/artifact/TZzJgjSqAJBJMepoZaG58d |
 | The Held Moon, our golden room (only the owner) | https://claude.ai/artifact/2SLGL3FcFfcdZb7CdesHPE |
-| Ghost Chat | `GhostChatDev/ghost-chat`: **nothing was changed there yet** |
+| **new** The work after this page was first written | branch **`claude/friendly-hamilton-xpwrse`**, on top of `claude/studio-blueprint` |
+| **new** Ghost Chat | `GhostChatDev/ghost-chat`, branch `claude/friendly-hamilton-xpwrse`: Remi Studio as a page `/remi`, in a frame, as PipReader is. Hidden everywhere until `NEXT_PUBLIC_REMI_URL` has an address |
 
 ## 3. How to take over an unfinished part
 Each part is saved as **one commit** inside the history of `claude/studio-blueprint`. It is not in the files you see; you bring it in like this:
@@ -63,6 +64,8 @@ Order that fits: `road`, `remi`, `webengine`, `doors`, `place`, `skills`, then t
 **`git merge` with these commits does nothing** ("already up to date"), because they already lie in the history. Use `cherry-pick`.
 
 ## 4. What to do next, in this order
+**new** Done since: `road` and `remi` are brought in and `remi` is reviewed and mended; `tools/setup.mjs` fetches Godot and the web template, checked; `vercel.json` makes a website of Remi Studio. Remi Studio has four more tools: **Build** (the order for Ghost Gamer, Slash, Architect and Duo), **Moves** (the hero is pulled into poses, the game paints the move anew), his **dance** at the light, and **Every sound** (eleven sounds, ten kinds, four dials, dice). All of it goes into `remi.json` and into whole Godot projects.
+
 ### First: finish stage 1
 1. **`remi`: review it strictly.** It was built and its own tests are green, but nobody else has looked at it. The review and mending steps, with the exact words, are in `handoff/scripts/remi-studio-web-*.js` (phases Review and Mend). Then make the film and the new page for the owner. Known: in the claude.ai page the browser forbids downloads, so "Keep" as a file works only on a normal website; there it needs the "copy" way or the page's download ability.
 2. **`webengine`: finish it.** Left: the two `{{...}}` places in `tools/engine/README.md` (build time: 2D about 12 minutes on 4 cores; what was tried), all example games once with the 3D template, review. Then put the small engine under Remi: `template` in `web/remi/remi.build.json`.

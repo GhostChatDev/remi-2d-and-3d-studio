@@ -98,7 +98,7 @@ static func volume(bus: String) -> float:
 
 ## A place in the game -> where the ear of the window must have it. `view`: the picture it is in, else that of the group PICTURE.
 static func heard_at(at: Variant, view: Viewport = null) -> Variant:
-	if at is Node2D or at is Node3D:
+	if at is Node2D or (at is Node and at.is_class("Node3D")):      # by its word: the small web template for 2D games has no 3D
 		view = at.get_viewport()
 		at = at.global_position
 	var window := (Engine.get_main_loop() as SceneTree).root
@@ -118,7 +118,7 @@ static func make_player(kind: String) -> Node:
 			player = AudioStreamPlayer2D.new()
 			player.panning_strength = 0.6
 		"3d":
-			player = AudioStreamPlayer3D.new()
+			player = ClassDB.instantiate("AudioStreamPlayer3D")
 			player.unit_size = 9.0
 			player.panning_strength = 0.6
 		_: player = AudioStreamPlayer.new()

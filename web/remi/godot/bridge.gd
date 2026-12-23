@@ -205,7 +205,7 @@ func _open(look: String) -> Dictionary:
 	var view_ := SubViewport.new()
 	view_.size = Vector2i(sheet.texture.get_size())
 	view_.transparent_bg = true
-	view_.disable_3d = true
+	view_.set("disable_3d", true)                    # by its word: the small engine for 2D games has no 3D and no such switch
 	view_.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	var paper := Sprite2D.new()
 	paper.centered = false

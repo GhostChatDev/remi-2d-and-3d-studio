@@ -9,6 +9,8 @@ extends SceneTree
 ##   godot --headless -s tools/studio.gd -- check [folder] [words]                  imports, reads all code, runs all tests, compares the kits.
 ##                                                                                  About a minute, on a busy machine more than two
 ##   godot --headless -s tools/studio.gd -- shelf [words]                           free models, moves, shaders, pictures and add-ons; add <item> [folder] puts one into a game
+##   godot --headless -s tools/studio.gd -- web [small|full]                        in a game: which template its page is made with. small: ours,
+##                                                                                  which lies in the game; full: the official one
 ## `check` also works inside a game: every game gets its own copy of this file. With words only the tests with one of them in their path run.
 ## Tests that take a minute (kit.json or starter.json, "slow") run only when a word names them. Those of many seconds ("long") begin first.
 ## Code of others in addons/ is imported, but not read or tested here: it is not ours to judge.
@@ -20,6 +22,7 @@ const OTHERS: String = "addons/"
 const APPS: Array[String] = [".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json", ".codex/config.toml", ".gemini/settings.json", "opencode.json"]     # switch the Godot tools on
 const OWN: Array[String] = ["README", "README.md", "LICENSE", "LICENSE.md", "LICENSE.txt", ".gitignore"]     # what a new repository of a person may hold already
 const BESIDE: Array[String] = ["import", "uid"]          # Godot writes them again when it likes
+const WEB: String = "tools/web/web.gd"
 const LIMIT: int = 120 * 1000                            # ms one program may run
 const LONG: String = "about a minute, on a busy machine more than two: give it five, it ends with a line CHECK"
 const RED: String = "(?m)^.*(SCRIPT ERROR|Parse Error|^ERROR|^FAIL:).*(\\n +at: .*)?"
@@ -38,9 +41,10 @@ func _initialize() -> void:
 		"new" when words.size() in [3, 4, 5, 6]: code = _begin(Array(words))
 		"check": code = _check(words.slice(1))
 		"shelf", "add": code = _shelf(words)
+		"web": code = _web(_full("."), words)
 		"read": code = _read()
 	if code == 2:
-		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] [from=remi.json] | check [folder] [words] | shelf [words] | add <item> [folder]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
+		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] [from=remi.json] | check [folder] [words] | shelf [words] | add <item> [folder] | web [small|full]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
 	quit(code)
 
 
@@ -123,6 +127,7 @@ func _new(kind: String, folder: String, title: String, wanted: Array = [], remi:
 	if red > 0 or not _readable(folder) or (remi != null and not _baked(folder, remi)):
 		print("NEW: FAIL. The game is made, but it can not be read")
 		return 1
+	_web(folder, ["web", "small"])
 	print("\nNEW: \"%s\" can be played, after %.0f s. Next:\n  cd \"%s\"\n  godot                                              plays it\n  godot --headless -s tools/studio.gd -- check       all its tests, %s\n  read AGENTS.md there: it says what to change where" % [title, (Time.get_ticks_msec() - began) / 1000.0, folder, LONG])
 	return 0
 
@@ -170,6 +175,11 @@ func _check(words: Array) -> int:
 	if not _readable(folder):
 		print("CHECK: FAIL. The game can not be read, so no test ran")
 		return 1
+	if FileAccess.file_exists(folder.path_join(WEB)):
+		var lacks: Array[String] = load(home.path_join(WEB)).new().faults(folder)
+		_say(lacks.is_empty(), "web template: " + ("it has everything this game names" if lacks.is_empty() else "it lacks this. `web full` takes the official one, which has all"))
+		for line in lacks.slice(0, 12):
+			print("       " + line)
 	var tests: Array[Dictionary] = []
 	var facts := _json(folder.path_join("studio.json"))
 	var slow: Array = facts.get("slow", [])
@@ -236,11 +246,26 @@ func _read() -> int:
 
 ## tools/shelf.gd lies only in the studio. A game finds it by the word STUDIO of the system or by the way in its AGENTS.md.
 func _shelf(words: Array) -> int:
-	var way := RegEx.create_from_string("in the studio, `([^`]+)`").search(FileAccess.get_file_as_string(home.path_join("AGENTS.md")))
-	for studio: String in [home, OS.get_environment("STUDIO"), _full(way.get_string(1)) if way != null else ""]:
-		if FileAccess.file_exists(studio.path_join("tools/shelf.gd")):
-			return load(studio.path_join("tools/shelf.gd")).new().run(studio, words, _full("."))
+	var studio := _studio_with("tools/shelf.gd")
+	if studio != "":
+		return load(studio.path_join("tools/shelf.gd")).new().run(studio, words, _full("."))
 	return _no("the shelf lies in the studio, which I can't find from here. Say where it is: STUDIO=/path/to/studio godot --headless -s tools/studio.gd -- %s" % " ".join(words))
+
+
+## The folder with this file: here, or in the studio. A game finds that by the word STUDIO of the system or by the way in its AGENTS.md.
+func _studio_with(file: String) -> String:
+	var way := RegEx.create_from_string("(?i)in the studio, `([^`]+)`").search(FileAccess.get_file_as_string(home.path_join("AGENTS.md")))
+	for studio: String in [home, OS.get_environment("STUDIO"), _full(way.get_string(1)) if way != null else ""]:
+		if FileAccess.file_exists(studio.path_join(file)):
+			return studio
+	return ""
+
+
+## tools/web/web.gd: which web template a game takes, and whether that one has all the game names.
+func _web(folder: String, words: Array) -> int:
+	if not FileAccess.file_exists(home.path_join(WEB)):
+		return _no("tools/web is not here. It lies in the studio")
+	return load(home.path_join(WEB)).new().run(_studio_with("tools/shelf.gd"), folder, words)
 
 
 func _job(folder: String, name: String, args: Array) -> Dictionary:

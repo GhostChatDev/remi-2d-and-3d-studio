@@ -97,6 +97,8 @@ func _settings(kind: String, game: String) -> void:
 			var outside: String = presets.get_value(part, "exclude_filter")
 			check("*.json" in inside and "*.txt" in inside and "tests/*" in outside and "tools/*" in outside and ".mcp.json,opencode.json" in outside, "%s: %s takes data files along and leaves tests, tools and the settings of AI apps at home" % [kind, names[-1]])
 	check(names == ["Web", "Windows", "macOS", "Linux"], "%s: web, Windows, macOS, Linux" % kind)
+	var web: String = presets.get_value("preset.0.options", "custom_template/release")
+	check(web.begins_with("res://tools/web/web_") and FileAccess.file_exists(game.path_join(web.trim_prefix("res://"))), "%s: a web page needs no download, its template lies in the game" % kind)
 	check(presets.get_value("preset.2.options", "application/bundle_identifier") == "com.example.mosslantern", "%s: a bundle name of its own" % kind)
 
 

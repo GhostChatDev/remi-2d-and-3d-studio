@@ -1,5 +1,5 @@
 {
 	"about": "Settings of tools/build.js. template: a web template of Godot of our own (a .zip, without threads); empty: the official one of the installed Godot.",
-	"template": "",
+	"template": "../../tools/web/web_2d.zip",
 	"title": "Remi Studio"
 }

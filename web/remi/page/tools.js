@@ -173,7 +173,7 @@
   }
 
   Remi.tools = {
-    LIST: LIST, NAMES: NAMES, el: el, faces: faces,
+    LIST: LIST, NAMES: NAMES, el: el, faces: faces, sounds: function (id) { part = 'noise'; Remi.noises.pick(id); },
     begin: function (host) {
       o = host; panel = document.getElementById('panel');
       var nav = document.getElementById('nav');

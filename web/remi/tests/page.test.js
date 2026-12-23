@@ -67,6 +67,13 @@ test('a dance and moves of one\'s own open the tool for them, a dancing dragon d
   for (const t of ['a dancing dragon', 'animate the clouds', 'dance music', 'call it Victory Road', "don't dance", 'make him faster', 'he moves too slowly']) assert.ok(!/^(dance|moves)$/.test(wish(t, now).act), t);
   assert.strictEqual(wish('call it Victory Road', now).changes.name, 'Victory Road');
 });
+test('one sound is asked for by its moment, and by what it shall be like', () => {
+  for (const [t, id, kind] of [['make the coin sound like a bell', 'coin', 'bell'], ['the jump should sound like a laser', 'jump', 'zap'], ['I want a wooden sound for the steps', 'step', undefined], ['steps sound wooden', 'step', 'knock'], ['when a foe falls it should sound like breaking bones', 'fall', 'crunch'], ['change the jump sound', 'jump', undefined], ['can the light sound like a fanfare?', 'light', 'notes']]) {
+    const a = wish(t, now); assert.deepStrictEqual([a.act, a.sound, a.changes.noises && a.changes.noises[id].kind, a.order], ['noise', id, kind, undefined], t); assert.deepStrictEqual(Object.keys(C.change(now, a.changes).noises), kind ? [id] : [], t);
+  }
+  const two = wish('make it night and the coins sound like glass', now); assert.deepStrictEqual([two.changes.world.time, two.changes.noises.coin.kind], ['night', 'bell']);
+  for (const t of ['louder sounds', 'the music should sound like a bell', 'no sound', 'the jump is too loud', 'more coins', 'quieter steps', 'a slow tune']) assert.notStrictEqual(wish(t, now).act, 'noise', t);
+});
 test('every way to give a name gives that name, and nothing else', () => {
   for (const [t, name] of [['name: Leap', 'Leap'], ['change the name to Frog Hero', 'Frog Hero'], ['my game is called Pond Run', 'Pond Run'], ['the title should be Moon Yard', 'Moon Yard'], ['please rename it to Night Jump', 'Night Jump'], ['Can you call it Red Knight?', 'Red Knight']]) {
     const a = wish(t, now); assert.deepStrictEqual([a.changes, a.order], [{ name }, undefined], t); assert.doesNotMatch(a.says, /can't/, t);
