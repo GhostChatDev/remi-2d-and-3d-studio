@@ -1,6 +1,8 @@
 shader_type spatial;
 // The floor of the three stages. A mirror picture (a second camera under the floor) shows in puddles and thin water.
 
+#include "res://kit/light/lgt_sum.gdshaderinc"
+
 uniform int kind = 0;                                  // 0 wet roof, 1 iron over fire, 2 marble under a film of sea
 uniform sampler2D mirror : source_color, filter_linear, repeat_disable;
 uniform float mirror_on : hint_range(0.0, 1.0) = 0.0;
@@ -115,8 +117,6 @@ void fragment() {
 	vec3 back = texture(mirror, clamp(uv, vec2(0.002), vec2(0.998))).rgb;
 	float shade = smoothstep(half_size, half_size - 0.9, max(abs(p.x), abs(p.y)));
 	c *= mix(0.45, 1.0, shade);
-	ALBEDO = c * (1.0 - seen * 0.75) * (1.0 - dim * 0.85);
-	ROUGHNESS = rough;
-	SPECULAR = kind == 2 ? 0.10 : 0.4;
-	EMISSION = (shine + back * seen * 0.95) * (1.0 - dim * 0.8);
+	// the paint above is written as light, so it is turned into a screen colour here; the mirror is light of its own
+	LGT(sqrt(c * (1.0 - seen * 0.75)) * (1.0 - dim * 0.55), (shine + back * seen) * (1.0 - dim * 0.8), max(rough, 0.3), 0.0, 1.0);
 }

@@ -41,10 +41,12 @@ void light() {
 	float raw = dot(NORMAL, LIGHT) * 0.5 + 0.5;
 	float drawn = smoothstep(0.44, 0.56, raw) * 0.78 + smoothstep(0.74, 0.90, raw) * 0.22;
 	float soft = raw * raw;
-	float lit = mix(soft, drawn, steps) * ATTENUATION;
+	// the shadow of the sun is in `lit`, so that a cast shadow has the colour of shadow_tint; a lamp falls off once, not twice
+	float lit = mix(soft, drawn, steps) * (LIGHT_IS_DIRECTIONAL ? ATTENUATION : 1.0);
+	float reaches = LIGHT_IS_DIRECTIONAL ? 1.0 : ATTENUATION;
 	vec3 shade = mix(shadow_tint.rgb, vec3(1.0), lit);
-	DIFFUSE_LIGHT += shade * LIGHT_COLOR / PI * ATTENUATION;
+	DIFFUSE_LIGHT += shade * LIGHT_COLOR / PI * reaches;
 	vec3 h = normalize(VIEW + LIGHT);
 	float s = pow(max(dot(NORMAL, h), 0.0), mix(14.0, 70.0, shine));
-	SPECULAR_LIGHT += LIGHT_COLOR * s * mix(0.015, 0.6, shine) * lit;
+	SPECULAR_LIGHT += LIGHT_COLOR * s * mix(0.015, 0.6, shine) * lit * reaches;
 }

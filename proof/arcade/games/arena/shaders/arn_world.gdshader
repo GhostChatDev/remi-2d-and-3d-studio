@@ -1,6 +1,6 @@
 shader_type spatial;
 // Everything of a stage that stands still or turns: colour from the points, patterns worked out from the place in the world.
-render_mode diffuse_burley;
+#include "res://kit/light/lgt_sum.gdshaderinc"
 
 uniform float dim : hint_range(0.0, 1.0) = 0.0;       // 1 = the world goes dark behind a super
 uniform float clock = 0.0;
@@ -39,9 +39,9 @@ void fragment() {
 	int kind = int(UV.x + 0.5);
 	vec3 way = abs(facing);
 	vec2 p = way.y > way.x && way.y > way.z ? at.xz : (way.x > way.z ? at.zy : at.xy);
-	vec3 c = pow(COLOR.rgb, vec3(2.2));
+	vec3 c = COLOR.rgb;
+	vec3 own = lgt_line(COLOR.rgb) * UV.y * 2.6;
 	float rough = 0.85;
-	float glow = UV.y;
 	float cloud = noise(p * 0.9) * 0.6 + noise(p * 3.7) * 0.4;
 	c *= 0.72 + 0.5 * cloud;
 	if (kind == 1) {                                    // planks, upright
@@ -69,7 +69,7 @@ void fragment() {
 		vec2 edge = min(f, 1.0 - f);
 		float rivet = smoothstep(0.17, 0.10, length(r)) * step(min(edge.x * 1.0, edge.y * 0.8), 0.11);
 		c *= mix(0.30, 0.8 + 0.35 * hash(floor(b)), joint) * (1.0 + rivet * 0.9);
-		c = mix(c, vec3(0.16, 0.06, 0.02), smoothstep(0.52, 0.85, noise(p * 3.1 + 7.0)) * 0.55);
+		c = mix(c, vec3(0.36, 0.20, 0.13), smoothstep(0.52, 0.85, noise(p * 3.1 + 7.0)) * 0.55);
 		rough = 0.55;
 	} else if (kind == 5) {                             // leaves
 		c *= 0.55 + 0.9 * noise(p * 14.0);
@@ -79,13 +79,12 @@ void fragment() {
 		float pane = step(0.2, f.x) * step(f.x, 0.8) * step(0.28, f.y) * step(f.y, 0.78);
 		float lit = step(0.60, hash(floor(b) + floor(at.xz * 0.02))) * step(way.y, 0.5);
 		vec3 lamp = mix(vec3(1.0, 0.62, 0.26), vec3(0.45, 0.80, 1.0), step(0.78, hash(floor(b) * 1.7)));
-		EMISSION += lamp * pane * lit * (0.25 + 0.7 * hash(floor(b) + 5.0)) * (1.0 - dim);
+		own += lamp * lamp * pane * lit * (0.25 + 0.9 * hash(floor(b) + 5.0));
 	} else if (kind == 7) {
 		c *= 0.8 + 0.4 * sin(p.x * 26.0) * 0.3;
 	}
 	c *= mix(0.55, 1.0, smoothstep(-0.05, 0.55, abs(at.y)));       // darker where it meets the floor
-	ALBEDO = c * (1.0 - dim * 0.85) * mix(1.0, 0.62, wet);
-	ROUGHNESS = mix(rough, 0.28, wet);
-	SPECULAR = mix(0.25, 0.6, max(wet, kind == 4 ? 0.7 : 0.0));
-	EMISSION += (pow(COLOR.rgb, vec3(2.2)) * glow + bounce.rgb * c * 3.0 * smoothstep(bounce_high, 0.0, at.y) * step(-0.2, at.y)) * (1.0 - dim * 0.9);
+	c = clamp(c, 0.0, 1.0) * mix(1.0, 0.80, wet);
+	own += lgt_line(bounce.rgb) * c * c * 2.0 * smoothstep(bounce_high, 0.0, at.y) * step(-0.2, at.y);
+	LGT(c * (1.0 - dim * 0.55), own * (1.0 - dim * 0.9), mix(rough, 0.38, wet), kind == 4 ? 0.35 : 0.0, 1.0);
 }

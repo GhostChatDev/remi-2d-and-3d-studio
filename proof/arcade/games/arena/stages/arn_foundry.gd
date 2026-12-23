@@ -9,7 +9,7 @@ const HOT := Color("#ff7a26")
 var _wheels: Array[Node3D] = []
 var _hooks: Array[Node3D] = []
 var _ladle: Node3D
-var _pour: OmniLight3D
+var _pour: LgtLamp
 
 
 func build() -> void:
@@ -19,12 +19,12 @@ func build() -> void:
 	dust = Color(0.42, 0.33, 0.28)
 	rim = Color(1.0, 0.62, 0.32)
 	shade = Color(0.34, 0.17, 0.16)
-	make_air(Color("#27120c"), 12.0, 58.0, Color("#a08c90"), 0.95, 1.08, 1.02)
-	make_sky(1, Color("#2c120a"), Color("#070505"), Color("#8a3312"))
-	make_sun(Vector3(-58, -34, 0), Color("#ffdcb4"), 1.25)
-	_pour = lamp(Vector3(1.8, 2.2, -7.2), Color("#ff9a4e"), 3.2, 11.0)
-	lamp(Vector3(-7.0, 0.4, 1.5), Color("#ff4a16"), 2.6, 9.0)
-	lamp(Vector3(6.8, 3.4, 4.0), Color("#6f9fd8"), 3.0, 11.0)
+	make_air(Color("#4a2216"), 10.0, 58.0, [Color("#8f8494"), 0.55], [Color("#b0502a"), 0.6], {"white": 6.0, "glow": 0.5, "bright": 1.45, "steep": 1.35, "colourful": 1.08})
+	make_sky(1, Color("#4a2014"), Color("#120a0c"), Color("#a04018"))
+	make_sun([-58, -34], Color("#ffe2c0"), 1.15)
+	_pour = lamp(Vector3(1.8, 2.2, -6.6), Color("#ff9a4e"), 2.6, 9.0)
+	lamp(Vector3(-6.6, 0.6, 1.5), Color("#ff4a16"), 2.2, 7.5)
+	lamp(Vector3(6.2, 3.2, 4.0), Color("#6f9fd8"), 1.4, 9.0)
 	make_floor(1)
 	var solid := material()
 	solid.set_shader_parameter("bounce", Color("#c8501c"))
@@ -172,5 +172,4 @@ func moving() -> void:
 	for i in _hooks.size():
 		_hooks[i].rotation = Vector3(0.05 * sin(clock * 0.8 + i), 0.3 * i, 0.06 * sin(clock * 0.7 + i * 2.0))
 	_ladle.rotation.z = 0.22 + 0.02 * sin(clock * 0.6)
-	_lights[_pour] = 3.2 + 0.7 * sin(clock * 9.0) * sin(clock * 5.3)
-	_pour.light_energy = _lights[_pour] * (1.0 - _dim * 0.8)
+	_pour.power = 2.6 + 0.5 * sin(clock * 9.0) * sin(clock * 5.3)

@@ -1,0 +1,6 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["test"],
+	"says": "Colours that stay true in 3D: sun with shadow, sky, lamps, glow and haze in one sum. The bright end, shadows that work on phones, a 2D halo, marks and traces."
+}

@@ -23,12 +23,12 @@ var night: bool = false              ## the last fight: lamps out
 var clock: float = 0.0               ## seconds of the fight; stands still when the fight does
 var sides: Array[Node3D] = []
 var env: Environment
+var place: LgtPlace
 var sun: DirectionalLight3D
 var crack_height: float = 1.0          ## metres: where the wall is solid behind a back
 var cracked: int = 0
 
 var _materials: Array[ShaderMaterial] = []
-var _lights: Dictionary = {}         ## light -> its usual strength
 var _cracks: Array[MeshInstance3D] = []
 var _next_crack: int = 0
 var _mirror: SubViewport
@@ -91,63 +91,27 @@ func watch(m: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
-func light(l: Light3D) -> Light3D:
-	_lights[l] = l.light_energy
-	add_child(l)
-	return l
+## A lamp in the sum of the place: no hot spot on the floor, and the same light on bodies, walls and water.
+func lamp(at: Vector3, color: Color, power: float, reach: float) -> LgtLamp:
+	return place.lamp(at, color, power, reach)
 
 
-func lamp(at: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
-	var l := OmniLight3D.new()
-	l.position = at
-	l.light_color = color
-	l.light_energy = energy
-	l.omni_range = reach
-	l.omni_attenuation = 1.3
-	return light(l) as OmniLight3D
-
-
-func make_sun(turn: Vector3, color: Color, energy: float) -> void:
-	sun = DirectionalLight3D.new()
-	sun.rotation_degrees = turn
-	sun.light_color = color
-	sun.light_energy = energy
-	sun.shadow_enabled = true
-	sun.shadow_opacity = 0.85
-	sun.shadow_blur = 1.4
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+## `turn`: height and turn in degrees, or a Vector3 to the sun.
+func make_sun(turn: Variant, color: Color, energy: float) -> void:
+	place.settle({"sun": [color, energy, turn]})
+	sun = place.sun
+	sun.shadow_opacity = 0.9
 	sun.directional_shadow_max_distance = 16.0
-	light(sun)
 
 
-## Fog, light from all sides, glow and the colours of the picture.
-func make_air(fog: Color, fog_from: float, fog_to: float, ambient: Color, ambient_energy: float, contrast: float = 1.03, colourful: float = 1.0) -> void:
-	env = Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = fog
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = ambient
-	env.ambient_light_energy = ambient_energy
-	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = fog
-	env.fog_depth_begin = fog_from
-	env.fog_depth_end = fog_to
-	env.fog_density = 0.9
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.0
-	env.glow_enabled = true
-	env.glow_intensity = 0.7
-	env.glow_strength = 1.0
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 0.85
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
-	env.adjustment_enabled = true
-	env.adjustment_contrast = contrast
-	env.adjustment_saturation = colourful
-	var holder := WorldEnvironment.new()
-	holder.environment = env
-	add_child(holder)
+## Fog, light from above and from below, and the end of the picture (words of LgtEnd).
+func make_air(fog: Color, fog_from: float, fog_to: float, above: Array, below: Array, end: Dictionary) -> void:
+	place = LgtPlace.make(self, {"sky": above, "floor": below, "haze": [fog, fog_from, fog_to, 0.9]})
+	env = place.end(end.merged({"back": fog}))
+
+
+func _ready() -> void:
+	place.follow(get_parent())           # the bodies and the flashes of blows are in the same light
 
 
 func make_sky(kind: int, low: Color, high: Color, glow: Color) -> void:
@@ -192,6 +156,7 @@ func set_mirror(on: bool) -> void:
 		_mirror.positional_shadow_atlas_size = 0
 		add_child(_mirror)
 		_mirror_camera = Camera3D.new()
+		_mirror_camera.environment = LgtEnd.make({"curve": "linear", "back": place.haze})     # the curve comes once, on the real picture
 		_mirror_camera.cull_mask = 0xFFFFF ^ (1 << (FLOOR_LAYER - 1)) ^ (1 << 2)
 		_mirror.add_child(_mirror_camera)
 		_mirror_camera.current = true
@@ -238,10 +203,7 @@ func set_dim(amount: float) -> void:
 	_dim = amount
 	for m in _materials:
 		m.set_shader_parameter("dim", amount)
-	for l: Light3D in _lights:
-		if l != sun:
-			l.light_energy = _lights[l] * (1.0 - amount * 0.8)
-	env.background_color = env.fog_light_color * (1.0 - amount * 0.8)
+	place.dim = amount * 0.6
 
 
 func _make_cracks() -> void:
