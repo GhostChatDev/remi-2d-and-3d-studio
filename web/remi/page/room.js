@@ -44,16 +44,18 @@
     return out;
   }
 
-  /** n more of a sign, each as far from its like as there is room. */
+  /** n more of a sign, each as far from its like as there is room. Coins also hang in the air, as low as every jump reaches, once the ground is full. */
   function more(room, sign, n) {
     var out = room;
     for (var i = 0; i < n; i++) {
-      var like = [], best = null, far = -1;
+      var like = [], best = null, far = -1, ground = places(out, sign === 'f' ? 3 : 1);
       out.forEach(function (l, y) { for (var x = 0; x < WIDE; x++) if (l[x] === sign) like.push([x, y]); });
-      places(out, sign === 'f' ? 3 : 1).forEach(function (p) {
+      var look = function (p) {
         var d = like.reduce(function (m, q) { return Math.min(m, Math.abs(p[0] - q[0]) + 2 * Math.abs(p[1] - q[1])); }, 60 - Math.abs(p[0] - 30) / 2);
         if (d > far + 0.01 && d > 2) { far = d; best = p; }
-      });
+      };
+      ground.forEach(look);
+      if (!best && sign === 'o') ground.forEach(function (p) { for (var up = 1; up < 4 && at(out, p[0], p[1] - up) === '.'; up++) if (up > 1) look([p[0], p[1] - up]); });
       if (!best) break;
       out = put(out, best[0], best[1], sign).room;
     }

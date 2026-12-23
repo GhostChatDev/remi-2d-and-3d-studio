@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi, all = Remi.all, C = Remi.choices, by = function (id) { return document.getElementById(id); }, html = document.documentElement;
-  var now = C.first(), past = [], next = [], id = '', merged = '', mergedAt = 0, way = { done: false }, wayTimer = 0, wayRun = 0, drawing = false, sign = '#', wishes = [], games = {}, keepTimer = 0, prefs = {}, paper, sent = 0, sendTimer = 0, was = { mode: '' }, stroke = null, returnTo = null, ready = false;
+  var now = C.first(), past = [], next = [], id = '', merged = '', mergedAt = 0, way = { done: false }, verdict = null, wayTimer = 0, wayRun = 0, drawing = false, sign = '#', wishes = [], games = {}, keepTimer = 0, prefs = {}, paper, sent = 0, sendTimer = 0, was = { mode: '' }, stroke = null, returnTo = null, ready = false;
 
   // --- kept in this browser, if it may be ------------------------------------------------------------------------------------------------
   var store = { can: true, get: function (k) { try { return JSON.parse(localStorage.getItem('remi.' + k)); } catch (e) { store.can = false; return null; } }, set: function (k, v) { try { localStorage.setItem('remi.' + k, JSON.stringify(v)); return true; } catch (e) { store.can = false; return false; } } };
@@ -27,7 +27,7 @@
       box.append(Remi.tools.el('button', { type: 'button', class: 'navItem', 'aria-current': k === id, html: '<i style="background:linear-gradient(' + a[6] + ',' + a[3] + ')"></i>', onclick: function () { if (k !== id) load(games[k].game, 'Here is "' + games[k].game.name + '" again.', k, games[k].wishes); menu(false); } }, [Remi.tools.el('span', { text: g.name })]));
     });
   }
-  function load(game, words, as, asked) { keepNow(); id = as || 'g' + Date.now().toString(36); past = []; next = []; now = C.clean(game); wishes = asked || []; Remi.builder.forget(); after({ whole: true }); if (words) say(words, { pose: 'cheer' }); }
+  function load(game, words, as, asked) { keepNow(); id = as || 'g' + Date.now().toString(36); past = []; next = []; now = C.clean(game); wishes = asked || []; verdict = null; Remi.builder.forget(); after({ whole: true }); if (words) say(words, { pose: 'cheer' }); }
 
   // --- changing ---------------------------------------------------------------------------------------------------------------------------
   /** The only way to change anything. key: changes with the same key within a second are one step for Undo (a slider, a name being written). */
@@ -41,12 +41,13 @@
   }
   function step(from, to, words) {
     if (!from.length) { say('There is nothing more to take back.'); return; }
-    to.push(now); now = from.pop(); merged = ''; after({}); say(words);
+    var old = now;
+    to.push(now); now = from.pop(); merged = ''; after({}); say(words, { line: Remi.exact.receipt(old, now) });
   }
   function after(what) {
     var old = what.old;
     if (!old || JSON.stringify(old.room) !== JSON.stringify(now.room) || JSON.stringify(old.feel) !== JSON.stringify(now.feel)) find();
-    send(); show(); clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400);
+    Remi.frog.settle(); send(); show(); clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400);
   }
   /** Not more than ten times a second: a slider sends faster than anybody sees. */
   function send() {
@@ -62,19 +63,21 @@
   }
 
   // --- is there a way to the light? ---------------------------------------------------------------------------------------------------------
+  var NO_START = Remi.way.WHY;
   function find() {
-    var mine = ++wayRun, before = way.done ? !!way.way : null, search;
-    way = { done: false, start: true }; clearTimeout(wayTimer);
+    var mine = ++wayRun, search;
+    way = { done: false, start: 'ground' }; clearTimeout(wayTimer);
     wayTimer = setTimeout(function slice() {
       if (mine !== wayRun) return;
       if (!search) search = Remi.way.search(now.room, C.numbers(now.feel), all.body);
       var end = performance.now() + 7;
       while (!search.done && performance.now() < end) search.next();
       if (!search.done) { wayTimer = setTimeout(slice, 0); return; }
-      search.next(); way = { done: true, way: search.way, seen: search.seen, start: search.start };
+      search.next(); way = { done: true, way: search.way, seen: search.seen, start: search.start, foes: search.foes };
       now.way = search.way || []; keepHere(); Remi.tools.map();
-      if (before !== false && !way.way) say(way.start ? 'Wait. Like this nobody can reach the light.' : "He can't stand at the start. Give him ground and room.", { must: true, pose: 'oops', acts: [['Undo', function () { step(past, next, 'Taken back. The light can be reached.'); }], ['Draw', function () { open('room'); }]] });
-      else if (before === false && way.way) say('Good. Now the light can be reached.', { pose: 'cheer' });
+      var before = verdict; verdict = !!way.way;                                 // what he said last, also when somebody drew on while he was still looking
+      if (before !== false && !way.way) say(way.start === 'ground' ? 'Wait. Like this nobody can reach the light.' : NO_START[way.start], { must: true, pose: 'oops', acts: [['Undo', function () { step(past, next, 'Taken back.'); }]].concat(drawing ? [] : [['Draw', function () { open('room'); }]]) });
+      else if (before === false && way.way) say('Now it works! The light can be reached.', { must: true, pose: 'cheer', acts: [['Show me', showWay, true]] });
     }, 260);
   }
 
@@ -142,18 +145,19 @@
   /** The buttons under his words: a wish that is said for you, or a thing to do. */
   function offered(a) { return (a.offers || []).map(function (o, i) { return [o.label, function () { if (o.say) wish(o.say); else ACT[o.act](o); }, i === 0]; }); }
   function wish(text) {
-    var a = Remi.wish(text, now, { touch: document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches }), acts = offered(a), changed = Object.keys(a.changes).length ? set(a.changes) : false;
+    var old = now, a = Remi.wish(text, now, { touch: document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches }), acts = offered(a), changed = Object.keys(a.changes).length ? set(a.changes) : false;
     if (a.order) acts.push(['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(a.order)].name + ' build it', function () { if (wishes.indexOf(a.order) < 0) asks(wishes.concat(a.order)); open('build'); }, !acts.length]);
     if (a.changes.room) Remi.tools.which() !== 'room' && open('room', true);
     if (a.act) ACT[a.act](a);
-    if (a.says) say(a.says, { pose: a.pose || (changed ? 'cheer' : ''), acts: acts, must: true });
+    if (a.says) say(a.says, { pose: a.pose || (changed ? 'cheer' : ''), acts: acts, must: true, line: changed ? Remi.exact.receipt(old, now) : '', undo: changed ? ACT.undo : null });
   }
   function great() { var f = {}; Object.keys(all.feel).forEach(function (k) { f[k] = 50; }); say(set({ feel: f }) ? 'The feel of the great ones. Those are the numbers we tested.' : 'It already has the feel of the great ones.', { pose: 'cheer' }); }
-  function showWay() { if (!way.way) { say(way.done ? "I can't find one myself." : 'One moment, I am still looking.', { pose: 'think' }); return; } draw(false); Remi.game.send({ do: 'way', way: way.way }); say('Watch me. This is one way, there may be better ones.'); }
+  function showWay() { if (!way.way) { say(way.done ? "I can't find one myself." : 'One moment, I am still looking.', { pose: 'think' }); return; } draw(false); Remi.game.send({ do: 'way', way: way.way }); say(way.foes ? 'I only show the way. The ' + (way.foes > 1 ? 'foes are' : 'foe is') + ' yours.' : 'Watch me. This is one way, there may be better ones.'); }
   /** Another beginning for this game: hero, world, feel, tune and room. Its name, own moves and own sounds stay, and one Undo brings all of it back. */
   function beginning(id) {
-    var s = all.starts[id];
-    if (set(s ? s.game : { room: Remi.room.empty() })) say(s ? s.name + ': ' + s.says + '.' : 'A clean room. Draw your first block in Room.', { pose: 'cheer', acts: s ? [['Play', function () { play(true); }, true]] : [['Draw', function () { open('room'); }, true]] });
+    var s = all.starts[id], did = set(s ? s.game : { room: Remi.room.empty() });
+    verdict = null;                                                          // another room: what he said about the last one is over
+    if (did) say(s ? s.name + ': ' + s.says + '.' : 'A clean room. Draw your first block in Room.', { pose: 'cheer', acts: s ? [['Play', function () { play(true); }, true]] : [['Draw', function () { open('room'); }, true]] });
   }
   function fresh() { var n = Remi.tools.NAMES; load({ remi: 1, name: n[Math.floor(Math.random() * n.length)] }, 'A fresh game. Pick how it begins, or just press Play.'); open('name'); menu(false); }
 

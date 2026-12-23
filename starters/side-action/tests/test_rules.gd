@@ -23,7 +23,7 @@ func run() -> void:
 	await _answers()
 	await _hints()
 	await _foe()
-	await _won()
+	await _there()
 	await _blows()
 	await _look()
 	await _pause()
@@ -262,21 +262,6 @@ func _foe() -> void:
 	check(not is_instance_valid(foe) and room.foes_left() == room.foes.size() - 1, "a beaten foe is gone")
 
 
-## The light comes in the very moment in which a foe raises its weapon.
-func _won() -> void:
-	await _again()
-	var foe := room.foes[0]
-	foe.place(hero.position + Vector2(hero.size.y, 0))
-	foe.rest_left = 0
-	for i in 150:
-		if foe.st != "warn":
-			await physics_frame
-	var hp := hero.hp
-	room.goal = hero.position
-	await frames(400)
-	check(foe.st == "move" and game.mode == GameMain.Mode.WON and hero.hp == hp, "who has reached the light has won: no foe strikes him down there")
-
-
 ## Every blow plays by its name, alone, to be filmed; the blade stays above the ground, and who is thrown up flies as high as the number says.
 func _look() -> void:
 	await _film("combo")
@@ -311,6 +296,23 @@ func _look() -> void:
 	game.free()
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
+
+
+## Whoever touches the flame is there, also in the middle of a jump, and nothing takes it away again.
+func _there() -> void:
+	await _again()
+	var hero := game.room.hero
+	hero.place(game.room.goal - Vector2(0, 130))
+	hero.go("air")
+	hero.vel = Vector2.ZERO
+	await frames(2)
+	check(game.mode == GameMain.Mode.PLAY and not hero.on_floor, "above the flame nothing is won yet")
+	for i in 60:
+		await physics_frame
+		if game.mode != GameMain.Mode.PLAY:
+			break
+	check(game.mode == GameMain.Mode.WON and not hero.on_floor, "touching the flame wins, before he stands")
+	check(hero.take({"damage": 99, "dir": 1}) == "miss" and hero.hp > 0 and game.mode == GameMain.Mode.WON, "and who has won is not hurt any more")
 
 
 func _pause() -> void:

@@ -82,13 +82,10 @@ func _go_on() -> void:
 
 func _end(how: Mode, sound: String) -> void:
 	mode = how
+	room.hero.there = how == Mode.WON
 	SndBox.play(sound)
 	room.hero.control = func() -> int: return 0
 	room.teaches = false
-	if how == Mode.WON:                                # he stands there in peace: no blow meets him, no foe sees him
-		room.hero.hurt.on = false
-		for f in room.foes.filter(is_instance_valid):
-			f.data = f.data.merged({"sight": -1}, true)
 
 
 func _physics_process(_delta: float) -> void:

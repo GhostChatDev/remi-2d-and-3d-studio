@@ -140,7 +140,7 @@
         var w = o.way(); Remi.paper.map(map, o.now().room, all.worlds[o.now().world.mood][o.now().world.time].air, o.drawing() ? o.corner() : null, w.done && !w.way ? w.seen : null);
         state.className = 'wayState' + (w.done && !w.way ? ' no' : ''); state.textContent = '';
         state.insertAdjacentHTML('beforeend', Remi.icon(w.done && !w.way ? 'hand' : 'way'));
-        state.append(el('span', { text: !w.done ? 'I look for a way to the light.' : w.way ? 'The light can be reached.' : w.start ? "I can't find a way to the light. The green lines show how far I come." : 'There is no ground under the start.' }));
+        state.append(el('span', { text: !w.done ? 'I look for a way to the light.' : w.way ? 'The light can be reached' + (w.foes ? ', past ' + w.foes + (w.foes > 1 ? ' foes.' : ' foe.') : '.') : w.start === 'ground' ? "I can't find a way to the light. The green lines show how far I come." : Remi.way.WHY[w.start] }));
         if (w.done && w.way) state.append(button('quiet', '', 'Show me', o.showWay));
       };
       fresh.push(show); draw.map = show; show();

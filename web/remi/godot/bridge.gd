@@ -364,6 +364,7 @@ func show_way(way: Array) -> void:
 	mode = Mode.WON
 	start()
 	_guide = WayBot.new(room, way)
+	_guide.fights = false
 	room.hero.control = _guide.think
 	for f in room.foes:                       # he only shows the way: whoever stands there sees nobody and hurts nobody
 		f.data = f.data.merged({"sight": -1}, true)
