@@ -115,6 +115,9 @@ test('words can be read on every ground, in light and in dark', () => {
     assert.ok(ratio(v('--ink-faint'), v('--composer-bg')) >= 4.5, name + ' composer'); assert.ok(ratio(v('--ink'), over(v('--warm-soft'), v('--canvas'))) >= 4.5, name + ' warm ground'); assert.ok(ratio(v('--accent'), v('--surface')) >= 3, name + ' ring');
   }
 });
+test('grey words in an empty box can be read too: they take the colour that is tested above', () => {
+  const css = read('app.css') + read('tools.css'); for (const box of ['.composer input', '.box', '.field']) assert.match(css, new RegExp(box.replace('.', '\\.') + '::placeholder[^{}]*\\{ color: var\\(--ink-faint\\)'), box);
+});
 test('the page fetches nothing from outside, and every part it names is there', () => {
   const made = ['choices.data.js', 'game/sizes.js', 'game/faces.js'];
   for (const f of fs.readdirSync(PAGE).filter((n) => /\.(js|css|html|svg)$/.test(n))) {
