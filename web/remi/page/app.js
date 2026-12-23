@@ -281,6 +281,7 @@
   function open(tool, soft) {
     menu(false);
     if (tool !== 'room') draw(false);
+    Remi.game.supply('moves', tool === 'moves');                              // before the game paints
     if (Remi.tools.which() !== tool || by('panelTitle').textContent === 'Credits') Remi.tools.open(tool);
     if (tool === 'name' && ready && !soft) Remi.game.send({ do: 'title' }); else if (ready && was.mode === 'title') Remi.game.send({ do: 'play' });
     if (tool === 'room' && ready && !soft) draw(true);

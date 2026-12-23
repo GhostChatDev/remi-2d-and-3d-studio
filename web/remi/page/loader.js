@@ -77,12 +77,14 @@
           return add.call(this, text ? 'data:text/javascript;base64,' + text : src, how);
         };
       }
+      keepStock();
       return new Promise(function (fine, bad) {
         var late = setTimeout(function () { bad(new Error('the game did not begin')); }, 90000);
         root.RemiPage = { start: JSON.stringify(o.start), studio: o.studio, tell: null, heard: function (line) {
           var word; try { word = JSON.parse(line); } catch (e) { return; }
           if (word.e === 'ready') { clearTimeout(late); opened = true; letGo(o.canvas); Remi.game.send({ do: 'touch', on: thumbs }); fine(word); }
           if (word.e === 'want') document.querySelectorAll('.thumb').forEach(function (b) { b.classList.toggle('want', word.acts.indexOf('act_' + b.dataset.act) >= 0); });
+          if (word.e === 'paints') supply('paints', word.on);
           if (waits[word.e]) waits[word.e](word);
           o.onEvent(word);
         } };
@@ -92,6 +94,40 @@
         engine.startGame({ onProgress: function () {} }).catch(function (e) { clearTimeout(late); bad(e instanceof Error ? e : new Error(String(e))); });
       });
     });
+  }
+
+  /** The music is mixed by the game itself, in portions of 0.05 s, and while the game paints a picture of an own move (0.1 s and more) it mixes nothing: the music
+      would stop each time. So the browser holds a longer stock while somebody makes moves, and a short one again afterwards: what one does is heard sooner then.
+      Runs it dry all the same, on a slow phone for example, the stock grows a little for good. The other sounds do not come this way. The game is asked for more
+      with the engine's own word "read"; for less, its words are held back until enough is played. "dry" comes from our line in the worklet (tools/build.js). */
+  var stock = { want: 0, more: 0, have: 0, node: null, why: {} }, DEEP = 0.45, MOST = 0.2;
+  function fill() {
+    var node = stock.node, ear = node && node.port.onmessage, all = Math.round(node ? (stock.want + stock.more) * node.context.sampleRate * 2 / 256 : 0) * 256;
+    if (ear) while (stock.have < all) { stock.have += 256; ear.call(node.port, { data: { cmd: 'read', data: 256 } }); }
+    stock.all = all;
+  }
+  function supply(who, on) {
+    if (on) stock.why[who] = true; else delete stock.why[who];
+    stock.want = Object.keys(stock.why).length ? DEEP : 0;
+    if (who === 'paints') setTimeout(fill, 0); else fill();                // the game says "paints" in the middle of its own step: it is not asked back before that is over
+  }
+  function keepStock() {
+    var Node = root.AudioWorkletNode;
+    if (!Node || Node.stocked) return;
+    root.AudioWorkletNode = function (context, name, how) {
+      var node = new Node(context, name, how);
+      if (name !== 'godot-processor') return node;
+      stock.node = node; stock.have = 0;
+      node.port.addEventListener('message', function (e) {                 // before the engine hears it
+        var w = e.data || {};
+        if (w.cmd === 'dry') {
+          e.stopImmediatePropagation();
+          if (stock.more < MOST && !document.hidden) { stock.more = Math.min(stock.more + 0.03, MOST); setTimeout(fill, 0); }
+        } else if (w.cmd === 'read' && stock.have > stock.all) { e.stopImmediatePropagation(); stock.have -= w.data; }
+      });
+      return node;
+    };
+    root.AudioWorkletNode.prototype = Node.prototype; root.AudioWorkletNode.stocked = true;
   }
 
   /** The canvas has as many points as the screen shows of it, but not more than the game can use. */
@@ -148,7 +184,7 @@
   }
 
   Remi.game = {
-    open: open, fit: fit, pad: pad, get: get, ask: ask,
+    open: open, fit: fit, pad: pad, get: get, ask: ask, supply: supply,
     file: function (path, all) { engine.copyToFS(path, all); },              // a file for the game to read
     send: function (what) { if (opened && root.RemiPage && root.RemiPage.tell) root.RemiPage.tell(JSON.stringify(what)); },
     running: function () { return opened; }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|inside]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|inside]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
@@ -325,6 +325,24 @@ async function oddPhone(browser, url) {
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
+/** The music goes on while the game paints pictures of an own move, and what one does is heard soon again afterwards. "dry" is the worklet's word for a moment without music. */
+async function sound(browser, url) {
+  console.log('\n--- sound'); const errors = [], page = await open(browser, { viewport: { width: 1280, height: 800 } }, errors, url, () => {
+    window.dry = 0; const N = window.AudioWorkletNode; window.AudioWorkletNode = class extends N { constructor(...a) { super(...a); if (a[1] === 'godot-processor') { window.music = this; this.port.addEventListener('message', (e) => { if (e.data.cmd === 'dry') window.dry++; }); } } };
+  }); await ready(page); await page.mouse.click(700, 300); await wait(2500);
+  const quiet = async (what) => { const n = await page.evaluate(() => { const d = dry; dry = 0; return Math.round(d * 128 / music.context.sampleRate * 1000); }); check(n === 0, `the music does not stop ${what}: silent for ${n} ms`); };
+  const block = (ms) => page.evaluate((n) => { dry = 0; const to = performance.now() + n; while (performance.now() < to); return new Promise((r) => setTimeout(() => r(dry), 300)); }, ms);
+  check(await page.evaluate(() => music.context.state) === 'running', 'the sound is on'); await page.evaluate(() => { dry = 0; });
+  await page.locator('#nav [data-tool=moves]').click(); await wait(1200); await quiet('when Moves opens');
+  await page.locator('#movePick').selectOption('sword_1'); await wait(1000); await quiet('when another move is chosen');
+  await pull(page, false, 'hand_n', -30, -40); await page.waitForFunction(() => document.querySelector('.puppetSays').textContent === '', null, { timeout: 60000 }); await wait(300); await quiet('while he paints it');
+  await page.getByRole('button', { name: 'See it in the game' }).click(); await wait(2500); await quiet('when one sees it in the game');
+  await page.locator('#nav [data-tool=hero]').click(); await page.getByRole('radio', { name: 'Tin' }).click(); await wait(3500); await quiet('while another hero learns it');
+  check(await block(900) > 0, 'the counter sees a moment without music (the page was held for 0.9 s)'); await page.evaluate(() => { dry = 0; });
+  await page.locator('#nav [data-tool=sound]').click(); await wait(1500); check(await block(480) > 0, 'away from Moves the stock is short again, so one hears soon what one does');
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true }); await new Promise((r) => server.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({ channel: process.env.CHROME ? undefined : 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }).catch(() => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }));
@@ -342,6 +360,7 @@ async function oddPhone(browser, url) {
     if (!ONLY || /^shelf(-phone)?$/.test(ONLY)) await shelf(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'odd') { await oddDesk(browser, url); await oddPhone(browser, url); }
     if (made) { await outOfTheZip(browser, made.zipFile, made.n); await badDay(browser, url); }
+    if (!ONLY || ONLY === 'sound') await sound(browser, url);
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
   } catch (e) { check(false, String(e.stack || e).slice(0, 900)); }
   await browser.close(); server.close(); console.log(red ? `RED: ${red}` : 'GREEN'); process.exit(red ? 1 : 0);

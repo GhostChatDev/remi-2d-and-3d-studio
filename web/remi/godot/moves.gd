@@ -13,6 +13,7 @@ const KEPT: String = "user://moves"
 const MOST: int = 60                    # moves kept there
 const HIGH: int = 4096                  # of the whole sheet: more than that some screens cannot show
 const WIDE: int = 1024                  # of the pictures of one move; where no room is left below the tested ones, a second column begins beside them
+const FILL_FRAMES: int = 4              # before the first picture: the page lays in music for the time in which nothing is mixed (page/loader.js, supply)
 const REST_FRAMES: int = 15             # after a pose was asked for: somebody is pulling at the hero, and he comes first
 
 var limits: RefCounted                  # choices.gd
@@ -26,6 +27,7 @@ var _watched: String = ""
 var _letters: Array[Dictionary] = []    # cells on their way to the page
 var _round: int = 0
 var _wait: int = 0
+var _paints: bool = false               # what the page knows about it
 
 
 func _init() -> void:
@@ -120,6 +122,11 @@ func _process(_delta: float) -> void:
 	for i in mini(_letters.size(), 6):
 		say.call(_letters.pop_front())
 	_wait -= 1
+	if _paints != (not _jobs.is_empty() and not slow):
+		_paints = not _paints
+		say.call({"e": "paints", "on": _paints})
+		if _paints:
+			_wait = maxi(_wait, FILL_FRAMES)
 	if _jobs.is_empty() or _wait > 0 or slow:
 		return
 	var job := _jobs[0]

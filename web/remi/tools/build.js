@@ -134,6 +134,9 @@ function layPage() {
     write(path.join(OUT, 'game', name + '.bin'), zlib.gzipSync(bytes, { level: 9 }));
   }
   for (const file of ['index.js', 'index.audio.worklet.js', 'index.audio.position.worklet.js']) copy(path.join(WEBOUT, file), path.join(OUT, 'game', file.replace('index.', 'godot.')));
+  edit(path.join(OUT, 'game/godot.audio.worklet.js'), [                    // room for a longer stock of music, and a word when it runs dry: page/loader.js, supply
+    ['this.output = new RingBuffer(p_data[0], p_data[0].length, false);', 'const size = p_data[0].length; const ring = new Float32Array(Math.max(size, 131072)); ring.set(p_data[0]); this.output = new RingBuffer(ring, size, false); this.output.wpos = size % ring.length;'],
+    ["// this.port.postMessage('Output buffer has not enough frames! Skipping output frame.'); // Uncomment this line to debug output buffer.", "if (!this.threads) this.port.postMessage({ 'cmd': 'dry' });"]]);
   if (settings.project) sizes.project = fs.readdirSync(path.join(WORK, 'project')).map((f) => f.replace('.zip', '')).sort((a, b) => (b === 'game') - (a === 'game') || (a < b ? -1 : 1));      // the game first: the maker reads that one
   for (const part of sizes.project || []) copy(path.join(WORK, 'project', part + '.zip'), path.join(OUT, 'project', part + '.zip'));
   write(path.join(OUT, 'game/sizes.js'), `(function (root) { (root.Remi = root.Remi || {}).sizes = ${JSON.stringify(sizes)}; })(globalThis);\n`);
