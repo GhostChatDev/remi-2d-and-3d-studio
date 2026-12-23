@@ -58,7 +58,7 @@ func _colour(v: Variant) -> String:
 
 
 func _whole(v: Variant, low: int, high: int, otherwise: float) -> int:
-	return clampi(roundi(v), low, high) if (v is float or v is int) and is_finite(v) else int(otherwise)
+	return roundi(clampf(v, low, high)) if (v is float or v is int) and is_finite(v) else int(otherwise)
 
 
 ## A name in the letters that the game can draw.
