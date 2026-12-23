@@ -57,7 +57,7 @@ const STEPS = { type: 'array', items: 'object', says: 'what to do, one after the
 
 export default {
   name: 'scene',
-  says: 'Scenes: look, build, change, check, without the editor. Steps are like {"do":"add","type":"Sprite2D","name":"Body","in":"Hero","set":{"position":[0,-8]}}; help tells all.',
+  says: 'Scenes: look, build, change, check. Steps are like {"do":"add","type":"Sprite2D","name":"Body","in":"Hero","set":{"position":[0,-8]}}.',
   ops: {
     tree: {
       says: 'All nodes with type, script, groups and signals.',

@@ -3,6 +3,8 @@ extends TestKit
 
 const FIELDS: Array[String] = ["name", "kind", "says", "when", "look", "licence", "credit", "from", "commit", "needs", "files", "size_kb", "use"]
 const KINDS: Array[String] = ["body", "moves", "props", "shader", "texture"]
+const FETCHED: Array[String] = ["name", "says", "when", "licence", "credit", "from", "tag", "commit", "url", "sum", "take", "folder", "mind", "use", "size_kb", "count"]      # must say something; drop, project, plugin, plugin_on, web may be empty but must be there
+const FREE: Array[String] = ["MIT", "Unlicense", "MIT, its fonts OFL-1.1", "MIT, its editor fonts OFL-1.1", "MIT, its key icons CC0-1.0"]       # what an add-on may be under. Never GPL, LGPL, CC-BY, NC or unclear
 const MOST_MB: float = 40.0
 ## Whose work may lie here, and under what. gdquest's pictures and models are not free for us: only its shader text is.
 const SOURCES: Dictionary = {
@@ -16,7 +18,7 @@ const SOURCES: Dictionary = {
 
 func run() -> void:
 	var items: Array = ShfTables.read()["items"]
-	var here: Array = items.filter(func(item: Dictionary) -> bool: return not item.kind in ["listed", "addon"])       # add-ons: test_addons.gd
+	var here: Array = items.filter(func(item: Dictionary) -> bool: return not item.kind in ["listed", "addon", "fetched"])       # add-ons: test_addons.gd
 	var names := here.map(func(item: Dictionary) -> String: return item.name)
 	names.sort()
 	check(names == Array(DirAccess.get_directories_at(ShfTables.ITEMS)), "every folder has its entry, every entry its folder")
@@ -25,7 +27,11 @@ func run() -> void:
 		_true(item)
 		await _used(item)
 		sum += int(item.size_kb)
+	check(items.all(func(item: Dictionary) -> bool: return item.kind in KINDS + ["addon", "fetched", "listed"]), "there are no other kinds")
+	check(items.map(func(item: Dictionary) -> String: return item.name).all(func(name: String) -> bool: return items.filter(func(other: Dictionary) -> bool: return other.name == name).size() == 1), "every name is there once")
 	for item: Dictionary in items:
+		if item.kind == "fetched":
+			_fetched(item)
 		if item.kind == "listed":
 			check(["name", "says", "when", "licence", "from", "tag"].all(func(field: String) -> bool: return str(item.get(field, "")) != "") and _whole(item.commit)
 				and "Read its licence first; ask the person before you download it." in item.note and not DirAccess.dir_exists_absolute(ShfTables.ITEMS + item.name), "%s is only named, with tag, commit, licence and the warning" % item.name)
@@ -37,6 +43,37 @@ func run() -> void:
 
 func _whole(commit: String) -> bool:
 	return RegEx.create_from_string("^[0-9a-f]{40}$").search(commit) != null
+
+
+## What does not lie here can only be judged by its words. tools/try_fetched.gd fetches it and tries it in a game.
+func _fetched(item: Dictionary) -> void:
+	var wrong: Array[String] = []
+	for field in FETCHED:
+		if str(item.get(field, "")) in ["", "[]", "0", "<null>"]:
+			wrong.append("no " + field)
+	if not wrong.is_empty():
+		check(false, "%s: %s" % [item.name, ", ".join(wrong)])
+		return
+	if not (item.get("drop") is Array and item.get("project") is Dictionary and item.get("plugin") is String and item.get("plugin_on") is bool and item.get("web") is bool):
+		wrong.append("drop, project, plugin, plugin_on or web is missing or of the wrong sort")
+	if not item.licence in FREE or RegEx.create_from_string("^[0-9a-f]{64}$").search(item.sum) == null or not _whole(item.commit):
+		wrong.append("licence, sum or commit is not as it must be")
+	if not (item.url as String).begins_with("https://github.com/%s/releases/download/%s/" % [item.from, item.tag]) and item.url != "https://codeload.github.com/%s/tar.gz/%s" % [item.from, item.commit]:
+		wrong.append("the address is not a release or the commit of its maker")
+	var goals: Array = item.take.map(func(pair: Array) -> String: return pair[1])
+	if not goals.all(func(goal: String) -> bool: return goal.begins_with("addons/")) or not goals.any(func(goal: String) -> bool: return (goal + "/").begins_with("addons/%s/" % item.folder)):
+		wrong.append("take does not lead into addons/%s" % item.folder)
+	for path: String in goals + item.drop + item.get("mend", []).map(func(change: Array) -> String: return change[0]):
+		if ".." in path or not goals.any(func(goal: String) -> bool: return (path + "/").begins_with(goal + "/") or path.get_base_dir() == goal):
+			wrong.append("%s is not in what is taken" % path)
+	for line: Array in item.credit:
+		if line.size() != 2 or not ("MIT" in line[0] or "Unlicense" in line[0] or "OFL" in line[0] or "CC0" in line[0]):
+			wrong.append("credit has no maker, licence and file")
+	if item.plugin != "" and not (item.plugin as String).begins_with("res://addons/%s/" % item.folder) or item.plugin_on and item.plugin == "":
+		wrong.append("the plugin is not in its folder")
+	if not (item.use[0] as String).begins_with("extends "):
+		wrong.append("the lines under use are no script")
+	check(wrong.is_empty(), "%s can be fetched: %s from %s %s%s" % [item.name, item.licence, item.from, item.tag, "" if wrong.is_empty() else ": " + ", ".join(wrong)])
 
 
 func _true(item: Dictionary) -> void:

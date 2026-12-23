@@ -102,7 +102,7 @@ const PATH = { type: 'string', says: 'the scene, game/room.tscn', required: true
 
 export default {
   name: 'editor',
-  says: 'The Godot editor that a person has open, only when they ask you in: what they see and select, changes with undo. Else use scene, script, game.',
+  says: 'The Godot editor that a person has open, only when they ask you in: what they see, changes with undo.',
   ops: {
     on: { says: 'Switches our small plugin on in project.godot. Only when the person asks for it.', more: 'It listens on this computer only, for whoever can read the files of this user. It does nothing in an import or an export.', args: {}, example: {}, breaks: true, run: on },
     off: { says: 'Takes the plugin out of project.godot.', args: {}, example: {}, breaks: true, run: off },

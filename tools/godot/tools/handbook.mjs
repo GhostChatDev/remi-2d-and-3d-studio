@@ -91,7 +91,7 @@ function routes(ctx, { game, job }) {
 
 export default {
   name: 'handbook',
-  says: 'How to design and build a game well: feel, levels, art, sound, story, bosses, 3D, shipping. Before a job ask routes for its sections, then read only these.',
+  says: 'How to design and build a game well: feel, levels, art, sound, story, bosses, 3D, shipping. Ask routes for your job, then read only those.',
   anywhere: true,
   ops: {
     find: {

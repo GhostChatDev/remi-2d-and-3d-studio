@@ -3,8 +3,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync, rmSync } from 'nod
 import { join, resolve } from 'node:path';
 import { store } from '../lib/files.mjs';
 import { blank, wasImported } from '../lib/godot.mjs';
-import { copyIn, hash, kitsOf, KITS, shelf, withNeeds } from '../lib/kits.mjs';
-import { inside } from '../lib/paths.mjs';
+import { copyIn, hash, kitsOf, KITS, withNeeds } from '../lib/kits.mjs';
 import { Misread, Refusal, meant } from '../lib/words.mjs';
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -26,7 +25,7 @@ async function command(ctx, script, words, project) {
   const text = said.out.split(/\r?\n/).filter((line) => !/^Godot Engine v/.test(line)).join('\n').trim();
   const own = said.errors.filter((e) => e.file.endsWith('studio.gd'));
   if (said.late) return { text: `${text}\nStopped: it took longer than 25 minutes.`, red: true };
-  if (existsSync(join(project, '.godot'))) wasImported(realpathSync.native(project));
+  if (project && existsSync(join(project, '.godot'))) wasImported(realpathSync.native(project));
   return { text: [text, ...own.map((e) => `${e.file}:${e.line} ${e.text}`)].join('\n'), red: said.code !== 0 || own.length > 0 };
 }
 
@@ -78,29 +77,21 @@ function kitAdd(ctx, { kit }) {
   return [`In kit/ now: ${fresh.map((k) => `${k} ${all[k].version}`).join(', ')}. They stay unchanged; your own rules go into game/.`, ...other, `Not tried yet in this game: studio op=check words=kit/${kit}`].join('\n');
 }
 
-function shelfList(ctx) {
-  const all = shelf(ctx.studio);
-  if (!all.length) return 'The shelf is empty: this studio has no checked outside add-ons yet. Our own building blocks: op kits.';
-  return all.map((a) => `${a.name} ${a.version ?? ''}: ${a.says ?? ''} Licence ${a.licence ?? 'not said'}.${ctx.maybe && existsSync(join(ctx.maybe, a.to ?? `addons/${a.name}`)) ? '  [in this game]' : ''}`).join('\n');
-}
+/** The shelf is tools/shelf.gd: the same words, the same licences, the same sums as in a shell. */
+const shelf = (ctx, words, project = '') => command(ctx, join(ctx.studio, 'tools', 'studio.gd'), words, project);
 
-function shelfAdd(ctx, { addon }) {
-  const all = shelf(ctx.studio);
-  if (!all.length) throw new Refusal(shelfList(ctx));
-  const one = all.find((a) => a.name === addon);
-  if (!one) throw new Misread(`"${addon}" is not on the shelf.${meant(addon, all.map((a) => a.name))} There is: ${all.map((a) => a.name).join(', ')}.`);
-  const way = one.to ?? `addons/${one.name}`;
-  const to = ctx.toWrite(way);
-  if (existsSync(to)) throw new Refusal(`${way} is there already.`);
-  copyIn(inside(join(ctx.studio, 'shelf'), one.folder ?? one.name), to);
-  return `${way} is there: ${one.name} ${one.version ?? ''}, licence ${one.licence ?? 'not said'}. Name it in the credits of the game.\nNot tried yet in this game: studio op=check`;
+const shelfList = (ctx, { words = '' }) => shelf(ctx, ['shelf', ...words.split(/[\s,]+/).filter(Boolean)]);
+
+function shelfAdd(ctx, { item }) {
+  ctx.progress(`adding ${item}`);
+  return shelf(ctx, ['add', item, ctx.project], ctx.project);
 }
 
 const WHICH = { type: 'string', says: 'its name', required: true };
 
 export default {
   name: 'studio',
-  says: 'Makes a new small game that already plays, checks a whole game, adds tested kits. The first step of a new game and the last of every change.',
+  says: 'Makes a small new game that already plays, checks a whole game, adds tested kits: first and last step of the work.',
   ops: {
     kinds: { says: 'Kinds of game that `new` can start.', args: {}, example: {}, reads: true, run: kinds },
     new: {
@@ -115,7 +106,13 @@ export default {
     },
     kits: { says: 'Our tested building blocks, what they need, and which ones this game has.', args: {}, example: {}, reads: true, run: kits },
     kit_add: { says: 'Copies a kit into kit/, with the ones it needs.', args: { kit: WHICH }, example: { kit: 'look' }, run: kitAdd },
-    shelf: { says: 'Checked add-ons of other people, with licence.', args: {}, example: {}, reads: true, run: shelfList },
-    shelf_add: { says: 'Copies one from the shelf into addons/.', args: { addon: WHICH }, example: { addon: 'name' }, run: shelfAdd },
+    shelf: {
+      says: 'Tried things of other people: bodies, moves, shaders, pictures, add-ons. All their words must fit; one name shows how it is used.',
+      args: { words: { type: 'string', says: 'water, or: body, or a name' } }, example: { words: 'behaviour trees' }, reads: true, narrow: 'Say words.', run: shelfList,
+    },
+    shelf_add: {
+      says: 'Puts one into the game, with its licence, its thanks and its lines in project.godot. Some add-ons are fetched from their maker first.',
+      args: { item: { type: 'string', says: 'its name on the shelf', required: true } }, example: { item: 'knight' }, runs: true, net: true, run: shelfAdd,
+    },
   },
 };

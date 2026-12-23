@@ -137,7 +137,7 @@ const PATH = { type: 'string', says: 'the picture, sound or model', required: tr
 
 export default {
   name: 'asset',
-  says: 'Pictures, sounds and models: facts that can be measured, import settings, colours, and the cells of a sheet.',
+  says: 'Pictures, sounds, models: measured facts, import settings, colours, the cells of a sheet.',
   ops: {
     info: { says: 'Size, colours, border; or length, loudness, clipping, loop; or nodes, bones, animations, triangles.', args: { path: PATH }, example: { path: 'art/hero.png' }, reads: true, run: info },
     slice: {

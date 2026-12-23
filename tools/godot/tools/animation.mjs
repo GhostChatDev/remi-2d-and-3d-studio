@@ -56,13 +56,13 @@ const TRACKS = { type: 'array', items: 'object', says: 'what moves; help tool=an
 
 export default {
   name: 'animation',
-  says: 'Animations of an AnimationPlayer or of a library (.tres). A track: {"node":"Hero/Body","prop":"position","keys":[[0,[0,0]],[0.2,[0,-4],"out"]]}. Moves cut from a sheet: resource op=frames.',
+  says: 'Animations of an AnimationPlayer or of a library (.tres). A track: {"node":"Hero/Body","prop":"position","keys":[[0,[0,0]],[0.2,[0,-4],"out"]]}.',
   ops: {
     list: { says: 'All animations with length, loop and what they move.', args: { path: PATH, player: PLAYER, from: FROM }, example: { path: 'game/hero.tscn' }, reads: true, run: list },
     get: { says: 'One animation, in the words that make takes.', args: { path: PATH, name: NAME, player: PLAYER, from: FROM }, example: { path: 'game/hero.tscn', name: 'walk' }, reads: true, run: get },
     make: {
       says: 'A new animation; every track is checked against the scene.',
-      more: `Times are seconds, nodes are said from the root of the scene ("." is the root). A track is one of
+      more: `Moves cut from a sheet are made with resource op=frames. Times are seconds, nodes are said from the root of the scene ("." is the root). A track is one of
   {"node": "Hero/Body", "prop": "position", "keys": [[0, [0, 0]], [0.2, [0, -4], "out"]]}      ease to the next key: "in", "out", "in_out", "out_in" or a number
       "step": true jumps from key to key (texts, whole numbers and files do so by themselves), "smooth": true rounds the way
       prop may go deeper: "modulate:a", "material:shader_parameter/glow"

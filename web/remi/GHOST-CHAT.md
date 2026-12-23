@@ -12,7 +12,7 @@
 
 ## Being built now, in this repository
 1. Realistic 3D: people, streets, light, cars (`web/world/README.md`).
-2. Blender, a library of free CC0 surfaces and models, and 17 tested Godot add-ons, as tools in that same list.
+2. Blender, a library of free CC0 surfaces and models, and 16 tried Godot add-ons, as tools in that same list.
 3. Remi 3D as a page: build a small world, walk through it. It has to run on 4 and 6 GB.
 4. More 2D kinds: Guard the light, Run and shoot, One against hundreds, Sky shooter, Lamp puzzle.
 

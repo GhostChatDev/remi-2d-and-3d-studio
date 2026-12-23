@@ -59,6 +59,7 @@ This studio is a handbook (00 to 42) and tested code (`proof/`) for original 2D 
 - Gray boxes first. Art only after moving and hitting feel good.
 - Motion is judged from pictures, not from code. The kit `look` belongs in every game: film a move with `kit/look/film.gd` (41 §9), read `faults` in `facts.json`, LOOK at `film.png`, mend one thing, film again and compare. "No faults" does not mean beautiful.
 - Every blow names its `weight`; freeze, shake, spark and sound follow from it (36 §3). Measure speed and jump in body heights: `feel.in_bodies()` (36 §1). Picture size is a setting (36 §6): a bigger picture needs hero, foes and bosses `.scaled(k)`.
+- All tools in one list: `node tools/godot/cli.mjs list` (Godot, `blender`, `library` for free surfaces, skies and models, `studio shelf` for tried add-ons). Blender once: `node tools/setup.mjs blender`.
 - Copying kits by hand: `kit/<name>/kit.json` says under `needs` which others come along.
 - Every feel number has a name and a unit. Rules get tests that run without a screen; never weaken a test.
 - One step, one pull request, about 400 lines. Say what was not checked.

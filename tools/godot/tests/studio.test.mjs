@@ -75,17 +75,29 @@ test('kit_add never writes over a folder, and check is red for a changed kit', o
   assert.deepEqual([check.code, /RED +kit\/low was changed/.test(check.text)], [1, true]);
 });
 
-test('the shelf: empty is said, a thing on it is copied, never from outside', only, () => {
-  assert.match(ask(['shelf'], game).text, /The shelf is empty/);
+test('the shelf: empty is said, a thing on it is put in with licence and settings, never from outside', only, () => {
+  for (const file of ['shelf.gd', 'addon.gd', 'fetch.gd']) put(join(home, 'tools', file), read(STUDIO, 'tools', file));
+  put(join(home, 'shelf', 'shelf.json'), JSON.stringify({ items: [] }));
+  assert.match(ask(['shelf'], game).text, /nothing on the shelf/);
   assert.equal(ask(['shelf_add', 'talk'], game).code, 1);
-  put(join(home, 'shelf', 'shelf.json'), JSON.stringify({ addons: [{ name: 'talk', says: 'Speech.', version: '3.1', licence: 'MIT', folder: 'talk' }, { name: 'evil', folder: '../CONTENTS.md' }, { name: 'out', folder: 'talk', to: '../out' }] }));
-  put(join(home, 'shelf', 'talk', 'plugin.cfg'), 'x');
-  assert.match(ask(['shelf'], game).text, /^talk 3\.1: Speech\. Licence MIT\./);
-  assert.match(ask(['shelf_add', 'talk'], game).text, /^addons\/talk is there: .*MIT/);
-  assert.ok(existsSync(join(game, 'addons', 'talk', 'plugin.cfg')));
+  const thing = { name: 'talk', kind: 'addon', says: 'Speech.', when: 'Always.', not: 'x', ours: 'x', look: 'x', from: 'a/talk', tag: '3.1', commit: 'x', licence: 'MIT', credit: [['Talk by A, MIT', 'LICENSE']], folder: 'Talk', project: { autoload: { Talk: '*res://addons/Talk/talk.gd' } }, plugin: '', plugin_on: false, mind: ['Loud.'], use: ['Talk.say()'], count: 2, size_kb: 1 };
+  put(join(home, 'shelf', 'shelf.json'), JSON.stringify({ items: [thing, { ...thing, name: '../evil' }, { ...thing, name: 'out', folder: '../../out' }] }));
+  put(join(home, 'shelf', 'addons', 'talk', 'addons', 'Talk', 'talk.gd'), 'extends Node\n');
+  put(join(home, 'shelf', 'addons', 'talk', 'addons', 'Talk', 'LICENSE'), 'MIT License\n');
+  assert.match(ask(['shelf', 'speech'], game).text, /^talk +addon +1 kB +Speech\./);
+  const got = ask(['shelf_add', 'talk'], game);
+  assert.equal(got.code, 0, got.text);
+  assert.match(got.text, /added talk[\s\S]*Mind: Loud\.[\s\S]*Talk\.say\(\)/);
+  assert.match(read(game, 'project.godot'), /\[autoload\]\s+Talk="\*res:\/\/addons\/Talk\/talk\.gd"/);
+  assert.ok(existsSync(join(game, 'addons', 'Talk', 'talk.gd')) && /Talk by A, MIT[\s\S]*MIT License/.test(read(game, 'THIRD-PARTY.txt')));
   assert.equal(ask(['shelf_add', 'talk'], game).code, 1, 'not twice');
-  assert.equal(ask(['shelf_add', 'tlak'], game).code, 2);
-  for (const name of ['evil', 'out']) assert.match(ask(['shelf_add', name], game).text, /not inside/);
+  assert.match(ask(['shelf_add', 'talks'], game).text, /Did you mean talk/);
+  for (const name of ['../evil', 'out']) assert.match(ask(['shelf_add', name], game).text, /not inside/);
+});
+
+test('the real shelf is seen through this door, with what is fetched', only, () => {
+  assert.match(cli(['studio', 'shelf'], { cwd: STUDIO }).text, /^knight +body [\s\S]*^dialogue_manager +addon [\s\S]*^limboai +fetched /m);
+  assert.match(cli(['studio', 'shelf', 'yati'], { cwd: STUDIO }).text, /^yati \(fetched\)[\s\S]*Licence: MIT[\s\S]*Mind: /);
 });
 
 test('the real studio lists its kinds and kits', only, () => {

@@ -42,6 +42,29 @@ func run() -> void:
 	one = fetch.new(item.merged({"take": [["addons/none", "addons/none"]], "sum": "1".repeat(64)}, true), box + "/none")
 	check(not one.get_it() and "addons/none is not in" in one.why, "a folder that is gone is said")
 
+	_mends(item)
+
+
+## What we change in an add-on: only words that stand there just once, written down beside the licence, and all of it in the sum.
+func _mends(item: Dictionary) -> void:
+	var mended: Dictionary = item.merged({"name": "lamp2", "folder": "lamp", "mend": [["addons/lamp/lamp.gd", "extends Node\n", "extends Node2D\n"], ["addons/lamp/fonts/OFL.txt", "", "the font licence\n"]], "sum": "2".repeat(64)}, true)
+	var one: RefCounted = fetch.new(mended, box + "/mend")
+	check(not one.get_it() and "not the files" in one.why, "a mended one needs its own sum")
+	mended.sum = one.why.get_slice("their sum is ", 1).left(64)
+	one = fetch.new(mended, box + "/mend")
+	check(one.get_it() and FileAccess.get_file_as_string(one.folder + "/addons/lamp/lamp.gd") == "extends Node2D\n", "our change is in it")
+	check(FileAccess.get_file_as_string(one.folder + "/addons/lamp/fonts/OFL.txt") == "the font licence\n", "a text that the maker forgot is laid beside")
+	var said := FileAccess.get_file_as_string(one.folder + "/addons/lamp/CHANGED.md")
+	check("lamp.gd" in said and "extends Node2D" in said and "OFL.txt" in said and item.url in said, "and both are written down")
+	for wrong: Array in [["addons/lamp/lamp.gd", "extends Button", "x"], ["addons/lamp/lamp.gd", "e", "x"], ["addons/lamp/lamp.gd", "", "x"]]:
+		one = fetch.new(mended.merged({"mend": [wrong]}, true), box + "/wrong")
+		check(not one.get_it() and "not as it was looked at" in one.why, "words that are not there just once are not changed: '%s'" % wrong[1])
+	_store("keep/me.txt", "mine\n")
+	for more: Dictionary in [{"drop": ["../../keep"]}, {"mend": [["../../keep/me.txt", "mine", "x"]]}, {"take": [["LICENSE", "../../../keep/me.txt"]]}, {"name": "../../keep"}, {"drop": [box + "/keep"]}]:
+		one = fetch.new(item.merged(more, true), box + "/out")
+		check(not one.get_it() and "not inside" in one.why, "nothing outside is touched: %s" % more.keys()[0])
+	check(FileAccess.get_file_as_string(box + "/keep/me.txt") == "mine\n", "what lies beside is still there")
+
 
 func _store(path: String, text: String) -> void:
 	DirAccess.make_dir_recursive_absolute(box.path_join(path).get_base_dir())

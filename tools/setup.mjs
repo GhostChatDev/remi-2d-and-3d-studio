@@ -3,16 +3,18 @@
 //   node tools/setup.mjs                all of it
 //   node tools/setup.mjs godot web      only these: godot, web (to make games for the browser), pictures (Pillow and numpy for tools/pictures)
 //   node tools/setup.mjs editor         Godot's own editor for the browser, 54 MB (web/editor); only when it is named
+//   node tools/setup.mjs blender        Blender without its window, 430 MB (1 GB on the disk), for the tool `blender`; only when it is named. One that is here already is taken
 //   node tools/setup.mjs look           says what is there and changes nothing
 //   node tools/setup.mjs path           the Godot that was found, for scripts: GODOT="$(node tools/setup.mjs path)"
-// Every file comes from Godot's own releases and is kept only when its SHA-512 is the one that stands here.
+// Every file comes from Godot's own releases and is kept only when its SHA-512 is the one that stands here. Blender comes from PyPI, with the sums in tools/blender/requirements.txt.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
+import { NEEDS, anyPython, find as findBlender, ours as blenderHome, python as blenderPython } from './godot/lib/blender.mjs';
 
 export const VERSION = '4.7.2';
 const FROM = `https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_`;
@@ -72,6 +74,17 @@ function found() {
 }
 const python = () => ['python3', 'python'].find((p) => spawnSync(p, ['-c', 'import sys; sys.exit(sys.version_info < (3, 9))']).status === 0);
 
+export const BLENDER_SUMS = fileURLToPath(new URL('./blender/requirements.txt', import.meta.url));
+/** Why Blender as a module can not be here, in plain words; '' when it can. PyPI has it for these systems and this one Python. */
+export function noBlender(system, py, other = '', free = Infinity) {
+  const own = 'Or install Blender itself (4.2 or newer) from blender.org: our tools take that too';
+  if (!['linux-x64', 'darwin-arm64', 'win32-x64', 'win32-arm64'].includes(system)) return `there is no Blender module for ${system}, only for Linux x64, Macs with an M chip and Windows. ${own}`;
+  if (!py) return `it needs Python ${NEEDS}, just that one${other ? `; here is ${other}` : ''}. Get it from python.org (or: uv python install ${NEEDS}) and run this again. ${own}`;
+  if (free < 2.5e9) return `it needs 2.5 GB of free space while it is unpacked, 1 GB after; here are ${(free / 1e9).toFixed(1)} GB`;
+  return '';
+}
+const blenderHere = () => { try { return findBlender({ again: true }); } catch { return null; } };
+
 const PARTS = {
   godot: {
     name: `Godot ${VERSION}`, there: () => !!found(),
@@ -107,6 +120,27 @@ const PARTS = {
     get() { const zip = checked(curl(WANTED.editor.url), WANTED.editor.sha512, 'The web editor'); fs.mkdirSync(OURS, { recursive: true }); fs.writeFileSync(EDITOR, zip); },
     after: () => `\n         ${EDITOR}`,
   },
+  blender: {
+    name: 'Blender without its window (models, lighter ones, shade, 2D sheets of 3D models)', named: true, there: () => !!blenderHere(),
+    get() {
+      const home = blenderHome(), base = path.dirname(home), py = blenderPython();
+      fs.mkdirSync(base, { recursive: true });
+      const no = noBlender(`${process.platform}-${process.arch}`, py, anyPython(), fs.statfsSync ? Number(fs.statfsSync(base).bavail) * Number(fs.statfsSync(base).bsize) : Infinity);
+      if (no) throw new Error(no);
+      console.log('         430 MB from PyPI, some minutes; into remi-tools, not into your Python');
+      const beside = fs.mkdtempSync(path.join(base, 'blender-new-'));        // whole or not at all
+      try {
+        const words = ['install', '--require-hashes', '--only-binary', ':all:', '--no-cache-dir', '-r', BLENDER_SUMS, '--target', beside];
+        const pip = spawnSync(py, ['-m', 'pip', '--version'], { cwd: beside }).status === 0;              // in that empty folder: -m also takes modules from where it starts
+        if (!pip && spawnSync('uv', ['--version']).status !== 0) throw new Error(`Python ${NEEDS} is here, but without pip (Debian, Ubuntu: apt install python3-pip)`);
+        const run = pip ? spawnSync(py, ['-m', 'pip', ...words, '--quiet', '--disable-pip-version-check', '--no-warn-script-location'], { encoding: 'utf8', cwd: beside }) : spawnSync('uv', ['pip', ...words.filter((w) => w !== '--no-cache-dir'), '--python', py, '--no-cache', '--quiet'], { encoding: 'utf8', cwd: beside });
+        if (run.status !== 0) throw new Error(`pip could not do it: ${(run.stderr || '').trim().split('\n').filter((l) => !/^(WARNING|\[notice\])/.test(l)).slice(-2).join(' ')}`);
+        fs.rmSync(home, { recursive: true, force: true });
+        fs.renameSync(beside, home);
+      } finally { fs.rmSync(beside, { recursive: true, force: true }); }
+    },
+    after() { const b = blenderHere(); return `\n         ${b.version} (${b.where}): ${b.where === 'tools/setup.mjs' ? blenderHome() : b.file}\n         see what it can do: node tools/godot/cli.mjs help blender`; },
+  },
   pictures: {
     name: 'Pillow and numpy (heroes and places out of pictures)', there: () => !!python() && spawnSync(python(), ['-c', 'import PIL, numpy']).status === 0,
     get() {
@@ -120,7 +154,7 @@ const PARTS = {
 function main(words) {
   if (words[0] === 'path') { console.log(found()); return found() ? 0 : 1; }
   const look = words[0] === 'look', wanted = look || !words.length ? Object.keys(PARTS).filter((p) => look || !PARTS[p].named) : words;
-  if (wanted.some((w) => !PARTS[w])) { console.log('node tools/setup.mjs [look | path | godot | web | pictures | editor ...]'); return 2; }
+  if (wanted.some((w) => !PARTS[w])) { console.log('node tools/setup.mjs [look | path | godot | web | pictures | editor | blender ...]'); return 2; }
   let missing = 0;
   for (const part of wanted.map((w) => PARTS[w])) {
     let state = 'there  ', more = '';

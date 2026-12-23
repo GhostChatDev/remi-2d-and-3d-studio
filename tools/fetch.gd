@@ -15,6 +15,9 @@ func _init(an_item: Dictionary, cache: String = "") -> void:
 
 ## True when the whole and right add-on lies in `folder`.
 func get_it() -> bool:
+	for way: String in [item.name] + item.take.map(func(pair: Array) -> String: return pair[1]) + item.drop + item.get("mend", []).map(func(change: Array) -> String: return change[0]):
+		if ".." in way or way.is_absolute_path():
+			return _no("%s is not inside the add-on" % way)
 	if sum(folder) == item.sum:
 		return true
 	var work := DirAccess.create_temp("remi_addon")
@@ -34,6 +37,9 @@ func get_it() -> bool:
 			return _no("%s is not in the archive" % pair[0])
 	for one: String in item.drop:
 		_remove(made.path_join(one))
+	for change: Array in item.get("mend", []):
+		if not _mend(made, change):
+			return _no("%s is not as it was looked at, so it was not mended" % change[0])
 	if sum(made) != item.sum:
 		return _no("these are not the files that were looked at (their sum is %s). Nothing was kept; tell us if it stays so" % sum(made))
 	_remove(folder)
@@ -94,6 +100,26 @@ func _take(from: String, to: String) -> bool:
 		if DirAccess.copy_absolute(from.path_join(file), to.path_join(file)) != OK:
 			return false
 	return not all.is_empty()
+
+
+## One change of ours: [file, the words there, ours]. The words must stand there just once; with "" for them the file is a new one.
+## The licences allow it and ask that it is said, so it is written down in CHANGED.md beside the licence.
+func _mend(made: String, change: Array) -> bool:
+	var path := made.path_join(change[0])
+	var text := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+	if text.count(change[1]) != 1 if change[1] != "" else text != "":
+		return false
+	_write(path, text.replace(change[1], change[2]) if change[1] != "" else change[2])
+	var home: String = "addons/%s/" % item.folder
+	var list := made.path_join(home + "CHANGED.md")
+	var said := FileAccess.get_file_as_string(list) if FileAccess.file_exists(list) else "# Changed by us\n\nThis came from %s. These are our changes, everything else is as it came or was left out:\n\n" % item.url
+	_write(list, said + ("- `%s`: `%s` instead of `%s`\n" % [change[0], change[2], change[1]] if change[1] != "" else "- `%s` is new, its text comes from the same maker\n" % change[0]))
+	return true
+
+
+static func _write(path: String, text: String) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	FileAccess.open(path, FileAccess.WRITE).store_string(text)
 
 
 static func _remove(path: String) -> void:

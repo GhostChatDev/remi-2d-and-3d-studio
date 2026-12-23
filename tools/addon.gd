@@ -1,5 +1,5 @@
 extends RefCounted
-## Puts an add-on of the shelf (kind "addon") into a game, for tools/shelf.gd: its folder, its lines in project.godot, a start file of ours and a test of both.
+## Puts an add-on of the shelf (kinds "addon" and "fetched") into a game, for tools/shelf.gd: its folder, its lines in project.godot, a start file of ours and a test of both.
 ## In shelf/addons/<item>/ everything lies as it does in a game: addons/ holds the code of others, game/ and tests/ hold ours. SHA256SUMS stays on the shelf.
 
 const PLUGINS: Array[String] = ["editor_plugins", "enabled"]        # section and key of the list of plugins that are switched on
@@ -18,8 +18,9 @@ func _init(a_from: String, a_game: String, an_item: Dictionary) -> void:
 
 ## Why it can not go into this game, or nothing. Asked before anything is touched.
 func why_not() -> String:
-	if DirAccess.dir_exists_absolute(game.path_join("addons").path_join(item.folder)):
-		return "%s is there already: addons/%s. To get it fresh, delete that folder first" % [item.name, item.folder]
+	for folder in DirAccess.get_directories_at(from.path_join("addons")):          # some bring two or three
+		if DirAccess.dir_exists_absolute(game.path_join("addons").path_join(folder)):
+			return "%s is there already: addons/%s. To get it fresh, delete that folder first" % [item.name, folder]
 	var text := FileAccess.get_file_as_string(game.path_join("project.godot"))
 	for one: String in item.project.get("autoload", {}):
 		if not value(text, "autoload", one) in ["", written(item.project.autoload[one])]:
@@ -48,9 +49,24 @@ func put() -> void:
 	if not tests:
 		told.append("NOTE   this game has no kit/test, so the test of the add-on did not come along")
 	_project()
+	_compiled()
 	var studio := game.path_join("tools/studio.gd")
 	if FileAccess.file_exists(studio) and not '"addons/"' in FileAccess.get_file_as_string(studio):
 		told.append("NOTE   tools/studio.gd of this game is older and would judge the code in addons/. Copy the one of the studio over it")
+
+
+## A compiled add-on that Godot only finds during its import can end that import with a crash (LimboAI, Godot 4.7.2). In this list it is known before.
+func _compiled() -> void:
+	var ours := files(from).filter(func(file: String) -> bool: return file.get_extension() == "gdextension")
+	if ours.is_empty():
+		return
+	var path := game.path_join(".godot/extension_list.cfg")
+	var list := FileAccess.get_file_as_string(path).split("\n", false) if FileAccess.file_exists(path) else PackedStringArray()
+	for file: String in ours:
+		if not "res://" + file in list:
+			list.append("res://" + file)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	FileAccess.open(path, FileAccess.WRITE).store_string("\n".join(list) + "\n")
 
 
 ## The lines of the add-on in project.godot. What stands there keeps its place; a key that is there already keeps its value.

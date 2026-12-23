@@ -5,23 +5,13 @@
 //   hits(book, 'Sprite2D', 'position')                   { from: 'Node2D', all: [members] } through all it inherits, or null
 //   plain('[member x] is [code]3[/code]')                'x is 3'
 // The first question costs two starts of Godot (some seconds), the others read our copy in the cache folder of the user.
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { locked, mark, store } from './files.mjs';
+import { lasting, locked, mark, store } from './files.mjs';
 import { blank, godot, job, program } from './godot.mjs';
 
 const FORM = 1;                              // of our copy; a higher number makes it anew
 export const KINDS = { property: 'Properties', method: 'Methods', signal: 'Signals', constant: 'Constants', annotation: 'Annotations', constructor: 'Constructors', operator: 'Operators', theme: 'Theme' };
-
-/** A folder that stays after a restart. */
-function lasting(name) {
-  const base = process.env.STUDIO_CACHE || join(process.platform === 'win32' ? process.env.LOCALAPPDATA || homedir()
-    : process.platform === 'darwin' ? join(homedir(), 'Library', 'Caches') : process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'godot-studio');
-  const folder = join(base, name);
-  mkdirSync(folder, { recursive: true });
-  return folder;
-}
 
 /** Takes away the indentation that the lines have in common. */
 function dedent(text) {

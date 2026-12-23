@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { HERE, app, cli, read, withTools } from './helper.mjs';
 import { exampleOf } from '../lib/call.mjs';
-import { entry, faults, load, opsOf } from '../lib/registry.mjs';
+import { HINTS, entry, faults, load, opsOf } from '../lib/registry.mjs';
 import { FROM } from '../lib/words.mjs';
 
 const MOST = 14_000;                        // characters of the whole answer to tools/list: every talk of an app begins with it
@@ -68,7 +68,7 @@ test('the list says of an op what it needs; how to go on in a long answer is sai
 
 test('the schemas are plain enough for every app', () => {
   for (const tool of tools.values()) {
-    const { inputSchema, annotations } = entry(tool);
+    const { inputSchema, annotations: said } = entry(tool), annotations = { ...HINTS, ...said };       // an app takes what is not said as the protocol says
     assert.equal(inputSchema.type, 'object');
     for (const [key, rule] of Object.entries(inputSchema.properties)) {
       assert.ok(rule.type || rule.description, `${tool.name}.${key}`);
@@ -79,6 +79,15 @@ test('the schemas are plain enough for every app', () => {
     if (opsOf(tool).some(([, op]) => op.runs)) assert.deepEqual([annotations.readOnlyHint, annotations.openWorldHint], [false, true], 'code of the project may do anything');
     if (opsOf(tool).some(([, op]) => !op.reads)) assert.equal(annotations.readOnlyHint, false);
   }
+});
+
+test('a hint is only left out where the protocol takes it for just that', () => {
+  assert.deepEqual(HINTS, { readOnlyHint: false, destructiveHint: true, openWorldHint: true }, 'the defaults of ToolAnnotations in the protocol');
+  const op = { says: 'x', run: () => '' }, hints = (more) => entry({ name: 't', says: 'T.', ops: { a: { ...op, ...more } } }).annotations;
+  assert.deepEqual(hints({ reads: true }), { readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+  assert.deepEqual(hints({}), { destructiveHint: false, openWorldHint: false });
+  assert.deepEqual(hints({ net: true }), { destructiveHint: false });
+  assert.equal(hints({ runs: true }), undefined);
 });
 
 test('a new tool is one new file: both doors have it, and the order stays the same', async () => {
@@ -93,8 +102,8 @@ test('a new tool is one new file: both doors have it, and the order stays the sa
 });
 
 test('the files stay small, say at the top what they are for, and use nothing but node', () => {
-  for (const folder of ['.', 'lib', 'tools', 'gd', 'editor-link', 'tests']) {
-    for (const file of readdirSync(join(HERE, folder)).filter((f) => /\.(mjs|gd)$/.test(f))) {
+  for (const folder of ['.', 'lib', 'tools', 'gd', 'editor-link', 'tests', 'blender']) {
+    for (const file of readdirSync(join(HERE, folder)).filter((f) => /\.(mjs|gd|py)$/.test(f))) {
       const text = read(HERE, folder, file);
       assert.ok(text.split('\n').length <= 400, `${file} is too long`);
       assert.match(text.split('\n').slice(0, 3).join('\n'), /^(\/\/|##?) .{30}/m, `${file} does not say what it is for`);

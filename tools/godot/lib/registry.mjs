@@ -9,6 +9,7 @@
 //       example: { name: 'application/config/name' },
 //       reads: true,       changes nothing            runs: true,     runs code of the project
 //       breaks: true,      can remove or replace      keeps: true,    something stays alive for the next call (ctx.kept)
+//       net: true,         takes something from the internet
 //       run: async (ctx, args) => 'text',              or { text, red, pictures: [paths] }; ctx: context.mjs
 //     } },
 //   }
@@ -19,7 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TYPES, schemaOf, understand } from './args.mjs';
 
 export const TOOLS = fileURLToPath(new URL('../tools/', import.meta.url));
-const ORDER = ['help', 'handbook', 'studio', 'project', 'script', 'docs', 'scene', 'resource', 'animation', 'tiles', 'asset', 'game', 'look', 'test', 'editor'];
+const ORDER = ['help', 'handbook', 'studio', 'project', 'script', 'docs', 'scene', 'resource', 'animation', 'tiles', 'asset', 'library', 'blender', 'game', 'look', 'test', 'editor'];
 const place = (name) => (ORDER.indexOf(name) + 1 || ORDER.length + 1);
 
 /** All tools as a Map, in a fixed order, so that a client can keep the list. */
@@ -39,6 +40,9 @@ export const opsOf = (tool) => Object.entries(tool.ops ?? {});
 /** The same as short as it can be. `from` is left out: a long answer says itself how to go on. */
 const brief = (name, op) => signature(name, { args: Object.fromEntries(Object.entries(op.args ?? {}).filter(([k]) => k !== 'from')) }).replace('()', '');
 
+/** What the protocol takes for true when a hint is not said. So only the others are: the list has to stay small. */
+export const HINTS = { readOnlyHint: false, destructiveHint: true, openWorldHint: true };
+
 /** One entry of tools/list. The keys have no words of their own here: `help` has them, and this list is read in every talk. */
 export function entry(tool) {
   const properties = {};
@@ -48,17 +52,18 @@ export function entry(tool) {
   }
   if (!tool.anywhere) properties.project = { type: 'string' };
   const ops = Object.values(tool.ops ?? { only: { reads: true } });
-  const annotations = {                                              // for the client that asks its user before a call
+  const said = {                                                     // for the client that asks its user before a call
     readOnlyHint: ops.every((op) => op.reads === true && !op.runs),
     destructiveHint: ops.some((op) => op.breaks || op.runs),
-    openWorldHint: ops.some((op) => op.runs),                         // code of the project may do what it likes
+    openWorldHint: ops.some((op) => op.runs || op.net),               // code of the project may do what it likes
   };
+  const annotations = Object.fromEntries(Object.entries(said).filter(([hint, yes]) => yes !== HINTS[hint]));
   const list = opsOf(tool).map(([name, op]) => brief(name, op)).join(', ');
   return {
     name: tool.name,
     description: tool.says + (list ? ` Ops: ${list}` : ''),
     inputSchema: { type: 'object', properties, ...(tool.ops ? { required: ['op'] } : {}) },
-    annotations,
+    ...(Object.keys(annotations).length ? { annotations } : {}),
   };
 }
 

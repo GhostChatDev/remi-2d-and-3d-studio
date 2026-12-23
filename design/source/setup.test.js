@@ -52,6 +52,7 @@ test('it says what is there and changes nothing with `look`', () => {
   const run = spawnSync(process.execPath, [TOOL, 'look'], { encoding: 'utf8', env: { PATH: path.dirname(process.execPath), HOME: home } });
   assert.match(run.stdout, /missing +Godot 4\.7\.2/);
   assert.match(run.stdout, /missing +web template/);
+  assert.match(run.stdout, /missing +Blender without its window/);
   assert.equal(run.status, 1);
   assert.deepEqual(fs.readdirSync(home), []);
   fs.rmSync(home, { recursive: true });
@@ -60,5 +61,30 @@ test('it says what is there and changes nothing with `look`', () => {
 test('a word it does not know changes nothing and shows the words', () => {
   const run = spawnSync(process.execPath, [TOOL, 'gdoot'], { encoding: 'utf8' });
   assert.equal(run.status, 2);
-  assert.match(run.stdout, /look .*godot .*web .*pictures/s);
+  assert.match(run.stdout, /look .*godot .*web .*pictures .*blender/s);
+});
+
+test('Blender: every file has its sum, and what does not fit is said in plain words', async () => {
+  const { BLENDER_SUMS, noBlender } = await load(), { VERSION, NEEDS } = await import('../../tools/godot/lib/blender.mjs');
+  const text = fs.readFileSync(BLENDER_SUMS, 'utf8'), parts = text.split(/^(?=[\w-]+==)/m).filter((p) => /^[\w-]+==/.test(p));
+  assert.match(parts[0], new RegExp(`^bpy==${VERSION.replace(/\./g, '\\.')} `));
+  for (const p of parts) assert.match(p, /^[\w-]+==[\d.]+ (?:\\\n {4}--hash=sha256:[0-9a-f]{64} ?)+\n/, p.split('\n')[0]);
+  assert.equal(noBlender('linux-x64', '/usr/bin/python3.13'), '');
+  assert.match(noBlender('linux-arm64', '/usr/bin/python3.13'), /no Blender module for linux-arm64.*blender\.org/);
+  assert.match(noBlender('darwin-x64', 'x'), /no Blender module for darwin-x64/);
+  assert.match(noBlender('win32-x64', '', '3.12'), new RegExp(`needs Python ${NEEDS}, just that one; here is 3\\.12.*python\\.org.*blender\\.org`));
+  assert.match(noBlender('linux-x64', 'x', '', 1e9), /2\.5 GB of free space.*here are 1\.0 GB/);
+});
+
+test('Blender only comes when it is named; when it can not be fetched nothing is left behind', { skip: process.platform === 'win32' && 'needs a home folder of its own' }, () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-')), nowhere = 'http://127.0.0.1:9';          // so that this test never fetches 430 MB, also where the right Python is
+  const env = { PATH: path.dirname(process.execPath), HOME: home, XDG_DATA_HOME: path.join(home, 'data'), HTTPS_PROXY: nowhere, https_proxy: nowhere, PIP_INDEX_URL: nowhere, UV_INDEX_URL: nowhere, PIP_RETRIES: '0', UV_HTTP_RETRIES: '0' };
+  assert.match(fs.readFileSync(TOOL, 'utf8'), /blender: \{\n[^\n]*named: true/);
+  const run = spawnSync(process.execPath, [TOOL, 'blender'], { encoding: 'utf8', env, timeout: 60000 });
+  if (!/^there +Blender/m.test(run.stdout)) {                          // on a Mac one may stand in Applications
+    assert.equal(run.status, 1);
+    assert.match(run.stdout + run.stderr, /needs Python 3\.13|no Blender module|free space|pip/);
+    assert.deepEqual(fs.readdirSync(path.join(home, 'data', 'remi-tools')), []);
+  }
+  fs.rmSync(home, { recursive: true });
 });

@@ -78,33 +78,38 @@ All of it: 5.3 MB.
 | `metroidvania_system` | Rooms on a map: changes the room at each door, draws the map of what was seen, keeps taken things taken, saves and loads. | A metroidvania or an adventure of about 10 or more rooms where the player needs a map and taken things must stay taken. | A few rooms side by side (ActCamera with rooms); a roguelite with new rooms in each run (38 §5-7); the proof that a castle can be finished (CasReach, 38 §3-4); a person who wants to draw the map in the editor. | Our kits have no map and no memory of taken things; the example `castle` has both as code of its own. Ours proves that a castle can be finished and makes new runs from a seed. Both together work: our hero and foes in its rooms. | MIT | 63, 228 |
 | `dialogue_manager` | Talks written as plain text: answers, conditions, jumps, variables of the game, chance, translation; a tab in the editor for writers. | A game that lives from talk: many branches, a writer who does not program, several languages, or more than about 5,000 words. | A few lines, a sign or a shopkeeper (a small list of our own, 23 §1-4); scenes with walking and fighting (MonStory of the kit `rpg`); talk files from players or strangers, never: a talk file can run code. | A form that a writer can read and write, translation, chance, letters that appear one by one. Ours needs no plugin and no import, and its mistakes are louder. | MIT | 161, 647 |
 
-**Only named, not here.** For special wishes; each has its commit in `shelf.json`. Read the licence first and ask the person before you download anything.
+**More add-ons, fetched when they are wanted.** They do not lie here, so that the studio stays small. `add` works as with the others: it fetches one from its maker, keeps it only when it is the very same that we tried in Godot 4.7.2, leaves out what nobody may give on, and writes our own changes into its `CHANGED.md`. The second time it needs no net. A start file and a test of ours do not come along; `shelf <name>` shows lines that work, and the traps.
 
-| Name | From, version | What | When | Licence |
+| Add-on | What | Take it for | In the browser | Licence | Files, kB |
+|---|---|---|---|---|---|
+| `limboai` | Behaviour trees and state machines, quick because they are compiled, with an editor for the trees. | Foes and helpers with very many habits. Chapter 34 or `state_charts` is enough for most games. | **no** | MIT | 150, 62933 |
+| `terrain3d` | Large 3D landscapes with collision, painted with brushes in the editor or made out of a picture of heights; compiled. | An open world of hundreds of metres and more. For a yard or a street a mesh is lighter. | **no** | MIT | 172, 50459 |
+| `beehave` | Behaviour trees made of nodes, plain GDScript, with a view of the running tree in the editor. | Foes that weigh several things, put together as nodes in a scene. For states that follow each other `state_charts` is simpler. | yes | MIT | 144, 215 |
+| `scatter` | Spreads rocks, grass or whole scenes inside of a shape, by rules that can be changed later. | Woods, meadows, rubble and litter in 3D. By code and very light: ShfGrass and ShfLeaves of this shelf. | yes | MIT | 347, 1045 |
+| `func_godot` | 3D rooms with walls and collision out of a .map file, as the free program TrenchBroom writes them, or your own code. | Old school shooters, and levels that are built from blocks by hand or by a script. | yes | MIT | 104, 317 |
+| `netfox` | Online play with a server that has the last word: guess ahead, go back and play again, hide the lag. | Shooters and co-op with a server. Two players with rollback: our kit `net`. | yes | MIT | 179, 384 |
+| `gloot` | Bags with things: stacks, weight, a grid with sizes, slots, saving, and ready controls to drag them. | Survival and loot games, shops, chests. | yes | MIT | 114, 292 |
+| `input_helper` | Knows whether keys or which pad is in the hand, what its buttons are called, and saves changed keys as text. | Games that show the right button for every pad, and a page to change the keys. | yes | MIT | 5, 26 |
+| `game_template` | Parts for the frame of a game: main menu, pages for sound, picture and keys, loading screen, music that goes on between scenes. | A game that needs menus and settings at once and has none. The starts of the studio have their own. | yes | MIT, its key icons CC0-1.0 | 128, 208 |
+| `smartshape2d` | Ground, walls and platforms with curves, a picture along the edge and collision that follows. | Painted 2D worlds without tiles. | yes | MIT, its editor fonts OFL-1.1 | 157, 3547 |
+| `better_terrain` | Tiles that choose the right edge and corner by themselves, with plainer rules than Godot's own. | Games that still use the old TileMap node. For TileMapLayer, the one of today, take `tilemap_dual`. | yes | Unlicense | 34, 158 |
+| `gut` | A framework for tests, with stand-ins for classes and a watch on signals. | People who know GUT already. Our kit `test` needs nothing else. | **no** | MIT, its fonts OFL-1.1 | 257, 2445 |
+| `gdunit4` | A framework for tests that also drives scenes and writes reports as HTML and XML. | A team with a build server that reads such reports. Take one framework, not two. | **no** | MIT | 272, 1139 |
+| `aseprite_wizard` | Brings .aseprite files into the game as SpriteFrames, again after each change of the drawing. | A person who draws in Aseprite, a paid program that must be installed. | yes | MIT | 152, 315 |
+| `ldtk_importer` | Levels drawn in the free program LDtk come in as TileMapLayers, with their things and places. | A person who draws levels there. | yes | MIT | 39, 73 |
+| `yati` | Levels drawn in the free program Tiled come in as TileMapLayers, with walls and marks. | A person who draws levels there, or a script that writes .tmx. Easier than LDtk: the walls come along. | yes | MIT | 14, 161 |
+
+**Only named: tried, and they do not fit.** Each has its commit in `shelf.json`. Read the licence first and ask the person before you download anything.
+
+| Name | From, version | What | Why not | Licence |
 |---|---|---|---|---|
-| `limboai` | limbonaut/limboai v1.9.0 | Behaviour trees and state machines with an editor; compiled. | Foes with very many habits, made by somebody who works in the editor. Chapter 34 is enough for most games. | MIT (GitHub's record, not read by us) |
-| `beehave` | bitbrain/beehave 2.9.4-dev | Behaviour trees made of nodes. | Tested and not taken: two of its icons are Font Awesome Pro (a paid licence), it needs four changed files, and `state_charts` does its job. | MIT for the code (read in a copy), two icons Font Awesome Pro, commercial |
-| `terrain3d` | TokisanGames/Terrain3D v1.1.0-stable | Large 3D landscapes, painted in the editor; compiled. | An open world of kilometres. | MIT (GitHub's record, not read by us) |
-| `netfox` | foxssake/netfox v1.49.12 | Online play with a server that has the last word. | Shooters and co-op with a server. Two players with rollback: our kit `net`. | MIT (GitHub's record, not read by us) |
-| `gut` | bitwes/Gut v9.7.1 | A framework for tests. | A team that already uses it. Our kit `test` needs nothing else. | MIT (read in a copy) |
-| `gdunit4` | godot-gdunit-labs/gdUnit4 v6.2.3 | A framework for tests that also drives scenes. | As above, with reports for a build server. | MIT (read in a copy) |
-| `gdscript_toolkit` | Scony/godot-gdscript-toolkit 4.8.0 | gdformat and gdlint, needs Python. | Many hands on one code. | MIT (GitHub's record, not read by us) |
-| `aseprite_wizard` | viniciusgerevini/godot-aseprite-wizard v9.8.0-4 | Brings Aseprite files into Godot; needs that program. | A person who draws in Aseprite. | MIT (GitHub's record, not read by us) |
-| `smartshape2d` | SirRamEsq/SmartShape2D v3.3.1 | Curved painted ground, drawn in the editor. | Painted 2D worlds without tiles. | MIT (GitHub's record, not read by us) |
-| `gloot` | peter-kish/gloot v3.0.2 | Inventories with weight, stacks and a grid. | Survival and loot games. | MIT (GitHub's record, not read by us) |
-| `input_helper` | nathanhoad/godot_input_helper v4.7.0 | Knows which device is in the hand and what its buttons are called. | Games that show button pictures for every pad. | MIT (GitHub's record, not read by us) |
-| `game_template` | Maaack/Godot-Game-Template v1.8.1-plugin | Menus, options, credits and a loader of scenes. | A game that needs the frame around it at once. | MIT (GitHub's record, not read by us) |
-| `scatter` | HungryProton/scatter v0.1.0 | Spreads many props over a 3D ground, in the editor. | Woods and rocks set by a person. By code: ShfGrass and ShfLeaves of this shelf. | MIT (GitHub's record, not read by us) |
-| `func_godot` | func-godot/func_godot_plugin 2025.12 | 3D levels from maps of TrenchBroom. | Old school shooters. | MIT (GitHub's record, not read by us) |
-| `ldtk_importer` | heygleeson/godot-ldtk-importer 2.0.1 | Levels drawn in LDtk. | A person who draws levels there. | MIT (GitHub's record, not read by us) |
-| `yati` | Kiamo2/YATI v2.2.10 | Levels drawn in Tiled. | A person who draws levels there. | MIT (GitHub's record, not read by us) |
-| `better_terrain` | Portponky/better-terrain v4.1 | Terrain tiles that join by themselves. | 2D levels painted in the editor. | Unlicense (GitHub's record, not read by us) |
-| `official_demos` | godotengine/godot-demo-projects 4.7-6ad6167 | The demos of the makers of Godot, one small folder for each subject. | How a part of the engine is meant to be used. | MIT (GitHub's record, not read by us) |
-| `godot_ci` | abarichello/godot-ci v3.2.1 | A container that exports games on a build server. | Builds for every change. | MIT (GitHub's record, not read by us) |
-| `godotsteam` | GodotSteam/GodotSteam v4.24 | The functions of Steam: achievements, friends, lobbies; compiled. | A game that goes to Steam. | unclear in GitHub's record |
+| `gdscript_toolkit` | Scony/godot-gdscript-toolkit 4.8.0 | gdformat and gdlint for GDScript, needs Python. | Does not fit: its formatter writes code that Godot 4.7.2 can not read (tried on our kits); `script op=check` of our tools finds more. | MIT (GitHub's record, not read by us) |
+| `official_demos` | godotengine/godot-demo-projects 4.7-6ad6167 | The demos of the makers of Godot, one small folder for each subject. | Does not fit into a game: each is a game of its own in a pack of 240 MB, and some have pictures or music that ask for thanks (CC-BY). To learn from one, take its folder and LICENSE.md and open it by itself. | MIT (GitHub's record, not read by us) |
+| `godot_ci` | abarichello/godot-ci v3.2.1 | A container that exports games on a build server. | Does not fit: it is no add-on, and it fetches Godot without checking a sum. `tools/setup.mjs` of the studio does that and checks. | MIT (GitHub's record, not read by us) |
+| `godotsteam` | GodotSteam/GodotSteam v4.24 | The functions of Steam: achievements, friends, lobbies; compiled. | Does not fit yet: it moved to codeberg.org, which we could not open, and a package that works needs a library of Valve under their own terms. | unclear in GitHub's record |
 <!-- up to here -->
 
-**The rule.** Nothing gets on the shelf without a licence file in its folder, a pinned commit of its source in `shelf.json`, and a look at it in the game's own renderer. Only CC0 and MIT (a font that only an editor window uses may be OFL): nothing with NC, nothing "free for personal use", nothing without a licence.
+**The rule.** Nothing gets on the shelf without a licence file in its folder, a pinned commit of its source in `shelf.json`, and a look at it in the game's own renderer. Only CC0 and MIT (a font that only an editor window uses may be OFL): nothing with NC, nothing "free for personal use", nothing without a licence. One of the fetched add-ons, `better_terrain`, is under the Unlicense: its maker gave it to everybody, which asks for less than MIT.
 
 **This folder is a small Godot project** laid out like a game: an item lies in `art/shelf/<item>/` here and in every game, so its paths are the same in both. `tools/pack.gd` makes the models again from their sources, `tools/tables.gd` makes the tables (a test fails when they are old), `tools/photo.gd` and `tools/addon_photo.gd` take the pictures, `../proof/run-tests.sh shelf` runs the tests.
 
@@ -116,6 +121,8 @@ All of it: 5.3 MB.
 - `game/<item>/` is our start file. It belongs to the game from then on: change it as you like.
 - `tests/test_<item>.gd` plays the start file in the game. When it turns red, a new Godot or a change of yours broke the add-on.
 
-`add` never writes over a file or a setting of the game, says every line that it wrote, and does nothing when the add-on is there already. `check` imports `addons/`, but neither reads nor tests it. Choose in this order: our kit if it does the job, then an add-on of the shelf, then one that is only named.
+`add` never writes over a file or a setting of the game, says every line that it wrote, and does nothing when the add-on is there already. `check` imports `addons/`, but neither reads nor tests it. Choose in this order: our kit if it does the job, then an add-on that lies here, then one that is fetched.
 
-A newer version: put the folder of the new commit in place of the old one, `sha256sum` of the files as they lie in git into `SHA256SUMS`, tag and commit into `shelf.json`, then `tools/tables.gd` and `tests/test_add_addon.gd`, which makes a real game with all of them.
+**A fetched add-on** has everything about it in `shelf.json`: the address of one commit, `take` and `drop` (what comes along), `mend` (our changes, each with the words it replaces), and `sum`, one sum over all files as they lie in the game afterwards. When the maker changes the archive, `add` says so and keeps nothing. `tools/try_fetched.gd` puts each into a new small game, imports it, runs its lines and opens the editor once; it needs the net, so the tests do not run it. Run it after any change here: `godot --headless --path shelf -s tools/try_fetched.gd -- yati`. Tried on Linux without a graphics card only.
+
+A newer version of an add-on that lies here: put the folder of the new commit in place of the old one, `sha256sum` of the files as they lie in git into `SHA256SUMS`, tag and commit into `shelf.json`, then `tools/tables.gd` and `tests/test_add_addon.gd`, which makes a real game with all of them.

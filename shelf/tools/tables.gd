@@ -28,7 +28,7 @@ func _initialize() -> void:
 		if item.kind == "addon":
 			item.count = addon_files(item).size()
 			item.size_kb = addon_weight(item)
-		elif item.kind != "listed":
+		elif not item.kind in ["listed", "fetched"]:           # what is fetched does not lie here: tools/try_fetched.gd says when its numbers are wrong
 			item.files = files(item.name)
 			item.size_kb = weight(item.name)
 	_store(SHELF, JSON.stringify(shelf, "\t", false) + "\n")
@@ -79,18 +79,21 @@ static func below(folder: String, way: String = "") -> Array[String]:
 static func readme() -> String:
 	var text := FileAccess.get_file_as_string(README)
 	var table := "| Item | Kind | What | For | Picture | Licence | kB |\n|---|---|---|---|---|---|---|\n"
-	var named := "\n**Only named, not here.** For special wishes; each has its commit in `shelf.json`. Read the licence first and ask the person before you download anything.\n\n| Name | From, version | What | When | Licence |\n|---|---|---|---|---|\n"
+	var named := "\n**Only named: tried, and they do not fit.** Each has its commit in `shelf.json`. Read the licence first and ask the person before you download anything.\n\n| Name | From, version | What | Why not | Licence |\n|---|---|---|---|---|\n"
+	var fetched := "\n**More add-ons, fetched when they are wanted.** They do not lie here, so that the studio stays small. `add` works as with the others: it fetches one from its maker, keeps it only when it is the very same that we tried in Godot 4.7.2, leaves out what nobody may give on, and writes our own changes into its `CHANGED.md`. The second time it needs no net. A start file and a test of ours do not come along; `shelf <name>` shows lines that work, and the traps.\n\n| Add-on | What | Take it for | In the browser | Licence | Files, kB |\n|---|---|---|---|---|---|\n"
 	var addons := "\n**Add-ons: code of others that a game may take along.** Every one was tried in Godot 4.7.2 twice, by two different hands. `add` copies it to `addons/`, writes its lines into `project.godot` and brings a start file of ours and a test; `shelf <name>` shows the traps and the code.\n\n![The start files of all five at work](demo/addons.png)\n\n| Add-on | What | Take it for | Not for | Beside our own kits | Licence | Files, kB |\n|---|---|---|---|---|---|---|\n"
 	var sum := 0
 	for item: Dictionary in read()["items"]:
 		if item.kind == "addon":
 			addons += "| `%s` | %s | %s | %s | %s | %s | %d, %d |\n" % [item.name, item.says, item.when, item.not, item.ours, item.licence, item.count, item.size_kb]
+		elif item.kind == "fetched":
+			fetched += "| `%s` | %s | %s | %s | %s | %d, %d |\n" % [item.name, item.says, item.when, "yes" if item.web else "**no**", item.licence, item.count, item.size_kb]
 		elif item.kind == "listed":
 			named += "| `%s` | %s %s | %s | %s | %s |\n" % [item.name, item.from, item.tag, item.says, item.when, item.licence]
 		else:
 			table += "| `%s` | %s | %s | %s | [%s](%s) | %s | %d |\n" % [item.name, item.kind, item.says, item.when, (item.look as String).get_file().get_basename(), item.look, item.licence, item.size_kb]
 			sum += int(item.size_kb)
-	table += "\nAll of it: %.1f MB.\n" % (sum / 1024.0) + addons + named
+	table += "\nAll of it: %.1f MB.\n" % (sum / 1024.0) + addons + fetched + named
 	return text.get_slice(MARKS[0], 0) + MARKS[0] + table + MARKS[1] + text.get_slice(MARKS[1], 1)
 
 

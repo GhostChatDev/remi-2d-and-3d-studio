@@ -121,6 +121,8 @@ func _add(name: String, game: String) -> int:
 
 
 func _add_addon(item: Dictionary, game: String) -> int:
+	if ([item.name, item.folder] + item.get("take", []).map(func(pair: Array) -> String: return pair[1])).any(func(way: String) -> bool: return ".." in way):
+		return _no("%s would lay files where they are not inside the addons of a game" % item.name)
 	var from := studio.path_join("shelf/addons").path_join(item.name)
 	if item.kind == "fetched":
 		var fetch: RefCounted = load(studio.path_join("tools/fetch.gd")).new(item)
@@ -136,7 +138,9 @@ func _add_addon(item: Dictionary, game: String) -> int:
 	for line: String in addon.told:
 		print(line)
 	for line: Array in item.credit:                    # [thanks, the file of the licence]
-		_credit(game, item.from, line[0], "addons/%s/%s" % [item.folder, line[1]])
+		_credit(game, item.from, line[0], ("addons/%s/%s" % [item.folder, line[1]]).simplify_path())
+	if item.kind == "fetched" and not item.web and 'platform="Web"' in _text(game.path_join("export_presets.cfg")):
+		print("NOTE   this game has an export for the browser, and %s is not for that: see Mind" % item.name)
 	print("added %s in %s/addons/%s, thanks written into CREDITS.md, licences into %s" % [item.name, game, item.folder, NOTICES])
 	return _import(game, item)
 
@@ -147,8 +151,13 @@ func _import(game: String, item: Dictionary) -> int:
 	var out: Array = []
 	OS.execute(OS.get_executable_path(), ["--headless", "--path", game, "--import"], out, true)
 	var bad := RegEx.create_from_string("(?m)^.*(SCRIPT ERROR|SHADER ERROR|Parse Error|^ERROR).*(\\n +at: .*)?").search_all(out[0])
-	for line in bad.slice(0, 8):
+	var late := RegEx.create_from_string("resources still in use at exit|were leaked at exit")      # what an editor part forgets when Godot closes harms no game
+	bad = bad.filter(func(line: RegExMatch) -> bool: return late.search(line.get_string()) == null)
+	for line: RegExMatch in bad.slice(0, 8):
 		print("RED   " + line.get_string())
+	var web := studio.path_join("tools/web/web.gd")                               # the small web engine of a 2D game has no 3D in it
+	if FileAccess.file_exists(web) and not load(web).new().faults(game).is_empty():
+		load(web).new().run(studio, game, ["web", "small"])
 	_show(item)
 	return mini(bad.size(), 1)
 
@@ -215,6 +224,10 @@ static func without_notices(presets: String) -> Array[String]:
 
 static func _takes(line: String) -> bool:
 	return Array(line.get_slice("\"", 1).split(",")).any(func(one: String) -> bool: return NOTICES.matchn(one.strip_edges()) or ("res://" + NOTICES).matchn(one.strip_edges()))
+
+
+func _text(path: String) -> String:
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
 
 
 func _copy(from: String, to: String) -> void:

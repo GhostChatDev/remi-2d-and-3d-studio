@@ -3,6 +3,7 @@
 //   walk(root, { skip })            every file below a folder, sorted, "game/hero.gd"; without .git, .godot and ignored folders
 //   glob('game/**/*.{gd,tscn}')     a test for such paths
 //   cache('blank')                  a folder of this user for our own notes, mode 700
+//   lasting('manual')               the same for what should stay after a restart
 //   locked('import-ab12', work)     one at a time, also between two commands
 //   mark(text)                      a short name for a long path
 import { createHash, randomBytes } from 'node:crypto';
@@ -71,6 +72,15 @@ export function cache(name) {
   const about = statSync(base);
   if (process.platform !== 'win32' && about.uid !== process.getuid()) throw new Refusal(`${base} belongs to someone else. Set STUDIO_CACHE to a folder of yours.`);
   if (process.platform !== 'win32' && about.mode & 0o077) chmodSync(base, 0o700);
+  const folder = join(base, name);
+  mkdirSync(folder, { recursive: true });
+  return folder;
+}
+
+/** The other folder of this user: it stays after a restart, for what costs time or a network to get. */
+export function lasting(name) {
+  const base = process.env.STUDIO_CACHE || join(process.platform === 'win32' ? process.env.LOCALAPPDATA || homedir()
+    : process.platform === 'darwin' ? join(homedir(), 'Library', 'Caches') : process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'godot-studio');
   const folder = join(base, name);
   mkdirSync(folder, { recursive: true });
   return folder;
