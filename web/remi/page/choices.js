@@ -96,8 +96,9 @@
     var c = is(v) ? v : {}, first = all.first, part = function (k) { return is(c[k]) ? c[k] : {}; };
     var hero = part('hero'), world = part('world'), sound = part('sound'), feel = part('feel'), out;
     var colour = function (v) { return v === 'own' ? v : one(v, all.colours, 'own'); };
+    var kind = one(c.kind, all.games, 'side-action');
     out = {
-      remi: all.version, name: word(c.name),
+      remi: all.games[kind].since, name: word(c.name),
       hero: { look: one(hero.look, all.heroes, first.hero.look), main: colour(hero.main), second: colour(hero.second) },
       world: { mood: one(world.mood, all.moods, first.world.mood), time: one(world.time, all.times, first.world.time) },
       room: room(c.room), feel: {},
@@ -105,9 +106,14 @@
       noises: noises(c.noises), moves: moves(c.moves), way: way(c.way)
     };
     Object.keys(all.feel).forEach(function (k) { out.feel[k] = whole(feel[k], 0, 100, first.feel[k]); });
+    if (kind !== 'side-action') out.kind = kind;                             // a game of the first kind stays the same text as ever
+    if (all.games[kind].road) { out.road = {}; Object.keys(all.games[kind].road).forEach(function (k) { out.road[k] = whole(part('road')[k], 0, 100, 50); }); }
     return out;
   }
 
+  /** Was it made by a Remi who knows more than this one? */
+  function newer(v) { return typeof v.remi === 'number' && v.remi > all.version || typeof v.kind === 'string' && !has(all.games, v.kind); }
+  function kind(game) { return game.kind || 'side-action'; }
   /** Does everything of an own move or sound lie in what was made of it? A number may be rounded. */
   function same(v, w) {
     if (Array.isArray(v)) return Array.isArray(w) && v.length === w.length && v.every(function (x, i) { return same(x, w[i]); });
@@ -116,8 +122,8 @@
   }
   /** Which parts could not be taken as they were. What is left out is no fault. */
   function mended(v, whole) {
-    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'noises', 'moves'].filter(function (k) {
-      if (!has(v, k)) return false;
+    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'road', 'noises', 'moves'].filter(function (k) {
+      if (!has(v, k) || !has(whole, k)) return false;
       if (k === 'moves' || k === 'noises') return !same(v[k], whole[k]);
       return is(whole[k]) ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);
     });
@@ -128,7 +134,7 @@
     if (String(text).length > 200000) throw new Error('That text is far too long for one of my games.');
     try { v = JSON.parse(String(text).replace(/^\uFEFF/, '').replace(/^[\s\S]*?```(?:json)?\s*(\{[\s\S]*?\})\s*```[\s\S]*$/, '$1')); } catch (e) { throw new Error("I can't read that text. It has to be a file that Keep has saved."); }
     if (!is(v) || !has(v, 'remi')) throw new Error("That is a text, but none of my games.");
-    if (typeof v.remi === 'number' && v.remi > all.version) throw new Error('A newer Remi Studio made that game. This one is too old for it.');
+    if (newer(v)) throw new Error('A newer Remi Studio made that game. This one is too old for it.');
     var game = clean(v);
     if (torn) mended(v, game).forEach(function (k) { torn.push(k); });
     return game;
@@ -137,8 +143,9 @@
   /** Parts laid over choices, then cleaned: the only way in for tools, word rules and, one day, answers from a server. */
   function change(now, parts) {
     var out = JSON.parse(JSON.stringify(now));
+    if (is(parts) && has(parts, 'kind')) { out.kind = parts.kind; out = clean(out); }
     if (is(parts)) ['name', 'room', 'way'].forEach(function (k) { if (has(parts, k)) out[k] = parts[k]; });
-    if (is(parts)) ['hero', 'world', 'feel', 'sound'].forEach(function (k) { if (is(parts[k])) Object.keys(out[k]).forEach(function (n) { if (has(parts[k], n)) out[k][n] = parts[k][n]; }); });
+    if (is(parts)) ['hero', 'world', 'feel', 'sound', 'road'].forEach(function (k) { if (is(parts[k]) && out[k]) Object.keys(out[k]).forEach(function (n) { if (has(parts[k], n)) out[k][n] = parts[k][n]; }); });
     ['moves', 'noises'].forEach(function (k) { if (is(parts) && is(parts[k])) Object.keys(parts[k]).forEach(function (n) { if (parts[k][n] === null) delete out[k][n]; else out[k][n] = parts[k][n]; }); });      // null: the tested one again
     if (is(parts) && !has(parts, 'way') && (has(parts, 'room') || has(parts, 'feel'))) out.way = [];
     return clean(out);
@@ -155,6 +162,6 @@
     return out;
   }
 
-  Remi.choices = { all: all, clean: clean, read: read, change: change, numbers: numbers, word: word, plain: plain, first: function () { return clean({}); } };
+  Remi.choices = { all: all, clean: clean, newer: newer, kind: kind, read: read, change: change, numbers: numbers, word: word, plain: plain, first: function () { return clean({}); } };
   if (node) module.exports = Remi.choices;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

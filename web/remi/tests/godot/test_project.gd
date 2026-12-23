@@ -16,13 +16,14 @@ func run() -> void:
 	game = load("res://game/main.tscn").instantiate()
 	get_root().add_child(game)
 	await frames(3)
-	var games := {"first": limits.clean({"name": "Moss Bell"}), "own": _own()}
+	var games := {"first": limits.clean({"name": "Moss Bell"}), "own": _own(),
+		"run": limits.clean({"name": "Far Lamps", "kind": "endless-run", "hero": {"look": "tin"}, "world": {"mood": "ember", "time": "evening"}, "road": {"foes": 85, "boxes": 0, "spikes": 45, "holes": 50, "coins": 100}, "feel": {"jump": 70}})}
 	var temp := DirAccess.create_temp("remi_same")
 	var at := temp.get_current_dir()
 	var works := {}
 	for id: String in games:                          # side by side, for each takes half a minute
 		_save(at.path_join(id + ".json"), JSON.stringify(games[id]))
-		works[id] = OS.create_process(OS.get_executable_path(), ["--headless", "--path", studio, "-s", "tools/studio.gd", "--", "new", "side-action", at.path_join(id), "from=" + at.path_join(id + ".json")])
+		works[id] = OS.create_process(OS.get_executable_path(), ["--headless", "--path", studio, "-s", "tools/studio.gd", "--", "new", games[id].get("kind", "side-action"), at.path_join(id), "from=" + at.path_join(id + ".json")])
 	for id: String in games:
 		var made: Dictionary = await _made(games[id])
 		while OS.is_process_running(works[id]):
@@ -46,6 +47,7 @@ func _own() -> Dictionary:
 ## What the page gets, with the bytes unpacked.
 func _made(choices: Dictionary) -> Dictionary:
 	game.said.clear()
+	zip = zip.get_base_dir().path_join("game-%s.zip" % choices.kind if choices.has("kind") else "game.zip")
 	var from := Time.get_ticks_msec()
 	game.hear(JSON.stringify({"do": "project", "zip": zip, "choices": choices}))
 	for i in 1200:

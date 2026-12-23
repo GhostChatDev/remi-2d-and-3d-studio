@@ -66,6 +66,12 @@ Order that fits: `road`, `remi`, `webengine`, `doors`, `place`, `skills`, then t
 ## 4. What to do next, in this order
 **new** Done since: `road` and `remi` are brought in and `remi` is reviewed and mended; `tools/setup.mjs` fetches Godot and the web template, checked; `vercel.json` makes a website of Remi Studio. Remi Studio has four more tools: **Build** (the order for Ghost Gamer, Slash, Architect and Duo), **Moves** (the hero is pulled into poses, the game paints the move anew), his **dance** at the light, and **Every sound** (eleven sounds, ten kinds, four dials, dice). All of it goes into `remi.json` and into whole Godot projects.
 
+**new, 23 December, later:** The owner wants every tool of this list, in this order, one step at a time.
+- Done: "Show me" always arrives · exact numbers with a receipt and Undo · thumbs on a phone · a game as a link and as a zip · the whole Godot project in one tap · copy, delete, bring back, Undo after a reload · **what kind of game?**: Endless run is the second kind (`starters/endless-run`, and on the page with a Road of five dials) · the music no longer breaks while a move is painted.
+- Next kinds: Guard the light, Run and shoot, One against hundreds, Sky shooter, Lamp puzzle, then small tries of a castle and a duel. How a kind comes onto the page: `web/remi/README.md`, line `games`.
+- Then: up to five rooms · one pull for the whole move · a view for developers (hit boxes, one step, slow) · a picture and a short film · more foes, lifts, hats, signs, own pictures as the hero.
+- Not checked: Safari, Firefox, a real phone, sounds by ear.
+
 ### First: finish stage 1
 1. **`remi`: review it strictly.** It was built and its own tests are green, but nobody else has looked at it. The review and mending steps, with the exact words, are in `handoff/scripts/remi-studio-web-*.js` (phases Review and Mend). Then make the film and the new page for the owner. Known: in the claude.ai page the browser forbids downloads, so "Keep" as a file works only on a normal website; there it needs the "copy" way or the page's download ability.
 2. **`webengine`: new, done except the review.** It was left: the two `{{...}}` places in `tools/engine/README.md` (build time: 2D about 12 minutes on 4 cores; what was tried), all example games once with the 3D template, review. Then put the small engine under Remi: `template` in `web/remi/remi.build.json`.

@@ -22,6 +22,7 @@ func run() -> void:
 	await _light_and_way()
 	await _presses()
 	await _thumbs()
+	await _kinds()
 
 
 func _load(name_: String) -> Variant:
@@ -253,9 +254,50 @@ func _thumbs() -> void:
 	await _tell({"do": "touch", "on": false}, 120)
 	signs = game.room.get_children().filter(func(n: Node) -> bool: return n is ActHint)
 	check("Z" in GameData.WORDS.begin and not signs.is_empty() and signs.all(func(n: Node) -> bool: return n.modulate.a == 1.0) and _heard("want").back().acts == [], "keys again: the signs are back, no button is lit")
-	game.queue_free()
 
 
 func steps(n: int) -> void:
 	for i in n:
 		await physics_frame
+
+
+func _numbers_now() -> String:
+	return var_to_str([GameData.HERO, GameData.FOE, GameData.HINTS, GameData.WORDS, GameData.PLACE, GameData.PICTURE, GameData.ROOM, GameData.MUSIC, game.view.size, game.view.small.size])
+
+
+## Another kind of game while this one runs, and back again: nothing of the one stays in the other.
+func _kinds() -> void:
+	var room_ := limits.clean({"hero": {"look": "tin"}})
+	var run_ := limits.clean({"hero": {"look": "tin"}, "kind": "endless-run"})
+	await _tell({"do": "choose", "choices": room_})
+	await _tell({"do": "play"})
+	var before := _numbers_now()
+	var nodes := game.view.world.get_child_count()
+	var other := 0
+	for i in 10:
+		await _tell({"do": "choose", "choices": run_, "best": 40.0})
+		other += int(not (game.room is GameRun) or game.view.size != Vector2i(640, 360) or game.mode != GameMain.Mode.PLAY)
+		await _tell({"do": "choose", "choices": room_})
+		other += int(game.room is GameRun or _numbers_now() != before or game.view.world.get_child_count() != nodes)
+	check(other == 0, "ten times to the endless run and back: every number, the picture and the room are as before")
+	await _tell({"do": "choose", "choices": run_, "best": 40.0})
+	check((game.room as GameRun)._flag == 40, "his flag stands where he came at his best in this very game")
+	await _tell({"do": "draw", "on": true})
+	check(not game.drawing and not game.get_tree().paused, "there is no room to draw in, and the game does not stand still for it")
+	await _tell({"do": "way", "way": []})
+	await frames(600)
+	check((game.room as GameRun).far > 60 and game.mode == GameMain.Mode.PLAY, "Show me: he runs %d metres in ten seconds" % (game.room as GameRun).far)
+	game.said.clear()
+	await frames(12)
+	check(game.said.any(func(w: Dictionary) -> bool: return w.get("metres", 0) > 60), "and the page hears how far")
+	await _tell({"do": "choose", "choices": limits.clean(run_.merged({"road": {"foes": 0, "boxes": 0, "spikes": 0, "holes": 0, "coins": 100}}, true))})
+	await frames(30)
+	var way := game.room as GameRun
+	check(way.far < 20 and way.parts.all(func(p: ActMap) -> bool: return not p.spawns.has("f")) and way.coins.all > 40, "another road is laid once the dial rests: nobody on it, %d coins" % way.coins.all)
+	await _tell({"do": "choose", "choices": limits.clean(run_.merged({"world": {"mood": "ember", "time": "night"}, "hero": {"look": "nettle"}}, true))})
+	check(game.room is GameRun and game.mode == GameMain.Mode.PLAY, "another hero in another world begins the run anew")
+	game.room.hero.take({"name": "x", "damage": 99, "dir": 1, "knock": 0.0})
+	await frames(3)
+	check(game.mode == GameMain.Mode.LOST, "without a heart the run is over")
+	await _tell({"do": "choose", "choices": room_})
+	game.queue_free()

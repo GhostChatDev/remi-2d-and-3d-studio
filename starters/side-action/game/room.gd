@@ -3,7 +3,7 @@ extends Node2D
 ## The room from GameData.ROOM: walls, foes, the light at the goal, and the buttons that are shown to whoever needs them. Behind it stands the place
 ## (place.gd, baked into art/place): one light that also falls on hero, foes and walls, and lamps, cloth, dust and water that answer every blow.
 
-var place := StgRoom.open("res://art/place")
+var place := StgRoom.open(GameData.PLACE)
 var map: ActMap
 var hero: GameHero
 var camera: ActCamera

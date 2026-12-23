@@ -7,6 +7,10 @@
   var NAMES = ['Moss Bell', 'Night Frog', 'The Last Lamp', 'Pencil Quest', 'Red Lantern', 'Pond of Stars', 'Quick Tin', 'Under the Arches', 'Ember Steps', 'Leaf and Blade', 'The Long Jump Home', 'Silver Reeds'];
   var PLACE = ['jump', 'air', 'speed', 'blow', 'shake'];
 
+  var runs = function () { return !all.games[Remi.choices.kind(o.now())].room; };
+  /** What the tool is called and asks. A game without a room has a road there. */
+  function about(l) { return l[0] === 'room' && runs() ? ['room', 'Road', 'What lies on his way?'] : l; }
+
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) { if (k === 'html') e.innerHTML = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] !== null) e.setAttribute(k, attrs[k]); });
@@ -75,14 +79,22 @@
       });
       input.addEventListener('blur', function () { input.value = o.now().name; });
       fresh.push(function () { if (document.activeElement !== input) input.value = o.now().name; });
+      var kinds = Object.keys(all.games).map(function (id) { return { id: id, node: el('button', { class: 'pick kind', 'data-kind': id }, [el('img', { src: 'kinds/' + id + '.jpg', alt: '', width: 320, height: 180 }), el('b', { text: all.games[id].name }), el('small', { text: all.games[id].says })]) }; });
+      into.append(el('h3', { text: 'What kind of game?', style: 'margin-top:0' }), group('What kind of game?', 'cards', kinds, function () { return Remi.choices.kind(o.now()); }, function (id) { if (id !== Remi.choices.kind(o.now())) { o.set({ kind: id }); var on = panel.querySelector('[data-kind="' + id + '"]'); if (on) on.focus({ preventScroll: true }); } }), el('h3', { text: 'Its name' }));
+      if (runs()) {
+        var road = all.games[o.now().kind].starts, ids = Object.keys(road), same = function (id) { var g = road[id].game, n = o.now(); return n.hero.look === g.hero.look && n.world.mood === g.world.mood && n.world.time === g.world.time && JSON.stringify(n.road) === JSON.stringify(g.road); };
+        into.append(input, el('p', { class: 'hint', text: 'It stands on the title of your game. Up to ' + all.name.most + ' letters.' }), el('h3', { text: 'How it begins' }),
+          group('How it begins', 'cards', ids.map(function (id) { var g = road[id].game; return { id: id, node: el('button', { class: 'pick begin', html: sky(g.world.mood, g.world.time) }, [el('b', { text: road[id].name }), el('small', { text: road[id].says })]) }; }), function () { return ids.filter(same)[0] || ''; }, o.begin), names());
+        return;
+      }
       var starts = Object.keys(all.starts), cards = starts.concat('empty').map(function (id) {
         var s = all.starts[id], c = el('canvas', { class: 'map', 'aria-hidden': 'true' }), w = s ? s.game.world : { mood: 'mist', time: 'night' };
         Remi.paper.map(c, s ? s.game.room : Remi.room.empty(), all.worlds[w.mood][w.time].air, null, null);
         return { id: id, node: el('button', { class: 'pick begin' }, [c, el('b', { text: s ? s.name : 'Empty room' }), el('small', { text: s ? s.says : 'you draw it all' })]) };
       });
       var which = function () { var room = o.now().room.join(), hit = starts.filter(function (id) { return all.starts[id].game.room.join() === room; })[0]; return hit || (room === Remi.room.empty().join() ? 'empty' : ''); };
-      into.append(input, el('p', { class: 'hint', text: 'It stands on the title of your game. Up to ' + all.name.most + ' letters.' }), el('h3', { text: 'How it begins' }), group('How it begins', 'cards', cards, which, o.begin), el('h3', { text: 'Or take a name of mine' }),
-        el('div', { class: 'chips' }, NAMES.slice(0, 8).map(function (n) { return el('button', { type: 'button', class: 'chip', text: n, onclick: function () { o.set({ name: n }); } }); })));
+      into.append(input, el('p', { class: 'hint', text: 'It stands on the title of your game. Up to ' + all.name.most + ' letters.' }), el('h3', { text: 'How it begins' }), group('How it begins', 'cards', cards, which, o.begin), names());
+      function names() { return el('div', {}, [el('h3', { text: 'Or take a name of mine' }), el('div', { class: 'chips' }, NAMES.slice(0, 8).map(function (n) { return el('button', { type: 'button', class: 'chip', text: n, onclick: function () { o.set({ name: n }); } }); }))]); }
     },
     hero: function (into) {
       var pics = [];
@@ -117,6 +129,14 @@
         el('h3', { text: 'Mood' }), cards('Mood', all.moods, 'mood', function (id) { return sky(id, o.now().world.time); }));
     },
     room: function (into) {
+      if (runs()) {
+        var dials = all.games[o.now().kind].road;
+        into.append(el('div', { class: 'stack' }, Object.keys(dials).map(function (id) {
+          var d = dials[id];
+          return slider('road-' + id, d[0], d[1], d[2], 100, function () { return (o.now().road || {})[id] || 0; }, function (v) { var c = {}; c[id] = v; o.set({ road: c }, 'road.' + id); }, function (v) { return v === 50 ? 'as tested' : v === 0 ? d[1] : v > 80 ? d[2] : v < 50 ? 'fewer' : 'more'; });
+        }).concat([button('primary wide', 'way', 'Show me', o.showWay)])), el('p', { class: 'hint', text: 'The road lays itself from small pieces, each time another way. It gets faster every 100 metres. No hole is wider than he can jump.' }));
+        return;
+      }
       var tile = function (id) {
         var c = el('canvas', { width: 16, height: 16, 'aria-hidden': 'true' }), g = c.getContext('2d'), r = function (f, x, y, w, h) { g.fillStyle = f; g.fillRect(x, y, w, h); }, a = all.worlds.mist.morning.air;
         if (id === '#') { r(a[1], 0, 0, 16, 16); r(a[2], 0, 0, 16, 6); r(a[5], 0, 0, 16, 2); r(a[7], 0, 0, 16, 1); }
@@ -168,9 +188,9 @@
 
   function show(id) {
     Remi.animate.leave(); Remi.noises.leave(); open = id; fresh = []; draw.tick = null; draw.map = null;
-    var it = LIST.filter(function (l) { return l[0] === id; })[0], body = el('div', { class: 'tool', id: 'tool-' + id });
+    var it = about(LIST.filter(function (l) { return l[0] === id; })[0]), body = el('div', { class: 'tool', id: 'tool-' + id });
     panel.textContent = '';
-    panel.append(el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'What to change' }, LIST.map(function (l) { return el('button', { type: 'button', role: 'tab', 'data-tool': l[0], 'aria-selected': l[0] === id, html: Remi.icon(l[0]) + '<span>' + l[1] + '</span>', onclick: function () { o.open(l[0]); } }); })),
+    panel.append(el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'What to change' }, LIST.map(about).map(function (l) { return el('button', { type: 'button', role: 'tab', 'data-tool': l[0], 'aria-selected': l[0] === id, html: Remi.icon(l[0]) + '<span>' + l[1] + '</span>', onclick: function () { o.open(l[0]); } }); })),
       el('h2', { id: 'panelTitle', text: it[1] }), el('p', { class: 'lead', text: it[2] }), body);
     panel.scrollTop = 0;
     var tab = panel.querySelector('.tabs [aria-selected=true]'); tab.parentNode.scrollLeft = tab.offsetLeft - tab.parentNode.clientWidth / 2 + tab.offsetWidth / 2;      // on a narrow phone not all nine fit
@@ -193,6 +213,7 @@
     map: function () { if (draw.map) draw.map(); },
     update: function () {
       fresh.forEach(function (f) { f(); });
+      document.querySelector('#nav [data-tool=room] span').textContent = about(LIST[4])[1];
       var n = o.now(), own = Object.keys(n.moves).length, asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, moves: own ? own + ' yours' : '', world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) ? 'as tested' : 'yours', sound: Object.keys(n.noises).length ? Object.keys(n.noises).length + ' yours' : n.sound.tune === 'none' ? 'no tune' : '', build: asks ? asks + (asks === 1 ? ' wish' : ' wishes') : '', keep: '' };
       document.querySelectorAll('#nav .navItem').forEach(function (b) { b.querySelector('.state').textContent = s[b.dataset.tool]; });
     }

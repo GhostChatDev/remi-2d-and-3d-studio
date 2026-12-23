@@ -21,6 +21,7 @@
     var out = [], on = now;
     for (var i = list.length - 1; i >= 0 && out.length < STEPS; i--) {
       var step = {}; Object.keys(list[i]).forEach(function (k) { if (text(list[i][k]) !== text(on[k])) step[k] = list[i][k]; });
+      Object.keys(on).forEach(function (k) { if (!(k in list[i])) step[k] = null; });       // another kind of game: that part was not there
       out.unshift(step); on = list[i];
     }
     return out;
@@ -41,7 +42,7 @@
     };
     function forget(k) { try { box.removeItem('remi.' + k); } catch (e) { me.can = false; } }
 
-    function newer(t) { return typeof t.game.remi === 'number' && t.game.remi > C.all.version; }
+    function newer(t) { return C.newer(t.game); }
     /** A game as it lies in the store, whole again, with what was asked for. */
     function tidy(t) { return newer(t) ? t : { at: typeof t.at === 'number' ? t.at : 0, game: C.clean(t.game), wishes: (Array.isArray(t.wishes) ? t.wishes : []).filter(function (w) { return typeof w === 'string'; }).slice(-20) }; }
     function join() {

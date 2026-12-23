@@ -9,6 +9,8 @@ extends GameMain
 ##   {"do": "touch", "on": true}              thumbs play: no keys on the title, and instead of a key over his head the page is told which button: {"e": "want", "acts": ["act_jump"]}
 ##   {"do": "tap"} a finger on the picture: begins, or goes on     {"do": "again"} from the start of the room
 ##   {"do": "project", "zip": "/remi/project.zip", "choices": {}}      the whole Godot project (project.gd): {"e": "project", "files": {path: base64}}, only what is not as in the zip
+##   choices.kind says which game it is: "endless-run" lies in res://remi/kinds/ and takes the place of the room, here and now. {"best": 312} beside the choices: how far
+##   somebody came in this one; {"e": "now", "metres": 40, "best": 312} tells the page
 ##   {"do": "play"} {"do": "title"} {"do": "press", "act": "jump", "down": true} {"do": "way", "way": [...]} {"do": "calm", "on": true}
 ## On a page: window.RemiPage = {start: "<remi.json>", studio: true, heard: function (line) {}}; the game puts its ear there as RemiPage.tell.
 ## Pictures and tunes from outside have one door each: wear(sheet), paint(ramps, high), tune(path).
@@ -16,6 +18,7 @@ extends GameMain
 const Choices := preload("res://remi/choices.gd")
 const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
 const PAINT: Shader = preload("res://remi/paint.gdshader")
+const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run"}      # what tools/build.js laid there; "side-action" is the game itself
 const EVERY: int = 6                             # steps between two words about where the hero is
 const THUMBS: Dictionary = {"begin": "TAP TO PLAY", "keys": "", "again": "TAP: AGAIN"}      # instead of those in GameData.WORDS
 const CALM: int = 30                             # steps after the end in which a tap is still one of the fight
@@ -33,7 +36,10 @@ var _sheets: Dictionary = {}                     # look -> {sheet, view, paint, 
 var _moves := RemiMoves.new()                    # own moves of the hero
 var _still: int = 0                              # steps he has been standing, or dancing at the light
 var _hints: Dictionary = {}                      # all of the starter
-var _guide: WayBot
+var _guide: RefCounted                           # WayBot or RunBot
+var kind: String = "side-action"
+var _own: Dictionary = {}                        # what GameData holds for side-action
+var _roads: int = 0                              # steps until a road with other dials is laid
 var _was: Dictionary = {}
 var _dials: int = 0                              # steps until own sounds are worked out
 var thumbs: bool = false                         # played by touch
@@ -55,6 +61,8 @@ func _ready() -> void:
 	settings_file = "user://remi.cfg"
 	_words = GameData.WORDS
 	mine = limits.clean(first)
+	if mine.has("kind"):
+		_lay(mine.kind)
 	_moves.limits = limits
 	_moves.say = _say
 	add_child(_moves)
@@ -84,7 +92,10 @@ func hear(line: String) -> void:
 	if not w is Dictionary or not w.get("do") is String:
 		return
 	match w.do:
-		"choose": choose(limits.clean(w.get("choices")))
+		"choose":
+			if w.get("best") is float:
+				_best_is(int(_number(w.best)))
+			choose(limits.clean(w.get("choices")))
 		"draw": draw(bool(w.get("on", false)))
 		"show": _show_at(Vector2(_number(w.get("x")), _number(w.get("y"))))
 		"play": play()
@@ -121,17 +132,68 @@ func _number(v: Variant) -> float:
 
 # --- what somebody chose ----------------------------------------------------------------------------------------------------------
 
+## Another kind of game: its numbers, words, foe and place go into GameData before its room is built. It has a room of its own class, everything else is shared.
+func _lay(id: String) -> void:
+	if _own.is_empty():
+		_own = {"HERO": GameData.HERO.duplicate(true), "FOE": GameData.FOE, "HINTS": GameData.HINTS.duplicate(), "WORDS": GameData.WORDS, "PLACE": GameData.PLACE, "PICTURE": GameData.PICTURE}
+	kind = id
+	var d := _own
+	if KINDS.has(id):
+		d = (load(KINDS[id].path_join("data.gd")) as GDScript).get_script_constant_map().merged({"PLACE": KINDS[id].path_join("place")}, true)
+	GameData.HERO = d.HERO.duplicate(true)
+	GameData.FOE = d.FOE
+	GameData.PLACE = d.PLACE
+	GameData.PICTURE = d.PICTURE
+	_hints = d.HINTS.duplicate()
+	_words = d.WORDS
+	touch(thumbs)
+	view.size = GameData.PICTURE
+	view.small.size = view.size
+	if view.is_inside_tree():
+		view.fit()
+
+
+func _room() -> GameRoom:
+	return GameRoom.new() if kind == "side-action" else GameRun.new()
+
+
+func _runs() -> bool:
+	return room is GameRun
+
+
+## How far somebody came in this game before: the page keeps it, for each game its own.
+func _best_is(metres: int) -> void:
+	if metres == GameRun.best:
+		return
+	GameRun.best = metres
+	if room is GameRun:
+		(room as GameRun)._flag = metres
+
+
 ## Only what differs from now is touched, and only as much of the game as it needs.
 func choose(new: Dictionary) -> void:
 	var old := mine
 	mine = new
-	var anew: bool = new.room != old.room or new.hero.look != old.hero.look
+	var other: bool = new.get("kind", "side-action") != kind
+	if other:
+		draw(false)
+		_lay(new.get("kind", "side-action"))
+	var anew: bool = other or (new.room != old.room and not _runs()) or new.hero.look != old.hero.look
 	_numbers()
 	if new.hero != old.hero or new.moves != old.moves:
 		_look()
-	if anew:
+	if other:                                        # the new game stands there and waits, or runs if the old one did
+		get_tree().paused = false
+		var played := mode == Mode.PLAY
+		build()
+		mode = Mode.TITLE
+		if played:
+			start()
+	elif anew:
 		_again()
-	elif new.hero != old.hero:
+	elif not other and new.get("road") != old.get("road"):
+		_roads = 15                                  # a dial that is still being turned lays no road yet
+	if not anew and new.hero != old.hero:
 		_glow()
 	if new.noises != old.noises:
 		_dials = 6
@@ -139,7 +201,7 @@ func choose(new: Dictionary) -> void:
 		var hp := room.hero.hp
 		room.hero.set_feel(GameData.feel())
 		room.hero.hp = hp
-	if new.world != old.world:
+	if new.world != old.world or other:
 		_paint_place()
 	if new.sound != old.sound:
 		settings.merge({"SOUND": new.sound.loud, "MUSIC": new.sound.music}, true)
@@ -188,13 +250,17 @@ func _numbers() -> void:
 		GameData.HERO[key] = n[key]
 	GameData.BLOW = n.BLOW
 	GameData.SHAKE = n.SHAKE
-	GameData.ROOM.assign(mine.room)
+	if mine.has("road"):
+		GameRoad.MANY = limits.many(mine.road)
+	else:
+		GameData.ROOM = [] as Array[String]
+		GameData.ROOM.assign(mine.room)
 	var whole := "".join(mine.room)
 	if _hints.is_empty():
 		_hints = GameData.HINTS.duplicate()
 	GameData.HINTS = {}
 	for letter: String in _hints:                # a hint whose place somebody drew over is not given
-		if letter in whole:
+		if letter in whole or mine.has("road"):
 			GameData.HINTS[letter] = _hints[letter]
 	GameData.MUSIC = "" if mine.sound.tune == "none" else "res://remi/tunes/%s.res" % mine.sound.tune
 	ProjectSettings.set_setting("application/config/name", mine.name)
@@ -291,9 +357,10 @@ func paint(ramps: Dictionary, high: int) -> void:
 	place.light.data.pivot[1] = floor_y * 0.12 + GameData.PICTURE.y - high
 	place.light.swing = place.light.swing
 	room.map.colours.merge({"wood": place.colour(8), "spike": place.colour(7)}, true)
-	for part in room.map.get_children():
-		if part is Node2D:
-			part.queue_redraw()
+	for map: ActMap in (room as GameRun).parts if _runs() else [room.map] as Array[ActMap]:
+		for part in map.get_children():
+			if part is Node2D:
+				part.queue_redraw()
 
 
 # --- the room ---------------------------------------------------------------------------------------------------------------------
@@ -303,12 +370,12 @@ func build() -> void:
 	_guide = null
 	_was = {}
 	_paint_place()
-	for l: Dictionary in room.place.layers:          # what hangs, hangs only where its beam still is
+	for l: Dictionary in room.place.layers if not _runs() else []:          # what hangs, hangs only where its beam still is
 		if l.has("hang"):
 			l.node.things.assign(l.node.things.filter(_holds))
 	room.hero.moved.connect(_moved)
 	room.hero.was_hurt.connect(func(_n: int) -> void: _say({"e": "hurt", "hp": room.hero.hp}))
-	for f in room.foes:
+	for f: GameFoe in room.foes if not _runs() else []:
 		f.died.connect(func(_f: ActFoe) -> void: _say({"e": "foe", "left": room.foes_left()}))
 
 
@@ -324,7 +391,7 @@ func _again() -> void:
 	build()
 	if was == Mode.PLAY:
 		_go_on()
-		if not ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(14, 72), Vector2i(28, 72))):
+		if not _runs() and not ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(14, 72), Vector2i(28, 72))):
 			room.hero.place(at)
 			room.hero.facing = faces
 			room.camera.follow(room.hero)
@@ -380,7 +447,7 @@ func title() -> void:
 
 
 func draw(on: bool) -> void:
-	if on == drawing:
+	if on == drawing or (on and _runs()):
 		return
 	drawing = on
 	if on:
@@ -422,9 +489,14 @@ func show_way(way: Array) -> void:
 	draw(false)
 	mode = Mode.WON
 	start()
-	_guide = WayBot.new(room, way)
-	_guide.fights = false
-	room.hero.control = _guide.think
+	if _runs():
+		_guide = RunBot.new(room)
+		room.hero.control = (_guide as RunBot).think
+		return
+	var guide := WayBot.new(room, way)
+	guide.fights = false
+	_guide = guide
+	room.hero.control = guide.think
 	for f in room.foes:                       # he only shows the way: whoever stands there sees nobody and hurts nobody
 		f.data = f.data.merged({"sight": -1}, true)
 
@@ -441,6 +513,10 @@ func _physics_process(delta: float) -> void:
 		room.hero.glad = false
 	if _dials > 0:
 		_tune_noises()
+	if _roads > 0:
+		_roads -= 1
+		if _roads == 0 and _runs():
+			_again()
 	var stands: bool = mode == Mode.PLAY and room.hero.state().clip in ["idle", "cheer"] and not ActInput.ACTIONS.keys().any(func(act: String) -> bool: return Input.is_action_pressed(act))
 	_still = _still + 1 if drawing or stands else 0
 	_moves.slow = mode == Mode.PLAY and _still < STILL and _zip == ""
@@ -454,6 +530,8 @@ func _physics_process(delta: float) -> void:
 	if Engine.get_physics_frames() % EVERY == 0:
 		var c := room.camera.corner
 		now.merge({"x": int(room.hero.position.x), "y": int(room.hero.position.y), "cx": c.x, "cy": c.y, "face": room.hero.facing})
+		if _runs():
+			now.merge({"metres": (room as GameRun).far, "best": GameRun.best})
 	var news := {}
 	for key: String in now:
 		if _was.get(key) != now[key]:
@@ -464,4 +542,6 @@ func _physics_process(delta: float) -> void:
 			_since = 0
 			news["time"] = snappedf(clock / 60.0, 0.1)
 			news["all"] = room.coins.all
+			if _runs():
+				news.merge({"metres": (room as GameRun).far, "best": GameRun.best}, true)
 		_say(news.merged({"e": "now"}))

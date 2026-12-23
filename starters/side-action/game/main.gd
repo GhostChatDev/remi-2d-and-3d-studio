@@ -51,7 +51,7 @@ func _exit_tree() -> void:
 func build() -> void:
 	if room != null:
 		room.free()
-	room = GameData.room()
+	room = _room()
 	view.world.add_child(room)
 	room.hero.control = func() -> int: return 0        # waits on the title
 	room.hero.connected_hit.connect(func(move: String, result: String) -> void:
@@ -61,6 +61,10 @@ func build() -> void:
 			if move in GameData.FEEL.signature:
 				SndBand.finale(1.2, ""))                 # the music stops for it and comes back on the bar
 	room.hero.died.connect(func() -> void: _end(Mode.LOST, "ko"))
+
+
+func _room() -> GameRoom:
+	return GameData.room()
 
 
 func start() -> void:

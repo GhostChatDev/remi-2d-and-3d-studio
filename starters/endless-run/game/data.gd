@@ -41,6 +41,8 @@ const FOE: Dictionary = {
 	"kind": "walker", "size": Vector2i(34, 62), "hp": 4, "damage": 2, "touch": true, "speed": 0.0, "sight": 0, "juggle": 12, "bounce": 0.5, "material": "wood",
 }
 
+## The pictures of the place, baked from place.gd.
+const PLACE: String = "res://art/place"
 const TILE: int = 24
 static var ROOM: Array[String] = []    # what is laid now: track.gd writes it
 

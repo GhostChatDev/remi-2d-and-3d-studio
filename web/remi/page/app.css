@@ -201,3 +201,7 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+
+/* Kinds of game: a picture out of each. He runs by himself: thumbs only jump and hit. */
+.kind img { display: block; width: calc(100% + 20px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -8px -10px 6px; image-rendering: pixelated; }
+[data-kind="endless-run"] .thumb:not([data-act="jump"]):not([data-act="attack"]) { display: none; }

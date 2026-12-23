@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|inside]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|kinds|kinds-desk|kinds-phone|inside]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
 const [PAGE, SHOTS, ONLY] = process.argv.slice(2).map((a, i) => (i < 2 ? path.resolve(a) : a));
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', bin: 'application/octet-stream', txt: 'text/plain' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', jpg: 'image/jpeg', png: 'image/png', woff2: 'font/woff2', bin: 'application/octet-stream', txt: 'text/plain' };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let red = 0; const check = (ok, what) => { console.log((ok ? 'PASS: ' : 'FAIL: ') + what); if (!ok) red++; };
 let broken = false;
@@ -343,6 +343,29 @@ async function sound(browser, url) {
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
+/** Another kind of game with one tap: he runs, the road has its dials, everything chosen before stays, and Undo leads back into the room. */
+async function kinds(browser, name, how, url) {
+  console.log('\n--- kinds, ' + name); const errors = [], phone = name === 'phone', page = await open(browser, how, errors, url); await ready(page); await wait(700); page.setDefaultTimeout(15000);
+  const tool = async (id) => { await page.locator((phone ? '.tabs ' : '#nav ') + `[data-tool=${id}]`).click(); await wait(300); }, shot = (what) => page.screenshot({ path: path.join(SHOTS, `kinds-${name}-${what}.png`) }), was = () => page.evaluate(() => Remi.app.game()), says = () => page.locator('#says').textContent(), tell = async (t) => { await page.locator('#wish').fill(t); await page.locator('#wish').press('Enter'); await wait(400); };
+  await tool('hero'); await page.getByRole('radio', { name: 'Tin' }).click(); await wait(300); const before = await now(page);
+  await tool('name'); await wait(300); check(await page.locator('.kind img').evaluateAll((l) => l.length === 2 && l.every((i) => i.naturalWidth > 100)), 'two kinds of game, each with a picture'); await shot('cards');
+  await page.locator('.kind[data-kind=endless-run]').click(); await wait(900); let g = await now(page);
+  check(g.kind === 'endless-run' && g.hero.look === 'tin' && g.room.join() === before.room.join() && g.name === before.name, 'one tap: an endless run, with the hero, the name and the room of before'); check(/Endless run/.test(await says()), 'he says what it is: ' + await says()); check(await page.locator('.kind[data-kind=endless-run]').getAttribute('aria-checked') === 'true', 'the card is marked'); await shot('run');
+  const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); check(wide[0] <= wide[1], 'nothing hangs over the edge ' + wide);
+  await tool('room'); check(await page.locator('#panelTitle').textContent() === 'Road' && await page.locator('.range').count() === 5 && (await was()).mode !== 'draw', 'Room is a Road with five dials'); await page.getByRole('button', { name: 'Show me' }).click(); await wait(5000); let w = await was(); check(w.mode === 'play' && w.metres > 30, `Show me: he has run ${w.metres} metres`); await shot('road');
+  await page.locator('#s-road-foes').fill('0'); await wait(1200); check((await now(page)).road.foes === 0 && (await was()).metres < 25, 'a dial lays another road'); await tell('more boxes'); check((await now(page)).road.boxes === 75, 'and so does a wish: ' + await says());
+  await tell('how do I win?'); check(/no end/.test(await says()), 'asked how to win he says that it has no end'); await tell('empty room'); check(/no room to draw/.test(await says()), 'and that there is no room');
+  await tool('name'); await page.getByRole('radio', { name: /Red evening/ }).click(); await wait(700); g = await now(page); check(g.kind === 'endless-run' && g.world.time === 'evening' && g.road.foes === 85, 'a beginning of its own'); 
+  await tool('moves'); await wait(500); await pull(page, phone, 'hand_n', -30, -45); await page.waitForFunction(() => document.querySelector('.puppetSays').textContent === '', null, { timeout: 60000 }); check(Object.keys((await now(page)).moves).length === 1, 'he learns a move here too');
+  await (phone ? page.locator('#play').tap() : page.locator('#play').click()); await wait(900); if (phone) check(await page.locator('.thumb').evaluateAll((l) => l.filter((b) => b.offsetWidth).map((b) => b.dataset.act).sort().join()) === 'attack,jump', 'thumbs have Jump and Hit, and no more');
+  await shot('play'); await page.waitForFunction(() => Remi.app.game().mode === 'lost', null, { timeout: 90000 }); await wait(300); w = await was(); await shot('over'); check(w.best > 0 && (await says()).startsWith(w.best + ' metres'), 'the run is over: ' + await says());
+  if (phone) await page.locator('#leave').click(); else await page.keyboard.press('Escape'); await wait(600); if (await page.evaluate(() => document.body.classList.contains('playing'))) { await page.locator('#leave').click(); await wait(300); }
+  await wait(700); await page.reload(); await ready(page); await wait(700); check((await now(page)).kind === 'endless-run' && (await was()).best === w.best, 'after a reload it is the same run, and the flag stands where it stood: ' + w.best);
+  const link = await page.evaluate(() => Remi.link.pack(Remi.app.now()).then((t) => Remi.link.unpack(t))); check(link.kind === 'endless-run', 'a link holds the run');
+  let n = 0; while ((await now(page)).kind && n++ < 30) { await page.locator('#undo').click(); await wait(130); } await wait(700); g = await now(page); check(!g.kind && JSON.stringify({ ...g, way: 0 }) === JSON.stringify({ ...before, way: 0 }), `Undo leads back into the room, nothing is lost (${n} steps)`); w = await was(); check(w.y > 450 || w.mode === 'title', 'and the game shows it'); await tool('room'); check(await page.locator('#panelTitle').textContent() === 'Room' && await page.locator('.map').count() === 1, 'Room is a room again'); await shot('back');
+  await wait(400); await tell('make it an endless runner'); check((await now(page)).kind === 'endless-run', 'a wish makes it too'); check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true }); await new Promise((r) => server.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({ channel: process.env.CHROME ? undefined : 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }).catch(() => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }));
@@ -361,6 +384,8 @@ async function sound(browser, url) {
     if (!ONLY || ONLY === 'odd') { await oddDesk(browser, url); await oddPhone(browser, url); }
     if (made) { await outOfTheZip(browser, made.zipFile, made.n); await badDay(browser, url); }
     if (!ONLY || ONLY === 'sound') await sound(browser, url);
+    if (!ONLY || /^kinds(-desk)?$/.test(ONLY)) await kinds(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
+    if (!ONLY || /^kinds(-phone)?$/.test(ONLY)) await kinds(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
   } catch (e) { check(false, String(e.stack || e).slice(0, 900)); }
   await browser.close(); server.close(); console.log(red ? `RED: ${red}` : 'GREEN'); process.exit(red ? 1 : 0);

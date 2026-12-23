@@ -31,7 +31,7 @@
 
   /** Only what is not as in the first game. */
   function pack(game) {
-    var first = choices.first(), slim = { remi: choices.all.version }, bytes;
+    var first = choices.first(), slim = { remi: game.remi }, bytes;
     Object.keys(game).forEach(function (k) { if (k !== 'way' && k !== 'remi' && JSON.stringify(game[k]) !== JSON.stringify(first[k])) slim[k] = game[k]; });
     bytes = new TextEncoder().encode(JSON.stringify(slim));
     var plain = function () { return '0' + text(bytes, bytes); };

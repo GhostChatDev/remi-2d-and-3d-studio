@@ -21,8 +21,9 @@ func clean(from: Variant) -> Dictionary:
 	var world := _part(c, "world")
 	var sound := _part(c, "sound")
 	var feel := _part(c, "feel")
+	var kind := _one(c.get("kind"), all.games, "side-action")
 	var out := {
-		"remi": int(all.version), "name": word(c.get("name")),
+		"remi": int(all.games[kind].since), "name": word(c.get("name")),
 		"hero": {"look": _one(hero.get("look"), all.heroes, first.hero.look), "main": _colour(hero.get("main")), "second": _colour(hero.get("second"))},
 		"world": {"mood": _one(world.get("mood"), all.moods, first.world.mood), "time": _one(world.get("time"), all.times, first.world.time)},
 		"room": room(c.get("room")), "feel": {},
@@ -30,6 +31,20 @@ func clean(from: Variant) -> Dictionary:
 		"noises": noises(c.get("noises")), "moves": moves(c.get("moves")), "way": way(c.get("way"))}
 	for key: String in all.feel:
 		out.feel[key] = _whole(feel.get(key), 0, 100, first.feel[key])
+	if kind != "side-action":                # a game of the first kind stays the same text as ever
+		out.kind = kind
+	if all.games[kind].has("road"):
+		out.road = {}
+		for key: String in all.games[kind].road:
+			out.road[key] = _whole(_part(c, "road").get(key), 0, 100, 50)
+	return out
+
+
+## The dials of a road as GameRoad.MANY: 1 is as tested, 0 never, 2 twice as often.
+static func many(road: Dictionary) -> Dictionary:
+	var out := {}
+	for thing: String in road:
+		out[thing] = road[thing] / 50.0
 	return out
 
 

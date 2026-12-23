@@ -127,12 +127,32 @@
     return { changes: { sound: { tune: tune } }, says: '"' + all.tunes[tune].name + '": ' + all.tunes[tune].says + '.' };
   }
 
+  /** "make it an endless runner", "back to a room": another kind of game. */
+  function kind(t, now) {
+    var to = /\b(endless|infinite|never ?ending)\b.*\b(run\w*|game|road|way)\b|\b(runner|running) game\b|\bauto ?runner\b|^(make it |make it an? |an? )?endless$/.test(t) ? 'endless-run' : /\b(back to|make it|give me|into) (a|the|my) (normal )?(room|platformer|platform game)( game| again)?$|\bfind the light$|\bnot endless\b/.test(t) ? 'side-action' : '';
+    if (!to) return null;
+    if (to === choices.kind(now)) return { says: to === 'endless-run' ? 'It is an endless run already. Its Road has five dials.' : 'You are in the room already.', act: 'open', tool: 'room' };
+    return { changes: { kind: to }, says: to === 'endless-run' ? 'Endless run! He runs by himself. Jump, jump once more in the air, and cut.' : 'Back in the room. Find the light.' };
+  }
+  /** More or fewer things on the road. */
+  var ON = [['foes', /\b(foes?|enem(y|ies)|monsters?|badd(y|ies))\b/], ['boxes', /\b(box(es)?|crates?)\b/], ['spikes', /\b(spikes?|traps?|thorns?)\b/], ['holes', /\b(holes?|gaps?|pits?)\b/], ['coins', /\b(coins?|gold|money)\b/]];
+  function road(t, now) {
+    if (!now.road) return null;
+    var on = ON.filter(function (k) { return k[1].test(t); }), c = {}, big = /\b(much|many|lots|a lot|way|loads|tons|full)\b/.test(t) ? 50 : 25;
+    var by = /\b(no|without|zero|none|remove|delete|0)\b/.test(t) && !/\bno (more|fewer|less)\b/.test(t) || /\bno more\b/.test(t) ? -100 : /\b(fewer|less|few|not so many|too many)\b/.test(t) ? -big : /\b(more|many|lots|a lot|add|full|double|extra)\b/.test(t) ? big : 0;
+    if (!on.length || !by || /\b(slow|fast|big|small|strong|weak|smart|colou?r)\w*\b/.test(t)) return null;
+    on.forEach(function (k) { c[k[0]] = Math.min(Math.max(now.road[k[0]] + by, 0), 100); });
+    if (on.every(function (k) { return c[k[0]] === now.road[k[0]]; })) return { says: by > 0 ? 'More of that does not fit on the road.' : 'There are none already.', pose: 'think' };
+    return { changes: { road: c }, n: 0, says: (by === -100 ? 'Gone: ' : by > 0 ? 'More on the road: ' : 'Fewer now: ') + on.map(function (k) { return k[0]; }).join(' and ') + '.' };
+  }
+
   function one(raw, now) {
     var t = choices.plain(raw).toLowerCase().replace(/\bwhy not\b/, '').replace(/\b(?:do not|don'?t|not) ((?:\w+ ){1,2})so\b/, '$1not so').replace(/[.!?\s]+$/, '').trim(), found, look, colour, mood, time;
     if (!t) return null;
     GRUMBLE.forEach(function (g) { t = t.replace(g[0], g[1]); }); TOO.forEach(function (w) { t = t.replace(w[0], w[1]); });
     if (/\b(who|what) are you\b|\byour name\b/.test(t)) return { says: "I'm Remi. This is my workshop, and I change your game when you tell me.", pose: 'wave' };
     if ((found = name(t, raw))) return found;
+    if ((found = kind(t, now) || road(t, now))) return found;
     if (/^(undo|go back|take (that|it) back|back)\b/.test(t)) return { act: 'undo', says: 'Taken back.' };
     if (/^redo\b/.test(t)) return { act: 'redo', says: 'There it is again.' };
     if (PLAY.test(t)) return { act: 'play', says: 'Have fun!' };
@@ -193,6 +213,15 @@
   var FILL = /(^|[\s,;])(please|can|could|would|will|you|let'?s|i|want|to|change|set|make|give|the|my|its|this|game('s)?|it|is|be|a|an|new)[\s,]*$/i;
   /** Several wishes in one line go one after the other: "make it night and jump higher". */
   function wish(text, now, how) {
+    if (!now.road) return heardOf(text, now, how);
+    var t = low(text), touch = how && how.touch;                             // a road has no light and no room of one's own
+    if (/^(how|what|where|when)\b.*\b(win|won|finish|beat|goal|the end|light|point)\b/.test(t)) return whole({ says: 'It has no end. See how far you come: every 100 metres stands a lamp, and a flag where you were at your best.', offers: [{ label: 'Play', act: 'play' }, { label: 'Show me', act: 'way' }] });
+    if (/^(how|what|which)\b.*\b(play|control\w*|jump|keys?|buttons?|hit|cut|run|walk)\b/.test(t) && !/\b(high|fast|far)\b/.test(t)) return whole({ says: touch ? 'Tap Play. Jump jumps, and once more in the air. Hit cuts foes and boxes.' : 'He runs by himself. Z or space jumps, and once more in the air. X cuts foes and boxes.', offers: [{ label: 'Play', act: 'play' }, { label: 'Show me', act: 'way' }] });
+    var a = heardOf(text, now, how);
+    if (a.changes.room) { delete a.changes.room; if (!Object.keys(a.changes).length) return whole({ says: 'In an endless run there is no room to draw. The road lays itself, and Road has a dial for foes, boxes, spikes, holes and coins.', offers: [{ label: 'Open Road', act: 'open', tool: 'room' }, { label: 'Back to a room', say: 'back to a room' }] }); }
+    return a;
+  }
+  function heardOf(text, now, how) {
     var raw = String(text || '').slice(0, 300).trim(), heard = words.abroad(raw), first, second, out, near, colour;
     if (!raw) return { says: 'Tell me what to change.', changes: {} };
     if (heard) raw = heard; else raw = words.quick(raw);
@@ -242,7 +271,7 @@
       if (!r) return;
       done.push(r.says); act = r.act || act; which = r.sound || which; begin = r.start || begin; pose = r.pose || pose; offers = r.offers || offers;
       Object.keys(r.changes || {}).forEach(function (k) {
-        if (k === 'name' || k === 'room') changes[k] = r.changes[k]; else changes[k] = Object.assign(changes[k] || {}, r.changes[k]);
+        if (k === 'name' || k === 'room') changes[k] = r.changes[k]; else if (k === 'kind') changes.kind = r.changes.kind; else changes[k] = Object.assign(changes[k] || {}, r.changes[k]);
       });
     });
     if (!done.length) return { says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", changes: {}, order: raw, pose: 'think', done: 0, missed: missed.length };

@@ -173,6 +173,8 @@
   function receipt(was, now) {
     var out = [], to = function (a, b, name) { if (a !== b) out.push((name ? name + ' ' : '') + a + ' to ' + b); }, bare = function (r) { return r.join().replace(/[of^]/g, '.'); };
     if (was.name !== now.name) out.push('Name: ' + now.name);
+    to(all.games[choices.kind(was)].name, all.games[choices.kind(now)].name);
+    if (was.road && now.road) Object.keys(now.road).forEach(function (k) { to(was.road[k], now.road[k], all.games[now.kind].road[k][0]); });
     to(all.heroes[was.hero.look].name, all.heroes[now.hero.look].name);
     ['main', 'second'].forEach(function (k, i) { if (was.hero[k] !== now.hero[k]) out.push(all.heroes[now.hero.look].zones[i][0] + ' ' + tint(was.hero[k]) + ' to ' + tint(now.hero[k])); });
     to(all.times[was.world.time].name, all.times[now.world.time].name); to(all.moods[was.world.mood].name, all.moods[now.world.mood].name);

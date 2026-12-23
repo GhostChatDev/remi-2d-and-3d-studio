@@ -65,7 +65,7 @@ func read(studio: String, path: String) -> Dictionary:
 	if not raw is Dictionary or not raw.has("remi"):
 		return {}
 	choices = _all.clean(raw)
-	if raw.has("room") and (not raw.room is Array or raw.room != choices.room):
+	if raw.has("room") and not choices.has("road") and (not raw.room is Array or raw.room != choices.room):
 		notes.append("the room was mended: walls all round, one start, one light")
 	return choices
 
@@ -122,6 +122,8 @@ func _data() -> void:
 		[_part(text, "const FEEL: Dictionary = {\n\t", "\"signature\""), "const FEEL: Dictionary = {\n\t\"blade\": %s, \"ghost\": %s, " % [_list(hero.blade), _list(hero.ghost)]]]
 	if _draws:
 		changes.append([_part(text, "const ROOM: Array[String] = [\n", "]\n"), "const ROOM: Array[String] = [\n" + "".join(_room().map(func(l: String) -> String: return "\t\"%s\",\n" % l))])
+	if choices.has("road"):
+		_edit("game/road.gd", [[_part(_text("game/road.gd"), "const MANY: Dictionary = {", "}\n"), "const MANY: Dictionary = {" + ", ".join(choices.road.keys().map(func(k: String) -> String: return "\"%s\": %s" % [k, _all.many(choices.road)[k]]))]])
 	if _draws and not as_tested():
 		changes.append(['const WAY_NEEDS: Array[String] = ["dash", "wall", "attack"]', 'const WAY_NEEDS: Array[String] = %s' % _list(_needs())])
 	if choices.sound.tune == "none":

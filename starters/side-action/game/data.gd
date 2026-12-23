@@ -44,6 +44,8 @@ const FOE: Dictionary = {
 
 ## One sign is one tile. # wall, - platform to jump through, ^ spikes, P hero, f foe, G goal, a..e, h places of HINTS, l lamp, w cloth, hanging from the wall above,
 ## o coin (game/coins.gd). 1 2 3 ...: the way the test bot walks (two tiles away from an edge it falls over). More signs: kit/action/act_map.gd.
+## The pictures of the place, baked from place.gd.
+const PLACE: String = "res://art/place"
 const TILE: int = 24
 const ROOM: Array[String] = [
 	"############################################################",

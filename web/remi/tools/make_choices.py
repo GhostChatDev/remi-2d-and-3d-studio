@@ -160,6 +160,17 @@ NOISES = {"jump": "Jump", "land": "Landing", "step": "Step", "dash": "Dash", "sw
 KINDS = {"chirp": "Chirp", "round": "Round", "zap": "Zap", "thump": "Thump", "puff": "Puff", "bell": "Bell", "string": "String", "knock": "Knock", "notes": "Notes", "crunch": "Crunch"}
 DIALS = {"high": ["Pitch", "deep", "high"], "long": ["Length", "short", "long"], "slide": ["Slide", "it falls", "it rises"], "rough": ["Edge", "soft", "rough"]}
 
+# The kinds of game. since: the number that a remi.json of this kind carries, so that an older page leaves it alone instead of breaking it. A kind without a room
+# has a road with dials: 0 none, 50 as tested (GameRoad.MANY 1.0), 100 twice as often. starts: beginnings of its own.
+GAMES = {
+    "side-action": {"name": "Find the light", "says": "a room, foes, and a way to the light", "since": 1, "room": True, "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes.", "keys": "Arrows walk, Z or space jumps, X hits, C dashes"},
+    "endless-run": {"name": "Endless run", "says": "he runs by himself, you jump and cut", "since": 2, "room": False, "canvas": "Your game. He runs by himself. Z or space jumps, once more in the air, X cuts.", "keys": "He runs by himself. Z or space jumps, once more in the air, X cuts",
+        "road": {"foes": ["Foes", "nobody", "a crowd"], "boxes": ["Boxes", "a free way", "boxes everywhere"], "spikes": ["Spikes", "none", "take care"], "holes": ["Holes", "firm ground", "one after another"], "coins": ["Coins", "none", "a rain of gold"]},
+        "starts": {
+            "sunny": {"name": "Sunny wood", "says": "a light way with a few boxes", "game": {"hero": {"look": "remi"}, "world": {"mood": "meadow", "time": "noon"}, "sound": {"tune": "run"}, "road": {"foes": 25, "boxes": 50, "spikes": 25, "holes": 50, "coins": 60}}},
+            "evening": {"name": "Red evening", "says": "fast, and many to cut", "game": {"hero": {"look": "tin"}, "world": {"mood": "ember", "time": "evening"}, "sound": {"tune": "clock"}, "road": {"foes": 85, "boxes": 65, "spikes": 45, "holes": 45, "coins": 45}}},
+            "gold": {"name": "Night of coins", "says": "gold on every step", "game": {"hero": {"look": "nettle"}, "world": {"mood": "mist", "time": "night"}, "sound": {"tune": "pond"}, "road": {"foes": 20, "boxes": 35, "spikes": 35, "holes": 60, "coins": 100}}}}}}
+
 SIGNS = {"#": ["block", "Block", "solid ground and walls"], "-": ["plank", "Plank", "jump through it from below"], "^": ["spikes", "Spikes", "they hurt"],
          "o": ["coin", "Coin", "to be collected"], "f": ["foe", "Foe", "wants a fight"], "P": ["start", "Start", "here the hero begins"], "G": ["light", "The light", "here the game is won"],
          ".": ["air", "Rubber", "takes away"]}
@@ -177,7 +188,7 @@ def moves():
 
 def main():
     data = {
-        "about": "Written by tools/make_choices.py. Change it there.", "version": 1,
+        "about": "Written by tools/make_choices.py. Change it there.", "version": 2, "games": GAMES,
         "name": {"first": "Little Lantern", "most": 24, "signs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-+/'"},
         "heroes": HEROES, "colours": {k: {"name": n, "ramp": r} for k, (n, r) in COLOURS.items()},
         "moods": {k: {"name": v[0]} for k, v in MOODS.items()},
