@@ -6,7 +6,7 @@
 
 ## Ready
 - Remi 2D: kinds "Side view action" and "Endless run", room drawing, moves, sounds, link, zip, the Godot project in one tap.
-- Ghost Chat's side: branch `claude/friendly-hamilton-xpwrse` in `ghost-chat`, three commits, 468 lines, with tests. Off until `NEXT_PUBLIC_REMI_URL` has an address. Files: `lib/remi/`, `components/remi/`, `app/(app)/remi/`.
+- Ghost Chat's side: branch `claude/friendly-hamilton-xpwrse` in `ghost-chat`, with tests. Off until `NEXT_PUBLIC_REMI_URL` has an address. Files: `lib/remi/`, `components/remi/`, `app/(app)/remi/`. With Ghost Code switched off it answers with an empty list of agents: Remi then offers nobody.
 - Godot's own editor in the browser ("the big workshop"), off.
 - Tools for every agent, one list, no packages: `node tools/godot/cli.mjs list` (shell) or the MCP server `tools/godot/server.mjs`. Both are copied into every new game.
 

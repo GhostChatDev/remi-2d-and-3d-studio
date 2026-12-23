@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|kinds|kinds-desk|kinds-phone|inside|keyboard|tabs|named|thumbs]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|kinds|kinds-desk|kinds-phone|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
@@ -371,6 +371,33 @@ async function kinds(browser, name, how, url) {
 }
 
 /** A phone's keyboard takes half of the picture: the box one types in stays whole, on top, and nothing hangs over the side. */
+/** A phone held upright inside Ghost Chat: its row and Safari's bars leave little. Everything has to be picked by a finger all the same. */
+async function small(browser, url, width, height) {
+  console.log(`\n--- small, ${width} x ${height}`); const errors = [], page = await open(browser, { viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url); page.setDefaultTimeout(3000); await ready(page); await wait(300);
+  const to = async (id) => { const tab = page.locator(`.tabs [data-tool=${id}]`); await tab.scrollIntoViewIfNeeded(); await tab.tap(); await wait(350); };
+  const room = () => page.evaluate(() => { const c = document.querySelector('.composerWrap').getBoundingClientRect(); return Math.round((c.height ? c.top : innerHeight) - document.querySelector('.tabs').getBoundingClientRect().bottom); });
+  const tap = (what) => page.locator(what).first().tap().then(() => true, () => false);
+  await to('hero'); let left = await room(); check(left >= 140, `the panel has room: ${left}`); await tap('.pick:has-text("Tin")'); check((await now(page)).hero.look === 'tin', 'a hero is picked with a finger'); await page.screenshot({ path: path.join(SHOTS, `small-${width}-${height}-hero.png`) });
+  await to('build'); check(await tap('.pick[data-agent=slash]') && await page.locator('.pick[data-agent=slash]').getAttribute('aria-checked') === 'true', 'and a builder');
+  for (const wish of ['how do i win?', 'make everything twice as fast and the foes slower']) { await page.locator('#wish').fill(wish); await page.locator('#wish').press('Enter'); await page.evaluate(() => document.activeElement.blur()); await wait(400);
+    const at = await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), says = r('#says'), b = r('.bubble'), g = r('#frame'); return { above: b.top >= r('.pageHeader').bottom - 1, below: b.bottom <= r('.tabs').top + 1, words: Math.round(says.height), picture: Math.round(g.width), over: Math.min(b.right, g.right) - Math.max(b.left, g.left) > 6 && Math.min(b.bottom, g.bottom) - Math.max(b.top, g.top) > 20, side: document.documentElement.scrollWidth <= innerWidth }; });
+    check(at.above && at.below && at.words >= 34 && at.picture >= 130 && !at.over && at.side, `his words stand free beside or over the picture ${JSON.stringify(at)}`); }
+  await to('room'); left = await room(); check(left >= 95, `drawing: room for the signs: ${left}`); check((await page.locator('#frame').boundingBox()).width >= width - 30, 'and the paper stays big'); await page.screenshot({ path: path.join(SHOTS, `small-${width}-${height}-room.png`) });
+  await to('hero'); check(await page.locator('.composer').isVisible(), 'the box for wishes is back');
+  await page.locator('#play').tap(); await wait(400); const free = await page.evaluate(() => { const s = document.querySelector('#says').getBoundingClientRect(); return [...document.querySelectorAll('.thumb')].filter((t) => { const r = t.getBoundingClientRect(); return r.width && r.left < s.right - 2 && r.right > s.left + 2 && r.top < s.bottom - 2 && r.bottom > s.top + 2; }).length; }); await page.screenshot({ path: path.join(SHOTS, `small-${width}-${height}-play.png`) }); check(free === 0, 'no thumb button on his words while one plays');
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
+/** Ghost Code is switched off there: Remi says so, and offers no agent who isn't there. */
+async function nobody(browser, url) {
+  console.log('\n--- nobody builds now'); const errors = [], context = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await context.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+  await page.route('**/ghost-chat', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace("['gamer', 'slash', 'architect', 'duo']", '[]') }); });
+  await page.goto(url + 'ghost-chat'); const f = page.frames()[1]; await f.waitForFunction(() => window.Remi && Remi.app && Remi.game.running() && !document.body.classList.contains('loading'), null, { timeout: 120000 });
+  await f.locator('#nav [data-tool=build]').click(); await wait(400); await page.screenshot({ path: path.join(SHOTS, 'nobody.png') });
+  check(await f.locator('.pick[data-agent]').count() === 0 && await f.getByRole('button', { name: /Copy the order|Build with/ }).count() === 0, 'no agent and no button that leads nowhere'); check(/not possible right now/.test(await f.locator('#panel').textContent()), 'he says it in one line');
+  await f.locator('#nav [data-tool=hero]').click(); await f.locator('#nav [data-tool=build]').click(); check(!errors.length, 'no error ' + errors.join(' | ')); await context.close();
+}
+
 async function keyboard(browser, url, width, height, left) {
   console.log(`\n--- keyboard, ${width} x ${left} of ${height}`); const errors = [], page = await open(browser, { viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url); page.setDefaultTimeout(12000); await ready(page); await wait(500);
   const type = async (what, box) => {
@@ -476,6 +503,8 @@ async function thumbs(browser, url) {
     if (!ONLY || /^kinds(-desk)?$/.test(ONLY)) await kinds(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^kinds(-phone)?$/.test(ONLY)) await kinds(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
+    for (const [w, h] of [[320, 523], [360, 515], [375, 508], [375, 485], [375, 602], [390, 619], [430, 694]]) if (!ONLY || ONLY === 'small' || ONLY === `small-${h}`) await small(browser, url, w, h);
+    if (!ONLY || ONLY === 'small' || ONLY === 'nobody') await nobody(browser, url);
     if (!ONLY || ONLY === 'keyboard') { await keyboard(browser, url, 412, 874, 422); await keyboard(browser, url, 360, 640, 330); for (const left of [480, 500, 540, 580]) await keyboard(browser, url, 412, 800, left); }
     if (!ONLY || ONLY === 'tabs') await tabs(browser, url);
     if (!ONLY || ONLY === 'named') await named(browser, url);

@@ -8,6 +8,7 @@
 
   function panel(into, el, button, group, o) {
     var ghost = Remi.ghost, ids = ghost.offered(), inside = ghost.inside(), busy = false;
+    if (!ids.length) { into.append(el('p', { class: 'hint', text: 'Building further is not possible right now. Your game is safe, and Keep saves it as a file.' })); return function () {}; }
     var words = el('textarea', { class: 'box asks', id: 'asks', rows: 4, maxlength: 4000, placeholder: 'One wish on each line. For example: a boss who throws bells' });
     var best = function () { return ids.indexOf(ghost.fits(words.value)) >= 0 ? ghost.fits(words.value) : ids[0]; }, who = function () { return ids.indexOf(chosen) >= 0 ? chosen : best(); };
     var go = button('primary wide', 'agent', '', hand), label = go.querySelector('span'), cards, fresh;

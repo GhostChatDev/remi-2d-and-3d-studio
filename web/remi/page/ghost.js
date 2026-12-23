@@ -1,7 +1,7 @@
 /* The game builders of Ghost Code: Ghost Gamer, Ghost Slash, Ghost Architect and Ghost Duo. Remi hands them the game as an order.
    Inside Ghost Chat (its page /remi shows this page in a frame) the order goes into Ghost Code's message box, by message:
      here  -> there   {type: 'remi:ready'}                             until somebody answers
-     there -> here    {type: 'ghostchat:remi', agents: [names]}        who can build there
+     there -> here    {type: 'ghostchat:remi', agents: [names]}        who can build there; nobody: Ghost Code is switched off
      here  -> there   {type: 'remi:build', id, agent, order}
      there -> here    {type: 'ghostchat:remi-build', id, ok, error}    error: sign_in or bad_request
    Anywhere else the order is copied, and a link leads to Ghost Code. Nothing is ever sent by itself, and no sign-in ever comes here.
@@ -36,7 +36,7 @@
   }
 
   // --- the talk with Ghost Chat ------------------------------------------------------------------------------------------------------------
-  var here = null, host = null, offered = [], waits = {}, changed = function () {};
+  var here = null, host = null, answered = false, offered = [], waits = {}, changed = function () {};
   /** The page around this one, if it is Ghost Chat. */
   function hostOf(win) {
     if (win.parent === win) return null;
@@ -51,16 +51,16 @@
     var d = e.data;
     if (!d || typeof d !== 'object') return;
     if (d.type === 'ghostchat:remi' && Array.isArray(d.agents)) {
-      var had = offered.join(); offered = Object.keys(AGENTS).filter(function (a) { return d.agents.indexOf(a) >= 0; });
-      if (offered.join() !== had) changed();
+      var had = answered + offered.join(); answered = true; offered = Object.keys(AGENTS).filter(function (a) { return d.agents.indexOf(a) >= 0; });
+      if (answered + offered.join() !== had) changed();
     }
     if (d.type === 'ghostchat:remi-build' && typeof d.id === 'string' && Object.prototype.hasOwnProperty.call(waits, d.id)) { waits[d.id](d.ok === true ? 'ok' : d.error === 'sign_in' ? 'sign_in' : 'no'); }
   }
   function begin(win, onChange) {
-    here = win; changed = onChange || changed; offered = []; host = hostOf(win);
+    here = win; changed = onChange || changed; offered = []; answered = false; host = hostOf(win);
     if (!host) return;
     win.addEventListener('message', heard);
-    var n = 0, call = function () { if (offered.length || n++ > 30) return; here.parent.postMessage({ type: 'remi:ready' }, host); here.setTimeout(call, 1000); };      // the page around may still be waking up
+    var n = 0, call = function () { if (answered || n++ > 30) return; here.parent.postMessage({ type: 'remi:ready' }, host); here.setTimeout(call, 1000); };      // the page around may still be waking up
     call();
   }
   /** Hands the order over: 'ok', 'sign_in' (Ghost Chat opens it), or 'no' (then it is copied). */
@@ -73,6 +73,6 @@
     });
   }
 
-  Remi.ghost = { AGENTS: AGENTS, CODE: CODE, MOST: MOST, fits: fits, order: order, begin: begin, build: build, hostOf: hostOf, inside: function () { return offered.length > 0; }, offered: function () { return offered.length ? offered : Object.keys(AGENTS); } };
+  Remi.ghost = { AGENTS: AGENTS, CODE: CODE, MOST: MOST, fits: fits, order: order, begin: begin, build: build, hostOf: hostOf, inside: function () { return answered; }, offered: function () { return answered ? offered : Object.keys(AGENTS); } };
   if (node) module.exports = Remi.ghost;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -70,6 +70,15 @@ test('inside Ghost Chat: calls until somebody answers, hands over, and hears the
   assert.equal(await ghost.build('gamer', 'x'.repeat(ghost.MOST + 1)), 'no');
 });
 
+test('Ghost Chat answers that nobody can build now (Ghost Code is switched off): he stops asking and offers nobody', () => {
+  const w = win(GC); let news = 0;
+  ghost.begin(w, () => news++);
+  w.hears({ type: 'ghostchat:remi', agents: [] });
+  assert.equal(ghost.inside(), true); assert.deepEqual(ghost.offered(), []); assert.equal(news, 1, 'the panel is drawn anew');
+  w.timers.shift()[0](); assert.equal(w.said.length, 1, 'an answer is an answer');
+  w.hears({ type: 'ghostchat:remi', agents: ['duo'] }); assert.deepEqual(ghost.offered(), ['duo']); assert.equal(news, 2, 'switched on again');
+});
+
 test('on its own website nothing is said to anybody, and all four stand there', async () => {
   const w = win('https://somewhere.example');
   ghost.begin(w);
