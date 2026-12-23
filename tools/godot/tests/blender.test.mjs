@@ -66,6 +66,15 @@ test('a Blender on the PATH is taken; the answer names what is wrong for a game'
   assert.deepEqual([n.code, n.text], [1, 'There is no body with faces in it.']);
 });
 
+test('a machine whose python3 has no Blender, but a blender-python has (Ghost Code): that one is taken', posix, () => {
+  const cwd = game(), home = folder({ 'answer.json': JSON.stringify({ no: 'asked' }) }), py = join(home, 'blender-python');
+  put(join(home, 'python3'), `#!/bin/sh\necho '["3.12", "${join(home, 'python3')}", ""]'\n`);
+  put(py, `#!/bin/sh\nif [ "$1" = "-c" ]; then echo '["3.13", "${py}", "5.3.0"]'; exit 0; fi\nfor last; do :; done\n/bin/cp "${home}/answer.json" "$last/out.json"\n`);
+  for (const p of ['python3', 'blender-python']) chmodSync(join(home, p), 0o755);
+  const env = { ...bare, PATH: home };
+  assert.equal(cli(['blender', 'look', 'a.glb'], { cwd, env }).text, 'asked', 'it gets the work');
+});
+
 test('lighten and sheet ask Blender for what was meant, and say how to go on', posix, () => {
   const cwd = game();
   put(join(cwd, 'a_light.glb'), 'x'.repeat(2048)); put(join(cwd, 'a_light_far.glb'), 'x');

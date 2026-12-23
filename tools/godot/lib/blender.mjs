@@ -3,7 +3,8 @@
 //   python()                        a Python 3.13, which the module needs; '' when there is none
 //   way(studio)                     the words that say how to get it
 //   await job({ do: 'look', ... }, { limit, signal })      { value, text }: blender/job.py gets the data and gives a value, or it is a Refusal
-// Taken is, in this order: BLENDER (a program), the module that tools/setup.mjs put into OURS, the module of the Python here, a Blender on the PATH or in its usual place.
+// Taken is, in this order: BLENDER (a program), the module that tools/setup.mjs put into OURS, the module of the Python here, that of a `blender-python`
+// (Ghost Code's machines call it so: their python3 is another one), a Blender on the PATH or in its usual place.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -86,7 +87,7 @@ export function find({ again = false } = {}) {
     const env = { PYTHONPATH: [ours(), process.env.PYTHONPATH].filter(Boolean).join(delimiter) };
     for (const [file, ...lead] of pythons()) if (ask(file, lead)?.[0] === NEEDS && (known = module(file, lead, env, 'tools/setup.mjs'))) return known;
   }
-  for (const p of ['python3', 'python']) if ((known = module(p, [], {}, 'the Python here'))) return known;
+  for (const p of ['python3', 'python', 'blender-python']) if ((known = module(p, [], {}, 'the Python here'))) return known;
   for (const p of programs()) if ((known = whole(p, 'installed'))) return known;
   return null;                                                      // not kept: it may be there at the next call
 }

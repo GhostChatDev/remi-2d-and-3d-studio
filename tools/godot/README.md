@@ -76,7 +76,7 @@ node tools/godot/cli.mjs blender bake art/barrel_light.glb what=both fine=art/ba
 node tools/godot/cli.mjs blender sheet art/hero.glb to=art/hero.png size=48,64 move=walk view=four
 ```
 
-- **Blender** is taken where it is: the program that `BLENDER` names, the module of `node tools/setup.mjs blender` (in the studio; 430 MB, 1 GB on the disk, needs Python 3.13), a Python that has `bpy`, or a Blender on the PATH. It runs without a window and draws on the processor, so it needs no screen and no graphics card. Blender is GPL: it stays a tool on the machine, nothing of it goes into a game. What you make with it is yours.
+- **Blender** is taken where it is: the program that `BLENDER` names, the module of `node tools/setup.mjs blender` (in the studio; 430 MB, 1 GB on the disk, needs Python 3.13), a Python that has `bpy` (`python3`, or `blender-python` as on Ghost Code's machines), or a Blender on the PATH. It runs without a window and draws on the processor, so it needs no screen and no graphics card. Blender is GPL: it stays a tool on the machine, nothing of it goes into a game. What you make with it is yours.
 - **The library** is Poly Haven, all CC0. It asks `api.polyhaven.com` and `dl.polyhaven.org`, and sends the name of the thing and the word `godot-studio-tools`, nothing about you or the game. Every file is checked by its sum and kept in the cache folder of the user (`library`), so the second time needs no network. Each thing gets a line in the game's `CREDITS.md`.
 - Shade baked into the points of a model (`bake`, `what=corners`) is only seen when the material asks for it. `tools/shade_import.gd`, which `bake` puts into the game, does that at each import.
 
