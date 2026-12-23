@@ -73,7 +73,23 @@ Each kind comes when its toolbox part is finished (PLAN.md, waves 1 to 3): paint
 1. Play links that stay, with a picture of the game.
 2. "Make your own from this" on a shared game, if its maker allows it.
 3. Report button, and rules for what may be shared.
-4. Download for Windows, Mac, Linux; later phone stores (needs the owner's keys).
+4. Download of a finished game for Windows, Mac and Linux.
+
+### Stage 6: The Remi Studio apps (the final step)
+Begins only when stages 1 to 5 are finished. One studio, three shells round the same page, made the way PipReader's apps are made (its Android project, and its one Apple project for iPhone, iPad and Mac).
+1. **Android:** an APK to install by hand, and the bundle that Google Play wants.
+2. **Mac:** an app in a DMG, signed and checked by Apple, so that it opens without a warning.
+3. **iPhone and iPad:** first by TestFlight for testers, then the App Store.
+4. **In all three:** making and playing work without internet, games are kept on the device, photos come from the camera or the library, sharing uses the phone's own sheet, controllers work. Only the AI wishes need internet and sign-in.
+5. **Stores:** pictures, words, age rating, privacy answers. What may be sold inside an iPhone or Android app, and how, is checked against the stores' rules of that day before AI wishes are paid for there.
+
+| App | Where it is built | What only the owner can give |
+|---|---|---|
+| Android | here | the signing key; a Google Play account for the store |
+| Mac | on a Mac with Xcode | an Apple Developer account |
+| iPhone, iPad | on a Mac with Xcode | the same Apple Developer account |
+
+**Finished when:** each app is installed on a real device, a game is made, closed, found again, played without internet and shared; and the owner says yes.
 
 ## What can go wrong, and what we do
 | Danger | Answer |
@@ -89,6 +105,7 @@ Each kind comes when its toolbox part is finished (PLAN.md, waves 1 to 3): paint
 2. Stage 2: read and merge the small changes; tap once to make the start game a template on GitHub.
 3. Stage 3: the free share for new people, and whether all agents or only the game agents may use the Godot tools.
 4. Stage 5: what may be shared, and the address (for example remi.ghostchat.tech).
+5. Stage 6: the Android signing key, the store accounts, and a Mac to build on.
 
 ## Not known yet
 No real picture order was made and paid. No real phone was used. The small AI's price for a wish is not measured. Whether the name "Remi Studio" is free was not checked.
