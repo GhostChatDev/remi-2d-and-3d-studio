@@ -1,6 +1,6 @@
 # {{title}}
 
-A Godot 4.7 endless run: he runs by himself, faster at each post, one jumps and cuts, the dark comes behind. Make it this person's own, step by step.
+A Godot 4.7 endless run: he runs by himself, faster at each post, one jumps and cuts, the dark behind him. Make it this person's own, step by step.
 
 ## First: give hero and foe a look of their own
 All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bones, parts. Everybody else has these.
@@ -38,7 +38,7 @@ In the studio, `{{studio}}`: `grep "^36" CONTENTS.md` gives the lines of 36.
 |---|---|
 | Moving, hitting | 04 §1-3, 36 §1-3 |
 | Foes, a boss | 36 §4-5, 34 §4-5 |
-| More pieces, what gets harder when | 11 §1-6, 14 §1-4 |
+| More pieces, harder later | 11 §1-6, 14 §1-4 |
 | Art, animation, sound | 24 §1-5, 40 |
 | Saves, shipping | 08 §9, 12 §1-7, 09 §1-5 |
 
