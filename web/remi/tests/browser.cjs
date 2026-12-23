@@ -105,7 +105,7 @@ async function person(browser, name, how, url) {
   await tool('sound'); await page.getByRole('radio', { name: /pond/i }).click(); await page.locator('#s-music').fill('3'); await wait(200); const s = (await now(page)).sound; check(s.tune === 'pond' && s.music === 3, 'SOUND'); await shot('9-sound');
   await page.getByRole('radio', { name: 'Every sound' }).click(); await page.getByRole('radio', { name: 'A hit' }).click(); await page.getByRole('radio', { name: 'Bell' }).click(); await page.locator('#s-n-high').fill('90'); await wait(700); const line = () => page.locator('.noise').evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n; });
   const drawn = await line(); check(JSON.stringify((await now(page)).noises) === '{"hit":{"kind":"bell","high":90,"long":50,"slide":50,"rough":50}}' && drawn > 400, 'EVERY SOUND: a blow rings like a bell, and its line is drawn');
-  await page.locator('#panel').getByRole('button', { name: 'Surprise me' }).click(); await wait(400); check((await now(page)).noises.hit && await line() !== drawn, 'dice make another one'); await shot('9-noises'); await page.getByRole('radio', { name: 'As tested' }).click(); await wait(300); check(!Object.keys((await now(page)).noises).length, 'and the tested one comes back'); await page.locator('#undo').click(); await wait(300);
+  await page.locator('#panel').getByRole('button', { name: 'Surprise me' }).click(); await wait(400); const dice = await line(); check((await now(page)).noises.hit && dice !== drawn, 'dice make another one'); await shot('9-noises'); await page.getByRole('radio', { name: 'As tested' }).click(); await wait(300); check(!Object.keys((await now(page)).noises).length, 'and the tested one comes back'); await page.locator('#undo').click(); await wait(500); check((await now(page)).noises.hit && await line() === dice, 'Undo brings back his own, and its line');
   const say = async (t) => { await page.locator('#wish').fill(t); await page.locator('#wish').press('Enter'); await wait(350); return page.locator('#says').textContent(); };
   await say('make it evening and jump higher'); let n = await now(page); check(n.world.time === 'evening' && n.feel.jump > 50, 'words change the game'); await say('play as Remi'); check((await now(page)).hero.look === 'remi', 'play as Remi');
   const under = page.locator('#bubbleActs'); check(/Get to the light/.test(await say('how do i win')) && /^Show me/.test(await under.textContent()), 'QUESTIONS get an answer, with a button'); await shot('a-answer');
@@ -262,6 +262,14 @@ async function oddDesk(browser, url) {
 
   await page.evaluate(() => Remi.tools.open('keep')); await page.locator('.box').fill(JSON.stringify({ remi: 1, name: 'Torn Room', room: ['###'], world: { mood: 'ember', time: 'never' } })); await page.getByRole('button', { name: 'Open the text' }).click(); await wait(200); check(/Torn Room/.test(await says()) && /room/.test(await says()) && /world/.test(await says()), 'a torn game opens, and he says what he had to mend: ' + await says());
   await page.locator('.box').fill(JSON.stringify({ remi: 1, name: 'Whole', hero: { look: 'tin' } })); await page.getByRole('button', { name: 'Open the text' }).click(); await wait(200); check(await says() === '"Whole" is open.', 'one that only leaves things out needs no mending: ' + await says());
+
+  await page.evaluate(() => { Remi.app.set({ name: 'My Own', noises: { jump: { kind: 'zap' } }, sound: { loud: 2, music: 1 } }); Remi.tools.open('name'); }); await wait(300); const mine = await now(page), card = (n) => page.getByRole('radio', { name: new RegExp('^' + n) });
+  for (const n of ['The climb', 'Coin run', 'Hall of hammers', 'The long way', 'First steps']) {
+    await card(n).click(); await wait(250); const g = await now(page), of = await page.evaluate((x) => Object.values(Remi.choices.all.starts).find((s) => s.name === x).game, n);
+    check(await card(n).getAttribute('aria-checked') === 'true' && g.room.join() === of.room.join() && g.hero.look === of.hero.look && g.sound.tune === of.sound.tune && JSON.stringify([g.world, g.feel]) === JSON.stringify([of.world, of.feel]), n + ' begins: ' + await says());
+    check(g.name === mine.name && JSON.stringify(g.noises) === JSON.stringify(mine.noises) && g.sound.loud === 2 && g.sound.music === 1, 'its name, his own sounds and how loud it is stay: ' + JSON.stringify(g.sound));
+    await page.locator('#undo').click(); await wait(200); check(JSON.stringify(await now(page)) === JSON.stringify(mine), 'and one Undo brings all of it back');
+  }
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 

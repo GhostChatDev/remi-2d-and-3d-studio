@@ -11,7 +11,7 @@ func run() -> void:
 	var ways: Array = JSON.parse_string(FileAccess.get_file_as_string(home.path_join("web/remi/tests/godot/ways.json")))
 	_refuse()
 	ways.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.feel.jump + a.feel.air + a.feel.speed < b.feel.jump + b.feel.air + b.feel.speed)
-	_whole("low", _text("Low and Slow", ways[0], 0, "tin").merged({"moves": _moves(), "noises": {"jump": {"kind": "zap", "high": 80}, "light": {"kind": "bell"}}}), ["kits= pic , rig"], "Low and Slow")
+	_whole("low", _text("Low and Slow", _with_sign(ways[0], "b"), 0, "tin").merged({"moves": _moves(), "noises": {"jump": {"kind": "zap", "high": 80}, "light": {"kind": "bell"}}}), ["kits= pic , rig"], "Low and Slow")
 	_own_moves("low")
 	var sounds := FileAccess.get_file_as_string(_at("low/game/sounds.gd"))
 	check("\t\"jump\": {\"kind\":\"zap\",\"high\":80,\"long\":50,\"slide\":50,\"rough\":50},\n\t\"light\": {\"kind\":\"bell\"" in sounds, "low: his own sounds stand in game/sounds.gd, one on a line")
@@ -23,7 +23,12 @@ func run() -> void:
 	_put("low/game/data.gd", data)
 	check("187.68" in data and "SHAKE: float = 0.1" in data and _command(_at("low"), ["check", "tests/test_rules"]) == 0, "low: and with a high jump and hardly any shake%s" % ("" if "CHECK: PASS" in said else "\n" + said))
 	ways.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.feel.jump - a.feel.air < b.feel.jump - b.feel.air)
-	_whole("long", _text("Long in the Air", ways[-1], 100, "nettle"), [], "Long in the Air")
+	_whole("long", _text("Long in the Air", _with_sign(ways[-1], "."), 100, "nettle"), [], "Long in the Air")
+
+
+## The same room with another sign in place of a: most rooms that somebody draws do not teach how to run, and many teach nothing.
+func _with_sign(from: Dictionary, sign_: String) -> Dictionary:
+	return from.merged({"room": from.room.map(func(line: String) -> String: return line.replace("a", sign_))}, true)
 
 
 ## A text as Keep saves it, with weight and shake at one end.
@@ -60,6 +65,11 @@ func _refuse() -> void:
 	check(_new("no", [good, "kits=nobody"]) == 1 and "'nobody'" in said, "from= does not hide a kit that is not there")
 	check(_new("no", [good, good]) == 2 and _new("no", ["kits=rig", good, "kits=pic"]) == 2, "each of the two words stands there once")
 	check(not DirAccess.dir_exists_absolute(_at("no")), "and none of them left a folder behind")
+	var remi: RefCounted = load(home.path_join("tools/remi.gd")).new()
+	remi.read(home, _at("good.json"))
+	check(remi.notes.is_empty(), "a text that leaves out the room gets the first one, and nobody is told that a room was mended %s" % [remi.notes])
+	_put("broken.json", JSON.stringify({"remi": 1, "room": "a yard"}))
+	check(remi.read(home, _at("broken.json")).get("room", []).size() == 24 and remi.notes.size() == 1, "a room that is none is mended, and that is said %s" % [remi.notes])
 
 
 ## One command, then the tests of the new game that play its room and press its buttons.

@@ -12,8 +12,10 @@ func run() -> void:
 	_same_words()
 	_all_clean()
 	_each_different()
+	_never_nothing()
 	await _worn()
 	await _back()
+	_as_in_the_game()
 
 
 func _same_words() -> void:
@@ -58,6 +60,22 @@ func _each_different() -> void:
 	check(same.is_empty(), "every dial changes every kind %s" % [same])
 
 
+## All dials at any place: numbers all through, or the browser gets a sound that is none.
+func _never_nothing() -> void:
+	var bad := PackedStringArray()
+	for kind: String in GameSounds.KINDS:
+		for corner in 16:
+			var how := _how(kind, 100 * (corner & 1), 50 * (corner & 2), 25 * (corner & 4), 100 * int(corner > 7))
+			for event: String in ["swing", "coin"]:
+				var s := GameSounds.render(event, how)
+				var sum := 0.0
+				for x in s:
+					sum += x
+				if is_nan(sum) or is_inf(sum) or not SndChip.peak(s) > 0.3:
+					bad.append("%s %s %s" % [event, kind, how.values().slice(1)])
+	check(bad.is_empty(), "every kind with all dials at their ends is a sound that can be played %s" % [bad])
+
+
 func _choose(noises: Dictionary) -> void:
 	var c: Dictionary = game.mine.duplicate(true)
 	c.noises = noises
@@ -90,6 +108,15 @@ func _worn() -> void:
 	game.hear(JSON.stringify({"do": "hear", "sound": "step"}))
 	game.hear(JSON.stringify({"do": "hear", "sound": "nothing"}))
 	var told := game.said.filter(func(w: Dictionary) -> bool: return w.e == "noise")
+	var long := _how("bell", 0, 100, 0, 100)
+	await _choose({"light": long})
+	var from := Time.get_ticks_usec()
+	GameSounds.render("light", long)
+	var once := Time.get_ticks_usec() - from
+	from = Time.get_ticks_usec()
+	game.hear(JSON.stringify({"do": "hear", "sound": "light"}))
+	var heard := Time.get_ticks_usec() - from
+	check(heard < once / 3 and game.said.back().wave.max() > 40, "to hear one that is worn does not work it out again: %.0f ms, the work takes %.0f" % [heard / 1000.0, once / 1000.0])
 	check(told.size() == 2 and told[0].own and told[0].wave.size() == 72 and told[0].wave.max() > 30 and not told[1].own and told[1].wave.is_empty(), "the page can hear one by itself and gets its line")
 
 
@@ -98,3 +125,18 @@ func _back() -> void:
 	check(GameSounds.hero.keys() == ["hit_1", "hit_2", "hit_3", "hit_4"] and GameSounds.foe == {"as": "foe"} and SndBox._stream("coin").resource_path.ends_with("coin.wav"), "one sound stays, the others are the tested ones again")
 	await _choose({"jump": {"kind": "boom"}, "horn": _how("bell")})
 	check(GameSounds.hero.is_empty(), "of broken sounds none comes in")
+
+
+## Who presses "Hear it" hears what the game plays: the blow meets the foe of this game, and a blade begins at its beginning.
+func _as_in_the_game() -> void:
+	var foe: Dictionary = {"weight": 2, "material": GameData.FOE.material}
+	for own: bool in [false, true]:
+		GameSounds.wear({"swing": _how("knock"), "hit": _how("knock"), "fall": _how("knock")} if own else {})
+		SndLayers.history.clear()
+		for event: String in ["hit", "fall", "swing"]:
+			GameSounds.hear(event)
+		var lines := SndLayers.history.map(func(h: Dictionary) -> String: return h.line)
+		check(lines[0] == SndLayers.line("hit", foe, GameSounds.hero) and lines[1] == SndLayers.line("die", foe, GameSounds.foe), "%s: a hit and a falling foe sound as in the game %s" % ["own" if own else "tested", lines.slice(0, 2)])
+		var late: Array = SndLayers.history[2].parts.map(func(part: Dictionary) -> float: return part.start - SndLayers.history[2].step)
+		check(late.min() >= 0.0 and late.max() < 12.0, "%s: and a swing is heard from its beginning %s" % ["own" if own else "tested", late])
+	GameSounds.wear({})

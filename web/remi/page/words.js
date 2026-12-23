@@ -15,6 +15,8 @@
 
   // --- questions -----------------------------------------------------------------------------------------------------------------------------
   var ASKS = /^((so|but|ok|okay|hey|and|um|please|tell me|remi)[, ]+)*(how|what|where|which|why|who|whats|what's|hows|how's|wheres|where's)\b/, MAKE = /\b(make|let|change|get|turn|set|give|put|add|draw|edit|delete|remove|erase|colou?r|paint)\b/;
+  var LOTS = { says: 'Lots! Tell me in your own words. For example one of these.', offers: [say('Make it night'), say('More coins'), DICE], pose: 'wave' }, FOE = /\b(foes?|enem(y|ies)|monsters?|bad guys?)\b/;
+  var DRAWN = { says: 'That you draw yourself: take a sign and put it where you like.', offers: [go('Draw the room', 'room')] };
   var HELP = [say('One foe less'), say('Higher jumps', 'jump higher'), SHOW];
   var TOOL = [[/\b(moves?|animat\w*|poses?|dance)\b/, 'moves'], [/\b(music|sounds?|tunes?|songs?|noise)\b/, 'sound'], [/\b(names?|title|called)\b/, 'name'], [/\b(blocks?|walls?|ground|floor|rooms?|levels?|maps?|light|spikes?|coins?|foes?|enem(y|ies)|draw|erase)\b/, 'room'],
     [/\b(hero|character|player|skin|clothes|colou?rs?)\b/, 'hero'], [/\b(time|weather|sky|background|world|mood)\b/, 'world'], [/\b(speed|feel|jump\w*)\b/, 'feel'], [/\b(save|file|download|keep)\b/, 'keep'], [/\b(builders?|agents?)\b/, 'build']];
@@ -28,14 +30,20 @@
     if (is(/\bgodot\b|\bsource ?(code|files?)\b|\bcode source\b|\b(the|its|my|open|game) source\b|\b(what|which|game) engine\b|\b(unity|unreal|game ?maker)\b|\b(the|my|its|whole|all|game|games) code\b|\b(get|see|edit|change|read|want|have|download) code\b|\b(whole|full|entire|complete) project\b|\b(code|program) (it|this|that|on|more|further|my ?self)\b/) && !is(/\b(ghost|cheat|qr|secret) code\b/))
       return { act: 'open', tool: 'keep', says: is(/\b(unity|unreal|game ?maker)\b/) ? 'For other engines I can make nothing. A whole Godot project I can, and Godot is free.' : 'You get the whole game as a Godot project: code, pictures and sounds, with all you chose. Godot is free.', offers: [PROJECT], pose: 'cheer' };
     if (is(/^(is|will|does|did) (it|this|that|my game|everything)\b.*\b(saved?|kept|safe|gone|lost)\b/) || asks && is(/\b(save|saved|safe)\b/)) return { says: 'I keep your games by myself, in this browser. A file from Keep is safe everywhere.', offers: [go('Open Keep', 'keep')] };
+    if (is(/^(yes|yeah|yep|sure|no|nope|ok|okay|fine)( remi)?$/)) return { says: 'All right. Tap a button here, or tell me what to change.', offers: [PLAY, DICE] };
+    if (is(/^(((this|that|it|the game|my game) is|its|it's|thats|that's) )?((so |very |really )?(cool|wow|nice|lol|haha|great|super|awesome|amazing|perfect|yay|good( job)?|well done|pretty)|i (really )?(love|like) (it|this|you)|(i|we) (won|did it|got it|made it))( remi)?$/)) return { says: 'That makes me happy! What shall we change next?', offers: [PLAY, DICE], pose: 'cheer' };
+    if (is(/\b(need|want|give me|get|some) (some )?help\b|^(can|could|will) you help\b|\b(don'?t|do not) (understand|get (it|this))\b/)) return LOTS;
+    if (is(/^(is|are|does|did|was|were|when (is|are|do|does|will|can))\b/) && !is(MAKE) && !is(/\b(possible|won|danc\w*|animat\w*|poses?)\b/)) { var n = near(t); return n && n.says ? n : UNKNOWN; }      // it only asks: nothing is changed
     if (!asks) return null;
+    if (is(/\b(move|put|bring)\b.*\b(light|goal|exit|start|foes?|coins?|spikes?|walls?)\b/)) return DRAWN;
+    if (is(/\b(undo|go back|take (it|that) back)\b/)) return { says: 'The arrow above the game takes the last change back. Or just say: undo.', offers: [{ label: 'Undo', act: 'undo' }] };
     if (is(/\b(how|where)\b.*\b(change|edit|pick|choose|find|draw|make|write) (a |the |my |his |own )*\w+( of (the |my |his )*\w+)?$/) && place(t)) return place(t);   // "how do I change the music": which one, nobody said
     if (is(/\bghost\b|\bbuilders?\b/) && is(/\b(what|who|whats)\b/)) return { says: 'Ghost Code is where bigger wishes are built, by four builders on ghostchat.tech. You see the price before anything is paid.', offers: [go('Look at them', 'build')] };
-    if (is(/\bwhat('s| is)? ?(this|it|here|all this)( (game|page|place|thing|for|about|here))*$|\bwhats (this|it|here)\b|\bwhat (does|do) (this|it|you) do\b|\bwhat (can|could|should) i do here\b/)) return { says: 'My workshop. You change a thing, I build it in at once, and you play it.', offers: [PLAY, say('Make it night'), DICE], pose: 'wave' };
-    if (is(/\bwhat (can|could|should) (i|you) (do|say|write|type|ask|change)\b/)) return { says: 'Lots! Tell me in your own words. For example one of these.', offers: [say('Make it night'), say('More coins'), DICE], pose: 'wave' };
-    if (is(/\b(win|won|finish|beat|goal|the end|exit|supposed to|have to do|must i do|should i do|do i do|do i have to|the point|(where|wheres|where's|how|get|reach)\b.*\blight)\b/) && !is(/\b(change|move|put|colou?r|draw|edit)\b/)) return { says: 'Get to the light, then you have won. He can jump off walls too, to climb.', offers: [SHOW, PLAY] };
+    if (is(/\bwhat('s| is)? ?(this|it|here|all this)( (game|page|place|thing|for|about|here))*$|\bwhats (this|it|here)\b|\bwhat (does|do) (this|it|you) do\b|\bwhat (can|could|should) i do here\b|\bhow (does|do) (this|it|that)( game| page)? work\b/)) return { says: 'My workshop. You change a thing, I build it in at once, and you play it.', offers: [PLAY, say('Make it night'), DICE], pose: 'wave' };
+    if (is(/\bwhat (can|could|should) (i|you) (do|say|write|type|ask|change)\b/)) return LOTS;
+    if (is(/\b(win|won|finish|beat|goal|the end|exit|supposed to|have to do|must i do|should i do|do i do|do i have to|the point|(where|wheres|where's|how|get|reach)\b.*\blight|where (do|should|shall) i go)\b/) && !is(FOE) && !is(/\b(change|move|put|colou?r|draw|edit)\b/)) return { says: 'Get to the light, then you have won. He can jump off walls too, to climb.', offers: [SHOW, PLAY] };
+    if (is(/\b(get|climb) (up|over|past|across)\b/) || !is(MAKE) && is(/\b(jump|climb)/)) return { says: touch ? 'Tap Jump, and hold it to jump higher. At a wall tap it again and he climbs.' : 'Z or the space bar, and hold it to jump higher. At a wall press it again and he climbs.', offers: [PLAY] };
     if (!is(MAKE)) {
-      if (is(/\bjump/)) return { says: touch ? 'Tap Jump, and hold it to jump higher. At a wall tap it again and he climbs.' : 'Z or the space bar, and hold it to jump higher. At a wall press it again and he climbs.', offers: [PLAY] };
       if (is(/\bdash/)) return { says: touch ? 'Tap Dash. It also works in the air.' : 'Press C. It also works in the air.', offers: [PLAY] };
       if (is(/\b(hit|attack|fight|kill|strike|cut|beat|punch)/)) return { says: touch ? 'Tap Hit. Tap it three times for three blows.' : 'Press X. Press it three times for three blows.', offers: [PLAY] };
       if (is(/\b(restart|start (it )?(again|over|anew)|begin again|from the start|play again|try again)\b/)) return { says: touch ? 'Tap the round arrow beside the cross.' : 'While you play, click the round arrow beside the cross.', offers: [PLAY] };
@@ -71,12 +79,20 @@
     [/\b(looks?|be|make it|like) like\b|\blike (in )?(minecraft|mario|zelda|sonic|roblox|fortnite|pokemon|hollow knight|celeste)\b/, 'I make looks of my own, not copies. Shall I roll one for you?', [DICE]],
     [/\b(points?|scores?|timer|time limit|levels? up|shop|buy|inventory|keys?|doors?|secrets?|stor(y|ies)|talk\w*|quests?|speak\w*)\b/, 'That I have no tool for.', []]
   ];
+  // What the workshop has itself, when nothing nearer fits: the tool for it, not a builder.
+  var HAS = [
+    [/\b(draw(ing)?|walls?|floors?|ground|platforms?|planks?|blocks?|ladders?|stairs|steps|roofs?|holes?|pits?|bridges?|room|level|map)\b/, DRAWN.says, DRAWN.offers],
+    [/\b(hero|heroes|character|characters|player)\b/, 'Four heroes live here, and each one takes new colours.', [go('See the heroes', 'hero'), DICE]],
+    [/\bturn (it|that) (up|down)\b|\b(mute|silence)\b/, 'Louder or quieter, both can be done.', [say('Quieter'), say('Louder'), say('No music')]],
+    [/\b(world|background|sky|place|seasons?|summer|colder|cold)\b|\b(change|another|other|different|new|pick) (the )?time\b|\blights (on|off|out)\b|\b(on|off|out) the lights?\b/, 'Time of day and air: pick them in World, or just say them.', [go('Open World', 'world'), say('Make it evening')]]
+  ];
   var DOES = /\b(shoot\w*|throw\w*|spit\w*|fly\w*|flies|swim\w*|rid(e|es|ing)|driv(e|es|ing)|teleport\w*|invisible|invincible)\b/;
   /** `colour`: a colour stands in it, but nobody said what shall have it. */
   function near(text, colour) {
     var t = low(text), hit = NEAR.filter(function (n) { return n[0].test(t); })[0];
     if (hit && !hit[1]) return { act: 'surprise', says: '' };
     if (hit) return { says: hit[1], offers: hit[2] };
+    if (!colour && (hit = HAS.filter(function (n) { return n[0].test(t); })[0])) return { says: hit[1], offers: hit[2] };
     return colour ? { says: colour[0].toUpperCase() + colour.slice(1) + ', gladly. What shall have it?', offers: [say('The hero', colour + ' hero'), say('The world', colour + ' world')] } : null;
   }
 
@@ -87,22 +103,22 @@
       meer=more|minder=less|munt=coin|munten geld=coins|vijand=foe|vijanden=foes|stekels=spikes|held=hero|kikker=frog|ridder=knight|heks=witch|tovenaar=wizard|blauw blauwe=blue|rood rode=red|groen groene=green|geel gele=yellow|paars paarse=purple|roze=pink|zwart zwarte=black|wit witte=white|oranje=orange|gouden=gold
       alleen slechts=only|twee=two|drie=three|vier=four|vijf=five|snelheid=speed
       muziek=music|geluid=sound|harder=louder|zachter stiller=quieter|uit=off|geen=no|zonder=without|en=and|ik=i|wil=want|dat=that|hij=he|hem=him|te=too|moeilijk=difficult|makkelijker=easier|moeilijker=harder|kamer=room|leeg lege=empty|speel spelen=play|terug=undo|dans dansen=dance|hoe=how|winnen=win|waar=where|wat=what
-      bos=forest|vuur=fire|wereld=world|verras=surprise|mij=me|hallo=hello|dank bedankt=thanks|noem=call|vriend vriendin=friend|deel delen=share|mijn=my|spel spelletje=game|stuur sturen=send|kan=can|broncode=source code|dit deze=this|is=is|van=of|op=on|in=in|met=with|slaan sla=hit`),
+      bos=forest|vuur=fire|wereld=world|verras=surprise|mij=me|hallo=hello|dank bedankt=thanks|noem=call|vriend vriendin=friend|deel delen=share|mijn=my|spel spelletje=game|stuur sturen=send|kan=can|broncode=source code|dit deze=this|is=is|van=of|op=on|in=in|met=with|slaan sla=hit|niet=not|als=as|laat=let|opslaan bewaar=save`),
     de: table(`mach mache machen macht=make|es=it|das der die den dem=the|ein eine einen einer=a|nacht=night|tag=day|morgen=morning|abend=evening|dunkel=dark|dunkler=darker|hell=bright|heller=brighter|licht=light|schneller=faster|schnell=fast|langsamer=slower|langsam=slow|spring springe springen sprung=jump|springt=jumps|hoher=higher|hoch=high|niedriger tiefer=lower
       mehr=more|weniger=less|munze=coin|munzen geld=coins|feind gegner=foe|feinde=foes|stacheln=spikes|held helden=hero|frosch=frog|ritter=knight|hexe=witch|zauberer=wizard|blau blauer blaue blauen=blue|rot roter rote roten=red|grun gruner grune grunen=green|gelb gelber gelbe=yellow|lila=purple|rosa=pink|schwarz schwarzer schwarze=black|weiss weisser weisse=white|goldener goldene=gold
       nur=only|zwei=two|drei=three|vier=four|funf=five|geschwindigkeit=speed|lautstarke=volume
       musik=music|ton=sound|laut lauter=louder|leise leiser=quieter|aus=off|kein keine keinen=no|ohne=without|und=and|ich=i|will mochte=want|dass=that|er=he|ihn ihm=him|zu=too|schwer schwierig=difficult|leichter einfacher=easier|schwerer schwieriger=harder|raum=room|leer leerer=empty|spiel spiele spielen=play|zuruck=undo|tanz tanze tanzen=dance|wie=how|gewinne gewinnen=win|wo=where|was=what
-      wald=forest|nebel=mist|feuer=fire|welt=world|uberrasch uberrasche=surprise|mich=me|hallo=hello|danke=thanks|nenn nenne=call|freund freundin=friend|teile teilen=share|schicken schicke=send|quellcode quelltext=source code|projekt=project|programmieren=program|kann=can|ist=is|von=of|im in=in|mit=with|schlag schlage=hit`),
+      wald=forest|nebel=mist|feuer=fire|welt=world|uberrasch uberrasche=surprise|mich=me|hallo=hello|danke=thanks|nenn nenne=call|freund freundin=friend|teile teilen=share|schicken schicke=send|quellcode quelltext=source code|projekt=project|programmieren=program|kann=can|ist=is|von=of|im in=in|mit=with|schlag schlage=hit|nicht=not|als=as|lass=let|niedrig=low|speichern=save|hilfe=help`),
     es: table(`haz pon=make|hazlo ponlo=make it|el la los las=the|un una=a|noche=night|dia=day|manana=morning|tarde=evening|oscuro oscura=dark|claro clara=bright|luz=light|rapido rapida=fast|lento lenta despacio=slow|salta salte saltar salto=jump|alto alta=high|bajo baja=low|mas=more|menos=less
       moneda=coin|monedas dinero=coins|enemigo=foe|enemigos=foes|monstruos=monsters|pinchos=spikes|heroe=hero|rana=frog|caballero=knight|bruja=witch|mago=wizard|azul=blue|rojo roja=red|verde=green|amarillo amarilla=yellow|morado morada=purple|rosa=pink|negro negra=black|blanco blanca=white|naranja=orange|dorado dorada=gold
       solo solamente=only|dos=two|tres=three|cuatro=four|cinco=five|velocidad=speed|volumen=volume
-      musica=music|sonido=sound|fuerte=louder|sin=without|no=no|y=and|yo=i|quiero=want|que=what|sea=be|de del=of|en=in|muy=very|demasiado=too|dificil=difficult|facil=easier|sala cuarto=room|vacia vacio=empty|juega jugar=play|atras deshacer=undo|baila bailar baile=dance|como=how|gano ganar=win|donde=where|esta es=is
-      bosque=forest|niebla=mist|fuego=fire|mundo=world|sorprendeme=surprise me|hola=hello|gracias=thanks|llamalo=call it|amigo amiga=friend|comparte compartir=share|enlace=link|codigo=code|fuente=source|proyecto=project|enviar mandar=send|con=with|golpe golpes=hit`),
+      musica=music|sonido=sound|fuerte=louder|sin=without|no=no|y=and|yo=i|quiero=want|que=what|sea=be|de del=of|en=in|muy=very|demasiado=too|dificil=difficult|facil=easier|sala cuarto=room|vacia vacio=empty|juega jugar=play|atras deshacer=undo|baila bailar baile=dance|como=how|gano ganar=win|donde=where|esta es=it is
+      bosque=forest|niebla=mist|fuego=fire|mundo=world|sorprendeme=surprise me|hola=hello|gracias=thanks|llamalo=call it|amigo amiga=friend|comparte compartir=share|enlace=link|codigo=code|fuente=source|proyecto=project|enviar mandar=send|con=with|golpe golpes=hit|quita quitar=remove|guardar=save|ayuda=help`),
     fr: table(`fais fait faire mets=make|le la les l=the|un une=a|nuit=night|jour=day|matin=morning|soir=evening|sombre=dark|clair claire=bright|lumiere=light|vite rapide=fast|lent lente lentement=slow|saute sauter saut=jump|haut=high|bas=low|plus=more|moins=less
       piece=coin|pieces argent=coins|ennemi=foe|ennemis=foes|monstres=monsters|piques=spikes|heros=hero|grenouille=frog|chevalier=knight|sorciere=witch|magicien=wizard|bleu bleue=blue|rouge=red|vert verte=green|jaune=yellow|violette=purple|noir noire=black|blanc blanche=white|dore doree=gold
       seulement=only|deux=two|trois=three|quatre=four|cinq=five|vitesse=speed
       musique=music|son=sound|fort=louder|doucement=quieter|sans pas=without|et=and|je j=i|veux=want|que=that|il=he|lui=him|ce=it|soit=be|de des du d=of|en dans=in|tres=very|trop=too|difficile=difficult|facile=easier|salle=room|vide=empty|joue jouer=play|retour annule annuler=undo|danse danser=dance|comment=how|gagne gagner=win|ou=where|est=is
-      foret=forest|brume brouillard=mist|feu=fire|monde=world|surprends=surprise|moi=me|bonjour salut=hello|merci=thanks|appelle=call|ami amie=friend|partage partager=share|lien=link|projet=project|envoyer=send|avec=with|coup coups=hit`)
+      foret=forest|brume brouillard=mist|feu=fire|monde=world|surprends=surprise|moi=me|bonjour salut=hello|merci=thanks|appelle=call|ami amie=friend|partage partager=share|lien=link|projet=project|envoyer=send|avec=with|coup coups=hit|c=it|enleve=remove|sauvegarder=save|aide=help`)
   };
   // English words that are left alone: as typing mistakes, and as a foreign word when they stand by themselves.
   var KNOWN = set(`about above across after again against alien all alone along also always angel animal another answer anything apple armour around arrow away baby back bacon badge baker ball balloon banana band barn base bath bean bear beard beast beat because been beer before behind being bell below belt bench best better between bike bird birthday bite blanket boat body bomb bone book boot boss both bottle bottom bowl bread break breath
@@ -117,6 +133,7 @@
     blame blaze block blocks blank blur blown brow creak whine sliver violent dare dart darn dork down drawn ease east essay feast fist fever file fare firm friendly fiend gray greet greed greek grasp gross grabs guide glade harbor harm hare herb herd heron hooked jingle juggle larva lover loser loner loader
     mint mast moist midst minty musty modes moles moved movies neon noun pinch pine ping pint punk plum plumb played players prayer remote removed ransom root ruining sake scar scare scars shade shame share shares shared sharing shaping shave shaving shower slot slop slowly spice spices spine spire spite spoke spokes spied sped sprint
     stake stamp stare stays stow stranger strangers stride stripe stroke strive strung swap sworn tease tens trams trays trips tramps unto weigh attach dagger dancer dessert dreams fasten fatter foster foxes coil coils heaven
+    aaron armor blake chin damn feasts fees files fired fists forecast frog frontier gentle greg harper hart kid laughter minister moses mounting reduced shane shocking speaking sporting stage starts stats strokes swaps treasury treasurer wondered wright grew randomly stark
     source program unity unreal
     tag die son pics fort orange van sea ton rode wit den lent piece bas sale pour coup dank hem`);
   // The words of wish.js and of the questions: what a mistyped word may have meant.
@@ -159,6 +176,7 @@
     var m = NAMING.exec(raw), head = m ? raw.slice(0, m.index) : raw;
     return head.replace(/[a-z]+/gi, function (w) { return w.length > 1 && has(SHORT, w.toLowerCase()) ? SHORT[w.toLowerCase()] : w; }) + (m ? raw.slice(m.index) : '');
   }
+  var tidy = function (t) { return t.replace(/\bmore (low|high|fast|slow|dark|bright)\b/g, '$1er').replace(/\btoo easier\b/g, 'too easy').replace(/\bnot that\b/g, 'not'); };       // "más bajo" is lower, not more
   var bare = function (of, w) { return has(of, w) ? w : w.replace(/([aou])e/g, '$1'); };               // hoeher is höher
   function english(words) {
     var best = null, most = 0;
@@ -168,18 +186,20 @@
     });
     return best && most * 2 >= words.length && !(words.length === 1 && has(KNOWN, words[0])) ? best : null;
   }
+  /** At least half of another language, and one word of it that is none in English: then nothing in it is mistyped. "nicht" is no night. */
+  function strange(words) { var out = english(words); return !!out && words.some(function (w, i) { return out[i] !== w && !has(KNOWN, w) && !has(MEANT, w); }); }
   /** A line that is all of one other language, with at least one word that is none in English: "spring hoger" is about jumping, not about spring. */
-  var cut = function (text) { return low(text).replace(/\b([dljmns]|qu)'/g, '$1 ').match(/(?:(?:^|\s)[+-])?\d+(?:\.\d+)?%?(?![a-z])|[a-z0-9']+/g) || []; }, count = /^\s*[+-]?\d+(?:\.\d+)?%?$/;        // d'ennemis are two words, 20% is one
+  var cut = function (text) { return low(text).replace(/\b([cdjlmns]|qu)'/g, '$1 ').match(/(?:(?:^|\s)[+-])?\d+(?:\.\d+)?%?(?![a-z])|[a-z0-9']+/g) || []; }, count = /^\s*[+-]?\d+(?:\.\d+)?%?$/;        // d'ennemis are two words, 20% is one
   function abroad(text) {
     var words = cut(text), number = function (w) { return count.test(w); }, of = Object.keys(SPEAK).filter(function (l) { return !words.every(number) && words.every(function (w) { return number(w) || has(SPEAK[l], bare(SPEAK[l], w)); }); })[0];
-    return of && words.some(function (w) { return number(w) || !has(KNOWN, w) && !has(MEANT, w) && SPEAK[of][bare(SPEAK[of], w)] !== w; }) ? words.map(function (w) { return number(w) ? w.trim() : SPEAK[of][bare(SPEAK[of], w)]; }).join(' ') : null;
+    return of && words.some(function (w) { return number(w) || !has(KNOWN, w) && !has(MEANT, w) && SPEAK[of][bare(SPEAK[of], w)] !== w; }) ? words.map(function (w) { return number(w) ? w.trim() : SPEAK[of][bare(SPEAK[of], w)]; }).join(' ').replace(/^.*$/, tidy) : null;
   }
   /** What stands after "call it" is a name and stays as it was written. */
   var NAMING = /\b(call(ed)?|name|rename|title|noem|nenne?|appelle|llamalo)\b/i;
   function hear(text, only) {
     var raw = choices.plain(text).trim(), m = NAMING.exec(raw), head = m ? raw.slice(0, m.index) : raw, was = m ? raw.slice(m.index) : '', tail = was;
-    tail = tail.replace(/^(noem|nenne?|appelle)[ -]+(het|es|le|la|das spiel|spiel)\b/i, 'call it').replace(/^llamalo\b/i, 'call it');
-    var words = cut(head).map(function (w) { return w.trim(); }), out = words.length ? !only && english(words) || words.map(mend) : [];
+    tail = tail.replace(/^(noem|nenne?|appelle)[ -]+((het|dit|das|le) (spel|spiel|jeu)|het|es|le|la|spiel)\b/i, 'call it').replace(/^llamalo\b/i, 'call it');
+    var words = cut(head).map(function (w) { return w.trim(); }), other = !only && english(words), out = other ? tidy(other.join(' ')).split(' ') : only && strange(words) ? words : words.map(mend);
     return out.join(' ') === words.join(' ') && tail === was ? null : (out.join(' ') + ' ' + tail).trim() || null;
   }
 
@@ -192,6 +212,6 @@
     return { changes: { hero: { look: look, main: pair[0], second: pair[1] }, world: { time: time, mood: mood }, sound: { tune: tune } }, says: 'Ta-da! ' + all.heroes[look].name + ' in ' + all.colours[pair[0]].name.toLowerCase() + ' and ' + all.colours[pair[1]].name.toLowerCase() + ', ' + all.moods[mood].name.toLowerCase() + ', ' + all.times[time].name.toLowerCase() + '.', offers: [{ label: 'Again', act: 'surprise' }, { label: 'Undo', act: 'undo' }], pose: 'cheer' };
   }
 
-  Remi.words = { answer: answer, place: place, question: question, unknown: UNKNOWN, near: near, does: DOES, hear: hear, quick: quick, abroad: abroad, surprise: surprise, all: NEAR.map(function (n) { return n[2] || []; }).concat([HELP, UNKNOWN.offers]) };
+  Remi.words = { answer: answer, place: place, question: question, unknown: UNKNOWN, near: near, does: DOES, hear: hear, quick: quick, abroad: abroad, surprise: surprise, all: NEAR.concat(HAS).map(function (n) { return n[2] || []; }).concat([HELP, UNKNOWN.offers]) };
   if (node) module.exports = Remi.words;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -168,13 +168,14 @@ func _hear(event: String) -> void:
 	GameSounds.wear_one(event, how)
 	GameSounds.hear(event)
 	var wave := []
-	if how != null:
-		var s := GameSounds.render(event, how)
+	if how != null:                                # its line is read from the sound that is worn: to work it out again takes too long on a phone
+		var s: PackedByteArray = (SndBox._stream(GameSounds.FLAT[event]) if GameSounds.FLAT.has(event) else SndLayers._streams("own_" + event)[0]).data
+		var n := s.size() / 2
 		for i in 72:
-			var top := 0.0
-			for k in range(i * s.size() / 72, (i + 1) * s.size() / 72, 3):
-				top = maxf(top, absf(s[k]))
-			wave.append(roundi(top * 100.0))
+			var top := 0
+			for k in range(i * n / 72, (i + 1) * n / 72, 3):
+				top = maxi(top, absi(s.decode_s16(k * 2)))
+			wave.append(roundi(top / 327.67))
 	_say({"e": "noise", "sound": event, "own": how != null, "wave": wave})
 
 

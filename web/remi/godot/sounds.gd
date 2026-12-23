@@ -69,12 +69,17 @@ static func wear_one(event: String, how: Variant) -> bool:
 	return true
 
 
-## Once, by itself, as the game plays it.
+## Once, by itself, as the game plays it: the blow meets the foe of this game, and a blade is laid so far ahead that its beginning is heard.
 static func hear(event: String) -> void:
 	if FLAT.has(event):
 		SndBox.play(FLAT[event], null, 0.0)
-	else:
-		SndLayers.play("die" if event == "fall" else event, {"weight": 2}, null, foe if event == "fall" else hero)
+		return
+	var how := {"weight": 2, "material": GameData.FOE.material}
+	var early := 0.0
+	if event == "swing":
+		for l in SndLayers.layers(SndLayers.line(event, how, hero)):
+			early = maxf(early, SndLayers.BEFORE + SndParts.ALL.get(l.part, {}).get("peak", 0.0) * 64.0)
+	SndLayers._get_me()._lay("die" if event == "fall" else event, how, null, Engine.get_physics_frames() + ceili(early), null, foe if event == "fall" else hero)
 
 
 static func rate_of(event: String, how: Dictionary) -> int:
@@ -127,7 +132,7 @@ static func _voices(kind: String, hz: float, to: float, n: float) -> Array[Dicti
 		"thump": return [{"wave": "sine", "f0": hz * 1.2, "f1": to * 0.5, "bend": bend * 2.0, "len": n, "decay": 3.5 / n, "vol": 1.5}, {"wave": "noise", "f0": 9000.0, "f1": 2500.0, "bend": 40.0, "len": minf(n, 0.04), "attack": 0.0006, "decay": 80.0, "vol": 0.8, "hp": 500.0}]
 		"puff": return [{"wave": "noise", "f0": 16000.0, "f1": 9000.0, "len": n, "attack": n * 0.18, "decay": 4.0 / n, "lp": hz * 9.0, "lp1": to * 6.0, "bend": bend, "hp": hz * 0.7}]
 		"bell": return [{"wave": "bell", "f0": hz, "len": n, "decay": 4.0 / n}, {"wave": "bell", "f0": to, "at": n * 0.22, "len": n * 0.78, "decay": 4.5 / n, "vol": 0.9}]
-		"string": return [{"wave": "wire", "f0": hz, "len": n, "decay": 3.0 / n, "bright": 0.6}, {"wave": "wire", "f0": to, "at": n * 0.22, "len": n * 0.78, "decay": 3.0 / n, "bright": 0.6, "vol": 0.9}]
+		"string": return [{"wave": "wire", "f0": hz, "len": n, "decay": 3.0 / n, "bright": 0.6}, {"wave": "wire", "f0": minf(to, 7500.0), "at": n * 0.22, "len": n * 0.78, "decay": 3.0 / n, "bright": 0.6, "vol": 0.9}]
 		"knock": return [{"wave": "modes", "modes": WOOD, "f0": hz * 1.5, "len": n, "decay": 14.0 / n}, {"wave": "modes", "modes": WOOD, "f0": to * 1.5, "at": n * 0.3, "len": n * 0.7, "decay": 14.0 / n, "vol": 0.7},
 			{"wave": "noise", "f0": 12000.0, "f1": 4000.0, "bend": 40.0, "len": minf(n, 0.02), "attack": 0.0006, "decay": 120.0, "vol": 0.5, "hp": 800.0}]
 		"notes": return [{"wave": "pulse", "f0": hz, "duty": 0.25, "arp": _steps(12.0 * log(to / hz) / log(2.0)), "arp_hz": 4.2 / n, "len": n, "decay": 1.6 / n, "sustain": 0.2}, {"wave": "tri", "f0": hz * 0.5, "len": n, "decay": 3.0 / n, "vol": 0.5}]

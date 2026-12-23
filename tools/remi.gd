@@ -64,7 +64,7 @@ func read(studio: String, path: String) -> Dictionary:
 	if not raw is Dictionary or not raw.has("remi"):
 		return {}
 	choices = _all.clean(raw)
-	if raw.get("room") != choices.room:
+	if raw.has("room") and (not raw.room is Array or raw.room != choices.room):
 		notes.append("the room was mended: walls all round, one start, one light")
 	return choices
 
