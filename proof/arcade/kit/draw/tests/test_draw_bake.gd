@@ -62,7 +62,7 @@ func _times(body: DrwBody, art: SprSheet) -> void:
 
 ## The stride in the sheet is the way its standing foot goes back: written too long or too short, the feet slide in the game.
 func _stride(body: DrwBody) -> void:
-	var made := DrwBake.bake(body, {"clips": ["run"]})
+	var made := DrwBake.bake(body, {"clips": ["run"], "paint": false})
 	SprBake.save(made, "user://draw_test_run")
 	var art := SprSheet.open("user://draw_test_run")
 	var ways: Array[float] = []

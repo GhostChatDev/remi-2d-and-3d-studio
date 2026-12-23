@@ -12,6 +12,7 @@ func run() -> void:
 	for id in SndSong.NAMES:
 		_song(id)
 	_box()
+	_same_name()
 	await _voices()
 
 
@@ -213,3 +214,9 @@ func _rms(s: PackedFloat32Array) -> float:
 	for x in s:
 		sum += x * x
 	return sqrt(sum / s.size())
+
+
+## "menu" is the name of a click and of a tune.
+func _same_name() -> void:
+	check(SndBox._stream("menu").get_length() < 1.0, "play(\"menu\") is the click: %.2f s" % SndBox._stream("menu").get_length())
+	check(SndBox._stream("song menu").get_length() > 10.0, "music(\"menu\") is the tune: %.1f s" % SndBox._stream("song menu").get_length())

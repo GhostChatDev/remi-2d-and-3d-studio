@@ -3,12 +3,16 @@ extends SceneTree
 ##   godot --headless -s tools/studio.gd -- list                                    the kinds of game it can start
 ##   godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"    makes a small whole game and tests it
 ##   godot --headless -s tools/studio.gd -- check [folder] [words]                  imports, reads all code, runs all tests, compares the kits
+##   godot --headless -s tools/studio.gd -- shelf [words]                           free models, moves, shaders, pictures and add-ons; add <item> [folder] puts one into a game
 ## `check` also works inside a game: every game gets its own copy of this file. With words only the tests with one of them in their path run.
-## Tests that take a minute (kit.json or starter.json, "slow") run only when a word names them.
+## Tests that take a minute (kit.json or starter.json, "slow") run only when a word names them. Those of many seconds ("long") begin first.
+## Code of others in addons/ is imported, but not read or tested here: it is not ours to judge.
 ## Exit code: 0 all good, 1 something is red or refused, 2 the command was not understood.
 
 const KITS: String = "proof/arcade/kit"
 const TEXT: Array[String] = ["gd", "md", "json", "txt", "cfg", "godot", "gdshader", "tscn"]     # their line ends may differ
+const OTHERS: String = "addons/"
+const APPS: Array[String] = [".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json", ".codex/config.toml", ".gemini/settings.json", "opencode.json"]     # switch the Godot tools on
 const BESIDE: Array[String] = ["import", "uid"]          # Godot writes them again when it likes
 const LIMIT: int = 120 * 1000                            # ms one program may run
 const RED: String = "(?m)^.*(SCRIPT ERROR|Parse Error|^ERROR|^FAIL:).*(\\n +at: .*)?"
@@ -25,9 +29,10 @@ func _initialize() -> void:
 		"list" when words.size() == 1: code = _list()
 		"new" when words.size() in [3, 4]: code = _new(words[1], _full(words[2]), words[3] if words.size() == 4 else "")
 		"check": code = _check(words.slice(1))
+		"shelf", "add": code = _shelf(words)
 		"read": code = _read()
 	if code == 2:
-		print("list | new <kind> <empty folder> \"Game name\" | check [folder] [words]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
+		print("list | new <kind> <empty folder> \"Game name\" | check [folder] [words] | shelf [words] | add <item> [folder]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
 	quit(code)
 
 
@@ -63,13 +68,20 @@ func _new(kind: String, folder: String, title: String) -> int:
 		if file != "starter.json":
 			_copy(from.path_join(file), folder.path_join(file), blanks)
 	_copy(home.path_join("tools/studio.gd"), folder.path_join("tools/studio.gd"))
-	var facts := {"kind": kind, "godot": "%d.%d" % [Engine.get_version_info().major, Engine.get_version_info().minor], "kits": {}, "slow": starter.get("slow", [])}
+	for file in _files(home.path_join("tools/godot")):          # the Godot tools for any AI app; their own tests stay here
+		if not file.begins_with("tests/"):
+			_copy(home.path_join("tools/godot").path_join(file), folder.path_join("tools/godot").path_join(file))
+	for file in APPS:
+		if FileAccess.file_exists(home.path_join(file)) and not FileAccess.file_exists(folder.path_join(file)):
+			_copy(home.path_join(file), folder.path_join(file))
+	var facts := {"kind": kind, "godot": "%d.%d" % [Engine.get_version_info().major, Engine.get_version_info().minor], "kits": {}, "slow": starter.get("slow", []), "long": starter.get("long", [])}
 	for kit in kits:
 		for file in _files(home.path_join(KITS).path_join(kit)):
 			_copy(home.path_join(KITS).path_join(kit).path_join(file), folder.path_join("kit").path_join(kit).path_join(file))
 		var about := _json(home.path_join(KITS).path_join(kit).path_join("kit.json"))
 		facts.kits[kit] = {"version": about.get("version", "0"), "sha256": _hash(folder.path_join("kit").path_join(kit))}
 		facts.slow += about.get("slow", [])
+		facts.long += about.get("long", [])
 	_store(folder.path_join("studio.json"), JSON.stringify(facts, "\t") + "\n")
 	print("made  %s: %s with the kits %s" % [folder, kind, ", ".join(kits)])
 	if _check([folder]) != 0:
@@ -97,6 +109,9 @@ func _check(words: Array) -> int:
 		folder = _full(words.pop_front())
 	if not FileAccess.file_exists(folder.path_join("project.godot")):
 		return _no("%s is no Godot project. Say which: check ../my-game" % folder)
+	var imported := FileAccess.file_exists(folder.path_join(".godot/global_script_class_cache.cfg"))
+	if folder == home and not imported:
+		print("NOTE  this game was never imported here. Errors above this line are only that and don't count")
 	var kits: Dictionary = _json(folder.path_join("studio.json")).get("kits", {})
 	var changed := kits.keys().filter(func(kit: String) -> bool: return _hash(folder.path_join("kit").path_join(kit)) != kits[kit].sha256)
 	for kit: String in changed:
@@ -104,15 +119,23 @@ func _check(words: Array) -> int:
 	if changed.is_empty():
 		_say(true, "kits unchanged: %s" % ", ".join(kits.keys().map(func(kit: String) -> String: return "%s %s" % [kit, kits[kit].version])))
 	var before := red
-	_run([_job(folder, "import", ["--import"])])
+	var seen := folder.path_join(".godot/studio_import.txt")
+	var there := _imports(folder)
+	if imported and FileAccess.file_exists(seen) and FileAccess.get_file_as_string(seen) == there:
+		_say(true, "import: nothing new")
+	else:
+		_run([_job(folder, "import", ["--import"])])
+		if red == before:
+			_store(seen, there)
 	_run([_job(folder, "read all code", ["-s", home.path_join("tools/studio.gd"), "--", "read"])])
 	if red > before:
 		print("CHECK: FAIL. The code can not be read, so no test ran")
 		return 1
 	var tests: Array[Dictionary] = []
-	var slow: Array = _json(folder.path_join("studio.json")).get("slow", [])
-	for file in _files(folder):
-		if not file.get_file().match("test_*.gd") or file.get_file() == "test_kit.gd" or not (words.is_empty() or words.any(func(w: String) -> bool: return w in file)):
+	var facts := _json(folder.path_join("studio.json"))
+	var slow: Array = facts.get("slow", [])
+	for file: String in long_first(_files(folder, "", true), facts.get("long", [])):
+		if file.begins_with(OTHERS) or not file.get_file().match("test_*.gd") or file.get_file() == "test_kit.gd" or not (words.is_empty() or words.any(func(w: String) -> bool: return w in file)):
 			continue
 		if words.is_empty() and file.get_file().get_basename() in slow:
 			print("      not run, it is slow: %s (check %s)" % [file, file.get_file().get_basename()])
@@ -125,14 +148,42 @@ func _check(words: Array) -> int:
 	return mini(red, 1)
 
 
+static func long_first(files: Array, long: Array) -> Array:
+	var first := files.filter(func(file: String) -> bool: return file.get_file().get_basename() in long)
+	return first + files.filter(func(file: String) -> bool: return not file in first)
+
+
+## All that Godot's import looks at: which files there are, what is in them, and of a script only the class it is. As long as this stays the same
+## the import, which starts the whole editor for some seconds, has nothing to do.
+func _imports(folder: String) -> String:
+	var out := PackedStringArray([Engine.get_version_info().string])
+	var names := RegEx.create_from_string("(?m)^(@\\w+.*|class_name .*|extends .*)$")
+	for file in _files(folder, "", true):
+		if file.get_extension() == "gd":
+			var text := FileAccess.get_file_as_string(folder.path_join(file)).replace("\r\n", "\n")
+			out.append(file + " " + " ".join(names.search_all(text).map(func(m: RegExMatch) -> String: return m.get_string())))
+		elif not file.get_extension() in BESIDE:
+			out.append(file + " " + FileAccess.get_md5(folder.path_join(file)))
+	return "\n".join(out)
+
+
 ## Inside a game: loads every script and scene once, so that one nobody uses can not be broken in silence.
 func _read() -> int:
-	for file in _files(_full(".")):
-		if file.get_extension() in ["gd", "tscn"]:
+	for file in _files(_full("."), "", true):
+		if not file.begins_with(OTHERS) and file.get_extension() in ["gd", "tscn"]:
 			if load("res://" + file) == null:
 				print("ERROR: %s can not be read" % file)
 	print("RESULT: PASS")
 	return 0
+
+
+## tools/shelf.gd lies only in the studio. A game finds it by the word STUDIO of the system or by the way in its AGENTS.md.
+func _shelf(words: Array) -> int:
+	var way := RegEx.create_from_string("in the studio, `([^`]+)`").search(FileAccess.get_file_as_string(home.path_join("AGENTS.md")))
+	for studio: String in [home, OS.get_environment("STUDIO"), _full(way.get_string(1)) if way != null else ""]:
+		if FileAccess.file_exists(studio.path_join("tools/shelf.gd")):
+			return load(studio.path_join("tools/shelf.gd")).new().run(studio, words, _full("."))
+	return _no("the shelf lies in the studio, which I can't find from here. Say where it is: STUDIO=/path/to/studio godot --headless -s tools/studio.gd -- %s" % " ".join(words))
 
 
 func _job(folder: String, name: String, args: Array) -> Dictionary:
@@ -145,7 +196,7 @@ func _run(jobs: Array[Dictionary]) -> void:
 	var busy: Array[Dictionary] = []
 	var next := 0
 	while next < jobs.size() or not busy.is_empty():
-		while next < jobs.size() and busy.size() < clampi(OS.get_processor_count(), 1, 4):
+		while next < jobs.size() and busy.size() < clampi(OS.get_processor_count(), 1, 8):
 			jobs[next].merge(OS.execute_with_pipe(OS.get_executable_path(), jobs[next].args, false).merged({"from": Time.get_ticks_msec()}))
 			busy.append(jobs[next])
 			next += 1
@@ -203,18 +254,21 @@ func _hash(folder: String) -> String:
 
 
 ## Every file below a folder, sorted, as paths from there; not what Godot and git keep for themselves.
-func _files(folder: String, below: String = "") -> Array[String]:
+## `as_godot`: also without the folders with a .gdignore, for the game never loads what is in there (tools/godot).
+func _files(folder: String, below: String = "", as_godot: bool = false) -> Array[String]:
 	var out: Array[String] = []
 	var dir := DirAccess.open(folder.path_join(below))
 	if dir == null:
 		return out
 	dir.include_hidden = true
+	if as_godot and dir.file_exists(".gdignore"):
+		return out
 	for file in dir.get_files():
 		if file != ".DS_Store":
 			out.append(below.path_join(file))
 	for sub in dir.get_directories():
 		if not sub in [".godot", ".git"]:
-			out.append_array(_files(folder, below.path_join(sub)))
+			out.append_array(_files(folder, below.path_join(sub), as_godot))
 	out.sort()
 	return out
 

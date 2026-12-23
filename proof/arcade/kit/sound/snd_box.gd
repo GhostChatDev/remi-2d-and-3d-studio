@@ -10,6 +10,7 @@ extends Node
 const VOICES: int = 16              # sounds at the same time, for each of flat, 2D and 3D; the oldest gives way
 const MUSIC_DB: float = -5.0
 const SILENT_DB: float = -60.0
+const SONG: String = "song "           # before the name of a tune: "menu" is an effect and a tune too
 const BUSES: Array[String] = ["Music", "Sfx"]
 const PICTURE: String = "game_picture"
 const REACH: float = 1400.0         # px from the middle of the window to where a sound is gone; in a wide window more, or its edges were silent
@@ -43,7 +44,7 @@ static func music(id: String, fade: float = 0.5) -> void:
 	SndBand.stop(fade)
 	tune = id
 	counts[id] = counts.get(id, 0) + 1
-	var stream := _stream(id)
+	var stream := _stream(SONG + id if SndSong.NAMES.has(id) else id)
 	if stream != null and not silent():
 		_get_box()._cross.call_deferred(stream, fade)
 
@@ -73,6 +74,7 @@ static func forget_counts() -> void:
 static func add(id: String, stream: AudioStream, db: float = 0.0) -> void:
 	_read_levels()
 	_streams[id] = stream
+	_streams[SONG + id] = stream
 	_levels[id] = db
 
 
@@ -146,10 +148,11 @@ static func _make_buses() -> void:
 static func _stream(id: String, complain: bool = true) -> AudioStream:
 	_read_levels()
 	if not _streams.has(id):
-		var path := SndSong.path(id) if SndSong.NAMES.has(id) else SndFx.path(id)
+		var song := id.begins_with(SONG) or SndSong.NAMES.has(id) and not SndFx.ALL.has(id)
+		var path := SndSong.path(id.trim_prefix(SONG)) if song else SndFx.path(id)
 		if ResourceLoader.exists(path):
 			_streams[id] = load(path)
-			if SndSong.NAMES.has(id):
+			if song:
 				SndChip.loop_whole(_streams[id])
 		elif complain:
 			push_error("SndBox: there is no sound '%s'" % id)

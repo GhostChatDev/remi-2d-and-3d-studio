@@ -1,18 +1,18 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 158,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 163,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
-00 = 00-START-HERE.md | whole file 3300 tokens | Start here: how to use the 2D and 3D Game Studio
-00 - | lines 11-58 | 1552 tokens | What is in the box
-00 - | lines 59-64 | 106 tokens | Setup, once (about 10 minutes)
-00 - | lines 65-78 | 569 tokens | Make a game (every game)
-00 - | lines 79-87 | 327 tokens | Golden rules for you
-00 - | lines 88-101 | 174 tokens | The order (short)
-00 - | lines 102-107 | 124 tokens | Reuse it for the next game
-00 - | lines 108-112 | 130 tokens | What Ghost Code cannot check for you
+00 = 00-START-HERE.md | whole file 3378 tokens | Start here: how to use the 2D and 3D Game Studio
+00 - | lines 11-60 | 1630 tokens | What is in the box
+00 - | lines 61-66 | 106 tokens | Setup, once (about 10 minutes)
+00 - | lines 67-80 | 569 tokens | Make a game (every game)
+00 - | lines 81-89 | 327 tokens | Golden rules for you
+00 - | lines 90-103 | 174 tokens | The order (short)
+00 - | lines 104-109 | 124 tokens | Reuse it for the next game
+00 - | lines 110-114 | 130 tokens | What Ghost Code cannot check for you
 
 01 = 01-GAME-BRIEF-TEMPLATE.md | whole file 3446 tokens | Game brief (template)
 01 §1 | lines 9-17 | 117 tokens | 1. Basics
@@ -238,13 +238,13 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 12 §9 | lines 190-206 | 374 tokens | 9. Theme and UI scaling
 12 - | lines 207-218 | 242 tokens | Ready prompt (step 10, UI base part: one session before the step 10 prompt in 07)
 
-13 = 13-ASSET-PIPELINE.md | whole file 3276 tokens | Asset pipeline
+13 = 13-ASSET-PIPELINE.md | whole file 3299 tokens | Asset pipeline
 13 §1 | lines 12-40 | 292 tokens | 1. Folder layout
 13 §2 | lines 41-61 | 252 tokens | 2. File naming rules
 13 §3 | lines 62-75 | 233 tokens | 3. Sprite sheets and atlases
 13 §4 | lines 76-94 | 361 tokens | 4. Import settings: pixel art vs HD
 13 §5 | lines 95-107 | 226 tokens | 5. AnimatedSprite2D or AnimationPlayer?
-13 §6 | lines 108-132 | 331 tokens | 6. Cutting out #ff00ff keys
+13 §6 | lines 108-132 | 354 tokens | 6. Cutting out #ff00ff keys
 13 §7 | lines 133-159 | 460 tokens | 7. STYLE-LOCK, the palette file and art batches
 13 §8 | lines 160-175 | 238 tokens | 8. Licence notes per asset (CREDITS.md)
 13 §9 | lines 176-196 | 293 tokens | 9. PNG size budgets
@@ -430,7 +430,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 23 §6 | lines 101-108 | 139 tokens | 6. Translation
 23 - | lines 109-118 | 188 tokens | Ready prompt (when people start to talk)
 
-24 = 24-ART-DIRECTION.md | whole file 1601 tokens | 24. Art direction: make every picture look like one game
+24 = 24-ART-DIRECTION.md | whole file 2096 tokens | 24. Art direction: make every picture look like one game
 24 §1 | lines 7-20 | 202 tokens | 1. The five decisions
 24 §2 | lines 21-30 | 149 tokens | 2. The squint tests
 24 §3 | lines 31-44 | 183 tokens | 3. Building a picture in depth
@@ -439,7 +439,8 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 24 §6 | lines 70-81 | 182 tokens | 6. From idea to final art
 24 §7 | lines 82-99 | 181 tokens | 7. The style lock for 3D
 24 §8 | lines 100-109 | 124 tokens | 8. Checklist for every art batch
-24 - | lines 110-119 | 143 tokens | Ready prompt (step 7, before the first real art)
+24 §9 | lines 110-133 | 494 tokens | 9. A lit room by code
+24 - | lines 134-143 | 143 tokens | Ready prompt (step 7, before the first real art)
 
 25 = 25-3D-ART-STYLES.md | whole file 1935 tokens | 25. 3D art styles: twelve looks from the same models
 25 §1 | lines 9-24 | 199 tokens | 1. How a style is written down
@@ -625,4 +626,23 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 42 A8 | lines 90-101 | 204 tokens | A8. Online co-op
 42 - | lines 102-105 | 56 tokens | Not proven
 42 - | lines 106-115 | 139 tokens | Ready prompt (step 0, any arcade recipe)
+
+43 = 43-HERO-FROM-PICTURES.md | whole file 3416 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
+43 §1 | lines 9-21 | 196 tokens | 1. Which way
+43 §2 | lines 22-37 | 561 tokens | 2. Way A, step by step
+43 §3 | lines 38-49 | 334 tokens | 3. Way B: a picture that is already there
+43 §4 | lines 50-63 | 334 tokens | 4. Way C: a picture for each pose
+43 §5 | lines 64-77 | 255 tokens | 5. Faults and answers
+43 §6 | lines 78-134 | 719 tokens | 6. Moving the hero in Godot
+43 §7 | lines 135-162 | 638 tokens | 7. When he moves and something looks wrong
+43 §8 | lines 163-167 | 169 tokens | 8. What was measured
+
+44 = 44-GODOT-TOOLS-FOR-AI.md | whole file 1321 tokens | 44. The Godot tools: how an AI sees, plays and checks a game
+44 §1 | lines 5-11 | 137 tokens | 1. The way in
+44 §2 | lines 12-29 | 300 tokens | 2. Which tool for which moment
+44 §3 | lines 30-45 | 251 tokens | 3. The loop
+44 §4 | lines 46-54 | 139 tokens | 4. When a person sits in the editor
+44 §5 | lines 55-64 | 233 tokens | 5. What not to believe
+44 §6 | lines 65-68 | 120 tokens | 6. Safe for the person
+44 §7 | lines 69-73 | 79 tokens | 7. Not proven
 ```

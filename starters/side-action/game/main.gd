@@ -30,7 +30,6 @@ func _ready() -> void:
 		InputMap.add_action("game_pause")
 		InputMap.action_add_event("game_pause", key)
 		InputMap.action_add_event("game_pause", button)
-	GameData.make_sounds()
 	var file := ConfigFile.new()
 	file.load(settings_file)
 	settings.merge(file.get_value("game", "settings", {}), true)
@@ -41,7 +40,7 @@ func _ready() -> void:
 	view.hud.add_child(hud)
 	build()
 	if GameData.MUSIC != "":
-		SndBox.music(GameData.MUSIC)
+		SndBand.start(GameData.MUSIC)
 
 
 func _exit_tree() -> void:
@@ -54,10 +53,12 @@ func build() -> void:
 	room = GameRoom.new()
 	view.world.add_child(room)
 	room.hero.control = func() -> int: return 0        # waits on the title
-	room.hero.connected_hit.connect(func(_move: String, result: String) -> void:
+	room.hero.connected_hit.connect(func(move: String, result: String) -> void:
 		if result == "hit":
 			combo = combo + 1 if combo_left > 0 else 1
-			combo_left = 60)
+			combo_left = 60
+			if move in GameData.FEEL.signature:
+				SndBand.finale(1.2, ""))                 # the music stops for it and comes back on the bar
 	room.hero.died.connect(func() -> void: _end(Mode.LOST, "ko"))
 
 
@@ -91,8 +92,9 @@ func _physics_process(_delta: float) -> void:
 	match mode:
 		Mode.PLAY:
 			if room.reached():
-				ActJuice.burst(room.goal - Vector2(0, 14), 40, GameData.COLOURS.goal)
+				ActJuice.burst(room.goal - Vector2(0, 36), 60, GameData.COLOURS.goal)
 				_end(Mode.WON, "level_up")
+				SndBand.sting("won")
 			elif pause:
 				mode = Mode.PAUSE
 				menu_at = 0

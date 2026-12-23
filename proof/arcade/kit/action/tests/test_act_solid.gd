@@ -152,8 +152,9 @@ func _test_random() -> void:
 		ActSolid.make(Rect2i(540, 96, 20, 16)).travel(Vector2i(-90, 0), 45, 10)]
 	for s in blocks:
 		root.add_child(s)
-	var dice := RandomNumberGenerator.new()
+	var heroes: Array[ActHero] = []                 # one of every preset, all in the same room at once: they do not see each other
 	for preset in ActFeel.names():
+		var dice := RandomNumberGenerator.new()
 		dice.seed = 7
 		var keep := [0, 0]
 		var h := _hero(preset, m.spawn("P"), func() -> int:
@@ -163,12 +164,16 @@ func _test_random() -> void:
 			keep[1] -= 1
 			return keep[0])
 		h.god = true
-		var bad := 0
-		for i in 4000:
-			await physics_frame
-			bad += int(ActWorld.solid(h.box()) or not m.area().encloses(h.box()))
-		check(bad == 0, "%s: 4000 steps of random buttons among moving blocks, %d of them inside a solid" % [preset, bad])
-		h.free()
+		heroes.append(h)
+	var bad: Array[int] = []
+	bad.resize(heroes.size())
+	for i in 4000:
+		await physics_frame
+		for k in heroes.size():
+			bad[k] += int(ActWorld.solid(heroes[k].box()) or not m.area().encloses(heroes[k].box()))
+	for k in heroes.size():
+		check(bad[k] == 0, "%s: 4000 steps of random buttons among moving blocks, %d of them inside a solid" % [ActFeel.names()[k], bad[k]])
+		heroes[k].free()
 	for s in blocks:
 		s.free()
 	m.free()

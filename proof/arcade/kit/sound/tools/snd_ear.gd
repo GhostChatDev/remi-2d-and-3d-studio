@@ -45,7 +45,8 @@ static func facts(s: PackedFloat32Array, rate: int = SndParts.RATE) -> Dictionar
 	while shape[end] < top * 0.0316:
 		end -= 1
 	var fine := int(on * block)
-	while fine < s.size() - 1 and absf(s[fine]) < SndChip.peak(s) * 0.1:
+	var peak := SndChip.peak(s)
+	while fine < s.size() - 1 and absf(s[fine]) < peak * 0.1:
 		fine += 1
 	var peak_at := fine
 	for i in range(fine, mini(fine + rate / 2, s.size())):
@@ -60,7 +61,7 @@ static func facts(s: PackedFloat32Array, rate: int = SndParts.RATE) -> Dictionar
 		share[0 if hz < 150.0 else 1 if hz < 1500.0 else 2] += energy[i]
 		centre += energy[i] * hz
 		all += energy[i]
-	return {"loud": SndChip.loudness(s, rate), "peak": linear_to_db(SndChip.peak(s)), "crest": linear_to_db(SndChip.peak(s) / _strongest(s, rate)), "attack": 1000.0 * (peak_at - fine) / rate,
+	return {"loud": SndChip.loudness(s, rate), "peak": linear_to_db(peak), "crest": linear_to_db(peak / _strongest(s, rate)), "attack": 1000.0 * (peak_at - fine) / rate,
 		"length": (end - on) * 2.0, "top": at / 500.0, "low": share[0] / all, "middle": share[1] / all, "high": share[2] / all, "centre": centre / all}
 
 

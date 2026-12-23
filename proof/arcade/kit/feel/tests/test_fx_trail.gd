@@ -14,6 +14,7 @@ func run() -> void:
 	_round()
 	await _blow("slash_1", 2)
 	await _blow("great", 4)
+	await _thrown_up()
 	await _off()
 	await _only_a_hand()
 	for t in made:
@@ -157,6 +158,28 @@ func _blow(move: String, weight: int) -> void:
 	check(seen >= FxTrail.LIFE[weight] and trail.weight == weight and trail.tips.is_empty(), "%s: seen in %d steps, then gone" % [move, seen])
 	check(frozen.size() >= 3 and frozen.all(func(t: PackedVector2Array) -> bool: return t == frozen[-1] and t.size() > 10), "%s: it stands in the freeze, whole" % move)
 	check(trail.show_behind_parent and trail.get_parent() == stage.hero, "%s: behind the hero" % move)
+	stage.free()
+
+
+## A blow down that throws him up from the foe: he rises, and rising too is "active" for his picture, but no blow. Light and images end.
+func _thrown_up() -> void:
+	await _open()
+	var h := stage.hero
+	h.look_play("great")
+	for i in 60:
+		await physics_frame
+		if stage.feel.trail.lit and ActStep.running():
+			break
+	check(stage.feel.trail.lit and stage.feel._fast == "blow", "a heavy blow has light and images")
+	h.attack = null
+	h.st = "air"
+	h.position.y -= 4.0
+	h.vel = Vector2(0, -9)
+	var steps := 0
+	while ((stage.feel.trail.lit or stage.feel._fast != "") and steps < 40) or not ActStep.running():
+		steps += int(ActStep.running())
+		await physics_frame
+	check(steps <= 2 and h.state().phase == "active", "the blow is over and he flies up: its light ends too, after %d steps" % steps)
 	stage.free()
 
 

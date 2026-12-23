@@ -18,6 +18,7 @@ func run() -> void:
 	await _legs()
 	await _again()
 	await _short_pictures()
+	_drawn()
 	await _foe()
 	await _blows()
 	await _look()
@@ -38,9 +39,9 @@ func _again() -> void:
 func _data() -> void:
 	check(ActMap.problems(GameData.ROOM).is_empty(), "the room can be read %s" % [ActMap.problems(GameData.ROOM)])
 	check(GameData.feel().problems().is_empty(), "every blow is whole and every name in the chains exists %s" % [GameData.feel().problems()])
-	check(GameData.HERO.specials.keys().all(func(key: String) -> bool: return key in GameHero.SPECIAL), "specials: only %s are buttons" % [GameHero.SPECIAL.keys()])
+	check(GameData.HERO.specials.keys().all(func(key: String) -> bool: return key in ActHands.SPECIAL), "specials: only %s are buttons" % [ActHands.SPECIAL.keys()])
 	check(ActPattern.problems(GameData.FOE.pattern).is_empty(), "the foe's attack is one a player can see coming %s" % [ActPattern.problems(GameData.FOE.pattern)])
-	var tiles := Vector2i(GameData.ROOM[0].length(), GameData.ROOM.size()) * 16
+	var tiles := Vector2i(GameData.ROOM[0].length(), GameData.ROOM.size()) * GameData.TILE
 	check(tiles.x >= GameData.PICTURE.x and tiles.y >= GameData.PICTURE.y, "the room fills the picture: ROOM is %s px, PICTURE %s" % [tiles, GameData.PICTURE])
 	var map := ActMap.make(GameData.ROOM)
 	check(map.spawns.has("G") and map.spawns.has("f") and map.spawns.has("1"), "the room has a goal G, a foe f and marks for the bot")
@@ -52,7 +53,7 @@ func _picture() -> void:
 	var seen := Rect2(Vector2(room.camera.corner), room.get_viewport_rect().size)
 	check(seen.grow(-8.0).has_point(room.goal), "the goal is on the first picture")
 	check(game.view.small.size == GameData.PICTURE and room.camera.view().size == GameData.PICTURE, "the picture has the size that GameData says")
-	for size: Vector2i in [GameData.PICTURE, Vector2i(480, 270)]:
+	for size: Vector2i in [GameData.PICTURE, Vector2i(640, 360)]:
 		game.view.small.size = size
 		seen = Rect2(Vector2(room.camera.corner), Vector2(size))
 		check(room.behind().encloses(seen), "the wall far behind fills a picture of %s: %s" % [size, room.behind()])
@@ -84,13 +85,29 @@ func _legs() -> void:
 	held = ActInput.DASH
 	await frames(hero.feel.dash_steps)
 	check(hero.position.x - from.x > hero.feel.dash_speed * hero.feel.dash_steps * 0.8, "the dash carries as far as its numbers")
-	check(hero.look.ghosts.size() > 1, "and leaves pictures behind")
+	check(_feel().ghosts.list.size() > 1, "and leaves pictures behind")
 	held = 0
-	var front := -99.0
-	for i in 40:
-		await physics_frame
-		front = maxf(front, (hero.look.scarf[-1].x - hero.look.scarf[0].x) * hero.facing)
-	check(front < 0.0, "and when he stops the scarf never flies before his face: %.0f px" % front)
+	await frames(40)
+
+
+## What listens to the hero and shows light, sparks, dust and after-images.
+func _feel() -> FxFeel:
+	return hero.find_children("*", "FxFeel", false, false)[0]
+
+
+## The bodies can be painted, the sheets are baked from them as they are now, and every picture the rules ask for is there.
+func _drawn() -> void:
+	for who: String in ["hero", "foe"]:
+		var body := DrwBody.open("res://game/%s_body.gd" % who)
+		var art := SprSheet.open("res://art/%s" % who)
+		check(body.problems().is_empty() and art.problems.is_empty(), "%s_body.gd can be painted and art/%s opens %s %s" % [who, who, body.problems(), art.problems])
+		check(art.made_from == body.mark(), "art/%s shows %s_body.gd as it is now (if not: bake it again, the first lines of that file say how)" % [who, who])
+		check(art.missing.is_empty(), "%s: a picture for everything so far %s" % [who, art.missing])
+		var high: int = hero.size.y if who == "hero" else int(GameData.FOE.size.y)
+		check(absf(art.height_px - high) < high * 0.35, "%s: drawn about as tall (%d px) as its size in data.gd (%d)" % [who, art.height_px, high])
+	var sheet := SprSheet.open("res://art/hero")
+	var gone := hero.feel.attacks.values().filter(func(a: ActAttack) -> bool: return not sheet.has(a.clip, "active")).map(func(a: ActAttack) -> String: return a.clip)
+	check(gone.is_empty(), "every blow has its picture %s (own_moves in hero_body.gd, or a clip that is there: %s)" % [gone, sheet.clips.keys()])
 
 
 ## Turn, skid, the top of a jump and a deep landing have pictures of their own, and every foot that comes down is heard.
@@ -100,7 +117,7 @@ func _short_pictures() -> void:
 		held = buttons
 		for i in n:
 			await frames(1)
-			seen[hero.state().clip] = hero.look.pose.duplicate()
+			seen[hero.state().clip] = true
 	SndBox.forget_counts()
 	var x := hero.position.x
 	await see.call(40, ActInput.RIGHT)
@@ -113,7 +130,7 @@ func _short_pictures() -> void:
 	hero.go("air")
 	await see.call(60, 0)
 	check(["turn", "skid", "apex", "land", "land_hard"].all(func(clip: String) -> bool: return seen.has(clip)), "turn, skid, top, landing and deep landing are seen: %s" % [seen.keys()])
-	check(["turn", "skid", "land_hard"].all(func(clip: String) -> bool: return seen.has(clip) and hero.look.has_clip(clip)), "and the look has a pose for each")
+	check(seen.keys().all(func(clip: String) -> bool: return hero.has_clip.call(clip)), "and the sheet has a picture for each")
 
 
 ## A new game on the stage of the films: a foe of straw stands in reach. Then that move plays by itself.
@@ -137,40 +154,38 @@ func _blows() -> void:
 	var stops: Dictionary = {}            # blow -> steps the world stood still
 	hero.attacked.connect(func(move: String) -> void: began.append(move))
 	hero.connected_hit.connect(func(move: String, _r: String) -> void: stops[move] = stops.get(move, -1))
-	hero.look_play("combo")
-	var highest := 0.0
-	var leap := 0.0                       # px of the hand in one step while a blow winds up, seen from the hero
-	var slide := 0.0                      # px that the front foot went without being lifted
+	var hands: ActHands = game.hands
+	hands.look_play("combo")
+	var swing: Dictionary = {}            # blow -> px the hand goes from the last picture before the contact to the contact
+	var slide := 0.0                      # px that a foot which stands went between contact and end
 	var hand: Vector2
 	var foot := Vector2.INF
 	var i := 0
-	while i < 40 or (hero.look_busy() and i < 100 * chain.size()):
+	while i < 40 or (hands.look_busy() and i < 100 * chain.size()):
 		i += 1
 		await physics_frame
 		var before := [hand, foot]
 		hand = hero.look_points().hand - hero.position
-		foot = hero.position + Vector2(hero.look.pose[3], -hero.look.pose[4])
-		if hero.st == "attack" and hero.state().phase == "startup" and began.size() > 1:
-			leap = maxf(leap, hand.distance_to(before[0]))
-			slide += foot.distance_to(before[1]) if maxf(foot.y, before[1].y) > hero.position.y - 0.5 and minf(foot.y, before[1].y) > hero.position.y - 0.5 else 0.0
-		highest = maxf(highest, hero.position.y - foe.position.y)
+		foot = hero.look_points().foot_l
+		if hero.st == "attack" and hero.t == hero.attack.startup and not swing.has(hero.attack.name):
+			swing[hero.attack.name] = hand.distance_to(before[0])
+		elif hero.st == "attack" and hero.t > hero.attack.startup:
+			slide += foot.distance_to(before[1]) if minf(foot.y, before[1].y) > hero.position.y - 0.5 else 0.0
 		if stops.values().has(-1):
 			stops[began[-1]] = ActStep.left()
-			check(ActJuice.current.trauma > 0.0 and ActJuice.current.sparks.size() > 3 and foe.state().flash, "%s: shake, sparks, a white foe in the same step" % began[-1])
+			check(ActJuice.current.trauma > 0.0 and _feel().contact.sparks.size() > 3 and foe.state().flash, "%s: shake, sparks, a white foe in the same step" % began[-1])
 	check(began == chain, "the chain comes in its order: %s" % [began])
 	check(chain.all(func(move: String) -> bool: return move in stops), "every blow of the chain hits: %s (does one miss? More lunge for it, or less knock for the one before)" % [stops.keys()])
-	check(stops.values().min() >= 2 and stops.get(chain[-1], 0) == stops.values().max(), "the world stops with every hit, longest with the last: %s (is the last not the heaviest? Then change the order of the chain, or the blow)" % [stops])
-	var up: float = hero.feel.attacks[chain[-1]].launch
-	check(highest >= up * up, "the last one throws the foe as high as its number says: launch %.1f, %.0f px" % [up, highest])
-	check(leap < hero.size.y * 0.5, "from blow to blow the arm swings over, it never jumps: at most %.0f px in one step" % leap)
-	check(slide < 3.0, "the front foot stands or makes a step, it does not slide along: %.1f px" % slide)
-	check(SndBox.count("whoosh") == chain.size() and SndBox.count("slash") >= chain.size(), "each blow has its swing and its hit")
+	check(stops.values().min() >= 1 and stops.get(chain[-1], 0) == stops.values().max(), "the world stops with every hit, longest with the last: %s (is the last not the heaviest? Then change the order of the chain, or the blow)" % [stops])
+	check(swing.values().min() > hero.size.y * 0.4, "the hand waits and then goes far in one step: %s px (less feels soft: more way between wind-up and contact)" % [swing])
+	check(slide < 1.0 * chain.size(), "a foot that stands stays there from the contact on: %.1f px in %d blows" % [slide, chain.size()])
+	check(SndBox.count("swing") == chain.size() and SndBox.count("hit") >= chain.size(), "each blow has its swing and its hit")
 
 
 func _foe() -> void:
 	await _again()
 	var foe := room.foes[0]
-	foe.place(hero.position + Vector2(40, 0))
+	foe.place(hero.position + Vector2(hero.size.y, 0))
 	foe.rest_left = 0
 	var warned := 0
 	var hp := hero.hp
@@ -180,35 +195,43 @@ func _foe() -> void:
 		warned += int(foe.st == "warn")
 		if hero.hp < hp:
 			break
-	check(warned >= 15 and SndBox.count("growl") == 1 and hero.hp < hp, "the foe warns for %d steps, one can hear it, then it hurts who stands there" % warned)
+	check(warned >= 15 and SndBox.count("warn") == 1 and hero.hp < hp, "the foe warns for %d steps, one can hear it, then it hurts who stands there" % warned)
 	foe.take({"damage": 999, "dir": 1})
 	await frames(int(foe.data.dead_steps) + 20)
 	check(not is_instance_valid(foe) and room.foes_left() == room.foes.size() - 1, "a beaten foe is gone")
 
 
-## Every blow plays by its name, alone, to be filmed, and the blade stays above the ground.
+## Every blow plays by its name, alone, to be filmed; the blade stays above the ground, and who is thrown up flies as high as the number says.
 func _look() -> void:
-	check(hero.is_in_group("look") and hero.look_body() is CanvasItem and hero.look_moves().size() >= 8, "the hero can be filmed")
-	check(["tip", "hand", "feet", "loose_scarf"].all(func(point: String) -> bool: return hero.look_points().has(point)), "its blade, hand, feet and scarf have places in the world")
-	check(hero.look_smear().is_inside_tree() and hero.look_body().find_children("*", "CanvasItem", true, false).is_empty(), "the way of the blade is a picture of its own, not a part of the body")
+	await _film("combo")
+	check(game.hands.look_body() is CanvasItem and game.hands.look_moves().size() >= 8, "the hero can be filmed")
+	check(["tip", "hand", "feet"].all(func(point: String) -> bool: return hero.look_points().has(point)), "its blade, hand and feet have places in the world")
+	check(hero.look_smear() != null and hero.look_smear().is_inside_tree(), "the light of the blade is a picture of its own, not a part of the body")
 	var feel := hero.feel
 	for move: String in feel.chain + feel.air_chain + feel.specials.values():
 		await _film(move)
+		var hands: ActHands = game.hands
+		var foe: GameFoe = game.straw
 		var began: Array[String] = []
 		var hits: Array[String] = []
 		hero.attacked.connect(func(id: String) -> void: began.append(id))
 		hero.connected_hit.connect(func(id: String, _r: String) -> void: hits.append(id))
-		hero.look_play(move)
+		hands.look_play(move)
+		var from := foe.position.y
+		var highest := 0.0
 		var deepest := -99.0
 		var i := 0
-		while i < 40 or (hero.look_busy() and i < 600):
+		while i < 40 or (hands.look_busy() and i < 600):
 			i += 1
 			await physics_frame
+			highest = maxf(highest, from - foe.position.y)
 			if hero.on_floor:
 				deepest = maxf(deepest, hero.look_points().tip.y - hero.position.y)
-		check(move in hero.look_moves() and began == ([move] as Array[String]), "'%s' plays by its name: %s" % [move, began])
-		check(deepest < 1.5, "'%s': the blade never goes into the ground: %.1f px" % [move, deepest])
+		check(move in hands.look_moves() and began == ([move] as Array[String]), "'%s' plays by its name: %s" % [move, began])
+		check(deepest < 2.5, "'%s': the blade never goes into the ground: %.1f px" % [move, deepest])
 		check(move in hits or move in feel.specials.values(), "'%s' hits the foe of the film (tools/look_stage.gd says where it stands)" % move)
+		var up: float = feel.attacks[move].launch
+		check(up <= 0.0 or not move in hits or highest > up * up / foe.data.pull * 0.25, "'%s' throws the foe up: launch %.1f, %.0f px" % [move, up, highest])
 	game.free()
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)

@@ -24,6 +24,7 @@ var attack: ActAttack = null
 var connected: bool = false            # this attack has hit something
 var chain_i: int = 0
 var chain_left: int = 0
+var armed: String = ""                 # the attack that comes next, whatever way he presses: a meter is full, the story wants it. "": the one he asks for
 var combo: int = 0                     # blows and shots that hit, one after the other; being hurt ends the row
 var combo_left: int = 0
 var lost: int = 0                      # health that hitting back can still return
@@ -158,6 +159,10 @@ func _do_state() -> void:
 
 func _try_attack() -> void:
 	if buf[ActInput.ATTACK] <= 0 or feel.attacks.is_empty():
+		return
+	if armed != "":
+		if can("attack") or (st == "attack" and attack.name != armed and attack.opens(t, connected)):
+			start_attack(armed)
 		return
 	var way := ""
 	if st == "dash" and on_floor:

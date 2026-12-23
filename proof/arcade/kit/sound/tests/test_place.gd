@@ -115,9 +115,12 @@ func _window() -> void:
 ## Loudness left and right of the next 0.3 s, at the pace of a real game: the engine moves a sound once a step.
 func _recorded() -> Vector2:
 	ear.clear_buffer()
-	for i in 20:
+	var all := AudioServer.get_mix_rate() * 0.3
+	for i in 200:                      # on a busy machine the engine mixes late: it is over when so much has been mixed, not when the time is up
 		await frames(1)
 		OS.delay_msec(15)
+		if i >= 19 and ear.get_frames_available() >= all:
+			break
 	var got := ear.get_buffer(ear.get_frames_available())
 	var sum := Vector2.ZERO
 	for s in got:

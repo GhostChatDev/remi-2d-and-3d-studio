@@ -28,6 +28,9 @@ var freeze_rooms: bool = true      # everyone waits while the picture slides
 var lock: Rect2i = Rect2i()        # with a size: stays inside this, for a boss room
 var corner: Vector2i = Vector2i.ZERO   # where it stands without the shake
 var exact: Vector2 = Vector2.ZERO      # the same, between two pixels if it is smooth
+var _place: Vector2                # compose(): where the corner stands for it, how much of it there is, and what comes to it in a step
+var _held: float = 0.0
+var _pull: float = 0.0
 var _look: float = 0.0
 var _drift: float = 0.0            # where _look is on its way to
 var _faced: int = 0
@@ -86,6 +89,17 @@ func follow(body: ActBody) -> void:
 	_show()
 
 
+## For a moment that everybody shall remember: in so many steps the picture glides until the world point `at` stands at `place` of it (0 to 1,
+## to the right and down) and stays, until let_go(). The edges of the room hold.   camera.compose(foe.middle(), Vector2(0.64, 0.5), 12)
+func compose(at: Vector2, place: Vector2, steps: int = 12) -> void:
+	_place = at - place * Vector2(size)
+	_pull = 1.0 / maxi(steps, 1)
+
+
+func let_go(steps: int = 30) -> void:
+	_pull = -1.0 / maxi(steps, 1)
+
+
 func _stand(at: Vector2) -> void:
 	exact = at if smooth else at.round()
 	corner = Vector2i(exact.floor())
@@ -104,6 +118,7 @@ func _physics_process(_delta: float) -> void:
 		if freeze_rooms:
 			ActStep.freeze(ROOM_STEPS - 2)
 		room_changed.emit(room)
+	_held = clampf(_held + _pull, 0.0, 1.0)
 	if ActStep.running():
 		_follow_step()
 	var goal := _wanted()
@@ -141,6 +156,9 @@ func _look_far(feel: ActFeel) -> void:
 
 func _wanted() -> Vector2:
 	var at := Vector2(target.drawn_at().x + _look - size.x / 2, _y - FEET * unit())
+	if _held > 0.0:                        # composed, but the hero never leaves the picture
+		at = at.lerp(_place, smoothstep(0.0, 1.0, _held))
+		at.x = clampf(at.x, target.drawn_at().x - size.x * 0.88, target.drawn_at().x - size.x * 0.12)
 	var inside := lock if lock.has_area() else (rooms[room] if room >= 0 else _limits())
 	if inside.has_area():
 		at.x = clampf(at.x, inside.position.x, maxi(inside.end.x - size.x, inside.position.x))
