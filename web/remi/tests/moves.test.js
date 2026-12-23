@@ -71,8 +71,18 @@ test('one move is changed or given back without touching the others', () => {
   g = C.change(g, { moves: { run: null } }); assert.deepStrictEqual(Object.keys(g.moves), ['jump']);
   const torn = []; C.read(JSON.stringify(g), torn); assert.deepStrictEqual(torn, []);
   C.read(JSON.stringify({ ...g, moves: { jump: 'x' } }), torn); assert.deepStrictEqual(torn, ['moves']);
+  const other = (v) => { const out = []; C.read(JSON.stringify({ remi: 1, moves: v }), out); return out; };
+  assert.deepStrictEqual(other({ jump: [{ pose: { lean: 5, hip: [0, -0.9] }, at: 1 }, { at: 9, ease: 'snap', pose: { lean: 0 } }] }), [], 'in another order, and with something left out, a move is still whole');
+  for (const bad of [{ jump: [{ at: 1, pose: { lean: 500 } }] }, { jump: [{ at: 1, pose: { lean: 5 } }, 7] }, { fly: [] }, { jump: [{ at: 1, pose: { lean: 5, nose: 1 } }] }, { jump: [{ at: 1, pose: { lean: 5 }, ease: 'fly' }] }, { jump: [{ at: 1, pose: { hip: [0] , lean: 1 } }] }]) assert.deepStrictEqual(other(bad), ['moves'], JSON.stringify(bad));
 });
 
+test('with the arrow keys one gets along the whole line of time, both ways', () => {
+  for (const clip of Object.keys(all.moves)) for (const by of [1, -1]) {
+    const list = M.keys(C.first(), clip), low = M.low(clip), last = all.moves[clip].steps - 1, seen = []; let at = by > 0 ? low : last, n = 0;
+    while (n++ < 130 && Math.round(at) + by >= low && Math.round(at) + by <= last) { const to = M.step(list, clip, at, Math.round(at) + by); assert.ok((to - at) * by > 0, `${clip}: from ${at} to ${to}`); at = to; seen.push(at); }
+    assert.ok(n < 130 && list.filter((k) => k.at > low && k.at < last && k.at % 1 === 0).every((k) => seen.includes(k.at)), clip + ': and every pose is on the way');
+  }
+});
 test('the picture that is shown at a step', () => {
   assert.strictEqual(M.shown([0, 3, 7], 0), 0); assert.strictEqual(M.shown([0, 3, 7], 2.9), 0); assert.strictEqual(M.shown([0, 3, 7], 3), 1); assert.strictEqual(M.shown([0, 3, 7], 30), 2); assert.strictEqual(M.shown([], 4), 0);
 });

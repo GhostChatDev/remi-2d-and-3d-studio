@@ -98,11 +98,18 @@
     return out;
   }
 
+  /** Does everything of an own move lie in what was made of it? A number may be rounded. */
+  function same(v, w) {
+    if (Array.isArray(v)) return Array.isArray(w) && v.length === w.length && v.every(function (x, i) { return same(x, w[i]); });
+    if (is(v)) return is(w) && Object.keys(v).every(function (k) { return has(w, k) && same(v[k], w[k]); });
+    return typeof v === 'number' && typeof w === 'number' ? Math.abs(v - w) <= 0.05 : v === w;
+  }
   /** Which parts could not be taken as they were. What is left out is no fault. */
   function mended(v, whole) {
     return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'moves'].filter(function (k) {
       if (!has(v, k)) return false;
-      return is(whole[k]) && k !== 'moves' ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);
+      if (k === 'moves') return !same(v[k], whole[k]);
+      return is(whole[k]) ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);
     });
   }
   /** The text of a file or of the clipboard. Throws in Remi's words when it is none of his. The names of the parts he had to mend go into `torn`. */

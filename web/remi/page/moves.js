@@ -58,6 +58,12 @@
   /** The key nearest to a step. */
   var near = function (list, at) { var best = 0; list.forEach(function (k, i) { if (Math.abs(k.at - at) < Math.abs(list[best].at - at)) best = i; }); return best; };
 
+  /** Where one lands who goes to a step: on the pose beside it, if there is one. A pose may lie between two steps; one gets away from it both ways. */
+  function step(list, clip, at, to) {
+    var k = list[near(list, to)].at;
+    return Math.abs(k - to) < 0.55 && Math.abs(k - at) > 0.05 ? k : hold(to, low(clip), about(clip).steps - 1);
+  }
+
   /** Parts of a pose into the key at a step; where there is none, a whole new one. */
   function put(list, clip, at, parts, whole) {
     var out = copy(list), i = which(out, at);
@@ -103,6 +109,6 @@
   /** Which picture is there at a step, of the steps at which each begins. A loop shows its last one until the first. */
   function shown(begins, at) { var i = 0; while (i < begins.length - 1 && at >= begins[i + 1] - 0.0001) i++; return i; }
 
-  Remi.moves = { HOLDS: HOLDS, keys: keys, own: own, about: about, low: low, pull: pull, place: place, tidy: tidy, changes: changes, which: which, near: near, put: put, take: take, shift: shift, ease: ease, grow: grow, all: all_, shown: shown };
+  Remi.moves = { HOLDS: HOLDS, keys: keys, own: own, about: about, low: low, pull: pull, place: place, tidy: tidy, changes: changes, which: which, near: near, step: step, put: put, take: take, shift: shift, ease: ease, grow: grow, all: all_, shown: shown };
   if (node) module.exports = Remi.moves;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
