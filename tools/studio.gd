@@ -28,12 +28,14 @@ const LONG: String = "about a minute, on a busy machine more than two: give it f
 const RED: String = "(?m)^.*(SCRIPT ERROR|Parse Error|^ERROR|^FAIL:).*(\\n +at: .*)?"
 
 var home: String = ProjectSettings.globalize_path((get_script() as Script).resource_path).get_base_dir().get_base_dir()
-var logs: DirAccess = DirAccess.create_temp("studio")    # gone when the command ends
+var logs: DirAccess = _temp()                            # what the programs say that it runs. Gone when the command ends
 var red: int = 0
 var blind: int = 0                                       # tests that could not check all they want, for want of a screen for example: no fault, but it is told
 
 
 func _initialize() -> void:
+	if logs == null:                                     # without their words nothing would ever be red
+		return quit(_no("I can make no folder in %s. Is it full, or may I not write there?" % OS.get_temp_dir()))
 	var words := OS.get_cmdline_user_args()
 	var code := 2
 	match words[0] if not words.is_empty() else "":
@@ -46,6 +48,11 @@ func _initialize() -> void:
 	if code == 2:
 		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] [from=remi.json] | check [folder] [words] | shelf [words] | add <item> [folder] | web [small|full]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
 	quit(code)
+
+
+## With the number of this program in its name: two that start in the same moment would want the same one.
+static func _temp() -> DirAccess:
+	return DirAccess.create_temp("studio-%d" % OS.get_process_id())
 
 
 func _list() -> int:

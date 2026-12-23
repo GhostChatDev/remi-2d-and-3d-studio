@@ -24,6 +24,9 @@ func run() -> void:
 	check("187.68" in data and "SHAKE: float = 0.1" in data and _command(_at("low"), ["check", "tests/test_rules"]) == 0, "low: and with a high jump and hardly any shake%s" % ("" if "CHECK: PASS" in said else "\n" + said))
 	ways.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.feel.jump - a.feel.air < b.feel.jump - b.feel.air)
 	_whole("long", _text("Long in the Air", _with_sign(ways[-1], "."), 100, "nettle"), [], "Long in the Air")
+	var hall: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(home.path_join("web/remi/tests/godot/starts.json"))).filter(func(s: Dictionary) -> bool: return s.id == "hall")[0]
+	_whole("hall", hall.game.merged({"remi": 1, "name": "Hall of Hammers", "way": hall.way}, true), [], "Hall of Hammers")      # its blows throw the bot into pits that no way touches
+	check("it wins against everybody in the room too" in _words("hall", "tests/test_play.gd"), "hall: the bot climbs out of the pits and wins")
 
 
 ## The same room with another sign in place of a: most rooms that somebody draws do not teach how to run, and many teach nothing.
@@ -85,6 +88,13 @@ func _whole(folder: String, text: Dictionary, more: Array, called: String) -> vo
 	check("keep it" in FileAccess.get_file_as_string(_at(folder + "/AGENTS.md")) and FileAccess.get_file_as_string(_at(folder + "/README.md")).begins_with("# " + called), "%s: a helper reads what to keep, a person how to open it" % folder)
 	code = _command(_at(folder), ["check", "tests/test_rules", "tests/test_play"])
 	check(code == 0 and "CHECK: PASS (2 tests" in said, "%s: a bot reaches the light, and its rules hold with these numbers%s" % [folder, "" if code == 0 else "\n" + said])
+
+
+## What one test of a made game says.
+func _words(folder: String, test: String) -> String:
+	var out: Array = []
+	OS.execute(OS.get_executable_path(), ["--headless", "--path", _at(folder), "--fixed-fps", "60", "-s", test], out, true)
+	return out[0]
 
 
 func _new(folder: String, more: Array) -> int:

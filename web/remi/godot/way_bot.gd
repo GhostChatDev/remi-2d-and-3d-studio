@@ -14,6 +14,7 @@ var lost: int = 0                      # how often it had to look for the way ag
 var _keys: Array = []
 var _playing: bool = false
 var _since: int = 0
+var _astray: bool = false              # a blow threw it to where the way does not come by: it climbs like GameBot until it stands on the way again
 
 
 func _init(of: GameRoom, found: Array) -> void:
@@ -40,6 +41,11 @@ func think() -> int:
 			_playing = false
 		else:
 			return _play(hero)
+	if _astray and hero.on_floor and hero.st == "stand":
+		_look_again(hero)
+	if _astray:
+		steps -= 1                         # it is counted there too
+		return super()
 	if hero.st in ["dash", "wall", "air", "hurt"]:
 		return 0
 	var foe := _foe_near() if fights else null
@@ -85,13 +91,19 @@ func _go_to(hero: GameHero, x: float) -> int:
 
 ## The last place of the way at this height that he can walk to.
 func _look_again(hero: GameHero) -> void:
-	lost += 1
+	lost += int(not _astray)
 	_since = 0
 	for i in range(way.size() - 1, -1, -1):
 		if absf(marks[i].y - hero.position.y) <= 2.0 and _walks(hero, marks[i].x):
 			leg = i
+			_astray = false
 			return
+	_astray = true
 	leg = 0
+	for i in marks.size():                 # the last place that he can still go down or climb to: nearest across
+		if absf(marks[i].x - hero.position.x) < absf(marks[leg].x - hero.position.x):
+			leg = i
+	at = leg
 
 
 func _walks(hero: GameHero, x: float) -> bool:

@@ -19,6 +19,7 @@ func run() -> void:
 
 	_make()
 	_refuse()
+	_notes()
 	_check()
 	_runner()
 
@@ -53,6 +54,17 @@ func _refuse() -> void:
 	check(studio(["new", "mini", "../other", "X", "kits=alone,nobody"]) == 1 and "'nobody'" in said and "alone" in said and not DirAccess.dir_exists_absolute(base.path_join("other")), "a kit that is not there is refused, before anything is made, and the others are named")
 	check(studio(["new", "mini", "../other", "X", "Y"]) == 2 and studio(["new", "kits=alone", "mini"]) == 2, "a word too many, or no folder, shows how to use it")
 	_fresh()
+
+
+## The folder for its notes: without one it can not see what is red, so it has to say no.
+func _notes() -> void:
+	var tool: GDScript = load(real_root().path_join("tools/studio.gd"))
+	check(str(OS.get_process_id()) in (tool._temp() as DirAccess).get_current_dir().get_file(), "two studios that start in the same moment write their notes into two folders")
+	var good := read("studio/tools/studio.gd")
+	put("studio/tools/studio.gd", good.replace("create_temp(\"studio-", "create_temp(\"no/"))
+	check(studio(["new", "mini", "../other", "X"]) == 1 and "REFUSED" in said and OS.get_temp_dir() in said and not DirAccess.dir_exists_absolute(base.path_join("other")),
+		"without a folder for them nothing is made, and it says which place is full or closed")
+	put("studio/tools/studio.gd", good)
 
 
 ## A repository as GitHub makes it: README, licence and .gitignore are the person's own and stay.
