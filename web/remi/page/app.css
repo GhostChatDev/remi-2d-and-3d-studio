@@ -67,7 +67,7 @@ svg[data-icon] { width: 20px; height: 20px; flex: none; fill: none; stroke: curr
 .quietRemi .bubble.must { opacity: 1; pointer-events: auto; }
 .frame { position: relative; width: min(100cqw, (100cqh - 132px) * 16 / 9); aspect-ratio: 16 / 9; border-radius: 22px; background: #0b1020; box-shadow: 0 0 0 2px var(--accent-bright), 0 0 0 7px var(--surface), 0 0 0 8px var(--border), var(--shadow-float); }
 .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; display: block; outline: none; }
-.frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var(--accent), 0 0 0 7px var(--surface), 0 0 0 9px var(--accent), var(--shadow-float); }
+body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var(--accent), 0 0 0 7px var(--surface), 0 0 0 9px var(--accent), var(--shadow-float); }
 .drawing .frame { box-shadow: 0 0 0 2px var(--warm), 0 0 0 7px var(--surface), 0 0 0 8px var(--border), var(--shadow-float); }
 #grid { touch-action: none; cursor: crosshair; }
 #grid.hand { cursor: grab; }
@@ -123,8 +123,8 @@ svg[data-icon] { width: 20px; height: 20px; flex: none; fill: none; stroke: curr
   .content { grid-template: "head" auto "stage" auto "panel" minmax(0, 1fr) "composer" auto / minmax(0, 1fr); }
   .pageHeader { padding: max(4px, env(safe-area-inset-top)) 8px 2px; min-height: 52px; gap: 0; }
   .gameName { font-size: 16px; }
-  .stage { container-type: inline-size; padding: 0 14px; }
-  .host { width: 100%; height: 92px; padding-left: 2px; gap: 8px; }
+  .stage { container-type: inline-size; padding: 0 14px 10px; }
+  .host { width: 100%; height: 106px; padding-left: 2px; gap: 8px; }
   .mascot { width: 88px; height: 86px; margin-bottom: -7px; }
   .bubble { font-size: 14px; line-height: 1.35; padding: 8px 12px; max-width: none; flex: 0 1 auto; }
   .bubble #says { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -144,10 +144,13 @@ svg[data-icon] { width: 20px; height: 20px; flex: none; fill: none; stroke: curr
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .pageHeader { min-height: 48px; padding-block: 2px; }
-  .host { height: 56px; }
-  .stage .host, .stage .frame { width: min(100cqw, (100cqh - 62px) * 16 / 9); }
+  .host { height: 68px; }
+  .stage .host, .stage .frame { width: min(100cqw, (100cqh - 78px) * 16 / 9); }
   .mascot { width: 62px; height: 60px; margin-bottom: -5px; }
-  .bubble { font-size: 13px; padding: 5px 12px; }
+  .bubble { display: flex; align-items: center; gap: 10px; max-width: none; font-size: 13px; line-height: 1.25; padding: 4px 12px; }
+  .bubbleActs { flex-wrap: nowrap; flex: none; }
+  .bubbleActs:not(:empty) { margin: 0 -6px 0 0; }
+  .bubbleActs button { padding: 3px 10px; font-size: 13px; }
   .ideas { display: none; }
   .composerWrap { padding-block: 4px 6px; }
   .composer { padding: 3px 4px 3px 10px; }

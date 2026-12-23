@@ -38,6 +38,40 @@ test('Remi understands simple words', () => {
   assert.strictEqual(after('no music').sound.tune, 'none'); assert.strictEqual(after('slower music').sound.tune, 'pond'); assert.ok(after('it is too fast').feel.speed < 50);
   for (const act of ['undo', 'play', 'new game', 'show me the way', 'the feel of the great ones']) assert.ok(wish(act, now).act, act);
 });
+test('Remi never does the opposite of what one says', () => {
+  const same = (t, from = now) => { const a = wish(t, from); assert.deepStrictEqual(C.change(from, a.changes), from, t); assert.ok(!a.order && a.says.length > 10, t); };
+  for (const t of ["don't make it night", 'dont make it night', 'please do not jump higher', 'never make it night', 'not night', 'no night please', 'remove the fog', 'no knight', "don't add more foes", 'do not remove the coins', "don't jump higher and don't make it night"]) same(t);
+  const night = C.change(now, { world: { time: 'night' } }), after = (t, from = now) => C.change(from, wish(t, from).changes);
+  assert.strictEqual(after('the night is too dark', night).world.time, 'noon'); assert.strictEqual(after('not so dark', night).world.time, 'noon'); assert.strictEqual(after("don't make it so dark", night).world.time, 'noon'); assert.strictEqual(after('it is too bright').world.time, 'evening');
+  assert.ok(after('no jumping').feel.jump < 50); assert.ok(after('not fast enough').feel.speed > 50); assert.ok(after('he should not run so fast').feel.speed < 50); assert.ok(after("don't jump so high").feel.jump < 50); assert.ok(R.count(after('not enough coins').room, 'o') > R.count(now.room, 'o'));
+  assert.strictEqual(R.count(after("I don't want any foes").room, 'f'), 0); assert.strictEqual(after("I don't want music").sound.tune, 'none'); assert.strictEqual(after("don't shake").feel.shake, 0);
+  assert.strictEqual(after('why not make it night').world.time, 'night');
+  const clock = C.change(now, { sound: { tune: 'clock' } }), foes = (g) => R.count(g.room, 'f');
+  assert.ok(after('he is too slow').feel.speed > 50); assert.ok(after('the blows are too weak').feel.blow > 50); assert.ok(after('the music is too quiet').sound.music > 6); assert.ok(after('it is too floaty').feel.air > 50);
+  assert.ok(foes(after('it is too easy')) > foes(now)); assert.ok(foes(after('too hard')) < foes(now)); assert.strictEqual(after('the music is too fast', clock).sound.tune, 'pond'); assert.strictEqual(after('the tune is too sad').sound.tune, 'run');
+  assert.doesNotMatch(wish('make it night, not day', now).says, /leave/);
+  const tin = C.change(now, { hero: { look: 'tin' } }); for (const t of ['Remi, make it night', 'hey Remi! make it night', 'make it night, Remi']) { const g = after(t, tin); assert.deepStrictEqual([g.hero.look, g.world.time], ['tin', 'night'], t); }
+});
+test('Remi hears all of it, or says what he left out', () => {
+  const after = (t, from = now) => C.change(from, wish(t, from).changes);
+  let g = after('start in the forest at night with a blue witch'); assert.deepStrictEqual([g.world.mood, g.world.time, g.hero.look, g.hero.main], ['meadow', 'night', 'nettle', 'sky']);
+  g = after('a red knight in the morning mist'); assert.deepStrictEqual([g.hero.look, g.hero.main, g.world.mood, g.world.time], ['tin', 'red', 'mist', 'morning']);
+  g = after('purple knight'); assert.deepStrictEqual([g.hero.look, g.hero.main], ['tin', 'lilac']); assert.match(wish('purple knight', now).says, /Tin/);
+  g = after('lilac hero'); assert.deepStrictEqual([g.hero.main, g.world], ['lilac', now.world]); g = after('dark blue hero'); assert.deepStrictEqual([g.hero.main, g.world], ['night', now.world]);
+  g = after('make it night with more foes'); assert.ok(g.world.time === 'night' && R.count(g.room, 'f') > R.count(now.room, 'f'));
+  assert.strictEqual(after('a hero with a red scarf').hero.second, 'red'); assert.match(wish('add 3 coins with a dragon', now).order, /dragon/); assert.deepStrictEqual(wish('change the music with something slow', now).changes, { sound: { tune: 'pond' } });
+  for (const t of ['add a double jump', 'give him a wall jump']) { const a = wish(t, now); assert.ok(a.order && !Object.keys(a.changes).length, t); }
+});
+test('every way to give a name gives that name, and nothing else', () => {
+  for (const [t, name] of [['name: Leap', 'Leap'], ['change the name to Frog Hero', 'Frog Hero'], ['my game is called Pond Run', 'Pond Run'], ['the title should be Moon Yard', 'Moon Yard'], ['please rename it to Night Jump', 'Night Jump'], ['Can you call it Red Knight?', 'Red Knight']]) {
+    const a = wish(t, now); assert.deepStrictEqual([a.changes, a.order], [{ name }, undefined], t); assert.doesNotMatch(a.says, /can't/, t);
+  }
+  const two = wish('make it night and call it Blue Hour', now); assert.deepStrictEqual(two.changes, { world: { time: 'night' }, name: 'Blue Hour' });
+  assert.ok(!wish('the title is too small', now).changes.name); assert.match(wish('what is your name', now).says, /I'm Remi/); assert.match(wish('who are you?', now).says, /I'm Remi/);
+});
+test('letters of other lands become letters of the game, none is lost', () => {
+  for (const [from, to] of [['S\u00f8n', 'Son'], ['\u0141ukasz', 'Lukasz'], ['\u00c6bler', 'AEbler'], ['c\u0153ur', 'coeur'], ['\u0110or\u0111e', 'Dorde'], ['\u00deor', 'Thor'], ['a\u00f0a', 'ada'], ['k\u0131z', 'kiz'], ['Stra\u00dfe', 'Strasse'], ['Caf\u00e9', 'Cafe'], ['Salt & Iron', 'Salt and Iron'], ['Q&A', 'Q and A'], ['&', 'and']]) assert.strictEqual(C.word(C.plain(from)), to, from);
+});
 test('what he cannot do he says, and offers the order', () => {
   for (const t of ['give him a dragon to ride', 'add a second room with a boss', 'make it online for four people']) { const a = wish(t, now); assert.ok(a.order, t); assert.ok(a.says.length > 10); }
   const half = wish('make it night and give him a dragon', now); assert.strictEqual(half.changes.world.time, 'night'); assert.match(half.order, /dragon/);

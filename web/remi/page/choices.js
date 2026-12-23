@@ -11,8 +11,12 @@
   var one = function (v, of, otherwise) { return typeof v === 'string' && has(of, v) ? v : otherwise; };
   var whole = function (v, low, high, otherwise) { return typeof v === 'number' && isFinite(v) ? Math.min(Math.max(round(v), low), high) : otherwise; };
 
-  /** A name in the letters that the game can draw. Accents are taken off first, so that a "Café" stays a "Cafe". */
-  function plain(v) { return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/ß/g, 'ss'); }
+  /** A name in the letters that the game can draw. Accents are taken off first, so that a "Café" stays a "Cafe"; letters that are no accent have their own. */
+  var LETTERS = { '\u00df': 'ss', '\u00f8': 'o', '\u00d8': 'O', '\u00e6': 'ae', '\u00c6': 'AE', '\u0153': 'oe', '\u0152': 'OE', '\u0142': 'l', '\u0141': 'L', '\u0111': 'd', '\u0110': 'D', '\u00f0': 'd', '\u00d0': 'D', '\u00fe': 'th', '\u00de': 'Th', '\u0131': 'i' };
+  function plain(v) {
+    return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/\s*&\s*/g, ' and ')
+      .replace(/[^\x00-\x7f]/g, function (c) { return LETTERS[c] || c; });
+  }
   function word(v) {
     var out = '';
     Array.from(typeof v === 'string' ? v : '').forEach(function (c) {
@@ -94,14 +98,23 @@
     return out;
   }
 
-  /** The text of a file or of the clipboard. Throws in Remi's words when it is none of his. */
-  function read(text) {
+  /** Which parts could not be taken as they were. What is left out is no fault. */
+  function mended(v, whole) {
+    return ['name', 'hero', 'world', 'room', 'feel', 'sound'].filter(function (k) {
+      if (!has(v, k)) return false;
+      return is(whole[k]) ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);
+    });
+  }
+  /** The text of a file or of the clipboard. Throws in Remi's words when it is none of his. The names of the parts he had to mend go into `torn`. */
+  function read(text, torn) {
     var v;
     if (String(text).length > 200000) throw new Error('That text is far too long for one of my games.');
     try { v = JSON.parse(String(text).replace(/^\uFEFF/, '').replace(/^[\s\S]*?```(?:json)?\s*(\{[\s\S]*?\})\s*```[\s\S]*$/, '$1')); } catch (e) { throw new Error("I can't read that text. It has to be a file that Keep has saved."); }
     if (!is(v) || !has(v, 'remi')) throw new Error("That is a text, but none of my games.");
     if (typeof v.remi === 'number' && v.remi > all.version) throw new Error('A newer Remi Studio made that game. This one is too old for it.');
-    return clean(v);
+    var game = clean(v);
+    if (torn) mended(v, game).forEach(function (k) { torn.push(k); });
+    return game;
   }
 
   /** Parts laid over choices, then cleaned: the only way in for tools, word rules and, one day, answers from a server. */

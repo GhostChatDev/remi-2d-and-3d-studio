@@ -31,7 +31,8 @@ func _ready() -> void:
 	room.add_child(straw)
 	room.move_child(straw, hero.get_index())           # behind the hero, as in the game
 	room.place.light_on(straw)
-	straw.place(hero.position + Vector2(roundi(hero.size.y * 0.95), -roundi(hero.size.y * 2.1) if up else 0))      # as high as a foe flies whom a lift has thrown
+	var high := minf(hero.size.y * 2.1, hero.feel.jump_height * 1.1)      # as high as a foe flies whom a lift has thrown, but never out of reach of his jump
+	straw.place(hero.position + Vector2(roundi(hero.size.y * 0.95), -roundi(high) if up else 0))
 	straw.data.merge({"speed": 0.0, "poise": 0, "guard": false, "touch": false, "sight": 0}, true)
 	straw.hp = 9999
 	straw.rest_left = 9999

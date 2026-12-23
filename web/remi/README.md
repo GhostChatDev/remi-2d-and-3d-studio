@@ -32,7 +32,8 @@ One small text with a version number. `Keep` saves and opens it. The whole Godot
 node --test web/remi/tests/page.test.js                          choices, word rules, drawing, zip, contrast; one second
 node --test web/remi/tests/ghost.test.js                         the four builders, the order, who is listened to; one second
 node web/remi/tests/godot.js --work <the folder of the build>    the real game takes every change, and wins 60 drawn rooms on the ways that the page found
-node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk; one part alone: desk, phone or inside (in a stand-in for Ghost Chat)
+node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk; one part alone: desk, phone, odd (hands that do what one does not expect) or inside (in a stand-in for Ghost Chat)
+proof/run-tests.sh test_from_remi                                two texts of `Keep` become whole games, one with kits= too, and their own tests are green; two minutes
 ```
 After a change of `choices.json`, `page/choices.js` or `page/way.js`: `node web/remi/tests/make_same.js`. LOOK at the pictures too.
 

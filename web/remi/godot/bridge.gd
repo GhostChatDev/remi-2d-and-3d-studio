@@ -247,12 +247,14 @@ func _holds(thing: Dictionary) -> bool:
 ## Everyone new, he himself where he was if there is still room for him.
 func _again() -> void:
 	var at := room.hero.position
+	var faces := room.hero.facing
 	var was := mode
 	build()
 	if was == Mode.PLAY:
 		_go_on()
 		if not ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(14, 72), Vector2i(28, 72))):
 			room.hero.place(at)
+			room.hero.facing = faces
 			room.camera.follow(room.hero)
 	else:
 		mode = Mode.TITLE
@@ -295,6 +297,9 @@ func draw(on: bool) -> void:
 func _freeze() -> void:
 	get_tree().paused = true
 	room.teaches = false
+	if room.hero.st == "air" and room.hero._floor_below():      # new in this room: he has not come down yet, and in a world that stands still he never would
+		room.hero.on_floor = true
+		room.hero.go("stand")
 	room.hero.show_picture()
 	for f in room.foes:
 		f.show_picture()

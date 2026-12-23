@@ -179,6 +179,11 @@ func _short_pictures() -> void:
 	await see.call(20, ActInput.LEFT)
 	await see.call(12, 0)
 	await see.call(60, ActInput.JUMP)
+	for i in 120:                          # a high or floaty jump takes longer
+		if hero.on_floor:
+			break
+		await see.call(1, ActInput.JUMP)
+	await see.call(8, 0)
 	hero.place(hero.position - Vector2(0, hero.height() * 3.0))
 	hero.go("air")
 	await see.call(60, 0)

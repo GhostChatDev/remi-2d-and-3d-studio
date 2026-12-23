@@ -72,7 +72,7 @@
         var late = setTimeout(function () { bad(new Error('the game did not begin')); }, 90000);
         root.RemiPage = { start: JSON.stringify(o.start), studio: o.studio, tell: null, heard: function (line) {
           var word; try { word = JSON.parse(line); } catch (e) { return; }
-          if (word.e === 'ready') { clearTimeout(late); opened = true; fine(word); }
+          if (word.e === 'ready') { clearTimeout(late); opened = true; letGo(o.canvas); fine(word); }
           o.onEvent(word);
         } };
         var engine = new root.Engine({ args: [], canvas: o.canvas, canvasResizePolicy: 0, executable: 'game/godot', experimentalVK: false, fileSizes: { 'game/godot.pck': Remi.sizes.game[0], 'game/godot.wasm': Remi.sizes.engine[0] },
@@ -93,6 +93,14 @@
     new ResizeObserver(set).observe(canvas); set();
   }
 
+  /** Who looks elsewhere has let go of every key: the game gets no key up from there, and he would run on for ever. */
+  function letGo(canvas) {
+    var held = {};
+    canvas.addEventListener('keydown', function (e) { held[e.code] = e.key; }, true);
+    canvas.addEventListener('keyup', function (e) { delete held[e.code]; }, true);
+    canvas.addEventListener('blur', function () { Object.keys(held).forEach(function (code) { canvas.dispatchEvent(new KeyboardEvent('keyup', { code: code, key: held[code], bubbles: true, cancelable: true })); }); });
+  }
+
   /** Buttons for thumbs over the picture, for playing by touch. */
   function pad(into, send) {
     var icon = Remi.icon || function () { return ''; };
@@ -100,13 +108,19 @@
       ['up', 'Up', 'left:calc(max(18px,env(safe-area-inset-left)) + 60px);bottom:calc(var(--low) + 116px);width:50px;height:50px', icon('high')], ['down', 'Down', 'left:calc(max(18px,env(safe-area-inset-left)) + 60px);bottom:calc(var(--low) - 22px);width:50px;height:50px', icon('down')],
       ['jump', 'Jump', 'right:max(18px,env(safe-area-inset-right));bottom:calc(var(--low) + 20px);width:88px;height:88px', 'Jump'], ['attack', 'Hit', 'right:calc(max(18px,env(safe-area-inset-right)) + 98px);bottom:calc(var(--low) + 6px);width:72px;height:72px', 'Hit'], ['dash', 'Dash', 'right:calc(max(18px,env(safe-area-inset-right)) + 22px);bottom:calc(var(--low) + 118px);width:66px;height:66px', 'Dash']];
     into.style.setProperty('--low', 'max(26px, env(safe-area-inset-bottom))');
+    var fingers = {};                                                      // which finger is on which button
+    var press = function (el, down) { el.classList.toggle('down', down); send({ do: 'press', act: el.dataset.act, down: down }); };
+    var walks = function (el) { return el && (el.dataset.act === 'left' || el.dataset.act === 'right'); };
+    addEventListener('pointermove', function (e) {                         // the thumb slides from left to right without lifting. The browser holds a finger where it began, so we ask what lies under it
+      var from = fingers[e.pointerId], to = walks(from) && document.elementFromPoint(e.clientX, e.clientY);
+      to = to && to.closest('.thumb');
+      if (walks(to) && to !== from) { press(from, false); fingers[e.pointerId] = to; press(to, true); }
+    });
+    ['pointerup', 'pointercancel'].forEach(function (w) { addEventListener(w, function (e) { if (fingers[e.pointerId]) { press(fingers[e.pointerId], false); delete fingers[e.pointerId]; } }); });
     B.forEach(function (b) {
-      var el = document.createElement('button'), on = false;
-      el.type = 'button'; el.className = 'thumb'; el.style.cssText = b[2]; el.setAttribute('aria-label', b[1]); el.innerHTML = b[3];
-      var press = function (down) { if (on !== down) { on = down; el.classList.toggle('down', down); send({ do: 'press', act: b[0], down: down }); } };
-      el.addEventListener('pointerdown', function (e) { e.preventDefault(); try { el.releasePointerCapture(e.pointerId); } catch (x) { /* was not held */ } press(true); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (w) { el.addEventListener(w, function () { press(false); }); });
-      if (b[0] === 'left' || b[0] === 'right') el.addEventListener('pointerenter', function (e) { if (e.buttons || e.pointerType === 'touch') press(true); });      // the thumb slides over
+      var el = document.createElement('button');
+      el.type = 'button'; el.dataset.act = b[0]; el.className = 'thumb'; el.style.cssText = b[2]; el.setAttribute('aria-label', b[1]); el.innerHTML = b[3];
+      el.addEventListener('pointerdown', function (e) { e.preventDefault(); fingers[e.pointerId] = el; press(el, true); });
       el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       into.appendChild(el);
     });

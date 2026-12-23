@@ -170,6 +170,11 @@ func _drawing() -> void:
 	check(game.room.hero.position == at and game.mode == GameMain.Mode.PLAY, "while somebody draws the world stands still")
 	await _tell({"do": "show", "x": 99999, "y": -5})
 	check(game.shown == Vector2(60 * 24 - 480, 0), "the picture never leaves the room: %s" % game.shown)
+	game.room.hero.facing = -1
+	var lines: Array = game.mine.room.duplicate()
+	lines[4] = (lines[4] as String).left(40) + "#" + (lines[4] as String).substr(41)
+	await _put("room", "", lines)
+	check(game.drawing and game.room.hero.state().clip == "idle" and game.room.hero.facing == -1 and game.room.hero.position == at, "after a stroke he stands where he stood and looks the same way: %s, %d" % [game.room.hero.state().clip, game.room.hero.facing])
 	await _tell({"do": "draw", "on": false})
 	Input.action_press("act_right")
 	await steps(30)

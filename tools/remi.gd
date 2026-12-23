@@ -44,7 +44,7 @@ func dress(folder: String) -> void:
 		_copy("tunes/%s.txt" % choices.sound.tune, "game/tune.txt")
 	_tests()
 	_write("remi.json", JSON.stringify(choices, "\t") + "\n")
-	_edit("AGENTS.md", [], "\n## From Remi Studio\nThis game was begun in Remi Studio. `remi.json` holds what was chosen there; all of it already stands in game/. Change game/ from now on.\n")
+	_edit("AGENTS.md", [], "\n## From Remi Studio\n`remi.json` holds what was chosen there. It all stands in game/ already: change it there.\n")
 
 
 ## What has to be painted anew, as the words after `godot --headless` and what the studio calls it.
@@ -70,7 +70,7 @@ func _data() -> void:
 			% [n.jump_height, n.rise_steps, n.fall_ratio, n.apex_part, n.kick_height, n.kick_speed]],
 		['"dash_speed": 10.0,', '"dash_speed": %s,' % n.dash_speed],
 		[FEEL_TAIL, FEEL_TAIL.replace("\treturn f", "\tfor a: ActAttack in f.attacks.values():      # BLOW: how long the world stops and how far a foe flies\n"
-			+ "\t\ta.freeze = maxi(roundi((a.freeze if a.freeze >= 0 else ActWeight.freeze(a.felt())) * BLOW), 1)\n\t\ta.knock *= sqrt(BLOW)\n\treturn f")],
+			+ "\t\ta.freeze = maxi(roundi((a.freeze if a.freeze >= 0 else ActWeight.freeze(a.felt())) * BLOW), 2)\n\t\ta.knock *= sqrt(BLOW)\n\treturn f")],
 		["const PRESET: String", "## How many times the tested weight of a blow and the tested shake of the picture. 1.0 is as tested.\n"
 			+ "const BLOW: float = %s\nconst SHAKE: float = %s\nconst PRESET: String" % [n.BLOW, n.SHAKE]],
 		[_part(text, "const FEEL: Dictionary = {\n\t", "\"signature\""), "const FEEL: Dictionary = {\n\t\"blade\": %s, \"ghost\": %s, " % [_list(hero.blade), _list(hero.ghost)]],
@@ -167,6 +167,7 @@ func _coins() -> void:
 func _tests() -> void:
 	if choices.sound.loud != 8:            # the test of the menu begins at the number it was written for
 		_edit("tests/test_rules.gd", [["func _pause() -> void:\n\tawait _again()\n", "func _pause() -> void:\n\tawait _again()\n\tgame.settings.SOUND = 8\n\tgame._apply()\n"]])
+	_edit("tests/test_rules.gd", [["check(ActJuice.current.trauma > 0.0 and", "check((ActJuice.current.trauma > 0.0 or GameData.SHAKE == 0.0) and"]])      # who chose no shake gets none
 	if as_tested():
 		return
 	if choices.way.is_empty():
