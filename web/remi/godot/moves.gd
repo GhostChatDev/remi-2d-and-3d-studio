@@ -1,0 +1,324 @@
+class_name RemiMoves
+extends Node
+## Own moves: key poses out of remi.json (choices.gd, "moves") become pictures here, painted by the same painter that made the tested ones (kit/draw).
+## One picture in a frame, so nothing stands still for long; when a move is whole the hero wears it. The rules never change: length and phases of a
+## move are those of the tested one. What was painted once lies in user://moves and is there at once the next time.
+##   moves.wear(look, sheet of bridge.gd, choices.moves)       whenever hero or moves may have changed
+##   moves.tell(clip)             all pictures of a move for the page: {"e": "clip"} with the times, then {"e": "cell"} for each, also of one still being painted
+##   moves.pose(words)            one pose: where the joints are, and its picture if "paint" is true
+## A cell is {w, h, x, y, data}: x, y the feet in it, data its colours as base64; a colour with green 254 and blue 1 is a number of a tone, see paint.gdshader.
+
+const KEPT: String = "user://moves"
+const MOST: int = 60                    # moves kept there
+const HIGH: int = 4096                  # of the whole sheet: more than that some screens cannot show
+const REST_FRAMES: int = 15             # after a pose was asked for: somebody is pulling at the hero, and he comes first
+
+var limits: RefCounted                  # choices.gd
+var say: Callable
+var slow: bool = false                  # somebody plays: a picture only now and then
+var _looks: Dictionary = {}             # look -> {sheet, view, paper, image, body, tested: {clip: ...}, own: {clip: {mark, image, json}}}
+var _look: String = ""
+var _jobs: Array[Dictionary] = []       # {clip, mark, json, stances, places, cells}
+var _watched: String = ""
+var _letters: Array[Dictionary] = []    # cells on their way to the page
+var _round: int = 0
+var _wait: int = 0
+
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func wear(look: String, s: Dictionary, moves: Dictionary) -> void:
+	if not _looks.has(look):
+		var image: Image = (s.paper as Sprite2D).texture.get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		_looks[look] = {"sheet": s.sheet, "view": s.view, "paper": s.paper, "image": image, "body": null, "tested": {}, "own": {}}
+	var now: Dictionary = _looks[look]
+	var changed := look != _look
+	var laid := false
+	_look = look
+	for clip: String in now.own.keys():
+		if not moves.has(clip) or now.own[clip].mark != _mark(moves[clip]):
+			now.own.erase(clip)
+			_put(now.sheet, clip, now.tested[clip])
+			laid = true
+			changed = changed or clip == _watched
+	var jobs: Array[Dictionary] = []
+	for clip: String in moves:
+		var mark := _mark(moves[clip])
+		if now.own.has(clip):
+			continue
+		var same := _jobs.filter(func(j: Dictionary) -> bool: return j.clip == clip and j.mark == mark and j.look == look)
+		if not same.is_empty():
+			jobs.append(same[0])
+			continue
+		changed = changed or clip == _watched
+		var kept := _kept(look, clip, mark)
+		if kept.is_empty():
+			jobs.append({"look": look, "clip": clip, "mark": mark, "keys": moves[clip]})
+		else:
+			now.own[clip] = kept
+			laid = true
+	_jobs = jobs
+	if laid:
+		_lay()
+	if changed and _watched != "":
+		tell(_watched)
+
+
+## How many moves are still being painted.
+func left() -> int:
+	return _jobs.size()
+
+
+static func _mark(keys: Array) -> String:
+	return JSON.stringify(keys).md5_text().left(12)
+
+
+func _body() -> DrwBody:
+	var now: Dictionary = _looks[_look]
+	if now.body == null:
+		now.body = DrwBody.open("res://remi/heroes/%s.gd" % _look)
+	return now.body
+
+
+func _process(_delta: float) -> void:
+	for i in mini(_letters.size(), 6):
+		say.call(_letters.pop_front())
+	_wait -= 1
+	if _jobs.is_empty() or _wait > 0 or slow and Engine.get_process_frames() % 12 != 0:
+		return
+	var job := _jobs[0]
+	if not job.has("json"):
+		_begin(job)
+		return
+	job.cells.append(_paint(job.stances[job.cells.size()]))
+	if job.clip == _watched:
+		_letters.append(_letter(job.cells.size() - 1, job.cells[-1]))
+	if job.cells.size() == job.stances.size():
+		_jobs.pop_front()
+		_finish(job)
+
+
+## Which steps get a picture, and all numbers of the sheet: DrwBake's own, without the painting.
+func _begin(job: Dictionary) -> void:
+	var body := _body()
+	var library := body.moves().merged({job.clip: limits.kit_move(job.clip, job.keys)}, true)
+	var take := DrwTake.of(body, DrwMove.make(library[job.clip], body.poses(), library))
+	var spans := take.spans()
+	job.json = DrwBake.bake(body, {"clips": PackedStringArray([job.clip]), "moves": library, "paint": false}).json
+	job.merge({"stances": [], "places": [], "cells": []})
+	for phase: String in spans:
+		for step in take.shown:
+			if step >= spans[phase][0] and step < spans[phase][0] + spans[phase][1]:
+				job.stances.append(take.stances[step])
+				job.places.append(phase)
+	if job.clip == _watched:
+		_head(job.clip, job.json, true)
+
+
+## A picture cut to what is drawn, and where the feet are in it.
+func _paint(stance: Dictionary) -> Dictionary:
+	var body := _body()
+	var k := maxf(body.tall() / 72.0, 0.5)
+	var feet := (Vector2(DrwBake.SIDE, DrwBake.HEIGHT - DrwBake.BELOW) * k).round()
+	var image := body.paint(stance, Vector2i((Vector2(DrwBake.SIDE * 2, DrwBake.HEIGHT) * k).round()), feet).image()
+	var used := image.get_used_rect()
+	if not used.has_area():
+		used = Rect2i(Vector2i(feet), Vector2i.ONE)
+	return {"image": image.get_region(used), "feet": Vector2i(feet) - used.position}
+
+
+func _finish(job: Dictionary) -> void:
+	var images: Array[Image] = []
+	images.assign(job.cells.map(func(c: Dictionary) -> Image: return c.image))
+	var packed := SprBake.pack(images, 1024)
+	var clip := {}
+	for i in images.size():
+		var r: Rect2i = packed.rects[i]
+		(clip.get_or_add(job.places[i], []) as Array).append([r.position.x, r.position.y, r.size.x, r.size.y, job.cells[i].feet.x, job.cells[i].feet.y])
+	job.json.clips = {job.clip: clip}
+	_looks[_look].own[job.clip] = {"mark": job.mark, "image": packed.image, "json": job.json}
+	_keep(_look, job.clip, job.mark, {"image": packed.image, "json": job.json})
+	_lay()
+	say.call({"e": "painted", "clip": job.clip, "left": _jobs.size()})
+
+
+## The sheet of the hero with his own moves below the tested ones. The tested pictures stay where they are.
+func _lay() -> void:
+	var now: Dictionary = _looks[_look]
+	var sheet: SprSheet = now.sheet
+	var wide: int = now.image.get_width()
+	var high: int = now.image.get_height()
+	var places := {}
+	for clip: String in now.own:
+		var strip: Image = now.own[clip].image
+		if high + strip.get_height() > HIGH:
+			say.call({"e": "full", "clip": clip})
+			continue
+		places[clip] = high
+		high += strip.get_height()
+		wide = maxi(wide, strip.get_width())
+	var whole: Image = now.image
+	if not places.is_empty():
+		whole = Image.create_empty(wide, high, false, Image.FORMAT_RGBA8)
+		whole.blit_rect(now.image, Rect2i(Vector2i.ZERO, now.image.get_size()), Vector2i.ZERO)
+	for clip: String in places:
+		var json: Dictionary = now.own[clip].json
+		var strip: Image = now.own[clip].image
+		whole.blit_rect(strip, Rect2i(Vector2i.ZERO, strip.get_size()), Vector2i(0, places[clip]))
+		if not now.tested.has(clip):
+			now.tested[clip] = _piece(sheet, clip)
+		var clips: Dictionary = json.clips[clip].duplicate(true)
+		for phase: String in clips:
+			for frame: Array in clips[phase]:
+				frame[1] += places[clip]
+		_put(sheet, clip, {"clips": clips, "times": json.times[clip], "marks": json.points[clip], "steps": json.steps[clip], "ways": json.ways.get(clip), "strides": json.strides.get(clip)})
+	sheet._atlas.clear()
+	(now.paper as Sprite2D).texture = ImageTexture.create_from_image(whole)
+	(now.view as SubViewport).size = whole.get_size()
+	(now.view as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+static func _piece(sheet: SprSheet, clip: String) -> Dictionary:
+	return {"clips": sheet.clips[clip], "times": sheet.times.get(clip), "marks": sheet.marks.get(clip), "steps": sheet.steps.get(clip), "ways": sheet.ways.get(clip), "strides": sheet.strides.get(clip)}
+
+
+static func _put(sheet: SprSheet, clip: String, piece: Dictionary) -> void:
+	for part: String in piece:
+		var table: Dictionary = sheet.get(part)
+		if piece[part] == null:
+			table.erase(clip)
+		else:
+			table[clip] = piece[part]
+
+
+# --- kept for the next time -------------------------------------------------------------------------------------------------------
+
+## A sheet that was baked anew has other numbers in its JSON: then what is kept no longer fits and is painted again.
+static func _path(look: String, clip: String, mark: String) -> String:
+	return "%s/%s_%s_%s_%s" % [KEPT, look, clip, mark, FileAccess.get_md5("res://remi/heroes/%s.json" % look).left(8)]
+
+
+func _keep(look: String, clip: String, mark: String, made: Dictionary) -> void:
+	SprBake.save(made, ProjectSettings.globalize_path(_path(look, clip, mark)) if not OS.has_feature("web") else _path(look, clip, mark))
+	var all := Array(DirAccess.get_files_at(KEPT)).filter(func(f: String) -> bool: return f.ends_with(".json")).map(func(f: String) -> String: return KEPT.path_join(f.get_basename()))
+	all.sort_custom(func(a: String, b: String) -> bool: return FileAccess.get_modified_time(a + ".json") < FileAccess.get_modified_time(b + ".json"))
+	for old: String in all.slice(0, maxi(all.size() - MOST, 0)):
+		for end: String in [".json", ".png"]:
+			DirAccess.remove_absolute(old + end)
+
+
+func _kept(look: String, clip: String, mark: String) -> Dictionary:
+	var path := _path(look, clip, mark)
+	if not FileAccess.file_exists(path + ".json") or not FileAccess.file_exists(path + ".png"):
+		return {}
+	var json: Variant = JSON.parse_string(FileAccess.get_file_as_string(path + ".json"))
+	var image := Image.new()
+	if image.load_png_from_buffer(FileAccess.get_file_as_bytes(path + ".png")) != OK or not json is Dictionary or not json.get("clips", {}).has(clip):
+		return {}
+	image.convert(Image.FORMAT_RGBA8)
+	return {"mark": mark, "image": image, "json": json}
+
+
+# --- what the page sees -----------------------------------------------------------------------------------------------------------
+
+## From now on the page watches this move: it gets every picture of it, and again whenever it changes.
+func tell(clip: String) -> void:
+	_watched = clip
+	_letters.clear()
+	if _look == "" or not limits.all.moves.has(clip):
+		_watched = ""
+		return
+	for job in _jobs:
+		if job.clip == clip:
+			if job.has("json"):
+				_head(clip, job.json, true)
+				for i in job.cells.size():
+					_letters.append(_letter(i, job.cells[i]))
+			return                             # else its head comes when it is begun
+	var now: Dictionary = _looks[_look]
+	var sheet: SprSheet = now.sheet
+	var own: bool = now.own.has(clip)
+	var from: Image = now.own[clip].image if own else now.image
+	var clips: Dictionary = now.own[clip].json.clips[clip] if own else sheet.clips[clip]
+	_head(clip, {"times": {clip: sheet.times[clip]}, "steps": {clip: sheet.steps[clip]}}, false)
+	var i := 0
+	for phase: String in clips:
+		for f: Array in clips[phase]:
+			_letters.append(_letter(i, {"image": from.get_region(Rect2i(f[0], f[1], f[2], f[3])), "feet": Vector2i(f[4], f[5])}))
+			i += 1
+
+
+## At which step each picture begins, over all phases.
+func _head(clip: String, json: Dictionary, painting: bool) -> void:
+	_round += 1
+	var begins := []
+	var before := 0
+	for phase: String in json.steps[clip]:
+		for t: float in json.times[clip].get(phase, []):
+			begins.append(snappedf(before + t * json.steps[clip][phase], 0.01))
+		before += int(json.steps[clip][phase])
+	say.call({"e": "clip", "clip": clip, "look": _look, "round": _round, "begins": begins, "steps": before, "painting": painting})
+
+
+func _letter(i: int, cell: Dictionary) -> Dictionary:
+	return {"e": "cell", "round": _round, "i": i, "cell": _written(cell)}
+
+
+static func _written(cell: Dictionary) -> Dictionary:
+	var image: Image = cell.image
+	return {"w": image.get_width(), "h": image.get_height(), "x": cell.feet.x, "y": cell.feet.y, "data": Marshalls.raw_to_base64(image.get_data())}
+
+
+## {"pose": {...}} or {"clip": "run", "at": 5}: the pose the move has there. "n" comes back, so that the page knows which answer is the newest.
+func pose(words: Dictionary) -> void:
+	if _look == "":
+		return
+	_wait = REST_FRAMES
+	var body := _body()
+	var out := {"e": "pose", "n": int(words.n) if words.get("n") is float else 0}
+	var here: Dictionary = {}
+	if limits.all.moves.has(words.get("clip")) and words.get("at") is float:
+		var clip: String = words.clip
+		var library := body.moves()
+		if words.get("keys") is Array:
+			var keys: Array = limits.moves({clip: words.keys}).get(clip, [])
+			library = library.merged({clip: limits.kit_move(clip, keys)}, true) if not keys.is_empty() else library
+		here = whole(DrwMove.make(library[clip], body.poses(), library), clampf(words.at, -1.0, float(limits.all.moves[clip].steps)))
+	elif words.get("pose") is Dictionary:
+		here = words.pose
+	var clean: Array = limits.moves({"idle": [{"at": 0.0, "pose": here}]}).get("idle", [])
+	if clean.is_empty():
+		return
+	out.pose = clean[0].pose
+	var still := DrwTake.of(body, DrwMove.make({"phases": {"active": 1}, "keys": [[0, out.pose]]}, {}))
+	var s: Dictionary = still.stances[0]
+	out.joints = {"hip": _at(s.pelvis), "neck": _at(s.neck), "head": _at(s.head), "tip": _at(s.tip), "leg": body.leg_px(), "arm": float(body.bones.upper + body.bones.lower)}
+	for line: String in s.lines:
+		out.joints[line] = [_at(s.lines[line][0]), _at(s.lines[line][1])]
+	if bool(words.get("paint", false)):
+		out.cell = _written(_paint(s))
+	say.call(out)
+
+
+## Every channel of a move at a step, without the lag that the move adds by itself: so a key gives back exactly what is written in it.
+static func whole(move: DrwMove, step: float) -> Dictionary:
+	var out := {}
+	for channel: String in DrwBody.REST:
+		if not move._tracks.has(channel):
+			continue
+		var v := move._at(channel, step)
+		if channel.begins_with("hand"):
+			var hand := Vector2.from_angle(v[0]) * v[1]
+			v = PackedFloat32Array([hand.x, hand.y])
+		elif channel.begins_with("foot"):
+			v[0] -= move.gone(step)
+		var written := Array(v).map(func(n: float) -> float: return roundf(n * 1000.0) / 1000.0)
+		out[channel] = written[0] if written.size() == 1 else written
+	return out
+
+
+static func _at(p: Vector2) -> Array:
+	return [snappedf(p.x, 0.1), snappedf(p.y, 0.1)]

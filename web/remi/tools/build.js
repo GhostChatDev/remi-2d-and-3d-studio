@@ -48,7 +48,7 @@ function makeGame() {
   write(path.join(WORK, 'first.json'), JSON.stringify({ remi: 1, name: choices.name.first, ...choices.first, room: choices.room.first }));
   console.log('the game'); godot(['-s', 'tools/studio.gd', '--', 'new', 'side-action', GAME, choices.name.first, 'from=' + path.join(WORK, 'first.json')], STUDIO);
   const own = path.join(GAME, 'remi');
-  for (const file of ['choices.gd', 'bridge.gd', 'way_bot.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));
+  for (const file of ['choices.gd', 'bridge.gd', 'moves.gd', 'way_bot.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));
   copy(path.join(WEB, 'choices.json'), path.join(own, 'choices.json'));
   copy(path.join(GAME, 'tests/bot.gd'), path.join(own, 'bot.gd'));
   for (const gone of ['tests', 'art/hero.png', 'art/hero.png.import', 'art/hero.json', 'game/tune.res', 'game/tune.txt', 'remi.json', 'tools/look_stage.gd', 'tools/film.gd']) fs.rmSync(path.join(GAME, gone), { recursive: true, force: true });
@@ -56,7 +56,7 @@ function makeGame() {
   edit(path.join(GAME, 'game/main.tscn'), [['res://game/main.gd', 'res://remi/bridge.gd']]);
   const text = read(path.join(GAME, 'export_presets.cfg')).split('[preset.1]')[0];
   const template = settings.template ? path.resolve(WEB, settings.template) : '';
-  write(path.join(GAME, 'export_presets.cfg'), text.replace('exclude_filter="', 'exclude_filter="kit/sound/songs/*,kit/sound/bands/*,remi/heroes/*.gd,game/hero_body.gd,kit/draw/bodies/*,kit/stage/places/*,')
+  write(path.join(GAME, 'export_presets.cfg'), text.replace('exclude_filter="', 'exclude_filter="kit/sound/songs/*,kit/sound/bands/*,game/hero_body.gd,kit/draw/bodies/*,kit/stage/places/*,')
     .replace('custom_template/release=""', `custom_template/release="${template}"`));
   godot(['--import'], GAME);
   for (const look of Object.keys(choices.heroes)) {

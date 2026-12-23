@@ -1,0 +1,55 @@
+extends SceneTree
+## Writes moves.json: the tested moves of the heroes as a few key poses each, so that somebody can change them in Remi Studio. The numbers come out of
+## the kit (kit/draw/drw_moves.gd); make_choices.py puts them into choices.json. In the web game that build.js made:
+##   godot --headless --path <game> -s <this file> -- out=web/remi/moves.json
+## A move that is written there in key poses keeps its own. One that is written channel by channel (standing, running) is read at even places instead.
+
+const NAMES: Dictionary = {
+	"idle": ["Stand", "ground"], "run": ["Run", "ground"], "start": ["Set off", "ground"], "turn": ["Turn round", "ground"], "skid": ["Stop", "ground"], "crouch": ["Duck", "ground"],
+	"jump": ["Jump", "air"], "apex": ["Top of the jump", "air"], "fall": ["Fall", "air"], "land": ["Land", "air"], "land_hard": ["Land hard", "air"], "wall_slide": ["Slide down a wall", "air"],
+	"dash": ["Dash", "air"], "dash_end": ["End of a dash", "air"],
+	"sword_1": ["First blow", "blow"], "sword_2": ["Second blow", "blow"], "sword_3": ["Third blow", "blow"], "sword_up": ["Blow upwards", "blow"], "sword_final": ["The big blow", "blow"],
+	"sword_air": ["First blow in the air", "blow"], "sword_air_2": ["Second blow in the air", "blow"], "sword_air_3": ["Third blow in the air", "blow"], "sword_down": ["Dive", "blow"],
+	"hurt": ["Get hit", "blow"], "ko": ["Go down", "blow"]}
+const EVEN: Dictionary = {"run": [0, 2, 5, 8, 11, 13, 16, 19]}      # contact, down, passing, up; twice
+const KEEPS: Array[String] = ["phases", "stride", "way", "whole", "blown", "pictures"]
+
+
+func _init() -> void:
+	var out := {}
+	for clip: String in NAMES:
+		out[clip] = about(clip)
+	for word in OS.get_cmdline_user_args():
+		if word.begins_with("out="):
+			var f := FileAccess.open(word.trim_prefix("out="), FileAccess.WRITE)
+			f.store_string("{\n" + ",\n".join(out.keys().map(func(c: String) -> String: return "\"%s\": %s" % [c, JSON.stringify(out[c], "", false)])) + "\n}\n")
+	quit()
+
+
+static func about(clip: String) -> Dictionary:
+	var data: Dictionary = DrwMoves.ALL[clip]
+	var move := DrwMove.make(data, DrwMoves.POSES, DrwMoves.ALL)
+	var kit := {}
+	for word: String in KEEPS:
+		if data.has(word):
+			kit[word] = data[word]
+	var keys := []
+	if data.has("tracks"):
+		var n := 4 if move.length <= 16 else 6
+		for at: int in EVEN.get(clip, range(n).map(func(i: int) -> int: return roundi(float(i) * move.length / n))):
+			keys.append({"at": at, "pose": RemiMoves.whole(move, at), "ease": "flow", "hold": 0})
+	else:
+		for k: Array in data.keys:
+			var how: Dictionary = {"ease": k[2]} if k.size() > 2 and k[2] is String else (k[2] if k.size() > 2 else {})
+			keys.append({"at": snappedf(k[0], 0.1), "pose": _named(DrwMove.full(k[1], DrwMoves.POSES, DrwMoves.ALL)), "ease": how.get("ease", "both"), "hold": snappedf(how.get("hold", 0), 0.1)})
+	return {"name": NAMES[clip][0], "group": NAMES[clip][1], "steps": move.length, "loop": move.round_, "contact": int(move.contact), "kit": kit, "keys": keys}
+
+
+## What a key names, no more: what it leaves out goes on to the next key that names it.
+static func _named(pose: Dictionary) -> Dictionary:
+	var out := {}
+	for channel: String in DrwBody.REST:
+		if pose.has(channel):
+			var v: Array = (pose[channel] if pose[channel] is Array else [pose[channel]]).map(func(n: float) -> float: return roundf(n * 1000.0) / 1000.0)
+			out[channel] = v if v.size() > 1 else v[0]
+	return out

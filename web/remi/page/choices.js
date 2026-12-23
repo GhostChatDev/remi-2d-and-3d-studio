@@ -50,6 +50,33 @@
     }) : [];
   }
 
+  /** Own moves: {clip: [{at: step, pose: {channel: number or numbers}, ease, hold}, ...]}, in the order of the list and of the steps. A clip without a pose is left out. */
+  function channel(v, of) {
+    var list = Array.isArray(v) ? v : [v];
+    if (list.length !== of.length || !list.every(number)) return null;
+    var out = list.map(function (n, i) { return Math.min(Math.max(round(n * 1000) / 1000, of[i][0]), of[i][1]); });
+    return of.length > 1 ? out : out[0];
+  }
+  var tenth = function (v, low, high) { return Math.min(Math.max(round(v * 10) / 10, low), high); };
+  function keys(v, about) {
+    var taken = {}, out = [];
+    v.slice(0, 64).forEach(function (k) {
+      if (!is(k) || !number(k.at) || !is(k.pose)) return;
+      var at = tenth(k.at, about.loop ? 0 : -1, about.steps - 1), pose = {};
+      Object.keys(all.pose).forEach(function (name) { var c = has(k.pose, name) ? channel(k.pose[name], all.pose[name]) : null; if (c !== null) pose[name] = c; });
+      if (taken[at] || !Object.keys(pose).length || out.length >= all.keys) return;
+      taken[at] = true; out.push({ at: at, pose: pose, ease: one(k.ease, all.eases, about.loop ? 'flow' : 'both'), hold: number(k.hold) ? tenth(k.hold, 0, about.steps) : 0 });
+    });
+    out.sort(function (a, b) { return a.at - b.at; });
+    out.forEach(function (k, i) { k.hold = tenth((i + 1 < out.length ? out[i + 1].at : about.steps) - k.at - 0.5, 0, k.hold); });
+    return out;
+  }
+  function moves(v) {
+    var out = {};
+    if (is(v)) Object.keys(all.moves).forEach(function (clip) { var k = Array.isArray(v[clip]) ? keys(v[clip], all.moves[clip]) : []; if (k.length) out[clip] = k; });
+    return out;
+  }
+
   /** Whatever comes in, whole and allowed choices come out. */
   function clean(v) {
     var c = is(v) ? v : {}, first = all.first, part = function (k) { return is(c[k]) ? c[k] : {}; };
@@ -61,7 +88,7 @@
       world: { mood: one(world.mood, all.moods, first.world.mood), time: one(world.time, all.times, first.world.time) },
       room: room(c.room), feel: {},
       sound: { tune: one(sound.tune, all.tunes, first.sound.tune), music: whole(sound.music, 0, 10, first.sound.music), loud: whole(sound.loud, 0, 10, first.sound.loud) },
-      way: way(c.way)
+      moves: moves(c.moves), way: way(c.way)
     };
     Object.keys(all.feel).forEach(function (k) { out.feel[k] = whole(feel[k], 0, 100, first.feel[k]); });
     return out;
@@ -82,6 +109,7 @@
     var out = JSON.parse(JSON.stringify(now));
     if (is(parts)) ['name', 'room', 'way'].forEach(function (k) { if (has(parts, k)) out[k] = parts[k]; });
     if (is(parts)) ['hero', 'world', 'feel', 'sound'].forEach(function (k) { if (is(parts[k])) Object.keys(out[k]).forEach(function (n) { if (has(parts[k], n)) out[k][n] = parts[k][n]; }); });
+    if (is(parts) && is(parts.moves)) Object.keys(parts.moves).forEach(function (clip) { if (parts.moves[clip] === null) delete out.moves[clip]; else out.moves[clip] = parts.moves[clip]; });      // null: the tested one again
     if (is(parts) && !has(parts, 'way') && (has(parts, 'room') || has(parts, 'feel'))) out.way = [];
     return clean(out);
   }

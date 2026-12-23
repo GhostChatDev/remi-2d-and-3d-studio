@@ -1,0 +1,193 @@
+extends TestKit
+## Own moves of the hero (godot/moves.gd): the key poses in choices.json are those of the kit, a changed pose becomes pictures that the hero wears,
+## the rules stay as they are, and the way back leads exactly to the tested pictures. Run by tests/godot.js.
+
+const Choices := preload("res://remi/choices.gd")
+const FAR: Dictionary = {"run": 4.0, "dash": 2.5, "sword_final": 2.0}      # px a joint may lie elsewhere in a move of key poses: eight for the run, holds that stand stiller; the others: 0.5
+
+var game: RemiBridge
+var limits := Choices.new()
+
+
+func run() -> void:
+	_from_the_kit()
+	_looks_like_the_tested()
+	for f in DirAccess.get_files_at(RemiMoves.KEPT) if DirAccess.dir_exists_absolute(RemiMoves.KEPT) else PackedStringArray():
+		DirAccess.remove_absolute(RemiMoves.KEPT.path_join(f))
+	await _open()
+	await _page_sees()
+	await _wears()
+	await _back()
+	await _other_hero()
+	await _poses()
+	await _nonsense()
+	await _begins_with()
+
+
+func _from_the_kit() -> void:
+	var tool: GDScript = load("res://remi_tests/moves_tool.gd")
+	var other := PackedStringArray()
+	for clip: String in DrwMoves.ALL:
+		var here: Dictionary = limits.all.moves.get(clip, {})
+		if here.is_empty():
+			other.append(clip + " is missing")
+			continue
+		var kit: Dictionary = tool.about(clip)
+		if _plain(kit.merged({"keys": limits.moves({clip: _plain(kit.keys)})[clip]}, true)) != _plain(here):
+			other.append(clip)
+	check(other.is_empty() and limits.all.moves.size() == DrwMoves.ALL.size(), "all %d moves of choices.json are those of the kit %s (else: tools/moves.gd, tools/make_choices.py)" % [DrwMoves.ALL.size(), other])
+
+
+static func _plain(v: Variant) -> Variant:
+	return JSON.parse_string(JSON.stringify(v))
+
+
+func _looks_like_the_tested() -> void:
+	var body := DrwBody.open("res://remi/heroes/remi.gd")
+	var worst := {}
+	for clip: String in limits.all.moves:
+		var own := DrwMove.make(limits.kit_move(clip, limits.moves({clip: limits.all.moves[clip].keys})[clip]), body.poses(), body.moves())
+		var tested := body.move(clip)
+		var far := 0.0
+		for i in tested.length:
+			var a := DrwTake.at(body, tested, i)
+			var b := DrwTake.at(body, own, i)
+			for joint: String in ["pelvis", "neck", "head", "hand_n", "hand_f", "foot_n", "foot_f"]:
+				far = maxf(far, a[joint].distance_to(b[joint]))
+		worst[clip] = snappedf(far, 0.1)
+	print("    farthest joint, px: ", worst)
+	check(worst.keys().all(func(c: String) -> bool: return worst[c] <= FAR.get(c, 0.5)), "a move written in its few key poses looks like the tested one")
+
+
+func _open(first: Dictionary = {}) -> void:
+	game = load("res://game/main.tscn").instantiate()
+	get_root().add_child(game)
+	await steps(3)
+	if not first.is_empty():
+		await _choose(first)
+
+
+func _choose(parts: Dictionary) -> void:
+	var c: Dictionary = game.mine.duplicate(true)
+	c.merge(parts, true)
+	game.hear(JSON.stringify({"do": "choose", "choices": c}))
+	await steps(2)
+
+
+func _painted(most: int = 400) -> int:
+	var n := 0
+	while game._moves.left() > 0 and n < most:
+		await steps(1)
+		n += 1
+	return n
+
+
+func _keys(clip: String, change: Callable) -> Array:
+	var keys: Array = limits.all.moves[clip].keys.duplicate(true)
+	keys.map(change)
+	return keys
+
+
+func _heard(e: String) -> Array:
+	return game.said.filter(func(w: Dictionary) -> bool: return w.e == e)
+
+
+func _sheet() -> SprSheet:
+	return SprSheet._open[RemiBridge.HERO_ART]
+
+
+func _page_sees() -> void:
+	game.said.clear()
+	game.hear('{"do": "clip", "clip": "sword_1"}')
+	await steps(8)
+	var head: Dictionary = _heard("clip")[0]
+	var cells := _heard("cell")
+	var frames := 0
+	for phase: String in _sheet().clips.sword_1:
+		frames += _sheet().clips.sword_1[phase].size()
+	check(cells.size() == frames and head.begins.size() == frames and not head.painting, "the page gets every picture of a move: %d" % frames)
+	var data := Marshalls.base64_to_raw(cells[0].cell.data)
+	check(data.size() == cells[0].cell.w * cells[0].cell.h * 4 and head.steps == 19.0, "each with its size and colours, and the steps of the whole move")
+
+
+func _wears() -> void:
+	var before: Dictionary = _sheet().clips.sword_1.duplicate(true)
+	var strange := _keys("sword_1", func(k: Dictionary) -> void: k.pose.hand_n = [0.1, -0.95])
+	game.said.clear()
+	await _choose({"moves": {"sword_1": strange}})
+	check(_sheet().clips.sword_1 == before, "while he paints, the hero keeps the move he has")
+	var took := await _painted()
+	var now: Dictionary = _sheet().clips.sword_1
+	check(now != before and _heard("painted").size() == 1, "a changed pose is painted and worn, in %d frames of the game" % took)
+	check(now.keys() == before.keys() and _sheet().steps.sword_1 == {"startup": 3.0, "active": 4.0, "recovery": 12.0}, "length and phases stay, so the rules do")
+	var high: int = _sheet().texture.get_height()
+	check(now.active[0][1] >= game._moves._looks.remi.image.get_height() and now.active[0][1] + now.active[0][3] <= high, "the new pictures lie below the tested ones")
+	check(_heard("clip").size() >= 1 and _heard("clip")[-1].painting, "the page sees them come")
+	var hand: Vector2 = _sheet().points("sword_1", "active", 0.0).hand
+	var was: Vector2 = _tested("sword_1").hand
+	check(hand.y < was.y - 8.0, "at the blow his hand is where it was pulled to: %s, not at %s" % [hand, was])
+
+
+## Where everything is at the contact in the tested sheet.
+func _tested(clip: String) -> Dictionary:
+	var here: Dictionary = game._moves._looks.remi.tested[clip].marks.active[0]
+	return {"hand": Vector2(here.hand[0], here.hand[1])}
+
+
+func _back() -> void:
+	var before: Dictionary = game._moves._looks.remi.tested.sword_1
+	await _choose({"moves": {}})
+	check(_sheet().clips.sword_1 == before.clips and _sheet().times.sword_1 == before.times and _sheet().ways.sword_1 == before.ways, "back to the tested move, exactly")
+	check(_sheet().texture.get_height() == game._moves._looks.remi.image.get_height(), "and to the tested sheet")
+	await _choose({"moves": {"sword_1": _keys("sword_1", func(k: Dictionary) -> void: k.pose.hand_n = [0.1, -0.95])}})
+	check(game._moves.left() == 0 and _sheet().clips.sword_1 != before.clips, "what was painted once is there at once")
+
+
+func _other_hero() -> void:
+	await _choose({"hero": {"look": "tin", "main": "own", "second": "own"}})
+	check(game._moves.left() == 1, "another hero has the own move too, painted on his body")
+	await _painted()
+	check(_sheet().points("sword_1", "active", 0.0).hand.y < -45.0, "and he does it")
+	await _choose({"hero": {"look": "remi", "main": "own", "second": "own"}, "moves": {}})
+
+
+func _poses() -> void:
+	game.said.clear()
+	game.hear(JSON.stringify({"do": "pose", "n": 7, "pose": limits.all.moves.sword_1.keys[3].pose, "paint": true}))
+	var a: Dictionary = _heard("pose")[0]
+	check(a.n == 7 and a.joints.has("upper_n") and a.cell.w > 20, "a pose is answered at once, with its joints and its picture")
+	game.hear(JSON.stringify({"do": "pose", "n": 8, "clip": "run", "at": 4}))
+	var b: Dictionary = _heard("pose")[1]
+	check(b.n == 8 and b.pose.size() > 10 and not b.has("cell"), "and the pose that a move has at a step")
+
+
+func _nonsense() -> void:
+	game.said.clear()
+	for line: String in ['{"do": "pose"}', '{"do": "pose", "pose": 5}', '{"do": "pose", "pose": {"hip": "x"}}', '{"do": "pose", "clip": "fly", "at": 2}', '{"do": "pose", "clip": "run", "at": "x"}', '{"do": "clip"}', '{"do": "clip", "clip": ["run"]}']:
+		game.hear(line)
+	await steps(3)
+	check(_heard("pose").is_empty() and _heard("clip").is_empty(), "nonsense gets no answer and breaks nothing")
+	await _choose({"moves": {"fly": [], "run": "fast", "jump": [{"at": 3}], "ko": [{"at": 5, "pose": {"lean": 5000, "hip": "x"}}]}})
+	check(game.mine.moves.keys() == ["ko"] and game.mine.moves.ko[0].pose.lean < 200.0, "of broken moves only what is whole is taken")
+	await _painted()
+	check(_sheet().clips.ko.stun.size() > 0, "and even one single pose can be painted")
+	await _choose({"moves": {}})
+
+
+func _begins_with() -> void:
+	game.queue_free()
+	await steps(2)
+	SprSheet._open.clear()
+	await _open({"moves": {"run": _keys("run", func(k: Dictionary) -> void: k.pose.lean = -10.0)}})
+	game.studio = false
+	game.play()
+	await steps(5)
+	check(game._moves.slow, "out in the world he paints slowly while somebody plays")
+	var hp: int = game.room.hero.hp
+	await steps(30)
+	check(game.room.hero.hp == hp and game.mode == GameMain.Mode.PLAY, "and the game goes on")
+
+
+func steps(n: int) -> void:
+	for i in n:
+		await physics_frame

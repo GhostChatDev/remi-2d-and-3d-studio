@@ -4,6 +4,7 @@ extends GameMain
 ## Everything that comes in goes through choices.gd first: only known words and numbers inside their limits reach the game. No network, no eval.
 ##   {"do": "choose", "choices": remi.json}   changes the running game, only what is different, without a reload
 ##   {"do": "draw", "on": true}               the world stands still and the picture goes where {"do": "show", "x": 0, "y": 306} says
+##   {"do": "clip", "clip": "run"}            shows the page every picture of a move; {"do": "pose", ...} one pose: both see moves.gd
 ##   {"do": "play"} {"do": "title"} {"do": "press", "act": "jump", "down": true} {"do": "way", "way": [...]} {"do": "calm", "on": true}
 ## On a page: window.RemiPage = {start: "<remi.json>", studio: true, heard: function (line) {}}; the game puts its ear there as RemiPage.tell.
 ## Pictures and tunes from outside have one door each: wear(sheet), paint(ramps, high), tune(path).
@@ -22,6 +23,7 @@ var said: Array[Dictionary] = []                 # without a page (tests): the l
 var _page: JavaScriptObject
 var _ear: JavaScriptObject
 var _sheets: Dictionary = {}                     # look -> {sheet, view, paint, own}
+var _moves := RemiMoves.new()                    # own moves of the hero
 var _hints: Dictionary = {}                      # all of the starter
 var _guide: WayBot
 var _was: Dictionary = {}
@@ -38,6 +40,9 @@ func _ready() -> void:
 		_page.tell = _ear
 	settings_file = "user://remi.cfg"
 	mine = limits.clean(first)
+	_moves.limits = limits
+	_moves.say = _say
+	add_child(_moves)
 	_numbers()
 	_look()
 	settings.merge({"SOUND": mine.sound.loud, "MUSIC": mine.sound.music}, true)
@@ -80,6 +85,8 @@ func hear(line: String) -> void:
 			Input.action_press("game_pause")
 			Input.action_release.call_deferred("game_pause")
 		"way": show_way(limits.way(w.get("way")))
+		"clip": _moves.tell(str(w.get("clip")))
+		"pose": _moves.pose(w)
 
 
 func _number(v: Variant) -> float:
@@ -94,7 +101,7 @@ func choose(new: Dictionary) -> void:
 	mine = new
 	var anew: bool = new.room != old.room or new.hero.look != old.hero.look
 	_numbers()
-	if new.hero != old.hero:
+	if new.hero != old.hero or new.moves != old.moves:
 		_look()
 	if anew:
 		_again()
@@ -151,6 +158,7 @@ func _look() -> void:
 	(s.paint as ShaderMaterial).set_shader_parameter("tones", tones)
 	(s.view as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
 	wear(s.sheet)
+	_moves.wear(mine.hero.look, s, mine.moves)
 
 
 ## A sheet whose colours are only numbers of tones (tools/build.js), painted once on the graphics card whenever somebody picks a colour.
@@ -169,7 +177,7 @@ func _open(look: String) -> Dictionary:
 	view_.add_child(paper)
 	add_child(view_)
 	sheet.texture = view_.get_texture()
-	return {"sheet": sheet, "view": view_, "paint": paper.material, "own": JSON.parse_string(FileAccess.get_file_as_string("res://remi/heroes/%s.ramps.json" % look))}
+	return {"sheet": sheet, "view": view_, "paper": paper, "paint": paper.material, "own": JSON.parse_string(FileAccess.get_file_as_string("res://remi/heroes/%s.ramps.json" % look))}
 
 
 ## From the next build() on the hero wears this sheet.
@@ -321,6 +329,7 @@ func _moved(what: String, how: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_moves.slow = mode == Mode.PLAY and not studio
 	if not drawing:
 		super(delta)
 	var now := {"mode": Mode.find_key(mode).to_lower() if not drawing else "draw", "coins": room.coins.has()}

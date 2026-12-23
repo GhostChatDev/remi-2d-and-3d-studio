@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Writes choices.json: every choice of Remi Studio, its words, its limits and its colours. The page (choices.js), the game
 (godot/choices.gd) and tools/remi.gd of the studio read only that file, so the three can never disagree.
-   python3 web/remi/tools/make_choices.py            after a change here; tests/page.test.js says when it was forgotten"""
+   python3 web/remi/tools/make_choices.py            after a change here; tests/page.test.js says when it was forgotten
+The moves come from moves.json, which tools/moves.gd reads out of the kit."""
 import json, math, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
@@ -90,6 +91,13 @@ FEEL = {
 BODY = {"w": 28, "h": 72, "run_steps": 5, "stop_steps": 4, "air_steps": 6, "air_stop": 8, "fall_max": 15.0, "jump_cut": 0.35, "coyote": 6, "buffer": 6, "corner": 11,
         "dash_steps": 18, "air_dash_steps": 14, "dash_rest": 4, "air_dashes": 1, "wall_slide": 3.3, "wall_reach": 8, "kick_lock": 7, "apex": 4}
 
+# A pose of the hero: every channel of DrwMoves with its limits, one pair for a number, more for a place. Lengths in his own measure, y down, degrees.
+POSE = {"hip": [[-1.5, 1.5], [-1.9, -0.1]], "lean": [[-180, 180]], "curl": [[-90, 90]], "twist": [[-1.5, 1.5]], "stretch": [[0.7, 1.4]], "neck": [[-90, 90]], "look": [[-90, 90]],
+        "hand_n": [[-1, 1], [-1, 1]], "hand_f": [[-1, 1], [-1, 1]], "bend_n": [[-1, 1]], "bend_f": [[-1, 1]], "grip": [[0, 1]], "blade": [[-900, 900]], "reach": [[0.3, 1.2]],
+        "spin": [[-720, 720]], "air": [[0, 1]], "foot_n": [[-1.8, 1.8], [-1.8, 0], [-90, 150]], "foot_f": [[-1.8, 1.8], [-1.8, 0], [-90, 150]], "wind": [[-60, 60], [-60, 60]]}
+# How he gets to a pose: the words of DrwMove.eased, and what they mean.
+EASES = {"both": "Soft", "out": "Quick, then soft", "in": "Slow, then quick", "linear": "Even", "snap": "All at once", "over": "Too far and back", "slow": "Very soft", "flow": "Without a stop"}
+
 ROOM = [
     "############################################################", *["#..........................................................#"] * 4,
     "#.....................................d....................#", *["#..........................................................#"] * 2,
@@ -111,6 +119,16 @@ SIGNS = {"#": ["block", "Block", "solid ground and walls"], "-": ["plank", "Plan
          ".": ["air", "Rubber", "takes away"]}
 
 
+def moves():
+    out = json.loads((HERE / "moves.json").read_text())
+    for move in out.values():
+        for key in move["keys"]:
+            for channel, v in key["pose"].items():
+                held = [min(max(n, low), high) for n, (low, high) in zip(v if isinstance(v, list) else [v], POSE[channel])]
+                key["pose"][channel] = held if isinstance(v, list) else held[0]
+    return out
+
+
 def main():
     data = {
         "about": "Written by tools/make_choices.py. Change it there.", "version": 1,
@@ -119,12 +137,13 @@ def main():
         "moods": {k: {"name": v[0]} for k, v in MOODS.items()},
         "times": {k: {"name": v[0], "sun": v[7], "high": v[8]} for k, v in TIMES.items()},
         "worlds": {m: {t: world(m, t) for t in TIMES} for m in MOODS},
-        "feel": FEEL, "body": BODY, "tunes": TUNES, "signs": SIGNS,
+        "feel": FEEL, "body": BODY, "tunes": TUNES, "signs": SIGNS, "pose": POSE, "eases": EASES, "keys": 16, "moves": moves(),
         "room": {"wide": 60, "high": 24, "tile": 24, "picture": [480, 270], "hidden": "abchdelw", "coins": 99, "foes": 12, "first": ROOM},
         "first": {"hero": {"look": "remi", "main": "own", "second": "own"}, "world": {"mood": "mist", "time": "morning"},
                   "feel": {k: 50 for k in FEEL}, "sound": {"tune": "run", "music": 6, "loud": 8}}}
     assert all(len(r) == 60 for r in ROOM) and len(ROOM) == 24, [len(r) for r in ROOM]
-    text = json.dumps(data, indent=1)
+    dense = data.pop("moves")                            # many numbers: one line for each move
+    text = json.dumps(data, indent=1)[:-2] + ',\n "moves": {\n' + ",\n".join('  "%s": %s' % (k, json.dumps(v, separators=(",", ":"))) for k, v in dense.items()) + "\n }\n}"
     (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "choices.json").write_text(text + "\n")
 
 

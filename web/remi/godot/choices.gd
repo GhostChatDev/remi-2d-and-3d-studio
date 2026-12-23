@@ -27,7 +27,7 @@ func clean(from: Variant) -> Dictionary:
 		"world": {"mood": _one(world.get("mood"), all.moods, first.world.mood), "time": _one(world.get("time"), all.times, first.world.time)},
 		"room": room(c.get("room")), "feel": {},
 		"sound": {"tune": _one(sound.get("tune"), all.tunes, first.sound.tune), "music": _whole(sound.get("music"), 0, 10, first.sound.music), "loud": _whole(sound.get("loud"), 0, 10, first.sound.loud)},
-		"way": way(c.get("way"))}
+		"moves": moves(c.get("moves")), "way": way(c.get("way"))}
 	for key: String in all.feel:
 		out.feel[key] = _whole(feel.get(key), 0, 100, first.feel[key])
 	return out
@@ -102,6 +102,53 @@ func way(v: Variant) -> Array:
 	return out
 
 
+## Own moves of the hero: {clip: [{"at": step, "pose": {channel: number or numbers}, "ease", "hold"}, ...]}. A clip without a pose is left out.
+func moves(v: Variant) -> Dictionary:
+	var out := {}
+	for clip: String in all.moves:
+		if v is Dictionary and v.get(clip) is Array:
+			var keys := _keys(v[clip], all.moves[clip])
+			if not keys.is_empty():
+				out[clip] = keys
+	return out
+
+
+func _keys(v: Array, about: Dictionary) -> Array:
+	var out: Array = []
+	var taken := {}
+	for k: Variant in v.slice(0, 64):
+		if not k is Dictionary or not _number(k.get("at")) or not k.get("pose") is Dictionary:
+			continue
+		var at := _tenth(k.at, 0.0 if about.loop else -1.0, about.steps - 1.0)
+		var pose := {}
+		for name: String in all.pose:
+			var c: Variant = _channel(k.pose.get(name), all.pose[name])
+			if c != null:
+				pose[name] = c
+		if taken.has(at) or pose.is_empty() or out.size() >= int(all.keys):
+			continue
+		taken[at] = true
+		out.append({"at": at, "pose": pose, "ease": _one(k.get("ease"), all.eases, "flow" if about.loop else "both"), "hold": _tenth(k.hold, 0.0, about.steps) if _number(k.get("hold")) else 0.0})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at < b.at)
+	for i in out.size():
+		out[i].hold = _tenth((out[i + 1].at if i + 1 < out.size() else float(about.steps)) - out[i].at - 0.5, 0.0, out[i].hold)
+	return out
+
+
+func _tenth(v: float, low: float, high: float) -> float:
+	return clampf(roundf(v * 10.0) / 10.0, low, high)
+
+
+func _channel(v: Variant, of: Array) -> Variant:
+	var list: Array = v if v is Array else [v]
+	if list.size() != of.size() or not list.all(_number):
+		return null
+	var out := []
+	for i in list.size():
+		out.append(clampf(roundf(list[i] * 1000.0) / 1000.0, of[i][0], of[i][1]))
+	return out if out.size() > 1 else out[0]
+
+
 func _press(p: Variant) -> bool:
 	return p is Array and p.size() == 2 and p.all(_number)
 
@@ -133,6 +180,15 @@ func hero_ramps(hero: Dictionary, own: Dictionary) -> Dictionary:
 		if chosen != "own":
 			for name: String in zones[i][1]:
 				out[name] = all.colours[chosen].ramp.duplicate()
+	return out
+
+
+## An own move in the words of the kit (kit/draw/drw_moves.gd): the length, the phases and the floor stay those of the tested one, so the rules do not change.
+func kit_move(clip: String, keys: Array) -> Dictionary:
+	var about: Dictionary = all.moves[clip]
+	var out: Dictionary = about.kit.duplicate(true)
+	out.keys = keys.map(func(k: Dictionary) -> Array:
+		return [float(k.at) / about.steps if about.loop else float(k.at), k.pose, {"ease": k.ease} if k.hold == 0.0 else {"ease": k.ease, "hold": k.hold}])
 	return out
 
 
