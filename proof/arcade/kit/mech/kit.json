@@ -1,0 +1,6 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["draw", "action", "feel", "sound", "bang", "test"],
+	"says": "Machines made of parts, from data: tanks, walkers, guns. Every part is hit for itself, tears open, breaks off or hangs; the hull burns, blows up and leaves a wreck. A hero can ride them."
+}

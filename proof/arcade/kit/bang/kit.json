@@ -1,0 +1,6 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["action", "feel", "sound", "test"],
+	"says": "Explosions with body: fire that rolls and turns to smoke, six kinds in four throws, for pixels, painted pictures and 3D, with light, marks and loose bits."
+}
