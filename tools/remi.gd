@@ -122,7 +122,7 @@ func _needs() -> Array:
 func _hero() -> void:
 	var look: String = choices.hero.look
 	var text := _text("game/hero_body.gd") if look == "wanderer" else FileAccess.get_file_as_string(_studio.path_join(WEB).path_join("godot/heroes/%s.gd" % look))
-	_write("game/hero_body.gd", recoloured(text, choices.hero, _all))
+	_write("game/hero_body.gd", own_moves(recoloured(text, choices.hero, _all), choices.moves, _all))
 
 
 ## The text of a body with the ramps in the chosen colours. The comments behind them stay.
@@ -132,6 +132,20 @@ static func recoloured(text: String, hero: Dictionary, all: RefCounted) -> Strin
 	for name: String in own:
 		text = text.replace("\"%s\": %s" % [name, _list(own[name])], "\"%s\": %s" % [name, _list(now[name])])
 	return text
+
+
+## The text of a body with the moves that somebody made by hand, one pose on a line. The words: kit/draw/drw_moves.gd.
+static func own_moves(text: String, moves: Dictionary, all: RefCounted) -> String:
+	if moves.is_empty():
+		return text
+	var out := "\t# Moves made in Remi Studio, in place of those of the library. See one: kit/draw/tools/see.sh run game/hero_body.gd\n\t\"own_moves\": {\n"
+	for clip: String in moves:
+		var move: Dictionary = all.kit_move(clip, moves[clip])
+		var keys: Array = move.keys
+		move.erase("keys")
+		out += "\t\t\"%s\": %s, \"keys\": [\n" % [clip, JSON.stringify(move, "", false).trim_suffix("}")]
+		out += ",\n".join(keys.map(func(k: Array) -> String: return "\t\t\t" + JSON.stringify(k, "", false))) + "]},\n"
+	return text.replace("const BODY: Dictionary = {\n", "const BODY: Dictionary = {\n" + out + "\t},\n")
 
 
 static func ramps_of(text: String) -> Dictionary:

@@ -3,7 +3,11 @@
   'use strict';
   var Remi = root.Remi = root.Remi || {};
   var slug = function (name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-game'; };
-  var text = function (now) { return JSON.stringify(now, null, 1).replace(/\[\s+(-?\d+),\s+(-?\d+)\s+\]/g, '[$1, $2]') + '\n'; };
+  /** remi.json as text: easy to read, and each pose of an own move on one line, for there are many numbers in it. */
+  function text(now) {
+    var poses = Object.keys(now.moves).map(function (clip) { return '  "' + clip + '": [\n' + now.moves[clip].map(function (k) { return '   ' + JSON.stringify(k); }).join(',\n') + '\n  ]'; });
+    return JSON.stringify(Object.assign({}, now, { moves: {} }), null, 1).replace(/\[\s+(-?\d+),\s+(-?\d+)\s+\]/g, '[$1, $2]').replace('\n "moves": {}', function (empty) { return poses.length ? '\n "moves": {\n' + poses.join(',\n') + '\n }' : empty; }) + '\n';
+  }
 
   function down(name, blob) {
     var a = document.createElement('a'), url = URL.createObjectURL(blob);
@@ -16,9 +20,12 @@
     return navigator.clipboard.writeText(words).then(function () { return true; }, function () { return false; });
   }
 
-  function order(now, wishes) {
-    return ['Build this game further. It was begun in Remi Studio; the text at the end (remi.json) holds every choice: name, hero, colours, room, feel and sound.', '',
-      '1. Save the text at the end as remi.json.',
+  /** brief: without the poses of own moves, where the whole text would not fit. */
+  function order(now, wishes, brief) {
+    var own = Object.keys(now.moves).map(function (clip) { return Remi.all.moves[clip].name; });
+    if (brief) now = Object.assign({}, now, { moves: {} });
+    return ['Build this game further. It was begun in Remi Studio; the text at the end (remi.json) holds every choice: name, hero, colours, own moves, room, feel and sound.', '',
+      '1. Save the text at the end as remi.json.' + (brief && own.length ? ' The hero has moves of his own that are too long for this text: ' + own.join(', ') + '. Ask for the file from Remi Studio (Keep, Save the file) and take that one instead.' : ''),
       '2. In the game studio repository, make the whole Godot 4.7 project from it:',
       '   godot --headless -s tools/studio.gd -- new side-action ../' + slug(now.name) + ' "' + now.name + '" from=remi.json',
       '3. In the new folder read AGENTS.md, then run: godot --headless -s tools/studio.gd -- check',

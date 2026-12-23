@@ -18,6 +18,7 @@ func run() -> void:
 	await _page_sees()
 	await _wears()
 	await _back()
+	await _loops()
 	await _other_hero()
 	await _poses()
 	await _nonsense()
@@ -119,7 +120,7 @@ func _wears() -> void:
 	var took := await _painted()
 	var now: Dictionary = _sheet().clips.sword_1
 	check(now != before and _heard("painted").size() == 1, "a changed pose is painted and worn, in %d frames of the game" % took)
-	check(now.keys() == before.keys() and _sheet().steps.sword_1 == {"startup": 3.0, "active": 4.0, "recovery": 12.0}, "length and phases stay, so the rules do")
+	check(now.keys() == before.keys() and _plain(_sheet().steps.sword_1) == {"startup": 3.0, "active": 4.0, "recovery": 12.0}, "length and phases stay, so the rules do")
 	var high: int = _sheet().texture.get_height()
 	check(now.active[0][1] >= game._moves._looks.remi.image.get_height() and now.active[0][1] + now.active[0][3] <= high, "the new pictures lie below the tested ones")
 	check(_heard("clip").size() >= 1 and _heard("clip")[-1].painting, "the page sees them come")
@@ -143,7 +144,19 @@ func _back() -> void:
 	check(game._moves.left() == 0 and _sheet().clips.sword_1 != before.clips, "what was painted once is there at once")
 
 
+## Standing and running go round: also they are painted, and the run keeps its stride, so that no foot slides.
+func _loops() -> void:
+	var stride: float = _sheet().strides.run
+	await _choose({"moves": {"run": _keys("run", func(k: Dictionary) -> void: k.pose.lean += 12.0), "idle": _keys("idle", func(k: Dictionary) -> void: k.pose.look = 20.0)}})
+	var took := await _painted()
+	check(_sheet().clips.run.loop.size() == 22 and _sheet().clips.idle.loop.size() == 12 and took >= 34, "a run and a stand are painted too: 34 pictures")
+	check(is_equal_approx(_sheet().strides.run, stride), "the run keeps its stride")
+	await _choose({"moves": {}})
+
+
 func _other_hero() -> void:
+	var high := _keys("sword_1", func(k: Dictionary) -> void: k.pose.hand_n = [0.1, -0.95])
+	await _choose({"moves": {"sword_1": high}})
 	await _choose({"hero": {"look": "tin", "main": "own", "second": "own"}})
 	check(game._moves.left() == 1, "another hero has the own move too, painted on his body")
 	await _painted()

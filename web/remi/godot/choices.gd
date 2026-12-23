@@ -186,10 +186,22 @@ func hero_ramps(hero: Dictionary, own: Dictionary) -> Dictionary:
 ## An own move in the words of the kit (kit/draw/drw_moves.gd): the length, the phases and the floor stay those of the tested one, so the rules do not change.
 func kit_move(clip: String, keys: Array) -> Dictionary:
 	var about: Dictionary = all.moves[clip]
-	var out: Dictionary = about.kit.duplicate(true)
+	var out: Dictionary = _steps(about.kit)
 	out.keys = keys.map(func(k: Dictionary) -> Array:
 		return [float(k.at) / about.steps if about.loop else float(k.at), k.pose, {"ease": k.ease} if k.hold == 0.0 else {"ease": k.ease, "hold": k.hold}])
 	return out
+
+
+## JSON knows no whole numbers, the kit counts steps with them.
+static func _steps(v: Variant) -> Variant:
+	if v is Dictionary:
+		var out := {}
+		for key: String in v:
+			out[key] = _steps(v[key])
+		return out
+	if v is Array:
+		return v.map(_steps)
+	return int(v) if v is float and v == floorf(v) else v
 
 
 ## The ramps of the place: air, sun, cloth, as in place.gd.

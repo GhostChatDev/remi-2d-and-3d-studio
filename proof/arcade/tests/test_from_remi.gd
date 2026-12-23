@@ -11,7 +11,8 @@ func run() -> void:
 	var ways: Array = JSON.parse_string(FileAccess.get_file_as_string(home.path_join("web/remi/tests/godot/ways.json")))
 	_refuse()
 	ways.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.feel.jump + a.feel.air + a.feel.speed < b.feel.jump + b.feel.air + b.feel.speed)
-	_whole("low", _text("Low and Slow", ways[0], 0, "tin"), ["kits= pic , rig"], "Low and Slow")
+	_whole("low", _text("Low and Slow", ways[0], 0, "tin").merged({"moves": _moves()}), ["kits= pic , rig"], "Low and Slow")
+	_own_moves("low")
 	_put("low/game/data.gd", RegEx.create_from_string("\"jump_height\": [0-9.]+").sub(FileAccess.get_file_as_string(_at("low/game/data.gd")), "\"jump_height\": 84.0"))
 	check(_command(_at("low"), ["check", "tests/test_rules"]) == 0, "low: its rules hold with the smallest hop there is%s" % ("" if "CHECK: PASS" in said else "\n" + said))
 	ways.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.feel.jump - a.feel.air < b.feel.jump - b.feel.air)
@@ -22,6 +23,25 @@ func run() -> void:
 func _text(called: String, from: Dictionary, end: int, look: String) -> Dictionary:
 	var feel: Dictionary = (from.feel as Dictionary).merged({"blow": end, "shake": end}, true)
 	return {"remi": 1, "name": called, "hero": {"look": look}, "world": {"mood": "ember", "time": "night"}, "feel": feel, "sound": {"tune": "none"}, "room": from.room, "way": from.way}
+
+
+## The run leans back and the first blow comes from high up, as somebody pulled them in the tool Moves.
+func _moves() -> Dictionary:
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(home.path_join("web/remi/choices.json"))).moves
+	for key: Dictionary in all.run.keys:
+		key.pose.lean = -12.0
+	all.sword_1.keys[3].pose.hand_n = [0.1, -0.95]
+	return {"run": all.run.keys, "sword_1": all.sword_1.keys}
+
+
+func _own_moves(folder: String) -> void:
+	var made: GDScript = GDScript.new()
+	made.source_code = FileAccess.get_file_as_string(_at(folder + "/game/hero_body.gd"))
+	check(made.reload() == OK and made.get_script_constant_map().BODY.own_moves.keys() == ["run", "sword_1"], "%s: the body of the hero has his own moves" % folder)
+	var body := DrwBody.make(made.get_script_constant_map().BODY)
+	check(body.problems().is_empty() and body.move("run").pose(5.0).lean < 0.0 and body.move("jump").pose(5.0).lean > 0.0, "%s: they play, and the others are those of the library" % folder)
+	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_at(folder + "/art/hero.json")))
+	check(sheet.body == body.mark() and sheet.points.sword_1.active[0].hand[1] < -45.0, "%s: and they are in the pictures of the game" % folder)
 
 
 func _refuse() -> void:

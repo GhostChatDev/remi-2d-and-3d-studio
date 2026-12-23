@@ -1,6 +1,6 @@
 # Remi Studio: make a small game in the browser
 
-A page that opens a small game studio. Remi the frog greets, a real game runs in the middle (`starters/side-action`, untouched), and eight tools change it while it runs: name, hero, world, room, feel, sound, build, keep. Nothing is sent anywhere by itself: no network, no account, no packages. Only a tap on "Build with ..." hands the game over, and only to Ghost Chat's own page around it.
+A page that opens a small game studio. Remi the frog greets, a real game runs in the middle (`starters/side-action`, untouched), and nine tools change it while it runs: name, hero, moves, world, room, feel, sound, build, keep. Nothing is sent anywhere by itself: no network, no account, no packages. Only a tap on "Build with ..." hands the game over, and only to Ghost Chat's own page around it.
 
 ```
 node web/remi/tools/build.js --out <page folder> --work <folder for the Godot project>     about 2 minutes, later only what changed
@@ -14,6 +14,8 @@ Needs node and Godot 4.7 with its web template: `node tools/setup.mjs godot web`
 | `tools/make_choices.py` → `choices.json` | every choice, its words, limits and colours. Change it here, run it, build |
 | `page/choices.js`, `godot/choices.gd` | the same rules twice: whatever comes in, whole and allowed choices come out |
 | `godot/bridge.gd` | the running game with an ear for the page: one line of JSON each way, only known words |
+| `tools/moves.gd` → `moves.json` | the 25 tested moves of the kit as key poses. After a change in `kit/draw/drw_moves.gd`: run it, then `make_choices.py` |
+| `page/moves.js`, `animate.js`, `godot/moves.gd` | the tool Moves: one pulls at the hero's hands, feet or blade, the game paints the move anew, one picture in a frame, and he wears it. `moves.js` is the arithmetic (tested in node), `animate.js` the panel, `moves.gd` the painter. Length and phases of a move never change, so the rules do not either |
 | `page/wish.js` | "Tell Remi what to change": `wish(text, now) -> {says, changes, act, pose, order}`. Honest word rules, nothing thinks in here. Whatever answers one day answers in this shape, and its `changes` go through `choices.change()` like everything else |
 | `page/way.js`, `godot/way_bot.gd` | can the light be reached? The page plays the hero's real moving and finds the presses; the bot plays them again in the real game |
 | `page/app.js`, `tools.js`, `paper.js`, `remi.js`, `share.js`, `loader.js` | the parts of the page |
@@ -30,9 +32,10 @@ One small text with a version number. `Keep` saves and opens it. The whole Godot
 ## Tests
 ```
 node --test web/remi/tests/page.test.js                          choices, word rules, drawing, zip, contrast; one second
+node --test web/remi/tests/moves.test.js                         own moves: pulling at a joint, poses in and out, what may come in; one second
 node --test web/remi/tests/ghost.test.js                         the four builders, the order, who is listened to; one second
-node web/remi/tests/godot.js --work <the folder of the build>    the real game takes every change, and wins 60 drawn rooms on the ways that the page found
-node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk; one part alone: desk, phone, odd (hands that do what one does not expect) or inside (in a stand-in for Ghost Chat)
+node web/remi/tests/godot.js --work <the folder of the build>    the real game takes every change, and wins 60 drawn rooms on the ways that the page found; own moves are painted and worn (--only moves: this part alone)
+node web/remi/tests/browser.cjs <page folder> <pictures>         somebody uses it, on a desk and on a phone, and plays the zip from the disk; one part alone: desk, phone, moves, odd (hands that do what one does not expect) or inside (in a stand-in for Ghost Chat)
 proof/run-tests.sh test_from_remi                                two texts of `Keep` become whole games, one with kits= too, and their own tests are green; two minutes
 ```
 After a change of `choices.json`, `page/choices.js` or `page/way.js`: `node web/remi/tests/make_same.js`. LOOK at the pictures too.

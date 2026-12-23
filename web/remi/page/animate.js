@@ -4,7 +4,7 @@
    o: now() the game, set(parts, key), send(what) to the game, say(words, how), tones(hero) the forty colours of his ramps, refresh() what stands in the panel */
 (function (root) {
   'use strict';
-  var Remi = root.Remi = root.Remi || {}, WIDE = 176, HIGH = 132, FEET = [82, 116], NEAR = 30, clip = 'run', copied = null, s = null;
+  var Remi = root.Remi = root.Remi || {}, WIDE = 176, HIGH = 132, FEET = [82, 116], NEAR = 26, clip = 'run', copied = null, s = null;
   var PHASE = { startup: 'He winds up.', active: 'Here the blow counts.', recovery: 'He finds back.' }, GROUPS = { ground: 'On the ground', air: 'In the air', blow: 'Blows' };
   var SHOW = { run: [['right', 900]], start: [['right', 250]], turn: [['right', 250], ['left', 300]], skid: [['right', 500]], crouch: [['down', 700]], jump: [['jump', 300]], apex: [['jump', 300]], fall: [['jump', 300]], land: [['jump', 300]], dash: [['dash', 60]], dash_end: [['dash', 60]],
     sword_1: [['attack', 60]], sword_2: [['attack', 60], ['attack', 60]], sword_3: [['attack', 60], ['attack', 60], ['attack', 60]] };
@@ -71,7 +71,8 @@
     function draw() {
       var wide = stage.clientWidth; if (!wide || me !== s) return;
       var k = Math.max(Math.round(wide * (root.devicePixelRatio || 1) / WIDE), 1), g = canvas.getContext('2d'), w = o.now().world, a = all.worlds[w.mood][w.time].air;
-      if (canvas.width !== WIDE * k) { canvas.width = WIDE * k; canvas.height = HIGH * k; }
+      HIGH = Math.round(stage.clientHeight / wide * WIDE); FEET[1] = HIGH - 16;                    // a phone has a lower stage
+      if (canvas.width !== WIDE * k || canvas.height !== HIGH * k) { canvas.width = WIDE * k; canvas.height = HIGH * k; }
       colours(); g.imageSmoothingEnabled = false;
       var sky = g.createLinearGradient(0, 0, 0, HIGH * k); sky.addColorStop(0, a[8]); sky.addColorStop(1, a[6]); g.fillStyle = sky; g.fillRect(0, 0, WIDE * k, HIGH * k);
       g.fillStyle = a[3]; g.fillRect(0, FEET[1] * k, WIDE * k, HIGH * k); g.fillStyle = a[5]; g.fillRect(0, FEET[1] * k, WIDE * k, k);
@@ -118,6 +119,7 @@
       e.preventDefault(); stage.setPointerCapture(e.pointerId);
       var j = M.place(me.answer.joints, best); me.drag = { name: best, off: [j[0] - p[0], j[1] - p[1]], first: me.answer.pose, to: null, id: e.pointerId }; draw(); grips();
     });
+    stage.addEventListener('touchstart', function (e) { if (me.drag) e.preventDefault(); }, { passive: false });      // beside his joints the finger moves the page, not him
     stage.addEventListener('pointermove', function (e) {
       if (!me.drag || e.pointerId !== me.drag.id) return;
       var p = spot(e), asked = me.drag.to; me.drag.to = [p[0] + me.drag.off[0], p[1] + me.drag.off[1]];
@@ -132,7 +134,8 @@
     stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
 
     // --- what can be tapped ----------------------------------------------------------------------------------------------------------------
-    var play = button('primary', 'play', 'Play', function () { me.playing = !me.playing; clock = Math.max(at, 0); last = 0; if (!me.playing) go(Math.round(clock)); show(); });
+    var play = el('button', { type: 'button', class: 'primary playIt', onclick: function () { me.playing = !me.playing; clock = Math.max(at, 0); last = 0; if (!me.playing) go(Math.round(clock)); show(); } });
+    play.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     var add = button('quiet', 'plus', 'Add a pose here', function () { if (edit(me.answer ? me.answer.pose : {})) o.say('A new pose. Pull him where you want him.'); });
     var out = button('quiet', 'close', 'Take it out', function () { var l = list(), i = key(); if (i >= 0 && l.length > 1) { keep(M.take(l, i)); go(at); } });
     var move = function (text, by) { return button('quiet', '', text, function () { var l = list(), i = key(), to = i < 0 ? null : M.shift(l, clip, i, by); if (!to) return; at = to[i].at; keep(to); show(); }); }, early = move('Earlier', -1), late = move('Later', 1);
@@ -163,17 +166,17 @@
       Array.from(pick.options).forEach(function (op) { op.textContent = all.moves[op.value].name + (M.own(o.now(), op.value) ? ' (yours)' : ''); });
       line.min = M.low(clip); line.max = a.steps - 1; line.value = Math.round(me.playing ? clock : at); line.style.setProperty('--at', '0%');
       line.setAttribute('aria-valuetext', 'step ' + Math.round(at) + ' of ' + a.steps + (i >= 0 ? ', pose ' + (i + 1) : ''));
-      play.querySelector('span').textContent = me.playing ? 'Stop' : 'Play'; play.querySelector('svg').outerHTML = Remi.icon(me.playing ? 'close' : 'play');
+      if (play.dataset.on !== String(me.playing)) { play.dataset.on = me.playing; play.innerHTML = Remi.icon(me.playing ? 'stop' : 'play'); play.setAttribute('aria-label', me.playing ? 'Stop the move' : 'Play the move'); }
       add.hidden = i >= 0; out.hidden = i < 0; out.disabled = l.length < 2; early.disabled = i < 0 || !M.shift(l, clip, i, -1); late.disabled = i < 0 || !M.shift(l, clip, i, 1); lay.disabled = !copied; back.hidden = !own; tryIt.hidden = !SHOW[clip];
       tempo.setAttribute('aria-pressed', slow); ways.parentNode.hidden = i < 0;
       var phase = '', before = 0; Object.keys(a.kit.phases).forEach(function (p) { if (at >= before && at < before + a.kit.phases[p] && a.contact >= 0) phase = PHASE[p] || ''; before += a.kit.phases[p]; });
-      place.textContent = at < 0 ? 'How he comes in, from another move.' : (i >= 0 ? 'Pose ' + (i + 1) + ' of ' + l.length + '. ' : 'Between two poses. Pull at him and it becomes a pose. ') + phase;
+      place.textContent = me.playing ? 'He does it over and over. Tap him to stop there.' : at < 0 ? 'How he comes in, from another move.' : (i >= 0 ? 'Pose ' + (i + 1) + ' of ' + l.length + '. ' : 'Between two poses. Pull at him and it becomes a pose. ') + phase;
       says.textContent = !Remi.game.running() ? 'One moment, the game is still coming.' : left > 0 ? 'I paint: ' + left + (left === 1 ? ' picture' : ' pictures') + ' to go.' : '';
       time(); draw(); grips();
     }
 
-    into.append(pick, stage, says, el('div', { class: 'timeline' }, [marks, line]), place,
-      el('div', { class: 'rowBtns transport' }, [el('button', { type: 'button', class: 'quiet', 'aria-label': 'The pose before', html: Remi.icon('left'), onclick: function () { next(-1); } }), play, el('button', { type: 'button', class: 'quiet', 'aria-label': 'The next pose', html: Remi.icon('right'), onclick: function () { next(1); } }), tempo, tryIt]),
+    stage.append(says, play); into.append(pick, stage, el('div', { class: 'timeline' }, [marks, line]), place,
+      el('div', { class: 'rowBtns transport' }, [el('button', { type: 'button', class: 'quiet', 'aria-label': 'The pose before', html: Remi.icon('left'), onclick: function () { next(-1); } }), el('button', { type: 'button', class: 'quiet', 'aria-label': 'The next pose', html: Remi.icon('right'), onclick: function () { next(1); } }), tempo, tryIt]),
       el('h3', { text: 'This pose' }), el('div', { class: 'rowBtns' }, [add, out, early, late, take, lay]),
       el('div', {}, [el('h3', { text: 'How he gets here' }), ways]),
       el('h3', { text: 'The whole move' }), el('div', { class: 'rowBtns' }, more.map(function (m) { return button('quiet', '', m[0], function () { keep(m[1](list())); }); })),

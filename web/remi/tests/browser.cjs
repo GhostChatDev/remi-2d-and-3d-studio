@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|inside]        needs playwright with chromium */
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|inside]        needs playwright with chromium */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
 const [PAGE, SHOTS, ONLY] = process.argv.slice(2).map((a, i) => (i < 2 ? path.resolve(a) : a));
@@ -31,6 +31,38 @@ const look = async (page) => { const png = await page.locator('#frame').screensh
 const apart = (a, b) => a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
 const now = (page) => page.evaluate(() => Remi.app.now());
 
+/** Pulls at a joint of the hero, with the mouse or with a finger. dx, dy: how far, in points of the screen. */
+async function pull(page, phone, joint, dx, dy, halfway) {
+  const r = await page.locator(`[data-hold=${joint}]`).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+  if (!phone) { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 5 }); await wait(120); if (halfway) await halfway(); await page.mouse.up(); return; }
+  const cdp = await page.context().newCDPSession(page), send = (type, n) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx * n, y: y + dy * n }] });
+  await send('touchStart', 0); for (const n of [0.2, 0.5, 0.8, 1]) { await send('touchMove', n); await wait(30); } await wait(120); if (halfway) await halfway(); await send('touchEnd', 1);
+}
+
+/** The tool Moves: posing with hands and with keys, a line of time, the way back, and what the running game makes of it. */
+async function puppet(browser, name, how, url) {
+  console.log('\n--- moves, ' + name); const errors = [], phone = name === 'phone', page = await open(browser, how, errors, url); page.setDefaultTimeout(12000); await ready(page); await wait(600);
+  await page.evaluate(() => { const h = RemiPage.heard; window.heard = []; RemiPage.heard = (l) => { const w = JSON.parse(l); if (w.e !== 'cell') heard.push(w); h(l); }; });
+  const says = () => page.locator('.puppetSays').textContent(), done = () => page.waitForFunction(() => document.querySelector('.puppetSays').textContent === '' && heard.some((w) => w.e === 'painted'), null, { timeout: 60000 }), moves = async () => (await now(page)).moves, shot = (what) => page.screenshot({ path: path.join(SHOTS, `moves-${name}-${what}.png`) });
+  const stage = () => page.locator('.puppet canvas').evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, out = []; for (let i = 0; i < d.length; i += 4 * 97) out.push(d[i]); return out; });
+  await page.locator((phone ? '.tabs ' : '#nav ') + '[data-tool=moves]').click(); await wait(700); await shot('run'); const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); check(wide[0] <= wide[1], 'nothing hangs over the edge ' + wide);
+  if (phone) { const p = await page.locator('.puppet').boundingBox(), c = await page.locator('.composer').boundingBox(); check(p.y + p.height < c.y, 'the whole stage is on the picture'); check(await page.locator('.tabs').evaluate((t) => t.scrollWidth > t.clientWidth), 'the tools can be moved along'); }
+  await page.locator('#movePick').selectOption('sword_1'); await wait(700); let a = await stage(), scroll = await page.locator('#panel').evaluate((p) => p.scrollTop);
+  await pull(page, phone, 'hand_n', -26, -48, async () => { await shot('pull'); check(apart(a, await stage()) > 1, 'while somebody pulls, he follows'); }); await wait(250);
+  const own = (await moves()).sword_1, tested = await page.evaluate(() => Remi.all.moves.sword_1.keys); check(own.length === tested.length && own[3].pose.hand_n[1] < tested[3].pose.hand_n[1] - 0.5, 'the hand is where it was pulled to'); check(JSON.stringify(own.filter((k, i) => i !== 3)) === JSON.stringify(tested.filter((k, i) => i !== 3)), 'the other poses stay');
+  check(await page.locator('#panel').evaluate((p) => p.scrollTop) === scroll, 'and the page did not move along'); await done(); await shot('own'); check(await page.evaluate(() => heard.filter((w) => w.e === 'painted').length) >= 1, 'the game has painted the move and wears it');
+  a = await stage(); await page.getByRole('button', { name: 'Play the move' }).click(); await wait(500); const b = await stage(); await wait(160); const c = await stage(); check(apart(a, b) + apart(b, c) > 0.5, 'it plays'); await page.getByRole('button', { name: 'Stop the move' }).click();
+  await page.locator('.time').fill('12'); await wait(200); check(/Between two poses/.test(await page.locator('.place').textContent()), 'between two poses he says so'); await page.getByRole('button', { name: 'Add a pose here' }).click(); await wait(200); check((await moves()).sword_1.length === tested.length + 1 && /^Pose 7 of 9/.test(await page.locator('.place').textContent()), 'a pose more');
+  await page.getByRole('button', { name: 'Later' }).click(); await wait(150); check((await moves()).sword_1[6].at === 13, 'and one step later'); await page.locator('[data-hold=head]').focus(); for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+ArrowLeft'); await wait(200); check((await moves()).sword_1[6].pose.neck < -10, 'keys move him too, without a mouse');
+  await page.getByRole('button', { name: 'Copy the pose' }).click(); await page.getByRole('button', { name: 'The pose before' }).click(); await wait(150); await page.getByRole('button', { name: 'Put it here' }).click(); await wait(200); let m = (await moves()).sword_1; check(JSON.stringify(m[5].pose) === JSON.stringify({ ...m[5].pose, ...m[6].pose }), 'a pose is copied to another place');
+  await page.getByRole('radio', { name: 'Too far and back' }).click(); await wait(150); check((await moves()).sword_1[5].ease === 'over', 'how he gets there'); await page.getByRole('button', { name: 'More of it' }).click(); await wait(150); check(JSON.stringify((await moves()).sword_1) !== JSON.stringify(m), 'more of the whole move');
+  await page.locator('.fine summary').click(); await page.locator('#s-m-curl').fill('90'); await wait(200); check((await moves()).sword_1[5].pose.curl > 40, 'the finer sliders'); const deep = await now(page); await page.locator('#undo').click(); await wait(250); check(JSON.stringify(await moves()) !== JSON.stringify(deep.moves), 'undo takes the last thing back'); await page.locator('#redo').click(); await wait(250); check(JSON.stringify(await moves()) === JSON.stringify(deep.moves), 'and redo brings it again');
+  await page.evaluate(() => { heard.length = 0; }); await page.locator('.composer input').fill('play as Tin'); await page.locator('.composer input').press('Enter'); await done(); check((await now(page)).hero.look === 'tin', 'another hero learns the move'); await page.locator('.puppet').scrollIntoViewIfNeeded(); await wait(200); await shot('tin');
+  await wait(600); await page.reload(); await ready(page); check(JSON.stringify(await moves()) === JSON.stringify(deep.moves), 'after a reload the move is still there');
+  await page.locator((phone ? '.tabs ' : '#nav ') + '[data-tool=moves]').click(); await wait(500); await page.locator('#movePick').selectOption('sword_1'); await page.getByRole('button', { name: 'Back to the tested move' }).click(); await wait(300); check(!Object.keys(await moves()).length && !await page.getByRole('button', { name: 'Back to the tested move' }).isVisible(), 'and the way back to the tested move');
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 async function person(browser, name, how, url) {
   console.log('\n--- ' + name); const errors = [], page = await open(browser, how, errors, url), phone = name === 'phone', from = Date.now();
   const tool = async (id) => { await page.locator((phone ? '.tabs ' : '#nav ') + `[data-tool=${id}]`).click(); await wait(250); };
@@ -43,6 +75,7 @@ async function person(browser, name, how, url) {
   await tool('name'); await page.locator('#nameField').fill('Moss Bell'); await wait(400); check((await now(page)).name === 'Moss Bell' && await page.locator('#gameName').textContent() === 'Moss Bell', 'NAME'); await wait(500); await shot('2-name');
   await tool('hero'); await wait(500); let a = await look(page); await page.getByRole('radio', { name: 'Tin' }).click(); await wait(700); let b = await look(page); check((await now(page)).hero.look === 'tin' && apart(a, b) > 0.05, 'HERO changes the running game ' + apart(a, b).toFixed(2));
   await page.locator('.swatches').first().getByRole('radio', { name: 'Rose' }).click(); await wait(300); check((await now(page)).hero.main === 'rose', 'his colour by a tap'); await shot('3-hero');
+  await tool('moves'); await wait(400); await pull(page, phone, 'hand_n', -30, -45); await wait(300); check(Object.keys((await now(page)).moves).join() === 'run', 'MOVES: a hand is pulled and the move is his own'); await shot('3-moves');
   await tool('world'); a = await look(page); await page.getByRole('radio', { name: 'Night' }).click(); await wait(500); b = await look(page); check(apart(a, b) > 3, 'WORLD changes the running game ' + apart(a, b).toFixed(1)); await page.getByRole('radio', { name: /Ember/ }).click(); await wait(500); check(apart(b, await look(page)) > 1, 'its mood too'); await shot('4-world');
 
   await tool('room'); await wait(500); check(await page.evaluate(() => Remi.app.game().mode) === 'draw', 'ROOM: the world stands still for drawing');
@@ -98,6 +131,7 @@ async function outOfTheZip(browser, zipFile, n) {
   await page.keyboard.press('KeyZ', { delay: 90 }); await wait(900); await page.keyboard.down('ArrowRight'); await wait(800); await page.keyboard.up('ArrowRight'); await page.keyboard.press('KeyX'); await wait(150); await page.screenshot({ path: path.join(SHOTS, 'zip-play.png') });
   const said = await page.evaluate(() => window.said), mine = JSON.parse(fs.readFileSync(path.join(top, 'remi.json')));
   check(said.some((w) => w.mode === 'play') && said.filter((w) => w.x).length > 3, 'the game out of the zip is played, straight from the disk'); check(mine.name === n.name && await page.title() === n.name, 'with the name it was given');
+  await page.waitForFunction(() => said.some((w) => w.e === 'painted'), null, { timeout: 60000 }).then(() => check(!!mine.moves.run, 'and with his own way to run'), () => check(false, 'and with his own way to run'));
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
@@ -185,6 +219,8 @@ async function oddPhone(browser, url) {
     let made = null;
     if (!ONLY || ONLY === 'desk') made = await person(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || ONLY === 'phone') await person(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (!ONLY || /^moves(-desk)?$/.test(ONLY)) await puppet(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
+    if (!ONLY || /^moves(-phone)?$/.test(ONLY)) await puppet(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'odd') { await oddDesk(browser, url); await oddPhone(browser, url); }
     if (made) { await outOfTheZip(browser, made.zipFile, made.n); await badDay(browser, url); }
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
