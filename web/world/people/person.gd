@@ -248,6 +248,8 @@ func _set_shape(k: String, v: float) -> void:
 	if _shape.has(k) and absf(float(_face[k]) - v) > 0.002:
 		_face[k] = v
 		head.set_blend_shape_value(_shape[k], clampf(v, 0.0, 1.0))
+		if k == "talk" or k == "round":
+			head.set_instance_shader_parameter("mouth_open", clampf(maxf(float(_face["talk"]), float(_face["round"]) * 0.7) * 1.3, 0.0, 1.0))
 
 
 func _process(dt: float) -> void:

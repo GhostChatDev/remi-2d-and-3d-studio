@@ -153,7 +153,7 @@ def shape(src, look):
         # "lr-" stands for both sides at once
         for one in ([n] if not n.startswith("lr-") else ["l-" + n[3:], "r-" + n[3:]]):
             v += src.target(d + "/" + one) * w
-    return v
+    return v + src.target("faceunits/mouthClose") * look.get("lips", 0.0)       # the lips of the base body stand a little open
 
 
 # What each face shape in the finished file is made of. The parts are the face units of the pack.
@@ -257,7 +257,8 @@ class Bones:
     """One skeleton for all: 53 bones of the game_engine rig, two eyes, four that share the twist of the arms.
     Every bone rests without a turn (only a place), so a turn of a bone is always meant in the body's own axes."""
 
-    def __init__(self, src, body):
+    def __init__(self, src, body, more=()):
+        """more: names of bones that hang on the hips and get their place later (the skirt of a coat)."""
         self.names, self.parent, self.at, self.tip = [], [], [], []
         left = dict(src.bones)
         while left:
@@ -284,6 +285,12 @@ class Bones:
                 b = self.tip[i]
             self.at.append(a)
             self.tip.append(b)
+        for n in more:
+            i = self.names.index("pelvis")
+            self.names.append(n)
+            self.parent.append(i)
+            self.at.append(self.at[i].copy())
+            self.tip.append(self.at[i].copy())
         self.at = np.array(self.at)
         self.tip = np.array(self.tip)
         self.at[0] = 0

@@ -2,6 +2,7 @@
 and paints them with real leather, denim, wool and cotton. Folds go from the best garment to all the others."""
 import os
 import numpy as np
+from scipy.spatial import cKDTree
 import mesh                               # brings bpy, which mathutils needs
 import paint
 from mathutils import Vector
@@ -10,9 +11,9 @@ from mathutils import Vector
 # light and dark is seen, bump: strength of its bumps, rough: roughness, kind: which fine pattern the shader adds close up
 # (0 leather, 0.5 woven, 1 knitted), fuzz: soft light at the edge.
 STUFF = {
-    "leather": {"photo": "brown_leather", "per": 0.62, "grain": 1.0, "bump": 0.85, "rough": 0.45, "kind": 0.0, "fuzz": 0.0, "wear": 0.38},
+    "leather": {"photo": "brown_leather", "per": 0.62, "grain": 1.0, "bump": 0.45, "rough": 0.45, "kind": 0.0, "fuzz": 0.0, "wear": 0.38, "polish": 0.09},
     "denim": {"photo": "denim_fabric", "per": 0.55, "grain": 0.75, "bump": 0.45, "rough": 0.86, "kind": 0.5, "fuzz": 0.15, "wear": 0.12},
-    "wool": {"photo": "fabric_pattern_07", "per": 0.16, "grain": 0.0, "bump": 0.22, "rough": 0.95, "kind": 0.5, "fuzz": 0.45, "speckle": 0.05},
+    "wool": {"photo": "fabric_pattern_07", "per": 0.16, "grain": 0.0, "bump": 0.12, "rough": 0.95, "kind": 0.5, "fuzz": 0.45, "speckle": 0.05},
     "suit": {"photo": "fabric_pattern_07", "per": 0.22, "grain": 0.0, "bump": 0.12, "rough": 0.80, "kind": 0.5, "fuzz": 0.25, "speckle": 0.05},
     "cotton": {"photo": "fabric_pattern_07", "per": 0.22, "grain": 0.0, "bump": 0.12, "rough": 0.90, "kind": 0.5, "fuzz": 0.2, "speckle": 0.03},
     "fleece": {"photo": "fabric_pattern_07", "per": 0.40, "grain": 0.0, "bump": 0.10, "rough": 0.97, "kind": 0.5, "fuzz": 0.4, "speckle": 0.03},
@@ -103,6 +104,99 @@ def _knit(sp, c, b, r, pos, old, atlas, m):
     return c, b, r, None
 
 
+def _sneaker(sp, c, b, r, pos, old, atlas, m):
+    """A plain sneaker of our own, painted by place: rubber sole, toe cap, laces, one straight seam. No signs of any maker."""
+    c, r = c.copy(), r.copy()
+    sole, lace = paint.hexa(sp.get("sole", "b8b2a4")), paint.hexa(sp.get("lace", "cfcabd"))
+    inner = paint.hexa(sp.get("inner", "3a3836"))
+    for side in (1, -1):
+        k = np.sign(pos[:, 0]) == side
+        if not k.any():
+            continue
+        p = pos[k]
+        lo, hi = p.min(0), p.max(0)
+        z = (p[:, 2] - lo[2]) / (hi[2] - lo[2])                  # heel 0, toes 1
+        x = (p[:, 0] - (lo[0] + hi[0]) / 2) / (hi[0] - lo[0])
+        y = p[:, 1] - lo[1]
+        edge = 0.026 + 0.006 * np.clip((0.25 - z) / 0.25, 0, 1)
+        q = c[k]
+        line = lambda d, w: np.exp(-(d / w) ** 2)
+        seam = line(z - 0.70 - 0.10 * np.abs(x), 0.006) + line(z - 0.24, 0.006) + line(y - 0.075 + 0.05 * z, 0.0016) * (z < 0.6) * (z > 0.24)
+        q = q * (1 - 0.45 * np.clip(seam, 0, 1))[:, None]
+        top = (np.abs(x) < 0.17) & (z > 0.42) & (z < 0.72) & (y > edge + 0.018)
+        rung = np.sin((z - 0.42) * 2 * np.pi * 21 + np.sign(x) * 0.5) > 0.15
+        q = np.where((top & rung)[:, None], lace, np.where(top[:, None], q * 0.55, q))
+        q = np.where((y < edge)[:, None], sole * (0.92 + 0.08 * np.sin(p[:, 2] * 900) * (y > 0.006))[:, None], q)
+        q = q * (1 - 0.55 * line(y - edge, 0.0016))[:, None]
+        q = np.where(((atlas.nrm[m][k][:, 1] < -0.6) & (y > edge + 0.01))[:, None], inner, q)
+        c[k] = q
+        r[k] = np.where(y < edge, 0.75, 0.55)
+    return c, b, r, None
+
+
+def no_brand(d, n, box):
+    """The photographed jeans carry a leather patch and bent brown stitches like a known maker's. Every brown dot goes:
+    it takes the colour of the blue cloth round it, and the bumps there are laid flat."""
+    red = np.clip((d[..., 0] - d[..., 2] * 0.92) * 14, 0, 1) * (d[..., 3] if d.shape[2] > 3 else 1)
+    red = np.clip(paint.blur(red, 3.0) * 4, 0, 1)
+    h, w = red.shape
+    there = np.zeros_like(red)                                  # only on the jeans, other clothes share the picture
+    there[int(max(box[1], 0) * h):int(box[3] * h) + 1, int(max(box[0], 0) * w):int(box[2] * w) + 1] = 1
+    red = red * there
+    keep = 1 - red
+    solid = np.clip(d[..., 2] * 12 - 1, 0, 1) * keep
+    s = np.maximum(paint.blur(solid, 14), 0.004)
+    fill = np.dstack([paint.blur(d[..., i] * solid, 14) / s for i in range(3)])
+    out = d.copy()
+    g = np.random.default_rng(3).random(red.shape).astype(np.float32)
+    grain = 1 + (paint.blur(g, 1.0) - 0.5)[..., None] * 0.9
+    out[..., :3] = d[..., :3] * keep[..., None] + np.clip(fill * grain, 0, 1) * red[..., None]
+    if n is not None and n.shape[:2] == red.shape:
+        n = n.copy()
+        n[..., :2] = n[..., :2] * keep[..., None] + 0.5 * red[..., None]
+    return out, n
+
+
+def creases(p, J):
+    """Height in metres of the folds a worn jacket has: slanted ones round the elbow, stacked ones above the cuff, some that
+    pull from the armpit over the chest. Never even rings. J: places of shoulder, elbow, wrist of both sides."""
+    wob = lambda a, b, c: np.sin(p[:, 0] * a + 1.3) * np.sin(p[:, 1] * b + 0.4) * np.sin(p[:, 2] * c + 2.1)
+    h = np.zeros(len(p))
+    rough_ = wob(41, 33, 45) + 0.25 * wob(83, 71, 61)
+    for side, (S, E, W) in J.items():
+        up, low = E - S, W - E
+        lu, ll = np.linalg.norm(up), np.linalg.norm(low)
+        up, low = up / lu, low / ll
+        near = (p[:, 0] * side > 0)
+        a = (p - E) @ low
+        along = np.where(a > 0, a, (p - E) @ up)
+        ax = np.where((a > 0)[:, None], low, up)
+        off = (p - E) - ax * along[:, None]
+        far = np.linalg.norm(off, axis=1)
+        on = near & (far < 0.13) & (along > -lu - 0.02)
+        off = off / np.maximum(far, 1e-6)[:, None]
+        front = off[:, 2]                                      # 1 = the inside of the elbow, -1 = the point of it
+        out_ = off @ np.cross(up, [0, 0, 1.0])
+        for k, (at, lean, wide, high) in enumerate(((-0.115, 0.030, 0.013, 0.0024), (-0.070, -0.026, 0.010, 0.0030), (-0.030, 0.022, 0.009, 0.0038), (0.006, -0.012, 0.008, 0.0040),
+                                                    (0.040, 0.026, 0.009, 0.0034), (0.078, -0.030, 0.011, 0.0026), (0.125, 0.034, 0.014, 0.0020))):
+            d = along - at - lean * out_ - 0.012 * rough_
+            gate = np.clip(0.30 + 0.70 * front + 0.5 * np.sin(k * 2.4 + out_ * 2.5), 0, 1)
+            h += on * high * gate * np.exp(-np.abs(d / (wide * 1.35)) ** 1.8)
+        for k, (at, lean, wide, high) in enumerate(((0.052, 0.016, 0.0075, 0.0026), (0.080, -0.020, 0.0085, 0.0024), (0.112, 0.022, 0.010, 0.0016))):
+            d = (ll - along) - at - lean * front - 0.010 * rough_
+            gate = np.clip(0.35 + 0.8 * np.sin(k * 2.1 + out_ * 2.2 + front * 1.4), 0, 1)
+            h += on * high * gate * np.exp(-np.abs(d / (wide * 1.35)) ** 1.8)
+        pit = S + np.array([-side * 0.035, -0.085, 0])         # pulls that start in the armpit
+        q = p - pit
+        r = np.linalg.norm(q, axis=1)
+        turn = np.arctan2(q[:, 1], q[:, 0] * -side)
+        h += near * 0.0032 * np.clip(np.sin(turn * 5 + 0.8 * rough_ + np.sign(p[:, 2]) * 0.7), 0, 1) ** 2 * np.exp(-(r / 0.11) ** 2) * np.clip(r / 0.075, 0, 1) ** 2
+    # the trunk: a few long soft ones that lean, deeper low down where the hem gathers
+    trunk = np.exp(-(p[:, 0] / 0.22) ** 6)
+    h += trunk * 0.0022 * np.clip(np.sin(p[:, 0] * 26 + p[:, 1] * 19 * np.sign(p[:, 0]) + 1.6 * rough_), 0, 1) ** 2
+    return h
+
+
 def atlas_metres(atlas, m):
     yy, xx = np.nonzero(atlas.mask)
     k = atlas.side / atlas.S / atlas.density
@@ -163,7 +257,7 @@ def _check(sp, c, b, r, pos, old, atlas, m):
     return c, b, r, None
 
 
-PATTERN = {"zip": _zip, "ribs": _ribs, "knit": _knit, "panels": _panels, "rows": _rows, "hem": _hem, "pin": _pin, "herring": _herring, "check": _check}
+PATTERN = {"zip": _zip, "ribs": _ribs, "knit": _knit, "panels": _panels, "rows": _rows, "hem": _hem, "pin": _pin, "herring": _herring, "check": _check, "sneaker": _sneaker}
 
 
 def paint_clothes(atlas, jobs, donor, photos):
@@ -191,7 +285,12 @@ def paint_clothes(atlas, jobs, donor, photos):
         fold = np.zeros((n, 3), np.float32)
         fold[need] = got[num[cell[0][need], cell[1][need]]]
     for i, job in enumerate(jobs):
-        pics = {k: paint.shrink(atlas, i, paint.load(v, 2048)) for k, v in job.get("pictures", {}).items() if v and os.path.exists(v)}
+        pics = {k: paint.load(v, 2048) for k, v in job.get("pictures", {}).items() if v and os.path.exists(v)}
+        for z, sp in enumerate(job["paint"]):
+            m = (atlas.part == i) & (atlas.zone == z)
+            if sp and sp.get("stuff") == "denim" and sp.get("keep") and m.any():
+                pics["diffuse"], pics["normal"] = no_brand(pics["diffuse"], pics.get("normal"), [*atlas.old[m].min(0), *atlas.old[m].max(0)])
+        pics = {k: paint.shrink(atlas, i, v) for k, v in pics.items() if v is not None}
         for z, sp in enumerate(job["paint"]):
             m = (atlas.part == i) & (atlas.zone == z)
             if sp is None or not m.any():
@@ -220,6 +319,17 @@ def paint_clothes(atlas, jobs, donor, photos):
                 f = fold[m] * sp["folds"]
                 b[:, 0] += (f * atlas.T[m]).sum(1)
                 b[:, 1] -= (f * atlas.B[m]).sum(1)
+            high = None
+            if sp.get("creases") and job.get("arms"):
+                e = 0.0015
+                f = lambda q: creases(q, job["arms"])
+                high = f(pos)
+                T, B = atlas.T[m], atlas.B[m]
+                k = sp["creases"]
+                tilt = lambda D: np.clip((f(pos + D * e) - high) / e * k, -0.7, 0.7)
+                b[:, 0] -= tilt(T)
+                b[:, 1] += tilt(B)
+                c = c * np.clip(0.93 + high * 55 * k, 0.8, 1.12)[:, None]
             if st["photo"]:
                 ph = paint.Photo.get(photos, st["photo"])
                 if ph.d is not None and st["grain"] > 0:
@@ -227,18 +337,25 @@ def paint_clothes(atlas, jobs, donor, photos):
                     l = l / float((ph.d @ paint.GREY).mean())
                     c = c * np.clip(1 + (l - 1) * st["grain"], 0.3, 2.2)[:, None]
                 if ph.r is not None:
-                    q = ph.lay(ph.r, pos, nrm, st["per"])[:, 0]
-                    r = r + (q - float(ph.r.mean())) * 0.6
+                    q = ph.lay(ph.r, pos, nrm, st["per"])[:, 1]     # red = shade, green = roughness, blue = metal
+                    r = r + (q - float(ph.r[..., 1].mean())) * 0.6
                 q = ph.lay(ph.n, pos, nrm, st["per"])[:, :2] * 2 - 1
                 b += q * st["bump"]
             spots = paint.noise((atlas.S, atlas.S), 2.5, 3 + i)[atlas.mask][m] - 0.5
             c = c * (1 + spots * 2 * st.get("speckle", 0))[:, None]
             if st.get("wear"):
-                # old leather and denim are lighter where the cloth is creased and rubbed
+                # old leather and denim are lighter and smoother where they are rubbed: at edges, on the ridge of a fold, at the elbows
                 big = np.sin(pos[:, 0] * 31 + 2 * np.sin(pos[:, 1] * 17)) * np.sin(pos[:, 1] * 23 + pos[:, 2] * 19) * 0.5 + 0.5
-                up = np.clip(np.abs(b).sum(1) * 0.9 - 0.18, 0, 1) * (0.35 + 0.65 * big)
-                c = c * (1 + up[:, None] * st["wear"] * 1.6) + up[:, None] * st["wear"] * 0.05
-                r = r - up * 0.05
+                up = np.clip(np.abs(b).sum(1) * 0.9 - 0.18, 0, 1) * (0.35 + 0.65 * big) * (0.45 if high is not None else 1.0)
+                if high is not None:
+                    up = np.maximum(up, np.clip(high * 330 - 0.55, 0, 0.5) * big)
+                rim = np.zeros(m.sum(), np.float32)
+                if job.get("rubbed") is not None and len(job["rubbed"]):
+                    d = cKDTree(job["rubbed"]).query(pos, distance_upper_bound=0.03)[0]
+                    rim = np.exp(-(np.minimum(d, 0.03) / 0.0065) ** 2) * (0.35 + 0.65 * paint.noise((atlas.S, atlas.S), 9, 21)[atlas.mask][m]) * np.clip(big * 1.6, 0.35, 1)
+                w = np.clip(up + rim * sp.get("rim", 0.9), 0, 1)
+                c = c * (1 + w[:, None] * st["wear"] * 1.6) + w[:, None] * st["wear"] * np.array([0.055, 0.042, 0.032])
+                r = r - w * st.get("polish", 0.05)
             if sp.get("pattern"):
                 c, b, r, mt = PATTERN[sp["pattern"]](sp, c, b, r, pos, old, atlas, m)
                 if mt is not None:

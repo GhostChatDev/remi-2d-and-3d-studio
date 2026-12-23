@@ -42,8 +42,8 @@
   "wool_trousers": {"from": "toigo_wool_pants", "zones": [{"name": "pants"}]},
   "boots": {"from": "shoes03", "zones": [{"name": "shoes"}]},
   "brown_shoes": {"from": "shoes01", "zones": [{"name": "shoes"}]},
-  "sneakers": {"from": "shoes05", "zones": [{"name": "shoes"}]},
-  "blue_sneakers": {"from": "shoes06", "zones": [{"name": "shoes"}]},
+  "sneakers": {"from": "shoes05", "zones": [{"name": "shoes"}], "no_picture": true},
+  "blue_sneakers": {"from": "shoes06", "zones": [{"name": "shoes"}], "no_picture": true},
   "ankle_boots": {"from": "toigo_ankle_boots_female", "zones": [{"name": "shoes"}]},
   "flat_cap": {"from": "jujube_newsboy_cap", "zones": [{"name": "hat"}]},
   "glasses": {"from": "spamrakuen_tbm_glasses_frames_01", "zones": [{"name": "frame"}]}
@@ -87,25 +87,26 @@
     }
    },
    "skin": {"from": "middleage_caucasian_male", "tone": "9a745c", "lips": "7e4c42", "stubble": 0.7},
-   "eye_light": [0.62, 0.54, 0.48], "rest": {"smile": 0.22, "worry": 0.25},
-   "eyes": "brownlight",
+   "rest": {"smile": 0.22, "worry": 0.25},
    "brows": "eyebrow010",
    "lashes": "eyelashes01",
-   "hair": {"from": "short01", "color": "2a1d14", "tris": 2250},
+   "hair": {"from": "short01", "color": "21160f", "tris": 1900, "drop": [0.085, 0.055]},
    "wear": [
     {
      "thing": "field_jacket",
      "show": [0.0, -0.03, 0.05, 0.115],
      "tris": 4350,
      "paint": {
-      "jacket": {"stuff": "leather", "color": "3e2212", "old": 0.6, "own": 1.0},
+      "jacket": {"stuff": "leather", "color": "331d0f", "old": 0.6, "own": 0.7, "creases": 1.0, "rim": 0.4, "rough": 0.53},
       "shirt": {"stuff": "cotton", "color": "6d7780", "old": 0.0},
       "pants": {"stuff": "denim", "keep": true, "tint": "a0a8b8", "light": 0.8, "grey": 0.3}
-     }
+     },
+     "extra": [{"do": "slim", "by": 0.024, "gap": 0.007}]
     },
     {"thing": "boots", "tris": 1150, "below": 0.05, "paint": {"shoes": {"stuff": "smooth", "keep": true, "tint": "ffd0a0", "light": 1.6}}}
    ],
-   "extra": [{"do": "zip", "piece": 0, "zone": 2, "color": "7a6238"}]
+   "extra": [{"do": "zip", "piece": 0, "zone": 2, "color": "7a6238"}],
+   "eye_color": "3f2b1c"
   },
   {
    "id": "nadia",
@@ -135,19 +136,18 @@
     }
    },
    "skin": {"from": "young_african_female", "tone": "5e3c2a", "lips": "6e332e", "tone_share": 0.7, "blush": 0.1},
-   "rest": {"smile": 0.25},
+   "rest": {"smile": 0.28, "worry": 0.18},
    "only_head_and_hands": true,
-   "eyes": "brown",
    "brows": "eyebrow002",
    "lashes": "eyelashes03",
-   "hair": {"from": "rehmanpolanski_hair_bun_brown", "color": "1c1512", "tris": 2100},
+   "hair": {"from": "rehmanpolanski_hair_bun_brown", "color": "1c1512", "tris": 1750, "groups": {"at": [0, 0.05, -0.1], "axis": [0, 0.35, -1], "much": 0.45}},
    "wear": [
     {
      "thing": "double_suit",
-     "tris": 6050,
-     "extra": [{"do": "coat", "zone": "jacket", "down": 0.4, "flare": 0.13}],
+     "tris": 5150,
+     "extra": [{"do": "coat", "zone": "jacket", "down": 0.47, "flare": 0.045, "trim": 0.17, "edge": -0.075, "over": 0.13}],
      "paint": {
-      "jacket": {"stuff": "wool", "color": "6b5846", "old": 0.0, "own": 0.7, "folds": 0.55},
+      "jacket": {"stuff": "wool", "color": "6b5846", "old": 0.0, "own": 0.7, "folds": 0.35},
       "lapel": {"stuff": "wool", "color": "6b5846", "old": 0.0, "own": 0.7},
       "buttons": {"stuff": "smooth", "color": "2c1c14", "old": 0.6},
       "shirt": {"stuff": "cotton", "color": "c8c2b4", "old": 0.0},
@@ -157,7 +157,20 @@
     },
     {"thing": "ankle_boots", "tris": 900, "below": 0.06, "paint": {"shoes": {"stuff": "smooth", "color": "2a1a14", "old": 0.4}}}
    ],
-   "walk": {"speed": 1.28, "hips": 1.45, "width": 0.05, "toes": 4, "arms": 0.9, "stand": 0.08, "out": 10}
+   "walk": {
+    "speed": 1.28,
+    "hips": 1.45,
+    "width": 0.05,
+    "toes": 4,
+    "arms": 0.9,
+    "stand": 0.08,
+    "out": 10,
+    "run": 2.35,
+    "run_kick": 0.07,
+    "run_down": 0.38,
+    "run_push": 48
+   },
+   "eye_color": "2e1d12"
   },
   {
    "id": "emil",
@@ -190,21 +203,20 @@
      "chin/chin-jaw-drop-incr": 0.25
     }
    },
-   "skin": {"from": "old_caucasian_male", "tone": "a07a66", "lips": "87574e", "stubble": 0.25, "scalp": 0.5, "bump": 7.0},
+   "skin": {"from": "old_caucasian_male", "tone": "a07a66", "lips": "87574e", "stubble": 0.25, "scalp": 0.5, "bump": 5.0},
    "rest": {"smile": 0.3, "worry": 0.25},
    "only_head_and_hands": true,
-   "eyes": "blue",
    "brows": "eyebrow009",
    "lashes": "eyelashes01",
    "brow_color": "8a857c",
-   "hair": {"from": "short02", "color": "5a5650", "tris": 1800, "extra": [{"do": "under_hat", "above": 0.04}]},
+   "hair": {"from": "short02", "color": "5a5650", "tris": 1500, "extra": [{"do": "under_hat", "above": 0.04}]},
    "wear": [
     {
      "thing": "suit",
-     "tris": 5400,
-     "extra": [{"do": "coat", "zone": "jacket", "down": 0.3, "flare": 0.08}],
+     "tris": 4600,
+     "extra": [{"do": "coat", "zone": "jacket", "down": 0.38, "flare": 0.045, "trim": 0.15, "edge": -0.03, "over": 0.09}],
      "paint": {
-      "jacket": {"stuff": "wool", "color": "4a3f34", "old": 0.25, "folds": 0.6, "pattern": "herring"},
+      "jacket": {"stuff": "wool", "color": "4a3f34", "old": 0.25, "folds": 0.4, "pattern": "herring"},
       "buttons": {"stuff": "smooth", "color": "33241a", "old": 0.5},
       "shirt": {"stuff": "cotton", "keep": true, "tint": "d8d4c4", "grey": 0.4},
       "pants": {"stuff": "wool", "color": "3a3a3c", "old": 0.0, "folds": 0.8}
@@ -220,7 +232,22 @@
     {"thing": "glasses", "tris": 400, "cut": false, "paint": {"frame": {"stuff": "smooth", "color": "2a1c12", "old": 0.0}}}
    ],
    "glass": [{"thing": "glasses"}],
-   "walk": {"speed": 1.02, "beat": 1.18, "hips": 0.8, "arms": 0.7, "spine": 5, "neck": 5, "look": -6, "width": 0.09, "toes": 12}
+   "walk": {
+    "speed": 1.02,
+    "beat": 1.18,
+    "hips": 0.8,
+    "arms": 0.7,
+    "spine": 5,
+    "neck": 5,
+    "look": -6,
+    "width": 0.09,
+    "toes": 12,
+    "run": 2.35,
+    "run_kick": 0.07,
+    "run_down": 0.38,
+    "run_push": 48
+   },
+   "eye_color": "485862"
   },
   {
    "id": "haru",
@@ -236,10 +263,10 @@
     "height": 0.56,
     "proportions": 0.65,
     "face": {
-     "head/head-round": 0.35,
-     "head/head-fat-incr": 0.1,
-     "cheek/lr-cheek-volume-incr": 0.3,
-     "cheek/lr-cheek-bones-incr": 0.2,
+     "head/head-round": 0.15,
+     "head/head-fat-incr": 0.0,
+     "cheek/lr-cheek-volume-incr": 0.05,
+     "cheek/lr-cheek-bones-incr": 0.5,
      "eyes/lr-eye-epicanthus-in": 0.3,
      "eyes/lr-eye-bag-incr": 0.35,
      "nose/nose-width1-decr": 0.2,
@@ -247,16 +274,20 @@
      "mouth/mouth-scale-horiz-decr": 0.15,
      "chin/chin-width-incr": 0.25,
      "chin/chin-height-decr": 0.2,
-     "ears/lr-ear-wing-incr": 0.3
+     "ears/lr-ear-wing-incr": 0.3,
+     "mouth/mouth-laugh-lines-in": 0.45,
+     "eyes/lr-eye-height2-incr": 0.35,
+     "nose/nose-hump-incr": 0.25,
+     "forehead/forehead-trans-backward": 0.15,
+     "head/head-square": 0.25
     }
    },
-   "skin": {"from": "middleage_asian_male", "tone": "a07c60", "lips": "86584c", "stubble": 0.12},
-   "rest": {"smile": 0.12},
+   "skin": {"from": "middleage_asian_male", "tone": "a07c60", "lips": "86584c", "stubble": 0.2},
+   "rest": {"smile": 0.26},
    "only_head_and_hands": true,
-   "eyes": "brown",
-   "brows": "eyebrow001",
+   "brows": "eyebrow012",
    "lashes": "eyelashes01",
-   "hair": {"from": "short04", "color": "17130f", "tris": 2000},
+   "hair": {"from": "short04", "color": "17130f", "tris": 1500, "groups": {"at": [0, 0.1, -0.06], "axis": [0, 1, -0.3], "much": 0.25}, "drop": [9, 0.0]},
    "wear": [
     {
      "thing": "suit",
@@ -275,7 +306,8 @@
      "paint": {"shoes": {"stuff": "smooth", "keep": true, "grey": 0.8, "tint": "605048", "light": 0.6}}
     }
    ],
-   "walk": {"speed": 1.42, "beat": 1.04, "hips": 0.9, "arms": 0.9}
+   "walk": {"speed": 1.42, "beat": 1.04, "hips": 0.9, "arms": 0.9},
+   "eye_color": "2c1c13"
   },
   {
    "id": "lia",
@@ -293,7 +325,7 @@
     "face": {
      "head/head-invertedtriangular": 0.4,
      "cheek/lr-cheek-volume-incr": 0.25,
-     "eyes/lr-eye-scale-incr": 0.35,
+     "eyes/lr-eye-scale-incr": 0.15,
      "eyes/lr-eye-height2-incr": 0.2,
      "nose/nose-point-up": 0.4,
      "nose/nose-scale-vert-decr": 0.25,
@@ -304,13 +336,12 @@
      "chin/chin-triangle": 0.25
     }
    },
-   "skin": {"from": "toigo_light_skin_female_ginger", "tone": "ab8472", "lips": "9a5a52", "blush": 0.5},
-   "rest": {"smile": 0.3, "worry": 0.1},
-   "eyes": "green",
+   "skin": {"from": "toigo_light_skin_female_ginger", "tone": "ab8472", "lips": "9a5a52", "blush": 0.5, "spots": 0.5},
+   "rest": {"smile": 0.3, "worry": 0.22},
    "brows": "eyebrow001",
    "lashes": "eyelashes02",
    "brow_color": "5a3018",
-   "hair": {"from": "ponytail01", "color": "4a2c1a", "tris": 2700},
+   "hair": {"from": "ponytail01", "color": "4a2c1a", "tris": 2350, "groups": {"at": [0, 0.04, -0.1], "axis": [0, 0.25, -1], "much": 0.45}},
    "wear": [
     {
      "thing": "tee_and_jeans",
@@ -327,11 +358,18 @@
      "tris": 2700,
      "cut": true,
      "show": [0.0, -0.03, 0.05, 0.12],
-     "paint": {"jacket": {"stuff": "denim", "color": "2c3a4c", "old": 0.9, "own": 1.0, "wear": 0.5}}
+     "paint": {"jacket": {"stuff": "denim", "color": "2c3a4c", "old": 0.9, "own": 0.7, "wear": 0.5, "creases": 0.7}},
+     "extra": [{"do": "slim", "by": 0.012, "gap": 0.01}]
     },
-    {"thing": "sneakers", "tris": 900, "below": 0.05, "paint": {"shoes": {"stuff": "smooth", "keep": true}}}
+    {
+     "thing": "sneakers",
+     "tris": 900,
+     "below": 0.05,
+     "paint": {"shoes": {"stuff": "smooth", "color": "cdc8bc", "pattern": "sneaker", "sole": "a8a294", "lace": "e0dcd0"}}
+    }
    ],
-   "walk": {"speed": 1.36, "beat": 1.02, "hips": 1.35, "width": 0.05, "toes": 4, "stand": 0.085}
+   "walk": {"speed": 1.36, "beat": 1.02, "hips": 1.35, "width": 0.05, "toes": 4, "stand": 0.085},
+   "eye_color": "4e5540"
   },
   {
    "id": "teo",
@@ -361,10 +399,9 @@
     }
    },
    "skin": {"from": "young_caucasian_male", "tone": "80593f", "lips": "74443a", "stubble": 0.15},
-   "eyes": "brown",
    "brows": "eyebrow011",
    "lashes": "eyelashes01",
-   "hair": {"from": "short01", "color": "1c1510", "tris": 1500, "extra": [{"do": "under_hat", "above": 0.052}]},
+   "hair": {"from": "short01", "color": "1c1510", "tris": 1200, "extra": [{"do": "under_hat", "above": 0.052}]},
    "wear": [
     {
      "thing": "sweat_and_jeans",
@@ -374,14 +411,20 @@
       "pants": {"stuff": "denim", "keep": true, "tint": "8890a0", "light": 0.7, "grey": 0.4}
      }
     },
-    {"thing": "blue_sneakers", "tris": 900, "below": 0.05, "paint": {"shoes": {"stuff": "smooth", "keep": true, "grey": 0.5}}}
+    {
+     "thing": "blue_sneakers",
+     "tris": 900,
+     "below": 0.05,
+     "paint": {"shoes": {"stuff": "smooth", "color": "2c3848", "pattern": "sneaker", "sole": "b4aea2", "lace": "98a0a8"}}
+    }
    ],
    "extra": [
     {"do": "pocket", "piece": 0, "box": [-0.135, -0.46, 0.135, -0.3], "slant": 0.0, "color": "3f4b42"},
     {"do": "hood", "color": "3f4b42"},
     {"do": "knit_cap", "color": "43302a"}
    ],
-   "walk": {"speed": 1.3, "beat": 1.1, "hips": 1.0, "chest": 1.3, "arms": 0.9, "spine": 3, "toes": 10}
+   "walk": {"speed": 1.3, "beat": 1.1, "hips": 1.0, "chest": 1.3, "arms": 0.9, "spine": 3, "toes": 10},
+   "eye_color": "4a2f1c"
   },
   {
    "id": "bruno",
@@ -411,7 +454,6 @@
     }
    },
    "skin": {"from": "middleage_african_male", "tone": "50321f", "lips": "583028", "tone_share": 0.7, "stubble": 0.5, "blush": 0.05, "shaved": true},
-   "eyes": "brown",
    "brows": "eyebrow012",
    "lashes": "eyelashes01",
    "hair": {"from": "", "color": "15100d"},
@@ -428,7 +470,8 @@
     {"thing": "boots", "tris": 1100, "below": 0.06, "paint": {"shoes": {"stuff": "leather", "color": "4a3424", "old": 0.3}}}
    ],
    "extra": [{"do": "cap", "color": "5a4e3c", "peak_color": "2a2a2c"}],
-   "walk": {"speed": 1.18, "beat": 1.14, "hips": 0.9, "arms": 0.9, "out": 17, "width": 0.105, "toes": 12, "stand": 0.13}
+   "walk": {"speed": 1.18, "beat": 1.14, "hips": 0.9, "arms": 0.9, "out": 17, "width": 0.105, "toes": 12, "stand": 0.13},
+   "eye_color": "2a1a11"
   },
   {
    "id": "mira",
@@ -460,19 +503,30 @@
    "skin": {"from": "cutoff3d_indian_female_skin", "tone": "8a6148", "lips": "7c423a", "blush": 0.2},
    "rest": {"smile": 0.3},
    "only_head_and_hands": true,
-   "eyes": "brown",
    "brows": "eyebrow003",
    "lashes": "eyelashes02",
    "brow_color": "2a2420",
-   "hair": {"from": "toigo_curled_under_bob", "color": "3c3836", "tris": 2200},
+   "hair": {
+    "from": "toigo_curled_under_bob",
+    "color": "3c3836",
+    "tris": 2000,
+    "groups": {"at": [0, 0.1, -0.07], "axis": [0, 1, 0], "much": 0.45, "part": 0.018, "broken": 0.028}
+   },
    "wear": [
-    {"thing": "wool_trousers", "tris": 1500, "paint": {"pants": {"stuff": "wool", "color": "2c2a30", "old": 0.0, "folds": 0.8}}, "under_hem": 0.035, "under": ["sweater"]},
+    {
+     "thing": "wool_trousers",
+     "tris": 1500,
+     "paint": {"pants": {"stuff": "wool", "color": "2c2a30", "old": 0.0, "folds": 0.8}},
+     "under_hem": 0.035,
+     "under": ["sweater"]
+    },
     {"thing": "sweater", "tris": 3600, "paint": {"top": {"stuff": "knit", "color": "4a2c30", "old": 0.5, "folds": 0.6, "pattern": "knit"}}},
     {"thing": "brown_shoes", "tris": 900, "below": 0.05, "paint": {"shoes": {"stuff": "smooth", "keep": true, "tint": "705048", "light": 0.7}}},
     {"thing": "glasses", "tris": 400, "cut": false, "paint": {"frame": {"stuff": "smooth", "color": "5a1c1c", "old": 0.0}}}
    ],
    "glass": [{"thing": "glasses"}],
-   "walk": {"speed": 1.08, "beat": 1.1, "hips": 1.1, "width": 0.07, "toes": 7, "arms": 0.75}
+   "walk": {"speed": 1.08, "beat": 1.1, "hips": 1.1, "width": 0.07, "toes": 7, "arms": 0.75},
+   "eye_color": "3c2718"
   }
  ]
 }

@@ -10,6 +10,7 @@ import sys
 import time
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -18,6 +19,7 @@ import body as B          # noqa: E402
 import dress              # noqa: E402
 import extra              # noqa: E402
 import glb                # noqa: E402
+import hair as H_         # noqa: E402
 import mesh               # noqa: E402
 import moves              # noqa: E402
 import paint              # noqa: E402
@@ -78,9 +80,11 @@ def build(src, look, table, args):
         used.append(n)
         return n
     body = B.shape(src, look["body"])
-    bones = B.Bones(src, body)
+    long = [ex for w in look["wear"] for ex in w.get("extra", []) if ex["do"] == "coat"]
+    bones = B.Bones(src, body, list(extra.SKIRT) if long else ())
     weights = bones.weigh(src, body)
     shapes = B.face_shapes(src)
+    extra.SKIN_FACES["f"] = src.base.f[(src.base.f < B.SKIN_END).all(1) & (src.base.group == "body")]
 
     # clothes ------------------------------------------------------------------------------------------------------
     cloth, jobs, cut = [], [], np.zeros(B.SPOTS, bool)
@@ -114,6 +118,8 @@ def build(src, look, table, args):
         pics = {"diffuse": m.get("diffuseTexture"), "normal": m.get("normalmapTexture"), "ao": m.get("aomapTexture")}
         if g.get("no_normal"):
             pics["normal"] = None
+        if g.get("no_picture"):                     # our own paint only
+            pics["diffuse"] = None
         cloth.append(p)
         jobs.append({"pictures": pics, "paint": spec})
     # what lies under another garment is cut away, then every piece gets its share of triangles
@@ -130,11 +136,22 @@ def build(src, look, table, args):
         fine = [k for k, q in enumerate(table["garments"][wear["thing"]]["zones"]) if q["name"] in ("shirt", "lapel", "tie") and wear["thing"] != "overalls"]
         thin[np.unique(p.tri[np.isin(p.zone, fine)])] = 0.15
         cloth[i] = to_share(p, wear.get("tris", 4000), thin)
+    for wear in look["wear"]:
+        for ex in wear.get("extra", []):
+            if ex["do"] == "coat":
+                i = [w["thing"] for w in look["wear"]].index(wear["thing"])
+                cloth.append(extra.skirt(cloth[i], ex, bones))
+                jobs.append({"pictures": {}, "paint": [jobs[i]["paint"][ex["_zone"]]]})
     for ex in look.get("extra", []):
         got = extra.MAKE[ex["do"]](ex, body * 0.1, weights, bones, cloth, src)
         for p, job in got:
             cloth.append(p)
             jobs.append(job)
+
+    for i, p in enumerate(cloth):
+        cloth[i], n_closed, n_open = extra.close_holes(p)
+        if n_closed:
+            print("   %s %s: %d small holes closed, %d open edges left (cuffs, hems, collars)" % (look["id"], p.name, n_closed, n_open))
 
     # skin, eyes, teeth --------------------------------------------------------------------------------------------
     base = src.base
@@ -177,6 +194,7 @@ def build(src, look, table, args):
         points = np.unique(skin.tri[mask])
         pots.append(to_share(pot, tris, spare[points], 0.0002))
     skin = mesh.join("skin", pots)
+    lining = _inside_mouth(skin, bones)
     eyes, ef = fit_part(src, "eyes", cl("eyes", "high-poly"), body, weights, shapes)
     # the clear front of this eye is left out: our shader makes the wet light itself
     eyes = eyes.keep(~(eyes.uv > 0.86).all((1, 2)))
@@ -184,10 +202,10 @@ def build(src, look, table, args):
     eyes = to_share(eyes, 640 if hero else 440)
     eyes.normal = mesh.smooth(eyes.pos, eyes.tri)
     teeth, tf = fit_part(src, "teeth", cl("teeth", take("teeth_base")), body, weights, shapes, True)
-    # only the front teeth are ever seen: the budget goes there
-    zf = teeth.pos[teeth.tri][:, :, 2]
-    teeth = teeth.keep(zf.min(1) > zf.max() - 0.026)
-    teeth = to_share(teeth, 900 if hero else 460)
+    teeth = extra.teeth_row(teeth)                       # two smooth rows of our own along the ready teeth: 96 triangles
+    tongue, _ = fit_part(src, "teeth", cl("tongue", take("tongue01")), body, weights, shapes, True)
+    tongue.uv = tongue.uv * 0.06 + [0.40, 0.03]           # takes its colour from the gums of the same picture
+    teeth = mesh.join("teeth", [teeth, to_share(tongue, 110)])
 
     # hair ---------------------------------------------------------------------------------------------------------
     hairs, hair_pics, hair_paint = [], [], []
@@ -210,6 +228,33 @@ def build(src, look, table, args):
         p = add_hair("hair", H["from"], H["color"], H.get("tris", 2600), False, H.get("full", 1.0))
         for ex in H.get("extra", []):
             hairs[-1] = extra.HAIR[ex["do"]](hairs[-1], ex, body * 0.1, bones, cloth)
+    line = None
+    if H.get("from"):
+        h0 = hairs[0]
+        if H.get("drop"):                        # loose strips that end in a step above the ear
+            who = mesh.pieces(h0)
+            size_ = np.bincount(who)[who]
+            c = h0.pos[h0.tri].mean(1)
+            eye_y = bones.at[bones.id["eye_l"], 1] * 0.1
+            top_ = np.full(who.max() + 1, 0.0)
+            np.add.at(top_, who, c[:, 1])
+            side_ = np.zeros(who.max() + 1)
+            np.add.at(side_, who, np.abs(c[:, 0]))
+            n_ = np.maximum(np.bincount(who), 1)
+            h0 = hairs[0] = h0.keep(~((size_ < 60) & ((top_ / n_)[who] < eye_y + H["drop"][0]) & ((side_ / n_)[who] > H["drop"][1])))
+        line = H_.Line(src, body * 0.1, h0, paint.load(hair_pics[0], 1024)[..., 3], (bones.at[bones.id["eye_l"]] + bones.at[bones.id["eye_r"]]) / 2 * 0.1)
+
+        def hang(q):
+            w = np.zeros((len(q), weights.shape[1]))
+            low = np.clip((bones.at[bones.id["neck_01"], 1] * 0.1 + 0.03 - q[:, 1]) / 0.12, 0, 0.6)
+            w[:, bones.id["head"]] = 1 - low
+            w[:, bones.id["spine_03"]] = low
+            return w
+        if H.get("edge", True) is not False:
+            e = line.cards("edge", hang, **(H.get("edge") if isinstance(H.get("edge"), dict) else {}))
+            hairs.append(e)
+            hair_pics.append(H_.strand_picture())
+            hair_paint.append((H["color"], 1.0))
     add_hair("brows", look["brows"], look.get("brow_color", H["color"]), 190, True)
     add_hair("lashes", look["lashes"], "0c0a09", 300, True)
     for ex in look.get("glass", []):
@@ -250,16 +295,17 @@ def build(src, look, table, args):
     old_uv = skin.uv
     skin.uv = np.where(head[:, None, None], np.stack([su, sv], -1), q)
     wish = [np.where(head, 1.0, np.where((vv.mean(1) > 0.79) & (uu.mean(1) > 0.36), 0.60, 0.34)), 1.25, 0.5]
+    wish[0] = np.where(lining, 0.05, wish[0])
     parts = [skin, eyes, teeth]
     at = paint.Atlas(parts, wish, size)
     skin.uv = old_uv
     at.old = at.mix(np.concatenate([p.uv for p in parts]))
     S = look["skin"]
     sfold = os.path.join(src.pack, "skins", take(S["from"]))
-    scol, sxy, srough = paint.skin_sources(dict(S, seed=look.get("seed", 1)), sfold, H["color"])
-    take(look["eyes"])
-    eye_pic = paint.load(os.path.join(src.pack, "eyes", "materials", look["eyes"] + "_eye.png"))[..., :3]
-    teeth_pic = paint.load(tf.mat["diffuseTexture"])[..., :3]
+    scol, sxy, srough = paint.skin_sources(dict(S, seed=look.get("seed", 1)), sfold, H["color"], line.roots(2048, H.get("fade", 0.013)) if line else None)
+    take("brownlight")                    # only its light and dark is used, the colour is our own
+    eye_pic = paint.load(os.path.join(src.pack, "eyes", "materials", "brownlight_eye.png"))[..., :3]
+    teeth_pic = paint.teeth_picture()
     col, xy, orm = at.blank(3), at.blank(2), at.blank(3)
     orm[:, 0] = 1
     for i, pics in enumerate(((scol, sxy, srough), (eye_pic,), (teeth_pic,))):
@@ -269,18 +315,22 @@ def build(src, look, table, args):
         c = mesh.look_up(im, at.old[m])
         if i == 0:
             col[m] = c
+            col[m] *= np.where(lining[at.who[m] - at.start[0]], 0.42, 1.0)[:, None]        # a mouth is dark red inside
             xy[m] = mesh.look_up(paint.shrink(at, i, sxy), at.old[m])
             orm[m, 1] = mesh.look_up(paint.shrink(at, i, srough[..., None]), at.old[m])[:, 0]
         elif i == 1:
-            col[m] = np.clip(c * np.array(look.get("eye_light", [1, 1, 1]), np.float32), 0, 1) * 0.92
-            pale = np.clip(1.6 - 4.0 * (c.max(1) - c.min(1)) / np.maximum(c.max(1), 0.05), 0, 1) * np.clip(c.mean(1) * 3 - 1, 0, 1)
-            col[m] *= (1 - 0.34 * pale)[:, None]            # the white of an eye is never white
+            col[m] = paint.eye(c, at.old[m], look.get("eye_color", "3a2417"))
             orm[m, 1] = 0.08
         else:
-            col[m] = c * np.array([0.86, 0.80, 0.70], np.float32)
+            col[m] = c
             orm[m, 1] = 0.3
     skin_pics = at.whole(col), paint.to_normal(at.whole(xy)), at.whole(orm)
 
+    J = {side: tuple(joints[bones.id[n + s]] for n in ("upperarm_", "lowerarm_", "hand_")) for s, side in (("l", 1), ("r", -1))}
+    for p, job in zip(cloth, jobs):
+        job["arms"] = J
+        old = [i for i, q in enumerate(job["paint"]) if (q or {}).get("stuff") in ("leather", "denim")]
+        job["rubbed"] = extra.rubbed(p, old)
     ca = paint.Atlas(cloth, [w for w in _wishes(cloth, jobs)], size)
     dn = B.Fitted(cl("clothes", take("male_casualsuit05")))
     donor = dress.Donor(dn, body, dn.mat["normalmapTexture"])
@@ -289,18 +339,29 @@ def build(src, look, table, args):
     ccol, cxy, corm = dress.paint_clothes(ca, jobs, donor, args.photos)
     cloth_pics = ccol, paint.to_normal(cxy), corm
 
-    ha = paint.Atlas(hairs, [{"hair": H.get("wish", 1.0), "lens": 0.12, "beard": 0.9}.get(p.name, 1.7) for p in hairs], size)
+    tufts = max(1, sum(len(p.tri) for p in hairs if p.name == "edge") / 6)
+    ha = paint.Atlas(hairs, [{"hair": H.get("wish", 1.0), "edge": (7.0 if size < 1024 else 5.0) / np.sqrt(tufts / 4), "lens": 0.12, "beard": 0.9}.get(p.name, 1.7) for p in hairs], size)
     hcol, hal = ha.blank(3), ha.blank(1)
     for i, pic in enumerate(hair_pics):
         m = ha.part == i
-        im = paint.shrink(ha, i, paint.load(pic)) if isinstance(pic, str) else pic
+        im = paint.shrink(ha, i, paint.load(pic) if isinstance(pic, str) else pic) if isinstance(pic, str) or pic.shape[0] > 16 else pic
         c = mesh.look_up(im, ha.old[m])
         rgb = paint.hexa(hair_paint[i][0])
         l = c[:, :3] @ paint.GREY
         full = c[:, 3] > 0.5
         l = l / max(np.median(l[full]) if full.any() else 0.2, 0.02)
+        fall = 1.0
+        if hairs[i].name == "hair":
+            isl = mesh.islands(hairs[i].uv)[ha.who[m] - ha.start[i]]          # strips and the layer under them get one lightness
+            for q in np.unique(isl):
+                s = (isl == q) & full
+                if s.any():
+                    l[isl == q] /= max(np.median(l[s]), 0.05) ** 0.85
+            if H.get("groups"):
+                f, fall = H_.groups(ha.pos[m], joints[[bones.id["eye_l"], bones.id["eye_r"]]].mean(0), H["groups"])
+                l = l * f
         hcol[m] = np.clip(rgb * np.clip(0.25 + 0.75 * l ** 0.8, 0.2, 1.9)[:, None], 0, 1)
-        hal[m, 0] = np.clip(c[:, 3] * hair_paint[i][1], 0, 1)
+        hal[m, 0] = np.clip(c[:, 3] * hair_paint[i][1] * fall, 0, 1)
     a = ha.whole(hal)
     solid = ha.whole(np.hstack([hcol * np.maximum(hal, 0.02), np.maximum(hal, 0.02)]), 12)
     hair_pic = np.dstack([solid[..., :3] / np.maximum(solid[..., 3:], 1e-3), a[..., 0]])
@@ -310,12 +371,19 @@ def build(src, look, table, args):
     # soft shade per point, colours of the points ---------------------------------------------------------------------
     solid_parts = [skin, eyes, teeth] + cloth
     sh = mesh.shade(solid_parts + [p for p in hairs if p.name == "hair"], 40 if not args.quick else 12)
+    for p, i in zip(cloth, range(3, 3 + len(cloth))):
+        if p.name == "skirt":                           # hands and legs move here, their shade must not stay on the cloth
+            sh[i] = np.full(len(p.pos), 0.94)
     white = lambda p, s, g=0.0, b=0.0: np.column_stack([s, np.full(len(p.pos), g), np.broadcast_to(b, (len(p.pos),)), np.ones(len(p.pos))])
     ear = np.zeros(len(skin.pos))
     uvp = np.zeros((len(skin.pos), 2))
     uvp[skin.tri.reshape(-1)] = skin.uv.reshape(-1, 2)
     for v0 in (0.375, 0.659):
         ear = np.maximum(ear, np.clip(1.6 - np.hypot((uvp[:, 0] - 0.842) / 0.022, (uvp[:, 1] - v0) / 0.022), 0, 1))
+    inner = np.zeros(len(skin.pos), bool)
+    inner[np.unique(skin.tri[lining])] = True
+    inner &= ~np.isin(np.arange(len(inner)), np.unique(skin.tri[~lining]))
+    sh[0] = np.where(inner, np.maximum(sh[0], 0.27), sh[0])
     colors = [white(skin, sh[0], 0.0, ear), white(eyes, 0.45 + 0.55 * np.clip(sh[1] * 2, 0, 1), 1.0), white(teeth, 0.12 + 0.88 * sh[2], 0.5)]
     for p, s, job in zip(cloth, sh[3:], jobs):
         kind = np.array([dress.STUFF[(q or {}).get("stuff", "cotton")]["kind"] for q in job["paint"]])
@@ -329,7 +397,7 @@ def build(src, look, table, args):
         if p.name == "hair":
             hcolors.append(white(p, np.clip(sh[k] * 1.25, 0.25, 1), 0.0))
         else:
-            hcolors.append(white(p, np.full(len(p.pos), 0.9), {"lashes": 1.0, "lens": 0.75, "beard": 0.0}.get(p.name, 0.5)))
+            hcolors.append(white(p, np.full(len(p.pos), 0.9), {"lashes": 1.0, "lens": 0.75, "beard": 0.0, "edge": 0.0}.get(p.name, 0.5)))
 
     # the file ---------------------------------------------------------------------------------------------------------
     g = glb.Glb()
@@ -344,7 +412,10 @@ def build(src, look, table, args):
     t = pic(im(hair_pic), "hair")
     mats["hair"] = g.material({"name": "hair", "pbrMetallicRoughness": {"baseColorTexture": {"index": t}, "metallicFactor": 0, "roughnessFactor": 0.6}, "alphaMode": "MASK", "alphaCutoff": 0.45, "doubleSided": True})
     mats["soft"] = g.material({"name": "soft", "pbrMetallicRoughness": {"baseColorTexture": {"index": t}, "metallicFactor": 0, "roughnessFactor": 0.6}, "alphaMode": "BLEND", "doubleSided": True})
-    far_pic = _far_picture(skin_pics[0], hair_pic, ccol, 512 if hero else 256)
+    brow = np.isin(ha.part, [i for i, p in enumerate(hairs) if p.name == "brows"])[:, None]
+    soft_ = 0.6 * hal                             # far away a brow is a shade on the skin, no black bar
+    far_hair = ha.whole(np.where(brow, hcol * soft_ + paint.hexa(S["tone"]) * 0.8 * (1 - soft_), hcol), 12)
+    far_pic = _far_picture(skin_pics[0], np.where(ha.whole(brow.astype(np.float32), 0) > 0.5, far_hair, hair_pic[..., :3]), ccol, 512 if hero else 256)
     mats["far"] = g.material({"name": "far", "pbrMetallicRoughness": {"baseColorTexture": {"index": pic(far_pic, "far", 90)}, "metallicFactor": 0, "roughnessFactor": 0.85}})
     n_b = len(bones.names)
     root = g.node({"name": look["id"]})
@@ -370,7 +441,7 @@ def build(src, look, table, args):
         sh = [(np.concatenate([s[i][0] for s in ss]), np.concatenate([s[i][1] for s in ss])) for i in range(len(FACE_SHAPES))] if with_shapes else None
         return g.surface(cat["pos"], cat["normal"], cat["uv"], cat["color"], cat["weight"], cat["tri"], mats[mat], sh), len(cat["tri"])
     s1, n1 = surf([skin, eyes, teeth], at.new, colors[:3], "skin", True)
-    hard = [i for i, p in enumerate(hairs) if p.name in ("hair", "beard")]
+    hard = [i for i, p in enumerate(hairs) if p.name in ("hair", "beard", "edge")]
     soft = [i for i in range(len(hairs)) if i not in hard]
     pick = lambda a, i: [a[k] for k in i]
     heads, n2 = [s1], 0
@@ -389,6 +460,11 @@ def build(src, look, table, args):
     for n, m in (("Head", head_i), ("Body", body_i), ("Far", far_i)):
         kids.append(g.node({"name": n, "mesh": m, "skin": 0}))
     g.j["nodes"][root]["children"] = kids
+    if long:
+        plan = long[0]["_plan"]
+        plan["rows"], plan["mid"], plan["hinge"] = plan["rows"] + up, plan["mid"] + [0, 0, 0], plan["hinge"] + up[1]
+        plan["legs"] = (plan["legs"][0] + up, plan["legs"][1])
+        look["_coat"] = plan
     facts = moves.write(g, bn, bones, joints, tips, look)
     path = os.path.join(args.out, look["id"] + ".glb")
     g.save(path)
@@ -408,8 +484,16 @@ def fine_pictures(args):
     def out(n, xy, l, side=512):
         l = np.clip(0.5 + (l - l.mean()) * 1.0, 0, 1)
         paint.picture(np.dstack([np.clip(xy * 0.5 + 0.5, 0, 1), l])).resize((side, side), Image.LANCZOS).save(os.path.join(args.out, n + ".png"))
-    a = paint.Photo.get(args.photos, "brown_leather")
-    out("fine_leather", a.n[..., :2] * 2 - 1, a.d @ paint.GREY)
+    # leather: little cushions of uneven size with thin valleys between them, about 60 across one repeat (one millimetre each)
+    n, g = 512, np.random.default_rng(9)
+    side = 58
+    yy, xx = np.mgrid[0:n, 0:n]
+    pts = (np.stack(np.meshgrid(np.arange(side), np.arange(side)), -1).reshape(-1, 2) + 0.5 + (g.random((side * side, 2)) - 0.5) * 0.95) * n / side
+    wide = np.vstack([pts + [i * n, j * n] for i in (-1, 0, 1) for j in (-1, 0, 1)])
+    d = cKDTree(wide).query(np.column_stack([xx.ravel(), yy.ravel()]), 2)[0]
+    h = np.clip((d[:, 1] - d[:, 0]) / (n / side) * 1.7, 0, 1).reshape(n, n).astype(np.float32)
+    h = np.sqrt(h) * 0.85 + 0.15 * paint.noise((n, n), 40, 2)
+    out("fine_leather", np.clip(paint.bumps(h, 1.5), -0.8, 0.8), (h - 0.6) * 0.5)
     a = paint.Photo.get(args.photos, "fabric_pattern_07")
     out("fine_weave", a.n[..., :2] * 2 - 1, 1 - a.r[..., 0])
     n, g = 256, np.random.default_rng(4)
@@ -419,6 +503,19 @@ def fine_pictures(args):
         dx, dy = (xx - x + n / 2) % n - n / 2, (yy - y + n / 2) % n - n / 2
         h -= np.exp(-(dx * dx + dy * dy) / (r * r)) * (0.5 + 0.5 * r / 4)
     out("fine_skin", np.clip(paint.bumps(h, 1.3), -0.8, 0.8), h, 256)
+
+
+def _inside_mouth(p, bones):
+    """Triangles of the skin that line the mouth: a loose island of the picture far behind the lips."""
+    isl = mesh.islands(p.uv)
+    eye = (bones.at[bones.id["eye_l"]] + bones.at[bones.id["eye_r"]]) / 2 * 0.1
+    out = np.zeros(len(p.tri), bool)
+    c = p.pos[p.tri].mean(1)
+    for k in range(isl.max() + 1):
+        m = isl == k
+        if np.abs(c[m][:, 0]).max() < 0.035 and c[m][:, 1].max() < eye[1] - 0.02 and c[m][:, 1].min() > eye[1] - 0.13:
+            out |= m
+    return out
 
 
 def _grow(a):
@@ -438,7 +535,7 @@ def _far_picture(skin, hair, cloth, side):
     h = side // 2
     out = Image.new("RGB", (side, side))
     f = lambda a: paint.picture(a[..., :3])
-    out.paste(f(skin * 0.80).resize((h, h), Image.BOX), (0, 0))         # the skin shader gives back less light too
+    out.paste(f(skin * 0.68).resize((h, h), Image.BOX), (0, 0))         # the skin shader gives back less light too
     out.paste(f(hair).resize((h, h), Image.BOX), (h, 0))
     out.paste(f(cloth).resize((side, h), Image.BOX), (0, h))
     return out
@@ -455,11 +552,13 @@ def _far(skins, suv, hairs, huv, cloth, cuv, colors, hcolors, args):
         q.weight = q.weight[:, :-4]
         out.append((q, col))
         uvs.append(q.uv * np.array(box[2:]) + np.array(box[:2]))
-    one(skins[0], suv[0], colors[0], 760, (0, 0, .5, .5))
+    one(skins[0], suv[0], colors[0], 960, (0, 0, .5, .5))
     one(skins[1], suv[1], colors[1], 60, (0, 0, .5, .5))
-    total = sum(len(p.tri) for p in cloth)
-    for p, u, c in zip(cloth, cuv, colors[3:]):
-        one(p, u, c, max(1700 * len(p.tri) / total, 24), (0, .5, 1, .5))
+    heavy = lambda p: len(p.tri) * (2.2 if p.name == "skirt" else 1.0)         # a coat keeps its straight hem
+    seen = [(p, u, c) for p, u, c in zip(cloth, cuv, colors[3:]) if p.name != "lace"]      # strings are thinner than a dot there
+    total = sum(heavy(p) for p, _, _ in seen)
+    for p, u, c in seen:
+        one(p, u, c, max(1520 * heavy(p) / total, 24), (0, .5, 1, .5))
     for p, u, c in zip(hairs, huv, hcolors):
         if p.name in ("hair", "beard"):
             one(p, u, c, 440, (.5, 0, .5, .5))

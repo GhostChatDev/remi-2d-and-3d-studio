@@ -4,7 +4,7 @@ render_mode cull_disabled, depth_draw_opaque;
 
 uniform sampler2D hair : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float cut : hint_range(0.0, 1.0) = 0.42;
-uniform float sheen : hint_range(0.0, 2.0) = 0.7;
+uniform float sheen : hint_range(0.0, 2.0) = 0.55;
 
 varying float v_shade;
 varying float v_sheen;

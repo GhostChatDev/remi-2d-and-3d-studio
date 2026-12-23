@@ -294,12 +294,13 @@ def walk(sv, st):
 
 def run(sv, st):
     leg = sv.leg / 0.86
-    speed, T = 3.2 * leg, 0.68 * math.sqrt(leg)
-    g = Gait(sv, speed, T, 0.32, 6, 62, 0.05, 0.05, kick=0.20, flat=0.05, rise=0.16)
+    # a long coat allows only a jog: shorter steps, lower knees
+    speed, T = st.get("run", 3.2) * leg, 0.68 * math.sqrt(leg)
+    g = Gait(sv, speed, T, st.get("run_down", 0.32), 6, st.get("run_push", 62), 0.05, 0.05, kick=st.get("run_kick", 0.18), flat=0.05, rise=0.16)
 
     def at(t):
         c = 2 * math.pi * t
-        y = -0.026 * leg - 0.024 * leg * math.cos(2 * (c - 2 * math.pi * 0.15))
+        y = -0.016 * leg - 0.022 * leg * math.cos(2 * (c - 2 * math.pi * 0.15))
         turn = 9 * math.cos(c + 0.5)
         lean = 3.0 * math.sin(c + 0.3)
         d = {"hips": (0.010 * math.sin(c + 0.5), y, 0), "hip": (7, -turn, -lean), "spine": (4, turn * 1.2, lean), "chest": (4, 8 * math.cos(c + 0.5), 0),
@@ -395,14 +396,95 @@ def listen(sv, st):
 CLIPS = [("idle", idle, 10), ("walk", walk, 30), ("run", run, 34), ("talk", talk, 15), ("listen", listen, 10)]
 
 
+class Skirt:
+    """Keeps the long part of a coat outside of the legs: for every picture of a move it asks where the legs are and opens
+    the six skirt bones just far enough. The cloth falls back slower than it was pushed, so it swings after the stride."""
+
+    def __init__(self, plan, bones):
+        self.p, self.b = plan, bones
+        pos, w = plan["legs"]
+        hip, low = plan["hinge"], plan["rows"][-1, :, 1].min()
+        near = (pos[:, 1] < hip - 0.03) & (pos[:, 1] > low - 0.16)
+        k = np.nonzero(near)[0][::2]
+        self.pos, self.w = pos[k], w[k]
+        self.use = np.nonzero(self.w.max(0) > 0.01)[0]
+        rows = plan["rows"]
+        mid = plan["mid"]
+        self.bins = 36
+        a = np.radians(np.arange(self.bins) * 10 - 180)
+        self.az = a
+        self.y = rows[:, 0, 1]
+        self.r = np.zeros((len(rows), self.bins))              # how far the sheet hangs off the middle, by height and way round
+        for i, q in enumerate(rows):
+            d = q - mid
+            t = np.arctan2(d[:, 0], d[:, 2])
+            r = np.hypot(d[:, 0], d[:, 2])
+            for j, x in enumerate(a):
+                n = np.abs((t - x + np.pi) % (2 * np.pi) - np.pi) < 0.16
+                self.r[i, j] = r[n].min() if n.any() else np.interp(x, np.sort(t), r[np.argsort(t)])
+        z = plan["az"]
+        self.mix = np.zeros((self.bins, len(z)))
+        for j, x in enumerate(a):
+            v = (x - z[0]) % (2 * np.pi) + z[0]
+            i = np.searchsorted(z, v, side="right") - 1
+            n = (i + 1) % len(z)
+            f = (v - z[i]) / ((z[n] - z[i]) % (2 * np.pi))
+            f = f * f * (3 - 2 * f)
+            self.mix[j, i] += 1 - f
+            self.mix[j, n] += f
+        self.axis = [np.cross([0, -1.0, 0], [math.sin(x), 0, math.cos(x)]) for x in z]
+
+    def ask(self, sv):
+        """How far the cloth has to open on every side (angle), in the pose the solver holds."""
+        P = sv.R[sv.id["pelvis"]]
+        at = sv.place("pelvis")
+        q = np.zeros_like(self.pos)
+        for b in self.use:
+            q += self.w[:, b:b + 1] * ((self.pos - sv.at[b]) @ sv.R[b].T + sv.place(int(b)))
+        q = (q - at) @ P + sv.at[sv.id["pelvis"]]              # as seen from the hips
+        d = q - self.p["mid"]
+        r = np.hypot(d[:, 0], d[:, 2])
+        deep = self.p["hinge"] - q[:, 1]
+        ok = (deep > 0.12) & (q[:, 1] > self.y.min() - 0.03)
+        j = np.round((np.degrees(np.arctan2(d[:, 0], d[:, 2])) + 180) / 10).astype(int) % self.bins
+        yi = np.interp(-q[:, 1], -self.y, np.arange(len(self.y)))
+        y0 = np.clip(yi.astype(int), 0, len(self.y) - 2)
+        f = np.clip(yi - y0, 0, 1)
+        need = np.zeros(self.bins)
+        for side in (-1, 0, 1):                                # a point pushes a little to both sides too
+            k = (j + side) % self.bins
+            have = self.r[y0, k] * (1 - f) + self.r[y0 + 1, k] * f - self.r[0, k]
+            s = np.arctan2(r + 0.010 - 0.010 * abs(side) - self.r[0, k], deep) - np.arctan2(have, deep)
+            np.maximum.at(need, k[ok], s[ok])
+        return need
+
+    def solve(self, needs):
+        """needs: (pictures, ways round). Gives angles in degrees, (pictures, bones)."""
+        n = len(needs)
+        x = np.zeros((n, self.mix.shape[1]))
+        for _ in range(60):
+            miss = np.maximum(needs - x @ self.mix.T, 0)
+            x += miss @ self.mix / np.maximum((self.mix ** 2).sum(1).max(), 1e-6) * 0.35
+        x = np.clip(x, 0, 1.25)
+        self.miss = float(np.maximum(needs - x @ self.mix.T, 0).max())
+        y = x.copy()
+        keep = 0.90 if n > 1 else 1
+        for _ in range(3):
+            for k in range(n):
+                y[k] = np.maximum(x[k], y[k - 1] * keep)
+        s = (np.roll(y, 1, 0) + 2 * y + np.roll(y, -1, 0)) / 4
+        return np.degrees(np.maximum(s, x))
+
+
 def write(g, nodes, bones, joints, tips, look):
+    coat = Skirt(look["_coat"], bones) if look.get("_coat") else None
     sv = Solver(bones, joints, tips)
     st = look.get("walk", {})
     facts = {}
     for name, make, fps in CLIPS:
         f, T, speed = make(sv, st)
         n = int(round(T * fps))
-        quats, moves, sinks = [], [], np.zeros(n)
+        quats, moves, needs, sinks = [], [], [], np.zeros(n)
         for _ in range(3):                             # feet keep their places: where a leg is too short the hips go down, softly
             for k in range(n):
                 sv.sink = 0.0
@@ -421,7 +503,13 @@ def write(g, nodes, bones, joints, tips, look):
             sv.pose(d)
             quats.append(sv.locals())
             moves.append(joints[bones.id["pelvis"]] + sv.move)
+            if coat and k < n:
+                needs.append(coat.ask(sv))
         q = np.array(quats)
+        if coat:
+            w = coat.solve(np.array(needs))
+            for i, (bn, ax) in enumerate(zip(coat.p["names"], coat.axis)):
+                q[:, bones.id[bn]] = [quat(rot(ax, w[k % n, i])) for k in range(n + 1)]
         for k in range(1, n + 1):                      # the short way round
             flip = (q[k] * q[k - 1]).sum(1) < 0
             q[k][flip] *= -1
@@ -432,4 +520,6 @@ def write(g, nodes, bones, joints, tips, look):
                 tr.append((nodes[i], "rotation", q[:, i]))
         g.move(name, t, tr)
         facts[name] = {"time": round(T, 3), "speed": round(float(speed), 3), "leg_short_by_mm": round(sv.over * 1000, 1), "sink_mm": round(float(sinks.max()) * 1000, 1)}
+        if coat:
+            facts[name]["coat_opens"] = [round(float(w.max()), 1), round(math.degrees(coat.miss), 1)]
     return {"moves": facts}

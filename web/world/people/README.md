@@ -18,7 +18,7 @@ All of them are our own people. Nobody is made after a real person or after a pe
 
 ## Make them
 
-Needed: python3 with numpy and Pillow, Blender as a Python module (`bpy`, a tool on the machine only), and the material listed under Sources.
+Needed: python3 with numpy, scipy and Pillow, Blender as a Python module (`bpy`, a tool on the machine only), and the material listed under Sources.
 
 ```
 PYTHONPATH=<folder with bpy> python3 make_people.py \
@@ -32,7 +32,7 @@ It writes `<id>.glb`, three small fine patterns (`fine_*.png`) and `people.json`
 
 ## Use them in Godot 4.7, Compatibility renderer
 
-Put `person.gd` and the five `.gdshader` files in one folder and the made files beside them in `made/`, or set `CityPerson.folder`.
+Put `person.gd` and the `.gdshader` files in one folder and the made files beside them in `made/`, or set `CityPerson.folder`.
 
 ```gdscript
 var p := CityPerson.make("hero")
@@ -49,9 +49,11 @@ Nearer than 11 m the fine body is drawn, up to 90 m the far one.
 
 ## What is in a file
 
-- 59 bones, at most 4 weights a point, five moves of our own.
-- Near: at most 14,000 triangles and 4 materials (skin with eyes and teeth, cloth, hair, and the see-through brows, lashes and glasses). Far: about 3,000 triangles and 1 material.
+- 59 bones, at most 4 weights a point, five moves of our own. Wearers of a long coat (`nadia`, `emil`) have 65: six more round the hips
+  (`skirt_fl`, `skirt_sl`, `skirt_bl`, `skirt_br`, `skirt_sr`, `skirt_fr`) that open the coat as far as the legs need it in each move.
+- Near: 11,600 to 14,000 triangles and 4 materials (skin with eyes and teeth, cloth, hair, and the see-through brows, lashes and glasses). Far: 2,550 to 3,010 triangles and 1 material.
 - Face shapes: blink, talk, round, smile, anger, worry.
+- Files: 4.7 MB for the hero, 1.9 to 2.5 MB for the others.
 - Pictures: 1024 for the hero, 512 for the others. Skin under clothes is cut away.
 
 ## The parts of the tool
@@ -63,10 +65,12 @@ Nearer than 11 m the fine body is drawn, up to 90 m the far one.
 | `body.py` | the shape of the body, bones and weights, fits clothes |
 | `mesh.py` | fewer triangles, soft shade, packing of the pictures |
 | `paint.py`, `dress.py` | skin, stubble, leather, denim, wool, knitting, folds |
-| `extra.py` | what the packs do not have: zip, hood, pocket, caps, the long part of a coat |
+| `hair.py` | roots painted where the hair ends, fine tufts over the hairline, strand groups, parting, broken lower edge |
+| `extra.py` | what the packs do not have: zip, hood, pocket, caps, rows of teeth, the long part of a coat; closes small holes in clothes and says how many edges stay open |
 | `moves.py` | the moves, worked out from the length of each leg |
 | `glb.py` | writes the file |
 | `person.gd`, `*.gdshader` | the person in Godot |
+| `light/` | lighter bodies for weak machines and crowds, made from the finished files |
 
 A new person: copy a block in `looks.json`, change it, run the tool with the new id.
 
@@ -83,7 +87,7 @@ Everything taken is CC0 1.0. Of MakeHuman and MPFB only data files are read; the
 | shoes01, shoes03, shoes05, shoes06 | makehuman_system | CC0 | MakeHuman system assets |
 | short01, short02, short04, ponytail01 | makehuman_system | CC0 | MakeHuman system assets |
 | eyebrow001, 002, 003, 009, 010, 011, 012, eyelashes01, 02, 03 | makehuman_system | CC0 | MakeHuman system assets |
-| eyes high-poly with brown, brownlight, blue, green, teeth_base | makehuman_system | CC0 | MakeHuman system assets |
+| eyes high-poly with brownlight (only its light and dark, the colours are ours), teeth_base (only as the measure for our own teeth), tongue01 | makehuman_system | CC0 | MakeHuman system assets |
 | skins middleage_caucasian_male, middleage_african_male, middleage_asian_male, old_caucasian_male, young_caucasian_male, young_african_female | makehuman_system | CC0 | MakeHuman system assets |
 | skin cutoff3d_indian_female_skin | CutOff3D | CC0 | makehumancommunity.org/node/3013 |
 | skin toigo_light_skin_female_ginger | MargaretToigo | CC0 | makehumancommunity.org/node/1130 |
@@ -97,10 +101,22 @@ Everything taken is CC0 1.0. Of MakeHuman and MPFB only data files are read; the
 | rehmanpolanski_hair_bun_brown | RehmanPolanski | CC0 | makehumancommunity.org/node/2477 |
 | photographs brown_leather, denim_fabric, fabric_pattern_07 | Poly Haven | CC0 | polyhaven.com/textures |
 
-Our own: zip, hood, pocket, knitted cap, cap with a peak, long coats, glass of the spectacles, fine pores, all moves, all shaders.
+Of shoes05 and shoes06 only the form is used. Their pictures carry marks of a maker, so we paint our own plain sneaker; the patch and pocket stitching of the jeans are painted over.
+
+Our own: rows of teeth, tufts of hair, zip, hood, pocket, knitted cap, cap with a peak, long coats, glass of the spectacles, fine pores, grain of leather, all moves, all shaders.
+
+## What was tested
+
+Godot 4.7.2, Compatibility renderer, on a machine without a graphics card.
+
+- Feet: walking at `pace("walk")`, the ball of the foot drifts 0.02 to 0.04 m/s on the average; running 0.05 to 0.14 m/s.
+- Coats: worked out for each picture of each move, the cloth opens wide enough for the legs (at most 57 degrees in the walk, 72 in the run).
+  Coat wearers only jog (`run` 2.35 in `looks.json`): with high knees no coat of this kind stays closed.
+- One person for eight seconds: blinks, talks, looks aside, changes between moves, without an error.
 
 ## Not proven
 
-- Speed on a phone or in a browser was not measured.
+- Speed on a phone, in a browser or on a real graphics card was not measured.
 - The files were read by Godot while running, not taken in by the editor's import.
-- Cloth does not swing: it follows the bones.
+- Cloth does not swing: it follows the bones. A coat sits wrong in moves that are not made by this tool, because its six bones stand still there.
+- Whoever makes these files anew must also make the light versions in `light/` anew.

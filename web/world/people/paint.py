@@ -56,6 +56,51 @@ def picture(a):
     return Image.fromarray(np.round(np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 
+def teeth_picture(n=12, w=768, h=512):
+    """Two rows of teeth, one of n teeth in the upper half, one below. Calm ivory, pink gums, thin dark gaps."""
+    yy, xx = np.mgrid[0:h, 0:w]
+    t = (xx + 0.5) / w * n
+    i = t.astype(int)
+    t = (t - i - 0.5) * 2                                       # -1 to 1 over one tooth
+    v = (yy + 0.5) / h
+    low = v >= 0.5
+    d = np.where(low, 1 - v, v) / 0.5                           # 0 = in the gum, 1 = the biting edge
+    root = 0.26 + 0.07 * (np.abs(t) ** 2.2) * 1.0               # the gum comes down between two teeth
+    edge = 0.985 - 0.05 * np.abs(t) ** 4 - 0.02 * (i % 2)
+    side = 0.93 - 0.07 * np.clip((0.45 - d) / 0.2, 0, 1) - 0.05 * np.clip((d - 0.9) / 0.1, 0, 1) ** 2
+    s = lambda x, k: np.clip(x * k + 0.5, 0, 1)
+    tooth = s(d - root, 28) * s(edge - d, 45) * s(side - np.abs(t), 14)
+    round_ = 1 - 0.22 * np.abs(t) ** 3
+    back = 1 - 0.50 * np.clip((np.abs(i - n / 2 + 0.5) - 2.0) / 3.5, 0, 1)   # further back in the mouth it is darker
+    ivory = np.array([0.80, 0.745, 0.64], np.float32) * (0.86 + 0.16 * np.clip((d - 0.3) / 0.4, 0, 1))[..., None] * round_[..., None]
+    gum = np.array([0.52, 0.24, 0.22], np.float32) * (0.75 + 0.25 * np.abs(t))[..., None]
+    gap = np.array([0.16, 0.07, 0.06], np.float32)
+    under = np.where((d < root)[..., None], gum, gap)
+    return ((ivory * tooth[..., None] + under * (1 - tooth[..., None])) * back[..., None]).astype(np.float32)
+
+
+def eye(c, uv, color):
+    """An eye in a calm colour of our own. Of the picture only the light and dark is taken."""
+    l = c @ GREY
+    mid = np.array([[0.7075, 0.295], [0.2905, 0.7075]], np.float32)
+    d = uv[:, None] - mid[None]
+    who = np.linalg.norm(d, axis=2).argmin(1)
+    d = d[np.arange(len(uv)), who]
+    t = np.linalg.norm(d, axis=1) / 0.115                       # 0 = middle, 1 = edge of the iris
+    step = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+    iris = 1 - step(0.93, 1.06, t)
+    m = (t > 0.45) & (t < 0.85)
+    med = np.median(l[m]) if m.any() else 0.3
+    own = hexa(color) * np.clip(0.36 + 0.44 * l / med, 0.25, 1.4)[:, None]
+    own = own * (1 + 0.30 * np.clip(1 - np.abs(t - 0.52) / 0.18, 0, 1))[:, None]     # a lighter ring round the pupil
+    own = own * (1 - 0.72 * step(0.74, 1.0, t))[:, None]                             # a dark outer ring
+    own = own * (0.05 + 0.95 * step(0.30, 0.40, t))[:, None]
+    white = (c * 0.55 + l[:, None] * 0.45) * np.array([0.82, 0.775, 0.735], np.float32)
+    out = white * (1 - iris[:, None]) + own * iris[:, None]
+    lid = step(0.25, 1.15, -d[:, 1] / 0.115)                                         # the upper lid throws a soft shade
+    return np.clip(out * (1 - 0.50 * lid)[:, None], 0, 1)
+
+
 class Photo:
     """A photographed surface (colour, bumps, roughness) that repeats, laid on a body from three sides."""
     kept = {}
@@ -101,7 +146,7 @@ NOSE = [(0.845, 0.500), (0.845, 0.534), (0.876, 0.545), (0.880, 0.517), (0.876, 
 CHEEK = [(0.852, 0.425), (0.850, 0.475), (0.872, 0.488), (0.888, 0.455), (0.878, 0.420)]
 
 
-def skin_sources(look, folder, hair_color):
+def skin_sources(look, folder, hair_color, roots=None):
     """Colour, bumps and roughness of the whole skin in the uv of the open body."""
     p = [os.path.join(folder, f) for f in os.listdir(folder) if f.lower().endswith((".png", ".jpg")) and "nrm" not in f.lower() and "spec" not in f.lower()]
     src = load(sorted(p, key=lambda f: "diffuse" not in f.lower())[0], 2048)[..., :3]
@@ -112,6 +157,12 @@ def skin_sources(look, folder, hair_color):
     want = hexa(look["tone"])
     mean = np.median(src[int(.42 * n):int(.62 * n), int(.80 * n):int(.95 * n)].reshape(-1, 3), 0)
     col = src * (want / mean) ** look.get("tone_share", 0.85)
+    if "spots" in look:                         # freckles and red spots of the photograph, calmer; most of them stay on nose and cheeks
+        wide = np.dstack([blur(np.clip(col[..., i], 0, 1), 16) for i in range(3)])
+        there = np.clip(poly(n, both([(0.835, 0.41), (0.835, 0.517), (0.884, 0.517), (0.888, 0.44)]), 0.018), 0, 1)[..., None]
+        fine_ = (col - wide) * (look["spots"] * (0.35 + 0.65 * there))
+        l_ = (fine_ @ GREY)[..., None]
+        col = wide + fine_ * 0.35 + l_ * np.array([0.55, 0.68, 0.80], np.float32)
     # fine structure for the bumps: small spots and lines of the photograph
     h1 = lum - blur(lum, 3)
     h2 = blur(lum, 2) - blur(lum, 12)
@@ -119,10 +170,13 @@ def skin_sources(look, folder, hair_color):
     g = np.random.default_rng(look.get("seed", 1))
     grain = g.random((n, n)).astype(np.float32)
     grain = blur(grain, 1.0) - 0.5
-    height = height / max(base, 0.2) * 0.62 + grain * 0.10
+    height = height / max(base, 0.2) * 0.62 + grain * 0.05
     scalp = poly(n, SCALP, 0.006) * 0.55 + poly(n, SCALP, 0.016) * 0.45
-    roots = blur(g.random((n, n)).astype(np.float32), 0.8)
-    scalp = np.clip(scalp + (np.clip(roots * 6 - 2.5, 0, 1) - 0.5) * 1.1 * np.clip(scalp * (1 - scalp) * 4, 0, 1), 0, 1)
+    if roots is not None:                       # where this person's own hair ends
+        scalp = roots
+    else:
+        fine_ = blur(g.random((n, n)).astype(np.float32), 0.8)
+        scalp = np.clip(scalp + (np.clip(fine_ * 6 - 2.5, 0, 1) - 0.5) * 1.1 * np.clip(scalp * (1 - scalp) * 4, 0, 1), 0, 1)
     lips = poly(n, LIPS, 0.0025)
     # red comes and goes in a living face
     red = poly(n, NOSE, 0.008) * 0.5 + poly(n, CHEEK, 0.013) + poly(n, [(u, 1.034 - v) for u, v in CHEEK], 0.013)
@@ -151,15 +205,15 @@ def skin_sources(look, folder, hair_color):
         under = np.clip(m * 0.55 * s * patch, 0, 1)[..., None]
         col = col * (1 - under) + (col * 0.45 + hc * 0.40) * under
         col = col * (1 - (dots * 0.40 * min(s * 1.3, 1))[..., None]) + hc * 0.8 * (dots * 0.40 * min(s * 1.3, 1))[..., None]
-        height += dots * 0.16 * s
-    sc = hexa(hair_color) * 0.55 + col * 0.12
+        height += dots * 0.05 * s
+    sc = hexa(hair_color) * 0.92 + col * 0.08
     k = (np.clip(scalp * look.get("scalp", 0.92), 0, 1))[..., None]
     if look.get("shaved"):
         spots = g.random((n, n)).astype(np.float32)
         k = k * (0.55 + 0.45 * np.clip(blur(spots, 1.0) * 4 - 1.5, 0, 1))[..., None]
-    fine = np.clip(1 + (lum - blur(lum, 4)) * 2.5, 0.5, 1.5)[..., None]
+    fine = np.clip(1 + (lum - blur(lum, 4)) * 1.0, 0.7, 1.3)[..., None]
     col = col * (1 - k) + sc * fine * k
-    xy = np.clip(bumps(height, look.get("bump", 5.0)), -0.55, 0.55)
+    xy = np.clip(bumps(height, look.get("bump", 3.6)), -0.55, 0.55)
     spec = np.clip(h1 * 2.2 / max(base, 0.2), -0.12, 0.12)
     rough = 0.56 - 0.12 * poly(n, NOSE, 0.012) - 0.05 * poly(n, [(0.775, 0.45), (0.775, 0.584), (0.815, 0.56), (0.815, 0.474)], 0.012) - spec
     rough = rough * (1 - lips) + 0.36 * lips
