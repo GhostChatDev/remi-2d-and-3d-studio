@@ -1,0 +1,55 @@
+{
+ "ready": false,
+ "ran": "I worked in a clone of bp/doors at cb2edd0: /tmp/claude-0/s/718680101925/scratchpad/bp/doorsreview/c. The builder's worktree is unchanged and clean.\n\n**Tests, all green**\n- Shelf: test_doors 19, test_shelf 94, test_pictures 34.\n- Godot tools: judge 8, tools 8, studio 9, readme 8, look 6. That includes look after the last judge changes, which the builder had not rerun.\n\n**Used as a newcomer**\n- `studio new side-action`: 66 tests green in 92 s.\n- Inside that game: `studio ready`, `shelf`, `shelf_add lights`, a wrong name, and `look judge` on the title and in play. The shelf works from inside a game, with words, the use lines and the picture.\n- `ready` answered truthfully in four cases: this machine, an almost empty PATH, a broken xvfb-run with an old Node, and with and without templates. Exit codes were right.\n\n**Judge on new pictures**\n- 63 pictures from design/genres, styles and styles-3d, leaving out every file name on the builder's lists of 59 and 36.\n- 20 new small scenes of my own, 2D and 3D.\n\n**Broken on purpose**\n- A wrong commit in sources.json and a forbidden licence both turn test_shelf red, and `add` refuses the licence. Good.\n- With the \"does not fit\" check and the \"cut drawing\" check both removed, the judge tests stay 8 of 8 green. Not good.\n\n**Rules**\n- No outside code found. The licence file of `lights` is byte for byte the same.\n- Only shelf, tools and one arcade test were touched.\n- Commits stay within 400 lines of our own code, except ffdf0e1 with 403 by my count.\n- `ready.gd` stays out of web exports through the exclude filter.\n\n**Not checked**\n- Windows, macOS, a real graphics card, the whole suite, a finished web build.\n- test_add, test_add_addon, test_carry, test_addons, test_shaders and test_studio were not rerun.",
+ "beauty": "This package brings no new art. I judged the marked pictures, and how well the judge's eye agrees with a player's.\n\n**Marked pictures: 6 of 10.** They are clear and readable, with numbers in every corner. But boxes sit beside the thing:\n- The \"two sizes\" box cuts through the title FEN LANTERN and ends before its last letter.\n- A cut-off head is boxed at the belly.\n- Two boxes in the same place hide each other's number.\n\n**The first game a user judges (side-action): 4 of 10** beside Dead Cells or Mega Man Zero 4. The hero and the sleeping foe are drawn with care. Around them are flat blue slabs with nothing on 52 to 68 % of the picture, a chequered bare floor and blocky doubled letters. The judge says both things, rightly.\n\n**The judge's eye: 5 of 10.** It is good at dark frames, blur, uneven dots, tiny letters, a dark hero on a dark wall, a head out of the picture and equal crates. It is wrong where games of this kind are most beautiful:\n- A red figure whose lamp lights a night field is called lost and cut off.\n- A neon grid is called a seam.\n- The road under a cartoon gunfight is called a cut.\n- Grass and halftone dots are called pale text.\n- Two scores written over each other, and a sentence chopped after three words, pass without a word.\n\n**Pictures**\n- /tmp/claude-0/s/718680101925/scratchpad/bp/doorsreview/u1.png and u2.png: the ten unseen pictures with faults\n- /tmp/claude-0/s/718680101925/scratchpad/bp/doorsreview/lab1.png and lab2.png: my own scenes",
+ "findings": [
+  {
+   "severity": "must",
+   "where": "tools/shelf.gd, why_not() and sources(), used by _add()",
+   "problem": "The hard licence gate lets work through when the licence line is missing. An item file without the field `licence` makes why_not() stop with a script error. Its empty answer counts as \"allowed\", and `add` copies the files into the game without licence and without thanks. A second hole: the credit rule of CC-BY-4.0 is asked only when the licence text is exactly \"CC-BY-4.0\", not in a mixed line, a form that the code itself allows (\"MIT, two fonts OFL-1.1\").",
+   "proof": "I put shelf/items/marsh_letters.json with all other fields but no `licence`, and one file, on the shelf. `studio.gd -- add marsh_letters g2` ended with exit 0. art/shelf/marsh_letters/marsh.ttf.txt lay in the game, and there was no CREDITS.md and no THIRD-PARTY.txt. With licence \"CC-BY-4.0, one noise CC0-1.0\" and credit \"thanks to Ada\" it said `added cries`; with plain CC-BY-4.0 the same credit is refused. test_doors tries only an empty licence, never a missing one. test_shelf would report the missing field, but only if somebody runs it."
+  },
+  {
+   "severity": "must",
+   "where": "tools/godot/lib/judge_hero.mjs outline(), tools/godot/gd/bridge_judge.gd judge()",
+   "problem": "A hero who carries a light or a glow is called lost, as a FAULT, however clearly he stands out. Everything that changes when he is hidden counts as his body, so the soft edge of his light on the ground becomes \"his outline\". The judge's own advice for a lost hero is \"a glow\", which makes it worse.",
+   "proof": "The same orange figure in the same forest: 0 % of the outline lost. With a soft glow sprite as child: 93 % lost, FAULT. With a PointLight2D: 94 % lost, FAULT. In 3D, a bright red figure with a lamp at night: 80 % lost, FAULT, plus the hint \"cut off by the side\", with a box over the whole floor [25, 232, 1255, 488], though he stands in the middle. Pictures: /tmp/claude-0/s/718680101925/scratchpad/bp/doorsreview/lab2.png (top right and second row left) and /tmp/claude-0/s/718680101925/scratchpad/bp/doorsreview/lab/shots/night.png."
+  },
+  {
+   "severity": "must",
+   "where": "tools/godot/gd/bridge_judge.gd _word(), the line `fits = ...`",
+   "problem": "Cut-off text, which was asked for by name, is not found in the most common case: a one-line Label with clip_text. The check compares get_minimum_size(), but a Label with clip_text has almost no minimum width, so the condition is always true. Text cut by \"...\" or by a parent with clip_contents passes too.",
+   "proof": "\"The gate opens only when both lamps burn at the same time\" was shown as \"The gate opens or\" (clip_text), \"The gate opens\" (in a PanelContainer), \"The gate opens ...\" (ellipsis) and \"The gate ope\" (clip_contents). None of the four got a word about that text. Only a Button and a Label with autowrap were caught. See /tmp/claude-0/s/718680101925/scratchpad/bp/doorsreview/lab2.png and lab1.png."
+  },
+  {
+   "severity": "must",
+   "where": "tools/godot/lib/judge_areas.mjs cuts(), judge_words.mjs words(), judge.mjs letters(); README and handover \"about one fault in three is wrong\"",
+   "problem": "There are more false alarms than the README and the hand-over say, on good pictures, as red FAULTs under the words \"A FAULT is hardly ever meant\". The rule for straight cuts was wrong every time it fired. In a scene the judge already knows each Label, and still takes grass for a line of pale text.",
+   "proof": "On 63 unseen pictures of this studio, 10 pictures got 13 faults, and at least 7 of the 13 are false. 04-run-and-gun: the edge of the road as \"cut\". 18-twin-stick-shooter: two lines of the neon grid as \"seam\" and the playfield as \"dark frame\". 27-stylized-3d-top-down: a bridge rail as two \"cuts\". 22-rhythm-action: halftone dots as pale text. So \"cut\" was wrong in 5 of 5. My first own scene, a hill with grass and one clear Label, got \"A line of text is hard to read: contrast 2.5\" on the grass at [0, 590, 74, 17]; so did nearly every other scene with that grass. Pictures: /tmp/claude-0/s/718680101925/scratchpad/bp/doorsreview/u1.png and u2.png."
+  },
+  {
+   "severity": "must",
+   "where": "tools/shelf.gd _list(), items(), _json()",
+   "problem": "One incomplete item file breaks the shelf for everybody. The own files are there so that several packages can add items at the same time, so half-finished files will happen. A file that is no valid JSON is skipped, and its name is not told.",
+   "proof": "With one file that lacks `when`, `studio.gd -- shelf water` prints no item at all, only \"SCRIPT ERROR: Invalid access to property or key 'when'\" at shelf.gd:121. With a file of broken JSON it says \"Parse JSON failed. Error at line 0\" three times, then \"nothing on the shelf has the words: letters\", and never which file is wrong."
+  },
+  {
+   "severity": "should",
+   "where": "tools/godot/tests/judge.test.mjs",
+   "problem": "Two of the promised measures have no test: text that does not fit into its field, and a drawing that ends straight at the edge of its picture (cut-off head). That is against the plan's rule 3, and it is why the dead check for clipped Labels was not noticed.",
+   "proof": "In a copy I set `fits = true` for every word and let _sides() always return nothing. `node --test tests/judge.test.mjs` stayed 8 pass, 0 fail."
+  },
+  {
+   "severity": "should",
+   "where": "look judge on a fresh `studio new side-action`; tools/godot/lib/judge.mjs pixels(); handover section 6",
+   "problem": "Every new game is red from the first minute, on the title and in play. The cause is the starter's own letters: ActText of the kit, drawn at double size by game/hud.gd. The advice contradicts itself: one \"mixed\" fault recommends \"kit action, ActText\", the other says \"never enlarge a single letter\". The hand-over tells of the old ugly starter, but not that the starter shipped today fails. The proposed AGENTS.md line (\"after every change: look judge\") would lead every user into this.",
+   "proof": "The new game \"Fen Lantern\", `look judge scene=game/main.tscn hero=Hero`, five runs from step 3 to step 701: each time \"FAULT Pixels of two sizes: dots of 2 px, but 14 to 22 % has dots of 4 px\", exit 1. The box lies on PRESS JUMP, ARROWS, Z JUMP. hud.gd writes with _big(..., 2.0, ...)."
+  },
+  {
+   "severity": "should",
+   "where": "tools/godot/lib/judge.mjs letters()",
+   "problem": "Two texts written over each other are not found, although in a scene the judge has the box of every word and would only have to compare them. It is one of the first ugly things in a beginner's game, and it is not in the list of what the judge misses.",
+   "proof": "\"SCORE 004210\" and \"LIVES 3 OF 5\" were set 14 x 12 px apart, so that neither can be read. The only fault was the false one about the grass. See /tmp/claude-0/s/718680101925/scratchpad/bp/doorsreview/lab1.png, top right."
+  }
+ ]
+}

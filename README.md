@@ -4,6 +4,8 @@
 
 A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost Code project, used for every game you make in Godot 4 (Steam, Android, iOS and Web, with controller support). Each game gets its own repo; the studio stays the same.
 
+**You go on with building the studio?** [HANDOFF.md](HANDOFF.md) first.
+
 **The plan and how far we are:** [PLAN.md](PLAN.md). **Remi Studio on the web:** [REMI-STUDIO.md](REMI-STUDIO.md).
 
 **Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 44, AGENTS.md and CONTENTS.md as project files.
