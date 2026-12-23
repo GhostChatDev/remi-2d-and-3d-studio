@@ -6,6 +6,7 @@ const REACH: float = 20.0              # px round a coin that count as touching
 
 var lie: Array[Vector2] = []           # the middles of those that nobody has yet
 var all: int = 0
+var endless: bool = false              # nobody knows how many there are: only his own are counted
 var _hero: ActBody
 var _clock: int = 0
 
@@ -19,6 +20,10 @@ func _init(places: Array, hero: ActBody) -> void:
 
 func has() -> int:
 	return all - lie.size()
+
+
+func tells() -> String:
+	return str(has()) if endless else "%d/%d" % [has(), all]
 
 
 func _physics_process(_delta: float) -> void:

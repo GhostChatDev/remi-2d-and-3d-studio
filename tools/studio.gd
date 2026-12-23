@@ -76,8 +76,8 @@ func _begin(words: Array) -> int:
 	var kits := Array("".join(more).trim_prefix("kits=").split(",", false)).map(func(kit: String) -> String: return kit.strip_edges())
 	if from.is_empty():
 		return _new(plain[1], _full(plain[2]), title, kits)
-	if plain[1] != "side-action" or not FileAccess.file_exists(home.path_join("tools/remi.gd")):
-		return _no("from= works for side-action, in the studio")
+	if not "side-action" in [plain[1], _json(home.path_join("starters").path_join(plain[1]).path_join("starter.json")).get("from")] or not FileAccess.file_exists(home.path_join("tools/remi.gd")):
+		return _no("from= works for side-action and what is made from it, in the studio")
 	var remi: RefCounted = load(home.path_join("tools/remi.gd")).new()
 	var choices: Dictionary = remi.read(home, _full((from[0] as String).trim_prefix("from=")))
 	if choices.is_empty():
@@ -104,11 +104,16 @@ func _new(kind: String, folder: String, title: String, wanted: Array = [], remi:
 	title = title.strip_edges().replace("\n", " ") if title.strip_edges() != "" else folder.get_file().capitalize()
 	var id := RegEx.create_from_string("[^a-z0-9]").sub(title.to_lower(), "", true)
 	var blanks := {"{{title}}": title, "{{name}}": title.c_escape(), "{{id}}": id if id != "" else "game", "{{studio}}": _way(folder, home)}
-	for file in _files(from):
+	var layers := {}                                             # file -> the starter it comes from: what a kind has itself wins over what it is made from
+	for root: String in [starter.get("from", ""), kind]:
+		for file in _files(home.path_join("starters").path_join(root)) if root != "" else []:
+			if root == kind or not starter.get("without", []).any(func(w: String) -> bool: return file.begins_with(w)):
+				layers[file] = home.path_join("starters").path_join(root)
+	for file: String in layers:
 		if file == ".gitignore" and FileAccess.file_exists(folder.path_join(file)):
-			_join(folder.path_join(file), from.path_join(file))
+			_join(folder.path_join(file), layers[file].path_join(file))
 		elif file != "starter.json" and not (file in OWN and FileAccess.file_exists(folder.path_join(file))):
-			_copy(from.path_join(file), folder.path_join(file), blanks)
+			_copy(layers[file].path_join(file), folder.path_join(file), blanks)
 	_copy(home.path_join("tools/studio.gd"), folder.path_join("tools/studio.gd"))
 	for tool: String in ["tools/godot", "tools/pictures"]:      # the Godot tools for any AI app and those that make a hero of a drawing; their own tests stay here
 		for file in _files(home.path_join(tool)):

@@ -10,6 +10,13 @@ const WISHES: Dictionary = {
 		["game/data.gd", '"size": Vector2i(34, 62), "hp": 18', '"size": Vector2i(44, 74), "hp": 44'],
 		["game/data.gd", 'PICTURE: Vector2i = Vector2i(480, 270)', 'PICTURE: Vector2i = Vector2i(640, 360)'],
 	],
+	"endless-run": [
+		["game/data.gd", '"chain": ["cut_1", "cut_2", "cut_3"]', '"chain": ["cut_1", "cut_3"]'],
+		["game/data.gd", '"jump_height": 138.0', '"jump_height": 160.0'],
+		["game/data.gd", '"run_speed": 5.75', '"run_speed": 6.5'],
+		["game/road.gd", '"foes": 1.0, "boxes": 1.0', '"foes": 2.0, "boxes": 0.0'],
+		["game/data.gd", 'PICTURE: Vector2i = Vector2i(640, 360)', 'PICTURE: Vector2i = Vector2i(720, 405)'],
+	],
 }
 
 
@@ -135,4 +142,4 @@ func _wishes(kind: String, game: String) -> void:
 	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", game, "-s", "tools/studio.gd", "--", "check", "test_rules", "test_play"], out, true)
 	if code != 0:
 		print(out[0])
-	check(code == 0 and "CHECK: PASS" in out[0], "%s: still green with a chain of four, a higher jump, a bigger foe and a larger picture" % kind)
+	check(code == 0 and "CHECK: PASS" in out[0], "%s: still green with other blows, a higher jump, other foes and a larger picture" % kind)

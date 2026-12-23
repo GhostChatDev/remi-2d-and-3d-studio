@@ -19,7 +19,7 @@ func _draw() -> void:
 			ActText.write(self, Vector2(middle.x, 108), GameData.WORDS.keys, col.soft, true)
 			return
 		GameMain.Mode.WON: _words(GameData.WORDS.won, "%d.%d S    %s" % [game.clock / 60, game.clock % 60 / 6, GameData.WORDS.again], col.goal)
-		GameMain.Mode.LOST: _words(GameData.WORDS.lost, GameData.WORDS.again, col.health)
+		GameMain.Mode.LOST: _words(GameData.WORDS.lost, (game.room.tells() + "    " + GameData.WORDS.again).strip_edges(), col.health)
 		GameMain.Mode.PAUSE:
 			draw_rect(menu_box(), Color(col.line, 0.92))
 			for i in game.menu.size():
@@ -29,6 +29,11 @@ func _draw() -> void:
 	for i in ceili(hero.feel.max_hp / 2.0):              # one pip is two points
 		draw_rect(Rect2(10 + i * 14, 10, 12, 9), col.line)
 		draw_rect(Rect2(11 + i * 14, 11, 5 * clampi(hero.hp - i * 2, 0, 2), 7), col.health if hero.hp > 3 or game.clock / 8 % 2 == 0 else Color.WHITE)
+	_big(Vector2(middle.x, 10), game.room.tells(), 2.0, col.ink)
+	if game.room.coins.all > 0:
+		GameCoins.coin(self, Vector2(picture.x - 18, 16), 6.0)
+		var many := game.room.coins.tells()
+		_big(Vector2(picture.x - 32 - ActText.width(many), 11), many, 2.0, col.ink)
 	if game.combo_left > 0 and game.combo > 1:
 		_big(Vector2(picture.x - 44, 44), str(game.combo), 5.0 if game.combo_left > 54 else 4.0, col.goal)
 		_big(Vector2(picture.x - 44, 78), "HITS", 2.0, col.goal)

@@ -8,6 +8,7 @@ var map: ActMap
 var hero: GameHero
 var camera: ActCamera
 var foes: Array[GameFoe] = []
+var coins: GameCoins
 var goal: Vector2
 var front := Node2D.new()              # before the walls
 var clock: int = 0
@@ -21,7 +22,7 @@ func _init() -> void:
 	map.colours.merge({"wood": place.colour(8), "spike": place.colour(7)}, true)
 	map.painter = _tile
 	goal = map.spawn("G")
-	hero = GameHero.new()
+	hero = _who()
 	camera = ActCamera.new()
 	front.draw.connect(_draw_front.bind(front))
 	add_child(place)
@@ -29,6 +30,8 @@ func _init() -> void:
 	add_child(front)
 	for at: Vector2 in map.spawns.get("f", []):
 		foes.append(GameFoe.make_at(at))
+	coins = GameCoins.new(map.spawns.get("o", []), hero)
+	add_child(coins)
 	var juice := ActJuice.new()
 	juice.numbers = false              # the counter in the corner says enough
 	for n: Node in foes + [hero, ActShots.new(), juice, camera]:
@@ -47,9 +50,19 @@ func _ready() -> void:
 	hero.moved.connect(_felt)
 
 
+## Another kind of game may bring a hero with rules of his own.
+func _who() -> GameHero:
+	return GameHero.new()
+
+
 ## Whoever touches the flame is there, also in the middle of a jump.
 func reached() -> bool:
 	return hero.st != "dead" and Rect2i(hero.box()).intersects(Rect2i(Vector2i(goal) - Vector2i(14, 52), Vector2i(28, 52)))
+
+
+## What a kind of game counts beside coins and foes, for the corner of the picture and for the end. "" for nothing.
+func tells() -> String:
+	return ""
 
 
 func foes_left() -> int:

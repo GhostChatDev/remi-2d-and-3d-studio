@@ -53,6 +53,7 @@ var choices: Dictionary
 var notes: Array[String] = []
 var _studio: String
 var _folder: String
+var _draws: bool = true                # this kind of game has one room that somebody drew
 var _all: RefCounted
 
 
@@ -76,10 +77,11 @@ func as_tested() -> bool:
 
 func dress(folder: String) -> void:
 	_folder = folder
+	_draws = "const ROOM: Array[String] = [" in _text("game/data.gd")
 	_data()
 	_hero()
 	_place()
-	_coins()
+	_juice()
 	_noises()
 	_edit("game/main.gd", [['{"SOUND": 8, "MUSIC": 6,', '{"SOUND": %d, "MUSIC": %d,' % [choices.sound.loud, choices.sound.music]]])
 	if choices.sound.tune not in ["run", "none"]:
@@ -117,15 +119,15 @@ func _data() -> void:
 			+ "\t\ta.freeze = maxi(roundi((a.freeze if a.freeze >= 0 else ActWeight.freeze(a.felt())) * BLOW), 2)\n\t\ta.knock *= sqrt(BLOW)\n\treturn f")],
 		["const PRESET: String", "## How many times the tested weight of a blow and the tested shake of the picture. 1.0 is as tested.\n"
 			+ "const BLOW: float = %s\nconst SHAKE: float = %s\nconst PRESET: String" % [n.BLOW, n.SHAKE]],
-		[_part(text, "const FEEL: Dictionary = {\n\t", "\"signature\""), "const FEEL: Dictionary = {\n\t\"blade\": %s, \"ghost\": %s, " % [_list(hero.blade), _list(hero.ghost)]],
-		[_part(text, "const ROOM: Array[String] = [\n", "]\n"), "const ROOM: Array[String] = [\n" + "".join(_room().map(func(l: String) -> String: return "\t\"%s\",\n" % l))],
-		["## 1 2 3 ...:", "## o coin (game/coins.gd). 1 2 3 ...:"]]
-	if not as_tested():
+		[_part(text, "const FEEL: Dictionary = {\n\t", "\"signature\""), "const FEEL: Dictionary = {\n\t\"blade\": %s, \"ghost\": %s, " % [_list(hero.blade), _list(hero.ghost)]]]
+	if _draws:
+		changes.append([_part(text, "const ROOM: Array[String] = [\n", "]\n"), "const ROOM: Array[String] = [\n" + "".join(_room().map(func(l: String) -> String: return "\t\"%s\",\n" % l))])
+	if _draws and not as_tested():
 		changes.append(['const WAY_NEEDS: Array[String] = ["dash", "wall", "attack"]', 'const WAY_NEEDS: Array[String] = %s' % _list(_needs())])
 	if choices.sound.tune == "none":
 		changes.append(['const MUSIC: String = "res://game/tune.res"', 'const MUSIC: String = ""'])
 	_edit("game/data.gd", changes)
-	if not as_tested():                    # the rules are tested in a room that is made for it, so this one may be changed
+	if _draws and not as_tested():         # the rules are tested in a room that is made for it, so this one may be changed
 		_edit("game/data.gd", [["const ROOM: Array[String]", "static var ROOM: Array[String]"]])
 		_lost_hints()
 
@@ -217,16 +219,9 @@ func _place() -> void:
 	_edit("game/place.gd", changes)
 
 
-func _coins() -> void:
-	_copy("coins.gd", "game/coins.gd")
+func _juice() -> void:
 	_copy("juice.gd", "game/juice.gd")
-	_edit("game/room.gd", [
-		["var foes: Array[GameFoe] = []\n", "var foes: Array[GameFoe] = []\nvar coins: GameCoins\n"],
-		["\tvar juice := ActJuice.new()\n", "\tcoins = GameCoins.new(map.spawns.get(\"o\", []), hero)\n\tadd_child(coins)\n\tvar juice := GameJuice.new()\n"]])
-	_edit("game/hud.gd", [["\tif game.combo_left > 0 and game.combo > 1:\n",
-		"\tif game.room.coins.all > 0:\n\t\tGameCoins.coin(self, Vector2(picture.x - 18, 16), 6.0)\n"
-		+ "\t\tvar many := \"%d/%d\" % [game.room.coins.has(), game.room.coins.all]\n\t\t_big(Vector2(picture.x - 32 - ActText.width(many), 11), many, 2.0, col.ink)\n"
-		+ "\tif game.combo_left > 0 and game.combo > 1:\n"]])
+	_edit("game/room.gd", [["\tvar juice := ActJuice.new()\n", "\tvar juice := GameJuice.new()\n"]])
 
 
 ## Sounds made by hand, as numbers: game/sounds.gd works them out.
@@ -243,9 +238,9 @@ func _noises() -> void:
 
 func _tests() -> void:
 	if choices.sound.loud != 8:            # the test of the menu begins at the number it was written for
-		_edit("tests/test_rules.gd", [["func _pause() -> void:\n\tawait _again()\n", "func _pause() -> void:\n\tawait _again()\n\tgame.settings.SOUND = 8\n\tgame._apply()\n"]])
-	_edit("tests/test_rules.gd", [["check(ActJuice.current.trauma > 0.0 and", "check((ActJuice.current.trauma > 0.0 or ActWeight.SHAKE[1] * GameData.SHAKE <= ActJuice.FADE) and"]])      # who chose no shake gets none, and a very small one is over in the same step
-	if as_tested():
+		_edit("tests/test_base.gd", [["func _pause() -> void:\n\tawait _again()\n", "func _pause() -> void:\n\tawait _again()\n\tgame.settings.SOUND = 8\n\tgame._apply()\n"]])
+	_edit("tests/test_base.gd", [["check(ActJuice.current.trauma > 0.0 and", "check((ActJuice.current.trauma > 0.0 or ActWeight.SHAKE[1] * GameData.SHAKE <= ActJuice.FADE) and"]])      # who chose no shake gets none, and a very small one is over in the same step
+	if not _draws or as_tested():
 		return
 	if choices.way.is_empty():
 		notes.append("nobody has found a way through this room yet, so its test is red: open it in Remi Studio, or make the way easier")
@@ -253,11 +248,10 @@ func _tests() -> void:
 	_copy("drawn/test_play.gd", "tests/test_play.gd")
 	_write("tests/way.json", JSON.stringify(choices.way) + "\n")
 	var before := FileAccess.get_file_as_string(_studio.path_join("starters/side-action/game/data.gd"))
-	_edit("tests/test_rules.gd", [
-		["var held: int = 0\n", "var held: int = 0\n## The rules are tested in the room of the starter: flat, with a foe and a wall. The room of the game is played in test_play.gd.\n"
-			+ "const PRACTICE: Array[String] = [\n%s]\nvar own: Array[String] = GameData.ROOM.duplicate()\n" % _part(before, "const ROOM: Array[String] = [\n", "]\n").trim_prefix("const ROOM: Array[String] = [\n")],
-		["\tawait _legs()\n", "\tGameData.ROOM = PRACTICE\n\tawait _again()\n\tawait _legs()\n"],
-		["\t_place()\n\tawait _answers()\n", "\tGameData.ROOM = own\n\tawait _again()\n\t_place()\n\tGameData.ROOM = PRACTICE\n\tawait _again()\n\tawait _answers()\n"],
+	var practice := ["var held: int = 0\n", "var held: int = 0\n## The rules are tested in the room of the starter: flat, with a foe and a wall. The room of the game is played in test_play.gd.\n"
+		+ "const PRACTICE: Array[String] = [\n%s]\n" % _part(before, "const ROOM: Array[String] = [\n", "]\n").trim_prefix("const ROOM: Array[String] = [\n")]
+	_edit("tests/test_base.gd", [practice, ["\t_place()\n", "\t_place()\n\tGameData.ROOM = PRACTICE\n\tawait _again()\n"]])
+	_edit("tests/test_rules.gd", [practice, ["\tawait _legs()\n", "\tGameData.ROOM = PRACTICE\n\tawait _again()\n\tawait _legs()\n"],
 		["check(map.spawns.has(\"G\") and map.spawns.has(\"f\") and map.spawns.has(\"1\"), \"the room has a goal G, a foe f and marks for the bot\")",
 			"check(map.spawns.has(\"G\") and map.spawns.has(\"P\"), \"the room has a start P and a goal G\")"],
 		["\tcheck(seen.grow(-8.0).has_point(room.goal), \"the goal is on the first picture\")\n", "\tcheck(Rect2(room.map.area()).has_point(room.goal), \"the goal is in the room\")\n"]])

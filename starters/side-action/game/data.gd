@@ -43,7 +43,7 @@ const FOE: Dictionary = {
 }
 
 ## One sign is one tile. # wall, - platform to jump through, ^ spikes, P hero, f foe, G goal, a..e, h places of HINTS, l lamp, w cloth, hanging from the wall above,
-## 1 2 3 ...: the way the test bot walks (two tiles away from an edge it falls over). More signs: kit/action/act_map.gd.
+## o coin (game/coins.gd). 1 2 3 ...: the way the test bot walks (two tiles away from an edge it falls over). More signs: kit/action/act_map.gd.
 const TILE: int = 24
 const ROOM: Array[String] = [
 	"############################################################",
@@ -87,6 +87,10 @@ const WORDS: Dictionary = {
 }
 
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none
+
+
+static func room() -> GameRoom:
+	return GameRoom.new()
 
 
 static func feel() -> ActFeel:
