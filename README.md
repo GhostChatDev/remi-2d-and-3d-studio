@@ -20,6 +20,8 @@ About 15 seconds later `../my-game` holds a small whole game: a gray room, a her
 
 **How to get it whole.** "Download ZIP" on GitHub, and an AI app that opens this repository that way, get about 23 MB: all chapters, code, kits and starts, without the example pictures of `design/` and the pictures and sounds of the example games. `git clone` gets everything, and only there the example games run.
 
+**In a browser: Remi Studio** ([web/remi](web/remi)). Remi the frog, a game that runs at once, and seven tools that change it while one plays. What was chosen there comes here as one small file: `new side-action ../my-game "My Game" from=remi.json` makes the whole Godot project of it.
+
 **For an AI (Ghost Code, Claude Code, Codex, Cursor and others):** start at [AGENTS.md](AGENTS.md). It names the few sections to read for each kind of game and each job; [CONTENTS.md](CONTENTS.md) gives the lines and size of every section. Never read everything.
 
 ## The arcade

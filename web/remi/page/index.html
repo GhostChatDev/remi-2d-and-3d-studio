@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remi Studio</title>
+<meta name="claude:search" content="Remi Studio: make a small game of your own in the browser with Remi the frog. Pick a hero, colours and a time of day, draw the room, turn the feel from floaty to snappy, play at once, and take the game with you as a page or as a whole Godot project.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff6e4">
+<link rel="icon" href="icon_32.png" type="image/png">
+<link rel="apple-touch-icon" href="icon_192.png">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body class="loading">
+<a class="skip" href="#wish">To the box where you tell Remi what to change</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Remi Studio">
+    <div class="brandRow"><span class="brand"><img src="icon_small.svg" alt="" width="30" height="30">Remi Studio</span></div>
+    <button class="primary newGame" id="new" type="button"><svg data-icon="plus"></svg>New game</button>
+    <nav class="nav" id="nav" role="tablist" aria-label="What to change" aria-orientation="vertical"></nav>
+    <p class="sectionLabel" id="gamesLabel">Your games</p>
+    <div class="games" id="games"></div>
+    <div class="foot">
+      <button class="navItem" id="theme" type="button"><svg data-icon="moon"></svg><span>Dark</span></button>
+      <button class="navItem" id="bubbles" type="button" aria-pressed="true"><svg data-icon="bubble"></svg><span>Remi talks</span></button>
+      <button class="navItem" id="calm" type="button" aria-pressed="false"><svg data-icon="leaf"></svg><span>Less motion</span></button>
+      <button class="navItem" id="credits" type="button"><svg data-icon="heart"></svg><span>Credits</span></button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="pageHeader">
+      <button class="icon menuBtn" id="menu" type="button" aria-label="Menu"><svg data-icon="menu"></svg></button>
+      <h1 class="gameName" id="gameName">Little Lantern</h1>
+      <button class="icon" id="undo" type="button" aria-label="Undo" title="Undo (Ctrl Z)" disabled><svg data-icon="undo"></svg></button>
+      <button class="icon" id="redo" type="button" aria-label="Redo" title="Redo (Ctrl Y)" disabled><svg data-icon="redo"></svg></button>
+      <button class="primary play" id="play" type="button"><svg data-icon="play"></svg>Play</button>
+    </header>
+
+    <section class="stage" id="stage" aria-label="The game">
+      <div class="host" id="host">
+        <div class="mascot" id="mascot"><!--remi--></div>
+        <div class="bubble" id="bubble" role="status" aria-live="polite"><span id="says">Hi, I'm Remi. What shall we make today?</span><span class="bubbleActs" id="bubbleActs"></span></div>
+      </div>
+      <div class="frame" id="frame">
+        <canvas id="canvas" tabindex="0" aria-label="Your game. Arrows walk, Z or space jumps, X hits, C dashes." width="960" height="540"></canvas>
+        <canvas id="grid" tabindex="-1" aria-label="Drawing paper. Arrows move the marker, space draws." hidden></canvas>
+        <button class="tap" id="tap" type="button"><svg data-icon="play"></svg>Tap to play</button>
+        <button class="leave" id="leave" type="button" aria-label="Back to the studio"><svg data-icon="close"></svg></button>
+        <div class="load" id="load"><div class="bar" id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><p id="loadSays">Remi is unpacking his workshop</p><button class="primary" id="again" type="button" hidden>Try again</button></div>
+      </div>
+      <div class="pad" id="pad" aria-label="Buttons for your thumbs"></div>
+    </section>
+
+    <section class="panel" id="panel" role="tabpanel" tabindex="-1" aria-labelledby="panelTitle"></section>
+
+    <footer class="composerWrap">
+      <div class="ideas" id="ideas" aria-label="Things you could say"></div>
+      <form class="composer" id="composer">
+        <label class="sr" for="wish">Tell Remi what to change</label>
+        <input id="wish" type="text" autocomplete="off" enterkeyhint="send" placeholder="Tell Remi what to change" maxlength="300">
+        <button class="send" id="send" type="submit" aria-label="Tell Remi" disabled><svg data-icon="up"></svg></button>
+      </form>
+    </footer>
+  </main>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<noscript><p class="noscript">Remi needs JavaScript to open his workshop.</p></noscript>
+<script src="choices.data.js"></script>
+<script src="game/sizes.js"></script>
+<script src="game/faces.js"></script>
+<script src="choices.js"></script>
+<script src="way.js"></script>
+<script src="room.js"></script>
+<script src="wish.js"></script>
+<script src="zip.js"></script>
+<script src="icons.js"></script>
+<script src="remi.js"></script>
+<script src="loader.js"></script>
+<script src="paper.js"></script>
+<script src="share.js"></script>
+<script src="tools.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

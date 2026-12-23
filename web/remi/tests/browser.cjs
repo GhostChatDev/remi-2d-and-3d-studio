@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+/* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone]        needs playwright with chromium */
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
+const [PAGE, SHOTS, ONLY] = process.argv.slice(2).map((a, i) => (i < 2 ? path.resolve(a) : a));
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', bin: 'application/octet-stream', txt: 'text/plain' };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let red = 0; const check = (ok, what) => { console.log((ok ? 'PASS: ' : 'FAIL: ') + what); if (!ok) red++; };
+let broken = false;
+const server = http.createServer((q, a) => {
+  const f = path.join(PAGE, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  if (!f.startsWith(PAGE) || !fs.existsSync(f) || (broken && f.endsWith('game.bin'))) { a.writeHead(404); a.end(); return; }
+  a.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(a);
+});
+
+async function open(browser, how, errors, url, before) {
+  const context = await browser.newContext({ acceptDownloads: true, ...how }); if (before) await context.addInitScript(before);
+  const page = await context.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(url); return page;
+}
+const ready = (page) => page.waitForFunction(() => Remi.app && Remi.game.running() && !document.body.classList.contains('loading'), null, { timeout: 120000 });
+/** The middle of the picture as numbers, small: enough to say whether it changed. */
+const look = async (page) => { const png = await page.locator('#frame').screenshot(); return page.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = 48; c.height = 27; const g = c.getContext('2d'); g.drawImage(i, 0, 0, 48, 27); return Array.from(g.getImageData(0, 0, 48, 27).data); }, png.toString('base64')); };
+const apart = (a, b) => a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
+const now = (page) => page.evaluate(() => Remi.app.now());
+
+async function person(browser, name, how, url) {
+  console.log('\n--- ' + name); const errors = [], page = await open(browser, how, errors, url), phone = name === 'phone', from = Date.now();
+  const tool = async (id) => { await page.locator((phone ? '.tabs ' : '#nav ') + `[data-tool=${id}]`).click(); await wait(250); };
+  const shot = (what) => page.screenshot({ path: path.join(SHOTS, `${name}-${what}.png`) });
+  await wait(250); await shot('0-load'); await ready(page); check(Date.now() - from < 60000, `the game runs after ${((Date.now() - from) / 1000).toFixed(1)} s`);
+  await wait(1200); await shot('1-start');
+  const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.documentElement.scrollHeight, innerHeight]); check(wide[0] <= wide[1] && wide[2] <= wide[3], 'nothing hangs over the edge ' + wide);
+  const small = await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && r.height && (r.width < 36 || r.height < 36); }).map((b) => b.id || b.textContent.trim())); check(!small.length, 'every button is big enough for a finger ' + small);
+
+  await tool('name'); await page.locator('#nameField').fill('Moss Bell'); await wait(400); check((await now(page)).name === 'Moss Bell' && await page.locator('#gameName').textContent() === 'Moss Bell', 'NAME'); await wait(500); await shot('2-name');
+  await tool('hero'); await wait(500); let a = await look(page); await page.getByRole('radio', { name: 'Tin' }).click(); await wait(700); let b = await look(page); check((await now(page)).hero.look === 'tin' && apart(a, b) > 0.05, 'HERO changes the running game ' + apart(a, b).toFixed(2));
+  await page.locator('.swatches').first().getByRole('radio', { name: 'Rose' }).click(); await wait(300); check((await now(page)).hero.main === 'rose', 'his colour by a tap'); await shot('3-hero');
+  await tool('world'); a = await look(page); await page.getByRole('radio', { name: 'Night' }).click(); await wait(500); b = await look(page); check(apart(a, b) > 3, 'WORLD changes the running game ' + apart(a, b).toFixed(1)); await page.getByRole('radio', { name: /Ember/ }).click(); await wait(500); check(apart(b, await look(page)) > 1, 'its mood too'); await shot('4-world');
+
+  await tool('room'); await wait(500); check(await page.evaluate(() => Remi.app.game().mode) === 'draw', 'ROOM: the world stands still for drawing');
+  await page.locator('#grid').scrollIntoViewIfNeeded(); await wait(200); const grid = await page.locator('#grid').boundingBox(), one = grid.width / 20, before = await now(page), at = await page.evaluate(() => [Remi.app.game().cx, Remi.app.game().cy]);
+  const cell = (cx, cy) => [grid.x + ((cx + 0.5) * 24 - at[0]) * grid.width / 480, grid.y + ((cy + 0.5) * 24 - at[1]) * grid.width / 480], cx = Math.ceil(at[0] / 24) + 9, cy = Math.ceil(at[1] / 24) + 2;
+  a = await look(page);
+  if (phone) await page.touchscreen.tap(...cell(cx, cy)); else { await page.mouse.move(...cell(cx, cy)); await page.mouse.down(); await page.mouse.move(...cell(cx + 4, cy), { steps: 2 }); await page.mouse.up(); }
+  await wait(600); let r = (await now(page)).room; check(r[cy][cx] === '#' && (phone || r[cy].slice(cx, cx + 5) === '#####'), 'blocks stand where one drew, without holes'); check(apart(a, await look(page)) > 0.2, 'and stand in the running game'); await shot('5-room');
+  await page.locator('#undo').click(); await wait(300); check(JSON.stringify((await now(page)).room) === JSON.stringify(before.room), 'undo takes the whole stroke back'); await page.locator('#redo').click(); await wait(200);
+  await page.waitForFunction(() => Remi.app.way().done, null, { timeout: 60000 }); check(await page.evaluate(() => !!Remi.app.way().way), 'he found the way to the light');
+  await page.evaluate(() => { let r = Remi.app.now().room; const g = r.map((l) => l.indexOf('G')).find((x) => x > 0), p = r.map((l) => l.indexOf('P')).find((x) => x > 0), m = Math.round((g + p) / 2); for (let y = 1; y < 23; y++) r = Remi.room.put(r, m, y, '#').room; Remi.app.set({ room: r }); });
+  await page.waitForFunction(() => Remi.app.way().done, null, { timeout: 60000 }); check(/nobody can reach the light|light/.test(await page.locator('#says').textContent()) && await page.evaluate(() => !Remi.app.way().way), 'a wall in the way: Remi says so: ' + await page.locator('#says').textContent()); await wait(200); await shot('6-wall');
+  await page.locator('#bubbleActs button').first().click(); await page.waitForFunction(() => Remi.app.way().done && Remi.app.way().way, null, { timeout: 60000 });
+  await page.getByRole('button', { name: 'Show me' }).click(); await wait(400); check(await page.evaluate(() => Remi.app.game().mode) === 'play', 'Show me the way begins');
+  await page.waitForFunction(() => Remi.app.game().mode === 'won', null, { timeout: 90000 }).then(() => check(true, 'and reaches the light in the real game'), () => check(false, 'and reaches the light')); await wait(400); await shot('7-won');
+
+  await tool('feel'); await page.locator('#s-jump').fill('90'); await page.locator('#s-air').fill('10'); await wait(300); check((await now(page)).feel.jump === 90, 'FEEL'); await shot('8-feel'); await page.getByRole('button', { name: 'The feel of the great ones' }).click(); await wait(200); check(Object.values((await now(page)).feel).every((v) => v === 50), 'the feel of the great ones');
+  await tool('sound'); await page.getByRole('radio', { name: /pond/i }).click(); await page.locator('#s-music').fill('3'); await wait(200); const s = (await now(page)).sound; check(s.tune === 'pond' && s.music === 3, 'SOUND'); await shot('9-sound');
+  const say = async (t) => { await page.locator('#wish').fill(t); await page.locator('#wish').press('Enter'); await wait(350); return page.locator('#says').textContent(); };
+  await say('make it evening and jump higher'); let n = await now(page); check(n.world.time === 'evening' && n.feel.jump > 50, 'words change the game'); await say('play as Remi'); check((await now(page)).hero.look === 'remi', 'play as Remi');
+  check(/Ghost Code/.test(await say('give him a dragon to ride')), 'what he cannot do he says'); await shot('a-words');
+
+  await tool('keep'); await shot('b-keep'); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save the file' }).click()]), saved = path.join(SHOTS, name + '.remi.json'); await file.saveAs(saved);
+  n = await now(page); check(JSON.stringify(JSON.parse(fs.readFileSync(saved))) === JSON.stringify(n) && n.way.length > 0, 'KEEP: the file holds everything, with the way');
+  await page.locator('.box').fill('{"hello": 1}'); await page.getByRole('button', { name: 'Open the text' }).click(); check(/none of my games/.test(await page.locator('#says').textContent()), 'a wrong text is refused in plain words');
+  await page.evaluate(() => Remi.app.wish('new game')); await wait(500); check((await now(page)).name !== n.name || (await now(page)).hero.look === 'remi', 'a new game'); await tool('keep');
+  await page.locator('input[type=file]').setInputFiles(saved); await wait(600); check(JSON.stringify(await now(page)) === JSON.stringify(n), 'the file opened again is the same game');
+  const [zip] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), page.getByRole('button', { name: 'My game as a page' }).click()]); const zipFile = path.join(SHOTS, name + '.zip'); await zip.saveAs(zipFile);
+  await wait(800); await page.reload(); await ready(page); check((await now(page)).name === n.name, 'after a reload the game is still there'); await wait(600);
+
+  if (phone) await page.touchscreen.tap(...Object.values(await page.locator('#play').boundingBox().then((q) => ({ x: q.x + q.width / 2, y: q.y + q.height / 2 })))); else await page.locator('#play').click();
+  await wait(900); await shot('c-play'); const x = await page.evaluate(() => Remi.app.game().x);
+  if (phone) { const t = await page.locator('.thumb[aria-label=Right]').boundingBox(), cdp = await page.context().newCDPSession(page), p = [{ x: t.x + 20, y: t.y + 20 }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: p }); await wait(700); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+  else { await page.keyboard.down('ArrowRight'); await wait(700); await page.keyboard.up('ArrowRight'); }
+  await wait(200); check(await page.evaluate(() => Remi.app.game().x) > x + 20, 'PLAY: he walks'); await page.locator('#leave').click(); await wait(500); check(!await page.evaluate(() => document.body.classList.contains('playing')), 'and back to the studio');
+  if (!phone) { await page.locator('#theme').click(); await wait(500); await shot('d-dark'); await page.locator('#theme').click(); }
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+  return { zipFile, n };
+}
+
+async function outOfTheZip(browser, zipFile, n) {
+  console.log('\n--- the zip'); const dir = path.join(SHOTS, 'zip'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
+  check(spawnSync('python3', ['-I', '-m', 'zipfile', '-e', zipFile, dir]).status === 0, `another program opens it, ${(fs.statSync(zipFile).size / 1e6).toFixed(1)} MB`);
+  const top = path.join(dir, fs.readdirSync(dir)[0]), errors = [], page = await open(browser, { viewport: { width: 1280, height: 720 } }, errors, 'file://' + encodeURI(path.join(top, 'index.html')));
+  await page.evaluate(() => { const t = setInterval(() => { if (window.RemiPage) { clearInterval(t); const h = RemiPage.heard; window.said = []; RemiPage.heard = (l) => { said.push(JSON.parse(l)); h(l); }; } }, 5); });
+  await page.waitForFunction(() => document.getElementById('wait').hidden, null, { timeout: 120000 }); await wait(1500); await page.screenshot({ path: path.join(SHOTS, 'zip-title.png') });
+  await page.keyboard.press('KeyZ', { delay: 90 }); await wait(900); await page.keyboard.down('ArrowRight'); await wait(800); await page.keyboard.up('ArrowRight'); await page.keyboard.press('KeyX'); await wait(150); await page.screenshot({ path: path.join(SHOTS, 'zip-play.png') });
+  const said = await page.evaluate(() => window.said), mine = JSON.parse(fs.readFileSync(path.join(top, 'remi.json')));
+  check(said.some((w) => w.mode === 'play') && said.filter((w) => w.x).length > 3, 'the game out of the zip is played, straight from the disk'); check(mine.name === n.name && await page.title() === n.name, 'with the name it was given');
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
+async function badDay(browser, url) {
+  console.log('\n--- a bad day'); let errors = [], page; broken = true;
+  page = await open(browser, { viewport: { width: 1280, height: 800 } }, errors, url); await page.locator('#again').waitFor({ timeout: 60000 }); await wait(400); await page.screenshot({ path: path.join(SHOTS, 'bad.png') }); check(/Oops/.test(await page.locator('#says').textContent()), 'a part is missing: ' + await page.locator('#says').textContent());
+  broken = false; await page.locator('#again').click(); await ready(page); check(true, 'Try again brings it to life'); await page.context().close();
+  errors = []; page = await open(browser, { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }, errors, url, () => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('forbidden'); } }); });
+  await ready(page); await page.evaluate(() => Remi.app.wish('make it night')); await wait(600); check((await now(page)).world.time === 'night' && /may not keep/.test(await page.locator('#games').textContent()) && !errors.length, 'a host that forbids storage: it works, and says so ' + errors); await page.context().close();
+}
+
+(async () => {
+  fs.mkdirSync(SHOTS, { recursive: true }); await new Promise((r) => server.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${server.address().port}/`;
+  const browser = await chromium.launch({ channel: process.env.CHROME ? undefined : 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }).catch(() => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }));
+  try {
+    let made = null;
+    if (ONLY !== 'phone') made = await person(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
+    if (ONLY !== 'desk') await person(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (made) { await outOfTheZip(browser, made.zipFile, made.n); await badDay(browser, url); }
+  } catch (e) { check(false, String(e.stack || e).slice(0, 900)); }
+  await browser.close(); server.close(); console.log(red ? `RED: ${red}` : 'GREEN'); process.exit(red ? 1 : 0);
+})();

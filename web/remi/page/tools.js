@@ -1,0 +1,184 @@
+/* The seven tools beside the game. Each draws its panel once and is told of every change: Remi.tools.open('hero'), Remi.tools.update().
+   A tool changes nothing by itself: it calls o.set({part of remi.json}), and o does the checking, the undo and the game. */
+(function (root) {
+  'use strict';
+  var Remi = root.Remi = root.Remi || {}, all = Remi.all, o = null, panel, open = null, fresh = [], cells = {}, clock = 0;
+  var LIST = [['name', 'Name', 'What is your game called?'], ['hero', 'Hero', 'Who do you play?'], ['world', 'World', 'Where does it happen, and when?'], ['room', 'Room', 'Draw the way to the light.'], ['feel', 'Feel', 'How does it feel in the hands?'], ['sound', 'Sound', 'What does one hear?'], ['keep', 'Keep', 'Save it, share it, take it with you.']];
+  var NAMES = ['Moss Bell', 'Night Frog', 'The Last Lamp', 'Pencil Quest', 'Red Lantern', 'Pond of Stars', 'Quick Tin', 'Under the Arches', 'Ember Steps', 'Leaf and Blade', 'The Long Jump Home', 'Silver Reeds'];
+  var PLACE = ['jump', 'air', 'speed', 'blow', 'shake'];
+
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'html') e.innerHTML = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] !== null) e.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  var button = function (cls, icon, text, fn) { return el('button', { type: 'button', class: cls, html: icon ? Remi.icon(icon) : '', onclick: fn }, [el('span', { text: text })]); };
+
+  /** One of several, with arrows as in a list of radio buttons. */
+  function group(label, cls, items, chosen, pick) {
+    var box = el('div', { role: 'radiogroup', 'aria-label': label, class: cls }), show = function () { var now = chosen(); items.forEach(function (it) { var on = it.id === now; it.node.setAttribute('aria-checked', on); it.node.tabIndex = on ? 0 : -1; }); if (!items.some(function (i) { return i.id === now; })) items[0].node.tabIndex = 0; };
+    items.forEach(function (it, i) {
+      it.node.setAttribute('role', 'radio'); it.node.type = 'button';
+      it.node.addEventListener('click', function () { pick(it.id); });
+      it.node.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); var n = items[(i + d + items.length) % items.length]; n.node.focus(); pick(n.id); } });
+      box.appendChild(it.node);
+    });
+    fresh.push(show); show();
+    return box;
+  }
+
+  function slider(id, name, low, high, max, get, set, words) {
+    var input = el('input', { type: 'range', class: 'range', id: 's-' + id, min: 0, max: max, step: 1 }), out = el('output', { for: 's-' + id }), show = function () { var v = get(); if (+input.value !== v || !input.style.getPropertyValue('--at')) input.value = v; input.style.setProperty('--at', v / max * 100 + '%'); out.textContent = words(v); input.setAttribute('aria-valuetext', words(v)); };
+    input.addEventListener('input', function () { set(+input.value); });
+    fresh.push(show); show();
+    return el('div', { class: 'slide' }, [el('label', { for: 's-' + id }, [el('span', { text: name }), out]), input, low ? el('div', { class: 'ends', 'aria-hidden': 'true' }, [el('span', { text: low }), el('span', { text: high })]) : null]);
+  }
+
+  // --- the heroes as small pictures, painted here from numbers of tones -------------------------------------------------------------------
+  function faces() {
+    return Promise.all(Object.keys(Remi.faces).map(function (look) {
+      var t = atob(Remi.faces[look].cells), b = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
+      return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function (a) { cells[look] = new Uint8Array(a); });
+    }));
+  }
+  function face(canvas, hero, step) {
+    var f = Remi.faces[hero.look], data = cells[hero.look], g = canvas.getContext('2d'), tones = [], zones = all.heroes[hero.look].zones, clip = canvas.matches('.pick:hover canvas') ? f.clips.run : f.clips.idle;
+    if (!data) return;
+    Object.keys(f.own).forEach(function (n) { var ramp = f.own[n]; zones.forEach(function (z, i) { var c = i ? hero.second : hero.main; if (z[1].indexOf(n) >= 0 && c !== 'own') ramp = all.colours[c].ramp; }); tones = tones.concat(ramp); });
+    var map = tones.concat(new Array(40 - tones.length).fill('#000000'), f.fixed).map(function (c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; });
+    canvas.width = f.w; canvas.height = f.h;
+    var im = g.createImageData(f.w, f.h), from = (clip[0] + step % clip[1]) * f.w * f.h;
+    for (var i = 0; i < f.w * f.h; i++) { var v = data[from + i]; if (v) { var c = map[v - 1]; im.data[i * 4] = c[0]; im.data[i * 4 + 1] = c[1]; im.data[i * 4 + 2] = c[2]; im.data[i * 4 + 3] = 255; } }
+    g.putImageData(im, 0, 0);
+  }
+
+  var sky = function (mood, time) {
+    var a = all.worlds[mood][time].air, s = all.times[time].sun, y = { morning: 34, noon: 16, evening: 42, night: 20 }[time];
+    return '<svg class="sky" viewBox="0 0 150 62" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="' + a[4] + '" d="M0 0h150v62H0z"/><path fill="' + a[5] + '" d="M0 18h150v44H0z"/><path fill="' + a[6] + '" d="M0 34h150v28H0z"/><circle cx="104" cy="' + y + '" r="10" fill="' + s[3] + '"/><circle cx="104" cy="' + y + '" r="7.5" fill="' + s[5] + '"/><path fill="' + a[4] + '" d="M0 48l30-10 34 8 40-9 46 8v17H0z"/><path fill="' + a[2] + '" d="M0 62V22h12v14q8-10 16 0v18h8V36q8-10 16 0v18h6v8zM118 62V30h32v32z"/><path fill="' + a[1] + '" d="M0 55h150v7H0z"/><path fill="' + a[7] + '" d="M0 54.5h150v1.2H0z"/></svg>';
+  };
+
+  // --- the seven panels --------------------------------------------------------------------------------------------------------------------
+  var draw = {
+    name: function (into) {
+      var input = el('input', { class: 'field', id: 'nameField', maxlength: all.name.most, autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Name of the game', value: o.now().name });
+      input.addEventListener('input', function () {
+        var plain = Remi.choices.plain(input.value).trim(); if (!plain) return;
+        var w = Remi.choices.word(plain);
+        if (w === all.name.first && plain !== w) return o.say('My game letters are A to Z and numbers.', { pose: 'think' });
+        o.set({ name: w }, 'name');
+      });
+      input.addEventListener('blur', function () { input.value = o.now().name; });
+      fresh.push(function () { if (document.activeElement !== input) input.value = o.now().name; });
+      into.append(input, el('p', { class: 'hint', text: 'It stands on the title of your game. Up to ' + all.name.most + ' letters.' }), el('h3', { text: 'Or take one of mine' }),
+        el('div', { class: 'chips' }, NAMES.slice(0, 8).map(function (n) { return el('button', { type: 'button', class: 'chip', text: n, onclick: function () { o.set({ name: n }); } }); })));
+    },
+    hero: function (into) {
+      var pics = [];
+      into.append(group('Hero', 'cards', Object.keys(all.heroes).map(function (id) {
+        var c = el('canvas', { 'aria-hidden': 'true' }); pics.push([id, c]);
+        return { id: id, node: el('button', { class: 'pick' }, [c, el('b', { text: all.heroes[id].name }), el('small', { text: all.heroes[id].says })]) };
+      }), function () { return o.now().hero.look; }, function (id) { o.set({ hero: { look: id, main: 'own', second: 'own' } }); }));
+      var zones = el('div'); into.append(zones);
+      var was = '', show = function () {
+        var h = o.now().hero;
+        pics.forEach(function (p) { face(p[1], { look: p[0], main: p[0] === h.look ? h.main : 'own', second: p[0] === h.look ? h.second : 'own' }, clock); });
+        if (was === h.look) return;
+        was = h.look; zones.textContent = '';
+        ['main', 'second'].forEach(function (key, i) {
+          var hero = all.heroes[h.look], items = ['own'].concat(Object.keys(all.colours)).map(function (id) {
+            var a = id === 'own' ? Remi.faces[h.look].own[hero.zones[i][1][0]] : all.colours[id].ramp, name = id === 'own' ? 'As he is' : all.colours[id].name;
+            return { id: id, node: el('button', { class: 'swatch', 'aria-label': name, title: name, style: '--c1:' + a[2] + ';--c2:' + a[3], html: '<i></i>' }) };
+          });
+          zones.append(el('h3', { text: hero.zones[i][0] }), group(hero.zones[i][0], 'swatches', items, function () { return o.now().hero[key]; }, function (id) { var c = {}; c[key] = id; o.set({ hero: c }); }));
+        });
+      };
+      fresh.push(show); draw.tick = show; show();
+    },
+    world: function (into) {
+      var cards = function (label, of, key, svg) {
+        var items = Object.keys(of).map(function (id) { return { id: id, node: el('button', { class: 'pick', html: '<span></span>' }, [el('b', { text: of[id].name })]) }; });
+        var g = group(label, 'cards', items, function () { return o.now().world[key]; }, function (id) { var w = {}; w[key] = id; o.set({ world: w }); });
+        var paint = function () { items.forEach(function (it) { it.node.firstChild.innerHTML = svg(it.id); }); }; fresh.push(paint); paint();
+        return g;
+      };
+      into.append(el('h3', { text: 'Time of day', style: 'margin-top:0' }), cards('Time of day', all.times, 'time', function (id) { return sky(o.now().world.mood, id); }),
+        el('h3', { text: 'Mood' }), cards('Mood', all.moods, 'mood', function (id) { return sky(id, o.now().world.time); }));
+    },
+    room: function (into) {
+      var tile = function (id) {
+        var c = el('canvas', { width: 16, height: 16, 'aria-hidden': 'true' }), g = c.getContext('2d'), r = function (f, x, y, w, h) { g.fillStyle = f; g.fillRect(x, y, w, h); }, a = all.worlds.mist.morning.air;
+        if (id === '#') { r(a[1], 0, 0, 16, 16); r(a[2], 0, 0, 16, 6); r(a[5], 0, 0, 16, 2); r(a[7], 0, 0, 16, 1); }
+        if (id === '-') { r('#7a4a2a', 0, 5, 16, 5); r('#d4ae84', 0, 5, 16, 2); }
+        if (id === '^') for (var i = 0; i < 3; i++) for (var y = 0; y < 9; y++) r('#8c9cbc', 1 + i * 5 + Math.floor((8 - y) / 4), 6 + y, 1 + Math.floor(y / 2.2), 1);
+        if (id === 'o') { r('#5a3414', 4, 2, 8, 12); r('#ffd15c', 5, 3, 6, 10); r('#f2a53c', 7, 5, 2, 6); }
+        if (id === 'f') { r('#43365a', 4, 3, 8, 12); r('#786a86', 4, 3, 8, 3); r('#ff6a4d', 5, 7, 2, 2); r('#ff6a4d', 9, 7, 2, 2); r('#1d1330', 6, 11, 4, 1); }
+        if (id === 'P') { r('#2f9168', 4, 5, 9, 9); r('#4db87a', 4, 5, 9, 5); r('#ffc24b', 4, 2, 4, 4); r('#ffc24b', 9, 2, 4, 4); r('#17352f', 6, 3, 2, 2); r('#17352f', 11, 3, 2, 2); r('#e8f5bc', 5, 11, 7, 2); }
+        if (id === 'G') { r('#ffc24b', 5, 3, 6, 9); r('#ffe28a', 6, 5, 4, 6); r('#ffffff', 7, 7, 2, 3); r(a[2], 3, 13, 10, 2); }
+        return c;
+      };
+      var mode = group('Draw or try', 'seg', [{ id: true, node: el('button', { text: 'Draw' }) }, { id: false, node: el('button', { text: 'Try it' }) }], function () { return o.drawing(); }, function (on) { o.draw(on); });
+      var signs = group('What to draw', 'signs', Object.keys(all.signs).concat('hand').map(function (id) {
+        var s = id === 'hand' ? ['hand', 'Look around', 'move the picture'] : all.signs[id];
+        return { id: id, node: el('button', { class: 'sign', title: s[1] + ': ' + s[2], 'data-sign': s[0], html: id === 'hand' ? Remi.icon('hand') : id === '.' ? Remi.icon('broom') : '' }, [id === 'hand' || id === '.' ? null : tile(id), el('span', { text: s[1] })]) };
+      }), function () { return o.sign(); }, function (id) { o.sign(id); });
+      var map = el('canvas', { class: 'map', 'aria-label': 'The whole room, small. The frame shows what the picture shows.', role: 'img' }), state = el('div', { class: 'wayState', role: 'status' });
+      var go = function (e) { if (e.type === 'pointermove' && !e.buttons) return; var r = map.getBoundingClientRect(); o.goTo((e.clientX - r.left) / r.width * 1440 - 240, (e.clientY - r.top) / r.height * 576 - 135); };
+      map.addEventListener('pointerdown', go); map.addEventListener('pointermove', go);
+      var show = function () {
+        var w = o.way(); Remi.paper.map(map, o.now().room, all.worlds[o.now().world.mood][o.now().world.time].air, o.drawing() ? o.corner() : null, w.done && !w.way ? w.seen : null);
+        state.className = 'wayState' + (w.done && !w.way ? ' no' : ''); state.textContent = '';
+        state.insertAdjacentHTML('beforeend', Remi.icon(w.done && !w.way ? 'hand' : 'way'));
+        state.append(el('span', { text: !w.done ? 'I look for a way to the light.' : w.way ? 'The light can be reached.' : w.start ? "I can't find a way to the light. The green lines show how far I come." : 'There is no ground under the start.' }));
+        if (w.done && w.way) state.append(button('quiet', '', 'Show me', o.showWay));
+      };
+      fresh.push(show); draw.map = show; show();
+      into.append(mode, signs, map, state, el('div', { class: 'rowBtns' }, [button('quiet', 'broom', 'Empty room', function () { o.set({ room: Remi.room.empty() }); o.say('A clean room. Draw your first block.'); }), button('quiet', 'star', 'My first room', function () { o.set({ room: all.room.first }); })]));
+    },
+    feel: function (into) {
+      var stack = el('div', { class: 'stack' }, [button('primary wide', 'star', 'The feel of the great ones', function () { o.great(); })]);
+      PLACE.forEach(function (id) {
+        var f = all.feel[id];
+        stack.append(slider(id, f.name, f.low, f.high, 100, function () { return o.now().feel[id]; }, function (v) { var c = {}; c[id] = v; o.set({ feel: c }, 'feel.' + id); }, function (v) { return v === 50 ? 'as tested' : v < 20 ? f.low : v > 80 ? f.high : 'towards ' + (v < 50 ? f.low : f.high); }));
+      });
+      into.append(stack, el('p', { class: 'hint', text: 'Change something, then jump in the game. In the middle stand the numbers we tested.' }));
+    },
+    sound: function (into) {
+      into.append(group('Tune', 'stack', Object.keys(all.tunes).map(function (id) { return { id: id, node: el('button', { class: 'pick row', html: Remi.icon(id === 'none' ? 'close' : 'sound') }, [el('span', {}, [el('b', { text: all.tunes[id].name }), el('small', { text: all.tunes[id].says })])]) }; }), function () { return o.now().sound.tune; }, function (id) { o.set({ sound: { tune: id } }); }));
+      var loud = function (v) { return v === 0 ? 'off' : String(v); };
+      into.append(el('h3', { text: 'How loud' }), el('div', { class: 'stack' }, [slider('music', 'Music', '', '', 10, function () { return o.now().sound.music; }, function (v) { o.set({ sound: { music: v } }, 'music'); }, loud), slider('loud', 'Steps and blows', '', '', 10, function () { return o.now().sound.loud; }, function (v) { o.set({ sound: { loud: v } }, 'loud'); }, loud)]));
+    },
+    keep: function (into) { o.keep(into, el, button); }
+  };
+
+  function show(id) {
+    open = id; fresh = []; draw.tick = null; draw.map = null;
+    var it = LIST.filter(function (l) { return l[0] === id; })[0], body = el('div', { class: 'tool', id: 'tool-' + id });
+    panel.textContent = '';
+    panel.append(el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'What to change' }, LIST.map(function (l) { return el('button', { type: 'button', role: 'tab', 'data-tool': l[0], 'aria-selected': l[0] === id, html: Remi.icon(l[0]) + '<span>' + l[1] + '</span>', onclick: function () { o.open(l[0]); } }); })),
+      el('h2', { id: 'panelTitle', text: it[1] }), el('p', { class: 'lead', text: it[2] }), body);
+    panel.scrollTop = 0;
+    draw[id](body);
+    document.querySelectorAll('#nav [role=tab]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tool === id); b.tabIndex = b.dataset.tool === id ? 0 : -1; });
+  }
+
+  Remi.tools = {
+    LIST: LIST, NAMES: NAMES, el: el, faces: faces,
+    begin: function (host) {
+      o = host; panel = document.getElementById('panel');
+      var nav = document.getElementById('nav');
+      LIST.forEach(function (l, i) {
+        nav.append(el('button', { type: 'button', role: 'tab', class: 'navItem', 'data-tool': l[0], html: Remi.icon(l[0]) + '<span>' + l[1] + '</span><span class="state"></span>', onclick: function () { o.open(l[0]); },
+          onkeydown: function (e) { var d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); var n = nav.children[(i + d + LIST.length) % LIST.length]; n.focus(); o.open(n.dataset.tool); } } }));
+      });
+      setInterval(function () { if (draw.tick && !document.hidden && !o.calm()) { clock++; draw.tick(); } }, 130);
+    },
+    open: show, which: function () { return open; },
+    map: function () { if (draw.map) draw.map(); },
+    update: function () {
+      fresh.forEach(function (f) { f(); });
+      var n = o.now(), s = { name: '', hero: all.heroes[n.hero.look].name, world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) ? 'as tested' : 'yours', sound: n.sound.tune === 'none' ? 'no tune' : '', keep: '' };
+      document.querySelectorAll('#nav .navItem').forEach(function (b) { b.querySelector('.state').textContent = s[b.dataset.tool]; });
+    }
+  };
+})(globalThis);

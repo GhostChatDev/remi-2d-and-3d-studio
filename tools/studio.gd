@@ -4,6 +4,8 @@ extends SceneTree
 ##   godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"    makes a small whole game, ready to be played.
 ##                                                                                  The folder is new, or a repository with only README, licence and .gitignore
 ##   godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game" kits=pic,rig      the same with more kits
+##   ... new side-action ../my-game "My Game" from=remi.json                        the same with all that was chosen in Remi Studio (web/remi): hero,
+##                                                                                  colours, room, feel and sound, painted anew: about a minute
 ##   godot --headless -s tools/studio.gd -- check [folder] [words]                  imports, reads all code, runs all tests, compares the kits.
 ##                                                                                  About a minute, on a busy machine more than two
 ##   godot --headless -s tools/studio.gd -- shelf [words]                           free models, moves, shaders, pictures and add-ons; add <item> [folder] puts one into a game
@@ -33,12 +35,12 @@ func _initialize() -> void:
 	var code := 2
 	match words[0] if not words.is_empty() else "":
 		"list" when words.size() == 1: code = _list()
-		"new" when words.size() in [3, 4, 5]: code = _new(words)
+		"new" when words.size() in [3, 4, 5, 6]: code = _begin(Array(words))
 		"check": code = _check(words.slice(1))
 		"shelf", "add": code = _shelf(words)
 		"read": code = _read()
 	if code == 2:
-		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] | check [folder] [words] | shelf [words] | add <item> [folder]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
+		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] [from=remi.json] | check [folder] [words] | shelf [words] | add <item> [folder]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
 	quit(code)
 
 
@@ -52,15 +54,28 @@ func _kinds() -> Array:
 	return Array(DirAccess.get_directories_at(home.path_join("starters"))) if DirAccess.dir_exists_absolute(home.path_join("starters")) else []
 
 
-func _new(words: Array) -> int:
-	var began := Time.get_ticks_msec()
+## new <kind> <folder> ["name"] [kits=a,b] [from=remi.json]
+func _begin(words: Array) -> int:
+	var from := words.filter(func(w: String) -> bool: return w.begins_with("from="))
 	var more := words.filter(func(w: String) -> bool: return w.begins_with("kits="))
-	words = words.filter(func(w: String) -> bool: return not w in more)
-	if more.size() > 1 or words.size() not in [3, 4]:
+	var plain := words.filter(func(w: String) -> bool: return not w in from and not w in more)
+	if from.size() > 1 or more.size() > 1 or not plain.size() in [3, 4]:
 		return 2
-	var kind: String = words[1]
-	var folder := _full(words[2])
-	var title: String = words[3] if words.size() == 4 else ""
+	var title: String = plain[3] if plain.size() == 4 else ""
+	var kits := Array("".join(more).trim_prefix("kits=").split(",", false)).map(func(kit: String) -> String: return kit.strip_edges())
+	if from.is_empty():
+		return _new(plain[1], _full(plain[2]), title, kits)
+	if plain[1] != "side-action" or not FileAccess.file_exists(home.path_join("tools/remi.gd")):
+		return _no("from= works for side-action, in the studio")
+	var remi: RefCounted = load(home.path_join("tools/remi.gd")).new()
+	var choices: Dictionary = remi.read(home, _full((from[0] as String).trim_prefix("from=")))
+	if choices.is_empty():
+		return _no("%s is no text of Remi Studio. There, `Keep` saves one" % from[0])
+	return _new(plain[1], _full(plain[2]), title if title.strip_edges() != "" else choices.name, kits, remi)
+
+
+func _new(kind: String, folder: String, title: String, wanted: Array = [], remi: RefCounted = null) -> int:
+	var began := Time.get_ticks_msec()
 	if not kind in _kinds():
 		return _no("there is no kind '%s'. There is: %s" % [kind, ", ".join(_kinds())] if not _kinds().is_empty() else "`new` works only in the studio, not in a game")
 	var there := DirAccess.open(folder)
@@ -71,7 +86,6 @@ func _new(words: Array) -> int:
 			return _no("%s is not empty, it has %s. Name a new folder" % [folder, ", ".join(full.slice(0, 3))])
 	var from := home.path_join("starters").path_join(kind)
 	var starter := _json(from.path_join("starter.json"))
-	var wanted: Array = Array("".join(more).trim_prefix("kits=").split(",", false)).map(func(kit: String) -> String: return kit.strip_edges())
 	var kits := _with_needs(starter.get("kits", []) + wanted)
 	for kit in kits:
 		if not DirAccess.dir_exists_absolute(home.path_join(KITS).path_join(kit)):
@@ -102,11 +116,27 @@ func _new(words: Array) -> int:
 		facts.long += about.get("long", [])
 	_store(folder.path_join("studio.json"), JSON.stringify(facts, "\t") + "\n")
 	print("made  %s: %s with the kits %s" % [folder, kind, ", ".join(kits)])
-	if not _readable(folder):
+	if remi != null:
+		remi.dress(folder)
+		for problem: String in remi.problems:
+			_say(false, problem)
+	if red > 0 or not _readable(folder) or (remi != null and not _baked(folder, remi)):
 		print("NEW: FAIL. The game is made, but it can not be read")
 		return 1
 	print("\nNEW: \"%s\" can be played, after %.0f s. Next:\n  cd \"%s\"\n  godot                                              plays it\n  godot --headless -s tools/studio.gd -- check       all its tests, %s\n  read AGENTS.md there: it says what to change where" % [title, (Time.get_ticks_msec() - began) / 1000.0, folder, LONG])
 	return 0
+
+
+## Paints what Remi Studio changed, and takes the new pictures in.
+func _baked(folder: String, remi: RefCounted) -> bool:
+	var before := red
+	var jobs: Array[Dictionary] = []
+	for bake: Dictionary in remi.bakes():
+		jobs.append(_job(folder, bake.name, bake.args).merged({"tool": true}))
+	_run(jobs)
+	for note: String in remi.notes:
+		print("NOTE  " + note)
+	return red == before and _readable(folder)
 
 
 ## The kits asked for and all that they need themselves (kit.json, "needs").
@@ -252,7 +282,7 @@ func _judge(job: Dictionary) -> void:
 		bad.append("       stopped after %d s" % (LIMIT / 1000))
 	elif OS.get_process_exit_code(job.pid) != 0 and bad.is_empty():
 		bad.append("       ended with exit code %d" % OS.get_process_exit_code(job.pid))
-	if "-s" in job.args and not "\nRESULT: PASS" in log and bad.is_empty():
+	if "-s" in job.args and not job.has("tool") and not "\nRESULT: PASS" in log and bad.is_empty():
 		bad.append("       never said RESULT: PASS")
 	var checks := RegEx.create_from_string("(?m)^PASS:").search_all(log).size()
 	_say(bad.is_empty(), job.name + (" (%d checks)" % checks if checks > 0 else ""))
