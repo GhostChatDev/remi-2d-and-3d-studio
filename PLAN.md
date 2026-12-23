@@ -51,7 +51,7 @@ A page where anybody makes a game: Remi the workshop frog greets, a real game ru
 - **First version:** one kind of game, 2D action. State: in work.
 - **Second version (next):** Remi with AI, inside Ghost Chat.
 - **All stages, prices and rules:** [REMI-STUDIO.md](REMI-STUDIO.md).
-- **Later:** more kinds of games as their start games are ready.
+- **Later:** more kinds of games as their start games are ready; then our own Godot studio for 2D and 3D in the browser ([REMI-STUDIO-GODOT.md](REMI-STUDIO-GODOT.md)).
 
 ## 5. With Ghost Code, Chat and Media
 Aim: say an idea or give a picture in Ghost Chat, get a game to play by a link. Agents are looking for each place where that breaks today; then come small changes on both sides, at most 400 lines each, money changes alone. State: studied and planned ([REMI-STUDIO-STAGE-2.md](REMI-STUDIO-STAGE-2.md)), no change made yet.
