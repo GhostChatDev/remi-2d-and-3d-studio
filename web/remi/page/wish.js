@@ -9,7 +9,8 @@
   var choices = node ? require('./choices.js') : Remi.choices, rooms = node ? require('./room.js') : Remi.room, all = choices.all;
   var pick = function (text, of) { for (var i = 0; i < of.length; i++) if (of[i][0].test(text)) return of[i][1]; return null; };
 
-  var TIMES = [[/\b(night|midnight|dark(er)?|moon(light|lit)?|stars?)\b/, 'night'], [/\b(evening|sunset|dusk|sundown)\b/, 'evening'], [/\b(noon|midday|daytime|day|bright(er)?|sunny|daylight)\b/, 'noon'], [/\b(morning|dawn|sunrise|early)\b/, 'morning']];
+  var TIMES = [[/\b(too|less|(not|n't) (so|that|as|too)) (dark(er)?|gloomy)\b/, 'noon'], [/\b(too|less|(not|n't) (so|that|as|too)) (bright(er)?|sunny|light)\b/, 'evening'],
+    [/\b(night|midnight|dark(er)?|moon(light|lit)?|stars?)\b/, 'night'], [/\b(evening|sunset|dusk|sundown)\b/, 'evening'], [/\b(noon|midday|daytime|day|bright(er)?|sunny|daylight)\b/, 'noon'], [/\b(morning|dawn|sunrise|early)\b/, 'morning']];
   var MOODS = [[/\b(mist(y)?|fog(gy)?|harbou?r|teal|rain(y)?)\b/, 'mist'], [/\b(meadow|forest|grass(y)?|spring|jungle|wood(s)?|swamp)\b/, 'meadow'], [/\b(ember|lava|fire|fiery|autumn|desert|volcano|warm(er)?|hot)\b/, 'ember'], [/\b(lilac|dream(y)?|magic(al)?|fairy|candy)\b/, 'lilac']];
   var WORLDCOLOURS = [[/\b(teal|blue|cold)\b/, 'mist'], [/\bgreen\b/, 'meadow'], [/\b(red|orange|brown|rust)\b/, 'ember'], [/\b(purple|violet|pink|lilac)\b/, 'lilac']];
   var COLOURS = [[/\b(night|dark|navy) blue\b/, 'night'], [/\b(turquoise|teal|aqua|cyan|sea)\b/, 'sea'], [/\bblue\b/, 'sky'], [/\bgreen\b/, 'leaf'], [/\b(purple|violet|lilac|lavender)\b/, 'lilac'], [/\b(pink|rose|magenta)\b/, 'rose'],
@@ -19,14 +20,21 @@
   var HERO = /\b(hero|him|he|his|her|she|character|player|skin|coat|jacket|armou?r|hood|cape|knight|frog|remi|tin|nettle|wanderer|suit|clothes)\b/;
   var TUNES = [[/\b(pond|moonlit|slow(er)?|calm(er)?|gentle(r)?|sad(der)?)\b/, 'pond'], [/\b(clock(work)?|tick(ing)?|hurr(y|ies)|tense|scary)\b/, 'clock'], [/\b(run|harp|quick(er)?|fast(er)?|first|happ(y|ier))\b/, 'run']];
   var LESS = /\b(less|fewer|lower|smaller|slower|softer|weaker|lighter|quieter|down|reduce|not so|too (much|many|high|fast|loud|hard|strong))\b/, NONE = /\b(no|none|without|remove|delete|off|stop|kill all)\b/, MUCH = /\b(much|way|a lot|far|very|really|lots)\b/, BIT = /\b(bit|little|slightly|touch)\b/;
-  var ALL_ON = /\b(all|every|max(imum)?)\b/;
+  /** "Do not ...": then nothing is done. "Not enough" and "not so dark" are wishes like any other. */
+  var NOT = /\b(do not|don'?t|never|not(?! (so|as|that|too|enough)\b))\b/, ENOUGH = /\benough\b/, WANTS = /\b(want|need|any|shake|shaking)\b/;
+  var TINTS = /\b((dark|light|bright|pale|deep|night|navy) )?(turquoise|teal|aqua|cyan|blue|green|purple|violet|lilac|lavender|pink|rose|magenta|red|crimson|scarlet|orange|gold(en)?|yellow|sand|beige|brown|tan|cream|white|snow|silver|gr[ae]y|black|coal)\b/g;
 
+  /** "Too slow" asks for the opposite of slow. */
+  var TOO = [[/\btoo (slow|sluggish)\b/, 'faster'], [/\btoo fast\b/, 'slower'], [/\btoo (quiet|silent)\b/, 'louder'], [/\btoo (weak|soft)\b/, 'harder'], [/\btoo (floaty|snappy)\b/, 'less $1'], [/\btoo low\b/, 'higher'],
+    [/\btoo (sad|calm|gentle)\b/, 'happier'], [/\btoo (tense|scary)\b/, 'calmer'], [/\btoo (easy|simple)\b/, 'harder'], [/^(it|this|that|the game|the room)?( is|'s)? ?too (hard|difficult)$/, 'easier']];
+  var LEAVE = { says: 'Then I leave that as it is. What would you like instead?', pose: 'think' };
   var step = function (t) { return MUCH.test(t) ? 35 : BIT.test(t) ? 10 : 20; };
   var says = { morning: 'Good morning! First light over the yard.', noon: 'High noon it is.', evening: 'The sun goes down. Nice and warm.', night: 'Night it is. I lit the moon.' };
 
   function name(t, raw) {
-    var m = /\b(?:call|name)\s+(?:it|this|that|my game|the game|the title)\s+(.+)$/i.exec(raw) || /\b(?:title|name)\s+(?:is|to|should be|:)\s*(.+)$/i.exec(raw) || /\bcalled\s+(.+)$/i.exec(raw) || /\brename\s+(?:it|this|my game|the game)?\s*(?:to\s+)?(.+)$/i.exec(raw);
+    var m = /\b(?:call|name)\s+(?:it|this|that|my game|the game|the title)\s+(.+)$/i.exec(raw) || /\b(?:title|name)(?:\s*:|\s+(?:is|to|should be)\s)\s*(?!(?:too|not|so|very)\b)(.+)$/i.exec(raw) || /\bcalled\s+(.+)$/i.exec(raw) || /\brename\s+(?:it|this|my game|the game)?\s*(?:to\s+)?(.+)$/i.exec(raw);
     if (!m) return null;
+    if (/^(can|could|would|will)\b/i.test(t)) m[1] = m[1].replace(/\?+\s*$/, '');
     var wanted = choices.plain(m[1]).replace(/^["'\u201c]+|["'\u201d.!]+$/g, '').trim(), got = choices.word(wanted);
     if (!wanted) return null;
     if (got === all.name.first && wanted.toLowerCase() !== got.toLowerCase()) return { says: 'My game letters are A to Z and numbers. Can you write that name with them?', pose: 'think' };
@@ -38,9 +46,10 @@
       var to = Math.min(Math.max(now.feel[key] + by, 0), 100), f = {}; f[key] = to;
       out = { changes: { feel: f }, says: to === now.feel[key] ? 'That is as far as it goes.' : words };
     };
-    var less = LESS.test(t), n = step(t);
+    var less = LESS.test(t) || NONE.test(t), n = step(t);
     if (/\b(great ones|tested|reset (the )?feel|normal feel|default feel)\b/.test(t)) return { act: 'great', says: 'The feel of the great ones. Those are the numbers we tested.' };
     if (/\b(shak(e|es|ing|y)|earthquake|trembl\w*)\b/.test(t)) { if (NONE.test(t)) move('shake', -100, 'Not a tremble left.'); else move('shake', less ? -n : n, less ? 'Calmer now.' : 'Hold on tight!'); }
+    else if (/\b(double|triple|second|wall|air) (jump|hop)/.test(t)) return null;
     else if (/\b(jump(s|ing)?|hop(s)?|leap(s)?)\b/.test(t) && !/\b(float|snap)/.test(t)) move('jump', less ? -n : n, less ? 'Lower jumps now. Try one.' : 'He jumps higher now. Try it!');
     else if (/\b(float(y|ier)?|moon jump|feather|glide)\b/.test(t)) move('air', less ? n : -n, less ? 'Less floating.' : 'Floaty, like a leaf.');
     else if (/\b(snap(py|pier)|crisp(er)?|heavy jump|falls? faster)\b/.test(t)) move('air', less ? -n : n, less ? 'Softer in the air.' : 'Snappy! Up and down like a spring.');
@@ -81,8 +90,10 @@
   }
 
   function one(raw, now) {
-    var t = choices.plain(raw).toLowerCase().trim(), found, look, colour, mood, time;
+    var t = choices.plain(raw).toLowerCase().replace(/\bwhy not\b/, '').replace(/\b(?:do not|don'?t|not) ((?:\w+ ){1,2})so\b/, '$1not so').replace(/[.!?\s]+$/, '').trim(), found, look, colour, mood, time;
     if (!t) return null;
+    TOO.forEach(function (w) { t = t.replace(w[0], w[1]); });
+    if (/\b(who|what) are you\b|\byour name\b/.test(t)) return { says: "I'm Remi. This is my workshop, and I change your game when you tell me.", pose: 'wave' };
     if ((found = name(t, raw))) return found;
     if (/^(undo|go back|take (that|it) back|back)\b/.test(t)) return { act: 'undo', says: 'Taken back.' };
     if (/^redo\b/.test(t)) return { act: 'redo', says: 'There it is again.' };
@@ -94,41 +105,63 @@
     if (/^(hi|hello|hey|good (morning|evening))( remi)?[!. ]*$/.test(t)) return { says: 'Hi! Tell me what to change, or tap something beside the game.', pose: 'wave' };
     if (/^(thanks?|thank you)\b/.test(t)) return { says: 'Any time.', pose: 'cheer' };
     if (/^(help|what can (you|i) (do|say))\b/.test(t)) return { says: 'Try: make it night. Jump higher. Call it Moss Bell. More foes. Play as Remi. Blue hero.' };
+    if (NOT.test(t) && !ENOUGH.test(t)) {
+      var no = /\b(foes?|enem(y|ies)|monsters?|coins?|spikes?|traps?|music|tune|sounds?|shak(e|ing))\b/.exec(t);
+      return no && WANTS.test(t) && !/\b(more|less|fewer|remove|delete|stop)\b/.test(t) ? one('no ' + no[0], now) : LEAVE;
+    }
     if ((found = sound(t, now))) return found;
     look = pick(t, LOOKS); colour = pick(t, COLOURS);
+    if ((look || (colour && HERO.test(t))) && NONE.test(t)) return LEAVE;
     if (/\b(play as|be|become|change to|switch to|as (a|the)|want (a|the))\b/.test(t) && look) { found = { changes: { hero: { look: look } }, says: look === 'remi' ? "That's me! I'll bring my pencil." : all.heroes[look].name + ', ' + all.heroes[look].says + '.' }; }
-    if (colour && (HERO.test(t) || SECOND.test(t))) {
-      var second = SECOND.test(t), hero = found ? found.changes.hero : {}, wears = all.heroes[look && found ? look : now.hero.look];
+    if (colour && (look || HERO.test(t) || SECOND.test(t))) {
+      var second = SECOND.test(t), other = look && look !== now.hero.look, wears = all.heroes[look || now.hero.look], hero = look ? { look: look } : {};
       hero[second ? 'second' : 'main'] = colour;
-      return { changes: { hero: hero }, says: wears.zones[second ? 1 : 0][0] + ' in ' + all.colours[colour].name.toLowerCase() + '. Looks good.' };
+      found = { changes: { hero: hero }, says: (other ? 'Here comes ' + wears.name + '. ' : '') + wears.zones[second ? 1 : 0][0] + ' in ' + all.colours[colour].name.toLowerCase() + '. Looks good.' };
+      t = t.replace(TINTS, ' ');                                       // a lilac hero makes no lilac world
     }
-    if (found) return found;
-    if (/\b(more|add|another|fewer|less|no|remove|without|some|lots|give me|\d+)\b/.test(t) && (found = things(t, now))) return found;
+    if (found) return world(t, found) || found;
+    if (/\b(more|add|another|fewer|less|no|remove|without|some|lots|give me|not enough|too few|\d+)\b/.test(t) && (found = things(t, now))) return found;
     if ((found = feel(t, now))) return found;
-    time = pick(t, TIMES); mood = pick(t, MOODS) || (/\b(world|place|sky|room|everything|background|mood|colou?rs?)\b/.test(t) ? pick(t, WORLDCOLOURS) : null);
-    if (time || mood) {
-      var w = {}; if (time) w.time = time; if (mood) w.mood = mood;
-      return { changes: { world: w }, says: time ? says[time] : all.moods[mood].name + '. A whole new air.' };
-    }
+    if ((found = world(t))) return found;
     if ((found = things(t, now)) && t.split(/\s+/).length < 4) return found;
     if (look && t.split(/\s+/).length < 4) return { changes: { hero: { look: look } }, says: all.heroes[look].name + ', ' + all.heroes[look].says + '.' };
     if (/\b(easier|easy|harder|difficult)\b/.test(t)) return things(/easi|easy/.test(t) ? 'fewer foes' : 'more foes', now);
     return null;
   }
 
+  /** Time of day and mood; `more`: what else the same words have already changed. */
+  function world(t, more) {
+    var time = pick(t, TIMES), mood = pick(t, MOODS) || (/\b(world|place|sky|room|everything|background|mood|colou?rs?)\b/.test(t) ? pick(t, WORLDCOLOURS) : null);
+    if (time || mood) {
+      if (NONE.test(t)) return more ? null : { says: 'What shall it be instead: ' + (time ? 'morning, noon, evening or night?' : 'mist, meadow, ember or lilac?'), pose: 'think' };
+      var w = {}; if (time) w.time = time; if (mood) w.mood = mood;
+      return { changes: Object.assign({ world: w }, more && more.changes), says: (time ? says[time] : all.moods[mood].name + '. A whole new air.') + (more ? ' ' + more.says : '') };
+    }
+    return null;
+  }
+
+  /** What may stand before a name without being a wish of its own: "please change the ... name to". */
+  var FILL = /(^|[\s,;])(please|can|could|would|will|you|let'?s|i|want|to|change|set|make|give|the|my|its|this|game('s)?|it|is|be|a|an|new)[\s,]*$/i;
   /** Several wishes in one line go one after the other: "make it night and jump higher". */
   function wish(text, now) {
     var raw = String(text || '').slice(0, 300).trim(), parts, done = [], changes = {}, state = now, act = null, pose = '';
     if (!raw) return { says: 'Tell me what to change.', changes: {} };
-    var naming = /\b(call|name|rename|called|title)\b/i.exec(raw);
+    raw = raw.replace(/^(?:(?:hey|hi|hello|ok|okay|dear) +)?remi *[,:!.] *(?=\S)/i, '').replace(/, *remi *[!.?]*$/i, '');        // he is spoken to, not asked for
+    var naming = /\byour name\b/i.test(raw) ? null : /\b(call|name|rename|called|title)\b/i.exec(raw);
     var head = naming ? raw.slice(0, naming.index) : raw;
+    while (naming && FILL.test(head)) head = head.replace(FILL, '');
     parts = head.split(/\s*(?:[,;]|\.\s|\band then\b|\bthen\b|\band\b|\balso\b|\bplus\b)\s*/i).filter(Boolean);
+    parts = [].concat.apply([], parts.map(function (p) {                    // "night with more foes" are two wishes, "a hero with a red scarf" is one
+      var two = p.split(/\s+with\s+/i);
+      return two.length === 2 && !sound(p.toLowerCase(), now) && one(two[0], now) ? two : [p];
+    }));
     if (naming) parts.push(raw.slice(naming.index));
     var whole = parts.length > 1 ? null : one(raw, now), results = whole ? [whole] : parts.map(function (p) {
       var r = one(p, state);
       if (r && r.changes) state = choices.change(state, r.changes);
       return r;
     }), missed = parts.filter(function (_, i) { return !results[i]; });
+    if (results.some(function (r) { return r && r !== LEAVE; })) results = results.filter(function (r) { return r !== LEAVE; }); else if (results.indexOf(LEAVE) >= 0) results = [LEAVE];
     results.forEach(function (r) {
       if (!r) return;
       done.push(r.says); act = r.act || act; pose = r.pose || pose;

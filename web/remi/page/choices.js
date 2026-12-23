@@ -11,8 +11,12 @@
   var one = function (v, of, otherwise) { return typeof v === 'string' && has(of, v) ? v : otherwise; };
   var whole = function (v, low, high, otherwise) { return typeof v === 'number' && isFinite(v) ? Math.min(Math.max(round(v), low), high) : otherwise; };
 
-  /** A name in the letters that the game can draw. Accents are taken off first, so that a "Café" stays a "Cafe". */
-  function plain(v) { return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/ß/g, 'ss'); }
+  /** A name in the letters that the game can draw. Accents are taken off first, so that a "Café" stays a "Cafe"; letters that are no accent have their own. */
+  var LETTERS = { '\u00df': 'ss', '\u00f8': 'o', '\u00d8': 'O', '\u00e6': 'ae', '\u00c6': 'AE', '\u0153': 'oe', '\u0152': 'OE', '\u0142': 'l', '\u0141': 'L', '\u0111': 'd', '\u0110': 'D', '\u00f0': 'd', '\u00d0': 'D', '\u00fe': 'th', '\u00de': 'Th', '\u0131': 'i' };
+  function plain(v) {
+    return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/\s*&\s*/g, ' and ')
+      .replace(/[^\x00-\x7f]/g, function (c) { return LETTERS[c] || c; });
+  }
   function word(v) {
     var out = '';
     Array.from(typeof v === 'string' ? v : '').forEach(function (c) {
