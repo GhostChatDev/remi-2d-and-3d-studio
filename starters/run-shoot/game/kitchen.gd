@@ -3,6 +3,10 @@ extends RefCounted
 ## What makes this game run and shoot: what a shot does to the one who fires it, how it sounds, who else boils, and the big one at the end. Rooms, the
 ## hero, his gun and the kettle stand in data.gd. Lengths in px of the picture, times in steps (60 a second), speeds in px a step.
 
+## Everything at once, as many times as below and in data.gd: power of his shots, rate: how fast they leave, kick: what a shot does to himself, sparks: how
+## fast what they spit flies, boss: the health of the big one.
+const TIMES: Dictionary = {"power": 1.0, "rate": 1.0, "kick": 1.0, "sparks": 1.0, "boss": 1.0}
+
 ## What a shot does to himself, px a step: kick pushes him back, big: the same for the big one, lift: so fast it throws him up when he shoots it down in the air.
 ## brake: a small one downwards only slows his fall to that. near: px before him in which the button is the blade.
 const GUN: Dictionary = {"kick": 3.0, "big": 7.0, "lift": 11.0, "brake": 1.5, "near": 22}
@@ -35,3 +39,25 @@ const BOSS: Dictionary = {
 	},
 	"phases": [{"from": 1.0, "order": ["breath", "stomp"], "rest": 46}, {"from": 0.68, "order": ["coals", "leap", "breath"], "rest": 38}, {"from": 0.34, "order": ["rage", "leap", "stomp", "coals"], "rest": 30, "speed": 1.5}],
 }
+
+
+## His gun with TIMES in it.
+static func gun(of: Dictionary) -> Dictionary:
+	var out := of.duplicate(true)
+	for shot: Dictionary in [out, out.get("charged", {})]:
+		if shot.has("damage"):
+			shot.damage = maxi(roundi(shot.damage * TIMES.power), 1)
+			shot.size = roundi(shot.size * sqrt(TIMES.power))
+			shot.knock = float(shot.knock) * sqrt(TIMES.power)
+	if out.has("every"):
+		out.every = maxi(roundi(out.every / float(TIMES.rate)), 2)
+		out.max = maxi(roundi(out.max * TIMES.rate), 1)
+	return out
+
+
+## What one of them does, its sparks as fast as TIMES says.
+static func pattern(of: Dictionary) -> Dictionary:
+	var out := of.duplicate(true)
+	if out.get("shot", {}).has("speed"):
+		out.shot.speed = float(out.shot.speed) * TIMES.sparks
+	return out

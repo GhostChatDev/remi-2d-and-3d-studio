@@ -8,6 +8,7 @@ static func make_sort(letter: String, place_: Vector2) -> GameKettle:
 	for part: String in ["hp", "damage"]:
 		if own.has(part):
 			data_[part] = maxi(roundi(own[part] * GameData.FOE[part]), 1)
+	data_.pattern = GameKitchen.pattern(data_.pattern)
 	var f := GameKettle.new()
 	f.setup(data_.kind, (KINDS[data_.kind] as Dictionary).duplicate(true))
 	f.scaled(GameData.feel().tall())                       # the kinds are written for small heroes: now for ours

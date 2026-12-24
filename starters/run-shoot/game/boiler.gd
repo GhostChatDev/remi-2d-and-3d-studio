@@ -8,7 +8,9 @@ var shown: float = 0.0                 # 0..1, the bar of its health comes in
 static func make_at(place_: Vector2) -> GameBoiler:
 	var b := GameBoiler.new()
 	var with: Dictionary = GameKitchen.BOSS.duplicate(true)
-	with.hp = maxi(roundi(with.hp * GameData.FOE.hp), 1)
+	with.hp = maxi(roundi(with.hp * GameData.FOE.hp * GameKitchen.TIMES.boss), 1)
+	for name_: String in with.patterns:
+		with.patterns[name_] = GameKitchen.pattern(with.patterns[name_])
 	b.setup("boss", REST_BOSS.merged(with, true))
 	b.tall = GameData.feel().tall()                         # its numbers are written for this picture; this is for the marks it draws
 	b.dice.seed = 1

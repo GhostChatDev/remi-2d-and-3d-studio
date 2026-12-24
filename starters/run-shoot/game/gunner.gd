@@ -15,6 +15,11 @@ func _init() -> void:
 	shot.connect(_kick)
 
 
+func set_feel(f: ActFeel) -> void:
+	f.gun = GameKitchen.gun(f.gun)
+	super(f)
+
+
 func _physics_process(delta: float) -> void:
 	if not shoots:
 		super(delta)
@@ -49,9 +54,9 @@ func _kick(charged: bool) -> void:
 	did["big" if charged else "shoot"] = did.get("big" if charged else "shoot", 0) + 1
 	if aim.y < -0.1:
 		did["shoot_up"] = did.get("shoot_up", 0) + 1
-	vel.x -= aim.x * float(gun.big if charged else gun.kick)
+	vel.x -= aim.x * float(gun.big if charged else gun.kick) * GameKitchen.TIMES.kick
 	if aim.y > 0.1 and not on_floor:
-		vel.y = minf(vel.y, -float(gun.lift) * aim.y if charged else float(gun.brake))
+		vel.y = minf(vel.y, -float(gun.lift) * aim.y * GameKitchen.TIMES.kick if charged else float(gun.brake))
 		_fresh = true
 		_cut = false
 

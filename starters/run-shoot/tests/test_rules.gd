@@ -122,7 +122,7 @@ func _shots() -> void:
 	var from: float = list[0].at.x if not list.is_empty() else 0.0
 	await frames(10)
 	near(ActShots.current.list[0].at.x - from if not ActShots.current.list.is_empty() else 0.0, float(gun.speed) * 10.0, 1.0, "it flies as fast as the number")
-	check(hero.position.x < x or gun.speed <= 0, "it pushes him back a little: %.1f px" % (x - hero.position.x))
+	_fair(hero.position.x < x, "it pushes him back a little: %.1f px" % (x - hero.position.x))
 	await _again()
 	hero.place(_flat())
 	var most := 0
@@ -177,14 +177,14 @@ func _big() -> void:
 	var list := ActShots.current.list
 	check(hero.did.get("big", 0) == 1 and not list.is_empty() and list[0].damage == int(gun.charged.damage) and list[0].pierce, "let go it leaves: heavier, and through whoever stands there")
 	await frames(20)
-	check(x - hero.position.x > 6.0, "it throws him back: %.0f px" % (x - hero.position.x))
+	_fair(x - hero.position.x > 6.0, "it throws him back: %.0f px" % (x - hero.position.x))
 	held = ActInput.ATTACK
 	await frames(int(gun.charge) + 6)
 	held = ActInput.ATTACK | ActInput.JUMP
 	await frames(int(hero.feel.rise_steps * 1.6))
 	held = ActInput.DOWN
 	await frames(2)
-	check(hero.vel.y < 0.0, "downwards in the air it lifts him: %.1f px a step" % hero.vel.y)
+	_fair(hero.vel.y < 0.0, "downwards in the air it lifts him: %.1f px a step" % hero.vel.y)
 	held = 0
 
 

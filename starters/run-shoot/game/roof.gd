@@ -9,6 +9,7 @@ var boss: GameBoiler
 var arena: Rect2i                      # while the big one is awake
 var steam: GameSteam
 var lit: int = 0                       # steps since the light burns
+var quiet: bool = false                # somebody only looks for the way: the big one sleeps on, and the light burns all the same
 
 
 func _init() -> void:
@@ -63,7 +64,7 @@ func _who() -> GameHero:
 
 
 func burns() -> bool:
-	return boss == null or not is_instance_valid(boss) or boss.st == "dead"
+	return quiet or boss == null or not is_instance_valid(boss) or boss.st == "dead"
 
 
 func reached() -> bool:
@@ -80,8 +81,8 @@ func _physics_process(delta: float) -> void:
 		_learned[letter] = _learned.get(letter, false) or (hero as GameGunner).did.has(GameData.HINTS[letter].until)
 	super(delta)
 	if burns():
-		lit += int(boss == null or not is_instance_valid(boss) or boss.t > 70)
-		if lit == 1 and boss != null:
+		lit += int(quiet or boss == null or not is_instance_valid(boss) or boss.t > 70)
+		if lit == 1 and boss != null and not quiet:
 			SndBox.play("level_up", goal)
 			ActJuice.burst(goal - Vector2(0, 30), 40, GameData.COLOURS.goal)
 			place.answer(goal, 2.0)

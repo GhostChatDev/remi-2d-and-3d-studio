@@ -2,7 +2,7 @@ class_name ShootBot
 extends RefCounted
 ## Plays the roof with the buttons of a player: runs from mark to mark (the digits in GameData.ROOM), jumps gaps and steps, stops for whoever warns or
 ## stands in its way, points eight ways and shoots, ducks under flat sparks and jumps over what comes along the ground, and fights the big one.
-##   bot = ShootBot.new(room)             keep it in a variable of the script: the hero only borrows it
+##   bot = ShootBot.new(room)             on a roof without digits: ShootBot.new(room, places where it comes by). Keep it in a variable of the script: the hero only borrows it
 ##   room.hero.control = bot.think
 
 const AHEAD: int = 34                  # steps it thinks ahead when it looks for a way out
@@ -20,12 +20,13 @@ var _keep: int = 0                     # steps it still does what it decided
 var _does: int = 0
 
 
-func _init(of: GameRoom) -> void:
+func _init(of: GameRoom, by: Array[Vector2] = []) -> void:
 	room = of
 	tall = room.hero.size.y
 	for n in range(1, 10):
 		if room.map.spawns.has(str(n)):
 			marks.append(room.map.spawn(str(n)))
+	marks.append_array(by)
 	marks.append(room.goal)
 	while at < marks.size() - 1 and marks[at].x < room.hero.position.x:      # begun again before the big one
 		at += 1

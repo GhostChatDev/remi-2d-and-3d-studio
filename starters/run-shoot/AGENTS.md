@@ -23,7 +23,7 @@ A Godot 4.7 run and shoot: a hero with a gun runs over wet roofs, eight ways to 
 | Wish | Place |
 |---|---|
 | Roof, gun, jump, kettle, words, picture size | `game/data.gd` |
-| Recoil, sounds of the gun, the other foes, the big one and its phases | `game/kitchen.gd` |
+| Recoil, sounds of the gun, the other foes, the big one and its phases, all at once: `TIMES` | `game/kitchen.gd` |
 | How he points | `game/aims.gd` |
 | Rain, steam, muzzle, how shots look | `game/steam.gd` |
 | Arena, light, who begins where again | `game/roof.gd` |
