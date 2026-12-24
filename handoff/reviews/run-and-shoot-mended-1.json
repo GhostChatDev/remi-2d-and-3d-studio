@@ -1,0 +1,31 @@
+{
+ "summary": "Ten of the judge's eleven faults in Run and shoot are mended. The eleventh, the jumping list on a phone, is mended only in part. The packed studio is 39.80 MB, under the 40 MB limit. Nothing was pushed.\n\n1. The big one: he got stuck because his liked distance lay outside the picture and his ground began on a chimney. Before the mend he could go 899 of 900 steps without attacking. Now his ground begins behind the chimney, he comes back into the picture and drops off planks. A new test meets him from the left, the right and the middle, in three phases, in all three beginnings and on a cluttered drawn roof.\n2. Colours: everything that hurts is a pink star with a white heart. The hero's shots are long and white, coins stay gold. A test keeps the colours apart.\n3. Another beginning, or another room: the hero starts at its start, no longer at his old place.\n4. Easier: a small spark costs half a heart, and the chimney kettle stands one tile high. A slow player is now a test, with 6 games in each beginning. He reaches the big one and wins in all 18, at the first try in 5 (roofs), 2 (yard) and 5 (chimney) of 6.\n5. Ducking: sparks now pass above the drawn heads of all four heroes.\n6. Phone sideways: Dash, Shoot and Jump lie smaller in one row at the bottom, and the ring is smaller. The page zip has the same layout. A test checks that no button lies over the first kettle at the start.\n7. After a hit the hero shines instead of nearly vanishing.\n8. Beginning again at the door of the big one keeps coins and time.\n9. Wishes: \"slower enemy bullets\" turns the dial for sparks and \"more bullets\" the one for shots. \"I die all the time\" offers \"A weaker boss\" and \"Slower sparks\" in this kind only.\n10. While the big one changes phase, shots bounce off with grey sparks and a clang.\n11. Name on a phone: the chosen card stays in view after the tap, with \"Its name\" right below. The heading of the beginnings is still further down.\n\nThe card has a new picture with the pink sparks. The new film is 42 s with sound and shows one whole run by the test bot.",
+ "commits": [
+  "8eb1ae7 Run and shoot: the big one stays on its ground and in the picture, sparks are pink stars over the ducking heads, a slow player is tried in all three beginnings",
+  "c275279 Run and shoot: on a phone held sideways the buttons lie under the ground, another room begins at its start, Remi knows whose bullets are meant and offers a weaker boss",
+  "cdfdd92 Run and shoot: the card shows the pink sparks, and the guides name the new tests"
+ ],
+ "tests": "Everything I ran is green at the end, but two things were red on the way.\n\nRed first, then green:\n- One time limit in link.test.js (1.5 s) failed while the machine was overloaded. Alone it passed three times, and the later whole run of the page tests passed.\n- The project test failed because I had changed the starter's AGENTS.md after the build. After a new build it is green.\n\nPage and studio:\n- Page tests (node): 130 of 130.\n- design/source tests: green in the one joint run, in which only that link test failed. check-chapters is green.\n\nWeb game in Godot:\n- big 43 checks, remi 69, starts 8, moves 48, noises 17, project 23.\n- The slow player in all three beginnings passes.\n\nStarter: test_rules 87 checks, test_play 22 (the bot wins in 40.2 s with 12 of 12 health).\n\nproof/run-tests.sh: starters, web_template (22 checks) and remi (32 checks) pass. The starters run says \"NOT CHECKED: run-shoot in less than a minute\": it took 81 s because the machine was busy.\n\nBrowser parts, all green: roofs-desk, roofs-phone, roofs-side, runner-desk, runner-phone, desk with the page zip, phone, thumbs, small, odd, inside, named.\n\nOne test was changed: the one that jumps over sparks now jumps from 100 px away instead of about 62 px, because the sparks fly higher. No limit was changed and no test was removed.",
+ "packedMegabytes": 39.8,
+ "weak": [
+  "The big one still slips partly out of the picture for moments in the film, when he leaps over the hero or the hero runs away from him. He comes back by himself.",
+  "It is still hard for somebody who plays blindly: a scripted player that runs and jumps without looking lost all health on the desk, on the phone and sideways, and never won. A fall, the stove and the big one still cost a whole heart.",
+  "The Steam yard is harder than the other two beginnings: the slow player mostly needed two tries.",
+  "Phone sideways: when the hero is high up, a kettle below him can still be behind Dash at the bottom right, and one he has jumped over can be behind the ring. The camera was not changed, only the buttons.",
+  "Phone sideways: the three buttons are only 63 px wide and close together, smaller than upright.",
+  "Remi's glow while he holds a shot is warm and close to the colour of coins. The shot itself is white.",
+  "A kettle on a one tile chimney spits over the head of a hero who stands near it.",
+  "The three beginnings share one background in different light.",
+  "On a phone the chosen card and \"Its name\" are in view after the tap, but one still has to scroll down to the beginnings.",
+  "While one plays on an upright phone, Remi's bubble can go on saying \"It runs! Tap it to play\" until the first foe falls. I left that as it was.",
+  "Only about 0.2 MB is left under the 40 MB limit, so the next kind needs room first."
+ ],
+ "notChecked": [
+  "No real person and no real phone tried it: every hand was scripted, in Chromium on this computer. Safari, Firefox and a real gamepad were not tried.",
+  "The apps (Android, iPhone, Mac, Windows, Linux) were not built again after these changes.",
+  "The page zip of this kind was not played again sideways; its layout rules are the same as on the page, and the zip test ran with the first kind.",
+  "Sound was only measured in the film (mean -21.4 dB, peak -0.5 dB), nobody listened to it, also not to the new clang.",
+  "Browser parts not run again: moves, friend, project, shelf, sound, keyboard, tabs, and device.cjs.",
+  "How smoothly it runs on a weak phone was not measured."
+ ]
+}

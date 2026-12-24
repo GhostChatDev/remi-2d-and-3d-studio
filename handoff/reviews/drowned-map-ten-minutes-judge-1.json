@@ -1,0 +1,118 @@
+{
+ "fun": 5.5,
+ "feel": 7.8,
+ "look": 8.7,
+ "story": 8.4,
+ "sound": 7,
+ "clear": 4.5,
+ "faults": [
+  {
+   "what": "After every defeat Remi wakes with 1 health of 100, so the next bite fells him again, without end. Proven with the real fading (quick=false): he wakes with 1 of 100. With quick=true, as in all the makers' whole-game and play tests, he wakes with 100, so the tests can't see it. All three of my mashing nine-year-olds failed to finish: one died more than 25 times in a row at the old nibbler (from second 486 on, every 5 to 9 seconds), one 10 times in the field, one 9 times. The report's bots with 1 and 2 deaths say nothing about the real game.",
+   "where": "scripts/map_game.gd, _wakes() and _physics_process(): _wakes sets now.health to the most, then layer.behind fades; while it fades _down is 0 and 'tale.now.health = maxi(stage.remi.hp, 0)' writes the 0 of the dead hero over it, and _health() makes 1 of that.",
+   "mend": "Set tale.now.health = tale.most_health() inside the function given to layer.behind, right before build(); and do not copy remi.hp into the tale while remi.st == \"dead\" or layer.is_closing(). Add a test with quick = false: fall once, wait for the new room, health must be the most. Run the clumsy and the timid bot once each with quick = false.",
+   "weight": "must"
+  },
+  {
+   "what": "Leaving the landing to the left while LEFT stays held throws him back and forth between landing and field about every half second, for as long as the key is down: 24 room changes in 12 seconds. This is the very first door of the game and everybody arrives there with LEFT held. All my mashing players were caught in it, one for over 20 seconds at a time.",
+   "where": "scripts/map_play.gd _ends(), scripts/map_game.gd goes(), data/tale/world.json: the left door of the landing leads to the left end of the field, where he stands at x 190, a few steps from the door.",
+   "mend": "After a door, ignore the doors and the direction key he came with until that key has been let go once, or let him walk in by himself to about x 450 and only then listen. Better still, let the field be entered from its right end or mirror it, so that left stays left. Test: hold LEFT for 5 seconds from the landing, exactly one room change is allowed.",
+   "weight": "must"
+  },
+  {
+   "what": "After a defeat at the old nibbler he wakes at the left door of the ditch, the fight begins at once, and he is dragged about 3000 px across field and water by invisible hands, lands in the water and is thrown into four foes that already strike. It looks broken, and the slip about getting wet comes each time.",
+   "where": "scripts/map_play.gd _holds() (pushes up to 60 px a step towards the lock) together with beats 'crowd' and 'old' in data/beats.json ('old' has no 'at').",
+   "mend": "When a room is built with a beat that has a lock, place him inside the lock (x 3480 in the ditch) if he has been there before. Begin the wave only when he stands inside it, and give him 90 steps before the first bite. The same for the field and the willow bank. Test: fall at 'old', wake inside the lock, not wet, no push over 10 px a step.",
+   "weight": "must"
+  },
+  {
+   "what": "The end of the landing is a trap: the heron that pulls him across puts him beyond the edge of the world, so he falls in again at once. With RIGHT held for 25 seconds: 33 baths, health from 100 down to 1. He then goes into the first fight with 1 health, because nothing in the landing heals him. My three mashing players had 28, 30 and 33 baths.",
+   "where": "scripts/map_play.gd _over_there(): the landing's water goes to 7500 and that is the end of the room, so he is put at 7590. Also _back(): the safe place is the very edge of the steps.",
+   "mend": "If the other side lies outside the room, put him 250 px back from the edge on the side he came from, facing inland. Water costs nothing in the landing (it is a safe place), or put a rope or a gate at the ferry steps until Odo has gone. Health is full when he leaves the landing. Test: RIGHT held for 25 seconds costs at most 3 baths and no health.",
+   "weight": "must"
+  },
+  {
+   "what": "Hints never come for exactly the player who needs them. Every stroke that touches a garland sets the hint clock back to zero, and a child who mashes hits garlands all the time. In my run the order 'people' lasted from second 5 to second 485 without one hint. In a test beside the bakery garland the clock was set back 60 times in 70 seconds and no hint came; standing still it comes after 19 seconds. The order says 20 seconds.",
+   "where": "scripts/map_play.gd _swung(): else: beats.stirs(); scripts/map_beats.gd stirs().",
+   "mend": "Call stirs() only when the thing hit belongs to the task of this beat (lampions in 'lampions', apples in 'pluck'). For all others leave the clock alone. Add a hard limit: after 20 seconds in one beat without progress a hint comes in any case, and at the second hint a mark or an arrow at the edge of the picture shows the person who waits. Test with a masher beside a garland.",
+   "weight": "must"
+  },
+  {
+   "what": "Hints and refusals tell the wrong thing. After he has run past the bakery the hint still says it is to the right; I got it at the right end in the water. At the broken lamp the shut door says 'Not while the field is chewing', although no foe is there and Mote is what is missing: one of my players stood there over 100 seconds and read it every 5 seconds.",
+   "where": "data/tale/words.json hint.run and map_ui.shut_foes; scripts/map_play.gd _ends() and hint().",
+   "mend": "Two words for each hint with a way, chosen by where he stands (left or right of the goal). Give each beat its own 'shut' line; for beat 'mote' for example 'There is a light in the broken lamp back there.' with an arrow. Don't repeat the same line more often than every 15 seconds.",
+   "weight": "must"
+  },
+  {
+   "what": "The best lesson can be missed by simply running on. At x 2700 the apple beat counts as done, its sign is gone and eight foes come. Nobody has learned the wheel, no apple has fallen, and afterwards Remi says 'It has never rained apples on me before'. That happened to my combo player and to a player who only holds RIGHT.",
+   "where": "data/beats.json willow_bank 'pluck' (past 2700, gives_up 50) and 'over' (thought willow_done).",
+   "mend": "Take 'past' away and let the place teach: a fence or the lock at x 2700 until the apples have fallen once, a hint after 20 seconds, and after the third try a single leap is enough. Keep the sign during the crowd. Say willow_done only if apples really fell, else another line.",
+   "weight": "must"
+  },
+  {
+   "what": "It is far too short and too even. The makers' own good bot needs 3.5 minutes without reading, 5.3 with it, for ten that were ordered. My combo player cleared both waves of the field in 15 seconds and the eight at the willow in 16. The second wave stands there in the same moment in which the first falls, without a breath.",
+   "where": "data/beats.json, field, willow_bank, broken_lamp, ditch; BREATH in scripts/map_play.gd only counts before talks.",
+   "mend": "Three seconds of quiet between two waves, with the growl heard first and grass that moves. One more little thing to do in each meadow room that is no fight: a ledge with a find, an apple for later, a scarecrow to strike at, a bird house, Wick's lamp. A second flight over the ditch from high up. Goal: 8 to 10 minutes for a person, measured with one.",
+   "weight": "must"
+  },
+  {
+   "what": "The ditch does not give what was ordered: 'flitters fly into the rotor'. In my film they hang above and behind him while he crosses, no hit, no counter; the whirligig itself is seen for only about half a second of the leap.",
+   "where": "data/beats.json ditch 'wide' ('from' 2120 and 2560, turns 1), scripts/map_foe_flitter.gd.",
+   "mend": "Let the three come one after the other from the right at the height of the rotor along his way, so that each one bursts in it with a crack and a small spark. Make the ditch wider or the second bank higher, so that he hangs at the pencil for at least 2 seconds. Film it again.",
+   "weight": "should"
+  },
+  {
+   "what": "Closing the game in the middle of a talk loses words. If one quits while Wick speaks and the system tells the game about it, the job counts as done, his talk never comes again and the short pencil stays in the bag for ever. The same with the letter in the net: whoever quits there never reads the proposal of Cobb, the heart of the small job.",
+   "where": "Orders and 'heard' are written when a talk begins, not when it ends (kit tale used by scripts/map_game.gd keep()).",
+   "mend": "keep() during an open talk saves the state from before the talk began, or the talk begins anew after loading. Test: quit in box 2 of wick_first and of letter_read, load, the talk is there again and the bag is right after it.",
+   "weight": "should"
+  },
+  {
+   "what": "With very large letters the slip that says what to do lies over the health pencil and hides more than half of it.",
+   "where": "scripts/map_hud.gd _draw(), slip at u * 0.5.",
+   "mend": "If the slip reaches further left than the end of the pencil, put it one line lower. Test with all three sizes of letters at 1280 and 1920.",
+   "weight": "should"
+  },
+  {
+   "what": "The map screen looks like a placeholder: one dark bar with flat blue stars, a pink gem and a yellow ball on empty paper. Odo's beautiful drawn map with the hole exists, but is not used here, although the map is the heart of the story.",
+   "where": "Map page of the bag, data/tale/theme.json and book.json, ui/map_hole.webp.",
+   "mend": "Lay the drawn map under the page, mark rooms with pencil lines and lamps with small orange dots, him with a small frog head. Draw the marks with the pencil brush of the signs.",
+   "weight": "should"
+  },
+  {
+   "what": "Mote's joining falls flat: in one picture she sits in the lamp, ten steps later she hangs beside him, and then nothing moves for two seconds. He does not even look at her.",
+   "where": "scripts/map_moments.gd _joins().",
+   "mend": "Glass springs, she shoots out in a crooked bow with a trail of light, knocks against Old Cedar and settles on its point. He follows her with his eyes, surprised, then smiles. The camera goes a little nearer.",
+   "weight": "should"
+  },
+  {
+   "what": "The tests of Remi are red: test_remi_face runs over its limit of 36000 steps (in the state of cee3a50 and in the live folder), so does test_remi_hands (live), and test_remi_duel ends with engine errors about things that were not freed. The report does not name them. One of my runs also printed 'Invalid polygon data, triangulation failed' from the water ring.",
+   "where": "tests/test_remi_face.gd, test_remi_hands.gd, test_remi_duel.gd; scripts/remi_feel.gd _ring() line 276. These belong to the other helper.",
+   "mend": "Split the two long tests into parts that end inside the limit, free the bodies at the end of the duel test, and leave out a ring with less than three different points. Don't raise the limit.",
+   "weight": "should"
+  },
+  {
+   "what": "On the phone the thumb buttons are dark circles with print letters in a painted world, there are two Bag buttons, and black bars at both sides. One hand alone can't play it: walking needs one thumb and each stroke the other.",
+   "where": "data/touch.json, kit touch, scripts/map_hud.gd; seen in the web build at 844 x 390.",
+   "mend": "Leave the BAG circle out while the paper buttons are there. Paint the circles as paper slips. Fill the bars with the paper or a blurred edge of the picture. Later a one-thumb way in the settings: touch a place and he runs there, touch a foe and he strikes.",
+   "weight": "nice"
+  },
+  {
+   "what": "In big crowds the numbers of damage stay long and pile up (71, 86, 63, 78 beside each other), and the thin glow of the first lamp shows rings like an onion in the sky.",
+   "where": "Willow bank, crowd of eight; ditch, 'lit', sky round the lamp.",
+   "mend": "At most four numbers at a time, the older ones fade twice as fast. Give the glow a fine grain or a softer fall so that no rings are seen.",
+   "weight": "nice"
+  }
+ ],
+ "good": [
+  "The great moment: evening falls, house after house goes dark from the ferry steps to the tower, the picture goes along, nobody speaks. One stops breathing. Keep it exactly like this.",
+  "The pictures: landing at noon, dusk, the night at the ditch and the first lamp. Many stills could hang on a wall, and Remi is alive in each of them.",
+  "The fight looks and reads very well picture by picture: pencil lines, sparks where wood meets foe, foes that are thrown up and juggled together. Air chains of launcher, air row, lift, wheel and full stop work with simple keys: 53 hits in my run in the field.",
+  "The old nibbler is a great figure with a clear warning.",
+  "The words are funny and short and everybody has a voice of their own: Kesra and the pencil, Cobb and Dorrit, Mote ('I'm not small. I'm far away.').",
+  "Saving is solid at the bad moments: I closed the game at 14 places in two ways, also in the dark scene, over the water and in the last fight, and each time it could be played to the end.",
+  "Settings have all that was ordered, the letters really get large, and all is painted paper.",
+  "The web build starts on a small phone screen, says 'Touch the picture' and the stick walks him.",
+  "Sound from the measured wave only, nobody heard it: calm scenes about -23 to -27, the dark down to -35, fights -17 to -20 LUFS, so the silence really is silent and the fights rise out of it. Whether tunes and voices are beautiful, whether steps differ on wood and grass, and whether the lamps going out sound right could not be judged.",
+  "All six tests of the map game are green in my own copy: rules 111, beats 27, play 79, foes 405, Mote 42, whole game 31."
+ ]
+}

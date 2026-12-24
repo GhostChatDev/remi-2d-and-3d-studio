@@ -2,6 +2,8 @@
 
 Written on 23 December 2026 for the session that goes on, and brought up to date the same day by the session after it (branch `claude/friendly-hamilton-xpwrse`). What is new since then is marked **new**.
 
+**24 December: a pause. Where everything is saved, every open task and the next step of each: [handoff/NEXT.md](handoff/NEXT.md). Read that first; the rest of this page is older.**
+
 **Read in this order:** this page, then [REMI-STUDIO.md](REMI-STUDIO.md) (six stages, then the apps), then [REMI-STUDIO-STAGE-2.md](REMI-STUDIO-STAGE-2.md) (the exact fixes), and [PLAN.md](PLAN.md) for the whole studio. The folder [handoff/](handoff/) holds studies, reviews, notes and scripts: open a file there only when its part is your job.
 
 ## 1. The owner, and what they want
