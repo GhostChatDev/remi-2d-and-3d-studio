@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 			if is_instance_valid(f):
 				f.rest_left = GameKitchen.CALM
 	for letter: String in GameData.HINTS:
-		_learned[letter] = _learned.get(letter, false) or (hero as GameGunner).did.has(GameData.HINTS[letter].until)
+		_learned[letter] = _learned.get(letter, false) or (hero as GameGunner).did.has(GameData.HINTS[letter].until) or (GameData.HINTS[letter].until == "shoot" and (hero as GameGunner).did.has("big"))
 	super(delta)
 	if burns():
 		lit += int(quiet or boss == null or not is_instance_valid(boss) or boss.t > 70)
