@@ -15,7 +15,7 @@ Needs node 22, `curl` and `zip`. On a Mac Apple's own `codesign` signs. Elsewher
 
 **Not proven:** the Mac and Windows apps were built on Linux and never started: there was no Mac and no Windows. A real controller, a real sound card and the system's window for saving were not tried either.
 
-**Linux and the locked room:** Ubuntu 23.10 and newer forbid ordinary programs the user namespaces that the sandbox is made of, and a zip can not carry the right that `chrome-sandbox` needs instead. The app then ends at once. Once in its folder: `sudo chown root chrome-sandbox && sudo chmod 4755 chrome-sandbox`. Never `--no-sandbox`. Not tried on such an Ubuntu.
+**Linux and the locked room:** Ubuntu 23.10 and newer forbid ordinary programs the user namespaces that the sandbox is made of, and a zip can not carry the right that `chrome-sandbox` needs instead. The app then ends at once. Once in its folder: `sudo chown root chrome-sandbox && sudo chmod 4755 chrome-sandbox`. Never `--no-sandbox`. Tried here as an ordinary user without any user namespaces: it ends as described, and starts after that line. Not tried on a real Ubuntu of that kind.
 
 ## All of them at once
 `node apps/all.js --out <folder>` builds the page once and makes every file from it: Mac, Windows, Linux, iPhone project, Android. At the end it opens each file and compares the page inside, file by file, by its sum. `--check <folder>` only compares. Nothing goes to a person before that says "One page in all of them".

@@ -67,7 +67,7 @@ async function make(kind, page, out, work) {
     [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: platform !== 'linux', [FuseV1Options.OnlyLoadAppFromAsar]: true, [FuseV1Options.GrantFileProtocolExtraPrivileges]: false });
   if (mac) { await modest(app); sign(app); }
   const zip = path.join(out, `Remi-Studio-${label}.zip`), top = mac ? NAME + '.app' : NAME; fs.rmSync(zip, { force: true });
-  if (!mac) { fs.rmSync(path.join(work, 'made', NAME), { recursive: true, force: true }); fs.renameSync(folder, path.join(work, 'made', NAME)); }
+  if (!mac) { fs.rmSync(path.join(work, 'made', NAME), { recursive: true, force: true }); fs.renameSync(folder, path.join(work, 'made', NAME)); fs.chmodSync(path.join(work, 'made', NAME), 0o755); }      // the packer makes it for its owner alone
   must('zip', ['-r', '-y', '-q', '-9', zip, top], { cwd: mac ? folder : path.join(work, 'made') });      // -y: a Mac app holds links, and with copies in their place its signature is broken
   console.log(`${zip}  ${(fs.statSync(zip).size / 1e6).toFixed(0)} MB`);
   if (!process.argv.includes('--keep')) fs.rmSync(mac ? folder : path.join(work, 'made', NAME), { recursive: true, force: true });
