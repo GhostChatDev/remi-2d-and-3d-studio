@@ -29,21 +29,33 @@ Keys: move, jump, stroke (attack), roll, sparks, whirl (hold), tongue, draw. Pad
 | Upstroke | up + stroke | throws a foe up, jump goes after it | start |
 | Underline | down + stroke | low sweep, trips a crowd | start |
 | Cross out | stroke, stroke, pause, stroke | an X, breaks a guard | start |
-| Air strokes and Full stop | stroke in the air, down + stroke | three strokes that hold him up, then he rides the pencil down | start |
+| Round stroke | jump, stroke | the first stroke in the air is a turn: he rolls once round himself with the pencil, a full drawn ring, hits before, above and behind him | start |
+| Air strokes and Full stop | more strokes in the air, down + stroke | two more strokes that hold him up, then he rides the pencil down | start |
 | Roll | roll | a ball, pencil under the arm | start |
 | Sparks | sparks | Mote throws light that sticks to foes, up to 5 | room 1.3 |
 | Compass whirl | hold whirl | point in the ground, he flies round the pencil and draws a circle; marked foes are pulled in, their marks burst | room 1.6 |
 | Sticky feet | towards a wall | clings and slides, leaps off | room 1.9 |
 | Tongue | tongue | pulls light foes and things, swings from lamp hooks | room 1.12 |
-| Pond leap | jump in the air | second jump with a kick | end of story 1 |
+| **Pond leap** | jump in the air | second jump: a frog's kick into the air itself, as if there were a lily leaf | start; taught in room 1.2 |
+| **Pencil wheel** | stroke after the pond leap | at the top he curls up into a ball and rolls through the air with the pencil, a spinning wheel that hits again and again and carries on in his direction | room 1.2 |
+| Skipping stone | the wheel hits something, jump | he bounces off what the wheel hit, up again, from foe to foe without touching the ground | end of story 1 |
 | Draw | draw | a line in the air that carries him for 4 seconds; costs ink (the whirl's meter) | room 2.4 |
 | Big erase | hold stroke | the eraser end wipes out a shot or a paper foe | room 2.11 |
+
+### The owner's wish: double jump like a frog, then a spinning blow
+Made and judged with special care, with a film of its own (`remi_double_jump_and_wheel.mp4`, real and quarter speed, next to foes in the air and on the ground).
+- **Pond leap.** In the air he folds up small in 3 to 4 steps (knees to the ears, eyes wide), then both legs shoot straight down and back until the toes are spread wide: that is the kick. Under the feet a painted ring like on water, with a few drops, and for a moment the faint drawn outline of a lily leaf. The body stretches, the head comes late, the scarf makes a loop, the mouth laughs. It works on the way up, at the top and on the way down, once until he touches ground, wall or lamp hook. At least 0.8 times as high as the first jump, and it always feels the same, however fast he was falling.
+- **Pencil wheel.** Stroke during or after the pond leap: he pulls in his legs, holds the pencil with both hands close to the belly and rolls forward head over heels. Pencil, body and scarf turn as ONE wheel, 2 full turns in 24 to 30 steps, fastest in the middle. He hangs a little at the top while it turns. The line that is drawn is a whole circle of graphite with an orange heart that stays for a moment. A hit every 6 steps, all round him; light foes are carried along. Out of the wheel he opens like a flower, toes spread, ready for a stroke, a full stop or a roll. Pressed late, near the ground, he lands out of the wheel in a squat and slides on.
+- **Round stroke.** The small sister after a single jump: one turn in 12 to 14 steps, one hit, then the air strokes go on.
+- The turn is made by the body with depth, painted anew in each picture: never a flat picture that is rotated. The face is seen in every turn, the pencil never goes through head, legs or scarf.
+- The feeling that is meant is the light, quick spin in the air of classic side action games. Picture, name, timing and line are our own.
+- Tests: the second jump comes only once; the wheel comes only after it; it hits before, above, below and behind; no foe is hit more often than the turns say; roll and full stop work out of it; calm mode turns the camera shake and the flicker off, not the move.
 
 ## Remi's animation list
 Each is judged as a film, picture by picture, before it counts as done. He is a frog: he squats before he jumps, his legs are springs, his toes slap, the big head follows late, the scarf later still.
 - **Quiet:** breathes (throat swells), blinks one eye after the other, looks round; after 10 s he sits and doodles, or snaps at a fly (Mote is offended); low on health he leans on the pencil; night: yawns.
-- **Ways:** walk, run with the pencil over the shoulder, brake on the heels, turn, squat, leap, top, fall with spread toes, land soft, land hard, roll, pond leap, cling, slide, wall leap, climb a ledge, drop through a plank, wade in, hop out of the water and shake.
-- **Blows:** everything in the table above: wind-up, contact, end and a drawn smear each; the whirl with start, loop, slowing down and a dizzy last step.
+- **Ways:** walk, run with the pencil over the shoulder, brake on the heels, turn, squat, leap, top, fall with spread toes, land soft, land hard, roll, pond leap with its water ring, cling, slide, wall leap, climb a ledge, drop through a plank, wade in, hop out of the water and shake.
+- **Blows:** everything in the table above, the pencil wheel and the round stroke first: wind-up, contact, end and a drawn smear each; the whirl with start, loop, slowing down and a dizzy last step.
 - **Taking it:** hurt light, heavy, from behind, in the air; thrown, on his back like a beetle, up again; caught by the great fish; beaten: he sits down, Mote's light goes low.
 - **Life:** talk (4 gestures), listen, laugh, frightened of the heron (goes small), pick up, drink, hold a lamp up, light a lamp, draw on the Map, cheer, sit by a lamp, sleep.
 - **Faces:** calm, effort, hurt, glad, worried, sad, angry, surprised, frightened, proud.

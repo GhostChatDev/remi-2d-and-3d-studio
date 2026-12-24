@@ -32,7 +32,7 @@ The feast of lamps on the landing. Remi carries the pencils. All at once the lam
 | **1.0 The Landing** (home; again and again) | 3 | noon, garlands. Talk to three people, carry the pencils: walking, jumping, strokes against lampions that swing. Evening falls while one plays. The lamps go out. |
 | *Lantern Meadow, evening* | | |
 | 1.1 The mown field | 3 | first nibblers, three, then five. Four strokes, roll. |
-| 1.2 The willow bank | 3 | upstroke and air strokes, taught by apples that hang high; a crowd below a branch |
+| 1.2 The willow bank | 3 | **pond leap and pencil wheel**, taught by apples that hang too high for one jump: leap twice, spin, and it rains apples on the crowd below the branch. Upstroke on the way |
 | 1.3 The broken lamp | 3 | a light shivers in the reeds: Mote. Sparks. They don't like each other at all |
 | 1.4 The ditch | 3 | flitters come over the water; first chest, first pattern (the reed scarf) |
 | 1.5 The ferry post | 3 | first lamp that is lit again: save, quick travel. The meadow glows. The bell of the landing answers |
@@ -52,7 +52,7 @@ The feast of lamps on the landing. Remi carries the pencils. All at once the lam
 | 1.15 Below | 3 | dark, only Mote's light; foes with eyes that glow; the tone gets strange, not horrible |
 | 1.16 Odo in the bubble | 3 | he sits in the last lamp glass and draws by the light of a snail. He has heard something sing down there |
 | 1.17 **Old Gulp** | 6 | the great catfish who has swallowed the lamps because he is afraid of the dark. Three parts: he snaps at the jetty (tongue pulls lamps off his whiskers); inside, among the lamps, a wild short whirl; outside, all lamps lit, he only wants to be left alone with one. Remi lets him keep one |
-| 1.0 The feast | 3 | the ferries come home. Remi is allowed one line on the Great Map. It is crooked. It holds. Then, far off, the tower goes dark. **Pond leap.** |
+| 1.0 The feast | 3 | the ferries come home. Remi is allowed one line on the Great Map. It is crooked. It holds. Then, far off, the tower goes dark. **Skipping stone.** |
 
 Together 71 minutes with the way home, on paper. **Jobs** (4, about 3 minutes each, inside the minutes of the rooms or on top): *Dorrit's nets* (what cuts them is an old love letter in a bottle), *Seven buns* (Henna's buns to seven people; one has not eaten for days and doesn't say why), *Wick's lamp* (light the one he was afraid of; he comes along next time), *The toll* (pay the toll keeper with something he has never been given: a drawing).
 
