@@ -26,3 +26,7 @@ Combos, launcher, air row, whirl with marks, crowds, talk, jobs, bag, crafting, 
 
 ## Names, searched on 24 December 2026
 "Remi and the Drowned Map", "The Drowned Map", "Reedwake": no game with these names was found by a web search. That is no legal check. Other games with frogs exist (Frogsong, Frogbound, Oh Frog, Frogatto): we take nothing from them.
+
+## To mend in the studio before big pictures go in (found 24 December 2026)
+- A copy of the studio as one file is 45 MB, at most 40 are allowed (`design/source/archive.test.js` is red). Not by a higher limit: what a command makes anew from the text beside it (example places, example cast, the band tune), and the sounds of the two older example games, can stay out of the copy.
+- `tools/pictures/pnt_person.py` has more than 400 lines (`design/source/pictures.test.js` is red): split it when nobody works in it.
