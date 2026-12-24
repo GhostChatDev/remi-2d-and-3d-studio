@@ -19,8 +19,8 @@ const WISHES: Dictionary = {
 	],
 	"run-shoot": [
 		["game/data.gd", '"every": 7, "max": 5, "damage": 2', '"every": 9, "max": 4, "damage": 3'],
-		["game/data.gd", '"run_speed": 5.2', '"run_speed": 5.75'],
-		["game/data.gd", '"jump_height": 132.0', '"jump_height": 138.0'],
+		["game/data.gd", '"run_speed": 5.75', '"run_speed": 6.25'],
+		["game/data.gd", '"jump_height": 138.0', '"jump_height": 150.0'],
 		["game/kitchen.gd", '"count": 3, "spread": 56.0', '"count": 2, "spread": 40.0'],
 		["game/kitchen.gd", '"hp": 18.0', '"hp": 14.0'],
 	],

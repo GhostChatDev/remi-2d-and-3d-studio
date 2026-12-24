@@ -18,8 +18,8 @@ const COLOURS: Dictionary = {
 const PRESET: String = "pixel480"
 const HERO: Dictionary = {
 	"max_hp": 12,
-	"run_speed": 5.2, "run_steps": 5, "stop_steps": 4,
-	"jump_height": 132.0, "rise_steps": 20, "fall_ratio": 1.5, "apex_part": 0.5, "jump_cut": 0.35,
+	"run_speed": 5.75, "run_steps": 5, "stop_steps": 4,
+	"jump_height": 138.0, "rise_steps": 20, "fall_ratio": 1.5, "apex_part": 0.5, "jump_cut": 0.35,
 	"dash_speed": 10.0, "dash_steps": 18, "air_dash_steps": 14, "dash_rest": 4,
 	"chain": ["cut_1", "cut_2", "cut_3"], "air_chain": ["air_1", "air_2", "air_3"], "specials": {}, "eight_ways": true,
 	"gun": {"speed": 13.0, "every": 7, "max": 5, "damage": 2, "size": 8, "weight": "light", "knock": 1.2, "stun": 10, "clip": "shot",

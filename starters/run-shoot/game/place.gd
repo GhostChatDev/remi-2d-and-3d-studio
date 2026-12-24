@@ -23,7 +23,7 @@ static func place() -> Dictionary:
 	return {
 		"size": [room.x, room.y], "picture": [GameData.PICTURE.x, GameData.PICTURE.y], "ramps": RAMPS,
 		# Where the moon stands (pivot x; pivot y + long), how far its light goes, its shafts: [degrees from straight down, half width].
-		"light": {"pivot": [352, floor_y * 0.06 + GameData.PICTURE.y - 1790], "long": 1600.0, "turn": 2.0, "depth": 0.02, "rings": [40, 92, 180, 320], "cell": [8, 4],
+		"light": {"pivot": [352, floor_y * 0.12 + GameData.PICTURE.y - 1808], "long": 1600.0, "turn": 2.0, "depth": 0.02, "rings": [40, 92, 180, 320], "cell": [8, 4],
 			"rays": [[-34, 6], [-12, 4], [16, 7]], "ray": [50, 300]},
 		# From far to near. depth: 0 stands still, 1 goes with the hero.
 		"layers": [

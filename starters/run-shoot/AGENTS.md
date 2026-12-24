@@ -2,7 +2,7 @@
 
 A Godot 4.7 run and shoot: a hero with a gun runs over wet roofs, eight ways to point, kettles that spit, and a big one at the end. Make it this person's own, step by step.
 
-## First: give hero and foes a look of their own
+## First: give hero and foe a look of their own
 `BODY` in `game/hero_body.gd`, `foe_body.gd`, `flyer_body.gd`, `stove_body.gd`, `boiler_body.gd`: colours, bones, parts. Everybody else has these.
 1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=game/hero_body.gd look=shots/look.png clips=idle,aim_f,aim_up`, LOOK, change, again.
 2. Bake: the same with `out=art/hero` (foe, flyer, stove, boiler) instead of `look=` and `clips=`, then `godot --headless --import`. Before that `check` is red.
