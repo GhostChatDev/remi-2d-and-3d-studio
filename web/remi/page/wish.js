@@ -176,7 +176,7 @@
     ['power', /\b(shoot\w*|shots?|bullets?|gun)\b/, /\b(hard|heav|strong|power|big|high|more|damage)\w*\b/, /\b(weak|soft|light|less|small)\w*\b/, ['Heavier shots.', 'Lighter shots.']]];
   var OTHERS = [['y', 'flyer', /\b(flyers?|fliers?|flying (ones?|foes?|enem(y|ies)|things?|kettles?)|bats?)\b/], ['r', 'stove', /\b(stoves?|chargers?)\b/]], COUNT = { a: 1, an: 1, one: 1, another: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
   function shooting(t, now) {
-    if (/\b(poses?|stance|animat\w*)\b/.test(t) && /\b(shoot\w*|aim\w*|gun|point\w*|duck\w*)\b/.test(t) || /\bhow (he|she|it|the hero) (shoots?|points?|aims?|holds?|stands?|ducks?)\b/.test(t)) return { act: 'moves', says: 'Take his hand and pull. The moves with the gun stand together in the list.', pose: 'cheer' };
+    if (/\b(poses?|stance|animat\w*)\b/.test(t) && /\b(shoot\w*|aim\w*|gun|point\w*|duck\w*)\b/.test(t) || /\bhow (he|she|it|the hero) (shoots?|points?|aims?|holds?|stands?|ducks?)\b/.test(t)) return { act: 'aim', says: 'Take his hand and pull. The moves with the gun stand together in the list.', pose: 'cheer' };
     var d, c = {}, by, to, room = now.room, who, n, had, has, none = /\b(no|without|remove|delete|kill|zero|take away)\b/.test(t) && !/\bno (more|less) than\b/.test(t), off = LESS.test(t) && !/\b(low|small|short)\b/.test(t);
     if (/\b(boss|big one|boiler)\b/.test(t) && !/\b(eas|hard|weak|strong|tough|soft|health|heav|light|long|short|fast|slow|bigg|small|colou?r)\w*\b/.test(t)) {
       had = rooms.count(room, 'B');

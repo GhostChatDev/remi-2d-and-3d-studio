@@ -22,7 +22,7 @@ const WISHES: Dictionary = {
 		["game/data.gd", '"run_speed": 5.75', '"run_speed": 6.25'],
 		["game/data.gd", '"jump_height": 138.0', '"jump_height": 150.0'],
 		["game/kitchen.gd", '"count": 3, "spread": 56.0', '"count": 2, "spread": 40.0'],
-		["game/kitchen.gd", '"hp": 18.0', '"hp": 14.0'],
+		["game/kitchen.gd", '"hp": 16.0', '"hp": 14.0'],
 	],
 }
 

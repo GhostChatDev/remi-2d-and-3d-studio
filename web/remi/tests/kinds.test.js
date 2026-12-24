@@ -73,7 +73,7 @@ test('wishes: the kind, the gun, and who else is there', () => {
 test('the gun in other languages, and how he points is a move', () => {
   for (const t of ['rennen en schieten', 'rennen und schiessen', 'correr y disparar', 'courir et tirer', 'make a shoting game']) assert.strictEqual(wish(t, C.first()).changes.kind, 'run-shoot', t);
   for (const [t, v] of [['sneller schieten', { rate: 70 }], ['zwaardere schoten', { power: 70 }], ['kein ruckstoss', { kick: 0 }], ['sin retroceso', { kick: 0 }], ['een zwakkere baas', { boss: 30 }]]) assert.deepStrictEqual(wish(t, roof).changes.gun, v, t);
-  for (const t of ['change how he shoots', 'edit his aim pose', 'I want to draw how he points']) assert.strictEqual(wish(t, roof).act, 'moves', t);
+  for (const t of ['change how he shoots', 'edit his aim pose', 'I want to draw how he points']) assert.strictEqual(wish(t, roof).act, 'aim', t);
   const own = { aim_f: C.table().aim_f.keys }, g = C.change(roof, { moves: own }); assert.deepStrictEqual(Object.keys(g.moves), ['aim_f']); assert.match(X.receipt(roof, g), /Shoot ahead/);
   assert.deepStrictEqual(C.change(g, { kind: 'side-action' }), C.first()); assert.deepStrictEqual(C.change(C.first(), { moves: own }), C.first()); assert.ok(!C.table('side-action').aim_f && C.table('run-shoot').aim_f);
 });
