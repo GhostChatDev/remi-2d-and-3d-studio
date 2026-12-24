@@ -29,6 +29,7 @@ const LAST_STAND: float = 0.34             # of his health
 const HEAVY_STEP: float = 0.07             # shake of a step of the heavy one
 const MIDDLE: float = 0.53                 # of his height
 const FLASH_REST: int = 9                  # steps without a flash after one
+static var flash_most: float = 1.0          # a game can make every flash softer, 0: none
 const SLOW: float = 1.0 / 42.0             # seconds for one picture that are too long
 const SLOW_LOOK: int = 120                 # pictures that are timed together
 const PAUSE: float = 0.25                  # seconds: this was no slow picture, the game stood still or was not seen
@@ -449,7 +450,7 @@ func show_state(state: Dictionary) -> void:
 	body.mood = mood if mood != "" else (moves.face if beast == null else beast.face)
 	body.redraw(0.5 if running else 0.0)
 	var f: bool = state.get("flash", false)
-	body.flash(Color(FLASH, _flash_now(f) * (0.4 if still else 1.0)), _lit_from)
+	body.flash(Color(FLASH, _flash_now(f) * flash_most * (0.4 if still else 1.0)), _lit_from)
 	_own_paint()
 	if not body.plates_gone.is_empty() and "plates" in _who and float(_who.get("plates")) >= float(_who.get("data").get("armour", 1)) and state.get("state", "") != "dizzy":
 		body.plates_on()                        # the guard is whole again

@@ -14,7 +14,15 @@ const HIS_SHOWS: float = 0.80                  # how much of its broad side is t
 const HIS_BEFORE: float = 0.03                 # body heights before the knot it may come
 const HIS_DEAD: float = 0.92                   # so much of what a push would give it as speed is lost: wool lies where it touches, it does not leap off
 
+const HIS_WHIPS: Vector2 = Vector2(25.0, 40.0)             # degrees a part of it turns in a step at most, and while he flies round his pencil
+const HIS_TURNED: float = 2.3                  # radians it may be turned before it shows its other side
+const HIS_WRUNG: float = 0.62                  # radians one part may be turned against the part before it: more, and it is pinched to a knot like a bow tie
+const HIS_TWISTS: float = 22.0                 # degrees it turns round itself in a step at most
+
 var _s: PntSolve = null
+var _ways: Array = []                          # chain -> which way each of its parts lay in the step before
+var _twist: Dictionary = {}                    # bone -> how far it was turned round itself, radians
+var _twisted: int = -1
 
 
 func _init(of: PntFigure) -> void:
@@ -35,13 +43,47 @@ func step(s: PntSolve, feet: Vector2, facing: float, wind: Vector2) -> void:
 				v = (c.p[i] - c.old[i]).lerp(v, HIS_TOGETHER)
 				c.old[i] = c.p[i] - v
 	super(s, feet, facing, wind)
+	_calm(s)
 	_flung(s)
+
+
+## No part of it turns by more than so much in a step: it does not whip round for a single picture.
+func _calm(s: PntSolve) -> void:
+	var h := _to_world(s.spot[fig.id.head] + s.turn[fig.id.head] * HIS_HEAD)
+	var most := deg_to_rad(HIS_WHIPS.y if (s as PntFrogSolve).flings > 0.0 else HIS_WHIPS.x)
+	for k in chains.size():
+		var c: Chain = chains[k]
+		var now_: Array[Vector3] = []
+		var was: Array = _ways[k] if _ways.size() > k else []
+		for i in range(1, c.p.size()):
+			var way := (c.p[i] - c.p[i - 1]).normalized()
+			if was.size() >= i and way != Vector3.ZERO:
+				var by := (was[i - 1] as Vector3).angle_to(way)
+				if by > most and by < PI - 0.01:
+					way = (was[i - 1] as Vector3).slerp(way, most / by)
+					var to := c.p[i - 1] + way * c.len[i - 1]
+					var moved := to - c.p[i]
+					for n in range(i, c.p.size()):       # the rest comes along
+						c.p[n] += moved
+						c.old[n] += moved
+			if i > 1 and Vector2(c.p[i].x - h.x, c.p[i].y - h.y).length() < HIS_FACE * 0.85 and c.p[i].z > h.z - 0.02:       # nor over his eyes
+				c.p[i].z = h.z - 0.04
+				way = (c.p[i] - c.p[i - 1]).normalized()
+			now_.append(way)
+		if _ways.size() <= k:
+			_ways.append(now_)
+		else:
+			_ways[k] = now_
 
 
 ## While he flies round his pencil his scarf is flung outwards and stays behind.
 func _flung(s: PntSolve) -> void:
 	var f := s as PntFrogSolve
-	if f == null or f.plant == Vector3.INF:
+	if f != null and f.gust != Vector3.ZERO:
+		for c in chains:
+			for i in range(1, c.p.size()):
+				c.old[i] -= Vector3(f.gust.x * _facing, f.gust.y, f.gust.z) * minf(i / 3.0, 1.0)
+	if f == null or f.plant == Vector3.INF or f.flings <= 0.0:
 		return
 	var out := _to_world(s.spot[0]) - _to_world(f.plant)
 	out.y = 0.0
@@ -51,7 +93,7 @@ func _flung(s: PntSolve) -> void:
 	var back := Vector3(out.z, 0, -out.x) * -_facing
 	for c in chains:
 		for i in range(1, c.p.size()):
-			c.old[i] -= (out * HIS_FLUNG.x + back * HIS_FLUNG.y + Vector3.UP * HIS_FLUNG.z) * minf(i / 3.0, 1.0)
+			c.old[i] -= (out * HIS_FLUNG.x + back * HIS_FLUNG.y + Vector3.UP * HIS_FLUNG.z) * minf(i / 3.0, 1.0) * f.flings
 
 
 func _keep(c: Chain, upright: bool, low: float) -> void:
@@ -106,18 +148,29 @@ func lay(s: PntSolve) -> void:
 	super(s)
 	if _feet == Vector2.INF:
 		return
+	var goes := steps != _twisted
+	_twisted = steps
 	for c in chains:
 		var n := c.bones.size()
+		var before := 0.0                          # at the knot it is held
 		for i in n:
 			var b := c.bones[i]
 			var way := (s.turn[b] * c.rest[i]).normalized()
 			var out := s.turn[b] * (HIS_FLAT - c.rest[i] * HIS_FLAT.dot(c.rest[i])).normalized()
 			var us := Vector3.BACK - way * way.z
-			if us.length() < 0.2:
-				continue
-			if out.dot(us) < 0.0:
-				us = -us
-			var by := atan2(out.cross(us.normalized()).dot(way), out.dot(us.normalized()))
-			var k := HIS_SHOWS * smoothstep(0.0, 0.45, (i + 0.6) / n)
-			var rock := 0.42 * sin(steps * 0.11 - i * 0.85 + c.shake) * (i / float(n)) * power
-			s.turn[b] = Basis(way, by * k + rock) * s.turn[b]
+			var last: float = _twist.get(b, INF)
+			var to := last if last < INF else 0.0
+			if us.length() >= 0.2:
+				var by := atan2(out.cross(us.normalized()).dot(way), out.dot(us.normalized()))
+				if absf(by) > PI * 0.5:                # it has two broad sides
+					by -= signf(by) * PI
+				if last < INF and absf(by - last) > PI * 0.5 and absf(by - signf(by) * PI) < HIS_TURNED:       # and does not change them for a single picture
+					by -= signf(by) * PI
+				to = by
+			if last < INF and goes:
+				to = clampf(to, last - deg_to_rad(HIS_TWISTS), last + deg_to_rad(HIS_TWISTS))
+			_twist[b] = to
+			var k := HIS_SHOWS * smoothstep(-0.25, 0.45, (i + 0.6) / n)
+			var rock := 0.30 * sin(steps * 0.11 - i * 0.85 + c.shake) * (i / float(n)) * power
+			before = clampf(to * k + rock, before - HIS_WRUNG, before + HIS_WRUNG)
+			s.turn[b] = Basis(way, before) * s.turn[b]

@@ -5,7 +5,7 @@ Newest on top. What is built, what is weak, what was not checked.
 | Step (GAME.md) | State |
 |---|---|
 | Book: game, stories 1 and 2, order for Ghost Code | written, not played yet: every minute is a guess on paper |
-| 1 Remi, figure and moves | next |
+| 1 Remi, figure and moves | painted and moving: all moves of story 1 stand in `art/remi/MOVES.md`, worn by `scripts/remi_hero.gd` with the list `data/hero.json`. Tests watch all moves, all pairs of moves and slopes: the pencil never over his open face, no sudden turn of pencil or body, blows meet with the point, palms on the edge, belly on the wall. Looked at in films by noon, evening and night, also in a fight against the nibblers of this game. Not played by a person yet, no sounds. Still weak: when he listens, his hand stands beside his head and not at it; the X of the cross out lies at the far edge of a foe that stands near; out of an air row his hands pass close before his face; braking, his scarf does not swing past him; talking has no words yet; the great fish that catches him does not exist |
 | 2 The first ten minutes | open |
 | 3 Foes and bosses of story 1 | open |
 | 4 The rest of story 1 | open |

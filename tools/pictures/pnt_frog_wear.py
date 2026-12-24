@@ -48,6 +48,12 @@ def dungarees(f, b, lump, loose):
     fold = W.fold_noise(5, (0, 1, 0), (0.6, 1.0, 0.4), 0.10)
     p = M.shell(body, m, off, "denim", 5, folds=lambda q, n, of: fold(q, n) * (0.0022 + 0.0050 * of(wide)), thick=0.007)
     p.fine *= 1.1
+    # the cloth between his legs hangs on his hips more than on his thighs: a thigh that goes far ahead does not pull it down to a pouch
+    more = 0.62 * np.exp(-(p.pos[:, 0] / 0.060) ** 2)
+    for n in "lr":
+        i = b.id("thigh_" + n)
+        p.weight[:, b.id("hips")] += p.weight[:, i] * more
+        p.weight[:, i] *= 1 - more
     f.add(p, "dungarees")
     f.hidden |= W.inner(body, m > 0, 2)
     torso = body.share("chest", "belly", "hips", "neck") > 0.6

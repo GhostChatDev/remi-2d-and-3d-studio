@@ -1,0 +1,331 @@
+class_name RemiHero
+extends CmbHero
+## Remi in the game: the hero of kit combo with what only a frog can do on top. His list is data/hero.json; RemiAir has the numbers of wheel and whirligig, RemiTongue those of the tongue.
+##   var s := CmbScene.make(world, map, {"hero": RemiHero.new(), "feel": false, "list": CmbList.open("res://data/hero.json")})
+##   PntSkin.wear(s.hero, "res://art/remi");  RemiFeel.wear(s.hero, skin)
+## Buttons: jump again in the air = the pond leap; after it a tap of the stroke = the pencil wheel, holding it = the whirligig; AIM = the tongue (with down: the next kind of spark).
+## What he has not learned yet:  hero.feel.lock("wall" | "tongue" | "pencil_wheel" | "whirligig" | "skip")
+## Others may put him into a state:  hero.throws(vel)   hero.snatch(true)   hero.strolls = true
+
+signal wheeled(hits: int)
+signal licked(what: Object)
+
+const THROWN_FROM: int = 3                 # a blow so heavy throws him onto his back (ActWeight.HEAVY)
+const THROWN: Vector2 = Vector2(4.6, 7.2)      # body heights a second: back and up
+const STEPS_BACK: Vector2 = Vector2(1.7, 1.5)       # what lighter blows do: he hops back, body heights a second, twice as much for one of middle weight
+const LIES: int = 52                       # steps on his back; each button he presses takes MASH off
+const MASH: int = 5
+const UP: int = 18                         # steps from his back onto his feet
+const STICKS: int = 40                     # steps he clings to a wall before he begins to slide
+const SLIDES: float = 0.9                  # body heights a second
+const LEAPS_OFF: Vector2 = Vector2(1.15, 1.25)       # off a wall: times his run, body heights
+const STROLL: float = 0.30                 # of his run
+const WADES: float = 0.45
+
+var air := RemiAir.new()
+var tongue := RemiTongue.new()
+var strolls: bool = false
+var in_water: bool = false
+var skips: bool = true                     # the skipping stone; the end of story 1 brings it
+var _lies: int = 0
+var _grip: int = 0
+var _keys: int = 0
+
+
+func _init() -> void:
+	super()
+	tongue.hero = self
+	add_child(tongue)
+
+
+func takes(from: CmbList, tall_px: float = 240.0) -> void:
+	super(from, tall_px)
+	var h := float(feel.size.y)
+	feel.wall_slide = SLIDES * h / 60.0
+	feel.wall_reach = roundi(0.05 * h)
+	feel.kick_height = LEAPS_OFF.y * h
+	feel.kick_speed = feel.run_speed * LEAPS_OFF.x
+	feel.kick_lock = 11
+	feel.ledge = true
+	feel.ledge_steps = 24
+	feel.table["gather"] = []
+	feel.table["pencil_wheel"] = ["jump"]
+	feel.table["whirligig"] = []
+	feel.table["tongue"] = []
+	feel.table["swing"] = []
+	feel.table["thrown"] = []
+	feel.table["beetle"] = []
+	feel.table["up"] = []
+	feel.table["snatched"] = []
+
+
+func _step() -> void:
+	if on_floor or st in ["wall", "ledge", "swing"]:
+		air.rests()
+	_keys = held
+	in_water = RemiAir.wet(position - Vector2(0, 4))
+	super()
+
+
+func jump(height: float, kind: String) -> void:
+	var out := st
+	super(height, kind)
+	if kind == "air":
+		air.leapt = true
+	elif kind == "floor" and in_water:
+		vel.y *= 0.92
+		tell("out_of_water")
+	if out == "pencil_wheel":
+		air.used_wheel = false                 # from foe to foe
+
+
+func go(to: String) -> void:
+	var was := st
+	super(to)
+	if was == "pencil_wheel" and to != "pencil_wheel":
+		wheeled.emit(air.hits)
+	if to == "wall":
+		_grip = 0
+	if was == "swing" and to != "swing":
+		tongue.let_go()
+
+
+func _try_actions() -> void:
+	if st == "dead":
+		return
+	if st in ["thrown", "beetle", "up", "snatched"]:
+		return
+	if st == "whirligig":                      # a stroke, a full stop or a roll ends it at once
+		if air.t > RemiAir.STAYS and (held & ActInput.ATTACK == 0 or buf[ActInput.DASH] > 0 or stick.y > 0 and buf[ActInput.ATTACK] > 0):
+			go("air")
+		else:
+			return
+	if held & ActInput.SPECIAL == 0:
+		_whirl_anew = true
+	tongue.tries()
+	super()
+	if st == "spin":
+		_whirl_anew = false
+
+
+func _try_jump() -> void:
+	if st == "pencil_wheel":                   # the skipping stone: off what the wheel hit
+		if buf[ActInput.JUMP] > 0 and air.hits > 0 and skips and feel.has("skip") and air.t > 6:
+			jump(feel.air_jump_height, "air")
+		return
+	super()
+
+
+## His compass needs the ground, and the button pressed anew: whoever leaps out of it with the button still held leaps, and that is all.
+func can(action: String) -> bool:
+	if action == "spin" and (not on_floor or not _whirl_anew):
+		return false
+	return super(action)
+
+
+var _whirl_anew: bool = true
+
+
+## The first stroke after the pond leap: is it a tap or is it held? Everything else is a row of the list.
+func _try_attack() -> void:
+	if buf[ActInput.ATTACK] > 0 and st == "air" and air.may(self) and stick.y == 0:
+		press(ActInput.ATTACK)
+		_forget()
+		go("gather")
+		air.begins(self)
+		return
+	if st in ["gather", "pencil_wheel", "whirligig", "tongue", "swing"]:
+		return
+	super()
+
+
+## The point of his pencil meets them, not his feet: in the step of the first hit he stops with the point just in what he hits, so nothing freezes in the empty air.
+func _stops_on_them(before: float) -> void:
+	var mine := box()
+	var top := INF
+	for f: CmbFoe in CmbFoe.all:
+		if f.st == "dead":
+			continue
+		var b := f.box()
+		if b.position.x < mine.end.x + REACHES * feel.size.y and b.end.x > mine.position.x - REACHES * feel.size.y and float(b.position.y) >= before - 4.0:
+			top = minf(top, b.position.y)
+	var there := top + POINT * feel.size.y + 10.0
+	if position.y > there and there >= before:
+		position.y = there
+
+
+## While he falls he steers a little, so that the point comes down on somebody and not beside him.
+func _aims() -> void:
+	var h := float(feel.size.y)
+	var by := INF
+	for f: CmbFoe in CmbFoe.all:
+		if f.st != "dead" and f.box().position.y > position.y - 0.3 * h:
+			var d := f.position.x - (position.x + facing * POINT_AHEAD * h)
+			if absf(d) < STEERS.x * h and absf(d) < absf(by):
+				by = d
+	if by != INF:
+		var step := clampf(by, -STEERS.y * h, STEERS.y * h)
+		var there := Rect2i(int(position.x + step) - size.x / 2, int(position.y) - size.y, size.x, size.y - 24)
+		if not ActWorld.solid(there):
+			position.x = roundf(position.x + step)
+
+
+const POINT_AHEAD: float = 0.32            # and so far ahead of him
+const STEERS: Vector2 = Vector2(0.60, 0.05)      # from how far, and how much in a step
+const POINT: float = 0.045                 # body heights: so far the point of the pencil is over his feet in the full stop
+const REACHES: float = 0.25
+
+
+func _hit_with(r: Rect2i) -> void:
+	if attack.name == "full_stop" and not connected and vel.y > 0.0:
+		_stops_on_them(position.y - vel.y)
+	super(r)
+
+
+func _do_state() -> void:
+	if st == "attack" and attack != null and attack.name == "full_stop" and not on_floor and not connected and t < attack.startup + 30:
+		_aims()
+	match st:
+		"gather": air.gathers(self)
+		"pencil_wheel": air.wheels(self)
+		"whirligig": air.hangs(self)
+		"tongue": tongue.shoots()
+		"swing": tongue.swings()
+		"thrown": _flies()
+		"beetle": _on_his_back()
+		"up": _gets_up()
+		"snatched": vel = Vector2.ZERO
+		_: super()
+
+
+## The list steers him also here.
+func steers() -> void:
+	_steer()
+
+
+func falls(part: float = 1.0) -> void:
+	_fall(part)
+
+
+func lands(down: float) -> void:
+	_land(down)
+
+
+## Slower in water, and slowly when he only strolls.
+func _stand() -> void:
+	var usual := feel.run_speed
+	if in_water or strolls:
+		feel.run_speed *= WADES if in_water else STROLL
+	super()
+	feel.run_speed = usual
+
+
+## Sticky feet: first he holds, then he slides.
+func _wall() -> void:
+	var ahead := box().end.x if wall_side > 0 else box().position.x - 1
+	if not ActWorld.solid(Rect2i(ahead, int(position.y - 0.42 * feel.size.y), 1, 1)):      # only his feet touch it: he hops over the edge
+		go("air")
+		vel = Vector2(wall_side * feel.run_speed * 0.5, -0.045 * feel.size.y)
+		return
+	var usual := feel.wall_slide
+	_grip += 1
+	feel.wall_slide = usual * smoothstep(STICKS, STICKS + 20.0, _grip) + 0.001
+	super()
+	feel.wall_slide = usual
+
+
+func _sparks() -> void:
+	var was := held
+	if stick.y <= 0:
+		held &= ~ActInput.AIM                   # alone it is the tongue
+	super()
+	held = was
+
+
+# --- being hit -------------------------------------------------------------------------------------------------------------------------------------
+
+func take(hit: Dictionary) -> String:
+	if st in ["beetle", "up", "snatched"]:
+		return "miss"
+	var flew := not on_floor
+	var looks := facing
+	var got := super(hit)
+	if got == "hit" and hp > 0 and (ActWeight.of(hit.get("weight", 1)) >= THROWN_FROM or flew and ActWeight.of(hit.get("weight", 1)) >= 2) and hit.get("kind", "") != "spikes":
+		throws(Vector2(-facing * THROWN.x, -THROWN.y) * feel.size.y / 60.0)
+	elif got == "hit" and hp > 0 and not flew:
+		var away := -facing
+		facing = looks                         # from behind he does not turn round first
+		vel = Vector2(away, -1.0) * STEPS_BACK * feel.size.y / 60.0 * clampf(ActWeight.of(hit.get("weight", 1)), 1, 2)
+	return got
+
+
+## Thrown through the air, and onto his back like a beetle.
+func throws(with: Vector2) -> void:
+	go("thrown")
+	vel = with
+	on_floor = false
+	_fresh = true
+	hurt.safe = maxi(hurt.safe, LIES + UP + 40)
+
+
+func _flies() -> void:
+	_fall()
+	move(vel)
+	if wall != 0:
+		vel.x = -vel.x * 0.35
+	if on_floor and t > 2:
+		tell("land", {"weight": 3})
+		go("beetle")
+		_lies = LIES
+
+
+func _on_his_back() -> void:
+	vel.x = move_toward(vel.x, 0.0, feel.run_speed * 0.06)
+	vel.y = 0.0
+	move(vel)
+	for b: int in buf:
+		if buf[b] >= feel.buffer:
+			buf[b] = 0
+			_lies -= MASH
+	_lies -= 1
+	if _lies <= 0:
+		go("up")
+
+
+func _gets_up() -> void:
+	vel = Vector2.ZERO
+	move(vel)
+	if t >= UP:
+		go("stand")
+
+
+## The great fish has him, or lets him go.
+func snatch(yes: bool) -> void:
+	go("snatched" if yes else "air")
+	on_floor = false
+
+
+# --- picture ---------------------------------------------------------------------------------------------------------------------------------------
+
+func state() -> Dictionary:
+	var s := super()
+	if st == "stand" and _spun > 0 and stick.x == 0 and s.clip == "run":           # out of the whirl he comes down first, whatever speed is left
+		s.merge({"clip": "spin", "phase": "recovery", "t": 1.0 - float(_spun) / SPUN_STEPS}, true)
+	if st in ["gather", "pencil_wheel", "whirligig", "tongue", "swing", "thrown", "beetle", "up", "snatched"]:
+		s.attack = ""
+	match st:
+		"gather", "pencil_wheel", "whirligig":
+			s.merge({"clip": st, "phase": "loop", "t": 0.0}, true)
+			s.merge(air.told(self), true)
+		"tongue" when tongue.hook != Vector2.INF: s.merge({"clip": "swing", "phase": "loop", "t": 0.0, "hangs": tongue.towards(), "goes": 0.0, "still": 0.0}, true)      # his snout goes up to the hook
+		"tongue": s.merge({"clip": "tongue" if on_floor else "fall", "phase": "active", "t": tongue.part()}, true)
+		"swing": s.merge({"clip": "swing", "phase": "loop", "t": 0.0, "hangs": tongue.lean(), "goes": tongue.goes(), "still": tongue.still()}, true)
+		"thrown": s.merge({"clip": "launched", "phase": "stun", "t": clampf(t / 24.0, 0.0, 1.0)}, true)
+		"beetle": s.merge({"clip": "beetle", "phase": "loop", "t": 0.0}, true)
+		"up": s.merge({"clip": "up", "phase": "active", "t": float(t) / UP}, true)
+		"snatched": s.merge({"clip": "snatched", "phase": "loop", "t": 0.0}, true)
+		"wall": s.merge({"clip": "wall_slide", "phase": "loop"}, true)
+		"stand":
+			if s.clip == "run" and (strolls or in_water):
+				s.clip = "wade" if in_water else "walk"
+	return s

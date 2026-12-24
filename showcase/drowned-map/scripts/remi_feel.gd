@@ -17,6 +17,7 @@ const HEART: Color = Color("#f08a2c")
 
 var hero: ActBody
 var tall: float = 240.0
+var _skin: PntFrogSkin = null
 var wet: bool = false
 var tones: Array[Color] = DUST             # of the ground; a place may set its own
 var bits: Array[Dictionary] = []
@@ -33,7 +34,8 @@ static func wear(who: ActBody, skin: PntSkin) -> RemiFeel:
 	who.add_child(f)
 	who.moved.connect(f._heard)
 	if skin is PntFrogSkin:
-		(skin as PntFrogSkin).slapped.connect(f._slapped)
+		f._skin = skin
+		f._skin.slapped.connect(f._slapped)
 	if ActJuice.current != null:
 		ActJuice.current.numbers = false
 		ActJuice.current.painter = f._juice
@@ -41,15 +43,21 @@ static func wear(who: ActBody, skin: PntSkin) -> RemiFeel:
 
 
 func _slapped(_side: String, at: Vector2) -> void:
-	cloud(Vector2(at.x, hero.drawn_at().y), 0.7, -float(hero.facing))
+	var stops: bool = _skin != null and (_skin.moves as PntFrogMoves).run.brake >= 0         # his heels push it before him
+	cloud(Vector2(at.x, hero.drawn_at().y), 0.8 if stops else 0.7, float(hero.facing) * (0.6 if stops else -1.0))
 
 
 func _heard(what: String, _how: Dictionary) -> void:
 	var feet := hero.drawn_at()
 	match what:
 		"start": cloud(feet - Vector2(0.10 * tall * hero.facing, 0), 0.9, -float(hero.facing))
-		"skid": cloud(feet + Vector2(0.28 * tall * hero.facing, 0), 1.0, float(hero.facing))
-		"jump": cloud(feet, 0.9, 0.0)
+		"jump":
+			if _how.get("kind", "") == "air":
+				_kick = PntFrogAir.KICKS
+			else:
+				cloud(feet, 0.9, 0.0)
+		"out_of_water":
+			splash(feet, 1.0)
 		"land":
 			cloud(feet - Vector2(0.14 * tall, 0), 1.0, -1.0)
 			cloud(feet + Vector2(0.14 * tall, 0), 1.0, 1.0)
@@ -57,6 +65,10 @@ func _heard(what: String, _how: Dictionary) -> void:
 
 func _juice(what: String, at: Vector2, weight: int, dir: Vector2) -> void:
 	if what == "hit":
+		if _skin != null and (_skin.moves as PntFrogMoves).blow == "stone":      # a full stop: it is the point that hits
+			at = PntSolve.seen((_skin.moves as PntFrogMoves).solve.point()) * Vector2(hero.facing, 1) * tall + hero.drawn_at()
+			dir = Vector2.UP
+			at += Vector2.DOWN * tall * 0.22
 		scratch(at, weight, dir)
 	else:
 		cloud(at, 0.6, dir.x)
@@ -84,7 +96,91 @@ func scratch(at: Vector2, weight: int, dir: Vector2) -> void:
 		bits.append({"kind": "scratch", "at": at, "v": Vector2.from_angle(a), "r": tall * (0.10 + 0.045 * weight) * _dice.randf_range(0.6, 1.2), "age": 0, "lives": SCRATCH, "turn": _dice.randf_range(-0.2, 0.2)})
 
 
+## Under the feet of the pond leap: a ring as on water, a few drops, and for a moment the faint outline of a lily leaf.
+func ring(at: Vector2, much: float = 1.0) -> void:
+	bits.append({"kind": "leaf", "at": at, "v": Vector2(hero.facing, 0), "r": tall * 0.40 * much, "age": 0, "lives": 24, "turn": 0.0})
+	for i in 2:
+		bits.append({"kind": "ring", "at": at + Vector2(0, tall * 0.02 * i), "v": Vector2.ZERO, "r": tall * (0.56 - 0.20 * i) * much, "age": -4 * i, "lives": 32, "turn": _dice.randf() * TAU})
+	splash(at, 0.55 * much)
+
+
+func splash(at: Vector2, much: float) -> void:
+	for i in roundi(10 * much):
+		var side := _dice.randf_range(-1.0, 1.0)
+		bits.append({"kind": "drop", "at": at + Vector2(side * tall * 0.12, 0), "v": Vector2(side * 0.016, -_dice.randf_range(0.010, 0.028)) * tall, "r": tall * _dice.randf_range(0.010, 0.022), "age": 0, "lives": DROP, "turn": 0.0})
+
+
+## The crash of the great swing: dust to both sides, splinters of wood and lead fly up.
+func crash(at: Vector2, much: float) -> void:
+	cloud(at, 1.25 * much, 1.0)
+	cloud(at, 1.10 * much, -1.0)
+	for i in roundi(9 * much):
+		var side := _dice.randf_range(-0.8, 1.0) * hero.facing
+		bits.append({"kind": "splinter", "at": at, "v": Vector2(side * 0.024, -_dice.randf_range(0.016, 0.044)) * tall, "r": tall * _dice.randf_range(0.018, 0.040), "age": 0, "lives": 30, "turn": _dice.randf() * TAU})
+
+
+## What his skin knows better than any signal: when his toes kick, when the point of the pencil is on the floor.
+func _looks() -> void:
+	if _skin == null:
+		return
+	var m := _skin.moves as PntFrogMoves
+	if _kick > 0:
+		_kick -= 1
+		if _kick == 0:
+			ring(hero.drawn_at() + Vector2(-0.08 * tall * hero.facing, -0.02 * tall))
+	var on: bool = (m.solve.strikes > 0.9 and m.blow == "ferry") or (m.blow == "stone" and m._phase == "recovery")
+	if on and not _struck:
+		var at := PntSolve.seen(m.solve.point()) * Vector2(hero.facing, 1) * tall + hero.drawn_at()
+		at.y = hero.drawn_at().y
+		crash(at, 1.0 if not _again else 0.5)
+		if m.blow == "stone":
+			bits.append({"kind": "dot", "at": at + Vector2(0, 0.012 * tall), "v": Vector2.ZERO, "r": tall * 0.21, "lies": _lies(at), "age": 0, "lives": 44, "turn": _dice.randf() * TAU})
+		_again = true
+	elif m.blow != "ferry":
+		_again = false
+	_struck = on
+	if m.blow == "whirligig" and m.life % 5 == 0:         # the wind under him reaches the ground
+		var low := float(hero.position.y)
+		for i in 9:
+			if ActWorld.solid(Rect2i(int(hero.position.x) - 2, int(hero.position.y) + i * int(tall * 0.25), 4, 4)):
+				low = hero.position.y + i * tall * 0.25
+				for side: float in [-1.0, 1.0]:
+					cloud(Vector2(hero.position.x + side * tall * _dice.randf_range(0.2, 0.6), low), 0.55, side)
+				break
+
+
+var _kick: int = 0
+var _struck: bool = false
+var _again: bool = false
+
+
+const RESTS: int = 9                       # so many quiet steps on dry ground, then he shakes himself
+var drips: int = 0                         # above 0: he was in the water and has not shaken himself yet
+var _rests: int = 0
+
+
+## Out of the water: he leaves wet drops, and as soon as he stands still on dry ground he shakes himself, once.
+func _dries() -> void:
+	if not hero is RemiHero or _skin == null:
+		return
+	var he := hero as RemiHero
+	if he.in_water:
+		drips = 1
+		_rests = 0
+	elif drips > 0:
+		drips += 1
+		if drips % 14 == 0 and drips < 200:
+			splash(hero.drawn_at() + Vector2(0, -0.2 * tall), 0.12)
+		_rests = _rests + 1 if he.st == "stand" and he.on_floor and he.held == 0 else 0
+		if _rests >= RESTS:
+			drips = 0
+			_skin.play("shake")
+
+
 func _physics_process(_delta: float) -> void:
+	if ActStep.running():
+		_looks()
+		_dries()
 	if ActStep.running() and not bits.is_empty():
 		for b in bits:
 			b.age += 1
@@ -94,6 +190,10 @@ func _physics_process(_delta: float) -> void:
 			elif b.kind == "drop":
 				b.at += b.v
 				b.v.y += tall * 0.0016
+			elif b.kind == "splinter":
+				b.at += b.v
+				b.v = Vector2(b.v.x * 0.97, b.v.y + tall * 0.0022)
+				b.turn += b.v.x * 0.03
 		bits = bits.filter(func(b: Dictionary) -> bool: return b.age < b.lives)
 	queue_redraw()
 
@@ -107,6 +207,10 @@ func _draw() -> void:
 		match b.kind:
 			"drop": _drop(b)
 			"scratch": _scratch(b)
+			"ring": _ring(b)
+			"dot": _dot(b)
+			"leaf": _leaf(b)
+			"splinter": _splinter(b)
 
 
 ## A lump with an uneven edge that opens and then crumbles from its middle outwards.
@@ -149,3 +253,93 @@ func _scratch(b: Dictionary) -> void:
 		var m: Vector2 = a.lerp(c, 0.42) + bow
 		var side := way.orthogonal() * wide * 1.5
 		draw_colored_polygon([a, m + side, c, m - side], Color(pass_[0], pass_[2] * fade))
+
+
+## A ring that opens on water nobody sees: broader before than behind, uneven, light over dark.
+func _ring(b: Dictionary) -> void:
+	if b.age < 0:
+		return
+	var u: float = float(b.age) / b.lives
+	var r: float = b.r * (0.30 + 0.85 * sqrt(u))
+	var fade := 1.0 - smoothstep(0.45, 1.0, u)
+	for tone in 3:
+		var outer := PackedVector2Array()
+		var inner := PackedVector2Array()
+		var wide: float = b.r * [0.150, 0.100, 0.042][tone] * (1.0 - 0.6 * u)
+		for i in 33:
+			var a := TAU * i / 32.0
+			var k := maxf(wide * (0.75 + 0.45 * sin(a) + 0.35 * sin(a * 3.0 + float(b.turn))), tall * 0.0015)
+			var on := Vector2(cos(a), sin(a) * 0.24)
+			outer.append(b.at + on * (r + k))
+			inner.append(b.at + on * (r - k * 0.5))
+		for i in 32:
+			draw_colored_polygon([outer[i], outer[i + 1], inner[i + 1], inner[i]], Color(WATER[tone], [0.70, 0.95, 1.0][tone] * fade))
+
+
+## The full stop he sets on the ground, pressed with a pencil: nearly black in its middle, where he pressed most, grainy at its edge, a small orange heart, a few crumbs of lead. It lies
+## as the ground lies.
+func _dot(b: Dictionary) -> void:
+	var u: float = float(b.age) / b.lives
+	var r: float = b.r * smoothstep(-0.05, 0.10, u) * (1.0 + 0.10 * sin(minf(u * 9.0, PI)))
+	var fade := 1.0 - smoothstep(0.55, 1.0, u)
+	draw_set_transform(b.at, float(b.get("lies", 0.0)), Vector2(1.0, 0.30))
+	var grain := RandomNumberGenerator.new()
+	grain.seed = int(float(b.turn) * 1000.0)
+	for pass_: Array in [[1.0, 0.30], [0.90, 0.45], [0.78, 0.62], [0.60, 0.80]]:
+		var edge := PackedVector2Array()
+		for i in 40:
+			edge.append(Vector2.from_angle(TAU * i / 40.0) * maxf(r * pass_[0] * grain.randf_range(0.93, 1.05), 1.0))
+		draw_colored_polygon(edge, Color(LEAD, pass_[1] * fade))
+	for i in 34:                                  # the strokes of the lead go round, and their ends are seen at the edge
+		var a := TAU * i / 34.0 + grain.randf_range(-0.1, 0.1)
+		var far := r * grain.randf_range(0.74, 1.10)
+		draw_line(Vector2.from_angle(a) * far, Vector2.from_angle(a + grain.randf_range(0.14, 0.34)) * far * grain.randf_range(0.94, 1.04), Color(LEAD, 0.75 * fade), tall * grain.randf_range(0.006, 0.014), true)
+	var heart := PackedVector2Array()
+	for i in 18:
+		heart.append(Vector2(-0.10, -0.08) * r + Vector2.from_angle(TAU * i / 18.0) * maxf(r * 0.24 * grain.randf_range(0.88, 1.1), 1.0))
+	draw_colored_polygon(heart, Color(HEART, 0.95 * fade))
+	for i in 9:
+		var a := grain.randf_range(0.0, TAU)
+		draw_circle(Vector2.from_angle(a) * r * grain.randf_range(1.12, 1.55), tall * grain.randf_range(0.006, 0.014), Color(LEAD, 0.8 * fade), true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+## How the ground lies there, radians.
+func _lies(at: Vector2) -> float:
+	var y: Array[float] = []
+	for side: float in [-1.0, 1.0]:
+		var x := int(at.x + side * tall * 0.2)
+		var n := int(at.y - tall * 0.3)
+		while n < int(at.y + tall * 0.3) and not ActWorld.solid(Rect2i(x, n, 1, 1)):
+			n += 1
+		y.append(float(n))
+	var lies := atan2(y[1] - y[0], tall * 0.4)
+	return lies if absf(lies) < 0.7 else 0.0
+
+
+## A lily leaf nobody else sees: it carries him for a moment, dips under his toes and is gone. Painted, with its notch and its veins.
+func _leaf(b: Dictionary) -> void:
+	var u: float = float(b.age) / b.lives
+	var fade := smoothstep(0.0, 0.08, u) * (1.0 - smoothstep(0.35, 1.0, u))
+	var way: float = (b.v as Vector2).x
+	var dips := tall * 0.05 * sin(PI * minf(u * 2.2, 1.0))
+	var mid: Vector2 = b.at + Vector2(0, dips)
+	for tone in 3:
+		var edge := PackedVector2Array()
+		for i in 29:
+			var a := lerpf(0.30, TAU - 0.30, i / 28.0)
+			edge.append(mid + Vector2(cos(a) * way, sin(a) * (0.24 - 0.06 * sin(PI * u))) * b.r * [1.0, 0.95, 0.80][tone] + Vector2(0, [0.016, 0.0, -0.004][tone] * tall))
+		edge.append(mid + Vector2(0.12 * way, 0) * b.r)
+		draw_colored_polygon(edge, Color([Color("#2f6a4c"), Color("#7dbb7c"), Color("#a5d694")][tone], [0.45, 0.40, 0.30][tone] * fade))
+	for a: float in [1.1, 2.1, 3.14, 4.2, 5.2]:
+		draw_line(mid + Vector2(0.10 * way, 0) * b.r, mid + Vector2(cos(a) * way, sin(a) * 0.22) * b.r * 0.86, Color("#e6f6cf", 0.45 * fade), tall * 0.006, true)
+
+
+func _splinter(b: Dictionary) -> void:
+	var u: float = float(b.age) / b.lives
+	var way: Vector2 = Vector2.from_angle(b.turn) * float(b.r)
+	var side: Vector2 = way.orthogonal() * 0.22
+	var fade := 1.0 - smoothstep(0.6, 1.0, u)
+	var at: Vector2 = b.at
+	draw_colored_polygon([at + way * 1.2, at + side * 1.7, at - way, at - side * 1.7], Color(LEAD, 0.9 * fade))
+	draw_colored_polygon([at + way * 0.9, at + side, at - way * 0.7, at - side], Color(HEART, fade))

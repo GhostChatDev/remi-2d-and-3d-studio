@@ -1,0 +1,61 @@
+{
+	"format": 1,
+	"say": [
+		"The foes of the first ten minutes. Lengths are body heights of Remi, times are steps (60 a second), speeds are body heights a second. The words of \"kinds\" are those of kit combo: they are explained in kit/combo/data/foes.json.",
+		"\"manners\" is what only this game knows (scripts/map_foe.gd); what each word means stands at the end.",
+		"attack bite: a leap that ends in a snapping mouth. attack curve: a dive that goes down to him in a bow and up again on his other side."
+	],
+	"kinds": {
+		"nibbler": {"say": "The usual one", "looks": "nibbler", "tall": 0.80, "wide": 0.44, "health": 80, "damage": 9, "speed": 2.3, "keeps": 1.3, "strikes_from": 1.15, "rest": 46, "juggle": 10, "patience": 12, "weight": 0.78, "colour": "#7a3d63", "xp": 10, "material": "cloth",
+			"attack": {"type": "bite", "warn": 32, "active": 15, "recover": 50, "box": [0.0, 0.05, 0.42, 0.75], "lunge": 3.6, "high": 0.24}},
+		"nibbler_long": {"say": "Thin and careful: it comes from farther away", "looks": "nibbler_long", "tall": 0.90, "wide": 0.42, "health": 92, "damage": 11, "speed": 2.0, "keeps": 1.6, "strikes_from": 1.45, "rest": 62, "juggle": 10, "patience": 12, "weight": 0.78, "colour": "#63345f", "xp": 12, "material": "cloth",
+			"attack": {"type": "bite", "warn": 38, "active": 18, "recover": 56, "box": [0.0, 0.10, 0.44, 0.92], "lunge": 4.0, "high": 0.30}},
+		"nibbler_small": {"say": "Small and quick: more fright than bite", "looks": "nibbler_small", "tall": 0.60, "wide": 0.36, "health": 52, "damage": 6, "speed": 2.9, "keeps": 1.15, "strikes_from": 0.95, "rest": 38, "juggle": 11, "patience": 14, "weight": 0.86, "colour": "#87405f", "xp": 7, "material": "cloth",
+			"attack": {"type": "bite", "warn": 26, "active": 13, "recover": 44, "box": [0.0, 0.0, 0.34, 0.58], "lunge": 3.5, "high": 0.26}},
+		"old_nibbler": {"say": "The one that leads them. Nobody steps out of his bite, only a roll goes through it", "looks": "old_nibbler", "tall": 1.36, "wide": 0.84, "health": 300, "damage": 18, "speed": 1.25, "keeps": 1.7, "strikes_from": 1.75, "rest": 84, "juggle": 7, "patience": 10, "weight": 0.46, "armour": 5, "mends": 480, "colour": "#5c3450", "xp": 60, "material": "cloth",
+			"attack": {"type": "bite", "warn": 58, "active": 22, "recover": 92, "box": [-0.25, 0.0, 0.95, 1.55], "lunge": 5.4, "high": 0.34, "weight": "heavy", "pierces_guard": true}},
+		"flitter": {"say": "A dry husk with a light. Hangs over him, then dives in a bow", "looks": "flitter", "tall": 0.50, "wide": 0.44, "health": 38, "damage": 5, "speed": 2.8, "keeps": 1.5, "over": 1.30, "strikes_from": 2.9, "rest": 84, "juggle": 8, "patience": 9, "weight": 1.1, "flies": true, "colour": "#a8483a", "xp": 9, "material": "wood",
+			"attack": {"type": "curve", "warn": 40, "steps": 46, "active": 46, "recover": 34}},
+		"flitter_pale": {"say": "An older husk: hangs higher and comes faster", "looks": "flitter_pale", "tall": 0.50, "wide": 0.42, "health": 34, "damage": 6, "speed": 3.1, "keeps": 1.8, "over": 1.62, "strikes_from": 3.2, "rest": 70, "juggle": 8, "patience": 9, "weight": 1.15, "flies": true, "colour": "#7d4560", "xp": 10, "material": "wood",
+			"attack": {"type": "curve", "warn": 36, "steps": 38, "active": 38, "recover": 32}}
+	},
+	"manners": {
+		"nibbler": {"figure": 0.80, "back_from": 20, "back_steps": 20, "back": 0.95, "back_high": 0.30, "stride": 0.62, "feints": 0.34},
+		"nibbler_long": {"figure": 0.86, "back_from": 24, "back_steps": 22, "back": 1.25, "back_high": 0.34, "stride": 0.74, "feints": 0.26},
+		"nibbler_small": {"figure": 0.60, "back_from": 15, "back_steps": 18, "back": 0.90, "back_high": 0.32, "stride": 0.42, "feints": 0.55},
+		"old_nibbler": {"figure": 1.32, "back_from": 0, "back_steps": 0, "back": 0.0, "back_high": 0.0, "stride": 0.86, "feints": 0.0, "leads": true, "roars": 64, "stuck": 64},
+		"flitter": {"figure": 0.80, "sinks": 0.19, "sways": 0.20, "light": 1.0},
+		"flitter_pale": {"figure": 0.78, "sinks": 0.18, "sways": 0.28, "light": 0.8}
+	},
+	"crowd": {"turns": 2, "gap": 30, "row_gap": 42, "apart": 0.60, "brave_turns": 1, "brave_gap": 20, "brave_rest": 0.6, "flees": 110, "flees_to": 3.0},
+	"mix": ["nibbler", "nibbler_small", "nibbler_long", "nibbler", "nibbler_small", "nibbler_long", "nibbler", "nibbler_small"],
+	"words": {
+		"manners": {
+			"figure": "how tall the picture is, from the soles to the crown",
+			"back_from": "step after its bite from which it hops back; until then it stands open",
+			"back_steps": "steps this hop takes",
+			"back": "how far it hops back",
+			"back_high": "and how high",
+			"stride": "how far one round of its legs carries it",
+			"feints": "how far one that waits jumps forward now and then, without biting",
+			"leads": "true: while it stands the others are braver, and when it falls they run",
+			"roars": "steps of its roar, once when it sees him and once when half of its health is gone",
+			"stuck": "steps its teeth stay in the ground when its bite hit nobody",
+			"sinks": "how far the picture hangs below its place",
+			"sways": "how far it is carried to and fro by the wind",
+			"light": "how bright the light in it is"
+		},
+		"crowd": {
+			"turns": "so many may strike at a time",
+			"gap": "steps between two who begin",
+			"row_gap": "the same while his strokes land one after the other: who fights well is not torn out of it by everybody",
+			"apart": "body heights two of them keep",
+			"brave_turns": "so many more while one stands that leads",
+			"brave_gap": "steps between two who begin then",
+			"brave_rest": "part of their rest between two bites then",
+			"flees": "steps they run away when the one that led them falls",
+			"flees_to": "how far away they run"
+		},
+		"mix": "in this order the sizes come when a wave only says how many"
+	}
+}

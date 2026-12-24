@@ -3,7 +3,7 @@ extends RefCounted
 ## Everything a combo fight needs, put into a world in the right order. The lab, the check, the tests and a first game begin here.
 ##   var s := CmbScene.make(view.world, map)                       hero, mote, sparks, crowd, counter, shots, juice, camera
 ##   s.foe("grunt", Vector2(1200, 900));  s.crowd.call_wave(...)     s.hero.control = func() -> int: ...
-## Options: list = CmbList, tall = px of the hero, seed, camera = false, feel = false (no FxFeel, for tests without a picture).
+## Options: hero = a CmbHero of your own, list = CmbList, tall = px of the hero, seed, camera = false, feel = false (no FxFeel, for tests without a picture).
 
 var world: Node
 var map: ActMap
@@ -28,7 +28,7 @@ static func make(world_: Node, map_: ActMap, options: Dictionary = {}) -> CmbSce
 	s.list = options.get("list", CmbList.open())
 	s.tall = options.get("tall", 240.0)
 	ActStep.reset()
-	s.hero = CmbHero.new()
+	s.hero = options.hero if options.has("hero") else CmbHero.new()
 	s.hero.takes(s.list, s.tall)
 	s.sparks = CmbSparks.new()
 	s.sparks.learn(s.list, s.tall)

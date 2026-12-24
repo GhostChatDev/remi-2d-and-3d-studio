@@ -81,12 +81,13 @@ def moved(shape, p, low, head):
         q[:, 0] += np.where(p[:, 0] < 0, -0.012, -0.010) * corner
     elif shape == "round":
         k = np.exp(-(dy / 0.085) ** 2)
-        to = np.where(u < 1, 0.50 * u, np.where(u < 2.4, 0.50 + (u - 1) * 1.90 / 1.4, u))          # the lips slide round his head to the middle, the cheeks are drawn after them
+        to = np.where(u < 1, 0.32 * u, np.where(u < 2.4, 0.32 + (u - 1) * 2.08 / 1.4, u))          # the lips slide round his head to the middle, the cheeks are drawn after them
         a = np.sign(phi) * (u + (to - u) * k) * WIDE - phi
         q = turned(p, a)
         q[:, 1] -= (lips(phi) - LIP) * k * 0.95
     elif shape == "aside":
-        k = np.exp(-(dy / np.where(dy > 0, 0.075, 0.13)) ** 2) * soft(np.radians(150) - np.abs(phi), 0, np.radians(95))
+        k = np.exp(-(dy / np.where(dy > 0, 0.075, 0.19)) ** 2) * soft(np.radians(150) - np.abs(phi), 0, np.radians(95))
+        k *= np.where(phi > 0, soft(2.1 - u, 0.0, 1.0), 1.0)         # the far cheek stays where it is, with its freckles
         q = turned(p, -ASIDE * k)
     elif shape == "grit":
         q[:, 1] += 0.0130 * np.sin(phi * 9.5 + 0.4) * np.exp(-(dy / 0.034) ** 2) * (u < 1.05)
@@ -205,14 +206,14 @@ def head_pieces(f, b, skin):
         f.add(p, "mouth")
     q, t = M.ball((0, 0, 0), (1, 1, 1), 9, 14)
     q[:, 1] += 0.35 * soft(q[:, 2], 0.0, 1.0) - 0.25 * np.exp(-(q[:, 0] / 0.25) ** 2) * (q[:, 1] > 0)
-    at = q * [0.100, 0.026, 0.084] + [0, LIP - 0.010, 0.088]
+    at = q * [0.062, 0.024, 0.062] + [0, LIP - 0.010, 0.104]
     p = Piece("tongue", at, t, one(len(at)), (0, 0, 1), line=0.35, fine=0.7)
     drop = 0.108 * (0.46 + 0.34 * soft(at[:, 2], 0.03, 0.16))
-    p.shapes = {"open": np.stack([0 * drop, -drop + 0.012, 0.004 + 0 * drop], 1), "round": np.stack([-0.45 * at[:, 0], 0 * drop, 0 * drop], 1), "aside": turned(at, np.full(len(at), -ASIDE * 0.9)) - at}
+    p.shapes = {"open": np.stack([0 * drop, -drop + 0.012, 0.004 + 0 * drop], 1), "round": np.stack([-0.45 * at[:, 0], 0 * drop, 0 * drop], 1), "aside": turned(at, np.full(len(at), -ASIDE * 0.9)) * [0.80, 1, 0.80] - at}          # further in, or it would look out through his cheek
     f.add(p, "mouth")
     for at, r in _spots(shape):                   # three freckles on each cheek
         up = shape.slope(at[None])[0]
-        disc(f, "freckle", at, up, r, r * 0.94, one, "face", {s: (lambda q, s=s: moved(s, q, np.zeros(len(q), bool), shape)) for s in SHAPES if s != "small"})
+        disc(f, "freckle", at, up, r * 1.22, r, one, "face", {s: (lambda q, s=s: moved(s, q, np.zeros(len(q), bool), shape)) for s in SHAPES if s != "small"})
     for s in (1, -1):                             # nostrils
         c = shape.onto(np.array([[s * 0.024, 0.782, 0.21]]))[0]
         q, t = M.ball(c, (0.0085, 0.0062, 0.0060), 6, 9)
@@ -272,7 +273,8 @@ def eyes(f, b, skin):
             r_ = (0.0062 if way > 0 else 0.0046) * np.sqrt(np.maximum(np.cos(be), 0.12))
             q, t, _ = M.tube(rim, r_, r_, 6, Z)
             p = Piece("ink", q, t, f.one(len(q), lid + n), line=0.0, fine=0.4)
-            p.shapes = {"small": np.zeros((len(q), 3))}
+            middle = np.vstack([np.repeat(rim, 6, 0), rim[0], rim[-1]])
+            p.shapes = {"small": np.zeros((len(q), 3)), "bow": (q - middle) * (1.7 if way > 0 else 1.2) + unit(middle - c) * 0.004}
             f.add(p, "lid")
 
 
@@ -342,12 +344,15 @@ def feet(f, b, skin):
             p.param[:, 0] = np.concatenate([u.reshape(-1)] * 2)
 
 
-FRECKLES = [(0.915, 0.778, 0.0155), (1.105, 0.758, 0.0130), (0.995, 0.735, 0.0115)]          # how far round, how high, how large: as on the page
+FRECKLES = [(0.176, 0.776, 0.0165), (0.209, 0.752, 0.0140), (0.180, 0.727, 0.0125)]          # beside, how high, how large, as we see them from the front: between eye and corner of the mouth, as on the page
 
 
 def _spots(head):
+    """Places on his cheeks that lie there when one looks from the front."""
     out = []
-    for a, y, r in FRECKLES:
+    for x, y, r in FRECKLES:
+        z = np.linspace(0.0, 0.26, 105)
+        z = z[head(np.stack([np.full(105, x), np.full(105, y), z], 1)) < 0].max()
         for s in (1, -1):
-            out.append((head.onto(np.array([[s * np.sin(a) * 0.25, y + 0.022, np.cos(a) * 0.2]]))[0], r))
+            out.append((head.onto(np.array([[s * x, y, z]]))[0], r))
     return out

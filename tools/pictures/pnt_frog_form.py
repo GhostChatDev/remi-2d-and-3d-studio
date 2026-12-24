@@ -7,8 +7,9 @@ import pnt_mesh as M
 
 
 # moves of the face: mouth open, corners up more, corners down, small and round, a wavy line; the dark of the eye small; the mouth slid round to his right (whoever draws a face from
-# the side turns its mouth to the one who looks), a smile on one side only
-SHAPES = ["open", "smile", "frown", "round", "grit", "small", "aside", "smirk"]
+# the side turns its mouth to the one who looks), a smile on one side only,
+# and the line on which his lids meet drawn as one bold bow
+SHAPES = ["open", "smile", "frown", "round", "grit", "small", "aside", "smirk", "bow"]
 
 EYE = np.array([0.130, 0.893, 0.052])       # its middle, on his left
 EYE_R = 0.080
@@ -16,9 +17,9 @@ LID_R = 0.0884
 EYE_OUT = np.radians(13)                    # so far they look past each other
 UP, LOW = np.radians(80), np.radians(-72)   # where the edges of the lids are while he looks calmly
 PUPIL = np.radians(50)
-WIDE = np.radians(45)                       # his mouth goes so far round to each side
-LIP, RISE = 0.684, 0.074                    # how high the middle of his mouth is, and how much higher its corners: his face at rest smiles
-ASIDE = np.radians(40)                      # so far "aside" slides his mouth
+WIDE = np.radians(28)                       # his mouth goes so far round to each side
+LIP, RISE = 0.690, 0.060                    # how high the middle of his mouth is, and how much higher its corners: his face at rest smiles
+ASIDE = np.radians(44)                      # so far "aside" slides his mouth
 R = 0.036                                   # the pencil, half its thickness
 POINT, END = 0.95, -0.80                    # from the hand to its point and to the end of its eraser
 TOES = np.radians([-33, 0, 33])

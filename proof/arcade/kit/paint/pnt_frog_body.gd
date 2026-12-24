@@ -3,7 +3,8 @@ extends PntBody
 ## The body "frog" in the picture of a game, and his face: eyes that roll in their lids and blink one after the other, a mouth that opens from cheek to cheek, a throat that swells.
 ## The window through which he is painted goes along with him and his long pencil, so it can be small and the picture stays sharp: `WINDOW` body heights, never more.
 
-const WINDOW: Vector2 = Vector2(2.72, 2.58)
+const WINDOW: Vector2 = Vector2(2.685, 2.709)
+const WIDEST: float = 1.22                  # with his pencil high over his head or far behind him it opens so much wider at most: the same picture, a little softer for a moment
 const HIS_SHARP: float = 0.93              # of what others have: his window is large, and all his pictures together stay under 24 MB
 const HIS_EDGE: float = 0.07                   # body heights that stay free round him
 const HIS_TOWARDS_US: float = 0.62             # how much he looks out of the picture instead of only ahead: both eyes can be read, also from the side
@@ -19,18 +20,23 @@ const HIS_MOUTH_TURNS: float = 88.0            # degrees he looks away from us a
 const MOODS: Dictionary = {
 	"calm": {},
 	"keen": {"up": 84.0, "low": -60.0, "smile": 1.0, "open": 0.50, "gaze": [0.12, 0.05]},
-	"glad": {"up": 46.0, "low": 46.0, "smile": 1.0, "open": 0.92},
+	"glad": {"up": 40.0, "low": 40.0, "smile": 1.0, "open": 0.92, "bow": 1.0},
 	"proud": {"up": 50.0, "low": -44.0, "near": [30.0, -34.0], "tilt": 7.0, "smirk": 1.0, "gaze": [0.15, 0.18], "throat": 0.35},
-	"effort": {"up": 42.0, "low": -38.0, "tilt": 29.0, "smile": 0.70, "small": 0.16, "gaze": [0.15, 0.0]},
-	"hurt": {"up": 30.0, "low": -26.0, "tilt": -14.0, "near": [3.0, 12.0], "frown": 0.80, "open": 0.55, "grit": 0.7, "small": 0.5},
-	"worried": {"up": 66.0, "low": -56.0, "tilt": -24.0, "frown": 0.62, "grit": 1.0, "round": 0.30, "small": 0.30, "gaze": [0.0, 0.40]},
-	"sad": {"up": 42.0, "low": -54.0, "tilt": -26.0, "frown": 1.08, "round": 0.30, "gaze": [0.0, -0.60]},
-	"angry": {"up": 40.0, "low": -44.0, "tilt": 31.0, "frown": 1.0, "open": 0.30, "small": 0.40},
-	"surprised": {"up": 90.0, "low": -84.0, "round": 1.0, "open": 0.66, "small": 0.35},
+	"effort": {"up": 36.0, "low": -28.0, "tilt": 22.0, "smile": 0.80, "smirk": 0.45, "grit": 0.70, "small": 0.16, "gaze": [0.15, 0.0]},
+	"hurt": {"up": 30.0, "low": -26.0, "tilt": -14.0, "near": [9.0, 9.0], "bow": 0.7, "frown": 0.80, "open": 0.55, "grit": 0.7, "small": 0.5},
+	"ouch": {"up": 7.0, "low": 7.0, "near": [9.0, 9.0], "bow": -0.9, "tilt": -16.0, "frown": 0.75, "grit": 1.1, "round": 0.42, "open": 0.10, "small": 0.3},
+	"worried": {"up": 66.0, "low": -56.0, "tilt": -24.0, "frown": 0.62, "grit": 1.0, "round": 0.22, "small": 0.30, "gaze": [0.0, 0.40]},
+	"sad": {"up": 46.0, "low": -40.0, "tilt": -28.0, "frown": 0.80, "round": 0.55, "grit": 0.30, "gaze": [0.0, -0.45], "trembles": 1.0},
+	"angry": {"up": 40.0, "low": -40.0, "tilt": 30.0, "frown": 0.90, "smirk": 0.55, "small": 0.40},
+	"surprised": {"up": 90.0, "low": -84.0, "round": 0.95, "open": 0.50, "small": 0.50},
+	"whoops": {"up": 90.0, "low": -84.0, "round": 0.74, "open": 0.66, "small": 0.35},
 	"frightened": {"up": 92.0, "low": -86.0, "tilt": -8.0, "frown": 0.95, "grit": 1.3, "open": 0.36, "small": 1.0},
-	"talking": {"open": 0.30, "smile": 0.35}, "shout": {"up": 58.0, "low": -50.0, "tilt": 20.0, "open": 1.10, "smile": 0.7, "small": 0.10}, "sleep": {"up": -14.0, "low": -14.0, "smile": 0.2},
+	"tongue": {"up": 70.0, "low": -56.0, "open": 0.80, "round": 0.55, "gaze": [0.35, 0.10], "small": 0.1},
+	"yawn": {"up": 8.0, "low": 8.0, "open": 1.15, "round": 0.40, "bow": 0.6}, "sleepy": {"up": 22.0, "low": -44.0, "gaze": [0.0, -0.3]}, "squeezed": {"up": 10.0, "low": 10.0, "grit": 0.8, "frown": 0.4, "bow": 0.8},
+	"gulp": {"up": 6.0, "low": 6.0, "smile": 0.4, "round": 0.4, "bow": 0.7, "throat": 0.9}, "doodle": {"up": 58.0, "low": -58.0, "smirk": 0.9, "gaze": [0.15, -0.55]},
+	"surprised_soft": {"up": 88.0, "low": -76.0, "smile": 0.3, "open": 0.14}, "talking": {"open": 0.30, "smile": 0.35}, "shout": {"up": 58.0, "low": -50.0, "tilt": 20.0, "open": 1.10, "smile": 0.7, "small": 0.10}, "sleep": {"up": -14.0, "low": -14.0, "smile": 0.2, "bow": 0.8},
 }
-const HIS_USUAL: Dictionary = {"up": 80.0, "low": -72.0, "tilt": 0.0, "small": 0.0, "open": 0.0, "smile": 0.0, "frown": 0.0, "round": 0.0, "grit": 0.0, "smirk": 0.0, "throat": 0.0}
+const HIS_USUAL: Dictionary = {"up": 80.0, "low": -72.0, "tilt": 0.0, "small": 0.0, "open": 0.0, "smile": 0.0, "frown": 0.0, "round": 0.0, "grit": 0.0, "smirk": 0.0, "throat": 0.0, "bow": 0.0}
 
 var _m: Dictionary = {}                    # the face now
 var _near: Vector2 = Vector2(80.0, -72.0)
@@ -66,7 +72,14 @@ func redraw(quick: float = 0.3) -> void:
 
 
 func _measure() -> void:
+	var was := _px
+	if not cut.has_area():
+		room.size = WINDOW
 	super()
+	if was != _px:
+		_wide = 1.0
+	if not cut.has_area():
+		room.size = WINDOW * _wide
 	_show.set_shader_parameter("clear", 1.0)
 
 
@@ -89,23 +102,34 @@ func covers() -> Rect2:
 	return out
 
 
+const HIS_NARROWS: float = 0.02
+var _wide: float = 1.0
+
+
 ## The window stays where it is until he would leave it; then it goes so far that he is in it again, by whole px, so that the grain of the brush stands still.
 func _follow_him() -> void:
 	var b := covers().grow(HIS_EDGE)
+	var wants := clampf(maxf(b.size.x / WINDOW.x, b.size.y / WINDOW.y), 1.0, WIDEST)
+	var was := _wide
+	_wide = maxf(wants, _wide - HIS_NARROWS)
+	room.size = WINDOW * _wide
+	var fine := _px / _wide
 	var at := room.position
 	for i in 2:
 		if b.size[i] > room.size[i]:
 			at[i] = b.get_center()[i] - room.size[i] * 0.5
 		else:
 			at[i] = clampf(at[i], b.end[i] - room.size[i], b.position[i])
-	at = (at * _px).round() / _px
-	if at.is_equal_approx(room.position):
+	at = (at * fine).round() / fine
+	if at.is_equal_approx(room.position) and was == _wide:
 		return
 	room.position = at
-	var real := Vector2(view.size) / _px
+	var real := Vector2(view.size) / fine
 	var k := _camera.near / PntSolve.NEAR
-	_camera.position.x = at.x + real.x * 0.5
-	_camera.frustum_offset = Vector2(0, (-(at.y + real.y * 0.5) - PntSolve.EYE) * k)
+	_camera.size = real.x * k
+	paper.scale = Vector2(facing, 1.0) * tall / fine
+	_camera.position.x = 0.0                      # the one who looks stays before him: only the frame goes, so what is near does not swim, and PntSolve.seen() stays true
+	_camera.frustum_offset = Vector2((at.x + real.x * 0.5) * k, (-(at.y + real.y * 0.5) - PntSolve.EYE) * k)
 	paper.position = Vector2(at.x * facing, at.y) * tall
 
 
@@ -126,6 +150,8 @@ func _look(quick: float) -> void:
 		var to: float = goal.get(k, HIS_USUAL[k])
 		if talks and k == "open":
 			to = maxf(to, 0.24 + 0.30 * sin(steps * 0.47) * sin(steps * 0.171 + 1.0))
+		if k == "grit" and goal.has("trembles"):          # his lower lip
+			to += 0.45 * sin(steps * 0.9) * smoothstep(-0.2, 0.5, sin(steps * 0.05))
 		_m[k] = lerpf(_m.get(k, HIS_USUAL[k]), to, quick)
 	var near: Array = goal.get("near", [goal.get("up", HIS_USUAL.up), goal.get("low", HIS_USUAL.low)])
 	_near = _near.lerp(Vector2(near[0], near[1]), quick)
@@ -158,7 +184,7 @@ func _look(quick: float) -> void:
 		up = lerpf(up + _gaze.y * 12.0, -14.0, shut)
 		low = lerpf(low, -14.0, shut)
 		var x := Vector3.UP.cross(z)
-		var tilt := Basis(z, deg_to_rad(float(_m.tilt) * (1.0 - shut) * (1.0 if e == "r" else -1.0)))
+		var tilt := Basis(z, deg_to_rad(float(_m.tilt) * (1.0 - shut) * (-1.0 if e == "r" else 1.0)))
 		_put("lid_" + e, here * lids_go * h * tilt * Basis(x, deg_to_rad(float(lids[0]) - up)))
 		_put("low_" + e, here * lids_go * h * Basis(x, deg_to_rad(float(lids[1]) - low)))
 	var at := PntSolve.seen(solve.carried("head", Vector3(0, 0.80, 0.10)))

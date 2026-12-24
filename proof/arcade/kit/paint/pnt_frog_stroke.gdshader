@@ -41,11 +41,12 @@ void fragment() {
 	lead = max(lead, line(y - 0.03 * x, 0.30, 0.014 + 0.012 * heavy) * 0.6 * heavy * smoothstep(0.5, 0.7, x));
 	float hatch = smoothstep(0.72, 0.95, sin((x * 46.0 + y * 21.0)) * 0.5 + 0.5) * smoothstep(0.42, 0.60, y) * (1.0 - smoothstep(0.90, 0.95, y)) * heavy * smoothstep(0.55, 0.85, x);
 	lead = max(lead, hatch * 0.65);
-	float tooth = smoothstep(0.12 + old * 0.75, 0.42 + old * 0.75, paper + 0.35 * press * (1.0 - old));
+	float gone = clamp(old * 1.7 - x * 0.7, 0.0, 1.0);                                    // it crumbles from its old end
+	float tooth = smoothstep(0.12 + gone * 0.75, 0.42 + gone * 0.75, paper + 0.35 * press * (1.0 - gone));
 	vec3 c = mix(blade.rgb, band.rgb, smoothstep(0.78, 0.86, y) * 0.7) * light.rgb;
 	c = mix(c, edge.rgb, lead);
 	float a = max(heart * 0.94, lead) * tooth;
-	a *= smoothstep(old * 1.15 - 0.15, old * 1.15 + 0.12, x + 0.02) * smoothstep(0.0, 0.10, x + 0.02) * (1.0 - smoothstep(0.93, 1.0, x));
+	a *= smoothstep(old * 1.15 - 0.15, old * 1.15 + 0.12, x + 0.02) * smoothstep(0.0, 0.10, x + 0.02) * (1.0 - smoothstep(0.985, 1.0, x));
 	if (UV.x > 1.5) {
 		float u = UV.x - 2.0;
 		float sides = max(line(UV.y, 0.88, 0.10), line(UV.y, 0.14, 0.08));

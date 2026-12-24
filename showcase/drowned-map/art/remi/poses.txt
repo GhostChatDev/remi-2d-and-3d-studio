@@ -72,7 +72,7 @@ press 1 90
 hand_r 0.17 -0.10 0.16
 aim 146
 slide -0.52
-hand_l 0.16 -0.22 -0.10
+hand_l -0.06 -0.23 -0.15
 elbow_l -0.7 -0.4 -0.8
 fist_l 0.2
 tilt 6
@@ -135,8 +135,8 @@ lean 12
 bend -4
 look 22
 nod -22
-hand_l 0.20 0.20 -0.12
-fist_l 0.1
+hand_l 0.33 0.20 -0.10
+fist_l 0
 foot_r -0.17 0.10 0.08 96 34
 foot_l -0.10 0.13 -0.06 92 12
 open 0.1
@@ -147,7 +147,7 @@ like spring
 hips 0 0.52 0
 lean 6
 nod -14
-hand_l 0.24 0.12 -0.12
+hand_l 0.36 0.16 -0.10
 foot_r -0.17 0.17 0.10 74 44
 foot_l 0.08 0.30 -0.07 40 10
 open 0.4
@@ -157,7 +157,7 @@ like jump
 hips 0 0.48 0
 lean 10
 nod -2
-hand_l 0.25 0.02 -0.14
+hand_l 0.37 0.10 -0.12
 foot_r -0.10 0.21 0.13 50 54
 foot_l 0.17 0.27 -0.08 22 8
 open 0.6
@@ -169,7 +169,7 @@ yaw 40
 lean -8
 look 30
 nod 16
-hand_l 0.16 0.24 -0.20
+hand_l 0.35 0.13 -0.16
 elbow_l -0.2 0.2 -1
 foot_r -0.15 0.10 0.17 12 66
 foot_l 0.25 0.13 -0.10 -4 6
@@ -185,7 +185,7 @@ bend 16
 look 30
 nod -6
 both 0
-hand_l 0.20 -0.24 -0.12
+hand_l 0.29 -0.06 -0.16
 fist_l 0.1
 elbow_l -0.2 0.5 -1
 foot_r -0.17 0 0.14 0 66
@@ -205,16 +205,33 @@ bend 4
 look 44
 nod -6
 press 0 90
-hand_r -0.05 0.10 0.25
-aim 138
-deep 12
-slide -0.44
+hand_r 0.10 0.06 0.29
+aim 130
+deep -4
+slide -0.50
 grip -0.14
 elbow_r -0.8 0.2 0.6
 elbow_l 0.3 -0.6 0.6
 foot_r -0.20 0 0.13 0 84
 foot_l 0.12 0.05 -0.08 -14 14
 face effort
+
+pose reed_1.over
+like reed_1.wind
+hips 0.0 0.315 0
+yaw 58
+twist 12
+lean 0
+bend 2
+look 40
+hand_r 0.27 0.13 0.27
+aim 60
+deep 3
+slide -0.50
+elbow_r -0.4 -0.8 0.5
+elbow_l -0.1 -0.9 -0.2
+foot_r -0.22 0 0.12 20 66
+foot_l 0.22 0.04 -0.08 -14 10
 
 pose reed_1.hit
 like reed_1.wind
@@ -225,14 +242,14 @@ lean 18
 bend 10
 look 34
 nod -6
-hand_r 0.29 0.0 0.12
+hand_r 0.28 0 0.15
 aim -4
 deep 12
 slide -0.30
 grip -0.18
 elbow_r -0.2 -0.9 0.5
 elbow_l -0.2 -0.9 -0.4
-foot_r -0.24 0 0.11 46 48
+foot_r -0.22 0 0.11 46 48
 foot_l 0.27 0 -0.08 0 6
 long 0.0
 open 0.8
@@ -240,13 +257,13 @@ open 0.8
 pose reed_1.past
 like reed_1.hit
 hips 0.14 0.235 0
-yaw 4
-twist -30
+yaw 8
+twist -26
 bend 18
 look 30
-hand_r 0.22 -0.17 -0.10
+hand_r 0.27 -0.13 0.05
 aim -10
-deep -62
+deep -50
 slide -0.34
 elbow_r 0.2 -0.6 0.8
 foot_r -0.22 0 0.10 62 34
@@ -255,15 +272,16 @@ long 0.0
 pose reed_1.end
 like reed_1.past
 hips 0.13 0.225 0
-yaw -8
-twist -36
+yaw 6
+twist -24
 look 32
-hand_r 0.07 -0.20 -0.21
-aim -172
-deep -30
-slide -0.36
-elbow_r 0.4 -0.6 0.8
-elbow_l -0.6 -0.5 -0.6
+hand_r 0.28 -0.12 0.10
+aim -15
+deep -5
+slide -0.34
+elbow_r -0.2 -0.9 0.5
+elbow_l -0.2 -0.9 -0.4
+lean 24
 
 // --- second: back up from below, his whole body unwinds, up on his toes, and the pencil lands on his shoulder ---
 
@@ -279,6 +297,24 @@ aim -168
 deep -34
 foot_r -0.16 0 0.10 30 34
 foot_l 0.28 0 -0.08 0 4
+elbow_r 0.4 -0.6 0.8
+elbow_l -0.6 -0.5 -0.6
+hand_r 0.31 -0.12 -0.08
+slide -0.54
+
+pose reed_2.up
+like reed_2.wind
+hips 0.09 0.225 0
+yaw 12
+twist -26
+lean 20
+bend 16
+nod -12
+hand_r 0.32 -0.12 -0.02
+aim -20
+deep -55
+elbow_r 0.2 -0.6 0.8
+foot_r -0.15 0 0.10 36 42
 
 pose reed_2.hit
 like reed_1.hit
@@ -289,43 +325,175 @@ lean 4
 bend 0
 look 36
 nod -10
-hand_r 0.30 0.03 0.08
+hand_r 0.32 0.03 0.10
 aim 10
 deep 2
-slide -0.32
+slide -0.46
 foot_r -0.12 0 0.11 40 56
 foot_l 0.28 0 -0.08 12 10
 
 pose reed_2.past
 like reed_2.hit
 hips 0.05 0.375 0
-yaw 66
-twist 22
-lean -10
-bend -10
-look 40
-nod -4
-hand_r 0.17 0.15 0.22
-aim 78
-deep 16
+yaw 62
+twist 14
+lean -4
+bend -8
+look 30
+nod -2
+hand_r 0.30 0.42 0.16
+aim 60
+deep 3
 foot_r -0.14 0 0.12 44 66
 foot_l 0.24 0 -0.08 32 12
 long 0.04
+slide -0.50
+
+pose reed_2.over
+like reed_2.past
+hips 0.03 0.355 0
+yaw 66
+twist 10
+lean 6
+bend 2
+look 12
+nod 9
+hand_r 0.03 0.50 0.17
+aim 100
+deep 0
+slide -0.54
+grip -0.13
+elbow_r -0.4 -0.8 0.5
+elbow_l -0.1 -0.9 -0.2
+long 0.0
 
 pose reed_2.end
 like guard
-hips 0.0 0.330 0
-yaw 86
-twist 22
-lean -12
-bend 2
-look 44
-nod 2
-hand_r 0.06 -0.04 0.24
-slide -0.46
+hips 0.0 0.310 0
+yaw 70
+twist 12
+lean 8
+bend 6
+look 14
+nod 7
+hand_r -0.04 0.22 0.29
+slide -0.52
 foot_r -0.18 0 0.13 0 82
-foot_l 0.22 0.04 -0.08 -18 14
+foot_l 0.22 0.02 -0.08 -8 14
 face effort
+
+// --- the launcher: the same low way as the second one, but all the way up, onto his toes, and the pencil stands over him ---
+
+pose rise.wind
+like reed_2.wind
+hips -0.03 0.190 0
+yaw 60
+twist 10
+lean 12
+bend 14
+look 30
+nod -14
+hand_r 0.00 -0.15 0.26
+slide -0.52
+elbow_r -0.6 -0.5 0.6
+elbow_l -0.2 -0.8 0.2
+foot_r -0.22 0 0.12 0 70
+foot_l 0.20 0 -0.08 0 8
+
+pose rise.up
+like reed_2.up
+hips 0.05 0.195 0
+yaw 40
+twist 6
+lean 18
+look 32
+hand_r 0.24 -0.16 0.20
+slide -0.52
+
+pose rise.hit
+like reed_2.hit
+hips 0.07 0.340 0
+bend -4
+nod -14
+foot_r -0.12 0 0.11 52 56
+foot_l 0.24 0 -0.08 34 10
+face shout
+
+pose rise.past
+like reed_2.past
+hips 0.03 0.430 0
+yaw 60
+lean -8
+bend -14
+nod -18
+hand_r 0.35 0.13 0.20
+slide -0.52
+foot_r -0.10 0 0.12 66 60
+foot_l 0.17 0 -0.08 60 12
+long 0.0
+face shout
+
+pose rise.over
+like rise.past
+hips 0.02 0.400 0
+yaw 66
+hand_r 0.35 0.12 0.20
+slide -0.60
+
+// --- low: the point falls from his shoulder behind his rear foot and sweeps over the floor between him and us, until it lies low before him ---
+
+pose undertow.wind
+like reed_2.end
+hips -0.05 0.200 0
+yaw 92
+twist 24
+lean 6
+bend 20
+look 40
+nod -10
+press 0 90
+hand_r -0.02 -0.12 0.26
+slide -0.44
+grip -0.15
+elbow_r -0.7 -0.5 0.6
+elbow_l 0.3 -0.8 0.5
+foot_r -0.22 0 0.12 0 84
+foot_l 0.20 0 -0.08 0 14
+open 0.8
+face effort
+
+pose undertow.far
+like undertow.wind
+hips 0.0 0.185 0
+yaw 74
+twist 14
+lean 12
+hand_r 0.17 -0.06 0.33
+slide -0.46
+foot_r -0.22 0 0.12 14 72
+
+pose undertow.hit
+like undertow.wind
+hips 0.06 0.185 0
+yaw 40
+twist -2
+lean 18
+look 36
+hand_r 0.29 -0.09 0.22
+slide -0.46
+elbow_r -0.3 -0.8 0.6
+elbow_l -0.2 -0.9 -0.2
+foot_r -0.22 0 0.12 36 56
+foot_l 0.28 0 -0.08 0 6
+
+pose undertow.end
+like undertow.hit
+hips 0.09 0.195 0
+yaw 24
+twist -12
+lean 20
+hand_r 0.30 -0.13 0.14
+foot_r -0.22 0 0.11 44 50
 
 // --- third: the eraser, straight ahead, with a long step ---
 
@@ -396,13 +564,13 @@ lean 6
 bend 18
 look 38
 nod -18
-hand_r -0.06 -0.10 0.25
-aim 170
-deep 12
-slide -0.42
+hand_r 0.12 -0.10 0.26
+aim 190
+deep 6
+slide -0.50
 grip -0.16
-elbow_r -0.8 -0.3 0.5
-elbow_l 0.2 -0.9 0.4
+elbow_r -0.8 0.4 0.5
+elbow_l 0.6 0.1 0.8
 foot_r -0.14 0 0.13 14 80
 foot_l 0.20 0 -0.08 0 16
 open 1
@@ -411,19 +579,19 @@ face effort
 pose ferry.mid
 like ferry.wind
 hips 0.02 0.72 0
-yaw 88
-twist 22
-lean -24
-bend -34
+yaw 70
+twist 14
+lean -20
+bend -30
 look 34
-nod -10
-hand_r -0.17 -0.05 0.25
-aim 192
-deep 14
-slide -0.58
+nod -4
+hand_r 0.30 0.26 0.18
+aim 214
+deep 10
+slide -0.60
 grip -0.14
-elbow_r -0.8 0.6 0.4
-elbow_l 0.6 0.2 0.8
+elbow_r -0.3 0.1 1
+elbow_l 0.7 0.2 -0.6
 foot_r -0.16 0.32 0.12 100 60
 foot_l 0.02 0.44 -0.06 92 20
 open 0.2
@@ -437,15 +605,15 @@ yaw 58
 twist 6
 lean 2
 bend -10
-hand_r 0.20 0.16 0.22
-aim 122
-deep 16
-elbow_r -0.4 0.2 1
-elbow_l -0.2 -0.6 0.8
+hand_r 0.18 0.46 0.06
+aim 50
+deep 0
+elbow_r -0.6 0.1 1
+elbow_l 0.8 0.1 -0.5
 foot_r -0.22 0.42 0.11 108 50
 foot_l -0.10 0.50 -0.06 104 16
 long 0.0
-slide -0.52
+slide -0.62
 
 pose ferry.hit
 like ferry.over
@@ -456,10 +624,10 @@ lean 48
 bend 26
 look 30
 nod -20
-hand_r 0.30 -0.06 0.12
+hand_r 0.35 -0.10 0.15
 aim -14
 deep 4
-slide -0.36
+slide -0.37
 elbow_r -0.2 -0.8 0.6
 elbow_l -0.2 -0.9 -0.4
 foot_r -0.24 0.30 0.10 100 40
@@ -475,35 +643,107 @@ twist -14
 lean 26
 bend 22
 nod -10
-hand_r 0.29 -0.09 0.12
+hand_r 0.31 -0.12 0.15
 aim -8
 long 0.0
 foot_r -0.18 0 0.14 22 56
 foot_l 0.34 0 -0.10 0 6
 open 1
 face effort
+slide -0.37
 
 pose ferry.bounce
 like ferry.end
 hips 0.12 0.49 0
 yaw 24
 twist -4
-lean 34
+lean 24
 bend -4
 look 44
 nod -6
-hand_r 0.31 -0.07 0.13
+hand_r 0.36 -0.10 0.18
 aim 20
 foot_r -0.26 0.40 0.12 96 50
 foot_l -0.06 0.33 -0.10 78 16
 open 1
 face surprised
+slide -0.40
 
 pose ferry.down
 like ferry.end
 hips 0.15 0.215 0
 yaw 20
 face glad
+slide -0.37
+hand_r 0.31 -0.12 0.15
+
+// --- in the air: down across, back up, and the heavy one from over his head. His legs swing against the pencil ---
+
+pose wing_1.wind
+like reed_1.wind
+hips -0.02 0.480 0
+foot_r -0.16 0.16 0.12 70 60
+foot_l 0.12 0.30 -0.08 30 12
+
+pose wing_1.hit
+like reed_1.hit
+hips 0.04 0.470 0
+foot_r -0.26 0.17 0.11 78 48
+foot_l 0.10 0.27 -0.08 44 6
+
+pose wing_1.past
+like reed_1.past
+hips 0.05 0.460 0
+foot_r -0.27 0.20 0.11 84 40
+foot_l 0.05 0.25 -0.08 50 6
+
+pose wing_1.end
+like reed_1.end
+hips 0.05 0.460 0
+foot_r -0.24 0.20 0.11 80 40
+foot_l 0.08 0.24 -0.08 46 6
+
+pose wing_2.wind
+like wing_1.end
+yaw -14
+twist -42
+
+pose wing_2.hit
+like reed_2.hit
+hips 0.04 0.480 0
+foot_r -0.17 0.12 0.11 56 56
+foot_l 0.16 0.20 -0.08 24 10
+
+pose wing_2.past
+like reed_2.past
+hips 0.03 0.490 0
+long 0.0
+foot_r -0.14 0.08 0.12 60 60
+foot_l 0.16 0.16 -0.08 20 12
+
+pose wing_2.over
+like reed_2.over
+hips 0.02 0.480 0
+foot_r -0.15 0.12 0.12 58 60
+foot_l 0.15 0.20 -0.08 20 12
+
+pose wing_3.wind
+like ferry.mid
+hips 0.0 0.500 0
+foot_r -0.16 0.10 0.12 100 60
+foot_l 0.02 0.22 -0.06 92 20
+
+pose wing_3.over
+like ferry.over
+hips 0.03 0.490 0
+foot_r -0.20 0.22 0.11 108 50
+foot_l -0.06 0.30 -0.06 104 16
+
+pose wing_3.hit
+like ferry.hit
+hips 0.06 0.470 0
+foot_r -0.28 0.30 0.10 100 40
+foot_l -0.12 0.24 -0.07 80 8
 
 // --- the compass: the point goes into the ground at 0, he flies round it ---
 
@@ -523,13 +763,13 @@ face effort
 
 pose spin.stab
 like spin.wind
-hips -0.30 0.44 0
+hips -0.35 0.44 0
 lean 6
 nod 0
 hand_r 0.27 0.12 0.12
 aim -90
-foot_r -0.42 0.08 0.10 80 40
-foot_l -0.28 0.10 -0.06 74 14
+foot_r -0.47 0.08 0.10 80 40
+foot_l -0.33 0.10 -0.10 74 -20
 
 pose spin.hit
 like stand
@@ -554,3 +794,1081 @@ face glad
 pose spin.end
 like land
 hips 0.02 0.20 0
+
+// --- the dive: he rides his pencil straight down, both fists on it before his chest, and it stands on its point when he lands ---
+
+pose stone.wind
+like fall
+hips 0 0.46 0
+yaw 40
+lean -6
+bend 6
+look 24
+nod 0
+press 0 90
+both 1
+grip -0.13
+hand_r 0.26 0.18 0.24
+aim -90
+deep 0
+slide 0.10
+face effort
+
+pose stone.hit
+like stone.wind
+lean 6
+bend 10
+nod 8
+hand_r 0.26 0.08 0.24
+slide 0.22
+foot_r -0.16 0.16 0.10 60 30
+foot_l 0.04 0.20 -0.08 46 0
+face shout
+
+pose stone.end
+like land
+yaw 40
+look 24
+nod 0
+press 0 90
+both 1
+grip -0.13
+hand_r 0.27 0.04 0.24
+aim -90
+deep 0
+slide 0.52
+face effort
+
+// --- the roll: he goes down onto his hands with the pencil before his shins and turns with it like round a bar ---
+
+pose roll_in
+like carry
+hips 0.02 0.27 0
+yaw 34
+lean 14
+bow 12
+bend 26
+crunch 16
+look 24
+nod 22
+both 1
+grip 0.20
+hand_r 0.18 -0.20 0.18
+elbow_r -0.6 -0.6 0.5
+elbow_l -0.2 -0.8 -0.6
+foot_r -0.17 0.01 0.09 50 40
+foot_l 0.06 0.02 -0.07 24 14
+face effort
+
+pose tuck
+like roll_in
+hips 0 0.27 0
+yaw 28
+lean 0
+bow 34
+bend 32
+crunch 36
+look 18
+nod 50
+foot_r 0.10 0.10 0.09 34 24
+foot_l 0.16 0.11 -0.08 34 10
+open 0.3
+
+pose roll_out
+like carry
+hips -0.02 0.25 0
+yaw 44
+lean 12
+bend 20
+look 40
+nod -8
+both 0
+hand_l 0.22 -0.10 -0.16
+foot_r -0.20 0 0.10 30 50
+foot_l 0.15 0 -0.08 0 14
+open 1
+face effort
+
+// --- the pond leap: he folds up small, knees to his ears, then both legs kick the air away as if a lily leaf lay there ---
+
+pose pond.fold
+like apex
+hips 0 0.52 0
+yaw 40
+lean 40
+bend 30
+crunch 16
+look 34
+nod -16
+hand_l 0.22 -0.10 -0.18
+foot_r -0.02 0.41 0.17 40 60
+foot_l 0.06 0.43 -0.14 36 -8
+open 0
+face surprised
+
+pose pond.kick
+like spring
+hips 0.02 0.62 0
+lean 4
+bend -14
+look 34
+nod -18
+hand_l 0.22 0.34 -0.14
+foot_r -0.20 0.02 0.16 96 44
+foot_l -0.06 0.03 -0.12 96 -8
+open 1
+face glad
+
+pose pond.kick2
+like pond.kick
+hips 0.02 0.58 0
+lean 0
+nod -10
+hand_l 0.26 0.20 -0.18
+foot_r -0.26 0.06 0.17 100 48
+foot_l -0.12 0.00 -0.13 100 -12
+
+// --- pencil wheel and round stroke: a ball with the pencil before his belly; then he opens like a flower ---
+
+pose ball
+like tuck
+hips 0 0.46 0
+yaw 40
+lean 4
+bow 0
+bend 20
+crunch 14
+look 52
+nod 12
+both 1
+hand_r 0.25 -0.06 0.13
+aim -97
+deep 4
+slide -0.02
+grip -0.18
+elbow_r -0.3 -0.8 0.6
+elbow_l -0.3 -0.8 -0.5
+foot_r 0.10 0.29 0.12 40 50
+foot_l 0.17 0.31 -0.10 40 -4
+open 0.2
+face shout
+
+pose bloom
+like fall
+hips 0 0.48 0
+lean -4
+look 40
+nod 0
+both 1
+grip -0.14
+hand_r 0.10 -0.04 0.27
+aim 186
+deep 10
+slide -0.40
+foot_r -0.24 0.12 0.18 40 74
+foot_l 0.27 0.14 -0.12 0 -10
+open 1
+face glad
+
+// --- the whirligig: both fists over his head, the rest of him hangs ---
+
+pose hang_on
+like fall
+hips 0 0.40 0
+yaw 52
+twist 0
+lean 0
+bend -4
+look 58
+nod -6
+both 1
+hand_r 0.0 0.40 0.06
+elbow_r -0.8 -0.2 0.5
+elbow_l 0.8 -0.2 -0.4
+foot_r -0.10 0.06 0.13 74 66
+foot_l 0.09 0.10 -0.09 66 10
+open 1
+
+// --- the X: hit is only its face ---
+
+pose cross.wind
+like reed_1.wind
+hips -0.07 0.300 0
+yaw 78
+twist 20
+lean 2
+look 18
+nod 6
+hand_r -0.06 0.32 0.28
+slide -0.34
+
+pose cross.over
+like reed_1.over
+hips 0.0 0.335 0
+yaw 60
+twist 12
+lean 6
+look 20
+nod 6
+hand_r 0.12 0.46 0.22
+slide -0.16
+
+pose cross.hit
+like reed_1.hit
+slide -0.36
+
+pose cross.low
+like reed_1.past
+hips 0.12 0.225 0
+yaw 14
+twist -10
+hand_r 0.24 -0.12 0.10
+slide -0.36
+
+pose cross.draw
+like cross.low
+hips 0.02 0.190 0
+yaw -10
+twist -34
+lean 20
+bend 18
+nod -14
+hand_r 0.02 -0.14 0.02
+slide -0.22
+elbow_r -0.5 -0.4 0.7
+foot_r -0.20 0 0.11 0 40
+foot_l 0.26 0 -0.08 0 4
+face effort
+
+pose cross.up
+like cross.draw
+hips 0.06 0.225 0
+yaw 14
+twist -14
+lean 16
+hand_r 0.12 -0.08 0.08
+slide -0.24
+foot_r -0.18 0 0.11 26 46
+
+pose cross.hit2
+like reed_2.hit
+hips 0.11 0.320 0
+yaw 44
+twist 12
+lean 6
+hand_r 0.28 0.10 0.12
+slide -0.30
+face shout
+
+pose cross.past
+like reed_2.past
+hips 0.08 0.380 0
+hand_r 0.36 0.40 0.15
+slide -0.38
+
+pose cross.over2
+like reed_2.over
+hand_r 0.11 0.50 0.16
+
+pose cross.end
+like reed_2.end
+
+// --- sticky feet: three of his four feet hold the wall, the pencil is on his back ---
+
+pose wall_slide
+like carry
+hips -0.03 0.44 0
+yaw 14
+twist 6
+lean -12
+bend -4
+look 66
+nod -8
+tilt 8
+both 0
+press 0 90
+hand_l 0.26 0.16 -0.12
+fist_l 0
+elbow_l -0.5 -0.2 -0.9
+elbow_r -0.5 -0.2 0.9
+foot_r 0.13 0.16 0.20 -88 10
+foot_l 0.13 0.34 -0.17 -88 -8
+open 1
+face keen
+
+pose hang
+like wall_slide
+hips -0.08 0.33 0
+yaw 12
+twist 0
+lean -8
+look 40
+nod -30
+tilt 0
+elbow_l -0.8 -0.6 -0.4
+elbow_r -0.8 -0.6 0.5
+foot_r 0.12 0.10 0.13 -88 8
+foot_l 0.12 0.22 -0.11 -88 -6
+face effort
+
+pose hoist
+like land
+hips 0.02 0.26 0
+lean 34
+bend 18
+look 34
+hand_l 0.32 -0.10 -0.14
+foot_r 0.0 0.16 0.14 40 54
+foot_l 0.17 0.20 -0.10 20 4
+face effort
+
+// --- tongue: he leans into it, the mouth wide open ---
+
+pose lick
+like carry
+hips 0.04 0.27 0
+yaw 40
+lean 22
+bend 8
+look 20
+nod -6
+hand_l -0.16 0.02 -0.26
+fist_l 0
+foot_r -0.20 0 0.12 26 60
+foot_l 0.20 0 -0.09 0 8
+open 1
+face tongue
+
+pose dangle
+like carry
+hips 0 0.36 0
+yaw 26
+lean 0
+bend -4
+look 10
+nod -74
+tilt 0
+hand_l 0.10 -0.20 -0.24
+fist_l 0
+foot_r -0.10 0.02 0.14 74 56
+foot_l 0.08 0.08 -0.10 64 6
+open 1
+face tongue
+
+// --- being hit: a frog goes flat, puffs up and springs back ---
+
+pose hurt
+like carry
+hips -0.08 0.27 0
+yaw 62
+twist 14
+lean -20
+bend -12
+look 52
+nod -20
+tilt -12
+hand_r 0.15 -0.06 0.20
+hand_l 0.24 0.24 -0.20
+fist_l 0
+foot_r -0.24 0 0.13 0 80
+foot_l 0.17 0.14 -0.10 -20 10
+open 1
+face hurt
+
+pose hurt_b
+like guard
+hips -0.12 0.22 0
+yaw 58
+lean 16
+bend 20
+look 44
+nod 8
+foot_r -0.27 0 0.14 0 74
+foot_l 0.14 0 -0.10 0 10
+open 1
+face hurt
+
+pose hurt_fold
+like hurt
+hips -0.14 0.30 0
+yaw 48
+lean 30
+bend 34
+look 40
+nod 24
+hand_l 0.20 -0.16 -0.10
+foot_r -0.10 0.03 0.13 20 60
+foot_l 0.20 0.10 -0.10 -30 10
+
+pose hurt_back
+like hurt
+hips 0.10 0.29 0
+yaw 30
+twist -8
+lean 26
+bend -20
+look 40
+nod -34
+hand_l -0.14 0.22 -0.24
+foot_r -0.24 0.06 0.12 60 50
+foot_l 0.12 0 -0.10 0 6
+
+pose hurt_back_b
+like hurt_b
+hips 0.12 0.22 0
+yaw 34
+lean 26
+foot_r -0.12 0 0.13 20 56
+foot_l 0.32 0 -0.10 0 4
+
+pose hurt_air
+like hurt
+hips 0 0.48 0
+lean -30
+bend 6
+nod 4
+hand_l 0.30 0.20 -0.20
+foot_r 0.10 0.36 0.18 10 60
+foot_l 0.30 0.30 -0.14 -10 -6
+
+pose flung
+like carry
+hips 0 0.44 0
+press 0 90
+aim 172
+deep 8
+hand_r 0.13 -0.16 0.22
+yaw 60
+lean -16
+bend 20
+crunch 10
+look 58
+nod 12
+hand_l 0.26 0.20 -0.22
+fist_l 0
+foot_r 0.30 0.30 0.18 -30 64
+foot_l 0.38 0.20 -0.13 -40 0
+open 1
+face frightened
+
+pose on_back
+like flung
+hips 0.0 0.31 0
+yaw 62
+lean 4
+bend 18
+crunch 14
+look 52
+nod -6
+hand_l 0.26 0.10 -0.22
+elbow_l 0 -0.6 -0.8
+drop 1
+foot_r 0.32 0.34 0.20 -40 70
+foot_l 0.36 0.26 -0.15 -40 0
+open 1
+rest 1
+face whoops
+
+pose on_feet
+like land
+hips 0.02 0.20 0
+yaw 46
+lean 26
+bend 16
+hand_l 0.30 -0.10 -0.16
+drop 1
+open 1
+face effort
+
+pose caught_up
+like flung
+hips 0 0.62 0
+yaw 60
+lean 0
+bend 4
+look 70
+nod -6
+hand_l 0.20 0.36 -0.26
+foot_r -0.12 0.30 0.16 60 66
+foot_l 0.16 0.34 -0.12 50 0
+face frightened
+
+// --- beaten: he sits down and lets his head hang ---
+
+pose beaten_1
+like hurt_b
+hips -0.10 0.20 0
+lean -6
+bend 24
+drop 1
+both 0
+hand_l 0.16 -0.18 -0.18
+face hurt
+
+pose beaten_2
+like beaten_1
+hips -0.10 0.085 0
+yaw 66
+lean -2
+bend 30
+look 60
+nod 30
+hand_l 0.18 -0.24 -0.12
+hand_r 0.18 -0.24 0.18
+foot_r 0.24 0.03 0.17 -58 62
+foot_l 0.30 0.03 -0.12 -58 16
+open 1
+drop 1
+face sad
+
+// --- low on health: he hangs on his pencil ---
+
+pose weary
+like stand
+hips -0.05 0.255 0
+yaw 50
+lean 22
+bend 20
+look 46
+nod 14
+tilt 8
+hand_r 0.30 -0.02 0.12
+slide -0.34
+foot_r -0.22 0 0.13 0 72
+foot_l 0.07 0 -0.10 0 14
+open 1
+face hurt
+
+// --- a frog's walk: he waddles ---
+
+pose walk
+like carry
+hips 0 0.315 0
+yaw 40
+lean 9
+look 46
+hand_l 0.06 -0.20 -0.24
+elbow_l -0.8 -0.3 -0.7
+open 0.6
+
+pose wade
+like walk
+hips 0 0.35 0
+lean 4
+nod -8
+hand_l 0.22 0.20 -0.26
+elbow_l 0.1 0.2 -1
+
+// --- while nothing happens. "stretch" is his yawn, "mote" a fly that he snaps, "oar" his drawing in the sand (names of the kit, PntMoves.IDLE_PLAYS) ---
+
+pose stretch.1
+like stand
+both 0
+steps 26
+hold 12
+hips -0.02 0.36 0
+lean -10
+bend -14
+nod -20
+hand_l 0.02 0.44 -0.22
+elbow_l 0.8 0.2 -0.6
+fist_l 0.6
+face yawn
+
+pose stretch.2
+like stretch.1
+both 0
+steps 12
+hold 30
+hand_l 0.06 0.48 -0.20
+nod -26
+face yawn
+
+pose stretch.3
+like stand
+both 0
+steps 20
+hold 16
+nod 10
+hips -0.02 0.30 0
+hand_l 0.22 0.06 -0.06
+face sleepy
+
+pose mote.1
+like stand
+steps 12
+hold 46
+look 40
+nod -20
+lean 0
+face surprised
+
+pose mote.2
+like stand
+steps 10
+hold 10
+hips -0.05 0.27 0
+lean 8
+look 30
+nod -14
+face proud
+
+pose mote.3
+like stand
+steps 3
+hold 5
+hips 0.06 0.36 0
+lean 16
+look 24
+nod -24
+face tongue
+
+pose mote.4
+like stand
+both 0
+steps 8
+hold 14
+nod 6
+hand_l 0.14 -0.18 0.04
+face gulp
+
+pose mote.5
+like stand
+both 0
+steps 10
+hold 46
+nod -4
+tilt 8
+hand_l 0.16 -0.20 0.06
+face proud
+
+pose oar.1
+like stand
+steps 24
+hold 6
+hips -0.08 0.10 0
+yaw 58
+lean -4
+bend 10
+look 50
+nod 20
+hand_r 0.40 -0.03 0.06
+aim -84
+deep 6
+slide 0.10
+grip 0.12
+foot_r 0.20 0.02 0.20 -50 74
+foot_l 0.26 0.02 -0.14 -50 10
+open 0.6
+face calm
+
+pose oar.2
+like oar.1
+steps 10
+hold 170
+nod 26
+face doodle
+
+pose oar.3
+like oar.1
+steps 16
+hold 50
+nod -4
+tilt 12
+face proud
+
+// --- life: four gestures of his talk, and what else he does. The pencil stands beside him, the far hand talks ---
+
+pose talk_1
+like stand
+both 0
+lean 6
+nod 0
+hand_l 0.34 0.02 -0.06
+elbow_l 0 -0.9 -0.4
+fist_l 0
+face talking
+
+pose talk_2
+like stand
+both 0
+hips 0.0 0.345 0
+lean -4
+nod -8
+tilt 8
+hand_l 0.18 0.40 -0.24
+elbow_l 0.7 -0.4 -0.6
+fist_l 0.2
+face talking
+
+pose talk_3
+like stand
+both 0
+hips -0.03 0.30 0
+lean 2
+tilt -10
+nod 6
+hand_l 0.12 -0.10 0.10
+elbow_l 0.2 -0.9 -0.5
+fist_l 0.1
+face talking
+
+pose talk_4
+like stand
+both 0
+lean 12
+look 36
+nod -4
+hand_l 0.42 0.20 -0.12
+elbow_l 0 -0.8 -0.5
+fist_l 0.4
+face talking
+
+pose listen.1
+like stand
+both 0
+steps 18
+hold 90
+lean 18
+look 30
+tilt 16
+nod -2
+hand_l 0.08 -0.17 -0.22
+elbow_l 0.6 -0.6 -0.5
+fist_l 0.2
+face surprised_soft
+
+pose laugh.1
+like stand
+both 0
+steps 9
+hold 0
+hips -0.03 0.33 0
+lean -14
+bend -10
+nod -24
+hand_l 0.18 -0.14 0.08
+face glad
+
+pose laugh.2
+like laugh.1
+steps 8
+hold 0
+lean 10
+bend 22
+nod 10
+hips -0.03 0.28 0
+face glad
+
+pose laugh.3
+like laugh.1
+steps 8
+hold 0
+face glad
+
+pose laugh.4
+like laugh.2
+steps 8
+hold 0
+face glad
+
+pose laugh.5
+like laugh.1
+steps 8
+hold 20
+face glad
+
+pose afraid.1
+like stand
+both 0
+steps 5
+hold 6
+hips 0 0.42 0
+nod -14
+hand_l 0.24 0.30 -0.16
+foot_r -0.16 0.10 0.12 60 60
+foot_l 0.15 0.12 -0.10 50 8
+open 1
+face frightened
+
+pose afraid.2
+like stand
+both 0
+steps 9
+hold -1
+hips -0.04 0.125 0
+yaw 58
+lean 16
+bend 30
+crunch 16
+look 56
+nod 6
+hand_l 0.16 0.14 0.02
+elbow_l 0.5 -0.7 -0.4
+fist_l 0.8
+hand_r 0.21 -0.02 0.15
+slide -0.42
+foot_r -0.15 0 0.15 0 78
+foot_l 0.15 0 -0.12 0 4
+face frightened
+
+pose pick.1
+like stand
+both 0
+steps 14
+hold 5
+hips 0.02 0.17 0
+lean 34
+bend 24
+look 30
+nod 16
+hand_l 0.38 -0.32 -0.02
+fist_l 0
+face calm
+
+pose pick.2
+like stand
+both 0
+steps 14
+hold 40
+nod -8
+hand_l 0.24 0.16 0.04
+fist_l 0.7
+with find
+face glad
+
+pose drink.1
+like stand
+both 0
+steps 14
+hold 6
+hand_l 0.26 0.02 0.06
+fist_l 0.8
+with flask
+face keen
+
+pose drink.2
+like stand
+both 0
+steps 12
+hold 40
+lean -3
+bend -3
+nod -15
+hand_l 0.25 0.24 0.08
+elbow_l 0.4 -0.3 -0.8
+fist_l 0.8
+with flask
+face gulp
+
+pose drink.3
+like stand
+both 0
+steps 12
+hold 20
+hand_l 0.24 -0.04 0.04
+nod 0
+with flask
+face glad
+
+pose lamp_up.1
+like stand
+both 0
+steps 16
+hold -1
+hips 0.01 0.345 0
+lean 4
+look 40
+nod -20
+hand_l 0.36 0.60 -0.02
+elbow_l 0.2 -0.9 -0.3
+fist_l 1
+face calm
+
+pose light_lamp.1
+like stand
+both 0
+steps 18
+hold 10
+hips 0.05 0.36 0
+lean 14
+look 26
+nod -14
+hand_l 0.44 0.26 0.0
+fist_l 0.8
+foot_r -0.12 0 0.10 26 66
+face calm
+
+pose light_lamp.2
+like light_lamp.1
+both 0
+steps 6
+hold 26
+hand_l 0.47 0.30 0.0
+face surprised_soft
+
+pose light_lamp.3
+like stand
+both 0
+steps 14
+hold 40
+lean -6
+nod -14
+hand_l 0.20 0.02 -0.10
+face glad
+
+pose map.1
+like stand
+steps 18
+hold 8
+hips -0.02 0.24 0
+yaw 60
+lean -4
+bend 10
+look 52
+nod 22
+hand_r 0.40 -0.03 0.06
+aim -84
+deep 4
+slide 0.10
+grip 0.12
+face calm
+
+pose map.2
+like map.1
+steps 8
+hold 120
+nod 26
+face doodle
+
+pose map.3
+like map.1
+steps 14
+hold 40
+nod 0
+face proud
+
+pose win.1
+like stand
+steps 7
+hold 2
+hips 0 0.20 0
+lean 10
+bend 16
+nod 6
+open 1
+face keen
+
+pose win.2
+like stand
+both 0
+steps 6
+hold 5
+hips 0 0.56 0
+lean -6
+bend -12
+nod -22
+hand_l 0.06 0.48 -0.22
+elbow_l 0.8 0.1 -0.6
+fist_l 1
+foot_r -0.20 0.17 0.16 70 64
+foot_l 0.20 0.19 -0.12 60 0
+open 1
+face glad
+
+pose win.3
+like win.1
+both 0
+steps 6
+hold 3
+hips 0 0.21 0
+hand_l 0.22 0.20 -0.16
+face glad
+
+pose win.4
+like win.2
+steps 6
+hold 5
+face glad
+
+pose win.5
+like stand
+both 0
+steps 8
+hold 40
+hips 0 0.32 0
+nod -12
+hand_l 0.12 0.44 -0.22
+elbow_l 0.8 0.1 -0.6
+fist_l 1
+face glad
+
+pose sit.1
+like stand
+steps 22
+hold -1
+hips -0.08 0.085 0
+yaw 60
+lean -2
+bend 14
+look 56
+nod 0
+hand_r 0.27 0.06 0.16
+hand_l 0.20 -0.16 -0.14
+elbow_l -0.4 -0.5 -0.8
+fist_l 0.2
+foot_r 0.17 0 0.18 0 78
+foot_l 0.20 0 -0.14 0 6
+open 0.4
+face calm
+
+pose sleep.1
+like sit.1
+steps 26
+hold 30
+nod 16
+face sleepy
+
+pose sleep.2
+like sit.1
+steps 30
+hold -1
+lean 8
+bend 16
+look 44
+nod 12
+tilt 20
+face sleep
+
+pose shake.1
+like stand
+both 0
+steps 8
+hold 28
+hips 0 0.29 0
+lean 10
+bend 16
+hand_l 0.24 0.10 -0.24
+fist_l 0
+open 1
+face squeezed
+
+pose shake.2
+like stand
+steps 10
+hold 14
+face glad
+
+pose proud.1
+like stand
+both 0
+steps 14
+hold 60
+hips 0.0 0.35 0
+lean -8
+bend -8
+nod -10
+hand_l 0.02 -0.20 -0.22
+elbow_l -0.2 -0.2 -1
+fist_l 1
+face proud
