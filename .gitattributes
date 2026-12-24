@@ -3,7 +3,7 @@
 design/**/*.png export-ignore
 handoff/pictures/*.jpg export-ignore
 shelf/demo/*.png export-ignore
-showcase/*/shots/*.jpg export-ignore
+showcase/*/shots/**/*.jpg export-ignore
 proof/arcade/games/**/*.png export-ignore
 proof/arcade/games/**/*.wav export-ignore
 proof/arcade/games/**/*.ogg export-ignore

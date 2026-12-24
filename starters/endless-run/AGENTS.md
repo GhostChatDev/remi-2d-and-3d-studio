@@ -1,6 +1,6 @@
 # {{title}}
 
-A Godot 4.7 endless run: he runs by himself, faster at each post, one jumps and cuts, the dark behind him. Make it this person's own, step by step.
+A Godot 4.7 endless run: he runs by himself, faster at each post, one jumps and cuts, the dark behind him. Make it this person's own.
 
 ## First: give hero and foe a look of their own
 All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bones, parts. Everybody else has these.
@@ -24,13 +24,13 @@ All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bone
 |---|---|
 | Pace, the dark, how often foes, boxes, spikes, holes and coins come, the pieces of the way | `game/road.gd` |
 | Jump, blows, foe, words, picture size | `game/data.gd` |
-| How the pieces are glued, posts, flag, hearts | `game/track.gd`, `game/run.gd` |
+| Glue of the pieces, posts, flag, hearts | `game/track.gd`, `game/run.gd` |
 | The wood behind: colours, sun, trees | `game/place.gd`; see and bake: its first lines |
 | Title, health, menus | `game/hud.gd`, `game/main.gd` |
 | Free bodies, moves, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, then `-- add <name>`. Never change `addons/` |
 
 New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`; `clip` is a move of `kit/draw/drw_moves.gd` or one of `own_moves` in the body.
-New piece: draw it in `PIECES`, then `check rules`: a bot runs it, slowly and as fast as it gets, and says where he falls.
+New piece: draw it in `PIECES`, then `check rules`: a bot runs it, slow and fast, and says where he falls.
 
 ## Next jobs: read only these sections
 In the studio, `{{studio}}`: `grep "^36" CONTENTS.md` gives the lines of 36.

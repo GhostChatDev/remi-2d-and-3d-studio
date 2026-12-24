@@ -9,6 +9,6 @@ func setup(which: String, with: Dictionary) -> void:
 
 
 func _choose() -> Dictionary:
-	if data.has("near") and absf(target_feet().x - position.x) < 56.0:
-		return data.near
+	if data.has("close") and absf(target_feet().x - position.x) < 56.0:
+		return data.close
 	return data.pattern

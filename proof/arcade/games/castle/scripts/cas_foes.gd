@@ -27,7 +27,7 @@ const ALL: Dictionary = {
 	"cook": {"title": "Under-Cook", "exp": 13, "brain": "walk", "size": Vector2i(18, 36), "hp": 24, "damage": 6, "speed": 0.4, "sight": 130, "sight_y": 60, "rest": 76, "weight": 0.7, "colour": Color("#8aa868"),
 		"pattern": {"type": "lob", "warn": 32, "count": 3, "spread": 44.0, "steps": 48, "recover": 36, "shot": {"weight": "heavy", "clip": "cleaver", "size": 8}}},
 	"butler": {"title": "First Butler", "exp": 30, "brain": "walk", "size": Vector2i(24, 48), "hp": 60, "damage": 9, "speed": 0.45, "sight": 96, "rest": 56, "weight": 0.25, "poise": 16, "colour": Color("#58546c"),
-		"pattern": {"type": "wave", "warn": 40, "sides": 1, "speed": 2.4, "recover": 46}, "near": {"type": "strike", "warn": 32, "active": 7, "lunge": 1.0, "recover": 46, "box": Rect2i(-8, -56, 58, 54)}},
+		"pattern": {"type": "wave", "warn": 40, "sides": 1, "speed": 2.4, "recover": 46}, "close": {"type": "strike", "warn": 32, "active": 7, "lunge": 1.0, "recover": 46, "box": Rect2i(-8, -56, 58, 54)}},
 }
 const LORDS: Dictionary = {
 	"doorman": {"title": "Vaun, the Doorman", "exp": 80, "size": Vector2i(30, 60), "hp": 130, "damage": 7, "stay": 60, "speed": 0.7, "colour": Color("#e8bc58"),
