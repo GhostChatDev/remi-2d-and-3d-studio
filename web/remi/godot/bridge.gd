@@ -46,6 +46,7 @@ var thumbs: bool = false                         # played by touch
 var _words: Dictionary                           # those of the starter
 var _want: Array = []                            # the buttons that the page lights up
 var _since: int = 0                              # steps since the last change of mode
+var _shot: ShootBot = null                       # he shoots for the guide, where there is a gun
 var _big: GameBoiler = null                      # the big one of run-shoot, until he has woken it
 var _zip: String = ""                            # somebody waits for the whole project
 
@@ -390,6 +391,7 @@ func paint(ramps: Dictionary, high: int) -> void:
 func build() -> void:
 	super()
 	_guide = null
+	_shot = null
 	_was = {}
 	_big = null
 	_paint_place()
@@ -530,6 +532,24 @@ func show_way(way: Array) -> void:
 		f.data = f.data.merged({"sight": -1}, true)
 	if room is GameRoof:
 		(room as GameRoof).quiet = true
+		_shot = ShootBot.new(room)
+		room.hero.control = _shows
+
+
+## With a gun he shows that too: from where the way leads him he points at whoever he can meet, and shoots. The big ones he shows with a big shot.
+func _shows() -> int:
+	var guide := _guide as WayBot
+	var hero := room.hero as GameGunner
+	_shot.steps += 1
+	if hero == null or guide._playing or not hero.on_floor or not hero.st in ["stand", "crouch"] or not ActStep.running():
+		return guide.think()
+	var foe := _shot._foe_near(hero)
+	if foe == null or foe is ActBoss or not ShootBot.WAYS.slice(0, 3).any(func(w: Vector2i) -> bool: return _shot._meets(hero, foe, Vector2i(w.x * (1 if foe.position.x >= hero.position.x else -1), w.y))):
+		return guide.think()
+	var bits := _shot._fight(hero, foe)
+	if foe.hp > GameData.FOE.hp and hero.charge < int(hero.feel.gun.charge) + 6 and _shot.steps % 120 < 90:
+		return bits | ActInput.ATTACK
+	return bits
 
 
 # --- what the game tells ----------------------------------------------------------------------------------------------------------

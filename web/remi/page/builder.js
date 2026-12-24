@@ -2,14 +2,14 @@
    o: now() the game, wishes(list) what is asked for (without a list: tells it), settled() ready when the way is found, say(words, how), copy(text) true when it lies in the clipboard, show(text) to take it by hand */
 (function (root) {
   'use strict';
-  var Remi = root.Remi = root.Remi || {}, chosen = '', IDEAS = ['A boss at the end', 'A second room behind the light', 'A story with somebody to talk to', 'A new move for the hero'];
+  var Remi = root.Remi = root.Remi || {}, chosen = '', IDEAS = ['A boss at the end', 'A second room behind the light', 'A story with somebody to talk to', 'A new move for the hero'], SHOOTS = ['A second gun to find on the way', 'A foe that throws its lid', 'A second boss on another roof', 'A story with somebody to talk to'];
   /** One wish on each line. More than twenty stand together on the last one: none is dropped in silence. */
   var lines = function (text) { var l = text.split('\n').map(function (l) { return l.trim(); }).filter(Boolean); return l.length > 20 ? l.slice(0, 19).concat(l.slice(19).join('; ')) : l; };
 
   function panel(into, el, button, group, o) {
     var ghost = Remi.ghost, ids = ghost.offered(), inside = ghost.inside(), busy = false;
     if (!ids.length) { into.append(el('p', { class: 'hint', text: 'Building further is not possible right now. Your game is safe, and Keep saves it as a file.' })); return function () {}; }
-    var words = el('textarea', { class: 'box asks', id: 'asks', rows: 4, maxlength: 4000, placeholder: 'One wish on each line. For example: a boss who throws bells' });
+    var words = el('textarea', { class: 'box asks', id: 'asks', rows: 4, maxlength: 4000, placeholder: 'One wish on each line. For example: ' + (o.now().gun ? 'a foe that hides behind chimneys' : 'a boss who throws bells') });
     var best = function () { return ids.indexOf(ghost.fits(words.value)) >= 0 ? ghost.fits(words.value) : ids[0]; }, who = function () { return ids.indexOf(chosen) >= 0 ? chosen : best(); };
     var go = button('primary wide', 'agent', '', hand), label = go.querySelector('span'), cards, fresh;
     var show = function () {
@@ -42,7 +42,7 @@
     }
 
     into.append(el('label', { for: 'asks', class: 'asksLabel', text: 'What shall be built?' }), words,
-      el('div', { class: 'chips' }, IDEAS.map(function (t) { return el('button', { type: 'button', class: 'chip', text: t, onclick: function () { var l = lines(words.value); if (l.indexOf(t) < 0) l.push(t); words.value = l.join('\n'); o.wishes(l); fresh(); } }); })),
+      el('div', { class: 'chips' }, (o.now().gun ? SHOOTS : IDEAS).map(function (t) { return el('button', { type: 'button', class: 'chip', text: t, onclick: function () { var l = lines(words.value); if (l.indexOf(t) < 0) l.push(t); words.value = l.join('\n'); o.wishes(l); fresh(); } }); })),
       el('h3', { text: 'Who builds it' }), cards, go,
       el('p', { class: 'hint', text: inside ? 'It opens Ghost Code with the order in the box. You read it, pick a repository, see the price and tap Send. Nothing is paid before that.' : 'They work in Ghost Code, on ghostchat.tech. There you see the price before anything is paid.' }));
     fresh();

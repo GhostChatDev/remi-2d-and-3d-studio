@@ -25,12 +25,13 @@
 
   /** The order for one of them: the usual one, what is special for this agent, and how to do it where our studio is not at hand. */
   function order(now, wishes, agent) {
-    var all = Remi.all, signs = Object.keys(all.signs).filter(function (s) { return s !== '.'; }).map(function (s) { return s + ' ' + all.signs[s][1].toLowerCase() + ' (' + all.signs[s][2] + ')'; }).join(', ');
+    var all = Remi.all, known = now.gun ? Remi.choices.rules(now.kind).signs : all.signs, signs = Object.keys(known).filter(function (s) { return s !== '.'; }).map(function (s) { return s + ' ' + known[s][1].toLowerCase() + ' (' + known[s][2] + ')'; }).join(', ');
+    var gun = now.gun ? all.games[now.kind].gun : {}, dials = Object.keys(gun).map(function (k) { return k + ' = ' + gun[k][0].toLowerCase() + ', from ' + gun[k][1] + ' to ' + gun[k][2]; }).join('; ');
     var feel = Object.keys(all.feel).map(function (k) { return k + ' from ' + all.feel[k].low + ' to ' + all.feel[k].high; }).join(', ');
     var more = ['For ' + AGENTS[agent].name + ': ' + AGENTS[agent].how, '',
-      'If the game studio (tools/studio.gd) is neither in this repository nor among its references, leave out steps 1 to 3 and make the game from the text below, in Godot 4.7, with tests:',
-      '- room: rows of signs, each ' + all.room.tile + ' pixels wide and high. ' + signs + '. Small letters are decoration, a dot is air.',
-      '- feel: 0 to 100, 50 is the middle. ' + feel + '.' + (Object.keys(now.moves).length ? '\n- moves: key poses of a puppet, for the painter of the studio. Without the studio leave them out.' : '') + (Object.keys(now.noises).length ? '\n- noises: sounds made by hand, as dials from 0 to 100 (50 is the middle): kind, high = pitch, long = length, slide = falls or rises, rough = edge.' : ''), '- Names, looks and tunes stay original.', ''].join('\n');
+      (now.gun ? 'It is a run and shoot: he shoots in eight directions, a shot pushes him back, the button held gives one big shot. Foes always show first what they do. The big one sleeps until he comes near, fights in three phases, and only then the light burns. Weight, sound and light of the gun matter most: change one number at a time and film it.\n\n' : '') + 'If the game studio (tools/studio.gd) is neither in this repository nor among its references, leave out steps 1 to 3 and make the game from the text below, in Godot 4.7, with tests:',
+      '- room: rows of signs, each ' + all.room.tile + ' pixels wide and high. ' + signs + '. ' + (now.gun ? 'Other small' : 'Small') + ' letters are decoration, a dot is air.' + (now.gun ? ' No block in the two lowest rows: a gap.' : ''),
+      '- feel: 0 to 100, 50 is the middle. ' + feel + '.' + (dials ? '\n- gun: 0 to 100, 50 is as tested. ' + dials + '.' : '') + (Object.keys(now.moves).length ? '\n- moves: key poses of a puppet, for the painter of the studio. Without the studio leave them out.' : '') + (Object.keys(now.noises).length ? '\n- noises: sounds made by hand, as dials from 0 to 100 (50 is the middle): kind, high = pitch, long = length, slide = falls or rises, rough = edge.' : ''), '- Names, looks and tunes stay original.', ''].join('\n');
     var whole = function (brief) { var text = Remi.share.order(now, wishes, brief), at = text.lastIndexOf('remi.json:\n'); return text.slice(0, at) + more + '\n' + text.slice(at); }, long = whole();
     return long.length > MOST ? whole(true) : long;
   }

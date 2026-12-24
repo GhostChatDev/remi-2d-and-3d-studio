@@ -37,6 +37,13 @@ test('the order holds the game, the wishes, the word for that agent, and works w
   }
 });
 
+test('the order for a run and shoot says what is special in it', () => {
+  const now = C.change(C.first(), { kind: 'run-shoot' }), t = ghost.order(now, [], 'gamer');
+  for (const s of ['new run-shoot ../', 'eight directions', 'y flyer', 'r stove', 'B the big one', '- gun: 0 to 100', 'a second gun', 'a gap']) assert.ok(t.includes(s), s);
+  assert.deepEqual(C.read(/```json\n([\s\S]+?)\n```/.exec(t)[1]), now); assert.ok(t.length < 9000, `${t.length} letters`);
+  assert.ok(!ghost.order(C.first(), [], 'gamer').includes('gun:'), 'the first kind keeps its order as it was');
+});
+
 test('only Ghost Chat around the page counts as Ghost Chat', () => {
   assert.equal(ghost.hostOf(win(GC)), GC);
   assert.equal(ghost.hostOf(win('https://www.ghostchat.tech')), 'https://www.ghostchat.tech');
