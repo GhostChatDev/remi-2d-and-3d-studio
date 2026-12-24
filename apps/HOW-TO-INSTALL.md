@@ -7,6 +7,7 @@ Everything works without internet afterwards. Your games stay on the device wher
 | Mac with an Apple chip (M1 and newer) | `Remi-Studio-Mac-Apple-chip.zip` |
 | Mac with an Intel chip | `Remi-Studio-Mac-Intel.zip` |
 | Windows | `Remi-Studio-Windows.zip` |
+| Linux | `Remi-Studio-Linux.zip`: unpack it, start `remi-studio` in the folder |
 | iPhone, iPad | `Remi-Studio-iPhone-project.zip`, or nothing at all (see below) |
 | Android phone | `Remi-Studio.apk` |
 
@@ -43,7 +44,13 @@ You need your Mac with Xcode and xcodegen, and an Apple account.
 
 With a free account it works for 7 days, then do step 3 again. With a developer account it lasts a year, and it can go into the App Store. Honest: this app was never compiled, for there was no Mac here. If `install.sh` stops with an error, send us the file `build.log`.
 
-<!-- ANDROID: the part of tools/apps/android goes here -->
+## Android phone
+1. Get `Remi-Studio.apk` onto the phone: with a cable, by mail to yourself, or through your cloud folder.
+2. Tap it on the phone. It asks whether this source may install apps: **Settings, Allow**, then go back.
+3. **Install**. If Play Protect says it does not know the app: **More details, Install anyway**.
+4. Open Remi Studio.
+
+It is signed with a test key, which is good for your own phone. For Google Play it needs a key of your own (`tools/apps/android/make.mjs` says how). With another key the phone wants the old app deleted first: save your games as files before that.
 
 ## In the browser of a computer or an Android phone
 Open the page, then the menu, **Put Remi on this device**. The browser asks once. If the button is not there, this browser can not do it: take the app above.
