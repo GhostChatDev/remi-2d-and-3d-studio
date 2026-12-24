@@ -6,14 +6,14 @@ extends PntFrogAnswers
 ## Each side has two pictures that take turns: the pencil goes round in his fingers from one to the next, so a chain is a dance.
 
 const CLIPS: Array[String] = ["guard", "repel", "guard_hit", "guard_break", "final_stroke", "stand_on", "head_kick", "fallen"]
-## picture -> aim (degrees), deep (degrees towards us), body heights along the shaft from his near hand to the contact, where on the shaft that hand is, and by how many degrees the
+## picture -> aim (degrees), deep (degrees towards us), body heights along the shaft from his near hand to the contact, which part of the shaft that hand holds, and by how many degrees the
 ## pencil springs on after the contact.
 const MEETS: Dictionary = {
-	"high_1": [118.0, 4.0, 0.30, -0.42, 26.0], "high_2": [-20.0, 4.0, 0.27, -0.12, -30.0],
-	"middle_1": [97.0, 4.0, 0.22, -0.42, -34.0], "middle_2": [-79.0, 5.0, 0.25, 0.16, 48.0],
-	"low_1": [-26.0, 4.0, 0.25, 0.10, 12.0], "low_2": [153.0, 4.0, -0.27, -0.10, 16.0],
-	"back_1": [-98.0, 4.0, 0.25, 0.16, 60.0], "back_2": [76.0, 4.0, 0.24, -0.42, -26.0],
-	"air_1": [112.0, 4.0, 0.22, -0.30, -50.0], "air_2": [-10.0, 6.0, 0.24, -0.06, 60.0],
+	"high_1": [118.0, 4.0, 0.30, 0.46, 26.0], "high_2": [-20.0, 4.0, 0.27, 0.57, -30.0],
+	"middle_1": [97.0, 4.0, 0.22, 0.46, -34.0], "middle_2": [-79.0, 5.0, 0.25, 0.64, 48.0],
+	"low_1": [-26.0, 4.0, 0.25, 0.62, 12.0], "low_2": [153.0, 4.0, -0.17, 0.66, 16.0],
+	"back_1": [-98.0, 4.0, 0.25, 0.64, 60.0], "back_2": [76.0, 4.0, 0.24, 0.46, -26.0],
+	"air_1": [112.0, 4.0, 0.22, 0.52, -50.0], "air_2": [-10.0, 6.0, 0.24, 0.59, 60.0],
 }
 const WIDE: Dictionary = {"wide_1": [24.0, 16.0], "wide_2": [66.0, -8.0]}          # the last of a row: aim, deep where his arm stops
 const NOMINAL: Dictionary = {"high": 0.36, "middle": 0.47, "low": 0.45, "back": 0.46, "air": 0.45}       # there a contact lies as the poses are drawn, body heights before him: nearer, and he leans away
@@ -193,7 +193,7 @@ func _repels(m: PntFrogMoves, k: int) -> PackedFloat32Array:
 	p[PntPose.HIPS + 1] -= 0.03 * gives
 	p[PntPose.TWIST] += 7.0 * gives * signf(spring)
 	_points(p, turned(way, on_, gives))
-	p[PntPose.SLIDE] = lerpf(p[PntPose.SLIDE], -0.47, _ease((k - 2.0) / 5.0))            # the shaft runs through his fingers to its end
+	p[PntPose.SLIDE] = lerpf(p[PntPose.SLIDE], PntFrogGrip.HOME.x, _ease((k - 2.0) / 5.0))            # the shaft runs through his fingers back to its middle
 	if k > COMES_BACK.x:
 		p = _home(m, p, (k - COMES_BACK.x) / (COMES_BACK.y - COMES_BACK.x))
 	return p
@@ -211,7 +211,7 @@ func _home(m: PntFrogMoves, p: PackedFloat32Array, t: float) -> PackedFloat32Arr
 	_points(out, way)
 	out[PntPose.HAND_R] += maxf(p[PntPose.HAND_R + 1] - to[PntPose.HAND_R + 1] - 0.1, 0.0) * 0.55 * sin(PI * u)         # down before him, not over his eyes
 	if p[PntPose.AIM] > 90.0 or p[PntPose.AIM] < -40.0:       # and the shaft comes round ahead of his face
-		out[PntPose.HAND_R] += (0.16 if p[PntPose.AIM] > 90.0 else 0.09) * sin(PI * clampf(u, 0.0, 1.0))
+		out[PntPose.HAND_R] += (0.16 if p[PntPose.AIM] > 90.0 else 0.24) * sin(PI * clampf(u, 0.0, 1.0))
 	for f: int in [PntPose.FOOT_R, PntPose.FOOT_L]:
 		out[f + 1] += minf(absf(p[f] - to[f]) * 0.4, 0.05) * sin(PI * clampf(t * 1.15, 0.0, 1.0))
 	return out
@@ -238,7 +238,7 @@ func _braces(m: PntFrogMoves, k: int) -> PackedFloat32Array:
 		return _over(_a, p, 1.0, 0.8 + 0.2 * k, 0.6, 0.6)
 	PntPose.put(p, PntPose.HAND_R, _hand_then(m, here, way))
 	var gives := sin(PI * minf((k - LETS_GO.x + 1.0) / 9.0, 1.0)) * (0.5 + 0.17 * weight)
-	p[PntPose.SLIDE] = lerpf(p[PntPose.SLIDE], -0.47, _ease((k - 3.0) / 6.0))
+	p[PntPose.SLIDE] = lerpf(p[PntPose.SLIDE], PntFrogGrip.HOME.x, _ease((k - 3.0) / 6.0))
 	p[PntPose.HAND_R] -= 0.06 * gives
 	p[PntPose.HIPS] -= 0.03 * gives
 	p[PntPose.LEAN] -= 5.0 * gives
@@ -253,6 +253,7 @@ static func brings(s: PntFrogSolve, from: Vector3, way: Vector3, ends: Vector2, 
 	var z := from.z + way.z * s.meets.z
 	var at := PntFrogSolve.in_space(Vector2(s.meets.x, s.meets.y), clampf(z, 0.04, 0.30))
 	var best := [from, way]
+	s.meets.z = clampf(s.meets.z, ends.x + 0.03 - s._slides * long, ends.y - 0.05 - s._slides * long)          # it is on the wood, wherever his hand holds
 	for by: float in FITS:
 		var w := Basis(Vector3.BACK, deg_to_rad(by)) * way
 		var hand := at - w * s.meets.z

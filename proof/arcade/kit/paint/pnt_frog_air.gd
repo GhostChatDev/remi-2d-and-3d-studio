@@ -104,11 +104,14 @@ static func done(u: float) -> float:
 func _rolls(m: PntFrogMoves, k: float, long: float, gathers: float, turns: float) -> PackedFloat32Array:
 	var p := _pulls(m, k / gathers)
 	var u := clampf((k - gathers * 0.5) / (long - gathers * 0.5), 0.0, 1.0)
+	p[PntPose.HAND_R + 2] += 0.05 * smoothstep(0.45, 0.80, u)
 	if u > 0.80:
 		var opens := PntMoves._ease((u - 0.80) / 0.20)
 		var bloom := m.get_pose("bloom")
 		var way := PntPose.way(p[PntPose.AIM], p[PntPose.DEEP])
 		p = PntPose.mix(p, bloom, opens)
+		p[PntPose.HAND_R] += 0.10 * sin(PI * opens)              # round his face, not through it
+		p[PntPose.HAND_R + 2] += 0.08 * sin(PI * opens)
 		_points(p, way.slerp(PntPose.way(bloom[PntPose.AIM], bloom[PntPose.DEEP]), opens))
 	p[PntPose.TUMBLE] = 360.0 * turns * done(u) if u < 1.0 else 0.0
 	m.face = "keen" if u < 0.12 else ("shout" if u < 0.72 else "glad")

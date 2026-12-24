@@ -8,19 +8,19 @@ const FLIES: float = 24.0                  # degrees a step
 const RISES: float = 9.0                   # steps until he lies in the air
 const BEHIND: float = -0.37                # there he stands, seen from the point of the pencil
 const LANDS: Vector2 = Vector2(12.0, 22.0) # steps he needs to come down, at least and at most
-const HOLDS: Array[Vector2] = [Vector2(0.80, 0.64), Vector2(1.04, 0.88)]            # his hands on the shaft over the ground: when he stands, and when he flies
-const LOW: Vector2 = Vector2(0.60, 0.46)   # and when he comes down again: no higher than his arms reach
+const HOLDS: Array[Vector2] = [Vector2(0.52, 0.75), Vector2(0.70, 0.94)]            # his hands on the shaft over the ground: when he stands, and when he flies
+const LOW: Vector2 = Vector2(0.40, 0.63)   # and when he comes down again: no higher than his arms reach
 const LEAVES: int = 16                     # steps then, in which the pencil stays where it is until he stands
-## wind-up: [part of it, where the pencil points, his near hand from the place of the point, how far up the shaft he holds it]
+## wind-up: [part of it, where the pencil points, his near hand from the place of the point, which part of the shaft it holds]
 const HEAVES: Array = [
-	[0.00, Vector3(-0.72, 0.60, -0.35), Vector3(-0.20, 0.42, 0.18), -0.50],
-	[0.16, Vector3(-0.55, 0.80, 0.06), Vector3(-0.03, 0.45, 0.25), -0.52],
-	[0.32, Vector3(0.04, 0.99, 0.12), Vector3(0.03, 0.45, 0.24), -0.52],
-	[0.48, Vector3(0.64, 0.75, 0.16), Vector3(0.12, 0.47, 0.18), -0.52],
-	[0.66, Vector3(0.92, 0.10, 0.28), Vector3(0.14, 0.54, 0.05), -0.52],
-	[0.79, Vector3(0.80, -0.47, 0.32), Vector3(0.14, 0.67, -0.04), -0.32],
-	[0.90, Vector3(0.41, -0.87, 0.16), Vector3(0.065, 0.78, 0.0), -0.02],
-	[1.00, Vector3(0.0, -1.0, 0.0), Vector3(0.0, 0.80, 0.0), 0.15],
+	[0.00, Vector3(-0.72, 0.60, -0.35), Vector3(-0.20, 0.42, 0.18), 0.55],
+	[0.16, Vector3(0.68, 0.73, 0.03), Vector3(0.0, 0.43, 0.25), 0.50],
+	[0.32, Vector3(0.12, 0.98, 0.14), Vector3(0.03, 0.45, 0.24), 0.46],
+	[0.48, Vector3(0.64, 0.75, 0.16), Vector3(0.18, 0.46, 0.22), 0.48],
+	[0.66, Vector3(0.95, 0.10, 0.18), Vector3(0.22, 0.48, 0.18), 0.50],
+	[0.79, Vector3(0.84, -0.50, 0.14), Vector3(0.27, 0.50, 0.14), 0.51],
+	[0.90, Vector3(0.41, -0.90, 0.07), Vector3(0.17, 0.52, 0.09), 0.51],
+	[1.00, Vector3(0.0, -1.0, 0.0), Vector3(0.0, 0.52, 0.0), 0.51],
 ]
 
 const GIDDY: float = 700.0                 # degrees round it after which his head goes on round for a while
@@ -81,7 +81,7 @@ func _heaves(m: PntFrogMoves, u: float) -> PackedFloat32Array:
 	p[PntPose.PRESS] = 0.0
 	p[PntPose.BOTH] = 1.0
 	p[PntPose.LONG] = 0.0
-	p[PntPose.GRIP] = lerpf(-0.13, 0.16, smoothstep(0.5, 1.0, u))
+	p[PntPose.GRIP] = lerpf(-0.30, -0.22, smoothstep(0.5, 1.0, u))
 	p[PntPose.SLIDE] = PntFrogRun.line(slides, u, false)
 	if m.solve != null:                          # from the point of the pencil, where that will be in the ground, not from his chest
 		var there: Vector3 = PntFrogRun.line(hands, u, false) - m.solve.middle_at

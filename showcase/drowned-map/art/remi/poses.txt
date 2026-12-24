@@ -13,52 +13,56 @@ bend 6
 look 54
 nod 2
 tilt -4
-both 1
-hand_r 0.31 0.05 0.10
-aim 92
+both 0
+hand_r 0.30 0.10 0.12
+aim 91
 deep -2
-slide -0.26
-grip -0.13
+slide 0.64
+grip -0.31
 elbow_r -0.3 -0.9 0.5
-elbow_l -0.1 -0.9 -0.4
+elbow_l 0.2 -0.3 -1
 foot_r -0.14 0 0.10 0 66
 foot_l 0.13 0 -0.08 0 16
 open 0.2
+hand_l 0.13 -0.13 0.02
+fist_l 0.5
 
 pose stand_b
 like stand
 hips -0.014 0.312 0
 lean 4
 bend 9
-hand_r 0.31 0.055 0.10
-aim 91
+hand_r 0.30 0.112 0.12
+aim 90
 
 // --- a foe is near: on his shoulder, both hands on it, ready to throw it over ---
 
 pose guard
 like stand
 hips -0.03 0.270 0
-yaw 64
-twist 8
+yaw 42
+twist 4
 lean 4
 bend 12
 look 46
 nod -4
 tilt 4
-press 1 90
-hand_r 0.13 -0.10 0.20
-aim 146
-slide -0.50
-grip -0.14
+hand_r 0.24 0.075 0.145
+aim 34
+slide 0.64
+grip -0.31
 foot_r -0.20 0 0.13 0 80
 foot_l 0.20 0 -0.09 0 12
 open 0.6
+both 1
+deep -18
 
 pose guard_b
 like guard
 hips 0.0 0.250 0
 bend 15
-hand_r 0.135 -0.115 0.20
+hand_r 0.24 0.065 0.145
+aim 37
 
 // --- on the way: the pencil lies on his shoulder, one hand at its end like on an oar ---
 
@@ -68,14 +72,15 @@ yaw 50
 bend 5
 look 50
 both 0
-press 1 90
-hand_r 0.17 -0.10 0.16
-aim 146
-slide -0.52
-hand_l -0.06 -0.23 -0.15
+hand_r 0.06 -0.10 0.28
+aim 16
+slide 0.56
+hand_l 0.12 -0.12 -0.14
 elbow_l -0.7 -0.4 -0.8
 fist_l 0.2
 tilt 6
+elbow_r -0.7 -0.6 0.6
+deep -6
 
 pose run
 like carry
@@ -84,10 +89,13 @@ yaw 26
 lean 26
 look 42
 tilt 5
-hand_r 0.19 -0.09 0.16
-elbow_r -0.2 -1 0.3
+hand_r 0.01 -0.12 0.27
+elbow_r -1 -0.5 0.5
 elbow_l -0.2 0.5 -1
 fist_l 0
+aim -5
+slide 0.56
+deep -5
 
 pose brake
 like carry
@@ -98,14 +106,15 @@ lean -20
 bend 4
 look 46
 nod 4
-hand_r 0.21 -0.10 0.17
-slide -0.42
+hand_r 0.07 -0.08 0.30
+slide 0.56
 hand_l 0.24 0.14 -0.22
 elbow_l -0.2 0.3 -1
 fist_l 0
 foot_r 0.10 0 0.12 -24 60
 foot_l 0.31 0 -0.08 -30 14
 open 1
+aim 22
 
 pose pulled
 like carry
@@ -116,14 +125,16 @@ lean 24
 bend 10
 look 44
 nod -12
-hand_r 0.23 -0.13 0.16
-slide -0.24
+hand_r 0.14 -0.11 0.27
+slide 0.56
 hand_l -0.06 0.06 -0.27
 elbow_l -0.2 0.3 -1
 fist_l 0
 foot_r 0.02 0 0.12 34 50
 foot_l 0.27 0 -0.08 4 14
 open 0.8
+aim 10
+deep -8
 
 // --- in the air ---
 
@@ -141,6 +152,8 @@ foot_r -0.17 0.10 0.08 96 34
 foot_l -0.10 0.13 -0.06 92 12
 open 0.1
 face effort
+aim 48
+hand_r 0.10 -0.10 0.24
 
 pose jump
 like spring
@@ -151,6 +164,8 @@ hand_l 0.36 0.16 -0.10
 foot_r -0.17 0.17 0.10 74 44
 foot_l 0.08 0.30 -0.07 40 10
 open 0.4
+aim 34
+hand_r 0.08 -0.06 0.25
 
 pose apex
 like jump
@@ -161,6 +176,8 @@ hand_l 0.37 0.10 -0.12
 foot_r -0.10 0.21 0.13 50 54
 foot_l 0.17 0.27 -0.08 22 8
 open 0.6
+aim 14
+hand_r 0.06 -0.03 0.26
 
 pose fall
 like apex
@@ -175,6 +192,8 @@ foot_r -0.15 0.10 0.17 12 66
 foot_l 0.25 0.13 -0.10 -4 6
 fist_l 0
 open 1
+aim 4
+hand_r 0.04 0.02 0.27
 
 pose land
 like carry
@@ -192,6 +211,8 @@ foot_r -0.17 0 0.14 0 66
 foot_l 0.19 0 -0.10 0 6
 open 1
 face effort
+aim 6
+hand_r 0.06 -0.08 0.31
 
 // --- first stroke: from the shoulder over his head, down across him; its weight takes him round until the point is low behind him, on the far side ---
 
@@ -208,8 +229,8 @@ press 0 90
 hand_r 0.10 0.06 0.29
 aim 130
 deep -4
-slide -0.50
-grip -0.14
+slide 0.42
+grip -0.29
 elbow_r -0.8 0.2 0.6
 elbow_l 0.3 -0.6 0.6
 foot_r -0.20 0 0.13 0 84
@@ -227,7 +248,7 @@ look 40
 hand_r 0.27 0.13 0.27
 aim 60
 deep 3
-slide -0.50
+slide 0.42
 elbow_r -0.4 -0.8 0.5
 elbow_l -0.1 -0.9 -0.2
 foot_r -0.22 0 0.12 20 66
@@ -245,8 +266,8 @@ nod -6
 hand_r 0.28 0 0.15
 aim -4
 deep 12
-slide -0.30
-grip -0.18
+slide 0.51
+grip -0.3
 elbow_r -0.2 -0.9 0.5
 elbow_l -0.2 -0.9 -0.4
 foot_r -0.22 0 0.11 46 48
@@ -264,7 +285,7 @@ look 30
 hand_r 0.27 -0.13 0.05
 aim -10
 deep -50
-slide -0.34
+slide 0.5
 elbow_r 0.2 -0.6 0.8
 foot_r -0.22 0 0.10 62 34
 long 0.0
@@ -278,7 +299,7 @@ look 32
 hand_r 0.28 -0.12 0.10
 aim -15
 deep -5
-slide -0.34
+slide 0.5
 elbow_r -0.2 -0.9 0.5
 elbow_l -0.2 -0.9 -0.4
 lean 24
@@ -293,14 +314,14 @@ twist -42
 lean 22
 bend 20
 nod -14
-aim -168
-deep -34
+aim -20
+deep -26
 foot_r -0.16 0 0.10 30 34
 foot_l 0.28 0 -0.08 0 4
 elbow_r 0.4 -0.6 0.8
 elbow_l -0.6 -0.5 -0.6
 hand_r 0.31 -0.12 -0.08
-slide -0.54
+slide 0.45
 
 pose reed_2.up
 like reed_2.wind
@@ -328,7 +349,7 @@ nod -10
 hand_r 0.32 0.03 0.10
 aim 10
 deep 2
-slide -0.46
+slide 0.44
 foot_r -0.12 0 0.11 40 56
 foot_l 0.28 0 -0.08 12 10
 
@@ -347,7 +368,7 @@ deep 3
 foot_r -0.14 0 0.12 44 66
 foot_l 0.24 0 -0.08 32 12
 long 0.04
-slide -0.50
+slide 0.42
 
 pose reed_2.over
 like reed_2.past
@@ -361,8 +382,8 @@ nod 9
 hand_r 0.03 0.50 0.17
 aim 100
 deep 0
-slide -0.54
-grip -0.13
+slide 0.39
+grip -0.28
 elbow_r -0.4 -0.8 0.5
 elbow_l -0.1 -0.9 -0.2
 long 0.0
@@ -376,8 +397,8 @@ lean 8
 bend 6
 look 14
 nod 7
-hand_r -0.04 0.22 0.29
-slide -0.52
+hand_r 0.22 0.22 0.20
+slide 0.4
 foot_r -0.18 0 0.13 0 82
 foot_l 0.22 0.02 -0.08 -8 14
 face effort
@@ -394,7 +415,7 @@ bend 14
 look 30
 nod -14
 hand_r 0.00 -0.15 0.26
-slide -0.52
+slide 0.4
 elbow_r -0.6 -0.5 0.6
 elbow_l -0.2 -0.8 0.2
 foot_r -0.22 0 0.12 0 70
@@ -408,7 +429,7 @@ twist 6
 lean 18
 look 32
 hand_r 0.24 -0.16 0.20
-slide -0.52
+slide 0.4
 
 pose rise.hit
 like reed_2.hit
@@ -427,7 +448,7 @@ lean -8
 bend -14
 nod -18
 hand_r 0.35 0.13 0.20
-slide -0.52
+slide 0.4
 foot_r -0.10 0 0.12 66 60
 foot_l 0.17 0 -0.08 60 12
 long 0.0
@@ -438,7 +459,7 @@ like rise.past
 hips 0.02 0.400 0
 yaw 66
 hand_r 0.35 0.12 0.20
-slide -0.60
+slide 0.42
 
 // --- low: the point falls from his shoulder behind his rear foot and sweeps over the floor between him and us, until it lies low before him ---
 
@@ -453,8 +474,8 @@ look 40
 nod -10
 press 0 90
 hand_r -0.02 -0.12 0.26
-slide -0.44
-grip -0.15
+slide 0.45
+grip -0.29
 elbow_r -0.7 -0.5 0.6
 elbow_l 0.3 -0.8 0.5
 foot_r -0.22 0 0.12 0 84
@@ -468,8 +489,8 @@ hips 0.0 0.185 0
 yaw 74
 twist 14
 lean 12
-hand_r 0.17 -0.06 0.33
-slide -0.46
+hand_r 0.19 -0.08 0.34
+slide 0.44
 foot_r -0.22 0 0.12 14 72
 
 pose undertow.hit
@@ -479,8 +500,8 @@ yaw 40
 twist -2
 lean 18
 look 36
-hand_r 0.29 -0.09 0.22
-slide -0.46
+hand_r 0.32 -0.12 0.24
+slide 0.44
 elbow_r -0.3 -0.8 0.6
 elbow_l -0.2 -0.9 -0.2
 foot_r -0.22 0 0.12 36 56
@@ -509,7 +530,7 @@ press 0 90
 hand_r -0.20 -0.10 0.24
 aim 176
 deep 8
-slide 0.04
+slide 0.62
 grip -0.38
 elbow_r -1 0.1 0.4
 elbow_l 0.2 -0.9 0.3
@@ -528,8 +549,8 @@ nod -14
 hand_r 0.20 -0.07 0.17
 aim 176
 deep 6
-slide -0.10
-grip -0.24
+slide 0.58
+grip -0.33
 elbow_r -0.6 -0.5 0.7
 elbow_l -0.2 -0.9 -0.3
 foot_r -0.30 0 0.11 58 46
@@ -567,8 +588,8 @@ nod -18
 hand_r 0.12 -0.10 0.26
 aim 190
 deep 6
-slide -0.50
-grip -0.16
+slide 0.42
+grip -0.29
 elbow_r -0.8 0.4 0.5
 elbow_l 0.6 0.1 0.8
 foot_r -0.14 0 0.13 14 80
@@ -588,8 +609,8 @@ nod -4
 hand_r 0.30 0.26 0.18
 aim 214
 deep 10
-slide -0.60
-grip -0.14
+slide 0.34
+grip -0.29
 elbow_r -0.3 0.1 1
 elbow_l 0.7 0.2 -0.6
 foot_r -0.16 0.32 0.12 100 60
@@ -613,7 +634,7 @@ elbow_l 0.8 0.1 -0.5
 foot_r -0.22 0.42 0.11 108 50
 foot_l -0.10 0.50 -0.06 104 16
 long 0.0
-slide -0.62
+slide 0.32
 
 pose ferry.hit
 like ferry.over
@@ -627,7 +648,7 @@ nod -20
 hand_r 0.35 -0.10 0.15
 aim -14
 deep 4
-slide -0.37
+slide 0.48
 elbow_r -0.2 -0.8 0.6
 elbow_l -0.2 -0.9 -0.4
 foot_r -0.24 0.30 0.10 100 40
@@ -650,7 +671,7 @@ foot_r -0.18 0 0.14 22 56
 foot_l 0.34 0 -0.10 0 6
 open 1
 face effort
-slide -0.37
+slide 0.48
 
 pose ferry.bounce
 like ferry.end
@@ -661,20 +682,20 @@ lean 24
 bend -4
 look 44
 nod -6
-hand_r 0.36 -0.10 0.18
+hand_r 0.36 0.00 0.18
 aim 20
 foot_r -0.26 0.40 0.12 96 50
 foot_l -0.06 0.33 -0.10 78 16
 open 1
 face surprised
-slide -0.40
+slide 0.47
 
 pose ferry.down
 like ferry.end
 hips 0.15 0.215 0
 yaw 20
 face glad
-slide -0.37
+slide 0.48
 hand_r 0.31 -0.12 0.15
 
 // --- in the air: down across, back up, and the heavy one from over his head. His legs swing against the pencil ---
@@ -756,7 +777,7 @@ look 24
 nod -16
 hand_r 0.36 0.18 0.15
 aim -70
-slide 0.2
+slide 0.67
 foot_r -0.24 0 0.11 0 66
 foot_l 0.06 0 -0.08 10 14
 face effort
@@ -807,11 +828,11 @@ look 24
 nod 0
 press 0 90
 both 1
-grip -0.13
+grip -0.28
 hand_r 0.26 0.18 0.24
 aim -90
 deep 0
-slide 0.10
+slide 0.64
 face effort
 
 pose stone.hit
@@ -820,7 +841,7 @@ lean 6
 bend 10
 nod 8
 hand_r 0.26 0.08 0.24
-slide 0.22
+slide 0.68
 foot_r -0.16 0.16 0.10 60 30
 foot_l 0.04 0.20 -0.08 46 0
 face shout
@@ -832,11 +853,11 @@ look 24
 nod 0
 press 0 90
 both 1
-grip -0.13
+grip -0.28
 hand_r 0.27 0.04 0.24
 aim -90
 deep 0
-slide 0.52
+slide 0.78
 face effort
 
 // --- the roll: he goes down onto his hands with the pencil before his shins and turns with it like round a bar ---
@@ -852,7 +873,7 @@ crunch 16
 look 24
 nod 22
 both 1
-grip 0.20
+grip 0.31
 hand_r 0.18 -0.20 0.18
 elbow_r -0.6 -0.6 0.5
 elbow_l -0.2 -0.8 -0.6
@@ -944,8 +965,8 @@ both 1
 hand_r 0.25 -0.06 0.13
 aim -97
 deep 4
-slide -0.02
-grip -0.18
+slide 0.6
+grip -0.3
 elbow_r -0.3 -0.8 0.6
 elbow_l -0.3 -0.8 -0.5
 foot_r 0.10 0.29 0.12 40 50
@@ -960,11 +981,11 @@ lean -4
 look 40
 nod 0
 both 1
-grip -0.14
-hand_r 0.10 -0.04 0.27
-aim 186
-deep 10
-slide -0.40
+grip -0.29
+hand_r 0.34 -0.06 0.30
+aim -6
+deep -24
+slide 0.47
 foot_r -0.24 0.12 0.18 40 74
 foot_l 0.27 0.14 -0.12 0 -10
 open 1
@@ -1000,7 +1021,7 @@ lean 2
 look 18
 nod 6
 hand_r -0.06 0.32 0.28
-slide -0.34
+slide 0.5
 
 pose cross.over
 like reed_1.over
@@ -1011,11 +1032,11 @@ lean 6
 look 20
 nod 6
 hand_r 0.12 0.46 0.22
-slide -0.16
+slide 0.56
 
 pose cross.hit
 like reed_1.hit
-slide -0.36
+slide 0.49
 
 pose cross.low
 like reed_1.past
@@ -1023,7 +1044,7 @@ hips 0.12 0.225 0
 yaw 14
 twist -10
 hand_r 0.24 -0.12 0.10
-slide -0.36
+slide 0.49
 
 pose cross.draw
 like cross.low
@@ -1034,7 +1055,7 @@ lean 20
 bend 18
 nod -14
 hand_r 0.02 -0.14 0.02
-slide -0.22
+slide 0.54
 elbow_r -0.5 -0.4 0.7
 foot_r -0.20 0 0.11 0 40
 foot_l 0.26 0 -0.08 0 4
@@ -1047,7 +1068,7 @@ yaw 14
 twist -14
 lean 16
 hand_r 0.12 -0.08 0.08
-slide -0.24
+slide 0.53
 foot_r -0.18 0 0.11 26 46
 
 pose cross.hit2
@@ -1057,14 +1078,14 @@ yaw 44
 twist 12
 lean 6
 hand_r 0.28 0.10 0.12
-slide -0.30
+slide 0.51
 face shout
 
 pose cross.past
 like reed_2.past
 hips 0.08 0.380 0
 hand_r 0.36 0.40 0.15
-slide -0.38
+slide 0.48
 
 pose cross.over2
 like reed_2.over
@@ -1167,13 +1188,15 @@ bend -12
 look 52
 nod -20
 tilt -12
-hand_r 0.15 -0.06 0.20
+hand_r 0.11 -0.12 0.25
 hand_l 0.24 0.24 -0.20
 fist_l 0
 foot_r -0.24 0 0.13 0 80
 foot_l 0.17 0.14 -0.10 -20 10
 open 1
 face hurt
+aim 10
+deep -8
 
 pose hurt_b
 like guard
@@ -1235,9 +1258,9 @@ pose flung
 like carry
 hips 0 0.44 0
 press 0 90
-aim 172
-deep 8
-hand_r 0.13 -0.16 0.22
+aim 4
+deep 6
+hand_r 0.10 -0.18 0.28
 yaw 60
 lean -16
 bend 20
@@ -1333,7 +1356,7 @@ look 46
 nod 14
 tilt 8
 hand_r 0.30 -0.02 0.12
-slide -0.34
+slide 0.5
 foot_r -0.22 0 0.13 0 72
 foot_l 0.07 0 -0.10 0 14
 open 1
@@ -1455,8 +1478,8 @@ nod 20
 hand_r 0.40 -0.03 0.06
 aim -84
 deep 6
-slide 0.10
-grip 0.12
+slide 0.64
+grip 0.28
 foot_r 0.20 0.02 0.20 -50 74
 foot_l 0.26 0.02 -0.14 -50 10
 open 0.6
@@ -1607,7 +1630,7 @@ hand_l 0.16 0.14 0.02
 elbow_l 0.5 -0.7 -0.4
 fist_l 0.8
 hand_r 0.21 -0.02 0.15
-slide -0.42
+slide 0.46
 foot_r -0.15 0 0.15 0 78
 foot_l 0.15 0 -0.12 0 4
 face frightened
@@ -1730,8 +1753,8 @@ nod 22
 hand_r 0.40 -0.03 0.06
 aim -84
 deep 4
-slide 0.10
-grip 0.12
+slide 0.64
+grip 0.28
 face calm
 
 pose map.2
@@ -1877,7 +1900,7 @@ face proud
 
 pose ward
 hips -0.05 0.262 0
-yaw 58
+yaw 46
 twist 6
 lean 3
 bend 11
@@ -1885,11 +1908,11 @@ look 38
 nod -4
 tilt -3
 both 1
-hand_r 0.24 -0.17 0.16
-aim 54
-deep 5
-slide -0.47
-grip -0.14
+hand_r 0.265 0.07 0.145
+aim 38
+deep -18
+slide 0.64
+grip -0.31
 elbow_r -0.5 -0.7 0.6
 elbow_l 0.1 -0.9 -0.4
 foot_r -0.27 0 0.13 0 72
@@ -1901,7 +1924,7 @@ pose ward_b
 like ward
 hips -0.04 0.246 0
 bend 14
-hand_r 0.245 -0.185 0.16
+hand_r 0.27 0.06 0.145
 nod -6
 
 pose repel.high_1
@@ -2143,7 +2166,7 @@ twist 0
 look 50
 nod 4
 both 0
-hand_r 0.30 0.00 0.20
+hand_r 0.34 0.00 0.20
 hand_l -0.20 -0.24 -0.20
 elbow_l -0.6 -0.2 -0.8
 fist_l 0
@@ -2231,7 +2254,7 @@ look 24
 nod 10
 tilt -4
 hand_r -0.08 -0.27 0.24
-slide -0.52
+slide 0.4
 elbow_r -0.8 0.1 0.6
 elbow_l 0.2 -0.8 0.3
 foot_r -0.36 0 0.15 0 86
@@ -2250,7 +2273,7 @@ look 16
 nod 0
 both 1
 hand_r 0.47 -0.20 0.16
-slide -0.52
+slide 0.4
 elbow_r -0.2 -0.8 0.5
 foot_r -0.44 0 0.13 66 60
 foot_l 0.40 0 -0.10 0 4
@@ -2270,7 +2293,7 @@ tilt 4
 both 0
 hand_r 0.56 -0.14 0.18
 hand_l -0.38 -0.10 -0.22
-slide -0.56
+slide 0.37
 elbow_r 0.0 -0.8 0.6
 elbow_l -0.6 0.2 -0.7
 fist_l 0.1

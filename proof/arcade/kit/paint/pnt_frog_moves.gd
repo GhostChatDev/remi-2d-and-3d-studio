@@ -77,6 +77,8 @@ func _init(of: PntFigure) -> void:
 			if not _own.has(name):
 				var p: PackedFloat32Array = book[name].p
 				p[PntPose.HIPS + 1] *= HIS_LOW
+				p[PntPose.SLIDE] = PntFrogGrip.HOME.x
+				p[PntPose.GRIP] = PntFrogGrip.HOME.y - PntFrogGrip.HOME.x
 				for i: int in [PntPose.HAND_R, PntPose.HAND_L]:
 					PntPose.put(p, i, PntPose.vec(p, i) * HIS_NEARER)
 				for i: int in [PntPose.FOOT_R + 1, PntPose.FOOT_L + 1]:
@@ -210,10 +212,10 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 			way_.arm = solve.weapon_way
 			if solve.plant != Vector3.INF:
 				way_.hand = Vector3(0, solve.holds_at.x, 0) - solve.middle_at
-				way_.slide = fig.weapon_ends().y - solve.holds_at.x
+				way_.slide = PntFrogGrip.place_of(fig.weapon_ends(), fig.weapon_ends().y - solve.holds_at.x)
 			elif solve.bar > 0.0 or solve.slung > 0.0:
 				way_.hand = solve.held - solve.middle_at
-				way_.slide = solve._slides
+				way_.slide = PntFrogGrip.place_of(fig.weapon_ends(), solve._slides)
 				PntPose.put(now, PntPose.HAND_R, way_.hand)
 				now[PntPose.SLIDE] = way_.slide
 		if running and now[PntPose.REST] > 0.0 and solve.lifted != 0.0:       # rolling he lies on the floor wherever that is: what comes next begins from there
@@ -236,7 +238,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 		solve.bar = 0.0
 		solve.slung = 0.0
 		solve.slung_stands = 0.0
-		solve.slung_at = 0.05
+		solve.slung_at = 0.0
 		solve.pins.clear()
 		solve.loose = Vector3.INF
 	_runs = running
@@ -279,6 +281,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 		solve.room = way_.near_home
 		solve.quiet = (blow == "" or homing) and not _was_free
 		solve.straight = smear <= 0.0
+		solve.runs_out = 30.0 if blow in ["spin", ""] else solve.HIS_CALMS
 		solve.throws = blow != "" and _phase in ["startup", "active"] and not homing or ring >= 0.0 or solve.spins != Vector3.ZERO or solve.plant != Vector3.INF or guard.strikes
 		solve.spares = not (blow != "" and _phase == "active" and not homing) and ring < 0.0
 		solve.hastes = clip != "run" and (homing or not blow in ["spin", "round", "pencil_wheel"]) and not clip in HIS_FREE

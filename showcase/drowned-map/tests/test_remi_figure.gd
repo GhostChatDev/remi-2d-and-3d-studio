@@ -3,8 +3,9 @@ extends TestKit
 
 const TALL: float = 240.0
 const MOST_MB: float = 24.0
-const R: float = 0.036                     # half the thickness of his pencil
-const HANDS_ON: Array[String] = ["stand", "stand_b", "guard", "guard_b", "reed_2.wind", "reed_2.hit", "reed_2.end", "reed_3.wind", "reed_3.hit", "reed_3.end", "ferry.over", "ferry.bounce", "reed_1.wind", "reed_1.hit", "reed_1.end", "ferry.wind", "ferry.mid", "ferry.hit", "ferry.end"]
+const SLIM: float = 0.05 / 1.06            # how thick his pencil is for its length
+const ONE_HAND: Array[String] = ["stand", "stand_b", "carry", "run"]          # his near hand holds it, his far one is free
+const HANDS_ON: Array[String] = ["guard", "guard_b", "reed_2.wind", "reed_2.hit", "reed_2.end", "reed_3.wind", "reed_3.hit", "reed_3.end", "ferry.over", "ferry.bounce", "reed_1.wind", "reed_1.hit", "reed_1.end", "ferry.wind", "ferry.mid", "ferry.hit", "ferry.end"]
 const ALL_FACES: Array[String] = ["keen", "calm", "effort", "hurt", "glad", "worried", "sad", "angry", "surprised", "frightened", "proud"]
 
 var fig: PntFigure
@@ -91,9 +92,10 @@ func _floor(m: PntFrogMoves) -> void:
 ## Palm and fingers against the middle line of the shaft.
 func _hands(m: PntFrogMoves) -> void:
 	var off := ""
-	for name in HANDS_ON:
+	var R := (fig.weapon_ends().y - fig.weapon_ends().x) * SLIM * 0.5
+	for name: String in HANDS_ON + ONE_HAND:
 		var s := _solved(m.get_pose(name))
-		for side: String in ["r", "l"]:
+		for side: String in (["r", "l"] if name in HANDS_ON else ["r"]):
 			var far := _to_shaft(s, s._palm(side))
 			if far > 0.012:
 				off += " %s %s palm %.3f" % [name, side, far]

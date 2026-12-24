@@ -174,7 +174,7 @@ func _blade_of(s: PntSolve) -> Array:
 	var from: float = m.from
 	var to := (s as PntFrogSolve).point()
 	if moves.blow in PntFrogBlow.ERASER:
-		from = fig.weapon_ends().x + 0.30
+		from = fig.weapon_ends().x * 0.45
 		to = s.spot[w] + s.turn[w] * Vector3(0, fig.weapon_ends().x * s.size[w], 0)
 	var base := s.spot[w] + s.turn[w] * Vector3(0, from * s.size[w], 0)
 	var k := Vector2(tall * body.facing, tall)

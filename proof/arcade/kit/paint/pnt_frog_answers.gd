@@ -75,7 +75,7 @@ func _sits(m: PntFrogMoves, k: int) -> PackedFloat32Array:
 		p[PntPose.SIDE] += 6.0 * cos(TAU * b / 26.0)
 		p[PntPose.FOOT_L + 1] += 0.05 * exp(-b * 0.3) * absf(sin(b * 0.6))
 		way = PntPose.way(88.0 + 5.0 * sin(TAU * b / 26.0 - 0.6), 4.0)
-	p[PntPose.SLIDE] = lerpf(_a[PntPose.SLIDE], -0.40, _ease((t + 1.0) / 6.0))
+	p[PntPose.SLIDE] = lerpf(_a[PntPose.SLIDE], 0.58, _ease((t + 1.0) / 6.0))
 	p[PntPose.PRESS] = 0.0
 	_points(p, way)
 	return p
@@ -102,7 +102,7 @@ func _stands_on(m: PntFrogMoves, k: int) -> PackedFloat32Array:
 	if there < 1.0:
 		p = _over(_a, p, there, _ease((k + 1.0) / 5.0), _ease((k + 1.0) / 5.0), 1.0)
 	_points(p, turned(_way, PntPose.way(lerpf(28.0, 58.0, u), 10.0), there))
-	p[PntPose.SLIDE] = lerpf(_a[PntPose.SLIDE], -0.52, there)
+	p[PntPose.SLIDE] = lerpf(_a[PntPose.SLIDE], 0.50, there)
 	if there < 1.0:
 		p[PntPose.HAND_R + 2] -= FAR_SIDE.x         # off his shoulder it passes behind his head, not over his face
 		p[PntPose.DEEP] -= FAR_SIDE.y
@@ -122,7 +122,7 @@ func _kicks(m: PntFrogMoves, k: int) -> PackedFloat32Array:
 	if k < 3:
 		p = _over(_a, p, far, far, far, 1.0)
 	_points(p, turned(_way, PntPose.way(38.0 + 1.5 * k, 12.0), far))
-	p[PntPose.SLIDE] = lerpf(_a[PntPose.SLIDE], -0.54, far)
+	p[PntPose.SLIDE] = lerpf(_a[PntPose.SLIDE], 0.50, far)
 	p[PntPose.PRESS] = 0.0
 	return p
 

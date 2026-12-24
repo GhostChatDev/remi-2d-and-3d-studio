@@ -3,7 +3,7 @@
 import numpy as np
 
 from pnt_brush import soft
-from pnt_frog_form import BENDS, END, Lump, POINT, R, unit
+from pnt_frog_form import BENDS, Lump, unit
 from pnt_frog_skin import disc
 import pnt_mesh as M
 from pnt_mesh import Piece
@@ -147,15 +147,17 @@ def scarf(f, b, long):
         p.line[:] = 0.9
 
 
-def pencil(f, wood):
-    """Old Cedar: six sides, a cone of wood, a point of graphite, a ring of metal, a pink eraser. The point is up."""
+def pencil(f, wood, long, R):
+    """Old Cedar: six sides, a cone of wood, a point of graphite, a ring of metal, a pink eraser. The point is up, its bone in the middle. R: half its thickness."""
+    POINT, END, bends = long / 2, -long / 2, BENDS * long
+    s = R / 0.036                                 # cone, ring and eraser go with its thickness
     b = f.body.bones
     b.add("weapon", "", (0, 0, 0), (0, POINT, 0))
-    for i, y in enumerate(BENDS):                 # so that it can bend a little when it is swung hard
+    for i, y in enumerate(bends):                 # so that it can bend a little when it is swung hard
         b.add("bend%d" % i, "weapon" if i == 0 else "bend%d" % (i - 1), (0, y, 0), (0, y + 0.1, 0))
     f.wide()
     six = np.radians(np.sort(np.concatenate([np.arange(6) * 60 + 5.5, np.arange(6) * 60 - 5.5]) % 360))
-    y0, y1 = END + 0.145, POINT - 0.215
+    y0, y1 = END + 0.145 * s, POINT - 0.215 * s
 
     def ring(y, r, round_):
         k = np.cos(np.pi / 6) / np.cos((six + np.pi / 6) % (np.pi / 3) - np.pi / 6)        # six flat sides, the edges a little worn
@@ -175,7 +177,7 @@ def pencil(f, wood):
         if (nn[:n] * q[:n] * [1, 0, 1]).sum() < 0:
             t = t[:, ::-1]
         w = np.zeros((len(q), len(b.names)))
-        far = np.interp(q[:, 1], [BENDS[0] - 0.12] + [y + 0.12 for y in BENDS], [0, 1, 2, 3])        # 0: the stiff part, 1 to 3 the joints one after the other
+        far = np.interp(q[:, 1], [bends[0] - 0.075 * long] + [y + 0.075 * long for y in bends], [0, 1, 2, 3])        # 0: the stiff part, 1 to 3 the joints one after the other
         for i, name in enumerate(["weapon", "bend0", "bend1", "bend2"]):
             w[:, b.id(name)] = np.maximum(1 - np.abs(far - i), 0)
         p = Piece(stuff, q, t, w, (0, 1, 0), fine=fine, line=line)
@@ -184,12 +186,12 @@ def pencil(f, wood):
     k = np.linspace(0, 1, 15)
     turn("lacquer", y0 + (y1 - y0) * k, R * (1 + 0.012 * np.sin(k * 23)), 0 * k)
     c = np.linspace(0, 1, 8)
-    turn("cedar", y1 + (POINT - 0.062 - y1) * c, R + (0.0135 - R) * c, soft(c, 0, 0.25), fine=1.2)
+    turn("cedar", y1 + (POINT - 0.062 * s - y1) * c, R + (0.0135 * s - R) * c, soft(c, 0, 0.25), fine=1.2)
     g = np.linspace(0, 1, 5)
-    turn("graphite", POINT - 0.062 + 0.062 * g, 0.0135 + (0.0022 - 0.0135) * g, 0 * g + 1, cap1=True, fine=1.2)
+    turn("graphite", POINT - 0.062 * s * (1 - g), 0.0135 * s + (0.0022 - 0.0135 * s) * g, 0 * g + 1, cap1=True, fine=1.2)
     ys = np.array([0.0, 0.004, 0.018, 0.022, 0.030, 0.034, 0.048, 0.052, 0.060, 0.064, 0.080, 0.084])
     rs = np.array([1.00, 1.10, 1.10, 1.02, 1.02, 1.12, 1.12, 1.02, 1.02, 1.10, 1.10, 1.00])
-    turn("ring", END + 0.063 + ys, R * rs, 0 * ys + 1)
+    turn("ring", END + (0.063 + ys) * s, R * rs, 0 * ys + 1)
     e = np.linspace(0, 1, 7)
-    turn("rubber", END + 0.066 * e, R * np.array([0.42, 0.76, 0.93, 0.99, 1.0, 1.0, 1.0]), 0 * e + 1, cap0=True)
+    turn("rubber", END + 0.066 * s * e, R * np.array([0.42, 0.76, 0.93, 0.99, 1.0, 1.0, 1.0]), 0 * e + 1, cap0=True)
     return y0, y1

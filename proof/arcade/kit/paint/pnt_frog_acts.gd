@@ -93,7 +93,7 @@ func _climbs(m: PntFrogMoves, t: float, wall: float) -> PackedFloat32Array:
 	if m.solve != null:
 		var s := m.solve
 		s.slung = smoothstep(0.0, 6.0, m._in + 1.0) if t <= 0.0 else 1.0
-		s.slung_at = lerpf(0.05, -0.62, smoothstep(0.70, 0.92, t))      # as he comes upright he heaves it up behind him, or its end would be in the ground
+		s.slung_at = lerpf(0.0, -0.25, smoothstep(0.70, 0.92, t))      # as he comes upright he heaves it up behind him, or its end would be in the ground
 		if t < 0.78:
 			for one: Array in [["r", 0.13], ["l", -0.13]]:
 				s.pins[one[0]] = [PntFrogSolve.in_space(Vector2(edge.x + 0.022, edge.y + 0.004), one[1]), Vector3(1.0, 0.0, float(one[1]) * 1.6), Vector3.DOWN]
@@ -341,7 +341,7 @@ func carry_hand(p: PackedFloat32Array) -> Vector3:
 	return PntPose.vec(p, PntPose.HAND_R)
 
 
-const SLUNG_STANDING: float = -0.24         # higher than when he climbs, or its end would be in the ground
+const SLUNG_STANDING: float = -0.12         # higher than when he climbs, or its end would be in the ground
 
 
 ## What moves in an act by itself.
