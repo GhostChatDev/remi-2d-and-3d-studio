@@ -35,6 +35,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
+	hero.fall_damage = GameKitchen.FALL
 	ActShots.current.painter = steam.paint_shot
 	(hero as GameGunner).gathered.connect(func() -> void: _sound("gun_full", (hero as GameGunner).tip()))
 	hero.shot.connect(func(charged: bool) -> void:

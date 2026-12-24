@@ -13,6 +13,8 @@ const GUN: Dictionary = {"kick": 3.0, "big": 7.0, "lift": 11.0, "brake": 1.5, "n
 
 ## Steps in which nobody attacks when a game begins: one looks around first and finds the button.
 const CALM: int = 130
+## Half hearts that a fall into a gap costs.
+const FALL: int = 2
 
 ## How a shot sounds: lines of parts, as in kit/sound/snd_layers.gd.
 const SOUND: Dictionary = {
