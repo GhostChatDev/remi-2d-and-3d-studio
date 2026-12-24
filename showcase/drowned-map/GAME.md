@@ -68,6 +68,20 @@ Made and judged with special care, with a film of its own (`remi_double_jump_and
 - The feeling that is meant is the light, quick spin in the air of classic side action games. Picture, name, timing and line are our own.
 - Tests: the second jump comes only once; the wheel and the whirligig come only after it, tap and hold are never mixed up; the whirligig ends after its time and can't be used to fly for ever; it hits before, above, below and behind; no foe is hit more often than the turns say; roll and full stop work out of it; calm mode turns the camera shake and the flicker off, not the move.
 
+### The heart of the fight: a duel of blades (the owner, 24 December)
+"Good. Make the combat feel like sekiro. I love that game." The feel is the aim: tense, fair, face to face. Nothing else is taken: no names, story, looks, sounds or special moves of that game. This stands above the older fight rules where they disagree; the double jump, the wheel, the helicopter and the combos stay and get their place in it.
+1. **Standing your ground wins.** Balance ends a fight, not health. The lower a foe's health, the slower its balance comes back: so both strokes and repels count. Running away lets it recover.
+2. **Attack and defence are one flow.** Remi strokes, the foe wards off, its answer comes at once, he repels, strokes again. A foe that has warded off 2 or 3 strokes in a row shows it with a brighter clack, and then its blow comes.
+3. **Every blow can be read.** Each foe has 3 to 5 blows with a clear wind-up, its own rhythm and its own sound. Whoever is hit knows why. No blow from outside the picture; of a crowd, 1 strikes at a time, 2 at most.
+4. **Three warnings, three answers.** Thrust: step into it and stand on the weapon. Sweep: leap, and kick off the foe's head. Grab or bite: get away. Shape, sound and colour differ for each, never colour alone. The right answer takes a great part of the balance.
+5. **Remi has a balance too.** Blocks and hits fill it, a repel in time never breaks it. When it breaks he sits down on his behind for half a second.
+6. **Bosses are duels.** 2 or 3 lamps of life, each put out by a final stroke, each with a new way to fight. Short way back after a defeat, straight into the duel.
+7. **Up again, once.** Mote can wake him one time where he fell; a lamp by the way makes that whole again.
+8. **Crowds stay light.** Small foes fall fast, so the wheel, the helicopter and long combos keep their joy. About every third fight is a duel.
+9. **For everybody.** Three ways to play, from story to duel; they change the time to repel, the damage and how fast foes strike in a row, never the poses. A child can finish it.
+- **Teacher:** old Odo with a walking stick, on the landing: he only strikes, slowly, until three repels in a row ring out. He can be asked for practice at any time.
+- **Proof that it feels right:** a bot that only strokes loses the duel; a bot that only blocks loses it too; one that repels and strokes wins in 25 to 60 seconds; pressing wildly wins less than 1 in 10. Then the film, then the owner's hands.
+
 ### The owner's wish: block and repel, like a samurai (24 December)
 "Make remi do the block or repel. Just like a samurai repelling the attack." The feeling meant is a duel of blades: watch, wait, strike the blow away at the last moment. Name, picture, sound and numbers are our own. A film of its own: `remi_repel.mp4`, real and quarter speed.
 - **One button, guard.** It answers in the very next step, on the ground and in the air, also out of the end of his own strokes. Tap at the right moment: repel. Too early and still held: block. Too late: hit.
