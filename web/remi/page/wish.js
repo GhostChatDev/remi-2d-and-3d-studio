@@ -169,10 +169,11 @@
     return { changes: { kind: to }, says: HELLO[to] };
   }
   /** Run and shoot: his gun, and who else is there beside the kettles. */
+  var THEM = "(?:their|(?:the )?(?:foes?|enem(?:y|ies)|monsters?|kettles?|flyers?|bad guys?)(?:'s?)?)", FLIES = '(?:sparks?|shots?|bullets?|fire|projectiles?)', THEIRS = new RegExp('\\b(?:sparks?|' + THEM + ' (?:' + FLIES + '|shoot\\w*|spit\\w*|fires?)|' + FLIES + ' (?:of|from) (?:all )?' + THEM + ')\\b');
   var DIALS = [['boss', /\b(boss|big one|boiler)\b/, /\b(hard|tough|strong|heav|mor|long|bigg)\w*\b/, /\b(eas|weak|soft|less|short|small|light)\w*\b/, ['It holds out longer now.', 'It gives up sooner now.']],
-    ['sparks', /\b(sparks?|their (shots?|bullets?)|(foes?|kettles?|flyers?) shoot\w*)\b/, /\b(fast|quick|speed|hard)\w*\b/, /\b(slow|eas|calm)\w*\b/, ['Their sparks whistle now.', 'Their sparks take their time.']],
+    ['sparks', THEIRS, /\b(fast|quick|speed|hard)\w*\b/, /\b(slow|eas|calm)\w*\b/, ['Their sparks whistle now.', 'Their sparks take their time.']],
     ['kick', /\b(recoil|kick ?back|kicks?( of the gun)?|push ?back)\b/, /\b(more|strong|hard|big|heav|much)\w*\b/, /\b(less|weak|soft|small|light)\w*\b/, ['The gun kicks harder now.', 'The gun kicks less now.']],
-    ['rate', /\b(shoot\w*|fir(e|es|ing) rate|rapid fire|fires|gun|shots)\b/, /\b(fast|quick|rapid|often)\w*\b/, /\b(slow|rare)\w*\b/, ['A hailstorm!', 'One shot, then a breath.']],
+    ['rate', /\b(shoot\w*|fir(e|es|ing) rate|rapid fire|fires|gun|shots|bullets)\b/, /\b(fast|quick|rapid|often)\w*\b|\b(more|extra|many) (shots|bullets)\b/, /\b(slow|rare)\w*\b|\b(fewer|less) (shots|bullets)\b/, ['A hailstorm!', 'One shot, then a breath.']],
     ['power', /\b(shoot\w*|shots?|bullets?|gun)\b/, /\b(hard|heav|strong|power|big|high|more|damage)\w*\b/, /\b(weak|soft|light|less|small)\w*\b/, ['Heavier shots.', 'Lighter shots.']]];
   var OTHERS = [['y', 'flyer', /\b(flyers?|fliers?|flying (ones?|foes?|enem(y|ies)|things?|kettles?)|bats?)\b/], ['r', 'stove', /\b(stoves?|chargers?)\b/]], COUNT = { a: 1, an: 1, one: 1, another: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
   function shooting(t, now) {

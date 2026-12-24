@@ -80,7 +80,7 @@
       input.addEventListener('blur', function () { input.value = o.now().name; });
       fresh.push(function () { if (document.activeElement !== input) input.value = o.now().name; });
       var kinds = Object.keys(all.games).map(function (id) { return { id: id, node: el('button', { class: 'pick kind', 'data-kind': id }, [el('img', { src: 'kinds/' + id + '.jpg', alt: '', width: 320, height: 180 }), el('b', { text: all.games[id].name }), el('small', { text: all.games[id].says })]) }; });
-      into.append(el('h3', { text: 'What kind of game?', style: 'margin-top:0' }), group('What kind of game?', 'cards', kinds, function () { return Remi.choices.kind(o.now()); }, function (id) { if (id !== Remi.choices.kind(o.now())) { o.set({ kind: id }); var on = panel.querySelector('[data-kind="' + id + '"]'); if (on) on.focus({ preventScroll: true }); } }), el('h3', { text: 'Its name' }));
+      into.append(el('h3', { text: 'What kind of game?', style: 'margin-top:0' }), group('What kind of game?', 'cards', kinds, function () { return Remi.choices.kind(o.now()); }, function (id) { if (id !== Remi.choices.kind(o.now())) { o.set({ kind: id }); var on = panel.querySelector('[data-kind="' + id + '"]'); if (on) { on.focus({ preventScroll: true }); on.scrollIntoView({ block: 'start' }); } } }), el('h3', { text: 'Its name' }));
       var own = all.games[o.now().kind || 'side-action'];
       if (runs()) {
         var road = own.starts, ids = Object.keys(road), same = function (id) { var g = road[id].game, n = o.now(); return n.hero.look === g.hero.look && n.world.mood === g.world.mood && n.world.time === g.world.time && JSON.stringify(n.road) === JSON.stringify(g.road); };

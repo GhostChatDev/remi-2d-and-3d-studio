@@ -70,6 +70,13 @@ test('wishes: the kind, the gun, and who else is there', () => {
   assert.match(wish('how do i shoot', roof).says, /X shoots/); assert.match(wish('how do i shoot', roof, { touch: true }).says, /thumb/); assert.match(wish('how do i win', roof).says, /big one/);
   assert.match(X.receipt(roof, C.change(roof, { gun: { rate: 70 } })), /How fast he shoots 50 to 70/);
 });
+test('whose bullets, how many of them, and help for whoever falls again and again', () => {
+  const gun = (t) => (wish(t, roof).changes || {}).gun;
+  for (const t of ['slower enemy bullets', 'make the enemy bullets slower', 'slower foe shots', 'the bullets of the enemies are too fast', 'enemies shoot too fast', 'slow down their fire', 'the kettles spit too fast']) assert.deepStrictEqual(gun(t), { sparks: 30 }, t);
+  assert.deepStrictEqual(gun('faster enemy bullets'), { sparks: 70 }); assert.deepStrictEqual(gun('more bullets'), { rate: 70 }); assert.deepStrictEqual(gun('more shots please'), { rate: 70 }); assert.deepStrictEqual(gun('fewer bullets'), { rate: 30 }); assert.deepStrictEqual(gun('bigger bullets'), { power: 70 }); assert.deepStrictEqual(gun('shots with more power'), { power: 70 });
+  for (const t of ['I die all the time', 'i keep dying', "i can't win", 'i always lose']) { const a = wish(t, roof); assert.deepStrictEqual(a.offers.slice(0, 2).map((o) => o.label), ['A weaker boss', 'Slower sparks'], t); assert.ok(wish(t, C.first()).offers.every((o) => !/boss|sparks/.test(o.label)), t); }
+  assert.ok(!gun('make the foes slower'), 'how fast they walk is no dial');
+});
 test('the gun in other languages, and how he points is a move', () => {
   for (const t of ['rennen en schieten', 'rennen und schiessen', 'correr y disparar', 'courir et tirer', 'make a shoting game']) assert.strictEqual(wish(t, C.first()).changes.kind, 'run-shoot', t);
   for (const [t, v] of [['sneller schieten', { rate: 70 }], ['zwaardere schoten', { power: 70 }], ['kein ruckstoss', { kick: 0 }], ['sin retroceso', { kick: 0 }], ['een zwakkere baas', { boss: 30 }]]) assert.deepStrictEqual(wish(t, roof).changes.gun, v, t);

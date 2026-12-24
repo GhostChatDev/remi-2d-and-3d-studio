@@ -256,6 +256,7 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
 
 /* Kinds of game: a picture out of each. He runs by himself: thumbs only jump and hit. */
+.kind { scroll-margin-top: 72px; }
 .kind img { display: block; width: calc(100% + 20px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -8px -10px 6px; image-rendering: pixelated; }
 [data-kind="endless-run"] .thumb:not([data-act="jump"]):not([data-act="attack"]) { display: none; }
 /* Whoever shoots points eight ways: one ring for the left thumb, and Hit is called Shoot. */
@@ -266,3 +267,10 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 .thumb.ring i { position: absolute; width: 26px; height: 26px; inset: 0; margin: auto; opacity: 0.75; }
 .thumb.ring i:nth-child(1) { left: -104px; } .thumb.ring i:nth-child(2) { right: -104px; } .thumb.ring i:nth-child(3) { top: -104px; } .thumb.ring i:nth-child(4) { bottom: -104px; }
 .thumb.ring[data-way~="left"] i:nth-child(1), .thumb.ring[data-way~="right"] i:nth-child(2), .thumb.ring[data-way~="up"] i:nth-child(3), .thumb.ring[data-way~="down"] i:nth-child(4) { color: #ffd15c; opacity: 1; }
+/* Held sideways the picture fills the phone: the buttons lie in one row on the ground, under everybody's feet, so nobody who comes from the right is behind them. */
+@media (orientation: landscape) and (max-height: 500px) {
+  [data-kind="run-shoot"] .thumb:is([data-act="jump"], [data-act="attack"], [data-act="dash"]) { --side: max(14px, env(safe-area-inset-right)); width: min(64px, 17.5vh) !important; height: min(64px, 17.5vh) !important; bottom: max(3px, env(safe-area-inset-bottom) / 2) !important; }
+  [data-kind="run-shoot"] .thumb[data-act="jump"] { right: var(--side) !important; } [data-kind="run-shoot"] .thumb[data-act="attack"] { right: calc(var(--side) + 74px) !important; } [data-kind="run-shoot"] .thumb[data-act="dash"] { right: calc(var(--side) + 148px) !important; }
+  [data-kind="run-shoot"] .thumb.ring { width: 132px !important; height: 132px !important; bottom: max(3px, env(safe-area-inset-bottom) / 2) !important; }
+  .thumb.ring i:nth-child(1) { left: -84px; } .thumb.ring i:nth-child(2) { right: -84px; } .thumb.ring i:nth-child(3) { top: -84px; } .thumb.ring i:nth-child(4) { bottom: -84px; }
+}
