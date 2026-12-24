@@ -69,4 +69,4 @@ Each step ends with something that can be played or seen, its tests, films, and 
 4. **The rest of story 1:** rooms, talks, jobs, things to craft, tunes. A bot finishes it. Judge plays it. Mend.
 5. **Story 2:** the same three steps: moves and foes, rooms, judge and mend.
 6. **The card on the Remi page:** play it, take it as a Godot project, or "Build on with Ghost Code", which hands over `PROMPT.md`.
-7. **The hand-over is tried out:** somebody who knows nothing but the folder and the prompt builds room 3.1. What they stumble over is mended in the prompt.
+7. **The hand-over is tried out with Ghost Code itself**, in three sizes, each only with the owner's yes, because it costs money: first room 3.1 alone, then the first area of story 3, then the rest of the story. After each one a judge plays it next to story 1. What Ghost Code stumbles over is mended in `PROMPT.md` or in the tools, not by hand in its game.
