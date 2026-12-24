@@ -26,10 +26,11 @@ const FOES: Dictionary = {
 }
 
 ## The big one at the end, at B in ROOM. hp: times that of the kettle. phases: from which part of its health on, what it does in this order, and how long it
-## rests between. Every pattern: kit/action/act_pattern.gd. arena: tiles to its left and right in which one fights; he can not go out until it is over.
+## rests between. Every pattern: kit/action/act_pattern.gd. arena: tiles to its left and right in which one fights; he can not go out until it is over. warmth: half hearts
+## that he gets back when a phase is over.
 const BOSS: Dictionary = {
-	"name": "THE OLD BOILER", "look": "boiler", "size": Vector2i(92, 132), "hp": 18.0, "damage": 2, "speed": 1.0, "stay": 190, "pull": 0.6, "fall_max": 14.0, "material": "metal", "colour": Color("#e88a4c"), "dead_steps": 120, "touch": false,
-	"wakes": 11, "arena": [15, 9],
+	"name": "THE OLD BOILER", "look": "boiler", "size": Vector2i(92, 132), "hp": 16.0, "damage": 2, "speed": 1.0, "stay": 190, "pull": 0.6, "fall_max": 14.0, "material": "metal", "colour": Color("#e88a4c"), "dead_steps": 120, "touch": false,
+	"wakes": 11, "arena": [15, 9], "warmth": 2,
 	"patterns": {
 		"breath": {"type": "fan", "warn": 40, "count": 3, "spread": 56.0, "active": 21, "recover": 40, "clip": "projectile", "shot": {"speed": 3.6, "size": 14, "clip": "spark"}},
 		"stomp": {"type": "wave", "warn": 44, "speed": 4.6, "sides": 2, "recover": 44, "shot": {"size": 24, "life": 120, "clip": "wave"}},

@@ -49,7 +49,8 @@ func _ready() -> void:
 		boss.phase_changed.connect(func(_i: int) -> void:
 			_sound("steam", boss.position)
 			steam.puffs(boss.middle(), 26, 3.0)
-			place.answer(boss.position, 2.0))
+			place.answer(boss.position, 2.0)
+			_warm(GameKitchen.BOSS.warmth))
 	if again.size() == 2 and again[0] == GameData.ROOM:
 		hero.place(again[1])
 		camera.follow(hero)
@@ -154,8 +155,12 @@ func _hold() -> void:
 func _fell(who: ActFoe) -> void:
 	steam.puffs(who.middle(), 30 if who == boss else 10, 3.4 if who == boss else 2.0)
 	_sound("steam", who.position)
+	_warm(1)
+
+
+func _warm(halves: int) -> void:
 	if hero.st != "dead" and hero.hp < hero.feel.max_hp:
-		hero.heal(1)
+		hero.heal(halves)
 		ActJuice.burst(hero.position - Vector2(0, 40), 8, GameData.COLOURS.health)
 
 

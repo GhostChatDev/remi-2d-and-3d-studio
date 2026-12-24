@@ -23,7 +23,7 @@ static func place() -> Dictionary:
 	return {
 		"size": [room.x, room.y], "picture": [GameData.PICTURE.x, GameData.PICTURE.y], "ramps": RAMPS,
 		# Where the moon stands (pivot x; pivot y + long), how far its light goes, its shafts: [degrees from straight down, half width].
-		"light": {"pivot": [352, floor_y * 0.12 + GameData.PICTURE.y - 1808], "long": 1600.0, "turn": 2.0, "depth": 0.02, "rings": [40, 92, 180, 320], "cell": [8, 4],
+		"light": {"pivot": [352, floor_y * 0.12 + GameData.PICTURE.y - 1808], "long": 1600.0, "turn": 2.0, "depth": 0.02, "rings": [40, 92, 180, 320], "cell": [2, 2],
 			"rays": [[-34, 6], [-12, 4], [16, 7]], "ray": [50, 300]},
 		# From far to near. depth: 0 stands still, 1 goes with the hero.
 		"layers": [
@@ -47,8 +47,8 @@ static func _round(name: String, depth: float, wide: int, strokes: Array, more: 
 
 
 static func _sky() -> Array:
-	var out: Array = [{"rect": [0, -1200, 700, 1500], "tone": 1}, {"rect": [0, -150, 700, 400], "tone": 2}, {"rect": [0, -92, 700, 300], "tone": 3}]
-	for c: Array in [[60, -196, 90, 7, 2], [240, -170, 120, 8, 2], [430, -206, 100, 7, 2], [590, -164, 100, 8, 2], [140, -130, 110, 6, 3], [360, -118, 130, 6, 3], [600, -110, 90, 5, 3], [330, -186, 60, 4, 3]]:      # x, y, half as wide, half as high, tone
+	var out: Array = [{"rect": [0, -1200, 700, 1500], "tone": 2}, {"rect": [0, -92, 700, 300], "tone": 3}]
+	for c: Array in [[60, -196, 90, 7, 3], [240, -170, 120, 8, 3], [430, -206, 100, 7, 3], [590, -164, 100, 8, 3], [140, -130, 110, 6, 3], [360, -118, 130, 6, 3], [600, -110, 90, 5, 3], [330, -186, 60, 4, 3]]:      # x, y, half as wide, half as high, tone
 		out.append({"shape": [[c[0] - c[2], c[1]], [c[0] - c[2] * 0.4, c[1] - c[3]], [c[0], c[1] - c[3] * 0.4], [c[0] + c[2] * 0.4, c[1] - c[3]], [c[0] + c[2], c[1]], [c[0] + c[2] * 0.2, c[1] + c[3] * 0.6]], "soft": true, "tone": c[4]})
 	return out
 
