@@ -20,7 +20,7 @@ static func lit(p: Node3D, soft: Vector3, hero: bool) -> void:
 	for o: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false):
 		o.layers = 12 if hero or p.position.z > -9.0 else 6      # 8: the wet road mirrors them, 4: true lamps shine on them at night
 		for s in o.mesh.get_surface_count():
-			var m := o.get_active_material(s); var out: Material = _made.get(m)
+			var m := o.get_active_material(s); var out: Material = m if m != null and _made.values().has(m) else _made.get(m)      # changed already?
 			if out == null and m is ShaderMaterial: out = _change(m)
 			elif out == null and m is BaseMaterial3D and String(o.name).to_lower() != "head":
 				var f := ShaderMaterial.new(); f.shader = load("res://look/person_far.gdshader"); f.set_shader_parameter("skin", (m as BaseMaterial3D).albedo_texture); f.set_shader_parameter("bumps", (m as BaseMaterial3D).normal_texture); f.set_shader_parameter("has_bumps", (m as BaseMaterial3D).normal_texture != null); out = f

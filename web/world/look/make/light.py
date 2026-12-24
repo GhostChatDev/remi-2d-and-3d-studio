@@ -44,9 +44,9 @@ other = body("panes", [k for k in keys if kind(k) in ("glass", "lamp")], shine, 
 if any(kind(k) == "prop" for k in keys): body("props", [k for k in keys if kind(k) == "prop"], lambda m, C, U: np.full((len(C), 3), .15), material("props"), False)
 far = [k for k in keys if kind(k) == "far"]
 if far: body("far", far, lambda m, C, U: lin(C[:, :3]) * .7, material("far"), False)
-def block(at, size, turn_, z0=0.0):       # cars and trees only throw their shade here
+def block(at, size, turn_, z0=0.0):       # parked cars and trees only throw their shade here; what drives and what changes its colour is not baked
     bpy.ops.mesh.primitive_cube_add(size=1, location=(at[0], -at[2], at[1] + z0 + size[1] / 2), rotation=(0, 0, turn_)); bpy.context.object.scale = (size[0], size[2], size[1])
-for c in meta.get("cars", []): block(c[:3], (1.74, .52, 4.3), c[3], .26); block(c[:3], (1.3, .5, 2.2), c[3], .80)
+for c in [c for c in meta.get("cars", []) if len(c) < 7 or not c[6]]: block(c[:3], (1.74, .52, 4.3), c[3], .26); block(c[:3], (1.3, .5, 2.2), c[3], .80)
 def leaf_ball(at):
     m = bpy.data.materials.get("leaf") or bpy.data.materials.new("leaf"); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = t.nodes.new("ShaderNodeOutputMaterial"); x = t.nodes.new("ShaderNodeMixShader"); x.inputs[0].default_value = .45; a = t.nodes.new("ShaderNodeBsdfDiffuse"); a.inputs[0].default_value = (.12, .14, .04, 1); t.links.new(a.outputs[0], x.inputs[1]); t.links.new(t.nodes.new("ShaderNodeBsdfTransparent").outputs[0], x.inputs[2]); t.links.new(x.outputs[0], o.inputs[0])
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=(at[0], -at[2], at[1] + at[3] * .68)); q = bpy.context.object; q.scale = (at[3] * .28, at[3] * .28, at[3] * .26); q.data.materials.append(m)
@@ -71,12 +71,7 @@ if light.get("lamps"):
     for q in meta.get("lamps", []): lamp("SPOT", q, hexa("ffc684"), light["lamps"], spot_size=math.radians(150), spot_blend=.9, shadow_soft_size=.14)
     for q in meta.get("sign_lamps", []): lamp("SPOT", (q[0], q[1] - .05, q[2]), hexa("ffcf90"), light["lamps"] * .05, spot_size=math.radians(150), spot_blend=.8, shadow_soft_size=.08)
     for q in meta.get("doors", []): lamp("POINT", q, hexa("ffd9a0"), light["lamps"] * .03, shadow_soft_size=.08)
-    for q in meta.get("signals", []): lamp("POINT", q, hexa(("ff3010", "", "20ff70")[int(q[3])]), light["lamps"] * .02, shadow_soft_size=.1)
     for q in meta.get("glows", []): lamp("AREA" if len(q) > 5 else "POINT", q, hexa(q[4]), q[3] * light["lamps"], shadow_soft_size=.3)
-    for c in meta.get("cars", []):      # head lamps and tail lamps of those with the light on
-        if len(c) > 6 and c[6]:
-            f = np.array([-math.sin(c[3]), 0, -math.cos(c[3])]); s = np.array([math.cos(c[3]), 0, -math.sin(c[3])])
-            for e in (-1, 1): p = np.array(c[:3]) + f * 2.5 + s * e * .6 + (0, .65, 0); o = lamp("SPOT", p, hexa("fff0d0"), light["lamps"] * .9, spot_size=math.radians(64), spot_blend=.7, shadow_soft_size=.08); from_ = Vector((f[0], -f[2], -.10)); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = from_.to_track_quat("-Z", "Y"); p = np.array(c[:3]) - f * 2.6 + s * e * .6 + (0, .8, 0); lamp("POINT", p, hexa("ff2010"), light["lamps"] * .03, shadow_soft_size=.1)
 bpy.ops.object.select_all(action="DESELECT"); main.select_set(True); bpy.context.view_layer.objects.active = main
 def bake(what):
     t0 = time.time(); bpy.ops.object.bake(type="DIFFUSE", pass_filter=what, use_clear=True, margin=2, margin_type="EXTEND", target="IMAGE_TEXTURES"); a = np.empty(SIZE * SIZE * 4, "f4"); target.pixels.foreach_get(a); print(what, round(time.time() - t0), "s", a.reshape(-1, 4)[:, :3].mean(0), flush=True); return a.reshape(SIZE, SIZE, 4)[::-1, :, :3].copy()

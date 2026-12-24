@@ -137,5 +137,5 @@ Pictures on the card: 157 MB by day, 160 MB at night, 140 MB at the pier. About 
 - One probe for the whole street: cars mirror the crossing also when they stand elsewhere, and car glass is very blue by day.
 - Leaves are cards; under a tree or right beside it you see that.
 - The small signals in the wet road still break into short pieces.
-- Cars, train and signals stand still, and the people step on the spot. The people were placed by hand; nobody walks a path yet (`../people/light/city_crowd.gd` can do that).
+- In the scenes of this folder cars, train and signals stand still and the people step on the spot. The living street, where all of it moves and one can walk, is in [`../life`](../life/README.md). For it the lamps of the signals, the train and the gulls are pieces of their own (`signals`, `train`, `gulls`), and `street.json` tells where posts and signals stand.
 - Beyond the four ends there is only one row of houses. Who walks there finds plain fronts and then nothing.
