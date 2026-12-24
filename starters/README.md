@@ -20,7 +20,7 @@
 
 Blanks in text files: `{{title}}` the name as typed, `{{name}}` the same for inside quotes, `{{id}}` only a-z and 0-9, `{{studio}}` the way from the game to this repo.
 
-Along with these the command copies `tools/godot`, `tools/pictures` and itself, so a game needs no studio beside it. A person may begin in a repository that GitHub just made: README, licence and .gitignore stay theirs.
+Along with these the command copies `tools/godot`, `tools/pictures`, `tools/apps/games*` (makes apps of the game, 08 section 10) and itself, so a game needs no studio beside it. A person may begin in a repository that GitHub just made: README, licence and .gitignore stay theirs.
 
 Keep it small. Somebody who has never seen it must be able to change the hero, the foe and the room at once.
 

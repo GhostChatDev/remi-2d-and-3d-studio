@@ -176,7 +176,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 07 step 16 | lines 330-343 | 188 tokens | Step 16. Launch checklist
 07 - | lines 344-347 | 58 tokens | After launch
 
-08 = 08-GODOT-TECH.md | whole file 5429 tokens | Godot 4 tech handbook
+08 = 08-GODOT-TECH.md | whole file 5700 tokens | Godot 4 tech handbook
 08 §1 | lines 9-48 | 492 tokens | 1. Project structure
 08 §2 | lines 49-82 | 330 tokens | 2. Scenes and autoloads
 08 §3 | lines 83-124 | 338 tokens | 3. State machines (player and enemies)
@@ -186,23 +186,23 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 08 §7 | lines 221-229 | 211 tokens | 7. Tilemaps
 08 §8 | lines 230-238 | 114 tokens | 8. Parallax backgrounds
 08 §9 | lines 239-288 | 479 tokens | 9. Save files
-08 §10 | lines 289-306 | 426 tokens | 10. Export presets
-08 §11 | lines 307-318 | 352 tokens | 11. Steam (GodotSteam)
-08 §12 | lines 319-330 | 249 tokens | 12. Mobile (Android and iOS)
-08 §13 | lines 331-344 | 385 tokens | 13. Tests and the headless smoke test
-08 §14 | lines 345-366 | 581 tokens | 14. Common pitfalls
+08 §10 | lines 289-311 | 697 tokens | 10. Export presets
+08 §11 | lines 312-323 | 352 tokens | 11. Steam (GodotSteam)
+08 §12 | lines 324-335 | 249 tokens | 12. Mobile (Android and iOS)
+08 §13 | lines 336-349 | 385 tokens | 13. Tests and the headless smoke test
+08 §14 | lines 350-371 | 581 tokens | 14. Common pitfalls
 
-09 = 09-SHIP-CHECKLIST.md | whole file 2103 tokens | Ship checklist
+09 = 09-SHIP-CHECKLIST.md | whole file 2196 tokens | Ship checklist
 09 §1 | lines 9-19 | 197 tokens | 1. Every platform: the game itself
 09 §2 | lines 20-28 | 111 tokens | 2. Settings players expect
 09 §3 | lines 29-38 | 179 tokens | 3. Accessibility (cheap, players love it)
 09 §4 | lines 39-45 | 124 tokens | 4. Controllers and glyphs
 09 §5 | lines 46-56 | 147 tokens | 5. Crash-free test (before every store build)
 09 §6 | lines 57-71 | 392 tokens | 6. Steam
-09 §7 | lines 72-82 | 295 tokens | 7. Google Play (Android)
-09 §8 | lines 83-93 | 249 tokens | 8. App Store (iPhone and iPad)
-09 §9 | lines 94-102 | 158 tokens | 9. Trailer tips
-09 §10 | lines 103-109 | 130 tokens | 10. Launch week
+09 §7 | lines 72-83 | 369 tokens | 7. Google Play (Android)
+09 §8 | lines 84-94 | 268 tokens | 8. App Store (iPhone and iPad)
+09 §9 | lines 95-103 | 158 tokens | 9. Trailer tips
+09 §10 | lines 104-110 | 130 tokens | 10. Launch week
 
 10 = 10-ORIGINALITY-AND-SAFETY.md | whole file 2130 tokens | Originality and safety
 10 §1 | lines 9-30 | 449 tokens | 1. Style vs copy
