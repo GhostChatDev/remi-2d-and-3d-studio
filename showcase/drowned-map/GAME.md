@@ -16,6 +16,9 @@ The showcase game of Remi Studio. A painted combo adventure for the browser and 
 6. **Painted, soft, big.** No pixel art anywhere in this game, not in signs, numbers or dust either.
 7. **Everything is our own.** One known game (Dust: An Elysian Tail) is a reference for the flow of its combos only. No name, animal hero, sword, place, line, tune or layout of it.
 8. **Kind to the player:** calm mode, big letters, hold instead of mash, easy mode, nothing told by colour alone, a save at every lamp. For everyone from about 8 years: nobody bleeds, foes go away as ash and leaves.
+9. **Remi smiles.** His face at rest is the smile of the mascot: corners of the mouth up, eyes wide open. He smiles when he stands, runs, leaps and wins; in a blow he grins with effort. He is only sad, hurt, angry or frightened when the story gives him a reason. Never bored, never grumpy.
+10. **He runs like a frog.** Long springy bounds: squash, push, fly with the legs stretched out behind, land on the toes. Never a man's jog.
+11. **The pencil is heavy and he is good with it.** It lies ON his shoulder, never floats before him, and never goes through his head, body, scarf or the floor. In a blow the whole small body throws the great pencil: feet, hips, shoulders, arms, then the point; then its weight pulls him along. Both hands hold it in every blow.
 
 ## Remi's moves
 Keys: move, jump, stroke (attack), roll, sparks, whirl (hold), tongue, draw. Pad and touch have the same. Numbers begin at `kit/combo/data/hero.json`; the names below are the words of the game.
