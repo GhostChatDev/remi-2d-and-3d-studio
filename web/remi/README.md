@@ -35,6 +35,10 @@ Both folders are emptied first, and only if they are empty or an earlier build. 
 | `../../tools/remi.gd` | makes the whole Godot project out of a `remi.json` |
 | `godot/project.gd` | "As a Godot project" in Keep: the same, but inside the running page. The game writes the choices into a plain project with that very `tools/remi.gd` and packs its own pictures; `page/share.js` lays the kits and tools beside it, still packed (`join` in `zip.js`). About 19 MB in 8 seconds, and no file is different from the one a computer makes. It hands the source code of game and kits to everybody who uses the page: `project` in `remi.build.json` switches it off |
 
+Taken with the button in Keep ("Moss Bell", a pink Remi in the evening):
+
+![A picture taken with the button in Keep: Remi in a hall with arches, coins and the light](../../design/remi/take-a-picture.png)
+
 A hero from outside comes in through `wear(sheet)` in `bridge.gd`, colours of a place through `paint(ramps, high)`, a tune through `tune(path)`.
 
 ## remi.json
