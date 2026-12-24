@@ -1,0 +1,10 @@
+// A nibbler that has grown up and not out: long legs, long ears, darker, with few and long quills.
+name: Long nibbler
+body: gnasher, long 1, ears 1.25, quills 1.2, jaw 0.8, teeth 0.95
+skin: #63345f, second #3a1f3c
+hair: #c06a30, second #f0c684
+shell: #73402e, second #3c2834
+belly: #8a2636, second #a0767e
+eyes: #ffca5a
+seed: 5
+picture: 512

@@ -9,6 +9,7 @@ extends RefCounted
 const MOST: float = 25.0                   # degrees a step
 const HANDS: float = 0.085                 # body heights a step his hands go at most
 const JUMPS: Vector2 = Vector2(16.0, 0.10)       # degrees and body heights: a goal that is further off than this is a new one, and he sets out for it
+const LATE: float = 0.05                   # so far the pencil may be behind its way before he waits
 const SOFT: int = 4                        # steps in which he comes into the way, and out of it
 const NEAR: float = 46.0                   # degrees: so near a goal needs no way round, if his face is not between
 ## [where it points, where his near hand is from the middle of his chest, how he stands: yaw, twist, lean, and his head: where it looks, how far down]
@@ -176,8 +177,8 @@ func lead(p: PackedFloat32Array, solve: PntFrogSolve, exact: bool, running: bool
 		_flipped = false
 		_goal = goal
 		_goal_hand = at
-		if _t >= 0.0:
-			_t += 1.0
+		if _t >= 0.0:                             # the rule holds the pencil back: he waits for it, or it would cut the corner
+			_t += clampf(1.0 - (solve.rule.late - LATE) / LATE, 0.15, 1.0) if solve != null else 1.0
 			if _t >= _long:
 				_t = -1.0
 	if _t < 0.0:

@@ -1,32 +1,38 @@
-# Room 1.4, the ditch. The water between 1750 and 2900 is too wide for two leaps: the whirligig carries him across. The old bridge is broken. A chest stands on the far side.
+# Room 1.4, the ditch. The water between 930 and 3080 is too wide for two leaps: the whirligig carries him across, and he hangs at it for two seconds. An old boat lies half way, a shaving of the map on its mast. A chest stands on the far side.
 wide: 5000
 start: 260
 hour: 20.0
 along: 18800
 layers: hills fields shore isles reeds near
 
-ground: 0 60 dry, 500 60, 900 140, 1340 140 grass, 1560 90, 1750 80
-ground: 2900 80 grass, 3120 80, 3420 170, 3760 180 dry, 4060 60, 5000 60
-water: 1600 3040 -40
-ledge: 1720 82 1900 wood
-ledge: 2790 84 2930 wood
+ground: 0 60 dry, 380 60, 620 118 grass, 800 104, 930 80
+ground: 3080 80 grass, 3170 80, 3420 170, 3760 180 dry, 4060 60, 5000 60
+water: 780 3230 -40
+ledge: 900 82 1080 wood
+ledge: 2970 84 3110 wood
+# the boat carries him: from there he flies on
+ledge: 1880 62 2190 unseen
 # the roof of the hut
 ledge: 3680 398 3764 unseen
 
-thing: fence 260 back
-thing: thorn 640 back
-thing: sheaf 760 back size=0.9
-thing: rock 1020 back
-thing: willow 1200 back
-thing: reeds 1640 back up=-60
-thing: irises 1480 back
-thing: boat 2360 back up=-64
-thing: reeds 2060 back up=-130
-thing: plumes 2620 back up=-130
-thing: lily 2200 front up=-42
-thing: lily 2560 front up=-42 flip
-thing: reeds 2990 back
-thing: sign 3170 back
+thing: fence 170 back
+thing: thorn 70 back
+thing: sheaf 330 back size=0.9
+thing: rock 720 back
+thing: willow 500 back
+thing: reeds 830 back up=-60
+thing: irises 640 back
+thing: boat 2030 back up=-64
+thing: reeds 1330 back up=-130
+thing: plumes 1560 back up=-130 flip
+thing: reeds 2420 back up=-130 flip
+thing: plumes 2660 back up=-130
+thing: lily 1420 front up=-42
+thing: lily 1730 front up=-42 flip
+thing: lily 2520 front up=-42
+thing: lily 2820 front up=-42 flip
+thing: reeds 3150 back
+thing: sign 3260 back
 thing: tall_hut 3720 back
 thing: pollard 4040 back
 thing: birdbox 3440 back
@@ -37,18 +43,19 @@ thing: willow 4780 back flip
 thing: mushrooms 3330 back
 thing: plumes 20 front
 
-life: dragonfly 2300 110 3
-life: frog 1700
-life: frog 2960
-life: fish 2300
+life: dragonfly 1500 110 3
+life: dragonfly 2500 130 2
+life: frog 880
+life: frog 3120
+life: fish 1500
 life: fish 2700
-life: heron 2120
+life: heron 2560
 life: moth 4180 300 3
 life: cat 4340 60
 birds: 3900 5
-at: carrier 2300 260
+at: carrier 2000 260
 at: chest 3820
-at: flitter 2200 300
-at: flitter 2500 420
+at: flitter 1500 300
+at: flitter 2300 420
 at: foe 4000
 at: foe 4600

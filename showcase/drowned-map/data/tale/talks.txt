@@ -1,0 +1,212 @@
+# All talks of the first ten minutes. How this file is written: the top of kit/tale/tal_script.gd. The voices: STORY.md.
+# The words stand in words.json, under the name behind the colon; the note behind it shows them. Change them there, then  pull=1  renews the notes.
+
+== begin
+remi glad: begin.1    # "Two pencils, three people, and Old Cedar here, who is as heavy as I am. I can do that. I think."
+
+== henna_first
+henna glad: henna_first.1    # "Remi! There's flour on my list, flour on my door, and nothing to write with."
+remi: henna_first.2    # "One red pencil. I sharpened it twice, so now it's a bit short."
+henna glad: henna_first.3    # "So are you. Take a cake. And give the lampions a push as you go, or they won't know it's the feast."
+* take red_pencil
+* give berry_cake
+
+== henna_day
+henna: henna_day.1    # "Forty cakes, and Cobb has counted thirty-eight. Out of the kitchen, all of you, and eat."
+
+== henna_dark
+henna worried: henna_dark.1    # "Every lamp. Even my oven looks at me as if it wants to go out."
+remi worried: henna_dark.2    # "Odo has rowed out. I'm to go along the ferry road."
+henna: henna_dark.3    # "Then not on an empty stomach. Eat it when it hurts, not before."
+* give berry_cake
+
+== henna_dark_again
+henna: henna_dark_again.1    # "Still here? The dark doesn't get any lighter by looking at it."
+
+== wick_first
+wick worried: wick_first.1    # "Don't say anything. Seventeen lamps before the feast, and I've lost my list."
+remi glad: wick_first.2    # "I've brought you a pencil. You could write a new one."
+wick: wick_first.3    # "Uuuh. Thanks. That's just the kind of help I was afraid of."
+* take short_pencil
+
+== wick_day
+wick: wick_day.1    # "Up the ladder, light it, down the ladder. Nobody ever writes a song about that."
+
+== wick_dark
+wick sad: wick_dark.1    # "I lit them. All of them. You saw it."
+remi: wick_dark.2    # "I saw it. They were very well lit."
+wick worried: wick_dark.3    # "The one at the ferry post is the first on the road. I never go there after dark. The matches are good, though. You go."
+
+== wick_dark_again
+wick: wick_dark_again.1    # "Past the willow, through the mown field, and then on until your knees say no. Mine say it here."
+
+== odo_first
+odo glad: odo_first.1    # "Ah, Old Cedar. And somebody under him. Good day, Remi."
+remi: odo_first.2    # "I've brought your pencil. He isn't heavy. He's long."
+odo: odo_first.3    # "Then hold him till the lamps are lit; my hands are full of map."
+> odo_first.4    # "What is on the map?"
+	odo glad: odo_first.5    # "The ferry road. Seventeen lamps, five stops, and a heron that never once stood still."
+> odo_first.6    # "I can do that. I think."
+	odo glad: odo_first.7    # "That's what I said in my first boat. It was a bathtub. But that's a long story."
+
+== odo_day
+odo: odo_day.1    # "The lamps first, then the feast, then the story with the bathtub. In that order, or nobody listens."
+
+== odo_hole
+odo worried: odo_hole.1    # "Remi. Come here, and bring your young eyes. What do you see?"
+remi surprised: odo_hole.2    # "A hole. In the map. Somebody has cut out the river."
+odo: odo_hole.3    # "At noon it was still there. And three ferries went that way."
+* set dark
+* tell dark
+
+== odo_goes
+odo: odo_goes.1    # "Three ferries, and not one lamp to steer by. Somebody has to row to them."
+remi worried: odo_goes.2    # "I'm coming with you. I can do that. I think."
+> odo_goes.3    # "I'll carry your lantern."
+	odo glad: odo_goes.4    # "You'll carry Old Cedar. Go along the ferry road, and light what you find."
+> odo_goes.5    # "And if I can't?"
+	odo glad: odo_goes.6    # "Then you do it badly, and then again. That's how I learnt to draw. Take Old Cedar. Light what you find."
+* start road
+* set odo_gone
+* tell row_away
+
+== kesra_first
+kesra: kesra_first.1    # "Mind the edge. That's water."
+remi: kesra_first.2    # "I'm a frog."
+kesra glad: kesra_first.3    # "I know. I meant the pencil."
+
+== kesra_day
+kesra: kesra_day.1    # "Nice boats. No, thank you. I like them from here."
+
+== kesra_dark
+kesra sad: kesra_dark.1    # "He just rowed past me. And I stood here, with two good arms."
+remi worried: kesra_dark.2    # "There's another boat."
+kesra: kesra_dark.3    # "There always is. Go, frog. While there's a bit of evening left."
+
+== kesra_dark_again
+kesra: kesra_dark_again.1    # "I'll watch the water. That I can do from here."
+
+== inn_first
+dorrit angry: inn_first.1    # "Eleven holes! Something cuts my nets, down at the willow bank, every single night!"
+cobb angry: inn_first.2    # "Nobody cuts nets, woman! They fall apart because you shout at them!"
+> inn_first.3    # "I could have a look."
+	* start nets
+	dorrit glad: inn_first.4    # "There, Cobb! A frog who listens!"
+	cobb: inn_first.5    # "He hasn't got any ears!"
+> inn_first.6    # "I have to go on."
+	dorrit angry: inn_first.7    # "They all have to go on!"
+	cobb: inn_first.8    # "Because you shout!"
+
+== inn_day
+dorrit: inn_day.1    # "Twelve! Now it's twelve!"
+cobb: inn_day.2    # "You counted your thumb!"
+
+== inn_dark
+dorrit worried: inn_dark.1    # "Cobb? Are you there?"
+cobb: inn_dark.2    # "Where else would I be?"
+dorrit: inn_dark.3    # "Then say something. It's so dark when you're quiet."
+
+== straw_sees
+remi: straw_sees.1    # "Dorrit's old coat, on a stick. Somebody has drawn him a face. In a hurry."
+
+== straw_done
+remi glad: straw_done.1    # "Sorry. You took that very well."
+
+== field_first
+remi surprised: field_first.1    # "The field is chewing. Fields don't chew."
+
+== field_five
+remi worried: field_five.1    # "Now there are five. The first three must have told somebody."
+
+== field_done
+remi glad: field_done.1    # "Eight. I counted them. It helps if you count."
+
+== willow_apples
+remi: willow_apples.1    # "Apples. They hang too high for one leap. Two, perhaps, and then a good turn."
+
+== willow_late
+remi worried: willow_late.1    # "More of them. Word gets round when it rains apples."
+
+== willow_done
+remi glad: willow_done.1    # "It has never rained apples on me before. I'd have brought a basket."
+
+== letter_read
+remi surprised: letter_read.1    # "A bottle in the net. The broken glass has cut all the knots. And there's a letter in it."
+remi: letter_read.2    # ""Dear Dorrit. You talk so much that I have to write this down. Will you marry me? Cobb." It's forty years old."
+remi glad: letter_read.3    # "The ferry post has a letter box. Late is still better than never. I think."
+
+== mote_first
+mote angry: mote_first.1    # "Hands off the lamp! No leaning, no poking. What are you?"
+remi: mote_first.2    # "Remi. A frog. Are you stuck?"
+mote: mote_first.3    # "I'm guarding it. From inside. With one foot under the wick."
+> mote_first.4    # "I'll get you out."
+	mote surprised: mote_first.5    # "Slowly. Slowly, I said! Good. Nobody has seen that."
+> mote_first.6    # "You're very small."
+	mote angry: mote_first.7    # "I'm not small. I'm far away."
+	remi: mote_first.8    # "You're sitting on my pencil."
+mote: mote_first.9    # "I am Mote, the lamp of the ferry Marigold. I've lost her. You are going to help me look, and you may carry the stick."
+* set mote
+* tell mote_joins
+
+== mote_sparks
+mote: mote_sparks.1    # "There they are. You hit, I throw sparks. You only have to say when."
+
+== mote_done
+mote glad: mote_done.1    # "Did you see that? That was me."
+remi: mote_done.2    # "That was us."
+mote: mote_done.3    # "You were there too, yes."
+
+== ditch_wide
+mote: ditch_wide.1    # "Too wide to leap, even twice. But that stick turns, doesn't it? So turn it, and don't let go."
+
+== ditch_over
+mote surprised: ditch_over.1    # "You flew. With a pencil."
+remi surprised: ditch_over.2    # "I did? I had my eyes shut."
+
+== ditch_crowd
+mote worried: ditch_crowd.1    # "That one is old. And very cross. When he bites, roll through him, and don't stand there and be brave."
+
+== ditch_done
+remi: ditch_done.1    # "There it is. The first lamp on the road."
+mote: ditch_done.2    # "It's cold. It has been cold for weeks. Well? You have the matches."
+
+== chest_first
+remi glad: chest_first.1    # "A pattern. A scarf of reeds. I'm already wearing one, but this one looks faster."
+* craft
+
+== scraps_all
+remi glad: scraps_all.1    # "Four shavings. They fit into Odo's hole. Only the middle is missing."
+mote surprised: scraps_all.2    # "And what is that, on the back of this one?"
+remi worried: scraps_all.3    # "A feather. A gray one, and very long."
+> scraps_all.4    # "I like it."
+	mote worried: scraps_all.5    # "Frogs shouldn't."
+> scraps_all.6    # "I'm putting it away."
+	mote: scraps_all.7    # "Good. And now don't look round."
+
+== lamp_after
+mote surprised: lamp_after.1    # "That's the bell of the Landing. They can see us!"
+remi glad: lamp_after.2    # "One."
+mote: lamp_after.3    # "One what?"
+> lamp_after.4    # "One lamp."
+	mote: lamp_after.5    # "Sixteen are still dark. I only mention it."
+> lamp_after.6    # "Odo would say it's a long story."
+	mote: lamp_after.7    # "Then we should walk faster than he talks."
+
+== post_letter
+remi: post_letter.1    # "For Dorrit, at the inn. Forty years late. Sorry."
+* tell posted
+
+== post_done
+remi: post_done.1    # "Empty again. It looks pleased."
+
+== post_empty
+remi: post_empty.1    # "A letter box. It smells of fish and stamps."
+
+== way_dark
+remi worried: way_dark.1    # "To the left, out by the willow. That's where the ferry road begins."
+
+== way_ditch
+mote: way_ditch.1    # "If you fall in, I'm not getting wet for you."
+
+== way_quiet
+mote surprised: way_quiet.1    # "Listen. The two in the inn have stopped shouting."

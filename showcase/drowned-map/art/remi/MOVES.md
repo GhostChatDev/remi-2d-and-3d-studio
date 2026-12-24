@@ -36,6 +36,32 @@ Walk, run (leaps on all of his feet), brake, turn, squat, leap, top, fall, land,
 ## Taking it
 Hurt high, low, from behind (does not turn round), in the air; on the ground: ouch, worried, then he shakes it off and laughs; thrown; on his back like a beetle (buttons bring him up sooner); up; caught by the great fish; beaten (sits down).
 
+## The duel (`kit/paint/pnt_frog_guard.gd`, `pnt_frog_answers.gd`; sparks: `scripts/remi_clash.gd`)
+The rules (`kit/combo/cmb_guard.gd`) say when, and where in the world wood meets blade. The pencil lies exactly there, wherever that is.
+
+| Clip | What he does |
+|---|---|
+| `guard` | in 2 steps the pencil is between him and the foe; feet wide, he breathes; walks with small steps when the rules move him |
+| `repel` high, middle, low, back, air | two pictures for each side that take turns, the pencil goes round by 121 to 170 degrees from one to the other; the last of a row throws his arm wide |
+| `guard_hit` | the block: eyes shut, pushed back, his heels draw two lines |
+| `guard_break` | sat down on his behind, giddy |
+| `stand_on` | on the weapon of a thrust |
+| `head_kick` | off a head after a sweep |
+| `final_stroke` | 9 steps of held breath, one cut at step 14, a drawn line, and he stays still |
+
+### Who duels with him (`scripts/duel_moves.gd`, `duel_falls.gd`, `duel_meets.gd`; poses in `art/toll_keeper/poses.txt`, `art/odo_stick/poses.txt`)
+Each blow has `.wind`, `.hit` and `.end`. In the last 6 to 8 steps the weapon is laid on the very place where it meets the pencil: the hands and hips move, the angle stays as drawn.
+
+| Clip | What he does |
+|---|---|
+| warning | quickly into the wind-up, creeps on, trembles, then breaks loose; the front foot lands first |
+| ward high, middle, low, bright | his weapon is on its way when a stroke begins; his arms give, his weight goes back; bright: his answer comes |
+| sprung, flung | first the weapon flies back, then arm and body, the front foot leaves the ground; after the last of a row the arm hangs wide |
+| pinned | the weapon under Remi's feet, he pulls at it; after the sweep he shakes his head |
+| open, kneel | thrown wide, one step back, down on one knee |
+| struck, rise | one lamp smokes, the boards fly off his shoulders, he strikes the pole on the planks and stands low |
+| yield | kneels, lays the pole down, stays |
+
 ## Life: `skin.play(...)`
 `doodle fly yawn listen laugh small pick drink lamp_up light_lamp map cheer sit sleep shake proud`, talk with four gestures: `skin.talk(true)`, low on health: hangs on his pencil by himself.
 What needs both hands puts the pencil on his back (drink, lamp, listen, laugh, shake, yawn); to sleep it lies in the grass. Cup, lamps, map, fly, drops and stripes on the wall are painted by `scripts/remi_things.gd`.

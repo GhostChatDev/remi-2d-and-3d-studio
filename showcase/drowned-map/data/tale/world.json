@@ -1,0 +1,20 @@
+{
+	"areas": {
+		"landing": {"order": 1, "level": 1, "colour": "#b98a5a"},
+		"meadow": {"order": 2, "level": 3, "colour": "#8a9a58"}
+	},
+	"rooms": {
+		"landing": {"area": "landing", "at": [0, 0], "size": [3, 1], "doors": {"L": {"to": "field", "letter": "L", "needs": "flag odo_gone"}}},
+		"field": {"area": "meadow", "at": [3, 0], "size": [2, 1], "doors": {"L": {"to": "landing", "letter": "L"}, "R": {"to": "willow_bank", "letter": "L", "needs": "cleared field"}},
+			"foes": {"X": {"who": ["nibbler", "nibbler", "nibbler_small", "nibbler", "nibbler_small", "nibbler_long", "nibbler", "nibbler_small"], "once": true}}},
+		"willow_bank": {"area": "meadow", "at": [5, 1], "size": [2, 1], "doors": {"L": {"to": "field", "letter": "R"}, "R": {"to": "broken_lamp", "letter": "L", "needs": "cleared willow_bank"}},
+			"finds": {"N": {"item": "old_letter", "does": ["start nets"]}},
+			"foes": {"X": {"who": ["nibbler", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "nibbler"], "once": true}}},
+		"broken_lamp": {"area": "meadow", "at": [7, 0], "size": [2, 1], "doors": {"L": {"to": "willow_bank", "letter": "R"}, "R": {"to": "ditch", "letter": "L", "needs": "cleared broken_lamp"}},
+			"foes": {"X": {"who": ["nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_long", "nibbler"], "once": true}}},
+		"ditch": {"area": "meadow", "at": [9, 1], "size": [2, 1], "doors": {"L": {"to": "broken_lamp", "letter": "R"}},
+			"chests": {"C": {"items": {"reed": 3, "thread": 1}, "patterns": ["reed_scarf"], "does": ["talk chest_first"]}},
+			"finds": {"F": {"item": "first_light", "when": "cleared ditch", "does": ["set lamp_lit", "tell lamp"]}},
+			"foes": {"X": {"who": ["flitter", "flitter", "flitter_pale", "nibbler", "nibbler_long", "nibbler", "nibbler_small", "old_nibbler"], "once": true}}}
+	}
+}

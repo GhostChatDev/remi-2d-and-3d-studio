@@ -8,7 +8,7 @@ import re
 COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 # every line that may stand in a figure -> what may stand behind it
 LINES = {
-    "name": "its name", "body": "woman or man, then a build (usual slim thin strong lean stout heavy soft), or: moth, nibbler, flitter, frog",
+    "name": "its name", "body": "woman or man, then a build (usual slim thin strong lean stout heavy soft), or: moth, nibbler, flitter, frog, or with numbers of their own: gnasher (jaw teeth quills ears legs long old), husk (ribs wings long), lampmoth",
     "age": "years, 10 to 85", "tall": "its height in body heights of the hero, for the check", "folk": "caucasian, african, asian, also more of them",
     "face": "what is special in the face, also with a number: large eyes 0.6", "head": "times the usual head", "hands": "times the usual hands",
     "skin": "a colour; lips #...; cheeks #...", "eyes": "a colour", "brows": "a colour", "hair": "a style, a colour, light #..., long 0.3, tie #...", "beard": "a colour, light #..., long 0.05",

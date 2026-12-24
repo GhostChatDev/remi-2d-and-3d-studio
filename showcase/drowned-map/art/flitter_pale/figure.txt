@@ -1,0 +1,9 @@
+// An older husk, slim and plum: more hole than skin.
+name: Pale flitter
+body: husk, long 0.8, ribs 0.9, wings 1.1
+shell: #7d4560, second #382038
+wings: #cfae90, second #7a4450
+glow: #ffd98a
+hair: #4a3238
+seed: 4
+picture: 512

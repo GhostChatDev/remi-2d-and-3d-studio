@@ -83,6 +83,8 @@ func show_state(state: Dictionary) -> void:
 	if ActStep.running() and m.solve != null:
 		m.solve.rises = lerpf(m.solve.rises, _slope() * float(state.get("facing", 1)), 0.4)
 	m.talks = _talks
+	var at: Vector2 = state.get("at", Vector2.INF)
+	m.guard.place = (at - _who.position - position) * Vector2(float(state.get("facing", 1)), -1.0) / tall if at.is_finite() else Vector2.INF
 	super(state)
 	body.blinks = m.awake == 0
 	body.gaze = Vector2(cos(TAU * m.giddy / 26.0), sin(TAU * m.giddy / 26.0)) * 0.9 * smoothstep(0.0, 14.0, m.giddy) if m.giddy > 0 else Vector2.ZERO
@@ -90,6 +92,11 @@ func show_state(state: Dictionary) -> void:
 		slapped.emit(m.run.landed, look_points().get("foot_" + m.run.landed, _feet()))
 	elif ActStep.running() and m.run.skids and m.run.brake % 3 == 0:
 		slapped.emit("l", look_points().get("foot_l", _feet()))
+
+
+## Guard, repel and the great answers are there when his folder has their poses.
+func has_clip(which: String) -> bool:
+	return super(which) or PntFrogGuard.has(moves, which)
 
 
 var _was_at: Vector2 = Vector2.INF
@@ -206,6 +213,17 @@ func _smears(_how: Dictionary) -> void:
 			_mine.clear()
 			_trail_of = "stone"
 		_drops(m)
+		return
+	if m.guard.on != "":
+		_trail_of = "guard"
+		if m.guard.draws:
+			_line(m)
+		else:                                     # one place before the blow, so that its line begins where the pencil was
+			_trail.clear()
+			_mine.clear()
+			var k := Vector2(tall * body.facing, tall)
+			var s := body.solve as PntFrogSolve
+			_trail.append({"hand": PntSolve.seen(s.held) * k + _who.position + position, "tip": PntSolve.seen(s.point()) * k + _who.position + position, "z": s.point().z})
 		return
 	if m.ring < 0.0:
 		if m.smear <= 0.0 or m.blow != _trail_of or _trail.size() > 1 and m.smear < _trail_at:

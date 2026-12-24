@@ -1,0 +1,31 @@
+{
+	"quests": {
+		"pencils": {
+			"kind": "main", "giver": "",
+			"steps": [
+				{"aims": [{"do": "talk", "what": "henna"}, {"do": "talk", "what": "odo"}, {"do": "talk", "what": "wick"}], "does": ["set feast"]},
+				{"aims": [{"do": "talk", "what": "odo"}]}],
+			"surprise": {"after": 2, "does": ["give matches"]},
+			"gives": {"xp": 20}},
+		"road": {
+			"kind": "main", "giver": "",
+			"steps": [
+				{"aims": [{"do": "reach", "what": "field"}]},
+				{"aims": [{"do": "reach", "what": "ditch"}]},
+				{"aims": [{"do": "find", "what": "first_light"}]}],
+			"surprise": {"after": 3, "does": ["give first_light_mark"]},
+			"gives": {"xp": 60}},
+		"nets": {
+			"kind": "side", "giver": "dorrit", "needs": "not flag dark",
+			"steps": [
+				{"aims": [{"do": "find", "what": "old_letter"}]},
+				{"aims": [{"do": "bring", "what": "old_letter", "to": "post"}]}],
+			"surprise": {"after": 1, "talk": "letter_read"},
+			"gives": {"xp": 40, "items": {"honey_cake": 2}}},
+		"scraps": {
+			"kind": "side", "giver": "",
+			"steps": [
+				{"aims": [{"do": "find", "what": "map_scrap", "n": 4}]}],
+			"gives": {"xp": 60, "does": ["talk scraps_all"]}}
+	}
+}

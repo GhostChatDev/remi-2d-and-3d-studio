@@ -1,0 +1,10 @@
+// The smallest of them: all ears and milk teeth, redder than the others, and always in a hurry.
+name: Small nibbler
+body: gnasher, long -0.55, ears 1.4, quills 0.72, jaw 0.7, teeth 0.9
+skin: #87405f, second #552845
+hair: #9c4a30, second #e8b878
+shell: #8a4a2c, second #4c2c30
+belly: #96303a, second #c48e86
+eyes: #ffd36a
+seed: 9
+picture: 512

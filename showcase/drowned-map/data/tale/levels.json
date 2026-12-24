@@ -1,0 +1,4 @@
+{
+	"first": 60, "grows": 1.35, "most": 20, "points": 1,
+	"stats": {"health": {"start": 100, "point": 10}, "attack": {"start": 10, "point": 1}, "defence": {"start": 0, "point": 1}, "companion": {"start": 10, "point": 1}}
+}

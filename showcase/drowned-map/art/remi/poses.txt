@@ -1872,3 +1872,409 @@ hand_l 0.02 -0.20 -0.22
 elbow_l -0.2 -0.2 -1
 fist_l 1
 face proud
+
+// --- the duel: he guards, repels, and ends it (PntFrogGuard says when; where wood meets blade, and how the shaft lies then, stands there too) ---
+
+pose ward
+hips -0.05 0.262 0
+yaw 58
+twist 6
+lean 3
+bend 11
+look 38
+nod -4
+tilt -3
+both 1
+hand_r 0.24 -0.17 0.16
+aim 54
+deep 5
+slide -0.47
+grip -0.14
+elbow_r -0.5 -0.7 0.6
+elbow_l 0.1 -0.9 -0.4
+foot_r -0.27 0 0.13 0 72
+foot_l 0.23 0 -0.10 0 14
+open 0.7
+face keen
+
+pose ward_b
+like ward
+hips -0.04 0.246 0
+bend 14
+hand_r 0.245 -0.185 0.16
+nod -6
+
+pose repel.high_1
+like ward
+hips -0.01 0.35 0
+yaw 38
+twist 20
+lean -6
+bend -6
+look 34
+nod -26
+tilt -8
+hand_r 0.42 0.20 0.14
+elbow_r 0.2 -0.9 0.5
+elbow_l 0.3 -0.8 -0.4
+foot_r -0.30 0 0.14 38 74
+foot_l 0.17 0 -0.10 0 8
+open 1
+face effort
+
+pose repel.high_2
+like ward
+hips -0.13 0.215 0
+yaw 62
+twist 10
+lean -9
+bend 2
+look 28
+nod -16
+tilt 12
+hand_r 0.12 0.56 0.14
+elbow_r -0.8 0.3 0.6
+elbow_l -0.8 0.1 -0.5
+foot_r -0.40 0 0.15 0 88
+foot_l 0.20 0 -0.10 0 8
+open 1
+face effort
+both 0
+hand_l -0.30 0.00 -0.22
+fist_l 0
+
+pose repel.middle_1
+like ward
+hips 0.03 0.255 0
+yaw 34
+twist 2
+lean 13
+bend 11
+look 26
+nod 0
+hand_r 0.40 -0.12 0.14
+elbow_r -0.3 -0.7 0.7
+foot_r -0.40 0 0.13 48 60
+foot_l 0.24 0 -0.10 0 8
+face effort
+
+pose repel.middle_2
+like ward
+hips -0.13 0.30 0
+yaw 88
+twist 22
+lean -11
+bend 2
+look 36
+nod 3
+tilt 10
+hand_r 0.36 0.30 0.14
+elbow_r -0.1 0.7 0.8
+elbow_l 0.5 0.5 -0.4
+foot_r -0.30 0 0.14 0 94
+foot_l 0.18 0.05 -0.10 -20 22
+open 1
+face effort
+
+pose repel.low_1
+like ward
+hips -0.10 0.17 0
+yaw 68
+twist 14
+lean 10
+bend 14
+look 34
+nod 12
+hand_r 0.24 -0.16 0.20
+elbow_r -0.6 -0.2 0.8
+foot_r -0.40 0 0.16 0 88
+foot_l 0.26 0 -0.10 0 10
+face effort
+
+pose repel.low_2
+like ward
+hips -0.08 0.28 0
+yaw 26
+twist -10
+lean 12
+bend 16
+look 30
+nod 16
+tilt -10
+hand_r 0.20 -0.16 0.18
+elbow_r -0.7 0.3 0.6
+elbow_l 0.4 0.4 -0.6
+foot_r -0.28 0 0.12 46 56
+foot_l 0.10 0.10 -0.08 -10 6
+open 1
+face effort
+
+pose repel.back_1
+like ward
+hips -0.04 0.27 0
+yaw 128
+twist -16
+lean -4
+bend -2
+look 30
+nod 0
+tilt 12
+hand_r 0.40 0.32 0.12
+elbow_r 0.1 0.8 0.6
+elbow_l 0.6 0.5 -0.3
+foot_r 0.18 0 0.12 0 120
+foot_l -0.28 0 -0.08 0 150
+open 1
+face effort
+
+pose repel.back_2
+like ward
+hips -0.08 0.23 0
+yaw 116
+twist -30
+lean 4
+bend 4
+look 30
+nod 4
+tilt -8
+hand_r 0.36 -0.10 0.12
+elbow_r 0.1 -0.6 0.8
+foot_r 0.22 0 0.12 0 100
+foot_l -0.30 0 -0.08 24 140
+face effort
+
+pose repel.air_1
+like ward
+hips -0.06 0.30 0
+yaw 60
+twist 12
+lean -10
+bend 16
+look 32
+nod 6
+hand_r 0.42 -0.20 0.14
+foot_r -0.12 0.14 0.12 40 70
+foot_l 0.12 0.18 -0.10 20 14
+open 1
+face effort
+
+pose repel.air_2
+like ward
+hips -0.08 0.37 0
+yaw 72
+twist 16
+lean 10
+bend 6
+look 30
+nod 4
+hand_r 0.24 -0.02 0.18
+elbow_r -0.6 0.4 0.7
+foot_r -0.40 0.18 0.12 80 78
+foot_l 0.10 0.12 -0.10 10 14
+open 1
+face effort
+
+// the last of a row: his arm goes wide, and with it what he met
+
+pose wide_1
+like ward
+hips 0.03 0.30 0
+yaw 72
+twist 26
+lean 6
+bend -10
+look 26
+nod -8
+tilt 8
+both 0
+hand_r 0.30 0.10 0.26
+hand_l -0.34 0.02 -0.22
+elbow_l -0.7 -0.5 -0.4
+fist_l 0
+foot_r -0.34 0 0.14 46 70
+foot_l 0.28 0 -0.10 0 8
+open 1
+face glad
+
+pose wide_2
+like ward
+hips -0.01 0.33 0
+yaw 50
+twist -10
+lean -5
+bend -14
+look 30
+nod -14
+tilt -10
+both 0
+hand_r 0.32 0.32 0.20
+hand_l -0.28 -0.10 -0.26
+elbow_l -0.8 -0.3 -0.4
+fist_l 0
+foot_r -0.24 0 0.14 10 84
+foot_l 0.30 0 -0.10 0 6
+open 1
+face glad
+
+// a blow he only blocks: his heels dig in, his shoulder is behind the wood
+
+pose braced
+like ward
+hips -0.13 0.215 0
+yaw 50
+twist 16
+lean 14
+bend 16
+look 30
+nod 14
+tilt -10
+foot_r -0.40 0 0.14 22 70
+foot_l 0.20 0 -0.10 0 6
+open 0.2
+face squeezed
+
+pose sat
+like ward
+hips -0.14 0.085 0
+yaw 62
+lean -8
+bend 16
+twist 0
+look 50
+nod 4
+both 0
+hand_r 0.30 0.00 0.20
+hand_l -0.20 -0.24 -0.20
+elbow_l -0.6 -0.2 -0.8
+fist_l 0
+foot_r 0.24 0.04 0.18 -62 74
+foot_l 0.30 0.05 -0.13 -62 10
+open 1
+face whoops
+
+pose sat_up
+like sat
+hips -0.13 0.15 0
+lean -26
+bend -4
+nod -22
+hand_l -0.20 0.24 -0.28
+hand_r 0.32 0.12 0.20
+foot_r 0.26 0.16 0.18 -50 74
+foot_l 0.30 0.22 -0.13 -50 10
+
+pose upon
+like ward
+hips 0.10 0.27 0
+yaw 58
+twist 8
+lean -4
+bend 4
+look 34
+nod 10
+tilt 9
+both 0
+hand_r 0.10 -0.08 0.20
+hand_l 0.30 0.02 -0.16
+elbow_l 0.0 -0.8 -0.6
+fist_l 0.3
+foot_r 0.06 0.065 0.09 0 62
+foot_l 0.27 0.065 -0.07 0 18
+open 1
+face glad
+
+pose upon_in
+like upon
+hips 0.13 0.18 0
+bend 20
+nod 18
+hand_l -0.20 0.16 -0.26
+
+pose offhead
+like ward
+hips 0.01 0.36 0
+yaw 56
+twist 14
+lean -8
+bend 8
+look 34
+nod 14
+both 0
+hand_r 0.30 0.16 0.22
+hand_l -0.26 0.18 -0.24
+fist_l 0
+foot_r 0.03 0.0 0.09 0 60
+foot_l 0.20 0.26 -0.10 30 14
+open 1
+face glad
+
+pose offhead_up
+like offhead
+hips 0.02 0.50 0
+lean 2
+bend -8
+nod 4
+hand_l -0.32 0.06 -0.24
+foot_r -0.12 0.04 0.10 84 66
+foot_l 0.16 0.34 -0.10 20 14
+
+// the final stroke: he holds his breath, one line, and then nothing moves any more
+
+pose final.breath
+like ward
+hips -0.14 0.205 0
+yaw 66
+twist 34
+lean 12
+bend 14
+look 24
+nod 10
+tilt -4
+hand_r -0.08 -0.27 0.24
+slide -0.52
+elbow_r -0.8 0.1 0.6
+elbow_l 0.2 -0.8 0.3
+foot_r -0.36 0 0.15 0 86
+foot_l 0.20 0 -0.10 0 8
+open 0.4
+face keen
+
+pose final.cut
+like ward
+hips 0.10 0.235 0
+yaw 40
+twist -4
+lean 19
+bend 10
+look 16
+nod 0
+both 1
+hand_r 0.47 -0.20 0.16
+slide -0.52
+elbow_r -0.2 -0.8 0.5
+foot_r -0.44 0 0.13 66 60
+foot_l 0.40 0 -0.10 0 4
+open 1
+face effort
+
+pose final.still
+like ward
+hips 0.08 0.245 0
+yaw 58
+twist 24
+lean 17
+bend 4
+look 30
+nod 9
+tilt 4
+both 0
+hand_r 0.56 -0.14 0.18
+hand_l -0.38 -0.10 -0.22
+slide -0.56
+elbow_r 0.0 -0.8 0.6
+elbow_l -0.6 0.2 -0.7
+fist_l 0.1
+foot_r -0.48 0 0.10 50 66
+foot_l 0.42 0 -0.10 0 4
+open 0.5
+face calm

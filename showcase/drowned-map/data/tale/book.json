@@ -1,0 +1,9 @@
+{
+	"name": "drowned_map",
+	"version": 1,
+	"hero": "remi",
+	"companion": "mote",
+	"skills": [],
+	"day_minutes": 0,
+	"start": {"room": "landing", "letter": "P", "coins": 0, "time": "day", "items": {"red_pencil": 1, "short_pencil": 1}, "does": ["start pencils"]}
+}

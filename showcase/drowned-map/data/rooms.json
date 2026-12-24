@@ -1,0 +1,12 @@
+{
+	"say": "The rooms: which painted place, how light it is when one comes, what is heard, and what the hero has not learned yet there. Heights are px over the ground at that x. quiet: nobody fights there and water costs nothing. bars: what lies across the way for good. no_way_back: until this flag is set he does not turn round. straw: the straw man. scrap: [which shaving of the map, x, px over the ground, or with \"base\" over the base line of level.txt]. oar: [x, height] one that stands upright and has caught it. \"left\" and \"right\": the room behind that end, or \"\" for an end that is shut.",
+	"landing": {"place": "places/landing", "hour": 12.6, "music": "landing", "calls": "gulls", "begins": 760, "left": "", "right": "", "quiet": true, "bars": [[6600, "rope"]],
+		"spots": {"K": [3930], "H": [1500], "O": [5480], "S": [6420], "W": [6040], "Y": [2330], "I": [4640]}},
+	"field": {"place": "places/lantern_meadow/field", "hour": 20.1, "music": "meadow", "calls": "crickets", "begins": 260, "left": "landing", "right": "willow_bank", "lamps": false, "no_way_back": "beat.field.over", "straw": 1040, "scrap": [0, 4130, 455, "base"]},
+	"willow_bank": {"place": "places/lantern_meadow/willow_bank", "hour": 20.3, "music": "meadow", "calls": "frogs", "begins": 260, "left": "field", "right": "broken_lamp", "lamps": false, "scrap": [1, 4120, 650, "base"],
+		"spots": {"N": [3300]}},
+	"broken_lamp": {"place": "places/lantern_meadow/broken_lamp", "hour": 20.6, "music": "meadow", "calls": "crickets", "begins": 260, "left": "willow_bank", "right": "ditch", "lamps": false, "scrap": [2, 3644, 500, "base"],
+		"mote_sits": [3250, 246], "spots": {"M": [3180]}},
+	"ditch": {"place": "places/lantern_meadow/ditch", "hour": 20.9, "music": "meadow", "calls": "frogs", "begins": 260, "left": "broken_lamp", "right": "", "lamps": false, "scrap": [3, 2140, 392, "base"], "oar": [2136, 58],
+		"spots": {"C": [3860], "F": [4180], "B": [4560]}}
+}

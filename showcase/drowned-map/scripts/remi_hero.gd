@@ -5,6 +5,8 @@ extends CmbHero
 ##   PntSkin.wear(s.hero, "res://art/remi");  RemiFeel.wear(s.hero, skin)
 ## Buttons: jump again in the air = the pond leap; after it a tap of the stroke = the pencil wheel, holding it = the whirligig; AIM = the tongue (with down: the next kind of spark).
 ## What he has not learned yet:  hero.feel.lock("wall" | "tongue" | "pencil_wheel" | "whirligig" | "skip")
+## The button guard (CmbGuard): block and repel; the final stroke is the stroke itself when a foe kneels. Numbers and duelists: data/duel.json.
+##   hero.guard.wakes = 1        Mote wakes him once where he falls; signals fell and woke. A lamp by the way sets it again
 ## Others may put him into a state:  hero.throws(vel)   hero.snatch(true)   hero.strolls = true
 
 signal wheeled(hits: int)
@@ -57,6 +59,7 @@ func takes(from: CmbList, tall_px: float = 240.0) -> void:
 	feel.table["beetle"] = []
 	feel.table["up"] = []
 	feel.table["snatched"] = []
+	guards(CmbDuel.learn((get_script() as Script).resource_path.get_base_dir().get_base_dir().path_join("data/duel.json")).get("guard", {}))
 
 
 func _step() -> void:
@@ -93,7 +96,7 @@ func go(to: String) -> void:
 func _try_actions() -> void:
 	if st == "dead":
 		return
-	if st in ["thrown", "beetle", "up", "snatched"]:
+	if st in ["thrown", "beetle", "up", "snatched"] or guard.tries():
 		return
 	if st == "whirligig":                      # a stroke, a full stop or a roll ends it at once
 		if air.t > RemiAir.STAYS and (held & ActInput.ATTACK == 0 or buf[ActInput.DASH] > 0 or stick.y > 0 and buf[ActInput.ATTACK] > 0):
@@ -250,6 +253,8 @@ func take(hit: Dictionary) -> String:
 	var flew := not on_floor
 	var looks := facing
 	var got := super(hit)
+	if st == "fallen":                         # Mote will wake him where he lies
+		return got
 	if got == "hit" and hp > 0 and (ActWeight.of(hit.get("weight", 1)) >= THROWN_FROM or flew and ActWeight.of(hit.get("weight", 1)) >= 2) and hit.get("kind", "") != "spikes":
 		throws(Vector2(-facing * THROWN.x, -THROWN.y) * feel.size.y / 60.0)
 	elif got == "hit" and hp > 0 and not flew:
@@ -257,6 +262,12 @@ func take(hit: Dictionary) -> String:
 		facing = looks                         # from behind he does not turn round first
 		vel = Vector2(away, -1.0) * STEPS_BACK * feel.size.y / 60.0 * clampf(ActWeight.of(hit.get("weight", 1)), 1, 2)
 	return got
+
+
+## In the air a repel gives him his pond leap back, and wheel and whirligig with it.
+func air_again() -> void:
+	super()
+	air.rests()
 
 
 ## Thrown through the air, and onto his back like a beetle.

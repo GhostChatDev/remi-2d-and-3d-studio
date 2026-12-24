@@ -1,12 +1,14 @@
 # The Landing, a little more than three pictures wide. What each word means: kit/world/wld_level.gd
+# The last 600 px are open water: there Odo rows out.
 # From the left: the way from the meadow, the cottage, Henna's bakery, Hessa's smithy, the square with the lamp tower, the inn of Dorrit and Cobb, Odo's map house, the ferry steps.
-wide: 6900
+wide: 7500
 start: 420
 
 # Not one flat row: the cottage and the map house stand on stilts of their own, the square lies one step higher (74 px, two ramps of planks), the inn has a balcony one can jump onto.
 ground: 0 60 grass, 420 50, 640 30 wood, 3150 30, 3300 104, 5090 104, 5240 30, 6566 30
-ground: 6568 -230 grass, 6902 -230
-water: 560 6900 -110
+# so deep that nobody stands on the bottom beside the jetty
+ground: 6568 -520 grass, 7502 -520
+water: 560 7500 -110
 
 ledge: 545 138 1215 wood
 ledge: 3240 374 3560 wood

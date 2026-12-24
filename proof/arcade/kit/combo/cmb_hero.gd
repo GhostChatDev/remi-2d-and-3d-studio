@@ -9,6 +9,15 @@ signal glint                           # now a pause would bring another blow: a
 signal spark_wanted(kind: String)      # the companion answers (CmbMote)
 signal spark_changed(kind: String)
 signal slipped(from: Node)             # rolled through a blow
+## With a guard (CmbGuard), else never:
+signal guarded(hit: Dictionary)                                  # a block took a blow
+signal repelled(hit: Dictionary, chain: int, at: Vector2)        # at: there wood met blade
+signal guard_broke
+signal answered(what: String, foe: CmbFoe, at: Vector2)          # "thrust": stands on the weapon; "sweep": kicked off the head
+signal final_stroke(foe: CmbFoe)                                 # in the step in which it lands
+signal camera_wish(what: String, at: Vector2, steps: int)        # come nearer to this place for so long
+signal fell                                                      # down, but he will be woken where he lies
+signal woke
 
 const HOVER_CATCH: float = 0.16        # body heights a foe must be higher before she rises after it
 const CATCH_STEPS: float = 12.0
@@ -18,6 +27,7 @@ static var easy: bool = false
 
 var list: CmbList = null
 var spin := CmbSpin.new()
+var guard: CmbGuard = null            # block and repel; null: he has none
 var path: String = ""                  # the row so far, in the words of the list
 var move_name: String = ""
 var floated: int = 0                   # steps hung in the air since she left the floor
@@ -43,7 +53,22 @@ func takes(from: CmbList, tall_px: float = 240.0) -> void:
 	CmbQuake.learn(from)
 
 
+## Gives him block and repel. Numbers: "guard" of a duel file; what is left out is CmbGuard.USUAL.
+func guards(numbers: Dictionary = {}) -> CmbGuard:
+	guard = CmbGuard.of(self, numbers)
+	buf[CmbGuard.BIT] = 0
+	if control == Callable(ActInput.read):
+		control = CmbGuard.read
+	for to: String in ["guard", "repel", "guard_hit", "stand_on"]:
+		feel.table[to] = ["attack", "jump", "dash"]
+	for to: String in ["guard_break", "final_stroke", "fallen"]:
+		feel.table[to] = []
+	return guard
+
+
 func _step() -> void:
+	if guard != null:
+		guard.step()
 	if st == "attack":
 		_open = _open + 1 if attack.allows("next", t + 1, connected) else 0
 	elif chain_left > 0:
@@ -74,6 +99,21 @@ func _forget() -> void:
 	_open = 0
 
 
+func forgets() -> void:
+	_forget()
+
+
+func steers_in_the_air() -> void:
+	_steer()
+	_fall()
+
+
+## What a jump may do once is there again.
+func air_again() -> void:
+	air_jumps = feel.air_jumps
+	air_dashes = feel.air_dashes
+
+
 func revive(at: Vector2) -> void:
 	super(at)
 	spin.meter = spin.numbers.meter
@@ -101,7 +141,7 @@ func jump(height: float, kind: String) -> void:
 
 
 func _try_actions() -> void:
-	if st == "dead":
+	if st == "dead" or guard != null and guard.tries():
 		return
 	if held & ActInput.SPECIAL and can("spin"):
 		press(ActInput.SPECIAL)
@@ -112,6 +152,8 @@ func _try_actions() -> void:
 
 
 func _do_state() -> void:
+	if guard != null and guard.does():
+		return
 	if st == "spin":
 		return _spin()
 	super()
@@ -261,7 +303,20 @@ func _sparks() -> void:
 
 func take(hit: Dictionary) -> String:
 	var rolled := st == "roll"
+	var falls := false
+	if guard != null and st != "dead":
+		hit = guard.softened(hit)
+		var answer := guard.meets(hit)
+		if answer != "":
+			return answer
+		falls = guard.answers.wakes_him(hit)
+		if falls:
+			hit = hit.merged({"damage": hp - 1}, true)
 	var got := super(hit)
+	if guard != null and got == "hit":
+		guard.was_hit(hit)
+		if falls:
+			guard.answers.falls()
 	if got == "miss" and rolled and hit.get("kind", "") == "blow":
 		slipped.emit(hit.get("from"))
 		spin.fill(4.0)
@@ -281,6 +336,8 @@ func state() -> Dictionary:
 		s.merge({"clip": clip, "phase": "active", "t": fmod(spin.t / 7.0, 1.0), "facing": facing if spin.t / 7 % 2 == 0 else -facing}, true)
 	elif _spun > 0 and st == "stand" and vel.x == 0.0:
 		s.merge({"clip": picture_of("sword_final"), "phase": "recovery", "t": 1.0 - float(_spun) / SPUN_STEPS}, true)
+	if guard != null:
+		guard.shown(s)
 	return s
 
 

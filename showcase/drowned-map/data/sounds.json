@@ -1,0 +1,27 @@
+{
+	"say": "How loud each sound is, in dB. tunes run round, noises once, loops as long as something goes on. instead: our noise for one of the kits. voices: which sound somebody makes in which mood. styles: how feet, blows and foes sound (lines of SndLayers)",
+	"tunes": {"title": {"db": -8}, "landing": {"db": -10}, "feast": {"db": -10}, "meadow": {"db": -9}, "fight": {"db": -10}, "first_lamp": {"db": -8}},
+	"noises": {
+		"lamp_out": {"db": -5}, "lamp_on": {"db": -4}, "match": {"db": -8}, "glow": {"db": -9}, "bell": {"db": -9}, "hush": {"db": -8}, "glass": {"db": -9}, "growl": {"db": -9}, "rustle": {"db": -13}, "husk": {"db": -7}, "straw": {"db": -9}, "boing": {"db": -11}, "scrap": {"db": -9}, "net_up": {"db": -10}, "burst": {"db": -6},
+		"wave_over": {"db": -9}, "clear": {"db": -8}, "done": {"db": -9}, "get": {"db": -13}, "apple": {"db": -9}, "leaves": {"db": -11}, "lampion": {"db": -9}, "sign": {"db": -13},
+		"splash": {"db": -6}, "wet_out": {"db": -11}, "oar": {"db": -11}, "post": {"db": -9}, "fallen": {"db": -8}, "away": {"db": -13},
+		"tick": {"db": -13}, "page": {"db": -13}, "eat": {"db": -9}
+	},
+	"instead": {"menu": "tick", "select": "tick", "coin": "get", "door": "page", "heal": "eat", "level_up": "done", "catch": "get"},
+	"loops": {"hum": {"db": -10}, "day": {"db": -21}, "night": {"db": -19}},
+	"voices": {
+		"db": -10,
+		"remi": {"calm": "remi_calm", "glad": "remi_glad", "worried": "remi_worried", "sad": "remi_worried", "angry": "remi_worried", "surprised": "remi_glad"},
+		"mote": {"calm": "mote_calm", "glad": "mote_glad", "angry": "mote_angry", "worried": "mote_calm", "surprised": "mote_glad"},
+		"odo": {"calm": "odo_calm", "glad": "odo_glad", "worried": "odo_worried", "sad": "odo_worried"},
+		"henna": {"calm": "henna_calm", "glad": "henna_glad", "worried": "henna_worried", "surprised": "henna_worried"},
+		"kesra": {"calm": "kesra_calm", "glad": "kesra_glad", "worried": "kesra_worried", "sad": "kesra_worried"},
+		"wick": {"calm": "wick_calm", "glad": "wick_glad", "worried": "wick_worried", "angry": "wick_worried"},
+		"dorrit": {"calm": "dorrit_calm", "glad": "dorrit_glad", "angry": "dorrit_angry", "worried": "dorrit_calm"},
+		"cobb": {"calm": "cobb_calm", "glad": "cobb_glad", "angry": "cobb_angry"}
+	},
+	"styles": {
+		"remi": {"blade": "", "material": "cloth", "db": -2},
+		"foe": {"as": "foe", "material": "cloth", "db": -3}
+	}
+}

@@ -147,12 +147,15 @@ func pose(p: PackedFloat32Array) -> void:
 		for b in _first_loose():
 			spot[b] += rests
 	lifted = rests.y
+	rule.rests = spot[_i.head]
 	middle_at = middle + rests
 	var goes_on := lives
 	_lay_pencil(p, middle + rests, tumble)
 	_moves_on = goes_on and not _was.is_empty()
+	_rules = ruled and _moves_on
 	_arms(p, middle + rests, tumble)
 	if goes_on:
+		rule.lies(self)
 		_was = PntFrogHold.now(self)
 		_was.free = _free
 	for b in range(_first_loose() + 1, fig.names.size()):
@@ -270,6 +273,9 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			if ground:
 				free.y = maxf(free.y, 0.05 + ground_at(free))
 			holds = 0.0
+		if s == "r" and rule.reaches != Vector3.INF:        # it is not in his hand yet: he reaches for it
+			free = rule.reaches
+			holds = 0.0
 		if spins != Vector3.ZERO:                     # his fists stay before him while it turns over them
 			along = Vector3.RIGHT
 			there = hub + Vector3(-0.050 if s == "r" else 0.050, -PntFrogHold.R * 1.4, 0.0)
@@ -278,6 +284,22 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			if gap.length() > HIS_GRASPS and _was.free:
 				free = (_was.l as Vector3) + gap.limit_length(HIS_GRASPS)
 				holds = 0.0
+		if _rules and not pins.has(s) and spins == Vector3.ZERO and plant == Vector3.INF:
+			if holds > 0.0 and holds < 1.0:             # half on it is on its way to it
+				free = free.lerp(there, holds)
+				holds = 0.0
+			if holds > 0.0:
+				var side_ := signf(p[PntPose.GRIP]) if p[PntPose.GRIP] != 0.0 else -1.0
+				var ends_ := fig.weapon_ends()
+				var got_ := rule.holds(self, s, on[s], long, ends_.x if s == "r" or side_ < 0.0 else on.r + HIS_APART * 0.8, ends_.y if s == "r" or side_ > 0.0 else on.r - HIS_APART * 0.8)
+				if is_nan(got_):
+					free = there
+					holds = 0.0
+				else:
+					on[s] = got_
+					there = spot[w] + weapon_way * (got_ * long)
+			if holds <= 0.0:
+				free = rule.goes(self, s, free)
 		if s == "l":
 			_free = holds < 0.6
 		var to := there
@@ -303,6 +325,16 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 				got = _two(spot[up], to, a * by, b * by, pole)
 				_limb("upper_" + s, "lower_" + s, got[0], got[1], got[2], _bend_of(s))
 				_hand(s, got[1], p, along, holds > 0.0)
+		if holds <= 0.0 and _rules and not pins.has(s) and spins == Vector3.ZERO and plant == Vector3.INF:        # however the wrist turns, his palm keeps to the rule
+			for turn_ in 3:
+				var off := rule.back(self, s)
+				if off.length() < 0.001:
+					break
+				to += off
+				by = clampf(spot[up].distance_to(to) / ((a + b) * REACH), 1.0, most_)
+				got = _two(spot[up], to, a * by, b * by, pole)
+				_limb("upper_" + s, "lower_" + s, got[0], got[1], got[2], _bend_of(s))
+				_hand(s, got[1], p, along, false)
 		if holds >= 0.999:                            # and now, as the hand lies, its palm exactly onto the shaft
 			var hand: int = _i["hand_" + s]
 			var off := there - _palm(s)
@@ -410,12 +442,20 @@ func rests(p: PackedFloat32Array) -> Vector3:
 
 ## Lays the pencil. It is longer than he is high: before its eraser would go through the floor, his hands slip along the shaft towards it, as they do on a pole; only then it is held flatter.
 func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
+	if lives and plant == Vector3.INF and spins == Vector3.ZERO:
+		if rule_on:
+			rule.takes(self, p, middle, tumble)
+		else:
+			rule.reaches = Vector3.INF
 	var slid_ := _slides
 	_slides = p[PntPose.SLIDE]
 	if lives and _threw <= 3 and not throws and _held_was != Vector3.INF:
 		_slides = slid_ + clampf(_slides - slid_, -0.13, 0.13)       # out of a blow his hands go along it one after the other
 	if plant != Vector3.INF:
 		weapon_way = Vector3.DOWN
+		held = plant + Vector3(0, holds_at.x, 0)
+		if lives:
+			rule.keeps(self, held, weapon_way, fig.weapon_ends().y - holds_at.x)
 		_put_weapon(Basis(Vector3.RIGHT, Vector3.DOWN, Vector3.FORWARD), plant + Vector3(0, fig.weapon_ends().y, 0), 1.0)
 		return
 	if spins != Vector3.ZERO:
@@ -426,6 +466,8 @@ func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 		if spares:
 			hub = _frees_face(hub, weapon_way, fig.weapon_ends(), 1.0)
 		held = hub
+		if lives:
+			rule.keeps(self, held, weapon_way, _slides)
 		_put_weapon(Basis(weapon_way.cross(top), weapon_way, top), hub - weapon_way * _slides, 1.0)
 		return
 	var long := 1.0 + p[PntPose.LONG]
@@ -576,7 +618,21 @@ func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			from.y += lift
 	if spares and p[PntPose.DROP] <= 0.0 and _hides(from, way, ends, long):
 		from = _frees_face(from, way, ends, long)
+	if meets != Vector3.INF:                      # wood meets blade, here and nowhere else
+		var met := PntFrogGuard.brings(self, from, way, ends, long)
+		from = met[0]
+		way = met[1]
+	elif before:
+		from = PntFrogGuard.ahead(self, from, way, ends, long)
+	if ruled and lives and rule.reaches == Vector3.INF and p[PntPose.DROP] <= 0.0 and slung < 0.5:      # and all that only as far as the one rule lets it go in this step
+		rule.ducks(self)
+		var got := rule.lets(self, from, way, ends * long)
+		from = got[0]
+		way = got[1]
+	elif lives:
+		rule.late = 0.0
 	if lives:
+		rule.keeps(self, from, way, _slides * long)
 		_held_by = from.distance_to(_seat_was + _held_was) if _held_was != Vector3.INF else 0.0
 		_held_was = from - seat
 		_seat_was = seat
@@ -593,6 +649,12 @@ func _hides(from: Vector3, way: Vector3, ends: Vector2, long: float) -> bool:
 	return not PntFrogHold.hides(PntFrogHold.face(self), at + way * ends.x, at + way * ends.y).is_empty()
 
 
+var meets: Vector3 = Vector3.INF            # a contact: ahead and up in the picture, and how far along the shaft from his near hand (PntFrogGuard)
+var before: bool = false                   # the pencil stays between his face and the foe, never behind it
+var rule := PntFrogRule.new()
+var _rules: bool = false
+var rule_on: bool = false                  # in a guard and on the way home from it
+var ruled: bool = true                     # false in a blow, in a roll and where he is thrown
 const HIS_HASTE: float = 0.064             # body heights his hands go in a step at most on the way home
 const HIS_SLIDES: float = 0.035            # of the pencil a hand slides along it in a step
 var _slid: Dictionary = {}
@@ -829,6 +891,7 @@ func _bends(f: Vector3, long: float) -> void:
 
 ## He looks the other way since this step: what it still does in the picture goes on as it was.
 func mirror() -> void:
+	rule.mirror()
 	_was_way.x = -_was_way.x
 	_swung_from.x = -_swung_from.x
 	_swung_by = Vector3.ZERO

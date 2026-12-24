@@ -55,6 +55,10 @@ var _was_free: bool = false
 var _shown: String = ""                    # his face, and for how many steps he has had it
 var _shown_for: int = 0
 var air := PntFrogAir.new()
+var guard := PntFrogGuard.new()            # block, repel, final stroke
+const AFTER: int = 3                       # steps after a guard, once the pencil is home, in which it still keeps to the one rule
+const RULES_ALL: bool = false              # true: PntFrogRule in every move. Then the pencil crosses his face less often between two pictures, but goes through his thighs and his hands lag (test_remi_moves, test_remi_face are red)
+var after: int = 0
 var said: Dictionary = {}                  # what the hero says of himself in this step
 var _set_out: Vector3 = Vector3.ZERO       # where the pencil pointed when the blow began
 
@@ -85,7 +89,7 @@ const HIS_NAMES: Dictionary = {"tip": "reed_1", "swing": "reed_2", "eraser_end":
 
 
 func blow_of(state: Dictionary) -> String:
-	if state.clip in HIS_NO_BLOWS:
+	if state.clip in HIS_NO_BLOWS or PntFrogGuard.has(self, state.clip):
 		return ""
 	if state.clip in PntFrogAir.MINE:
 		return state.clip
@@ -184,8 +188,13 @@ func _before(c: String, name: String, way_: float, turned: bool, running: bool) 
 			run.brakes(now)
 	elif c != "idle" or name != "":
 		run.brake = -1
-	if run.brake >= 0 or _about or name == "spin" or whirl.left >= 0:
+	if run.brake >= 0 or _about or name == "spin" or whirl.left >= 0 or name == "" and PntFrogGuard.has(self, c):
 		_no_melt = true
+	if name == "" and PntFrogGuard.has(self, c):      # he lands and brakes in his guard, in no other way
+		beats.drop()
+		run.brake = -1
+	if guard.on != "" and not PntFrogGuard.has(self, c):
+		guard.leaves()
 
 
 func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> PackedFloat32Array:
@@ -217,6 +226,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 			var a := PntPose.aim_of(way_.arm)
 			now[PntPose.AIM] = a.x + roundf((now[PntPose.AIM] - a.x) / 360.0) * 360.0
 			now[PntPose.DEEP] = a.y
+		solve.meets = Vector3.INF
 		solve.above = risen
 		solve.strikes = 0.0
 		solve.plant = Vector3.INF
@@ -262,16 +272,30 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 	if clip == "jump" and _in == 0:                 # into the squat at once, or he would be up before he was down
 		_off_left = mini(_off_left, 2)
 		_off_long = 2
-	_was_free = ring >= 0.0 or solve != null and solve.plant != Vector3.INF or twirl >= 0 or (p[PntPose.REST] > 0.0 or p[PntPose.DROP] > 0.0) and not clip in ["idle", "run"] or act != "" and p[PntPose.DROP] > 0.0 or solve != null and solve.slung > 0.0 or clip in HIS_FREE or blow != "" and not homing
+	_was_free = ring >= 0.0 or solve != null and solve.plant != Vector3.INF or twirl >= 0 or (p[PntPose.REST] > 0.0 or p[PntPose.DROP] > 0.0) and not clip in ["idle", "run"] or act != "" and p[PntPose.DROP] > 0.0 or solve != null and solve.slung > 0.0 or clip in HIS_FREE or blow != "" and not homing or guard.on != ""
 	if solve != null:
 		way_._turns = clip == "run"
 		way_.lead(p, solve, _was_free, running)
 		solve.room = way_.near_home
 		solve.quiet = (blow == "" or homing) and not _was_free
 		solve.straight = smear <= 0.0
-		solve.throws = blow != "" and _phase in ["startup", "active"] and not homing or ring >= 0.0 or solve.spins != Vector3.ZERO or solve.plant != Vector3.INF
+		solve.throws = blow != "" and _phase in ["startup", "active"] and not homing or ring >= 0.0 or solve.spins != Vector3.ZERO or solve.plant != Vector3.INF or guard.strikes
 		solve.spares = not (blow != "" and _phase == "active" and not homing) and ring < 0.0
 		solve.hastes = clip != "run" and (homing or not blow in ["spin", "round", "pencil_wheel"]) and not clip in HIS_FREE
+		solve.ruled = not solve.throws and (blow == "" or homing) and solve.spins == Vector3.ZERO and not clip in HIS_FREE and absf(wrapf(p[PntPose.TUMBLE], -180.0, 180.0)) + absf(wrapf(p[PntPose.ROUND], -180.0, 180.0)) < 2.0
+		if guard.on != "":                         # even in its haste the pencil goes round his face; only into the contact it goes straight
+			solve.ruled = guard.flows > 0.0
+		if guard.on != "" and running:
+			after = AFTER
+		elif running and (way_._t < 0.0 and solve.rule.late < 0.01 or blow != ""):
+			after = maxi(after - 1, 0)
+		solve.rule_on = after > 0 or RULES_ALL
+		if not solve.rule_on:
+			solve.ruled = false
+		solve.before = guard.on != "" and guard.strikes and not blow != ""
+		solve.rule.haste = maxf(guard.flows, 1.0) if guard.on != "" else 1.0
+		if guard.on != "" and guard.cuts:            # nothing of him is in the way of the final stroke
+			solve.spares = false
 		solve.solid = solve.spares or blow in ["spin", "undertow"]
 		var with := way_.share() * 0.8
 		if with > 0.0:                               # wherever he is, he bows his head under it
@@ -305,7 +329,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 	if giddy > 0:
 		if running:
 			giddy -= 1
-		if blow != "" and blow != "spin" or not clip in ["idle", "blow", "spin"]:
+		if blow != "" and blow != "spin" or not clip in ["idle", "blow", "spin", "guard_break"]:
 			giddy = 0
 		else:                                     # the world still goes round: his head once more, and his eyes
 			var a := TAU * giddy / 26.0
@@ -345,6 +369,8 @@ func _rolls_on(p: PackedFloat32Array, fresh: bool, running: bool) -> void:
 		if rest > 325.0:
 			rest -= 360.0
 		_fade = Vector3(0.0, clampf(1.7 * absf(rest) / absf(_rolled.y), HIS_FADES.x, HIS_FADES.y), rest * signf(_rolled.y))
+	if guard.on != "":
+		_fade.x = -1.0
 	if fresh and _fade.x >= 0.0 and (clip == "roll" or blow in ["pencil_wheel", "round"]):
 		_fade.x = -1.0
 	if _fade.x >= 0.0:
@@ -431,7 +457,7 @@ func _heavy(p: PackedFloat32Array, turned: bool, running: bool) -> void:
 
 ## A face that comes for a moment only is a twitch: it stays for a few steps before the next one may come, unless he is hurt.
 func _holds_face(running: bool) -> void:
-	if face != _shown and _shown_for < HIS_FACE and _shown != "" and not clip in ["hurt", "hit_mid", "launched", "ko"]:
+	if face != _shown and _shown_for < HIS_FACE and _shown != "" and not clip in ["hurt", "hit_mid", "launched", "ko", "repel", "guard_hit"]:
 		face = _shown
 	elif face != _shown:
 		_shown = face
@@ -538,6 +564,8 @@ func _standing(on: String) -> PackedFloat32Array:
 func _go(c: String, t: float, how: Dictionary) -> PackedFloat32Array:
 	if air.pond >= 0 and c in ["jump", "apex", "fall"]:
 		return _shouldered(air.pond_leap(self, get_pose("apex")))
+	if PntFrogGuard.has(self, c):
+		return guard.step(self, c, _in == 0 and c != guard.on) if c != "fallen" else acts_.does(self, "ko", t, how)
 	match c:
 		"idle":
 			if talks and act == "" and wary == 0 and not _about and run.brake < 0:

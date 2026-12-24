@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://wpabbevc3k1o"
+path="res://.godot/imported/things_light.webp-23ce7f391295d072bf5e0ae364a8e547.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/broken_lamp/things_light.webp"
+dest_files=["res://.godot/imported/things_light.webp-23ce7f391295d072bf5e0ae364a8e547.image"]
+
+[params]
+

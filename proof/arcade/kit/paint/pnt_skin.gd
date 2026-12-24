@@ -110,7 +110,7 @@ static func wear(who: Node2D, folder: String, how_tall: float = 0.0) -> PntSkin:
 			if guarded:
 				s._feels(hit.get("push", Vector2(hit.get("dir", 1), 0)), hit.get("at"), 0))
 	if who.has_signal("guard_broke"):
-		who.connect("guard_broke", func(_f: Node) -> void: s.body.plates_off())
+		who.connect("guard_broke", func(_f: Variant = null) -> void: s.body.plates_off())
 	return s
 
 

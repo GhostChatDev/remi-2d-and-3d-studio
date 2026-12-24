@@ -1,0 +1,8 @@
+// The flitter: a dry lantern fruit with a light in it, on the wings of maple seeds. It hangs in the wind until it sees somebody, then its point turns to him.
+name: Flitter
+body: husk
+shell: #a8483a, second #4a2038
+wings: #dcbb84, second #a0563a
+glow: #ffc860
+hair: #5a3a34
+picture: 512

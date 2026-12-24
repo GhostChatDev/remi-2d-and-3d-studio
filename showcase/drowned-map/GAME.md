@@ -14,7 +14,7 @@ The showcase game of Remi Studio. A painted combo adventure for the browser and 
 4. **Foes attack.** 4 to 8 in a crowd, 2 or 3 at once. Nobody waits to be hit.
 5. **No foe is a frog and none is green.** Remi is the only green body in the fight.
 6. **Painted, soft, big.** No pixel art anywhere in this game, not in signs, numbers or dust either.
-7. **Everything is our own.** One known game (Dust: An Elysian Tail) is a reference for the flow of its combos only. No name, animal hero, sword, place, line, tune or layout of it.
+7. **Everything is our own.** One known game with painted pictures is a reference for the flow of its combos only. No name, animal hero, sword, place, line, tune or layout of it.
 8. **Kind to the player:** calm mode, big letters, hold instead of mash, easy mode, nothing told by colour alone, a save at every lamp. For everyone from about 8 years: nobody bleeds, foes go away as ash and leaves.
 9. **Remi smiles.** His face at rest is the smile of the mascot: corners of the mouth up, eyes wide open. He smiles when he stands, runs, leaps and wins; in a blow he grins with effort. He is only sad, hurt, angry or frightened when the story gives him a reason. Never bored, never grumpy.
 10. **He runs like a frog.** Long springy bounds: squash, push, fly with the legs stretched out behind, land on the toes. Never a man's jog.
@@ -68,8 +68,17 @@ Made and judged with special care, with a film of its own (`remi_double_jump_and
 - The feeling that is meant is the light, quick spin in the air of classic side action games. Picture, name, timing and line are our own.
 - Tests: the second jump comes only once; the wheel and the whirligig come only after it, tap and hold are never mixed up; the whirligig ends after its time and can't be used to fly for ever; it hits before, above, below and behind; no foe is hit more often than the turns say; roll and full stop work out of it; calm mode turns the camera shake and the flicker off, not the move.
 
+### The owner after the first duel film (24 December, evening): this stands above everything older
+"good mate. but you need to improve the hand animation. it must feel real. ... the music i like it.. it has glitch. make the pencil smaller. its too long. remi should just used it as like [a known staff fighter].. improve the fighting animation and movement motion and animations"
+- **Hands first.** They grip, slide along the wood, let go and catch again. Fingers close round the pencil, wrists turn before the wood does, the free hand always has something to do. No hand floats beside the wood, none jumps.
+- **The pencil is a staff, shorter.** Hardly longer than Remi is tall from toes to eyes, and slimmer to match. Held with two hands about a third from each end; both ends strike, the point and the rubber. Only the feeling of a staff fighter is meant: no pose, name, look or colour of any known figure.
+- **Staff play:** it spins in the fingers, passes from hand to hand and round the back, rests across the shoulders, holds a foe off, sweeps low. Thrusts slide through the front hand.
+- **Fighting and moving are one flow.** Weight goes first (hips, then shoulder, elbow, wrist, wood), every stroke ends in the beginning of the next or in a step. No stiff change of poses, no feet that slide.
+- **Fighters keep a staff's length between them** and never stand inside each other. The trail of a stroke lies on the end that drew it.
+- **Music stays as it is**; only its glitch goes.
+
 ### The heart of the fight: a duel of blades (the owner, 24 December)
-"Good. Make the combat feel like sekiro. I love that game." The feel is the aim: tense, fair, face to face. Nothing else is taken: no names, story, looks, sounds or special moves of that game. This stands above the older fight rules where they disagree; the double jump, the wheel, the helicopter and the combos stay and get their place in it.
+"Good. Make the combat feel like [a known game of sword duels]. I love that game." The feel is the aim: tense, fair, face to face. Nothing else is taken: no names, story, looks, sounds or special moves of that game. This stands above the older fight rules where they disagree; the double jump, the wheel, the helicopter and the combos stay and get their place in it.
 1. **Standing your ground wins.** Balance ends a fight, not health. The lower a foe's health, the slower its balance comes back: so both strokes and repels count. Running away lets it recover.
 2. **Attack and defence are one flow.** Remi strokes, the foe wards off, its answer comes at once, he repels, strokes again. A foe that has warded off 2 or 3 strokes in a row shows it with a brighter clack, and then its blow comes.
 3. **Every blow can be read.** Each foe has 3 to 5 blows with a clear wind-up, its own rhythm and its own sound. Whoever is hit knows why. No blow from outside the picture; of a crowd, 1 strikes at a time, 2 at most.
@@ -81,6 +90,11 @@ Made and judged with special care, with a film of its own (`remi_double_jump_and
 9. **For everybody.** Three ways to play, from story to duel; they change the time to repel, the damage and how fast foes strike in a row, never the poses. A child can finish it.
 - **Teacher:** old Odo with a walking stick, on the landing: he only strikes, slowly, until three repels in a row ring out. He can be asked for practice at any time.
 - **Proof that it feels right:** a bot that only strokes loses the duel; a bot that only blocks loses it too; one that repels and strokes wins in 25 to 60 seconds; pressing wildly wins less than 1 in 10. Then the film, then the owner's hands.
+
+- **Numbers that the bots found** (all in `data/duel.json`; proof: `tests/test_duel_bots.gd`, 30 duels each against the toll keeper): two lamps, balance 270 for each, a repel takes 11 to 26 of it by the weight of the blow, a stroke that lands 0.35 of its damage, one that is warded off 0.12, the right answer to a thrust 46, to a sweep or a grab 40. Of 30 duels the ones who only stroke, only block or press wildly win none; who repels and strokes, with 15 mistakes in 100, wins 26, in 28 to 38 seconds. In the scene itself, where Mote wakes him once, five duels took 32 to 39 seconds. Two who fight stand 0.95 body heights apart, never inside each other; two warnings never follow one another; no blow follows another faster than 18 steps. Only the first repel of a leap lifts him.
+- **The two partners** stand in `scenes/duel_trial.tscn` (the Landing in the evening; keys, controller, touch). Old Odo with his stick teaches three repels in a row, kneels, and is up again for the next lesson. The toll keeper (STORY.md names him for room 1.7) carries a boat pole, a roof with two lamps for a hat and a slot for coins before his mouth. First lamp: upright, long, slow, rows of one to four, thrust and sweep. Second lamp: low, the pole held in its middle, short double blows with both ends, a turn, and a grab with the hook. Beaten he kneels and stays: nobody dies.
+- **Three ways to play in numbers:** duel, journey, story: 10, 16, 24 steps to repel; 1, 0.75, 0.35 of the damage; warnings and beats 1, 1.15, 1.35 times as long. In the story way a hand with 35 mistakes in 100 wins 9 of 10.
+- **The button:** E or U, left trigger, "LT" of the touch buttons; the bit 1024 (`CmbGuard.BIT`).
 
 ### The owner's wish: block and repel, like a samurai (24 December)
 "Make remi do the block or repel. Just like a samurai repelling the attack." The feeling meant is a duel of blades: watch, wait, strike the blow away at the last moment. Name, picture, sound and numbers are our own. A film of its own: `remi_repel.mp4`, real and quarter speed.

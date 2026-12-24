@@ -10,6 +10,7 @@ from pnt_mesh import Piece
 from pnt_read import number
 import pnt_wear as W
 import pnt_hold
+import pnt_pole
 import pnt_hang
 
 
@@ -123,12 +124,18 @@ def person(d, told):
         w = d["beard"]
         pnt_hair.beard(f, stuff("beard", "hair", c("beard", usual="#8a8078"), second=w.get("light")), number(w, "long", 0.05, 0.01, 0.2, told, "beard"))
     if "hat" in d:
-        hat(f, d["hat"], stuff, told)
+        pnt_pole.roof(f, d["hat"], stuff) if "roof" in d["hat"]["words"] else hat(f, d["hat"], stuff, told)
         brim = b.mark["eye_l.mid"][1] + (0.042 if "pot" not in d["hat"]["words"] else -0.05)
         f.pieces = [p for p in f.pieces if not (p.group == "hair" and p.pos[:, 1].max() > brim + 0.012)]          # what is under a hat stays there
     if "mask" in d:
         mask(f, stuff("mask", "wood", c("mask", usual="#cbb98e"), second=d["mask"].get("second"), mark=d["mask"].get("mark", "#a8402e")))
-    if "plates" in d:
+        if "slot" in d["mask"]["words"]:
+            pnt_pole.slot(f, stuff)
+    if "coins" in say("belt").get("words", []):
+        pnt_pole.coins(f, stuff, d["belt"].get("buckle", "#d8a840"))
+    if "plates" in d and "boards" in d["plates"]["words"]:
+        pnt_pole.boards(f, stuff, d["plates"])
+    elif "plates" in d:
         plates(f, stuff("plates", "metal", c("plates", usual="#7f8fae"), second=d["plates"].get("second")), stuff("rim", "metal", d["plates"].get("rim", "#c79a4a")), stuff("under", "leather", "#4a3a34"))
     f.holds = "none"
     if "weapon" in d:
@@ -137,9 +144,11 @@ def person(d, told):
         metal = stuff("metal", "metal", w.get("metal", "#d8c9a0"))
         wrap = stuff("wrap", "leather", w.get("wrap", "#5a3426"))
         tie = stuff("ribbon", "cloth", w.get("tie", "#2f7f86"), mud=0)
-        kind = ([x for x in w["words"] if x in ("oar", "spear", "maul")] or ["oar"])[0]
+        kind = ([x for x in w["words"] if x in ("oar", "spear", "maul") + pnt_pole.WEAPONS] or ["oar"])[0]
         f.holds = kind
-        if kind == "oar":
+        if kind in pnt_pole.WEAPONS:
+            pnt_pole.weapon(f, kind, wood, metal, wrap, tie, number(w, "long", 0.90 if kind == "pole" else 0.52, 0.4, 1.3, told, "weapon"))
+        elif kind == "oar":
             pnt_hold.oar(f, wood, metal, wrap, tie, number(w, "long", 0.92, 0.5, 1.3, told, "weapon"))
         elif kind == "spear":
             pnt_hold.spear(f, wood, metal, tie, number(w, "long", 0.80, 0.4, 1.3, told, "weapon"))

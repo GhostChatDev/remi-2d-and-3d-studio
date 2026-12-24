@@ -1,0 +1,20 @@
+{
+	"slots": ["neck", "head", "belt"],
+	"items": {
+		"red_pencil": {"kind": "thing", "shape": "wood", "colour": "#c8483a"},
+		"short_pencil": {"kind": "thing", "shape": "wood", "colour": "#4f8fae"},
+		"old_letter": {"kind": "thing", "shape": "paper", "colour": "#d98a5c"},
+		"matches": {"kind": "thing", "shape": "wood", "colour": "#d8a25a"},
+		"first_light": {"kind": "thing", "shape": "ring", "colour": "#ffc452"},
+		"first_light_mark": {"kind": "thing", "shape": "paper", "colour": "#f3a04d"},
+		"berry_cake": {"kind": "food", "price": 10, "heals": 40, "shape": "bread", "colour": "#c0587a"},
+		"honey_cake": {"kind": "food", "price": 20, "heals": 70, "shape": "bread", "colour": "#f0c14e"},
+		"map_scrap": {"kind": "thing", "shape": "paper", "colour": "#e8d3a0"},
+		"reed": {"kind": "material", "price": 4, "shape": "leaf", "colour": "#9aa858"},
+		"thread": {"kind": "material", "price": 6, "shape": "cloth", "colour": "#d8c08a"},
+		"reed_scarf": {"kind": "gear", "slot": "neck", "price": 60, "defence": 1, "health": 10, "shape": "cloth", "colour": "#f4602a"}
+	},
+	"patterns": {
+		"reed_scarf": {"makes": "reed_scarf", "of": {"reed": 3, "thread": 1}}
+	}
+}

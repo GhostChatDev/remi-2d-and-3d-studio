@@ -1,0 +1,142 @@
+{
+	"format": 1,
+	"say": [
+		"The fight as a duel. Lengths are body heights of Remi, times are steps (60 a second). What each word means stands under \"words\" at the end. What is left out here has the usual number of kit combo (CmbGuard.USUAL, CmbDuel.NUMBERS, CmbSmall.USUAL).",
+		"Tried out by tests/test_duel_bots.gd: only strokes loses, only blocks loses, repels and strokes win in 25 to 60 seconds, wild presses win less than 1 in 10. After a change of the toll keeper or the guard: run it."
+	],
+	"guard": {
+		"window": [10, 7, 4, 0], "whole_after": 30, "through": 0.25,
+		"balance": {"most": 100, "back": 20, "waits": 40, "low": 0.5},
+		"takes": {"block": [0, 14, 22, 36, 48], "hit": [0, 8, 12, 20, 26], "repel": 3},
+		"ways": {"duel": {"window": 1.0, "damage": 1.0, "pace": 1.0}, "journey": {"window": 1.6, "damage": 0.75, "pace": 1.15}, "story": {"window": 2.4, "damage": 0.35, "pace": 1.35}}
+	},
+	"small": {
+		"usual": {"most": 34, "repel": 18, "hit": 0.5, "back": 5, "kneels": 110, "final": 1.0, "reels": 40},
+		"nibbler_small": {"most": 18},
+		"flitter": {"most": 18},
+		"flitter_pale": {"most": 18},
+		"old_nibbler": {"most": 60, "back": 8, "kneels": 130, "final": 0.5}
+	},
+	"duelists": {
+		"odo": {
+			"say": "The teacher on the landing, with a walking stick: slow, one blow at a time, then two. He never beats anybody and stops when three repels in a row have rung out",
+			"teacher": true, "teaches": 3, "bows": true, "kneels": 200, "rises": 96, "lamps": 1, "keeps": 0.95, "waits_at": 1.3, "rest": [40, 60], "wards": [99, 99],
+			"body": {"looks": "grunt", "tall": 1.15, "wide": 0.40, "health": 999, "damage": 2, "speed": 1.0, "weight": 0.5, "colour": "#8a7a5c", "material": "wood"},
+			"balance": {"most": 9999, "back": 9999, "waits": 0},
+			"blows": {
+				"over": {"say": "From above, very slow", "clip": "overhead", "side": "high", "damage": 2, "weight": "light", "active": 4, "box": [0.0, 0.2, 1.15, 1.2]},
+				"side": {"say": "From the side", "clip": "hook", "side": "middle", "damage": 2, "weight": "light", "active": 4, "box": [0.0, 0.2, 1.15, 0.9]},
+				"shin": {"say": "At his shins", "clip": "low_kick", "side": "low", "damage": 2, "weight": "light", "active": 4, "box": [0.0, 0.0, 1.10, 0.6]}
+			},
+			"rows": [
+				{"id": "one", "often": 2, "warn": 54, "blows": ["over"], "beats": [], "open": 40},
+				{"id": "one_side", "often": 2, "warn": 54, "blows": ["side"], "beats": [], "open": 40},
+				{"id": "three", "often": 1, "warn": 54, "blows": ["over", "side", "shin"], "beats": [44, 44], "open": 50}
+			],
+			"answers": [{"id": "one", "warn": 54, "blows": ["over"], "beats": [], "open": 40}]
+		},
+		"toll_keeper": {
+			"say": "Room 1.7. A tall one with a boat pole who still wants his coin. Two lamps hang on the roof he wears. With the first he stands upright and strikes long and slow: rows of one to four, a thrust and a sweep. With the second he holds the pole in its middle, both ends strike, and he hooks",
+			"lamps": 2, "keeps": 1.0, "waits_at": 1.5, "rest": [34, 66], "wards": [2, 3], "lets": 2, "kneels": 120, "rises": 92, "yields": true,
+			"body": {"looks": "plated", "tall": 1.22, "wide": 0.42, "health": 300, "damage": 14, "speed": 1.7, "weight": 0.4, "colour": "#5b6f7a", "material": "wood", "xp": 60},
+			"balance": {"most": 270, "back": 12, "waits": 60, "low": 0.1},
+			"takes": {"repel": [0, 11, 15, 21, 26], "ward": 0.12, "hit": 0.35, "thrust": 46, "sweep": 40, "grab": 40},
+			"blows": {
+				"over": {"say": "From above", "clip": "overhead", "side": "high", "damage": 13, "weight": "mid", "active": 4, "box": [0.0, 0.2, 1.25, 1.3]},
+				"right": {"say": "From the right", "clip": "hook", "side": "middle", "damage": 12, "weight": "mid", "active": 4, "box": [0.0, 0.2, 1.25, 1.0]},
+				"left": {"say": "Back from the left, lower", "clip": "hook", "side": "low", "damage": 12, "weight": "mid", "active": 4, "box": [0.0, 0.0, 1.25, 0.8]},
+				"crash": {"say": "Both hands, the pole crashes down", "clip": "overhead", "side": "high", "damage": 24, "weight": "heavy", "active": 5, "box": [0.0, 0.0, 1.30, 1.4]},
+				"butt": {"say": "The other end, short and quick", "clip": "jab_r", "side": "middle", "damage": 10, "weight": "light", "active": 3, "box": [0.0, 0.3, 1.05, 0.9]},
+				"thrust": {"say": "The point, straight ahead and far", "clip": "projectile", "side": "middle", "answer": "thrust", "damage": 20, "weight": "heavy", "active": 5, "comes": 1.1, "box": [0.0, 0.25, 1.65, 0.75]},
+				"sweep": {"say": "Low over the planks", "clip": "sweep", "side": "low", "answer": "sweep", "damage": 20, "weight": "heavy", "active": 5, "comes": 0.5, "box": [-0.4, 0.0, 1.35, 0.34]},
+				"tick": {"say": "Second lamp: the iron point, short, from above", "clip": "overhead", "side": "high", "damage": 11, "weight": "mid", "active": 3, "box": [0.0, 0.2, 1.20, 1.3]},
+				"tock": {"say": "Second lamp: the iron foot, up from below out of the same turn", "clip": "low_kick", "side": "middle", "damage": 11, "weight": "mid", "active": 3, "box": [0.0, 0.1, 1.20, 0.9]},
+				"turn": {"say": "Second lamp: once round himself, and the pole comes with him", "clip": "hook", "side": "middle", "damage": 22, "weight": "heavy", "active": 5, "box": [0.0, 0.1, 1.35, 1.1]},
+				"grab": {"say": "Second lamp: the hook goes for the scarf", "clip": "throw_item", "side": "high", "answer": "grab", "damage": 26, "weight": "heavy", "active": 5, "comes": 0.5, "box": [0.0, 0.2, 1.20, 1.2]}
+			},
+			"rows": [
+				{"id": "one two", "often": 3, "in": [0], "warn": 32, "blows": ["right", "left"], "beats": [22], "open": 46},
+				{"id": "waits", "often": 2, "in": [0], "warn": 36, "blows": ["over", "crash"], "beats": [40], "open": 56},
+				{"id": "rattle", "often": 2, "in": [0], "warn": 34, "blows": ["butt", "right", "left", "over"], "beats": [18, 18, 26], "open": 54},
+				{"id": "three", "often": 2, "in": [0], "warn": 30, "blows": ["left", "right", "crash"], "beats": [20, 34], "open": 54},
+				{"id": "thrust", "often": 1.5, "in": [0], "to": 2.6, "warn": 46, "blows": ["thrust"], "beats": [], "open": 48},
+				{"id": "reach", "often": 6, "from": 1.6, "to": 2.8, "warn": 46, "blows": ["thrust"], "beats": [], "open": 48},
+				{"id": "one and sweep", "often": 1.5, "in": [0], "warn": 32, "blows": ["right", "sweep"], "beats": [48], "open": 50},
+				{"id": "tick tock", "often": 3, "in": [1], "warn": 30, "blows": ["tick", "tock", "tick", "tock"], "beats": [19, 19, 19], "open": 48},
+				{"id": "tick tock turn", "often": 3, "in": [1], "warn": 30, "blows": ["tick", "tock", "tick", "turn"], "beats": [19, 19, 36], "open": 58},
+				{"id": "long", "often": 2, "in": [1], "warn": 32, "blows": ["tock", "tick", "tock", "tick", "turn"], "beats": [19, 24, 19, 36], "open": 64},
+				{"id": "grab", "often": 2.5, "in": [1], "to": 1.7, "warn": 50, "blows": ["grab"], "beats": [], "open": 56},
+				{"id": "tick and sweep", "often": 2, "in": [1], "warn": 30, "blows": ["tick", "tock", "sweep"], "beats": [19, 46], "open": 50}
+			],
+			"answers": [
+				{"id": "answer", "in": [0], "warn": 20, "blows": ["right", "left"], "beats": [22], "open": 44},
+				{"id": "answer butt", "in": [0], "warn": 18, "blows": ["butt", "crash"], "beats": [32], "open": 52},
+				{"id": "answer over", "in": [0], "warn": 22, "blows": ["over"], "beats": [], "open": 40},
+				{"id": "answer tock", "in": [1], "warn": 18, "blows": ["tock", "tick"], "beats": [19], "open": 42},
+				{"id": "answer turn", "in": [1], "warn": 20, "blows": ["tick", "turn"], "beats": [36], "open": 54}
+			]
+		},
+		"lancer": {
+			"say": "The usual lancer of the toll road: small beside a real duel, falls after a few repels",
+			"lamps": 1, "keeps": 1.35, "waits_at": 1.9, "rest": [50, 90], "wards": [2, 2], "lets": 4, "kneels": 110,
+			"body": {"looks": "slinger", "tall": 1.05, "wide": 0.34, "health": 110, "damage": 11, "speed": 1.6, "weight": 0.7, "colour": "#7c8a4e", "material": "wood", "xp": 20},
+			"balance": {"most": 80, "back": 9, "waits": 70, "low": 0.3},
+			"blows": {
+				"poke": {"say": "A short poke", "clip": "jab_r", "side": "middle", "damage": 9, "weight": "light", "active": 3, "box": [0.0, 0.3, 1.45, 0.8]},
+				"slap": {"say": "The shaft from above", "clip": "overhead", "side": "high", "damage": 12, "weight": "mid", "active": 4, "box": [0.0, 0.2, 1.40, 1.2]},
+				"thrust": {"say": "The long thrust", "clip": "projectile", "side": "middle", "answer": "thrust", "damage": 20, "weight": "heavy", "active": 5, "comes": 1.0, "box": [0.0, 0.25, 1.80, 0.75]}
+			},
+			"rows": [
+				{"id": "poke", "often": 2, "to": 1.6, "warn": 34, "blows": ["poke", "poke"], "beats": [20], "open": 50},
+				{"id": "slap", "often": 2, "to": 1.6, "warn": 36, "blows": ["poke", "slap"], "beats": [30], "open": 52},
+				{"id": "thrust", "often": 2, "to": 3.0, "warn": 48, "blows": ["thrust"], "beats": [], "open": 60}
+			],
+			"answers": [{"id": "answer", "warn": 22, "blows": ["slap"], "beats": [], "open": 46}]
+		},
+		"rusthull": {
+			"say": "Room 1.10, half-way boss: two lamps in his hold. With the second he lets the mooring post swing longer and grabs. Not yet tried by bots",
+			"lamps": 2, "keeps": 1.25, "waits_at": 1.8, "rest": [44, 84], "wards": [2, 3], "lets": 4, "kneels": 120,
+			"body": {"looks": "plated", "tall": 1.7, "wide": 0.8, "health": 380, "damage": 18, "speed": 1.1, "weight": 0.1, "colour": "#8a4f35", "material": "metal", "xp": 150},
+			"balance": {"most": 300, "back": 15, "waits": 70, "low": 0.1},
+			"takes": {"repel": [0, 12, 17, 24, 30], "ward": 0.2, "hit": 0.5, "thrust": 46, "sweep": 46, "grab": 34},
+			"blows": {
+				"post": {"say": "The mooring post from the side", "clip": "hook", "side": "middle", "damage": 18, "weight": "heavy", "active": 5, "box": [0.0, 0.1, 1.55, 1.2]},
+				"back": {"say": "And back", "clip": "hook", "side": "high", "damage": 18, "weight": "heavy", "active": 5, "box": [0.0, 0.3, 1.55, 1.5]},
+				"anvil": {"say": "Straight down", "clip": "overhead", "side": "high", "damage": 28, "weight": "finisher", "active": 6, "box": [0.0, 0.0, 1.45, 1.8]},
+				"sweep": {"say": "The chain over the ground", "clip": "sweep", "side": "low", "answer": "sweep", "damage": 22, "weight": "heavy", "active": 6, "box": [-0.6, 0.0, 1.75, 0.34]},
+				"grab": {"say": "The iron hand", "clip": "throw_item", "side": "middle", "answer": "grab", "damage": 32, "weight": "heavy", "active": 5, "comes": 0.6, "box": [0.0, 0.2, 1.15, 1.2]}
+			},
+			"rows": [
+				{"id": "swing", "often": 3, "in": [0], "to": 1.8, "warn": 44, "blows": ["post", "back"], "beats": [36], "open": 60},
+				{"id": "anvil", "often": 2, "in": [0], "to": 1.7, "warn": 56, "blows": ["anvil"], "beats": [], "open": 64},
+				{"id": "sweep", "often": 1.5, "to": 1.9, "warn": 50, "blows": ["sweep"], "beats": [], "open": 56},
+				{"id": "long swing", "often": 3, "in": [1], "to": 1.8, "warn": 42, "blows": ["post", "back", "post", "anvil"], "beats": [30, 30, 46], "open": 66},
+				{"id": "grab", "often": 2, "in": [1], "to": 1.7, "warn": 52, "blows": ["grab"], "beats": [], "open": 60}
+			],
+			"answers": [{"id": "answer", "warn": 26, "blows": ["back"], "beats": [], "open": 48}, {"id": "answer post", "warn": 26, "blows": ["post", "back"], "beats": [34], "open": 54}]
+		}
+	},
+	"words": {
+		"guard": {
+			"window": "steps in which a repel catches: the first press, and each one more without a rest between them",
+			"whole_after": "steps without a press until it is whole again; a repel makes it whole at once",
+			"through": "part of the damage that a block lets through; it never kills",
+			"balance": "of Remi. most: how much he can lose, back: comes back in a second, waits: steps before it begins to, low: part of back that is left with no health",
+			"takes": "what a block and a hit take from it, for blows of weight 1 to 4",
+			"ways": "the three ways to play. window: times the steps to repel, damage: times the health lost, pace: times the steps between blows"
+		},
+		"small": {"repel": "what a repel takes", "hit": "what a stroke takes, times its damage", "kneels": "steps it kneels", "final": "part of its health that the final stroke takes", "reels": "steps it is helpless after a repel"},
+		"duelists": {
+			"teacher": "true: it never beats anybody and stops after so many repels in a row as teaches says",
+			"lamps": "lamps of life, each put out by a final stroke",
+			"rises": "steps until he stands again when a lamp went out", "yields": "true: beaten he kneels down and stays, he does not go to ash", "bows": "true: a teacher who goes down on his knee when he has seen enough and asks for one last tap",
+			"keeps": "how near it comes for a row", "waits_at": "and how far off it stands between them", "rest": "steps between two rows, least and most",
+			"wards": "after so many strokes warded off its answer comes", "lets": "so many strokes land while it stands open, then it is on its guard again",
+			"body": "its body, in the words of kit/combo/data/foes.json",
+			"takes": "what its balance loses: repel by the weight of its blow, ward and hit times the damage of the stroke, thrust, sweep and grab for the right answer",
+			"blows": "clip: the picture, side: high, middle or low, answer: thrust (step into it), sweep (leap), grab (get away), comes: how far it comes with it, box: from behind it, low, to before it, high",
+			"rows": "warn: steps until the first blow lands, beats: from one contact to the next, open: steps it stands open after it, often: how likely, from and to: how far away he is, in: only while so many lamps are out",
+			"answers": "rows that come at once after strokes that were warded off"
+		}
+	}
+}
