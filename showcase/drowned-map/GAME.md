@@ -31,7 +31,7 @@ The owner's words, 24 December: "Keep going until we reach 9.5/10 or 10/10." Thi
 - The last word is the owner's, with the game in the hand.
 
 ## Remi's moves
-Keys: move, jump, stroke (attack), roll, sparks, whirl (hold), tongue, draw. Pad and touch have the same. Numbers begin at `kit/combo/data/hero.json`; the names below are the words of the game.
+Keys: move, jump, stroke (attack), guard, roll, sparks, whirl (hold), tongue, draw. Pad and touch have the same. Numbers begin at `kit/combo/data/hero.json`; the names below are the words of the game.
 
 | Move | How | What it does | From |
 |---|---|---|---|
@@ -43,6 +43,9 @@ Keys: move, jump, stroke (attack), roll, sparks, whirl (hold), tongue, draw. Pad
 | Air strokes and Full stop | more strokes in the air, down + stroke | two more strokes that hold him up, then he rides the pencil down | start |
 | Roll | roll | a ball, pencil under the arm | start |
 | Sparks | sparks | Mote throws light that sticks to foes, up to 5 | room 1.3 |
+| **Block** | hold guard | the pencil held before him like a sword: blows cost little, but push him back and tire him | start |
+| **Repel** | tap guard at the last moment | the blow springs off the pencil, nothing is lost, the foe loses its balance; blow after blow in one rhythm | start; taught in room 1.3 |
+| **Final stroke** | stroke when a foe has lost its balance | one great stroke that ends a small foe and opens a boss | room 1.3 |
 | Compass whirl | hold whirl | point in the ground, he flies round the pencil and draws a circle; marked foes are pulled in, their marks burst | room 1.6 |
 | Sticky feet | towards a wall | clings and slides, leaps off | room 1.9 |
 | Tongue | tongue | pulls light foes and things, swings from lamp hooks | room 1.12 |
@@ -64,6 +67,19 @@ Made and judged with special care, with a film of its own (`remi_double_jump_and
 - The turn is made by the body with depth, painted anew in each picture: never a flat picture that is rotated. The face is seen in every turn, the pencil never goes through head, legs or scarf.
 - The feeling that is meant is the light, quick spin in the air of classic side action games. Picture, name, timing and line are our own.
 - Tests: the second jump comes only once; the wheel and the whirligig come only after it, tap and hold are never mixed up; the whirligig ends after its time and can't be used to fly for ever; it hits before, above, below and behind; no foe is hit more often than the turns say; roll and full stop work out of it; calm mode turns the camera shake and the flicker off, not the move.
+
+### The owner's wish: block and repel, like a samurai (24 December)
+"Make remi do the block or repel. Just like a samurai repelling the attack." The feeling meant is a duel of blades: watch, wait, strike the blow away at the last moment. Name, picture, sound and numbers are our own. A film of its own: `remi_repel.mp4`, real and quarter speed.
+- **One button, guard.** It answers in the very next step, on the ground and in the air, also out of the end of his own strokes. Tap at the right moment: repel. Too early and still held: block. Too late: hit.
+- **Numbers to begin with** (60 steps a second): a repel catches 10 steps after the press; pressing again and again makes it shorter (10, 7, 4), 30 steps without a press make it whole. A block lets a quarter of the damage through and never kills; three heavy blows in a row break it.
+- **Balance.** Each foe has one, small and round beside its health, seen only once it is touched. A repel takes much of it, strokes take a little, it comes back when he runs away. At the end the foe staggers, kneels, and one stroke ends it (small foes) or opens it for 2 seconds (bosses).
+- **Chains.** Fast foes strike 2 to 4 times in a rhythm one can hear. Each repel has a pose of its own, high, middle, low, left and right in turn, so that a chain is a dance and never the same picture twice. The last one of a chain throws the weapon arm wide.
+- **Shots** fly back to the one who shot. **In the air** a repel lifts him a little and gives him his pond leap back.
+- **Not everything:** bites and stamps (`pierces_guard`) glow warm and give a low sound: jump or roll. Never told by colour alone.
+- **How it looks:** he turns the pencil in his fingers, wood meets blade right where the two cross, never before his face. Feet grip, toes spread, he slides back a hand's width and leaves a pencil line on the ground. Sparks are paper, graphite and gold, away along the blow. The foe's weapon really springs back and its body goes with it.
+- **How it feels:** still for 5 steps, a small push of the camera, a clear wooden clack with a ring in it, higher with each one of a chain. A block is dull and low, so that ears alone tell the two apart.
+- **For everybody:** a setting makes the time longer (10, 16, 24 steps). The game can be finished without it.
+- **Tests:** in time, too early, too late; pressing wildly never pays; no blow counts twice; from behind it does not help; bites go through; balance falls and mends; shots go home; the point of contact lies on the pencil and on the weapon in every picture; the pencil never crosses his face.
 
 ## Remi's animation list
 Each is judged as a film, picture by picture, before it counts as done. He is a frog: he squats before he jumps, his legs are springs, his toes slap, the big head follows late, the scarf later still.
