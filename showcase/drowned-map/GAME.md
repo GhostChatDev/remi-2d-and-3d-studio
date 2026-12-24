@@ -1,0 +1,72 @@
+# Remi and the Drowned Map
+
+The showcase game of Remi Studio. A painted combo adventure for the browser and for Godot 4.7, 2D, 1920 x 1080.
+`STORY.md` holds people, rooms, foes and words. `PROMPT.md` is the order for whoever builds on.
+
+**In one sentence:** Remi, a small frog with a pencil twice his size, dances through crowds of foes and redraws a marsh kingdom that is sinking because somebody cuts pieces out of its map.
+
+**The feeling:** "My frog draws a line through five of them, jumps after them, stands his pencil in the ground and whirls round it like a compass. The counter says 87. And it is beautiful here."
+
+## What must stay true
+1. **Remi is the Remi of Remi Studio**: green, big golden eyes on top of a wide head, cream belly and finger tips, three gold freckles a cheek, orange dungarees with a pocket. In the game he also has a long orange scarf and Old Cedar, the great orange pencil with the pink eraser. Whoever knows the small Remi on the page knows him at once, also as a black outline.
+2. **Every blow is a pencil stroke.** The trail of a blow is a drawn line: graphite with an orange heart, that stays a moment on the picture. No glowing sword arcs.
+3. **The land is a drawing that holds.** What is drawn on the Great Map stays dry. What is missing goes back to the water. Remi draws crooked, and crooked lines hold too: that is what the story is about.
+4. **Foes attack.** 4 to 8 in a crowd, 2 or 3 at once. Nobody waits to be hit.
+5. **No foe is a frog and none is green.** Remi is the only green body in the fight.
+6. **Painted, soft, big.** No pixel art anywhere in this game, not in signs, numbers or dust either.
+7. **Everything is our own.** One known game (Dust: An Elysian Tail) is a reference for the flow of its combos only. No name, animal hero, sword, place, line, tune or layout of it.
+8. **Kind to the player:** calm mode, big letters, hold instead of mash, easy mode, nothing told by colour alone, a save at every lamp. For everyone from about 8 years: nobody bleeds, foes go away as ash and leaves.
+
+## Remi's moves
+Keys: move, jump, stroke (attack), roll, sparks, whirl (hold), tongue, draw. Pad and touch have the same. Numbers begin at `kit/combo/data/hero.json`; the names below are the words of the game.
+
+| Move | How | What it does | From |
+|---|---|---|---|
+| Four strokes | stroke x4 | tip, swing, eraser end, the great swing that throws them back | start |
+| Upstroke | up + stroke | throws a foe up, jump goes after it | start |
+| Underline | down + stroke | low sweep, trips a crowd | start |
+| Cross out | stroke, stroke, pause, stroke | an X, breaks a guard | start |
+| Air strokes and Full stop | stroke in the air, down + stroke | three strokes that hold him up, then he rides the pencil down | start |
+| Roll | roll | a ball, pencil under the arm | start |
+| Sparks | sparks | Mote throws light that sticks to foes, up to 5 | room 1.3 |
+| Compass whirl | hold whirl | point in the ground, he flies round the pencil and draws a circle; marked foes are pulled in, their marks burst | room 1.6 |
+| Sticky feet | towards a wall | clings and slides, leaps off | room 1.9 |
+| Tongue | tongue | pulls light foes and things, swings from lamp hooks | room 1.12 |
+| Pond leap | jump in the air | second jump with a kick | end of story 1 |
+| Draw | draw | a line in the air that carries him for 4 seconds; costs ink (the whirl's meter) | room 2.4 |
+| Big erase | hold stroke | the eraser end wipes out a shot or a paper foe | room 2.11 |
+
+## Remi's animation list
+Each is judged as a film, picture by picture, before it counts as done. He is a frog: he squats before he jumps, his legs are springs, his toes slap, the big head follows late, the scarf later still.
+- **Quiet:** breathes (throat swells), blinks one eye after the other, looks round; after 10 s he sits and doodles, or snaps at a fly (Mote is offended); low on health he leans on the pencil; night: yawns.
+- **Ways:** walk, run with the pencil over the shoulder, brake on the heels, turn, squat, leap, top, fall with spread toes, land soft, land hard, roll, pond leap, cling, slide, wall leap, climb a ledge, drop through a plank, wade in, hop out of the water and shake.
+- **Blows:** everything in the table above: wind-up, contact, end and a drawn smear each; the whirl with start, loop, slowing down and a dizzy last step.
+- **Taking it:** hurt light, heavy, from behind, in the air; thrown, on his back like a beetle, up again; caught by the great fish; beaten: he sits down, Mote's light goes low.
+- **Life:** talk (4 gestures), listen, laugh, frightened of the heron (goes small), pick up, drink, hold a lamp up, light a lamp, draw on the Map, cheer, sit by a lamp, sleep.
+- **Faces:** calm, effort, hurt, glad, worried, sad, angry, surprised, frightened, proud.
+
+## Look and sound
+- Places are painted by `tools/pictures/place.py`: `place.txt` for each area, `level.txt` for each room. Light by hour and weather, never painted in. Story 1 goes from noon into one long evening to night; story 2 from a stormy morning to a first snow.
+- The map screen is the Great Map itself: holes where pieces are missing, and Remi's own crooked lines where he has mended it. It is the progress bar of the game.
+- Menus and the counter look like pencil on warm paper. The exclamation mark of a foe that strikes is a quick pencil mark over its head.
+- Each area has a tune with a quiet and a fighting voice that fade into each other; the landing has one of its own, each boss one. Strings, wooden flute, hand drum, a reed organ for the heron. Made with `kit/sound`.
+- Blows: swish of wood, scratch of graphite, soft thump; heavier ones with a crack. The whirl is a hum that climbs. Counter at 25, 50, 100: a small rising chime.
+
+## Limits (measured, not guessed)
+- 4 GB machine: at most 160 MB of pictures in one place, hero and foes together with it; smaller pictures switch on by themselves when it gets slow. 60 pictures a second is the aim, never under 30.
+- A story is a pack of its own of at most 16 MB. The first room can be played before the rest is loaded.
+- Web build with one thread, touch, pad, keys. Plays in the frame of Ghost Chat on a small phone, held sideways.
+- Saves: three slots, also the hero's health and place; story 2 goes on from the save of story 1, or starts with a ready one.
+
+## How long is an hour?
+Every room in `STORY.md` has its minutes. A bot plays the whole story through real buttons at the pace of a person: it reads at 180 words a minute, walks up to people, fights with normal timing. Its time must lie between 50 and 75 minutes for each story with all jobs, 35 without. The last word has a person with a clock; until then nobody writes "one hour" on the card.
+
+## Steps
+Each step ends with something that can be played or seen, its tests, films, and a strict judge who did not build it.
+1. **Remi:** figure, faces, all moves of story 1. Shown to the owner as films.
+2. **The first ten minutes, in final beauty:** the landing and rooms 1.1 to 1.4, three kinds of foe, Mote, one job, title, save, sound, playable on the Remi page. **The owner plays it.** What they say goes first.
+3. **Foes and bosses of story 1.**
+4. **The rest of story 1:** rooms, talks, jobs, things to craft, tunes. A bot finishes it. Judge plays it. Mend.
+5. **Story 2:** the same three steps: moves and foes, rooms, judge and mend.
+6. **The card on the Remi page:** play it, take it as a Godot project, or "Build on with Ghost Code", which hands over `PROMPT.md`.
+7. **The hand-over is tried out:** somebody who knows nothing but the folder and the prompt builds room 3.1. What they stumble over is mended in the prompt.
