@@ -246,7 +246,7 @@ Each biome gets its own color family (cold teal stone, red grass under pink clou
 ![Pre-rendered 3D sprites](design/styles/11-pre-rendered-3d-sprites.png)
 
 - **Look:** 3D models turned into 2D frames. Every frame matches, any angle is possible, smooth animation.
-- **How:** a 3D model (GLB or Blender file you own) is rendered from a fixed orthographic camera with fixed lights. The bake-kit, when offered, does this: one camera fitted over all frames, 3 fixed lights, flat 3-band shading. Note: Blender in the sandbox is not proven yet; test small first.
+- **How:** a 3D model (GLB or Blender file you own) is rendered from a fixed orthographic camera with fixed lights. The bake-kit, when offered, does this: one camera fitted over all frames, 3 fixed lights, flat 3-band shading. Note: Blender in the sandbox is not proven yet; test small first. Proven without Blender: `proof/arcade/kit/sprite` bakes sheets from 3D bodies inside Godot (40).
 - **Settings:** render at 2x the size shown, then shrink (sharper edges). Side view: 1 angle (mirror for the other side). Top-down: 8 directions. 12-24 fps baked, or fewer for a retro feel.
 - **Pixel look option:** render small (64-128 px), no anti-aliasing, then palette-snap.
 - **Consistency:** the same camera, lights and shading for every character. Write them in the lock sheet.
@@ -401,10 +401,10 @@ Each biome gets its own color family (cold teal stone, red grass under pink clou
 ![Painted HD action](design/styles/23-painted-hd-action.png)
 
 - **Look:** a hand-painted world with action-game characters on top: soft painterly backgrounds full of haze, light shafts and depth; crisper, more saturated characters that read at a glance. Moody and atmospheric, but fast.
-- **Base:** 1920x1080. Hero 280-400 px tall. Paint the background layers at 1x or larger (4K shown at half) so the brush texture stays crisp.
+- **Base:** 1920x1080, hero 240 px tall (220-260), so that a jump, a launched foe and two or three attackers fit into the picture. Speeds in body heights, not in tiles (36 §1): `ActFeel.preset("painted")`. Paint the background layers at 1x or larger (4K shown at half) so the brush texture stays crisp.
 - **Palette:** world: low to medium saturation, 2-3 hue families (here dusk purple and teal), lighter, cooler and hazier with distance. Characters: saturated, 6-10 colors each, one soft shadow tone and painted highlights. One warm and one cool light per scene (warm lantern on the front, cool moon rim on the back).
 - **Outline:** thin colored lines (2-3 px at 1080p: a dark shade of the local color, or one deep color around the whole silhouette) or none. No lines on the background. Shadow shapes have soft edges (blurred 2-4 px); the silhouette stays sharp.
-- **Animation:** fluid: 15-24 fps for moves and attacks (often drawn over a rough 3D or blocking pass). Idle 8-12, run 10-12, attack 10-16 with smears and painted effect sprites (slashes, sparks, dust); a hit flash plus a 2-4 frame hit stop.
+- **Animation:** fluid: 15-24 fps for moves and attacks (often drawn over a rough 3D or blocking pass). Idle 8-12, run 10-12, attack 10-16 with smears and painted effect sprites (slashes, sparks, dust). Draw the hero's key poses and smears; cut-out parts (style 6) are good for foes and quiet moves. A hit flash, and a hit stop by the weight of the blow (36 §3).
 - **Godot:** big painted textures for the layers with mipmaps on and filtering on (Linear Mipmap), so they stay smooth when the camera moves or zooms; characters as sprite sheets at native size. Layers in `Parallax2D` (3-5 layers; haze and light shafts as their own semi-transparent layers, shafts with an additive `CanvasItemMaterial`).
 - **Style words:** "hand-painted HD 2D action game art, painterly background with soft brush strokes, atmospheric haze and light shafts, distant layers lighter and hazier, characters crisper and more saturated with soft cel shading, painted highlights and a strong rim light, thin colored outlines, moody dusk lighting, side view"
 - **Example (character):** "{STYLE WORDS}. Our own hero: a lean river courier with a patched green cloak, a long braid and a hooked spear, dashing forward, full body, centered, flat solid #00ff00 background, no haze."

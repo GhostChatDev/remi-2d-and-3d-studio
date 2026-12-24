@@ -21,6 +21,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Scope tip:** one new idea per 8-12 rooms. 60-100 rooms is a full small game. Each room is one screen.
 - **Godot:** CharacterBody2D player with a small state machine (idle, run, jump, fall, wall-slide); rooms as separate scenes with a `Room` script and a `RespawnPoint` Marker2D; TileMapLayer for solid tiles and a second one for hazards (Area2D or a physics layer named "hazard"); the camera snaps or slides between room bounds (Camera2D limits per room).
 - **Vibe only:** Celeste, Super Meat Boy, N++, Dustforce.
+- **Tested code:** 36-2D-ACTION-KIT.md (jump height that is exact, wall kick, dash).
 
 ## 2. Metroidvania
 ![Metroidvania](design/genres/02-metroidvania.png)
@@ -34,6 +35,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Godot:** each room a scene with its own TileMapLayer and `Door` Area2D nodes that name the target room and door; a `World` autoload that loads and frees rooms and stores which rooms were seen; abilities as flags in the save file; the map screen drawn from a room grid resource (`RoomInfo` with a grid cell and size).
 - **Vibe only:** Hollow Knight, Ori and the Blind Forest, Axiom Verge, Super Metroid.
 - **Full recipe:** 18-GAME-RECIPES.md, recipe 01 (a gothic castle with RPG levels and loot).
+- **Tested code:** 38-CASTLES-AND-RUNS.md (rooms, gates, the proof that nobody gets stuck) and 36-2D-ACTION-KIT.md (the hero).
 
 ## 3. Action roguelite
 ![Action roguelite](design/genres/03-action-roguelite.png)
@@ -47,6 +49,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Godot:** `RunState` autoload (seed, floor, upgrades, hp); rooms as scenes picked from a list resource; `RandomNumberGenerator` with a saved `seed`; upgrades as custom Resources (`Upgrade.tres` with name, icon, effect id, numbers); a pool for bullets and hit effects.
 - **Vibe only:** Dead Cells, Hades, The Binding of Isaac, Enter the Gungeon.
 - **Full recipe:** 18-GAME-RECIPES.md, recipe 02 (a roguevania: random runs through metroidvania pieces).
+- **Tested code:** 38-CASTLES-AND-RUNS.md (1,000 seeds that can all be finished, synergies with a roof) and 36-2D-ACTION-KIT.md.
 
 ## 4. Run-and-gun
 ![Run-and-gun](design/genres/04-run-and-gun.png)
@@ -61,6 +64,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Godot:** bullets as pooled Area2D (or draw thousands with one MultiMesh / a custom `_draw` and manual collisions if it gets heavy); weapons as Resources; boss as a state machine with an AnimationPlayer per attack; `VisibleOnScreenNotifier2D` to free or return off-screen bullets.
 - **Vibe only:** Cuphead, Metal Slug, Contra.
 - **Full recipe:** 18-GAME-RECIPES.md, recipe 05 (an arcade commando run-and-gun: vehicles you can ride, hostages, weapon letters, 2-player drop-in).
+- **Tested code:** 37-RUN-AND-GUN-AND-BLADE-ACTION.md part A and 36-2D-ACTION-KIT.md.
 
 ## 5. Beat-'em-up
 ![Beat-'em-up](design/genres/05-beat-em-up.png)
@@ -68,12 +72,13 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Feeling:** "I'm a one-person wrecking crew. Every punch lands with a crunch."
 - **Core loop:** walk right, a wave of enemies comes, fight it, the screen unlocks, walk on, boss.
 - **Must have:** a combo chain (3-4 hits), a launcher or knock-down, grabs and throws, a special move with a cost, enemy types that each need a different answer, depth lanes (move up/down on a floor), waves that lock the screen, 2-player co-op if you can.
-- **Numbers:** hit-stop 50-80 ms per hit, 100-130 ms on the last hit of a combo; combo window 0.25-0.4 s between presses; at most 2-3 enemies attack at once (others wait their turn); enemy wind-up 0.4-0.6 s; depth hit range ±12-20 px on the floor.
+- **Numbers:** hit-stop 4 frames per hit, 6-8 on the last hit of a combo (the crowd row of the table in 36 §3); combo window 0.25-0.4 s between presses; at most 2-3 enemies attack at once (others wait their turn); enemy wind-up 0.4-0.6 s; depth hit range ±12-20 px on the floor.
 - **Mistakes:** all enemies attack together, hits that do not show (no hit-stop, no flash), depth lanes where you miss by 2 px, long fights with sponge enemies.
 - **Scope tip:** small = 5 stages of 8-12 minutes, 8 enemy types, 5 bosses, 2 heroes.
 - **Godot:** characters on a flat floor: keep x and a "depth" y, and a separate height for jumps (a child Node2D offset for the sprite, the shadow stays on the floor); sort draw order by y (`y_sort_enabled` on the parent); hitboxes and hurtboxes as Area2D children switched on by the AnimationPlayer; an "attack token" system in the `Arena` node so only 2-3 enemies may attack.
 - **Vibe only:** Streets of Rage 4, Teenage Mutant Ninja Turtles: Shredder's Revenge, Castle Crashers.
 - **Full recipe:** 18-GAME-RECIPES.md, recipe 03 (side-scrolling combo action RPG: air combos, juggles, a hub, crafting).
+- **Tested code:** 36-2D-ACTION-KIT.md (blows, cancels, freeze, foes that warn) and 34-COMPUTER-OPPONENTS.md (only two attack at once). A lane you can walk up and down isn't built.
 
 ## 6. Shoot-'em-up (shmup)
 ![Shoot-'em-up (shmup)](design/genres/06-shmup.png)
@@ -194,12 +199,13 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Feeling:** "We read each other's minds. I blocked, punished and won by a pixel."
 - **Core loop:** pick a fighter, best of 3 rounds, learn moves and matchups, rematch.
 - **Must have:** walk, jump, crouch, block (back), light/medium/heavy or simple 2-3 attack buttons, specials, a throw, combos, a training mode with frame data, an AI opponent, local 2-player; online needs rollback netcode (big job, later).
-- **Numbers (frames at 60 fps):** light 4-5 startup, 2-3 active, 8-10 recovery; heavy 10-15 / 3-4 / 18-25; throws 5-7 startup; hit-stop 8-12 frames on heavy hits; block stun shorter than hit stun; round 60-99 s; 2-4 frame input buffer.
+- **Numbers (frames at 60 fps):** light 4-5 startup, 2-3 active, 8-10 recovery; heavy 10-15 / 3-4 / 18-25; throws 5-7 startup; hit-stop 8-16 frames by weight (the duel row in 36 §3); block stun shorter than hit stun; round 60-99 s; 2-4 frame input buffer.
 - **Mistakes:** inputs that depend on frame rate, unclear hitboxes, an infinite combo, too many fighters before one feels right.
 - **Scope tip:** small = 4 fighters, 4 stages, arcade + versus + training. Online later.
 - **Godot:** fixed 60 Hz logic, integer frame counters (never float timers) so the game is deterministic; moves as Resources with frame data and hitbox rectangles per frame; draw hitboxes in a debug mode; input history buffer per player (last 30 frames) for special-move motions.
 - **Mobile controls:** make touch buttons at least 10 mm wide (about 150 px on a 1080p phone) with a few millimetres of gap, and put them where thumbs rest: the d-pad or stick bottom-left, 3-4 round action buttons in an arc bottom-right; let players move and resize them. Replace motion inputs (a quarter circle plus punch) with a special button, or direction + special (forward + SP). Offer an auto-combo setting (tap punch for a 3-hit combo) next to a full "technical" mode. Keep health bars and the timer at the top, away from the thumbs, and make every button flash when pressed. In Godot, use TouchScreenButton nodes with `action` set to the same input actions as the keyboard and `visibility_mode` set to touchscreen only; read several fingers by the `index` of InputEventScreenTouch.
 - **Vibe only:** Street Fighter II, Skullgirls, Them's Fightin' Herds.
+- **Tested code:** 32-FIGHTING-GAME-RULES.md, 34-COMPUTER-OPPONENTS.md, 35-ONLINE-PLAY.md, 40-BAKED-SPRITES-AND-RETRO-SOUND.md; in 3D also 33-3D-FIGHTING-GAMES.md. Plans A1 and A2 in 42-ARCADE-RECIPES.md.
 
 ## 16. Physics puzzle
 ![Physics puzzle](design/genres/16-physics-puzzle.png)
@@ -346,6 +352,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Scope tip:** small = 1 co-op mode with 10-15 levels, or 10 party mini-games of about 1 minute each; local only. Online play is a separate, much bigger project.
 - **Godot:** every input event has a `device` number: keep a Dictionary `device -> player` and only let each player read its own device (check `event.device` in `_input`, or read `Input.get_joy_axis(device, ...)` directly); the keyboard is also device 0, so tell it apart from pad 0 by the event type (`InputEventKey` vs `InputEventJoypadButton`); the `Input.joy_connection_changed` signal for plug and unplug (pause and show "Player 2: press any button"); `Input.get_connected_joypads()` on the join screen; one Camera2D at the middle of all players, zoom from the box around them (`Rect2.expand()`); a `SubViewport` per player only if you really need split-screen (each one draws the whole world again).
 - **Vibe only:** Overcooked, TowerFall, Moving Out, Ultimate Chicken Horse.
+- **Tested code:** 35-ONLINE-PLAY.md: two to four people carry one thing, tested with several programs on one machine, not over the internet. Plan A8 in 42-ARCADE-RECIPES.md.
 
 ## 28. Side-view tactics shooter
 ![Side-view tactics shooter](design/recipes/04-side-view-tactics-shooter.png)
@@ -371,6 +378,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Scope tip:** small = 40 creatures (12 families of 3 stages + 4 rare), 8 types, 60 moves, 1 region with 5 towns and 4 bosses. Each creature needs a battle front, a battle back and a small map sprite: design the families first, on paper.
 - **Godot:** species as Resources (`Species.tres`: name, types, base stats, moves by level, evolves_to, sprites) and each caught creature as a small `Creature` Resource (species, level, xp, hp, moves, nickname); a `Party` autoload with an Array (max 6) and a box, saved with `ResourceSaver.save()` or JSON; grass zones as Area2D (`body_entered`) that roll `RandomNumberGenerator.randf()` per step; the battle is its own scene that gets an encounter and returns a result; the type chart as a Dictionary (`chart[attack][defend] -> 2.0`) kept out of the visuals so a headless test can check "water on fire does 2x"; HP bars as TextureProgressBar moved with a Tween.
 - **Vibe only:** Pokémon Gold and Silver, Cassette Beasts, Monster Sanctuary, Dragon Quest Monsters.
+- **Tested code:** 39-MONSTER-RPG.md (rules, balance, story scripts and the legal part: read it first). Plan A6 in 42-ARCADE-RECIPES.md.
 
 ## 30. Studio / business management sim
 ![Studio / business management sim](design/genres/30-studio-management-sim.png)
@@ -395,6 +403,7 @@ How to pick: choose ONE main genre. You may add one flavor from a second genre (
 - **Scope tip:** small = 3 areas around 1 hub, 12 enemy types, 4 bosses, 6 weapons, 4 hours. Make one area and its boss feel great before you build the rest.
 - **Godot:** CharacterBody2D with a state machine where an attack state can't be left until its recovery ends (only a roll may cancel it, after the active frames); AnimationPlayer method tracks turn the hitbox Area2D `monitoring` on and off on exact frames; a hurtbox Area2D on every fighter, hits read from `area_entered`; stamina and health in a small `Stats` node, shown with two TextureProgressBar nodes (the second follows late with a Tween to show damage taken); a `Checkpoint` Area2D that saves with ConfigFile and resets enemies with `get_tree().call_group("enemies", "reset")`; the dropped currency is a scene placed at the death position, stored in the save file; hit-stop by pausing the AnimationPlayer for 0.05-0.1 s.
 - **Vibe only:** Salt and Sanctuary, Blasphemous, Ender Lilies, Dark Souls (for the loop; it is 3D).
+- **Tested code:** 36-2D-ACTION-KIT.md for the hero and the bosses; for 3D plan A7 in 42-ARCADE-RECIPES.md.
 
 ## 32. Survival scavenger
 ![Survival scavenger](design/genres/32-survival-scavenger.png)

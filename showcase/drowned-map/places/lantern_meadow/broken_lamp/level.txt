@@ -1,0 +1,50 @@
+# Room 1.3, the broken lamp in the reeds. Something shivers in it. The floor in front of it, 2100 to 3200, is clear.
+wide: 4800
+start: 260
+hour: 19.5
+along: 10700
+weather: fireflies
+layers: hills shore isles reeds grove near
+
+ground: 0 110 grass, 460 110, 760 40, 1240 20, 1420 -30, 1680 -30, 1880 30, 2560 30, 2760 92, 3020 92, 3180 34, 3260 30, 3560 130, 3940 140 dry, 4300 60, 4800 60
+water: 1240 1860 10
+# half a bridge over the pond, and the roof of a hut
+ledge: 1130 0 1567 unseen to=230
+ledge: 3606 388 3682 unseen
+shade: 2880 760 0.30
+# nobody is at home there: the little light in the lamp is the only one near it
+dark: 3640 200
+
+thing: pollard 330 back
+thing: plumes 640 back
+thing: reeds 1080 back
+thing: lily 1560 front up=8
+thing: reeds 1000 back flip size=0.9
+thing: hut 1760 back
+thing: plumes 1960 back flip
+thing: mushrooms 2160 back
+thing: bridge 1130 back
+thing: broken 2790 back size=1.25
+thing: reeds 3290 back flip
+thing: tall_hut 3640 back flip
+thing: rock 3460 back
+thing: mushrooms 3480 back flip
+thing: willow 3900 back
+thing: hut 4320 back size=0.9
+thing: fence 4600 back
+thing: reeds 2030 front size=0.6
+thing: plumes 60 front flip
+thing: irises 4460 back
+
+life: frog 1200
+life: frog 1900
+life: frog 2240
+life: dragonfly 1500 150 2
+life: moth 3080 400 4
+life: duck 1560
+life: mouse 3700
+life: snail 2200
+birds: 4200 4
+at: mote 3090 330
+at: foe 2150
+at: foe 3150

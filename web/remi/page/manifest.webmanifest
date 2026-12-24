@@ -1,0 +1,18 @@
+{
+  "name": "Remi Studio",
+  "short_name": "Remi Studio",
+  "description": "Make a small game of your own with Remi the frog. Also without the internet.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff6e4",
+  "theme_color": "#fff6e4",
+  "lang": "en",
+  "categories": ["games", "education", "graphics"],
+  "icons": [
+    { "src": "icon_192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon_512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon_mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dttwogfxbsjo3"
+path="res://.godot/imported/roofs_light.webp-0c3d5b7e747c7154a497e470af2c1215.image"
+
+[deps]
+
+source_file="res://game/places/landing/roofs_light.webp"
+dest_files=["res://.godot/imported/roofs_light.webp-0c3d5b7e747c7154a497e470af2c1215.image"]
+
+[params]
+

@@ -288,17 +288,22 @@ func _upgrade(data: Dictionary) -> Dictionary:
 
 ## 10. Export presets
 
-| Platform | Needs | Notes |
-|---|---|---|
-| **Web** | Compatibility renderer, export templates | Thread support off = works on any host (no special server headers). Sound starts after the first click. Keep the download small (under about 30-50 MB). |
-| **Windows** | export templates | `.exe` + embedded `.pck`. An icon change needs the rcedit tool (optional). Code signing is optional but avoids some warnings. |
-| **macOS** | export templates; a Mac and an Apple Developer account to sign and notarize | Unsigned apps trigger Gatekeeper warnings. Universal build (Intel + Apple Silicon). |
-| **Linux** | export templates | x86_64. The Steam Deck runs Linux builds or Windows builds through Proton; a native Linux build is best. |
-| **Android** | Android SDK, Java JDK 17, a keystore | Gradle build for `.aab` (Google Play needs `.aab`). arm64-v8a (plus armeabi-v7a if you want old phones). Target SDK must meet Google Play's current rule. The release keystore stays with the owner, never in the repo. |
-| **iOS** | a Mac with Xcode, an Apple Developer account | Godot exports an Xcode project; the owner signs and uploads from Xcode. Bundle id like `com.yourstudio.gamename`. |
+**One command per kind of app**, in a game made by `studio.gd new` (its `tools/apps/`), on Linux, Mac or Windows: `node tools/apps/games.mjs android`, or `mac`, `windows`, `linux`, `web`, `ios`, or `all`. Needs only node, curl and Godot. It fetches the one template it needs (checked by its sum), takes name, version and icon from the game, works on a copy, and lays the result into `build/apps`.
 
+| Platform | What comes out | Notes |
+|---|---|---|
+| **Android** | an `.apk` for ARM phones (64 and 32 bits), Android 7 and newer, signed | No Android Studio, no SDK. It can be put on a phone at once. Google Play wants another file (`.aab`) and that needs Godot's Gradle build with the Android SDK: 09 section 7. |
+| **macOS** | a zip with an app for Intel and Apple chips | Signed only as "from nobody": a Mac asks before the first start (System Settings, Privacy & Security, Open Anyway). Without that question it needs an Apple Developer account, a Mac to sign and Apple's notary check. |
+| **Windows** | a zip with one `.exe` | Unsigned: Windows may say "protected your PC"; More info, Run anyway. |
+| **Linux** | a zip with one program, x86_64 | The Steam Deck runs it, and Windows builds through Proton. |
+| **Web** | a zip with `index.html` on top | Thread support off = works on any host and on itch.io. Sound starts after the first tap. Keep it under about 30-50 MB. |
+| **iOS** | a folder for Xcode | The owner opens it on a Mac, chooses a team and presses Run. A free Apple account is enough for one's own device, for 7 days at a time. |
+
+- **Signing on Android.** Without a key of your own the test key signs, and everybody knows that one: fine for your own phone, never for a store or for strangers. `node tools/apps/games.mjs key my-key.pem` makes an own key, then add `--key my-key.pem`. Keep it and its password outside the repo, twice. A phone takes an update only with the same key; with another one the old app has to go first, and its saves go with it.
+- **Own name:** `application/config/name`, `config/version` in `project.godot`; the id (`com.yourstudio.gamename`) in the Android, macOS and iOS presets. `com.example...` is for trying. After the first release the id never changes.
+- **Played by thumbs:** the kit `touch` lays the buttons over the game on every touch screen, and `tests/test_thumbs.gd` plays with them. The starters turn sideways, pause on Back and when the app goes away.
 - **Export templates must match the Godot version exactly** (4.x.y templates for 4.x.y editor).
-- The godot-smoke kit gives Web and Linux presets and the headless export commands. Add the others in step 1 or 15; the sandbox may not be able to build Android/iOS (no SDK, no Mac): then say "not built".
+- Made is not played. Say which devices nobody has tried.
 - Exclude `tests/*`, `tools/*`, `build/*` from exports (the kit's presets already do).
 - Version: `application/config/version` in project.godot, shown in the main menu, and set in each preset.
 

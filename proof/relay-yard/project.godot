@@ -1,16 +1,18 @@
-; Relay Yard: the 3D proof game of the handbook (step B: the test room).
+; Relay Yard: the 3D proof game of the handbook. title.tscn starts it, main.tscn is the yard itself (tests use that).
 config_version=5
 
 [application]
 
 config/name="Relay Yard"
-run/main_scene="res://main.tscn"
+run/main_scene="res://title.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [physics]
 

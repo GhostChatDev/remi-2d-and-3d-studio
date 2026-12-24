@@ -1,0 +1,15 @@
+# Title and places to rest: D minor, a music box in a big empty hall.
+title A Hundred Windows
+bpm 80
+echo 0.75 0.42
+voice box harpsi duty=0.25 decay=4 sustain=0.08
+
+A p1 @flute v13 o5 l8 | a2 f4 e4 | d2. r4 | g2 e4 d4 | c+2. r4 | f2 g4 a4 | b-4. a8 g4 e4 | f4 e4 d4 c+4 | d2. r4 |
+A p2 @box v13 o4 l8 | d a >d f d <a f a | <b-> f b- >d< b- f d f | <g> d g b- >d< b- g d | <a> e a >c+ e c+< a e | <f> c f a >c< a f c | <g> d g b- >e< b- g d | <a> f a >d< <a> e a >c+< | d a >d f a2< |
+A w @organ v11 o3 l1 | d | <b-> | <g> | <a> | <f> | <g> | <a> | <d> |
+
+B p1 @flute v13 o5 l8 | >d2< a4 f4 | b-2. a4 | g4. a8 b-4 >d4< | a2. r4 | f4. g8 a4 >c4< | b-4 a4 g4 f4 | e4 f4 g4 e4 | d2. r4 |
+B p2 @box v13 o4 l8 | <b-> f b- >d f d< b- f | <e-> b- >e- g b- g e- <b- | <g> d g b- >d< b- g d | <a> e a >c+ e c+< a e | <f> c f a >c< a f c | <g> d g b- >d< b- g d | <a> e a >c+< <a> g a >c+< | d a >d f a2< |
+B w @organ v11 o3 l1 | <b-> | <e-> | <g> | <a> | <f> | <g> | <a> | <d> |
+
+play A B

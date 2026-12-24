@@ -21,6 +21,7 @@ const ACTIONS: Dictionary = {
 ## Button actions: action -> [keys, joypad button]
 const BUTTONS: Dictionary = {
 	"jump": [[KEY_SPACE], JOY_BUTTON_A],
+	"interact": [[KEY_E], JOY_BUTTON_X],
 	"pause": [[KEY_P], JOY_BUTTON_START],
 	"retry": [[KEY_R], JOY_BUTTON_Y],
 }

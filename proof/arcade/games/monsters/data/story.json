@@ -1,0 +1,125 @@
+{
+"rival": {"fernip": "kindlam", "kindlam": "dribblet", "dribblet": "fernip"},
+"trainers": {
+	"wren_1": {"look": "wren", "ai": 0, "money": 0, "team": [["@1", 5]]},
+	"wren_2": {"look": "wren", "ai": 2, "money": 400, "team": [["galeron", 14], ["@2", 15]]},
+	"wren_3": {"look": "wren", "ai": 2, "money": 800, "team": [["hoarlynx", 17], ["lampyrant", 17], ["@3", 19]]},
+	"nell": {"look": "cutter", "ai": 0, "money": 120, "team": [["pebbin", 4]]},
+	"bram": {"look": "kid", "ai": 1, "money": 120, "team": [["whifflet", 5], ["zittle", 6]]},
+	"isla": {"look": "girl", "ai": 1, "money": 160, "team": [["pebbin", 6], ["rimekit", 7]]},
+	"pell": {"look": "miner", "ai": 1, "money": 200, "team": [["pebbin", 9], ["pebbin", 9]]},
+	"jory": {"look": "miner", "ai": 1, "money": 220, "team": [["zittle", 9], ["pebbin", 10]]},
+	"dorrit": {"look": "girl", "ai": 1, "money": 200, "team": [["rimekit", 9], ["whifflet", 10]]},
+	"orrin": {"look": "miner", "ai": 1, "money": 260, "team": [["pebbin", 10], ["pebbin", 11]]},
+	"vela": {"look": "girl", "ai": 1, "money": 260, "team": [["zittle", 11], ["zittle", 11]]},
+	"cass": {"look": "cass", "ai": 2, "money": 1000, "team": [["pebbin", 12], ["lampyrant", 13], ["cairnox", 14]]},
+	"sefa": {"look": "girl", "ai": 1, "money": 300, "team": [["whifflet", 12], ["galeron", 13]]},
+	"hollis": {"look": "cutter", "ai": 2, "money": 320, "team": [["brackhart", 13], ["dribblet", 13]]},
+	"brother_ash": {"look": "monk", "ai": 2, "money": 340, "team": [["rimekit", 14], ["scorram", 14]]},
+	"bell": {"look": "", "ai": 1, "money": 0, "team": [["vesperal", 20]]}},
+"scripts": {
+	"intro": [
+		["say", "intro_1"],
+		["say", "intro_2"],
+		["say", "intro_3"]],
+	"gran": [
+		["if", "done", [["say", "gran_4"]], [["if", "starter", [["say", "gran_2"], ["heal"], ["say", "gran_3"]], [["say", "gran_1"]]]]]],
+	"home_shelf": [
+		["say", "home_shelf"]],
+	"sign_home": [
+		["say", "sign_home"]],
+	"sign_study": [
+		["say", "sign_study"]],
+	"tam": [
+		["if", "done", [["say", "tam_2"]], [["say", "tam_1"]]]],
+	"fisher": [
+		["say", "fisher_1"]],
+	"stop_grass": [
+		["say", "stop_grass"],
+		["move", "player", "d"]],
+	"songster": [
+		["say", "songster_1"],
+		["say", "songster_2"]],
+	"oda": [
+		["if", "done", [["say", "oda_8"]], [["if", "starter", [["say", "oda_7"]], [["if", "asked", [["say", "oda_wait"]], [["say", "oda_1"], ["say", "oda_2"], ["say", "oda_3"], ["set", "asked"]]]]]]]],
+	"wren_study": [
+		["say", "wren_study_1"]],
+	"table_moss": [
+		["if", "starter", [["say", "table_empty"]], [["if", "asked", [["picture", "fernip"], ["say", "table_moss"], ["choose", ["yes", "no"], [[["picture", ""], ["set", "starter"], ["set", "took_moss"], ["sound", "catch"], ["say", "took"], ["beast", "fernip", 6], ["show", "wren_study"], ["face", "wren_study", "down"], ["say", "oda_wren"], ["call", "wren_first"]], [["picture", ""]]]]], [["say", "table_far"]]]]]],
+	"table_flame": [
+		["if", "starter", [["say", "table_empty"]], [["if", "asked", [["picture", "kindlam"], ["say", "table_flame"], ["choose", ["yes", "no"], [[["picture", ""], ["set", "starter"], ["set", "took_flame"], ["sound", "catch"], ["say", "took"], ["beast", "kindlam", 6], ["show", "wren_study"], ["face", "wren_study", "down"], ["say", "oda_wren"], ["call", "wren_first"]], [["picture", ""]]]]], [["say", "table_far"]]]]]],
+	"table_rain": [
+		["if", "starter", [["say", "table_empty"]], [["if", "asked", [["picture", "dribblet"], ["say", "table_rain"], ["choose", ["yes", "no"], [[["picture", ""], ["set", "starter"], ["set", "took_rain"], ["sound", "catch"], ["say", "took"], ["beast", "dribblet", 6], ["show", "wren_study"], ["face", "wren_study", "down"], ["say", "oda_wren"], ["call", "wren_first"]], [["picture", ""]]]]], [["say", "table_far"]]]]]],
+	"wren_first": [
+		["say", "wren_fight_1"],
+		["battle", "wren_1", [], []],
+		["heal"],
+		["say", "wren_after_1"],
+		["move", "wren_study", "ldd"],
+		["hide", "wren_study"],
+		["set", "wren_left"],
+		["sound", "door"],
+		["say", "oda_4"],
+		["give", "reed", 6],
+		["give", "tea", 3],
+		["say", "oda_5"],
+		["say", "oda_6"]],
+	"study_shelf": [
+		["say", "study_shelf"]],
+	"sign_fennel": [
+		["say", "sign_fennel"]],
+	"sign_ledge": [
+		["say", "sign_ledge"]],
+	"walker": [
+		["say", "walker_1"]],
+	"sign_lantern": [
+		["say", "sign_lantern"]],
+	"sign_hall": [
+		["say", "sign_hall"]],
+	"gate": [
+		["say", "gate_1"],
+		["move", "player", "d"]],
+	"gatekeeper": [
+		["if", "warden_note", [["say", "gatekeeper_2"]], [["say", "gatekeeper_1"]]]],
+	"tin_kid": [
+		["say", "tin_kid_1"]],
+	"tin_old": [
+		["say", "tin_old_1"]],
+	"keeper": [
+		["say", "keeper_1"],
+		["choose", ["yes", "no"], [[["heal"], ["say", "keeper_2"]], [["say", "keeper_3"]]]]],
+	"seller": [
+		["say", "seller_1"],
+		["shop", ["reed", "silver_reed", "tea", "loaf", "drop", "wake_bell", "mint", "veil"]]],
+	"guest": [
+		["say", "guest_1"]],
+	"storage": [
+		["say", "storage_1"],
+		["storage"]],
+	"bellmaker": [
+		["if", "done", [["say", "bellmaker_3"]], [["say", "bellmaker_1"], ["say", "bellmaker_2"]]]],
+	"cass": [
+		["if", "done", [["say", "cass_6"]], [["if", "warden_note", [["say", "cass_5"]], [["say", "cass_1"], ["say", "cass_2"], ["battle", "cass", [["set", "warden_note"], ["say", "cass_3"], ["sound", "level_up"], ["say", "cass_4"], ["give", "silver_reed", 3], ["give", "loaf", 2]], [["say", "cass_lost"]]]]]]]],
+	"sign_stair": [
+		["say", "sign_stair"]],
+	"wren_stair": [
+		["face", "wren_stair", "down"],
+		["say", "wren_stair_1"],
+		["say", "wren_stair_2"],
+		["say", "wren_stair_3"],
+		["battle", "wren_2", [["say", "wren_stair_4"], ["move", "wren_stair", "uuuu"], ["hide", "wren_stair"], ["set", "wren_stair_done"]], [["say", "wren_stair_lost"]]]],
+	"moll": [
+		["if", "done", [["say", "moll_3"]], [["say", "moll_1"], ["heal"], ["say", "moll_2"]]]],
+	"wren_top": [
+		["if", "wren_top_done", [["if", "done", [["say", "wren_end"]], [["call", "bell_wakes"]]]], [["face", "wren_top", "down"], ["say", "wren_top_1"], ["say", "wren_top_2"], ["battle", "wren_3", [["say", "wren_top_3"], ["say", "wren_top_4"], ["set", "wren_top_done"], ["heal"], ["call", "bell_wakes"]], [["say", "wren_top_lost"]]]]]],
+	"bell_wakes": [
+		["move", "wren_top", "r"],
+		["face", "wren_top", "up"],
+		["sound", "door"],
+		["say", "bell_1"],
+		["say", "bell_2"],
+		["say", "bell_3"],
+		["soothe", "bell", [["say", "bell_4"], ["beast", "vesperal", 20], ["face", "wren_top", "down"], ["say", "bell_5"], ["say", "bell_6"], ["sound", "level_up"], ["wait", 40], ["say", "bell_7"], ["set", "done"], ["credits"]], [["face", "wren_top", "down"], ["say", "bell_lost"], ["move", "wren_top", "l"]]]],
+	"old_bell": [
+		["if", "done", [["say", "old_bell_2"]], [["say", "old_bell_1"]]]]
+}}

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://3d8mfr2ph3u6"
+path="res://.godot/imported/sky.webp-e467df69c40fd9c3e8350751884a3335.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/sky.webp"
+dest_files=["res://.godot/imported/sky.webp-e467df69c40fd9c3e8350751884a3335.image"]
+
+[params]
+

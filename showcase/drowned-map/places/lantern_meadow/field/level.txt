@@ -1,0 +1,45 @@
+# Room 1.1, the mown field. First nibblers, three, then five: the floor from 1900 to 3500 is clear for them.
+wide: 5000
+start: 260
+hour: 18.0
+layers: hills shore fields near
+
+ground: 0 60 dry, 520 60, 900 0, 1360 10, 1700 90, 1980 96, 2300 40, 3560 40, 3900 130, 4380 150 grass, 4700 90, 5000 90
+# the load of the hay cart carries him
+ledge: 4030 376 4240 unseen
+
+thing: sign 210 back
+thing: fence 640 back
+thing: marigolds 430 back
+thing: sheaf 1010 back
+thing: sheaf 1190 back size=0.9 flip
+thing: scythe 1400 back
+thing: appletree 1790 back
+thing: sheaf 2360 back
+thing: sheaf 2520 back size=0.85 flip
+thing: cart 2960 back
+thing: sheaf 3420 back size=1.05
+thing: birdbox 3620 back
+thing: cart 4130 back size=1.32 flip
+thing: thorn 4560 back
+thing: bush 4890 back
+thing: marigolds 3850 back
+thing: rock 840 back
+thing: marigolds 2700 front size=0.7
+thing: reeds 30 front size=0.9
+
+life: kite 2700 760
+life: butterfly 520 230 2
+life: butterfly 1900 260 2
+life: mouse 1110
+life: mouse 3340
+life: hen 3060 40 2
+life: snail 870
+
+birds: 2200 6
+birds: 4640 4
+at: foe 2300
+at: foe 2500
+at: foe 2700
+at: foe 3300
+at: foe 3450

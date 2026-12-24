@@ -1,0 +1,25 @@
+# The shore: D dorian, a slow air for a flute over plucked strings, much room between the lines.
+title Nineteen Nights
+bpm 84
+echo 0.75 0.34
+voice harp pulse duty=0.25 duty1=0.5 decay=5 sustain=0.04 release=0.08 lp=2400
+voice air flute vol=1.0
+voice deep tri decay=2 sustain=0.5 release=0.12 vol=0.9
+
+A p1 @harp v11 o4 l8 | d a >d f e d< a f | c g >c e d c< g e | <b-> f b- >d c< b- f d | <a> e a >c+ d c+< a e |
+A p2 @air v0 o5 l1 | r | r | r | r |
+A w @deep o2 l1 | d | c | <b-> | <a> |
+
+B p1 @harp v10 o4 l8 | d a >d f e d< a f | c g >c e d c< g e | <b-> f b- >d c< b- f d | <a> e a >c+ d c+< a e |
+B p2 @air v12 o5 l4 | a2. g8 f8 | e2 g4. e8 | f4. e8 d4 <b-4> | <a2.> r4 |
+B w @deep o2 l2 | d a | c g | <b-> f | <a> e |
+
+C p1 @harp v10 o4 l8 | <b-> f b- >d f d< b- f | c g >c e g e c< g | d a >d f a f d< a | <a> e a >c+ e c+< a e |
+C p2 @air v13 o5 l4 | >d2 c8 <b-8 a4 | g2 a8 b-8 >c4< | a2. f8 g8 | a2 e2 |
+C w @deep o2 l2 | <b-> f | c g | d a | <a> e |
+
+D p1 @harp v10 o4 l8 | <g> d g b- >d< b- g d | c g >c e g e c< g | <f> c f a >c< a f c | <a> e a >c+ e4 r4< |
+D p2 @air v11 o5 l4 | b-4. a8 g4 d | e4. f8 g4 >c4< | a4. g8 f4 c | e2. r4 |
+D w @deep o2 l2 | <g> d | c g | <f> c | <a> e4 r4 |
+
+play A B C A B D

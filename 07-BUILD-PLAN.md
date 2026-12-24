@@ -41,6 +41,7 @@ No code in this step.
 
 ## Step 1. Project skeleton, input map, smoke test, export presets
 **Goal:** an empty game that starts on every platform and is checked on every push.
+**2D from the side with a blade?** Skip the prompt below. In the studio repo `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"` makes this step and a gray version of steps 2 to 4 in about 15 seconds, tested. Then change it to fit the brief. It has no touch buttons yet (the kit for them: `proof/arcade/kit/touch`).
 **Version: shared** for the project, export, smoke test, autoloads, pause and the input test. Only the base and the placeholder differ:
 - **2D tiles:** base resolution and stretch from 03; the placeholder is a box that moves left and right; actions as in the prompt.
 - **Grid board:** base resolution from 03; the placeholder is a gray board of cells and a marker that moves one cell per press; actions `move_left/right/up/down`, the verbs and `pause`. No jump action, no gravity.
@@ -170,6 +171,8 @@ List the notes you did NOT fix and why.
 ---
 
 ## Step 7. Art style lock and first real art
+
+**Any game:** start with 24 (art direction). **3D models:** styles in 25, models in 26, light in 27.
 **Goal:** the look of the game, decided once, used everywhere.
 
 ```
@@ -186,6 +189,8 @@ Keep the gray-box collision shapes exactly as they are: art never changes the fe
 ---
 
 ## Step 8. Animation pass
+
+**3D characters:** use 28.
 **Goal:** the hero and the enemy move like living things.
 
 ```
@@ -202,6 +207,8 @@ If the art is more than this session can make, split it: 8a hero, 8b enemy.
 ---
 
 ## Step 9. Sound pass
+
+**3D:** sounds with a place are in 30.
 **Goal:** every action, hit and place sounds right.
 
 ```
@@ -285,6 +292,8 @@ Polish {AREA: combat / movement / pickups / UI / transitions}:
 ---
 
 ## Step 14. Performance and phone pass
+
+**3D:** quality settings and the order to look in are in 30.
 **Goal:** 60 fps on a mid-range phone, and the game fits phones well.
 
 ```

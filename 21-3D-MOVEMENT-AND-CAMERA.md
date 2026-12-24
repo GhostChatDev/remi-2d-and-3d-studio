@@ -40,7 +40,7 @@ const JUMP_SPEED: float = 2.0 * JUMP_HEIGHT / JUMP_RISE_TIME                   #
 - Gravity is **15 m/s²**, not 9.8. Real gravity with a 1.2 m jump would take 0.49 s to the top. The shorter rise feels snappier.
 - **Measured:** the top was reached in 24 frames = **0.400 s**. The height was **1.251 m**, 4.3% over 1.2 m. The step is 1/60 s, so each frame adds a little; the test allows 5%. If you need exactly 1.200 m, lower `JUMP_SPEED` slightly (we did not).
 - The player lands back on the floor (feet 0.001 m from the start height).
-- Not built and not tested: coyote time, jump buffer, a shorter jump when you let go, a stronger gravity on the way down (04 has the 2D numbers; a 3D version is not measured).
+- Not in this yard: coyote time, jump buffer, a shorter jump when you let go, a stronger gravity on the way down. *Hollow Tor* (`proof/arcade/games/warden/scripts/war_mover.gd`) has all four: 7 steps after the edge, 10 steps kept, 45 % of the rise left when you let go, gravity 21.5 up and 29 down (m/s²). It also climbs edges up to 2.2 m and glides.
 - **Why 1.2 m:** it clears a 0.6 m box (the game's hazard) with room to spare and not a 2.5 m wall. Change it only with the level (11).
 
 ## 4. Slopes
@@ -76,4 +76,4 @@ The ramp is 15 degrees, 2 m wide and 4 m long.
 
 `test_movement.gd` (25 PASS lines, counted with `grep -c "^PASS"`): jump height and time, landing, no air jump, no jump with controls off, the 90 degree turn, right after the turn, ramp climb, no slide, both pitch limits, yaw wrap, sensitivity (x2, both clamps), reduced motion. We also took the jump out of `player.gd`: the two jump checks failed (0.000 m), then passed again with it back.
 
-**Not proven here:** how it feels with a real controller or phone, a real phone press on the touch buttons, coyote time and a jump buffer, steep slopes, moving platforms.
+**Not proven here:** how it feels with a real controller or phone, a real phone press on the touch buttons, steep slopes, moving platforms. Coyote time and a jump buffer run in *Hollow Tor* (section 3), but no person has felt them yet.

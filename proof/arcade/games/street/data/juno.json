@@ -1,0 +1,40 @@
+{
+"id": "juno", "name": "Juno Pike", "style": "Courier's rush", "kind": "classic_2d",
+"line": "A bicycle courier who is already behind you and has the next parcel to bring.",
+"hp": 890, "walk_f": 32, "walk_b": 25, "dash": 112, "backdash": 96, "jump_f": 54, "jump_b": 46,
+"moves": {
+"light_punch": {"name": "Doorbell", "cmd": "LP", "clip": "jab_l", "frames": [4, 2, 8], "level": "high", "damage": 24, "adv": [3, 1], "box": [0, 800, 850, 1500], "push": [150, 140], "cancel": ["light_kick", "special", "super"]},
+"light_kick": {"name": "Kerb", "cmd": "LK", "clip": "front_kick", "frames": [5, 2, 11], "level": "mid", "damage": 30, "adv": [2, -1], "box": [0, 860, 200, 1200], "push": [180, 160], "cancel": ["heavy_punch", "special", "super"]},
+"heavy_punch": {"name": "Signature Here", "cmd": "RP", "clip": "backfist", "frames": [8, 3, 18], "level": "mid", "weight": 3, "damage": 72, "adv": [2, -4], "box": [0, 880, 700, 1650], "push": [300, 290], "cancel": ["special", "super"]},
+"heavy_kick": {"name": "Side Street", "cmd": "RK", "clip": "high_kick", "frames": [10, 3, 19], "level": "mid", "weight": 3, "damage": 80, "adv": [2, -4], "box": [0, 1060, 800, 1750], "push": [400, 360]},
+"wheelie": {"name": "Wheelie", "cmd": "6+RP", "kind": "command", "clip": "overhead", "frames": [19, 3, 18], "level": "overhead", "weight": 2, "damage": 62, "adv": [3, -4], "box": [0, 820], "go": [[4, 18, 22]]},
+"kerb_hop": {"name": "Kerb Hop", "cmd": "6+LK", "kind": "command", "clip": "knee", "frames": [15, 4, 13], "level": "mid", "weight": 2, "damage": 58, "adv": [5, 1], "box": [0, 760], "go": [[3, 17, 46]], "rise": [3, 20, 260], "hop": [5, 18]},
+"tailwind": {"name": "Tailwind Kick", "cmd": "66+RK", "kind": "command", "clip": "flying_kick", "frames": [12, 5, 19], "level": "mid", "weight": 3, "damage": 82, "adv": [2, -6], "box": [0, 900], "go": [[1, 15, 78]], "hop": [4, 16], "push": [420, 380]},
+"crouch_light_punch": {"name": "Letterbox", "cmd": "2+LP", "clip": "crouch_punch", "frames": [4, 2, 8], "level": "mid", "damage": 22, "adv": [3, 1], "box": [0, 780, 300, 1050], "low": true, "push": [150, 140], "cancel": ["crouch_heavy_punch", "special", "super"]},
+"crouch_light_kick": {"name": "Spoke", "cmd": "2+LK", "clip": "crouch_kick", "frames": [4, 2, 10], "level": "low", "damage": 22, "adv": [2, -1], "box": [0, 830], "low": true, "push": [160, 150], "cancel": ["crouch_light_punch", "special", "super"]},
+"crouch_heavy_punch": {"name": "Top Floor", "cmd": "2+RP", "clip": "crouch_upper", "frames": [7, 4, 21], "level": "mid", "weight": 3, "damage": 70, "adv": [1, -8], "box": [0, 640, 500, 1950], "go": [[3, 6, 24]], "low": true, "push": [260, 250], "cancel": ["special", "super"]},
+"crouch_heavy_kick": {"name": "Skid Mark", "cmd": "2+RK", "clip": "slide", "frames": [10, 6, 22], "level": "low", "weight": 2, "damage": 72, "adv": [0, -13], "effect": "knockdown", "box": [0, 760], "go": [[3, 15, 62]], "low": true},
+"jump_light_punch": {"name": "Air Mail", "cmd": "LP", "from": "air", "clip": "air_punch", "frames": [4, 10, 6], "level": "overhead", "damage": 34, "adv": [4, 2], "box": [-100, 660]},
+"jump_light_kick": {"name": "Roof Tile", "cmd": "LK", "from": "air", "clip": "air_kick", "frames": [5, 12, 6], "level": "overhead", "damage": 38, "adv": [4, 2], "box": [-300, 700]},
+"jump_heavy_punch": {"name": "Parcel Drop", "cmd": "RP", "from": "air", "clip": "air_punch", "frames": [6, 7, 8], "level": "overhead", "weight": 3, "damage": 70, "adv": [8, 4], "box": [-50, 760]},
+"jump_heavy_kick": {"name": "Skylight", "cmd": "RK", "from": "air", "clip": "air_kick", "frames": [7, 7, 8], "level": "overhead", "weight": 3, "damage": 76, "adv": [8, 4], "box": [0, 960]},
+"express_light": {"name": "Express", "cmd": "236+LP", "kind": "special", "clip": "shoulder", "frames": [11, 5, 18], "level": "mid", "weight": 2, "damage": 72, "adv": [2, -4], "box": [0, 700], "go": [[3, 14, 84]], "push": [360, 330]},
+"express_heavy": {"name": "Overnight Express", "cmd": "236+RP", "kind": "special", "clip": "shoulder", "frames": [15, 7, 21], "level": "mid", "weight": 3, "damage": 98, "adv": [0, -8], "effect": "knockdown", "box": [0, 720], "go": [[3, 21, 104]], "push": [480, 440]},
+"overpass": {"name": "Overpass", "cmd": "236+RK", "kind": "special", "clip": "axe_kick", "frames": [25, 5, 14], "level": "overhead", "weight": 3, "damage": 86, "adv": [2, -6], "box": [0, 780, -100, 1500], "go": [[4, 29, 96]], "rise": [4, 32, 980]},
+"lift_light": {"name": "Stairwell", "cmd": "623+LK", "kind": "special", "clip": "spin_kick", "frames": [5, 7, 27], "level": "mid", "weight": 2, "damage": 84, "adv": [0, -22], "effect": "knockdown", "box": [0, 700, 300, 1900], "rise": [5, 34, 640], "go": [[2, 10, 34]], "safe": [1, 5]},
+"lift_heavy": {"name": "Ten Stairs at Once", "cmd": "623+RK", "kind": "special", "clip": "spin_kick", "frames": [7, 11, 33], "level": "mid", "weight": 3, "damage": 112, "adv": [0, -29], "effect": "launch", "vy": 100, "box": [0, 740, 300, 1900], "rise": [6, 44, 960], "go": [[2, 14, 42]], "safe": [1, 7]},
+"throw": {"name": "Return to Sender", "cmd": "LP+LK", "kind": "throw", "level": "throw", "clip": "throw", "frames": [5, 2, 22], "damage": 112, "box": [0, 530], "break": "LP+LK", "window": 9, "hold": 58, "swap": true},
+"lantern": {"name": "Light the Lantern", "cmd": "RP+RK", "kind": "lantern", "clip": "palm", "frames": [13, 3, 21], "level": "mid", "weight": 2, "damage": 38, "adv": [4, 1], "box": [0, 860]},
+"snuff": {"name": "Snuff Out", "cmd": "RP+RK", "kind": "snuff", "clip": "palm", "frames": [9, 3, 26], "level": "mid", "weight": 3, "damage": 66, "adv": [4, -10], "vy": 118, "box": [0, 900], "go": [[2, 8, 40]]},
+"super": {"name": "Every Address in Town", "cmd": "236236+RP", "kind": "super", "clip": "super_pose", "frames": [7, 10, 44], "level": "mid", "weight": 4, "damage": 280, "adv": [0, -30], "effect": "knockdown", "box": [0, 900, 0, 1900], "go": [[3, 16, 120]], "cost": 1000, "gain": 0, "safe": [1, 8], "points": 0}
+},
+"combos": [
+{"start": ["heavy_punch", "crouch_heavy_punch"], "cost": 1000, "then": ["super"]},
+{"start": ["light_punch"], "then": ["light_kick", "heavy_punch", "lift_heavy"]},
+{"start": ["light_kick"], "then": ["heavy_punch", "express_heavy"]},
+{"start": ["crouch_light_kick"], "then": ["crouch_light_punch", "crouch_heavy_punch", "lift_heavy"]},
+{"start": ["crouch_light_punch"], "then": ["crouch_heavy_punch", "lift_heavy"]},
+{"start": ["heavy_punch", "crouch_heavy_punch"], "then": ["lift_heavy"]},
+{"start": ["kerb_hop"], "then": ["light_punch", "light_kick", "heavy_punch", "express_heavy"]}
+]
+}

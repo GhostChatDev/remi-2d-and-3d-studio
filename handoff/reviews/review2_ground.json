@@ -1,0 +1,62 @@
+{
+ "ready": false,
+ "mark": 7.5,
+ "ran": "I worked in a clone at /tmp/claude-0/s/718680101925/scratchpad/bp/groundreview/clone, at 3f2615f. The worktree is untouched and clean. My maps and scripts are in groundreview/look3, my pictures in groundreview/v and groundreview/f.\n\nTESTS (load 5 to 25): lamps 2 s, ground 19 s, words 11 s, floors 3 s, stand 21 s, act_legs 2 s, act_outline 2 s, act_slopes 37 s, act_world 1 s, act_same_way 7 s. All pass. The bench command of the hand-over gives rooms4.png again, byte for byte.\n\nBROKEN ON PURPOSE, 10 changes: all red.\n- Six farthest lamps shine, actor gets no lamp, far wall gets full light, no soft dots, spikes in wall colours, hero's storey lost, legs off, chandelier light does not swing, dark ignored, broken weak wall stays on the screen.\n- The last one is caught by test_stg_lamps, not by test_stg_ground.\n- So the three tests that were missing last time now exist and work.\n\nAS A NEWCOMER\n- Five maps of my own: a hilly land of 130 x 18 with pits, a cave, a tower of six storeys, a high hall with hanging stairs, and one at 24 px a tile.\n- About 11 sentences painted and 20 more only listened to. Three runs filmed as rows of stills.\n\nOLD FINDINGS\n- Mended: lamp balls, tiles of 24 px, spikes, colours that belong to their thing, dressed storeys, high rooms, stored rooms (31 to 90 ms the second time), boots and treads, the missing tests.\n- Still open: hero contrast, golden edge.\n\nRULES\n- No commit is over 400 lines of own code, leaving out tests and data.\n- The session line of the trailer is in all 25 commits. There are no long dashes, and my search for game and model names found none.\n- Nothing came from outside, so there was no licence to check. git merge-tree with bp/all shows no conflict.\n- kit/stage and kit/action hold none of the words (games/, front/, Launcher) that the kits-alone test looks for.\n\nSPEED: a step of the lamps takes about 0.15 ms, with 23 lamps in the room and six shining. Painting took 0.5 to 5.2 s, the longest at load about 20.\n\nNOT CHECKED: the kits-alone run itself (it waited in the queue the whole time and I stopped it), the web export again, phones, a real graphics card, the whole suite.",
+ "beauty": "I looked large at the builder's rooms4, six, tw, legs, g and run. I also looked at my own v/mine, land, land2, land3, land4, tower0, tower1, hall, hall2, barn24, cells and faults, and f/r_land, r_ok, r_stair and r_stairl.\n\nMARK 7.5. The rooms that fit one picture (the builder's bench, my mine and my barn) are 8.5 and could stand in a very good game. As soon as the map is a real level with pits, long hills or ledges, it falls to about 6.5, because painted things hang in the air or sink.\n\nVERY GOOD\n- Lamps are now a hot spot, soft dotted rings and the wall's own colour. The mine with lanterns (v/mine.png) is beautiful.\n- Running over hills looks right: feet on the grass, no hop, cloak and hood alive (f/r_land.png).\n- Spikes are read at once. The ground near the surface is first class: ice, bones, planks.\n- The barn at 24 px a tile looks finished.\n\nUGLY\n1. Statues, columns, trees and arches over pits and beside ledges end in mid-air (v/faults.png).\n2. The great light lies on calm walls as a big egg in three flat steps with a stair-step rim, right behind the hero. In a crypt without windows its rays come from nothing. After the mended lamps this is the hardest thing in the picture.\n3. Deep ground is a black area with the same few stickers spread evenly over it.\n4. In the tower the big gear covers the banner on most storeys, and the hero is dark on dark there.\n5. On a stair of 45 degrees the toe is sheared into a thin torn spike. It is small and mostly seen standing.\n6. The golden edge is broken enough now on the flat, and still a pipe on long hills in forge and barn.",
+ "findings": [
+  {
+   "severity": "must",
+   "where": "kit/stage/stg_things.gd `_places()` and `_wall()`, with kit/stage/stg_floors.gd `of()`",
+   "problem": "In a level with pits or a free-hanging ledge, painted things stand on nothing. Statues, columns, arches and trees end in mid-air over the pit, and beside a ledge a dark strip of wall base with its moulding and a column foot float free. This is the everyday map of a run-and-gun or a castle, and it looks like a mistake at first sight.",
+   "proof": "v/faults.png, 4x crops from my maps look3/land.txt and look3/hall.txt. Top right: the right leg of an arch and a tree trunk are cut off in the air over a pit. Top left and bottom left: hooded statues and columns stand in or over the pit. Bottom right: a rectangle of wall base and a column foot hang in the air left of the ledge they belong to. StgFloors cuts the land into four storeys at the pits; each gets its own base and things. The base is made 40 px wider on each side, and the wall moves at half the speed of the ground, so nothing covers its end. No test looks at whether there is ground under a thing."
+  },
+  {
+   "severity": "must",
+   "where": "kit/stage/stg_things.gd `_all()` and `_places()`",
+   "problem": "On long hills the background stands on one lowest floor line, so windows, statues, gears and banners are buried in the hill. One sees half a gear, the tip of a spear, a window cut by the grass. A thing named in the sentence is put there even if no free place exists.",
+   "proof": "I counted over 20 seeds on look3/land.txt with \"two statues\": 40 of 140 statues have more than 30 px of their 126 under the ground. Seen in v/land.png (picture 3: only a spear tip and column tops), v/land2.png and v/land3.png (pictures 2 and 3: half gears). The line `things[name].get(\"said\") ... and best < INF` accepts every place, however bad."
+  },
+  {
+   "severity": "must",
+   "where": "kit/stage/stg_things.gd `light()` (\"rings\", \"cell\": [8, 6]) together with stg_light.gdshaderinc",
+   "problem": "The one great light lies on every calm wall as a big egg in flat steps with a rim of 8 x 6 px blocks, right behind the hero. After the lamps were softened it is the ugliest thing in most rooms, and in high rooms it fills half the picture. In a crypt without windows it also has rays that come from nowhere.",
+   "proof": "v/cells.png (top left and below, large), v/hall.png, v/hall2.png, builder's m/six.png (green crypt). The report says the file is not the builder's. But ring sizes and cell are set in stg_things.gd, which is theirs, and StgLamps.lit() already rewrites the shader text at run time, so soft dots could go in there. Only a smaller cell does not help: I tried [2, 2] (v/cells.png, top right), the egg stays. It needs the dots of stg_lamps.gdshaderinc, and no rays where there is no opening."
+  },
+  {
+   "severity": "must",
+   "where": "kit/stage/stg_edges.gd `_inside()`, \"inside\" in kit/stage/grounds/*.json",
+   "problem": "The promise is rooms where nothing repeats, but the deep ground repeats plainly. Each ground has only two to four motifs, always the same size and drawing, at most mirrored, spread evenly over black. Where the ground is deep, five to seven identical cogs, grates, doors or jars are seen at once, like stickers.",
+   "proof": "v/land3.png: six identical cogs in picture 4 and five in picture 2. v/land.png, lower half: identical grates, arches and small safes. v/land4.png: identical jars and roots. Printed from the files: gilded_marble, old_planks and rough_rock have 2 motifs, root_earth 4, the others 3. The repeat test compares blocks of 16 x 16 px in one map and does not notice a motif that is moved by a few px."
+  },
+  {
+   "severity": "should",
+   "where": "kit/action/act_map.gd `problems()`; hand-over text about the landing of a stair",
+   "problem": "If the landing of a hanging stair is one row above the top step instead of beside it, nothing warns. The picture has a gap of a tile, and the hero runs off the edge and falls instead of walking down. It is the natural mistake: the hand-over promises that problems() finds slopes that do not meet, and the builder's own example map has the same fault.",
+   "proof": "ActMap.problems([\"     \",\"P----\",\"    \\\\\",\"#####\"]) gives []. f/r_stair.png: with the landing one row too high he flies off and lands halfway down. f/r_ok.png: with the landing in the right row he walks down cleanly. The builder's scr/sp.txt has \"----\" one line above \"/\" and \"',\", and the gap is visible in all six pictures of m/g.png."
+  },
+  {
+   "severity": "should",
+   "where": "contract test \"hero at least 2 steps lighter or darker than the wall behind him\"; kit/stage/tests/test_stg_stand.gd",
+   "problem": "The contract rule is still far from met. The new test is a softer rule that the rooms already pass, and it measures one map with the starting light only. In high and dark rooms the hero's cloak and boots sink into the wall.",
+   "proof": "My run of the bench gives 27, 21, 32, 58 and 28 % of his edge. Seen in v/tower0.png and v/tower1.png: blue cloak on a dark blue wall and dark gear, only the red hood carries him. The builder says this openly. A calm lighter band behind the walkable zone, or a stronger edge light far from lamps, would mend more than another threshold."
+  },
+  {
+   "severity": "should",
+   "where": "kit/stage/stg_words.gd `listen()`, `_of_all()` and PLACE_WORDS",
+   "problem": "A place it does not know silently becomes a castle hall with columns and banners, and a colour is lost if a mood is said too. The kinds of place that run-and-gun games need (jungle, sewer, base, city, ship, snow, desert) are all missing. room() writes no warning, so only someone who reads place.unheard learns of it.",
+   "proof": "Run with 20 sentences. \"a red castle at night\" gives mood night, unheard [], red is gone. \"a sewer with green water\", \"a military base, crates\", \"a pirate ship at night\", \"a desert with a big sun\" and \"a jungle temple, waterfalls\" all give a stone hall. \"a golden chapel at dawn\" counts as understood and is a grey-violet room without any gold (v/hall.png)."
+  },
+  {
+   "severity": "should",
+   "where": "kit/stage/stg_things.gd `lamps()` and `_hangs()` on maps without a ceiling",
+   "problem": "In the open, lanterns, chains and vines hang on long threads from the top edge of the map, that is from the empty sky.",
+   "proof": "v/land4.png, all four pictures: \"a forest at night, a huge moon, fog, two lanterns\" on a land without a roof. The lanterns hang from nothing between the trees, with vines beside them. They should hang from a branch or an arch, or stand on a pole as the torch does."
+  },
+  {
+   "severity": "should",
+   "where": "kit/stage/stg_things.gd `ROOM` and `_places()`; kit/stage/tests/test_stg_words.gd `_beside()`",
+   "problem": "Things still stand before each other when one is huge or the storey is low. In the tower the gear covers half of the banner on most storeys.",
+   "proof": "v/tower0.png and v/tower1.png: \"a clock tower at night, huge gears, two torches, a bell, chains\" on a tower 34 tiles wide. Gear over banner on four storeys, gear over window on the lowest one. The test uses only things of normal size, on one floor without a map."
+  }
+ ]
+}

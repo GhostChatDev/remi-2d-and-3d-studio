@@ -1,0 +1,21 @@
+{
+	"title": "Brass and Boots",
+	"line": "Run and gun: free the marching band from the army that hates noise. One or two players.",
+	"scene": "res://games/rungun/main.tscn",
+	"order": 3,
+	"kind": "Run and gun",
+	"players": "1-2 players",
+	"keys": [
+		["Run and aim", "Arrows, W A S D", "Stick, cross"],
+		["Jump", "Z, Space", "A"],
+		["Fire (hold)", "X, J", "X"],
+		["Bomb", "C, L", "B"],
+		["Stand still and aim", "Shift, V", "RB"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "One hit and you are out. Down and fire in the air shoots below you.",
+	"touch": {
+		"play": {"move": "cross", "beside": 96, "buttons": [["A", "JUMP"], ["X", "FIRE"], ["B", "BOMB"], ["RB", "AIM"]]},
+		"menu": {"move": "cross", "beside": 96, "buttons": [["A", "YES"], ["B", "BACK"]]}
+	}
+}

@@ -1,0 +1,9 @@
+{
+	"remarks": [
+		{"talk": "mote_begin", "when": "quest nets new", "room": "street"},
+		{"talk": "mote_reeds", "room": "reeds"},
+		{"talk": "mote_door", "when": "not knows reed_step", "room": "reeds"},
+		{"talk": "mote_ferry", "room": "old_ferry"},
+		{"talk": "mote_night", "when": "time night", "again": 12}
+	]
+}

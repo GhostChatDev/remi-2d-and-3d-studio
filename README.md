@@ -1,8 +1,69 @@
-# 2D Game Studio for Godot
+# Remi 2D and 3D Studio 🐸
 
-A handbook that turns Ghost Code into a small 2D game studio: one Ghost Code project, used for every 2D game you make in Godot 4 (Steam, Android, iOS and Web, with controller support). Each game gets its own repo; the studio stays the same.
+**Remi Studio** for short: a game studio for Godot.
 
-**Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 19 as project files.
+A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost Code project, used for every game you make in Godot 4 (Steam, Android, iOS and Web, with controller support). Each game gets its own repo; the studio stays the same.
+
+**You go on with building the studio?** [HANDOFF.md](HANDOFF.md) first.
+
+**The plan and how far we are:** [PLAN.md](PLAN.md). **Remi Studio on the web:** [REMI-STUDIO.md](REMI-STUDIO.md).
+
+**Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 44, AGENTS.md and CONTENTS.md as project files.
+
+**Start a new game with one command.** It needs only Godot 4.7 and is written for Windows, macOS and Linux (tried on Linux only). In this folder, with the way to your Godot program in place of `godot` (on Windows the `_console.exe`):
+
+```
+godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"
+```
+
+About 15 seconds later `../my-game` holds a small whole game: a gray room, a hero who runs, jumps, dashes and cuts, a foe, sound, menus, exports and tests. The folder may also be a repository that GitHub just made: its README, licence and .gitignore stay. Play it with `godot --path ../my-game`, then tell your AI what it shall become.
+
+**How to get it whole.** "Download ZIP" on GitHub, and an AI app that opens this repository that way, get about 23 MB: all chapters, code, kits and starts, without the example pictures of `design/` and the pictures and sounds of the example games. `git clone` gets everything, and only there the example games run.
+
+**In a browser: Remi Studio** ([web/remi](web/remi)). Remi the frog, a game that runs at once, and seven tools that change it while one plays. What was chosen there comes here as one small file: `new side-action ../my-game "My Game" from=remi.json` makes the whole Godot project of it; so does one tap in its "Keep".
+
+**For an AI (Ghost Code, Claude Code, Codex, Cursor and others):** start at [AGENTS.md](AGENTS.md). It names the few sections to read for each kind of game and each job; [CONTENTS.md](CONTENTS.md) gives the lines and size of every section. Never read everything.
+
+## The arcade
+
+[proof/arcade](proof/arcade) shows what this studio can build: the rules, timing, camera and contact of the great fighting and action games. Nine entries, one project, shared kits. Only the mechanics are inspired by games everybody knows; all names, people, pictures and sounds are our own and made by code.
+
+| | | |
+|---|---|---|
+| <img src="design/arcade/arena-tide-temple.png" width="260" alt="Last Lantern"><br><b>Last Lantern</b> (`games/arena`)<br>3D fighter. Four fighters and a last one, three stages, side steps, strings and juggles. Lessons, and online by address.<br>Light your lantern once a round: ten seconds in which your blows get through. | <img src="design/arcade/street-glassworks.png" width="260" alt="Lantern Row"><br><b>Lantern Row</b> (`games/street`)<br>2D fighter in big pixels. Four rivals, three streets, fireballs, cancels and supers. Lessons, combos to try, online by address.<br>Every fighter has more than 400 pictures, baked from a 3D body by code. | <img src="design/arcade/rungun-train.png" width="260" alt="Brass and Boots"><br><b>Brass and Boots</b> (`games/rungun`)<br>Run-and-gun for one or two. A marching band against an army that bans music.<br>Six guns, five parts, machines that lose their pieces, a lot of nonsense. |
+| <img src="design/arcade/blade-foundry.png" width="260" alt="Emberline"><br><b>Emberline</b> (`games/blade`)<br>Fast blade action. Dash, wall kick, air combos, ranks from D to S.<br>Four wardens, each weak to another one's skill, and ten trials. | <img src="design/arcade/castle-doorman.png" width="260" alt="Lowcandle House"><br><b>Lowcandle House</b> (`games/castle`)<br>A castle to explore, 40 rooms, and the Turning House: a new run from every seed.<br>A test proves that 1,000 of 1,000 runs can be finished. | <img src="design/arcade/monsters-battle.png" width="260" alt="Murmur Vale"><br><b>Murmur Vale</b> (`games/monsters`)<br>Monster RPG. 18 creatures that you win with songs, 12 maps, a whole short story.<br>Balanced by 2,156 battles that the computer plays in under a minute. |
+| <img src="design/arcade/warden-sail.png" width="260" alt="Hollow Tor"><br><b>Hollow Tor</b> (`games/warden`)<br>3D sword adventure on a small island. Blade, roll, parry, a sail in the wind.<br>Foes find their way, warn, and only two attack at once. | <img src="design/arcade/net-duel-far-end.png" width="260" alt="Long Line"><br><b>Long Line</b> (`games/net_duel`)<br>A duel on a bad line you can switch, to try rollback. And *Haul*: one to four people carry one heavy coil.<br>Tested with several programs on one machine, not over the internet. | <img src="design/arcade/feel-room.png" width="260" alt="Feel Room"><br><b>Feel Room</b> (`games/feel_room`)<br>The training room of the 2D action kit: four heroes, all numbers on the screen.<br>Not a game. Go there first when you build your own hero. |
+
+**Play:** open the folder `proof/arcade` in Godot 4.7 and press play. The first screen lists all games; the keys are shown before the first time.
+
+- **Learn:** both fighters have lessons, *Lantern Row* also combos to try.
+- **Online:** *Last Lantern*, *Lantern Row* and *Long Line*, two people, by address, in the same house or with an open port ([35](35-ONLINE-PLAY.md)). Not in a browser.
+- **Touch:** on a phone, or with the first touch, buttons appear. The code is in `proof/arcade/kit/touch`.
+- **Builds:** `proof/build.sh <folder outside the repository>` makes web, Windows, macOS and Linux. It needs Godot's export templates. Rules for builds stand at the end of [CONTRACT.md](proof/arcade/CONTRACT.md).
+
+**Test:** `proof/run-tests.sh` runs everything, `proof/run-tests.sh castle` only one game. You need `godot` on the PATH. How it works is in [41](41-TESTING-GAMES-WITH-BOTS.md).
+
+**Make your own:** choose a recipe in [42](42-ARCADE-RECIPES.md). What was learned stands in chapters 32 to 41.
+
+**What is not proven:** computer players tried these games, people didn't. So whether they feel right in the hand is still open. No real controller, no phone, no graphics card, no internet line, and nobody has heard the sounds.
+
+## Play the 3D proof game
+
+[proof/relay-yard](proof/relay-yard) is a small, complete 3D game made only with this handbook: a yard by the sea, a keeper, a choice and three endings. Models, sounds and music are all made by code. Open the folder in Godot 4.7 and press play.
+
+| | |
+|---|---|
+| <img src="design/proof/relay-yard-01-title.png" width="400" alt="Relay Yard, the title screen at evening"> | <img src="design/proof/relay-yard-02-gate-at-night.png" width="400" alt="Relay Yard, the gate lamp at night"> |
+| <img src="design/proof/relay-yard-03-ending-sent.png" width="400" alt="Relay Yard, the light was sent to the boat"> | <img src="design/proof/relay-yard-04-ending-kept.png" width="400" alt="Relay Yard, the light was kept in the yard"> |
+
+## Play the 2D proof game
+
+[proof/ember-post](proof/ember-post) is one level of a side-view platformer in the silhouette style: a fox carries five embers to the last lamp while evening turns to night. Everything is drawn with shapes. The whole level is six lines of text in `scripts/level.gd`. A test bot finishes it with real button presses in about 30 seconds.
+
+| | |
+|---|---|
+| <img src="design/proof/ember-post-01-title.png" width="400" alt="Ember Post, the title at evening"> | <img src="design/proof/ember-post-02-jump.png" width="400" alt="Ember Post, the fox jumps with two embers"> |
+| <img src="design/proof/ember-post-03-sweeper.png" width="400" alt="Ember Post, a sweeper with a red light"> | <img src="design/proof/ember-post-04-last-lamp.png" width="400" alt="Ember Post, the last lamp is lit at night"> |
 
 ## What is inside
 
@@ -30,6 +91,29 @@ A handbook that turns Ghost Code into a small 2D game studio: one Ghost Code pro
 | [19-CHARACTER-AND-ANIMATION-SHEETS.md](19-CHARACTER-AND-ANIMATION-SHEETS.md) | Character sheets, turnarounds, pose and animation sheets |
 | [20-3D-FOUNDATIONS.md](20-3D-FOUNDATIONS.md) | 3D space only: metres, axes, scenes and collision layers, measured in the proof game |
 | [21-3D-MOVEMENT-AND-CAMERA.md](21-3D-MOVEMENT-AND-CAMERA.md) | 3D space only: input, gravity, a 1.2 m jump, slopes, camera limits, sensitivity, reduced motion |
+| [22-STORY-BIBLE-AND-QUESTS.md](22-STORY-BIBLE-AND-QUESTS.md) | 2D and 3D: theme, character arcs, villains, quests, side stories, and one full story bible filled in |
+| [23-DIALOGUE-AND-CUTSCENES.md](23-DIALOGUE-AND-CUTSCENES.md) | 2D and 3D: writing lines, choices that matter, the working dialogue system, 3D cutscene cameras, voice, translation |
+| [24-ART-DIRECTION.md](24-ART-DIRECTION.md) | 2D and 3D: five decisions, squint tests, colour script, key picture, the 3D style lock |
+| [25-3D-ART-STYLES.md](25-3D-ART-STYLES.md) | 12 3D art styles, each a real Godot screenshot of the same scene |
+| [26-3D-MODELS-AND-MATERIALS.md](26-3D-MODELS-AND-MATERIALS.md) | 3D models and materials: where models come from, sizes, budgets, textures, import, licences |
+| [27-3D-LIGHT-AND-EFFECTS.md](27-3D-LIGHT-AND-EFFECTS.md) | 3D light and effects: sun, night, fog, lamps, particles, screen effects, with numbers |
+| [28-3D-CHARACTERS-AND-ANIMATION.md](28-3D-CHARACTERS-AND-ANIMATION.md) | 3D characters and animation: parts or bones, feet that do not slide, blending, small life |
+| [29-3D-GENRES-AND-LEVELS.md](29-3D-GENRES-AND-LEVELS.md) | 3D genres and levels: 12 kinds of 3D game, sizes in metres, leading the player |
+| [30-3D-INTERFACE-SOUND-AND-SPEED.md](30-3D-INTERFACE-SOUND-AND-SPEED.md) | 3D interface, sound and speed: HUD in 3D, sound with a place, quality settings |
+| [31-3D-GAME-RECIPES.md](31-3D-GAME-RECIPES.md) | 3D game recipes: 4 complete plans that start from the proof game |
+| [32-FIGHTING-GAME-RULES.md](32-FIGHTING-GAME-RULES.md) | Steps, frame data, guard, throws, juggles, reading buttons, balance by machines |
+| [33-3D-FIGHTING-GAMES.md](33-3D-FIGHTING-GAMES.md) | Camera, side steps, bodies with bones, contact, stages, what a big studio has that we don't |
+| [34-COMPUTER-OPPONENTS.md](34-COMPUTER-OPPONENTS.md) | Slow eyes, habits, five levels, attack tokens, fair warnings, walking foes in 3D |
+| [35-ONLINE-PLAY.md](35-ONLINE-PLAY.md) | Rollback, replays, co-op with one host, what the real internet still needs |
+| [36-2D-ACTION-KIT.md](36-2D-ACTION-KIT.md) | Four heroes as numbers, dash, freeze, shake, foes that warn, bosses as data |
+| [37-RUN-AND-GUN-AND-BLADE-ACTION.md](37-RUN-AND-GUN-AND-BLADE-ACTION.md) | Weapons, waste of animation, bosses that break apart, ranks, trials |
+| [38-CASTLES-AND-RUNS.md](38-CASTLES-AND-RUNS.md) | Room graph, gates, proof that it can be finished, seeds, synergies |
+| [39-MONSTER-RPG.md](39-MONSTER-RPG.md) | Rules, balance by thousands of battles, maps and stories as data, legal care |
+| [40-BAKED-SPRITES-AND-RETRO-SOUND.md](40-BAKED-SPRITES-AND-RETRO-SOUND.md) | Pixel sheets from 3D bodies, palettes, backgrounds, chip sound, tunes as text |
+| [41-TESTING-GAMES-WITH-BOTS.md](41-TESTING-GAMES-WITH-BOTS.md) | Bots that play to the end and look at the camera, breaking things on purpose, one test runner |
+| [42-ARCADE-RECIPES.md](42-ARCADE-RECIPES.md) | 8 plans that start from the tested kits in proof/arcade |
+| [43-HERO-FROM-PICTURES.md](43-HERO-FROM-PICTURES.md) | One picture of a hero, cut by Python into pieces that do every move |
+| [44-GODOT-TOOLS-FOR-AI.md](44-GODOT-TOOLS-FOR-AI.md) | The tools in tools/godot: which one when, the working loop of an AI, what not to believe |
 
 ## The 33 genres
 
@@ -66,6 +150,17 @@ Styles 1 to 20 and 22 to 24 show the same scene (a wanderer with a lantern, a fo
 | <a href="design/styles/22-3d-to-pixel.png"><img src="design/styles/22-3d-to-pixel.png" width="260" alt="3D-to-pixel"></a><br><b>22. 3D-to-pixel</b> | <a href="design/styles/23-painted-hd-action.png"><img src="design/styles/23-painted-hd-action.png" width="260" alt="Painted HD action"></a><br><b>23. Painted HD action</b> | <a href="design/styles/24-steampunk-cartoon-hd.png"><img src="design/styles/24-steampunk-cartoon-hd.png" width="260" alt="Steampunk cartoon HD"></a><br><b>24. Steampunk cartoon HD</b> |
 | <a href="design/styles/25-hi-bit-top-down-pixel.png"><img src="design/styles/25-hi-bit-top-down-pixel.png" width="260" alt="Hi-bit top-down pixel"></a><br><b>25. Hi-bit top-down pixel</b> | <a href="design/styles/26-cozy-chunky-pixel.png"><img src="design/styles/26-cozy-chunky-pixel.png" width="260" alt="Cozy chunky pixel"></a><br><b>26. Cozy chunky pixel</b> | <a href="design/styles/27-stylized-3d-top-down.png"><img src="design/styles/27-stylized-3d-top-down.png" width="260" alt="Stylized 3D, top-down"></a><br><b>27. Stylized 3D, top-down</b> |
 | <a href="design/styles/28-isometric-pixel-diorama.png"><img src="design/styles/28-isometric-pixel-diorama.png" width="260" alt="Isometric pixel diorama"></a><br><b>28. Isometric pixel diorama</b> |  |  |
+
+## The 12 3D art styles (25)
+
+Real screenshots from Godot: the same wanderer, fox and tower, built from code in [proof/relay-yard](proof/relay-yard).
+
+|   |   |   |
+|---|---|---|
+| <a href="design/styles-3d/01-low-poly-flat.png"><img src="design/styles-3d/01-low-poly-flat.png" width="260" alt="Low-poly flat"></a><br><b>1. Low-poly flat</b> | <a href="design/styles-3d/02-cel-cartoon.png"><img src="design/styles-3d/02-cel-cartoon.png" width="260" alt="Cel cartoon"></a><br><b>2. Cel cartoon</b> | <a href="design/styles-3d/03-clay-stop-motion.png"><img src="design/styles-3d/03-clay-stop-motion.png" width="260" alt="Clay stop-motion"></a><br><b>3. Clay stop-motion</b> |
+| <a href="design/styles-3d/04-early-3d-console.png"><img src="design/styles-3d/04-early-3d-console.png" width="260" alt="Early 3D console"></a><br><b>4. Early 3D console</b> | <a href="design/styles-3d/05-toy-diorama.png"><img src="design/styles-3d/05-toy-diorama.png" width="260" alt="Toy diorama"></a><br><b>5. Toy diorama</b> | <a href="design/styles-3d/06-painted.png"><img src="design/styles-3d/06-painted.png" width="260" alt="Painted"></a><br><b>6. Painted</b> |
+| <a href="design/styles-3d/07-ink-wash.png"><img src="design/styles-3d/07-ink-wash.png" width="260" alt="Ink wash"></a><br><b>7. Ink wash</b> | <a href="design/styles-3d/08-neon-night.png"><img src="design/styles-3d/08-neon-night.png" width="260" alt="Neon night"></a><br><b>8. Neon night</b> | <a href="design/styles-3d/09-pixel-3d.png"><img src="design/styles-3d/09-pixel-3d.png" width="260" alt="Pixel 3D"></a><br><b>9. Pixel 3D</b> |
+| <a href="design/styles-3d/10-papercraft.png"><img src="design/styles-3d/10-papercraft.png" width="260" alt="Papercraft"></a><br><b>10. Papercraft</b> | <a href="design/styles-3d/11-storybook-adventure.png"><img src="design/styles-3d/11-storybook-adventure.png" width="260" alt="Storybook adventure"></a><br><b>11. Storybook adventure</b> | <a href="design/styles-3d/12-silhouette-fog.png"><img src="design/styles-3d/12-silhouette-fog.png" width="260" alt="Silhouette and fog"></a><br><b>12. Silhouette and fog</b> |
 
 ## The 6 game recipes (18)
 

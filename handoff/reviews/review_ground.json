@@ -1,0 +1,67 @@
+{
+ "ready": false,
+ "ran": "All work was done in a clone at /tmp/claude-0/s/718680101925/scratchpad/bp/groundreview/clone. The worktree is untouched and clean at 612f608. My scripts are in /tmp/claude-0/s/718680101925/scratchpad/bp/groundreview/look_scripts and my pictures in /tmp/claude-0/s/718680101925/scratchpad/bp/groundreview/v.\n\nTESTS (load 13 to 25): outline 1 s, slopes 17 s, ground 19 s, lamps 4 s, words 8 s. All pass, so the 68 s for slopes came from the busy machine. I did not repeat the kits-alone run; I only read the builder's logs.\n\nMY OWN CHECKS OF MOVING\n- The real hero on 60 random lands with random buttons, 4 presets, some at 1.6 times size, 24,000 steps: 0 times in the ground, 0 times off the ground without a jump.\n- Four kinds of foe over a hill: never in the ground, and the walker crosses it.\n- Shots at 6 heights from both sides: those that reached the hill ended on its face.\n- So the slopes hold. This is the strong part of the package.\n\nBROKEN ON PURPOSE, 12 CHANGES\n- Red as it should be: 8 (step down a hill, stairs, on_slope, the place of the layer, far walls get less light, high rooms, unheard words, calm wall).\n- Still green: 4 (see the last finding). One of the 4, repeated stone courses, may only have been too weak a change.\n\nAS A NEWCOMER\n- `studio new side-action` (check: 68 tests pass), copied kit stage into it, wrote my own map with hills, then put StgWords.room into the starter's real GameRoom with about 8 lines.\n- The starter's bot plays the whole room to the goal in it.\n- Own sentences: 7 rooms of my own, one three-floor map, all 8 places heard except the garden words I note below.\n\nWEB EXPORT, real browser\n- The lamp shaders compile.\n- A ground stored in res://art/grounds IS found in the export (0 ms to paint). The builder had not checked this; it works.\n- First room of 120 x 34 tiles: 7.2 s with the page frozen. Again with its ground stored: 3.2 s.\n\nRULES\n- Every commit is at most 398 lines of own code without tests. The trailer is in all 12.\n- No long dashes, no names of models or games in the added lines.\n- Only kit/stage and kit/action were touched. Nothing came from outside, so there was no licence to check.\n\nNOT CHECKED: phones, the whole suite, merging with the branch that mends \"The Held Moon\", speed on a real graphics card.",
+ "beauty": "Pictures I looked at large: the builder's rooms4.png, film.png and wsheet1.png; the hall look3/m.png; my own p1 to p6 (temple at dawn, glacier, factory, crypt, mill, forest), n24.png (the starter's tile size), tall.png (three floors), sp.png (spikes), lip.png, feetc.png and the starter played by its bot (mygame/shots/play.png).\n\nMARK: 6.5 of 10 beside the games the owner named. The ground alone is 8, the rooms 6.5, the lamps 3.\n\nGOOD\n- The ground is really good: rock with planes, bricks that never line up, snow and grass that hang over the edge, bones and little doors in the deep. It can stand beside the hall in m.png.\n- Hills belong to the land. The glacier, the cave, the factory and the dark crypt have a mood of their own.\n- In the starter game the room already looks like a real game.\n\nUGLY\n1. Lamps. In most rooms with an orange flame there is a flat brick-red ball with a stair-step rim on a blue or green wall. In play.png eight of the first twelve pictures are a row of red balls. In the temple the wall right beside the fire is the darkest red and higher up it is orange, the wrong way round. A great game has a small hot core, then the wall's own colour a little lifted, with a broken rim. The coordinator said this at 21:06; it was not mended.\n2. Spikes look like grass.\n3. Gentle hanging stairs look like a saw or a comb, not like steps (lip.png).\n4. On a steep slope one boot hangs well over a tile's half in the air and the other is in the stone (feetc.png). Also said by the coordinator and still there.\n5. The golden edge in the library is one even pipe over the whole room, broken only by thin joints. Same: said, still there.\n6. Things stand before each other without care: in the temple a broken column hides one of the two statues, and in the mill the gear melts into the red ball. Banners look like leaning logs.\n7. The black near post covers hero and foe completely in the middle of a fight (play.png, row 5, picture 3).\n\nWith calm lamps, readable spikes and dressed upper floors this would be an 8.",
+ "findings": [
+  {
+   "severity": "must",
+   "where": "kit/stage/stg_lamps.gd `_table()` and the ring lines in `lit()`",
+   "problem": "The light of an orange lamp on a wall is one flat brick-red ball with a hard stair-step rim, in almost every room. It spoils the pictures more than anything else, and the coordinator's note of 21:06 asked for exactly this to be mended (small bright core, one or two steps where the wall keeps its colour, broken rim). The hand-over text does not mention it.",
+   "proof": "Pictures v/n24.png, v/tall.png, mygame/shots/play.png, builder's film.png. Cause: the far wall is painted at step 3 and the lamp lifts it to 4 and 5, but the table maps both to the same fire colour. Printed table for steps 3,4,5: night 0,1,1; cold 0,1,1; green 0,1,1. So the two rings fall into one colour (#93404a). Whole ring 1 also swaps the wall's colour instead of only lifting it."
+  },
+  {
+   "severity": "must",
+   "where": "kit/stage/stg_stones.gd `_rows()` and the \"courses\" of mossy_brick, gilded_marble, iron_plates, old_planks",
+   "problem": "Four of the eight grounds only fill tiles of 16 px. The studio's own start `side-action` has TILE 24, so a newcomer gets walls and floors with an empty black stripe in every row of tiles. Nothing warns; neither the hand-over nor the head of stg_ground.gd says that a tile must be 16 px.",
+   "proof": "Solid block, counted rows of px with nothing painted: mossy_brick 12 of 96 at tile 16 (the joints), 60 of 144 at tile 24, 106 of 192 at tile 32. The other three are the same (55 to 60 of 144). `problems` stays empty. Seen in v/n24.png (left wall) and in the pillars of mygame/shots/play.png, row 3. The code lays each row's courses once (9+7 = 16) and never fills the rest."
+  },
+  {
+   "severity": "must",
+   "where": "kit/stage/stg_edges.gd `_spikes()`",
+   "problem": "Spikes that kill look like a few blades of grass: thin, short, in the same blue-green steps as the wall, often beside real grass and ferns. A player dies without having seen why.",
+   "proof": "v/sp.png shows `^^^^` on six grounds with the hero beside them. On mossy_brick and root_earth they cannot be told from the plants; in v/tall.png the spikes of the middle floor are dark blue on dark blue. No test looks at whether spikes stand out."
+  },
+  {
+   "severity": "must",
+   "where": "kit/stage/stg_words.gd `listen()`, MOOD_WORDS and THING_WORDS",
+   "problem": "A colour or a small word said about one thing changes the whole room, silently. The sentence is the only thing the owner writes, and `unheard` stays empty, so nobody is told.",
+   "proof": "Run: \"a library at night, two golden chandeliers\" gives mood dawn, not night. \"a cold crypt, three red banners\" gives mood ember. \"a hall, three red lanterns\" turns the whole hall ember and the lanterns stay orange. \"a library full of books\" adds a moon (\"full\" means moon) and only 1 shelf. In all four `unheard` is []. The rule for green and blue (colour belongs to the thing) exists, but not for red, golden, hot, purple."
+  },
+  {
+   "severity": "must",
+   "where": "kit/stage/stg_words.gd `_floor()`, kit/stage/stg_things.gd `_all()` and `lamps()`",
+   "problem": "In a map with more than one floor everything is put at the lowest floor. The floor where the hero starts and all upper floors have no torch and no thing, only a bare wall, and the windows are cut through by the floors above. Chapter 38 offers this for castles, where rooms have floors.",
+   "proof": "My map of 60 x 44 tiles with three floors: hero starts at y 448, all four lamps are at y 596 to 612. v/tall.png: top floor bare, windows sliced by the slab. The same in the starter's own ROOM (mygame/shots/play.png, rows 4 and 5): all torches below, none above."
+  },
+  {
+   "severity": "must",
+   "where": "hand-over text for chapter 38 and section 7; kit/stage/tools/stage.gd with kit/stage/stg_bake.gd",
+   "problem": "The text tells the user to bake the finished room with tools/stage.gd. For every map higher than the picture this gives smeared walls without a word of warning, and castle rooms are high. The hand-over knows it (section 7, first point) and still gives the advice two lines later. Also not said: how to hand a sentence to that tool (it wants a script with `static func place()`), and that the baked file has lost ground, lamps and power, so they must be added again by hand.",
+   "proof": "Baked my three-floor hall and opened it with StgRoom.open: v/baked.png shows window bars drawn down as endless stripes, no window sills, no wall pattern below 270 px. No error, no warning. Keys of hall.json: picture, size, ramps, light, layers. Either mend stg_bake.gd before this lands or change the text and let the tool refuse."
+  },
+  {
+   "severity": "should",
+   "where": "kit/stage/stg_words.gd `room()`",
+   "problem": "The contract says: a room of 120 x 34 tiles is painted once, then a stored picture. Only the ground is stored; walls, windows and things are painted again at every start, and in the browser the page stands still meanwhile.",
+   "proof": "My 120 x 34 map: natively 1.7 s again although its ground was stored; in a web export 7.2 s the first time and 3.2 s every time after. With the baking tool broken for high rooms there is no way round it today."
+  },
+  {
+   "severity": "should",
+   "where": "kit/action slopes with the hero's picture; kit/stage/stg_edges.gd `_plank()`",
+   "problem": "The rules of the slopes are clean, the picture is not. On a steep hill one boot hangs in the air and the other is sunk in the stone (the coordinator asked for this too). Gentle hanging stairs are drawn as a saw or comb instead of steps.",
+   "proof": "v/feetc.png, first and last picture of each row: the left boot stands about half a tile above the edge. v/lip.png, middle and bottom: the descending gentle stair is a row of teeth; the code adds a run of 4 px (`2 - (c & 3)`) to a line that already falls by 1 px in 2."
+  },
+  {
+   "severity": "should",
+   "where": "hero against the wall, contract tests of package 6; kit/stage/tests/rooms4.gd",
+   "problem": "The contract wants the hero at least 2 steps lighter or darker than what is behind him where one walks. In real rooms this is only measured, never tested, and it is missed. The builder says so honestly, but the point stays open. In a red ball the red hood is hard to see.",
+   "proof": "The builder's own numbers: 39 to 52 %. My run of the bench with the exact command of the hand-over gave 30, 35, 37, 43 and 50 %. That command also draws a plain box: `hero=res://art/hero` does not exist here, and nothing says so."
+  },
+  {
+   "severity": "should",
+   "where": "kit/stage/tests/test_stg_lamps.gd, kit/stage/tests/test_stg_ground.gd",
+   "problem": "Three promises have no test that notices when they break: the six lamps nearest the middle shine, actors get the lamp's colour on their edge, and a broken weak wall disappears from the screen.",
+   "proof": "I turned the sorting round so the six farthest lamps shine: test_stg_lamps stays green (it only checks that there are six). I removed the loop that lights the actors: green. I removed `texture.update(ground)` in `_broken()`, so the wall would stay on the screen: test_stg_ground stays green, because it looks at the image in memory and not at the texture."
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "remi-studio",
+  "productName": "Remi Studio",
+  "version": "1.0.0",
+  "description": "Remi Studio: make a small game of your own, also without the internet.",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "make": "node make.js", "test": "node --test" },
+  "devDependencies": { "@electron/fuses": "2.1.3", "@electron/packager": "20.3.1", "plist": "3.1.1" }
+}

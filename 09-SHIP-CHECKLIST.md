@@ -71,6 +71,7 @@ Ghost Code can prepare builds, icons, text and files. **You** must create store 
 
 ## 7. Google Play (Android)
 - [ ] Google Play developer account (one-time fee, USD 25 when written). New personal accounts may have to run a closed test with a group of testers for some days before production: check the current rule.
+- [ ] An `.apk` from `games.mjs android` is for phones, itch.io and testers, not for the Play Store. The store wants an `.aab`: Godot, Project, Install Android Build Template, then an export with Gradle. That needs the Android SDK, whose terms you accept yourself. Our tool does not make it yet.
 - [ ] Build: signed `.aab`; target API level meets Google's current requirement; 64-bit (arm64-v8a).
 - [ ] **Store listing:** app icon 512x512 PNG, feature graphic 1024x500, 2-8 screenshots per device type (phone, tablet), short description (80 characters), full description (up to 4,000 characters).
 - [ ] **Content rating:** the IARC questionnaire in the Play Console (answer honestly: violence, fear, in-app purchases).
@@ -81,7 +82,7 @@ Ghost Code can prepare builds, icons, text and files. **You** must create store 
 - [ ] In-app purchases only through Google Play Billing.
 
 ## 8. App Store (iPhone and iPad)
-- [ ] Apple Developer Program (USD 99 per year when written), and a Mac with Xcode to build and upload.
+- [ ] Apple Developer Program (USD 99 per year when written), and a Mac with Xcode to build and upload. `node tools/apps/games.mjs ios` makes the Xcode project, on any computer.
 - [ ] **App icon** 1024x1024 (no transparency, no rounded corners: Apple rounds them).
 - [ ] **Screenshots** for the largest iPhone size Apple asks for now (and iPad if the game runs on iPad). Check the current required sizes in App Store Connect.
 - [ ] **Age rating** questionnaire in App Store Connect.

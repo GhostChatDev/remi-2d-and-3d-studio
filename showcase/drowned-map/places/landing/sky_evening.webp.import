@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cmmrx6iyagvl8"
+path="res://.godot/imported/sky_evening.webp-44decb8f0d4107111533b6070da84eb8.image"
+
+[deps]
+
+source_file="res://game/places/landing/sky_evening.webp"
+dest_files=["res://.godot/imported/sky_evening.webp-44decb8f0d4107111533b6070da84eb8.image"]
+
+[params]
+

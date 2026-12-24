@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://s5b2yoofrowf"
+path="res://.godot/imported/roofs.webp-c6e2888d2b72d146ed5a29f1277dc1bb.image"
+
+[deps]
+
+source_file="res://game/places/landing/roofs.webp"
+dest_files=["res://.godot/imported/roofs.webp-c6e2888d2b72d146ed5a29f1277dc1bb.image"]
+
+[params]
+

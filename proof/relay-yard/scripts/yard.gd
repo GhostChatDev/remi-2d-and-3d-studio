@@ -15,11 +15,17 @@ const SPAWN: Vector3 = Vector3(0.0, YardPlayer.HEIGHT * 0.5 + 0.01, 0.0)
 var player: YardPlayer
 var rig: CameraRig
 var game: RunGame
+var story: YardStory
+var dressed: bool = true   # false = the plain graybox
+var art: YardArt
+var ending: Ending
+var sounds: Sounds
 
 
 func _ready() -> void:
 	InputSetup.setup()
-	_add_light()
+	if not dressed:
+		_add_light()
 	# Floor: top surface at y = 0.
 	_add_box("Floor", Vector3(YARD_SIZE, 0.2, YARD_SIZE), Vector3(0.0, -0.1, 0.0), Color("#4a5a4f"))
 	# Low edge walls keep the player in the yard.
@@ -52,6 +58,23 @@ func _ready() -> void:
 	game = RunGame.new(player)
 	game.name = "RunGame"
 	add_child(game)
+	story = YardStory.new(player, game)
+	story.name = "YardStory"
+	add_child(story)
+	if dressed:
+		art = YardArt.new(self)
+		art.name = "Art"
+		add_child(art)
+		ending = Ending.new(self)
+		add_child(ending)
+		sounds = Sounds.new(self)
+		add_child(sounds)
+
+
+## Goal, wins and quest line. Off on the title screen and while an ending plays.
+func show_hud(on: bool) -> void:
+	game.label.visible = on
+	story.quest.visible = on
 
 
 func _add_box(box_name: String, size: Vector3, pos: Vector3, color: Color) -> StaticBody3D:

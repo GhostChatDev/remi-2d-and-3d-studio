@@ -1,0 +1,23 @@
+{
+	"war_bolt": -3.1,
+	"war_break": 0.0,
+	"war_crack": 0.0,
+	"war_dodge": -5.1,
+	"war_drag": -3.7,
+	"war_drink": -5.9,
+	"war_fire": 0.0,
+	"war_heavy": -3.9,
+	"war_mark": -8.7,
+	"war_parry": 0.0,
+	"war_ready": -3.7,
+	"war_roar": 0.0,
+	"war_sail": -1.9,
+	"war_splash": 0.0,
+	"war_strike": 0.0,
+	"war_talk": -6.9,
+	"war_thunder": 0.0,
+	"war_tired": -6.5,
+	"war_vanish": -2.2,
+	"war_warn": -5.1,
+	"war_wave": -1.1
+}

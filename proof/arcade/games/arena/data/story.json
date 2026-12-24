@@ -1,0 +1,46 @@
+{
+"world": ["Bellmouth is a city on stilts, and it has never once been dark.", "Then came the Long Night. One by one the lamps went out, street after street, and nobody saw a hand do it.", "One lamp still burns, high in the tide temple. By old custom only the last fighter standing may carry a flame up to it."],
+"boss": "The Snuffer",
+"people": {
+"tove": {
+ "ladder": ["nima", "orso", "idris"],
+ "why": "Tove Harrow unloads ships. No lamps, no ships; no ships, no bread. She has decided to take it personally.",
+ "before": {
+  "nima": ["You dance on roofs while the harbour starves?", "I dance so that people look up, Tove. Try to hit what you see."],
+  "orso": ["Your furnaces still burn, Orso. Share the fire.", "Fire is heavy, dock girl. Show me that you can lift it."],
+  "idris": ["You rang no bell when the lamps went out.", "I rang. Nobody was awake to hear. Are you awake?"],
+  "shadow": ["That's my coat. That's my scar. Who said you could wear them?", "..."],
+  "snuffer": ["So you are the draught that puts out lamps.", "I put out the first one by mistake. Then it was quiet. It was so quiet."]},
+ "ending": ["Tove does not make a speech. She holds the flame to the wick the way she would light a pipe in the wind: quickly, with her back to the weather.", "By morning there are forty ships at the harbour mouth. She is at the pier before the first rope lands.", "They named a lamp after her. She says it is too bright, and passes under it every evening."]},
+"idris": {
+ "ladder": ["orso", "tove", "nima"],
+ "why": "Idris Quill rang the hours from the highest tower. Since the Long Night the bell has given no sound, and he means to ask why.",
+ "before": {
+  "orso": ["The stone under my tower came from your hill.", "Then you know it does not move, ringer. Neither do I."],
+  "tove": ["Lower your fists. I only want to pass.", "Everybody only wants to pass. Pay the toll."],
+  "nima": ["You climb my tower at night. I hear your feet.", "And you never waved! Come on, long legs. Catch me."],
+  "shadow": ["One stroke late. You were always one stroke late.", "..."],
+  "snuffer": ["You stopped my bell.", "It counted the hours. I asked it to stop. All I wanted was one long hour."]},
+ "ending": ["He lights the great Lantern and then, because someone should, he takes the rope.", "The bell rings once for every lamp in the city. It takes him until noon.", "At the last stroke he hears an answer from the dark side of the temple: somebody humming, badly, in time."]},
+"nima": {
+ "ladder": ["tove", "idris", "orso"],
+ "why": "Nima Sorrel flies paper kites with candles in them. All of hers went out at once. That was rude.",
+ "before": {
+  "tove": ["Smile, Tove! It is only the end of the world.", "Hold still and I will help you smile less."],
+  "idris": ["What do you do up there when nobody needs the time?", "I practise. You will see."],
+  "orso": ["You are big enough to stop the wind.", "I have been told. Bring some wind and we shall see."],
+  "shadow": ["Oh, it copies me! Can you do this one? And this?", "..."],
+  "snuffer": ["Those were my kites, you know.", "They were beautiful. That was the worst of it. I could not look away."]},
+ "ending": ["She ties the flame to a kite, of course, and lets the wind carry it the last few steps.", "The great Lantern catches. Below, one window after another decides that it is morning.", "She leaves a small paper kite on the temple stairs, with a note: this one is yours. Do not blow it out."]},
+"orso": {
+ "ladder": ["idris", "nima", "tove"],
+ "why": "Orso Brandt cut the stones this city stands on. He walks up slowly. He has never in his life arrived too late.",
+ "before": {
+  "idris": ["Come down from there, thin man. We should talk.", "I would rather talk from here. My legs are the better speakers."],
+  "nima": ["Stop hopping. You make me tired.", "That is the plan, mountain!"],
+  "tove": ["Good hands. You should have been a mason.", "Good back. You should have been a crane. Ready?"],
+  "shadow": ["Hm. I thought I was bigger.", "..."],
+  "snuffer": ["You are cold. Come to the furnace. Sit.", "Nobody has asked me to sit down for a hundred years."]},
+ "ending": ["The door of the great Lantern has been stuck for thirty years. Orso opens it with two fingers and lights the wick.", "Then he goes back for the Snuffer, puts it over his shoulder, and carries it down to the furnace, where it is warm.", "It works there now. It is very good at putting out sparks."]}
+}
+}

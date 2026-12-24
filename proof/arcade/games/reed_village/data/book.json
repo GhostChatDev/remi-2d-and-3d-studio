@@ -1,0 +1,9 @@
+{
+	"name": "reed_village",
+	"version": 1,
+	"hero": "kesra",
+	"companion": "mote",
+	"skills": ["reed_step"],
+	"day_minutes": 16,
+	"start": {"room": "street", "letter": "P", "coins": 30, "time": "morning", "items": {"bread": 2}, "wears": ["old_oar"]}
+}

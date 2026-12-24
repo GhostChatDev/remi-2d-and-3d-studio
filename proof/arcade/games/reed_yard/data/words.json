@@ -1,0 +1,41 @@
+{
+	"say": ["All words of the game. Change what stands behind the colon; what stands before it stays. Long words are drawn smaller, so that they fit.",
+		"{n}, {of}, {button}: the game puts a number or the button in there, as the keyboard, the controller or the thumbs have it."],
+	"title": "REED YARD",
+	"under": "Kesra and the moth Mote against a yard full of trouble",
+	"begin": "press {button} to begin",
+	"won": "THE YARD IS QUIET",
+	"lost": "KESRA NEEDS A REST",
+	"help": {
+		"attack": "4 blows; with up, down, forward or a pause other ends",
+		"jump": "jump; hold it in the up blow and fly after them",
+		"shoot": "Mote's sparks mark, {button} changes them",
+		"special": "hold: the spin gathers all who are marked",
+		"dash": "roll through a blow"
+	},
+	"menu": {
+		"GO ON": "GO ON", "START AGAIN": "START AGAIN", "ONCE MORE": "ONCE MORE", "LEAVE": "LEAVE",
+		"HOLD FOR A WHOLE ROW": "HOLD FOR A WHOLE ROW", "PRESS FOR EACH BLOW": "PRESS FOR EACH BLOW",
+		"SOUND": "SOUND", "MUSIC": "MUSIC", "LESS MOTION": "LESS MOTION", "ON": "ON", "OFF": "OFF"
+	},
+	"end": "{time}    longest chain {n}    {xp} XP    {rank}",
+	"wave": "WAVE {n} OF {of}",
+	"hits": "HITS",
+	"ranks": ["", "NEAT", "LIVELY", "SPLENDID", "LIKE THE RIVER"],
+	"rewards": {"ripple": "RIPPLE  +10%", "wave": "WAVE  +25%", "flood": "FLOOD  +50%, a little health"},
+	"sparks": {"ember": "ember", "skip": "skipping stone", "seed": "seed"},
+	"mote": {
+		"wave_1": "Four of them. Blade, blade, then up and jump after!",
+		"wave_2": "Those fly. My sparks find them, just hold me out.",
+		"wave_3": "The plated one: a pause before the last blow rings the bell.",
+		"wave_4": "So many! Mark them all, then spin.",
+		"wave_5": "Everybody at once. Don't always do the same.",
+		"behind": "Behind you!",
+		"five": "Five marks on that one. Spin now!",
+		"full": "I am wide awake again.",
+		"low": "Careful, please. Roll through them.",
+		"open": "It is open, throw it up!",
+		"empty": "Let me catch my breath first.",
+		"won": "Quiet. Listen, only reeds."
+	}
+}

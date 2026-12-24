@@ -3,6 +3,11 @@ extends Node3D
 ## The rules of the Relay Yard game: take the key, open the exit, avoid the sliding hazard.
 ## States: PLAYING, WON, LOST. Pause is a flag on top of PLAYING. Units: metres, seconds.
 
+signal run_started
+signal won
+signal lost
+signal key_taken
+
 enum State { PLAYING, WON, LOST }
 
 const SAVE_VERSION: int = 1
@@ -10,10 +15,10 @@ const PICKUP_POS: Vector3 = Vector3(4.0, 0.0, -4.0)   # m, on the floor
 const EXIT_POS: Vector3 = Vector3(-4.5, 0.0, 4.5)     # m
 const PICKUP_RADIUS: float = 0.8   # m, flat distance that collects the key
 const EXIT_RADIUS: float = 0.9     # m, flat distance that touches the exit
-const HAZARD_Z: float = -3.5       # m, the hazard slides along x at this z
-const HAZARD_X_MIN: float = -2.0   # m
-const HAZARD_X_MAX: float = 2.0    # m
-const HAZARD_SPEED: float = 2.0    # m/s
+const HAZARD_Z: float = -2.9       # m, the hazard slides along x at this z
+const HAZARD_X_MIN: float = 1.4    # m, the hazard guards the key
+const HAZARD_X_MAX: float = 5.4    # m
+const HAZARD_SPEED: float = 2.5    # m/s
 const HAZARD_HALF: float = 0.3     # m, half width of the hazard box
 const HAZARD_HEIGHT: float = 0.6   # m, a jump of 1.2 m clears it
 
@@ -21,6 +26,7 @@ var player: YardPlayer
 var state: State = State.PLAYING
 var has_pickup: bool = false
 var paused: bool = false
+var talking: bool = false          # a conversation holds the clock and the hazard
 var hazard_time: float = 0.0       # s, only runs while playing and not paused
 var run_time: float = 0.0          # s of the current run
 var message: String = "Take the key, then reach the exit."
@@ -46,11 +52,20 @@ func _ready() -> void:
 	exit_node.position = EXIT_POS + Vector3(0.0, 1.0, 0.0)
 	var layer := CanvasLayer.new()
 	label = Label.new()
+	style_label(label, 20)
 	label.position = Vector2(16.0, 48.0)
 	layer.add_child(label)
 	add_child(layer)
 	load_save()
 	_refresh()
+
+
+## HUD text that stays readable on any background: light letters, dark outline.
+static func style_label(l: Label, size: int) -> void:
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color("#fff4dc"))
+	l.add_theme_color_override("font_outline_color", Color("#1a1420"))
+	l.add_theme_constant_override("outline_size", 7)
 
 
 func _make_box(size: Vector3, color: Color) -> MeshInstance3D:
@@ -89,13 +104,14 @@ func _physics_process(delta: float) -> void:
 		toggle_pause()
 	if Input.is_action_just_pressed("retry") and not paused:
 		retry()
-	if state != State.PLAYING or paused:
+	if state != State.PLAYING or paused or talking:
 		return
 	run_time += delta
 	hazard_time += delta
 	if not has_pickup and _flat_distance(player.global_position, PICKUP_POS) <= PICKUP_RADIUS:
 		has_pickup = true
 		message = "Key taken. Reach the exit."
+		key_taken.emit()
 	if _hit_hazard():
 		lose()
 	elif _flat_distance(player.global_position, EXIT_POS) <= EXIT_RADIUS:
@@ -131,6 +147,7 @@ func win() -> void:
 	player.controls_enabled = false
 	save_game()
 	_refresh()
+	won.emit()
 
 
 func lose() -> void:
@@ -138,11 +155,13 @@ func lose() -> void:
 	message = "The hazard got you. Press R to retry."
 	player.controls_enabled = false
 	_refresh()
+	lost.emit()
 
 
 ## Starts the run again: key back, hazard back, player at the start, controls on, unpaused.
 func retry() -> void:
 	paused = false
+	talking = false
 	if is_inside_tree():
 		get_tree().paused = false
 	state = State.PLAYING
@@ -154,6 +173,7 @@ func retry() -> void:
 	player.global_position = Yard.SPAWN
 	player.velocity = Vector3.ZERO
 	_refresh()
+	run_started.emit()
 
 
 func toggle_pause() -> void:

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cxf8506xfx7u7"
+path="res://.godot/imported/earth_light.webp-ce5f2f4bbc66b09fa815675719bde1c8.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/earth_light.webp"
+dest_files=["res://.godot/imported/earth_light.webp-ce5f2f4bbc66b09fa815675719bde1c8.image"]
+
+[params]
+

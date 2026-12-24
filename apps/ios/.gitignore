@@ -1,0 +1,7 @@
+out/
+build/
+build.log
+page/
+icon.icns
+*.xcodeproj/
+*-Info.plist

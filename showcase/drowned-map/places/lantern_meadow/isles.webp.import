@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b53f6d461jvj2"
+path="res://.godot/imported/isles.webp-c44a24175e4f7b4a7c72ed3e9fb27c45.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/isles.webp"
+dest_files=["res://.godot/imported/isles.webp-c44a24175e4f7b4a7c72ed3e9fb27c45.image"]
+
+[params]
+

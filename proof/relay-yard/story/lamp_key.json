@@ -1,0 +1,48 @@
+{
+  "entry": [
+    { "if": ["send"], "node": "send_wait" },
+    { "if": ["keep"], "node": "keep_wait" },
+    { "if": ["key"], "node": "key_1" },
+    { "if": ["asked"], "node": "again" },
+    { "if": [], "node": "meet_1" }
+  ],
+  "endings": [
+    { "if": ["send"], "node": "end_send_1" },
+    { "if": ["keep"], "node": "end_keep_1" },
+    { "if": [], "node": "end_quiet" }
+  ],
+  "quest": [
+    { "if": [], "text": "quest_talk" },
+    { "if": ["asked"], "text": "quest_find" },
+    { "if": ["key"], "text": "quest_choose" },
+    { "if": ["send"], "text": "quest_send" },
+    { "if": ["keep"], "text": "quest_keep" }
+  ],
+  "nodes": {
+    "meet_1": { "speaker": "odrun", "text": "meet_1", "next": "meet_2" },
+    "meet_2": { "speaker": "odrun", "text": "meet_2", "set": ["asked"], "choices": [
+      { "text": "c_fetch", "next": "fetch" },
+      { "text": "c_place", "next": "place", "if": ["!place"], "set": ["place"] },
+      { "text": "c_kind", "next": "kind", "if": ["!kind"], "set": ["kind"] } ] },
+    "place": { "speaker": "odrun", "text": "place", "next": "meet_2b" },
+    "kind": { "speaker": "odrun", "text": "kind", "next": "meet_2b" },
+    "meet_2b": { "speaker": "odrun", "text": "meet_2b", "next": "" },
+    "fetch": { "speaker": "odrun", "text": "fetch", "next": "" },
+    "again": { "speaker": "odrun", "text": "again", "next": "" },
+    "key_1": { "speaker": "odrun", "text": "key_1", "next": "key_2" },
+    "key_2": { "speaker": "odrun", "text": "key_2", "next": "key_ask", "branch": [ { "if": ["kind"], "next": "key_kind" } ] },
+    "key_kind": { "speaker": "odrun", "text": "key_kind", "next": "key_ask" },
+    "key_ask": { "speaker": "odrun", "text": "key_ask", "choices": [
+      { "text": "c_send", "next": "send_1", "set": ["send"] },
+      { "text": "c_keep", "next": "keep_1", "set": ["keep"] } ] },
+    "send_1": { "speaker": "odrun", "text": "send_1", "next": "" },
+    "keep_1": { "speaker": "odrun", "text": "keep_1", "next": "" },
+    "send_wait": { "speaker": "odrun", "text": "send_wait", "next": "" },
+    "keep_wait": { "speaker": "odrun", "text": "keep_wait", "next": "" },
+    "end_send_1": { "speaker": "", "text": "end_send_1", "next": "end_send_2" },
+    "end_send_2": { "speaker": "", "text": "end_send_2", "next": "" },
+    "end_keep_1": { "speaker": "", "text": "end_keep_1", "next": "end_keep_2" },
+    "end_keep_2": { "speaker": "", "text": "end_keep_2", "next": "" },
+    "end_quiet": { "speaker": "", "text": "end_quiet", "next": "" }
+  }
+}

@@ -1,0 +1,162 @@
+# All talks of the reed village. How this file is written: the top of kit/tale/tal_script.gd.
+# The words stand in words.json, under the name behind the colon; the note behind it shows them. Change them there, then  pull=1  renews the notes.
+# See a talk as text:
+#   godot --headless -s kit/tale/tools/tale.gd -- data=res://games/reed_village/data talk=dorrit_first
+
+== dorrit_first
+dorrit worried: dorrit_first.1    # "You there, with the long oar. Look at these nets. Nothing left but holes."
+kesra: dorrit_first.2    # "Who does that to a good net?"
+dorrit angry: dorrit_first.3    # "Nibblers. They come out of the reeds behind the gate, and every morning there are more."
+mote glad: dorrit_first.4    # "Kesra is good at fewer."
+> dorrit_first.5    # "I will see to it. Three less, to begin with."
+	* start nets
+	dorrit glad: dorrit_first.6    # "Three would be a quiet night. Come back and I will give you something for it."
+> dorrit_first.7    # "What are they after?"
+	dorrit sad: dorrit_first.8    # "Salt. The nets taste of the river. Of course, my supper does too."
+	> dorrit_first.9    # "Then I will go and talk to them."
+		* start nets
+		dorrit surprised: dorrit_first.10    # "Talk? With that oar? Well. Three less, however you say it."
+	> dorrit_first.11    # "Not today."
+		dorrit: dorrit_first.12    # "Then I will knot, and they will chew."
+> dorrit_first.13    # "Not today."
+	dorrit: dorrit_first.14    # "Then I will knot, and they will chew."
+
+== dorrit_wait
+dorrit: dorrit_wait.1    # "Out of the gate to the right, where the reeds are loudest. I hear them from here."
+
+== dorrit_thanks
+dorrit glad: dorrit_thanks.1    # "Do you hear that? No? That is the best sound I had in weeks."
+dorrit: dorrit_thanks.2    # "My mother drew this. A coat of scales, light as a leaf. Hessa at the anvil can read it, I never could."
+kesra glad: dorrit_thanks.3    # "I know what to bring her, then. Scales I have seen today, from very near."
+
+== dorrit_day
+dorrit: dorrit_day.1    # "Forty knots before noon. My hands know the way alone."
+
+== dorrit_evening
+dorrit glad: dorrit_evening.1    # "Pim holds the lamp for me, and tells me what the clouds are doing."
+
+== cobb_first
+cobb glad: cobb_first.1    # "Bread, cord, honey cake! Cobb has it, or Cobb knows who ate it."
+cobb: cobb_first.2    # "And I buy. Bring me something I never had on my shelf, and I will see that there is more of it from then on."
+* shop cobb
+
+== cobb_day
+cobb: cobb_day.1    # "The shelf is open."
+* shop cobb
+
+== cobb_night
+cobb worried: cobb_night.1    # "At this hour? Quick, then, before the bread wakes up."
+* shop cobb
+
+== hessa_hello
+hessa: hessa_hello.1    # "The anvil is hot and I have nothing to put on it. Bring me a pattern and I will make it."
+
+== hessa_day
+hessa: hessa_day.1    # "What shall it be?"
+* craft hessa
+
+== hessa_first
+hessa surprised: hessa_first.1    # "Show me that. This is old Marrit's hand. A reed coat!"
+hessa: hessa_first.2    # "Three scales, two lengths of cord, and forty coins for the coal. I have wanted to try this for years."
+> hessa_first.3    # "Then let us make it."
+	* start coat
+	hessa glad: hessa_first.4    # "Cobb has cord. The scales, well. You know who wears them."
+	* craft hessa
+> hessa_first.5    # "Later."
+	hessa: hessa_first.6    # "The coal is patient. I am not."
+
+== hessa_wait
+if made reed_coat
+	hessa glad: hessa_wait.1    # "Turn round. Look at that. Not a seam to be seen."
+else
+	hessa: hessa_wait.2    # "Three scales, two lengths of cord, forty coins."
+	* craft hessa
+
+== hessa_thanks
+hessa glad: hessa_thanks.1    # "That coat is the best thing I ever made. Here, a piece of copper, I found it in the ashes. It is yours."
+
+== ormund_first
+ormund sad: ormund_first.1    # "Forty years I rang for the ferry. Now the bell is dumb."
+kesra: ormund_first.2    # "What happened to it?"
+ormund: ormund_first.3    # "They took its tongue out when the last boat sank. It lies in the old ferry house, behind the reeds."
+> ormund_first.4    # "I will fetch it. How does one get there?"
+	ormund glad: ormund_first.5    # "On the reeds. Not through them: on them. Put your foot where three stalks cross, and be gone before they notice."
+	* learn reed_step
+	* start bell
+> ormund_first.6    # "The last boat sank?"
+	ormund worried: ormund_first.7    # "Not by itself, girl. Boats do not do that by themselves."
+	ormund: ormund_first.8    # "Fetch me that tongue, and I will ring until somebody comes who can tell us more."
+	* learn reed_step
+	* start bell
+	ormund: ormund_first.9    # "Step where three stalks cross. The reeds will carry you."
+> ormund_first.10    # "I have to go."
+	ormund: ormund_first.11    # "Everybody has to go. Nobody has a ferry."
+
+== ormund_wait
+if has bell_tongue
+	ormund surprised: ormund_wait.1    # "Is that ... give it here, girl, give it here."
+else
+	ormund: ormund_wait.2    # "Past the reeds, to the right, at the very end. Step where three stalks cross."
+
+== ormund_thanks
+ormund glad: ormund_thanks.1    # "Hear that? They hear it on the other bank, I swear it."
+ormund: ormund_thanks.2    # "This charm hung on the ferry's lantern. I think your little light should have it."
+mote surprised: ormund_thanks.3    # "For me? It is heavier than I am!"
+
+== ormund_day
+ormund: ormund_day.1    # "One stroke for a boat, two for a storm, three for supper."
+
+== pim_day
+pim: pim_day.1    # "I have been standing here for a hundred hours. My shoe is in the well. My button is gone, too."
+pim sad: pim_day.2    # "It was brass."
+
+== pim_button
+pim surprised: pim_button.1    # "Is that my button?"
+> pim_button.2    # "Here. It has been on an adventure."
+	* take brass_button
+	* set pim_has_button
+	* give tin_key
+	pim glad: pim_button.3    # "Then you get my key! I found it in a fish. I do not know what it is for."
+	mote: pim_button.4    # "In a fish."
+> pim_button.5    # "No, this one is mine."
+	pim sad: pim_button.6    # "It looks a lot like my button."
+
+== pim_happy
+pim glad: pim_happy.1    # "Now I have one button and one shoe!"
+
+== berrin_day
+berrin: berrin_day.1    # "I light the lamps in the evening. In the daytime I walk past them and am proud."
+
+== berrin_lamps
+berrin glad: berrin_lamps.1    # "Eleven lamps, eleven matches. When I need a twelfth, it will rain."
+> berrin_lamps.2    # "Can one sleep here somewhere?"
+	berrin: berrin_lamps.3    # "On my bench. Nobody steals an old bench."
+	* rest morning
+> berrin_lamps.4    # "Good night, Berrin."
+	berrin: berrin_lamps.5    # "And to you both."
+
+== nets_button
+mote surprised: nets_button.1    # "Kesra! That one spat something out. It nearly hit me!"
+kesra: nets_button.2    # "A button. Brass. Somebody misses that."
+* give brass_button
+
+== bell_name
+mote worried: bell_name.1    # "There is something scratched on the inside. A name."
+kesra surprised: bell_name.2    # "That is my father's name."
+mote sad: bell_name.3    # "Then he was here, on the last boat."
+
+== mote_begin
+mote glad: mote_begin.1    # "A village! Do you smell that? Bread, and somebody's worries."
+mote: mote_begin.2    # "The woman with the nets looks at us."
+
+== mote_reeds
+mote worried: mote_reeds.1    # "Something in there is chewing."
+
+== mote_door
+mote: mote_door.1    # "Over there the reeds stand so thick that nobody gets through. Somebody in the village will know how."
+
+== mote_ferry
+mote: mote_ferry.1    # "So quiet. Even the frogs whisper."
+
+== mote_night
+mote: mote_night.1    # "I like nights. I am the brightest thing for miles."

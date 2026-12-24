@@ -2,6 +2,8 @@
 
 In games, story serves play. Players came to play: the story gives them a reason, a place to care about, and a feeling at the end. Keep it short, show more than you tell, and let the player do the important parts.
 
+This chapter is the short version, enough for a small game. For a game where story matters, go on to [22-STORY-BIBLE-AND-QUESTS.md](22-STORY-BIBLE-AND-QUESTS.md) (theme, arcs, quests, a filled-in example) and [23-DIALOGUE-AND-CUTSCENES.md](23-DIALOGUE-AND-CUTSCENES.md) (lines, choices, code, cameras).
+
 ---
 
 ## 1. Story shapes that fit games
@@ -55,7 +57,7 @@ Every important character has:
 
 **Character sheet (one per character, in the world bible):**
 ```
-Name:            (original, see section 8)
+Name:            (original, see section 9)
 Role:            hero / helper / rival / villain / shopkeeper
 Want / Need:
 Flaw:

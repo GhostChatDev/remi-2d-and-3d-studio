@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://7cq2avudmepk"
+path="res://.godot/imported/grass_light.webp-da4afbea4b8b49258756982fff65e146.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/grass_light.webp"
+dest_files=["res://.godot/imported/grass_light.webp-da4afbea4b8b49258756982fff65e146.image"]
+
+[params]
+

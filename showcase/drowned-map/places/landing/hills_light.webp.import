@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c5wsc5q20uvlb"
+path="res://.godot/imported/hills_light.webp-752a35c084c0cf952c8dff367b5c8054.image"
+
+[deps]
+
+source_file="res://game/places/landing/hills_light.webp"
+dest_files=["res://.godot/imported/hills_light.webp-752a35c084c0cf952c8dff367b5c8054.image"]
+
+[params]
+

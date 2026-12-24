@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Writes choices.json: every choice of Remi Studio, its words, its limits and its colours. The page (choices.js), the game
+(godot/choices.gd) and tools/remi.gd of the studio read only that file, so the three can never disagree.
+   python3 web/remi/tools/make_choices.py            after a change here; tests/page.test.js says when it was forgotten
+The moves come from moves.json, which tools/moves.gd reads out of the kit."""
+import json, math, pathlib, sys
+
+HERE = pathlib.Path(__file__).resolve().parent.parent
+
+
+# --- colours: mixed in a space where equal steps look equal (OKLCH) ------------------------------------------------------------------
+def hexed(L, C, h):
+    for _ in range(40):                                  # less colour until the screen can show it
+        a, b = C * math.cos(math.radians(h)), C * math.sin(math.radians(h))
+        l, m, s = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+        rgb = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+        if all(-0.002 <= v <= 1.002 for v in rgb):
+            break
+        C *= 0.95
+    return "#" + "".join("%02x" % round(255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)) for v in (min(max(x, 0), 1) for x in rgb))
+
+
+def mix(a, b, t):
+    turn = (b[2] - a[2] + 180) % 360 - 180
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + turn * t)
+
+
+def ramp(points, n):
+    """points: [(place 0..1, L, C, h)]"""
+    out = []
+    for i in range(n):
+        t = i / (n - 1)
+        k = max(j for j in range(len(points) - 1) if points[j][0] <= t + 1e-9)
+        a, b = points[k], points[k + 1]
+        out.append(hexed(*mix(a[1:], b[1:], (t - a[0]) / (b[0] - a[0]))))
+    return out
+
+
+# Moods: hue of the shadows, hue of the middle, how strong, and the hue of what hangs.
+MOODS = {
+    "mist": ("Mist", 265, 205, 1.0, 340), "meadow": ("Meadow", 235, 145, 1.25, 20),
+    "ember": ("Ember", 330, 35, 1.45, 285), "lilac": ("Lilac", 280, 312, 1.35, 200)}
+# Times: lightness of the darkest, of the middle and of the brightest tone; hue and strength of the sky near the light; the light itself; how high it stands (px in place.gd).
+TIMES = {
+    "morning": ("Morning", 0.175, 0.60, 0.96, 95, 0.055, 0.0, ["#7a2f3c", "#c4543f", "#f08c48", "#ffc566", "#ffe9a6", "#fffbe6"], 1750),
+    "noon": ("Noon", 0.21, 0.69, 0.98, 215, 0.035, 0.0, ["#8a5a2a", "#d08a3a", "#f4bc58", "#ffe08a", "#fff4c8", "#ffffff"], 1815),
+    "evening": ("Evening", 0.165, 0.53, 0.90, 52, 0.125, 0.45, ["#5a1838", "#a02c44", "#e4563c", "#ff8a4a", "#ffb868", "#ffe2a4"], 1712),
+    "night": ("Night", 0.12, 0.385, 0.76, 235, 0.045, 0.0, ["#26305e", "#4a5c94", "#8094c4", "#b4c8e4", "#dcecf8", "#ffffff"], 1790)}
+FIRST = {"air": ["#0b1020", "#141c34", "#1d2f4b", "#294661", "#3a6077", "#558089", "#7ba39a", "#a9c4a6", "#d9dfb6", "#fbf3cf"],      # mist in the morning is the tested place itself
+         "cloth": ["#241634", "#45264c", "#6e3c5e", "#9c5c6c", "#c98a80"]}
+
+
+def world(mood, time):
+    if (mood, time) == ("mist", "morning"):
+        return FIRST
+    _, dark, mid, much, cloth = MOODS[mood]
+    _, low, half, top, sky, strong, turns, _, _ = TIMES[time]
+    m = mix((half, 0.055 * much, mid), (half, 0.09, 25), turns)
+    air = ramp([(0, low, 0.030 * much, dark), (0.22, low + (half - low) * 0.36, 0.045 * much, dark + ((mid - dark + 180) % 360 - 180) * 0.35), (0.6, *m), (1, top, strong, sky)], 10)
+    return {"air": air, "cloth": ramp([(0, low + 0.02, 0.05, cloth - 25), (0.5, half * 0.72, 0.085, cloth), (1, half + 0.10, 0.08, cloth + 30)], 5)}
+
+
+COLOURS = {
+    "leaf": ("Leaf green", ["#17463a", "#2f9168", "#4db87a", "#86db93", "#c9f2b4"]), "sea": ("Sea", ["#0f3a48", "#1f7f8a", "#3fb8b4", "#8ae4d0", "#dcfbea"]),
+    "sky": ("Sky blue", ["#1a2f66", "#3268b4", "#4f9ee4", "#94cdf8", "#dff4ff"]), "night": ("Night blue", ["#0f1230", "#222a5c", "#3a478c", "#6478bc", "#a8bce4"]),
+    "lilac": ("Lilac", ["#26124a", "#54308a", "#8a54c4", "#bd8ae6", "#f0ccff"]), "rose": ("Rose", ["#5a1a44", "#b03c78", "#ec6ea0", "#ffa8c0", "#ffe0e4"]),
+    "red": ("Red", ["#4a1030", "#a02440", "#e04848", "#ff8a68", "#ffd0a8"]), "orange": ("Orange", ["#7a2f1c", "#d8652a", "#f5863a", "#ffa659", "#ffd29a"]),
+    "gold": ("Gold", ["#6e4418", "#c4841f", "#f2b63c", "#ffdc78", "#fff6cf"]), "sand": ("Sand", ["#5a4038", "#a07a5c", "#d4ae84", "#f0d8b0", "#fff6e0"]),
+    "snow": ("Snow", ["#3c4a70", "#8c9cbc", "#ccd8e8", "#f0f6fa", "#ffffff"]), "coal": ("Coal", ["#0a0a14", "#1e2030", "#363a50", "#5c6480", "#98a4bc"])}
+
+# A hero: his file in godot/heroes, two zones for colours (words, ramps of that file, his own colour), the light his blade leaves.
+HEROES = {
+    "remi": {"name": "Remi", "says": "the frog with the giant pencil", "zones": [["Skin", ["skin"]], ["Apron and pencil", ["apron"]]],
+             "blade": ["7a2f1c", "e06a2c", "ffb454", "ffe9a8", "ffffff"], "ghost": ["5cc98a", "3f9a72", "2f6f5c"], "show": ["#4db87a", "#f5863a"]},
+    "wanderer": {"name": "Wanderer", "says": "a short coat and a long scarf", "zones": [["Coat", ["coat"]], ["Scarf", ["sash"]]],
+                 "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "show": ["#4f86b8", "#f2742f"]},
+    "tin": {"name": "Tin", "says": "a small knight with a lamp inside", "zones": [["Armour", ["coat"]], ["Feather and cape", ["sash"]]],
+            "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["5c8ea4", "3f6a84", "2f4a66"], "show": ["#5c8ea4", "#e4564a"]},
+    "nettle": {"name": "Nettle", "says": "a pointed hood and a long cape", "zones": [["Hood and cape", ["coat"]], ["Lining", ["sash"]]],
+               "blade": ["143a3a", "2f8a72", "7ad8a4", "d4fbd0", "ffffff"], "ghost": ["8a54c4", "5f3a90", "43286a"], "show": ["#8a54c4", "#a6d69a"]}}
+
+# A slider goes from 0 to 100; 50 is the number we tested. at: the numbers at 0, 50 and 100, straight lines between them.
+FEEL = {
+    "jump": {"name": "Jump", "low": "small hops", "high": "over the house", "at": {"jump_height": [84.0, 138.0, 192.0], "kick_height": [84.0, 116.0, 146.0]}},
+    "air": {"name": "In the air", "low": "floaty", "high": "snappy", "at": {"rise_steps": [30, 20, 14], "fall_ratio": [1.0, 1.5, 2.1], "apex_part": [0.4, 0.5, 0.9]}},
+    "speed": {"name": "Speed", "low": "a stroll", "high": "a storm", "at": {"run_speed": [3.5, 5.75, 8.5], "dash_speed": [7.0, 10.0, 13.0], "kick_speed": [5.0, 6.6, 8.4]}},
+    "blow": {"name": "Weight of a blow", "low": "a feather", "high": "a hammer", "at": {"BLOW": [0.35, 1.0, 1.9]}},
+    "shake": {"name": "Shake", "low": "calm", "high": "an earthquake", "at": {"SHAKE": [0.0, 1.0, 2.0]}}}
+
+# The hero's body and all of his moving that no slider changes: way.js plays it, tests/test_remi.gd compares it with the kit.
+BODY = {"w": 28, "h": 72, "run_steps": 5, "stop_steps": 4, "air_steps": 6, "air_stop": 8, "fall_max": 15.0, "jump_cut": 0.35, "coyote": 6, "buffer": 6, "corner": 11,
+        "dash_steps": 18, "air_dash_steps": 14, "dash_rest": 4, "air_dashes": 1, "wall_slide": 3.3, "wall_reach": 8, "kick_lock": 7, "apex": 4}
+
+# A pose of the hero: every channel of DrwMoves with its limits, one pair for a number, more for a place. Lengths in his own measure, y down, degrees.
+POSE = {"hip": [[-1.5, 1.5], [-1.9, -0.1]], "lean": [[-180, 180]], "curl": [[-90, 90]], "twist": [[-1.5, 1.5]], "stretch": [[0.7, 1.4]], "neck": [[-90, 90]], "look": [[-90, 90]],
+        "hand_n": [[-1, 1], [-1, 1]], "hand_f": [[-1, 1], [-1, 1]], "bend_n": [[-1, 1]], "bend_f": [[-1, 1]], "grip": [[0, 1]], "blade": [[-900, 900]], "reach": [[0.3, 1.2]],
+        "spin": [[-720, 720]], "air": [[0, 1]], "foot_n": [[-1.8, 1.8], [-1.8, 0], [-90, 150]], "foot_f": [[-1.8, 1.8], [-1.8, 0], [-90, 150]], "wind": [[-60, 60], [-60, 60]]}
+# How he gets to a pose: the words of DrwMove.eased, and what they mean.
+EASES = {"both": "Soft", "out": "Quick, then soft", "in": "Slow, then quick", "linear": "Even", "snap": "All at once", "over": "Too far and back", "slow": "Very soft", "flow": "Without a stop"}
+
+# The yard: the room of the starter with coins in it. Its light can also be reached over the left wall, so it is no beginning here. Whoever leaves it as it is gets the tests of the starter as they are (tools/remi.gd).
+YARD = [
+    "############################################################", *["#..........................................................#"] * 4,
+    "#.....................................d....................#", *["#..........................................................#"] * 2,
+    "#...................................ooo.....ooo............#", "#..........................................f...............#",
+    "#..............................########################....#", "#..............................########################....#",
+    "#................................w...l.......w...l....#....#", "#............o........................................#....#",
+    "#............G........................................#....#", "#..........------.....................................#....#",
+    "#...........l.........................................#....#", "#.....a..............ooo...b..........c......h.......e.....#",
+    "#........................................................--#", "#..............................ooo.........................#",
+    "#...............................#..........................#".replace("...#...", ".###...", 1), "#...P..........................###.......f........f........#",
+    "############################################################", "############################################################"]
+
+
+def room(*puts):
+    """A room out of blocks: (sign, x, y) or (sign, x, y, wide, high), counted from the upper left corner; walls, ground and air are there."""
+    rows = [list("#" * 60)] + [list("#" + "." * 58 + "#") for _ in range(21)] + [list("#" * 60) for _ in range(2)]
+    for sign, x, y, *size in puts:
+        for j in range(size[1] if len(size) > 1 else 1):
+            for i in range(size[0] if size else 1):
+                rows[y + j][x + i] = sign
+    return ["".join(r) for r in rows]
+
+
+def start(name, says, rows, look, mood, time, tune, feel=None, main="own", second="own"):
+    return {"name": name, "says": says, "game": {"hero": {"look": look, "main": main, "second": second}, "world": {"mood": mood, "time": time},
+            "feel": {k: (feel or {}).get(k, 50) for k in FEEL}, "sound": {"tune": tune, "music": 6, "loud": 8}, "room": rows}}
+
+
+# Whole small games to begin with. The first one is what everybody meets first: run right, jump, one foe, and there is the light.
+# tests/page.test.js finds a way through each, tests/godot/test_remi.gd wins each in the real game.
+def starts():
+    return {
+        "steps": start("First steps", "one foe, and the light at the end", room(
+            ("P", 4, 21), ("a", 7, 17), ("b", 12, 17), ("#", 14, 21, 5), ("#", 19, 20, 6), ("o", 15, 19, 3), ("o", 20, 18, 4), ("c", 31, 17), ("f", 36, 21),
+            ("#", 44, 21, 3), ("#", 47, 20, 3), ("#", 50, 19, 9), ("o", 48, 18), ("o", 50, 17, 2), ("G", 55, 18)), "remi", "mist", "morning", "run"),
+        "climb": start("The climb", "up and up, plank after plank", room(
+            ("P", 5, 21), ("b", 10, 16), ("#", 12, 20, 5), ("-", 19, 17, 7), ("o", 21, 16, 3), ("-", 29, 14, 7), ("o", 31, 13, 3), ("#", 39, 11, 9), ("f", 44, 10),
+            ("-", 30, 8, 6), ("o", 31, 7, 3), ("-", 20, 5, 7), ("o", 22, 4, 3), ("#", 8, 5, 9), ("w", 11, 6), ("G", 11, 4), ("o", 30, 21, 5), ("o", 50, 21, 5)),
+            "nettle", "lilac", "night", "pond", {"air": 35, "jump": 60}),
+        "coins": start("Coin run", "fast, with fifty coins on the way", room(
+            ("P", 3, 21), ("o", 8, 21, 6), ("#", 16, 21, 2), ("o", 15, 18, 4), ("^", 20, 21, 2), ("o", 19, 17, 4), ("o", 24, 21, 4), ("-", 29, 18, 6), ("o", 29, 17, 6), ("o", 29, 21, 6), ("^", 37, 21, 3), ("o", 36, 17, 5),
+            ("#", 42, 20, 3, 2), ("o", 42, 19, 3), ("^", 46, 21, 2), ("o", 45, 16, 4), ("#", 49, 19, 3, 3), ("o", 49, 18, 3), ("o", 53, 21, 3), ("o", 11, 18, 2), ("G", 57, 21)), "wanderer", "meadow", "noon", "run", {"speed": 72, "shake": 35}),
+        "hall": start("Hall of hammers", "five foes, and heavy blows", room(
+            ("P", 4, 21), ("c", 11, 17), ("f", 15, 21), ("#", 21, 19, 12, 3), ("f", 28, 18), ("f", 38, 21), ("-", 35, 15, 9), ("o", 37, 14, 5), ("f", 44, 21), ("#", 48, 20, 3, 2), ("#", 51, 18, 8, 4), ("f", 53, 17), ("G", 57, 17),
+            ("w", 24, 1), ("w", 40, 1), ("h", 30, 15)), "tin", "ember", "evening", "clock", {"blow": 78, "shake": 65}),
+        "long": start("The long way", "over the roof and back, for good jumpers", room(
+            ("P", 4, 21), ("a", 6, 17), ("o", 21, 17, 3), ("b", 27, 17), ("#", 31, 20, 3, 2), ("o", 31, 19, 3), ("c", 37, 17), ("f", 41, 21), ("h", 44, 17), ("f", 50, 21), ("e", 52, 17), ("-", 57, 18, 2),
+            ("#", 31, 10, 24, 2), ("#", 54, 10, 1, 9), ("w", 33, 12), ("l", 37, 12), ("w", 45, 12), ("l", 49, 12), ("f", 43, 9), ("o", 44, 8, 3), ("o", 36, 8, 3), ("d", 36, 5),
+            ("-", 20, 12, 5), ("o", 21, 11, 3), ("#", 1, 12, 14), ("l", 11, 13), ("G", 6, 11)), "wanderer", "mist", "evening", "run")}
+
+
+TUNES = {
+    "run": {"name": "Run to the light", "says": "quick, a harp and a horn"}, "pond": {"name": "Moonlit pond", "says": "slow and round"},
+    "clock": {"name": "The clockwork", "says": "it ticks, it hurries"}, "none": {"name": "No tune", "says": "only steps and blows"}}
+
+# Own sounds: when one hears it, of what kind it is (the making: godot/sounds.gd), and the four dials, 0 to 100, 50 is the middle.
+NOISES = {"jump": "Jump", "land": "Landing", "step": "Step", "dash": "Dash", "swing": "Swing", "hit": "A hit", "hurt": "He is hurt", "fall": "A foe falls",
+          "coin": "Coin", "light": "The light", "start": "Start"}
+KINDS = {"chirp": "Chirp", "round": "Round", "zap": "Zap", "thump": "Thump", "puff": "Puff", "bell": "Bell", "string": "String", "knock": "Knock", "notes": "Notes", "crunch": "Crunch"}
+DIALS = {"high": ["Pitch", "deep", "high"], "long": ["Length", "short", "long"], "slide": ["Slide", "it falls", "it rises"], "rough": ["Edge", "soft", "rough"]}
+
+# The kinds of game. since: the number that a remi.json of this kind carries, so that an older page leaves it alone instead of breaking it. A kind without a room
+# has a road with dials: 0 none, 50 as tested (GameRoad.MANY 1.0), 100 twice as often. starts: beginnings of its own.
+GAMES = {
+    "side-action": {"name": "Find the light", "says": "a room, foes, and a way to the light", "since": 1, "room": True, "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes.", "keys": "Arrows walk, Z or space jumps, X hits, C dashes"},
+    "endless-run": {"name": "Endless run", "says": "he runs by himself, you jump and cut", "since": 2, "room": False, "canvas": "Your game. He runs by himself. Z or space jumps, once more in the air, X cuts.", "keys": "He runs by himself. Z or space jumps, once more in the air, X cuts",
+        "road": {"foes": ["Foes", "nobody", "a crowd"], "boxes": ["Boxes", "a free way", "boxes everywhere"], "spikes": ["Spikes", "none", "take care"], "holes": ["Holes", "firm ground", "one after another"], "coins": ["Coins", "none", "a rain of gold"]},
+        "starts": {
+            "sunny": {"name": "Sunny wood", "says": "a light way with a few boxes", "game": {"hero": {"look": "remi"}, "world": {"mood": "meadow", "time": "noon"}, "sound": {"tune": "run"}, "road": {"foes": 25, "boxes": 50, "spikes": 25, "holes": 50, "coins": 60}}},
+            "evening": {"name": "Red evening", "says": "fast, and many to cut", "game": {"hero": {"look": "tin"}, "world": {"mood": "ember", "time": "evening"}, "sound": {"tune": "clock"}, "road": {"foes": 85, "boxes": 65, "spikes": 45, "holes": 45, "coins": 45}}},
+            "gold": {"name": "Night of coins", "says": "gold on every step", "game": {"hero": {"look": "nettle"}, "world": {"mood": "mist", "time": "night"}, "sound": {"tune": "pond"}, "road": {"foes": 20, "boxes": 35, "spikes": 35, "holes": 60, "coins": 100}}}}}}
+
+SIGNS = {"#": ["block", "Block", "solid ground and walls"], "-": ["plank", "Plank", "jump through it from below"], "^": ["spikes", "Spikes", "they hurt"],
+         "o": ["coin", "Coin", "to be collected"], "f": ["foe", "Foe", "wants a fight"], "P": ["start", "Start", "here the hero begins"], "G": ["light", "The light", "here the game is won"],
+         ".": ["air", "Rubber", "takes away"]}
+
+
+def moves():
+    out = json.loads((HERE / "moves.json").read_text())
+    for move in out.values():
+        for key in move["keys"]:
+            for channel, v in key["pose"].items():
+                held = [min(max(n, low), high) for n, (low, high) in zip(v if isinstance(v, list) else [v], POSE[channel])]
+                key["pose"][channel] = held if isinstance(v, list) else held[0]
+    return out
+
+
+def main():
+    data = {
+        "about": "Written by tools/make_choices.py. Change it there.", "version": 2, "games": GAMES,
+        "name": {"first": "Little Lantern", "most": 24, "signs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-+/'"},
+        "heroes": HEROES, "colours": {k: {"name": n, "ramp": r} for k, (n, r) in COLOURS.items()},
+        "moods": {k: {"name": v[0]} for k, v in MOODS.items()},
+        "times": {k: {"name": v[0], "sun": v[7], "high": v[8]} for k, v in TIMES.items()},
+        "worlds": {m: {t: world(m, t) for t in TIMES} for m in MOODS},
+        "feel": FEEL, "body": BODY, "tunes": TUNES, "noises": NOISES, "kinds": KINDS, "dials": DIALS, "signs": SIGNS, "pose": POSE, "eases": EASES, "keys": 16, "moves": moves(),
+        "room": {"wide": 60, "high": 24, "tile": 24, "picture": [480, 270], "hidden": "abchdelw", "coins": 99, "foes": 12, "first": starts()["steps"]["game"]["room"], "starter": YARD}, "starts": starts(),
+        "first": {"hero": {"look": "remi", "main": "own", "second": "own"}, "world": {"mood": "mist", "time": "morning"},
+                  "feel": {k: 50 for k in FEEL}, "sound": {"tune": "run", "music": 6, "loud": 8}}}
+    for s in data["starts"].values():
+        assert all(len(r) == 60 for r in s["game"]["room"]) and len(s["game"]["room"]) == 24, [len(r) for r in s["game"]["room"]]
+    dense = data.pop("moves")                            # many numbers: one line for each move
+    text = json.dumps(data, indent=1)[:-2] + ',\n "moves": {\n' + ",\n".join('  "%s": %s' % (k, json.dumps(v, separators=(",", ":"))) for k, v in dense.items()) + "\n }\n}"
+    (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "choices.json").write_text(text + "\n")
+
+
+main()

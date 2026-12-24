@@ -1,0 +1,26 @@
+{
+	"quests": {
+		"nets": {
+			"kind": "main", "giver": "dorrit",
+			"steps": [
+				{"aims": [{"do": "hunt", "what": "nibbler", "n": 3}]},
+				{"aims": [{"do": "talk", "what": "dorrit"}]}],
+			"surprise": {"after": 1, "talk": "nets_button"},
+			"gives": {"xp": 40, "coins": 60, "patterns": ["reed_coat"]}},
+		"coat": {
+			"kind": "main", "giver": "hessa", "needs": "pattern reed_coat",
+			"steps": [
+				{"aims": [{"do": "craft", "what": "reed_coat"}]},
+				{"aims": [{"do": "talk", "what": "hessa"}]}],
+			"surprise": {"after": 2, "does": ["give copper"]},
+			"gives": {"xp": 40, "coins": 40}},
+		"bell": {
+			"kind": "side", "giver": "ormund",
+			"steps": [
+				{"aims": [{"do": "reach", "what": "old_ferry"}]},
+				{"aims": [{"do": "find", "what": "bell_tongue"}]},
+				{"aims": [{"do": "bring", "what": "bell_tongue", "to": "ormund"}]}],
+			"surprise": {"after": 2, "talk": "bell_name"},
+			"gives": {"xp": 70, "coins": 80, "items": {"ferry_charm": 1}}}
+	}
+}

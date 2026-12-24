@@ -1,0 +1,22 @@
+{
+	"creatures": {
+		"fernip": {"types": ["moss"], "base": [48, 50, 46, 40, 44, 42], "rate": 60, "exp": 64, "learn": [[1, "nudge"], [4, "glare"], [7, "leaf_flick"], [9, "prickle_seed"], [13, "sap_sip"], [17, "root_grip"]], "evolve": {"level": 11, "to": "brackhart"}},
+		"brackhart": {"types": ["moss"], "base": [64, 66, 62, 54, 58, 56], "rate": 50, "exp": 130, "learn": [[1, "nudge"], [1, "leaf_flick"], [9, "prickle_seed"], [13, "sap_sip"], [16, "root_grip"], [20, "steady"], [22, "sunbathe"], [26, "headlong"]], "evolve": {"level": 19, "to": "grovantler"}},
+		"grovantler": {"types": ["moss"], "base": [84, 90, 80, 68, 76, 74], "rate": 40, "exp": 200, "learn": [[1, "nudge"], [1, "leaf_flick"], [13, "sap_sip"], [16, "root_grip"], [19, "steady"], [24, "cairn_drop"], [28, "prickle_seed"], [32, "thicket_rush"]]},
+		"kindlam": {"types": ["flame"], "base": [44, 46, 42, 52, 42, 46], "rate": 60, "exp": 64, "learn": [[1, "nudge"], [4, "lull_hum"], [7, "candle_lick"], [9, "smoke_veil"], [13, "kiln_bump"], [17, "slow_burn"]], "evolve": {"level": 11, "to": "scorram"}},
+		"scorram": {"types": ["flame"], "base": [58, 62, 58, 68, 56, 60], "rate": 50, "exp": 130, "learn": [[1, "nudge"], [1, "candle_lick"], [9, "smoke_veil"], [13, "kiln_bump"], [16, "slow_burn"], [20, "headlong"], [26, "bellows_blast"]], "evolve": {"level": 19, "to": "bellowram"}},
+		"bellowram": {"types": ["flame"], "base": [78, 80, 74, 90, 72, 76], "rate": 40, "exp": 200, "learn": [[1, "nudge"], [1, "candle_lick"], [13, "kiln_bump"], [16, "slow_burn"], [19, "headlong"], [24, "landslip"], [30, "bellows_blast"], [33, "slow_burn"]]},
+		"dribblet": {"types": ["rain"], "base": [50, 40, 52, 48, 48, 32], "rate": 60, "exp": 64, "learn": [[1, "nudge"], [4, "damp_song"], [7, "drizzle"], [9, "stone_skin"], [13, "gutter_slap"], [17, "puddle_nap"]], "evolve": {"level": 11, "to": "gutterel"}},
+		"gutterel": {"types": ["rain"], "base": [66, 54, 70, 64, 64, 42], "rate": 50, "exp": 130, "learn": [[1, "nudge"], [1, "drizzle"], [9, "stone_skin"], [13, "gutter_slap"], [16, "puddle_nap"], [20, "rime_breath"], [26, "cloudburst"]], "evolve": {"level": 19, "to": "cisternaut"}},
+		"cisternaut": {"types": ["rain"], "base": [84, 70, 86, 82, 78, 48], "rate": 40, "exp": 200, "learn": [[1, "nudge"], [1, "drizzle"], [13, "gutter_slap"], [16, "puddle_nap"], [19, "rime_breath"], [27, "stone_skin"], [30, "cloudburst"]]},
+		"pebbin": {"types": ["stone"], "base": [52, 56, 66, 34, 48, 40], "rate": 140, "exp": 58, "learn": [[1, "nudge"], [5, "pebble_spit"], [8, "stone_skin"], [11, "cairn_drop"], [16, "glare"]], "evolve": {"level": 14, "to": "cairnox"}},
+		"cairnox": {"types": ["stone"], "base": [84, 94, 102, 50, 72, 56], "rate": 70, "exp": 150, "learn": [[1, "nudge"], [1, "pebble_spit"], [8, "stone_skin"], [11, "cairn_drop"], [18, "root_grip"], [24, "headlong"], [30, "landslip"]]},
+		"zittle": {"types": ["spark"], "base": [44, 36, 42, 56, 46, 54], "rate": 150, "exp": 56, "learn": [[1, "rattle"], [5, "static_nip"], [8, "dazzle"], [11, "filament"], [16, "croon"]], "evolve": {"level": 13, "to": "lampyrant"}},
+		"lampyrant": {"types": ["spark"], "base": [70, 60, 66, 92, 76, 86], "rate": 70, "exp": 150, "learn": [[1, "rattle"], [1, "static_nip"], [8, "dazzle"], [11, "filament"], [18, "croon"], [24, "candle_lick"], [28, "buzz_up"], [30, "storm_lantern"]]},
+		"whifflet": {"types": ["gale"], "base": [46, 50, 41, 44, 42, 58], "rate": 160, "exp": 55, "learn": [[1, "nudge"], [4, "puff"], [7, "pounce"], [11, "feather_cut"], [16, "updraft"]], "evolve": {"level": 13, "to": "galeron"}},
+		"galeron": {"types": ["gale"], "base": [78, 88, 70, 72, 72, 94], "rate": 75, "exp": 150, "learn": [[1, "nudge"], [1, "puff"], [7, "pounce"], [11, "feather_cut"], [18, "updraft"], [24, "gutter_slap"], [30, "high_wind"]]},
+		"rimekit": {"types": ["frost"], "base": [44, 48, 40, 50, 46, 54], "rate": 100, "exp": 60, "learn": [[1, "nudge"], [5, "cold_paw"], [8, "first_frost"], [11, "icicle"], [16, "rime_breath"]], "evolve": {"level": 15, "to": "hoarlynx"}},
+		"hoarlynx": {"types": ["frost"], "base": [76, 82, 70, 84, 72, 84], "rate": 60, "exp": 155, "learn": [[1, "nudge"], [1, "cold_paw"], [8, "first_frost"], [11, "icicle"], [16, "rime_breath"], [24, "pounce"], [30, "white_silence"]]},
+		"vesperal": {"types": ["spark", "gale"], "base": [80, 62, 76, 84, 84, 74], "rate": 30, "exp": 210, "learn": [[1, "rattle"], [1, "puff"], [10, "filament"], [14, "whirl"], [18, "great_toll"], [22, "lull_hum"], [28, "second_wind"], [34, "storm_lantern"]]}
+	}
+}

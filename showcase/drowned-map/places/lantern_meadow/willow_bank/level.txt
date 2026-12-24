@@ -1,0 +1,53 @@
+# Room 1.2, the willow bank. The bough with the apples hangs at 640, too high for one jump; ten foes have room on the floor below it, 1900 to 3000.
+wide: 5000
+start: 260
+hour: 18.7
+along: 5200
+layers: hills shore isles reeds near
+
+ground: 0 90 dry, 420 90 grass, 760 30, 1180 30, 1500 60, 1840 0, 3060 0, 3320 70, 3560 70
+ground: 3960 60 grass, 4300 120, 5000 120
+# a thick bough of the old apple tree, bent down by its own weight, carries him
+ledge: 1080 352 1440 unseen
+ledge: 3420 390 3760 wood
+ledge: 3960 560 4280 wood
+water: 3540 3990 -60
+
+thing: thorn 200 back
+thing: pollard 640 back
+thing: bush 960 back
+thing: bough 1560 back up=585
+thing: low_bough 1540 back up=335 flip
+thing: old_apple 1540 back
+thing: irises 1120 back
+thing: hut 2120 back size=0.9
+thing: irises 2900 back
+thing: rock 3080 back
+thing: pollard 3240 back flip
+thing: lily 3760 front up=-62
+thing: reeds 3610 back up=-110
+thing: boat 3820 back up=-84 flip
+thing: willow 4560 back flip
+thing: bush 4860 back
+thing: marigolds 4200 back
+thing: birdbox 4080 back
+thing: reeds 4960 front size=0.9
+thing: marigolds 1660 back
+
+life: dragonfly 3700 60 3
+life: butterfly 1000 220 2
+life: frog 3530
+life: frog 4010
+life: duck 3760
+life: fish 3760
+life: heron 3900
+life: cat_lies 3560 390
+life: snail 2480
+
+birds: 2400 6
+at: apples 1900 560
+at: foe 2000
+at: foe 2150
+at: foe 2300
+at: foe 2450
+at: foe 2600
