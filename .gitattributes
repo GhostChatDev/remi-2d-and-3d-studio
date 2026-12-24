@@ -2,6 +2,8 @@
 # A git clone still has everything. Only pictures and sounds, never code. Guard: design/source/archive.test.js
 design/**/*.png export-ignore
 handoff/pictures/*.jpg export-ignore
+shelf/demo/*.png export-ignore
+showcase/*/shots/*.jpg export-ignore
 proof/arcade/games/**/*.png export-ignore
 proof/arcade/games/**/*.wav export-ignore
 proof/arcade/games/**/*.ogg export-ignore
@@ -11,6 +13,7 @@ proof/arcade/games/**/*.glb export-ignore
 #   python3 tools/pictures/place.py paint proof/arcade/kit/world/places/meadow      godot --headless -s kit/sound/tools/make_sounds.gd -- held_moon   (in proof/arcade)
 #   godot --headless -s sound/make_sounds.gd   (in proof/relay-yard; the music of proof/ember-post is the same file)
 proof/arcade/kit/world/places/**/*.webp export-ignore
+showcase/*/places/**/*.webp export-ignore
 proof/arcade/kit/sound/bands/*.res export-ignore
 proof/relay-yard/sound/*.wav export-ignore
 proof/ember-post/sound/music.wav export-ignore

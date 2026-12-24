@@ -37,10 +37,10 @@ test('a copy of the studio as one file', { skip }, async (t) => {
 
   await t.test('lacks only pictures and sounds of the handbook and the example games, and what a command makes anew', () => {
     const gone = git('ls-tree', '-r', '-z', '--name-only', 'HEAD').stdout.split('\0').filter((f) => f && !fs.existsSync(path.join(copy, f)));
-    const wrong = gone.filter((f) => !/^((design|proof\/arcade\/games)\/.*\.(png|wav|ogg|res|glb)|handoff\/pictures\/[^/]+\.jpg)$/.test(f));
+    const wrong = gone.filter((f) => !/^((design|proof\/arcade\/games)\/.*\.(png|wav|ogg|res|glb)|handoff\/pictures\/[^/]+\.jpg|shelf\/demo\/[^/]+\.png|showcase\/[^/]+\/shots\/[^/]+\.jpg)$/.test(f));
     // What a command makes anew: allowed only while the text or code it is made from is in the copy.
     const madeFrom = (f) => {
-      const [, place] = f.match(/^(proof\/arcade\/kit\/world\/places\/[^/]+\/)[^/]+\.webp$/) || [];
+      const [, place] = f.match(/^((?:proof\/arcade\/kit\/world|showcase\/[^/]+)\/places\/[^/]+\/)[^/]+\.webp$/) || [];
       const [, band] = f.match(/^(proof\/arcade\/kit\/sound\/bands\/[^/]+)\.res$/) || [];
       if (place) return [place + 'place.txt', 'tools/pictures/place.py'];
       if (band) return [band + '.txt', 'proof/arcade/kit/sound/tools/make_sounds.gd'];
