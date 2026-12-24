@@ -6,6 +6,7 @@ extends GameMain
 ##   {"do": "draw", "on": true}               the world stands still and the picture goes where {"do": "show", "x": 0, "y": 306} says
 ##   {"do": "clip", "clip": "run"}            shows the page every picture of a move; {"do": "pose", ...} one pose: both see moves.gd
 ##   {"do": "hear", "sound": "jump"}          plays one sound by itself and tells the page its line: {"e": "noise", "wave": [...]}
+##   {"do": "picture", "id": "p1", "wide": 1280}   the next drawn screen: {"e": "picture", "id": "p1", "w": ..., "h": ..., "data": "<PNG base64>"} or error "none"
 ##   {"do": "touch", "on": true}              thumbs play: no keys on the title, and instead of a key over his head the page is told which button: {"e": "want", "acts": ["act_jump"]}
 ##   {"do": "tap"} a finger on the picture: begins, or goes on     {"do": "again"} from the start of the room
 ##   {"do": "project", "zip": "/remi/project.zip", "choices": {}}      the whole Godot project (project.gd): {"e": "project", "files": {path: base64}}, only what is not as in the zip
@@ -145,6 +146,29 @@ func hear(line: String) -> void:
 			_zip = str(w.get("zip"))
 		"clip": _moves.tell(str(w.get("clip")))
 		"pose": _moves.pose(w)
+		"picture": _picture(w.get("id"), w.get("wide"))
+
+
+## Read the finished viewport, even when the game is paused or on its title.
+func _picture(id: Variant, wide: Variant) -> void:
+	var answer := {"e": "picture", "id": id if id is String else "", "error": "none"}
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		_say(answer)
+		return
+	var width := 1280
+	if (wide is float or wide is int) and is_finite(wide):
+		width = int(clampf(wide, 160.0, 1920.0))
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	if image != null and not image.is_empty():
+		if image.get_width() > width:
+			var height := maxi(1, roundi(float(image.get_height()) * width / image.get_width()))
+			image.resize(width, height, Image.INTERPOLATE_LANCZOS)
+		var png := image.save_png_to_buffer()
+		if not png.is_empty():
+			answer.erase("error")
+			answer.merge({"w": image.get_width(), "h": image.get_height(), "data": Marshalls.raw_to_base64(png)})
+	_say(answer)
 
 
 func _number(v: Variant) -> float:

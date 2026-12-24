@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|kinds|kinds-desk|kinds-phone|roofs|roofs-desk|roofs-phone|roofs-side|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|picture|kinds|kinds-desk|kinds-phone|roofs|roofs-desk|roofs-phone|roofs-side|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
@@ -125,7 +125,25 @@ async function person(browser, name, how, url) {
   await page.locator('.builders').scrollIntoViewIfNeeded(); await wait(250); await shot('a-build'); await page.getByRole('button', { name: 'Copy the order for Ghost Duo' }).click(); await wait(500);
   const order = await page.evaluate(() => navigator.clipboard.readText()); check(/make it 3D/.test(order) && /For Ghost Duo:/.test(order) && order.includes('remi.json:') && /Ghost Duo/.test(await page.locator('#says').textContent()), 'the order for the one who was tapped is copied');
 
-  await tool('keep'); await shot('b-keep'); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save the file' }).click()]), saved = path.join(SHOTS, name + '.remi.json'); await file.saveAs(saved);
+  await tool('keep'); await shot('b-keep');
+  const take = page.getByRole('button', { name: 'Take a picture', exact: true });
+  const [picture] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), phone ? take.tap() : take.click()]);
+  check(picture.suggestedFilename() === 'moss-bell.png', 'PICTURE: the file is named after Moss Bell');
+  const picturePath = path.join(SHOTS, `${name}-moss-bell.png`);
+  await picture.saveAs(picturePath);
+  const png = fs.readFileSync(picturePath);
+  check(png.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')), 'PICTURE: the download has a PNG header');
+  const visible = await page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+    const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const g = canvas.getContext('2d'); g.drawImage(bitmap, 0, 0); bitmap.close();
+    const pixels = g.getImageData(0, 0, canvas.width, canvas.height).data;
+    let light = 0; for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3] > 0 && Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) > 24) light++;
+    return canvas.width > 0 && canvas.width <= 1280 && canvas.height > 0 && light > canvas.width * canvas.height / 100;
+  }, png.toString('base64'));
+  check(visible, 'PICTURE: the PNG decodes as a nonblank game image');
+  await page.getByText('Picture saved.', { exact: true }).waitFor();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save the file' }).click()]), saved = path.join(SHOTS, name + '.remi.json'); await file.saveAs(saved);
   n = await now(page); check(JSON.stringify(JSON.parse(fs.readFileSync(saved))) === JSON.stringify(n) && n.way.length > 0, 'KEEP: the file holds everything, with the way');
   await page.locator('.box').fill('{"hello": 1}'); await page.getByRole('button', { name: 'Open the text' }).click(); check(/none of my games/.test(await page.locator('#says').textContent()), 'a wrong text is refused in plain words');
   await page.evaluate(() => Remi.app.wish('new game')); await wait(500); check((await now(page)).name !== n.name || (await now(page)).hero.look === 'remi', 'a new game'); await tool('keep');
@@ -349,6 +367,30 @@ async function sound(browser, url) {
 }
 
 /** Another kind of game with one tap: he runs, the road has its dials, everything chosen before stays, and Undo leads back into the room. */
+/** The eyes: Remi.game.picture() without the button, whatever the game is doing, in both kinds. Each picture has to look like what the screen shows. */
+async function pictures(browser, url) {
+  console.log('\n--- pictures'); const errors = [], page = await open(browser, { viewport: { width: 1440, height: 900 } }, errors, url); await ready(page); await wait(1200);
+  const take = (name, wide) => page.evaluate(async (wide) => {
+    const p = await Remi.game.picture(wide), map = await createImageBitmap(p.blob), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 32; c.height = 18; g.drawImage(map, 0, 0, 32, 18);
+    const bytes = new Uint8Array(await p.blob.arrayBuffer()); let s = ''; bytes.forEach((b) => { s += String.fromCharCode(b); });
+    return { w: p.w, h: p.h, real: [map.width, map.height], small: Array.from(g.getImageData(0, 0, 32, 18).data).filter((_, i) => i % 4 < 3), png: btoa(s) };
+  }, wide).then((p) => { fs.writeFileSync(path.join(SHOTS, `picture-${name}.png`), Buffer.from(p.png, 'base64')); return p; });
+  const mode = (is) => page.waitForFunction((is) => Remi.app.game().mode === is, is, { timeout: 20000 }), seen = {};
+  for (const kind of ['a room', 'an endless run']) {
+    if (kind !== 'a room') { await page.evaluate(() => Remi.app.set({ kind: 'endless-run' })); await wait(1500); }
+    await page.evaluate(() => Remi.game.send({ do: 'title' })); await mode('title'); await wait(400); const title = await take(kind.replace(/ /g, '-') + '-title', 640);
+    await page.evaluate(() => Remi.game.send({ do: 'play' })); await mode('play'); await wait(400); const play = await take(kind.replace(/ /g, '-') + '-play', 640);
+    await page.evaluate(() => Remi.game.send({ do: 'pause' })); await mode('pause'); await wait(400); const pause = await take(kind.replace(/ /g, '-') + '-pause', 640);
+    for (const [what, p] of [['the title', title], ['play', play], ['pause', pause]]) check(p.w === 640 && p.h === 360 && p.real.join() === '640,360' && Math.max(...p.small) - Math.min(...p.small) > 40, `${kind}: a picture of ${what}, ${p.w} x ${p.h}, not black and not of one colour`);
+    check(apart(title.small, play.small) > 1 && apart(play.small, pause.small) > 1, `${kind}: title, play and pause look different`); seen[kind] = play;
+    await page.evaluate(() => Remi.game.send({ do: 'pause' })); await mode('play');
+  }
+  check(apart(seen['a room'].small, seen['an endless run'].small) > 1, 'the two kinds look different');
+  const two = await page.evaluate(() => Promise.all([Remi.game.picture(320), Remi.game.picture(480), Remi.game.picture(5), Remi.game.picture('wide')]).then((l) => l.map((p) => p.w)));
+  check(two[0] === 320 && two[1] === 480 && two[2] === 160 && two[3] > 480 && two[3] <= 1280, 'several at once: each gets its own, wrong widths do no harm: ' + two);
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 async function kinds(browser, name, how, url) {
   console.log('\n--- kinds, ' + name); const errors = [], phone = name === 'phone', page = await open(browser, how, errors, url); await ready(page); await wait(700); page.setDefaultTimeout(15000);
   const tool = async (id) => { await page.locator((phone ? '.tabs ' : '#nav ') + `[data-tool=${id}]`).click(); await wait(300); }, shot = (what) => page.screenshot({ path: path.join(SHOTS, `kinds-${name}-${what}.png`) }), was = () => page.evaluate(() => Remi.app.game()), says = () => page.locator('#says').textContent(), tell = async (t) => { await page.locator('#wish').fill(t); await page.locator('#wish').press('Enter'); await wait(400); };
@@ -541,6 +583,7 @@ async function thumbs(browser, url) {
     if (!ONLY || ONLY === 'odd') { await oddDesk(browser, url); await oddPhone(browser, url); }
     if (made) { await outOfTheZip(browser, made.zipFile, made.n); await badDay(browser, url); }
     if (!ONLY || ONLY === 'sound') await sound(browser, url);
+    if (!ONLY || ONLY === 'picture') await pictures(browser, url);
     if (!ONLY || /^kinds(-desk)?$/.test(ONLY)) await kinds(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^kinds(-phone)?$/.test(ONLY)) await kinds(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || /^roofs(-desk)?$/.test(ONLY)) await roofs(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);

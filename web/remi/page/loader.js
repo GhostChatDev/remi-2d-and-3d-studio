@@ -90,6 +90,7 @@
           if (word.e === 'ready') { clearTimeout(late); opened = true; letGo(o.canvas); Remi.game.send({ do: 'touch', on: thumbs }); fine(word); }
           if (word.e === 'want') document.querySelectorAll('.thumb').forEach(function (b) { b.classList.toggle('want', word.acts.some(function (a) { return b.dataset.act === 'ring' ? WAYS.indexOf(a.slice(4)) >= 0 : a === 'act_' + b.dataset.act; })); });
           if (word.e === 'paints') supply('paints', word.on);
+          if (word.e === 'picture') { receivePicture(word); return; }
           if (waits[word.e]) waits[word.e](word);
           o.onEvent(word);
         } };
@@ -201,8 +202,33 @@
     });
   }
 
+  var pictures = new Map(), pictureNumber = 0;
+
+  function picture(wide) {
+    return new Promise(function (resolve, reject) {
+      var id = 'p' + (++pictureNumber);
+      var late = setTimeout(function () { pictures.delete(id); reject(new Error('picture timed out')); }, 5000);
+      pictures.set(id, { resolve: resolve, reject: reject, late: late });
+      try { Remi.game.send({ do: 'picture', id: id, wide: wide }); }
+      catch (e) { clearTimeout(late); pictures.delete(id); reject(e); }
+    });
+  }
+
+  function receivePicture(word) {
+    var request = pictures.get(word.id);
+    if (!request) return;
+    clearTimeout(request.late); pictures.delete(word.id);
+    try {
+      if (word.error || !Number.isInteger(word.w) || word.w < 1 || !Number.isInteger(word.h) || word.h < 1 || typeof word.data !== 'string') throw new Error('no picture');
+      var text = atob(word.data);
+      if (text.slice(0, 8) !== '\x89PNG\r\n\x1a\n') throw new Error('not a PNG');
+      var png = Uint8Array.from(text, function (c) { return c.charCodeAt(0); });
+      request.resolve({ w: word.w, h: word.h, blob: new Blob([png], { type: 'image/png' }) });
+    } catch (e) { request.reject(e); }
+  }
+
   Remi.game = {
-    open: open, fit: fit, pad: pad, get: get, ask: ask, supply: supply,
+    open: open, fit: fit, pad: pad, get: get, ask: ask, supply: supply, picture: picture,
     file: function (path, all) { engine.copyToFS(path, all); },              // a file for the game to read
     send: function (what) { if (opened && root.RemiPage && root.RemiPage.tell) root.RemiPage.tell(JSON.stringify(what)); },
     running: function () { return opened; }
