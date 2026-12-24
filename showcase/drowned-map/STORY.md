@@ -34,7 +34,7 @@ The feast of lamps on the landing. Remi carries the pencils. All at once the lam
 | 1.1 The mown field | 3 | first nibblers, three, then five. Four strokes, roll. |
 | 1.2 The willow bank | 3 | **pond leap and pencil wheel**, taught by apples that hang too high for one jump: leap twice, spin, and it rains apples on the crowd below the branch. Upstroke on the way |
 | 1.3 The broken lamp | 3 | a light shivers in the reeds: Mote. Sparks. They don't like each other at all |
-| 1.4 The ditch | 3 | flitters come over the water; first chest, first pattern (the reed scarf) |
+| 1.4 The ditch | 3 | too wide for two leaps: **the whirligig** carries him across; flitters come over the water and fly into the rotor; first chest, first pattern (the reed scarf) |
 | 1.5 The ferry post | 3 | first lamp that is lit again: save, quick travel. The meadow glows. The bell of the landing answers |
 | *The Ferry Road, dusk, haze* | | |
 | 1.6 The jetties | 3 | planks over the water; a crowd too big for four strokes: the compass whirl is found here |
@@ -85,7 +85,7 @@ A stormy morning, three weeks later. Remi's crooked line on the Map has moved in
 | 2.4 The hut of the first line | 4 | a very old mapmaker's hut. **Draw**: a line in the air that carries |
 | 2.5 **The Folded Stag** | 5 | half-way boss: a stag folded from the map of a wood. It folds itself new: stag, crane, wall. Draw above it, big blows on the creases. It turns back into a wood, birds and all |
 | *The Paper Mill, wind, noon* | | |
-| 2.6 The rag yard | 3 | wind lifts and pushes; drawn lines sail |
+| 2.6 The rag yard | 3 | wind lifts and pushes, the whirligig rides on it up to the roofs; drawn lines sail |
 | 2.7 The great press | 4 | plates that come down in time with the music; foes can be lured under them |
 | 2.8 The drying loft | 3 | sheets hang like walls, shadows behind them strike first |
 | 2.9 The ink cellar | 4 | black water; ink refills the meter, but ink blots grow into foes when one spills it |
