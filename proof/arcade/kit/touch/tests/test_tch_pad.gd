@@ -1,5 +1,6 @@
 extends TestKit
-## Real touches on the pad come out as actions, never lost, never stuck, and never as a mouse click for the game below.
+## Real touches on the pad come out as actions, never lost, never stuck, and never as a mouse click for the game below. In every project, whatever its picture is:
+## ways of a finger are in points.
 
 const PLAY: Dictionary = {"move": "cross", "buttons": [["A", "JUMP"], ["X", "CUT"], ["RT", "SUPER"]]}
 const ROAM: Dictionary = {"move": "stick", "look": true, "buttons": [["A", "JUMP"]]}
@@ -39,14 +40,14 @@ func run() -> void:
 	await frames(2)
 	check(Input.is_action_pressed("t_a"), "a touch on A is button A of controller 1")
 	touch(1, _at("RT"), true)
-	touch(2, pad.spots.pad.at + Vector2(-60, 60), true)
+	touch(2, pad.spots.pad.at + Vector2(-60, 60) * pad.point, true)
 	await frames(2)
 	check(Input.is_action_pressed("t_a") and Input.is_action_pressed("t_rt") and Input.is_action_pressed("t_l") and Input.is_action_pressed("t_d"), "three fingers: A, the trigger, and left with down")
-	drag(2, pad._middle + Vector2(70, 0))
+	drag(2, pad._middle + Vector2(70, 0) * pad.point)
 	await frames(HOLDS)
 	check(Input.is_action_pressed("t_r") and not Input.is_action_pressed("t_l") and not Input.is_action_pressed("t_d"), "the thumb rolls over to the right")
-	drag(2, pad._middle + Vector2(400, 0))
-	drag(2, pad._middle + Vector2(-60, 0))
+	drag(2, pad._middle + Vector2(400, 0) * pad.point)
+	drag(2, pad._middle + Vector2(-60, 0) * pad.point)
 	await frames(HOLDS)
 	check(Input.is_action_pressed("t_l") and not Input.is_action_pressed("t_r"), "far out and a short move back is already the other way")
 	for i in 3:
@@ -79,7 +80,7 @@ func run() -> void:
 	check(_none(), "another layout lets go of everything")
 	touch(0, Vector2.ZERO, false)
 
-	touch(0, pad.spots.pad.at + Vector2(60, 0), true)
+	touch(0, pad.spots.pad.at + Vector2(60, 0) * pad.point, true)
 	await frames(2)
 	check(Input.get_action_strength("t_sx") > 0.4, "the stick has a strength: %.2f" % Input.get_action_strength("t_sx"))
 	var free := Vector2(root.get_visible_rect().size.x * 0.55, 80)

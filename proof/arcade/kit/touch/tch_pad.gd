@@ -41,7 +41,11 @@ static func begin(p_layouts: Dictionary) -> void:
 	_one = TchPad.new()
 	_one.name = "TchPad"
 	_one.layouts = p_layouts
-	(Engine.get_main_loop() as SceneTree).root.add_child(_one)
+	var root := (Engine.get_main_loop() as SceneTree).root
+	if root.is_node_ready():
+		root.add_child(_one)
+	else:                                    # asked for by the first scene while it is still coming in
+		root.add_child.call_deferred(_one)
 
 
 ## Is a finger the main pointer here? Known before the first touch.
@@ -170,6 +174,7 @@ func _mouse_of_finger(event: InputEventMouse) -> void:
 	elif layout.get("tap", false):         # games that read the mouse as an action do not know the made-up mouse: tell them again
 		get_viewport().set_input_as_handled()
 		var real := event.xformed_by(get_viewport().get_final_transform())
+		real.global_position = real.position                       # xformed_by leaves that one as it was: a stretched picture had the mouse elsewhere
 		real.device = InputEventMouseButton.new().device          # what a real mouse has
 		Input.parse_input_event(real)
 	if event is InputEventMouseButton and not event.pressed:
