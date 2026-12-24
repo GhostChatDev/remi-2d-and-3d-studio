@@ -16,6 +16,7 @@ extends GameMain
 ## Pictures and tunes from outside have one door each: wear(sheet), paint(ramps, high), tune(path).
 
 const Choices := preload("res://remi/choices.gd")
+const IDLE: int = 300                            # steps without a button: nobody plays
 const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
 const PAINT: Shader = preload("res://remi/paint.gdshader")
 const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run", "run-shoot": "res://remi/kinds/run-shoot"}      # what tools/build.js laid there; "side-action" is the game itself
@@ -48,6 +49,7 @@ var _want: Array = []                            # the buttons that the page lig
 var _since: int = 0                              # steps since the last change of mode
 var _shot: ShootBot = null                       # he shoots for the guide, where there is a gun
 var _big: GameBoiler = null                      # the big one of run-shoot, until he has woken it
+var _alone: int = IDLE                           # steps since the last button
 var _zip: String = ""                            # somebody waits for the whole project
 
 
@@ -392,6 +394,7 @@ func build() -> void:
 	super()
 	_guide = null
 	_shot = null
+	_alone = IDLE
 	_was = {}
 	_big = null
 	_paint_place()
@@ -560,6 +563,11 @@ func _moved(what: String, how: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_alone = 0 if ActInput.read() != 0 or _guide != null else _alone + 1
+	if studio and _alone >= IDLE and room is GameRoof:      # somebody turns dials or reads: nobody shoots him down meanwhile
+		for f: Variant in room.foes:
+			if is_instance_valid(f):
+				f.rest_left = maxi(f.rest_left, 40)
 	if mode == Mode.PLAY and room.hero.glad and (absf(room.hero.vel.x) > 0.3 or room.hero.vel.y < 0.0):
 		room.hero.glad = false
 	if _dials > 0:

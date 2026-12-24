@@ -383,6 +383,17 @@ func _roof() -> void:
 	big.take({"name": "x", "damage": 9999, "dir": 1, "knock": 0.0, "break": true})
 	await frames(200)
 	check(_heard("big").any(func(w: Dictionary) -> bool: return w.how == "down") or big.awake(), "and that it is down %s" % [_heard("big")])
+	await _tell({"do": "again"})
+	game.studio = true
+	await frames(900)
+	check(game.room.hero.hp == game.room.hero.feel.max_hp and game.mode == GameMain.Mode.PLAY, "while one turns dials for a quarter of a minute nobody shoots him down")
+	await _tell({"do": "press", "act": "down", "down": true}, 4)
+	await _tell({"do": "press", "act": "down", "down": false}, 4)
+	hero = game.room.hero
+	for i in 290:
+		await frames(1)
+	check(hero.hp < hero.feel.max_hp, "but whoever plays has to look out")
+	game.studio = false
 	await _tell({"do": "way", "way": []})
 	check((game.room as GameRoof).quiet and (game.room as GameRoof).burns(), "Show me: the light burns, and the big one sleeps on")
 	await _tell({"do": "draw", "on": true})
