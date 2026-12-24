@@ -125,7 +125,25 @@ async function person(browser, name, how, url) {
   await page.locator('.builders').scrollIntoViewIfNeeded(); await wait(250); await shot('a-build'); await page.getByRole('button', { name: 'Copy the order for Ghost Duo' }).click(); await wait(500);
   const order = await page.evaluate(() => navigator.clipboard.readText()); check(/make it 3D/.test(order) && /For Ghost Duo:/.test(order) && order.includes('remi.json:') && /Ghost Duo/.test(await page.locator('#says').textContent()), 'the order for the one who was tapped is copied');
 
-  await tool('keep'); await shot('b-keep'); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save the file' }).click()]), saved = path.join(SHOTS, name + '.remi.json'); await file.saveAs(saved);
+  await tool('keep'); await shot('b-keep');
+  const take = page.getByRole('button', { name: 'Take a picture', exact: true });
+  const [picture] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), phone ? take.tap() : take.click()]);
+  check(picture.suggestedFilename() === 'moss-bell.png', 'PICTURE: the file is named after Moss Bell');
+  const picturePath = path.join(SHOTS, `${name}-moss-bell.png`);
+  await picture.saveAs(picturePath);
+  const png = fs.readFileSync(picturePath);
+  check(png.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')), 'PICTURE: the download has a PNG header');
+  const visible = await page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+    const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const g = canvas.getContext('2d'); g.drawImage(bitmap, 0, 0); bitmap.close();
+    const pixels = g.getImageData(0, 0, canvas.width, canvas.height).data;
+    let light = 0; for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3] > 0 && Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) > 24) light++;
+    return canvas.width > 0 && canvas.width <= 1280 && canvas.height > 0 && light > canvas.width * canvas.height / 100;
+  }, png.toString('base64'));
+  check(visible, 'PICTURE: the PNG decodes as a nonblank game image');
+  await page.getByText('Picture saved.', { exact: true }).waitFor();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save the file' }).click()]), saved = path.join(SHOTS, name + '.remi.json'); await file.saveAs(saved);
   n = await now(page); check(JSON.stringify(JSON.parse(fs.readFileSync(saved))) === JSON.stringify(n) && n.way.length > 0, 'KEEP: the file holds everything, with the way');
   await page.locator('.box').fill('{"hello": 1}'); await page.getByRole('button', { name: 'Open the text' }).click(); check(/none of my games/.test(await page.locator('#says').textContent()), 'a wrong text is refused in plain words');
   await page.evaluate(() => Remi.app.wish('new game')); await wait(500); check((await now(page)).name !== n.name || (await now(page)).hero.look === 'remi', 'a new game'); await tool('keep');
