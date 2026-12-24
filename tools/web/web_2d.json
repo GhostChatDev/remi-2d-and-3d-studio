@@ -123,8 +123,8 @@
  ],
  "zip": {
   "file": "web_2d.zip",
-  "bytes": 6883963,
-  "sha256": "a3152428188997097b23d564eac79fc1bf2edf45954ed1924a6ed310567a3ff1"
+  "bytes": 6578392,
+  "sha256": "c7d014e99e999c99a60ec331209545cf6188ddf716bb4dfcddf2ce61accf2058"
  },
  "wasm": {
   "bytes": 26612748,
