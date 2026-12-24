@@ -42,7 +42,7 @@ func run() -> void:
 		else:
 			print("NOT CHECKED: %s in less than a minute. It took %.0f s, but %.1f programs were waiting for each core before it began" % [kind, seconds, busy])
 		check("ok    tests/test_play.gd" in out[0] and "ok    tests/test_rules.gd" in out[0], "%s: a bot played it to the goal, its rules hold" % kind)
-		for file in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", "tools/pictures/hero.py", "tools/pictures/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml", "game/data.gd", "game/hero_body.gd", "game/foe_body.gd", "game/place.gd", "art/hero.png", "art/foe.json", "art/place.json"]:
+		for file in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", "tools/pictures/hero.py", "tools/apps/games.mjs", "tools/apps/games/sign.mjs", "tools/apps/games/test-key.pem", "tools/apps/.gdignore", "tools/pictures/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml", "game/data.gd", "game/hero_body.gd", "game/foe_body.gd", "game/place.gd", "art/hero.png", "art/foe.json", "art/place.json"]:
 			check(FileAccess.file_exists(game.path_join(file)), "%s: %s" % [kind, file])
 		check(FileAccess.get_file_as_string(game.path_join("AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % kind)
 		check("node tools/godot/cli.mjs" in FileAccess.get_file_as_string(game.path_join("AGENTS.md")), "%s: AGENTS.md says how to reach the Godot tools" % kind)
@@ -103,10 +103,12 @@ func _settings(kind: String, game: String) -> void:
 			var inside: String = presets.get_value(part, "include_filter")
 			var outside: String = presets.get_value(part, "exclude_filter")
 			check("*.json" in inside and "*.txt" in inside and "tests/*" in outside and "tools/*" in outside and ".mcp.json,opencode.json" in outside, "%s: %s takes data files along and leaves tests, tools and the settings of AI apps at home" % [kind, names[-1]])
-	check(names == ["Web", "Windows", "macOS", "Linux"], "%s: web, Windows, macOS, Linux" % kind)
+	check(names == ["Web", "Windows", "macOS", "Linux", "Android", "iOS"], "%s: web, Windows, macOS, Linux, Android, iOS" % kind)
 	var web: String = presets.get_value("preset.0.options", "custom_template/release")
 	check(web.begins_with("res://tools/web/web_") and FileAccess.file_exists(game.path_join(web.trim_prefix("res://"))), "%s: a web page needs no download, its template lies in the game" % kind)
 	check(presets.get_value("preset.2.options", "application/bundle_identifier") == "com.example.mosslantern", "%s: a bundle name of its own" % kind)
+	check(presets.get_value("preset.4.options", "package/unique_name") == "com.example.mosslantern" and presets.get_value("preset.5.options", "application/bundle_identifier") == "com.example.mosslantern", "%s: the same name on Android and iPhone" % kind)
+	check(project.get_value("display", "window/handheld/orientation") == DisplayServer.SCREEN_SENSOR_LANDSCAPE and project.get_value("application", "config/quit_on_go_back") == false, "%s: a phone turns it sideways, and Back does not end it" % kind)
 
 
 ## What a player gets, with the link to the editor switched on as a person may have it: the game, and nothing of the workshop.

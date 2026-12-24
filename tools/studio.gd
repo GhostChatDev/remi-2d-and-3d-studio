@@ -119,6 +119,9 @@ func _new(kind: String, folder: String, title: String, wanted: Array = [], remi:
 		for file in _files(home.path_join(tool)):
 			if not file.begins_with("tests/") and not "__pycache__/" in file:
 				_copy(home.path_join(tool).path_join(file), folder.path_join(tool).path_join(file))
+	for file in _files(home.path_join("tools/apps")):          # makes apps of the game: games.mjs and what it needs. The app of Remi Studio itself stays here
+		if file.begins_with("games") or file == ".gdignore":
+			_copy(home.path_join("tools/apps").path_join(file), folder.path_join("tools/apps").path_join(file))
 	for file in APPS:
 		if FileAccess.file_exists(home.path_join(file)) and not FileAccess.file_exists(folder.path_join(file)):
 			_copy(home.path_join(file), folder.path_join(file))
