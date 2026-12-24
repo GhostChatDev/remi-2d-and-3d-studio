@@ -2,10 +2,12 @@
 # Puts Remi Studio on the iPhone or iPad that is plugged into this Mac.   ./install.sh
 # Or builds the small app for this Mac itself:                            ./install.sh mac
 # It checks what is missing first, and says it. It changes nothing on this Mac but this folder (and, with "mac", Applications).
+# Another team than the one it takes by itself:                           TEAM=ABCDE12345 ./install.sh
 cd "$(dirname "$0")" || exit 1
 APP="Remi Studio.app"
 ID="tech.ghostchat.remi"
 LOG="$PWD/build.log"
+[ "$1" != "mac" ] || APP="Remi Studio Small.app" # its own name, id and shelf: the big Remi Studio for the Mac stays where it is
 
 stop() { echo; echo "Not yet: $1"; shift; for line in "$@"; do echo "  $line"; done; echo; echo "Then start this again: ./install.sh"; exit 1; }
 
@@ -34,10 +36,11 @@ if [ "$1" = "mac" ]; then
   build RemiStudioMac || { grep -E "error:" "$LOG" | sort -u | head -n 5; stop "the app could not be built." "Send us the file $LOG"; }
   TO="/Applications"; [ -w "$TO" ] || { TO="$HOME/Applications"; mkdir -p "$TO"; }
   if [ -e "${TO:?}/${APP:?}" ]; then # an older one goes to the bin, it is not wiped out
-    mv "${TO:?}/${APP:?}" "$HOME/.Trash/Remi Studio $(date +%Y-%m-%d-%H%M%S).app" || stop "the older Remi Studio in $TO is in the way." "Close it, and pull it into the bin."
+    mv "${TO:?}/${APP:?}" "$HOME/.Trash/Remi Studio Small $(date +%Y-%m-%d-%H%M%S).app" || stop "the older Remi Studio Small in $TO is in the way." "Close it, and pull it into the bin."
   fi
   ditto "build/Build/Products/Release/$APP" "$TO/$APP" || stop "the app could not be copied to $TO."
-  echo "Done. Remi Studio lies in $TO."
+  echo "Done. Remi Studio Small lies in $TO."
+  echo "It has a shelf of its own. A game from the big Remi Studio or from the browser: there Keep, Save the file, and here Keep, Open a file."
   open "$TO/$APP"
   exit 0
 fi
@@ -65,16 +68,44 @@ echo "Found: $NAME"
 [ "$(ask "$PLUGGED" connectionProperties.pairingState)" = "paired" ] || stop "$NAME does not trust this Mac yet." "Unlock it, pull the cable out and put it in again, and tap Trust."
 [ "$(ask "$PLUGGED" deviceProperties.developerModeStatus)" != "disabled" ] || stop "$NAME has Developer Mode off." "On it: Settings, Privacy & Security, all the way down, Developer Mode, switch it on." "It starts anew and asks once more: say Turn On. (No such line there? Open Xcode once while it is plugged in.)"
 
-# The team of your Apple account stands in the certificate that Xcode made. Another one: TEAM=ABCDE12345 ./install.sh
+# The team of your Apple account stands in the certificate that Xcode made. Only those count that are good today and have their key on this Mac.
+# teams: one line for each, "ABCDE12345 since Dec 24 10:00:00 2026 GMT, Name"
+teams() {
+  good="$(security find-identity -v -p codesigning 2>/dev/null | grep "Apple Development" | grep -v CSSMERR)"
+  pem=""
+  security find-certificate -a -c "Apple Development" -p 2>/dev/null | while IFS= read -r line; do
+    pem="$pem$line
+"
+    case "$line" in *"END CERTIFICATE"*) ;; *) continue ;; esac
+    print="$(printf '%s' "$pem" | openssl x509 -noout -fingerprint -sha1 2>/dev/null | sed 's/.*=//; s/://g')"
+    facts="$(printf '%s' "$pem" | openssl x509 -noout -subject -startdate -nameopt multiline,-esc_msb,utf8 2>/dev/null)"
+    pem=""
+    case "$good" in *"${print:-none}"*) ;; *) continue ;; esac
+    fact() { printf '%s\n' "$facts" | sed -n "s/^ *$1 *= *//p" | head -n 1; }
+    echo "$(fact organizationalUnitName) since $(fact notBefore), $(fact organizationName)"
+  done | grep -E '^[A-Z0-9]{10} ' | sort | awk '!seen[$1]++'
+}
 if [ -z "$TEAM" ]; then
-  TEAM="$(security find-certificate -c "Apple Development" -p 2>/dev/null | openssl x509 -noout -subject 2>/dev/null | sed -n 's/.*OU *= *\([A-Z0-9]\{10\}\).*/\1/p' | head -n 1)"
+  TEAMS="$(teams)"
+  TEAM="$(echo "$TEAMS" | cut -c1-10)"
+  if [ "$(echo "$TEAMS" | wc -l)" -gt 1 ]; then
+    echo "This Mac knows more than one Apple team:"
+    echo "$TEAMS" | sed 's/^/  /'
+    echo "The one of a paid account stands at developer.apple.com/account, Membership details, Team ID. With the other one the app works for 7 days only."
+    printf "Type the ten letters of the one to take, then Enter: "
+    read -r PICK; echo
+    PICK="$(echo "$PICK" | tr -d ' ' | tr '[:lower:]' '[:upper:]')"
+    TEAM="$(echo "$TEAMS" | cut -c1-10 | grep -Fx -- "${PICK:-none}")"
+    [ -n "$TEAM" ] || stop "I do not know which team to take." "Type one of the lines above, or say it at the start: TEAM=ABCDE12345 ./install.sh"
+  fi
 fi
-[ -n "$TEAM" ] || stop "Xcode has no certificate of your Apple account yet." "In Xcode: menu Xcode, Settings, Accounts. Add your Apple account." "Still there: Manage Certificates, the + below, Apple Development. A free account will do."
+[ -n "$TEAM" ] || stop "Xcode has no certificate of your Apple account that is good today." "In Xcode: menu Xcode, Settings, Accounts. Add your Apple account." "Still there: Manage Certificates, the + below, Apple Development. A free account will do." "You know your team already? Then: TEAM=ABCDE12345 ./install.sh"
+echo "I sign it for the team $TEAM."
 
 if ! build RemiStudio -destination "id=$UDID" -allowProvisioningUpdates "DEVELOPMENT_TEAM=$TEAM"; then
   grep -E "error:" "$LOG" | sort -u | head -n 5
   if grep -q "is not installed\|Unable to find a destination" "$LOG"; then stop "Xcode has not got what it needs for this iOS version." "In Xcode: Settings, Components, get the newest iOS."; fi
-  if grep -qi "provisioning profile\|No Account for Team\|requires a development team" "$LOG"; then stop "Apple does not let this account sign the app yet." "Open RemiStudio.xcodeproj in Xcode, click RemiStudio, Signing & Capabilities, and look what it says there."; fi
+  if grep -qi "provisioning profile\|No Account for Team\|requires a development team" "$LOG"; then stop "Apple does not let this account sign the app yet." "Open RemiStudio.xcodeproj in Xcode, click RemiStudio, Signing & Capabilities, and look what it says there." "I took the team $TEAM. Is that not the one of your paid account? Then say the right one: TEAM=ABCDE12345 ./install.sh" "It stands at developer.apple.com/account, Membership details, Team ID."; fi
   stop "the app could not be built." "Send us the file $LOG"
 fi
 echo "I put it on $NAME. Keep it unlocked."

@@ -26,7 +26,7 @@ struct RemiStudioApp: App {
     }
     #else
     var body: some Scene {
-        Window("Remi Studio", id: "studio") {
+        Window("Remi Studio Small", id: "studio") {
             StudioView().frame(minWidth: 380, minHeight: 520)
         }
         .defaultSize(width: 1360, height: 860)

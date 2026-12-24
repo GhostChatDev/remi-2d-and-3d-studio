@@ -7,7 +7,7 @@ Everything works without internet afterwards. Your games stay on the device wher
 | Mac with an Apple chip (M1 and newer) | `Remi-Studio-Mac-Apple-chip.zip` |
 | Mac with an Intel chip | `Remi-Studio-Mac-Intel.zip` |
 | Windows | `Remi-Studio-Windows.zip` |
-| Linux | `Remi-Studio-Linux.zip`: unpack it, start `remi-studio` in the folder |
+| Linux | `Remi-Studio-Linux.zip` |
 | iPhone, iPad | `Remi-Studio-iPhone-project.zip`, or nothing at all (see below) |
 | Android phone | `Remi-Studio.apk` |
 
@@ -29,6 +29,12 @@ Says it "is damaged"? Then open the program Terminal and type `xattr -dr com.app
 3. Windows says "Windows protected your PC". Click **More info**, then **Run anyway**. Only the first time.
 4. For the desktop: right click Remi Studio, Show more options, Send to, Desktop.
 
+## Linux
+1. Unpack the zip and start `remi-studio` in the folder.
+2. Nothing happens? Newer Ubuntu (23.10 and later) wants one thing done first. Open a terminal in that folder and type:
+   `sudo chown root chrome-sandbox && sudo chmod 4755 chrome-sandbox`
+   Then start it again. This gives the locked room, in which the page runs, the right it needs. After unpacking a newer one: once more.
+
 ## iPhone and iPad, the easy way (no Mac, no account)
 This needs Remi Studio on a website.
 1. Open the page in Safari. Tap the **Share** button, a square with an arrow. If you see none, tap the three dots first.
@@ -39,14 +45,14 @@ This needs Remi Studio on a website.
 You need your Mac with Xcode and xcodegen, and an Apple account.
 1. Unpack the zip on the Mac. Plug the iPhone or iPad in, unlock it, tap Trust.
 2. Open the program **Terminal**. Type `cd ` (with a space), pull the unpacked folder into the window, press Enter.
-3. Type `./install.sh` and press Enter. If something is missing, it says what, and where to click.
+3. Type `./install.sh` and press Enter. If something is missing, it says what, and where to click. If your Mac knows two Apple teams (a free one and a paid one), it asks which: take the paid one.
 4. The first time on the device: Settings, General, VPN & Device Management, tap your account, **Trust**.
 
 With a free account it works for 7 days, then do step 3 again. With a developer account it lasts a year, and it can go into the App Store. Honest: this app was never compiled, for there was no Mac here. If `install.sh` stops with an error, send us the file `build.log`.
 
 ## Android phone
-1. Get `Remi-Studio.apk` onto the phone: with a cable, by mail to yourself, or through your cloud folder.
-2. Tap it on the phone. It asks whether this source may install apps: **Settings, Allow**, then go back.
+1. On the computer put `Remi-Studio.apk` into Google Drive (drive.google.com, **New, File upload**) or another cloud folder. Mail does not work: the file is too big, and Gmail takes no apps.
+2. On the phone open the app **Drive**, the same account, and tap the file. It asks whether this source may install apps: **Settings, Allow**, then go back.
 3. **Install**. If Play Protect says it does not know the app: **More details, Install anyway**.
 4. Open Remi Studio.
 

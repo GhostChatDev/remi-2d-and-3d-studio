@@ -1,6 +1,6 @@
 # Remi Studio for iPhone and iPad, and a small one for the Mac
 
-A native app like the ones of Ghost Chat: Swift, one web view, and the page of `web/remi` inside. No internet is needed. Id `tech.ghostchat.remi`, iOS 17 and newer, macOS 14 and newer.
+A native app like the ones of Ghost Chat: Swift, one web view, and the page of `web/remi` inside. No internet is needed. Id `tech.ghostchat.remi` (the one for the Mac: `tech.ghostchat.remi.mac`, name "Remi Studio Small", so it lies beside the big one of `apps/desktop` with a shelf of its own), iOS 17 and newer, macOS 14 and newer.
 
 **On the Mac:** unpack the zip, open the program Terminal, type `cd ` with a space, pull the folder into the window, press Enter. Then:
 
@@ -8,7 +8,7 @@ A native app like the ones of Ghost Chat: Swift, one web view, and the page of `
 ./install.sh          puts it on the iPhone or iPad that is plugged in
 ./install.sh mac      builds the small app for this Mac
 ```
-It says in plain words what is missing (Xcode, xcodegen, an Apple account in Xcode, Developer Mode on the device). By hand instead: `xcodegen generate`, open `RemiStudio.xcodeproj`, pick your team under Signing & Capabilities, Run.
+It says in plain words what is missing (Xcode, xcodegen, an Apple account in Xcode, Developer Mode on the device). Several Apple teams on this Mac: it asks which one, or `TEAM=ABCDE12345 ./install.sh`. By hand instead: `xcodegen generate`, open `RemiStudio.xcodeproj`, pick your team under Signing & Capabilities, Run.
 
 | File | What it does |
 |---|---|

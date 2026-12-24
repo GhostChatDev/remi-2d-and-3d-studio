@@ -76,21 +76,57 @@ test('iPhone: project, icon and page fit together', () => {
   const types = [...swift.matchAll(/"(\w+)": "[\w-]+\/[^"]+"/g)].map((m) => m[1]); for (const f of fs.readdirSync(PAGE, { recursive: true }).filter((f) => /\.\w+$/.test(f) && !/webmanifest$/.test(f))) assert.ok(types.includes(f.split('.').pop()), f);
 });
 
+/** Three certificates as Xcode makes them, for this test alone: a free team, a paid one, and one that is no longer good (security no longer lists it). */
+let made = null;
+function certs() {
+  if (made) return made;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'remi-certs-')), key = path.join(dir, 'k');
+  made = [['ABCDE12345', 'Me', true], ['PAID567890', 'Me & Söhne, Inc', true], ['GONE000000', 'Me', false]].map(([team, name, good]) => {
+    const run = spawnSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-utf8', '-keyout', key, '-days', '2', '-subj', `/UID=X/CN=Apple Development: a@b (Q)/OU=${team}/O=${name}/C=US`], { encoding: 'utf8' }); assert.strictEqual(run.status, 0, run.stderr);
+    return { team, good, pem: run.stdout, print: new (require('crypto').X509Certificate)(run.stdout).fingerprint.replace(/:/g, '') };
+  });
+  fs.rmSync(dir, { recursive: true, force: true }); return made;
+}
+
 /** install.sh on a Mac that is only pretended: small programs of the same names stand in front. */
 function install(mac, words = []) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'remi-mac-')), bin = path.join(dir, 'bin'), at = path.join(dir, 'app'), said = path.join(dir, 'said'); fs.mkdirSync(bin); fs.mkdirSync(path.join(at, 'page'), { recursive: true });
   fs.copyFileSync(path.join(IOS, 'install.sh'), path.join(at, 'install.sh')); if (mac.page !== false) fs.writeFileSync(path.join(at, 'page/index.html'), '');
   const device = { result: { devices: [{ identifier: 'W-1', hardwareProperties: { deviceType: 'appleWatch', udid: 'w' }, connectionProperties: {}, deviceProperties: {} }].concat(mac.device || []) } };
-  const tools = { uname: 'echo Darwin', 'xcode-select': 'echo ' + (mac.xcode || '/Applications/Xcode.app/Contents/Developer'), xcodegen: 'exit 0', security: mac.cert === false ? 'exit 1' : 'echo cert', openssl: '[ -n "$(cat)" ] && echo "subject=UID = X, CN = Apple Development: a@b (Q), OU = ABCDE12345, O = Me"', open: 'exit 0', ditto: `echo "ditto $*" >>${said}`,
+  const tools = { uname: 'echo Darwin', 'xcode-select': 'echo ' + (mac.xcode || '/Applications/Xcode.app/Contents/Developer'), xcodegen: 'exit 0', security: `case "$1" in find-identity) printf '%s' '${(mac.certs || certs().slice(0, 1)).filter((c) => c.good).map((c, i) => `  ${i + 1}) ${c.print} "Apple Development: a@b (Q)"\n`).join('')}';; find-certificate) printf '%s' '${(mac.certs || certs().slice(0, 1)).map((c) => c.pem).join('')}';; esac`, open: 'exit 0', ditto: `echo "ditto $*" >>${said}`,
     xcodebuild: `[ "$1" = "-version" ] && { echo Xcode 27; exit 0; }; echo "xcodebuild $*" >>${said}; ${mac.build || 'exit 0'}`, xcrun: `echo "xcrun $*" >>${said}; case "$*" in *"list devices"*) printf '%s' '${JSON.stringify(device)}' >"$5";; *launch*) exit ${mac.trusted === false ? 1 : 0};; esac`,
     plutil: `node -e 'let v = JSON.parse(require("fs").readFileSync(process.argv[3], "utf8")); for (const k of process.argv[1].split(".")) v = v === undefined || v === null ? undefined : v[k]; if (v === undefined) process.exit(1); console.log(v)' "$2" x "$6"` };
   for (const [n, body] of Object.entries(tools)) if (!(mac.without || []).includes(n)) fs.writeFileSync(path.join(bin, n), '#!/bin/bash\n' + body + '\n', { mode: 0o755 });
-  const run = spawnSync('bash', [path.join(at, 'install.sh'), ...words], { encoding: 'utf8', env: { ...process.env, PATH: bin + ':' + process.env.PATH, HOME: dir, TEAM: '' } }), out = { text: run.stdout + run.stderr, status: run.status, did: fs.existsSync(said) ? fs.readFileSync(said, 'utf8') : '' }; fs.rmSync(dir, { recursive: true, force: true }); return out;
+  const run = spawnSync('bash', [path.join(at, 'install.sh'), ...words], { encoding: 'utf8', input: mac.typed || '', env: { ...process.env, PATH: bin + ':' + process.env.PATH, HOME: dir, TEAM: mac.team || '' } }), out = { text: run.stdout + run.stderr, status: run.status, did: fs.existsSync(said) ? fs.readFileSync(said, 'utf8') : '' }; fs.rmSync(dir, { recursive: true, force: true }); return out;
 }
 const pad = (more = {}) => ({ identifier: 'P-1', hardwareProperties: { deviceType: 'iPad', udid: 'UDID-1', reality: 'physical' }, connectionProperties: { transportType: 'wired', pairingState: 'paired', ...more }, deviceProperties: { name: 'My iPad', developerModeStatus: more.mode || 'enabled' } });
 test('install.sh says what is missing, and puts it on the one that is plugged in', { skip: process.platform === 'win32' }, () => {
   const fine = install({ device: [pad()] }); assert.strictEqual(fine.status, 0, fine.text); assert.match(fine.text, /Found: My iPad[\s\S]*Done/); assert.match(fine.did, /-destination id=UDID-1 -allowProvisioningUpdates DEVELOPMENT_TEAM=ABCDE12345 build/); assert.match(fine.did, /install app --device P-1 .*Remi Studio\.app/);
   assert.match(install({ device: [pad()], trusted: false }).text, /VPN & Device Management/);
   for (const [mac, words] of [[{ page: false }, /folder 'page' is missing/], [{ xcode: '/Library/Developer/CommandLineTools' }, /Xcode is missing/], [{ without: ['xcodegen'] }, /brew install xcodegen/], [{}, /no iPhone or iPad/], [{ device: [pad({ pairingState: 'unpaired' })] }, /does not trust/], [{ device: [pad({ mode: 'disabled' })] }, /Developer Mode/],
-    [{ device: [pad()], cert: false }, /Accounts/], [{ device: [pad()], build: 'echo "error: No Account for Team"; exit 65' }, /sign the app/]]) { const r = install(mac); assert.strictEqual(r.status, 1, r.text); assert.match(r.text, words); assert.match(r.text, /start this again/); }
+    [{ device: [pad()], certs: [] }, /Accounts/], [{ device: [pad()], certs: certs().slice(2) }, /good today[\s\S]*TEAM=/], [{ device: [pad()], build: 'echo "error: No Account for Team"; exit 65' }, /sign the app[\s\S]*team ABCDE12345[\s\S]*TEAM=/]]) { const r = install(mac); assert.strictEqual(r.status, 1, r.text); assert.match(r.text, words); assert.match(r.text, /start this again/); }
+});
+test('install.sh takes the one good team, and asks when there are several', { skip: process.platform === 'win32' }, () => {
+  const [free, paid, gone] = certs(), device = [pad()], took = (r) => (/DEVELOPMENT_TEAM=(\w+)/.exec(r.did) || [])[1];
+  assert.strictEqual(took(install({ device, certs: [gone, paid] })), 'PAID567890', 'the first one is no longer good'); assert.strictEqual(took(install({ device, certs: [free, free] })), 'ABCDE12345');
+  const asked = install({ device, certs: [free, gone, paid], typed: 'paid567890\n' }); assert.strictEqual(took(asked), 'PAID567890', asked.text); assert.match(asked.text, /ABCDE12345 since .*, Me\n/); assert.match(asked.text, /PAID567890 since .*20\d\d GMT, Me & Söhne, Inc\n/); assert.ok(!asked.text.includes('GONE'));
+  for (const typed of ['', 'GONE000000\n', '.*\n']) { const r = install({ device, certs: [free, paid], typed }); assert.strictEqual(r.status, 1); assert.strictEqual(took(r), undefined); assert.match(r.text, /TEAM=ABCDE12345 \.\/install\.sh/); }
+  assert.strictEqual(took(install({ device, certs: [free], team: 'OTHER12345' })), 'OTHER12345');
+});
+test('the small app for the Mac has its own name, id and place, and takes nothing away from the big one', { skip: process.platform === 'win32' }, () => {
+  const yml = read(IOS, 'project.yml'), mac = yml.slice(yml.indexOf('  RemiStudioMac:'), yml.indexOf('schemes:')), big = read(ROOT, 'apps/desktop/make.js'); assert.match(mac, /PRODUCT_NAME: Remi Studio Small\n/); assert.match(mac, /PRODUCT_BUNDLE_IDENTIFIER: tech\.ghostchat\.remi\.mac\n/); assert.ok(big.includes("appBundleId: 'tech.ghostchat.remi'") && big.includes("NAME = 'Remi Studio'"));
+  const r = install({}, ['mac']); assert.strictEqual(r.status, 0, r.text); assert.match(r.did, /ditto build\/Build\/Products\/Release\/Remi Studio Small\.app .*Applications\/Remi Studio Small\.app\n/); assert.match(r.text, /shelf of its own/);
+});
+
+test('one page in all finished files: another one is found, in an asar, in the Xcode project and in the Android app', async () => {
+  const { check, FILES } = require('../../../apps/all.js'), { layPage } = require('../../../apps/desktop/make.js'), { zip } = await import('../../../tools/apps/games/zip.mjs'), { pageFiles } = await import('../../../tools/apps/android/make.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'remi-same-')), page = path.join(dir, 'page'), laid = path.join(dir, 'laid'), out = path.join(dir, 'out'); fs.mkdirSync(path.join(page, 'game'), { recursive: true }); fs.mkdirSync(out);
+  for (const [f, t] of Object.entries({ 'index.html': '<html><head>\n<link rel="manifest" href="manifest.webmanifest">\n</head></html>', 'sw.js': 's', 'card.jpg': 'c', 'manifest.webmanifest': '{}', 'app.js': 'app', 'game/game.bin': 'new game', 'game/sizes.js': '8' })) fs.writeFileSync(path.join(page, f), t);
+  layPage(page, laid); const files = fs.readdirSync(laid, { recursive: true }).filter((f) => fs.statSync(path.join(laid, f)).isFile()).map((f) => ({ name: f.split(path.sep).join('/'), bytes: fs.readFileSync(path.join(laid, f)) }));
+  const asar = (list) => { let at = 0; const tree = { files: { 'main.js': { size: 0, offset: '0' }, page: { files: { game: { files: {} } } } } }; for (const f of list) { const p = f.name.split('/'); (p.length > 1 ? tree.files.page.files.game : tree.files.page).files[p.at(-1)] = { size: f.bytes.length, offset: String(at) }; at += f.bytes.length; }
+    const text = Buffer.from(JSON.stringify(tree)), room = Math.ceil(text.length / 4) * 4, head = Buffer.alloc(16 + room); [4, room + 8, room + 4, text.length].forEach((n, i) => head.writeUInt32LE(n, i * 4)); text.copy(head, 16); return Buffer.concat([head, ...list.map((f) => f.bytes)]); };
+  const lay = (list) => { for (const f of FILES) fs.writeFileSync(path.join(out, f), f.endsWith('.apk') ? zip(pageFiles(page).map((p) => ({ ...p, name: 'assets/page/' + p.name }))) : /iPhone/.test(f) ? zip(list.map((p) => ({ ...p, name: 'Remi-Studio-iPhone/page/' + p.name }))) : zip([{ name: 'Remi Studio/resources/app.asar', bytes: asar(list) }])); };
+  const said = [], say = (l) => said.push(l); lay(files); assert.strictEqual(await check(out, page, say), 0, said.join('\n')); assert.strictEqual(await check(out, undefined, say), 0);
+  said.length = 0; lay(files.map((f) => (f.name === 'game/game.bin' ? { ...f, bytes: Buffer.from('old game') } : f))); assert.strictEqual(await check(out, page, say), 5); assert.strictEqual(said.filter((l) => /^RED .*another page: game\/game\.bin$/.test(l)).length, 5, said.join('\n'));
+  fs.rmSync(path.join(out, 'Remi-Studio.apk')); lay(files); fs.rmSync(path.join(out, FILES[0])); assert.strictEqual(await check(out, page, say), 1); fs.rmSync(dir, { recursive: true });
 });
