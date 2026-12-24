@@ -15,7 +15,7 @@ All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bone
 | Test all | `godot --headless -s tools/studio.gd -- check` (`check rules`: only those) |
 | Film a move | `node tools/godot/cli.mjs look move combo`, LOOK at `look_film/combo/film.png`, `faults` in `facts.json`. `look moves`: all names |
 | Tune | `godot --headless -s kit/sound/tools/make_sounds.gd -- res://game/tune.txt`, import |
-| Export | `godot --headless --export-release Web build/index.html`; what the engine in `tools/web` lacks, `check` says. Windows, macOS, Linux: with the editor's templates |
+| Apps | `node tools/apps/games.mjs android`, also `mac windows linux web ios` or `all`: into `build/apps`. What the engine in `tools/web` lacks, `check` says |
 
 "Could not find base class": import once. Any SCRIPT ERROR is red, also with exit code 0.
 

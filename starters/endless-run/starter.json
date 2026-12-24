@@ -2,6 +2,6 @@
 	"says": "He runs by himself, faster and faster: one jumps and cuts. The way is glued of pieces and never ends.",
 	"from": "side-action",
 	"without": ["art/place", "tests/test_rules.gd"],
-	"kits": ["action", "draw", "feel", "look", "sound", "sprite", "stage", "test"],
+	"kits": ["action", "draw", "feel", "look", "sound", "sprite", "stage", "test", "touch"],
 	"slow": ["test_look_film"]
 }

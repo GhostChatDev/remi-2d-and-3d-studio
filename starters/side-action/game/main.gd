@@ -4,6 +4,8 @@ extends Node
 
 enum Mode { TITLE, PLAY, PAUSE, WON, LOST }
 
+const TAP_WAIT: int = 30                 # steps after the end in which a tap is still one of the fight
+
 static var settings_file: String = "user://settings.cfg"      # a test uses its own
 
 var mode: Mode = Mode.TITLE
@@ -16,6 +18,7 @@ var combo_left: int = 0
 var menu: Array[String] = ["GO ON", "START AGAIN", "SOUND", "MUSIC", "LESS MOTION"]
 var menu_at: int = 0
 var settings: Dictionary = {"SOUND": 8, "MUSIC": 6, "LESS MOTION": 0}      # volumes 0..10
+var _rested: int = 0                  # steps since the last change of mode
 
 
 func _ready() -> void:
@@ -32,6 +35,9 @@ func _ready() -> void:
 		InputMap.action_add_event("game_pause", button)
 	var file := ConfigFile.new()
 	file.load(settings_file)
+	if OS.has_feature("pc"):             # a phone fills its screen anyway, and a page is left like any page
+		menu.append_array(["FULL SCREEN", "QUIT"] as Array[String])
+		settings["FULL SCREEN"] = 0
 	settings.merge(file.get_value("game", "settings", {}), true)
 	_apply()
 	view.fills = true                    # sharp pixels that fill every window; false: only whole multiples, with a black frame
@@ -39,6 +45,9 @@ func _ready() -> void:
 	view.world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	hud.game = self
 	view.hud.add_child(hud)
+	if not OS.has_feature("web") or JavaScriptBridge.get_interface("window").RemiPage == null:      # the page of Remi Studio has its own buttons for thumbs
+		TchPad.begin({"play": {"move": "cross", "buttons": GameData.THUMBS}, "menu": {"move": "cross", "buttons": [["A", "OK"]]}})
+		TchPad.use("off")
 	build()
 	if GameData.MUSIC != "":
 		SndBand.start(GameData.MUSIC)
@@ -46,6 +55,25 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	get_tree().paused = false
+	TchPad.finish()
+
+
+## A phone: whoever leaves the game finds it waiting in its menu, and Back does what it does everywhere.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or (what == NOTIFICATION_APPLICATION_FOCUS_OUT and OS.has_feature("mobile")):
+		if mode == Mode.PLAY:
+			_hold()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		match mode:
+			Mode.PLAY: _hold()
+			Mode.PAUSE: _go_on()
+			_: get_tree().quit()
+
+
+## A finger anywhere on the title and at the end is enough.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed and TchPad.on() and (mode == Mode.TITLE or (mode in [Mode.WON, Mode.LOST] and _rested > TAP_WAIT)):
+		start()
 
 
 func build() -> void:
@@ -78,14 +106,25 @@ func start() -> void:
 
 func _go_on() -> void:
 	mode = Mode.PLAY
+	_rested = 0
+	TchPad.use("play")
 	get_tree().paused = false
 	room.hero.control = ActInput.read
 	room.teaches = true
 	room.hero.set("_before", 0x3ff)                    # the button that closed the menu is no jump
 
 
+func _hold() -> void:
+	mode = Mode.PAUSE
+	menu_at = 0
+	TchPad.use("menu")
+	get_tree().paused = true
+
+
 func _end(how: Mode, sound: String) -> void:
 	mode = how
+	_rested = 0
+	TchPad.use("off")
 	room.hero.there = how == Mode.WON
 	SndBox.play(sound)
 	room.hero.control = func() -> int: return 0
@@ -95,6 +134,8 @@ func _end(how: Mode, sound: String) -> void:
 func _physics_process(_delta: float) -> void:
 	clock += int(mode != Mode.PAUSE and mode != Mode.WON)
 	combo_left = maxi(combo_left - int(ActStep.running()), 0)
+	_rested += 1
+	ActHint.pad = ActHint.pad or TchPad.on()           # the hints show the round buttons that lie under the thumbs
 	var jump := Input.is_action_just_pressed("act_jump")
 	var pause := Input.is_action_just_pressed("game_pause")
 	match mode:
@@ -104,9 +145,7 @@ func _physics_process(_delta: float) -> void:
 				_end(Mode.WON, "level_up")
 				SndBand.sting("won")
 			elif pause:
-				mode = Mode.PAUSE
-				menu_at = 0
-				get_tree().paused = true
+				_hold()
 		Mode.PAUSE when pause: _go_on()
 		Mode.PAUSE: _menu(jump)
 		_ when jump: start()
@@ -123,7 +162,8 @@ func _menu(chosen: bool) -> void:
 	match menu[menu_at]:
 		"GO ON" when chosen: _go_on()
 		"START AGAIN" when chosen: start()
-		"LESS MOTION" when chosen or side != 0: settings["LESS MOTION"] = 1 - int(settings["LESS MOTION"])
+		"LESS MOTION", "FULL SCREEN" when chosen or side != 0: settings[menu[menu_at]] = 1 - int(settings[menu[menu_at]])
+		"QUIT" when chosen: get_tree().quit()
 		"SOUND", "MUSIC": settings[menu[menu_at]] = clampi(settings[menu[menu_at]] + side, 0, 10)
 	_apply()
 	var file := ConfigFile.new()
@@ -135,10 +175,17 @@ func _apply() -> void:
 	SndBox.set_volume("Sfx", settings.SOUND / 10.0)
 	SndBox.set_volume("Music", settings.MUSIC / 10.0)
 	ActJuice.calm = settings["LESS MOTION"] == 1
+	if "FULL SCREEN" in menu and (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN) != (settings["FULL SCREEN"] == 1):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if settings["FULL SCREEN"] == 1 else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 func menu_word(i: int) -> String:
 	match menu[i]:
 		"SOUND", "MUSIC": return "%s %d" % [menu[i], settings[menu[i]]]
-		"LESS MOTION": return "LESS MOTION: " + ["OFF", "ON"][settings["LESS MOTION"]]
+		"LESS MOTION", "FULL SCREEN": return "%s: %s" % [menu[i], ["OFF", "ON"][int(settings[menu[i]])]]
 	return menu[i]
+
+
+## A word of GameData.WORDS; for thumbs the one that names no key.
+func word(name_: String) -> String:
+	return GameData.WORDS.get(name_ + "_touch", GameData.WORDS[name_]) if TchPad.on() else GameData.WORDS[name_]
