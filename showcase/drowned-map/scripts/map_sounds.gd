@@ -5,9 +5,12 @@ extends RefCounted
 
 const BOOK: String = "res://game/data/sounds.json"
 const HOME: String = "res://game/sounds/"
+const COMES_BACK: float = 0.6                   # seconds in which a tune that goes on comes in again
 
 static var book: Dictionary = {}
 static var _loops: Dictionary = {}
+static var _left: Dictionary = {}               # tune -> the second in which it was left
+static var _softly: Tween
 static var said: Array[String] = []             # what was asked for, for tests
 
 
@@ -41,13 +44,37 @@ static func _file(word: String) -> AudioStream:
 	return null
 
 
-## "none": silence. The same tune plays on.
+## "none": silence. The same tune plays on. One with "goes_on" in data/sounds.json goes on after a fight where it was left, softly: from its first
+## bar again after each fight it sounded like a record that jumps back.
 static func tune(word: String, fade: float = 1.2) -> void:
 	said.append("tune " + word)
+	if SndBox.tune == "map_" + word:
+		return
+	var now := _playing()
+	if now != null and SndBox.tune.begins_with("map_"):
+		_left[SndBox.tune.trim_prefix("map_")] = fmod(now.get_playback_position(), now.stream.get_length())
 	if word == "none" or word == "":
 		SndBox.stop_music(fade)
 	elif SndBox.has("map_" + word):
 		SndBox.music("map_" + word, fade)
+		if _left.has(word) and bool(book.tunes.get(word, {}).get("goes_on", false)):
+			_go_on.call_deferred(word)                  # behind the box, which starts it at the end of this step
+
+
+static func _playing() -> AudioStreamPlayer:
+	return SndBox._box._music[0] if is_instance_valid(SndBox._box) and not SndBox._box._music.is_empty() else null
+
+
+static func _go_on(word: String) -> void:
+	var now := _playing()
+	if now == null or SndBox.tune != "map_" + word:
+		return
+	if _softly != null:
+		_softly.kill()
+	now.volume_db = SndBox.SILENT_DB
+	now.seek(_left[word])
+	_softly = now.create_tween()
+	_softly.tween_property(now, "volume_linear", db_to_linear(SndBox.MUSIC_DB), COMES_BACK)
 
 
 static func play(word: String, at: Variant = null, pitch: float = 0.05) -> void:

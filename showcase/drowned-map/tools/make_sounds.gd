@@ -59,10 +59,10 @@ func _tune(id: String) -> void:
 		var late := 0.004 * sin(first * 1.7)                      # hands are not a clock
 		v.merge({"at": maxf(n.t + late, 0.0), "len": n.s * 0.95 + v.get("ring", 0.0), "vol": n.vol * v.get("vol", 1.0) * (0.92 + 0.08 * sin(first * 0.9)), "f0": 440.0 * pow(2.0, (n.midi - 69) / 12.0)}, true)
 		if n.chord.is_empty():
-			SndTone.voice(to, RATE, v, true)
+			MapBow.voice(to, RATE, v, true)
 		else:
 			for up: int in n.chord:
-				SndTone.voice(to, RATE, v.merged({"f0": v.f0 * pow(2.0, up / 12.0), "vol": v.vol * 0.6}, true), true)
+				MapBow.voice(to, RATE, v.merged({"f0": v.f0 * pow(2.0, up / 12.0), "vol": v.vol * 0.6}, true), true)
 		parts[n.channel] = to
 	var left := SndChip.silence(song.seconds(), RATE)
 	var right := SndChip.silence(song.seconds(), RATE)
@@ -169,12 +169,14 @@ func _wav(path: String, left: PackedFloat32Array, right: PackedFloat32Array, pea
 
 
 ## A loop is played twice through the room, and the second time is kept: so its end rings on into its start.
+## The limiter looks 5 ms ahead and hands everything out that much later. Behind the cut that was 5 ms of silence at every beginning and as much
+## music lost at every end, a hole at each turn of a tune. So for a loop it stands before the cut and gives the time back (latency=1).
 func _save(id: String, left: PackedFloat32Array, right: PackedFloat32Array, loop: bool, room: String, wet: float, kilobits: int) -> void:
 	var dry := tmp.path_join(id + ".dry.wav")
 	_wav(dry, left, right, 0.7, 2 if loop else 1)
 	var tail := "" if loop else "apad=pad_dur=%.2f," % (0.5 if room == "room" else 1.6)
-	var cut := "atrim=start_sample=%d,asetpts=PTS-STARTPTS" % left.size() if loop else "areverse,silenceremove=start_periods=1:start_threshold=-55dB,areverse"
-	var graph := "[0]%sasplit[a][b];[b][1]afir=gtype=gn[c];[a][c]amix=inputs=2:weights=1 %.2f:normalize=0[m];[m]%s,alimiter=limit=0.89[o]" % [tail, wet, cut]
+	var ends := "alimiter=limit=0.89:latency=1,atrim=start_sample=%d,asetpts=PTS-STARTPTS" % left.size() if loop else "areverse,silenceremove=start_periods=1:start_threshold=-55dB,areverse,alimiter=limit=0.89"
+	var graph := "[0]%sasplit[a][b];[b][1]afir=gtype=gn[c];[a][c]amix=inputs=2:weights=1 %.2f:normalize=0[m];[m]%s[o]" % [tail, wet, ends]
 	var out: Array = []
 	var to := ProjectSettings.globalize_path("res://game/sounds/%s.ogg" % id)
 	var code := OS.execute("ffmpeg", ["-y", "-v", "error", "-i", dry, "-i", tmp.path_join(room + ".wav"), "-filter_complex", graph, "-map", "[o]", "-ac", "2" if loop else "1", "-c:a", "libvorbis", "-b:a", "%dk" % kilobits, to], out, true)

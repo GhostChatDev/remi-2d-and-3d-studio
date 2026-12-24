@@ -71,6 +71,16 @@ Odo with his stick and the toll keeper with two lamps, in `scenes/duel_trial.tsc
 
 **Weak:** the inn behind the keeper is bright and busy, he is read by his outline, less by his colours; close up the smear of the pencil stays long; in the step from guard to standing Remi's hands go before his face; `cmb_duel.gd` has more than 400 lines. **Not checked:** hands of a person, a phone, a controller, the sound by ear.
 
+## The glitch in the music (24 December 2026)
+Looked for with numbers, nobody has heard it yet: whoever mended this can not hear.
+- **A hole at every turn of a tune.** The limiter hands its sound out 5 ms late and stood behind the cut: 5 ms of silence at each beginning, 5 ms lost at each end. In the ten minute film at 1:12.4. The hum of the whirligig had it twice a second. Now the quietest moment there has 49 % of the loudness before it or more, it was 13 % or less.
+- **False tones under the fiddle.** Its saw had overtones above half the sample rate; they came back as tones of no note and slid against the vibrato, 20 to 26 dB under the note, now 88 or more. In the film of the duel from 0:06.8 to 0:20.3 and from 0:33.8 on: no turn of a tune lies in that film, so this is the first suspect there. `tools/bow_voice.gd` draws the same saw without them.
+- **The quiet tune began at its first bar after each fight**, in the marsh once for not even two seconds. `goes_on` in `data/sounds.json`: it goes on where it was, softly.
+- **Two repels rang beside the tune**: the third F sharp against F, the fifth B against B flat. The ladder is now D E G A C D.
+Notes, instruments and loudness of the tunes are the same. Proof: `test_map_music`; with the old files 11 of its checks are red.
+
+**Clean before already:** tempo and pitch in slow motion, volume steps, lost notes, the limiter of the game (under 1 dB, 0.1 s of the whole duel). **Not checked:** an ear, the web build (there the browser plays the sounds itself and the limiter of the game does not work).
+
 ## What the tools can already do (tried in `proof/arcade/games/reed_yard` and `reed_village`)
 Combos, launcher, air row, whirl with marks, crowds, talk, jobs, bag, crafting, shop, map, saves, painted figures, painted places with hours and weather.
 
