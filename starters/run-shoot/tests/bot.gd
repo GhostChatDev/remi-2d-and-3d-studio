@@ -33,6 +33,12 @@ func _init(of: GameRoom, by: Array[Vector2] = []) -> void:
 
 
 func think() -> int:
+	var out := fights()
+	return out if out >= 0 else _go(room.hero)
+
+
+## What to press against whoever is there; -1: nobody is, or nothing would hit.
+func fights() -> int:
 	var hero := room.hero as GameGunner
 	steps += 1
 	_jumped += 1
@@ -46,9 +52,7 @@ func think() -> int:
 	if out >= 0:
 		return out
 	var foe := _foe_near(hero)
-	if foe != null:
-		return _fight(hero, foe)
-	return _go(hero)
+	return _fight(hero, foe) if foe != null else -1
 
 
 ## Runs on to the next mark.

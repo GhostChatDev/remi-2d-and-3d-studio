@@ -3,7 +3,7 @@
 (godot/choices.gd) and tools/remi.gd of the studio read only that file, so the three can never disagree.
    python3 web/remi/tools/make_choices.py            after a change here; tests/page.test.js says when it was forgotten
 The moves come from moves.json, which tools/moves.gd reads out of the kit."""
-import json, math, pathlib, sys
+import json, math, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -122,6 +122,22 @@ def room(*puts):
     return ["".join(r) for r in rows]
 
 
+def roof(*puts):
+    """A long roof under an open sky, out of blocks. No block in the line of the ground: a gap."""
+    rows = [list("#" + "." * 118 + "#") for _ in range(22)] + [list("#" * 120) for _ in range(2)]
+    for sign, x, y, *size in puts:
+        for j in range(size[1] if len(size) > 1 else 1):
+            for i in range(size[0] if size else 1):
+                rows[y + j][x + i] = sign
+    return ["".join(r) for r in rows]
+
+
+def roofs():
+    """The roof of the starter without the marks of its bot. It is read from there, so whoever leaves it as it is gets the tests of the starter as they are."""
+    text = (HERE.parent.parent / "starters/run-shoot/game/data.gd").read_text().split("const ROOM: Array[String] = [\n")[1].split("]\n")[0]
+    return [re.sub("[1-9]", ".", line.strip().strip('",')) for line in text.splitlines()]
+
+
 def start(name, says, rows, look, mood, time, tune, feel=None, main="own", second="own"):
     return {"name": name, "says": says, "game": {"hero": {"look": look, "main": main, "second": second}, "world": {"mood": mood, "time": time},
             "feel": {k: (feel or {}).get(k, 50) for k in FEEL}, "sound": {"tune": tune, "music": 6, "loud": 8}, "room": rows}}
@@ -171,6 +187,34 @@ GAMES = {
             "evening": {"name": "Red evening", "says": "fast, and many to cut", "game": {"hero": {"look": "tin"}, "world": {"mood": "ember", "time": "evening"}, "sound": {"tune": "clock"}, "road": {"foes": 85, "boxes": 65, "spikes": 45, "holes": 45, "coins": 45}}},
             "gold": {"name": "Night of coins", "says": "gold on every step", "game": {"hero": {"look": "nettle"}, "world": {"mood": "mist", "time": "night"}, "sound": {"tune": "pond"}, "road": {"foes": 20, "boxes": 35, "spikes": 35, "holes": 60, "coins": 100}}}}}}
 
+
+def shooting():
+    """Run and shoot. wide, open: its room is longer than the others and has the sky above; where no block lies in the line of the ground, there is a gap. signs: what else
+    can be drawn in it, or is another one here; most: how many of them. gun: dials beside those of FEEL, how many times the tested number at 0, 50 and 100 (TIMES in
+    starters/run-shoot/game/kitchen.gd). The first of its starts is what one meets who picks this kind."""
+    return {
+        "name": "Run and shoot", "says": "over wet roofs, and at the end something big", "since": 3, "room": True, "wide": 120, "open": True,
+        "canvas": "Your game. Arrows walk and point, eight ways. Z or space jumps, X shoots, hold it for a big one, C dashes.",
+        "keys": "Arrows walk and point, Z or space jumps, X shoots, hold it for a big one, C dashes",
+        "signs": {"f": ["kettle", "Kettle", "spits three sparks: jump or duck"], "y": ["flyer", "Flyer", "drops sparks from above: shoot upwards"], "r": ["stove", "Stove", "runs at him: jump over it"],
+                  "B": ["boiler", "The big one", "the light is cold until it falls"]},
+        "most": {"f": 12, "y": 8, "r": 6, "B": 1},
+        "gun": {"power": ["Weight of a shot", "a pea", "a cannon ball", [0.5, 1.0, 2.5]], "rate": ["How fast he shoots", "one by one", "a hailstorm", [0.5, 1.0, 1.8]], "kick": ["Kick of the gun", "none", "it throws him", [0.0, 1.0, 2.2]],
+                "sparks": ["Speed of their sparks", "they drift", "they whistle", [0.6, 1.0, 1.6]], "boss": ["The big one", "a small pot", "it never ends", [0.3, 1.0, 2.0]]},
+        "starts": {
+            "roofs": start("Over the roofs", "rain, kettles, and a boiler behind the last chimney", roofs(), "tin", "mist", "night", "run"),
+            "yard": start("Steam yard", "stoves that run at you, in the last red light", roof(
+                ("P", 4, 21), ("a", 6, 21), ("#", 12, 20, 2, 2), ("f", 21, 21), ("c", 15, 21), ("o", 12, 18, 2), ("r", 33, 21), ("d", 26, 21), ("#", 39, 20, 2, 2), ("-", 44, 18, 8), ("o", 45, 17, 6), ("l", 46, 19), ("l", 50, 19),
+                ("b", 45, 21), ("y", 51, 14), ("f", 54, 21), ("^", 58, 21, 3), ("o", 58, 17, 3), ("#", 63, 19, 6, 3), ("f", 67, 18), (".", 71, 22, 4, 2), ("o", 71, 18, 4), ("r", 84, 21), ("y", 80, 14), ("#", 89, 20, 2, 2),
+                ("B", 104, 21), ("G", 114, 21)), "wanderer", "ember", "evening", "clock"),
+            "chimney": start("Up the chimney", "from roof to roof, higher and higher", roof(
+                ("P", 5, 21), ("a", 7, 21), ("f", 21, 21), ("c", 12, 21), ("#", 26, 18, 9, 4), ("o", 28, 17, 4), ("d", 23, 21), ("-", 37, 14, 6), ("o", 38, 13, 4), ("b", 30, 17), ("y", 38, 7), ("#", 45, 11, 9, 2), ("f", 52, 10),
+                ("#", 47, 13, 2, 9), ("#", 60, 9, 59, 2), ("o", 55, 8, 3), ("r", 74, 8), ("y", 80, 3), ("#", 84, 7, 3, 2), ("o", 84, 6, 3), ("B", 103, 8), ("G", 114, 8), ("#", 66, 11, 2, 11), ("f", 58, 21), ("o", 51, 21, 6)),
+                "nettle", "lilac", "night", "pond", {"jump": 55})}}
+
+
+GAMES["run-shoot"] = shooting()
+
 SIGNS = {"#": ["block", "Block", "solid ground and walls"], "-": ["plank", "Plank", "jump through it from below"], "^": ["spikes", "Spikes", "they hurt"],
          "o": ["coin", "Coin", "to be collected"], "f": ["foe", "Foe", "wants a fight"], "P": ["start", "Start", "here the hero begins"], "G": ["light", "The light", "here the game is won"],
          ".": ["air", "Rubber", "takes away"]}
@@ -188,7 +232,7 @@ def moves():
 
 def main():
     data = {
-        "about": "Written by tools/make_choices.py. Change it there.", "version": 2, "games": GAMES,
+        "about": "Written by tools/make_choices.py. Change it there.", "version": 3, "games": GAMES,
         "name": {"first": "Little Lantern", "most": 24, "signs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-+/'"},
         "heroes": HEROES, "colours": {k: {"name": n, "ramp": r} for k, (n, r) in COLOURS.items()},
         "moods": {k: {"name": v[0]} for k, v in MOODS.items()},
@@ -200,6 +244,8 @@ def main():
                   "feel": {k: 50 for k in FEEL}, "sound": {"tune": "run", "music": 6, "loud": 8}}}
     for s in data["starts"].values():
         assert all(len(r) == 60 for r in s["game"]["room"]) and len(s["game"]["room"]) == 24, [len(r) for r in s["game"]["room"]]
+    for s in GAMES["run-shoot"]["starts"].values():
+        assert all(len(r) == 120 for r in s["game"]["room"]) and len(s["game"]["room"]) == 24, [len(r) for r in s["game"]["room"]]
     dense = data.pop("moves")                            # many numbers: one line for each move
     text = json.dumps(data, indent=1)[:-2] + ',\n "moves": {\n' + ",\n".join('  "%s": %s' % (k, json.dumps(v, separators=(",", ":"))) for k, v in dense.items()) + "\n }\n}"
     (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "choices.json").write_text(text + "\n")

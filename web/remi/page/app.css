@@ -258,3 +258,11 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 /* Kinds of game: a picture out of each. He runs by himself: thumbs only jump and hit. */
 .kind img { display: block; width: calc(100% + 20px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -8px -10px 6px; image-rendering: pixelated; }
 [data-kind="endless-run"] .thumb:not([data-act="jump"]):not([data-act="attack"]) { display: none; }
+/* Whoever shoots points eight ways: one ring for the left thumb, and Hit is called Shoot. */
+.thumb.ring, .thumb .shoots { display: none; }
+[data-kind="run-shoot"] .thumb.ring { display: block; background: rgba(16, 36, 31, 0.34); }
+[data-kind="run-shoot"] .thumb:is([data-act="left"], [data-act="right"], [data-act="up"], [data-act="down"]), [data-kind="run-shoot"] .thumb .hits { display: none; }
+[data-kind="run-shoot"] .thumb .shoots { display: inline; }
+.thumb.ring i { position: absolute; width: 26px; height: 26px; inset: 0; margin: auto; opacity: 0.75; }
+.thumb.ring i:nth-child(1) { left: -104px; } .thumb.ring i:nth-child(2) { right: -104px; } .thumb.ring i:nth-child(3) { top: -104px; } .thumb.ring i:nth-child(4) { bottom: -104px; }
+.thumb.ring[data-way~="left"] i:nth-child(1), .thumb.ring[data-way~="right"] i:nth-child(2), .thumb.ring[data-way~="up"] i:nth-child(3), .thumb.ring[data-way~="down"] i:nth-child(4) { color: #ffd15c; opacity: 1; }

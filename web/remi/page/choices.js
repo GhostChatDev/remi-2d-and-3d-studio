@@ -25,23 +25,34 @@
     return out.trim() || all.name.first;
   }
 
-  function room(v) {
-    var wide = all.room.wide, high = all.room.high, out = [], left = { P: 1, G: 1, o: all.room.coins, f: all.room.foes }, x, y;
-    if (!Array.isArray(v) || v.length !== high || !v.every(function (l) { return typeof l === 'string' && Array.from(l).length === wide; })) return all.room.first.slice();
+  /** What may stand in a room of this kind of game: {wide, high, open, signs, most, first}. open: the sky is above it, and where no block lies in the line of the ground there is a gap. */
+  var known = {};
+  function rules(kind) {
+    if (known[kind]) return known[kind];
+    var game = all.games[kind] || {}, own = game.signs || {}, signs = {}, start = game.room && game.starts ? game.starts[Object.keys(game.starts)[0]].game.room : null;
+    Object.keys(all.signs).forEach(function (c) { signs[c] = own[c] || all.signs[c]; if (c === 'f') Object.keys(own).forEach(function (n) { signs[n] = own[n]; }); });
+    return known[kind] = { wide: game.wide || all.room.wide, high: all.room.high, open: !!game.open, signs: signs, most: Object.assign({ P: 1, G: 1, o: all.room.coins, f: all.room.foes }, game.most), first: start || all.room.first };
+  }
+
+  function room(v, kind) {
+    var of = rules(kind), wide = of.wide, high = of.high, out = [], left = Object.assign({}, of.most), x, y;
+    if (!Array.isArray(v) || v.length !== high || !v.every(function (l) { return typeof l === 'string' && Array.from(l).length === wide; })) return of.first.slice();
     all.room.hidden.split('').forEach(function (c) { left[c] = c === 'l' || c === 'w' ? 99 : 1; });
     for (y = 0; y < high; y++) {
       var line = '', from = Array.from(v[y]);
       for (x = 0; x < wide; x++) {
         var c = from[x];
-        if (x === 0 || y === 0 || x === wide - 1 || y === high - 1) c = '#';
-        else if (!has(all.signs, c) && all.room.hidden.indexOf(c) < 0) c = '.';
+        if (x === 0 || x === wide - 1) c = '#';
+        else if (y === 0) c = of.open ? '.' : '#';
+        else if (y === high - 1) c = !of.open || '#^'.indexOf(out[y - 1][x]) >= 0 ? '#' : '.';
+        else if (!has(of.signs, c) && all.room.hidden.indexOf(c) < 0) c = '.';
         else if (has(left, c) && --left[c] < 0) c = '.';
         line += c;
       }
       out.push(line);
     }
     for (y = 1; y < high; y++) out[y] = out[y].split('').map(function (c, x) { return (c === 'l' || c === 'w') && '#-'.indexOf(out[y - 1][x]) < 0 ? '.' : c; }).join('');
-    return left.P <= 0 && left.G <= 0 ? out : all.room.first.slice();
+    return left.P <= 0 && left.G <= 0 ? out : of.first.slice();
   }
 
   function way(v) {
@@ -91,6 +102,8 @@
     return out;
   }
 
+  /** Parts of a remi.json that only some kinds have, each with dials of its own from 0 to 100. */
+  var DIALS = ['road', 'gun'];
   /** Whatever comes in, whole and allowed choices come out. */
   function clean(v) {
     var c = is(v) ? v : {}, first = all.first, part = function (k) { return is(c[k]) ? c[k] : {}; };
@@ -101,13 +114,13 @@
       remi: all.games[kind].since, name: word(c.name),
       hero: { look: one(hero.look, all.heroes, first.hero.look), main: colour(hero.main), second: colour(hero.second) },
       world: { mood: one(world.mood, all.moods, first.world.mood), time: one(world.time, all.times, first.world.time) },
-      room: room(c.room), feel: {},
+      room: room(c.room, kind), feel: {},
       sound: { tune: one(sound.tune, all.tunes, first.sound.tune), music: whole(sound.music, 0, 10, first.sound.music), loud: whole(sound.loud, 0, 10, first.sound.loud) },
       noises: noises(c.noises), moves: moves(c.moves), way: way(c.way)
     };
     Object.keys(all.feel).forEach(function (k) { out.feel[k] = whole(feel[k], 0, 100, first.feel[k]); });
     if (kind !== 'side-action') out.kind = kind;                             // a game of the first kind stays the same text as ever
-    if (all.games[kind].road) { out.road = {}; Object.keys(all.games[kind].road).forEach(function (k) { out.road[k] = whole(part('road')[k], 0, 100, 50); }); }
+    DIALS.forEach(function (d) { if (all.games[kind][d]) { out[d] = {}; Object.keys(all.games[kind][d]).forEach(function (k) { out[d][k] = whole(part(d)[k], 0, 100, 50); }); } });
     return out;
   }
 
@@ -122,7 +135,7 @@
   }
   /** Which parts could not be taken as they were. What is left out is no fault. */
   function mended(v, whole) {
-    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'road', 'noises', 'moves'].filter(function (k) {
+    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'road', 'gun', 'noises', 'moves'].filter(function (k) {
       if (!has(v, k) || !has(whole, k)) return false;
       if (k === 'moves' || k === 'noises') return !same(v[k], whole[k]);
       return is(whole[k]) ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);
@@ -153,7 +166,7 @@
     var out = JSON.parse(JSON.stringify(now));
     if (is(parts) && has(parts, 'kind')) { out.kind = parts.kind; out = clean(out); }
     if (is(parts)) ['name', 'room', 'way'].forEach(function (k) { if (has(parts, k)) out[k] = parts[k]; });
-    if (is(parts)) ['hero', 'world', 'feel', 'sound', 'road'].forEach(function (k) { if (is(parts[k]) && out[k]) Object.keys(out[k]).forEach(function (n) { if (has(parts[k], n)) out[k][n] = parts[k][n]; }); });
+    if (is(parts)) ['hero', 'world', 'feel', 'sound'].concat(DIALS).forEach(function (k) { if (is(parts[k]) && out[k]) Object.keys(out[k]).forEach(function (n) { if (has(parts[k], n)) out[k][n] = parts[k][n]; }); });
     ['moves', 'noises'].forEach(function (k) { if (is(parts) && is(parts[k])) Object.keys(parts[k]).forEach(function (n) { if (parts[k][n] === null) delete out[k][n]; else out[k][n] = parts[k][n]; }); });      // null: the tested one again
     out = clean(out);
     if (!(is(parts) && has(parts, 'way')) && ['room', 'feel', 'kind'].some(function (k) { return JSON.stringify(out[k]) !== JSON.stringify(now[k]); })) out.way = [];      // only then the way has to be looked for anew
@@ -171,6 +184,6 @@
     return out;
   }
 
-  Remi.choices = { all: all, clean: clean, newer: newer, kind: kind, read: read, change: change, numbers: numbers, word: word, plain: plain, first: function () { return clean({}); } };
+  Remi.choices = { all: all, rules: rules, clean: clean, newer: newer, kind: kind, read: read, change: change, numbers: numbers, word: word, plain: plain, first: function () { return clean({}); } };
   if (node) module.exports = Remi.choices;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

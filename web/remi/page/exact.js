@@ -10,7 +10,7 @@
   var Remi = root.Remi = root.Remi || {}, node = typeof module !== 'undefined' && module.exports;
   var choices = node ? require('./choices.js') : Remi.choices, rooms = node ? require('./room.js') : Remi.room, all = choices.all, TILE = all.room.tile;
   var say = function (label, wish) { return { label: label, say: wish || label }; }, re = function (s) { return new RegExp(s); };
-  var KIND = [['f', 'foe', '(?:foes?|enem(?:y|ies)|monsters?|baddies|baddy|bad guys?)'], ['o', 'coin', '(?:coins?|money|gold pieces|treasures?)'], ['^', 'spike', '(?:spikes?|traps?|thorns?)']];
+  var KIND = [['f', 'foe', '(?:foes?|enem(?:y|ies)|monsters?|baddies|baddy|bad guys?|kettles?)'], ['o', 'coin', '(?:coins?|money|gold pieces|treasures?)'], ['^', 'spike', '(?:spikes?|traps?|thorns?)']];
   var THING = '(?:' + KIND.map(function (k) { return k[2]; }).join('|') + ')';
 
   // --- who is meant ---------------------------------------------------------------------------------------------------------------------------
@@ -162,7 +162,7 @@
     else if (said) want = n;
     else want = NONE.test(t) || AWAY.test(t) ? 0 : before + (LESS.test(t) ? -1 : 1) * { f: 2, o: 6, '^': 3 }[what[0]];
     want = Math.max(want, 0);
-    next = want < before ? rooms.fewer(room, what[0], before - want) : rooms.more(room, what[0], want - before); after = rooms.count(next, what[0]); made = Math.abs(after - before);
+    next = want < before ? rooms.fewer(room, what[0], before - want) : rooms.more(room, what[0], want - before, now.kind); after = rooms.count(next, what[0]); made = Math.abs(after - before);
     if (!made) return { n: 1, says: want === before && many ? 'There ' + (before === 1 ? 'is ' : 'are ') + (before ? name(before) : 'no ' + what[1] + 's') + ' already.' : want < before || !before && !want ? 'There is no ' + what[1] + ' left to take away.' : what[0] === 'f' && before >= all.room.foes ? 'Twelve foes are enough for one room.' : 'There is no good place left for another ' + what[1] + '. Draw some ground first.', pose: 'think' };
     var short_ = after < want ? ' More ' + (after >= all.room.foes && what[0] === 'f' ? 'a room does not hold.' : 'did not fit.') : '';
     return { changes: { room: next }, n: 1, says: !after ? 'All ' + what[1] + 's are gone.' : many && !takes && !adds || short_ ? (after < before ? 'That leaves ' : 'That makes ') + name(after) + '.' + short_ : after < before ? name(made) + ' less.' : made + ' more ' + what[1] + (made > 1 ? 's' : '') + ', where there was room.' };
@@ -171,10 +171,11 @@
   // --- what came of it --------------------------------------------------------------------------------------------------------------------------
   function tint(k) { return all.colours[k] ? all.colours[k].name.toLowerCase() : 'as painted'; }
   function receipt(was, now) {
-    var out = [], to = function (a, b, name) { if (a !== b) out.push((name ? name + ' ' : '') + a + ' to ' + b); }, bare = function (r) { return r.join().replace(/[of^]/g, '.'); };
+    var out = [], to = function (a, b, name) { if (a !== b) out.push((name ? name + ' ' : '') + a + ' to ' + b); }, bare = function (r) { return r.join().replace(/[of^yrB]/g, '.'); };
     if (was.name !== now.name) out.push('Name: ' + now.name);
     to(all.games[choices.kind(was)].name, all.games[choices.kind(now)].name);
     if (was.road && now.road) Object.keys(now.road).forEach(function (k) { to(was.road[k], now.road[k], all.games[now.kind].road[k][0]); });
+    if (was.gun && now.gun) Object.keys(now.gun).forEach(function (k) { to(was.gun[k], now.gun[k], all.games[now.kind].gun[k][0]); });
     to(all.heroes[was.hero.look].name, all.heroes[now.hero.look].name);
     ['main', 'second'].forEach(function (k, i) { if (was.hero[k] !== now.hero[k]) out.push(all.heroes[now.hero.look].zones[i][0] + ' ' + tint(was.hero[k]) + ' to ' + tint(now.hero[k])); });
     to(all.times[was.world.time].name, all.times[now.world.time].name); to(all.moods[was.world.mood].name, all.moods[now.world.mood].name);
@@ -182,7 +183,7 @@
     if (was.sound.tune !== now.sound.tune) out.push('Tune: ' + all.tunes[now.sound.tune].name);
     to(was.sound.music, now.sound.music, 'Music'); to(was.sound.loud, now.sound.loud, 'Sounds');
     if (bare(was.room) !== bare(now.room)) out.push('Room redrawn');
-    else if (was.room.join() !== now.room.join()) { var n = out.length; KIND.forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); }); if (n === out.length) out.push('Room changed'); }
+    else if (was.room.join() !== now.room.join()) { var n = out.length; KIND.concat(now.gun ? [['y', 'flyer'], ['r', 'stove'], ['B', 'big one']] : []).forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); }); if (n === out.length) out.push('Room changed'); }
     ['noises', 'moves'].forEach(function (part) {
       Object.keys(all[part]).forEach(function (id) { if (JSON.stringify((was[part] || {})[id]) !== JSON.stringify((now[part] || {})[id])) out.push(part === 'noises' ? 'Sound: ' + all.noises[id] : 'Move: ' + all.moves[id].name); });
     });

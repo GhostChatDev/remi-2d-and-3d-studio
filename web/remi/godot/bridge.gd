@@ -9,7 +9,7 @@ extends GameMain
 ##   {"do": "touch", "on": true}              thumbs play: no keys on the title, and instead of a key over his head the page is told which button: {"e": "want", "acts": ["act_jump"]}
 ##   {"do": "tap"} a finger on the picture: begins, or goes on     {"do": "again"} from the start of the room
 ##   {"do": "project", "zip": "/remi/project.zip", "choices": {}}      the whole Godot project (project.gd): {"e": "project", "files": {path: base64}}, only what is not as in the zip
-##   choices.kind says which game it is: "endless-run" lies in res://remi/kinds/ and takes the place of the room, here and now. {"best": 312} beside the choices: how far
+##   choices.kind says which game it is: "endless-run" and "run-shoot" lie in res://remi/kinds/ and take the place of the room, here and now. {"best": 312} beside the choices: how far
 ##   somebody came in this one; {"e": "now", "metres": 40, "best": 312} tells the page
 ##   {"do": "play"} {"do": "title"} {"do": "press", "act": "jump", "down": true} {"do": "way", "way": [...]} {"do": "calm", "on": true}
 ## On a page: window.RemiPage = {start: "<remi.json>", studio: true, heard: function (line) {}}; the game puts its ear there as RemiPage.tell.
@@ -18,7 +18,7 @@ extends GameMain
 const Choices := preload("res://remi/choices.gd")
 const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
 const PAINT: Shader = preload("res://remi/paint.gdshader")
-const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run"}      # what tools/build.js laid there; "side-action" is the game itself
+const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run", "run-shoot": "res://remi/kinds/run-shoot"}      # what tools/build.js laid there; "side-action" is the game itself
 const EVERY: int = 6                             # steps between two words about where the hero is
 const THUMBS: Dictionary = {"begin": "TAP TO PLAY", "keys": "", "again": "TAP: AGAIN"}      # instead of those in GameData.WORDS
 const CALM: int = 30                             # steps after the end in which a tap is still one of the fight
@@ -46,6 +46,7 @@ var thumbs: bool = false                         # played by touch
 var _words: Dictionary                           # those of the starter
 var _want: Array = []                            # the buttons that the page lights up
 var _since: int = 0                              # steps since the last change of mode
+var _big: GameBoiler = null                      # the big one of run-shoot, until he has woken it
 var _zip: String = ""                            # somebody waits for the whole project
 
 
@@ -170,7 +171,10 @@ func _lay(id: String) -> void:
 
 
 func _room() -> GameRoom:
-	return GameRoom.new() if kind == "side-action" else GameRun.new()
+	match kind:
+		"endless-run": return GameRun.new()
+		"run-shoot": return GameRoof.new()
+	return GameRoom.new()
 
 
 func _runs() -> bool:
@@ -194,7 +198,7 @@ func choose(new: Dictionary) -> void:
 	if other:
 		draw(false)
 		_lay(new.get("kind", "side-action"))
-	var anew: bool = other or (new.room != old.room and not _runs()) or new.hero.look != old.hero.look
+	var anew: bool = other or (new.room != old.room and not _runs()) or new.get("gun") != old.get("gun") or new.hero.look != old.hero.look
 	_numbers()
 	if new.hero != old.hero or new.moves != old.moves:
 		_look()
@@ -266,6 +270,8 @@ func _numbers() -> void:
 		GameData.HERO[key] = n[key]
 	GameData.BLOW = n.BLOW
 	GameData.SHAKE = n.SHAKE
+	if mine.has("gun"):
+		GameKitchen.TIMES = limits.times(mine.gun)
 	if mine.has("road"):
 		GameRoad.MANY = limits.many(mine.road)
 	else:
@@ -385,6 +391,7 @@ func build() -> void:
 	super()
 	_guide = null
 	_was = {}
+	_big = null
 	_paint_place()
 	for l: Dictionary in room.place.layers if not _runs() else []:          # what hangs, hangs only where its beam still is
 		if l.has("hang"):
@@ -393,6 +400,11 @@ func build() -> void:
 	room.hero.was_hurt.connect(func(_n: int) -> void: _say({"e": "hurt", "hp": room.hero.hp}))
 	for f: GameFoe in room.foes if not _runs() else []:
 		f.died.connect(func(_f: ActFoe) -> void: _say({"e": "foe", "left": room.foes_left()}))
+	if room is GameRoof and (room as GameRoof).boss != null:
+		var big := (room as GameRoof).boss
+		big.phase_changed.connect(func(_i: int) -> void: _say({"e": "big", "how": "changes"}))
+		big.died.connect(func(_f: ActFoe) -> void: _say({"e": "big", "how": "down"}))
+		_big = big
 
 
 func _holds(thing: Dictionary) -> bool:
@@ -485,7 +497,7 @@ func _freeze() -> void:
 		room.hero.on_floor = true
 		room.hero.go("stand")
 	room.hero.show_picture()
-	for f in room.foes:
+	for f in room.foes + ([(room as GameRoof).boss] if room is GameRoof and is_instance_valid((room as GameRoof).boss) else []):
 		f.show_picture()
 	_show_at(shown)
 
@@ -516,6 +528,8 @@ func show_way(way: Array) -> void:
 	room.hero.control = guide.think
 	for f in room.foes:                       # he only shows the way: whoever stands there sees nobody and hurts nobody
 		f.data = f.data.merged({"sight": -1}, true)
+	if room is GameRoof:
+		(room as GameRoof).quiet = true
 
 
 # --- what the game tells ----------------------------------------------------------------------------------------------------------
@@ -540,6 +554,9 @@ func _physics_process(delta: float) -> void:
 	if not drawing:
 		super(delta)
 	_signs()
+	if is_instance_valid(_big) and _big.awake():
+		_big = null
+		_say({"e": "big", "how": "wakes"})
 	_since += 1
 	if _zip != "" and _moves.left() == 0:              # his own moves have to be painted first
 		_project()

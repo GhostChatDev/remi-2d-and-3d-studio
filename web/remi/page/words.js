@@ -22,7 +22,7 @@
     [/\b(hero|character|player|skin|clothes|colou?rs?)\b/, 'hero'], [/\b(time|weather|sky|background|world|mood)\b/, 'world'], [/\b(speed|feel|jump\w*)\b/, 'feel'], [/\b(save|file|download|keep)\b/, 'keep'], [/\b(builders?|agents?)\b/, 'build']];
 
   function answer(text, how) {
-    var t = low(text).replace(/[.!?\s]+$/, ''), touch = !!(how && how.touch), asks = ASKS.test(t) && !/\b(how|what) (about|if)\b/.test(t), is = function (r) { return r.test(t); };
+    var t = low(text).replace(/[.!?\s]+$/, ''), touch = !!(how && how.touch), gun = !!(how && how.gun), asks = ASKS.test(t) && !/\b(how|what) (about|if)\b/.test(t), is = function (r) { return r.test(t); };
     if (is(/\b(i|we) (just |always |only )*(died?|lost|lose)\b|\bkeeps? (on )?(dying|falling|losing)\b|\b(i|we) (can'?t|cannot|can not|don'?t) (win|do (it|this)|get (there|up|to|past|over)|reach|make it)\b|\b(im|i'm|i am) stuck\b|\b(is|it'?s) (so |too |very |really )?(hard|difficult) to\b/) && !is(FOE)) return { says: 'It happens to the best. Shall I help a little?', offers: HELP, pose: 'think' };
     if (is(/\b(show|send|share|give)\b.*\bfriends?\b|\bfriends?\b.*\b(play|see|try)\b/) && !is(/\b(with|against|together|two)\b/) || is(/^(can|could|may) i (share|send)\b|^(how|where) .*\b(share|send)\b|^(please )?share\b|\bshare$|\bshare (it|this|that|my|the|our)\b/) || is(/\b(make|get|copy|send|give|want|need|have|share|wheres|is there|where is|where's)\b.*\b(a|the|my) link\b/) && !is(/\blike\b/))
       return { act: 'open', tool: 'keep', says: 'A link holds your whole game. Whoever opens it plays at once.', offers: [SEND], pose: 'cheer' };
@@ -41,8 +41,14 @@
     if (is(/\bghost\b|\bbuilders?\b/) && is(/\b(what|who|whats)\b/)) return { says: 'Ghost Code is where bigger wishes are built, by four builders on ghostchat.tech. You see the price before anything is paid.', offers: [go('Look at them', 'build')] };
     if (is(/\bwhat('s| is)? ?(this|it|here|all this)( (game|page|place|thing|for|about|here))*$|\bwhats (this|it|here)\b|\bwhat (does|do) (this|it|you) do\b|\bwhat (can|could|should) i do here\b|\bhow (does|do) (this|it|that)( game| page)? work\b/)) return { says: 'My workshop. You change a thing, I build it in at once, and you play it.', offers: [PLAY, say('Make it night'), DICE], pose: 'wave' };
     if (is(/\bwhat (can|could|should) (i|you) (do|say|write|type|ask|change)\b/)) return LOTS;
-    if (is(/\b(win|won|finish|beat|goal|the end|exit|supposed to|have to do|must i do|should i do|do i do|do i have to|the point|(where|wheres|where's|how|get|reach)\b.*\blight|where (do|should|shall) i go)\b/) && !is(FOE) && !is(/\b(change|move|put|colou?r|draw|edit)\b/)) return { says: 'Get to the light, then you have won. He can jump off walls too, to climb.', offers: [SHOW, PLAY] };
+    if (is(/\b(win|won|finish|beat|goal|the end|exit|supposed to|have to do|must i do|should i do|do i do|do i have to|the point|(where|wheres|where's|how|get|reach)\b.*\blight|where (do|should|shall) i go)\b/) && !is(FOE) && !is(/\b(change|move|put|colou?r|draw|edit)\b/)) return { says: gun ? 'Past the kettles, and wake the big one near the end. When it falls the light burns: touch it, then you have won.' : 'Get to the light, then you have won. He can jump off walls too, to climb.', offers: [SHOW, PLAY] };
     if (is(/\b(get|climb) (up|over|past|across)\b/) || !is(MAKE) && is(/\b(jump|climb)/)) return { says: touch ? 'Tap Jump, and hold it to jump higher. At a wall tap it again and he climbs.' : 'Z or the space bar, and hold it to jump higher. At a wall press it again and he climbs.', offers: [PLAY] };
+    if (gun && !is(MAKE)) {
+      if (is(/\b(big (one|shot)|charge|hold)\b/)) return { says: touch ? 'Hold Shoot until it glows, then let go.' : 'Hold X until it glows, then let go.', offers: [PLAY] };
+      if (is(/\b(shoot\w*|aim\w*|point\w*|fire|gun|hit|attack|kill|fight|beat)\b/)) return { says: touch ? 'Tap Shoot. Your left thumb points, eight ways. Hold Shoot for a big one.' : 'X shoots. The arrows point, eight ways. Hold X for a big one.', offers: [PLAY] };
+      if (is(/\b(duck|crouch|dodge|avoid|sparks?)\b/)) return { says: touch ? 'Pull your left thumb down and he ducks. Low sparks he can jump over.' : 'Down, and he ducks. Low sparks he can jump over.', offers: [PLAY] };
+      if (is(/\b(play|control\w*|move|walk|run|start|begin|keys?|buttons?)\b/) && is(/\b(how|what|which|where)\b/)) return { says: touch ? 'Tap Play. Your left thumb walks and points, the right one has Shoot, Jump and Dash.' : 'Walk and point with the arrows, jump with Z or space, shoot with X, dash with C.', offers: [PLAY] };
+    }
     if (!is(MAKE)) {
       if (is(/\bdash/)) return { says: touch ? 'Tap Dash. It also works in the air.' : 'Press C. It also works in the air.', offers: [PLAY] };
       if (is(/\b(hit|attack|fight|kill|strike|cut|beat|punch)/)) return { says: touch ? 'Tap Hit. Tap it three times for three blows.' : 'Press X. Press it three times for three blows.', offers: [PLAY] };
@@ -62,8 +68,8 @@
   var NEAR = [
     [/\b(surprise|random|boring|bored|whatever|anything|something (new|cool|fun|else|nice)|(more|make it) (fun|cool|nice|beautiful|pretty|better|awesome))\b/, null],
     [/\b(second|another|next|more|two|three|new|extra) (rooms?|levels?|worlds?|maps?|stages?)\b/, 'One room is what I can hold today. Draw it as long as you like.', [go('Draw the room', 'room')]],
-    [/\b(shoot\w*|guns?|bows?|arrows?|bullets?|bombs?|throw\w*|spit\w*|lasers?|rockets?|fireballs?|cannons?|canons?|spells?)\b/, 'He fights with what he carries. That I can make heavier, or sound like a laser.', [say('Harder blows', 'hit much harder'), say('Laser sound', 'the swing should sound like a laser')]],
-    [/\b(boss(es)?|dragons?|giants?|big (foe|enemy|monster)|zombies?|ghosts?|aliens?|dinosaurs?|bats?|(other|fire|fiery|lava|ice|icy|snow|frost|water|magic(al)?|shadow|stone|dream|fairy|forest|jungle|desert) (foes?|enem(y|ies)|monsters?)|(change|new) (the )?(bad guys?|foes?|enem(y|ies)|monsters?))\b/, 'I have one kind of foe here. More of him I can send.', [say('Two more foes')]],
+    [/\b(shoot\w*|guns?|bows?|arrows?|bullets?|bombs?|throw\w*|spit\w*|lasers?|rockets?|fireballs?|cannons?|canons?|spells?)\b/, 'Here he fights with what he carries. In Run and shoot he has a gun.', [say('Harder blows', 'hit much harder'), say('Run and shoot', 'make it run and shoot'), say('Laser sound', 'the swing should sound like a laser')]],
+    [/\b(boss(es)?|dragons?|giants?|big (foe|enemy|monster)|zombies?|ghosts?|aliens?|dinosaurs?|bats?|(other|fire|fiery|lava|ice|icy|snow|frost|water|magic(al)?|shadow|stone|dream|fairy|forest|jungle|desert) (foes?|enem(y|ies)|monsters?)|(change|new) (the )?(bad guys?|foes?|enem(y|ies)|monsters?))\b/, 'I have one kind of foe here. More of him I can send. A big one waits in Run and shoot.', [say('Two more foes'), say('Run and shoot', 'make it run and shoot')]],
     [/\b(fly\w*|flies|wings?|jetpacks?|hover\w*|balloons?|superman)\b/, "He can't fly. Float like a leaf, that he can.", [say('Floaty jumps'), say('Much higher jumps', 'jump much higher')]],
     [/\b(double|triple|second|air) (jump|hop)s?\b|\btrampolines?\b/, 'One jump, but off every wall again. And I can make it reach over a house.', [say('Jump over a house', 'jump much higher')]],
     [/\b(scary|scarier|spooky|creepy|horror|halloween|haunted|evil|darkness)\b/, 'Oooh. Night, embers and a clock that ticks?', [say('Yes, spooky', 'make it night and ember and play the clock tune')]],
@@ -88,9 +94,16 @@
     [/\b(world|background|sky|place|seasons?|summer|colder|cold)\b|\b(change|another|other|different|new|pick) (the )?time\b|\blights (on|off|out)\b|\b(on|off|out) the lights?\b/, 'Time of day and air: pick them in World, or just say them.', [go('Open World', 'world'), say('Make it evening')]]
   ];
   var DOES = /\b(shoot\w*|throw\w*|spit\w*|fly\w*|flies|swim\w*|rid(e|es|ing)|driv(e|es|ing)|teleport\w*|breath(e|es|ing)|glow(s|ing)?|blow(s|ing)? (fire|smoke|bubbles)|invisible|invincible)\b/;
+  // The same in Run and shoot, where other things are there.
+  var ROOFS = [
+    [/\b(shoot\w*|guns?|bows?|arrows?|bullets?|bombs?|spit\w*|lasers?|rockets?|fireballs?|cannons?|spells?|flame\w*)\b/, 'One gun is what he has, and its dials are in Feel.', [say('Shoot faster'), say('Heavier shots'), go('Open Feel', 'feel')]],
+    [/\b(boss(es)?|dragons?|giants?|zombies?|ghosts?|aliens?|dinosaurs?|bats?|robots?|(other|fire|lava|ice|snow|water|magic(al)?) (foes?|enem(y|ies)|monsters?)|(change|new) (the )?(foes?|enem(y|ies)|monsters?))\b/, 'Kettles, flyers, stoves and the big one: those I have here. More of them I can send.', [say('One more flyer'), say('One more stove')]],
+    [/\b(snow\w*|rain(y|ing|s|drops?)?|ice|icy|winter|storm\w*|wind\w*|weather|water|dry)\b/, 'Here it always rains. The time and the air you can change.', [say('Make it evening'), say('Lilac night', 'lilac and night')]],
+    [/\b(space|planets?|galaxy|castles?|dungeons?|towers?|house|city|town|school|caves?|temple)\b/, 'The place is a town of wet roofs. The roofs you draw, and I have some ready.', [say('Steam yard'), say('Up the chimney'), go('Draw the room', 'room')]],
+    [/\b(second|another|next|more|two|three|new|extra) (rooms?|levels?|worlds?|maps?|stages?)\b/, 'One long roof is what I can hold today. Draw it as you like.', [go('Draw the room', 'room')]]];
   /** `colour`: a colour stands in it, but nobody said what shall have it. */
-  function near(text, colour) {
-    var t = low(text), hit = NEAR.filter(function (n) { return n[0].test(t); })[0];
+  function near(text, colour, gun) {
+    var t = low(text), hit = (gun ? ROOFS : []).concat(NEAR).filter(function (n) { return n[0].test(t); })[0];
     if (hit && !hit[1]) return { act: 'surprise', says: '' };
     if (hit) return { says: hit[1], offers: hit[2] };
     if (!colour && (hit = HAS.filter(function (n) { return n[0].test(t); })[0])) return { says: hit[1], offers: hit[2] };
@@ -215,6 +228,6 @@
     return { changes: { hero: { look: look, main: pair[0], second: pair[1] }, world: { time: time, mood: mood }, sound: { tune: tune } }, says: 'Ta-da! ' + all.heroes[look].name + ' in ' + all.colours[pair[0]].name.toLowerCase() + ' and ' + all.colours[pair[1]].name.toLowerCase() + ', ' + all.moods[mood].name.toLowerCase() + ', ' + all.times[time].name.toLowerCase() + '.', offers: [{ label: 'Again', act: 'surprise' }, { label: 'Undo', act: 'undo' }], pose: 'cheer' };
   }
 
-  Remi.words = { answer: answer, place: place, question: question, unknown: UNKNOWN, near: near, does: DOES, hear: hear, quick: quick, abroad: abroad, surprise: surprise, all: NEAR.concat(HAS).map(function (n) { return n[2] || []; }).concat([HELP, UNKNOWN.offers]) };
+  Remi.words = { answer: answer, place: place, question: question, unknown: UNKNOWN, near: near, does: DOES, hear: hear, quick: quick, abroad: abroad, surprise: surprise, all: NEAR.concat(HAS, ROOFS).map(function (n) { return n[2] || []; }).concat([HELP, UNKNOWN.offers]) };
   if (node) module.exports = Remi.words;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

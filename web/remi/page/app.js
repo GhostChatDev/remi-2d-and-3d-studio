@@ -79,12 +79,20 @@
   // --- changing ---------------------------------------------------------------------------------------------------------------------------
   /** The only way to change anything. key: changes with the same key within a second are one step for Undo (a slider, a name being written). */
   function set(parts, key) {
+    if (parts.kind && parts.kind !== C.kind(now) && !parts.room) parts = Object.assign({}, there(parts.kind), parts);
     var to = C.change(now, parts), t = Date.now();
     if (JSON.stringify(to) === JSON.stringify(now)) { Remi.tools.update(); return false; }
     if (!(key && key === merged && t - mergedAt < 1200)) { past.push(now); if (past.length > 80) past.shift(); }
     merged = key || ''; mergedAt = t; next = [];
     var old = now; now = to; mine = true; taken = false; after({ room: old.room !== to.room || old.feel !== to.feel, old: old });
     return true;
+  }
+  /** What another kind of game brings along when somebody only picks it. A kind with a room of another size: as he left it, or else
+      the place and the tune of its first beginning. */
+  function there(kind) {
+    var wide = C.rules(kind).wide, starts = all.games[kind].room && all.games[kind].starts, first = starts && starts[Object.keys(starts)[0]].game, was = past.filter(function (g) { return C.kind(g) === kind; }).pop();
+    if (was && wide !== now.room[0].length) return { room: was.room, world: was.world, sound: { tune: was.sound.tune }, gun: was.gun };
+    return first && !was ? { room: first.room, world: first.world, sound: { tune: first.sound.tune } } : {};
   }
   function step(from, to, words) {
     if (guest) return;
@@ -113,9 +121,9 @@
   var kind = '';
   function dress() {
     if (kind === C.kind(now)) return;
-    var first = !kind; kind = C.kind(now); document.body.dataset.kind = kind; by('canvas').setAttribute('aria-label', all.games[kind].canvas);
+    var first = !kind; kind = C.kind(now); document.body.dataset.kind = kind; by('canvas').setAttribute('aria-label', all.games[kind].canvas); var hit = by('pad').querySelector('[data-act=attack]'); if (hit) hit.setAttribute('aria-label', now.gun ? 'Shoot' : 'Hit');
     by('ideas').textContent = '';
-    (runs() ? ['More boxes', 'No spikes', 'Make it night', 'Jump higher', 'Blue hero', 'Back to a room'] : ['Make it night', 'Make it an endless run', 'Jump higher', 'More foes', 'Blue hero', 'Call it Moss Bell']).forEach(function (t) { by('ideas').append(Remi.tools.el('button', { type: 'button', text: t, onclick: function () { wish(t); } })); });
+    (runs() ? ['More boxes', 'No spikes', 'Make it night', 'Jump higher', 'Blue hero', 'Back to a room'] : now.gun ? ['Shoot faster', 'Heavier shots', 'One more flyer', 'A weaker boss', 'Make it evening', 'Back to a room'] : ['Make it night', 'Make it an endless run', 'Make it run and shoot', 'Jump higher', 'More foes', 'Blue hero', 'Call it Moss Bell']).forEach(function (t) { by('ideas').append(Remi.tools.el('button', { type: 'button', text: t, onclick: function () { wish(t); } })); });
     if (first) return;
     if (drawing) draw(false);
     Remi.tools.open(Remi.tools.which());
@@ -169,7 +177,8 @@
     if (w.e === 'jump') frog.hop();
     if (w.e === 'hurt') frog.pose('oops', 900);
     if (w.e === 'loud') set({ sound: { loud: w.loud, music: w.music } }, 'loud');      // somebody turned it in the pause menu
-    if (w.e === 'foe') { frog.pose('cheer', 1300); frog.remark(w.left ? 'One less. ' + w.left + ' to go.' : 'That was the last one!'); }
+    if (w.e === 'foe') { frog.pose('cheer', 1300); frog.remark(w.left ? 'One less. ' + w.left + ' to go.' : Remi.room.count(now.room, 'B') ? 'That was the last small one.' : 'That was the last one!'); }
+    if (w.e === 'big') { if (w.how === 'wakes') frog.say('There it is! Not too near. It always shows what comes next.', { pose: 'oops' }); else if (w.how === 'down') frog.say('The big one is down! Now to the light.', { pose: 'cheer' }); else frog.remark('It is getting angry. New tricks!'); }
     if (w.e !== 'now') return;
     if (typeof w.coins === 'number' && was.coins !== undefined && w.coins > was.coins && w.coins === was.all) frog.say('Every single coin!', { pose: 'cheer' });
     if (w.best > 0) farther(w.best);
@@ -192,11 +201,11 @@
   var WHY = { needed: 'That one has to stay. Take its own sign to move it.', edge: 'The outer wall stays, or he falls out of the world.', coins: 'My purse is full: 99 coins.', foes: 'Twelve foes are enough for one room.' };
   function stamp(cells, what, first) {
     var room = now.room, why = '', at = null;
-    cells.forEach(function (c) { var r = Remi.room.put(room, c[0], c[1], what); room = r.room; if (r.why) { why = r.why; at = c; } });
+    cells.forEach(function (c) { var r = Remi.room.put(room, c[0], c[1], what, now.kind); room = r.room; if (r.why) { why = r.why; at = c; } });
     if (first) stroke = 'stroke' + Date.now();
     mergedAt = Date.now();                                                 // a stroke is one step for Undo, however long it takes
     if (room !== now.room) set({ room: room }, stroke);
-    if (why && (first || why !== 'needed')) { paper.warn(at[0], at[1]); if (first) say(WHY[why], { pose: 'think' }); }
+    if (why && (first || why !== 'needed')) { paper.warn(at[0], at[1]); if (first) say(why === 'foes' && now.gun ? 'Enough of those for one roof.' : why === 'edge' && now.gun ? 'The outer walls stay, and so does the sky.' : WHY[why], { pose: 'think' }); }
   }
 
   function play(on) {
@@ -237,11 +246,12 @@
     if (a.says && a.act !== 'undo' && a.act !== 'redo' && !(a.act === 'new' && !changed)) say(a.says, { pose: a.pose || (changed ? 'cheer' : ''), acts: acts, must: true, line: changed ? Remi.exact.receipt(old, now) : '', undo: changed ? ACT.undo : null });
   }
   function great() { var f = {}; Object.keys(all.feel).forEach(function (k) { f[k] = 50; }); say(set({ feel: f }) ? 'The feel of the great ones. Those are the numbers we tested.' : 'It already has the feel of the great ones.', { pose: 'cheer' }); }
-  function showWay() { if (runs()) { Remi.game.send({ do: 'way', way: [] }); say('Watch me. I jump late, and I cut what I can.'); return; } if (!way.way) { say(way.done ? "I can't find one myself." : 'One moment, I am still looking.', { pose: 'think' }); return; } draw(false); Remi.game.send({ do: 'way', way: way.way }); say(way.foes ? 'I only show the way. The ' + (way.foes > 1 ? 'foes are' : 'foe is') + ' yours.' : 'Watch me. This is one way, there may be better ones.'); }
+  function showWay() { if (runs()) { Remi.game.send({ do: 'way', way: [] }); say('Watch me. I jump late, and I cut what I can.'); return; } if (!way.way) { say(way.done ? "I can't find one myself." : 'One moment, I am still looking.', { pose: 'think' }); return; } draw(false); Remi.game.send({ do: 'way', way: way.way }); say(Remi.room.count(now.room, 'B') ? 'I only show the way. The ' + (way.foes ? 'foes and the big one are' : 'big one is') + ' yours.' : way.foes ? 'I only show the way. The ' + (way.foes > 1 ? 'foes are' : 'foe is') + ' yours.' : 'Watch me. This is one way, there may be better ones.'); }
   /** Another beginning for this game: hero, world, feel, tune and room. Its name, own moves, own sounds and how loud it is stay, and one Undo brings all of it back. */
   function beginning(id) {
     var on = Object.keys(all.games).filter(function (k) { return all.games[k].starts && all.games[k].starts[id]; })[0] || 'side-action', s = all.starts[id] || (all.games[on].starts || {})[id];
-    var did = set(s ? Object.assign({ kind: on }, s.game, { sound: { tune: s.game.sound.tune } }) : { kind: on, room: Remi.room.empty() });
+    if (!s && now.gun) on = now.kind;                                         // an empty room of this kind
+    var did = set(s ? Object.assign({ kind: on }, s.game, { sound: { tune: s.game.sound.tune } }) : { kind: on, room: Remi.room.empty(on) });
     verdict = null;                                                          // another room: what he said about the last one is over
     if (did) say(s ? s.name + ': ' + s.says + '.' : 'A clean room. Draw your first block in Room.', { pose: 'cheer', acts: s ? [['Play', function () { play(true); }, true]] : [['Draw', function () { open('room'); }, true]] });
   }
@@ -345,7 +355,7 @@
     room: 'Draw with your finger or the mouse. I watch that the light can be reached.', feel: 'My favourite. Move one, then jump in the game.', sound: 'Turn it up a little. Every tune is ours.', moves: 'Take his hand and pull. The round button shows the move.', build: "Ask for anything. These four can build what I can't.", keep: 'Take your game with you. It is yours.' };
   var FEELS = { jump: ['Small, careful hops.', 'Up he goes!'], air: ['Floaty, like a leaf.', 'Snappy! Up and down like a spring.'], speed: ['A stroll in the evening.', 'Quick feet!'], blow: ['Light as a feather.', 'Now that is a blow.'], shake: ['Quite still.', 'Hold on tight!'] };
   function react(p) {
-    if (p.kind) { say(p.kind === 'endless-run' ? 'Endless run! He runs by himself. Jump, jump once more in the air, and cut.' : 'Back in the room. Find the light.', { pose: 'cheer', must: true, acts: [['Play', function () { play(true); }, true]], undo: ACT.undo }); return; }
+    if (p.kind) { say(p.kind === 'endless-run' ? 'Endless run! He runs by himself. Jump, jump once more in the air, and cut.' : p.kind === 'run-shoot' ? 'Run and shoot! ' + (document.body.classList.contains('touch') ? 'Shoot is a button, up points up. Hold it' : 'X shoots, the arrows point. Hold X') + ' for a big one.' : 'Back in the room. Find the light.', { pose: 'cheer', must: true, acts: [['Play', function () { play(true); }, true]], undo: ACT.undo }); return; }
     if (p.hero && p.hero.look) say(p.hero.look === 'remi' ? "That's me! I brought my pencil." : all.heroes[p.hero.look].name + ', ' + all.heroes[p.hero.look].says + '.', { pose: 'cheer' });
     else if (p.hero) Remi.frog.pose('cheer', 700);
     if (p.world) say(p.world.time ? { morning: 'First light over the yard.', noon: 'High noon it is.', evening: 'The sun goes down. Nice and warm.', night: 'Night it is. I lit the moon.' }[p.world.time] : all.moods[p.world.mood].name + '. A whole new air.', { pose: 'cheer' });
@@ -389,9 +399,9 @@
       ready = true; by('play').disabled = false; document.body.classList.remove('loading'); Remi.game.fit(by('canvas')); look(); send(); Remi.animate.wake(); Remi.game.send({ do: guest ? 'title' : 'play' });
       if (matchMedia('(pointer: fine)').matches) by('canvas').focus({ preventScroll: true });
       if (Remi.tools.which() === 'name') { Remi.tools.open('hero'); Remi.tools.update(); }
-      if (guest) say('Here it is. ' + (document.body.classList.contains('touch') ? 'Tap' : 'Press') + ' Play, ' + (runs() ? 'and see how far you come.' : 'and find the light.'), { must: true, pose: 'wave' });
+      if (guest) say('Here it is. ' + (document.body.classList.contains('touch') ? 'Tap' : 'Press') + ' Play, ' + (runs() ? 'and see how far you come.' : now.gun ? 'and shoot your way to the light.' : 'and find the light.'), { must: true, pose: 'wave' });
       else if (torn) say(torn, { must: true, pose: 'oops' });
-      else say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : (runs() ? 'It runs, and so does he. Jump with Z or space.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.') : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });
+      else say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : (runs() ? 'It runs, and so does he. Jump with Z or space.' : now.gun ? 'It runs! X shoots, the arrows point. Hold X for a big one.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.') : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });
       find();
     }).catch(broken);
   }

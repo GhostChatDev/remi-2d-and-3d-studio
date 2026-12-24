@@ -1,6 +1,7 @@
 /* Zip files in the page, without anybody's help.
      zip([{name, bytes}])     a promise of a Uint8Array
      list(zip)                what is in one: [{name, raw, how, sum, size}]. Such an entry may go into zip() again as it is, packed
+     lay(first, other)        one over the other, as one zip: what stands in other below gone/ is left out of the first (tools/build.js, thin)
      join(zips, changed, top, without)      several as one, in the folder top; changed: name -> bytes, instead of theirs or beside them; without: what is left out. Hundreds of files at once, for nothing is unpacked */
 (function (root) {
   'use strict';
@@ -51,6 +52,11 @@
     return out;
   }
 
+  function lay(first, other) {
+    var more = list(other), names = {}; more.forEach(function (f) { names[f.name.replace(/^gone\//, '')] = true; });
+    return zip(list(first).filter(function (f) { return !names[f.name]; }).concat(more.filter(function (f) { return f.name.indexOf('gone/') !== 0; })));
+  }
+
   function join(zips, changed, top, without) {
     var files = [];
     zips.forEach(function (z) { list(z).forEach(function (f) { if (!without.test(f.name) && !changed[f.name]) files.push(Object.assign(f, { name: top + f.name })); }); });
@@ -66,6 +72,6 @@
 
   function bytes(base) { var s = atob(base), out = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
 
-  Remi.zip = { zip: zip, list: list, join: join, crc: crc, base64: base64, bytes: bytes };
+  Remi.zip = { zip: zip, list: list, join: join, lay: lay, crc: crc, base64: base64, bytes: bytes };
   if (node) module.exports = Remi.zip;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
