@@ -1,5 +1,5 @@
 /* Runs in the page of Remi Studio before anything else, inside the Android app only (make.mjs puts it there). Main.java is the other side: RemiNative.
-   To the page this is a browser with a Downloads folder. What the web view of Android lacks is put in place here: saving, full screen, turning, the clipboard, the share sheet. */
+   To the page this is a browser with a Downloads folder. What the web view of Android lacks is put in place here: saving, full screen, turning, the clipboard, the share sheet, silence in the back. */
 (function (root) {
   'use strict';
   var native = root.RemiNative, PIECE = 3 * 262144, held = new Map(), inFull = null;
@@ -48,6 +48,26 @@
       });
     };
   }
+
+  // --- in the back: silence ------------------------------------------------------------------------------------------------------------------
+  // The music is mixed on and on also when no picture is drawn any more, and a web view in the back does not promise to stop it.
+  var sounds = [], away = !!document.hidden;
+  ['AudioContext', 'webkitAudioContext'].forEach(function (name) {
+    var Real = root[name]; if (!Real) return;
+    root[name] = class extends Real {
+      constructor(how) { super(how); sounds.push(this); if (away) super.suspend().catch(function () {}); }
+      resume() { return away ? Promise.resolve() : super.resume(); }        // the engine may ask for sound at any time
+    };
+  });
+  /** Main.java says it, and the page notices it too: whichever comes first. The game stands in its pause when the person is back. */
+  root.remiAway = function (gone) {
+    if (gone === away) return;
+    away = gone;
+    sounds = sounds.filter(function (s) { return s.state !== 'closed'; });
+    sounds.forEach(function (s) { (gone ? s.suspend() : s.resume()).catch(function (e) { console.warn(e); }); });
+    if (gone && root.Remi && root.Remi.app && document.body.classList.contains('playing') && root.Remi.app.game().mode === 'play') root.Remi.game.send({ do: 'pause' });
+  };
+  document.addEventListener('visibilitychange', function () { root.remiAway(!!document.hidden); });
 
   // --- full screen and turning ---------------------------------------------------------------------------------------------------------------
   function full(el) { if (inFull === el) return; inFull = el; native.full(!!el); if (!el) native.turn(''); document.dispatchEvent(new Event('fullscreenchange', { bubbles: true })); }

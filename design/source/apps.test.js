@@ -68,3 +68,16 @@ test('Remi Studio for Android: it asks for no right, and each word between page 
   const list = pageFiles(page), index = String(list.find((f) => f.name === 'index.html').bytes); fs.rmSync(page, { recursive: true });
   assert.match(index, /<head>\n<script src="bridge\.js"><\/script>/); assert.ok(!index.includes('manifest')); assert.deepEqual(list.map((f) => f.name).sort(), ['bridge.js', 'game/sizes.js', 'index.html']);
 });
+test('Remi Studio for Android: in the back every sound stops and the game takes its pause; back again it sounds', () => {
+  const vm = require('node:vm'), heard = {}, sent = []; let mode = 'play', playing = true;
+  class Sound { constructor() { this.state = 'running'; } suspend() { this.state = 'suspended'; return Promise.resolve(); } resume() { this.state = 'running'; return Promise.resolve(); } }
+  const world = { console, URL: class {}, Blob: class {}, RemiNative: {}, AudioContext: Sound, Navigator: class {}, navigator: {}, HTMLAnchorElement: class { click() {} }, Element: class {}, Document: class {},
+    document: { hidden: false, addEventListener: (name, f) => { heard[name] = f; }, body: { classList: { contains: (c) => c === 'playing' && playing } } }, Remi: { app: { game: () => ({ mode }) }, game: { send: (w) => sent.push(w.do) } } };
+  vm.runInNewContext(fs.readFileSync(at('android/bridge.js'), 'utf8'), world);
+  const hide = (on) => { world.document.hidden = on; heard.visibilitychange(); }, one = new world.AudioContext(); assert.ok(one instanceof Sound); assert.equal(one.state, 'running');
+  world.remiAway(true); hide(true); assert.equal(one.state, 'suspended'); assert.deepEqual(sent, ['pause'], 'told twice, one pause');
+  one.resume(); assert.equal(one.state, 'suspended', 'the engine asks for sound in the back'); const two = new world.AudioContext(); assert.equal(two.state, 'suspended', 'a sound that begins in the back');
+  hide(false); world.remiAway(false); assert.deepEqual([one.state, two.state], ['running', 'running']);
+  mode = 'pause'; hide(true); hide(false); mode = 'play'; playing = false; hide(true); assert.deepEqual(sent, ['pause'], 'no pause for a game that has one, and none while one builds');
+  assert.match(fs.readFileSync(at('android/Main.java'), 'utf8'), /void onPause\(\) \{[^\n]*away\(true\); web\.onPause\(\);/, 'the page is told before the web view sleeps');
+});

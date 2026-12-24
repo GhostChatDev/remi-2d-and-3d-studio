@@ -59,7 +59,7 @@ public class Main extends Activity {
 
     private FrameLayout ground;
     private WebView web;
-    private boolean full, dark;
+    private boolean full, dark, gone;
     private long goneAt = -60000, backAt;
     private ValueCallback<Uri[]> asked;
     private File waiting;                                                   // a file that waits for the person to say where it goes: Android 9 and older
@@ -115,6 +115,7 @@ public class Main extends Activity {
         ground.addView(web, new FrameLayout.LayoutParams(-1, -1));
         web.loadUrl(HOME);
         web.requestFocus();
+        if (gone) web.onPause();                                            // made anew while the app is in the back
     }
 
     private void words(String text, String update, String label, Runnable anyway) {
@@ -178,8 +179,10 @@ public class Main extends Activity {
 
     // --- coming, going, back ------------------------------------------------------------------------------------------------------------------
 
-    @Override protected void onPause() { if (web != null) web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
+    /** web.onPause() does not promise to stop the music, so the page is told first: it stops its sound and puts the game into its pause. */
+    @Override protected void onPause() { gone = true; if (web != null) { away(true); web.onPause(); } super.onPause(); }
+    @Override protected void onResume() { super.onResume(); gone = false; if (web != null) { web.onResume(); away(false); } }
+    private void away(boolean is) { web.evaluateJavascript("window.remiAway && remiAway(" + is + ")", null); }
     @Override protected void onDestroy() { if (web != null) { ground.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
 
     /** The page closes what is open. With nothing open the app goes to the back and stays as it is. A page that does not answer holds nobody: the second press counts. */

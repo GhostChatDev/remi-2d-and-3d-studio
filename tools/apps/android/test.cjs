@@ -28,6 +28,13 @@ let red = 0; const check = (ok, what) => { console.log((ok ? 'PASS: ' : 'FAIL: '
     });
     await page.addInitScript(() => {
       const Real = AudioContext, heard = window.heard = []; window.AudioContext = class extends Real { constructor(...a) { super(...a); heard.push(this); } };
+      // How loud is what reaches the speaker? A listener on every way there. A sound whose clock stands still makes nothing.
+      const join = AudioNode.prototype.connect, ears = []; AudioNode.prototype.connect = function (to, ...more) { if (to instanceof AudioDestinationNode) { const ear = to.context.createAnalyser(); ear.fftSize = 2048; join.call(this, ear); ears.push(ear); } return join.call(this, to, ...more); };
+      window.loudest = async (ms) => { let top = 0; const some = new Float32Array(2048), end = performance.now() + ms, at = new Map(ears.map((e) => [e, e.context.currentTime])); while (performance.now() < end) { await new Promise((r) => setTimeout(r, 40)); for (const e of ears) { const t = e.context.currentTime; if (t === at.get(e)) continue; at.set(e, t); e.getFloatTimeDomainData(some); for (const v of some) top = Math.max(top, Math.abs(v)); } } return top; };
+      // The app in the back, as far as a page can see it: hidden, and no picture is asked for any more.
+      const frame = window.requestAnimationFrame.bind(window), late = []; let hidden = false; window.requestAnimationFrame = (f) => hidden ? (late.push(f), 0) : frame((t) => hidden ? late.push(f) : f(t));
+      Object.defineProperty(Document.prototype, 'hidden', { get: () => hidden }); Object.defineProperty(Document.prototype, 'visibilityState', { get: () => hidden ? 'hidden' : 'visible' });
+      window.back = (on, quiet) => { hidden = on; if (!quiet) document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); if (!on) late.splice(0).forEach((f) => frame(f)); };
       const did = window.did = [], files = window.files = {}, parts = {};
       window.RemiNative = { piece(id, name, text, last) { if (window.fullPhone) return 'not saved: full'; (parts[id] = parts[id] || []).push(text); if (last) { files[name] = parts[id]; delete parts[id]; } return ''; }, drop(id) { delete parts[id]; did.push(['drop']); },
         copy(t) { did.push(['copy', t]); return true; }, share(a, b) { did.push(['share', a, b]); return true; }, open(u) { did.push(['open', u]); }, full(on) { did.push(['full', on]); }, turn(w) { did.push(['turn', w]); }, look(c, d) { did.push(['look', c, d]); } };
@@ -51,6 +58,18 @@ let red = 0; const check = (ok, what) => { console.log((ok ? 'PASS: ' : 'FAIL: '
     await page.setViewportSize({ width: 360, height: 740 }); await wait(500); await page.locator('#menu').tap(); await wait(400); check(await page.evaluate(() => remiBack() && !document.body.classList.contains('menuOpen')), 'back closes the menu');
 
     check(await page.evaluate(() => heard.some((c) => c.state === 'running')), 'the sound runs');
+
+    console.log('\n--- Home while one plays'); const loud = (ms) => page.evaluate((n) => loudest(n), ms), mode = () => page.evaluate(() => Remi.app.game().mode);
+    await page.locator('#play').tap(); await wait(1500); const first = await loud(3000); check(first > 0.01 && await mode() === 'play', `the music plays: ${first.toFixed(3)}`);
+    for (const [who, go] of [['the page notices it', (on) => back(on)], ['Main.java says it', (on) => { back(on, true); window.remiAway && remiAway(on); }]]) {
+      await page.evaluate(go, true); await wait(400); let l = await loud(6000); check(l === 0, `${who}: silence for 6 s (${l.toFixed(3)})`);
+      await page.evaluate(() => heard.forEach((c) => c.resume())); l = await loud(1500); check(l === 0, 'also when the engine asks for sound meanwhile');
+      await page.evaluate(go, false); await wait(1200); check(await mode() === 'pause', 'back again: the game stands in its pause'); await page.screenshot({ path: path.join(SHOTS, 'app-again.png') });
+      await page.evaluate(() => Remi.game.send({ do: 'play' })); await wait(700); l = await loud(3000); check(l > 0.01 && await mode() === 'play', `and goes on with music: ${l.toFixed(3)}`);
+    }
+    await page.evaluate(() => { for (const on of [true, false, true, false]) back(on); }); await wait(1500); check(await page.evaluate(() => heard.every((c) => c.state === 'running')) && await mode() === 'pause', 'gone and back twice in a moment: sound runs, one pause');
+    await page.evaluate(() => remiBack()); await wait(800); check(!await playing(page), 'out of the game'); await page.evaluate(() => back(true)); await wait(300); const still = await loud(2000); await page.evaluate(() => back(false)); await wait(1000);
+    check(still === 0 && await mode() !== 'pause', 'gone while one builds: silence, and no pause menu waits');
 
     console.log('\n--- files'); await page.evaluate(() => Remi.app.open('keep')); await wait(500); await page.getByText('Save the file', { exact: true }).tap(); let f = await file(page, '.remi.json'); check(f.name === 'moss-bell.remi.json' && JSON.parse(f.bytes).name === 'Moss Bell', 'the file of the game');
     await page.screenshot({ path: path.join(SHOTS, 'app-keep.png') });
