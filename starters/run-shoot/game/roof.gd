@@ -21,6 +21,7 @@ func _init() -> void:
 	for letter: String in ["f", "y", "r"]:
 		for at: Vector2 in map.spawns.get(letter, []):
 			foes.append(GameKettle.make_sort(letter, at))
+			foes[-1].rest_left = GameKitchen.CALM
 			add_child(foes[-1])
 	for at: Vector2 in map.spawns.get("B", []).slice(0, 1):
 		boss = GameBoiler.make_at(at)
@@ -77,7 +78,7 @@ func _physics_process(delta: float) -> void:
 	if not teaches:                    # behind the title, and on the stage of the films: they only stand there
 		for f: Variant in foes:
 			if is_instance_valid(f):
-				f.rest_left = maxi(f.rest_left, 30)
+				f.rest_left = GameKitchen.CALM
 	for letter: String in GameData.HINTS:
 		_learned[letter] = _learned.get(letter, false) or (hero as GameGunner).did.has(GameData.HINTS[letter].until)
 	super(delta)

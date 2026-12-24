@@ -11,6 +11,9 @@ const TIMES: Dictionary = {"power": 1.0, "rate": 1.0, "kick": 1.0, "sparks": 1.0
 ## brake: a small one downwards only slows his fall to that. near: px before him in which the button is the blade.
 const GUN: Dictionary = {"kick": 3.0, "big": 7.0, "lift": 11.0, "brake": 1.5, "near": 22}
 
+## Steps in which nobody attacks when a game begins: one looks around first and finds the button.
+const CALM: int = 130
+
 ## How a shot sounds: lines of parts, as in kit/sound/snd_layers.gd.
 const SOUND: Dictionary = {
 	"gun": "push x1.5 | puff +1 x1.35 | crack_1 -2 x0.8", "gun_big": "crack_3 | body_3 | rush +2 | tail_3", "gun_full": "on_glass_1 -3 x1.3",

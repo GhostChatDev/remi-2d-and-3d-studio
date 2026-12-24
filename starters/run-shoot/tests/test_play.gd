@@ -57,9 +57,13 @@ func _stands() -> void:
 		hero.take({"damage": 999, "dir": 1})
 		return
 	var stood := 0
+	var full := hero.hp
+	var whole := 0                                     # steps until the first hit
 	for i in 60 * 60:
 		await physics_frame
 		stood += 1
+		whole += int(hero.hp == full)
 		if game.mode != GameMain.Mode.PLAY:
 			break
 	check(game.mode == GameMain.Mode.LOST and stood > 60 * 10, "who only stands there loses, but not within ten seconds: %.1f s" % (stood / 60.0))
+	check(whole > GameKitchen.CALM, "and nobody touches him before he has looked around: %.1f s" % (whole / 60.0))
