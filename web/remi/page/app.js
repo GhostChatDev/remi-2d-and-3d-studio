@@ -312,11 +312,11 @@
     into.append(el('div', { class: 'stack' }, [
       button('primary wide', 'send', 'Send to a friend', sendIt), el('p', { class: 'hint', text: 'A link with your whole game in it. Your friend plays at once, and can make their own from it.' }),
       zip, el('p', { class: 'hint', text: 'A zip that runs in any browser, also without the internet. For itch.io load the zip up as it is, as HTML, and tick "This file will be played in the browser".' })].concat(whole, [
-      button('quiet wide', 'world', 'Take a picture', function () {
+      button('quiet wide', 'camera', 'Take a picture', function () {
         var name = Remi.share.slug(now.name) + '.png';
-        Remi.game.picture(1280).then(function (picture) { return Remi.share.down(name, picture.blob); })
-          .then(function () { say('Picture saved.', { pose: 'cheer' }); })
-          .catch(function () { say('I couldn’t save the picture. Try again.', { pose: 'oops' }); });
+        Remi.game.picture(1280).then(function (picture) { Remi.share.down(name, picture.blob); })
+          .then(function () { say(root.RemiShell ? 'Choose where your picture shall lie.' : 'Picture saved.', { pose: 'cheer' }); })
+          .catch(function () { say("I couldn't save the picture. Try again.", { pose: 'oops' }); });
       }),
       button('quiet wide', 'keep', 'Save the file', function () { settled().then(function (g) { Remi.share.down(Remi.share.slug(g.name) + '.remi.json', new Blob([Remi.share.text(g)], { type: 'application/json' })); }); say(root.RemiShell ? 'Choose where it shall lie. Open a file brings it back.' : 'Look in your downloads. If nothing came, this page may not save: use Copy the text.'); }),
       button('quiet wide', 'copy', 'Copy the text', function () { var t = Remi.share.text(now); Remi.share.copy(t).then(function (ok) { if (ok) say('Copied. Paste it anywhere to keep it.', { pose: 'cheer' }); else { showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }),
