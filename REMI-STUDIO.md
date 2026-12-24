@@ -5,6 +5,10 @@ State: 23 December 2026. For the owner and for those who build it. The plan of t
 ## In one line
 Tell Remi your idea or give Remi a picture, watch the game change while it runs, play it at once, and share it by a link.
 
+![A picture taken with the button in Keep: a pink Remi in a hall with arches, coins and the light](design/remi/take-a-picture.png)
+
+*A game made on the page. The picture was taken with its own button "Take a picture" in Keep.*
+
 ## What a person does
 1. **Open.** Remi greets. A real game runs within ten seconds on a computer; no sign-in needed.
 2. **Change.** With big simple tools, or by writing to Remi in the box at the bottom.
