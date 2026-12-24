@@ -128,7 +128,9 @@ async function projects() {
   for (const kind of Object.keys(choices.games)) {
     const plain = path.join(WORK, 'plain'); fs.rmSync(plain, { recursive: true, force: true });
     console.log('the project ' + kind); godot(['-s', 'tools/studio.gd', '--', 'new', kind, plain, TITLE], STUDIO);
-    const agents = path.join(plain, 'AGENTS.md'), away = path.relative(plain, STUDIO).split(path.sep).join('/'); edit(agents, [[`\`${away}\``, '`../remi-2d-and-3d-studio`']]);
+    const agents = path.join(plain, 'AGENTS.md'), away = path.relative(plain, STUDIO).split(path.sep).join('/');
+    const link = [`\`${away}\``, `\`${away}/\``].find((part) => read(agents).includes(part));
+    edit(agents, [[link || `\`${away}\``, '`../remi-2d-and-3d-studio`']]);
     const parts = { game: [] }, all = (dir) => fs.readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => !f.startsWith('.godot/') && fs.statSync(path.join(dir, f)).isFile()).sort();
     for (const f of all(plain)) { const m = /^(kit\/(\w+)|tools)\//.exec(f), part = m ? (m[2] ? 'kit-' + m[2] : 'tools') : 'game'; (parts[part] = parts[part] || []).push({ name: f, bytes: fs.readFileSync(path.join(plain, f)) }); }
     const lent = ['tools/remi.gd', 'web/remi/choices.json', 'starters/side-action/game/data.gd', ...all(path.join(WEB, 'godot')).filter((f) => /^(heroes|tunes|drawn)\/|^(choices|juice|sounds|way_bot)\.gd$/.test(f)).map((f) => 'web/remi/godot/' + f)];
