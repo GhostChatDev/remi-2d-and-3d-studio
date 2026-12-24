@@ -1,0 +1,67 @@
+name: RemiStudio
+options:
+  bundleIdPrefix: tech.ghostchat
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+settings:
+  base:
+    PRODUCT_NAME: Remi Studio
+    PRODUCT_BUNDLE_IDENTIFIER: tech.ghostchat.remi
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.10"
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_CFBundleDisplayName: Remi Studio
+    INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+targets:
+  RemiStudio:
+    type: application
+    platform: iOS
+    sources:
+      - path: RemiStudio
+      # The built page (web/remi/tools/build.js), as a folder: it keeps its names and places.
+      - path: page
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        # Nothing is encrypted by the app itself: the store asks for this at every upload.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+  RemiStudioMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: RemiStudio
+        excludes: [Assets.xcassets]
+      - path: page
+        type: folder
+        buildPhase: resources
+      - path: icon.icns
+        buildPhase: resources
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        INFOPLIST_KEY_CFBundleIconFile: icon
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: YES
+        # WebKit shows nothing in a closed sandbox without this one, though the app never asks the net for anything.
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
+        ENABLE_USER_SELECTED_FILES: readwrite
+schemes:
+  RemiStudio:
+    build:
+      targets:
+        RemiStudio: all
+  RemiStudioMac:
+    build:
+      targets:
+        RemiStudioMac: all
