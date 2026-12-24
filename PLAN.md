@@ -53,6 +53,16 @@ A page where anybody makes a game: Remi the workshop frog greets, a real game ru
 - **All stages, prices and rules:** [REMI-STUDIO.md](REMI-STUDIO.md).
 - **Later:** more kinds of games as their start games are ready; then our own Godot studio for 2D and 3D in the browser ([REMI-STUDIO-GODOT.md](REMI-STUDIO-GODOT.md)).
 
+## 4b. What comes next, in this order (the owner, 24 December: "build all of those in that order")
+Three jobs at once at most; one is finished before the next begins. Running first: Remi's moves, the first ten minutes of the Drowned Map, the apps.
+1. More kinds of games on the page: run and shoot, one against hundreds, sky shooter, lamp puzzle, guard the light.
+2. The painted art: the seven crafts of `kit/art` as templates to pick from.
+3. More to build with: up to five rooms, more foes, lifts, the double jump.
+4. The person's own picture as the hero. Free first: a drawing cut out and moved by our own tools. Drawn by AI only after the owner's yes, it costs money.
+5. A person's games on all their devices. Needs the sign-in of Ghost Chat and a place to keep them.
+6. A wall of games: show and play what others made. Needs reporting, taking down and an age rule from its first day.
+7. Remi understands any sentence. Uses AI, costs a little for each wish: the price is measured and the owner asked before anything is paid.
+
 ## 5. With Ghost Code, Chat and Media
 Aim: say an idea or give a picture in Ghost Chat, get a game to play by a link. Agents are looking for each place where that breaks today; then come small changes on both sides, at most 400 lines each, money changes alone. State: studied and planned ([REMI-STUDIO-STAGE-2.md](REMI-STUDIO-STAGE-2.md)), no change made yet.
 
