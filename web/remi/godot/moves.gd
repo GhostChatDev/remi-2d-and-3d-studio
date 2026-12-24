@@ -278,7 +278,7 @@ func _kept(look: String, clip: String, mark: String) -> Dictionary:
 func tell(clip: String) -> void:
 	_watched = clip
 	_letters.clear()
-	if _look == "" or not limits.all.moves.has(clip):
+	if _look == "" or not limits.table().has(clip):
 		_watched = ""
 		return
 	for job in _jobs:
@@ -330,13 +330,13 @@ func pose(words: Dictionary) -> void:
 	var body := _body()
 	var out := {"e": "pose", "n": int(words.n) if words.get("n") is float else 0}
 	var here: Dictionary = {}
-	if limits.all.moves.has(words.get("clip")) and words.get("at") is float:
+	if limits.table().has(words.get("clip")) and words.get("at") is float:
 		var clip: String = words.clip
 		var library := body.moves()
 		if words.get("keys") is Array:
 			var keys: Array = limits.moves({clip: words.keys}).get(clip, [])
 			library = library.merged({clip: limits.kit_move(clip, keys)}, true) if not keys.is_empty() else library
-		here = whole(DrwMove.make(library[clip], body.poses(), library), clampf(words.at, -1.0, float(limits.all.moves[clip].steps)))
+		here = whole(DrwMove.make(library[clip], body.poses(), library), clampf(words.at, -1.0, float(limits.table()[clip].steps)))
 	elif words.get("pose") is Dictionary:
 		here = words.pose
 	var clean: Array = limits.moves({"idle": [{"at": 0.0, "pose": here}]}).get("idle", [])

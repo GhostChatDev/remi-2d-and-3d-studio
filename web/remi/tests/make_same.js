@@ -55,6 +55,7 @@ function main() {
   const starts = Object.entries(all.starts).map(([id, s]) => [id, { remi: 1, ...s.game }]).concat(Object.entries(roofs).map(([id, s]) => [id, { kind: 'run-shoot', ...s.game }])).concat([['guarded', { remi: 1, room: guarded(light(R.empty())) }], ['three in a row', { remi: 1, room: [44, 47, 50].reduce((r, x) => R.put(r, x, 21, 'f').room, light(R.empty())) }], ['ledge', { remi: 1, room: edge }], ['hung', { remi: 1, room: hung }]], met)
     .map(([id, g]) => { const game = C.clean(g); return { id, game, way: W.find(game.room, C.numbers(game.feel), all.body).way }; });
   for (let i = 0; i < 6; i++) { const g = { kind: 'run-shoot', room: wet() }; same.clean.push([g, C.clean(g)]); }          // last, so that the rooms above stay the same ones
+  const aims = { aim_f: C.table().aim_f.keys, air_up: [{ at: 9, pose: { lean: 400, reach: 0 } }], run: [{ at: 3, pose: { lean: 9 } }] }; for (const g of [{ kind: 'run-shoot', moves: aims }, { moves: aims }, { kind: 'endless-run', moves: aims }]) same.clean.push([g, C.clean(g)]);
   return { 'starts.json': JSON.stringify(starts).replace(/\},\{"id"/g, '},\n{"id"') + '\n', 'same.json': JSON.stringify(same) + '\n', 'ways.json': JSON.stringify(ways).replace(/\},\{"room"/g, '},\n{"room"') + '\n' };
 }
 module.exports = main;

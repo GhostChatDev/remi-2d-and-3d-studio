@@ -28,7 +28,7 @@ func clean(from: Variant) -> Dictionary:
 		"world": {"mood": _one(world.get("mood"), all.moods, first.world.mood), "time": _one(world.get("time"), all.times, first.world.time)},
 		"room": room(c.get("room"), kind), "feel": {},
 		"sound": {"tune": _one(sound.get("tune"), all.tunes, first.sound.tune), "music": _whole(sound.get("music"), 0, 10, first.sound.music), "loud": _whole(sound.get("loud"), 0, 10, first.sound.loud)},
-		"noises": noises(c.get("noises")), "moves": moves(c.get("moves")), "way": way(c.get("way"))}
+		"noises": noises(c.get("noises")), "moves": moves(c.get("moves"), kind), "way": way(c.get("way"))}
 	for key: String in all.feel:
 		out.feel[key] = _whole(feel.get(key), 0, 100, first.feel[key])
 	if kind != "side-action":                # a game of the first kind stays the same text as ever
@@ -159,13 +159,22 @@ func way(v: Variant) -> Array:
 
 
 ## Own moves of the hero: {clip: [{"at": step, "pose": {channel: number or numbers}, "ease", "hold"}, ...]}. A clip without a pose is left out.
-func moves(v: Variant) -> Dictionary:
+func moves(v: Variant, kind: String = "") -> Dictionary:
 	var out := {}
-	for clip: String in all.moves:
+	var known := table(kind)
+	for clip: String in known:
 		if v is Dictionary and v.get(clip) is Array:
-			var keys := _keys(v[clip], all.moves[clip])
+			var keys := _keys(v[clip], known[clip])
 			if not keys.is_empty():
 				out[clip] = keys
+	return out
+
+
+## Every move there is, or those of one kind of game: some kinds have more than the others.
+func table(kind: String = "") -> Dictionary:
+	var out: Dictionary = all.moves.duplicate()
+	for id: String in all.games if kind == "" else [kind]:
+		out.merge(all.games[id].get("moves", {}))
 	return out
 
 
@@ -241,7 +250,7 @@ func hero_ramps(hero: Dictionary, own: Dictionary) -> Dictionary:
 
 ## An own move in the words of the kit (kit/draw/drw_moves.gd): the length, the phases and the floor stay those of the tested one, so the rules do not change.
 func kit_move(clip: String, keys: Array) -> Dictionary:
-	var about: Dictionary = all.moves[clip]
+	var about: Dictionary = table()[clip]
 	var out: Dictionary = _steps(about.kit)
 	out.keys = keys.map(func(k: Dictionary) -> Array:
 		return [float(k.at) / about.steps if about.loop else float(k.at), k.pose, {"ease": k.ease} if k.hold == 0.0 else {"ease": k.ease, "hold": k.hold}])

@@ -86,9 +86,17 @@
     out.forEach(function (k, i) { k.hold = tenth((i + 1 < out.length ? out[i + 1].at : about.steps) - k.at - 0.5, 0, k.hold); });
     return out;
   }
-  function moves(v) {
+  /** Every move there is, or those of one kind of game: some kinds have more than the others. */
+  var tables = {};
+  function table(kind) {
+    var key = kind || '*'; if (tables[key]) return tables[key];
+    var out = {}, add = function (from) { Object.keys(from || {}).forEach(function (c) { out[c] = from[c]; }); };
+    add(all.moves); if (kind) add((all.games[kind] || {}).moves); else Object.keys(all.games).forEach(function (k) { add(all.games[k].moves); });
+    return tables[key] = out;
+  }
+  function moves(v, kind) {
     var out = {};
-    if (is(v)) Object.keys(all.moves).forEach(function (clip) { var k = Array.isArray(v[clip]) ? keys(v[clip], all.moves[clip]) : []; if (k.length) out[clip] = k; });
+    var known = table(kind); if (is(v)) Object.keys(known).forEach(function (clip) { var k = Array.isArray(v[clip]) ? keys(v[clip], known[clip]) : []; if (k.length) out[clip] = k; });
     return out;
   }
 
@@ -116,7 +124,7 @@
       world: { mood: one(world.mood, all.moods, first.world.mood), time: one(world.time, all.times, first.world.time) },
       room: room(c.room, kind), feel: {},
       sound: { tune: one(sound.tune, all.tunes, first.sound.tune), music: whole(sound.music, 0, 10, first.sound.music), loud: whole(sound.loud, 0, 10, first.sound.loud) },
-      noises: noises(c.noises), moves: moves(c.moves), way: way(c.way)
+      noises: noises(c.noises), moves: moves(c.moves, kind), way: way(c.way)
     };
     Object.keys(all.feel).forEach(function (k) { out.feel[k] = whole(feel[k], 0, 100, first.feel[k]); });
     if (kind !== 'side-action') out.kind = kind;                             // a game of the first kind stays the same text as ever
@@ -184,6 +192,6 @@
     return out;
   }
 
-  Remi.choices = { all: all, rules: rules, clean: clean, newer: newer, kind: kind, read: read, change: change, numbers: numbers, word: word, plain: plain, first: function () { return clean({}); } };
+  Remi.choices = { all: all, rules: rules, table: table, clean: clean, newer: newer, kind: kind, read: read, change: change, numbers: numbers, word: word, plain: plain, first: function () { return clean({}); } };
   if (node) module.exports = Remi.choices;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

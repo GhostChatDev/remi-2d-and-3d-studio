@@ -193,14 +193,15 @@ static func dance(all: RefCounted) -> Dictionary:
 	return {"cheer": all.all.moves.cheer.keys}
 
 
-## Whoever shoots has pictures for it (game/aims.gd): every hero of Remi Studio gets them, beside his dance.
+## Whoever shoots has pictures for it (game/aims.gd): every hero of Remi Studio gets them, beside his dance. Those that somebody made by hand stand there already.
 func aims(text: String) -> String:
 	if not FileAccess.file_exists(_folder.path_join("game/aims.gd")):
 		return text
 	text = RegEx.create_from_string("\t\"own_moves\": GameAims\\.ALL,.*\n").sub(text, "")
 	var lines := "\t\t# how he shoots: aims.gd\n"
 	for m in RegEx.create_from_string("(?m)^\t\"(\\w+)\": \\{\"phases\"").search_all(_text("game/aims.gd")):
-		lines += "\t\t\"%s\": GameAims.ALL.%s,\n" % [m.get_string(1), m.get_string(1)]
+		if not choices.moves.has(m.get_string(1)):
+			lines += "\t\t\"%s\": GameAims.ALL.%s,\n" % [m.get_string(1), m.get_string(1)]
 	return text.replace("\t\"own_moves\": {\n", "\t\"own_moves\": {\n" + lines)
 
 

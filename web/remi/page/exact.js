@@ -185,7 +185,7 @@
     if (bare(was.room) !== bare(now.room)) out.push('Room redrawn');
     else if (was.room.join() !== now.room.join()) { var n = out.length; KIND.concat(now.gun ? [['y', 'flyer'], ['r', 'stove'], ['B', 'big one']] : []).forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); }); if (n === out.length) out.push('Room changed'); }
     ['noises', 'moves'].forEach(function (part) {
-      Object.keys(all[part]).forEach(function (id) { if (JSON.stringify((was[part] || {})[id]) !== JSON.stringify((now[part] || {})[id])) out.push(part === 'noises' ? 'Sound: ' + all.noises[id] : 'Move: ' + all.moves[id].name); });
+      Object.keys(part === 'moves' ? Remi.choices.table() : all[part]).forEach(function (id) { if (JSON.stringify((was[part] || {})[id]) !== JSON.stringify((now[part] || {})[id])) out.push(part === 'noises' ? 'Sound: ' + all.noises[id] : 'Move: ' + Remi.choices.table()[id].name); });
     });
     return out.length < 4 ? out.join(', ') : out.slice(0, 2).join(', ') + ' and ' + (out.length - 2) + ' more';
   }

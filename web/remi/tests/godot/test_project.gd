@@ -16,10 +16,12 @@ func run() -> void:
 	game = load("res://game/main.tscn").instantiate()
 	get_root().add_child(game)
 	await frames(3)
+	var aim: Array = limits.table().aim_f.keys.duplicate(true)
+	aim[1].pose.lean = -30.0
 	var games := {"first": limits.clean({"name": "Moss Bell"}), "own": _own(),
 		"run": limits.clean({"name": "Far Lamps", "kind": "endless-run", "hero": {"look": "tin"}, "world": {"mood": "ember", "time": "evening"}, "road": {"foes": 85, "boxes": 0, "spikes": 45, "holes": 50, "coins": 100}, "feel": {"jump": 70}}),
 		"bare": limits.clean({"name": "Bare Road", "kind": "endless-run", "road": {"foes": 0, "boxes": 0, "spikes": 50, "holes": 50, "coins": 0}, "feel": {"speed": 0, "jump": 100}}),
-		"roofs": limits.clean({"name": "Rain Pipe", "kind": "run-shoot"}),
+		"roofs": limits.clean({"name": "Rain Pipe", "kind": "run-shoot", "moves": {"aim_f": aim}}),
 		"chimney": _beginning("chimney", {"name": "Up It Goes", "kind": "run-shoot", "hero": {"look": "remi", "main": "sky"}, "gun": {"power": 80, "rate": 30, "kick": 100, "sparks": 10, "boss": 20}})}
 	var temp := DirAccess.create_temp("remi_same")
 	var at := temp.get_current_dir()
@@ -34,6 +36,7 @@ func run() -> void:
 		_same(id, at.path_join(id), made)
 	_green("bare", at.path_join("bare"))
 	_green("chimney", at.path_join("chimney"))
+	_green("roofs", at.path_join("roofs"))
 	await _refused()
 	for id: String in games:
 		_clear(at.path_join(id))

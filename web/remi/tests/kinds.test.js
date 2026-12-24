@@ -70,6 +70,13 @@ test('wishes: the kind, the gun, and who else is there', () => {
   assert.match(wish('how do i shoot', roof).says, /X shoots/); assert.match(wish('how do i shoot', roof, { touch: true }).says, /thumb/); assert.match(wish('how do i win', roof).says, /big one/);
   assert.match(X.receipt(roof, C.change(roof, { gun: { rate: 70 } })), /How fast he shoots 50 to 70/);
 });
+test('the gun in other languages, and how he points is a move', () => {
+  for (const t of ['rennen en schieten', 'rennen und schiessen', 'correr y disparar', 'courir et tirer', 'make a shoting game']) assert.strictEqual(wish(t, C.first()).changes.kind, 'run-shoot', t);
+  for (const [t, v] of [['sneller schieten', { rate: 70 }], ['zwaardere schoten', { power: 70 }], ['kein ruckstoss', { kick: 0 }], ['sin retroceso', { kick: 0 }], ['een zwakkere baas', { boss: 30 }]]) assert.deepStrictEqual(wish(t, roof).changes.gun, v, t);
+  for (const t of ['change how he shoots', 'edit his aim pose', 'I want to draw how he points']) assert.strictEqual(wish(t, roof).act, 'moves', t);
+  const own = { aim_f: C.table().aim_f.keys }, g = C.change(roof, { moves: own }); assert.deepStrictEqual(Object.keys(g.moves), ['aim_f']); assert.match(X.receipt(roof, g), /Shoot ahead/);
+  assert.deepStrictEqual(C.change(g, { kind: 'side-action' }), C.first()); assert.deepStrictEqual(C.change(C.first(), { moves: own }), C.first()); assert.ok(!C.table('side-action').aim_f && C.table('run-shoot').aim_f);
+});
 test('what is not there on the roofs comes with the nearest thing, and every offer is one that he can', () => {
   for (const [t, label] of [['give him a rocket', 'Shoot faster'], ['zombies', 'One more flyer'], ['more levels', 'Draw the room'], ['in space', 'Steam yard']]) { const a = wish(t, roof); assert.strictEqual(a.offers[0].label, label, t); assert.strictEqual(a.order, t); }
   for (const o of [].concat(...require('../page/words.js').roofs)) if (o.say) { const a = wish(o.say, roof); assert.strictEqual(a.order, undefined, o.say); assert.ok(a.act === 'begin' || JSON.stringify(C.change(roof, a.changes)) !== JSON.stringify(roof), o.say); }

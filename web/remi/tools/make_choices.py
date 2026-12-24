@@ -227,10 +227,14 @@ def moves():
             for channel, v in key["pose"].items():
                 held = [min(max(n, low), high) for n, (low, high) in zip(v if isinstance(v, list) else [v], POSE[channel])]
                 key["pose"][channel] = held if isinstance(v, list) else held[0]
+    for name in [n for n, move in out.items() if "kind" in move]:      # only one kind of game has them
+        move = out.pop(name)
+        GAMES[move.pop("kind")].setdefault("moves", {})[name] = move
     return out
 
 
 def main():
+    every = moves()
     data = {
         "about": "Written by tools/make_choices.py. Change it there.", "version": 3, "games": GAMES,
         "name": {"first": "Little Lantern", "most": 24, "signs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-+/'"},
@@ -238,7 +242,7 @@ def main():
         "moods": {k: {"name": v[0]} for k, v in MOODS.items()},
         "times": {k: {"name": v[0], "sun": v[7], "high": v[8]} for k, v in TIMES.items()},
         "worlds": {m: {t: world(m, t) for t in TIMES} for m in MOODS},
-        "feel": FEEL, "body": BODY, "tunes": TUNES, "noises": NOISES, "kinds": KINDS, "dials": DIALS, "signs": SIGNS, "pose": POSE, "eases": EASES, "keys": 16, "moves": moves(),
+        "feel": FEEL, "body": BODY, "tunes": TUNES, "noises": NOISES, "kinds": KINDS, "dials": DIALS, "signs": SIGNS, "pose": POSE, "eases": EASES, "keys": 16, "moves": every,
         "room": {"wide": 60, "high": 24, "tile": 24, "picture": [480, 270], "hidden": "abchdelw", "coins": 99, "foes": 12, "first": starts()["steps"]["game"]["room"], "starter": YARD}, "starts": starts(),
         "first": {"hero": {"look": "remi", "main": "own", "second": "own"}, "world": {"mood": "mist", "time": "morning"},
                   "feel": {k: 50 for k in FEEL}, "sound": {"tune": "run", "music": 6, "loud": 8}}}
@@ -247,7 +251,12 @@ def main():
     for s in GAMES["run-shoot"]["starts"].values():
         assert all(len(r) == 120 for r in s["game"]["room"]) and len(s["game"]["room"]) == 24, [len(r) for r in s["game"]["room"]]
     dense = data.pop("moves")                            # many numbers: one line for each move
+    flat = lambda table, by: "{\n" + ",\n".join('%s"%s": %s' % (by, k, json.dumps(v, separators=(",", ":"))) for k, v in table.items()) + "\n" + by[:-1] + "}"
+    own = {k: g["moves"] for k, g in GAMES.items() if "moves" in g}
+    data["games"] = {k: dict(g, moves="<%s>" % k) if k in own else g for k, g in GAMES.items()}
     text = json.dumps(data, indent=1)[:-2] + ',\n "moves": {\n' + ",\n".join('  "%s": %s' % (k, json.dumps(v, separators=(",", ":"))) for k, v in dense.items()) + "\n }\n}"
+    for k, table in own.items():
+        text = text.replace('"<%s>"' % k, flat(table, "    "))
     (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "choices.json").write_text(text + "\n")
 
 

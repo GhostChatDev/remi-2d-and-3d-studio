@@ -5,8 +5,8 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, node = typeof module !== 'undefined' && module.exports;
-  var all = node ? require('../choices.json') : Remi.all;
-  var copy = function (v) { return JSON.parse(JSON.stringify(v)); }, about = function (clip) { return all.moves[clip]; };
+  var all = node ? require('./choices.js').all : Remi.all;
+  var copy = function (v) { return JSON.parse(JSON.stringify(v)); }, about = function (clip) { return Remi.choices.table()[clip]; };
   var round = function (v) { return Math.round(v * 1000) / 1000; };
   var hold = function (v, low, high) { return Math.min(Math.max(v, low), high); };
   var low = function (clip) { return about(clip).loop ? 0 : -1; };
