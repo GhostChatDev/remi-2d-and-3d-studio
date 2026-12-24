@@ -6,13 +6,22 @@ extends RefCounted
 ##   ground: 0 0 grass, 1400 0, 1700 110, 2300 110 path, 2800 40       a line of points; a word after a point: what the ground wears from there on
 ##   ground: 3300 40 grass, 5760 0                                     the next line begins after a gap
 ##   ledge: 1500 330 1900 wood                                         from x 1500 to 1900 at height 330; one can jump up through it and drop through it
+##   ledge: 6580 30 6770 unseen to=-105                               unseen: a painted thing is there already (a cart, a bough, a roof, steps), this only carries; to= the height at its right end
 ##   water: 2700 3400 -60                                              from, to, height of its surface
 ##   thing: willow 640 back size=1.1 down=10 flip                      a thing of place.txt; back (usual), front, far
 ##   lamp: 1200 230      birds: 2400 5      smoke: 1800 420             a light, a flock on the ground, smoke
+##   string: 900 620 1700 560 lampions sag=90                           from x and height to x and height: lampions, flags, flowers, feast, washing, nets; far: in the plane behind, smaller and paler
+##   life: cat 1200 430      life: dragonfly 2700 180 3                 small lives: x, height (none: on the ground), how many. KINDS in wld_small.gd
+##   hour: 18.6      weather: pollen      lamps: out                    for this level other than place.txt says
+##   layers: hills shore reeds                                          only these layers of the place are seen here
+##   dark: 3640 200                                                      nobody is at home there: things within 200 px of x have no light
+##   shade: 2930 420 0.2                                                 behind the play it is so much darker around x, so many px to each side; -0.2: a lighter mist
+##   along: 5000                                                        a room that lies so many px farther along the way: sky and layers are not the same spot again
 ##   start: 300          at: chest 2100     at: foe_a 1500 200          a name for a spot: ground.spawn("chest"); with a height, or on the ground
+##   at: carrier 2300 200                                               something of the game carries her over this hole: the check lets it be so wide
 ## Slips of the pen never stop a game: `told` has them as plain sentences with their line.
 
-const WORDS: Array[String] = ["wide", "ground", "ledge", "water", "thing", "lamp", "birds", "smoke", "start", "at", "base", "deep", "high"]
+const WORDS: Array[String] = ["wide", "ground", "ledge", "water", "thing", "lamp", "birds", "smoke", "start", "at", "base", "deep", "high", "string", "life", "hour", "weather", "lamps", "layers", "along", "shade", "dark"]
 const WEARS: Array[String] = ["grass", "lush", "dry", "blue", "path", "wood", "stone"]
 
 var wide: int = 5760
@@ -20,13 +29,22 @@ var base: int = 900                # y of the base line in the world: so far und
 var deep: int = 1080               # y of the lowest edge that is seen
 var high: int = 700                # px above the first picture into which one may climb
 var grounds: Array = []            # [{"points": PackedVector2Array in world px, "wears": [word for each point]}]
-var ledges: Array = []             # [{"from", "to", "y", "wears"}]
+var ledges: Array = []             # [{"from", "to", "y", "y2": at its right end, "wears"}]
+var shades: Array = []             # [{"x", "half", "much"}]
+var darks: Array[Vector2] = []     # x, px to each side: the things that stand there have no light
 var waters: Array = []             # [{"from", "to", "y"}]
 var things: Array = []             # [{"id", "x", "lane", "size", "down", "flip", "line"}]
 var lamps: Array = []              # [Vector2]
 var birds: Array = []              # [{"x", "count"}]
 var smokes: Array = []             # [Vector2]
 var spots: Dictionary = {}         # name -> [[x, y or INF: on the ground]]
+var strings: Array = []            # [{"a", "b", "sag", "kind", "line"}]
+var lives: Array = []              # [{"kind", "x", "y" or INF, "count", "line"}]
+var hour: float = -1.0             # -1: as place.txt says
+var weather: String = ""
+var lit: bool = true
+var along: int = 0
+var layers: Array = []             # empty: all
 var told: Array[String] = []
 
 
@@ -64,7 +82,7 @@ func read(text: String) -> void:
 func _line(word: String, rest: String, n: int) -> void:
 	var bits := rest.replace(",", " ").split(" ", false)
 	match word:
-		"wide", "base", "deep", "high":
+		"wide", "base", "deep", "high", "along":
 			var v := _numbers(bits, 1, n, word + ": one number")
 			if not v.is_empty():
 				set(word, int(v[0]))
@@ -72,7 +90,21 @@ func _line(word: String, rest: String, n: int) -> void:
 		"ledge":
 			var v := _numbers(bits, 3, n, "ledge: from, height, to, for example  ledge: 1500 330 1900 wood")
 			if not v.is_empty():
-				ledges.append({"from": minf(v[0], v[2]), "to": maxf(v[0], v[2]), "y": -v[1], "wears": _wears(bits[3], n) if bits.size() > 3 else "wood"})
+				var one := {"from": minf(v[0], v[2]), "to": maxf(v[0], v[2]), "y": -v[1], "y2": -v[1], "wears": "wood"}
+				for b in bits.slice(3):
+					if b.begins_with("to=") and b.substr(3).is_valid_float():
+						one.y2 = -float(b.substr(3))
+					else:
+						one.wears = b if b == "unseen" else _wears(b, n)
+				ledges.append(one)
+		"shade":
+			var v := _numbers(bits, 3, n, "shade: x, px to each side, how much, for example  shade: 2930 420 0.2")
+			if not v.is_empty():
+				shades.append({"x": v[0], "half": maxf(v[1], 60.0), "much": clampf(v[2], -0.6, 0.6)})
+		"dark":
+			var v := _numbers(bits, 2, n, "dark: x, px to each side, for example  dark: 3640 200")
+			if not v.is_empty():
+				darks.append(Vector2(v[0], absf(v[1])))
 		"water":
 			var v := _numbers(bits, 3, n, "water: from, to, height, for example  water: 2700 3400 -60")
 			if not v.is_empty():
@@ -86,6 +118,23 @@ func _line(word: String, rest: String, n: int) -> void:
 			var v := _numbers(bits, 1, n, "birds: x, and how many")
 			if not v.is_empty():
 				birds.append({"x": v[0], "count": clampi(int(bits[1]), 1, 12) if bits.size() > 1 and bits[1].is_valid_int() else 5})
+		"string": _string(bits, n)
+		"life": _life(bits, n)
+		"hour":
+			var v := _numbers(bits, 1, n, "hour: 0 to 24, for example  hour: 18.6")
+			if not v.is_empty():
+				hour = fposmod(v[0], 24.0)
+		"weather":
+			if WldPlace.WEATHERS.has(rest):
+				weather = rest
+			else:
+				told.append("line %d: there is no weather \"%s\".%s There is: %s" % [n, rest, _near(rest, Array(WldPlace.WEATHERS.keys(), TYPE_STRING, "", null)), ", ".join(WldPlace.WEATHERS.keys())])
+		"lamps":
+			if rest in ["on", "out"]:
+				lit = rest == "on"
+			else:
+				told.append("line %d: lamps: on, or out" % n)
+		"layers": layers = Array(bits)
 		"start":
 			var v := _numbers(bits, 1, n, "start: x")
 			if not v.is_empty():
@@ -97,6 +146,44 @@ func _line(word: String, rest: String, n: int) -> void:
 			if not spots.has(bits[0]):
 				spots[bits[0]] = []
 			spots[bits[0]].append([float(bits[1]), -float(bits[2]) if bits.size() > 2 and bits[2].is_valid_float() else INF])
+
+
+func is_dark(x: float) -> bool:
+	return darks.any(func(d: Vector2) -> bool: return absf(d.x - x) <= d.y)
+
+
+func _string(bits: PackedStringArray, n: int) -> void:
+	var v := _numbers(bits, 4, n, "string: x and height, x and height, and what hangs on it, for example  string: 900 620 1700 560 lampions")
+	if v.is_empty():
+		return
+	var kinds := Array(WldStrings.KINDS.keys(), TYPE_STRING, "", null)
+	var s := {"a": Vector2(v[0], -v[1]), "b": Vector2(v[2], -v[3]), "sag": absf(v[2] - v[0]) * 0.10 + 14.0, "kind": "lampions", "far": false, "line": n}
+	for b in bits.slice(4):
+		if b in kinds:
+			s.kind = b
+		elif b == "far":
+			s.far = true
+		elif b.begins_with("sag=") and b.substr(4).is_valid_float():
+			s.sag = float(b.substr(4))
+		else:
+			told.append("line %d: nothing called \"%s\" hangs on a string.%s There is: %s, and sag=90, and far for one in the plane behind" % [n, b, _near(b, kinds), ", ".join(kinds)])
+	if s.a.x > s.b.x:
+		var a: Vector2 = s.a
+		s.a = s.b
+		s.b = a
+	strings.append(s)
+
+
+func _life(bits: PackedStringArray, n: int) -> void:
+	var kind := bits[0] if not bits.is_empty() else ""
+	if not kind in WldSmall.KINDS:
+		told.append("line %d: there is no small life \"%s\".%s There is: %s" % [n, kind, _near(kind, WldSmall.KINDS), ", ".join(WldSmall.KINDS)])
+		return
+	var v := _numbers(bits.slice(1), 1, n, "life: which, x, its height, how many, for example  life: dragonfly 2700 180 3")
+	if v.is_empty():
+		return
+	var y := -float(bits[2]) if bits.size() > 2 and bits[2].is_valid_float() else INF
+	lives.append({"kind": kind, "x": v[0], "y": y, "count": clampi(int(bits[3]), 1, 12) if bits.size() > 3 and bits[3].is_valid_int() else 1, "line": n})
 
 
 func _ground(rest: String, n: int) -> void:
@@ -173,6 +260,14 @@ func _mend() -> void:
 	for list: Array in [ledges, waters]:
 		for one: Dictionary in list:
 			one.y += base
+			if one.has("y2"):
+				one.y2 += base
+	for s: Dictionary in strings:
+		s.a.y += base
+		s.b.y += base
+	for l: Dictionary in lives:
+		if l.y != INF:
+			l.y += base
 	_wet()
 	for list: Array in [lamps, smokes]:
 		for i in list.size():

@@ -7,12 +7,16 @@ seed: 23
 hour: 11
 light: left
 sun: 0.24
-sky: towers veil
+sky: towers@0.60 veil
+evening_sky: towers@0.45 veil
+veil: 1.5
+hangs: yes
 wind: 0.4
 weather: clear
 
 layer hills: tone=green leaf=blue
 layer shore: leaf=green trees=7 things=house house house
+layer isles: count=4 things=hut boat
 layer reeds: reed=green beds=9
 layer near: kind=reeds reed=green
 
@@ -33,7 +37,9 @@ thing barrel: kind=barrel high=108
 thing small_barrel: kind=barrel high=84 wood=gray
 thing crate: kind=crate high=96
 thing fence: kind=fence high=110 wide=320 posts=4
-thing willow: kind=willow high=720 wide=740
+thing pollard: kind=pollard high=460 wide=430
+thing poplar: kind=poplar high=680 wide=190
+thing willow: kind=willow high=660 wide=620
 thing reeds: kind=reeds high=330 wide=260
 thing irises: kind=flowers kind_of=iris high=92 wide=170 count=7
 thing bush: kind=bush high=140 wide=250 bloom=f0e6c0

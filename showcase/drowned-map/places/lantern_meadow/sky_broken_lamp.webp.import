@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cu0iduek54h5k"
+path="res://.godot/imported/sky_broken_lamp.webp-2bb660aa449ad82fe6c349610f3fa336.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/sky_broken_lamp.webp"
+dest_files=["res://.godot/imported/sky_broken_lamp.webp-2bb660aa449ad82fe6c349610f3fa336.image"]
+
+[params]
+

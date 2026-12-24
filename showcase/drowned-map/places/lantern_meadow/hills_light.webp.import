@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://buev1nbkvrodv"
+path="res://.godot/imported/hills_light.webp-89ef4d2c9a996e3b4bdef9184d45f70b.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/hills_light.webp"
+dest_files=["res://.godot/imported/hills_light.webp-89ef4d2c9a996e3b4bdef9184d45f70b.image"]
+
+[params]
+

@@ -6,9 +6,13 @@ extends Node2D
 ## Then:  place.hour = 20.0      day into night with one number      place.weather = "rain"     one word: WEATHERS
 ##        place.calm = true      no flicker, a gentle wind           place.pass_time(60.0)      so many seconds for a whole day
 ##        place.light_at(at)     {"key", "rim", "way", "shade", "wind"} for figures. Painted figures (skin.light) are lit without a word.
-## Options: {"hour", "weather", "wind", "calm", "smaller": 2 for machines with little memory, "seed", "level": own level.txt}
+##        place.lamps_on(false, 6.0)         all lamps, windows and lampions go out, one after the other, in six seconds; true: they come on. More: wld_lights.gd
+## A folder with only a level.txt inside a painted place is a room of it: WldPlace.open(world, ".../lantern_meadow/field") takes the pictures of lantern_meadow.
+## Options: {"lamps": false, "hour", "weather", "wind", "calm", "smaller": 2 for machines with little memory, "seed", "level": own level.txt}
 ## The picture: on high ground the camera shows less earth and more sky (`lift` px). What stands before the play fades while somebody is behind it.
 ## Slips in the files: place.told has them as plain sentences, and the log says them once.
+
+signal lamp_changed(at: Vector2, on: bool)      # one light went out or came on
 
 const VIEW: Vector2 = Vector2(1920, 1080)
 const EDGE: float = 170.0              # px painted outside of the picture on each side, for a camera that shakes
@@ -23,21 +27,48 @@ const WEATHERS: Dictionary = {         # bits in the air: kind, how many, colour
 	"storm": {"bits": 1, "much": 1.0, "shut": 1.0, "dark": 1.0, "rain": 1.0, "haze": 0.20, "wind": 0.45, "mist": 0.5},
 	"snow": {"bits": 2, "much": 1.0, "shut": 0.85, "dark": 0.30, "snow": 1.0, "haze": 0.16},
 }
+const ART: String = "res://kit/art/art_look.gd"      # with that kit in the game the word behind "art:" puts a craft on
 const UNDER: float = 720.0            # y of sun and moon when they change places: behind the hills
 const SNOWS: float = 45.0             # seconds until all that looks up is white, and
 const DRIES: float = 8.0              # seconds until rain has made everything dark, or it is dry again
 const RAINY: Color = Color("93a3b5")  # the colour of daylight through rain clouds
 const SEEN: float = 0.35              # so much is left of a front thing with somebody behind it
 const FADES: float = 0.15             # seconds until then, and
+const WADES: float = 32.0           # px that the water of a pool goes on under its bed, so that no toe of a wader shines out below it
+const LAPS: float = 30.0            # px that the water of a pool lies over the face of an open bank
 const RETURNS: float = 0.30           # seconds until it is whole again
+const MORE_BY_NIGHT: float = 1.24      # so much more light falls on people under the moon
+const SMALL: float = 130.0            # px: a figure lower than that is a small one
 const LOW: float = 110.0              # px: lower things hide nobody, they never fade
-const Z: Dictionary = {"sky": -100, "far": -90, "mirror": -76, "water": -75, "layers": -70, "shafts": -46, "veil": -44, "smoke": -36, "far things": -32, "things": -24, "glow": -16, "grass": -12, "ground": -8, "shadows": -6, "front grass": 12, "pool copy": 13, "pool": 14, "front things": 28, "near": 33, "air": 34}
+const Z: Dictionary = {"sky": -100, "far": -90, "mirror": -76, "water": -75, "layers": -70, "shafts": -46, "veil": -44, "smoke": -36, "far things": -32, "things": -24, "glow": -16, "strings": -15, "small": -13, "grass": -12, "ground": -8, "shadows": -6, "front grass": 12, "pool copy": 13, "pool": 14, "front things": 28, "near": 33, "air": 34}
 ## Above the kits' own: actors 0 to 5, sparks and shots 18 to 22, menus from 60.
+
+const VEIL: String = """shader_type canvas_item;
+uniform vec4 colour;
+uniform float night = 0.0;
+uniform float moonlit = 0.0;
+uniform float foot = 890.0;
+varying vec2 px;
+void vertex() { px = VERTEX; }
+void fragment() {
+	float up = foot - px.y + 26.0 * sin(px.x * 0.004) + 14.0 * sin(px.x * 0.011 + 2.0);
+	float dark = (1.0 - smoothstep(170.0, 380.0, up)) * mix(0.72, 1.0, smoothstep(-20.0, 70.0, up));
+	float bright = (1.0 - smoothstep(210.0, 620.0, up)) * mix(0.80, 1.0, smoothstep(-20.0, 90.0, up));
+	COLOR = vec4(colour.rgb, colour.a * mix(smoothstep(300.0, 760.0, px.y), mix(dark, bright, moonlit), night));
+}
+"""
 
 var book: WldBook
 var level: WldLevel
 var ground: WldGround
 var hours: WldHours
+var lights: WldLights = WldLights.new()
+var strings: WldStrings
+var strings_far: WldStrings                               # those of the plane behind: smaller, paler, nobody touches them
+var mist_colour: Color = Color(0.8, 0.8, 0.8)             # of the hour and the weather: what is far away goes over into it
+var shores: Array[ShaderMaterial] = []                    # the water between a deck and the near water
+var small: WldSmall
+var maker_glow: ShaderMaterial
 var life: WldLife
 var now: Dictionary = {}                                  # the light of this moment
 var hour: float = 12.0: set = _set_hour
@@ -52,9 +83,13 @@ var clock: float = 0.0
 var told: Array[String] = []
 var corner: Vector2 = Vector2.ZERO                        # upper left of the picture, from the camera
 var side: float = 1.0                                     # -1: the sun stands at the right, all pictures are mirrored
+var room: String = ""                                     # the name of its folder, when it is a room of a larger place
 var lit_from: float = -1.0                                # the side on which sun and moon stand: -1 left, 1 right
 var flock: Array[ShaderMaterial] = []                     # everything that follows the hour
 var lamps: Array[Vector3] = []                            # x, y, reach
+var lamp_own: Array[Vector2] = []                         # of each: its number in `lights`, and how strong it is
+var tone: Color = Color(1, 1, 1)                          # what colour the ground of this place throws back into the shadows
+var _panes: Array = []                                    # windows of the layers: [material, [number of a light]]
 var sheets: Array = []                                    # [node, material, depth, y]
 var fronts: Array[Dictionary] = []                        # what stands before the play: {"id", "x", "box", "m", "node", "now": how much of it is seen}
 var lift: float = 80.0                                    # px the feet stand lower on the picture than the camera has them, on high ground. 0: leave the camera alone
@@ -77,10 +112,15 @@ var _floor: float = NAN                                   # y of the evened grou
 static func open(world: Node, folder: String, options: Dictionary = {}) -> WldPlace:
 	var p := WldPlace.new()
 	p.name = "place"
-	p.book = WldBook.open(folder, int(options.get("smaller", 1)))
+	var pictures := folder
+	if not FileAccess.file_exists(folder.path_join("place.json")) and FileAccess.file_exists(folder.get_base_dir().path_join("place.json")):
+		pictures = folder.get_base_dir()                      # a room of a larger place
+		p.room = folder.trim_suffix("/").get_file()
+	p.book = WldBook.open(pictures, int(options.get("smaller", 1)))
 	p.level = options.level if options.get("level") is WldLevel else WldLevel.open(folder.path_join("level.txt"))
 	p.ground = WldGround.of(p.level)
-	p.hours = WldHours.open(folder)
+	p.hours = WldHours.open(pictures)
+	p._tone()
 	p._turns()
 	p._find_open()
 	p.lit_from = 1.0 if book_way(p.book) > 0.0 else -1.0
@@ -89,10 +129,12 @@ static func open(world: Node, folder: String, options: Dictionary = {}) -> WldPl
 	p.calm = options.get("calm", false)
 	p.wind = options.get("wind", p.book.num(p.book.data, "wind", 0.5))
 	p.veil = p.book.num(p.book.data, "veil", 1.0)
-	p.weather = options.get("weather", String(p.book.data.get("weather", "clear")))
+	p.weather = options.get("weather", p.level.weather if p.level.weather != "" else String(p.book.data.get("weather", "clear")))
 	p.snow = float(WEATHERS[p.weather].get("snow", 0.0))      # it has snowed or rained for a while when one comes
 	p.wet = minf(float(WEATHERS[p.weather].get("rain", 0.0)) * 1.25, 1.0)
-	p.hour = options.get("hour", p.book.num(p.book.data, "hour", 12.0))
+	p.hour = options.get("hour", p.level.hour if p.level.hour >= 0.0 else p.book.num(p.book.data, "hour", 12.0))
+	if not options.get("lamps", p.level.lit):
+		p.lights.turn(false)
 	p.told.append_array(p.level.told)
 	p.told.append_array(p.book.problems)
 	p.told.append_array(p.hours.problems)
@@ -101,6 +143,10 @@ static func open(world: Node, folder: String, options: Dictionary = {}) -> WldPl
 		push_warning("%s: %s" % [folder.get_file(), sentence])
 	world.add_child(p)
 	p._follow()
+	if ResourceLoader.exists(ART):
+		var art: GDScript = load(ART)
+		if art.now(world) == null or art.said_in(p.book.folder) != "":      # a craft put on by hand stays on in the next place
+			art.wear(world)
 	return p
 
 
@@ -144,8 +190,10 @@ func _set_snow(much: float) -> void:
 func _lie() -> void:
 	for m in flock:
 		m.set_shader_parameter("wet", wet)
+		m.set_shader_parameter("silver", _v(Color(now.get("glow", Color.WHITE)) * 0.75 * _moonlit()))
 		m.set_shader_parameter("snow", snow)
 		m.set_shader_parameter("night", float(now.get("moon", 0.0)))
+		m.set_shader_parameter("dusk", last_light(now) if now.has("moon") else 0.0)
 
 
 func _set_calm(on: bool) -> void:
@@ -164,6 +212,36 @@ func blows() -> float:
 	return w * 0.3 if calm else w
 
 
+# --- lamps --------------------------------------------------------------------------------------------------------------------------------
+
+## All lights of the place go out or come on: lanterns, windows, ovens, lampions, the far windows too. seconds: one after the other in so long. from: x where it begins.
+func lamps_on(on: bool, seconds: float = 0.0, from: float = NAN) -> void:
+	lights.turn(on, seconds, from)
+
+
+## Only those round a spot. -> how many there are
+func lamps_near(at: Vector2, reach: float, on: bool, seconds: float = 0.0) -> int:
+	var these := lights.near(at, reach)
+	if not these.is_empty():
+		lights.turn(on, seconds, at.x, these)
+	return these.size()
+
+
+func add_lamp(at: Vector2, reach: float, number: int, strong: float = 1.0) -> void:
+	lamps.append(Vector3(at.x, at.y, reach))
+	lamp_own.append(Vector2(number, strong))
+
+
+## How much the lamps are needed now, 0 to 1: at night all, at noon none, and in a dark rain people light some.
+func lamplight() -> float:
+	return maxf(float(now.lamps), 0.62 * float(WEATHERS[weather].get("dark", 0.0)))
+
+
+## How strong lamp i shines now: by the hour, by its own size, and whether it burns.
+func lamp_power(i: int) -> float:
+	return lamplight() * lamp_own[i].y * lights.power(int(lamp_own[i].x))
+
+
 # --- light --------------------------------------------------------------------------------------------------------------------------------
 
 ## The light on a figure that stands there. With kit paint:  var l := place.light_at(at);  skin.light(l.key, l.rim, l.way, l.shade)
@@ -175,20 +253,48 @@ func light_at(at: Vector2) -> Dictionary:
 	key = key.lerp(Color(0.80, 0.86, 0.92) * (0.45 + 0.4 * float(now.high)) if now.moon < 0.5 else key, shut * 0.6)
 	var way := Vector2(0.8 * lit_from, -0.5)
 	var best := 0.0
-	for l in lamps:
+	for i in lamps.size():
+		var l := lamps[i]
 		var d := at.distance_to(Vector2(l.x, l.y))
-		var much := (1.0 - clampf(d / l.z, 0.0, 1.0)) * float(now.lamps)
+		var much := (1.0 - clampf(d / l.z, 0.0, 1.0)) * minf(lamp_power(i), 1.0)
 		if much > best:
 			best = much
 			way = Vector2(0.8 * lit_from, -0.5).lerp((Vector2(l.x, l.y) - at + Vector2(0, -60)).normalized(), clampf(much * 1.6, 0.0, 1.0))
-	var warm := Color(1.0, 0.80, 0.52)
-	return {"key": key.lerp(warm, best * 0.55), "rim": (rim * (1.0 + 0.5 * float(now.moon))).lerp(Color(1.0, 0.76, 0.40), clampf(best * 1.4, 0.0, 1.0)), "way": way.normalized(), "shade": shade.lerp(Color(0.72, 0.56, 0.52), best * 0.35), "wind": blow_at(at.x)}
+	var warm := Color(1.0, 0.76, 0.44)
+	var night := float(now.moon) * (1.0 - shut)
+	key = key.lerp(Color(now.key) * WldSee.bright(key) / maxf(WldSee.bright(now.key), 0.01) * 0.96, 0.80 * night)      # by night the light on them has the colour of the moon on the trees, not a white of its own
+	var silver := _moonlit()
+	key = key * (1.0 - 0.20 * silver)                                            # before a moonlit mist they are darker, and the rim holds them
+	key = key * (1.0 - 0.24 * last_light(now) * (1.0 - shut))                    # and before the pale mist of dusk too
+	key.a = 1.0
+	shade = shade.lerp(shade * tone, 0.55)                                       # and the ground throws its own colour up into their shadows
+	warm = warm * (WldSee.bright(key) * 1.02 / WldSee.bright(warm))                # a little brighter than the moon, else a lamp would darken who stands under it
+	warm = warm * (1.0 + 0.03 * float(now.moon) * (1.0 - silver))                  # by night whoever stands at an oven, a window or a lantern is the brightest thing there
+	return {"key": key.lerp(warm, best * 0.66), "rim": (rim * (1.0 + 0.5 * float(now.moon) + 0.6 * silver)).lerp(Color(1.0, 0.76, 0.40), clampf(best * 1.4, 0.0, 1.0)), "way": way.normalized(), "shade": shade.lerp(Color(0.72, 0.56, 0.52), best * 0.35), "wind": blow_at(at.x)}
+
+
+## 1 in a night in which the moon stands in the mist behind the people (mist: moonlit in place.txt), 0 by day and elsewhere.
+func _moonlit() -> float:
+	return float(now.get("moon", 0.0)) * (1.0 - float(WEATHERS[weather].get("shut", 0.0))) if String(book.data.get("mist", "dark")) == "moonlit" else 0.0
 
 
 ## Wind in body heights a second and second, for PntSkin.air(): the same waves that go through the grass.
 func blow_at(x: float) -> Vector2:
-	var g := (sin(x * 0.0021 - clock * 1.3) + 0.6 * sin(x * 0.0047 - clock * 2.1 + 1.7) + 0.35 * sin(x * 0.0113 - clock * 3.4 + 0.6)) * 0.52
-	return Vector2(blows() * (2.0 + 5.0 * maxf(g, -0.25)), 0.0)
+	return Vector2(blows() * (2.0 + 5.0 * maxf(gust(x, clock), -0.25)), 0.0)
+
+
+## The long waves of the wind, -1 to 1. The same sum: gust() in wld_light.gdshaderinc.
+static func gust(x: float, clock_: float) -> float:
+	return (sin(x * 0.0021 - clock_ * 1.3) + 0.6 * sin(x * 0.0047 - clock_ * 2.1 + 1.7) + 0.35 * sin(x * 0.0113 - clock_ * 3.4 + 0.6)) * 0.52
+
+
+## The colour of the ground, as light: its hue at the usual brightness.
+func _tone() -> void:
+	var word := String(book.data.get("tone", ""))
+	if word != "":
+		var c := Color(word)
+		var k := maxf(WldSee.bright(c), 0.05)
+		tone = Color(1, 1, 1).lerp(Color(c.r / k, c.g / k, c.b / k), 0.6)
 
 
 func _shine() -> void:
@@ -210,12 +316,13 @@ func _shine() -> void:
 		key = key.lerp(pale, 0.7)
 		shade = shade.lerp(pale * 0.72, 0.55)
 		haze = haze.lerp(pale * 0.93, 0.6)
+	mist_colour = haze
 	for m in flock:
 		m.set_shader_parameter("key", _v(key))
 		m.set_shader_parameter("shade", _v(shade))
 		m.set_shader_parameter("haze_colour", _v(haze))
 		m.set_shader_parameter("wind", blows())
-		m.set_shader_parameter("glow", float(now.lamps))
+		m.set_shader_parameter("glow", lamplight())
 		m.set_shader_parameter("rain", float(w.get("rain", 0.0)))
 	for m: ShaderMaterial in _haze:
 		m.set_shader_parameter("haze", clampf(_haze[m] + float(w.get("haze", 0.0)) * (0.35 + _haze[m]), 0.0, 0.92))
@@ -225,6 +332,7 @@ func _shine() -> void:
 			if word.begins_with("cloud"):                                        # bad weather leaves a third of their light and shade
 				c = c.lerp(Color(now.cloud).lerp(now.cloud_shade, 0.55).lerp(haze, 0.4), shut * 0.70)
 			_sky.set_shader_parameter(word, _v(c.lerp(haze, maxf(dark, 0.6 * float(w.has("snow"))) * 0.62)))
+		_sky.set_shader_parameter("turn", turn_of_sky(hour))
 		_sky.set_shader_parameter("moon", float(now.moon))
 		_sky.set_shader_parameter("stars", float(now.stars) * (1.0 - shut))
 		_sky.set_shader_parameter("cover_up", shut)
@@ -235,9 +343,12 @@ func _shine() -> void:
 		m.set_shader_parameter("deep", _v(Color(now.sky).lerp(now.shade, 0.5).darkened(0.35)))
 		m.set_shader_parameter("glint", _v(Color(now.glow)))
 		m.set_shader_parameter("sun_x", sun_at().x)
+	for m in shores:
+		m.set_shader_parameter("glint", _v(Color(now.glow)))
+	for m in _waters:
 		m.set_shader_parameter("sparkle", (1.0 - shut) * clampf(1.15 - float(now.high) * 0.7, 0.3, 1.0))
 	if _glow != null:
-		_glow.set_shader_parameter("power", float(now.lamps))
+		_glow.set_shader_parameter("power", lamplight())
 		_glow.set_shader_parameter("sun", sun_at() + Vector2(0, -160))
 		_glow.set_shader_parameter("sun_colour", _v(now.glow))
 		_glow.set_shader_parameter("shafts", (1.0 - shut) * lerpf(0.30 * clampf(1.05 - float(now.high), 0.12, 1.0), 0.10, now.moon))
@@ -255,12 +366,30 @@ func _shine() -> void:
 		_air.set_shader_parameter("colour_2", _v(c[maxi(kind, 0)][1]))
 	if _veil != null:
 		var night := float(now.moon) * (1.0 - shut)
-		var v: Color = haze.darkened(0.45 * night)                                    # by night the mist behind the people is dark, so that they are lighter than it
-		_veil.set_shader_parameter("colour", Color(v.r, v.g, v.b, clampf(lerpf(0.24, 0.40, night) * veil + float(w.get("haze", 0.0)) * 0.5, 0.0, 0.8)))
+		var lit_mist := _moonlit() > 0.0
+		var v: Color = haze.darkened(0.54 * night)                                    # by night the mist behind the people is dark, so that they are lighter than it
+		if lit_mist:                                                                  # or the moon stands in it, and they are dark before it with a rim of silver
+			v = haze.lerp(Color(now.glow), 0.95 * night)
+		var last := last_light(now)                                                   # in the evening it climbs out of the water, and stays until the moon takes over
+		var low := maxf((1.0 - smoothstep(0.02, 0.30, float(now.high))) * (1.0 - float(now.moon)) * 0.11, last * 0.19)
+		if not lit_mist:
+			v = v.lerp(Color(now.glow), maxf(low * 4.2, last * 0.85))                    # and the last sun stands in it, so that people are dark before it
+		_veil.set_shader_parameter("moonlit", 1.0 if lit_mist else 0.0)
+		_veil.set_shader_parameter("colour", Color(v.r, v.g, v.b, clampf(lerpf(0.24 + low, 0.60 if lit_mist else 0.47, night) * veil + float(w.get("haze", 0.0)) * 0.5, 0.0, 0.8)))
 		_veil.set_shader_parameter("night", night)
 	_lie()
 	if life != null:
 		life.lit(now)
+
+
+## 1 while the sun is gone and the moon is not there yet: the hour in which figures and land come closest in tone.
+static func last_light(now_: Dictionary) -> float:
+	return smoothstep(0.02, 0.22, float(now_.stars)) if float(now_.moon) < 0.5 else 0.0
+
+
+## 0: the clouds of the day, 1: those of evening, night and dawn. They change over slowly while the sun sinks and while it climbs.
+static func turn_of_sky(h: float) -> float:
+	return maxf(smoothstep(15.4, 18.2, h), 1.0 - smoothstep(6.4, 9.2, h))
 
 
 ## Where sun or moon stand on the picture: they come up from behind the hills and go down behind them, and change places while nobody sees either.
@@ -310,7 +439,12 @@ func _physics_process(_delta: float) -> void:
 	if snow != snow_to or wet != wet_to:
 		wet = move_toward(wet, wet_to, 1.0 / (60.0 * DRIES))
 		snow = move_toward(snow, snow_to, 1.0 / (60.0 * (SNOWS if snow_to > snow else DRIES * 2.0)))
+	for n in lights.step():
+		lamp_changed.emit(lights.list[n].at, lights.list[n].on)
 	_hold_camera()
+	strings.step()
+	strings_far.step()
+	small.step()
 	_follow()
 	life.step(self)
 	_people()
@@ -324,7 +458,7 @@ func _follow() -> void:
 		m.set_shader_parameter("clock", clock)
 	for s: Array in sheets:
 		s[0].position = corner
-		s[1].set_shader_parameter("scroll", Vector2(corner.x * s[2] + s[4] * clock, corner.y * s[2] - s[3]))
+		s[1].set_shader_parameter("scroll", Vector2(corner.x * s[2] + level.along * maxf(s[2], 0.17) + s[4] * clock, corner.y * s[2] - s[3]))
 	for n in _fixed:
 		n.position = corner
 	_sink_near()
@@ -336,10 +470,9 @@ func _follow() -> void:
 		if far:
 			m.set_shader_parameter("top", float(m.get_meta("top")) - corner.y * float(m.get_meta("depth")))
 	_air.set_shader_parameter("scroll", corner)
-	var shine := PackedVector4Array()
-	var near := lamps.filter(func(l: Vector3) -> bool: return absf(l.x - corner.x - VIEW.x * 0.5) < VIEW.x * 0.5 + l.z)
-	for l: Vector3 in near.slice(0, 8):
-		shine.append(Vector4(l.x, l.y, l.z, float(now.lamps) * 0.95))
+	for p: Array in _panes:
+		p[0].set_shader_parameter("window_power", PackedFloat32Array(p[1].map(func(n: int) -> float: return lights.power(n))))
+	var shine := nearest_lamps()
 	var count := shine.size()
 	while shine.size() < 8:
 		shine.append(Vector4.ZERO)
@@ -348,13 +481,31 @@ func _follow() -> void:
 		m.set_shader_parameter("lamp_count", count)
 
 
+## The eight lamps that matter most on this picture. The last of them fades before another takes its turn, so that no light jumps.
+func nearest_lamps() -> PackedVector4Array:
+	var out := PackedVector4Array()
+	var mid := corner + VIEW * 0.5
+	var all: Array = []
+	for i in lamps.size():
+		var power := lamp_power(i)
+		var far := maxf(absf(lamps[i].x - mid.x) - VIEW.x * 0.5, 0.0)
+		if power > 0.004 and far < lamps[i].z:
+			all.append([absf(lamps[i].x - mid.x) - 260.0 * lamp_own[i].y, i, power])
+	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var end: float = all[8][0] if all.size() > 8 else INF
+	for a: Array in all.slice(0, 8):
+		var l := lamps[a[1]]
+		out.append(Vector4(l.x, l.y, l.z, a[2] * 0.95 * clampf((end - a[0]) / 160.0, 0.0, 1.0)))
+	return out
+
+
 ## What stands before the eye frames the picture: whole at both sides, sunk under the lower edge in the middle, and never where there is water or nothing under it.
 func _sink_near() -> void:
 	if _near.is_empty():
 		return
 	var out := PackedVector4Array()
 	for c: Array in _near.clumps:
-		var first: float = fposmod(c[0] * side - corner.x * _near.depth, _near.wide) - _near.wide
+		var first: float = fposmod(c[0] * side - (corner.x + level.along) * _near.depth, _near.wide) - _near.wide
 		for k in 3:
 			var x: float = first + k * _near.wide
 			if x > -c[1] - EDGE and x < VIEW.x + c[1] + EDGE and out.size() < 6:
@@ -433,6 +584,12 @@ func _people() -> void:
 		if (Engine.get_physics_frames() + i) % 4 != 0 or a.skin == null or not a.skin.has_method("light"):
 			continue
 		var l := light_at(a.position - Vector2(0, a.size.y * 0.6))
+		if a.size.y < SMALL and float(now.moon) > 0.5:                                # what is small gets lost in the dark: a stronger, paler rim holds it
+			l.rim = Color(l.rim).lerp(Color(1.25, 1.22, 1.10), 0.75)
+			l.key = Color(l.key) * 1.30
+		elif float(now.moon) > 0.5:                                                   # rust, plum and a red skirt are nearly as dark as the night itself
+			l.rim = Color(l.rim) * 1.25
+			l.key = Color(l.key) * MORE_BY_NIGHT
 		a.skin.call("light", l.key, l.rim, l.way, l.shade)
 		if "wind" in a.skin:
 			a.skin.set("wind", l.wind / 3600.0)
@@ -446,18 +603,49 @@ func _build(of_seed: int) -> void:
 		_build_sky(book.data.sky)
 	var water_after: String = book.data.get("water", {}).get("after", "")
 	for l: Dictionary in book.list("layers"):
+		if not level.layers.is_empty() and not l.get("id") in level.layers:
+			if l.get("id") == water_after:                          # the water goes on without it
+				_build_water(book.data.water, float(l.get("depth", 0.3)))
+				water_after = ""
+			continue
 		_build_layer(l, water_after)
 		if l.get("id") == water_after and water_after != "":
 			_build_water(book.data.water, float(l.get("depth", 0.3)))
 			water_after = ""
 	var maker := WldMaker.new(self, of_seed)
 	maker.build()
+	maker_glow = maker.glow
+	strings_far = WldStrings.make(self, true)
+	strings = WldStrings.make(self)
+	small = WldSmall.make(self, of_seed)
+	maker.shine()
+	WldShores.build(self, maker.rng)
+	maker.glow.set_shader_parameter("lights", lights.texture)
+	_tides()
 	_glow = maker.glow
 	_smoke = maker.smoke
 	_build_veil()
 	_build_air(of_seed)
 	life = WldLife.new()
 	life.begin(self, maker, of_seed)
+
+
+## Where water stands against the ground: there the earth is dark and wet.
+func _tides() -> void:
+	var t := PackedVector4Array()
+	for w: Dictionary in level.waters.slice(0, 6):
+		var from: float = w.from
+		var to: float = w.to
+		while from < to and ground.top(from) <= w.y:                       # the line of the text may begin deep in the bank: the water itself begins where the ground goes under it
+			from += 4.0
+		while to > from and ground.top(to) <= w.y:
+			to -= 4.0
+		t.append(Vector4(from, to, w.y, 1.0))
+	var many := t.size()
+	t.resize(6)
+	for m in flock:
+		m.set_shader_parameter("tides", t)
+		m.set_shader_parameter("tide_count", many)
 
 
 func material(shader: String, lit_: bool = true) -> ShaderMaterial:
@@ -483,6 +671,10 @@ func _build_sky(d: Dictionary) -> void:
 	_sky = material("wld_sky")
 	var size := book.pair(d, "size", Vector2(2048, 640)) * book.num(d, "scale", 1.0)
 	_sky.set_shader_parameter("bands", book.texture(String(d.get("file", "sky.webp")), true))
+	var own: Dictionary = d.get("rooms", {})
+	if d.has("evening") or own.has(room):
+		_sky.set_shader_parameter("evening", book.texture(String(own.get(room, d.get("evening"))), true))
+		_sky.set_shader_parameter("two", 1.0)
 	_sky.set_shader_parameter("size", size)
 	_sky.set_shader_parameter("side", side)
 	sheets.append([_cover(Z.sky, _sky), _sky, 0.03, book.num(d, "y", 0.0), -book.num(d, "drift", 0.0)])
@@ -510,6 +702,11 @@ func _build_layer(d: Dictionary, before_water: String) -> void:
 	for g: Array in d.get("glows", []).slice(0, WldBook.PARTS):
 		w.append(Vector4(g[0] + g[2] * 0.5, g[1] + g[3] * 0.5, g[2] * 0.5, g[3] * 0.5) * scale_)
 	m.set_shader_parameter("window_count", w.size())
+	if not w.is_empty():
+		var own := []
+		for k in w.size():
+			own.append(lights.add(Vector2(level.wide * fposmod(k * 0.618 + depth * 3.0, 1.0), level.base - 400.0), "far"))
+		_panes.append([m, own])
 	while w.size() < WldBook.PARTS:
 		w.append(Vector4.ZERO)
 	m.set_shader_parameter("windows", w)
@@ -562,27 +759,37 @@ func pool(w: Dictionary) -> ShaderMaterial:
 	m.set_shader_parameter("bands", _bands())
 	m.set_shader_parameter("far", 0.0)
 	m.set_shader_parameter("top", w.y)
+	m.set_shader_parameter("soft", float(WldShores.spans(ground).any(func(s: Dictionary) -> bool: return s.water == w.y)))
 	m.set_shader_parameter("rings", _no_rings())
 	m.set_meta("far", false)
-	var over := PackedVector2Array()
-	var under := PackedVector2Array()
+	var cuts := PackedVector2Array()                          # where a bank ends under a deck: no straight cut there
+	for x in range(int(w.from) + 1, int(w.to) + 1):
+		if absf(minf(ground.top(x), level.deep + 400) - minf(ground.top(x - 1), level.deep + 400)) > 60.0 and minf(ground.top(x), ground.top(x - 1)) < w.y + 2.0 and cuts.size() < 8:      # a step of the bed under water is no bank
+			var way := 1.0 if ground.top(x) > ground.top(x - 1) else -1.0
+			var ends := WldMaker.bank_end(ground, x, way)
+			cuts.append(Vector2(ends - way * (LAPS if ends == float(x) else 0.0), way))         # at an open bank the water laps a little over the painted face, so that no gap is seen where the face leans back
+	var v := PackedVector2Array()
+	var uv := PackedVector2Array()                            # y: px over the lower rim, where the water goes over softly into its bed
 	for x in range(int(w.from), int(w.to) + 1, 16):
 		var deep := float(ground.top(x))
-		if deep < w.y - 2.0:                                  # the bank: no water
-			deep = w.y - 14.0
-		over.append(Vector2(x, minf(w.y - 8.0, deep)))
-		under.append(Vector2(x, minf(deep + 8.0, level.deep + EDGE)))
-	under.reverse()
-	var n := Polygon2D.new()
-	n.polygon = over + under
-	n.material = m
-	n.z_as_relative = false
-	n.z_index = Z.pool
-	var cuts := PackedVector2Array()                          # where a bank ends under a deck: no straight cut there
-	for x in range(int(w.from) + 1, int(w.to)):
-		if absf(minf(ground.top(x), level.deep + 400) - minf(ground.top(x - 1), level.deep + 400)) > 60.0 and cuts.size() < 8:
-			var way := 1.0 if ground.top(x) > ground.top(x - 1) else -1.0
-			cuts.append(Vector2(WldMaker.bank_end(ground, x, way), way))
+		var laps := true
+		if deep < w.y - 2.0:                                  # the bank: no water, but for the hand that laps over its face
+			laps = false
+			for c in cuts:
+				laps = laps or (x - c.x) * c.y > -16.0 and absf(x - c.x) < LAPS + 16.0
+			deep = level.deep + EDGE if laps else w.y - 14.0
+		var over := minf(w.y - 8.0, deep)
+		var under := minf(deep + (WADES if deep > w.y else 8.0), level.deep + EDGE) if laps else over      # dry earth gets no strip at all, or waves would lie on it
+		var bed := 0.0 if under < level.deep + EDGE else 400.0
+		v.append_array([Vector2(x, over), Vector2(x, under)])
+		uv.append_array([Vector2(0, bed + under - over), Vector2(0, bed)])
+	var index := PackedInt32Array()
+	for i in range(0, v.size() - 2, 2):
+		index.append_array([i, i + 2, i + 3, i, i + 3, i + 1])
+	var white := PackedColorArray()
+	white.resize(v.size())
+	white.fill(Color.WHITE)
+	var n := WldMaker.mesh(v, uv, white, index, m, null, Z.pool)
 	m.set_shader_parameter("cut_count", cuts.size())
 	cuts.resize(8)
 	m.set_shader_parameter("cuts", cuts)
@@ -594,7 +801,7 @@ func pool(w: Dictionary) -> ShaderMaterial:
 func _build_veil() -> void:
 	_veil = ShaderMaterial.new()
 	_veil.shader = Shader.new()
-	_veil.shader.code = "shader_type canvas_item;\nuniform vec4 colour;\nuniform float night = 0.0;\nuniform float foot = 890.0;\nvarying vec2 px;\nvoid vertex() { px = VERTEX; }\nvoid fragment() { float up = foot - px.y; float band = (1.0 - smoothstep(170.0, 380.0, up + 26.0 * sin(px.x * 0.004) + 14.0 * sin(px.x * 0.011 + 2.0))) * mix(0.72, 1.0, smoothstep(-20.0, 70.0, up)); COLOR = vec4(colour.rgb, colour.a * mix(smoothstep(300.0, 760.0, px.y), band, night)); }\n"
+	_veil.shader.code = VEIL
 	_fixed.append(_cover(Z.veil, _veil))
 
 

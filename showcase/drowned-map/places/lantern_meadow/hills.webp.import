@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bc27cum4vurnn"
+path="res://.godot/imported/hills.webp-c63d37ca88e585202cb20441544ad964.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/hills.webp"
+dest_files=["res://.godot/imported/hills.webp-c63d37ca88e585202cb20441544ad964.image"]
+
+[params]
+

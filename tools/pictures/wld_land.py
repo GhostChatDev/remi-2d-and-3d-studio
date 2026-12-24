@@ -13,6 +13,8 @@ import wld_grow as g
 import wld_stone
 import wld_herb
 import wld_stroke
+import wld_deep
+import wld_trees
 
 W = 2048
 HILL = {"green": ["50655f", "6b7d66", "8f9670", "b5b182", "d6cc9e"], "blue": ["55657a", "6f8090", "8f9fa4", "b3bcb4", "d5d6c4"], "rust": ["5f5560", "83686a", "ab8472", "cfa683", "ecca9f"], "gray": ["585c70", "757888", "96979c", "b8b5ac", "d9d2c0"]}
@@ -48,19 +50,23 @@ def ridge(rng, line, high, colours, cell=150, steep=1.8, cliff=0.0, soft=0.0, fo
     return b.flat((high, W), b.ramp(colours, 0.15 + 0.7 * t), t, b.smooth(down + torn, -0.8, 0.8))
 
 
-def far_trees(p, rng, line, count, size, leaf, deep=30, clump=130, poplars=0.10):
-    """Little trees along a ridge, in groups, never one beside the other like a fence."""
+def far_trees(p, rng, line, count, size, leaf, deep=30, clump=130, poplars=0.16):
+    """Little trees along a ridge, in groups that keep to one kind: narrow flames, dark points, broad crowns with a flat foot. Never one beside the other like a fence."""
     where = b.line_noise(W, clump, rng, 3, loop=True) ** 3
+    kinds = b.line_noise(W, clump * 1.7, rng, 3, loop=True)
     for x in np.sort(rng.choice(W, count, p=where / where.sum())):
         r = size * rng.uniform(0.45, 1.25)
-        tall = 2.3 if rng.random() < poplars else rng.uniform(0.8, 1.15)
         y = line[x] + rng.uniform(-0.1, 1) * deep * where[x] / where.max()
-        n = int(10 + r * 1.1)
-        a, d = rng.uniform(0, 2 * math.pi, n), rng.random(n) ** 0.6
-        u, v = np.cos(a) * d, np.sin(a) * d
-        l = 0.46 - 0.40 * u - 0.36 * v + rng.normal(0, 0.09, n)
+        form = "flame" if rng.random() < poplars or kinds[x] > 0.68 else "point" if kinds[x] < 0.40 else "broad"
+        n = int(11 + r * 1.2)
+        v = rng.random(n)                                                         # 0 at the foot, 1 at the tip
+        half = {"flame": 0.34 * np.sin(np.pi * np.clip(0.12 + 0.88 * v, 0, 1)) ** 0.7, "point": 0.62 * (1.06 - v) * (0.75 + 0.25 * np.sin(v * 19)), "broad": 1.15 * np.sqrt(np.clip(1 - v ** 2.2, 0, 1)) * (0.72 + 0.28 * np.sin(v * 11 + x))}[form]
+        tall = r * {"flame": 2.9, "point": 2.3, "broad": 1.25}[form]
+        u = rng.uniform(-1, 1, n) * half
+        l = 0.34 - 0.34 * u + 0.30 * v + rng.normal(0, 0.08, n)
+        a = {"flame": 1.4, "point": 0.25, "broad": 0.0}[form]
         for i in np.argsort(l + rng.normal(0, 0.2, n)):
-            p.leaf(x + u[i] * r * (0.8 if tall < 2 else 0.42), y - r * 0.75 * tall + v[i] * r * tall, rng.uniform(-0.6, 0.9), r * 0.75, r * 0.44, b.ramp(g.LEAF[leaf], np.float32(0.1 + 0.8 * l[i])), l[i])
+            p.leaf(x + u[i] * r, y - v[i] * tall, a * np.sign(u[i]) + rng.normal(0, 0.35), r * 0.72, r * 0.36, b.ramp(g.LEAF[leaf], np.float32(np.clip(0.1 + 0.8 * l[i], 0, 1))), float(np.clip(l[i], 0, 1)))
 
 
 def _placed(rng, count, apart=0.6):
@@ -107,18 +113,21 @@ def shore(rng, words, high=430):
         tall = 34 + 120 * max(0.0, wood[i] - 0.38) * 1.6
         for k in range(3):
             r = tall * rng.uniform(0.30, 0.5)
-            g.clump(q, rng, i + rng.normal(0, 14), foot - 14 - tall * (0.30 + 0.32 * k) * rng.uniform(0.8, 1.1), r + 7, 0.85, g.LEAF[leaf], -0.16 + 0.09 * k, 4.0, 0.7, 0.5)
+            wld_trees.plate(q, rng, (i + rng.normal(0, 14)) % W, foot - 6 - tall * (0.24 + 0.30 * k) * rng.uniform(0.8, 1.1), r * 2.3 + 16, r * 0.9 + 9, g.LEAF[leaf], -0.16 + 0.09 * k, 5.0, 0, 0.8)
     out = b.over(_soft(q.get(), 0.30, "a9b4b8", 0.20), bank)
     trees = int(float(words.get("trees", 9)))
     at_ = _placed(rng, trees)
+    crowd = np.zeros((high, W, 5), np.float32)
+    kinds = [wld_deep.FAR_KINDS[i] for i in rng.permutation(len(wld_deep.FAR_KINDS))]
     for i, u in enumerate(at_):
-        px, tall = u * W, (120 + 190 * rng.random() ** 1.6) * float(words.get("tall", 1.0))
-        if i % 3 == 0:
-            g.willow(p, rng, px, foot - 4, tall, tall * 1.05, words.get("willow", "willow"), size=0.62)
-        elif i % 7 == 5:
+        kind = "dead" if i % 9 == 8 else kinds[i % len(kinds)]
+        px, tall = u * W, (120 + 190 * rng.random() ** 1.6) * float(words.get("tall", 1.0)) * {"poplar": 1.15, "pollard": 0.62, "thorn": 0.62}.get(kind, 1.0)
+        if kind == "dead":
             g.dead_tree(p, rng, px, foot - 4, tall * 0.8)
-        else:
-            g.tree(p, rng, px, foot - 4, tall, tall * rng.uniform(0.7, 1.1), leaf, size=4.0, full=0.8)
+            continue
+        for k in range(3 if kind == "poplar" else 2 if kind in ("birch", "pollard") else 1):
+            t = wld_deep.little(rng, kind, min(tall * rng.uniform(0.82, 1.05), high * 0.92), leaf if kind != "willow" else words.get("willow", "willow"))
+            wld_deep.put(crowd, t, px + k * tall * (0.24 if kind == "poplar" else 0.55), foot - 1)
     spots = _placed(rng, max(1, len(things)), 0.3)
     glows = []
     for k, what in enumerate(things):
@@ -127,7 +136,7 @@ def shore(rng, words, high=430):
             px = min(max(px, 130), W - 130)
             got = w.house(p, rng, px, foot + 8, 190 * rng.uniform(0.85, 1.15), 185 * rng.uniform(0.9, 1.1), str(rng.choice(["old", "straw", "reed"])), "gray")
             glows += got["glows"]
-    pic = p.get()
+    pic = b.over(crowd, p.get())
     out = b.over(out, _soft(pic, 0.12, "a9b4b8", 0.10))
     for k, what in enumerate(things):
         if what == "tower":
@@ -298,7 +307,7 @@ def near(rng, words, high=300):
 
 
 NAMES = {"hills": (hills, "ranges far away: tone= green blue rust gray, cliff= px of bare rock"), "shore": (shore, "the other side of the water: leaf=, trees= how many, tall= 1, things= house tower"),
-         "reeds": (reedbeds, "beds of reed this side of the water: reed= green gold blue, beds="), "woods": (woods, "great dark trunks: leaf=, bark="), "near": (near, "dark shapes before the eye, at the sides of the picture: kind= reeds fern")}
+         "reeds": (reedbeds, "beds of reed this side of the water: reed= green gold blue, beds="), "woods": (woods, "great dark trunks: leaf=, bark="), **wld_deep.NAMES, "near": (near, "dark shapes before the eye, at the sides of the picture: kind= reeds fern")}
 
 
 def strip(name, rng, words):

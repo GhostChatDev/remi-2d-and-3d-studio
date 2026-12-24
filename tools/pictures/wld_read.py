@@ -8,6 +8,7 @@ import re
 from types import SimpleNamespace
 
 import wld_built
+import wld_deep
 import wld_ground
 import wld_grow
 import wld_land
@@ -18,20 +19,27 @@ HOURS = {"night": 0.0, "dawn": 5.6, "morning": 7.0, "day": 11.0, "noon": 12.0, "
 WEATHER = ("clear", "haze", "rain", "storm", "snow", "leaves", "fireflies", "pollen", "fog")
 HEAD = {
     "name": ("A place", "what the place is called"), "says": ("", "one line about it"), "seed": (7, "another number, another painting of the same words"),
+    "art": ("", "the craft of kit art it is shown in: ink, paper, lantern, block, water, gouache, chalk; nothing: the usual look"),
     "hour": (12.0, "0 to 24, or a word: " + ", ".join(HOURS)), "light": ("left", "left or right: where sun and moon stand"), "sun": (0.30, "how far from that side the sun stands in the picture, 0 to 1"),
     "sky": ("heaps veil", "one or more of: " + ", ".join(wld_sky.KINDS)), "wind": (0.5, "0 still, 1 a storm"), "weather": ("clear", "one word: " + ", ".join(WEATHER)),
+    "evening_sky": ("", "other clouds for evening, night and dawn, the same words as sky; they change over while the sun sinks. evening_sky willow_bank: ... gives that room a sky of its own"),
+    "hangs": ("no", "yes: a small page with lampions, flags, flowers and washing for the strings of the level, and with cats, ducks, frogs, dragonflies, butterflies, a kite (2.5 MB)"),
+    "mist": ("dark", "behind the people by night: dark, they are lighter than it; moonlit, they are dark before it with a rim of silver"),
     "veil": (1.0, "thin haze behind the figures, so that they stand out: 0 none, 1 usual, 2 much"),
     "ground": ("grass", "what the ground may wear: " + ", ".join(wld_ground.KINDS)), "earth": ("brown", "under the grass: brown, dark, clay, blue"), "stone": ("", "the stone of the ground: " + ", ".join(wld_built.STONE) + "; gray by day and blue at night when nothing is said"), "grass": ("green", "tufts along the way: green, dry, blue, lush or none"),
     "flowers": ("daisy marigold", "in the grass: marigold, daisy, iris, bell, foxglove, none"), "water": (0.0, "how deep under the horizon the water begins, px; set by the layers when 0"),
 }
 LAYERS = {"hills": {"depth": 0.10, "foot": 664, "haze": 0.46, "scale": 0.86}, "shore": {"depth": 0.28, "foot": 668, "haze": 0.24, "scale": 1.0}, "woods": {"depth": 0.45, "foot": 850, "haze": 0.12, "scale": 1.15},
+          "isles": {"depth": 0.40, "foot": 800, "haze": 0.15, "scale": 1.0}, "fields": {"depth": 0.36, "foot": 1095, "haze": 0.16, "scale": 1.0}, "roofs": {"depth": 0.66, "foot": 900, "haze": 0.07, "scale": 1.0}, "grove": {"depth": 0.78, "foot": 912, "haze": 0.05, "scale": 1.0},
           "reeds": {"depth": 0.62, "foot": 960, "haze": 0.07, "scale": 1.0}, "near": {"depth": 1.32, "foot": 1130, "haze": 0.0, "scale": 1.0}}
-LAYER_WORDS = {"hills": ("tone", "leaf", "cliff"), "shore": ("tone", "leaf", "trees", "tall", "things", "willow"), "woods": ("leaf", "bark"), "reeds": ("reed", "leaf", "beds"), "near": ("kind", "leaf", "reed")}
+LAYER_WORDS = {"hills": ("tone", "leaf", "cliff"), "shore": ("tone", "leaf", "trees", "tall", "things", "willow"), "woods": ("leaf", "bark"), "reeds": ("reed", "leaf", "beds"), "near": ("kind", "leaf", "reed"),
+               "isles": ("leaf", "count", "things"), "fields": ("tone", "trees"), "roofs": ("count",), "grove": ("trees", "leaf", "grass")}
 
 
-LAYER_KNOWS = {"tone": tuple(wld_land.HILL), "leaf": tuple(wld_grow.LEAF), "willow": tuple(wld_grow.LEAF), "bark": tuple(wld_grow.BARK), "reed": tuple(wld_land.REEDS), "kind": ("reeds", "fern"), "things": ("house", "tower")}
+LAYER_KNOWS = {"tone": tuple(wld_land.HILL), "leaf": tuple(wld_grow.LEAF), "willow": tuple(wld_grow.LEAF), "bark": tuple(wld_grow.BARK), "reed": tuple(wld_land.REEDS), "kind": ("reeds", "fern"), "things": ("house", "tower", "hut", "boat"), "grass": tuple(wld_grow.GRASS)}
 
 
+LAYER_OWN = {"fields": {"tone": ("dry", "green")}, "grove": {"trees": wld_deep.FAR_KINDS + ("apple",)}}      # where a layer means something else by a word
 SEED = {"seed": (0, "another number, another painting of just this one")}                  # every layer and every thing takes it
 
 
@@ -59,7 +67,7 @@ def read(path, text=None):
     if text is None:
         with open(path, encoding="utf-8") as f:
             text = f.read()
-    out = SimpleNamespace(folder=os.path.dirname(os.path.abspath(path)) if path else "", told=told, layers=[], things={}, **{k: v for k, (v, _) in HEAD.items()})
+    out = SimpleNamespace(folder=os.path.dirname(os.path.abspath(path)) if path else "", told=told, layers=[], things={}, room_skies={}, **{k: v for k, (v, _) in HEAD.items()})
     given = set()
     for n, raw in enumerate(text.splitlines(), 1):
         line = raw.split("#", 1)[0].strip()
@@ -81,13 +89,13 @@ def read(path, text=None):
                     known = LAYER_WORDS[rest] + tuple(LAYERS[rest]) + tuple(SEED)
                     told.append('line %d: the layer %s knows no "%s".%s It knows: %s.' % (n, rest, w, near_word(w, known), ", ".join(known)))
                     del words[w]
-            for w, known in LAYER_KNOWS.items():
+            for w, known in {**LAYER_KNOWS, **LAYER_OWN.get(rest, {})}.items():
                 bad = [v for v in words.get(w, "").split() if v not in known] if w in words else []
                 if bad:
                     told.append('line %d: %s=%s is not known.%s Take: %s.' % (n, w, bad[0], near_word(bad[0], known), ", ".join(known)))
                     del words[w]
-            for w in list(LAYERS[rest]) + ["cliff", "trees", "tall", "beds", "seed"]:
-                if w in words:
+            for w in list(LAYERS[rest]) + ["cliff", "trees", "tall", "beds", "count", "seed"]:
+                if w in words and w not in LAYER_OWN.get(rest, {}):
                     try:
                         words[w] = float(words[w])
                     except ValueError:
@@ -117,15 +125,19 @@ def read(path, text=None):
                     if not least <= v <= most:
                         words[w] = min(max(v, least), most)
                         told.append('line %d: %s=%g does not go, it is from %g to %g. %g is used.' % (n, w, v, least, most, words[w]))
-                elif w in ("leaf", "bark", "wood", "stone", "roof", "grass", "kind_of", "tails") and words[w] not in known[w][1].replace(" or ", ", ").split(", "):
+                elif w in ("leaf", "bark", "wood", "stone", "roof", "grass", "kind_of", "tails", "wall") and words[w] not in known[w][1].replace(" or ", ", ").split(", "):
                     told.append('line %d: %s=%s is not known.%s Take one of: %s.' % (n, w, words[w], near_word(words[w], known[w][1].split(", ")), known[w][1]))
                     del words[w]
-                elif w in ("stripe", "bloom") and words[w] != "none" and (len(words[w].lstrip("#")) != 6 or any(c not in "0123456789abcdefABCDEF" for c in words[w].lstrip("#"))):
+                elif w in ("stripe", "bloom", "cap") and words[w] != "none" and (len(words[w].lstrip("#")) != 6 or any(c not in "0123456789abcdefABCDEF" for c in words[w].lstrip("#"))):
                     told.append('line %d: %s=%s is no colour. A colour is six signs, for example a8503c.' % (n, w, words[w]))
                     del words[w]
             if rest in out.things:
                 told.append('line %d: there are two things called "%s", the second one counts.' % (n, rest))
             out.things[rest] = (kind, words)
+        elif first == "evening_sky" and rest:                    # a room of the place with clouds of its own
+            aside = SimpleNamespace(evening_sky="")
+            _head(aside, "evening_sky", value, n, told)
+            out.room_skies[rest] = aside.evening_sky
         elif key in HEAD:
             given.add(key)
             _head(out, key, value, n, told)
@@ -153,12 +165,13 @@ def _head(out, key, value, n, told):
             v = min(max(v, least), most)
         setattr(out, key, type(usual)(v))
     else:
-        allowed = {"light": ("left", "right"), "weather": WEATHER, "sky": tuple(wld_sky.KINDS), "ground": tuple(wld_ground.KINDS), "earth": tuple(wld_ground.EARTH), "grass": ("green", "dry", "blue", "lush", "none"),
+        allowed = {"light": ("left", "right"), "weather": WEATHER, "sky": tuple(wld_sky.KINDS), "evening_sky": tuple(wld_sky.KINDS), "hangs": ("yes", "no"), "mist": ("dark", "moonlit"), "ground": tuple(wld_ground.KINDS), "earth": tuple(wld_ground.EARTH), "grass": ("green", "dry", "blue", "lush", "none"),
                    "stone": tuple(wld_built.STONE), "flowers": ("marigold", "daisy", "iris", "bell", "foxglove", "none")}.get(key)
         if allowed:
-            good = [w for w in value.split() if w in allowed]
+            fits = lambda w: w in allowed or "sky" in key and re.fullmatch(r"towers@(0(\.\d+)?|1(\.0+)?|\.\d+)", w)      # towers@0.7: the great one stands there
+            good = [w for w in value.split() if fits(w)]
             for w in value.split():
-                if w not in allowed:
+                if not fits(w):
                     told.append('line %d: %s knows no "%s".%s It knows: %s.' % (n, key, w, near_word(w, allowed), ", ".join(allowed)))
             value = " ".join(good) or usual
         setattr(out, key, value)
@@ -178,19 +191,24 @@ def words():
 
 
 def level_wants(folder):
-    """What level.txt beside the text sets down: {"wears": {kind: line}, "things": {id: how often}}. Its own slips are told by the game."""
+    """What level.txt beside the text and those of its rooms (folders inside it) set down: {"wears": {kind: line}, "things": {id: how often in the room that has most of them}}. Their own slips are told by the game."""
     out = {"wears": {}, "things": {}}
-    path = os.path.join(folder, "level.txt")
-    if not os.path.isfile(path):
+    if not os.path.isdir(folder):
         return out
-    with open(path, encoding="utf-8") as f:
-        for n, raw in enumerate(f, 1):
-            word, _, rest = raw.split("#", 1)[0].strip().partition(":")
-            bits = rest.replace(",", " ").split()
-            if word in ("ground", "ledge"):
-                for bit in bits:
-                    if bit in wld_ground.KINDS:
-                        out["wears"].setdefault(bit, n)
-            elif word == "thing" and bits:
-                out["things"][bits[0]] = out["things"].get(bits[0], 0) + 1
+    for path in [os.path.join(folder, "level.txt")] + [os.path.join(folder, d, "level.txt") for d in sorted(os.listdir(folder))]:
+        if not os.path.isfile(path):
+            continue
+        things = {}
+        with open(path, encoding="utf-8") as f:
+            for n, raw in enumerate(f, 1):
+                word, _, rest = raw.split("#", 1)[0].strip().partition(":")
+                bits = rest.replace(",", " ").split()
+                if word in ("ground", "ledge"):
+                    for bit in bits:
+                        if bit in wld_ground.KINDS:
+                            out["wears"].setdefault(bit, n)
+                elif word == "thing" and bits:
+                    things[bits[0]] = things.get(bits[0], 0) + 1
+        for id_, many in things.items():
+            out["things"][id_] = max(many, out["things"].get(id_, 0))
     return out

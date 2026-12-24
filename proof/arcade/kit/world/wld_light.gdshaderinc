@@ -10,6 +10,7 @@ uniform vec4 lamps[8];                      // x, y in the world, reach px, powe
 uniform int lamp_count = 0;
 uniform float wet = 0.0;                    // 0 to 1: rain has darkened everything, what looks up shines with the sky
 uniform float snow = 0.0;                   // 0 to 1: how much of it lies on what looks up
+uniform vec3 silver = vec3(0.0);             // moonlight that lies on the way and on every upper rim, where the place asks for it (mist: moonlit)
 uniform vec3 lamp_colour = vec3(1.0, 0.72, 0.36);
 
 vec3 lit(vec3 paint, float l, float haze) {
@@ -26,7 +27,7 @@ vec3 by_lamp(vec3 paint, float l, vec2 at) {
 		float near = 1.0 - clamp(dot(d, d) / (lamps[i].z * lamps[i].z), 0.0, 1.0);
 		sum += paint * lamp_colour * lamps[i].w * near * near * (0.30 + 0.62 * l);
 	}
-	return sum;
+	return sum / (1.0 + 0.62 * max(sum.r, max(sum.g, sum.b)));                // many lamps together make it warm, never white
 }
 
 // The wind comes in long waves that wander to the right: -1 to 1.
@@ -45,4 +46,22 @@ vec3 weathered(vec3 c, float l, float top) {
 }
 
 // Does this px look up? It does when it is lighter than what is 5 px over it, or when nothing is over it. (A macro: the picture itself can't be handed to a function in the Compatibility renderer.)
-#define TOPS(paint, light, uv, texel, l) clamp((l - texture(light, uv - vec2(0.0, 5.0 * texel.y)).r) * 2.6 + 1.0 - texture(paint, uv - vec2(0.0, 8.0 * texel.y)).a, 0.0, 1.0)
+#define TOPS(paint, light, uv, texel, l) clamp((l - texture(light, uv - vec2(0.0, 5.0 * texel.y)).r) * 2.6 + 1.0 - texture(paint, uv - vec2(0.0, 11.0 * texel.y)).a, 0.0, 1.0)
+
+uniform vec4 tides[6];                      // from, to, y of the surface of each water in the play
+uniform int tide_count = 0;
+
+// The edge where earth meets water: under the line and a hand above it all is dark and soaked, with an uneven upper rim that the waves have drawn, and a thread of light just over it, only right at the water: further in it would be a ripple on earth.
+vec3 soaked(vec3 c, vec2 at) {
+	for (int i = 0; i < tide_count; i++) {
+		if (at.x > tides[i].x - 150.0 && at.x < tides[i].y + 150.0) {
+			float over = tides[i].z - at.y;                                    // px over the water
+			float rim = 25.0 + 6.0 * sin(at.x * 0.031) + 4.0 * sin(at.x * 0.083 + 1.0) + 2.0 * sin(clock * 0.8 + at.x * 0.011);
+			float side = smoothstep(-110.0, -20.0, min(at.x - tides[i].x, tides[i].y - at.x));
+			float damp = (1.0 - smoothstep(rim * 0.55, rim * 1.35, over)) * side;
+			c = mix(c, c * mix(vec3(0.72, 0.78, 0.84), vec3(0.48, 0.54, 0.60), smoothstep(-70.0, -10.0, over)), damp);
+			c += haze_colour * 0.20 * exp(-pow((over - rim * 0.40) / 2.4, 2.0)) * side * smoothstep(-13.0, -1.0, min(at.x - tides[i].x, tides[i].y - at.x)) * smoothstep(-0.2, 0.7, sin(at.x * 0.047 + 0.6 * sin(at.x * 0.013)));
+		}
+	}
+	return c;
+}

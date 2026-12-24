@@ -20,7 +20,7 @@ void fragment() {
 		vec2 uv = vec2(UV.x, clamp(UV.y, 0.003, 0.997));
 		vec3 p = texture(paint, uv).rgb;
 		float l = texture(light, uv).r;
-		COLOR = vec4(lit(p, l, 0.0) + by_lamp(p, l, at) * (1.0 - 0.7 * smoothstep(0.1, 0.6, uv.y)), 1.0);
+		COLOR = vec4(soaked(lit(p, l, 0.0), at) + by_lamp(p, l, at) * (1.0 - 0.7 * smoothstep(0.1, 0.6, uv.y)), 1.0);
 	} else {
 		vec2 uv = at * vec2(side, 1.0) / 1024.0;
 		vec3 p = texture(paint, uv).rgb;
@@ -31,6 +31,7 @@ void fragment() {
 		p *= 0.62 + 0.76 * dot(q, vec3(0.8));
 		float deep = own.r * 1000.0;
 		vec3 c = lit(p, l * (1.0 - 0.75 * smoothstep(60.0, 420.0, deep)), 0.0);
+		c = soaked(c, at);
 		c += by_lamp(p, l, at);
 		c *= mix(1.0, 0.42, smoothstep(70.0, 460.0, deep));
 		c *= mix(0.72, 1.0, smoothstep(0.0, 34.0, edge));

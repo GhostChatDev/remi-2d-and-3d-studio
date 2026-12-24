@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d0jd0pj3n5a0p"
+path="res://.godot/imported/sky_ditch.webp-c846b3b791ded8c0e606c9b22b6b5d92.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/sky_ditch.webp"
+dest_files=["res://.godot/imported/sky_ditch.webp-c846b3b791ded8c0e606c9b22b6b5d92.image"]
+
+[params]
+

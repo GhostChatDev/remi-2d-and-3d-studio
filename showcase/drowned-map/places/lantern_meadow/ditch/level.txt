@@ -1,0 +1,54 @@
+# Room 1.4, the ditch. The water between 1750 and 2900 is too wide for two leaps: the whirligig carries him across. The old bridge is broken. A chest stands on the far side.
+wide: 5000
+start: 260
+hour: 20.0
+along: 18800
+layers: hills fields shore isles reeds near
+
+ground: 0 60 dry, 500 60, 900 140, 1340 140 grass, 1560 90, 1750 80
+ground: 2900 80 grass, 3120 80, 3420 170, 3760 180 dry, 4060 60, 5000 60
+water: 1600 3040 -40
+ledge: 1720 82 1900 wood
+ledge: 2790 84 2930 wood
+# the roof of the hut
+ledge: 3680 398 3764 unseen
+
+thing: fence 260 back
+thing: thorn 640 back
+thing: sheaf 760 back size=0.9
+thing: rock 1020 back
+thing: willow 1200 back
+thing: reeds 1640 back up=-60
+thing: irises 1480 back
+thing: boat 2360 back up=-64
+thing: reeds 2060 back up=-130
+thing: plumes 2620 back up=-130
+thing: lily 2200 front up=-42
+thing: lily 2560 front up=-42 flip
+thing: reeds 2990 back
+thing: sign 3170 back
+thing: tall_hut 3720 back
+thing: pollard 4040 back
+thing: birdbox 3440 back
+thing: lamp 4180 back
+thing: fence 4420 back
+thing: hut 3180 back size=0.8
+thing: willow 4780 back flip
+thing: mushrooms 3330 back
+thing: plumes 20 front
+
+life: dragonfly 2300 110 3
+life: frog 1700
+life: frog 2960
+life: fish 2300
+life: fish 2700
+life: heron 2120
+life: moth 4180 300 3
+life: cat 4340 60
+birds: 3900 5
+at: carrier 2300 260
+at: chest 3820
+at: flitter 2200 300
+at: flitter 2500 420
+at: foe 4000
+at: foe 4600

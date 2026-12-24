@@ -33,7 +33,7 @@ static func of(level_: WldLevel) -> WldGround:
 	for one: Dictionary in level_.grounds:
 		g._piece(soft(one.points, one.wears))
 	for one: Dictionary in level_.ledges:
-		g._board([Vector2(one.from, one.y), Vector2(one.to, one.y)], one.wears)
+		g._board([Vector2(one.from, one.y), Vector2(one.to, one.get("y2", one.y))], one.wears)
 	for name_: String in level_.spots:
 		g.spawns[name_] = []
 		for at: Array in level_.spots[name_]:
@@ -132,6 +132,16 @@ func stands(x: float, from_y: float) -> int:
 	return best
 
 
+## The way itself at x: the ground, a deck that is part of it, or open water. Ledges and roofs are not in it.
+func way(x: float) -> int:
+	var best := top(x)
+	for i in boards.size() - level.ledges.size():
+		var b: Dictionary = boards[i]
+		if x >= b.from and x <= b.to:
+			best = mini(best, b.line[roundi(x) - b.from])
+	return mini(best, int(water(x)))
+
+
 ## How steep the ground is there: px down for one px to the right.
 func slope(x: float) -> float:
 	var a := top(x - 16)
@@ -218,11 +228,14 @@ func solid(r: Rect2i) -> bool:
 		if ActWorld.maps.size() <= 1:
 			return true
 	if r.size.x <= 6:
-		return line[clampi(r.position.x + r.size.x / 2, 0, line.size() - 1)] < r.end.y
+		# a tall thin box is somebody who looks for a wall at his side: ground that he can walk up is none
+		return line[clampi(r.position.x + r.size.x / 2, 0, line.size() - 1)] < r.end.y - (r.size.y / 5 if r.size.y >= 16 else 0)
 	var x := r.position.x + r.size.x / 2
 	var y := _carries(_half(r.size.x), x)
 	if r.size.y > 1:
-		return y < r.end.y - LOWER
+		var last := line.size() - 1                               # the samples of _carries() may miss the last px of a fast one: both corners are asked too
+		var corner := mini(line[clampi(r.position.x, 0, last)], line[clampi(r.end.x - 1, 0, last)])
+		return mini(y, corner + int(r.size.x * 0.5 * LEAN)) < r.end.y - LOWER
 	for b: Dictionary in boards:                                  # a deck that begins here lies higher: one_way() has it
 		if x >= b.from and x <= b.to and b.line[x - b.from] < y and absi(b.line[x - b.from] - r.position.y) <= HOLD:
 			return false
@@ -266,7 +279,7 @@ func _tell(r: Rect2i, y: int, _board_: bool) -> void:
 
 ## The words of ActBody.moved: stone, wood, earth, grass, wet ...
 static func _word(what: String) -> String:
-	return {"path": "earth", "wood": "wood", "stone": "stone"}.get(what, "grass")
+	return {"path": "earth", "wood": "wood", "unseen": "wood", "stone": "stone"}.get(what, "grass")
 
 
 func touches(_r: Rect2i, _wanted: int) -> bool:

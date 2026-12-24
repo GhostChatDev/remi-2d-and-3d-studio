@@ -13,6 +13,7 @@ uniform float dim = 1.0;                    // before the play: darker, so that 
 uniform float glow = 0.0;                   // light in its windows
 uniform vec4 windows[6];                    // x, y, half wide, half high, in px of the picture as it is shown
 uniform int window_count = 0;
+uniform float window_power[6];              // how bright each of them burns
 uniform vec4 clumps[6];                     // of a layer before the eye: x on the picture, half wide, px it has sunk
 uniform int clump_count = 0;
 varying vec2 px;
@@ -45,8 +46,9 @@ void fragment() {
 		vec2 d = vec2(mod(uv.x, 1.0) * size.x, at.y) - windows[i].xy;
 		vec2 q = max(abs(d) - windows[i].zw * 0.5, 0.0);
 		float inside = 1.0 - smoothstep(0.0, windows[i].z * 0.5, length(q));
-		c = mix(c, vec3(1.0, 0.74, 0.36), glow * inside * 0.92);
-		c += vec3(1.0, 0.6, 0.26) * glow * 0.22 * exp(-dot(d, d) / (windows[i].z * windows[i].z * 9.0));
+		float on = glow * window_power[i];
+		c = mix(c, vec3(1.0, 0.74, 0.36), min(on, 1.0) * inside * 0.92);
+		c += vec3(1.0, 0.6, 0.26) * on * 0.22 * exp(-dot(d, d) / (windows[i].z * windows[i].z * 9.0));
 	}
 	float mist = haze + haze * 0.7 * smoothstep(0.45, 1.0, uv.y);    // the air is thicker near the water
 	COLOR = vec4(mix(c, haze_colour, clamp(mist, 0.0, 1.0)), p.a);

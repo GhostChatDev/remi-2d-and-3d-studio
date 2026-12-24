@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bh1lasyjekv4q"
+path="res://.godot/imported/earth_light.webp-fb49f4a04718bbc9616e098f1a2ed4b6.image"
+
+[deps]
+
+source_file="res://game/places/landing/earth_light.webp"
+dest_files=["res://.godot/imported/earth_light.webp-fb49f4a04718bbc9616e098f1a2ed4b6.image"]
+
+[params]
+

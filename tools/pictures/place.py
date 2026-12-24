@@ -142,7 +142,7 @@ def cmd_paint(a):
     if not path:
         stop("there is no place.txt in %s" % a.place, "%s new %s" % (ME, a.place))
     text = wld_read.read(path)
-    parts = ["sky", "ground", "things"] + [n for n, _ in text.layers]
+    parts = ["sky", "ground", "things", "hangs"] + [n for n, _ in text.layers]
     if a.only and a.only not in parts:
         stop("this place has no part \"%s\"" % a.only, "%s paint %s --only %s" % (ME, a.place, "|".join(parts)))
     start = time.time()
@@ -302,7 +302,7 @@ def main(args=None):
     c.set_defaults(go=cmd_new)
     c = sub.add_parser("paint", help="paints the place of a text")
     c.add_argument("place")
-    c.add_argument("--only", default="", help="one part anew: sky, ground, things or the name of a layer")
+    c.add_argument("--only", default="", help="one part anew: sky, ground, things, hangs (what lives and what hangs on strings) or the name of a layer")
     c.set_defaults(go=cmd_paint)
     c = sub.add_parser("words", help="every word a text knows")
     c.set_defaults(go=cmd_words)

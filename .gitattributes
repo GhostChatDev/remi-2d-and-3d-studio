@@ -11,9 +11,12 @@ proof/arcade/games/**/*.res export-ignore
 proof/arcade/games/**/*.glb export-ignore
 # Pictures and sounds that a command makes anew from the text or code beside them (place.txt, held_moon.txt, make_sounds.gd):
 #   python3 tools/pictures/place.py paint proof/arcade/kit/world/places/meadow      godot --headless -s kit/sound/tools/make_sounds.gd -- held_moon   (in proof/arcade)
+#   python3 tools/pictures/pnt_make.py showcase/drowned-map/art/remi/figure.txt
 #   godot --headless -s sound/make_sounds.gd   (in proof/relay-yard; the music of proof/ember-post is the same file)
 proof/arcade/kit/world/places/**/*.webp export-ignore
 showcase/*/places/**/*.webp export-ignore
+showcase/*/art/*/figure.json export-ignore
+showcase/*/art/*/paint.webp export-ignore
 proof/arcade/kit/sound/bands/*.res export-ignore
 proof/relay-yard/sound/*.wav export-ignore
 proof/ember-post/sound/music.wav export-ignore

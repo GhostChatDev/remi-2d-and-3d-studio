@@ -31,7 +31,7 @@ void fragment() {
 	float r = length(q);
 	if (own.b < 0.25) {
 		float n = texture(bands, vec2(UV.x * 0.05 + own.r, 0.70 + UV.y * 0.09 + age * 0.05)).r;
-		float a = (1.0 - smoothstep(0.35, 0.95, r + (n - 0.5) * 1.3)) * smoothstep(0.0, 0.03, age) * (1.0 - age) * (1.0 - age) * own.a;
+		float a = (1.0 - smoothstep(0.35, 0.95, r + (n - 0.5) * 0.7)) * (1.0 - smoothstep(0.70, 1.0, r)) * smoothstep(0.0, 0.03, age) * (1.0 - age) * (1.0 - age) * own.a;      // the second bracket has no noise in it: at the rim of its square a puff is gone, whatever the noise says
 		COLOR = vec4(mix(haze_colour * 0.86, min(key, vec3(1.0)), smoothstep(0.30, 0.70, n - q.x * 0.22 - q.y * 0.18)), a * 0.55);
 	} else if (own.b < 0.75) {
 		float ring = 1.0 - smoothstep(0.0, 0.25, abs(length(q * vec2(1.0, 2.0) - vec2(0.0, 1.2)) - age * 0.9));

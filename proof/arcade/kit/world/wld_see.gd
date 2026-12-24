@@ -22,6 +22,7 @@ static func check(ground: WldGround, book: WldBook) -> Array[String]:
 	_holes(ground, out)
 	_ledges(ground, out)
 	_things(ground, book, out)
+	out.append_array(WldTies.loose(ground, book))
 	var mb := book.bytes / 1048576.0
 	if mb > ROOM_MB:
 		out.append("The pictures need %.0f MB on the graphics card, %.0f are the limit. Paint fewer or smaller things, or leave out a layer" % [mb, ROOM_MB])
@@ -41,7 +42,8 @@ static func _holes(ground: WldGround, out: Array[String]) -> void:
 			last = x
 		elif here and not on:
 			var wide := x - last
-			if wide > FAR * TALL:
+			var carried: bool = ground.level.spots.get("carrier", []).any(func(s: Array) -> bool: return s[0] > last and s[0] < x)      # at: carrier 2300   something takes her across
+			if wide > FAR * TALL and not carried:
 				out.append("The hole from %d to %d is %d px wide. She jumps %d px: put a ledge into it, or make it narrower" % [last, x, wide, int(FAR * TALL)])
 			elif wide < 40:
 				out.append("There is a crack of %d px in the ground line at %d. Let the next ground begin where the last one ends" % [wide, last])
@@ -86,11 +88,13 @@ static func _things(ground: WldGround, book: WldBook, out: Array[String]) -> voi
 		_stilts(ground, t, one, side, out)
 		_edges(ground, t, one, side, out)
 		var kind: String = known[t.id].get("kind", t.id)
-		if t.up != 0.0 or t.down < -4.0:
+		if (t.up != 0.0 or t.down < -4.0) and kind != "bough":                 # a bough hangs in the air by its nature
 			var foot: float = ground.level.base - t.up + t.down
 			var under := minf(ground.stands(t.x, foot - 12.0), ground.water(t.x))
 			if kind in ["boat", "lily"]:
 				under = ground.water(t.x)
+			if kind == "steps":                                                 # they begin at the deck and reach down with their posts
+				foot += float(one.box[3]) - float(one.foot[1])
 			if under - foot > 26.0:
 				out.append("line %d: the thing \"%s\" floats %s over the ground. Take up= away, or set it lower" % [t.line, t.id, "%d px" % int(under - foot) if under < WldGround.NOTHING else "over a hole, with nothing at all"])
 		var wide: float = one.box[2] * t.size

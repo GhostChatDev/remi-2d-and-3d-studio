@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://kxo6mrqtywiy"
+path="res://.godot/imported/isles.webp-9b92d911c4f32d69541c6556d0633f77.image"
+
+[deps]
+
+source_file="res://game/places/landing/isles.webp"
+dest_files=["res://.godot/imported/isles.webp-9b92d911c4f32d69541c6556d0633f77.image"]
+
+[params]
+

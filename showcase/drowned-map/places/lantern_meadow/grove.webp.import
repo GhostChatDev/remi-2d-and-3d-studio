@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bvuf2r8kc1tb0"
+path="res://.godot/imported/grove.webp-7875a08e35f9d1e6cbdc43e72f6d44d7.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/grove.webp"
+dest_files=["res://.godot/imported/grove.webp-7875a08e35f9d1e6cbdc43e72f6d44d7.image"]
+
+[params]
+

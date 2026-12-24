@@ -9,6 +9,7 @@ const BITS: int = 90                # blades in the air at most
 const BACK: float = 0.10            # how fast a pushed tuft comes back, for each step
 const GROWS: float = 0.0009         # and how fast a cut one grows again
 const SHY: float = 330.0            # px at which birds fly up
+const ROOM: float = 64.0            # px from bird to bird while they sit
 
 var pushed: PackedFloat32Array = []
 var speed: PackedFloat32Array = []
@@ -29,6 +30,7 @@ var _colour: Color = Color("7d9a4e")
 var _dark: Color = Color(0, 0, 0, 0.3)
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _any: bool = false
+var _soft: ImageTexture = soft_spot()
 
 
 func begin(place: WldPlace, maker: WldMaker, of_seed: int) -> void:
@@ -50,8 +52,16 @@ func begin(place: WldPlace, maker: WldMaker, of_seed: int) -> void:
 			_mats.append(m)
 	_pools = maker.pools
 	for f: Dictionary in place.level.birds:
+		var sits: Array[float] = []
 		for i in f.count:
-			var x: float = f.x + _rng.randf_range(-130, 130)
+			var x: float = f.x
+			for k in 40:                                      # each has its own spot: two birds in one place are one blot
+				x = f.x + _rng.randf_range(-1, 1) * (70.0 + 38.0 * f.count + 4.0 * k)
+				var flat := absf(place.ground.stands(x - 14.0, -WldGround.NOTHING) - place.ground.stands(x + 14.0, -WldGround.NOTHING)) < 16.0
+				var cat := place.small != null and place.small.lives.any(func(l: Dictionary) -> bool: return String(l.kind).begins_with("cat") and absf(l.at.x - x) < ROOM * 1.3)
+				if flat and not cat and place.ground.stands(x, -WldGround.NOTHING) < place.ground.water(x) and sits.all(func(o: float) -> bool: return absf(o - x) >= ROOM):
+					break
+			sits.append(x)
 			birds.append([Vector2(x, place.ground.stands(x, -WldGround.NOTHING) - 2.0), Vector2.ZERO, _rng.randf() * 6.0, false, 1 if _rng.randf() < 0.5 else -1])
 	_shades = Node2D.new()
 	_shades.z_as_relative = false
@@ -65,7 +75,7 @@ func begin(place: WldPlace, maker: WldMaker, of_seed: int) -> void:
 func lit(now: Dictionary) -> void:
 	_colour = Color("8fa458") * Color(now.key).lerp(now.shade, 0.35)
 	_colour.a = 1.0
-	_dark = Color(Color(now.shade) * 0.22, 0.42)
+	_dark = Color(Color(now.shade) * _place.tone * 0.20, 1.0)
 
 
 ## Somebody goes by: the grass leans away from him.
@@ -182,7 +192,7 @@ func _birds() -> void:
 		else:
 			b[2] += 0.05
 			for a in ActWorld.actors:
-				if absf(a.position.x - b[0].x) < SHY and absf(a.position.y - b[0].y) < 300 and absf(a.vel.x) > 1.0:
+				if absf(a.position.x - b[0].x) < (SHY if absf(a.vel.x) > 1.0 else 90.0) and absf(a.position.y - b[0].y) < 300:
 					scared = true
 					b[3] = true
 					b[4] = 1 if a.position.x < b[0].x else -1
@@ -204,6 +214,8 @@ func _draw() -> void:
 			var way: Vector2 = Vector2.from_angle(b[2]) * b[4] * 0.5
 			var aside: Vector2 = way.orthogonal().normalized() * 2.6
 			draw_colored_polygon(PackedVector2Array([b[0] - way, b[0] + aside, b[0] + way, b[0] - aside]), Color(_colour * b[5], fade))
+	if _place.small != null and _place.small.paints_birds():       # painted ones, with the cats and the ducks
+		return
 	var dark: Color = Color(_place.now.shade).darkened(0.62)
 	var pale: Color = Color(_place.now.key).lerp(dark, 0.45)
 	for b: Array in birds:
@@ -235,18 +247,53 @@ func _wing(a: Vector2, b: Vector2, c: Vector2, colour: Color) -> void:
 	draw_primitive(PackedVector2Array([a, b, c]), PackedColorArray([colour, colour, colour]), PackedVector2Array())
 
 
+## A soft shadow under everybody: a wide one, and a small dark one where the feet touch. It has the colour of the shade of this place and gets paler and smaller while he is in the air.
 func _draw_shades() -> void:
 	for a in ActWorld.actors:
+		if not a.is_visible_in_tree():
+			continue
 		var y := _place.ground.stands(a.position.x, a.position.y - 6.0)
 		if y >= WldGround.NOTHING or y > _place.ground.water(a.position.x):
 			continue
 		var far := clampf((y - a.position.y) / 420.0, 0.0, 1.0)
-		var wide := a.size.x * lerpf(0.95, 0.5, far)
-		var lean := _place.ground.slope(a.position.x)
-		for ring_ in 4:
-			var k := 1.0 - ring_ * 0.22
-			var points := PackedVector2Array()
-			for i in 18:
-				var q := Vector2.from_angle(i / 18.0 * TAU) * Vector2(wide, 11.0) * k
-				points.append(Vector2(a.position.x + q.x + -8.0 * _place.lit_from, y + 7.0 + q.y + q.x * lean))
-			_shades.draw_colored_polygon(points, Color(_dark, _dark.a * 0.42 * (1.0 - far)))
+		var ends := floor_ends(_place.ground, a.position.x, y, a.size.x * 1.75 + 14.0)
+		var lean := clampf(_place.ground.stands(minf(a.position.x + 16.0, ends.y), y - 40.0) - _place.ground.stands(maxf(a.position.x - 16.0, ends.x), y - 40.0), -32.0, 32.0) / 32.0
+		var wide := a.size.x * lerpf(1.0, 0.62, far)
+		_shades.draw_set_transform_matrix(Transform2D(Vector2(1, lean), Vector2(0, 1), Vector2(a.position.x, y + 6.0)))
+		for one: Array in [[wide * 1.75, 25.0, 0.62, 12.0], [wide * 0.92, 11.0, 0.80, 3.0]]:
+			var from: float = -one[3] * _place.lit_from - one[0]
+			var left := maxf(from, ends.x - a.position.x)                   # it ends where the floor ends: no shadow lies on air
+			var right := minf(from + one[0] * 2.0, ends.y - a.position.x)
+			if right > left:
+				var k: float = _soft.get_width() / (one[0] * 2.0)
+				_shades.draw_texture_rect_region(_soft, Rect2(left, -one[1], right - left, one[1] * 2.0), Rect2((left - from) * k, 0, (right - left) * k, _soft.get_height()), Color(_dark, one[2] * pow(1.0 - far, 1.5)))
+	_shades.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## From where to where the floor at x, y goes on without a step, at most reach px each way.
+static func floor_ends(ground: WldGround, x: float, y: float, reach: float) -> Vector2:
+	var ends := Vector2(x, x)
+	for way: float in [-1.0, 1.0]:
+		var last := y
+		var at := x
+		while absf(at - x) < reach:
+			var next := float(ground.stands(at + way * 4.0, last - 12.0))
+			if absf(next - last) > 12.0:
+				break
+			at += way * 4.0
+			last = next
+		if way < 0.0:
+			ends.x = at
+		else:
+			ends.y = at
+	return ends
+
+
+## A round spot that fades to its rim, once for all shadows.
+static func soft_spot() -> ImageTexture:
+	var img := Image.create_empty(64, 32, false, Image.FORMAT_RGBA8)
+	for y in 32:
+		for x in 64:
+			var r := Vector2((x - 31.5) / 31.5, (y - 15.5) / 15.5).length()
+			img.set_pixel(x, y, Color(1, 1, 1, pow(clampf(1.0 - r, 0.0, 1.0), 1.35)))
+	return ImageTexture.create_from_image(img)

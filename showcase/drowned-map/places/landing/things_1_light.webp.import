@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d14pcfi3heywf"
+path="res://.godot/imported/things_1_light.webp-ebeab882de7f530540813c6ddef6a0e2.image"
+
+[deps]
+
+source_file="res://game/places/landing/things_1_light.webp"
+dest_files=["res://.godot/imported/things_1_light.webp-ebeab882de7f530540813c6ddef6a0e2.image"]
+
+[params]
+

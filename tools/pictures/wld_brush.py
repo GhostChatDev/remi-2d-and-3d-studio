@@ -196,6 +196,12 @@ class Pad:
         u, v = np.cos(a) * r * long_ / 2, np.sin(a) * r * wide / 2
         self.shape(np.stack([x + u * c - v * s, y + u * s + v * c], 1), colour, light)
 
+    def oval(self, x, y, angle, half_long, half_wide, colour, light):
+        """A clean round form, for small things that are looked at closely: half its length, half its width."""
+        a = np.linspace(0, 2 * np.pi, 28)
+        u, v = np.cos(a) * half_long, np.sin(a) * half_wide
+        self.shape(np.stack([x + u * np.cos(angle) - v * np.sin(angle), y + u * np.sin(angle) + v * np.cos(angle)], 1), colour, light)
+
     def blade(self, x, y, high, lean, wide, colour, light, light_top=None):
         """A blade of grass, bent over by lean px at its tip. The upper part may have its own light."""
         way = [(x + lean * u * u, y - high * u * (1 - 0.12 * u * min(abs(lean) / max(high, 1), 1.5)), wide * (1 - u) ** 0.8 / 2) for u in (0, 0.35, 0.7, 1)]

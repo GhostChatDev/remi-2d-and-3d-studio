@@ -76,7 +76,6 @@ func build() -> void:
 		_grass(book.data.grass)
 	for w: Dictionary in ground.level.waters:
 		pools.append(place.pool(w))
-	_shine()
 	_smoke_and_splashes()
 
 
@@ -110,7 +109,7 @@ func _ground(d: Dictionary) -> void:
 	var inner := book.texture(String(d.get("fill", "earth.webp")))
 	if paint == null or inner == null or strips.is_empty():
 		return
-	var size := {"wide": book.num(d, "wide", 2048), "high": book.num(d, "high", 288), "line": book.num(d, "line", 100), "strips": strips, "deep": book.num(d, "deep", 0.0)}
+	var size := {"cuts": d.get("cuts", []), "cap_cuts": d.get("cap_cuts", []), "wide": book.num(d, "wide", 2048), "high": book.num(d, "high", 288), "line": book.num(d, "line", 100), "strips": strips, "deep": book.num(d, "deep", 0.0)}
 	_parts = d.get("ends", {}).get("parts", {})                 # what is painted for the ends; own pictures have none, there the turf turns and goes down
 	_out = book.num(d.get("ends", {}), "out", 48.0)
 	var ends_paint := book.texture(String(d.ends.file)) if not _parts.is_empty() else null
@@ -150,15 +149,16 @@ func _ground(d: Dictionary) -> void:
 					_cap(p.wears[r.from], p.points[r.to if right else r.from], right, p.points[r.to].x - p.points[r.from].x, size, func(x: float) -> float: return ground.top(x))
 	_put(ends, ends_paint, WldPlace.Z.ground)
 	_begin()
-	for b: Dictionary in ground.boards:
+	var seen: Array = ground.boards.filter(func(b: Dictionary) -> bool: return b.wears != "unseen")
+	for b: Dictionary in seen:
 		_posts(b, size)
 	_put(m, paint, WldPlace.Z.things)
 	_begin()
-	for b: Dictionary in ground.boards:
+	for b: Dictionary in seen:
 		_deck(b, size)
 	_put(m, paint, WldPlace.Z.ground)
 	_begin()
-	for b: Dictionary in ground.boards:
+	for b: Dictionary in seen:
 		for right: bool in [false, true]:
 			_cap(b.wears, b.points[-1 if right else 0], right, b.to - b.from, size, func(x: float) -> float: return b.line[clampi(roundi(x) - b.from, 0, b.line.size() - 1)], 0.0 if b.wears == "wood" else SLAB)
 	_put(ends, ends_paint, WldPlace.Z.ground)
@@ -367,6 +367,12 @@ func _cap(wears: String, at: Vector2, right: bool, long_: float, size: Dictionar
 		return
 	var s := 1.0 if right else -1.0
 	var wide := minf(b[2], _out + long_ * 0.5)
+	var pull := 1.0                                           # a short deck: its two caps meet, and at a joint of the planks in both
+	if wears == "wood" and not size.cap_cuts.is_empty() and long_ * 0.5 < b[2] - _out:
+		var joint: float = size.cap_cuts[1]
+		for c: float in size.cap_cuts:
+			joint = c if absf(c - long_ * 0.5) < absf(joint - long_ * 0.5) else joint
+		pull = joint / (long_ * 0.5)
 	var cols := 5
 	var still := wears == "wood"                              # planks don't bend in the wind
 	var rows: Array = [[-size.line, 0.5 if still else 1.0, 0.0], [0.0, 0.5, 0.0], [size.high - size.line, 0.0, 0.0]]
@@ -376,7 +382,8 @@ func _cap(wears: String, at: Vector2, right: bool, long_: float, size: Dictionar
 	for c in cols + 1:
 		var x := wide * c / cols                              # from the outer side inward
 		var y: float = line.call(at.x + s * minf(_out - x, 0.0))
-		var u: float = b[0] + (b[2] - x if right == (place.side > 0.0) else x)
+		var own := x if x < _out else _out + (x - _out) * pull
+		var u: float = b[0] + (b[2] - own if right == (place.side > 0.0) else own)
 		for r: Array in rows:
 			_v.append(Vector2(at.x + s * (_out - x), (y if y < WldGround.NOTHING else at.y) + r[0]))
 			_uv.append(Vector2(clampf(u, b[0] + 0.5, b[0] + b[2] - 0.5), clampf(b[1] + size.line + r[0], b[1] + 0.5, b[1] + b[3] - 0.5)) / _page)
@@ -446,10 +453,12 @@ func _finds() -> void:
 		many += 1
 	if many == 0:
 		return
-	var which := rng.randi_range(0, many - 1)
+	var bag: Array = []
 	var x := rng.randf_range(500, 900)
 	while x < ground.level.wide - 200:
-		var b: Array = _parts["find_%d" % which]
+		if bag.is_empty():                                    # out of a bag: nothing comes twice before all have been there
+			bag = shuffled(many, rng)
+		var b: Array = _parts["find_%d" % bag[-1]]
 		var y := ground.top(x)
 		var free := y < WldGround.NOTHING and absi(ground.top(x - 190) - y) < 120 and absi(ground.top(x + 190) - y) < 120
 		if not free or y > ground.level.deep - 90 or ground.water(x) < y:
@@ -458,8 +467,18 @@ func _finds() -> void:
 		var flip := rng.randf() < 0.5
 		var r := Rect2(b[0], b[1], b[2], b[3])
 		_quad(Rect2(x - r.size.x * 0.5, y + 46.0, r.size.x, r.size.y), Rect2(Vector2(r.end.x if flip else r.position.x, r.position.y) / _page, Vector2(-r.size.x if flip else r.size.x, r.size.y) / _page), Color(0, 0, 0, 0.85))
-		which = (which + rng.randi_range(1, many - 1)) % many if many > 1 else 0
+		bag.pop_back()
 		x += rng.randf_range(1050, 1400)
+
+
+static func shuffled(many: int, by: RandomNumberGenerator) -> Array:
+	var out: Array = range(many)
+	for i in range(many - 1, 0, -1):
+		var k := by.randi_range(0, i)
+		var was: int = out[i]
+		out[i] = out[k]
+		out[k] = was
+	return out
 
 
 ## Where the bank really ends that begins at x: under a deck it goes on a little. way: 1, the water is at the right.
@@ -478,7 +497,9 @@ func _deck(b: Dictionary, size: Dictionary) -> void:
 	var under: float = DECK if wood else SLAB
 	var points: PackedVector2Array = b.points
 	var from := _v.size()
-	var u0: float = b.from / float(size.wide)
+	var lies := Vector2(b.from, place.side)                       # px of the strip at the left end of the deck, px of the strip for one px of the deck
+	if wood and not size.cuts.is_empty():
+		lies = fit(size.cuts, size.wide, b.to - b.from, float(size.cap_cuts[-1]), place.side)
 	var path := PackedVector2Array()
 	for i in points.size() - 1:
 		var parts := maxi(ceili(points[i].distance_to(points[i + 1]) / STEP), 1)
@@ -490,13 +511,29 @@ func _deck(b: Dictionary, size: Dictionary) -> void:
 	for k in path.size():
 		for c: Array in cuts:
 			_v.append(path[k] + Vector2(0, c[0]))
-			_uv.append(Vector2((u0 + (path[k].x - path[0].x) / size.wide) * place.side, (row + maxf(0.6 * book.smaller, size.line + c[0]) / size.high) / rows))
+			_uv.append(Vector2((lies.x + (path[k].x - points[0].x) * lies.y) / size.wide, (row + maxf(0.6 * book.smaller, size.line + c[0]) / size.high) / rows))
 			_c.append(Color(c[1], c[2], 0, 1))
 		if k > 0:
 			for q in cuts.size() - 1:
 				var n := from + (k - 1) * cuts.size() + q
 				for w: int in [n, n + cuts.size(), n + cuts.size() + 1, n, n + cuts.size() + 1, n + 1]:
 					_i.append(w)
+
+
+## How the strip of planks has to lie so that one joint falls on the inner end of the left cap and one on that of the right cap. cuts: px of the joints in a strip that is `wide` long and goes round. -> (px of the strip at the left end of the deck, px of the strip for one px of the deck)
+static func fit(cuts: Array, wide: float, long_: float, cap: float, side_: float = 1.0) -> Vector2:
+	var free := long_ - 2.0 * cap
+	if free < 30.0:                                               # hardly anything between the caps
+		return Vector2(0, side_)
+	var round_ := floorf(free / wide) * wide
+	var best := Vector3(0, 1, INF)                                # its first joint, how much it is drawn out, how bad that is
+	for a: float in cuts:
+		for c: float in cuts:
+			var got := round_ + fposmod(c - a, wide)
+			for much: float in [got, got + wide]:
+				if absf(much / free - 1.0) < best.z:
+					best = Vector3(a if side_ > 0.0 else c, much / free, absf(much / free - 1.0))
+	return Vector2(best.x - side_ * cap * best.y, side_ * best.y)
 
 
 ## They stand behind the edge of the ground, so the turf hides their feet.
@@ -519,7 +556,7 @@ func _posts(b: Dictionary, size: Dictionary) -> void:
 		var v1: float = size.high - 14.0
 		var y := y0
 		var turn := false
-		_quad(Rect2(x - 17, y0 - 8, 34, 34), Rect2((0.5 / 8.0) * place.side - 17.0 / size.wide, (row + (size.line + 44.0) / size.high) / rows, 34.0 / size.wide, 34.0 / size.high / rows), Color(0, 0, 0, 1))
+		_quad(Rect2(x - 17, y0 - 8, 34, 34), Rect2((0.5 / 8.0) * place.side - 17.0 / size.wide, (row + (size.line + 48.0) / size.high) / rows, 34.0 / size.wide, 34.0 / size.high / rows), Color(0, 0, 0, 1))
 		y += 24.0
 		while y < y1:
 			var h: float = minf(v1 - v0, y1 - y)
@@ -566,6 +603,9 @@ func _things() -> void:
 		known[p.id] = p
 	var kinds := {}
 	var times := {}
+	var last := {}
+	var runs_ := {}
+	var run := 0
 	for t: Dictionary in ground.level.things:
 		if not known.has(t.id):
 			book.problems.append("level.txt, line %d: place.txt paints no thing \"%s\".%s It paints: %s" % [t.line, t.id, WldLevel._near(t.id, Array(known.keys(), TYPE_STRING, "", null)), ", ".join(known.keys())])
@@ -576,7 +616,11 @@ func _things() -> void:
 		if at.y >= WldGround.NOTHING:
 			book.problems.append("level.txt, line %d: the thing \"%s\" stands over a gap at %d. Give it a height, for example up=-40" % [t.line, t.id, int(t.x)])
 			continue
-		var key: String = "%s|%s%s" % [p.file, t.lane, "|%d" % t.line if t.lane == "front" else ""]      # each before the play is alone: it fades when somebody stands behind it
+		if last.get(t.lane, "") != p.file:                    # what is written later in level.txt stands before what is written earlier, whatever page it is painted on
+			last[t.lane] = p.file
+			run += 1
+			runs_[t.lane] = run
+		var key: String = "%s|%s|%d" % [p.file, t.lane, t.line if t.lane == "front" else int(runs_[t.lane])]      # each before the play is alone: it fades when somebody stands behind it
 		if not kinds.has(key):
 			kinds[key] = []
 		kinds[key].append([t, p, at])
@@ -589,6 +633,7 @@ func _things() -> void:
 		var m := place.material("wld_mesh")
 		m.set_shader_parameter("light", book.light_of(file))
 		m.set_shader_parameter("dim", {"front": 0.60, "far": 0.96}.get(lane, 1.0))
+		m.set_shader_parameter("behind", 1.0 if lane == "back" else 0.0)
 		place._haze[m] = {"far": 0.17, "back": 0.045}.get(lane, 0.0)
 		_begin()
 		var born := place.get_child_count()
@@ -606,21 +651,25 @@ func _things() -> void:
 
 ## Where the foot of a thing of the level stands.
 func foot_of(t: Dictionary) -> Vector2:
+	return foot(t, ground, book.list("props"), place.side)
+
+
+static func foot(t: Dictionary, ground: WldGround, props: Array, side: float) -> Vector2:
 	var y: float = ground.stands(t.x, -WldGround.NOTHING) if t.up == 0.0 else ground.level.base - t.up
 	if t.up == 0.0 and ground.top(t.x) < WldGround.NOTHING:
 		y = ground.top(t.x)
-	return Vector2(t.x, y + t.down + _sink(t, y) + (24.0 if t.lane == "front" else (5.0 if t.up == 0.0 else 0.0)))
+	return Vector2(t.x, y + t.down + _sink(t, y, ground, props, side) + (24.0 if t.lane == "front" else (5.0 if t.up == 0.0 else 0.0)))
 
 
 ## On a slope one end of a rock would hang in the air: it is set so deep that all of its underside is in the ground.
-func _sink(t: Dictionary, y: float) -> float:
+static func _sink(t: Dictionary, y: float, ground: WldGround, props: Array, side: float) -> float:
 	var deep := 0.0
 	if t.up != 0.0:
 		return deep
-	for p: Dictionary in book.list("props"):
+	for p: Dictionary in props:
 		if p.id == t.id:
 			for c: Array in p.get("low", []):
-				var there := ground.top(t.x + c[0] * t.size * (-1.0 if t.flip else 1.0) * place.side)
+				var there := ground.top(t.x + c[0] * t.size * (-1.0 if t.flip else 1.0) * side)
 				if there < WldGround.NOTHING:
 					deep = maxf(deep, there - y - c[1] * t.size - 5.0)
 	return minf(deep, 90.0)
@@ -648,29 +697,53 @@ func _thing(t: Dictionary, p: Dictionary, at: Vector2, sheet: Vector2) -> void:
 			for w: int in [n, n + 1, n + cols + 2, n, n + cols + 2, n + cols + 1]:
 				_i.append(w)
 	var on := func(x: float, y: float) -> Vector2: return at + (Vector2(x, y) - foot) * k * Vector2(flip, 1)
-	for g: Array in p.get("glows", []):
+	var nobody := ground.level.is_dark(at.x)
+	for g: Array in p.get("glows", []) if not nobody else []:
 		var c: Vector2 = on.call(g[0] + g[2] * 0.5, g[1] + g[3] * 0.5)
-		_glows.append([Rect2(c - Vector2(g[2], g[3]) * k * 0.56, Vector2(g[2], g[3]) * k * 1.12), 0.35 if g.size() > 4 else 0.5, 0.62])
-		_glows.append([Rect2(c - Vector2.ONE * g[3] * k * 2.2, Vector2.ONE * g[3] * k * 4.4), 0.0, 0.42])
-	for l: Array in p.get("lamps", []):
+		var word := String(g[-1]) if g[-1] is String else ""
+		var form: float = {"arch": 0.35, "round": 0.22, "fire": 0.62}.get(word, 0.5)
+		if word == "ember":                                                      # a flame in a tilted glass; the soft light round it comes with its lamp
+			_glows.append([Rect2(c - Vector2(g[2], g[3]) * k * 0.5, Vector2(g[2], g[3]) * k), 0.68 if flip > 0.0 else 0.72, 0.95, place.lights.add(c, "ember")])
+			continue
+		var n := place.lights.add(c, "fire" if form > 0.6 else "window")
+		_glows.append([Rect2(c - Vector2(g[2], g[3]) * k * 0.56, Vector2(g[2], g[3]) * k * 1.12), form, 0.62 if form != 0.62 else 0.95, n])
+		var round_ := minf(maxf(g[3], g[2]) * k * 2.2, 260.0)
+		_glows.append([Rect2(c - Vector2.ONE * round_, Vector2.ONE * round_ * 2.0), 0.0 if form < 0.6 else 0.08, 0.42 if form < 0.6 else 0.80, n])
+		if form > 0.6:                                                           # the vault round the fire is warm too, or it would be a black hole with a spark in it
+			_glows.append([Rect2(c - Vector2(g[2] * 1.15, g[3] * 1.05) * k, Vector2(g[2] * 2.3, g[3] * 1.75) * k), 0.35, 0.30, n])
+	for l: Array in p.get("lamps", []) if not nobody else []:
 		var c: Vector2 = on.call(l[0], l[1])
-		place.lamps.append(Vector3(c.x, c.y, 460.0 * k))
+		var strong := float(l[2]) if l.size() > 2 else 1.0
+		var n := place.lights.add(c, String(l[3]) if l.size() > 3 else "lamp")
+		place.add_lamp(c, 460.0 * k * lerpf(1.0, strong, 0.5), n, minf(strong, 1.5))
+		_lamp_glow(c, strong, n, l.size() > 3 and String(l[3]) == "ember")
 	for s: Array in p.get("smoke", []):
 		_smokes.append(on.call(s[0], s[1]))
 
 
 func _lamps() -> void:
 	for l: Vector2 in ground.level.lamps:
-		place.lamps.append(Vector3(l.x, l.y, 460.0))
+		var n := place.lights.add(l)
+		place.add_lamp(l, 460.0, n)
+		_lamp_glow(l, 1.0, n)
 	_smokes.append_array(ground.level.smokes)
 
 
-func _shine() -> void:
-	for l in place.lamps:
-		_glows.append([Rect2(l.x - 300, l.y - 300, 600, 600), 0.0, 0.9])
+## open: its flame is painted by itself, only the air round it shines, gone after some 150 px.
+func _lamp_glow(c: Vector2, strong: float, n: int, open: bool = false) -> void:
+	var half := 300.0 * lerpf(0.4, 1.0, minf(strong, 1.0)) * maxf(1.0, strong * 0.85)
+	if open:
+		_glows.append([Rect2(c - Vector2.ONE * 210.0, Vector2.ONE * 420.0), 0.0, 0.62, n])
+		return
+	_glows.append([Rect2(c - Vector2(13, 17) * lerpf(0.8, 1.0, minf(strong, 1.0)), Vector2(26, 34) * lerpf(0.8, 1.0, minf(strong, 1.0))), 0.15, 0.95, n])       # the glass itself
+	_glows.append([Rect2(c - Vector2.ONE * half, Vector2.ONE * half * 2.0), 0.0, 0.9 / maxf(1.0, strong * 0.85), n])
+
+
+## All that shines, as one mesh. The place calls it when every light has its number.
+func shine() -> void:
 	_begin()
 	for g: Array in _glows:
-		_quad(g[0], Rect2(0, 0, 1, 1), Color(rng.randf(), g[2], g[1], 1))
+		_quad(g[0], Rect2(0, 0, 1, 1), Color(rng.randf(), g[2], g[1], WldLights.mark(g[3])))
 	_put(glow, null, WldPlace.Z.glow)
 	place._fixed.append(place._cover(WldPlace.Z.shafts, glow))
 	(place._fixed[-1] as Polygon2D).vertex_colors = PackedColorArray([Color(0, 0, 1), Color(0, 0, 1), Color(0, 0, 1), Color(0, 0, 1)])

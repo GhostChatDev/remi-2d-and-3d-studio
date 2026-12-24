@@ -6,6 +6,7 @@ func run() -> void:
 	_level()
 	_slopes()
 	_walls()
+	await _hero()
 	_gaps()
 	_ledges()
 	_ends()
@@ -62,6 +63,34 @@ func _walls() -> void:
 	check(body.position.x > before + 700, "a step of 30 px down does not hold it")
 	walk(60, -8.0)
 	check(body.position.y > 0 and body.position.x < 1700, "nor up again")
+
+
+## A hero looks for walls himself before he sets his foot. A hill is none: he walks over it without one jump, slowly and fast, and back.
+func _hero() -> void:
+	ActInput.setup()
+	for wide_: int in [104, 60]:
+		for part: float in [1.0, 0.35]:
+			lay("wide: 5000\nstart: 300\nground: 0 0, 700 0, 1000 200, 1300 200, 1500 60, 1700 60, 1900 90, 2300 90, 2300 300, 5000 300")
+			body.position = Vector2(300, -5000)
+			var h := ActHero.new()
+			h.feel = ActFeel.preset("blade")
+			h.feel.size = Vector2i(wide_, 240)
+			h.feel.run_speed = 9.0 * part
+			root.add_child(h)
+			var way := [ActInput.RIGHT]
+			h.control = func() -> int: return way[0]
+			h.place(Vector2(300, ground.stands(300, -100000)))
+			var air := 0
+			for i in int(270 / part):
+				await physics_frame
+				air += int(not h.on_floor)
+			check(absf(h.position.x - (2300 - wide_ / 2)) < 12.0, "a hero %d px wide walks over the hills and stops at the wall: %d" % [wide_, h.position.x])
+			way[0] = ActInput.LEFT
+			for i in int(230 / part):
+				await physics_frame
+				air += int(not h.on_floor)
+			check(h.position.x < 600.0 and air == 0, "and back, never in the air: %d, %d steps" % [h.position.x, air])
+			h.free()
 
 
 func _gaps() -> void:

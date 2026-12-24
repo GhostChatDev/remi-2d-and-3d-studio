@@ -7,7 +7,10 @@ import os
 
 import numpy as np
 from PIL import Image
+from scipy.ndimage import maximum_filter1d
 
+import wld_bits
+import wld_deep
 import wld_ground
 import wld_land
 import wld_read
@@ -16,16 +19,18 @@ import wld_things
 import wld_stroke
 
 SIDE = 2048
+SMALLER = {"near": 0.5, "hills": 0.625, "shore": 0.8125, "isles": 0.8125, "fields": 0.78125, "roofs": 0.875, "grove": 0.78125}         # what is out of focus or far in the haze is kept in fewer px; it is as large as ever in the game
 IMPORT = '[remap]\n\nimporter="image"\ntype="Image"\n\n[deps]\n\nsource_file="%s"\n\n[params]\n\n'          # as a picture, not as a texture: the kit makes the texture itself, whole or half as large
 
 
 def _write(folder, name, pic, paint_q=91, light_q=86):
-    """pic [y, x, 5] -> name.webp and name_light.webp. -> bytes in the files"""
+    """pic [y, x, 5] -> name.webp and name_light.webp.  -> bytes in the files"""
     size = 0
     a = (np.clip(pic, 0, 1) * 255 + 0.5).astype(np.uint8)
     whole = pic[..., 4].min() > 0.995
     im = Image.fromarray(a[..., :3]) if whole else Image.fromarray(a[..., [0, 1, 2, 4]], "RGBA")
-    for file, img, q in ((name + ".webp", im, paint_q), (name + "_light.webp", Image.fromarray(a[..., 3]), light_q)):
+    light = Image.fromarray(a[..., 3])
+    for file, img, q in ((name + ".webp", im, paint_q), (name + "_light.webp", light, light_q)):
         size += _save(folder, file, img, q)
     return size
 
@@ -40,26 +45,24 @@ def _save(folder, file, img, q):
 
 
 def shelves(sizes, side=SIDE, gap=4):
-    """Puts boxes (wide, high) on as few pages as it can, tall ones first. -> [(page, x, y)], [height of each page]"""
-    order = sorted(range(len(sizes)), key=lambda i: -sizes[i][1])
-    rows, at, tops = [], [None] * len(sizes), []                # rows: [page, y, high, x]
+    """Puts boxes (wide, high) on as few pages as it can, tall ones first; each lies as high up as it goes on what is there already. -> [(page, x, y)], [height of each page]"""
+    order = sorted(range(len(sizes)), key=lambda i: (-sizes[i][1], -sizes[i][0]))
+    pages, at = [], [None] * len(sizes)                          # a page: how far it is filled at each px of its width
     for i in order:
-        w, h = sizes[i]
+        w, h = min(sizes[i][0] + gap, side), sizes[i][1] + gap
         best = None
-        for r in rows:
-            if h <= r[2] and r[3] + w + gap <= side and (best is None or r[2] < best[2]):
-                best = r
+        for page, line in enumerate(pages):
+            tops = maximum_filter1d(line, w, origin=-(w // 2), mode="constant", cval=1 << 30)[:side - w + 1]      # where each place x would lie
+            x = int(np.argmin(tops))
+            if tops[x] + h - gap <= side:
+                best = (page, x, int(tops[x]))
+                break
         if best is None:
-            page = next((p for p, t in enumerate(tops) if t + h + gap <= side), None)
-            if page is None:
-                tops.append(0)
-                page = len(tops) - 1
-            best = [page, tops[page], h, 0]
-            tops[page] += h + gap
-            rows.append(best)
-        at[i] = (best[0], best[3], best[1])
-        best[3] += w + gap
-    return at, tops
+            pages.append(np.zeros(side, np.int64))
+            best = (len(pages) - 1, 0, 0)
+        pages[best[0]][best[1]:best[1] + w] = best[2] + h
+        at[i] = best
+    return at, [int(line.max()) for line in pages]
 
 
 def make(path, only=None, say=print):
@@ -78,13 +81,35 @@ def make(path, only=None, say=print):
             kinds.append(kind)
     rng = lambda what, own=0: np.random.default_rng([text.seed] + [ord(c) for c in what] + ([int(float(own))] if float(own) else []))      # each part has its own luck: a change in one leaves the others as they are
     size = 0
-    out.update({"format": 1, "made": "painted by tools/pictures/place.py", "name": text.name, "says": text.says, "view": [1920, 1080], "hour": text.hour, "weather": text.weather, "wind": text.wind, "veil": text.veil,
+    out.update({"format": 1, "made": "painted by tools/pictures/place.py", "name": text.name, "says": text.says, "view": [1920, 1080], "hour": text.hour, "weather": text.weather, "wind": text.wind, "veil": text.veil, "mist": text.mist,
                 "light": {"from": [-0.62 if text.light == "left" else 0.62, -0.66], "side": text.light, "sun": text.sun}})
     if not only or only == "sky":
         say("sky")
         three = wld_sky.sky(rng("sky"), text.sky.split(), text.sun)
-        size += _save(folder, "sky.webp", Image.fromarray((three * 255 + 0.5).astype(np.uint8)), 93)
+        size += _save(folder, "sky.webp", Image.fromarray((three * 255 + 0.5).astype(np.uint8)).resize((three.shape[1] * 4 // 5, three.shape[0] * 4 // 5), Image.LANCZOS), 93)
         out["sky"] = {"file": "sky.webp", "size": [three.shape[1], three.shape[0] // 3], "scale": 1.12, "y": -120, "drift": 3.0}
+        for word in ("evening", "rooms"):
+            out["sky"].pop(word, None)
+        for room, kinds_ in [("", text.evening_sky)] * bool(text.evening_sky) + list(text.room_skies.items()):         # a second sky: the clouds are others when the sun has sunk, and in each room again
+            say("evening sky " + room)
+            three = wld_sky.sky(rng("evening sky" + room), kinds_.split(), text.sun)
+            name = "sky_%s.webp" % (room or "evening")
+            size += _save(folder, name, Image.fromarray((three * 255 + 0.5).astype(np.uint8)).resize((three.shape[1] // 2, three.shape[0] // 2) if room else (three.shape[1] * 5 // 8, three.shape[0] * 5 // 8), Image.LANCZOS), 76 if room else 93)
+            if room:
+                out["sky"].setdefault("rooms", {})[room] = name
+            else:
+                out["sky"]["evening"] = name
+    if not only or only == "hangs":
+        out.pop("hangs", None)
+        if text.hangs == "yes":
+            say("what hangs and what lives")
+            pic, parts = wld_bits.page(rng("hangs"))
+            size += _write(folder, "hangs", pic)
+            out["hangs"] = {"file": "hangs.webp", "parts": parts}
+    skies = {out.get("sky", {}).get("evening"), *out.get("sky", {}).get("rooms", {}).values()}
+    for f in os.listdir(folder):                                                                                    # what the text no longer wants
+        if "hangs" not in out and f.startswith(("hangs.webp", "hangs_light.webp")) or f.startswith("sky_") and f.removesuffix(".import") not in skies:
+            os.remove(os.path.join(folder, f))
     layers = {l["id"]: l for l in out.get("layers", [])}
     want = []
     for name, words in text.layers:
@@ -92,10 +117,10 @@ def make(path, only=None, say=print):
         if not only or only == name or name not in layers:
             say("layer " + name)
             pic, more = wld_land.strip(name, rng(name, words.get("seed", 0)), words)
-            size += _write(folder, name, pic)
+            size += _write(folder, name, wld_deep.shrunk(pic, SMALLER[name]) if name in SMALLER else pic)
             layers[name] = {"files": [name + ".webp"], "size": [pic.shape[1], pic.shape[0]], "glows": [], **more}
         high = layers[name]["size"][1]
-        layers[name].update({"id": name, "depth": base["depth"], "y": round(base["foot"] - high * base["scale"]), "scale": base["scale"], "haze": base["haze"], "loop": True, "wind": {"reeds": 1.0, "near": 0.8, "woods": 0.12, "shore": 0.10}.get(name, 0.0)})
+        layers[name].update({"id": name, "depth": base["depth"], "y": round(base["foot"] - high * base["scale"]), "scale": base["scale"], "haze": base["haze"], "loop": True, "wind": {"reeds": 1.0, "near": 0.8, "woods": 0.12, "shore": 0.10, "isles": 0.10, "grove": 0.14, "fields": 0.03}.get(name, 0.0)})
         want.append(layers[name])
     out["layers"] = want
     lay = {l["id"]: l for l in want}
@@ -106,8 +131,12 @@ def make(path, only=None, say=print):
         flowers = tuple(f for f in text.flowers.split() if f != "none")
         strips = [wld_ground.edge(k, rng("edge " + k), text.earth, flowers, text.stone) for k in kinds]
         size += _write(folder, "ground", np.concatenate(strips, 0))
+        turf = strips[0][wld_ground.LINE:wld_ground.LINE + 60]
+        out["tone"] = "%02x%02x%02x" % tuple(int(v * 255) for v in (turf[..., :3] * turf[..., 4:]).sum((0, 1)) / turf[..., 4].sum())       # what the ground throws back into the shadows of the people
         size += _write(folder, "earth", wld_ground.depth(text.earth, rng("earth")))
         out["ground"] = {"file": "ground.webp", "strips": kinds, "wide": wld_ground.W, "high": wld_ground.HIGH, "line": wld_ground.LINE, "fill": "earth.webp", "deep": wld_ground.DEEP}
+        if "wood" in kinds:
+            out["ground"].update(cuts=wld_ground.joints(), cap_cuts=list(wld_ground.JOINTS))
         say("ends of the ground")
         parts = wld_ground.ends(kinds, strips, text.earth, rng, text.stone)
         names = list(parts)
@@ -163,6 +192,6 @@ def memory(folder):
     for f in os.listdir(folder):
         if f.endswith(".webp"):
             with Image.open(os.path.join(folder, f)) as im:
-                gray_ = f.endswith("_light.webp") or f == "sky.webp"
+                gray_ = f.endswith("_light.webp") or f.startswith("sky")
                 total += im.size[0] * im.size[1] * (1 if gray_ else 4)
     return round(total / 1048576, 1)

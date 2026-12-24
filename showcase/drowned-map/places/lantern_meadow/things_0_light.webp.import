@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://diycqg6fril4v"
+path="res://.godot/imported/things_0_light.webp-4f3cb7bab1b5b4c76449aa5dd0c74a2a.image"
+
+[deps]
+
+source_file="res://game/places/lantern_meadow/things_0_light.webp"
+dest_files=["res://.godot/imported/things_0_light.webp-4f3cb7bab1b5b4c76449aa5dd0c74a2a.image"]
+
+[params]
+

@@ -162,13 +162,14 @@ def post(p, rng, x, y0, y1, wide, colours, light=0.5, wet=0.0, lean=0.0):
 
 
 def lantern(p, rng, x, y, size=26.0, colours=None):
-    """A lantern that hangs from x, y: a ring, a small roof, four panes full of light."""
+    """A lantern that hangs from x, y: a ring, a small roof, four panes, a wick. It is painted unlit: the light comes from the game."""
     c = colours or WOOD["tar"]
     s = size
     p.limb([(x, y), (x, y + s * 0.30)], 2.2, col(c, 0.4), 0.4)
     top = y + s * 0.30
-    p.shape([(x - s * 0.24, top + s * 0.40), (x + s * 0.24, top + s * 0.40), (x + s * 0.28, top + s * 1.10), (x - s * 0.28, top + s * 1.10)], "ffd98a", 0.95)
-    p.dab(x, top + s * 0.80, 0, s * 0.24, s * 0.44, "fff6d2", 1.0, rng)
+    p.shape([(x - s * 0.24, top + s * 0.40), (x + s * 0.24, top + s * 0.40), (x + s * 0.28, top + s * 1.10), (x - s * 0.28, top + s * 1.10)], "93a09a", 0.62)
+    p.shape([(x - s * 0.20, top + s * 0.46), (x - s * 0.04, top + s * 0.46), (x - s * 0.12, top + s * 1.02), (x - s * 0.23, top + s * 1.02)], "d3d8c6", 0.92)
+    p.limb([(x + s * 0.03, top + s * 1.05), (x + s * 0.03, top + s * 0.80)], s * 0.12, "e0b878", 0.7)
     for u in (-0.25, 0.02, 0.27):
         p.limb([(x + u * s, top + s * 0.40), (x + u * s * 1.12, top + s * 1.10)], 2.4, col(c, 0.35 if u < 0 else 0.10), 0.5 if u < 0 else 0.1)
     p.shape([(x - s * 0.42, top + s * 0.42), (x, top), (x + s * 0.42, top + s * 0.42)], col(c, 0.35), 0.35)

@@ -38,6 +38,22 @@ thing: fern 1330 front size=1.2
 thing: plumes 3560 front flip
 thing: reeds 5690 front
 
+thing: poplar 2010 far
+thing: hut 3300 back up=10
+thing: caps 4080 back
+life: frog 2110
+life: frog 3560
+life: duck 2500
+life: heron 2780
+life: fish 2600
+life: dragonfly 2600 80 3
+life: butterfly 1100 220 2
+life: butterfly 4100 200 2
+life: moth 3440 300 3
+life: mouse 4420
+life: snail 1360
+life: kite 4700 760
+
 birds: 1480 5
 birds: 4060 4
 at: foe 1500

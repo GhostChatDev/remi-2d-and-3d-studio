@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bi5xm1sslna8t"
+path="res://.godot/imported/ground_light.webp-030322d14bda6475c21f5c953484a8b8.image"
+
+[deps]
+
+source_file="res://game/places/landing/ground_light.webp"
+dest_files=["res://.godot/imported/ground_light.webp-030322d14bda6475c21f5c953484a8b8.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cgec157xputwu"
+path="res://.godot/imported/earth.webp-9e35044d39f969584eba0005e21745d3.image"
+
+[deps]
+
+source_file="res://game/places/landing/earth.webp"
+dest_files=["res://.godot/imported/earth.webp-9e35044d39f969584eba0005e21745d3.image"]
+
+[params]
+

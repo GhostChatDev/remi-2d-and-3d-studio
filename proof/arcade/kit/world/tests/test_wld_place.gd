@@ -106,7 +106,7 @@ func _light() -> void:
 	var day := p.light_at(Vector2(800, 700))
 	p.hour = 0.0
 	var night := p.light_at(Vector2(700, 700))
-	check(WldSee.bright(day.key) > WldSee.bright(night.key) + 0.1, "by day the light on people is brighter than at night")
+	check(WldSee.bright(day.key) > WldSee.bright(night.key) + 0.1, "by day the light on people is brighter than at night: %.2f, %.2f" % [WldSee.bright(day.key), WldSee.bright(night.key)])
 	check(day.way.x < 0 and day.way.y < 0, "it comes from the left and above")
 	var lamp: Vector3 = p.lamps[0]
 	var by := p.light_at(Vector2(lamp.x + 60, lamp.y + 160))

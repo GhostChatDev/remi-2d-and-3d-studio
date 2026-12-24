@@ -1,0 +1,83 @@
+# The Landing, a little more than three pictures wide. What each word means: kit/world/wld_level.gd
+# From the left: the way from the meadow, the cottage, Henna's bakery, Hessa's smithy, the square with the lamp tower, the inn of Dorrit and Cobb, Odo's map house, the ferry steps.
+wide: 6900
+start: 420
+
+# Not one flat row: the cottage and the map house stand on stilts of their own, the square lies one step higher (74 px, two ramps of planks), the inn has a balcony one can jump onto.
+ground: 0 60 grass, 420 50, 640 30 wood, 3150 30, 3300 104, 5090 104, 5240 30, 6566 30
+ground: 6568 -230 grass, 6902 -230
+water: 560 6900 -110
+
+ledge: 545 138 1215 wood
+ledge: 3240 374 3560 wood
+ledge: 5310 140 5900 wood
+ledge: 4506 364 4960 unseen
+ledge: 6578 26 6772 unseen to=-112
+
+thing: willow 120 far
+thing: sign 455 back
+thing: irises 330 back
+thing: cottage 870 back up=138
+thing: tub 1190 back up=138
+thing: bakery 1720 back up=30
+thing: barrel 2150 back up=30
+thing: smithy 2680 back up=30
+thing: beacon 3480 back up=104
+thing: crate 3650 back up=104
+thing: stall 3860 back up=104
+thing: tub 4060 back up=104
+thing: inn 4570 back up=104
+thing: barrel 5030 back up=104
+thing: maphouse 5590 back up=140
+thing: tub 5850 back up=140
+thing: crate 5950 back up=30
+thing: ferry 6260 back up=-128
+thing: steps 6690 back up=30
+thing: boat 1340 back up=-128
+thing: boat 3880 back up=-128 flip
+thing: lamp 2230 back up=30
+thing: lamp 3090 back up=30
+thing: lamp 4130 back up=104 flip
+thing: lamp 5270 back up=30
+thing: lamp 6080 back up=30
+thing: reeds 700 back up=-150
+thing: reeds 2560 back up=-150 flip size=0.6
+thing: reeds 5000 back up=-150 size=0.6
+
+string: 175 470 600 420 washing sag=46
+string: 1090 716 1500 742 flags
+string: 2117 395 2300 330 lampions sag=60
+string: 3040 380 3360 648 lampions sag=100
+string: 3610 652 4197 566 lampions sag=100
+string: 3588 736 4352 844 flags sag=90
+string: 4950 580 5366 492 lampions sag=60
+string: 5830 500 6060 380 lampions sag=60
+string: 2240 330 3070 330 feast sag=70
+string: 4120 404 5250 330 feast sag=80
+string: 1316 396 2220 330 flowers sag=60
+
+life: cat 1760 757
+life: cat_lies 3300 374
+life: duck 2100
+life: duck 2230
+life: duck 5300
+life: fish 3000
+life: dragonfly 420 110 2
+life: butterfly 1230 220 2
+life: moth 3080 300 3
+life: moth 5160 380 2
+life: hen 4200 104 2
+life: heron 6860
+life: frog 500
+life: kite 3900 780
+
+birds: 3700 5
+birds: 6000 4
+
+at: henna 1450
+at: hessa 2560
+at: kesra 3900
+at: dorrit 4420
+at: cobb 4700
+at: odo 5500
+at: wick 6080

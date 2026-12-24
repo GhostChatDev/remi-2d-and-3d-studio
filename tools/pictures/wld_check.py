@@ -44,6 +44,7 @@ def again(a, least=300):
 def spots(a):
     """The brightest single thing in the earth against the rest: what the eye finds again after each tile."""
     g = b.blur(a[..., :3].mean(2)[..., None], 14, True)[..., 0]
+    g = g - b.blur(g[..., None], 90, True)[..., 0]           # wide bands of light and dark earth are no spots, and may not hide one
     return float((g.max() - g.mean()) / max(g.std(), 0.012))
 
 

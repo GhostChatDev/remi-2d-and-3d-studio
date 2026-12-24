@@ -43,6 +43,21 @@ thing: reeds 40 front size=1.1
 thing: reeds 3400 front size=0.8
 thing: bush 5700 front
 
+thing: pollard 130 back flip
+thing: poplar 1590 far
+string: 1600 640 3890 600 lampions far sag=40
+string: 3985 555 4800 500 washing sag=40
+life: cat 2700 300
+life: cat_lies 4720 390
+life: duck 2560
+life: duck 2700
+life: frog 1950
+life: heron 3240
+life: fish 2450
+life: dragonfly 2150 60 2
+life: hen 3900 60 2
+life: moth 3440 280 3
+
 birds: 2700 4
 birds: 4380 5
 at: foe 1500

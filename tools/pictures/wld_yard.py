@@ -8,6 +8,9 @@ import wld_brush as b
 import wld_built
 
 
+MAST = 0.54                              # height of the mast beside the length of the boat
+
+
 def boat(p, rng, x, y, long_, wood="brown", stripe="a8503c", mast=False):
     """A flat ferry boat with a raised bow, seen from the side and a little from above. y: the water line."""
     c = wld_built.WOOD[wood]
@@ -46,10 +49,18 @@ def boat(p, rng, x, y, long_, wood="brown", stripe="a8503c", mast=False):
     p.leaf(a[0][0] - long_ * 0.05, a[0][1] + long_ * 0.016, -0.2, long_ * 0.15, long_ * 0.036, wld_built.col(wld_built.WOOD["gray"], 0.7), 0.7)
     out = {"lamps": []}
     if mast:
-        px = xs[22]
-        p.stroke([(px, rim[22]), (px + 3, rim[22] - long_ * 0.16), (px + 4, rim[22] - long_ * 0.32)], long_ * 0.016, wld_built.col(c, 0.5), 0.6, rng)
-        p.stroke([(px + 4, rim[22] - long_ * 0.31), (px + long_ * 0.03, rim[22] - long_ * 0.33), (px + long_ * 0.07, rim[22] - long_ * 0.31)], long_ * 0.010, wld_built.col(c, 0.5), 0.6, rng)
-        out["lamps"].append(wld_built.lantern(p, rng, px + long_ * 0.068, rim[22] - long_ * 0.31, long_ * 0.075))
+        px, top = xs[20], rim[20] - long_ * MAST                                     # tall enough to be seen over boxes and posts, stepped into the boat with a block
+        pole = [(px - long_ * 0.004, rim[20] + long_ * 0.03), (px + long_ * 0.004, (rim[20] + top) / 2), (px + long_ * 0.006, top)]
+        p.limb(pole, [long_ * 0.030, long_ * 0.024, long_ * 0.018], wld_built.col(c, 0.30), 0.34)
+        p.stroke(pole, long_ * 0.018, wld_built.col(c, 0.6), 0.66, rng)
+        p.shape([(px - long_ * 0.03, rim[20] - long_ * 0.035), (px + long_ * 0.03, rim[20] - long_ * 0.035), (px + long_ * 0.035, rim[20] + long_ * 0.015), (px - long_ * 0.035, rim[20] + long_ * 0.015)], wld_built.col(c, 0.45), 0.5)
+        arm = [(px - long_ * 0.035, top + long_ * 0.045), (px + long_ * 0.05, top + long_ * 0.030), (px + long_ * 0.135, top + long_ * 0.040)]
+        p.limb(arm, long_ * 0.018, wld_built.col(c, 0.30), 0.32)
+        p.limb([(u, v - long_ * 0.004) for u, v in arm], long_ * 0.007, wld_built.col(c, 0.85), 0.85)
+        p.limb([(px + long_ * 0.005, top + long_ * 0.12), (px + long_ * 0.095, top + long_ * 0.040)], long_ * 0.012, wld_built.col(c, 0.35), 0.4)          # the brace that carries it
+        for q in (-0.30, 0.055):                                                      # two stays hold the mast
+            p.limb([(px, top + long_ * 0.02), (px + long_ * q, np.interp(px + long_ * q, xs, rim))], 1.6, "57505a", 0.35)
+        out["lamps"].append(wld_built.lantern(p, rng, px + long_ * 0.125, top + long_ * 0.040, long_ * 0.075))
     return out
 
 

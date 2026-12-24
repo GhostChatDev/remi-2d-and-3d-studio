@@ -11,6 +11,7 @@ uniform float far = 1.0;
 uniform vec2 scroll = vec2(0.0);
 uniform float sun_x = 600.0;
 uniform float sparkle = 1.0;
+uniform float soft = 0.0;                   // 1: open water goes on behind it, so it has no edge there, it begins within 40 px
 uniform float rain = 0.0;
 uniform vec2 cuts[8];                       // a pool: x where a bank ends under a deck, and on which side the water is (1 right, -1 left)
 uniform int cut_count = 0;
@@ -60,9 +61,10 @@ void fragment() {
 	c *= mix(0.93, 0.70, smoothstep(0.0, 420.0, down));
 	c = mix(c, haze_colour, far * 0.30 * exp(-down / 60.0));
 	float stroke = smoothstep(0.60, 0.72, a * 0.6 + b * 0.5);
-	c += glint * stroke * 0.10 * (1.0 - smoothstep(0.0, 500.0, down));
+	float begins = mix(1.0, smoothstep(0.0, 9.0, down), far);              // far water begins without glitter, or its first row is one bright line across the picture
+	c += glint * stroke * begins * 0.10 * (1.0 - smoothstep(0.0, 500.0, down));
 	float path = exp(-pow((px.x - sun_x) / (60.0 + down * 0.55), 2.0)) * far;
-	c += glint * path * sparkle * smoothstep(0.52, 0.66, b * 0.7 + a * 0.35) * (0.75 - 0.4 * smoothstep(0.0, 400.0, down));
+	c += glint * path * begins * sparkle * smoothstep(0.52, 0.66, b * 0.7 + a * 0.35) * (0.75 - 0.4 * smoothstep(0.0, 400.0, down));
 	c += glint * ring * 0.34;
 	if (rain > 0.01) {
 		vec2 cell = floor(vec2(world.x / (34.0 * size), row / 5.0));
@@ -73,15 +75,17 @@ void fragment() {
 	}
 	float alpha = 1.0;
 	if (far < 0.5) {
-		c += glint * 0.42 * exp(-down / 3.0);                              // the bright rim where it touches the air
+		alpha = mix(1.0, mix(0.22, 1.0, smoothstep(0.0, 40.0, down)), soft);
+		alpha *= smoothstep(2.0, 40.0, UV.y + 6.0 * sin(world.x * 0.031) + 4.0 * sin(world.x * 0.083));      // no lens on the grass: it thins out over its bed
+		c += glint * 0.42 * (1.0 - 0.6 * soft) * exp(-down / 3.0);                              // the bright rim where it touches the air
 		vec3 through = texture(screen, SCREEN_UV + vec2(bend.x * 0.25, 0.0) * SCREEN_PIXEL_SIZE).rgb;
 		c = mix(c, mix(through, deep, 0.35), 0.45 * exp(-down / 70.0));
 		c += by_lamp(vec3(0.5), 0.6, world) * 0.5;
 		for (int i = 0; i < cut_count; i++) {
 			float in_ = (world.x - cuts[i].x) * cuts[i].y;                  // one slow bend, as a bank has it, and a soft wet rim
 			if (in_ > -75.0) {
-				float soft = smoothstep(-12.0, 12.0, in_ - 13.0 * sin(world.y * 0.0314 + cuts[i].x));
-				alpha *= soft;
+				float shore = smoothstep(-12.0, 12.0, in_ - 13.0 * sin(world.y * 0.0314 + cuts[i].x));
+				alpha *= shore;
 				c *= mix(0.62, 1.0, smoothstep(2.0, 46.0, in_));
 			}
 		}

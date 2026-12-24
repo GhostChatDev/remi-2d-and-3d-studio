@@ -15,6 +15,7 @@ import wld_yard
 import wld_stone
 import wld_herb
 import wld_stroke
+import wld_more
 
 LEAVES, BARKS, WOODS, STONES, ROOFS = (", ".join(d) for d in (g.LEAF, g.BARK, w.WOOD, w.STONE, w.THATCH))
 WORDS = {
@@ -40,12 +41,13 @@ WORDS = {
     "tower": {"high": (980, "px"), "wide": (300, "px"), "stone": ("blue", STONES), "moss": (0.4, "0 to 1"), "broken": (0.55, "0 whole, 1 very"), "lean": (0.05, "-0.2 to 0.2"), "windows": (3, "how many"), "leaf": ("blue", "colour of moss and ivy: " + LEAVES)},
     "pillar": {"high": (520, "px; ledges of stone rest on it"), "wide": (84, "px"), "stone": ("blue", STONES), "moss": (0.4, "0 to 1"), "leaf": ("blue", LEAVES)},
     "arch": {"high": (460, "px"), "wide": (420, "px"), "stone": ("blue", STONES), "moss": (0.6, "0 to 1"), "leaf": ("blue", LEAVES)},
+    **wld_more.WORDS,
 }
-SWAY = {"willow": 0.8, "tree": 0.45, "birch": 0.6, "dead_tree": 0.08, "reeds": 1.0, "bush": 0.35, "fern": 0.7, "flowers": 0.9, "nets": 0.35, "lily": 0.0}     # how much wind moves it
+SWAY = {**wld_more.SWAY, "willow": 0.8, "tree": 0.45, "birch": 0.6, "dead_tree": 0.08, "reeds": 1.0, "bush": 0.35, "fern": 0.7, "flowers": 0.9, "nets": 0.35, "lily": 0.0}     # how much wind moves it
 
 
-GRAIN = ("house", "fence", "barrel", "crate", "sign", "lamp", "boat")
-TWICE = ("willow", "tree", "birch", "dead_tree", "reeds", "arch", "roots")                        # large and with a face of its own: painted twice when the level sets it twice
+GRAIN = ("house", "fence", "barrel", "crate", "sign", "lamp", "boat") + wld_more.GRAIN
+TWICE = ("willow", "tree", "birch", "dead_tree", "reeds", "arch", "roots") + wld_more.TWICE                        # large and with a face of its own: painted twice when the level sets it twice
 ROOTED = ("reeds", "bush", "fern", "flowers")                # their foot melts into the ground
 
 
@@ -80,9 +82,14 @@ def paint(kind, given, rng):
         pic, _ = wld_stone.tower(rng, wide, high, v.stone, 0.0, 0.0, 0, v.moss, v.leaf)
     elif kind == "arch":
         pic, got = wld_stone.arch(rng, wide, high, v.stone, v.moss, v.leaf)
+    elif kind in wld_more.WORDS:
+        W, H, x, y = wld_more.size(kind, v)
+        p = b.Pad(int(W), int(H))
+        got = wld_more.paint(kind, p, rng, x, y, v)
+        pic = p.get()
     else:
         W, H = {"willow": (wide * 1.7, high * 1.10), "tree": (wide * 1.75, high * 1.16), "birch": (high * 0.8, high * 1.06), "dead_tree": (high * 1.5, high * 1.25), "reeds": (wide * 1.8, high * 1.3), "bush": (wide * 1.5, high * 1.6),
-                "fern": (high * 3.0, high * 1.4), "flowers": (wide * 1.4, high * 1.5), "lily": (wide * 1.3, 90), "roots": (wide * 1.3, high * 1.2), "house": (wide * 1.28, high * 1.10 + w.DEEP), "boat": (wide * 1.3, wide * 0.62), "lamp": (high, high * 1.08),
+                "fern": (high * 3.0, high * 1.4), "flowers": (wide * 1.4, high * 1.5), "lily": (wide * 1.3, 90), "roots": (wide * 1.3, high * 1.2), "house": (wide * 1.28, high * 1.10 + w.DEEP), "boat": (wide * 1.3, wide * (0.86 if getattr(v, "mast", "") == "yes" else 0.62)), "lamp": (high, high * 1.08),
                 "fence": (wide * 1.3, high * 1.4), "nets": (wide * 1.2, high * 1.12), "barrel": (high * 1.1, high * 1.45), "crate": (high * 1.6, high * 1.2), "sign": (high * 1.6, high * 1.12)}[kind]
         p = b.Pad(int(W), int(H))
         x, y = int(W) / 2, int(H) - 14 - (w.DEEP if kind == "house" else 0)

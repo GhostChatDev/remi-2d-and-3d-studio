@@ -17,7 +17,15 @@ import wld_stroke
 from wld_earth import CALM, DEEP, EARTH, HIGH, LINE, SIDE, W, _blocks, _earth, depth, fill, finds  # noqa: F401  (whoever paints a ground finds them here)
 
 CAP, OUT = 176, 48   # px a cap is wide, and how many of them hang out over the end
+JOINTS = (0, 40, 84, CAP - OUT)      # px from the end of a deck inward to the joints of its last planks
+SHUT = 28            # px under the line down to which the planks have a dark board behind them: no slit between them and the beam lets the sky through
 FACE = 176           # px a face is wide, 512 high; its nominal edge lies OUT px inside
+
+
+def joints():
+    """Where the planks of the strip of wood meet, in px. The game lays the strip so that two of them fall on the inner ends of the caps, and nothing looks sawn off."""
+    cuts = np.cumsum(np.random.default_rng(31).uniform(40, 66, 60))
+    return [0.0] + [round(float(c), 1) for c in cuts[cuts < W - 30]]
 
 
 def _down(rng, wave=14, cell=260):
@@ -55,9 +63,8 @@ def cap(kind, strip, rng, right, stone="gray"):
     s = 1 if right else -1                                                                    # the way outward
     if kind == "wood":
         c = w.WOOD["gray"]
-        p.shape([(X(4), LINE + 20), (X(CAP - OUT), LINE + 20), (X(CAP - OUT), LINE + 24), (X(4), LINE + 24)], w.col(c, 0.02), 0.02)
-        a, first = CAP - OUT, True
-        cuts = [0, 40, 84, CAP - OUT]
+        p.shape([(X(1), LINE - 9), (X(CAP - OUT), LINE - 9), (X(CAP - OUT), LINE + SHUT), (X(1), LINE + SHUT)], w.col(c, 0.08), 0.08)
+        cuts = JOINTS
         for k in range(3):                                                                     # three planks; the outer one is split, the next stands a little up
             a0, a1 = cuts[k] + 2, cuts[k + 1] - 1.5
             off = (3.0, -2.5, 0.5)[k]
@@ -93,6 +100,8 @@ def cap(kind, strip, rng, right, stone="gray"):
         pic = p.get()
         soft = wld_stroke.finish(pic, rng, (5, 3), 0.022, 0.0, r=1.5, turn_by=0.06)
         soft[..., :4] = soft[..., :4] * 0.45 + pic[..., :4] * 0.55
+        low_ = b.smooth(y, LINE + 21, LINE + 25)                                                # its beam goes over into the one of the strip within 40 px, its planks end at a joint
+        soft[..., 4] *= 1 - low_ * b.smooth(inn, CAP - OUT - 40, CAP - OUT - 2)
         return soft
     x0 = int(rng.integers(0, W))
     turf = kind not in ("stone", "path")
@@ -245,9 +254,8 @@ def edge(kind, rng, earth="brown", flowers=("daisy", "marigold"), stone="gray"):
     p = b.Pad(W, HIGH, loop=True)
     if kind == "wood":
         c = w.WOOD["gray"]
-        p.shape([(0, LINE - 13), (W, LINE - 13), (W, LINE + 9), (0, LINE + 9)], w.col(c, 0.05), 0.05)
-        cuts = np.cumsum(rng.uniform(40, 66, 60))
-        cuts = np.concatenate([[0], cuts[cuts < W - 30], [W]])
+        p.shape([(0, LINE - 13), (W, LINE - 13), (W, LINE + SHUT), (0, LINE + SHUT)], w.col(c, 0.08), 0.08)
+        cuts = joints() + [W]
         for a, d in zip(cuts[:-1], cuts[1:]):                                # planks that lie across: their tops, seen flat, and their ends
             t, off = 0.72 + rng.normal(0, 0.07), rng.normal(0, 1.6)
             p.shape([(a + 6, LINE - 14 + off), (d + 3, LINE - 14 + off), (d - 2, LINE + 4 + off), (a + 1.5, LINE + 4 + off)], w.col(c, t), t + 0.08)
@@ -259,12 +267,12 @@ def edge(kind, rng, earth="brown", flowers=("daisy", "marigold"), stone="gray"):
                 v = rng.uniform(6, 19)
                 p.limb([(a + 3, LINE + v + off), (d - 4, LINE + v + off + rng.normal(0, 1))], rng.uniform(1.2, 3), w.col(c, 0.36 + rng.normal(0, 0.12)), 0.30 + rng.normal(0, 0.1))
             p.limb([(a + 2, LINE + 4.5 + off), (d - 2, LINE + 4.5 + off)], 2.2, w.col(c, 0.98), 0.95)
-        w.boards(p, rng, [(0, LINE + 24), (W, LINE + 24), (W, LINE + 46), (0, LINE + 46)], w.WOOD["brown"], 0.30, 2, upright=False)
-        for i in range(8):
+        for i in range(8):                                                   # the game takes one of them for all its posts, the beam lies before them
             px = (i + 0.5) * W / 8
             w.post(p, rng, px, LINE + 20, HIGH - 4, 26, w.WOOD["brown"], 0.42, 0.45)
             for k in range(4):
                 p.limb([(px - 15, LINE + 52 + k * 5), (px + 15, LINE + 50 + k * 5)], 4.2, b.ramp(w.THATCH["straw"], np.float32(0.55 - 0.1 * k)), 0.5 - 0.1 * k)
+        w.boards(p, rng, [(0, LINE + 24), (W, LINE + 24), (W, LINE + 46), (0, LINE + 46)], w.WOOD["brown"], 0.30, 2, upright=False)
         pic = p.get()
         return wld_stroke.finish(pic, rng, (6, 4, 2), 0.022, 0.0, loop=True)
     if kind == "stone":

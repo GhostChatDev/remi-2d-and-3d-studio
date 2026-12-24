@@ -1,0 +1,8 @@
+# The meadow as a whole is entered by its rooms (the folders beside this file). This is the short way through it, to look at the pictures.
+wide: 3840
+start: 400
+ground: 0 0 dry, 900 0, 1300 70, 1900 70 grass, 2400 0, 3840 20
+thing: appletree 700 back
+thing: willow 1650 back
+thing: sheaf 1150 back
+thing: reeds 2500 back
