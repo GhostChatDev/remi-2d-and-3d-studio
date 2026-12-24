@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|kinds|kinds-desk|kinds-phone|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|kinds|kinds-desk|kinds-phone|roofs|roofs-desk|roofs-phone|roofs-side|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
@@ -353,7 +353,7 @@ async function kinds(browser, name, how, url) {
   console.log('\n--- kinds, ' + name); const errors = [], phone = name === 'phone', page = await open(browser, how, errors, url); await ready(page); await wait(700); page.setDefaultTimeout(15000);
   const tool = async (id) => { await page.locator((phone ? '.tabs ' : '#nav ') + `[data-tool=${id}]`).click(); await wait(300); }, shot = (what) => page.screenshot({ path: path.join(SHOTS, `kinds-${name}-${what}.png`) }), was = () => page.evaluate(() => Remi.app.game()), says = () => page.locator('#says').textContent(), tell = async (t) => { await page.locator('#wish').fill(t); await page.locator('#wish').press('Enter'); await wait(400); };
   await tool('hero'); await page.getByRole('radio', { name: 'Tin' }).click(); await wait(300); const before = await now(page);
-  await tool('name'); await wait(300); check(await page.locator('.kind img').evaluateAll((l) => l.length === 2 && l.every((i) => i.naturalWidth > 100)), 'two kinds of game, each with a picture'); await shot('cards');
+  await tool('name'); await wait(300); check(await page.locator('.kind img').evaluateAll((l) => l.length === 3 && l.every((i) => i.naturalWidth > 100)), 'three kinds of game, each with a picture'); await shot('cards');
   await page.locator('.kind[data-kind=endless-run]').click(); await wait(900); let g = await now(page);
   check(g.kind === 'endless-run' && g.hero.look === 'tin' && g.room.join() === before.room.join() && g.name === before.name, 'one tap: an endless run, with the hero, the name and the room of before'); check(/Endless run/.test(await says()), 'he says what it is: ' + await says()); check(await page.locator('.kind[data-kind=endless-run]').getAttribute('aria-checked') === 'true', 'the card is marked'); await shot('run');
   const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); check(wide[0] <= wide[1], 'nothing hangs over the edge ' + wide);
@@ -369,6 +369,40 @@ async function kinds(browser, name, how, url) {
   const link = await page.evaluate(() => Remi.link.pack(Remi.app.now()).then((t) => Remi.link.unpack(t))); check(link.kind === 'endless-run', 'a link holds the run');
   let n = 0; while ((await now(page)).kind && n++ < 30) { await page.locator('#undo').click(); await wait(130); } await wait(700); g = await now(page); check(!g.kind && JSON.stringify({ ...g, way: 0 }) === JSON.stringify({ ...before, way: 0 }), `Undo leads back into the room, nothing is lost (${n} steps)`); w = await was(); check(w.y > 450 || w.mode === 'title', 'and the game shows it'); await tool('room'); check(await page.locator('#panelTitle').textContent() === 'Room' && await page.locator('.map').count() === 1, 'Room is a room again'); await shot('back');
   await wait(400); await tell('make it an endless runner'); check((await now(page)).kind === 'endless-run', 'a wish makes it too'); check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
+/** Run and shoot: a long roof that one draws, a gun with dials, the big one, a ring for the left thumb. phone: upright, 360 wide; side: the same on its side. */
+async function roofs(browser, name, how, url) {
+  console.log('\n--- roofs, ' + name); const errors = [], phone = name !== 'desk', page = await open(browser, how, errors, url); await ready(page); await wait(700); page.setDefaultTimeout(15000);
+  const tool = async (id) => { if (name === 'side') { await page.locator('.menuBtn').first().tap(); await wait(350); } const b = page.locator((name === 'phone' ? '.tabs ' : '#nav ') + `[data-tool=${id}]`); await (phone ? b.tap() : b.click()); await wait(400); }, shot = (what) => page.screenshot({ path: path.join(SHOTS, `roofs-${name}-${what}.png`) }), was = () => page.evaluate(() => Remi.app.game()), says = () => page.locator('#says').textContent(), tell = async (t) => { await page.locator('#wish').fill(t); await page.locator('#wish').press('Enter'); await wait(500); };
+  const fits = async (what) => { const w = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); check(w[0] <= w[1], `${what}: nothing hangs over the edge ${w}`); };
+  await page.evaluate(() => { const h = RemiPage.heard; window.heard = []; RemiPage.heard = (l) => { heard.push(JSON.parse(l)); h(l); }; const t = RemiPage.tell; window.sent = []; RemiPage.tell = function (l) { sent.push(JSON.parse(l)); return t.apply(this, arguments); }; });
+  await tool('hero'); await page.getByRole('radio', { name: 'Tin' }).click(); await wait(300); const before = await now(page);
+  await tool('name'); await page.locator('.kind[data-kind=run-shoot]').scrollIntoViewIfNeeded(); await shot('cards'); await fits('the cards');
+  const card = page.locator('.kind[data-kind=run-shoot]'); await (phone ? card.tap() : card.click()); await wait(1500); let g = await now(page);
+  check(g.kind === 'run-shoot' && g.hero.look === 'tin' && g.name === before.name && g.room[0].length === 120 && g.gun.rate === 50, 'one tap: roofs in the rain, with the hero and the name of before'); check(/Run and shoot/.test(await says()), 'he says what it is: ' + await says()); await shot('roof'); await fits('the roof');
+  await tool('room'); await wait(600); check(await page.locator('.map').count() === 1 && await page.locator('.signs button').count() === 12, 'the roof is a room to draw in, with signs of its own'); await shot('room'); await fits('Room');
+  await page.getByRole('button', { name: 'Show me' }).click(); await page.waitForFunction(() => Remi.app.game().mode === 'won', null, { timeout: 90000 }); check(true, 'Show me: he goes over all roofs to the light'); await shot('shown'); check(await page.evaluate(() => !heard.some((w) => w.e === 'big')), 'and the big one slept on');
+  await tool('feel'); check(await page.locator('[id^=s-gun-]').count() === 5, 'Feel has five dials for the gun'); await page.locator('#s-gun-rate').fill('90'); await wait(500); check((await now(page)).gun.rate === 90, 'a dial turns'); await shot('feel'); await fits('Feel');
+  await tell('heavier shots'); check((await now(page)).gun.power === 70, 'a wish does it too: ' + await says()); await tell('one more flyer'); check(/3 flyers/.test(await says()), await says());
+  await tell('steam yard'); await wait(900); g = await now(page); check(g.kind === 'run-shoot' && g.world.time === 'evening', 'another beginning, another place: ' + await says()); await shot('yard');
+  await tell('up the chimney'); await wait(900); await shot('chimney'); await tell('over the roofs'); await wait(900);
+  await (phone ? page.locator('#play').tap() : page.locator('#play').click()); await wait(1200); await page.evaluate(() => { heard.length = 0; sent.length = 0; });
+  if (phone) {
+    const s = await page.evaluate(() => { const c = [...document.querySelectorAll('.thumb')].filter((b) => b.offsetWidth && b.dataset.act !== 'pause').map((b) => { const r = b.getBoundingClientRect(); return { a: b.dataset.act, x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2, words: b.innerText.trim() }; }); return { c, near: c.filter((p) => c.some((q) => q !== p && Math.hypot(p.x - q.x, p.y - q.y) < p.r + q.r)).map((p) => p.a), out: c.filter((p) => p.x - p.r < 0 || p.y - p.r < 0 || p.x + p.r > innerWidth || p.y + p.r > innerHeight).map((p) => p.a) }; });
+    check(s.c.map((p) => p.a).sort().join() === 'attack,dash,jump,ring' && !s.near.length && !s.out.length, `thumbs have a ring, Shoot, Jump and Dash, each alone and whole ${JSON.stringify([s.near, s.out])}`); check(s.c.find((p) => p.a === 'attack').words === 'Shoot', 'Hit is called Shoot here');
+    const ring = s.c.find((p) => p.a === 'ring'), hit = s.c.find((p) => p.a === 'attack'), cdp = await page.context().newCDPSession(page), send = (type, list) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: list }), at = (a) => ({ x: ring.x + Math.cos(a) * ring.r * 0.6, y: ring.y + Math.sin(a) * ring.r * 0.6, id: 1 });
+    await send('touchStart', [at(0)]); await wait(120); for (const a of [-0.25, -0.5]) { await send('touchMove', [at(a * Math.PI)]); await wait(80); } await send('touchStart', [at(-0.5 * Math.PI), { x: hit.x, y: hit.y, id: 2 }]); await wait(180); await shot('thumbs'); await send('touchEnd', [at(-0.5 * Math.PI)]); await wait(60); await send('touchEnd', []); await wait(200);
+    const told = await page.evaluate(() => sent.filter((w) => w.do === 'press').map((w) => (w.down ? '+' : '-') + w.act)); check(/^\+right \+up -right \+attack (-attack -up|-up -attack)$/.test(told.join(' ')), 'one thumb slides from right over right and up to up, the other shoots: ' + told.join(' '));
+  } else {
+    await page.keyboard.down('ArrowUp'); await page.keyboard.down('KeyX'); await wait(120); await shot('up'); await page.keyboard.up('KeyX'); await page.keyboard.up('ArrowUp'); await wait(200);
+    await page.keyboard.down('KeyX'); await wait(900); await shot('holds'); await page.keyboard.up('KeyX'); await wait(70); await shot('big'); check(true, 'keys: up and X, and X held');
+  }
+  if (phone) await page.locator('#leave').tap(); else { await page.keyboard.press('Escape'); await wait(500); if (await page.evaluate(() => document.body.classList.contains('playing'))) await page.locator('#leave').click(); } await wait(900);
+  await page.reload(); await ready(page); await wait(700); check((await now(page)).kind === 'run-shoot', 'after a reload it is the same game');
+  const link = await page.evaluate(() => Remi.link.pack(Remi.app.now()).then((t) => Remi.link.unpack(t))); check(JSON.stringify(link.room) === JSON.stringify((await now(page)).room) && link.gun.rate === (await now(page)).gun.rate, 'a link holds the roof and the gun');
+  let n = 0; while ((await now(page)).kind && n++ < 40) { await page.locator('#undo').click(); await wait(130); } g = await now(page); check(!g.kind && JSON.stringify({ ...g, way: 0 }) === JSON.stringify({ ...before, way: 0 }), `Undo leads back into the first room, nothing is lost (${n} steps)`);
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
 /** A phone's keyboard takes half of the picture: the box one types in stays whole, on top, and nothing hangs over the side. */
@@ -503,6 +537,9 @@ async function thumbs(browser, url) {
     if (!ONLY || ONLY === 'sound') await sound(browser, url);
     if (!ONLY || /^kinds(-desk)?$/.test(ONLY)) await kinds(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^kinds(-phone)?$/.test(ONLY)) await kinds(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (!ONLY || /^roofs(-desk)?$/.test(ONLY)) await roofs(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
+    if (!ONLY || /^roofs(-phone)?$/.test(ONLY)) await roofs(browser, 'phone', { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (!ONLY || /^roofs(-side)?$/.test(ONLY)) await roofs(browser, 'side', { viewport: { width: 740, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
     for (const [w, h] of [[320, 523], [360, 515], [375, 508], [375, 485], [375, 602], [390, 619], [430, 694]]) if (!ONLY || ONLY === 'small' || ONLY === `small-${h}`) await small(browser, url, w, h);
     if (!ONLY || ONLY === 'small' || ONLY === 'nobody') await nobody(browser, url);
