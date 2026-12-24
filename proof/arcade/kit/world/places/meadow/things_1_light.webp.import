@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dwq07oi30f6x1"
+path="res://.godot/imported/things_1_light.webp-781be844ba73bd9798cace102f7345bb.image"
+
+[deps]
+
+source_file="res://kit/world/places/meadow/things_1_light.webp"
+dest_files=["res://.godot/imported/things_1_light.webp-781be844ba73bd9798cace102f7345bb.image"]
+
+[params]
+

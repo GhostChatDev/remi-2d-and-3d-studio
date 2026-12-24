@@ -35,10 +35,20 @@ test('a copy of the studio as one file', { skip }, async (t) => {
   fs.mkdirSync(copy);
   assert.strictEqual(spawnSync('tar', ['-xzf', file, '-C', copy]).status, 0);
 
-  await t.test('lacks only pictures and sounds of the handbook and the example games', () => {
+  await t.test('lacks only pictures and sounds of the handbook and the example games, and what a command makes anew', () => {
     const gone = git('ls-tree', '-r', '-z', '--name-only', 'HEAD').stdout.split('\0').filter((f) => f && !fs.existsSync(path.join(copy, f)));
     const wrong = gone.filter((f) => !/^((design|proof\/arcade\/games)\/.*\.(png|wav|ogg|res|glb)|handoff\/pictures\/[^/]+\.jpg)$/.test(f));
-    assert.deepStrictEqual(wrong, []);
+    // What a command makes anew: allowed only while the text or code it is made from is in the copy.
+    const madeFrom = (f) => {
+      const [, place] = f.match(/^(proof\/arcade\/kit\/world\/places\/[^/]+\/)[^/]+\.webp$/) || [];
+      const [, band] = f.match(/^(proof\/arcade\/kit\/sound\/bands\/[^/]+)\.res$/) || [];
+      if (place) return [place + 'place.txt', 'tools/pictures/place.py'];
+      if (band) return [band + '.txt', 'proof/arcade/kit/sound/tools/make_sounds.gd'];
+      if (/^proof\/(relay-yard\/sound\/[^/]+|ember-post\/sound\/music)\.wav$/.test(f)) return ['proof/relay-yard/sound/make_sounds.gd'];
+      return [];
+    };
+    const lost = wrong.filter((f) => !madeFrom(f).length || !madeFrom(f).every((from) => fs.existsSync(path.join(copy, from))));
+    assert.deepStrictEqual(lost, []);
     for (const f of ['AGENTS.md', 'tools/studio.gd', 'starters/side-action/art/hero.png', 'starters/side-action/game/tune.res', 'proof/arcade/kit/sound/kit.json']) {
       assert.ok(fs.existsSync(path.join(copy, f)), f);
     }
