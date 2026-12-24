@@ -16,17 +16,20 @@ const CALM: int = 130
 ## Half hearts that a fall into a gap costs.
 const FALL: int = 2
 
+## Everything that hurts, and nothing else: rim, body, heart, and how it glows on the wet roof. Not the gold of coins, not the light of any hero.
+const DANGER: Dictionary = {"rim": Color("#2a0820"), "body": Color("#ff2e74"), "heart": Color("#ffffff"), "tail": Color("#b3206e")}
+
 ## How a shot sounds: lines of parts, as in kit/sound/snd_layers.gd.
 const SOUND: Dictionary = {
 	"gun": "push x1.5 | puff +1 x1.35 | crack_1 -2 x0.8", "gun_big": "crack_3 | body_3 | rush +2 | tail_3", "gun_full": "on_glass_1 -3 x1.3",
-	"hiss": "puff -7 x1.7", "steam": "rush -4 x0.8 | puff", "boil": "grind -4 | warn -6",
+	"hiss": "puff -7 x1.7", "steam": "rush -4 x0.8 | puff", "boil": "grind -4 | warn -6", "clang": "on_metal_1 -5 x0.7",
 }
 
 ## The others, each with its letter in ROOM: what is different from the kettle. look: its sheet in art/. hp and damage: times that of the kettle.
 const FOES: Dictionary = {
 	"y": {"look": "flyer", "kind": "flyer", "brain": "hover", "flies": true, "size": Vector2i(30, 34), "hp": 0.5, "damage": 1.0, "speed": 0.9, "sight": 300, "sight_y": 260, "rest": 74, "weight": 1.0, "colour": Color("#b8b0e0"),
 		"pattern": {"type": "aimed", "warn": 30, "shots": 1, "active": 10, "recover": 24, "shot": {"speed": 3.4, "size": 12, "clip": "spark"}}},
-	"r": {"look": "stove", "kind": "charger", "brain": "walk", "size": Vector2i(54, 52), "hp": 2.0, "damage": 1.5, "speed": 0.8, "sight": 300, "sight_y": 80, "rest": 44, "weight": 0.5, "poise": 6, "colour": Color("#a8605c"),
+	"r": {"look": "stove", "kind": "charger", "brain": "walk", "size": Vector2i(54, 52), "hp": 2.0, "damage": 2.0, "speed": 0.8, "sight": 300, "sight_y": 80, "rest": 44, "weight": 0.5, "poise": 6, "colour": Color("#a8605c"),
 		"pattern": {"type": "charge", "warn": 38, "speed": 5.6, "steps": 74, "active": 21, "recover": 26, "dizzy": 100}},
 }
 
@@ -67,3 +70,8 @@ static func pattern(of: Dictionary) -> Dictionary:
 	if out.get("shot", {}).has("speed"):
 		out.shot.speed = float(out.shot.speed) * TIMES.sparks
 	return out
+
+
+## How far a spark reaches from its middle in the picture, with its points (steam.gd).
+static func spark(shot: Dictionary) -> float:
+	return int(shot.get("size", 12)) * 0.5 + 3.0

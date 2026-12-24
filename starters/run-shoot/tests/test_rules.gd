@@ -232,7 +232,7 @@ func _sparks() -> void:
 		var shots := [0]
 		foe.fired.connect(func(_t: String) -> void: shots[0] += 1)
 		for i in 60 * 6:
-			var near_: bool = ActShots.current.list.any(func(s: Dictionary) -> bool: return s.team == ActBox.FOE and absf(s.at.x - hero.position.x) < absf(s.v.x) * 14.0)
+			var near_: bool = ActShots.current.list.any(func(s: Dictionary) -> bool: return s.team == ActBox.FOE and absf(s.at.x - hero.position.x) < 100.0)
 			held = ActInput.DOWN if how == "ducks" else 0
 			if how == "jumps" and (near_ or not hero.on_floor):      # forward: then the row is soon over
 				held = ActInput.RIGHT | (ActInput.JUMP if hero.on_floor or hero.vel.y < 0.0 else 0)
@@ -248,6 +248,19 @@ func _sparks() -> void:
 			_fair(shots[0] >= 3 and hurt == 0, "who %s in time is not hit by %d sparks: %d" % [how, shots[0], hurt])
 		foe.free()
 	held = 0
+	var sheet := SprSheet.open("res://art/hero")
+	var low: float = float(GameData.FOE.pattern.high) - GameKitchen.spark(GameData.FOE.pattern.shot)
+	for clip: String in ["crouch", "crouch_aim"]:
+		check(tallest(sheet, clip) <= low, "one sees that ducking helps: the sparks fly %.0f px over the ground, his head in '%s' ends at %.0f" % [low, clip, tallest(sheet, clip)])
+
+
+## How high the highest picture of a clip stands over his feet.
+static func tallest(sheet: SprSheet, clip: String) -> float:
+	var most := 0.0
+	for phase: String in sheet.clips[clip]:
+		for i in sheet.count(clip, phase):
+			most = maxf(most, sheet.pivot(clip, phase, (i + 0.5) / sheet.count(clip, phase)).y - 1.0)
+	return most
 
 
 ## What a plain player must be able to do. With numbers from the sliders it is only told.
@@ -359,12 +372,37 @@ func _door() -> void:
 	await _again()
 	hero.place(room.boss.position - Vector2(int(GameKitchen.BOSS.wakes) * room.map.tile - 20, 0))
 	await frames(4)
+	room.coins.lie.pop_back()
+	var had := room.coins.has()
+	game.clock = 1000
 	hero.take({"damage": 999, "dir": -1})
 	await frames(5)
 	game.start()
 	await frames(5)
 	room = game.room
+	check(room.coins.has() == had and (had > 0 or room.coins.all == 0) and game.clock > 1000 and game.clock < 1020, "with his coins and his time: %d, %d" % [room.coins.has(), game.clock])
 	check(room.hero.position.x > room.map.area().size.x * 0.4 and room.boss.st == "sleep", "who falls there begins again before its door")
 	game.start()
 	await frames(5)
-	check(game.room.hero.position.distance_to(game.room.map.spawn("P")) < 30.0, "and from the beginning when he wants to")
+	check(game.room.hero.position.distance_to(game.room.map.spawn("P")) < 30.0 and game.room.coins.has() == 0 and game.clock < 20, "and from the beginning when he wants to, with nothing")
+	await _rings()
+
+
+## While it becomes another a shot rings off: one sees it, one hears it, and it takes nothing.
+func _rings() -> void:
+	await _again()
+	var boss := room.boss
+	hero.god = true
+	hero.place(boss.position - Vector2(200, 0))
+	await frames(4)
+	boss.take({"damage": boss.hp - int(boss.data.hp * float(GameKitchen.BOSS.phases[1].from)), "dir": 1})
+	SndBox.forget_counts()
+	var left := boss.hp
+	var rang := [0]
+	boss.rang.connect(func(_at: Vector2) -> void: rang[0] += 1)
+	hero.facing = 1
+	held = ActInput.ATTACK
+	await frames(3)
+	held = 0
+	await frames(24)
+	check(boss.st == "change" and rang[0] == 1 and boss.hp == left and SndBox.count("clang") > 0, "while it changes a shot rings off: %d" % rang[0])

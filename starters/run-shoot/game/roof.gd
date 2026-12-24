@@ -3,12 +3,13 @@ extends GameRoom
 ## A long roof in the rain in place of a room (room.gd): kettles, a gunner, and at the end the big one. The light at the goal is cold until it lies
 ## there; without a B in ROOM it burns from the beginning. Who falls before the big one begins again before its door.
 
-static var again: Array = []           # [ROOM, where] of the last try, if it ended at the big one
+static var again: Array = []           # [ROOM, where, coins that still lie there, steps so far] of the last try, if it ended at the big one
 
 var boss: GameBoiler
 var arena: Rect2i                      # while the big one is awake
 var steam: GameSteam
 var lit: int = 0                       # steps since the light burns
+var _took: int = 0                     # steps of the try before, when it goes on at the door
 var quiet: bool = false                # somebody only looks for the way: the big one sleeps on, and the light burns all the same
 
 
@@ -48,18 +49,23 @@ func _ready() -> void:
 	if boss != null:
 		boss.place(boss.position)
 		place.light_on(boss)
+		boss.rang.connect(func(at: Vector2) -> void:
+			ActJuice.burst(at, 3, Color("#aebac8"))
+			_sound("clang", at))
 		boss.phase_changed.connect(func(_i: int) -> void:
 			_sound("steam", boss.position)
 			steam.puffs(boss.middle(), 26, 3.0)
 			place.answer(boss.position, 2.0)
 			_warm(GameKitchen.BOSS.warmth))
-	if again.size() == 2 and again[0] == GameData.ROOM:
+	if again.size() == 4 and again[0] == GameData.ROOM:        # his coins and his time go on: what he has done is done
 		hero.place(again[1])
 		camera.follow(hero)
+		coins.lie.assign(again[2])
+		_took = again[3]
 	again = []
 	hero.died.connect(func() -> void:
 		if boss != null and is_instance_valid(boss) and boss.awake():
-			again = [GameData.ROOM, Vector2(arena.position.x + GameData.TILE * 2, boss.home.y)])
+			again = [GameData.ROOM, Vector2(arena.position.x + GameData.TILE * 2, boss.home.y), coins.lie.duplicate(), _main().clock if _main() != null else 0])
 
 
 func _who() -> GameHero:
@@ -74,7 +80,18 @@ func reached() -> bool:
 	return burns() and lit > 0 and super()
 
 
+## The game round this roof: it counts the time.
+func _main() -> GameMain:
+	var n := get_parent()
+	while n != null and not n is GameMain:
+		n = n.get_parent()
+	return n
+
+
 func _physics_process(delta: float) -> void:
+	if _took > 0 and teaches and _main() != null:
+		_main().clock += _took
+		_took = 0
 	(hero as GameGunner).shoots = teaches
 	if not teaches:                    # behind the title, and on the stage of the films: they only stand there
 		for f: Variant in foes:
@@ -125,11 +142,24 @@ func _wet() -> void:
 ## Steam shuts the way back, the picture stays, and it opens its eyes.
 func _wake() -> void:
 	var t := GameData.TILE
+	var flat := _flat_round(boss)
 	var from := mini(int(boss.position.x) - int(GameKitchen.BOSS.arena[0]) * t, int(hero.position.x) - t * 2)
-	var to := maxi(int(boss.position.x) + int(GameKitchen.BOSS.arena[1]) * t, from + GameData.PICTURE.x)
-	to = mini(to, int(map.area().end.x))
+	var to := int(boss.position.x) + int(GameKitchen.BOSS.arena[1]) * t
+	if flat.x > from and flat.x < hero.position.x - t:         # it begins behind the chimney, not on it
+		from = int(flat.x)
+	if flat.y - from >= GameData.PICTURE.x:
+		to = mini(to, int(flat.y))
+	to = mini(maxi(to, from + GameData.PICTURE.x), int(map.area().end.x))
 	from = maxi(mini(from, to - GameData.PICTURE.x), 0)
+	var half := boss.size.x * 0.5 + 4.0
+	if mini(to, int(flat.y)) - maxi(from, int(flat.x)) < int(boss.size.x) * 4:      # little room for it: then the picture is all there is, and it is always in it
+		from = clampi(int(clampf(from, hero.position.x + t * 2 - GameData.PICTURE.x, hero.position.x - t * 2)), maxi(int(boss.position.x + half) - GameData.PICTURE.x, 0), int(boss.position.x - half))
+		to = from + GameData.PICTURE.x
 	arena = Rect2i(from, int(map.area().position.y), to - from, int(map.area().size.y))
+	boss.yard = Vector2(maxf(from, flat.x) + half, minf(to, flat.y) - half)
+	if boss.yard.x > boss.yard.y:                               # hardly wider than itself
+		boss.yard = Vector2(boss.position.x, boss.position.x)
+	boss.ground = boss.position.y
 	camera.lock = arena
 	boss.start()
 	_sound("boil", boss.position)
@@ -138,19 +168,36 @@ func _wake() -> void:
 	place.answer(boss.position, 2.0)
 
 
+## From where to where the ground is flat and free round somebody as tall as this one: x and x, in px.
+func _flat_round(who: ActBody) -> Vector2:
+	var t := map.tile
+	var row := roundi(who.position.y / t)
+	var free := func(x: int) -> bool:
+		if x < 0 or x >= map.cols or row >= map.rows or not map.kind(x, row) in [ActMap.SOLID, ActMap.ONE_WAY]:
+			return false
+		return range(maxi(row - ceili(float(who.size.y) / t), 0), row).all(func(y: int) -> bool: return map.kind(x, y) != ActMap.SOLID)
+	var a := int(who.position.x) / t
+	var b := a
+	while free.call(a - 1):
+		a -= 1
+	while free.call(b + 1):
+		b += 1
+	return Vector2(a * t, (b + 1) * t)
+
+
+## He can not go out until it is over. The big one keeps to its yard by itself.
 func _hold() -> void:
 	if burns():
 		arena = Rect2i()
 		camera.lock = Rect2i()
 		return
 	var half := hero.size.x * 0.5 + 6.0
-	for who: ActBody in [hero, boss]:
-		if who.position.x < arena.position.x + half:
-			who.position.x = arena.position.x + half
-			who.vel.x = maxf(who.vel.x, 0.0)
-		elif who.position.x > arena.end.x - half:
-			who.position.x = arena.end.x - half
-			who.vel.x = minf(who.vel.x, 0.0)
+	if hero.position.x < arena.position.x + half:
+		hero.position.x = arena.position.x + half
+		hero.vel.x = maxf(hero.vel.x, 0.0)
+	elif hero.position.x > arena.end.x - half:
+		hero.position.x = arena.end.x - half
+		hero.vel.x = minf(hero.vel.x, 0.0)
 
 
 ## What falls leaves warmth: half a heart back.

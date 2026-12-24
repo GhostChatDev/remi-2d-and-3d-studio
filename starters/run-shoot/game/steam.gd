@@ -87,7 +87,7 @@ func _hiss() -> void:
 			var warm: bool = s.team == ActBox.FOE
 			for i in 2 if s.size < 12 else 5:
 				cloud(s.at, Vector2(-signf(s.v.x) * _dice.randf_range(0.0, 1.0), _dice.randf_range(-1.4, -0.4)), 2.0 + s.size * 0.12, _dice.randi_range(16, 32))
-			ActJuice.burst(s.at, 5 if warm else 3, GameData.COLOURS.goal if warm else Color("#" + GameData.FEEL.blade[3]))
+			ActJuice.burst(s.at, 5 if warm else 3, GameKitchen.DANGER.body if warm else Color("#" + GameData.FEEL.blade[3]))
 			SndLayers.play("hiss", {"weight": 1}, s.at, GameKitchen.SOUND)
 	_air = ActShots.current.list.duplicate() if ActShots.current != null else ([] as Array[Dictionary])
 
@@ -120,39 +120,58 @@ func _disc(c: CanvasItem, middle: Vector2, r: float, colour: Color, grain: float
 		y += grain
 
 
-## Called by ActShots for every shot. His: a cold bolt, long and flat. Theirs: a round warm spark with a dark edge and a tail, never the other way round.
+## Called by ActShots for every shot. His: a long flat bolt, white where it is hot. Theirs: a small star with points that turn, pink with a dark rim: whoever
+## sees a star jumps or ducks, whoever sees something round and golden takes it.
 func paint_shot(c: ActShots, s: Dictionary) -> void:
 	var at: Vector2 = s.at.round()
 	var way: Vector2 = s.v.normalized()
+	var r: float = s.size * 0.5
 	if s.team == ActBox.HERO:
 		if s.age < 2:
 			return                         # still in the light of the muzzle
-		var cold: Array = GameData.FEEL.blade
+		var own: Array = GameData.FEEL.blade
 		var big: bool = s.size > 12
-		var r: float = s.size * 0.5
-		for i in range(7 if big else 5, -1, -1):
-			var w := r * (1.0 - i * (0.13 if big else 0.18))
-			_disc(c, at - way * i * (6.0 if big else 4.0), w + 1.0, Color("#" + cold[1 if i > 2 else 2]))
-		_disc(c, at, r, Color("#" + cold[3]))
-		_disc(c, at + way * r * 0.3, r * 0.6, Color.WHITE)
+		var long := 7 if big else 6
+		for part: Array in [[1.0, own[0], own[1]], [0.0, own[2], own[3]]]:      # first all of the rim, then all of the light
+			for i in range(long, -1, -1):
+				var w := r * (1.0 - i * (0.12 if big else 0.13))
+				_disc(c, at - way * i * (6.0 if big else 5.0), w + part[0], Color("#" + part[1 if i > long / 2 else 2]))
+		for i in range(long / 2, -1, -1):
+			_disc(c, at - way * i * 5.0, r * (0.66 - i * 0.1), Color.WHITE)
 		return
-	var r: float = s.size * 0.5
-	var hot: Color = GameData.COLOURS.goal
-	var red: Color = GameData.COLOURS.health
+	var hot: Dictionary = GameKitchen.DANGER
 	if s.clip == "wave":
 		var beat: int = s.age / 3 % 2
 		for i in 5:
 			var tall: float = s.size * [0.5, 0.85, 1.3, 0.9, 0.45][i] + (3.0 if (i + beat) % 2 == 0 else 0.0)
 			var x: float = at.x - signf(way.x) * (i - 1) * 6.0 - 3.0
-			c.draw_rect(Rect2(x, at.y + r - tall, 7, tall), Color("#2a0f1c"))
-			c.draw_rect(Rect2(x + 1, at.y + r - tall + 2, 5, tall - 2), red if i > 2 else hot)
-			c.draw_rect(Rect2(x + 2, at.y + r - tall * 0.5, 3, tall * 0.5), Color.WHITE if i < 3 else hot)
+			c.draw_rect(Rect2(x, at.y + r - tall, 7, tall), hot.rim)
+			c.draw_rect(Rect2(x + 1, at.y + r - tall + 2, 5, tall - 2), hot.tail if i > 2 else hot.body)
+			c.draw_rect(Rect2(x + 2, at.y + r - tall * 0.5, 3, tall * 0.5), hot.heart if i < 3 else hot.body)
 		return
-	for i in range(3, 0, -1):              # embers behind it
-		_disc(c, at - way * i * (r + 1.0) + Vector2(0, sin(s.age * 0.8 + i * 2.0) * 1.5), r * (0.75 - i * 0.16), Color(red, 0.75 - i * 0.15))
-	_disc(c, at, r + 2.0, Color("#2a0f1c"))
-	_disc(c, at, r, red if s.clip == "coal" else hot)
-	_disc(c, at - way, r * 0.5, Color.WHITE if s.age / 4 % 2 == 0 else Color("#fff4a0"))
+	if s.clip == "spit":                   # out of the spout, and up to its height
+		at.y += roundf(10.0 * maxf(1.0 - s.age / 9.0, 0.0))
+	for i in range(3, 0, -1):              # what it loses on its way
+		_star(c, at - way * i * (r + 1.0), r * (0.62 - i * 0.12), s.age / 3 + i, hot.tail)
+	_star(c, at, r + 1.0, s.age / 3, hot.rim)
+	_star(c, at, r, s.age / 3, hot.body)
+	_disc(c, at, maxf(r * 0.45, 2.0), hot.heart)
+
+
+## Four points and a body, out of whole px. Every other time the points stand askew.
+func _star(c: CanvasItem, at: Vector2, r: float, turn: int, colour: Color) -> void:
+	_disc(c, at, r * 0.8, colour)
+	var long := roundf(r + 2.0)
+	if turn % 2 == 0 or ActJuice.calm:
+		c.draw_rect(Rect2(at - Vector2(long, 1), Vector2(long * 2.0, 2)), colour)
+		c.draw_rect(Rect2(at - Vector2(1, long), Vector2(2, long * 2.0)), colour)
+		c.draw_rect(Rect2(at - Vector2(long - 2.0, 2), Vector2(long * 2.0 - 4.0, 4)), colour)
+		c.draw_rect(Rect2(at - Vector2(2, long - 2.0), Vector2(4, long * 2.0 - 4.0)), colour)
+	else:
+		for i: float in [r * 0.5, r * 0.8]:
+			for x: float in [-i, i]:
+				for y: float in [-i, i]:
+					c.draw_rect(Rect2((at + Vector2(x, y)).round() - Vector2(2, 2), Vector2(4, 4)), colour)
 
 
 func _draw() -> void:
@@ -173,12 +192,12 @@ func _draw() -> void:
 func _draw_glow(view: Rect2i) -> void:
 	var spots: Array = []                  # x, y, half as wide, colour
 	for s in ActShots.current.list if ActShots.current != null else []:
-		spots.append([s.at, s.size * 1.3, GameData.COLOURS.goal if s.team == ActBox.FOE else Color("#" + GameData.FEEL.blade[2])])
+		spots.append([s.at, s.size * 1.3, GameKitchen.DANGER.body if s.team == ActBox.FOE else Color("#" + GameData.FEEL.blade[2])])
 	for f in flashes:
 		spots.append([f.at, 60.0 if f.big else 26.0, Color("#" + GameData.FEEL.blade[3])])
 	for f: Variant in room.foes:
 		if is_instance_valid(f) and f.st == "warn":
-			spots.append([f.position - Vector2(0, 10), 12.0 + 16.0 * f.state().t, GameData.COLOURS.goal])
+			spots.append([f.position - Vector2(0, 10), 12.0 + 16.0 * f.state().t, GameKitchen.DANGER.body])
 	for spot: Array in spots:
 		var top := top_at(spot[0].x)
 		var far: float = top - spot[0].y

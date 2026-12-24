@@ -40,6 +40,13 @@ func _buttons(held_: int) -> int:
 	return (held_ & ~ActInput.ATTACK) | ActInput.SHOOT if _held_for == "gun" else held_
 
 
+## While nothing can hurt him he shines, on and off, and is never half gone: on a small picture at night that is just when one looks for him.
+func show_picture() -> void:
+	super()
+	var shines := modulate.a < 1.0
+	modulate = Color(2.6, 2.5, 2.3) if shines and not ActJuice.calm else (Color(1.5, 1.5, 1.45) if shines else Color.WHITE)
+
+
 ## Somebody so near before him that a shot would have no way.
 func _face_to_face() -> bool:
 	var b := box()

@@ -35,10 +35,10 @@ const FEEL: Dictionary = {
 }
 
 ## The kettle: any number of ActFoe.REST and KINDS (kit/action/act_foe.gd). material: what it sounds and breaks like. spit: `shots` sparks in a flat
-## line, `high` px over the ground, one after the other, `every` so many steps: one jumps over them or ducks under them. warn: steps between the sign and the first.
+## line, `high` px over the ground, one after the other, `every` so many steps: one jumps over them or ducks under them. damage: half hearts. warn: steps between the sign and the first.
 const FOE: Dictionary = {
-	"kind": "shooter", "size": Vector2i(40, 62), "hp": 8, "damage": 2, "touch": false, "speed": 0.0, "sight": 400, "sight_y": 60, "rest": 64, "juggle": 8, "bounce": 0.4, "material": "metal", "colour": Color("#e88a4c"),
-	"pattern": {"type": "spit", "clip": "projectile", "warn": 34, "shots": 3, "every": 13, "active": 26, "recover": 26, "high": 53, "shot": {"speed": 4.4, "size": 12, "clip": "spark"}},
+	"kind": "shooter", "size": Vector2i(40, 62), "hp": 8, "damage": 1, "touch": false, "speed": 0.0, "sight": 400, "sight_y": 60, "rest": 64, "juggle": 8, "bounce": 0.4, "material": "metal", "colour": Color("#e88a4c"),
+	"pattern": {"type": "spit", "clip": "projectile", "warn": 34, "shots": 3, "every": 13, "active": 26, "recover": 26, "high": 73, "shot": {"speed": 4.4, "size": 12, "clip": "spit"}},
 }
 
 ## One sign is one tile. # roof, - platform to jump through, ^ spikes, P hero, f kettle, y the one that flies, r the stove that charges, B the big one, G goal,
@@ -66,8 +66,8 @@ const ROOM: Array[String] = [
 	"#......................................................................................................................#",
 	"#............................................oo.....oooo...............................................................#",
 	"#......................oo...........................----...............oo..............................................#",
-	"#..............................b..........2..........l..........f......................................................#",
-	"#.........................##################...................###............................##.......................#",
+	"#..............................b..........2..........l.................................................................#",
+	"#.........................##################....................f.............................##.......................#",
 	"#...P....a...c...f..1.....##################.............f...3.###..4...........d.........r.5.##..6...........B.....G..#",
 	"######################....##################....######################....##############################################",
 	"######################....##################....######################....##############################################",

@@ -383,6 +383,7 @@ func _roof() -> void:
 	big.take({"name": "x", "damage": 9999, "dir": 1, "knock": 0.0, "break": true})
 	await frames(200)
 	check(_heard("big").any(func(w: Dictionary) -> bool: return w.how == "down") or big.awake(), "and that it is down %s" % [_heard("big")])
+	await _kept_place(roof)
 	await _tell({"do": "again"})
 	game.studio = true
 	await frames(900)
@@ -400,3 +401,29 @@ func _roof() -> void:
 	check(game.drawing, "the roof can be drawn")
 	await _tell({"do": "draw", "on": false})
 	game.queue_free()
+
+
+## A dial or a drawn coin leaves him where he is. Another beginning, or a kettle right there, and he begins at the start, whole, with time to look round.
+func _kept_place(roof: Dictionary) -> void:
+	await _tell({"do": "choose", "choices": roof})
+	await _tell({"do": "again"})
+	var room := game.room as GameRoof
+	room.hero.place(Vector2(24 * 12.5, room.hero.position.y))
+	await frames(3)
+	var at := game.room.hero.position
+	var lines: Array = roof.room.duplicate()
+	lines[21] = lines[21].substr(0, 3) + "o" + lines[21].substr(4)
+	await _tell({"do": "choose", "choices": limits.clean(roof.merged({"room": lines}, true))}, 2)
+	check(game.room.hero.position.distance_to(at) < 4.0 and game.room.coins.all > 0, "a coin is drawn: he stays where he is")
+	game.room.hero.place(Vector2(532, game.room.hero.position.y))
+	game.room.hero.hp = 3
+	var yard := limits.clean((limits.all.games["run-shoot"].starts.yard.game as Dictionary).merged({"kind": "run-shoot"}))
+	await _tell({"do": "choose", "choices": yard}, 2)
+	room = game.room
+	check(room.hero.position.distance_to(room.map.spawn("P")) < 30.0 and room.hero.hp == room.hero.feel.max_hp, "another beginning: he stands at its start, whole: %s" % room.hero.position)
+	var foe := room.foes[0]
+	room.hero.place(foe.position - Vector2(40, 0))
+	await _tell({"do": "choose", "choices": limits.clean(yard.merged({"hero": {"look": "remi"}}, true))}, 2)
+	room = game.room
+	check(room.hero.position.distance_to(room.map.spawn("P")) < 30.0, "another hero, and somebody waited right there: he begins at the start")
+	await _tell({"do": "choose", "choices": roof})

@@ -20,6 +20,7 @@ const IDLE: int = 300                            # steps without a button: nobod
 const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
 const PAINT: Shader = preload("res://remi/paint.gdshader")
 const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run", "run-shoot": "res://remi/kinds/run-shoot"}      # what tools/build.js laid there; "side-action" is the game itself
+const OTHER: int = 60                            # signs that differ: from here on it is another room
 const EVERY: int = 6                             # steps between two words about where the hero is
 const THUMBS: Dictionary = {"begin": "TAP TO PLAY", "keys": "", "again": "TAP: AGAIN"}      # instead of those in GameData.WORDS
 const CALM: int = 30                             # steps after the end in which a tap is still one of the fight
@@ -213,7 +214,7 @@ func choose(new: Dictionary) -> void:
 		if played:
 			start()
 	elif anew:
-		_again()
+		_again(_much_new(old.room, new.room))
 	elif not other and new.get("road") != old.get("road"):
 		_roads = 15                                  # a dial that is still being turned lays no road yet
 	if not anew and new.hero != old.hero:
@@ -416,8 +417,18 @@ func _holds(thing: Dictionary) -> bool:
 	return room.map.kind(int(thing.x.x) / GameData.TILE, (int(thing.x.y) - 5) / GameData.TILE) in [ActMap.SOLID, ActMap.ONE_WAY]
 
 
-## Everyone new, he himself where he was if there is still room for him.
-func _again() -> void:
+## Another room, and not the same one with a few signs drawn in it.
+func _much_new(old: Array, new: Array) -> bool:
+	var others := 0
+	for y in mini(old.size(), new.size()):
+		if old[y] != new[y]:
+			for x in mini(old[y].length(), new[y].length()):
+				others += int(old[y][x] != new[y][x])
+	return others > OTHER
+
+
+## Everyone new, he himself where he was if there is still room for him: not in another room, and not before the spout of a kettle. Then he begins at the start.
+func _again(elsewhere: bool = false) -> void:
 	var at := room.hero.position
 	var faces := room.hero.facing
 	var was := mode
@@ -425,7 +436,8 @@ func _again() -> void:
 	build()
 	if was == Mode.PLAY:
 		_go_on()
-		if not _runs() and not ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(14, 72), Vector2i(28, 72))):
+		var crowded: bool = room is GameRoof and room.foes.any(func(f: ActFoe) -> bool: return absf(f.position.x - at.x) < GameData.TILE * 3.5 and absf(f.position.y - at.y) < GameData.TILE * 4.0)
+		if not _runs() and not elsewhere and not crowded and not ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(14, 72), Vector2i(28, 72))):
 			room.hero.place(at)
 			room.hero.facing = faces
 			room.camera.follow(room.hero)
