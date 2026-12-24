@@ -9,7 +9,9 @@
     return JSON.stringify(Object.assign({}, now, { moves: {} }), null, 1).replace(/\[\s+(-?\d+),\s+(-?\d+)\s+\]/g, '[$1, $2]').replace('\n "moves": {}', function (empty) { return poses.length ? '\n "moves": {\n' + poses.join(',\n') + '\n }' : empty; }) + '\n';
   }
 
+  /** Our own apps (apps/) say themselves where a file goes: RemiShell.save(name, blob). */
   function down(name, blob) {
+    if (root.RemiShell && root.RemiShell.save) { root.RemiShell.save(name, blob); return; }
     var a = document.createElement('a'), url = URL.createObjectURL(blob);
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
@@ -70,7 +72,7 @@
     return Promise.all([Remi.game.get('engine', none), Remi.game.get('game', none), get('game/godot.js'), get('game/godot.audio.worklet.js'), get('game/godot.audio.position.worklet.js'), word('loader.js'), word('icons.js'), word('licences.txt')]).then(function (p) {
       onStep('I fold them small. This takes a few seconds.');
       return new Promise(function (go) { setTimeout(go, 60); }).then(function () {
-        var files = [['index.html', enc.encode(html(now))], ['game/start.js', enc.encode('var Remi = { sizes: ' + JSON.stringify(Remi.sizes) + ', start: ' + JSON.stringify(now) + ' };\n')], ['game/icons.js', enc.encode(p[6])], ['game/loader.js', enc.encode(p[5])], ['game/play.js', enc.encode('(' + player.toString() + ')();\n')],
+        var files = [['index.html', enc.encode(html(now))], ['game/start.js', enc.encode('var Remi = { sizes: ' + JSON.stringify({ engine: Remi.sizes.engine, game: Remi.sizes.game }) + ', start: ' + JSON.stringify(now) + ' };\n')], ['game/icons.js', enc.encode(p[6])], ['game/loader.js', enc.encode(p[5])], ['game/play.js', enc.encode('(' + player.toString() + ')();\n')],
           ['game/worklets.js', packed({ 'godot.audio.worklet.js': p[3], 'godot.audio.position.worklet.js': p[4] })], ['game/engine.js', packed({ engine: p[0] })], ['game/game.js', packed({ game: p[1] })], ['game/godot.js', p[2]],
           ['remi.json', enc.encode(text(now))], ['LICENCES.txt', enc.encode(p[7])],
           ['READ ME.txt', enc.encode(now.name + '\n\nUnpack the zip, then open index.html in a browser. It also works without the internet.\n\nFor a game site like itch.io: load the zip up as it is, do not unpack it.\nChoose HTML as the kind of project, tick "This file will be played in the browser",\nset the size to 960 x 540, and tick the buttons for fullscreen and for phones.\nFor any other place for web pages: unpack it and load everything up.\n\nremi.json holds your choices: open it in Remi Studio to go on.\n\n' + Remi.all.games[Remi.choices.kind(now)].keys + ', Esc pauses. A controller works too.\n\nMade in Remi Studio. Made with Godot Engine. All licences: LICENCES.txt\n')]];

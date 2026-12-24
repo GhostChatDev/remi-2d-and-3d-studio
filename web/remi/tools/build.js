@@ -162,10 +162,16 @@ function layPage() {
   edit(path.join(OUT, 'game/godot.audio.worklet.js'), [                    // room for a longer stock of music, and a word when it runs dry: page/loader.js, supply
     ['this.output = new RingBuffer(p_data[0], p_data[0].length, false);', 'const size = p_data[0].length; const ring = new Float32Array(Math.max(size, 131072)); ring.set(p_data[0]); this.output = new RingBuffer(ring, size, false); this.output.wpos = size % ring.length;'],
     ["// this.port.postMessage('Output buffer has not enough frames! Skipping output frame.'); // Uncomment this line to debug output buffer.", "if (!this.threads) this.port.postMessage({ 'cmd': 'dry' });"]]);
+  if (home) sizes.web = home;
   if (settings.project) sizes.project = fs.readdirSync(path.join(WORK, 'project')).map((f) => f.replace('.zip', '')).filter((f) => !f.startsWith('game-')).sort((a, b) => (b === 'game') - (a === 'game') || (a < b ? -1 : 1));      // the game first: the maker reads that one
   if (settings.project) for (const f of fs.readdirSync(path.join(WORK, 'project'))) copy(path.join(WORK, 'project', f), path.join(OUT, 'project', f));
+  const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => f !== 'sw.js' && f !== 'card.jpg');
+  sizes.device = settings.device ? Math.ceil(kept.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1e6) : 0;
   write(path.join(OUT, 'game/sizes.js'), `(function (root) { (root.Remi = root.Remi || {}).sizes = ${JSON.stringify(sizes)}; })(globalThis);\n`);
-  const all = fs.readdirSync(OUT, { recursive: true }).filter((f) => fs.statSync(path.join(OUT, f)).isFile());
+  // sw.js keeps these on a device, each under its sum: the list comes last of all.
+  const parts = Object.fromEntries(kept.map((f) => [f, crypto.createHash('sha256').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 20)]));
+  edit(path.join(OUT, 'sw.js'), [['null /*parts*/', settings.device ? JSON.stringify(parts) : 'null']]);
+  const all = list();
   const sum = all.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0);
   console.log(`the page: ${all.length} files, ${(sum / 1e6).toFixed(1)} MB; engine ${(sizes.engine[1] / 1e6).toFixed(1)}, game ${(sizes.game[1] / 1e6).toFixed(1)}\n${OUT}`);
 }

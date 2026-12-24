@@ -312,7 +312,7 @@
     into.append(el('div', { class: 'stack' }, [
       button('primary wide', 'send', 'Send to a friend', sendIt), el('p', { class: 'hint', text: 'A link with your whole game in it. Your friend plays at once, and can make their own from it.' }),
       zip, el('p', { class: 'hint', text: 'A zip that runs in any browser, also without the internet. For itch.io load the zip up as it is, as HTML, and tick "This file will be played in the browser".' })].concat(whole, [
-      button('quiet wide', 'keep', 'Save the file', function () { settled().then(function (g) { Remi.share.down(Remi.share.slug(g.name) + '.remi.json', new Blob([Remi.share.text(g)], { type: 'application/json' })); }); say('Look in your downloads. If nothing came, this page may not save: use Copy the text.'); }),
+      button('quiet wide', 'keep', 'Save the file', function () { settled().then(function (g) { Remi.share.down(Remi.share.slug(g.name) + '.remi.json', new Blob([Remi.share.text(g)], { type: 'application/json' })); }); say(root.RemiShell ? 'Choose where it shall lie. Open a file brings it back.' : 'Look in your downloads. If nothing came, this page may not save: use Copy the text.'); }),
       button('quiet wide', 'copy', 'Copy the text', function () { var t = Remi.share.text(now); Remi.share.copy(t).then(function (ok) { if (ok) say('Copied. Paste it anywhere to keep it.', { pose: 'cheer' }); else { showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }),
       button('quiet wide', 'build', 'Let Ghost Code build on', function () { open('build'); }), el('p', { class: 'hint', text: 'A ready order with everything you chose, and the wishes I could not do.' })])),
     el('h3', { text: 'Open a game' }), el('div', { class: 'stack' }, [button('quiet wide', 'open', 'Open a file', function () { pick.click(); }), pick, box, button('quiet wide', 'file', 'Open the text', function () { if (openText(box.value)) box.value = ''; })]));
@@ -328,11 +328,15 @@
       .catch(function (e) { console.warn(e); Remi.box.put({ failed: true }).catch(function () {}); say(e.plain ? e.message : 'That did not work. Your game here is safe. Try once more.', { pose: 'oops' }); });
   }
   function credits() {
-    var el = Remi.tools.el; open('keep');
-    by('panelTitle').textContent = 'Credits'; document.querySelector('.panel .lead').textContent = 'Who made what.';
-    var box = el('pre', { text: 'One moment.' }), d = el('details', {}, [el('summary', { text: 'All licences' }), box]), body = document.querySelector('.tool');
+    var el = Remi.tools.el;
+    var box = el('pre', { text: 'One moment.' }), d = el('details', {}, [el('summary', { text: 'All licences' }), box]);
     d.addEventListener('toggle', function () { fetch('licences.txt').then(function (r) { return r.text(); }).then(function (t) { box.textContent = t; }).catch(function () { box.textContent = 'The text lies beside this page as licences.txt.'; }); }, { once: true });
-    body.textContent = ''; body.append(el('div', { class: 'credits' }, [el('p', { text: 'Remi, the heroes, the places and the tunes are our own.' }), el('p', { text: 'Made with Godot Engine (MIT licence). Remi Studio is not made or approved by the Godot project.' }), el('p', { text: 'Letters: Inter (SIL Open Font License).' }), d]));
+    other('Credits', 'Who made what.', [el('div', { class: 'credits' }, [el('p', { text: 'Remi, the heroes, the places and the tunes are our own.' }), el('p', { text: 'Made with Godot Engine (MIT licence). Remi Studio is not made or approved by the Godot project.' }), el('p', { text: 'Letters: Inter (SIL Open Font License).' }), d])]);
+  }
+  /** Something that is no tool, in the place of one. */
+  function other(title, lead, nodes) {
+    open('keep'); by('panel').dataset.other = title; by('panelTitle').textContent = title; document.querySelector('.panel .lead').textContent = lead;
+    var body = document.querySelector('.tool'); body.textContent = ''; nodes.forEach(function (n) { body.append(n); });
   }
 
   // --- what he says to what one does ----------------------------------------------------------------------------------------------------
@@ -354,7 +358,7 @@
     menu(false);
     if (tool !== 'room') draw(false);
     Remi.game.supply('moves', tool === 'moves');                              // before the game paints
-    if (Remi.tools.which() !== tool || by('panelTitle').textContent === 'Credits') Remi.tools.open(tool);
+    if (Remi.tools.which() !== tool || by('panel').dataset.other) { delete by('panel').dataset.other; Remi.tools.open(tool); }
     if ((tool === 'name' || tool === 'moves' && runs()) && ready && !soft) Remi.game.send({ do: 'title' }); else if (ready && was.mode === 'title') Remi.game.send({ do: 'play' });
     if (tool === 'room' && ready && !soft) draw(true);
     Remi.tools.update(); Remi.frog.look(by('panel'));
@@ -418,7 +422,8 @@
     by('new').addEventListener('click', fresh); by('menu').addEventListener('click', function () { menu(true); }); by('scrim').addEventListener('click', function () { menu(false); });
     by('theme').addEventListener('click', function () { pref('dark', html.dataset.theme !== 'dark'); }); by('calm').addEventListener('click', function () { pref('calm', !prefs.calm); });
     by('bubbles').addEventListener('click', function () { pref('quiet', !prefs.quiet); if (!prefs.quiet) say('Here I am again.', { pose: 'wave' }); });
-    by('credits').addEventListener('click', function () { credits(); menu(false); }); by('again').addEventListener('click', start);
+    by('credits').addEventListener('click', function () { credits(); menu(false); }); by('again').addEventListener('click', function () { Remi.device.mend().then(start); });
+    Remi.device.begin({ say: say, panel: function (title, lead, nodes) { menu(false); other(title, lead, nodes); } });
     var touched = null;
     by('canvas').addEventListener('pointerdown', function (e) { by('canvas').focus({ preventScroll: true }); touched = e.pointerType === 'touch' ? [e.clientX, e.clientY] : null; if (touched && document.body.classList.contains('playing')) Remi.game.send({ do: 'tap' }); });
     by('canvas').addEventListener('pointerup', function (e) { if (touched && !document.body.classList.contains('playing') && Math.hypot(e.clientX - touched[0], e.clientY - touched[1]) < 12) play(true); touched = null; });
@@ -453,6 +458,6 @@
     addEventListener('error', function (e) { if (ready && e.message) console.warn('Remi heard: ' + e.message); });
     arrive().then(start);
   }
-  Remi.app = { now: function () { return now; }, set: set, open: open, wish: wish, way: function () { return way; }, game: function () { return was; }, drawing: function () { return drawing; } };
+  Remi.app = { now: function () { return now; }, set: set, open: open, wish: wish, way: function () { return way; }, game: function () { return was; }, drawing: function () { return drawing; }, openText: openText };
   begin();
 })(globalThis);

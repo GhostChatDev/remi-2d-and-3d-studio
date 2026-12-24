@@ -10,7 +10,9 @@
 <meta property="og:description" content="Open it and play. Then make your own from it, with Remi the frog.">
 <meta property="og:type" content="website">
 <link rel="icon" href="icon_32.png" type="image/png">
-<link rel="apple-touch-icon" href="icon_192.png">
+<link rel="apple-touch-icon" href="icon_180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Remi Studio">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="tools.css">
@@ -28,6 +30,7 @@
       <button class="navItem" id="theme" type="button"><svg data-icon="moon"></svg><span>Dark</span></button>
       <button class="navItem" id="bubbles" type="button" aria-pressed="true"><svg data-icon="bubble"></svg><span>Remi talks</span></button>
       <button class="navItem" id="calm" type="button" aria-pressed="false"><svg data-icon="leaf"></svg><span>Less motion</span></button>
+      <button class="navItem" id="device" type="button" hidden><svg data-icon="device"></svg><span>Put Remi on this device</span></button>
       <button class="navItem" id="credits" type="button"><svg data-icon="heart"></svg><span>Credits</span></button>
     </div>
   </aside>
@@ -98,6 +101,7 @@
 <script src="animate.js"></script>
 <script src="noises.js"></script>
 <script src="tools.js"></script>
+<script src="device.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

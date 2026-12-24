@@ -2,7 +2,7 @@
      pack(game)     promise of that text: 1 and the game squeezed (deflate), or 0 and the game as it is, both as base64 with - and _;
                     in front of the game four bytes that only fit to it, so that a link with a letter lost or changed is noticed
      unpack(text)   promise of a game, whole and clean; or an Error whose message can be said as it is
-     home()         the address of this page, if others can open it; else ''
+     home()         the address of this page, if others can open it; in our apps the one of the website, if the build knew it (REMI_HOME); else ''
    Of the way to the light nothing goes along: whoever opens the game looks for it anew. */
 (function (root) {
   'use strict';
@@ -58,7 +58,7 @@
 
   function home() {
     var framed = root.parent !== root && !(Remi.ghost && Remi.ghost.inside());       // in a frame of somebody else nobody could open it
-    return /^https?:$/.test(root.location.protocol) && !framed ? root.location.origin + root.location.pathname : '';
+    return /^https?:$/.test(root.location.protocol) && !framed ? root.location.origin + root.location.pathname : Remi.sizes && Remi.sizes.web || '';
   }
 
   Remi.link = { pack: pack, unpack: unpack, home: home };

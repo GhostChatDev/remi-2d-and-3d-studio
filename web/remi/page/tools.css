@@ -8,6 +8,7 @@
 .panel .wide { width: 100%; }
 .field { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); font-size: 18px; font-weight: 600; }
 .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
 .hint { margin-top: 6px; color: var(--ink-faint); font-size: 13px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 40px; padding: 7px 14px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); font-size: 14px; }
