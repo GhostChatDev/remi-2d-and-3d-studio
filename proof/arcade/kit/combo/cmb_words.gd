@@ -38,7 +38,7 @@ const KIND: Dictionary = {
 	"grows_in": [null, 1, 1200, "steps until it is fully grown"], "burst_far": [null, 0.0, 4.0, "how far the burst reaches others; left out: only who carries it"]}
 const SPIN: Dictionary = {
 	"meter": [100.0, 1.0, 1000.0, "how much the meter holds"], "needs": [30.0, 0.0, 1000.0, "how much must be in it to begin"], "drains": [40.0, 1.0, 400.0, "how much a second of spinning costs"], "refills": [20.0, 0.0, 400.0, "how much comes back in a second"],
-	"every": [6, 1, 60, "steps between two hits"], "damage": [2, 0, 60, "health each hit takes"], "far": [1.15, 0.1, 4.0, "how far the blade reaches"], "walks": [0.3, 0.0, 1.0, "part of her run while she spins"], "stun": [12, 0, 60, "steps helpless after each hit"],
+	"windup": [0, 0, 30, "steps she gathers herself before the first hit; 0: it hits at once"], "every": [6, 1, 60, "steps between two hits"], "damage": [2, 0, 60, "health each hit takes"], "far": [1.15, 0.1, 4.0, "how far the blade reaches"], "walks": [0.3, 0.0, 1.0, "part of her run while she spins"], "stun": [12, 0, 60, "steps helpless after each hit"],
 	"pulls_from": [2.5, 0.0, 9.0, "from how far marked foes are drawn in"], "pulls": [3.5, 0.0, 20.0, "speed of the pull"], "burst_every": [8, 1, 120, "steps between two marks that burst on one foe"], "bursts_near": [1.4, 0.0, 9.0, "marks burst from here on inward"],
 	"storm": [4, 1, 12, "sparks that come of one in the spin"], "storm_most": [24, 0, 40, "sparks in the storm"], "storm_far": [1.9, 0.1, 6.0, "how wide the storm gets"], "storm_damage": [1, 0, 60, "health a spark of the storm takes"], "storm_every": [9, 1, 120, "steps between two of its hits on one foe"],
 	"end": [{}, 0, 0, "the gust when she lets go"]}

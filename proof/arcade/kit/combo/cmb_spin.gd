@@ -44,8 +44,11 @@ func begin() -> void:
 func step(hero: CmbHero) -> bool:
 	t += 1
 	meter = maxf(meter - float(numbers.drains) / 60.0, 0.0)
+	var turns := t - int(numbers.get("windup", 0))      # steps since it hits
+	if turns <= 0:
+		return meter > 0.0
 	var h := float(hero.feel.size.y)
-	if t % int(numbers.every) == 1:
+	if turns % int(numbers.every) == 1:
 		_done = {}
 	ActBox.strike(ActBox.HERO, _round(hero, float(numbers.far) * h), _tick(hero, h), _done)
 	var beside := {-1.0: 0, 1.0: 0}    # so many are already on that side
@@ -53,7 +56,7 @@ func step(hero: CmbHero) -> bool:
 		var side := -1.0 if f.position.x < hero.position.x else 1.0
 		f.drawn_in(hero.position + Vector2(side * (NEAR + ROW * beside[side]) * h, 0), float(numbers.pulls) * h / 60.0)
 		beside[side] += 1
-		if t % int(numbers.burst_every) == absi(f.get_index()) % int(numbers.burst_every) and (f.position.distance_to(hero.position) < float(numbers.bursts_near) * h or t > 24):
+		if turns % int(numbers.burst_every) == absi(f.get_index()) % int(numbers.burst_every) and (f.position.distance_to(hero.position) < float(numbers.bursts_near) * h or turns > 24):
 			bursts += 1
 			CmbSparks.current.pop(f)
 	if ActShots.current != null:

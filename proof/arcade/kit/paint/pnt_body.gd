@@ -9,7 +9,8 @@ extends Node2D
 const ROOM := Rect2(-1.36, -2.20, 3.08, 2.70)    # what of the world round his feet he can fill, in body heights, y down; test_pnt_skin measures it
 const ROOM_FOE := Rect2(-1.25, -1.75, 2.95, 2.20)   # with a spear or a maul
 const SHARP: float = 1.5                   # px a fine figure is painted with, for each px he is shown with
-const SHARP_FOE: float = 1.0               # the same for foes and on weak machines
+const SHARP_FOE: float = 1.0               # the same for foes
+const SHARP_WEAK: float = 0.6              # and for everybody on weak machines
 const MOST: int = 1600                     # px of his picture at most
 const PLATE_FAN: Vector2 = Vector2(68, 184)       # degrees, 0 is where he looks: the plates that fly off share this fan
 const PLATE_SPEED: Vector2 = Vector2(0.066, 0.092)  # body heights in a step
@@ -17,6 +18,9 @@ const PLATE_FALL: float = 0.0085           # body heights in a step, each step m
 const PLATE_SPIN: float = 0.30             # radians in a step
 const RIM: float = 0.0125                  # body heights: the light along his outline
 const BLINK_STEPS: int = 9
+const GHOST: int = 2                       # steps the drawing before this one stays, and so long until the next may
+const GHOST_AGAIN: int = 2
+const NO_GHOST: Array[String] = ["head", "hand_r", "hand_l", "lower_r", "lower_l", "weapon"]      # these are not left behind: a second face or hand reads as a piece torn off
 const SMALL_FACE: Vector2 = Vector2(300, 380)      # px: under the first the face is drawn with few clear lines, over the second it is only painted
 
 ## mood -> weights of the shapes of the face, and where the eyes go (up, side)
@@ -37,6 +41,17 @@ const LINES: Dictionary = {
 	"surprised": {"near": 1.3, "far": 1.3, "brow": 6.0, "open": 11.0, "wide": -0.3},
 	"shout": {"near": 0.72, "far": 0.72, "brow": -4.0, "inner": -5.0, "fat": 0.35, "ends": -1.0, "open": 15.0, "wide": 0.05},
 	"sleep": {"near": 0.0, "far": 0.0},
+}
+
+## What somebody can have in his hands: parts [woven, plain or round; where; how large; colour], in body heights. both: between his two hands, else in the far one.
+const THINGS: Dictionary = {
+	"basket": {"both": true, "parts": [["woven", Vector3.ZERO, Vector3(0.105, 0.075, 0.105), "#b98144"],
+		["round", Vector3(0.050, 0.050, 0.021), Vector3(0.036, 0.036, 0.036), "#d99a3a"], ["round", Vector3(-0.005, 0.062, 0.055), Vector3(0.036, 0.036, 0.036), "#c9482f"],
+		["round", Vector3(-0.053, 0.050, 0.014), Vector3(0.036, 0.036, 0.036), "#c9482f"], ["round", Vector3(-0.029, 0.062, -0.047), Vector3(0.036, 0.036, 0.036), "#d99a3a"],
+		["round", Vector3(0.036, 0.050, -0.042), Vector3(0.036, 0.036, 0.036), "#c9482f"]]},
+	"flask": {"both": false, "tips": true, "parts": [["round", Vector3(0, -0.030, 0), Vector3(0.036, 0.041, 0.036), "#a8713a"], ["round", Vector3(0, 0.020, 0), Vector3(0.021, 0.026, 0.021), "#b9813f"],
+		["plain", Vector3(0, 0.050, 0), Vector3(0.011, 0.014, 0.011), "#6d4526"], ["plain", Vector3(0, -0.002, 0), Vector3(0.026, 0.007, 0.026), "#2f8f8a"]]},
+	"find": {"both": false, "tips": false, "parts": [["round", Vector3(0, 0, 0), Vector3(0.030, 0.026, 0.026), "#f0c75a"], ["round", Vector3(0.006, 0.022, 0), Vector3(0.013, 0.014, 0.013), "#fff0b8"]]},
 }
 
 ## Draws the picture of the inner view. No Sprite2D on purpose: who copies sprites (FxGhosts) would copy a picture that goes on moving.
@@ -83,6 +98,12 @@ var _now_lines: Dictionary = {}
 var _camera: Camera3D
 var _px: float = 0.0
 var _nth: int = 0
+var _low: float = 1.0                      # the floor the shaders know
+var _held: Node3D = null
+var _holds: String = ""
+var _past: Skeleton3D = null               # the drawing before this one, see leave()
+var _past_paint: ShaderMaterial
+var _past_t: int = -1
 static var _count: int = 0                 # they don't all blink at once
 
 
@@ -165,6 +186,19 @@ func dress(of: PntFigure, how_tall: float) -> void:
 	show_pose(PntPose.rest(), "calm", 1.0)
 
 
+## Another size of picture and paint from now on: after PntBody.weak or PntFigure.smaller changed.
+func fit() -> void:
+	fig.fit()
+	for m: ShaderMaterial in [_paint, _line, _paint_face, _past_paint]:
+		if m != null:
+			m.set_shader_parameter("paint", fig.paint)
+	_show.set_shader_parameter("brush", 0.0 if weak else 1.0)
+	_measure()
+	paper.scale.x *= facing
+	turn_to(facing)
+	paper.position.x = room.position.x * tall * facing
+
+
 ## Bytes on the graphics card for this one figure, without its paint, which all of its kind share: the picture, its depth, and both for each look at an edge.
 func memory() -> int:
 	return view.size.x * view.size.y * 4 * 2 * (1 + (4 if view.msaa_3d == Viewport.MSAA_4X else 2))
@@ -185,7 +219,7 @@ func _draw_face() -> void:
 
 ## The size of the inner picture follows the size he is shown with.
 func _measure() -> void:
-	var px := clampf(tall * sharp * (SHARP_FOE * 0.6 if weak else (SHARP if fine else SHARP_FOE)), 40.0, MOST / maxf(room.size.x, room.size.y))
+	var px := clampf(tall * sharp * (SHARP_WEAK if weak else (SHARP if fine else SHARP_FOE)), 40.0, MOST / maxf(room.size.x, room.size.y))
 	if is_equal_approx(px, _px):
 		return
 	_px = px
@@ -241,8 +275,11 @@ func lift(k: float) -> void:
 	_both("open_face", k)
 
 
-func flash(c: Color) -> void:
+## from: the side it comes from, in the picture, y down; zero: from everywhere.
+func flash(c: Color, from: Vector2 = Vector2.ZERO) -> void:
 	_show.set_shader_parameter("flash", c)
+	if c.a > 0.0:
+		_show.set_shader_parameter("flash_way", Vector2(from.x * facing, from.y))
 
 
 func ash(part: float) -> void:
@@ -273,9 +310,96 @@ func show_pose(p: PackedFloat32Array, face_: String, quick: float = 0.3) -> void
 ## After solve.pose() or the like: cloth, bones, face.
 func redraw(quick: float = 0.3) -> void:
 	cloth.lay(solve)
+	var low := 0.0 if solve.ground else -9.0
+	if low != _low:
+		_low = low
+		_both("floor_y", low)
+		_line.set_shader_parameter("floor_y", low)
 	_fly_plates()
 	_bones()
 	_look(quick)
+
+
+## Coat, sleeves and legs of this drawing stay for `GHOST` steps under the next ones, pulled back into long strokes along `way`, that is how he flies in this step (x ahead, y up, body heights). Call it before the next pose.
+func leave(way: Vector2) -> void:
+	if weak or _past_t >= 0 and _past_t < GHOST_AGAIN:
+		return
+	if _past == null:
+		_past = Skeleton3D.new()
+		view.add_child(_past)
+		for i in fig.names.size():
+			_past.add_bone(fig.names[i].replace(":", "_"))
+		_past_paint = ShaderMaterial.new()
+		_past_paint.shader = preload("pnt_ghost.gdshader")
+		_past_paint.set_shader_parameter("paint", fig.paint)
+		_past_paint.set_shader_parameter("hairs", preload("strokes.png"))
+		var first: MeshInstance3D = null
+		for m in _skeleton.get_children():
+			if m is MeshInstance3D and (m as MeshInstance3D).mesh == fig.body:
+				first = m
+		var node := MeshInstance3D.new()
+		node.mesh = fig.body
+		node.skin = first.skin
+		node.material_override = _past_paint
+		node.custom_aabb = first.custom_aabb
+		_past.add_child(node)
+		node.skeleton = NodePath("..")
+	for i in fig.names.size():
+		var at := _skeleton.get_bone_pose(i)
+		_past.set_bone_pose(i, Transform3D(at.basis.scaled(Vector3.ONE * 0.0005), at.origin) if fig.names[i] in NO_GHOST else at)
+	_past_paint.set_shader_parameter("way", way if way.length_squared() > 1e-6 else Vector2.RIGHT)
+	_past_paint.set_shader_parameter("pull", lerpf(0.06, 0.18, clampf(way.length() / 0.12, 0.0, 1.0)))
+	_past_paint.set_shader_parameter("old", 0.0)
+	_past.visible = true
+	_past_t = 0
+
+
+func _dry() -> void:
+	if _past_t < 0:
+		return
+	_past_t += 1
+	_past_paint.set_shader_parameter("old", float(_past_t) / GHOST)
+	if _past_t > GHOST:
+		_past.visible = false
+		_past_t = -1
+
+
+## Something in his hands: a word of THINGS, or "" for nothing.
+func hold(what: String) -> void:
+	if what == _holds:
+		return
+	_holds = what
+	if _held != null:
+		_held.queue_free()
+		_held = null
+	if what == "":
+		return
+	_held = Node3D.new()
+	view.add_child(_held)
+	for one: Array in THINGS[what].parts:
+		var m := MeshInstance3D.new()
+		if one[0] == "round":
+			var b := SphereMesh.new()
+			b.radius = 1.0
+			b.height = 2.0
+			b.radial_segments = 16
+			b.rings = 9
+			m.mesh = b
+		else:
+			var c := CylinderMesh.new()
+			c.top_radius = 1.0
+			c.bottom_radius = 0.72
+			c.height = 1.5
+			c.radial_segments = 24
+			m.mesh = c
+		var paint_ := ShaderMaterial.new()
+		paint_.shader = preload("pnt_basket.gdshader")
+		paint_.set_shader_parameter("colour", Color(one[3]))
+		paint_.set_shader_parameter("weave", 1.0 if one[0] == "woven" else 0.0)
+		m.material_override = paint_
+		m.position = one[1]
+		m.scale = one[2]
+		_held.add_child(m)
 
 
 func turn_to(way: float) -> void:
@@ -287,6 +411,14 @@ func turn_to(way: float) -> void:
 
 
 func _bones() -> void:
+	if _held != null:
+		var h: int = fig.id.hand_l
+		if THINGS[_holds].both:
+			_held.position = (solve.place("hand_r") + solve.spot[h]) * 0.5 + Vector3(0.035, -0.005, 0)
+		else:                                      # in the palm of the far hand; what has a mouth of its own turns it to his when it comes near
+			_held.position = solve.spot[h] + (solve.spot[h] - solve.spot[fig.id.lower_l]).normalized() * 0.050 + Vector3(0, 0, 0.012)
+			var lips := solve.carried("head", Vector3(0, fig.marks.mouth[1], fig.marks.mouth[2])) - _held.position
+			_held.rotation.z = (atan2(lips.y, lips.x) - PI * 0.5) * smoothstep(0.24, 0.13, lips.length()) if THINGS[_holds].tips else 0.0
 	for i in fig.names.size():
 		var k := solve.size[i]
 		_skeleton.set_bone_pose(i, Transform3D(solve.turn[i].scaled(Vector3.ONE * k) if k != 1.0 else solve.turn[i], solve.spot[i]))

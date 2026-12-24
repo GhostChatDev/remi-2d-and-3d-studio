@@ -11,6 +11,7 @@ uniform vec3 rim_colour = vec3(0.62, 0.86, 1.0);
 uniform float rim_power = 0.16;              // a breath of it on what is round; the clear rim along the outline is laid on in pnt_show
 uniform float open_face = 0.0;               // faces are kept out of the shade, so that they can be read
 uniform float under = 0.125;                 // body heights
+uniform float floor_y = -9.0;                // the floor under him, body heights: no cloth is drawn below it (PntSolve.floor_at)
 uniform float shine = 1.0;                   // how much what glows glows
 
 // A face that is seen small is drawn, not only painted: larger, darker, with few lines. Places in body heights, as the head stands at rest.
@@ -28,16 +29,21 @@ uniform vec4 mouth = vec4(0.0);                             // ends up; open; wi
 uniform float px = 0.004;                                   // one px of the picture, in body heights
 
 varying vec3 at;
+varying float wood;                          // 1: the shade on it stays warm, a violet oar is no wood
 
 void vertex() {
 	at = VERTEX;
+	wood = step(UV2.y, -0.5);
+	float low = floor_y + 0.55 * max(VERTEX.z, 0.0) / 2.8;
+	VERTEX.y = mix(VERTEX.y, max(VERTEX.y, low + 0.004), step(0.3, UV2.y));
 	// a leg stays under its cloth: it goes a little further from the eye, which changes nothing but what hides what
 	vec3 eye = (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	VERTEX += normalize(VERTEX - eye) * UV2.x * under;
 }
 
 vec3 shadow(vec3 c) {
-	return c * shade_colour * 0.80 + vec3(0.012, 0.008, 0.035);
+	vec3 cool = c * shade_colour * 0.80 + vec3(0.012, 0.008, 0.035);
+	return mix(cool, c * vec3(0.60, 0.50, 0.49) + vec3(0.010, 0.007, 0.014), wood * 0.8);
 }
 
 const vec3 INK = vec3(0.13, 0.06, 0.07);
@@ -64,8 +70,8 @@ vec3 drawn_face(vec3 c, float l, vec3 bare) {
 	float bow = 1.0 - e.x * e.x * mix(0.85, 1.1, step(0.0, e.x));
 	float upper = 0.0088 * bow * open - 0.0030 * (1.0 - open) + 0.0014 * e.x;
 	float lower = -0.0056 * bow * mix(0.55, 1.0, open);
-	// a shut eye: the painted one under it goes
-	c = mix(c, bare * light, smoothstep(1.0, 0.8, length(vec2(e.x / 1.12, (e.y + 0.0005) / 0.0098))) * smoothstep(0.35, 0.1, open) * k);
+	// the painted eye under the drawn one goes, or a second iris would look out beside it when the lids sink
+	c = mix(c, bare * light, smoothstep(1.0, 0.82, length(vec2(e.x / 1.16, (e.y - 0.0008) / 0.0122))) * smoothstep(1.05, 0.72, open) * k);
 	if (abs(e.x) < 1.35) {
 		float in_eye = inside(min(upper - e.y, e.y - lower)) * step(0.0, bow) * smoothstep(0.05, 0.15, open);
 		c = mix(c, vec3(0.97, 0.93, 0.87) * light, in_eye * k);

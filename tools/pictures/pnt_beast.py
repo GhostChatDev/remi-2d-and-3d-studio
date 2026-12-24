@@ -10,6 +10,7 @@ from pnt_body import Bones
 from pnt_brush import bright, mix, noise, rgb, shadow, soft
 from pnt_mesh import Piece
 from pnt_read import number
+import pnt_hang
 
 
 class Nobody:
@@ -122,10 +123,10 @@ def _cord(f, name, kind, stuff, parent, start, way, long, wide, bones=4, tip=0.2
     way = np.asarray(way, float) / np.linalg.norm(way)
     start = np.asarray(start, float)
     pts = [start + way * long * i / bones + np.array([0, 0, 0.0]) for i in range(bones + 1)]
-    ids = W.chain(f, name, kind, parent, pts)
+    ids = pnt_hang.chain(f, name, kind, parent, pts)
     f.wide()
     n = bones * 3 + 1
-    return _tube(f, stuff, parent, pts, [wide, wide * 0.8, wide * tip], n=n, around=around, weight=lambda t: W.hang_weight(f, ids, t, parent, 0.05), group=name)
+    return _tube(f, stuff, parent, pts, [wide, wide * 0.8, wide * tip], n=n, around=around, weight=lambda t: pnt_hang.hang_weight(f, ids, t, parent, 0.05), group=name)
 
 
 # --- the companion ------------------------------------------------------------------------------------------------------------------

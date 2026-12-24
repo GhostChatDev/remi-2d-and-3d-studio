@@ -46,12 +46,17 @@ func _draw() -> void:
 	if not is_instance_valid(hero):
 		return
 	var h := float(hero.feel.size.y)
-	if _power > 0.0:
+	if _power > 0.0 and not _paints_itself():
 		_whirl(h)
 	for q in _quakes:
 		_quake(q, h)
 	if _glint > 0:
 		_star(h)
+
+
+## A skin that draws the way of the blade in a spin itself says so with  paints_spin = true.  Then there are no second rings over it.
+func _paints_itself() -> bool:
+	return is_instance_valid(hero.skin) and hero.skin.get("paints_spin") == true
 
 
 ## Bands of wind round her, lying ellipses, wider the longer it goes. The bright one is the way of the blade.

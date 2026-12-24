@@ -7,7 +7,7 @@ from scipy.spatial import cKDTree
 
 import pnt_mesh as M
 from pnt_mesh import Piece
-from pnt_wear import chain, hang_weight
+from pnt_hang import chain, hang_weight
 
 
 LINE = 27                                       # degrees over the middle of the head where the hair begins above the forehead
@@ -129,11 +129,13 @@ def hair(f, style, stuff, tie="tie", seed=2, length=None, thick=None):
     cap(f, s, stuff, lift)
     if style in ("braid", "bun", "topknot"):
         goal = {"braid": (180, -6), "bun": (180, 28), "topknot": (180, 74)}[style]
+        # the parting is a seam, not a gap: one flat strand lies under it from the forehead to the nape
+        lock(f, stuff, over(s, [(0, line_of_hair(0) + 2, 0.000), (0, 52, 0.012), (0, 74, 0.0165), (180, 72, 0.0165), (180, goal[1] + 18, 0.010)], 0.01), h * 0.26, 0.30, n=15, root=0.6, end=0.6, line=0.0)
         for side in (-1, 1):
             for i, (az, el) in enumerate([(8, 36), (20, 34), (33, 32), (46, 29), (58, 23), (70, 12), (84, 6), (100, 0), (118, -18), (138, -30), (158, -33)]):
                 az = az * side
                 q = [(az, el - 3, 0.004), (az + side * (14 + i), el + (14 if i < 5 else 6), 0.014), (side * (120 + 4 * i) if i < 7 else az + side * 8, (goal[1] + 34 - 2 * i) if i < 7 else el * 0.5 + goal[1] * 0.5, 0.013), (goal[0] * side - side * 8, goal[1], 0.012)]
-                lock(f, stuff, over(s, q, 0.01), h * rng.uniform(0.17, 0.23), 0.34, n=11, root=0.55, end=0.5)
+                lock(f, stuff, over(s, q, 0.01), h * rng.uniform(0.17, 0.23), 0.34, n=18, root=0.55, end=0.5)
         # a few that got away
         for az, el, dx, dl, w in ((12, 33, 20, 0.70, 0.050), (17, 34, 31, 1.05, 0.065), (21, 33, 38, 1.35, 0.045), (-20, 32, -26, 1.00, 0.055), (-25, 31, -36, 1.45, 0.045), (4, 34, 17, 0.35, 0.040)):
             a = over(s, [(az, el + 5, 0.006), (az + dx * 0.45, el - 5, 0.016), (az + dx, el - 27, 0.013)], 0.01)

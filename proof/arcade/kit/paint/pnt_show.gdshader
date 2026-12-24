@@ -12,6 +12,7 @@ uniform float rim_power = 0.6;                          // the rim is never laid
 uniform vec3 key_colour = vec3(1.0, 0.94, 0.84);
 uniform float key_edge = 0.32;                          // and a thinner, warm one on the side of the light
 uniform vec4 flash : source_color = vec4(1.0, 0.98, 0.92, 0.0);
+uniform vec2 flash_way = vec2(0.0);                    // the side the blow came from, y down; there its light is full, on the other side the paint stays
 uniform vec4 tone : source_color = vec4(1.0);           // the light of the whole room lies over it
 uniform float ash : hint_range(0.0, 1.0) = 0.0;         // 0 whole, 1 gone
 uniform float seed = 0.0;
@@ -70,7 +71,24 @@ void fragment() {
 		c.rgb = mix(c.rgb, min(c.rgb * 1.5 + key_colour * 0.16, vec3(1.0)), out_a * (1.0 - line) * smoothstep(0.15, 0.5, grain) * key_edge * 1.8);
 	}
 	c.rgb *= tone.rgb;
-	c.rgb = mix(c.rgb, flash.rgb * c.a, flash.a);
+	if (flash.a > 0.0) {
+		// laid on with a brush: full on the side of the blow, torn towards the other one; the dark line and the deep shadows stay
+		vec3 own = c.rgb / max(c.a, 0.02);
+		float ink = smoothstep(0.05, 0.24, max(own.r, max(own.g, own.b)));
+		vec2 px = UV / TEXTURE_PIXEL_SIZE;
+		float lit = 1.0;
+		if (dot(flash_way, flash_way) > 0.01) {
+			vec2 way = normalize(flash_way);
+			float open = 0.0;                              // how soon the picture ends towards the blow: near its edge it is brightest
+			for (int k = 1; k <= 6; k++) {
+				open += 1.0 - texture(TEXTURE, UV + way * TEXTURE_PIXEL_SIZE * float(k * k) * rim_wide * 0.55).a;
+			}
+			float hair = spot(vec2(dot(px, way) * 0.045, dot(px, vec2(-way.y, way.x)) * 0.20) + 3.0) - 0.5;
+			lit = smoothstep(-0.10, 0.62, open / 6.0 + hair * 0.55);
+		}
+		vec3 to = mix(flash.rgb, flash.rgb * (0.45 + 0.8 * own), 0.45);
+		c.rgb = mix(c.rgb, to * c.a, clamp(flash.a * (0.24 + 0.78 * lit), 0.0, 1.0) * ink);
+	}
 	if (ash > 0.0) {
 		vec2 q = UV / TEXTURE_PIXEL_SIZE;
 		float n = spot(q * 0.055) * 0.6 + spot(q * 0.17) * 0.3 + (1.0 - UV.y) * 0.35;

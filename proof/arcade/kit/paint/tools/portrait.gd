@@ -43,6 +43,10 @@ func _run() -> void:
 		img.save_webp(file, true, 0.86)
 		faces[moods[i]] = file
 		all.blit_rect(img, Rect2i(0, 0, px, px), Vector2i(i % 3, i / 3) * px)
+	if moods.size() >= MOODS.count(",") + 1:         # only a whole set counts as new
+		var note := FileAccess.open(out.path_join(PntCheck.NOTE), FileAccess.WRITE)
+		note.store_string(PntCheck.made_of(folder))
+		note.close()
 	if words.has("sheet"):
 		all.save_png(words.sheet)
 	print("\"faces\": ", JSON.stringify(faces))

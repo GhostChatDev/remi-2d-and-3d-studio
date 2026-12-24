@@ -41,6 +41,30 @@ func run() -> void:
 	_says(PntCheck.outline(grey, Color("#64807f")), "weak outline: 100 %", "a figure in the colour of the wall")
 	check(PntCheck.outline(grey, Color("#f0e0c0")).is_empty(), "before a bright wall it is seen")
 	_says(PntCheck.size(grey), "too large: its paint is 2048 px wide", "too much paint")
+	_portraits()
+
+
+## A portrait shows the paint of today. The tool that makes them writes down of what they were made.
+func _portraits() -> void:
+	for k in DirAccess.get_directories_at(CAST):
+		check(PntCheck.portraits(PntFigure.open(CAST + k)).is_empty(), "%s: his portraits are of his paint %s" % [k, PntCheck.portraits(PntFigure.open(CAST + k))])
+	var fig := PntFigure.open(CAST + "kesra")
+	DirAccess.make_dir_recursive_absolute("user://p/faces")
+	for f in ["paint.webp", "figure.json"]:
+		_put("user://p/" + f, "one")
+	_put("user://p/faces/calm.webp", "a face")
+	fig.folder = "user://p"
+	if FileAccess.file_exists("user://p/faces/" + PntCheck.NOTE):
+		DirAccess.remove_absolute("user://p/faces/" + PntCheck.NOTE)
+	_says(PntCheck.portraits(fig), "nobody knows", "portraits without a note")
+	_put("user://p/faces/" + PntCheck.NOTE, PntCheck.made_of("user://p"))
+	check(PntCheck.portraits(fig).is_empty(), "freshly made: all right")
+	_put("user://p/paint.webp", "two")
+	_says(PntCheck.portraits(fig), "older than the paint", "new paint and old portraits")
+
+
+func _put(file: String, text: String) -> void:
+	FileAccess.open(file, FileAccess.WRITE).store_string(text)
 
 
 func _says(told: Array[String], part: String, what: String) -> void:

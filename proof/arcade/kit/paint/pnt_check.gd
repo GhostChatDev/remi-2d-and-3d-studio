@@ -6,6 +6,8 @@ extends RefCounted
 
 const OPEN_JOINT: float = 0.012            # body heights between two bones that belong together
 const HAND_OFF: float = 0.055              # the far palm is so far from the shaft it should hold
+const NOTE: String = "made_of.txt"
+const TRUNK: float = 0.070                 # a trunk is so thick from its middle, before and behind; at the sides it is thicker
 const FLOOR: float = 0.012                 # a standing foot may be so far in or over the floor
 const PAINT_MOST: int = 1024               # px, a side of the paint
 const FILE_MOST: int = 1200 * 1024         # bytes of its two files together
@@ -39,6 +41,7 @@ static func figure(fig: PntFigure, with: Dictionary = {}) -> Array[String]:
 			told.append("the face can't %s: its shape is missing, make the figure again" % s)
 	var m := PntMoves.new(fig)
 	told.append_array(m.problems)
+	told.append_array(portraits(fig))
 	told.append_array(poses(fig, m.book))
 	told.append_array(blows(fig, m.book, with.get("blows", [])))
 	told.append_array(contacts(fig, m.book, with.get("rows", [])))
@@ -139,6 +142,35 @@ static func joint(fig: PntFigure, s: PntSolve, stretched: float = 0.0) -> String
 	return ""
 
 
+## Of what paint and body the portraits in his folder "faces" were made; tools/portrait.gd writes it there.
+static func made_of(folder: String) -> String:
+	return "paint %s\nfigure %s\n" % [FileAccess.get_md5(folder.path_join("paint.webp")), FileAccess.get_md5(folder.path_join("figure.json"))]
+
+
+## Portraits that show an older paint than he wears.
+static func portraits(fig: PntFigure) -> Array[String]:
+	var told: Array[String] = []
+	var faces := fig.folder.path_join("faces")
+	if fig.kind != "person" or not DirAccess.dir_exists_absolute(faces) or not FileAccess.file_exists(fig.folder.path_join("paint.webp")):      # in an exported game the sources are not there
+		return told
+	var again := "Make them again: godot --rendering-driver opengl3 -s res://kit/paint/tools/portrait.gd -- figure=%s" % fig.folder
+	if not FileAccess.file_exists(faces.path_join(NOTE)):
+		told.append("faces: nobody knows of which paint they were made. %s" % again)
+	elif FileAccess.get_file_as_string(faces.path_join(NOTE)) != made_of(fig.folder):
+		told.append("faces: they are older than the paint or the body. %s" % again)
+	return told
+
+
+## How deep the end of the shaft behind the hands sits in his trunk or comes out of its back, body heights; 0: it does not.
+static func through(fig: PntFigure, s: PntSolve) -> float:
+	if not fig.id.has("weapon"):
+		return 0.0
+	var w: int = fig.id.weapon
+	var butt := s.spot[w] + s.turn[w] * Vector3(0, fig.weapon_ends().x * s.size[w], 0)
+	var got := Geometry3D.get_closest_points_between_segments(butt, s._palm("r"), s.place("hips") + s.turn[fig.id.hips] * Vector3(0, 0.06, 0), s.place("neck"))
+	return maxf(TRUNK - got[0].distance_to(got[1]), 0.0)
+
+
 ## Every blow needs a wind-up, a contact and an end that are poses of their own.
 static func blows(fig: PntFigure, book: Dictionary, names: Array) -> Array[String]:
 	var told: Array[String] = []
@@ -147,6 +179,8 @@ static func blows(fig: PntFigure, book: Dictionary, names: Array) -> Array[Strin
 	for n: String in book:
 		if names.is_empty() and fig.marks.get("holds", "none") == "none":
 			break
+		if book.has(n.get_slice(".", 0) + ".1"):       # an act: name.1, name.2 ... is no blow
+			continue
 		if "." in n and n.begins_with(own) and not n.get_slice(".", 0) in all:
 			all.append(n.get_slice(".", 0))
 	var drawn := PntPictures.of(fig.folder, 240.0)

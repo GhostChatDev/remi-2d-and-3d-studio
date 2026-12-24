@@ -243,6 +243,11 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 				goal_l = goal_l.lerp(_palm("r") + way * p[PntPose.GRIP], p[PntPose.BOTH])
 
 
+## The middle from which the hands are counted.
+func hands_middle() -> Vector3:
+	return spot[_i.chest] + turn[_i.chest] * Vector3(0, 0.10, 0)
+
+
 ## The lowest place of the body, without cloth and weapon.
 func lowest(as_seen: bool = true) -> float:
 	var least := INF
@@ -315,6 +320,11 @@ func _hand(s: String, at_: Vector3, p: PackedFloat32Array, way: Vector3, has_wea
 		var side := way if s == "r" or p[PntPose.GRIP] < 0.0 else way
 		var g: Basis = _frame(side, fore) * (_grip_rest[s] as Basis).inverse()
 		basis = Basis(free.get_rotation_quaternion().slerp(g.get_rotation_quaternion(), 0.92))
+	if s == "l" and p[PntPose.PRESS] > 0.0:           # flat on an edge or a wall: the fingers along it, the palm to it
+		var out_of := PntPose.way(p[PntPose.PRESS + 1], 0.0)
+		var along := Vector3(out_of.y, -out_of.x, 0)
+		var f := _frame((fig.at[_i.fingers_l] - fig.at[h]).normalized(), _inner(s))
+		basis = Basis(basis.get_rotation_quaternion().slerp((_frame(along, -out_of) * f.inverse()).get_rotation_quaternion(), minf(p[PntPose.PRESS], 1.0)))
 	_lay(h, basis, at_, 1.0)
 	var curl: float = p[PntPose.FIST_R if s == "r" else PntPose.FIST_L]
 	var axis: Vector3 = _curl[s]

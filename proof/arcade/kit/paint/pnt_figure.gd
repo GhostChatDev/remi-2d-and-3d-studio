@@ -8,7 +8,7 @@ extends RefCounted
 const KIND: String = "studio painted figure"
 const VERSION: int = 1
 
-static var smaller: int = 0                # 1: all paint half as large in each direction, 2: a quarter; for weak machines, before the figures are opened
+static var smaller: int = 0                # 1: all paint half as large in each direction, 2: a quarter; for weak machines. Figures that are open follow with fit(), see PntSkin.weak
 static var _open: Dictionary = {}
 
 var folder: String = ""
@@ -30,17 +30,27 @@ var paint: Texture2D = null
 var problems: Array[String] = []
 var _ends: Vector2 = Vector2.ZERO
 var _stamp: Array = []
+var _small: int = 0                        # how much smaller its paint is now
+var _paint_file: String = ""
 
 
 static func open(path: String) -> PntFigure:
-	var key := "%s %d" % [path, smaller]
-	if _open.has(key) and _open[key].is_whole():
-		return _open[key]
+	if _open.has(path) and _open[path].is_whole():
+		_open[path].fit()
+		return _open[path]
 	var f := PntFigure.new()
 	f.folder = path
 	f._read()
-	_open[key] = f
+	_open[path] = f
 	return f
+
+
+## Its paint in the size that is asked for now. True: it is another one, who shows it has to take it anew.
+func fit() -> bool:
+	if _small == smaller:
+		return false
+	_paint(_paint_file)
+	return true
 
 
 static func forget() -> void:
@@ -185,7 +195,7 @@ func _mesh(d: Dictionary) -> ArrayMesh:
 	return m
 
 
-## How much each point belongs to a leg, 0 to 1: x of UV2.
+## How much each point belongs to a leg, 0 to 1: x of UV2. How much to something that hangs: y; -1: wood that is carried.
 func _under(bones: PackedInt32Array, weights: PackedFloat32Array, n: int) -> PackedVector2Array:
 	var got := PackedVector2Array()
 	got.resize(n)
@@ -195,12 +205,23 @@ func _under(bones: PackedInt32Array, weights: PackedFloat32Array, n: int) -> Pac
 		for one: String in ["thigh_r", "thigh_l", "shin_r", "shin_l", "foot_r", "foot_l", "toes_r", "toes_l"]:
 			if id.has(one):
 				share[id[one]] = 1.0
+	var hangs := PackedFloat32Array()
+	hangs.resize(names.size())
+	for chain: Dictionary in loose:
+		for one: String in chain.bones:
+			if chain.kind != "ribbon":               # a ribbon hangs on the weapon, that may reach over an edge
+				hangs[id[one]] = 1.0
+	if id.has("weapon") and marks.get("holds", "") in ["oar", "pencil"]:      # old wood: its shade stays brown
+		hangs[id.weapon] = -1.0
+		for one: String in ["bend0", "bend1", "bend2"]: if id.has(one): hangs[id[one]] = -1.0          # a pencil that bends (frog)
 	for i in n * 4:
-		got[i >> 2].x += weights[i] * share[bones[i]]
+		got[i >> 2] += Vector2(share[bones[i]], hangs[bones[i]]) * weights[i]
 	return got
 
 
 func _paint(file: String) -> void:
+	_paint_file = file
+	_small = smaller
 	var img: Image = null
 	if ResourceLoader.exists(file):
 		var t := load(file) as Texture2D

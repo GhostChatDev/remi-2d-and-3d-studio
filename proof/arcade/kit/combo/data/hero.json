@@ -163,6 +163,7 @@
 			"needs": "how much must be in it to begin",
 			"drains": "how much a second of spinning costs",
 			"refills": "how much comes back in a second",
+			"windup": "steps she gathers herself before the first hit; 0: it hits at once",
 			"every": "steps between two hits",
 			"damage": "health each hit takes",
 			"far": "how far the blade reaches",

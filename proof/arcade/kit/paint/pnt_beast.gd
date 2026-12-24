@@ -4,13 +4,18 @@ extends RefCounted
 ## and springs give it weight: what it does comes late and swings after.
 ##   var b := PntBeast.new(figure, solve);  b.step(state, how, true)        PntSkin does it
 
+const STROKE: float = 0.38                 # part of a wing beat that goes down
+const GROUND: float = 0.30                 # part of a hop it is on the ground
 const SNAP: float = 0.6                    # part of the time in which its bite hits, after which the mouth is shut
+const SHY: int = 44                        # steps it shrinks from what it saw
 const KNOWS: Array[String] = ["idle", "walk_f", "walk", "hit_mid", "hurt", "launched", "knockdown", "ko", "dizzy", "land", "jump", "talk"]
 
 var fig: PntFigure
 var solve: PntSolve
 var face: String = "calm"
 var life: int = 0
+var weary: float = 0.0                     # 1: its last stand
+var _shy: int = 0
 var middle: Vector3                        # it turns over round this place
 var _facing: float = 1.0
 var _yaw: float = 50.0
@@ -22,6 +27,11 @@ func _init(of: PntFigure, s: PntSolve) -> void:
 	solve = s
 	middle = Vector3(0, float(of.marks.get("middle", 0.5)), 0)
 	life = hash(of.folder) % 97
+
+
+## A friend fell beside it.
+func startle() -> void:
+	_shy = SHY
 
 
 func knows(clip: String) -> bool:
@@ -55,6 +65,15 @@ func _set_all(body: Basis, at: Vector3, turns: Dictionary, sizes: Dictionary = {
 			solve.size[i] = float(sizes.get(n, 1.0)) * solve.size[p]
 
 
+## It was hit: way -1 back, 1 ahead; up 0 to 1. The springs do the rest.
+func kick(way: float, up: float, weight: int) -> void:
+	var k: float = PntTake.HARD[clampi(weight, 0, 4)]
+	for s: Array in [["squash", -0.20 * k * (1.0 - up * 1.8)], ["tip", 34.0 * k * way], ["yaw", 22.0 * k * way], ["ahead", 0.10 * k * way], ["fold", 0.5 * k]]:
+		if _k.has(s[0]):
+			_k[s[0]][0] = float(_k[s[0]][0]) + float(s[1]) * 0.6
+			_k[s[0]][1] = float(_k[s[0]][1]) + float(s[1]) * 0.25
+
+
 static func rx(deg: float) -> Basis:       # nods ahead
 	return Basis(Vector3.RIGHT, deg_to_rad(deg))
 
@@ -70,6 +89,7 @@ static func rz(deg: float) -> Basis:       # its left side goes up
 func step(state: Dictionary, how: Dictionary, running: bool) -> void:
 	if running:
 		life += 1
+		_shy = maxi(_shy - 1, 0)
 	var facing: float = how.facing
 	if facing != _facing:                       # it truly turns round, over its front
 		_facing = facing
@@ -127,12 +147,22 @@ func _nibbler(state: Dictionary, how: Dictionary, running: bool) -> void:
 	var stiff := 0.24
 	match c:
 		"walk_f", "walk":                          # it hops along
-			var h := absf(sin(t * TAU))
-			high = 0.16 * h
-			tip = 12.0 * cos(t * TAU * 2.0)
-			legs = -0.9 * h + 0.5 * (1.0 - h)
-			squash = 0.92 + 0.15 * h
-			jaw = 6.0 + 12.0 * h
+			var u := fposmod(t * 2.0, 1.0)              # one hop: squeezed on the ground, a long drop going up, round at the top, long again coming down
+			if u < GROUND:
+				var g := u / GROUND
+				squash = 1.0 - 0.27 * sin(PI * g)
+				tip = lerpf(10.0, -14.0, g)
+				legs = 0.8 * sin(PI * g)
+				jaw = 4.0
+			else:
+				var a := (u - GROUND) / (1.0 - GROUND)
+				high = 0.19 * sin(PI * a)
+				squash = 1.0 + 0.24 * absf(cos(PI * a))
+				tip = lerpf(-20.0, 24.0, a)
+				legs = lerpf(-1.0, 0.3, sin(PI * a)) if a < 0.5 else lerpf(-0.8, 0.3, sin(PI * a))
+				jaw = 8.0 + 26.0 * sin(PI * a)            # the mouth flaps after it
+				arms = 40.0 * cos(PI * a)
+			stiff = 0.5
 		"hit_mid", "hurt", "block_high":
 			tip = -30.0 * (1.0 - t * 0.7)
 			jaw = 34.0 * (1.0 - t)
@@ -192,10 +222,18 @@ func _nibbler(state: Dictionary, how: Dictionary, running: bool) -> void:
 					ahead = 0.12 * k
 					squash = 0.93 + 0.07 * t
 					jaw = 6.0 + 8.0 * absf(sin(life * 0.35)) * k      # it chews on nothing
+	if _shy > 0 and c in ["idle", "walk", "walk_f"]:
+		squash *= 0.78
+		tip -= 16.0
+		yaw += 30.0
+		jaw = 2.0
+	if weary > 0.0 and c in ["idle", "walk", "walk_f"]:
+		squash *= 1.0 - weary * (0.10 - 0.06 * sin(life * 0.16))
+		jaw += weary * (14.0 + 8.0 * sin(life * 0.16))
 	yaw = _to("yaw", yaw, 0.12, 0.70, running)
 	tip = _to("tip", tip, stiff, 0.62, running)
 	jaw = _to("jaw", jaw, maxf(stiff, 0.30), 0.60, running)
-	squash = _to("squash", squash, 0.30, 0.66, running)
+	squash = _to("squash", squash, 0.30 if not c.begins_with("walk") else 0.62, 0.66 if not c.begins_with("walk") else 0.45, running)
 	legs = _to("legs", legs, 0.35, 0.6, running)
 	arms = _to("arms", arms, 0.2, 0.75, running)
 	ahead = _to("ahead", ahead, stiff, 0.6, running)
@@ -289,12 +327,26 @@ func _flitter(state: Dictionary, how: Dictionary, running: bool) -> void:
 	tip = _to("tip", tip, stiff, 0.62, running)
 	beak = _to("beak", beak, 0.3, 0.6, running)
 	fold = _to("fold", fold, 0.3, 0.55, running)
-	var up := lerpf(18.0 + 48.0 * sin(beat), -30.0, fold)
-	var bend := lerpf(34.0 * cos(beat), -50.0, fold)
+	if _shy > 0 and c in ["idle", "walk", "walk_f"]:
+		beat = life * 0.52
+		tip -= 24.0
+	# a true stroke: down quickly with the wing wide open, up slowly with the tips hanging behind; its body rises on the way down
+	var u := fposmod(beat / TAU, 1.0)
+	var down := u < STROKE
+	var k := u / STROKE if down else (u - STROKE) / (1.0 - STROKE)
+	k = k * k * (3.0 - 2.0 * k)
+	var angle := lerpf(66.0, -40.0, k) if down else lerpf(-40.0, 66.0, k)
+	var hang := (-14.0 * sin(PI * k) if down else 62.0 * sin(PI * minf(k * 1.15, 1.0)))
+	if phase == "startup" and not c in ["idle", "walk", "walk_f", "hit_mid", "hurt", "dizzy", "launched"]:
+		angle = 60.0 + 5.0 * sin(life * 0.9)         # wide open, and it trembles
+		hang = -12.0
+	var up := lerpf(angle, -30.0, fold)
+	var bend := lerpf(_to("hang", hang, 0.45, 0.6, running), -50.0, fold)
+	var lifts := 0.075 * (sin(PI * k) if down else -0.55 * sin(PI * k))
 	var body := Basis(Vector3.BACK, deg_to_rad(-tip - turn)) * PntSolve.heading(yaw)
 	var turns := {"beak": rx(beak)}
 	for s: Array in [["l", 1.0], ["r", -1.0]]:
-		turns["wing_" + s[0]] = rz(up * s[1]) * ry(lerpf(-10.0 * cos(beat), 55.0, fold) * s[1]) * rx(-20.0 - 14.0 * cos(beat))
+		turns["wing_" + s[0]] = rz(up * s[1]) * ry(lerpf(12.0 if down else -16.0, 55.0, fold) * s[1]) * rx(_to("feather", -34.0 if down else 4.0, 0.3, 0.6, running))
 		turns["wing_%s_tip" % s[0]] = rz(-bend * s[1])
 	var low := 0.40 if c in ["knockdown", "ko", "land"] else 0.0
-	_set_all(body, middle + Vector3(0, 0.05 * sin(beat - 1.4) - _to("low", low, 0.2, 0.6, running), 0), turns)
+	_set_all(body, middle + Vector3(0, _to("lift", lifts, 0.35, 0.6, running) - _to("low", low, 0.2, 0.6, running), 0), turns)

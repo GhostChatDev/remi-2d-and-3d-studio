@@ -33,10 +33,10 @@ def build(text, told):
     """The text -> a Figure with all its pieces, not painted yet."""
     d = read(text, told)
     words = [x for w in d.get("body", {}).get("words", []) for x in w.split()]
-    beasts = [w for w in words if w in ("moth", "nibbler", "flitter")]
+    beasts = [w for w in words if w in ("moth", "nibbler", "flitter", "frog")]
     if beasts:
-        import pnt_beast
-        f = pnt_beast.make(beasts[0], d, told)
+        import importlib
+        f = importlib.import_module("pnt_frog" if beasts[0] == "frog" else "pnt_beast").make(beasts[0], d, told)
         f.kind = beasts[0]
     else:
         import pnt_person
@@ -52,11 +52,14 @@ def flat(f, side, seed):
     """Paint, and one list of points for each of the two parts: "face" (it has shapes) and "body"."""
     pic, uvs = paint(f.pieces, f.stuffs, getattr(f, "extra", {}), side, seed)
     parts = {}
-    for name, ids in (("face", [i for i, p in enumerate(f.pieces) if p.shapes]), ("body", [i for i, p in enumerate(f.pieces) if not p.shapes])):
+    moves = any(p.shapes for p in f.pieces)
+    in_face = [bool(p.shapes) or moves and p.stuff == "eye" for p in f.pieces]          # the eyes too: what is drawn over a small face is drawn over them
+    for name, ids in (("face", [i for i, yes in enumerate(in_face) if yes]), ("body", [i for i, yes in enumerate(in_face) if not yes])):
         if not ids:
             continue
         cols = {k: [] for k in ("pos", "normal", "uv", "bones", "weights", "colour", "tri")}
-        shapes = {k: [] for k in FACES}
+        faces = getattr(f, "faces", FACES)          # a frog has a face of its own
+        shapes = {k: [] for k in faces}
         start = 0
         for i in ids:
             p = f.pieces[i]
@@ -79,7 +82,7 @@ def flat(f, side, seed):
             glow = 1.0 if f.stuffs[p.stuff]["kind"] == "glow" else 0.0
             cols["colour"].append(np.column_stack([p.line[at] * 0.5, p.ao[at], np.full(len(at), gloss), np.full(len(at), glow)]))
             cols["tri"].append(inv.reshape(-1, 3)[:, ::-1] + start)          # Godot counts the other way round
-            for k in FACES:
+            for k in faces:
                 shapes[k].append(p.shapes[k][at] if k in p.shapes else np.zeros((len(at), 3)))
             start += len(at)
         parts[name] = {k: np.vstack(v) for k, v in cols.items()}
@@ -127,7 +130,7 @@ def write(f, pic, parts, folder, tall):
     body = f.body
     j = {"kind": KIND, "version": VERSION, "name": f.name, "is": f.kind, "paint": "paint.webp", "tall": tall, "light": [0.30, 0.74, 0.60],
          "bones": [{"name": n, "parent": p, "at": r(a), "tip": r(t)} for n, p, a, t in zip(f.bones.names, f.bones.parent, f.bones.at, f.bones.tip)],
-         "loose": f.loose, "plates": f.plates, "shapes": FACES if "face" in parts else [], "marks": getattr(f, "marks", {}), "parts": {}}
+         "loose": f.loose, "plates": f.plates, "shapes": getattr(f, "faces", FACES) if "face" in parts else [], "marks": getattr(f, "marks", {}), "parts": {}}
     if f.kind == "person":
         import pnt_person
         m, x = pnt_person.mouth_of(body)

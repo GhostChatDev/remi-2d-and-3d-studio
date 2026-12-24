@@ -39,8 +39,9 @@ const WORDS: Dictionary = {
 	"open": [1, [0.0], "wings, jaw or whatever this figure has"],
 	"rest": [1, [0.0], "1: the lowest part of the body lies on the floor, whatever the hips say"],
 	"drop": [1, [0.0], "1: the weapon has left the hand and lies on the floor before him"],
+	"press": [2, [0.0, 90.0], "the far palm lies flat on something, 0 to 1, and where that looks: 90 up, 180 back at him (a wall)"],
 }
-const LINE_WORDS: Array[String] = ["like", "face", "steps"]
+const LINE_WORDS: Array[String] = ["like", "face", "steps", "hold", "with"]
 
 static var at: Dictionary = {}              # word -> first place in the row
 static var size: int = _count()
@@ -76,6 +77,7 @@ static var LONG: int = at.long
 static var OPEN: int = at.open
 static var REST: int = at.rest
 static var DROP: int = at.drop
+static var PRESS: int = at.press
 
 
 static func _count() -> int:
@@ -148,6 +150,10 @@ static func mirrored(a: PackedFloat32Array) -> PackedFloat32Array:
 	return p
 
 
+static func vec2(p: PackedFloat32Array, i: int) -> Vector2:
+	return Vector2(p[i], p[i + 1])
+
+
 static func vec(p: PackedFloat32Array, i: int) -> Vector3:
 	return Vector3(p[i], p[i + 1], p[i + 2])
 
@@ -160,7 +166,9 @@ static func put(p: PackedFloat32Array, i: int, v: Vector3) -> void:
 
 ## The text: a line  "pose reed_1.wind"  begins a pose, the lines under it say what is other than usual, or other than in  "like <pose>".
 ##   yaw 60          yaw +20 is 20 more than in the pose it is like
-## told: plain sentences about what could not be read. -> {name: {"p": numbers, "face": word, "steps": number}}
+## told: plain sentences about what could not be read. -> {name: {"p": numbers, "face": word, "steps": number, "hold": number}}
+##   steps 12   hold 30          in an act (name.1, name.2 ...): so long he goes to this pose, so long he stays in it; hold -1: until something else happens
+##   with flask                in an act: what he has in his hands meanwhile, one of PntBody.THINGS. It has to be said in each pose of the act
 ## before: poses that are there already, so that a second text says only what is other in it.
 static func read(text: String, told: Array[String] = [], before: Dictionary = {}) -> Dictionary:
 	var out := before
@@ -176,7 +184,7 @@ static func read(text: String, told: Array[String] = [], before: Dictionary = {}
 			if bits.size() != 2:
 				told.append("line %d: a pose needs one name, like  pose reed_1.wind" % no)
 				continue
-			now = {"p": rest(), "face": "calm", "steps": 0}
+			now = {"p": rest(), "face": "calm", "steps": 0, "hold": 0, "with": ""}
 			out[bits[1]] = now
 		elif now.is_empty():
 			told.append("line %d: before \"%s\" a line  pose <name>  is needed" % [no, word])
@@ -190,6 +198,12 @@ static func read(text: String, told: Array[String] = [], before: Dictionary = {}
 			now.face = bits[1] if bits.size() > 1 else "calm"
 		elif word == "steps":
 			now.steps = int(bits[1]) if bits.size() > 1 else 0
+		elif word == "hold":
+			now.hold = int(bits[1]) if bits.size() > 1 else 0
+		elif word == "with":
+			now["with"] = bits[1] if bits.size() > 1 else ""
+			if not PntBody.THINGS.has(now["with"]):
+				told.append("line %d: nobody can hold \"%s\". There is: %s" % [no, now["with"], ", ".join(PntBody.THINGS.keys())])
 		elif not WORDS.has(word):
 			told.append("line %d: a pose does not know \"%s\". It knows: %s" % [no, word, ", ".join(WORDS.keys())])
 		elif bits.size() - 1 != int(WORDS[word][0]):

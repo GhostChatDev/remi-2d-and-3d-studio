@@ -14,6 +14,7 @@ static var _paint: Texture2D = null
 var strokes: Array[Dictionary] = []        # {poly, uv, copies, age, dark}
 var behind: bool = false                   # this one lies under the figure
 var colours: Array[Color] = [Color("#d8c9a0"), Color("#b98a55"), Color("#2f7f86")]
+var spares: Vector3 = Vector3.ZERO         # a round place, x y and radius in px, where nearly no paint falls: her face
 var light: Color = Color("#fff1dc")
 var _nodes: Array[Node2D] = []
 
@@ -28,9 +29,18 @@ class One:
 		for i in (s.poly as Array).size():
 			var c := Color(1, 1, 1, s.strong[i])
 			if (s.poly[i] as PackedVector2Array).size() == 4:          # may be as thin as they like
-				draw_primitive(s.poly[i], PackedColorArray([c, c, c, c]), s.uv[i], PntSmear._paint)
+				draw_primitive(s.poly[i], _thin(s, i, c), s.uv[i], PntSmear._paint)
 			else:
 				draw_polygon(s.poly[i], PackedColorArray([c]), s.uv[i], PntSmear._paint)
+
+	## Over the place it spares the paint thins out softly.
+	func _thin(it: Dictionary, i: int, c: Color) -> PackedColorArray:
+		var out := PackedColorArray([c, c, c, c])
+		var hole: Vector3 = it.get("spares", Vector3.ZERO)
+		if hole.z > 0.0:
+			for k in 4:
+				out[k].a *= smoothstep(hole.z * 0.6, hole.z * 1.8, it.poly[i][k].distance_to(Vector2(hole.x, hole.y)))
+		return out
 
 
 func _init() -> void:
@@ -61,10 +71,11 @@ func forget() -> void:
 
 ## way: for each moment [inner end of the blade, its point] in px of this node, old to new. wide: half the width of the blade. dark: 0 to 1.
 ## copies: how often the blade itself is seen once more; 0: way is a band and has its two edges. goes_on: it takes the place of the last one. weight: 1 light (thin lines) to 4 (one broad stroke). floor_y: no paint below this line.
-func stroke(way: Array, wide: float, dark: float = 0.0, copies: int = 1, goes_on: bool = false, weight: int = 2, floor_y: float = INF) -> void:
+## part: which part of the whole brush stroke this is, 0 its old end, 1 the blade: for a band that goes on behind her.
+func stroke(way: Array, wide: float, dark: float = 0.0, copies: int = 1, goes_on: bool = false, weight: int = 2, floor_y: float = INF, part: Vector2 = Vector2(0, 1)) -> void:
 	if way.size() < 2:
 		return
-	var s := {"poly": [], "uv": [], "strong": [], "age": 0, "dark": dark, "weight": weight}
+	var s := {"poly": [], "uv": [], "strong": [], "age": 0, "dark": dark, "weight": weight, "part": part, "spares": spares}
 	var n := way.size()
 	var far := 0.0
 	var side := 0.0
@@ -142,8 +153,8 @@ func _fan(s: Dictionary, way: Array, from: int, to: int, share: float, floor_y: 
 	if to <= from:
 		return
 	for i in range(from, to):
-		var a := (i - from) / float(to - from)
-		var b := (i + 1 - from) / float(to - from)
+		var a := lerpf(s.part.x, s.part.y, (i - from) / float(to - from))
+		var b := lerpf(s.part.x, s.part.y, (i + 1 - from) / float(to - from))
 		# four corners; the fan is narrow where it began
 		var ia: Vector2 = (way[i][1] as Vector2).lerp(way[i][0], share * (0.25 + 0.75 * smoothstep(0.0, 0.7, a)))
 		var ib: Vector2 = (way[i + 1][1] as Vector2).lerp(way[i + 1][0], share * (0.25 + 0.75 * smoothstep(0.0, 0.7, b)))
