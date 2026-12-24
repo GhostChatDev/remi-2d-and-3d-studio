@@ -11,7 +11,7 @@
 
   /** Our own apps (apps/) say themselves where a file goes: RemiShell.save(name, blob). */
   function down(name, blob) {
-    if (root.RemiShell && root.RemiShell.save) { root.RemiShell.save(name, blob); return; }
+    if (root.RemiShell && root.RemiShell.save) return root.RemiShell.save(name, blob);
     var a = document.createElement('a'), url = URL.createObjectURL(blob);
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 60000);

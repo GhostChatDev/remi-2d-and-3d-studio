@@ -6,6 +6,7 @@ extends GameMain
 ##   {"do": "draw", "on": true}               the world stands still and the picture goes where {"do": "show", "x": 0, "y": 306} says
 ##   {"do": "clip", "clip": "run"}            shows the page every picture of a move; {"do": "pose", ...} one pose: both see moves.gd
 ##   {"do": "hear", "sound": "jump"}          plays one sound by itself and tells the page its line: {"e": "noise", "wave": [...]}
+##   {"do": "picture", "id": "p1", "wide": 1280}   the next drawn screen: {"e": "picture", "id": "p1", "w": ..., "h": ..., "data": "<PNG base64>"} or error "none"
 ##   {"do": "touch", "on": true}              thumbs play: no keys on the title, and instead of a key over his head the page is told which button: {"e": "want", "acts": ["act_jump"]}
 ##   {"do": "tap"} a finger on the picture: begins, or goes on     {"do": "again"} from the start of the room
 ##   {"do": "project", "zip": "/remi/project.zip", "choices": {}}      the whole Godot project (project.gd): {"e": "project", "files": {path: base64}}, only what is not as in the zip
