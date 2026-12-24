@@ -18,7 +18,9 @@ func run() -> void:
 	await frames(3)
 	var games := {"first": limits.clean({"name": "Moss Bell"}), "own": _own(),
 		"run": limits.clean({"name": "Far Lamps", "kind": "endless-run", "hero": {"look": "tin"}, "world": {"mood": "ember", "time": "evening"}, "road": {"foes": 85, "boxes": 0, "spikes": 45, "holes": 50, "coins": 100}, "feel": {"jump": 70}}),
-		"bare": limits.clean({"name": "Bare Road", "kind": "endless-run", "road": {"foes": 0, "boxes": 0, "spikes": 50, "holes": 50, "coins": 0}, "feel": {"speed": 0, "jump": 100}})}
+		"bare": limits.clean({"name": "Bare Road", "kind": "endless-run", "road": {"foes": 0, "boxes": 0, "spikes": 50, "holes": 50, "coins": 0}, "feel": {"speed": 0, "jump": 100}}),
+		"roofs": limits.clean({"name": "Rain Pipe", "kind": "run-shoot"}),
+		"chimney": _beginning("chimney", {"name": "Up It Goes", "kind": "run-shoot", "hero": {"look": "remi", "main": "sky"}, "gun": {"power": 80, "rate": 30, "kick": 100, "sparks": 10, "boss": 20}})}
 	var temp := DirAccess.create_temp("remi_same")
 	var at := temp.get_current_dir()
 	var works := {}
@@ -31,6 +33,7 @@ func run() -> void:
 			OS.delay_msec(200)
 		_same(id, at.path_join(id), made)
 	_green("bare", at.path_join("bare"))
+	_green("chimney", at.path_join("chimney"))
 	await _refused()
 	for id: String in games:
 		_clear(at.path_join(id))
@@ -38,12 +41,17 @@ func run() -> void:
 
 ## Every choice at once: a beginning with the way through it, another hero, colours, a move, a sound, all sliders, and a name that is awkward to write.
 func _own() -> Dictionary:
-	var starts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://remi_tests/starts.json"))
-	var start: Dictionary = starts.filter(func(s: Dictionary) -> bool: return s.id == "hall")[0].game
 	var run_: Array = limits.all.moves.run.keys.duplicate(true)
 	run_[0].pose.lean = 25.0
-	return limits.clean(start.merged({"remi": 1, "name": "Zoe's \"Old\" Hall", "hero": {"look": "nettle", "main": "mint", "second": "gold"}, "moves": {"run": run_},
-		"noises": {"hit": {"kind": "bell", "high": 80, "long": 40, "slide": 50, "rough": 10}}, "sound": {"tune": "clock", "loud": 5, "music": 3}}, true))
+	return _beginning("hall", {"remi": 1, "name": "Zoe's \"Old\" Hall", "hero": {"look": "nettle", "main": "mint", "second": "gold"}, "moves": {"run": run_},
+		"noises": {"hit": {"kind": "bell", "high": 80, "long": 40, "slide": 50, "rough": 10}}, "sound": {"tune": "clock", "loud": 5, "music": 3}})
+
+
+## A beginning with the way that the page found through it, and these choices over it.
+func _beginning(id: String, more: Dictionary) -> Dictionary:
+	var starts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://remi_tests/starts.json"))
+	var start: Dictionary = starts.filter(func(s: Dictionary) -> bool: return s.id == id)[0]
+	return limits.clean(start.game.merged({"way": start.way}, true).merged(more, true))
 
 
 ## Whoever downloads a run without foes and coins, slow and with high jumps, must not find a red test in it.

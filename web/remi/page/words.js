@@ -228,6 +228,6 @@
     return { changes: { hero: { look: look, main: pair[0], second: pair[1] }, world: { time: time, mood: mood }, sound: { tune: tune } }, says: 'Ta-da! ' + all.heroes[look].name + ' in ' + all.colours[pair[0]].name.toLowerCase() + ' and ' + all.colours[pair[1]].name.toLowerCase() + ', ' + all.moods[mood].name.toLowerCase() + ', ' + all.times[time].name.toLowerCase() + '.', offers: [{ label: 'Again', act: 'surprise' }, { label: 'Undo', act: 'undo' }], pose: 'cheer' };
   }
 
-  Remi.words = { answer: answer, place: place, question: question, unknown: UNKNOWN, near: near, does: DOES, hear: hear, quick: quick, abroad: abroad, surprise: surprise, all: NEAR.concat(HAS, ROOFS).map(function (n) { return n[2] || []; }).concat([HELP, UNKNOWN.offers]) };
+  Remi.words = { answer: answer, place: place, question: question, unknown: UNKNOWN, near: near, does: DOES, hear: hear, quick: quick, abroad: abroad, surprise: surprise, all: NEAR.concat(HAS).map(function (n) { return n[2] || []; }).concat([HELP, UNKNOWN.offers]), roofs: ROOFS.map(function (n) { return n[2]; }) };
   if (node) module.exports = Remi.words;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
