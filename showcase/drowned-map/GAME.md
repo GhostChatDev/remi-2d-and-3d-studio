@@ -20,6 +20,16 @@ The showcase game of Remi Studio. A painted combo adventure for the browser and 
 10. **He runs like a frog.** Long springy bounds: squash, push, fly with the legs stretched out behind, land on the toes. Never a man's jog.
 11. **The pencil is heavy and he is good with it.** It lies ON his shoulder, never floats before him, and never goes through his head, body, scarf or the floor. In a blow the whole small body throws the great pencil: feet, hips, shoulders, arms, then the point; then its weight pulls him along. Both hands hold it in every blow.
 
+## The goal: 9.5 of 10
+The owner's words, 24 December: "Keep going until we reach 9.5/10 or 10/10." This holds for Remi, the places, the signs, the arts, the foes, the sound, and the feel in the hand.
+- **Who marks:** somebody who did not make it, from own films at spots and hours the maker did not show. Each part gets its own mark; the weakest part counts, not the mean.
+- **What the numbers mean:** 7: people would pay for it. 8: no fault that a player sees. 9: also enlarged and picture by picture nothing pulls the eye, and it has ideas of its own. 9.5: one would hang any still on the wall, and remembers the move the next day. 10: the owner says so.
+- **Honest:** a mark is never raised to be finished, and the old faults are looked at again in every round. What was good and got worse is a "must".
+- **Stuck:** when two rounds bring less than 0.3, do not polish on. Name what holds it back, try two other ideas side by side, keep the better one, throw the old one away.
+- **Order:** first what one sees most (standing, running, the four strokes, the first screen), then the rare things.
+- **Speed stays:** beauty that breaks a limit below does not count.
+- The last word is the owner's, with the game in the hand.
+
 ## Remi's moves
 Keys: move, jump, stroke (attack), roll, sparks, whirl (hold), tongue, draw. Pad and touch have the same. Numbers begin at `kit/combo/data/hero.json`; the names below are the words of the game.
 
