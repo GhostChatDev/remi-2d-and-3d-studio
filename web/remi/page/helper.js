@@ -83,7 +83,7 @@
     FILL = set('job done meant said asked perfect driving outside challenge forever birthday since christmas father mother kindly reduce number son daughter sister brother little wants wanted how unfair dangerous ugly colours colors over fly barely anymore bigger slightly lowest highest different touch jungle else background game games kid kids child children year years old day today moment because afraid needs needed asks says am kick kicks health annoying takes long them they beat bats bat swarm spawn boost attack attacks punches punch lava volcano spooky scary wizard im hes shes its theres youre were theyre thats hey um uh uhm hmm bro dude man buddy mate lol haha plz pls plzz plzzz please maybe perhaps think guess feel actually really even still yet again already first then finally now ok okay well tad couple million thousand hundred ton tons loads load plenty bunch heaps crazy super duper mega ultra insanely pretty quite kinda sort kind of just literally totally want wanna need gotta love like hate cool good great nice fine bad boring fun sorry thanks thank you to fight find play with around everybody both same rest stays stay mode way hard easy yes yeah yep no never mind wish would could should can cant'),
     WHY = /[,.!]? ?\b(?:because|cause|cuz|coz|bc|so (?:that|i|we|he|she|my|it)|(?:it'?s|its|it is|it hurts|i'?m|i am|i|we|my|this is|that is|that'?s) (?!.*\b(?:more|less|fewer|faster|slower|higher|lower|louder|quieter|harder|easier|no|without|too)\b)).*$/;
   /** And here a wish is turned round, whether he knows the words or not. */
-  var TURNS = /\b(?:didn'?t|nobody|noone|opposite|no (?:fewer|less)|no need|hate more|(?:should|must|shall) end|end the|less night|like (?:a|an) (?:snail|turtle|tortoise|sloth|old \w+|stone|rock)|hats?|as (?:many|much) \w+ as)\b/i;
+  var TURNS = /\b(?:didn'?t|nobody|noone|opposite|no (?:fewer|less)|no need|hate more|(?:should|must|shall) end|end the|less night|but not (?:day|noon|morning)|no more (?:\w+ ){1,3}than (?:now|before)|\b(?:off|mute|remove|delete|no)\b.*\band (?:the rest|everything else)$|(?:delete|remove|kill|erase|take away) (?:the |all |every )*(?:foe|enemy|monster|coin|spike|kettle|box|flyer|stove|hole|block)s? (?:by|near|next|at|on|in|under|over|beside|behind)|like (?:a|an) (?:snail|turtle|tortoise|sloth|old \w+|stone|rock)|hats?|as (?:many|much) \w+ as)\b/i;
   /** -> null: he had better ask; '' : done, and nothing worth a word was left; else the words he did not understand. */
   function loose(text, changes) {
     var t = named.apart(named.clear(words.abroad(text) || words.hear(text, true) || words.quick(text) || text)).toLowerCase(), odd, cut, all;
@@ -120,7 +120,7 @@
   function asLine(line, game, how) {
     var a = BIG.test(line) ? { changes: {} } : sure(line, wish(line, game, how), game), to;
     if (a.act && !/^(?:noise|keep|open)$/.test(a.act) || !Object.keys(a.changes).length) return null;
-    to = host.change(game, a.changes); return alike(to, game) ? null : { way: 'part', game: to, says: a.says, big: [] };
+    to = host.change(game, a.changes); return alike(to, game) ? null : { way: 'part', part: true, game: to, says: a.says, big: [] };
   }
   /* The line below the game does what he understands at once. More or less of something is only done when every word beside it is known: "turn it down like an owl would" is no guess for him. What he left out and says so may stand there. */
   var MILD = /\b(?:over (?:a |the )?(?:houses?|spikes|foes|walls?|holes?)|steps|their|power|spit|bigg?er|empty|leaps?|blank|clean)\b/gi;
@@ -263,7 +263,7 @@
     got.big.forEach(function (b) { if (r.big.indexOf(b) < 0) r.big.push(b); }); isLarge(got.big, r.game);
     if (!alike(to, r.game)) { r.words = got.words || r.words; r.odd = got.problems; r.game = to; r.alone = null; check(r); return; }
     if (r.good) land(r);                                                   // he has looked, and it is as it should be
-    else if (!r.faults && r.big.length) { over(r); remember(r.wish, null, null, 'It was too big for here.', true); isLarge(r.wish.split('\n'), r.game); tooBig(r.big, got.words, r.mine, sum(r.costs), in_(r)); }
+    else if (!r.faults && r.big.length) { over(r); remember(r.wish, null, null, 'It was too big for here.', true); if (!r.half) isLarge(r.wish.split('\n'), r.game); tooBig(r.big, got.words, r.mine, sum(r.costs), in_(r)); }
     else if (got.problems.length && !r.lost && more(r)) { r.lost = true; r.tries.push({ words: got.words, problems: got.problems }); next(r); }      // one answer may get lost, not two
     else if (r.faults) fail(r, 'broken');                                  // something is wrong, and he has no more ideas
     else if (!got.problems.length) unchanged(r, got.words || 'Nothing had to be changed.');
@@ -345,7 +345,7 @@
 
   function free(plan, text, agent, mine) {
     var was = host.now(), here; host.land(plan.game);
-    here = { wish: text, mine: mine, agent: agent, was: was, to: plan.game, words: plan.says, picture: pictures(was, plan.game, null), cost: '', free: true, big: plan.big, odd: [], both: [], clash: '' };
+    here = { wish: text, mine: mine, agent: agent, was: was, to: plan.game, words: plan.says, picture: pictures(was, plan.game, null), cost: '', free: true, part: plan.part, big: plan.big, odd: [], both: [], clash: '' };
     if (here.picture) here.picture = { waits: two(eyes.parts(was, plan.game)) ? 2 : 1 };
     show('card', { card: here }); host.say('done'); if (here.picture) shoot(here, 0);
   }
@@ -374,8 +374,11 @@
   /** The same wish, and now it is asked for: he understood it wrongly by himself. Is there another wish in the box by now, this is not the button for it. */
   function force() {
     if (run || !host.offer() || !last.text || me.at === 'box' && !(me.note && me.note.box === host.wishes().join('\n'))) return;
-    if (me.at === 'card') host.back(true);
-    ask(last.text, doer(last.agent), last.mine);
+    var c = me.card, half = c ? c.part && c : me.note && me.note.half;       // his own half: it stays in the game, and is out of it only while somebody works on the whole
+    if (half && !alike(host.now(), half.to) && !c) half = null;             // taken back or changed since: then the game is asked for as it is
+    if (half) { half = { was: half.was, to: half.to }; if (c) { told(c.wish, c.was, c.to, true); host.keep(); } show('box'); host.half(half, false); }
+    else if (c) host.back(true);
+    ask(last.text, doer(last.agent), last.mine, half || null);
   }
   function stop() {
     var r = run, done; if (!r) return;
@@ -393,10 +396,12 @@
   }
   function keep(on) {
     var c = me.card; if (!c) return;
-    swap(c.mine, c.big); remember(c.wish, c.was, c.to, KEPT, !c.free); host.keep(); show('box', c.big.length && !on ? { note: { kind: 'rest', text: 'Kept. The bigger part waits here.', acts: ['build'] } } : {}); host.say(on ? 'more' : 'kept');
+    swap(c.mine, c.big); remember(c.wish, c.was, c.to, KEPT, !c.free, c.part); host.keep();
+    if (c.part && !on && host.offer()) { note('rest', 'Kept. Was there more in it? Then somebody can be asked for all of it, and what I did stays.', ['force']); me.note.half = { was: c.was, to: c.to }; host.say('kept'); return; }
+    show('box', c.big.length && !on ? { note: { kind: 'rest', text: 'Kept. The bigger part waits here.', acts: ['build'] } } : {}); host.say(on ? 'more' : 'kept');
   }
   function undo() { if (me.card) host.back(); }
-  function gone(kept) { var c = me.card; if (!c) return; remember(c.wish, c.was, c.to, kept ? KEPT : BACK, !c.free); if (!kept) back = { text: c.wish, at: Date.now() }; show('box'); }
+  function gone(kept) { var c = me.card; if (!c) return; remember(c.wish, c.was, c.to, kept ? KEPT : BACK, !c.free, kept && c.part); if (!kept) back = { text: c.wish, at: Date.now() }; show('box'); }
   function told(wish, was, to, half) { remember(wish, was, to, KEPT, false, half); }
   function forget() { var r = run; if (r) cut(r); seen = null; visit = []; last = { text: '', agent: '', mine: [] }; if (me.at !== 'box' || me.note) show('box'); return !!r; }
 

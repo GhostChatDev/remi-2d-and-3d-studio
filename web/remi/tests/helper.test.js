@@ -74,6 +74,21 @@ test('a wish that he understands by half: his half is free, and only whoever wan
   H.force(); await wait(40); assert.strictEqual(p.asks.length, 1); assert.deepStrictEqual([p.asks[0].wish, p.asks[0].nth], ['make it night and build a tower', 1]); assert.strictEqual(was.world.time, 'morning', 'he is asked for the whole of it, from the game as it was');
   const h = { was: first, to: C.change(first, { world: { time: 'night' } }) }, q = page({ game: h.to }); H.go('make it night and build a tower', 'gamer', ['make it night and build a tower'], h); await wait(40); assert.strictEqual(q.asks.length, 1, 'the line had done its half already: now somebody is asked, and it is not done twice');
 });
+test('the free half of a wish stays, whatever comes of the question for the rest', async () => {
+  const text = 'make it night and build a tower';
+  for (const error of ['credits', 'sign_in', 'busy', 'failed', 'stopped']) { const p = page({ answer: () => ({ error }) }); await p.go(text); H.force(); for (let i = 0; i < 1000 && H.state().at === 'work'; i++) await wait(2);
+    assert.deepStrictEqual([H.state().at, p.game.world.time], ['box', 'night'], error); assert.match(H.state().note.text, /The part I did myself is still in it\./, error); }
+  let p = page({ answer: G(['Big.', { big: ['a tower as high as the moon'] }]) }); await p.go(text); H.force(); for (let i = 0; i < 1000 && H.state().at === 'work'; i++) await wait(2);
+  assert.deepStrictEqual([H.state().note.kind, p.game.world.time], ['big', 'night'], 'too big: the night stays'); assert.strictEqual(H.sort(text, first, {}).way, 'part', 'and what he does for free is not too big the next time');
+  p = page(); await p.go(text); H.force(); await wait(40); assert.strictEqual(p.asks.length, 1); assert.doesNotMatch(p.asks[0].ask, /taken back|was kept/i, 'whoever is asked hears nothing of a half that came or went'); assert.match(p.asks[0].ask, /"time": ?"morning"/, 'he begins from the game without it, so that it is not done twice');
+});
+test('Keep on a wish that was understood by half: the rest can still be asked for', async () => {
+  const p = page(); p.wishes = ['call it emma, pink']; assert.strictEqual(await p.go('call it emma, pink'), 'part'); H.keep(); let s = H.state();
+  assert.strictEqual(p.game.name.toLowerCase(), 'emma'); assert.deepStrictEqual([s.at, s.note.kind, s.note.acts], ['box', 'rest', ['force']]); assert.match(s.note.text, /^Kept\./); assert.strictEqual(p.asks.length, 0);
+  H.force(); await wait(40); assert.strictEqual(p.asks.length, 1); assert.strictEqual(p.asks[0].wish, 'call it emma, pink');
+  const q = page(); await q.go('make it night'); H.keep(); assert.strictEqual(H.state().note, null, 'a wish that was done whole has no rest');
+  const r = page({ offer: null }); H.go('make it night and build a tower', ''); await wait(20); H.keep(); assert.strictEqual(H.state().note, null, 'and where nobody can be asked nothing is offered');
+});
 test('a usual wish is asked once: the picture, the facts and the price of one try', async () => {
   const p = page(), before = p.game; await p.go('turn the sun down a bit'); const s = H.state();
   assert.strictEqual(p.asks.length, 1); assert.deepStrictEqual([s.at, p.game.world.time, s.card.cost, s.card.words], ['card', 'evening', '58 credits', 'It is evening now.']); assert.strictEqual(p.past[0], before);

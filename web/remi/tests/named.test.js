@@ -32,7 +32,7 @@ const SAID = {
     ['no foes or coins', 'free', 'Foes 1 to 0; Coins 10 to 0'], ['less coins but more foes', 'free', 'Foes 1 to 3; Coins 10 to 4'], ['too few coins', 'free', 'Coins 10 to 16'],
     ['to few coins', 'free', 'Coins 10 to 16'], ['not enough foes', 'free', 'Foes 1 to 3'], ['too many foes', 'free', 'Foes 1 to 0'], ['way too many coins', 'free', 'Coins 10 to 4'],
     ['few coins', 'ask', ''], ['only coins', 'ask', ''], ['only 3 coins', 'free', 'Coins 10 to 3'], ['coins at the start', 'ask', ''], ['five foes at the light', 'part', 'Foes 1 to 5'],
-    ['delete the foe by the light', 'part', 'Foes 1 to 0'], ['more coins near the start', 'part', 'Coins 10 to 16'], ['more foes on the left', 'part', 'Foes 1 to 3'],
+    ['delete the foe by the light', 'ask', 'Foes 1 to 0'], ['more coins near the start', 'part', 'Coins 10 to 16'], ['more foes on the left', 'part', 'Foes 1 to 3'],
     ['3 coins on the bridge', 'ask', ''], ['foes behind the light', 'ask', ''], ['coins that run away', 'ask', ''], ['a foe that shoots', 'big', ''], ['more foes than coins', 'part', 'Foes 1 to 3'],
     ['as many coins as foes', 'ask', ''], ['red frog blue apron', 'free', 'Skin: red now; Apron and pencil: sky blue now'],
     ['red coat blue scarf', 'free', 'Skin: red now; Apron and pencil: sky blue now'], ['frog red apron blue', 'free', 'Skin: red now; Apron and pencil: sky blue now'],
