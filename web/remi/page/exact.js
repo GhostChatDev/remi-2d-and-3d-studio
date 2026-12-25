@@ -152,8 +152,8 @@
     var what = kind(t), n, f, room = now.room, before, want, next, after, name, many, made;
     if (!what || NO_COUNT.test(t) || /^((make|let|change|set)( the| my| all)?|(take|get|grab|catch|pick( up)?) the) [\w ]+$/.test(t) && !counts(t)) return null;
     t = digits(t); f = times(t); before = rooms.count(room, what[0]); name = function (k) { return k + ' ' + what[1] + (k === 1 ? '' : 's'); };
-    n = /(?:^|[\s:=+])(\d+)\b(?!%)/.exec(t); n = n ? +n[1] : re('\\b(?:one|another|an?)(?: single| new| extra| more| less| fewer| other)* (?:of |the )*' + what[2] + '\\b').test(t) ? 1 : 0;
-    var said = n > 0 || /(?:^|\s)0\b/.test(t), takes = /\b(less|fewer|remove|delete|take|minus|without|kill|erase|lose|destroy|defeat|rid|throw)\b/.test(t), adds = /\b(more|add|another|extra|plus|additional|give me|put|place|send|new)\b|\+/.test(t) || !/\bone\b/.test(t) && re('\\ban? (?:\\w+ )?' + what[2] + '\\b').test(t);
+    n = /(?:^|[\s:=+-])(\d+)\b(?!%)/.exec(t); n = n ? +n[1] : re('\\b(?:one|another|an?)(?: single| new| extra| more| less| fewer| other)* (?:of |the )*' + what[2] + '\\b').test(t) ? 1 : 0;
+    var said = n > 0 || /(?:^|\s)0\b/.test(t), takes = /\b(less|fewer|remove|delete|take|minus|without|kill|erase|lose|destroy|defeat|rid|throw)\b|(?:^|\s)- ?\d/.test(t), adds = /\b(more|add|another|extra|plus|additional|give me|put|place|send|new)\b|\+/.test(t) || !/\bone\b/.test(t) && re('\\ban? (?:\\w+ )?' + what[2] + '\\b').test(t);
     many = said || f;
     if (f) want = Math.ceil(before * f - 1e-9);
     else if (said && /\b(at most|no more than|not more than|up to|max(imum)?)\b/.test(t)) want = Math.min(before, n);

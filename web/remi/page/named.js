@@ -36,11 +36,12 @@
   var re = function (s) { return new RegExp(s, 'gi'); };
   var SIDE = ['\\b(' + HOW + ' (?:(?:the|his|my|all|of|any) )*' + WHO + ')\\s+(?=' + HOW + ' (?:(?:of|the|his|my|many|more) )*' + WHO + '\\b)', '\\b((?:hero|frog|remi|knight|witch|music) ' + HOW + ')\\s+(?=' + WHO + ' ' + HOW + '\\b)',      // "less foes more coins"
     '\\b((?:add|remove|delete|kill)(?: (?:all|the|my|\\d+|an?|some))* ' + THING + ')\\s+(?=(?:add|remove|delete|kill|make) )',                                    // "remove the spikes add coins"
+    '\\b(' + DIAL + ' (?:on|off))\\s+(?=(?:the )?' + DIAL + ' (?:on|off)\\b)', '\\b(turn (?:on|off) (?:the )?' + DIAL + ')\\s+(?=turn (?:on|off)\\b)',      // "sounds off music on"
     '\\b(' + HOW + ' (?:run|jump|hit|shoot))\\s+(?=' + HOW + ' (?:run|jump|hit|shoot)\\b)',      // "more jump less speed"
     '\\b(' + VERB + ' ' + HOW + ')\\s+(?=(?:(?:the|his|my) )?' + VERB + ' ' + HOW + '\\b)',                                                                // "jump higher run faster"
     '\\b(' + WORN + ' ' + INK + ')\\s+(?=' + WORN + ' ' + INK + '\\b)', '\\b(' + INK + ' ' + WORN + ')\\s+(?=(?:(?:the|a|an) )?' + INK + ' ' + WORN + '\\b)'].map(re),                                                      // "red frog blue apron"
-    FIRST = re('\\b(' + N + ' ' + DIAL + ')\\s+(?=' + N + ' ' + DIAL + '\\b)'), LAST = re('\\b(' + DIAL + AS + '\\d+%?(?: (?:blocks?|percent))?)\\s+(?=(?:(?:the|his) )?' + DIAL + AS + '\\d)');
-  var START = new RegExp('^\\W*(?:(?:set|make|the|his|put) )*' + DIAL + AS + '\\d', 'i'), REST = /\b(?:everything|all|anything) else\b|\bthe rest\b/i;      // "jump 80 speed 20" begins with the dial, "3 foes 3 coins" with the number
+    FIRST = re('\\b(' + N + ' ' + DIAL + ')\\s+(?=' + N + ' ' + DIAL + '\\b)'), LAST = re('\\b(' + DIAL + AS + '[+-]?\\d+%?(?: (?:blocks?|percent))?)\\s+(?=(?:(?:the|his) )?' + DIAL + AS + '[+-]?\\d)');
+  var START = new RegExp('^\\W*(?:(?:set|make|the|his|put) )*' + DIAL + AS + '[+-]?\\d', 'i'), REST = /\b(?:everything|all|anything) else\b|\bthe rest\b/i;      // "jump 80 speed 20" begins with the dial, "3 foes 3 coins" with the number
   // "No foes and spikes": the "no" is meant for both. "No foes and more spikes" says it anew.
   var ALSO = re('\\b((?:no|without|more|less|fewer|too many|too few|not enough|' + N + ' (?:more|less|fewer)|remove|delete|erase|kill|destroy|get rid of|double|half)(?: (?:all|of|any|the|my|his|those|these|extra))* )(' + DIAL + ')((?:,? (?:and|or|nor) |, ?(?=(?:(?:the|my|all) )?' + THING + ',? (?:and|or|nor) ))(?:(?:all|any|the|my|his|also) )*)(' + THING + '|music|sounds?|speed|shaking|recoil)\\b(?! (?:' + HOW + '|are|is|should|shall|to|that|from|at|in|on|near|by)\\b)');
   // "Foes and coins less" and "slower hero and foes": one word for both, behind them or before them.
@@ -51,7 +52,7 @@
   // "Darker but not night" is evening, for between day and night there is nothing else.
   var DUSK = /\bdark(?:er)?\b((?: \w+){0,3}?)?,? (?:(?:but|and|just|only) )?(?:not|no|without(?: being)?) (?:(?:all|quite|completely|really|yet|full|at|the|a|so|as|dark|like) )*night(?: time)?\b/i, DAWN = /\bbright(?:er)?\b((?: \w+){0,3}?)?,? (?:(?:but|and|just|only) )?not (?:(?:all|quite|completely|really|yet|full|at|like) )*(?:noon|midday)\b/i;
   function apart(line) {
-    var out = line.replace(/([a-z])\s?\*\s?(?=\d)/gi, '$1 x').replace(/([a-z])\s*([=:])\s*(?=[+-]?\d)/gi, '$1 $2 ').replace(DUSK, 'evening$1').replace(DAWN, 'morning$1').replace(TOO, '$1$2$3 $1 $4').replace(LAST_OF, '$1 $3, $2 $3').replace(FIRST_OF, '$1 $2, $1 $3').replace(AWAY, '$1$2, $1').replace(/^((?:the )?music),? (?:without|no|but no)(?: the| any)? (?:sounds?|noises?)$/i, '$1 only'), was;
+    var out = line.replace(/(^|[a-z] )(plus|minus) (?=\d+(?:$|,| and |%))|^()(plus|minus) (?=\d)/i, function (all, a, b, c, d) { return (a || '') + ((b || d).toLowerCase() === 'plus' ? '+' : '-'); }).replace(/([a-z])\s?\*\s?(?=\d)/gi, '$1 x').replace(/([a-z])\s*([=:])\s*(?=[+-]?\d)/gi, '$1 $2 ').replace(DUSK, 'evening$1').replace(DAWN, 'morning$1').replace(TOO, '$1$2$3 $1 $4').replace(LAST_OF, '$1 $3, $2 $3').replace(FIRST_OF, '$1 $2, $1 $3').replace(AWAY, '$1$2, $1').replace(/^((?:the )?music),? (?:without|no|but no)(?: the| any)? (?:sounds?|noises?)$/i, '$1 only'), was;
     if (REST.test(out) && /\bmusic\b|\bsounds?\b/i.test(out)) out = out.replace(REST, /\bmusic\b/i.test(out) ? 'sounds' : 'music');
     if (/\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|fifty)\b/i.test(out)) { was = out; if (!START.test(out)) out = out.replace(FIRST, '$1, '); if (out === was) out = out.replace(LAST, '$1, '); }
     SIDE.forEach(function (s) { out = out.replace(s, '$1, '); });
@@ -91,16 +92,27 @@
   var ALL_BUT = /^(?:only|just|few) (?:the )?(?:foes|enemies|monsters|coins|spikes|traps|boxes|holes|gaps|flyers|stoves)$/;      // what shall go then, nobody has said, nor whether few is a wish or a complaint
   var LOOKED = [[/\b(?:frog|froggy)\b/, 'remi'], [/\b(?:wanderer|swordsman)\b/, 'wanderer'], [/\bknight\b/, 'tin'], [/\b(?:witch|wizard)\b/, 'nettle'], [/\b(?:armou?r|feather|plume)\b/, 'tin']];
 
+  // Which way it shall go: "too loud", "not so many", "less", "-3" and "off" down, "too quiet", "not enough", "more" and "+3" up. Whatever goes the other way then, the wish was read the wrong way round, in whichever rule that was.
+  // Not looked at: the air (floaty is less of it), a wish with both in it, one that compares, and a "more" that somebody does not want.
+  var MUCH = 'loud|fast|quick|high|hard|difficult|strong|heavy|many|much|big|often|powerful|tough', FEW = 'quiet|silent|slow|low|weak|few|little|easy|simple|light|soft|small|short', WAYS = [
+    [re('\\b(?:too|less|not (?:so|that|as|too|very)|not) (?:' + MUCH + ')\\b(?! enough)|\\bmore (?:' + FEW + ')\\b|\\b(?:fewer|no more)\\b|\\bless\\b(?! (?:' + MUCH + '|' + FEW + ')\\b)|\\b(?:no|without) (?:\\w+ )?' + THING + '\\b|\\bnot (?:a lot|lots) of\\b|(?:^|\\s)- ?\\d|\\boff\\b'), -1],
+    [re('\\b(?:too|less|not (?:so|that|as|too|very)|not) (?:' + FEW + ')\\b(?! enough)|\\bnot (?:' + MUCH + ') enough\\b|\\bnot enough\\b|\\bmore\\b(?! (?:' + FEW + ')\\b)|(?:^|\\s)\\+ ?\\d'), 1]];
+  function against(t, did) {
+    if (/\bthan\b|\b(?:half|twice|double|only|but|instead)\b/.test(t)) return false;
+    var way = WAYS.filter(function (w) { w[0].lastIndex = 0; return w[0].test(/\b(?:no|not any) more\b/.test(t) ? t.replace(/\b(?:no|not any) more\b/g, 'fewer') : t); }); if (way.length !== 1 || way[0][1] > 0 && /\b(?:not?|don'?t|never|stop|without)\b(?! enough)/.test(t.replace(/\bnot (?:\w+ )?(?:enough|slow|quiet|low|weak|few|little|easy|small)\b/g, ''))) return false;
+    return Object.keys(did).some(function (k) { return /^(?:count|road|sound|gun|foes)\.|^feel\.(?!air)/.test(k) && k !== 'sound.tune' && did[k] === -way[0][1]; });
+  }
+
   /** How the words are read: {time(word), ink(word), air(word), inks: a colour as a pattern}, the lists of wish.js. n: the numbers that a rule has used. */
   function left(t, was, to, how, n) {
     var did = changed(was, to), keys = Object.keys(did), out = { wrong: false, words: [], says: '' }, on = function (p) { return keys.some(function (k) { return p.test(k); }); }, own, times, inks, numbers, spare, place;
-    if (!keys.length || did.name) return out;
+    if (did.name) return out;
     t = t.toLowerCase(); own = t.replace(OBJECT, ' ').replace(/\brun ?and ?shoot\b/g, 'runandshoot');
     if (/\bsounds? (?:new|like)\b|\bsounds?\b/.test(t) && on(/^noises\./)) return out;                    // one sound: its moment is named by the same words as a dial
-    if (!/^(?:just |only )+|\bonly\b/.test(own)) out.wrong = TOPICS.some(function (w) { return w[0].test(own) && !on(w[1]); });
+    if (keys.length && !/^(?:just |only )+|\bonly\b/.test(own)) out.wrong = TOPICS.some(function (w) { return w[0].test(own) && !on(w[1]); });
     if (/\bmore\b/.test(t) && /\b(?:less|fewer)\b/.test(t) && !/\bthan\b/.test(t) && on(/^(count|road)\./)) out.wrong = true;                 // "more foes less often"
     if (/\b(?:dark|darker|bright|brighter|light|lighter) (?:hero|frog|knight|witch|wanderer|remi)\b/.test(t) && keys.every(function (k) { return /^world\./.test(k); })) out.wrong = true;      // "a dark hero" is no night
-    if (WHICH.test(t) || SPREAD.test(t) || AGAIN.test(t) && !on(/^skills\./) || ALL_BUT.test(t.replace(/^please | please$/g, '')) && on(/^(count|road)\./)) out.wrong = true;                                                                    // "coins that run away"
+    if (WHICH.test(t) || SPREAD.test(t) || AGAIN.test(t) && !on(/^skills\./) || ALL_BUT.test(t.replace(/^please | please$/g, '')) && on(/^(count|road)\./) || against(t, did)) out.wrong = true;                                                                    // "coins that run away"
     if (out.wrong) return out;
     if (on(/^count\./) && /\d ?(?:%|percent)/.test(t)) out.words.push('percent');                               // a part of them he does not reckon
     if (on(/^count\.[foyr^]$/) && /\bthan\b/.test(t) && !/\b(?:more|less|fewer) than (?:\d|one|two|three|four|five|six|seven|eight|nine|ten)/.test(t)) out.words.push('than');
@@ -110,8 +122,9 @@
     if (!TURNED.test(t)) {
       times = (t.match(STRONG) || []).filter(function (w) { return how.time(w) !== to.world.time; }); if (times.length) out.words.push(times[0]);
       inks = (t.replace(/\b(?:gold|golden) (?=coins?|money|pieces)/g, '').match(how.inks) || []).filter(function (w) { return how.ink(w) && how.ink(w) !== to.hero.main && how.ink(w) !== to.hero.second && how.air(w) !== to.world.mood; }); if (inks.length) out.words.push(inks[0]);
-      LOOKED.forEach(function (l) { if (l[0].test(own) && to.hero.look !== l[1]) out.words.push(l[1]); });
+      LOOKED.forEach(function (l) { var w = l[0].exec(own); if (w && to.hero.look !== l[1]) out.words.push(w[0]); });
     }
+    if (!keys.length) return out;
     if (new RegExp('(?:' + how.inks.source + ') lights?\\b(?! (?:' + how.inks.source + '))').test(t)) out.words.push('light');      // nobody can colour the light itself
     numbers = []; own = t.replace(/\bfrom \d+(?= to \d)/g, ''); while ((spare = NUMBER.exec(own))) numbers.push(spare[1]);
     if (numbers.length > (n ? 1 : 0)) { out.words.push(numbers[numbers.length - 1]); out.number = numbers[numbers.length - 1]; }

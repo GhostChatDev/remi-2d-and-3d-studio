@@ -67,7 +67,7 @@
   /** The wish without the name: what stands behind it has to be known like everything else. */
   function nameless(t, name) {
     var m = NAMED.exec(t), at = m ? t.indexOf(name, m.index) : -1;
-    return !m ? t : at < 0 || name.length >= C.all.name.most ? t.replace(NAMED, '') : t.slice(0, m.index) + ' ' + t.slice(at + name.length);
+    return !m ? t : at < 0 || name.length >= C.all.name.most ? t.replace(NAMED, '') : t.slice(0, m.index) + ' ' + (words.abroad(t.slice(at + name.length)) || t.slice(at + name.length)).toLowerCase();
   }
   function has(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
 
@@ -78,7 +78,7 @@
     var rest = a.order ? a.order.split(', ') : [], small = a.order ? rest.reduce(function (t, r) { return t.replace(r, ' '); }, text) : text;
     if (some && sure && known(small, a.changes) && rest.every(function (r) { return big(r, game); })) return { way: 'free', game: to, says: a.order ? alone(small.replace(/^[\s,]*(and|then|but)?\s+/i, ''), game, how) : a.says, big: rest };
     if (!some && a.order && big(text, game) && !/\band\b|,/.test(text)) return { way: 'big', big: [line] };
-    if (!a.order && (a.act && !some && !(vague && !known(text, {})) || !some && (words.question(text) || known(text, {})) || has(ACTS, a.act))) return { way: 'answer', act: !!a.act };
+    if (!a.order && !(!some && (a.left || []).length) && (a.act && !some && !(vague && !known(text, {})) || !some && (words.question(text) || known(text, {})) || has(ACTS, a.act))) return { way: 'answer', act: !!a.act };
     return { way: 'ask' };
   }
   /** What he says to the part that he does himself. */
