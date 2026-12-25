@@ -1,0 +1,452 @@
+[
+{
+"game": "room",
+"say": "gold armor",
+"line": "Skin: gold now",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "moon gravity with stars",
+"line": "Morning to Night",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "my game should be called Moss",
+"line": "Name: Moss",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "just coins no foes no spikes",
+"line": "Foes 1 to 0",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "put 3 coins at the start",
+"line": "Coins 10 to 13",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "night blue frog no foes",
+"line": "Skin: night blue now; Foes 1 to 0",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "red world but not the frog",
+"line": "Mist to Ember",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "make the frog red but not the world",
+"line": "Skin: red now",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "i want a black frog in a black world",
+"line": "Skin: coal now",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "more foes but only 2",
+"line": "Foes 1 to 3",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "kill the foes with one hit",
+"line": "Foes 1 to 0",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "sound off night on",
+"line": "Sounds 8 to 0",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "new game called Moon",
+"line": "Name: Moon",
+"box": "answer"
+},
+{
+"game": "room",
+"say": "same but night",
+"line": "Morning to Night",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "everything the same but night",
+"line": "Morning to Night",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "make it dark but i still want to see",
+"line": "Morning to Night",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "make it night but not scary",
+"line": "Morning to Night",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "make it calm and quiet",
+"line": "Music 6 to 4; Sounds 8 to 6",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "calm music at night with no foes",
+"line": "Tune: Moonlit pond; Foes 1 to 0",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "peaceful, no foes",
+"line": "Foes 1 to 0",
+"box": "ask"
+},
+{
+"game": "run",
+"say": "night run",
+"line": "Speed 50 to 70",
+"box": "ask"
+},
+{
+"game": "run",
+"say": "night run with red frog and no boxes",
+"line": "Boxes 50 to 0; Skin: red now; Speed 50 to 70",
+"box": "ask"
+},
+{
+"game": "run",
+"say": "add 3 foes",
+"line": "Foes 50 to 75",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "keep the boss but remove the foes",
+"line": "Foes 3 to 0; Flyers 2 to 0; Stoves 1 to 0",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "no foes but keep the boss",
+"line": "Foes 3 to 0; Flyers 2 to 0; Stoves 1 to 0",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "boss is good but more foes",
+"line": "Foes 3 to 5",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "wizard with a gun",
+"line": "Remi to Nettle",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "more foes, same boss",
+"line": "Foes 3 to 5",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "mach es dunkel aber lass die musik",
+"line": "Morning to Night",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "musik aus aber die töne bleiben",
+"line": "Tune: No tune",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "laat de muziek maar maak het donker",
+"line": "Morning to Night",
+"box": "ask"
+},
+{
+"game": "run",
+"say": "geen gaten maar wel vijanden",
+"line": "Holes 50 to 0",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "weniger gegner aber der boss bleibt",
+"line": "Foes 3 to 1",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "keep it dark but more coins",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "everything is good but more coins",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "everything is perfect but the music is too loud",
+"line": "Music 6 to 4",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "its good but faster",
+"line": "Speed 50 to 70",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "its good but its too dark",
+"line": "Morning to Noon",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "its great but i want more foes",
+"line": "Foes 1 to 3",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "its nice but too many foes",
+"line": "Foes 1 to 0",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "its cool but can you add more coins",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "looks good but make him blue",
+"line": "Skin: sky blue now",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "i like it, more coins",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "the frog is too slow and too green",
+"line": "Speed 50 to 70",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "louder, i cant hear the music",
+"line": "Music 6 to 8; Sounds 8 to 10",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "quieter, baby is sleeping",
+"line": "Music 6 to 4; Sounds 8 to 6",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "less shaking, i feel sick",
+"line": "Shake 50 to 30",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "lots and lots of coins",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "run",
+"say": "no foes only holes",
+"line": "Foes 50 to 0",
+"box": "ask"
+},
+{
+"game": "run",
+"say": "add coins and boxes",
+"line": "Coins 50 to 75",
+"box": "ask"
+},
+{
+"game": "run",
+"say": "add 10 coins",
+"line": "Coins 50 to 75",
+"box": "ask"
+},
+{
+"game": "run",
+"say": "10 more coins",
+"line": "Coins 50 to 75",
+"box": "ask"
+},
+{
+"game": "run",
+"say": "no music while running",
+"line": "Tune: No tune",
+"box": "ask"
+},
+{
+"game": "run",
+"say": "run through the forest at night",
+"line": "Speed 50 to 70",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "bullets faster and stronger",
+"line": "How fast he shoots 50 to 70",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "turn off the shaking and the recoil",
+"line": "Shake 50 to 0",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "no shake but recoil",
+"line": "Shake 50 to 0",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "only foes no boss",
+"line": "The big one: gone",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "just the boss and me",
+"line": "Foes 3 to 0; Flyers 2 to 0; Stoves 1 to 0",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "sparks faster but fewer",
+"line": "Speed of their sparks 50 to 70",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "night. blue. fast.",
+"line": "Morning to Night; Speed 50 to 70",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "1. night 2. more coins",
+"line": "Morning to Night; Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "rather evening",
+"line": "Morning to Evening",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "leave out the coins and foes",
+"line": "Foes 1 to 3",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "keep the foes away but add coins",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "keep the foes out and make it night",
+"line": "Morning to Night",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "the night is too dark but the frog is cool",
+"line": "Morning to Noon",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "music is good, foes are good, more coins",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "more coins, rest the same",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "more coins, everything else stays",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "more coins but everything else stays the same",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "more coins but leave everything else",
+"line": "Coins 10 to 16",
+"box": "ask"
+},
+{
+"game": "room",
+"say": "faster but everything else the same",
+"line": "Speed 50 to 70",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "no foes keep boss",
+"line": "Foes 3 to 0; Flyers 2 to 0; Stoves 1 to 0",
+"box": "ask"
+},
+{
+"game": "gun",
+"say": "remove foes keep the boss",
+"line": "Foes 3 to 0; Flyers 2 to 0; Stoves 1 to 0",
+"box": "ask"
+}
+]
