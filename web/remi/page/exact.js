@@ -3,7 +3,7 @@
      dial(t, now)       "jump 20", "10% higher", "music 3", "jump 4 blocks": {changes, says, n}; else null
      things(t, now)     "only 3 foes", "one more coin", "no spikes": {changes, says, n}; else null. counts(t): is a number or an amount asked for?
      tell(t, now)       "how high does he jump?": the number behind the dial; else null
-     receipt(was, now)  what has changed, in a few words: "Speed 50 to 30"
+     receipt(was, now)  what has changed, in a few words: "Speed 50 to 30". lines(was, now): all of it, one thing in each line
    t is plain and small (Remi.choices.plain). n: the number in it was used. With a percent sign "higher" and "faster" are real: 10% higher is 10% more height. */
 (function (root) {
   'use strict';
@@ -170,7 +170,7 @@
 
   // --- what came of it --------------------------------------------------------------------------------------------------------------------------
   function tint(k) { return all.colours[k] ? all.colours[k].name.toLowerCase() : 'as painted'; }
-  function receipt(was, now) {
+  function lines(was, now) {
     var out = [], to = function (a, b, name) { if (a !== b) out.push((name ? name + ' ' : '') + a + ' to ' + b); }, bare = function (r) { return r.join().replace(/[of^yrB]/g, '.'); };
     if (was.name !== now.name) out.push('Name: ' + now.name);
     to(all.games[choices.kind(was)].name, all.games[choices.kind(now)].name);
@@ -187,9 +187,10 @@
     ['noises', 'moves'].forEach(function (part) {
       Object.keys(part === 'moves' ? Remi.choices.table() : all[part]).forEach(function (id) { if (JSON.stringify((was[part] || {})[id]) !== JSON.stringify((now[part] || {})[id])) out.push(part === 'noises' ? 'Sound: ' + all.noises[id] : 'Move: ' + Remi.choices.table()[id].name); });
     });
-    return out.length < 4 ? out.join(', ') : out.slice(0, 2).join(', ') + ' and ' + (out.length - 2) + ' more';
+    return out;
   }
+  function receipt(was, now) { var out = lines(was, now); return out.length < 4 ? out.join(', ') : out.slice(0, 2).join(', ') + ' and ' + (out.length - 2) + ' more'; }
 
-  Remi.exact = { whose: whose, dial: dial, things: things, counts: counts, tell: tell, receipt: receipt };
+  Remi.exact = { whose: whose, dial: dial, things: things, counts: counts, tell: tell, lines: lines, receipt: receipt };
   if (node) module.exports = Remi.exact;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

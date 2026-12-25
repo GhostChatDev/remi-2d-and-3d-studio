@@ -4,6 +4,12 @@
      there -> here    {type: 'ghostchat:remi', agents: [names]}        who can build there; nobody: Ghost Code is switched off
      here  -> there   {type: 'remi:build', id, agent, order}
      there -> here    {type: 'ghostchat:remi-build', id, ok, error}    error: sign_in or bad_request
+   And a small change right here, if Ghost Chat offers it (the whole contract: web/remi/ASK.md):
+     there -> here    {type: 'ghostchat:remi', agents, change: {agents: [names], price: 'words', tries: 3}}      without change: all is as before
+     here  -> there   {type: 'remi:change', id, of, try, agent, wish, ask, picture}                               only after a tap of the person
+     there -> here    {type: 'ghostchat:remi-change-words', id, text}                                             the answer so far, while it is written
+     there -> here    {type: 'ghostchat:remi-change', id, ok: true, text, cost} or {id, ok: false, error, cost}
+     here  -> there   {type: 'remi:stop', id}
    Anywhere else the order is copied, and a link leads to Ghost Code. Nothing is ever sent by itself, and no sign-in ever comes here.
    The other side: lib/remi/bridge.ts in Ghost Chat. */
 (function (root) {
@@ -37,7 +43,9 @@
   }
 
   // --- the talk with Ghost Chat ------------------------------------------------------------------------------------------------------------
-  var here = null, host = null, answered = false, offered = [], waits = {}, changed = function () {};
+  var here = null, host = null, answered = false, offered = [], waits = {}, offer = null, asked = {}, changed = function () {};
+  var ASK = 24000, PICTURE = 400000, WISH = 4000, ANSWER = 200000, PATIENCE = 120000, TRIES = 3, SHOWN = /^data:image\/(png|jpeg);base64,(?=.)/, WHY = ['sign_in', 'credits', 'busy', 'stopped', 'bad_request', 'failed'];
+  var own = function (o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); }, short = function (v, most) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, most) : ''; };
   /** The page around this one, if it is Ghost Chat. */
   function hostOf(win) {
     if (win.parent === win) return null;
@@ -52,13 +60,26 @@
     var d = e.data;
     if (!d || typeof d !== 'object') return;
     if (d.type === 'ghostchat:remi' && Array.isArray(d.agents)) {
-      var had = answered + offered.join(); answered = true; offered = Object.keys(AGENTS).filter(function (a) { return d.agents.indexOf(a) >= 0; });
-      if (answered + offered.join() !== had) changed();
+      var had = answered + offered.join() + JSON.stringify(offer); answered = true; offered = Object.keys(AGENTS).filter(function (a) { return d.agents.indexOf(a) >= 0; }); offer = offerOf(d.change);
+      if (answered + offered.join() + JSON.stringify(offer) !== had) changed();
     }
+    if (d.type === 'ghostchat:remi-change-words' && own(asked, d.id) && typeof d.text === 'string' && d.text.length <= ANSWER) asked[d.id].words(d.text);
+    if (d.type === 'ghostchat:remi-change' && own(asked, d.id)) asked[d.id].done(resultOf(d));
     if (d.type === 'ghostchat:remi-build' && typeof d.id === 'string' && Object.prototype.hasOwnProperty.call(waits, d.id)) { waits[d.id](d.ok === true ? 'ok' : d.error === 'sign_in' ? 'sign_in' : 'no'); }
   }
+  /** What Ghost Chat offers to change right here, or null: who does it, the words about the price, and how many tries one wish has.
+      Without words about the price there is no offer: nobody shall pay for a tap and learn it later. */
+  function offerOf(c) {
+    if (!c || typeof c !== 'object' || !Array.isArray(c.agents)) return null;
+    var who = Object.keys(AGENTS).filter(function (a) { return c.agents.indexOf(a) >= 0; }), n = c.tries;
+    return who.length && short(c.price, 160) ? { agents: who, price: short(c.price, 160), tries: typeof n === 'number' && n >= 1 ? Math.min(Math.floor(n), TRIES) : TRIES } : null;
+  }
+  function resultOf(d) {
+    var fine = d.ok === true && typeof d.text === 'string' && d.text.length <= ANSWER;
+    return { ok: fine, text: fine ? d.text : '', cost: short(d.cost, 60), error: fine ? '' : d.ok !== true && WHY.indexOf(d.error) >= 0 ? d.error : 'failed' };
+  }
   function begin(win, onChange) {
-    here = win; changed = onChange || changed; offered = []; answered = false; host = hostOf(win);
+    here = win; changed = onChange || changed; offered = []; offer = null; answered = false; host = hostOf(win);
     if (!host) return;
     win.addEventListener('message', heard);
     var n = 0, call = function () { if (answered || n++ > 30) return; here.parent.postMessage({ type: 'remi:ready' }, host); here.setTimeout(call, 1000); };      // the page around may still be waking up
@@ -73,7 +94,28 @@
       waits[id] = done; here.parent.postMessage({ type: 'remi:build', id: id, agent: agent, order: text }, host);
     });
   }
+  /** Who changes the game right here, or null: {agents, price, tries}. A copy, so nobody can bend the offer. */
+  function changes() { return offer ? { agents: offer.agents.slice(), price: offer.price, tries: offer.tries } : null; }
+  /** One try at a wish. o: {of, nth, agent, wish, ask, picture, onWords}. Gives a promise of {ok, text, cost, error} that never fails, with stop() on it.
+      A text that is too long is refused, never cut: half a brief would be paid for and answered wrong. A picture that does not fit only stays at home. */
+  function change(o) {
+    var id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), over = null, clock = null, go;
+    var no = function (error) { return { ok: false, text: '', cost: '', error: error }; }, tell = function (m) { here.parent.postMessage(m, host); };
+    var end = function (r) { if (over) return; over = r; delete asked[id]; if (clock !== null) here.clearTimeout(clock); go(r); };
+    var promise = new Promise(function (f) { go = f; });
+    promise.stop = function () { if (over) return; tell({ type: 'remi:stop', id: id }); end(no('stopped')); };
+    var picture = typeof o.picture === 'string' && o.picture.length <= PICTURE && SHOWN.test(o.picture) && !/[^A-Za-z0-9+\/=]/.test(o.picture.replace(SHOWN, '')) ? o.picture : '';
+    var fits = typeof o.ask === 'string' && o.ask.trim() && o.ask.length <= ASK && typeof o.wish === 'string' && o.wish.trim() && o.wish.length <= WISH && typeof o.of === 'string' && o.of && o.of.length <= 64;
+    if (!offer || offer.agents.indexOf(o.agent) < 0) end(no('failed'));
+    else if (!fits || typeof o.nth !== 'number' || o.nth % 1 !== 0 || o.nth < 1 || o.nth > offer.tries) end(no('bad_request'));
+    else {
+      asked[id] = { done: end, words: function (t) { try { if (o.onWords) o.onWords(t); } catch (e) { console.warn(e); } } };
+      clock = here.setTimeout(function () { if (over) return; tell({ type: 'remi:stop', id: id }); end(no('failed')); }, PATIENCE);      // whoever is late shall not go on working, and not cost
+      tell({ type: 'remi:change', id: id, of: o.of, try: o.nth, agent: o.agent, wish: o.wish, ask: o.ask, picture: picture });
+    }
+    return promise;
+  }
 
-  Remi.ghost = { AGENTS: AGENTS, CODE: CODE, MOST: MOST, fits: fits, order: order, begin: begin, build: build, hostOf: hostOf, inside: function () { return answered; }, offered: function () { return answered ? offered : Object.keys(AGENTS); } };
+  Remi.ghost = { AGENTS: AGENTS, CODE: CODE, MOST: MOST, fits: fits, order: order, begin: begin, build: build, changes: changes, change: change, hostOf: hostOf, inside: function () { return answered; }, offered: function () { return answered ? offered : Object.keys(AGENTS); } };
   if (node) module.exports = Remi.ghost;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

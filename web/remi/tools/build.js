@@ -77,7 +77,7 @@ function makeGame() {
   // What the game keeps lies in one folder, whatever it is called: the folder of a game follows its name, and here the name changes while it runs.
   edit(path.join(GAME, 'project.godot'), [['[application]\n', '[application]\n\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="remi-studio"']]);
   const own = path.join(GAME, 'remi');
-  for (const file of ['choices.gd', 'bridge.gd', 'moves.gd', 'project.gd', 'way_bot.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));
+  for (const file of ['choices.gd', 'bridge.gd', 'moves.gd', 'project.gd', 'way_bot.gd', 'behind.gd', 'eyes.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));
   copy(path.join(WEB, 'choices.json'), path.join(own, 'choices.json'));
   copy(path.join(GAME, 'tests/bot.gd'), path.join(own, 'bot.gd'));
   layKinds(own);

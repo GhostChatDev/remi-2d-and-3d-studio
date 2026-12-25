@@ -7,6 +7,7 @@ extends GameMain
 ##   {"do": "clip", "clip": "run"}            shows the page every picture of a move; {"do": "pose", ...} one pose: both see moves.gd
 ##   {"do": "hear", "sound": "jump"}          plays one sound by itself and tells the page its line: {"e": "noise", "wave": [...]}
 ##   {"do": "picture", "id": "p1", "wide": 1280}   the next drawn screen: {"e": "picture", "id": "p1", "w": ..., "h": ..., "data": "<PNG base64>"} or error "none"
+##   {"do": "look", "id": "a", ...} {"do": "try", "id": "b", ...} {"do": "unlook"}      a second room behind the scenes, seen and played by a test player, while this one goes on: eyes.gd
 ##   {"do": "touch", "on": true}              thumbs play: no keys on the title, and instead of a key over his head the page is told which button: {"e": "want", "acts": ["act_jump"]}
 ##   {"do": "tap"} a finger on the picture: begins, or goes on     {"do": "again"} from the start of the room
 ##   {"do": "project", "zip": "/remi/project.zip", "choices": {}}      the whole Godot project (project.gd): {"e": "project", "files": {path: base64}}, only what is not as in the zip
@@ -53,6 +54,7 @@ var _shot: ShootBot = null                       # he shoots for the guide, wher
 var _big: GameBoiler = null                      # the big one of run-shoot, until he has woken it
 var _alone: int = IDLE                           # steps since the last button
 var _zip: String = ""                            # somebody waits for the whole project
+var _eyes := RemiEyes.new(self)                  # looks at a game behind the scenes
 
 
 func _ready() -> void:
@@ -72,6 +74,7 @@ func _ready() -> void:
 	_moves.limits = limits
 	_moves.say = _say
 	add_child(_moves)
+	add_child(_eyes)
 	_numbers()
 	_look()
 	settings.merge({"SOUND": mine.sound.loud, "MUSIC": mine.sound.music}, true)
@@ -147,6 +150,9 @@ func hear(line: String) -> void:
 		"clip": _moves.tell(str(w.get("clip")))
 		"pose": _moves.pose(w)
 		"picture": _picture(w.get("id"), w.get("wide"))
+		"look": _eyes.look(w)
+		"try": _eyes.attempt(w)
+		"unlook": _eyes.stop()
 
 
 ## Read the finished viewport, even when the game is paused or on its title.
