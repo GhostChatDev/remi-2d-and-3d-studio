@@ -297,7 +297,7 @@
     if (asked) {                                                           // what costs nothing comes first
       acts.push(askFor(text, changed ? { was: old, to: now } : null)); acts[acts.length - 1][2] = acts.length === 1;
       if (a.order === text) a.says = a.says.replace(/^I can't do that one here\. The builders.*$/, 'That one I can not do by myself. Shall I ask for help?');
-    } else if (a.order) acts.push(['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(a.order)].name + ' build it', function () { if (wishes.indexOf(a.order) < 0) asks(wishes.concat(a.order)); open('build'); }, !acts.length]);
+    } else if (a.order) acts.push(['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(a.order)].name + ' build it', function () { if (wishes.indexOf(a.order) < 0) asks(wishes.concat(a.order)); open('build'); }, !acts.length, true]);
     if (a.changes.room || a.changes.road) Remi.tools.which() !== 'room' && open('room', true);
     if (changed && a.act !== 'new') Remi.helper.told(text, old, now, !!asked);
     if (a.act && a.act !== 'new') ACT[a.act](a);

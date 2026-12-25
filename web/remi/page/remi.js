@@ -41,7 +41,7 @@
     if (how.pose) pose(how.pose, how.pose === 'think' ? 2600 : 1700);
     busy = Date.now() + (how.acts && how.acts.length ? 20000 : 3500);
   }
-  /** On a phone they stand in one row. What finds no place there is left out, the least needed first: the small numbers, then the later suggestions. The button with a price and Undo stay always. */
+  /** On a phone they stand in one row. What finds no place there is left out, the least needed first: the small numbers, then the later suggestions. The button that leads to somebody else (a price, or a builder) and Undo stay always. */
   function fit() {
     if (getComputedStyle(acts).flexWrap !== 'nowrap') return;
     var paid = acts.querySelector('[data-paid]'), l = Array.from(acts.querySelectorAll('button:not([data-undo]):not([data-paid])')).slice(paid ? 0 : 1).concat(Array.from(acts.querySelectorAll('.receipt')));
