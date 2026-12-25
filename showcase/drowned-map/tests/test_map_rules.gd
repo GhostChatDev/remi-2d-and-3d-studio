@@ -10,6 +10,7 @@ func run() -> void:
 	_saves()
 	_doors()
 	_jobs()
+	_pads()
 	_words()
 	_pages()
 	for f: String in [MapKeys.file, MapSettings.file]:
@@ -115,6 +116,33 @@ func _pages() -> void:
 			if line.begins_with("thing:") and not line.get_slice(" ", 1) in there:
 				lacks.append(line.get_slice(" ", 1))
 		check(lacks.is_empty(), "%s: all things are on its page: %s" % [room, lacks])
+
+
+## Controllers of every make say what is printed on them; the ways of a cross and the buttons really reach the hero; a trigger can be chosen.
+func _pads() -> void:
+	for one: Array in [["PS4 Controller", "ps"], ["Sony DualSense", "ps"], ["Wireless Controller", "ps"], ["Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)", "ps"], ["Xbox Series X Controller", "xbox"],
+			["Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)", "xbox"], ["Nintendo Switch Pro Controller", "switch"], ["Pro Controller (Vendor: 057e Product: 2009)", "switch"], ["8BitDo SN30 Pro", "xbox"], ["", "xbox"]]:
+		check(MapPads.make_of(one[0]) == one[1], "\"%s\" is %s" % [one[0], MapPads.make_of(one[0])])
+	MapKeys.usual()
+	for one: Array in [["ps", "Cross", "Square", "L2", "L1", "R1"], ["xbox", "A", "X", "LT", "LB", "RB"], ["switch", "B", "Y", "ZL", "L", "R"]]:
+		MapPads.make = one[0]
+		var got := ["act_jump", "act_attack", "act_guard", "act_special", "act_aim"].map(func(a: String) -> String: return MapKeys.name_of(a, true))
+		check(got == one.slice(1), "%s: %s" % [one[0], got])
+	MapPads.make = "xbox"
+	for one: Array in [[JOY_BUTTON_DPAD_DOWN, ActInput.DOWN], [JOY_BUTTON_DPAD_RIGHT, ActInput.RIGHT], [JOY_BUTTON_X, ActInput.ATTACK], [JOY_BUTTON_LEFT_SHOULDER, ActInput.SPECIAL], [JOY_BUTTON_RIGHT_SHOULDER, ActInput.AIM]]:
+		for down: bool in [true, false]:
+			var e := InputEventJoypadButton.new()
+			e.button_index = one[0]
+			e.pressed = down
+			Input.parse_input_event(e)
+			Input.flush_buffered_events()
+			if down:
+				check(ActInput.read() & int(one[1]) != 0, "button %d of a controller reaches him" % one[0])
+	check(MapKeys.put("act_aim", TchLayout.AXIS + JOY_AXIS_TRIGGER_RIGHT, true) and MapKeys.name_of("act_aim", true) == "RT", "a trigger can be chosen too: %s" % MapKeys.name_of("act_aim", true))
+	MapKeys.usual()
+	var tale := _tale()
+	for one: Array in MapPageMoves.MOVES:
+		check(tale.book.words.has("combo." + one[0]), "a word for the move " + one[0])
 
 
 func _words() -> void:

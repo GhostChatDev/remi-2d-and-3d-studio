@@ -177,6 +177,7 @@ const POINT_AHEAD: float = 0.32            # and so far ahead of him
 const STEERS: Vector2 = Vector2(0.60, 0.05)      # from how far, and how much in a step
 const POINT: float = 0.045                 # body heights: so far the point of the pencil is over his feet in the full stop
 const REACHES: float = 0.25
+const DARTS: float = 0.135                 # body heights a step, stretched out behind his pencil
 
 
 func _hit_with(r: Rect2i) -> void:
@@ -188,6 +189,11 @@ func _hit_with(r: Rect2i) -> void:
 func _do_state() -> void:
 	if st == "attack" and attack != null and attack.name == "full_stop" and not on_floor and not connected and t < attack.startup + 30:
 		_aims()
+	if st == "attack" and attack != null and attack.name == "air_dart" and not on_floor:
+		if t <= attack.startup:                    # he hangs for a moment, and then he shoots off
+			vel.y *= 0.5
+		elif t <= attack.startup + attack.active and not connected:
+			vel = Vector2(facing * DARTS * feel.size.y, minf(vel.y, 0.0))
 	match st:
 		"gather": air.gathers(self)
 		"pencil_wheel": air.wheels(self)

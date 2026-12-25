@@ -14,6 +14,7 @@ const HIS_CLEAN: int = 12                      # how often the way of the point 
 const HIS_BROAD: Array[float] = [0.20, 0.30, 0.34, 0.46]           # the width of the line of a blow, for each weight, body heights
 const HIS_LOW: Array[String] = ["undertow"]    # a blow whose line goes along the floor
 const HIS_FLOOR: Vector3 = Vector3(0.075, 0.030, 1.10)         # how high over it, how much lower for each body height nearer to us, and how broad against the other lines
+const HIS_RING: int = 6                        # steps of the line when he goes round and round
 const HIS_FAR_SIDE: float = -0.35              # what lies further away from us goes behind him
 const HIS_THRUST: float = 0.075                # half the width of the lines of a thrust
 const HIS_SHORT: float = 0.07                  # so far before the eraser they end
@@ -186,7 +187,7 @@ func _flash_now(lit: bool) -> float:
 	return super(lit) * HIS_FLASH
 
 
-const HIS_QUICK: Array[String] = ["gyre", "round", "pencil_wheel", "wing_1", "wing_2", "wing_3", "wing_gyre", "wing_mill", "wing_ball", "stone"]        # in the air he is away at once: what he drew goes twice as fast
+const HIS_QUICK: Array[String] = ["gyre", "round", "pencil_wheel", "wing_1", "wing_2", "wing_3", "wing_gyre", "wing_mill", "wing_ball", "stone", "twister", "fount", "wheel_over"]        # in the air he is away at once: what he drew goes twice as fast
 
 
 func _smears(_how: Dictionary) -> void:
@@ -278,6 +279,10 @@ func _line(m: PntFrogMoves) -> void:
 		return
 	if m.blow in PntFrogAir.MINE and _trail.size() > HIS_WHEEL:          # a whole circle, never more: its old end goes as the new one comes
 		_trail.pop_front()
+	var rings := PntFrogBlow.TILTS.has(m.blow)      # round and round: never more than half a ring, or it would lie across him
+	if rings and _trail.size() > HIS_RING:
+		_trail.pop_front()
+	var far_side := -0.12 if rings else HIS_FAR_SIDE
 	var way: Array[Vector3] = []                  # x, y, how near
 	for i in _trail.size() - 1:
 		var a := _trail[i]
@@ -326,7 +331,7 @@ func _line(m: PntFrogMoves) -> void:
 		var first := n
 		var last := 0
 		for i in n:
-			if way[i].z > HIS_FAR_SIDE - 0.05 if on == over else way[i].z <= HIS_FAR_SIDE:
+			if way[i].z > far_side - 0.05 if on == over else way[i].z <= far_side:
 				var u := i / float(n - 1)
 				var b := wide * smoothstep(-0.02, 0.55, u) * lerpf(1.0, 0.72, smoothstep(0.7, 1.0, u))
 				var edge := Vector2(way[i].x, way[i].y)

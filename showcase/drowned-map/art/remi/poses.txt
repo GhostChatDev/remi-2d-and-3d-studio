@@ -1128,6 +1128,170 @@ hips 0.06 0.460 0
 foot_r -0.24 0.24 0.10 86 40
 foot_l -0.04 0.22 -0.07 60 8
 
+// --- the motions: forward forward, down forward, down up, back forward, and the first of them in the air ---
+
+pose lunge.wind
+like reed_1.end
+hips -0.06 0.205 0
+yaw 52
+twist 14
+lean 4
+bend 14
+look 40
+nod -8
+hand_r 0.12 -0.06 0.26
+slide 0.5
+foot_r -0.18 0 0.12 24 60
+foot_l 0.16 0 -0.08 0 6
+face effort
+
+pose lunge.go
+like lunge.wind
+hips 0.06 0.260 0
+yaw 40
+twist 4
+lean 24
+bend 8
+hand_r 0.24 -0.02 0.20
+foot_r -0.28 0 0.12 56 60
+foot_l 0.24 0.09 -0.08 -16 6
+face keen
+
+pose lunge.hit
+like gyre.hit
+hips 0.20 0.205 0
+yaw 14
+twist -18
+lean 30
+bend 6
+look 26
+nod -18
+hand_r 0.400 0.030 0.120
+foot_r -0.40 0 0.11 74 40
+foot_l 0.38 0 -0.08 0 4
+face shout
+
+pose lunge.past
+like lunge.hit
+hips 0.22 0.200 0
+hand_r 0.390 0.020 0.110
+
+pose lunge.end
+like gyre.end
+hips 0.14 0.230 0
+foot_r -0.28 0 0.12 40 50
+foot_l 0.28 0 -0.08 0 4
+
+pose wheel_over.wind
+like vault.wind
+hips 0.02 0.190 0
+
+pose wheel_over.in
+like vault.ball
+hips 0.04 0.44 0
+foot_r -0.10 0.20 0.13 60 56
+foot_l 0.02 0.24 -0.09 50 4
+
+pose wheel_over.on
+like vault.ball
+hips 0.02 0.46 0
+foot_r -0.12 0.12 0.14 60 56
+foot_l 0.02 0.15 -0.10 50 4
+
+pose wheel_over.out
+like vault.over
+hips 0.06 0.34 0
+foot_r -0.18 0.04 0.12 50 50
+foot_l 0.14 0.04 -0.07 20 10
+
+pose wheel_over.end
+like reed_2.end
+hips 0.06 0.235 0
+
+pose fount.wind
+like gyre.wind
+hips 0.0 0.165 0
+lean 10
+bend 20
+foot_r -0.15 0 0.12 10 60
+foot_l 0.15 0 -0.08 0 10
+face effort
+
+pose fount.go
+like gyre.go
+hips 0.01 0.300 0
+foot_r -0.08 0.02 0.10 50 60
+foot_l 0.08 0.02 -0.06 50 10
+
+pose fount.up
+like gyre.open
+hips 0.02 0.430 0
+lean 0
+bend -4
+hand_r 0.340 0.060 0.200
+foot_r -0.05 0.05 0.08 76 60
+foot_l 0.06 0.05 -0.05 76 10
+
+pose fount.top
+like rise.past
+hips 0.02 0.440 0
+foot_r -0.07 0.05 0.09 76 60
+foot_l 0.07 0.05 -0.06 76 10
+
+pose fount.end
+like rise.over
+
+pose twister.wind
+like gyre.wind
+hips -0.02 0.195 0
+yaw -20
+twist -34
+
+pose twister.go
+like gyre.go
+hips 0.02 0.330 0
+foot_r -0.12 0.05 0.12 50 60
+foot_l 0.12 0.02 -0.06 50 10
+
+pose twister.far
+like gyre.open
+hips 0.03 0.310 0
+lean 2
+bend -2
+hand_r 0.390 -0.010 0.200
+foot_r -0.20 0.06 0.13 60 80
+foot_l 0.09 0.0 -0.05 30 8
+face shout
+
+pose twister.end
+like gyre.end
+hips 0.08 0.215 0
+
+pose wing_dart.wind
+like lunge.wind
+hips -0.02 0.480 0
+lean 20
+bend 16
+foot_r -0.10 0.20 0.12 70 60
+foot_l 0.08 0.26 -0.08 60 10
+
+pose wing_dart.hit
+like lunge.hit
+hips 0.06 0.470 0
+lean 56
+bend 0
+nod -40
+foot_r -0.42 0.34 0.10 108 40
+foot_l -0.34 0.42 -0.07 104 8
+
+pose wing_dart.far
+like wing_dart.hit
+hips 0.07 0.470 0
+lean 60
+
+pose wing_dart.end
+like wing_gyre.end
+
 // --- the compass: the point goes into the ground at 0, he flies round it ---
 
 pose spin.wind

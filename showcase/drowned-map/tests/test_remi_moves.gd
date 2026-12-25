@@ -48,6 +48,7 @@ func run() -> void:
 		await _stays(side)
 		await _in_the_air(side)
 		await _strolls(side)
+		await _motions(side)
 		scene.world.free()
 
 
@@ -395,6 +396,30 @@ func _strolls(side: int) -> void:
 	check(ahead.max() - ahead.min() > 60.0, "%s: his free arm swings by %.0f px" % [name, ahead.max() - ahead.min()])
 	var hips := full.map(func(o: Dictionary) -> float: return o.hips)
 	check(hips.max() - hips.min() >= 0.04 and hips.max() - hips.min() <= 0.10, "%s: he springs by %.3f" % [name, hips.max() - hips.min()])
+
+
+## The moves that begin with two ways: what is pressed makes the right one, it is drawn, and nothing goes through him.
+func _motions(side: int) -> void:
+	var f := R if side > 0 else L
+	var b := L if side > 0 else R
+	for one: Array in [["lunge", [f, f]], ["wheel_over", [ActInput.DOWN, f]], ["fount", [ActInput.DOWN, ActInput.UP]], ["twister", [b, f]], ["wing_dart", [J, f, f]]]:
+		var name := "%s, %d" % [one[0], side]
+		hero.place(Vector2(9600, FLOOR))      # free ground on both sides
+		await _go(160, 0)
+		hero.facing = side
+		var from := hero.position.x
+		log_.clear()
+		for way: int in one[1]:
+			await _go(14 if way == J else 3, way)
+			await _go(2, 0)
+		await _go(2, A)
+		await _go(100, 0)
+		var drawn := log_.filter(func(o: Dictionary) -> bool: return o.blow == one[0])
+		check(drawn.size() > 20 and log_.all(func(o: Dictionary) -> bool: return o.blow in ["", one[0]]), "%s: this one and no other, %d pictures" % [name, drawn.size()])
+		if one[0] in ["lunge", "wheel_over", "wing_dart"]:
+			check((hero.position.x - from) * side > 0.8 * TALL, "%s: it carries him ahead by %.0f px" % [name, (hero.position.x - from) * side])
+		_clean(name)
+		_between(name)
 
 
 ## Each stroke with nothing after it: the way of the pencil home is calm.

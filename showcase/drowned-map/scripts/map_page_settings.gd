@@ -22,7 +22,7 @@ func build() -> void:
 	var all := VBoxContainer.new()
 	all.custom_minimum_size.x = minf(look.size * 24.0, look.view.x * 0.86)
 	all.add_theme_constant_override("separation", look.px(0.1))
-	if look.size * 21.0 > look.view.y * 0.94:
+	if look.size * 23.0 > look.view.y * 0.94:
 		var list := look.scroll(all)
 		list.custom_minimum_size = Vector2(all.custom_minimum_size.x, look.view.y * 0.84)
 		sheet.add_child(list)
@@ -36,6 +36,7 @@ func build() -> void:
 		all.add_child(look.button(t("map_ui.resume"), host.close, "resume"))
 	for line: Array in LINES:
 		all.add_child(_line(line[0], line[1]))
+	all.add_child(look.button(t("map_ui.moves"), func() -> void: host.open("moves"), "moves"))
 	all.add_child(look.button(t("map_ui.keys"), func() -> void: host.open("keys"), "keys"))
 	all.add_child(look.button(t("map_ui.to_title"), func() -> void: host.chosen.emit("leave", 0), "leave") if plays else look.button(t("map_ui.back"), host.close, "back"))
 

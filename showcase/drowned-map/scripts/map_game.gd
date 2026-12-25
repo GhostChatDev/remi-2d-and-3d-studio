@@ -35,6 +35,8 @@ var _keeps: int = 0
 
 func _ready() -> void:
 	MapKeys.read()
+	MapPads.begin()
+	MapPads.one.gone.connect(_pad_gone)
 	MapSettings.read()
 	MapSounds.ready_all()
 	TchPad.begin.call_deferred(JSON.parse_string(FileAccess.get_file_as_string("res://game/data/touch.json")))       # deferred: as the main scene the window takes no more children yet
@@ -69,7 +71,15 @@ func _ready() -> void:
 	MapThumbs.dress.call_deferred(screens)
 
 
+## The batteries are empty or it is out of reach: the game waits.
+func _pad_gone() -> void:
+	if screens != null and screens.top == null and screens.may_open and tale.now.room != "":
+		screens.open("settings")
+
+
 func _exit_tree() -> void:
+	if MapPads.one.gone.is_connected(_pad_gone):
+		MapPads.one.gone.disconnect(_pad_gone)
 	get_tree().paused = false
 	TchPad.finish()
 	ActStep.reset()
@@ -334,7 +344,6 @@ func _buttons() -> int:
 		return moments.way if moments != null and moments.runs != "" else 0
 	bits = play.way.buttons(bits) if play != null else bits
 	bits |= CmbGuard.bit()
-	bits &= ~(ActInput.SPECIAL | ActInput.AIM)
 	if not "mote" in tale.now.flags:
 		bits &= ~ActInput.SHOOT
 	_held = _held + 1 if bits & ActInput.ATTACK else 0
@@ -349,6 +358,7 @@ func _physics_process(_delta: float) -> void:
 		stage.remi.feel.max_hp = tale.most_health()
 	if stage.remi.st != "dead" and not layer.is_closing():      # what he has now, not what the one had who lies there
 		tale.now.health = maxi(stage.remi.hp, 0)
+	MapPads.lamp(float(stage.remi.hp) / maxf(stage.remi.feel.max_hp, 1.0))
 	screens.may_open = moments.runs == "" and not layer.is_moving() and _down == 0
 	if _down > 0:
 		_down -= 1

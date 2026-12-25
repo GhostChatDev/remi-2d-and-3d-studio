@@ -39,6 +39,11 @@ var _open: int = 0                     # steps since the next blow could have co
 var _spark_wait: int = 0
 var _spun: int = 0
 var _aim_before: bool = false
+var _ways: Array = []                  # the last ways that were pushed: [Vector2i, step]
+var _stick_was: Vector2i = Vector2i.ZERO
+var _steps: int = 0
+var _motion: String = ""               # what was pushed just before the press that waits now
+var _hit_was: bool = false
 var _used: Dictionary = {}             # blows with "once" that she did in this jump
 
 
@@ -140,7 +145,43 @@ func jump(height: float, kind: String) -> void:
 	_forget()
 
 
+const MOTION: Vector3i = Vector3i(14, 12, 22)       # steps: from one way to the next, from the last way to the press, all together at most
+
+
+## Remembers which ways were pushed. A press takes with it what was pushed just before.
+func _feels() -> void:
+	_steps += 1
+	if stick.x != 0 and stick.x != _stick_was.x:
+		_ways.append([Vector2i(stick.x, 0), _steps])
+	if stick.y != 0 and stick.y != _stick_was.y:
+		_ways.append([Vector2i(0, stick.y), _steps])
+	_ways = _ways.slice(-4)
+	_stick_was = stick
+	var hits := held & ActInput.ATTACK != 0
+	if hits and not _hit_was:
+		_motion = motion()
+	elif buf[ActInput.ATTACK] <= 0:
+		_motion = ""
+	_hit_was = hits
+
+
+## The motion that has just been made, a word of CmbList.MOTIONS, or "".
+func motion() -> String:
+	if _ways.size() < 2 or _steps - int(_ways[-1][1]) > MOTION.y or int(_ways[-1][1]) - int(_ways[-2][1]) > MOTION.x or _steps - int(_ways[-2][1]) > MOTION.z:
+		return ""
+	var ahead := facing if (_ways[-1][0] as Vector2i).x == 0 else (_ways[-1][0] as Vector2i).x          # who pushes back turns round: forward is where he looks in the end
+	var words: Array = []
+	for one: Array in _ways.slice(-2):
+		var w: Vector2i = one[0]
+		words.append("up" if w.y < 0 else "down" if w.y > 0 else "forward" if w.x == ahead else "back")
+	for id: String in CmbList.MOTIONS:
+		if CmbList.MOTIONS[id] == words:
+			return id
+	return ""
+
+
 func _try_actions() -> void:
+	_feels()
 	if st == "dead" or guard != null and guard.tries():
 		return
 	if held & ActInput.SPECIAL and can("spin"):
@@ -176,7 +217,8 @@ func _try_attack() -> void:
 		_forget()
 	_book = now
 	var late := path != "" and _open >= int(list.time("pause"))
-	var found := list.next(now, path, _way(), late)
+	var moved := list.knows(now, path, _motion)
+	var found := list.next(now, path, _motion if moved else _way(), late)
 	if not found.is_empty() and _used.has(found.move):
 		found = list.next(now, path, "", late)
 	if found.is_empty():
@@ -185,6 +227,9 @@ func _try_attack() -> void:
 		found = list.next(now, "", _way(), false)
 	if found.is_empty() or not feel.has(found.move):
 		return
+	_motion = ""
+	if moved:
+		_ways.clear()
 	start_attack(found.move)
 	if list.moves[found.move].get("once", false):
 		_used[found.move] = true

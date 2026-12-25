@@ -16,8 +16,13 @@
 		"hit, hit, hit": "eraser_end",
 		"hit, hit, hit, hit": "great_swing",
 		"hit, hit, wait hit": "cross_out",
+		"hit, hit, hit, wait hit": "great_round",
 		"up hit": "upstroke",
-		"down hit": "underline"
+		"down hit": "underline",
+		"dash hit": "dart",
+		"scoop hit": "cartwheel",
+		"spring hit": "fountain",
+		"whip hit": "great_round"
 	},
 	"air": {
 		"hit": "round_stroke",
@@ -25,7 +30,8 @@
 		"hit, hit, hit": "air_stroke_2",
 		"hit, hit, hit, hit": "over_stroke",
 		"up hit": "lift_stroke",
-		"down hit": "full_stop"
+		"down hit": "full_stop",
+		"dash hit": "air_dart"
 	},
 	"moves": {
 		"tip": {"say": "From the shoulder, down across", "clip": "sword_1", "weight": "mid", "damage": 8, "startup": 6, "active": 3, "recovery": 14, "reach": [-0.05, 1.3], "high": [0.05, 1.0], "steps_in": 0.3, "knock": 1.2, "stun": 20, "pop": 0.4, "go_on": 9, "go_on_miss": 12, "jump": 11, "roll": 10},
@@ -39,6 +45,11 @@
 		"air_stroke_1": {"say": "A stroke down across, it holds him up", "clip": "sword_air", "weight": "mid", "damage": 7, "startup": 8, "active": 4, "recovery": 9, "reach": [-0.2, 1.3], "high": [-0.35, 1.2], "knock": 0.35, "stun": 26, "pop": 0.4, "go_on": 13, "go_on_miss": 16, "jump": 13, "roll": 13},
 		"air_stroke_2": {"say": "And back up", "clip": "sword_air_2", "weight": "mid", "damage": 7, "startup": 7, "active": 4, "recovery": 9, "reach": [-0.2, 1.3], "high": [-0.35, 1.2], "knock": 0.35, "stun": 26, "pop": 0.4, "go_on": 12, "go_on_miss": 15, "jump": 12, "roll": 12},
 		"over_stroke": {"say": "From over his head: the end of the row in the air", "clip": "sword_air_3", "weight": "heavy", "damage": 9, "startup": 10, "active": 4, "recovery": 13, "reach": [-0.3, 1.4], "high": [-0.4, 1.3], "knock": 0.4, "stun": 30, "pop": 0.45, "jump": 15, "roll": 15, "down": 9.0},
+		"dart": {"say": "Forward, forward: he shoots ahead behind the point of his pencil", "clip": "sword_3", "weight": "heavy", "damage": 10, "startup": 9, "active": 5, "recovery": 14, "reach": [-0.05, 1.6], "high": [0.05, 1.05], "steps_in": 1.6, "knock": 2.2, "lifts": 0.25, "stun": 34, "pop": 0.4, "go_on": 15, "go_on_miss": 20, "jump": 16, "roll": 16},
+		"cartwheel": {"say": "Down, forward: over and over, with his pencil for a wheel, right through them", "clip": "sword_final", "weight": "mid", "damage": 5, "startup": 9, "active": 13, "recovery": 13, "reach": [-0.75, 1.05], "high": [0.0, 1.35], "steps_in": 1.2, "knock": 1.0, "lifts": 0.35, "pop": 0.4, "stun": 32, "hits": 3, "cost": 0.6, "go_on": 24, "go_on_miss": 28, "jump": 24, "roll": 24},
+		"fountain": {"say": "Down, up: he screws himself up out of the grass, and they go up with him. Hold jump and he goes up behind", "clip": "sword_up", "weight": "heavy", "damage": 6, "startup": 9, "active": 8, "recovery": 13, "reach": [-0.75, 1.05], "high": [0.0, 1.8], "knock": 0.3, "lifts": 1.7, "pop": 0.6, "stun": 42, "hits": 2, "cost": 0.6, "follow": 1.6, "jump": 17, "roll": 18},
+		"great_round": {"say": "Back, forward, or after three strokes and a breath: twice round with the pencil at arm's length, whoever stands about him flies", "clip": "sweep", "weight": "finisher", "damage": 9, "startup": 11, "active": 11, "recovery": 18, "reach": [-1.35, 1.35], "high": [0.0, 1.1], "knock": 5.5, "lifts": 0.5, "pop": 0.45, "stun": 40, "hits": 2, "cracks": 2, "bowls": true, "jump": 27, "roll": 25},
+		"air_dart": {"say": "Forward, forward in the air: stretched out like a line behind his pencil", "clip": "sword_air", "weight": "heavy", "damage": 9, "startup": 7, "active": 7, "recovery": 11, "reach": [-0.1, 1.5], "high": [-0.1, 0.95], "steps_in": 1.3, "knock": 1.2, "stun": 30, "pop": 0.45, "hop": 0.16, "once": true, "go_on": 15, "go_on_miss": 19, "jump": 15, "roll": 15},
 		"lift_stroke": {"say": "Lifts them, and him, once more", "clip": "sword_up", "weight": "mid", "damage": 7, "startup": 5, "active": 5, "recovery": 10, "reach": [-0.2, 1.2], "high": [-0.2, 1.6], "knock": 0.3, "lifts": 0.7, "pop": 0.7, "stun": 30, "hop": 0.45, "once": true, "go_on": 11, "jump": 11},
 		"full_stop": {"say": "He rides his pencil straight down, a full stop: a small quake where it lands", "clip": "sword_down", "weight": "finisher", "damage": 12, "startup": 7, "active": 60, "recovery": 13, "reach": [-0.3, 0.6], "high": [0.0, 0.6], "knock": 2.0, "dive": 16.5, "down": 17.0, "stun": 40, "quake": 1.2, "go_on": 63, "jump": 63}
 	},

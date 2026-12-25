@@ -87,7 +87,8 @@ func _init(of: PntFigure) -> void:
 
 ## The names of his blows in his list (data/hero.json of the game) and the lines of poses they are drawn with. A list with the names of the kit works too.
 const HIS_NAMES: Dictionary = {"tip": "reed_1", "swing": "reed_2", "eraser_end": "reed_3", "great_swing": "ferry", "upstroke": "rise", "underline": "undertow", "cross_out": "cross",
-	"round_stroke": "round", "air_stroke_1": "wing_1", "air_stroke_2": "wing_2", "over_stroke": "wing_3", "full_stop": "stone", "lift_stroke": "rise"}
+	"round_stroke": "round", "air_stroke_1": "wing_1", "air_stroke_2": "wing_2", "over_stroke": "wing_3", "full_stop": "stone", "lift_stroke": "rise",
+	"dart": "lunge", "cartwheel": "wheel_over", "fountain": "fount", "great_round": "twister", "air_dart": "wing_dart"}
 
 
 func blow_of(state: Dictionary) -> String:
@@ -402,7 +403,7 @@ var _turned_by: float = 0.0
 
 ## Out of a roll or a wheel into something else, a blow of a foe too: he turns on the same way round, slower and slower, onto his feet, and never back against his swing.
 func _rolls_on(p: PackedFloat32Array, fresh: bool, running: bool) -> void:
-	if fresh and running and absf(_rolled.y) > HIS_ROLLS and not (clip in ["roll", "launched", "beetle", "ko"] or blow in ["pencil_wheel", "round", "vault", "wing_ball"]):
+	if fresh and running and absf(_rolled.y) > HIS_ROLLS and not (clip in ["roll", "launched", "beetle", "ko"] or blow in ["pencil_wheel", "round", "vault", "wing_ball", "wheel_over"]):
 		var rest := fposmod(-_rolled.x * signf(_rolled.y), 360.0)
 		if rest > 325.0:
 			rest -= 360.0
@@ -468,7 +469,7 @@ func _swings_past(p: PackedFloat32Array, was_clip: String, was_blow: String, run
 		solve.gust = Vector3(0.05, 0.012, 0.03)
 
 
-const GYRES: Array[String] = ["gyre", "wing_gyre"]      # the strokes in which he goes once round
+const GYRES: Array[String] = ["gyre", "wing_gyre", "fount", "twister"]      # the strokes in which he goes round
 const SWINGS_PAST: Vector2 = Vector2(0.20, 16.0)      # body heights his hips run on, and steps until they are back over his feet
 var _was_fast: bool = false
 var _past_for: int = 0

@@ -21,12 +21,13 @@ func open(what: String, id: String = "") -> void:
 		"title": s = MapTitle.new()
 		"settings": s = MapPageSettings.new()
 		"keys": s = MapPageKeys.new()
+		"moves": s = MapPageMoves.new()
 	if s == null:
 		return super(what, id)
 	s.what = what
 	if what == "map":
 		tab = what
-	_show(s, what == "keys" or what == "settings" and top != null and top.what == "title")
+	_show(s, what in ["keys", "moves"] or what == "settings" and top != null and top.what == "title")
 
 
 ## Before somebody begins to speak: whoever quits in the middle of it hears it again, and nothing is given twice or lost.
@@ -64,6 +65,25 @@ func button_name(action: String) -> String:
 	if TchPad.on():
 		return TchPad.word_of(MapKeys.pad(action))
 	return MapKeys.name_of(action, by_pad)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
+		MapPads.used(event.device)
+	super(event)
+
+
+## The big pad of a PlayStation controller, pressed: all his moves.
+func _play_buttons() -> void:
+	var down := MapPads.last >= 0 and Input.is_joy_button_pressed(MapPads.last, JOY_BUTTON_TOUCHPAD)
+	if down and not _pad_down:
+		open("moves")
+	else:
+		super()
+	_pad_down = down
+
+
+var _pad_down: bool = false
 
 
 ## Escape on the title only goes one step back: nobody loses the window by it.

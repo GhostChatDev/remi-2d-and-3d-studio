@@ -31,7 +31,7 @@ func build() -> void:
 
 func _line(action: String) -> Button:
 	var b := look.button("", _wait.bind(action), action)
-	b.custom_minimum_size.y = maxf(look.px(1.85), look.finger)
+	b.custom_minimum_size.y = maxf(look.px(1.6), look.finger)
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	row.offset_left = look.px(1.0)
@@ -63,11 +63,12 @@ func _physics_process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if waits == "" or _since < 6:
 		return
-	var of_pad: bool = event is InputEventJoypadButton and event.pressed
+	var pulls: bool = event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT] and event.axis_value > 0.6
+	var of_pad: bool = pulls or event is InputEventJoypadButton and event.pressed
 	if not of_pad and not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	get_viewport().set_input_as_handled()
-	var code: int = event.button_index if of_pad else (event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode)
+	var code: int = TchLayout.AXIS + event.axis if pulls else event.button_index if of_pad else (event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode)
 	if code != KEY_ESCAPE and not MapKeys.put(waits, code, of_pad):
 		return                               # that one belongs to the menus: it goes on waiting
 	SndBox.play("coin")

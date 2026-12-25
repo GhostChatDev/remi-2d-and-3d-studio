@@ -7,11 +7,8 @@ extends RefCounted
 ##   MapKeys.name_of("act_jump", false) -> "N"
 
 const FILE: String = "user://drowned_map_keys.cfg"
-const MOVES: Array[String] = ["act_left", "act_right", "act_up", "act_down", "act_jump", "act_attack", "act_dash", "act_guard", "act_shoot"]
+const MOVES: Array[String] = ["act_left", "act_right", "act_up", "act_down", "act_jump", "act_attack", "act_dash", "act_guard", "act_shoot", "act_special", "act_aim"]
 const TAKEN: Array[int] = [KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_Q, KEY_M]            # what the menus need
-const PADS: Dictionary = {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3",
-	JOY_BUTTON_DPAD_LEFT: "<", JOY_BUTTON_DPAD_RIGHT: ">", JOY_BUTTON_DPAD_UP: "Up", JOY_BUTTON_DPAD_DOWN: "Down", JOY_BUTTON_START: "Start", JOY_BUTTON_BACK: "Back"}
-const TRIGGERS: Dictionary = {TchLayout.AXIS + JOY_AXIS_TRIGGER_LEFT: "LT", TchLayout.AXIS + JOY_AXIS_TRIGGER_RIGHT: "RT"}         # numbers from TchLayout.AXIS on are no buttons but triggers
 const SHORT: Dictionary = {"Left": "<", "Right": ">", "Escape": "Esc", "Control": "Ctrl", "Semicolon": ";", "Comma": ",", "Period": ".", "Slash": "/", "Minus": "-", "Equal": "="}
 
 static var file: String = FILE
@@ -113,7 +110,7 @@ static func apply() -> void:
 ## What stands on the key, short enough for a small painted key.
 static func name_of(action: String, of_pad: bool) -> String:
 	if of_pad:
-		return PADS.get(pad(action), TRIGGERS.get(pad(action), "%d" % pad(action)))
+		return MapPads.name_of(pad(action))
 	var all := keys(action)
 	if all.is_empty():
 		return "?"

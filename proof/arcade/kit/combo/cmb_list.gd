@@ -9,6 +9,8 @@ extends RefCounted
 
 const DEFAULT: String = "res://kit/combo/data/hero.json"
 const WAYS: Array[String] = ["", "up", "down", "forward"]
+## Two ways one after the other and then the button, on a cross, a stick or keys: "dash hit" is forward, forward, hit. They count only where the list has a line for them.
+const MOTIONS: Dictionary = {"dash": ["forward", "forward"], "scoop": ["down", "forward"], "spring": ["down", "up"], "whip": ["back", "forward"]}
 
 var data: Dictionary = {}
 var path: String = ""
@@ -80,6 +82,12 @@ func next(book: String, row: String, way: String, late: bool) -> Dictionary:
 		if moves.has(lines.get(line, "")):
 			return {"path": line, "move": lines[line]}
 	return {}
+
+
+## Has this list a line for that motion, in this row or at any time?
+func knows(book: String, row: String, motion: String) -> bool:
+	var lines: Dictionary = data.get(book, {})
+	return motion != "" and (lines.has(motion + " hit") or lines.has(row + ", " + motion + " hit"))
 
 
 ## Would a pause now bring something else?
@@ -164,7 +172,7 @@ func problems() -> Array[String]:
 	for r in rows():
 		var words: PackedStringArray = r.path.split(", ")
 		for word in words:
-			if not word in ["hit", "up hit", "down hit", "forward hit", "wait hit", "wait up hit", "wait down hit", "wait forward hit"]:
+			if not word in ["hit", "up hit", "down hit", "forward hit", "wait hit", "wait up hit", "wait down hit", "wait forward hit"] and not (word.ends_with(" hit") and MOTIONS.has(word.trim_suffix(" hit"))):
 				out.append("%s, \"%s\": nobody can press \"%s\"" % [r.book, r.path, word])
 		if not moves.has(r.move):
 			out.append("%s, \"%s\": there is no move \"%s\"" % [r.book, r.path, r.move])
