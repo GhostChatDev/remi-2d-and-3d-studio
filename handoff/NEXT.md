@@ -9,6 +9,12 @@ Paste as the first message (both repositories, `remi-2d-and-3d-studio` and `ghos
 **The owner:** not a developer. Short, plain words, no long dashes. Loves films and pictures.
 **What the owner said:** at most 3 jobs at once, finish one before the next. Pretend AI only, nothing that costs money without a yes. Save to GitHub often. No merge, no pull request before a yes. Ghost Chat: at most 400 lines of code for each pull request, title begins with "MONEY:" if it can change what people pay.
 
+## Two branches since 25 December, 08:00 UTC (the owner's yes)
+- **Pull request 12**, branch `claude/sweet-tu-0a1524-5ff590`: Remi Studio alone, with Run and shoot. The rest was put back to main there. **It goes in as a SQUASH only.** With a merge commit git would take the "put back" as a wish to delete, and most of the frog game would vanish here without a word.
+- **The frog game**, branch `claude/frog-game`, begun at `8987f02` with everything in it: The Drowned Map, its kits, the painting tools, this hand-over. Never join the branch of pull request 12 into it, only `main`, after the squash.
+- **After the first join of main, count:** `git ls-tree -r HEAD -- showcase/drowned-map | wc -l` was 721 and must not fall.
+- **The owner's order now:** the frog game first (`BEFORE-25-DEC.md`, 2 A then 2 B). The jobs below come after it.
+
 ## The jobs, in this order
 | | Job | State | Next step |
 |---|---|---|---|
