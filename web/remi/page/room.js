@@ -65,7 +65,9 @@
       ground.forEach(look);
       if (!best && sign === 'o') ground.forEach(function (p) { for (var up = 1; up < 4 && at(out, p[0], p[1] - up) === '.'; up++) if (up > 1) look([p[0], p[1] - up]); });
       if (!best) break;
-      out = put(out, best[0], sign === 'y' ? best[1] - 6 : best[1], sign, kind).room;                      // that one flies
+      var did = put(out, best[0], sign === 'y' ? best[1] - 6 : best[1], sign, kind).room;                  // that one flies
+      if (did === out) break;                                                  // twelve foes are there: looking for more room is for nothing
+      out = did;
     }
     return out;
   }

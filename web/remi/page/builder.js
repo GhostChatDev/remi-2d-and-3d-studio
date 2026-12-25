@@ -14,11 +14,13 @@
     return p + '.' + (offer.tries < 2 ? ' One try for each wish.' : ' Most wishes need one, towers and bridges need two, and never more than ' + ['', '', 'two', 'three'][offer.tries] + '.');
   }
 
+  /** Until then another price stands here than a moment ago, and a tap is taken for the old one. Whoever goes on tapping winds that second up again. It outlives the panel, which may be drawn anew meanwhile. */
+  var dear = 0;
   function panel(into, el, button, group, o) {
     var H = Remi.helper, ghost = Remi.ghost, view = el('div', { class: 'helps' }), live = el('p', { class: 'sr', role: 'status' }), drawn = -1, at = 0, fresh = function () {}, inside = ghost.inside(), ids = ghost.offered(), name = function (id) { return ghost.AGENTS[id].name; };
     into.append(view, live);
     /** A button that has only just come takes no tap: it was meant for what stood there before. So is one whose price has only just changed. */
-    var late = function (f) { return function () { var now = performance.now(); if (now < dear) { dear = now + 1000; return; } if (now - at > 350) f(); }; }, dear = 0;      // dear: until then another price stands here than a moment ago. Whoever goes on tapping winds that second up again
+    var late = function (f) { return function () { var now = performance.now(); if (now < dear) { dear = now + 1000; return; } if (now - at > 350) f(); }; };
     var p = function (cls, text) { return el('p', { class: cls, text: text }); };
     var best = function (of, text) { var a = ghost.fits(text); return of.indexOf(a) >= 0 ? a : of[0]; }, who = function () { return ids.indexOf(chosen) >= 0 ? chosen : best(ids, o.wishes().join('\n')); }, order = function () { return (inside ? 'Build with ' : 'Copy the order for ') + name(who()); };
 

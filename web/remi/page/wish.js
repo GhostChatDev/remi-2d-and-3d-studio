@@ -379,7 +379,7 @@
     if (UNDO.test(low(String(text || '')).replace(/[\s.!?]+$/, ''))) return whole({ says: 'Taken back.', act: 'undo' });      // "undo, it was better before"
     line = named.clear(String(text || '').slice(0, 300)); line = words.abroad(line) ? named.clear(words.abroad(line)) : line; free = named.spares(line);
     a = plain(free.rest || text, now, how);
-    if (Object.keys(a.changes).length && named.stays(line, now, choices.change(now, a.changes), free.kept)) return whole({ says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: named.clear(String(text)), pose: 'think' });
+    if (Object.keys(a.changes).length && named.stays(free.rest || line, now, choices.change(now, a.changes), free.kept)) return whole({ says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: named.clear(String(text)), pose: 'think' });
     return a;
   }
   /** "Undo and make it night": first the one, then the other, and that is one tap after the other for whoever does it. */
@@ -453,7 +453,8 @@
       "the frog and the witch", "red, white and blue". Only a word that says more or less is a wish by itself, or one behind a comma when the name before it is none that he knows. */
   var ORMORE = /\b(?:more|less|fewer|faster|slower|higher|lower|louder|quieter|easier|harder|darker|brighter|stronger|weaker|softer|jump|jumps|shake|with|without|(?:he|she|it) (?:is|shall|should))\b|\d/, knows = function (t) { return !![TIMES, MOODS, COLOURS, LOOKS].filter(function (f) { return pick(t, f); }).length; };
   function ends(title, next, comma, now) {
-    var t = low(words.abroad(next) || next), got = parse(t, now), did = !got.order && !(got.left || []).length && Object.keys(got.changes).length, sure_ = ORMORE.test(t) && /\s|er$/.test(t) || pick(t, COLOURS) && (HERO.test(t) || SECOND.test(t) || /\bworld\b/.test(t));
+    var t = low(words.abroad(next) || next), got = parse(t, now); if ((got.changes || {}).name && !words.abroad(next)) got = parse(next, now);      // another name keeps its capital
+    var did = !got.order && !(got.left || []).length && Object.keys(got.changes).length, sure_ = ORMORE.test(t) && /\s|er$/.test(t) || pick(t, COLOURS) && (HERO.test(t) || SECOND.test(t) || /\bworld\b/.test(t));
     if (did && t !== low(title) && (sure_ || comma && !knows(low(title)))) return got.parts || [t];
     return comma && !knows(low(title)) && /^(?:(?:dark|light) )?\w+$/.test(t) && pick(t, COLOURS) ? [t] : null;      // "emma, pink": what shall be pink he does not know, and still it is no name
   }

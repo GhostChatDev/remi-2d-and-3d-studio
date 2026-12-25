@@ -188,6 +188,26 @@ func _sky() -> void:
 		left = minf(left, hero.position.x)
 	held = 0
 	check(left > 0.0 and hero.position.y > 0.0, "off the outer wall again and again he does not get out: %.0f, %.0f" % [left, hero.position.y])
+	for high: int in [1, 2, 3]:                # somebody drew blocks right under the sky: his own shot throws him up from there, and he comes down on them again
+		await _again()
+		hero.god = true
+		var x := int(hero.position.x / room.map.tile) + 6
+		for k in 6:
+			for deep in 2:
+				room.map.cells[(high + deep) * room.map.cols + x + k] = ActMap.SOLID
+		hero.place(Vector2((x + 3) * room.map.tile, high * room.map.tile))
+		await frames(4)
+		held = ActInput.ATTACK
+		await frames(70)
+		held |= ActInput.JUMP
+		await frames(8)
+		held |= ActInput.DOWN
+		await frames(3)
+		held = ActInput.DOWN
+		await frames(80)
+		held = 0
+		await frames(20)
+		check(hero.on_floor and absf(hero.position.y - high * room.map.tile) < 1.0, "blocks in row %d: thrown up from there he lands on them again, not in them: %.0f" % [high, hero.position.y])
 	check(top >= GameGunner.SKY - 2.0 and top < GameGunner.SKY + 40.0, "thrown up by his own shot he stays in the picture: highest at %.0f px" % top)
 
 

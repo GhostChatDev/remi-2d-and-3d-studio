@@ -27,14 +27,15 @@ func _physics_process(delta: float) -> void:
 	if not shoots:
 		super(delta)
 		return
+	var was := position.y
 	var asked := control
 	control = func() -> int: return _buttons(int(asked.call()))
 	super(delta)
 	control = asked
 	if on_floor:
 		_thrown = false
-	elif position.y < (SKY if _thrown else EDGE):
-		position.y = SKY if _thrown else EDGE
+	elif position.y < minf(SKY if _thrown else EDGE, was):       # who stands higher than that already stays there: he is never set down into the blocks below him
+		position.y = minf(SKY if _thrown else EDGE, was)
 		vel.y = maxf(vel.y, 0.0)
 	if charge == int(feel.gun.get("charge", 0)) and ActStep.running():
 		gathered.emit()
