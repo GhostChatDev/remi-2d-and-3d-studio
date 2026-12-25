@@ -2,10 +2,11 @@
    the pictures and facts come from the game itself, out of a second room behind the scenes (godot/eyes.gd). The game that the person sees goes on untouched.
      Remi.eyes.look({game, before, wish}) -> Promise, with .stop()      before: what an earlier look() gave (best: then faults() knows what grew worse), or the game before, or nothing
         picture   {w, h, url}: left the start, right the place that changed (or the hero from near); at most 960 x 270. url '' if there is none
-        was       the same two places in the game before, for the person: before and after. null without a before
+        was       the same two places in the game before, for the person: before and after (in another kind of game: its own start). null without a before
         facts     numbers and words, see gather() below
         says      the same in short plain sentences, for the text of the model
         stopped   true: somebody called stop(), or began another look
+        blind     true: nobody saw the page for a while, so the game stood still and something is missing. Look again when somebody is there
      Remi.eyes.faults(facts, before) -> [what must be mended before a person sees it]      only what broke or grew worse; a hard game that a person made is no fault
    It always answers, also when the game does not. While nobody looks at the page the game stands still, and so does this. While somebody plays on the whole screen there is no
    test player. How much time it took: facts.ms. Works in node too, without look(): for the tests. */
@@ -222,6 +223,7 @@
     var g = C.clean(o.game || Remi.app.now()), b = o.before && o.before.facts ? o.before : null, was = b ? b.game : o.before && o.before.room ? C.clean(o.before) : null, view = second(g, was), to = remember(rules(g)), t0 = performance.now(), ms = {}, stopped = false, asking = false, over = function () { return stopped; };
     var took = function (what, from) { ms[what] = Math.round(performance.now() - from); };
     var ask = function (what, wait) { asking = true; return Remi.game.ask(what, what.do, { wait: wait || WAIT }).then(function (w) { asking = false; return w.error ? null : w; }, function () { asking = false; Remi.game.send({ do: 'unlook' }); return null; }); };
+    var asleep = document.hidden, nap = function () { asleep = asleep || document.hidden; }, twin = !!was && C.kind(was) === C.kind(g); document.addEventListener('visibilitychange', nap);
     var playing = function () { return document.body.classList.contains('playing'); }, watch = 0, seen = null, old = null, shots = [null, null];
     var work = Promise.resolve().then(function () {
       if (!Remi.game.running()) return null;
@@ -232,22 +234,23 @@
       var t = performance.now();
       return ask({ do: 'look', id: 'look', choices: g, views: view.views }).then(function (w) {
         seen = w; took('look', t);
-        return w && was && !stopped && C.kind(was) === C.kind(g) ? ask({ do: 'look', id: 'was', choices: was, views: view.views }) : null;
+        return w && was && !stopped ? ask({ do: 'look', id: 'was', choices: was, views: twin ? view.views : second(was, null).views }) : null;
       }).then(function (w) { old = w; });
     }).then(function () {
       if (stopped || !seen || to.tried || playing() || !(to.search && to.search.way || runs(g))) return null;
       var t = performance.now(); watch = setInterval(function () { if (playing()) Remi.game.send({ do: 'unlook' }); }, 150);      // somebody wants to play now: the machine is his
       return ask({ do: 'try', id: 'try', choices: g, way: to.search ? to.search.way : [], most: MOST }, MOST + WAIT).then(function (w) { clearInterval(watch); took('play', t); if (w && w.end !== 'late') to.tried = w; return w; });
     }).then(function (tried) {
-      return Promise.all([seen || stopped ? join(seen, view.near) : plain(), join(old, view.near), tried || to.tried || null]);
+      return Promise.all([seen || stopped ? join(seen, view.near) : plain(), join(old, twin ? view.near : -1), tried || to.tried || null]);
     }).then(function (all_) {
       shots = all_; ms.all = Math.round(performance.now() - t0);
       return all_[2];
     }, function (e) { console.warn('Remi could not look: ' + (e && e.stack || e)); return null; }).then(function (tried) {
       if (!last || last === work) Remi.game.supply('eyes', false);          // else somebody looks already anew, and needs the stock
       var facts = gather(g, seen && seen.facts, to.search, tried, { answers: !!(seen || shots[0]), wish: String(o.wish || ''), changed: was ? parts(was, g) : null, ms: ms });
-      var none = { w: 0, h: 0, url: '' }, names = [view.near === 0 ? 'the hero from near' : 'the start', view.words];
-      return { picture: shots[0] || none, was: was ? shots[1] || b && b.picture || null : null, facts: facts, says: says(facts, b && b.facts, !shots[0] ? null : shots[0].plain ? ['the game as it stands on the screen now'] : names), game: g, stopped: stopped };
+      document.removeEventListener('visibilitychange', nap); nap();
+      var none = { w: 0, h: 0, url: '' }, lack = !shots[0] || shots[0].plain || was && !shots[1] || !tried && !playing() && (runs(g) || to.search && to.search.way), names = [view.near === 0 ? 'the hero from near' : 'the start', view.words];
+      return { picture: shots[0] || none, was: was ? shots[1] || b && b.picture || null : null, facts: facts, says: says(facts, b && b.facts, !shots[0] ? null : shots[0].plain ? ['the game as it stands on the screen now'] : names), game: g, stopped: stopped, blind: !!(asleep && lack && !stopped) };
     });
     work.stop = function () { stopped = true; if (asking) Remi.game.send({ do: 'unlook' }); };      // the game answers at once, and all that is left ends by itself
     last = work; work.then(function () { if (last === work) last = null; });

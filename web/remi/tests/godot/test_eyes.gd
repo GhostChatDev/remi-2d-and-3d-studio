@@ -131,7 +131,10 @@ func _nonsense() -> void:
 		fine = fine and a.e == "look" and a.has("facts") and a.id is String and not game._eyes.inside
 	check(fine, "nonsense gives an answer like any other")
 	var a := await _try({"way": "there", "most": "long", "id": 7})
-	check(a.e == "try" and a.end in ["time", "lost", "light"] and not a.has("walk"), "a try without a way ends all the same: %s after %s s" % [a.end, a.time])
+	# "long" is no number: he gets the least time there is, a fifth of a second, and on a busy machine that is over before he stands still. So "late" is an answer here too.
+	check(a.e == "try" and a.id == "" and a.end in ["time", "lost", "light", "late"] and not a.has("walk"), "a try without a way and with a nonsense time is answered all the same: %s after %s s" % [a.end, a.time])
+	a = await _try({"way": "there", "most": 20000})
+	check(a.e == "try" and a.end in ["time", "lost", "light"] and not a.has("walk"), "a try without a way, with enough time, comes to its own end: %s after %s s" % [a.end, a.time])
 
 
 ## The rules alone, worked out in some ms, and the running game: the same hands come to the same end.

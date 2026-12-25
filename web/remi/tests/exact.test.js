@@ -141,3 +141,11 @@ test('but, without, and two wishes with nothing between them: both are done, eac
   assert.deepStrictEqual(road('more foes but no spikes'), { foes: 1, spikes: -1 }); assert.deepStrictEqual(road('less foes more coins'), { foes: -1, coins: 1 }); assert.deepStrictEqual(road('more foes and no spikes'), { foes: 1, spikes: -1 }); assert.deepStrictEqual(road('decrease the foes'), { foes: -1 });
   assert.deepStrictEqual(road('geen gaten'), { holes: -1 }); assert.deepStrictEqual(road('mehr kisten'), { boxes: 1 }); assert.deepStrictEqual(road('keine Löcher'), { holes: -1 }); assert.deepStrictEqual(road('replace the foes with coins'), { foes: -1, coins: 1 });
 });
+test('a drawn room says what was drawn and where, never only that it is another one', () => {
+  const first = C.first(), line = (g, room) => X.lines(g, C.change(g, { room })), box = (g, sign, x, y, wide, high) => g.room.map((l, j) => (j >= y && j < y + high ? l.slice(0, x) + sign.repeat(wide) + l.slice(x + wide) : l));
+  assert.deepStrictEqual(line(first, box(first, '#', 28, 18, 3, 4)), ['Room: 12 new blocks in the middle']); assert.deepStrictEqual(line(first, box(first, '-', 48, 14, 5, 1)), ['Room: 5 new planks near the light']); assert.deepStrictEqual(line(first, box(first, '#', 8, 19, 1, 1)), ['Room: 1 new block near the start']); assert.deepStrictEqual(line(first, box(first, '#', 20, 4, 40, 1)), ['Room: 39 new blocks']);
+  assert.match(line(first, box(first, '.', 51, 19, 2, 1))[0], /^Room: 2 blocks gone near the light$/); assert.deepStrictEqual(line(first, R.empty()), ['Room: all empty now']); assert.deepStrictEqual(line(first, C.all.starts.climb.game.room).slice(0, 1), ['Room: a whole new one']);
+  const both = line(first, box({ room: box(first, '#', 28, 18, 3, 4) }, 'o', 28, 15, 3, 1)); assert.deepStrictEqual(both, ['Room: 12 new blocks in the middle', 'Coins 10 to 13'], 'the coins are told beside it');
+  const roof = C.change(first, { kind: 'run-shoot', ...C.all.games['run-shoot'].starts.roofs.game }), gap = box(roof, '.', 60, 22, 4, 2); assert.deepStrictEqual(line(roof, gap), ['Room: 1 new gap in the middle']); assert.deepStrictEqual(X.lines(C.change(roof, { room: gap }), roof), ['Room: 1 gap closed in the middle']);
+  assert.ok(!X.lines(first, roof).some((l) => /^Room/.test(l)), 'another kind of game has another room: that is said already');
+});

@@ -173,3 +173,15 @@ test('the longest brief goes over, and a pretend answer comes back through it in
   const H = require('../page/hands.js'), P = require('./pretend.js'), w = inside(), now = C.first(), wish = 'make the foes slower and give Remi a blue scarf', p = ghost.change({ ...TRY, wish, ask: H.brief(now, { wish }) });
   assert.equal(H.MOST, 24000); P.reply(w.asks()[0]).forEach((m) => w.hears(m)); const r = await p, got = H.read(r.text, now); assert.equal(r.cost, '58 credits'); assert.equal(C.change(now, got.parts).hero.second, 'sky'); assert.equal(got.big.length, 1);
 });
+test('Ghost Chat asks the person for a yes: the clock stands still, and with the yes the two minutes begin anew', async () => {
+  const w = inside(), said = [], off = []; w.clearTimeout = (n) => off.push(n); const p = ghost.change({ ...TRY, onWaits: (on) => said.push(on) }), m = w.asks()[0], waits = (on, id = m.id, e) => w.hears({ type: 'ghostchat:remi-change-waits', id, on }, e), clocks = () => w.timers.filter(([, ms]) => ms === 120000).length;
+  waits(false); waits(true, 'c0'); waits(true, '__proto__'); waits('yes'); waits(undefined); waits(true, m.id, { origin: 'https://evil.example' }); assert.deepEqual([said, off, clocks()], [[], [], 1], 'nothing of that counts');
+  waits(true); waits(true); assert.deepEqual([said, off.length, clocks()], [[true], 1, 1], 'it stands still'); waits(false); waits(false); assert.deepEqual([said, clocks()], [[true, false], 2], 'two minutes from the yes, once');
+  w.timers.at(-1)[0](); assert.deepEqual(await p, failed('failed')); assert.deepEqual(w.asks()[1], { type: 'remi:stop', id: m.id }); waits(true); assert.equal(said.length, 2, 'over is over');
+  const q = ghost.change({ ...TRY, onWaits() { throw new Error('the panel is gone'); } }), log = console.warn; console.warn = () => {}; waits(true, w.asks()[2].id); console.warn = log; w.answers(w.asks()[2], { ok: false, error: 'stopped', cost: undefined }); assert.deepEqual(await q, failed('stopped'), 'a no');
+});
+test('what was on offer at the first try holds for the later ones of the same wish, and for no other', async () => {
+  const w = inside(), change = (c) => w.hears({ type: 'ghostchat:remi', agents: ['gamer', 'duo'], change: c }); ghost.change(TRY); change({ agents: ['duo'], price: 'about 6000 credits a try', tries: 1 }); w.said.length = 0;
+  ghost.change({ ...TRY, nth: 2 }); assert.equal(w.asks().length, 1, 'the second try of w1 goes over'); assert.deepEqual(await ghost.change({ ...TRY, nth: 4 }), failed('bad_request')); assert.deepEqual(await ghost.change({ ...TRY, of: 'w2', nth: 2, agent: 'duo' }), failed('bad_request'), 'w2 never had that offer'); assert.deepEqual(await ghost.change({ ...TRY, of: 'w2' }), failed('failed'));
+  change(undefined); assert.deepEqual(await ghost.change({ ...TRY, nth: 2 }), failed('failed'), 'switched off is off');
+});

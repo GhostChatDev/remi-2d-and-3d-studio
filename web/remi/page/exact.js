@@ -170,6 +170,24 @@
 
   // --- what came of it --------------------------------------------------------------------------------------------------------------------------
   function tint(k) { return all.colours[k] ? all.colours[k].name.toLowerCase() : 'as painted'; }
+  /** What was drawn, in a few words: "Room: 8 new blocks near the light". Only where the signs are other ones than before. */
+  function drawn(was, now, kind) {
+    var a = was.join(''), b = now.join(''), wide = now[0].length, new_ = { '#': 0, '-': 0 }, gone = 0, solid = 0, xs = [], ys = [], out = [], i, at = function (r, s) { var i = r.join('').indexOf(s); return [i % wide, Math.floor(i / wide)]; }, many = function (n, what) { return n + ' ' + what + (n === 1 ? '' : 's'); };
+    for (i = 0; i < b.length; i++) {
+      if ('#-'.indexOf(a[i]) >= 0) solid++;
+      if (a[i] === b[i] || '#-'.indexOf(a[i]) < 0 && '#-'.indexOf(b[i]) < 0) continue;
+      if ('#-'.indexOf(b[i]) >= 0) new_[b[i]]++; else gone++;
+      xs.push(i % wide); ys.push(Math.floor(i / wide));
+    }
+    var holes = function (r) { return (r[r.length - 1].match(/[^#]+/g) || []).length; }, gaps = holes(now) - holes(was), light = at(now, 'G'), start = at(now, 'P'), min = Math.min.apply(null, xs), max = Math.max.apply(null, xs), mid = (min + max) / 2, high = ys.reduce(function (n, y) { return n + y; }, 0) / (ys.length || 1);
+    if (now.join() === rooms.empty(kind).join()) return ['Room: all empty now'];
+    if (max - min > wide / 2 && (xs.length > solid / 3 || at(was, 'G').join() !== light.join() && at(was, 'P').join() !== start.join())) return ['Room: a whole new one'];
+    if (gaps) out.push(gaps > 0 ? many(gaps, 'new gap') : many(-gaps, 'gap') + ' closed');
+    else { if (new_['#']) out.push(many(new_['#'], 'new block')); if (new_['-']) out.push(many(new_['-'], 'new plank')); if (gone) out.push((out.length ? gone : many(gone, 'block')) + ' gone'); }
+    if (out.length && max - min <= wide / 2) out[out.length - 1] += Math.abs(mid - light[0]) < 8 && Math.abs(high - light[1]) < 9 ? ' near the light' : Math.abs(mid - start[0]) < 8 && Math.abs(high - start[1]) < 9 ? ' near the start' : mid < wide * 0.38 ? ' on the left' : mid > wide * 0.62 ? ' on the right' : ' in the middle';
+    if (at(was, 'G').join() !== light.join()) out.push('the light has moved'); if (at(was, 'P').join() !== start.join()) out.push('the start has moved');
+    return out.length ? ['Room: ' + out.join(', ')] : [];
+  }
   function lines(was, now) {
     var out = [], to = function (a, b, name) { if (a !== b) out.push((name ? name + ' ' : '') + a + ' to ' + b); }, bare = function (r) { return r.join().replace(/[of^yrB]/g, '.'); };
     if (was.name !== now.name) out.push('Name: ' + now.name);
@@ -182,8 +200,11 @@
     Object.keys(all.feel).forEach(function (k) { to(was.feel[k], now.feel[k], all.feel[k].name); });
     if (was.sound.tune !== now.sound.tune) out.push('Tune: ' + all.tunes[now.sound.tune].name);
     to(was.sound.music, now.sound.music, 'Music'); to(was.sound.loud, now.sound.loud, 'Sounds');
-    if (bare(was.room) !== bare(now.room)) out.push('Room redrawn');
-    else if (was.room.join() !== now.room.join()) { var n = out.length; KIND.concat(now.gun ? [['y', 'flyer'], ['r', 'stove'], ['B', 'big one']] : []).forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); }); if (n === out.length) out.push('Room changed'); }
+    if (choices.kind(was) === choices.kind(now) && was.room.join() !== now.room.join()) {      // another kind brings a room of its own: its name says it already
+      var n = out.length, own = bare(was.room) === bare(now.room) ? [] : drawn(was.room, now.room, now.kind); out = out.concat(own);
+      if (!/whole|empty/.test(own[0])) KIND.concat(now.gun ? [['y', 'flyer'], ['r', 'stove'], ['B', 'big one']] : []).forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); });
+      if (n === out.length) out.push('Room changed');
+    }
     ['noises', 'moves'].forEach(function (part) {
       Object.keys(part === 'moves' ? Remi.choices.table() : all[part]).forEach(function (id) { if (JSON.stringify((was[part] || {})[id]) !== JSON.stringify((now[part] || {})[id])) out.push(part === 'noises' ? 'Sound: ' + all.noises[id] : 'Move: ' + Remi.choices.table()[id].name); });
     });
