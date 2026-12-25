@@ -17,6 +17,7 @@ const SEEN: float = 0.6                    # part of the pencil's length that is
 const TOES: float = 4.0                    # px his toes may be under the floor
 const HAND_MOST: float = 27.0              # px a hand goes in a picture at most while he takes the pencil home, seen from his hips
 const HAND_BACK: float = 15.0              # px: more than this forth and at once back again is a jerk
+const FIST: float = 0.075                  # body heights between the wheeling shaft and the palm that lets it go round
 const HOLDS: float = 0.016                 # body heights between a palm and the middle of the shaft
 
 var bits: int = 0
@@ -75,7 +76,7 @@ func _note() -> void:
 	var f := float(hero.facing)
 	var one := {"clip": moves.clip, "blow": moves.blow, "x": hero.position.x, "face": moves.face, "facing": hero.facing, "pokes": PntFrogHold.pokes(solve, DEEP), "p": moves.now.duplicate(),
 		"press": moves.now[PntPose.PRESS], "hips": solve.spot[fig.id.hips].y, "chest": solve.spot[fig.id.chest], "head": solve.spot[fig.id.head], "hip_way": _heading(solve.turn[fig.id.hips]), "chest_way": _heading(solve.turn[fig.id.chest]),
-		"way": solve.weapon_way, "st": hero.st, "phase": str(hero.state().get("phase", "")), "t": hero.t, "bend": solve.flex.length(), "on": hero.on_floor, "brake": moves.run.brake, "ring": moves.ring, "hold_r": solve.grip.at.r, "hold_l": solve.grip.at.l, "point": solve.point(), "eye": solve.carried("head", Vector3(0, 0.84, 0)).y}
+		"way": solve.weapon_way, "spins": solve.spins != Vector3.ZERO, "fist": solve._palm("r").distance_to(solve.held), "st": hero.st, "phase": str(hero.state().get("phase", "")), "t": hero.t, "bend": solve.flex.length(), "on": hero.on_floor, "brake": moves.run.brake, "ring": moves.ring, "hold_r": solve.grip.at.r, "hold_l": solve.grip.at.l, "point": solve.point(), "eye": solve.carried("head", Vector3(0, 0.84, 0)).y}
 	for s: String in ["l", "r"]:
 		var toes := solve.spot[fig.id["toes_" + s]]
 		one["foot_" + s] = Vector2(hero.position.x + toes.x * f * TALL, toes.y)
@@ -351,7 +352,7 @@ func _alone(side: int) -> void:
 				if k == one[1].size() - 1 or one[1][k] == J or hero.st == "attack" and hero.attack.allows("next", hero.t + 1, hero.connected):
 					break
 				await _go(1, 0)
-		await _go(70, 0)
+		await _go(110 if one[0] == "four strokes" else 70, 0)     # after the great one he lets it wheel in his hand first
 		var after := 0
 		for i in log_.size():
 			if log_[i].phase in ["startup", "active"] and log_[i].blow != "":
@@ -397,7 +398,7 @@ func _hands(what: String, from: int) -> void:
 
 ## The great blow ends on the floor, not over it, and he bounces up from there.
 func _crashes() -> void:
-	var of := log_.filter(func(o: Dictionary) -> bool: return o.blow == "ferry" and o.phase == "active")
+	var of := log_.filter(func(o: Dictionary) -> bool: return o.blow in PntFrogBlow.CRASHES and o.phase == "active")
 	check(of.size() > 1 and of.slice(0, 2).all(func(o: Dictionary) -> bool: return o.tip < 6.0 and o.tip > -1.0), "the great blow: its point is on the floor when it strikes: %s px" % [of.map(func(o: Dictionary) -> int: return roundi(o.tip))])
 
 
@@ -418,7 +419,19 @@ func _stays(_side: int) -> void:
 	moves.plays = true
 
 
+const ROWS_: Array = [["reed_1", "gyre", "mill", "vault"], ["reed_2", "reed_3", "reed_1", "ferry"]]
+var _nth: int = 0
+
+
+## Both rows, one after the other: he does not fight the same way twice.
 func _strikes(side: int) -> void:
+	moves.row = 1
+	for k in 2:
+		_nth = k
+		await _row(side)
+
+
+func _row(side: int) -> void:
 	await _go(60, 0)
 	for i in 2:
 		scene.foe("dummy", Vector2(hero.position.x + side * (215 + 115 * i), FLOOR), {"patience": 999})
@@ -439,21 +452,27 @@ func _strikes(side: int) -> void:
 	for o in log_:
 		if o.blow != "" and not o.blow in seen:
 			seen.append(o.blow)
-	check(seen == ["reed_1", "reed_2", "reed_3", "ferry"], "strokes: all four come: %s" % [seen])
+	check(seen == ROWS_[_nth % 2], "strokes: all four come, and each row is the other one: %s after %s" % [seen, ROWS_[1 - _nth % 2]])
+	var great: String = seen[-1]
 	var loose := 0.0
 	var where := ""
 	for o in log_:
-		if o.blow == "":
+		if o.blow == "" or o.spins:               # the great swing runs out in one hand
 			continue
 		for s: String in ["l", "r"]:
 			if o["palm_" + s] > loose:
 				loose = o["palm_" + s]
 				where = "%s %s %s %d" % [s, o.blow, o.phase, o.t]
 	check(loose < HOLDS, "strokes: both hands stay on the pencil in every picture: %.3f %s" % [loose, where])
+	var off := 0.0
+	for o in log_:
+		if o.spins:
+			off = maxf(off, o.fist)
+	check(off < FIST, "%s: and as it wheels on his fist is on the wood: %.3f" % [great, off])
 	for name: String in seen:
 		_chain(name)
-	var air := log_.filter(func(o: Dictionary) -> bool: return o.blow == "ferry" and minf(o.foot_l.y, o.foot_r.y) > 0.12)
-	check(air.size() >= 5, "ferry: he leaps, %d pictures with both feet off the ground" % air.size())
+	var air := log_.filter(func(o: Dictionary) -> bool: return o.blow == great and minf(o.foot_l.y, o.foot_r.y) > 0.12)
+	check(air.size() >= 5, "%s: he leaps, %d pictures with both feet off the ground" % [great, air.size()])
 	var bends := 0.0
 	for o in log_:
 		bends = maxf(bends, o.bend)
@@ -490,7 +509,17 @@ func _chain(name: String) -> void:
 			if (of[i][word] - mid) * (of[a][word] - mid) <= 0.0:
 				half[word] = i - 1 + inverse_lerp(of[i - 1][word], of[i][word], mid)
 				break
-	if name != "ferry":                       # there he goes down with his whole weight, his hips don't turn first
+	if name == "vault":
+		var over := 0.0
+		for i in range(1, of.size()):
+			over += wrapf(of[i].p[PntPose.TUMBLE] - of[i - 1].p[PntPose.TUMBLE], -180.0, 180.0)
+		check(over > 350.0, "vault: he goes head over heels once: %.0f degrees" % over)
+	elif name == "gyre":
+		var round_ := 0.0
+		for i in range(1, of.size()):
+			round_ += wrapf(of[i].p[PntPose.ROUND] - of[i - 1].p[PntPose.ROUND], -180.0, 180.0)
+		check(round_ < -300.0, "gyre: he goes round once with all of him: %.0f degrees" % round_)
+	elif name != "ferry":                       # there he goes down with his whole weight, his hips don't turn first
 		check(half.size() == 2 and half.hip_way <= half.chest_way + 0.05, "%s: his hips go before his chest: %s" % [name, half])
 
 

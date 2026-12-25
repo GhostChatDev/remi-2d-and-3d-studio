@@ -98,11 +98,24 @@ func blow_of(state: Dictionary) -> String:
 	var a: String = HIS_NAMES.get(state.get("attack", ""), "")
 	if a == "":
 		return super(state)
+	a = PntFrogBlow.ROWS[row].get(a, a)
 	if a in PntFrogAir.MINE or PntFrogBlow.has(a):
 		return a if state.get("phase", "") in ["startup", "active", "recovery"] else ""
 	var one := state.duplicate()
 	one.attack = a
 	return super(one)
+
+
+var row: int = 1                           # in which of his two rows he fights now (PntFrogBlow.ROWS); a new row is the other one
+var _stroke_was: Array = ["", ""]
+
+
+## A row begins with its first stroke, and it stays the same to its end.
+func _which_row(state: Dictionary) -> void:
+	var here := [str(state.get("attack", "")) if state.get("phase", "") in ["startup", "active", "recovery"] else "", str(state.get("phase", ""))]
+	if HIS_NAMES.get(here[0], here[0]) == "reed_1" and here[1] == "startup" and here != _stroke_was:
+		row = 1 - row
+	_stroke_was = here
 
 
 ## The second jump: a frog's kick into the air itself.
@@ -204,6 +217,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 	_long = 1.0
 	homing = false
 	said = state
+	_which_row(state)
 	if air.pond >= 0 and running:
 		air.pond = air.pond + 1 if air.pond < 20 and state.clip in ["jump", "apex", "fall"] else -1
 	if solve != null:
@@ -218,6 +232,9 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 				way_.slide = PntFrogGrip.place_of(fig.weapon_ends(), solve._slides)
 				PntPose.put(now, PntPose.HAND_R, way_.hand)
 				now[PntPose.SLIDE] = way_.slide
+			elif solve.spins != Vector3.ZERO and clip != "whirligig" and blow != "whirligig":        # it wheels in his fingers
+				way_.hand = solve.held - solve.middle_at
+				PntPose.put(now, PntPose.HAND_R, way_.hand)
 		if running and now[PntPose.REST] > 0.0 and solve.lifted != 0.0:       # rolling he lies on the floor wherever that is: what comes next begins from there
 			for i: int in [PntPose.HIPS, PntPose.FOOT_R, PntPose.FOOT_L]:
 				now[i + 1] += solve.lifted
@@ -233,6 +250,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 		solve.strikes = 0.0
 		solve.plant = Vector3.INF
 		solve.spins = Vector3.ZERO
+		solve.spins_from = Vector2.ZERO
 		if state.clip != "whirligig":
 			solve.hub = Vector3.INF
 		solve.bar = 0.0
@@ -262,6 +280,17 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 		_new = false
 	_whirls_on(p, running)
 	_swings_past(p, was_clip, was_blow, running)
+	if blow == "" and _flick >= 0:
+		if running and was_blow in PntFrogBlow.CRASHES and clip == "idle" and act == "":
+			act = "flick"
+			act_t = _flick
+			p = _act(p, false, true)
+			_melt_out = false
+			_off_left = 0
+		if running:
+			_flick = -1
+	elif blow != "" and (not blow in PntFrogBlow.CRASHES or _phase != "recovery"):
+		_flick = -1
 	_heavy(p, was != facing, running)
 	if clip == "idle" and _in == 0 and stands() and was_clip == "run" and not _last.is_empty():        # a short tap: his feet stay where they are, and then he sets them right
 		for i: int in [PntPose.FOOT_R, PntPose.FOOT_L]:
@@ -274,15 +303,16 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 	if clip == "jump" and _in == 0:                 # into the squat at once, or he would be up before he was down
 		_off_left = mini(_off_left, 2)
 		_off_long = 2
-	_was_free = ring >= 0.0 or solve != null and solve.plant != Vector3.INF or twirl >= 0 or (p[PntPose.REST] > 0.0 or p[PntPose.DROP] > 0.0) and not clip in ["idle", "run"] or act != "" and p[PntPose.DROP] > 0.0 or solve != null and solve.slung > 0.0 or clip in HIS_FREE or blow != "" and not homing or guard.on != ""
+	_was_free = ring >= 0.0 or solve != null and solve.plant != Vector3.INF or twirl >= 0 or (p[PntPose.REST] > 0.0 or p[PntPose.DROP] > 0.0) and not clip in ["idle", "run"] or act != "" and p[PntPose.DROP] > 0.0 or solve != null and solve.slung > 0.0 or clip in HIS_FREE or blow != "" and not homing or guard.on != "" or solve != null and solve.spins != Vector3.ZERO
 	if solve != null:
 		way_._turns = clip == "run"
+		way_.calm = blow == ""
 		way_.lead(p, solve, _was_free, running)
 		solve.room = way_.near_home
 		solve.quiet = (blow == "" or homing) and not _was_free
 		solve.straight = smear <= 0.0
 		solve.runs_out = 30.0 if blow in ["spin", ""] else solve.HIS_CALMS
-		solve.throws = blow != "" and _phase in ["startup", "active"] and not homing or ring >= 0.0 or solve.spins != Vector3.ZERO or solve.plant != Vector3.INF or guard.strikes
+		solve.throws = blow != "" and _phase in ["startup", "active"] and not homing or ring >= 0.0 or solve.spins != Vector3.ZERO and act == "" and _flick < 0 or solve.plant != Vector3.INF or guard.strikes
 		solve.spares = not (blow != "" and _phase == "active" and not homing) and ring < 0.0
 		solve.hastes = clip != "run" and (homing or not blow in ["spin", "round", "pencil_wheel"]) and not clip in HIS_FREE
 		solve.ruled = not solve.throws and (blow == "" or homing) and solve.spins == Vector3.ZERO and not clip in HIS_FREE and absf(wrapf(p[PntPose.TUMBLE], -180.0, 180.0)) + absf(wrapf(p[PntPose.ROUND], -180.0, 180.0)) < 2.0
@@ -367,7 +397,7 @@ var _turned_by: float = 0.0
 
 ## Out of a roll or a wheel into something else, a blow of a foe too: he turns on the same way round, slower and slower, onto his feet, and never back against his swing.
 func _rolls_on(p: PackedFloat32Array, fresh: bool, running: bool) -> void:
-	if fresh and running and absf(_rolled.y) > HIS_ROLLS and not (clip in ["roll", "launched", "beetle", "ko"] or blow in ["pencil_wheel", "round"]):
+	if fresh and running and absf(_rolled.y) > HIS_ROLLS and not (clip in ["roll", "launched", "beetle", "ko"] or blow in ["pencil_wheel", "round", "vault"]):
 		var rest := fposmod(-_rolled.x * signf(_rolled.y), 360.0)
 		if rest > 325.0:
 			rest -= 360.0
@@ -399,7 +429,7 @@ func _whirls_on(p: PackedFloat32Array, running: bool) -> void:
 		if rest > 320.0:
 			rest -= 360.0
 		_about_left = Vector3(0.0, clampf(1.8 * absf(rest) / PntFrogWhirl.FLIES, 5.0, 14.0), rest)
-	if ring >= 0.0:
+	if ring >= 0.0 or blow == "gyre":
 		_about_left.x = -1.0
 	if _about_left.x >= 0.0:
 		_about_left.x += 1.0 if running else 0.0
@@ -409,7 +439,7 @@ func _whirls_on(p: PackedFloat32Array, running: bool) -> void:
 		if u >= 1.0:
 			_about_left.x = -1.0
 	if running:
-		_ringed = ring >= 0.0
+		_ringed = ring >= 0.0 or blow == "gyre" and _phase == "startup"
 
 
 ## A blow out of the run: his front foot stands, the freeze holds all of him, and then what is not foot runs on for a few steps: hips over the foot, chest after them, the scarf past him.
@@ -794,7 +824,7 @@ func _strikes(name: String, phase: String, t: float, steps: int) -> PackedFloat3
 		_set_out = way_.arm if way_.arm != Vector3.ZERO else PntPose.way(_from[PntPose.AIM], _from[PntPose.DEEP])
 	face = book[PntFrogBlow.shows(name, at_)].face
 	var p := PntFrogBlow.pose(self, name, at_, _from, _start, _set_out)
-	if name == "ferry" and at_ > 13.0:               # that was the great one
+	if name in PntFrogBlow.CRASHES and at_ > 13.0:               # that was the great one
 		face = "glad"
 	if _sprints and _in < HIS_PLANTS.y:          # out of the run: the foot ahead comes down first, his body sinks onto it, then the other one
 		var front := PntPose.FOOT_L if _from[PntPose.FOOT_L] > _from[PntPose.FOOT_R] else PntPose.FOOT_R
@@ -814,17 +844,32 @@ func _strikes(name: String, phase: String, t: float, steps: int) -> PackedFloat3
 	elif name == "cross" and at_ > PntFrogBlow.SECOND.x and at_ <= PntFrogBlow.SECOND.z:       # his second line
 		smear = 2.0 * inverse_lerp(PntFrogBlow.SECOND.x, PntFrogBlow.SECOND.z, at_)
 	var home: float = PntFrogBlow.HOME[name]
+	if phase == "recovery" and at_ > home and name in PntFrogBlow.CRASHES and not _air and has("flick.1"):
+		return _flicks(at_ - home)
 	if phase == "recovery" and at_ > home:
 		behind = true
 		if at_ > home + (2.5 if _air else 0.0):
 			face = "calm"                                            # it is done, and he is pleased
-		if name == "ferry":
+		if name in PntFrogBlow.CRASHES:
 			face = "glad"
 		p = PntPose.mix(p, get_pose("fall") if _air else _idle(), _ease(clampf((at_ - home) / 9.0, 0.0, 1.0)))
 		_takes_home(p)
 	return p
 
 
+## The great swing is over and nothing follows: out of the crash itself the pencil wheels on in his fingers. It begins in the blow and goes on when he stands (act "flick").
+func _flicks(t: float) -> PackedFloat32Array:
+	if _flick < 0:
+		_act_from = _last.duplicate()
+	_flick = roundi(t)
+	act = "flick"
+	act_t = maxi(_flick, 1)
+	var p := _act(now, false, false)
+	act = ""
+	return p
+
+
+var _flick: int = -1                       # step of it while it is still part of the blow
 var _active: float = 3.0
 var _sprints: bool = false                 # he strikes out of the run
 

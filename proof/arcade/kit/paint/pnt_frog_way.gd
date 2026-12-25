@@ -33,10 +33,12 @@ const SIDE: Vector3 = Vector3(0.40, -0.10, -0.91)      # out of the ground: its 
 const ABOVE: Vector3 = Vector3(0.10, 0.99, 0.08)       # it points behind him and belongs before him: up over his head, his hands well before his face
 const HIGH: float = 0.34
 const OUT_OF_GROUND: Vector2 = Vector2(6.0, 6.8)
+const UPRIGHT: float = 5.0                 # and from here on they are before him
 const LAYS: float = 2.4                    # so much slower it comes down onto his shoulder: it goes round the back of his head there
 const TWO: Vector2 = Vector2(0.6, 8.4)     # between these places both hands hold it
 
 var arm: Vector3 = Vector3.ZERO            # where it points
+var calm: bool = true                      # no blow is running out
 var near_home: float = 0.0                 # 0 to 1: it is about to lie down on his shoulder
 var hand: Vector3 = Vector3.ZERO
 var slide: float = 0.6
@@ -251,9 +253,17 @@ func lead(p: PackedFloat32Array, solve: PntFrogSolve, exact: bool, running: bool
 	p[PntPose.BOTH] = maxf(lerpf(_was_both, p[PntPose.BOTH], smoothstep(0.0, _long, _t)), both * smoothstep(0.0, 2.0, _t))
 
 
+## Upright, and his hands low before him: that is a place before him, not one over his head, however alike the shaft lies there.
+static func _before_him(s: float, way: Vector3, at: Vector3) -> float:
+	return maxf(s, UPRIGHT) if way.y > 0.5 and at.x > 0.2 and at.y < 0.16 else s
+
+
 func _sets_out(goal: Vector3, at: Vector3, far: Vector3, solve: PntFrogSolve) -> void:
 	var a := _nearest(arm, hand)
 	var b := _nearest(goal, at)
+	if calm:
+		a.x = _before_him(a.x, arm, hand)
+	b.x = _before_him(b.x, goal, at)
 	_was = arm
 	_was_far = far
 	_behind = solve == null or (solve.middle_at + hand - solve.place("head")).x > 0.30

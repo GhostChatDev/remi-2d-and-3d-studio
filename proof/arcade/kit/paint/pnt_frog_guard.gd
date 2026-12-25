@@ -164,7 +164,6 @@ func _repels(m: PntFrogMoves, k: int) -> PackedFloat32Array:
 	var way := _meets(m, hit, here, 1.0 if k < LETS_GO.x else 0.0)
 	strikes = true
 	flows = 0.0
-	draws = last and k <= int(WIDE_AT.x)
 	if k < LETS_GO.x:
 		return _over(_a, hit, 1.0, 0.86 + 0.14 * k, 0.55 + 0.2 * k, 0.45 + 0.3 * k)
 	var held := hit.duplicate()                       # where his hands were in the contact
@@ -185,6 +184,8 @@ func _repels(m: PntFrogMoves, k: int) -> PackedFloat32Array:
 		p[PntPose.SLIDE] = lerpf(hit[PntPose.SLIDE], wide[PntPose.SLIDE], minf(u * 1.6, 1.0))
 		if k > WIDE_AT.y:
 			p = _home(m, p, (k - WIDE_AT.y) / (WIDE_AT.z - WIDE_AT.y))
+		if k <= LETS_GO.x + WHEELS.y:
+			_wheels(m, p, k - LETS_GO.x + 1.0, WHEELS.y, 2.0, wide, to, signf(spring))
 		return p
 	var u := clampf((k - LETS_GO.x + 1.0) / 4.0, 0.0, 1.0)
 	var p := held
@@ -197,7 +198,41 @@ func _repels(m: PntFrogMoves, k: int) -> PackedFloat32Array:
 	p[PntPose.SLIDE] = lerpf(p[PntPose.SLIDE], PntFrogGrip.HOME.x, _ease((k - 2.0) / 5.0))            # the shaft runs through his fingers back to its middle
 	if k > COMES_BACK.x:
 		p = _home(m, p, (k - COMES_BACK.x) / (COMES_BACK.y - COMES_BACK.x))
+	if k <= LETS_GO.x + WHEELS.x and not m._air:
+		var ward := _ward(m)
+		_wheels(m, p, k - LETS_GO.x + 1.0, WHEELS.x, 1.0, ward, PntPose.way(ward[PntPose.AIM], ward[PntPose.DEEP]), signf(spring))
 	return p
+
+
+const WHEELS: Vector2 = Vector2(11.0, 15.0)      # steps in which the pencil wheels on after a repel, and after the last of a row
+const WHEEL_HUB: Vector3 = Vector3(0.47, 0.64, 0.25)      # there his fist is meanwhile, body heights ahead of his head, over the ground, towards us
+const WHEEL_DEEP: float = 0.90             # how much of the wheel stands towards us in its middle
+var _set_off: Array = [Vector3.RIGHT, Vector3.ZERO, 0.5]      # where it pointed, where his hand was and which place of the wood it held as it began
+
+
+## The blow has sprung off, and what it gave the pencil is not lost: it wheels on through the fingers of one hand, the way it was struck, and lies where the pose `to` holds it when it stops.
+func _wheels(m: PntFrogMoves, p: PackedFloat32Array, t: float, long: float, turns: float, to: PackedFloat32Array, way: Vector3, side: float) -> void:
+	if m.solve == null:
+		return
+	if t <= 1.5:
+		_set_off = [m.solve.weapon_way, m.solve.held, m.solve.grip.at.r]
+	strikes = false
+	var from: Vector3 = _set_off[0]
+	var u := clampf(t / long, 0.0, 1.0)
+	var a0 := rad_to_deg(atan2(from.y, from.x))
+	var by := fposmod((rad_to_deg(atan2(way.y, way.x)) - a0) * side, 360.0)
+	if by < 150.0:
+		by += 360.0
+	by += 360.0 * (turns - 1.0)
+	var a := deg_to_rad(a0 + side * by * lerpf(u, u * u * (3.0 - 2.0 * u), 0.5))
+	var goes := smoothstep(0.0, 0.45, u)
+	var comes := smoothstep(0.62, 1.0, u)
+	var deep := lerpf(lerpf(from.z, WHEEL_DEEP, goes), way.z, comes)
+	m.solve.spins = Vector3(cos(a) * sqrt(1.0 - deep * deep), sin(a), cos(a) * deep if absf(deep) > 0.5 else deep).normalized()
+	var hub := WHEEL_HUB + Vector3(m.solve.place("head").x, 0.0, 0.0)
+	m.solve.hub = (_set_off[1] as Vector3).lerp(hub, goes).lerp(m.solve.middle_at + PntPose.vec(to, PntPose.HAND_R), comes)
+	m.solve.spins_from = Vector2(1.0 - goes, _set_off[2]) if comes <= 0.0 else Vector2(comes, to[PntPose.SLIDE])
+	p[PntPose.BOTH] = 0.0
 
 
 ## Back into his guard, or into whatever he stands in, from this pose.

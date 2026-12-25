@@ -48,6 +48,7 @@ var plant: Vector3 = Vector3.INF           # the pencil stands upright with its 
 var holds_at: Vector2 = Vector2(0.94, 0.72)
 var spins: Vector3 = Vector3.ZERO          # his pencil is a rotor over his head and points there; both fists hold it in its middle, at `hub`
 var hub: Vector3 = Vector3.INF
+var spins_from: Vector2 = Vector2.ZERO      # it wheels in one hand: how much his hand holds it as at the beginning or the end of that, 0 to 1, and at which place of the wood
 var bar: float = 0.0                       # 0 to 1: in his roll he holds it before his shins, across, and it turns with him
 var shown: float = 0.0                     # 0 to 1: and as he comes round we see its whole length
 var rises: float = 0.0                     # how much the ground goes up ahead of him, for each step ahead
@@ -288,7 +289,7 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			holds = 0.0
 		if spins != Vector3.ZERO:                     # his fists stay before him while it turns over them
 			along = Vector3.RIGHT
-			there = hub + Vector3(-0.050 if s == "r" else 0.050, -PntFrogHold.R * 1.4, 0.0)
+			there = hub + Vector3(-0.050 if s == "r" else 0.050, -PntFrogHold.R * 1.4, 0.0) * (1.0 - spins_from.x)
 		if s == "l" and holds > 0.5 and _moves_on and not pins.has(s):     # it comes to the shaft round his chest, it is not there at once
 			var here_: Vector3 = (_was.l as Vector3) + (spot[_i.hips] - _hips_was)
 			var gap := there - here_
@@ -483,12 +484,17 @@ func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 		weapon_way = spins.normalized()
 		var top := Vector3.UP - weapon_way * weapon_way.y
 		top = top.normalized() if top.length() > 0.05 else Vector3.BACK
-		_slides = (fig.weapon_ends().x + fig.weapon_ends().y) * 0.5
+		_slides = lerpf((fig.weapon_ends().x + fig.weapon_ends().y) * 0.5, PntFrogGrip.along(fig.weapon_ends(), spins_from.y), spins_from.x)
 		if spares:
 			hub = _frees_face(hub, weapon_way, fig.weapon_ends(), 1.0)
 		held = hub
 		if lives:
 			rule.keeps(self, held, weapon_way, _slides)
+			if spins_from != Vector2.ZERO:        # what comes next begins where his hand holds it now
+				grip.at.r = PntFrogGrip.place_of(fig.weapon_ends(), _slides)
+				_held_was = hub - spot[_i.hips]
+				_seat_was = spot[_i.hips]
+				_swung_from = weapon_way
 		_put_weapon(Basis(weapon_way.cross(top), weapon_way, top), hub - weapon_way * _slides, 1.0)
 		return
 	var long := 1.0 + p[PntPose.LONG]

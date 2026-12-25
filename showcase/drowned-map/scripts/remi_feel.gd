@@ -128,7 +128,7 @@ func _looks() -> void:
 		_kick -= 1
 		if _kick == 0:
 			ring(hero.drawn_at() + Vector2(-0.08 * tall * hero.facing, -0.02 * tall))
-	var on: bool = (m.solve.strikes > 0.9 and m.blow == "ferry") or (m.blow == "stone" and m._phase == "recovery")
+	var on: bool = (m.solve.strikes > 0.9 and m.blow in PntFrogBlow.CRASHES) or (m.blow == "stone" and m._phase == "recovery")
 	if on and not _struck:
 		var at := PntSolve.seen(m.solve.point()) * Vector2(hero.facing, 1) * tall + hero.drawn_at()
 		at.y = hero.drawn_at().y
@@ -136,7 +136,7 @@ func _looks() -> void:
 		if m.blow == "stone":
 			bits.append({"kind": "dot", "at": at + Vector2(0, 0.012 * tall), "v": Vector2.ZERO, "r": tall * 0.21, "lies": _lies(at), "age": 0, "lives": 44, "turn": _dice.randf() * TAU})
 		_again = true
-	elif m.blow != "ferry":
+	elif not m.blow in PntFrogBlow.CRASHES:
 		_again = false
 	_struck = on
 	if m.blow == "whirligig" and m.life % 5 == 0:         # the wind under him reaches the ground

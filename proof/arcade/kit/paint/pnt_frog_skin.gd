@@ -186,7 +186,7 @@ func _flash_now(lit: bool) -> float:
 	return super(lit) * HIS_FLASH
 
 
-const HIS_QUICK: Array[String] = ["round", "pencil_wheel", "wing_1", "wing_2", "wing_3", "stone"]        # in the air he is away at once: what he drew goes twice as fast
+const HIS_QUICK: Array[String] = ["gyre", "round", "pencil_wheel", "wing_1", "wing_2", "wing_3", "stone"]        # in the air he is away at once: what he drew goes twice as fast
 
 
 func _smears(_how: Dictionary) -> void:
@@ -234,7 +234,7 @@ func _smears(_how: Dictionary) -> void:
 		if m.smear > 0.0:
 			if m.blow == "round" and m._phase == "recovery":
 				_mine.clear()                             # the circle is closed: from here on the pencil only goes home
-			elif m.blow in PntFrogBlow.ERASER:
+			elif m.blow in PntFrogBlow.ERASER and not m.blow in PntFrogBlow.OVER:
 				if m.smear > HIS_BEGINS:                  # the first bit of a line would stand there alone
 					_thrust(m)
 			elif PntFrogBlow.has(m.blow) or m.blow in ["round", "pencil_wheel"]:
@@ -270,6 +270,8 @@ var _mine: Dictionary = {}                     # the band that is being drawn: b
 func _line(m: PntFrogMoves) -> void:
 	var s := body.solve as PntFrogSolve
 	var tip := s.point()
+	if m.blow in PntFrogBlow.OVER:                # the other end strikes
+		tip = s.spot[fig.id.weapon] + s.turn[fig.id.weapon] * Vector3(0, fig.weapon_ends().x * s.size[fig.id.weapon], 0)
 	var k := Vector2(tall * body.facing, tall)
 	_trail.append({"hand": PntSolve.seen(s.held) * k + _who.position + position, "tip": PntSolve.seen(tip) * k + _who.position + position, "z": tip.z})
 	if _trail.size() < 2:
@@ -297,7 +299,7 @@ func _line(m: PntFrogMoves) -> void:
 			way[i].y = lerpf(floor_, way[i].y, 0.6 * smoothstep(0.75, 1.0, i / (way.size() - 1.0)))
 		if ActStep.running() and m.smear >= 1.0 and _trail.size() % 2 == 0:       # dust flies up where it ends
 			slapped.emit("r", Vector2(lerpf(_trail[-1].hand.x, _trail[-1].tip.x, 0.75), _feet().y))
-	for pass_ in HIS_CLEAN:                       # a hand that draws makes no corners; both ends stay where they are
+	for pass_ in (HIS_CLEAN * 6 if m.blow == "gyre" else HIS_CLEAN):                       # a hand that draws makes no corners; both ends stay where they are
 		var was := way.duplicate()
 		for i in range(1, way.size() - 1):
 			way[i] = (was[i - 1] + was[i] * 2.0 + was[i + 1]) * 0.25
