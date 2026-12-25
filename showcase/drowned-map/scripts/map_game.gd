@@ -177,6 +177,9 @@ func _asked(what: String, id: String) -> void:
 ## Words that pop up are ours, few, and never over a fight.
 func _told(what: String, how: Dictionary) -> void:
 	match what:
+		"level":
+			if "mote" in tale.now.flags:
+				whisper.says("mote", "glad", tale.book.t("map_ui.tree_new"))
 		"quest_done", "pattern", "craft": MapSounds.play("done")
 		"item": MapSounds.play("get")
 		"quest_step":                                  # the slip at the top says what is to be done now
@@ -250,6 +253,8 @@ func build() -> void:
 	_empty()
 	var n := tale.now
 	var row: Dictionary = MapStage.book()[n.room]
+	SkillBook.book()
+	tale.more = {"health": SkillBook.sums(tale).get("health", 0)}
 	stage = MapStage.make(view.world, n.room, {"hour": MapSaves.hour(tale, row.hour), "lamps": bool(row.get("lamps", true)) and not is_dark(), "calm": ActJuice.calm, "list": _list(), "seed": 7 + int(n.day)})
 	var remi := stage.remi
 	remi.control = _buttons
@@ -275,6 +280,7 @@ func build() -> void:
 		remi.place(stage.stands(MapWaves.wakes_at(beat.now())))
 	ActWorld.camera.follow(remi)
 	_learned()
+	stage.remi.skill.mana = _mana if _mana >= 0.0 else stage.remi.skill.most * float(SkillBook.book().mana.starts)
 	_mote()
 	_health()
 	play = MapPlay.of(self)
@@ -297,14 +303,17 @@ func build() -> void:
 ## The same numbers in every room, with what he wears in them.
 func _list() -> CmbList:
 	_armed = tale.fight()
-	return MapStage.list(_armed)
+	var list := MapStage.list(_armed)
+	SkillBook.arms(list, SkillBook.sums(tale))
+	return list
 
 
 ## After a screen was shut: other things he wears, other points.
 func _arm() -> void:
+	_slots()
 	if stage == null or tale.now.room == "" or stage.remi.st == "dead":
 		return
-	if tale.fight() != _armed:
+	if tale.fight() != _armed or tale.now.skills.size() != _skilled:
 		var hp := stage.remi.hp
 		stage.remi.takes(_list(), MapStage.TALL)
 		stage.scene.sparks.learn(stage.remi.list, MapStage.TALL)
@@ -320,11 +329,48 @@ func _health() -> void:
 
 ## What he has not learned yet he can't do yet; and the scarf of reeds. After each new list, for that one makes his feel anew.
 func _learned() -> void:
+	_skilled = tale.now.skills.size()
+	var sum := SkillBook.sums(tale)
+	tale.more = {"health": sum.get("health", 0)}
+	SkillBook.strengthens(stage.remi.feel, sum)
+	stage.remi.gifted(sum)
+	_slots()
 	if tale.now.wears.values().has("reed_scarf"):
 		stage.remi.feel.dash_speed *= SCARF
 	for move: String in LEARNS:
 		if not tale.now.seen.has(LEARNS[move]):
 			stage.remi.feel.lock(move)
+
+
+var _skilled: int = 0
+var _mana: float = -1.0                    # from room to room
+
+
+## What lies on his three buttons: as chosen on Rose's page, else in the order he learned it.
+func _slots() -> void:
+	if stage == null:
+		return
+	var all: Array = tale.now.skills.filter(func(id: String) -> bool: return SkillBook.row(id).get("kind", "self") != "self")
+	var lie: Array = tale.now.get("slots", ["", "", ""]).map(func(id: String) -> String: return id if id in all else "")
+	for id: String in all:
+		if not id in lie and lie.has(""):
+			lie[lie.find("")] = id
+	tale.now["slots"] = lie
+	stage.remi.skill.slots.assign(lie)
+
+
+## The first one is a present, as soon as Rose flies beside him.
+func _gift() -> void:
+	if stage == null or not "mote" in tale.now.flags or SkillBook.has(tale, SkillBook.book().gift) or is_quiet() or is_fighting():
+		return
+	tale.learn(SkillBook.book().gift)
+	_slots()
+	_learned_late()
+	whisper.says("mote", "glad", tale.book.t("map_ui.tree_gift", {"key": screens.button_name("skill_1")}))
+
+
+func _learned_late() -> void:
+	_skilled = tale.now.skills.size()
 
 
 ## Before she comes along she sits in the broken lamp, or is not there at all.
@@ -388,6 +434,9 @@ func _buttons() -> int:
 	bits |= CmbGuard.bit()
 	if not "mote" in tale.now.flags:
 		bits &= ~ActInput.SHOOT
+	for i in 3:
+		if Input.is_action_just_pressed("skill_%d" % (i + 1)):
+			stage.remi.skill.wish = i + 1
 	_held = _held + 1 if bits & ActInput.ATTACK else 0
 	return MapSettings.taps(bits, _held, not stage.remi.on_floor)
 
@@ -395,6 +444,11 @@ func _buttons() -> int:
 func _physics_process(_delta: float) -> void:
 	_picture()
 	_says_speed()
+	if stage != null and is_instance_valid(stage.remi):
+		_mana = stage.remi.skill.mana
+		hud.skill = stage.remi.skill
+		if Engine.get_physics_frames() % 30 == 0:
+			_gift()
 	if stage == null or tale.now.room == "" or room == null:
 		_waits()
 		return

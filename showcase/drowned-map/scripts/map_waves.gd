@@ -103,6 +103,7 @@ func _side(way: float) -> Vector2:
 func _come(row: Dictionary) -> void:
 	fights = row.do == "wave"
 	if fights:
+		stage.remi.skill.fight_begins()
 		grace = GRACE
 		_send_off()
 	turns = int(row.get("turns", 2))
@@ -123,7 +124,13 @@ func _come(row: Dictionary) -> void:
 		var id: String = names[i]
 		f.died.connect(func(_f: ActFoe) -> void:
 			if is_instance_valid(play):
+				var xp: int = play.tale.book.foes[id].xp
 				play.tale.beat(id)
+				var more := roundi(xp * float(SkillBook.sums(play.tale).get("xp", 0.0)))
+				play.tale.levels.add(more)
+				stage.remi.skill.gain(float(SkillBook.book().mana.beaten))
+				if stage.signs != null and stage.signs.numbers != null:
+					stage.signs.numbers.say("+%d XP" % (xp + more), _f.middle() - Vector2(0, 90), 1, Vector2.ZERO, "gift")
 				play.beats.moves_on())
 		play.game.hears(f)
 		if fights:

@@ -42,7 +42,7 @@ Keys: move, jump, stroke (attack), guard, roll, sparks, whirl (hold), tongue, dr
 | Round stroke | jump, stroke | the first stroke in the air is a turn: he rolls once round himself with the pencil, a full drawn ring, hits before, above and behind him | start |
 | Air strokes and Full stop | more strokes in the air, down + stroke | two more strokes that hold him up, then he rides the pencil down | start |
 | Roll | roll | a ball, pencil under the arm | start |
-| Sparks | sparks | Mote throws light that sticks to foes, up to 5 | room 1.3 |
+| Sparks | sparks | Rose throws light that sticks to foes, up to 5 | room 1.3 |
 | **Block** | hold guard | the pencil held before him like a sword: blows cost little, but push him back and tire him | start |
 | **Repel** | tap guard at the last moment | the blow springs off the pencil, nothing is lost, the foe loses its balance; blow after blow in one rhythm | start; taught in room 1.3 |
 | **Final stroke** | stroke when a foe has lost its balance | one great stroke that ends a small foe and opens a boss | room 1.3 |
@@ -89,13 +89,13 @@ Made and judged with special care, with a film of its own (`remi_double_jump_and
 4. **Three warnings, three answers.** Thrust: step into it and stand on the weapon. Sweep: leap, and kick off the foe's head. Grab or bite: get away. Shape, sound and colour differ for each, never colour alone. The right answer takes a great part of the balance.
 5. **Remi has a balance too.** Blocks and hits fill it, a repel in time never breaks it. When it breaks he sits down on his behind for half a second.
 6. **Bosses are duels.** 2 or 3 lamps of life, each put out by a final stroke, each with a new way to fight. Short way back after a defeat, straight into the duel.
-7. **Up again, once.** Mote can wake him one time where he fell; a lamp by the way makes that whole again.
+7. **Up again, once.** Rose can wake him one time where he fell; a lamp by the way makes that whole again.
 8. **Crowds stay light.** Small foes fall fast, so the wheel, the helicopter and long combos keep their joy. About every third fight is a duel.
 9. **For everybody.** Three ways to play, from story to duel; they change the time to repel, the damage and how fast foes strike in a row, never the poses. A child can finish it.
 - **Teacher:** old Odo with a walking stick, on the landing: he only strikes, slowly, until three repels in a row ring out. He can be asked for practice at any time.
 - **Proof that it feels right:** a bot that only strokes loses the duel; a bot that only blocks loses it too; one that repels and strokes wins in 25 to 60 seconds; pressing wildly wins less than 1 in 10. Then the film, then the owner's hands.
 
-- **Numbers that the bots found** (all in `data/duel.json`; proof: `tests/test_duel_bots.gd`, 30 duels each against the toll keeper): two lamps, balance 270 for each, a repel takes 11 to 26 of it by the weight of the blow, a stroke that lands 0.35 of its damage, one that is warded off 0.12, the right answer to a thrust 46, to a sweep or a grab 40. Of 30 duels the ones who only stroke, only block or press wildly win none; who repels and strokes, with 15 mistakes in 100, wins 26, in 28 to 38 seconds. In the scene itself, where Mote wakes him once, five duels took 32 to 39 seconds. Two who fight stand 0.95 body heights apart, never inside each other; two warnings never follow one another; no blow follows another faster than 18 steps. Only the first repel of a leap lifts him.
+- **Numbers that the bots found** (all in `data/duel.json`; proof: `tests/test_duel_bots.gd`, 30 duels each against the toll keeper): two lamps, balance 270 for each, a repel takes 11 to 26 of it by the weight of the blow, a stroke that lands 0.35 of its damage, one that is warded off 0.12, the right answer to a thrust 46, to a sweep or a grab 40. Of 30 duels the ones who only stroke, only block or press wildly win none; who repels and strokes, with 15 mistakes in 100, wins 26, in 28 to 38 seconds. In the scene itself, where Rose wakes him once, five duels took 32 to 39 seconds. Two who fight stand 0.95 body heights apart, never inside each other; two warnings never follow one another; no blow follows another faster than 18 steps. Only the first repel of a leap lifts him.
 - **The two partners** stand in `scenes/duel_trial.tscn` (the Landing in the evening; keys, controller, touch). Old Odo with his stick teaches three repels in a row, kneels, and is up again for the next lesson. The toll keeper (STORY.md names him for room 1.7) carries a boat pole, a roof with two lamps for a hat and a slot for coins before his mouth. First lamp: upright, long, slow, rows of one to four, thrust and sweep. Second lamp: low, the pole held in its middle, short double blows with both ends, a turn, and a grab with the hook. Beaten he kneels and stays: nobody dies.
 - **Three ways to play in numbers:** duel, journey, story: 10, 16, 24 steps to repel; 1, 0.75, 0.35 of the damage; warnings and beats 1, 1.15, 1.35 times as long. In the story way a hand with 35 mistakes in 100 wins 9 of 10.
 - **The button:** E or U, left trigger, "LT" of the touch buttons; the bit 1024 (`CmbGuard.BIT`).
@@ -115,10 +115,10 @@ Made and judged with special care, with a film of its own (`remi_double_jump_and
 
 ## Remi's animation list
 Each is judged as a film, picture by picture, before it counts as done. He is a frog: he squats before he jumps, his legs are springs, his toes slap, the big head follows late, the scarf later still.
-- **Quiet:** breathes (throat swells), blinks one eye after the other, looks round; after 10 s he sits and doodles, or snaps at a fly (Mote is offended); low on health he leans on the pencil; night: yawns.
+- **Quiet:** breathes (throat swells), blinks one eye after the other, looks round; after 10 s he sits and doodles, or snaps at a fly (Rose is offended); low on health he leans on the pencil; night: yawns.
 - **Ways:** walk, run with the pencil over the shoulder, brake on the heels, turn, squat, leap, top, fall with spread toes, land soft, land hard, roll, pond leap with its water ring, cling, slide, wall leap, climb a ledge, drop through a plank, wade in, hop out of the water and shake.
 - **Blows:** everything in the table above, the pencil wheel, the whirligig and the round stroke first: wind-up, contact, end and a drawn smear each; the whirl with start, loop, slowing down and a dizzy last step.
-- **Taking it:** hurt light, heavy, from behind, in the air; thrown, on his back like a beetle, up again; caught by the great fish; beaten: he sits down, Mote's light goes low.
+- **Taking it:** hurt light, heavy, from behind, in the air; thrown, on his back like a beetle, up again; caught by the great fish; beaten: he sits down, Rose's light goes low.
 - **Life:** talk (4 gestures), listen, laugh, frightened of the heron (goes small), pick up, drink, hold a lamp up, light a lamp, draw on the Map, cheer, sit by a lamp, sleep.
 - **Faces:** calm, effort, hurt, glad, worried, sad, angry, surprised, frightened, proud.
 
@@ -141,7 +141,7 @@ Every room in `STORY.md` has its minutes. A bot plays the whole story through re
 ## Steps
 Each step ends with something that can be played or seen, its tests, films, and a strict judge who did not build it.
 1. **Remi:** figure, faces, all moves of story 1. Shown to the owner as films.
-2. **The first ten minutes, in final beauty:** the landing and rooms 1.1 to 1.4, three kinds of foe, Mote, one job, title, save, sound, playable on the Remi page. **The owner plays it.** What they say goes first.
+2. **The first ten minutes, in final beauty:** the landing and rooms 1.1 to 1.4, three kinds of foe, Rose, one job, title, save, sound, playable on the Remi page. **The owner plays it.** What they say goes first.
 3. **Foes and bosses of story 1.**
 4. **The rest of story 1:** rooms, talks, jobs, things to craft, tunes. A bot finishes it. Judge plays it. Mend.
 5. **Story 2:** the same three steps: moves and foes, rooms, judge and mend.

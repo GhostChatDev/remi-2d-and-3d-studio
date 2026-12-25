@@ -61,6 +61,8 @@ func numbers() -> Dictionary:
 		out[stat] = s.start + s.point * _g.now.points.get(stat, 0)
 		for item: String in _g.now.wears.values():
 			out[stat] += _g.book.items.get(item, {}).get(stat, 0)
+	for stat: String in _g.more:
+		out[stat] = out.get(stat, 0) + _g.more[stat]
 	out.health = maxi(out.health, 1)
 	return out
 

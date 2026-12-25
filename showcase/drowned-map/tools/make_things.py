@@ -364,7 +364,7 @@ def main():
         x, row = x + w + 4, max(row, h)
     sheet = sheet[:(y + row + 3) // 4 * 4]
     a = (np.clip(sheet, 0, 1) * 255 + 0.5).astype(np.uint8)
-    Image.fromarray(a[..., [0, 1, 2, 4]], "RGBA").save(os.path.join(OUT, "sheet.webp"), quality=92, method=6, exact=False)
+    Image.fromarray(a[..., [0, 1, 2, 4]], "RGBA").save(os.path.join(OUT, "sheet.webp"), quality=86, method=6, exact=False)
     Image.fromarray(a[..., 3]).save(os.path.join(OUT, "sheet_light.webp"), quality=88, method=6)
     with open(os.path.join(OUT, "sheet.json"), "w", encoding="utf-8") as f:
         json.dump(book, f, indent=1)

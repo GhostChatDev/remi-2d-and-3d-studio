@@ -71,7 +71,7 @@ def main(HOME):
         for word in ("grass", "hangs"):
             own[word]["file"] = "../" + own[word]["file"]
         own["made"] = "tools/room_sheets.py from ../place.json"
-        (HOME / room / "place.json").write_text(json.dumps(own, indent="\t") + "\n")
+        (HOME / room / "place.json").write_text(json.dumps(own, separators=(",", ":"), ensure_ascii=False) + "\n")
         print(f"{room}: {len(props)} things, page {size[0]}x{size[1]}, {size[0] * size[1] * 5 / 1e6:.1f} MB on the card, {(HOME / room / 'things.webp').stat().st_size / 1e3:.0f} KB")
 
 

@@ -24,6 +24,7 @@ var said: Array[Dictionary] = []                    # the last lines of talk, fo
 var quests: TalQuests
 var bag: TalBag
 var levels: TalLevels
+var more: Dictionary = {}              # stat -> points from elsewhere, for example what a skill gives. Not saved: whoever gives it, gives it anew
 var trade: TalTrade
 var people: TalPeople
 var map: TalMap

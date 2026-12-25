@@ -26,6 +26,7 @@ const WADES: float = 0.45
 
 var air := RemiAir.new()
 var tongue := RemiTongue.new()
+var skill := RemiSkill.new()
 var strolls: bool = false
 var in_water: bool = false
 var skips: bool = true                     # the skipping stone; the end of story 1 brings it
@@ -38,6 +39,9 @@ func _init() -> void:
 	super()
 	tongue.hero = self
 	add_child(tongue)
+	skill.hero = self
+	add_child(skill)
+	repelled.connect(func(_hit: Dictionary, _chain: int, _at: Vector2) -> void: skill.gain(float(SkillBook.book().mana.repel)); _answers = 60)
 
 
 func takes(from: CmbList, tall_px: float = 240.0) -> void:
@@ -62,7 +66,30 @@ func takes(from: CmbList, tall_px: float = 240.0) -> void:
 	guards(CmbDuel.learn((get_script() as Script).resource_path.get_base_dir().get_base_dir().path_join("data/duel.json")).get("guard", {}))
 
 
+var gifts: Dictionary = {}                 # what his skills give together (SkillBook.sums)
+var _luck := RandomNumberGenerator.new()
+var _answers: int = 0                      # steps in which a stroke after a repel still counts twice
+
+
+## After takes(): the skills that work by themselves.
+func gifted(sum: Dictionary) -> void:
+	gifts = sum
+	var numbers: Dictionary = CmbDuel.learn((get_script() as Script).resource_path.get_base_dir().get_base_dir().path_join("data/duel.json")).get("guard", {}).duplicate(true)
+	guards(numbers)
+	var n: Dictionary = guard.n
+	n.window = (n.window as Array).map(func(w: float) -> float: return w + float(sum.get("ward", 0)) if w > 0 else w)
+	n.back_block = float(n.back_block) * (1.0 - float(sum.get("firm", 0.0)))
+	n.back_repel = float(n.back_repel) * (1.0 - float(sum.get("firm", 0.0)))
+	feel.air_dashes += int(sum.get("breath", 0))
+	skill.most = float(SkillBook.book().mana.most) + float(sum.get("mana", 0))
+	skill.thrift = float(sum.get("thrift", 0.0))
+	skill.mana = minf(skill.mana, skill.most)
+
+
 func _step() -> void:
+	_answers = maxi(_answers - 1, 0)
+	if st == "attack" and gifts.has("flow") and _steps % 7 == 0 and CmbCounter.current != null and CmbCounter.current.count >= 30 and not attack.is_active(t):
+		t += 1
 	if on_floor or st in ["wall", "ledge", "swing"]:
 		air.rests()
 	_keys = held
@@ -95,6 +122,8 @@ func go(to: String) -> void:
 
 func _try_actions() -> void:
 	if st == "dead":
+		return
+	if skill.tries() or skill.now != "" and st != "stand":
 		return
 	if st in ["thrown", "beetle", "up", "snatched"] or guard.tries():
 		return
@@ -180,10 +209,21 @@ const REACHES: float = 0.25
 const DARTS: float = 0.135                 # body heights a step, stretched out behind his pencil
 
 
+func _answer(results: Array[Dictionary]) -> void:
+	super(results)
+	if skill.now == "":
+		skill.gain(float(SkillBook.book().mana.hit) * results.size())
+
+
 func _hit_with(r: Rect2i) -> void:
+	var usual := attack.damage
+	var blow := attack
+	if _answers > 0 and gifts.has("answer") or gifts.has("crit") and _luck.randf() < float(gifts.crit):
+		blow.damage = roundi(usual * 2.0)
 	if attack.name == "full_stop" and not connected and vel.y > 0.0:
 		_stops_on_them(position.y - vel.y)
 	super(r)
+	blow.damage = usual
 
 
 func _do_state() -> void:
@@ -205,6 +245,7 @@ func _do_state() -> void:
 		"up": _gets_up()
 		"snatched": vel = Vector2.ZERO
 		_: super()
+	skill.runs()
 
 
 ## The list steers him also here.

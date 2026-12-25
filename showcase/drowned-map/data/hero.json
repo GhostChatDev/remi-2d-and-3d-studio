@@ -50,6 +50,9 @@
 		"fountain": {"say": "Down, up: he screws himself up out of the grass, and they go up with him. Hold jump and he goes up behind", "clip": "sword_up", "weight": "heavy", "damage": 6, "startup": 9, "active": 8, "recovery": 13, "reach": [-0.75, 1.05], "high": [0.0, 1.8], "knock": 0.3, "lifts": 1.7, "pop": 0.6, "stun": 42, "hits": 2, "cost": 0.6, "follow": 1.6, "jump": 17, "roll": 18},
 		"great_round": {"say": "Back, forward, or after three strokes and a breath: twice round with the pencil at arm's length, whoever stands about him flies", "clip": "sweep", "weight": "finisher", "damage": 9, "startup": 11, "active": 11, "recovery": 18, "reach": [-1.35, 1.35], "high": [0.0, 1.1], "knock": 5.5, "lifts": 0.5, "pop": 0.45, "stun": 40, "hits": 2, "cracks": 2, "bowls": true, "jump": 27, "roll": 25},
 		"air_dart": {"say": "Forward, forward in the air: stretched out like a line behind his pencil", "clip": "sword_air", "weight": "heavy", "damage": 9, "startup": 7, "active": 7, "recovery": 11, "reach": [-0.1, 1.5], "high": [-0.1, 0.95], "steps_in": 1.3, "knock": 1.2, "stun": 30, "pop": 0.45, "hop": 0.16, "once": true, "go_on": 15, "go_on_miss": 19, "jump": 15, "roll": 15},
+		"wind_dash": {"skill": true, "say": "Skill: he shoots through all of them in a line, and the wind tears behind him", "clip": "sword_3", "weight": "heavy", "damage": 9, "startup": 5, "active": 14, "recovery": 12, "reach": [-0.55, 1.35], "high": [0.0, 1.2], "knock": 0.8, "lifts": 0.55, "pop": 0.5, "stun": 40, "hits": 3, "cracks": 2, "jump": 20, "roll": 20},
+		"pencil_slam": {"skill": true, "say": "Skill: from the air into the ground, a wave of earth to both sides", "clip": "sword_down", "weight": "finisher", "damage": 14, "startup": 5, "active": 60, "recovery": 16, "reach": [-0.5, 0.8], "high": [0.0, 0.8], "knock": 2.0, "dive": 22.0, "down": 20.0, "stun": 44, "quake": 2.1, "cracks": 3},
+		"ink_wave": {"skill": true, "say": "Skill: a painted wave rolls ahead and takes them along", "clip": "sword_2", "weight": "heavy", "damage": 6, "startup": 11, "active": 4, "recovery": 18, "reach": [-0.1, 1.3], "high": [0.0, 1.2], "knock": 1.5, "lifts": 0.3, "stun": 34, "pop": 0.4, "jump": 22, "roll": 20},
 		"lift_stroke": {"say": "Lifts them, and him, once more", "clip": "sword_up", "weight": "mid", "damage": 7, "startup": 5, "active": 5, "recovery": 10, "reach": [-0.2, 1.2], "high": [-0.2, 1.6], "knock": 0.3, "lifts": 0.7, "pop": 0.7, "stun": 30, "hop": 0.45, "once": true, "go_on": 11, "jump": 11},
 		"full_stop": {"say": "He rides his pencil straight down, a full stop: a small quake where it lands", "clip": "sword_down", "weight": "finisher", "damage": 12, "startup": 7, "active": 60, "recovery": 13, "reach": [-0.3, 0.6], "high": [0.0, 0.6], "knock": 2.0, "dive": 16.5, "down": 17.0, "stun": 40, "quake": 1.2, "go_on": 63, "jump": 63}
 	},
@@ -104,6 +107,7 @@
 			"follow": "how high she goes up behind it while jump is held",
 			"hop": "how far she rises herself, in the air",
 			"dive": "speed straight down",
+			"skill": "true: no row leads to it, the game begins it itself (a skill with its own button)",
 			"once": "true: only once in a jump",
 			"go_on": "step from which the next blow may come, after a hit; left out: nothing follows",
 			"go_on_miss": "the same when nobody was hit",

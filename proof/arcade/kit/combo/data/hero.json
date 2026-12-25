@@ -104,6 +104,7 @@
 			"follow": "how high she goes up behind it while jump is held",
 			"hop": "how far she rises herself, in the air",
 			"dive": "speed straight down",
+			"skill": "true: no row leads to it, the game begins it itself (a skill with its own button)",
 			"once": "true: only once in a jump",
 			"go_on": "step from which the next blow may come, after a hit; left out: nothing follows",
 			"go_on_miss": "the same when nobody was hit",

@@ -7,7 +7,8 @@ extends RefCounted
 ##   MapKeys.name_of("act_jump", false) -> "N"
 
 const FILE: String = "user://drowned_map_keys.cfg"
-const MOVES: Array[String] = ["act_left", "act_right", "act_up", "act_down", "act_jump", "act_attack", "act_dash", "act_guard", "act_shoot", "act_special", "act_aim"]
+const MOVES: Array[String] = ["act_left", "act_right", "act_up", "act_down", "act_jump", "act_attack", "act_dash", "act_guard", "act_shoot", "act_special", "act_aim", "skill_1", "skill_2", "skill_3"]
+const SKILLS: Dictionary = {"skill_1": [0, [KEY_1], TchLayout.AXIS + JOY_AXIS_TRIGGER_RIGHT], "skill_2": [0, [KEY_2], JOY_BUTTON_RIGHT_STICK], "skill_3": [0, [KEY_3], JOY_BUTTON_LEFT_STICK]}       # also on the whirl held, with stroke, spark and leap
 const TAKEN: Array[int] = [KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_Q, KEY_M]            # what the menus need
 const SHORT: Dictionary = {"Left": "<", "Right": ">", "Escape": "Esc", "Control": "Ctrl", "Semicolon": ";", "Comma": ",", "Period": ".", "Slash": "/", "Minus": "-", "Equal": "="}
 
@@ -43,6 +44,8 @@ static func _own(action: String) -> Dictionary:
 
 ## [bit, keys, button] as they are at first. The guard is no move of kit action: CmbGuard knows its button.
 static func _usual(action: String) -> Array:
+	if SKILLS.has(action):
+		return SKILLS[action]
 	return [CmbGuard.BIT, CmbGuard.KEYS, TchLayout.AXIS + JOY_AXIS_TRIGGER_LEFT] if action == CmbGuard.ACTION else ActInput.ACTIONS[action]
 
 
@@ -86,6 +89,9 @@ static func usual() -> void:
 static func apply() -> void:
 	ActInput.setup()
 	CmbGuard.setup()
+	for action: String in SKILLS:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, ActInput.DEADZONE)
 	for action in MOVES:
 		for e in InputMap.action_get_events(action):
 			if e is InputEventKey or e is InputEventJoypadButton or e is InputEventJoypadMotion and (e as InputEventJoypadMotion).axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:

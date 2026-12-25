@@ -191,7 +191,7 @@ func nobody_reaches() -> Array[String]:
 			reached[r.move] = true
 	var out: Array[String] = []
 	for id: String in moves:
-		if not reached.has(id):
+		if not reached.has(id) and not moves[id].get("skill", false):
 			out.append(id)
 	return out
 

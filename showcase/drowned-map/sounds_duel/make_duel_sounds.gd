@@ -40,6 +40,6 @@ func _save(s: PackedFloat32Array, home: String, id: String, room: String) -> voi
 	w.save_to_wav(dry)
 	var said: Array = []
 	var to := ProjectSettings.globalize_path("%s/%s.ogg" % [home, id])
-	if OS.execute("ffmpeg", ["-y", "-v", "error", "-i", dry, "-af", room + ",alimiter=limit=0.89,areverse,silenceremove=start_periods=1:start_threshold=-55dB,areverse", "-c:a", "libvorbis", "-b:a", "64k", to], said, true) != 0:
+	if OS.execute("ffmpeg", ["-y", "-v", "error", "-i", dry, "-af", room + ",alimiter=limit=0.89,areverse,silenceremove=start_periods=1:start_threshold=-55dB,areverse", "-c:a", "libvorbis", "-b:a", "44k", to], said, true) != 0:
 		printerr(id, ": ", "".join(said))
 	DirAccess.remove_absolute(dry)

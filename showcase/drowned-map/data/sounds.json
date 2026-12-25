@@ -21,7 +21,7 @@
 		"cobb": {"calm": "cobb_calm", "glad": "cobb_glad", "angry": "cobb_angry"}
 	},
 	"styles": {
-		"remi": {"blade": "", "material": "cloth", "db": -2},
+		"remi": {"blade": "", "material": "cloth", "db": -2, "swing_1": "slash | air_1 -5", "swing_2": "slash +1 | air_2 -5", "swing_3": "slash_big | slash -4 x0.9", "swing_4": "slash_big +2 x0.86 | slash -2 x1.1 @2", "hit_cloth_1": "cut -3 | crack_1 -8 | body_1 +2 | on_cloth_1 | tail_1", "hit_cloth_2": "cut | crack_2 -7 | body_2 +2 | on_cloth_1 +1 x0.88 | tail_2", "hit_cloth_3": "cut +2 | crack_3 -6 | body_3 +2 | on_cloth_2 | tail_3", "hit_cloth_4": "cut +3 x0.85 | crack_4 -5 | body_4 +2 | on_cloth_2 +3 x0.8 | tail_4"},
 		"foe": {"as": "foe", "material": "cloth", "db": -3}
 	}
 }

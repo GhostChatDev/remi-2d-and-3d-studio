@@ -3,7 +3,7 @@
 	"version": 1,
 	"hero": "remi",
 	"companion": "mote",
-	"skills": [],
+	"skills": ["quick_hands", "light_feet", "wind_dash", "long_roll", "second_breath", "sharp_point", "quicker_hands", "leaf_step", "never_stop", "thousand_strokes", "thick_skin", "firm_grip", "pencil_slam", "heavy_wood", "wide_guard", "thicker_skin", "answer", "bark", "stand_up", "great_tree", "deep_inkwell", "thrifty", "ink_wave", "good_ear", "drawn_bird", "deeper_inkwell", "healing_colour", "blot", "full_pen", "living_map"],
 	"day_minutes": 0,
 	"start": {"room": "landing", "letter": "P", "coins": 0, "time": "day", "items": {"red_pencil": 1, "short_pencil": 1}, "does": ["start pencils"]}
 }

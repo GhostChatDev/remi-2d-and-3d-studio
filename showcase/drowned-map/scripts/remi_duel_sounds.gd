@@ -5,6 +5,8 @@ extends Node
 
 const HIGHEST: int = 6                     # repel_1 to repel_6
 
+const PARTS: Dictionary = {"slash": ["slash_1", "slash_2", "slash_3"], "slash_big": ["slash_big_1", "slash_big_2"], "cut": ["cut"], "gust": ["gust"]}
+
 var hero: CmbHero
 var home: String
 
@@ -31,6 +33,10 @@ func _load() -> void:
 		var file := "%s/sounds_duel/%s.ogg" % [home, id]
 		if ResourceLoader.exists(file):
 			SndBox.add("duel_" + id, load(file), float(book.noises[id].db))
+	for part: String in PARTS:                    # the strokes of data/sounds.json, styles: another brother each time
+		var brothers: Array = PARTS[part].map(func(id: String) -> String: return "%s/sounds_duel/%s.ogg" % [home, id]).filter(func(f: String) -> bool: return ResourceLoader.exists(f)).map(func(f: String) -> Resource: return load(f))
+		if not brothers.is_empty():
+			SndLayers.add(part, brothers, float(book.noises[PARTS[part][0]].db))
 
 
 func _enter_tree() -> void:

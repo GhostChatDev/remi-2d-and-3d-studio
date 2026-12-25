@@ -6,10 +6,17 @@ extends Control
 const LEAD := Color("#2b2a30")
 const WOOD: Array[Color] = [Color("#b3561a"), Color("#e6872c"), Color("#f7ae55")]
 const JOBS: Array[String] = ["pencils", "road"]                  # the main story: one of them is always said at the top
+const LEFT: float = 3.9                   # letters from the edge: there the bars begin, beside his level
+const MANA := Color("#2f86f0")
+const XP := Color("#5fae4a")
 const STAYS: int = 420                    # steps a new line stays
 
 var screens: TalScreens
 var tale: TalGame
+var skill: RemiSkill = null               # his mana; null: there is none yet
+var _mana: float = 0.0
+var _xp: float = 0.0
+var _no: int = 0                          # it shakes: not enough
 var shows: float = 1.0
 var _seen: float = 1.0
 var _was: float = 1.0                    # what the pencil shows, running after the truth
@@ -42,6 +49,12 @@ func _physics_process(_delta: float) -> void:
 		_shakes = 14
 	_was = move_toward(_was, now, 0.012)
 	_shakes = maxi(_shakes - 1, 0)
+	_no = maxi(_no - 1, 0)
+	if is_instance_valid(skill):
+		_mana = move_toward(_mana, skill.mana / maxf(skill.most, 1.0), 0.02)
+		if not skill.refused.is_connected(_refused):
+			skill.refused.connect(_refused)
+	_xp = move_toward(_xp, float(tale.now.xp) / maxf(tale.levels.to_next(), 1.0), 0.02)
 	var words := _to_do()
 	if words != _job:
 		_job = words
@@ -65,11 +78,15 @@ func _to_do() -> String:
 func _draw() -> void:
 	var u := screens.look.size
 	var font := screens.look.theme.default_font
-	_pencil(Vector2(u * 1.3, u * 1.5) + Vector2(sin(_t * 2.1), cos(_t * 1.7)) * (_shakes * 0.35), u)
+	_level(Vector2(u * 1.75, u * 2.15), u, font)
+	_pencil(Vector2(u * LEFT, u * 1.3) + Vector2(sin(_t * 2.1), cos(_t * 1.7)) * (_shakes * 0.35), u)
+	if _has_mana():
+		_ink(Vector2(u * (LEFT - 0.5), u * 2.32) + Vector2(sin(_t * 2.6) * _no * 0.25, 0), u)
+	_experience(Vector2(u * (LEFT - 0.5), u * (3.18 if _has_mana() else 2.4)), u, font)
 	var food := tale.bag.best_food()
 	if food != "" and _part() < 0.75:
 		var key := "" if TchPad.on() else screens.button_name("tal_eat") + "  "
-		_slip(Vector2(u * 0.7, u * 2.4), "%s%s" % [key, tale.book.t("item." + food)], font, u, 1.0)
+		_slip(Vector2(u * 0.7, u * 4.3), "%s%s" % [key, tale.book.t("item." + food)], font, u, 1.0)
 	var a := clampf(minf(_job_t / 20.0, (STAYS - _job_t) / 30.0), 0.0, 1.0) * _calm
 	if _job != "" and a > 0.0:
 		var w := font.get_string_size(_job, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u)).x
@@ -85,7 +102,7 @@ func job_at(wide: float) -> Vector2:
 
 func pencil_end() -> float:
 	var u := screens.look.size
-	return u * 1.3 + _long(u) + u * 0.12
+	return u * LEFT + _long(u) + u * 0.12
 
 
 func _long(u: float) -> float:
@@ -100,6 +117,54 @@ func _slip(at: Vector2, words: String, font: Font, u: float, a: float) -> void:
 	box.modulate_color.a = a
 	draw_style_box(box, Rect2(at, Vector2(w + u * 1.4, u * 1.75)))
 	draw_string(font, at + Vector2(u * 0.7, u * 1.2), words, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u), Color(LEAD, a))
+
+
+func _refused(_id: String) -> void:
+	_no = 16
+
+
+func _has_mana() -> bool:
+	return is_instance_valid(skill) and skill.slots.any(func(id: String) -> bool: return id != "")
+
+
+## A round of paper with his level, and a ring of experience about it.
+func _level(at: Vector2, u: float, font: Font) -> void:
+	draw_circle(at, u * 1.32, Color(LEAD, 0.92), true, -1.0, true)
+	draw_circle(at, u * 1.18, Color("#f3e6c4"), true, -1.0, true)
+	draw_arc(at, u * 1.25, -PI * 0.5, -PI * 0.5 + TAU * clampf(_xp, 0.0, 1.0), 40, XP, u * 0.17, true)
+	var said := str(tale.now.level)
+	var w := font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 1.45)).x
+	draw_string(font, at + Vector2(-w * 0.5, u * 0.50), said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 1.45), LEAD)
+	if tale.now.free > 0 and "mote" in tale.now.flags:             # a point waits
+		var bud := at + Vector2(u * 0.95, u * 0.95)
+		for k in 5:
+			draw_circle(bud + Vector2.from_angle(TAU * k / 5.0 + _t * 0.01) * u * 0.24, u * 0.22, Color("#e8506a"), true, -1.0, true)
+		draw_circle(bud, u * 0.17, Color("#ffd76a"), true, -1.0, true)
+
+
+## A glass tube of blue ink, with a mark where the first skill can be paid.
+func _ink(at: Vector2, u: float) -> void:
+	var long := _long(u) * 0.80
+	var h := u * 0.30
+	draw_rect(Rect2(at - Vector2(u * 0.08, h + u * 0.07), Vector2(long + u * 0.16, h * 2.0 + u * 0.14)), LEAD)
+	draw_rect(Rect2(at - Vector2(0, h), Vector2(long, h * 2.0)), Color("#25305e"))
+	var full := long * clampf(_mana, 0.0, 1.0)
+	draw_rect(Rect2(at - Vector2(0, h), Vector2(full, h * 2.0)), MANA)
+	draw_rect(Rect2(at - Vector2(0, h), Vector2(full, h * 0.62)), Color("#8fd6ff"))
+	if _mana >= 0.999:
+		draw_rect(Rect2(at - Vector2(0, h), Vector2(full, h * 2.0)), Color(1, 1, 1, 0.16 + 0.14 * sin(_t * 0.12)))
+	for i in 3:
+		if skill.slots[i] != "":
+			var x := long * clampf(skill.cost(skill.slots[i]) / maxf(skill.most, 1.0), 0.0, 1.0)
+			draw_line(at + Vector2(x, -h), at + Vector2(x, h), Color(1, 1, 1, 0.55), u * 0.06)
+
+
+func _experience(at: Vector2, u: float, font: Font) -> void:
+	var coins := str(tale.now.coins)
+	draw_circle(at + Vector2(u * 0.36, 0), u * 0.36, LEAD, true, -1.0, true)
+	draw_circle(at + Vector2(u * 0.36, 0), u * 0.28, Color("#f2bd3a"), true, -1.0, true)
+	draw_string_outline(font, at + Vector2(u * 0.95, u * 0.34), coins, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.95), int(u * 0.28), LEAD)
+	draw_string(font, at + Vector2(u * 0.95, u * 0.34), coins, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.95), Color("#ffe9b0"))
 
 
 ## Seven strokes: a pencil that was sharpened as often as he was bitten. What is gone stays as a thin line.

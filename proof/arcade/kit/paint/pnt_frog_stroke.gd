@@ -1,9 +1,9 @@
 class_name PntFrogStroke
 extends PntSmear
-## What the blow of a pencil leaves in the air: a drawn line. Graphite with an orange heart, that stays a moment longer than a brush would, then crumbles into grain.
+## What the blow of a pencil leaves in the air: cut air, without colour. It flashes up and is gone again quickly, so that the eye is on him and on whom he hits.
 
-const HIS_STANDS: int = 7                      # steps it is whole
-const HIS_CRUMBLES: int = 12                   # steps until it is gone
+const HIS_STANDS: int = 4                      # steps it is whole
+const HIS_CRUMBLES: int = 10                   # steps until it is gone
 
 
 func _init() -> void:

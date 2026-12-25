@@ -1,6 +1,6 @@
 # Rose, mana and the 30 skills: the plan
 
-State: a plan of 25 December 2026. Nothing of it is built. The owner says yes first. Numbers are first guesses, to be tuned by playing.
+State, 25 December 2026, the owner said "Build it, Mote is Rose". Built: mana, bars, gold from foes, the wind, three active skills (Wind dash, Wall of wind, Pencil slam), Rose's page, 19 skills that work by themselves. Open: 5 active skills, 3 ultimates, Rose's three gifts, taking points back, the shop and the pencils, balance. Numbers are first guesses, to be tuned by playing.
 
 ## What the player feels
 Fight → experience and gold → a new level → a point → a new skill that is seen at once. After every room something is nearly within reach.
@@ -15,7 +15,7 @@ Fight → experience and gold → a new level → a point → a new skill that i
 | Thorns | 4 skills of Strength | a blocked blow hurts the one who struck |
 | Dew | 4 skills of Intelligence | every 20th hit of a chain gives mana |
 
-- **Open, the owner decides:** the lantern moth Mote, who is there already, becomes Rose (recommended: one companion, all flights and pictures exist), or Rose comes as a second one.
+- The lantern moth is Rose. In the code and in saved games the word stays `mote`.
 
 ## The bars, top left
 Portrait of Remi in a round frame, level below it. Three pencils beside it: **health** (orange, as now), **mana** (blue ink, new), **experience** (thin, green). Gold under them. "+5 XP" and the numbers of the hits fly up where the foe was.
@@ -59,7 +59,7 @@ P: works by itself. A: a button, costs mana. A row opens when so many skills of 
 |---|---|---|---|
 | 21 | Deep inkwell | P | +20 mana |
 | 22 | Thrifty | P | skills cost 10 % less |
-| 23 | **Ink wave** | A 20 | first skill: a painted wave rolls forward and carries foes along |
+| 23 | **Wall of wind** (`ink_wave`) | A 20 | first skill: the air stands up, rolls forward and carries foes along |
 | 24 | Good ear | P | +10 % experience |
 | 25 | Drawn bird | A 25 | draws a paper bird that seeks its own foe |
 | 26 | Deeper inkwell | P | +30 mana |
@@ -91,15 +91,13 @@ The whirl lies on L1 held today: it stays there when nothing else is pressed. Th
 Gold comes from foes, chests and good fights (a rank after each: more for long chains and no hurt). Henna sells food, Wick sells pencils.
 
 ## The art of the wind
-Our own look, made of what the game is about: paper, ink and pencil. No picture, figure or name of another work.
+The owner has seen coloured, striped waves with ink outlines and rejected them: too much, too near to somebody else's design. What counts now:
 
-1. **Band:** two to four strands beside each other, a white core, a coloured body, a dark ink line that swells and thins, a torn dry end. It rolls itself up like a wave at its tip.
-2. **Drops and shavings** fly off at its outer edge.
-3. **Dash:** torn black ink streaks on a bright ground behind him, for 8 pictures, and his outline three times, fading.
-4. **Whirl:** a glassy round of thin rings of air with bright edges, like the wind in the owner's first picture.
-5. **Ultimate:** the background goes to paper for a moment, only ink and one colour.
-
-Each branch has its own: Agility mint wind, Strength earth and bark, Intelligence blue water ink. On phones the bands are one mesh and one shader with one texture each. The limit: not more than 1.5 ms for one picture on level "fast".
+1. **No colour.** Cut air: fine rings of light, brightest at the edge, transparent, only the light of the place in it (`pnt_frog_stroke.gdshader`).
+2. **Short.** Whole for 4 steps, gone after 14. The eye stays on Remi and on whom he hits.
+3. **What flies is real:** leaves, grass, clods of earth, dust, in the colours of the place.
+4. Skills are larger, never louder: lines of wind that curl in, sickles of pressed air, a ring of pressure. No outlines, no stripes.
+5. New effects of one node go into one packet (`ActBatch`).
 
 ## Order of building. Each step can be played
 | Step | What | Done when |
