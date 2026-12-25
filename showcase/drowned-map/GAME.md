@@ -49,6 +49,10 @@ Keys: move, jump, stroke (attack), guard, roll, sparks, whirl (hold), tongue, dr
 | Compass whirl | hold whirl | point in the ground, he flies round the pencil and draws a circle; marked foes are pulled in, their marks burst | room 1.6 |
 | Sticky feet | towards a wall | clings and slides, leaps off | room 1.9 |
 | Tongue | tongue | pulls light foes and things, swings from lamp hooks | room 1.12 |
+| Dart | forward, forward, stroke (also in the air) | he shoots ahead behind the point of his pencil | start |
+| Cartwheel | down, forward, stroke | over and over with the pencil for a wheel, through them, three hits | start |
+| Fountain | down, up, stroke | he screws himself up out of the grass and throws them high; hold jump and he goes after | start |
+| Great round | back, forward, stroke; or three strokes, a breath, one more | twice round, the pencil at arm's length, everybody about him flies | start |
 | **Pond leap** | jump in the air | second jump: a frog's kick into the air itself, as if there were a lily leaf | start; taught in room 1.2 |
 | **Pencil wheel** | stroke after the pond leap | at the top he curls up into a ball and rolls through the air with the pencil, a spinning wheel that hits again and again and carries on in his direction | room 1.2 |
 | **Whirligig** | after the pond leap, hold stroke | the pencil turns flat over his head like the rotor of a helicopter and he hangs below it, floats and steers; foes above and beside him are hit by it; let go and he drops, tap and he goes over into the wheel | start; taught at the ditch, room 1.4 |

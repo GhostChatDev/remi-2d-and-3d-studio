@@ -29,7 +29,9 @@ static func wear(who: CmbFoe, folder: String, how_tall: float = 0.0) -> PntSkin:
 	skin.modulate = LIT
 	who.self_modulate.a = 0.0
 	who.warded.connect(m._warded)
-	who.repelled_by_hero.connect(func(_f: CmbFoe, _c: int) -> void: m._met = true)
+	who.repelled_by_hero.connect(func(_f: CmbFoe, _c: int) -> void:
+		skin.take = PntTake.new()                  # what still shook him from a stroke before is over: wood stands on wood, and that is the picture
+		m._met = true)
 	who.moved.connect(m._hears)
 	return skin
 
