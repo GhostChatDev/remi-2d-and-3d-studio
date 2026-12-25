@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Remi and the Drowned Map</title>
+<meta name="claude:search" content="A playable painted 2D combo game in the browser: Remi, a small frog, fights with a giant pencil. Played with a controller, a keyboard or thumbs. A sunset harbour picture with a loading bar and one Play button opens it.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1e1826;color:#fff3dc;font:17px/1.45 "Trebuchet MS",ui-rounded,system-ui,sans-serif;overflow:hidden;touch-action:none}
+canvas{position:fixed;inset:0;display:block;outline:0}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding:20px 20px 5vh;text-align:center;background:linear-gradient(#1e182600 24%,#1e1826 54%),#1e1826 url(splash.jpg) center/cover}
+#start.off{display:none}
+button{min-height:60px;min-width:220px;padding:12px 40px;border:0;border-radius:30px;background:#ff8a2a;color:#2a1206;font:700 24px/1 "Trebuchet MS",ui-rounded,system-ui,sans-serif;cursor:pointer}
+button:disabled{background:#6b5a52;color:#e9dccb;cursor:default}
+button:focus-visible{outline:4px solid #fff3dc;outline-offset:3px}
+.bar{width:min(420px,84vw);height:12px;border-radius:6px;background:#fff3dc33;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#ff8a2a}
+p{margin:0;max-width:640px;text-shadow:0 1px 4px #000}
+#pad{font-weight:700}
+@media(max-height:460px){#start{gap:8px;padding-bottom:12px;font-size:15px}button{min-height:48px;font-size:20px}}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1">This browser can not show the game.</canvas>
+<main id="start">
+  <p id="pad" role="status">Controller: connect it by Bluetooth, then press any button on it.</p>
+  <p id="how">Your moves: → → □, ↓ → □, ↓ ↑ □, ← → □. Hold L1, tap R1. All of them stand under Options, “All his moves”.</p>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <button id="go" type="button" disabled>Loading</button>
+  <p id="said" role="status">60 MB, so better on Wi-Fi.</p>
+</main>
+<script src="index.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id), MB = 1e6;
+  const FILES = [['index.wasm', 31992315], ['game_0.wasm', 17500000], ['game_1.wasm', 16530116]], all = FILES.reduce((n, f) => n + f[1], 0), got = [0, 0, 0];
+  const show = () => { const n = got.reduce((a, b) => a + b, 0); $('bar').style.width = Math.min(100, n / all * 100) + '%'; $('said').textContent = Math.round(n / MB) + ' of ' + Math.round(all / MB) + ' MB. Better on Wi-Fi.'; };
+  /** One file as it comes in, so that the bar tells the truth. */
+  async function load(i) {
+    const r = await fetch(FILES[i][0]); if (!r.ok) throw new Error(FILES[i][0] + ': ' + r.status);
+    const parts = [], from = r.body.getReader();
+    for (;;) { const { done, value } = await from.read(); if (done) break; parts.push(value); got[i] += value.length; show(); }
+    if (got[i] !== FILES[i][1]) throw new Error(FILES[i][0] + ' came only in part');
+    return parts;
+  }
+  const real = window.fetch.bind(window), mem = {};
+  window.fetch = (what, how) => { const name = String(what && what.url || what).split('?')[0].split('/').pop(); return mem[name] ? Promise.resolve(new Response(mem[name], { status: 200, headers: { 'Content-Type': mem[name].type } })) : real(what, how); };
+  Promise.all([load(0), load(1), load(2)]).then(([w, a, b]) => {
+    mem['index.wasm'] = new Blob(w, { type: 'application/wasm' }); mem['index.pck'] = new Blob([...a, ...b], { type: 'application/octet-stream' });
+    $('go').disabled = false; $('go').textContent = 'Play'; $('said').textContent = 'Ready. A phone is best held sideways.'; $('go').focus();
+  }).catch((e) => { $('said').textContent = 'It did not load (' + e.message + '). Open the page again.'; });
+  let timer = 0;
+  function look() {
+    let pads = []; try { pads = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean); } catch (e) { $('pad').textContent = 'This page may not use a controller here. Open it in the browser itself. Keys and thumbs work.'; clearInterval(timer); return; }
+    if (pads.length) $('pad').textContent = 'Controller found: ' + pads[0].id.replace(/\s*\(.*$/, '');
+  }
+  timer = setInterval(look, 400); addEventListener('gamepadconnected', look);
+  $('go').addEventListener('click', async () => {
+    $('go').disabled = true; $('go').textContent = 'Starting';
+    try { const f = document.documentElement.requestFullscreen; if (f) f.call(document.documentElement).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) { /* it plays in the window too */ }
+    const lacks = Engine.getMissingFeatures({ threads: false }); if (lacks.length) { $('said').textContent = 'This browser lacks something the game needs: ' + lacks.join(', '); return; }
+    const engine = new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: true, fileSizes: { 'index.pck': 34030116, 'index.wasm': 31992315 }, focusCanvas: true, gdextensionLibs: [], canvas: $('canvas') });
+    engine.startGame({}).then(() => { clearInterval(timer); $('start').className = 'off'; $('canvas').focus(); }, (e) => { $('said').textContent = 'It did not start: ' + (e.message || e); });
+  });
+}
+</script>
+</body>
+</html>
