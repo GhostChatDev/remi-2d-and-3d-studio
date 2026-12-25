@@ -412,6 +412,7 @@ static func unseen() -> bool:
 	return thrifty and _in_frame < _usual
 
 
+var turned_by: Vector4 = Vector4.ZERO      # a game turns him: degrees over and about, how far he curls, body heights towards us
 var between: bool = false                  # this step he is not reckoned, only shown
 static var thrifty: bool = false            # true: the game asks for it
 
@@ -465,6 +466,12 @@ func show_state(state: Dictionary) -> void:
 		else:
 			_feet_hold.hold(p, here, turned, body.solve.ground and moves.stands(), running)
 		take.lay(p, running)
+		if turned_by != Vector4.ZERO:
+			p[PntPose.TUMBLE] += turned_by.x
+			p[PntPose.ROUND] += turned_by.y
+			p[PntPose.CRUNCH] += turned_by.z
+			for i: int in [PntPose.HIPS, PntPose.FOOT_L, PntPose.FOOT_R]:
+				p[i + 2] += turned_by.w
 		body.hold(moves.thing)
 		if moves.leaves_ghost() and running and not still:
 			body.leave(((here - _here) * Vector2(turned, -1) + PntPose.vec2(p, PntPose.HIPS) - _hips) if _here != Vector2.INF else Vector2.RIGHT * 0.05)

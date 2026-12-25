@@ -229,6 +229,13 @@ func _physics_process(_delta: float) -> void:
 	_shown = any
 
 
+## A breath of air and a few leaves where he was a moment ago.
+func puff(at: Vector2, side: int) -> void:
+	var tall := float(hero.feel.size.y)
+	_band("ring", at - Vector2(side * 0.2 * tall, 0), -side)
+	_throws("leaf", at - Vector2(0, 0.4 * tall), Vector2(-side * 0.02, -0.02), 6)
+
+
 func _throws(kind: String, at: Vector2, v: Vector2, many: int, later: int = 0) -> void:
 	var tall := float(hero.feel.size.y)
 	for i in many if not ActJuice.calm else 1:

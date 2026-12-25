@@ -232,6 +232,13 @@ func _smears(_how: Dictionary) -> void:
 			_mine.clear()
 		_trail_of = m.blow
 		_trail_at = m.smear
+		if m.smear <= 0.0:
+			_remembers(m)
+		elif _trail.is_empty():
+			_begins_there()
+		if m.blow in HIS_DARTS:
+			_shoots(m)
+			return
 		if m.smear > 0.0:
 			if m.blow == "round" and m._phase == "recovery":
 				_mine.clear()                             # the circle is closed: from here on the pencil only goes home
@@ -301,10 +308,10 @@ func _line(m: PntFrogMoves) -> void:
 	if low:                                       # along the floor, and only its new end comes up to the point
 		for i in way.size():
 			var floor_ := (-HIS_FLOOR.x + way[i].z * HIS_FLOOR.y) * tall
-			way[i].y = lerpf(floor_, way[i].y, 0.6 * smoothstep(0.75, 1.0, i / (way.size() - 1.0)))
+			way[i].y = lerpf(floor_, way[i].y, smoothstep(0.72, 1.0, i / (way.size() - 1.0)))
 		if ActStep.running() and m.smear >= 1.0 and _trail.size() % 2 == 0:       # dust flies up where it ends
 			slapped.emit("r", Vector2(lerpf(_trail[-1].hand.x, _trail[-1].tip.x, 0.75), _feet().y))
-	for pass_ in (HIS_CLEAN * 6 if m.blow == "gyre" else HIS_CLEAN):                       # a hand that draws makes no corners; both ends stay where they are
+	for pass_ in (HIS_CLEAN * 6 if m.blow == "gyre" or m.blow in PntFrogBlow.OVER else HIS_CLEAN):                       # a hand that draws makes no corners; both ends stay where they are
 		var was := way.duplicate()
 		for i in range(1, way.size() - 1):
 			way[i] = (was[i - 1] + was[i] * 2.0 + was[i + 1]) * 0.25
@@ -317,6 +324,10 @@ func _line(m: PntFrogMoves) -> void:
 		wide *= HIS_FLOOR.z
 	var mid: Vector2 = _trail[-1].hand - _who.position - position
 	var n := way.size()
+	var long := 0.0
+	for i in n - 1:
+		long += Vector2(way[i].x, way[i].y).distance_to(Vector2(way[i + 1].x, way[i + 1].y))
+	wide *= smoothstep(0.0, 1.1, long / tall) * 0.85 + 0.15         # a short way is a hair yet, no wedge: it gets broad as he swings
 	var side := 0.0                               # on which side of the way his hands are
 	var outs: Array[Vector2] = []
 	for i in n:
@@ -350,6 +361,89 @@ func _line(m: PntFrogMoves) -> void:
 			continue
 		_mine[on] = on.strokes[0]
 		on.strokes[0]["quick"] = m.blow in HIS_QUICK
+
+
+const HIS_DARTS: Array[String] = ["lunge", "wing_dart"]      # he shoots ahead behind the point: the air parts before it
+const HIS_WAKE: Vector3 = Vector3(0.21, 1.9, 0.9)        # how far it parts to each side, how long it is at most, and how much of that lies behind where he began: body heights
+const HIS_EARLIER: int = 5                 # steps before the line of a blow that are remembered
+const HIS_SWINGS: float = 0.055            # body heights a step: from this speed on the point swings and no longer winds up
+const HIS_WINDS_UP: float = 1.15           # radians of it at most: a somersault before the blow is no blow
+var _pre: Array[Dictionary] = []
+var _dart_from: Vector2 = Vector2.INF
+
+
+## Where his hand and the end of the pencil that strikes are now, in the world.
+func _place_now(m: PntFrogMoves) -> Dictionary:
+	var s := body.solve as PntFrogSolve
+	var tip := s.point()
+	if m.blow in PntFrogBlow.OVER:
+		tip = s.spot[fig.id.weapon] + s.turn[fig.id.weapon] * Vector3(0, fig.weapon_ends().x * s.size[fig.id.weapon], 0)
+	var k := Vector2(tall * body.facing, tall)
+	return {"hand": PntSolve.seen(s.held) * k + _who.position + position, "tip": PntSolve.seen(tip) * k + _who.position + position, "z": tip.z, "blow": m.blow}
+
+
+func _remembers(m: PntFrogMoves) -> void:
+	if not PntFrogBlow.has(m.blow):
+		_pre.clear()
+		return
+	if not _pre.is_empty() and _pre[0].blow != m.blow:
+		_pre.clear()
+	_pre.append(_place_now(m))
+	if _pre.size() > HIS_EARLIER:
+		_pre.pop_front()
+
+
+## The air begins where the pencil truly began to swing, not in the middle of it: back along the last steps, as long as it was quick and went round the same way.
+func _begins_there() -> void:
+	var from := _pre.size() - 1
+	var side := 0.0
+	var round_ := 0.0
+	while from > 0:
+		var a := _pre[from - 1]
+		var b := _pre[from]
+		var turn := angle_difference((a.tip - a.hand).angle(), (b.tip - b.hand).angle())
+		if (b.tip as Vector2).distance_to(a.tip) < HIS_SWINGS * tall or side != 0.0 and signf(turn) != side or absf(turn) > 1.4 or round_ + absf(turn) > HIS_WINDS_UP:
+			break
+		side = signf(turn)
+		round_ += absf(turn)
+		from -= 1
+	if _pre.size() - from > 1:
+		_trail.assign(_pre.slice(from))
+	_pre.clear()
+
+
+## A dart: the air parts at the point and closes behind him, a long slender wedge, clear along his pencil.
+func _shoots(m: PntFrogMoves) -> void:
+	if m._phase == "recovery":
+		_mine.clear()
+		_dart_from = Vector2.INF
+		return
+	var now := _place_now(m)
+	if m._phase == "startup" and (_pre.size() < 2 or (_pre[-1].tip as Vector2).distance_to(_pre[-2].tip) < HIS_SWINGS * tall):
+		_dart_from = now.tip                      # he still winds up
+		return
+	if _dart_from == Vector2.INF or _dart_from.distance_to(now.tip) > 4.0 * tall:
+		_dart_from = now.tip
+	var off := _who.position + position
+	var tip: Vector2 = now.tip - off
+	var way := (now.tip - now.hand as Vector2).normalized()
+	var gone := ((now.tip as Vector2) - _dart_from).dot(way) / tall
+	var long := minf(gone + HIS_WAKE.z, HIS_WAKE.y) * tall
+	var o := way.orthogonal() * signf(way.x if way.x != 0.0 else 1.0)
+	for on: PntSmear in [over, under]:
+		var side := -1.0 if on == over else 1.0            # above the pencil and under it
+		var part: Array = []
+		for i in 15:
+			var u := i / 14.0
+			var at := tip - way * long * (1.0 - u)
+			var far := HIS_WAKE.x * tall * pow(1.0 - u, 0.55) * smoothstep(-0.25, 0.4, u)
+			part.append([at + o * side * far * 0.25, at + o * side * far])
+		if _mine.has(on):
+			on.strokes.erase(_mine[on])
+			_mine.erase(on)
+		on.stroke(part, HIS_WAKE.x * tall, 0.0, 0, false, 2)
+		if not on.strokes.is_empty():
+			_mine[on] = on.strokes[0]
 
 
 ## Full stop: one straight broad line from where the end of the pencil was when he let himself fall, down to the point, behind him and the shaft.

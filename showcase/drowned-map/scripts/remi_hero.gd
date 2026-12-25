@@ -11,6 +11,7 @@ extends CmbHero
 
 signal wheeled(hits: int)
 signal licked(what: Object)
+signal dodged(kind: String, from: CmbFoe)            # a perfect one, see RemiDodge
 
 const THROWN_FROM: int = 3                 # a blow so heavy throws him onto his back (ActWeight.HEAVY)
 const THROWN: Vector2 = Vector2(4.6, 7.2)      # body heights a second: back and up
@@ -27,6 +28,8 @@ const WADES: float = 0.45
 var air := RemiAir.new()
 var tongue := RemiTongue.new()
 var skill := RemiSkill.new()
+var dodge := RemiDodge.new()
+var sharp: int = 0                         # steps in which his next stroke is stronger, after a perfect dodge
 var strolls: bool = false
 var in_water: bool = false
 var skips: bool = true                     # the skipping stone; the end of story 1 brings it
@@ -40,6 +43,7 @@ func _init() -> void:
 	tongue.hero = self
 	add_child(tongue)
 	skill.hero = self
+	dodge.hero = self
 	add_child(skill)
 	repelled.connect(func(_hit: Dictionary, _chain: int, _at: Vector2) -> void: skill.gain(float(SkillBook.book().mana.repel)); _answers = 60)
 
@@ -63,9 +67,11 @@ func takes(from: CmbList, tall_px: float = 240.0) -> void:
 	feel.table["beetle"] = []
 	feel.table["up"] = []
 	feel.table["snatched"] = []
+	feel.table["dodge"] = []
 	guards(CmbDuel.learn((get_script() as Script).resource_path.get_base_dir().get_base_dir().path_join("data/duel.json")).get("guard", {}))
 
 
+var _turned: bool = false
 var gifts: Dictionary = {}                 # what his skills give together (SkillBook.sums)
 var _luck := RandomNumberGenerator.new()
 var _answers: int = 0                      # steps in which a stroke after a repel still counts twice
@@ -88,6 +94,7 @@ func gifted(sum: Dictionary) -> void:
 
 func _step() -> void:
 	_answers = maxi(_answers - 1, 0)
+	sharp = maxi(sharp - 1, 0)
 	if st == "attack" and gifts.has("flow") and _steps % 7 == 0 and CmbCounter.current != null and CmbCounter.current.count >= 30 and not attack.is_active(t):
 		t += 1
 	if on_floor or st in ["wall", "ledge", "swing"]:
@@ -122,6 +129,8 @@ func go(to: String) -> void:
 
 func _try_actions() -> void:
 	if st == "dead":
+		return
+	if dodge.tries() or st == "dodge":
 		return
 	if skill.tries() or skill.now != "" and st != "stand":
 		return
@@ -220,6 +229,8 @@ func _hit_with(r: Rect2i) -> void:
 	var blow := attack
 	if _answers > 0 and gifts.has("answer") or gifts.has("crit") and _luck.randf() < float(gifts.crit):
 		blow.damage = roundi(usual * 2.0)
+	if sharp > 0:
+		blow.damage = roundi(blow.damage * RemiDodge.TIMES)
 	if attack.name == "full_stop" and not connected and vel.y > 0.0:
 		_stops_on_them(position.y - vel.y)
 	super(r)
@@ -244,8 +255,14 @@ func _do_state() -> void:
 		"beetle": _on_his_back()
 		"up": _gets_up()
 		"snatched": vel = Vector2.ZERO
+		"dodge": dodge.runs()
 		_: super()
 	skill.runs()
+	if st == "dodge" or _turned:               # his picture turns, his numbers do not
+		_turned = st == "dodge"
+		var skin: Node = get_node_or_null("skin")
+		if skin != null:
+			skin.set("turned_by", dodge.turns())
 
 
 ## The list steers him also here.
@@ -369,7 +386,7 @@ func state() -> Dictionary:
 	var s := super()
 	if st == "stand" and _spun > 0 and stick.x == 0 and s.clip == "run":           # out of the whirl he comes down first, whatever speed is left
 		s.merge({"clip": "spin", "phase": "recovery", "t": 1.0 - float(_spun) / SPUN_STEPS}, true)
-	if st in ["gather", "pencil_wheel", "whirligig", "tongue", "swing", "thrown", "beetle", "up", "snatched"]:
+	if st in ["gather", "pencil_wheel", "whirligig", "tongue", "swing", "thrown", "beetle", "up", "snatched", "dodge"]:
 		s.attack = ""
 	match st:
 		"gather", "pencil_wheel", "whirligig":
@@ -381,6 +398,7 @@ func state() -> Dictionary:
 		"thrown": s.merge({"clip": "launched", "phase": "stun", "t": clampf(t / 24.0, 0.0, 1.0)}, true)
 		"beetle": s.merge({"clip": "beetle", "phase": "loop", "t": 0.0}, true)
 		"up": s.merge({"clip": "up", "phase": "active", "t": float(t) / UP}, true)
+		"dodge": s.merge({"clip": "idle" if dodge.kind == "aside" else "fall", "phase": "loop", "t": 0.0}, true)
 		"snatched": s.merge({"clip": "snatched", "phase": "loop", "t": 0.0}, true)
 		"wall": s.merge({"clip": "wall_slide", "phase": "loop"}, true)
 		"stand":

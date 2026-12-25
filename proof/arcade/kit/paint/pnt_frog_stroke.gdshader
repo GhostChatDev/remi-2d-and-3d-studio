@@ -49,7 +49,7 @@ void fragment() {
 		vec3 c = mix(white, vec3(0.16, 0.18, 0.24), shade * 0.70 * (1.0 - cut));
 		a = max(a, shade * 0.30 * (0.35 + 0.65 * head) * (1.0 - old));
 		c = mix(c, c * vec3(0.62, 0.62, 0.80), dark);
-		a *= inside * smoothstep(0.0, 0.06, x) * (1.0 - smoothstep(0.95, 1.0, x) * 0.6);
+		a *= inside * smoothstep(0.0, 0.06, x);
 		COLOR = vec4(c, clamp(a, 0.0, 0.94) * COLOR.a * (1.0 - smoothstep(0.80, 1.0, old)));
 	}
 }

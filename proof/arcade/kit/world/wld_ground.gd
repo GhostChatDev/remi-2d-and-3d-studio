@@ -19,6 +19,7 @@ var level: WldLevel
 var line: PackedInt32Array = []      # y of the ground for each px of x
 var boards: Array = []               # what one can jump up through: [{"from", "to", "line": PackedInt32Array, "wears"}]
 var pieces: Array = []               # the smoothed lines, for the picture: [{"points", "wears"}]
+var goes_down: int = HOLD                # px lower a step ahead that is still a hill and no edge (ActBody.ground_ahead)
 var _breaks: PackedInt32Array = []   # where the earth ends or makes a step
 var _carry: Dictionary = {}          # half width -> PackedInt32Array: what carries a box of that width with its middle at x
 

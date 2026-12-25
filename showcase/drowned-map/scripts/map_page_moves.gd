@@ -9,7 +9,7 @@ const MOVES: Array = [
 	["round_too", ["act_attack", "act_attack", "act_attack", "...", "act_attack"]], ["up", ["^", "act_attack"]], ["low", ["v", "act_attack"]],
 	["air_row", ["act_jump", "act_attack", "act_attack", "act_attack", "act_attack"]], ["air_dart", ["act_jump", ">", ">", "act_attack"]], ["stop", ["act_jump", "v", "act_attack"]],
 	["wheel", ["act_jump", "act_jump", "act_attack"]], ["rotor", ["act_jump", "act_jump", "act_attack*"]],
-	["whirl", ["act_special*"]], ["tongue", ["act_aim"]], ["guard", ["act_guard"]], ["roll", ["act_dash"]]]
+	["whirl", ["act_special*"]], ["tongue", ["act_aim"]], ["guard", ["act_guard"]], ["roll", ["act_dash"]], ["dodge", ["act_dash"]], ["back", ["v", "act_dash"]]]
 const SIGNS: Array[String] = ["Cross", "Circle", "Square", "Triangle"]
 const ARROWS: Dictionary = {">": Vector2.RIGHT, "<": Vector2.LEFT, "^": Vector2.UP, "v": Vector2.DOWN}
 

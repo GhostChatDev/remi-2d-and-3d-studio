@@ -194,6 +194,7 @@
 		"picture_fine": "fine",
 		"picture_middle": "middle",
 		"picture_fast": "fast",
+		"dodged": "Slipped!",
 		"tree": "Rose's skills",
 		"tree_points": "Points: {n}",
 		"tree_none": "No points now. Each new level brings one.",
@@ -338,7 +339,9 @@
 		"whirl": "Whirl",
 		"tongue": "Tongue",
 		"guard": "Guard, at the last moment: repel",
-		"roll": "Roll"
+		"roll": "Roll",
+		"dodge": "At the last moment: slip by",
+		"back": "Flip backwards"
 	},
 	"begin.1": "Two pencils, three people, and Old Cedar here, who is as heavy as I am. I can do that. I think.",
 	"henna_first.1": "Remi! There's flour on my list, flour on my door, and nothing to write with.",

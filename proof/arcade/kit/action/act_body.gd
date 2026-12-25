@@ -207,7 +207,10 @@ func wall_near(side: int, reach: int = 1) -> bool:
 func ground_ahead(side: int, ahead: int = 4) -> bool:
 	var b := box()
 	var x := b.end.x + ahead - 1 if side > 0 else b.position.x - ahead
-	return ActWorld.solid(Rect2i(x, b.end.y, 1, 2)) or ActWorld.one_way(b.end.y, x, x + 1)
+	var deep := 2                                # a hill that goes down is ground too, as far as a body is drawn down onto it
+	for map in ActWorld.maps:
+		deep = maxi(deep, int(map.get("goes_down")) if "goes_down" in map else 2)
+	return ActWorld.solid(Rect2i(x, b.end.y, 1, deep)) or ActWorld.one_way(b.end.y, x, x + 1)
 
 
 ## A moving block carries or pushes it. True when it could move all the way.

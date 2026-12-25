@@ -280,6 +280,7 @@ func build() -> void:
 		remi.place(stage.stands(MapWaves.wakes_at(beat.now())))
 	ActWorld.camera.follow(remi)
 	_learned()
+	stage.remi.dodged.connect(_dodged)
 	stage.remi.skill.mana = _mana if _mana >= 0.0 else stage.remi.skill.most * float(SkillBook.book().mana.starts)
 	_mote()
 	_health()
@@ -367,6 +368,11 @@ func _gift() -> void:
 	_slots()
 	_learned_late()
 	whisper.says("mote", "glad", tale.book.t("map_ui.tree_gift", {"key": screens.button_name("skill_1")}))
+
+
+func _dodged(_kind: String, _from: CmbFoe) -> void:
+	if stage.signs != null and stage.signs.numbers != null:
+		stage.signs.numbers.say(tale.book.t("map_ui.dodged"), stage.remi.middle() - Vector2(0, 150), 2, Vector2.ZERO, "gift")
 
 
 func _learned_late() -> void:

@@ -2,7 +2,7 @@
 
 For every builder, also in Ghost Code: read this page first. It says what is there, what comes next, whose files are whose, and how a build is made. The owner's words, 25 December 2026: stories 1 and 2 complete, with enemies, bosses, achievements, full settings and combos worth practising; then Steam, Android, iOS, itch.io. It is the owner's first game. What they say about how it feels goes before everything here.
 
-**Next, once the owner has said yes: Rose, mana and the 30 skills, `SKILLS.md`.** The owner also wants: attacks animated in full and fluid, a duel in which the repel is everything, and a ring of metal at each repel that one loves to hear.
+**Rose, mana and the 30 skills: `SKILLS.md` says what is built and what is open.** The owner also wants: attacks animated in full and fluid, a duel in which the repel is everything, and a ring of metal at each repel that one loves to hear.
 
 ## What is there (played by the owner once, in the browser: "I love it")
 | Part | State |
@@ -21,6 +21,9 @@ For every builder, also in Ghost Code: read this page first. It says what is the
 - Remi's bones are 60 % of the reckoning. On phones they are reckoned in every second step and shown halfway in the ones between (`PntBody.halves`); foes take turns (`PntSkin._takes_turns`).
 - What a fight needs is loaded behind the dark curtain (`MapWarm`). 30, 60 or as many pictures as the screen: `ActScaler.paces`.
 - Open: `test_remi_hands` is red since the combos (206 of 201 moves in part 1, similar in 2 to 4). Nothing was measured on a real phone.
+
+## Dodge and dash
+Roll at the last moment (13 steps before the blow can hit) = a perfect dodge, `scripts/remi_dodge.gd`: under a leaping bite, over a sweep or somebody large, aside from a thrust or a dive; slow motion, 12 mana, a sharper next stroke. Every new foe gets its line in `RemiDodge.WAYS`. Stick away from the nearest foe or down, and the roll: a flip backwards. `test_remi_dodge`, and `test_remi_air`: the air hangs on the pencil in each blow.
 
 ## Steps, in this order. Each one ends playable, tested, in a new build
 | | Step | Done when |
