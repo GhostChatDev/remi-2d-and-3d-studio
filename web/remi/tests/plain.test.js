@@ -64,6 +64,13 @@ test('undo with a name behind it asks first, undo with a wish behind it does bot
   for (const t of ['go back to the frog', 'undo the night', 'go back to the old music']) { const a = wish(t, first); assert.notStrictEqual(a.act, 'undo', t); assert.ok(a.offers && a.offers.some((o) => o.act === 'undo') || Object.keys(a.changes).length, t + ': ' + a.says); }
   const both = wish('undo and make it night', first); assert.deepStrictEqual([both.act, both.then], ['undo', 'make it night']); assert.deepStrictEqual(both.changes, {});
 });
+test('Run and shoot: whoever cannot beat the big one gets a weaker one, and more foes stand on his way, not in its hall', () => {
+  for (const t of ['i cant beat the boss', "I can't kill the big one", 'we can never beat the boss', 'the big one is too strong', 'the boss is too strong', 'the boss is too hard', 'give the boss less health', 'boss with less health']) assert.deepStrictEqual([H.sort(t, G.gun).way, line(G.gun, t)], ['free', 'The big one 50 to 30'], t);
+  assert.strictEqual(line(G.gun, 'boss with more health'), 'The big one 50 to 70'); assert.strictEqual(line(first, 'i cant beat the foes'), 'Foes 1 to 0');
+  const at = (g, s) => g.room.flatMap((l) => [...l].map((c, x) => (c === s ? x : -1)).filter((x) => x >= 0)), boss = at(G.gun, 'B')[0]; assert.ok(boss > 0);
+  for (const [t, s] of [['one more flyer', 'y'], ['more kettles', 'f'], ['add a stove', 'r'], ['two more flyers', 'y']]) { let g = G.gun; const was = at(g, s); for (let i = 0; i < 2; i++) g = C.change(g, wish(t, g).changes); const fresh = at(g, s).filter((x) => !was.includes(x)); assert.ok(fresh.length > 0 && fresh.every((x) => x < boss - 14), `${t}: at ${fresh}, the big one at ${boss}`); }
+  assert.doesNotMatch(wish('make it run and shoot', first).says, /big button/);
+});
 test('Run and shoot: flying things are flyers, and a hole that shall be closed is not opened', () => {
   for (const t of ['no flying things', 'remove the flying monsters', 'no flyers']) assert.strictEqual(line(G.gun, t), 'Flyers 2 to 0', t); assert.doesNotMatch(wish('close the holes', G.gun).says, /there is a gap/); assert.match(wish('close the holes', G.gun).says, /ground/);
 });

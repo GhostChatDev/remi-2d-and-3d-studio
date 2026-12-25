@@ -53,12 +53,15 @@
   function more(room, sign, n, kind) {
     var out = room, wide = room[0].length;
     for (var i = 0; i < n; i++) {
-      var like = [], best = null, far = -1, ground = places(out, 'fyr'.indexOf(sign) >= 0 ? sign === 'y' ? 7 : 3 : 1);
+      var hall, like = [], best = null, far = -1, ground = places(out, 'fyr'.indexOf(sign) >= 0 ? sign === 'y' ? 7 : 3 : 1);
       out.forEach(function (l, y) { for (var x = 0; x < wide; x++) if (l[x] === sign) like.push([x, y]); });
       var look = function (p) {
         var d = like.reduce(function (m, q) { return Math.min(m, Math.abs(p[0] - q[0]) + 2 * Math.abs(p[1] - q[1])); }, wide - Math.abs(p[0] - wide / 2) / 2);
         if (d > far + 0.01 && d > 2) { far = d; best = p; }
       };
+      if ('fyr'.indexOf(sign) >= 0 && (hall = out.reduce(function (m, l) { return Math.max(m, l.indexOf('B')); }, -1)) >= 0) {      // a new foe stands on his way, not in the hall of the big one, as long as there is room
+        var before = ground.filter(function (p) { return p[0] < hall - 15; }); before.forEach(look); if (best) ground = [];
+      }
       ground.forEach(look);
       if (!best && sign === 'o') ground.forEach(function (p) { for (var up = 1; up < 4 && at(out, p[0], p[1] - up) === '.'; up++) if (up > 1) look([p[0], p[1] - up]); });
       if (!best) break;

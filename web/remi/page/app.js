@@ -271,7 +271,7 @@
   function play(on) {
     if (on) {
       if (!ready) return;
-      returnTo = document.activeElement; draw(false); document.body.classList.add('playing');
+      returnTo = document.activeElement; draw(false); document.body.classList.add('playing'); Remi.frog.clear();
       Remi.game.send({ do: 'play' }); by('canvas').focus();
       var want = html.requestFullscreen || html.webkitRequestFullscreen;
       if (want) try { Promise.resolve(want.call(html)).then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) { /* the window is large enough too */ }

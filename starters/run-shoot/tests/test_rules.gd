@@ -24,6 +24,7 @@ func run() -> void:
 	await _shots()
 	await _ways()
 	await _big()
+	await _sky()
 	await _near()
 	await _hints()
 	await _sparks()
@@ -159,6 +160,25 @@ func _ways() -> void:
 		var points := hero.look_points()
 		check(Vector2(points.tip - points.hand).normalized().dot(Vector2(way).normalized()) > 0.85, "and that is where he points: %s" % hero.state().clip)
 		held = 0
+
+
+## However hard a gun kicks: thrown up by his own shot he stays in the picture, and can not land on an outer wall.
+func _sky() -> void:
+	await _again()
+	hero.place(_flat() + Vector2(room.map.tile * 4, 0))
+	held = ActInput.JUMP
+	await frames(12)
+	held = ActInput.JUMP | ActInput.DOWN
+	await frames(1)
+	hero.aim = Vector2.DOWN
+	hero._kick(true)
+	hero.vel.y = -40.0
+	var top := INF
+	for k in 60:
+		await physics_frame
+		top = minf(top, hero.position.y)
+	held = 0
+	check(top >= GameGunner.SKY - 2.0 and top < GameGunner.SKY + 40.0, "thrown up by his own shot he stays in the picture: highest at %.0f px" % top)
 
 
 func _big() -> void:

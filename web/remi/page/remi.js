@@ -51,6 +51,8 @@
   }
   /** Something else has changed since: what stands below his words is no longer the last thing that Undo takes back. */
   function settle() { acts.querySelectorAll('.receipt, [data-undo]').forEach(function (e) { e.remove(); }); }
+  /** Somebody plays now: Undo and Play stand somewhere else, and a tap beside the thumbs shall not take the game away. */
+  function clear() { acts.textContent = ''; bubble.classList.remove('must', 'whole'); fit(); }
   /** Something he remarks while one plays: only when he has nothing more important to say. */
   function remark(text, how) { if (Date.now() > busy) say(text, how); }
 
@@ -65,7 +67,7 @@
       words.addEventListener('click', function () { if (bubble.classList.contains('cut')) { bubble.classList.remove('cut'); bubble.classList.add('whole'); } });      // on a phone his words are cut after a few lines: a tap shows them all
       box.addEventListener('click', function () { hop(); say(lines[n++ % lines.length], { pose: 'cheer' }); });
     },
-    say: say, settle: settle, remark: remark, pose: pose, hop: hop, look: look,
+    say: say, clear: clear, settle: settle, remark: remark, pose: pose, hop: hop, look: look,
     still: function (on) { if (on) svg.setAttribute('data-still', ''); else svg.removeAttribute('data-still'); }
   };
 })(globalThis);
