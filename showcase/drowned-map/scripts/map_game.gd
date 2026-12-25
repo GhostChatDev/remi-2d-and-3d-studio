@@ -6,6 +6,7 @@ extends Node
 
 const DATA: String = "res://game/data/tale"
 const LIES: int = 120                    # steps from the last blow to the door he wakes at
+const STROLLS: Vector2 = Vector2(0.68, 0.80)      # a stick pushed less than this: he strolls, until it is pushed more than that
 const KEEPS: int = 600                   # steps between two saves on the way
 const SCARF: float = 1.35                # so much farther the roll goes with the scarf of reeds
 const LEARNS: Dictionary = {"pencil_wheel": "willow_bank", "whirligig": "ditch"}           # a move, and the room that teaches it
@@ -318,8 +319,15 @@ func is_quiet() -> bool:
 
 
 ## His buttons, without the moves that come later in the story.
+## A stick that is pushed half way lets him stroll (keys and the cross always push it all the way). Once he strolls it takes a clear push until he runs, or he would change to and fro.
+func _strolls() -> bool:
+	var push := maxf(Input.get_action_raw_strength("act_left"), Input.get_action_raw_strength("act_right"))
+	return push > 0.0 and push < (STROLLS.y if stage.remi.strolls else STROLLS.x)
+
+
 func _buttons() -> int:
 	var bits := screens.buttons()
+	stage.remi.strolls = _strolls() and not is_quiet()
 	if is_quiet():
 		if screens.top != null:
 			return folk.aside() if folk != null and screens.top.what == "talk" else 0

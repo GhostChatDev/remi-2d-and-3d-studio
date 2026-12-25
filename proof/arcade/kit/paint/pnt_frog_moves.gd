@@ -98,7 +98,7 @@ func blow_of(state: Dictionary) -> String:
 	var a: String = HIS_NAMES.get(state.get("attack", ""), "")
 	if a == "":
 		return super(state)
-	a = PntFrogBlow.ROWS[row].get(a, a)
+	a = PntFrogBlow.AIR_ROWS[air_row].get(PntFrogBlow.ROWS[row].get(a, a), PntFrogBlow.ROWS[row].get(a, a))
 	if a in PntFrogAir.MINE or PntFrogBlow.has(a):
 		return a if state.get("phase", "") in ["startup", "active", "recovery"] else ""
 	var one := state.duplicate()
@@ -107,6 +107,7 @@ func blow_of(state: Dictionary) -> String:
 
 
 var row: int = 1                           # in which of his two rows he fights now (PntFrogBlow.ROWS); a new row is the other one
+var air_row: int = 1                       # the same for the strokes in the air (AIR_ROWS)
 var _stroke_was: Array = ["", ""]
 
 
@@ -115,6 +116,9 @@ func _which_row(state: Dictionary) -> void:
 	var here := [str(state.get("attack", "")) if state.get("phase", "") in ["startup", "active", "recovery"] else "", str(state.get("phase", ""))]
 	if HIS_NAMES.get(here[0], here[0]) == "reed_1" and here[1] == "startup" and here != _stroke_was:
 		row = 1 - row
+	var name: String = HIS_NAMES.get(here[0], here[0])
+	if here[1] == "startup" and here != _stroke_was and (name == "round" or name == "wing_1" and HIS_NAMES.get(_stroke_was[0], _stroke_was[0]) != "round"):
+		air_row = 1 - air_row
 	_stroke_was = here
 
 
@@ -398,7 +402,7 @@ var _turned_by: float = 0.0
 
 ## Out of a roll or a wheel into something else, a blow of a foe too: he turns on the same way round, slower and slower, onto his feet, and never back against his swing.
 func _rolls_on(p: PackedFloat32Array, fresh: bool, running: bool) -> void:
-	if fresh and running and absf(_rolled.y) > HIS_ROLLS and not (clip in ["roll", "launched", "beetle", "ko"] or blow in ["pencil_wheel", "round", "vault"]):
+	if fresh and running and absf(_rolled.y) > HIS_ROLLS and not (clip in ["roll", "launched", "beetle", "ko"] or blow in ["pencil_wheel", "round", "vault", "wing_ball"]):
 		var rest := fposmod(-_rolled.x * signf(_rolled.y), 360.0)
 		if rest > 325.0:
 			rest -= 360.0
@@ -430,7 +434,7 @@ func _whirls_on(p: PackedFloat32Array, running: bool) -> void:
 		if rest > 320.0:
 			rest -= 360.0
 		_about_left = Vector3(0.0, clampf(1.8 * absf(rest) / PntFrogWhirl.FLIES, 5.0, 14.0), rest)
-	if ring >= 0.0 or blow == "gyre":
+	if ring >= 0.0 or blow in GYRES:
 		_about_left.x = -1.0
 	if _about_left.x >= 0.0:
 		_about_left.x += 1.0 if running else 0.0
@@ -440,7 +444,7 @@ func _whirls_on(p: PackedFloat32Array, running: bool) -> void:
 		if u >= 1.0:
 			_about_left.x = -1.0
 	if running:
-		_ringed = ring >= 0.0 or blow == "gyre" and _phase == "startup"
+		_ringed = ring >= 0.0 or blow in GYRES and _phase == "startup"
 
 
 ## A blow out of the run: his front foot stands, the freeze holds all of him, and then what is not foot runs on for a few steps: hips over the foot, chest after them, the scarf past him.
@@ -464,6 +468,7 @@ func _swings_past(p: PackedFloat32Array, was_clip: String, was_blow: String, run
 		solve.gust = Vector3(0.05, 0.012, 0.03)
 
 
+const GYRES: Array[String] = ["gyre", "wing_gyre"]      # the strokes in which he goes once round
 const SWINGS_PAST: Vector2 = Vector2(0.20, 16.0)      # body heights his hips run on, and steps until they are back over his feet
 var _was_fast: bool = false
 var _past_for: int = 0

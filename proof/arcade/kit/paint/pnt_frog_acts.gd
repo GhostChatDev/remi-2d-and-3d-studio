@@ -4,7 +4,8 @@ extends RefCounted
 ## his talk and the small things of life. PntFrogMoves asks does() for a move of the hero, talks() for his talk and lives() for what an act has on top of its poses.
 
 const WADDLES: Vector2 = Vector2(0.64, 0.60)       # body heights in one round of his walk, and the part of it in which a foot stands
-const LIFTS: Dictionary = {"walk": 0.075, "wade": 0.17}
+const STROLLS: Vector2 = Vector2(0.80, 0.58)       # the same when he strolls: longer and freer
+const LIFTS: Dictionary = {"walk": 0.105, "wade": 0.17}
 const SPEAKS: int = 74                     # steps of one gesture
 const KICKS: float = 0.42                  # how quickly he kicks on his back
 const SCRIBBLES: Array[String] = ["oar", "map"]
@@ -107,31 +108,56 @@ func _climbs(m: PntFrogMoves, t: float, wall: float) -> PackedFloat32Array:
 
 ## Toes out, from one side to the other, his head stays behind; in water he lifts his feet high.
 func _waddles(m: PntFrogMoves, c: String, t: float) -> PackedFloat32Array:
+	var strolls := c == "walk"
+	var way: Vector2 = STROLLS if strolls else WADDLES
 	if m._runs:
-		_far += m._gone(t)
+		_far += m._gone(t) / way.x
 	var p := m.get_pose(c)
 	m.behind = true
-	m.face = "calm" if c == "walk" else "whoops"
-	var u := fposmod(_far / WADDLES.x, 1.0)
-	var reach := WADDLES.x * WADDLES.y * 0.5
+	m.face = "calm" if strolls else "whoops"
+	var u := fposmod(_far, 1.0)
+	var reach := way.x * way.y * 0.5
 	for i: int in [PntPose.FOOT_R, PntPose.FOOT_L]:
 		var v := fposmod(u + (0.0 if i == PntPose.FOOT_R else 0.5), 1.0)
-		if v < WADDLES.y:
-			p[i] = lerpf(reach, -reach, v / WADDLES.y)
+		if v < way.y:
+			p[i] = lerpf(reach, -reach, v / way.y)
 			p[i + 1] = 0.0
-			p[i + 3] = 34.0 * smoothstep(0.75, 1.0, v / WADDLES.y)
+			p[i + 3] = 34.0 * smoothstep(0.75, 1.0, v / way.y) - 22.0 * (1.0 - smoothstep(0.0, 0.16, v / way.y))      # it comes down on its heel, and its long toes slap after it
 		else:
-			var w := (v - WADDLES.y) / (1.0 - WADDLES.y)
+			var w := (v - way.y) / (1.0 - way.y)
 			p[i] = lerpf(-reach, reach, w * w * (3.0 - 2.0 * w))
 			p[i + 1] = float(LIFTS[c]) * sin(PI * w)
 			p[i + 3] = lerpf(34.0, -22.0, w)
 	var side := sin(TAU * (u + 0.05))
-	p[PntPose.SIDE] += 7.0 * side
-	p[PntPose.TIP] -= 9.0 * side
-	p[PntPose.TILT] += 6.0 * sin(TAU * (u - 0.08))
-	p[PntPose.HIPS + 1] += 0.022 * cos(TAU * 2.0 * (u - 0.05))
 	p[PntPose.HIPS + 2] += 0.018 * side
-	p[PntPose.HAND_L] += 0.05 * side
+	if not strolls:
+		p[PntPose.SIDE] += 7.0 * side
+		p[PntPose.TIP] -= 9.0 * side
+		p[PntPose.TILT] += 6.0 * sin(TAU * (u - 0.08))
+		p[PntPose.HIPS + 1] += 0.022 * cos(TAU * 2.0 * (u - 0.05))
+		p[PntPose.HAND_L] += 0.05 * side
+		return p
+	# He strolls and has all the time in the world: every step springs, his free arm swings against his legs, his pencil rocks, and now and then he looks about
+	var on := smoothstep(0.0, 14.0, m._in)       # out of his guard he falls into it step by step
+	var ahead := on * cos(TAU * u)               # 1: his near foot is far before him
+	side *= on
+	var springs := on * cos(TAU * 2.0 * (u - 0.30))
+	p[PntPose.HIPS + 1] += 0.030 * springs
+	p[PntPose.HIPS] += 0.012 * on * sin(TAU * 2.0 * u) - 0.05 * (1.0 - on)      # first his body stays behind, so that the pencil comes down before it
+	p[PntPose.LEAN] -= 8.0 * (1.0 - on)
+	p[PntPose.YAW] -= 9.0 * ahead
+	p[PntPose.TWIST] += 14.0 * ahead
+	p[PntPose.SIDE] += 8.0 * side
+	p[PntPose.TIP] -= 11.0 * side
+	p[PntPose.LEAN] += 3.0 * cos(TAU * 2.0 * (u - 0.05))
+	p[PntPose.TILT] += 7.0 * sin(TAU * (u - 0.10))
+	p[PntPose.NOD] += 4.0 * cos(TAU * 2.0 * (u - 0.42)) - 7.0 * sin(TAU * _far / 5.0)
+	p[PntPose.LOOK] += 16.0 * sin(TAU * _far / 7.0)
+	p[PntPose.HAND_L] += 0.17 * ahead
+	p[PntPose.HAND_L + 1] += 0.055 * ahead * ahead
+	p[PntPose.HAND_R] -= 0.012 * ahead
+	p[PntPose.HAND_R + 1] += 0.018 * cos(TAU * 2.0 * (u - 0.40))
+	p[PntPose.AIM] += 6.0 * cos(TAU * 2.0 * (u - 0.46)) + 3.0 * ahead
 	return p
 
 

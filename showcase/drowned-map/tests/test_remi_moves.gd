@@ -46,6 +46,8 @@ func run() -> void:
 		await _changes(side)
 		await _quiet(side)
 		await _stays(side)
+		await _in_the_air(side)
+		await _strolls(side)
 		scene.world.free()
 
 
@@ -340,6 +342,59 @@ func _faces(what: String) -> void:
 				short += " %s %d" % [log_[i - 1].face, i - from]
 			from = i
 	check(short == "", "%s: each of his faces stays for 4 pictures at least:%s" % [what, short])
+
+
+## The four strokes of a leap, in one row and then in the other.
+func _in_the_air(side: int) -> void:
+	for row: Array in [["wing_gyre", "wing_mill", "wing_ball"], ["wing_1", "wing_2", "wing_3"]]:
+		var name := "in the air, %s, %d" % [row[0], side]
+		await _go(200, 0)
+		hero.facing = side
+		var foe: ActBody = scene.foe("dummy", Vector2(hero.position.x + side * 190, FLOOR - 330), {"patience": 999, "health": 9999})      # who hits is held up
+		foe.set_physics_process(false)
+		skin.moves.air_row = 1 if row[0] == "wing_gyre" else 0
+		log_.clear()
+		await _go(16, J)
+		for k in 4:
+			await _go(2, A)
+			for i in 40:
+				if k == 3 or hero.st == "attack" and hero.attack.allows("next", hero.t + 1, hero.connected):
+					break
+				await _go(1, 0)
+		foe.queue_free()
+		await _go(110, 0)
+		var seen: Array[String] = []
+		for o in log_:
+			if o.blow != "" and (seen.is_empty() or seen[-1] != o.blow):
+				seen.append(o.blow)
+		check(seen == ["round"] + row, "%s: these four, one after the other: %s" % [name, seen])
+		_clean(name)
+		_between(name)
+
+
+## He strolls: a foot that stands lies still, one of them always stands, his body springs and his free arm swings.
+func _strolls(side: int) -> void:
+	var name := "stroll %d" % side
+	await _go(120, 0)
+	hero.strolls = true
+	hero.facing = side
+	log_.clear()
+	await _go(200, R if side > 0 else L)
+	hero.strolls = false
+	await _go(60, 0)
+	_clean(name)
+	_between(name)
+	var full := log_.slice(20, 196)
+	check(full.all(func(o: Dictionary) -> bool: return o.clip == "walk"), name + ": he walks")
+	check(full.all(func(o: Dictionary) -> bool: return o.foot_l.y < 0.03 or o.foot_r.y < 0.045), name + ": one foot always stands")
+	var slid := 0.0
+	for i in range(1, full.size()):
+		slid = maxf(slid, minf(absf(full[i].foot_l.x - full[i - 1].foot_l.x), absf(full[i].foot_r.x - full[i - 1].foot_r.x)))
+	check(slid < 4.0, "%s: the foot that stands lies still, %.1f px a picture" % [name, slid])
+	var ahead := full.map(func(o: Dictionary) -> float: return o.at_l.x)
+	check(ahead.max() - ahead.min() > 60.0, "%s: his free arm swings by %.0f px" % [name, ahead.max() - ahead.min()])
+	var hips := full.map(func(o: Dictionary) -> float: return o.hips)
+	check(hips.max() - hips.min() >= 0.04 and hips.max() - hips.min() <= 0.10, "%s: he springs by %.3f" % [name, hips.max() - hips.min()])
 
 
 ## Each stroke with nothing after it: the way of the pencil home is calm.

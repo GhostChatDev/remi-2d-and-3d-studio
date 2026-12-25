@@ -186,7 +186,7 @@ func _flash_now(lit: bool) -> float:
 	return super(lit) * HIS_FLASH
 
 
-const HIS_QUICK: Array[String] = ["gyre", "round", "pencil_wheel", "wing_1", "wing_2", "wing_3", "stone"]        # in the air he is away at once: what he drew goes twice as fast
+const HIS_QUICK: Array[String] = ["gyre", "round", "pencil_wheel", "wing_1", "wing_2", "wing_3", "wing_gyre", "wing_mill", "wing_ball", "stone"]        # in the air he is away at once: what he drew goes twice as fast
 
 
 func _smears(_how: Dictionary) -> void:

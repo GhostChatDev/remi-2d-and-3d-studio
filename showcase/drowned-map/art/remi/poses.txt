@@ -1019,6 +1019,115 @@ hips 0.06 0.470 0
 foot_r -0.28 0.30 0.10 100 40
 foot_l -0.12 0.24 -0.07 80 8
 
+// --- and the other row in the air: once round himself, the eraser over the top, and a somersault into the great blow ---
+
+pose wing_gyre.wind
+like gyre.wind
+hips 0.0 0.470 0
+foot_r -0.10 0.22 0.12 60 60
+foot_l 0.12 0.28 -0.08 40 10
+lean 8
+bend 16
+
+pose wing_gyre.go
+like gyre.go
+hips 0.01 0.480 0
+foot_r -0.08 0.24 0.11 70 60
+foot_l 0.08 0.30 -0.06 60 10
+
+pose wing_gyre.open
+like gyre.open
+hips 0.03 0.480 0
+foot_r -0.20 0.18 0.13 80 70
+foot_l 0.12 0.24 -0.09 50 8
+
+pose wing_gyre.hit
+like gyre.hit
+hips 0.05 0.470 0
+foot_r -0.28 0.18 0.12 84 50
+foot_l 0.14 0.24 -0.08 34 6
+
+pose wing_gyre.past
+like gyre.past
+hips 0.06 0.460 0
+foot_r -0.28 0.22 0.12 88 40
+foot_l 0.08 0.24 -0.08 46 6
+
+pose wing_gyre.end
+like gyre.end
+hips 0.05 0.460 0
+foot_r -0.24 0.20 0.11 80 40
+foot_l 0.08 0.24 -0.08 46 6
+
+pose wing_mill.wind
+like mill.wind
+hips 0.04 0.470 0
+foot_r -0.16 0.18 0.12 70 50
+foot_l 0.14 0.26 -0.08 30 8
+
+pose wing_mill.pass
+like mill.pass
+hips 0.03 0.490 0
+foot_r -0.10 0.24 0.13 70 60
+foot_l 0.14 0.24 -0.08 40 10
+
+pose wing_mill.over
+like mill.over
+hips 0.04 0.500 0
+foot_r -0.22 0.16 0.13 70 70
+foot_l 0.12 0.20 -0.08 40 10
+
+pose wing_mill.hit
+like mill.hit
+hips 0.08 0.470 0
+foot_r -0.28 0.24 0.11 88 50
+foot_l 0.12 0.26 -0.08 50 6
+
+pose wing_mill.past
+like mill.past
+hips 0.09 0.460 0
+foot_r -0.27 0.26 0.11 92 46
+foot_l 0.08 0.27 -0.08 56 6
+
+pose wing_mill.end
+like mill.end
+hips 0.07 0.460 0
+foot_r -0.22 0.22 0.11 80 46
+foot_l 0.08 0.24 -0.08 46 6
+
+pose wing_ball.wind
+like vault.wind
+hips 0.0 0.480 0
+lean 12
+bend 18
+foot_r -0.10 0.20 0.12 70 60
+foot_l 0.06 0.26 -0.07 70 12
+open 0.4
+
+pose wing_ball.in
+like vault.ball
+hips 0.02 0.500 0
+foot_r -0.06 0.28 0.13 60 56
+foot_l 0.04 0.32 -0.09 50 4
+
+pose wing_ball.over
+like vault.over
+hips 0.04 0.500 0
+foot_r -0.24 0.10 0.11 100 50
+foot_l -0.12 0.14 -0.06 90 12
+
+pose wing_ball.hit
+like ferry.hit
+hips 0.07 0.470 0
+foot_r -0.28 0.30 0.10 100 40
+foot_l -0.12 0.26 -0.07 80 8
+
+pose wing_ball.end
+like wing_ball.hit
+hips 0.06 0.460 0
+foot_r -0.24 0.24 0.10 86 40
+foot_l -0.04 0.22 -0.07 60 8
+
 // --- the compass: the point goes into the ground at 0, he flies round it ---
 
 pose spin.wind
@@ -1627,6 +1736,7 @@ look 46
 hand_l 0.06 -0.20 -0.24
 elbow_l -0.8 -0.3 -0.7
 open 0.6
+hand_r 0.085 -0.10 0.305
 
 pose wade
 like walk
