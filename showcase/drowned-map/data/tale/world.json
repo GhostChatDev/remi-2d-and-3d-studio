@@ -2,10 +2,12 @@
 	"areas": {
 		"landing": {"order": 1, "level": 1, "colour": "#b98a5a"},
 		"meadow": {"order": 2, "level": 3, "colour": "#8a9a58"},
-		"ferry_road": {"order": 3, "level": 4, "colour": "#5d6f8f"}
+		"ferry_road": {"order": 3, "level": 8, "colour": "#5d6f8f"},
+		"paper_wood": {"order": 4, "level": 10, "colour": "#b8903f"},
+		"paper_tower": {"order": 5, "level": 12, "colour": "#4d5f86"}
 	},
 	"rooms": {
-		"landing": {"area": "landing", "at": [0, 0], "size": [3, 1], "doors": {"L": {"to": "field", "letter": "L", "needs": "flag odo_gone"}}},
+		"landing": {"area": "landing", "at": [0, 0], "size": [3, 1], "doors": {"L": {"to": "field", "letter": "L", "needs": "flag odo_gone"}, "Z": {"to": "wood_path", "letter": "L", "needs": "flag to_tower"}}},
 		"field": {"area": "meadow", "at": [3, 0], "size": [2, 1], "doors": {"L": {"to": "landing", "letter": "L"}, "R": {"to": "willow_bank", "letter": "L", "needs": "cleared field"}},
 			"foes": {"X": {"who": ["nibbler", "nibbler", "nibbler_small", "nibbler", "nibbler_small", "nibbler_long", "nibbler", "nibbler_small"], "once": true}}},
 		"willow_bank": {"area": "meadow", "at": [5, 1], "size": [2, 1], "doors": {"L": {"to": "field", "letter": "R"}, "R": {"to": "broken_lamp", "letter": "L", "needs": "cleared willow_bank"}},
@@ -26,7 +28,19 @@
 		"nets": {"area": "ferry_road", "at": [16, 0], "size": [2, 1], "doors": {"L": {"to": "toll_house", "letter": "R"}, "R": {"to": "market", "letter": "L", "needs": "cleared nets"}},
 			"finds": {"B": {"item": "river_bottle", "when": "flag beat.nets.eels", "does": ["set bottle", "talk bottle_found"]}},
 			"foes": {"X": {"who": ["eel", "nibbler_small", "eel", "nibbler", "nibbler_long", "nibbler"], "once": true}}},
-		"market": {"area": "ferry_road", "at": [18, 1], "size": [2, 1], "doors": {"L": {"to": "nets", "letter": "R"}},
-			"finds": {"G": {"item": "little_bell", "when": "quest bell on", "does": ["talk bell_found"]}}}
+		"market": {"area": "ferry_road", "at": [18, 1], "size": [2, 1], "doors": {"L": {"to": "nets", "letter": "R"}, "R": {"to": "mill_wall", "letter": "L", "needs": "cleared market"}},
+			"finds": {"G": {"item": "little_bell", "when": "quest bell on", "does": ["talk bell_found"]}}},
+		"mill_wall": {"area": "ferry_road", "at": [20, 0], "size": [3, 1], "doors": {"L": {"to": "market", "letter": "R"}},
+			"foes": {"X": {"who": ["lancer", "nibbler_small", "flitter_pale", "nibbler_long", "flitter", "nibbler", "old_nibbler", "warden"], "once": true}}},
+		"wood_path": {"area": "paper_wood", "at": [0, 4], "size": [3, 1], "doors": {"L": {"to": "landing", "letter": "S", "needs": "flag home"}, "R": {"to": "stag_clearing", "letter": "L", "needs": "cleared wood_path"}},
+			"foes": {"X": {"who": ["paper_fox", "paper_crane", "paper_fox", "lancer", "nibbler_long", "paper_crane"], "once": true}}},
+		"stag_clearing": {"area": "paper_wood", "at": [3, 4], "size": [2, 1], "doors": {"L": {"to": "wood_path", "letter": "R"}, "R": {"to": "ink_cellar", "letter": "L", "needs": "cleared stag_clearing"}},
+			"foes": {"X": {"who": ["folded_stag", "paper_fox", "paper_crane"], "once": true}}},
+		"ink_cellar": {"area": "paper_tower", "at": [5, 5], "size": [3, 1], "doors": {"L": {"to": "stag_clearing", "letter": "R"}, "R": {"to": "high_stair", "letter": "L", "needs": "cleared ink_cellar"}},
+			"foes": {"X": {"who": ["blot", "blot_small", "eel", "paper_fox"], "once": true}}},
+		"high_stair": {"area": "paper_tower", "at": [8, 4], "size": [3, 1], "doors": {"L": {"to": "ink_cellar", "letter": "R"}, "R": {"to": "tower_roof", "letter": "L", "needs": "cleared high_stair"}},
+			"foes": {"X": {"who": ["lancer", "paper_crane", "blot", "paper_fox", "nibbler", "old_nibbler"], "once": true}}},
+		"tower_roof": {"area": "paper_tower", "at": [11, 3], "size": [2, 1], "doors": {"L": {"to": "high_stair", "letter": "R"}},
+			"foes": {"X": {"who": ["fisher"], "once": true}}}
 	}
 }

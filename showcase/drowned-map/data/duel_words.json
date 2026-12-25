@@ -9,6 +9,16 @@
 		"kneels": "That is it! One tap, on the cap.",
 		"done": "Ha! Come back any time."
 	},
+	"fisher": {
+		"hello": "Hold still.",
+		"rises": ["Then all of them. At once.", "You bite well."],
+		"done": "So deep."
+	},
+	"warden": {
+		"hello": "Come and look into it.",
+		"rises": ["It burns. How can you stand it?", "Then in the dark."],
+		"done": "So heavy."
+	},
 	"toll_keeper": {
 		"hello": "One coin. For the crossing.",
 		"rises": "One lamp still burns.",

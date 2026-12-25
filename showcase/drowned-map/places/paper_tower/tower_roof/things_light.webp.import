@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://somn28q3yrq6"
+path="res://.godot/imported/things_light.webp-c728764889e08efb691b74ab4d1a39b8.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/tower_roof/things_light.webp"
+dest_files=["res://.godot/imported/things_light.webp-c728764889e08efb691b74ab4d1a39b8.image"]
+
+[params]
+

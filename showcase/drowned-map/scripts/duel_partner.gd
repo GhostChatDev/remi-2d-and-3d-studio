@@ -31,8 +31,23 @@ static func odo(scene: CmbScene, at: Vector2, of_seed: int = 5) -> DuelPartner:
 
 
 static func toll_keeper(scene: CmbScene, at: Vector2, of_seed: int = 5) -> DuelPartner:
-	var p := make(scene, "toll_keeper", "res://game/art/toll_keeper", at, of_seed)
-	p.lamps = DuelLamps.on(p.foe, p.skin, ["lamp_b_1", "lamp_a_1"])
+	return keeper(scene, "toll_keeper", at, of_seed)
+
+
+## Whoever stands in a story and has lamps: a figure of this game, and its lamps in the order in which they go out.
+const LAMPS: Dictionary = {"toll_keeper": ["lamp_b_1", "lamp_a_1"], "warden": ["lamp_b_1", "lamp_c_1", "lamp_a_1"], "fisher": ["lamp_c_1", "lamp_b_1", "lamp_a_1"]}
+
+
+static func keeper(scene: CmbScene, name: String, at: Vector2, of_seed: int = 5) -> DuelPartner:
+	var p := make(scene, name, "res://game/art/" + name, at, of_seed)
+	var which: Array[String] = []
+	which.assign(LAMPS[name])
+	p.lamps = DuelLamps.on(p.foe, p.skin, which)
+	if name == "warden":
+		p.lamps.tones[2] = Color("#7fc4ff")            # the one that drinks
+	if name == "fisher":
+		for i in 3:
+			p.lamps.tones[i] = Color("#8ff0ff")
 	return p
 
 

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c3w025nq7ik4f"
+path="res://.godot/imported/sky.webp-56e02fc1dbe05d32a70daa3b6ff87c34.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/sky.webp"
+dest_files=["res://.godot/imported/sky.webp-56e02fc1dbe05d32a70daa3b6ff87c34.image"]
+
+[params]
+

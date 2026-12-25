@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cui3a8pleq7ac"
+path="res://.godot/imported/ends_light.webp-d6d06ac4957c6c2d0cab2ed478e434e2.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/ends_light.webp"
+dest_files=["res://.godot/imported/ends_light.webp-d6d06ac4957c6c2d0cab2ed478e434e2.image"]
+
+[params]
+

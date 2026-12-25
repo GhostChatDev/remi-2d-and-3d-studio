@@ -15,14 +15,16 @@ const HURRIES: float = 3.3                 # from here she takes two steps for o
 const LIT := Color(1.13, 1.12, 1.12)       # she has to be read beside him, also at night
 const BUBBLE: int = 22                     # steps without a floor until the bubble is round her
 const WATER := [Color("#1b6f88"), Color("#45bccd"), Color("#c8f3f5")]
-const CASTS: Dictionary = {"wave": ["wave", 17], "frost_breath": ["frost", 13]}       # act, and the step in which it leaves her hand
+const CASTS: Dictionary = {"wave": ["wave", 17], "frost_breath": ["frost", 13], "ice_needles": ["ball", 8], "ice_step": ["frost", 9], "soft_rain": ["wave", 17], "water_coat": ["ball", 8], "ice_mirror": ["frost", 13], "frozen_river": ["frost", 13]}       # act, and the step in which it leaves her hand
 
 static var _book: Dictionary = {}
+static var _tale: TalGame = null           # whose story it is: from it she knows what she remembers already
 
 var game: MapGame
 var hero: RemiHero
 var skin: PntSkin
 var frost: NerinFrost
+var arts: NerinArts
 var facing: float = 1.0
 var on_floor: bool = true
 var vel: Vector2 = Vector2.ZERO
@@ -60,18 +62,24 @@ static func of(g: MapGame) -> NerinMate:
 	n.name = "nerin"
 	n.game = g
 	n.hero = g.stage.remi
+	_tale = g.tale
 	n.z_index = -1
 	n.process_physics_priority = 3
 	n._dice.seed = 41
 	g.view.world.add_child(n)
 	n.frost = NerinFrost.new()
 	n.frost.hero = n.hero
-	n.frost.numbers = book()
+	n.frost.numbers = book().duplicate(true)
+	n._remembers()
 	n.frost.broke.connect(func(f: CmbFoe) -> void:
 		n.together += 1
 		if g.stage != null and g.stage.signs != null and g.stage.signs.numbers != null:
 			g.stage.signs.numbers.say(g.tale.book.t("map_ui.ice"), f.middle() - Vector2(0, 130), 2, Vector2.ZERO, "gift"))
 	g.view.world.add_child(n.frost)
+	n.arts = NerinArts.new()
+	n.arts.mate = n
+	n.arts.z_index = 7
+	g.view.world.add_child(n.arts)
 	n._over.z_index = 10
 	n._over.top_level = true
 	n._over.draw.connect(n._paint)
@@ -128,6 +136,9 @@ func _physics_process(_delta: float) -> void:
 	if ActStep.running():
 		_t += 1
 		_records()
+		if _t % 40 == 0 and not game.is_quiet() and not game.is_fighting():
+			for id in _remembers():
+				game.whisper.says("nerin", "glad", game.tale.book.t("map_ui.nerin_new", {"what": game.tale.book.t("nerin." + id)}))
 		_walks()
 		_fights()
 		_moves_water()
@@ -233,7 +244,7 @@ static func row(id: String) -> Dictionary:
 
 
 static func can(id: String) -> bool:
-	return row(id).get("ready", false)
+	return row(id).get("ready", false) and (not row(id).has("from") or _tale != null and is_instance_valid(_tale) and TalAsk.yes(row(id).from, _tale))
 
 
 func _hit(_name: String, results: Variant) -> void:
@@ -248,6 +259,21 @@ func calls() -> bool:
 	if not uses(chosen):
 		_asked = 45
 	return true
+
+
+## What she knows by now; cold hands make her ice last. -> what is new since the last time
+func _remembers() -> Array[String]:
+	var out: Array[String] = []
+	var known: Array = game.tale.now.get_or_add("nerin_knows", [])
+	for id: String in book().skills:
+		if can(id) and not id in known:
+			known.append(id)
+			if row(id).has("from"):
+				out.append(id)
+	if can("cold_hands"):
+		for word: String in ["wet", "dry", "leader"]:
+			frost.numbers.ice[word] = roundi(float(book().ice[word]) * float(book().arts.cold_hands))
+	return out
 
 
 func uses(id: String) -> bool:
@@ -287,7 +313,7 @@ func _fights() -> void:
 		return
 	if foe == null or not on_floor or _going or game.is_quiet():
 		return
-	if meter >= float(b.meter.most) and _around(3.0) >= int(b.alone) and uses(chosen):
+	if meter >= float(b.meter.most) and _around(3.0) >= int(b.alone) and chosen != "ice_step" and uses(chosen):
 		return
 	if _wait <= 0:
 		_wait = int(b.ball.every) + _dice.randi_range(-12, 16)
@@ -315,6 +341,7 @@ func _lets_go(id: String) -> void:
 		"frost_breath":
 			_breath = {"age": 0, "way": facing, "done": {}}
 			SndBox.play("duel_frost", self, 0.04)
+		_: arts.begins(id)
 
 
 func _blow(name_: String, damage: float, way: float, more: Dictionary = {}) -> Dictionary:

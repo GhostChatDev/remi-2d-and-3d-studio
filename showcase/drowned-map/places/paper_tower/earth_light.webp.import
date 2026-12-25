@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dye0ju3yitluq"
+path="res://.godot/imported/earth_light.webp-59156e86d0f37bc6f6a0fbe691723f21.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/earth_light.webp"
+dest_files=["res://.godot/imported/earth_light.webp-59156e86d0f37bc6f6a0fbe691723f21.image"]
+
+[params]
+

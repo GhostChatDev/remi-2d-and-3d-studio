@@ -79,6 +79,8 @@ func step(x: float, on_floor: bool = true) -> Array:
 	if _over(row, x, on_floor):
 		tale.set_flag(flag(row.id), true)
 		at += 1
+		while at < rows.size() and is_done(rows[at].id):          # he fights an old one again: what came after it has been told
+			at += 1
 		begun = false
 		out.append(["done", row])
 	elif row.has("hint") and (quiet - int(all().hint_after * STEPS)) % int(all().hint_again * STEPS) == 0 and quiet >= int(all().hint_after * STEPS):

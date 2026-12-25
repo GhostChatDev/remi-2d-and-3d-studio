@@ -43,6 +43,9 @@ func _lines(all: Control) -> void:
 			all.add_child(look.button(t("map_ui.tree") + ("  (%d)" % g.now.free if g.now.free > 0 else ""), func() -> void: host.open("tree"), "tree"))
 		if "nerin" in g.now.flags:
 			all.add_child(look.button(t("map_ui.nerin"), func() -> void: host.open("nerin"), "nerin"))
+		if not MapRank.won(g).is_empty() and (g.now.has("again") or not (host.get_parent() is MapGame and (host.get_parent() as MapGame).is_fighting())):
+			all.add_child(look.button(t("map_ui.again"), func() -> void: host.open("again"), "again"))
+		all.add_child(look.button(t("map_ui.deeds") + "  (%d/%d)" % [(g.now.get("deeds", []) as Array).size(), MapDeeds.book().size()], func() -> void: host.open("deeds"), "deeds"))
 	for line: Array in LINES:
 		all.add_child(_line(line[0], line[1]))
 	all.add_child(look.button(t("map_ui.moves"), func() -> void: host.open("moves"), "moves"))

@@ -42,7 +42,7 @@ func _into(room: String, flags: Array = [], letter: String = "L") -> void:
 	while game.screens.top != null:
 		game.screens.close()
 	game.whisper.hush()
-	var order := ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market"]
+	var order := ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market", "mill_wall", "wood_path", "stag_clearing", "ink_cellar", "high_stair", "tower_roof"]
 	for r: String in order.slice(0, order.find(room)):
 		game.tale.now.seen[r] = []
 		if r != "landing":

@@ -13,6 +13,7 @@ evening_sky jetties: bars veil bank
 evening_sky toll_house: waves veil bank
 evening_sky nets: veil waves
 evening_sky market: veil feathers
+evening_sky mill_wall: cover rags
 wind: 0.3
 weather: haze
 veil: 2.2

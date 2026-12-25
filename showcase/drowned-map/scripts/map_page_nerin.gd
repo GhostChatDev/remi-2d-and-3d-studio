@@ -61,7 +61,7 @@ func chosen() -> String:
 
 func _press(id: String) -> void:
 	var row := NerinMate.row(id)
-	if id == _shown and row.kind != "self" and row.ready:
+	if id == _shown and row.kind != "self" and NerinMate.can(id):
 		g.now["nerin_skill"] = id
 		var game := host.get_parent() as MapGame
 		if game != null and game.nerin != null:
@@ -75,7 +75,7 @@ func _shows(id: String) -> void:
 	var row := NerinMate.row(id)
 	_name.text = t("nerin." + id) + ("" if float(row.cost) <= 0.0 else "   (%s)" % t("map_ui.nerin_cold", {"n": int(row.cost)}))
 	_says.text = t("nerin.%s.says" % id)
-	if not row.ready:
+	if not NerinMate.can(id):
 		_state.text = t("map_ui.nerin_later")
 	elif row.kind == "self":
 		_state.text = t("map_ui.nerin_self")
@@ -94,12 +94,12 @@ func _paint(b: Button, id: String) -> void:
 	if id == _shown:
 		b.draw_rect(Rect2(Vector2(2, 2), b.size - Vector2(4, 4)), Color(look.gold, 0.18))
 		b.draw_rect(Rect2(Vector2(2, 2), b.size - Vector2(4, 4)), look.gold, false, 2.0)
-	drop(b, at, r, 1.0 if row.ready else 0.0, Color(LEAD, 0.30) if not row.ready else BLUE)
-	if id == chosen() and row.ready:
+	drop(b, at, r, 1.0 if NerinMate.can(id) else 0.0, Color(LEAD, 0.30) if not NerinMate.can(id) else BLUE)
+	if id == chosen() and NerinMate.can(id):
 		b.draw_arc(at, r * 1.35, 0.0, TAU, 32, look.gold, r * 0.16, true)
 	var font := look.theme.default_font
 	var size_ := roundi(look.size * 0.98)
-	b.draw_string(font, Vector2(r * 3.4, b.size.y * 0.5 + size_ * 0.35), t("nerin." + id), HORIZONTAL_ALIGNMENT_LEFT, b.size.x - r * 3.6, size_, Color(LEAD, 1.0 if row.ready else 0.45))
+	b.draw_string(font, Vector2(r * 3.4, b.size.y * 0.5 + size_ * 0.35), t("nerin." + id), HORIZONTAL_ALIGNMENT_LEFT, b.size.x - r * 3.6, size_, Color(LEAD, 1.0 if NerinMate.can(id) else 0.45))
 
 
 ## A drop of water, so full. The bar at the top of the picture draws it too.

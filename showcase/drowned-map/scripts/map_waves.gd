@@ -124,11 +124,17 @@ func _come(row: Dictionary) -> void:
 		if weak:
 			f.data = f.data.duplicate()
 			f.data.damage = maxi(1, roundi(float(f.data.damage) * MapSettings.EASY_HURT))
+		if MapRank.is_harder(play.tale) and play.tale.now.has("again"):
+			f.data = f.data.duplicate()
+			f.data.damage = roundi(float(f.data.damage) * MapRank.HARDER.y)
+			f.data.hp = roundi(float(f.data.hp) * MapRank.HARDER.x)
+			f.hp = int(f.data.hp)
 		var id: String = names[i]
 		f.died.connect(func(_f: ActFoe) -> void:
 			if is_instance_valid(play):
 				var xp: int = play.tale.book.foes[id].xp
 				play.tale.beat(id)
+				MapDeeds.counts(play.tale, "foes")
 				var more := roundi(xp * float(SkillBook.sums(play.tale).get("xp", 0.0)))
 				play.tale.levels.add(more)
 				stage.remi.skill.gain(float(SkillBook.book().mana.beaten))

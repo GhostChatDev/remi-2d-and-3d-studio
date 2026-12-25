@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d3q4l3pbx11c0"
+path="res://.godot/imported/hills_light.webp-a360930e179737420dab524400e3c24e.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/hills_light.webp"
+dest_files=["res://.godot/imported/hills_light.webp-a360930e179737420dab524400e3c24e.image"]
+
+[params]
+

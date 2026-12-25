@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bbso5bcfpjph"
+path="res://.godot/imported/shore.webp-caf70d69279719ce6cb69b8e5fdf5e5e.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/shore.webp"
+dest_files=["res://.godot/imported/shore.webp-caf70d69279719ce6cb69b8e5fdf5e5e.image"]
+
+[params]
+

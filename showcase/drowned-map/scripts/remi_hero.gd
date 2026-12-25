@@ -337,6 +337,9 @@ func _sparks() -> void:
 func take(hit: Dictionary) -> String:
 	if st in ["beetle", "up", "snatched"]:
 		return "miss"
+	if skill.mate != null and is_instance_valid(skill.mate) and st != "guard" and hit.get("kind", "") == "blow" and skill.mate.arts.shields(hit):          # Nerin's coat or her mirror
+		hurt.safe = maxi(hurt.safe, 26)
+		return "block"
 	if skill.arts.bark > 0 and hit.get("kind", "") == "blow":            # bark: it costs him something, and he does not even look up
 		var left := maxi(roundi(float(hit.get("damage", 1)) * RemiArts.BARK.y), 1)
 		if left < hp:

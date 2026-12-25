@@ -48,10 +48,24 @@ func come(who: Variant, places: Array, over: Dictionary = {}) -> Array[CmbFoe]:
 		var there := at + Vector2(-inward * (i / places.size()) * foe.hero_px * 0.62, -foe.hero_px * float(foe.data.over))
 		foe.place(_free_place(foe, there, inward * foe.hero_px * 0.25))
 		foe.go("move")
+		if names[i] == "blot":
+			foe.died.connect(_splits)
 		foe.rest_left = 26 + dice.randi_range(0, 46)
 		out.append(foe)
 	_fighting = not out.is_empty()
 	return out
+
+
+## A great blot falls apart into two small ones.
+func _splits(f: ActFoe) -> void:
+	var at := f.position
+	(func() -> void:
+		if is_instance_valid(scene) and ActWorld.hero != null:
+			for side: float in [-1.0, 1.0]:
+				var small := MapFoe.put(scene, "blot_small", at + Vector2(side * 70.0, -40.0))
+				small.go("move")
+				small.rest_left = 70
+			_fighting = true).call_deferred()
 
 
 ## One with a spear and a head of his own. In a crowd he waits for his turn as they do.

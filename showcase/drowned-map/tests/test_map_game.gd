@@ -2,8 +2,8 @@ extends TestKit
 ## All of it with keys, from the title to the first lamp: once in a good way, once in a clumsy one. On the way it is saved, left and gone on with.
 ##   -- only=good      -- say=1 tells what happened when
 
-const MOST: int = 60 * 60 * 24          # 14 minutes to the end of the jetties, four for the toll house, five for the nets
-const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market"]
+const MOST: int = 60 * 60 * 55          # 14 minutes to the end of the jetties, four for the toll house, five for the nets
+const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market", "mill_wall", "wood_path", "stag_clearing", "ink_cellar", "high_stair", "tower_roof"]
 
 var words: Dictionary = {}
 
@@ -58,7 +58,7 @@ func _play(good: bool, slow: bool = false) -> void:
 		last = at
 		if "jetties" in game.tale.now.cleared and not words.has("jetties"):
 			words["jetties"] = i
-		if "market" in game.tale.now.cleared and game.screens.top == null and game.moments.runs == "":
+		if "beat.tower_roof.over" in game.tale.now.flags and game.screens.top == null and game.moments.runs == "":
 			break
 		if since > 60 * 100:
 			print("  foes left: ", game.stage.scene.crowd.alive().map(func(f: CmbFoe) -> String: return "%s %d,%d %s %s" % [f.get("kind_name"), f.position.x, f.position.y, f.st, f.hp]), " fights ", game.play.fights, " turns ", game.stage.scene.crowd.turns)
@@ -72,6 +72,8 @@ func _play(good: bool, slow: bool = false) -> void:
 	for room in ROOMS:
 		check(seen.has(room), "%s: he came to %s" % [name_, room])
 	check("lamp_lit" in game.tale.now.flags and "told" in game.tale.now.flags, name_ + ": the first lamp burns")
+	for job: String in ["crossing", "market", "lantern", "paper"]:
+		check(game.tale.quests.is_in(job, "done"), "%s: the job %s is done" % [name_, job])
 	check(game.tale.quests.is_in("ferry", "done") and "compass" in game.tale.now.flags, name_ + ": Odo's compass is found")
 	check(int(words.get("jetties", MOST)) < 60 * 60 * 14, name_ + ": over the jetties in less than 14 minutes: %.1f" % (int(words.get("jetties", MOST)) / 3600.0))
 	check(game.tale.quests.is_in("crossing", "done"), name_ + ": the toll is paid")
@@ -83,7 +85,7 @@ func _play(good: bool, slow: bool = false) -> void:
 	if good:
 		check(game.tale.quests.is_in("nets", "done"), "the job of the nets is done")
 		check(f.chain >= 30, "chains of thirty and more: %d" % f.chain)
-		check(f.deaths <= 1, "it hardly falls: %d" % f.deaths)
+		check(f.deaths <= 2, "it hardly falls, not more than once in a story: %d" % f.deaths)
 	check(game.tale.quests.is_in("road", "done") and game.tale.quests.is_in("pencils", "done"), name_ + ": both jobs of the story are done")
 	bot.free()
 	if game.quick:

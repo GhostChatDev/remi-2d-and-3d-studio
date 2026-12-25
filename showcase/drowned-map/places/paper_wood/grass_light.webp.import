@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://blc74lr5ma3in"
+path="res://.godot/imported/grass_light.webp-538ea7b7553edb572c18d2bc54d42bce.image"
+
+[deps]
+
+source_file="res://game/places/paper_wood/grass_light.webp"
+dest_files=["res://.godot/imported/grass_light.webp-538ea7b7553edb572c18d2bc54d42bce.image"]
+
+[params]
+

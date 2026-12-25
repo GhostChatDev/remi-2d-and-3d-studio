@@ -27,6 +27,10 @@ func _all() -> void:
 			s.beast = me
 			me.feels(MOTE[mood])
 			return [s, Vector2(196, 560)])
+	await _one("fisher", "calm", func(on: Node2D) -> Array:
+			return [PntSkin.wear(on, "res://game/art/fisher", 520.0), Vector2(150, 545)])
+	await _one("warden", "calm", func(on: Node2D) -> Array:
+			return [PntSkin.wear(on, "res://game/art/warden", 520.0), Vector2(130, 575)])
 	await _one("toll_keeper", "calm", func(on: Node2D) -> Array:
 			return [PntSkin.wear(on, "res://game/art/toll_keeper", 520.0), Vector2(176, 556)])
 	for mood: String in REMI:

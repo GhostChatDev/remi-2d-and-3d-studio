@@ -40,6 +40,23 @@
 				{"aims": [{"do": "reach", "what": "market"}]},
 				{"aims": [{"do": "talk", "what": "kesra"}]}],
 			"gives": {"xp": 60, "coins": 80}},
+		"lantern": {
+			"kind": "main", "giver": "",
+			"steps": [
+				{"aims": [{"do": "reach", "what": "mill_wall"}]},
+				{"aims": [{"do": "hunt", "what": "warden"}]},
+				{"aims": [{"do": "talk", "what": "odo"}]}],
+			"gives": {"xp": 150, "coins": 100}},
+		"paper": {
+			"kind": "main", "giver": "",
+			"steps": [
+				{"aims": [{"do": "clear", "what": "wood_path"}]},
+				{"aims": [{"do": "hunt", "what": "folded_stag"}]},
+				{"aims": [{"do": "clear", "what": "ink_cellar"}]},
+				{"aims": [{"do": "clear", "what": "high_stair"}]},
+				{"aims": [{"do": "hunt", "what": "fisher"}]},
+				{"aims": [{"do": "talk", "what": "ardith"}]}],
+			"gives": {"xp": 300, "coins": 200}},
 		"soup": {
 			"kind": "side", "giver": "henna", "needs": "cleared nets",
 			"steps": [

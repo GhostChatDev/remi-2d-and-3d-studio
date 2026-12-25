@@ -23,6 +23,9 @@ static func up(stage: MapStage) -> void:
 		var duels := CmbDuel.knows(n)
 		var foe: CmbFoe = CmbFoe.called("grunt", MapStage.TALL, CmbDuel.body_of(n)) if duels else MapFoe.called(n, MapStage.TALL)
 		widest = maxi(widest, foe.size.x)
+		if not duels and MapPaper.KINDS.has(str(foe.data.looks)):          # reckoned, not loaded
+			foe.free()
+			continue
 		var folder := MapFoe.at_home("art/" + (n if duels else str(foe.data.looks)))
 		PntFigure.open(folder)
 		if DisplayServer.get_name() != "headless":

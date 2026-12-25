@@ -15,6 +15,16 @@
 		"bars": [[4720, "boom", "", "beat.toll_house.duel"]], "spots": {"T": [4340], "S": [1750]}},
 	"nets": {"place": "places/ferry_road/nets", "hour": 21.7, "music": "meadow", "calls": "frogs", "begins": 260, "left": "toll_house", "right": "market", "lamps": false,
 		"spots": {"N": [2900], "O": [570], "F": [2110], "B": [4760]}},
-	"market": {"place": "places/ferry_road/market", "hour": 22.2, "music": "feast", "calls": "frogs", "begins": 260, "left": "nets", "right": "", "quiet": true, "lit": true,
-		"spots": {"H": [1270], "K": [3210], "W": [4410], "G": [2330, 566]}}
+	"market": {"place": "places/ferry_road/market", "hour": 22.2, "music": "feast", "calls": "frogs", "begins": 260, "left": "nets", "right": "mill_wall", "quiet": true, "lit": true,
+		"spots": {"H": [1270], "K": [3210], "W": [4410], "G": [2330, 566]}},
+	"mill_wall": {"place": "places/ferry_road/mill_wall", "hour": 23.0, "music": "none", "calls": "crickets", "begins": 260, "left": "market", "right": "", "lamps": false, "keeper": ["warden", 6700], "ice": [2960, 4050, 134, "ice_bridge"],
+		"spots": {"C": [2880], "T": [6700], "O": [6350]}},
+	"wood_path": {"place": "places/paper_wood/wood_path", "hour": 16.8, "sets_hour": true, "music": "meadow", "calls": "crickets", "begins": 420, "left": "landing", "right": "stag_clearing", "lamps": false, "no_way_back": "beat.wood_path.over"},
+	"stag_clearing": {"place": "places/paper_wood/stag_clearing", "hour": 18.4, "music": "meadow", "calls": "crickets", "begins": 260, "left": "wood_path", "right": "ink_cellar", "lamps": false,
+		"spots": {"N": [2760]}},
+	"ink_cellar": {"place": "places/paper_tower/ink_cellar", "weather": "fog", "hour": 22.6, "music": "none", "calls": "frogs", "begins": 260, "left": "stag_clearing", "right": "high_stair", "lamps": false,
+		"spots": {"K": [5300]}},
+	"high_stair": {"place": "places/paper_tower/high_stair", "hour": 23.2, "music": "none", "calls": "crickets", "begins": 260, "left": "ink_cellar", "right": "tower_roof", "lamps": false},
+	"tower_roof": {"place": "places/paper_tower/tower_roof", "weather": "clear", "snow": 1.0, "hour": 23.8, "music": "none", "calls": "crickets", "begins": 260, "left": "high_stair", "right": "", "lamps": false, "keeper": ["fisher", 3300],
+		"spots": {"T": [3300], "A": [2500]}}
 }

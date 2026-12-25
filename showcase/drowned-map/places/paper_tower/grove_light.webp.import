@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://6pms5ejthlow"
+path="res://.godot/imported/grove_light.webp-39a5b866d6dd3a145c553d7b9ea7e7f8.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/grove_light.webp"
+dest_files=["res://.godot/imported/grove_light.webp-39a5b866d6dd3a145c553d7b9ea7e7f8.image"]
+
+[params]
+

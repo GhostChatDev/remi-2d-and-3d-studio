@@ -1,0 +1,35 @@
+# Room 2.3, the ink cellar. Arches, barrels, and long pools of ink with planks over them. What is spilled here grows teeth.
+wide: 6400
+start: 260
+hour: 22.6
+along: 2000
+layers: hills shore near
+
+ground: 0 130 stone, 900 130
+ground: 900 134 wood, 2300 134
+ground: 2300 150 stone, 3300 150
+ground: 3300 134 wood, 4500 134
+ground: 4500 150 stone, 6400 150
+water: 880 2320 -40
+water: 3280 4520 -40
+ledge: 1400 376 1760 wood
+ledge: 3700 376 4060 wood
+
+thing: arch 240 back
+thing: sign 520 back
+thing: barrel 700 back
+thing: pillar 940 back
+thing: arch 1560 back
+thing: barrel 2060 back
+thing: pillar 2280 back
+thing: tower_b 2780 back
+thing: crate 3060 back
+thing: pillar 3300 back
+thing: arch 3880 back
+thing: barrel 4240 back
+thing: pillar 4520 back
+thing: crate 4800 back
+thing: lamp 5060 back
+thing: arch 5600 back
+thing: barrel 5880 back
+thing: steps 6200 back

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cbflu1j0mcxg3"
+path="res://.godot/imported/things_light.webp-970b2d4ad580427c5b09d560148bb5fe.image"
+
+[deps]
+
+source_file="res://game/places/paper_wood/stag_clearing/things_light.webp"
+dest_files=["res://.godot/imported/things_light.webp-970b2d4ad580427c5b09d560148bb5fe.image"]
+
+[params]
+

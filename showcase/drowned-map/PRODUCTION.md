@@ -8,7 +8,7 @@ For every builder, also in Ghost Code: read this page first. It says what is the
 | Part | State |
 |---|---|
 | Remi | 18 strokes and combos, two rows on the ground and in the air, dart, cartwheel, fountain, great round, whirl, tongue, wheel, whirligig, repel, roll, walk. Sounds for the newest moves are missing |
-| Story 1 | rooms 1.0 to 1.8 of 19 (1.8 The nets: eel hands, Nerin joins; 1.7 The toll house: lancers, first duel; 1.6 The jetties: planks over water, Odo's compass, waves of 5, 9 and 12). `STORY.md` has all of them on paper, 71 minutes |
+| Story 1 | **whole, from the title to the feast** (rooms 1.0 to 1.10; 1.9 the night market with three shops, 1.10 the mill wall with the Lamp Warden; 1.8 The nets: eel hands, Nerin joins; 1.7 The toll house: lancers, first duel; 1.6 The jetties: planks over water, Odo's compass, waves of 5, 9 and 12). `STORY.md` has all of them on paper, 71 minutes |
 | Story 2 | on paper, 17 rooms, 67 minutes |
 | Foes | seven kinds: nibblers (three sizes, the old one), two flitters, the lancer |
 | Bosses | the toll keeper in 1.7; `scenes/duel_trial.tscn` is for practice |

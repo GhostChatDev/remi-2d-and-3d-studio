@@ -1,0 +1,38 @@
+# Room 2.1, the bent path. Odo's boat lies on the shore; behind it the birches begin, and between them things unfold that were sheets a moment ago.
+wide: 7200
+start: 420
+hour: 16.8
+along: 2000
+layers: hills shore woods grove near
+
+ground: 0 -200 dry, 230 -200
+ground: 232 116 dry, 700 124, 1400 150, 1980 132, 2600 190, 3200 214, 3700 160, 4400 146
+ground: 4400 146 path, 5100 176, 5700 224, 6400 214, 7200 196
+water: 0 240 20
+ledge: 1500 392 1900 wood
+ledge: 5180 420 5600 wood
+
+thing: boat 150 back up=60
+thing: sign 640 back
+thing: birch 980 back
+thing: fern 1160 back
+thing: birch_b 1420 back
+thing: crate 1700 back
+thing: birch 2480 back
+thing: mushrooms 2700 back
+thing: pine 3120 back
+thing: rock 3420 back
+thing: birch_b 3860 back
+thing: broken 4240 back
+thing: bush 4520 back
+thing: birch 4860 back
+thing: birdbox 5060 back
+thing: birch_b 6300 back
+thing: fern 6520 back
+thing: birch 7060 back
+thing: fern 1260 front
+thing: fern 3560 front
+thing: fern 6000 front
+
+life: butterfly 1200 200 2
+life: moth 4240 300 2

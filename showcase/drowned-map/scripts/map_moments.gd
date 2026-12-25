@@ -5,7 +5,7 @@ extends Node
 
 signal over(which: String)
 
-const LAST: Dictionary = {"dark": 1010, "rows": 880, "joins": MapJoins.LAST, "lit": 540}      # steps
+const LAST: Dictionary = {"dark": 1010, "rows": 880, "joins": MapJoins.LAST, "lit": 540, "end": 780, "end_two": 780}      # steps
 const STEPS: float = 6800.0              # x of the ferry steps, there the dark comes from
 const OUT: float = 9.6                    # seconds in which the lamps go out
 const EVENING: float = 20.0              # the hour in which the lamps are seen best before they go out
@@ -22,6 +22,7 @@ var _from: Vector2
 var _steps: int = 0
 var _flies: MapFlies = null
 var _joining: MapJoins = null
+var _end: MapEnd = null
 
 
 static func of(g: MapGame) -> MapMoments:
@@ -49,7 +50,7 @@ func _physics_process(_delta: float) -> void:
 	if runs == "" or game.screens.top != null:
 		return
 	t += 1
-	call("_" + runs)
+	call("_end_" if runs == "end" else "_" + runs)
 	if t >= LAST[runs] or t > 30 and Input.is_action_just_pressed("act_pause"):
 		_ends()
 
@@ -59,6 +60,10 @@ func _ends() -> void:
 	runs = ""
 	var stage := game.stage
 	match was:
+		"end", "end_two":
+			if is_instance_valid(_end):
+				_end.queue_free()
+			_end = null
 		"dark":
 			game.layer.dims(0.0)
 			stage.place.lamps_on(false, 0.0)
@@ -178,3 +183,43 @@ func _lit() -> void:
 	if t == 300:
 		MapMote.of(stage.mote_skin).feels("glad", 220)
 		stage.skin.play("cheer" if stage.skin.moves.acts().has("cheer") else "win")
+
+
+# --- the end of a story --------------------------------------------------------------------------------------------------------------------------------
+
+## Up from the feast to the lamp tower with its light, and the words over it.
+func _end_() -> void:
+	var stage := game.stage
+	if t == 1:
+		_from = ActWorld.camera.exact
+		stage.skin.play("cheer" if stage.skin.moves.acts().has("cheer") else "win")
+		MapSounds.play("bell")
+	if t == 40:
+		ActWorld.camera.target = null
+		_from = ActWorld.camera.exact
+	if t > 40 and t <= 420:
+		_glide(Vector2(2560.0, _from.y - 60.0), float(t - 40) / 380.0)
+	if t == 90:
+		_end = MapEnd.over(game)
+	if t in [120, 300, 480]:
+		MapSounds.play("bell")
+		_flies = MapFlies.rise(stage, stage.floor_at(3480.0) + Vector2(randf_range(-300, 300), -420))
+
+
+## On the roof: the snow stops falling so fast, everything that was pulled up shines, and the words stand over it.
+func _end_two() -> void:
+	var stage := game.stage
+	if t == 1:
+		_from = ActWorld.camera.exact
+		stage.skin.play("cheer" if stage.skin.moves.acts().has("cheer") else "win")
+		MapSounds.play("bell")
+	if t == 40:
+		ActWorld.camera.target = null
+		_from = ActWorld.camera.exact
+	if t > 40 and t <= 420:
+		_glide(_from + Vector2(0.0, -150.0), float(t - 40) / 380.0)
+	if t == 90:
+		_end = MapEnd.over(game, 2)
+	if t in [60, 180, 300, 420, 540]:
+		MapSounds.play("bell")
+		_flies = MapFlies.rise(stage, stage.floor_at(stage.remi.position.x + randf_range(-500, 500)) + Vector2(0, -60))

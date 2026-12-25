@@ -1,0 +1,44 @@
+# Room 1.10, the mill wall. A yard of old stone, black water that is too wide to leap, and behind it the wall where the three ferries lie dark. There the Lamp Warden waits.
+wide: 7800
+start: 260
+hour: 23.0
+along: 48200
+layers: hills shore isles roofs reeds near
+
+ground: 0 126 grass, 420 124, 700 130
+ground: 700 134 stone, 1700 134, 1980 176, 2560 176, 2760 140, 3000 140
+ground: 3000 -260 grass, 4010 -260
+ground: 4010 140 stone, 5200 140, 5420 164, 7300 164
+ground: 7300 160 grass, 7560 140, 7800 136
+water: 2980 4030 -10
+ledge: 1300 372 1700 wood
+ledge: 4480 376 4860 wood
+
+thing: dead 170 back
+thing: thorn 480 back
+thing: sign 640 back
+thing: pillar 860 back
+thing: barrel 1120 back
+thing: crate 1500 back
+thing: arch 2260 back
+thing: broken 2700 back
+thing: reeds 2930 back up=-60
+thing: wreck 3480 back up=-190
+thing: reeds 4080 back up=-60 flip
+thing: pillar 4260 back
+thing: crate 4680 back
+thing: barrel 4960 back
+thing: broken 5240 back
+thing: mill 5820 back
+thing: ferry 6450 back up=-40
+thing: pillar 6900 back
+thing: broken 7120 back
+thing: nets_low 7420 back
+thing: dead 7640 back flip
+thing: plumes 60 front
+thing: lily 3260 front up=-240
+thing: reeds 3900 front up=-240
+
+life: heron 7560
+life: moth 640 330 2
+life: frog 2900

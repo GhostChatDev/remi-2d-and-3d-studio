@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dctjcj0tt06x"
+path="res://.godot/imported/things.webp-f392980bfa3ae6e2f9d756fba0b7ecf5.image"
+
+[deps]
+
+source_file="res://game/places/paper_wood/wood_path/things.webp"
+dest_files=["res://.godot/imported/things.webp-f392980bfa3ae6e2f9d756fba0b7ecf5.image"]
+
+[params]
+

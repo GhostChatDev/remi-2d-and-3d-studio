@@ -216,6 +216,7 @@ func _button() -> void:
 	await frames(60)
 	check(not game.nerin.calls(), "without cold there is nothing")
 	check(not NerinMate.can("frozen_river") and NerinMate.book().skills.size() == 10, "ten skills in her book, and she says which she can't do yet")
+	await _later()
 	game.tale.now["nerin_skill"] = "frost_breath"
 	game.build()
 	await frames(4)
@@ -272,3 +273,72 @@ func _eels() -> void:
 		e.take({"damage": 60, "dir": 1, "kind": "blow", "weight": 2, "name": "x", "from": remi})
 	await _quiet(120)
 	check("beat.nets.rings" in game.tale.now.flags, "beaten it counts like everybody else")
+
+
+## The seven she remembers on the way: each is given at its place in the story, and does what its words say.
+func _later() -> void:
+	await _into("field", ["nerin", "home"] + ["straw", "thanks", "first", "five", "over"].map(func(b: String) -> String: return "beat.field." + b))
+	game.tale.now.cleared.append_array(["market", "mill_wall", "wood_path", "stag_clearing", "ink_cellar"])
+	check(NerinMate.book().skills.keys().all(func(id: String) -> bool: return NerinMate.can(id)), "by then she can do all ten")
+	var n := game.nerin
+	n._remembers()
+	check(int(n.frost.numbers.ice.wet) > int(NerinMate.book().ice.wet), "cold hands: ice holds longer")
+	var remi := game.stage.remi
+	remi.control = func() -> int: return 0
+	remi.place(game.stage.stands(2600.0))
+	n.comes()
+	var foes: Array[CmbFoe] = game.stage.call_foes(["nibbler", "nibbler", "nibbler"], [game.stage.stands(3000.0)], {})
+	for f in foes:
+		f.rest_left = 9999
+	remi.hurt.safe = 9999
+	await _quiet(20)
+	n.meter = 100.0
+	n.frost.wets(foes[0])
+	check(n.uses("ice_needles"), "needles")
+	for i in 60:
+		await physics_frame
+	check(foes.any(func(f: CmbFoe) -> bool: return is_instance_valid(f) and (f.hp < int(f.data.hp) or n.frost.is_ice(f))), "five quick ones hit")
+	n.meter = 100.0
+	n._casts = ""
+	n.uses("ice_step")
+	await _quiet(16)
+	check(n.arts.blocks.size() == 1, "a block of ice")
+	if n.arts.blocks.size() == 1:
+		var at: Vector2 = n.arts.blocks[0].at
+		remi.place(at - Vector2(0, 60))
+		await _quiet(30)
+		check(remi.on_floor and absf(remi.position.y - at.y) < 6.0, "he stands on it: %.0f, %.0f" % [remi.position.y, at.y])
+		n.arts.blocks[0].age = 9999
+		await _quiet(4)
+		check(n.arts.blocks.is_empty(), "and it goes again")
+	remi.place(game.stage.stands(2600.0))
+	remi.hp = 40
+	n.meter = 100.0
+	n._casts = ""
+	n.uses("soft_rain")
+	await _quiet(120)
+	check(remi.hp > 42, "rain does him good: %d" % remi.hp)
+	for spec: Array in [["water_coat", 1], ["ice_mirror", 3]]:
+		n.meter = 100.0
+		n._casts = ""
+		n.uses(spec[0])
+		await _quiet(24)
+		var before := remi.hp
+		var free: Array = foes.filter(func(f: CmbFoe) -> bool: return is_instance_valid(f) and not n.frost.is_ice(f))
+		for k in int(spec[1]):
+			remi.hurt.safe = 0
+			remi.take({"kind": "blow", "damage": 9, "dir": 1, "weight": 2, "from": free[0] if not free.is_empty() else null})
+		check(remi.hp >= before, "%s stops it" % spec[0])
+		if spec[0] == "ice_mirror" and not free.is_empty():
+			check(n.frost.is_ice(free[0]), "and the biter is ice")
+			n.arts.mirror = 0
+	check(not n.arts.coat, "the coat is spent")
+	remi.hurt.safe = 9999
+	n.meter = 100.0
+	n._casts = ""
+	n.uses("frozen_river")
+	await _quiet(90)
+	check(foes.all(func(f: CmbFoe) -> bool: return not is_instance_valid(f) or f.st == "dead" or n.frost.is_ice(f)), "the river stops all of them")
+	for f in foes:
+		if is_instance_valid(f):
+			f.free()

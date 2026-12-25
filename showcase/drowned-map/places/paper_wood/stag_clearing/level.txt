@@ -1,0 +1,28 @@
+# Room 2.2, the clearing. A ring of old stones, a wood that has been folded away, and the stag that was folded from it.
+wide: 5600
+start: 260
+hour: 18.2
+along: 9600
+layers: hills shore woods grove near
+
+ground: 0 130 dry, 600 138, 1200 170
+ground: 1200 170 stone, 4300 170
+ground: 4300 170 dry, 4800 150, 5600 140
+ledge: 1420 404 1800 wood
+ledge: 3700 404 4080 wood
+
+thing: birch 180 back
+thing: bush 420 back
+thing: pillar 1180 back
+thing: rock 1600 back
+thing: arch 2020 back
+thing: oak 2760 back
+thing: arch 3500 back
+thing: crate 3880 back
+thing: pillar 4320 back
+thing: birch 4640 back
+thing: mushrooms 4860 back
+thing: fern 900 front
+thing: fern 4560 front
+
+life: moth 2760 420 3

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dcrsnetnwvjc"
+path="res://.godot/imported/things_light.webp-8c9b94d1471a02c683215bceb8c89187.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/ink_cellar/things_light.webp"
+dest_files=["res://.godot/imported/things_light.webp-8c9b94d1471a02c683215bceb8c89187.image"]
+
+[params]
+

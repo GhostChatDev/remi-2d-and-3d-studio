@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://byc5lddtva1q0"
+path="res://.godot/imported/sky_ink_cellar.webp-1c0fd96ea3b1e86a2b3793811fd1c8e2.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/sky_ink_cellar.webp"
+dest_files=["res://.godot/imported/sky_ink_cellar.webp-1c0fd96ea3b1e86a2b3793811fd1c8e2.image"]
+
+[params]
+

@@ -1,0 +1,46 @@
+# The Paper Wood, from the shore where Odo puts them ashore to the clearing of the stag. White birches, bark that peels like pages, rain, then a clear cold evening.
+name: The Paper Wood
+says: Birches as white as pages, and a wind that turns them over.
+seed: 211
+hour: 16.5
+light: left
+sun: 0.30
+sky: cover rags
+evening_sky: veil feathers
+evening_sky wood_path: rags bars
+evening_sky stag_clearing: veil feathers
+wind: 0.6
+weather: leaves
+veil: 2.0
+hangs: yes
+
+layer hills: tone=blue leaf=blue haze=0.3
+layer shore: leaf=gold trees=12 tall=1.0 things=tower haze=0.2
+layer woods: leaf=gold bark=white
+layer grove: trees=birch birch pine leaf=gold grass=dry
+layer near: kind=fern
+
+ground: dry path stone
+earth: dark
+grass: dry
+flowers: foxglove bell
+
+thing birch: kind=birch high=780 leaf=gold
+thing birch_b: kind=birch high=700 leaf=willow lean=-0.08 seed=4
+thing pine: kind=pine high=800 wide=620 leaf=dark
+thing oak: kind=oak high=760 wide=800 leaf=gold
+thing dead: kind=dead_tree high=560 bark=white
+thing roots: kind=roots high=200 wide=420 bark=white
+thing fern: kind=fern high=140 leaf=gold
+thing mushrooms: kind=mushrooms high=76 wide=140 cap=c8573c
+thing rock: kind=rock high=130 wide=220 stone=gray leaf=gold moss=0.6
+thing sign: kind=sign high=220 wood=gray
+thing lamp: kind=lamp high=330 wood=gray
+thing broken: kind=broken_lamp high=420 wood=gray
+thing birdbox: kind=bird_box high=330
+thing arch: kind=arch high=480 wide=440 stone=gray leaf=gold moss=0.7
+thing pillar: kind=pillar high=520 wide=84 stone=gray leaf=gold moss=0.6
+thing boat: kind=boat wide=480 wood=gray stripe=c8983c
+thing hut: kind=reed_hut high=330 wide=310
+thing bush: kind=bush high=130 wide=240 leaf=gold
+thing crate: kind=crate high=92

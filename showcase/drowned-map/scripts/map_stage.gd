@@ -50,6 +50,9 @@ static func make(world: Node, which: String, how: Dictionary = {}) -> MapStage:
 	s.room = which
 	s.row = book()[which]
 	s.place = WldPlace.open(world, HOME + s.row.place, {"hour": how.get("hour", s.row.hour), "smaller": how.get("smaller", 1), "lamps": how.get("lamps", s.row.get("lamps", true)), "calm": how.get("calm", false)})
+	if s.row.has("weather"):                      # a room may have another one than its place; snow that fell stays
+		s.place.weather = s.row.weather
+		s.place.snow = float(s.row.get("snow", 0.0))
 	s._spots()
 	s.scene = CmbScene.make(world, s.place.ground, {"feel": false, "hero": RemiHero.new(), "list": how.get("list", list()), "tall": TALL, "seed": how.get("seed", 7)})
 	s.remi = s.scene.hero as RemiHero

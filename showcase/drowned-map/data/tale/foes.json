@@ -1,5 +1,11 @@
 {
 	"foes": {
+		"paper_fox": {"fights_as": "paper_fox", "xp": 12, "coins": [3, 6], "drops": [{"item": "reed", "chance": 0.2}]},
+		"paper_crane": {"fights_as": "paper_crane", "xp": 10, "coins": [2, 5], "drops": [{"item": "thread", "chance": 0.25}]},
+		"folded_stag": {"fights_as": "folded_stag", "xp": 160, "coins": [90, 90], "drops": [{"item": "honey_cake", "chance": 1.0}, {"item": "moon_sugar", "chance": 1.0}]},
+		"blot": {"fights_as": "blot", "xp": 14, "coins": [4, 8], "drops": [{"item": "ink_tea", "chance": 0.12}]},
+		"blot_small": {"fights_as": "blot_small", "xp": 6, "coins": [1, 3], "drops": []},
+		"fisher": {"fights_as": "fisher", "xp": 400, "coins": [300, 300], "drops": []},
 		"nibbler": {"fights_as": "nibbler", "xp": 6, "coins": [1, 3], "drops": [{"item": "reed", "chance": 0.34}]},
 		"nibbler_small": {"fights_as": "nibbler_small", "xp": 4, "coins": [0, 2], "drops": [{"item": "reed", "chance": 0.2}]},
 		"nibbler_long": {"fights_as": "nibbler_long", "xp": 7, "coins": [1, 4], "drops": [{"item": "reed", "chance": 0.34}, {"item": "thread", "chance": 0.1}]},
@@ -8,6 +14,7 @@
 		"flitter_pale": {"fights_as": "flitter_pale", "xp": 6, "coins": [1, 3], "drops": [{"item": "thread", "chance": 0.25}]},
 		"eel": {"fights_as": "eel", "xp": 9, "coins": [2, 5], "drops": [{"item": "thread", "chance": 0.3}]},
 		"lancer": {"fights_as": "lancer", "xp": 20, "coins": [6, 12], "drops": [{"item": "reed", "chance": 0.6}, {"item": "berry_cake", "chance": 0.35}]},
-		"toll_keeper": {"fights_as": "toll_keeper", "xp": 90, "coins": [40, 40], "drops": []}
+		"toll_keeper": {"fights_as": "toll_keeper", "xp": 90, "coins": [40, 40], "drops": []},
+		"warden": {"fights_as": "warden", "xp": 200, "coins": [150, 150], "drops": [{"item": "moon_sugar", "chance": 1.0}]}
 	}
 }

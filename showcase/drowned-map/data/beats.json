@@ -16,7 +16,11 @@
 		{"id": "dark", "do": "moment", "moment": "dark", "music": "none"},
 		{"id": "goes", "do": "ask", "ask": "flag odo_gone", "talk": "odo_goes"},
 		{"id": "rows", "do": "moment", "moment": "rows"},
-		{"id": "road", "do": "ask", "ask": "seen field", "hour": 20.1, "hint": "road", "goal": 0}
+		{"id": "road", "do": "ask", "ask": "seen field", "hour": 20.1, "hint": "road", "goal": 0},
+		{"id": "back", "do": "ask", "ask": "flag home"},
+		{"id": "party", "do": "ask", "ask": "heard odo_home", "thought": "home_first", "hint": "home", "goal": "odo", "music": "feast"},
+		{"id": "end", "do": "moment", "moment": "end", "music": "feast"},
+		{"id": "sail", "do": "ask", "ask": "flag to_tower", "hint": "sail", "goal": "odo"}
 	],
 	"field": [
 		{"id": "straw", "do": "straw", "n": 4, "thought": "straw_sees", "sign": [800, "again", "act_attack"], "hint": "straw", "goal": 1040, "past": 1500},
@@ -80,6 +84,54 @@
 	"market": [
 		{"id": "voices", "do": "reach", "to": 860, "thought": "market_first", "hint": "market", "goal": 860, "music": "feast"},
 		{"id": "kesra", "do": "ask", "ask": "heard kesra_market", "hint": "market_kesra", "goal": "kesra"},
+		{"id": "over", "do": "now", "clears": true, "does": ["start lantern"]}
+	],
+	"mill_wall": [
+		{"id": "cold", "do": "reach", "to": 760, "thought": "mill_first", "hint": "mill", "goal": 760},
+		{"id": "one", "do": "wave", "lock": [700, 2700], "wakes": 1050, "quiet": 1.6, "foes": ["lancer", "nibbler_small", "nibbler_small", "flitter_pale"], "turns": 2, "hint": "lancer", "music": "fight"},
+		{"id": "two", "do": "wave", "lock": [700, 2700], "wakes": 1050, "quiet": 2.4, "foes": ["lancer", "nibbler_long", "flitter", "nibbler", "lancer", "nibbler"], "turns": 2, "hint": "cross", "music": "fight"},
+		{"id": "ice", "do": "ask", "ask": "flag ice_bridge", "past": 4060, "thought": "mill_water", "hint": "ice", "goal": "cold_water", "music": "none"},
+		{"id": "three", "do": "wave", "at": 4150, "lock": [4060, 5700], "wakes": 4300, "quiet": 2.0, "foes": ["nibbler", "nibbler_long", "flitter_pale", "lancer", "nibbler", "old_nibbler", "nibbler_small", "nibbler_small"], "turns": 3, "hint": "strokes", "music": "fight"},
+		{"id": "asks", "do": "ask", "ask": "heard warden_ask", "thought": "mill_lantern", "hint": "warden", "goal": "warden", "music": "none"},
+		{"id": "duel", "do": "duel", "lock": [5700, 7300], "hint": "repel", "music": "fight"},
+		{"id": "free", "do": "ask", "ask": "heard odo_free", "thought": "mill_after", "hint": "odo_mill", "goal": "odo", "music": "first_lamp"},
+		{"id": "over", "do": "now", "clears": true, "does": ["clear dark", "set home", "tell home"]}
+	],
+	"wood_path": [
+		{"id": "shore", "do": "reach", "to": 860, "thought": "wood_first", "hint": "wood", "goal": 860},
+		{"id": "one", "do": "wave", "lock": [760, 2760], "wakes": 1200, "quiet": 1.6, "foes": ["paper_fox", "paper_fox", "paper_crane", "paper_fox"], "turns": 2, "thought": "wood_unfold", "hint": "roll", "music": "fight"},
+		{"id": "two", "do": "wave", "lock": [760, 2760], "wakes": 1200, "quiet": 2.4, "foes": ["paper_fox", "paper_crane", "paper_fox", "lancer", "paper_crane", "paper_fox"], "turns": 2, "hint": "strokes", "music": "fight"},
+		{"id": "three", "do": "wave", "at": 4150, "lock": [3900, 6100], "wakes": 4500, "quiet": 2.0, "foes": ["paper_fox", "nibbler_long", "paper_fox", "paper_crane", "paper_fox", "nibbler_long", "paper_crane", "paper_fox", "paper_crane"], "turns": 3, "hint": "sparks", "music": "fight"},
+		{"id": "over", "do": "now", "clears": true, "talk": "wood_done", "music": "meadow"}
+	],
+	"stag_clearing": [
+		{"id": "ring", "do": "reach", "to": 1260, "thought": "stag_quiet", "hint": "clearing", "goal": 1260, "music": "none"},
+		{"id": "stag", "do": "wave", "lock": [1160, 4360], "wakes": 1700, "quiet": 1.6, "foes": ["folded_stag", "paper_fox", "paper_crane", "paper_fox"], "turns": 2, "thought": "stag_unfolds", "hint": "stag", "music": "fight"},
+		{"id": "again", "do": "wave", "lock": [1160, 4360], "wakes": 1700, "quiet": 2.4, "foes": ["paper_crane", "paper_crane", "paper_fox", "paper_crane", "paper_fox", "paper_crane"], "turns": 3, "hint": "sparks", "music": "fight"},
+		{"id": "letter", "do": "ask", "ask": "heard heron_letter", "thought": "stag_wood", "hint": "letter", "goal": "heron_letter", "music": "meadow"},
 		{"id": "over", "do": "now", "clears": true}
+	],
+	"ink_cellar": [
+		{"id": "drip", "do": "reach", "to": 760, "thought": "ink_first", "hint": "cellar", "goal": 760},
+		{"id": "one", "do": "wave", "lock": [700, 2700], "wakes": 1200, "quiet": 1.6, "foes": ["blot", "blot_small", "blot"], "turns": 2, "thought": "ink_blots", "hint": "strokes", "music": "fight"},
+		{"id": "two", "do": "wave", "lock": [700, 2700], "wakes": 1200, "quiet": 2.4, "foes": ["blot", "eel", "blot_small", "blot", "eel"], "turns": 2, "hint": "rings", "music": "fight"},
+		{"id": "three", "do": "wave", "at": 3350, "lock": [3100, 5000], "wakes": 3600, "quiet": 2.0, "foes": ["blot", "eel", "paper_fox", "blot", "paper_fox", "blot_small", "eel", "blot"], "turns": 3, "hint": "strokes", "music": "fight"},
+		{"id": "kesra", "do": "ask", "ask": "heard kesra_tower", "hint": "market_kesra", "goal": "kesra", "music": "none"},
+		{"id": "over", "do": "now", "clears": true}
+	],
+	"high_stair": [
+		{"id": "snow", "do": "reach", "to": 1150, "thought": "stair_first", "hint": "stair", "goal": 1150},
+		{"id": "one", "do": "wave", "lock": [1040, 3040], "wakes": 1500, "quiet": 1.6, "foes": ["lancer", "paper_crane", "lancer", "paper_crane"], "turns": 2, "hint": "lancer", "music": "fight"},
+		{"id": "two", "do": "wave", "lock": [1040, 3040], "wakes": 1500, "quiet": 2.4, "foes": ["paper_fox", "lancer", "blot", "paper_fox", "paper_crane", "blot"], "turns": 3, "hint": "cross", "music": "fight"},
+		{"id": "crowd", "do": "wave", "at": 3700, "lock": [3500, 5700], "wakes": 4100, "quiet": 2.0, "foes": ["nibbler", "paper_fox", "nibbler_small", "paper_crane", "nibbler_long", "blot", "paper_fox", "old_nibbler", "nibbler", "paper_crane", "lancer", "nibbler_small", "paper_fox", "nibbler", "nibbler_small", "paper_crane"], "turns": 3, "thought": "stair_crowd", "hint": "strokes", "music": "fight"},
+		{"id": "over", "do": "now", "clears": true, "talk": "stair_done", "music": "none"}
+	],
+	"tower_roof": [
+		{"id": "roof", "do": "reach", "to": 900, "thought": "roof_first", "hint": "roof", "goal": 900},
+		{"id": "asks", "do": "ask", "ask": "heard fisher_ask", "hint": "fisher", "goal": "fisher"},
+		{"id": "duel", "do": "duel", "lock": [1900, 4500], "hint": "repel", "music": "fight"},
+		{"id": "ardith", "do": "ask", "ask": "heard ardith_first", "thought": "roof_after", "hint": "ardith", "goal": "ardith", "music": "first_lamp"},
+		{"id": "end", "do": "moment", "moment": "end_two", "music": "feast"},
+		{"id": "over", "do": "now", "clears": true, "does": ["set told_two"]}
 	]
 }

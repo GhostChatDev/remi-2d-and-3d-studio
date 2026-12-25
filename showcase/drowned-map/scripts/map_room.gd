@@ -34,7 +34,7 @@ func use(t: TalThing) -> void:
 
 
 func words_for(t: TalThing) -> String:
-	var own: String = {"first_light": "act.light", "old_letter": "act.nets", "post": "act.letter", "note": "act.note", "frost": "act.frost", "dorrit": "act.inn", "mote": "act.mote"}.get(t.what, "")
+	var own: String = {"first_light": "act.light", "old_letter": "act.nets", "post": "act.letter", "note": "act.note", "frost": "act.frost", "cold_water": "act.ice", "dorrit": "act.inn", "mote": "act.mote"}.get(t.what, "")
 	return tale.book.t(own) if own != "" else super(t)
 
 

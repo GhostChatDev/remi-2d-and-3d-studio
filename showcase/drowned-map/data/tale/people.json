@@ -56,6 +56,16 @@
 			"voice": 0.66,
 			"places": [
 				{
+					"when": "flag home",
+					"room": "landing",
+					"letter": "O"
+				},
+				{
+					"when": "flag beat.mill_wall.duel",
+					"room": "mill_wall",
+					"letter": "O"
+				},
+				{
 					"when": "flag odo_gone",
 					"room": "",
 					"letter": ""
@@ -71,6 +81,26 @@
 				}
 			],
 			"talks": [
+				{
+					"when": "flag home and heard odo_home and not flag to_tower",
+					"talk": "odo_sail"
+				},
+				{
+					"when": "flag to_tower",
+					"talk": "odo_waits"
+				},
+				{
+					"when": "flag home and heard odo_home",
+					"talk": "odo_after"
+				},
+				{
+					"when": "flag home",
+					"talk": "odo_home"
+				},
+				{
+					"when": "flag beat.mill_wall.duel",
+					"talk": "odo_free"
+				},
 				{
 					"when": "flag dark",
 					"talk": "odo_goes"
@@ -108,6 +138,11 @@
 			"voice": 0.98,
 			"places": [
 				{
+					"when": "flag home",
+					"room": "landing",
+					"letter": "H"
+				},
+				{
 					"when": "cleared nets",
 					"room": "market",
 					"letter": "H"
@@ -118,6 +153,10 @@
 				}
 			],
 			"talks": [
+				{
+					"when": "flag home and not heard henna_home",
+					"talk": "henna_home"
+				},
 				{
 					"when": "cleared nets and quest soup done and not heard henna_soup",
 					"talk": "henna_soup"
@@ -170,6 +209,11 @@
 			"voice": 1.22,
 			"places": [
 				{
+					"when": "flag home",
+					"room": "landing",
+					"letter": "W"
+				},
+				{
 					"when": "cleared nets",
 					"room": "market",
 					"letter": "W"
@@ -185,6 +229,10 @@
 				}
 			],
 			"talks": [
+				{
+					"when": "flag home and not heard wick_home",
+					"talk": "wick_home"
+				},
 				{
 					"when": "cleared nets and quest wicks done and not heard wick_lit",
 					"talk": "wick_lit"
@@ -237,6 +285,16 @@
 			"voice": 0.88,
 			"places": [
 				{
+					"when": "flag beat.ink_cellar.three",
+					"room": "ink_cellar",
+					"letter": "K"
+				},
+				{
+					"when": "flag home",
+					"room": "landing",
+					"letter": "K"
+				},
+				{
 					"when": "cleared nets",
 					"room": "market",
 					"letter": "K"
@@ -247,6 +305,18 @@
 				}
 			],
 			"talks": [
+				{
+					"when": "flag beat.ink_cellar.three and not heard kesra_tower",
+					"talk": "kesra_tower"
+				},
+				{
+					"when": "flag beat.ink_cellar.three",
+					"talk": "kesra_tower_shop"
+				},
+				{
+					"when": "flag home and not heard kesra_home",
+					"talk": "kesra_home"
+				},
 				{
 					"when": "cleared nets and not heard kesra_market",
 					"talk": "kesra_market"
@@ -528,6 +598,146 @@
 			],
 			"faces": {
 				"calm": "res://game/things/face_frost.webp"
+			}
+		},
+		"warden": {
+			"look": {
+				"skin": "#4a4650",
+				"hair": "#2b2c36",
+				"coat": "#59606f",
+				"style": "hood",
+				"tall": 1.34
+			},
+			"voice": 0.42,
+			"places": [
+				{
+					"when": "flag beat.mill_wall.three",
+					"room": "mill_wall",
+					"letter": "T"
+				}
+			],
+			"talks": [
+				{
+					"when": "flag beat.mill_wall.duel",
+					"talk": "warden_sits"
+				},
+				{
+					"talk": "warden_ask"
+				}
+			],
+			"faces": {
+				"calm": "res://game/faces/warden_calm.webp"
+			}
+		},
+		"cold_water": {
+			"look": {
+				"skin": "#8fc4d8",
+				"hair": "#2b3a4a",
+				"coat": "#2b3a4a"
+			},
+			"voice": 1.0,
+			"places": [
+				{
+					"when": "flag beat.mill_wall.two",
+					"room": "mill_wall",
+					"letter": "C"
+				}
+			],
+			"talks": [
+				{
+					"when": "not flag ice_bridge and flag nerin",
+					"talk": "ice_nerin"
+				},
+				{
+					"when": "not flag ice_bridge",
+					"talk": "ice_drop"
+				},
+				{
+					"talk": "ice_again"
+				}
+			],
+			"faces": {
+				"calm": "res://game/things/face_frost.webp"
+			}
+		},
+		"fisher": {
+			"look": {
+				"skin": "#23222e",
+				"hair": "#171620",
+				"coat": "#23233a",
+				"style": "hood",
+				"tall": 1.42
+			},
+			"voice": 0.38,
+			"places": [
+				{
+					"when": "flag beat.tower_roof.roof",
+					"room": "tower_roof",
+					"letter": "T"
+				}
+			],
+			"talks": [
+				{
+					"when": "flag beat.tower_roof.duel",
+					"talk": "fisher_sits"
+				},
+				{
+					"talk": "fisher_ask"
+				}
+			],
+			"faces": {
+				"calm": "res://game/faces/fisher_calm.webp"
+			}
+		},
+		"heron_letter": {
+			"look": {
+				"skin": "#e8dab2",
+				"hair": "#8a7a62",
+				"coat": "#8a7a62"
+			},
+			"voice": 1.0,
+			"places": [
+				{
+					"when": "flag beat.stag_clearing.again",
+					"room": "stag_clearing",
+					"letter": "N"
+				}
+			],
+			"talks": [
+				{
+					"talk": "heron_letter"
+				}
+			],
+			"faces": {
+				"calm": "res://game/things/face_note.webp"
+			}
+		},
+		"ardith": {
+			"look": {
+				"skin": "#e9eef4",
+				"hair": "#2b2a30",
+				"coat": "#8fa3b5",
+				"tall": 1.3
+			},
+			"voice": 0.92,
+			"places": [
+				{
+					"when": "flag beat.tower_roof.duel",
+					"room": "tower_roof",
+					"letter": "A"
+				}
+			],
+			"talks": [
+				{
+					"when": "not heard ardith_first",
+					"talk": "ardith_first"
+				},
+				{
+					"talk": "ardith_day"
+				}
+			],
+			"faces": {
+				"calm": "res://game/faces/ardith_calm.webp"
 			}
 		}
 	}

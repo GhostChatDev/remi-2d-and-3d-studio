@@ -173,6 +173,8 @@ func _asked(what: String, id: String) -> void:
 			"posted":
 				tale.bag.take("old_letter", 1)
 				MapSounds.play("post")
+			"home": goes.call_deferred("landing", "S")
+			"sail": goes.call_deferred("wood_path", "L")
 
 
 ## Words that pop up are ours, few, and never over a fight.
@@ -248,7 +250,46 @@ func goes(to: String, letter: String) -> void:
 		var hour_ := maxf(stage.place.hour, play.hour)
 		tale.enter(to, letter)
 		MapSaves.forget_place(tale)
-		tale.now["hour"] = snappedf(hour_, 0.001)
+		var row: Dictionary = MapStage.book()[to]
+		tale.now["hour"] = float(row.hour) if row.get("sets_hour", false) and letter == "L" else snappedf(hour_, 0.001)          # a new day
+		build()
+		keep())
+
+
+## A fight he has won, once more: he stands in the middle of it, and afterwards he is taken back to where he was.
+func fights_again(room_: String, flag: String) -> void:
+	if layer.is_closing():
+		return
+	layer.behind(func() -> void:
+		if not tale.now.has("again"):
+			tale.now["again"] = {"room": tale.now.room, "x": stage.remi.position.x, "hour": tale.now.get("hour", stage.place.hour)}
+		else:                                          # straight from one to the next: the one before counts as won
+			tale.set_flag(tale.now.again.flag, true)
+		tale.now.again["flag"] = flag
+		tale.now.flags.erase(flag)
+		tale.now["met"] = flag
+		tale.now.health = tale.most_health()
+		MapSaves.forget_place(tale)
+		tale.now["hour"] = float(MapStage.book()[room_].hour)
+		tale.enter(room_, "L")
+		build()
+		keep())
+
+
+## Back from there.
+func returns() -> void:
+	if not tale.now.has("again") or layer.is_closing():
+		return
+	layer.behind(func() -> void:
+		var from: Dictionary = tale.now.again
+		tale.set_flag(from.flag, true)
+		tale.now.erase("again")
+		tale.now.erase("met")
+		tale.now.health = tale.most_health()
+		tale.now["hour"] = float(from.hour)
+		tale.enter(from.room, "L")
+		tale.now["x"] = float(from.x)
+		tale.now["facing"] = 1
 		build()
 		keep())
 
@@ -291,6 +332,7 @@ func build() -> void:
 	ActWorld.camera.follow(remi)
 	_learned()
 	stage.remi.dodged.connect(_dodged)
+	stage.remi.repelled.connect(func(_h: Dictionary, _c: int, _a: Vector2) -> void: MapDeeds.counts(tale, "repels"))
 	stage.remi.skill.mana = _mana if _mana >= 0.0 else stage.remi.skill.most * float(SkillBook.book().mana.starts)
 	_mote()
 	_health()
@@ -298,6 +340,7 @@ func build() -> void:
 	add_child(play)
 	if p.is_empty() and not again:
 		play.way.comes_in(n.letter)
+	MapIce.of(self)
 	_nerin()
 	moments = MapMoments.of(self)
 	moments.over.connect(func(which: String) -> void: play.beats.tell("moment", which))
@@ -357,6 +400,7 @@ func _learned() -> void:
 
 
 var _skilled: int = 0
+var _heron: MapHeron = null
 var _worn: int = 0
 var nerin: NerinMate = null                # she is with him
 var _mana: float = -1.0                    # from room to room
@@ -398,6 +442,7 @@ func _nerin() -> void:
 
 
 func _dodged(_kind: String, _from: CmbFoe) -> void:
+	MapDeeds.counts(tale, "dodges")
 	if stage.signs != null and stage.signs.numbers != null:
 		stage.signs.numbers.say(tale.book.t("map_ui.dodged"), stage.remi.middle() - Vector2(0, 150), 2, Vector2.ZERO, "gift")
 
@@ -477,6 +522,8 @@ func _buttons() -> int:
 
 
 func _physics_process(_delta: float) -> void:
+	if CmbCounter.current != null and is_instance_valid(CmbCounter.current) and stage != null and CmbCounter.current.count > int(tale.now.get("chain", 0)):
+		tale.now["chain"] = CmbCounter.current.count           # the longest of this tale
 	_picture()
 	_says_speed()
 	if stage != null and is_instance_valid(stage.remi):
@@ -484,6 +531,9 @@ func _physics_process(_delta: float) -> void:
 		hud.skill = stage.remi.skill
 		if Engine.get_physics_frames() % 30 == 0:
 			_gift()
+			if tale.now.room != "" and not is_quiet():
+				for id: String in MapDeeds.look(tale):
+					tale.told.emit("deed", {"what": tale.book.t("deed." + id)})
 		if nerin == null and not is_quiet():
 			_nerin()
 	if stage == null or tale.now.room == "" or room == null:
@@ -542,6 +592,11 @@ func _shows(t: TalThing) -> void:
 		"person":
 			if t.what == "post":
 				things.show_at("letter_box", foot)
+			elif t.what == "heron_letter":
+				things.show_at("slip", foot + Vector2(0, -34), 0.07 * sin(Engine.get_physics_frames() * 0.05), 1.4)
+			elif t.what == "ardith":
+				if not is_instance_valid(_heron):
+					_heron = MapHeron.at(self, t.position)
 			elif t.what == "note":
 				things.show_at("note", foot + Vector2(0, -96), 0.04 * sin(Engine.get_physics_frames() * 0.04))
 			elif t.what == "frost":

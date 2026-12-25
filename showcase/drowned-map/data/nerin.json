@@ -1,5 +1,5 @@
 {
-	"say": "Nerin, who comes along when Remi has helped her. Lengths are body heights of Remi, times are steps (60 a second). meter: her cold, it fills by itself in a fight and with Remi's hits. skills: self works always, skill is called with her button (or she uses the chosen one herself when the meter is full and enough of them are near). ready false: she learns it later in the story.",
+	"say": "Nerin, who comes along when Remi has helped her. Lengths are body heights of Remi, times are steps (60 a second). meter: her cold, it fills by itself in a fight and with Remi's hits. skills: self works always, skill is called with her button (or she uses the chosen one herself when the meter is full and enough of them are near). from: she remembers it as soon as this is true. arts: numbers of the later ones (scripts/nerin_arts.gd).",
 	"meter": {"most": 100, "fills": 0.10, "hit": 1.5, "starts": 60},
 	"near": [1.35, 2.2],
 	"sees": 5.2,
@@ -8,16 +8,24 @@
 	"wave": {"damage": 9, "fast": 0.095, "long": 62, "high": 0.85, "knock": 3.4, "wets": 420},
 	"frost": {"damage": 4, "far": 4.6, "steps": 46},
 	"ice": {"wet": 190, "dry": 80, "leader": 70, "duel": 900, "breaks": 2.0},
+	"arts": {
+		"needles": {"damage": 9, "fast": 0.16},
+		"step": {"half": 0.42, "steps": 420},
+		"rain": {"steps": 420, "every": 14, "heals": 1},
+		"mirror": {"steps": 360},
+		"river": {"steps": 110, "fast": 0.10},
+		"cold_hands": 1.6
+	},
 	"skills": {
 		"water_ball": {"kind": "self", "cost": 0, "ready": true},
 		"wave": {"kind": "skill", "cost": 30, "ready": true},
 		"frost_breath": {"kind": "skill", "cost": 45, "ready": true},
-		"ice_needles": {"kind": "skill", "cost": 30, "ready": false},
-		"ice_step": {"kind": "skill", "cost": 25, "ready": false},
-		"soft_rain": {"kind": "skill", "cost": 50, "ready": false},
-		"water_coat": {"kind": "skill", "cost": 40, "ready": false},
-		"ice_mirror": {"kind": "skill", "cost": 40, "ready": false},
-		"cold_hands": {"kind": "self", "cost": 0, "ready": false},
-		"frozen_river": {"kind": "ultimate", "cost": 100, "ready": false}
+		"ice_needles": {"kind": "skill", "cost": 30, "ready": true, "from": "cleared market"},
+		"ice_step": {"kind": "skill", "cost": 25, "ready": true, "from": "cleared market"},
+		"soft_rain": {"kind": "skill", "cost": 50, "ready": true, "from": "flag home"},
+		"water_coat": {"kind": "skill", "cost": 40, "ready": true, "from": "cleared wood_path"},
+		"ice_mirror": {"kind": "skill", "cost": 40, "ready": true, "from": "cleared stag_clearing"},
+		"cold_hands": {"kind": "self", "cost": 0, "ready": true, "from": "cleared mill_wall"},
+		"frozen_river": {"kind": "ultimate", "cost": 100, "ready": true, "from": "cleared ink_cellar"}
 	}
 }

@@ -1,0 +1,33 @@
+{
+	"say": "Deeds. ask: a condition of the tale; count: [word of MapDeeds.many, how many]; gold: paid once.",
+	"deeds": {
+		"first_lamp": {"ask": "flag lamp_lit", "gold": 20},
+		"toll": {"ask": "quest crossing done", "gold": 20},
+		"ice": {"ask": "flag nerin", "gold": 20},
+		"warden": {"ask": "quest lantern done", "gold": 60},
+		"stag": {"ask": "cleared stag_clearing", "gold": 40},
+		"fisher": {"ask": "quest paper done", "gold": 100},
+		"chain_30": {"count": ["chain", 30], "gold": 15},
+		"chain_60": {"count": ["chain", 60], "gold": 30},
+		"chain_100": {"count": ["chain", 100], "gold": 60},
+		"chain_200": {"count": ["chain", 200], "gold": 150},
+		"foes_100": {"count": ["foes", 100], "gold": 20},
+		"foes_500": {"count": ["foes", 500], "gold": 80},
+		"foes_1000": {"count": ["foes", 1000], "gold": 200},
+		"repels_50": {"count": ["repels", 50], "gold": 25},
+		"repels_250": {"count": ["repels", 250], "gold": 100},
+		"dodges_10": {"count": ["dodges", 10], "gold": 20},
+		"dodges_50": {"count": ["dodges", 50], "gold": 80},
+		"s_1": {"count": ["s", 1], "gold": 25},
+		"s_10": {"count": ["s", 10], "gold": 150},
+		"a_all": {"count": ["a", 30], "gold": 300},
+		"skills_10": {"count": ["skills", 10], "gold": 50},
+		"skills_20": {"count": ["skills", 20], "gold": 120},
+		"level_15": {"count": ["level", 15], "gold": 100},
+		"pencils": {"count": ["pencils", 5], "gold": 120},
+		"gear": {"count": ["gear", 15], "gold": 150},
+		"jobs": {"count": ["jobs", 6], "gold": 80},
+		"scraps": {"ask": "quest scraps done", "gold": 30},
+		"harder": {"count": ["harder", 5], "gold": 150}
+	}
+}

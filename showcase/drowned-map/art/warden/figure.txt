@@ -1,0 +1,19 @@
+// The Lamp Warden, the end of story 1: whoever walks ahead of the ferries with a lantern that drinks light. A hood of old sailcloth, the shutter of a lamp for a face, lamps he took on his belt.
+// He moves like the toll keeper (the same poses, more slowly in the first light and much faster in the last): poses.txt.
+name: Lamp Warden
+body: man, lean
+age: 60
+skin: #5a5560
+hair: none
+hat: sail, #727a88, second #4a5162, band #a89468
+mask: shutter, #4a4650, light #ffb354
+coat: #59606f, lining #2f3340, edge #8a8068, sleeve 1.95, low 0.10, gap 14, open 0.04, flare 0.115, waves 9, deep 1.3
+cape: #6b7280, lining #343846, low 0.50
+shirt: #3c4050, sleeve 2, loose 0.012
+trousers: #2b2c36, loose 0.018
+boots: #2a2628, high 0.55, sole #17151a
+gloves: #3d3a44
+belt: #4a3a30, high 0.040, buckle #8a8f98, lamps #ffb354
+weapon: pole, #5f5148, metal #8b93a0, wrap #35303a, tie #727a88, long 0.76, lantern #8fd0ff
+tall: 1.34
+picture: 1024

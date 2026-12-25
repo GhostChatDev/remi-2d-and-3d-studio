@@ -11,6 +11,7 @@ var foe: CmbFoe
 var skin: PntSkin
 var bones: Array[String] = []
 var out: int = 0
+var tones: Dictionary = {}                 # lamp -> colour, when it does not burn like the others
 var smoke: Array[Dictionary] = []
 var _glow: GradientTexture2D
 var _light: Node2D
@@ -105,4 +106,4 @@ func _shine() -> void:
 		if p <= 0.0:
 			continue
 		var r := skin.tall * 0.42 * p
-		_light.draw_texture_rect(_glow, Rect2(where(i) - Vector2.ONE * r, Vector2.ONE * r * 2.0), false, WARM if out == 0 else WARM.lerp(Color("#ff7a3a"), 0.45))
+		_light.draw_texture_rect(_glow, Rect2(where(i) - Vector2.ONE * r, Vector2.ONE * r * 2.0), false, tones[i] if tones.has(i) else WARM if out == 0 else WARM.lerp(Color("#ff7a3a"), 0.45))

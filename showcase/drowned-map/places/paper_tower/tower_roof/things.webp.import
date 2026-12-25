@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://l5ayjqvajyd2"
+path="res://.godot/imported/things.webp-b33b5f063a41074b6f4aa896fc028f50.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/tower_roof/things.webp"
+dest_files=["res://.godot/imported/things.webp-b33b5f063a41074b6f4aa896fc028f50.image"]
+
+[params]
+

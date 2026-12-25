@@ -24,6 +24,8 @@ func open(what: String, id: String = "") -> void:
 		"settings": s = MapPageSettings.new()
 		"keys": s = MapPageKeys.new()
 		"touch": s = MapPageTouch.new()
+		"again": s = MapPageAgain.new()
+		"deeds": s = MapPageDeeds.new()
 		"layout": s = MapPageLayout.new()
 		"moves": s = MapPageMoves.new()
 		"tree": s = MapPageTree.new()
@@ -33,7 +35,7 @@ func open(what: String, id: String = "") -> void:
 	s.what = what
 	if what == "map":
 		tab = what
-	_show(s, what in ["keys", "touch", "layout", "moves", "tree", "nerin"] or what == "settings" and top != null and top.what == "title")
+	_show(s, what in ["keys", "again", "deeds", "touch", "layout", "moves", "tree", "nerin"] or what == "settings" and top != null and top.what == "title")
 
 
 ## Before somebody begins to speak: whoever quits in the middle of it hears it again, and nothing is given twice or lost.

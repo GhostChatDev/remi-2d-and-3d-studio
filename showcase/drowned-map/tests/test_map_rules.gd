@@ -112,7 +112,7 @@ func _doors() -> void:
 
 ## Each room of the meadow has its own page of things (tools/room_sheets.py): what its level.txt sets down has to be on it.
 func _pages() -> void:
-	for room in ["field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market"]:
+	for room in ["field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market", "mill_wall", "wood_path", "stag_clearing", "ink_cellar", "high_stair", "tower_roof"]:
 		var home: String = "res://game/%s/" % MapStage.book()[room].place
 		var page: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(home + "place.json"))
 		var there: Array = page.props.map(func(p: Dictionary) -> String: return p.id)

@@ -487,3 +487,196 @@ kesra: kesra_shop.1    # "Try it on. If it squeaks, it's new."
 	* shop kesra
 > kesra_shop.3    # "Just looking."
 	kesra: kesra_shop.4    # "Looking is free. Falling in isn't."
+
+== mill_first
+mote worried: mill_first.1    # "It smells of lamps here. Of lamps that went out."
+if flag nerin
+	nerin: mill_first.2    # "The water stands still. It never does that by itself."
+
+== mill_water
+remi worried: mill_water.1    # "The planks are gone. That's too far to leap. I'd know."
+
+== ice_nerin
+remi: ice_nerin.1    # "Can you do that thing with your hands?"
+nerin: ice_nerin.2    # "The whole ditch? It'll be cross. Stand back, and don't lick it."
+* set ice_bridge
+
+== ice_drop
+remi: ice_drop.1    # "Water that doesn't run. Let's see if it can teach the others."
+* set ice_bridge
+
+== ice_again
+remi: ice_again.1    # "It holds. It even holds the pencil."
+
+== mill_lantern
+mote sad: mill_lantern.1    # "There. The lantern. Everything goes in, and nothing comes out."
+
+== warden_ask
+warden: warden_ask.1    # "No light. No light beyond this wall."
+> warden_ask.2    # "You've got three ferries. And Odo."
+	warden: warden_ask.3    # "They followed. Everything follows a lantern. Nobody asks where it goes."
+> warden_ask.4    # "Why do you take the lamps?"
+	warden: warden_ask.5    # "They called the wrong people. Every night, for years. I made it quiet."
+remi angry: warden_ask.6    # "I need them back. People can't see each other."
+warden: warden_ask.7    # "Then come and look into it, frog."
+
+== mill_after
+mote glad: mill_after.1    # "They're coming out! All of them! Look, that's ours, that's the one from the ferry post!"
+
+== warden_sits
+warden: warden_sits.1    # "It was so heavy. I thought that was the light."
+
+== odo_free
+odo glad: odo_free.1    # "Remi! I was sitting in the last ferry, in the dark, and drew the river from memory. I got it nearly right."
+remi glad: odo_free.2    # "Here's your compass. I held it warm."
+odo surprised: odo_free.3    # "You walked the whole ferry road? With Old Cedar?"
+> odo_free.4    # "It was mostly him."
+	odo glad: odo_free.5    # "He says that about you."
+> odo_free.6    # "I can do that. I know it now."
+	odo glad: odo_free.7    # "So do I. Come home. Somebody has cut the river out of my map, and it wasn't this one. But first we eat."
+
+== home_first
+mote surprised: home_first.1    # "Every lamp! Even the crooked one!"
+
+== henna_home
+henna glad: henna_home.1    # "There you are. Forty cakes, Cobb counted forty-one. Take the one that isn't there."
+* give honey_cake 2
+
+== wick_home
+wick glad: wick_home.1    # "I've lit all seventeen. Then I stood at the end, and nobody went out. Not one."
+
+== kesra_home
+kesra: kesra_home.1    # "I rowed. Only as far as the first post. It was wet."
+remi glad: kesra_home.2    # "And?"
+kesra glad: kesra_home.3    # "And I'm rowing again tomorrow."
+
+== odo_home
+odo: odo_home.1    # "Listen, all of you. A frog, a moth and a pencil went into the dark, and they came back with more light than they took along."
+> odo_home.2    # "And Nerin."
+	odo glad: odo_home.3    # "And a river in a bottle."
+> odo_home.4    # "And the bathtub?"
+	odo glad: odo_home.5    # "Now, at last. The bathtub. So it was a Tuesday."
+odo: odo_home.6    # "But first: this was in the Warden's coat. Cut paper, thin as a wing. Whoever sent him lives high up, in a tower made of it."
+
+== odo_after
+odo: odo_after.1    # "A tower of paper. We'll row there when the pencils are sharp."
+
+== odo_sail
+odo: odo_sail.1    # "The line you drew on the map moved last night. By itself. It points at the wood behind the lake, and at a tower."
+mote worried: odo_sail.2    # "Lines don't do that. Not even crooked ones."
+> odo_sail.3    # "Let's go and see."
+	odo glad: odo_sail.4    # "The boat is ready. Pencils sharp? Bags full? Then sit in the middle, it leaks at both ends."
+	* start paper
+	* set to_tower
+	* tell sail
+> odo_sail.5    # "Not yet."
+	odo: odo_sail.6    # "Good. Buy something warm. It smells of snow."
+
+== odo_waits
+odo: odo_waits.1    # "The boat lies at the steps. It knows the way by now."
+> odo_waits.2    # "Take me across."
+	* tell sail
+> odo_waits.3    # "Not yet."
+	odo: odo_waits.4    # "It'll wait. Boats are good at that."
+
+== wood_first
+remi: wood_first.1    # "White trees. No, that's bark. No. Those are pages."
+if flag nerin
+	nerin: wood_first.2    # "There was a wood here, with birds in it. I know this place. My river came from up there."
+
+== wood_unfold
+mote surprised: wood_unfold.1    # "That sheet has got teeth!"
+
+== wood_done
+remi glad: wood_done.1    # "They're maps! Each of them. A path, a pond, somebody's garden."
+mote worried: wood_done.2    # "Somebody cuts up places. And folds them so that they bite."
+
+== stag_quiet
+mote: stag_quiet.1    # "Nobody lives in this clearing. It's so clean. As if it had been rubbed out."
+
+== stag_unfolds
+remi worried: stag_unfolds.1    # "That one isn't a page. That's a whole wood."
+
+== stag_wood
+mote glad: stag_wood.1    # "Listen. Birds! It was only folded!"
+
+== heron_letter
+remi: heron_letter.1    # "There's writing on the last sheet. Very neat."
+heron_letter: heron_letter.2    # "To whoever undid my stag. I'm not angry. I folded it so that he wouldn't get it."
+heron_letter: heron_letter.3    # "He sits on my roof and fishes for whatever shines. Lamps, rivers, names. What I cut out, I cut out to hide it. A."
+> heron_letter.4    # "She's not the one."
+	mote surprised: heron_letter.5    # "Then who is he?"
+> heron_letter.6    # "She could have asked."
+	mote: heron_letter.7    # "So could we."
+if flag nerin
+	nerin angry: heron_letter.8    # "Rivers. She wrote rivers."
+
+== ink_first
+remi worried: ink_first.1    # "It drips. It's black, and it drips upwards."
+
+== ink_blots
+mote surprised: ink_blots.1    # "Don't step on the small ones! Do step on the big ones! No! Both!"
+
+== kesra_tower
+kesra: kesra_tower.1    # "Don't look so surprised. I said I'd row again. I didn't say how far."
+remi glad: kesra_tower.2    # "You came across the whole lake!"
+kesra glad: kesra_tower.3    # "And with everything that was left on the stall. Up there it's cold and he's strong. Take something along."
+> kesra_tower.4    # "Show me."
+	* shop kesra
+> kesra_tower.5    # "And something to eat?"
+	kesra: kesra_tower.6    # "Henna packed it. There's a note with it: when it hurts, not before."
+	* shop henna
+
+== kesra_tower_shop
+kesra: kesra_tower_shop.1    # "I'll wait here. Somebody has to row you home."
+> kesra_tower_shop.2    # "Show me your things."
+	* shop kesra
+> kesra_tower_shop.3    # "Something to eat."
+	* shop henna
+> kesra_tower_shop.4    # "A pencil, perhaps."
+	* shop wick
+
+== stair_first
+remi: stair_first.1    # "It's snowing. The first snow, and nobody is here to say it."
+mote glad: stair_first.2    # "I'm saying it. It's snowing!"
+
+== stair_crowd
+mote angry: stair_crowd.1    # "That's all of them! That's everybody we ever hit!"
+
+== stair_done
+remi glad: stair_done.1    # "I counted. I stopped at forty."
+if flag nerin
+	nerin: stair_done.2    # "Shh. Do you hear it? Up there. It's mine."
+
+== roof_first
+mote worried: roof_first.1    # "He sits in the middle of the roof and fishes. In what?"
+
+== fisher_ask
+fisher: fisher_ask.1    # "Quiet. You'll scare them. They come up when it's dark enough."
+> fisher_ask.2    # "What do you catch?"
+	fisher: fisher_ask.3    # "Whatever shines. A lamp is a small fish. A river is a good one. A place with people in it, that's a feast."
+> fisher_ask.4    # "Give back the river."
+	fisher: fisher_ask.5    # "It bit by itself. They all do. Hold a light into the dark, and see who comes."
+remi angry: fisher_ask.6    # "The lamps weren't fish. They were for finding home."
+fisher: fisher_ask.7    # "Then you shine as well, frog. Hold still."
+
+== roof_after
+mote surprised: roof_after.1    # "The lines are tearing! Look at the water, it's all coming up!"
+
+== fisher_sits
+fisher: fisher_sits.1    # "I only wanted to see what's at the bottom."
+
+== ardith_first
+ardith: ardith_first.1    # "So that's the crooked line. I've looked at it for weeks. It goes where nobody would ever draw one."
+remi: ardith_first.2    # "It was meant to be straight."
+ardith: ardith_first.3    # "I know. I'm Ardith. I drew the Great Map, and then I cut it, so that he'd find nothing. It was tidy, and it was wrong."
+> ardith_first.4    # "Can you put it back?"
+	ardith: ardith_first.5    # "The places, yes. With glue, and with you. I'm not good at crooked things."
+> ardith_first.6    # "You could have asked somebody."
+	ardith: ardith_first.7    # "Nobody ever came up. It's a very high tower."
+if flag nerin
+	nerin glad: ardith_first.8    # "It's running. Remi, it's running down the stairs! It isn't cross with me at all!"
+ardith: ardith_first.9    # "There's one thing nobody cut. Look at the middle of the map. It was always empty, and it grows. But not tonight."
+
+== ardith_day
+ardith: ardith_day.1    # "Every place you find again, I put in. The river was the hardest. It wouldn't lie still."

@@ -37,7 +37,7 @@ func _into(room: String, flags: Array = [], letter: String = "L") -> void:
 	await frames(3)
 	while game.screens.top != null:
 		game.screens.close()
-	var before := ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market"]
+	var before := ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market", "mill_wall", "wood_path", "stag_clearing", "ink_cellar", "high_stair", "tower_roof"]
 	for r: String in before.slice(0, before.find(room)):
 		game.tale.now.seen[r] = []
 		if r != "landing":
@@ -325,9 +325,9 @@ func _in_peace() -> void:
 	for i in 600:
 		await physics_frame
 	check(remi.hp < hp, "and they do")
-	var over: Array = ["note", "rings", "two", "riddle", "eels", "bottle", "gives", "smell", "over"].map(func(b: String) -> String: return "beat.nets." + b)
-	await _into("nets", ["mote", "lamp_lit", "told", "compass", "note", "drop"] + over)
-	game.tale.clear_room("nets")
+	var over: Array = ["cold", "one", "two", "ice", "three", "asks", "duel", "free", "over"].map(func(b: String) -> String: return "beat.mill_wall." + b)
+	await _into("mill_wall", ["mote", "lamp_lit", "told", "compass", "note", "drop", "ice_bridge"] + over)
+	game.tale.clear_room("mill_wall")
 	game.stage.remi.place(game.stage.stands(game.stage.wide() - 100.0))
 	Input.action_press("act_right")
 	await _steps(40)

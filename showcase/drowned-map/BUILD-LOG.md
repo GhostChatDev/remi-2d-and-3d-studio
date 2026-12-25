@@ -10,6 +10,21 @@ Newest on top: what is built, what is weak, what was not checked. The long notes
 | 1.8 the nets | playable: eel hands through the planks, the riddle "Water that doesn't run", Nerin joins and fights along with ball, wave and frost breath |
 | 1.8 to the end of story 1, story 2 | open; order in `PRODUCTION.md` |
 
+## Story 2, the Paper Tower: whole, and what brings people back (26 December 2026)
+**There:** Odo's boat to the paper wood; `wood_path`, `stag_clearing` (the Folded Stag), `ink_cellar` (blots and eels; Kesra with all three shops), `high_stair` (a crowd of 16 in the snow), `tower_roof` (the **Light Fisher**, three cold lights; then Ardith). End moment `end_two`.
+**Folded foes** (`scripts/map_paper.gd`): fox, crane, stag and blot are facets reckoned in one packet, no figures; they fight like the others (`MapFoe`). A blot falls apart into two (`MapFoeCrowd._splits`). Ardith: `scripts/map_heron.gd`.
+**Weather and snow** may be set for a room (`rooms.json`).
+**Letters and deeds:** every fight gets C, B, A or S (`map_rank.gd`), can be fought again from the menu, harder for twice the gold (`MapGame.fights_again`, `returns`); 28 deeds in `data/deeds.json`.
+**Nerin** has all ten skills (`nerin_arts.gd`); each comes back to her at a place in the story (`from` in `data/nerin.json`).
+**Numbers:** bots play both stories in 17, 27 and 35 minutes without reading a word; they fall 2, 12 and 28 times.
+**Not done:** tools open no hidden places; the Warden and the Fisher share the poses of the toll keeper; no music of their own for the bosses and the tower; never on a real phone.
+
+## 1.10 The mill wall, the Lamp Warden and the feast: story 1 is whole (26 December 2026)
+**There:** two fights in a yard, black water that becomes a bridge of ice (`scripts/map_ice.gd`; `"ice"` in `rooms.json`), a crowd behind it, the **Lamp Warden** (`"warden"` in `data/duel.json`, `art/warden`, `tools/pictures/pnt_warden.py`): three lamps, with the second he makes it dark, with the third his lantern cracks from the frozen drop. Then Odo, the way home, the feast, and the end title (`scripts/map_end.gd`, moment `end`).
+**Numbers:** a good bot without gear beats him 27 of 30 times in 38 s, one that only strokes or only blocks never. Whole story: bots 11, 17 and 20 minutes without reading.
+**Any keeper of a room** may duel now: `"keeper": [who, x]`, his lamps in `DuelPartner.LAMPS`.
+**Not done:** the Warden moves with the poses of the toll keeper; no music of his own.
+
 ## 1.9 The night market (26 December 2026)
 **There:** a quiet pier with lampions; Henna (food), Wick (pencils) and Kesra (clothes and tools) sell; three small jobs (soup, wicks, bell). Five places for gear: pencil, head, neck, belt, tool. What gear and food do beside numbers stands in `data/gear.json` and is added up by `SkillBook.sums`. A spot in `rooms.json` may have a height: `"G": [2330, 566]`.
 **Prices:** robots come with about 470 gold; all goods together cost about 3,000.

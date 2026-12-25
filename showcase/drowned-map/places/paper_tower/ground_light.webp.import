@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cllnbrjgbu65h"
+path="res://.godot/imported/ground_light.webp-dca7bd78f93a650519865251a96bd900.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/ground_light.webp"
+dest_files=["res://.godot/imported/ground_light.webp-dca7bd78f93a650519865251a96bd900.image"]
+
+[params]
+

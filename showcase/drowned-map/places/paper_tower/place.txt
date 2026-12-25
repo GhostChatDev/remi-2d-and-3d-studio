@@ -1,0 +1,48 @@
+# The Paper Tower: the ink cellar under it, the stair outside in the first snow, and the roof, where the Light Fisher casts his line. Night.
+name: The Paper Tower
+says: Old stone that carries a tower of paper, black ink, and the first snow.
+seed: 307
+hour: 23.0
+light: right
+sun: 0.35
+sky: cover rags
+evening_sky: rags veil
+evening_sky ink_cellar: cover
+evening_sky high_stair: rags veil
+evening_sky tower_roof: veil feathers
+wind: 0.45
+weather: snow
+veil: 2.0
+hangs: yes
+mist: moonlit
+
+layer hills: tone=blue cliff=160 leaf=blue haze=0.3
+layer shore: leaf=dark trees=8 tall=1.0 things=tower haze=0.25
+layer roofs: count=6 haze=0.25
+layer grove: trees=pine pine birch leaf=blue grass=blue
+layer near: kind=fern
+
+ground: stone wood blue
+earth: blue
+stone: blue
+grass: blue
+flowers: none
+
+thing tower: kind=tower high=1080 wide=340 stone=blue moss=0.15 broken=0.1 windows=5 leaf=blue
+thing tower_b: kind=tower high=900 wide=300 stone=blue moss=0.2 broken=0.7 windows=3 leaf=blue seed=9
+thing pillar: kind=pillar high=560 wide=90 stone=blue leaf=blue moss=0.1
+thing arch: kind=arch high=500 wide=460 stone=blue leaf=blue moss=0.15
+thing barrel: kind=barrel high=112 wood=tar
+thing crate: kind=crate high=96 wood=gray
+thing lamp: kind=lamp high=340 wood=tar
+thing broken: kind=broken_lamp high=420 wood=tar
+thing pine: kind=pine high=760 wide=560 leaf=blue
+thing dead: kind=dead_tree high=560 bark=gray
+thing rock: kind=rock high=140 wide=230 stone=blue leaf=blue moss=0.1
+thing sign: kind=sign high=230 wood=tar
+thing fence: kind=fence high=110 wide=320
+thing boat: kind=boat wide=560 wood=tar stripe=39506e mast=yes
+thing wreck: kind=boat wide=500 wood=tar stripe=5a4a72
+thing nets: kind=nets high=260 wide=340
+thing house: kind=house high=740 wide=780 roof=slate wood=tar stilts=0.06
+thing steps: kind=steps high=150 wide=260

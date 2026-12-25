@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://yel1w1g5hw4h"
+path="res://.godot/imported/sky.webp-44f37c461ef9dfe027e89e63c691985d.image"
+
+[deps]
+
+source_file="res://game/places/paper_wood/sky.webp"
+dest_files=["res://.godot/imported/sky.webp-44f37c461ef9dfe027e89e63c691985d.image"]
+
+[params]
+

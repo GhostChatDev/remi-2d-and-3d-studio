@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://6818p3kptvnn"
+path="res://.godot/imported/shore_light.webp-5c8da0a457371a4e016d72c7a31f1271.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/shore_light.webp"
+dest_files=["res://.godot/imported/shore_light.webp-5c8da0a457371a4e016d72c7a31f1271.image"]
+
+[params]
+

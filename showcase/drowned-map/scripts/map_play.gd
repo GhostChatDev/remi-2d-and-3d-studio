@@ -33,6 +33,8 @@ var _breath: int = 0
 var _proud: int = 0                         # steps in which he may still show off after a won crowd
 var _calm: int = 0
 var _quiet: int = 0
+var rank: MapRank
+var _returns: int = 0                      # steps until he is taken back from a fight he fought again
 var _hums: float = 0.0
 var _night: float = -1.0
 
@@ -55,6 +57,7 @@ func _ready() -> void:
 	waves = MapWaves.of(self)
 	waves.over.connect(_beaten)
 	way = MapWay.of(game)
+	rank = MapRank.of(self)
 	wet = MapWet.of(self)
 	guide = MapGuide.of(game)
 	scraps = MapScraps.of(game)
@@ -106,6 +109,12 @@ func _physics_process(_delta: float) -> void:
 		_line = ""
 	wet.step()
 	waves.step()
+	rank.step()
+	if _returns > 0:
+		_returns -= 1
+		if _returns == 0:
+			game.returns()
+			return
 	var remi := stage.remi
 	if remi.st == "dead":
 		return
@@ -154,6 +163,8 @@ func _begin(row: Dictionary) -> void:
 		_quiet = 0
 	if row.has("thought"):
 		game.whisper.thinks(row.thought)
+	if row.do in ["wave", "duel"]:
+		rank.begins(row)
 	if row.has("foes"):
 		waves.calls(row)
 	if row.do == "duel":
@@ -214,12 +225,24 @@ func _swung(at: Vector2, what: String) -> void:
 
 func _won() -> void:
 	_breath = MapDuel.STANDS * 2                       # he kneels first, then somebody speaks
+	_ranks()
 	beats.tell("duel")
 	MapSounds.play("wave_over")
 
 
+func _ranks() -> void:
+	if rank.ends() < 0:
+		return
+	MapLetter.stamps(game, rank.last)
+	if tale.now.has("again"):
+		if MapRank.is_harder(tale):
+			MapDeeds.counts(tale, "harder")
+		_returns = MapLetter.STAYS + 60
+
+
 func _beaten() -> void:
 	_breath = BREATH
+	_ranks()
 	beats.tell("wave")
 	MapSounds.play("wave_over")
 	_proud = PROUD_FOR

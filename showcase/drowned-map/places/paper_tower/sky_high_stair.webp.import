@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cu84cb68yd8q0"
+path="res://.godot/imported/sky_high_stair.webp-c505fdddbd0d86070095ef95567a078c.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/sky_high_stair.webp"
+dest_files=["res://.godot/imported/sky_high_stair.webp-c505fdddbd0d86070095ef95567a078c.image"]
+
+[params]
+

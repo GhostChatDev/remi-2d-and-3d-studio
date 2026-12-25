@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dvliw3gqr7evq"
+path="res://.godot/imported/earth.webp-7818be07feae9191dc6ada6afb31cbdd.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/earth.webp"
+dest_files=["res://.godot/imported/earth.webp-7818be07feae9191dc6ada6afb31cbdd.image"]
+
+[params]
+

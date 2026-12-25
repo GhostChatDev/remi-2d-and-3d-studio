@@ -10,7 +10,7 @@ from collections import Counter
 from PIL import Image
 
 PLACES = pathlib.Path(__file__).resolve().parent.parent / "places"
-SHARED = ["lantern_meadow", "ferry_road"]          # places with rooms of their own; one name behind the command makes only that one
+SHARED = ["lantern_meadow", "ferry_road", "paper_wood", "paper_tower"]          # places with rooms of their own; one name behind the command makes only that one
 WIDE = 2048
 GAP = 4
 

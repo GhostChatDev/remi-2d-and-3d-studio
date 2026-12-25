@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b4uflq2phxcss"
+path="res://.godot/imported/roofs_light.webp-e7633ee87bd55b6f82ca1c5b330e7656.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/roofs_light.webp"
+dest_files=["res://.godot/imported/roofs_light.webp-e7633ee87bd55b6f82ca1c5b330e7656.image"]
+
+[params]
+

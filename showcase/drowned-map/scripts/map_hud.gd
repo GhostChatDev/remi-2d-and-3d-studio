@@ -5,7 +5,7 @@ extends Control
 
 const LEAD := Color("#2b2a30")
 const WOOD: Array[Color] = [Color("#b3561a"), Color("#e6872c"), Color("#f7ae55")]
-const JOBS: Array[String] = ["pencils", "road", "ferry", "crossing", "cold", "market"]                  # the main story: one of them is always said at the top
+const JOBS: Array[String] = ["pencils", "road", "ferry", "crossing", "cold", "market", "lantern", "paper"]                  # the main story: one of them is always said at the top
 const LEFT: float = 3.9                   # letters from the edge: there the bars begin, beside his level
 const MANA := Color("#2f86f0")
 const XP := Color("#5fae4a")

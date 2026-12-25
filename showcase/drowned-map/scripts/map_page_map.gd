@@ -3,8 +3,8 @@ extends TalPage
 ## Odo's map as it is drawn, with the hole in it. Where Remi has been he has drawn himself: a crooked line, a cross for each place, his head where he is. Lamps that burn are filled, and the shavings he found lie in the hole.
 
 const SHEET: Vector2 = Vector2(900, 500)
-const WAY: Dictionary = {"landing": Vector2(116, 268), "field": Vector2(74, 408), "willow_bank": Vector2(158, 452), "broken_lamp": Vector2(236, 436), "ditch": Vector2(300, 392), "jetties": Vector2(402, 318), "toll_house": Vector2(506, 378), "nets": Vector2(612, 372), "market": Vector2(706, 336)}
-const NAMES: Dictionary = {"field": Vector2(15, 1), "willow_bank": Vector2(-54, 27), "broken_lamp": Vector2(14, 16), "ditch": Vector2(14, 14), "jetties": Vector2(-6, 48), "toll_house": Vector2(14, 16), "nets": Vector2(4, 34), "market": Vector2(-20, -18)}
+const WAY: Dictionary = {"landing": Vector2(116, 268), "field": Vector2(74, 408), "willow_bank": Vector2(158, 452), "broken_lamp": Vector2(236, 436), "ditch": Vector2(300, 392), "jetties": Vector2(402, 318), "toll_house": Vector2(506, 378), "nets": Vector2(612, 372), "market": Vector2(706, 336), "mill_wall": Vector2(806, 292)}
+const NAMES: Dictionary = {"field": Vector2(15, 1), "willow_bank": Vector2(-54, 27), "broken_lamp": Vector2(14, 16), "ditch": Vector2(14, 14), "jetties": Vector2(-6, 48), "toll_house": Vector2(14, 16), "nets": Vector2(4, 34), "market": Vector2(-20, -18), "mill_wall": Vector2(-30, 32)}
 const LAMP: Vector2 = Vector2(318, 281)              # the ferry post: the first lamp that burns again
 const LEAD: Color = Color("#2b2a30")
 const HEART: Color = Color("#c4541a")

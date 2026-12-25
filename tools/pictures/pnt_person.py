@@ -12,7 +12,7 @@ import pnt_wear as W
 import pnt_hold
 import pnt_pole
 import pnt_hang
-import pnt_doll
+import pnt_doll, pnt_warden
 import pnt_tide
 
 
@@ -133,10 +133,12 @@ def person(d, told):
         w = d["beard"]
         pnt_hair.beard(f, stuff("beard", "hair", c("beard", usual="#8a8078"), second=w.get("light")), number(w, "long", 0.05, 0.01, 0.2, told, "beard"))
     if "hat" in d:
-        pnt_pole.roof(f, d["hat"], stuff) if "roof" in d["hat"]["words"] else hat(f, d["hat"], stuff, told)
+        pnt_pole.roof(f, d["hat"], stuff) if "roof" in d["hat"]["words"] else pnt_warden.hat(f, d["hat"], stuff) if set(d["hat"]["words"]) & set(pnt_warden.HATS) else hat(f, d["hat"], stuff, told)
         brim = b.mark["eye_l.mid"][1] + (0.042 if "pot" not in d["hat"]["words"] else -0.05)
         f.pieces = [p for p in f.pieces if not (p.group == "hair" and p.pos[:, 1].max() > brim + 0.012)]          # what is under a hat stays there
-    if "mask" in d:
+    if set(say("mask").get("words", [])) & set(pnt_warden.MASKS):
+        pnt_warden.mask(f, d["mask"], stuff)
+    elif "mask" in d:
         mask(f, stuff("mask", "wood", c("mask", usual="#cbb98e"), second=d["mask"].get("second"), mark=d["mask"].get("mark", "#a8402e")))
         if "slot" in d["mask"]["words"]:
             pnt_pole.slot(f, stuff)
@@ -164,6 +166,7 @@ def person(d, told):
             pnt_hold.spear(f, wood, metal, tie, number(w, "long", 0.80, 0.4, 1.3, told, "weapon"))
         else:
             pnt_hold.maul(f, wood, metal, wrap, number(w, "long", 0.62, 0.4, 1.0, told, "weapon"))
+    pnt_warden.lamps(f, d, stuff)
     lively(b)
     f.wide()
     if f.doll:

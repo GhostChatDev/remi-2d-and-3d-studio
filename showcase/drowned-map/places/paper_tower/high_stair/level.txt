@@ -1,0 +1,26 @@
+# Room 2.4, the high stair. Up along the outside of the tower while it begins to snow. Terraces, a last house, and the wind.
+wide: 7000
+start: 260
+hour: 23.2
+along: 9000
+layers: hills shore grove near
+
+ground: 0 120 stone, 700 120, 1100 240, 2000 240, 2400 380, 3500 380, 3900 520, 5000 520, 5400 660, 7000 660
+ledge: 1300 474 1660 wood
+ledge: 2700 614 3100 wood
+ledge: 4200 754 4600 wood
+
+thing: broken 620 back
+thing: fence 1000 back
+thing: rock 2120 back
+thing: arch 4480 back
+thing: pillar 2420 back
+thing: pine 2820 back
+thing: crate 3000 back
+thing: lamp 3420 back
+thing: barrel 4960 back
+thing: tower 5900 back
+thing: lamp 6300 back
+
+life: moth 3420 300 2
+life: moth 6300 300 3

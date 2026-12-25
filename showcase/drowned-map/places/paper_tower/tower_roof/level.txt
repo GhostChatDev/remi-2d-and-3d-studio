@@ -1,0 +1,21 @@
+# Room 2.5, the roof. Snow on old slabs, rain water that stands there like a lake, and in it somebody who fishes for light.
+wide: 5200
+start: 260
+hour: 23.8
+along: 16500
+layers: hills
+
+ground: 0 140 stone, 5200 140
+
+thing: broken 260 back
+thing: pillar 560 back
+thing: arch 980 back
+thing: crate 1340 back
+thing: nets 1700 back
+thing: pillar 2150 back
+thing: boat 2700 back up=-30
+thing: pillar 3260 back
+thing: wreck 3700 back up=-40
+thing: arch 4250 back
+thing: pillar 4680 back
+thing: broken 4980 back

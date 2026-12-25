@@ -34,7 +34,8 @@
    "jetties": "sky_jetties.webp",
    "toll_house": "sky_toll_house.webp",
    "nets": "sky_nets.webp",
-   "market": "sky_market.webp"
+   "market": "sky_market.webp",
+   "mill_wall": "sky_mill_wall.webp"
   }
  },
  "hangs": {
@@ -726,10 +727,10 @@
   {
    "id": "nets",
    "kind": "nets",
-   "file": "things_1.webp",
+   "file": "things_0.webp",
    "box": [
-    0,
-    344,
+    918,
+    1773,
     369,
     272
    ],
@@ -754,8 +755,8 @@
    "kind": "nets",
    "file": "things_1.webp",
    "box": [
-    1069,
-    326,
+    1665,
+    656,
     295,
     211
    ],
@@ -788,8 +789,8 @@
    "kind": "barrel",
    "file": "things_0.webp",
    "box": [
-    1902,
-    1233,
+    1291,
+    1773,
     80,
     117
    ],
@@ -850,8 +851,8 @@
    "kind": "crate",
    "file": "things_0.webp",
    "box": [
-    1902,
-    1354,
+    810,
+    1786,
     102,
     90
    ],
@@ -910,10 +911,10 @@
   {
    "id": "ferry",
    "kind": "boat",
-   "file": "things_0.webp",
+   "file": "things_1.webp",
    "box": [
     0,
-    1419,
+    0,
     592,
     422
    ],
@@ -979,10 +980,10 @@
   {
    "id": "boat",
    "kind": "boat",
-   "file": "things_0.webp",
+   "file": "things_1.webp",
    "box": [
-    0,
-    1845,
+    653,
+    686,
     457,
     165
    ],
@@ -1041,10 +1042,10 @@
   {
    "id": "wreck",
    "kind": "boat",
-   "file": "things_0.webp",
+   "file": "things_1.webp",
    "box": [
-    1390,
-    1677,
+    596,
+    0,
     508,
     363
    ],
@@ -1110,10 +1111,10 @@
   {
    "id": "hut",
    "kind": "reed_hut",
-   "file": "things_1.webp",
+   "file": "things_0.webp",
    "box": [
-    0,
-    0,
+    570,
+    1442,
     344,
     340
    ],
@@ -1188,8 +1189,8 @@
    "kind": "reed_hut",
    "file": "things_1.webp",
    "box": [
-    1766,
-    236,
+    1798,
+    0,
     227,
     221
    ],
@@ -1264,8 +1265,8 @@
    "kind": "pollard",
    "file": "things_0.webp",
    "box": [
-    919,
-    1230,
+    1480,
+    1246,
     467,
     503
    ],
@@ -1320,8 +1321,8 @@
    "kind": "dead_tree",
    "file": "things_0.webp",
    "box": [
-    1307,
-    680,
+    358,
+    892,
     557,
     546
    ],
@@ -1346,12 +1347,42 @@
    ]
   },
   {
+   "id": "dead~2",
+   "kind": "dead_tree",
+   "file": "things_0.webp",
+   "box": [
+    1307,
+    680,
+    603,
+    562
+   ],
+   "foot": [
+    307,
+    550
+   ],
+   "sway": 0.08,
+   "low": [
+    [
+     -65,
+     5
+    ],
+    [
+     -6,
+     5
+    ],
+    [
+     52,
+     2
+    ]
+   ]
+  },
+  {
    "id": "thorn",
    "kind": "thorn",
    "file": "things_0.webp",
    "box": [
-    1390,
-    1230,
+    0,
+    1442,
     440,
     443
    ],
@@ -1376,7 +1407,7 @@
    "kind": "reeds",
    "file": "things_1.webp",
    "box": [
-    676,
+    1436,
     0,
     349,
     326
@@ -1434,8 +1465,8 @@
    "kind": "reeds",
    "file": "things_1.webp",
    "box": [
-    1391,
-    0,
+    596,
+    367,
     371,
     315
    ],
@@ -1488,7 +1519,7 @@
    "kind": "reeds",
    "file": "things_1.webp",
    "box": [
-    348,
+    1108,
     0,
     324,
     331
@@ -1542,8 +1573,8 @@
    "kind": "reeds",
    "file": "things_0.webp",
    "box": [
-    938,
-    1737,
+    1480,
+    1753,
     338,
     293
    ],
@@ -1594,10 +1625,10 @@
   {
    "id": "irises",
    "kind": "flowers",
-   "file": "things_1.webp",
+   "file": "things_0.webp",
    "box": [
-    373,
-    456,
+    1822,
+    1874,
     172,
     103
    ],
@@ -1642,8 +1673,8 @@
    "kind": "lily",
    "file": "things_1.webp",
    "box": [
-    1743,
-    461,
+    653,
+    855,
     297,
     57
    ],
@@ -1702,10 +1733,10 @@
   {
    "id": "rock",
    "kind": "rock",
-   "file": "things_1.webp",
+   "file": "things_0.webp",
    "box": [
-    373,
-    335,
+    1822,
+    1753,
     209,
     117
    ],
@@ -1764,10 +1795,10 @@
   {
    "id": "sign",
    "kind": "sign",
-   "file": "things_1.webp",
+   "file": "things_0.webp",
    "box": [
-    1766,
-    0,
+    570,
+    1786,
     236,
     232
    ],
@@ -1788,8 +1819,8 @@
    "kind": "lamp",
    "file": "things_0.webp",
    "box": [
-    1902,
-    539,
+    444,
+    1442,
     122,
     349
    ],
@@ -1821,8 +1852,8 @@
    "kind": "broken_lamp",
    "file": "things_1.webp",
    "box": [
-    676,
-    330,
+    260,
+    686,
     389,
     292
    ],
@@ -1862,10 +1893,10 @@
   {
    "id": "steps",
    "kind": "steps",
-   "file": "things_0.webp",
+   "file": "things_1.webp",
    "box": [
-    596,
-    1419,
+    0,
+    426,
     256,
     306
    ],
@@ -1924,10 +1955,10 @@
   {
    "id": "fence",
    "kind": "fence",
-   "file": "things_1.webp",
+   "file": "things_0.webp",
    "box": [
     0,
-    620,
+    1889,
     346,
     130
    ],
@@ -1972,8 +2003,8 @@
    "kind": "bird_box",
    "file": "things_0.webp",
    "box": [
-    1902,
-    892,
+    1951,
+    539,
     88,
     337
    ],
@@ -2183,7 +2214,7 @@
    "kind": "pillar",
    "file": "things_0.webp",
    "box": [
-    1868,
+    1914,
     0,
     104,
     535
@@ -2245,8 +2276,8 @@
    "kind": "arch",
    "file": "things_0.webp",
    "box": [
-    358,
-    892,
+    919,
+    1246,
     557,
     523
    ],
@@ -2307,8 +2338,8 @@
    "kind": "stall",
    "file": "things_1.webp",
    "box": [
-    1391,
-    319,
+    971,
+    367,
     348,
     312
    ],
@@ -2373,8 +2404,8 @@
    "kind": "stall",
    "file": "things_1.webp",
    "box": [
-    1029,
-    0,
+    1436,
+    330,
     358,
     322
    ],
@@ -2437,10 +2468,10 @@
   {
    "id": "stall_wick",
    "kind": "stall",
-   "file": "things_0.webp",
+   "file": "things_1.webp",
    "box": [
-    596,
-    1737,
+    1323,
+    656,
     338,
     302
    ],
@@ -2505,8 +2536,8 @@
    "kind": "tub",
    "file": "things_0.webp",
    "box": [
-    1902,
-    1448,
+    444,
+    1795,
     119,
     83
    ],
@@ -2564,5 +2595,5 @@
   }
  ],
  "told": [],
- "memory_mb": 74.0
+ "memory_mb": 77.2
 }

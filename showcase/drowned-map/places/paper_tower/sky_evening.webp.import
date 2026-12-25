@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://drh8ib666oxou"
+path="res://.godot/imported/sky_evening.webp-9883b98170388ca282466d950fd6a2fd.image"
+
+[deps]
+
+source_file="res://game/places/paper_tower/sky_evening.webp"
+dest_files=["res://.godot/imported/sky_evening.webp-9883b98170388ca282466d950fd6a2fd.image"]
+
+[params]
+
