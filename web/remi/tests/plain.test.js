@@ -38,6 +38,10 @@ for (const what of Object.keys(SAID)) test(what, () => {
   for (const g of Object.keys(SAID[what])) for (const [t, ...may] of SAID[what][g]) { const did = line(G[g], t); if (!may.includes(did)) wrong.push(`${g}: "${t}" gives "${did}", not "${may.join('" or "')}"`); }
   assert.deepStrictEqual(wrong, []);
 });
+test('"there are too many", in five languages, is free and goes down', () => {
+  for (const t of ['there are too many foes', 'es gibt zu viele Gegner', 'hay demasiados enemigos', 'er zijn te veel vijanden', "il y a trop d'ennemis"]) assert.deepStrictEqual([H.sort(t, first).way, line(first, t)], ['free', 'Foes 1 to 0'], t);
+  for (const t of ['no the music', 'no the foes']) assert.ok(H.sort(t, first).way !== 'free' || /No tune|Music 6 to 0|Foes 1 to 0/.test(line(first, t)), t + ': ' + line(first, t));
+});
 test('what he leaves out he says', () => {
   const five = C.change(first, wish('5 foes', first).changes);
   assert.match(wish('20% more coins', first).says, /20%/); assert.match(wish('five foes at the light', five).says, /at the light/); assert.strictEqual(H.sort('five foes at the light', five).way, 'ask');

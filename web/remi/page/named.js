@@ -19,8 +19,9 @@
   /* What is typed in a hurry, and would be done the other way round: "to many foes" are too many, a "no" before a sentence only answers, "raise foes by 2" are two more. */
   var WORDY = 'loud|quiet|silent|strong|weak|hard|difficult|easy|fast|quick|slow|high|low|dark|bright|big|small|floaty|snappy|heavy|soft|scary|sad', SET = /\b(?:set|change|turn|switch|go|goes|back|from|get|want|like|need|next|close|closer|up|down|put|make|bring|raise|lower|increase|reduce)\b/i;
   var NO = /^(?:no+|nope|nah|nee|nein|non)(?:\s*[,;.!:-]+\s*|\s+)(?=(?:(?:i|we|he|she|it|its|you|they|make|let|give|add|put|turn|change|set|wait|please|sorry|the|that|this|my|ich|wir|mach|ik|wij|maak|je|fais|yo|quiero|haz)\b))|^(?:no+|nope|nah|nee|nein|non)\s*[,;.!:]\s*(?=\S)/i, SAID = /^(?:(?:wait|sorry|please|i (?:said|mean|meant)|i told you)\b[\s,.!:]*)+(?=\S)/i;
+  var THERE = /^(?:es (?:gibt|sind)|hay|er zijn|il y a) (?=(?:zu viele?|demasiad[oa]s|te (?:veel|weinig)|zu wenige?|muy poc[oa]s|trop|too)\b)/i;
   function typed(t) {
-    var out = t.replace(NO, ''); if (out !== t) { if (/^(?:no more|no)\b/i.test(t) && talk(out)) return t; out = out.replace(SAID, ''); }
+    t = t.replace(THERE, '').replace(/^no the (?=\w+$)/i, 'no '); var out = t.replace(NO, ''); if (out !== t) { if (/^(?:no more|no)\b/i.test(t) && talk(out)) return t; out = out.replace(SAID, ''); }
     out = out.replace(/\bto (?=(?:many|much|few)\b)/gi, 'too '); if (!SET.test(out)) out = out.replace(new RegExp('\\bto (?=(?:' + WORDY + ')\\b)', 'gi'), 'too '); else out = out.replace(new RegExp('(\\b(?:is|its|it\'s|are|was|feels?|looks?|way|much|bit)) to (?=(?:' + WORDY + ')\\b)', 'gi'), '$1 too ');
     return out.replace(/\b(raise|increase|lower|reduce|decrease) (?:the |my |all )*(\w+) by (\d+)(?= *$|[,.]| and )/gi, function (all, verb, what, n) { return new RegExp('^' + THING + '$', 'i').test(what) ? n + (/^(?:r|i)/i.test(verb) && !/^red/i.test(verb) ? ' more ' : ' fewer ') + what : all; })
       .replace(/([a-z]{3,})-(?=\d+(?:$|[\s,.%]))/gi, '$1 -').replace(/\bx (?=\d+(?:$|[\s,.]))/gi, 'x').replace(/(\b\d+ [a-z]+),? (?:and )?not \d+$/i, '$1');

@@ -291,7 +291,7 @@
   var WHY = {
     sign_in: 'Sign in first, then tap once more. Your wish waits here.', credits: 'There are not enough credits for this one. Get some in Ghost Chat, or say it as simply as you can: many small things I do myself, for free.',
     busy: 'Another wish is still being worked on. Wait a moment, then tap once more.', stopped: 'Stopped. Your game is as it was.', no: 'All right, then not. Your game is as it was, and your wish waits here.', price: 'The price has changed since you tapped, so I have asked nobody yet. Read it again, and tap once more if it is fine.', bad_request: 'That one did not go through. Say it in fewer words, or give it to Ghost Code.',
-    failed: 'There was no answer this time. Your game is as it was. Try once more in a moment.', late: 'That took too long, so I stopped it. Your game is as it was. Try once more, or say it in fewer words.', gone: 'Changing here is switched off just now. Your game is as it was, and Ghost Code can still build it.',
+    failed: 'There was no answer this time. Your game is as it was. Try once more in a moment.', long: 'The answer was far too long to use, so I changed nothing. Try once more, or say it in fewer words.', late: 'That took too long, so I stopped it. Your game is as it was. Try once more, or say it in fewer words.', gone: 'Changing here is switched off just now. Your game is as it was, and Ghost Code can still build it.',
     odd: 'I could make no sense of the answer, so I changed nothing. Try other words, or give it to Ghost Code.', unfit: 'Nothing of the answer fits into your game, so I changed nothing. Try other words, or give it to Ghost Code.', broken: 'That did not work out, so your game stays as it was.'
   };
   function fail(r, why) {

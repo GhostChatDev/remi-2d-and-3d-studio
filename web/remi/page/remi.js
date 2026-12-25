@@ -36,7 +36,7 @@
     });
     if (how.line) { var line = document.createElement('span'); line.className = 'receipt'; line.textContent = how.line; acts.insertBefore(line, how.undo ? acts.lastChild : acts.firstChild); }
     bubble.classList.toggle('must', !!(how.must || (how.acts && how.acts.length)));
-    fit();
+    bubble.classList.remove('whole', 'cut'); fit(); bubble.classList.toggle('cut', words.scrollHeight > words.clientHeight + 1 && getComputedStyle(words).webkitLineClamp !== 'none');
     if (!calm()) { bubble.classList.remove('new'); void bubble.offsetWidth; bubble.classList.add('new'); }
     if (how.pose) pose(how.pose, how.pose === 'think' ? 2600 : 1700);
     busy = Date.now() + (how.acts && how.acts.length ? 20000 : 3500);
@@ -60,6 +60,7 @@
       addEventListener('pointermove', function (e) { if (Date.now() - last > 60) { last = Date.now(); look(e.clientX, e.clientY); } }, { passive: true });
       addEventListener('focusin', function (e) { if (e.target.id !== 'canvas') look(e.target); });
       var lines = ['Tap something beside the game and I change it.', 'You can also write to me, down there.', 'Every game starts small. Mine too.', 'Draw a room. I tell you if nobody can get through.'], n = 0;
+      words.addEventListener('click', function () { if (bubble.classList.contains('cut')) { bubble.classList.remove('cut'); bubble.classList.add('whole'); } });      // on a phone his words are cut after a few lines: a tap shows them all
       box.addEventListener('click', function () { hop(); say(lines[n++ % lines.length], { pose: 'cheer' }); });
     },
     say: say, settle: settle, remark: remark, pose: pose, hop: hop, look: look,

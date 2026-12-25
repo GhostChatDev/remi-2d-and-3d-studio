@@ -169,6 +169,7 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
   .bubble { font-size: 14px; line-height: 1.35; padding: 8px 12px; max-width: none; flex: 0 1 auto; }
   .bubble #says { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .bubble { min-width: 0; }
+  .host:has(.whole) { height: auto; min-height: 106px; }
   .bubbleActs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -12px; padding-right: 12px; }
   .bubble:has(button) { padding-block: 6px; }
   .bubbleActs:not(:empty) { margin-top: 4px; }
@@ -358,3 +359,8 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
   .asked { max-height: 1.55em; }
   .compare { max-width: calc(17dvh * 16 / 9); }
 }
+/* His words are longer than there is room: "more" stands at their end, and a tap shows them all. */
+.bubble.cut #says { position: relative; cursor: pointer; }
+.bubble.cut #says::after { content: "more"; position: absolute; right: 0; bottom: 0; padding-left: 14px; color: var(--accent); font-weight: 700; text-decoration: underline; background: linear-gradient(90deg, transparent, var(--bubble-model) 12px); }
+.bubble.whole #says, .playing.touch .bubble.whole:has(button) #says { display: block; -webkit-line-clamp: none; }
+@media (max-height: 560px) and (orientation: landscape) { .host:has(.whole) { z-index: 6; } .bubble.whole { align-self: flex-start; } }

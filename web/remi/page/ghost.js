@@ -78,7 +78,7 @@
   }
   function resultOf(d) {
     var fine = d.ok === true && typeof d.text === 'string' && d.text.length <= ANSWER;
-    return { ok: fine, text: fine ? d.text : '', cost: short(d.cost, 60), error: fine ? '' : d.ok !== true && WHY.indexOf(d.error) >= 0 ? d.error : 'failed' };
+    return { ok: fine, text: fine ? d.text : '', cost: short(d.cost, 60), error: fine ? '' : d.ok !== true && WHY.indexOf(d.error) >= 0 ? d.error : d.ok === true && typeof d.text === 'string' ? 'long' : 'failed' };
   }
   function begin(win, onChange) {
     here = win; changed = onChange || changed; offered = []; offer = null; deal = { of: '', offer: null }; answered = false; host = hostOf(win);
