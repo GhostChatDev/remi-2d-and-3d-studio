@@ -2,7 +2,8 @@ class_name MapPageSettings
 extends TalScreen
 ## Settings on a sheet of paper: volumes, voices, letters, calm pictures, easy fights, hold instead of tapping, the buttons. Left and right change a line, a press too.
 
-const LINES: Array = [["sound", 10], ["music", 10], ["blips", 1], ["big", 3], ["calm", 1], ["easy", 1], ["hold", 1]]
+const LINES: Array = [["sound", 10], ["music", 10], ["blips", 1], ["big", 3], ["calm", 1], ["easy", 1], ["hold", 1], ["picture", 3], ["thirty", 1], ["speed", 1]]
+const PICTURE: Array[String] = ["map_ui.picture_auto", "map_ui.picture_fine", "map_ui.picture_middle", "map_ui.picture_fast"]
 const WORDS: Dictionary = {"blips": "voices"}
 
 
@@ -22,7 +23,7 @@ func build() -> void:
 	var all := VBoxContainer.new()
 	all.custom_minimum_size.x = minf(look.size * 24.0, look.view.x * 0.86)
 	all.add_theme_constant_override("separation", look.px(0.1))
-	if look.size * 23.0 > look.view.y * 0.94:
+	if look.size * 28.0 > look.view.y * 0.94:
 		var list := look.scroll(all)
 		list.custom_minimum_size = Vector2(all.custom_minimum_size.x, look.view.y * 0.84)
 		sheet.add_child(list)
@@ -63,7 +64,7 @@ func _line(word: String, most: int) -> Button:
 	if most == 10:
 		row.add_child(_strokes(v))
 	else:
-		var said := look.label(t("set.big.%d" % v) if word == "big" else t("map_ui.on" if v > 0 else "map_ui.off"), 1.05, look.gold if v > 0 else look.soft)
+		var said := look.label(t("set.big.%d" % v) if word == "big" else t(PICTURE[v]) if word == "picture" else t("map_ui.on" if v > 0 else "map_ui.off"), 1.05, look.gold if v > 0 else look.soft)
 		said.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		said.size_flags_vertical = SIZE_EXPAND_FILL
 		row.add_child(said)
@@ -90,7 +91,7 @@ func _press(word: String, most: int) -> void:
 
 func _change(word: String, most: int, by: int) -> void:
 	if MapSettings.now.has(word):
-		MapSettings.turn(word)
+		MapSettings.turn(word, signi(by))
 	elif most == 1:
 		TalSettings.put(word, 1 - _value(word))
 	else:

@@ -17,6 +17,9 @@ const TITLE: Dictionary = {"room": "landing", "hour": 20.0, "x": 1010.0}
 var tale: TalGame
 var screens: MapScreens
 var view: ActPixelView
+var scaler: ActScaler
+var _speed: Label = null
+var _set: Array = []                      # what the player has chosen for the picture
 var stage: MapStage
 var room: MapRoom
 var folk: MapFolk
@@ -43,6 +46,9 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	view = ActPixelView.new(Vector2i(1920, 1080))
 	add_child(view)
+	scaler = ActScaler.on(view)
+	scaler.changed.connect(_drawn)
+	_picture()
 	view.world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	MapThumbs.margins(view)
 	tale = TalGame.new(TalBook.open(DATA))
@@ -69,6 +75,40 @@ func _ready() -> void:
 	layer.arrow.guide = func() -> Dictionary: return play.guide.arrow() if play != null and not is_quiet() else {}
 	title()
 	MapThumbs.dress.call_deferred(screens)
+
+
+## The picture as the player wants it.
+func _picture() -> void:
+	var now := [MapSettings.now.picture, MapSettings.now.thirty]
+	if now == _set:
+		return
+	_set = now
+	scaler.thirty(now[1] > 0)
+	scaler.choose(MapSettings.PICTURES[now[0]])
+	_drawn(scaler.level)
+
+
+## The speed in a corner, for whoever tries what suits his phone.
+func _says_speed() -> void:
+	if MapSettings.is_on("speed") != (_speed != null):
+		if _speed != null:
+			_speed.queue_free()
+			_speed = null
+			return
+		_speed = Label.new()
+		_speed.position = Vector2(14, 1040)
+		_speed.add_theme_font_size_override("font_size", 24)
+		_speed.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.1))
+		_speed.add_theme_constant_override("outline_size", 8)
+		_speed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(_speed)
+	if _speed != null and Engine.get_process_frames() % 20 == 0:
+		_speed.text = "%d fps, %d %%" % [roundi(scaler.fps), roundi(view.part * 100.0)]
+
+
+## The smallest pictures: figures are painted smaller too, and who only stands about is drawn every second step.
+func _drawn(level: int) -> void:
+	PntSkin.weak(level >= 2)
 
 
 ## The batteries are empty or it is out of reach: the game waits.
@@ -351,6 +391,8 @@ func _buttons() -> int:
 
 
 func _physics_process(_delta: float) -> void:
+	_picture()
+	_says_speed()
 	if stage == null or tale.now.room == "" or room == null:
 		_waits()
 		return

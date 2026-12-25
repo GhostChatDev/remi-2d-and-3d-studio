@@ -18,6 +18,7 @@ const FILL: Shader = preload("act_fill.gdshader")
 var size: Vector2i
 var smooth: bool
 var fills: bool = false: set = _set_fills
+var part: float = 1.0: set = _set_part        # smooth only: so much of each side is really drawn, the rest does act_upscale (ActScaler)
 var world: Node2D
 var hud: CanvasLayer
 var small: SubViewport
@@ -69,6 +70,18 @@ func _set_fills(on: bool) -> void:
 	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if smooth or on else CanvasItem.TEXTURE_FILTER_NEAREST
 	if is_inside_tree():
 		fit()
+
+
+func _set_part(to: float) -> void:
+	part = clampf(to, 0.25, 1.0) if smooth else 1.0
+	var drawn := Vector2i((Vector2(size) * part).round())
+	small.size_2d_override = size if part < 1.0 else Vector2i.ZERO
+	small.size_2d_override_stretch = part < 1.0
+	small.size = drawn
+	_picture.material = null
+	if part < 1.0:
+		_picture.material = ShaderMaterial.new()
+		_picture.material.shader = ActScaler.UPSCALE
 
 
 func _ready() -> void:

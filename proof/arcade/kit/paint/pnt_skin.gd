@@ -55,6 +55,7 @@ var clip: String = ""                      # only for people who are no actors: 
 var facing: float = 1.0                    # only for them too
 var watches: bool = true                   # looks at the nearest one before him
 var calm: bool = false
+var _turn: int = 0
 var strides: Dictionary = {}               # ActBody.wears() reads these two
 var steps: Dictionary = {"idle": {"loop": PntMoves.BREATH}}
 var fears: bool = true                     # one without a weapon who is no hero and no foe: when a foe comes near he holds his hands before him and ducks at blows
@@ -381,7 +382,7 @@ func _fall(over_steps: int) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _who == null or _who.has_method("set_skin"):
+	if _who == null or _who.has_method("set_skin") or _who is CanvasItem and not (_who as CanvasItem).visible:      # nobody sees him: nothing to reckon
 		return
 	if ActStep.running():
 		_fears()
@@ -426,6 +427,9 @@ func show_state(state: Dictionary) -> void:
 			body.leave(((here - _here) * Vector2(turned, -1) + PntPose.vec2(p, PntPose.HIPS) - _hips) if _here != Vector2.INF else Vector2.RIGHT * 0.05)
 		_here = here
 		_hips = PntPose.vec2(p, PntPose.HIPS)
+		_turn += 1
+		if PntBody.weak and state.get("attack", "x") == "" and _who.get("hp") == null and _turn % 2 == 1:      # a weak machine: somebody who only stands about is drawn every second step
+			return
 		body.solve.pose(p)
 	body._dry()
 	if running:

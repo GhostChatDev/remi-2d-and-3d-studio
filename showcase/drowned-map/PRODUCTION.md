@@ -1,0 +1,46 @@
+# The Drowned Map: from the first ten minutes to the shops
+
+For every builder, also in Ghost Code: read this page first. It says what is there, what comes next, whose files are whose, and how a build is made. The owner's words, 25 December 2026: stories 1 and 2 complete, with enemies, bosses, achievements, full settings and combos worth practising; then Steam, Android, iOS, itch.io. It is the owner's first game. What they say about how it feels goes before everything here.
+
+## What is there (played by the owner once, in the browser: "I love it")
+| Part | State |
+|---|---|
+| Remi | 18 strokes and combos, two rows on the ground and in the air, dart, cartwheel, fountain, great round, whirl, tongue, wheel, whirligig, repel, roll, walk. Sounds for the newest moves are missing |
+| Story 1 | rooms 1.0 to 1.5 of 19. `STORY.md` has all of them on paper, 71 minutes |
+| Story 2 | on paper, 17 rooms, 67 minutes |
+| Foes | six kinds: nibblers (three sizes, the old one), two flitters |
+| Bosses | none in the story. The toll keeper fights in `scenes/duel_trial.tscn` |
+| Around it | title, three saves, talk, jobs, bag, music, noises, voices; settings: volumes, letters, calm pictures, easy fights, hold, graphics (by itself, fine, middle, fast), 30 fps, speed shown, own buttons; page of all moves |
+| Controllers | names of PlayStation, Xbox and Switch; the real game is played in a test with events of a controller |
+| Phones | the picture is drawn smaller and made large and crisp again (`ActScaler`, `act_upscale.gdshader`); textures about 200 MB, the rest about 170 MB. Speed on real phones not measured by us |
+
+## Steps, in this order. Each one ends playable, tested, in a new build
+| | Step | Done when |
+|---|---|---|
+| 1 | **Ferry Road:** 1.6 jetties, 1.7 toll house, 1.8 nets and eels, 1.9 mill wall. New foes: lancer, eel. The toll keeper as the first duel of the story | a bot plays from the title to 1.9, good and clumsy |
+| 2 | **Rusthull** (1.10), first boss; the landing at night, first gear, shop | a person beats him in at most 6 tries, the good bot in 3 |
+| 3 | **What brings one back:** achievements, ranks for each fight, the moves learned one after the other with practice goals, levels and gear that change how one fights, a list of what is still to find | each has a page; nothing has to be ground to finish the story |
+| 4 | **Drowned Yard:** 1.11 to 1.14, new foes | as 1 |
+| 5 | **Below, Old Gulp, the feast** (1.15 to 1.17): story 1 is whole | played by the owner from beginning to end: 50 to 75 minutes |
+| 6 | **Demo:** story 1 up to Rusthull on itch.io; people who never saw it play it, we watch | what they stumble over is mended before story 2 |
+| 7 | **Story 2**, in the same steps: Paper Wood and Folded Stag, Press, Stair and Ardith | as 5 |
+| 8 | **Shops** | see below |
+
+## Whose files
+- **Remi's session (branch `claude/frog-game`):** everything that is there now, the rooms of the stories, bosses, kits.
+- **Builder 2 in Ghost Code (branch `builder2/arena`, from `claude/frog-game`):** only new files `scenes/arena*`, `scripts/arena_*`, `data/arena*`, `tests/test_arena_*`, `handoff/ARENA.md`: waves, ranks, best times, training. Wishes for changes in other files go into that page.
+- One place is changed by one builder only. Nobody pushes into another one's branch.
+
+## A build
+- Tests: `./make.sh test map_rules` (words choose files; `map_game` plays all of it).
+- Project to open in Godot 4.7.2: `./make.sh project <folder outside the repository>`.
+- Browser: `./make.sh web <folder>`; without the official templates put `tools/web/web_3d.zip` as `custom_template/release` into `export_presets.cfg` of the copy. The 2D one leaves Remi out. Start page: `tools/play/index.html`.
+- Windows, macOS, Linux: presets are there, the official templates are needed. Android and iOS: no presets yet.
+- The packed studio stays under 40 MB (`design/source/archive.test.js`): pictures and sounds that a command makes anew are left out of it by `.gitattributes`.
+
+## Before the shops
+- **Accounts are the owner's:** Steam (a fee for each game), Google Play (once), Apple (each year), itch.io (free). Look up today's prices and rules when it is time. Apple needs a Mac or a rented one to build and sign. A new personal account at Google has to test with real people first.
+- **To say openly:** Steam asks whether pictures, words or code were made with AI. They were. It is answered truthfully.
+- **To have:** name checked by somebody who knows the law, licence texts of Godot and the letters (`OFL`) in the game, age rating forms, a page on privacy (the game sends nothing anywhere), icons and pictures for each shop, a trailer from the real game.
+- **To test by hand:** a real DualShock 4, an Xbox pad, a phone with 4 GB and one with 8 GB, an iPhone, a weak laptop. None of it is done yet.
+- No name, place, line or tune of another game, also not in shop texts.
