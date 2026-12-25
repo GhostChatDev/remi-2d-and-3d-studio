@@ -15,6 +15,11 @@ Paste as the first message (both repositories, `remi-2d-and-3d-studio` and `ghos
 - **After the first join of main, count:** `git ls-tree -r HEAD -- showcase/drowned-map | wc -l` was 721 and must not fall.
 - **The owner's order now:** the frog game first (`BEFORE-25-DEC.md`, 2 A then 2 B). The jobs below come after it.
 
+### Where the frog stands (25 December, 10:00 UTC)
+- **Done:** the shorter pencil. All tests of Remi and of the playable game are green with it, but `test_remi_hands`, which runs longer than its limit: split it by `part=`. First staff move: after a won crowd he turns the pencil in his fingers and lays it across his shoulders (`staff` in `poses.txt`, `_twirls` in `pnt_frog_acts.gd`, sound `twirl`; nobody has listened to it).
+- **A draft:** `unfinished/remi-flick.patch`, one quick turn after the great swing. Looks good on film, breaks 5 of 524 checks of `test_remi_moves` (his near hand goes 34 px in a picture at step 5, and both hands are home too late).
+- **Next:** block, repel and duels in the real game (they work in `scenes/duel_trial.tscn`), then balance its fights anew, then the film of the first ten minutes, web build, second judge.
+
 ## The jobs, in this order
 | | Job | State | Next step |
 |---|---|---|---|

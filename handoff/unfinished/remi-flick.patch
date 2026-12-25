@@ -1,0 +1,109 @@
+diff --git a/proof/arcade/kit/paint/pnt_frog_acts.gd b/proof/arcade/kit/paint/pnt_frog_acts.gd
+index 1297aeb..dfa7b4a 100644
+--- a/proof/arcade/kit/paint/pnt_frog_acts.gd
++++ b/proof/arcade/kit/paint/pnt_frog_acts.gd
+@@ -10,6 +10,7 @@ const KICKS: float = 0.42                  # how quickly he kicks on his back
+ const SCRIBBLES: Array[String] = ["oar", "map"]
+ 
+ var _far: float = 0.0
++var _twirl_from: Vector3 = Vector3.ZERO    # where the pencil pointed when it began to turn
+ var _down: int = -1                        # steps since he hit the ground, beaten
+ 
+ 
+@@ -361,7 +362,9 @@ func lives(m: PntFrogMoves, p: PackedFloat32Array) -> PackedFloat32Array:
+ 				p[PntPose.LOOK] += 20.0 * sin(t * 0.13) * on
+ 				p[PntPose.NOD] += 9.0 * sin(t * 0.21) * on
+ 		"staff":
+-			_twirls(m, p, t)
++			_twirls(m, p, t, TWIRLS, TWIRL_TURNS)
++		"flick":
++			_twirls(m, p, t, FLICKS, 1.0)
+ 		"laugh":
+ 			p[PntPose.HIPS + 1] += 0.010 * absf(sin(t * 0.55))
+ 		"shake":
+@@ -401,18 +404,25 @@ func lives(m: PntFrogMoves, p: PackedFloat32Array) -> PackedFloat32Array:
+ 
+ const TWIRLS: Vector4 = Vector4(7.0, 13.0, 34.0, 42.0)       # steps: it begins to turn, turns with full speed, slows down, lies in both hands
+ const TWIRL_TURNS: float = 2.75            # times round
+-const TWIRL_HUB: Vector3 = Vector3(0.40, 0.50, 0.24)         # ahead of him, beside his face, body heights
++const FLICKS: Vector4 = Vector4(3.0, 9.0, 16.0, 20.0)       # the same for the one quick turn after the great swing
++const TWIRL_HUB: Vector3 = Vector3(0.43, 0.60, 0.24)         # ahead of him, beside his face, body heights
+ const TWIRL_FLAT: float = 0.42             # how much of the wheel we see: 1 would be a whole circle, right over his face
+ ## The pencil turns in the fingers of one hand like a wheel. It does not float: his wrist goes round with it, his hips give, and his other hand is open for the balance.
+-func _twirls(m: PntFrogMoves, p: PackedFloat32Array, t: float) -> void:
+-	if m.solve == null or t < TWIRLS.x or t > TWIRLS.w:
++func _twirls(m: PntFrogMoves, p: PackedFloat32Array, t: float, when: Vector4, turns: float) -> void:
++	if m.solve == null or t < when.x or t > when.w:
+ 		return
+-	var u := clampf((t - TWIRLS.x) / (TWIRLS.w - TWIRLS.x), 0.0, 1.0)
+-	var a := deg_to_rad(70.0 - 360.0 * TWIRL_TURNS * lerpf(u, u * u * (3.0 - 2.0 * u), 0.65))
+-	m.solve.spins = Vector3(cos(a) * TWIRL_FLAT, sin(a), cos(a) * sqrt(1.0 - TWIRL_FLAT * TWIRL_FLAT)).normalized()
++	var u := clampf((t - when.x) / (when.w - when.x), 0.0, 1.0)
++	var a := deg_to_rad(70.0 - 360.0 * turns * lerpf(u, u * u * (3.0 - 2.0 * u), 0.65 if turns > 1.0 else 0.95))
++	var wheel := Vector3(cos(a) * TWIRL_FLAT, sin(a), cos(a) * sqrt(1.0 - TWIRL_FLAT * TWIRL_FLAT)).normalized()
++	if _twirl_from == Vector3.ZERO or t <= when.x + 0.5:
++		_twirl_from = m.solve.weapon_way
++	m.solve.spins = _twirl_from.slerp(wheel, smoothstep(when.x, when.y, t + 1.0)).normalized() if _twirl_from.dot(wheel) > -0.95 else wheel         # out of where it lies now, softly
+ 	var wrist := Vector3(0.018 * cos(a), 0.018 * sin(a), 0.0)
+-	var from := m.solve.held if m.solve.hub == Vector3.INF and t < TWIRLS.y else TWIRL_HUB
+-	m.solve.hub = from.lerp(TWIRL_HUB, smoothstep(TWIRLS.x, TWIRLS.y, t)) + wrist
++	var from := m.solve.held if m.solve.hub == Vector3.INF and t < when.y else TWIRL_HUB
++	var goes := smoothstep(when.x, when.y, t)
++	m.solve.hub = from.lerp(TWIRL_HUB, goes) + wrist + Vector3(0.06, 0.12, 0.0) * sin(PI * goes)            # up and away from his knee first
++	if t > when.z:                                 # and to where his hand is next
++		m.solve.hub = m.solve.hub.lerp(m.solve.middle_at + PntPose.vec(p, PntPose.HAND_R), smoothstep(when.z, when.w, t))
+ 	p[PntPose.HIPS + 1] += 0.012 * sin(a * 2.0)
+ 	p[PntPose.TWIST] += 6.0 * sin(a)
+ 	p[PntPose.HAND_L + 1] += 0.02 * sin(a + 1.0)
+diff --git a/proof/arcade/kit/paint/pnt_frog_moves.gd b/proof/arcade/kit/paint/pnt_frog_moves.gd
+index 948f16a..5290d13 100644
+--- a/proof/arcade/kit/paint/pnt_frog_moves.gd
++++ b/proof/arcade/kit/paint/pnt_frog_moves.gd
+@@ -262,6 +262,8 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
+ 		_new = false
+ 	_whirls_on(p, running)
+ 	_swings_past(p, was_clip, was_blow, running)
++	if running and was_blow == "ferry" and blow == "" and clip == "idle" and act == "" and has("flick.1"):       # nothing follows the great swing: once round in his fingers
++		play("flick")
+ 	_heavy(p, was != facing, running)
+ 	if clip == "idle" and _in == 0 and stands() and was_clip == "run" and not _last.is_empty():        # a short tap: his feet stay where they are, and then he sets them right
+ 		for i: int in [PntPose.FOOT_R, PntPose.FOOT_L]:
+@@ -282,7 +284,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
+ 		solve.quiet = (blow == "" or homing) and not _was_free
+ 		solve.straight = smear <= 0.0
+ 		solve.runs_out = 30.0 if blow in ["spin", ""] else solve.HIS_CALMS
+-		solve.throws = blow != "" and _phase in ["startup", "active"] and not homing or ring >= 0.0 or solve.spins != Vector3.ZERO or solve.plant != Vector3.INF or guard.strikes
++		solve.throws = blow != "" and _phase in ["startup", "active"] and not homing or ring >= 0.0 or solve.spins != Vector3.ZERO and act == "" or solve.plant != Vector3.INF or guard.strikes
+ 		solve.spares = not (blow != "" and _phase == "active" and not homing) and ring < 0.0
+ 		solve.hastes = clip != "run" and (homing or not blow in ["spin", "round", "pencil_wheel"]) and not clip in HIS_FREE
+ 		solve.ruled = not solve.throws and (blow == "" or homing) and solve.spins == Vector3.ZERO and not clip in HIS_FREE and absf(wrapf(p[PntPose.TUMBLE], -180.0, 180.0)) + absf(wrapf(p[PntPose.ROUND], -180.0, 180.0)) < 2.0
+diff --git a/showcase/drowned-map/art/remi/poses.txt b/showcase/drowned-map/art/remi/poses.txt
+index 520409e..54b98ef 100644
+--- a/showcase/drowned-map/art/remi/poses.txt
++++ b/showcase/drowned-map/art/remi/poses.txt
+@@ -1845,6 +1845,25 @@ fist_l 0
+ look 30
+ face keen
+ 
++// --- the end of the great swing, when nothing else follows: once round in his fingers, and he stands ready again ---
++
++pose flick.1
++like staff.1
++steps 5
++hold 16
++hand_r 0.34 0.12 0.18
++
++pose flick.2
++like ward
++both 0
++steps 5
++hold 0
++aim 62
++hand_r 0.30 0.09 0.16
++hand_l 0.02 -0.10 -0.20
++fist_l 0.3
++face glad
++
+ pose staff.2
+ like ward
+ both 0
