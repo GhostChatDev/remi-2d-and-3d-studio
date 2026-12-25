@@ -11,7 +11,7 @@ Paste as the first message (both repositories, `remi-2d-and-3d-studio` and `ghos
 
 ## Two branches since 25 December, 08:00 UTC (the owner's yes)
 - **Pull request 12 is merged** (25 December, squash `af2da08` on main) and live. Its branch `claude/sweet-tu-0a1524-5ff590` is finished: never join it anywhere.
-- **The frog game**, branch `claude/frog-game`: main is joined into it since that evening. `web/remi` and `starters` are main's, all 724 files of `showcase/drowned-map` are there. The packed studio is 39.997 MB of 40 here: before anything big comes in, something has to go.
+- **The frog game**, branch `claude/frog-game`: main is joined into it since that evening. `web/remi` and `starters` are main's, all 724 files of `showcase/drowned-map` are there. The packed studio is 39.998 MB of 40 here: before anything big comes in, something has to go.
 - **Next for Remi Studio, a small pull request from the newest main** (the reviewer's list): what the line below the game does for free, the box Build does free too, with the same words, and a test that goes over `ordinary.json` and holds both equal (74 sentences still ask); the false "more" on a shared link (320 and 360 wide); a double tap on X starts the game again. Pull requests only with the owner's yes.
 - **After the first join of main, count:** `git ls-tree -r HEAD -- showcase/drowned-map | wc -l` was 721 and must not fall.
 - **The owner's order now:** the frog game first (`BEFORE-25-DEC.md`, 2 A then 2 B). The jobs below come after it.

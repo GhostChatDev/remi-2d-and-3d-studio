@@ -43,7 +43,7 @@ New commits in the studio, oldest first:
 5. **Main joined in** (`22040e5`), then **the AI's hands and eyes, and the box Build** (the commit after it).
 
 ## 2. The three jobs that were running
-These three were stopped on 24 December and have not run since. Their orders, word for word, lie in `handoff/scripts/` (they name folders of the old machine: change those first). The small scripts that filmed Remi and made the sheets of pictures lie in `handoff/parts/remi-film-tools.tar.gz` (`hands/film.sh`, `hands/sheet2.sh`, `hands/m.sh`, `ten/film.sh`).
+These three were stopped on 24 December and have not run since. Their orders, word for word, lie in `handoff/scripts/` (they name folders of the old machine: change those first). The small scripts that filmed Remi and made the sheets of pictures lie in `handoff/parts/remi-film-tools.tar.xz` (`hands/film.sh`, `hands/sheet2.sh`, `hands/m.sh`, `ten/film.sh`).
 
 ### A. Remi's hands, the pencil as a staff, one flow
 Order: `scripts/remi-staff-hands-flow.js`. The wish: `showcase/drowned-map/GAME.md`, "The owner after the first duel film".
