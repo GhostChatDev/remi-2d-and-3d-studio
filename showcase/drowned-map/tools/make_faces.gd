@@ -29,6 +29,12 @@ func _all() -> void:
 			return [s, Vector2(196, 560)])
 	await _one("toll_keeper", "calm", func(on: Node2D) -> Array:
 			return [PntSkin.wear(on, "res://game/art/toll_keeper", 520.0), Vector2(176, 556)])
+	for mood: String in REMI:
+		await _one("nerin", mood, func(on: Node2D) -> Array:
+			var s := PntSkin.wear(on, "res://game/art/nerin", 1040.0)
+			s.body.drawn = 1.0                     # her face of few lines, also where it is large
+			s.mood = mood
+			return [s, Vector2(186, 1098)])
 	quit()
 
 

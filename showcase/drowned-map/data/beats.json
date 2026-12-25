@@ -2,7 +2,7 @@
 	"say": [
 		"What happens in each room, one beat after the other. The next one begins when the one before is done. scripts/map_beats.gd plays it.",
 		"do: how it ends. reach: he comes to x \"to\"; ask: a condition of kit tale is true; swing, apples, straw: so many (n) lampions, showers of apples or strokes at the straw man; wave: all \"foes\" are beaten; duel: he who keeps the way is beaten; fly: he stands on the ground beyond \"to\"; moment: the scene of that name is over (scripts/map_moments.gd); now: at once",
-		"at: it begins when he is past this x (away from where he came in). lock: the fight stays between these two x, and begins only when he stands inside them; wakes: where he stands again after a fall (else 180 behind the first). quiet: seconds before a wave in which it only growls. hour: the light goes there slowly. sign: [x, word, buttons ...]. hint: a word of \"hint\", said when nothing has gone on for a while; with .left and .right behind it the side of the goal is right. goal: where the arrow points, an x, a thing of the room or \"job\" (whoever the open job asks for). sign_stays: it is still there for the next beat. shut: what he says at an end that is shut. bar: [x, rope or net, what it is tied to], across the way until the beat is over.",
+		"at: it begins when he is past this x (away from where he came in). lock: the fight stays between these two x, and begins only when he stands inside them; wakes: where he stands again after a fall (else 180 behind the first). quiet: seconds before a wave in which it only growls. hour: the light goes there slowly. sign: [x, word, buttons ...]. sign_if: only when that is true. hint: a word of \"hint\", said when nothing has gone on for a while; with .left and .right behind it the side of the goal is right. goal: where the arrow points, an x, a thing of the room or \"job\" (whoever the open job asks for). sign_stays: it is still there for the next beat. shut: what he says at an end that is shut. bar: [x, rope or net, what it is tied to], across the way until the beat is over.",
 		"talk: a talk that stops him. thought: one that does not. line: words without a face, large, when nobody speaks any more. gives_up: seconds after which it is over anyway; past: or when he has come to this x. clears: the room is safe from then on. does: orders of kit tale. music: a tune, or \"none\""
 	],
 	"hint_after": 20.0,
@@ -65,5 +65,16 @@
 		{"id": "asks", "do": "ask", "ask": "heard toll_ask", "hint": "toll", "goal": "toll_keeper", "shut": "map_ui.boom", "music": "meadow"},
 		{"id": "duel", "do": "duel", "lock": [3160, 4760], "wakes": 3700, "sign": [3420, "repel_row", "act_guard"], "bar": [4720, "boom"], "hint": "duel", "music": "fight"},
 		{"id": "paid", "do": "now", "clears": true, "talk": "toll_paid", "music": "meadow"}
+	],
+	"nets": [
+		{"id": "note", "do": "ask", "ask": "flag note", "thought": "nets_quiet", "hint": "note", "goal": "note"},
+		{"id": "rings", "do": "wave", "lock": [640, 2560], "wakes": 900, "quiet": 1.8, "foes": ["eel"], "turns": 1, "thought": "nets_rings", "sign": [1180, "rings", "act_left", "act_right"], "hint": "rings", "music": "fight"},
+		{"id": "two", "do": "wave", "lock": [640, 2560], "wakes": 900, "quiet": 2.4, "foes": ["eel", "eel", "nibbler_small", "nibbler_small"], "turns": 2, "hint": "rings", "music": "fight"},
+		{"id": "riddle", "do": "ask", "ask": "flag helps_nerin", "thought": "nets_riddle", "hint": "riddle", "goal": "nerin", "music": "meadow"},
+		{"id": "eels", "do": "wave", "at": 3300, "lock": [3180, 5300], "wakes": 3480, "quiet": 1.6, "foes": ["eel", "nibbler", "eel", "nibbler_small", "nibbler_long"], "turns": 2, "hint": "rings", "music": "fight"},
+		{"id": "bottle", "do": "ask", "ask": "flag bottle", "thought": "nets_bottle", "hint": "bottle", "goal": "river_bottle", "music": "meadow"},
+		{"id": "gives", "do": "ask", "ask": "flag drop", "hint": "gives", "goal": "nerin"},
+		{"id": "smell", "do": "wave", "lock": [2500, 5300], "wakes": 2900, "quiet": 2.0, "foes": ["nibbler", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "nibbler"], "turns": 3, "talk": "nets_smell", "sign": [3400, "nerin", "act_special", "act_dash"], "sign_if": "flag nerin", "hint": "strokes", "music": "fight"},
+		{"id": "over", "do": "now", "clears": true, "talk": "nets_done", "music": "meadow"}
 	]
 }

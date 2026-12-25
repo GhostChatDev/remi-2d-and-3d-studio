@@ -7,7 +7,14 @@ Newest on top: what is built, what is weak, what was not checked. The long notes
 | 1.0 to 1.6: landing, meadow, jetties | playable, nobody but bots has played it to the end |
 | 30 skills, mana, gold, Rose's gifts | done; `SKILLS.md` |
 | 1.7 the toll house | playable: lancers, the toll keeper as the first duel of the story, the job "The toll" |
+| 1.8 the nets | playable: eel hands through the planks, the riddle "Water that doesn't run", Nerin joins and fights along with ball, wave and frost breath |
 | 1.8 to the end of story 1, story 2 | open; order in `PRODUCTION.md` |
+
+## 1.8 The nets, and Nerin (25 December 2026)
+**There:** a room over black water; `scripts/map_eel.gd`: rings warn 50 steps, then an arm comes up through the planks. The quest `cold` gives only a riddle; the answer is ice, and only Nerin has it. Her side quest: `river`.
+**Nerin** (`scripts/nerin_mate.gd`, numbers in `data/nerin.json`) follows in Remi's trail, steps aside when she lands on him, and is called with whirl held + roll, or key 4. Three of her ten skills work. What is wet and gets her breath turns to ice; a real blow breaks it for double.
+**Her looks** come from the character sheet the owner drew up: `art/nerin/figure.txt`. Her head is sculpted in Blender (`tools/pictures/blender/doll_head.py`, writes `pnt_doll.json`); eyes, nose and mouth are drawn by `pnt_skin.gdshader` (`big`). Bending the usual head into a young face was tried first and never looked right.
+**Not done:** no thumb button of her own, seven skills, her own voice; never seen on a real phone.
 
 ## 1.7 The toll house (25 December 2026)
 **There:** a yard with three fights (one lancer; one with nibblers; two with a flitter), a bridge with the toll house, a boom, a talk, the duel, a talk about shears, a ledge with a toll slip and the job to draw him. `scripts/map_duel.gd` puts any duel into a room: `keeper` in `data/rooms.json`, `"do": "duel"` in `data/beats.json`. A lancer is a duelist in a crowd: his name in `foes` of a wave is enough (`MapFoeCrowd._duels`). Each time Remi falls the keeper has 14 % less balance, down to half; "Easy fights" also gives more time to repel.

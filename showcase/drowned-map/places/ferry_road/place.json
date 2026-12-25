@@ -32,7 +32,8 @@
   "evening": "sky_evening.webp",
   "rooms": {
    "jetties": "sky_jetties.webp",
-   "toll_house": "sky_toll_house.webp"
+   "toll_house": "sky_toll_house.webp",
+   "nets": "sky_nets.webp"
   }
  },
  "hangs": {
@@ -2302,5 +2303,5 @@
   }
  ],
  "told": [],
- "memory_mb": 69.5
+ "memory_mb": 70.5
 }

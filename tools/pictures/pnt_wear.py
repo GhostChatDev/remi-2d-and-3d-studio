@@ -228,7 +228,7 @@ def trousers(f, stuff, end=1.0, loose=0.012, high=0.60, tuck=True):
 
 
 def boots(f, stuff, high=0.55, loose=0.006, top=None, sole="sole"):
-    """high: how much of the shin they cover."""
+    """high: how much of the shin they cover. loose 0.018: broad rubber boots."""
     b = f.body
     for s in "lr":
         foot = b.share("foot_" + s, "toes_" + s)

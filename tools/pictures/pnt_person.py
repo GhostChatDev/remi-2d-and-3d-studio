@@ -12,6 +12,8 @@ import pnt_wear as W
 import pnt_hold
 import pnt_pole
 import pnt_hang
+import pnt_doll
+import pnt_tide
 
 
 def person(d, told):
@@ -36,10 +38,12 @@ def person(d, told):
             look["face"].append((k, v))
     look["face"].append(("large eyes", 1.25))                  # or nobody sees them at 240 px
     look["more"] = {"head": 1.26 * number(say("head"), "number", 1.0, 0.7, 1.5, told, "head")}
+    number(say("eyes"), "size", 1.0, 1.0, 1.8, told, "eyes")
     hd = 1.18 * number(say("hands"), "number", 1.0, 0.7, 1.6, told, "hands")
     look["more"].update({"hand_l": hd, "hand_r": hd})
     b = Body.of(look)
     f = W.Figure(b, int(number(say("seed"), "number", 1, 0, 9999, told, "seed")))
+    f.doll = pnt_doll.Doll(f, d) if pnt_doll.is_one(d) else None
     s = f.stuffs = {}
     skin = say("skin").get("colour", "#c08a68")
     s["skin"] = {"kind": "skin", "colour": skin}
@@ -55,7 +59,7 @@ def person(d, told):
     if "boots" in d:
         w = d["boots"]
         W.boots(f, stuff("boots", "leather", c("boots", usual="#5a3b28"), second=w.get("second")), number(w, "high", 0.55, 0.05, 0.95, told, "boots"), top=stuff("boots_top", "leather", w["top"]) if "top" in w else None,
-                sole=stuff("sole", "leather", w.get("sole", "#33241f")))
+                sole=stuff("sole", "leather", w.get("sole", "#33241f")), loose=number(w, "loose", 0.006, 0.002, 0.03, told, "boots"))
     if "wraps" in d:
         for side in "lr":
             for i in range(4):
@@ -111,15 +115,20 @@ def person(d, told):
     if "scarf" in d:
         scarf(f, stuff("scarf", "wool", c("scarf", usual="#d8a13a"), stripe=d["scarf"].get("stripe"), every=0.03, mud=0), number(d["scarf"], "long", 0.28, 0, 0.6, told, "scarf"))
     if "cape" in d:
-        cape(f, stuff("cape", "reed" if "reed" in d["cape"]["words"] else "cloth", c("cape", usual="#8f8a55"), second=d["cape"].get("second")), stuff("cape_in", "cloth", d["cape"].get("lining", "#4a4433")), number(d["cape"], "low", 0.4, 0.1, 0.7, told, "cape"))
+        cape(f, stuff("cape", "reed" if "reed" in d["cape"]["words"] else "cloth", c("cape", usual="#8f8a55"), second=d["cape"].get("second")), stuff("cape_in", "cloth", d["cape"].get("lining", "#4a4433")), number(d["cape"], "low", 0.4, 0.1, 0.7, told, "cape"), number(d["cape"], "wide", 1.0, 0.7, 1.3, told, "cape"))
     # head
     if "hair" in d and "hat" in d and "hood" in d["hat"]["words"]:
         d["hair"]["words"] = ["bald"]
     w = say("hair")
-    style = ([x for x in w.get("words", []) if x in ("braid", "bun", "short", "long", "bald", "topknot", "curls", "none")] or ["short"])[0]
+    style = ([x for x in w.get("words", []) if x in ("braid", "bun", "short", "long", "bald", "topknot", "curls", "tide", "none")] or ["short"])[0]
     stuff("hair", "hair", w.get("colour", "#3a2a26"), second=w.get("light"))
     stuff("tie", "cloth", w.get("tie", "#d8a13a"), mud=0)
-    pnt_hair.hair(f, style, "hair", "tie", length=w.get("long"), seed=int(say("seed").get("number", 2)) + 1)
+    if style == "tide":
+        stuff("hair_tips", "hair", w.get("tips", "#2fb3bd"), second=w.get("light"))
+        stuff("hair_deep", "hair", "#" + "".join("%02x" % int(255 * v) for v in rgb(w.get("colour", "#cfe0ea")) * [0.93, 0.95, 1.0]), second=w.get("light"))
+        pnt_tide.hair(f, pnt_hair.Scalp(f, f.doll), number(w, "long", 0.46, 0.2, 0.7, told, "hair"), bow=w.get("bow", 0.0))
+    else:
+        pnt_hair.hair(f, style, "hair", "tie", length=w.get("long"), seed=int(say("seed").get("number", 2)) + 1, over_brows=w.get("fringe", 0.0))
     if "beard" in d:
         w = d["beard"]
         pnt_hair.beard(f, stuff("beard", "hair", c("beard", usual="#8a8078"), second=w.get("light")), number(w, "long", 0.05, 0.01, 0.2, told, "beard"))
@@ -137,6 +146,7 @@ def person(d, told):
         pnt_pole.boards(f, stuff, d["plates"])
     elif "plates" in d:
         plates(f, stuff("plates", "metal", c("plates", usual="#7f8fae"), second=d["plates"].get("second")), stuff("rim", "metal", d["plates"].get("rim", "#c79a4a")), stuff("under", "leather", "#4a3a34"))
+    pnt_tide.dress(f, d, stuff)
     f.holds = "none"
     if "weapon" in d:
         w = d["weapon"]
@@ -156,11 +166,18 @@ def person(d, told):
             pnt_hold.maul(f, wood, metal, wrap, number(w, "long", 0.62, 0.4, 1.0, told, "weapon"))
     lively(b)
     f.wide()
-    eyes(f)
-    teeth(f)
-    skin_piece(f)
-    face = face_paint(f, d)
+    if f.doll:
+        f.doll.put(f)
+        skin_piece(f, False)
+    else:
+        eyes(f)
+        teeth(f)
+        skin_piece(f)
+    face = f.doll.paint(d) if f.doll else face_paint(f, d)
     f.extra = {"paint": [face], "over": [face.details], "fine": fine_at_face(f)}
+    if "signs" in d.get("coat", {}):
+        for word, one in zip(("paint", "over"), pnt_tide.signs(f, d)):
+            f.extra[word].append(one)
     return f
 
 
@@ -187,10 +204,12 @@ def lively(b):
         d[:, 2] += cheek * out
 
 
-def skin_piece(f):
+def skin_piece(f, face=True):
     """What is seen of the skin. The head is a piece of its own: only it has the shapes of the face."""
     b = f.body
     head = b.share("head", "neck") > 0.35
+    if not face:                                     # the neck is only a limb
+        head = head & False
     for name, m, fine in (("head", head, 3.6), ("limbs", ~head, 1.0)):
         t = b.tri[(~f.hidden[b.tri]).any(1) & (head[b.tri].all(1) if name == "head" else ~head[b.tri].all(1))]
         if not len(t):

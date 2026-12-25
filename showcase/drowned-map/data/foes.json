@@ -17,9 +17,12 @@
 		"flitter": {"say": "A dry husk with a light. Hangs over him, then dives in a bow", "looks": "flitter", "tall": 0.50, "wide": 0.44, "health": 38, "damage": 5, "speed": 2.8, "keeps": 1.5, "over": 1.30, "strikes_from": 2.9, "rest": 84, "juggle": 8, "patience": 9, "weight": 1.1, "flies": true, "colour": "#a8483a", "xp": 9, "material": "wood",
 			"attack": {"type": "curve", "warn": 40, "steps": 46, "active": 46, "recover": 34}},
 		"flitter_pale": {"say": "An older husk: hangs higher and comes faster", "looks": "flitter_pale", "tall": 0.50, "wide": 0.42, "health": 34, "damage": 6, "speed": 3.1, "keeps": 1.8, "over": 1.62, "strikes_from": 3.2, "rest": 70, "juggle": 8, "patience": 9, "weight": 1.15, "flies": true, "colour": "#7d4560", "xp": 10, "material": "wood",
-			"attack": {"type": "curve", "warn": 36, "steps": 38, "active": 38, "recover": 32}}
+			"attack": {"type": "curve", "warn": 36, "steps": 38, "active": 38, "recover": 32}},
+		"eel": {"say": "Lives under the planks and comes up through them (scripts/map_eel.gd)", "looks": "eel", "tall": 1.25, "wide": 0.40, "health": 70, "damage": 13, "speed": 2.4, "keeps": 1.2, "strikes_from": 1.0, "rest": 60, "juggle": 0, "patience": 0, "weight": 0.0, "colour": "#645b9b", "xp": 12, "material": "cloth",
+			"attack": {"type": "strike", "warn": 50, "active": 24, "recover": 92}}
 	},
 	"manners": {
+		"eel": {"figure": 1.2},
 		"nibbler": {"figure": 0.80, "back_from": 20, "back_steps": 20, "back": 0.95, "back_high": 0.30, "stride": 0.62, "feints": 0.34},
 		"nibbler_long": {"figure": 0.86, "back_from": 24, "back_steps": 22, "back": 1.25, "back_high": 0.34, "stride": 0.74, "feints": 0.26},
 		"nibbler_small": {"figure": 0.60, "back_from": 15, "back_steps": 18, "back": 0.90, "back_high": 0.32, "stride": 0.42, "feints": 0.55},

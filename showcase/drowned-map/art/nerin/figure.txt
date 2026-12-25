@@ -1,0 +1,22 @@
+// Nerin, after the character sheet the owner gave: young, tall and slim, white hair parted and swept up into a long tail with teal ends and a golden bow, a long teal coat with golden signs and a short cape,
+// lilac fur, a white crossed shirt, dark blue trousers, high yellow boots, crystals. The water over her hand is painted by the game (nerin_mate.gd). Her head is sculpted in Blender (tools/pictures/pnt_doll.py).
+name: Nerin
+body: woman, slim
+age: 17
+folk: asian
+head: 1.30
+hands: 1.0
+skin: #fbd8c0, lips #e0857c, cheeks #ff9a90
+eyes: #10b7b0, size 1.6
+brows: #7a6f98
+hair: tide, #f6f2ff, light #ffffff, tips #1fd0bc, tie #f0bb3c, long 0.44, bow 0.95
+fur: #ffffff, second #f8f4ff, collar #e6dafc, thick 0.92, gap 44
+shirt: #ffffff, sleeve 0.5, loose 0.004
+trousers: #2f4380, loose 0.007
+boots: #ffc814, high 0.66, sole #b9841a, loose 0.016
+coat: #1a9a9c, lining #8adad4, edge #e9bd55, sleeve 1.9, low 0.21, gap 46, open 0.070, flare 0.125, strands 14, links 4, waves 6, deep 0.8, signs #f0c65a
+cape: #1a9a9c, lining #12707a, low 0.675, wide 0.88
+belt: #7a4a2a, high 0.032, buckle #f0c65a
+charm: #5fe0ea, metal #f0c65a
+tall: 1.4
+picture: 1024

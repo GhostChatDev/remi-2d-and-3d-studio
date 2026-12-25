@@ -22,6 +22,7 @@ const GUSTS: Array = [[0.30, 0.9, 0.16], [0.56, 1.5, 0.24], [0.80, 1.1, 0.20], [
 const MOST_BITS: int = 90
 
 var hero: RemiHero
+var mate: NerinMate = null                 # L1 and the roll: she does what he chose for her
 var arts: RemiArts = null                 # what the later ones leave behind them
 var _move: String = ""                     # the blow of his list that is seen while he casts
 var _cast: bool = false
@@ -75,6 +76,10 @@ func tries() -> bool:
 	_was_held = hero.held
 	var which := wish - 1
 	wish = 0
+	if mate != null and hero.held & ActInput.SPECIAL and fresh & ActInput.DASH:
+		hero.press(ActInput.DASH)
+		mate.calls()
+		return false
 	if which < 0 and hero.held & ActInput.SPECIAL:
 		for bit: int in CHORDS:
 			if fresh & bit:

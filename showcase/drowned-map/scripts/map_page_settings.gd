@@ -38,6 +38,8 @@ func build() -> void:
 		all.add_child(look.button(t("map_ui.resume"), host.close, "resume"))
 		if "mote" in g.now.flags:
 			all.add_child(look.button(t("map_ui.tree") + ("  (%d)" % g.now.free if g.now.free > 0 else ""), func() -> void: host.open("tree"), "tree"))
+		if "nerin" in g.now.flags:
+			all.add_child(look.button(t("map_ui.nerin"), func() -> void: host.open("nerin"), "nerin"))
 	for line: Array in LINES:
 		all.add_child(_line(line[0], line[1]))
 	all.add_child(look.button(t("map_ui.moves"), func() -> void: host.open("moves"), "moves"))

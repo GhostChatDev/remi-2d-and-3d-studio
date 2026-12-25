@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c530rthufqoan"
+path="res://.godot/imported/things.webp-509c08082f0d75665f606c9e79ae49fc.image"
+
+[deps]
+
+source_file="res://game/places/ferry_road/nets/things.webp"
+dest_files=["res://.godot/imported/things.webp-509c08082f0d75665f606c9e79ae49fc.image"]
+
+[params]
+

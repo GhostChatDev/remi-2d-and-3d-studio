@@ -41,6 +41,9 @@ func come(who: Variant, places: Array, over: Dictionary = {}) -> Array[CmbFoe]:
 		if CmbDuel.knows(names[i]):
 			out.append(_duels(names[i], at, inward, i, places.size()))
 			continue
+		if names[i] == "eel":
+			out.append(_eel(i))
+			continue
 		var foe := MapFoe.put(scene, names[i], at, over)
 		var there := at + Vector2(-inward * (i / places.size()) * foe.hero_px * 0.62, -foe.hero_px * float(foe.data.over))
 		foe.place(_free_place(foe, there, inward * foe.hero_px * 0.25))
@@ -64,6 +67,18 @@ func _duels(who: String, at: Vector2, inward: float, i: int, many: int) -> CmbFo
 		t.tween_property(f, "modulate:a", 0.0, 0.6))
 	MapStage.plain(p.skin)
 	return f
+
+
+## It does not come from the side: it is there, under the boards.
+func _eel(i: int) -> CmbFoe:
+	var x: float = ActWorld.hero.position.x + [260.0, -300.0, 520.0, -560.0][i % 4]
+	var best := Vector2(x, ActWorld.hero.position.y)
+	for r in RemiAir.waters:
+		if ActWorld.hero.position.x > r.position.x - 400.0 and ActWorld.hero.position.x < r.end.x + 400.0:
+			best.x = clampf(x, r.position.x + 90.0, r.end.x - 90.0)
+	var e := MapEel.put_eel(scene, best)
+	e.rest_left = 50 + i * 26
+	return e
 
 
 func call_wave(names: Array, _world: Node, _tall: float, places: Array, over: Dictionary = {}) -> Array[CmbFoe]:

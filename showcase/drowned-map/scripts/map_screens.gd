@@ -23,12 +23,13 @@ func open(what: String, id: String = "") -> void:
 		"keys": s = MapPageKeys.new()
 		"moves": s = MapPageMoves.new()
 		"tree": s = MapPageTree.new()
+		"nerin": s = MapPageNerin.new()
 	if s == null:
 		return super(what, id)
 	s.what = what
 	if what == "map":
 		tab = what
-	_show(s, what in ["keys", "moves", "tree"] or what == "settings" and top != null and top.what == "title")
+	_show(s, what in ["keys", "moves", "tree", "nerin"] or what == "settings" and top != null and top.what == "title")
 
 
 ## Before somebody begins to speak: whoever quits in the middle of it hears it again, and nothing is given twice or lost.

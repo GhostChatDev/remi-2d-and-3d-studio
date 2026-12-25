@@ -6,6 +6,8 @@
 		"old_letter": {"kind": "thing", "shape": "paper", "colour": "#d98a5c"},
 		"matches": {"kind": "thing", "shape": "wood", "colour": "#d8a25a"},
 		"first_light": {"kind": "thing", "shape": "ring", "colour": "#ffc452"},
+		"still_drop": {"kind": "thing", "shape": "ring", "colour": "#9fdcec"},
+		"river_bottle": {"kind": "thing", "shape": "ring", "colour": "#3fb0c2"},
 		"toll_slip": {"kind": "thing", "shape": "paper", "colour": "#e6d8b0"},
 		"odo_compass": {"kind": "thing", "shape": "ring", "colour": "#c9a24a"},
 		"first_light_mark": {"kind": "thing", "shape": "paper", "colour": "#f3a04d"},

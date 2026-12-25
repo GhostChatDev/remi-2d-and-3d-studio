@@ -16,11 +16,10 @@ LINE = 27                                       # degrees over the middle of the
 class Scalp:
     """The head seen from its middle: how far it reaches in every direction."""
 
-    def __init__(self, f):
+    def __init__(self, f, doll=None):
         b = f.body
-        k = b.share("head") > 0.7
-        p = b.pos[k]
-        eye = (b.mark["eye_l.mid"] + b.mark["eye_r.mid"]) / 2
+        p = doll.pos if doll else b.pos[b.share("head") > 0.7]
+        eye = doll.eyes if doll else (b.mark["eye_l.mid"] + b.mark["eye_r.mid"]) / 2
         self.eye = eye
         self.high = p[:, 1].max() - eye[1]                      # eye to crown
         self.mid = np.array([0, eye[1] + self.high * 0.18, (p[:, 2].min() + eye[2]) / 2])
@@ -112,7 +111,16 @@ def braid(f, s, stuff, tie, length=0.30, thick=0.020, start=(180, -8), name="bra
         lock(f, stuff, [e + off * 0.5, e + d * 0.03 + off * 1.4, e + d * (0.055 + 0.006 * i) + off * 0.6], 0.010, 0.7, lambda x: f.one(len(x), "%s_%d" % (name, bones - 1)), 6, (0, 0, -1))
 
 
-def hair(f, style, stuff, tie="tie", seed=2, length=None, thick=None):
+def fringe(f, s, stuff, far, rng):
+    """Hair over the forehead, parted a little to one side: broad flat locks that end in points above the brows. far: 1 to the brows."""
+    h = s.high
+    for az, turn, w in ((-52, -14, 0.24), (-40, -13, 0.27), (-27, -12, 0.29), (-14, -10, 0.30), (-2, -8, 0.29), (9, 7, 0.28), (21, 13, 0.30), (34, 14, 0.28), (47, 14, 0.25)):
+        low = float(line_of_hair(az))
+        end = low - (30 + rng.uniform(-5, 4)) * far * (1.0 if abs(az) < 38 else 1.5)
+        lock(f, stuff, over(s, [(8 + (az - 8) * 0.35, 66, 0.012), (8 + (az - 8) * 0.8, low + 12, 0.021), (az + turn * 0.4, (low + end) / 2, 0.021), (az + turn, end, 0.012)], 0.01), h * w, 0.34, n=13, root=0.6, end=0.05)
+
+
+def hair(f, style, stuff, tie="tie", seed=2, length=None, thick=None, over_brows=0.0):
     if style == "none":
         return
     s = f.scalp = Scalp(f)
@@ -141,6 +149,8 @@ def hair(f, style, stuff, tie="tie", seed=2, length=None, thick=None):
             a = over(s, [(az, el + 5, 0.006), (az + dx * 0.45, el - 5, 0.016), (az + dx, el - 27, 0.013)], 0.01)
             a.append(a[-1] + np.array([0.003 * np.sign(dx), -0.35 * h * dl, -0.004]))
             lock(f, stuff, a, h * w, 0.6, n=11, root=0.7, end=0.04, line=0.45)
+        if over_brows > 0.0:
+            fringe(f, s, stuff, over_brows, rng)
         if style == "braid":
             braid(f, s, stuff, tie, length or 0.30, thick or 0.021)
         else:

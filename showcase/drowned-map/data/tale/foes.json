@@ -6,6 +6,7 @@
 		"old_nibbler": {"fights_as": "old_nibbler", "xp": 40, "coins": [15, 25], "drops": [{"item": "thread", "chance": 1.0}, {"item": "berry_cake", "chance": 1.0}]},
 		"flitter": {"fights_as": "flitter", "xp": 5, "coins": [1, 2], "drops": [{"item": "thread", "chance": 0.25}]},
 		"flitter_pale": {"fights_as": "flitter_pale", "xp": 6, "coins": [1, 3], "drops": [{"item": "thread", "chance": 0.25}]},
+		"eel": {"fights_as": "eel", "xp": 9, "coins": [2, 5], "drops": [{"item": "thread", "chance": 0.3}]},
 		"lancer": {"fights_as": "lancer", "xp": 20, "coins": [6, 12], "drops": [{"item": "reed", "chance": 0.6}, {"item": "berry_cake", "chance": 0.35}]},
 		"toll_keeper": {"fights_as": "toll_keeper", "xp": 90, "coins": [40, 40], "drops": []}
 	}

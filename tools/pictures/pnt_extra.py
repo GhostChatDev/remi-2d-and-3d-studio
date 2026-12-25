@@ -44,7 +44,7 @@ def over_the_head(b, p, lift):
     p.pos = mid + q * np.stack([k, np.where(q[:, 1] > 0.03, k, 1.0), k], 1)       # its lower edge goes out, not up
 
 
-def cape(f, stuff, lining, low):
+def cape(f, stuff, lining, low, wide=1.0):
     """A round cape from the neck, over both arms' tops."""
     b = f.body
     y0 = 0.852
@@ -54,8 +54,8 @@ def cape(f, stuff, lining, low):
     pos = []
     for k in t:
         y = y0 - (y0 - low) * k - 0.02 * np.cos(ang) * (1 - k)
-        rx = np.interp(k, [0, 0.22, 0.5, 1], [0.050, 0.150, 0.190, 0.205])
-        rz = np.interp(k, [0, 0.22, 0.5, 1], [0.052, 0.098, 0.128, 0.150])
+        rx = np.interp(k, [0, 0.22, 0.5, 1], [0.050, 0.150 * wide, 0.190 * wide, 0.205 * wide])
+        rz = np.interp(k, [0, 0.22, 0.5, 1], [0.052, 0.098 * wide, 0.128 * wide, 0.150 * wide])
         w = 1 + 0.07 * k * np.sin(ang * 9) + 0.04 * k * np.sin(ang * 17 + 1)
         pos.append(np.stack([np.sin(ang) * rx * w, y + 0.012 * k * np.sin(ang * 13), -0.004 + np.cos(ang) * rz * w], 1))
     pos = np.vstack(pos)

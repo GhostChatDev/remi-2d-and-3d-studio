@@ -5,7 +5,7 @@ extends Control
 
 const LEAD := Color("#2b2a30")
 const WOOD: Array[Color] = [Color("#b3561a"), Color("#e6872c"), Color("#f7ae55")]
-const JOBS: Array[String] = ["pencils", "road", "ferry", "crossing"]                  # the main story: one of them is always said at the top
+const JOBS: Array[String] = ["pencils", "road", "ferry", "crossing", "cold"]                  # the main story: one of them is always said at the top
 const LEFT: float = 3.9                   # letters from the edge: there the bars begin, beside his level
 const MANA := Color("#2f86f0")
 const XP := Color("#5fae4a")
@@ -82,6 +82,10 @@ func _draw() -> void:
 	_pencil(Vector2(u * LEFT, u * 1.3) + Vector2(sin(_t * 2.1), cos(_t * 1.7)) * (_shakes * 0.35), u)
 	if _has_mana():
 		_ink(Vector2(u * (LEFT - 0.5), u * 2.32) + Vector2(sin(_t * 2.6) * _no * 0.25, 0), u)
+	if _mate() != null:                                 # how much cold Nerin has gathered: from the ring on she can do what he chose
+		var full := _mate().meter / float(NerinMate.book().meter.most)
+		var ready_ := _mate().meter >= float(NerinMate.row(_mate().chosen).get("cost", 0))
+		MapPageNerin.drop(self, Vector2(pencil_end() + u * 1.25, u * 1.75), u * (0.86 + (0.05 * sin(_t * 0.12) if ready_ else 0.0)), full, Color("#35b4c6") if ready_ else Color("#5d8f9c"))
 	_experience(Vector2(u * (LEFT - 0.5), u * (3.18 if _has_mana() else 2.4)), u, font)
 	var food := tale.bag.best_food()
 	if food != "" and _part() < 0.75:
@@ -93,11 +97,15 @@ func _draw() -> void:
 		_slip(job_at(w), _job, font, u, a)
 
 
+func _mate() -> NerinMate:
+	return skill.mate if is_instance_valid(skill) and is_instance_valid(skill.mate) else null
+
+
 ## The slip lies in the middle at the top; where it would cover the pencil it lies one line lower.
 func job_at(wide: float) -> Vector2:
 	var u := screens.look.size
 	var x := (size.x - wide - u * 1.4) * 0.5
-	return Vector2(x, u * (2.8 if TchPad.on() or x < pencil_end() + u * 0.5 else 0.5))
+	return Vector2(x, u * (2.8 if TchPad.on() or x < pencil_end() + u * (0.5 if _mate() == null else 2.6) else 0.5))
 
 
 func pencil_end() -> float:

@@ -11,6 +11,8 @@
 		"spots": {"C": [3860], "F": [4180], "B": [4560]}},
 	"jetties": {"place": "places/ferry_road/jetties", "hour": 21.3, "music": "meadow", "calls": "frogs", "begins": 260, "left": "ditch", "right": "toll_house", "lamps": false,
 		"spots": {"K": [4060]}},
-	"toll_house": {"place": "places/ferry_road/toll_house", "hour": 21.5, "music": "meadow", "calls": "frogs", "begins": 260, "left": "jetties", "right": "", "lamps": false, "keeper": ["toll_keeper", 4340],
-		"bars": [[4720, "boom", "", "beat.toll_house.duel"]], "spots": {"T": [4340], "S": [1750]}}
+	"toll_house": {"place": "places/ferry_road/toll_house", "hour": 21.5, "music": "meadow", "calls": "frogs", "begins": 260, "left": "jetties", "right": "nets", "lamps": false, "keeper": ["toll_keeper", 4340],
+		"bars": [[4720, "boom", "", "beat.toll_house.duel"]], "spots": {"T": [4340], "S": [1750]}},
+	"nets": {"place": "places/ferry_road/nets", "hour": 21.7, "music": "meadow", "calls": "frogs", "begins": 260, "left": "toll_house", "right": "", "lamps": false,
+		"spots": {"N": [2900], "O": [570], "F": [2110], "B": [4760]}}
 }

@@ -8,7 +8,7 @@ extends RefCounted
 ##   dodge.tries() in each step before the roll of the kit      dodge.runs() in state "dodge"      dodge.told(state)
 
 const WAYS: Dictionary = {"nibbler": "under", "nibbler_small": "under", "nibbler_long": "aside", "old_nibbler": "over", "flitter": "aside", "flitter_pale": "under",
-	"thrust": "aside", "sweep": "over", "grab": "over", "low": "over", "high": "under", "bite": "under", "curve": "aside"}
+	"thrust": "aside", "sweep": "over", "grab": "over", "low": "over", "high": "under", "bite": "under", "curve": "aside", "eel": "aside"}
 const WINDOW: int = 13                     # steps before the blow can hit in which the press is perfect
 const FAR: Vector2 = Vector2(2.4, 2.2)     # body heights: only of who stands so near
 const LONG: Dictionary = {"over": 26, "aside": 20, "back": 21}
@@ -68,6 +68,8 @@ static func way_of(f: CmbFoe) -> String:
 
 
 func tries() -> bool:
+	if hero.skill.mate != null and hero.held & ActInput.SPECIAL:             # that calls Nerin
+		return false
 	if hero.buf[ActInput.DASH] <= 0 or hero.st in RemiSkill.NOT_FROM or hero.st in ["dodge", "roll"] or hero.skill.now != "":
 		return false
 	var f := threat()

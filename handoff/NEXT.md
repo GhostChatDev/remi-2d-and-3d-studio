@@ -27,6 +27,7 @@ Paste as the first message (both repositories, `remi-2d-and-3d-studio` and `ghos
 - **Open:** sounds for the new turns and combos; right after a dart into a wall the pencil goes through him for three pictures.
 - **Done, was a draft:** `unfinished/remi-flick.patch`, one quick turn after the great swing. Looks good on film, breaks 5 of 524 checks of `test_remi_moves` (his near hand goes 34 px in a picture at step 5, and both hands are home too late).
 - **Done too:** block and repel in the real game: E or U, left trigger, GUARD for thumbs, in the page of buttons; the kits' own rules for small foes; a lesson with a sign in the third room (`beats.json`, broken_lamp, `repel`); `tests/test_map_guard.gd`. The old nibbler's bite still goes through: roll.
+- **Built, 25 December late:** 1.8, the nets: eel hands, the riddle quest, Nerin as a mate who fights along (`showcase/drowned-map/BUILD-LOG.md`). Next: shops, items, tools, the night market.
 - **Built, 25 December night:** 1.7, the toll house: lancers in the crowd, the toll keeper as a duel in the story, a boom, the job "The toll" (`showcase/drowned-map/BUILD-LOG.md` says how a duel gets into a room).
 - **Next:** 1.8 nets and eels, 1.9 the mill wall, then Rusthull (`PRODUCTION.md`).
 
@@ -47,16 +48,16 @@ Paste as the first message (both repositories, `remi-2d-and-3d-studio` and `ghos
 - Then the film (somebody types a wish, the game changes, they play it) and pictures for the owner. Then ask for the pull request.
 - Order word for word: `scripts/remi-build-box-mend.js`, go on at "finish and film".
 
-### Job 2, saved in `unfinished/remi-more.bundle`
+### Job 2, saved in `unfinished/remi-more.bundle.xz`
 ```
-git fetch handoff/unfinished/remi-more.bundle remi-more:remi-more
+xz -dc handoff/unfinished/remi-more.bundle.xz > ../remi-more.bundle && git fetch ../remi-more.bundle remi-more:remi-more
 ```
 Begins at `c31b383f`. Last commit is "UNFINISHED": 245 page tests pass, 2 fail ("every beginning is a whole game of its own", "a game without a setting is the text it always was"). Not looked into; it was cut in the middle of `tools/remi.gd`, `choices.json`, `project.gd`. The settings alone were green at `376afb79`.
 What was chosen: `reviews/remi-more-choice.json`. Order: `scripts/remi-more-to-build-with.js`, go on in "pieces". Joining into this branch gives conflicts in README, `builder.js`, `wish.js`, `words.js` and tests, seen on 25 December: do it when job 1 is finished.
 
-### Job 3, Remi's side in `unfinished/remi-send.bundle`, Ghost Chat's side on its branch `claude/sweet-tu-0a1524-5ff590`
+### Job 3, Remi's side in `unfinished/remi-send.bundle.xz`, Ghost Chat's side on its branch `claude/sweet-tu-0a1524-5ff590`
 ```
-git fetch handoff/unfinished/remi-send.bundle remi-send:remi-send
+xz -dc handoff/unfinished/remi-send.bundle.xz > ../remi-send.bundle && git fetch ../remi-send.bundle remi-send:remi-send
 ```
 Begins at `75d253a9`. 237 page tests and its browser parts green. Contract: `web/remi/SEND.md` in it. Conflicts with this branch expected in `builder.js`, README, `browser.cjs`.
 Ghost Chat's branch, on main `a456e7055`: four safety fixes for Remi's order (their pull request was once agreed; the whole suite was run before the last join only and had 9 red tests, not looked into whether main has them too), then `b1de1685f` and `abbe66ffc` (the save, tested with real git on this computer), then `9f8de6253` (the game joined on the server). The route itself is not written. Order: `scripts/remi-send-to-ghost-code.js`, go on in "server route". Decisions and numbers: `studies/send-to-ghost-code.md`.

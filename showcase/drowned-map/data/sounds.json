@@ -19,6 +19,7 @@
 		"wick": {"calm": "wick_calm", "glad": "wick_glad", "worried": "wick_worried", "angry": "wick_worried"},
 		"dorrit": {"calm": "dorrit_calm", "glad": "dorrit_glad", "angry": "dorrit_angry", "worried": "dorrit_calm"},
 		"toll_keeper": {"calm": "cobb_calm"},
+		"nerin": {"calm": "kesra_calm", "glad": "kesra_glad", "worried": "kesra_worried", "surprised": "kesra_glad"},
 		"cobb": {"calm": "cobb_calm", "glad": "cobb_glad", "angry": "cobb_angry"}
 	},
 	"styles": {

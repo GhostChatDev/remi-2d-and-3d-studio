@@ -4,7 +4,7 @@ extends Node2D
 ##   MapMarks.over(game)          it hides the marks of kit tale and draws these instead
 
 const SEEN: float = 1100.0               # px from him
-const HIGH: Dictionary = {"person": 292.0, "post": 318.0, "dorrit": 262.0, "mote": 372.0}       # px over the foot
+const HIGH: Dictionary = {"person": 292.0, "post": 318.0, "dorrit": 262.0, "note": 250.0, "frost": 262.0, "mote": 372.0}       # px over the foot
 const LEAD := Color("#2b2a30")
 const HEART := Color("#c4541a")
 

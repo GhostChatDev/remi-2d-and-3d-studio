@@ -216,6 +216,9 @@ func _empty() -> void:
 	for n: Node in [moments, play]:
 		if is_instance_valid(n):
 			n.free()
+	if is_instance_valid(nerin):
+		tale.now["nerin_meter"] = snappedf(nerin.meter, 0.1)
+	nerin = null
 	moments = null
 	play = null
 	if stage != null:
@@ -290,6 +293,7 @@ func build() -> void:
 	add_child(play)
 	if p.is_empty() and not again:
 		play.way.comes_in(n.letter)
+	_nerin()
 	moments = MapMoments.of(self)
 	moments.over.connect(func(which: String) -> void: play.beats.tell("moment", which))
 	add_child(moments)
@@ -347,6 +351,7 @@ func _learned() -> void:
 
 
 var _skilled: int = 0
+var nerin: NerinMate = null                # she is with him
 var _mana: float = -1.0                    # from room to room
 
 
@@ -371,6 +376,18 @@ func _gift() -> void:
 	_slots()
 	_learned_late()
 	whisper.says("mote", "glad", tale.book.t("map_ui.tree_gift", {"key": screens.button_name("skill_1")}))
+
+
+## She comes along from the moment she said yes, and in every room after that.
+func _nerin() -> void:
+	if nerin != null or stage == null or not "nerin" in tale.now.flags or tale.now.room == "":
+		return
+	var stood: Vector2 = folk.who["nerin"].position if folk != null and folk.who.has("nerin") else Vector2.INF
+	nerin = NerinMate.of(self)
+	if stood != Vector2.INF:                             # from where she sat, not from beside him
+		nerin.position = stood
+		whisper.says("mote", "glad", tale.book.t("map_ui.nerin_joins", {"key": "%s + %s" % [screens.button_name("act_special"), screens.button_name("act_dash")]}))
+	stage.remi.skill.mate = nerin
 
 
 func _dodged(_kind: String, _from: CmbFoe) -> void:
@@ -443,6 +460,8 @@ func _buttons() -> int:
 	bits |= CmbGuard.bit()
 	if not "mote" in tale.now.flags:
 		bits &= ~ActInput.SHOOT
+	if nerin != null and Input.is_action_just_pressed(MapKeys.NERIN):
+		nerin.calls()
 	for i in 3:
 		if Input.is_action_just_pressed("skill_%d" % (i + 1)):
 			stage.remi.skill.wish = i + 1
@@ -458,6 +477,8 @@ func _physics_process(_delta: float) -> void:
 		hud.skill = stage.remi.skill
 		if Engine.get_physics_frames() % 30 == 0:
 			_gift()
+		if nerin == null and not is_quiet():
+			_nerin()
 	if stage == null or tale.now.room == "" or room == null:
 		_waits()
 		return
@@ -503,6 +524,8 @@ func _shows(t: TalThing) -> void:
 		"find":
 			if t.what == "old_letter":
 				things.show_at("nets", foot)
+			elif t.what == "river_bottle":               # it swims beside the pier and hums
+				things.show_at("bottle", foot + Vector2(0, -8.0 + 7.0 * sin(Engine.get_physics_frames() * 0.045)), 0.12 * sin(Engine.get_physics_frames() * 0.03))
 			elif t.what == "toll_slip":
 				things.show_at("slip", foot + Vector2(0, -34), 0.07 * sin(Engine.get_physics_frames() * 0.05))
 			elif t.what == "odo_compass":            # it hangs at the broken lamp and swings a little
@@ -510,6 +533,10 @@ func _shows(t: TalThing) -> void:
 		"person":
 			if t.what == "post":
 				things.show_at("letter_box", foot)
+			elif t.what == "note":
+				things.show_at("note", foot + Vector2(0, -96), 0.04 * sin(Engine.get_physics_frames() * 0.04))
+			elif t.what == "frost":
+				things.show_at("frost", foot + Vector2(-20, -60))
 
 
 # --- he falls --------------------------------------------------------------------------------------------------------------------------------------

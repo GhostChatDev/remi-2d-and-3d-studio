@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://caxgylj7l3yls"
+path="res://.godot/imported/things_light.webp-b4b827e7f3f8325cb15f15abc108a55a.image"
+
+[deps]
+
+source_file="res://game/places/ferry_road/nets/things_light.webp"
+dest_files=["res://.godot/imported/things_light.webp-b4b827e7f3f8325cb15f15abc108a55a.image"]
+
+[params]
+

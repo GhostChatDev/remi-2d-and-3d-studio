@@ -18,6 +18,8 @@ static func up(stage: MapStage) -> void:
 	w.modulate.a = COVER
 	w.z_index = 50
 	for n: String in names:
+		if n == "eel":                                # drawn by code, there is no figure to load
+			continue
 		var duels := CmbDuel.knows(n)
 		var foe: CmbFoe = CmbFoe.called("grunt", MapStage.TALL, CmbDuel.body_of(n)) if duels else MapFoe.called(n, MapStage.TALL)
 		widest = maxi(widest, foe.size.x)

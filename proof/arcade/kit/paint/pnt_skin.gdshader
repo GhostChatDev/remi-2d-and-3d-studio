@@ -18,6 +18,7 @@ uniform float shine = 1.0;                   // how much what glows glows
 uniform float small = 0.0;                   // 0: only the painted face, 1: the drawn one lies over it
 uniform mat4 head_back = mat4(1.0);          // from where the head is to where it was at rest
 uniform vec3 eye_at = vec3(0.022, 0.919, 0.066);
+uniform float big = 1.0;                      // eyes so many times larger than usual: then it is a young, drawn face, with blush, hardly a nose and a small mouth
 uniform vec3 mouth_at = vec3(0.016, 0.873, 0.091);         // half its width, its height, how far in front
 uniform vec3 iris = vec3(0.25, 0.49, 0.45);
 uniform vec3 lips = vec3(0.64, 0.34, 0.29);
@@ -59,50 +60,66 @@ vec3 drawn_face(vec3 c, float l, vec3 bare) {
 	}
 	float s = sign(q.x);
 	float k = small;
+	float doll = step(1.05, big);
+	vec2 z = vec2(abs(q.x) - eye_at.x, (q.y - eye_at.y) / mix(1.0, 1.22, doll)) / big;       // from the middle of an eye, in the measure of a usual one
+	if (doll > 0.5) {
+		float face_ = smoothstep(1.0, 0.80, length((q.xy - vec2(0.0, mix(eye_at.y, mouth_at.y, 0.45))) / vec2(eye_at.x * 2.5, (eye_at.y - mouth_at.y) * 1.55)));
+		c = mix(c, bare * mix(0.90, 1.0, smoothstep(-0.5, 0.2, l)), face_ * k * 0.80);
+		vec2 rosy = vec2(abs(q.x) - eye_at.x * 1.22, q.y - mix(eye_at.y, mouth_at.y, 0.62)) / vec2(0.0165, 0.0085);
+		c = mix(c, bare * vec3(1.0, 0.70, 0.66), smoothstep(1.15, 0.25, length(rosy)) * 0.85 * k);
+	}
 	float light = mix(0.80, 1.0, smoothstep(-0.2, 0.3, l));
 	// the painted brows and lips go, or there would be two of each
 	float away = smoothstep(1.0, 0.75, length((q.xy - vec2(0.0, mouth_at.y + max(mouth.x, 0.0) * 0.7)) / vec2(mouth_at.x * 1.65, 0.0180)));
-	away = max(away, smoothstep(1.0, 0.8, length(vec2((abs(q.x) - eye_at.x * 1.05) / 0.0235, (q.y - eye_at.y - 0.0205) / 0.0105))));
+	away = max(away, smoothstep(1.0, 0.8, length(vec2((z.x - eye_at.x * 0.05) / 0.0235, (z.y - 0.0205) / 0.0105))));
 	c = mix(c, bare, away * k * 0.92);
 	// eye: one almond of white, a large iris, one thick lid
-	vec2 e = vec2((abs(q.x) - eye_at.x) / 0.0150, q.y - eye_at.y);
+	vec2 e = vec2(z.x / 0.0150, z.y);
 	float open = s < 0.0 ? lid.x : lid.y;
 	float bow = 1.0 - e.x * e.x * mix(0.85, 1.1, step(0.0, e.x));
 	float upper = 0.0088 * bow * open - 0.0030 * (1.0 - open) + 0.0014 * e.x;
 	float lower = -0.0056 * bow * mix(0.55, 1.0, open);
+	if (doll > 0.5) {                        // round and wide awake, the outer end a little lower: a friendly look
+		bow = 1.0 - pow(abs(e.x), 2.8);
+		upper = 0.0102 * bow * open - 0.0030 * (1.0 - open) - 0.0008 * e.x;
+		lower = -0.0066 * bow * mix(0.55, 1.0, open);
+	}
 	// the painted eye under the drawn one goes, or a second iris would look out beside it when the lids sink
 	c = mix(c, bare * light, smoothstep(1.0, 0.82, length(vec2(e.x / 1.16, (e.y - 0.0008) / 0.0122))) * smoothstep(1.05, 0.72, open) * k);
 	if (abs(e.x) < 1.35) {
 		float in_eye = inside(min(upper - e.y, e.y - lower)) * step(0.0, bow) * smoothstep(0.05, 0.15, open);
 		c = mix(c, vec3(0.97, 0.93, 0.87) * light, in_eye * k);
-		vec2 i = vec2(q.x - s * eye_at.x - lid.z * 0.0042, e.y - 0.0010 - lid.w * 0.0018);
+		vec2 i = vec2(s * z.x - lid.z * 0.0042, e.y - 0.0010 - lid.w * 0.0018);
 		float r = length(i * vec2(1.0, 0.92));
 		vec3 ball = mix(iris * 0.55, iris * 1.25, smoothstep(0.004, -0.005, i.y));
 		ball = mix(ball, INK * 0.6, inside(0.0036 - r));
-		c = mix(c, ball * light, in_eye * inside(0.0076 - r) * k);
+		ball = mix(ball, iris * 1.7 + 0.12, doll * smoothstep(-0.0010, -0.0065, i.y) * 0.8);
+		c = mix(c, ball * light, in_eye * inside(mix(0.0076, 0.0084, doll) - r) * k);
 		c = mix(c, vec3(1.0, 0.99, 0.95), in_eye * inside(0.0025 - length(i - vec2(0.0032, 0.0034))) * k);
+		c = mix(c, vec3(1.0, 0.99, 0.95), doll * in_eye * inside(0.0014 - length(i - vec2(-0.0030, -0.0030))) * k * 0.9);
 		// the lid: thick over the outer half, with one lash
-		float thick = mix(0.0022, 0.0040, smoothstep(-0.9, 0.8, e.x));
-		float line = inside(thick * 0.5 + 0.0004 - abs(e.y - upper - thick * 0.3)) * smoothstep(1.30, 1.10, abs(e.x));
+		float thick = mix(0.0022, 0.0040, smoothstep(-0.9, 0.8, e.x)) * mix(1.0, 1.05 + 0.45 * e.x, doll);
+		float line = inside(thick * 0.5 + 0.0004 - abs(e.y - upper - thick * 0.3)) * smoothstep(mix(1.30, e.x > 0.0 ? 1.16 : 0.98, doll), mix(1.10, 0.90, doll), abs(e.x));
 		c = mix(c, INK, line * k);
 		c = mix(c, c * vec3(0.62, 0.45, 0.45), inside(0.0009 - abs(e.y - lower + 0.0006)) * smoothstep(1.0, 0.7, abs(e.x)) * 0.7 * k * open);
 	}
 	// brow: one stroke that gets thinner outwards
-	vec2 b = vec2((abs(q.x) - eye_at.x * 1.02) / 0.0185, q.y - eye_at.y - 0.0205 - brow.x);
-	float arch = 0.0040 * (1.0 - b.x * b.x) - 0.0022 * b.x - brow.y * (b.x - 0.2);
-	float fat = mix(0.0034, 0.0014, smoothstep(-0.6, 1.0, b.x)) * (1.0 + brow.z);
-	c = mix(c, hair * 0.62 + INK * 0.25, inside(fat - abs(b.y - arch)) * smoothstep(1.02, 0.92, abs(b.x)) * k * 0.95);
+	vec2 b = vec2((z.x - eye_at.x * 0.02) / 0.0185, z.y - 0.0205 - brow.x);
+	float arch = 0.0040 * (1.0 - b.x * b.x) - mix(0.0022, 0.0034, doll) * b.x - brow.y * mix(1.0, 0.85, doll) * (b.x - 0.2) + doll * 0.0026;
+	float fat = mix(0.0034, 0.0014, smoothstep(-0.6, 1.0, b.x)) * (1.0 + brow.z) * mix(1.0, 0.55, doll);
+	c = mix(c, hair * 0.62 + INK * 0.25, inside(fat - abs(b.y - arch)) * smoothstep(1.02, 0.92, abs(b.x)) * k * mix(0.95, 0.60, doll));
 	// under the nose, and its shaded side
-	c = mix(c, c * vec3(0.66, 0.46, 0.44), inside(0.0013 - abs(q.y - mix(eye_at.y, mouth_at.y, 0.70) - 14.0 * q.x * q.x)) * smoothstep(0.0095, 0.0050, abs(q.x)) * k * 0.6);
+	c = mix(c, c * vec3(0.66, 0.46, 0.44), inside(0.0013 - abs(q.y - mix(eye_at.y, mouth_at.y, 0.70) - 14.0 * q.x * q.x)) * smoothstep(mix(0.0095, 0.0085, doll), mix(0.0050, 0.0045, doll), abs(q.x)) * k * mix(0.6, 0.85, doll));
+	c = mix(c, vec3(1.0, 0.97, 0.93) * light, doll * k * 0.6 * smoothstep(1.0, 0.2, length((q.xy - vec2(0.0, mix(eye_at.y, mouth_at.y, 0.52))) / vec2(0.0048, 0.0062))));
 	// mouth
-	float w = mouth_at.x * 1.05 * (1.0 + mouth.z);
+	float w = mouth_at.x * mix(1.05, 0.62, doll) * (1.0 + mouth.z);
 	vec2 m = vec2(q.x / w, q.y - mouth_at.y);
-	float curve = mouth.x * (m.x * m.x - 0.45);
+	float curve = (mouth.x + doll * 0.0052 * smoothstep(-0.0030, -0.0005, mouth.x)) * (m.x * m.x - 0.45);
 	float round_ = sqrt(max(1.0 - m.x * m.x, 0.0));
 	float top = curve + mouth.y * 0.32 * round_;
 	float low = curve - mouth.y * 0.68 * round_;
 	float seen = step(abs(m.x), 1.0) * k;
-	float lip = inside(min(top + 0.0042 * round_ - m.y, m.y - low + 0.0062 * round_)) * seen;
+	float lip = inside(min(top + 0.0042 * mix(1.0, 0.25, doll) * round_ - m.y, m.y - low + 0.0062 * mix(1.0, 0.45, doll) * round_)) * seen;
 	c = mix(c, lips * light, lip * 0.85);
 	c = mix(c, vec3(0.27, 0.08, 0.10), inside(min(top - m.y, m.y - low)) * seen * step(0.002, mouth.y));
 	c = mix(c, vec3(0.95, 0.90, 0.82) * light, inside(min(top - m.y, m.y - mix(top - 0.0040, low, mouth.w))) * seen * step(0.004, mouth.y));

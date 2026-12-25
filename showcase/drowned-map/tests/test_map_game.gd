@@ -2,8 +2,8 @@ extends TestKit
 ## All of it with keys, from the title to the first lamp: once in a good way, once in a clumsy one. On the way it is saved, left and gone on with.
 ##   -- only=good      -- say=1 tells what happened when
 
-const MOST: int = 60 * 60 * 18          # 14 minutes to the end of the jetties, and four for the toll house
-const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house"]
+const MOST: int = 60 * 60 * 23          # 14 minutes to the end of the jetties, four for the toll house, five for the nets
+const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets"]
 
 var words: Dictionary = {}
 
@@ -58,7 +58,7 @@ func _play(good: bool, slow: bool = false) -> void:
 		last = at
 		if "jetties" in game.tale.now.cleared and not words.has("jetties"):
 			words["jetties"] = i
-		if "toll_house" in game.tale.now.cleared and game.screens.top == null and game.moments.runs == "":
+		if "nets" in game.tale.now.cleared and game.screens.top == null and game.moments.runs == "":
 			break
 		if since > 60 * 100:
 			print("  foes left: ", game.stage.scene.crowd.alive().map(func(f: CmbFoe) -> String: return "%s %d,%d %s %s" % [f.get("kind_name"), f.position.x, f.position.y, f.st, f.hp]), " fights ", game.play.fights, " turns ", game.stage.scene.crowd.turns)
@@ -75,6 +75,8 @@ func _play(good: bool, slow: bool = false) -> void:
 	check(game.tale.quests.is_in("ferry", "done") and "compass" in game.tale.now.flags, name_ + ": Odo's compass is found")
 	check(int(words.get("jetties", MOST)) < 60 * 60 * 14, name_ + ": over the jetties in less than 14 minutes: %.1f" % (int(words.get("jetties", MOST)) / 3600.0))
 	check(game.tale.quests.is_in("crossing", "done"), name_ + ": the toll is paid")
+	check(game.tale.quests.is_in("cold", "done") and game.tale.quests.is_in("river", "done"), name_ + ": the riddle is solved, and Nerin has her river")
+	check(game.nerin != null, name_ + ": and she came along")
 	words.erase("jetties")
 	check(bot.steps < MOST, name_ + ": in less than %d minutes" % (MOST / 3600))
 	check(game.tale.now.patterns.has("reed_scarf"), name_ + ": the first pattern is his")

@@ -187,7 +187,7 @@ func _holds_back(tall: float) -> void:
 	for o in _things:
 		if o.kind == "blot":
 			for f: CmbFoe in CmbFoe.all:
-				if f.st != "dead" and not f.flies() and absf(f.position.x - o.at.x) < BLOT.y * tall and absf(f.position.y - o.at.y) < 0.5 * tall:
+				if f.st != "dead" and not f.flies() and not f.has_meta("ice") and absf(f.position.x - o.at.x) < BLOT.y * tall and absf(f.position.y - o.at.y) < 0.5 * tall:
 					inside[f] = true
 	for f: Variant in _slowed.keys():
 		if not is_instance_valid(f):
@@ -459,39 +459,5 @@ func _water(o: Dictionary, tall: float) -> void:
 	if o.age < 16:
 		return
 	var fade := smoothstep(16.0, 28.0, o.age) * (1.0 - smoothstep(SEA.x - 30.0, SEA.x, o.age))
-	_swell(o, tall, -0.55, 1.16, 0.55 * fade, 1.7)
-	_swell(o, tall, 0.0, 1.0, fade, 0.0)
-
-
-func _swell(o: Dictionary, tall: float, ahead: float, large: float, fade: float, phase: float) -> void:
-	var way: float = o.way
-	const MANY: int = 44
-	var tops := PackedVector2Array()
-	var lows := PackedVector2Array()
-	for i in MANY:
-		var v := 1.0 - pow(1.0 - i / (MANY - 1.0), 2.2)            # close together where the front bends
-		var back := (1.0 - v) * 7.5                               # body heights behind the front
-		var x: float = o.at.x + way * (ahead - back) * tall
-		var low := RemiSkill.floor_under(Vector2(x, o.from.y))
-		var crest := exp(-pow((back - 0.55) / 0.50, 2.0)) + 0.34 * exp(-pow((back - 1.9) / 0.9, 2.0))          # one great wave, a lower one after it
-		var high := tall * large * (SEA.z * 0.86 * crest + 0.24 * smoothstep(0.0, 0.5, back) + 0.030 * sin(back * 7.0 + o.age * 0.30 + phase))
-		tops.append(Vector2(x + way * 0.26 * tall * crest * smoothstep(1.3, 0.2, back), low - high))
-		lows.append(Vector2(x, low + 8.0))
-	var last := PackedVector2Array(tops)
-	for band: Array in [[0.14, 0.72], [0.42, 0.46], [1.0, 0.30]]:          # thin and light on top, deeper it is hardly there
-		for i in MANY - 1:
-			var a := tops[i].lerp(lows[i], band[0])
-			var b := tops[i + 1].lerp(lows[i + 1], band[0])
-			_pack.poly(PackedVector2Array([a, last[i], last[i + 1], b]), _light(Color(0.78, 0.88, 0.92, float(band[1]) * fade)))
-		for i in MANY:
-			last[i] = tops[i].lerp(lows[i], band[0])
-	for i in MANY - 1:
-		var near := smoothstep(0.3, 0.9, i / float(MANY - 1))
-		_pack.line(tops[i], tops[i + 1], _light(Color(1, 1, 1, (0.55 + 0.45 * near) * fade)), tall * (0.008 + 0.020 * near))
-		if i % 7 != 3:                                            # ripples: broken lines that follow its shape
-			_pack.line(tops[i].lerp(lows[i], 0.30), tops[i + 1].lerp(lows[i + 1], 0.30), _light(Color(1, 1, 1, 0.26 * fade)), tall * 0.007)
-		if (i + 3) % 5 > 1:
-			_pack.line(tops[i].lerp(lows[i], 0.55), tops[i + 1].lerp(lows[i + 1], 0.55), _light(Color(0.35, 0.48, 0.56, 0.18 * fade)), tall * 0.008)
-		if near > 0.35:                                          # foam
-			var k := i * 1.7 + phase
-			_pack.round(tops[i] + Vector2(sin(k * 3.1) * 7.0, 5.0 + 7.0 * absf(sin(k * 2.3 + o.age * 0.2))), tall * (0.014 + 0.016 * absf(sin(k * 5.0))), _light(Color(1, 1, 1, 0.55 * near * fade)))
+	for one: Array in [[-0.55, 1.16, 0.55, 1.7], [0.0, 1.0, 1.0, 0.0]]:
+		WaterSwell.paint(_pack, {"at": o.at + Vector2(o.way * float(one[0]) * tall, 0), "way": float(o.way), "tall": tall, "high": SEA.z, "long": 7.5, "age": o.age, "y": o.from.y, "tone": _light}, one[1], float(one[2]) * fade, one[3])

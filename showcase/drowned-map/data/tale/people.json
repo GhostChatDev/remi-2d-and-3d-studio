@@ -342,6 +342,10 @@
 					"talk": "toll_ask"
 				},
 				{
+					"when": "quest cold on and not heard toll_cold",
+					"talk": "toll_cold"
+				},
+				{
 					"when": "quest drawing new",
 					"talk": "toll_again"
 				},
@@ -359,6 +363,108 @@
 			],
 			"faces": {
 				"calm": "res://game/faces/toll_keeper_calm.webp"
+			}
+		},
+		"nerin": {
+			"look": {
+				"skin": "#e2b598",
+				"hair": "#8fa9bd",
+				"coat": "#1f9c9a",
+				"style": "long",
+				"tall": 1.38
+			},
+			"voice": 1.18,
+			"places": [
+				{
+					"when": "flag nerin",
+					"room": "",
+					"letter": ""
+				},
+				{
+					"room": "nets",
+					"letter": "N"
+				}
+			],
+			"talks": [
+				{
+					"when": "not flag note",
+					"talk": "nerin_early"
+				},
+				{
+					"when": "flag drop",
+					"talk": "nerin_again"
+				},
+				{
+					"when": "quest river done",
+					"talk": "nerin_thanks"
+				},
+				{
+					"when": "has river_bottle",
+					"talk": "nerin_thanks"
+				},
+				{
+					"when": "flag helps_nerin",
+					"talk": "nerin_waits"
+				},
+				{
+					"talk": "nerin_first"
+				}
+			],
+			"faces": {
+				"calm": "res://game/faces/nerin_calm.webp",
+				"glad": "res://game/faces/nerin_glad.webp",
+				"worried": "res://game/faces/nerin_worried.webp",
+				"surprised": "res://game/faces/nerin_surprised.webp",
+				"angry": "res://game/faces/nerin_angry.webp",
+				"sad": "res://game/faces/nerin_sad.webp"
+			}
+		},
+		"note": {
+			"look": {
+				"skin": "#e8dab2",
+				"hair": "#8a7a62",
+				"coat": "#8a7a62"
+			},
+			"voice": 1.0,
+			"places": [
+				{
+					"room": "nets",
+					"letter": "O"
+				}
+			],
+			"talks": [
+				{
+					"when": "not flag note",
+					"talk": "note_first"
+				},
+				{
+					"talk": "note_again"
+				}
+			],
+			"faces": {
+				"calm": "res://game/things/face_note.webp"
+			}
+		},
+		"frost": {
+			"look": {
+				"skin": "#e8dab2",
+				"hair": "#8a7a62",
+				"coat": "#8a7a62"
+			},
+			"voice": 1.0,
+			"places": [
+				{
+					"room": "nets",
+					"letter": "F"
+				}
+			],
+			"talks": [
+				{
+					"talk": "net_frost"
+				}
+			],
+			"faces": {
+				"calm": "res://game/things/face_frost.webp"
 			}
 		}
 	}

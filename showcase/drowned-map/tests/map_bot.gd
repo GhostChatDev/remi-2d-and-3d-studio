@@ -180,7 +180,8 @@ func _screen(top: TalScreen) -> void:
 			if reads > 0.0:
 				_reads(top as TalTalkBox)
 			elif steps % (34 if good else 70) == 0:
-				tap("act_attack", 20)
+				if not _picks(top as TalTalkBox):
+					tap("act_attack", 20)
 		"craft":
 			var on := get_viewport().gui_get_focus_owner()
 			if game.tale.bag.count("reed_scarf") == 0 and not game.tale.now.wears.values().has("reed_scarf") and on != null and steps % 40 == 0 and steps - int(_pause.get("craft", steps)) < 400:
@@ -195,6 +196,17 @@ func _screen(top: TalScreen) -> void:
 		_:
 			if steps % 40 == 0:
 				tap("act_dash", 30)
+
+
+## Whoever has seen the frost on the net knows the answer to the riddle. True: it is still on the way to that line.
+func _picks(box: TalTalkBox) -> bool:
+	for i in box.choices.size():
+		if str(box.choices[i]) == game.tale.book.t("nerin_first.10"):
+			var on := get_viewport().gui_get_focus_owner()
+			if on != null and on.get_meta("id", "") != "answer_%d" % i:
+				tap("act_down", 6)
+				return true
+	return false
 
 
 ## As long as a person needs for the words, and a moment to choose.
@@ -216,7 +228,7 @@ func _goes(row: Dictionary) -> void:
 	if row.is_empty():
 		if job and game.stage.room == "willow_bank" and game.room.thing("old_letter") != null:
 			_uses("old_letter")
-		elif game.stage.room != "toll_house":
+		elif game.stage.room != "nets":
 			_walk(game.stage.wide() + 200.0)
 		return
 	match row.do:
@@ -225,7 +237,7 @@ func _goes(row: Dictionary) -> void:
 		"straw": _strokes()
 		"apples": _apples()
 		"fly": _over(float(row.to))
-		"wave", "duel", "now", "moment": _walk(float(row.get("at", _x())) + 40.0)
+		"wave", "duel", "now", "moment": _walk(float(row.get("at", row.get("wakes", _x()))) + 40.0)
 		"ask": _asks(row)
 
 
@@ -269,6 +281,9 @@ func _asks(row: Dictionary) -> void:
 		"chest": _uses("chest")
 		"compass": _uses("odo_compass")
 		"asks": _uses("toll_keeper")
+		"note": _uses("note")
+		"riddle", "gives": _uses("nerin")
+		"bottle": _uses("river_bottle")
 		"lamp":
 			if tale.bag.count("old_letter") > 0:
 				_uses("post")
@@ -352,6 +367,8 @@ func _fight() -> void:
 		danger = danger or f.st in ["warn", "attack"] and far < 330.0 and (f.st == "attack" or f.t > 14)
 	if best == null:
 		return
+	if best is MapEel:
+		return _eel(best as MapEel)
 	if best.duel != null:
 		return _duel(best)
 	var way := best.position.x - _x()
@@ -369,6 +386,10 @@ func _fight() -> void:
 		if good and _dice.randf() < 0.012:
 			hold("act_up", 8)
 		tap("act_attack", 9 if good else _dice.randi_range(7, 16) if not slow else _dice.randi_range(18, 50))
+	if good and game.nerin != null and game.nerin.meter > 60.0 and _dice.randf() < 0.02:
+		hold("act_special", 5)
+		hold("act_dash", 3)
+		return
 	if good and "mote" in game.tale.now.flags and _dice.randf() < 0.02:
 		tap("act_shoot", 40)
 
@@ -382,3 +403,28 @@ func _duel(foe: CmbFoe) -> void:
 	for one: Array in [[ActInput.LEFT, "act_left"], [ActInput.RIGHT, "act_right"], [ActInput.JUMP, "act_jump"], [ActInput.ATTACK, "act_attack"], [ActInput.DASH, "act_dash"], [CmbGuard.BIT, "act_guard"]]:
 		if bits & int(one[0]):
 			hold(one[1], 1)
+
+
+## Rings under his feet: a step aside. Then it stands there, and he strikes. The clumsy one sees them only now and then.
+func _eel(e: MapEel) -> void:
+	var way := e.position.x - _x()
+	if e.st == "warn" or e.st == "attack":
+		if absf(way) < 190.0 and (good or (e.get_instance_id() / 64 + e.steps / 200) % 3 == 0):
+			hold("act_left" if way > 0 and _x() > game.play.lock.x + 260.0 or _x() > game.play.lock.y - 260.0 else "act_right", 3)
+		return
+	if e.out > 0.5:
+		if absf(way) > 200.0:
+			hold("act_right" if way > 0 else "act_left", 2)
+		elif signf(way) != game.stage.remi.facing:
+			hold("act_right" if way > 0 else "act_left", 2)
+		else:
+			tap("act_attack", 9 if good else 14)
+		return
+	var other := CmbFoe.all.filter(func(f: CmbFoe) -> bool: return not f is MapEel and f.st != "dead" and absf(f.position.x - _x()) < 260.0)
+	if not other.is_empty():
+		var to: float = other[0].position.x - _x()
+		if signf(to) != game.stage.remi.facing:
+			hold("act_right" if to > 0 else "act_left", 2)
+		tap("act_attack", 10)
+	elif not RemiAir.waters.any(func(r: Rect2) -> bool: return _x() > r.position.x + 150.0 and _x() < r.end.x - 150.0):
+		hold("act_right" if game.play.lock.x + game.play.lock.y > _x() * 2.0 else "act_left", 2)          # over solid ground it never comes

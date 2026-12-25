@@ -1,0 +1,56 @@
+# Room 1.8, the nets. A long pier with eels under it, an islet where somebody sits who catches nothing, and a second pier. Watch the water.
+wide: 6300
+start: 260
+hour: 21.6
+along: 36300
+layers: hills shore isles roofs reeds near
+
+ground: 0 126 grass, 420 120, 700 118
+ground: 700 128 wood, 2460 128
+ground: 2460 134 grass, 2700 150, 3000 146, 3260 132
+ground: 3260 128 wood, 5200 128
+ground: 5200 122 grass, 5600 116, 6300 120
+water: 660 2520 -30
+water: 3200 5260 -30
+ledge: 4180 372 4560 wood
+
+thing: reeds 180 back up=-30
+thing: pollard 330 back
+thing: sign 560 back
+thing: nets 1040 back
+thing: barrel 1290 back
+thing: wreck 1620 back up=-150
+thing: nets 2010 back flip
+thing: crate 2190 back
+thing: nets_low 2440 back
+thing: small_hut 2650 back
+thing: boat 3140 back up=-10
+thing: reeds 3230 back up=-60
+thing: lamp 3520 back
+thing: nets 3850 back
+thing: ferry 4330 back up=-150 flip
+thing: barrel 4640 back
+thing: nets_low 4850 back
+thing: broken 5080 back
+thing: alder 5480 back
+thing: irises 5330 back
+thing: fence 5760 back
+thing: dead 6080 back
+thing: plumes 5240 back up=-60
+thing: lily 1300 front up=-40
+thing: lily 2120 front up=-40 flip
+thing: lily 3700 front up=-40
+thing: lily 4600 front up=-40 flip
+thing: plumes 40 front
+thing: reeds 2560 front up=-90
+
+life: dragonfly 1400 160 2
+life: moth 2860 260 4
+life: fish 1800
+life: fish 4000
+life: frog 640
+life: heron 5230
+life: moth 3520 300 3
+
+at: foe 1600
+at: foe 4300

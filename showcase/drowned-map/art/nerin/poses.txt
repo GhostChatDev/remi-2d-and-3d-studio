@@ -1,0 +1,163 @@
+// Nerin: she stands easy, one hand open and lifted, and over it hangs her water. When she casts, the whole arm goes through it, as if she threw a cloth.
+
+pose stand
+like stand
+hips -0.012 0.499 0
+yaw 46
+side 3
+tip -3
+bend 3
+look 44
+nod -4
+tilt 4
+face glad
+hand_r 0.150 -0.085 0.215
+elbow_r -0.75 -0.9 0.35
+fist_r 0.10
+hand_l -0.02 -0.30 -0.09
+elbow_l -0.9 -0.4 -0.5
+fist_l 0.3
+foot_r -0.075 0 0.075 0 66
+foot_l 0.095 0 -0.05 0 18
+
+pose stand_b
+like stand
+hips 0.008 0.494 0
+bend 5
+hand_r 0.155 -0.070 0.215
+tilt 1
+
+pose talk_a
+like stand
+hand_l 0.24 -0.10 -0.02
+elbow_l 0.1 -0.9 -0.4
+fist_l 0.15
+look 26
+face talking
+
+pose talk_b
+like stand
+hips 0.012 0.497 0
+look 20
+tilt -5
+hand_r 0.19 -0.01 0.20
+face talking
+
+pose habit
+like stand
+bend 7
+look 48
+nod 9
+tilt -6
+hand_r 0.105 -0.030 0.21
+hand_l 0.175 -0.045 0.03
+elbow_l 0.3 -0.9 -0.3
+fist_l 0.05
+face glad
+
+pose ball.1
+like stand
+steps 8
+hold 2
+hips -0.045 0.482 0
+yaw 66
+twist 16
+lean -5
+hand_r -0.03 0.05 0.24
+elbow_r -0.8 -0.3 0.6
+fist_r 0.05
+face effort
+
+pose ball.2
+like stand
+steps 5
+hold 9
+hips 0.055 0.480 0
+yaw 26
+twist -14
+lean 9
+hand_r 0.37 0.05 0.10
+elbow_r -0.2 -0.8 0.5
+fist_r 0.0
+foot_l 0.16 0 -0.05 0 10
+face effort
+
+pose wave.1
+like stand
+steps 11
+hold 4
+hips -0.05 0.435 0
+yaw 74
+twist 24
+lean 6
+bend 16
+hand_r -0.16 -0.30 0.22
+hand_l -0.02 -0.34 0.02
+elbow_r -0.8 -0.2 0.6
+fist_r 0.1
+fist_l 0.1
+face effort
+
+pose wave.2
+like stand
+steps 8
+hold 18
+hips 0.05 0.500 0
+yaw 24
+twist -18
+lean 2
+bend -8
+hand_r 0.31 0.19 0.13
+hand_l 0.33 0.14 -0.08
+elbow_r -0.2 -0.8 0.6
+elbow_l 0.1 -0.9 -0.5
+fist_r 0.0
+fist_l 0.0
+foot_l 0.17 0 -0.05 0 10
+face effort
+
+pose frost.1
+like stand
+steps 10
+hold 3
+hips -0.03 0.490 0
+yaw 58
+lean -8
+bend -6
+hand_r 0.05 0.14 0.17
+hand_l 0.08 0.10 -0.03
+elbow_r -0.5 -0.7 0.6
+fist_r 0.2
+fist_l 0.2
+nod -6
+face effort
+
+pose frost.2
+like stand
+steps 6
+hold 36
+hips 0.045 0.480 0
+yaw 24
+twist -8
+lean 11
+bend 6
+hand_r 0.30 0.10 0.09
+hand_l 0.31 0.07 -0.05
+elbow_r -0.2 -0.9 0.4
+elbow_l 0.1 -0.9 -0.4
+fist_r 0.0
+fist_l 0.0
+foot_l 0.16 0 -0.05 0 10
+face effort
+
+pose shy.1
+like stand
+steps 16
+hold 60
+look 60
+nod 14
+tilt 10
+hand_l 0.02 -0.02 0.06
+elbow_l 0.2 -0.9 0.2
+fist_l 0.5
+face worried

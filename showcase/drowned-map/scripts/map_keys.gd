@@ -9,6 +9,7 @@ extends RefCounted
 const FILE: String = "user://drowned_map_keys.cfg"
 const MOVES: Array[String] = ["act_left", "act_right", "act_up", "act_down", "act_jump", "act_attack", "act_dash", "act_guard", "act_shoot", "act_special", "act_aim", "skill_1", "skill_2", "skill_3"]
 const SKILLS: Dictionary = {"skill_1": [0, [KEY_1], TchLayout.AXIS + JOY_AXIS_TRIGGER_RIGHT], "skill_2": [0, [KEY_2], JOY_BUTTON_RIGHT_STICK], "skill_3": [0, [KEY_3], JOY_BUTTON_LEFT_STICK]}       # also on the whirl held, with stroke, spark and leap
+const NERIN: String = "nerin"
 const TAKEN: Array[int] = [KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_Q, KEY_M]            # what the menus need
 const SHORT: Dictionary = {"Left": "<", "Right": ">", "Escape": "Esc", "Control": "Ctrl", "Semicolon": ";", "Comma": ",", "Period": ".", "Slash": "/", "Minus": "-", "Equal": "="}
 
@@ -92,6 +93,11 @@ static func apply() -> void:
 	for action: String in SKILLS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, ActInput.DEADZONE)
+	if not InputMap.has_action(NERIN):                 # on a controller and for thumbs it is the whirl held and the roll
+		InputMap.add_action(NERIN, ActInput.DEADZONE)
+		var four := InputEventKey.new()
+		four.physical_keycode = KEY_4
+		InputMap.action_add_event(NERIN, four)
 	for action in MOVES:
 		for e in InputMap.action_get_events(action):
 			if e is InputEventKey or e is InputEventJoypadButton or e is InputEventJoypadMotion and (e as InputEventJoypadMotion).axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:

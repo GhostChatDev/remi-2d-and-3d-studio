@@ -8,7 +8,7 @@ For every builder, also in Ghost Code: read this page first. It says what is the
 | Part | State |
 |---|---|
 | Remi | 18 strokes and combos, two rows on the ground and in the air, dart, cartwheel, fountain, great round, whirl, tongue, wheel, whirligig, repel, roll, walk. Sounds for the newest moves are missing |
-| Story 1 | rooms 1.0 to 1.7 of 19 (1.7 The toll house: lancers, first duel; 1.6 The jetties: planks over water, Odo's compass, waves of 5, 9 and 12). `STORY.md` has all of them on paper, 71 minutes |
+| Story 1 | rooms 1.0 to 1.8 of 19 (1.8 The nets: eel hands, Nerin joins; 1.7 The toll house: lancers, first duel; 1.6 The jetties: planks over water, Odo's compass, waves of 5, 9 and 12). `STORY.md` has all of them on paper, 71 minutes |
 | Story 2 | on paper, 17 rooms, 67 minutes |
 | Foes | seven kinds: nibblers (three sizes, the old one), two flitters, the lancer |
 | Bosses | the toll keeper in 1.7; `scenes/duel_trial.tscn` is for practice |
@@ -28,7 +28,7 @@ Roll at the last moment (13 steps before the blow can hit) = a perfect dodge, `s
 ## Steps, in this order. Each one ends playable, tested, in a new build
 | | Step | Done when |
 |---|---|---|
-| 1 | **Ferry Road:** 1.6 jetties (done), 1.7 toll house (done), 1.8 nets and eels, 1.9 mill wall. New foes: lancer, eel. The toll keeper as the first duel of the story | a bot plays from the title to 1.9, good and clumsy |
+| 1 | **Ferry Road:** 1.6 jetties (done), 1.7 toll house (done), 1.8 nets and eels (done), 1.9 mill wall. New foes: lancer, eel. The toll keeper as the first duel of the story | a bot plays from the title to 1.9, good and clumsy |
 | 2 | **Rusthull** (1.10), first boss; the landing at night, first gear, shop | a person beats him in at most 6 tries, the good bot in 3 |
 | 3 | **What brings one back:** achievements, ranks for each fight, the moves learned one after the other with practice goals, levels and gear that change how one fights, a list of what is still to find | each has a page; nothing has to be ground to finish the story |
 | 4 | **Drowned Yard:** 1.11 to 1.14, new foes | as 1 |

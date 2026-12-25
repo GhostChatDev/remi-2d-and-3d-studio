@@ -286,6 +286,47 @@ def slip(rng):
     return done(p, rng, sizes=(3, 2), keeps=0.85), (53, 124)
 
 
+def note(rng):
+    """Odo's note: a page from his book, pinned to a post, with a small drawing of a lantern and four crooked lines."""
+    p = b.Pad(130, 150)
+    p.shape([(14, 20), (108, 12), (118, 122), (92, 128), (70, 120), (44, 131), (20, 124)], "e9dcb8", 0.78)
+    for k, (x, w) in enumerate(((28, 62), (28, 70), (30, 48), (30, 58))):
+        y = 34 + k * 14
+        p.limb([(x, y), (x + w * 0.5, y - 3 + (k % 2) * 3), (x + w, y - 4)], 3.0, "3b3742", 0.4)
+    p.limb([(86, 88), (102, 86), (104, 108), (88, 110), (86, 88)], 3.2, "3b3742", 0.4)
+    p.limb([(95, 94), (96, 103)], 7, "d98a3a", 0.9)
+    p.limb([(62, 14), (64, 22)], 8, "8a4030", 0.8)
+    return done(p, rng, sizes=(3, 2), keeps=0.85), (64, 140)
+
+
+def bottle(rng):
+    """A blue bottle with a river in it: thick glass, a cork, light inside."""
+    p = b.Pad(96, 150)
+    p.shape([(38, 34), (58, 34), (60, 56), (78, 74), (82, 122), (70, 138), (28, 138), (16, 122), (20, 74), (36, 56)], "17505f", 0.35)
+    p.shape([(41, 38), (55, 38), (57, 58), (73, 76), (76, 120), (67, 132), (31, 132), (22, 120), (26, 76), (39, 58)], "2f93a6", 0.6)
+    p.shape([(27, 90), (44, 84), (60, 92), (74, 86), (75, 119), (66, 130), (32, 130), (23, 119)], "6fd3dd", 0.85)
+    p.limb([(28, 92), (44, 86), (60, 94), (73, 88)], 4, "e4fbfa", 0.98)
+    p.limb([(31, 80), (28, 112)], 5, "c9f4f7", 0.95)
+    p.limb([(48, 20), (48, 36)], 17, "9a6a40", 0.6)
+    p.limb([(40, 54), (57, 54)], 6, "d9a84e", 0.8)
+    return done(p, rng, sizes=(3, 2), keeps=0.8), (48, 138)
+
+
+def frost(rng):
+    """Frost on a net: stars of ice of many sizes, thickest in the middle."""
+    p = b.Pad(230, 190)
+    for k in range(34):
+        x, y = 115 + rng.normal(0, 46), 92 + rng.normal(0, 38)
+        x, y = min(max(x, 18), 212), min(max(y, 18), 172)
+        r = rng.uniform(4, 15)
+        t = rng.uniform(0, 1)
+        for i in range(3):
+            a = t + i * math.pi / 3
+            p.limb([(x - r * math.cos(a), y - r * math.sin(a)), (x + r * math.cos(a), y + r * math.sin(a))], 1.9, "a9cfe0", 0.9)
+        p.limb([(x - 1, y), (x + 1, y)], r * 0.42, "e8f8fc", 0.95)
+    return done(p, rng, sizes=(2, 2), keeps=0.95), (115, 186)
+
+
 def scrap(rng, i):
     """A shaving of Odo's map as it hangs somewhere: small, a little curled, light."""
     img = Image.open(os.path.join(HERE, "..", "ui", "map_piece_%d.webp" % i)).convert("RGBA")
@@ -364,6 +405,7 @@ def main():
     things = {"chest": chest(rng, False), "chest_open": chest(rng, True), "letter_box": letter_box(rng), "nets": nets(rng), "boat": boat(rng), "apple_0": apple(rng, 0, True), "apple_1": apple(rng, 1, False), "oar": oar(rng), "straw": straw(rng), "straw_bare": straw(np.random.default_rng(9), False), "straw_hat": hat_alone(rng)}
     things["compass"] = compass(np.random.default_rng(31))
     things["slip"] = slip(np.random.default_rng(12))
+    things["note"], things["bottle"], things["frost"] = note(np.random.default_rng(13)), bottle(np.random.default_rng(14)), frost(np.random.default_rng(15))
     things.update({"scrap_%d" % i: scrap(rng, i) for i in range(4)})
     book, x, y, row = {}, 0, 0, 0
     sheet = np.zeros((1400, 1024, 5), np.float32)
@@ -391,6 +433,12 @@ def main():
     b_ = Image.fromarray((np.clip(pic[..., [0, 1, 2, 4]], 0, 1) * 255).astype(np.uint8), "RGBA").crop((0, 0, 190, 170)).resize((256, 229), Image.LANCZOS)
     face.alpha_composite(b_, (8, 26))
     face.convert("RGB").filter(ImageFilter.GaussianBlur(0.3)).save(os.path.join(OUT, "face_post.webp"), quality=90, method=6)
+    for word, box in (("note", (0, 0, 130, 150)), ("frost", (20, 0, 210, 190))):
+        face = Image.new("RGBA", (256, 256), (92, 84, 96, 255) if word == "note" else (66, 78, 104, 255))
+        one = Image.fromarray((np.clip(things[word][0][..., [0, 1, 2, 4]], 0, 1) * 255).astype(np.uint8), "RGBA").crop(box)
+        one = one.resize((round(one.width * 236 / one.height), 236), Image.LANCZOS)
+        face.alpha_composite(one, ((256 - one.width) // 2, 10))
+        face.convert("RGB").save(os.path.join(OUT, "face_%s.webp" % word), quality=90, method=6)
     print("things: %d on a sheet of %d x %d" % (len(book), sheet.shape[1], sheet.shape[0]))
 
 

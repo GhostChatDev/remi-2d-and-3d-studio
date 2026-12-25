@@ -37,7 +37,7 @@ func _into(room: String, flags: Array = [], letter: String = "L") -> void:
 	await frames(3)
 	while game.screens.top != null:
 		game.screens.close()
-	var before := ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house"]
+	var before := ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets"]
 	for r: String in before.slice(0, before.find(room)):
 		game.tale.now.seen[r] = []
 		if r != "landing":
@@ -325,9 +325,9 @@ func _in_peace() -> void:
 	for i in 600:
 		await physics_frame
 	check(remi.hp < hp, "and they do")
-	var paid: Array = ["light", "one", "guard", "both", "asks", "duel", "paid"].map(func(b: String) -> String: return "beat.toll_house." + b)
-	await _into("toll_house", ["mote", "lamp_lit", "told", "compass"] + paid)
-	game.tale.clear_room("toll_house")
+	var over: Array = ["note", "rings", "two", "riddle", "eels", "bottle", "gives", "smell", "over"].map(func(b: String) -> String: return "beat.nets." + b)
+	await _into("nets", ["mote", "lamp_lit", "told", "compass", "note", "drop"] + over)
+	game.tale.clear_room("nets")
 	game.stage.remi.place(game.stage.stands(game.stage.wide() - 100.0))
 	Input.action_press("act_right")
 	await _steps(40)

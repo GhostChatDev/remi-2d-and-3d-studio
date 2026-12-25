@@ -210,7 +210,11 @@ func _draw_face() -> void:
 	var m: Array = fig.marks.mouth
 	var c: Dictionary = fig.marks.get("face", {})
 	_paint_face.set_shader_parameter("eye_at", e)
+	_paint_face.set_shader_parameter("big", float(c.get("big", 1.0)))
 	_paint_face.set_shader_parameter("mouth_at", Vector3(float(c.get("wide", 0.016)), m[1], m[2]))
+	for k: String in ["eyes", "lips_at"]:             # a head that was sculpted for itself knows better
+		if c.has(k):
+			_paint_face.set_shader_parameter("eye_at" if k == "eyes" else "mouth_at", Vector3(c[k][0], c[k][1], c[k][2]))
 	for k: String in ["iris", "lips", "hair", "skin"]:
 		if c.has(k):
 			var to := Color(c[k])
@@ -234,6 +238,8 @@ func _measure() -> void:
 	paper.scale = Vector2.ONE * tall / px
 	paper.position = room.position * tall
 	var little := 1.0 - smoothstep(SMALL_FACE.x, SMALL_FACE.y, tall * sharp) if drawn < 0.0 else drawn
+	if drawn < 0.0 and float((fig.marks.get("face", {}) as Dictionary).get("big", 1.0)) > 1.05:      # a young, drawn face is drawn at every size
+		little = 1.0
 	if _paint_face != null:
 		_paint_face.set_shader_parameter("small", little)
 		_paint_face.set_shader_parameter("px", 1.0 / px)

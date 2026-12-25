@@ -11,11 +11,12 @@ LINES = {
     "name": "its name", "body": "woman or man, then a build (usual slim thin strong lean stout heavy soft), or: moth, nibbler, flitter, frog, or with numbers of their own: gnasher (jaw teeth quills ears legs long old), husk (ribs wings long), lampmoth",
     "age": "years, 10 to 85", "tall": "its height in body heights of the hero, for the check", "folk": "caucasian, african, asian, also more of them",
     "face": "what is special in the face, also with a number: large eyes 0.6", "head": "times the usual head", "hands": "times the usual hands",
-    "skin": "a colour; lips #...; cheeks #...", "eyes": "a colour", "brows": "a colour", "hair": "a style, a colour, light #..., long 0.3, tie #...", "beard": "a colour, light #..., long 0.05",
+    "skin": "a colour; lips #...; cheeks #...", "eyes": "a colour, size 1 (1.5: large as in a drawn story)", "brows": "a colour", "hair": "a style, a colour, light #..., long 0.3, tie #..., fringe 0.8 (hair over the brows; braid, bun, topknot); or: tide, with tips #... (full of wind)", "beard": "a colour, light #..., long 0.05",
+    "fur": "a colour, second #..., thick 1: collar, cuffs, tops of the boots", "charm": "a colour, metal #...: ice at the collar and the ears", "flask": "a colour, light #..., cork #...: a bottle at the belt",
     "shirt": "a colour; sleeve 0 none, 0.6 short, 1.3 rolled, 2 long; roll; loose 0.01; stripe #...", "trousers": "a colour, loose 0.012, end 1", "boots": "a colour, top #..., high 0.55, sole #...",
     "coat": "a colour, lining #..., edge #..., sleeve 0, low 0.27, gap 18, open 0.045, flare 0.07, front 1; how it hangs: strands 8 and links 3 (more: it folds finer), waves 7, deep 1 (its folds)", "skirt": "a colour, lining #..., edge #..., low 0.2, gap 0, flare 0.05, front 1",
     "belt": "a colour, buckle #..., high 0.03", "sash": "a colour, high 0.045, long 0.25", "strap": "a colour, side 1", "scarf": "a colour, long 0.3", "bracers": "a colour, edge #...", "gloves": "a colour", "wraps": "a colour",
-    "hat": "reed, cap, pot or hood, a colour, band #...", "plates": "a colour, rim #..., second #...", "mask": "a colour, second #...", "cape": "a colour, lining #..., low 0.4", "bag": "a colour, side 1",
+    "hat": "reed, cap, pot or hood, a colour, band #...", "plates": "a colour, rim #..., second #...", "mask": "a colour, second #...", "cape": "a colour, lining #..., low 0.4, wide 1", "bag": "a colour, side 1",
     "weapon": "oar, spear or maul (a frog: pencil, with long 1.06 and thick 0.05), a colour, metal #..., wrap #..., tie #..., long 0.92", "glow": "a colour: what shines", "wings": "a colour, second #...", "shell": "a colour, second #...", "belly": "a colour", "picture": "px of its paint: 512, 768, 1024", "seed": "a number: other strokes",
 }
 

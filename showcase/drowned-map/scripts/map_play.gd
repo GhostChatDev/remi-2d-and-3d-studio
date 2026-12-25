@@ -138,7 +138,7 @@ func _begin(row: Dictionary) -> void:
 	guide.begins()
 	if row.has("music"):
 		game.tune(row.music)
-	if row.has("sign"):
+	if row.has("sign") and TalAsk.yes(str(row.get("sign_if", "")), tale):
 		_folds(true)
 		var x := float(row.sign[0])
 		sign = MapSign.put(game.view.world, stage.floor_at(x), tale.book.t("sign." + row.sign[1]), row.sign.slice(2), game.screens)
