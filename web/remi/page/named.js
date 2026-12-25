@@ -22,7 +22,7 @@
   var THERE = /^(?:es (?:gibt|sind)|hay|er zijn|il y a) (?=(?:zu viele?|demasiad[oa]s|te (?:veel|weinig)|zu wenige?|muy poc[oa]s|trop|too)\b)/i;
   var BIGONE = /\b(?:(?:i|we) (?:can'?t|cannot|can not|can never|never|could not|couldn'?t) (?:ever )?(?:beat|kill|defeat|win against|get past|get by) (?:the |this |that |your |my )*)(boss|big one|foes?|enem(?:y|ies)|monsters?|kettles?)\b.*$/i;
   function typed(t) {
-    t = t.replace(BIGONE, function (all, who) { return /boss|big/i.test(who) ? 'the boss is too hard' : 'too many foes'; }).replace(/\bthe big one\b/gi, 'the boss').replace(/\b(?:give )?(?:the |a )?boss (?:with |has )?(more|less) (?:health|life|lives|hearts)\b/gi, function (all, way) { return (/more/i.test(way) ? 'stronger' : 'weaker') + ' boss'; });
+    t = t.replace(/\b(?:he |i |we |she |it )?(?:can'?t|cannot|can not|does ?n'?t) jump (?:high|far) enough\b/gi, 'jump higher').replace(/\bfloat(?:s|ing)? like (?:a )?(?:leaf|feather)\b/gi, 'floaty jumps').replace(BIGONE, function (all, who) { return /boss|big/i.test(who) ? 'the boss is too hard' : 'too many foes'; }).replace(/\bthe big one\b/gi, 'the boss').replace(/\b(?:give )?(?:the |a )?boss (?:with |has )?(more|less) (?:health|life|lives|hearts)\b/gi, function (all, way) { return (/more/i.test(way) ? 'stronger' : 'weaker') + ' boss'; });
     t = t.replace(/\bflying (?:things?|foes?|ones?|monsters?|enem(?:y|ies))\b/gi, 'flyers').replace(THERE, '').replace(/^no the (?=\w+$)/i, 'no '); var out = t.replace(NO, ''); if (out !== t) { if (/^(?:no more|no)\b/i.test(t) && talk(out)) return t; out = out.replace(SAID, ''); }
     out = out.replace(new RegExp('\\b(is|are|it\'?s) so (?=(?:' + WORDY + ')\\b(?! that\\b))', 'gi'), '$1 too ').replace(/\b(?:is|are) \w+,? but (?:it |he |she |they )?should be\b/gi, 'should be');
     out = out.replace(/\bto (?=(?:many|much|few)\b)/gi, 'too '); if (!SET.test(out)) out = out.replace(new RegExp('\\bto (?=(?:' + WORDY + ')\\b)', 'gi'), 'too '); else out = out.replace(new RegExp('(\\b(?:is|its|it\'s|are|was|feels?|looks?|way|much|bit)) to (?=(?:' + WORDY + ')\\b)', 'gi'), '$1 too ');
@@ -123,22 +123,40 @@
     return Object.keys(did).some(function (k) { return /^(?:count|road|sound|gun|foes)\.|^feel\.(?!air)/.test(k) && k !== 'sound.tune' && did[k] === -way[0][1]; });
   }
 
-  /* What somebody wants to stay as it is: "but keep the foes", "without more foes", "without jumping higher", "the jump is good but ...". Whatever of that changed all the same was understood the wrong way round. And
-     "everything but the coins" says what is NOT meant, "less green" and "too green" name the colour that shall go, "hit them twice to kill them" counts blows. No rule here can do any of these. */
-  var EVERY = /\b(?:everything|everyone|everybody|all|anything|nothing) (?:but|except|besides)\b|\bexcept\b|\bapart from\b/, STAYS = [
-    /\b(?:keep|leave) (?:(?:the|my|his|all|those|these|old|same) )*(\w+)(?= *(?:$|[,.!]| (?:and|but|as|where|there|like|please|alone|the same)\b))/g, /\b(?:but|and|or|nor),? (?:no|not any|without) more (\w+)/g, /\bwithout (?:any )?(?:more|extra|additional) (\w+)/g,
-    /\bwithout (?:(?:him|it|the|any) )*(\w+ing)\b/g, /\b(\w+) (?:is|are) (?:good|fine|great|perfect|nice|cool|right|ok|okay|all right)\b/g];
-  var UNINK = re('\\b(?:less|too|not (?:so|as|that|too)|isn\'?t) ' + INK + '\\b'), BLOWS = new RegExp('\\b(?:hits?|shoots?|cuts?|strikes?|punch|kill|jump on) (?:(?:the|all|a|an|each|every|them|him) )*(?:(?:' + FOE + ') )?(?:once|twice|(?:\\d+|two|three|four|five) times)\\b'), HARDSHOT = /\bshoots?\b.*\b(?:harder|stronger)\b/;
-  function stays(t, was, to) {
-    var did = changed(was, to), keys = Object.keys(did), kept, m;
-    t = t.toLowerCase().replace(/\bat all\b/g, ''); UNINK.lastIndex = 0;
-    if (!keys.length || did.name) return false;
-    if (EVERY.test(t) || UNINK.test(t) && keys.some(function (k) { return /^hero\.(?:main|second)$|^world\.mood$/.test(k); })) return true;
-    if ((BLOWS.test(t) || HARDSHOT.test(t)) && keys.some(function (k) { return /^count\.|^road\./.test(k); })) return true;
-    return STAYS.some(function (p) {
-      p.lastIndex = 0; while ((m = p.exec(t))) { kept = m[1]; if (TOPICS.some(function (w) { return w[0].test(kept) && keys.some(function (k) { return w[1].test(k) && !/^world\./.test(k) && !(k === 'feel.air' || k === 'kind'); }); })) return true; }
-      return false;
-    });
+  /* What somebody wants to stay as it is: "but keep the foes", "without jumping higher", "the jump is good but ...". That part is no wish: it is taken out, the rest is done, and only when the rest would change it all the same
+     he asks. "No more foes" and "without shaking" are wishes and stay in, and so does a thing that is named once more behind it: "keep the music but quieter", "keep the coins and add 5". */
+  var DET = '(?:(?:the|my|his|all|those|these|old|same|any|our|your) )*', KEEPS = re('(?:^|, ?|,? ?\\b(?:but|and) )(?:please )?(?:keep|leave) ' + DET + '((?!\\w+ing\\b)\\w+)(?: and ' + DET + '(\\w+))?(?: (?:as (?:it is|they are|is|before)|like (?:this|that|it is|before)|alone|the same|where they are|please|there|too))*(?= *(?:$|[.,!]| (?:and|but)\\b)),? ?(?:(?:and|but) )?'),
+    GOOD = re('(?:^|, ?|,? ?\\b(?:but|and) )' + DET + '(\\w+) (?:is|are) (?:very |really |so |just |all )?(?:good|fine|great|perfect|nice|cool|right|ok|okay|all right|lovely)(?: now| already| like this| as it is)?(?= *(?:$|[.,!]| (?:and|but)\\b)),? ?(?:(?:and|but) )?'),
+    NOTSO = re(',? ?(?:\\b(?:but|and) )?\\bwithout (?:(?:him|it|the|any) )*(jumping|running|hitting|falling|shooting|punching) (?:higher|lower|faster|slower|harder|softer|weaker|more|less)\\b'), NOMORE = re(',? ?\\b(?:without (?:any )?(?:more|extra|additional)|(?:but|and),? (?:no|not any) more) (\\w+)'), NEITHER = re(' (?:but|and) not (?:any )?(?:higher|lower|faster|slower|louder|quieter|harder|easier|darker|brighter)$');
+  var COMPARED = new RegExp('^(?:(?:but|and|a bit|a little|much|make (?:it|them)) )*' + HOW + '\\b(?! ' + '(?:(?:of|the|my) )*(?:' + DIAL.slice(3, -1) + '))', 'i'), HARDLY = /\b(?:hard|harder|easy|easier|difficult|tougher|challenging)\b/i;
+  /** -> {rest: the wish without what shall stay, kept: [words]}; rest is '' when there is nothing of that kind in it. */
+  function spares(line) {
+    var t = line, kept = [], take = function (p, when) {
+      t = t.replace(p, function (all, a, b) {
+        var at = arguments[arguments.length - 2], after = t.slice(at + all.length), other = t.slice(0, at) + ' ' + after, two = [a, typeof b === 'string' ? b : ''].filter(Boolean);
+        if (/^(?:flyers?|stoves?|boss)$/i.test(a) && new RegExp('\\b(?:' + FOE + ')\\b', 'i').test(other)) return all;      // "no foes but keep the flyers": they are foes themselves, wish.js knows that
+        if (COMPARED.test(after) || two.some(function (w) { return about(w, other); }) || when && !when(other)) return all;
+        kept = kept.concat(two); return at && after.trim() ? ', ' : '';
+      });
+    };
+    take(KEEPS); take(GOOD); take(NOTSO); take(NOMORE, function (other) { return HARDLY.test(other); });
+    t.replace(NEITHER, function (all) { if (t.slice(0, -all.length).trim()) t = t.slice(0, -all.length); return ''; });
+    t = t.replace(/^[\s,]+|[\s,]+$/g, '').replace(/^(?:and|but) /i, '');
+    return t === line.replace(/^[\s,]+|[\s,]+$/g, '') || !t ? { rest: '', kept: [] } : { rest: t, kept: kept };
+  }
+  function topics(word) { return TOPICS.filter(function (w) { return w[0].test(word.toLowerCase()); }); }
+  /** Is this thing named in there too? */
+  function about(word, line) { var l = topics(word); return l.length ? l.some(function (w) { return w[0].test(line.toLowerCase()); }) : new RegExp('\\b' + word + '\\b', 'i').test(line); }
+  /* "Everything but the coins" says what is NOT meant, "less green" and "too green" name the colour that shall go, "hit them twice to kill them" counts blows. No rule here can do any of these. */
+  var EVERY = /\b(?:everything|everyone|everybody|all|anything|nothing) (?:but|except|besides)\b|\bexcept\b|\bapart from\b/, UNINK = re('\\b(?:less|too|not (?:so|as|that|too)|isn\'?t) ' + INK + '\\b'),
+    BLOWS = new RegExp('\\b(?:hits?|shoots?|cuts?|strikes?|punch|kill|jump on) (?:(?:the|all|a|an|each|every|them|him) )*(?:(?:' + FOE + ') )?(?:once|twice|(?:\\d+|two|three|four|five) times)\\b'), HARDSHOT = /\bshoots?\b.*\b(?:harder|stronger)\b/;
+  function stays(t, was, to, kept) {
+    var keys = Object.keys(changed(was, to));
+    t = t.toLowerCase().replace(/\bat all\b/g, '');
+    if (!keys.length || keys.indexOf('name') >= 0) return false;
+    if (EVERY.test(t) || t.replace(UNINK, ' ') !== t && !new RegExp(INK).test(t.replace(UNINK, ' ')) && keys.some(function (k) { return /^hero\.(?:main|second)$|^world\.mood$/.test(k); })) return true;
+    if (keys.some(function (k) { return /^count\.|^road\./.test(k); }) && (BLOWS.test(t) || HARDSHOT.test(t) && !STUFF.test(t.replace(HARDSHOT, function (all) { return all.replace(/\bfoes\b/, 'foes'); })))) return true;
+    return (kept || []).some(function (word) { return topics(word).some(function (w) { return keys.some(function (k) { return w[1].test(k) && !/^world\./.test(k) && k !== 'feel.air' && k !== 'kind' && !(/^sounds?$/i.test(word) && /^sound\.(?:tune|music)$/.test(k)); }); }); });
   }
 
   /** How the words are read: {time(word), ink(word), air(word), inks: a colour as a pattern}, the lists of wish.js. n: the numbers that a rule has used. */
@@ -171,6 +189,6 @@
 
   /** The place that was named, or ''. */
   function where(t) { var p = STUFF.test(t) && !ENDS.test(t) && !DEEP.test(t) && PLACE.exec(t); return p ? p[0] : ''; }
-  Remi.named = { fedup: FEDUP, where: where, clear: clear, apart: apart, changed: changed, left: left, stays: stays, talk: talk };
+  Remi.named = { fedup: FEDUP, where: where, clear: clear, apart: apart, changed: changed, left: left, stays: stays, spares: spares, talk: talk };
   if (node) module.exports = Remi.named;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

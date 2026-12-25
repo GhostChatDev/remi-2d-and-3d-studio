@@ -18,14 +18,14 @@
     var H = Remi.helper, ghost = Remi.ghost, view = el('div', { class: 'helps' }), live = el('p', { class: 'sr', role: 'status' }), drawn = -1, at = 0, fresh = function () {}, inside = ghost.inside(), ids = ghost.offered(), name = function (id) { return ghost.AGENTS[id].name; };
     into.append(view, live);
     /** A button that has only just come takes no tap: it was meant for what stood there before. So is one whose price has only just changed. */
-    var late = function (f) { return function () { if (performance.now() - at > 350) f(); }; };
+    var late = function (f) { return function () { var now = performance.now(); if (now < dear) { dear = now + 1000; return; } if (now - at > 350) f(); }; }, dear = 0;      // dear: until then another price stands here than a moment ago. Whoever goes on tapping winds that second up again
     var p = function (cls, text) { return el('p', { class: cls, text: text }); };
     var best = function (of, text) { var a = ghost.fits(text); return of.indexOf(a) >= 0 ? a : of[0]; }, who = function () { return ids.indexOf(chosen) >= 0 ? chosen : best(ids, o.wishes().join('\n')); }, order = function () { return (inside ? 'Build with ' : 'Copy the order for ') + name(who()); };
 
     function draw() {
       var s = H.state(), had = view.contains(document.activeElement), first = drawn < 0, to;
       if (s.n !== drawn) {
-        drawn = s.n; view.textContent = ''; view.dataset.at = s.at; to = (ghost.changes() || {}).price || ''; at = first && (!read || read === to) ? -1000 : performance.now(); read = to; fresh = (s.at === 'work' ? work : s.at === 'card' ? card : box)(s);
+        drawn = s.n; view.textContent = ''; view.dataset.at = s.at; to = (ghost.changes() || {}).price || ''; at = first && (!read || read === to) ? -1000 : performance.now(); if (read && read !== to) dear = performance.now() + 1000; read = to; fresh = (s.at === 'work' ? work : s.at === 'card' ? card : box)(s);
         if (!first) { into.parentNode.scrollTop = 0; to = had && (view.querySelector('[data-first]') || into.parentNode); if (to) to.focus({ preventScroll: true }); }
       }
       fresh();

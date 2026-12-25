@@ -36,7 +36,7 @@
     });
     if (how.line) { var line = document.createElement('span'); line.className = 'receipt'; line.textContent = how.line; acts.insertBefore(line, how.undo ? acts.lastChild : acts.firstChild); }
     bubble.classList.toggle('must', !!(how.must || (how.acts && how.acts.length)));
-    bubble.classList.remove('whole', 'cut'); fit(); bubble.classList.toggle('cut', words.scrollHeight > words.clientHeight + 1 && getComputedStyle(words).webkitLineClamp !== 'none');
+    bubble.classList.remove('whole'); refit();
     if (!calm()) { bubble.classList.remove('new'); void bubble.offsetWidth; bubble.classList.add('new'); }
     if (how.pose) pose(how.pose, how.pose === 'think' ? 2600 : 1700);
     busy = Date.now() + (how.acts && how.acts.length ? 20000 : 3500);
@@ -48,6 +48,11 @@
     var l = Array.from(acts.querySelectorAll('button:not([data-undo]):not([data-paid])')).slice(1).concat(Array.from(acts.querySelectorAll('.receipt'))), full = function () { return acts.scrollWidth > acts.clientWidth + 1; };
     while (l.length && full()) l.pop().hidden = true;
     acts.classList.toggle('two', full());                                   // still too much: two rows. What is free never gives way to what costs something
+  }
+  function refit() {
+    Array.from(acts.children).forEach(function (e) { e.hidden = false; });
+    fit(); bubble.classList.remove('cut');
+    bubble.classList.toggle('cut', !bubble.classList.contains('whole') && words.scrollHeight > words.clientHeight + 1 && getComputedStyle(words).webkitLineClamp !== 'none');
   }
   /** Something else has changed since: what stands below his words is no longer the last thing that Undo takes back. */
   function settle() { acts.querySelectorAll('.receipt, [data-undo]').forEach(function (e) { e.remove(); }); }
@@ -67,7 +72,7 @@
       words.addEventListener('click', function () { if (bubble.classList.contains('cut')) { bubble.classList.remove('cut'); bubble.classList.add('whole'); } });      // on a phone his words are cut after a few lines: a tap shows them all
       box.addEventListener('click', function () { hop(); say(lines[n++ % lines.length], { pose: 'cheer' }); });
     },
-    say: say, clear: clear, settle: settle, remark: remark, pose: pose, hop: hop, look: look,
+    say: say, clear: clear, refit: refit, settle: settle, remark: remark, pose: pose, hop: hop, look: look,
     still: function (on) { if (on) svg.setAttribute('data-still', ''); else svg.removeAttribute('data-still'); }
   };
 })(globalThis);

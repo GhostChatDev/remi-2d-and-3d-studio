@@ -178,6 +178,16 @@ func _sky() -> void:
 		await physics_frame
 		top = minf(top, hero.position.y)
 	held = 0
+	await _again()                             # up the outer wall behind the start, from kick to kick
+	hero.god = true
+	var left := INF
+	hero.place(Vector2(80, hero.position.y))
+	for k in 700:
+		held = ActInput.LEFT | (ActInput.JUMP if k % 26 < 18 else 0)
+		await physics_frame
+		left = minf(left, hero.position.x)
+	held = 0
+	check(left > 0.0 and hero.position.y > 0.0, "off the outer wall again and again he does not get out: %.0f, %.0f" % [left, hero.position.y])
 	check(top >= GameGunner.SKY - 2.0 and top < GameGunner.SKY + 40.0, "thrown up by his own shot he stays in the picture: highest at %.0f px" % top)
 
 

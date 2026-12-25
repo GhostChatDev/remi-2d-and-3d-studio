@@ -51,9 +51,9 @@
   /* What nothing here can do, said as plainly as this: no need to pay for the answer that it is big. */
   var BIG = /\b(second|2nd|third|next|more|two|three|four|five|ten|many|several|\d+) (different )?(rooms?|levels?|worlds?|stages?|chapters?)\b|\b(second|2nd|another|new) (guns?|weapons?|roads?)\b|\blevels\b|\b(stor(y|ies)|quests?|dialogues?|talk(s|ing)? (to|with)|shops?|inventory|multiplayer|online|(two|2) players?|save ?(points?|games?|slots?)|3 ?-?d|double jumps?|new moves?|more (lives|hearts)|pets?)\b/i, BOSS = /\bboss(es)?\b/i;
   /* And what he says himself that nothing here can do, when the wish is only that: a dragon, wings, rain, another size of the hero. A place or a colour beside it, and somebody may still find a way: "a tower like a dragon". */
-  var NEVER = /\b(?:dragons?|zombies?|ghosts?|aliens?|dinosaurs?|robots?|giants?|unicorns?|horses?|birds?|cars?|bikes?|trains?|planes?|wings?|jetpacks?|balloons?|fly|flying|swim|swimming|ride|riding|rain|raining|rainy|snow|snowing|snowy|storms?|thunder|lightning|weather|trampolines?)\b/gi,
-    SIZES = /\b(?:big|bigger|small|smaller|tiny|huge|larger|taller|giant|fat|fatter)\b.*\b(?:hero|frog|remi|knight|witch|him)\b|\b(?:hero|frog|remi|knight|witch|him)\b.*\b(?:big|bigger|small|smaller|tiny|huge|larger|taller|giant|fat|fatter)\b/i, GUNS = /\b(?:guns?|pistols?|lasers?|bombs?|rockets?|cannons?|bows?)\b/gi,
-    ROUND = set('a an un una une ein eine einen een the some one it is him her he she his i we you want wants would like love need to add put make let give have has get can could may shall should will with and there be more big bigger small little huge real please pls now in here that who which also too then hero frog remi knight witch my game');
+  var NEVER = /\b(?:dragons?|zombies?|ghosts?|aliens?|dinosaurs?|robots?|giants?|unicorns?|horses?|birds?|cars?|bikes?|trains?|planes?|wings?|jetpacks?|balloons?|fly|flying|swim|swimming|ride|riding|rain|raining|rainy|snow|snowing|snowy|storms?|thunder|lightning|weather|trampolines?|lasers?|bombs?|rockets?|cannons?|bows?|swords?)\b/gi,
+    SIZES = /\b(?:big|bigger|small|smaller|tiny|huge|larger|taller|giant|fat|fatter)\b.*\b(?:hero|frog|remi|knight|witch|him)\b|\b(?:hero|frog|remi|knight|witch|him)\b.*\b(?:big|bigger|small|smaller|tiny|huge|larger|taller|giant|fat|fatter)\b/i, GUNS = /\b(?:guns?|pistols?)\b/gi,
+    ROUND = set('a an un una une ein eine einen een the some one it is him her he she his i we you want wants would like love need to add put make let give have has get can could may shall should will with and there be more big bigger small little huge real really very so super much more extra red blue green black white pink purple gold yellow orange please pls now in here that who which also too then hero frog remi knight witch my game');
   function never(t, game) {
     var plain = C.plain(t).toLowerCase(), left = plain.replace(NEVER, ' ').replace(game.gun ? /$^/ : GUNS, ' ');
     return (left !== plain || SIZES.test(plain) && (left = left.replace(/\b(?:tiny|smaller|larger|taller|giant|fat|fatter|much)\b/g, ' '), true)) && left.split(/[^a-z]+/).every(function (w) { return !w || ROUND[w]; });
@@ -84,10 +84,11 @@
   function one(line, game, how) {
     if (named.talk(line)) return { way: 'answer', act: false };
     if (has(large, plainly(line, game))) return { way: 'big', big: [line], told: true };
+    var bare = named.clear(line); bare = named.spares(words.abroad(bare) || bare).rest; if (bare) line = bare;      // what shall stay is no wish
     var text = line.replace(TOO, function (all, a) { return a + ' too '; }), a = wish(text, game, how), to = Object.keys(a.changes).length ? host.change(game, a.changes) : game, some = !alike(to, game), sure = !/I don't know what to do\.$/.test(a.says) && !(a.left || []).length && (!a.act || a.act === 'noise'), vague = a.act === 'noise' && !some;
     var rest = a.order ? a.order.split(', ') : [], small = a.order ? rest.reduce(function (t, r) { return t.replace(r, ' '); }, text) : text;
     if (some && sure && known(small, a.changes) && rest.every(function (r) { return big(r, game); })) return { way: 'free', game: to, says: a.order ? alone(small.replace(/^[\s,]*(and|then|but)?\s+/i, ''), game, how) : a.says, big: rest };
-    if (!some && a.order && big(text, game) && !/\band\b|,/.test(text)) return { way: 'big', big: [line] };
+    if (!some && a.order && big(text, game) && (!/\band\b|,/.test(text) || never(text, game))) return { way: 'big', big: [line] };
     if (!a.order && !(!some && (a.left || []).length) && (a.act && !some && !(vague && !known(text, {})) || !some && (words.question(text) || known(text, {})) || has(ACTS, a.act))) return { way: 'answer', act: !!a.act };
     return { way: 'ask' };
   }
@@ -97,7 +98,7 @@
     var c = a.changes || {}, to, how = '', rest; if (!Object.keys(c).length || a.act && a.act !== 'noise' || has(c, 'kind')) return a;
     to = host.change(game, c); how = Object.keys(named.changed(game, to)).filter(function (k) { return /^(?:count|road|gun|feel|foes)\.|^sound\.(?:music|loud)$/.test(k); }).length;
     if (!how) return a;
-    rest = named.clear(text).replace(TOO, function (all, a) { return a + ' too '; }); (a.order ? a.order.split(', ') : []).concat(a.left || []).forEach(function (r) { if (/\D/.test(r)) rest = rest.replace(new RegExp(r.replace(/[^a-z0-9 ]/gi, '.'), 'i'), ' '); });
+    rest = named.clear(text); rest = (named.spares(words.abroad(rest) || rest).rest || rest).replace(TOO, function (all, a) { return a + ' too '; }); (a.order ? a.order.split(', ') : []).concat(a.left || []).forEach(function (r) { if (/\D/.test(r)) rest = rest.replace(new RegExp(r.replace(/[^a-z0-9 ]/gi, '.'), 'i'), ' '); });
     if (known(rest.replace(/\b(?:because|cause|so that|for) .+$/i, ' ').replace(MILD, ' '), c)) return a;
     return { changes: {}, says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: text, pose: 'think', unsure: true };
   }

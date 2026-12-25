@@ -3,6 +3,7 @@ extends GameHero
 ## The hero of the starter with a gun: he points with what he has in his hand, eight ways, and light leaves its tip. The big button shoots; held it
 ## gathers a big one, that leaves when he lets go. Whoever stands right before him gets the blade. Numbers: HERO.gun in data.gd, GUN in kitchen.gd.
 
+const EDGE: float = 16.0               # and nothing else brings them higher than this: off the outer wall again and again he would stand on it and walk on outside
 const SKY: float = 72.0                # his feet never go higher than this when his own shot throws him: all of him stays in the picture
 signal gathered                        # the big one is ready
 
@@ -32,8 +33,8 @@ func _physics_process(delta: float) -> void:
 	control = asked
 	if on_floor:
 		_thrown = false
-	elif _thrown and position.y < SKY:
-		position.y = SKY
+	elif position.y < (SKY if _thrown else EDGE):
+		position.y = SKY if _thrown else EDGE
 		vel.y = maxf(vel.y, 0.0)
 	if charge == int(feel.gun.get("charge", 0)) and ActStep.running():
 		gathered.emit()

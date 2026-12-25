@@ -62,6 +62,7 @@ test('but, without, except, keep: what somebody wants to stay stays', () => {
 test('undo with a name behind it asks first, undo with a wish behind it does both', () => {
   for (const t of ['undo', 'undo that', 'undo it please', 'go back', 'take that back', 'undo the last thing', 'undo the last change', 'undo everything i just did']) { const a = wish(t, first); assert.strictEqual(a.act, 'undo', t); assert.deepStrictEqual(a.changes, {}); }
   for (const t of ['go back to the frog', 'undo the night', 'go back to the old music']) { const a = wish(t, first); assert.notStrictEqual(a.act, 'undo', t); assert.ok(a.offers && a.offers.some((o) => o.act === 'undo') || Object.keys(a.changes).length, t + ': ' + a.says); }
+  for (const t of ['undo, please', 'undo, it was better before', 'undo that, thanks', 'go back, it was nicer']) { const a = wish(t, first); assert.deepStrictEqual([a.act, a.then, a.says], ['undo', undefined, 'Taken back.'], t); }
   const both = wish('undo and make it night', first); assert.deepStrictEqual([both.act, both.then], ['undo', 'make it night']); assert.deepStrictEqual(both.changes, {});
 });
 test('Run and shoot: whoever cannot beat the big one gets a weaker one, and more foes stand on his way, not in its hall', () => {
