@@ -55,7 +55,11 @@ const SAID = {
     ['put 3 coins at the start', 'ask', 'Coins 10 to 13'], ['super fast and super high jump', 'free', 'Jump 50 to 85; Speed 50 to 85'],
     ['please make it night and take away all the spikes', 'free', 'Morning to Night'], ['no spikes less coins and call it Moss', 'free', 'Name: Moss; Coins 10 to 4'],
     ['hte wrold purple', 'ask', 'Mist to Lilac'], ['coins coins coins', 'free', 'Coins 10 to 16'],
-    ['silver armour', 'ask', 'Skin: snow now'], ['make his feather gold', 'ask', 'Apron and pencil: gold now'], ['a knight in red armour', 'free', 'Remi to Tin; Armour: red now']
+    ['silver armour', 'ask', 'Skin: snow now'], ['make his feather gold', 'ask', 'Apron and pencil: gold now'], ['a knight in red armour', 'free', 'Remi to Tin; Armour: red now'],
+    ['foes and coins less', 'free', 'Foes 1 to 0; Coins 10 to 4'], ['coins more foes less', 'free', 'Foes 1 to 0; Coins 10 to 16'], ['faster music slower hero', 'free', 'Speed 50 to 30'],
+    ['music without sounds', 'free', 'Sounds 8 to 0'], ['foes every 10 blocks', 'ask', ''], ['2 jumps', 'ask', ''], ['20 jump', 'free', 'Jump 50 to 20'], ['jump twice', 'ask', ''], ['jump twice as high', 'free', 'Jump 50 to 100'], ['slower hero and foes', 'free', 'Speed 50 to 30'],
+    ['remove 3 coins and a foe', 'free', 'Foes 1 to 0; Coins 10 to 7'], ['music quieter and slower', 'free', 'Tune: Moonlit pond; Music 6 to 4'], ['more foes less often', 'ask', ''], ['dark hero', 'ask', ''], ['hard jump', 'ask', ''],
+    ['20% more coins', 'ask', 'Coins 10 to 16'], ['apron skin red', 'ask', ''], ['remove the foes add 5 coins', 'free', 'Foes 1 to 0; Coins 10 to 15'], ['it is too dark and too hard', 'free', 'Morning to Noon; Foes 1 to 0']
   ],
   // the same room in Dutch
   nl: [
@@ -88,7 +92,8 @@ const SAID = {
     ['less foes and boxes', 'free', 'Foes 50 to 25; Boxes 50 to 25'], ['less holes more boxes', 'free', 'Boxes 50 to 75; Holes 50 to 25'], ['half the foes', 'free', 'Foes 50 to 25'],
     ['coins 80 foes 20', 'free', 'Foes 50 to 20; Coins 50 to 80'], ['20 foes', 'answer', ''], ['3 foes', 'answer', ''], ['faster and 3 coins', 'ask', 'Speed 50 to 70'],
     ['slower and easier', 'free', 'Foes 50 to 25; Spikes 50 to 25; Holes 50 to 25; Speed 50 to 30'], ['back to a room and 3 foes', 'free', 'Kind of game: Find the light'],
-    ['more jump less speed', 'free', 'Jump 50 to 70; Speed 50 to 30'], ['coins on the boxes', 'ask', ''], ['bigger holes', 'ask', '']
+    ['more jump less speed', 'free', 'Jump 50 to 70; Speed 50 to 30'], ['coins on the boxes', 'ask', ''], ['bigger holes', 'ask', ''],
+    ['foes and holes less', 'free', 'Foes 50 to 25; Holes 50 to 25'], ['no more than 3 foes', 'answer', ''], ['10 coins', 'answer', ''], ['holes 0', 'free', 'Holes 50 to 0']
   ],
   // the roofs of Run and shoot
   gun: [
@@ -105,7 +110,9 @@ const SAID = {
     ['no flyers and stoves', 'free', 'Flyers 2 to 0; Stoves 1 to 0'], ['less foes and flyers', 'free', 'Foes 3 to 1; Flyers 2 to 1'], ['3 flyers 2 stoves', 'free', 'Flyers 2 to 3; Stoves 1 to 2'],
     ['boss before the light', 'ask', ''], ['no boss', 'free', 'The big one: gone'], ['louder gun', 'answer', ''], ['quieter shots', 'answer', ''], ['red gun', 'ask', ''],
     ['their sparks slower', 'ask', 'Speed of their sparks 50 to 30'], ['speed of the sparks 80', 'free', 'Speed of their sparks 50 to 80'], ['boss power 20', 'ask', 'The big one 50 to 20'],
-    ['all foes gone', 'ask', '']
+    ['all foes gone', 'ask', ''],
+    ['they shoot too fast', 'free', 'Speed of their sparks 50 to 30'], ['shoot higher', 'ask', ''], ['foes 3 flyers 0 stoves 0', 'free', 'Flyers 2 to 0; Stoves 1 to 0'], ['no foes and no boss', 'free', 'Foes 3 to 0; Flyers 2 to 0; Stoves 1 to 0; The big one: gone'],
+    ['stronger gun less recoil', 'free', 'Weight of a shot 50 to 70; Kick of the gun 50 to 30'], ['only 2 flyers', 'answer', ''], ['no kick', 'free', 'Kick of the gun 50 to 0'], ['shoot less often', 'free', 'How fast he shoots 50 to 30']
   ]
 };
 
@@ -131,6 +138,7 @@ test('he says nothing about what did not change', () => {
   assert.doesNotMatch(says('coins that run away'), /Quick feet/); assert.doesNotMatch(says('jump on foes'), /jumps higher/); assert.doesNotMatch(says('the hero should hit harder and the foes less'), /foes are gone/);
   assert.match(says('five foes at the light'), /That makes 5 foes\. "at the light" I can not choose\. In Room you put things where you like\./);
   assert.match(says('no foes', gun), /All foes are gone\. Only the big one still sleeps/); assert.match(says('no noise'), /The tune plays on/);
+  assert.match(says('10 coins', run), /no room to draw/); assert.match(says('only 2 flyers', gun), /There are 2 flyers already/); assert.doesNotMatch(says('no foes and no boss', gun), /still sleeps/);
   assert.match(says('"more of coins"'), /coins/); assert.match(says('plus de pi\u00e8ces'), /^"more coins": /);
 });
 

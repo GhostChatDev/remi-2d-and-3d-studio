@@ -52,7 +52,8 @@
   function big(t, game) { return !(/\broom\b/.test(t) && /\b(empty|clear)\b/.test(t)) && (BIG.test(t) || !game.gun && BOSS.test(t) || !!exact.whose(C.plain(t).toLowerCase())); }
 
   function known(text, changes) {
-    text = named.apart(named.clear(text)).replace(/\b(rapid fire|machine gun|firing rate|fire rate)\b/gi, 'gun'); var t = named.apart(named.clear(words.abroad(text) || words.quick(text))), ears = [words.hear(t, true) || t, words.hear(t) || t];      // typing mistakes mended, and once more as another language
+    text = named.apart(named.clear(text)).replace(/\b(rapid fire|machine gun|firing rate|fire rate|gun kicks?|(?:no|less|more|the) kick)\b/gi, 'gun less');
+    if (has(changes, 'gun')) text = text.replace(/\b(less|more) often\b/gi, '$1'); var t = named.apart(named.clear(words.abroad(text) || words.quick(text))), ears = [words.hear(t, true) || t, words.hear(t) || t];      // typing mistakes mended, and once more as another language
     return ears.some(function (e) { return used(e.toLowerCase(), changes); });
   }
   function used(t, changes) {
