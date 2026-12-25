@@ -192,10 +192,10 @@ func _sky() -> void:
 		await _again()
 		hero.god = true
 		var x := int(hero.position.x / room.map.tile) + 6
-		for k in 10:                               # whatever this room has up there gives way
+		for k in 14:                               # whatever this room has up there gives way
 			for row in 9:
-				room.map.cells[row * room.map.cols + x - 2 + k] = ActMap.AIR
-		for k in 6:
+				room.map.cells[row * room.map.cols + x - 6 + k] = ActMap.AIR
+		for k: int in range(-5, 6):                # wide enough for the strongest kick, which pushes him back over them
 			for deep in 2:
 				room.map.cells[(high + deep) * room.map.cols + x + k] = ActMap.SOLID
 		hero.place(Vector2((x + 3) * room.map.tile, high * room.map.tile))
