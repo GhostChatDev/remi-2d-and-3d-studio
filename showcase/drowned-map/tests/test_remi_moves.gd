@@ -17,6 +17,7 @@ const SEEN: float = 0.6                    # part of the pencil's length that is
 const TOES: float = 4.0                    # px his toes may be under the floor
 const HAND_MOST: float = 27.0              # px a hand goes in a picture at most while he takes the pencil home, seen from his hips
 const HAND_BACK: float = 15.0              # px: more than this forth and at once back again is a jerk
+const ARM: float = 0.060                    # body heights an arm (half of it is 0.024) may be in his own body, and for three pictures at most (out of a roll): it goes round him, not through him
 const FIST: float = 0.075                  # body heights between the wheeling shaft and the palm that lets it go round
 const HOLDS: float = 0.016                 # body heights between a palm and the middle of the shaft
 
@@ -96,6 +97,7 @@ func _note() -> void:
 	one.tip = (solve.point().y - PntSolve.floor_at(solve.point().z)) * TALL + FLOOR - hero.position.y
 	one.top = PntSolve.seen(solve.point()) * TALL
 	for s: String in ["l", "r"]:
+		one["arm_" + s] = solve.arm_in(solve.place("upper_" + s), solve.place("lower_" + s), solve.place("hand_" + s))
 		one["at_" + s] = (PntSolve.seen(solve._palm(s)) - PntSolve.seen(solve.spot[fig.id.hips])) * TALL
 	one.toes = -INF
 	for t in 6:
@@ -164,6 +166,9 @@ func _clean(what: String) -> void:
 	var cuts := log_.filter(func(o: Dictionary) -> bool: return o.cut).size()
 	check(cuts == 0 and big.x <= most.x and big.y <= most.y, "%s: nothing of him is cut off: %s, %d pictures" % [what, big, cuts])
 	check(over == 0, "%s: the scarf never lies over his face: %d" % [what, over])
+	for s: String in ["l", "r"]:
+		var in_him := log_.filter(func(o: Dictionary) -> bool: return o["arm_" + s] > ARM and o.on and o.ring < 0.0)       # flying round his pencil he is a stretched line, and his arm begins under his cheek
+		check(in_him.size() <= 3, "%s: his %s arm goes round him, not through him: %s" % [what, "far" if s == "l" else "near", in_him.map(func(o: Dictionary) -> String: return "%s %s %d %.2f" % [o.clip, o.blow, o.t, o["arm_" + s]]).slice(0, 5)])
 	_between(what)
 
 

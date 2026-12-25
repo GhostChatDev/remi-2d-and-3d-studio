@@ -310,6 +310,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 		way_.lead(p, solve, _was_free, running)
 		solve.room = way_.near_home
 		solve.quiet = (blow == "" or homing) and not _was_free
+		solve.lets_go = blow == "" and guard.on == ""
 		solve.straight = smear <= 0.0
 		solve.runs_out = 30.0 if blow in ["spin", ""] else solve.HIS_CALMS
 		solve.throws = blow != "" and _phase in ["startup", "active"] and not homing or ring >= 0.0 or solve.spins != Vector3.ZERO and act == "" and _flick < 0 or solve.plant != Vector3.INF or guard.strikes

@@ -48,6 +48,7 @@ var plant: Vector3 = Vector3.INF           # the pencil stands upright with its 
 var holds_at: Vector2 = Vector2(0.94, 0.72)
 var spins: Vector3 = Vector3.ZERO          # his pencil is a rotor over his head and points there; both fists hold it in its middle, at `hub`
 var hub: Vector3 = Vector3.INF
+var lets_go: bool = false                   # no blow: when his far arm has no way to the wood, it waits
 var spins_from: Vector2 = Vector2.ZERO      # it wheels in one hand: how much his hand holds it as at the beginning or the end of that, 0 to 1, and at which place of the wood
 var bar: float = 0.0                       # 0 to 1: in his roll he holds it before his shins, across, and it turns with him
 var shown: float = 0.0                     # 0 to 1: and as he comes round we see its whole length
@@ -292,11 +293,14 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			there = hub + Vector3(-0.050 if s == "r" else 0.050, -PntFrogHold.R * 1.4, 0.0) * (1.0 - spins_from.x) * (0.4 if spins_from.y > 0.0 else 1.0)       # in one hand it runs between his fingers
 		if s == "l" and holds > 0.5 and _moves_on and not pins.has(s):     # it comes to the shaft round his chest, it is not there at once
 			var here_: Vector3 = (_was.l as Vector3) + (spot[_i.hips] - _hips_was)
-			var gap := there - here_
+			var gap := _round_him(here_, there) - here_
 			var goes_ := HIS_GRASPS if throws else PntFrogGrip.HAND_GOES * 0.9
 			if gap.length() > goes_ and _was.free:
 				free = here_ + gap.limit_length(goes_)
 				holds = 0.0
+		if s == "l" and holds > 0.0 and _moves_on and lets_go and not throws and not pins.has(s) and plant == Vector3.INF and _in_the_way(home, there, (a + b) * REACH):      # there is no way for his arm yet: he takes hold when there is
+			free = _round_him((_was.l as Vector3) + (spot[_i.hips] - _hips_was), there)
+			holds = 0.0
 		if _rules and not pins.has(s) and spins == Vector3.ZERO and plant == Vector3.INF:
 			if holds > 0.0 and holds < 1.0:             # half on it is on its way to it
 				free = free.lerp(there, holds)
@@ -314,7 +318,10 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 				free = rule.goes(self, s, free)
 		if s == "l":
 			_free = holds < 0.6
+		var gap_was: float = _gap[s]
 		_gap[s] = INF if pins.has(s) else free.distance_to(there) * (1.0 - holds)
+		if spins != Vector3.ZERO and _moves_on:       # his hand opens in some pictures, not in one
+			_gap[s] = minf(_gap[s], gap_was + (0.025 if goes_on_ else 0.0))
 		if holds > 0.0 and grip.off[s] > 0.0 and not pins.has(s) and spins == Vector3.ZERO:      # it lets go, goes along the wood in a bow and takes hold again
 			var out_ := home + Vector3(0, 0, 0.12 * _side[s] * -1.0) - there
 			out_ -= weapon_way * out_.dot(weapon_way)
@@ -322,7 +329,7 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			_gap[s] = maxf(_gap[s], float(grip.off[s]) * PntFrogGrip.BOW)
 		if holds < 0.999 and _moves_on and not throws and not pins.has(s) and _hand_was.has(s):       # a free hand never jumps
 			var here_: Vector3 = _hand_was[s] + spot[_i.hips]
-			free = here_ + (free - here_).limit_length(PntFrogGrip.HAND_GOES)
+			free = here_ + (_round_him(here_, free) - here_).limit_length(PntFrogGrip.HAND_GOES * (0.8 if spins != Vector3.ZERO else 1.0))
 		var to := there
 		var got: Array = []
 		var by := 1.0
@@ -333,6 +340,8 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			var pull := (to - home).limit_length(0.3) * 0.12 + Vector3(0, maxf(to.y - home.y, 0.0) * 0.10, 0)      # his shoulder goes along
 			spot[up] = home + pull
 			by = clampf(spot[up].distance_to(to) / ((a + b) * REACH), 1.0, most_)
+			if turn_ == 0 and not pins.has(s):
+				pole = _elbow_out(s, spot[up], to, a * by, b * by, pole)
 			got = _two(spot[up], to, a * by, b * by, pole)
 			_limb("upper_" + s, "lower_" + s, got[0], got[1], got[2], _bend_of(s))
 			_hand(s, got[1], p, along, holds > 0.0)
@@ -373,6 +382,99 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			_hand_was[s] = spot[_i["hand_" + s]] - spot[_i.hips]
 		_long(up, fig.at[_i["lower_" + s]] - fig.at[up], by)
 		_long(_i["lower_" + s], fig.at[_i["hand_" + s]] - fig.at[_i["lower_" + s]], by)
+
+
+const TRUNK_: Array[String] = ["belly", "chest", "hips"]
+const HIS_ARM: float = 0.024               # half the thickness of his forearm
+const ELBOWS: Vector3 = Vector3(20.0, 180.0, 70.0)      # degrees from one place of his elbow that is tried to the next, at most, and how far it goes round in a step
+const ROUND_BELLY: Vector2 = Vector2(0.20, 0.30)        # so far before his belly a hand is when it has come round, and so far ahead it aims
+var _elbow_new: Dictionary = {}
+var _elbow: Dictionary = {"r": 0.0, "l": 0.0}           # degrees his elbow is turned out of the way the pose wants it
+
+
+## How deep his arm is in his own body, from a good way behind the shoulder to the wrist. His cheeks hang over his shoulders, so an arm that is raised always begins under them (UNDER_CHEEK).
+func arm_in(from: Vector3, elbow: Vector3, wrist: Vector3) -> float:
+	var deep := 0.0
+	for bone: String in ["belly", "chest", "hips", "head"]:
+		var b: int = _i[bone]
+		var less := UNDER_CHEEK if bone == "head" else 0.0
+		deep = maxf(deep, PntFrogHold.in_balls(bone, fig.at[b], spot[b], turn[b], from.lerp(elbow, 0.75), elbow, HIS_ARM)[0] - less * 2.0)
+		deep = maxf(deep, PntFrogHold.in_balls(bone, fig.at[b], spot[b], turn[b], elbow, elbow.lerp(wrist, 0.92), HIS_ARM)[0] - less)
+	for bone: String in ["thigh_l", "thigh_r"]:
+		for one: Array in [[from.lerp(elbow, 0.6), elbow], [elbow, wrist]]:
+			deep = maxf(deep, (PntFrogHold.against(self, bone, one[0], ((one[1] as Vector3) - one[0]).normalized(), 0.0, (one[0] as Vector3).distance_to(one[1]))[0] as float) - 0.004)
+	return deep
+
+
+## An arm that reaches across him bends before his belly, whatever the pose says: there is no other room for it.
+func _before_belly(s: String, from: Vector3, to: Vector3, pole: Vector3) -> Vector3:
+	var chest := turn[_i.chest].get_rotation_quaternion()
+	var across := chest * (fig.at[_i["upper_" + ("r" if s == "l" else "l")]] - fig.at[_i["upper_" + s]])
+	var much := smoothstep(ACROSS.x, ACROSS.y, (to - from).dot(across) / across.length_squared()) * (1.0 - smoothstep(0.04, 0.16, to.y - from.y))         # over his shoulders there is room enough
+	return pole.normalized().lerp((chest * Vector3(0, -0.45, 1.0)).normalized(), much) if much > 0.0 else pole
+
+
+const UNDER_CHEEK: float = 0.06
+const ACROSS: Vector2 = Vector2(0.15, 0.55)              # parts of the way from one shoulder to the other
+
+
+## His elbow goes round the line from shoulder to hand until his arm is not in his own body. It stays where it is as long as that will do, and never jumps.
+func _elbow_out(s: String, from: Vector3, to: Vector3, a: float, b: float, pole: Vector3) -> Vector3:
+	var axis := (to - from).normalized()
+	if axis == Vector3.ZERO:
+		return pole
+	pole = _before_belly(s, from, to, pole)
+	var was: float = _elbow[s]
+	var at_ := _two(from, to, a, b, pole)
+	if was == 0.0 and arm_in(from, at_[0], at_[1]) <= 0.004:
+		return pole
+	var best := INF
+	var goal := was
+	var n := int(ELBOWS.y / ELBOWS.x)
+	for k in range(-n + 1, n + 1):
+		var by := k * ELBOWS.x
+		var one := _two(from, to, a, b, pole.rotated(axis, deg_to_rad(by)))
+		var costs := maxf(arm_in(from, one[0], one[1]) - 0.004, 0.0) * 30.0 + absf(by) / 500.0 + absf(wrapf(by - was, -180.0, 180.0)) / 700.0
+		if costs < best:
+			best = costs
+			goal = by
+	if _moves_on and not _elbow_new.get(s, false):
+		goal = wrapf(was + clampf(wrapf(goal - was, -180.0, 180.0), -ELBOWS.z, ELBOWS.z), -180.0, 180.0)
+	if goes_on_ or not _moves_on:
+		_elbow[s] = goal
+		_elbow_new[s] = false
+	return pole.rotated(axis, deg_to_rad(goal))
+
+
+## An arm that is nearly stretched cannot bend round him: does the straight way go through him?
+func _in_the_way(from: Vector3, to: Vector3, long: float) -> bool:
+	if from.distance_to(to) < long * 0.86:
+		return false
+	for bone in TRUNK_:
+		var b: int = _i[bone]
+		if PntFrogHold.in_balls(bone, fig.at[b], spot[b], turn[b], from.lerp(to, 0.35), to, HIS_ARM)[0] > 0.045:
+			return true
+	return false
+
+
+## A hand on its way to the other side of him goes round before his belly, never through it.
+func _round_him(here: Vector3, there: Vector3) -> Vector3:
+	var deep := 0.0
+	for bone in TRUNK_:
+		var b: int = _i[bone]
+		deep = maxf(deep, PntFrogHold.in_balls(bone, fig.at[b], spot[b], turn[b], here, there, PntFrogHold.HAND)[0])
+	var way := (there - here).normalized()
+	for bone: String in ["thigh_l", "thigh_r"]:
+		deep = maxf(deep, PntFrogHold.against(self, bone, here, way, 0.0, here.distance_to(there))[0])
+	if deep <= 0.012:
+		return there
+	var mid := spot[_i.belly].lerp(spot[_i.chest], 0.5)
+	var front := (turn[_i.belly].get_rotation_quaternion() * Vector3.BACK).normalized()
+	if (here - mid).dot(front) >= ROUND_BELLY.x:          # he is round: past him to the side where it belongs, still before him, and only then to it
+		var beside := (there - mid) - front * (there - mid).dot(front)
+		var here_ := (here - mid) - front * (here - mid).dot(front)
+		return there if here_.distance_to(beside) < 0.10 else mid + front * (ROUND_BELLY.x + 0.06) + beside
+	return mid + front * ROUND_BELLY.y + Vector3(0, 0.10, 0)                       # over his knee
 
 
 ## How far a free hand must go aside so that it is not in his head or chest, and has not come through them either.
@@ -967,6 +1069,8 @@ func _bends(f: Vector3, long: float) -> void:
 
 ## He looks the other way since this step: what it still does in the picture goes on as it was.
 func mirror() -> void:
+	_elbow = {"r": 0.0, "l": 0.0}
+	_elbow_new = {"r": true, "l": true}           # the picture turns over, so his elbow is anywhere anew
 	for k: String in _hand_was:
 		_hand_was[k].x = -_hand_was[k].x
 	_hips_was.x = -_hips_was.x
