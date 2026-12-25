@@ -35,6 +35,7 @@
 		{"id": "mote", "do": "ask", "at": 2100, "ask": "flag mote", "hint": "mote", "goal": "mote", "shut": "map_ui.shut_mote"},
 		{"id": "joins", "do": "moment", "moment": "joins"},
 		{"id": "sparks", "do": "wave", "lock": [2060, 3900], "quiet": 2, "foes": ["nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_long", "nibbler"], "turns": 2, "talk": "mote_sparks", "sign": [2560, "sparks", "act_shoot"], "hint": "sparks", "music": "fight"},
+		{"id": "repel", "do": "wave", "lock": [2060, 3900], "quiet": 3, "foes": ["nibbler_long", "nibbler"], "turns": 1, "sign": [2560, "repel", "act_guard"], "hint": "repel", "music": "fight"},
 		{"id": "over", "do": "now", "clears": true, "talk": "mote_done", "music": "meadow"}
 	],
 	"ditch": [

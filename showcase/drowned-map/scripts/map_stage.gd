@@ -57,6 +57,8 @@ static func make(world: Node, which: String, how: Dictionary = {}) -> MapStage:
 	s.skin = PntSkin.wear(s.remi, HOME + "art/remi") as PntFrogSkin
 	s.feel = RemiFeel.wear(s.remi, s.skin)
 	s.things = RemiThings.wear(s.remi, s.skin)
+	RemiClash.wear(s.remi, s.skin)                 # sparks and sounds where wood meets teeth
+	RemiDuelSounds.listen(s.remi)
 	s.scene.show.visible = false
 	s.crowd()
 	s.signs = WldSigns.over(s.place, {"health": true, "counter": true})

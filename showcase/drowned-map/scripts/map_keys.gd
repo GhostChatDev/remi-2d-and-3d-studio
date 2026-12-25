@@ -7,10 +7,11 @@ extends RefCounted
 ##   MapKeys.name_of("act_jump", false) -> "N"
 
 const FILE: String = "user://drowned_map_keys.cfg"
-const MOVES: Array[String] = ["act_left", "act_right", "act_up", "act_down", "act_jump", "act_attack", "act_dash", "act_shoot"]
+const MOVES: Array[String] = ["act_left", "act_right", "act_up", "act_down", "act_jump", "act_attack", "act_dash", "act_guard", "act_shoot"]
 const TAKEN: Array[int] = [KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_Q, KEY_M]            # what the menus need
 const PADS: Dictionary = {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3",
 	JOY_BUTTON_DPAD_LEFT: "<", JOY_BUTTON_DPAD_RIGHT: ">", JOY_BUTTON_DPAD_UP: "Up", JOY_BUTTON_DPAD_DOWN: "Down", JOY_BUTTON_START: "Start", JOY_BUTTON_BACK: "Back"}
+const TRIGGERS: Dictionary = {TchLayout.AXIS + JOY_AXIS_TRIGGER_LEFT: "LT", TchLayout.AXIS + JOY_AXIS_TRIGGER_RIGHT: "RT"}         # numbers from TchLayout.AXIS on are no buttons but triggers
 const SHORT: Dictionary = {"Left": "<", "Right": ">", "Escape": "Esc", "Control": "Ctrl", "Semicolon": ";", "Comma": ",", "Period": ".", "Slash": "/", "Minus": "-", "Equal": "="}
 
 static var file: String = FILE
@@ -43,15 +44,20 @@ static func _own(action: String) -> Dictionary:
 	return own[action]
 
 
+## [bit, keys, button] as they are at first. The guard is no move of kit action: CmbGuard knows its button.
+static func _usual(action: String) -> Array:
+	return [CmbGuard.BIT, CmbGuard.KEYS, TchLayout.AXIS + JOY_AXIS_TRIGGER_LEFT] if action == CmbGuard.ACTION else ActInput.ACTIONS[action]
+
+
 ## All keys of a move: its own one, or the usual ones that no other move took.
 static func keys(action: String) -> Array:
 	if own.get(action, {}).has("key"):
 		return [own[action].key]
-	return (ActInput.ACTIONS[action][1] as Array).filter(func(k: int) -> bool: return not own.keys().any(func(a: String) -> bool: return a != action and own[a].get("key", -1) == k))
+	return (_usual(action)[1] as Array).filter(func(k: int) -> bool: return not own.keys().any(func(a: String) -> bool: return a != action and own[a].get("key", -1) == k))
 
 
 static func pad(action: String) -> int:
-	return own.get(action, {}).get("pad", ActInput.ACTIONS[action][2])
+	return own.get(action, {}).get("pad", _usual(action)[2])
 
 
 ## false: that button belongs to the menus.
@@ -82,14 +88,22 @@ static func usual() -> void:
 ## Gives them to the engine.
 static func apply() -> void:
 	ActInput.setup()
+	CmbGuard.setup()
 	for action in MOVES:
 		for e in InputMap.action_get_events(action):
-			if e is InputEventKey or e is InputEventJoypadButton:
+			if e is InputEventKey or e is InputEventJoypadButton or e is InputEventJoypadMotion and (e as InputEventJoypadMotion).axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
 				InputMap.action_erase_event(action, e)
 		for key: int in keys(action):
 			var k := InputEventKey.new()
 			k.physical_keycode = key as Key
 			InputMap.action_add_event(action, k)
+		if pad(action) >= TchLayout.AXIS:
+			var pull := InputEventJoypadMotion.new()
+			pull.device = -1
+			pull.axis = (pad(action) - TchLayout.AXIS) as JoyAxis
+			pull.axis_value = 1.0
+			InputMap.action_add_event(action, pull)
+			continue
 		var b := InputEventJoypadButton.new()
 		b.device = -1
 		b.button_index = pad(action) as JoyButton
@@ -99,7 +113,7 @@ static func apply() -> void:
 ## What stands on the key, short enough for a small painted key.
 static func name_of(action: String, of_pad: bool) -> String:
 	if of_pad:
-		return PADS.get(pad(action), "%d" % pad(action))
+		return PADS.get(pad(action), TRIGGERS.get(pad(action), "%d" % pad(action)))
 	var all := keys(action)
 	if all.is_empty():
 		return "?"

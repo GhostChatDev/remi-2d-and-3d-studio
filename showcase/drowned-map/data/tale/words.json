@@ -107,6 +107,7 @@
 		"leap_strike": "leap, then strike",
 		"again": "again and again",
 		"roll": "roll",
+		"repel": "guard, when they bite",
 		"wheel": "leap, leap, then a short strike",
 		"whirl": "leap, leap, then hold strike",
 		"sparks": "Mote's sparks",
@@ -125,6 +126,7 @@
 		"straw": "Four strokes, one after the other. He won't mind.",
 		"strokes": "Strike four times, one after the other.",
 		"roll": "Roll when they open their mouths.",
+		"repel": "Tap guard just when they leap at you. The bite springs off the pencil.",
 		"wheel": "Leap, leap again in the air, and tap strike under the apples.",
 		"wheel_easy": "The stalks are thin by now. One leap and any stroke will do.",
 		"mote.left": "The broken lamp shivers. Somebody is in it. Back there, to the left.",
@@ -208,7 +210,8 @@
 		"act_jump": "Leap",
 		"act_attack": "Strike",
 		"act_shoot": "Mote's sparks",
-		"act_dash": "Roll"
+		"act_dash": "Roll",
+		"act_guard": "Guard"
 	},
 	"begin.1": "Two pencils, three people, and Old Cedar here, who is as heavy as I am. I can do that. I think.",
 	"henna_first.1": "Remi! There's flour on my list, flour on my door, and nothing to write with.",

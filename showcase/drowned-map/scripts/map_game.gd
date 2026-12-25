@@ -325,6 +325,7 @@ func _buttons() -> int:
 			return folk.aside() if folk != null and screens.top.what == "talk" else 0
 		return moments.way if moments != null and moments.runs != "" else 0
 	bits = play.way.buttons(bits) if play != null else bits
+	bits |= CmbGuard.bit()
 	bits &= ~(ActInput.SPECIAL | ActInput.AIM)
 	if not "mote" in tale.now.flags:
 		bits &= ~ActInput.SHOOT
