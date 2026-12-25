@@ -10,6 +10,7 @@ sun: 0.70
 sky: bars veil
 evening_sky: waves veil bank
 evening_sky jetties: bars veil bank
+evening_sky toll_house: waves veil bank
 wind: 0.3
 weather: haze
 veil: 2.2

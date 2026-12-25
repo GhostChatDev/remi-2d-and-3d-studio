@@ -15,6 +15,7 @@ const EDGE: Vector2 = Vector2(92, 92)
 
 var hero: CmbHero
 var foe: CmbFoe = null
+var alone: bool = false                    # only the other one: his own health stands elsewhere
 var safe: Vector4 = Vector4.ZERO           # left, top, right, bottom: what a phone has cut off
 var _late: Array[float] = [1.0, 1.0]
 var _life: Array[float] = [1.0, 1.0]
@@ -54,8 +55,9 @@ func _draw() -> void:
 	var k := size.y / 1080.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * k)
 	var wide := size.x / k
-	_ring(0, EDGE + Vector2(safe.x, safe.y) / k, 1.0)
-	_nib(EDGE + Vector2(safe.x, safe.y) / k)
+	if not alone:
+		_ring(0, EDGE + Vector2(safe.x, safe.y) / k, 1.0)
+		_nib(EDGE + Vector2(safe.x, safe.y) / k)
 	if _has_foe():
 		var at := Vector2(wide - EDGE.x - safe.z / k, EDGE.y + safe.y / k)
 		_ring(1, at, -1.0)

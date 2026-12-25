@@ -1,5 +1,5 @@
 {
-	"say": "The rooms: which painted place, how light it is when one comes, what is heard, and what the hero has not learned yet there. Heights are px over the ground at that x. quiet: nobody fights there and water costs nothing. bars: what lies across the way for good. no_way_back: until this flag is set he does not turn round. straw: the straw man. scrap: [which shaving of the map, x, px over the ground, or with \"base\" over the base line of level.txt]. oar: [x, height] one that stands upright and has caught it. \"left\" and \"right\": the room behind that end, or \"\" for an end that is shut.",
+	"say": "The rooms: which painted place, how light it is when one comes, what is heard, and what the hero has not learned yet there. Heights are px over the ground at that x. quiet: nobody fights there and water costs nothing. bars: what lies across the way for good, or until the flag at their end. keeper: [who, x] stands there and duels when the beat comes (scripts/map_duel.gd). no_way_back: until this flag is set he does not turn round. straw: the straw man. scrap: [which shaving of the map, x, px over the ground, or with \"base\" over the base line of level.txt]. oar: [x, height] one that stands upright and has caught it. \"left\" and \"right\": the room behind that end, or \"\" for an end that is shut.",
 	"landing": {"place": "places/landing", "hour": 12.6, "music": "landing", "calls": "gulls", "begins": 760, "left": "", "right": "", "quiet": true, "bars": [[6600, "rope"]],
 		"spots": {"K": [3930], "H": [1500], "O": [5480], "S": [6420], "W": [6040], "Y": [2330], "I": [4640]}},
 	"field": {"place": "places/lantern_meadow/field", "hour": 20.1, "music": "meadow", "calls": "crickets", "begins": 260, "left": "landing", "right": "willow_bank", "lamps": false, "no_way_back": "beat.field.over", "straw": 1040, "scrap": [0, 4130, 455, "base"]},
@@ -9,6 +9,8 @@
 		"mote_sits": [3250, 246], "spots": {"M": [3180]}},
 	"ditch": {"place": "places/lantern_meadow/ditch", "hour": 20.9, "music": "meadow", "calls": "frogs", "begins": 260, "left": "broken_lamp", "right": "jetties", "lamps": false, "scrap": [3, 2140, 392, "base"], "oar": [2136, 58],
 		"spots": {"C": [3860], "F": [4180], "B": [4560]}},
-	"jetties": {"place": "places/ferry_road/jetties", "hour": 21.3, "music": "meadow", "calls": "frogs", "begins": 260, "left": "ditch", "right": "", "lamps": false,
-		"spots": {"K": [4060]}}
+	"jetties": {"place": "places/ferry_road/jetties", "hour": 21.3, "music": "meadow", "calls": "frogs", "begins": 260, "left": "ditch", "right": "toll_house", "lamps": false,
+		"spots": {"K": [4060]}},
+	"toll_house": {"place": "places/ferry_road/toll_house", "hour": 21.5, "music": "meadow", "calls": "frogs", "begins": 260, "left": "jetties", "right": "", "lamps": false, "keeper": ["toll_keeper", 4340],
+		"bars": [[4720, "boom", "", "beat.toll_house.duel"]], "spots": {"T": [4340], "S": [1750]}}
 }

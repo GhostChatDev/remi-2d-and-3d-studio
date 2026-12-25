@@ -272,6 +272,20 @@ def compass(rng):
     return done(p, rng, sizes=(3, 2), keeps=0.8), (x, 4)
 
 
+def slip(rng):
+    """The last toll slip: thick paper, a torn edge, a red stamp of a coin. It hangs on a nail."""
+    p = b.Pad(110, 130)
+    p.shape([(18, 16), (88, 10), (96, 104), (80, 98), (68, 110), (52, 101), (38, 112), (24, 104)], "e8dab2", 0.75)
+    p.limb([(26, 22), (84, 17)], 2.5, "fbf2d8", 0.95)
+    for y in (78, 88):
+        p.limb([(34, y), (80, y - 4)], 2.4, "8a7a62", 0.5)
+    ring = [(56 + 17 * math.cos(k * math.tau / 16), 48 + 17 * math.sin(k * math.tau / 16)) for k in range(17)]
+    p.limb(ring, 4.5, "b5432c", 0.6)
+    p.limb([(56, 39), (56, 57)], 5, "b5432c", 0.6)
+    p.limb([(52, 13), (54, 18)], 7, "4a4650", 0.8)
+    return done(p, rng, sizes=(3, 2), keeps=0.85), (53, 124)
+
+
 def scrap(rng, i):
     """A shaving of Odo's map as it hangs somewhere: small, a little curled, light."""
     img = Image.open(os.path.join(HERE, "..", "ui", "map_piece_%d.webp" % i)).convert("RGBA")
@@ -349,6 +363,7 @@ def main():
     rng = np.random.default_rng(27)
     things = {"chest": chest(rng, False), "chest_open": chest(rng, True), "letter_box": letter_box(rng), "nets": nets(rng), "boat": boat(rng), "apple_0": apple(rng, 0, True), "apple_1": apple(rng, 1, False), "oar": oar(rng), "straw": straw(rng), "straw_bare": straw(np.random.default_rng(9), False), "straw_hat": hat_alone(rng)}
     things["compass"] = compass(np.random.default_rng(31))
+    things["slip"] = slip(np.random.default_rng(12))
     things.update({"scrap_%d" % i: scrap(rng, i) for i in range(4)})
     book, x, y, row = {}, 0, 0, 0
     sheet = np.zeros((1400, 1024, 5), np.float32)

@@ -23,6 +23,7 @@ var wet: MapWet
 var guide: MapGuide
 var scraps: MapScraps
 var straw: MapStraw = null
+var duel: MapDuel = null
 var sign: MapSign = null
 var apples: MapApples = null
 var hour: float = 0.0                     # where the light goes to
@@ -64,6 +65,9 @@ func _ready() -> void:
 		var at: Array = spots.apples[0]
 		apples = MapApples.hang(game, Vector2(at[0], at[1]))
 		apples.rained.connect(func(_n: int) -> void: beats.tell("apples"))
+	duel = MapDuel.of(self)
+	if duel != null:
+		duel.over.connect(_won)
 	if stage.row.has("straw"):
 		straw = MapStraw.stands(game, float(stage.row.straw))
 		straw.struck.connect(func(_n: int) -> void: beats.tell("straw"))
@@ -71,7 +75,7 @@ func _ready() -> void:
 
 var fights: bool:
 	get:
-		return waves != null and waves.fights
+		return waves != null and waves.fights or duel != null and duel.fights
 var lock: Vector2:
 	get:
 		return waves.lock
@@ -79,7 +83,7 @@ var lock: Vector2:
 
 ## Something here must be over before he may leave.
 func is_fighting() -> bool:
-	return waves.fights or waves.is_coming() and beats.now().get("do", "") == "wave"
+	return waves.fights or duel != null and duel.fights or waves.is_coming() and beats.now().get("do", "") == "wave"
 
 
 func _physics_process(_delta: float) -> void:
@@ -88,6 +92,8 @@ func _physics_process(_delta: float) -> void:
 	_sounds()
 	waves.speaks = game.screens.top != null
 	waves.strikes()
+	if duel != null:
+		duel.waits(game.is_quiet())
 	if waves.speaks:
 		stage.remi.hurt.safe = maxi(stage.remi.hurt.safe, AFTER_TALK)
 	if game.is_quiet():
@@ -150,6 +156,8 @@ func _begin(row: Dictionary) -> void:
 		game.whisper.thinks(row.thought)
 	if row.has("foes"):
 		waves.calls(row)
+	if row.do == "duel":
+		duel.begins(row)
 	if row.has("talk"):
 		game.screens.talk(TalTalk.new(tale, row.talk))
 		if row.do == "now":                             # it is ticked off already, though not a word was read yet
@@ -181,6 +189,8 @@ func _done(row: Dictionary) -> void:
 	_folds(false)
 	if row.has("bar"):
 		way.opens()
+	if duel != null and row.id == "paid":
+		duel.rises()
 	if row.get("clears", false):
 		tale.clear_room(stage.room)
 		MapSounds.play("clear")
@@ -200,6 +210,12 @@ func _swung(at: Vector2, what: String) -> void:
 	if what.begins_with("lampion"):
 		MapSounds.play("lampion", at)
 		beats.tell("swing")
+
+
+func _won() -> void:
+	_breath = MapDuel.STANDS * 2                       # he kneels first, then somebody speaks
+	beats.tell("duel")
+	MapSounds.play("wave_over")
 
 
 func _beaten() -> void:

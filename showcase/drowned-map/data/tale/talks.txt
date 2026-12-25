@@ -232,3 +232,65 @@ mote angry: jetties_crowd.1    # "Do you feel the planks? That isn't one or two.
 == jetties_done
 remi glad: jetties_done.1    # "Is the jetty turning, or is that me?"
 mote glad: jetties_done.2    # "That's you. Look over there. The toll house has a light on, and nobody has lived in it for years."
+
+== toll_light
+remi surprised: toll_light.1    # "Two lamps, side by side. And they're walking up and down."
+mote: toll_light.2    # "That isn't a house with a light on. That's a hat."
+
+== toll_lancer
+mote worried: toll_lancer.1    # "A lancer. He was hired to guard the gate, and nobody ever told him to stop."
+remi: toll_lancer.2    # "He's very long."
+mote: toll_lancer.3    # "The spear is long. Behind it he's short. Go in there."
+
+== toll_guard
+mote: toll_guard.1    # "He holds the shaft before him. Two strokes, a breath, and one more: nobody holds that."
+
+== toll_ask
+toll_keeper: toll_ask.1    # "One coin. For the crossing."
+remi: toll_ask.2    # "Nobody crosses here any more."
+toll_keeper: toll_ask.3    # "Then nobody has paid. For eleven years."
+> toll_ask.4    # "I have a coin."
+	toll_keeper: toll_ask.5    # "That was the price eleven years ago."
+	mote angry: toll_ask.6    # "And now?"
+> toll_ask.7    # "I have a pencil."
+	toll_keeper: toll_ask.8    # "A pencil is not a coin. Lift it anyway."
+toll_keeper: toll_ask.9    # "Who can't pay shows what he can."
+
+== toll_paid
+toll_keeper: toll_paid.1    # "Paid."
+remi worried: toll_paid.2    # "Are you hurt?"
+toll_keeper: toll_paid.3    # "The roof leaks. It has always leaked."
+> toll_paid.4    # "Did an old man with a boat come through here?"
+	toll_keeper: toll_paid.5    # "He didn't pay. He looked over his shoulder. Something flew behind him."
+	mote worried: toll_paid.6    # "With wings?"
+	toll_keeper: toll_paid.7    # "With shears."
+> toll_paid.8    # "We have to go on."
+	toll_keeper: toll_paid.9    # "So did the old man with the boat. Something flew behind him. With shears."
+
+== toll_again
+toll_keeper: toll_again.1    # "Coins. Always coins. Nobody ever gave me anything else."
+> toll_again.2    # "I could draw you something."
+	toll_keeper: toll_again.3    # "On what? The last toll slip blew away, back there, up onto the ledge."
+	* start drawing
+> toll_again.4    # "I have to go on."
+	toll_keeper: toll_again.5    # "Everybody has to go on."
+
+== toll_waits
+toll_keeper: toll_waits.1    # "The slip is up there on the ledge, in the yard. The wind puts everything where I can't reach it."
+
+== slip_found
+remi glad: slip_found.1    # "One toll slip. The back is empty. That's the best side."
+
+== toll_give
+remi: toll_give.1    # "Hold still. No, stiller."
+toll_keeper: toll_give.2    # "I have held still for eleven years."
+remi glad: toll_give.3    # "There. That's you, with both lamps on."
+> toll_give.4    # "Do you like it?"
+	toll_keeper: toll_give.5    # "Nobody ever gave me something and didn't want to cross."
+	mote surprised: toll_give.6    # "He's leaking."
+	toll_keeper: toll_give.7    # "That's the roof."
+> toll_give.8    # "It's a bit crooked."
+	toll_keeper: toll_give.9    # "So is the bridge. It holds."
+
+== toll_day
+toll_keeper: toll_day.1    # "The way is open. Go, before I count the planks."

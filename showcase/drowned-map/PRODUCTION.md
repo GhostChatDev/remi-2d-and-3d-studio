@@ -8,10 +8,10 @@ For every builder, also in Ghost Code: read this page first. It says what is the
 | Part | State |
 |---|---|
 | Remi | 18 strokes and combos, two rows on the ground and in the air, dart, cartwheel, fountain, great round, whirl, tongue, wheel, whirligig, repel, roll, walk. Sounds for the newest moves are missing |
-| Story 1 | rooms 1.0 to 1.6 of 19 (1.6 The jetties: planks over water, Odo's compass, waves of 5, 9 and 12). `STORY.md` has all of them on paper, 71 minutes |
+| Story 1 | rooms 1.0 to 1.7 of 19 (1.7 The toll house: lancers, first duel; 1.6 The jetties: planks over water, Odo's compass, waves of 5, 9 and 12). `STORY.md` has all of them on paper, 71 minutes |
 | Story 2 | on paper, 17 rooms, 67 minutes |
-| Foes | six kinds: nibblers (three sizes, the old one), two flitters |
-| Bosses | none in the story. The toll keeper fights in `scenes/duel_trial.tscn` |
+| Foes | seven kinds: nibblers (three sizes, the old one), two flitters, the lancer |
+| Bosses | the toll keeper in 1.7; `scenes/duel_trial.tscn` is for practice |
 | Around it | title, three saves, talk, jobs, bag, music, noises, voices; settings: volumes, letters, calm pictures, easy fights, hold, graphics (by itself, fine, middle, fast), 30 fps, speed shown, own buttons; page of all moves |
 | Controllers | names of PlayStation, Xbox and Switch; the real game is played in a test with events of a controller |
 | Phones | the picture is drawn smaller and made large and crisp again (`ActScaler`, `act_upscale.gdshader`); textures about 200 MB, the rest about 170 MB. What a fight needs is loaded behind the dark curtain (`MapWarm`); a slow machine lays his bones once a picture, not once a step (`PntSkin.thrifty`). Speed on real phones not measured by us: "Show the speed" tells pictures a second, size of the picture and milliseconds of reckoning |
@@ -28,7 +28,7 @@ Roll at the last moment (13 steps before the blow can hit) = a perfect dodge, `s
 ## Steps, in this order. Each one ends playable, tested, in a new build
 | | Step | Done when |
 |---|---|---|
-| 1 | **Ferry Road:** 1.6 jetties (done), 1.7 toll house, 1.8 nets and eels, 1.9 mill wall. New foes: lancer, eel. The toll keeper as the first duel of the story | a bot plays from the title to 1.9, good and clumsy |
+| 1 | **Ferry Road:** 1.6 jetties (done), 1.7 toll house (done), 1.8 nets and eels, 1.9 mill wall. New foes: lancer, eel. The toll keeper as the first duel of the story | a bot plays from the title to 1.9, good and clumsy |
 | 2 | **Rusthull** (1.10), first boss; the landing at night, first gear, shop | a person beats him in at most 6 tries, the good bot in 3 |
 | 3 | **What brings one back:** achievements, ranks for each fight, the moves learned one after the other with practice goals, levels and gear that change how one fights, a list of what is still to find | each has a page; nothing has to be ground to finish the story |
 | 4 | **Drowned Yard:** 1.11 to 1.14, new foes | as 1 |

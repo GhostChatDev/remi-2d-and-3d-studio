@@ -4,6 +4,8 @@
 	"toast": {"quest_step": "{says}"},
 	"title": "Remi and the Drowned Map",
 	"item": {
+		"toll_slip": "Toll slip",
+		"toll_slip.says": "One crossing, one coin. The back is empty.",
 		"red_pencil": "Red pencil",
 		"red_pencil.says": "For Henna's list. Sharpened twice.",
 		"short_pencil": "Short pencil",
@@ -37,6 +39,7 @@
 		"belt": "Belt"
 	},
 	"person": {
+		"toll_keeper": "The toll keeper",
 		"remi": "Remi",
 		"mote": "Rose",
 		"odo": "Odo",
@@ -48,6 +51,8 @@
 		"post": "the letter box"
 	},
 	"foe": {
+		"lancer": "lancers",
+		"toll_keeper": "the toll keeper",
 		"nibbler": "nibblers",
 		"nibbler_small": "small nibblers",
 		"nibbler_long": "long nibblers",
@@ -61,6 +66,7 @@
 		"ferry_road": "The Ferry Road"
 	},
 	"room": {
+		"toll_house": "The toll house",
 		"landing": "The Landing",
 		"field": "The mown field",
 		"willow_bank": "The willow bank",
@@ -69,6 +75,14 @@
 		"jetties": "The jetties"
 	},
 	"quest": {
+		"crossing": "Over the toll bridge",
+		"crossing.1": "Follow the road from the jetties to the toll house.",
+		"crossing.2": "The toll keeper wants his coin. Get past him.",
+		"crossing.done": "Paid.",
+		"drawing": "The toll",
+		"drawing.1": "A toll slip blew up onto the ledge in the yard of the toll house.",
+		"drawing.2": "Draw the toll keeper something.",
+		"drawing.done": "It hangs under his roof now, where it doesn't leak.",
 		"pencils": "Pencils for the feast",
 		"pencils.1": "Bring everybody their pencil before the lamps are lit.",
 		"pencils.2": "Odo waits at the ferry steps.",
@@ -109,6 +123,9 @@
 		"talk": "Talk"
 	},
 	"sign": {
+		"thrust": "roll into the thrust",
+		"cross": "stroke, stroke, wait, stroke",
+		"repel_row": "tap guard at each blow",
 		"run": "run",
 		"leap": "leap",
 		"strike": "strike",
@@ -124,6 +141,12 @@
 		"compass": "hold: the point stays, and you fly"
 	},
 	"hint": {
+		"toll_road": "To the right, up to the old stones.",
+		"lancer": "When he draws the spear back, roll towards him. Behind the point he can't reach you.",
+		"cross": "Stroke, stroke, wait a moment, stroke: that breaks his guard.",
+		"toll.left": "The one with the lamps on his hat is waiting. To the left.",
+		"toll.right": "The one with the lamps on his hat is waiting. To the right.",
+		"duel": "Tap guard at each of his blows. When he kneels, strike once.",
 		"run.left": "Henna's bakery is to the left. It smells of cake.",
 		"run.right": "Henna's bakery is to the right. It smells of cake.",
 		"lampions": "Leap, and strike the lampions while you are in the air.",
@@ -173,6 +196,7 @@
 		"line": "The ferry road goes on. Sixteen lamps are still dark."
 	},
 	"map_ui": {
+		"boom": "The boom is down. First the toll.",
 		"press": "Press any key",
 		"touch": "Touch the picture",
 		"start": "Start",
@@ -463,6 +487,47 @@
 	"post_letter.1": "For Dorrit, at the inn. Forty years late. Sorry.",
 	"post_done.1": "Empty again. It looks pleased.",
 	"post_empty.1": "A letter box. It smells of fish and stamps.",
+	"toll_light.1": "Two lamps, side by side. And they're walking up and down.",
+	"toll_light.2": "That isn't a house with a light on. That's a hat.",
+	"toll_lancer.1": "A lancer. He was hired to guard the gate, and nobody ever told him to stop.",
+	"toll_lancer.2": "He's very long.",
+	"toll_lancer.3": "The spear is long. Behind it he's short. Go in there.",
+	"toll_guard.1": "He holds the shaft before him. Two strokes, a breath, and one more: nobody holds that.",
+	"toll_ask.1": "One coin. For the crossing.",
+	"toll_ask.2": "Nobody crosses here any more.",
+	"toll_ask.3": "Then nobody has paid. For eleven years.",
+	"toll_ask.4": "I have a coin.",
+	"toll_ask.5": "That was the price eleven years ago.",
+	"toll_ask.6": "And now?",
+	"toll_ask.7": "I have a pencil.",
+	"toll_ask.8": "A pencil is not a coin. Lift it anyway.",
+	"toll_ask.9": "Who can't pay shows what he can.",
+	"toll_paid.1": "Paid.",
+	"toll_paid.2": "Are you hurt?",
+	"toll_paid.3": "The roof leaks. It has always leaked.",
+	"toll_paid.4": "Did an old man with a boat come through here?",
+	"toll_paid.5": "He didn't pay. He looked over his shoulder. Something flew behind him.",
+	"toll_paid.6": "With wings?",
+	"toll_paid.7": "With shears.",
+	"toll_paid.8": "We have to go on.",
+	"toll_paid.9": "So did the old man with the boat. Something flew behind him. With shears.",
+	"toll_again.1": "Coins. Always coins. Nobody ever gave me anything else.",
+	"toll_again.2": "I could draw you something.",
+	"toll_again.3": "On what? The last toll slip blew away, back there, up onto the ledge.",
+	"toll_again.4": "I have to go on.",
+	"toll_again.5": "Everybody has to go on.",
+	"toll_waits.1": "The slip is up there on the ledge, in the yard. The wind puts everything where I can't reach it.",
+	"slip_found.1": "One toll slip. The back is empty. That's the best side.",
+	"toll_give.1": "Hold still. No, stiller.",
+	"toll_give.2": "I have held still for eleven years.",
+	"toll_give.3": "There. That's you, with both lamps on.",
+	"toll_give.4": "Do you like it?",
+	"toll_give.5": "Nobody ever gave me something and didn't want to cross.",
+	"toll_give.6": "He's leaking.",
+	"toll_give.7": "That's the roof.",
+	"toll_give.8": "It's a bit crooked.",
+	"toll_give.9": "So is the bridge. It holds.",
+	"toll_day.1": "The way is open. Go, before I count the planks.",
 	"way_dark.1": "To the left, out by the willow. That's where the ferry road begins.",
 	"way_ditch.1": "If you fall in, I'm not getting wet for you.",
 	"way_quiet.1": "Listen. The two in the inn have stopped shouting."

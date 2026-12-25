@@ -62,7 +62,7 @@ func step() -> void:
 		ride.step()
 	if is_coming():
 		_waits()
-	if fights or is_coming() and _wave.do == "wave":
+	if fights or play.duel != null and play.duel.fights or is_coming() and _wave.do == "wave":
 		_holds()
 	if fights:
 		grace = maxi(grace - 1, 0)
@@ -75,6 +75,9 @@ func step() -> void:
 ## How many may strike in this step.
 func strikes() -> void:
 	stage.scene.crowd.set("usual_turns", NOBODY if speaks or grace > 0 else turns)
+	for f in stage.scene.crowd.alive():         # who duels strikes without a turn when he is the last one
+		if f.duel != null and (play.duel == null or f != play.duel.keeper.foe):
+			f.duel.stop = speaks or grace > 0
 
 
 ## The quiet before them: it growls beside the picture, and the grass there moves nearer.

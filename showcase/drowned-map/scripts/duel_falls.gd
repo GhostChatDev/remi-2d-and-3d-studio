@@ -21,6 +21,7 @@ var _fix: PackedFloat32Array = []          # what lays the weapon on the contact
 var _paces: float = 0.0
 var _met: bool = false                     # a contact in this very step
 var _what: String = ""
+var up_again: float = 0.0                 # 0 kneeling, 1 he stands: beaten, and at peace with it
 
 
 func low() -> String:
@@ -137,4 +138,13 @@ func _yields() -> PackedFloat32Array:
 	if _in > 60:
 		face = "sleep"
 		p[PntPose.CRUNCH] -= 3.0 * sin(TAU * life / 110.0)
+	if up_again > 0.0:
+		var one := get_pose("rise.1" if has("rise.1") else "kneel")
+		var stands_ := PntPose.mix(get_pose("stand"), get_pose("stand_b"), 0.5 - 0.5 * cos(TAU * life / 128.0))
+		face = "calm"
+		if up_again < 0.5:
+			PntPose.unwind(p, one)
+			return PntPose.mix(p, one, _ease(up_again * 2.0))
+		PntPose.unwind(one, stands_)
+		return PntPose.mix(one, stands_, _ease(up_again * 2.0 - 1.0))
 	return p

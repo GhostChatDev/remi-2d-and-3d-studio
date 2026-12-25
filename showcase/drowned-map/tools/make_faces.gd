@@ -1,5 +1,5 @@
 extends SceneTree
-## Takes the pictures of Remi and Mote for the talks from their own figures, one for each mood. Needs a screen (xvfb-run is enough).
+## Takes the pictures of Remi, Mote and the toll keeper for the talks from their own figures, one for each mood. Needs a screen (xvfb-run is enough).
 ##   godot -s res://game/tools/make_faces.gd        ->  faces/remi_glad.webp and so on; again after the figures were painted anew
 
 const SIZE: int = 384
@@ -27,6 +27,8 @@ func _all() -> void:
 			s.beast = me
 			me.feels(MOTE[mood])
 			return [s, Vector2(196, 560)])
+	await _one("toll_keeper", "calm", func(on: Node2D) -> Array:
+			return [PntSkin.wear(on, "res://game/art/toll_keeper", 520.0), Vector2(176, 556)])
 	quit()
 
 

@@ -319,6 +319,47 @@
 			"faces": {
 				"calm": "res://game/things/face_post.webp"
 			}
+		},
+		"toll_keeper": {
+			"look": {
+				"skin": "#ddcda6",
+				"hair": "#c0693f",
+				"coat": "#5f8499",
+				"style": "cap",
+				"tall": 1.22
+			},
+			"voice": 0.5,
+			"places": [
+				{
+					"when": "flag beat.toll_house.both",
+					"room": "toll_house",
+					"letter": "T"
+				}
+			],
+			"talks": [
+				{
+					"when": "not heard toll_ask",
+					"talk": "toll_ask"
+				},
+				{
+					"when": "quest drawing new",
+					"talk": "toll_again"
+				},
+				{
+					"when": "has toll_slip",
+					"talk": "toll_give"
+				},
+				{
+					"when": "quest drawing on",
+					"talk": "toll_waits"
+				},
+				{
+					"talk": "toll_day"
+				}
+			],
+			"faces": {
+				"calm": "res://game/faces/toll_keeper_calm.webp"
+			}
 		}
 	}
 }

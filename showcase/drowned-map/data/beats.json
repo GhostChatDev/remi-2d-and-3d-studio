@@ -1,7 +1,7 @@
 {
 	"say": [
 		"What happens in each room, one beat after the other. The next one begins when the one before is done. scripts/map_beats.gd plays it.",
-		"do: how it ends. reach: he comes to x \"to\"; ask: a condition of kit tale is true; swing, apples, straw: so many (n) lampions, showers of apples or strokes at the straw man; wave: all \"foes\" are beaten; fly: he stands on the ground beyond \"to\"; moment: the scene of that name is over (scripts/map_moments.gd); now: at once",
+		"do: how it ends. reach: he comes to x \"to\"; ask: a condition of kit tale is true; swing, apples, straw: so many (n) lampions, showers of apples or strokes at the straw man; wave: all \"foes\" are beaten; duel: he who keeps the way is beaten; fly: he stands on the ground beyond \"to\"; moment: the scene of that name is over (scripts/map_moments.gd); now: at once",
 		"at: it begins when he is past this x (away from where he came in). lock: the fight stays between these two x, and begins only when he stands inside them; wakes: where he stands again after a fall (else 180 behind the first). quiet: seconds before a wave in which it only growls. hour: the light goes there slowly. sign: [x, word, buttons ...]. hint: a word of \"hint\", said when nothing has gone on for a while; with .left and .right behind it the side of the goal is right. goal: where the arrow points, an x, a thing of the room or \"job\" (whoever the open job asks for). sign_stays: it is still there for the next beat. shut: what he says at an end that is shut. bar: [x, rope or net, what it is tied to], across the way until the beat is over.",
 		"talk: a talk that stops him. thought: one that does not. line: words without a face, large, when nobody speaks any more. gives_up: seconds after which it is over anyway; past: or when he has come to this x. clears: the room is safe from then on. does: orders of kit tale. music: a tune, or \"none\""
 	],
@@ -55,6 +55,15 @@
 		{"id": "compass", "do": "ask", "ask": "flag compass", "hint": "compass", "goal": "odo_compass", "music": "meadow"},
 		{"id": "crowd", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 2, "foes": ["nibbler", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "nibbler_long", "nibbler"], "turns": 2, "talk": "jetties_crowd", "sign": [3720, "compass", "act_special"], "sign_stays": true, "hint": "compass_whirl", "music": "fight"},
 		{"id": "swarm", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 2.4, "foes": ["nibbler_small", "nibbler_small", "flitter", "nibbler", "nibbler_small", "nibbler_small", "flitter_pale", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "old_nibbler"], "turns": 3, "hint": "compass_whirl", "music": "fight"},
-		{"id": "over", "do": "now", "clears": true, "talk": "jetties_done", "music": "meadow"}
+		{"id": "over", "do": "now", "clears": true, "talk": "jetties_done", "does": ["start crossing"], "music": "meadow"}
+	],
+	"toll_house": [
+		{"id": "light", "do": "reach", "to": 1080, "thought": "toll_light", "hint": "toll_road", "goal": 1080},
+		{"id": "one", "do": "wave", "lock": [860, 2960], "wakes": 1120, "quiet": 1.6, "foes": ["lancer"], "turns": 1, "thought": "toll_lancer", "sign": [1420, "thrust", "act_right", "act_dash"], "hint": "lancer", "music": "fight"},
+		{"id": "guard", "do": "wave", "lock": [860, 2960], "wakes": 1120, "quiet": 2.4, "foes": ["lancer", "nibbler_small", "nibbler", "nibbler_small"], "turns": 1, "thought": "toll_guard", "sign": [1420, "cross", "act_attack", "act_attack", "...", "act_attack"], "sign_stays": true, "hint": "cross", "music": "fight"},
+		{"id": "both", "do": "wave", "lock": [860, 2960], "wakes": 1120, "quiet": 2.6, "foes": ["lancer", "lancer", "flitter"], "turns": 1, "hint": "cross", "music": "fight"},
+		{"id": "asks", "do": "ask", "ask": "heard toll_ask", "hint": "toll", "goal": "toll_keeper", "shut": "map_ui.boom", "music": "meadow"},
+		{"id": "duel", "do": "duel", "lock": [3160, 4760], "wakes": 3700, "sign": [3420, "repel_row", "act_guard"], "bar": [4720, "boom"], "hint": "duel", "music": "fight"},
+		{"id": "paid", "do": "now", "clears": true, "talk": "toll_paid", "music": "meadow"}
 	]
 }

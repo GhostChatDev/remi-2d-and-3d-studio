@@ -1,56 +1,7 @@
 # Remi Studio, the full hand-over, saved on 25 December 2026, 05:40 UTC 🐸
 
-All work was stopped in the middle at the owner's word (usage limit) and saved. This page is all a new session needs. Jobs older than today: `BEFORE-25-DEC.md`.
+How to begin, the list of the jobs and what is known stand in `NEXT.md` (they stood here a second time; that text lies in commit `e044281`).
 
-## Begin like this
-Paste as the first message (both repositories, `remi-2d-and-3d-studio` and `ghost-chat`):
-> Fetch the branch `claude/sweet-tu-0a1524-5ff590` of remi-2d-and-3d-studio and read `handoff/NEXT.md` first. Go on with job 1.
-
-**The owner:** not a developer. Short, plain words, no long dashes. Loves films and pictures.
-**What the owner said:** at most 3 jobs at once, finish one before the next. Pretend AI only, nothing that costs money without a yes. Save to GitHub often. No merge, no pull request before a yes. Ghost Chat: at most 400 lines of code for each pull request, title begins with "MONEY:" if it can change what people pay.
-
-## The jobs, in this order
-| | Job | State | Next step |
-|---|---|---|---|
-| 1 | **AI edits a game and sees it** | First faults mended and tested (Undo no longer pays twice). Second judge: 7.4. His faults were being mended | See below |
-| 2 | **Settings and room pieces** | Settings done and tested. Pieces half done | See below |
-| 3 | **One tap "Send to Ghost Code"** | Saving in one commit: done. Remi's side: done. Server route: half. Card: not begun | See below |
-| 4 | **Our agent inside Remi** | ON HOLD. Pip's chat builds one link for both, branch `max/pip-file-bridge` in ghost-chat | Wait until it is there, read its `docs/APP-LINK.md`, add only Remi's small piece. Contract: `web/remi/ASK.md`. Never build a second link |
-| 5 | **"Edit in Remi"** | Not begun, comes after 3 and 4 | Only games that began in Remi. Must never overwrite what Ghost Code did in between |
-| 6 | **The invitation**, last of all | Not begun | One page on Ghost Chat for its three products (Ghost Chat with Ghost Code, Remi Studio, PipReader): film, a game to play, ideas that open with one tap, a real tutorial. Every step tried in the finished apps. The owner sees it first |
-
-### Job 1, this branch
-- Finished state: `75d253a9`, 221 page tests green, browser parts green (`reviews/remi-ai-edits-mended-*.json`).
-- `dd1c1323` and the commit after it, "UNFINISHED": mending what the second judge found (`reviews/remi-ai-edits-judge-2.json`, 11 faults). Page tests 228 of 228 green. The browser parts were NOT finished on it (`ask-*`, `ask-more-*`, `ask-rest-*`): run them first, and go through the 11 faults one by one.
-- Then the film (somebody types a wish, the game changes, they play it) and pictures for the owner. Then ask for the pull request.
-- Order word for word: `scripts/remi-build-box-mend.js`, go on at "finish and film".
-
-### Job 2, saved in `unfinished/remi-more.bundle`
-```
-git fetch handoff/unfinished/remi-more.bundle remi-more:remi-more
-```
-Begins at `c31b383f`. Last commit is "UNFINISHED": 245 page tests pass, 2 fail ("every beginning is a whole game of its own", "a game without a setting is the text it always was"). Not looked into; it was cut in the middle of `tools/remi.gd`, `choices.json`, `project.gd`. The settings alone were green at `376afb79`.
-What was chosen: `reviews/remi-more-choice.json`. Order: `scripts/remi-more-to-build-with.js`, go on in "pieces". Joining into this branch gives conflicts in README, `builder.js`, `wish.js`, `words.js` and tests, seen on 25 December: do it when job 1 is finished.
-
-### Job 3, Remi's side in `unfinished/remi-send.bundle`, Ghost Chat's side on its branch `claude/sweet-tu-0a1524-5ff590`
-```
-git fetch handoff/unfinished/remi-send.bundle remi-send:remi-send
-```
-Begins at `75d253a9`. 237 page tests and its browser parts green. Contract: `web/remi/SEND.md` in it. Conflicts with this branch expected in `builder.js`, README, `browser.cjs`.
-Ghost Chat's branch, on main `a456e7055`: four safety fixes for Remi's order (their pull request was once agreed; the whole suite was run before the last join only and had 9 red tests, not looked into whether main has them too), then `b1de1685f` and `abbe66ffc` (the save, tested with real git on this computer), then `9f8de6253` (the game joined on the server). The route itself is not written. Order: `scripts/remi-send-to-ghost-code.js`, go on in "server route". Decisions and numbers: `studies/send-to-ghost-code.md`.
-Look at with care:
-- Nothing was tried with the real GitHub. One real try with the owner's yes is needed at the end.
-- `tools/apps/games/test-key.pem` in the studio looks like a test key and would land in everybody's repository. GitHub may raise an alarm. Find out what needs it, and make it at test time instead.
-- A second repository can only be prevented by the server; Remi's memory is this browser only.
-
-### Job 4, what Pip's chat wrote on 25 December, 05:35 UTC
-The shared link is on hold too. Pushed, unfinished: ghost-chat `max/pip-file-bridge` (`13e886c2`). Read `docs/APP-LINK.md`, but do not build on it yet: 13 faults found, their mending cut off, some about Stop and what is charged; last commit untested; prices not approved by the owner. That chat writes when there is a commit to build on.
-What does not fit `ASK.md` yet: the hard price limit covers only the PDF, Excel and Slides agents (a Remi price would be only an estimate); a failed try costs half once steps ran (we want nothing); the picture check (type, 1280 by 1280, written anew) has to sit in Remi's own part.
-
-### Known, not new
-The studio is 45.1 MB packed and 40 are allowed: add no big files. `test_eyes.gd` has a limit in real time and can be red on a busy machine.
-
----
 # Part 2: details of each job
 From the reports of the builders and judges. Paths like `/home/user/wt/...` are of the old machine.
 

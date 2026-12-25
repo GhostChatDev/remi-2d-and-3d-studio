@@ -17,8 +17,11 @@
 			"chests": {"C": {"items": {"reed": 3, "thread": 1}, "patterns": ["reed_scarf"], "does": ["talk chest_first"]}},
 			"finds": {"F": {"item": "first_light", "when": "cleared ditch", "does": ["set lamp_lit", "tell lamp"]}},
 			"foes": {"X": {"who": ["flitter", "flitter", "flitter_pale", "nibbler", "nibbler_long", "nibbler", "nibbler_small", "old_nibbler"], "once": true}}},
-		"jetties": {"area": "ferry_road", "at": [11, 0], "size": [3, 1], "doors": {"L": {"to": "ditch", "letter": "R"}},
+		"jetties": {"area": "ferry_road", "at": [11, 0], "size": [3, 1], "doors": {"L": {"to": "ditch", "letter": "R"}, "R": {"to": "toll_house", "letter": "L", "needs": "cleared jetties"}},
 			"finds": {"K": {"item": "odo_compass", "does": ["set compass", "talk compass_found"]}},
-			"foes": {"X": {"who": ["nibbler", "nibbler_small", "nibbler_long", "flitter", "nibbler", "nibbler_small"], "once": true}}}
+			"foes": {"X": {"who": ["nibbler", "nibbler_small", "nibbler_long", "flitter", "nibbler", "nibbler_small"], "once": true}}},
+		"toll_house": {"area": "ferry_road", "at": [14, 1], "size": [2, 1], "doors": {"L": {"to": "jetties", "letter": "R"}},
+			"finds": {"S": {"item": "toll_slip", "when": "quest drawing on", "does": ["talk slip_found"]}},
+			"foes": {"X": {"who": ["lancer", "nibbler_small", "nibbler", "lancer", "flitter", "toll_keeper"], "once": true}}}
 	}
 }

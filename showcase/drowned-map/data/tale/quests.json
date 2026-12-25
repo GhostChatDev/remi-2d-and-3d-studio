@@ -23,6 +23,18 @@
 			],
 			"gives": {"xp": 60}
 		},
+		"crossing": {
+			"kind": "main", "giver": "",
+			"steps": [
+				{"aims": [{"do": "reach", "what": "toll_house"}]},
+				{"aims": [{"do": "hunt", "what": "toll_keeper"}]}],
+			"gives": {"xp": 60, "coins": 40}},
+		"drawing": {
+			"kind": "side", "giver": "toll_keeper", "needs": "cleared toll_house",
+			"steps": [
+				{"aims": [{"do": "find", "what": "toll_slip"}]},
+				{"aims": [{"do": "bring", "what": "toll_slip", "to": "toll_keeper"}]}],
+			"gives": {"xp": 60, "coins": 60, "items": {"honey_cake": 1}}},
 		"nets": {
 			"kind": "side", "giver": "dorrit", "needs": "not flag dark",
 			"steps": [

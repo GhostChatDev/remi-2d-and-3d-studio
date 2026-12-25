@@ -32,12 +32,15 @@ static func lead(on: CmbScene) -> MapFoeCrowd:
 
 
 ## who: how many, or their names. They come from these places, one behind the other.
-func come(who: Variant, places: Array, over: Dictionary = {}) -> Array[MapFoe]:
+func come(who: Variant, places: Array, over: Dictionary = {}) -> Array[CmbFoe]:
 	var names: Array = who if who is Array else range(int(who)).map(func(i: int) -> String: return MapFoe.book().mix[i % (MapFoe.book().mix as Array).size()])
-	var out: Array[MapFoe] = []
+	var out: Array[CmbFoe] = []
 	for i in names.size():
 		var at: Vector2 = places[i % places.size()]
 		var inward := signf(ActWorld.hero.position.x - at.x) if ActWorld.hero != null else 1.0
+		if CmbDuel.knows(names[i]):
+			out.append(_duels(names[i], at, inward, i, places.size()))
+			continue
 		var foe := MapFoe.put(scene, names[i], at, over)
 		var there := at + Vector2(-inward * (i / places.size()) * foe.hero_px * 0.62, -foe.hero_px * float(foe.data.over))
 		foe.place(_free_place(foe, there, inward * foe.hero_px * 0.25))
@@ -46,6 +49,21 @@ func come(who: Variant, places: Array, over: Dictionary = {}) -> Array[MapFoe]:
 		out.append(foe)
 	_fighting = not out.is_empty()
 	return out
+
+
+## One with a spear and a head of his own. In a crowd he waits for his turn as they do.
+func _duels(who: String, at: Vector2, inward: float, i: int, many: int) -> CmbFoe:
+	var p := DuelPartner.make(scene, who, MapFoe.at_home("art/" + who), at, dice.randi() % 1000)
+	var f := p.foe
+	f.place(_free_place(f, at + Vector2(-inward * (i / many) * f.hero_px * 0.8, 0), inward * f.hero_px * 0.25))
+	f.rest_left = 30 + dice.randi_range(0, 40)
+	f.data.dead_steps = 96
+	f.died.connect(func(_f: ActFoe) -> void:          # he kneels, lays the spear down, and the night takes him: nobody dies
+		var t := f.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		t.tween_interval(0.95)
+		t.tween_property(f, "modulate:a", 0.0, 0.6))
+	MapStage.plain(p.skin)
+	return f
 
 
 func call_wave(names: Array, _world: Node, _tall: float, places: Array, over: Dictionary = {}) -> Array[CmbFoe]:

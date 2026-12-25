@@ -2,8 +2,8 @@ extends TestKit
 ## All of it with keys, from the title to the first lamp: once in a good way, once in a clumsy one. On the way it is saved, left and gone on with.
 ##   -- only=good      -- say=1 tells what happened when
 
-const MOST: int = 60 * 60 * 14          # 14 minutes of play are too long for the ten that are meant
-const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties"]
+const MOST: int = 60 * 60 * 18          # 14 minutes to the end of the jetties, and four for the toll house
+const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house"]
 
 var words: Dictionary = {}
 
@@ -21,11 +21,18 @@ func run() -> void:
 		await _play(false, true)
 
 
+## The kit stops a test after ten minutes of play; this one plays the whole game, up to three times when nobody says which one.
+func _watch() -> void:
+	await frames((MOST + 3600) * (1 if words.has("only") else 2))
+	check(false, "the test ran longer than its limit of steps")
+	finish()
+
+
 func _game() -> MapGame:
 	var game: MapGame = load("res://game/main.tscn").instantiate()
 	game.quick = words.get("quick", "1") == "1"          # quick=0: with the fades, as a person sees it
 	root.add_child(game)
-	game.tale.slots.folder = "user://test_game_"
+	game.tale.slots.folder = "user://test_game_%s_" % words.get("only", "all")
 	for n in [1, 2, 3]:
 		game.tale.slots.remove(n)
 	return game
@@ -49,7 +56,9 @@ func _play(good: bool, slow: bool = false) -> void:
 		var at := str(bot.log.size())
 		since = 0 if at != last else since + 1
 		last = at
-		if "jetties" in game.tale.now.cleared and game.screens.top == null and game.moments.runs == "":
+		if "jetties" in game.tale.now.cleared and not words.has("jetties"):
+			words["jetties"] = i
+		if "toll_house" in game.tale.now.cleared and game.screens.top == null and game.moments.runs == "":
 			break
 		if since > 60 * 100:
 			print("  foes left: ", game.stage.scene.crowd.alive().map(func(f: CmbFoe) -> String: return "%s %d,%d %s %s" % [f.get("kind_name"), f.position.x, f.position.y, f.st, f.hp]), " fights ", game.play.fights, " turns ", game.stage.scene.crowd.turns)
@@ -64,6 +73,9 @@ func _play(good: bool, slow: bool = false) -> void:
 		check(seen.has(room), "%s: he came to %s" % [name_, room])
 	check("lamp_lit" in game.tale.now.flags and "told" in game.tale.now.flags, name_ + ": the first lamp burns")
 	check(game.tale.quests.is_in("ferry", "done") and "compass" in game.tale.now.flags, name_ + ": Odo's compass is found")
+	check(int(words.get("jetties", MOST)) < 60 * 60 * 14, name_ + ": over the jetties in less than 14 minutes: %.1f" % (int(words.get("jetties", MOST)) / 3600.0))
+	check(game.tale.quests.is_in("crossing", "done"), name_ + ": the toll is paid")
+	words.erase("jetties")
 	check(bot.steps < MOST, name_ + ": in less than %d minutes" % (MOST / 3600))
 	check(game.tale.now.patterns.has("reed_scarf"), name_ + ": the first pattern is his")
 	if good:

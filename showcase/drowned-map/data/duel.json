@@ -81,6 +81,7 @@
 			"lamps": 1, "keeps": 1.35, "waits_at": 1.9, "rest": [50, 90], "wards": [2, 2], "lets": 4, "kneels": 110,
 			"body": {"looks": "slinger", "tall": 1.05, "wide": 0.34, "health": 110, "damage": 11, "speed": 1.6, "weight": 0.7, "colour": "#7c8a4e", "material": "wood", "xp": 20},
 			"balance": {"most": 80, "back": 9, "waits": 70, "low": 0.3},
+			"takes": {"ward": 0.6},
 			"blows": {
 				"poke": {"say": "A short poke", "clip": "jab_r", "side": "middle", "damage": 9, "weight": "light", "active": 3, "box": [0.0, 0.3, 1.45, 0.8]},
 				"slap": {"say": "The shaft from above", "clip": "overhead", "side": "high", "damage": 12, "weight": "mid", "active": 4, "box": [0.0, 0.2, 1.40, 1.2]},

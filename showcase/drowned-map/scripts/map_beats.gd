@@ -8,7 +8,7 @@ extends RefCounted
 
 const FILE: String = "res://game/data/beats.json"
 const STEPS: float = 60.0
-const DOES: Array[String] = ["reach", "ask", "swing", "apples", "straw", "wave", "fly", "moment", "now"]
+const DOES: Array[String] = ["reach", "ask", "swing", "apples", "straw", "wave", "fly", "duel", "moment", "now"]
 
 static var _all: Dictionary = {}
 
@@ -129,7 +129,7 @@ static func problems(book: TalBook, all_: Dictionary = all()) -> Array[String]:
 			ids[row.get("id", "")] = true
 			if not row.get("do", "") in DOES:
 				out.append("%s: nobody can do \"%s\"" % [where, row.get("do", "")])
-			for word: Array in {"reach": ["to"], "fly": ["to"], "ask": ["ask"], "wave": ["foes"], "moment": ["moment"]}.get(row.get("do", ""), []).map(func(w: String) -> Array: return [w]):
+			for word: Array in {"reach": ["to"], "fly": ["to"], "ask": ["ask"], "wave": ["foes"], "duel": ["lock"], "moment": ["moment"]}.get(row.get("do", ""), []).map(func(w: String) -> Array: return [w]):
 				if not row.has(word[0]):
 					out.append("%s: \"%s\" is missing" % [where, word[0]])
 			for word: String in ["talk", "thought"]:

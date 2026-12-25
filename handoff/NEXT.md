@@ -12,7 +12,7 @@ Paste as the first message (both repositories, `remi-2d-and-3d-studio` and `ghos
 ## Two branches since 25 December, 08:00 UTC (the owner's yes)
 - **Pull request 12 is merged** (25 December, squash `af2da08` on main) and live. Its branch `claude/sweet-tu-0a1524-5ff590` is finished: never join it anywhere.
 - **The frog game**, branch `claude/frog-game`: main is joined into it since that evening. `web/remi` and `starters` are main's, all 724 files of `showcase/drowned-map` are there. The packed studio is just under 40 MB here: before anything big comes in, something has to go.
-- **Pull request 13 is merged and live** (25 December, `add117a`): the box Build does free what the line does free. Main is joined here. The notes of these finished jobs (`reviews/remi-ai-edits-*`, `reviews/run-and-shoot-*`, three scripts) were taken out; they lie in commit `7ae2793`.
+- **Pull request 13 is merged and live** (25 December, `add117a`): the box Build does free what the line does free. Main is joined here. The notes of these finished jobs (`reviews/remi-ai-edits-*`, `reviews/run-and-shoot-*`, three scripts) were taken out; they lie in commit `7ae2793`. The order and the first judge of the first ten minutes went the same way: commit `e044281`.
 - **After the first join of main, count:** `git ls-tree -r HEAD -- showcase/drowned-map | wc -l` was 721 and must not fall.
 - **The owner's order now:** the frog game first (`BEFORE-25-DEC.md`, 2 A then 2 B). The jobs below come after it.
 
@@ -27,7 +27,8 @@ Paste as the first message (both repositories, `remi-2d-and-3d-studio` and `ghos
 - **Open:** sounds for the new turns and combos; right after a dart into a wall the pencil goes through him for three pictures.
 - **Done, was a draft:** `unfinished/remi-flick.patch`, one quick turn after the great swing. Looks good on film, breaks 5 of 524 checks of `test_remi_moves` (his near hand goes 34 px in a picture at step 5, and both hands are home too late).
 - **Done too:** block and repel in the real game: E or U, left trigger, GUARD for thumbs, in the page of buttons; the kits' own rules for small foes; a lesson with a sign in the third room (`beats.json`, broken_lamp, `repel`); `tests/test_map_guard.gd`. The old nibbler's bite still goes through: roll.
-- **Next:** his balance on the screen, the duels (toll keeper) in the real game, the film of the first ten minutes, web build, second judge.
+- **Built, 25 December night:** 1.7, the toll house: lancers in the crowd, the toll keeper as a duel in the story, a boom, the job "The toll" (`showcase/drowned-map/BUILD-LOG.md` says how a duel gets into a room).
+- **Next:** 1.8 nets and eels, 1.9 the mill wall, then Rusthull (`PRODUCTION.md`).
 
 ## The jobs, in this order
 | | Job | State | Next step |

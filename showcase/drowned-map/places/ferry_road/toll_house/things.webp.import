@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dy3i7flokehdx"
+path="res://.godot/imported/things.webp-ecfe6d091341aa1184e27d44dfd3f874.image"
+
+[deps]
+
+source_file="res://game/places/ferry_road/toll_house/things.webp"
+dest_files=["res://.godot/imported/things.webp-ecfe6d091341aa1184e27d44dfd3f874.image"]
+
+[params]
+

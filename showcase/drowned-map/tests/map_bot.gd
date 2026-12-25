@@ -29,6 +29,7 @@ var _room: String = ""
 var _wait: int = 0
 var _tries: int = 0                      # steps under a shaving of the map
 var _pause: Dictionary = {}
+var _duels: CmbDuelBot = null            # against one with a spear it watches, and guards when the blow comes
 
 
 static func on(g: MapGame, how: Dictionary = {}) -> MapBot:
@@ -215,7 +216,7 @@ func _goes(row: Dictionary) -> void:
 	if row.is_empty():
 		if job and game.stage.room == "willow_bank" and game.room.thing("old_letter") != null:
 			_uses("old_letter")
-		elif game.stage.room != "jetties":
+		elif game.stage.room != "toll_house":
 			_walk(game.stage.wide() + 200.0)
 		return
 	match row.do:
@@ -224,7 +225,7 @@ func _goes(row: Dictionary) -> void:
 		"straw": _strokes()
 		"apples": _apples()
 		"fly": _over(float(row.to))
-		"wave", "now", "moment": _walk(float(row.get("at", _x())) + 40.0)
+		"wave", "duel", "now", "moment": _walk(float(row.get("at", _x())) + 40.0)
 		"ask": _asks(row)
 
 
@@ -267,6 +268,7 @@ func _asks(row: Dictionary) -> void:
 		"mote": _uses("mote")
 		"chest": _uses("chest")
 		"compass": _uses("odo_compass")
+		"asks": _uses("toll_keeper")
 		"lamp":
 			if tale.bag.count("old_letter") > 0:
 				_uses("post")
@@ -350,6 +352,8 @@ func _fight() -> void:
 		danger = danger or f.st in ["warn", "attack"] and far < 330.0 and (f.st == "attack" or f.t > 14)
 	if best == null:
 		return
+	if best.duel != null:
+		return _duel(best)
 	var way := best.position.x - _x()
 	if good and danger and remi.on_floor and _dice.randf() < 0.16 and tap("act_dash", 50):
 		hold("act_right" if way > 0 else "act_left", 6)
@@ -367,3 +371,14 @@ func _fight() -> void:
 		tap("act_attack", 9 if good else _dice.randi_range(7, 16) if not slow else _dice.randi_range(18, 50))
 	if good and "mote" in game.tale.now.flags and _dice.randf() < 0.02:
 		tap("act_shoot", 40)
+
+
+## Rules of a person who has understood the lesson; the clumsy one errs in nearly every second blow. What it wants goes through the same keys.
+func _duel(foe: CmbFoe) -> void:
+	if _duels == null or not is_instance_valid(_duels.foe) or _duels.foe != foe:
+		_duels = CmbDuelBot.new(game.stage.scene, foe, "duel", _dice.randi() % 1000)
+		_duels.slips = 0.12 if good else 0.45 if not slow else 0.5
+	var bits := _duels.bits()
+	for one: Array in [[ActInput.LEFT, "act_left"], [ActInput.RIGHT, "act_right"], [ActInput.JUMP, "act_jump"], [ActInput.ATTACK, "act_attack"], [ActInput.DASH, "act_dash"], [CmbGuard.BIT, "act_guard"]]:
+		if bits & int(one[0]):
+			hold(one[1], 1)

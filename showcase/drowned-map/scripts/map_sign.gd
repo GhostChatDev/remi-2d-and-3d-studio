@@ -34,6 +34,11 @@ static func put(world: Node, at: Vector2, words_: String, actions_: Array, scree
 	return s
 
 
+## What stands on the key; "..." is a breath between two of them.
+func _says(a: String) -> String:
+	return a if a == "..." else screens.button_name(a)
+
+
 func goes() -> void:
 	_goes = 1
 
@@ -44,7 +49,7 @@ func _physics_process(_delta: float) -> void:
 		_goes += 1
 		if _goes > 24:
 			queue_free()
-	var named := actions.map(func(a: String) -> String: return screens.button_name(a))
+	var named := actions.map(func(a: String) -> String: return _says(a))
 	if named != _names or _t < 40 or _goes > 0 or _t % 6 == 0:
 		_names = named
 		queue_redraw()
@@ -87,13 +92,13 @@ func _key_wide(word: String) -> float:
 func _wide() -> float:
 	var w := 0.0
 	for a: String in actions:
-		w += _key_wide(screens.button_name(a)) + 14.0
+		w += _key_wide(_says(a)) + 14.0
 	return maxf(w, _font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x)
 
 
 ## The keys one after the other; the one whose turn it is lies lower, so the rhythm is seen.
 func _keys(at: Vector2) -> void:
-	var all := actions.map(func(a: String) -> String: return screens.button_name(a))
+	var all := actions.map(func(a: String) -> String: return _says(a))
 	var wide := -14.0
 	for word: String in all:
 		wide += _key_wide(word) + 14.0

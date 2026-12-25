@@ -125,6 +125,7 @@ func _exit_tree() -> void:
 	get_tree().paused = false
 	TchPad.finish()
 	ActStep.reset()
+	CmbGuard.way = "duel"
 
 
 func _notification(what: int) -> void:
@@ -253,6 +254,7 @@ func build() -> void:
 	_empty()
 	var n := tale.now
 	var row: Dictionary = MapStage.book()[n.room]
+	CmbGuard.way = "story" if MapSettings.is_on("easy") else "duel"        # more time to repel, and blows that hurt less
 	SkillBook.book()
 	tale.more = {"health": SkillBook.sums(tale).get("health", 0)}
 	stage = MapStage.make(view.world, n.room, {"hour": MapSaves.hour(tale, row.hour), "lamps": bool(row.get("lamps", true)) and not is_dark(), "calm": ActJuice.calm, "list": _list(), "seed": 7 + int(n.day)})
@@ -311,6 +313,7 @@ func _list() -> CmbList:
 
 ## After a screen was shut: other things he wears, other points.
 func _arm() -> void:
+	CmbGuard.way = "story" if MapSettings.is_on("easy") else "duel"
 	_slots()
 	if stage == null or tale.now.room == "" or stage.remi.st == "dead":
 		return
@@ -500,6 +503,8 @@ func _shows(t: TalThing) -> void:
 		"find":
 			if t.what == "old_letter":
 				things.show_at("nets", foot)
+			elif t.what == "toll_slip":
+				things.show_at("slip", foot + Vector2(0, -34), 0.07 * sin(Engine.get_physics_frames() * 0.05))
 			elif t.what == "odo_compass":            # it hangs at the broken lamp and swings a little
 				things.show_at("compass", foot + Vector2(-34, -246), 0.10 * sin(Engine.get_physics_frames() * 0.035))
 		"person":

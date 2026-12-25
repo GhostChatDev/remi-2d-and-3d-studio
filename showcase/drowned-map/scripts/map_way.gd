@@ -22,6 +22,8 @@ static func of(g: MapGame) -> MapWay:
 	w.game = g
 	w.stage = g.stage
 	for row: Array in g.stage.row.get("bars", []):
+		if row.size() > 3 and row[3] in g.tale.now.flags:       # it was opened long ago
+			continue
 		w.bars.append(MapBar.put(g, row[1], float(row[0]), row[2] if row.size() > 2 else ""))
 	return w
 

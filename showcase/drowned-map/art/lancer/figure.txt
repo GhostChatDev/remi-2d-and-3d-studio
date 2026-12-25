@@ -1,0 +1,17 @@
+// A lancer of the toll road: thin, bent, a wide hat of reeds that hides his eyes, a long spear. He was hired to guard a gate, and nobody ever told him to stop.
+name: Lancer
+body: man, thin
+age: 60
+skin: #6b6f5e
+hair: none
+hat: reed, #b59a52, second #7d6a36, band #4f6a4a, wide 0.25
+mask: #4a4a3c, second #2f3029, mark #6f6a4a
+shirt: #5d6a45, sleeve 2, loose 0.016
+coat: #7c8a4e, lining #46502f, edge #a89a5a, sleeve 0, low 0.20, gap 26, open 0.05, flare 0.05
+trousers: #454636, loose 0.020
+boots: #3a3228, high 0.42, top #5e5238, sole #241e1e
+sash: #8a5a34, high 0.045, long 0.22
+wraps: #a39a78
+weapon: spear, #8f7440, metal #9fa8a2, wrap #4a3a26, tie #b5782f, long 0.95
+tall: 1.05
+picture: 768

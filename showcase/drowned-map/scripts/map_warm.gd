@@ -18,9 +18,10 @@ static func up(stage: MapStage) -> void:
 	w.modulate.a = COVER
 	w.z_index = 50
 	for n: String in names:
-		var foe := MapFoe.called(n, MapStage.TALL) as MapFoe
+		var duels := CmbDuel.knows(n)
+		var foe: CmbFoe = CmbFoe.called("grunt", MapStage.TALL, CmbDuel.body_of(n)) if duels else MapFoe.called(n, MapStage.TALL)
 		widest = maxi(widest, foe.size.x)
-		var folder := MapFoe.at_home("art/" + str(foe.data.looks))
+		var folder := MapFoe.at_home("art/" + (n if duels else str(foe.data.looks)))
 		PntFigure.open(folder)
 		if DisplayServer.get_name() != "headless":
 			var who := Node2D.new()
@@ -47,6 +48,8 @@ static func foes_of(room: String) -> Array[String]:
 		for n: String in beat.get("foes", []):
 			if not n in out:
 				out.append(n)
+	if MapStage.book()[room].has("keeper"):
+		out.append(MapStage.book()[room].keeper[0])
 	return out
 
 
