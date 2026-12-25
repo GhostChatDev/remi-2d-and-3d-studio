@@ -8,6 +8,7 @@ signal used(id: String)
 signal refused(id: String)                 # not enough mana
 
 const CHORDS: Dictionary = {ActInput.ATTACK: 0, ActInput.SHOOT: 1, ActInput.JUMP: 2}
+const OLD: Array[String] = ["wind_dash", "ink_wave", "pencil_slam"]             # these live here, all others in RemiArts
 const NOT_FROM: Array[String] = ["dead", "fallen", "thrown", "beetle", "up", "snatched", "hurt", "tongue", "swing", "ledge", "climb"]
 const DASH: float = 0.165                  # body heights a step, in the wind
 const RISE: Vector2 = Vector2(0.105, 13)   # before the slam: up, body heights a step, and for so many steps
@@ -21,6 +22,9 @@ const GUSTS: Array = [[0.30, 0.9, 0.16], [0.56, 1.5, 0.24], [0.80, 1.1, 0.20], [
 const MOST_BITS: int = 90
 
 var hero: RemiHero
+var arts: RemiArts = null                 # what the later ones leave behind them
+var _move: String = ""                     # the blow of his list that is seen while he casts
+var _cast: bool = false
 var mana: float = 40.0
 var most: float = 100.0
 var thrift: float = 0.0
@@ -89,6 +93,9 @@ func uses(id: String) -> bool:
 		SndBox.play("duel_no_mana", hero, 0.0)
 		refused.emit(id)
 		return false
+	if arts != null and not arts.may(id):
+		SndBox.play("duel_no_mana", hero, 0.0)
+		return false
 	mana -= cost(id)
 	now = id
 	hero.forgets()
@@ -110,7 +117,12 @@ func uses(id: String) -> bool:
 
 func _begins(id: String) -> void:
 	hero.go("stand" if hero.on_floor else "air")
-	hero.start_attack(id)
+	_move = SkillBook.row(id).move
+	_cast = false
+	if id == "leaf_step":                       # first he is gone, then he strikes
+		arts.begins(id)
+		_cast = true
+	hero.start_attack(_move)
 	if id == "wind_dash":
 		SndBox.play("duel_gust", hero, 0.03)
 		hero.hurt.safe = maxi(hero.hurt.safe, 26)
@@ -132,9 +144,15 @@ func runs() -> void:
 		if _rising == 0:
 			_begins(now)
 		return
+	if arts != null:
+		arts.step()
 	if now == "":
 		return
-	var goes := hero.st == "attack" and hero.attack != null and hero.attack.name == now
+	if arts != null and arts.holds > 0:
+		if now != "thousand_strokes" and hero.st != "attack" and hero.on_floor:
+			hero.vel = Vector2.ZERO
+		return
+	var goes := hero.st == "attack" and hero.attack != null and hero.attack.name == _move
 	if now == "pencil_slam" and not _quake and (hero.on_floor or not goes):
 		_quake = true
 		if hero.on_floor:
@@ -143,6 +161,10 @@ func runs() -> void:
 		now = ""
 		return
 	var t := hero.t - hero.attack.startup
+	if t >= 0 and not _cast and not now in OLD:
+		_cast = true
+		arts.begins(now)
+		return
 	match now:
 		"wind_dash":
 			if t >= 0 and t < hero.attack.active:
@@ -394,10 +416,16 @@ func _rolls(b: Dictionary, tall: float) -> void:
 		b.age = int(ROLLS.y)
 
 
+## The ground under or over a place near his feet: the ledge he stands on if it goes on there, else the way itself, uphill too.
 static func floor_under(at: Vector2) -> float:
 	for map in ActWorld.maps:
 		if map.has_method("stands"):
 			var y: float = map.call("stands", at.x, at.y - 60.0)
+			if y < at.y + 40.0:
+				return y
+			var way: float = map.call("way", at.x) if map.has_method("way") else y
+			if absf(way - at.y) < 320.0:
+				return way
 			if y < at.y + 260.0:
 				return y
 	return at.y

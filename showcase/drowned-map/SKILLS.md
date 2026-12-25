@@ -1,6 +1,6 @@
 # Rose, mana and the 30 skills: the plan
 
-State, 25 December 2026, the owner said "Build it, Mote is Rose". Built: mana, bars, gold from foes, the wind, three active skills (Wind dash, Wall of wind, Pencil slam), Rose's page, 19 skills that work by themselves. Open: 5 active skills, 3 ultimates, Rose's three gifts, taking points back, the shop and the pencils, balance. Numbers are first guesses, to be tuned by playing.
+State, 25 December 2026: **all 30 skills are built**, with mana, bars, gold from foes, Rose's page, his three gifts and taking points back for 50 gold (`test_skill_rules`). The later ones live in `scripts/remi_arts.gd`. Open: the shop and the pencils, sounds of their own for the later skills, balance over the whole story. The damage of the ultimates is a first guess.
 
 ## What the player feels
 Fight → experience and gold → a new level → a point → a new skill that is seen at once. After every room something is nearly within reach.

@@ -56,7 +56,26 @@ static func sums(tale: TalGame) -> Dictionary:
 	for id: String in tale.now.skills:
 		for word: String in row(id).get("gives", {}):
 			out[word] = out.get(word, 0) + row(id).gives[word]
+	for branch: String in book().gifts:           # Rose's three, by themselves
+		var g: Dictionary = book().gifts[branch]
+		if many(tale, branch) >= int(g.needs):
+			out[g.gives] = g.much
 	return out
+
+
+## All points back for gold. The present of Rose stays.
+static func forgets(tale: TalGame) -> bool:
+	var gone: Array = tale.now.skills.filter(func(id: String) -> bool: return book().skills.has(id) and id != book().gift)
+	if gone.is_empty() or tale.now.coins < int(book().forgets):
+		return false
+	tale.bag.pay_in(-int(book().forgets))
+	for id: String in gone:
+		tale.now.skills.erase(id)
+	tale.now.free += gone.size()
+	tale.more = {"health": sums(tale).get("health", 0)}
+	tale.now.health = mini(tale.now.health, tale.most_health())
+	tale.changed.emit()
+	return true
 
 
 ## Quicker strokes and heavier wood, in a list that is read afresh.

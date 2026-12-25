@@ -45,7 +45,12 @@ func _init() -> void:
 	skill.hero = self
 	dodge.hero = self
 	add_child(skill)
+	skill.arts = RemiArts.new()
+	skill.arts.hero = self
+	add_child(skill.arts)
 	repelled.connect(func(_hit: Dictionary, _chain: int, _at: Vector2) -> void: skill.gain(float(SkillBook.book().mana.repel)); _answers = 60)
+	guarded.connect(_thorns)
+	dodged.connect(func(_k: String, _f: CmbFoe) -> void: _tailwind = 180 if gifts.has("tailwind") else 0)
 
 
 func takes(from: CmbList, tall_px: float = 240.0) -> void:
@@ -72,6 +77,8 @@ func takes(from: CmbList, tall_px: float = 240.0) -> void:
 
 
 var _turned: bool = false
+var _tailwind: int = 0                     # steps in which he runs faster, Rose's gift after a dodge
+var _dew: int = 0                          # the last twenty of a chain that brought mana
 var gifts: Dictionary = {}                 # what his skills give together (SkillBook.sums)
 var _luck := RandomNumberGenerator.new()
 var _answers: int = 0                      # steps in which a stroke after a repel still counts twice
@@ -95,6 +102,7 @@ func gifted(sum: Dictionary) -> void:
 func _step() -> void:
 	_answers = maxi(_answers - 1, 0)
 	sharp = maxi(sharp - 1, 0)
+	_tailwind = maxi(_tailwind - 1, 0)
 	if st == "attack" and gifts.has("flow") and _steps % 7 == 0 and CmbCounter.current != null and CmbCounter.current.count >= 30 and not attack.is_active(t):
 		t += 1
 	if on_floor or st in ["wall", "ledge", "swing"]:
@@ -222,6 +230,11 @@ func _answer(results: Array[Dictionary]) -> void:
 	super(results)
 	if skill.now == "":
 		skill.gain(float(SkillBook.book().mana.hit) * results.size())
+	if gifts.has("dew") and CmbCounter.current != null:
+		var twenty := CmbCounter.current.count / 20
+		if twenty > _dew:
+			skill.gain(float(gifts.dew))
+		_dew = twenty
 
 
 func _hit_with(r: Rect2i) -> void:
@@ -283,6 +296,8 @@ func _stand() -> void:
 	var usual := feel.run_speed
 	if in_water or strolls:
 		feel.run_speed *= WADES if in_water else STROLL
+	elif _tailwind > 0:
+		feel.run_speed *= 1.0 + float(gifts.get("tailwind", 0.0))
 	super()
 	feel.run_speed = usual
 
@@ -314,6 +329,14 @@ func _sparks() -> void:
 func take(hit: Dictionary) -> String:
 	if st in ["beetle", "up", "snatched"]:
 		return "miss"
+	if skill.arts.bark > 0 and hit.get("kind", "") == "blow":            # bark: it costs him something, and he does not even look up
+		var left := maxi(roundi(float(hit.get("damage", 1)) * RemiArts.BARK.y), 1)
+		if left < hp:
+			hp -= left
+			hurt.safe = maxi(hurt.safe, 22)
+			SndBox.play("duel_block", self, 0.05)
+			_thorns(hit)
+			return "block"
 	var flew := not on_floor
 	var looks := facing
 	var got := super(hit)
@@ -326,6 +349,13 @@ func take(hit: Dictionary) -> String:
 		facing = looks                         # from behind he does not turn round first
 		vel = Vector2(away, -1.0) * STEPS_BACK * feel.size.y / 60.0 * clampf(ActWeight.of(hit.get("weight", 1)), 1, 2)
 	return got
+
+
+## Rose's gift for strength: who strikes at his guard or his bark is pricked.
+func _thorns(hit: Dictionary) -> void:
+	var f: Variant = hit.get("from")
+	if gifts.has("thorns") and f is CmbFoe and is_instance_valid(f) and f.st != "dead" and f.duel == null:
+		ActBox.strike(ActBox.HERO, (f as CmbFoe).box(), {"name": "thorns", "damage": int(gifts.thorns), "knock": facing * 0.6 * feel.size.y / 60.0, "lifts": 0.0, "pop": 0.0, "stun": 16, "freeze": 0, "weight": 1, "cost": 0.0, "from": self, "dir": facing, "kind": "blow"}, {})
 
 
 ## In the air a repel gives him his pond leap back, and wheel and whirligig with it.

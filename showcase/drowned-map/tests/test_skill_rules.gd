@@ -19,6 +19,8 @@ func run() -> void:
 	await _felt()
 	await _mana()
 	await _three()
+	await _later()
+	_gifts()
 	await _page()
 
 
@@ -65,7 +67,7 @@ func _order() -> void:
 	check(not SkillBook.learn(tale, "wind_dash"), "the third needs two before it")
 	check(SkillBook.learn(tale, "quick_hands") and SkillBook.learn(tale, "light_feet") and SkillBook.learn(tale, "wind_dash"), "then it comes")
 	check(tale.now.free == 27 and not SkillBook.learn(tale, "wind_dash"), "each costs a point, and only once")
-	check(not SkillBook.may(tale, "leaf_step"), "what is not finished can't be bought")
+	check(not SkillBook.may(tale, "leaf_step"), "the eighth needs seven before it")
 	var before := tale.most_health()
 	SkillBook.learn(tale, "thick_skin")
 	check(tale.most_health() == before + 20, "thick skin is 20 more health: %d" % tale.most_health())
@@ -157,3 +159,80 @@ func _page() -> void:
 	check(game.tale.now["slots"] == ["", "wind_dash", ""], "a skill goes to the next button: %s" % [game.tale.now["slots"]])
 	game.screens.close()
 	await frames(3)
+
+
+## The later ones: each does what Rose's page says, and leaves nothing behind.
+func _later() -> void:
+	var remi := game.stage.remi
+	remi.gifts = {}
+	for b: MapBar in game.play.way.bars:           # the bars of the story would keep him
+		b.queue_free()
+	game.play.way.bars.clear()
+	await frames(2)
+	for one: String in ["leaf_step", "bark", "drawn_bird", "healing_colour", "blot", "thousand_strokes", "great_tree", "living_map"]:
+		for f in CmbFoe.all.duplicate():
+			f.free()
+		var here := 1300.0 if one == "leaf_step" else 2600.0       # there is no bar of the story near
+		remi.place(game.stage.stands(here))
+		remi.go("stand")
+		remi.facing = 1
+		remi.hp = 40
+		remi.skill.arts.bark = 0
+		remi.skill.arts._things.clear()
+		await frames(20)
+		var foes := game.stage.call_foes(["nibbler", "nibbler_small", "nibbler"], [game.stage.stands(here + 390.0)], {})
+		for f: MapFoe in foes:
+			f.rest_left = 9999
+		await frames(3)
+		var hp := 0
+		for f: MapFoe in foes:
+			hp += f.hp
+		remi.skill.mana = 100.0
+		var worked := remi.skill.uses(one)
+		var at_once := remi.position.x                # later the story may bring him back before one of its bars
+		var first: float = foes[0].position.x
+		var walked := 0.0
+		for i in 150:
+			await physics_frame
+			if one == "bark" and i == 40:
+				remi.hurt.safe = 0
+				remi.take({"damage": 10, "dir": -1, "kind": "blow", "weight": 4, "name": "x", "from": foes[0]})
+				walked = remi.position.x
+		var left := 0
+		for f: Variant in foes:
+			left += f.hp if is_instance_valid(f) and f.st != "dead" else 0
+		check(worked and remi.skill.mana <= 100.0 - remi.skill.cost(one) + 30.0, one + ": cast and paid, %.0f" % remi.skill.mana)
+		match one:
+			"leaf_step": check(at_once > first + 150.0 and remi.sharp >= 0 and left < hp, "he stands behind it: %.0f, and strikes" % (at_once - first))
+			"bark": check(remi.hp == 34 and remi.st == "stand" and absf(remi.position.x - walked) < 4.0, "six of ten, and nothing throws him: %d %s" % [remi.hp, remi.st])
+			"healing_colour": check(remi.hp == 75, "35 more health: %d" % remi.hp)
+			"blot": check(remi.skill.arts._slowed.size() >= 1, "they stand in it and are slow: %d" % remi.skill.arts._slowed.size())
+			"drawn_bird": check(hp - left >= 40, "it finds them: %d" % (hp - left))
+			_: check(hp - left >= 75, "%s: all of them feel it: %d" % [one, hp - left])
+		if one == "blot":
+			var f: MapFoe = foes[2]
+			remi.place(game.stage.stands(f.position.x - 420.0))
+			var steps := f.steps
+			await frames(40)
+			check(absi(f.steps - steps - 20) <= 6, "half as fast: %d of 40 steps" % (f.steps - steps))
+			remi.skill.arts._things.clear()
+			await frames(3)
+			check(f.is_physics_processing() and remi.skill.arts._slowed.is_empty(), "and free again when it dries")
+		await frames(60)
+		check(remi.st == "stand" and remi.skill.now == "" and remi.skill.arts.holds == 0, one + ": he stands again, %s %s" % [remi.st, remi.skill.now])
+	remi.hp = remi.feel.max_hp
+	remi.skill.mana = 100.0
+	check(not remi.skill.uses("healing_colour") and remi.skill.mana == 100.0, "whoever is whole pays nothing for healing")
+
+
+## Four in a branch: Rose adds something. And all points come back for gold.
+func _gifts() -> void:
+	var tale := game.tale
+	tale.now.skills = ["quick_hands", "light_feet", "wind_dash", "long_roll", "thick_skin", "firm_grip", "heavy_wood"]
+	var sum := SkillBook.sums(tale)
+	check(sum.has("tailwind") and not sum.has("thorns") and not sum.has("dew"), "four of agility bring the tailwind, three of strength no thorns yet: %s" % [sum])
+	tale.now.free = 0
+	tale.now.coins = 10
+	check(not SkillBook.forgets(tale), "without gold nothing is forgotten")
+	tale.now.coins = 80
+	check(SkillBook.forgets(tale) and tale.now.free == 6 and tale.now.skills == ["wind_dash"] and tale.now.coins == 30, "six points back, the present stays: %d %s %d" % [tale.now.free, tale.now.skills, tale.now.coins])
