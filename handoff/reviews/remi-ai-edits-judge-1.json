@@ -1,0 +1,257 @@
+{
+ "person": {
+  "mark": 6.5,
+  "good": [
+   "The box is understood at once: one field, the price directly above one button, and the hint changes to 'This one I can do myself. It costs nothing.' while typing (s/kid390-01-box.png, 02-typed.png).",
+   "Bad typing is handled very well and for free: 'mak the froggy go fastr', 'nite and moar coins plz', 'blu frog plz', 'hop hop hop higher!!!', 'he is to slow and its to dark'.",
+   "The card is good: before/after with a slider, big Keep and Undo, a list of what changed, and the cost. A look change shows from near, a room change shows the place that changed. A mixed look and room change shows both pictures (s/par1280-03-party.png).",
+   "The round looks calm: four plain steps, Stop always in view, the game unchanged meanwhile. Stop, reload before Keep ('Put it in'), Play before Keep and the way back to the card all worked.",
+   "Mixed wishes are honest after the tap: the small part is done and the big one stands there with 'Keep, and build the rest' (s/par1280-06-cake.png, 12-boss.png).",
+   "Light and dark both look tidy at 360x740, 390x844, 740x360, 1280x860 and 1440x900, each tried in one of the two looks. No sideways overflow seen in the pictures. No page or console error in any run, and no request left the machine.",
+   "Code and HTML typed as a wish did no harm. A double tap on 'Change it here' with a free wish did it only once."
+  ],
+  "faults": [
+   {
+    "what": "A quick double tap on Undo pays for the same wish again. The first tap takes the change back. The second lands on 'Change it here', which now stands at the same place with the old wish still in the box. The person pays 58 credits more and the change they just threw away comes back.",
+    "where": "page/builder.js:40 (the button 'Change it here' is not wrapped in late(), the buttons of the card are). Card and box, tool Build inside Ghost Chat.",
+    "proof": "Wish 'halloween', card, two real taps about 180 ms apart on Undo. At 390x844 the asks went from 1 to 2 and the card came back with 58 credits; the same at 1280x860 with the mouse. At 360x740 it did not happen, because the button stands elsewhere there. Pictures: judge-person/f1.png, s/dbl390-1.png, dbl390-2.png, dbl390-3.png.",
+    "mend": "Wrap change (and go) in late(), as the card's buttons are. Better too: after Undo no paid ask for the same wish within a second or so. Add a browser test: double tap on Undo, asks stays 1.",
+    "weight": "must"
+   },
+   {
+    "what": "'more X less Y' does the opposite of the wish, and the card says 'Done, and it cost nothing'.",
+    "where": "page/wish.js:116 ('less' anywhere in the clause turns the jump down) with page/helper.js used()/one(), which counts it as understood whole",
+    "proof": "'more jump less speed' in the room: Jump 50 to 30, speed untouched, 'Lower jumps now. Try one.' (s/kid390-09-opposite.png). By the rules alone (node, not in the browser): 'less speed more jump and night' also lowers the jump, and 'more speed less jump' changes only the jump.",
+    "mend": "Cut a clause before each 'more/less/fewer' and judge each piece alone. If two dials are named and only one changes, it is not understood whole.",
+    "weight": "must"
+   },
+   {
+    "what": "In run and shoot, wishes about what the foes or the boss shoot change the hero's own gun instead, and make the game harder. 'No enemies only boss' takes away the boss and leaves the foes.",
+    "where": "page/wish.js:177 and :184 (the gun and the boss are found without asking whose they are); helper.js one() lets it through as free",
+    "proof": "1440x900 dark, run-shoot. 'foes shoot less': Weight of a shot 50 to 30. 'less bullets from foes' and 'boss shoots slower': How fast he shoots 50 to 30. 'no enemies only boss': Big ones 1 to 0, foes stay 3 (s/dev1440-02-onlyboss.png, 03.png, 04-bullets.png).",
+    "mend": "If foe, enemy or boss stands in the same clause as shoot or bullet, use the dial for their sparks, or do not count it as understood. 'only X' keeps X: treat 'only boss' as unsure.",
+    "weight": "must"
+   },
+   {
+    "what": "Half is done and nothing says so: numbers and places in the wish are dropped, although every word counts as understood.",
+    "where": "page/helper.js used() checks words, not whether each one did something",
+    "proof": "'jump 80 speed 20': only the jump. '3 foes 3 coins 3 spikes': only the foes. 'five foes at the light': 5 foes in the whole room, 2 of them near the light, 'That makes 5 foes.' 'foes=0;coins=20': foes 1 to 3. 'coins that run away': the hero runs faster. All said 'Done, and it cost nothing' (s/kid390-12.png, par1280-07-foes.png, dev1440-20.png, 21.png, 22.png).",
+    "mend": "Count what is named (dials, things, numbers, places) against what changed. If one is left over, say it on the card ('Speed I did not get') or send it to the ask. Words of place such as 'at the' or 'by the', and 'that', make it unsure.",
+    "weight": "must"
+   },
+   {
+    "what": "In the endless run 'easier' claims something untrue, and 'too few coins' takes coins away.",
+    "where": "page/wish.js:213 ('few' counts as less, also in 'too few'); the rule for easier answers for the hidden room and not for the road",
+    "proof": "'slower and easier': the card says 'All foes are gone.', the road still has foes 50, and a foe stands right behind the hero in the picture (s/dev1440-12-easier.png). 'too few coins': Coins 50 to 25, 'Fewer now: coins.' (s/dev1440-11-few.png).",
+    "mend": "On a road 'easier' turns the road's dials (foes, spikes, holes). 'too few' and 'not enough' mean more. General guard: a sentence about something that is not in the list of changes is not said.",
+    "weight": "must"
+   },
+   {
+    "what": "A name swallows the rest of the wish. The game is then called 'Emma and make it pink' and nothing is pink.",
+    "where": "page/wish.js:102 and page/helper.js:40 (NAMED takes everything to the end of the line, so the leftover never makes it unsure)",
+    "proof": "'call it Emma and make it pink' at 1280x860: title 'Emma and make it pink', 'I like the sound of that.' (s/par1280-02-emma.png). 'call it Tom and make it night' works, so it depends on the word that follows. For a parent this is likely the first wish of all.",
+    "mend": "End the name before 'and make', 'and add', 'and give', 'and put' and the like, whatever follows. Leave the rest to the rules or the ask. Quotation marks keep a longer name.",
+    "weight": "must"
+   },
+   {
+    "what": "Without Ghost Chat, as on the live page, the button that does the free wish cannot be seen on a phone. It lies below four big ideas and four builder cards, the words 'It costs nothing' even further down.",
+    "where": "page/builder.js box(), the branch without offer: view.append(chips, 'Who builds it', cards, go, hint)",
+    "proof": "'blue frog' typed: at 390x844 the button begins at y=1162 and the visible part ends at 771; at 360x740 1162 against 667. At 1280x860 the hint under it is cut by the edge. (s/al390-typed.png, al360-typed.png, alone1280-06-undone.png)",
+    "mend": "When the wish is free, put hint and button right under the field, as inside Ghost Chat, and the builders below. Bring button and price into one order in both cases.",
+    "weight": "must"
+   },
+   {
+    "what": "Easy wishes that Remi has dials for go to a paid ask, and without Ghost Chat to an order for a whole builder.",
+    "where": "page/helper.js USED list and page/wish.js",
+    "proof": "Paid price shown and asked: 'stop the music', 'mute', 'please stop shaking', 'SUPER FAST pls', 'red frog blue apron', 'make him green and call him Bob', 'fire rate 100'. Alone, 'stop the music' offers 'Copy the order for Ghost Gamer' (s/alone390-03-order.png). 'turn off the music', 'no shaking' and 'red frog with a blue apron' are free (by the rules, node).",
+    "mend": "Teach the free rules: stop = no for music, sound and shaking; mute; super and very; two colours before two things; 'call him' beside another wish; the gun's dials by name and number.",
+    "weight": "should"
+   },
+   {
+    "what": "The price before the tap is wrong for questions and for things that need no change: 'About 60 credits a try' stands there although it costs nothing. The other way round, a wish with a big half is announced as if Remi did all of it.",
+    "where": "page/builder.js:55 (only 'free' and 'big' have words, 'answer' falls into the price)",
+    "proof": "'how does this work?', 'undo' and '{\"world\":{\"time\":\"night\"}}' at night: price shown, then 0 asks and 'That I answered up there, for free.' (s/dev1440-28-q.png). 'boss fight at the end and make it night': hint 'This one I can do myself. It costs nothing.', then 'Too big for here: boss fight at the end' (s/par1280-12-boss.png).",
+    "mend": "For answer: 'That I can answer. It costs nothing.' For free with a big part: 'Part of it I do myself, for free. The rest is for Ghost Code.'",
+    "weight": "should"
+   },
+   {
+    "what": "On a phone the list of what changed, Remi's sentence and the cost lie below the fold when there is a picture, and nothing hints at them. After a paid wish the person sees 'Here it is', Keep and Undo, but not what it cost.",
+    "where": "The card at 390x844 and 740x360; at 360x740 only the first line shows",
+    "proof": "s/dbl390-1.png (paid, neither words nor cost in sight), s/kid390-07-nite.png, s/side740-04-card.png, s/p360-02-card.png",
+    "mend": "Put the cost into the heading ('Here it is, 58 credits') and one short line of changes between picture and buttons, or into Remi's bubble instead of 'There it is, and it runs already'.",
+    "weight": "should"
+   },
+   {
+    "what": "Once the picture has come to rest, 'Before' often shows an empty wall. The line stands left of what changed, so the old hero or the place before cannot be seen without dragging, and nothing says that one can drag.",
+    "where": "page/builder.js compare(), start value 26 and the line's resting place",
+    "proof": "Blue frog, witch, stronger room: s/alone390-02-card.png, z2-card.png, par1280-06-cake.png, par1280-07-foes.png. Only while the line sweeps past does one see the old one (s/dbl390-1.png).",
+    "mend": "Let the line rest in the middle of what changed, or show the hero whole twice side by side. Add a small 'Slide' or arrows on the handle.",
+    "weight": "should"
+   },
+   {
+    "what": "When the kind of game changes there is one picture without 'Before' and 'After', and the list says 'Room redrawn' beside it. For stairs or gaps 'Room redrawn' is all the list says.",
+    "where": "page/builder.js compare(), when pic.before is empty; page/exact.js lines()",
+    "proof": "'make it a run and shoot game' (s/dev1440-23-kind.png); 'stairs to the light' and 'more gaps', each 116 credits (s/par1280-09-stairs.png, dev1440-08-gaps.png)",
+    "mend": "Show the old game too, small and beside it, or write 'After' on the picture. No 'Room redrawn' with a new kind. For blocks: 'New blocks: 8' or the place ('near the light').",
+    "weight": "should"
+   },
+   {
+    "what": "Some words do not sound like Remi: 'One feels this one: press Play and try it.', 'Skin as painted to red', 'Find the light to Run and shoot', 'Big ones 1 to 0', 'drawn things two'. He also repeats a word he misheard.",
+    "where": "page/builder.js:122 and priced(), page/exact.js lines(), page/words.js",
+    "proof": "s/kid390-04-card.png ('make the foggy go faster': Quick feet!, for 'froggy'), s/par1280-03-party.png, s/dev1440-23-kind.png, s/dev1440-02-onlyboss.png",
+    "mend": "'You can feel this one. Press Play!', 'Skin: now red', 'Boss: gone', 'Towers and bridges need two tries'. Put froggy among the known words.",
+    "weight": "nice"
+   },
+   {
+    "what": "After Undo on the card Remi says 'Your game is as it was', although changes made meanwhile in the lower box stay.",
+    "where": "page/app.js:162",
+    "proof": "Alone, 1280x860: 'faster' on the card, then 'jump higher' and a new name in the lower box, then Undo. Jump stays 70 and the new name stays, but he says 'Taken back. Your game is as it was.' (s/alone1280-06-undone.png)",
+    "mend": "If something else changed meanwhile: 'Taken back. What you did yourself stays.'",
+    "weight": "nice"
+   },
+   {
+    "what": "After a reload on a phone the question that matters is cut off: 'Shall I put it i...', and the bubble touches the Play button.",
+    "where": "page/app.js:168, bubble at 390x844",
+    "proof": "s/z2-reload.png",
+    "mend": "Shorter: 'You never kept my last change. Put it in?'",
+    "weight": "nice"
+   },
+   {
+    "what": "In the endless run without Ghost Chat the ideas are those of the room, for example 'A second room behind the light', though there is neither a room nor a light.",
+    "where": "page/builder.js, chips: gun ? SHOOTS : IDEAS",
+    "proof": "s/z1-alone-run.png and the list of chips read from the page",
+    "mend": "Ideas of their own for the road, as SMALL already has, with one or two free ones first.",
+    "weight": "nice"
+   }
+  ],
+  "notChecked": [
+   "A real model: quality, time and price. All answers came from the pretend agent. For eight of my wishes I wrote its answer myself, others got its 'That one I do not know' for 58 credits, so nothing here judges how well an agent understands.",
+   "A real phone, Safari, Firefox, and the on-screen keyboard covering the box.",
+   "Screen reader, keyboard alone, less motion.",
+   "Every size in both looks: 360x740 and 1440x900 only dark, 740x360 and 1280x860 only light, 390x844 in both. The endless run and run and shoot were not seen at 740x360.",
+   "Two tabs, drawing while the agent works, a broken answer mended at the second or third try, a real sign_in or no credits (only 'busy' was tried).",
+   "The hand-over of the order into Ghost Code; I saw the button but did not tap it.",
+   "Sound, by ear.",
+   "Rule results marked 'node' come from helper.sort() run beside the page, not from taps.",
+   "All pictures and scripts lie in /tmp/claude-0/s/718680101925/scratchpad/ai/judge-person/ (single pictures in s/). About 50 wishes were typed and tapped in the browser. git status in the repository is clean, nothing was changed, and all my browsers are closed."
+  ]
+ },
+ "breaker": {
+  "mark": 6.5,
+  "good": [
+   "The strict reader (hands.js) held against about 30 broken answers I wrote: __proto__ / constructor as names, numbers as words, 1e999, 19,000 nested brackets, 3,000 unknown names, 40 steps of 6,000 cells each, start or light cleared or overdrawn, marks in the middle, CRLF. Never a throw, never a room without exactly one start and one light, slowest 44 ms.",
+   "HTML in the agent's sentence, in 'big' and in the cost is shown as plain letters; nothing ran and no img node came into the page (run b1, picture b1.png).",
+   "Messages: a sibling frame of the same origin with the right id, the page posting to itself, ids __proto__ / constructor / null / {} / the 'of', 199,000 letters of words, an answer after Stop (three times), an answer after another game was opened, a second different answer for the same id: all without effect. remi:stop was sent exactly once each time.",
+   "A tap never asked twice: double click, 5 clicks 40 ms apart, Ctrl+Enter held for 12 repeats; each both with an answer that comes at once and with an instant 'busy'. Always exactly one ask of one wish.",
+   "Reload while reading, asked, looking, at the second ask, on the card, and right after Keep or Undo: the game was as before each time, the wish stayed in the box, an unkept change was offered again, a kept one stayed. Header Undo and Redo round the card and three Undos during a round came out right.",
+   "The eyes left no trace in all three kinds: in pause, on the title, in play and while drawing, run to the end and stopped after 30 to 600 ms. Mode, coins, place, best run, sound and switches were the same, and in pause and while drawing the picture was the same to the pixel. 24 looks in a row did not grow the page's memory.",
+   "Two tabs with a round each, changes by hand and both cards open at once: nothing was lost. Remi.helper.lay by itself kept every change of the person in 4,000 random cases. A browser store filled to the last byte lost nothing.",
+   "While somebody plays or pauses on the whole screen the answer waits until they leave. A pen stroke during the landing stays, also after Undo of the agent's change. A move painted meanwhile survives.",
+   "My runs of the existing tests: node 194 of 194, browser.cjs ask-desk 58 of 58 green."
+  ],
+  "faults": [
+   {
+    "what": "What the person changed by hand while the agent worked is thrown away in silence, though README and card promise that theirs wins. It happens for drawn things (two tries): the person's change during the second try makes the light unreachable, the check finds that, and land() then takes the OLD good game, built before the person's change. Their name, hero and drawing are gone from the running game, and Keep makes that the kept state.",
+    "where": "web/remi/page/helper.js:200 (r.game = g.game) reached from helper.js:187 (if (r.good) land(r)), after laid() has already moved r.base to the person's game",
+    "proof": "Browser run b8.js: 'build a tower in the middel', held at the second ask; by hand name 'Mine Now', hero tin and a wall of 21 cells; then the answer {} came. Before: ['Mine Now','tin','21 wall cells']. On the card and after Keep: ['Little Lantern','remi','1 wall cells']. The card lists 'Name: Little Lantern, Tin to Remi, Room redrawn' as if wished; 'You changed ... meanwhile' does not appear. In node (n4.js) the wall alone is lost too.",
+    "mend": "Keep the good answer together with the base it was made from, and in land() always lay it over host.now() (lay(good.base, good.game, now)); never put a game back that was built before the person's last change. Test: at the second ask the person sets a name and draws a wall; both must be there on the card and after Keep.",
+    "weight": "must"
+   },
+   {
+    "what": "If the person's own change breaks the way to the light while the agent works, the agent gets the blame: another try is paid, the agent is told to mend a wall it never built, and the good answer that was already paid for is thrown away.",
+    "where": "web/remi/page/helper.js:180 (eyes.faults(s, r.first): r.first is the look at the game before the person's change) and helper.js:168-190",
+    "proof": "Browser run b2.js: 'make it darker but not night' (a one-try wish), a wall drawn by hand while the ask was out. Result: 2 asks, note 'That did not work out, so your game stays as it was. What stayed wrong: The light can not be reached any more ... It cost 116 credits for 2 tries.', and it is still morning. The answer (evening) was right at the first try. Same in node (n3b.js).",
+    "mend": "When laid() has laid the answer over a game changed by hand, compare with the person's own game as it is now (look at it or search its way, which costs nothing). Only a fault that game does not have counts against the answer.",
+    "weight": "must"
+   },
+   {
+    "what": "The button 'Ask Ghost Gamer, about 60 credits a try' under a note asks for the OLD wish, not for what stands in the box, pays for it and wipes the newly typed wish.",
+    "where": "web/remi/page/helper.js:235-239 (force uses last.text and overwrites the box); label made from the box in web/remi/page/builder.js:71",
+    "proof": "Browser run b2.js: 'how do i win?' (free), then the box changed to 'build a second room with a shop and rain', then that button. Sent and paid: wish 'how do i win?'. Note 'It cost 58 credits.' The box holds 'how do i win?' again, the new text is gone.",
+    "mend": "force() takes the text of the box when a box is there, or the button goes away as soon as somebody types. The agent named on the button and the one asked must come from the same text.",
+    "weight": "must"
+   },
+   {
+    "what": "Small talk and polite words are paid for, though Remi has free answers for them. 'hello', 'hi remi', 'thanks!', 'thank you', 'ok', 'cool', 'lol', 'yes', 'help', 'reset', 'start over' all go to the agent. One polite word makes a free wish a paid one: 'make it night please thank you', 'make it night now thx'. 'stop the music' is paid too.",
+    "where": "web/remi/page/helper.js:67 (an answer without an act counts only if known() knows every word); the free answers are in web/remi/page/wish.js:243 and words.js:33",
+    "proof": "n2.js: sort() gives 'ask' for all of them. Browser run b7.js: the box below the game answers 'thanks!' with 'Any time.' for free; the same in Build sent 1 ask: 'nothing is different. It cost 58 credits.'",
+    "mend": "Where wish.js has a sure answer (no order, not 'I don't know what to do'), sort() gives 'answer'. Drop greetings and thanks before counting the words. Add these lines to helper.test.js.",
+    "weight": "should"
+   },
+   {
+    "what": "If the price goes up during a round, tries 2 and 3 are asked at the new price without a word and without a tap. ASK.md itself tells Ghost Chat to send a new price at any time.",
+    "where": "web/remi/page/helper.js:144-148 and 155 (only looks whether there is an offer); nothing about it in web/remi/ASK.md",
+    "proof": "Browser run b2.js: after try 1 the frame sent the price 'about 6000 credits a try'. Asks 2 and 3 went out for the same 'of'. The work screen showed no price; the note afterwards spoke only of the cost.",
+    "mend": "Remember the price at the tap. If it differs before a later try, take the good try if there is one, else stop with a note and a button that names the new price. One line in ASK.md: the price at the first try of an 'of' holds for all its tries.",
+    "weight": "should"
+   },
+   {
+    "what": "ASK.md asks for a tap or yes in Ghost Chat's own page before the first try, but Remi's 120 seconds run while the person reads that question. There is no message for 'waiting for your yes' and no word for 'the person said no'. It also does not say who opens the sign-in after sign_in; the builders wrote that only into their notes for others.",
+    "where": "web/remi/ASK.md line 37 (point 2) and the limits table; web/remi/page/ghost.js:47 and 113; the words at builder.js work()",
+    "proof": "Browser run b9.js: the frame did not answer. After 20 s Remi said 'This one takes a while. Play meanwhile, or stop it.' After 119,960 ms: 'That took too long, so I stopped it.' plus remi:stop. The answer that came then was dropped. A new tap has another 'of', so the server would ask for a yes again.",
+    "mend": "Say in ASK.md that the clock starts with the yes, and add a message such as {type:'ghostchat:remi-change-waits', id} that stops the clock and lets Remi say 'Say yes in Ghost Chat first'. Name the error for a no (stopped) and who opens the sign-in.",
+    "weight": "should"
+   },
+   {
+    "what": "Whoever goes to another browser tab while it works gets no before and after at all, also not after coming back, and the change was put in without the test player and without the agent's own look.",
+    "where": "web/remi/page/helper.js:173-190 (goes on without a picture) and web/remi/page/eyes.js:207; the card never looks again",
+    "proof": "Browser run b7.js, frames of the page held back as in a hidden tab (timers go on), two wishes. After about 13.5 s: card 'No picture this time. The game itself shows it.', 58 credits, and for the tower only one ask. With frames running again there were still 0 pictures on the card, though the next Remi.eyes.look({}) gave one.",
+    "mend": "While document.hidden, wait before the look, as is done for somebody who plays; or at least look once more when the page is seen again and put the pictures on the card.",
+    "weight": "should"
+   },
+   {
+    "what": "Keep empties the wish list, including a wish that was added while the agent worked. It is gone without a word.",
+    "where": "web/remi/page/helper.js:247 (host.wishes(c.big))",
+    "proof": "Browser run b12.js: during a round 'give him a dragon' in the box below the game, then 'Let Ghost Gamer build it'. List: ['make it darker but not night','give him a dragon']. After Keep: [] and the box is empty.",
+    "mend": "Take only the lines of this card's wish out of the list, then add c.big.",
+    "weight": "should"
+   },
+   {
+    "what": "Some wishes count as 'understood whole' and do something else or the opposite. In run and shoot 'the foes should shoot slower' and 'boss shoots slower' slow the hero's own gun, and 'foes shoot more' makes his shots heavier. In a room 'slow jump', 'jump on foes' and 'box jump' make him jump higher.",
+    "where": "web/remi/page/helper.js USED and used(): every word is known, but not whose it is; dials in web/remi/page/wish.js:176",
+    "proof": "Browser run b12.js: 'the foes should shoot slower' gives the hint 'This one I can do myself. It costs nothing.' and then the card 'How fast he shoots 50 to 30'. There is a dial 'sparks' for just this. The others: n2.js.",
+    "mend": "A foe or boss word beside a dial of the hero or his gun is not understood whole, or goes to the dial for sparks. It is free and Undo is beside it, so not urgent.",
+    "weight": "should"
+   },
+   {
+    "what": "A Godot test hangs on the speed of the machine: it was red in both of my runs.",
+    "where": "web/remi/tests/godot/test_eyes.gd:133-134 ('most': 'long' becomes 200 ms, but the end must be time, lost or light)",
+    "proof": "node web/remi/tests/godot.js --work <copy> --only eyes, twice: 'FAIL: a try without a way ends all the same: late after 14.7 s', then 12.8 s; all the others passed. The other judge was working on the same cores (load about 8).",
+    "mend": "Allow 'late' only for this nonsense value, or give the test a second case with enough time; keep the check that an answer comes.",
+    "weight": "nice"
+   },
+   {
+    "what": "Leaving during a round never says that a try was paid. A good first try is lost on reload during the second one, while Stop at the same moment offers it. 'New game' during a round stops the work without any word; opening a game from the list does say it.",
+    "where": "web/remi/page/app.js:515 (pagehide) and 166 (unkept); app.js:303 (fresh)",
+    "proof": "Browser run b12.js: reload at the second ask: 'You left while your wish was worked on, so nothing was changed.', Redo is off, no cost named. b7.js: New game at the second ask: Remi only says 'Pick how it begins, and give it a name...'.",
+    "mend": "At pagehide with a good try, put it behind Redo as an unkept change is; name the cost; use the same sentence for New game as openGame does.",
+    "weight": "nice"
+   },
+   {
+    "what": "The number in ASK.md for the length of 'ask' is too low for run and shoot.",
+    "where": "web/remi/ASK.md, limits table ('Today 3,400 to 6,400')",
+    "proof": "Real first asks in the browser (b10.js): room 5,517, run and shoot 7,002, endless run 3,817. Later tries are longer still.",
+    "mend": "Write 3,400 to about 8,000.",
+    "weight": "nice"
+   }
+  ],
+  "answers": {
+   "paidWithoutNeed": "Yes. Small talk and polite words; a second try because of the person's own change; the old wish through the button under a note. The rule of one try for a usual wish otherwise holds.",
+   "tapAsksTwice": "No, not in any way I tried.",
+   "requestWithoutTap": "The first ask of a wish always needed a tap or Ctrl+Enter. Tries 2 and 3 come by themselves, as announced, but also after the price has changed.",
+   "askMd": "Nearly complete, and the page sends exactly the fields it names. Missing: the clock during the person's yes, a word for no, who opens the sign-in, whether the price holds for all tries. One number is out of date.",
+   "withoutGhostChat": "Remi alone: no 'Change it here' for a wish it does not understand whole, the usual 'Copy the order' button and hint, nothing sent even when go() is called by hand. Small wishes it understands are now done in Build for free, as was asked for. A friend's link does not show Build.",
+   "testsWeakened": "No. Between 22040e52 and bb02ccc1 only four existing test places changed: the usage line, the stand-in, its address with a question mark, and the file list in godot.js. All else is added.",
+   "packedGame": "The zip for a friend has none of the new page files (12 files, looked through). Its game.bin does carry behind.gd, whose only user is the eyes; I saw that name in it and did not check eyes.gd by name. The two sources are 23 KB, which does not matter. The Godot project download has neither.",
+   "ordersInWishOrName": "The quote can't be closed: line ends, fences and marks were made harmless in a run, and the name keeps only a few plain signs. Invisible letters U+E0041 do pass through in a wish, but only the person types that."
+  },
+  "notChecked": [
+   "A real model, Ghost Chat's real page and server.",
+   "A real phone, Safari, Firefox, a real hidden tab (I held back the frames, and froze the page with the browser's own command).",
+   "Whether a look can be heard, and the speed of time while somebody runs: only mode, place, coins, best run, switches and still pictures were compared. My running check was stopped by a step in the room, so it proves little.",
+   "The browser parts other than ask-desk, and the Godot tests other than eyes.",
+   "The size limit of the packed studio.",
+   "Nothing in the repository was changed. My scripts are in /tmp/claude-0/s/718680101925/scratchpad/ai/judge-breaker (about 1 MB); the big copies are deleted."
+  ]
+ }
+}

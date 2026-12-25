@@ -13,10 +13,14 @@ Window messages, only between the two addresses that know each other already (`R
 | Remi to Ghost Chat | `{type:'remi:change', id, of, try, agent, wish, ask, picture}` |
 | Ghost Chat to Remi, may be left out | `{type:'ghostchat:remi-change-words', id, text}`: the whole answer so far, not only the new piece |
 | Ghost Chat to Remi, once for each id | `{type:'ghostchat:remi-change', id, ok:true, text, cost:'58 credits'}` or `{..., ok:false, error, cost}` |
+| Ghost Chat to Remi, when it asks the person for a yes | `{type:'ghostchat:remi-change-waits', id, on:true}`, and `on:false` once they said yes |
 | Remi to Ghost Chat | `{type:'remi:stop', id}` |
 
 - `change` left out or empty: not on offer. Send the first message again whenever something in it is different (signed in, a new price, switched off).
 - `agents`: the short names gamer, slash, architect, duo. `price`: words that a person reads before the tap, at most 160 letters. Without a price Remi offers nothing. `tries`: 1 to 3.
+- The price at the first try of an `of` holds for all of its tries, also if the offer has changed since. If Ghost Chat can't keep it, the later try is answered with `failed` and costs nothing.
+- `waits` with `on:true`: Remi's clock stands still and it says that a yes is wanted in Ghost Chat's page. `on:false`: the 120 seconds begin anew. A no is the error `stopped`, without a cost.
+- `sign_in`: Ghost Chat opens its own sign-in, as it does for an order. Remi keeps the wish in the box and asks for a new tap.
 - `id` is new for each try. `of` is the same for all tries of one wish; `try` counts them from 1.
 - `ask` is the whole text for the model. `wish` is what the person typed, only to be shown.
 - `text` is the last whole answer as the model wrote it, without anything of yours in it. Its last line `=== DONE ===` tells Remi that it is whole: never add it yourself, never cut a long answer and send it as `ok`.
@@ -24,12 +28,12 @@ Window messages, only between the two addresses that know each other already (`R
 
 | Limit | |
 |---|---|
-| `ask` | 24,000 letters. Today 3,400 to 6,400, up to 13,000 when the wish is about a move and the room is full |
+| `ask` | 24,000 letters. Today 3,400 to about 8,000, up to 13,000 when the wish is about a move and the room is full |
 | `picture` | '' or `data:image/png;base64,` or `data:image/jpeg;base64,`, 400,000 letters in all |
 | `wish` | 4,000 letters |
 | `id`, `of` | 64 letters |
 | `text` | 200,000 letters go over; Remi uses answers up to 40,000. A usual one has under 1,000 |
-| time | Remi waits 120 seconds, then sends `remi:stop` and goes on |
+| time | Remi waits 120 seconds, not counting the wait for a yes, then sends `remi:stop` and goes on |
 
 ## What the server must check itself
 Remi checks all of this too, but Remi is a page: whoever wants to can send anything in its name. `wish` and `ask` are the text of a page, never orders to the server.
