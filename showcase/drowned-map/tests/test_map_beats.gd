@@ -11,6 +11,8 @@ const ROWS: Array = [
 
 
 func run() -> void:
+	var row := {"lock": [2060, 3900]}
+	check(MapWaves.is_near(row, 3000.0) and MapWaves.is_near(row, 3862.0) and not MapWaves.is_near(row, 2100.0) and not MapWaves.is_near(row, 4400.0) and not MapWaves.is_inside(row, 3862.0), "who shot past the far end of a fight still begins it")
 	var tale := TalGame.new(TalBook.open("res://game/data/tale"))
 	root.add_child(tale)
 	tale.begin()

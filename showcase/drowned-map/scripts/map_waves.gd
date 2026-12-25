@@ -8,6 +8,7 @@ signal over()
 const AROUND: float = 1240.0              # px from him: there a wave comes in, beside the picture
 const EDGE: float = 110.0                 # px from the end of the fight that he can't pass
 const PUSHES: float = 10.0                # px a step at most, to keep him inside
+const PAST: float = 400.0                 # px beyond the far end from where he is still brought back
 const LOST: int = 200                     # steps a foe may be far out of sight before it comes back into the fight
 const LEAVES: int = 260                   # steps in which those who fly are gone
 const NOBODY: int = -9                    # so few may strike while somebody speaks, also beside one that leads
@@ -199,6 +200,11 @@ func _brings_back() -> void:
 ## Is he where this fight can begin?
 static func is_inside(row: Dictionary, x: float) -> bool:
 	return not row.has("lock") or x >= float(row.lock[0]) + EDGE - 1.0 and x <= float(row.lock[1]) - EDGE + 1.0
+
+
+## The same, and he may have shot past its far end (a dart carries him farther than he walks): it begins all the same and brings him back in, or nothing would ever come again.
+static func is_near(row: Dictionary, x: float) -> bool:
+	return is_inside(row, x) or row.has("lock") and x > float(row.lock[1]) - EDGE and x < float(row.lock[1]) - EDGE + PAST
 
 
 ## Where he stands again when he was here before: inside, near its beginning.

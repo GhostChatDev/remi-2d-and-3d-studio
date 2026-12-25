@@ -116,7 +116,7 @@ func _physics_process(_delta: float) -> void:
 			_calm = 0
 			stage.skin.play("staff")
 			MapSounds.play("twirl", remi.position)
-	if _breath > 0 and (beats.now().has("talk") or beats.now().has("foes")) or not beats.begun and not MapWaves.is_inside(beats.now(), remi.position.x):
+	if _breath > 0 and (beats.now().has("talk") or beats.now().has("foes")) or not beats.begun and not MapWaves.is_near(beats.now(), remi.position.x):
 		return
 	for e in beats.step(remi.position.x, remi.on_floor):
 		match e[0]:

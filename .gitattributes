@@ -2,6 +2,7 @@
 # A git clone still has everything. Only pictures and sounds, never code. Guard: design/source/archive.test.js
 design/**/*.png export-ignore
 handoff/pictures/*.jpg export-ignore
+handoff/unfinished/*.bundle export-ignore
 shelf/demo/*.png export-ignore
 showcase/*/shots/**/*.jpg export-ignore
 proof/arcade/games/**/*.png export-ignore
