@@ -42,6 +42,7 @@
     var out = [], start = null;
     room.forEach(function (l, y) { if (l.indexOf('P') >= 0) start = [l.indexOf('P'), y]; });
     for (var y = 3; y < HIGH - 1; y++) for (var x = 2; x < room[0].length - 2; x++) {
+      if (at(room, x, y) !== '.' || !holds(at(room, x, y + 1))) continue;      // nearly every place falls out here
       var free = true;
       for (var k = 0; k < tall && free; k++) free = at(room, x, y - k) === '.' && '#^'.indexOf(at(room, x - 1, y - k)) < 0 && '#^'.indexOf(at(room, x + 1, y - k)) < 0;
       if (free && holds(at(room, x, y + 1)) && holds(at(room, x - 1, y + 1)) && holds(at(room, x + 1, y + 1)) && Math.abs(x - start[0]) + Math.abs(y - start[1]) > 9) out.push([x, y]);

@@ -2,7 +2,7 @@
 'use strict';
 const { test } = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const C = require('../page/choices.js'), H = require('../page/helper.js'), E = require('../page/eyes.js'), W = require('../page/way.js'), R = require('../page/room.js'), X = require('../page/exact.js'), hands = require('../page/hands.js'), pretend = require('./pretend.js');
-const first = C.first(), exam = require('./exam.json').wishes, bare = (g) => ({ ...g, way: [] }), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const first = C.first(), wish = require(require('path').join(process.env.REMI_PAGE || require('path').join(__dirname, '../page'), 'wish.js')), exam = require('./exam.json').wishes, bare = (g) => ({ ...g, way: [] }), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const WAYS = {};
 /** What eyes.look() gives, without a game: the way to the light is the real one. */
 function look(o, more) {
@@ -24,32 +24,40 @@ function page(o = {}) {
 const G = (...tries) => (m) => ({ text: pretend.whole(...tries[Math.min(m.nth, tries.length) - 1]), cost: '58 credits' });
 
 test('what the word rules understand whole is done by them, and whatever they get wrong is never called whole', () => {
-  const got = { free: 0, big: 0, ask: 0, answer: 0 };
+  const got = { free: 0, big: 0, ask: 0, answer: 0 }, wrong = [];
   page();
   for (const e of exam) {
     const before = P(e), s = H.sort(e.wish, before, {}); got[s.way]++;
     if (s.way !== 'free' && s.way !== 'big') continue;
     const { remi, way, ...parts } = s.game || {};
-    assert.deepStrictEqual(pretend.judge(e, before, { parts: s.game ? parts : {}, big: s.big, words: 'yes', problems: [] }), [], e.wish);
+    const bad = pretend.judge(e, before, { parts: s.game ? parts : {}, big: s.big, words: 'yes', problems: [] }); if (bad.length) wrong.push(e.wish + ': ' + bad.join('; '));
   }
-  assert.ok(got.free >= 35 && got.big >= 5, 'most plain wishes cost nothing: ' + JSON.stringify(got));
+  assert.deepStrictEqual(wrong, []); assert.ok(got.free >= 35 && got.big >= 5, 'most plain wishes cost nothing: ' + JSON.stringify(got));
   function P(e) { return pretend.begin(e); }
 });
 test('what he knows nothing here can do costs nothing: it goes to the builders, and no price stands beside it', () => {
   page(); const way = (t, g = first) => H.sort(t, g, {}).way, gun = C.change(first, { kind: 'run-shoot' });
   for (const t of ['a dragon', 'a big dragon', 'add a dragon please', 'bigger hero', 'make him bigger', 'make the frog tiny', 'give him wings', 'can he fly', 'i want him to fly', 'a gun', 'give him a gun', 'rain', 'make it rain', 'snow', 'zombies', 'i would like a dragon', 'let him swim', 'a car', 'ein Drache', 'un dragon', 'a red dragon', 'make him very big', 'rain and thunder', 'a really huge blue dragon']) { const w = H.sort(t, first, {}); assert.ok(w.way === 'big' || w.way === 'answer', t + ': ' + w.way); }
   for (const t of ['a dragon', 'bigger hero', 'rain', 'a bow', 'a bomb', 'give him a laser']) assert.strictEqual(way(t, gun), 'big', t);
-  for (const t of ['a tower like a dragon', 'a red dragon colour for the world', 'move the light under the bridge', 'a castle of blocks', 'make the rain sound softer', 'draw a bridge in the shape of a wing', 'a black knight in a red world', 'build a tower in the middle']) assert.strictEqual(way(t), 'ask', t);
+  for (const t of ['a tower like a dragon', 'move the light under the bridge', 'a castle of blocks', 'draw a bridge in the shape of a wing', 'a black knight in a red world', 'build a tower in the middle']) assert.strictEqual(way(t), 'ask', t);
 });
 test('a word that the rules do not know, a place, a second colour: then somebody is asked', () => {
   page(); const way = (t, g = first) => H.sort(t, g, {}).way;
-  for (const t of ['put some spikes before the light', 'add a story with a wizard', 'turn the sun down a bit', 'a black knight in a red world', 'make him lean forward more when he runs', 'quiter steps', 'build a bridge with coins', 'make it night and build a tower', 'x'.repeat(200)]) assert.strictEqual(way(t), 'ask', t);
+  for (const t of ['put some spikes before the light', 'add a story with a wizard', 'turn the sun down a bit', 'a black knight in a red world', 'make him lean forward more when he runs', 'build a bridge with coins', 'make it night and build a tower', 'x'.repeat(200)]) assert.strictEqual(way(t), 'ask', t);
   for (const t of ['make it night', 'jump higher, more coins', 'the music is to loud', 'make it night but not too dark', 'maak het nacht', 'call it Salt and Pepper', 'no foes please', 'make the coin sound like a bell', 'make it night\nmore coins', 'make the foes slower and give Remi a blue scarf']) assert.strictEqual(way(t), 'free', t);
   for (const t of ['how do i win?', 'undo', 'play', 'jump 50', "don't make it night"]) assert.strictEqual(way(t), 'answer', t);
   for (const t of ['A boss at the end', 'A second room behind the light', 'A story with somebody to talk to', 'A new move for the hero', 'make it 3d']) assert.strictEqual(way(t), 'big', t);
   const roof = C.change(first, { kind: 'run-shoot' }); for (const t of ['A second gun to find on the way', 'A second road to choose']) assert.strictEqual(way(t, roof), 'big', t + ': what we suggest ourselves costs no question'); assert.notStrictEqual(way('a weaker boss', roof), 'big'); assert.strictEqual(way('   \n '), 'none');
   const own = H.sort('make the foes slower and give Remi a blue scarf', first, {}); assert.deepStrictEqual([own.game.hero.second, own.big], ['sky', ['make the foes slower']]); assert.match(own.says, /blue/);
   const two = H.sort('make it night\nmore coins', first, {}); assert.ok(two.game.world.time === 'night' && R.count(two.game.room, 'o') > R.count(first.room, 'o'));
+});
+test('a word he does not know throws no wish away: he does what he understood and says what he did not', () => {
+  page(); const box = (t, g = first) => H.sort(t, g, {}), line = (t, g = first) => H.sure(t, wish(t, g), g);
+  for (const [t, odd] of [['make him jump like a kangaroo', 'like a kangaroo'], ['faster like a rocket', 'like a rocket'], ['a red dragon colour for the world', ''], ['a river with more coins', 'a river']]) {
+    const b = box(t), l = line(t); assert.strictEqual(b.way, 'free', t); assert.ok(Object.keys(l.changes).length, t + ': done below the game too'); assert.ok(b.says && l.says);
+    if (odd) for (const s of [b.says, l.says]) assert.ok(s.endsWith('"' + odd + '" I did not understand.'), t + ': ' + s); }
+  for (const t of ['maybe more coins', "he's too slow", 'theres too many foes', 'even faster', 'i think he is too slow', 'no foes, my son is 4', 'quiter steps', 'loads of coins']) { assert.strictEqual(box(t).way, 'free', t); assert.ok(!/understand/.test(box(t).says + line(t).says), t + ': nothing is left to say'); }
+  for (const t of ['everything but the coins', 'more coins every second', 'faster unless he jumps', 'more foes when i win', 'less coins than foes', 'add a coin counter', 'make the jump button bigger', 'double tap to run faster']) { assert.notStrictEqual(box(t).way, 'free', t); assert.deepStrictEqual(line(t).changes, {}, t); }
 });
 test('a free wish: nobody is asked, one step for Undo, before and after', async () => {
   const p = page(); assert.strictEqual(await p.go('make it night'), 'free'); await wait(40);

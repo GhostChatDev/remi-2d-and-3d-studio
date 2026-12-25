@@ -17,7 +17,7 @@
   var COLOURS = [[/\b(night|dark|navy) blue\b/, 'night'], [/\b(turquoise|teal|aqua|cyan|sea)\b/, 'sea'], [/\bblue\b/, 'sky'], [/\bgreen\b/, 'leaf'], [/\b(purple|violet|lilac|lavender)\b/, 'lilac'], [/\b(pink|rose|magenta)\b/, 'rose'],
     [/\b(red|crimson|scarlet)\b/, 'red'], [/\borange\b/, 'orange'], [/\b(gold(en)?|yellow)\b/, 'gold'], [/\b(sand|beige|brown|tan|cream)\b/, 'sand'], [/\b(white|snow|silver|gr[ae]y)\b/, 'snow'], [/\b(black|coal)\b/, 'coal']];
   var LOOKS = [[/\b(remi|frog)\b/, 'remi'], [/\b(wanderer|traveller|traveler|swordsman)\b/, 'wanderer'], [/\b(tin|knight|robot|armou?r man)\b/, 'tin'], [/\b(nettle|witch|wizard|mage|hood(ed)?)\b/, 'nettle']];
-  var UNDO = /^(?:undo|go back|take (?:that|it) back|back)(?:,? (?:it was (?:better|nicer|good)(?: before)?|(?:it|that|this) (?:was|is|looks?|looked) .*|i liked .*|thanks?|thank you|sorry|it|that|this|please|again|make|now|all|everything|one step|a step|(?:the|my|your|that|this) (?:last|latest|previous)(?: \w+)?|(?:the|that) (?:change|step|thing)|what (?:you|i) .*|i just .*|i did|just))*$/;
+  var UNDO = /^(?:undo|go back|take (?:that|it) back|back)(?:,? (?:(?:the )?(?:last|changes?|last change)|to (?:before|normal|how it (?:was|used to be)|the way it was)|bro|dude|man|ok|okay|no|remi|lol|i (?:do not|don'?t) (?:like|want) (?:it|that|this)|i hate (?:it|that|this)|it was (?:better|nicer|good)(?: before)?|(?:it|that|this) (?:was|is|looks?|looked) .*|i liked .*|thanks?|thank you|sorry|it|that|this|please|again|make|now|all|everything|one step|a step|(?:the|my|your|that|this) (?:last|latest|previous)(?: \w+)?|(?:the|that) (?:change|step|thing)|what (?:you|i) .*|i just .*|i did|just))*$/;
   var AROUND = /\b(?:in|into|through|on|under|inside|before|behind) (?:an? |the |his |her |its |my |some )?(?:(?:very|all|dark|light|deep|bright) )*[a-z]+ (?:world|place|sky|room|castle|cave|forest|land|background|air|mist|fog)\b/;
   var SECOND = /\b(apron|pencil|scarf|feather|cape end|plume|lining|ribbon|second colou?r)\b/;
   var HERO = /\b(hero|him|he|his|her|she|character|player|skin|coat|jacket|armou?r|hood|cape|knight|frog|remi|tin|nettle|wanderer|suit|clothes)\b/;
@@ -378,8 +378,9 @@
     if (both) return whole({ says: 'Taken back.', act: 'undo', then: both[1] });
     if (UNDO.test(low(String(text || '')).replace(/[\s.!?]+$/, ''))) return whole({ says: 'Taken back.', act: 'undo' });      // "undo, it was better before"
     line = named.clear(String(text || '').slice(0, 300)); line = words.abroad(line) ? named.clear(words.abroad(line)) : line; free = named.spares(line);
-    a = plain(free.rest || text, now, how);
+    a = plain(free.all ? 'keep it' : free.rest || text, now, how);                // "keep the foes and coins", and nothing else
     if (Object.keys(a.changes).length && named.stays(free.rest || line, now, choices.change(now, a.changes), free.kept)) return whole({ says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: named.clear(String(text)), pose: 'think' });
+    if (/ stoves stay\..* are gone/.test(a.says || '')) a.says = a.says.replace(' Flyers and stoves stay.', '');
     return a;
   }
   /** "Undo and make it night": first the one, then the other, and that is one tap after the other for whoever does it. */
