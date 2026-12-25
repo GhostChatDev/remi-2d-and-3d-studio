@@ -17,6 +17,7 @@
   var COLOURS = [[/\b(night|dark|navy) blue\b/, 'night'], [/\b(turquoise|teal|aqua|cyan|sea)\b/, 'sea'], [/\bblue\b/, 'sky'], [/\bgreen\b/, 'leaf'], [/\b(purple|violet|lilac|lavender)\b/, 'lilac'], [/\b(pink|rose|magenta)\b/, 'rose'],
     [/\b(red|crimson|scarlet)\b/, 'red'], [/\borange\b/, 'orange'], [/\b(gold(en)?|yellow)\b/, 'gold'], [/\b(sand|beige|brown|tan|cream)\b/, 'sand'], [/\b(white|snow|silver|gr[ae]y)\b/, 'snow'], [/\b(black|coal)\b/, 'coal']];
   var LOOKS = [[/\b(remi|frog)\b/, 'remi'], [/\b(wanderer|traveller|traveler|swordsman)\b/, 'wanderer'], [/\b(tin|knight|robot|armou?r man)\b/, 'tin'], [/\b(nettle|witch|wizard|mage|hood(ed)?)\b/, 'nettle']];
+  var AROUND = /\b(?:in|into|through|on|under|inside|before|behind) (?:an? |the |his |her |its |my |some )?(?:(?:very|all|dark|light|deep|bright) )*[a-z]+ (?:world|place|sky|room|castle|cave|forest|land|background|air|mist|fog)\b/;
   var SECOND = /\b(apron|pencil|scarf|feather|cape end|plume|lining|ribbon|second colou?r)\b/;
   var HERO = /\b(hero|him|he|his|her|she|character|player|skin|coat|jacket|armou?r|hood|cape|knight|frog|remi|tin|nettle|wanderer|suit|clothes)\b/;
   var TUNES = [[/\b(pond|moonlit|slow(er)?|calm(er)?|gentle(r)?|sad(der)?)\b/, 'pond'], [/\b(clock(work)?|tick(ing)?|hurr(y|ies)|tense|scary)\b/, 'clock'], [/\b(run|harp|quick(er)?|fast(er)?|first|happ(y|ier))\b/, 'run']];
@@ -313,6 +314,9 @@
     if ((found = noise(t) || exact.dial(t, now) || sound(t, now))) return found;
     if (words.does.test(t) || SIZE.test(t)) return null;                 // "he should shoot fire" is no wish for a fiery world
     look = pick(t, LOOKS); colour = pick(t, COLOURS);
+    var around = colour && (look || HERO.test(t)) && AROUND.exec(t), air = around && pick(around[0], WORLDCOLOURS);
+    if (around) colour = pick(t.replace(around[0], ' '), COLOURS);        // a knight in a red world is not red himself
+    if (air && !colour && look && !NONE.test(t)) return world(around[0], now, { changes: { hero: { look: look } }, says: (look !== now.hero.look ? 'Here comes ' + all.heroes[look].name + '.' : '') });
     var into = /\b(?:change|turn|switch|swap|make)\b.*?\b(?:in)?to (.+)$/.exec(t);
     if (into && look && !colour) look = pick(into[1], LOOKS);             // "the frog to a cat" is no wish for the frog
     if ((look || (colour && HERO.test(t))) && NONE.test(t)) return LEAVE;
@@ -320,7 +324,7 @@
     if (colour && (look || HERO.test(t) || SECOND.test(t))) {
       var second = SECOND.test(t), other = look && look !== now.hero.look, wears = all.heroes[look || now.hero.look], hero = look ? { look: look } : {};
       hero[second ? 'second' : 'main'] = colour;
-      found = { changes: { hero: hero }, says: (other ? 'Here comes ' + wears.name + '. ' : '') + wears.zones[second ? 1 : 0][0] + ' in ' + all.colours[colour].name.toLowerCase() + '. Looks good.' };
+      found = { changes: { hero: hero }, says: (other ? 'Here comes ' + wears.name + '. ' : '') + wears.zones[second ? 1 : 0][0] + ' in ' + all.colours[colour].name.toLowerCase() + '. Looks good.' + (air ? ' The ' + around[0].replace(/^\w+ (?:(?:an?|the|his|her|its|my|some) )?/, '') + ' is not there yet.' : '') };
       t = t.replace(TINTS, ' ');                                       // a lilac hero makes no lilac world
     }
     if (found) return world(t, now, found) || found;

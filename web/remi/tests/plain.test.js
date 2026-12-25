@@ -42,6 +42,10 @@ test('"there are too many", in five languages, is free and goes down', () => {
   for (const t of ['there are too many foes', 'es gibt zu viele Gegner', 'hay demasiados enemigos', 'er zijn te veel vijanden', "il y a trop d'ennemis"]) assert.deepStrictEqual([H.sort(t, first).way, line(first, t)], ['free', 'Foes 1 to 0'], t);
   for (const t of ['no the music', 'no the foes']) assert.ok(H.sort(t, first).way !== 'free' || /No tune|Music 6 to 0|Foes 1 to 0/.test(line(first, t)), t + ': ' + line(first, t));
 });
+test('a knight in a red world is not red himself', () => {
+  for (const [t, ...may] of [['black knight in a red world', 'Remi to Tin; Armour: coal now'], ['knight in a red world', 'Remi to Tin; Mist to Ember'], ['blue frog in a green world', 'Skin: sky blue now'], ['red knight', 'Remi to Tin; Armour: red now'], ['black knight and a red world', 'Remi to Tin; Armour: coal now; Mist to Ember'], ['a red world', 'Mist to Ember'], ['frog in a pink castle', '']]) assert.ok(may.includes(line(first, t)), t + ': ' + line(first, t));
+  assert.match(wish('black knight in a red world', first).says, /coal.*The red world is not there yet/); assert.strictEqual(H.sort('black knight in a red world', first).way, 'ask');
+});
 test('what he leaves out he says', () => {
   const five = C.change(first, wish('5 foes', first).changes);
   assert.match(wish('20% more coins', first).says, /20%/); assert.match(wish('five foes at the light', five).says, /at the light/); assert.strictEqual(H.sort('five foes at the light', five).way, 'ask');
