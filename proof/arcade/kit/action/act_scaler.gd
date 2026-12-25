@@ -2,14 +2,14 @@ class_name ActScaler
 extends Node
 ## Draws a smooth picture (ActPixelView from 540 lines on) smaller and shows it large and crisp again, as far as the machine needs it. For phones.
 ##   var s := ActScaler.on(view)                 by itself: looks how long the pictures take, and goes down or up a level
-##   s.choose("fine")                            "auto", "fine", "middle", "fast": what a player sets
+##   s.choose("fine")                            "auto", "low", "medium", "high", "ultra": what a player sets (or "fine", "middle", "fast")
 ##   s.changed.connect(func(level) -> void: ...)   0 the whole picture ... 3 the smallest; whoever draws more than he has to can save too
 ## The world inside keeps its size: a hero stands where he stood, only with fewer dots.
 
 signal changed(level: int)
 
 const PARTS: Array[float] = [1.0, 0.82, 0.67, 0.5]        # of each side of the picture
-const CHOICES: Dictionary = {"auto": -1, "fine": 0, "middle": 1, "fast": 3}
+const CHOICES: Dictionary = {"auto": -1, "fine": 0, "middle": 1, "fast": 3, "ultra": 0, "high": 1, "medium": 2, "low": 3}
 const LOOKS: int = 50                      # pictures that are timed together
 const SLOW: float = 1.0 / 55.0             # seconds for one of them that are too long: a level down
 const QUICK: float = 1.0 / 58.0            # and so quick that the level above is tried

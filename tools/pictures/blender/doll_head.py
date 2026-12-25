@@ -38,6 +38,18 @@ def melt(things, cell, times, share=0.5):
     return o
 
 
+def save(pos, tri):
+    """Neighbours one after the other, and only the steps from number to number: a third of the room."""
+    tri = sorted(tri, key=min)
+    new = {}
+    for i in (i for t in tri for i in t):
+        new.setdefault(i, len(new))
+    steps = lambda a: [a[0]] + [y - x for x, y in zip(a, a[1:])]
+    order = sorted(new, key=new.get)
+    with open(OUT, "w") as f:
+        json.dump({"eyes": EYES, "pos": [steps([pos[i][k] for i in order]) for k in range(3)], "tri": [steps([new[t[k]] for t in tri]) for k in range(3)]}, f, separators=(",", ":"))
+
+
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
 head = [egg((0, 0.900, 0.016), (0.106, 0.104, 0.110)), egg((0, 0.866, 0.040), (0.088, 0.078, 0.083)), egg((0, 0.812, 0.066), (0.027, 0.034, 0.036))]
@@ -63,6 +75,5 @@ bpy.ops.object.modifier_apply(modifier="light")
 m = head.modifiers.new("tri", "TRIANGULATE")
 bpy.ops.object.modifier_apply(modifier="tri")
 d = head.data
-with open(OUT, "w") as f:
-    json.dump({"eyes": EYES, "pos": [round(c * 10000) for v in d.vertices for c in v.co], "tri": [i for p in d.polygons for i in p.vertices]}, f, separators=(",", ":"))
+save([[round(c * 10000) for c in v.co] for v in d.vertices], [list(p.vertices) for p in d.polygons])
 print("HEAD", len(d.vertices), "points", len(d.polygons), "triangles", os.path.getsize(OUT), "bytes")

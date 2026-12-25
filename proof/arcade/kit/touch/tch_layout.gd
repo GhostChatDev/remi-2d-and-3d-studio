@@ -1,8 +1,9 @@
 class_name TchLayout
 extends RefCounted
 ## Where the thumbs go: turns a short list of buttons into places on the screen, for any screen and only by maths.
-## A layout: {"move": "cross" | "cross4" | "stick" | "", "shape": "diamond" | "square", "buttons": [["A", "JUMP"], ...], "look": bool, "tap": bool,
+## A layout: {"move": "cross" | "cross4" | "joy" | "stick" | "", (joy: a stick to look at, that presses the cross) "shape": "diamond" | "square", "buttons": [["A", "JUMP"], ...], "look": bool, "tap": bool,
 ##   "beside": points of empty space on each side of the picture: cross and buttons stand there, in columns from the bottom corner up,
+##   "spots": {"X": [62, 66, 38], "MOVE": [84, 84, 56]}: own places, in points from the lower right corner (MOVE: the lower left) and radius,
 ##   "top": how many points lower pause and map stand, under a portrait}
 ## Every button is a button of a controller, so it does what the same button does there, also after the player changed the buttons.
 
@@ -27,8 +28,8 @@ const REACH: float = 2.9                 # a thumb this near the middle of the c
 
 static func problems(layout: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	if not layout.get("move", "cross") in ["cross", "cross4", "stick", ""]:
-		out.append("move is \"cross\", \"cross4\", \"stick\" or \"\"")
+	if not layout.get("move", "cross") in ["cross", "cross4", "joy", "stick", ""]:
+		out.append("move is \"cross\", \"cross4\", \"joy\", \"stick\" or \"\"")
 	if not SHAPES.has(layout.get("shape", "diamond")):
 		out.append("shape is \"diamond\" or \"square\"")
 	var ring := 0
@@ -43,8 +44,13 @@ static func problems(layout: Dictionary) -> Array[String]:
 		if (b[1] as String).length() > 8:
 			out.append("\"%s\" is too long for a button" % b[1])
 		ring += int(not SHAPES.diamond.has(b[0]) and not b[0] in ["START", "BACK"])
-	if ("UP" in seen or "DOWN" in seen) and layout.get("move", "cross") in ["cross", "cross4"]:
+	if ("UP" in seen or "DOWN" in seen) and layout.get("move", "cross") in ["cross", "cross4", "joy"]:
 		out.append("UP and DOWN are the cross itself; as buttons they need \"move\": \"stick\" or \"\"")
+	for name: String in layout.get("spots", {}):
+		var p: Variant = layout.spots[name]
+		if not (name == "MOVE" or name in seen) or not (p is Array and p.size() == 3):
+			out.append("spots: %s needs a button of that name and [x, y, radius]" % name)
+	ring -= seen.filter(func(b: String) -> bool: return layout.get("spots", {}).has(b) and not SHAPES.diamond.has(b)).size()
 	var beside: float = layout.get("beside", 0.0)
 	if beside > 0.0:
 		var side := seen.filter(func(b: String) -> bool: return not b in ["START", "BACK"]).size()
@@ -68,12 +74,16 @@ static func place(layout: Dictionary, view: Vector2, point: float) -> Dictionary
 	var middle := view - Vector2.ONE * (edge + (2.6 if shape == "diamond" else 2.25) * u)
 	var buttons: Array[Dictionary] = []
 	var ring := 0
+	var own: Dictionary = layout.get("spots", {})
 	for b: Array in layout.get("buttons", []) + [["START", ""]]:
 		var at: Vector2
 		var r := u
 		if b[0] in ["START", "BACK"]:
 			r = u * TOP
 			at = Vector2(view.x - edge - r - (0.0 if b[0] == "START" else 2.3 * r), edge + r + float(layout.get("top", 0.0)) * point)
+		elif own.has(b[0]):
+			r = float(own[b[0]][2]) * point
+			at = view - Vector2(float(own[b[0]][0]), float(own[b[0]][1])) * point
 		elif beside > 0.0:
 			var cols := columns(beside)
 			r = clampf(beside / (2.0 * cols) - GAP, LEAST, BIG) * point
@@ -93,11 +103,32 @@ static func place(layout: Dictionary, view: Vector2, point: float) -> Dictionary
 		if beside > 0.0:
 			var r := minf(PAD * u, beside * 0.5 * point - edge)
 			pad = {"at": Vector2(edge + r, view.y - 8.0 * edge - r), "r": r}
+		if own.has("MOVE"):
+			pad = {"at": Vector2(float(own.MOVE[0]) * point, view.y - float(own.MOVE[1]) * point), "r": float(own.MOVE[2]) * point}
 	return {"pad": pad, "buttons": buttons}
 
 
+## The same places as a player wants them. wish: {"size": 1.0, "moved": {"A": [x, y, size], "MOVE": [...]}}; x and y are parts of the picture. Nothing leaves the picture.
+static func wished(spots: Dictionary, wish: Dictionary, view: Vector2) -> Dictionary:
+	var k: float = wish.get("size", 1.0)
+	var moved: Dictionary = wish.get("moved", {})
+	var all: Array = spots.buttons + ([] if spots.pad.is_empty() else [spots.pad])
+	for b: Dictionary in all:
+		var name: String = b.get("name", "MOVE")
+		var corner := Vector2(0.0 if name == "MOVE" else view.x, 0.0 if name in ["START", "BACK"] else view.y)
+		b.at = corner + ((b.at as Vector2) - corner) * k
+		b.r *= k
+		var own: Variant = moved.get(name)
+		if own is Array and own.size() == 3:
+			b.at = Vector2(float(own[0]), float(own[1])) * view
+			b.r *= clampf(float(own[2]), 0.5, 2.0)
+		var edge: float = minf(b.r, minf(view.x, view.y) * 0.5)
+		b.at = (b.at as Vector2).clamp(Vector2.ONE * edge, view - Vector2.ONE * edge)
+	return spots
+
+
 ## Which way a thumb points, as names of the cross: eight ways, or four. Nothing near the middle.
-static func ways(from_middle: Vector2, r: float, four: bool) -> Array[String]:
+static func ways(from_middle: Vector2, r: float, four: bool, steep: float = 0.3827) -> Array[String]:
 	var out: Array[String] = []
 	if from_middle.length() < r * 0.24:
 		return out
@@ -105,6 +136,6 @@ static func ways(from_middle: Vector2, r: float, four: bool) -> Array[String]:
 	var least := 0.7071 if four else 0.3827          # cos 45, sin 22.5
 	if absf(d.x) > least and not (four and absf(d.y) > absf(d.x)):
 		out.append("right" if d.x > 0 else "left")
-	if absf(d.y) > least and out.size() < (1 if four else 2):
+	if absf(d.y) > (least if four else steep) and out.size() < (1 if four else 2):
 		out.append("down" if d.y > 0 else "up")
 	return out

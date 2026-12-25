@@ -104,7 +104,7 @@ func _show(l: Dictionary) -> void:
 		face.mood = l.mood
 		face.talks = true
 		row.add_child(face)
-	var words := look.fitting(l.say, minf(look.size * 24.0, look.view.x * 0.5), 1.08)
+	var words := look.fitting(l.say, minf(look.size * 24.0, minf(look.view.x * 0.5, _free().y - look.size * 5.4)), 1.08)
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	words.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(words)
@@ -124,7 +124,24 @@ func _place() -> void:
 	_box.reset_size()
 	var offer: Control = screens.hud._offer
 	var foot := offer.position.y if screens.hud.visible and offer.visible else look.view.y
-	_box.position = Vector2((look.view.x - _box.size.x) * 0.5, foot - _box.size.y - look.size * 0.35)
+	_box.position = Vector2(_free().x + (_free().y - _box.size.x) * 0.5, foot - _box.size.y - look.size * 0.35)
+
+
+## Between the thumbs: where it begins, and how wide it is there. Without thumb buttons the whole picture.
+func _free() -> Vector2:
+	var wide := screens.look.view.x
+	if not TchPad.on():
+		return Vector2(0, wide)
+	var from := 0.0
+	var to := wide
+	for b: Dictionary in TchPad._one.spots.buttons + [TchPad._one.spots.pad]:
+		if b.is_empty() or (b.at as Vector2).y < screens.look.view.y * 0.70:
+			continue
+		if b.at.x < wide * 0.5:
+			from = maxf(from, b.at.x + b.r * 1.05)
+		else:
+			to = minf(to, b.at.x - b.r * 1.05)
+	return Vector2(from, to - from) if to - from > wide * 0.30 else Vector2(0, wide)
 
 
 func high() -> float:

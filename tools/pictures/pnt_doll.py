@@ -26,8 +26,8 @@ class Doll:
         k = d.get("head", {}).get("number", 1.0) / MADE_FOR
         root = f.at("head") * [0, 1, 0]
         self.k = k
-        self.pos = (np.array(j["pos"], float).reshape(-1, 3) / 10000 - root) * k + root
-        self.tri = np.array(j["tri"], int).reshape(-1, 3)
+        self.pos = (np.cumsum(j["pos"], 1).T / 10000 - root) * k + root
+        self.tri = np.cumsum(j["tri"], 1).T
         self.eyes = (np.array(j["eyes"]) - root) * k + root
 
     def put(self, f):

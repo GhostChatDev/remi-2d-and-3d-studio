@@ -19,6 +19,22 @@ func run() -> void:
 	check(eight == ["right", "right+down", "down", "left+down", "left", "left+up", "up", "right+up"], "eight ways: %s" % str(eight))
 	check(TchLayout.ways(Vector2(60, 55), r, true) == ["right"] and TchLayout.ways(Vector2(-20, -70), r, true) == ["up"], "four ways: never two at once")
 	check(TchLayout.ways(Vector2(10, 12), r, false).is_empty(), "a resting thumb means nothing")
+	check(TchLayout.ways(Vector2(80, 40), r, false, 0.5) == ["right"] and TchLayout.ways(Vector2(70, 60), r, false, 0.5) == ["right", "down"], "a stick has to point further down before he ducks")
+	_wished()
+
+
+func _wished() -> void:
+	var view := Vector2(844, 390)
+	var layout := {"move": "joy", "buttons": [["A", "UP"], ["X", "CUT"]], "spots": {"X": [62, 64, 39], "MOVE": [88, 86, 56]}}
+	check(TchLayout.problems(layout).is_empty(), "own places are allowed: %s" % [TchLayout.problems(layout)])
+	check(TchLayout.problems({"buttons": [["A", ""]], "spots": {"B": [1, 2, 3]}}).size() == 1, "a place for a button that is not there is named")
+	var cut := func(wish: Dictionary) -> Dictionary: return TchLayout.wished(TchLayout.place(layout, view, 1.0), wish, view).buttons.filter(func(b: Dictionary) -> bool: return b.name == "X")[0]
+	check(cut.call({}).at == Vector2(782, 326) and is_equal_approx(cut.call({}).r, 39.0), "they lie there: %s" % cut.call({}))
+	check(is_equal_approx(cut.call({"size": 1.3}).r, 50.7) and cut.call({"size": 1.3}).at.x < 782.0, "larger ones grow away from the corner")
+	var moved: Dictionary = cut.call({"moved": {"X": [0.5, 0.5, 1.5]}})
+	check(moved.at == view * 0.5 and is_equal_approx(moved.r, 58.5), "one that was moved lies where he put it")
+	var out: Dictionary = cut.call({"size": 1.5, "moved": {"X": [3.0, -1.0, 9.0]}})
+	check(Rect2(Vector2.ZERO, view).encloses(Rect2(out.at - Vector2.ONE * out.r, Vector2.ONE * 2.0 * out.r)), "nothing gets lost outside: %s" % out)
 
 
 func _look(shape: String, screen: String, points: Vector2) -> void:

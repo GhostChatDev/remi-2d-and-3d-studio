@@ -47,7 +47,10 @@ static func margins(view: ActPixelView) -> void:
 func _draw() -> void:
 	var f := pad._face
 	if not pad.spots.pad.is_empty():
-		_cross(f)
+		if pad.layout.get("move", "") == "joy":
+			_joystick(f)
+		else:
+			_cross(f)
 	var i := 0
 	for b: Dictionary in pad.spots.buttons:
 		i += 1
@@ -78,6 +81,25 @@ func _cross(f: Control) -> void:
 		var side := d.orthogonal()
 		var line := PackedVector2Array([at - d * r * 0.10 + side * r * 0.15, at + d * r * 0.13, at - d * r * 0.10 - side * r * 0.15])
 		f.draw_polyline(line, INK, r * 0.055, true)
+
+
+## A round slip of paper lies in a ring of pencil lines and goes where the thumb goes.
+func _joystick(f: Control) -> void:
+	var r: float = pad.spots.pad.r
+	var m: Vector2 = pad.spots.pad.at if TchPad.editing else pad._middle
+	f.draw_circle(m, r, Color(0.10, 0.07, 0.09, 0.38), true, -1.0, true)
+	f.draw_arc(m, r, 0.0, TAU, 56, Color(1.0, 0.97, 0.88, 0.80), r * 0.045, true)
+	f.draw_arc(m + Vector2(r * 0.012, -r * 0.010), r * 0.925, 0.4, 5.9, 48, Color(1.0, 0.97, 0.88, 0.32), r * 0.022, true)
+	for way: String in TchPad.WAYS:
+		var d: Vector2 = {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}[way]
+		var side := d.orthogonal()
+		var at := m + d * r * 0.76
+		f.draw_polyline(PackedVector2Array([at - d * r * 0.05 + side * r * 0.11, at + d * r * 0.07, at - d * r * 0.05 - side * r * 0.11]), PRESSED if pad._down.has(TchPad.WAYS[way]) else Color(1.0, 0.97, 0.88, 0.75), r * 0.05, true)
+	var knob := m + pad._thumb * r * 0.55
+	f.draw_circle(knob + Vector2(0, r * 0.05), r * 0.43, Color(0.05, 0.03, 0.06, 0.35), true, -1.0, true)
+	f.draw_circle(knob, r * 0.42, PRESSED if pad._thumb != Vector2.ZERO else Color("#f6ecd4", 0.95), true, -1.0, true)
+	f.draw_arc(knob, r * 0.40, 0.0, TAU, 40, INK, r * 0.035, true)
+	f.draw_arc(knob, r * 0.27, 0.6, 5.6, 32, Color(INK, 0.45), r * 0.022, true)
 
 
 func _word(f: Control, text: String, middle: Vector2, tall: float, most: float) -> void:

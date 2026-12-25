@@ -3,6 +3,8 @@ extends TalScreens
 ## The screens of kit tale with the title, the settings and the buttons of this game.
 ##   var screens := MapScreens.of(tale, is_fighting); add_child(screens)       everything else as TalScreens says
 
+const WAYS: Dictionary = {"act_left": "<", "act_right": ">", "act_up": "^", "act_down": "v"}       # the joystick
+
 var before: Dictionary = {}              # the tale as it was before the talk that is open: this is what is saved while he reads
 
 
@@ -21,6 +23,8 @@ func open(what: String, id: String = "") -> void:
 		"title": s = MapTitle.new()
 		"settings": s = MapPageSettings.new()
 		"keys": s = MapPageKeys.new()
+		"touch": s = MapPageTouch.new()
+		"layout": s = MapPageLayout.new()
 		"moves": s = MapPageMoves.new()
 		"tree": s = MapPageTree.new()
 		"nerin": s = MapPageNerin.new()
@@ -29,7 +33,7 @@ func open(what: String, id: String = "") -> void:
 	s.what = what
 	if what == "map":
 		tab = what
-	_show(s, what in ["keys", "moves", "tree", "nerin"] or what == "settings" and top != null and top.what == "title")
+	_show(s, what in ["keys", "touch", "layout", "moves", "tree", "nerin"] or what == "settings" and top != null and top.what == "title")
 
 
 ## Before somebody begins to speak: whoever quits in the middle of it hears it again, and nothing is given twice or lost.
@@ -65,7 +69,7 @@ func button_name(action: String) -> String:
 	if not action in MapKeys.MOVES:
 		return super(action)
 	if TchPad.on():
-		return TchPad.word_of(MapKeys.pad(action))
+		return WAYS.get(action, TchPad.word_of(MapKeys.pad(action)))
 	return MapKeys.name_of(action, by_pad)
 
 

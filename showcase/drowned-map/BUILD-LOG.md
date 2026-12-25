@@ -10,6 +10,10 @@ Newest on top: what is built, what is weak, what was not checked. The long notes
 | 1.8 the nets | playable: eel hands through the planks, the riddle "Water that doesn't run", Nerin joins and fights along with ball, wave and frost breath |
 | 1.8 to the end of story 1, story 2 | open; order in `PRODUCTION.md` |
 
+## Thumbs, graphics, frames (25 December 2026)
+**There:** a joystick and a fan of buttons round the right thumb (`data/touch.json`, `spots`), a page Touch controls (stick stays or follows, size, clearness, buzz) and a page where each button is dragged and made larger (`map_page_layout.gd`, kept in `MapSettings.places`). Graphics: Auto, Low, Medium, High, Ultra. Frames per second: 30, 60, Max.
+**Not done:** no thumb button for Nerin; never tried on a real phone.
+
 ## 1.8 The nets, and Nerin (25 December 2026)
 **There:** a room over black water; `scripts/map_eel.gd`: rings warn 50 steps, then an arm comes up through the planks. The quest `cold` gives only a riddle; the answer is ice, and only Nerin has it. Her side quest: `river`.
 **Nerin** (`scripts/nerin_mate.gd`, numbers in `data/nerin.json`) follows in Remi's trail, steps aside when she lands on him, and is called with whirl held + roll, or key 4. Three of her ten skills work. What is wet and gets her breath turns to ice; a real blow breaks it for double.

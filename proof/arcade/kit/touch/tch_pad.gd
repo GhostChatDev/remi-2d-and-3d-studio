@@ -4,6 +4,8 @@ extends CanvasLayer
 ##   TchPad.begin({"play": {...}, "menu": {...}})     the layouts of a game (see TchLayout); seen from the first touch on, a key hides them
 ##   TchPad.use("menu")                               another layout; one that does not exist ("off") shows nothing
 ##   TchPad.finish()                                  away with it
+##   TchPad.wishes({"size": 1.2, "clear": 0.6, "follow": true, "buzz": true, "moved": {}})     as the player wants them (TchLayout.wished)
+##   TchPad.edit(true)                                they are shown but press nothing: a page moves them
 ## A tap is held for HOLD steps, so a game that only looks 60 times a second never misses it. A thumb may slide from button to button.
 
 const HOLD: int = 3                      # steps a press lasts at least
@@ -14,6 +16,8 @@ const INK := Color("#f6f0ff")
 const LIT := Color("#ffc65c")
 
 static var fingers: bool = false         ## the player uses the screen with fingers
+static var wish: Dictionary = {}
+static var editing: bool = false
 static var _one: TchPad
 static var _asked: String = "play"
 
@@ -71,6 +75,18 @@ static func use(which: String) -> void:
 		_one._arrange()
 
 
+static func wishes(to: Dictionary) -> void:
+	wish = to
+	if is_instance_valid(_one):
+		_one._arrange()
+
+
+static func edit(yes: bool) -> void:
+	editing = yes
+	if is_instance_valid(_one):
+		_one._arrange()
+
+
 ## Is the pad in the player's hands now? Then a game must not catch the mouse.
 static func on() -> bool:
 	return fingers and is_instance_valid(_one)
@@ -124,11 +140,12 @@ func _arrange() -> void:
 	let_go()
 	var view := get_viewport().get_visible_rect().size
 	point = point_of(view, Vector2(get_window().size), DisplayServer.screen_get_scale())
-	layout = layouts.get(_asked, {})
-	spots = TchLayout.place(layout, view, point) if not layout.is_empty() else {"pad": {}, "buttons": []}
+	layout = layouts.get("play" if editing else _asked, {})
+	spots = TchLayout.wished(TchLayout.place(layout, view, point), wish, view) if not layout.is_empty() else {"pad": {}, "buttons": []}
 	if not spots.pad.is_empty():
 		_middle = spots.pad.at
-	visible = fingers
+	visible = fingers or editing
+	_face.modulate.a = 1.0 if editing else clampf(float(wish.get("clear", 1.0)), 0.15, 1.0)
 	_face.queue_redraw()
 
 
@@ -144,6 +161,8 @@ func let_go() -> void:
 # ---------------------------------------------------------------- fingers
 
 func _input(event: InputEvent) -> void:
+	if editing:
+		return
 	if event is InputEventKey and fingers and event.pressed:
 		fingers = false
 		_arrange()
@@ -189,9 +208,15 @@ func what_is_at(at: Vector2) -> Dictionary:
 		if far < near:
 			near = far
 			best = {"kind": "button", "code": b.code}
-	if best.is_empty() and not spots.pad.is_empty() and at.distance_to(spots.pad.at) < TchLayout.REACH * TchLayout.BIG * point:
+	if best.is_empty() and not spots.pad.is_empty() and (at.distance_to(spots.pad.at) < maxf(TchLayout.REACH * TchLayout.BIG * point, spots.pad.r * 1.45) or _follows(at)):
 		return {"kind": "pad"}
 	return best
+
+
+## The stick comes to the thumb, wherever it lands on the left side, but not up where words and bars are.
+func _follows(at: Vector2) -> bool:
+	var view := _face.size
+	return wish.get("follow", false) and at.x < view.x * 0.42 and at.y > view.y * 0.34
 
 
 func _touch(finger: int, at: Vector2) -> void:
@@ -205,11 +230,15 @@ func _touch(finger: int, at: Vector2) -> void:
 			if _held[f].kind == "pad":
 				return
 		_middle = spots.pad.at + (at - spots.pad.at).limit_length(maxf(at.distance_to(spots.pad.at) - spots.pad.r * 0.9, 0.0))
+		if wish.get("follow", false):
+			_middle = at
 		_held[finger] = what
 		_steer(at)
 	else:
 		_held[finger] = what
 		_want(what.code, true)
+		if wish.get("buzz", false):
+			Input.vibrate_handheld(12)
 
 
 func _slide(finger: int, at: Vector2, by: Vector2) -> void:
@@ -261,11 +290,12 @@ func _push(to: Vector2) -> void:
 			send(TchLayout.AXIS + JOY_AXIS_LEFT_X, now.x != 0.0, now.x)
 			send(TchLayout.AXIS + JOY_AXIS_LEFT_Y, now.y != 0.0, now.y)
 	elif how != "":
-		var ways := TchLayout.ways(to, 1.0, how == "cross4")
+		var ways := TchLayout.ways(to, 1.0, how == "cross4", STEEP if how == "joy" else 0.3827)
 		for way: String in WAYS:
 			_want(WAYS[way], way in ways)
 
 
+const STEEP: float = 0.5                 # sine of how far up or down a joystick must point: who runs does not duck by accident
 const WAYS: Dictionary = {"up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN, "left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT}
 
 
@@ -347,7 +377,7 @@ func _draw_pad() -> void:
 	var r: float = spots.pad.r
 	_face.draw_circle(_middle, r, Color(0.07, 0.05, 0.12, 0.34), true, -1.0, true)
 	_face.draw_circle(_middle, r, Color(INK, 0.4), false, 1.6 * point, true)
-	if layout.get("move", "") != "stick":
+	if not layout.get("move", "") in ["stick", "joy"]:
 		for way: String in WAYS:
 			var d: Vector2 = {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}[way]
 			_arrow(_middle + d * r * 0.68, d, r * 0.36, Color(LIT, 0.95) if _down.has(WAYS[way]) else Color(INK, 0.55))

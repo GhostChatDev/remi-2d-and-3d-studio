@@ -2,9 +2,8 @@ class_name MapPageSettings
 extends TalScreen
 ## Settings on a sheet of paper: volumes, voices, letters, calm pictures, easy fights, hold instead of tapping, the buttons. Left and right change a line, a press too.
 
-const LINES: Array = [["sound", 10], ["music", 10], ["blips", 1], ["big", 3], ["calm", 1], ["easy", 1], ["hold", 1], ["picture", 3], ["thirty", 2], ["speed", 1]]
-const PICTURE: Array[String] = ["map_ui.picture_auto", "map_ui.picture_fine", "map_ui.picture_middle", "map_ui.picture_fast"]
-const PACE: Array[String] = ["map_ui.pace_60", "map_ui.pace_30", "map_ui.pace_all"]
+const LINES: Array = [["graphics", 4], ["fps", 2], ["speed", 1], ["sound", 10], ["music", 10], ["blips", 1], ["big", 3], ["calm", 1], ["easy", 1], ["hold", 1]]
+const SAYS: Array[String] = ["graphics", "fps", "touch_size", "touch_clear", "touch_stick"]       # each step of these has a word of its own: map_ui.graphics_0 ...
 const WORDS: Dictionary = {"blips": "voices"}
 
 
@@ -30,9 +29,13 @@ func build() -> void:
 		sheet.add_child(list)
 	else:
 		sheet.add_child(all)
-	var title := look.label(t("map_ui.settings"), 1.5, look.gold)
+	var title := look.label(t(_title()), 1.5, look.gold)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	all.add_child(title)
+	_lines(all)
+
+
+func _lines(all: Control) -> void:
 	var plays: bool = g.now.room != ""
 	if plays:
 		all.add_child(look.button(t("map_ui.resume"), host.close, "resume"))
@@ -43,8 +46,13 @@ func build() -> void:
 	for line: Array in LINES:
 		all.add_child(_line(line[0], line[1]))
 	all.add_child(look.button(t("map_ui.moves"), func() -> void: host.open("moves"), "moves"))
+	all.add_child(look.button(t("map_ui.touch_page"), func() -> void: host.open("touch"), "touch"))
 	all.add_child(look.button(t("map_ui.keys"), func() -> void: host.open("keys"), "keys"))
 	all.add_child(look.button(t("map_ui.to_title"), func() -> void: host.chosen.emit("leave", 0), "leave") if plays else look.button(t("map_ui.back"), host.close, "back"))
+
+
+func _title() -> String:
+	return "map_ui.settings"
 
 
 func _value(word: String) -> int:
@@ -69,7 +77,7 @@ func _line(word: String, most: int) -> Button:
 	if most == 10:
 		row.add_child(_strokes(v))
 	else:
-		var said := look.label(t("set.big.%d" % v) if word == "big" else t(PICTURE[v]) if word == "picture" else t(PACE[v]) if word == "thirty" else t("map_ui.on" if v > 0 else "map_ui.off"), 1.05, look.gold if v > 0 else look.soft)
+		var said := look.label(t("set.big.%d" % v) if word == "big" else t("map_ui.%s_%d" % [word, v]) if word in SAYS else t("map_ui.on" if v > 0 else "map_ui.off"), 1.05, look.gold if v > 0 or word in SAYS else look.soft)
 		said.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		said.size_flags_vertical = SIZE_EXPAND_FILL
 		row.add_child(said)

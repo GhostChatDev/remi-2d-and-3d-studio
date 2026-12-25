@@ -81,11 +81,11 @@ func _ready() -> void:
 
 ## The picture as the player wants it.
 func _picture() -> void:
-	var now := [MapSettings.now.picture, MapSettings.now.thirty]
+	var now := [MapSettings.now.graphics, MapSettings.now.fps]
 	if now == _set:
 		return
 	_set = now
-	scaler.paces([60, 30, 0][now[1]])
+	scaler.paces(MapSettings.PACES[now[1]])
 	scaler.choose(MapSettings.PICTURES[now[0]])
 	_drawn(scaler.level)
 
