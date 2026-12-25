@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|picture|kinds|kinds-desk|kinds-phone|roofs|roofs-desk|roofs-phone|roofs-side|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs|eyes|ask|ask-desk|ask-phone|ask-more|ask-more-desk|ask-more-phone]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|menu|picture|kinds|kinds-desk|kinds-phone|roofs|roofs-desk|roofs-phone|roofs-side|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs|eyes|ask|ask-desk|ask-phone|ask-more|ask-more-desk|ask-more-phone]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
@@ -725,6 +725,25 @@ async function askMore(browser, name, how, url) {
   await line('more coins, and put a wooden bridge up high'); check(await under('Ask Ghost').count() === 0 && await under('Let Ghost Gamer build it').count() === 1, 'and the line below the game is as it was'); check(await b.evaluate(() => [...document.querySelectorAll('#bubbleActs button')].filter((e) => !e.hidden).every((e) => { const k = e.getBoundingClientRect(); return k.width > 40 && k.left >= 0 && k.right <= innerWidth && k.top >= 0; })), 'with every button whole on the picture'); await b.screenshot({ path: path.join(SHOTS, `more-${name}-alone-line.png`) }); await b.context().close();
 }
 
+/** On a phone the row below the game has all the tools. The menu does not repeat them: it has what is useful and stands nowhere near. On a desk the tools are in the sidebar, once. */
+async function menuOnce(browser, url) {
+  console.log('\n--- the menu'); const errors = [];
+  const shown = (p, s) => p.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => (e.querySelector('span') || e).textContent.trim()), s);
+  for (const [w, h, phone] of [[390, 844, 1], [360, 640, 1], [844, 390, 1], [1000, 700, 0], [1440, 900, 0]]) {
+    const p = await open(browser, { viewport: { width: w, height: h }, hasTouch: !!phone, isMobile: !!phone }, errors, url); p.setDefaultTimeout(20000); await ready(p); await wait(300);
+    const upright = w < 621, row = await shown(p, '.tabs [role=tab]'), tap = (l) => (phone ? l.tap() : l.click()); if (w < 1061) { await tap(p.locator('#menu')); await wait(400); }
+    const nav = await shown(p, '#nav [role=tab]'), handy = await shown(p, '#handy button'); check((row.length === 9) !== (nav.length === 9) && row.length + nav.length === 9, `${w}x${h}: every tool stands in one place only: row ${row.length}, menu ${nav.length}`); check((handy.length === 6) === upright && handy.length % 6 === 0, 'the useful ones: ' + handy.join(', '));
+    await p.screenshot({ path: path.join(SHOTS, `menu-${w}.png`) });
+    if (w === 390) {
+      const says = () => p.locator('#says').textContent(), again = async (id) => { if (!await p.evaluate(() => document.body.classList.contains('menuOpen'))) { await tap(p.locator('#menu')); await wait(400); } await tap(p.locator(id)); await wait(700); check(!await p.evaluate(() => document.body.classList.contains('menuOpen')), id + ' closes the menu: ' + await says()); };
+      await again('#mHow'); check(/Left thumb walks/.test(await says()), 'how to play'); await again('#mWay'); check(/Watch me|show the way|looking/.test(await says()), 'the way is shown'); await again('#mFriend'); check(await p.evaluate(() => document.querySelector('.tabs [aria-selected=true]').dataset.tool !== 'x') && /link|friend/i.test(await says() + await p.locator('#bubbleActs').textContent()), 'a link for a friend: ' + await says());
+      for (const [id, end] of [['#mPicture', '.png'], ['#mFile', '.remi.json']]) { const [d] = await Promise.all([p.waitForEvent('download'), again(id)]); check(d.suggestedFilename().endsWith(end), 'saved: ' + d.suggestedFilename()); if (end === '.remi.json') { const f = path.join(SHOTS, 'back.remi.json'); await d.saveAs(f); await p.evaluate(() => Remi.app.wish('make it night')); const [c] = await Promise.all([p.waitForEvent('filechooser'), again('#mOpen')]); await c.setFiles(f); await wait(900); check(await p.evaluate(() => Remi.app.now().world.time) === 'morning', 'and opened again: ' + await says()); } }
+    }
+    await p.context().close();
+  }
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | '));
+}
+
 /** What is left over: his own half when nothing comes of the question, a row of buttons that all can be seen, what was too big once, and a run that nobody plays. */
 async function askRest(browser, name, how, url) {
   console.log('\n--- ask, the rest, ' + name); const errors = [], phone = name !== 'desk', tap = (l) => (phone ? l.tap() : l.click()), page = await open(browser, how, errors, url + 'ghost-chat?change'); page.setDefaultTimeout(20000);
@@ -787,6 +806,7 @@ async function askRest(browser, name, how, url) {
     for (const [w, h] of [[320, 523], [360, 515], [375, 508], [375, 485], [375, 602], [390, 619], [430, 694]]) if (!ONLY || ONLY === 'small' || ONLY === `small-${h}`) await small(browser, url, w, h);
     if (!ONLY || ONLY === 'small' || ONLY === 'nobody') await nobody(browser, url);
     if (!ONLY || ONLY === 'keyboard') { await keyboard(browser, url, 412, 874, 422); await keyboard(browser, url, 360, 640, 330); for (const left of [480, 500, 540, 580]) await keyboard(browser, url, 412, 800, left); }
+    if (!ONLY || ONLY === 'menu') await menuOnce(browser, url);
     if (!ONLY || ONLY === 'tabs') await tabs(browser, url);
     if (!ONLY || ONLY === 'named') await named(browser, url);
     if (!ONLY || ONLY === 'thumbs') await thumbs(browser, url);

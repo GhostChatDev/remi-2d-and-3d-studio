@@ -378,6 +378,13 @@
 
   // --- the panel "Keep" ---------------------------------------------------------------------------------------------------------------------
   var showText = function () {};
+  function takePicture() {
+    var name = Remi.share.slug(now.name) + '.png';
+    Remi.game.picture(1280).then(function (picture) { Remi.share.down(name, picture.blob); })
+      .then(function () { say(root.RemiShell ? 'Choose where your picture shall lie.' : 'Picture saved.', { pose: 'cheer' }); })
+      .catch(function () { say("I couldn't save the picture. Try again.", { pose: 'oops' }); });
+  }
+  function saveFile() { settled().then(function (g) { Remi.share.down(Remi.share.slug(g.name) + '.remi.json', new Blob([Remi.share.text(g)], { type: 'application/json' })); }); say(root.RemiShell ? 'Choose where it shall lie. Open a file brings it back.' : 'Look in your downloads. If nothing came, this page may not save: use Copy the text.'); }
   function keepPanel(into, el, button) {
     var box = el('textarea', { class: 'box', spellcheck: 'false', 'aria-label': 'Text of a game', placeholder: 'Put the text of a game here, then press Open the text.' }), pick = el('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: '' });
     showText = function (t) { box.value = t; box.focus(); box.select(); };
@@ -401,13 +408,8 @@
     into.append(el('div', { class: 'stack' }, [
       button('primary wide', 'send', 'Send to a friend', sendIt), el('p', { class: 'hint', text: 'A link with your whole game in it. Your friend plays at once, and can make their own from it.' }),
       zip, el('p', { class: 'hint', text: 'A zip that runs in any browser, also without the internet. For itch.io load the zip up as it is, as HTML, and tick "This file will be played in the browser".' })].concat(whole, [
-      button('quiet wide', 'camera', 'Take a picture', function () {
-        var name = Remi.share.slug(now.name) + '.png';
-        Remi.game.picture(1280).then(function (picture) { Remi.share.down(name, picture.blob); })
-          .then(function () { say(root.RemiShell ? 'Choose where your picture shall lie.' : 'Picture saved.', { pose: 'cheer' }); })
-          .catch(function () { say("I couldn't save the picture. Try again.", { pose: 'oops' }); });
-      }),
-      button('quiet wide', 'keep', 'Save the file', function () { settled().then(function (g) { Remi.share.down(Remi.share.slug(g.name) + '.remi.json', new Blob([Remi.share.text(g)], { type: 'application/json' })); }); say(root.RemiShell ? 'Choose where it shall lie. Open a file brings it back.' : 'Look in your downloads. If nothing came, this page may not save: use Copy the text.'); }),
+      button('quiet wide', 'camera', 'Take a picture', takePicture),
+      button('quiet wide', 'keep', 'Save the file', saveFile),
       button('quiet wide', 'copy', 'Copy the text', function () { var t = Remi.share.text(now); Remi.share.copy(t).then(function (ok) { if (ok) say('Copied. Paste it anywhere to keep it.', { pose: 'cheer' }); else { showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }),
       button('quiet wide', 'build', 'Let Ghost Code build on', function () { open('build'); }), el('p', { class: 'hint', text: 'A ready order with everything you chose, and the wishes I could not do.' })])),
     el('h3', { text: 'Open a game' }), el('div', { class: 'stack' }, [button('quiet wide', 'open', 'Open a file', function () { pick.click(); }), pick, box, button('quiet wide', 'file', 'Open the text', function () { if (openText(box.value)) box.value = ''; })]));
@@ -517,6 +519,8 @@
     by('wish').addEventListener('input', function () { by('send').disabled = !by('wish').value.trim(); });
     by('undo').addEventListener('click', ACT.undo); by('redo').addEventListener('click', ACT.redo);
     by('play').addEventListener('click', function () { play(true); }); by('tap').addEventListener('click', function () { play(true); }); by('leave').addEventListener('click', function () { play(false); }); by('anew').addEventListener('click', function () { Remi.game.send({ do: 'again' }); by('canvas').focus({ preventScroll: true }); });
+    [['mFriend', sendIt], ['mWay', function () { showWay(); }], ['mHow', function () { wish('how do I play?'); }], ['mPicture', takePicture], ['mFile', saveFile], ['mOpen', function () { by('mPick').click(); }]].forEach(function (m) { by(m[0]).addEventListener('click', function () { menu(false); m[1](); }); });      // on a phone, where the tools are the row below the game
+    by('mPick').addEventListener('change', function () { var f = by('mPick').files[0]; if (f) openFile(f); by('mPick').value = ''; });
     by('new').addEventListener('click', fresh); by('menu').addEventListener('click', function () { menu(true); }); by('scrim').addEventListener('click', function () { menu(false); });
     by('theme').addEventListener('click', function () { pref('dark', html.dataset.theme !== 'dark'); }); by('calm').addEventListener('click', function () { pref('calm', !prefs.calm); });
     by('bubbles').addEventListener('click', function () { pref('quiet', !prefs.quiet); if (!prefs.quiet) say('Here I am again.', { pose: 'wave' }); });

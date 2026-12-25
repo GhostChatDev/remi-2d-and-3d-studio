@@ -99,13 +99,15 @@
 .credits p + p { margin-top: 10px; }
 .credits details { margin-top: 10px; }
 .credits pre { white-space: pre-wrap; font: 400 12px/1.45 var(--font-mono); max-height: 240px; overflow: auto; }
-.tabs { display: none; }
+.tabs, .handy { display: none; }
 
 @media (max-width: 860px) and (orientation: portrait), (max-width: 620px) {
   .panel { border: 0; padding: 0 14px 14px; background: var(--canvas); }
   .panel > h2 { display: none; }
   .panel > .lead { margin: 2px 0 10px; font-size: 13px; }
   .panel h3 { margin: 14px 0 6px; }
+  .sidebar .nav { display: none; }      /* the row below the game has every tool: the menu does not say them twice, it has what the row has not */
+  .sidebar .handy { display: block; }
   .tabs { display: flex; position: sticky; top: 0; z-index: 4; margin: 0 -14px 8px; padding: 8px 8px 6px; gap: 2px; overflow-x: auto; scrollbar-width: none; background: var(--canvas); border-bottom: 1px solid var(--border); }
   .tabs button { flex: 1 0 50px; min-width: 0; min-height: 50px; padding: 5px 0 3px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; border-radius: 12px; background: none; color: var(--ink-muted); font-size: 12px; }
   .tabs button[aria-selected="true"] { background: var(--khaki); color: var(--ink); font-weight: 600; }

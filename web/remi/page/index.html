@@ -24,6 +24,15 @@
     <div class="brandRow"><span class="brand"><img src="icon_small.svg" alt="" width="30" height="30">Remi Studio</span></div>
     <button class="primary newGame" id="new" type="button"><svg data-icon="plus"></svg>New game</button>
     <nav class="nav" id="nav" role="tablist" aria-label="What to change" aria-orientation="vertical"></nav>
+    <div class="handy" id="handy" role="group" aria-label="This game">
+      <button class="navItem" id="mFriend" type="button"><svg data-icon="send"></svg><span>Send to a friend</span></button>
+      <button class="navItem" id="mWay" type="button"><svg data-icon="play"></svg><span>Show me the way</span></button>
+      <button class="navItem" id="mHow" type="button"><svg data-icon="bubble"></svg><span>How do I play?</span></button>
+      <button class="navItem" id="mPicture" type="button"><svg data-icon="camera"></svg><span>Take a picture</span></button>
+      <button class="navItem" id="mFile" type="button"><svg data-icon="keep"></svg><span>Save the file</span></button>
+      <button class="navItem" id="mOpen" type="button"><svg data-icon="open"></svg><span>Open a file</span></button>
+      <input id="mPick" type="file" accept=".json,application/json,text/plain" hidden>
+    </div>
     <p class="sectionLabel" id="gamesLabel">Your games</p>
     <div class="games" id="games"></div>
     <div class="foot">
