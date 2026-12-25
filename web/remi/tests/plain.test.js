@@ -44,7 +44,7 @@ test('"there are too many", in five languages, is free and goes down', () => {
 });
 test('a knight in a red world is not red himself', () => {
   for (const [t, ...may] of [['black knight in a red world', 'Remi to Tin; Armour: coal now'], ['knight in a red world', 'Remi to Tin; Mist to Ember'], ['blue frog in a green world', 'Skin: sky blue now'], ['red knight', 'Remi to Tin; Armour: red now'], ['black knight and a red world', 'Remi to Tin; Armour: coal now; Mist to Ember'], ['a red world', 'Mist to Ember'], ['frog in a pink castle', '']]) assert.ok(may.includes(line(first, t)), t + ': ' + line(first, t));
-  assert.match(wish('black knight in a red world', first).says, /coal.*The red world is not there yet/); assert.strictEqual(H.sort('black knight in a red world', first).way, 'ask');
+  assert.match(wish('black knight in a red world', first).says, /coal.*The red world is not there yet/); assert.strictEqual(H.sort('black knight in a red world', first).way, 'part');
 });
 test('but, without, except, keep: what somebody wants to stay stays', () => {
   const MAY = { room: [
@@ -80,4 +80,15 @@ test('what he leaves out he says', () => {
   assert.match(wish('20% more coins', first).says, /20%/); assert.match(wish('five foes at the light', five).says, /at the light/); assert.strictEqual(H.sort('five foes at the light', five).way, 'ask');
   assert.notStrictEqual(wish('is it possible to have more foes', first).act, 'way'); assert.strictEqual(wish('is it possible?', first).act, 'way'); assert.strictEqual(wish('is it possible to win', first).act, 'way');
   assert.doesNotMatch(wish('le boss est trop fort', G.gun).says, /How loud/);
+});
+test('leaving out is no adding, and what turns the wish round is not done by guess', () => {
+  const did = (t, g = first) => X.lines(g, C.change(g, H.sure(t, wish(t, g), g).changes)).join('; ');
+  for (const [t, l] of [['leave out the coins and foes', 'Foes 1 to 0; Coins 10 to 0'], ['leave the foes out', 'Foes 1 to 0'], ['leave out the spikes and add coins', 'Coins 10 to 16'], ['keep the foes away but add coins', 'Foes 1 to 0; Coins 10 to 16'], ['keep the foes out and make it night', 'Morning to Night; Foes 1 to 0']]) assert.strictEqual(did(t), l, t);
+  for (const t of ['make it brighter but not day', 'more spikes but no more foes than now', 'delete the foe by the light', 'remove the coins near the start']) { assert.strictEqual(did(t), '', t); assert.strictEqual(H.sort(t, first, {}).way, 'ask', t); }
+  for (const no of ["don't", 'dont', 'do not', 'must not', 'please do not', "you mustn't", 'never']) for (const t of ['leave out the coins', 'leave the foes out', 'keep the foes away', 'leave out the music', 'keep the coins out']) {
+    const d = did(no + ' ' + t); assert.strictEqual(d, '', `"${no} ${t}" takes nothing away and brings nothing: ${d}`); }
+  for (const t of ["i don't want to leave out the coins", "don't you leave out the foes", 'no need to leave out the foes', 'without leaving out the coins', 'leave no foes out', 'he should not leave out any coins']) assert.strictEqual(did(t), '', t);
+  assert.strictEqual(did("don't leave out the coins but add foes"), 'Foes 1 to 3');
+  for (const t of ['leave out all but the coins', 'leave out everything but the coins', 'leave out all except the foes', 'leave out everything except the music']) { assert.strictEqual(did(t), '', t); assert.strictEqual(H.sort(t, first, {}).way, 'ask', t); }
+  for (const t of ['turn off the sounds and the rest', 'mute the sounds and everything else']) { assert.strictEqual(did(t), '', t + ': all of it is meant, and one half is not'); assert.strictEqual(H.sort(t, first, {}).way, 'ask', t); }
 });
