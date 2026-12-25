@@ -15,7 +15,7 @@ function page(o = {}) {
   const p = { game: C.clean(o.game || first), past: [], asks: [], said: [], looks: [], wishes: ['?'], stops: 0, playing: false, offer: o.offer === undefined ? { agents: ['gamer'], price: 'about 60 credits a try', tries: 3 } : o.offer, helped: null };
   const stoppable = (promise) => { promise.stop = () => { p.stops++; }; return promise; };
   H.begin({ now: () => p.game, change: C.change, how: () => ({}), offer: () => p.offer, playing: () => p.playing, hidden: () => !!p.hidden, say: (w) => p.said.push(w), wish: (t) => p.said.push('wish: ' + t), wishes: (l) => { if (l) p.wishes = l; return p.wishes; },
-    draw() {}, land(to) { p.past.push(p.game); p.helped = { from: p.game, without: p.game }; p.game = to; }, back() { p.past.pop(); p.game = p.helped.without; p.helped = null; H.gone(); }, keep() { p.helped = null; },
+    draw() {}, land(to) { p.past.push(p.game); p.helped = { from: p.game, without: p.game }; p.game = to; }, back() { p.past.pop(); p.game = p.helped.without; p.helped = null; H.gone(); }, keep() { p.helped = null; }, half(h, on) { p.halves = (p.halves || []).concat(on); p.game = H.lay(on ? h.was : h.to, on ? h.to : h.was, p.game).game; },
     look: (q) => { p.looks.push(q); return stoppable(wait(8).then(() => (o.look ? o.look(q, p) : look(q)))); },
     ask: (m) => { p.asks.push(m); const a = o.answer ? o.answer(m, p) : pretend.answer(m.wish, m.nth); if (m.onWords && a.text) m.onWords(a.text.slice(0, 20)); if (a.hold) return stoppable(a.hold); return stoppable(wait(8).then(() => a).then((r) => ({ ok: !r.error, text: r.text || '', cost: r.cost || '', error: r.error || '' }))); } });
   p.go = async (text, until) => { const way = H.go(text, 'gamer'); for (let i = 0; i < 1000 && H.state().at === 'work' && !(until && until()); i++) await wait(2); return way; };
@@ -206,4 +206,25 @@ test('Undo and Redo above the game are known too; "a bit higher" means the tower
   const p = page(); assert.strictEqual(H.sort('a bit higher', first, {}).way, 'free'); await p.go('build a tower in the middel'); const { was, to } = H.state().card; H.keep(); assert.strictEqual(H.sort('a bit higher', p.game, {}).way, 'ask', 'not his jump'); assert.strictEqual(H.sort('jump a bit higher', p.game, {}).way, 'free');
   H.moved(to, was); await p.go('a bit higher'); assert.match(p.asks.at(-1).ask, /tower in the middel": [^\n]*taken back/); H.moved(was, to); await p.go('a bit bigger'); assert.match(p.asks.at(-1).ask, /tower in the middel": [^\n]*It was kept/);
   p.offer = null; assert.strictEqual(H.sort('a bit higher', p.game, {}).way, 'free', 'without Ghost Chat all is as before');
+});
+test('half of a wish that he had done by himself: it goes back for the question, and is in again whenever nothing comes of it', async () => {
+  const half = () => { const to = C.change(first, { feel: { jump: 70 } }); return { was: first, to }; }, say = /The part I did myself is still in it\./;
+  const run = async (o, wish = 'build a tower in the middle') => { const h = half(), p = page({ ...o, game: h.to }); p.go = async (until) => { H.go(wish, 'gamer', [wish], h); for (let i = 0; i < 1000 && H.state().at === 'work' && !(until && until()); i++) await wait(2); }; return p; };
+  let p = await run({ answer: () => ({ hold: new Promise(() => {}) }) }); await p.go(() => p.asks.length); assert.strictEqual(p.game.feel.jump, 50, 'while he is asked the half is out'); H.stop(); assert.strictEqual(p.game.feel.jump, 70, 'Stop'); assert.match(H.state().note.text, say);
+  for (const error of ['credits', 'sign_in', 'busy', 'failed', 'stopped']) { p = await run({ answer: () => ({ error }) }); await p.go(); assert.deepStrictEqual([p.game.feel.jump, H.state().at, p.halves], [70, 'box', [false, true]], error); assert.match(H.state().note.text, say, error); }
+  p = await run({ answer: G(['As it is.', {}]) }); await p.go(); assert.strictEqual(p.game.feel.jump, 70, 'an answer that changes nothing'); assert.match(H.state().note.text, /It cost 58 credits\. The part I did myself/);
+  p = await run({ answer: G(['Big.', { big: ['a birthday cake'] }]) }); await p.go(); assert.deepStrictEqual([p.game.feel.jump, H.state().note.kind], [70, 'big'], 'too big');
+  p = await run({ answer: () => ({ hold: new Promise(() => {}) }) }); await p.go(() => p.asks.length); H.leave(); assert.strictEqual(p.game.feel.jump, 70, 'the page goes');
+  p = await run({ answer: G(['Night.', { world: { time: 'night' } }]) }); await p.go(); assert.deepStrictEqual([H.state().at, p.game.world.time, p.game.feel.jump, p.halves], ['card', 'night', 50, [false]], 'a card has the whole of it from him who was asked');
+  // stopped over a good first try, and then that one is wanted all the same: the half goes out again, or it would be in twice
+  p = await run({ answer: (m) => (m.nth === 1 ? G(['A plank.', { room: [{ line: '-', from: [30, 14], to: [34, 14] }] }])(m) : { hold: new Promise(() => {}) }) }); await p.go(() => p.asks.length === 2); H.stop(); assert.strictEqual(p.game.feel.jump, 70); H.take(); for (let i = 0; i < 500 && H.state().at !== 'card'; i++) await wait(2); assert.deepStrictEqual([H.state().at, p.game.feel.jump, H.state().card.both], ['card', 50, []]);
+  p = await run({ offer: null }); H.go('build a tower', 'gamer', ['build a tower'], half()); assert.strictEqual(p.game.feel.jump, 70, 'nobody is there to ask');
+});
+test('what came back as too big is not sold a second time by the big button', async () => {
+  const p = page({ answer: G(['Big.', { big: ['a birthday cake'] }]) }); p.wishes = ['put a birthday cake at the end']; await p.go('put a birthday cake at the end'); assert.deepStrictEqual([p.asks.length, p.wishes, H.state().note.kind], [1, ['a birthday cake'], 'big']);
+  for (const t of ['a birthday cake', 'A birthday cake!', 'put a birthday cake at the end', 'add a birthday cake', 'a birthday cake\nA boss at the end']) { const s = H.sort(t, p.game, {}); assert.deepStrictEqual([s.way, !!s.told], ['big', !/boss/.test(t)], t); }
+  assert.strictEqual(await p.go('a birthday cake'), 'big'); assert.strictEqual(p.asks.length, 1, 'one tap pays nothing'); assert.ok(H.state().note.acts.includes('force')); H.force(); for (let i = 0; i < 500 && H.state().at === 'work'; i++) await wait(2); assert.strictEqual(p.asks.length, 2, 'a second, clear choice does');
+  assert.strictEqual(H.sort('a birthday cake with candles', p.game, {}).way, 'ask', 'another wish is another wish'); assert.strictEqual(H.sort('A boss at the end', p.game, {}).told, undefined);
+  const q = page({ answer: G(['Night.', { world: { time: 'night' }, big: ['a ghost that sings'] }]) }); await q.go('spooky with a ghost that sings'); assert.strictEqual(H.state().at, 'card'); H.keep(); assert.strictEqual(H.sort('a ghost that sings', q.game, {}).told, true, 'the rest of a card is known as well');
+  page(); assert.strictEqual(H.sort('a birthday cake', first, {}).way, 'ask', 'another visit begins anew');
 });

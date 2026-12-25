@@ -38,11 +38,13 @@
       if (!ids.length && !offer) { view.append(p('hint', 'Building further is not possible right now. Your game is safe, and Keep saves it as a file.')); return function () {}; }
       var gun = o.now().gun, small = SMALL[Remi.choices.kind(o.now())], cards = null, words = el('textarea', { class: 'box asks', id: 'asks', rows: offer ? 3 : 4, maxlength: 4000, 'aria-describedby': 'askHint', placeholder: offer ? 'For example: make it evening and build a tower in the middle' : 'One wish on each line. For example: ' + (gun ? 'a foe that hides behind chimneys' : 'a boss who throws bells') });
       var hint = el('p', { class: 'hint price', id: 'askHint' }), change = button('primary wide', 'build', 'Change it here', late(function () { H.go(words.value, offer ? best(offer.agents, words.value) : ''); })), go = button('primary wide', 'agent', '', late(function () { hand(go); })), label = go.querySelector('span');
+      /* It came back as too big already: now the big button is the one that costs nothing, and to pay once more is a choice of its own. */
+      var over = button('primary wide', 'agent', '', late(function () { hand(over); })), again = button('quiet wide', 'build', '', late(function () { H.once(words.value, best(ghost.changes().agents, words.value)); }));
       /** Without Ghost Chat's helper: can Remi do all of it by himself? Whoever has picked a builder wants the builder. */
       var alone = function () { var w = plan(); return !chosen && w.way === 'free' && !w.big.length; };
       words.value = o.wishes().join('\n'); change.id = 'changeIt';
       words.addEventListener('input', function () { o.wishes(lines(words.value)); show(); });
-      words.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); (change.hidden ? go : change).click(); } });
+      words.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); var b = !change.hidden ? change : !over.hidden ? over : again.hidden ? go : view.querySelector('[data-builds]'); if (b) b.click(); } });      // the one that pays once more is never the one for the keys
       if (ids.length) cards = group('Who builds it', 'stack builders', ids.map(function (id) {
         var a = ghost.AGENTS[id];
         return { id: id, node: el('button', { class: 'pick row', 'data-agent': id, html: Remi.icon(id) }, [el('span', {}, [el('b', { text: a.name }), el('small', { text: a.good })]), el('em', { class: 'fits', 'data-agent': id, hidden: '', text: 'fits best' })]) };
@@ -52,17 +54,19 @@
       function cost(w) {
         if (!offer) return 'This one I can do myself, right here. It costs nothing.';
         if (w.way === 'free') return w.big.length ? 'Part of it I do myself, for free. The rest is a bigger thing for Ghost Code.' : 'This one I can do myself. It costs nothing.';
-        return w.way === 'answer' ? w.act ? 'That I do myself. It costs nothing.' : 'That I can answer myself. It costs nothing.' : w.way === 'big' ? 'That is a bigger thing: Ghost Code builds it. To look costs nothing.' : priced(offer);
+        return w.way === 'answer' ? w.act ? 'That I do myself. It costs nothing.' : 'That I can answer myself. It costs nothing.' : w.told ? 'That one is too big for here.' + (ids.length ? ' Ghost Code can build it. To look costs nothing.' : ' Try it in smaller steps.') : w.way === 'big' ? 'That is a bigger thing: Ghost Code builds it. To look costs nothing.' : priced(offer);
       }
       function show() {
         var mine = !!offer || alone();
         if (document.activeElement !== words) words.value = o.wishes().join('\n');
-        label.textContent = ids.length ? order() : ''; change.hidden = hint.hidden = !mine; hint.textContent = mine ? cost(plan()) : paid;
+        var told = !!offer && !!plan().told, noted = said && said.querySelector('[data-builds]'); if (noted) noted.className = (told ? 'primary' : 'quiet') + ' wide';      // it stands above already, and higher up
+        label.textContent = ids.length ? order() : ''; hint.hidden = !mine; change.hidden = !mine || told; hint.textContent = mine ? cost(plan()) : paid;
+        over.hidden = !told || !ids.length || !!noted; again.hidden = !told; if (told) { over.querySelector('span').textContent = order(); again.querySelector('span').textContent = 'Ask ' + name(best(offer.agents, words.value)) + ' here once more, ' + offer.price; }
         if (said) said.querySelectorAll('[data-again]').forEach(function (b) { b.hidden = s.note.box !== o.wishes().join('\n'); });      // another wish has a button of its own
         if (cards) { cards.querySelectorAll('.fits').forEach(function (f) { f.hidden = f.dataset.agent !== best(ids, words.value); }); cards.querySelectorAll('[role=radio]').forEach(function (n) { var on = n.dataset.agent === who(); n.setAttribute('aria-checked', on); n.tabIndex = on ? 0 : -1; }); }
       }
       var chips = el('div', { class: 'chips' }, (offer ? small : gun ? SHOOTS : o.now().road ? ROADS : IDEAS).map(function (t) { return el('button', { type: 'button', class: 'chip', text: t, onclick: function () { var l = lines(words.value); if (l.indexOf(t) < 0) l.push(t); words.value = l.join('\n'); o.wishes(l); show(); } }); }));
-      view.append(el('label', { for: 'asks', class: 'asksLabel', text: 'What shall be changed or built?' }), words, hint, change, chips);      // the price above the button: whoever comes to the button has seen it
+      view.append(el('label', { for: 'asks', class: 'asksLabel', text: 'What shall be changed or built?' }), words, hint, change, over, again, chips);      // the price above the button: whoever comes to the button has seen it
       if (!offer) view.append(el('h3', { text: 'Who builds it' }), cards, go, p('hint', paid));
       else if (cards) view.append(el('details', { class: 'fine bigger' }, [el('summary', { text: 'Something bigger, with Ghost Code' }), cards, go, p('hint', paid)]));
       return show;
@@ -72,8 +76,8 @@
     function note(n) {
       var offer = ghost.changes(), ACT = {
         build: ids.length && [function (b) { hand(b); }, order(), 'agent'], take: [H.take, 'Look at that one', 'play'],
-        force: offer && [H.force, 'Ask ' + name(n.agent) + ', ' + offer.price, 'build'] };
-      var acts = n.acts.filter(function (a) { return ACT[a]; }).map(function (id) { var a = ACT[id], b = button('quiet wide', a[2], a[1], late(function () { a[0](b); })); if (id === 'force') b.dataset.again = ''; return b; });
+        force: offer && [H.force, 'Ask ' + name(H.doer(n.agent)) + ', ' + offer.price, 'build'] };
+      var acts = n.acts.filter(function (a) { return ACT[a]; }).map(function (id) { var a = ACT[id], b = button('quiet wide', a[2], a[1], late(function () { a[0](b); })); if (id === 'force') b.dataset.again = ''; if (id === 'build') b.dataset.builds = ''; return b; });
       return el('div', { class: 'note', 'data-kind': n.kind, tabindex: '-1', 'data-first': '' }, [p('', n.text)].concat(acts));
     }
 
@@ -135,16 +139,16 @@
     function card(s) {
       var c = s.card, told = function () { return Remi.exact.lines(o.was(), o.now()); }, shown, had = null, list = el('ul', { class: 'changes' }), warn = p('warn', 'Careful: like this I find no way to the light.'), rest = [];
       var parts = Remi.eyes.parts(o.was(), o.now()), heard = parts.indexOf('sound') >= 0 || parts.indexOf('noises') >= 0, felt = parts.indexOf('feel') >= 0 || parts.indexOf('gun') >= 0;
-      if (c.picture) shown = el('div', { class: 'shots' }); else shown = p('hint', heard ? 'You can hear this one. Press Play and listen.' : felt ? 'You can feel this one. Press Play and try it.' : 'Your game has it already.');
+      if (c.picture) shown = el('div', { class: 'shots' }); else shown = p('hint', heard ? 'You can hear this one. Press Play and listen.' : felt ? 'You can feel this one. Press Play and try it.' : parts.indexOf('name') >= 0 ? 'That is its name now.' : 'Your game has it already.');
       if (c.big.length && ids.length) rest = [el('div', { class: 'note' }, [p('', 'Too big for here: ' + c.big.join(', ') + '. Ghost Code can build it.'), button('quiet wide', 'agent', inside ? 'Keep, and build the rest' : 'Keep, and copy the order for the rest', late(function () { H.keep(true); var b = document.createElement('button'); hand(b); }))])];
       var short = el('p', { class: 'brief', 'aria-hidden': 'true' });      // on a phone the list lies below the edge: the same in one line, right under the picture
-      view.append(el('h3', { class: c.cost ? 'cost' : '', text: c.free ? 'Done, and it cost nothing' : c.cost ? 'Here it is, for ' + c.cost : 'Here it is', tabindex: '-1', 'data-first': '' }), shown, short,
+      view.append(el('h3', { class: c.cost ? 'cost' : '', text: c.free ? 'Done, and it cost nothing' : c.cost ? (/ for /.test(c.cost) ? 'Here it is. ' : 'Here it is, for ') + c.cost : 'Here it is', tabindex: '-1', 'data-first': '' }), shown, short,
         el('div', { class: 'choose' }, [button('primary', 'check', 'Keep', late(function () { H.keep(false); })), button('quiet', 'undo', 'Undo', late(H.undo))]), warn);
       if (c.clash) view.append(p('warn', 'What you did meanwhile and my change do not go together yet: ' + c.clash.charAt(0).toLowerCase() + c.clash.slice(1)));
       if (c.words) view.append(p('spoken', c.words));
       view.append(list);
       if (c.both.length) view.append(p('hint', 'You changed ' + c.both.join(' and ') + ' meanwhile. There your own choice stays.'));
-      if (c.odd.length) view.append(el('details', { class: 'fine' }, [el('summary', { text: 'Not all of it did fit' })].concat(c.odd.slice(0, 6).map(function (t) { return p('hint', t); }))));
+      if (c.odd.length) view.append(el('details', { class: 'fine' }, [el('summary', { text: 'Not all of it did fit' })].concat(Remi.hands.plain(c.odd).slice(0, 6).map(function (t) { return p('hint', t); }))));
       rest.concat(button('quiet wide', 'plus', 'Change something more', late(function () { H.keep(true); var a = document.getElementById('asks'); if (a) a.focus({ preventScroll: true }); }))).forEach(function (e) { view.append(e); });
       if (c.free && ghost.changes()) view.append(p('hint', 'Not what you meant?'), button('quiet wide', 'build', 'Ask ' + name(H.doer(c.agent)) + ', ' + ghost.changes().price, late(H.force)));
       return function () {

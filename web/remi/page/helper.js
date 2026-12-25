@@ -1,6 +1,7 @@
 /* The round: somebody says a wish in the box "Build", the game is changed, looked at and mended, and only then the person sees before and after and keeps it or takes it back.
      Remi.helper.sort(text, game)      who does it: {way: 'free' | 'answer' | 'big' | 'ask', game, says, big}. Nothing is asked and nothing is changed by that
-     Remi.helper.go(text, agent, mine) the tap: does what sort() says. mine: the lines of the box that are this wish (all, if left out). force(): the same wish once more, but asked for in any case
+     Remi.helper.go(text, agent, mine, half) the tap: does what sort() says. mine: the lines of the box that are this wish (all, if left out). half: {was, to}, what he has done of it by himself already: app.js takes it out
+                                       (host.half) before somebody is asked for the whole, and puts it in again whenever nothing comes of that. force(): the same wish once more, but asked for in any case
      Remi.helper.stop() keep(more) undo() take()      what the buttons do. gone(kept), forget(): app.js says that the change was taken back by the other Undo, or that another game is open
      Remi.helper.leave(drop)           the page goes, or another game comes: {good, cost, open} or null. A try that was good already becomes the card, for it was paid for
      Remi.helper.told(wish, was, to, half) moved(from, to)      what was changed by a word below the game, and that Undo or Redo was pressed: see "what was wished before"
@@ -74,6 +75,7 @@
   /** One line of the box. */
   function one(line, game, how) {
     if (named.talk(line)) return { way: 'answer', act: false };
+    if (has(large, plainly(line, game))) return { way: 'big', big: [line], told: true };
     var text = line.replace(TOO, function (all, a) { return a + ' too '; }), a = wish(text, game, how), to = Object.keys(a.changes).length ? host.change(game, a.changes) : game, some = !alike(to, game), sure = !/I don't know what to do\.$/.test(a.says) && !(a.left || []).length && (!a.act || a.act === 'noise'), vague = a.act === 'noise' && !some;
     var rest = a.order ? a.order.split(', ') : [], small = a.order ? rest.reduce(function (t, r) { return t.replace(r, ' '); }, text) : text;
     if (some && sure && known(small, a.changes) && rest.every(function (r) { return big(r, game); })) return { way: 'free', game: to, says: a.order ? alone(small.replace(/^[\s,]*(and|then|but)?\s+/i, ''), game, how) : a.says, big: rest };
@@ -84,6 +86,10 @@
   /** What he says to the part that he does himself. */
   function alone(text, game, how) { var a = wish(text, game, how); return a.order ? '' : a.says; }
   var ACTS = { 'new': 1, copy: 1, drop: 1, surprise: 1 };
+  /** What was asked for in this visit and came back as too big for here. Asked once more it would come back once more, for the same price: so it is known now, and only a second, clear choice pays for it again. */
+  var large = {};
+  function plainly(line, game) { return C.kind(game) + ' ' + line.toLowerCase().replace(/[.!?,]+$/, '').replace(/^(?:(?:please|can you|i want|i want to|give me|add|put|make|build|with) )*(?:(?:an?|the|some) )?/, '').trim(); }
+  function isLarge(list, game) { list.forEach(function (l) { if (l.trim()) large[plainly(l.trim(), game)] = true; }); }
   /** "A bit higher", right after a tower was built: the tower is meant, not his jump. Only somebody who knows what was wished before can do that. */
   var LEAN = set('no nope now and but still even make it that this them a bit little lot much way too more less please pls not so high higher low lower long longer short shorter wide wider big bigger small smaller');
   function leans(text) {
@@ -91,7 +97,7 @@
     return !!e && e.by && !!e.to && !same(e.was.room, e.to.room) && !!host.offer && !!host.offer() && String(text).toLowerCase().split(/[^a-z]+/).every(function (w) { return !w || LEAN[w]; });
   }
   function sort(text, game, how) {
-    var lines = String(text || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), out = { way: '', game: game, says: [], big: [] }, free = 0, done = {};
+    var lines = String(text || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), out = { way: '', game: game, says: [], big: [] }, free = 0, told = 0, done = {};
     if (lines.length > 1 && lines.some(function (l) { return !named.talk(l); })) lines = lines.filter(function (l) { return !named.talk(l); }); else if (lines.length > 1) lines = lines.slice(0, 1);      // a "thanks!" on a line of its own
     if (!lines.length) return { way: 'none' };
     if (leans(text)) return { way: 'ask' };
@@ -100,9 +106,9 @@
       var r = lines[i].length < 300 ? one(lines[i], out.game, how) : { way: 'ask' };
       if (r.way === 'free' && Object.keys(done).some(function (k) { var again = named.changed(out.game, r.game)[k]; return again && (/^(name|world|hero)|^sound\.tune/.test(k) || /^(feel|sound|gun|road)/.test(k) && again !== done[k]); })) return { way: 'ask' };      // "make it night", and on the next line "make it day"
       if (r.way === 'free') { Object.assign(done, named.changed(out.game, r.game)); free++; out.game = r.game; if (r.says) out.says.push(r.says); } else if (r.way !== 'big') return { way: 'ask' };
-      out.big = out.big.concat(r.big);
+      out.big = out.big.concat(r.big); if (r.told) told++;
     }
-    return { way: free ? 'free' : 'big', game: out.game, says: out.says.slice(0, 2).join(' '), big: out.big };
+    return { way: free ? 'free' : 'big', game: out.game, says: out.says.slice(0, 2).join(' '), big: out.big, told: told === lines.length };
   }
 
   // --- two hands in one game --------------------------------------------------------------------------------------------------------------------
@@ -174,8 +180,11 @@
   // --- the round --------------------------------------------------------------------------------------------------------------------------------
   function step(r, at, asks) { r.work.step = at; r.work.been[at] = true; r.work.nth = r.nth; r.work.asks = !!asks; r.work.said = ''; r.work.yes = false; slow(r, at !== 'read'); host.draw(); }
   function slow(r, on) { r.work.slow = false; clearTimeout(r.slow); if (on) r.slow = setTimeout(function () { if (run === r) { r.work.slow = true; host.draw(); } }, SLOW); }
-  function ask(text, agent, mine) {
-    var game = host.now(), offer = host.offer(), r = run = { of: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), wish: text, agent: agent, nth: 0, tries: [], costs: [], big: [], odd: [], both: [], base: game, game: game, first: null, seen: null, good: null, alone: null, faults: null, words: '', again: 0, blind: 0, laying: false, open: false, job: null, mine: mine, price: offer.price, most: offer.tries, earlier: earlier(text) };
+  /** What he had done of the wish by himself. The note says that it is in again, or "as it was" would sound as if it were gone. */
+  function out(r) { if (r.half && !r.out) { r.out = true; host.half(r.half, false); } }
+  function in_(r) { if (!r.half || !r.out) return ''; r.out = false; host.half(r.half, true); return ' The part I did myself is still in it.'; }
+  function ask(text, agent, mine, half) {
+    var game = host.now(), offer = host.offer(), r = run = { of: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), wish: text, agent: agent, nth: 0, tries: [], costs: [], big: [], odd: [], both: [], base: game, game: game, first: null, seen: null, good: null, alone: null, faults: null, words: '', again: 0, blind: 0, laying: false, open: false, job: null, mine: mine, price: offer.price, most: offer.tries, earlier: earlier(text), half: half, out: !!half };
     r.work = { wish: text, agent: agent, price: offer.price, step: '', been: {}, nth: 0, asks: false, said: '', slow: false, waits: false, yes: false };
     show('work', { work: r.work }); step(r, 'read'); host.say('start');
     r.job = seen && alike(seen.game, game) && seen.picture.url ? Promise.resolve(seen) : host.look({ game: game, wish: text });
@@ -199,16 +208,16 @@
   function more(r) { return !!host.offer() && r.nth < r.most; }
   function answered(r, got) {
     var to = host.change(r.game, got.parts);
-    got.big.forEach(function (b) { if (r.big.indexOf(b) < 0) r.big.push(b); });
+    got.big.forEach(function (b) { if (r.big.indexOf(b) < 0) r.big.push(b); }); isLarge(got.big, r.game);
     if (!alike(to, r.game)) { r.words = got.words || r.words; r.odd = got.problems; r.game = to; r.alone = null; check(r); return; }
     if (r.good) land(r);                                                   // he has looked, and it is as it should be
-    else if (!r.faults && r.big.length) { over(r); remember(r.wish, null, null, 'It was too big for here.', true); tooBig(r.big, got.words, r.mine, sum(r.costs)); }
+    else if (!r.faults && r.big.length) { over(r); remember(r.wish, null, null, 'It was too big for here.', true); isLarge(r.wish.split('\n'), r.game); tooBig(r.big, got.words, r.mine, sum(r.costs), in_(r)); }
     else if (got.problems.length && !r.lost && more(r)) { r.lost = true; r.tries.push({ words: got.words, problems: got.problems }); next(r); }      // one answer may get lost, not two
     else if (r.faults) fail(r, 'broken');                                  // something is wrong, and he has no more ideas
     else if (!got.problems.length) unchanged(r, got.words || 'Nothing had to be changed.');
     else fail(r, got.words ? 'unfit' : 'odd');
   }
-  function unchanged(r, text) { over(r); remember(r.wish, null, null, 'Nothing was changed.', true); note('same', text + spent(r)); host.say('same'); }
+  function unchanged(r, text) { over(r); remember(r.wish, null, null, 'Nothing was changed.', true); note('same', text + spent(r) + in_(r)); host.say('same'); }
   /** Did somebody change something by hand meanwhile? Then the answer lies on top of that, and theirs stays. alone: the answer over the game it was made for. */
   function laid(r) {
     var mine = host.now(), l; if (alike(mine, r.base)) return;
@@ -278,9 +287,9 @@
   function fail(r, why) {
     var bad = why === 'broken' && r.faults ? ' What stayed wrong: ' + plain(r.faults[0]) + ' Ghost Code can take its time with it.' : '', name = has(WHY, why) ? why : 'failed';
     over(r); if (r.nth && ['broken', 'odd', 'unfit'].indexOf(name) >= 0) remember(r.wish, null, null, 'It did not work out, so nothing was changed.', true);
-    note(name, WHY[name] + bad + spent(r), ['broken', 'odd', 'unfit', 'bad_request', 'gone'].indexOf(name) >= 0 ? ['build'] : []); host.say(name);
+    note(name, WHY[name] + bad + spent(r) + in_(r), ['broken', 'odd', 'unfit', 'bad_request', 'gone'].indexOf(name) >= 0 ? ['build'] : []); host.say(name);
   }
-  function tooBig(list, said, mine, cost) { swap(mine, list); last.mine = list; note('big', (said || 'That is a bigger thing. It is built in Ghost Code.') + (cost ? ' It cost ' + cost + '.' : ''), ['build'].concat(said ? [] : ['force'])); host.say('big'); }
+  function tooBig(list, said, mine, cost, more) { swap(mine, list); last.mine = list; note('big', (said || 'That is a bigger thing. It is built in Ghost Code.') + (cost ? ' It cost ' + cost + '.' : '') + (more || ''), ['build'].concat(said ? [] : ['force'])); host.say('big'); }
 
   function free(plan, text, agent, mine) {
     var was = host.now(), here; host.land(plan.game);
@@ -294,18 +303,21 @@
     if (host.hidden()) { setTimeout(function () { shoot(c, n); }, 300); return; }
     host.look({ game: c.to, before: c.was, wish: '' }).then(function (s) { if (s.stopped) return; if (s.blind && n < 3) { shoot(c, n + 1); return; } c.picture = pictures(c.was, c.to, s); seen = s; if (me.card === c) host.draw(); });
   }
-  function go(text, agent, mine) {
+  function go(text, agent, mine, half) {
     if (me.at !== 'box' || run) return '';                                  // a second tap never asks twice
-    text = String(text || '').trim().slice(0, 4000); var plan = sort(text, host.now(), host.how()), offer = host.offer();
-    if (plan.way === 'ask' && offer && text === back.text && Date.now() - back.at < SOON) return '';      // that tap was the second half of the one on Undo
+    text = String(text || '').trim().slice(0, 4000); if (half) host.half(half, false); var plan = sort(text, host.now(), host.how()), offer = host.offer();
+    if (half && !(plan.way === 'ask' && offer)) { host.half(half, true); half = null; plan = sort(text, host.now(), host.how()); }
+    if (plan.way === 'ask' && offer && text === back.text && Date.now() - back.at < SOON) { if (half) host.half(half, true); return ''; }      // that tap was the second half of the one on Undo
     mine = mine || host.wishes().slice(); last = { text: text, agent: agent, mine: mine };
     if (plan.way === 'none') host.say('empty');
     else if (plan.way === 'free') free(plan, text, agent, mine);
     else if (plan.way === 'big') tooBig(plan.big, '', mine, '');
     else if (plan.way === 'answer') { if (plan.act) swap(mine, []); note('answer', plan.act ? 'That I did myself, for free.' : 'That I answered up there, for free.' + (offer ? ' Not what you meant?' : ''), offer && !plan.act ? ['force'] : []); host.wish(text); }
-    else if (offer) ask(text, doer(agent), mine); else { note('gone', WHY.gone, ['build']); host.say('gone'); }
+    else if (offer) ask(text, doer(agent), mine, half); else { note('gone', WHY.gone, ['build']); host.say('gone'); }
     return plan.way;
   }
+  /** What came back as too big before, asked for all the same: only by the button that says so and has the price on it. */
+  function once(text, agent) { if (me.at !== 'box' || run || !host.offer()) return; last = { text: text.trim().slice(0, 4000), agent: agent, mine: host.wishes().slice() }; ask(last.text, doer(agent), last.mine); }
   /** The same wish, and now it is asked for: he understood it wrongly by himself. Is there another wish in the box by now, this is not the button for it. */
   function force() {
     if (run || !host.offer() || !last.text || me.at === 'box' && !(me.note && me.note.box === host.wishes().join('\n'))) return;
@@ -315,15 +327,15 @@
   function stop() {
     var r = run, done; if (!r) return;
     done = r.good; cut(r);
-    note('stopped', WHY.stopped + (done ? ' One try was ready already.' : '') + spent(r) + (r.open ? OPEN : ''), done ? ['take'] : []); if (done) me.ready = r; host.say('stopped');
+    note('stopped', WHY.stopped + in_(r) + (done ? ' One try was ready already.' : '') + spent(r) + (r.open ? OPEN : ''), done ? ['take'] : []); if (done) me.ready = r; host.say('stopped');
   }
   var OPEN = ' What was written of the last try may cost something too. Ghost Chat shows it.';
   /** Stopped while he looked at a good one: it is paid for, and one tap brings it. */
-  function take() { var r = me.ready; if (!r || run) return; run = r; r.nth = 9; show('work', { work: r.work }); land(r); }
+  function take() { var r = me.ready; if (!r || run) return; run = r; out(r); r.nth = 9; show('work', { work: r.work }); land(r); }
   function leave(drop) {
     var r = run || me.ready, w; if (!r) return null;
     cut(r); w = { good: false, cost: sum(r.costs), open: r.open };
-    if (r.good && !drop) { r.again = 9; land(r); w.good = me.at === 'card'; }
+    if (!r.good || drop) in_(r); else { out(r); r.again = 9; land(r); w.good = me.at === 'card'; }
     return w;
   }
   function keep(on) {
@@ -335,6 +347,6 @@
   function told(wish, was, to, half) { remember(wish, was, to, KEPT, false, half); }
   function forget() { var r = run; if (r) cut(r); seen = null; visit = []; last = { text: '', agent: '', mine: [] }; if (me.at !== 'box' || me.note) show('box'); return !!r; }
 
-  Remi.helper = { begin: function (h) { host = Object.assign({ change: C.change, how: function () { return {}; }, hidden: function () { return false; } }, h); me = { at: 'box', n: me.n + 1, note: null, work: null, card: null }; run = null; seen = null; visit = []; back = { text: '', at: 0 }; }, sort: sort, lay: lay, go: go, force: force, stop: stop, take: take, keep: keep, undo: undo, gone: gone, forget: forget, leave: leave, doer: doer, told: told, moved: moved, drawn: drawn, working: function () { return !!run; }, state: function () { return me; } };
+  Remi.helper = { begin: function (h) { host = Object.assign({ change: C.change, how: function () { return {}; }, hidden: function () { return false; }, half: function () {} }, h); large = {}; me = { at: 'box', n: me.n + 1, note: null, work: null, card: null }; run = null; seen = null; visit = []; back = { text: '', at: 0 }; }, sort: sort, lay: lay, go: go, once: once, force: force, stop: stop, take: take, keep: keep, undo: undo, gone: gone, forget: forget, leave: leave, doer: doer, told: told, moved: moved, drawn: drawn, working: function () { return !!run; }, state: function () { return me; } };
   if (node) module.exports = Remi.helper;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

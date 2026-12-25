@@ -31,14 +31,21 @@
       var b = document.createElement('button');
       b.type = 'button'; b.className = a[2] ? 'primary' : 'quiet'; b.textContent = a[0];
       b.addEventListener('click', function () { a[1](b); });
-      if (a[0] === 'Undo') b.dataset.undo = '';
+      if (a[0] === 'Undo') b.dataset.undo = ''; if (a[3]) b.dataset.paid = '';
       acts.appendChild(b);
     });
     if (how.line) { var line = document.createElement('span'); line.className = 'receipt'; line.textContent = how.line; acts.insertBefore(line, how.undo ? acts.lastChild : acts.firstChild); }
     bubble.classList.toggle('must', !!(how.must || (how.acts && how.acts.length)));
+    fit();
     if (!calm()) { bubble.classList.remove('new'); void bubble.offsetWidth; bubble.classList.add('new'); }
     if (how.pose) pose(how.pose, how.pose === 'think' ? 2600 : 1700);
     busy = Date.now() + (how.acts && how.acts.length ? 20000 : 3500);
+  }
+  /** On a phone they stand in one row. What finds no place there is left out, the least needed first: the small numbers, then the later suggestions. The button with a price and Undo stay always. */
+  function fit() {
+    if (getComputedStyle(acts).flexWrap !== 'nowrap') return;
+    var paid = acts.querySelector('[data-paid]'), l = Array.from(acts.querySelectorAll('button:not([data-undo]):not([data-paid])')).slice(paid ? 0 : 1).concat(Array.from(acts.querySelectorAll('.receipt')));
+    while (l.length && acts.scrollWidth > acts.clientWidth + 1) l.pop().hidden = true;
   }
   /** Something else has changed since: what stands below his words is no longer the last thing that Undo takes back. */
   function settle() { acts.querySelectorAll('.receipt, [data-undo]').forEach(function (e) { e.remove(); }); }

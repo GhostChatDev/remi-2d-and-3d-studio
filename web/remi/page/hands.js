@@ -431,6 +431,19 @@
     if (!same(at, now.room)) parts.room = at;
   }
 
-  Remi.hands = { brief: brief, read: read, said: said, topics: topics, different: different, DONE: DONE, MOST: MOST };
+  /** The problems as a person reads them. They are written for whoever tries again, with signs, columns and rows; what says nothing without those becomes one plain sentence. */
+  var LEFT = 'Something in the answer I could not use, so I left it out.', SAID = [
+    [/^(One cell|(\d+) cells) for ".+?" \((.+?)\) (?:is|are) inside a block/, function (m) { return some(m[2] || 1, m[3]) + ' had no free place.'; }],
+    [/^(Only \d+ more|No more|There were only \d+|More than \d+) of ".+?" \((.+?)\)(.*)$/, function (m) { return m[1] + ' ' + some('', m[2]).trim() + m[3]; }],
+    [/ outside the room\./, 'A part of it lay outside the room.'], [/^Start and light stay/, 'Start and light stay where they are.'], [/^In this kind of game there is no room/, 'In this kind of game there is no room to draw. The road lays itself.'],
+    [/^(?:The outer walls stay|That was too much drawing|The name (?:does not fit|has to|needs)|"[\w ]+" goes from [\d.]+ to [\d.]+, so it is )/, function (m) { return m.input; }]];
+  function some(n, thing) { return n + ' ' + (+n === 1 || /s$|^the /.test(thing) ? thing : thing + 's'); }
+  function plain(problems) {
+    var out = [];
+    problems.forEach(function (t) { var hit = SAID.map(function (r) { var m = r[0].exec(t); return m && (typeof r[1] === 'string' ? r[1] : r[1](m)); }).filter(Boolean)[0] || LEFT; if (out.indexOf(hit) < 0) out.push(hit); });
+    return out.filter(function (t) { return t !== LEFT; }).concat(out.indexOf(LEFT) >= 0 ? [LEFT] : []);
+  }
+
+  Remi.hands = { brief: brief, read: read, plain: plain, said: said, topics: topics, different: different, DONE: DONE, MOST: MOST };
   if (node) module.exports = Remi.hands;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

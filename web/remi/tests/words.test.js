@@ -161,3 +161,7 @@ test('nothing new is praised as new, and what is asked for beside a mood is not 
   for (const t of ['I want a dragon that breathes fire', 'add a dragon that breathes fire', 'add a fire sword', 'give him a fire sword', 'I want a car in the rain', 'I want a magic wand', 'add a magic door', 'I want a hot air balloon', 'a dog that glows in the dark', 'a fire monster', 'a snow monster', 'more fire monsters']) { const a = wish(t, now); same(t); assert.ok(a.order, t + ' -> ' + a.says); }
   assert.strictEqual(after('a magic world').world.mood, 'lilac'); assert.strictEqual(after('make the forest dark').world.time, 'night'); assert.strictEqual(after('rainy night').world.time, 'night'); assert.match(wish('rainy night', now).says, /[Rr]ain/); assert.strictEqual(after('i want a dark forest').world.mood, 'meadow'); assert.strictEqual(after('add some magic').world.mood, 'lilac');
 });
+test('what he asks back about is not refused in the same breath', () => {
+  for (const [t, ask] of [['call it emma, pink', /Pink, gladly/], ['more coins and pink', /Pink, gladly/], ['make it night and turn it down', /Louder or quieter/]]) { const a = wish(t, now); assert.match(a.says, ask, t); assert.doesNotMatch(a.says, /can't do here/, t); assert.ok(a.order && a.offers.length, t); }
+  assert.match(wish('more coins and a dragon', now).says, /"[^"]*dragon" I can't do here\./, 'what he can not do he still says');
+});

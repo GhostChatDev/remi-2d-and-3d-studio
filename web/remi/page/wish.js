@@ -394,7 +394,7 @@
     near = exact.whose(low(first.order)) || words.near(first.order, (colour = TINTS.exec(first.order), TINTS.lastIndex = 0, colour && colour[0]), how && how.gun); out = first;
     if (near && near.act === 'surprise') { if (first.done) { delete out.order; return out; } return whole({ says: '', act: 'surprise' }); }
     if (!first.done && words.question(raw) && (!near || /^(what|who|when|which|where)\b/i.test(raw))) return whole(words.place(raw) || words.unknown);
-    if (near) { out.says = first.done ? first.says + ' ' + near.says : near.says; out.offers = near.offers.filter(function (o) { return !o.say || news(parse(o.say, now), now); }); }
+    if (near) { out.says = first.done ? (/, gladly\.|can be done\.$/.test(near.says) ? first.says.replace(/ "[^"]*" I can't do here\.$/, '') : first.says) + ' ' + near.says : near.says; out.offers = near.offers.filter(function (o) { return !o.say || news(parse(o.say, now), now); }); }
     return out;
   }
   var NICE = { says: 'I am here. What shall we change next?', offers: [{ label: 'Play', act: 'play' }, { label: 'Surprise me', act: 'surprise' }], pose: 'cheer' };

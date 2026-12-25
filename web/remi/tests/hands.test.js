@@ -216,3 +216,12 @@ test('hands.js asks nobody for anything, names no model, and the page loads it a
   const line = (n) => html.indexOf(`<script src="${n}.js"></script>`); for (const n of ['choices', 'room', 'words', 'moves']) assert.ok(line(n) > 0 && line(n) < line('hands'), n); assert.ok(line('hands') < line('app'));
   assert.ok(!html.includes('pretend'), 'the pretend helper is no part of the page');
 });
+test('what did not fit is told to a person without signs, columns and rows', () => {
+  const plain = (list) => H.plain(list);
+  assert.deepStrictEqual(plain(['2 cells for "f" (foe) are inside a block. Things stand in the row above it.', 'One cell for "o" (coin) is inside a block. Things stand in the row above it.']), ['2 foes had no free place.', '1 coin had no free place.']);
+  assert.deepStrictEqual(plain(['Only 2 more of "o" (coin) found a good place.', 'No more of "f" (foe) found a good place.', 'There were only 3 of "^" (spikes).', 'More than 12 of "f" (foe) a room does not hold.']), ['Only 2 more coins found a good place.', 'No more foes found a good place.', 'There were only 3 spikes.', 'More than 12 foes a room does not hold.']);
+  assert.deepStrictEqual(plain(['3 cells lie outside the room. Columns go from 1 to 62, rows from 1 to 24.', 'Start and light stay, nothing is drawn over them. "put" moves them.', '"jump" goes from 0 to 100, so it is 100 now.']), ['A part of it lay outside the room.', 'Start and light stay where they are.', '"jump" goes from 0 to 100, so it is 100 now.']);
+  assert.deepStrictEqual(plain(['"put" needs its cells: "at":[[column,row]].', 'There is no sign "z" for that. There are: # - ^ o f.']), ['Something in the answer I could not use, so I left it out.'], 'what only a model understands is said once, in one sentence');
+  const real = [...new Set([{ room: [{ put: 'f', at: [[0, 30], [5, 25]] }, { line: 'z', from: [1, 1], to: [2, 2] }, { put: 'q', at: [] }] }, { feel: { jump: 400, dance: 3 } }, { noises: { x: 1 } }, { moves: { fly: [] } }, { room: 'x' }, { name: '...' }].flatMap((v) => H.read('Words.\n```json\n' + JSON.stringify(v) + '\n```\n=== DONE ===', C.first()).problems))];
+  assert.ok(real.length > 6, String(real.length)); for (const t of plain(real)) assert.doesNotMatch(t, /cells?\b|column|\brow\b|\[|\{|channel|"at"|There are:|JSON/, t);
+});
