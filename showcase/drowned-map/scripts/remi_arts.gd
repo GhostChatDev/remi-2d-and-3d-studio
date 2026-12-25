@@ -279,6 +279,8 @@ func _draw_under() -> void:
 			"tree":
 				_dusk(minf(o.age / 14.0, 1.0) * (1.0 - smoothstep(60.0, 100.0, o.age)) * 0.22)
 				_tree(o, tall)
+	if bark > 0:
+		_rind(tall, false)
 	_low.flush(_under)
 
 
@@ -299,7 +301,7 @@ func _draw() -> void:
 			"blot": _blot(o, tall)
 			"heals": _heal(o, tall)
 	if bark > 0:
-		_rind(tall)
+		_rind(tall, true)
 	_pack.flush(self)
 
 
@@ -323,20 +325,20 @@ func _bird(o: Dictionary, tall: float) -> void:
 ## A spill of soft lead that shines a little; its rim is uneven.
 func _blot(o: Dictionary, tall: float) -> void:
 	var u := smoothstep(0.0, 16.0, o.age) * (1.0 - smoothstep(BLOT.x - 40.0, BLOT.x, o.age))
-	for ring: Array in [[1.0, 0.40], [0.88, 0.42], [0.55, 0.25]]:
+	for ring: Array in [[1.0, 0.62], [0.94, 0.66], [0.62, 0.35]]:
 		var edge := PackedVector2Array()
 		for i in 30:
 			var a := TAU * i / 30.0
 			var r: float = BLOT.y * tall * u * ring[0] * (1.0 + 0.07 * sin(a * 3.0 + o.seed) + 0.05 * sin(a * 7.0 + o.seed * 2.0))
 			var x := cos(a) * r
 			var low := RemiSkill.floor_under(o.at + Vector2(x, 0)) - float(o.at.y)
-			edge.append(o.at + Vector2(x, low - 15.0 + sin(a) * r * 0.115))
+			edge.append(o.at + Vector2(x, low - 7.0 + sin(a) * r * 0.082))
 		_pack.poly(edge, _light(Color(INK.darkened(0.25), ring[1])))
 	for k in 3:
 		var x := (fposmod(o.age * 0.004 + k * 0.33, 1.0) * 1.6 - 0.8) * BLOT.y * tall * u
 		var at: Vector2 = o.at + Vector2(x, 0)
-		at.y = RemiSkill.floor_under(at) - 18.0 + 9.0 * sin(k * 2.0)
-		_pack.line(at - Vector2(0.14 * tall * u, 0), at + Vector2(0.14 * tall * u, 0), _light(Color(1, 1, 1, 0.34)), 3.0)
+		at.y = RemiSkill.floor_under(at) - 4.0 + 8.0 * sin(k * 2.0)
+		_pack.line(at - Vector2(0.14 * tall * u, 0), at + Vector2(0.14 * tall * u, 0), _light(Color(1, 1, 1, 0.75)), 5.0)
 
 
 ## Fine cuts of light, everywhere at once, no two in one direction.
@@ -363,29 +365,32 @@ func _heal(o: Dictionary, tall: float) -> void:
 		var a := k * 2.4 + v * 4.0
 		var at := hero.position + Vector2(cos(a) * 0.36 * tall * (1.0 - 0.4 * v), -v * 1.25 * tall)
 		var c: Color = LEAVES[k % LEAVES.size()]
-		var way := Vector2.from_angle(a * 1.7) * tall * 0.030
-		var side := way.orthogonal() * 0.42
-		_pack.poly(PackedVector2Array([at - way, at + side, at + way, at - side]), _light(Color(c, sin(PI * v) * (1.0 - smoothstep(0.75, 1.0, u)))))
+		var way := Vector2.from_angle(a * 1.7) * tall * 0.080
+		var side := way.orthogonal() * 0.45
+		_pack.poly(PackedVector2Array([at - way, at + side, at + way, at - side]), _light(Color(c, minf(sin(PI * v) * 1.8, 1.0) * (1.0 - smoothstep(0.75, 1.0, u)))))
+		_pack.line(at - way, at + way, _light(Color(c.darkened(0.4), 0.8 * sin(PI * v) * (1.0 - smoothstep(0.75, 1.0, u)))), tall * 0.006)
 
 
-## Strokes of a pencil go up his sides like the bark of a tree.
-func _rind(tall: float) -> void:
+## Pieces of bark go slowly round him, like a shield in plates: those before him clear, those behind him pale.
+func _rind(tall: float, before: bool) -> void:
+	var on := _pack if before else _low
 	var fade := minf(bark / 40.0, 1.0) * minf((BARK.x - bark) / 12.0, 1.0)
-	var on := PackedVector2Array()
-	for i in 16:                                  # a soft glow of wood round him
-		var a := TAU * i / 16.0
-		on.append(hero.position + Vector2(cos(a) * 0.42, -0.48 + sin(a) * 0.52) * tall)
-	_pack.poly(on, _light(Color(WOOD.lightened(0.2), 0.20 * fade)))
-	for k in 9:
-		var x := (k / 8.0 - 0.5) * 0.62 * tall
-		var low := -0.06 * tall - 0.05 * tall * absf(sin(k * 2.1))
-		var high := -(0.62 + 0.22 * absf(sin(k * 1.7 + 0.4))) * tall
-		var last := hero.position + Vector2(x, low)
-		for i in range(1, 5):
-			var v := i / 4.0
-			var at := hero.position + Vector2(x * (1.0 - 0.18 * v) + sin(v * 5.0 + k * 1.3 + bark * 0.03) * 0.018 * tall, lerpf(low, high, v))
-			_pack.line(last, at, _light(Color(WOOD.darkened(0.30), 0.85 * fade)), tall * 0.024 * (1.0 - 0.6 * v))
-			last = at
+	for k in 10:
+		var a := TAU * k / 10.0 + bark * 0.022
+		var near := sin(a)
+		if (near > 0.0) != before:
+			continue
+		var row := (k % 3) - 1.0
+		var at := hero.position + Vector2(cos(a) * 0.50, -0.36 + row * 0.17 + near * 0.05) * tall
+		var wide := tall * 0.075 * (0.35 + 0.65 * absf(near))
+		var high := tall * (0.13 + 0.02 * sin(k * 2.3))
+		var clear := fade * (0.95 if before else 0.80)
+		var edge := PackedVector2Array([at + Vector2(-wide * 0.7, -high), at + Vector2(wide * 0.2, -high * 0.82), at + Vector2(wide, -high * 0.9), at + Vector2(wide * 0.8, high * 0.1), at + Vector2(wide, high * 0.8), at + Vector2(wide * 0.1, high), at + Vector2(-wide * 0.8, high * 0.75), at + Vector2(-wide, -high * 0.1)])
+		on.poly(edge, _light(Color(WOOD.darkened(0.12 * absf(row)), clear)))
+		for i in edge.size():
+			on.line(edge[i], edge[(i + 1) % edge.size()], _light(Color(WOOD.darkened(0.6), 0.9 * clear)), tall * 0.009)
+		for l: float in [-0.4, 0.05, 0.45]:
+			on.line(at + Vector2(wide * l, -high * 0.65), at + Vector2(wide * (l + 0.12), high * 0.6), _light(Color(WOOD.darkened(0.42), 0.7 * clear)), tall * 0.007)
 
 
 ## [from, to, thickness, when it begins to grow, how deep] in body heights, y up: the same tree each time a little other.
