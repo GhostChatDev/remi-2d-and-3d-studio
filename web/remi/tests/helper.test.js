@@ -86,6 +86,13 @@ test('Keep on a wish that was understood by half: the rest can still be asked fo
   const p = page(); p.wishes = ['call it emma, pink']; assert.strictEqual(await p.go('call it emma, pink'), 'part'); H.keep(); let s = H.state();
   assert.strictEqual(p.game.name.toLowerCase(), 'emma'); assert.deepStrictEqual([s.at, s.note.kind, s.note.acts], ['box', 'rest', ['force']]); assert.match(s.note.text, /^Kept\./); assert.strictEqual(p.asks.length, 0);
   H.force(); await wait(40); assert.strictEqual(p.asks.length, 1); assert.strictEqual(p.asks[0].wish, 'call it emma, pink');
+  // nobody could be asked: the wish stands in the box again, with its button, and the free half is not done twice
+  const text = 'more coins and build a tower', n = (g) => R.count(g.room, 'o'), done = async () => { for (let i = 0; i < 1000 && H.state().at === 'work'; i++) await wait(2); };
+  for (const kept of [true, false]) for (const error of ['sign_in', 'credits', 'stopped', 'failed']) {
+    const e = page({ answer: () => ({ error }) }); e.wishes = [text]; assert.strictEqual(await e.go(text), 'part'); const more = n(e.game); assert.ok(more > n(first)); if (kept) { H.keep(); assert.deepStrictEqual(e.wishes, []); }
+    H.force(); await done(); assert.deepStrictEqual([e.wishes, n(e.game), H.state().at], [[text], more, 'box'], error + ': the wish waits in the box, the half is in the game once');
+    assert.strictEqual(H.sort(text, e.game, {}).way, 'ask', 'its free half is there already, so the button says what the rest costs'); await e.go(text); await done(); assert.deepStrictEqual([e.asks.length, n(e.game)], [2, more], error + ': tapped again it asks again, and brings no more coins');
+    H.undo(); assert.strictEqual(H.sort(text, first, {}).way, 'part', 'another game begins with the free half'); }
   const q = page(); await q.go('make it night'); H.keep(); assert.strictEqual(H.state().note, null, 'a wish that was done whole has no rest');
   const r = page({ offer: null }); H.go('make it night and build a tower', ''); await wait(20); H.keep(); assert.strictEqual(H.state().note, null, 'and where nobody can be asked nothing is offered');
 });
