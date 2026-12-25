@@ -290,7 +290,7 @@
     var old = now, a = Remi.wish(text, now, hand()), acts = offered(a), changed, asked = Remi.ghost.changes() && Remi.helper.state().at !== 'work' && !a.act && (a.order || Object.keys(a.changes).length || /I don't know what to do\.$/.test(a.says)) && Remi.helper.sort(text, now, hand()).way === 'ask';
     if (a.act === 'new') { fresh(); delete a.changes.room; }                 // "a new game called Moss": the changes are for the new one
     old = now; changed = Object.keys(a.changes).length ? set(a.changes) : false;
-    if (asked) { acts.push(askFor(text, changed ? { was: old, to: now } : null)); if (a.order === text) a.says = a.says.replace(/^I can't do that one here\. The builders.*$/, 'That one I can not do by myself. Shall I ask for help?'); }
+    if (asked) { acts.forEach(function (b) { b[2] = false; }); acts.unshift(askFor(text, changed ? { was: old, to: now } : null)); if (a.order === text) a.says = a.says.replace(/^I can't do that one here\. The builders.*$/, 'That one I can not do by myself. Shall I ask for help?'); }
     else if (a.order) acts.push(['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(a.order)].name + ' build it', function () { if (wishes.indexOf(a.order) < 0) asks(wishes.concat(a.order)); open('build'); }, !acts.length]);
     if (a.changes.room || a.changes.road) Remi.tools.which() !== 'room' && open('room', true);
     if (changed && a.act !== 'new') Remi.helper.told(text, old, now, !!asked);

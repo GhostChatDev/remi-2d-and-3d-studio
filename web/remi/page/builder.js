@@ -111,16 +111,17 @@
     }
 
     // --- before and after -------------------------------------------------------------------------------------------------------------------------
-    /** Where the two pictures differ, from the left, in percent. What differs everywhere alike (another time of day) has no place: only what sticks out counts. */
-    function middle(a, b, half) {
+    /** Where the two pictures differ, from the left, in percent: left of that lies this share of all that is different. What differs everywhere alike (another time of day) has no place: only what sticks out counts. */
+    function middle(a, b, half, share) {
       var c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), W = c.width = 96, H = c.height = 27, by = [], sum = 0, x, n, usual;
       var two = [a, b].map(function (i) { var w = i.naturalWidth, part = half === 'all' ? w : w / 2; g.drawImage(i, half === 'right' ? part : 0, 0, part, i.naturalHeight, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; });
       for (n = 0; n < two[0].length; n++) { x = (n >> 2) % W; by[x] = (by[x] || 0) + Math.abs(two[0][n] - two[1][n]); }
       usual = by.slice().sort(function (p, q) { return p - q; })[W >> 1]; by = by.map(function (v) { return Math.max(0, v - usual * 1.2); }); sum = by.reduce(function (p, q) { return p + q; }, 0);
-      for (x = 0, n = 0; sum > 400 && x < W && n + by[x] < sum / 2; x++) n += by[x];
-      return sum > 400 ? Math.round(Math.max(18, Math.min(82, (x + 0.5) / W * 100))) : 50;
+      for (x = 0, n = 0; sum > 400 && x < W && n + by[x] < sum * share; x++) n += by[x];
+      return sum > 400 ? Math.round(Math.max(18, Math.min(74, (x + 0.5) / W * 100))) : 50;
     }
-    /** One picture over the other, and a slider between them: left of the line it is before, right of it after. The line comes to rest in the middle of what changed, so that both can be seen. */
+    /** One picture over the other, and a slider between them: left of the line it is before, right of it after. The line comes to rest in what changed, so that both can be seen: a hero is half the old and half
+        the new one, of something built more than half stands there. */
     function compare(pic, half, told) {
       var img = function (url, alt, cls) { return el('span', { class: 'shot ' + cls }, [el('img', { src: url, alt: alt, 'data-half': half, draggable: 'false' })]); }, tag = function (t) { return el('b', { 'aria-hidden': 'true', text: t }); }, slide, c, put;
       if (!pic.before) return el('div', { class: 'compare' }, [img(pic.after, 'After: ' + told, ''), tag('After')]);
@@ -128,7 +129,7 @@
       c = el('div', { class: 'compare' }, [img(pic.after, 'After: ' + told, 'after'), img(pic.before, 'Before', 'before'), tag('Before'), tag('After'), el('i', { 'aria-hidden': 'true', text: 'Slide' }), slide]);
       put = function (v) { c.style.setProperty('--cut', v + '%'); slide.setAttribute('aria-valuetext', v > 97 ? 'only before' : v < 3 ? 'only after' : v + ' percent before'); }; put(50);
       slide.addEventListener('input', function () { c.classList.add('held'); put(+slide.value); });
-      Promise.all(Array.from(c.querySelectorAll('img')).map(function (i) { return i.decode().then(function () { return i; }); })).then(function (l) { if (c.classList.contains('held')) return; slide.value = middle(l[0], l[1], half); put(+slide.value); }).catch(function () {});      // no matter: it rests in the middle
+      Promise.all(Array.from(c.querySelectorAll('img')).map(function (i) { return i.decode().then(function () { return i; }); })).then(function (l) { if (c.classList.contains('held')) return; slide.value = pic.all ? 50 : middle(l[0], l[1], half, half === 'right' && pic.built ? 0.3 : 0.5); put(+slide.value); }).catch(function () {});      // no matter: it rests in the middle
       return c;
     }
     function card(s) {

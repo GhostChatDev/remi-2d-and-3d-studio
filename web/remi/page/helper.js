@@ -141,21 +141,21 @@
   var spent = function (r) { return r.costs.length ? ' It cost ' + sum(r.costs) + '.' : ''; };
   /** Are both halves of the picture worth a look: the hero from near, and the place that changed? */
   function two(parts) { var on = function (k) { return parts.indexOf(k) >= 0; }; return !on('kind') && on('hero') && (on('room') || on('road')); }
-  /** The two pictures, and which halves of them show something: the place that changed. null: this change can't be seen in a picture. */
+  /** The two pictures, and which halves of them show something: the place that changed. all: it changed everywhere, so no place in it is the one to look at. null: this change can't be seen in a picture. */
   function pictures(was, game, look) {
     var parts = eyes.parts(was, game), on = function (k) { return parts.indexOf(k) >= 0; }, p = look && look.picture, wide;
     if (!['kind', 'hero', 'world', 'room', 'road', 'moves'].some(on)) return null;
     if (!p || !p.url) return { none: true };
     wide = p.w > p.h * 2.5;
-    return { before: look.was && look.was.url ? look.was.url : '', after: p.url, halves: !wide ? ['all'] : on('kind') ? ['left'] : two(parts) ? ['left', 'right'] : ['right'] };
+    return { before: look.was && look.was.url ? look.was.url : '', after: p.url, all: on('kind') || on('world'), built: on('room') || on('road'), halves: !wide ? ['all'] : on('kind') ? ['left'] : two(parts) ? ['left', 'right'] : ['right'] };
   }
 
   // --- what was wished before -------------------------------------------------------------------------------------------------------------------
   /* The last three wishes of this visit and what came of them, for "a bit bigger" or "no, blue". by: somebody was asked for it. Only this game: another one begins with an empty list. */
-  function remember(wish, was, to, came, by, half) { visit = visit.concat({ wish: wish, was: was, to: to, came: came, by: !!by, half: !!half }).slice(-3); }
+  function remember(wish, was, to, came, by, half) { visit = visit.concat({ wish: wish, was: was, to: to, came: came, by: !!by, half: !!half }).slice(-4); }      // one more than is told: a half that he did himself falls away when the whole is asked for
   var KEPT = 'It was kept.', BACK = 'It was taken back, so nothing of it is in the game.';
   function earlier(text) {
-    return visit.filter(function (e) { return !(e.half && e.wish === text); }).map(function (e) { return { wish: e.wish, did: e.to ? exact.lines(e.was, e.to).slice(0, 3).join(', ') : '', came: e.came }; });
+    return visit.filter(function (e) { return !(e.half && e.wish === text); }).slice(-3).map(function (e) { return { wish: e.wish, did: e.to ? exact.lines(e.was, e.to).slice(0, 3).join(', ') : '', came: e.came }; });
   }
   /** Undo or Redo above the game: is it one of these changes that came or went? */
   function moved(from, to) { visit.forEach(function (e) { if (e.to && alike(from, e.to) && alike(to, e.was)) e.came = BACK; else if (e.to && alike(from, e.was) && alike(to, e.to)) e.came = KEPT; }); }
