@@ -1,11 +1,36 @@
-# Where we stopped, and what comes next 🐸
+# Start here: Remi Studio, handed over on 25 December 2026 🐸
 
-24 December 2026, evening. The owner: "we need to pause now, ghost code chat and media is not yet finished... save all task you have we continue it next week". All running work was stopped and saved. Read this page first, then only the part of your job. The rules in [HANDOFF.md](../HANDOFF.md), section 1, hold.
+The owner goes on with another account. All work was stopped and saved. This page is all a new session needs; read only the part of your job after it.
+
+## 0. Begin like this
+**Paste this as the first message** (the session needs both repositories, `GhostChatDev/remi-2d-and-3d-studio` and `GhostChatDev/ghost-chat`):
+> Fetch the branch `claude/friendly-hamilton-xpwrse` of remi-2d-and-3d-studio and read `handoff/NEXT.md` first. Go on with job 1. At most 3 jobs at once, finish one before the next. Use the pretend AI only: nothing that costs money without my yes. Save to GitHub often and send me films and pictures. Don't merge and don't open a pull request before I say so.
+
+```
+git fetch origin claude/friendly-hamilton-xpwrse && git switch -c <your branch> FETCH_HEAD
+node tools/setup.mjs godot
+```
+Only one account works on this branch at a time.
+
+**The owner:** not a developer. Short, plain words, no long dashes. Loves pictures and films. Games they name are for the feel only: never write such a name into a file. No paid calls, no paid pictures, no paid tests without their clear yes. They merge. 3D waits until all 2D is done. The other rules: [HANDOFF.md](../HANDOFF.md), section 1.
+
+### The jobs, in this order
+| | Job | State | Next step |
+|---|---|---|---|
+| 1 | **AI edits a game and sees it** (section 4, step 1) | Remi's half is built, tests green, two judges had just begun | Two strict judges, mend, second look, then ask the owner for a pull request |
+| 2 | **Remi's hands, pencil as a staff, the duel** (2 A) | Music done, hands half done | Finish hands, then staff play, duel, judge, films |
+| 3 | **First ten minutes of the Drowned Map** (2 B) | Playable, mended once | Film to the end, web build, second judge |
+| 4 | **Run and shoot** (2 C) | Built, mended once | Second judge. After job 1, both touch `web/remi` |
+| 5 | Ghost Chat: four safety fixes (section 3) | Built, near tests green | Move onto the newest main, all tests, pull request (the owner said yes) |
+| 6 | Steps 2 and 3 of the AI (section 4) | Planned | After job 1 |
+| 7 | Everything else (section 5) | Not begun | In that order |
+
+**The order for job 1**, word for word, is `scripts/remi-ai-edits-and-sees.js`: the builders are done, go on at "judge 1". What the builders said, with what is weak and not checked: `reviews/remi-ai-edits-built.json`. Without the Workflow tool: give the judge's text to one helper, the attacker's to another, and what they find to a third who mends.
 
 ## 1. Where everything is saved
 | What | Where | State |
 |---|---|---|
-| Studio, `main` | merge `e776969c` | Everything up to 24 December, 19:00. **remi.ghostchat.tech runs from it** (Vercel) |
+| Studio, `main` | merge `89b3abb` | Everything up to 24 December, 19:00, and the button "Take a picture" (pull request 11, begun by Ghost Architect). **remi.ghostchat.tech runs from it** (Vercel) |
 | Studio, new work | branch `claude/friendly-hamilton-xpwrse`, on top of `main`, no pull request | The commits below |
 | Ghost Chat | branch `claude/friendly-hamilton-xpwrse`, on top of main `c5434e54`, no pull request | Four safety fixes, then two commits for the game builders (section 3) |
 | Apps | sent to the owner on 24 December | Built, not tried on a real phone, Mac or Windows |
@@ -15,11 +40,12 @@ New commits in the studio, oldest first:
 2. **Run and shoot** (21 commits, `cee3a50..` up to `8480c7e`).
 3. **The music without its glitch** (`1104d31`). This is the last finished state.
 4. **UNFINISHED: the shorter pencil and the hands** (`511c5b5`). Does it get in the way of something else, begin at `1104d31`.
+5. **Main joined in** (`22040e5`), then **the AI's hands and eyes, and the box Build** (the commit after it).
 
 ## 2. The three jobs that were running
-At most three at once. One is finished before the next begins. Their orders, word for word, lie in `handoff/scripts/` (they name folders of the old machine: change those first). The small scripts that filmed Remi and made the sheets of pictures lie in `handoff/parts/remi-film-tools.tar.gz` (`hands/film.sh`, `hands/sheet2.sh`, `hands/m.sh`, `ten/film.sh`).
+These three were stopped on 24 December and have not run since. Their orders, word for word, lie in `handoff/scripts/` (they name folders of the old machine: change those first). The small scripts that filmed Remi and made the sheets of pictures lie in `handoff/parts/remi-film-tools.tar.gz` (`hands/film.sh`, `hands/sheet2.sh`, `hands/m.sh`, `ten/film.sh`).
 
-### A. Remi's hands, the pencil as a staff, one flow. Go on here first
+### A. Remi's hands, the pencil as a staff, one flow
 Order: `scripts/remi-staff-hands-flow.js`. The wish: `showcase/drowned-map/GAME.md`, "The owner after the first duel film".
 - **Done:** the music. What was found: `reviews/drowned-map-music-glitch.json`. Nobody has listened yet: the owner should.
 - **Half done, step "pencil and hands":** the pencil is shorter and slimmer, a grip rule (`kit/paint/pnt_frog_grip.gd`), new hand pictures, stand, walk, run and turn on the new grip. `test_remi_figure` and `test_remi_moves` were green shortly before the stop. **`test_remi_duel` had 10 red lines:** the short pencil comes too late before his chest, and crosses his eyes or mouth on the way into `high_2`, `back_1`, `middle_2`. The last change (guard poses in `poses.txt`, the bow round his face in `pnt_frog_guard.gd`) was not tried.
@@ -43,16 +69,16 @@ The owner said yes to this pull request once it is tested. It waits because Ghos
 - The two commits above them (`41bce004`, `2a6b0afb`: Ghost Code's game builders know the studio's tools and get a screen that isn't there) are a pull request of their own. Ask the owner first.
 
 ## 4. The big one: AI that edits the game and sees it
-The owner, 24 December: "Build 1 completely. Those missing tools build it. Eyes and ai you say. Step 2 build it. what is your solution?.. Step 3 build it also". So: yes to building all three. **Ask again before anything that costs money** (also a test with a real model), and show the measured price before it goes live. Nothing of it is built yet.
+The owner, 24 December: "Build 1 completely. Those missing tools build it. Eyes and ai you say. Step 2 build it. what is your solution?.. Step 3 build it also". So: yes to building all three. **Ask again before anything that costs money** (also a test with a real model), and show the measured price before it goes live. **Remi's half of step 1 is built (25 December). Steps 2 and 3 are not.**
 
 ### Step 1: say it, the AI changes it, looks at it, you play it
 - **The wish:** as in Ghost Code's Playground: say what to change, the game runs again right there. Remi edits one hero, foe, room or game; Ghost Code makes whole games.
-- **Hands, exist:** all of `web/remi/page/`: `Remi.choices.change(now, parts)` is the one way in, whole and inside its limits; rooms (`room.js`), moves (`moves.js`), sounds, feel, colours. To build: a short list of these for the AI, in words and with limits, made from `choices.json` and never written by hand.
-- **Eyes, to build:** (1) a new word in `web/remi/godot/bridge.gd` that sends a small picture of the running game, as `moves.gd` already does for one move; (2) facts beside it: where everything stands, can the light be reached (`way.js`), what the last seconds of a test player gave (falls, hits, time). Small: about 640 px wide, one before and one after.
-- **The round:** wish, change, game runs, picture and facts, at most two more mends, then "before / after" with **Keep** and **Undo**. A change that makes the light unreachable is never handed over.
-- **Ghost Chat's side:** model it on the Playground's chat: `app/api/playground/chat/route.ts` hands the message to the chat's own route (`asPlay`, `lib/playground/caller.ts`), so sign-in, holds, credits and limits stay in one place. New: a pair of messages in `lib/remi/bridge.ts` (wish, game and picture in; words and parts out), a strict reader of the answer like `readAnswer` in `lib/playground/ask.ts`, the price line. The money part is a pull request of its own.
-- **Without Ghost Chat around it** Remi's own word rules (`wish.js`) go on working, free.
-- **Tests without paying:** a made-up model that answers from a list; 200 wishes as the exam (REMI-STUDIO.md, stage 3).
+- **Built in `web/remi`:** `page/hands.js` (what the agent may change, and a strict reader of its answer), `page/eyes.js` with `godot/eyes.gd` and `godot/behind.gd` (picture, facts and a test player in a hidden room, so the person's own game is never disturbed), `page/helper.js` (the round), the box in `page/builder.js`, the talk with Ghost Chat in `page/ghost.js`. More in `web/remi/README.md`.
+- **How it goes:** what Remi understands by himself he does at once and free. The rest goes to the agent, is tried in the hidden room, looked at and mended (three tries at most), and only then changes the game, as one step for Undo. Then before and after, **Keep** or **Undo**. What stays broken is taken back. Big wishes become an order for Ghost Code.
+- **Numbers:** of 80 wishes of beginners (`tests/exam.json`) 38 cost nothing, 5 are big, 37 need the agent. The agent in all tests is a pretend one (`tests/pretend.js`).
+- **Tests:** 194 page tests green, run again before the hand-over. The builder also had the browser parts and the Godot tests green; those were not run again.
+- **Ghost Chat's side is not built.** The contract for whoever builds it: [web/remi/ASK.md](../web/remi/ASK.md). Model: their Playground's chat, whose one route keeps sign-in, holds and credits. The money part is a pull request of its own. First try with a real model only with the owner's yes, with the 80 wishes as the exam.
+- **On remi.ghostchat.tech alone** the box does the free wishes here and copies the order for the rest, as before.
 
 ### Step 2: a game of Ghost Code opens in Remi, and goes back
 **The solution:** Ghost Code starts every game from our starters (`tools/studio.gd new <kind>`). So hero, foes, rooms, feel and tune always lie in the same few files (`game/data.gd`, `game/hero_body.gd`, `game/foe_body.gd`, `game/place.gd`, `remi.json`), and Remi knows them.
@@ -81,7 +107,8 @@ From PLAN.md, section 4b, and earlier wishes. None of these has begun unless it 
 11. 3D (night street, low poly people) rests until all of 2D is done.
 
 ## 6. Known faults
-- **The packed studio is 45.1 MB, 40 are allowed** (`design/source/archive.test.js`, red on the branch). Before the next pull request: the tunes of the Drowned Map (4.3 MB) are made by `tools/make_sounds.gd`, and the pictures `things*.webp` of four rooms by `tools/room_sheets.py`, so they can stay out of the copy like the other pictures that a command makes. The test must then know both, each only while its source lies in the copy. Do not raise the limit.
+- **The packed studio is 45.1 MB, 40 are allowed** (`design/source/archive.test.js`, red on the branch). Before the next pull request: the tunes of the Drowned Map (4.3 MB) are made by `tools/make_sounds.gd`, and the pictures `things*.webp` of four rooms by `tools/room_sheets.py`, so they can stay out of the copy like the other pictures that a command makes. **Measured: that gives about 41 MB, so about 1 MB more must be found.** The test must then know both, each only while its source lies in the copy. Do not raise the limit.
+- **Ghost Code's "done gate"** counts tests that were red on `main` before the task as the agent's own (`lib/code/finish-gate.ts` in ghost-chat), so an agent goes round and round and spends credits. The owner: others handle it. Until then give Ghost Code no task in this repository without the words "Proof Checks is red on main already, do not chase it".
 - **The live page sometimes hangs at "loading"** in our automatic browser (not on the owner's phone). Not known whether people meet it. Once Vercel's own check stopped the browser ("Code 21").
 - `test_remi_hands` runs longer than its limit of steps: split it. `test_remi_duel` leaves two bodies unfreed at its end.
 - "Proof Checks" on GitHub is red: some tests are too slow for GitHub's machine (`test_starters`, `test_from_remi`, `test_kits_alone`, `test_pnt_skin`), `test_kits_alone_fights` loses its folder there. They are green here.
