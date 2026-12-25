@@ -51,7 +51,7 @@ var hub: Vector3 = Vector3.INF
 var bar: float = 0.0                       # 0 to 1: in his roll he holds it before his shins, across, and it turns with him
 var shown: float = 0.0                     # 0 to 1: and as he comes round we see its whole length
 var rises: float = 0.0                     # how much the ground goes up ahead of him, for each step ahead
-const HIS_LETS_GO: float = 0.20             # so far ahead of his seat the pencil lies on the ground: not over his face, and he rolls up over his seat to it
+const HIS_LETS_GO: float = 0.26             # so far ahead of his seat the pencil lies on the ground: not over his face, and he rolls up over his seat to it
 var slung_stands: float = 0.0              # so much more upright than his back it stands
 var slung: float = 0.0                     # 0 to 1: the pencil is stuck in his scarf, along his back: he needs both hands
 var slung_at: float = 0.0                  # the place of the shaft at his chest then
@@ -392,6 +392,8 @@ func _clear_of(palm: Vector3) -> Vector3:
 			if got[word][0] > deep:
 				deep = got[word][0]
 				by = (got[word][2] as Vector3) * minf(deep / maxf(got[word][1], 0.3), 0.12)
+	if deep <= 0.0:                               # and an empty hand is not before his eyes
+		by = (rule._beside_eyes(self, palm) - palm).limit_length(0.12)
 	return by
 
 
@@ -673,6 +675,16 @@ func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			_stalls = _stalls + 1 if left_ > 0.05 and left_ > _left - 0.004 else 0
 			_over = move_toward(_over, 1.0 if _stalls >= HIS_STALLS else 0.0, 0.2 if _stalls >= HIS_STALLS else 0.07)
 			_left = left_
+		if spares and not ruled and p[PntPose.DROP] <= 0.0 and slung < 0.5 and _hides(from, way, ends, long):      # whatever held his hand back: his face stays free, and what frees it goes neither through him nor into the floor
+			for turn_ in 3:
+				var free := _frees_face(from, way, ends, long)
+				var beside := _out_of_him(free, way, ends, long, HIS_SOLID)
+				if ground:
+					for e: float in [ends.x, ends.y]:
+						beside.y += maxf(HIS_CLEAR + ground_at(beside + way * (e - _slides * long)) - (beside + way * (e - _slides * long)).y, 0.0)
+				from = beside
+				if not _hides(from, way, ends, long):
+					break
 	if lives:
 		rule.keeps(self, from, way, _slides * long)
 		_held_by = from.distance_to(_seat_was + _held_was) if _held_was != Vector3.INF else 0.0
