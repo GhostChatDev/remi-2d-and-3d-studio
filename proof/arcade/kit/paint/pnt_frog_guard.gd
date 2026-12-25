@@ -25,6 +25,7 @@ const UNDER: Vector2 = Vector2(0.06, 0.10)      # body heights ahead and down: h
 const PLANTS: float = 5.0                  # and until his feet stand wide
 const SHUFFLE: float = 0.30                # body heights of one round of his feet when he walks in his guard
 const PACE: float = 66.0                   # steps of a breath in his guard
+const BESIDE: Array[float] = [0.0, -0.05, 0.05, -0.10, 0.10, -0.16]          # body heights lower or higher on the way round his face
 const FITS: Array[float] = [0.0, 5.0, -5.0, 10.0, -10.0, 16.0, -16.0, 23.0, -23.0, 31.0, -31.0, 40.0, -40.0, 52.0, -52.0]      # degrees round the contact in which the shaft looks for a way beside his face
 
 var on: String = ""                        # what he does now
@@ -210,7 +211,7 @@ func _home(m: PntFrogMoves, p: PackedFloat32Array, t: float) -> PackedFloat32Arr
 	var out := _over(p, to, u, u, u, _ease(t * 1.15))
 	_points(out, way)
 	out[PntPose.HAND_R] += maxf(p[PntPose.HAND_R + 1] - to[PntPose.HAND_R + 1] - 0.1, 0.0) * 0.55 * sin(PI * u)         # down before him, not over his eyes
-	if p[PntPose.AIM] > 90.0 or p[PntPose.AIM] < -40.0:       # and the shaft comes round ahead of his face
+	if p[PntPose.AIM] > 90.0 or p[PntPose.AIM] < -18.0:       # and the shaft comes round ahead of his face
 		out[PntPose.HAND_R] += (0.16 if p[PntPose.AIM] > 90.0 else 0.24) * sin(PI * clampf(u, 0.0, 1.0))
 	for f: int in [PntPose.FOOT_R, PntPose.FOOT_L]:
 		out[f + 1] += minf(absf(p[f] - to[f]) * 0.4, 0.05) * sin(PI * clampf(t * 1.15, 0.0, 1.0))
@@ -264,10 +265,19 @@ static func brings(s: PntFrogSolve, from: Vector3, way: Vector3, ends: Vector2, 
 	return best
 
 
-## Out of his face to the front only, so it is never on one side in this picture and on the other in the next.
+## Out of his face to the front only, so it is never on one side in this picture and on the other in the next. Nor does it cross his face on the way from the last picture to this one.
 static func ahead(s: PntFrogSolve, from: Vector3, way: Vector3, ends: Vector2, long: float) -> Vector3:
+	var looks := PntFrogHold.face(s)
+	var best := from
+	var least := INF
 	for i in 24:
-		var at := from + Vector3(0.02 * i, 0.0, 0.0)
-		if not s._hides(at, way, ends, long):
-			return at
-	return from
+		for up: float in BESIDE if s.rule.hand != Vector3.INF else [0.0]:
+			var at := from + Vector3(0.02 * i, up, 0.0)
+			if s._hides(at, way, ends, long):
+				continue
+			var deep := s.rule.crosses(s, at, way, ends * long, looks) if s.rule.hand != Vector3.INF else 0.0
+			var costs := deep * 40.0 + at.distance_to(from)
+			if costs < least - 0.0005:
+				least = costs
+				best = at
+	return best

@@ -166,10 +166,19 @@ func _free(was: Vector3, at: Vector3, w: Vector3, ends: Vector2, on: float, look
 	var deep := _hidden(looks, a1, b1)
 	if deep > 0.0:
 		return deep
-	var a0 := was + way * (ends.x - slide)
-	var b0 := was + way * (ends.y - slide)
+	return _between(looks, was + way * (ends.x - slide), was + way * (ends.y - slide), a1, b1)
+
+
+## The same only for the way there, from where the pencil was in the last step.
+func crosses(s: PntFrogSolve, at: Vector3, w: Vector3, ends: Vector2, looks: Array) -> float:
+	var was := s.spot[0] + hand
+	return _between(looks, was + way * (ends.x - slide), was + way * (ends.y - slide), at + w * (ends.x - s._slides), at + w * (ends.y - s._slides), 0.004)
+
+
+static func _between(looks: Array, a0: Vector3, b0: Vector3, a1: Vector3, b1: Vector3, much: float = 0.012) -> float:
+	var deep := 0.0
 	for u: float in [0.25, 0.5, 0.75]:
-		deep = maxf(deep, _hidden(looks, a0.lerp(a1, u), b0.lerp(b1, u)) - 0.012)
+		deep = maxf(deep, _hidden(looks, a0.lerp(a1, u), b0.lerp(b1, u)) - much)
 	return deep
 
 

@@ -6,6 +6,7 @@ extends RefCounted
 const FAR_SIDE: Vector2 = Vector2(0.30, 40.0)   # body heights, degrees away from us
 const RAISING: float = 3.2                 # so much quicker than the usual rule his hands may go then
 const ROUND_US: Vector3 = Vector3(-0.06, 0.06, 0.996)
+const SITS: Vector2 = Vector2(58.0, 42.0)   # how steep the pencil is while he falls on his behind, and when he sits: ahead of him over his legs, never upright before his eye
 const BREATHES_IN: float = 5.0             # steps into the held breath before the final stroke
 ## The one cut: steps from the contact, where the shaft points. Level round him, past us, and up along the line of his body.
 const CUT: Array = [[-4.0, Vector3(-0.95, -0.17, 0.24)], [-3.0, Vector3(-0.72, -0.20, 0.66)], [-2.0, Vector3(-0.10, -0.18, 0.98)], [-1.0, Vector3(0.70, -0.24, 0.67)], [0.0, Vector3(0.97, 0.20, 0.10)], [2.0, Vector3(0.90, 0.40, -0.04)], [5.0, Vector3(0.92, 0.38, 0.0)]]
@@ -27,6 +28,8 @@ static func turned(a: Vector3, b: Vector3, u: float) -> Vector3:
 	if a.dot(b) < -0.96:
 		a = (a + Vector3(0.0, 0.35, 0.1)).normalized()
 	if a.x < -0.5 and a.y < 0.6 and b.x > 0.3:     # from low behind him the point comes round past us, under his chin: over the top his face would be in its way
+		return a.slerp(ROUND_US, u * 2.0).normalized() if u < 0.5 else ROUND_US.slerp(b, clampf(u * 2.0 - 1.0, 0.0, 1.0)).normalized()
+	if b.x < -0.5 and b.y < 0.6 and a.x > 0.3:     # and the same way back
 		return a.slerp(ROUND_US, u * 2.0).normalized() if u < 0.5 else ROUND_US.slerp(b, clampf(u * 2.0 - 1.0, 0.0, 1.0)).normalized()
 	return a.slerp(b, clampf(u, 0.0, 1.0)).normalized()
 
@@ -62,11 +65,11 @@ func _sits(m: PntFrogMoves, k: int) -> PackedFloat32Array:
 	flows = RAISING if strikes else 1.0
 	var t := float(k)
 	var p := _over(_a, up, _ease((t + 1.0) / 4.0), _ease((t + 1.0) / 4.0), _ease((t + 1.0) / 5.0), _ease((t + 1.0) / 5.0))
-	var way := turned(_way, PntPose.way(72.0, 8.0), (t + 1.0) / 4.0)
+	var way := turned(_way, PntPose.way(SITS.x, 8.0), (t + 1.0) / 4.0)
 	if t > 3.0:
 		var u := clampf((t - 3.0) / 4.0, 0.0, 1.0)
 		p = PntPose.mix(up, sat, u * u)
-		way = turned(PntPose.way(72.0, 8.0), PntPose.way(88.0, 4.0), u)
+		way = turned(PntPose.way(SITS.x, 8.0), PntPose.way(SITS.y, 4.0), u)
 	if t >= 7.0:                                  # he bounces once, and once more a little
 		var b := t - 7.0
 		p = sat.duplicate()
@@ -74,7 +77,7 @@ func _sits(m: PntFrogMoves, k: int) -> PackedFloat32Array:
 		p[PntPose.LEAN] += 7.0 * sin(TAU * b / 26.0)
 		p[PntPose.SIDE] += 6.0 * cos(TAU * b / 26.0)
 		p[PntPose.FOOT_L + 1] += 0.05 * exp(-b * 0.3) * absf(sin(b * 0.6))
-		way = PntPose.way(88.0 + 5.0 * sin(TAU * b / 26.0 - 0.6), 4.0)
+		way = PntPose.way(SITS.y + 5.0 * sin(TAU * b / 26.0 - 0.6), 4.0)
 	p[PntPose.SLIDE] = lerpf(_a[PntPose.SLIDE], 0.58, _ease((t + 1.0) / 6.0))
 	p[PntPose.PRESS] = 0.0
 	_points(p, way)
