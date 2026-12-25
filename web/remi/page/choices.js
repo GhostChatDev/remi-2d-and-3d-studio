@@ -157,6 +157,9 @@
   }
   /** The text of a file or of the clipboard. Throws in Remi's words when it is none of his. The names of the parts he had to mend go into `torn`. */
   function read(text, torn) {
+    try { return reads(text, torn); } catch (e) { if (e instanceof RangeError) throw new Error("I can't read that text. It has to be a file that Keep has saved."); throw e; }      // nothing but brackets in brackets
+  }
+  function reads(text, torn) {
     var v;
     if (String(text).length > 200000) throw new Error('That text is far too long for one of my games.');
     text = String(text).replace(/^\uFEFF/, '');

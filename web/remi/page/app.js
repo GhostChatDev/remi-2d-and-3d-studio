@@ -96,7 +96,7 @@
   function set(parts, key) {
     var to = changed(now, parts), t = Date.now();
     if (JSON.stringify(to) === JSON.stringify(now)) { Remi.tools.update(); return false; }
-    if (!(key && key === merged && t - mergedAt < 1200)) { past.push(now); if (past.length > 80) past.shift(); }
+    if (!(key && key === merged && t - mergedAt < 1200)) { past.push(now); if (past.length > 80) past.splice(helped && past[0] === helped.from ? 1 : 0, 1); }
     merged = key || ''; mergedAt = t; next = [];
     var old = now; now = to; mine = true; taken = false; aside(old); after({ room: old.room !== to.room || old.feel !== to.feel, old: old });
     return true;
@@ -157,7 +157,7 @@
     if (!helped) return;
     if (past.indexOf(helped.from) < 0) { helped = null; shelf.set('helped', ''); Remi.helper.gone(); } else helped.without = Remi.helper.lay(old, helped.without, now).game;      // gone: taken back by the Undo above the game
   }
-  function land(to) { var old = now; past.push(now); if (past.length > 80) past.shift(); next = []; merged = ''; helped = { from: now, without: now }; now = to; mine = true; taken = false; if (drawing && runs()) draw(false); after({ old: old }); }
+  function land(to) { var old = now; past.push(now); if (past.length > 80) past.splice(helped && past[0] === helped.from ? 1 : 0, 1); next = []; merged = ''; helped = { from: now, without: now }; now = to; mine = true; taken = false; if (drawing && runs()) draw(false); after({ old: old }); }
   function keepHelp() { helped = null; shelf.set('helped', ''); mine = true; taken = false; clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400); }
   function takeBack(quiet) {
     var h = helped, old = now; if (!h) return;
@@ -292,6 +292,7 @@
   function hand() { return { touch: document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches }; }
   function wish(text) {
     var old = now, a = Remi.helper.sure(text, Remi.wish(text, now, hand()), now), acts = offered(a), changed, asked = Remi.ghost.changes() && Remi.helper.state().at !== 'work' && !a.act && (a.order || Object.keys(a.changes).length || /I don't know what to do\.$/.test(a.says)) && Remi.helper.sort(text, now, hand()).way === 'ask';
+    if (a.then) { ACT.undo(); return wish(a.then); }                         // "undo and make it night"
     if (a.act === 'new') { fresh(); delete a.changes.room; }                 // "a new game called Moss": the changes are for the new one
     old = now; changed = Object.keys(a.changes).length ? set(a.changes) : false;
     if (asked) {                                                           // what costs nothing comes first
@@ -312,13 +313,15 @@
   }
   /** The button under his words when he does not understand a wish whole, but Ghost Chat's helper is there: the same round as in Build, and never without this tap. half: what he has done of the wish
       by himself already. That goes back first (helper.js does it), or it would be done twice. */
-  function askFor(text, half) {
+  function askFor(text, half, wait) {
+    var since = performance.now();
     var offer = Remi.ghost.changes(), card = Remi.helper.state().at === 'card', best = Remi.ghost.fits(text), agent = offer.agents.indexOf(best) >= 0 ? best : offer.agents[0];
     var small = matchMedia('(max-width: 620px)').matches;                  // on a phone there is room for the price or for the name, and the price is what counts
     return [(card ? 'Keep that, and ask' : 'Ask') + (small ? '' : ' ' + Remi.ghost.AGENTS[agent].name) + ', ' + offer.price, function () {
+      if (performance.now() - since < (wait || 0)) return;                    // the second half of a double tap buys nothing at a price that nobody could read yet
       var on = Remi.ghost.changes(), at = Remi.helper.state().at;
       if (at === 'work') { say('One after the other. I am still at the last one.', { must: true, pose: 'think', acts: [['Look', function () { open('build'); }, true]] }); return; }
-      if (on && (on.price !== offer.price || (at === 'card') !== card)) { say(at === 'card' ? 'My last change still waits for you.' : on.price !== offer.price ? 'The price has changed. Read it again.' : 'Shall I ask now?', { must: true, pose: 'think', acts: [askFor(text, half)] }); return; }
+      if (on && (on.price !== offer.price || (at === 'card') !== card)) { say(at === 'card' ? 'My last change still waits for you.' : on.price !== offer.price ? 'The price has changed. Read it again.' : 'Shall I ask now?', { must: true, pose: 'think', acts: [askFor(text, half, 1000)] }); return; }
       if (card) Remi.helper.keep(true);
       if (wishes.indexOf(text) < 0) asks(wishes.concat(text));
       open('build'); Remi.helper.go(text, agent, [text], half);
@@ -560,6 +563,7 @@
     by('own').addEventListener('click', own); by('endOwn').addEventListener('click', own); by('endAgain').addEventListener('click', function () { Remi.game.send({ do: 'again' }); by('canvas').focus({ preventScroll: true }); });
     addEventListener('dragover', function (e) { e.preventDefault(); });
     addEventListener('drop', function (e) { e.preventDefault(); var f = e.dataTransfer.files[0]; if (f) openFile(f); });
+    addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });      // out of the browser's own store it would come back as it was left, with a helper who is not there any more
     addEventListener('pagehide', goes); document.addEventListener('visibilitychange', function () { if (document.hidden) keepNow(); else lookAgain(); });
     addEventListener('storage', function (e) { if (!e.key || /^remi\.(games|gone|steps)$/.test(e.key)) { clearTimeout(lookTimer); lookTimer = setTimeout(lookAgain, 120); } });      // a game and its steps come one after the other
     addEventListener('error', function (e) { if (ready && e.message) console.warn('Remi heard: ' + e.message); });

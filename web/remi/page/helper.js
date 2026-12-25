@@ -211,7 +211,7 @@
       onWords: function (t) { if (run === r) { r.open = true; r.work.said = hands.said(t); r.work.slow = false; host.draw(); } },
       onWaits: function (on) { if (run !== r) return; from = Date.now(); r.work.yes = on; slow(r, !on); host.draw(); host.say(on ? 'yes' : 'goes'); } });      // Ghost Chat asks the person first
     then(r, function (a) {
-      var no = a.error === 'stopped' && r.work.yes; r.open = r.work.yes = false; if (a.cost) r.costs.push(a.cost);
+      var no = a.error === 'stopped' && r.work.yes; r.open = r.open && !a.ok && a.error === 'failed' && !a.cost; r.work.yes = false; if (a.cost) r.costs.push(a.cost);
       if (a.ok) answered(r, hands.read(a.text, r.game)); else if (r.good) land(r); else fail(r, no ? 'no' : a.error === 'failed' && Date.now() - from > LATE ? 'late' : a.error);
     });
   }
@@ -297,7 +297,7 @@
   function fail(r, why) {
     var bad = why === 'broken' && r.faults ? ' What stayed wrong: ' + plain(r.faults[0]) + ' Ghost Code can take its time with it.' : '', name = has(WHY, why) ? why : 'failed';
     over(r); if (r.nth && ['broken', 'odd', 'unfit'].indexOf(name) >= 0) remember(r.wish, null, null, 'It did not work out, so nothing was changed.', true);
-    note(name, WHY[name] + bad + spent(r) + in_(r), ['broken', 'odd', 'unfit', 'bad_request', 'gone'].indexOf(name) >= 0 ? ['build'] : []); host.say(name);
+    note(name, WHY[name] + bad + spent(r) + (r.open ? OPEN : '') + in_(r), ['broken', 'odd', 'unfit', 'bad_request', 'gone'].indexOf(name) >= 0 ? ['build'] : []); host.say(name);
   }
   function tooBig(list, said, mine, cost, more) { swap(mine, list); last.mine = list; note('big', (said || 'That is a bigger thing. It is built in Ghost Code.') + (cost ? ' It cost ' + cost + '.' : '') + (more || ''), ['build'].concat(said ? [] : ['force'])); host.say('big'); }
 

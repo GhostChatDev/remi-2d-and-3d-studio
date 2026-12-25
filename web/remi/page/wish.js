@@ -17,6 +17,7 @@
   var COLOURS = [[/\b(night|dark|navy) blue\b/, 'night'], [/\b(turquoise|teal|aqua|cyan|sea)\b/, 'sea'], [/\bblue\b/, 'sky'], [/\bgreen\b/, 'leaf'], [/\b(purple|violet|lilac|lavender)\b/, 'lilac'], [/\b(pink|rose|magenta)\b/, 'rose'],
     [/\b(red|crimson|scarlet)\b/, 'red'], [/\borange\b/, 'orange'], [/\b(gold(en)?|yellow)\b/, 'gold'], [/\b(sand|beige|brown|tan|cream)\b/, 'sand'], [/\b(white|snow|silver|gr[ae]y)\b/, 'snow'], [/\b(black|coal)\b/, 'coal']];
   var LOOKS = [[/\b(remi|frog)\b/, 'remi'], [/\b(wanderer|traveller|traveler|swordsman)\b/, 'wanderer'], [/\b(tin|knight|robot|armou?r man)\b/, 'tin'], [/\b(nettle|witch|wizard|mage|hood(ed)?)\b/, 'nettle']];
+  var UNDO = /^(?:undo|go back|take (?:that|it) back|back)(?: (?:it|that|this|please|again|make|now|all|everything|one step|a step|(?:the|my|your|that|this) (?:last|latest|previous)(?: \w+)?|(?:the|that) (?:change|step|thing)|what (?:you|i) .*|i just .*|i did|just))*$/;
   var AROUND = /\b(?:in|into|through|on|under|inside|before|behind) (?:an? |the |his |her |its |my |some )?(?:(?:very|all|dark|light|deep|bright) )*[a-z]+ (?:world|place|sky|room|castle|cave|forest|land|background|air|mist|fog)\b/;
   var SECOND = /\b(apron|pencil|scarf|feather|cape end|plume|lining|ribbon|second colou?r)\b/;
   var HERO = /\b(hero|him|he|his|her|she|character|player|skin|coat|jacket|armou?r|hood|cape|knight|frog|remi|tin|nettle|wanderer|suit|clothes)\b/;
@@ -284,7 +285,7 @@
     if ((found = name(t, raw))) return found;
     if ((found = kind(t, now))) return found.changes && world(t, now, found) || found;
     if ((found = road(t, now) || now.gun && shooting(t, now))) return found;
-    if (/^(undo|go back|take (that|it) back|back)\b/.test(t)) return { act: 'undo', says: 'Taken back.' };
+    if (/^(undo|go back|take (that|it) back|back)\b/.test(t)) return UNDO.test(t) ? { act: 'undo', says: 'Taken back.' } : { says: 'I can take back the last thing that was changed, whatever it was. Shall I?', offers: [{ label: 'Undo', act: 'undo' }], pose: 'think' };
     if (/^redo\b/.test(t)) return { act: 'redo', says: 'There it is again.' };
     if (PLAY.test(t)) return { act: 'play', says: 'Have fun!' };
     if (/\b(show me (the )?way|play it yourself|you play|can (it|this) be won)\b|^is it possible( to (win|do it|do this|get there|make it|finish))?$|^(please )?show me( how)?$/.test(t)) return { act: 'way', says: 'Watch me.' };
@@ -373,6 +374,15 @@
   var FILL = /(^|[\s,;])(please|can|could|would|will|you|let'?s|i|want|(?:what|how) about|to|change|set|make|give|the|my|its|this|game('s)?|it|is|be|a|an|new|another|other|different)[\s,]*$/i;
   /** Several wishes in one line go one after the other: "make it night and jump higher". */
   function wish(text, now, how) {
+    var both = AND.exec(named.clear(String(text || '').slice(0, 300))), a;
+    if (both) return whole({ says: 'Taken back.', act: 'undo', then: both[1] });
+    a = plain(text, now, how);
+    if (Object.keys(a.changes).length && named.stays(words.abroad(named.clear(String(text))) || named.clear(String(text)), now, choices.change(now, a.changes))) return whole({ says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: named.clear(String(text)), pose: 'think' });
+    return a;
+  }
+  /** "Undo and make it night": first the one, then the other, and that is one tap after the other for whoever does it. */
+  var AND = /^(?:undo|take (?:that|it) back|go back)(?: (?:that|it|this))?(?: and then|,? and|,? then|,) (?!undo\b)(\S.+)$/i;
+  function plain(text, now, how) {
     if (now.gun) how = Object.assign({}, how, { gun: true });
     if (!now.road) return heardOf(text, now, how);
     var t = low(text), touch = how && how.touch;                             // a road has no light and no room of one's own

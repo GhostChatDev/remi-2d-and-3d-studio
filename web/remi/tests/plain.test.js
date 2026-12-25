@@ -46,6 +46,24 @@ test('a knight in a red world is not red himself', () => {
   for (const [t, ...may] of [['black knight in a red world', 'Remi to Tin; Armour: coal now'], ['knight in a red world', 'Remi to Tin; Mist to Ember'], ['blue frog in a green world', 'Skin: sky blue now'], ['red knight', 'Remi to Tin; Armour: red now'], ['black knight and a red world', 'Remi to Tin; Armour: coal now; Mist to Ember'], ['a red world', 'Mist to Ember'], ['frog in a pink castle', '']]) assert.ok(may.includes(line(first, t)), t + ': ' + line(first, t));
   assert.match(wish('black knight in a red world', first).says, /coal.*The red world is not there yet/); assert.strictEqual(H.sort('black knight in a red world', first).way, 'ask');
 });
+test('but, without, except, keep: what somebody wants to stay stays', () => {
+  const MAY = { room: [
+    ['remove everything but the coins', ''], ['clear all but the coins', ''], ['delete everything but the foes', ''], ['mute everything except the music', '', 'Sounds 8 to 0'], ['make it night except the sky', ''],
+    ['harder but no more foes', ''], ['make it harder without more foes', ''], ['make it easier but keep the foes', ''], ['make it easier but keep the foes as they are', ''], ['harder but keep the foes', ''],
+    ['music up sounds down', 'Music 6 to 8; Sounds 8 to 6'], ['sounds up music down', 'Music 6 to 4; Sounds 8 to 10'], ['sounds down music up', 'Music 6 to 8; Sounds 8 to 6'], ['louder music quieter steps', '', 'Sounds 8 to 6', 'Music 6 to 8', 'Music 6 to 8; Sounds 8 to 6'],
+    ['run faster without jumping higher', '', 'Speed 50 to 70'], ['jump higher without running faster', '', 'Jump 50 to 70'], ['make the frog less green', ''], ['the frog is too green', ''], ['the world is too red', ''],
+    ['hit foes twice to kill them', ''], ['the jump is so high', 'Jump 50 to 30', ''], ['the music is so loud', 'Music 6 to 4', ''], ["I can't see anything it's so dark", '', 'Morning to Noon'],
+    ['the jump is good but the speed is bad', '', 'Speed 50 to 70', 'Speed 50 to 30'], ['the frog is blue but should be green', 'Skin: leaf green now', ''], ['more coins but keep the foes', 'Coins 10 to 16'], ['make it night but keep the music', 'Morning to Night', ''],
+    ['more coins but no foes', 'Foes 1 to 0; Coins 10 to 16'], ['make it night but not too dark', 'Morning to Night'], ['faster but not too fast', 'Speed 50 to 70'], ['no more foes', 'Foes 1 to 0'], ['night without foes', 'Morning to Night; Foes 1 to 0', 'Foes 1 to 0; Morning to Night'], ['less coins but more foes', 'Foes 1 to 3; Coins 10 to 4']],
+  gun: [['shoot slower but harder', '', 'How fast he shoots 50 to 30'], ['remove the flyers but keep the stoves', 'Flyers 2 to 0', '']] };
+  const wrong = []; for (const g of Object.keys(MAY)) for (const [t, ...may] of MAY[g]) { const did = line(G[g], t), box = H.sort(t, G[g]), free = box.way === 'free' ? X.lines(G[g], C.change(G[g], wish(t, G[g]).changes)).join('; ') : ''; if (!may.includes(did) || free && !may.includes(free)) wrong.push(`${g}: "${t}" gives "${did}", in the box "${free}"`); }
+  assert.deepStrictEqual(wrong, []);
+});
+test('undo with a name behind it asks first, undo with a wish behind it does both', () => {
+  for (const t of ['undo', 'undo that', 'undo it please', 'go back', 'take that back', 'undo the last thing', 'undo the last change', 'undo everything i just did']) { const a = wish(t, first); assert.strictEqual(a.act, 'undo', t); assert.deepStrictEqual(a.changes, {}); }
+  for (const t of ['go back to the frog', 'undo the night', 'go back to the old music']) { const a = wish(t, first); assert.notStrictEqual(a.act, 'undo', t); assert.ok(a.offers && a.offers.some((o) => o.act === 'undo') || Object.keys(a.changes).length, t + ': ' + a.says); }
+  const both = wish('undo and make it night', first); assert.deepStrictEqual([both.act, both.then], ['undo', 'make it night']); assert.deepStrictEqual(both.changes, {});
+});
 test('what he leaves out he says', () => {
   const five = C.change(first, wish('5 foes', first).changes);
   assert.match(wish('20% more coins', first).says, /20%/); assert.match(wish('five foes at the light', five).says, /at the light/); assert.strictEqual(H.sort('five foes at the light', five).way, 'ask');

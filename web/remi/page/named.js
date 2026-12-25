@@ -14,7 +14,7 @@
   var NAMING = /\b(call(ed)?|name|rename|title|noem|nenne?|appelle|llamalo)\b/i, DO = '(?:please|can|could|will|would|make|let|give|add|put|turn|change|set|remove|delete|jump|run|more|less|fewer|no|play)';
   var HELLO = /^(?:(?:hi+|hey+|hello+|hallo|hola|bonjour|salut|yo|ok|okay|nice|cool|great|wow|yes|yeah|thanks|thank you|thx|please|good (?:morning|evening|afternoon))(?:,? (?:there|remi|again))?[\s,.!:-]+)+(?=[^\s,.!:-])/i, REMI = new RegExp('^(?:please )?remi,? (?=' + DO + '\\b)', 'i'), ALONE = /^(?:there|remi|again|you|all|frog|everybody|everyone)?[\s!.,?]*$/i;
   var THANKS = /[\s,.!;:]+(?:and )?(?:many )?(?:thanks?(?: (?:you|u))?(?: (?:so|very) much| a (?:lot|million))?|thx|tysm|danke(?:schon| schon| sehr)?|gracias|muchas gracias|merci(?: beaucoup)?|dank je(?: wel)?|dank u(?: wel)?|dankjewel|bedankt)(?:,? remi)?[\s!.:)]*$/i, LAUGH = /[\s,.!;:]+(?:lol|haha\w*|hehe\w*|xd|:\)|:d|<3)[\s!.]*$/i, PLEASE = /[\s,.!;:]+(?:and )?(?:please|pls|plz|bitte|alsjeblieft|por favor|s'?il (?:te|vous) pla[i\u00ee]t)(?: and)?[\s!.]*$/i;
-  var WHOM = /(?:,? |^)(?:for|in order to) (?:(?:my|a|an|the|our|his|her|this|some|small|little|young|younger|big|old|older|tiny|\d+|one|two|three|four|five|six|seven|eight|nine|ten|year|years|yrs?|-) ?)*(?:brothers?|sisters?|daughters?|sons?|kids?|kiddos?|child|children|girls?|boys?|toddlers?|babies|baby|friends?|mum|mom|dad|mama|papa|gran(?:ny|ny|dma|dpa|d)?|nephews?|nieces?|beginners?|year ?-?olds?|me|us)\b(?: please)?(?=[\s,.!:]*$|[,:]| and )[:,]?|\b(?:he|she) is (?:only |just )?(?:\d+|three|four|five|six|seven|eight|nine|ten)(?: years? old)?(?:,| and| so)? (?=\S)/gi;
+  var WHOM = /(?:,? |^)(?:for|in order to) (?:(?:(?:my|a|an|the|our|his|her|this|some|small|little|young|younger|big|old|older|tiny|\d+|one|two|three|four|five|six|seven|eight|nine|ten|year|years|yrs?)\b|-) ?)*(?:brothers?|sisters?|daughters?|sons?|kids?|kiddos?|child|children|girls?|boys?|toddlers?|babies|baby|friends?|mum|mom|dad|mama|papa|gran(?:ny|ny|dma|dpa|d)?|nephews?|nieces?|beginners?|year ?-?olds?|me|us)\b(?: please)?(?=[\s,.!:]*$|[,:]| and )[:,]?|\b(?:he|she) is (?:only |just )?(?:\d+|three|four|five|six|seven|eight|nine|ten)(?: years? old)?(?:,| and| so)? (?=\S)/gi;
   var MINE = /,? (?:f(?:u|ue|\u00fc)r mich|pour moi|para m(?:i|\u00ed)|voor m(?:ij|e))(?=[\s.!]*$)/i, KIND = /[\s,.!]+(?:bitte|alsjeblieft|alstublieft|por favor|s'?il (?:te|vous) pla[i\u00ee]t)[\s.!]*$/i;
   /* What is typed in a hurry, and would be done the other way round: "to many foes" are too many, a "no" before a sentence only answers, "raise foes by 2" are two more. */
   var WORDY = 'loud|quiet|silent|strong|weak|hard|difficult|easy|fast|quick|slow|high|low|dark|bright|big|small|floaty|snappy|heavy|soft|scary|sad', SET = /\b(?:set|change|turn|switch|go|goes|back|from|get|want|like|need|next|close|closer|up|down|put|make|bring|raise|lower|increase|reduce)\b/i;
@@ -22,6 +22,7 @@
   var THERE = /^(?:es (?:gibt|sind)|hay|er zijn|il y a) (?=(?:zu viele?|demasiad[oa]s|te (?:veel|weinig)|zu wenige?|muy poc[oa]s|trop|too)\b)/i;
   function typed(t) {
     t = t.replace(THERE, '').replace(/^no the (?=\w+$)/i, 'no '); var out = t.replace(NO, ''); if (out !== t) { if (/^(?:no more|no)\b/i.test(t) && talk(out)) return t; out = out.replace(SAID, ''); }
+    out = out.replace(new RegExp('\\b(is|are|it\'?s) so (?=(?:' + WORDY + ')\\b(?! that\\b))', 'gi'), '$1 too ').replace(/\b(?:is|are) \w+,? but (?:it |he |she |they )?should be\b/gi, 'should be');
     out = out.replace(/\bto (?=(?:many|much|few)\b)/gi, 'too '); if (!SET.test(out)) out = out.replace(new RegExp('\\bto (?=(?:' + WORDY + ')\\b)', 'gi'), 'too '); else out = out.replace(new RegExp('(\\b(?:is|its|it\'s|are|was|feels?|looks?|way|much|bit)) to (?=(?:' + WORDY + ')\\b)', 'gi'), '$1 too ');
     return out.replace(/\b(raise|increase|lower|reduce|decrease) (?:the |my |all )*(\w+) by (\d+)(?= *$|[,.]| and )/gi, function (all, verb, what, n) { return new RegExp('^' + THING + '$', 'i').test(what) ? n + (/^(?:r|i)/i.test(verb) && !/^red/i.test(verb) ? ' more ' : ' fewer ') + what : all; })
       .replace(/([a-z]{3,})-(?=\d+(?:$|[\s,.%]))/gi, '$1 -').replace(/\bx (?=\d+(?:$|[\s,.]))/gi, 'x').replace(/(\b\d+ [a-z]+),? (?:and )?not \d+$/i, '$1');
@@ -40,16 +41,17 @@
     cut = out.replace(MINE, '').replace(KIND, '').replace(/\b(should|must)n['\u2019]?t\b/gi, '$1 not').replace(WHOM, ' ').replace(/\s+/g, ' ').trim();
     return /[a-z0-9]/i.test(cut) ? cut : out;
   }
-  var TALK = /^(?:(?:h+i+|hey+|hello+|yo|there|good (?:morning|evening|afternoon|night|job|work)|thanks?|thank you|thx|ty|tysm|bye+|goodbye|ok+|okay|k|cool|nice|wow|lol|ha(?:ha)+|yes+|yeah|yep|yup|no+|nope|sure|fine|great|super|awesome|amazing|perfect|wonderful|sorry|remi|you|u|so much|very much|a lot|well done|hmm+|hm|you are (?:great|cool|nice|funny|the best)|(?:i|we) (?:love|like) (?:it|this|you)|(?:it|that|this)(?: is|'?s) (?:great|cool|nice|fun|perfect|awesome|good)|shut up|hallo|hola|bonjour|salut|danke|sch(?:o|\u00f6)n|merci|beaucoup|very|much|gracias|muchas gracias|bedankt|dank je(?: wel)?|dankjewel|tot ziens|tschuss|adios|au revoir|please|help|help me|reset|start over|start again)[\s!.,?:;)]*)+$/i;
+  var TALK = /^(?:(?:h+i+|hey+|hello+|yo|there|good (?:morning|evening|afternoon|night|job|work)|thanks|thank(?: you)?(?! you)|thx|ty|tysm|bye+|goodbye|ok+|okay|k|cool|nice|wow|lol|ha(?:ha)+|yes+|yeah|yep|yup|no+|nope|sure|fine|great|super|awesome|amazing|perfect|wonderful|sorry|remi|you|u|so much|a lot|well done|hmm+|hm|you are (?:great|cool|nice|funny|the best)|(?:i|we) (?:love|like) (?:it|this|you)|(?:it|that|this)(?: is|'?s) (?:great|cool|nice|fun|perfect|awesome|good)|shut up|hallo|hola|bonjour|salut|danke|sch(?:o|\u00f6)n|merci|beaucoup|very|much|gracias|muchas gracias|bedankt|dank je(?: wel)?|dankjewel|tot ziens|tschuss|adios|au revoir|please|help|help me|reset|start over|start again)(?:[\s!.,?:;)]+|$))+$/i;      // between two of them there has to be something: else "hahahaha" is cut in every way there is, and the page stands still
   function talk(t) { return TALK.test(t.trim()) || !/[a-z0-9]/i.test(t); }
 
   // --- two wishes side by side -----------------------------------------------------------------------------------------------------------------
-  var THING = '(?:foes?|enem(?:y|ies)|monsters?|bad guys|baddies|kettles?|coins?|spikes?|traps?|thorns?|box(?:es)?|crates?|holes?|gaps?|pits?|flyers?|stoves?|boss)', DIAL = '(?:' + THING + '|jump(?:s|ing)?|hops?|speed|running|gravity|shak(?:e|ing)|recoil|blows?|hits?|punches|music|tune|song|sounds?|volume|shots?|bullets?|sparks?|shooting|rate|gun|power|kick)', WHO = '(?:' + DIAL.slice(3, -1) + '|hero|frog|remi|knight|witch)';
+  var THING = '(?:foes?|enem(?:y|ies)|monsters?|bad guys|baddies|kettles?|coins?|spikes?|traps?|thorns?|box(?:es)?|crates?|holes?|gaps?|pits?|flyers?|stoves?|boss)', DIAL = '(?:' + THING + '|jump(?:s|ing)?|hops?|speed|running|gravity|shak(?:e|ing)|recoil|blows?|hits?|punches|music|tune|song|sounds?|volume|shots?|bullets?|sparks?|shooting|rate|gun|power|kick)', WHO = '(?:' + DIAL.slice(3, -1) + '|hero|frog|remi|knight|witch|steps|footsteps)';
   var VERB = '(?:' + DIAL + '|runs?|shoots?)', HOW = '(?:more|less|fewer|no|only|without|higher|lower|faster|slower|louder|quieter|harder|softer|stronger|weaker|heavier|lighter|bigger|smaller|shorter|longer)', N = '(?:\\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|fifty|hundred)';
   var INK = '(?:(?:dark|light) )?(?:blue|green|red|purple|violet|lilac|pink|rose|orange|gold|golden|yellow|sand|beige|brown|white|silver|gr[ae]y|black|turquoise|teal|cyan)', WORN = '(?:frog|hero|remi|knight|witch|wanderer|nettle|skin|coat|jacket|armou?r|hood|cape|suit|apron|pencil|scarf|feather|plume|world|sky|place)', AS = '(?: to| at| on| =|=|:)? ?';
   var re = function (s) { return new RegExp(s, 'gi'); };
   var SIDE = ['\\b(' + HOW + ' (?:(?:the|his|my|all|of|any) )*' + WHO + ')\\s+(?=' + HOW + ' (?:(?:of|the|his|my|many|more) )*' + WHO + '\\b)', '\\b((?:hero|frog|remi|knight|witch|music) ' + HOW + ')\\s+(?=' + WHO + ' ' + HOW + '\\b)',      // "less foes more coins"
     '\\b((?:add|remove|delete|kill)(?: (?:all|the|my|\\d+|an?|some))* ' + THING + ')\\s+(?=(?:add|remove|delete|kill|make) )',                                    // "remove the spikes add coins"
+    '\\b(' + DIAL + ' (?:up|down))\\s+(?=(?:the )?' + DIAL + ' (?:up|down)\\b)',      // "music up sounds down"
     '\\b(' + DIAL + ' (?:on|off))\\s+(?=(?:the )?' + DIAL + ' (?:on|off)\\b)', '\\b(turn (?:on|off) (?:the )?' + DIAL + ')\\s+(?=turn (?:on|off)\\b)',      // "sounds off music on"
     '\\b(' + HOW + ' (?:run|jump|hit|shoot))\\s+(?=' + HOW + ' (?:run|jump|hit|shoot)\\b)',      // "more jump less speed"
     '\\b(' + VERB + ' ' + HOW + ')\\s+(?=(?:(?:the|his|my) )?' + VERB + ' ' + HOW + '\\b)',                                                                // "jump higher run faster"
@@ -119,6 +121,24 @@
     return Object.keys(did).some(function (k) { return /^(?:count|road|sound|gun|foes)\.|^feel\.(?!air)/.test(k) && k !== 'sound.tune' && did[k] === -way[0][1]; });
   }
 
+  /* What somebody wants to stay as it is: "but keep the foes", "without more foes", "without jumping higher", "the jump is good but ...". Whatever of that changed all the same was understood the wrong way round. And
+     "everything but the coins" says what is NOT meant, "less green" and "too green" name the colour that shall go, "hit them twice to kill them" counts blows. No rule here can do any of these. */
+  var EVERY = /\b(?:everything|everyone|everybody|all|anything|nothing) (?:but|except|besides)\b|\bexcept\b|\bapart from\b/, STAYS = [
+    /\b(?:keep|leave) (?:(?:the|my|his|all|those|these|old|same) )*(\w+)(?= *(?:$|[,.!]| (?:and|but|as|where|there|like|please|alone|the same)\b))/g, /\b(?:but|and|or|nor),? (?:no|not any|without) more (\w+)/g, /\bwithout (?:any )?(?:more|extra|additional) (\w+)/g,
+    /\bwithout (?:(?:him|it|the|any) )*(\w+ing)\b/g, /\b(\w+) (?:is|are) (?:good|fine|great|perfect|nice|cool|right|ok|okay|all right)\b/g];
+  var UNINK = re('\\b(?:less|too|not (?:so|as|that|too)|isn\'?t) ' + INK + '\\b'), BLOWS = new RegExp('\\b(?:hits?|shoots?|cuts?|strikes?|punch|kill|jump on) (?:(?:the|all|a|an|each|every|them|him) )*(?:(?:' + FOE + ') )?(?:once|twice|(?:\\d+|two|three|four|five) times)\\b'), HARDSHOT = /\bshoots?\b.*\b(?:harder|stronger)\b/;
+  function stays(t, was, to) {
+    var did = changed(was, to), keys = Object.keys(did), kept, m;
+    t = t.toLowerCase().replace(/\bat all\b/g, ''); UNINK.lastIndex = 0;
+    if (!keys.length || did.name) return false;
+    if (EVERY.test(t) || UNINK.test(t) && keys.some(function (k) { return /^hero\.(?:main|second)$|^world\.mood$/.test(k); })) return true;
+    if ((BLOWS.test(t) || HARDSHOT.test(t)) && keys.some(function (k) { return /^count\.|^road\./.test(k); })) return true;
+    return STAYS.some(function (p) {
+      p.lastIndex = 0; while ((m = p.exec(t))) { kept = m[1]; if (TOPICS.some(function (w) { return w[0].test(kept) && keys.some(function (k) { return w[1].test(k) && !/^world\./.test(k) && !(k === 'feel.air' || k === 'kind'); }); })) return true; }
+      return false;
+    });
+  }
+
   /** How the words are read: {time(word), ink(word), air(word), inks: a colour as a pattern}, the lists of wish.js. n: the numbers that a rule has used. */
   function left(t, was, to, how, n) {
     var did = changed(was, to), keys = Object.keys(did), out = { wrong: false, words: [], says: '' }, on = function (p) { return keys.some(function (k) { return p.test(k); }); }, own, times, inks, numbers, spare, place;
@@ -149,6 +169,6 @@
 
   /** The place that was named, or ''. */
   function where(t) { var p = STUFF.test(t) && !ENDS.test(t) && !DEEP.test(t) && PLACE.exec(t); return p ? p[0] : ''; }
-  Remi.named = { fedup: FEDUP, where: where, clear: clear, apart: apart, changed: changed, left: left, talk: talk };
+  Remi.named = { fedup: FEDUP, where: where, clear: clear, apart: apart, changed: changed, left: left, stays: stays, talk: talk };
   if (node) module.exports = Remi.named;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

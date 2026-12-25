@@ -84,6 +84,7 @@ test('his second look makes it worse, or fails: the first one, which was fine, i
 test('every word for no has plain words, the wish stays, and nothing has changed', async () => {
   for (const error of ['sign_in', 'credits', 'busy', 'stopped', 'bad_request', 'failed']) { const p = page(); await p.go('error: ' + error); const n = H.state().note; assert.deepStrictEqual([n.kind, p.past.length, p.asks.length, p.wishes], [error, 0, 1, ['?']]); assert.ok(n.text.length > 30 && !/undefined|_/.test(n.text), n.text); }
   const book = page({ answer: () => ({ error: 'long', cost: '61 credits' }) }); await book.go('a tower somewhere'); assert.deepStrictEqual([H.state().note.kind, book.past.length, book.asks.length], ['long', 0, 1]); assert.match(H.state().note.text, /too long to use.*61 credits/); assert.doesNotMatch(H.state().note.text, /no answer/);
+  for (const [words, cost, says] of [[true, '', true], [false, '', false], [true, '61 credits', false]]) { const q = page({ answer: () => ({ error: 'failed', cost, text: words ? 'It is evening now.' : '' }) }); await q.go('a tower somewhere'); assert.strictEqual(/may cost something too/.test(H.state().note.text), says, 'words had come ' + words + ', cost ' + cost); }
   const p = page({ answer: () => ({ error: 'a new word' }) }); await p.go('something odd'); assert.strictEqual(H.state().note.kind, 'failed');
   const q = page(); q.offer = null; assert.strictEqual(H.go('something odd', ''), 'ask'); assert.strictEqual(H.state().at, 'box', 'nobody is there to ask');
 });
