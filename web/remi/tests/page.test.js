@@ -188,3 +188,6 @@ test('a build empties only a folder of an earlier build', () => {
     for (let i = 0; i < 2; i++) assert.doesNotMatch(build('empty', 'work')[1], /no earlier build/);      // the second time it finds what the first one, which broke off, has left
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
+test('a file of nothing but brackets is no game, and he says it in his own words', () => {
+  for (const t of ['['.repeat(99000) + ']'.repeat(99000), '{"remi":1,"name":' + '['.repeat(90000) + ']'.repeat(90000) + '}', '{"remi":1,"x":' + '{"a":'.repeat(30000) + '1' + '}'.repeat(30000) + '}']) { try { C.read(t, []); } catch (e) { assert.match(e.message, /^(I can't read that text|That is a text, but)/, t.slice(0, 30)); } }
+});

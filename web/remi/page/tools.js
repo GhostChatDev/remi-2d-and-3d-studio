@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, all = Remi.all, o = null, panel, open = null, fresh = [], cells = {}, clock = 0, part = 'tune';
-  var LIST = [['name', 'Name', 'What is your game called?'], ['hero', 'Hero', 'Who do you play?'], ['moves', 'Moves', 'Pull him into a pose. He finds the way between.'], ['world', 'World', 'Where does it happen, and when?'], ['room', 'Room', 'Draw the way to the light.'], ['feel', 'Feel', 'How does it feel in the hands?'], ['sound', 'Sound', 'What does one hear?'], ['build', 'Build', 'Ask for more. Four builders from Ghost Code make it.'], ['keep', 'Keep', 'Save it, share it, take it with you.']];
+  var LIST = [['name', 'Name', 'What is your game called?'], ['hero', 'Hero', 'Who do you play?'], ['moves', 'Moves', 'Pull him into a pose. He finds the way between.'], ['world', 'World', 'Where does it happen, and when?'], ['room', 'Room', 'Draw the way to the light.'], ['feel', 'Feel', 'How does it feel in the hands?'], ['sound', 'Sound', 'What does one hear?'], ['build', 'Build', 'Say it, and the game changes. Big things go to Ghost Code.'], ['keep', 'Keep', 'Save it, share it, take it with you.']];
   var NAMES = ['Moss Bell', 'Night Frog', 'The Last Lamp', 'Pencil Quest', 'Red Lantern', 'Pond of Stars', 'Quick Tin', 'Under the Arches', 'Ember Steps', 'Leaf and Blade', 'The Long Jump Home', 'Silver Reeds'];
   var PLACE = ['jump', 'air', 'speed', 'blow', 'shake'];
 
@@ -80,19 +80,20 @@
       input.addEventListener('blur', function () { input.value = o.now().name; });
       fresh.push(function () { if (document.activeElement !== input) input.value = o.now().name; });
       var kinds = Object.keys(all.games).map(function (id) { return { id: id, node: el('button', { class: 'pick kind', 'data-kind': id }, [el('img', { src: 'kinds/' + id + '.jpg', alt: '', width: 320, height: 180 }), el('b', { text: all.games[id].name }), el('small', { text: all.games[id].says })]) }; });
-      into.append(el('h3', { text: 'What kind of game?', style: 'margin-top:0' }), group('What kind of game?', 'cards', kinds, function () { return Remi.choices.kind(o.now()); }, function (id) { if (id !== Remi.choices.kind(o.now())) { o.set({ kind: id }); var on = panel.querySelector('[data-kind="' + id + '"]'); if (on) on.focus({ preventScroll: true }); } }), el('h3', { text: 'Its name' }));
+      into.append(el('h3', { text: 'What kind of game?', style: 'margin-top:0' }), group('What kind of game?', 'cards', kinds, function () { return Remi.choices.kind(o.now()); }, function (id) { if (id !== Remi.choices.kind(o.now())) { o.set({ kind: id }); var on = panel.querySelector('[data-kind="' + id + '"]'); if (on) { on.focus({ preventScroll: true }); on.scrollIntoView({ block: 'start' }); } } }), el('h3', { text: 'Its name' }));
+      var own = all.games[o.now().kind || 'side-action'];
       if (runs()) {
-        var road = all.games[o.now().kind].starts, ids = Object.keys(road), same = function (id) { var g = road[id].game, n = o.now(); return n.hero.look === g.hero.look && n.world.mood === g.world.mood && n.world.time === g.world.time && JSON.stringify(n.road) === JSON.stringify(g.road); };
+        var road = own.starts, ids = Object.keys(road), same = function (id) { var g = road[id].game, n = o.now(); return n.hero.look === g.hero.look && n.world.mood === g.world.mood && n.world.time === g.world.time && JSON.stringify(n.road) === JSON.stringify(g.road); };
         into.append(input, el('p', { class: 'hint', text: 'It stands on the title of your game. Up to ' + all.name.most + ' letters.' }), el('h3', { text: 'How it begins' }),
           group('How it begins', 'cards', ids.map(function (id) { var g = road[id].game; return { id: id, node: el('button', { class: 'pick begin', html: sky(g.world.mood, g.world.time) }, [el('b', { text: road[id].name }), el('small', { text: road[id].says })]) }; }), function () { return ids.filter(same)[0] || ''; }, o.begin), names());
         return;
       }
-      var starts = Object.keys(all.starts), cards = starts.concat('empty').map(function (id) {
-        var s = all.starts[id], c = el('canvas', { class: 'map', 'aria-hidden': 'true' }), w = s ? s.game.world : { mood: 'mist', time: 'night' };
-        Remi.paper.map(c, s ? s.game.room : Remi.room.empty(), all.worlds[w.mood][w.time].air, null, null);
+      var of = own.starts || all.starts, starts = Object.keys(of), clean = Remi.room.empty(o.now().kind), cards = starts.concat('empty').map(function (id) {
+        var s = of[id], c = el('canvas', { class: 'map', 'aria-hidden': 'true' }), w = s ? s.game.world : { mood: 'mist', time: 'night' };
+        Remi.paper.map(c, s ? s.game.room : clean, all.worlds[w.mood][w.time].air, null, null);
         return { id: id, node: el('button', { class: 'pick begin' }, [c, el('b', { text: s ? s.name : 'Empty room' }), el('small', { text: s ? s.says : 'you draw it all' })]) };
       });
-      var which = function () { var room = o.now().room.join(), hit = starts.filter(function (id) { return all.starts[id].game.room.join() === room; })[0]; return hit || (room === Remi.room.empty().join() ? 'empty' : ''); };
+      var which = function () { var room = o.now().room.join(), hit = starts.filter(function (id) { return of[id].game.room.join() === room; })[0]; return hit || (room === clean.join() ? 'empty' : ''); };
       into.append(input, el('p', { class: 'hint', text: 'It stands on the title of your game. Up to ' + all.name.most + ' letters.' }), el('h3', { text: 'How it begins' }), group('How it begins', 'cards', cards, which, o.begin), names());
       function names() { return el('div', {}, [el('h3', { text: 'Or take a name of mine' }), el('div', { class: 'chips' }, NAMES.slice(0, 8).map(function (n) { return el('button', { type: 'button', class: 'chip', text: n, onclick: function () { o.set({ name: n }); } }); }))]); }
     },
@@ -137,6 +138,7 @@
         }).concat([button('primary wide', 'way', 'Show me', o.showWay)])), el('p', { class: 'hint', text: 'The road lays itself from small pieces, each time another way. It gets faster every 100 metres. No hole is wider than he can jump.' }));
         return;
       }
+      var rules = Remi.choices.rules(o.now().kind), wide = rules.wide, mine = all.games[o.now().kind || 'side-action'].signs;
       var tile = function (id) {
         var c = el('canvas', { width: 16, height: 16, 'aria-hidden': 'true' }), g = c.getContext('2d'), r = function (f, x, y, w, h) { g.fillStyle = f; g.fillRect(x, y, w, h); }, a = all.worlds.mist.morning.air;
         if (id === '#') { r(a[1], 0, 0, 16, 16); r(a[2], 0, 0, 16, 6); r(a[5], 0, 0, 16, 2); r(a[7], 0, 0, 16, 1); }
@@ -144,30 +146,39 @@
         if (id === '^') for (var i = 0; i < 3; i++) for (var y = 0; y < 9; y++) r('#8c9cbc', 1 + i * 5 + Math.floor((8 - y) / 4), 6 + y, 1 + Math.floor(y / 2.2), 1);
         if (id === 'o') { r('#5a3414', 4, 2, 8, 12); r('#ffd15c', 5, 3, 6, 10); r('#f2a53c', 7, 5, 2, 6); }
         if (id === 'f') { r('#43365a', 4, 3, 8, 12); r('#786a86', 4, 3, 8, 3); r('#ff6a4d', 5, 7, 2, 2); r('#ff6a4d', 9, 7, 2, 2); r('#1d1330', 6, 11, 4, 1); }
+        if (id === 'f' && mine) { r('#a8605c', 3, 6, 9, 8); r('#e88a4c', 4, 4, 7, 3); r('#ffd29a', 6, 2, 3, 2); r('#e88a4c', 12, 7, 3, 2); r('#fff3d9', 5, 8, 2, 2); r('#fff3d9', 9, 8, 2, 2); }
+        if (id === 'y') { r('#b8b0e0', 1, 4, 14, 2); r('#7a4a5a', 5, 6, 6, 5); r('#ff8a4a', 6, 8, 4, 2); r('#ffc566', 7, 13, 2, 2); }
+        if (id === 'r') { r('#7a3a44', 2, 4, 11, 9); r('#ff8a4a', 9, 6, 4, 4); r('#ffe28a', 10, 7, 2, 2); r('#43365a', 3, 13, 3, 2); r('#43365a', 9, 13, 3, 2); r('#43365a', 4, 1, 2, 3); }
+        if (id === 'B') { r('#a8605c', 3, 2, 10, 12); r('#e88a4c', 3, 2, 10, 2); r('#fff3d9', 5, 5, 2, 2); r('#fff3d9', 9, 5, 2, 2); r('#5a1a2a', 5, 9, 6, 4); r('#ffb454', 6, 10, 4, 2); }
         if (id === 'P') { r('#2f9168', 4, 5, 9, 9); r('#4db87a', 4, 5, 9, 5); r('#ffc24b', 4, 2, 4, 4); r('#ffc24b', 9, 2, 4, 4); r('#17352f', 6, 3, 2, 2); r('#17352f', 11, 3, 2, 2); r('#e8f5bc', 5, 11, 7, 2); }
         if (id === 'G') { r('#ffc24b', 5, 3, 6, 9); r('#ffe28a', 6, 5, 4, 6); r('#ffffff', 7, 7, 2, 3); r(a[2], 3, 13, 10, 2); }
         return c;
       };
       var mode = group('Draw or try', 'seg', [{ id: true, node: el('button', { text: 'Draw' }) }, { id: false, node: el('button', { text: 'Try it' }) }], function () { return o.drawing(); }, function (on) { o.draw(on); });
-      var signs = group('What to draw', 'signs', Object.keys(all.signs).concat('hand').map(function (id) {
-        var s = id === 'hand' ? ['hand', 'Look around', 'move the picture'] : all.signs[id];
+      var signs = group('What to draw', 'signs', Object.keys(rules.signs).concat('hand').map(function (id) {
+        var s = id === 'hand' ? ['hand', 'Look around', 'move the picture'] : rules.signs[id];
         return { id: id, node: el('button', { class: 'sign', title: s[1] + ': ' + s[2], 'data-sign': s[0], html: id === 'hand' ? Remi.icon('hand') : id === '.' ? Remi.icon('broom') : '' }, [id === 'hand' || id === '.' ? null : tile(id), el('span', { text: s[1] })]) };
       }), function () { return o.sign(); }, function (id) { o.sign(id); });
       var map = el('canvas', { class: 'map', 'aria-label': 'The whole room, small. The frame shows what the picture shows.', role: 'img' }), state = el('div', { class: 'wayState', role: 'status' });
-      var go = function (e) { if (e.type === 'pointermove' && !e.buttons) return; var r = map.getBoundingClientRect(); o.goTo((e.clientX - r.left) / r.width * 1440 - 240, (e.clientY - r.top) / r.height * 576 - 135); };
+      var go = function (e) { if (e.type === 'pointermove' && !e.buttons) return; var r = map.getBoundingClientRect(); o.goTo((e.clientX - r.left) / r.width * wide * 24 - 240, (e.clientY - r.top) / r.height * 576 - 135); };
       map.addEventListener('pointerdown', go); map.addEventListener('pointermove', go);
       var show = function () {
         var w = o.way(); Remi.paper.map(map, o.now().room, all.worlds[o.now().world.mood][o.now().world.time].air, o.drawing() ? o.corner() : null, w.done && !w.way ? w.seen : null);
         state.className = 'wayState' + (w.done && !w.way ? ' no' : ''); state.textContent = '';
         state.insertAdjacentHTML('beforeend', Remi.icon(w.done && !w.way ? 'hand' : 'way'));
-        state.append(el('span', { text: !w.done ? 'I look for a way to the light.' : w.way ? 'The light can be reached' + (w.foes ? ', past ' + w.foes + (w.foes > 1 ? ' foes.' : ' foe.') : '.') : w.start === 'ground' ? "I can't find a way to the light. The green lines show how far I come." : Remi.way.WHY[w.start] }));
+        state.append(el('span', { text: !w.done ? 'I look for a way to the light.' : w.way ? 'The light can be reached' + (w.foes ? ', past ' + w.foes + (w.foes > 1 ? ' foes' : ' foe') + (Remi.room.count(o.now().room, 'B') ? ' and the big one.' : '.') : '.') : w.start === 'ground' ? "I can't find a way to the light. The green lines show how far I come." : Remi.way.WHY[w.start] }));
         if (w.done && w.way) state.append(button('quiet', '', 'Show me', o.showWay));
       };
       fresh.push(show); draw.map = show; show();
-      into.append(mode, signs, map, state, el('div', { class: 'rowBtns' }, [button('quiet', 'broom', 'Empty room', function () { o.set({ room: Remi.room.empty() }); o.say('A clean room. Draw your first block.'); }), button('quiet', 'star', 'My first room', function () { o.set({ room: all.room.first }); })]));
+      into.append(mode, signs, map, state, el('div', { class: 'rowBtns' }, [button('quiet', 'broom', 'Empty room', function () { o.set({ room: Remi.room.empty(o.now().kind) }); o.say('A clean room. Draw your first block.'); }), button('quiet', 'star', 'My first room', function () { o.set({ room: rules.first }); })]));
     },
     feel: function (into) {
       var stack = el('div', { class: 'stack' }, [button('primary wide', 'star', 'The feel of the great ones', function () { o.great(); })]);
+      var gun = all.games[o.now().kind || 'side-action'].gun || {};
+      Object.keys(gun).forEach(function (id) {
+        var d = gun[id];
+        stack.append(slider('gun-' + id, d[0], d[1], d[2], 100, function () { return (o.now().gun || {})[id] || 0; }, function (v) { var c = {}; c[id] = v; o.set({ gun: c }, 'gun.' + id); }, function (v) { return v === 50 ? 'as tested' : v < 20 ? d[1] : v > 80 ? d[2] : 'towards ' + (v < 50 ? d[1] : d[2]); }));
+      });
       PLACE.forEach(function (id) {
         var f = all.feel[id];
         stack.append(slider(id, f.name, f.low, f.high, 100, function () { return o.now().feel[id]; }, function (v) { var c = {}; c[id] = v; o.set({ feel: c }, 'feel.' + id); }, function (v) { return v === 50 ? 'as tested' : v < 20 ? f.low : v > 80 ? f.high : 'towards ' + (v < 50 ? f.low : f.high); }));
@@ -214,7 +225,7 @@
     update: function () {
       fresh.forEach(function (f) { f(); });
       document.querySelector('#nav [data-tool=room] span').textContent = about(LIST[4])[1];
-      var n = o.now(), own = Object.keys(n.moves).length, asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, moves: own ? own + ' yours' : '', world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) ? 'as tested' : 'yours', sound: Object.keys(n.noises).length ? Object.keys(n.noises).length + ' yours' : n.sound.tune === 'none' ? 'no tune' : '', build: asks ? asks + (asks === 1 ? ' wish' : ' wishes') : '', keep: '' };
+      var n = o.now(), own = Object.keys(n.moves).length, asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, moves: own ? own + ' yours' : '', world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) && Object.keys(n.gun || {}).every(function (k) { return n.gun[k] === 50; }) ? 'as tested' : 'yours', sound: Object.keys(n.noises).length ? Object.keys(n.noises).length + ' yours' : n.sound.tune === 'none' ? 'no tune' : '', build: { work: 'working', card: 'ready' }[Remi.helper.state().at] || (asks ? asks + (asks === 1 ? ' wish' : ' wishes') : ''), keep: '' };
       document.querySelectorAll('#nav .navItem').forEach(function (b) { b.querySelector('.state').textContent = s[b.dataset.tool]; });
     }
   };

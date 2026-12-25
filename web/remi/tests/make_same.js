@@ -9,6 +9,9 @@ const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Mat
 const signs = Object.keys(all.signs), first = all.room.first;
 const wild = () => { let r = first; for (let i = 0; i < 40; i++) r = R.put(r, rnd(60), rnd(24), signs[rnd(signs.length)]).room; return r; };
 const junk = first.map((l, y) => l.split('').map((c, x) => ((x * 7 + y * 5) % 11 === 0 ? 'P' : (x + y) % 9 === 0 ? 'f' : (x * y) % 13 === 0 ? 'Z' : c)).join(''));
+const roofs = all.games['run-shoot'].starts, far = C.rules('run-shoot').signs, wet = () => { let r = roofs.yard.game.room; for (let i = 0; i < 90; i++) r = R.put(r, rnd(120), rnd(24), Object.keys(far)[rnd(Object.keys(far).length)], 'run-shoot').room; return r; };
+const own = [{ kind: 'run-shoot' }, { kind: 'run-shoot', room: first, gun: { power: 900, rate: -3, kick: '7', bells: 1 }, road: { foes: 3 } }, { kind: 'run-shoot', room: roofs.chimney.game.room, gun: 'x' }, { room: roofs.yard.game.room }, { kind: 'endless-run', room: roofs.yard.game.room }, { room: first.map((l) => l.replace('f', 'B').replace('o', 'y')) },
+  { kind: 'run-shoot', room: roofs.yard.game.room.map((l, y) => (y === 5 ? '#' + 'yrBfo'.repeat(23) + 'yB#' : y === 22 ? '#'.repeat(120) : l)) }, { kind: 'run-shoot', room: roofs.yard.game.room.map((l) => l.replace('B', '.')) }];
 const inputs = [null, {}, [], 'a', { remi: 1 }, { name: '  the   MOON & sun!! ' }, { name: 'a very long name that does not fit at all' }, { name: 5 }, { name: '森' }, { name: 'Moss Bell' },
   { hero: { look: 'king', main: 'sky', second: 'plaid' } }, { hero: { look: 'tin', main: 'rose', second: 'gold' } }, { hero: 'tin' }, { world: { mood: 'ember', time: 'night' } }, { world: { mood: 1, time: 'never' } },
   { feel: { jump: 1000, air: -5, speed: 33.4, blow: '90', shake: 0 } }, { feel: { jump: 10.5, air: 49.5 } }, { feel: { jump: 1e300, air: -1e300 } }, { sound: { tune: 'clock', music: 11, loud: -1 } }, { sound: { tune: 'none', music: 3.6 } }, { room: [] }, { room: first.slice(1) }, { room: junk }, { room: wild() }, { room: wild() },
@@ -32,7 +35,7 @@ function drawn() {
   return r;
 }
 function main() {
-  const same = { clean: inputs.map((i) => [i, C.clean(i)]), numbers: feels.map((f) => [f, C.numbers(f)]) }, ways = [];
+  const same = { clean: inputs.concat(own).map((i) => [i, C.clean(i)]), numbers: feels.map((f) => [f, C.numbers(f)]) }, ways = [];
   for (let i = 0; ways.length < 60 && i < 400; i++) {
     const room = drawn(), feel = { ...all.first.feel, jump: rnd(101), air: rnd(101), speed: rnd(101) }, s = W.find(room, C.numbers(feel), all.body);
     if (s.way && s.way.length > 1) ways.push({ room, feel, way: s.way });
@@ -49,8 +52,10 @@ function main() {
     if (k && met.length < 24) met.push(['foes ' + met.length, { remi: 1, room: q, feel: w.feel }]);
   }
   const guarded = (r) => R.put(R.put(R.put(r, 30, 21, 'f').room, 52, 21, 'f').room, 40, 21, '^').room, light = (r) => R.put(r, 55, 21, 'G').room;
-  const starts = Object.entries(all.starts).map(([id, s]) => [id, { remi: 1, ...s.game }]).concat([['guarded', { remi: 1, room: guarded(light(R.empty())) }], ['three in a row', { remi: 1, room: [44, 47, 50].reduce((r, x) => R.put(r, x, 21, 'f').room, light(R.empty())) }], ['ledge', { remi: 1, room: edge }], ['hung', { remi: 1, room: hung }]], met)
+  const starts = Object.entries(all.starts).map(([id, s]) => [id, { remi: 1, ...s.game }]).concat(Object.entries(roofs).map(([id, s]) => [id, { kind: 'run-shoot', ...s.game }])).concat([['guarded', { remi: 1, room: guarded(light(R.empty())) }], ['three in a row', { remi: 1, room: [44, 47, 50].reduce((r, x) => R.put(r, x, 21, 'f').room, light(R.empty())) }], ['ledge', { remi: 1, room: edge }], ['hung', { remi: 1, room: hung }]], met)
     .map(([id, g]) => { const game = C.clean(g); return { id, game, way: W.find(game.room, C.numbers(game.feel), all.body).way }; });
+  for (let i = 0; i < 6; i++) { const g = { kind: 'run-shoot', room: wet() }; same.clean.push([g, C.clean(g)]); }          // last, so that the rooms above stay the same ones
+  const aims = { aim_f: C.table().aim_f.keys, air_up: [{ at: 9, pose: { lean: 400, reach: 0 } }], run: [{ at: 3, pose: { lean: 9 } }] }; for (const g of [{ kind: 'run-shoot', moves: aims }, { moves: aims }, { kind: 'endless-run', moves: aims }]) same.clean.push([g, C.clean(g)]);
   return { 'starts.json': JSON.stringify(starts).replace(/\},\{"id"/g, '},\n{"id"') + '\n', 'same.json': JSON.stringify(same) + '\n', 'ways.json': JSON.stringify(ways).replace(/\},\{"room"/g, '},\n{"room"') + '\n' };
 }
 module.exports = main;

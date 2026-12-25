@@ -25,6 +25,7 @@ func run() -> void:
 	await _paused()
 	await _kept()
 	await _kinds()
+	await _roof()
 
 
 func _load(name_: String) -> Variant:
@@ -343,4 +344,103 @@ func _kinds() -> void:
 	await frames(3)
 	check(game.mode == GameMain.Mode.LOST, "without a heart the run is over")
 	await _tell({"do": "choose", "choices": room_})
+
+
+## Run and shoot: there and back leaves nothing behind, its dials reach the gun, the big one is told, and whoever only shows the way finds it asleep.
+func _roof() -> void:
+	var room_ := limits.clean({"hero": {"look": "tin"}})
+	var roof := limits.clean({"hero": {"look": "tin"}, "kind": "run-shoot"})
+	await _tell({"do": "choose", "choices": room_})
+	await _tell({"do": "play"})
+	var before := _numbers_now()
+	var nodes := game.view.world.get_child_count()
+	var other := 0
+	for i in 5:
+		await _tell({"do": "choose", "choices": roof})
+		other += int(not (game.room is GameRoof) or game.mode != GameMain.Mode.PLAY or (game.room as GameRoof).boss == null)
+		await _tell({"do": "choose", "choices": room_})
+		other += int(game.room is GameRoof or _numbers_now() != before or game.view.world.get_child_count() != nodes)
+	check(other == 0, "five times to the roofs and back: every number and the room are as before")
+	await _tell({"do": "choose", "choices": roof})
+	var hero := game.room.hero as GameGunner
+	var damage: int = hero.feel.gun.damage
+	var health: int = (game.room as GameRoof).boss.data.hp
+	await frames(20)
+	await _tell({"do": "press", "act": "attack", "down": true}, 3)
+	await _tell({"do": "press", "act": "attack", "down": false}, 3)
+	check(hero.did.get("shoot", 0) == 1 and hero.state().clip == "aim_f", "the big button shoots, and every hero has his pictures for it: %s" % hero.state().clip)
+	for look: String in limits.all.heroes:
+		check(GameAims.ALL.keys().all(func(c: String) -> bool: return SprSheet.open("res://remi/heroes/" + look).has(c)), "%s can point eight ways" % look)
+	await _tell({"do": "choose", "choices": limits.clean(roof.merged({"gun": {"power": 100, "rate": 100, "kick": 0, "sparks": 0, "boss": 100}}, true))})
+	hero = game.room.hero
+	check(hero.feel.gun.damage > damage and (game.room as GameRoof).boss.data.hp > health, "its dials: a shot takes %d instead of %d, the big one has %d instead of %d" % [hero.feel.gun.damage, damage, (game.room as GameRoof).boss.data.hp, health])
+	await _tell({"do": "choose", "choices": limits.clean(roof.merged({"gun": {"kick": 100}}, true))})
+	hero = game.room.hero
+	hero.god = true
+	var top := INF
+	for i in 4:
+		await _tell({"do": "press", "act": "attack", "down": true}, 70)
+		await _tell({"do": "press", "act": "jump", "down": true}, 12)
+		await _tell({"do": "press", "act": "down", "down": true}, 3)
+		await _tell({"do": "press", "act": "attack", "down": false}, 0)
+		for k in 60:
+			await physics_frame
+			top = minf(top, hero.position.y)
+		await _tell({"do": "press", "act": "jump", "down": false}, 1)
+		await _tell({"do": "press", "act": "down", "down": false}, 1)
+	check(hero.did.get("big", 0) >= 3 and top >= 70.0, "the hardest kick throws him, but not out of the picture: highest at %.0f px, %d big shots" % [top, hero.did.get("big", 0)])
+	await _tell({"do": "choose", "choices": limits.clean(roof.merged({"gun": {"power": 100, "rate": 100, "kick": 0, "sparks": 0, "boss": 100}}, true))})
+	hero = game.room.hero
+	game.said.clear()
+	hero.god = true
+	var big := (game.room as GameRoof).boss
+	hero.place(big.position - Vector2(150, 0))
+	await frames(40)
+	check(_heard("big").any(func(w: Dictionary) -> bool: return w.how == "wakes"), "the page hears that it wakes")
+	big.take({"name": "x", "damage": 9999, "dir": 1, "knock": 0.0, "break": true})
+	await frames(200)
+	check(_heard("big").any(func(w: Dictionary) -> bool: return w.how == "down") or big.awake(), "and that it is down %s" % [_heard("big")])
+	await _kept_place(roof)
+	await _tell({"do": "again"})
+	game.studio = true
+	await frames(900)
+	check(game.room.hero.hp == game.room.hero.feel.max_hp and game.mode == GameMain.Mode.PLAY, "while one turns dials for a quarter of a minute nobody shoots him down")
+	await _tell({"do": "press", "act": "down", "down": true}, 4)
+	await _tell({"do": "press", "act": "down", "down": false}, 4)
+	hero = game.room.hero
+	for i in 290:
+		await frames(1)
+	check(hero.hp < hero.feel.max_hp, "but whoever plays has to look out")
+	game.studio = false
+	await _tell({"do": "way", "way": []})
+	check((game.room as GameRoof).quiet and (game.room as GameRoof).burns(), "Show me: the light burns, and the big one sleeps on")
+	await _tell({"do": "draw", "on": true})
+	check(game.drawing, "the roof can be drawn")
+	await _tell({"do": "draw", "on": false})
 	game.queue_free()
+
+
+## A dial or a drawn coin leaves him where he is. Another beginning, or a kettle right there, and he begins at the start, whole, with time to look round.
+func _kept_place(roof: Dictionary) -> void:
+	await _tell({"do": "choose", "choices": roof})
+	await _tell({"do": "again"})
+	var room := game.room as GameRoof
+	room.hero.place(Vector2(24 * 12.5, room.hero.position.y))
+	await frames(3)
+	var at := game.room.hero.position
+	var lines: Array = roof.room.duplicate()
+	lines[21] = lines[21].substr(0, 3) + "o" + lines[21].substr(4)
+	await _tell({"do": "choose", "choices": limits.clean(roof.merged({"room": lines}, true))}, 2)
+	check(game.room.hero.position.distance_to(at) < 4.0 and game.room.coins.all > 0, "a coin is drawn: he stays where he is")
+	game.room.hero.place(Vector2(532, game.room.hero.position.y))
+	game.room.hero.hp = 3
+	var yard := limits.clean((limits.all.games["run-shoot"].starts.yard.game as Dictionary).merged({"kind": "run-shoot"}))
+	await _tell({"do": "choose", "choices": yard}, 2)
+	room = game.room
+	check(room.hero.position.distance_to(room.map.spawn("P")) < 30.0 and room.hero.hp == room.hero.feel.max_hp, "another beginning: he stands at its start, whole: %s" % room.hero.position)
+	var foe := room.foes[0]
+	room.hero.place(foe.position - Vector2(40, 0))
+	await _tell({"do": "choose", "choices": limits.clean(yard.merged({"hero": {"look": "remi"}}, true))}, 2)
+	room = game.room
+	check(room.hero.position.distance_to(room.map.spawn("P")) < 30.0, "another hero, and somebody waited right there: he begins at the start")
+	await _tell({"do": "choose", "choices": roof})

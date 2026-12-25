@@ -20,12 +20,12 @@ test('what is packed as a game knows nothing of the device', () => {
 /** page/sw.js in a world of its own, with a store and a net that count. */
 function worker(parts, net, stored = {}) {
   const ears = {}, asked = [], state = { gone: false }, HERE = 'https://x.test/remi/', key = (k) => (typeof k === 'string' ? k : k.url), clients = [];
-  const store = { keys: async () => Object.keys(stored).map((url) => ({ url })), put: async (k, v) => { stored[key(k)] = v; }, delete: async (k) => delete stored[key(k)], match: async (k) => stored[key(k)] };
-  const self = { registration: { scope: HERE, unregister: async () => { state.gone = true; } }, clients: { claim: async () => {}, matchAll: async () => clients }, skipWaiting: () => { state.skipped = true; }, addEventListener: (n, f) => { ears[n] = f; } };
+  const store = { keys: async () => Object.keys(stored).map((url) => ({ url })), put: async (k, v) => { stored[key(k)] = v; }, delete: async (k) => delete stored[key(k)], match: async (k) => stored[key(k)] && stored[key(k)].clone() };
+  const self = { registration: { scope: HERE, unregister: async () => { state.gone = true; } }, clients: { claim: async () => {}, matchAll: async () => clients, get: async (id) => (id ? { frameType: id === 'framed' ? 'nested' : 'top-level' } : undefined) }, skipWaiting: () => { state.skipped = true; }, addEventListener: (n, f) => { ears[n] = f; } };
   vm.runInNewContext(read(PAGE, 'sw.js').replace('null /*parts*/', JSON.stringify(parts)), { self, crypto: globalThis.crypto, URL, Response, Set, Promise, Uint8Array, Array, Object, Error,
-    fetch: async (r) => { const name = key(r).slice(HERE.length); asked.push(name); return name in net ? new Response(net[name], { headers: { 'content-type': 'text/plain' } }) : new Response('', { status: 404 }); }, caches: { open: async () => store, delete: async () => { Object.keys(stored).forEach((k) => delete stored[k]); return true; }, match: async (k) => stored[key(k)] } });
+    fetch: async (r) => { const name = key(r).slice(HERE.length); asked.push(name); return name in net ? new Response(net[name], { headers: { 'content-type': 'text/plain' } }) : new Response('', { status: 404 }); }, caches: { open: async () => store, delete: async () => { Object.keys(stored).forEach((k) => delete stored[k]); return true; }, match: async (k) => stored[key(k)] && stored[key(k)].clone() } });
   const fire = async (name, more = {}) => { let given; ears[name]({ ...more, waitUntil: (p) => { given = p; }, respondWith: (p) => { given = p; } }); return given; };
-  return { fire, asked, stored, state, clients, HERE };
+  return { fire, asked, stored, net, state, clients, HERE };
 }
 const sum = (t) => require('crypto').createHash('sha256').update(t).digest('hex').slice(0, 20);
 
@@ -33,9 +33,10 @@ test('the worker takes only what is missing, checks it, and throws the old away'
   const w = worker({ 'index.html': sum('new'), 'a.js': sum('same') }, { 'index.html': 'new', 'a.js': 'same' }, { ['https://x.test/remi/a.js?v=' + sum('same')]: new Response('same'), 'https://x.test/remi/index.html?v=old': new Response('old') });
   await w.fire('install'); assert.deepStrictEqual(w.asked, ['index.html']); assert.ok(!w.state.skipped, 'it waits for the next start');
   await w.fire('activate'); assert.deepStrictEqual(Object.keys(w.stored).sort(), [w.HERE + 'a.js?v=' + sum('same'), w.HERE + 'index.html?v=' + sum('new')]);
-  const get = async (url, more) => { const r = await w.fire('fetch', { request: { url, method: 'GET', mode: 'cors', destination: '', ...more } }); return r && r.text(); };
+  const get = async (url, more, clientId = '') => { w.net['a.js'] = 'same of the net'; const r = await w.fire('fetch', { clientId, request: { url, method: 'GET', mode: 'cors', destination: '', ...more } }); return r && r.text(); };
   assert.strictEqual(await get(w.HERE), 'new'); assert.strictEqual(await get(w.HERE + 'a.js?x=1'), 'same');
   assert.strictEqual(await get(w.HERE + 'sw.js'), undefined, 'not its own file'); assert.strictEqual(await get('https://y.test/remi/a.js'), undefined, 'nothing of others'); assert.strictEqual(await get(w.HERE, { destination: 'iframe' }), undefined, 'not in a frame');
+  assert.strictEqual(await get(w.HERE + 'a.js', {}, 'framed'), 'same of the net', 'and the page in a frame gets its scripts from the net as it got itself: never half of two versions'); assert.strictEqual(await get(w.HERE + 'a.js', {}, 'alone'), 'same');
   w.clients.push(1, 2); await w.fire('message', { data: 'go' }); assert.ok(!w.state.skipped, 'open twice: it waits'); w.clients.pop(); await w.fire('message', { data: 'go' }); assert.ok(w.state.skipped);
 });
 test('a file of another build is not taken, and what was taken stays for the next try', async () => {

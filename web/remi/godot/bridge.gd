@@ -7,19 +7,22 @@ extends GameMain
 ##   {"do": "clip", "clip": "run"}            shows the page every picture of a move; {"do": "pose", ...} one pose: both see moves.gd
 ##   {"do": "hear", "sound": "jump"}          plays one sound by itself and tells the page its line: {"e": "noise", "wave": [...]}
 ##   {"do": "picture", "id": "p1", "wide": 1280}   the next drawn screen: {"e": "picture", "id": "p1", "w": ..., "h": ..., "data": "<PNG base64>"} or error "none"
+##   {"do": "look", "id": "a", ...} {"do": "try", "id": "b", ...} {"do": "unlook"}      a second room behind the scenes, seen and played by a test player, while this one goes on: eyes.gd
 ##   {"do": "touch", "on": true}              thumbs play: no keys on the title, and instead of a key over his head the page is told which button: {"e": "want", "acts": ["act_jump"]}
 ##   {"do": "tap"} a finger on the picture: begins, or goes on     {"do": "again"} from the start of the room
 ##   {"do": "project", "zip": "/remi/project.zip", "choices": {}}      the whole Godot project (project.gd): {"e": "project", "files": {path: base64}}, only what is not as in the zip
-##   choices.kind says which game it is: "endless-run" lies in res://remi/kinds/ and takes the place of the room, here and now. {"best": 312} beside the choices: how far
+##   choices.kind says which game it is: "endless-run" and "run-shoot" lie in res://remi/kinds/ and take the place of the room, here and now. {"best": 312} beside the choices: how far
 ##   somebody came in this one; {"e": "now", "metres": 40, "best": 312} tells the page
 ##   {"do": "play"} {"do": "title"} {"do": "press", "act": "jump", "down": true} {"do": "way", "way": [...]} {"do": "calm", "on": true}
 ## On a page: window.RemiPage = {start: "<remi.json>", studio: true, heard: function (line) {}}; the game puts its ear there as RemiPage.tell.
 ## Pictures and tunes from outside have one door each: wear(sheet), paint(ramps, high), tune(path).
 
 const Choices := preload("res://remi/choices.gd")
+const IDLE: int = 300                            # steps without a button: nobody plays
 const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
 const PAINT: Shader = preload("res://remi/paint.gdshader")
-const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run"}      # what tools/build.js laid there; "side-action" is the game itself
+const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run", "run-shoot": "res://remi/kinds/run-shoot"}      # what tools/build.js laid there; "side-action" is the game itself
+const OTHER: int = 60                            # signs that differ: from here on it is another room
 const EVERY: int = 6                             # steps between two words about where the hero is
 const THUMBS: Dictionary = {"begin": "TAP TO PLAY", "keys": "", "again": "TAP: AGAIN"}      # instead of those in GameData.WORDS
 const CALM: int = 30                             # steps after the end in which a tap is still one of the fight
@@ -47,7 +50,11 @@ var thumbs: bool = false                         # played by touch
 var _words: Dictionary                           # those of the starter
 var _want: Array = []                            # the buttons that the page lights up
 var _since: int = 0                              # steps since the last change of mode
+var _shot: ShootBot = null                       # he shoots for the guide, where there is a gun
+var _big: GameBoiler = null                      # the big one of run-shoot, until he has woken it
+var _alone: int = IDLE                           # steps since the last button
 var _zip: String = ""                            # somebody waits for the whole project
+var _eyes := RemiEyes.new(self)                  # looks at a game behind the scenes
 
 
 func _ready() -> void:
@@ -67,6 +74,7 @@ func _ready() -> void:
 	_moves.limits = limits
 	_moves.say = _say
 	add_child(_moves)
+	add_child(_eyes)
 	_numbers()
 	_look()
 	settings.merge({"SOUND": mine.sound.loud, "MUSIC": mine.sound.music}, true)
@@ -142,6 +150,9 @@ func hear(line: String) -> void:
 		"clip": _moves.tell(str(w.get("clip")))
 		"pose": _moves.pose(w)
 		"picture": _picture(w.get("id"), w.get("wide"))
+		"look": _eyes.look(w)
+		"try": _eyes.attempt(w)
+		"unlook": _eyes.stop()
 
 
 ## Read the finished viewport, even when the game is paused or on its title.
@@ -194,7 +205,10 @@ func _lay(id: String) -> void:
 
 
 func _room() -> GameRoom:
-	return GameRoom.new() if kind == "side-action" else GameRun.new()
+	match kind:
+		"endless-run": return GameRun.new()
+		"run-shoot": return GameRoof.new()
+	return GameRoom.new()
 
 
 func _runs() -> bool:
@@ -218,7 +232,7 @@ func choose(new: Dictionary) -> void:
 	if other:
 		draw(false)
 		_lay(new.get("kind", "side-action"))
-	var anew: bool = other or (new.room != old.room and not _runs()) or new.hero.look != old.hero.look
+	var anew: bool = other or (new.room != old.room and not _runs()) or new.get("gun") != old.get("gun") or new.hero.look != old.hero.look
 	_numbers()
 	if new.hero != old.hero or new.moves != old.moves:
 		_look()
@@ -230,7 +244,7 @@ func choose(new: Dictionary) -> void:
 		if played:
 			start()
 	elif anew:
-		_again()
+		_again(_much_new(old.room, new.room))
 	elif not other and new.get("road") != old.get("road"):
 		_roads = 15                                  # a dial that is still being turned lays no road yet
 	if not anew and new.hero != old.hero:
@@ -290,6 +304,8 @@ func _numbers() -> void:
 		GameData.HERO[key] = n[key]
 	GameData.BLOW = n.BLOW
 	GameData.SHAKE = n.SHAKE
+	if mine.has("gun"):
+		GameKitchen.TIMES = limits.times(mine.gun)
 	if mine.has("road"):
 		GameRoad.MANY = limits.many(mine.road)
 	else:
@@ -408,7 +424,10 @@ func paint(ramps: Dictionary, high: int) -> void:
 func build() -> void:
 	super()
 	_guide = null
+	_shot = null
+	_alone = IDLE
 	_was = {}
+	_big = null
 	_paint_place()
 	for l: Dictionary in room.place.layers if not _runs() else []:          # what hangs, hangs only where its beam still is
 		if l.has("hang"):
@@ -417,14 +436,29 @@ func build() -> void:
 	room.hero.was_hurt.connect(func(_n: int) -> void: _say({"e": "hurt", "hp": room.hero.hp}))
 	for f: GameFoe in room.foes if not _runs() else []:
 		f.died.connect(func(_f: ActFoe) -> void: _say({"e": "foe", "left": room.foes_left()}))
+	if room is GameRoof and (room as GameRoof).boss != null:
+		var big := (room as GameRoof).boss
+		big.phase_changed.connect(func(_i: int) -> void: _say({"e": "big", "how": "changes"}))
+		big.died.connect(func(_f: ActFoe) -> void: _say({"e": "big", "how": "down"}))
+		_big = big
 
 
 func _holds(thing: Dictionary) -> bool:
 	return room.map.kind(int(thing.x.x) / GameData.TILE, (int(thing.x.y) - 5) / GameData.TILE) in [ActMap.SOLID, ActMap.ONE_WAY]
 
 
-## Everyone new, he himself where he was if there is still room for him.
-func _again() -> void:
+## Another room, and not the same one with a few signs drawn in it.
+func _much_new(old: Array, new: Array) -> bool:
+	var others := 0
+	for y in mini(old.size(), new.size()):
+		if old[y] != new[y]:
+			for x in mini(old[y].length(), new[y].length()):
+				others += int(old[y][x] != new[y][x])
+	return others > OTHER
+
+
+## Everyone new, he himself where he was if there is still room for him: not in another room, and not before the spout of a kettle. Then he begins at the start.
+func _again(elsewhere: bool = false) -> void:
 	var at := room.hero.position
 	var faces := room.hero.facing
 	var was := mode
@@ -432,7 +466,8 @@ func _again() -> void:
 	build()
 	if was == Mode.PLAY:
 		_go_on()
-		if not _runs() and not ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(14, 72), Vector2i(28, 72))):
+		var crowded: bool = room is GameRoof and room.foes.any(func(f: ActFoe) -> bool: return absf(f.position.x - at.x) < GameData.TILE * 3.5 and absf(f.position.y - at.y) < GameData.TILE * 4.0)
+		if not _runs() and not elsewhere and not crowded and not ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(14, 72), Vector2i(28, 72))):
 			room.hero.place(at)
 			room.hero.facing = faces
 			room.camera.follow(room.hero)
@@ -509,7 +544,7 @@ func _freeze() -> void:
 		room.hero.on_floor = true
 		room.hero.go("stand")
 	room.hero.show_picture()
-	for f in room.foes:
+	for f in room.foes + ([(room as GameRoof).boss] if room is GameRoof and is_instance_valid((room as GameRoof).boss) else []):
 		f.show_picture()
 	_show_at(shown)
 
@@ -540,6 +575,26 @@ func show_way(way: Array) -> void:
 	room.hero.control = guide.think
 	for f in room.foes:                       # he only shows the way: whoever stands there sees nobody and hurts nobody
 		f.data = f.data.merged({"sight": -1}, true)
+	if room is GameRoof:
+		(room as GameRoof).quiet = true
+		_shot = ShootBot.new(room)
+		room.hero.control = _shows
+
+
+## With a gun he shows that too: from where the way leads him he points at whoever he can meet, and shoots. The big ones he shows with a big shot.
+func _shows() -> int:
+	var guide := _guide as WayBot
+	var hero := room.hero as GameGunner
+	_shot.steps += 1
+	if hero == null or guide._playing or not hero.on_floor or not hero.st in ["stand", "crouch"] or not ActStep.running():
+		return guide.think()
+	var foe := _shot._foe_near(hero)
+	if foe == null or foe is ActBoss or not ShootBot.WAYS.slice(0, 3).any(func(w: Vector2i) -> bool: return _shot._meets(hero, foe, Vector2i(w.x * (1 if foe.position.x >= hero.position.x else -1), w.y))):
+		return guide.think()
+	var bits := _shot._fight(hero, foe)
+	if foe.hp > GameData.FOE.hp and hero.charge < int(hero.feel.gun.charge) + 6 and _shot.steps % 120 < 90:
+		return bits | ActInput.ATTACK
+	return bits
 
 
 # --- what the game tells ----------------------------------------------------------------------------------------------------------
@@ -550,6 +605,11 @@ func _moved(what: String, how: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_alone = 0 if ActInput.read() != 0 or _guide != null else _alone + 1
+	if studio and _alone >= IDLE and room is GameRoof:      # somebody turns dials or reads: nobody shoots him down meanwhile
+		for f: Variant in room.foes:
+			if is_instance_valid(f):
+				f.rest_left = maxi(f.rest_left, 40)
 	if mode == Mode.PLAY and room.hero.glad and (absf(room.hero.vel.x) > 0.3 or room.hero.vel.y < 0.0):
 		room.hero.glad = false
 	if _dials > 0:
@@ -564,6 +624,9 @@ func _physics_process(delta: float) -> void:
 	if not drawing:
 		super(delta)
 	_signs()
+	if is_instance_valid(_big) and _big.awake():
+		_big = null
+		_say({"e": "big", "how": "wakes"})
 	_since += 1
 	if _zip != "" and _moves.left() == 0:              # his own moves have to be painted first
 		_project()

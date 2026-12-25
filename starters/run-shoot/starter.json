@@ -1,0 +1,7 @@
+{
+	"says": "He runs over wet roofs at night and shoots in eight directions. Kettles that spit sparks, and a big one that steams at the end.",
+	"from": "side-action",
+	"without": ["art/place", "art/foe", "game/foe_body.gd", "tests/test_rules.gd", "tests/bot.gd"],
+	"kits": ["action", "draw", "feel", "look", "sound", "sprite", "stage", "test", "touch"],
+	"slow": ["test_look_film"]
+}

@@ -81,6 +81,10 @@ func _hero(game: String, choices: Dictionary, pictures: Callable, tones: PackedC
 	var body := DrwBody.open(game.path_join("game/hero_body.gd"))
 	var json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://remi/heroes/%s.json" % choices.hero.look))
 	json.merge({"clips": {}, "body": body.mark(), "image": "hero.png"}, true)
+	for part: String in ["times", "ways", "points", "steps", "strides"]:      # the running sheet holds pictures for every kind of game: here only those of this body
+		for clip: String in json[part].keys():
+			if not body.moves().has(clip):
+				json[part].erase(clip)
 	var known := {}
 	var unique: Array[Image] = []
 	var places: Array[Array] = []

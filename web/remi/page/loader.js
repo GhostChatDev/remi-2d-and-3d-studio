@@ -88,7 +88,7 @@
         root.RemiPage = { start: JSON.stringify(o.start), studio: o.studio, tell: null, heard: function (line) {
           var word; try { word = JSON.parse(line); } catch (e) { return; }
           if (word.e === 'ready') { clearTimeout(late); opened = true; letGo(o.canvas); Remi.game.send({ do: 'touch', on: thumbs }); fine(word); }
-          if (word.e === 'want') document.querySelectorAll('.thumb').forEach(function (b) { b.classList.toggle('want', word.acts.indexOf('act_' + b.dataset.act) >= 0); });
+          if (word.e === 'want') document.querySelectorAll('.thumb').forEach(function (b) { b.classList.toggle('want', word.acts.some(function (a) { return b.dataset.act === 'ring' ? WAYS.indexOf(a.slice(4)) >= 0 : a === 'act_' + b.dataset.act; })); });
           if (word.e === 'paints') supply('paints', word.on);
           if (word.e === 'picture') { receivePicture(word); return; }
           if (waits[word.e]) waits[word.e](word);
@@ -162,28 +162,41 @@
     thumbs = on; document.body.classList.toggle('touch', on); Remi.game.send({ do: 'touch', on: on });
   }
 
-  /** Buttons for thumbs over the picture, for playing by touch. The one that the game waits for is lit. */
+  /** Buttons for thumbs over the picture, for playing by touch. The one that the game waits for is lit. Where one points eight ways (run-shoot, see app.css) a ring for
+      one thumb takes the place of the four arrows: whoever slides on it points anew without lifting. */
+  var WAYS = ['right', 'down', 'left', 'up'];
   function pad(into, send) {
     var icon = Remi.icon || function () { return ''; };
     var B = [['left', 'Left', 'left:max(18px,env(safe-area-inset-left));bottom:calc(var(--low) + 34px);width:76px;height:76px', icon('left')], ['right', 'Right', 'left:calc(max(18px,env(safe-area-inset-left)) + 92px);bottom:calc(var(--low) + 34px);width:76px;height:76px', icon('right')],
       ['up', 'Up', 'left:calc(max(18px,env(safe-area-inset-left)) + 60px);bottom:calc(var(--low) + 116px);width:50px;height:50px', icon('high')], ['down', 'Down', 'left:calc(max(18px,env(safe-area-inset-left)) + 60px);bottom:calc(var(--low) - 22px);width:50px;height:50px', icon('down')],
-      ['jump', 'Jump', 'right:max(18px,env(safe-area-inset-right));bottom:calc(var(--low) + 20px);width:88px;height:88px', 'Jump'], ['attack', 'Hit', 'right:calc(max(18px,env(safe-area-inset-right)) + clamp(82px,100vw - 278px,98px));bottom:calc(var(--low) + clamp(-14px,100vw - 374px,6px));width:72px;height:72px', 'Hit'], ['dash', 'Dash', 'right:calc(max(18px,env(safe-area-inset-right)) + 22px);bottom:calc(var(--low) + 118px);width:66px;height:66px', 'Dash']];
+      ['jump', 'Jump', 'right:max(18px,env(safe-area-inset-right));bottom:calc(var(--low) + 20px);width:88px;height:88px', 'Jump'], ['attack', 'Hit', 'right:calc(max(18px,env(safe-area-inset-right)) + clamp(82px,100vw - 278px,98px));bottom:calc(var(--low) + clamp(-14px,100vw - 374px,6px));width:72px;height:72px', '<span class="hits">Hit</span><span class="shoots">Shoot</span>'], ['dash', 'Dash', 'right:calc(max(18px,env(safe-area-inset-right)) + 22px);bottom:calc(var(--low) + 118px);width:66px;height:66px', 'Dash'],
+      ['ring', 'Walk and point', 'left:max(14px,env(safe-area-inset-left));bottom:calc(var(--low) - 8px);width:156px;height:156px', '<i>' + icon('left') + '</i><i>' + icon('right') + '</i><i>' + icon('high') + '</i><i>' + icon('down') + '</i>']];
     into.style.setProperty('--low', 'max(26px, env(safe-area-inset-bottom))');
     addEventListener('pointerdown', function (e) { hand(e.pointerType === 'touch'); }, true);
     if (matchMedia('(pointer: coarse)').matches) hand(true);
     var fingers = {};                                                      // which finger is on which button
     var press = function (el, down) { el.classList.toggle('down', down); send({ do: 'press', act: el.dataset.act, down: down }); };
     var walks = function (el) { return el && (el.dataset.act === 'left' || el.dataset.act === 'right'); };
+    var held = [], ring = function (el, e) {                               // the eight ways of the ring: which arrows are held where the thumb lies. e: null when it is gone
+      var r = el.getBoundingClientRect(), x = e ? e.clientX - r.left - r.width / 2 : 0, y = e ? e.clientY - r.top - r.height / 2 : 0, now = [], a = Math.round(Math.atan2(y, x) / Math.PI * 4);
+      if (Math.hypot(x, y) > r.width * 0.1) { if (Math.abs(a) <= 1) now.push('right'); if (Math.abs(a) >= 3) now.push('left'); if (a < 0 && a > -4) now.push('up'); if (a > 0 && a < 4) now.push('down'); }
+      held.forEach(function (w) { if (now.indexOf(w) < 0) send({ do: 'press', act: w, down: false }); });
+      now.forEach(function (w) { if (held.indexOf(w) < 0) send({ do: 'press', act: w, down: true }); });
+      held = now; el.classList.toggle('down', !!now.length); el.dataset.way = now.join(' ');
+    };
+    addEventListener('pointermove', function (e) {
+      if (fingers[e.pointerId] && fingers[e.pointerId].dataset.act === 'ring') ring(fingers[e.pointerId], e);
+    });
     addEventListener('pointermove', function (e) {                         // the thumb slides from left to right without lifting. The browser holds a finger where it began, so we ask what lies under it
       var from = fingers[e.pointerId], to = walks(from) && document.elementFromPoint(e.clientX, e.clientY);
       to = to && to.closest('.thumb');
       if (walks(to) && to !== from) { press(from, false); fingers[e.pointerId] = to; press(to, true); }
     });
-    ['pointerup', 'pointercancel'].forEach(function (w) { addEventListener(w, function (e) { if (fingers[e.pointerId]) { press(fingers[e.pointerId], false); delete fingers[e.pointerId]; } }); });
+    ['pointerup', 'pointercancel'].forEach(function (w) { addEventListener(w, function (e) { var el = fingers[e.pointerId]; if (el) { if (el.dataset.act === 'ring') ring(el, null); else press(el, false); delete fingers[e.pointerId]; } }); });
     B.forEach(function (b) {
       var el = document.createElement('button');
-      el.type = 'button'; el.dataset.act = b[0]; el.className = 'thumb'; el.style.cssText = b[2]; el.setAttribute('aria-label', b[1]); el.innerHTML = b[3];
-      el.addEventListener('pointerdown', function (e) { e.preventDefault(); fingers[e.pointerId] = el; press(el, true); });
+      el.type = 'button'; el.dataset.act = b[0]; el.className = 'thumb' + (b[0] === 'ring' ? ' ring' : ''); el.style.cssText = b[2]; el.setAttribute('aria-label', b[1]); el.innerHTML = b[3];
+      el.addEventListener('pointerdown', function (e) { e.preventDefault(); fingers[e.pointerId] = el; if (b[0] === 'ring') ring(el, e); else press(el, true); });
       el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       into.appendChild(el);
     });

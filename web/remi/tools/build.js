@@ -46,8 +46,9 @@ function numbered(text) {
 
 /** His dance, which the library of the kit does not have (tools/moves.gd, CHEER): every hero gets it. The same as dance() in tools/remi.gd. */
 function dancing(text) {
+  const aims = [...read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')).matchAll(/^\t"(\w+)": \{"phases"/gm)].map((a) => `"${a[1]}": GameAims.ALL.${a[1]}`).join(', ');      // and how he points while he shoots
   const m = choices.moves.cheer, keys = m.keys.map((k) => [k.at / m.steps, k.pose, k.hold ? { ease: k.ease, hold: k.hold } : { ease: k.ease }]);
-  return text.replace('const BODY: Dictionary = {\n', () => `const BODY: Dictionary = {\n\t"own_moves": {"cheer": ${JSON.stringify({ ...m.kit, keys })}},\n`);
+  return text.replace('const BODY: Dictionary = {\n', () => `const BODY: Dictionary = {\n\t"own_moves": {${aims}, "cheer": ${JSON.stringify({ ...m.kit, keys })}},\n`);
 }
 
 /** The other kinds of game lie beside the first one, in the same pack: each only what its folder in starters/ has of its own. Their classes have names of their own; the
@@ -60,6 +61,7 @@ function layKinds(own) {
     copy(path.join(from, 'tests/bot.gd'), path.join(to, 'bot.gd'));
     edit(path.join(to, 'data.gd'), [['class_name GameData\n', '']]);
     if (choices.games[id].road) edit(path.join(to, 'road.gd'), [['const MANY: Dictionary', 'static var MANY: Dictionary']]);
+    if (choices.games[id].gun) edit(path.join(to, 'kitchen.gd'), [['const TIMES: Dictionary', 'static var TIMES: Dictionary']]);
   }
 }
 
@@ -75,7 +77,7 @@ function makeGame() {
   // What the game keeps lies in one folder, whatever it is called: the folder of a game follows its name, and here the name changes while it runs.
   edit(path.join(GAME, 'project.godot'), [['[application]\n', '[application]\n\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="remi-studio"']]);
   const own = path.join(GAME, 'remi');
-  for (const file of ['choices.gd', 'bridge.gd', 'moves.gd', 'project.gd', 'way_bot.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));
+  for (const file of ['choices.gd', 'bridge.gd', 'moves.gd', 'project.gd', 'way_bot.gd', 'behind.gd', 'eyes.gd', 'paint.gdshader']) copy(path.join(WEB, 'godot', file), path.join(own, file));
   copy(path.join(WEB, 'choices.json'), path.join(own, 'choices.json'));
   copy(path.join(GAME, 'tests/bot.gd'), path.join(own, 'bot.gd'));
   layKinds(own);
@@ -89,7 +91,7 @@ function makeGame() {
   godot(['--import'], GAME);
   for (const look of Object.keys(choices.heroes)) {
     const made = numbered(dancing(read(look === 'wanderer' ? path.join(START, 'game/hero_body.gd') : path.join(WEB, 'godot/heroes', look + '.gd'))));
-    const key = crypto.createHash('sha256').update(made.body + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
+    const key = crypto.createHash('sha256').update(made.body + read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')) + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
     write(path.join(own, 'heroes', look + '.gd'), made.body);
     if (!fs.existsSync(kept + '.png')) { console.log('hero ' + look); fs.mkdirSync(path.dirname(kept), { recursive: true }); godot(['-s', 'kit/draw/tools/draw.gd', '--', `body=remi/heroes/${look}.gd`, `out=${kept}`], GAME); }
     for (const end of ['.png', '.json']) copy(kept + end, path.join(own, 'heroes', look + end));
@@ -132,16 +134,23 @@ async function projects() {
     const link = [`\`${away}\``, `\`${away}/\``].find((part) => read(agents).includes(part));
     edit(agents, [[link || `\`${away}\``, '`../remi-2d-and-3d-studio`']]);
     const parts = { game: [] }, all = (dir) => fs.readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => !f.startsWith('.godot/') && fs.statSync(path.join(dir, f)).isFile()).sort();
-    for (const f of all(plain)) { const m = /^(kit\/(\w+)|tools)\//.exec(f), part = m ? (m[2] ? 'kit-' + m[2] : 'tools') : 'game'; (parts[part] = parts[part] || []).push({ name: f, bytes: fs.readFileSync(path.join(plain, f)) }); }
-    const lent = ['tools/remi.gd', 'web/remi/choices.json', 'starters/side-action/game/data.gd', ...all(path.join(WEB, 'godot')).filter((f) => /^(heroes|tunes|drawn)\/|^(choices|juice|sounds|way_bot)\.gd$/.test(f)).map((f) => 'web/remi/godot/' + f)];
+    for (const f of all(plain)) { if (f === 'art/hero.png') continue;      // the running game lays its own there, always
+       const m = /^(kit\/(\w+)|tools)\//.exec(f), part = m ? (m[2] ? 'kit-' + m[2] : 'tools') : 'game'; (parts[part] = parts[part] || []).push({ name: f, bytes: fs.readFileSync(path.join(plain, f)) }); }
+    const lent = ['tools/remi.gd', 'web/remi/choices.json', 'starters/side-action/game/data.gd', ...(choices.games[kind].gun ? [`starters/${kind}/game/data.gd`, 'starters/side-action/tests/bot.gd'] : []), ...all(path.join(WEB, 'godot')).filter((f) => /^(heroes|tunes|drawn)\/|^(choices|juice|sounds|way_bot)\.gd$/.test(f)).map((f) => 'web/remi/godot/' + f)];
     for (const f of lent) parts.game.push({ name: 'studio/' + f, bytes: fs.readFileSync(path.join(STUDIO, f)) });
     if (kind !== 'side-action') { fs.writeFileSync(path.join(into, 'game-' + kind + '.zip'), await Zip.zip(parts.game, when)); continue; }      // kits and tools are the same
     for (const [part, files] of Object.entries(parts)) fs.writeFileSync(path.join(into, part + '.zip'), await Zip.zip(files, when));
   }
 }
 
+/** The game of another kind holds only what is not as in the first one; what that one has too much stands in it as an empty file below gone/. page/share.js lays both together. */
+async function thin(first, other) {
+  const Zip = require(path.join(WEB, 'page/zip.js')), had = Zip.list(new Uint8Array(first)), has = Zip.list(new Uint8Array(other)), mark = (f) => `${f.name} ${f.sum} ${f.size}`, same = new Set(had.map(mark)), names = new Set(has.map((f) => f.name));
+  return Zip.zip([...has.filter((f) => !same.has(mark(f))), ...had.filter((f) => !names.has(f.name)).map((f) => ({ name: 'gone/' + f.name, bytes: new Uint8Array(0) }))], new Date(Date.UTC(2026, 0, 1, 12)));
+}
+
 /** Engine and game packed, the page around them. All names are flat enough for any host; no hidden files, no source maps. */
-function layPage() {
+async function layPage() {
   fs.rmSync(OUT, { recursive: true, force: true }); write(path.join(OUT, 'game/sizes.js'), '');      // the sign of a build, also of one that breaks off
   const from = path.join(WEB, 'page');
   for (const file of fs.readdirSync(from, { recursive: true })) if (fs.statSync(path.join(from, file)).isFile()) copy(path.join(from, file), path.join(OUT, file));
@@ -166,7 +175,10 @@ function layPage() {
     ["// this.port.postMessage('Output buffer has not enough frames! Skipping output frame.'); // Uncomment this line to debug output buffer.", "if (!this.threads) this.port.postMessage({ 'cmd': 'dry' });"]]);
   if (home) sizes.web = home;
   if (settings.project) sizes.project = fs.readdirSync(path.join(WORK, 'project')).map((f) => f.replace('.zip', '')).filter((f) => !f.startsWith('game-')).sort((a, b) => (b === 'game') - (a === 'game') || (a < b ? -1 : 1));      // the game first: the maker reads that one
-  if (settings.project) for (const f of fs.readdirSync(path.join(WORK, 'project'))) copy(path.join(WORK, 'project', f), path.join(OUT, 'project', f));
+  if (settings.project) for (const f of fs.readdirSync(path.join(WORK, 'project'))) {
+    copy(path.join(WORK, 'project', f), path.join(OUT, 'project', f));
+    if (f.startsWith('game-')) fs.writeFileSync(path.join(OUT, 'project', f), await thin(fs.readFileSync(path.join(WORK, 'project/game.zip')), fs.readFileSync(path.join(WORK, 'project', f))));
+  }
   const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => f !== 'sw.js' && f !== 'card.jpg');
   sizes.device = settings.device ? Math.ceil(kept.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1e6) : 0;
   write(path.join(OUT, 'game/sizes.js'), `(function (root) { (root.Remi = root.Remi || {}).sizes = ${JSON.stringify(sizes)}; })(globalThis);\n`);
@@ -181,6 +193,6 @@ function layPage() {
 if (require.main === module) (async () => {
   ours(OUT, 'game/sizes.js'); ours(WORK, 'first.json');
   if (!process.argv.includes('--page')) { makeGame(); exportGame(); if (settings.project) await projects(); }
-  layPage();
+  await layPage();
 })().catch((e) => { console.error(e); process.exit(1); });
 module.exports = { numbered };

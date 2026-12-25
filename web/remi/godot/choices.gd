@@ -26,17 +26,18 @@ func clean(from: Variant) -> Dictionary:
 		"remi": int(all.games[kind].since), "name": word(c.get("name")),
 		"hero": {"look": _one(hero.get("look"), all.heroes, first.hero.look), "main": _colour(hero.get("main")), "second": _colour(hero.get("second"))},
 		"world": {"mood": _one(world.get("mood"), all.moods, first.world.mood), "time": _one(world.get("time"), all.times, first.world.time)},
-		"room": room(c.get("room")), "feel": {},
+		"room": room(c.get("room"), kind), "feel": {},
 		"sound": {"tune": _one(sound.get("tune"), all.tunes, first.sound.tune), "music": _whole(sound.get("music"), 0, 10, first.sound.music), "loud": _whole(sound.get("loud"), 0, 10, first.sound.loud)},
-		"noises": noises(c.get("noises")), "moves": moves(c.get("moves")), "way": way(c.get("way"))}
+		"noises": noises(c.get("noises")), "moves": moves(c.get("moves"), kind), "way": way(c.get("way"))}
 	for key: String in all.feel:
 		out.feel[key] = _whole(feel.get(key), 0, 100, first.feel[key])
 	if kind != "side-action":                # a game of the first kind stays the same text as ever
 		out.kind = kind
-	if all.games[kind].has("road"):
-		out.road = {}
-		for key: String in all.games[kind].road:
-			out.road[key] = _whole(_part(c, "road").get(key), 0, 100, 50)
+	for dials: String in ["road", "gun"]:    # only some kinds have them
+		if all.games[kind].has(dials):
+			out[dials] = {}
+			for key: String in all.games[kind][dials]:
+				out[dials][key] = _whole(_part(c, dials).get(key), 0, 100, 50)
 	return out
 
 
@@ -46,6 +47,20 @@ static func many(road: Dictionary) -> Dictionary:
 	for thing: String in road:
 		out[thing] = road[thing] / 50.0
 	return out
+
+
+## The dials of a gun as GameKitchen.TIMES: how many times the tested number.
+func times(gun: Dictionary) -> Dictionary:
+	var out := {}
+	for thing: String in gun:
+		var at: Array = all.games["run-shoot"].gun[thing][3]
+		out[thing] = snappedf(_between(at, gun[thing]), 0.01)
+	return out
+
+
+## A dial between its numbers at 0, 50 and 100.
+static func _between(at: Array, dial: float) -> float:
+	return lerpf(at[0], at[1], dial / 50.0) if dial <= 50.0 else lerpf(at[1], at[2], dial / 50.0 - 1.0)
 
 
 ## Own sounds: only events and kinds that there are, four dials from 0 to 100. The making: sounds.gd.
@@ -86,13 +101,23 @@ func word(v: Variant) -> String:
 	return out if out != "" else all.name.first
 
 
-## 24 lines of 60 signs with walls all round, one start, one light, and not more coins and foes than the room bears.
-func room(v: Variant) -> Array:
-	var wide := int(all.room.wide)
+## What may stand in a room of this kind of game, as rules() in choices.js. open: the sky is above it, and where no block lies in the line of the ground there is a gap.
+func rules(kind: String) -> Dictionary:
+	var game: Dictionary = all.games[kind]
+	var own: Dictionary = game.get("signs", {})
+	return {"wide": int(game.get("wide", all.room.wide)), "open": game.get("open", false), "signs": all.signs.merged(own, true),
+		"most": {"P": 1, "G": 1, "o": int(all.room.coins), "f": int(all.room.foes)}.merged(game.get("most", {}), true),
+		"first": game.starts.values()[0].game.room if game.room and game.has("starts") else all.room.first}
+
+
+## 24 lines of signs with walls all round, one start, one light, and not more coins and foes than the room bears.
+func room(v: Variant, kind: String = "side-action") -> Array:
+	var of := rules(kind)
+	var wide: int = of.wide
 	var high := int(all.room.high)
 	if not v is Array or v.size() != high or not v.all(func(l: Variant) -> bool: return l is String and l.length() == wide):
-		return all.room.first.duplicate()
-	var left := {"P": 1, "G": 1, "o": int(all.room.coins), "f": int(all.room.foes)}
+		return of.first.duplicate()
+	var left: Dictionary = of.most
 	for hidden: String in all.room.hidden:
 		left[hidden] = 1 if not hidden in "lw" else 99
 	var out: Array = []
@@ -100,9 +125,13 @@ func room(v: Variant) -> Array:
 		var line := ""
 		for x in wide:
 			var c: String = v[y][x]
-			if x == 0 or y == 0 or x == wide - 1 or y == high - 1:
+			if x == 0 or x == wide - 1:
 				c = "#"
-			elif not all.signs.has(c) and not c in all.room.hidden:
+			elif y == 0:
+				c = "." if of.open else "#"
+			elif y == high - 1:
+				c = "#" if not of.open or out[y - 1][x] in ["#", "^"] else "."
+			elif not of.signs.has(c) and not c in all.room.hidden:
 				c = "."
 			elif left.has(c):
 				left[c] -= 1
@@ -114,7 +143,7 @@ func room(v: Variant) -> Array:
 		for x in wide:
 			if out[y][x] in ["l", "w"] and not (out[y - 1][x] in ["#", "-"]):
 				out[y] = out[y].left(x) + "." + out[y].substr(x + 1)
-	return out if left.P <= 0 and left.G <= 0 else all.room.first.duplicate()
+	return out if left.P <= 0 and left.G <= 0 else of.first.duplicate()
 
 
 ## The way that was found through the room (way.js): [[x, y, [[buttons, steps], ...]], ..., [x, y]]. Empty: nobody has found one.
@@ -130,13 +159,22 @@ func way(v: Variant) -> Array:
 
 
 ## Own moves of the hero: {clip: [{"at": step, "pose": {channel: number or numbers}, "ease", "hold"}, ...]}. A clip without a pose is left out.
-func moves(v: Variant) -> Dictionary:
+func moves(v: Variant, kind: String = "") -> Dictionary:
 	var out := {}
-	for clip: String in all.moves:
+	var known := table(kind)
+	for clip: String in known:
 		if v is Dictionary and v.get(clip) is Array:
-			var keys := _keys(v[clip], all.moves[clip])
+			var keys := _keys(v[clip], known[clip])
 			if not keys.is_empty():
 				out[clip] = keys
+	return out
+
+
+## Every move there is, or those of one kind of game: some kinds have more than the others.
+func table(kind: String = "") -> Dictionary:
+	var out: Dictionary = all.moves.duplicate()
+	for id: String in all.games if kind == "" else [kind]:
+		out.merge(all.games[id].get("moves", {}))
 	return out
 
 
@@ -212,7 +250,7 @@ func hero_ramps(hero: Dictionary, own: Dictionary) -> Dictionary:
 
 ## An own move in the words of the kit (kit/draw/drw_moves.gd): the length, the phases and the floor stay those of the tested one, so the rules do not change.
 func kit_move(clip: String, keys: Array) -> Dictionary:
-	var about: Dictionary = all.moves[clip]
+	var about: Dictionary = table()[clip]
 	var out: Dictionary = _steps(about.kit)
 	out.keys = keys.map(func(k: Dictionary) -> Array:
 		return [float(k.at) / about.steps if about.loop else float(k.at), k.pose, {"ease": k.ease} if k.hold == 0.0 else {"ease": k.ease, "hold": k.hold}])
@@ -237,6 +275,6 @@ func world_ramps(world: Dictionary) -> Dictionary:
 	return {"air": w.air, "sun": all.times[world.time].sun, "cloth": w.cloth}
 
 
-## A room of one's own, not the yard of the starter, whose tests know their way through it.
-func is_drawn(lines: Array) -> bool:
-	return lines != all.room.starter
+## A room of one's own, not that of the starter, whose tests know their way through it.
+func is_drawn(lines: Array, kind: String = "side-action") -> bool:
+	return lines != (all.room.starter if kind == "side-action" else rules(kind).first)

@@ -26,6 +26,7 @@ func run() -> void:
 	await _full()
 	await _begins_with()
 	await _dance()
+	await _points()
 
 
 func _from_the_kit() -> void:
@@ -41,6 +42,12 @@ func _from_the_kit() -> void:
 			other.append(clip)
 	check(other.is_empty() and limits.all.moves.size() == DrwMoves.ALL.size() + 1, "all %d moves of choices.json are those of the kit, and one more is his dance %s (else: tools/moves.gd, tools/make_choices.py)" % [DrwMoves.ALL.size(), other])
 
+	for clip: String in GameAims.ALL.keys().filter(func(c: String) -> bool: return not GameAims.ALL[c].has("tracks")):
+		var kit: Dictionary = tool.about(clip)
+		if _plain(kit.merged({"keys": limits.moves({clip: _plain(kit.keys)})[clip]}, true)) != _plain(limits.all.games["run-shoot"].moves.get(clip, {})):
+			other.append(clip)
+	check(other.is_empty(), "and how he points is written as in the game Run and shoot %s" % other)
+
 
 static func _plain(v: Variant) -> Variant:
 	return JSON.parse_string(JSON.stringify(v))
@@ -49,8 +56,8 @@ static func _plain(v: Variant) -> Variant:
 func _looks_like_the_tested() -> void:
 	var body := DrwBody.open("res://remi/heroes/remi.gd")
 	var worst := {}
-	for clip: String in limits.all.moves:
-		var own := DrwMove.make(limits.kit_move(clip, limits.moves({clip: limits.all.moves[clip].keys})[clip]), body.poses(), body.moves())
+	for clip: String in limits.table():
+		var own := DrwMove.make(limits.kit_move(clip, limits.moves({clip: limits.table()[clip].keys})[clip]), body.poses(), body.moves())
 		var tested := body.move(clip)
 		var far := 0.0
 		for i in tested.length:
@@ -307,3 +314,27 @@ func _dance() -> void:
 	await _choose({"moves": {"cheer": _keys("cheer", func(k: Dictionary) -> void: k.pose.lean = -30.0)}})
 	await _painted()
 	check(_sheet().clips.cheer.loop.size() > 6 and game._moves.left() == 0, "a dance of one's own")
+
+
+## How he points can be pulled too, where he has a gun; and in a game without one nothing of it is left.
+func _points() -> void:
+	game.queue_free()
+	await steps(2)
+	SprSheet._open.clear()
+	await _open({"kind": "run-shoot"})
+	var aim: Array = limits.table().aim_f.keys.duplicate(true)
+	for k: Dictionary in aim:
+		k.pose.lean = -40.0
+	game.said.clear()
+	await _choose({"moves": {"aim_f": aim}})
+	await _painted(900)
+	check(game._moves._looks[game._moves._look].own.has("aim_f"), "a pose of his with the gun is painted anew")
+	game.hear(JSON.stringify({"do": "play"}))
+	await steps(20)                                    # he lands first
+	game.hear(JSON.stringify({"do": "press", "act": "attack", "down": true}))
+	await steps(3)
+	check(game.room.hero.state().clip == "aim_f", "and he wears it when he shoots: %s" % game.room.hero.state().clip)
+	game.hear(JSON.stringify({"do": "press", "act": "attack", "down": false}))
+	await _choose({"kind": "side-action"})
+	check(game.mine.moves.is_empty() and not game._moves._looks[game._moves._look].own.has("aim_f"), "without a gun it is gone from the game")
+	game.queue_free()

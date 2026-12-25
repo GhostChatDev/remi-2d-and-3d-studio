@@ -72,7 +72,7 @@ svg[data-icon] { width: 20px; height: 20px; flex: none; fill: none; stroke: curr
 @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.97); } }
 .bubbleActs { display: flex; flex-wrap: wrap; gap: 8px; }
 .bubbleActs:not(:empty) { margin-top: 8px; }
-.bubbleActs button { min-height: 36px; padding: 5px 14px; border-radius: var(--radius-pill); font-size: 14px; }
+.bubbleActs button { max-width: 100%; min-height: 36px; padding: 5px 14px; border-radius: var(--radius-pill); font-size: 14px; }
 .receipt { align-self: center; color: var(--ink-faint); font-size: 13px; font-variant-numeric: tabular-nums; }
 .quietRemi .bubble { opacity: 0; pointer-events: none; }
 .quietRemi .bubble.must { opacity: 1; pointer-events: auto; }
@@ -109,7 +109,7 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), 0 2px 14px rgba(0, 0, 0, 0.08); }
 .composer input { flex: 1; min-width: 0; min-height: 36px; padding: 4px 6px; border: 0; outline: none; background: none; font-size: 16px; }
 .composer input::placeholder, .box::placeholder, .field::placeholder { color: var(--ink-faint); opacity: 1; }
-.begin .map { width: 100%; height: auto; aspect-ratio: 5 / 2; border-radius: 8px; }
+.begin .map { width: 100%; height: auto; aspect-ratio: 5 / 2; border-radius: 8px; object-fit: fill; }
 .begin small { font-size: 12px; line-height: 1.25; color: var(--ink-muted); white-space: normal; }
 .composer .icon { height: 40px; border-radius: 50%; color: var(--ink-muted); }
 .send { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); transition: transform 240ms var(--spring), background var(--dur-fast); }
@@ -169,10 +169,17 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
   .bubble { font-size: 14px; line-height: 1.35; padding: 8px 12px; max-width: none; flex: 0 1 auto; }
   .bubble #says { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .bubble { min-width: 0; }
+  .host:has(.whole, .two) { height: auto; min-height: 106px; }
   .bubbleActs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -12px; padding-right: 12px; }
-  .bubbleActs:not(:empty) { margin-top: 5px; }
-  .bubbleActs button { flex: none; min-height: 36px; padding: 3px 12px; }
+  .bubble:has(button) { padding-block: 6px; }
+  .bubbleActs:not(:empty) { margin-top: 4px; }
+  .bubbleActs button { flex: none; min-height: 36px; padding: 3px 12px; line-height: 1.15; }      /* the one with a price has two lines, and still leaves Play alone */
   .receipt { flex: none; }
+  .bubbleActs:has([data-paid]) { gap: 6px; align-items: center; }
+  .bubbleActs:has([data-paid]) button { padding-inline: 10px; font-size: 13px; }
+  .bubbleActs button[data-paid] { flex: 0 1 auto; min-width: 118px; }
+  .bubbleActs button[data-paid]:not(:only-of-type) { max-width: 124px; }
+  .host:has([data-paid]):has(#bubbleActs button:nth-of-type(3)) .mascot { display: none; }      /* what is free, the one with a price, and Undo: his words take the whole width */
   .frame { width: 100%; border-radius: 16px; box-shadow: 0 0 0 2px var(--accent-bright), 0 0 0 5px var(--surface), 0 0 0 6px var(--border); }
   .drawing .frame { box-shadow: 0 0 0 2px var(--warm), 0 0 0 5px var(--surface), 0 0 0 6px var(--border); }
   .composerWrap { padding: 6px 12px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--canvas); }
@@ -243,6 +250,9 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
   body:not(.playing):not(.loading):not(.guest):not(.typing) .bubble { align-self: center; font-size: 13px; line-height: 1.3; padding: 7px 12px; }
   body:not(.playing):not(.loading):not(.guest):not(.typing) .bubble #says { display: block; max-height: 6.5em; overflow-y: auto; scrollbar-width: none; }
   body:not(.playing):not(.loading):not(.guest):not(.typing) .bubble:has(button) #says { max-height: 4.2em; }      /* three lines and the head of a fourth: there is more, and it can be pulled up */
+  body:not(.playing):not(.loading):not(.guest):not(.drawing):not(.typing) .bubble:has(button) { display: flex; flex-direction: column; max-height: 120px; }      /* a button with a price takes two lines or more: his words give way and can be pulled up, the price stays whole */
+  body:not(.playing):not(.loading):not(.guest):not(.drawing):not(.typing) .bubble:has(button) .bubbleActs { flex: none; }
+  body:not(.playing):not(.loading):not(.guest):not(.drawing):not(.typing) .bubbleActs button { font-size: 13px; }
   body:not(.playing):not(.loading):not(.guest):not(.drawing):not(.typing) .stage { flex-direction: row-reverse; justify-content: flex-end; gap: 12px; padding: 4px 14px 8px; }
   body:not(.playing):not(.loading):not(.guest):not(.drawing):not(.typing) .frame { width: min(48cqw, 210px); flex: none; border-radius: 10px; }
   body:not(.playing):not(.loading):not(.guest):not(.drawing):not(.typing) .host { flex: 1; width: auto; min-width: 0; height: 112px; padding: 0; align-items: center; }
@@ -256,5 +266,110 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
 
 /* Kinds of game: a picture out of each. He runs by himself: thumbs only jump and hit. */
+.kind { scroll-margin-top: 72px; }
 .kind img { display: block; width: calc(100% + 20px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -8px -10px 6px; image-rendering: pixelated; }
 [data-kind="endless-run"] .thumb:not([data-act="jump"]):not([data-act="attack"]) { display: none; }
+/* Whoever shoots points eight ways: one ring for the left thumb, and Hit is called Shoot. */
+.thumb.ring, .thumb .shoots { display: none; }
+[data-kind="run-shoot"] .thumb.ring { display: block; background: rgba(16, 36, 31, 0.34); color: #fff3d9; }
+[data-kind="run-shoot"] .thumb:is([data-act="left"], [data-act="right"], [data-act="up"], [data-act="down"]), [data-kind="run-shoot"] .thumb .hits { display: none; }
+[data-kind="run-shoot"] .thumb .shoots { display: inline; }
+.thumb.ring i { position: absolute; width: 26px; height: 26px; inset: 0; margin: auto; opacity: 0.75; }
+.thumb.ring i:nth-child(1) { left: -104px; } .thumb.ring i:nth-child(2) { right: -104px; } .thumb.ring i:nth-child(3) { top: -104px; } .thumb.ring i:nth-child(4) { bottom: -104px; }
+.thumb.ring[data-way~="left"] i:nth-child(1), .thumb.ring[data-way~="right"] i:nth-child(2), .thumb.ring[data-way~="up"] i:nth-child(3), .thumb.ring[data-way~="down"] i:nth-child(4) { color: #ffd15c; opacity: 1; }
+/* Held sideways the picture fills the phone: the buttons lie in one row on the ground, under everybody's feet, so nobody who comes from the right is behind them. */
+@media (orientation: landscape) and (max-height: 500px) {
+  [data-kind="run-shoot"] .thumb:is([data-act="jump"], [data-act="attack"], [data-act="dash"]) { --side: max(14px, env(safe-area-inset-right)); width: min(64px, 17.5vh) !important; height: min(64px, 17.5vh) !important; bottom: max(3px, env(safe-area-inset-bottom) / 2) !important; }
+  [data-kind="run-shoot"] .thumb[data-act="jump"] { right: var(--side) !important; } [data-kind="run-shoot"] .thumb[data-act="attack"] { right: calc(var(--side) + 74px) !important; } [data-kind="run-shoot"] .thumb[data-act="dash"] { right: calc(var(--side) + 148px) !important; }
+  [data-kind="run-shoot"] .thumb.ring { width: 132px !important; height: 132px !important; bottom: max(3px, env(safe-area-inset-bottom) / 2) !important; }
+  .thumb.ring i:nth-child(1) { left: -84px; } .thumb.ring i:nth-child(2) { right: -84px; } .thumb.ring i:nth-child(3) { top: -84px; } .thumb.ring i:nth-child(4) { bottom: -84px; }
+}
+
+/* The tool Build while a wish is worked on, and the card with before and after (builder.js). Every part has its room from the beginning, so that nothing jumps when words come in. */
+.helps[data-at="work"], .helps[data-at="card"] { display: flex; flex-direction: column; gap: 10px; }
+.helps[data-at="work"] > h3, .helps[data-at="card"] > h3 { margin: 0; font-size: 15px; }
+.helps .hint { margin-top: 0; }
+.helps [data-first]:focus { outline: none; }
+.helps [data-first]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.helps .price { min-height: 4.6em; margin-bottom: 8px; }
+.price ~ .chips { margin: 12px 0 14px; }
+.bigger { margin: 0; border-top: 1px solid var(--border); }
+.note { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; padding: 12px 14px; border-radius: 12px; background: var(--khaki); font-size: 14px; overflow-wrap: anywhere; }
+.note .wide { font-size: 14px; }
+.note:is([data-kind="broken"], [data-kind="odd"], [data-kind="unfit"], [data-kind="failed"], [data-kind="late"], [data-kind="credits"], [data-kind="bad_request"], [data-kind="gone"], [data-kind="sign_in"], [data-kind="busy"]), .warn { background: var(--warm-soft); }
+.warn { padding: 10px 12px; border-radius: 12px; font-size: 14px; }
+.asked { max-height: 4.6em; padding-left: 10px; border-left: 3px solid var(--accent); color: var(--ink-muted); font-size: 14px; white-space: pre-line; overflow: hidden auto; overflow-wrap: anywhere; }
+.doing { margin: 0; padding: 0; list-style: none; }
+.doing li { display: flex; align-items: center; gap: 10px; min-height: 36px; color: var(--ink-faint); font-size: 15px; }
+.doing i { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border: 2px solid var(--border-strong); border-radius: 50%; }
+.doing svg { width: 14px; height: 14px; stroke-width: 3; opacity: 0; }
+.doing .done { color: var(--ink); }
+.doing .done i { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.doing .done svg { opacity: 1; }
+.doing .now { color: var(--ink); font-weight: 600; }
+.doing .now i { border-color: var(--accent); background: radial-gradient(var(--accent) 38%, transparent 42%); animation: atWork 900ms ease-in-out infinite alternate; }
+@keyframes atWork { from { box-shadow: 0 0 0 0 var(--accent-soft); } to { box-shadow: 0 0 0 7px var(--accent-soft); } }
+.doing small { margin-left: auto; color: var(--ink-faint); font-size: 12px; font-weight: 400; }
+.soFar { height: 6em; color: var(--ink-muted); font-size: 14px; overflow: hidden auto; overflow-wrap: anywhere; }
+.shots { display: flex; flex-direction: column; gap: 8px; }
+@property --cut { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+.compare { --cut: 50%; position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #0b1020; color: #fff3d9; overflow: hidden; }
+.compare:has(input):not(.held) { animation: wipe 1100ms 250ms var(--ease) backwards; }      /* before turns into after, once */
+@keyframes wipe { from { --cut: 100%; } }
+.compare.empty { display: grid; place-items: center; padding: 12px; font-size: 14px; text-align: center; }
+.compare .shot { position: absolute; inset: 0; overflow: hidden; }
+.compare .before { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.compare img:is([data-half="left"], [data-half="right"]) { width: 200%; }
+.compare img[data-half="right"] { left: -100%; }
+.compare:has(input)::before, .compare:has(input)::after { content: ""; position: absolute; z-index: 1; left: var(--cut); pointer-events: none; }
+.compare:has(input)::before { inset-block: 0; width: 3px; margin-left: -1.5px; background: #fff3d9; }
+.compare:has(input)::after { bottom: 6px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: conic-gradient(from 45deg at 0 50%, #17352f 90deg, transparent 0) 7px center / 7px 14px no-repeat, conic-gradient(from 225deg at 100% 50%, #17352f 90deg, transparent 0) 20px center / 7px 14px no-repeat, #fff3d9; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
+.compare b { position: absolute; z-index: 1; top: 8px; right: 8px; padding: 2px 10px; border-radius: var(--radius-pill); background: rgba(16, 36, 31, 0.82); font-size: 12px; font-weight: 600; pointer-events: none; }
+.compare .before + b { right: auto; left: 8px; }
+.compare i { position: absolute; z-index: 1; left: min(calc(var(--cut) + 23px), calc(100% - 52px)); bottom: 13px; padding: 1px 9px; border-radius: var(--radius-pill); background: rgba(16, 36, 31, 0.82); font-size: 12px; font-style: normal; pointer-events: none; }
+.compare.held i { display: none; }      /* whoever has moved it once knows */
+.brief { display: none; }
+.compare input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.compare:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choose { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choose button { min-height: 52px; font-size: 16px; font-weight: 600; }
+.helps[data-at="card"] .fine { margin: 0; }
+.changes { margin: 0; padding-left: 20px; color: var(--ink-muted); font-size: 14px; }
+/* What one may want at any moment stays on the picture, however little of the panel there is. */
+@media (max-width: 860px) and (orientation: portrait), (max-width: 620px), (max-height: 560px) {
+  .choose, .stopIt { position: sticky; bottom: -14px; z-index: 3; margin: 0 -4px; padding: 6px 4px 10px; background: linear-gradient(transparent, var(--canvas) 8px); }
+  .panel:has(.helps:is([data-at="work"], [data-at="card"])) > .lead { display: none; }
+  .doing li { min-height: 31px; }
+  .soFar { height: 3.2em; }
+  .asked { max-height: 3.1em; }
+  .shots { align-items: center; }
+  .compare { max-width: calc(23dvh * 16 / 9); }
+  .brief { display: block; margin: -4px 0 -6px; color: var(--ink-muted); font-size: 13px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-height: 560px) { .compare { max-width: calc(40dvh * 16 / 9); } }
+/* A short phone held upright: one box at a time, only the step he is at, and before and after right above Keep and Undo. */
+@media (max-width: 620px) and (max-height: 760px) {
+  body:has(.helps:is([data-at="work"], [data-at="card"])) .composerWrap { display: none; }
+  .panel:has(.price) > .lead, .doing li:not(.now) { display: none; }
+  .helps:has(.price) .box.asks { height: 64px; min-height: 64px; margin-bottom: 4px; }
+  .helps .price { min-height: 3.1em; line-height: 1.4; margin-bottom: 6px; }
+  .helps:has(.price) .asksLabel, .helps[data-at="card"] > h3 { position: absolute; clip-path: inset(50%); }
+  .choose { padding-bottom: 14px; }
+  .asked { max-height: 1.55em; }
+  .compare { max-width: calc(17dvh * 16 / 9); }
+}
+#news { position: fixed; z-index: 45; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 128px; margin: 0 auto; width: fit-content; padding: 8px 16px; border-radius: 18px; background: var(--bubble-model); color: var(--bubble-model-text); font-size: 14px; line-height: 1.3; box-shadow: var(--shadow-float); pointer-events: none; }
+#news[hidden], body:not(.playing) #news { display: none; }
+.bubbleActs.two { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
+/* His words are longer than there is room: "more" stands at their end, and a tap shows them all. */
+.bubble.cut #says { position: relative; cursor: pointer; }
+.bubble.cut #says::after { content: "more"; position: absolute; right: 0; bottom: 0; padding-left: 14px; color: var(--accent); font-weight: 700; text-decoration: underline; background: linear-gradient(90deg, transparent, var(--bubble-model) 12px); }
+.bubble.whole #says, .playing.touch .bubble.whole:has(button) #says { display: block; -webkit-line-clamp: none; }
+@media (max-height: 560px) and (orientation: landscape) { .host:has(.whole) { z-index: 6; } .bubble.whole { align-self: flex-start; } }
+/* Two rows of buttons beside a small picture: the row grows, so that his words can still be read. */
+@media (max-width: 620px) and (min-height: 471px) and (max-height: 600px) {
+  body:not(.playing):not(.loading):not(.guest):not(.drawing):not(.typing) .host:has(.two, .whole) { height: auto; min-height: 112px; }
+  body:not(.playing):not(.loading):not(.guest):not(.drawing):not(.typing) .bubble:has(.two) { max-height: 172px; }
+  body:not(.playing):not(.loading):not(.guest):not(.drawing):not(.typing) .bubble.whole, body:not(.playing):not(.loading):not(.guest):not(.typing) .bubble.whole #says { max-height: none; }
+}

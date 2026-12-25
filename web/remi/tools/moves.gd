@@ -22,6 +22,11 @@ const CHEER: Dictionary = {"phases": {"loop": 100}, "pictures": 28, "keys": [
 	[0.64, {"from": "ready", "grip": 0, "hip": [0.0, -1.44], "lean": 2, "curl": -14, "look": -18, "stretch": 1.12, "hand_n": [0.72, -0.68], "hand_f": [-0.66, -0.72], "blade": -86, "foot_n": [-0.40, -0.56, 58], "foot_f": [0.28, -0.60, 22], "air": 1}],
 	[0.76, {"from": "ready", "grip": 0, "hip": [-0.02, -0.64], "lean": 24, "curl": 14, "look": 4, "stretch": 0.92, "hand_n": [0.86, 0.22], "hand_f": [-0.80, 0.10], "blade": -34}],
 	[0.88, {"from": "ready", "grip": 0, "hip": [-0.04, -0.95], "lean": -5, "curl": -6, "look": -10, "stretch": 1.04, "hand_n": [0.84, -0.44], "hand_f": [-0.50, 0.70], "blade": -62}]]}
+## Only whoever shoots has these (starters/run-shoot/game/aims.gd); they lie in choices.json with that kind of game. The two in which he runs are written in
+## tracks that go on with the legs of the run: they stay as they are.
+const AIMS: Dictionary = {
+	"aim_f": "Shoot ahead", "aim_upf": "Shoot up and ahead", "aim_up": "Shoot straight up", "crouch_aim": "Duck and shoot",
+	"air_f": "In the air: ahead", "air_upf": "In the air: up and ahead", "air_up": "In the air: straight up", "air_downf": "In the air: down and ahead", "air_down": "In the air: straight down"}
 const EVEN: Dictionary = {"run": [0, 2, 5, 8, 11, 13, 16, 19]}      # contact, down, passing, up; twice
 const KEEPS: Array[String] = ["phases", "stride", "way", "whole", "blown", "pictures"]
 
@@ -30,6 +35,8 @@ func _init() -> void:
 	var out := {}
 	for clip: String in NAMES:
 		out[clip] = about(clip)
+	for clip: String in AIMS:
+		out[clip] = about(clip).merged({"kind": "run-shoot"})
 	for word in OS.get_cmdline_user_args():
 		if word.begins_with("out="):
 			var f := FileAccess.open(word.trim_prefix("out="), FileAccess.WRITE)
@@ -38,7 +45,7 @@ func _init() -> void:
 
 
 static func about(clip: String) -> Dictionary:
-	var data: Dictionary = DrwMoves.ALL.get(clip, CHEER)
+	var data: Dictionary = GameAims.ALL[clip] if AIMS.has(clip) else DrwMoves.ALL.get(clip, CHEER)
 	var move := DrwMove.make(data, DrwMoves.POSES, DrwMoves.ALL)
 	var kit := {}
 	for word: String in KEEPS:
@@ -53,7 +60,7 @@ static func about(clip: String) -> Dictionary:
 		for k: Array in data.keys:
 			var how: Dictionary = {"ease": k[2]} if k.size() > 2 and k[2] is String else (k[2] if k.size() > 2 else {})
 			keys.append({"at": snappedf(k[0] * (move.length if move.round_ else 1), 0.1), "pose": _named(DrwMove.full(k[1], DrwMoves.POSES, DrwMoves.ALL)), "ease": how.get("ease", "flow" if move.round_ else "both"), "hold": snappedf(how.get("hold", 0), 0.1)})
-	return {"name": NAMES[clip][0], "group": NAMES[clip][1], "steps": move.length, "loop": move.round_, "contact": int(move.contact), "kit": kit, "keys": keys}
+	return {"name": NAMES[clip][0] if NAMES.has(clip) else AIMS[clip], "group": NAMES[clip][1] if NAMES.has(clip) else "gun", "steps": move.length, "loop": move.round_, "contact": int(move.contact), "kit": kit, "keys": keys}
 
 
 ## What a key names, no more: what it leaves out goes on to the next key that names it.

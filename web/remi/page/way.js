@@ -279,7 +279,8 @@
     /** Foes that stand where he runs, takes off or comes down. */
     function past(path) {
       var n = 0;
-      room.forEach(function (line, row) { for (var i = line.indexOf('f'); i >= 0; i = line.indexOf('f', i + 1)) {
+      room.forEach(function (line, row) { for (var i = 0; i < line.length; i++) {
+        if ('fyr'.indexOf(line[i]) < 0) continue;
         var x = i * T + T / 2, y = (row + 1) * T; while (y < world.h * T && !world.floor(x - b.w / 2, y, b.w, false)) y += T;
         n += +path.some(function (p, k) { var q = path[k - 1]; return q && (y === p[1] || y === q[1]) && x > Math.min(p[0], q[0]) - T && x < Math.max(p[0], q[0]) + T; });
       } });

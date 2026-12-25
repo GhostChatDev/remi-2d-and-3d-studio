@@ -2,26 +2,38 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi, all = Remi.all, C = Remi.choices, by = function (id) { return document.getElementById(id); }, html = document.documentElement;
-  var now = C.first(), past = [], next = [], id = '', merged = '', mergedAt = 0, way = { done: false }, verdict = null, wayTimer = 0, wayRun = 0, drawing = false, sign = '#', wishes = [], shelf, opened = '', full = false, keepTimer = 0, prefs = {}, paper, sent = 0, sendTimer = 0, was = { mode: '' }, stroke = null, returnTo = null, ready = false, guest = false, torn = '', linked = { game: null, text: '' }, mine = false, taken = false, lookTimer = 0;      // mine: changed here since it was last kept. taken: it lies here as another tab wrote it
+  var now = C.first(), past = [], next = [], id = '', merged = '', mergedAt = 0, way = { done: false }, verdict = null, wayTimer = 0, wayRun = 0, drawing = false, sign = '#', wishes = [], shelf, opened = '', full = false, keepTimer = 0, prefs = {}, paper, sent = 0, sendTimer = 0, was = { mode: '' }, stroke = null, returnTo = null, ready = false, guest = false, torn = '', linked = { game: null, text: '' }, mine = false, taken = false, lookTimer = 0, helped = null;      // helped: see "the helper". mine: changed here since it was last kept. taken: it lies here as another tab wrote it
 
   // --- kept in this browser, if it may be: shelf.js ----------------------------------------------------------------------------------------
   function keepHere() {
     clearTimeout(keepTimer); keepTimer = 0;
     if (guest) return;                                                     // a friend's game: nothing is kept before somebody makes it theirs
-    var did = shelf.put(id, now, wishes, past, next, taken), called = now.name;
+    var did = store(taken), called = now.name;
     if (did === 'newer' && !mine) { takeOver(); return; }
     if (did === 'newer') {                                                 // both tabs were changed: neither is lost
-      id = 'g' + Date.now().toString(36); now = C.change(now, { name: shelf.copied(called) }); did = shelf.put(id, now, wishes, past, next); send(); show();
+      id = 'g' + Date.now().toString(36); now = C.change(now, { name: shelf.copied(called) }); if (helped) helped.without = C.change(helped.without, { name: now.name }); did = store(); send(); show();
       say('You changed "' + called + '" in another tab too. What you made here is "' + now.name + '" now.', { must: true, pose: 'think' });
     }
     if (did === 'ok') mine = false;
     if (did === 'full' && !full) say('No room left in this browser. Delete an old game, or save this one as a file.', { must: true, pose: 'oops', acts: [['Open Keep', function () { open('keep'); }]] });
     full = did === 'full'; listGames();
   }
+  /** A change of the helper that nobody has kept yet does not lie on the shelf as the game, only as a step for Redo: whoever goes away and comes back finds the game from before,
+      and what was paid for is one tap away. */
+  function store(still) {
+    if (!helped) return shelf.put(id, now, wishes, past, next, still);
+    var old = past.slice(0, Math.max(past.indexOf(helped.from), 0)); shelf.set('helped', id); shelf.set('paid', (Remi.helper.state().card || {}).cost || '');
+    return shelf.put(id, helped.without, wishes, alike(helped.from, helped.without) ? old : old.concat(helped.from), [now], still);
+  }
   /** The open game as another tab has left it, with its steps. */
   function takeOver() {
     var t = shelf.at(id); if (!t) return;
-    if (alike(t.game, now)) { shelf.know(id); taken = true; mine = false; listGames(); return; }      // it was only opened there
+    if (helped && !alike(t.game, helped.without) && !alike(t.game, now)) {      // the change of the helper that lies there unkept is laid over what the other tab made
+      var before = helped.without; past = shelf.steps(id).past.concat(t.game); next = []; now = Remi.helper.lay(before, now, C.clean(t.game)).game; helped = { from: t.game, without: C.clean(t.game) }; shelf.know(id); taken = true; mine = false; wishes = t.wishes; merged = ''; after({}, true); listGames();
+      say('You changed "' + now.name + '" in another tab. It is all in here, and the new change waits for you: keep it, or take it back.', { must: true, pose: 'think' }); return;
+    }
+    if (helped && alike(t.game, now)) { helped = null; Remi.helper.gone(true); }      // it was kept over there
+    if (alike(t.game, helped ? helped.without : now)) { shelf.know(id); taken = true; mine = false; listGames(); return; }      // it was only opened there
     var steps = shelf.steps(id); shelf.know(id); taken = true; mine = false; now = C.clean(t.game); wishes = t.wishes; past = steps.past; next = steps.next; merged = ''; verdict = null; after({}, true); listGames();
     say('You changed "' + now.name + '" in another tab. Here it is.');
   }
@@ -50,13 +62,16 @@
   }
   function openGame(k, words) {
     shelf.look(); var t = shelf.at(k);
-    if (t) load(t.game, words, k, t.wishes); else say('A newer Remi made "' + shelf.name(k) + '". Load this page again, then it opens.', { must: true, pose: 'think' });
+    if (t) { load(t.game, words, k, t.wishes); unkept(); } else say('A newer Remi made "' + shelf.name(k) + '". Load this page again, then it opens.', { must: true, pose: 'think' });
   }
+  /** Another game comes. Gives what there is to say about a wish that was still being worked on in the old one. */
   function load(game, words, as, asked) {
-    keepNow(); leave(); opened = '';
+    var at = now.name, left = Remi.helper.leave(), more = left ? ' I stopped working on "' + at + '": ' + (left.good ? 'one try was ready, and it waits for you there.' : 'nothing was changed there.') + spent(left) : '';
+    keepNow(); leave(); opened = ''; helped = null; Remi.helper.forget();
     var steps = as ? shelf.steps(as) : { past: [], next: [] };
-    id = as || 'g' + Date.now().toString(36); past = steps.past; next = steps.next; now = C.clean(game); wishes = asked || []; verdict = null; taken = false; mine = !as; if (as) shelf.know(as); Remi.builder.forget(); after({ whole: true }); if (words) say(words, { pose: 'cheer' });
+    id = as || 'g' + Date.now().toString(36); past = steps.past; next = steps.next; now = C.clean(game); wishes = asked || []; verdict = null; taken = false; mine = !as; if (as) shelf.know(as); Remi.builder.forget(); after({ whole: true }); if (words || left) say((words + more).trim(), { pose: 'cheer', must: !!left }); return more;
   }
+  function spent(left) { return left.cost ? ' It cost ' + left.cost + '.' : left.open ? ' Ghost Chat shows what it cost.' : ''; }
   function copyGame(k) {
     if (guest) { own(); return; }
     keepNow(); shelf.look(); var t = k && k !== id ? shelf.at(k) : { game: now, wishes: wishes }, name = shelf.copied(t.game.name);
@@ -64,12 +79,12 @@
   }
   function dropGame(k) {
     if (guest) { say('This one lives in its link. On your shelf there is nothing to delete.'); return; }
-    keepHere(); k = k || id;                                               // also one that was never kept can be brought back
+    k = k || id; var left = k === id && Remi.helper.leave(true); keepHere();      // also one that was never kept can be brought back
     var name = shelf.name(k), to; if (!name) { opened = ''; listGames(); return; }      // a second click: it is gone already
     shelf.drop(k); opened = '';
     if (k === id) { to = shelf.list().filter(shelf.at)[0]; if (to) openGame(to, ''); else load({ remi: 1, name: another() }, ''); }
     listGames();
-    say('"' + name + '" is gone.' + (k === id || !to ? '' : ' Here is "' + now.name + '".'), { must: true, acts: [['Bring it back', bringBack, true]] });
+    say('"' + name + '" is gone.' + (left ? ' I stopped working on it.' + spent(left) : '') + (k === id || !to ? '' : ' Here is "' + now.name + '".'), { must: true, acts: [['Bring it back', bringBack, true]] });
   }
   function bringBack() {
     if (!shelf.lost()) { ACT.undo(); return; }
@@ -79,18 +94,26 @@
   // --- changing ---------------------------------------------------------------------------------------------------------------------------
   /** The only way to change anything. key: changes with the same key within a second are one step for Undo (a slider, a name being written). */
   function set(parts, key) {
-    var to = C.change(now, parts), t = Date.now();
+    var to = changed(now, parts), t = Date.now();
     if (JSON.stringify(to) === JSON.stringify(now)) { Remi.tools.update(); return false; }
-    if (!(key && key === merged && t - mergedAt < 1200)) { past.push(now); if (past.length > 80) past.shift(); }
+    if (!(key && key === merged && t - mergedAt < 1200)) { past.push(now); if (past.length > 80) past.splice(helped && past[0] === helped.from ? 1 : 0, 1); }
     merged = key || ''; mergedAt = t; next = [];
-    var old = now; now = to; mine = true; taken = false; after({ room: old.room !== to.room || old.feel !== to.feel, old: old });
+    var old = now; now = to; mine = true; taken = false; aside(old); after({ room: old.room !== to.room || old.feel !== to.feel, old: old });
     return true;
+  }
+  function changed(game, parts) { return C.change(game, parts.kind && parts.kind !== C.kind(game) && !parts.room ? Object.assign({}, there(parts.kind), parts) : parts); }
+  /** What another kind of game brings along when somebody only picks it. A kind with a room of another size: as he left it, or else
+      the place and the tune of its first beginning. */
+  function there(kind) {
+    var wide = C.rules(kind).wide, starts = all.games[kind].room && all.games[kind].starts, first = starts && starts[Object.keys(starts)[0]].game, was = past.filter(function (g) { return C.kind(g) === kind; }).pop();
+    if (was && wide !== now.room[0].length) return { room: was.room, world: was.world, sound: { tune: was.sound.tune }, gun: was.gun };
+    return first && !was ? { room: first.room, world: first.world, sound: { tune: first.sound.tune } } : {};
   }
   function step(from, to, words) {
     if (guest) return;
     if (!from.length) { say(from === next ? 'There is nothing more to bring back.' : 'There is nothing more to take back.'); return; }
     var old = now;
-    to.push(now); now = from.pop(); merged = ''; mine = true; taken = false; after({}); say(words, { line: Remi.exact.receipt(old, now) });
+    to.push(now); now = from.pop(); Remi.helper.moved(old, now); merged = ''; mine = true; taken = false; aside(old); after({}); say(words, { line: Remi.exact.receipt(old, now) });
   }
   function after(what, kept) {
     var old = what.old;
@@ -113,9 +136,9 @@
   var kind = '';
   function dress() {
     if (kind === C.kind(now)) return;
-    var first = !kind; kind = C.kind(now); document.body.dataset.kind = kind; by('canvas').setAttribute('aria-label', all.games[kind].canvas);
+    var first = !kind; kind = C.kind(now); document.body.dataset.kind = kind; by('canvas').setAttribute('aria-label', all.games[kind].canvas); var hit = by('pad').querySelector('[data-act=attack]'); if (hit) hit.setAttribute('aria-label', now.gun ? 'Shoot' : 'Hit');
     by('ideas').textContent = '';
-    (runs() ? ['More boxes', 'No spikes', 'Make it night', 'Jump higher', 'Blue hero', 'Back to a room'] : ['Make it night', 'Make it an endless run', 'Jump higher', 'More foes', 'Blue hero', 'Call it Moss Bell']).forEach(function (t) { by('ideas').append(Remi.tools.el('button', { type: 'button', text: t, onclick: function () { wish(t); } })); });
+    (runs() ? ['More boxes', 'No spikes', 'Make it night', 'Jump higher', 'Blue hero', 'Back to a room'] : now.gun ? ['Shoot faster', 'Heavier shots', 'One more flyer', 'A weaker boss', 'Make it evening', 'Back to a room'] : ['Make it night', 'Make it an endless run', 'Make it run and shoot', 'Jump higher', 'More foes', 'Blue hero', 'Call it Moss Bell']).forEach(function (t) { by('ideas').append(Remi.tools.el('button', { type: 'button', text: t, onclick: function () { wish(t); } })); });
     if (first) return;
     if (drawing) draw(false);
     Remi.tools.open(Remi.tools.which());
@@ -125,6 +148,47 @@
     by('gameName').textContent = now.name; document.title = now.name + ' · Remi Studio';
     by('undo').disabled = !past.length; by('redo').disabled = !next.length;
     Remi.tools.update(); if (paper) paper.show(now.room);
+  }
+
+  // --- the helper: helper.js ----------------------------------------------------------------------------------------------------------------
+  /* His change is one step for Undo, however many tries it took. Until somebody keeps it, two more things are known: from, the game in `past` right before it, and without, the
+     game as it would be without it. Whatever a person does by hand meanwhile goes into both, so taking his change back never takes theirs. */
+  function aside(old) {
+    if (!helped) return;
+    if (past.indexOf(helped.from) < 0) { helped = null; shelf.set('helped', ''); Remi.helper.gone(); } else helped.without = Remi.helper.lay(old, helped.without, now).game;      // gone: taken back by the Undo above the game
+  }
+  function land(to) { var old = now; past.push(now); if (past.length > 80) past.splice(helped && past[0] === helped.from ? 1 : 0, 1); next = []; merged = ''; helped = { from: now, without: now }; now = to; mine = true; taken = false; if (drawing && runs()) draw(false); after({ old: old }); }
+  function keepHelp() { helped = null; shelf.set('helped', ''); mine = true; taken = false; clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400); }
+  function takeBack(quiet) {
+    var h = helped, old = now; if (!h) return;
+    if (past[past.length - 1] === h.from && alike(h.from, h.without)) { past.pop(); next.push(now); now = h.from; } else { past.push(now); next = []; now = h.without; }
+    helped = null; shelf.set('helped', ''); merged = ''; mine = true; taken = false; after({}); Remi.helper.gone(); if (!quiet) say(alike(h.from, h.without) ? 'Taken back. Your game is as it was.' : 'Taken back. What you did yourself meanwhile stays.', { line: Remi.exact.receipt(old, now), must: true });
+  }
+  /** The page goes while a wish is worked on. A try that was good already waits behind Redo, as every change that nobody has kept; else he says at the next visit what became of it. */
+  function goes() {
+    var left = Remi.helper.leave(); if (left && !left.good) shelf.set('helping', { id: id, cost: left.cost, open: left.open });
+    keepNow();
+  }
+  /** Somebody left with a change that was neither kept nor taken back: it waits behind Redo. */
+  function unkept() {
+    var left = shelf.get('helping'), paid = shelf.get('paid');
+    if (left && left.id === id) { shelf.set('helping', ''); say('Welcome back. You left while I worked, so nothing was changed. Your wish is still in the box.' + spent(left), { must: true, pose: 'think', acts: [['Open Build', function () { open('build'); }, true]] }); return true; }
+    if (shelf.get('helped') !== id || !next.length) return false;
+    shelf.set('helped', ''); say('You never kept my last change. Put it in?' + (typeof paid === 'string' && paid ? ' It cost ' + paid + '.' : ''), { must: true, pose: 'think', acts: [['Put it in', ACT.redo, true]] }); return true;
+  }
+  /** One line over the game, for somebody who plays: his bubble is not seen there. */
+  function news(text) {
+    var e = by('news'); if (!e) { e = Remi.tools.el('div', { id: 'news', role: 'status' }); document.body.append(e); }
+    e.textContent = text; e.hidden = false; clearTimeout(newsTimer); newsTimer = setTimeout(function () { e.hidden = true; }, 7000);
+  }
+  var newsTimer;
+  function helperSays(what) {
+    if (what === 'ready') { news('Your wish is ready. Close the game with X, and I show it.'); return; }
+    var open_ = Remi.tools.which() === 'build', card = Remi.helper.state().card, look = open_ ? [] : [['Look', function () { open('build'); }, true]], line = {
+      start: ['I pass it on. Go on playing or changing things, I tell you when it is there.', 'think'], done: ['There it is, and it runs already. Keep it, or take it back?', 'cheer'], same: ['Nothing was changed this time.', 'think'], big: ['That is a bigger thing. Ghost Code builds it.', 'think'],
+      kept: ['Kept. What next?', 'cheer'], more: ['Kept. What shall be changed now?', 'cheer'], empty: ['Tell me first what shall be different.', 'think'], stopped: ['Stopped. Nothing was changed.', 'idle'], no: ['All right, then not. Your wish is still there.', 'idle'], price: ['The price has changed, so I asked nobody yet. Read it again.', 'think'],
+      yes: ['Ghost Chat asks you first. Say yes over there, then it goes on. I wait.', 'think'], goes: ['Thank you. It is being worked on now.', 'cheer'], sign_in: ['Sign in first. Your wish waits here.', 'think'] }[what] || ['That did not work. Your game is as it was, and your wish is still there.', 'oops'];
+    say(line[0], { must: true, pose: line[1], line: what === 'done' && card && card.cost ? card.cost : '', acts: /^(start|empty|yes|goes)$/.test(what) ? [] : what === 'done' ? look.concat([['Play', function () { play(true); }, open_]]) : look });
   }
 
   // --- is there a way to the light? ---------------------------------------------------------------------------------------------------------
@@ -163,22 +227,27 @@
   }
 
   // --- the game -----------------------------------------------------------------------------------------------------------------------------
+  /** Does a person play this run? The game goes on beside the tools as well, and there he runs by himself until something stops him. */
+  var began = 0, pressed = 0;
+  function played() { return document.body.classList.contains('playing') || pressed > 0 && pressed > began - 800; }
   function heard(w) {
     Remi.animate.heard(w); Remi.noises.heard(w);
     var frog = Remi.frog;
     if (w.e === 'jump') frog.hop();
     if (w.e === 'hurt') frog.pose('oops', 900);
     if (w.e === 'loud') set({ sound: { loud: w.loud, music: w.music } }, 'loud');      // somebody turned it in the pause menu
-    if (w.e === 'foe') { frog.pose('cheer', 1300); frog.remark(w.left ? 'One less. ' + w.left + ' to go.' : 'That was the last one!'); }
+    if (w.e === 'foe') { frog.pose('cheer', 1300); frog.remark(w.left ? 'One less. ' + w.left + ' to go.' : Remi.room.count(now.room, 'B') ? 'That was the last small one.' : 'That was the last one!'); }
+    if (w.e === 'big') { if (w.how === 'wakes') frog.say('There it is! Not too near. It always shows what comes next.', { pose: 'oops' }); else if (w.how === 'down') frog.say('The big one is down! Now to the light.', { pose: 'cheer' }); else frog.remark('It is getting angry. New tricks!'); }
     if (w.e !== 'now') return;
-    if (typeof w.coins === 'number' && was.coins !== undefined && w.coins > was.coins && w.coins === was.all) frog.say('Every single coin!', { pose: 'cheer' });
-    if (w.best > 0) farther(w.best);
+    if (typeof w.coins === 'number' && !runs() && was.coins !== undefined && w.coins > was.coins && w.coins === was.all) frog.say('Every single coin!', { pose: 'cheer' });
+    if (w.best > 0) { if (played()) farther(w.best); else if (runs() && !guest && w.best > (bests()[id] || 0)) { w.best = bests()[id] || 0; send(); } }      // he ran against something while nobody played: that counts for nothing, and the flag goes back
     if (w.mode && w.mode !== was.mode) {
-      if (w.mode === 'won') frog.say('You are there! ' + w.time + ' seconds.' + (was.all && (w.coins === undefined ? was.coins : w.coins) < was.all ? ' Some coins are still waiting.' : ''), { pose: 'cheer' });
-      if (w.mode === 'lost' && runs()) { var far = w.metres === undefined ? was.metres : w.metres; frog.say(far + ' metres. ' + (far > 0 && far >= was.best0 ? 'That is the farthest so far!' : 'Jump to run again.'), { pose: far >= was.best0 ? 'cheer' : 'oops' }); }
-      else if (w.mode === 'lost') frog.remark('Down. It happens to the best. Jump to try again.', { pose: 'oops' });
+      if (w.mode === 'won') frog[played() ? 'say' : 'remark']('You are there! ' + w.time + ' seconds.' + (was.all && (w.coins === undefined ? was.coins : w.coins) < was.all ? ' Some coins are still waiting.' : ''), { pose: 'cheer' });
+      if (w.mode === 'lost' && !played()) setTimeout(function () { if (was.mode === 'lost' && !played() && !drawing) Remi.game.send({ do: 'title' }); }, 1500);      // nobody lost: the game waits again for whoever plays
+      else if (w.mode === 'lost' && runs()) { var far = w.metres === undefined ? was.metres : w.metres; frog.say(far + ' metres. ' + (far > 0 && far >= was.best0 ? 'That is the farthest so far!' : 'Jump to run again.'), { pose: far >= was.best0 ? 'cheer' : 'oops' }); }
+      else if (w.mode === 'lost') frog.remark('Down. It happens to the best. ' + (document.body.classList.contains('touch') ? 'Tap' : 'Jump') + ' to try again.', { pose: 'oops' });
     }
-    if (w.mode === 'play') was.best0 = was.best || 0;                         // the best before this run
+    if (w.mode === 'play') { was.best0 = was.best || 0; began = Date.now(); }      // the best before this run
     Object.keys(w).forEach(function (k) { was[k] = w[k]; }); document.body.dataset.mode = was.mode;
     if (w.cx !== undefined || w.cy !== undefined) { if (paper && drawing) paper.show(null, { x: was.cx, y: was.cy }); if (drawing) Remi.tools.map(); }
   }
@@ -192,17 +261,18 @@
   var WHY = { needed: 'That one has to stay. Take its own sign to move it.', edge: 'The outer wall stays, or he falls out of the world.', coins: 'My purse is full: 99 coins.', foes: 'Twelve foes are enough for one room.' };
   function stamp(cells, what, first) {
     var room = now.room, why = '', at = null;
-    cells.forEach(function (c) { var r = Remi.room.put(room, c[0], c[1], what); room = r.room; if (r.why) { why = r.why; at = c; } });
+    cells.forEach(function (c) { var r = Remi.room.put(room, c[0], c[1], what, now.kind); room = r.room; if (r.why) { why = r.why; at = c; } });
     if (first) stroke = 'stroke' + Date.now();
     mergedAt = Date.now();                                                 // a stroke is one step for Undo, however long it takes
     if (room !== now.room) set({ room: room }, stroke);
-    if (why && (first || why !== 'needed')) { paper.warn(at[0], at[1]); if (first) say(WHY[why], { pose: 'think' }); }
+    if (why && (first || why !== 'needed')) { paper.warn(at[0], at[1]); if (first) say(why === 'foes' && now.gun ? 'Enough of those for one roof.' : why === 'edge' && now.gun ? 'The outer walls stay, and so does the sky.' : WHY[why], { pose: 'think' }); }
   }
 
+  var begun = -1000;
   function play(on) {
     if (on) {
       if (!ready) return;
-      returnTo = document.activeElement; draw(false); document.body.classList.add('playing');
+      returnTo = document.activeElement; draw(false); begun = performance.now(); document.body.classList.add('playing'); Remi.frog.clear();
       Remi.game.send({ do: 'play' }); by('canvas').focus();
       var want = html.requestFullscreen || html.webkitRequestFullscreen;
       if (want) try { Promise.resolve(want.call(html)).then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) { /* the window is large enough too */ }
@@ -221,27 +291,69 @@
   var ACT = {
     copy: function () { copyGame(); }, drop: function () { dropGame(); }, back: function () { bringBack(); },
     undo: function () { step(past, next, 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
-    way: function () { showWay(); }, 'new': fresh, send: sendIt, project: function () { open('keep'); by('projectIt').click(); }, great: function () { great(); }, keep: function () { open('keep'); }, moves: function () { open('moves'); }, dance: function () { Remi.animate.pick('cheer'); open('moves'); },
+    way: function () { showWay(); }, 'new': fresh, send: sendIt, project: function () { open('keep'); by('projectIt').click(); }, great: function () { great(); }, keep: function () { open('keep'); }, moves: function () { open('moves'); }, dance: function () { Remi.animate.pick('cheer'); open('moves'); }, aim: function () { Remi.animate.pick('aim_f'); open('moves'); },
     open: function (a) { open(a.tool); }, begin: function (a) { beginning(a.start); }, surprise: function () { var a = Remi.words.surprise(now); set(a.changes); say(a.says, { pose: a.pose, acts: offered(a), must: true }); },
     noise: function (a) { Remi.tools.sounds(a.sound); open('sound'); Remi.game.send({ do: 'hear', sound: a.sound }); }
   };
   /** The buttons under his words: a wish that is said for you, or a thing to do. */
   function offered(a) { return (a.offers || []).map(function (o, i) { return [o.label, function () { if (o.say) wish(o.say); else ACT[o.act](o); }, i === 0]; }); }
+  function hand() { return { touch: document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches }; }
+  /** Only the panel moves. scrollIntoView would push the whole page up too, and no finger brings it down again. */
+  function intoSight(e) { var p = by('panel'), a = e.getBoundingClientRect(), b = p.getBoundingClientRect(); p.scrollTop += a.top + a.height / 2 - (b.top + b.height / 2); }
+  /** The order for a builder: the wish goes into the box, and the button that goes on comes into sight. */
+  function toBuild(order) {
+    var busy = Remi.helper.state().at === 'work', alone = !Remi.ghost.inside();
+    if (wishes.indexOf(order) < 0) asks(wishes.concat(order));
+    open('build');
+    if (busy) { say('I am still at your last wish. This one waits in the box until then.', { must: true, pose: 'think' }); return; }
+    if (alone) say('It stands in the box. Copy the order below and take it to Ghost Code, there it is built.', { must: true });
+    setTimeout(function () { var b = by('handIt') && !by('handIt').hidden ? by('handIt') : document.querySelector('#panel [data-builds]'); if (!b) return; if (b.closest('details')) b.closest('details').open = true; intoSight(b); }, 60);
+  }
   function wish(text) {
-    var old = now, a = Remi.wish(text, now, { touch: document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches }), acts = offered(a), changed;
+    var old = now, a = Remi.helper.sure(text, Remi.wish(text, now, hand()), now), acts = offered(a), changed, asked = Remi.ghost.changes() && Remi.helper.state().at !== 'work' && !a.act && (a.order || Object.keys(a.changes).length || /I don't know what to do\.$/.test(a.says)) && Remi.helper.sort(text, now, hand()).way === 'ask';
+    if (a.then) { ACT.undo(); return wish(a.then); }                         // "undo and make it night"
     if (a.act === 'new') { fresh(); delete a.changes.room; }                 // "a new game called Moss": the changes are for the new one
     old = now; changed = Object.keys(a.changes).length ? set(a.changes) : false;
-    if (a.order) acts.push(['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(a.order)].name + ' build it', function () { if (wishes.indexOf(a.order) < 0) asks(wishes.concat(a.order)); open('build'); }, !acts.length]);
+    if (asked) {                                                           // what costs nothing comes first
+      acts.push(askFor(text, changed ? { was: old, to: now } : null)); acts[acts.length - 1][2] = acts.length === 1;
+      if (a.order === text) a.says = a.says.replace(/^I can't do that one here\. The builders.*$/, 'That one I can not do by myself. Shall I ask for help?');
+      var most = Remi.ghost.changes().tries; a.says += most > 1 ? ' ' + ['', '', 'Two', 'Three'][Math.min(most, 3)] + ' tries at most.' : '';      // each try costs, so it is said before the tap
+    } else if (a.order) acts.push(['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(a.order)].name + ' build it', function () { toBuild(a.order); }, !acts.length, true]);
     if (a.changes.room || a.changes.road) Remi.tools.which() !== 'room' && open('room', true);
+    if (changed && a.act !== 'new') Remi.helper.told(text, old, now, !!asked);
     if (a.act && a.act !== 'new') ACT[a.act](a);
     if (a.says && a.act !== 'undo' && a.act !== 'redo' && !(a.act === 'new' && !changed)) say(a.says, { pose: a.pose || (changed ? 'cheer' : ''), acts: acts, must: true, line: changed ? Remi.exact.receipt(old, now) : '', undo: changed ? ACT.undo : null });
   }
+  /** His own half out of the game, or in again (on): one step for Undo, and what a person has done since stays. */
+  function putHalf(h, on) {
+    var from = on ? h.was : h.to, to = on ? h.to : h.was, old = now;
+    if (!alike(now, from) || !on && past[past.length - 1] !== h.was) { set(Remi.helper.lay(from, to, now).game); return; }
+    if (on) { past.push(now); now = to; } else now = past.pop();
+    merged = ''; mine = true; taken = false; after({ old: old });
+  }
+  /** The button under his words when he does not understand a wish whole, but Ghost Chat's helper is there: the same round as in Build, and never without this tap. half: what he has done of the wish
+      by himself already. That goes back first (helper.js does it), or it would be done twice. */
+  function askFor(text, half, wait) {
+    var since = performance.now();
+    var offer = Remi.ghost.changes(), card = Remi.helper.state().at === 'card', best = Remi.ghost.fits(text), agent = offer.agents.indexOf(best) >= 0 ? best : offer.agents[0];
+    var small = matchMedia('(max-width: 620px)').matches;                  // on a phone there is room for the price or for the name, and the price is what counts
+    return [(card ? 'Keep that, and ask' : 'Ask') + (small ? '' : ' ' + Remi.ghost.AGENTS[agent].name) + ', ' + offer.price, function () {
+      if (performance.now() - since < (wait || 0)) { since = performance.now(); return; }                    // the second half of a double tap buys nothing at a price that nobody could read yet
+      var on = Remi.ghost.changes(), at = Remi.helper.state().at;
+      if (at === 'work') { say('One after the other. I am still at the last one.', { must: true, pose: 'think', acts: [['Look', function () { open('build'); }, true]] }); return; }
+      if (on && (on.price !== offer.price || (at === 'card') !== card)) { say(at === 'card' ? 'My last change still waits for you.' : on.price !== offer.price ? 'The price has changed. Read it again.' : 'Shall I ask now?', { must: true, pose: 'think', acts: [askFor(text, half, 1000)] }); return; }
+      if (card) Remi.helper.keep(true);
+      if (wishes.indexOf(text) < 0) asks(wishes.concat(text));
+      open('build'); Remi.helper.go(text, agent, [text], half);
+    }, true, true];
+  }
   function great() { var f = {}; Object.keys(all.feel).forEach(function (k) { f[k] = 50; }); say(set({ feel: f }) ? 'The feel of the great ones. Those are the numbers we tested.' : 'It already has the feel of the great ones.', { pose: 'cheer' }); }
-  function showWay() { if (runs()) { Remi.game.send({ do: 'way', way: [] }); say('Watch me. I jump late, and I cut what I can.'); return; } if (!way.way) { say(way.done ? "I can't find one myself." : 'One moment, I am still looking.', { pose: 'think' }); return; } draw(false); Remi.game.send({ do: 'way', way: way.way }); say(way.foes ? 'I only show the way. The ' + (way.foes > 1 ? 'foes are' : 'foe is') + ' yours.' : 'Watch me. This is one way, there may be better ones.'); }
+  function showWay() { if (runs()) { Remi.game.send({ do: 'way', way: [] }); say('Watch me. I jump late, and I cut what I can.'); return; } if (!way.way) { say(way.done ? "I can't find one myself." : 'One moment, I am still looking.', { pose: 'think' }); return; } draw(false); Remi.game.send({ do: 'way', way: way.way }); say(now.gun ? (way.foes ? 'Watch me. I stop, point, and shoot.' : 'Watch me. This is one way.') + (Remi.room.count(now.room, 'B') ? ' The big one sleeps on: it is yours.' : '') : way.foes ? 'I only show the way. The ' + (way.foes > 1 ? 'foes are' : 'foe is') + ' yours.' : 'Watch me. This is one way, there may be better ones.'); }
   /** Another beginning for this game: hero, world, feel, tune and room. Its name, own moves, own sounds and how loud it is stay, and one Undo brings all of it back. */
   function beginning(id) {
     var on = Object.keys(all.games).filter(function (k) { return all.games[k].starts && all.games[k].starts[id]; })[0] || 'side-action', s = all.starts[id] || (all.games[on].starts || {})[id];
-    var did = set(s ? Object.assign({ kind: on }, s.game, { sound: { tune: s.game.sound.tune } }) : { kind: on, room: Remi.room.empty() });
+    if (!s && now.gun) on = now.kind;                                         // an empty room of this kind
+    var did = set(s ? Object.assign({ kind: on }, s.game, { sound: { tune: s.game.sound.tune } }) : { kind: on, room: Remi.room.empty(on) });
     verdict = null;                                                          // another room: what he said about the last one is over
     if (did) say(s ? s.name + ': ' + s.says + '.' : 'A clean room. Draw your first block in Room.', { pose: 'cheer', acts: s ? [['Play', function () { play(true); }, true]] : [['Draw', function () { open('room'); }, true]] });
   }
@@ -250,7 +362,7 @@
     var taken = shelf.list().map(shelf.name).concat(now.name, shelf.lost() ? shelf.lost().name : ''), free = Remi.tools.NAMES.filter(function (n) { return taken.indexOf(n) < 0; }), n = free.length ? free : Remi.tools.NAMES, one = n[Math.floor(Math.random() * n.length)];
     return free.length ? one : shelf.copied(one);
   }
-  function fresh() { load({ remi: 1, name: another() }, 'A fresh game. Pick how it begins, or just press Play.'); open('name'); menu(false); }
+  function fresh() { var more = load({ remi: 1, name: another() }, 'A fresh game. Pick how it begins, or just press Play.'); open('name'); if (more) say('A fresh game.' + more, { must: true, pose: 'cheer' }); menu(false); }
 
   /** A game that comes in as text. What of it was broken he tells, for it does not look as it did. */
   function openText(text) {
@@ -289,6 +401,18 @@
 
   // --- the panel "Keep" ---------------------------------------------------------------------------------------------------------------------
   var showText = function () {};
+  function takePicture() {
+    var name = Remi.share.slug(now.name) + '.png';
+    Remi.game.picture(1280).then(function (picture) { Remi.share.down(name, picture.blob); })
+      .then(function () { say(root.RemiShell ? 'Choose where your picture shall lie.' : 'Picture saved.', { pose: 'cheer' }); })
+      .catch(function () { say("I couldn't save the picture. Try again.", { pose: 'oops' }); });
+  }
+  var picker;      // kept, so that it is still there when the phone comes back with the file
+  function pick() {
+    picker = document.createElement('input'); picker.type = 'file'; picker.accept = '.json,application/json,text/plain';
+    picker.addEventListener('change', function () { if (picker.files[0]) openFile(picker.files[0]); }); picker.click();
+  }
+  function saveFile() { settled().then(function (g) { Remi.share.down(Remi.share.slug(g.name) + '.remi.json', new Blob([Remi.share.text(g)], { type: 'application/json' })); }); say(root.RemiShell ? 'Choose where it shall lie. Open a file brings it back.' : 'Look in your downloads. If nothing came, this page may not save: use Copy the text.'); }
   function keepPanel(into, el, button) {
     var box = el('textarea', { class: 'box', spellcheck: 'false', 'aria-label': 'Text of a game', placeholder: 'Put the text of a game here, then press Open the text.' }), pick = el('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: '' });
     showText = function (t) { box.value = t; box.focus(); box.select(); };
@@ -312,13 +436,8 @@
     into.append(el('div', { class: 'stack' }, [
       button('primary wide', 'send', 'Send to a friend', sendIt), el('p', { class: 'hint', text: 'A link with your whole game in it. Your friend plays at once, and can make their own from it.' }),
       zip, el('p', { class: 'hint', text: 'A zip that runs in any browser, also without the internet. For itch.io load the zip up as it is, as HTML, and tick "This file will be played in the browser".' })].concat(whole, [
-      button('quiet wide', 'camera', 'Take a picture', function () {
-        var name = Remi.share.slug(now.name) + '.png';
-        Remi.game.picture(1280).then(function (picture) { Remi.share.down(name, picture.blob); })
-          .then(function () { say(root.RemiShell ? 'Choose where your picture shall lie.' : 'Picture saved.', { pose: 'cheer' }); })
-          .catch(function () { say("I couldn't save the picture. Try again.", { pose: 'oops' }); });
-      }),
-      button('quiet wide', 'keep', 'Save the file', function () { settled().then(function (g) { Remi.share.down(Remi.share.slug(g.name) + '.remi.json', new Blob([Remi.share.text(g)], { type: 'application/json' })); }); say(root.RemiShell ? 'Choose where it shall lie. Open a file brings it back.' : 'Look in your downloads. If nothing came, this page may not save: use Copy the text.'); }),
+      button('quiet wide', 'camera', 'Take a picture', takePicture),
+      button('quiet wide', 'keep', 'Save the file', saveFile),
       button('quiet wide', 'copy', 'Copy the text', function () { var t = Remi.share.text(now); Remi.share.copy(t).then(function (ok) { if (ok) say('Copied. Paste it anywhere to keep it.', { pose: 'cheer' }); else { showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }),
       button('quiet wide', 'build', 'Let Ghost Code build on', function () { open('build'); }), el('p', { class: 'hint', text: 'A ready order with everything you chose, and the wishes I could not do.' })])),
     el('h3', { text: 'Open a game' }), el('div', { class: 'stack' }, [button('quiet wide', 'open', 'Open a file', function () { pick.click(); }), pick, box, button('quiet wide', 'file', 'Open the text', function () { if (openText(box.value)) box.value = ''; })]));
@@ -348,10 +467,11 @@
   // --- what he says to what one does ----------------------------------------------------------------------------------------------------
   var told = {}, HELLO = {
     name: 'Pick how it begins, and give it a name. Look, it stands on the title.', hero: 'Pick somebody. Then tap a colour, he changes at once.', world: 'When is it, and how is the air?',
-    room: 'Draw with your finger or the mouse. I watch that the light can be reached.', feel: 'My favourite. Move one, then jump in the game.', sound: 'Turn it up a little. Every tune is ours.', moves: 'Take his hand and pull. The round button shows the move.', build: "Ask for anything. These four can build what I can't.", keep: 'Take your game with you. It is yours.' };
+    room: 'Draw with your finger or the mouse. I watch that the light can be reached.', feel: 'My favourite. Move one, then jump in the game.', sound: 'Turn it up a little. Every tune is ours.', moves: 'Take his hand and pull. The round button shows the move.', build: 'Say it in your own words. Small things happen right here, for big ones there is Ghost Code.', keep: 'Take your game with you. It is yours.' };
+  var GUNNER = { room: 'One long roof. Draw who waits on it. Leave the ground out, and there is a gap.', feel: 'Five of these are for the gun. Move one, then shoot.', moves: 'How he points is a move too: look for "With the gun".', name: 'Three roofs to begin with, or an empty one.' };
   var FEELS = { jump: ['Small, careful hops.', 'Up he goes!'], air: ['Floaty, like a leaf.', 'Snappy! Up and down like a spring.'], speed: ['A stroll in the evening.', 'Quick feet!'], blow: ['Light as a feather.', 'Now that is a blow.'], shake: ['Quite still.', 'Hold on tight!'] };
   function react(p) {
-    if (p.kind) { say(p.kind === 'endless-run' ? 'Endless run! He runs by himself. Jump, jump once more in the air, and cut.' : 'Back in the room. Find the light.', { pose: 'cheer', must: true, acts: [['Play', function () { play(true); }, true]], undo: ACT.undo }); return; }
+    if (p.kind) { say(p.kind === 'endless-run' ? 'Endless run! He runs by himself. Jump, jump once more in the air, and cut.' : p.kind === 'run-shoot' ? 'Run and shoot! ' + (document.body.classList.contains('touch') ? 'Hold Shoot' : 'X shoots, the arrows point. Hold X') + ' for a big one.' : 'Back in the room. Find the light.', { pose: 'cheer', must: true, acts: [['Play', function () { play(true); }, true]], undo: ACT.undo }); return; }
     if (p.hero && p.hero.look) say(p.hero.look === 'remi' ? "That's me! I brought my pencil." : all.heroes[p.hero.look].name + ', ' + all.heroes[p.hero.look].says + '.', { pose: 'cheer' });
     else if (p.hero) Remi.frog.pose('cheer', 700);
     if (p.world) say(p.world.time ? { morning: 'First light over the yard.', noon: 'High noon it is.', evening: 'The sun goes down. Nice and warm.', night: 'Night it is. I lit the moon.' }[p.world.time] : all.moods[p.world.mood].name + '. A whole new air.', { pose: 'cheer' });
@@ -368,7 +488,8 @@
     if ((tool === 'name' || tool === 'moves' && runs()) && ready && !soft) Remi.game.send({ do: 'title' }); else if (ready && was.mode === 'title') Remi.game.send({ do: 'play' });
     if (tool === 'room' && ready && !soft) draw(true);
     Remi.tools.update(); Remi.frog.look(by('panel'));
-    if (ready && !soft && !told[tool]) { told[tool] = true; say(tool === 'room' && runs() ? 'What shall lie on his way? The road lays itself, new each time.' : HELLO[tool]); }
+    if (ready && !soft && !told[tool]) { told[tool] = true; say(tool === 'room' && runs() ? 'What shall lie on his way? The road lays itself, new each time.' : now.gun && GUNNER[tool] || HELLO[tool]); }
+    if (tool === 'keep' && !soft && Remi.helper.state().at === 'card') say('My last change still waits for you: keep it, or take it back?', { must: true, pose: 'think', acts: [['Look', function () { open('build'); }, true]] });
   }
   function menu(on) { document.body.classList.toggle('menuOpen', on); by('scrim').hidden = !on; if (on) by('new').focus(); }
   function look() {
@@ -395,9 +516,9 @@
       ready = true; by('play').disabled = false; document.body.classList.remove('loading'); Remi.game.fit(by('canvas')); look(); send(); Remi.animate.wake(); Remi.game.send({ do: guest ? 'title' : 'play' });
       if (matchMedia('(pointer: fine)').matches) by('canvas').focus({ preventScroll: true });
       if (Remi.tools.which() === 'name') { Remi.tools.open('hero'); Remi.tools.update(); }
-      if (guest) say('Here it is. ' + (document.body.classList.contains('touch') ? 'Tap' : 'Press') + ' Play, ' + (runs() ? 'and see how far you come.' : 'and find the light.'), { must: true, pose: 'wave' });
+      if (guest) say('Here it is. ' + (document.body.classList.contains('touch') ? 'Tap' : 'Press') + ' Play, ' + (runs() ? 'and see how far you come.' : now.gun ? 'and shoot your way to the light.' : 'and find the light.'), { must: true, pose: 'wave' });
       else if (torn) say(torn, { must: true, pose: 'oops' });
-      else say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : (runs() ? 'It runs, and so does he. Jump with Z or space.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.') : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });
+      else if (first || !unkept()) say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : (runs() ? 'It runs, and so does he. Jump with Z or space.' : now.gun ? 'It runs! X shoots, the arrows point. Hold X for a big one.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.') : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });
       find();
     }).catch(broken);
   }
@@ -408,8 +529,10 @@
     if (t) { now = t.game; wishes = t.wishes; past = shelf.steps(id).past; next = shelf.steps(id).next; } else id = 'g' + Date.now().toString(36);
     Remi.icons(); Remi.frog.begin();
     paper = Remi.paper.begin({ canvas: by('grid'), draw: stamp, end: function () { merged = ''; }, pan: function (x, y) { was.cx = x; was.cy = y; Remi.game.send({ do: 'show', x: x, y: y }); Remi.tools.map(); } });
-    Remi.tools.begin({ now: function () { return now; }, set: function (parts, key) { var did = set(parts, key); if (did) react(parts); return did; }, say: say, open: open, great: great, begin: beginning, keep: keepPanel, build: { now: function () { return now; }, wishes: asks, settled: function () { keepNow(); return settled(); }, say: say, copy: Remi.share.copy, show: function (t) { open('keep'); showText(t); } }, showWay: showWay, way: function () { return way; }, drawing: function () { return drawing; }, draw: draw, corner: function () { return paper.corner(); },
+    Remi.tools.begin({ now: function () { return now; }, set: function (parts, key) { var did = set(parts, key); if (did) react(parts); return did; }, say: say, open: open, great: great, begin: beginning, keep: keepPanel, build: { now: function () { return now; }, was: function () { return helped ? helped.without : now; }, way: function () { return way; }, wishes: asks, settled: function () { keepNow(); return settled(); }, say: say, copy: Remi.share.copy, show: function (t) { open('keep'); showText(t); } }, showWay: showWay, way: function () { return way; }, drawing: function () { return drawing; }, draw: draw, corner: function () { return paper.corner(); },
       goTo: function (x, y) { if (!drawing) draw(true); var c = paper.corner(); paper.pan(x - c.x, y - c.y); }, sign: function (s) { if (s) { sign = s; paper.sign = s; by('grid').classList.toggle('hand', s === 'hand'); if (!drawing) draw(true); Remi.tools.update(); } return sign; }, calm: function () { return !!prefs.calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } });
+    Remi.helper.begin({ now: function () { return now; }, change: changed, land: land, back: takeBack, keep: keepHelp, wishes: asks, wish: wish, say: helperSays, how: hand, look: Remi.eyes.look, ask: Remi.ghost.change, offer: Remi.ghost.changes, half: putHalf,
+      playing: function () { return document.body.classList.contains('playing'); }, hidden: function () { return document.hidden; }, draw: function () { Remi.tools.update(); } });
     Remi.ghost.begin(root, function () {                                    // Ghost Chat says who is there: the panel anew, the pen stays where it was
       if (Remi.tools.which() !== 'build') return;
       var pen = by('asks') === document.activeElement ? by('asks') : null; Remi.tools.open('build');
@@ -419,12 +542,14 @@
     Remi.game.pad(by('pad'), Remi.game.send);
 
     by('dice').addEventListener('click', ACT.surprise);
-    var tips = ['Tell Remi what to change', 'Make it night', 'How do I win?', 'Jump higher', 'Blue frog', 'More coins'], tip = 0;
-    setInterval(function () { if (!by('wish').value && document.activeElement !== by('wish') && !document.hidden) by('wish').placeholder = (tip = (tip + 1) % tips.length) ? 'Say: ' + tips[tip].toLowerCase().replace(/\bi\b/, 'I') : tips[0]; }, 5000);
-    by('composer').addEventListener('submit', function (e) { e.preventDefault(); var t = by('wish').value.trim(); if (!t) return; wish(t); by('wish').value = ''; by('send').disabled = true; });
+    var TIPS = { 'side-action': ['Make it night', 'How do I win?', 'Jump higher', 'Blue frog', 'More coins'], 'endless-run': ['Make it night', 'How do I win?', 'More boxes', 'Blue frog', 'No spikes'], 'run-shoot': ['How do I shoot?', 'Heavier shots', 'One more flyer', 'How do I win?', 'A weaker boss', 'No recoil'] }, tip = 0;
+    setInterval(function () { if (!by('wish').value && document.activeElement !== by('wish') && !document.hidden) { var tips = ['Tell Remi what to change'].concat(TIPS[C.kind(now)] || []); by('wish').placeholder = (tip = (tip + 1) % tips.length) ? 'Say: ' + tips[tip].toLowerCase().replace(/\bi\b/, 'I') : tips[0]; } }, 5000);
+    by('composer').addEventListener('submit', function (e) { e.preventDefault(); var t = by('wish').value.trim(); if (!t) return; wish(t); by('wish').value = ''; by('send').disabled = true; if (hand().touch) by('wish').blur(); });      // the keyboard goes, or it hides his answer and its buttons
     by('wish').addEventListener('input', function () { by('send').disabled = !by('wish').value.trim(); });
     by('undo').addEventListener('click', ACT.undo); by('redo').addEventListener('click', ACT.redo);
-    by('play').addEventListener('click', function () { play(true); }); by('tap').addEventListener('click', function () { play(true); }); by('leave').addEventListener('click', function () { play(false); }); by('anew').addEventListener('click', function () { Remi.game.send({ do: 'again' }); by('canvas').focus({ preventScroll: true }); });
+    by('play').addEventListener('click', function () { play(true); }); by('tap').addEventListener('click', function () { play(true); }); by('leave').addEventListener('click', function () { if (performance.now() - begun > 450) play(false); });      // the second half of a double tap on Play lands here
+     by('anew').addEventListener('click', function () { Remi.game.send({ do: 'again' }); by('canvas').focus({ preventScroll: true }); });
+    [['mFriend', sendIt], ['mWay', function () { showWay(); }], ['mHow', function () { wish('how do I play?'); }], ['mPicture', takePicture], ['mFile', saveFile], ['mOpen', pick]].forEach(function (m) { by(m[0]).addEventListener('click', function () { menu(false); m[1](); }); });      // on a phone, where the tools are the row below the game
     by('new').addEventListener('click', fresh); by('menu').addEventListener('click', function () { menu(true); }); by('scrim').addEventListener('click', function () { menu(false); });
     by('theme').addEventListener('click', function () { pref('dark', html.dataset.theme !== 'dark'); }); by('calm').addEventListener('click', function () { pref('calm', !prefs.calm); });
     by('bubbles').addEventListener('click', function () { pref('quiet', !prefs.quiet); if (!prefs.quiet) say('Here I am again.', { pose: 'wave' }); });
@@ -439,6 +564,7 @@
       var e = document.activeElement, box = e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && e.type !== 'range' && e.closest('.panel');
       tall[innerWidth] = Math.max(tall[innerWidth] || 0, innerHeight);
       document.body.classList.toggle('typing', !!box && innerHeight < tall[innerWidth] - 120);
+      Remi.frog.refit();                                                  // another width, or the keyboard has gone: his buttons are laid out anew
       if (box && (innerHeight <= 470 || document.body.classList.contains('typing'))) e.scrollIntoView({ block: 'center' });      // a phone's keyboard opened
     });
     tall[innerWidth] = innerHeight;
@@ -446,6 +572,7 @@
       var writing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range';
       if ((e.ctrlKey || e.metaKey) && !writing && /^[zy]$/i.test(e.key)) { e.preventDefault(); (e.key.toLowerCase() === 'y' || e.shiftKey ? ACT.redo : ACT.undo)(); }
       var playing = document.body.classList.contains('playing');
+      if (e.target === by('canvas') && !/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(e.key)) pressed = Date.now();
       if (e.key === 'Tab' && (playing || e.target === by('canvas'))) {      // the game would swallow it, and nobody could get out without a mouse
         e.stopPropagation();
         if (playing) {
@@ -459,7 +586,8 @@
     by('own').addEventListener('click', own); by('endOwn').addEventListener('click', own); by('endAgain').addEventListener('click', function () { Remi.game.send({ do: 'again' }); by('canvas').focus({ preventScroll: true }); });
     addEventListener('dragover', function (e) { e.preventDefault(); });
     addEventListener('drop', function (e) { e.preventDefault(); var f = e.dataTransfer.files[0]; if (f) openFile(f); });
-    addEventListener('pagehide', keepNow); document.addEventListener('visibilitychange', function () { if (document.hidden) keepNow(); else lookAgain(); });
+    addEventListener('pageshow', function (e) { if (e.persisted && shelf.can) location.reload(); });      // out of the browser's own store it would come back as it was left, with a helper who is not there any more
+    addEventListener('pagehide', goes); document.addEventListener('visibilitychange', function () { if (document.hidden) keepNow(); else lookAgain(); });
     addEventListener('storage', function (e) { if (!e.key || /^remi\.(games|gone|steps)$/.test(e.key)) { clearTimeout(lookTimer); lookTimer = setTimeout(lookAgain, 120); } });      // a game and its steps come one after the other
     addEventListener('error', function (e) { if (ready && e.message) console.warn('Remi heard: ' + e.message); });
     arrive().then(start);

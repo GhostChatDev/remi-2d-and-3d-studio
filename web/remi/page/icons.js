@@ -20,6 +20,7 @@
     again: 'M19.500 12a7.500 7.500 0 11-2.200-5.300M19.500 3.500v4.500H15',
     send: 'M21 3L3 10.500l7 3 3 7.500zM10 13.500L21 3',
     box: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9',
+    check: 'M5 12.500l4.500 4.500L19 7.500',
     left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', down: 'M5 9l7 7 7-7', high: 'M5 15l7-7 7 7', dice: 'M5 5h14v14H5zM9 9h.01M15 15h.01M12 12h.01M15 9h.01M9 15h.01', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13'
   };
   Remi.icon = function (name) { return '<svg data-icon="' + name + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + I[name] + '"/></svg>'; };

@@ -17,6 +17,13 @@ const WISHES: Dictionary = {
 		["game/road.gd", '"foes": 1.0, "boxes": 1.0', '"foes": 2.0, "boxes": 0.0'],
 		["game/data.gd", 'PICTURE: Vector2i = Vector2i(640, 360)', 'PICTURE: Vector2i = Vector2i(720, 405)'],
 	],
+	"run-shoot": [
+		["game/data.gd", '"every": 7, "max": 5, "damage": 2', '"every": 9, "max": 4, "damage": 3'],
+		["game/data.gd", '"run_speed": 5.75', '"run_speed": 6.25'],
+		["game/data.gd", '"jump_height": 138.0', '"jump_height": 150.0'],
+		["game/kitchen.gd", '"count": 3, "spread": 56.0', '"count": 2, "spread": 40.0'],
+		["game/kitchen.gd", '"hp": 16.0', '"hp": 14.0'],
+	],
 }
 
 

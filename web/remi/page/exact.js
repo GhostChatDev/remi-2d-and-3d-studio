@@ -3,14 +3,14 @@
      dial(t, now)       "jump 20", "10% higher", "music 3", "jump 4 blocks": {changes, says, n}; else null
      things(t, now)     "only 3 foes", "one more coin", "no spikes": {changes, says, n}; else null. counts(t): is a number or an amount asked for?
      tell(t, now)       "how high does he jump?": the number behind the dial; else null
-     receipt(was, now)  what has changed, in a few words: "Speed 50 to 30"
+     receipt(was, now)  what has changed, in a few words: "Speed 50 to 30". lines(was, now): all of it, one thing in each line
    t is plain and small (Remi.choices.plain). n: the number in it was used. With a percent sign "higher" and "faster" are real: 10% higher is 10% more height. */
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, node = typeof module !== 'undefined' && module.exports;
   var choices = node ? require('./choices.js') : Remi.choices, rooms = node ? require('./room.js') : Remi.room, all = choices.all, TILE = all.room.tile;
   var say = function (label, wish) { return { label: label, say: wish || label }; }, re = function (s) { return new RegExp(s); };
-  var KIND = [['f', 'foe', '(?:foes?|enem(?:y|ies)|monsters?|baddies|baddy|bad guys?)'], ['o', 'coin', '(?:coins?|money|gold pieces|treasures?)'], ['^', 'spike', '(?:spikes?|traps?|thorns?)']];
+  var KIND = [['f', 'foe', '(?:foes?|enem(?:y|ies)|monsters?|baddies|baddy|bad guys?|kettles?)'], ['o', 'coin', '(?:coins?|money|gold pieces|treasures?)'], ['^', 'spike', '(?:spikes?|traps?|thorns?)']];
   var THING = '(?:' + KIND.map(function (k) { return k[2]; }).join('|') + ')';
 
   // --- who is meant ---------------------------------------------------------------------------------------------------------------------------
@@ -54,7 +54,7 @@
     var m = /\b(\d+(?:\.\d+)?|two|three|four|five|ten) times\b|\b(\d+)x\b|\bx(\d+)\b/.exec(t);
     if (/\b(twice|double (the|his|my|as)|double (speed|volume|coins?|foes?|enemies|monsters?|spikes?))\b/.test(t)) return 2;
     if (/\btriple (the|his|my|as)\b|\btriple (speed|volume|coins|foes|enemies|spikes)\b/.test(t)) return 3;
-    if (/\bhalf (the|his|my|as|of|speed|volume)\b|\bhalve\b/.test(t)) return 0.5;
+    if (/\bhalf (the|his|my|as|so|of|speed|volume|jumps?|shak\w+)\b|\bhalve\b/.test(t)) return 0.5;
     return m ? +(WORDS[m[1]] || m[1] || m[2] || m[3]) : 0;
   }
 
@@ -152,8 +152,8 @@
     var what = kind(t), n, f, room = now.room, before, want, next, after, name, many, made;
     if (!what || NO_COUNT.test(t) || /^((make|let|change|set)( the| my| all)?|(take|get|grab|catch|pick( up)?) the) [\w ]+$/.test(t) && !counts(t)) return null;
     t = digits(t); f = times(t); before = rooms.count(room, what[0]); name = function (k) { return k + ' ' + what[1] + (k === 1 ? '' : 's'); };
-    n = /(?:^|[\s:=+])(\d+)\b(?!%)/.exec(t); n = n ? +n[1] : re('\\b(?:one|another|an?)(?: single| new| extra| more| less| fewer| other)* (?:of |the )*' + what[2] + '\\b').test(t) ? 1 : 0;
-    var said = n > 0 || /(?:^|\s)0\b/.test(t), takes = /\b(less|fewer|remove|delete|take|minus|without|kill|erase|lose|destroy|defeat|rid|throw)\b/.test(t), adds = /\b(more|add|another|extra|plus|additional|give me|put|place|send|new)\b|\+/.test(t) || !/\bone\b/.test(t) && re('\\ban? (?:\\w+ )?' + what[2] + '\\b').test(t);
+    n = /(?:^|[\s:=+-])(\d+)\b(?!%)/.exec(t); n = n ? +n[1] : re('\\b(?:one|another|an?)(?: single| new| extra| more| less| fewer| other)* (?:of |the )*' + what[2] + '\\b').test(t) ? 1 : 0;
+    var said = n > 0 || /(?:^|\s)0\b/.test(t), takes = /\b(less|fewer|remove|delete|take|minus|without|kill|erase|lose|destroy|defeat|rid|throw)\b|(?:^|\s)- ?\d/.test(t), adds = /\b(more|add|another|extra|plus|additional|give me|put|place|send|new)\b|\+/.test(t) || !/\bone\b/.test(t) && re('\\ban? (?:\\w+ )?' + what[2] + '\\b').test(t);
     many = said || f;
     if (f) want = Math.ceil(before * f - 1e-9);
     else if (said && /\b(at most|no more than|not more than|up to|max(imum)?)\b/.test(t)) want = Math.min(before, n);
@@ -162,33 +162,58 @@
     else if (said) want = n;
     else want = NONE.test(t) || AWAY.test(t) ? 0 : before + (LESS.test(t) ? -1 : 1) * { f: 2, o: 6, '^': 3 }[what[0]];
     want = Math.max(want, 0);
-    next = want < before ? rooms.fewer(room, what[0], before - want) : rooms.more(room, what[0], want - before); after = rooms.count(next, what[0]); made = Math.abs(after - before);
+    next = want < before ? rooms.fewer(room, what[0], before - want) : rooms.more(room, what[0], want - before, now.kind); after = rooms.count(next, what[0]); made = Math.abs(after - before);
     if (!made) return { n: 1, says: want === before && many ? 'There ' + (before === 1 ? 'is ' : 'are ') + (before ? name(before) : 'no ' + what[1] + 's') + ' already.' : want < before || !before && !want ? 'There is no ' + what[1] + ' left to take away.' : what[0] === 'f' && before >= all.room.foes ? 'Twelve foes are enough for one room.' : 'There is no good place left for another ' + what[1] + '. Draw some ground first.', pose: 'think' };
     var short_ = after < want ? ' More ' + (after >= all.room.foes && what[0] === 'f' ? 'a room does not hold.' : 'did not fit.') : '';
     return { changes: { room: next }, n: 1, says: !after ? 'All ' + what[1] + 's are gone.' : many && !takes && !adds || short_ ? (after < before ? 'That leaves ' : 'That makes ') + name(after) + '.' + short_ : after < before ? name(made) + ' less.' : made + ' more ' + what[1] + (made > 1 ? 's' : '') + ', where there was room.' };
   }
 
   // --- what came of it --------------------------------------------------------------------------------------------------------------------------
-  function tint(k) { return all.colours[k] ? all.colours[k].name.toLowerCase() : 'as painted'; }
-  function receipt(was, now) {
-    var out = [], to = function (a, b, name) { if (a !== b) out.push((name ? name + ' ' : '') + a + ' to ' + b); }, bare = function (r) { return r.join().replace(/[of^]/g, '.'); };
+  var PAINTED = 'as painted';
+  function tint(k) { return all.colours[k] ? all.colours[k].name.toLowerCase() : PAINTED; }
+  /** What was drawn, in a few words: "Room: 8 new blocks near the light". Only where the signs are other ones than before. */
+  function drawn(was, now, kind) {
+    var a = was.join(''), b = now.join(''), wide = now[0].length, new_ = { '#': 0, '-': 0 }, gone = 0, solid = 0, xs = [], ys = [], out = [], i, at = function (r, s) { var i = r.join('').indexOf(s); return [i % wide, Math.floor(i / wide)]; }, many = function (n, what) { return n + ' ' + what + (n === 1 ? '' : 's'); };
+    for (i = 0; i < b.length; i++) {
+      if ('#-'.indexOf(a[i]) >= 0) solid++;
+      if (a[i] === b[i] || '#-'.indexOf(a[i]) < 0 && '#-'.indexOf(b[i]) < 0) continue;
+      if ('#-'.indexOf(b[i]) >= 0) new_[b[i]]++; else gone++;
+      xs.push(i % wide); ys.push(Math.floor(i / wide));
+    }
+    var holes = function (r) { return (r[r.length - 1].match(/[^#]+/g) || []).length; }, gaps = holes(now) - holes(was), light = at(now, 'G'), start = at(now, 'P'), min = Math.min.apply(null, xs), max = Math.max.apply(null, xs), mid = (min + max) / 2, high = ys.reduce(function (n, y) { return n + y; }, 0) / (ys.length || 1);
+    if (now.join() === rooms.empty(kind).join()) return ['Room: all empty now'];
+    if (max - min > wide / 2 && (xs.length > solid / 3 || at(was, 'G').join() !== light.join() && at(was, 'P').join() !== start.join())) return ['Room: a whole new one'];
+    if (gaps) out.push(gaps > 0 ? many(gaps, 'new gap') : many(-gaps, 'gap') + ' closed');
+    else { if (new_['#']) out.push(many(new_['#'], 'new block')); if (new_['-']) out.push(many(new_['-'], 'new plank')); if (gone) out.push((out.length ? gone : many(gone, 'block')) + ' gone'); }
+    if (out.length && max - min <= wide / 2) out[out.length - 1] += Math.abs(mid - light[0]) < 8 && Math.abs(high - light[1]) < 9 ? ' near the light' : Math.abs(mid - start[0]) < 8 && Math.abs(high - start[1]) < 9 ? ' near the start' : mid < wide * 0.38 ? ' on the left' : mid > wide * 0.62 ? ' on the right' : ' in the middle';
+    if (at(was, 'G').join() !== light.join()) out.push('the light has moved'); if (at(was, 'P').join() !== start.join()) out.push('the start has moved');
+    return out.length ? ['Room: ' + out.join(', ')] : [];
+  }
+  function lines(was, now) {
+    var out = [], to = function (a, b, name) { if (a !== b) out.push((name ? name + ' ' : '') + a + ' to ' + b); }, bare = function (r) { return r.join().replace(/[of^yrB]/g, '.'); };
     if (was.name !== now.name) out.push('Name: ' + now.name);
-    to(all.games[choices.kind(was)].name, all.games[choices.kind(now)].name);
+    if (choices.kind(was) !== choices.kind(now)) out.push('Kind of game: ' + all.games[choices.kind(now)].name);
     if (was.road && now.road) Object.keys(now.road).forEach(function (k) { to(was.road[k], now.road[k], all.games[now.kind].road[k][0]); });
+    if (was.gun && now.gun) Object.keys(now.gun).forEach(function (k) { to(was.gun[k], now.gun[k], all.games[now.kind].gun[k][0]); });
     to(all.heroes[was.hero.look].name, all.heroes[now.hero.look].name);
-    ['main', 'second'].forEach(function (k, i) { if (was.hero[k] !== now.hero[k]) out.push(all.heroes[now.hero.look].zones[i][0] + ' ' + tint(was.hero[k]) + ' to ' + tint(now.hero[k])); });
+    ['main', 'second'].forEach(function (k, i) { if (was.hero[k] !== now.hero[k]) out.push(all.heroes[now.hero.look].zones[i][0] + (tint(was.hero[k]) === PAINTED ? ': ' + tint(now.hero[k]) + ' now' : tint(now.hero[k]) === PAINTED ? ': as painted again' : ' ' + tint(was.hero[k]) + ' to ' + tint(now.hero[k]))); });
     to(all.times[was.world.time].name, all.times[now.world.time].name); to(all.moods[was.world.mood].name, all.moods[now.world.mood].name);
     Object.keys(all.feel).forEach(function (k) { to(was.feel[k], now.feel[k], all.feel[k].name); });
     if (was.sound.tune !== now.sound.tune) out.push('Tune: ' + all.tunes[now.sound.tune].name);
     to(was.sound.music, now.sound.music, 'Music'); to(was.sound.loud, now.sound.loud, 'Sounds');
-    if (bare(was.room) !== bare(now.room)) out.push('Room redrawn');
-    else if (was.room.join() !== now.room.join()) { var n = out.length; KIND.forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); }); if (n === out.length) out.push('Room changed'); }
+    if (choices.kind(was) === choices.kind(now) && was.room.join() !== now.room.join()) {      // another kind brings a room of its own: its name says it already
+      var n = out.length, own = bare(was.room) === bare(now.room) ? [] : drawn(was.room, now.room, now.kind); out = out.concat(own);
+      if (!/whole|empty/.test(own[0])) KIND.concat(now.gun ? [['y', 'flyer'], ['r', 'stove']] : []).forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); });
+      if (now.gun && !/whole|empty/.test(own[0])) (function (a, b) { if (a !== b) out.push('The big one: ' + (!b ? 'gone' : !a ? 'here now' : b + ' of them')); })(rooms.count(was.room, 'B'), rooms.count(now.room, 'B'));
+      if (n === out.length) out.push('Room changed');
+    }
     ['noises', 'moves'].forEach(function (part) {
-      Object.keys(all[part]).forEach(function (id) { if (JSON.stringify((was[part] || {})[id]) !== JSON.stringify((now[part] || {})[id])) out.push(part === 'noises' ? 'Sound: ' + all.noises[id] : 'Move: ' + all.moves[id].name); });
+      Object.keys(part === 'moves' ? Remi.choices.table() : all[part]).forEach(function (id) { if (JSON.stringify((was[part] || {})[id]) !== JSON.stringify((now[part] || {})[id])) out.push(part === 'noises' ? 'Sound: ' + all.noises[id] : 'Move: ' + Remi.choices.table()[id].name); });
     });
-    return out.length < 4 ? out.join(', ') : out.slice(0, 2).join(', ') + ' and ' + (out.length - 2) + ' more';
+    return out;
   }
+  function receipt(was, now) { var out = lines(was, now); return out.length < 4 ? out.join(', ') : out.slice(0, 2).join(', ') + ' and ' + (out.length - 2) + ' more'; }
 
-  Remi.exact = { whose: whose, dial: dial, things: things, counts: counts, tell: tell, receipt: receipt };
+  Remi.exact = { whose: whose, dial: dial, things: things, counts: counts, tell: tell, lines: lines, receipt: receipt };
   if (node) module.exports = Remi.exact;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

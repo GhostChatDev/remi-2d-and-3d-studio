@@ -5,9 +5,10 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, WIDE = 176, HIGH = 132, FEET = [82, 116], NEAR = 26, clip = 'run', copied = null, s = null;
-  var PHASE = { startup: 'He winds up.', active: 'Here the blow counts.', recovery: 'He finds back.' }, GROUPS = { ground: 'On the ground', air: 'In the air', blow: 'Blows', light: 'At the light' };
+  var PHASE = { startup: 'He winds up.', active: 'Here the blow counts.', recovery: 'He finds back.' }, GROUPS = { ground: 'On the ground', air: 'In the air', blow: 'Blows', gun: 'With the gun', light: 'At the light' };
   var SHOW = { run: [['right', 900]], start: [['right', 250]], turn: [['right', 250], ['left', 300]], skid: [['right', 500]], crouch: [['down', 700]], cheer: [], jump: [['jump', 300]], apex: [['jump', 300]], fall: [['jump', 300]], land: [['jump', 300]], dash: [['dash', 60]], dash_end: [['dash', 60]],
-    sword_1: [['attack', 60]], sword_2: [['attack', 60], ['attack', 60]], sword_3: [['attack', 60], ['attack', 60], ['attack', 60]] };
+    sword_1: [['attack', 60]], sword_2: [['attack', 60], ['attack', 60]], sword_3: [['attack', 60], ['attack', 60], ['attack', 60]],
+    aim_f: [['attack', 60]], aim_up: [['up+attack', 200]], crouch_aim: [['down', 250], ['down+attack', 200]], air_f: [['jump', 250], ['attack', 60]], air_upf: [['jump', 250], ['right+up+attack', 90]], air_up: [['jump', 250], ['up+attack', 90]], air_downf: [['jump', 250], ['right+down+attack', 90]], air_down: [['jump', 250], ['down+attack', 90]] };
   var FINE = [['look', 0, 'Face', 'looks up', 'looks down', -60, 60], ['curl', 0, 'Back', 'bent back', 'a stoop', -60, 60], ['twist', 0, 'Shoulders', 'the far one ahead', 'the near one ahead', -1.2, 1.2], ['stretch', 0, 'Body', 'pressed together', 'drawn long', 0.8, 1.25],
     ['foot_n', 2, 'Near foot', 'toes up', 'heel up', -60, 100], ['foot_f', 2, 'Far foot', 'toes up', 'heel up', -60, 100]];
 
@@ -29,9 +30,10 @@
     var about = function () { return M.about(clip); }, list = function () { return M.keys(o.now(), clip); }, key = function () { return M.which(list(), at); }, tones = null, toneOf = '', seen = '';
     var canvas = el('canvas', { 'aria-hidden': 'true' }), marks = el('canvas', { class: 'marks', 'aria-hidden': 'true' }), stage = el('div', { class: 'puppet' }, [canvas]), says = el('div', { class: 'puppetSays' });
     var line = el('input', { type: 'range', class: 'range time', 'aria-label': 'Time in the move', step: 1 }), place = el('p', { class: 'hint place', role: 'status' });
+    var known = Remi.choices.table(Remi.choices.kind(o.now())); if (!known[clip]) clip = 'run';
     var pick = el('select', { class: 'field', id: 'movePick', 'aria-label': 'Which move' }, Object.keys(GROUPS).map(function (g) {
-      return el('optgroup', { label: GROUPS[g] }, Object.keys(all.moves).filter(function (c) { return all.moves[c].group === g; }).map(function (c) { return el('option', { value: c, text: all.moves[c].name }); }));
-    }));
+      return el('optgroup', { label: GROUPS[g] }, Object.keys(known).filter(function (c) { return known[c].group === g; }).map(function (c) { return el('option', { value: c, text: known[c].name }); }));
+    }).filter(function (g) { return g.children.length; }));
     var holds = M.HOLDS.map(function (h) {
       var b = el('button', { type: 'button', class: 'hold', 'data-hold': h[0], 'aria-label': h[2] + '. Arrows move it.' });
       b.addEventListener('keydown', function (e) {
@@ -157,7 +159,7 @@
     me.hush = function () { timers.forEach(clearTimeout); timers = []; down.forEach(function (act) { press(act, false); }); };
     var tryIt = button('quiet', 'hand', 'See it in the game', function () {
       me.hush(); o.send({ do: clip === 'cheer' ? 'glad' : 'play' }); var t = 120;
-      SHOW[clip].forEach(function (p) { [true, false].forEach(function (on) { timers.push(setTimeout(press, t, p[0], on)); t += on ? p[1] : 170; }); });
+      SHOW[clip].forEach(function (p) { [true, false].forEach(function (on) { p[0].split('+').forEach(function (act) { timers.push(setTimeout(press, t, act, on)); }); t += on ? p[1] : 170; }); });
     });
     var tempo = button('quiet', '', 'Slowly', function () { slow = !slow; show(); });
     pick.addEventListener('change', function () { clip = pick.value; at = 0; clock = 0; me.playing = false; line.min = M.low(clip); go(M.about(clip).contact > 0 ? M.about(clip).contact : 0); watch(); show(); });
@@ -166,11 +168,11 @@
     function show() {
       var l = list(), i = key(), a = about(), own = M.own(o.now(), clip), left = me.coming && me.coming.painting ? me.coming.begins.length - me.coming.cells.length : 0;
       if (pick.value !== clip) pick.value = clip;
-      Array.from(pick.options).forEach(function (op) { op.textContent = all.moves[op.value].name + (M.own(o.now(), op.value) ? ' (yours)' : ''); });
+      Array.from(pick.options).forEach(function (op) { op.textContent = known[op.value].name + (M.own(o.now(), op.value) ? ' (yours)' : ''); });
       line.min = M.low(clip); line.max = a.steps - 1; line.value = Math.round(me.playing ? clock : at); line.style.setProperty('--at', '0%');
       line.setAttribute('aria-valuetext', 'step ' + Math.round(at) + ' of ' + a.steps + (i >= 0 ? ', pose ' + (i + 1) : ''));
       if (play.dataset.on !== String(me.playing)) { play.dataset.on = me.playing; play.innerHTML = Remi.icon(me.playing ? 'stop' : 'play'); play.setAttribute('aria-label', me.playing ? 'Stop the move' : 'Play the move'); }
-      add.hidden = i >= 0; out.hidden = i < 0; out.disabled = l.length < 2; early.disabled = i < 0 || !M.shift(l, clip, i, -1); late.disabled = i < 0 || !M.shift(l, clip, i, 1); lay.disabled = !copied; back.hidden = !own; tryIt.hidden = !SHOW[clip];
+      add.hidden = i >= 0; out.hidden = i < 0; out.disabled = l.length < 2; early.disabled = i < 0 || !M.shift(l, clip, i, -1); late.disabled = i < 0 || !M.shift(l, clip, i, 1); lay.disabled = !copied; back.hidden = !own; tryIt.hidden = !SHOW[clip] || !!o.now().gun && known[clip].group === 'blow';      // his big button shoots there
       tempo.setAttribute('aria-pressed', slow); ways.parentNode.hidden = i < 0;
       var phase = '', before = 0; Object.keys(a.kit.phases).forEach(function (p) { if (at >= before && at < before + a.kit.phases[p] && a.contact >= 0) phase = PHASE[p] || ''; before += a.kit.phases[p]; });
       place.textContent = me.playing ? 'He does it over and over. Tap him to stop there.' : at < 0 ? 'How he comes in, from another move.' : (i >= 0 ? 'Pose ' + (i + 1) + ' of ' + l.length + '. ' : 'Between two poses. Pull at him and it becomes a pose. ') + phase;
@@ -215,6 +217,6 @@
 
   Remi.animate = {
     panel: panel, heard: function (w) { if (s) s.heard(w); }, wake: function () { if (s) s.wake(); },
-    leave: function () { if (s) { s.hush(); s = null; Remi.game.send({ do: 'clip', clip: '' }); } }, pick: function (c) { if (Remi.all.moves[c]) clip = c; }
+    leave: function () { if (s) { s.hush(); s = null; Remi.game.send({ do: 'clip', clip: '' }); } }, pick: function (c) { if (Remi.choices.table()[c]) clip = c; }
   };
 })(globalThis);

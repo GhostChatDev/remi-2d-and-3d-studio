@@ -72,7 +72,16 @@ func read(studio: String, path: String) -> Dictionary:
 
 ## True when nothing changes how the room is played: then the tests of the starter fit as they are.
 func as_tested() -> bool:
-	return not _all.is_drawn(choices.room) and _all.numbers(choices.feel) == _all.numbers(_all.all.first.feel)
+	return not _all.is_drawn(choices.room, _kind()) and not _own_feel()
+
+
+func _kind() -> String:
+	return choices.get("kind", "side-action")
+
+
+## Speed, jump or gun are not those that the starter was tested with.
+func _own_feel() -> bool:
+	return _all.numbers(choices.feel) != _all.numbers(_all.all.first.feel) or _all.times(choices.get("gun", {})).values().any(func(n: float) -> bool: return n != 1.0)
 
 
 func dress(folder: String) -> void:
@@ -124,8 +133,12 @@ func _data() -> void:
 		changes.append([_part(text, "const ROOM: Array[String] = [\n", "]\n"), "const ROOM: Array[String] = [\n" + "".join(_room().map(func(l: String) -> String: return "\t\"%s\",\n" % l))])
 	if choices.has("road"):
 		_edit("game/road.gd", [[_part(_text("game/road.gd"), "const MANY: Dictionary = {", "}\n"), "const MANY: Dictionary = {" + ", ".join(choices.road.keys().map(func(k: String) -> String: return "\"%s\": %s" % [k, _all.many(choices.road)[k]]))]])
+	if choices.has("gun"):
+		var times: Dictionary = _all.times(choices.gun)
+		_edit("game/kitchen.gd", [[_part(_text("game/kitchen.gd"), "const TIMES: Dictionary = {", "}\n"), "const TIMES: Dictionary = {" + ", ".join(times.keys().map(func(k: String) -> String: return "\"%s\": %s" % [k, times[k]]))]])
 	if _draws and not as_tested():
-		changes.append(['const WAY_NEEDS: Array[String] = ["dash", "wall", "attack"]', 'const WAY_NEEDS: Array[String] = %s' % _list(_needs())])
+		var needs := RegEx.create_from_string("const WAY_NEEDS: Array\\[String\\] = \\[.*\\]").search(text)
+		changes.append([needs.get_string() if needs != null else "const WAY_NEEDS", 'const WAY_NEEDS: Array[String] = %s' % _list(_needs())])
 	if choices.sound.tune == "none":
 		changes.append(['const MUSIC: String = "res://game/tune.res"', 'const MUSIC: String = ""'])
 	_edit("game/data.gd", changes)
@@ -170,7 +183,7 @@ func _needs() -> Array:
 func _hero() -> void:
 	var look: String = choices.hero.look
 	var text := _text("game/hero_body.gd") if look == "wanderer" else FileAccess.get_file_as_string(_studio.path_join(WEB).path_join("godot/heroes/%s.gd" % look))
-	_write("game/hero_body.gd", own_moves(recoloured(text, choices.hero, _all), dance(_all).merged(choices.moves, true), _all))
+	_write("game/hero_body.gd", aims(own_moves(recoloured(text, choices.hero, _all), dance(_all).merged(choices.moves, true), _all)))
 	_edit("game/hero.gd", [["\n\nfunc _init() -> void:\n", "\n" + GLAD + "\n\nfunc _init() -> void:\n"]], DANCE)
 	_edit("game/main.gd", [["\tmode = how\n", "\tmode = how\n\troom.hero.glad = how == Mode.WON\n"]])
 
@@ -178,6 +191,18 @@ func _hero() -> void:
 ## The move that is not in the library: what he does when he has reached the light. Every hero of Remi Studio has it.
 static func dance(all: RefCounted) -> Dictionary:
 	return {"cheer": all.all.moves.cheer.keys}
+
+
+## Whoever shoots has pictures for it (game/aims.gd): every hero of Remi Studio gets them, beside his dance. Those that somebody made by hand stand there already.
+func aims(text: String) -> String:
+	if not FileAccess.file_exists(_folder.path_join("game/aims.gd")):
+		return text
+	text = RegEx.create_from_string("\t\"own_moves\": GameAims\\.ALL,.*\n").sub(text, "")
+	var lines := "\t\t# how he shoots: aims.gd\n"
+	for m in RegEx.create_from_string("(?m)^\t\"(\\w+)\": \\{\"phases\"").search_all(_text("game/aims.gd")):
+		if not choices.moves.has(m.get_string(1)):
+			lines += "\t\t\"%s\": GameAims.ALL.%s,\n" % [m.get_string(1), m.get_string(1)]
+	return text.replace("\t\"own_moves\": {\n", "\t\"own_moves\": {\n" + lines)
 
 
 ## The text of a body with the ramps in the chosen colours. The comments behind them stay.
@@ -217,7 +242,8 @@ func _place() -> void:
 	for name: String in ramps:
 		var old := RegEx.create_from_string("\"%s\": \\[\"#[^\\]]*\\]" % name).search(text)
 		changes.append([old.get_string() if old != null else "ramp " + name, "\"%s\": %s" % [name, _list(ramps[name])]])
-	changes.append(["+ GameData.PICTURE.y - 1750]", "+ GameData.PICTURE.y - %d]" % int(_all.all.times[choices.world.time].high)])
+	var pivot := RegEx.create_from_string("\\+ GameData\\.PICTURE\\.y - \\d+\\]").search(text)
+	changes.append([pivot.get_string() if pivot != null else "+ GameData.PICTURE.y - 1750]", "+ GameData.PICTURE.y - %d]" % int(_all.all.times[choices.world.time].high)])
 	_edit("game/place.gd", changes)
 
 
@@ -242,19 +268,26 @@ func _tests() -> void:
 	if choices.sound.loud != 8:            # the test of the menu begins at the number it was written for
 		_edit("tests/test_base.gd", [["func _pause() -> void:\n\tawait _again()\n", "func _pause() -> void:\n\tawait _again()\n\tgame.settings.SOUND = 8\n\tgame._apply()\n"]])
 	_edit("tests/test_base.gd", [["check(ActJuice.current.trauma > 0.0 and", "check((ActJuice.current.trauma > 0.0 or ActWeight.SHAKE[1] * GameData.SHAKE <= ActJuice.FADE) and"]])      # who chose no shake gets none, and a very small one is over in the same step
-	if not _draws and _all.numbers(choices.feel) != _all.numbers(_all.all.first.feel):      # there is no practice room for a run: its pieces are tried with these numbers
+	if _own_feel() and "const OWN_FEEL: bool = false" in _text("tests/test_rules.gd"):      # there is no practice room for a run: its pieces are tried with these numbers
 		_edit("tests/test_rules.gd", [["const OWN_FEEL: bool = false", "const OWN_FEEL: bool = true"]])
 	if not _draws or as_tested():
 		return
 	if choices.way.is_empty():
 		notes.append("nobody has found a way through this room yet, so its test is red: open it in Remi Studio, or make the way easier")
 	_copy("way_bot.gd", "tests/way_bot.gd")
-	_copy("drawn/test_play.gd", "tests/test_play.gd")
+	if _kind() == "side-action":
+		_copy("drawn/test_play.gd", "tests/test_play.gd")
+	else:                                  # the way is walked by the bot of the first game, the fights are fought by that of this kind
+		_write("tests/game_bot.gd", FileAccess.get_file_as_string(_studio.path_join("starters/side-action/tests/bot.gd")))
+		_copy("drawn/test_play_%s.gd" % _kind(), "tests/test_play.gd")
 	_write("tests/way.json", JSON.stringify(choices.way) + "\n")
-	var before := FileAccess.get_file_as_string(_studio.path_join("starters/side-action/game/data.gd"))
+	var before := FileAccess.get_file_as_string(_studio.path_join("starters/%s/game/data.gd" % _kind()))
 	var practice := ["var held: int = 0\n", "var held: int = 0\n## The rules are tested in the room of the starter: flat, with a foe and a wall. The room of the game is played in test_play.gd.\n"
 		+ "const PRACTICE: Array[String] = [\n%s]\n" % _part(before, "const ROOM: Array[String] = [\n", "]\n").trim_prefix("const ROOM: Array[String] = [\n")]
 	_edit("tests/test_base.gd", [practice, ["\t_place()\n", "\t_place()\n\tGameData.ROOM = PRACTICE\n\tawait _again()\n"]])
+	if _kind() != "side-action":           # its rules look for a flat piece themselves
+		_edit("tests/test_rules.gd", [practice, ["\t_data()\n", "\tGameData.ROOM = PRACTICE\n\t_data()\n"]])
+		return
 	_edit("tests/test_rules.gd", [practice, ["\tawait _legs()\n", "\tGameData.ROOM = PRACTICE\n\tawait _again()\n\tawait _legs()\n"],
 		["check(map.spawns.has(\"G\") and map.spawns.has(\"f\") and map.spawns.has(\"1\"), \"the room has a goal G, a foe f and marks for the bot\")",
 			"check(map.spawns.has(\"G\") and map.spawns.has(\"P\"), \"the room has a start P and a goal G\")"],

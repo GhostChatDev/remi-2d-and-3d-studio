@@ -33,10 +33,11 @@ Measured with `measure.cjs --again 2` in Chromium on a computer without a graphi
 
 | Template | Zip, MB | On the line, gzip | On the line, brotli | Start, s | Rules, steps a second | 2D bodies | 3D bodies |
 |---|---|---|---|---|---|---|---|
-| `web_2d.zip` | 6.9 | 6.8 | 4.7 | 0.9 | 283 | 407 | none |
-| `web_3d.zip` | 8.2 | 8.2 | 5.5 | 0.9 | 283 | 403 | 456 |
+| `web_2d.zip` | 6.6 | 6.8 | 4.7 | 0.9 | 283 | 407 | none |
+| `web_3d.zip` | 7.8 | 8.2 | 5.5 | 0.9 | 283 | 403 | 456 |
 | the official one, without threads | 10.3 | 10.2 | 6.9 | 1.6 | 281 | 402 | 455 |
 
+- Both zips are packed once more, tighter, after the build: `repack.py`. The files in them are the same; a copy of the whole studio is 0.7 MB smaller by it.
 - Remi Studio (`web/remi`) runs on `web_2d.zip`: its whole visit in a real browser is green with it, on desk and phone size.
 - What a game needs and a template lacks is asked before the export (`web.gd`, `missing`). In Remi Studio that found a line that a browser would only have told in its console.
 - All ten games of `proof/arcade` were exported with `web_3d.zip`, begun and played for some seconds each in Chromium: none wrote an error, and their pictures were looked at.
