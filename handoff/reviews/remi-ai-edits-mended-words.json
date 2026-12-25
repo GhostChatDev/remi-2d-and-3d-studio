@@ -1,0 +1,56 @@
+{
+ "summary": "A wish now counts as understood only if everything named in it (thing, dial, number, place, whose it is) is found again in what changed. This sits in one small new file, web/remi/page/named.js, with short hooks in wish.js, helper.js, exact.js and words.js.\n\nIf something else changed than was named, nothing is changed. If a part was missed, Remi says which, and the wish goes to the ask instead of counting as done. Of the 80 exam wishes, 47 are free now (38 before), 5 go to Ghost Code, 28 are asked, and none of the free or big ones is judged wrong.\n\nThe new tests/named.test.js holds 258 sentences with exact results, in five languages and for all three kinds of game. All 221 page tests pass. The browser parts desk, phone, ask, kinds and roofs-desk are green.",
+ "mended": [
+  "Two wishes side by side are both done: 'more jump less speed', 'jump higher run faster', 'jump 80 speed 20', '3 foes 3 coins 3 spikes', 'red frog blue apron', 'stronger gun less recoil'.",
+  "One word for two things: 'less foes and coins', 'no foes and spikes', 'remove the foes and the coins', 'foes and coins less'. Before, the second thing became more.",
+  "Whose shots: 'boss shoots slower', 'the foes should shoot slower' and 'they shoot too fast' turn their sparks. 'Foes shoot less' no longer touches the hero's gun. 'The hero should hit harder and the foes less' removes no foe.",
+  "Named but not done: 'coins that run away', 'slow jump', 'box jump', 'jump on foes', '2 jumps', 'foes every 10 blocks', 'dark hero' change nothing. 'Five foes at the light' says that the place can not be chosen and goes to the ask.",
+  "Endless run: easier, harder, too easy and too hard turn foes, spikes and holes. 'Too few' and 'not enough' mean more, 'too many' takes a step instead of all. 'foes 20' and 'half the foes' work. Remi no longer talks about a room that nobody sees. 'Back to a room and 3 foes' gives 3 foes.",
+  "Run and shoot: 'no foes' removes flyers and stoves too, 'only the boss' and 'no enemies only boss' keep the big one. Dials can be set by name and number (rate 80, recoil 0, sparks speed 20). Also mended: rapid fire, shoot less, 'flyers 0'. 'Louder gun' gets an honest answer instead of changing all sounds.",
+  "Names: 'call it Emma and make it pink' is Emma, 'call it Zoe please' is Zoe, a name in quotation marks stays whole. 'Make him green and call him Bob' does the green and says that heroes carry no name.",
+  "Small talk and thanks get an answer and cost nothing: hello, thanks, ok, lol, help, reset, good night, danke, merci, gracias, bedankt. Greetings, thanks and 'for my little brother' are taken off a wish.",
+  "stop, mute, silence, music only, no noise, super, mega. 'No jump' gives the lowest jump and says why there has to be one.",
+  "Contradictions ('make it night and make it day', also on two lines) go to the ask, and he does not say the part that was taken back.",
+  "'Make it darker but not night' is evening, for free. 'Dark but not night' too.",
+  "Odd words: 'Skin: red now' instead of 'Skin as painted to red', 'The big one: gone' instead of 'Big ones 1 to 0', 'Kind of game: Run and shoot' instead of 'Find the light to Run and shoot', 'more coins' instead of 'more of coins'.",
+  "Dutch, German, Spanish and French have more small words (apron, scarf, few, for my brother, stop). Typing mistakes such as froggy, bleu, monneys, musik are heard."
+ ],
+ "notMended": [
+  "A lone 'more' or 'less', 'spikes away', 'all foes gone', 'turn off everything', 'bring the foes back' still go to the ask although they could be free or a question back.",
+  "Tagalog wishes in the exam still go to the ask: Remi has no such word table.",
+  "'Flyers shoot slower' and 'stoves shoot faster' go to the ask, because the sparks dial counts for all of them, not for one sort."
+ ],
+ "commits": [
+  "a7372a1e Remi: what is named in a wish is found again in what changed",
+  "9906e910 Remi: more sentences by eye, and what they showed",
+  "75d253a9 Remi: the browser test follows the words of the receipt"
+ ],
+ "tests": "Page tests: 221 of 221 pass (209 before). Red before, green after: the first version of the new file, with 224 sentences, fails 11 of its 12 tests against the page as it was before; the 12th only counts the sentences. The 34 sentences added later were not run against the old page. Browser, on the built page of commit 9906e910: desk, phone, kinds and roofs-desk green in the first run. The part ask was red there, with the same 2 checks failing on desk and on phone, because they held the old wording. After these followed, the whole part ask ran green (175 checks). No page file changed after that build. Everything ran with the pretend agent.",
+ "changedTests": [
+  "tests/named.test.js: new",
+  "tests/exact.test.js: the receipt for a red hero is 'Skin: red now', with two more exact receipts beside it (back to painted, and red to leaf green)",
+  "tests/kinds.test.js: the receipt must begin with 'Kind of game: Endless run' instead of containing 'Find the light to Endless run'",
+  "tests/helper.test.js: the usual wish that is asked for is 'turn the sun down a bit' instead of 'make it darker but not night', which is free now. All checks are otherwise the same",
+  "tests/browser.cjs: the same wish, and the receipt 'Kind of game: Run and shoot'. The checks are as strict",
+  "tests/pretend.js: the pretend agent has the same evening answer for 'turn the sun down a bit'. Its old answer stays, and exam.json is untouched"
+ ],
+ "weak": [
+  "These are word rules. In two rounds of fresh sentences of my own, each still showed several that were free and wrong. Those I saw are mended, but more will exist.",
+  "When a wish goes to the ask, the line below the game may still have done half of it. He names the missing part in most cases, but not all: 'blue light at night' and 'a bigger jump' only show the ask button.",
+  "In a wish of three or more parts he says two sentences. The list of changes shows all of them.",
+  "The first room has one foe, so 'easier' there means no foes at all, as before.",
+  "Joining with branch remi-more: a dry run shows conflicts in README.md, page/helper.js, page/index.html, page/wish.js, page/words.js and tests/helper.test.js. Afterwards the sentences about foe speed, foe strength and double jumps in named.test.js have to follow, because that branch makes some of them possible. TOPICS in named.js already allows for foes., skills. and goal.. That branch's copies of helper.test.js, browser.cjs and pretend.js still use 'make it darker but not night' as the paid wish."
+ ],
+ "notChecked": [
+  "No real AI and no real request, so what a real agent makes of the wishes that go to the ask is not checked.",
+  "No native speaker looked at the Dutch, German, Spanish and French sentences.",
+  "The Godot tests and the other browser parts (moves, friend, project, shelf, odd, roofs on the phone and in landscape) were not run. Nothing in godot/ was changed.",
+  "The joined state with the other worktree was not built or tested.",
+  "Only 3 of the browser pictures were looked at by eye."
+ ],
+ "pictures": [
+  "/tmp/claude-0/s/718680101925/scratchpad/ai/words/pics/ask/more-desk-kind.png",
+  "/tmp/claude-0/s/718680101925/scratchpad/ai/words/pics/ask/ask-desk-card.png",
+  "/tmp/claude-0/s/718680101925/scratchpad/ai/words/pics/ask/more-phone-line.png"
+ ]
+}
