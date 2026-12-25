@@ -151,13 +151,20 @@ func _waddles(m: PntFrogMoves, c: String, t: float) -> PackedFloat32Array:
 	p[PntPose.TIP] -= 11.0 * side
 	p[PntPose.LEAN] += 3.0 * cos(TAU * 2.0 * (u - 0.05))
 	p[PntPose.TILT] += 7.0 * sin(TAU * (u - 0.10))
-	p[PntPose.NOD] += 4.0 * cos(TAU * 2.0 * (u - 0.42)) - 7.0 * sin(TAU * _far / 5.0)
-	p[PntPose.LOOK] += 16.0 * sin(TAU * _far / 7.0)
+	p[PntPose.NOD] += 4.0 * cos(TAU * 2.0 * (u - 0.42)) - (0.0 if m.struts else 7.0 * sin(TAU * _far / 5.0))
+	p[PntPose.LOOK] += 0.0 if m.struts else 16.0 * sin(TAU * _far / 7.0)
 	p[PntPose.HAND_L] += 0.17 * ahead
 	p[PntPose.HAND_L + 1] += 0.055 * ahead * ahead
 	p[PntPose.HAND_R] -= 0.012 * ahead
 	p[PntPose.HAND_R + 1] += 0.018 * cos(TAU * 2.0 * (u - 0.40))
 	p[PntPose.AIM] += 6.0 * cos(TAU * 2.0 * (u - 0.46)) + 3.0 * ahead
+	if m.struts and m.solve != null:             # in the best of moods: his pencil wheels before him while he walks, the same picture again after each round
+		var a := deg_to_rad(70.0) - TAU * m.wheels
+		m.solve.spins = Vector3(cos(a) * TWIRL_FLAT, sin(a), cos(a) * sqrt(1.0 - TWIRL_FLAT * TWIRL_FLAT)).normalized()
+		m.solve.wheels_by = 1.0
+		m.solve.hub = TWIRL_HUB + Vector3(0.018 * cos(a), 0.018 * sin(a), 0.0)
+		p[PntPose.BOTH] = 0.0
+		p[PntPose.TWIST] += 4.0 * sin(a)
 	return p
 
 
@@ -431,7 +438,7 @@ func lives(m: PntFrogMoves, p: PackedFloat32Array) -> PackedFloat32Array:
 	return p
 
 
-const TWIRLS: Vector4 = Vector4(7.0, 13.0, 34.0, 42.0)       # steps: it begins to turn, turns with full speed, slows down, lies in both hands
+const TWIRLS: Vector4 = Vector4(7.0, 13.0, 33.0, 43.0)       # steps: it begins to turn, turns with full speed, slows down, lies in both hands
 const TWIRL_TURNS: float = 2.75            # times round
 const FLICKS: Vector4 = Vector4(2.0, 11.0, 26.0, 33.0)       # the same for the way out of the great swing
 const FLICK_TURNS: float = 2.0
@@ -463,6 +470,7 @@ func _twirls(m: PntFrogMoves, p: PackedFloat32Array, t: float, when: Vector4, tu
 		wheel = Vector3(cos(a) * TWIRL_FLAT, sin(a), cos(a) * sqrt(1.0 - TWIRL_FLAT * TWIRL_FLAT)).normalized()
 		wheel = _twirl_from.slerp(wheel, smoothstep(when.x, when.y, t + 1.0)).normalized() if _twirl_from.dot(wheel) > -0.95 else wheel         # out of where it lies now, softly
 	m.solve.spins = wheel
+	m.solve.wheels_by = smoothstep(when.x, when.y + 7.0, t) * (1.0 - smoothstep(when.z, when.w - 1.0, t))
 	p[PntPose.BOTH] = 0.0                         # one hand does it
 	var leans := Vector3(maxf(m.solve.place("head").x - TWIRL_HEAD, 0.0) * 0.75, 0.0, 0.0)         # still bent over the last blow: it wheels that much further before his face
 	if m.act == "flick":

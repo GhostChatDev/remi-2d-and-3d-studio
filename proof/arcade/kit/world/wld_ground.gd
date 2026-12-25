@@ -19,6 +19,7 @@ var level: WldLevel
 var line: PackedInt32Array = []      # y of the ground for each px of x
 var boards: Array = []               # what one can jump up through: [{"from", "to", "line": PackedInt32Array, "wears"}]
 var pieces: Array = []               # the smoothed lines, for the picture: [{"points", "wears"}]
+var _breaks: PackedInt32Array = []   # where the earth ends or makes a step
 var _carry: Dictionary = {}          # half width -> PackedInt32Array: what carries a box of that width with its middle at x
 
 
@@ -123,6 +124,24 @@ func top(x: float) -> int:
 	return line[clampi(roundi(x), 0, line.size() - 1)]
 
 
+## Is it earth without a gap, a step or a deck from here to there?
+func is_whole(from: float, to: float) -> bool:
+	if from < 0.0 or to >= line.size() - 4:
+		return false
+	if _breaks.is_empty():
+		_breaks.append(-1)
+		for x in line.size() - 4:
+			if line[x] >= NOTHING or absi(line[x + 4] - line[x]) > 12:
+				_breaks.append(x)
+	var i := _breaks.bsearch(int(from) - 4)
+	if i < _breaks.size() and _breaks[i] <= to:
+		return false
+	for b: Dictionary in boards:
+		if b.to >= from and b.from <= to:
+			return false
+	return true
+
+
 ## The first floor at x that lies at from_y or under it.
 func stands(x: float, from_y: float) -> int:
 	var best := top(x) if top(x) >= from_y else NOTHING
@@ -185,6 +204,12 @@ func kind(_x: int, _y: int) -> int:
 
 
 ## What carries a box so wide, with its middle at x: the highest ground under it, where a corner that lies aside counts as lower.
+## Reckons at once for boxes of these widths. The first question of a new width takes some thousandths of a second: ask before the fight, not in it.
+func ready_for(widths: Array) -> void:
+	for w: int in widths:
+		_carries(_half(w), 0)
+
+
 func _carries(half: int, x: int) -> int:
 	if not _carry.has(half):
 		_carry[half] = _reckon(half)

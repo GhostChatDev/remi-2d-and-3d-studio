@@ -47,6 +47,8 @@ func _ready() -> void:
 	view = ActPixelView.new(Vector2i(1920, 1080))
 	add_child(view)
 	scaler = ActScaler.on(view)
+	Engine.max_physics_steps_per_frame = 3       # after a hitch the game goes on, it does not run after the lost time
+	PntSkin.thrifty = DisplayServer.get_name() != "headless"
 	scaler.changed.connect(_drawn)
 	_picture()
 	view.world.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -83,7 +85,7 @@ func _picture() -> void:
 	if now == _set:
 		return
 	_set = now
-	scaler.thirty(now[1] > 0)
+	scaler.paces([60, 30, 0][now[1]])
 	scaler.choose(MapSettings.PICTURES[now[0]])
 	_drawn(scaler.level)
 
@@ -103,7 +105,7 @@ func _says_speed() -> void:
 		_speed.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.add_child(_speed)
 	if _speed != null and Engine.get_process_frames() % 20 == 0:
-		_speed.text = "%d fps, %d %%" % [roundi(scaler.fps), roundi(view.part * 100.0)]
+		_speed.text = "%d fps   picture %d %%   reckoning %.1f ms" % [roundi(scaler.fps), roundi(view.part * 100.0), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0]
 
 
 ## The smallest pictures: figures are painted smaller too, and who only stands about is drawn every second step.
@@ -438,6 +440,8 @@ func _shows(t: TalThing) -> void:
 		"find":
 			if t.what == "old_letter":
 				things.show_at("nets", foot)
+			elif t.what == "odo_compass":            # it hangs at the broken lamp and swings a little
+				things.show_at("compass", foot + Vector2(-34, -246), 0.10 * sin(Engine.get_physics_frames() * 0.035))
 		"person":
 			if t.what == "post":
 				things.show_at("letter_box", foot)

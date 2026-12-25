@@ -78,6 +78,12 @@ func over_there(x: float) -> Vector2:
 	for w: Dictionary in stage.place.level.waters:
 		if x > w.from - 60.0 and x < w.to + 60.0:
 			var to: float = w.to + 90.0 if from < x else w.from - 90.0
+			var way := signf(x - from) if from != x else 1.0
+			for k in range(0, int(absf(to - x)), 20):       # planks over it are nearer than its far shore
+				var dry := x + way * k
+				if [-80.0, 0.0, 80.0].all(func(d: float) -> bool: return not stage.is_wet(dry + d)):
+					to = dry
+					break
 			if to > 100.0 and to < stage.wide() - 100.0 and not play.way.is_barred(from, to):
 				return stage.stands(to)
 			stage.remi.facing = -1 if from < x else 1

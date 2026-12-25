@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://blqvhuk0b1sdp"
+path="res://.godot/imported/grass.webp-0fef071b564428f7c368bb10466b0b52.image"
+
+[deps]
+
+source_file="res://game/places/ferry_road/grass.webp"
+dest_files=["res://.godot/imported/grass.webp-0fef071b564428f7c368bb10466b0b52.image"]
+
+[params]
+

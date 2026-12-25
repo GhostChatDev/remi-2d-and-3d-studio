@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b8fr2u1hxl35t"
+path="res://.godot/imported/ground.webp-dec131a7628efb2b0a081f4f375ed900.image"
+
+[deps]
+
+source_file="res://game/places/ferry_road/ground.webp"
+dest_files=["res://.godot/imported/ground.webp-dec131a7628efb2b0a081f4f375ed900.image"]
+
+[params]
+

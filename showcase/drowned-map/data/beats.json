@@ -47,6 +47,14 @@
 		{"id": "over", "do": "now", "clears": true, "thought": "ditch_done", "music": "meadow"},
 		{"id": "lamp", "do": "ask", "ask": "flag lamp_lit", "hint": "lamp", "goal": "first_light"},
 		{"id": "lit", "do": "moment", "moment": "lit", "hour": 21.2, "music": "none"},
-		{"id": "after", "do": "now", "talk": "lamp_after", "line": "end.line", "does": ["set told"], "music": "first_lamp"}
+		{"id": "after", "do": "now", "talk": "lamp_after", "line": "end.line", "does": ["set told", "start ferry"], "music": "first_lamp"}
+	],
+	"jetties": [
+		{"id": "planks", "do": "reach", "at": 420, "to": 3040, "thought": "jetties_planks", "sign": [610, "leap", "act_jump"], "hint": "planks", "goal": 3040},
+		{"id": "first", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 1.6, "foes": ["nibbler", "nibbler_small", "nibbler_long", "nibbler", "flitter"], "turns": 2, "hint": "strokes", "music": "fight"},
+		{"id": "compass", "do": "ask", "ask": "flag compass", "hint": "compass", "goal": "odo_compass", "music": "meadow"},
+		{"id": "crowd", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 2, "foes": ["nibbler", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "nibbler_long", "nibbler"], "turns": 2, "talk": "jetties_crowd", "sign": [3720, "compass", "act_special"], "sign_stays": true, "hint": "compass_whirl", "music": "fight"},
+		{"id": "swarm", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 2.4, "foes": ["nibbler_small", "nibbler_small", "flitter", "nibbler", "nibbler_small", "nibbler_small", "flitter_pale", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "old_nibbler"], "turns": 3, "hint": "compass_whirl", "music": "fight"},
+		{"id": "over", "do": "now", "clears": true, "talk": "jetties_done", "music": "meadow"}
 	]
 }

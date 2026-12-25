@@ -91,6 +91,7 @@ func step() -> void:
 	if turns:
 		game.play.guide.refuses("map_ui.shut_back")
 	elif to.has("no"):
-		game.play.guide.refuses(game.play.beats.now().get("shut", "map_ui.shut" if stage.room == "landing" else "map_ui.shut_foes"))
-	elif stage.room == "ditch" and side == "right":
-		game.play.guide.refuses("map_ui.not_drawn" if "lamp_lit" in game.tale.now.flags else "map_ui.lamp_first")
+		var why := "map_ui.shut" if stage.room == "landing" else "map_ui.lamp_first" if stage.room == "ditch" and "ditch" in game.tale.now.cleared else "map_ui.shut_foes"
+		game.play.guide.refuses(game.play.beats.now().get("shut", why))
+	elif side == "right" and stage.room != "landing":
+		game.play.guide.refuses("map_ui.not_drawn")

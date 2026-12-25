@@ -103,12 +103,17 @@ func _doors() -> void:
 		check(tale.map.door(way[i], "L").get("to", "") == (["landing"] + way)[i], way[i] + ": the way back is always free")
 		tale.clear_room(way[i])
 		check(tale.map.door(way[i], "R").get("to", "") == way[i + 1], way[i] + ": then it opens")
+	tale.enter("ditch", "L")
+	tale.clear_room("ditch")
+	check(tale.map.door("ditch", "R").has("no"), "ditch: the way on waits for the lamp")
+	tale.set_flag("lamp_lit", true)
+	check(tale.map.door("ditch", "R").get("to", "") == "jetties", "then the ferry road is open")
 
 
 ## Each room of the meadow has its own page of things (tools/room_sheets.py): what its level.txt sets down has to be on it.
 func _pages() -> void:
-	for room in ["field", "willow_bank", "broken_lamp", "ditch"]:
-		var home: String = "res://game/places/lantern_meadow/%s/" % room
+	for room in ["field", "willow_bank", "broken_lamp", "ditch", "jetties"]:
+		var home: String = "res://game/%s/" % MapStage.book()[room].place
 		var page: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(home + "place.json"))
 		var there: Array = page.props.map(func(p: Dictionary) -> String: return p.id)
 		var lacks: Array[String] = []

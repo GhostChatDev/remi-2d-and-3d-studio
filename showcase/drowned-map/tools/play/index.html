@@ -2,66 +2,147 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Remi and the Drowned Map</title>
-<meta name="claude:search" content="A playable painted 2D combo game in the browser: Remi, a small frog, fights with a giant pencil. Played with a controller, a keyboard or thumbs. A sunset harbour picture with a loading bar and one Play button opens it.">
+<meta name="claude:search" content="A playable painted 2D combo game in the browser: Remi, a small frog, fights with a giant pencil. Played with a controller, a keyboard or thumbs. It opens on a lantern-lit harbour at dusk where Remi strolls in, wheeling his pencil, while the game loads.">
 <style>
+@font-face{font-family:Hand;src:url(hand.ttf);font-display:block}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#1e1826;color:#fff3dc;font:17px/1.45 "Trebuchet MS",ui-rounded,system-ui,sans-serif;overflow:hidden;touch-action:none}
-canvas{position:fixed;inset:0;display:block;outline:0}
-#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding:20px 20px 5vh;text-align:center;background:linear-gradient(#1e182600 24%,#1e1826 54%),#1e1826 url(splash.jpg) center/cover}
-#start.off{display:none}
-button{min-height:60px;min-width:220px;padding:12px 40px;border:0;border-radius:30px;background:#ff8a2a;color:#2a1206;font:700 24px/1 "Trebuchet MS",ui-rounded,system-ui,sans-serif;cursor:pointer}
-button:disabled{background:#6b5a52;color:#e9dccb;cursor:default}
-button:focus-visible{outline:4px solid #fff3dc;outline-offset:3px}
-.bar{width:min(420px,84vw);height:12px;border-radius:6px;background:#fff3dc33;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#ff8a2a}
-p{margin:0;max-width:640px;text-shadow:0 1px 4px #000}
-#pad{font-weight:700}
-@media(max-height:460px){#start{gap:8px;padding-bottom:12px;font-size:15px}button{min-height:48px;font-size:20px}}
+html,body{margin:0;height:100%;background:#15121f;color:#fff3dc;font:16px/1.4 "Trebuchet MS",ui-rounded,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#canvas{position:fixed;inset:0;display:block;outline:0}
+#start{position:fixed;inset:0;overflow:hidden;background:#15121f;transition:opacity .5s}
+#start.off{opacity:0;pointer-events:none}
+/* the painting: 1920 x 1400, he walks at 1116 of it. The script lays it so that the jetty is always at the same height of the page. */
+#world{position:absolute;left:0;top:0;width:1920px;height:1400px;transform-origin:0 0;background:url(landing.webp) 0 0/100% 100%;opacity:0;transition:opacity .7s}
+#world.on{opacity:1}
+#remi{position:absolute;left:0;top:0;width:440px;height:416px;will-change:transform;visibility:hidden}
+#remi i{position:absolute;inset:0;background-size:3080px 1248px;visibility:hidden;filter:brightness(1.16)}
+#walk{background-image:url(walk.webp)}#stand{background-image:url(stand.webp)}
+#shade{position:absolute;left:96px;top:374px;width:220px;height:20px;border-radius:50%;background:radial-gradient(closest-side,#170d18b0,#170d1800)}
+.spark{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(#fff6c8,#ffc65a 35%,#ffb03c00 70%);animation:fly var(--t) ease-in-out infinite alternate,blink calc(var(--t) * .37) ease-in-out infinite alternate}
+@keyframes fly{to{transform:translate(var(--x),var(--y))}}
+@keyframes blink{from{opacity:.1}to{opacity:.95}}
+#start::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#17122a66,#17122a00 40%),linear-gradient(#15121f00 66%,#15121fd0 80%,#15121f 97%)}
+#name{position:absolute;z-index:2;left:50%;top:max(2.5vh,env(safe-area-inset-top));transform:translateX(-50%);width:min(88vw,92vh,640px);height:auto;filter:drop-shadow(0 6px 18px #1a102866)}
+#desk{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:0 max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+/* the bar: a pencil draws its line */
+#line{position:relative;width:min(560px,82vw);height:26px}
+#line .way{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tip{position:absolute;left:0;top:13px;width:92px;height:16px;transform-origin:100% 50%;transform:translate(-92px,-8px) rotate(28deg);transition:opacity .4s}
+.row{display:grid;place-items:center;min-height:58px}
+.row>*{grid-area:1/1}
+#said{pointer-events:none;font:26px/1.1 Hand,"Trebuchet MS",sans-serif;margin:0;transition:opacity .3s}
+#go{min-height:56px;min-width:230px;padding:8px 44px 10px;border:0;border-radius:14px 18px 15px 20px;background:#ff9a35;box-shadow:inset 0 -5px 0 #c85a16,0 8px 24px #0009;color:#2a1206;font:34px/1 Hand,"Trebuchet MS",sans-serif;cursor:pointer;transition:opacity .35s,transform .12s}
+#go:hover{background:#ffab52}#go:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #c85a16,0 4px 12px #0009}
+#go:focus-visible{outline:4px solid #fff3dc;outline-offset:4px}
+#go[hidden]{display:grid;opacity:0;pointer-events:none}
+#pad{margin:0;font-size:15px;color:#e6d5c4;text-wrap:balance}
+@media(max-height:460px){#name{width:min(46vw,84vh)}#desk{gap:4px;padding-bottom:max(8px,env(safe-area-inset-bottom))}.row{min-height:46px}#go{min-height:46px;font-size:28px}#said{font-size:22px}#pad{font-size:13px}#line{height:18px}#tip{top:9px}}
 </style>
 </head>
 <body>
 <canvas id="canvas" tabindex="-1">This browser can not show the game.</canvas>
 <main id="start">
-  <p id="pad" role="status">Controller: connect it by Bluetooth, then press any button on it.</p>
-  <p id="how">Your moves: → → □, ↓ → □, ↓ ↑ □, ← → □. Hold L1, tap R1. All of them stand under Options, “All his moves”.</p>
-  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-  <button id="go" type="button" disabled>Loading</button>
-  <p id="said" role="status">60 MB, so better on Wi-Fi.</p>
+  <div id="world"><div id="remi" role="img" aria-label="Remi the frog strolls along the jetty and wheels his giant pencil"><span id="shade"></span><i id="walk"></i><i id="stand"></i></div></div>
+  <img id="name" src="name.webp" width="1000" height="450" alt="Remi and the Drowned Map">
+  <div id="desk">
+    <div id="line" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <svg class="way" viewBox="0 0 560 26" preserveAspectRatio="none" fill="none" stroke-linecap="round"><path d="M4 14C60 9 90 18 150 13S260 17 330 12S450 17 556 13" stroke="#fff3dc" stroke-opacity=".28" stroke-width="3" stroke-dasharray="1 9"/><path id="drawn" pathLength="100" d="M4 14C60 9 90 18 150 13S260 17 330 12S450 17 556 13" stroke="#ffb04a" stroke-width="5" stroke-dasharray="0 200"/></svg>
+      <svg id="tip" viewBox="0 0 92 16" aria-hidden="true"><path d="M1 2h9v12H1z" fill="#ef9a94"/><path d="M10 2h7v12h-7z" fill="#aab4ba"/><path d="M17 2h55v4H17z" fill="#ffc060"/><path d="M17 6h55v4H17z" fill="#f28a2c"/><path d="M17 10h55v4H17z" fill="#b8551a"/><path d="M72 2l13 4.6v2.8L72 14z" fill="#f3d9a6"/><path d="M84 6.3L92 8l-8 1.7z" fill="#231d2b"/><path d="M1 2h71l20 6-20 6H1z" fill="none" stroke="#231d2b" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="row"><p id="said" role="status">Sharpening the pencil</p><button id="go" type="button" hidden>Play</button></div>
+    <p id="pad" role="status">Controller, keyboard or thumbs. For a controller: connect it by Bluetooth, then press any button on it.</p>
+  </div>
 </main>
 <script src="index.js"></script>
 <script>
 {
-  const $ = (id) => document.getElementById(id), MB = 1e6;
-  const FILES = [['index.wasm', 31992315], ['game_0.wasm', 17500000], ['game_1.wasm', 16530116]], all = FILES.reduce((n, f) => n + f[1], 0), got = [0, 0, 0];
-  const show = () => { const n = got.reduce((a, b) => a + b, 0); $('bar').style.width = Math.min(100, n / all * 100) + '%'; $('said').textContent = Math.round(n / MB) + ' of ' + Math.round(all / MB) + ' MB. Better on Wi-Fi.'; };
-  /** One file as it comes in, so that the bar tells the truth. */
+  const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // --- he strolls in, stands, and strolls out again when it begins ---
+  const FEET = 1116, FOCUS = 860, FRAMES = 21, ACROSS = 7, STEP = 192 / FRAMES, FOOT = [200, 384];      // px of the painting; 192 of them in one round of his stroll
+  let scale = 1, left = 0, x = -300, frame = 0, part = 'walk', goal = FOCUS, seen = false, last = 0;
+  function lay() {
+    const w = innerWidth, h = innerHeight, at = h * (h > w ? 0.70 : 0.66);
+    scale = Math.max(w / 1920, at / FEET, (h > w ? 0.62 : 0.5) * Math.min(1, h / 700));
+    left = Math.min(0, Math.max(w - 1920 * scale, w / 2 - FOCUS * scale));
+    $('world').style.transform = `translate(${left}px,${at - FEET * scale}px) scale(${scale})`;
+    goal = part === 'out' ? goal : (w / 2 - left) / scale - 30;
+  }
+  addEventListener('resize', () => $('start') && lay()); lay();
+  function draw() {
+    const who = part === 'stand' ? 'stand' : 'walk';
+    $('walk').style.visibility = who === 'walk' ? 'visible' : 'hidden'; $('stand').style.visibility = who === 'stand' ? 'visible' : 'hidden';
+    $(who).style.backgroundPosition = `${-(frame % ACROSS) * 440}px ${-Math.floor(frame / ACROSS) * 416}px`;
+    $('remi').style.transform = `translate(${x - FOOT[0]}px,${FEET - FOOT[1]}px)`;
+  }
+  function step(now) {
+    if (!$('start')) return;                     // the game runs: nothing of this page costs it time
+    requestAnimationFrame(step);
+    if (!seen || now - last < 32) return;
+    last = now - last > 200 ? now : last + 33.3;
+    frame = (frame + 1) % FRAMES;
+    if (part !== 'stand') { x += STEP; if (part === 'walk' && x >= goal && frame === 0) part = 'stand'; }
+    draw();
+  }
+  const pictures = ['landing', 'walk', 'stand'].map((n) => { const i = new Image(); i.src = n + '.webp'; return i.decode().catch(() => {}); });
+  pictures[0].then(() => $('world').classList.add('on'));
+  Promise.all(pictures).then(() => {
+    seen = true; $('remi').style.visibility = 'visible';
+    x = calm ? goal : Math.max(-260, -left / scale - 260); if (calm) part = 'stand';
+    draw(); if (!calm) requestAnimationFrame(step);
+  });
+  if (!calm) for (let i = 0; i < 9; i++) { const s = document.createElement('span'); s.className = 'spark'; s.style.cssText = `left:${300 + (i * 211) % 1300}px;top:${760 + (i * 97) % 320}px;--x:${(i % 2 ? -1 : 1) * (40 + i * 9)}px;--y:${-30 - i * 7}px;--t:${3 + i * .6}s`; $('world').append(s); }
+
+  // --- the game comes in ---
+  const FILES = [['index_z.wasm', 8092644], ['game_0.wasm', 17500000], ['game_1.wasm', 16530116]], all = FILES.reduce((n, f) => n + f[1], 0), got = [0, 0, 0];
+  const show = () => {
+    const k = Math.min(100, got.reduce((a, b) => a + b, 0) / all * 100);
+    $('drawn').setAttribute('stroke-dasharray', k + ' 200'); $('tip').style.left = k + '%'; $('line').setAttribute('aria-valuenow', Math.round(k));
+    $('said').textContent = 'Sharpening the pencil  ' + Math.round(k) + ' %';
+  };
+  show();
+  /** One file as it comes in, so that the line tells the truth. */
   async function load(i) {
     const r = await fetch(FILES[i][0]); if (!r.ok) throw new Error(FILES[i][0] + ': ' + r.status);
     const parts = [], from = r.body.getReader();
     for (;;) { const { done, value } = await from.read(); if (done) break; parts.push(value); got[i] += value.length; show(); }
     if (got[i] !== FILES[i][1]) throw new Error(FILES[i][0] + ' came only in part');
-    return parts;
+    return new Blob(parts);
   }
+  /** The engine comes packed, a quarter of its size. */
+  const unpack = (b) => new Response(b.stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } }).blob();
   const real = window.fetch.bind(window), mem = {};
   window.fetch = (what, how) => { const name = String(what && what.url || what).split('?')[0].split('/').pop(); return mem[name] ? Promise.resolve(new Response(mem[name], { status: 200, headers: { 'Content-Type': mem[name].type } })) : real(what, how); };
-  Promise.all([load(0), load(1), load(2)]).then(([w, a, b]) => {
-    mem['index.wasm'] = new Blob(w, { type: 'application/wasm' }); mem['index.pck'] = new Blob([...a, ...b], { type: 'application/octet-stream' });
-    $('go').disabled = false; $('go').textContent = 'Play'; $('said').textContent = 'Ready. A phone is best held sideways.'; $('go').focus();
-  }).catch((e) => { $('said').textContent = 'It did not load (' + e.message + '). Open the page again.'; });
-  let timer = 0;
-  function look() {
-    let pads = []; try { pads = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean); } catch (e) { $('pad').textContent = 'This page may not use a controller here. Open it in the browser itself. Keys and thumbs work.'; clearInterval(timer); return; }
-    if (pads.length) $('pad').textContent = 'Controller found: ' + pads[0].id.replace(/\s*\(.*$/, '');
+  Promise.all([load(0).then(unpack), load(1), load(2)]).then(([w, a, b]) => {
+    mem['index.wasm'] = new Blob([w], { type: 'application/wasm' }); mem['index.pck'] = new Blob([a, b], { type: 'application/octet-stream' });
+    $('said').style.opacity = 0; $('tip').style.opacity = 0; $('go').hidden = false; $('go').focus({ preventScroll: true });
+  }).catch((e) => { $('said').textContent = 'It did not load. Please open the page again.'; $('pad').textContent = e.message; });
+  // a phone's screen has more dots than an eye sees there: 900 on its short side are enough, and each one less makes it quicker
+  if (matchMedia('(pointer: coarse)').matches) { const real_ = devicePixelRatio, most = Math.min(real_, Math.max(1, 900 / Math.min(innerWidth, innerHeight))); try { Object.defineProperty(window, 'devicePixelRatio', { get: () => most, configurable: true }); } catch (e) { /* then with all of them */ } }
+  // twice in each picture the engine asks the graphics card what it told it a moment ago, and the whole game waits for the answer: here it gets it at once
+  if (window.WebGL2RenderingContext) {
+    const P = WebGL2RenderingContext.prototype, bind = P.bindFramebuffer, cut = P.scissor, ask = P.getParameter, away = P.deleteFramebuffer;
+    P.bindFramebuffer = function (to, f) { if (to !== 0x8CA8) this.now_ = f; return bind.call(this, to, f); };
+    P.scissor = function (x, y, w, h) { this.cut_ = [x, y, w, h]; return cut.call(this, x, y, w, h); };
+    P.deleteFramebuffer = function (f) { if (this.now_ === f) this.now_ = null; return away.call(this, f); };
+    P.getParameter = function (what) { return what === 0x8CA6 && this.now_ !== undefined ? this.now_ : what === 0x0C11 && this.cut_ ? new Int32Array(this.cut_) : ask.call(this, what); };
   }
-  timer = setInterval(look, 400); addEventListener('gamepadconnected', look);
+  let timer = 0, held = true;
+  function look() {
+    if (!$('start')) return;
+    let pads = []; try { pads = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean); } catch (e) { $('pad').textContent = 'This page may not use a controller here. Open it in the browser itself. Keys and thumbs work.'; clearInterval(timer); return; }
+    if (!pads.length) return;
+    $('pad').textContent = 'Controller found: ' + pads[0].id.replace(/\s*\(.*$/, '') + '. Tap Play, or press a button on it.';
+    const down = pads.some((p) => p.buttons.some((b) => b.pressed)); if (down && !held && !$('go').hidden && !$('go').disabled) $('go').click(); held = down;
+  }
+  timer = setInterval(look, 120); addEventListener('gamepadconnected', look);
   $('go').addEventListener('click', async () => {
-    $('go').disabled = true; $('go').textContent = 'Starting';
+    $('go').disabled = true; $('go').hidden = true; $('said').textContent = 'Here we go'; $('said').style.opacity = 1; if (!calm) part = 'out';
     try { const f = document.documentElement.requestFullscreen; if (f) f.call(document.documentElement).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) { /* it plays in the window too */ }
     const lacks = Engine.getMissingFeatures({ threads: false }); if (lacks.length) { $('said').textContent = 'This browser lacks something the game needs: ' + lacks.join(', '); return; }
+    if (!calm) await new Promise((r) => setTimeout(r, 900));          // he sets off before the engine takes the machine
     const engine = new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: true, fileSizes: { 'index.pck': 34030116, 'index.wasm': 31992315 }, focusCanvas: true, gdextensionLibs: [], canvas: $('canvas') });
-    engine.startGame({}).then(() => { clearInterval(timer); $('start').className = 'off'; $('canvas').focus(); }, (e) => { $('said').textContent = 'It did not start: ' + (e.message || e); });
+    engine.startGame({}).then(() => { clearInterval(timer); $('start').classList.add('off'); setTimeout(() => $('start').remove(), 700); $('canvas').focus(); }, (e) => { $('said').textContent = 'It did not start: ' + (e.message || e); });
   });
 }
 </script>

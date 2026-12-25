@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://kxw60adhxuf4"
+path="res://.godot/imported/isles.webp-454c233d5c224c2c964e06b9f6287238.image"
+
+[deps]
+
+source_file="res://game/places/ferry_road/isles.webp"
+dest_files=["res://.godot/imported/isles.webp-454c233d5c224c2c964e06b9f6287238.image"]
+
+[params]
+

@@ -15,6 +15,14 @@
 				{"aims": [{"do": "find", "what": "first_light"}]}],
 			"surprise": {"after": 3, "does": ["give first_light_mark"]},
 			"gives": {"xp": 60}},
+		"ferry": {
+			"kind": "main", "giver": "",
+			"steps": [
+				{"aims": [{"do": "reach", "what": "jetties"}]},
+				{"aims": [{"do": "find", "what": "odo_compass"}]}
+			],
+			"gives": {"xp": 60}
+		},
 		"nets": {
 			"kind": "side", "giver": "dorrit", "needs": "not flag dark",
 			"steps": [

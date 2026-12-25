@@ -22,6 +22,8 @@ var wet: bool = false
 var tones: Array[Color] = DUST             # of the ground; a place may set its own
 var bits: Array[Dictionary] = []
 var _dice := RandomNumberGenerator.new()
+var _pack := ActBatch.new()
+var _shown: bool = false
 
 
 static func wear(who: ActBody, skin: PntSkin) -> RemiFeel:
@@ -195,7 +197,9 @@ func _physics_process(_delta: float) -> void:
 				b.v = Vector2(b.v.x * 0.97, b.v.y + tall * 0.0022)
 				b.turn += b.v.x * 0.03
 		bits = bits.filter(func(b: Dictionary) -> bool: return b.age < b.lives)
-	queue_redraw()
+	if _shown or not bits.is_empty():
+		queue_redraw()
+	_shown = not bits.is_empty()
 
 
 func _draw() -> void:
@@ -211,6 +215,7 @@ func _draw() -> void:
 			"dot": _dot(b)
 			"leaf": _leaf(b)
 			"splinter": _splinter(b)
+	_pack.flush(self)
 
 
 ## A lump with an uneven edge that opens and then crumbles from its middle outwards.
@@ -222,7 +227,7 @@ func _lump(b: Dictionary, tone: int) -> void:
 	for i in 14:
 		var a: float = TAU * i / 14.0 + b.turn
 		edge.append(mid + Vector2(cos(a), sin(a) * 0.62) * r * (1.0 + 0.13 * sin(a * 3.0 + b.turn * 2.0) + 0.07 * sin(a * 5.0 + tone)))
-	draw_colored_polygon(edge, Color(tones[tone], [0.32, 0.50, 0.46][tone] * (1.0 - smoothstep(0.22, 1.0, u))))
+	_pack.poly(edge, Color(tones[tone], [0.32, 0.50, 0.46][tone] * (1.0 - smoothstep(0.22, 1.0, u))))
 
 
 func _drop(b: Dictionary) -> void:
@@ -233,7 +238,7 @@ func _drop(b: Dictionary) -> void:
 	for tone in 3:
 		var k: float = [1.0, 0.72, 0.30][tone]
 		var at: Vector2 = b.at - Vector2(0.2, 0.25) * b.r * tone
-		draw_colored_polygon([at + way * b.r * 1.3 * k, at + side * k, at - way * b.r * 2.2 * k, at - side * k], Color(WATER[tone], 0.85 * fade))
+		_pack.poly([at + way * b.r * 1.3 * k, at + side * k, at - way * b.r * 2.2 * k, at - side * k], Color(WATER[tone], 0.85 * fade))
 
 
 func _scratch(b: Dictionary) -> void:
@@ -252,7 +257,7 @@ func _scratch(b: Dictionary) -> void:
 		var c: Vector2 = b.at + way * to
 		var m: Vector2 = a.lerp(c, 0.42) + bow
 		var side := way.orthogonal() * wide * 1.5
-		draw_colored_polygon([a, m + side, c, m - side], Color(pass_[0], pass_[2] * fade))
+		_pack.poly([a, m + side, c, m - side], Color(pass_[0], pass_[2] * fade))
 
 
 ## A ring that opens on water nobody sees: broader before than behind, uneven, light over dark.
@@ -273,7 +278,7 @@ func _ring(b: Dictionary) -> void:
 			outer.append(b.at + on * (r + k))
 			inner.append(b.at + on * (r - k * 0.5))
 		for i in 32:
-			draw_colored_polygon([outer[i], outer[i + 1], inner[i + 1], inner[i]], Color(WATER[tone], [0.70, 0.95, 1.0][tone] * fade))
+			_pack.poly([outer[i], outer[i + 1], inner[i + 1], inner[i]], Color(WATER[tone], [0.70, 0.95, 1.0][tone] * fade))
 
 
 ## The full stop he sets on the ground, pressed with a pencil: nearly black in its middle, where he pressed most, grainy at its edge, a small orange heart, a few crumbs of lead. It lies
@@ -282,26 +287,26 @@ func _dot(b: Dictionary) -> void:
 	var u: float = float(b.age) / b.lives
 	var r: float = b.r * smoothstep(-0.05, 0.10, u) * (1.0 + 0.10 * sin(minf(u * 9.0, PI)))
 	var fade := 1.0 - smoothstep(0.55, 1.0, u)
-	draw_set_transform(b.at, float(b.get("lies", 0.0)), Vector2(1.0, 0.30))
+	_pack.lies = Transform2D(float(b.get("lies", 0.0)), Vector2(1.0, 0.30), 0.0, b.at)
 	var grain := RandomNumberGenerator.new()
 	grain.seed = int(float(b.turn) * 1000.0)
 	for pass_: Array in [[1.0, 0.30], [0.90, 0.45], [0.78, 0.62], [0.60, 0.80]]:
 		var edge := PackedVector2Array()
 		for i in 40:
 			edge.append(Vector2.from_angle(TAU * i / 40.0) * maxf(r * pass_[0] * grain.randf_range(0.93, 1.05), 1.0))
-		draw_colored_polygon(edge, Color(LEAD, pass_[1] * fade))
+		_pack.poly(edge, Color(LEAD, pass_[1] * fade))
 	for i in 34:                                  # the strokes of the lead go round, and their ends are seen at the edge
 		var a := TAU * i / 34.0 + grain.randf_range(-0.1, 0.1)
 		var far := r * grain.randf_range(0.74, 1.10)
-		draw_line(Vector2.from_angle(a) * far, Vector2.from_angle(a + grain.randf_range(0.14, 0.34)) * far * grain.randf_range(0.94, 1.04), Color(LEAD, 0.75 * fade), tall * grain.randf_range(0.006, 0.014), true)
+		_pack.line(Vector2.from_angle(a) * far, Vector2.from_angle(a + grain.randf_range(0.14, 0.34)) * far * grain.randf_range(0.94, 1.04), Color(LEAD, 0.75 * fade), tall * grain.randf_range(0.006, 0.014))
 	var heart := PackedVector2Array()
 	for i in 18:
 		heart.append(Vector2(-0.10, -0.08) * r + Vector2.from_angle(TAU * i / 18.0) * maxf(r * 0.24 * grain.randf_range(0.88, 1.1), 1.0))
-	draw_colored_polygon(heart, Color(HEART, 0.95 * fade))
+	_pack.poly(heart, Color(HEART, 0.95 * fade))
 	for i in 9:
 		var a := grain.randf_range(0.0, TAU)
-		draw_circle(Vector2.from_angle(a) * r * grain.randf_range(1.12, 1.55), tall * grain.randf_range(0.006, 0.014), Color(LEAD, 0.8 * fade), true, -1.0, true)
-	draw_set_transform(Vector2.ZERO)
+		_pack.round(Vector2.from_angle(a) * r * grain.randf_range(1.12, 1.55), tall * grain.randf_range(0.006, 0.014), Color(LEAD, 0.8 * fade))
+	_pack.lies = Transform2D.IDENTITY
 
 
 ## How the ground lies there, radians.
@@ -330,9 +335,9 @@ func _leaf(b: Dictionary) -> void:
 			var a := lerpf(0.30, TAU - 0.30, i / 28.0)
 			edge.append(mid + Vector2(cos(a) * way, sin(a) * (0.24 - 0.06 * sin(PI * u))) * b.r * [1.0, 0.95, 0.80][tone] + Vector2(0, [0.016, 0.0, -0.004][tone] * tall))
 		edge.append(mid + Vector2(0.12 * way, 0) * b.r)
-		draw_colored_polygon(edge, Color([Color("#2f6a4c"), Color("#7dbb7c"), Color("#a5d694")][tone], [0.45, 0.40, 0.30][tone] * fade))
+		_pack.poly(edge, Color([Color("#2f6a4c"), Color("#7dbb7c"), Color("#a5d694")][tone], [0.45, 0.40, 0.30][tone] * fade), mid + Vector2(0.12 * way, 0) * b.r)
 	for a: float in [1.1, 2.1, 3.14, 4.2, 5.2]:
-		draw_line(mid + Vector2(0.10 * way, 0) * b.r, mid + Vector2(cos(a) * way, sin(a) * 0.22) * b.r * 0.86, Color("#e6f6cf", 0.45 * fade), tall * 0.006, true)
+		_pack.line(mid + Vector2(0.10 * way, 0) * b.r, mid + Vector2(cos(a) * way, sin(a) * 0.22) * b.r * 0.86, Color("#e6f6cf", 0.45 * fade), tall * 0.006)
 
 
 func _splinter(b: Dictionary) -> void:
@@ -341,5 +346,5 @@ func _splinter(b: Dictionary) -> void:
 	var side: Vector2 = way.orthogonal() * 0.22
 	var fade := 1.0 - smoothstep(0.6, 1.0, u)
 	var at: Vector2 = b.at
-	draw_colored_polygon([at + way * 1.2, at + side * 1.7, at - way, at - side * 1.7], Color(LEAD, 0.9 * fade))
-	draw_colored_polygon([at + way * 0.9, at + side, at - way * 0.7, at - side], Color(HEART, fade))
+	_pack.poly([at + way * 1.2, at + side * 1.7, at - way, at - side * 1.7], Color(LEAD, 0.9 * fade))
+	_pack.poly([at + way * 0.9, at + side, at - way * 0.7, at - side], Color(HEART, fade))

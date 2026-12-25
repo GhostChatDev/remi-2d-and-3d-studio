@@ -49,6 +49,11 @@ var holds_at: Vector2 = Vector2(0.94, 0.72)
 var spins: Vector3 = Vector3.ZERO          # his pencil is a rotor over his head and points there; both fists hold it in its middle, at `hub`
 var hub: Vector3 = Vector3.INF
 var lets_go: bool = false                   # no blow: when his far arm has no way to the wood, it waits
+var pace: float = 1.0                      # steps of time that go by from one pose() to the next
+const HUB_GOES: float = 0.085              # body heights a wheeling pencil's middle goes in a step against his hips
+var _hub_was: Vector3 = Vector3.INF
+var parries: bool = false                  # the wheel of a repel: it goes as fast as it has to
+var wheels_by: float = 1.0                 # how much his hand goes with a wheel, 0: it lies as it holds any shaft, for its beginning and its end
 var spins_from: Vector2 = Vector2.ZERO      # it wheels in one hand: how much his hand holds it as at the beginning or the end of that, 0 to 1, and at which place of the wood
 var bar: float = 0.0                       # 0 to 1: in his roll he holds it before his shins, across, and it turns with him
 var shown: float = 0.0                     # 0 to 1: and as he comes round we see its whole length
@@ -269,7 +274,7 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 		if holds > 0.0 and plant == Vector3.INF and spins == Vector3.ZERO:      # too far away: his hand slides along the shaft to where he reaches it
 			var slides := grip.near_enough(on[s], home - spot[w], weapon_way, (a + b) * (most_ - 0.02), long, ends) - (on[s] as float)
 			if _moves_on and spares and _slid.has(s):         # it does not jump along it
-				slides = move_toward(_slid[s], slides, HIS_SLIDES)
+				slides = move_toward(_slid[s], slides, HIS_SLIDES * pace)
 			on[s] += slides
 			_slid[s] = slides
 			if s == "l":                                # and never into the other one
@@ -291,10 +296,16 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 		if spins != Vector3.ZERO:                     # his fists stay before him while it turns over them
 			along = Vector3.RIGHT
 			there = hub + Vector3(-0.050 if s == "r" else 0.050, -PntFrogHold.R * 1.4, 0.0) * (1.0 - spins_from.x) * (0.4 if spins_from.y > 0.0 else 1.0)       # in one hand it runs between his fingers
+			if s == "r" and p[PntPose.BOTH] <= 0.0:       # one hand wheels it: his fist lies round the wood and turns with it as far as a wrist goes; then it opens, the wood rolls on over his palm, and he has it again
+				there = hub
+				var rolls := _rolls_with(weapon_way)
+				var by_ := maxf(wheels_by, 1.0 - smoothstep(0.0, 0.6, weapon_way.y))      # while its head points down his hand stays the way it is: else it would turn over in the last round
+				_open *= by_
+				along = weapon_way.slerp(rolls, by_).normalized() if by_ < 1.0 else rolls
 		if s == "l" and holds > 0.5 and _moves_on and not pins.has(s):     # it comes to the shaft round his chest, it is not there at once
 			var here_: Vector3 = (_was.l as Vector3) + (spot[_i.hips] - _hips_was)
 			var gap := _round_him(here_, there) - here_
-			var goes_ := HIS_GRASPS if throws else PntFrogGrip.HAND_GOES * 0.9
+			var goes_ := HIS_GRASPS * pace if throws else PntFrogGrip.HAND_GOES * 0.9 * pace
 			if gap.length() > goes_ and _was.free:
 				free = here_ + gap.limit_length(goes_)
 				holds = 0.0
@@ -321,7 +332,7 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 		var gap_was: float = _gap[s]
 		_gap[s] = INF if pins.has(s) else free.distance_to(there) * (1.0 - holds)
 		if spins != Vector3.ZERO and _moves_on:       # his hand opens in some pictures, not in one
-			_gap[s] = minf(_gap[s], gap_was + (0.025 if goes_on_ else 0.0))
+			_gap[s] = minf(_gap[s], gap_was + (0.025 * pace if goes_on_ else 0.0))
 		if holds > 0.0 and grip.off[s] > 0.0 and not pins.has(s) and spins == Vector3.ZERO:      # it lets go, goes along the wood in a bow and takes hold again
 			var out_ := home + Vector3(0, 0, 0.12 * _side[s] * -1.0) - there
 			out_ -= weapon_way * out_.dot(weapon_way)
@@ -329,7 +340,7 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			_gap[s] = maxf(_gap[s], float(grip.off[s]) * PntFrogGrip.BOW)
 		if holds < 0.999 and _moves_on and not throws and not pins.has(s) and _hand_was.has(s):       # a free hand never jumps
 			var here_: Vector3 = _hand_was[s] + spot[_i.hips]
-			free = here_ + (_round_him(here_, free) - here_).limit_length(PntFrogGrip.HAND_GOES * (0.8 if spins != Vector3.ZERO else 1.0))
+			free = here_ + (_round_him(here_, free) - here_).limit_length(pace * PntFrogGrip.HAND_GOES * (0.8 if spins != Vector3.ZERO else 1.0))
 		var to := there
 		var got: Array = []
 		var by := 1.0
@@ -384,6 +395,22 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 		_long(_i["lower_" + s], fig.at[_i["hand_" + s]] - fig.at[_i["lower_" + s]], by)
 
 
+const WRIST: float = 32.0                  # degrees his wrist goes along with a wheeling pencil, to each side of upright
+const ROLLS: Vector2 = Vector2(46.0, 80.0) # degrees from upright: from here his fingers open, there they are open
+const ROLL_OPEN: float = 0.42              # so far they stay closed then: the wood lies in them, it does not fly
+var _open: float = 0.0                     # 0 closed round the wood, 1 as open as it gets while it rolls
+
+
+## How his palm lies on a pencil that wheels in it. A pencil looks the same from both ends, so after half a turn his hand takes hold where it held before.
+func _rolls_with(way: Vector3) -> Vector3:
+	var up := way if way.y >= 0.0 else -way
+	var far := rad_to_deg(Vector3.UP.angle_to(up))
+	_open = smoothstep(ROLLS.x, ROLLS.y, far)
+	var goes := far if far <= WRIST else WRIST * (90.0 - far) / (90.0 - WRIST)
+	var axis := Vector3.UP.cross(up)
+	return Vector3.UP.rotated(axis.normalized(), deg_to_rad(goes)) if axis.length() > 0.001 else Vector3.UP
+
+
 const TRUNK_: Array[String] = ["belly", "chest", "hips"]
 const HIS_ARM: float = 0.024               # half the thickness of his forearm
 const ELBOWS: Vector3 = Vector3(20.0, 180.0, 70.0)      # degrees from one place of his elbow that is tried to the next, at most, and how far it goes round in a step
@@ -431,15 +458,19 @@ func _elbow_out(s: String, from: Vector3, to: Vector3, a: float, b: float, pole:
 	var best := INF
 	var goal := was
 	var n := int(ELBOWS.y / ELBOWS.x)
+	var there := _two(from, to, a, b, pole.rotated(axis, deg_to_rad(was)))
+	var free := was != 0.0 and arm_in(from, there[0], there[1]) <= 0.008      # it is out of the way there already: only its neighbours are looked at
 	for k in range(-n + 1, n + 1):
 		var by := k * ELBOWS.x
+		if free and k != 0 and absf(wrapf(by - was, -180.0, 180.0)) > ELBOWS.x * 1.5:
+			continue
 		var one := _two(from, to, a, b, pole.rotated(axis, deg_to_rad(by)))
 		var costs := maxf(arm_in(from, one[0], one[1]) - 0.004, 0.0) * 30.0 + absf(by) / 500.0 + absf(wrapf(by - was, -180.0, 180.0)) / 700.0
 		if costs < best:
 			best = costs
 			goal = by
 	if _moves_on and not _elbow_new.get(s, false):
-		goal = wrapf(was + clampf(wrapf(goal - was, -180.0, 180.0), -ELBOWS.z, ELBOWS.z), -180.0, 180.0)
+		goal = wrapf(was + clampf(wrapf(goal - was, -180.0, 180.0), -ELBOWS.z * pace, ELBOWS.z * pace), -180.0, 180.0)
 	if goes_on_ or not _moves_on:
 		_elbow[s] = goal
 		_elbow_new[s] = false
@@ -534,6 +565,8 @@ func _hand(s: String, at_: Vector3, p: PackedFloat32Array, way: Vector3, holds: 
 	_lay(h, basis, at_, 1.0)
 	var fist: float = p[PntPose.FIST_R if s == "r" else PntPose.FIST_L]
 	var curl := 0.0 if pins.has(s) else lerpf(fist * 0.62, grip.closed(p, s, _gap[s]), much)
+	if s == "r" and spins != Vector3.ZERO and p[PntPose.BOTH] <= 0.0:
+		curl *= lerpf(1.0, ROLL_OPEN, _open)
 	for k in 4:
 		var a: int = _i["f%da_%s" % [k, s]]
 		var b: int = _i["f%db_%s" % [k, s]]
@@ -565,6 +598,8 @@ func rests(p: PackedFloat32Array) -> Vector3:
 
 ## Lays the pencil. It is longer than he is high: before its eraser would go through the floor, his hands slip along the shaft towards it, as they do on a pole; only then it is held flatter.
 func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
+	if spins == Vector3.ZERO:
+		_hub_was = Vector3.INF
 	if lives and plant == Vector3.INF and spins == Vector3.ZERO:
 		if rule_on:
 			rule.takes(self, p, middle, tumble)
@@ -589,6 +624,9 @@ func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 		_slides = lerpf((fig.weapon_ends().x + fig.weapon_ends().y) * 0.5, PntFrogGrip.along(fig.weapon_ends(), spins_from.y), spins_from.x)
 		if spares:
 			hub = _frees_face(hub, weapon_way, fig.weapon_ends(), 1.0)
+			if p[PntPose.BOTH] <= 0.0 and _moves_on and _hub_was != Vector3.INF and not parries:       # out of the way of his face in two pictures, not with a jerk in one
+				hub = _hub_was + spot[_i.hips] + (hub - spot[_i.hips] - _hub_was).limit_length(HUB_GOES * pace)
+		_hub_was = hub - spot[_i.hips]
 		held = hub
 		if lives:
 			rule.keeps(self, held, weapon_way, _slides)
@@ -993,6 +1031,11 @@ func _makes_room(at_: Vector3, way: Vector3, ends: Vector2, much: float) -> void
 func _goes_round(from: Vector3, way: Vector3, ends: Vector2, long: float) -> Vector3:
 	var ducks := Vector3.ZERO
 	var goes := Vector3.ZERO
+	var steps := 8
+	if not _was.is_empty():                      # what hardly moved cannot have gone through anything between two steps
+		var at_ := from - way * (_slides * long)
+		var most := maxf((_was.a as Vector3).distance_to(at_ + way * ends.x), (_was.b as Vector3).distance_to(at_ + way * (ends.y - PntFrogHold.DULL)))
+		steps = clampi(ceili(most / 0.02), 2, 8)
 	for turn_ in HIS_ROUNDS:
 		var butt := from + goes - way * (_slides * long)
 		var here := {"a": butt + way * ends.x, "b": butt + way * (ends.y - PntFrogHold.DULL), "r": from + goes}
@@ -1001,7 +1044,7 @@ func _goes_round(from: Vector3, way: Vector3, ends: Vector2, long: float) -> Vec
 		var deep := 0.0
 		var by := Vector3.ZERO
 		var bone_ := ""
-		var got := PntFrogHold.between(_was, here, HIS_BRUSH, 8, ["head", "chest"], ["shaft"])
+		var got := PntFrogHold.between(_was, here, HIS_BRUSH, steps, ["head", "chest"], ["shaft"])
 		for word: String in got:
 			if got[word][0] > deep:
 				deep = got[word][0]

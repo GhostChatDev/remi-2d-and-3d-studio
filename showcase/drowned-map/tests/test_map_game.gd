@@ -3,7 +3,7 @@ extends TestKit
 ##   -- only=good      -- say=1 tells what happened when
 
 const MOST: int = 60 * 60 * 14          # 14 minutes of play are too long for the ten that are meant
-const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch"]
+const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties"]
 
 var words: Dictionary = {}
 
@@ -49,9 +49,10 @@ func _play(good: bool, slow: bool = false) -> void:
 		var at := str(bot.log.size())
 		since = 0 if at != last else since + 1
 		last = at
-		if "told" in game.tale.now.flags and game.screens.top == null and game.moments.runs == "":
+		if "jetties" in game.tale.now.cleared and game.screens.top == null and game.moments.runs == "":
 			break
 		if since > 60 * 100:
+			print("  foes left: ", game.stage.scene.crowd.alive().map(func(f: CmbFoe) -> String: return "%s %d,%d %s %s" % [f.get("kind_name"), f.position.x, f.position.y, f.st, f.hp]), " fights ", game.play.fights, " turns ", game.stage.scene.crowd.turns)
 			print("  stuck at ", bot._seen, " x=", game.stage.remi.position if game.stage != null else Vector2.ZERO, " st=", game.stage.remi.st, " top=", game.screens.top.what if game.screens.top != null else "", " jobs=", game.tale.now.quests, " heard=", game.tale.now.heard, " bag=", game.tale.now.bag, " flags=", game.tale.now.flags, " foes=", game.stage.scene.crowd.alive().map(func(f: CmbFoe) -> Array: return [f.name_id if "name_id" in f else "", f.position, f.st, f.hp]))
 			break
 	if words.has("say"):
@@ -62,6 +63,7 @@ func _play(good: bool, slow: bool = false) -> void:
 	for room in ROOMS:
 		check(seen.has(room), "%s: he came to %s" % [name_, room])
 	check("lamp_lit" in game.tale.now.flags and "told" in game.tale.now.flags, name_ + ": the first lamp burns")
+	check(game.tale.quests.is_in("ferry", "done") and "compass" in game.tale.now.flags, name_ + ": Odo's compass is found")
 	check(bot.steps < MOST, name_ + ": in less than %d minutes" % (MOST / 3600))
 	check(game.tale.now.patterns.has("reed_scarf"), name_ + ": the first pattern is his")
 	if good:

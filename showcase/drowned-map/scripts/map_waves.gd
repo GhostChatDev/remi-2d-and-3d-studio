@@ -10,6 +10,11 @@ const EDGE: float = 110.0                 # px from the end of the fight that he
 const PUSHES: float = 10.0                # px a step at most, to keep him inside
 const PAST: float = 400.0                 # px beyond the far end from where he is still brought back
 const LOST: int = 200                     # steps a foe may be far out of sight before it comes back into the fight
+const ROOF: float = 200.0                 # px over him: from there a foe that cannot fly comes down
+const DOWN: int = 100                     # steps it stays up there
+const TIRED: int = 420                    # steps in which only flying ones are left
+const LOW: float = 0.55                   # body heights over his feet: there they hang then
+const NEAR: float = 0.95                  # and so far from him
 const LEAVES: int = 260                   # steps in which those who fly are gone
 const NOBODY: int = -9                    # so few may strike while somebody speaks, also beside one that leads
 const GRACE: int = 90                     # steps after they have come in which nobody strikes
@@ -29,6 +34,8 @@ var _wave: Dictionary = {}                # comes when the quiet is over
 var _left: int = 0
 var _long: int = 1
 var _far: Dictionary = {}
+var _high: Dictionary = {}
+var _alone: int = 0
 var _gone: Dictionary = {}                # who flies away -> steps until nobody sees it any more
 
 
@@ -60,6 +67,7 @@ func step() -> void:
 	if fights:
 		grace = maxi(grace - 1, 0)
 		_brings_back()
+		_keeps_in()
 		_go_off()
 	strikes()
 
@@ -188,13 +196,40 @@ func _holds() -> void:
 ## Nobody hides far outside of it.
 func _brings_back() -> void:
 	var remi := stage.remi
+	var left := stage.scene.crowd.alive()
+	_alone = _alone + 1 if not left.is_empty() and left.all(func(f: CmbFoe) -> bool: return f.flies()) else 0
+	if _alone == TIRED:                       # only those who fly are left: they tire and sink to where his pencil reaches without a leap
+		for f in left:
+			f.data = f.data.duplicate()
+			f.data.over = minf(float(f.data.over), LOW)
+			f.slot = minf(float(f.slot), NEAR)
+		_alone = 0
 	for f in stage.scene.crowd.alive():
 		var under := not f.flies() and stage.is_under(f.position)
 		var far := absf(f.position.x - remi.position.x) > 1500.0 or f.position.x < lock.x + EDGE - 60.0 or f.position.x > lock.y - EDGE + 60.0 or under
 		_far[f] = _far.get(f, 0) + 1 if far else 0
+		f.drop = maxi(f.drop - 1, 0)              # only the ledge lets it through, not the floor under it
+		if not f.flies() and f.on_floor and remi.on_floor and remi.position.y - f.position.y > ROOF:       # it landed on a ledge over him: it climbs down, he need not come up
+			_high[f] = _high.get(f, 0) + 1
+			if _high[f] > DOWN:
+				_high[f] = 0
+				f.drop = 9
+				f.position.y += 3.0
+				f.on_floor = false
 		if _far[f] > (30 if under else LOST):
 			_far[f] = 0
 			f.place(_beside()[0] - Vector2(0, 330.0 if f.flies() else 0.0))
+
+
+## Who flies stays inside the fight as he does: he stands at its end, and it would hang where he can never come.
+func _keeps_in() -> void:
+	if lock.y <= 0.0:
+		return
+	for f in stage.scene.crowd.alive():
+		if f.flies() and not _gone.has(f):
+			var to := clampf(f.position.x, lock.x + EDGE + 40.0, lock.y - EDGE - 40.0)
+			if f.position.x != to:
+				f.position.x = move_toward(f.position.x, to, PUSHES * 1.6)
 
 
 ## Is he where this fight can begin?

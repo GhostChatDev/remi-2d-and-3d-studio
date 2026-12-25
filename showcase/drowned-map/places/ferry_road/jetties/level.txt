@@ -1,0 +1,65 @@
+# Room 1.6, the jetties. Planks over still water: first gaps one leaps over, then one great landing stage with room for a crowd that is too big for four strokes.
+wide: 6900
+start: 260
+hour: 21.0
+along: 23800
+layers: hills shore isles roofs reeds near
+
+ground: 0 96 grass, 420 104, 700 92, 820 70
+ground: 940 100 wood, 1480 100
+ground: 1700 128 wood, 2120 128
+ground: 2360 160 wood, 2640 160
+ground: 2900 112 wood, 5240 112
+ground: 5480 146 wood, 5820 146
+ground: 6040 84 grass, 6200 104, 6900 110
+water: 700 6160 -30
+ledge: 3420 372 3800 wood
+ledge: 4260 392 4640 wood
+ledge: 1840 400 2060 wood
+
+thing: alder 120 back
+thing: fence 330 back
+thing: reeds 640 back up=-20
+thing: irises 520 back
+thing: sign 420 back
+thing: nets 1180 back
+thing: barrel 1390 back
+thing: boat 1600 back up=-104
+thing: reeds 880 back up=-60
+thing: lamp 1980 back
+thing: crate 1760 back
+thing: plumes 2250 back up=-150
+thing: nets_low 2500 back
+thing: ferry 2790 back up=-110 flip
+thing: small_hut 3060 back
+thing: barrel 3200 back
+thing: crate 3290 back
+thing: nets 3620 back
+thing: broken 4030 back
+thing: nets 4470 back flip
+thing: hut 4960 back
+thing: barrel 4770 back
+thing: crate 4680 back
+thing: wreck 5360 back up=-130
+thing: birdbox 5650 back
+thing: reeds 5930 back up=-70
+thing: pollard 6300 back
+thing: fence 6480 back
+thing: sign 6620 back
+thing: irises 6200 back
+thing: dead 6820 back
+thing: lily 1590 front up=-36
+thing: lily 2250 front up=-36 flip
+thing: lily 5360 front up=-36
+thing: plumes 40 front
+
+life: dragonfly 1600 140 2
+life: fish 1590
+life: fish 2770
+life: fish 5350
+life: frog 900
+life: heron 5930
+life: moth 1980 300 3
+
+at: foe 3300
+at: foe 4900

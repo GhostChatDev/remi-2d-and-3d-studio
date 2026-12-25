@@ -419,9 +419,29 @@ func _bones() -> void:
 			_held.position = solve.spot[h] + (solve.spot[h] - solve.spot[fig.id.lower_l]).normalized() * 0.050 + Vector3(0, 0, 0.012)
 			var lips := solve.carried("head", Vector3(0, fig.marks.mouth[1], fig.marks.mouth[2])) - _held.position
 			_held.rotation.z = (atan2(lips.y, lips.x) - PI * 0.5) * smoothstep(0.24, 0.13, lips.length()) if THINGS[_holds].tips else 0.0
+	var was := _laid
+	_laid = []
 	for i in fig.names.size():
 		var k := solve.size[i]
-		_skeleton.set_bone_pose(i, Transform3D(solve.turn[i].scaled(Vector3.ONE * k) if k != 1.0 else solve.turn[i], solve.spot[i]))
+		_laid.append(Transform3D(solve.turn[i].scaled(Vector3.ONE * k) if k != 1.0 else solve.turn[i], solve.spot[i]))
+	if halves and was.size() == _laid.size() and _faced == facing:       # reckoned in every second step, and shown in each: halfway first
+		for i in _laid.size():
+			_skeleton.set_bone_pose(i, was[i].interpolate_with(_laid[i], 0.5))
+	else:
+		for i in _laid.size():
+			_skeleton.set_bone_pose(i, _laid[i])
+	_faced = facing
+
+
+var halves: bool = false                   # redraw() comes in every second step only, and rest_of_it() in the ones between
+var _laid: Array[Transform3D] = []
+var _faced: float = 0.0
+
+
+## The step between two redraw(): the bones come to where the last one saw them.
+func rest_of_it() -> void:
+	for i in _laid.size():
+		_skeleton.set_bone_pose(i, _laid[i])
 
 
 func _look(quick: float) -> void:

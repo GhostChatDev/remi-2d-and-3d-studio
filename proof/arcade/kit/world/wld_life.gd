@@ -273,6 +273,8 @@ func _draw_shades() -> void:
 ## From where to where the floor at x, y goes on without a step, at most reach px each way.
 static func floor_ends(ground: WldGround, x: float, y: float, reach: float) -> Vector2:
 	var ends := Vector2(x, x)
+	if ground.is_whole(x - reach, x + reach):              # nearly always: earth without a gap or a step. One look at each end is enough
+		return Vector2(x - reach, x + reach)
 	for way: float in [-1.0, 1.0]:
 		var last := y
 		var at := x

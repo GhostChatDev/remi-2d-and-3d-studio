@@ -210,3 +210,25 @@ mote: way_ditch.1    # "If you fall in, I'm not getting wet for you."
 
 == way_quiet
 mote surprised: way_quiet.1    # "Listen. The two in the inn have stopped shouting."
+
+== jetties_planks
+mote: jetties_planks.1    # "Some planks are missing. The ones that are left I know by name."
+remi: jetties_planks.2    # "What's this one called?"
+mote: jetties_planks.3    # "Careful."
+
+== compass_found
+remi surprised: compass_found.1    # "Odo's compass! He never goes anywhere without it."
+mote worried: compass_found.2    # "Then he didn't walk away from here. He ran."
+remi: compass_found.3    # "One leg stands still, and the other flies all the way round. That's how he draws the sea."
+> compass_found.4    # "I could do that, with the pencil."
+	mote surprised: compass_found.5    # "Put the point in the wood, hold on, and don't tell me about it afterwards."
+> compass_found.6    # "I'm keeping it warm for him."
+	mote: compass_found.7    # "Good. And until then stick your pencil into the wood and hold on tight. Something is coming."
+* set compass
+
+== jetties_crowd
+mote angry: jetties_crowd.1    # "Do you feel the planks? That isn't one or two. That's everybody."
+
+== jetties_done
+remi glad: jetties_done.1    # "Is the jetty turning, or is that me?"
+mote glad: jetties_done.2    # "That's you. Look over there. The toll house has a light on, and nobody has lived in it for years."

@@ -239,6 +239,7 @@ func _wheels(m: PntFrogMoves, p: PackedFloat32Array, t: float, long: float, turn
 	m.solve.hub = (_set_off[1] as Vector3).lerp(hub, goes).lerp(m.solve.middle_at + PntPose.vec(to, PntPose.HAND_R), comes)
 	if low:
 		m.solve.hub += Vector3(LOW_FIRST.y, LOW_FIRST.z, 0.0) * sin(PI * sqrt(clampf(u * 1.6, 0.0, 1.0)))
+	m.solve.parries = true
 	m.solve.spins_from = Vector2(1.0 - goes, _set_off[2]) if comes <= 0.0 else Vector2(comes, to[PntPose.SLIDE])
 	var ends := m.fig.weapon_ends()
 	var slides := lerpf((ends.x + ends.y) * 0.5, PntFrogGrip.along(ends, m.solve.spins_from.y), m.solve.spins_from.x)

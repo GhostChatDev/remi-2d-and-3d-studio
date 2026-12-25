@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c4djyckefa4hp"
+path="res://.godot/imported/hills.webp-75cc78f96daabd069b65ba88bbbca5fb.image"
+
+[deps]
+
+source_file="res://game/places/ferry_road/hills.webp"
+dest_files=["res://.godot/imported/hills.webp-75cc78f96daabd069b65ba88bbbca5fb.image"]
+
+[params]
+

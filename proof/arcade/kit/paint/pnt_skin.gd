@@ -396,6 +396,47 @@ func _physics_process(_delta: float) -> void:
 	show_state(s)
 
 
+## A slow machine reckons two or three steps for one picture. Then only one of them needs a picture of him: the moves go on in all, the bones are laid in the last.
+static var _frame: int = -1
+static var _step: int = -1
+static var _in_frame: int = 0              # steps of this picture so far
+static var _usual: int = 1                 # steps the last picture had
+static func unseen() -> bool:
+	if Engine.get_process_frames() != _frame:
+		_usual = _in_frame
+		_in_frame = 0
+		_frame = Engine.get_process_frames()
+	if Engine.get_physics_frames() != _step:
+		_step = Engine.get_physics_frames()
+		_in_frame += 1
+	return thrifty and _in_frame < _usual
+
+
+var between: bool = false                  # this step he is not reckoned, only shown
+static var thrifty: bool = false            # true: the game asks for it
+
+
+## A beast needs no new drawing in every picture: it is moved in each, but drawn in every second or third, and they take turns. On a weak machine always, else in a crowd.
+## Beside the picture it is not drawn at all.
+func _takes_turns() -> bool:
+	if not thrifty or fig.kind == "moth" or body.view == null:
+		return false
+	var x := get_global_transform_with_canvas().origin.x
+	var wide := get_viewport_rect().size.x
+	var each := (3 if _beasts > 5 else 2) if PntBody.weak else 2 if _beasts > 4 else 1
+	var rests := x < -tall * 1.4 or x > wide + tall * 1.4 or each > 1 and (Engine.get_process_frames() + body._nth) % each != 0
+	body.view.render_target_update_mode = SubViewport.UPDATE_DISABLED if rests else SubViewport.UPDATE_ONCE
+	return rests
+
+
+static var _beasts: int = 0                # so many of them are in the world
+
+
+func _notification(what: int) -> void:
+	if beast != null and (what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_EXIT_TREE):
+		_beasts += 1 if what == NOTIFICATION_ENTER_TREE else -1
+
+
 func show_state(state: Dictionary) -> void:
 	_state = state
 	var running := ActStep.running()
@@ -411,6 +452,8 @@ func show_state(state: Dictionary) -> void:
 	var p: PackedFloat32Array
 	if beast != null:
 		beast.step(state, how, running)
+		if _takes_turns() or unseen() and running:
+			return
 	else:
 		p = moves.step(state, how, running)
 		if watches and moves.blow == "" and moves.clip in ["idle", "run", "walk", "walk_f"]:
@@ -430,9 +473,18 @@ func show_state(state: Dictionary) -> void:
 		_turn += 1
 		if PntBody.weak and state.get("attack", "x") == "" and _who.get("hp") == null and _turn % 2 == 1:      # a weak machine: somebody who only stands about is drawn every second step
 			return
-		body.solve.pose(p)
+		var no_picture := unseen()
+		body.halves = thrifty and PntBody.weak and _usual <= 1
+		between = running and (no_picture or body.halves and Engine.get_physics_frames() % 2 == 1)
+		if "pace" in body.solve:                 # what goes so far in a step goes twice as far in two
+			body.solve.set("pace", 2.0 if body.halves or thrifty and _usual > 1 else 1.0)
+		if not between:
+			body.solve.pose(p)
 	body._dry()
-	if running:
+	if between:
+		if body.halves:
+			body.rest_of_it()
+	elif running:
 		body.cloth.on_floor(_on_floor())
 		body.live(_who.position + position, wind)
 		if beast == null:
@@ -452,7 +504,8 @@ func show_state(state: Dictionary) -> void:
 			_fall(20)
 		body.ash((float(state.t) - 0.45) / 0.55)
 	body.mood = mood if mood != "" else (moves.face if beast == null else beast.face)
-	body.redraw(0.5 if running else 0.0)
+	if not between:
+		body.redraw((0.75 if body.halves else 0.5) if running else 0.0)
 	var f: bool = state.get("flash", false)
 	body.flash(Color(FLASH, _flash_now(f) * flash_most * (0.4 if still else 1.0)), _lit_from)
 	_own_paint()

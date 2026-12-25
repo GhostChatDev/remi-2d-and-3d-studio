@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cfw3djvmauj6q"
+path="res://.godot/imported/sky_evening.webp-bc9286f8a94b2d7389fe8ee8dac1fadf.image"
+
+[deps]
+
+source_file="res://game/places/ferry_road/sky_evening.webp"
+dest_files=["res://.godot/imported/sky_evening.webp-bc9286f8a94b2d7389fe8ee8dac1fadf.image"]
+
+[params]
+

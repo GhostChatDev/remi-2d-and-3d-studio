@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Each room of a larger place gets its own page of things: only what stands in it, so that a room needs 14 to 20 MB of picture memory less.
-  python3 room_sheets.py            for all rooms of places/lantern_meadow. Again after each change of its place.txt or of a level.txt
+  python3 room_sheets.py            for all rooms of the places in SHARED. Again after each change of its place.txt or of a level.txt
 It writes <room>/things.webp, <room>/things_light.webp and <room>/place.json; all other pictures stay where they are and are shared."""
 import json
 import pathlib
+import sys
 from collections import Counter
 
 from PIL import Image
 
-HOME = pathlib.Path(__file__).resolve().parent.parent / "places" / "lantern_meadow"
+PLACES = pathlib.Path(__file__).resolve().parent.parent / "places"
+SHARED = ["lantern_meadow", "ferry_road"]          # places with rooms of their own; one name behind the command makes only that one
 WIDE = 2048
 GAP = 4
 
@@ -39,7 +41,7 @@ def smallest(props):
     return min((t for t in tries if t[1] and t[1][1] <= WIDE), key=lambda t: t[1][0] * t[1][1])
 
 
-def main():
+def main(HOME):
     place = json.loads((HOME / "place.json").read_text())
     pages = {}
     for room, sky in place["sky"]["rooms"].items():
@@ -73,4 +75,5 @@ def main():
         print(f"{room}: {len(props)} things, page {size[0]}x{size[1]}, {size[0] * size[1] * 5 / 1e6:.1f} MB on the card, {(HOME / room / 'things.webp').stat().st_size / 1e3:.0f} KB")
 
 
-main()
+for one in sys.argv[1:] or SHARED:
+    main(PLACES / one)

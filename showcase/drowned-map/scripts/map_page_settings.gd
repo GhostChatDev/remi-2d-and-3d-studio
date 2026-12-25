@@ -2,8 +2,9 @@ class_name MapPageSettings
 extends TalScreen
 ## Settings on a sheet of paper: volumes, voices, letters, calm pictures, easy fights, hold instead of tapping, the buttons. Left and right change a line, a press too.
 
-const LINES: Array = [["sound", 10], ["music", 10], ["blips", 1], ["big", 3], ["calm", 1], ["easy", 1], ["hold", 1], ["picture", 3], ["thirty", 1], ["speed", 1]]
+const LINES: Array = [["sound", 10], ["music", 10], ["blips", 1], ["big", 3], ["calm", 1], ["easy", 1], ["hold", 1], ["picture", 3], ["thirty", 2], ["speed", 1]]
 const PICTURE: Array[String] = ["map_ui.picture_auto", "map_ui.picture_fine", "map_ui.picture_middle", "map_ui.picture_fast"]
+const PACE: Array[String] = ["map_ui.pace_60", "map_ui.pace_30", "map_ui.pace_all"]
 const WORDS: Dictionary = {"blips": "voices"}
 
 
@@ -64,7 +65,7 @@ func _line(word: String, most: int) -> Button:
 	if most == 10:
 		row.add_child(_strokes(v))
 	else:
-		var said := look.label(t("set.big.%d" % v) if word == "big" else t(PICTURE[v]) if word == "picture" else t("map_ui.on" if v > 0 else "map_ui.off"), 1.05, look.gold if v > 0 else look.soft)
+		var said := look.label(t("set.big.%d" % v) if word == "big" else t(PICTURE[v]) if word == "picture" else t(PACE[v]) if word == "thirty" else t("map_ui.on" if v > 0 else "map_ui.off"), 1.05, look.gold if v > 0 else look.soft)
 		said.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		said.size_flags_vertical = SIZE_EXPAND_FILL
 		row.add_child(said)

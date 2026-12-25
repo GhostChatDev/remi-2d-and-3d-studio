@@ -11,11 +11,15 @@ signal changed(level: int)
 const PARTS: Array[float] = [1.0, 0.82, 0.67, 0.5]        # of each side of the picture
 const CHOICES: Dictionary = {"auto": -1, "fine": 0, "middle": 1, "fast": 3}
 const LOOKS: int = 50                      # pictures that are timed together
-const SLOW: float = 1.0 / 50.0             # seconds for one of them that are too long: a level down
-const QUICK: float = 1.0 / 57.0            # and so quick that the level above is tried
+const SLOW: float = 1.0 / 55.0             # seconds for one of them that are too long: a level down
+const QUICK: float = 1.0 / 58.0            # and so quick that the level above is tried
 const WAITS: int = 14                      # looks in a row that were quick before that
 const PAUSE: float = 0.25                  # seconds: a room was loaded, that says nothing
 const UPSCALE: Shader = preload("act_upscale.gdshader")
+const LIGHT: Shader = preload("act_upscale_light.gdshader")          # the same with half the samples, from LIGHT_FROM on
+const LIGHT_FROM: float = 0.7              # parts below it
+const HALF: int = 33                       # 30 pictures a second on a screen of 60: with exactly 30 a picture that is a hair early would be left out
+const WHOLE: int = 65                      # on a phone: a screen of 120 gets every second picture, always; one of 60 gets all
 
 var view: ActPixelView
 var choice: String = "auto"
@@ -25,6 +29,9 @@ var _took: float = 0.0
 var _n: int = -30                          # the first pictures are always slow
 var _quick: int = 0
 var _worst: int = 0                        # a level that was tried and was too slow is not tried again
+var whole: int = WHOLE if is_phone() else 0           # pictures a second at most when nothing is halved, 0: as many as the screen shows
+var steady: bool = false                   # as small as it goes and still too slow: then an even 30, that looks better than 45 with gaps
+var _slow: int = 0                         # looks in a row that were too slow on the smallest level
 var _goal: float = 1.0                     # one more: how much of the machine's time a picture may take when the player wants only 30 a second
 
 
@@ -51,13 +58,27 @@ func choose(word: String) -> void:
 	_took = 0.0
 	_quick = 0
 	_worst = 0
+	if steady:
+		thirty(false)
 	_goes(CHOICES[choice] if choice != "auto" else 2 if is_phone() else 0)
+
+
+## What a player sets: 30, 60, or 0 for as many as his screen shows.
+func paces(most: int) -> void:
+	whole = WHOLE if most == 60 else 0
+	thirty(most == 30)
 
 
 ## 30 pictures a second: half the work, for the battery.
 func thirty(yes: bool) -> void:
-	Engine.max_fps = 30 if yes else 0
-	_goal = 2.0 if yes else 1.0
+	steady = false
+	_slow = 0
+	_paces(yes)
+
+
+func _paces(half: bool) -> void:
+	Engine.max_fps = HALF if half else whole
+	_goal = 2.0 if half else 1.0
 	_n = -30
 
 
@@ -94,6 +115,11 @@ func times(delta: float) -> void:
 		_quick = 0
 		_n = -10
 		_goes(level + 1)
+	elif each > SLOW * _goal and _goal == 1.0:
+		_slow += 1
+		if _slow >= 3:
+			steady = true
+			_paces(true)
 	elif each < QUICK * _goal:
 		_quick += 1
 		if _quick >= WAITS and level > _worst:

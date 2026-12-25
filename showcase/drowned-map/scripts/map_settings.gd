@@ -4,7 +4,7 @@ extends RefCounted
 ##   MapSettings.read()      MapSettings.is_on("easy")      MapSettings.turn("hold")
 
 const USUAL: Dictionary = {"easy": 0, "hold": 0, "picture": 0, "thirty": 0, "speed": 0}
-const MOST: Dictionary = {"picture": 3}       # the others are on or off
+const MOST: Dictionary = {"picture": 3, "thirty": 2}       # the others are on or off
 const PICTURES: Array[String] = ["auto", "fine", "middle", "fast"]
 const EASY_HURT: float = 0.5                # so much of a bite is left
 const TAP: int = 10                          # steps from one stroke to the next while the button is held

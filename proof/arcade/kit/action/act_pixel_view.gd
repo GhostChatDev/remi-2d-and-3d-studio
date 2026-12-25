@@ -81,7 +81,7 @@ func _set_part(to: float) -> void:
 	_picture.material = null
 	if part < 1.0:
 		_picture.material = ShaderMaterial.new()
-		_picture.material.shader = ActScaler.UPSCALE
+		_picture.material.shader = ActScaler.UPSCALE if part >= ActScaler.LIGHT_FROM else ActScaler.LIGHT
 
 
 func _ready() -> void:

@@ -37,7 +37,7 @@ func _into(room: String, flags: Array = [], letter: String = "L") -> void:
 	await frames(3)
 	while game.screens.top != null:
 		game.screens.close()
-	var before := ["landing", "field", "willow_bank", "broken_lamp", "ditch"]
+	var before := ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties"]
 	for r: String in before.slice(0, before.find(room)):
 		game.tale.now.seen[r] = []
 		if r != "landing":
@@ -325,7 +325,8 @@ func _in_peace() -> void:
 	for i in 600:
 		await physics_frame
 	check(remi.hp < hp, "and they do")
-	await _into("ditch", ["mote", "lamp_lit", "told", "beat.ditch.wide", "beat.ditch.flown", "beat.ditch.chest", "beat.ditch.crowd", "beat.ditch.old", "beat.ditch.over", "beat.ditch.lamp", "beat.ditch.lit", "beat.ditch.after"])
+	await _into("jetties", ["mote", "lamp_lit", "told", "compass", "beat.jetties.planks", "beat.jetties.first", "beat.jetties.compass", "beat.jetties.crowd", "beat.jetties.swarm", "beat.jetties.over"])
+	game.tale.clear_room("jetties")
 	game.stage.remi.place(game.stage.stands(game.stage.wide() - 100.0))
 	Input.action_press("act_right")
 	await _steps(40)
@@ -360,7 +361,25 @@ func _in_peace() -> void:
 	await _steps(MapWaves.LEAVES + 20)
 	check(game.play.fights and _flying() == 0 and game.stage.scene.crowd.alive().size() == 5, "over the ground they don't follow him: %d fly, %d in all" % [_flying(), game.stage.scene.crowd.alive().size()])
 
+	await _ledges()
 	await _the_end()
+
+
+## A foe that lands on a ledge over him comes down again: who can't leap up there would never be done.
+func _ledges() -> void:
+	await _into("jetties", ["mote", "lamp_lit", "told", "compass", "beat.jetties.planks", "beat.jetties.first", "beat.jetties.compass"])
+	game.stage.remi.place(game.stage.stands(3600.0))
+	game.stage.remi.hurt.safe = 9999
+	await _till_they_come()
+	var up: CmbFoe = game.stage.scene.crowd.alive()[0]
+	up.place(Vector2(3640.0, game.stage.stands_from(3640.0, 300.0)))
+	var was := up.position.y
+	check(was < game.stage.remi.position.y - MapWaves.ROOF, "it stands high over him: %.0f" % was)
+	for i in 400:
+		await physics_frame
+		if absf(up.position.y - game.stage.floor_at(up.position.x).y) < 4.0:
+			break
+	check(up.st != "dead" and absf(up.position.y - game.stage.floor_at(up.position.x).y) < 4.0, "and climbs down to him, onto the deck: %s" % up.position)
 
 
 func _flying() -> int:

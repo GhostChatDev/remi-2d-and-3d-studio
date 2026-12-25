@@ -1,0 +1,58 @@
+# The Ferry Road, from the first lamp to Rusthull: jetties, the toll house, nets, the mill wall. Dusk, haze, and only the lamps that Remi lights.
+# Rooms with a level.txt of their own live in it. All words there are:   python3 tools/pictures/place.py words
+
+name: The Ferry Road
+says: Old jetties over still water, nets on poles, sunken masts, and haze that smells of tar.
+seed: 127
+hour: 20.8
+light: right
+sun: 0.70
+sky: bars veil
+evening_sky: waves veil bank
+evening_sky jetties: bars veil bank
+wind: 0.3
+weather: haze
+veil: 2.2
+hangs: yes
+
+layer hills: tone=blue leaf=blue haze=0.35
+layer shore: leaf=dark trees=7 tall=0.9 things=house tower haze=0.25
+layer isles: count=4 things=boat hut
+layer roofs: count=5 haze=0.2
+layer reeds: reed=blue beds=7
+layer near: kind=reeds reed=blue
+
+ground: wood grass stone
+earth: dark
+stone: blue
+grass: blue
+flowers: iris bell
+
+thing nets: kind=nets high=260 wide=340
+thing nets_low: kind=nets high=200 wide=270
+thing barrel: kind=barrel high=104 wood=tar
+thing crate: kind=crate high=92
+thing ferry: kind=boat wide=560 wood=tar stripe=b4543a mast=yes
+thing boat: kind=boat wide=430 wood=gray stripe=3f7f86
+thing wreck: kind=boat wide=480 wood=tar stripe=6d5a7c mast=yes
+thing hut: kind=reed_hut high=330 wide=310
+thing small_hut: kind=reed_hut high=210 wide=200
+thing pollard: kind=pollard high=480 wide=450 leaf=dark
+thing alder: kind=alder high=700 wide=440 leaf=dark
+thing dead: kind=dead_tree high=560
+thing thorn: kind=thorn high=400 wide=440
+thing reeds: kind=reeds high=330 wide=270 tails=cat
+thing plumes: kind=reeds high=300 wide=230 tails=plume
+thing irises: kind=flowers kind_of=iris high=96 wide=170 count=7 grass=blue
+thing lily: kind=lily wide=300
+thing rock: kind=rock high=120 wide=200 stone=gray leaf=blue moss=0.2
+thing sign: kind=sign high=220 wood=tar
+thing lamp: kind=lamp high=330 wood=tar
+thing broken: kind=broken_lamp high=420 wood=tar
+thing steps: kind=steps high=150 wide=260
+thing fence: kind=fence high=110 wide=320
+thing birdbox: kind=bird_box high=330
+thing tollhouse: kind=house high=760 wide=800 roof=slate wood=tar stilts=0.16
+thing mill: kind=beacon high=1040 wide=420 roof=slate wall=stone wood=tar
+thing pillar: kind=pillar high=520 wide=84 stone=gray leaf=blue moss=0.2
+thing arch: kind=arch high=480 wide=440 stone=gray leaf=blue moss=0.3

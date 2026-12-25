@@ -477,7 +477,7 @@ func _hands(what: String, from: int) -> void:
 				if minf(a.length(), b.length()) > back:
 					back = minf(a.length(), b.length())
 					again = "%s %s %s %d" % [s, log_[i].clip, log_[i].phase, log_[i].t]
-	check(most <= HAND_MOST, "%s: his hands go home by %.0f px a picture at most: %s" % [what, most, where])
+	check(most <= HAND_MOST, "%s: his hands go home by %.2f px a picture at most: %s" % [what, most, where])
 	check(back <= HAND_BACK, "%s: and not forth and back again: %.0f px %s" % [what, back, again])
 
 

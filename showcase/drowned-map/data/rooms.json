@@ -7,6 +7,8 @@
 		"spots": {"N": [3300]}},
 	"broken_lamp": {"place": "places/lantern_meadow/broken_lamp", "hour": 20.6, "music": "meadow", "calls": "crickets", "begins": 260, "left": "willow_bank", "right": "ditch", "lamps": false, "scrap": [2, 3644, 500, "base"],
 		"mote_sits": [3250, 246], "spots": {"M": [3180]}},
-	"ditch": {"place": "places/lantern_meadow/ditch", "hour": 20.9, "music": "meadow", "calls": "frogs", "begins": 260, "left": "broken_lamp", "right": "", "lamps": false, "scrap": [3, 2140, 392, "base"], "oar": [2136, 58],
-		"spots": {"C": [3860], "F": [4180], "B": [4560]}}
+	"ditch": {"place": "places/lantern_meadow/ditch", "hour": 20.9, "music": "meadow", "calls": "frogs", "begins": 260, "left": "broken_lamp", "right": "jetties", "lamps": false, "scrap": [3, 2140, 392, "base"], "oar": [2136, 58],
+		"spots": {"C": [3860], "F": [4180], "B": [4560]}},
+	"jetties": {"place": "places/ferry_road/jetties", "hour": 21.3, "music": "meadow", "calls": "frogs", "begins": 260, "left": "ditch", "right": "", "lamps": false,
+		"spots": {"K": [4060]}}
 }

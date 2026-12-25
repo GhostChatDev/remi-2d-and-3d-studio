@@ -251,6 +251,27 @@ def hat_alone(rng):
     return done(p, rng, keeps=0.55), (74, 74)
 
 
+def compass(rng):
+    """Odo's compass for drawing circles, hung up on a string, a hand wide open: brass, and a stump of pencil in one leg."""
+    p = b.Pad(130, 210)
+    x, y = 64, 60
+    p.limb([(x - 3, 2), (x + 2, 24), (x, y - 20)], 3, "6d5638", 0.5)
+    for s, tone in ((-1, 0.62), (1, 0.45)):
+        foot = (x + s * 40, y + 128)
+        p.limb([(x, y), (x + s * 17, y + 52), foot], 13, "2a1a12", 0.2)
+        p.limb([(x, y), (x + s * 17, y + 52), foot], 8.5, b.ramp(GOLD, np.float32(tone)), 0.75)
+        p.limb([(x + s * 3 - 3, y + 6), (x + s * 17 - 3, y + 52)], 2.4, b.ramp(GOLD, np.float32(0.95)), 0.95)
+    p.limb([(x - 40, y + 126), (x - 45, y + 144)], 3.4, "cfd3dc", 0.9)                                      # the steel point stands still
+    p.limb([(x + 38, y + 118), (x + 45, y + 142)], 11, "c4541a", 0.6)                                       # and the pencil flies round
+    p.limb([(x + 45, y + 141), (x + 48, y + 149)], 5, "2b2a30", 0.4)
+    p.limb([(x - 17, y + 50), (x, y + 44), (x + 17, y + 50)], 5, b.ramp(GOLD, np.float32(0.5)), 0.6)
+    for r, tone in ((15, 0.25), (12, 0.7), (6, 0.35)):
+        ring = [(x + r * math.cos(k * math.tau / 20), y + r * math.sin(k * math.tau / 20)) for k in range(20)]
+        p.shape(ring, b.ramp(GOLD, np.float32(tone)), 0.5)
+    p.limb([(x, y - 22), (x, y - 12)], 7, b.ramp(GOLD, np.float32(0.8)), 0.8)
+    return done(p, rng, sizes=(3, 2), keeps=0.8), (x, 4)
+
+
 def scrap(rng, i):
     """A shaving of Odo's map as it hangs somewhere: small, a little curled, light."""
     img = Image.open(os.path.join(HERE, "..", "ui", "map_piece_%d.webp" % i)).convert("RGBA")
@@ -327,6 +348,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     rng = np.random.default_rng(27)
     things = {"chest": chest(rng, False), "chest_open": chest(rng, True), "letter_box": letter_box(rng), "nets": nets(rng), "boat": boat(rng), "apple_0": apple(rng, 0, True), "apple_1": apple(rng, 1, False), "oar": oar(rng), "straw": straw(rng), "straw_bare": straw(np.random.default_rng(9), False), "straw_hat": hat_alone(rng)}
+    things["compass"] = compass(np.random.default_rng(31))
     things.update({"scrap_%d" % i: scrap(rng, i) for i in range(4)})
     book, x, y, row = {}, 0, 0, 0
     sheet = np.zeros((1400, 1024, 5), np.float32)

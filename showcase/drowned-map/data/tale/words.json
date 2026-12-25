@@ -14,6 +14,8 @@
 		"matches.says": "Dry, because he never took them out after dark.",
 		"first_light": "The first light",
 		"first_light.says": "The lamp at the ferry post burns again.",
+		"odo_compass": "Odo's compass",
+		"odo_compass.says": "One leg stands still, the other flies round. Hold it warm for him.",
 		"first_light_mark": "A mark on the map",
 		"first_light_mark.says": "A small orange dot. The first of seventeen.",
 		"berry_cake": "Berry cake",
@@ -55,14 +57,16 @@
 	},
 	"area": {
 		"landing": "Reedwake",
-		"meadow": "The Lantern Meadow"
+		"meadow": "The Lantern Meadow",
+		"ferry_road": "The Ferry Road"
 	},
 	"room": {
 		"landing": "The Landing",
 		"field": "The mown field",
 		"willow_bank": "The willow bank",
 		"broken_lamp": "The broken lamp",
-		"ditch": "The ditch"
+		"ditch": "The ditch",
+		"jetties": "The jetties"
 	},
 	"quest": {
 		"pencils": "Pencils for the feast",
@@ -74,6 +78,10 @@
 		"road.2": "Follow the road to the ferry post.",
 		"road.3": "Light the lamp at the ferry post.",
 		"road.done": "The first lamp burns.",
+		"ferry": "After Odo",
+		"ferry.1": "Follow the ferry road over the jetties.",
+		"ferry.2": "Something hangs at the broken lamp on the great jetty.",
+		"ferry.done": "Odo ran from here. Why?",
 		"nets": "Dorrit's nets",
 		"nets.1": "Find out what cuts the nets at the willow bank.",
 		"nets.2": "Post the old letter at the ferry post.",
@@ -112,7 +120,8 @@
 		"whirl": "leap, leap, then hold strike",
 		"sparks": "Mote's sparks",
 		"talk": "talk",
-		"light": "light it"
+		"light": "light it",
+		"compass": "hold: the point stays, and you fly"
 	},
 	"hint": {
 		"run.left": "Henna's bakery is to the left. It smells of cake.",
@@ -135,7 +144,11 @@
 		"whirl": "Leap, leap again, and hold strike down until you are over.",
 		"crowd": "Roll through the old one when he bites.",
 		"lamp.left": "The lamp, to the left. You have the matches.",
-		"lamp.right": "The lamp, to the right. You have the matches."
+		"lamp.right": "The lamp, to the right. You have the matches.",
+		"planks": "To the right, from plank to plank.",
+		"compass.left": "Something shiny hangs at the broken lamp. To the left.",
+		"compass.right": "Something shiny hangs at the broken lamp. To the right.",
+		"compass_whirl": "Hold the whirl: the pencil stands in the wood, and you fly round it."
 	},
 	"scrap": {
 		"sees": "There's paper up there. With lines on it.",
@@ -181,7 +194,10 @@
 		"picture_fine": "fine",
 		"picture_middle": "middle",
 		"picture_fast": "fast",
-		"thirty": "Save battery (30 fps)",
+		"thirty": "Pictures a second",
+		"pace_60": "60",
+		"pace_30": "30, saves battery",
+		"pace_all": "as many as the screen",
 		"speed": "Show the speed",
 		"keys": "Change the buttons",
 		"moves": "All his moves",
@@ -336,6 +352,19 @@
 	"ditch_crowd.1": "That one is old. And very cross. When he bites, roll through him, and don't stand there and be brave.",
 	"ditch_done.1": "There it is. The first lamp on the road.",
 	"ditch_done.2": "It's cold. It has been cold for weeks. Well? You have the matches.",
+	"jetties_planks.1": "Some planks are missing. The ones that are left I know by name.",
+	"jetties_planks.2": "What's this one called?",
+	"jetties_planks.3": "Careful.",
+	"compass_found.1": "Odo's compass! He never goes anywhere without it.",
+	"compass_found.2": "Then he didn't walk away from here. He ran.",
+	"compass_found.3": "One leg stands still, and the other flies all the way round. That's how he draws the sea.",
+	"compass_found.4": "I could do that, with the pencil.",
+	"compass_found.5": "Put the point in the wood, hold on, and don't tell me about it afterwards.",
+	"compass_found.6": "I'm keeping it warm for him.",
+	"compass_found.7": "Good. And until then stick your pencil into the wood and hold on tight. Something is coming.",
+	"jetties_crowd.1": "Do you feel the planks? That isn't one or two. That's everybody.",
+	"jetties_done.1": "Is the jetty turning, or is that me?",
+	"jetties_done.2": "That's you. Look over there. The toll house has a light on, and nobody has lived in it for years.",
 	"chest_first.1": "A pattern. A scarf of reeds. I'm already wearing one, but this one looks faster.",
 	"lamp_after.1": "That's the bell of the Landing. They can see us!",
 	"lamp_after.2": "One.",

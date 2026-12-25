@@ -108,6 +108,8 @@ func blow_of(state: Dictionary) -> String:
 
 
 var row: int = 1                           # in which of his two rows he fights now (PntFrogBlow.ROWS); a new row is the other one
+var struts: bool = false                   # strolling he lets the pencil wheel in his fingers; wheels: how often round so far
+var wheels: float = 0.0
 var air_row: int = 1                       # the same for the strokes in the air (AIR_ROWS)
 var _stroke_was: Array = ["", ""]
 
@@ -256,6 +258,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 		solve.plant = Vector3.INF
 		solve.spins = Vector3.ZERO
 		solve.spins_from = Vector2.ZERO
+		solve.parries = false
 		if state.clip != "whirligig":
 			solve.hub = Vector3.INF
 		solve.bar = 0.0

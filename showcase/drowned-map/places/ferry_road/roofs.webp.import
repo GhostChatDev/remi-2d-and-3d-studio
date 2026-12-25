@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b31g1dxjga2yd"
+path="res://.godot/imported/roofs.webp-19a0b47d96210da04b46d0142d3785af.image"
+
+[deps]
+
+source_file="res://game/places/ferry_road/roofs.webp"
+dest_files=["res://.godot/imported/roofs.webp-19a0b47d96210da04b46d0142d3785af.image"]
+
+[params]
+

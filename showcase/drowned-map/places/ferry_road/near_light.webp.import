@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dkdqh1c2cwpjl"
+path="res://.godot/imported/near_light.webp-84aedc6fb55244c204c9da782bd7bb68.image"
+
+[deps]
+
+source_file="res://game/places/ferry_road/near_light.webp"
+dest_files=["res://.godot/imported/near_light.webp-84aedc6fb55244c204c9da782bd7bb68.image"]
+
+[params]
+

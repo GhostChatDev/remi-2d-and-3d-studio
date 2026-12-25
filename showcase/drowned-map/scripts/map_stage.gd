@@ -66,6 +66,7 @@ static func make(world: Node, which: String, how: Dictionary = {}) -> MapStage:
 	plain(s.mote_skin)
 	plain(s.skin)
 	s._waters()
+	MapWarm.up(s)
 	return s
 
 
@@ -143,7 +144,7 @@ func up(high: float) -> float:
 
 
 func is_wet(x: float) -> bool:
-	return _splashes.any(func(r: Rect2) -> bool: return x > r.position.x - 40.0 and x < r.end.x + 40.0 and place.ground.top(x) > r.position.y)
+	return _splashes.any(func(r: Rect2) -> bool: return x > r.position.x - 40.0 and x < r.end.x + 40.0 and float(place.ground.way(x)) > r.position.y - 2.0)      # a deck over it is dry
 
 
 ## The colour of the light there, for what is drawn by hand.
@@ -156,7 +157,7 @@ func tone_at(at: Vector2) -> Color:
 
 ## On the ground there, under every roof and bough.
 func floor_at(x: float) -> Vector2:
-	return Vector2(x, place.ground.top(x))
+	return Vector2(x, place.ground.way(x))
 
 
 func _waters() -> void:
