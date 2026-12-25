@@ -176,7 +176,14 @@
     if (shelf.get('helped') !== id || !next.length) return false;
     shelf.set('helped', ''); say('You never kept my last change. Put it in?' + (typeof paid === 'string' && paid ? ' It cost ' + paid + '.' : ''), { must: true, pose: 'think', acts: [['Put it in', ACT.redo, true]] }); return true;
   }
+  /** One line over the game, for somebody who plays: his bubble is not seen there. */
+  function news(text) {
+    var e = by('news'); if (!e) { e = Remi.tools.el('div', { id: 'news', role: 'status' }); document.body.append(e); }
+    e.textContent = text; e.hidden = false; clearTimeout(newsTimer); newsTimer = setTimeout(function () { e.hidden = true; }, 7000);
+  }
+  var newsTimer;
   function helperSays(what) {
+    if (what === 'ready') { news('Your wish is ready. Close the game with X, and I show it.'); return; }
     var open_ = Remi.tools.which() === 'build', card = Remi.helper.state().card, look = open_ ? [] : [['Look', function () { open('build'); }, true]], line = {
       start: ['I pass it on. Go on playing or changing things, I tell you when it is there.', 'think'], done: ['There it is, and it runs already. Keep it, or take it back?', 'cheer'], same: ['Nothing was changed this time.', 'think'], big: ['That is a bigger thing. Ghost Code builds it.', 'think'],
       kept: ['Kept. What next?', 'cheer'], more: ['Kept. What shall be changed now?', 'cheer'], empty: ['Tell me first what shall be different.', 'think'], stopped: ['Stopped. Nothing was changed.', 'idle'], no: ['All right, then not. Your wish is still there.', 'idle'], price: ['The price has changed, so I asked nobody yet. Read it again.', 'think'],
@@ -290,6 +297,15 @@
   /** The buttons under his words: a wish that is said for you, or a thing to do. */
   function offered(a) { return (a.offers || []).map(function (o, i) { return [o.label, function () { if (o.say) wish(o.say); else ACT[o.act](o); }, i === 0]; }); }
   function hand() { return { touch: document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches }; }
+  /** The order for a builder: the wish goes into the box, and the button that goes on comes into sight. */
+  function toBuild(order) {
+    var busy = Remi.helper.state().at === 'work', alone = !Remi.ghost.inside();
+    if (wishes.indexOf(order) < 0) asks(wishes.concat(order));
+    open('build');
+    if (busy) { say('I am still at your last wish. This one waits in the box until then.', { must: true, pose: 'think' }); return; }
+    if (alone) say('It stands in the box. Copy the order below and take it to Ghost Code, there it is built.', { must: true });
+    setTimeout(function () { var b = by('handIt') && !by('handIt').hidden ? by('handIt') : document.querySelector('#panel [data-builds]'); if (b) b.scrollIntoView({ block: 'center' }); }, 60);
+  }
   function wish(text) {
     var old = now, a = Remi.helper.sure(text, Remi.wish(text, now, hand()), now), acts = offered(a), changed, asked = Remi.ghost.changes() && Remi.helper.state().at !== 'work' && !a.act && (a.order || Object.keys(a.changes).length || /I don't know what to do\.$/.test(a.says)) && Remi.helper.sort(text, now, hand()).way === 'ask';
     if (a.then) { ACT.undo(); return wish(a.then); }                         // "undo and make it night"
@@ -298,7 +314,8 @@
     if (asked) {                                                           // what costs nothing comes first
       acts.push(askFor(text, changed ? { was: old, to: now } : null)); acts[acts.length - 1][2] = acts.length === 1;
       if (a.order === text) a.says = a.says.replace(/^I can't do that one here\. The builders.*$/, 'That one I can not do by myself. Shall I ask for help?');
-    } else if (a.order) acts.push(['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(a.order)].name + ' build it', function () { if (wishes.indexOf(a.order) < 0) asks(wishes.concat(a.order)); open('build'); }, !acts.length, true]);
+      var most = Remi.ghost.changes().tries; a.says += most > 1 ? ' ' + ['', '', 'Two', 'Three'][Math.min(most, 3)] + ' tries at most.' : '';      // each try costs, so it is said before the tap
+    } else if (a.order) acts.push(['Let ' + Remi.ghost.AGENTS[Remi.ghost.fits(a.order)].name + ' build it', function () { toBuild(a.order); }, !acts.length, true]);
     if (a.changes.room || a.changes.road) Remi.tools.which() !== 'room' && open('room', true);
     if (changed && a.act !== 'new') Remi.helper.told(text, old, now, !!asked);
     if (a.act && a.act !== 'new') ACT[a.act](a);
@@ -469,6 +486,7 @@
     if (tool === 'room' && ready && !soft) draw(true);
     Remi.tools.update(); Remi.frog.look(by('panel'));
     if (ready && !soft && !told[tool]) { told[tool] = true; say(tool === 'room' && runs() ? 'What shall lie on his way? The road lays itself, new each time.' : now.gun && GUNNER[tool] || HELLO[tool]); }
+    if (tool === 'keep' && !soft && Remi.helper.state().at === 'card') say('My last change still waits for you: keep it, or take it back?', { must: true, pose: 'think', acts: [['Look', function () { open('build'); }, true]] });
   }
   function menu(on) { document.body.classList.toggle('menuOpen', on); by('scrim').hidden = !on; if (on) by('new').focus(); }
   function look() {
@@ -523,7 +541,7 @@
     by('dice').addEventListener('click', ACT.surprise);
     var TIPS = { 'side-action': ['Make it night', 'How do I win?', 'Jump higher', 'Blue frog', 'More coins'], 'endless-run': ['Make it night', 'How do I win?', 'More boxes', 'Blue frog', 'No spikes'], 'run-shoot': ['How do I shoot?', 'Heavier shots', 'One more flyer', 'How do I win?', 'A weaker boss', 'No recoil'] }, tip = 0;
     setInterval(function () { if (!by('wish').value && document.activeElement !== by('wish') && !document.hidden) { var tips = ['Tell Remi what to change'].concat(TIPS[C.kind(now)] || []); by('wish').placeholder = (tip = (tip + 1) % tips.length) ? 'Say: ' + tips[tip].toLowerCase().replace(/\bi\b/, 'I') : tips[0]; } }, 5000);
-    by('composer').addEventListener('submit', function (e) { e.preventDefault(); var t = by('wish').value.trim(); if (!t) return; wish(t); by('wish').value = ''; by('send').disabled = true; });
+    by('composer').addEventListener('submit', function (e) { e.preventDefault(); var t = by('wish').value.trim(); if (!t) return; wish(t); by('wish').value = ''; by('send').disabled = true; if (hand().touch) by('wish').blur(); });      // the keyboard goes, or it hides his answer and its buttons
     by('wish').addEventListener('input', function () { by('send').disabled = !by('wish').value.trim(); });
     by('undo').addEventListener('click', ACT.undo); by('redo').addEventListener('click', ACT.redo);
     by('play').addEventListener('click', function () { play(true); }); by('tap').addEventListener('click', function () { play(true); }); by('leave').addEventListener('click', function () { play(false); }); by('anew').addEventListener('click', function () { Remi.game.send({ do: 'again' }); by('canvas').focus({ preventScroll: true }); });

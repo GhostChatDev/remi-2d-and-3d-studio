@@ -64,6 +64,9 @@ test('undo with a name behind it asks first, undo with a wish behind it does bot
   for (const t of ['go back to the frog', 'undo the night', 'go back to the old music']) { const a = wish(t, first); assert.notStrictEqual(a.act, 'undo', t); assert.ok(a.offers && a.offers.some((o) => o.act === 'undo') || Object.keys(a.changes).length, t + ': ' + a.says); }
   const both = wish('undo and make it night', first); assert.deepStrictEqual([both.act, both.then], ['undo', 'make it night']); assert.deepStrictEqual(both.changes, {});
 });
+test('Run and shoot: flying things are flyers, and a hole that shall be closed is not opened', () => {
+  for (const t of ['no flying things', 'remove the flying monsters', 'no flyers']) assert.strictEqual(line(G.gun, t), 'Flyers 2 to 0', t); assert.doesNotMatch(wish('close the holes', G.gun).says, /there is a gap/); assert.match(wish('close the holes', G.gun).says, /ground/);
+});
 test('what he leaves out he says', () => {
   const five = C.change(first, wish('5 foes', first).changes);
   assert.match(wish('20% more coins', first).says, /20%/); assert.match(wish('five foes at the light', five).says, /at the light/); assert.strictEqual(H.sort('five foes at the light', five).way, 'ask');

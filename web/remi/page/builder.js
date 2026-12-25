@@ -42,7 +42,7 @@
       var over = button('primary wide', 'agent', '', late(function () { hand(over); })), again = button('quiet wide', 'build', '', late(function () { H.once(words.value, best(ghost.changes().agents, words.value)); }));
       /** Without Ghost Chat's helper: can Remi do all of it by himself? Whoever has picked a builder wants the builder. */
       var alone = function () { var w = plan(); return !chosen && w.way === 'free' && !w.big.length; };
-      words.value = o.wishes().join('\n'); change.id = 'changeIt';
+      words.value = o.wishes().join('\n'); change.id = 'changeIt'; go.id = 'handIt';
       words.addEventListener('input', function () { o.wishes(lines(words.value)); show(); });
       words.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); var b = !change.hidden ? change : !over.hidden ? over : again.hidden ? go : view.querySelector('[data-builds]'); if (b) b.click(); } });      // the one that pays once more is never the one for the keys
       if (ids.length) cards = group('Who builds it', 'stack builders', ids.map(function (id) {
@@ -121,8 +121,8 @@
       var two = [a, b].map(function (i) { var w = i.naturalWidth, part = half === 'all' ? w : w / 2; g.drawImage(i, half === 'right' ? part : 0, 0, part, i.naturalHeight, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; });
       for (n = 0; n < two[0].length; n++) { x = (n >> 2) % W; by[x] = (by[x] || 0) + Math.abs(two[0][n] - two[1][n]); }
       usual = by.slice().sort(function (p, q) { return p - q; })[W >> 1]; by = by.map(function (v) { return Math.max(0, v - usual * 1.2); }); sum = by.reduce(function (p, q) { return p + q; }, 0);
-      for (x = 0, n = 0; sum > 400 && x < W && n + by[x] < sum * share; x++) n += by[x];
-      return sum > 400 ? Math.round(Math.max(18, Math.min(74, (x + 0.5) / W * 100))) : 50;
+      for (x = 0, n = 0; sum > 120 && x < W && n + by[x] < sum * share; x++) n += by[x];
+      return sum > 120 ? Math.round(Math.max(18, Math.min(74, (x + 0.5) / W * 100))) : 50;
     }
     /** One picture over the other, and a slider between them: left of the line it is before, right of it after. The line comes to rest in what changed, so that both can be seen: a hero is half the old and half
         the new one, of something built more than half stands there. */

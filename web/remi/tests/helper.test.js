@@ -35,6 +35,12 @@ test('what the word rules understand whole is done by them, and whatever they ge
   assert.ok(got.free >= 35 && got.big >= 5, 'most plain wishes cost nothing: ' + JSON.stringify(got));
   function P(e) { return pretend.begin(e); }
 });
+test('what he knows nothing here can do costs nothing: it goes to the builders, and no price stands beside it', () => {
+  page(); const way = (t, g = first) => H.sort(t, g, {}).way, gun = C.change(first, { kind: 'run-shoot' });
+  for (const t of ['a dragon', 'a big dragon', 'add a dragon please', 'bigger hero', 'make him bigger', 'make the frog tiny', 'give him wings', 'can he fly', 'i want him to fly', 'a gun', 'give him a gun', 'rain', 'make it rain', 'snow', 'zombies', 'i would like a dragon', 'let him swim', 'a car', 'ein Drache', 'un dragon']) { const w = H.sort(t, first, {}); assert.ok(w.way === 'big' || w.way === 'answer', t + ': ' + w.way); }
+  for (const t of ['a dragon', 'bigger hero', 'rain']) assert.strictEqual(way(t, gun), 'big', t);
+  for (const t of ['a tower like a dragon', 'a red dragon colour for the world', 'move the light under the bridge', 'a castle of blocks', 'make the rain sound softer', 'draw a bridge in the shape of a wing', 'a black knight in a red world', 'build a tower in the middle']) assert.strictEqual(way(t), 'ask', t);
+});
 test('a word that the rules do not know, a place, a second colour: then somebody is asked', () => {
   page(); const way = (t, g = first) => H.sort(t, g, {}).way;
   for (const t of ['put some spikes before the light', 'add a story with a wizard', 'turn the sun down a bit', 'a black knight in a red world', 'make him lean forward more when he runs', 'quiter steps', 'build a bridge with coins', 'make it night and build a tower', 'x'.repeat(200)]) assert.strictEqual(way(t), 'ask', t);

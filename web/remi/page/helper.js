@@ -50,7 +50,15 @@
   var TOO = /\b(is|its|it's|are|was|feels?|goes|looks?|way|much|bit) to (?=(loud|quiet|strong|weak|hard|easy|fast|slow|high|low|dark|bright|big|small|many|much|floaty|snappy|heavy|soft)\b)/gi;
   /* What nothing here can do, said as plainly as this: no need to pay for the answer that it is big. */
   var BIG = /\b(second|2nd|third|next|more|two|three|four|five|ten|many|several|\d+) (different )?(rooms?|levels?|worlds?|stages?|chapters?)\b|\b(second|2nd|another|new) (guns?|weapons?|roads?)\b|\blevels\b|\b(stor(y|ies)|quests?|dialogues?|talk(s|ing)? (to|with)|shops?|inventory|multiplayer|online|(two|2) players?|save ?(points?|games?|slots?)|3 ?-?d|double jumps?|new moves?|more (lives|hearts)|pets?)\b/i, BOSS = /\bboss(es)?\b/i;
-  function big(t, game) { return !(/\broom\b/.test(t) && /\b(empty|clear)\b/.test(t)) && (BIG.test(t) || !game.gun && BOSS.test(t) || !!exact.whose(C.plain(t).toLowerCase())); }
+  /* And what he says himself that nothing here can do, when the wish is only that: a dragon, wings, rain, another size of the hero. A place or a colour beside it, and somebody may still find a way: "a tower like a dragon". */
+  var NEVER = /\b(?:dragons?|zombies?|ghosts?|aliens?|dinosaurs?|robots?|giants?|unicorns?|horses?|birds?|cars?|bikes?|trains?|planes?|wings?|jetpacks?|balloons?|fly|flying|swim|swimming|ride|riding|rain|raining|rainy|snow|snowing|snowy|storms?|thunder|lightning|weather|trampolines?)\b/gi,
+    SIZES = /\b(?:big|bigger|small|smaller|tiny|huge|larger|taller|giant|fat|fatter)\b.*\b(?:hero|frog|remi|knight|witch|him)\b|\b(?:hero|frog|remi|knight|witch|him)\b.*\b(?:big|bigger|small|smaller|tiny|huge|larger|taller|giant|fat|fatter)\b/i, GUNS = /\b(?:guns?|pistols?|lasers?|bombs?|rockets?|cannons?|bows?)\b/gi,
+    ROUND = set('a an un una une ein eine einen een the some one it is him her he she his i we you want wants would like love need to add put make let give have has get can could may shall should will with and there be more big bigger small little huge real please pls now in here that who which also too then hero frog remi knight witch my game');
+  function never(t, game) {
+    var plain = C.plain(t).toLowerCase(), left = plain.replace(NEVER, ' ').replace(game.gun ? /$^/ : GUNS, ' ');
+    return (left !== plain || SIZES.test(plain) && (left = left.replace(/\b(?:tiny|smaller|larger|taller|giant|fat|fatter|much)\b/g, ' '), true)) && left.split(/[^a-z]+/).every(function (w) { return !w || ROUND[w]; });
+  }
+  function big(t, game) { return never(words.abroad(t) || t, game) || !(/\broom\b/.test(t) && /\b(empty|clear)\b/.test(t)) && (BIG.test(t) || !game.gun && BOSS.test(t) || !!exact.whose(C.plain(t).toLowerCase())); }
 
   function known(text, changes) {
     text = named.apart(named.clear(text)).replace(/\b(rapid fire|machine gun|firing rate|fire rate|gun kicks?|(?:no|less|more|the) kick)\b/gi, 'gun less');
@@ -238,7 +246,7 @@
   /** Whoever plays is not disturbed. And while nobody sees the page the game stands still: there would be no picture and no test player. */
   function away() { return host.playing() || host.hidden(); }
   function check(r) {
-    if (away()) { r.work.waits = host.playing(); host.draw(); r.job = new Promise(function (go) { setTimeout(go, 300); }); then(r, function () { check(r); }); return; }
+    if (away()) { if (host.playing() && !r.told) { r.told = true; host.say('ready'); } r.work.waits = host.playing(); host.draw(); r.job = new Promise(function (go) { setTimeout(go, 300); }); then(r, function () { check(r); }); return; }
     r.work.waits = false; laid(r); if (alike(r.game, r.base)) { mine(r); return; }
     step(r, 'look');
     if (alike(r.first.game, r.base) && !r.first.blind) { looked(r); return; }
