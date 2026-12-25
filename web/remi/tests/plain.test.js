@@ -22,7 +22,7 @@ const SAID = {
     ['get rid of jumping', '', 'Jump 50 to 0'], ['i hate jumping', '', 'Jump 50 to 0'], ['nothing should jump', '', 'Jump 50 to 0'], ['i hate the dark', '', 'Morning to Noon'], ['too much night', ''], ['i hate coins', '', 'Coins 10 to 0'], ['the foes are annoying', '', 'Foes 1 to 0'],
     ['not enough shaking', 'Shake 50 to 70'], ['more shaking', 'Shake 50 to 70'], ['the music is bad', '', 'Tune: Clockwork', 'Tune: Moonlit pond']], run: [['i hate the holes', '', 'Holes 50 to 0', 'Holes 50 to 25']] },
   'half understood is not half done the wrong way': { room: [
-    ['i want 3 foes not 1', '', 'Foes 1 to 3'], ['twee keer zo snel', '', 'Speed 50 to 100'], ['halb so schnell', '', 'Speed 50 to 0', 'Speed 50 to 2', 'Speed 50 to 5'], ["l'\u00e9cran tremble trop", '', 'Shake 50 to 30', 'Shake 50 to 15'], ['la musique plus douce', '', 'Music 6 to 4'], ['er schl\u00e4gt zu schwach', '', 'Weight of a blow 50 to 70'], ['fester schlagen', '', 'Weight of a blow 50 to 70'], ['speed-10', '', 'Speed 50 to 40'], ['turn the shaking down like an owl would', ''], ['jumpp higer', 'Jump 50 to 70'], ['jump higher over the spikes', 'Jump 50 to 70'], ['empty room', 'Room: all empty now'], ['more coins, and put a wooden bridge up high', 'Coins 10 to 16']] },
+    ['i want 3 foes not 1', '', 'Foes 1 to 3'], ['twee keer zo snel', '', 'Speed 50 to 100'], ['halb so schnell', '', 'Speed 50 to 0', 'Speed 50 to 2', 'Speed 50 to 5'], ["l'\u00e9cran tremble trop", '', 'Shake 50 to 30', 'Shake 50 to 15'], ['la musique plus douce', '', 'Music 6 to 4'], ['er schl\u00e4gt zu schwach', '', 'Weight of a blow 50 to 70'], ['fester schlagen', '', 'Weight of a blow 50 to 70'], ['speed-10', '', 'Speed 50 to 40'], ['turn the shaking down like an owl would', 'Shake 50 to 30'], ['jumpp higer', 'Jump 50 to 70'], ['jump higher over the spikes', 'Jump 50 to 70'], ['empty room', 'Room: all empty now'], ['more coins, and put a wooden bridge up high', 'Coins 10 to 16']] },
   'numbers': { room: [
     ['speed x 3', '', 'Speed 50 to 100'], ['half jump', '', 'Jump 50 to 0', 'Jump 50 to 1'], ['raise foes by 2', 'Foes 1 to 3'], ['raise the coins by 5', 'Coins 10 to 15'], ['increase foes by 1', 'Foes 1 to 2'], ['lower coins by 3', 'Coins 10 to 7'], ['coins-3', 'Coins 10 to 7'], ['coins -3', 'Coins 10 to 7'], ['raise jump by 10', 'Jump 50 to 60'], ['coins x 2', '', 'Coins 10 to 20']] },
   'a name ends where the next wish begins': { room: [
@@ -45,6 +45,35 @@ test('"there are too many", in five languages, is free and goes down', () => {
 test('a knight in a red world is not red himself', () => {
   for (const [t, ...may] of [['black knight in a red world', 'Remi to Tin; Armour: coal now'], ['knight in a red world', 'Remi to Tin; Mist to Ember'], ['blue frog in a green world', 'Skin: sky blue now'], ['red knight', 'Remi to Tin; Armour: red now'], ['black knight and a red world', 'Remi to Tin; Armour: coal now; Mist to Ember'], ['a red world', 'Mist to Ember'], ['frog in a pink castle', '']]) assert.ok(may.includes(line(first, t)), t + ': ' + line(first, t));
   assert.match(wish('black knight in a red world', first).says, /coal.*The red world is not there yet/); assert.strictEqual(H.sort('black knight in a red world', first).way, 'ask');
+});
+test('but, without, except, keep: what somebody wants to stay stays', () => {
+  const MAY = { room: [
+    ['remove everything but the coins', ''], ['clear all but the coins', ''], ['delete everything but the foes', ''], ['mute everything except the music', '', 'Sounds 8 to 0'], ['make it night except the sky', ''],
+    ['harder but no more foes', ''], ['make it harder without more foes', ''], ['make it easier but keep the foes', ''], ['make it easier but keep the foes as they are', ''], ['harder but keep the foes', ''],
+    ['music up sounds down', 'Music 6 to 8; Sounds 8 to 6'], ['sounds up music down', 'Music 6 to 4; Sounds 8 to 10'], ['sounds down music up', 'Music 6 to 8; Sounds 8 to 6'], ['louder music quieter steps', '', 'Sounds 8 to 6', 'Music 6 to 8', 'Music 6 to 8; Sounds 8 to 6'],
+    ['run faster without jumping higher', '', 'Speed 50 to 70'], ['jump higher without running faster', '', 'Jump 50 to 70'], ['make the frog less green', ''], ['the frog is too green', ''], ['the world is too red', ''],
+    ['hit foes twice to kill them', ''], ['the jump is so high', 'Jump 50 to 30', ''], ['the music is so loud', 'Music 6 to 4', ''], ["I can't see anything it's so dark", '', 'Morning to Noon'],
+    ['the jump is good but the speed is bad', '', 'Speed 50 to 70', 'Speed 50 to 30'], ['the frog is blue but should be green', 'Skin: leaf green now', ''], ['more coins but keep the foes', 'Coins 10 to 16'], ['make it night but keep the music', 'Morning to Night', ''],
+    ['more coins but no foes', 'Foes 1 to 0; Coins 10 to 16'], ['make it night but not too dark', 'Morning to Night'], ['faster but not too fast', 'Speed 50 to 70'], ['no more foes', 'Foes 1 to 0'], ['night without foes', 'Morning to Night; Foes 1 to 0', 'Foes 1 to 0; Morning to Night'], ['less coins but more foes', 'Foes 1 to 3; Coins 10 to 4']],
+  gun: [['shoot slower but harder', '', 'How fast he shoots 50 to 30'], ['remove the flyers but keep the stoves', 'Flyers 2 to 0', '']] };
+  const wrong = []; for (const g of Object.keys(MAY)) for (const [t, ...may] of MAY[g]) { const did = line(G[g], t), box = H.sort(t, G[g]), free = box.way === 'free' ? X.lines(G[g], C.change(G[g], wish(t, G[g]).changes)).join('; ') : ''; if (!may.includes(did) || free && !may.includes(free)) wrong.push(`${g}: "${t}" gives "${did}", in the box "${free}"`); }
+  assert.deepStrictEqual(wrong, []);
+});
+test('undo with a name behind it asks first, undo with a wish behind it does both', () => {
+  for (const t of ['undo', 'undo that', 'undo it please', 'go back', 'take that back', 'undo the last thing', 'undo the last change', 'undo everything i just did']) { const a = wish(t, first); assert.strictEqual(a.act, 'undo', t); assert.deepStrictEqual(a.changes, {}); }
+  for (const t of ['go back to the frog', 'undo the night', 'go back to the old music']) { const a = wish(t, first); assert.notStrictEqual(a.act, 'undo', t); assert.ok(a.offers && a.offers.some((o) => o.act === 'undo') || Object.keys(a.changes).length, t + ': ' + a.says); }
+  for (const t of ['undo, please', 'undo, it was better before', 'undo that, thanks', 'go back, it was nicer']) { const a = wish(t, first); assert.deepStrictEqual([a.act, a.then, a.says], ['undo', undefined, 'Taken back.'], t); }
+  const both = wish('undo and make it night', first); assert.deepStrictEqual([both.act, both.then], ['undo', 'make it night']); assert.deepStrictEqual(both.changes, {});
+});
+test('Run and shoot: whoever cannot beat the big one gets a weaker one, and more foes stand on his way, not in its hall', () => {
+  for (const t of ['i cant beat the boss', "I can't kill the big one", 'we can never beat the boss', 'the big one is too strong', 'the boss is too strong', 'the boss is too hard', 'give the boss less health', 'boss with less health']) assert.deepStrictEqual([H.sort(t, G.gun).way, line(G.gun, t)], ['free', 'The big one 50 to 30'], t);
+  assert.strictEqual(line(G.gun, 'boss with more health'), 'The big one 50 to 70'); assert.strictEqual(line(first, 'i cant beat the foes'), 'Foes 1 to 0');
+  const at = (g, s) => g.room.flatMap((l) => [...l].map((c, x) => (c === s ? x : -1)).filter((x) => x >= 0)), boss = at(G.gun, 'B')[0]; assert.ok(boss > 0);
+  for (const [t, s] of [['one more flyer', 'y'], ['more kettles', 'f'], ['add a stove', 'r'], ['two more flyers', 'y']]) { let g = G.gun; const was = at(g, s); for (let i = 0; i < 2; i++) g = C.change(g, wish(t, g).changes); const fresh = at(g, s).filter((x) => !was.includes(x)); assert.ok(fresh.length > 0 && fresh.every((x) => x < boss - 14), `${t}: at ${fresh}, the big one at ${boss}`); }
+  assert.doesNotMatch(wish('make it run and shoot', first).says, /big button/);
+});
+test('Run and shoot: flying things are flyers, and a hole that shall be closed is not opened', () => {
+  for (const t of ['no flying things', 'remove the flying monsters', 'no flyers']) assert.strictEqual(line(G.gun, t), 'Flyers 2 to 0', t); assert.doesNotMatch(wish('close the holes', G.gun).says, /there is a gap/); assert.match(wish('close the holes', G.gun).says, /ground/);
 });
 test('what he leaves out he says', () => {
   const five = C.change(first, wish('5 foes', first).changes);

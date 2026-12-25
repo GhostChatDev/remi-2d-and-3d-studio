@@ -33,7 +33,7 @@
   // --- what costs nothing -----------------------------------------------------------------------------------------------------------------------
   /* wish.js is made for a box where nothing costs anything: it takes the words that it knows and may leave out the rest. Here a wish counts as understood only when every
      word of it is one that the rules use: "a story with a wizard" is no wish for a witch, and "spikes before the light" says where. */
-  var USED = set('a about all also an and any are as at be bit but can could do does every everywhere everything exactly extra for from get gets getting give go good has have he her hers him his i id im in into instead is isnt it its just lets let like little look looks lot lots make makes ' +
+  var USED = set('leave leaves stays a about all also an and any are as at be bit but can could do does every everywhere everything exactly extra for from get gets getting give go good has have he her hers him his i id im in into instead is isnt it its just lets let like little look looks lot lots make makes ' +
     'many me more most much my new no none not nothing now of off on one only other our out please pls plus put quite really she should so some than that the them then there they this to too turn us very want wanna way we what with without would you your need needs feel feels remi play ' +
     'add another alot change keep use reset delete destroy erase clear kill rid drop increase decrease reduce raise remove set take switch swap replace away again back enough few fewer less least half halve twice double triple times percent max maximum min minimum full zero possible sick dont ' +
     'two three four five six seven eight nine ten eleven twelve fifteen twenty thirty fifty hundred up down by ' +
@@ -50,7 +50,15 @@
   var TOO = /\b(is|its|it's|are|was|feels?|goes|looks?|way|much|bit) to (?=(loud|quiet|strong|weak|hard|easy|fast|slow|high|low|dark|bright|big|small|many|much|floaty|snappy|heavy|soft)\b)/gi;
   /* What nothing here can do, said as plainly as this: no need to pay for the answer that it is big. */
   var BIG = /\b(second|2nd|third|next|more|two|three|four|five|ten|many|several|\d+) (different )?(rooms?|levels?|worlds?|stages?|chapters?)\b|\b(second|2nd|another|new) (guns?|weapons?|roads?)\b|\blevels\b|\b(stor(y|ies)|quests?|dialogues?|talk(s|ing)? (to|with)|shops?|inventory|multiplayer|online|(two|2) players?|save ?(points?|games?|slots?)|3 ?-?d|double jumps?|new moves?|more (lives|hearts)|pets?)\b/i, BOSS = /\bboss(es)?\b/i;
-  function big(t, game) { return !(/\broom\b/.test(t) && /\b(empty|clear)\b/.test(t)) && (BIG.test(t) || !game.gun && BOSS.test(t) || !!exact.whose(C.plain(t).toLowerCase())); }
+  /* And what he says himself that nothing here can do, when the wish is only that: a dragon, wings, rain, another size of the hero. A place or a colour beside it, and somebody may still find a way: "a tower like a dragon". */
+  var NEVER = /\b(?:dragons?|zombies?|ghosts?|aliens?|dinosaurs?|robots?|giants?|unicorns?|horses?|birds?|cars?|bikes?|trains?|planes?|wings?|jetpacks?|balloons?|fly|flying|swim|swimming|ride|riding|rain|raining|rainy|snow|snowing|snowy|storms?|thunder|lightning|weather|trampolines?|lasers?|bombs?|rockets?|cannons?|bows?|swords?)\b/gi,
+    SIZES = /\b(?:big|bigger|small|smaller|tiny|huge|larger|taller|giant|fat|fatter)\b.*\b(?:hero|frog|remi|knight|witch|him)\b|\b(?:hero|frog|remi|knight|witch|him)\b.*\b(?:big|bigger|small|smaller|tiny|huge|larger|taller|giant|fat|fatter)\b/i, GUNS = /\b(?:guns?|pistols?)\b/gi,
+    ROUND = set('me us a an un una une ein eine einen een the some one it is him her he she his i we you want wants would like love need to add put make let give have has get can could may shall should will with and there be more big bigger small little huge real really very so super much more extra red blue green black white pink purple gold yellow orange please pls now in here that who which also too then hero frog remi knight witch my game');
+  function never(t, game) {
+    var plain = C.plain(t).toLowerCase(), left = plain.replace(NEVER, ' ').replace(game.gun ? /$^/ : GUNS, ' ');
+    return (left !== plain || SIZES.test(plain) && (left = left.replace(/\b(?:tiny|smaller|larger|taller|giant|fat|fatter|much)\b/g, ' '), true)) && left.split(/[^a-z]+/).every(function (w) { return !w || ROUND[w]; });
+  }
+  function big(t, game) { return never(words.abroad(t) || t, game) || !(/\broom\b/.test(t) && /\b(empty|clear)\b/.test(t)) && (BIG.test(t) || !game.gun && BOSS.test(t) || !!exact.whose(C.plain(t).toLowerCase())); }
 
   function known(text, changes) {
     text = named.apart(named.clear(text)).replace(/\b(rapid fire|machine gun|firing rate|fire rate|gun kicks?|(?:no|less|more|the) kick)\b/gi, 'gun less');
@@ -61,9 +69,32 @@
     var inks; t = t.replace(/(^| and |, ?)(?:call|name) (?:him|her) [a-z'-]+$|^(?:call|name) (?:him|her) [a-z'-]+(?=,| and )/g, ' ');      // a hero carries no name, and he says so
     if (has(changes, 'name')) t = nameless(t, changes.name.toLowerCase());
     if (UNSURE.test(t)) return false;
-    inks = (t.match(TINT) || []).length;                                   // "a black knight in a red world": two colours want two places
-    if (inks > 1 && !/\b(from|instead|into|not|to)\b/.test(t) && inks > ['main', 'second'].filter(function (k) { return has(changes.hero || {}, k); }).length + (has(changes.world || {}, 'mood') ? 1 : 0)) return false;
+    if (!inked(t, changes)) return false;
     return t.replace(/'/g, '').split(/[^a-z]+/).every(function (w) { return !w || USED[w] || /^(s|t|x|px)$/.test(w); });
+  }
+  function inked(t, changes) {
+    var inks = (t.match(TINT) || []).length;                                   // "a black knight in a red world": two colours want two places
+    if (inks > 1 && !/\b(from|instead|into|not|to)\b/.test(t) && inks > ['main', 'second'].filter(function (k) { return has(changes.hero || {}, k); }).length + (has(changes.world || {}, 'mood') ? 1 : 0)) return false;
+    return true;
+  }
+  /* A word he does not know throws no wish away: he does what he understood, says what he did not, and Undo stands beside it. A near miss costs one tap, a refusal costs the wish.
+     Only where a word turns the wish round, or counts what no rule here can count, he asks: "except", "unless", "every second", "twice", "when". */
+  var RISK = /\b(?:buttons?|counters?|doors?|menus?|shops?|mouse|keys?|timers?|tap|swipe|cycle|screens?|over time|seconds?|minutes?|wins|except|besides|apart from|(?:everything|everyone|all|anything|nothing) but|unless|until|till|only|just the|instead|if|when(?:ever)?|while|after|before|every (?:second|other|third|\d+)|each|once|twice|thrice|times|half|left|rather|but not(?! too| so| much)|neither|nor|nie|niemals|nooit|jamais|nunca|who|which|whose|as (?:many|much|high|fast|loud|quiet|slow) as)\b/,
+    FILL = set('job done meant said asked perfect driving outside challenge forever birthday since christmas father mother kindly reduce number son daughter sister brother little wants wanted how unfair dangerous ugly colours colors over fly barely anymore bigger slightly lowest highest different touch jungle else background game games kid kids child children year years old day today moment because afraid needs needed asks says am kick kicks health annoying takes long them they beat bats bat swarm spawn boost attack attacks punches punch lava volcano spooky scary wizard im hes shes its theres youre were theyre thats hey um uh uhm hmm bro dude man buddy mate lol haha plz pls plzz plzzz please maybe perhaps think guess feel actually really even still yet again already first then finally now ok okay well tad couple million thousand hundred ton tons loads load plenty bunch heaps crazy super duper mega ultra insanely pretty quite kinda sort kind of just literally totally want wanna need gotta love like hate cool good great nice fine bad boring fun sorry thanks thank you to fight find play with around everybody both same rest stays stay mode way hard easy yes yeah yep no never mind wish would could should can cant'),
+    WHY = /[,.!]? ?\b(?:because|cause|cuz|coz|bc|so (?:that|i|we|he|she|my|it)|(?:it'?s|its|it is|it hurts|i'?m|i am|i|we|my|this is|that is|that'?s) (?!.*\b(?:more|less|fewer|faster|slower|higher|lower|louder|quieter|harder|easier|no|without|too)\b)).*$/;
+  /** And here a wish is turned round, whether he knows the words or not. */
+  var TURNS = /\b(?:didn'?t|nobody|noone|opposite|no (?:fewer|less)|no need|hate more|(?:should|must|shall) end|end the|less night|like (?:a|an) (?:snail|turtle|tortoise|sloth|old \w+|stone|rock)|hats?|as (?:many|much) \w+ as)\b/i;
+  /** -> null: he had better ask; '' : done, and nothing worth a word was left; else the words he did not understand. */
+  function loose(text, changes) {
+    var t = named.apart(named.clear(words.abroad(text) || words.hear(text, true) || words.quick(text) || text)).toLowerCase(), odd, cut, all;
+    if (RISK.test(t) || !inked(t, changes) || /\b(?:don'?t|do not|never|stop)\b(?! (?:mind|change|touch))/.test(t) || BIG.test(t) || /\bno (?!more|less)[a-z]+ (?:faster|slower|higher|lower|louder|harder)\b/.test(t) || /\b(?:down|falls?|falling|floaty?)\b/.test(t) && has(changes.feel || {}, 'speed')) return null;
+    cut = t.replace(WHY, ''); if (/\w/.test(cut)) t = cut;
+    all = t.replace(/'/g, '').split(/[^a-z\u00df-\u00ff]+/).filter(Boolean); odd = all.filter(function (w) { return !USED[w] && !FILL[w] && !/^(s|t|x|px)$/.test(w); });
+    if (!odd.length) return '';
+    if (odd.length > 3) return '*';                                          // so much of it: which word it was helps nobody
+    t = t.replace(/[^a-z\u00df-\u00ff' ]+/g, ' ').replace(/ +/g, ' ').trim();
+    cut = new RegExp("(?:\\b(?:like|as|with|to|in|on|at|for|than|through|from|and) )?(?:\\b(?:a|an|the|his|her|my) )?\\b" + odd[0] + '\\b(?:.*\\b' + odd[odd.length - 1] + '\\b)?').exec(t.replace(/'/g, ''));
+    return (cut && cut[0].split(' ').length < 6 ? cut[0] : odd.join('" and "')).trim();
   }
   /** The wish without the name: what stands behind it has to be known like everything else. */
   function nameless(t, name) {
@@ -76,23 +107,28 @@
   function one(line, game, how) {
     if (named.talk(line)) return { way: 'answer', act: false };
     if (has(large, plainly(line, game))) return { way: 'big', big: [line], told: true };
-    var text = line.replace(TOO, function (all, a) { return a + ' too '; }), a = wish(text, game, how), to = Object.keys(a.changes).length ? host.change(game, a.changes) : game, some = !alike(to, game), sure = !/I don't know what to do\.$/.test(a.says) && !(a.left || []).length && (!a.act || a.act === 'noise'), vague = a.act === 'noise' && !some;
+    var full = line, bare = named.clear(line); bare = named.spares(words.abroad(bare) || bare).rest; if (bare) line = bare;      // what shall stay is no wish. Whether it did stay wish() sees by the whole line
+    var text = line.replace(TOO, function (all, a) { return a + ' too '; }), a = wish(bare ? full : text, game, how), to = Object.keys(a.changes).length ? host.change(game, a.changes) : game, some = !alike(to, game), sure = !/I don't know what to do\.$/.test(a.says) && !(a.left || []).length && (!a.act || a.act === 'noise'), vague = a.act === 'noise' && !some, odd = '';
     var rest = a.order ? a.order.split(', ') : [], small = a.order ? rest.reduce(function (t, r) { return t.replace(r, ' '); }, text) : text;
-    if (some && sure && known(small, a.changes) && rest.every(function (r) { return big(r, game); })) return { way: 'free', game: to, says: a.order ? alone(small.replace(/^[\s,]*(and|then|but)?\s+/i, ''), game, how) : a.says, big: rest };
-    if (!some && a.order && big(text, game) && !/\band\b|,/.test(text)) return { way: 'big', big: [line] };
+    if (some && TURNS.test(named.clear(full)) && !has(a.changes, 'name')) return { way: 'ask' };
+    if (some && sure && (known(small, a.changes) || (odd = loose(small, a.changes)) !== null) && rest.every(function (r) { return big(r, game); })) return { way: 'free', game: to, says: (a.order ? alone(small.replace(/^[\s,]*(and|then|but)?\s+/i, ''), game, how) : a.says) + lost(odd), big: rest };
+    if (!some && a.order && big(text, game) && (!/\band\b|,/.test(text) || never(text, game))) return { way: 'big', big: [line] };
     if (!a.order && !(!some && (a.left || []).length) && (a.act && !some && !(vague && !known(text, {})) || !some && (words.question(text) || known(text, {})) || has(ACTS, a.act))) return { way: 'answer', act: !!a.act };
     return { way: 'ask' };
   }
   /* The line below the game does what he understands at once. More or less of something is only done when every word beside it is known: "turn it down like an owl would" is no guess for him. What he left out and says so may stand there. */
   var MILD = /\b(?:over (?:a |the )?(?:houses?|spikes|foes|walls?|holes?)|steps|their|power|spit|bigg?er|empty|leaps?|blank|clean)\b/gi;
   function sure(text, a, game) {
-    var c = a.changes || {}, to, how = '', rest; if (!Object.keys(c).length || a.act && a.act !== 'noise' || has(c, 'kind')) return a;
+    var c = a.changes || {}, to, how = '', rest, odd, no = { changes: {}, says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: text, pose: 'think', unsure: true }; if (!Object.keys(c).length || a.act && a.act !== 'noise' || has(c, 'kind')) return a;
+    if (TURNS.test(named.clear(text)) && !has(c, 'name')) return no;
     to = host.change(game, c); how = Object.keys(named.changed(game, to)).filter(function (k) { return /^(?:count|road|gun|feel|foes)\.|^sound\.(?:music|loud)$/.test(k); }).length;
     if (!how) return a;
-    rest = named.clear(text).replace(TOO, function (all, a) { return a + ' too '; }); (a.order ? a.order.split(', ') : []).concat(a.left || []).forEach(function (r) { if (/\D/.test(r)) rest = rest.replace(new RegExp(r.replace(/[^a-z0-9 ]/gi, '.'), 'i'), ' '); });
+    rest = named.clear(text); rest = (named.spares(words.abroad(rest) || rest).rest || rest).replace(TOO, function (all, a) { return a + ' too '; }); (a.order ? a.order.split(', ') : []).concat(a.left || []).forEach(function (r) { if (/\D/.test(r)) rest = rest.replace(new RegExp(r.replace(/[^a-z0-9 ]/gi, '.'), 'i'), ' '); });
     if (known(rest.replace(/\b(?:because|cause|so that|for) .+$/i, ' ').replace(MILD, ' '), c)) return a;
-    return { changes: {}, says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: text, pose: 'think', unsure: true };
+    odd = loose(rest, c); if (odd !== null) return !odd ? a : Object.assign({}, a, { says: a.says + lost(odd), order: a.order || text });
+    return no;
   }
+  function lost(odd) { return !odd ? '' : odd === '*' ? ' Not all of it I understood.' : ' "' + odd + '" I did not understand.'; }
   /** What he says to the part that he does himself. */
   function alone(text, game, how) { var a = wish(text, game, how); return a.order ? '' : a.says; }
   var ACTS = { 'new': 1, copy: 1, drop: 1, surprise: 1 };
@@ -211,7 +247,7 @@
       onWords: function (t) { if (run === r) { r.open = true; r.work.said = hands.said(t); r.work.slow = false; host.draw(); } },
       onWaits: function (on) { if (run !== r) return; from = Date.now(); r.work.yes = on; slow(r, !on); host.draw(); host.say(on ? 'yes' : 'goes'); } });      // Ghost Chat asks the person first
     then(r, function (a) {
-      var no = a.error === 'stopped' && r.work.yes; r.open = r.work.yes = false; if (a.cost) r.costs.push(a.cost);
+      var no = a.error === 'stopped' && r.work.yes; r.open = r.open && !a.ok && a.error === 'failed' && !a.cost; r.work.yes = false; if (a.cost) r.costs.push(a.cost);
       if (a.ok) answered(r, hands.read(a.text, r.game)); else if (r.good) land(r); else fail(r, no ? 'no' : a.error === 'failed' && Date.now() - from > LATE ? 'late' : a.error);
     });
   }
@@ -238,7 +274,7 @@
   /** Whoever plays is not disturbed. And while nobody sees the page the game stands still: there would be no picture and no test player. */
   function away() { return host.playing() || host.hidden(); }
   function check(r) {
-    if (away()) { r.work.waits = host.playing(); host.draw(); r.job = new Promise(function (go) { setTimeout(go, 300); }); then(r, function () { check(r); }); return; }
+    if (away()) { if (host.playing() && !r.told) { r.told = true; host.say('ready'); } r.work.waits = host.playing(); host.draw(); r.job = new Promise(function (go) { setTimeout(go, 300); }); then(r, function () { check(r); }); return; }
     r.work.waits = false; laid(r); if (alike(r.game, r.base)) { mine(r); return; }
     step(r, 'look');
     if (alike(r.first.game, r.base) && !r.first.blind) { looked(r); return; }
@@ -297,7 +333,7 @@
   function fail(r, why) {
     var bad = why === 'broken' && r.faults ? ' What stayed wrong: ' + plain(r.faults[0]) + ' Ghost Code can take its time with it.' : '', name = has(WHY, why) ? why : 'failed';
     over(r); if (r.nth && ['broken', 'odd', 'unfit'].indexOf(name) >= 0) remember(r.wish, null, null, 'It did not work out, so nothing was changed.', true);
-    note(name, WHY[name] + bad + spent(r) + in_(r), ['broken', 'odd', 'unfit', 'bad_request', 'gone'].indexOf(name) >= 0 ? ['build'] : []); host.say(name);
+    note(name, WHY[name] + bad + spent(r) + (r.open ? OPEN : '') + in_(r), ['broken', 'odd', 'unfit', 'bad_request', 'gone'].indexOf(name) >= 0 ? ['build'] : []); host.say(name);
   }
   function tooBig(list, said, mine, cost, more) { swap(mine, list); last.mine = list; note('big', (said || 'That is a bigger thing. It is built in Ghost Code.') + (cost ? ' It cost ' + cost + '.' : '') + (more || ''), ['build'].concat(said ? [] : ['force'])); host.say('big'); }
 

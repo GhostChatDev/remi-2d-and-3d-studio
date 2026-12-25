@@ -24,6 +24,7 @@ func run() -> void:
 	await _shots()
 	await _ways()
 	await _big()
+	await _sky()
 	await _near()
 	await _hints()
 	await _sparks()
@@ -159,6 +160,58 @@ func _ways() -> void:
 		var points := hero.look_points()
 		check(Vector2(points.tip - points.hand).normalized().dot(Vector2(way).normalized()) > 0.85, "and that is where he points: %s" % hero.state().clip)
 		held = 0
+
+
+## However hard a gun kicks: thrown up by his own shot he stays in the picture, and can not land on an outer wall.
+func _sky() -> void:
+	await _again()
+	hero.place(_flat() + Vector2(room.map.tile * 4, 0))
+	held = ActInput.JUMP
+	await frames(12)
+	held = ActInput.JUMP | ActInput.DOWN
+	await frames(1)
+	hero.aim = Vector2.DOWN
+	hero._kick(true)
+	hero.vel.y = -40.0
+	var top := INF
+	for k in 60:
+		await physics_frame
+		top = minf(top, hero.position.y)
+	held = 0
+	await _again()                             # up the outer wall behind the start, from kick to kick
+	hero.god = true
+	var left := INF
+	hero.place(Vector2(80, hero.position.y))
+	for k in 700:
+		held = ActInput.LEFT | (ActInput.JUMP if k % 26 < 18 else 0)
+		await physics_frame
+		left = minf(left, hero.position.x)
+	held = 0
+	check(left > 0.0 and hero.position.y > 0.0, "off the outer wall again and again he does not get out: %.0f, %.0f" % [left, hero.position.y])
+	for high: int in [1, 2, 3]:                # somebody drew blocks right under the sky: his own shot throws him up from there, and he comes down on them again
+		await _again()
+		hero.god = true
+		var x := int(hero.position.x / room.map.tile) + 6
+		for k in 14:                               # whatever this room has up there gives way
+			for row in 9:
+				room.map.cells[row * room.map.cols + x - 6 + k] = ActMap.AIR
+		for k: int in range(-5, 6):                # wide enough for the strongest kick, which pushes him back over them
+			for deep in 2:
+				room.map.cells[(high + deep) * room.map.cols + x + k] = ActMap.SOLID
+		hero.place(Vector2((x + 3) * room.map.tile, high * room.map.tile))
+		await frames(4)
+		held = ActInput.ATTACK
+		await frames(70)
+		held |= ActInput.JUMP
+		await frames(8)
+		held |= ActInput.DOWN
+		await frames(3)
+		held = ActInput.DOWN
+		await frames(80)
+		held = 0
+		await frames(20)
+		check(hero.on_floor and absf(hero.position.y - high * room.map.tile) < 1.0, "blocks in row %d: thrown up from there he lands on them again, not in them: %.0f" % [high, hero.position.y])
+	check(top >= GameGunner.SKY - 2.0 and top < GameGunner.SKY + 40.0, "thrown up by his own shot he stays in the picture: highest at %.0f px" % top)
 
 
 func _big() -> void:

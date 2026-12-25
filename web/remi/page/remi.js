@@ -36,19 +36,28 @@
     });
     if (how.line) { var line = document.createElement('span'); line.className = 'receipt'; line.textContent = how.line; acts.insertBefore(line, how.undo ? acts.lastChild : acts.firstChild); }
     bubble.classList.toggle('must', !!(how.must || (how.acts && how.acts.length)));
-    bubble.classList.remove('whole', 'cut'); fit(); bubble.classList.toggle('cut', words.scrollHeight > words.clientHeight + 1 && getComputedStyle(words).webkitLineClamp !== 'none');
+    bubble.classList.remove('whole'); refit();
     if (!calm()) { bubble.classList.remove('new'); void bubble.offsetWidth; bubble.classList.add('new'); }
     if (how.pose) pose(how.pose, how.pose === 'think' ? 2600 : 1700);
     busy = Date.now() + (how.acts && how.acts.length ? 20000 : 3500);
   }
-  /** On a phone they stand in one row. What finds no place there is left out, the least needed first: the small numbers, then the later suggestions. The button that leads to somebody else (a price, or a builder) and Undo stay always. */
+  /** On a phone they stand in one row. What finds no place there is left out, the least needed first: the small numbers, then the later suggestions. The button that leads to somebody else (a price, or a builder), Undo and the first of what is free stay always. */
   function fit() {
+    acts.classList.remove('two');
     if (getComputedStyle(acts).flexWrap !== 'nowrap') return;
-    var paid = acts.querySelector('[data-paid]'), l = Array.from(acts.querySelectorAll('button:not([data-undo]):not([data-paid])')).slice(paid ? 0 : 1).concat(Array.from(acts.querySelectorAll('.receipt')));
-    while (l.length && acts.scrollWidth > acts.clientWidth + 1) l.pop().hidden = true;
+    var l = Array.from(acts.querySelectorAll('button:not([data-undo]):not([data-paid])')).slice(1).concat(Array.from(acts.querySelectorAll('.receipt'))), full = function () { return acts.scrollWidth > acts.clientWidth + 1; };
+    while (l.length && full()) l.pop().hidden = true;
+    acts.classList.toggle('two', full());                                   // still too much: two rows. What is free never gives way to what costs something
+  }
+  function refit() {
+    Array.from(acts.children).forEach(function (e) { e.hidden = false; });
+    fit(); bubble.classList.remove('cut');
+    bubble.classList.toggle('cut', !bubble.classList.contains('whole') && words.scrollHeight > words.clientHeight + 1 && getComputedStyle(words).webkitLineClamp !== 'none');
   }
   /** Something else has changed since: what stands below his words is no longer the last thing that Undo takes back. */
   function settle() { acts.querySelectorAll('.receipt, [data-undo]').forEach(function (e) { e.remove(); }); }
+  /** Somebody plays now: Undo and Play stand somewhere else, and a tap beside the thumbs shall not take the game away. */
+  function clear() { acts.textContent = ''; bubble.classList.remove('must', 'whole'); fit(); }
   /** Something he remarks while one plays: only when he has nothing more important to say. */
   function remark(text, how) { if (Date.now() > busy) say(text, how); }
 
@@ -63,7 +72,7 @@
       words.addEventListener('click', function () { if (bubble.classList.contains('cut')) { bubble.classList.remove('cut'); bubble.classList.add('whole'); } });      // on a phone his words are cut after a few lines: a tap shows them all
       box.addEventListener('click', function () { hop(); say(lines[n++ % lines.length], { pose: 'cheer' }); });
     },
-    say: say, settle: settle, remark: remark, pose: pose, hop: hop, look: look,
+    say: say, clear: clear, refit: refit, settle: settle, remark: remark, pose: pose, hop: hop, look: look,
     still: function (on) { if (on) svg.setAttribute('data-still', ''); else svg.removeAttribute('data-still'); }
   };
 })(globalThis);

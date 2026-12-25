@@ -14,18 +14,20 @@
     return p + '.' + (offer.tries < 2 ? ' One try for each wish.' : ' Most wishes need one, towers and bridges need two, and never more than ' + ['', '', 'two', 'three'][offer.tries] + '.');
   }
 
+  /** Until then another price stands here than a moment ago, and a tap is taken for the old one. Whoever goes on tapping winds that second up again. It outlives the panel, which may be drawn anew meanwhile. */
+  var dear = 0;
   function panel(into, el, button, group, o) {
     var H = Remi.helper, ghost = Remi.ghost, view = el('div', { class: 'helps' }), live = el('p', { class: 'sr', role: 'status' }), drawn = -1, at = 0, fresh = function () {}, inside = ghost.inside(), ids = ghost.offered(), name = function (id) { return ghost.AGENTS[id].name; };
     into.append(view, live);
     /** A button that has only just come takes no tap: it was meant for what stood there before. So is one whose price has only just changed. */
-    var late = function (f) { return function () { if (performance.now() - at > 350) f(); }; };
+    var late = function (f) { return function () { var now = performance.now(); if (now < dear) { dear = now + 1000; return; } if (now - at > 350) f(); }; };
     var p = function (cls, text) { return el('p', { class: cls, text: text }); };
     var best = function (of, text) { var a = ghost.fits(text); return of.indexOf(a) >= 0 ? a : of[0]; }, who = function () { return ids.indexOf(chosen) >= 0 ? chosen : best(ids, o.wishes().join('\n')); }, order = function () { return (inside ? 'Build with ' : 'Copy the order for ') + name(who()); };
 
     function draw() {
       var s = H.state(), had = view.contains(document.activeElement), first = drawn < 0, to;
       if (s.n !== drawn) {
-        drawn = s.n; view.textContent = ''; view.dataset.at = s.at; to = (ghost.changes() || {}).price || ''; at = first && (!read || read === to) ? -1000 : performance.now(); read = to; fresh = (s.at === 'work' ? work : s.at === 'card' ? card : box)(s);
+        drawn = s.n; view.textContent = ''; view.dataset.at = s.at; to = (ghost.changes() || {}).price || ''; at = first && (!read || read === to) ? -1000 : performance.now(); if (read && read !== to) dear = performance.now() + 1000; read = to; fresh = (s.at === 'work' ? work : s.at === 'card' ? card : box)(s);
         if (!first) { into.parentNode.scrollTop = 0; to = had && (view.querySelector('[data-first]') || into.parentNode); if (to) to.focus({ preventScroll: true }); }
       }
       fresh();
@@ -42,7 +44,7 @@
       var over = button('primary wide', 'agent', '', late(function () { hand(over); })), again = button('quiet wide', 'build', '', late(function () { H.once(words.value, best(ghost.changes().agents, words.value)); }));
       /** Without Ghost Chat's helper: can Remi do all of it by himself? Whoever has picked a builder wants the builder. */
       var alone = function () { var w = plan(); return !chosen && w.way === 'free' && !w.big.length; };
-      words.value = o.wishes().join('\n'); change.id = 'changeIt';
+      words.value = o.wishes().join('\n'); change.id = 'changeIt'; go.id = 'handIt';
       words.addEventListener('input', function () { o.wishes(lines(words.value)); show(); });
       words.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); var b = !change.hidden ? change : !over.hidden ? over : again.hidden ? go : view.querySelector('[data-builds]'); if (b) b.click(); } });      // the one that pays once more is never the one for the keys
       if (ids.length) cards = group('Who builds it', 'stack builders', ids.map(function (id) {
@@ -121,8 +123,8 @@
       var two = [a, b].map(function (i) { var w = i.naturalWidth, part = half === 'all' ? w : w / 2; g.drawImage(i, half === 'right' ? part : 0, 0, part, i.naturalHeight, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; });
       for (n = 0; n < two[0].length; n++) { x = (n >> 2) % W; by[x] = (by[x] || 0) + Math.abs(two[0][n] - two[1][n]); }
       usual = by.slice().sort(function (p, q) { return p - q; })[W >> 1]; by = by.map(function (v) { return Math.max(0, v - usual * 1.2); }); sum = by.reduce(function (p, q) { return p + q; }, 0);
-      for (x = 0, n = 0; sum > 400 && x < W && n + by[x] < sum * share; x++) n += by[x];
-      return sum > 400 ? Math.round(Math.max(18, Math.min(74, (x + 0.5) / W * 100))) : 50;
+      for (x = 0, n = 0; sum > 120 && x < W && n + by[x] < sum * share; x++) n += by[x];
+      return sum > 120 ? Math.round(Math.max(18, Math.min(74, (x + 0.5) / W * 100))) : 50;
     }
     /** One picture over the other, and a slider between them: left of the line it is before, right of it after. The line comes to rest in what changed, so that both can be seen: a hero is half the old and half
         the new one, of something built more than half stands there. */

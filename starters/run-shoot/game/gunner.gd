@@ -3,10 +3,13 @@ extends GameHero
 ## The hero of the starter with a gun: he points with what he has in his hand, eight ways, and light leaves its tip. The big button shoots; held it
 ## gathers a big one, that leaves when he lets go. Whoever stands right before him gets the blade. Numbers: HERO.gun in data.gd, GUN in kitchen.gd.
 
+const EDGE: float = 16.0               # and nothing else brings them higher than this: off the outer wall again and again he would stand on it and walk on outside
+const SKY: float = 72.0                # his feet never go higher than this when his own shot throws him: all of him stays in the picture
 signal gathered                        # the big one is ready
 
 var shoots: bool = false              # the big button is the gun: while somebody plays
 var did: Dictionary = {}              # shoot, shoot_up, big ... -> how often, for hints and tests
+var _thrown: bool = false             # by his own big shot, until he stands again
 var _held_for: String = ""            # what the big button is until it comes up: "gun" or "blade"
 
 
@@ -24,10 +27,16 @@ func _physics_process(delta: float) -> void:
 	if not shoots:
 		super(delta)
 		return
+	var was := position.y
 	var asked := control
 	control = func() -> int: return _buttons(int(asked.call()))
 	super(delta)
 	control = asked
+	if on_floor:
+		_thrown = false
+	elif position.y < minf(SKY if _thrown else EDGE, was):       # who stands higher than that already stays there: he is never set down into the blocks below him
+		position.y = minf(SKY if _thrown else EDGE, was)
+		vel.y = maxf(vel.y, 0.0)
 	if charge == int(feel.gun.get("charge", 0)) and ActStep.running():
 		gathered.emit()
 
@@ -64,6 +73,7 @@ func _kick(charged: bool) -> void:
 	vel.x -= aim.x * float(gun.big if charged else gun.kick) * GameKitchen.TIMES.kick
 	if aim.y > 0.1 and not on_floor:
 		vel.y = minf(vel.y, -float(gun.lift) * aim.y * GameKitchen.TIMES.kick if charged else float(gun.brake))
+		_thrown = _thrown or charged
 		_fresh = true
 		_cut = false
 

@@ -42,5 +42,6 @@ self.addEventListener('fetch', (e) => {
   if (ask.mode === 'navigate' && url.searchParams.has('fresh')) { e.respondWith(fetch(ask).then((r) => (r.ok ? away().then(() => r) : r))); return; }
   const name = (url.origin + url.pathname).slice(HERE.length) || 'index.html';
   if (!Object.prototype.hasOwnProperty.call(PARTS, name)) return;
-  e.respondWith(caches.match(key(name), { cacheName: STORE }).then((r) => r || fetch(ask)));
+  // The page in somebody's frame came from the net, so its scripts come from there too: never half of one version and half of another.
+  e.respondWith((e.clientId ? self.clients.get(e.clientId) : Promise.resolve()).then((c) => (c && c.frameType === 'nested' ? fetch(ask) : caches.match(key(name), { cacheName: STORE }).then((r) => r || fetch(ask)))));
 });

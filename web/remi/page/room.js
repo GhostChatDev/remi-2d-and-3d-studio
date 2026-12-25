@@ -42,6 +42,7 @@
     var out = [], start = null;
     room.forEach(function (l, y) { if (l.indexOf('P') >= 0) start = [l.indexOf('P'), y]; });
     for (var y = 3; y < HIGH - 1; y++) for (var x = 2; x < room[0].length - 2; x++) {
+      if (at(room, x, y) !== '.' || !holds(at(room, x, y + 1))) continue;      // nearly every place falls out here
       var free = true;
       for (var k = 0; k < tall && free; k++) free = at(room, x, y - k) === '.' && '#^'.indexOf(at(room, x - 1, y - k)) < 0 && '#^'.indexOf(at(room, x + 1, y - k)) < 0;
       if (free && holds(at(room, x, y + 1)) && holds(at(room, x - 1, y + 1)) && holds(at(room, x + 1, y + 1)) && Math.abs(x - start[0]) + Math.abs(y - start[1]) > 9) out.push([x, y]);
@@ -53,16 +54,21 @@
   function more(room, sign, n, kind) {
     var out = room, wide = room[0].length;
     for (var i = 0; i < n; i++) {
-      var like = [], best = null, far = -1, ground = places(out, 'fyr'.indexOf(sign) >= 0 ? sign === 'y' ? 7 : 3 : 1);
+      var hall, like = [], best = null, far = -1, ground = places(out, 'fyr'.indexOf(sign) >= 0 ? sign === 'y' ? 7 : 3 : 1);
       out.forEach(function (l, y) { for (var x = 0; x < wide; x++) if (l[x] === sign) like.push([x, y]); });
       var look = function (p) {
         var d = like.reduce(function (m, q) { return Math.min(m, Math.abs(p[0] - q[0]) + 2 * Math.abs(p[1] - q[1])); }, wide - Math.abs(p[0] - wide / 2) / 2);
         if (d > far + 0.01 && d > 2) { far = d; best = p; }
       };
+      if ('fyr'.indexOf(sign) >= 0 && (hall = out.reduce(function (m, l) { return Math.max(m, l.indexOf('B')); }, -1)) >= 0) {      // a new foe stands on his way, not in the hall of the big one, as long as there is room
+        var before = ground.filter(function (p) { return p[0] < hall - 15; }); before.forEach(look); if (best) ground = [];
+      }
       ground.forEach(look);
       if (!best && sign === 'o') ground.forEach(function (p) { for (var up = 1; up < 4 && at(out, p[0], p[1] - up) === '.'; up++) if (up > 1) look([p[0], p[1] - up]); });
       if (!best) break;
-      out = put(out, best[0], sign === 'y' ? best[1] - 6 : best[1], sign, kind).room;                      // that one flies
+      var did = put(out, best[0], sign === 'y' ? best[1] - 6 : best[1], sign, kind).room;                  // that one flies
+      if (did === out) break;                                                  // twelve foes are there: looking for more room is for nothing
+      out = did;
     }
     return out;
   }

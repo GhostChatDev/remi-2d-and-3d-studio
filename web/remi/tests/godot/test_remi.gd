@@ -374,6 +374,23 @@ func _roof() -> void:
 	await _tell({"do": "choose", "choices": limits.clean(roof.merged({"gun": {"power": 100, "rate": 100, "kick": 0, "sparks": 0, "boss": 100}}, true))})
 	hero = game.room.hero
 	check(hero.feel.gun.damage > damage and (game.room as GameRoof).boss.data.hp > health, "its dials: a shot takes %d instead of %d, the big one has %d instead of %d" % [hero.feel.gun.damage, damage, (game.room as GameRoof).boss.data.hp, health])
+	await _tell({"do": "choose", "choices": limits.clean(roof.merged({"gun": {"kick": 100}}, true))})
+	hero = game.room.hero
+	hero.god = true
+	var top := INF
+	for i in 4:
+		await _tell({"do": "press", "act": "attack", "down": true}, 70)
+		await _tell({"do": "press", "act": "jump", "down": true}, 12)
+		await _tell({"do": "press", "act": "down", "down": true}, 3)
+		await _tell({"do": "press", "act": "attack", "down": false}, 0)
+		for k in 60:
+			await physics_frame
+			top = minf(top, hero.position.y)
+		await _tell({"do": "press", "act": "jump", "down": false}, 1)
+		await _tell({"do": "press", "act": "down", "down": false}, 1)
+	check(hero.did.get("big", 0) >= 3 and top >= 70.0, "the hardest kick throws him, but not out of the picture: highest at %.0f px, %d big shots" % [top, hero.did.get("big", 0)])
+	await _tell({"do": "choose", "choices": limits.clean(roof.merged({"gun": {"power": 100, "rate": 100, "kick": 0, "sparks": 0, "boss": 100}}, true))})
+	hero = game.room.hero
 	game.said.clear()
 	hero.god = true
 	var big := (game.room as GameRoof).boss
