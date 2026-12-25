@@ -31,6 +31,7 @@ const MOVES: Dictionary = {
 	"rotordive": [[J | R, 12], [R, 8], [J | R, 12], [A | R, 40], [D | A, 2], [0, 60]], "wheeldive": [[J | R, 12], [R, 8], [J | R, 12], [0, 3], [A, 3], [0, 14], [D | A, 6], [0, 60]],
 	"talk": [["talk", 1], [0, 200], ["hush", 1], [0, 40]], "beaten": [["kill", 1], [0, 80]], "thrown": [["throw", 1], [0, 130]],
 	"act_drink": [["act drink", 1], [0, 170]], "act_shake": [["act shake", 1], [0, 110]], "act_listen": [["act listen", 1], [0, 90], [R, 30], [0, 40]], "act_lamp_up": [["act lamp_up", 1], [0, 60], [R, 30], [0, 40]], "act_sleep": [["act sleep", 1], [0, 110], [R, 40], [0, 40]],
+	"act_staff": [["act staff", 1], [0, 140]], "act_staff_run": [["act staff", 1], [0, 30], [R, 30], [0, 40]], "act_staff_hit": [["act staff", 1], [0, 52], [A, 2], [0, 40]],
 	"act_laugh": [["act laugh", 1], [0, 120]], "act_yawn": [["act yawn", 1], [0, 170]], "act_fly": [["act fly", 1], [0, 210]], "act_light_lamp": [["act light_lamp", 1], [0, 170]],
 	"hits_four": [["foes", 1], [0, 8], [A, 2], [0, -1], [A, 2], [0, -1], [A, 2], [0, -1], [A, 2], [0, 70]], "hits_cross": [["foes", 1], [0, 8], [A, 2], [0, -1], [A, 2], [0, -1], [0, 13], [A, 2], [0, 70]], "hits_up": [["foes", 1], [0, 8], [UP | A, 2], [0, 60]],
 	"hits_back": [["foes", 1], [0, 8], [L, 3], [L | A, 2], [0, -1], [A, 2], [0, -1], [0, 13], [A, 2], [0, 70]], "hits_under": [["foes", 1], [0, 8], [D | A, 2], [0, 60]], "hits_whirl": [["foes", 1], [0, 8], [WHIRL, 60], [0, 60]],

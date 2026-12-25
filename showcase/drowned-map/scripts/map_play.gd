@@ -9,6 +9,8 @@ const SIGNS: float = 0.38                 # a sign is a little lighter than what
 const NIGHT_PAPER: Color = Color(0.82, 0.73, 0.60)
 const AFTER_TALK: int = 30
 const BREATH: int = 50                     # steps from the last blow of a fight to whatever comes next: it may be seen
+const PROUD_FOR: int = 150                 # steps after a won crowd in which he looks for a quiet moment
+const CALM_FOR: int = 16                   # steps he has to stand still for it
 const QUIET: int = 210                    # steps without a word before the large words come: what somebody still wants to remark comes first
 
 var game: MapGame
@@ -27,6 +29,8 @@ var hour: float = 0.0                     # where the light goes to
 var safe: Vector2 = Vector2.INF
 var _line: String = ""                   # large words that wait until nobody speaks
 var _breath: int = 0
+var _proud: int = 0                         # steps in which he may still show off after a won crowd
+var _calm: int = 0
 var _quiet: int = 0
 var _hums: float = 0.0
 var _night: float = -1.0
@@ -104,6 +108,13 @@ func _physics_process(_delta: float) -> void:
 	if not is_fighting():
 		way.step()
 	_breath = maxi(_breath - 1, 0)
+	if _proud > 0:                                   # a crowd is beaten: as soon as he stands still for a moment he lets the pencil turn, and whoever walks on is not held up
+		_proud -= 1
+		_calm = _calm + 1 if remi.st == "stand" and remi.on_floor and absf(remi.vel.x) < 0.1 else 0
+		if _calm >= CALM_FOR:
+			_proud = 0
+			_calm = 0
+			stage.skin.play("staff")
 	if _breath > 0 and (beats.now().has("talk") or beats.now().has("foes")) or not beats.begun and not MapWaves.is_inside(beats.now(), remi.position.x):
 		return
 	for e in beats.step(remi.position.x, remi.on_floor):
@@ -194,6 +205,7 @@ func _beaten() -> void:
 	_breath = BREATH
 	beats.tell("wave")
 	MapSounds.play("wave_over")
+	_proud = PROUD_FOR
 
 
 # --- light and sound -------------------------------------------------------------------------------------------------------------------------------

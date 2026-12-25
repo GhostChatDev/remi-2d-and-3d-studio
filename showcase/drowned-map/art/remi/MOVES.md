@@ -66,5 +66,7 @@ Each blow has `.wind`, `.hit` and `.end`. In the last 6 to 8 steps the weapon is
 `doodle fly yawn listen laugh small pick drink lamp_up light_lamp map cheer sit sleep shake proud`, talk with four gestures: `skin.talk(true)`, low on health: hangs on his pencil by himself.
 What needs both hands puts the pencil on his back (drink, lamp, listen, laugh, shake, yawn); to sleep it lies in the grass. Cup, lamps, map, fly, drops and stripes on the wall are painted by `scripts/remi_things.gd`.
 
+`staff`: after a won crowd, as soon as he stands still for a moment (`map_play.gd`): the pencil turns in the fingers of one hand like a wheel, goes up, he ducks laughing under it, and it lies across his shoulders. Any button ends it at once.
+
 ## Faces: `PntFrogBody.MOODS`
 calm, effort, hurt, glad, worried, sad, angry, surprised, frightened, proud, and small ones for single acts.
