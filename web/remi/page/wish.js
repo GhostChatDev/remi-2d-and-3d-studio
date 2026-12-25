@@ -194,7 +194,7 @@
   function shooting(t, now) {
     if (/\b(poses?|stance|animat\w*)\b/.test(t) && /\b(shoot\w*|aim\w*|gun|point\w*|duck\w*)\b/.test(t) || /\bhow (he|she|it|the hero) (shoots?|points?|aims?|holds?|stands?|ducks?)\b/.test(t)) return { act: 'aim', says: 'Take his hand and pull. The moves with the gun stand together in the list.', pose: 'cheer' };
     t = t.replace(/\b(the|a) light\b/g, '');                                // "boss before the light" is no lighter boss
-    var d, c = {}, by, to, room = now.room, who, n, had, has, none = /\b(no|without|remove|delete|kill|zero|take away)\b/.test(t) && !/\bno (more|less) than\b/.test(t), off = LESS.test(t) && !/\b(low|small|short)\b/.test(t);
+    var d, c = {}, by, to, room = now.room, who, n, had, has, none = /\b(no|without|remove|delete|kill|zero|take away|take them away)\b/.test(t) && !/\bno (more|less) than\b/.test(t), off = LESS.test(t) && !/\b(low|small|short)\b/.test(t);
     if (/^(just |only )+(the |a |one )?(boss|big one)$/.test(t) && rooms.count(room, 'B')) return 'fyr'.split('').some(function (s) { return rooms.count(room, s); }) ? gone(now, 'Only the big one is left.') : { changes: {}, says: 'The big one stays.' };
     if (NOFOES.test(t)) return gone(now, 'All foes are gone.' + (rooms.count(room, 'B') ? ' Only the big one still sleeps at the end.' : ''));
     if (/\b(boss|big one|boiler)\b/.test(t) && !/\b(eas|hard|weak|strong|tough|soft|health|heav|light|long|short|fast|slow|bigg|small|colou?r)\w*\b/.test(t)) {
@@ -206,6 +206,7 @@
     who = OTHERS.filter(function (o) { return o[2].test(t); })[0];
     if (who && !/\b(fast|slow|big|small|strong|weak|hard|easi|colou?r)\w*\b/.test(t)) {
       n = /([+-] ?)?\b(\d+)\b/.exec(t); var sign = n && n[1] ? n[1][0] : ''; n = n && [n[0], n[2]]; if (n && !+n[1]) { none = true; n = null; } n = n ? +n[1] : (n = /\b(one|two|three|four|five|six|another|an?)\b/.exec(t)) ? COUNT[n[1]] : 0; had = rooms.count(room, who[0]);
+      if (/\b(keep|leave|let|stay|stays|swap|replace|instead|into|same)\b/.test(t) || !none && !n && !/\b(more|less|fewer|another|add|an?|extra|double|enough|few|give|want|need|put|bring|some|lots?|many|loads|tons|with|and|swarm|please|like|love|only|just|help|send)\b/.test(t) && !/^(the )?\w+$/.test(t)) return /^(?:(?:please|just) )*(?:keep|leave|let)\b/.test(t) && !/\bbut|and\b/.test(t) ? { says: 'Then they stay.' } : { says: 'More ' + who[1] + 's, or none of them?', offers: [{ label: 'More ' + who[1] + 's', say: 'more ' + who[1] + 's' }, { label: 'No ' + who[1] + 's', say: 'no ' + who[1] + 's' }], pose: 'think' };
       to = none ? n ? had - n : 0 : sign === '+' ? had + n : sign || /\b(less|fewer)\b/.test(t) ? had - (n || 1) : /\b(more|another|add|an?|extra)\b/.test(t) ? had + (n || 2) : n || had + 2;
       room = to < had ? rooms.fewer(room, who[0], had - Math.max(to, 0)) : rooms.more(room, who[0], to - had, now.kind); has = rooms.count(room, who[0]);
       if (to === had) return { n: 1, says: 'There ' + (had === 1 ? 'is 1 ' : 'are ' + had + ' ') + who[1] + (had === 1 ? '' : 's') + ' already.', pose: 'think' };

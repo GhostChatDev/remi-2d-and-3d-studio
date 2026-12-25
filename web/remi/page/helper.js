@@ -80,18 +80,21 @@
   /* A word he does not know throws no wish away: he does what he understood, says what he did not, and Undo stands beside it. A near miss costs one tap, a refusal costs the wish.
      Only where a word turns the wish round, or counts what no rule here can count, he asks: "except", "unless", "every second", "twice", "when". */
   var RISK = /\b(?:buttons?|counters?|doors?|menus?|shops?|mouse|keys?|timers?|tap|swipe|cycle|screens?|over time|seconds?|minutes?|wins|except|besides|apart from|(?:everything|everyone|all|anything|nothing) but|unless|until|till|only|just the|instead|if|when(?:ever)?|while|after|before|every (?:second|other|third|\d+)|each|once|twice|thrice|times|half|left|rather|but not(?! too| so| much)|neither|nor|nie|niemals|nooit|jamais|nunca|who|which|whose|as (?:many|much|high|fast|loud|quiet|slow) as)\b/,
-    FILL = set('am kick kicks health annoying takes long them they beat bats bat swarm spawn boost attack attacks punches punch lava volcano spooky scary wizard im hes shes its theres youre were theyre thats hey um uh uhm hmm bro dude man buddy mate lol haha plz pls plzz plzzz please maybe perhaps think guess feel actually really even still yet again already first then finally now ok okay well tad couple million thousand hundred ton tons loads load plenty bunch heaps crazy super duper mega ultra insanely pretty quite kinda sort kind of just literally totally want wanna need gotta love like hate cool good great nice fine bad boring fun sorry thanks thank you to fight find play with around everybody both same rest stays stay mode way hard easy yes yeah yep no never mind wish would could should can cant'),
+    FILL = set('job done meant said asked perfect driving outside challenge forever birthday since christmas father mother kindly reduce number son daughter sister brother little wants wanted how unfair dangerous ugly colours colors over fly barely anymore bigger slightly lowest highest different touch jungle else background game games kid kids child children year years old day today moment because afraid needs needed asks says am kick kicks health annoying takes long them they beat bats bat swarm spawn boost attack attacks punches punch lava volcano spooky scary wizard im hes shes its theres youre were theyre thats hey um uh uhm hmm bro dude man buddy mate lol haha plz pls plzz plzzz please maybe perhaps think guess feel actually really even still yet again already first then finally now ok okay well tad couple million thousand hundred ton tons loads load plenty bunch heaps crazy super duper mega ultra insanely pretty quite kinda sort kind of just literally totally want wanna need gotta love like hate cool good great nice fine bad boring fun sorry thanks thank you to fight find play with around everybody both same rest stays stay mode way hard easy yes yeah yep no never mind wish would could should can cant'),
     WHY = /[,.!]? ?\b(?:because|cause|cuz|coz|bc|so (?:that|i|we|he|she|my|it)|(?:it'?s|its|it is|it hurts|i'?m|i am|i|we|my|this is|that is|that'?s) (?!.*\b(?:more|less|fewer|faster|slower|higher|lower|louder|quieter|harder|easier|no|without|too)\b)).*$/;
+  /** And here a wish is turned round, whether he knows the words or not. */
+  var TURNS = /\b(?:didn'?t|nobody|noone|opposite|no (?:fewer|less)|no need|hate more|(?:should|must|shall) end|end the|less night|like (?:a|an) (?:snail|turtle|tortoise|sloth|old \w+|stone|rock)|hats?|as (?:many|much) \w+ as)\b/i;
   /** -> null: he had better ask; '' : done, and nothing worth a word was left; else the words he did not understand. */
   function loose(text, changes) {
-    var t = named.apart(named.clear(words.abroad(text) || words.quick(text) || text)).toLowerCase(), odd, cut, all;
+    var t = named.apart(named.clear(words.abroad(text) || words.hear(text, true) || words.quick(text) || text)).toLowerCase(), odd, cut, all;
     if (RISK.test(t) || !inked(t, changes) || /\b(?:don'?t|do not|never|stop)\b(?! (?:mind|change|touch))/.test(t) || BIG.test(t) || /\bno (?!more|less)[a-z]+ (?:faster|slower|higher|lower|louder|harder)\b/.test(t) || /\b(?:down|falls?|falling|floaty?)\b/.test(t) && has(changes.feel || {}, 'speed')) return null;
     cut = t.replace(WHY, ''); if (/\w/.test(cut)) t = cut;
-    all = t.replace(/'/g, '').split(/[^a-z]+/).filter(Boolean); odd = all.filter(function (w) { return !USED[w] && !FILL[w] && !/^(s|t|x|px)$/.test(w); });
+    all = t.replace(/'/g, '').split(/[^a-z\u00df-\u00ff]+/).filter(Boolean); odd = all.filter(function (w) { return !USED[w] && !FILL[w] && !/^(s|t|x|px)$/.test(w); });
     if (!odd.length) return '';
-    t = t.replace(/[^a-z' ]+/g, ' ').replace(/ +/g, ' ').trim();
+    if (odd.length > 3) return '*';                                          // so much of it: which word it was helps nobody
+    t = t.replace(/[^a-z\u00df-\u00ff' ]+/g, ' ').replace(/ +/g, ' ').trim();
     cut = new RegExp("(?:\\b(?:like|as|with|to|in|on|at|for|than|through|from|and) )?(?:\\b(?:a|an|the|his|her|my) )?\\b" + odd[0] + '\\b(?:.*\\b' + odd[odd.length - 1] + '\\b)?').exec(t.replace(/'/g, ''));
-    return (cut ? cut[0] : odd.join(' ')).trim();
+    return (cut && cut[0].split(' ').length < 6 ? cut[0] : odd.join('" and "')).trim();
   }
   /** The wish without the name: what stands behind it has to be known like everything else. */
   function nameless(t, name) {
@@ -107,6 +110,7 @@
     var full = line, bare = named.clear(line); bare = named.spares(words.abroad(bare) || bare).rest; if (bare) line = bare;      // what shall stay is no wish. Whether it did stay wish() sees by the whole line
     var text = line.replace(TOO, function (all, a) { return a + ' too '; }), a = wish(bare ? full : text, game, how), to = Object.keys(a.changes).length ? host.change(game, a.changes) : game, some = !alike(to, game), sure = !/I don't know what to do\.$/.test(a.says) && !(a.left || []).length && (!a.act || a.act === 'noise'), vague = a.act === 'noise' && !some, odd = '';
     var rest = a.order ? a.order.split(', ') : [], small = a.order ? rest.reduce(function (t, r) { return t.replace(r, ' '); }, text) : text;
+    if (some && TURNS.test(named.clear(full)) && !has(a.changes, 'name')) return { way: 'ask' };
     if (some && sure && (known(small, a.changes) || (odd = loose(small, a.changes)) !== null) && rest.every(function (r) { return big(r, game); })) return { way: 'free', game: to, says: (a.order ? alone(small.replace(/^[\s,]*(and|then|but)?\s+/i, ''), game, how) : a.says) + lost(odd), big: rest };
     if (!some && a.order && big(text, game) && (!/\band\b|,/.test(text) || never(text, game))) return { way: 'big', big: [line] };
     if (!a.order && !(!some && (a.left || []).length) && (a.act && !some && !(vague && !known(text, {})) || !some && (words.question(text) || known(text, {})) || has(ACTS, a.act))) return { way: 'answer', act: !!a.act };
@@ -115,15 +119,16 @@
   /* The line below the game does what he understands at once. More or less of something is only done when every word beside it is known: "turn it down like an owl would" is no guess for him. What he left out and says so may stand there. */
   var MILD = /\b(?:over (?:a |the )?(?:houses?|spikes|foes|walls?|holes?)|steps|their|power|spit|bigg?er|empty|leaps?|blank|clean)\b/gi;
   function sure(text, a, game) {
-    var c = a.changes || {}, to, how = '', rest, odd; if (!Object.keys(c).length || a.act && a.act !== 'noise' || has(c, 'kind')) return a;
+    var c = a.changes || {}, to, how = '', rest, odd, no = { changes: {}, says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: text, pose: 'think', unsure: true }; if (!Object.keys(c).length || a.act && a.act !== 'noise' || has(c, 'kind')) return a;
+    if (TURNS.test(named.clear(text)) && !has(c, 'name')) return no;
     to = host.change(game, c); how = Object.keys(named.changed(game, to)).filter(function (k) { return /^(?:count|road|gun|feel|foes)\.|^sound\.(?:music|loud)$/.test(k); }).length;
     if (!how) return a;
     rest = named.clear(text); rest = (named.spares(words.abroad(rest) || rest).rest || rest).replace(TOO, function (all, a) { return a + ' too '; }); (a.order ? a.order.split(', ') : []).concat(a.left || []).forEach(function (r) { if (/\D/.test(r)) rest = rest.replace(new RegExp(r.replace(/[^a-z0-9 ]/gi, '.'), 'i'), ' '); });
     if (known(rest.replace(/\b(?:because|cause|so that|for) .+$/i, ' ').replace(MILD, ' '), c)) return a;
     odd = loose(rest, c); if (odd !== null) return !odd ? a : Object.assign({}, a, { says: a.says + lost(odd), order: a.order || text });
-    return { changes: {}, says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: text, pose: 'think', unsure: true };
+    return no;
   }
-  function lost(odd) { return odd ? ' "' + odd + '" I did not understand.' : ''; }
+  function lost(odd) { return !odd ? '' : odd === '*' ? ' Not all of it I understood.' : ' "' + odd + '" I did not understand.'; }
   /** What he says to the part that he does himself. */
   function alone(text, game, how) { var a = wish(text, game, how); return a.order ? '' : a.says; }
   var ACTS = { 'new': 1, copy: 1, drop: 1, surprise: 1 };
