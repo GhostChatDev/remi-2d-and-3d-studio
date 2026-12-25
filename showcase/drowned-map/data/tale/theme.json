@@ -1,6 +1,0 @@
-{
-	"say": "Pencil on warm paper. The pictures are made by tools/make_paper.py, the letters by tools/make_letters.py.",
-	"back": "#1a1210a0", "panel": "#ecdcb2", "card": "#e4d1a2", "card_edge": "#8a7350", "button": "#f3e7c4", "button_down": "#fff4d2",
-	"ink": "#2f2a2e", "soft": "#6d5a48", "gold": "#a8400f", "good": "#2f6a3c", "bad": "#a32e1e", "dark": "#f6ebcb", "round": 4,
-	"panel_picture": "res://game/ui/sheet.webp", "card_picture": "res://game/ui/card.webp", "button_picture": "res://game/ui/slip.webp", "focus_picture": "res://game/ui/ring.webp", "edge": 30, "font": "res://game/ui/remi_hand.ttf"
-}

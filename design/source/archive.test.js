@@ -43,13 +43,6 @@ test('a copy of the studio as one file', { skip }, async (t) => {
       const [, place] = f.match(/^((?:proof\/arcade\/kit\/world|showcase\/[^/]+)\/places\/[^/]+\/)[^/]+\.webp$/) || [];
       const [, band] = f.match(/^(proof\/arcade\/kit\/sound\/bands\/[^/]+)\.res$/) || [];
       const [, figure] = f.match(/^(showcase\/[^/]+\/art\/[^/]+\/)(figure\.json|paint\.webp)$/) || [];
-      const [, room, page] = f.match(/^(showcase\/[^/]+)\/places\/([^/]+\/[^/]+)\/things(?:_light)?\.webp$/) || [];
-      const [, game, tune] = f.match(/^(showcase\/[^/]+)\/sounds\/([^/]+)\.ogg$/) || [], [, duel] = f.match(/^(showcase\/[^/]+)\/sounds_duel\/[^/]+\.ogg$/) || [], [, home, what] = f.match(/^(showcase\/[^/]+)\/((?:faces|things|ui)\/[^/]+)\.(?:webp|png)$/) || [];
-      if (room) return [`${room}/places/${page}/level.txt`, room + '/tools/room_sheets.py'];
-      if (tune) return [game + '/tools/make_sounds.gd', game + '/tools/noises.json'];
-      if (duel) return [duel + '/sounds_duel/make_duel_sounds.gd', duel + '/data/duel_sounds.json'];
-      const by = [[/^faces\//, 'make_faces.gd'], [/^things\//, 'make_things.py'], [/^ui\/map_/, 'make_map.py'], [/^ui\/(title|icon|splash)$/, 'make_title.py'], [/^ui\/(board|card|key|ring|sheet|slip)$/, 'make_paper.py']].find(([w]) => w.test(what || ''));
-      if (home && by) return [home + '/tools/' + by[1], home + '/ui/remi_hand.ttf'];
       if (place) return [place + 'place.txt', 'tools/pictures/place.py'];
       if (figure) return [figure + 'figure.txt', 'tools/pictures/pnt_make.py'];
       if (band) return [band + '.txt', 'proof/arcade/kit/sound/tools/make_sounds.gd'];

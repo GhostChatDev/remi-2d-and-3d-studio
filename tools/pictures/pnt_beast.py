@@ -32,10 +32,7 @@ def make(kind, d, told):
     f.stuffs = {}
     f.extra = {"paint": []}
     f.holds = "none"
-    if kind in ("moth", "nibbler", "flitter"):
-        return {"moth": moth, "nibbler": nibbler, "flitter": flitter}[kind](f, d)
-    import importlib
-    return importlib.import_module({"gnasher": "pnt_gnash", "husk": "pnt_husk", "lampmoth": "pnt_lampmoth"}[kind]).make(f, d)
+    return {"moth": moth, "nibbler": nibbler, "flitter": flitter}[kind](f, d)
 
 
 def _stuff(f, name, kind, colour, **more):

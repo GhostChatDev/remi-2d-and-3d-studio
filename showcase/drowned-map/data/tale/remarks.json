@@ -1,7 +1,0 @@
-{
-	"remarks": [
-		{"talk": "way_dark", "when": "flag odo_gone and not seen field", "room": "landing"},
-		{"talk": "way_ditch", "when": "flag mote and not open ditch.C", "room": "ditch"},
-		{"talk": "way_quiet", "when": "flag lamp_lit and quest nets done", "room": "ditch"}
-	]
-}

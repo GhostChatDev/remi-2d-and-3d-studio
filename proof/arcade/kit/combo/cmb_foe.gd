@@ -12,13 +12,6 @@ signal pushed_free(foe: CmbFoe)
 signal spent(foe: CmbFoe)                                     # the juggle is over, it falls
 signal slammed(foe: CmbFoe, hard: float)                      # it hit the floor or a wall
 
-## Only with a duel file (CmbDuel) and a hero with a guard:
-signal danger_shown(foe: CmbFoe, what: String, steps: int)    # "thrust", "sweep", "grab": so many steps until it lands
-signal warded(foe: CmbFoe, count: int, bright: bool, at: Vector2)       # it warded off a stroke; bright: its answer comes now
-signal repelled_by_hero(foe: CmbFoe, chain: int)
-signal opened(foe: CmbFoe)                                    # its balance is gone: one final stroke
-signal lamp_out(foe: CmbFoe, left: int)
-
 const KINDS_FILE: String = "res://kit/combo/data/foes.json"
 const SHRINK: float = 0.92             # each blow in the air throws it so much less high than the one before
 const DOWN_STEPS: int = 26             # lies there
@@ -43,11 +36,8 @@ var marks: Array[Dictionary] = []      # {kind, left, age}: sparks that stick
 var turn: bool = false                 # it may strike (CmbCrowd)
 var turn_t: int = 0
 var waited: int = 0                    # steps since its last turn
-var rise_steps: int = RISE_STEPS       # a duelist whose lamp went out takes longer: he stands up as another
 var slot: float = 1.5                  # body heights it keeps while it waits
 var last_hit: Dictionary = {}
-var duel: CmbDuel = null               # it can duel
-var balance: CmbBalance = null         # of one that does not duel: only a repel wakes it. Of a duelist: duel.balance
 var _down_speed: float = 0.0           # thrown down with a quake
 var _quake: float = 0.0
 var _bowls: bool = false
@@ -141,10 +131,6 @@ func _think() -> void:
 	_wear_marks()
 	if data.armour > 0.0 and plates <= 0.0 and _whole_t > int(data.mends):
 		plates = data.armour
-	if duel != null and duel.thinks():
-		return
-	if balance != null:
-		CmbSmall.step(self)
 	match st:
 		"down": _lie()
 		"rise": _get_up()
@@ -160,7 +146,7 @@ func _think() -> void:
 
 
 func _ready_to_attack() -> bool:
-	return (turn or CmbCrowd.current == null) and super() and not CmbDuel.busy(self)
+	return (turn or CmbCrowd.current == null) and super()
 
 
 func _brain() -> void:
@@ -238,8 +224,7 @@ func _lie() -> void:
 func _get_up() -> void:
 	vel.x = 0.0
 	hurt.safe = maxi(hurt.safe, 2)
-	if t >= rise_steps:
-		rise_steps = RISE_STEPS
+	if t >= RISE_STEPS:
 		_whole_again()
 		go("move")
 
@@ -341,17 +326,13 @@ func _knock_others() -> void:
 func take(hit: Dictionary) -> String:
 	if st == "dead":
 		return "miss"
-	if duel != null:
-		return duel.takes(hit)
 	last_hit = hit
 	_whole_t = 0
 	if plates > 0.0:
 		return _on_guard(hit)
 	_lose(hit, int(hit.get("damage", 1)))
 	struck.emit(self, hit, false)
-	if balance != null and hp > 0 and CmbSmall.shaken(self, hit):
-		CmbSmall.opens(self)
-	elif hp <= 0:
+	if hp <= 0:
 		_last_blow(hit)
 	elif st == "fly" or float(hit.get("lifts", 0.0)) > 0.0 or (float(hit.get("down", 0.0)) > 0.0 and not on_floor):
 		_thrown(hit)
@@ -451,39 +432,6 @@ func _last_blow(hit: Dictionary) -> void:
 	tell("die", {"at": hit.get("at", middle()), "push": hit.get("push", ActBox.push_of(hit))})
 
 
-# --- his guard: CmbDuel for those who duel, CmbSmall for all others ---------------------------------------------------------------------------------
-
-## Its blow sprang off his pencil.
-func was_repelled(hit: Dictionary, chain: int) -> void:
-	if duel != null:
-		duel.sprung(hit, chain)
-	else:
-		CmbSmall.sprung(self, hit, chain)
-
-
-func was_answered(what: String) -> void:
-	if duel != null:
-		duel.was_answered(what)
-
-
-## Its balance is gone: one stroke ends it, or puts out one of its lamps.
-func is_open() -> bool:
-	return duel.is_kneeling() if duel != null else balance != null and balance.is_broken and st == "dizzy"
-
-
-## The stroke is on its way: it does not get up before it lands.
-func waits_for_the_end(steps_: int) -> void:
-	stun_len = maxi(stun_len, t + steps_)
-	vel.x = 0.0
-
-
-func ended_by(hero: CmbHero) -> void:
-	if duel != null:
-		duel.ended_by(hero)
-	else:
-		CmbSmall.ended_by(self, hero)
-
-
 # --- marks and the pull ----------------------------------------------------------------------------------------------------------------------------
 
 func mark(kind_: String, last: int, most: int) -> void:
@@ -511,9 +459,6 @@ func drawn_in(to: Vector2, speed: float) -> void:
 	if st in ["dead", "down", "rise", "free", "hop"]:
 		return
 	var way := to - position
-	if duel != null:
-		pushed(Vector2i(roundi(clampf(way.x, -speed * 0.2, speed * 0.2)), 0))
-		return
 	if st != "fly" and not flies():
 		way.y = 0.0
 	var part := 0.4 if plates > 0.0 else 1.0
@@ -527,13 +472,9 @@ func drawn_in(to: Vector2, speed: float) -> void:
 func state() -> Dictionary:
 	var s := super()
 	match st:
-		"rise": s.merge({"clip": "land", "phase": "recovery", "t": clampf(float(t) / rise_steps, 0.0, 1.0)}, true)
+		"rise": s.merge({"clip": "land", "phase": "recovery", "t": clampf(float(t) / RISE_STEPS, 0.0, 1.0)}, true)
 		"hop": s.merge({"clip": "jump", "phase": "active", "t": clampf(float(t) / HOP_STEPS, 0.0, 1.0)}, true)
 		"free": s.merge({"clip": "block_high", "phase": "active", "t": clampf(float(t) / FREE_STEPS, 0.0, 1.0)}, true)
-	if duel != null:
-		duel.shown(s)
-	elif balance != null:
-		s.merge({"balance": balance.part(), "kneels": is_open()}, true)
 	return s
 
 

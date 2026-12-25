@@ -54,8 +54,6 @@ A page where anybody makes a game: Remi the workshop frog greets, a real game ru
 - **Later:** more kinds of games as their start games are ready; then our own Godot studio for 2D and 3D in the browser ([REMI-STUDIO-GODOT.md](REMI-STUDIO-GODOT.md)).
 
 ## 4b. What comes next, in this order (the owner, 24 December: "build all of those in that order")
-**Paused on 24 December.** State and next step of each: [handoff/NEXT.md](handoff/NEXT.md). New and first in line after the running jobs: the AI that edits a game and sees it, in three steps.
-
 Three jobs at once at most; one is finished before the next begins. Running first: Remi's moves, the first ten minutes of the Drowned Map, the apps.
 1. More kinds of games on the page: run and shoot, one against hundreds, sky shooter, lamp puzzle, guard the light.
 2. The painted art: the seven crafts of `kit/art` as templates to pick from.

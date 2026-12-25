@@ -75,7 +75,7 @@ func _note() -> void:
 	var f := float(hero.facing)
 	var one := {"clip": moves.clip, "blow": moves.blow, "x": hero.position.x, "face": moves.face, "facing": hero.facing, "pokes": PntFrogHold.pokes(solve, DEEP), "p": moves.now.duplicate(),
 		"press": moves.now[PntPose.PRESS], "hips": solve.spot[fig.id.hips].y, "chest": solve.spot[fig.id.chest], "head": solve.spot[fig.id.head], "hip_way": _heading(solve.turn[fig.id.hips]), "chest_way": _heading(solve.turn[fig.id.chest]),
-		"way": solve.weapon_way, "st": hero.st, "phase": str(hero.state().get("phase", "")), "t": hero.t, "bend": solve.flex.length(), "on": hero.on_floor, "brake": moves.run.brake, "ring": moves.ring, "hold_r": solve.grip.at.r, "hold_l": solve.grip.at.l, "point": solve.point(), "eye": solve.carried("head", Vector3(0, 0.84, 0)).y}
+		"way": solve.weapon_way, "st": hero.st, "phase": str(hero.state().get("phase", "")), "t": hero.t, "bend": solve.flex.length(), "on": hero.on_floor, "brake": moves.run.brake, "ring": moves.ring}
 	for s: String in ["l", "r"]:
 		var toes := solve.spot[fig.id["toes_" + s]]
 		one["foot_" + s] = Vector2(hero.position.x + toes.x * f * TALL, toes.y)
@@ -250,8 +250,8 @@ func _runs(side: int) -> void:
 				if i + k < full.size() and full[i + k].on_r and not full[i + k - 1].on_r:
 					apart = k
 	check(apart >= 2 and apart <= 5, name + ": the second foot comes %d pictures after the first" % apart)
-	var carries := full.all(func(o: Dictionary) -> bool: return absf((o.way as Vector3).y) < 0.42 and o.point.y < o.eye and o.palm_r < HOLDS)
-	check(carries, name + ": he carries the pencil level and low beside him, and one hand holds it")
+	var lies := full.all(func(o: Dictionary) -> bool: return o.press > 0.99 and o.palm_r < HOLDS)
+	check(lies, name + ": the pencil lies on his shoulder and one hand holds it")
 	var off := log_.slice(100).filter(func(o: Dictionary) -> bool: return o.brake >= 0)
 	check(off.size() >= 25, name + ": he brakes in a move of his own, %d pictures" % off.size())
 	check(log_[-1].clip == "idle" and log_[-1].face == "calm", name + ": and smiles again when he stands: " + log_[-1].face)
@@ -294,8 +294,8 @@ func _turns(side: int) -> void:
 	_jumps("turn")
 	var up := 0.0
 	for i in range(41, 41 + PntFrogRun.TURN):
-		up = maxf(up, absf((log_[i].way as Vector3).y))
-	check(up < 0.5, "turn: the pencil goes round with his hips, level, never up before his face: %.2f" % up)
+		up = maxf(up, (log_[i].way as Vector3).y)
+	check(up > 0.9, "turn: the pencil goes over his head: %.2f" % up)
 	hero.facing = side
 
 
@@ -364,7 +364,7 @@ func _alone(side: int) -> void:
 				worst = by
 				at = "%s %s %d" % [log_[i].clip, log_[i].phase, log_[i].t]
 		check(worst < 34.0, "%s: then the pencil goes home by %.0f degrees a step at most: %s" % [one[0], worst, at])
-		check(log_[-1].palm_r < HOLDS and log_[-1].palm_l < HOLDS and absf(log_[-1].hold_r - PntFrogGrip.HOME.x) < 0.06 and absf(log_[-1].hold_l - PntFrogGrip.HOME.y) < 0.06, "%s: and both hands hold it a third from its ends again: %.2f %.2f" % [one[0], log_[-1].hold_r, log_[-1].hold_l])
+		check(log_[-1].press > 0.99, "%s: and lies on his shoulder again" % one[0])
 		_hands(one[0], after + 2)
 		if one[0] == "four strokes":
 			_crashes()
@@ -409,12 +409,9 @@ func _stays(_side: int) -> void:
 	log_.clear()
 	await _go(300, 0)
 	var most := 0.0
-	var at := ""
 	for i in range(1, log_.size()):
-		if (log_[i].top as Vector2).distance_to(log_[i - 1].top) > most:
-			most = (log_[i].top as Vector2).distance_to(log_[i - 1].top)
-			at = "%s %d" % [log_[i].clip, log_[i].t]
-	check(most <= 2.0, "standing: the point of his pencil goes by %.1f px a picture at most: %s" % [most, at])
+		most = maxf(most, (log_[i].top as Vector2).distance_to(log_[i - 1].top))
+	check(most <= 2.0, "standing: the point of his pencil goes by %.1f px a picture at most" % most)
 	moves.plays = true
 
 

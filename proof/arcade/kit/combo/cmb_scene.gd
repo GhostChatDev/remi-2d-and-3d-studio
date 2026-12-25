@@ -3,8 +3,7 @@ extends RefCounted
 ## Everything a combo fight needs, put into a world in the right order. The lab, the check, the tests and a first game begin here.
 ##   var s := CmbScene.make(view.world, map)                       hero, mote, sparks, crowd, counter, shots, juice, camera
 ##   s.foe("grunt", Vector2(1200, 900));  s.crowd.call_wave(...)     s.hero.control = func() -> int: ...
-## Options: hero = a CmbHero of your own, list = CmbList, tall = px of the hero, seed, camera = false, feel = false (no FxFeel, for tests without a picture),
-## duel = a duel file: the hero can block and repel, and s.duelist(name, at) puts a foe there that duels (CmbGuard, CmbDuel).
+## Options: hero = a CmbHero of your own, list = CmbList, tall = px of the hero, seed, camera = false, feel = false (no FxFeel, for tests without a picture).
 
 var world: Node
 var map: ActMap
@@ -29,11 +28,8 @@ static func make(world_: Node, map_: ActMap, options: Dictionary = {}) -> CmbSce
 	s.list = options.get("list", CmbList.open())
 	s.tall = options.get("tall", 240.0)
 	ActStep.reset()
-	CmbDuel.forget()
 	s.hero = options.hero if options.has("hero") else CmbHero.new()
 	s.hero.takes(s.list, s.tall)
-	if options.has("duel"):
-		s.hero.guards(CmbDuel.learn(options.duel).get("guard", {}))
 	s.sparks = CmbSparks.new()
 	s.sparks.learn(s.list, s.tall)
 	s.crowd = CmbCrowd.new(options.get("seed", 7))
@@ -82,15 +78,6 @@ func foe(which: String, at: Vector2, over: Dictionary = {}) -> CmbFoe:
 	var f := CmbFoe.called(which, tall, over, crowd.foes)
 	world.add_child(f)
 	f.place(at)
-	return f
-
-
-## A foe that duels: its body and its blows stand in the duel file.
-func duelist(which: String, at: Vector2, over: Dictionary = {}, of_seed: int = 5) -> CmbFoe:
-	var f := CmbFoe.called("grunt", tall, CmbDuel.body_of(which).merged(over, true))
-	world.add_child(f)
-	f.place(at)
-	CmbDuel.give(f, which, of_seed)
 	return f
 
 

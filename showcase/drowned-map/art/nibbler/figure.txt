@@ -1,9 +1,0 @@
-// The nibbler: a ball of plum and rust that is nearly all teeth, on the legs of a bird. Its quills stand up before it bites.
-name: Nibbler
-body: gnasher
-skin: #7a3d63, second #4a2442
-hair: #b4532c, second #e6b070
-shell: #8a4a2c, second #452634
-belly: #8a2636, second #b07c80
-eyes: #ffb640
-picture: 512

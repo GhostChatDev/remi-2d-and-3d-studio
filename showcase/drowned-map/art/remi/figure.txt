@@ -6,5 +6,5 @@ belly: #eaf2bd, mouth #7c2834, tongue #f0797a
 eyes: #ffc548, dark #152522, line #16302c
 trousers: #e6822f, second #f7a050, pocket #d2682a, cuff #f6a25a, stitch #ffeec6, button #ffe0a0, loose 0.012
 scarf: #f4602a, second #ff8c42, long 0.74
-weapon: pencil, long 1.06, thick 0.050, #f58a2e, second #e06f22, wood #e9b97c, point #4a4a55, metal #d9d2b8, eraser #f49a98
+weapon: pencil, #f58a2e, second #e06f22, wood #e9b97c, point #4a4a55, metal #d9d2b8, eraser #f49a98
 picture: 1024

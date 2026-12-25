@@ -27,18 +27,17 @@ from pnt_read import LINES, Told, number, read      # noqa: E402
 
 KIND = "studio painted figure"
 VERSION = 1
-WILD = {"gnasher": "nibbler", "husk": "flitter", "lampmoth": "moth"}      # other shapes with the bones of one that kit/paint knows: it moves them as that one until a game knows better
 
 
 def build(text, told):
     """The text -> a Figure with all its pieces, not painted yet."""
     d = read(text, told)
     words = [x for w in d.get("body", {}).get("words", []) for x in w.split()]
-    beasts = [w for w in words if w in ("moth", "nibbler", "flitter", "frog") + tuple(WILD)]
+    beasts = [w for w in words if w in ("moth", "nibbler", "flitter", "frog")]
     if beasts:
         import importlib
         f = importlib.import_module("pnt_frog" if beasts[0] == "frog" else "pnt_beast").make(beasts[0], d, told)
-        f.kind = WILD.get(beasts[0], beasts[0])
+        f.kind = beasts[0]
     else:
         import pnt_person
         f = pnt_person.person(d, told)

@@ -8,7 +8,7 @@ import numpy as np
 from pnt_body import Body
 import pnt_brush
 from pnt_brush import bright, mix, noise, rgb, shadow, soft
-from pnt_frog_form import EYE, eye_frame, EYE_R, LIP, LONG, LOW, mould, SHAPES, skeleton, THICK, UP
+from pnt_frog_form import END, EYE, eye_frame, EYE_R, LIP, LOW, mould, POINT, SHAPES, skeleton, UP
 from pnt_frog_skin import around, eyes, feet, hands, head_pieces, lips, torso_and_limbs
 from pnt_frog_wear import dungarees, pencil, scarf
 import pnt_mesh as M
@@ -26,8 +26,7 @@ ROOM = {"lacquer": 0.62, "scarf": 0.62, "denim": 0.80, "cuff": 0.7, "maw": 0.6, 
 def make(kind, d, told):
     c = lambda w, n=None, u=None: (d.get(w, {}).get(n) if n else d.get(w, {}).get("colour")) or u
     num = lambda w, n, u, lo, hi: number(d.get(w, {}), n, u, lo, hi, told, w)
-    long, thick = num("weapon", "long", LONG, 0.8, 2.0), num("weapon", "thick", THICK, 0.03, 0.08)
-    b, grips = skeleton(thick / 2)
+    b, grips = skeleton()
     lump = torso_and_limbs(b)
     pos, tri = mould(lump, (-0.40, -0.03, -0.17), (0.40, 0.68, 0.27), 0.0148)
     w = lump.owners(pos, b)
@@ -60,7 +59,7 @@ def make(kind, d, told):
     feet(f, b, "frog")
     head = head_pieces(f, b, "frog")
     eyes(f, b, "frog")
-    y0, y1 = pencil(f, "lacquer", long, thick / 2)
+    y0, y1 = pencil(f, "lacquer")
     scarf(f, b, num("scarf", "long", 0.62, 0.2, 1.0))
     for p in f.pieces:
         p.fine *= ROOM.get(p.stuff, 1.0)
@@ -68,8 +67,8 @@ def make(kind, d, told):
     f.extra["paint"].append(_paint(f, head, d, rgb(c("belly", u="#eaf2bd")), rgb(c("skin", "tips", "#ffd79c")), y0, y1))
     f.extra["over"].append(_crisp(f, head, d, rgb(c("belly", u="#eaf2bd")), rgb(c("skin", "tips", "#ffd79c")), y0, y1))
     r = lambda v: [round(float(x), 5) for x in v]
-    f.marks = {"eye": r([0, EYE[1], EYE[2] + 0.05]), "mouth": r(head.onto(np.array([[0, LIP, 0.21]]))[0]), "crown": 0.985, "middle": 0.45, "holds": "pencil", "ends": r([-long / 2, long / 2]), "half": round(thick / 2, 5),
-               "blade": {"from": round(0.26 * long, 4), "to": round(long / 2, 4), "wide": round(thick / 2, 5), "colours": ["#3a3a44", c("weapon", u="#f58a2e"), "#f7c188"]},
+    f.marks = {"eye": r([0, EYE[1], EYE[2] + 0.05]), "mouth": r(head.onto(np.array([[0, LIP, 0.21]]))[0]), "crown": 0.985, "middle": 0.45, "holds": "pencil", "ends": [END, POINT],
+               "blade": {"from": round(POINT - 0.42, 4), "to": POINT, "wide": 0.036, "colours": ["#3a3a44", c("weapon", u="#f58a2e"), "#f7c188"]},
                "lids": [round(float(np.degrees(UP)), 2), round(float(np.degrees(LOW)), 2)],
                "grip": {n: {"f": r(g["f"]), "a": r(g["a"]), "n": r(g["n"]), "palm": r(g["palm"]), "ways": [r(x) for x in g["ways"]]} for n, g in grips.items()}}
     return f
@@ -156,7 +155,7 @@ def _crisp(f, head, d, cream, tips, y0, y1):
                 c = mix(c, tips, soft(r + 0.001 - e, -0.002, 0.002))
         elif s == "cedar":                          # the lacquer ends in bows on the cone
             a = np.arctan2(P[:, 0], P[:, 2])
-            bow = y1 + 0.005 + 0.020 * (1 - np.abs(np.cos((a) * 3))) ** 0.9
+            bow = y1 + 0.006 + 0.030 * np.abs(np.sin((a + np.pi / 6) * 3)) ** 1.4 * 0 + 0.030 * (1 - np.abs(np.cos((a) * 3))) ** 0.9
             k = soft(bow - P[:, 1], -0.0015, 0.0015)
             c = mix(c, rgb(f.stuffs["lacquer"]["colour"]) * 0.94, k)
             c = mix(c, rgb("#fbe3b4"), 0.8 * soft(0.0042 - np.abs(P[:, 1] - bow - 0.004), 0, 0.002))

@@ -4,12 +4,12 @@ extends PntSolve
 ## between ankle and toes, three toes that spread, four padded fingers that close round a shaft, arms that stretch a little like rubber.
 ##   "open" in a pose: how far his toes are spread, 0 to 1.
 ##   "press": how much the pencil lies on his near shoulder, 0 to 1. Then the shaft goes from his near hand over that shoulder, whatever "aim" says.
-## The pencil is laid first, out of everything it may not go through (PntFrogHold), and then both hands take hold of it: where and how is the one rule of PntFrogGrip.
+## The pencil is laid first, out of everything it may not go through (PntFrogHold), and then both hands take hold of it: "slide" and "slide" + "grip" are their places on it.
 ## More that he alone has, set by PntFrogMoves: squash, throat, plant, bar, lives.
 
 const HIS_TOE_FAN: float = 17.0                # degrees the outer toes go apart at "open 1"
 const HIS_CLEAR: float = 0.004                 # the pencil stays so far over the floor; and as it is thick, a lying one is held as much higher
-const HIS_HOLD: float = 0.22                   # and his near hand so far from the end of the eraser
+const HIS_HOLD: float = 0.20                   # and his near hand so far from the end of the eraser
 const HIS_TOES_UNDER: float = 0.004            # his toes may be so much lower than the floor under his foot
 const HIS_LONGER: float = 1.15                 # a leg may be drawn so much longer before its foot leaves its place
 const HIS_TRIES: int = 4                       # the palm shall lie on the shaft, and how it lies depends on where the arm comes from
@@ -24,17 +24,18 @@ const HIS_WAY_ROUND: float = 0.16
 const HIS_ROUNDS: int = 10
 const HIS_SPARES: float = 0.004                # so much air is seen between shaft and eye
 const HIS_AROUND: float = 0.24                 # so far the shaft leaves its way for his face
-const HIS_BAR: Vector4 = Vector4(0.62, 0.125, 0.15, -0.14)          # in his roll: how far it leans in the picture, how far it is before his shins, his near hand from their middle, and its place on the shaft
+const HIS_BAR: Vector4 = Vector4(0.62, 0.125, 0.09, -0.10)          # in his roll: how far it leans in the picture, how far it is before his shins, his near hand from their middle, and its place on the shaft
 const HIS_SHOWN: float = 0.12
 const HIS_STEEP: Vector2 = Vector2(0.45, 0.80)           # as steep as this it begins to stand on its point, and does
-const HIS_GRASPS: float = 0.21                 # so far his free hand goes in a step of a blow to take hold of the shaft
+const HIS_GRASPS: float = 0.21                 # so far his free hand goes in a step to take hold of the shaft
 const HIS_AIR: float = 0.028                   # his free hand stays so far from his cheek: 6 px are seen between them
 const HIS_SLUNG: Vector4 = Vector4(-0.20, 0.02, -0.17, 0.04)      # the pencil on his back: from his chest, and how far it leans away from the wall
 const HIS_CLINGS: float = 1.66                # an arm on which all of him hangs is drawn so much longer
-const HIS_REACH: Vector2 = Vector2(1.05, 1.24)  # an arm may be drawn so much longer before a hand slides along the shaft: usually, and in a blow
+const HIS_REACH: float = 1.26                  # an arm may be drawn so much longer before a hand slides along the shaft
 const HIS_BOWS: Vector3 = Vector3(0.0, -0.060, 0.020)      # his head goes down so much under his hands
 const HIS_UP: float = 0.34                     # an arm that reaches up over his big head is drawn that much longer
 const HIS_HANGS: float = 0.44                  # and that much more when all of him hangs on them
+const HIS_APART: float = 0.085                 # his hands on the shaft
 const HIS_FLEX: Vector4 = Vector4(0.42, 0.30, 0.80, 2.4)          # how the pencil bends: what a degree of its swing does, how it comes back, what is left of it, degrees a joint at most: 6 parts of 100 of its length
 const HIS_STIFF: float = 0.12                  # and so much of it when he does not strike: it is wood
 const HIS_CARRIES: Vector3 = Vector3(0.0, 0.06, 0.0)       # from the chest bone: the middle from which the hands are counted
@@ -45,7 +46,7 @@ var head_off: Vector3 = Vector3.ZERO       # his head is heavy and comes later t
 var hop: float = 0.0                       # so high the pencil bounces over his shoulder
 var throat: float = 0.0                    # 0 thin, 1 a great bubble
 var plant: Vector3 = Vector3.INF           # the pencil stands upright with its point here, and both hands hold it at these heights
-var holds_at: Vector2 = Vector2(0.94, 0.72)
+var holds_at: Vector2 = Vector2(1.04, 0.88)
 var spins: Vector3 = Vector3.ZERO          # his pencil is a rotor over his head and points there; both fists hold it in its middle, at `hub`
 var hub: Vector3 = Vector3.INF
 var bar: float = 0.0                       # 0 to 1: in his roll he holds it before his shins, across, and it turns with him
@@ -54,7 +55,7 @@ var rises: float = 0.0                     # how much the ground goes up ahead o
 const HIS_LETS_GO: float = 0.20             # so far ahead of his seat the pencil lies on the ground: not over his face, and he rolls up over his seat to it
 var slung_stands: float = 0.0              # so much more upright than his back it stands
 var slung: float = 0.0                     # 0 to 1: the pencil is stuck in his scarf, along his back: he needs both hands
-var slung_at: float = 0.0                  # the place of the shaft at his chest then
+var slung_at: float = 0.05                 # the place of the shaft at his chest then
 var pins: Dictionary = {}                  # "r", "l" -> [where the palm lies, where the fingers point, where the palm looks]: on a wall, on an edge
 var loose: Vector3 = Vector3.INF           # where his near hand is when the pencil lies on the ground, counted as in a pose
 var above: float = 1.0                     # so high he is over the ground he left, while he is in the air
@@ -66,11 +67,6 @@ var _flexes: Vector3 = Vector3.ZERO
 var _was_way: Vector3 = Vector3.ZERO
 var _moves_on: bool = false                # the arms too look at the way from the last step to this one
 var _free: bool = false                    # his far hand holds nothing
-var grip := PntFrogGrip.new()              # where on the wood his hands hold, and how
-var goes_on_: bool = false
-var _gap: Dictionary = {"r": 0.0, "l": 0.0}        # from each palm to the wood
-var _hand_was: Dictionary = {}             # and where they were a step ago, from his hips
-var _hips_was: Vector3 = Vector3.ZERO
 var _was: Dictionary = {}                  # where shaft, head and chest were in the step before (PntFrogHold.now)
 var gust: Vector3 = Vector3.ZERO           # what a blow does to his scarf: ahead, up, near, body heights a step in each step
 var flings: float = 0.0                    # 0 to 1: how much flying round his pencil flings his scarf out
@@ -87,7 +83,6 @@ const HIS_BODY: Dictionary = {"hips": 0.085, "belly": 0.11, "chest": 0.08, "head
 
 func _init(of: PntFigure) -> void:
 	super(of)
-	PntFrogHold.R = float(of.marks.get("half", PntFrogHold.R))
 	for s: String in ["l", "r"]:
 		for pair: Array in [["upper_", "lower_"], ["lower_", "hand_"], ["thigh_", "shin_"], ["shin_", "foot_"]]:
 			_len[pair[0] + s] = of.at[_i[pair[0] + s]].distance_to(of.at[_i[pair[1] + s]])
@@ -152,17 +147,12 @@ func pose(p: PackedFloat32Array) -> void:
 		for b in _first_loose():
 			spot[b] += rests
 	lifted = rests.y
-	rule.rests = spot[_i.head]
 	middle_at = middle + rests
 	var goes_on := lives
 	_lay_pencil(p, middle + rests, tumble)
 	_moves_on = goes_on and not _was.is_empty()
-	_rules = ruled and _moves_on
-	goes_on_ = goes_on
 	_arms(p, middle + rests, tumble)
 	if goes_on:
-		_hips_was = spot[_i.hips]
-		rule.lies(self)
 		_was = PntFrogHold.now(self)
 		_was.free = _free
 	for b in range(_first_loose() + 1, fig.names.size()):
@@ -242,11 +232,8 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 	var w: int = _i.weapon
 	var long := size[w]
 	var both := 1.0 if plant != Vector3.INF else p[PntPose.BOTH]
-	var usual := HIS_REACH.y if throws or not spares else HIS_REACH.x
-	var most_ := usual + (HIS_HANGS if spins != Vector3.ZERO else 0.0)
-	var ends := fig.weapon_ends()
-	var far_ := PntFrogGrip.beside(PntFrogGrip.place_of(ends, _slides), grip.at.l, p[PntPose.GRIP])
-	var on := {"r": _slides, "l": PntFrogGrip.along(ends, far_)}
+	var most_ := HIS_REACH + (HIS_HANGS if spins != Vector3.ZERO else 0.14)
+	var on := {"r": _slides, "l": _slides + p[PntPose.GRIP]}
 	if plant != Vector3.INF:
 		on = {"r": fig.weapon_ends().y - holds_at.x, "l": fig.weapon_ends().y - holds_at.y}
 	for s: String in ["r", "l"]:
@@ -258,20 +245,20 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 		var pole: Vector3 = tumble * PntPose.vec(p, PntPose.ELBOW_R if s == "r" else PntPose.ELBOW_L)
 		var home := spot[up]
 		if spins == Vector3.ZERO:
-			most_ = usual + HIS_UP * smoothstep(0.24, 0.42, p[PntPose.HAND_R + 1])
+			most_ = HIS_REACH + 0.14 + HIS_UP * smoothstep(0.24, 0.42, p[PntPose.HAND_R + 1])
 		var free := middle + tumble * PntPose.vec(p, PntPose.HAND_L)
-		if s == "l":                                  # from the wood to its own side it goes round his chest, not through it
-			free += HIS_ROUND_CHEST * sin(PI * both)
 		if ground and p[PntPose.REST] < 0.5:
 			free.y = maxf(free.y, 0.05 + ground_at(free))
 		if holds > 0.0 and plant == Vector3.INF and spins == Vector3.ZERO:      # too far away: his hand slides along the shaft to where he reaches it
-			var slides := grip.near_enough(on[s], home - spot[w], weapon_way, (a + b) * (most_ - 0.02), long, ends) - (on[s] as float)
+			var slides := _near_enough(on[s], home, (a + b) * (most_ - 0.04), long) - (on[s] as float)
 			if _moves_on and spares and _slid.has(s):         # it does not jump along it
 				slides = move_toward(_slid[s], slides, HIS_SLIDES)
 			on[s] += slides
 			_slid[s] = slides
 			if s == "l":                                # and never into the other one
-				on.l = PntFrogGrip.along(ends, PntFrogGrip.beside(PntFrogGrip.place_of(ends, on.r), PntFrogGrip.place_of(ends, on.l), p[PntPose.GRIP]))
+				var side := signf(p[PntPose.GRIP]) if p[PntPose.GRIP] != 0.0 else -1.0
+				if (on.l - on.r) * side < HIS_APART:
+					on.l = on.r + side * HIS_APART
 		var there: Vector3 = spot[w] + weapon_way * (on[s] * long)
 		var along := weapon_way
 		if pins.has(s):
@@ -283,45 +270,16 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			if ground:
 				free.y = maxf(free.y, 0.05 + ground_at(free))
 			holds = 0.0
-		if s == "r" and rule.reaches != Vector3.INF:        # it is not in his hand yet: he reaches for it
-			free = rule.reaches
-			holds = 0.0
 		if spins != Vector3.ZERO:                     # his fists stay before him while it turns over them
 			along = Vector3.RIGHT
 			there = hub + Vector3(-0.050 if s == "r" else 0.050, -PntFrogHold.R * 1.4, 0.0)
 		if s == "l" and holds > 0.5 and _moves_on and not pins.has(s):     # it comes to the shaft round his chest, it is not there at once
-			var here_: Vector3 = (_was.l as Vector3) + (spot[_i.hips] - _hips_was)
-			var gap := there - here_
-			var goes_ := HIS_GRASPS if throws else PntFrogGrip.HAND_GOES * 0.9
-			if gap.length() > goes_ and _was.free:
-				free = here_ + gap.limit_length(goes_)
+			var gap := there - (_was.l as Vector3)
+			if gap.length() > HIS_GRASPS and _was.free:
+				free = (_was.l as Vector3) + gap.limit_length(HIS_GRASPS)
 				holds = 0.0
-		if _rules and not pins.has(s) and spins == Vector3.ZERO and plant == Vector3.INF:
-			if holds > 0.0 and holds < 1.0:             # half on it is on its way to it
-				free = free.lerp(there, holds)
-				holds = 0.0
-			if holds > 0.0:
-				var side_ := signf(p[PntPose.GRIP]) if p[PntPose.GRIP] != 0.0 else -1.0
-				var got_ := rule.holds(self, s, on[s], long, ends.x if s == "r" or side_ < 0.0 else on.r + 0.10, ends.y if s == "r" or side_ > 0.0 else on.r - 0.10)
-				if is_nan(got_):
-					free = there
-					holds = 0.0
-				else:
-					on[s] = got_
-					there = spot[w] + weapon_way * (got_ * long)
-			if holds <= 0.0:
-				free = rule.goes(self, s, free)
 		if s == "l":
 			_free = holds < 0.6
-		_gap[s] = INF if pins.has(s) else free.distance_to(there) * (1.0 - holds)
-		if holds > 0.0 and grip.off[s] > 0.0 and not pins.has(s) and spins == Vector3.ZERO:      # it lets go, goes along the wood in a bow and takes hold again
-			var out_ := home + Vector3(0, 0, 0.12 * _side[s] * -1.0) - there
-			out_ -= weapon_way * out_.dot(weapon_way)
-			there += out_.normalized() * (float(grip.off[s]) * PntFrogGrip.BOW)
-			_gap[s] = maxf(_gap[s], float(grip.off[s]) * PntFrogGrip.BOW)
-		if holds < 0.999 and _moves_on and not throws and not pins.has(s) and _hand_was.has(s):       # a free hand never jumps
-			var here_: Vector3 = _hand_was[s] + spot[_i.hips]
-			free = here_ + (free - here_).limit_length(PntFrogGrip.HAND_GOES)
 		var to := there
 		var got: Array = []
 		var by := 1.0
@@ -336,26 +294,15 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			_limb("upper_" + s, "lower_" + s, got[0], got[1], got[2], _bend_of(s))
 			_hand(s, got[1], p, along, holds > 0.0)
 		if holds < 0.6:                               # nothing in it: it keeps clear of his face, also on its way there
-			var from_ := to
 			for turn_ in HIS_ROUNDS:
 				var off := _clear_of(_palm(s))
 				if off == Vector3.ZERO:
-					break
-				to = from_ + (to + off - from_).limit_length(HIS_ROUND_HIM)
-				by = clampf(spot[up].distance_to(to) / ((a + b) * REACH), 1.0, most_)
-				got = _two(spot[up], to, a * by, b * by, pole)
-				_limb("upper_" + s, "lower_" + s, got[0], got[1], got[2], _bend_of(s))
-				_hand(s, got[1], p, along, holds > 0.0)
-		if holds <= 0.0 and _rules and not pins.has(s) and spins == Vector3.ZERO and plant == Vector3.INF:        # however the wrist turns, his palm keeps to the rule
-			for turn_ in 3:
-				var off := rule.back(self, s)
-				if off.length() < 0.001:
 					break
 				to += off
 				by = clampf(spot[up].distance_to(to) / ((a + b) * REACH), 1.0, most_)
 				got = _two(spot[up], to, a * by, b * by, pole)
 				_limb("upper_" + s, "lower_" + s, got[0], got[1], got[2], _bend_of(s))
-				_hand(s, got[1], p, along, false)
+				_hand(s, got[1], p, along, holds > 0.0)
 		if holds >= 0.999:                            # and now, as the hand lies, its palm exactly onto the shaft
 			var hand: int = _i["hand_" + s]
 			var off := there - _palm(s)
@@ -368,8 +315,6 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 				for k in 4:
 					spot[_i["f%da_%s" % [k, s]]] += off
 					spot[_i["f%db_%s" % [k, s]]] += off
-		if goes_on_:
-			_hand_was[s] = spot[_i["hand_" + s]] - spot[_i.hips]
 		_long(up, fig.at[_i["lower_" + s]] - fig.at[up], by)
 		_long(_i["lower_" + s], fig.at[_i["hand_" + s]] - fig.at[_i["lower_" + s]], by)
 
@@ -395,9 +340,15 @@ func _clear_of(palm: Vector3) -> Vector3:
 	return by
 
 
-## Where an arm begins, as his chest is turned now.
-func _shoulder(s: String) -> Vector3:
-	return carried("chest", fig.at[_i["upper_" + s]])
+## The place on the shaft nearest to `want` that is not further than `far` from his shoulder.
+func _near_enough(want: float, home: Vector3, far: float, long: float) -> float:
+	var d := home - spot[_i.weapon]
+	var mid := d.dot(weapon_way)
+	var off := d.length_squared() - mid * mid
+	if off >= far * far:
+		return clampf(mid / long, fig.weapon_ends().x + 0.03, 0.6)
+	var half := sqrt(far * far - off)
+	return clampf(want, (mid - half) / long, (mid + half) / long)
 
 
 func _palm(s: String) -> Vector3:
@@ -410,14 +361,13 @@ func _hand(s: String, at_: Vector3, p: PackedFloat32Array, way: Vector3, holds: 
 	var free := turn[low]
 	var rest: Basis = _grip[s]
 	var basis := free
-	var much := 1.0 - smoothstep(0.05, 0.15, float(_gap[s])) if plant == Vector3.INF else 1.0      # on its way to the wood it already lies as the wood lies
-	way *= float(grip.thumb[s])
+	var much := 1.0 if s == "r" else (1.0 if plant != Vector3.INF else p[PntPose.BOTH])
 	if pins.has(s):                               # flat, its fingers spread
 		var f: Vector3 = (pins[s][1] as Vector3).normalized()
 		var n: Vector3 = (pins[s][2] as Vector3).normalized()
 		var across := f.cross(n) * signf(rest.z.dot(rest.y.cross(rest.x)))
 		basis = Basis(f, across, n) * rest.inverse()
-	elif holds or much > 0.0:                       # the shaft runs across his palm, the thumb is nearer to the point, or to the eraser if the grip is turned
+	elif holds:                                     # the shaft runs across his palm, the thumb is nearer to the point
 		var fore := (free * rest.x).normalized()
 		var f := fore - way * fore.dot(way)
 		if f.length() < 0.35:                       # his arm runs along the shaft: the wrist bends
@@ -428,7 +378,7 @@ func _hand(s: String, at_: Vector3, p: PackedFloat32Array, way: Vector3, holds: 
 		basis = Basis(free.get_rotation_quaternion().slerp(lies.get_rotation_quaternion(), much))
 	_lay(h, basis, at_, 1.0)
 	var fist: float = p[PntPose.FIST_R if s == "r" else PntPose.FIST_L]
-	var curl := 0.0 if pins.has(s) else lerpf(fist * 0.62, grip.closed(p, s, _gap[s]), much)
+	var curl := 0.0 if pins.has(s) else (lerpf(fist * 0.62, 1.0, much) if holds else fist * 0.62)
 	for k in 4:
 		var a: int = _i["f%da_%s" % [k, s]]
 		var b: int = _i["f%db_%s" % [k, s]]
@@ -460,21 +410,12 @@ func rests(p: PackedFloat32Array) -> Vector3:
 
 ## Lays the pencil. It is longer than he is high: before its eraser would go through the floor, his hands slip along the shaft towards it, as they do on a pole; only then it is held flatter.
 func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
-	if lives and plant == Vector3.INF and spins == Vector3.ZERO:
-		if rule_on:
-			rule.takes(self, p, middle, tumble)
-		else:
-			rule.reaches = Vector3.INF
-	if lives and _held_was != Vector3.INF:
-		grip.moves(p, throws)
-	elif lives or not grip.begun:
-		grip.lies(p)
-	_slides = PntFrogGrip.along(fig.weapon_ends(), grip.at.r)
+	var slid_ := _slides
+	_slides = p[PntPose.SLIDE]
+	if lives and _threw <= 3 and not throws and _held_was != Vector3.INF:
+		_slides = slid_ + clampf(_slides - slid_, -0.13, 0.13)       # out of a blow his hands go along it one after the other
 	if plant != Vector3.INF:
 		weapon_way = Vector3.DOWN
-		held = plant + Vector3(0, holds_at.x, 0)
-		if lives:
-			rule.keeps(self, held, weapon_way, fig.weapon_ends().y - holds_at.x)
 		_put_weapon(Basis(Vector3.RIGHT, Vector3.DOWN, Vector3.FORWARD), plant + Vector3(0, fig.weapon_ends().y, 0), 1.0)
 		return
 	if spins != Vector3.ZERO:
@@ -485,19 +426,13 @@ func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 		if spares:
 			hub = _frees_face(hub, weapon_way, fig.weapon_ends(), 1.0)
 		held = hub
-		if lives:
-			rule.keeps(self, held, weapon_way, _slides)
 		_put_weapon(Basis(weapon_way.cross(top), weapon_way, top), hub - weapon_way * _slides, 1.0)
 		return
 	var long := 1.0 + p[PntPose.LONG]
 	var from := middle + tumble * PntPose.vec(p, PntPose.HAND_R)
 	if ground and p[PntPose.REST] < 0.5:
 		from.y = maxf(from.y, 0.05 + ground_at(from))
-	var arm_ := Vector3.INF if throws or not spares or bar > 0.0 or slung > 0.0 or p[PntPose.DROP] > 0.0 or p[PntPose.REST] > 0.0 else _shoulder("r")
-	from = grip.reached(from, arm_, _len.upper_r + _len.lower_r)
-	dbg_ = from
 	var way := tumble * PntPose.way(p[PntPose.AIM], p[PntPose.DEEP])
-	dbg2 = way
 	var lies := clampf(p[PntPose.PRESS], 0.0, 1.0)
 	if lies > 0.0:
 		var c: int = _i.chest
@@ -582,9 +517,9 @@ func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 		_threw = 0 if throws else mini(_threw + 1, 99)
 	if lives and not throws and _swung_from != Vector3.ZERO:      # a long pencil does not turn round in one picture
 		var by := rad_to_deg(_swung_from.angle_to(way))
-		var most := (HIS_JERKS if quiet else HIS_JERKS * 2.4) + (_swings if _swung_from.cross(way).dot(_swung_by) > 0.0 else 0.0)       # and back the other way it starts slowly
-		if _threw > 0:                            # the blow is over: it runs out
-			most = minf(most, HIS_CALMS if quiet else maxf(runs_out, 58.0 - 18.0 * _threw) if ground else 13.0)
+		var most := HIS_JERKS + (_swings if _swung_from.cross(way).dot(_swung_by) > 0.0 else 0.0)       # and back the other way it starts slowly
+		if _swings > HIS_CALMS and _threw > 1:                      # the blow is over: it runs out
+			most = minf(most, HIS_CALMS)
 		if _swung_from.dot(way) <= -0.99:            # right round: over the top
 			way = (_swung_from + Vector3(0, 0.4, 0)).normalized()
 			by = rad_to_deg(_swung_from.angle_to(way))
@@ -641,46 +576,12 @@ func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			from.y += lift
 	if spares and p[PntPose.DROP] <= 0.0 and _hides(from, way, ends, long):
 		from = _frees_face(from, way, ends, long)
-	if meets != Vector3.INF:                      # wood meets blade, here and nowhere else
-		var met := PntFrogGuard.brings(self, from, way, ends, long)
-		from = met[0]
-		way = met[1]
-	elif before:
-		from = PntFrogGuard.ahead(self, from, way, ends, long)
-	if ruled and lives and rule.reaches == Vector3.INF and p[PntPose.DROP] <= 0.0 and slung < 0.5:      # and all that only as far as the one rule lets it go in this step
-		rule.ducks(self)
-		var got := rule.lets(self, from, way, ends * long)
-		from = got[0]
-		way = got[1]
-	elif lives:
-		rule.late = 0.0
-	if meets == Vector3.INF:
-		from = grip.reached(from, arm_, _len.upper_r + _len.lower_r, 0.0)
-		if lives and _threw > 0 and arm_ != Vector3.INF and _held_was != Vector3.INF and not ruled:       # his hands never jump, out of a blow neither
-			var goal_ := from + HIS_OVER * _over
-			var step_ := goal_ - _held_was - seat
-			step_ = step_.limit_length((PntFrogGrip.HAND_GOES if ground or _threw > 5 else HIS_OUT * 1.4) if step_.dot(_stepped) >= 0.0 else HIS_OUT)      # and never forth and at once back
-			from = seat + _held_was + step_
-			var out_ := _out_of_him(from, way, ends, long, HIS_SOLID) - from
-			_outs = out_ if out_.length() > _outs.length() else _outs.move_toward(out_, HIS_OUT)
-			from = _out_of_him(from + _outs, way, ends, long, HIS_SOLID)
-			_stepped = from - _held_was - seat
-			if ground:
-				for e: float in [ends.x, ends.y]:
-					var end := from + way * (e - _slides * long)
-					from.y += clampf(HIS_CLEAR + ground_at(end) - end.y, 0.0, HIS_WAY_ROUND)
-			var left_ := from.distance_to(goal_)
-			_stalls = _stalls + 1 if left_ > 0.05 and left_ > _left - 0.004 else 0
-			_over = move_toward(_over, 1.0 if _stalls >= HIS_STALLS else 0.0, 0.2 if _stalls >= HIS_STALLS else 0.07)
-			_left = left_
 	if lives:
-		rule.keeps(self, from, way, _slides * long)
 		_held_by = from.distance_to(_seat_was + _held_was) if _held_was != Vector3.INF else 0.0
 		_held_was = from - seat
 		_seat_was = seat
 	weapon_way = way
 	held = from
-	if lives and OS.has_environment('DBG'): print('DBG want ', ((dbg_ - seat)*240).round(), ' got ', ((from-seat)*240).round(), ' way ', way, ' m ', dbg2, middle*240)
 	var broad := Vector3.BACK - way * way.z
 	broad = broad.normalized() if broad.length_squared() > 0.02 else Vector3.UP
 	var z := Basis(way, deg_to_rad(p[PntPose.FLAT])) * broad
@@ -692,28 +593,11 @@ func _hides(from: Vector3, way: Vector3, ends: Vector2, long: float) -> bool:
 	return not PntFrogHold.hides(PntFrogHold.face(self), at + way * ends.x, at + way * ends.y).is_empty()
 
 
-var meets: Vector3 = Vector3.INF            # a contact: ahead and up in the picture, and how far along the shaft from his near hand (PntFrogGuard)
-var before: bool = false                   # the pencil stays between his face and the foe, never behind it
-var rule := PntFrogRule.new()
-var _rules: bool = false
-var rule_on: bool = false                  # in a guard and on the way home from it
-var ruled: bool = true                     # false in a blow, in a roll and where he is thrown
 const HIS_HASTE: float = 0.064             # body heights his hands go in a step at most on the way home
 const HIS_SLIDES: float = 0.035            # of the pencil a hand slides along it in a step
 var _slid: Dictionary = {}
 var _held_was: Vector3 = Vector3.INF
 var _seat_was: Vector3 = Vector3.ZERO
-const HIS_STALLS: int = 3                  # steps his knee may hold the wood back on its way to where it belongs; then he lifts it over
-const HIS_OVER: Vector3 = Vector3(0.06, 0.12, 0.08)
-var _over: float = 0.0
-const HIS_ROUND_CHEST: Vector3 = Vector3(0.14, -0.14, 0.0)
-const HIS_ROUND_HIM: float = 0.25          # body heights a free hand goes aside for his head and chest at most: the rest it does in the next step
-const HIS_OUT: float = 0.03               # body heights a step the wood comes back from where it gave way for his body
-var _outs: Vector3 = Vector3.ZERO
-var _stepped: Vector3 = Vector3.ZERO
-var _stalls: int = 0
-var _left: float = 0.0
-var runs_out: float = 30.0                 # and so many right after a blow
 var _threw: int = 99                       # steps since a blow threw it
 var _held_by: float = 0.0
 var hastes: bool = true
@@ -797,8 +681,8 @@ func _frees_face(from: Vector3, way: Vector3, ends: Vector2, long: float) -> Vec
 
 
 var _spared: Vector2 = Vector2.ZERO        # so far it went aside for his face a step ago
-const HIS_CALMS: float = 15.0              # degrees a step the wood turns at most in his hands, outside of a blow
-const HIS_JERKS: float = 9.0               # degrees a step more than in the step before
+const HIS_CALMS: float = 30.0
+const HIS_JERKS: float = 21.0              # degrees a step more than in the step before
 var throws: bool = false                   # a blow: it is as quick as he can throw it
 var _falls_to: float = 1.0
 var _dropped: bool = false
@@ -829,7 +713,7 @@ func _over_floor(from: Vector3, way: Vector3, ends: Vector2, long: float) -> Vec
 	if way.y > 0.02:
 		_slides = minf(_slides, -maxf(-_slides, minf((-ends.x + 0.012 * smoothstep(0.8, 0.95, way.y) - (low - clear - ground_at(from)) / way.y) / long, (-ends.x - HIS_HOLD) / long)))
 	if way.y < -HIS_STEEP.x:                     # its point stands on the floor: his hands slip down the shaft towards it
-		_slides = lerpf(_slides, maxf(_slides, minf((ends.y - (low - clear - ground_at(from)) / -way.y) / long, ends.y - 0.14)), smoothstep(HIS_STEEP.x, HIS_STEEP.y, -way.y))
+		_slides = lerpf(_slides, maxf(_slides, minf((ends.y - (low - clear - ground_at(from)) / -way.y) / long, 0.66)), smoothstep(HIS_STEEP.x, HIS_STEEP.y, -way.y))
 	var butt := -ends.x + _slides * long
 	var tip := ends.y - _slides * long
 	for turn_ in 3:                              # where the ends come nearer the floor is higher
@@ -945,10 +829,6 @@ func _bends(f: Vector3, long: float) -> void:
 
 ## He looks the other way since this step: what it still does in the picture goes on as it was.
 func mirror() -> void:
-	for k: String in _hand_was:
-		_hand_was[k].x = -_hand_was[k].x
-	_hips_was.x = -_hips_was.x
-	rule.mirror()
 	_was_way.x = -_was_way.x
 	_swung_from.x = -_swung_from.x
 	_swung_by = Vector3.ZERO
@@ -971,6 +851,3 @@ func point() -> Vector3:
 static func in_space(at_: Vector2, z: float) -> Vector3:
 	var k := NEAR / (NEAR - z)
 	return Vector3(at_.x / k, EYE + (at_.y - EYE) / k, z)
-
-var dbg_ := Vector3.ZERO
-var dbg2 := Vector3.ZERO

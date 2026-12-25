@@ -8,7 +8,7 @@ import re
 COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 # every line that may stand in a figure -> what may stand behind it
 LINES = {
-    "name": "its name", "body": "woman or man, then a build (usual slim thin strong lean stout heavy soft), or: moth, nibbler, flitter, frog, or with numbers of their own: gnasher (jaw teeth quills ears legs long old), husk (ribs wings long), lampmoth",
+    "name": "its name", "body": "woman or man, then a build (usual slim thin strong lean stout heavy soft), or: moth, nibbler, flitter, frog",
     "age": "years, 10 to 85", "tall": "its height in body heights of the hero, for the check", "folk": "caucasian, african, asian, also more of them",
     "face": "what is special in the face, also with a number: large eyes 0.6", "head": "times the usual head", "hands": "times the usual hands",
     "skin": "a colour; lips #...; cheeks #...", "eyes": "a colour", "brows": "a colour", "hair": "a style, a colour, light #..., long 0.3, tie #...", "beard": "a colour, light #..., long 0.05",
@@ -16,7 +16,7 @@ LINES = {
     "coat": "a colour, lining #..., edge #..., sleeve 0, low 0.27, gap 18, open 0.045, flare 0.07, front 1; how it hangs: strands 8 and links 3 (more: it folds finer), waves 7, deep 1 (its folds)", "skirt": "a colour, lining #..., edge #..., low 0.2, gap 0, flare 0.05, front 1",
     "belt": "a colour, buckle #..., high 0.03", "sash": "a colour, high 0.045, long 0.25", "strap": "a colour, side 1", "scarf": "a colour, long 0.3", "bracers": "a colour, edge #...", "gloves": "a colour", "wraps": "a colour",
     "hat": "reed, cap, pot or hood, a colour, band #...", "plates": "a colour, rim #..., second #...", "mask": "a colour, second #...", "cape": "a colour, lining #..., low 0.4", "bag": "a colour, side 1",
-    "weapon": "oar, spear or maul (a frog: pencil, with long 1.06 and thick 0.05), a colour, metal #..., wrap #..., tie #..., long 0.92", "glow": "a colour: what shines", "wings": "a colour, second #...", "shell": "a colour, second #...", "belly": "a colour", "picture": "px of its paint: 512, 768, 1024", "seed": "a number: other strokes",
+    "weapon": "oar, spear or maul (a frog: pencil), a colour, metal #..., wrap #..., tie #..., long 0.92", "glow": "a colour: what shines", "wings": "a colour, second #...", "shell": "a colour, second #...", "belly": "a colour", "picture": "px of its paint: 512, 768, 1024", "seed": "a number: other strokes",
 }
 
 

@@ -6,10 +6,9 @@ extends RefCounted
 ##   way.goes()  he is on such a way;  way.share()  0 to 1: how much of him the way moves now
 ##   way.turned()  he looks the other way since this step
 
-const MOST: float = 15.0                   # degrees a step
-const HANDS: float = 0.070                 # body heights a step his hands go at most
+const MOST: float = 25.0                   # degrees a step
+const HANDS: float = 0.085                 # body heights a step his hands go at most
 const JUMPS: Vector2 = Vector2(16.0, 0.10)       # degrees and body heights: a goal that is further off than this is a new one, and he sets out for it
-const LATE: float = 0.05                   # so far the pencil may be behind its way before he waits
 const SOFT: int = 4                        # steps in which he comes into the way, and out of it
 const NEAR: float = 46.0                   # degrees: so near a goal needs no way round, if his face is not between
 ## [where it points, where his near hand is from the middle of his chest, how he stands: yaw, twist, lean, and his head: where it looks, how far down]
@@ -29,8 +28,6 @@ const PLACES: Array = [
 ]
 const OVER: Vector2 = Vector2(1.9, 3.1)    # between these places it is over his head
 const BACK: Vector3 = Vector3(-0.98, -0.02, 0.17)
-const SIDE: Vector3 = Vector3(0.40, -0.10, -0.91)      # out of the ground: its upper end comes down on our side of him, under his chin, not through his face
-const ABOVE: Vector3 = Vector3(0.10, 0.99, 0.08)       # it points behind him and belongs before him: up over his head, his hands well before his face
 const HIGH: float = 0.34
 const OUT_OF_GROUND: Vector2 = Vector2(6.0, 6.8)
 const LAYS: float = 2.4                    # so much slower it comes down onto his shoulder: it goes round the back of his head there
@@ -39,7 +36,7 @@ const TWO: Vector2 = Vector2(0.6, 8.4)     # between these places both hands hol
 var arm: Vector3 = Vector3.ZERO            # where it points
 var near_home: float = 0.0                 # 0 to 1: it is about to lie down on his shoulder
 var hand: Vector3 = Vector3.ZERO
-var slide: float = 0.6
+var slide: float = -0.5
 var place: float = 0.0                     # where in the chain he is now
 var _goal: Vector3 = Vector3.ZERO
 var _goal_hand: Vector3 = Vector3.ZERO
@@ -50,7 +47,6 @@ var _from: float = 0.0                     # the place in the chain where he set
 var _to: float = 0.0
 var _direct: bool = false
 var _round_back: bool = false
-var _via: Vector3 = BACK
 var _flipped: bool = false
 var _off: float = 0.0                      # steps he needs to come into the chain at all
 var _lies: bool = false                    # he wants it on his shoulder
@@ -180,8 +176,8 @@ func lead(p: PackedFloat32Array, solve: PntFrogSolve, exact: bool, running: bool
 		_flipped = false
 		_goal = goal
 		_goal_hand = at
-		if _t >= 0.0:                             # the rule holds the pencil back: he waits for it, or it would cut the corner
-			_t += clampf(1.0 - (solve.rule.late - LATE) / LATE, 0.15, 1.0) if solve != null else 1.0
+		if _t >= 0.0:
+			_t += 1.0
 			if _t >= _long:
 				_t = -1.0
 	if _t < 0.0:
@@ -203,8 +199,8 @@ func lead(p: PackedFloat32Array, solve: PntFrogSolve, exact: bool, running: bool
 	var both := 0.0
 	if _round_back:
 		var b := smoothstep(0.0, 1.0, clampf(_t / _long, 0.0, 1.0))
-		way = _between(_was, _via, b * 2.0) if b < 0.5 else _between(_via, goal, b * 2.0 - 1.0)
-		q = _was_hand.lerp(at, b) + (Vector3(0.28, 0.12, 0.02) if _via == ABOVE else Vector3(-0.02, -0.03, 0.10)) * sin(PI * b)
+		way = _between(_was, BACK, b * 2.0) if b < 0.5 else _between(BACK, goal, b * 2.0 - 1.0)
+		q = _was_hand.lerp(at, b) + Vector3(-0.02, -0.03, 0.10) * sin(PI * b)
 		on = lerpf(_was_slide, on, b)
 	elif _direct:
 		way = _between(_was, goal, home)
@@ -220,7 +216,7 @@ func lead(p: PackedFloat32Array, solve: PntFrogSolve, exact: bool, running: bool
 		both = smoothstep(TWO.x - 0.6, TWO.x + 0.4, s) * (1.0 - smoothstep(TWO.y - 0.2, TWO.y + 0.6, s))
 		way = _between(_between(_was, point(s), into), goal, home)
 		q = _was_hand.lerp(hold(s), into).lerp(at, home)
-		on = lerpf(lerpf(_was_slide, 0.55, into), on, home)
+		on = lerpf(lerpf(_was_slide, -0.52, into), on, home)
 	if _lies and not _direct and _off <= 1.5 and _was.x > 0.2 and _was.y < 0.75:      # up from low before him: clear of the knee that comes up under it
 		q += Vector3(0.03, 0.05, 0.05) * sin(PI * minf(_t / 8.0, 1.0))
 	if _lies:
@@ -272,17 +268,9 @@ func _sets_out(goal: Vector3, at: Vector3, far: Vector3, solve: PntFrogSolve) ->
 	_direct = gap < NEAR and not face or absf(_from - _to) < 0.6
 	_t = 0.0
 	_round_back = _lies and solve != null and not solve.ground and arm.y < -0.45 and arm.x < 0.6        # in the air it hangs down: its point goes up behind his back
-	_via = BACK
-	if not _lies and arm.y < -0.6 and goal.y > -0.3:
-		_round_back = true
-		_via = SIDE
-	elif not _lies and not _flipped and not _turns and arm.x < -0.6 and absf(arm.y) < 0.4 and goal.x > 0.5:
-		_round_back = true
-		_via = ABOVE
 	if _round_back:
 		_direct = true
-		_off = 0.0
-		_long = maxf((rad_to_deg(arm.angle_to(_via)) + rad_to_deg(_via.angle_to(goal))) / (MOST * 0.62), 8.0)
+		_long = maxf((rad_to_deg(arm.angle_to(BACK)) + rad_to_deg(BACK.angle_to(goal))) / (MOST * 0.62), 8.0)
 	elif _direct:
 		_long = maxf(maxf(gap / (MOST * 0.6), at.distance_to(hand) / (HANDS * 0.6)), 7.0)
 	else:

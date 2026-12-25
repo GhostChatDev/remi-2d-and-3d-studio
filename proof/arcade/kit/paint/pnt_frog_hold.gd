@@ -3,10 +3,10 @@ extends RefCounted
 ## What his pencil may not go through: his head with its eyes, his trunk and his thighs. The solver asks it to keep the shaft out, the tests ask it in every step.
 ##   PntFrogHold.pokes(solve)          {"head": 0.012, ...}   how deep the shaft is in him, body heights; empty: nowhere
 
-static var R: float = 0.025                # half the thickness of the pencil: marks.thick of the figure, set by PntFrogSolve
+const R: float = 0.036                     # half the thickness of the pencil (pnt_frog.R)
 const STEP: float = 0.045                  # body heights from one place of the shaft that is looked at to the next
 const HAND: float = 0.030                  # half the thickness of his palm
-const DULL: float = 0.07                   # the last bit before the point is thin
+const DULL: float = 0.10                   # the last bit before the point is thin
 ## bone -> balls that are not quite round: [middle, how far they go], as he is modelled (pnt_frog.py), at rest
 const BALLS: Dictionary = {
 	"head": [[Vector3(0, 0.765, 0.010), Vector3(0.222, 0.130, 0.180)], [Vector3(0, 0.712, 0.018), Vector3(0.252, 0.093, 0.196)], [Vector3(0, 0.742, 0.130), Vector3(0.150, 0.078, 0.088)],

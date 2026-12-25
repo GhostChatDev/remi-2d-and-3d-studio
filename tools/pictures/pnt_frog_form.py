@@ -20,15 +20,14 @@ PUPIL = np.radians(50)
 WIDE = np.radians(28)                       # his mouth goes so far round to each side
 LIP, RISE = 0.690, 0.060                    # how high the middle of his mouth is, and how much higher its corners: his face at rest smiles
 ASIDE = np.radians(44)                      # so far "aside" slides his mouth
-LONG, THICK = 1.06, 0.050                   # his pencil if figure.txt does not say it ("weapon: pencil, long 1.06, thick 0.05"): hardly longer than he is up to his eyes. Its bone is in its middle
+R = 0.036                                   # the pencil, half its thickness
+POINT, END = 0.95, -0.80                    # from the hand to its point and to the end of its eraser
 TOES = np.radians([-33, 0, 33])
 TOE = [0.155, 0.182, 0.158]
 FAN = np.radians([-20, 0, 20])
 CROSS = np.array([-0.036, 0.0, 0.036])      # where three fingers lie on the shaft, and the thumb between them from the other side
-THUMB = 0.018
-BENDS = np.array([0.08, 0.24, 0.38])         # where the pencil bends, parts of its length from its middle towards the point
-FLESH = 0.0125                              # from the bone of a finger to its skin: so far it lies from the wood
-PALM = [0.040, 0.0, 0.022]                  # the middle of the hollow of his hand, as thick as the hand is there; the wood lies on it
+THUMB = 0.020
+BENDS = [0.12, 0.38, 0.64]                  # where the pencil bends, from the middle of its hold towards the point
 
 
 # --- soft round shapes ----------------------------------------------------------------------------------------------------------
@@ -163,45 +162,26 @@ def hand_frame(elbow, wrist, s):
     return f, a, n if n[0] * s < 0 else -n
 
 
-def hollow(half):
-    """The middle of a shaft so thick in his hand, in the frame of the hand."""
-    return np.array([PALM[0], 0.0, PALM[2] + half])
-
-
-def _round_it(base, long, C, r, side):
-    """Two bones of these lengths laid round a shaft from this base: the angles of joint and tip. side 1: the way of the fingers, -1: that of the thumb."""
-    at = lambda deg: C[[0, 2]] + r * np.array([side * np.sin(np.radians(deg)), -np.cos(np.radians(deg))])
-    deg = np.linspace(20, 330, 1241)
-    first = np.array([np.linalg.norm(at(d) - base[[0, 2]]) for d in deg])
-    one = deg[np.argmax(first >= min(long[0], first.max() - 1e-9))]
-    return one, one + np.degrees(2 * np.arcsin(min(long[1] / (2 * r), 1.0)))
-
-
-def finger_places(k, half=THICK / 2):
-    """k 0 to 2 a finger, 3 the thumb, in the frame of the hand (fingers, across, out of the palm). -> open: base, joint, tip; and the ways of its two bones round a shaft `half` thick.
-    However thin the wood is, the two bones close round it as far as they reach."""
-    C = hollow(half)
-    r = half + FLESH
+def finger_places(k):
+    """k 0 to 2 a finger, 3 the thumb, in the frame of the hand (fingers, across, out of the palm). -> open: base, joint, tip; and the ways of its two bones round the shaft"""
+    C = np.array([0.040, 0, 0.056])
+    r = R + 0.012
     ring = lambda deg, a: C + [r * np.sin(np.radians(deg)), a, -r * np.cos(np.radians(deg))]
     if k < 3:
         a = FAN[k]
         base = np.array([0.055, CROSS[k] * 0.80, 0.002])
         way = np.array([np.cos(a), np.sin(a), 0.10])
-        long = (0.058, 0.052)
-        a1, a2 = _round_it(base, long, C, r, 1)
-        to = (ring(a1, CROSS[k]), ring(a2, CROSS[k]))
+        long, to = (0.058, 0.052), (ring(85, CROSS[k]), ring(152, CROSS[k]))
     else:
         base = np.array([0.018, 0.034, 0.006])
         way = unit([0.42, 0.90, 0.25])
-        long = (0.055, 0.045)
-        a1, a2 = _round_it(base, long, C, r, -1)
-        to = (ring(-a1, THUMB), ring(-a2, THUMB))
+        long, to = (0.055, 0.045), (ring(-80, THUMB), ring(-142, THUMB))
     joint = base + unit(way) * long[0]
     tip = joint + unit(way + np.array([0, 0, 0.16])) * long[1]
     return base, joint, tip, unit(to[0] - base), unit(to[1] - to[0])
 
 
-def skeleton(half=THICK / 2):
+def skeleton():
     b = Bones()
     b.add("hips", "", (0, 0.345, -0.005), (0, 0.40, 0))
     b.add("belly", "hips", (0, 0.395, 0), (0, 0.48, 0))
@@ -224,11 +204,11 @@ def skeleton(half=THICK / 2):
         F = np.stack([f, a, p])
         g = {"f": f, "a": a, "n": p, "ways": []}
         for k in range(4):
-            q0, q1, q2, w1, w2 = finger_places(k, half)
+            q0, q1, q2, w1, w2 = finger_places(k)
             b.add("f%da_%s" % (k, n), "hand_" + n, wr + q0 @ F, wr + q1 @ F)
             b.add("f%db_%s" % (k, n), "f%da_%s" % (k, n), wr + q1 @ F, wr + q2 @ F)
             g["ways"] += [w1 @ F, w2 @ F]
-        g["palm"] = hollow(half) @ F
+        g["palm"] = np.array([0.040, 0, 0.056]) @ F
         grips[n] = g
         hip, kn, an, ball = np.array([s * 0.078, 0.335, 0.0]), np.array([s * 0.205, 0.225, 0.150]), np.array([s * 0.165, 0.092, -0.030]), np.array([s * 0.185, 0.024, 0.060])
         b.add("thigh_" + n, "hips", hip, kn)

@@ -61,7 +61,7 @@ class Frog(unittest.TestCase):
         body = self.group("body")[0]
         self.assertGreater(np.ptp(head[:, 0]), 1.4 * np.ptp(body.pos[(body.pos[:, 1] > 0.38) & (body.pos[:, 1] < 0.52) & (np.abs(body.pos[:, 0]) < 0.14)][:, 0]))
         long = self.f.marks["ends"]
-        self.assertTrue(1.0 < long[1] - long[0] < 1.12)          # the owner: hardly longer than he is tall
+        self.assertTrue(1.6 < long[1] - long[0] < 2.0)
 
     def test_his_mouth_opens_from_cheek_to_cheek(self):
         lip = [p for p in self.group("mouth", "ink") if np.ptp(p.pos[:, 0]) > 0.2]          # not the dimples
