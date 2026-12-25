@@ -96,6 +96,8 @@
     // Not in the exam: the first try goes wrong, the second mends it. A wall up to the roof in front of the light, then a doorway in it.
     'build a high wall before the light': [['A high wall stands before the light now.', { room: [{ box: '#', from: [44, 1], to: [45, 21] }] }], ['The wall has a doorway now, so you can get to the light.', { room: [{ box: '.', from: [44, 14], to: [45, 20] }] }]],
     'make it evening and build a tower in the middle': [['It is evening now, and a tower stands in the middle.', { world: { time: 'evening' }, room: [{ box: '#', from: [27, 19], to: [29, 21] }, { line: 'o', from: [27, 17], to: [29, 17] }] }]],
+    // The usual wish that somebody is asked for: Remi's own words know no sun.
+    'turn the sun down a bit': [['It is evening now.', { world: { time: 'evening' } }]],
     // Something small and something big in one wish, and neither is one for Remi's own words.
     'make it spooky, with a ghost that follows me': [['It is a misty night now. The ghost I have written down for the builders.', { world: { time: 'night', mood: 'mist' }, big: ['a ghost that follows the hero'] }]],
     // Two tries that do not help, and a third one that does.

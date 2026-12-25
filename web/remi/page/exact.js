@@ -169,7 +169,8 @@
   }
 
   // --- what came of it --------------------------------------------------------------------------------------------------------------------------
-  function tint(k) { return all.colours[k] ? all.colours[k].name.toLowerCase() : 'as painted'; }
+  var PAINTED = 'as painted';
+  function tint(k) { return all.colours[k] ? all.colours[k].name.toLowerCase() : PAINTED; }
   /** What was drawn, in a few words: "Room: 8 new blocks near the light". Only where the signs are other ones than before. */
   function drawn(was, now, kind) {
     var a = was.join(''), b = now.join(''), wide = now[0].length, new_ = { '#': 0, '-': 0 }, gone = 0, solid = 0, xs = [], ys = [], out = [], i, at = function (r, s) { var i = r.join('').indexOf(s); return [i % wide, Math.floor(i / wide)]; }, many = function (n, what) { return n + ' ' + what + (n === 1 ? '' : 's'); };
@@ -191,18 +192,19 @@
   function lines(was, now) {
     var out = [], to = function (a, b, name) { if (a !== b) out.push((name ? name + ' ' : '') + a + ' to ' + b); }, bare = function (r) { return r.join().replace(/[of^yrB]/g, '.'); };
     if (was.name !== now.name) out.push('Name: ' + now.name);
-    to(all.games[choices.kind(was)].name, all.games[choices.kind(now)].name);
+    if (choices.kind(was) !== choices.kind(now)) out.push('Kind of game: ' + all.games[choices.kind(now)].name);
     if (was.road && now.road) Object.keys(now.road).forEach(function (k) { to(was.road[k], now.road[k], all.games[now.kind].road[k][0]); });
     if (was.gun && now.gun) Object.keys(now.gun).forEach(function (k) { to(was.gun[k], now.gun[k], all.games[now.kind].gun[k][0]); });
     to(all.heroes[was.hero.look].name, all.heroes[now.hero.look].name);
-    ['main', 'second'].forEach(function (k, i) { if (was.hero[k] !== now.hero[k]) out.push(all.heroes[now.hero.look].zones[i][0] + ' ' + tint(was.hero[k]) + ' to ' + tint(now.hero[k])); });
+    ['main', 'second'].forEach(function (k, i) { if (was.hero[k] !== now.hero[k]) out.push(all.heroes[now.hero.look].zones[i][0] + (tint(was.hero[k]) === PAINTED ? ': ' + tint(now.hero[k]) + ' now' : tint(now.hero[k]) === PAINTED ? ': as painted again' : ' ' + tint(was.hero[k]) + ' to ' + tint(now.hero[k]))); });
     to(all.times[was.world.time].name, all.times[now.world.time].name); to(all.moods[was.world.mood].name, all.moods[now.world.mood].name);
     Object.keys(all.feel).forEach(function (k) { to(was.feel[k], now.feel[k], all.feel[k].name); });
     if (was.sound.tune !== now.sound.tune) out.push('Tune: ' + all.tunes[now.sound.tune].name);
     to(was.sound.music, now.sound.music, 'Music'); to(was.sound.loud, now.sound.loud, 'Sounds');
     if (choices.kind(was) === choices.kind(now) && was.room.join() !== now.room.join()) {      // another kind brings a room of its own: its name says it already
       var n = out.length, own = bare(was.room) === bare(now.room) ? [] : drawn(was.room, now.room, now.kind); out = out.concat(own);
-      if (!/whole|empty/.test(own[0])) KIND.concat(now.gun ? [['y', 'flyer'], ['r', 'stove'], ['B', 'big one']] : []).forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); });
+      if (!/whole|empty/.test(own[0])) KIND.concat(now.gun ? [['y', 'flyer'], ['r', 'stove']] : []).forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); });
+      if (now.gun && !/whole|empty/.test(own[0])) (function (a, b) { if (a !== b) out.push('The big one: ' + (!b ? 'gone' : !a ? 'here now' : b + ' of them')); })(rooms.count(was.room, 'B'), rooms.count(now.room, 'B'));
       if (n === out.length) out.push('Room changed');
     }
     ['noises', 'moves'].forEach(function (part) {

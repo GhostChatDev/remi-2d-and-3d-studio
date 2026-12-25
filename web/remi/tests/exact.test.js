@@ -90,7 +90,7 @@ test('share is no shake, down is no dawn: everyday words are never bent into oth
 
 test('what came of it, in a few words', () => {
   for (const [t, line] of [['jump 20', 'Jump 50 to 20'], ['make it night', 'Morning to Night'], ['only 3 foes', 'Foes 1 to 3'], ['20 coins', 'Coins 10 to 20'], ['music 3', 'Music 6 to 3'], ['call it Moss Bell', 'Name: Moss Bell'], ['play as tin', 'Remi to Tin'], ['volume 5', 'Music 6 to 5, Sounds 8 to 5'], ['speed 30 and jump 70', 'Jump 50 to 70, Speed 50 to 30']]) assert.strictEqual(X.receipt(now, after(t)), line, t);
-  assert.strictEqual(X.receipt(now, now), ''); assert.strictEqual(X.receipt(now, after('red hero')), 'Skin as painted to red'); assert.match(X.receipt(now, C.change(now, { room: R.empty() })), /^Room/); assert.strictEqual(X.receipt(now, C.change(now, { noises: { coin: { kind: 'bell' } } })), 'Sound: Coin');
+  assert.strictEqual(X.receipt(now, now), ''); assert.strictEqual(X.receipt(now, after('red hero')), 'Skin: red now'); assert.strictEqual(X.receipt(after('red hero'), now), 'Skin: as painted again'); assert.strictEqual(X.receipt(after('red hero'), after('green hero')), 'Skin red to leaf green'); assert.match(X.receipt(now, C.change(now, { room: R.empty() })), /^Room/); assert.strictEqual(X.receipt(now, C.change(now, { noises: { coin: { kind: 'bell' } } })), 'Sound: Coin');
   const much = X.receipt(now, C.change(now, C.all.starts.hall.game)); assert.ok(much.length < 90, much); assert.match(much, /and \d+ more$/);
 });
 

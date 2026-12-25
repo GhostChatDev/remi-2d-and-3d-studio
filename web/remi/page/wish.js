@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, node = typeof module !== 'undefined' && module.exports;
-  var choices = node ? require('./choices.js') : Remi.choices, rooms = node ? require('./room.js') : Remi.room, words = node ? require('./words.js') : Remi.words, exact = node ? require('./exact.js') : Remi.exact, all = choices.all;
+  var choices = node ? require('./choices.js') : Remi.choices, rooms = node ? require('./room.js') : Remi.room, words = node ? require('./words.js') : Remi.words, exact = node ? require('./exact.js') : Remi.exact, named = node ? require('./named.js') : Remi.named, all = choices.all;
   var pick = function (text, of) { for (var i = 0; i < of.length; i++) if (of[i][0].test(text)) return of[i][1]; return null; };
 
   var TIMES = [[/\b(too|less|(not|n't) (so|that|as|too)) (dark(er)?|gloomy)\b/, 'noon'], [/\b(too|less|(not|n't) (so|that|as|too)) (bright(er)?|sunny|light)\b/, 'evening'],
@@ -22,7 +22,7 @@
   var TUNES = [[/\b(pond|moonlit|slow(er)?|calm(er)?|gentle(r)?|sad(der)?)\b/, 'pond'], [/\b(clock(work)?|tick(ing)?|hurr(y|ies)|tense|scary)\b/, 'clock'], [/\b(run|harp|quick(er)?|fast(er)?|first|happ(y|ier))\b/, 'run']];
   // "Low jumps" are lower ones, but "higher over the small wall" is higher: the small words only count where nobody says more.
   var FEWER = /\b(less|fewer|lower|smaller|slower|softer|weaker|lighter|quieter|shorter|down|reduce|decrease|halve|zero|not so|too (much|many|high|fast|loud|hard|strong))\b/, SMALL = /\b(low|small|tiny|short)\b/, RATHER = /\b(more|higher|high|bigger|larger|longer|faster|harder|stronger|louder|increase|raise|up)\b/;
-  var LESS = { test: function (t) { return FEWER.test(t) || SMALL.test(t) && !RATHER.test(t); } }, NONE = /\b(no|none|without|remove|delete|off|stop|kill all)\b/, MUCH = /\b(much|way|a lot|far|very|really|lots)\b/, BIT = /\b(bit|little|slightly|touch)\b/;
+  var LESS = { test: function (t) { return FEWER.test(t) || SMALL.test(t) && !RATHER.test(t); } }, NONE = /\b(no|none|without|remove|delete|off|stop|kill all)\b/, MUCH = /\b(much|way|a lot|far|very|really|lots|super|mega|ultra|extremely|insanely)\b/, BIT = /\b(bit|little|slightly|touch)\b/;
   /** "Do not ...": then nothing is done. "Not enough" and "not so dark" are wishes like any other. */
   /* A wish for an own move: only when every word belongs to it, because "a dancing dragon" is something else. */
   var PLAIN = /^((please|can|could|you|i|we|want|need|would|like|to|let|make|have|give|do|does|change|edit|draw|create|add|new|own|custom|a|an|the|my|his|her|their|its|him|he|she|they|them|it|remi|hero|character|frog|some|more|at|when|wins?|won|end|light|and|then|danc(e|es|ing)|cheers?|celebrat(e|es|ion)|victory|animat(e|es|ion|ions)|moves?|poses?|key ?frames?)( |$))+$/;
@@ -70,7 +70,8 @@
 
   /** Somebody says their own name, or that of the hero. The game keeps its name, unless they want it so. */
   function person(raw) {
-    var own = /^(?:(?:hi|hey|hello|i)[, ]+)*(?:my name(?: is|'?s)|(?:please )?call me|(?:i am|i'?m) (?:called|named)) +([^,.!?]+)/i.exec(raw), his = !own && (/\b(?:his|her|he|she|(?:the|my) (?:hero|character|player|frog|knight|witch)(?:'?s)?) (?:name(?: is| should be|'?s)|(?:is|should be) (?:called|named)) +([^,.!?]+)$/i.exec(raw) || /^(?:please )?(?:call|name) (?:him|her|(?:the|my) (?:hero|character|player|frog|knight|witch)) +([^,.!?]+)$/i.exec(raw));
+    var own = /^(?:(?:hi|hey|hello|i)[, ]+)*(?:my name(?: is|'?s)|(?:please )?call me|(?:i am|i'?m) (?:called|named)) +([^,.!?]+)/i.exec(raw), his = !own && (/\b(?:his|her|he|she|(?:the|my) (?:hero|character|player|frog|knight|witch)(?:'?s)?) (?:name(?: is| should be|'?s)|(?:is|should be) (?:called|named)) +([^,.!?]+)$/i.exec(raw) || /^(?:please )?(?:call|name) (?:him|her|(?:the|my) (?:hero|character|player|frog|knight|witch)) +([^,.!?]+)$/i.exec(raw)), more = his && /^(.+?) and (?=(?:make|give|let|put|add|remove|turn|change) )/i.exec(his[1]);
+    if (more) return null;
     var m = own || his, called = m && choices.word(choices.plain(m[1]).trim());
     if (!called || called === all.name.first) return null;
     return { says: own ? 'Hello ' + called + '! I am Remi. What shall we change?' : 'Heroes carry no name in the game. Shall the game be called ' + called + '?', offers: [{ label: 'Call the game that', say: 'call it ' + called }], pose: own ? 'wave' : 'think' };
@@ -113,10 +114,10 @@
     else if (/\b(double|triple|second|wall|air) (jump|hop)/.test(t)) return null;
     else if (/\bgravity\b/.test(t)) { if (!less && !/\b(more|higher|high|strong(er)?|heav(y|ier)|increase|up)\b/.test(t)) return /\b(flip|reverse|invert|upside|turn|switch)\b/.test(t) ? null : { act: 'open', tool: 'feel', says: 'In the air: floaty to the left, snappy to the right.' }; if (NONE.test(t)) move('air', -100, 'As floaty as he goes.'); else move('air', less ? -n : n, less ? 'Floaty, like a leaf.' : 'Snappy! Up and down like a spring.'); }
     else if (/\bfall(s|ing)?\b/.test(t) && /\b(slow(er|ly)?|soft(er|ly)?|gentl[ey]|less fast)\b/.test(t)) move('air', -n, 'Floaty, like a leaf.');
-    else if (/\b(jump(s|ing)?|hop(s)?|leap(s)?)\b|^(much |a bit |a little |not so |less |very )*(high|low)(er)?$/.test(t) && !/\b(float|snap)/.test(t)) move('jump', less ? -n : n, less ? 'Lower jumps now. Try one.' : 'He jumps higher now. Try it!');
+    else if (/\b(jump(s|ing)?|hop(s)?|leap(s)?)\b|^(much |a bit |a little |not so |less |very )*(high|low)(er)?$/.test(t) && !/\b(float|snap)/.test(t)) { if (NONE.test(t) && !/\b(high|much|far|often|low|so|too|more|less)\w*\b/.test(t)) { move('jump', -100, 'As low as he can. Without any jump he would not get to the light.'); return out; } move('jump', less ? -n : n, less ? 'Lower jumps now. Try one.' : 'He jumps higher now. Try it!'); }
     else if (/\b(float(y|ier)?|moon jump|feather|glide)\b/.test(t)) move('air', less ? n : -n, less ? 'Less floating.' : 'Floaty, like a leaf.');
     else if (/\b(snap(py|pier)|crisp(er)?|heavy jump|falls? faster)\b/.test(t)) move('air', less ? -n : n, less ? 'Softer in the air.' : 'Snappy! Up and down like a spring.');
-    else if (/\b(fast(er)?|quick(er)?|speed(y)?|speed up|slow(er)?|slow down|run(s|ning)?)\b/.test(t) && !/\b(music|tune|song)\b/.test(t)) { var slow = less || /\bslow/.test(t); move('speed', slow ? -n : n, slow ? 'A bit of a stroll.' : 'Quick feet!'); }
+    else if (/\b(fast(er)?|quick(er)?|speed(y)?|speed up|slow(er)?|slow down|run(s|ning)?)\b/.test(t) && !/\b(music|tune|song)\b/.test(t)) { if (/\b(no|stop|without) (the )?(run|runs|running|speed)\b(?!.*\b(fast|quick|much|so)\b)/.test(t)) return null; var slow = less || /\bslow/.test(t); move('speed', slow ? -n : n, slow ? 'A bit of a stroll.' : 'Quick feet!'); }
     else if (/\b(kill|fight|smash)(s|es)?\b.*\b(harder|stronger|heavier|softer|weaker)\b/.test(t) || /\b(hit(s)?|blow(s)?|punch(es)?|strike(s)?|sword|blade|attack(s)?|weight)\b/.test(t) && /\b(hard(er)?|heav(y|ier)|strong(er)?|soft(er)?|light(er)?|weak(er)?|power(ful)?|more|less)\b/.test(t)) {
       var soft = less || /\b(soft|light|weak)/.test(t); move('blow', soft ? -n : n, soft ? 'Lighter blows.' : 'Now that is a blow.');
     }
@@ -131,6 +132,7 @@
   function noise(t) {
     var alone = /\b(sounds?|noises?|loud(er)?|quiet(er)?|mute|silent)\b/.test(t) && (NONE.test(t) || /\b(mute|silent|loud(er)?|quiet(er)?)\b/.test(t)) && !/\b(music|tune|song|volume)\b/.test(t) && pick(t, HEARD);
     if (alone && alone !== 'step') return { says: 'How loud one sound is by itself I can\'t change. I can make all of them quieter, or give this one another ring.', offers: [{ label: 'All sounds quieter', say: 'sounds quieter' }, { label: all.noises[alone], act: 'noise', sound: alone }], pose: 'think' };
+    if (/\b(gun|shots?|shoot\w*|bullets?|sparks?|boss|flyers?|stoves?)\b/.test(t) && /\b(loud(er)?|quiet(er)?|mute|silent)\b/.test(t) && !/\b(music|tune|song|volume)\b/.test(t)) return { says: 'How loud that one is by itself I can\'t change. I can make all sounds louder or quieter.', offers: [{ label: 'All sounds quieter', say: 'sounds quieter' }, { label: 'All sounds louder', say: 'sounds louder' }], pose: 'think' };
     var id = /\b(sounds?|noise)\b/.test(t) && !/\b(music|tune|song|loud(er)?|quiet(er)?|volume)\b/.test(t) && !NONE.test(t) && pick(t, HEARD), kind = id && pick(t.replace(/^.*?\b(sounds?|noise)\b/, ''), LIKE), n = {};
     if (!id) return null;
     if (!kind) return { act: 'noise', sound: id, says: all.noises[id] + ': take a kind, turn the dials, or let the dice choose.' };
@@ -139,23 +141,24 @@
   }
 
   function sound(t, now) {
-    if (!/\b(music|tune|song|sounds?|loud(er)?|quiet(er)?|volume|noise|melody|unmute)\b/.test(t)) return null;
-    var none = NONE.test(t) || /\b(kill|mute|silence|cut)\b/.test(t), both = !/\b(music|tune|song|melody|sounds?|noise)\b/.test(t), music = both || /\b(music|tune|song|melody)\b/.test(t), out = {}, up = /\b(loud(er)?|up|more|increase|raise)\b/.test(t) && !LESS.test(t), down = LESS.test(t) || /\b(quiet(er)?)\b/.test(t);
+    if (!/\b(music|tune|song|sounds?|loud(er)?|quiet(er)?|volume|noises?|melody|unmute|mute|silence|silent)\b/.test(t)) return null;
+    var none = NONE.test(t) && !/\bno (more|less) than\b/.test(t) || /\b(kill|mute|silence|silent|cut)\b/.test(t), both = !/\b(music|tune|song|melody|sounds?|noises?)\b/.test(t), music = both || /\b(music|tune|song|melody)\b/.test(t), out = {}, up = /\b(loud(er)?|up|more|increase|raise)\b/.test(t) && !LESS.test(t), down = LESS.test(t) || /\b(quiet(er)?)\b/.test(t);
     var tune = pick(t, TUNES), first = all.first.sound;
     if (/\bunmute\b|\b(turn|switch|put) on\b|\b(on|back|on again)$/.test(t) && !none && !tune) {
       if (music && now.sound.tune === 'none') out.tune = first.tune; if (music && !now.sound.music) out.music = first.music; if ((!music || both) && !now.sound.loud) out.loud = first.loud;
       return Object.keys(out).length ? { changes: { sound: out }, says: 'There it is again.' } : { says: (music && !both ? 'The music is' : 'The sound is') + ' on already.', offers: [{ label: 'Louder', say: 'louder' }], pose: 'think' };
     }
-    if (/^(just |only )+(the )?(music|tune|song)$/.test(t)) return { changes: { sound: { loud: 0 } }, says: 'Only the tune. No steps, no blows.' };
+    if (/^(just |only )+(the )?(music|tune|song)$|^(the )?(music|tune|song) only$/.test(t)) return { changes: { sound: { loud: 0 } }, says: now.sound.loud ? 'Only the tune. No steps, no blows.' : 'Only the tune, that is all.' };
     if (/^(just |only )+(the )?sounds?$/.test(t)) return { changes: { sound: { tune: 'none' } }, says: 'No tune. Only steps and blows.' };
+    if (both && none) return { changes: { sound: { tune: 'none', loud: 0 } }, says: 'Not a sound any more.' };
     if (music && !both && none) return { changes: { sound: { tune: 'none' } }, says: 'No tune. Only steps and blows.' };
-    if (!music && none) return { changes: { sound: { loud: 0 } }, says: 'Not a sound.' };
+    if (!music && none) return { changes: { sound: { loud: 0 } }, says: now.sound.tune === 'none' || !now.sound.music ? 'Not a sound.' : 'No steps and no blows any more. The tune plays on.' };
     if ((up || down) && !(music && !both && tune && !/\b(loud|quiet)/.test(t))) {
       if (music) out.music = now.sound.music + (up ? 2 : -2);
       if (!music || both) out.loud = now.sound.loud + (up ? 2 : -2);
       return { changes: { sound: out }, says: up ? 'Louder.' : 'Quieter.' };
     }
-    if (!music || !tune && !/\b(other|another|new|next|change|different|boring|swap|switch|bad|ugly|annoying)\b|^(play |some |the |a |please )*(music|tune|song|melody)( please)?$/.test(t)) return null;
+    if (!music || !tune && !/\b(other|another|new|next|change|different|boring|swap|switch|bad|ugly|annoying|hate)\b|^(play |some |the |a |please )*(music|tune|song|melody)( please)?$/.test(t)) return null;
     if (!tune || tune === now.sound.tune) { var ids = Object.keys(all.tunes).filter(function (k) { return k !== 'none'; }); tune = tune || ids[(ids.indexOf(now.sound.tune) + 1) % ids.length]; }
     return { changes: { sound: { tune: tune } }, says: '"' + all.tunes[tune].name + '": ' + all.tunes[tune].says + '.' };
   }
@@ -175,10 +178,17 @@
     ['kick', /\b(recoil|kick ?back|kicks?( of the gun)?|push ?back)\b/, /\b(more|strong|hard|big|heav|much)\w*\b/, /\b(less|weak|soft|small|light)\w*\b/, ['The gun kicks harder now.', 'The gun kicks less now.']],
     ['rate', /\b(shoot\w*|fir(e|es|ing) rate|rapid fire|fires|gun|shots|bullets)\b/, /\b(fast|quick|rapid|often)\w*\b|\b(more|extra|many) (shots|bullets)\b/, /\b(slow|rare)\w*\b|\b(fewer|less) (shots|bullets)\b/, ['A hailstorm!', 'One shot, then a breath.']],
     ['power', /\b(shoot\w*|shots?|bullets?|gun)\b/, /\b(hard|heav|strong|power|big|high|more|damage)\w*\b/, /\b(weak|soft|light|less|small)\w*\b/, ['Heavier shots.', 'Lighter shots.']]];
+  var SHOOTS = /\b(foes?|enem(y|ies)|monsters?|kettles?|flyers?|stoves?|bad guys?|boss|big one)\b.*\b(shoot\w*|shots?|bullets?|fires?|spits?|guns?|projectiles?)\b|\b(shots?|bullets?|fire|projectiles?)\b.*\b(of|from|by) (all |the )*(foes?|enem(y|ies)|monsters?|kettles?|flyers?|stoves?|boss|big one)\b/;
+  var AIMED = /\b(shoot|shoots|shooting|hit|hits|kill|kills|against|fire|fires|shots?|bullets?)( \w+)? (at |on |against |down )?(the |all |these |those )*(foes?|enem(y|ies)|monsters?|kettles?|flyers?|stoves?|boss|big one)\b(?!.*\b(shoot|shots|bullets)\b)/;
+  // A number behind the name of a dial. Only names that can mean nothing else: "boss 10" may be ten of them.
+  var GUNS = [['kick', /\b(recoil|kick ?back|kick of the gun)\b/, 1], ['rate', /\b((fire|firing|shooting|shoot) (rate|speed)|rate)\b/, 1], ['power', /\b(weight of (a|the|his) shots?|(shot|bullet|gun|shooting) (weight|power|strength))\b/, 1], ['sparks', /\bsparks? speed\b|\bspeed of (the|their) sparks\b/, 1], ['boss', /\bboss (strength|health|power)\b|\b(strength|health|power) of the boss\b/, 1]];
   var OTHERS = [['y', 'flyer', /\b(flyers?|fliers?|flying (ones?|foes?|enem(y|ies)|things?|kettles?)|bats?)\b/], ['r', 'stove', /\b(stoves?|chargers?)\b/]], COUNT = { a: 1, an: 1, one: 1, another: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
   function shooting(t, now) {
     if (/\b(poses?|stance|animat\w*)\b/.test(t) && /\b(shoot\w*|aim\w*|gun|point\w*|duck\w*)\b/.test(t) || /\bhow (he|she|it|the hero) (shoots?|points?|aims?|holds?|stands?|ducks?)\b/.test(t)) return { act: 'aim', says: 'Take his hand and pull. The moves with the gun stand together in the list.', pose: 'cheer' };
+    t = t.replace(/\b(the|a) light\b/g, '');                                // "boss before the light" is no lighter boss
     var d, c = {}, by, to, room = now.room, who, n, had, has, none = /\b(no|without|remove|delete|kill|zero|take away)\b/.test(t) && !/\bno (more|less) than\b/.test(t), off = LESS.test(t) && !/\b(low|small|short)\b/.test(t);
+    if (/^(just |only )+(the |a |one )?(boss|big one)$/.test(t) && rooms.count(room, 'B')) return 'fyr'.split('').some(function (s) { return rooms.count(room, s); }) ? gone(now, 'Only the big one is left.') : { changes: {}, says: 'The big one stays.' };
+    if (/^(please )?(no|remove|delete|kill|without|get rid of|take away)( all)?( of)?( the| these| my)* (foes|enemies|monsters|bad guys|baddies)( please)?$/.test(t)) return gone(now, 'All foes are gone.' + (rooms.count(room, 'B') ? ' Only the big one still sleeps at the end.' : ''));
     if (/\b(boss|big one|boiler)\b/.test(t) && !/\b(eas|hard|weak|strong|tough|soft|health|heav|light|long|short|fast|slow|bigg|small|colou?r)\w*\b/.test(t)) {
       had = rooms.count(room, 'B');
       if (none) return had ? { changes: { room: rooms.fewer(room, 'B', 1) }, says: 'It sleeps somewhere else tonight. The light burns from the beginning.' } : { says: 'There is no big one here already.', pose: 'think' };
@@ -193,11 +203,26 @@
       if (has === had) return { says: to < had ? 'There is no ' + who[1] + ' left to take away.' : 'More ' + who[1] + 's do not fit.', pose: 'think' };
       return { changes: { room: room }, n: 1, says: !has ? 'All ' + who[1] + 's are gone.' : has + ' ' + who[1] + (has > 1 ? 's' : '') + ' now.' };
     }
-    d = DIALS.filter(function (k) { return k[1].test(t) && (k[2].test(t) || k[3].test(t) || k[0] === 'kick' && none || k[0] === 'rate' && /\brapid fire\b/.test(t)); })[0];
+    // Whose shots? "Boss shoots slower" and "less bullets from the foes" are about theirs, and theirs have one dial: how fast they fly.
+    var theirs = THEIRS.test(t) || SHOOTS.test(t) && !AIMED.test(t);
+    if (theirs && !/\bsparks?\b/.test(t) && (/\b(less|fewer|more|many|much|hard|strong|weak|heav|soft|often|rare|big|small)\w*\b/.test(t) && !/\b(less|not so|much|too|more) (fast|slow|quick)\w*\b|\bmuch (faster|slower|quicker)\b/.test(t) || !DIALS[1][2].test(t) && !DIALS[1][3].test(t))) return null;
+    if (/\bsparks?\b/.test(t) && /\b(less|fewer|more|many|no|without|remove)\b/.test(t) && !/\b(fast|slow|quick|speed|eas|calm)\w*\b/.test(t)) return null;
+    if ((!theirs || /\bsparks?\b/.test(t)) && !/\bsounds?\b/.test(t) && (n = GUNS.filter(function (g) { return g[1].test(t); })[0]) && (to = n[2] ? /(?:^|[\s:=])(\d+)(?!\S)/.exec(t.replace(/%/g, '')) : null)) {
+      by = /\b(more|less|fewer|higher|lower|faster|slower|harder|softer|by|up|down)\b/.test(t) ? null : Math.min(+to[1], 100); if (by === null) return null;
+      if (by === now.gun[n[0]]) return { n: 1, says: all.games[now.kind].gun[n[0]][0] + ' is ' + by + ' already.', pose: 'think' };
+      c[n[0]] = by; return { changes: { gun: c }, n: 1, says: (+to[1] > 100 ? '100 is the most. ' : '') + all.games[now.kind].gun[n[0]][0] + ': ' + by + ' now.' };
+    }
+    if (!theirs && /\b(shoot|shoots|shooting|fire) (much |a bit |a little |way )*(more|less)( often)?$|\b(more|less) (shooting|firing)\b|\b(machine gun|rapid fire)\b/.test(t) && !none) { by = (/\bless\b/.test(t) ? -1 : 1) * step(t); to = Math.min(Math.max(now.gun.rate + by, 0), 100); return to === now.gun.rate ? { says: 'That is as far as it goes.', pose: 'think' } : { changes: { gun: { rate: to } }, says: DIALS[3][4][by > 0 ? 0 : 1] }; }
+    d = DIALS.filter(function (k) { return (theirs ? k[0] === 'sparks' : k[1].test(t)) && (k[2].test(t) || k[3].test(t) || k[0] === 'kick' && none || k[0] === 'rate' && /\brapid fire\b/.test(t)); })[0];
     if (!d || /\b(sounds?|loud\w*|quiet\w*|jump\w*|sword|blade)\b/.test(t)) return null;
     by = d[0] === 'kick' && none ? -100 : (d[3].test(t) && !/\b(less|not so) (slow|weak|easy|soft|light)\b/.test(t) || off ? -1 : 1) * (/\b(is|are|feels?|shoots?) (so |very |really |quite |rather )*(weak|slow|soft|light|small|easy)\b/.test(t) ? -1 : 1) * step(t); to = Math.min(Math.max(now.gun[d[0]] + by, 0), 100);
     if (to === now.gun[d[0]]) return { says: 'That is as far as it goes.', pose: 'think' };
     c[d[0]] = to; return { changes: { gun: c }, says: by === -100 ? 'It does not push him any more.' : d[4][by > 0 ? 0 : 1] };
+  }
+  /** Kettles, flyers and stoves: here all of them are foes. */
+  function gone(now, says) {
+    var room = 'fyr'.split('').reduce(function (r, s) { return rooms.fewer(r, s, rooms.count(r, s)); }, now.room);
+    return room.join() === now.room.join() ? { says: 'There is no foe left to take away.', pose: 'think' } : { changes: { room: room }, n: 1, says: says };
   }
   /** The big one on the ground where the light is, some steps before it. */
   function big(room, kind) {
@@ -211,10 +236,25 @@
     if (!now.road) return null;
     var on = ON.filter(function (k) { return k[1].test(t); }), c = {}, big = /\b(much|many|lots|a lot|way|loads|tons|full)\b/.test(t) ? 50 : 25;
     var by = /\b(no|without|zero|none|remove|delete|0)\b/.test(t) && !/\bno (more|fewer|less)\b/.test(t) || /\bno more\b/.test(t) ? -100 : /\b(fewer|less|few|not so many|too many|reduce|decrease|halve)\b/.test(t) ? -big : /\b(more|increase|many|lots|a lot|add|full|double|extra)\b/.test(t) ? big : 0;
+    if (/\btoo few\b|\bnot enough\b/.test(t)) by = 25; else if (/\btoo many\b/.test(t)) by = /\b(way|far|much) too many\b/.test(t) ? -50 : -25;
+    var dial = /^(?:the )?(?:\w+)(?: to| at| =|:)? ?(\d+)(?: percent|%)?$/.exec(t);
+    if (dial && on.length === 1) { by = Math.min(+dial[1], 100); if (by === now.road[on[0][0]]) return { n: 1, says: 'That is ' + by + ' already.', pose: 'think' }; c[on[0][0]] = by; return { changes: { road: c }, n: 1, says: (+dial[1] > 100 ? '100 is the most. ' : '') + 'On the road, ' + on[0][0] + ': ' + by + ' now.' }; }
+    if (on.length && /^(half|halve) (as many )?(of )?(the |all )?\w+$|^\w+ by half$/.test(t)) { on.forEach(function (k) { c[k[0]] = Math.round(now.road[k[0]] / 2); }); return on.every(function (k) { return !now.road[k[0]]; }) ? { says: 'There are none already.', pose: 'think' } : { changes: { road: c }, says: 'Half of them: ' + on[0][0] + '.' }; }
     if (!on.length || !by || /\b(slow|fast|big|small|strong|weak|smart|colou?r)\w*\b/.test(t)) return null;
     on.forEach(function (k) { c[k[0]] = Math.min(Math.max(now.road[k[0]] + by, 0), 100); });
     if (on.every(function (k) { return c[k[0]] === now.road[k[0]]; })) return { says: by > 0 ? 'More of that does not fit on the road.' : 'There are none already.', pose: 'think' };
     return { changes: { road: c }, n: 0, says: (by === -100 ? 'Gone: ' : by > 0 ? 'More on the road: ' : 'Fewer now: ') + on.map(function (k) { return k[0]; }).join(' and ') + '.' };
+  }
+
+  /** Easier or harder: here the road decides it, not a room that nobody sees. */
+  function ease(easy, now) {
+    var c = {}; ['foes', 'spikes', 'holes'].forEach(function (k) { c[k] = Math.min(Math.max(now.road[k] + (easy ? -25 : 25), 0), 100); });
+    if (Object.keys(c).every(function (k) { return c[k] === now.road[k]; })) return easy ? { says: 'Nothing on the road can hurt him any more. Slower I can make him.', offers: [{ label: 'Slower', say: 'slower' }], pose: 'think' } : { says: 'More of that does not fit on the road. Faster I can make him.', offers: [{ label: 'Faster', say: 'faster' }], pose: 'think' };
+    return { changes: { road: c }, says: easy ? 'An easier road: fewer foes, spikes and holes.' : 'A harder road: more foes, spikes and holes.' };
+  }
+  function easier(easy, now) {
+    if (now.road) return ease(easy, now);
+    return exact.things(!easy ? 'more foes' : rooms.count(now.room, 'f') || !rooms.count(now.room, '^') ? 'fewer foes' : 'fewer spikes', now);
   }
 
   function one(raw, now) {
@@ -231,7 +271,7 @@
     if (/\b(show me (the )?way|play it yourself|you play|can (it|this) be won|is it possible)\b|^(please )?show me( how)?$/.test(t)) return { act: 'way', says: 'Watch me.' };
     if (/\b(empty|blank|clear|new) (room|level|page)\b|\bclear (the )?(room|level)\b/.test(t)) return { changes: { room: rooms.empty(now.kind) }, says: 'A clean room. Draw your first block. Undo brings the old one back.' };
     if ((found = SHELF.filter(function (s) { return s[0].test(t); })[0])) return { act: found[1], says: '' };
-    if (/^((delete|remove|clear|erase|reset|empty) (everything|it all|all)|(clear|reset|empty) (the|my|this) (whole )?game)$/.test(t)) return { says: 'Shall I clear the room, or begin a new game? This one stays in your list.', offers: [{ label: 'Clear the room', say: 'clear the room' }, { label: 'A new game', act: 'new' }], pose: 'think' };
+    if (/^((delete|remove|clear|erase|reset|empty) (everything|it all|all)|(clear|reset|empty) (the|my|this) (whole )?game|reset)$/.test(t)) return { says: 'Shall I clear the room, or begin a new game? This one stays in your list.', offers: [{ label: 'Clear the room', say: 'clear the room' }, { label: 'A new game', act: 'new' }], pose: 'think' };
     var to = /^(?:(?:i|we|please|can|you|want|to|let'?s|give|me|make|it|play|start|begin|load|open|show|see|go|into|choose|pick|with|take|try|do|a|the|room|like|level|now) +)*(?:the +)?(first steps|climb|coin run|hall of hammers|long way|over the roofs|steam yard|up the chimney)( +(?:room|level|please|one))*$/.exec(t);
     if (to) { var begins = Object.assign({}, all.starts, all.games['run-shoot'].starts); to = Object.keys(begins).filter(function (k) { return begins[k].name.toLowerCase().replace(/^the /, '') === to[1]; })[0]; return { act: 'begin', start: to, says: '' }; }
     if (/^(?:(?:please|can|could|you|let'?s|i|we|want|wanna|would|like|to|start|make|begin|create|open|do|have|give|me|now|with|an?|the|whole|completely|brand|all) )*(?:new|another) (?:game|play)(?: (?:please|now))*$|^new game\b/.test(t)) return { act: 'new', says: 'A fresh game.' };
@@ -240,7 +280,8 @@
     if (/^(keep|leave) (the|my|his|her|him) /.test(t) && !/\b(game|play|file|work|project)\b/.test(t)) t = t.replace(/^\w+ /, '');      // "keep the hero blue"
     if (/^(save|keep|download|share)\b/.test(t)) return { act: 'keep', says: 'Here you can keep it and take it with you.' };
     if (/^(hi|hello|hey|good (morning|evening))( remi)?[!. ]*$/.test(t)) return { says: 'Hi! Tell me what to change, or tap something beside the game.', pose: 'wave' };
-    if (/^(thanks?|thank you)\b/.test(t)) return { says: 'Any time.', pose: 'cheer' };
+    if (/^(thanks?|thank you|thx|tysm|ty)\b/.test(t)) return { says: 'Any time.', pose: 'cheer' };
+    if (/^(good ?night|bye+|goodbye|good bye)( remi| everybody| all| now)*$/.test(t)) return { says: 'Bye! Your game stays here, in this browser.', pose: 'wave' };
     if (/^(help|what can (you|i) (do|say))\b/.test(t)) return { says: 'Try: make it night. Jump higher. Call it Moss Bell. More foes. Play as Remi. Blue hero.', offers: [{ label: 'Surprise me', act: 'surprise' }] };
     if (NOT.test(t) && !ENOUGH.test(t)) {
       var no = /\b(foes?|enem(y|ies)|monsters?|coins?|spikes?|traps?|music|tune|sounds?|shak(e|ing))\b/.exec(t);
@@ -265,13 +306,14 @@
       t = t.replace(TINTS, ' ');                                       // a lilac hero makes no lilac world
     }
     if (found) return world(t, now, found) || found;
+    if (/^(?:i|we) (?:just |really )?(?:want|like|love|need|wanna) (?:to )?(?:kill|fight|hit|smash|beat) (?!(?:all|the|every|these|those)\b)(?:some )?(?:foes|enemies|monsters)$/.test(t)) return { says: 'He can do that already. Press Play and try it.', offers: [{ label: 'Play', act: 'play' }, { label: 'Two more foes', say: 'Two more foes' }] };
     if (exact.counts(t) && (found = exact.things(t, now))) return found;
     if ((found = feel(t, now))) return found;
     if (athing(t) && (pick(t, TIMES) || pick(t, MOODS))) return null;
     if ((found = world(t, now))) return found;
     if (BARE.test(t) && (found = exact.things(t, now))) return found;
     if (look && t.split(/\s+/).length < 4) return { changes: { hero: { look: look } }, says: all.heroes[look].name + ', ' + all.heroes[look].says + '.' };
-    if (/\b(easier|easy|harder|difficult)\b|\bhard (game|level|room|one|mode)\b|\b(it|game|level|room) (very |really |so )?hard$/.test(t)) return exact.things(/easi|easy/.test(t) ? 'fewer foes' : 'more foes', now);
+    if (/\b(easier|easy|harder|difficult)\b|\bhard (game|level|room|one|mode)\b|\b(it|game|level|room) (very |really |so )?hard$/.test(t)) return easier(/easi|easy/.test(t), now);
     return null;
   }
 
@@ -289,6 +331,18 @@
     return null;
   }
 
+  var NOROOM = { changes: {}, says: 'In an endless run there is no room to draw. The road lays itself, and Road has a dial for foes, boxes, spikes, holes and coins.', offers: [{ label: 'Open Road', act: 'open', tool: 'room' }, { label: 'Back to a room', say: 'back to a room' }] };
+  var HOW = { time: function (w) { return pick(w, TIMES); }, ink: function (w) { return pick(w, COLOURS); }, air: function (w) { return pick(w, WORLDCOLOURS); }, inks: TINTS };
+  /** One wish, and then a look at what came of it (named.js): when something else has changed than what was named, he has not understood it, and nothing is changed. */
+  function sure(p, now) {
+    var r = one(p, now), miss;
+    if (!r || !r.changes || r.changes.name) return r;
+    if (now.road && r.changes.room && !r.changes.kind) return NOROOM;
+    miss = named.left(p, now, choices.change(now, r.changes), HOW, r.n);
+    return miss.wrong ? WRONG : miss.words.length ? Object.assign({}, r, { says: r.says + miss.says, left: miss.words, number: miss.number }) : r;
+  }
+  var WRONG = { wrong: true }, HIS = /^(?:please )?(?:call|name) (?:him|her|(?:the|my) (?:hero|character|player|frog|knight|witch)) +(?=[a-z\u00c0-\u017f' -]{1,20}$)/i;
+
   /** What may stand before a name without being a wish of its own: "please change the ... name to". */
   var FILL = /(^|[\s,;])(please|can|could|would|will|you|let'?s|i|want|(?:what|how) about|to|change|set|make|give|the|my|its|this|game('s)?|it|is|be|a|an|new|another|other|different)[\s,]*$/i;
   /** Several wishes in one line go one after the other: "make it night and jump higher". */
@@ -299,24 +353,25 @@
     if (/^(how|what|where|when)\b.*\b(win|won|finish|beat|goal|the end|light|point)\b/.test(t)) return whole({ says: 'It has no end. See how far you come: every 100 metres stands a lamp, and a flag where you were at your best.', offers: [{ label: 'Play', act: 'play' }, { label: 'Show me', act: 'way' }] });
     if (/^(how|what|which)\b.*\b(play|control\w*|jump|keys?|buttons?|hit|cut|run|walk)\b/.test(t) && !/\b(high|fast|far)\b/.test(t)) return whole({ says: touch ? 'Tap Play. Jump jumps, and once more in the air. Hit cuts foes and boxes.' : 'He runs by himself. Z or space jumps, and once more in the air. X cuts foes and boxes.', offers: [{ label: 'Play', act: 'play' }, { label: 'Show me', act: 'way' }] });
     var a = heardOf(text, now, how);
-    if (a.changes.room) { delete a.changes.room; if (!Object.keys(a.changes).length) return whole({ says: 'In an endless run there is no room to draw. The road lays itself, and Road has a dial for foes, boxes, spikes, holes and coins.', offers: [{ label: 'Open Road', act: 'open', tool: 'room' }, { label: 'Back to a room', say: 'back to a room' }] }); }
-    return a;
+    return a.says === NOROOM.says ? whole(NOROOM) : a;
   }
   function heardOf(text, now, how) {
-    var raw = String(text || '').slice(0, 300).trim(), heard = words.abroad(raw), first, second, out, near, colour;
+    var raw = named.clear(String(text || '').slice(0, 300)), heard = words.abroad(raw), first, second, out, near, colour;
     if (!raw) return { says: 'Tell me what to change.', changes: {} };
-    if (heard) raw = heard; else raw = words.quick(raw);
+    if (heard) raw = heard = named.clear(heard); else raw = words.quick(raw);
     if ((out = person(raw) || builders(raw, now) || exact.tell(low(raw), now) || words.answer(raw, how))) return whole(out);
+    if (named.talk(raw) && /^(danke|merci|gracias|muchas|bedankt|dank)|thank/i.test(raw)) return whole({ says: 'Any time.', changes: {}, pose: 'cheer' });
+    if (named.talk(raw)) return whole((out = one(raw, now)) && !Object.keys(out.changes || {}).length ? out : NICE);
     if (/^(why|who)\b(?! are you)/i.test(raw) && !/^why (not|don'?t (we|you))\b/i.test(raw)) return whole(words.unknown);
     first = parse(raw, now); second = heard ? raw : words.hear(raw, true);     // mistakes mended; what has none stays as it is
-    if (!heard && second) { out = parse(second, now); if (out.missed <= first.missed && out.done >= first.done) { first = out; heard = raw = second; } }
+    if (!heard && second) { out = parse(second, now); if (out.wrong || out.missed <= first.missed && out.done >= first.done) { first = out; heard = raw = second; } }
     if (first.order && !heard && (second = words.hear(raw))) {               // not all of it was understood: is it half of another language?
       if ((out = words.answer(second, how))) return whole(out);
       out = parse(second, now);
       if (out.missed < first.missed || !first.done && out.done) { first = out; heard = raw = second; }
     }
     if (heard && (out = words.answer(heard, how))) return whole(out);
-    if (heard && first.done && first.says) first.says = '"' + heard.slice(0, 60) + '": ' + first.says;
+    if (heard && first.done && first.says) first.says = '"' + heard.replace(/\b(more|less|no) of /g, '$1 ').replace(/\bmore easier\b/g, 'easier').slice(0, 60) + '": ' + first.says;
     if (first.act === 'open' || !first.order) return first;
     near = exact.whose(low(first.order)) || words.near(first.order, (colour = TINTS.exec(first.order), TINTS.lastIndex = 0, colour && colour[0]), how && how.gun); out = first;
     if (near && near.act === 'surprise') { if (first.done) { delete out.order; return out; } return whole({ says: '', act: 'surprise' }); }
@@ -324,6 +379,7 @@
     if (near) { out.says = first.done ? first.says + ' ' + near.says : near.says; out.offers = near.offers.filter(function (o) { return !o.say || news(parse(o.say, now), now); }); }
     return out;
   }
+  var NICE = { says: 'I am here. What shall we change next?', offers: [{ label: 'Play', act: 'play' }, { label: 'Surprise me', act: 'surprise' }], pose: 'cheer' };
   /** Would it change anything? He offers no mist to a game that lies in the mist. */
   function news(a, now) { return a.act === 'begin' || JSON.stringify(choices.change(now, a.changes)) !== JSON.stringify(now); }
   /** An answer has the same shape as a change that changes nothing. */
@@ -337,25 +393,37 @@
   function changed(r) { return !!r && r !== LEAVE && !!r.changes; }
   /** A name ends where the next wish begins: "call it Moss Bell and make it night". Only when it is one that he understands: "Salt and Pepper" is one name, and "Run and Jump Higher" too. */
   function after(tail, now) {
+    var quoted = /^\w+(?: (?:it|this|that|(?:the|my|this) game|the title))? *["'\u201c]([^"\u201d]+?)["'\u201d](?=[\s,.])[\s,.]*(?:(?:and then|and|then|but|with)\b)?\s*(?=\S)/i.exec(tail);
+    if (quoted && (got = parse(tail.slice(quoted[0].length), now))) return { at: quoted[0].replace(/["'\u201d][^"'\u201d]*$/, '').length + 1, parts: got.parts || [tail.slice(quoted[0].length)] };
     var cut = /\s*(?:,(?:\s*(?:and|then|but))*|\b(?:and then|and|then|but)\b)\s*/gi, m, next, got;
     while ((m = cut.exec(tail))) {
       next = tail.slice(m.index + m[0].length);
       if (!m.index || !/^(?:make|jump|run|add|remove|delete|turn|play as|set|give|put|change|use|let|have|kill|paint|no|more|less|fewer) \S/.test(next)) continue;
       got = parse(next, now);
       if (!got.order && (Object.keys(got.changes).length || got.act)) return { at: m.index, parts: got.parts };
+      // "Emma and make it glitter": he can not do it, and still nobody calls a game so
+      if (/^(?:make (?:it|him|her|them|me|the|my|all|everything|some|an?)|(?:add|give|put|remove|delete|turn|change|set|let|paint)) \S/.test(next)) return { at: m.index, parts: got.parts || [next] };
     }
+    if ((m = /\s+(?=make (?:it|him|her) \S)/.exec(tail)) && !(got = parse(tail.slice(m.index + m[0].length), now)).order && Object.keys(got.changes).length) return { at: m.index, parts: got.parts };      // "call it Emma make it pink world"
     return null;
   }
 
+  /** Has a later wish of the same line taken it back? */
+  function undone(changes, was, end) {
+    return Object.keys(changes).some(function (g) {
+      return g !== 'name' && g !== 'kind' && g !== 'room' && was[g] && end[g] && Object.keys(changes[g]).some(function (k) { var a = was[g][k], b = changes[g][k], z = end[g][k]; return typeof a === 'number' && typeof b === 'number' ? b !== a && (z - a) * (b - a) <= 0 : JSON.stringify(a) !== JSON.stringify(b) && typeof b === 'string' && z !== b; });
+    });
+  }
+
   function parse(raw, now) {
-    var parts, done = [], changes = {}, state = now, act = null, which = '', tool = '', begin = '', pose = '', offers, said;
+    var parts, told = [], done = [], changes = {}, state = now, before = [], act = null, which = '', tool = '', begin = '', pose = '', offers, said;
     raw = raw.replace(/^(?:(?:hey|hi|hello|ok|okay|dear) +)?remi *[,:!.] *(?=\S)/i, '').replace(/, *remi *[!.?]*$/i, '');        // he is spoken to, not asked for
     if (!/\b(call|name|rename|called|title)\b/i.test(raw)) raw = raw.replace(BOTH, 'runandshoot');      // one word, or the line is cut in two at the "and"
     raw = raw.replace(FOR, function (all, before, a, b, to) { return before + 'no ' + (a || b) + ' and more ' + to; }).replace(INSTEAD, '$1 and no $2').replace(NOTTHEM, '$1 and no $2').replace(SWAP, '$1 for $2');
     var naming = /\byour name\b/i.test(raw) ? null : /\b(call|name|rename|called|title)\b/i.exec(raw);
     var head = naming ? raw.slice(0, naming.index) : raw;
     while (naming && FILL.test(head) && !/\b(new|another) (game|play)\s*$/i.test(head)) head = head.replace(FILL, '');
-    parts = head.split(/\s*(?:[,;]|\.\s|\band then\b|\bthen\b|\band\b|\balso\b|\bplus\b|\bbut\b)\s*/i).filter(Boolean);
+    parts = named.apart(head).split(/\s*(?:[,;]|\.\s|\band then\b|\bthen\b|\band\b|\balso\b|\bplus\b|\bbut\b)\s*/i).filter(Boolean);
     said = parts.length;
     if (parts.some(function (p) { return /^no (?:other )?sounds?$/i.test(p.trim()); })) parts = parts.map(function (p) { return /^(?:the )?music$/i.test(p) ? 'only music' : p; });
     if (parts.length > 1) parts = parts.filter(function (p, i) { return !i || !/^not (?:too |(?:so|that) (?:dark|bright|gloomy|sunny)\b)/i.test(p); });      // "but not too dark": a limit, no second wish
@@ -369,23 +437,29 @@
       return two.length === 2 && !PLAY.test(low(two[0])) && !exact.whose(low(p)) && !sound(p.toLowerCase(), now) && one(two[0], now) ? two : [p];
     }));
     if (naming) { var tail = raw.slice(naming.index), rest = after(tail, now); parts.push(rest ? tail.slice(0, rest.at) : tail); if (rest) parts = parts.concat(rest.parts); }
-    var all1 = parts.length > 1 ? null : one(said > 1 && !naming ? parts[0] : raw, now), results = all1 ? [all1] : parts.map(function (p) {
-      var r = one(p, state);
+    var all1 = parts.length > 1 ? null : sure(!naming && parts.length ? parts[0] : raw, now), results = all1 ? [all1] : parts.map(function (p, i) {
+      if (parts.length > 1 && HIS.test(p) && !choices.word(p.replace(HIS, '')).match(/\d/)) return { says: 'Heroes carry no name in the game.', changes: {} };
+      var r = i && /^(?:much |a bit |a little )?(?:louder|quieter|softer)$/i.test(p) && /\b(?:sounds?|noise)\b/i.test(parts[i - 1]) && !/^(?:the |all |my )*sounds?$/i.test(parts[i - 1]) ? null : sure(p, state); before.push(state);      // "a coin sound like a bell and louder": only that one
       if (r && r.changes) state = choices.change(state, r.changes);
       return r;
-    }), missed = parts.filter(function (_, i) { return !results[i]; }), lost = [];
+    }), wrong = results.indexOf(WRONG) >= 0, left = [], quiet = [], lost = [], missed; results = results.map(function (r) { return r === WRONG ? null : r; }); missed = parts.filter(function (_, i) { return !results[i]; });
     parts.forEach(function (p, i) { var r = results[i], number = /(?:^|\s)\d+%?(?=\s|$)/.exec(p); if (number && r && !r.n && !r.act && r.changes && !r.changes.name) lost.push(number[0].trim()); });   // a number that nobody used is not swallowed
+    if (!all1) results.forEach(function (r, i) {                            // "make it night and make it day": what the second one took back is not told as done
+      if (r && r.changes && results.some(function (o, j) { return j > i && o && o.changes; }) && undone(r.changes, before[i], state)) { left.push(parts[i]); quiet.push(r); }
+    });
+    if (results.some(function (r) { return r && Object.keys(r.changes || {}).length; })) results.forEach(function (r, i) { if (r && r !== LEAVE && !Object.keys(r.changes || {}).length && !r.act && /\?$/.test(r.says)) left.push(parts[i]); });      // he asks back: that part is not done
+    results.forEach(function (r) { if (r && r.left) left = left.concat(r.left); if (r && r.number && r.n) lost.push(r.number); });
     if (results.some(function (r) { return r && r !== LEAVE; })) results = results.filter(function (r) { return r !== LEAVE; }); else if (results.indexOf(LEAVE) >= 0) results = [LEAVE];
     results.forEach(function (r) {
       if (!r) return;
-      done.push(r.says); act = r.act || act; which = r.sound || which; tool = r.tool || tool; begin = r.start || begin; pose = r.pose || pose; offers = r.offers || offers;
+      if (quiet.indexOf(r) < 0) { done.push(r.says); if (!Object.keys(r.changes || {}).length) told.push(r.says); } act = r.act || act; which = r.sound || which; tool = r.tool || tool; begin = r.start || begin; pose = r.pose || pose; offers = r.offers || offers;
       Object.keys(r.changes || {}).forEach(function (k) {
         if (k === 'name' || k === 'room') changes[k] = r.changes[k]; else if (k === 'kind') changes.kind = r.changes.kind; else changes[k] = Object.assign(changes[k] || {}, r.changes[k]);
       });
     });
-    if (!done.length) return { says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", changes: {}, order: raw, pose: 'think', done: 0, missed: missed.length };
-    var out = { says: done.filter(function (s, i) { return done.indexOf(s) === i; }).slice(0, 2).join(' '), changes: changes, done: done.length, missed: missed.length };
-    Object.defineProperty(out, 'parts', { value: parts });
+    if (!done.length) return { wrong: wrong, says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", changes: {}, order: raw, pose: 'think', done: 0, missed: missed.length };
+    var out = { says: done.filter(function (s, i) { return done.indexOf(s) === i; }).filter(function (s, i) { return i < 2 || told.indexOf(s) >= 0; }).join(' ') + (quiet.length ? ' Both at once I can not.' : ''), changes: changes, done: done.length, missed: missed.length };
+    Object.defineProperties(out, { parts: { value: parts }, left: { value: left }, wrong: { value: wrong } });
     if (offers) out.offers = offers;
     if (act) out.act = act;
     if (which) out.sound = which;

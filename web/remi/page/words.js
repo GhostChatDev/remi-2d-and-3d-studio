@@ -141,6 +141,14 @@
       foret=forest|brume brouillard=mist|feu=fire|monde=world|surprends=surprise|moi=me|bonjour salut=hello|merci=thanks|appelle=call|ami amie=friend|partage partager=share|lien=link|projet=project|envoyer=send|avec=with|coup coups=hit|c=it|enleve=remove|sauvegarder=save|aide=help
       tire tirer=shoot|pistolet fusil=gun|tir=shot|tirs=shots|patron=boss|bouilloire=kettle|bouilloires=kettles|poele=stove|poeles=stoves|etincelles=sparks|recul=recoil|courir cours=run|faible=weaker`)
   };
+  // The small words around a wish, and what a hero wears. A word that stands above keeps what it means there.
+  var MORE = {
+    nl: table(`geef=give|schort=apron|sjaal das=scarf|jas=coat|veer=feather|potlood=pencil|veel=much|beetje=bit|mag moet=should|graag=please|aub=please|weg=away|alles=everything|ook=also|maar=but|springen=jump|zet=put|voor=for|bij=by|weinig=few|kleine=little|zoon zoontje=son|dochter dochtertje=daughter|broertje broer=brother|zusje zus=sister|langzaam=slow|wel=very|noch=or|staat=is|minder=less`),
+    de: table(`gib=give|schurze=apron|schal=scarf|jacke mantel=coat|feder=feather|stift bleistift=pencil|soll sollen=should|viel=much|viele=many|bisschen=bit|bitte=please|weg=away|alles=everything|auch=also|aber=but|roter rotem=red|schalte=turn|sprunge=jumps|meinen meine mein=my|kleinen=little|sohn=son|tochter=daughter|wenig wenige=few|fur=for|bei=by|bruder=brother|schwester=sister|sein=be|noch=or|weder=no|schon=very`),
+    es: table(`dale=give him|delantal=apron|bufanda=scarf|pluma=feather|lapiz=pencil|abrigo=coat|ser=be|poco=bit|mucho mucha=much|muchos muchas=many|pero=but|tambien=also|todo=everything|mi=my|ni=or|para=for|pequeno=little|hijo=son|hija=daughter|poca pocas pocos=few|hermano=brother|hermana=sister|ruido=noise`),
+    fr: table(`donne=give|tablier=apron|echarpe=scarf|plume=feather|crayon=pencil|manteau=coat|etre=be|peu=bit|beaucoup=much|mais=but|aussi=also|arrete=stop|mon ma mes=my|ni=or|pour=for|petit=little|fils=son|fille=daughter|bruit=noise|lent lents lente lentes=slow|frere=brother|soeur=sister|assez=enough`)
+  };
+  MORE.de.blauem = 'blue'; MORE.de.grunem = 'green'; Object.keys(MORE).forEach(function (l) { Object.keys(MORE[l]).forEach(function (w) { if (!has(SPEAK[l], w)) SPEAK[l][w] = MORE[l][w]; }); });
   // English words that are left alone: as typing mistakes, and as a foreign word when they stand by themselves.
   var KNOWN = set(`about above across after again against alien all alone along also always angel animal another answer anything apple armour around arrow away baby back bacon badge baker ball balloon banana band barn base bath bean bear beard beast beat because been beer before behind being bell below belt bench best better between bike bird birthday bite blanket boat body bomb bone book boot boss both bottle bottom bowl bread break breath
     brick bridge bring broom brother brown bucket build bull bunny burger bush butter button cage cake camera camp candle cane canoe cape card care carrot cart case castle catch cats cave chain chair chase chat cheese chess chest chicken child choose church circle city clean climb clock cloud clown coat code cold come cook cookie cool corn could count cover cowboy crab crazy cream crew cross crow crowd crown cube curse cute daddy damage dear deer
@@ -163,6 +171,8 @@
     softer powerful foes enemy enemies monster monsters coins coin money treasure spikes spike traps danger easier easy difficult music sound sounds louder volume melody undo surprise random dance animation animations moves bigger world friend friends godot project shooting recoil kettle kettles flyer flyers`);
   var SHORT = { nite: 'night', nihgt: 'night', blu: 'blue', mak: 'make', mke: 'make', jmp: 'jump', plz: 'please', pls: 'please', wat: 'what', wut: 'what', wot: 'what', u: 'you', ur: 'your', gimme: 'give me', wanna: 'want to', moar: 'more', moer: 'more', mor: 'more', enemys: 'enemies', enemie: 'enemy', coinz: 'coins', monstar: 'monster', grean: 'green', yello: 'yellow', hiyer: 'higher', hier: 'higher', fater: 'faster', hav: 'have', giv: 'give', suprise: 'surprise', frend: 'friend' };
 
+  // Names of the frog, and money: nothing in MEANT is near enough to them.
+  Object.assign(SHORT, { froggy: 'frog', froggie: 'frog', frogy: 'frog', frogg: 'frog', bleu: 'blue', monney: 'money', monneys: 'money', moneys: 'money', musik: 'music', slowr: 'slower', skarf: 'scarf' });
   /** Letters apart: one more, one less, another one, or two that changed places. */
   function apart(a, b, most) {
     var i, j, before = null, row = [], last;
@@ -198,6 +208,7 @@
     return head.replace(/[a-z]+/gi, function (w) { return w.length > 1 && has(SHORT, w.toLowerCase()) ? SHORT[w.toLowerCase()] : w; }) + (m ? raw.slice(m.index) : '');
   }
   var tidy = function (t) { return t.replace(/\bmore (low|high|fast|slow|dark|bright)\b/g, '$1er').replace(/\b(too|very|really|so|is) easier\b/g, '$1 easy').replace(/\bnew play\b/g, 'new game').replace(/\bnot that\b/g, 'not'); };       // "más bajo" is lower, not more
+  var LIKE = /^(?:what|that) (?=(?:jump|run|hit)\w* (?:higher|lower|faster|slower|harder|softer|more|less|much|very)\b)/;      // "que salte más alto" is a wish and no question
   var bare = function (of, w) { return has(of, w) ? w : w.replace(/([aou])e/g, '$1'); };               // hoeher is höher
   function english(words) {
     var best = null, most = 0;
@@ -215,14 +226,14 @@
     var raw = choices.plain(text).trim(), m = NAMING.exec(raw), tail = m && named(raw.slice(m.index)), head = m && raw.slice(0, m.index).trim(), first;
     if (m && tail !== raw.slice(m.index)) return !head ? tail : (first = abroad(head)) ? first + ' ' + tail : null;      // "Nacht Kikker" is a name and no night frog
     var words = cut(text), number = function (w) { return count.test(w); }, of = Object.keys(SPEAK).filter(function (l) { return !words.every(number) && words.every(function (w) { return number(w) || has(SPEAK[l], bare(SPEAK[l], w)); }); })[0];
-    return of && words.some(function (w) { return number(w) || !has(KNOWN, w) && !has(MEANT, w) && SPEAK[of][bare(SPEAK[of], w)] !== w; }) ? words.map(function (w) { return number(w) ? w.trim() : SPEAK[of][bare(SPEAK[of], w)]; }).join(' ').replace(/^.*$/, tidy) : null;
+    return of && words.some(function (w) { return number(w) || !has(KNOWN, w) && !has(MEANT, w) && SPEAK[of][bare(SPEAK[of], w)] !== w; }) ? words.map(function (w) { return number(w) ? w.trim() : SPEAK[of][bare(SPEAK[of], w)]; }).join(' ').replace(/^.*$/, tidy).replace(LIKE, 'he ') : null;
   }
   /** What stands after "call it" is a name and stays as it was written. */
   var NAMING = /\b(call(ed)?|name|rename|title|noem|nenne?|appelle|llamalo)\b/i;
   function named(tail) { return tail.replace(/^(noem|nenne?|appelle)[ -]+((het|dit|das|le) (spel|spiel|jeu)|het|es|le|la|spiel)\b/i, 'call it').replace(/^llamalo\b/i, 'call it'); }
   function hear(text, only) {
     var raw = choices.plain(text).trim(), m = NAMING.exec(raw), head = m ? raw.slice(0, m.index) : raw, was = m ? raw.slice(m.index) : '', tail = named(was);
-    var words = cut(head).map(function (w) { return w.trim(); }), other = !only && english(words), out = other ? tidy(other.join(' ')).split(' ') : only && strange(words) ? words : words.map(mend);
+    var words = cut(head).map(function (w) { return w.trim(); }), other = !only && english(words), out = other ? tidy(other.join(' ')).replace(LIKE, 'he ').split(' ') : only && strange(words) ? words : words.map(mend);
     return out.join(' ') === words.join(' ') && tail === was ? null : (out.join(' ') + ' ' + tail).trim() || null;
   }
 

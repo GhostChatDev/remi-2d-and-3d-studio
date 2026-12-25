@@ -7,7 +7,7 @@
      Remi.helper.state()               {at: 'box' | 'work' | 'card', n, note, work, card}: what builder.js draws. n is another one whenever it has to be drawn anew
      Remi.helper.lay(base, to, mine)   what somebody else made of a game, laid over what a person did with it meanwhile. The person wins: {game, both: [where both were at work]}
    The rules of the round:
-   1. What Remi's own words (wish.js) understand whole is done by them, and costs nothing. So is what plainly is too big for here: it goes to Ghost Code without a question before.
+   1. What Remi's own words (wish.js) understand whole is done by them, and costs nothing. Whole means: everything that was named is found again in what changed (named.js). So is what plainly is too big for here: it goes to Ghost Code without a question before.
    2. The tries happen beside the person's game (eyes.js looks at a game that nobody sees). Theirs is changed once, in one step for Undo, when code finds nothing wrong any more.
       So a stop, a reload or a try that went wrong can never leave half a change behind: until then there is none.
    3. Every ask costs the person something. A second one comes only if
@@ -22,7 +22,7 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, node = typeof module !== 'undefined' && module.exports, need = function (name, file) { return node ? require(file) : Remi[name]; };
-  var C = need('choices', './choices.js'), wish = need('wish', './wish.js'), words = need('words', './words.js'), exact = need('exact', './exact.js'), rooms = need('room', './room.js'), hands = need('hands', './hands.js'), eyes = need('eyes', './eyes.js'), all = C.all;
+  var C = need('choices', './choices.js'), wish = need('wish', './wish.js'), words = need('words', './words.js'), exact = need('exact', './exact.js'), named = need('named', './named.js'), rooms = need('room', './room.js'), hands = need('hands', './hands.js'), eyes = need('eyes', './eyes.js'), all = C.all;
   var LOOK = 'Code found nothing wrong. Look at the picture yourself: is it what the wish asks for? If it is, change nothing more: {}. If not, mend it.', LATE = 110000, SLOW = 15000, SOON = 1000;
   var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); }, copy = function (v) { return JSON.parse(JSON.stringify(v)); };
   /** The same game, whether its way was found already or not. */
@@ -37,6 +37,7 @@
     'add another alot change keep use reset delete destroy erase clear kill rid drop increase decrease reduce raise remove set take switch swap replace away again back enough few fewer less least half halve twice double triple times percent max maximum min minimum full zero possible sick dont ' +
     'two three four five six seven eight nine ten eleven twelve fifteen twenty thirty fifty hundred up down by ' +
     'music tune song melody sound sounds bell bells laser glass wooden effects volume loud louder quiet quieter silent mute calm calmer slow slower slowly sad happy happier tense scary harp clock ' +
+    'stop super mega ultra extremely extra noise noises silence hate rate normal somebody ' +                // whether each of them did something looks named.js
     'foe foes enemy enemies monster monsters kettle kettles baddies guys bad coin coins money gold spike spikes trap traps thorns flyer flyers stove stoves box boxes crate crates hole holes gap gaps boss sparks shots bullets shoot shoots shooting gun recoil weak weaker strong stronger ' +
     'jump jumps jumping hop hops height block blocks tiles strength small smaller short shorter tiny high higher highest low lower run runs running speed fast faster fastest slowest quick quicker hit hits blow blows punch weight hard harder heavy heavier soft softer light lighter shake shakes shaking screen gravity air float floaty snappy fall falls difficult easy easier game level room road ' +
     'hero frog knight witch wanderer tin nettle character player skin coat armour armor hood cape apron pencil scarf feather suit clothes colour color coloured colored ' +
@@ -51,21 +52,28 @@
   function big(t, game) { return !(/\broom\b/.test(t) && /\b(empty|clear)\b/.test(t)) && (BIG.test(t) || !game.gun && BOSS.test(t) || !!exact.whose(C.plain(t).toLowerCase())); }
 
   function known(text, changes) {
-    var t = words.abroad(text) || words.quick(text), ears = [words.hear(t, true) || t, words.hear(t) || t];      // typing mistakes mended, and once more as another language
+    text = named.apart(named.clear(text)).replace(/\b(rapid fire|machine gun|firing rate|fire rate)\b/gi, 'gun'); var t = named.apart(named.clear(words.abroad(text) || words.quick(text))), ears = [words.hear(t, true) || t, words.hear(t) || t];      // typing mistakes mended, and once more as another language
     return ears.some(function (e) { return used(e.toLowerCase(), changes); });
   }
   function used(t, changes) {
-    var inks; if (has(changes, 'name')) t = t.replace(NAMED, '');
+    var inks; t = t.replace(/(^| and |, ?)(?:call|name) (?:him|her) [a-z'-]+$|^(?:call|name) (?:him|her) [a-z'-]+(?=,| and )/g, ' ');      // a hero carries no name, and he says so
+    if (has(changes, 'name')) t = nameless(t, changes.name.toLowerCase());
     if (UNSURE.test(t)) return false;
     inks = (t.match(TINT) || []).length;                                   // "a black knight in a red world": two colours want two places
     if (inks > 1 && !/\b(from|instead|into|not|to)\b/.test(t) && inks > ['main', 'second'].filter(function (k) { return has(changes.hero || {}, k); }).length + (has(changes.world || {}, 'mood') ? 1 : 0)) return false;
     return t.replace(/'/g, '').split(/[^a-z]+/).every(function (w) { return !w || USED[w] || /^(s|t|x|px)$/.test(w); });
   }
+  /** The wish without the name: what stands behind it has to be known like everything else. */
+  function nameless(t, name) {
+    var m = NAMED.exec(t), at = m ? t.indexOf(name, m.index) : -1;
+    return !m ? t : at < 0 || name.length >= C.all.name.most ? t.replace(NAMED, '') : t.slice(0, m.index) + ' ' + t.slice(at + name.length);
+  }
   function has(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
 
   /** One line of the box. */
   function one(line, game, how) {
-    var text = line.replace(TOO, function (all, a) { return a + ' too '; }), a = wish(text, game, how), to = Object.keys(a.changes).length ? host.change(game, a.changes) : game, some = !alike(to, game), sure = !/I don't know what to do\.$/.test(a.says) && (!a.act || a.act === 'noise'), vague = a.act === 'noise' && !some;
+    if (named.talk(line)) return { way: 'answer', act: false };
+    var text = line.replace(TOO, function (all, a) { return a + ' too '; }), a = wish(text, game, how), to = Object.keys(a.changes).length ? host.change(game, a.changes) : game, some = !alike(to, game), sure = !/I don't know what to do\.$/.test(a.says) && !(a.left || []).length && (!a.act || a.act === 'noise'), vague = a.act === 'noise' && !some;
     var rest = a.order ? a.order.split(', ') : [], small = a.order ? rest.reduce(function (t, r) { return t.replace(r, ' '); }, text) : text;
     if (some && sure && known(small, a.changes) && rest.every(function (r) { return big(r, game); })) return { way: 'free', game: to, says: a.order ? alone(small.replace(/^[\s,]*(and|then|but)?\s+/i, ''), game, how) : a.says, big: rest };
     if (!some && a.order && big(text, game) && !/\band\b|,/.test(text)) return { way: 'big', big: [line] };
@@ -82,13 +90,15 @@
     return !!e && e.by && !!e.to && !same(e.was.room, e.to.room) && !!host.offer && !!host.offer() && String(text).toLowerCase().split(/[^a-z]+/).every(function (w) { return !w || LEAN[w]; });
   }
   function sort(text, game, how) {
-    var lines = String(text || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), out = { way: '', game: game, says: [], big: [] }, free = 0;
+    var lines = String(text || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), out = { way: '', game: game, says: [], big: [] }, free = 0, done = {};
+    if (lines.length > 1 && lines.some(function (l) { return !named.talk(l); })) lines = lines.filter(function (l) { return !named.talk(l); }); else if (lines.length > 1) lines = lines.slice(0, 1);      // a "thanks!" on a line of its own
     if (!lines.length) return { way: 'none' };
     if (leans(text)) return { way: 'ask' };
     if (lines.length === 1) { out = one(lines[0], game, how); return Object.assign(out, { says: out.says || '' }); }
     for (var i = 0; i < lines.length; i++) {                               // all or nothing: half of a wish done for free and half of it asked for would come in two pieces
       var r = lines[i].length < 300 ? one(lines[i], out.game, how) : { way: 'ask' };
-      if (r.way === 'free') { free++; out.game = r.game; if (r.says) out.says.push(r.says); } else if (r.way !== 'big') return { way: 'ask' };
+      if (r.way === 'free' && Object.keys(done).some(function (k) { var again = named.changed(out.game, r.game)[k]; return again && (/^(name|world|hero)|^sound\.tune/.test(k) || /^(feel|sound|gun|road)/.test(k) && again !== done[k]); })) return { way: 'ask' };      // "make it night", and on the next line "make it day"
+      if (r.way === 'free') { Object.assign(done, named.changed(out.game, r.game)); free++; out.game = r.game; if (r.says) out.says.push(r.says); } else if (r.way !== 'big') return { way: 'ask' };
       out.big = out.big.concat(r.big);
     }
     return { way: free ? 'free' : 'big', game: out.game, says: out.says.slice(0, 2).join(' '), big: out.big };

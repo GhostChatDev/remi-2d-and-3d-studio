@@ -35,7 +35,7 @@ test('wishes: the kind, and the road', () => {
   const road = (t) => wish(t, run).changes.road; assert.deepStrictEqual(road('more boxes'), { boxes: 75 }); assert.deepStrictEqual(road('no spikes'), { spikes: 0 }); assert.deepStrictEqual(road('fewer foes'), { foes: 25 }); assert.deepStrictEqual(road('no foes and lots of coins'), { foes: 0, coins: 100 });
   for (const t of ['empty room', 'only 3 foes', 'draw a room']) { const a = wish(t, run); assert.ok(!a.changes.room && a.says, t); }
   assert.match(wish('how do i win?', run).says, /no end/); assert.strictEqual(wish('make it night', run).changes.world.time, 'night');
-  assert.match(X.receipt(C.first(), run), /Find the light to Endless run/); assert.match(X.receipt(run, C.change(run, { road: { boxes: 75 } })), /Boxes 50 to 75/);
+  assert.match(X.receipt(C.first(), run), /^Kind of game: Endless run\b/); assert.match(X.receipt(run, C.change(run, { road: { boxes: 75 } })), /Boxes 50 to 75/);
 });
 test('every beginning of a kind is whole', () => {
   for (const [id, k] of Object.entries(all.games)) for (const s of Object.values(k.starts || {})) { const g = C.clean({ kind: id, ...s.game }); assert.deepStrictEqual(g.road, s.game.road); if (all.games[id].room) assert.deepStrictEqual(g.room, s.game.room); assert.strictEqual(g.hero.look, s.game.hero.look); assert.strictEqual(g.sound.tune, s.game.sound.tune); assert.deepStrictEqual(g.world, s.game.world); }
