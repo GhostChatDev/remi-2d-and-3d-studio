@@ -43,5 +43,9 @@ Look at with care:
 - `tools/apps/games/test-key.pem` in the studio looks like a test key and would land in everybody's repository. GitHub may raise an alarm. Find out what needs it, and make it at test time instead.
 - A second repository can only be prevented by the server; Remi's memory is this browser only.
 
+### Job 4, what Pip's chat wrote on 25 December, 05:35 UTC
+The shared link is on hold too. Pushed, unfinished: ghost-chat `max/pip-file-bridge` (`13e886c2`). Read `docs/APP-LINK.md`, but do not build on it yet: 13 faults found, their mending cut off, some about Stop and what is charged; last commit untested; prices not approved by the owner. That chat writes when there is a commit to build on.
+What does not fit `ASK.md` yet: the hard price limit covers only the PDF, Excel and Slides agents (a Remi price would be only an estimate); a failed try costs half once steps ran (we want nothing); the picture check (type, 1280 by 1280, written anew) has to sit in Remi's own part.
+
 ### Known, not new
 The studio is 45.1 MB packed and 40 are allowed: add no big files. `test_eyes.gd` has a limit in real time and can be red on a busy machine.
