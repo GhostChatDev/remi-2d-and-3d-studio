@@ -268,7 +268,7 @@
     if (why && (first || why !== 'needed')) { paper.warn(at[0], at[1]); if (first) say(why === 'foes' && now.gun ? 'Enough of those for one roof.' : why === 'edge' && now.gun ? 'The outer walls stay, and so does the sky.' : WHY[why], { pose: 'think' }); }
   }
 
-  var begun = -1000;
+  var begun = -1000, ended = -1000;
   function play(on) {
     if (on) {
       if (!ready) return;
@@ -277,7 +277,7 @@
       var want = html.requestFullscreen || html.webkitRequestFullscreen;
       if (want) try { Promise.resolve(want.call(html)).then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) { /* the window is large enough too */ }
     } else {
-      document.body.classList.remove('playing');
+      document.body.classList.remove('playing'); ended = performance.now();
       if (was.mode === 'pause') Remi.game.send({ do: 'play' });            // nobody finds the pause menu from out here
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
       by('canvas').focus({ preventScroll: true });
@@ -310,7 +310,7 @@
     setTimeout(function () { var b = by('handIt') && !by('handIt').hidden ? by('handIt') : document.querySelector('#panel [data-builds]'); if (!b) return; if (b.closest('details')) b.closest('details').open = true; intoSight(b); }, 60);
   }
   function wish(text) {
-    var old = now, a = Remi.helper.sure(text, Remi.wish(text, now, hand()), now), acts = offered(a), changed, asked = Remi.ghost.changes() && Remi.helper.state().at !== 'work' && !a.act && (a.order || Object.keys(a.changes).length || /I don't know what to do\.$/.test(a.says)) && Remi.helper.sort(text, now, hand()).way === 'ask';
+    var old = now, a = Remi.helper.sure(text, Remi.wish(text, now, hand()), now), acts = offered(a), changed, asked = Remi.ghost.changes() && Remi.helper.state().at !== 'work' && !a.act && (a.order || Object.keys(a.changes).length || /I don't know what to do\.$/.test(a.says)) && /^(?:ask|part)$/.test(Remi.helper.sort(text, now, hand()).way);
     if (a.then) { ACT.undo(); return wish(a.then); }                         // "undo and make it night"
     if (a.act === 'new') { fresh(); delete a.changes.room; }                 // "a new game called Moss": the changes are for the new one
     old = now; changed = Object.keys(a.changes).length ? set(a.changes) : false;
@@ -547,7 +547,8 @@
     by('composer').addEventListener('submit', function (e) { e.preventDefault(); var t = by('wish').value.trim(); if (!t) return; wish(t); by('wish').value = ''; by('send').disabled = true; if (hand().touch) by('wish').blur(); });      // the keyboard goes, or it hides his answer and its buttons
     by('wish').addEventListener('input', function () { by('send').disabled = !by('wish').value.trim(); });
     by('undo').addEventListener('click', ACT.undo); by('redo').addEventListener('click', ACT.redo);
-    by('play').addEventListener('click', function () { play(true); }); by('tap').addEventListener('click', function () { play(true); }); by('leave').addEventListener('click', function () { if (performance.now() - begun > 450) play(false); });      // the second half of a double tap on Play lands here
+    var starts = function () { if (performance.now() - ended > 450) play(true); };      // the second half of a double tap on X lands on Play
+    by('play').addEventListener('click', starts); by('tap').addEventListener('click', starts); by('leave').addEventListener('click', function () { if (performance.now() - begun > 450) play(false); });      // the second half of a double tap on Play lands here
      by('anew').addEventListener('click', function () { Remi.game.send({ do: 'again' }); by('canvas').focus({ preventScroll: true }); });
     [['mFriend', sendIt], ['mWay', function () { showWay(); }], ['mHow', function () { wish('how do I play?'); }], ['mPicture', takePicture], ['mFile', saveFile], ['mOpen', pick]].forEach(function (m) { by(m[0]).addEventListener('click', function () { menu(false); m[1](); }); });      // on a phone, where the tools are the row below the game
     by('new').addEventListener('click', fresh); by('menu').addEventListener('click', function () { menu(true); }); by('scrim').addEventListener('click', function () { menu(false); });

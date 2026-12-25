@@ -44,7 +44,7 @@ test('"there are too many", in five languages, is free and goes down', () => {
 });
 test('a knight in a red world is not red himself', () => {
   for (const [t, ...may] of [['black knight in a red world', 'Remi to Tin; Armour: coal now'], ['knight in a red world', 'Remi to Tin; Mist to Ember'], ['blue frog in a green world', 'Skin: sky blue now'], ['red knight', 'Remi to Tin; Armour: red now'], ['black knight and a red world', 'Remi to Tin; Armour: coal now; Mist to Ember'], ['a red world', 'Mist to Ember'], ['frog in a pink castle', '']]) assert.ok(may.includes(line(first, t)), t + ': ' + line(first, t));
-  assert.match(wish('black knight in a red world', first).says, /coal.*The red world is not there yet/); assert.strictEqual(H.sort('black knight in a red world', first).way, 'ask');
+  assert.match(wish('black knight in a red world', first).says, /coal.*The red world is not there yet/); assert.strictEqual(H.sort('black knight in a red world', first).way, 'part');
 });
 test('but, without, except, keep: what somebody wants to stay stays', () => {
   const MAY = { room: [

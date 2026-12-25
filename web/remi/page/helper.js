@@ -114,7 +114,13 @@
     if (some && sure && (known(small, a.changes) || (odd = loose(small, a.changes)) !== null) && rest.every(function (r) { return big(r, game); })) return { way: 'free', game: to, says: (a.order ? alone(small.replace(/^[\s,]*(and|then|but)?\s+/i, ''), game, how) : a.says) + lost(odd), big: rest };
     if (!some && a.order && big(text, game) && (!/\band\b|,/.test(text) || never(text, game))) return { way: 'big', big: [line] };
     if (!a.order && !(!some && (a.left || []).length) && (a.act && !some && !(vague && !known(text, {})) || !some && (words.question(text) || known(text, {})) || has(ACTS, a.act))) return { way: 'answer', act: !!a.act };
-    return { way: 'ask' };
+    return asLine(full, game, how) || { way: 'ask' };
+  }
+  /** What the line below the game would do of it at once, the box does for free as well, and in the same words. 'part': he can't be sure that this was all of it, so whoever wants more can ask for it then. With a second room or a story in it, it is no small wish. */
+  function asLine(line, game, how) {
+    var a = BIG.test(line) ? { changes: {} } : sure(line, wish(line, game, how), game), to;
+    if (a.act && !/^(?:noise|keep|open)$/.test(a.act) || !Object.keys(a.changes).length) return null;
+    to = host.change(game, a.changes); return alike(to, game) ? null : { way: 'part', game: to, says: a.says, big: [] };
   }
   /* The line below the game does what he understands at once. More or less of something is only done when every word beside it is known: "turn it down like an owl would" is no guess for him. What he left out and says so may stand there. */
   var MILD = /\b(?:over (?:a |the )?(?:houses?|spikes|foes|walls?|holes?)|steps|their|power|spit|bigg?er|empty|leaps?|blank|clean)\b/gi;
@@ -352,11 +358,12 @@
   function go(text, agent, mine, half) {
     if (me.at !== 'box' || run) return '';                                  // a second tap never asks twice
     text = String(text || '').trim().slice(0, 4000); if (half) host.half(half, false); var plan = sort(text, host.now(), host.how()), offer = host.offer();
-    if (half && !(plan.way === 'ask' && offer)) { host.half(half, true); half = null; plan = sort(text, host.now(), host.how()); }
+    if (half && !((plan.way === 'ask' || plan.way === 'part') && offer)) { host.half(half, true); half = null; plan = sort(text, host.now(), host.how()); }
+    if (half && plan.way === 'part') plan.way = 'ask';                       // that part he has done, and now somebody is asked for the whole
     if (plan.way === 'ask' && offer && text === back.text && Date.now() - back.at < SOON) { if (half) host.half(half, true); return ''; }      // that tap was the second half of the one on Undo
     mine = mine || host.wishes().slice(); last = { text: text, agent: agent, mine: mine };
     if (plan.way === 'none') host.say('empty');
-    else if (plan.way === 'free') free(plan, text, agent, mine);
+    else if (plan.way === 'free' || plan.way === 'part') free(plan, text, agent, mine);
     else if (plan.way === 'big') tooBig(plan.big, '', mine, '');
     else if (plan.way === 'answer') { if (plan.act) swap(mine, []); note('answer', plan.act ? 'That I did myself, for free.' : 'That I answered up there, for free.' + (offer ? ' Not what you meant?' : ''), offer && !plan.act ? ['force'] : []); host.wish(text); }
     else if (offer) ask(text, doer(agent), mine, half); else { note('gone', WHY.gone, ['build']); host.say('gone'); }

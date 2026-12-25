@@ -56,6 +56,7 @@
       function cost(w) {
         if (!offer) return 'This one I can do myself, right here. It costs nothing.';
         if (w.way === 'free') return w.big.length ? 'Part of it I do myself, for free. The rest is a bigger thing for Ghost Code.' : 'This one I can do myself. It costs nothing.';
+        if (w.way === 'part') return 'What I understand of it I do myself, for free. If something is missing then, you can ask for the rest.';
         return w.way === 'answer' ? w.act ? 'That I do myself. It costs nothing.' : 'That I can answer myself. It costs nothing.' : w.told ? 'That one is too big for here.' + (ids.length ? ' Ghost Code can build it. To look costs nothing.' : ' Try it in smaller steps.') : w.way === 'big' ? 'That is a bigger thing: Ghost Code builds it. To look costs nothing.' : priced(offer);
       }
       function show() {
