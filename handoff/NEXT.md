@@ -12,7 +12,7 @@ Paste as the first message (both repositories, `remi-2d-and-3d-studio` and `ghos
 ## The jobs, in this order
 | | Job | State | Next step |
 |---|---|---|---|
-| 1 | **AI edits a game and sees it** | Faults of three judges mended and tested | Film, then the owner's yes to the pull request |
+| 1 | **AI edits a game and sees it** | Faults of three judges mended and tested | Waits for the owner's yes to the pull request |
 | 2 | **Settings and room pieces** | Settings done and tested. Pieces half done | See below |
 | 3 | **One tap "Send to Ghost Code"** | Saving in one commit: done. Remi's side: done. Server route: half. Card: not begun | See below |
 | 4 | **Our agent inside Remi** | ON HOLD. Pip's chat builds one link for both, branch `max/pip-file-bridge` in ghost-chat | Wait until it is there, read its `docs/APP-LINK.md`, add only Remi's small piece. Contract: `web/remi/ASK.md`. Never build a second link |
@@ -21,7 +21,7 @@ Paste as the first message (both repositories, `remi-2d-and-3d-studio` and `ghos
 
 ### Job 1, this branch
 - Finished state: `75d253a9`, 221 page tests green, browser parts green (`reviews/remi-ai-edits-mended-*.json`).
-- **Later on 25 December:** all 11 faults of the second judge proven red without the mend and green with it. A third, fresh judge (6 of 10 for a person, 5 for solid; the paid round about 9) found 13 more, mostly plain words heard wrong: all 13 mended (`tests/plain.test.js`, browser part `menu`). On a phone the tools stand in one place only, as the owner asked. What is left: film and pictures, and the owner's yes to the pull request.
+- **Later on 25 December:** all 11 faults of the second judge proven red without the mend and green with it. A third, fresh judge (6 of 10 for a person, 5 for solid; the paid round about 9) found 13 more, mostly plain words heard wrong: all 13 mended (`tests/plain.test.js`, browser part `menu`). On a phone the tools stand in one place only, as the owner asked. Film and pictures are sent to the owner. What is left: the owner's yes to the pull request.
 - `dd1c1323` and the commit after it, "UNFINISHED" (now finished): mending what the second judge found (`reviews/remi-ai-edits-judge-2.json`, 11 faults). Page tests 228 of 228 green. The browser parts were NOT finished on it (`ask-*`, `ask-more-*`, `ask-rest-*`): run them first, and go through the 11 faults one by one.
 - Then the film (somebody types a wish, the game changes, they play it) and pictures for the owner. Then ask for the pull request.
 - Order word for word: `scripts/remi-build-box-mend.js`, go on at "finish and film".
