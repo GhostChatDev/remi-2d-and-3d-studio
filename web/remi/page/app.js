@@ -235,7 +235,7 @@
     if (typeof w.coins === 'number' && !runs() && was.coins !== undefined && w.coins > was.coins && w.coins === was.all) frog.say('Every single coin!', { pose: 'cheer' });
     if (w.best > 0) { if (played()) farther(w.best); else if (runs() && !guest && w.best > (bests()[id] || 0)) { w.best = bests()[id] || 0; send(); } }      // he ran against something while nobody played: that counts for nothing, and the flag goes back
     if (w.mode && w.mode !== was.mode) {
-      if (w.mode === 'won') frog.say('You are there! ' + w.time + ' seconds.' + (was.all && (w.coins === undefined ? was.coins : w.coins) < was.all ? ' Some coins are still waiting.' : ''), { pose: 'cheer' });
+      if (w.mode === 'won') frog[played() ? 'say' : 'remark']('You are there! ' + w.time + ' seconds.' + (was.all && (w.coins === undefined ? was.coins : w.coins) < was.all ? ' Some coins are still waiting.' : ''), { pose: 'cheer' });
       if (w.mode === 'lost' && !played()) setTimeout(function () { if (was.mode === 'lost' && !played() && !drawing) Remi.game.send({ do: 'title' }); }, 1500);      // nobody lost: the game waits again for whoever plays
       else if (w.mode === 'lost' && runs()) { var far = w.metres === undefined ? was.metres : w.metres; frog.say(far + ' metres. ' + (far > 0 && far >= was.best0 ? 'That is the farthest so far!' : 'Jump to run again.'), { pose: far >= was.best0 ? 'cheer' : 'oops' }); }
       else if (w.mode === 'lost') frog.remark('Down. It happens to the best. ' + (document.body.classList.contains('touch') ? 'Tap' : 'Jump') + ' to try again.', { pose: 'oops' });
@@ -384,6 +384,11 @@
       .then(function () { say(root.RemiShell ? 'Choose where your picture shall lie.' : 'Picture saved.', { pose: 'cheer' }); })
       .catch(function () { say("I couldn't save the picture. Try again.", { pose: 'oops' }); });
   }
+  var picker;      // kept, so that it is still there when the phone comes back with the file
+  function pick() {
+    picker = document.createElement('input'); picker.type = 'file'; picker.accept = '.json,application/json,text/plain';
+    picker.addEventListener('change', function () { if (picker.files[0]) openFile(picker.files[0]); }); picker.click();
+  }
   function saveFile() { settled().then(function (g) { Remi.share.down(Remi.share.slug(g.name) + '.remi.json', new Blob([Remi.share.text(g)], { type: 'application/json' })); }); say(root.RemiShell ? 'Choose where it shall lie. Open a file brings it back.' : 'Look in your downloads. If nothing came, this page may not save: use Copy the text.'); }
   function keepPanel(into, el, button) {
     var box = el('textarea', { class: 'box', spellcheck: 'false', 'aria-label': 'Text of a game', placeholder: 'Put the text of a game here, then press Open the text.' }), pick = el('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: '' });
@@ -519,8 +524,7 @@
     by('wish').addEventListener('input', function () { by('send').disabled = !by('wish').value.trim(); });
     by('undo').addEventListener('click', ACT.undo); by('redo').addEventListener('click', ACT.redo);
     by('play').addEventListener('click', function () { play(true); }); by('tap').addEventListener('click', function () { play(true); }); by('leave').addEventListener('click', function () { play(false); }); by('anew').addEventListener('click', function () { Remi.game.send({ do: 'again' }); by('canvas').focus({ preventScroll: true }); });
-    [['mFriend', sendIt], ['mWay', function () { showWay(); }], ['mHow', function () { wish('how do I play?'); }], ['mPicture', takePicture], ['mFile', saveFile], ['mOpen', function () { by('mPick').click(); }]].forEach(function (m) { by(m[0]).addEventListener('click', function () { menu(false); m[1](); }); });      // on a phone, where the tools are the row below the game
-    by('mPick').addEventListener('change', function () { var f = by('mPick').files[0]; if (f) openFile(f); by('mPick').value = ''; });
+    [['mFriend', sendIt], ['mWay', function () { showWay(); }], ['mHow', function () { wish('how do I play?'); }], ['mPicture', takePicture], ['mFile', saveFile], ['mOpen', pick]].forEach(function (m) { by(m[0]).addEventListener('click', function () { menu(false); m[1](); }); });      // on a phone, where the tools are the row below the game
     by('new').addEventListener('click', fresh); by('menu').addEventListener('click', function () { menu(true); }); by('scrim').addEventListener('click', function () { menu(false); });
     by('theme').addEventListener('click', function () { pref('dark', html.dataset.theme !== 'dark'); }); by('calm').addEventListener('click', function () { pref('calm', !prefs.calm); });
     by('bubbles').addEventListener('click', function () { pref('quiet', !prefs.quiet); if (!prefs.quiet) say('Here I am again.', { pose: 'wave' }); });
