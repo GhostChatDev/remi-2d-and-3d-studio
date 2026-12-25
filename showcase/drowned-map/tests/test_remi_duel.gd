@@ -5,6 +5,7 @@ extends "test_remi_face.gd"
 ##   the pencil stands between him and the foe two steps after the button; the last of a row throws his arm wide; he sits, stands on the weapon, kicks, and ends still.
 ## Words: say=1, only=high
 
+const FIST: float = 0.092                  # body heights between the wheeling shaft and the palm that lets it go round
 const CONTACT: float = 6.0                 # px
 const DIFFERENT: float = 45.0              # degrees of the shaft, at least, between the two pictures of one side
 const GUARD_IN: int = 2                    # steps
@@ -16,6 +17,8 @@ const HIGH: Dictionary = {"high": 0.85, "middle": 0.55, "low": 0.15, "back": 0.6
 var contacts: int = 0
 var clash: RemiClash
 var worst: float = 0.0
+var loose: String = ""                     # pictures in which the pencil wheels beside his hand
+var wheeled: bool = false
 var hidden: String = ""
 var between_: String = ""
 var _was: Dictionary = {}
@@ -96,6 +99,9 @@ func _look() -> void:
 		contacts += 1
 		if words.has("say"):
 			print(here, " contact ", near)
+	if solve.spins != Vector3.ZERO and solve._palm("r").distance_to(solve.held) > FIST:
+		loose += "%s %.3f; " % [here, solve._palm("r").distance_to(solve.held)]
+	wheeled = wheeled or solve.spins != Vector3.ZERO
 	var face_ := PntFrogHold.face(solve)
 	var got := PntFrogHold.hides(face_, e[0], e[1], HIDES)
 	if not got.is_empty():
@@ -115,6 +121,8 @@ func _look() -> void:
 
 
 func _clean(what: String) -> void:
+	check(loose == "", "%s: his fist stays on the wood as it wheels: %s" % [what, loose.left(220)])
+	loose = ""
 	check(hidden == "", "%s: his eyes and his mouth are free in every picture: %s" % [what, hidden.left(220)])
 	check(between_ == "", "%s: nor does the pencil cross them on the way: %s" % [what, between_.left(220)])
 
@@ -182,6 +190,7 @@ func _dances() -> void:
 	check(hero.guard.last and apart > 0.5, "the last of a row throws his arm wide: %.2f body heights between his hands" % apart)
 	await _go(0, 50)
 	check(worst <= CONTACT, "and each contact is where it is: %.1f px" % worst)
+	check(wheeled, "after a repel the pencil wheels on in his hand")
 	_clean("the chain")
 
 

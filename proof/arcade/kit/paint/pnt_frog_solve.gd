@@ -289,7 +289,7 @@ func _arms(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			holds = 0.0
 		if spins != Vector3.ZERO:                     # his fists stay before him while it turns over them
 			along = Vector3.RIGHT
-			there = hub + Vector3(-0.050 if s == "r" else 0.050, -PntFrogHold.R * 1.4, 0.0) * (1.0 - spins_from.x)
+			there = hub + Vector3(-0.050 if s == "r" else 0.050, -PntFrogHold.R * 1.4, 0.0) * (1.0 - spins_from.x) * (0.4 if spins_from.y > 0.0 else 1.0)       # in one hand it runs between his fingers
 		if s == "l" and holds > 0.5 and _moves_on and not pins.has(s):     # it comes to the shaft round his chest, it is not there at once
 			var here_: Vector3 = (_was.l as Vector3) + (spot[_i.hips] - _hips_was)
 			var gap := there - here_

@@ -39,7 +39,7 @@
 			"say": "Room 1.7. A tall one with a boat pole who still wants his coin. Two lamps hang on the roof he wears. With the first he stands upright and strikes long and slow: rows of one to four, a thrust and a sweep. With the second he holds the pole in its middle, both ends strike, and he hooks",
 			"lamps": 2, "keeps": 1.0, "waits_at": 1.5, "rest": [34, 66], "wards": [2, 3], "lets": 2, "kneels": 120, "rises": 92, "yields": true,
 			"body": {"looks": "plated", "tall": 1.22, "wide": 0.42, "health": 300, "damage": 14, "speed": 1.7, "weight": 0.4, "colour": "#5b6f7a", "material": "wood", "xp": 60},
-			"balance": {"most": 270, "back": 12, "waits": 60, "low": 0.1},
+			"balance": {"most": 250, "back": 12, "waits": 60, "low": 0.1},
 			"takes": {"repel": [0, 11, 15, 21, 26], "ward": 0.12, "hit": 0.35, "thrust": 46, "sweep": 40, "grab": 40},
 			"blows": {
 				"over": {"say": "From above", "clip": "overhead", "side": "high", "damage": 13, "weight": "mid", "active": 4, "box": [0.0, 0.2, 1.25, 1.3]},
