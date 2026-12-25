@@ -832,7 +832,7 @@ grip -0.28
 hand_r 0.26 0.18 0.24
 aim -90
 deep 0
-slide 0.64
+slide 0.54
 face effort
 
 pose stone.hit
@@ -840,8 +840,9 @@ like stone.wind
 lean 6
 bend 10
 nod 8
-hand_r 0.26 0.08 0.24
-slide 0.68
+hand_r 0.26 -0.02 0.24
+slide 0.44
+grip -0.24
 foot_r -0.16 0.16 0.10 60 30
 foot_l 0.04 0.20 -0.08 46 0
 face shout

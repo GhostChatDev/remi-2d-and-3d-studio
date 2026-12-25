@@ -677,7 +677,7 @@ func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 			_left = left_
 		if spares and not ruled and p[PntPose.DROP] <= 0.0 and slung < 0.5 and _hides(from, way, ends, long):      # whatever held his hand back: his face stays free, and what frees it goes neither through him nor into the floor
 			for turn_ in 3:
-				var free := _frees_face(from, way, ends, long)
+				var free := _frees_face(from, way, ends, long) + Vector3(0, 0, 0.03 if turn_ == 0 and not ground else 0.0)      # and a little nearer to us: his hands go before his cheek, not along it
 				var beside := _out_of_him(free, way, ends, long, HIS_SOLID)
 				if ground:
 					for e: float in [ends.x, ends.y]:
@@ -685,6 +685,10 @@ func _lay_pencil(p: PackedFloat32Array, middle: Vector3, tumble: Basis) -> void:
 				from = beside
 				if not _hides(from, way, ends, long):
 					break
+	if ground and meets == Vector3.INF and p[PntPose.DROP] <= 0.0 and slung < 0.5 and plant == Vector3.INF:       # and last of all: no end of it is in the ground, on a slope neither
+		for e: float in [ends.x, ends.y]:
+			var end := from + way * (e - _slides * long)
+			from.y += clampf(ground_at(end) + (floor_at(end.z) if rises > 0.05 else PntFrogHold.R) - end.y, 0.0, HIS_WAY_ROUND)         # what is near to us on a slope is seen lower than it is
 	if lives:
 		rule.keeps(self, from, way, _slides * long)
 		_held_by = from.distance_to(_seat_was + _held_was) if _held_was != Vector3.INF else 0.0
