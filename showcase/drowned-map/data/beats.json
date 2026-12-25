@@ -75,6 +75,11 @@
 		{"id": "bottle", "do": "ask", "ask": "flag bottle", "thought": "nets_bottle", "hint": "bottle", "goal": "river_bottle", "music": "meadow"},
 		{"id": "gives", "do": "ask", "ask": "flag drop", "hint": "gives", "goal": "nerin"},
 		{"id": "smell", "do": "wave", "lock": [2500, 5300], "wakes": 2900, "quiet": 2.0, "foes": ["nibbler", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "nibbler"], "turns": 3, "talk": "nets_smell", "sign": [3400, "nerin", "act_special", "act_dash"], "sign_if": "flag nerin", "hint": "strokes", "music": "fight"},
-		{"id": "over", "do": "now", "clears": true, "talk": "nets_done", "music": "meadow"}
+		{"id": "over", "do": "now", "clears": true, "talk": "nets_done", "does": ["start market"], "music": "meadow"}
+	],
+	"market": [
+		{"id": "voices", "do": "reach", "to": 860, "thought": "market_first", "hint": "market", "goal": 860, "music": "feast"},
+		{"id": "kesra", "do": "ask", "ask": "heard kesra_market", "hint": "market_kesra", "goal": "kesra"},
+		{"id": "over", "do": "now", "clears": true}
 	]
 }

@@ -1,0 +1,58 @@
+# Room 1.9, the night market. A pier hung with lampions; three stalls that were rowed here, and nobody who bites. Its far end looks at the mill wall.
+wide: 5600
+start: 260
+hour: 22.2
+along: 42600
+layers: hills shore isles roofs reeds near
+
+ground: 0 122 grass, 420 118, 620 118
+ground: 620 138 wood, 2560 138, 2700 196, 3700 196, 3840 138, 5000 138
+ground: 5000 132 grass, 5300 124, 5600 128
+water: 580 5040 -30
+ledge: 1770 372 2120 wood
+ledge: 2230 566 2520 wood
+
+thing: pollard 130 back
+thing: irises 330 back
+thing: sign 520 back
+thing: lamp 760 back
+thing: barrel 900 back
+thing: stall_henna 1260 back
+thing: crate 1500 back
+thing: tub 1040 back
+thing: ferry 1950 back up=-150
+thing: nets 2380 back
+thing: lamp 2640 back
+thing: stall_kesra 3200 back
+thing: tub 2930 back
+thing: barrel 3480 back
+thing: crate 3590 back
+thing: boat 3990 back up=-150 flip
+thing: lamp 3900 back
+thing: stall_wick 4400 back
+thing: crate 4660 back
+thing: tub 4180 back
+thing: small_hut 5180 back
+thing: reeds 5000 back up=-60
+thing: dead 5480 back
+thing: lily 1650 front up=-40
+thing: lily 2560 front up=-40 flip
+thing: lily 4060 front up=-40
+thing: plumes 50 front
+
+string: 520 420 1080 500 lampions sag=70
+string: 1420 500 1960 610 lampions sag=90
+string: 1960 640 2640 520 feast sag=80
+string: 2640 520 3060 560 flags sag=50
+string: 3340 560 3900 480 lampions sag=90
+string: 3900 480 4260 500 flowers sag=50
+string: 4540 500 5100 420 lampions sag=70
+
+life: cat_lies 2400 566
+life: moth 760 330 4
+life: moth 2640 330 4
+life: moth 3900 330 4
+life: fish 1500
+life: fish 3700
+life: duck 2300
+life: frog 640

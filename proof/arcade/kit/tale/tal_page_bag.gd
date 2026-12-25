@@ -33,7 +33,7 @@ func detail(id: String) -> void:
 			action(t("ui.wear"), act.bind(id), "act")
 		elif it.kind == "food":
 			_detail.add_child(look.label(t("ui.gives", {"n": it.heals}), 1.0, look.good))
-			action(t("ui.eat"), act.bind(id), "act", g.now.health < g.most_health())
+			action(t("ui.eat"), act.bind(id), "act", g.now.health < g.most_health() or it.get("always", false))
 	_all_numbers()
 
 

@@ -34,6 +34,28 @@
 			"steps": [
 				{"aims": [{"do": "find", "what": "still_drop"}]}],
 			"gives": {"xp": 80, "coins": 40}},
+		"market": {
+			"kind": "main", "giver": "",
+			"steps": [
+				{"aims": [{"do": "reach", "what": "market"}]},
+				{"aims": [{"do": "talk", "what": "kesra"}]}],
+			"gives": {"xp": 60, "coins": 80}},
+		"soup": {
+			"kind": "side", "giver": "henna", "needs": "cleared nets",
+			"steps": [
+				{"aims": [{"do": "bring", "what": "reed", "n": 5, "to": "henna"}]}],
+			"gives": {"xp": 60, "coins": 40, "items": {"fish_soup": 2}}},
+		"wicks": {
+			"kind": "side", "giver": "wick", "needs": "cleared nets",
+			"steps": [
+				{"aims": [{"do": "bring", "what": "thread", "n": 4, "to": "wick"}]}],
+			"gives": {"xp": 60, "coins": 60, "items": {"lamp_oil": 1}}},
+		"bell": {
+			"kind": "side", "giver": "kesra", "needs": "cleared nets",
+			"steps": [
+				{"aims": [{"do": "find", "what": "little_bell"}]},
+				{"aims": [{"do": "bring", "what": "little_bell", "to": "kesra"}]}],
+			"gives": {"xp": 80, "coins": 30, "items": {"sailor_knot": 1}}},
 		"river": {
 			"kind": "side", "giver": "nerin", "needs": "flag note",
 			"steps": [

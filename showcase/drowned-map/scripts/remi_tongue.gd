@@ -82,7 +82,7 @@ func nearest_hook() -> Vector2:
 	var h := float(hero.feel.size.y)
 	for q in hooks:
 		var d := q - mouth()
-		if d.length() < FAR * h and d.y < -0.35 * h and d.x * hero.facing > -0.35 * h and (best == Vector2.INF or d.length() < best.distance_to(mouth())):
+		if d.length() < _far() * h and d.y < -0.35 * h and d.x * hero.facing > -0.35 * h and (best == Vector2.INF or d.length() < best.distance_to(mouth())):
 			best = q
 	return best
 
@@ -90,7 +90,7 @@ func nearest_hook() -> Vector2:
 ## The nearest foe or thing before him.
 func nearest() -> Object:
 	var best: Object = null
-	var least := FAR * hero.feel.size.y
+	var least := _far() * hero.feel.size.y
 	things = things.filter(func(n: Variant) -> bool: return is_instance_valid(n))
 	for what: Object in (CmbFoe.all.filter(func(f: CmbFoe) -> bool: return f.st != "dead") as Array) + (things as Array):
 		var d := middle_of(what) - mouth()
@@ -262,3 +262,8 @@ func _draw() -> void:
 		draw_colored_polygon(left_, one[0] * light_)
 		var r: float = h * 0.044 * float(one[1]) + float(one[2])
 		draw_circle(b - (Vector2(0.010, 0.012) * h if one[1] < 1.0 else Vector2.ZERO), r, one[0] * light_, true, -1.0, true)
+
+
+## With a hook line in his bag it reaches farther.
+func _far() -> float:
+	return FAR * (1.0 + (float(hero.gifts.get("reach", 0.0)) if hero is RemiHero else 0.0))

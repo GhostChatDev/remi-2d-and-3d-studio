@@ -37,7 +37,7 @@ func _into(room: String, flags: Array = [], letter: String = "L") -> void:
 	await frames(3)
 	while game.screens.top != null:
 		game.screens.close()
-	var before := ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets"]
+	var before := ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market"]
 	for r: String in before.slice(0, before.find(room)):
 		game.tale.now.seen[r] = []
 		if r != "landing":

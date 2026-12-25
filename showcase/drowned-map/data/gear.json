@@ -1,0 +1,19 @@
+{
+	"say": "What gear and food do beside the numbers in tale/items.json. gives: the same words as in skills.json, added to them (scripts/skill_book.gd), and leap, glide, reach, heavy. mana: so much comes back; hot: steps in which he strikes harder.",
+	"oak_pencil": {"gives": {"firm": 0.2}},
+	"charcoal": {"gives": {"crit": 0.08}},
+	"steel_nib": {"gives": {"ward": 2}},
+	"two_ends": {"gives": {"haste": 0.1}},
+	"moon_chalk": {"gives": {"mana": 20, "thrift": 0.1}},
+	"lamp_cap": {"gives": {"xp": 0.1}},
+	"bell_collar": {"gives": {"run": 0.06}},
+	"ink_belt": {"gives": {"mana": 15}},
+	"ferry_belt": {"gives": {"roll": 0.15}},
+	"spring_shoes": {"gives": {"leap": 0.14}},
+	"umbrella": {"gives": {"glide": 1}},
+	"hook_line": {"gives": {"reach": 0.35}},
+	"kneaded_eraser": {"gives": {"heavy": 0.35}},
+	"ink_tea": {"mana": 60},
+	"pepper_bun": {"hot": 1200},
+	"moon_sugar": {"mana": 100}
+}

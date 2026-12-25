@@ -102,11 +102,12 @@ func compare(item: String) -> Array[Dictionary]:
 func eat(item: String) -> int:
 	var it: Dictionary = _g.book.items.get(item, {})
 	var gives: int = mini(it.get("heals", 0), _g.most_health() - _g.now.health)
-	if it.get("kind", "") != "food" or gives <= 0 or not take(item):
+	if it.get("kind", "") != "food" or gives <= 0 and not it.get("always", false) or not take(item):
 		return 0
-	_g.heal(gives)
+	if gives > 0:
+		_g.heal(gives)
 	_g.told.emit("eat", {"id": item, "what": _g.book.t("item." + item), "n": gives})
-	return gives
+	return maxi(gives, 1) if it.get("always", false) else gives
 
 
 ## For the quick button: the smallest food that makes her whole, else the largest there is. "" when nothing helps.
@@ -116,6 +117,8 @@ func best_food() -> String:
 	if missing <= 0:
 		return ""
 	for id: String in list("food"):
+		if _g.book.items[id].get("always", false):       # those are for something else
+			continue
 		var gives: int = _g.book.items[id].heals
 		var had: int = _g.book.items[best].heals if best != "" else 0
 		if best == "" or had < missing and gives > had or had >= missing and gives >= missing and gives < had:

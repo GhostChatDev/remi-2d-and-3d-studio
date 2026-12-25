@@ -183,6 +183,11 @@ func _told(what: String, how: Dictionary) -> void:
 				whisper.says("mote", "glad", tale.book.t("map_ui.tree_new"))
 		"quest_done", "pattern", "craft": MapSounds.play("done")
 		"item": MapSounds.play("get")
+		"eat":
+			var does := SkillBook.gear(how.id)
+			if stage != null and not does.is_empty():
+				stage.remi.skill.gain(float(does.get("mana", 0)))
+				stage.remi.hot = maxi(stage.remi.hot, int(does.get("hot", 0)))
 		"quest_step":                                  # the slip at the top says what is to be done now
 			if how.id in MapHud.JOBS:
 				screens.toasts.list = screens.toasts.list.filter(func(l: Dictionary) -> bool: return l.what != "quest_step" or l.words != tale.book.t("toast.quest_step", how))
@@ -249,7 +254,7 @@ func goes(to: String, letter: String) -> void:
 
 
 func is_dark() -> bool:
-	return "dark" in tale.now.flags
+	return "dark" in tale.now.flags and not MapStage.book().get(tale.now.room, {}).get("lit", false)
 
 
 ## The room he is in now, everything as it was left.
@@ -310,6 +315,7 @@ func build() -> void:
 ## The same numbers in every room, with what he wears in them.
 func _list() -> CmbList:
 	_armed = tale.fight()
+	_worn = tale.now.wears.hash()
 	var list := MapStage.list(_armed)
 	SkillBook.arms(list, SkillBook.sums(tale))
 	return list
@@ -321,7 +327,7 @@ func _arm() -> void:
 	_slots()
 	if stage == null or tale.now.room == "" or stage.remi.st == "dead":
 		return
-	if tale.fight() != _armed or tale.now.skills.size() != _skilled:
+	if tale.fight() != _armed or tale.now.skills.size() != _skilled or tale.now.wears.hash() != _worn:
 		var hp := stage.remi.hp
 		stage.remi.takes(_list(), MapStage.TALL)
 		stage.scene.sparks.learn(stage.remi.list, MapStage.TALL)
@@ -351,6 +357,7 @@ func _learned() -> void:
 
 
 var _skilled: int = 0
+var _worn: int = 0
 var nerin: NerinMate = null                # she is with him
 var _mana: float = -1.0                    # from room to room
 
@@ -526,6 +533,8 @@ func _shows(t: TalThing) -> void:
 				things.show_at("nets", foot)
 			elif t.what == "river_bottle":               # it swims beside the pier and hums
 				things.show_at("bottle", foot + Vector2(0, -8.0 + 7.0 * sin(Engine.get_physics_frames() * 0.045)), 0.12 * sin(Engine.get_physics_frames() * 0.03))
+			elif t.what == "little_bell":
+				things.show_at("compass", foot + Vector2(0, -30), 0.12 * sin(Engine.get_physics_frames() * 0.06), 0.5)
 			elif t.what == "toll_slip":
 				things.show_at("slip", foot + Vector2(0, -34), 0.07 * sin(Engine.get_physics_frames() * 0.05))
 			elif t.what == "odo_compass":            # it hangs at the broken lamp and swings a little

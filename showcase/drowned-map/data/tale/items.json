@@ -1,5 +1,5 @@
 {
-	"slots": ["neck", "head", "belt"],
+	"slots": ["pencil", "head", "neck", "belt", "tool"],
 	"items": {
 		"red_pencil": {"kind": "thing", "shape": "wood", "colour": "#c8483a"},
 		"short_pencil": {"kind": "thing", "shape": "wood", "colour": "#4f8fae"},
@@ -16,7 +16,29 @@
 		"map_scrap": {"kind": "thing", "shape": "paper", "colour": "#e8d3a0"},
 		"reed": {"kind": "material", "price": 4, "shape": "leaf", "colour": "#9aa858"},
 		"thread": {"kind": "material", "price": 6, "shape": "cloth", "colour": "#d8c08a"},
-		"reed_scarf": {"kind": "gear", "slot": "neck", "price": 60, "defence": 1, "health": 10, "shape": "cloth", "colour": "#f4602a"}
+		"reed_scarf": {"kind": "gear", "slot": "neck", "price": 60, "defence": 1, "health": 10, "shape": "cloth", "colour": "#f4602a"},
+		"oak_pencil": {"kind": "gear", "slot": "pencil", "price": 90, "attack": 1, "shape": "wood", "colour": "#a8743c"},
+		"charcoal": {"kind": "gear", "slot": "pencil", "price": 140, "attack": 1, "shape": "wood", "colour": "#3a3638"},
+		"steel_nib": {"kind": "gear", "slot": "pencil", "price": 220, "attack": 2, "shape": "wood", "colour": "#8fa3b5"},
+		"two_ends": {"kind": "gear", "slot": "pencil", "price": 260, "attack": 1, "shape": "wood", "colour": "#c8483a"},
+		"moon_chalk": {"kind": "gear", "slot": "pencil", "price": 320, "attack": 1, "shape": "wood", "colour": "#e8e4f4"},
+		"straw_hat": {"kind": "gear", "slot": "head", "price": 80, "defence": 1, "shape": "cloth", "colour": "#d8b45a"},
+		"lamp_cap": {"kind": "gear", "slot": "head", "price": 180, "health": 15, "shape": "cloth", "colour": "#e0a03c"},
+		"bell_collar": {"kind": "gear", "slot": "neck", "price": 120, "shape": "ring", "colour": "#c9a24a"},
+		"sailor_knot": {"kind": "gear", "slot": "neck", "price": 200, "defence": 2, "shape": "ring", "colour": "#4f7fa8"},
+		"rope_belt": {"kind": "gear", "slot": "belt", "price": 70, "health": 15, "shape": "cloth", "colour": "#b08a5a"},
+		"ink_belt": {"kind": "gear", "slot": "belt", "price": 160, "shape": "cloth", "colour": "#3b4a7a"},
+		"ferry_belt": {"kind": "gear", "slot": "belt", "price": 240, "health": 10, "defence": 1, "shape": "cloth", "colour": "#8a5634"},
+		"spring_shoes": {"kind": "gear", "slot": "tool", "price": 150, "shape": "wood", "colour": "#5fa86a"},
+		"umbrella": {"kind": "gear", "slot": "tool", "price": 170, "shape": "wood", "colour": "#c86a8a"},
+		"hook_line": {"kind": "gear", "slot": "tool", "price": 160, "shape": "wood", "colour": "#7a8a94"},
+		"lamp_oil": {"kind": "gear", "slot": "tool", "price": 130, "companion": 4, "shape": "wood", "colour": "#ffc452"},
+		"kneaded_eraser": {"kind": "gear", "slot": "tool", "price": 190, "shape": "wood", "colour": "#b9b4c4"},
+		"fish_soup": {"kind": "food", "price": 40, "heals": 120, "shape": "bread", "colour": "#d98a4a"},
+		"ink_tea": {"kind": "food", "price": 35, "heals": 10, "always": true, "shape": "ring", "colour": "#3b4a7a"},
+		"pepper_bun": {"kind": "food", "price": 45, "heals": 20, "always": true, "shape": "bread", "colour": "#d8483a"},
+		"moon_sugar": {"kind": "food", "price": 60, "heals": 40, "always": true, "shape": "ring", "colour": "#e8e4f4"},
+		"little_bell": {"kind": "thing", "shape": "ring", "colour": "#c9a24a"}
 	},
 	"patterns": {
 		"reed_scarf": {"makes": "reed_scarf", "of": {"reed": 3, "thread": 1}}

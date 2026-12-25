@@ -13,6 +13,8 @@ signal wheeled(hits: int)
 signal licked(what: Object)
 signal dodged(kind: String, from: CmbFoe)            # a perfect one, see RemiDodge
 
+const SAILS: float = 0.016                  # body heights he falls in a step under the umbrella
+const HOT: float = 1.25
 const THROWN_FROM: int = 3                 # a blow so heavy throws him onto his back (ActWeight.HEAVY)
 const THROWN: Vector2 = Vector2(4.6, 7.2)      # body heights a second: back and up
 const STEPS_BACK: Vector2 = Vector2(1.7, 1.5)       # what lighter blows do: he hops back, body heights a second, twice as much for one of middle weight
@@ -80,6 +82,7 @@ var _turned: bool = false
 var _tailwind: int = 0                     # steps in which he runs faster, Rose's gift after a dodge
 var _dew: int = 0                          # the last twenty of a chain that brought mana
 var gifts: Dictionary = {}                 # what his skills give together (SkillBook.sums)
+var hot: int = 0                           # steps in which he strikes harder: a pepper bun
 var _luck := RandomNumberGenerator.new()
 var _answers: int = 0                      # steps in which a stroke after a repel still counts twice
 
@@ -101,6 +104,9 @@ func gifted(sum: Dictionary) -> void:
 
 func _step() -> void:
 	_answers = maxi(_answers - 1, 0)
+	hot = maxi(hot - 1, 0)
+	if gifts.has("glide") and st == "air" and held & ActInput.JUMP and vel.y > SAILS * feel.size.y:
+		vel.y = SAILS * feel.size.y                # under his umbrella
 	sharp = maxi(sharp - 1, 0)
 	_tailwind = maxi(_tailwind - 1, 0)
 	if st == "attack" and gifts.has("flow") and _steps % 7 == 0 and CmbCounter.current != null and CmbCounter.current.count >= 30 and not attack.is_active(t):
@@ -242,6 +248,8 @@ func _hit_with(r: Rect2i) -> void:
 	var blow := attack
 	if _answers > 0 and gifts.has("answer") or gifts.has("crit") and _luck.randf() < float(gifts.crit):
 		blow.damage = roundi(usual * 2.0)
+	if hot > 0:
+		blow.damage = roundi(blow.damage * HOT)
 	if sharp > 0:
 		blow.damage = roundi(blow.damage * RemiDodge.TIMES)
 	if attack.name == "full_stop" and not connected and vel.y > 0.0:

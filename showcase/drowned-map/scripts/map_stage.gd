@@ -121,7 +121,8 @@ func edges() -> float:
 func _spots() -> void:
 	var g := place.ground
 	for word: String in row.get("spots", {}):
-		g.spawns[word] = [stands(float(row.spots[word][0]))]
+		var at: Array = row.spots[word]              # [x], or [x, height over the base line] for a ledge
+		g.spawns[word] = [stands(float(at[0])) if at.size() == 1 else Vector2(float(at[0]), stands_from(float(at[0]), up(float(at[1]) + 40.0)))]
 	g.spawns["L"] = [stands(190.0)]
 	g.spawns["R"] = [stands(place.level.wide - 190.0)]
 	g.spawns["P"] = [stands(float(row.begins))]

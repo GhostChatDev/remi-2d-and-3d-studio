@@ -108,11 +108,32 @@
 			"voice": 0.98,
 			"places": [
 				{
+					"when": "cleared nets",
+					"room": "market",
+					"letter": "H"
+				},
+				{
 					"room": "landing",
 					"letter": "H"
 				}
 			],
 			"talks": [
+				{
+					"when": "cleared nets and quest soup done and not heard henna_soup",
+					"talk": "henna_soup"
+				},
+				{
+					"when": "cleared nets and quest soup new",
+					"talk": "henna_market"
+				},
+				{
+					"when": "cleared nets and quest soup on",
+					"talk": "henna_waits"
+				},
+				{
+					"when": "cleared nets",
+					"talk": "henna_shop"
+				},
 				{
 					"when": "flag dark and not heard henna_dark",
 					"talk": "henna_dark"
@@ -149,6 +170,11 @@
 			"voice": 1.22,
 			"places": [
 				{
+					"when": "cleared nets",
+					"room": "market",
+					"letter": "W"
+				},
+				{
 					"when": "flag odo_gone",
 					"room": "landing",
 					"letter": "Y"
@@ -159,6 +185,22 @@
 				}
 			],
 			"talks": [
+				{
+					"when": "cleared nets and quest wicks done and not heard wick_lit",
+					"talk": "wick_lit"
+				},
+				{
+					"when": "cleared nets and quest wicks new",
+					"talk": "wick_market"
+				},
+				{
+					"when": "cleared nets and quest wicks on",
+					"talk": "wick_waits"
+				},
+				{
+					"when": "cleared nets",
+					"talk": "wick_shop"
+				},
 				{
 					"when": "flag dark and not heard wick_dark",
 					"talk": "wick_dark"
@@ -195,11 +237,32 @@
 			"voice": 0.88,
 			"places": [
 				{
+					"when": "cleared nets",
+					"room": "market",
+					"letter": "K"
+				},
+				{
 					"room": "landing",
 					"letter": "K"
 				}
 			],
 			"talks": [
+				{
+					"when": "cleared nets and not heard kesra_market",
+					"talk": "kesra_market"
+				},
+				{
+					"when": "cleared nets and quest bell done and not heard kesra_bell",
+					"talk": "kesra_bell"
+				},
+				{
+					"when": "cleared nets and quest bell new",
+					"talk": "kesra_asks"
+				},
+				{
+					"when": "cleared nets",
+					"talk": "kesra_shop"
+				},
 				{
 					"when": "flag dark and not heard kesra_dark",
 					"talk": "kesra_dark"

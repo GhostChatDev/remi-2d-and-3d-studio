@@ -391,3 +391,99 @@ if flag nerin
 == nets_done
 remi glad: nets_done.1    # "That was like breaking plates, only allowed."
 mote: nets_done.2    # "Listen. Up ahead somebody is shouting prices. In the middle of the night."
+
+== market_first
+mote surprised: market_first.1    # "Lampions! Somebody hung up lampions, in the middle of the dark!"
+remi glad: market_first.2    # "And I smell cake. I know that cake."
+
+== henna_market
+henna glad: henna_market.1    # "Remi! They all wanted to sit at home and be afraid. I said: then be afraid in a boat, and bring the flour."
+> henna_market.2    # "What have you got?"
+	henna: henna_market.3    # "Everything that's warm."
+	* shop henna
+> henna_market.4    # "Can I help?"
+	henna: henna_market.5    # "Thirty hungry people and nothing to stir with. Five reeds, long ones."
+	* start soup
+
+== henna_waits
+henna: henna_waits.1    # "Five reeds. You find them wherever something has been chewing."
+> henna_waits.2    # "What have you got?"
+	* shop henna
+> henna_waits.3    # "I'm still looking."
+	henna glad: henna_waits.4    # "Then look with something in your stomach."
+
+== henna_soup
+henna glad: henna_soup.1    # "That's a proper spoon. Two pots for you, and don't argue."
+remi: henna_soup.2    # "I wasn't going to argue."
+
+== henna_shop
+henna: henna_shop.1    # "Eat it when it hurts, not before. The tea is different, that's for the head."
+> henna_shop.2    # "What have you got?"
+	* shop henna
+> henna_shop.3    # "Nothing, thank you."
+	henna: henna_shop.4    # "That's what thin people say."
+
+== wick_market
+wick worried: wick_market.1    # "I came by boat. In the dark. I want somebody to know that."
+remi glad: wick_market.2    # "I know it now."
+wick: wick_market.3    # "I've got pencils. Good ones. I can't write with them, my hands shake."
+> wick_market.4    # "Show me."
+	* shop wick
+> wick_market.5    # "Can I help?"
+	wick: wick_market.6    # "My lamps have no wicks. Funny, isn't it? Four threads, and I could light the whole pier."
+	* start wicks
+
+== wick_waits
+wick: wick_waits.1    # "Four threads. Old nets are full of them."
+> wick_waits.2    # "Show me the pencils."
+	* shop wick
+> wick_waits.3    # "I'm still looking."
+	wick: wick_waits.4    # "Take your time. I'm not rowing back before it's light."
+
+== wick_lit
+wick glad: wick_lit.1    # "Look. Look at that! All of them. I did that in the dark."
+remi glad: wick_lit.2    # "You did. Here, on the ferry road."
+wick: wick_lit.3    # "Take the oil. For the moth. He burns much too low."
+
+== wick_shop
+wick: wick_shop.1    # "Soft ones, hard ones, and one that nobody sharpened yet."
+> wick_shop.2    # "Show me."
+	* shop wick
+> wick_shop.3    # "Another time."
+	wick: wick_shop.4    # "They won't run away. They roll, at most."
+
+== kesra_market
+kesra: kesra_market.1    # "Frog. You're wet, and there's a thread of net on your ear."
+remi: kesra_market.2    # "I haven't got any ears."
+kesra glad: kesra_market.3    # "Then it's somewhere else. Listen. The three ferries came past here. Nobody was rowing."
+> kesra_market.4    # "Nobody?"
+	kesra: kesra_market.5    # "Somebody walked ahead of them on the bank, with a lantern that doesn't shine. It drinks. Wherever he held it, a lamp went out."
+> kesra_market.6    # "Did you see Odo?"
+	kesra sad: kesra_market.7    # "He rowed after them. And ahead of them walked somebody with a lantern that doesn't shine. It drinks. Wherever he held it, a lamp went out."
+kesra: kesra_market.8    # "They drifted up to the mill. If you go there, don't go like that. Put something on."
+* set warden_told
+
+== kesra_asks
+kesra: kesra_asks.1    # "Clothes, belts, things that jump. And I lost something."
+> kesra_asks.2    # "Show me."
+	* shop kesra
+> kesra_asks.3    # "What did you lose?"
+	kesra: kesra_asks.4    # "My bell. The cat carried it up on the nets and lies there as if it were hers."
+	* start bell
+
+== bell_found
+remi surprised: bell_found.1    # "She didn't even open an eye."
+
+== kesra_bell
+kesra glad: kesra_bell.1    # "There it is. It hasn't rung since I stopped going out on the water."
+> kesra_bell.2    # "It's ringing now."
+	kesra: kesra_bell.3    # "So it is. Don't tell anybody. Here, I tied this for somebody who does go out."
+> kesra_bell.4    # "Would you go out again?"
+	kesra: kesra_bell.5    # "Ask me when there's light on it. Here, this knot has never come undone."
+
+== kesra_shop
+kesra: kesra_shop.1    # "Try it on. If it squeaks, it's new."
+> kesra_shop.2    # "Show me."
+	* shop kesra
+> kesra_shop.3    # "Just looking."
+	kesra: kesra_shop.4    # "Looking is free. Falling in isn't."

@@ -9,6 +9,7 @@ const FILE: String = "res://game/data/skills.json"
 const BRANCHES: Array[String] = ["agi", "str", "int"]
 
 static var _all: Dictionary = {}
+static var _gear: Dictionary = {}
 
 
 static func book() -> Dictionary:
@@ -51,8 +52,19 @@ static func learn(tale: TalGame, id: String) -> bool:
 	return true
 
 
+## What gear and food do beside their numbers (data/gear.json).
+static func gear(item: String) -> Dictionary:
+	if _gear.is_empty():
+		_gear = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/gear.json"))
+	return _gear.get(item, {})
+
+
 static func sums(tale: TalGame) -> Dictionary:
 	var out := {}
+	for item: String in tale.now.wears.values():
+		var g: Dictionary = gear(item).get("gives", {})
+		for word: String in g:
+			out[word] = out.get(word, 0) + g[word]
 	for id: String in tale.now.skills:
 		for word: String in row(id).get("gives", {}):
 			out[word] = out.get(word, 0) + row(id).gives[word]
@@ -85,6 +97,8 @@ static func arms(list: CmbList, sum: Dictionary) -> void:
 		var m: Dictionary = list.moves[id]
 		if m.get("damage") != null:
 			m.damage = roundi(float(m.damage) * (1.0 + float(sum.get("damage", 0.0))))
+		if m.get("knock") != null and sum.has("heavy"):
+			m.knock = float(m.knock) * (1.0 + float(sum.heavy))
 		if quick < 1.0:
 			for word: String in ["startup", "recovery", "go_on", "go_on_miss", "jump", "roll"]:
 				if m.has(word) and float(m[word]) > 3.0:
@@ -94,3 +108,5 @@ static func arms(list: CmbList, sum: Dictionary) -> void:
 static func strengthens(feel: ActFeel, sum: Dictionary) -> void:
 	feel.run_speed *= 1.0 + float(sum.get("run", 0.0))
 	feel.dash_speed *= 1.0 + float(sum.get("roll", 0.0))
+	feel.jump_height *= 1.0 + float(sum.get("leap", 0.0))
+	feel.air_jump_height *= 1.0 + float(sum.get("leap", 0.0))

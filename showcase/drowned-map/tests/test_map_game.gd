@@ -2,8 +2,8 @@ extends TestKit
 ## All of it with keys, from the title to the first lamp: once in a good way, once in a clumsy one. On the way it is saved, left and gone on with.
 ##   -- only=good      -- say=1 tells what happened when
 
-const MOST: int = 60 * 60 * 23          # 14 minutes to the end of the jetties, four for the toll house, five for the nets
-const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets"]
+const MOST: int = 60 * 60 * 24          # 14 minutes to the end of the jetties, four for the toll house, five for the nets
+const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market"]
 
 var words: Dictionary = {}
 
@@ -58,7 +58,7 @@ func _play(good: bool, slow: bool = false) -> void:
 		last = at
 		if "jetties" in game.tale.now.cleared and not words.has("jetties"):
 			words["jetties"] = i
-		if "nets" in game.tale.now.cleared and game.screens.top == null and game.moments.runs == "":
+		if "market" in game.tale.now.cleared and game.screens.top == null and game.moments.runs == "":
 			break
 		if since > 60 * 100:
 			print("  foes left: ", game.stage.scene.crowd.alive().map(func(f: CmbFoe) -> String: return "%s %d,%d %s %s" % [f.get("kind_name"), f.position.x, f.position.y, f.st, f.hp]), " fights ", game.play.fights, " turns ", game.stage.scene.crowd.turns)
@@ -68,7 +68,7 @@ func _play(good: bool, slow: bool = false) -> void:
 		for one: Array in bot.log:
 			print("  %5.1f s  %s" % [one[0] / 60.0, one[1]])
 	var f := bot.facts
-	print("  %s: %.1f minutes, chain %d, health lost %d, water %d, fell %d, keys %d, level %d" % [name_, bot.steps / 3600.0, f.chain, f.hurt, f.falls, f.deaths, f.presses, game.tale.now.level])
+	print("  %s: %.1f minutes, chain %d, health lost %d, water %d, fell %d, keys %d, level %d, gold %d" % [name_, bot.steps / 3600.0, f.chain, f.hurt, f.falls, f.deaths, f.presses, game.tale.now.level, game.tale.now.coins])
 	for room in ROOMS:
 		check(seen.has(room), "%s: he came to %s" % [name_, room])
 	check("lamp_lit" in game.tale.now.flags and "told" in game.tale.now.flags, name_ + ": the first lamp burns")

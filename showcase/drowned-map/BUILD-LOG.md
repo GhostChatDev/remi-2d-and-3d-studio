@@ -10,6 +10,11 @@ Newest on top: what is built, what is weak, what was not checked. The long notes
 | 1.8 the nets | playable: eel hands through the planks, the riddle "Water that doesn't run", Nerin joins and fights along with ball, wave and frost breath |
 | 1.8 to the end of story 1, story 2 | open; order in `PRODUCTION.md` |
 
+## 1.9 The night market (26 December 2026)
+**There:** a quiet pier with lampions; Henna (food), Wick (pencils) and Kesra (clothes and tools) sell; three small jobs (soup, wicks, bell). Five places for gear: pencil, head, neck, belt, tool. What gear and food do beside numbers stands in `data/gear.json` and is added up by `SkillBook.sums`. A spot in `rooms.json` may have a height: `"G": [2330, 566]`.
+**Prices:** robots come with about 470 gold; all goods together cost about 3,000.
+**Not done:** clothes and pencils are not seen on Remi; tools open no hidden places yet.
+
 ## Thumbs, graphics, frames (25 December 2026)
 **There:** a joystick and a fan of buttons round the right thumb (`data/touch.json`, `spots`), a page Touch controls (stick stays or follows, size, clearness, buzz) and a page where each button is dragged and made larger (`map_page_layout.gd`, kept in `MapSettings.places`). Graphics: Auto, Low, Medium, High, Ultra. Frames per second: 30, 60, Max.
 **Not done:** no thumb button for Nerin; never tried on a real phone.

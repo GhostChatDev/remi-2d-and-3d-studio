@@ -12,6 +12,7 @@ evening_sky: waves veil bank
 evening_sky jetties: bars veil bank
 evening_sky toll_house: waves veil bank
 evening_sky nets: veil waves
+evening_sky market: veil feathers
 wind: 0.3
 weather: haze
 veil: 2.2
@@ -58,3 +59,7 @@ thing tollhouse: kind=house high=760 wide=800 roof=slate wood=tar stilts=0.16
 thing mill: kind=beacon high=1040 wide=420 roof=slate wall=stone wood=tar
 thing pillar: kind=pillar high=520 wide=84 stone=gray leaf=blue moss=0.2
 thing arch: kind=arch high=480 wide=440 stone=gray leaf=blue moss=0.3
+thing stall_henna: kind=stall high=310 wide=350 stripe=c8553d seed=3
+thing stall_kesra: kind=stall high=320 wide=360 stripe=2f8f8a seed=5
+thing stall_wick: kind=stall high=300 wide=340 stripe=d9a13a seed=8
+thing tub: kind=tub high=92 bloom=e2637a

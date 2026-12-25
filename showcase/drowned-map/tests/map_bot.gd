@@ -228,7 +228,7 @@ func _goes(row: Dictionary) -> void:
 	if row.is_empty():
 		if job and game.stage.room == "willow_bank" and game.room.thing("old_letter") != null:
 			_uses("old_letter")
-		elif game.stage.room != "nets":
+		elif game.stage.room != "market":
 			_walk(game.stage.wide() + 200.0)
 		return
 	match row.do:
@@ -281,6 +281,7 @@ func _asks(row: Dictionary) -> void:
 		"chest": _uses("chest")
 		"compass": _uses("odo_compass")
 		"asks": _uses("toll_keeper")
+		"kesra": _uses("kesra")
 		"note": _uses("note")
 		"riddle", "gives": _uses("nerin")
 		"bottle": _uses("river_bottle")
