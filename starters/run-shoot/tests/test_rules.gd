@@ -192,6 +192,9 @@ func _sky() -> void:
 		await _again()
 		hero.god = true
 		var x := int(hero.position.x / room.map.tile) + 6
+		for k in 10:                               # whatever this room has up there gives way
+			for row in 9:
+				room.map.cells[row * room.map.cols + x - 2 + k] = ActMap.AIR
 		for k in 6:
 			for deep in 2:
 				room.map.cells[(high + deep) * room.map.cols + x + k] = ActMap.SOLID
