@@ -11,6 +11,12 @@ const lines = (was, now) => X.lines(was, now).join('; ');
 const SAID = {
   // the room of the first game
   room: [
+    // the thing that is too loud or too hard has a name in the other language too: only that dial moves
+    ['die Ger\u00e4usche sind zu laut', 'free', 'Sounds 8 to 6'], ['Ger\u00e4usche leiser', 'free', 'Sounds 8 to 6'], ['die T\u00f6ne sind zu leise', 'free', 'Sounds 8 to 10'], ['Musik aus, Ger\u00e4usche an', 'free', 'Tune: No tune'],
+    ['de geluiden zijn te hard', 'free', 'Sounds 8 to 6'], ['les sons sont trop forts', 'free', 'Sounds 8 to 6'], ['los sonidos est\u00e1n muy altos', 'free', 'Sounds 8 to 6'],
+    ['das Spiel ist zu schwer', 'free', 'Foes 1 to 0'], ['das Spiel ist schwer', 'free', 'Foes 1 to 0'], ["les ennemis sont trop forts", 'ask', ''], ['mach das Spiel leichter', 'free', 'Foes 1 to 0'], ['spiel als Ritter', 'free', 'Remi to Tin'], ['das Spiel ist zu schwierig', 'free', 'Foes 1 to 0'], ['das Spiel ist zu leicht', 'free', 'Foes 1 to 3'], ['het spel is te moeilijk', 'free', 'Foes 1 to 0'],
+    ["la musique n'est pas assez forte", 'free', 'Music 6 to 8'], ["la musique n'est pas si forte", 'free', 'Music 6 to 4'], ["il n'est pas assez rapide", 'free', 'Speed 50 to 70'],
+    ['call it Emma make it pink', 'ask', 'Name: Emma'], ['call it Emma make it glitter', 'ask', 'Name: Emma'], ['call it Make It Pink', 'free', 'Name: Make It Pink'],
     ['more jump less speed', 'free', 'Jump 50 to 70; Speed 50 to 30'], ['less jump, more speed', 'free', 'Jump 50 to 30; Speed 50 to 70'],
     ['moar jump less speeed', 'free', 'Jump 50 to 70; Speed 50 to 30'], ['higher jumps lower speed', 'free', 'Jump 50 to 70; Speed 50 to 30'],
     ['jump higher run faster', 'free', 'Jump 50 to 70; Speed 50 to 70'], ['run slower jump higher', 'free', 'Jump 50 to 70; Speed 50 to 30'],

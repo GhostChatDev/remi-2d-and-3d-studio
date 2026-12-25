@@ -423,7 +423,7 @@
       // "Emma and make it glitter": he can not do it, and still nobody calls a game so
       if (/^(?:make (?:it|him|her|them|me|the|my|all|everything|some|an?)|(?:add|give|put|remove|delete|turn|change|set|let|paint)) \S/.test(next)) return { at: m.index, parts: got.parts || [next] };
     }
-    if ((m = /\s+(?=make (?:it|him|her) \S)/.exec(tail)) && !(got = parse(tail.slice(m.index + m[0].length), now)).order && Object.keys(got.changes).length) return { at: m.index, parts: got.parts };      // "call it Emma make it pink world"
+    if ((m = /\s+(?=make (?:it|him|her) \S)/.exec(tail))) { got = parse(tail.slice(m.index + m[0].length), now); return { at: m.index, parts: got.parts || [tail.slice(m.index + m[0].length)] }; }      // "call it Emma make it pink"
     return null;
   }
 
