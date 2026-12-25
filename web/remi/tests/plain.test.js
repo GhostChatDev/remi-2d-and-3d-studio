@@ -1,0 +1,46 @@
+// Sentences as beginners type them, found by a judge who had not built it: each was done the wrong way round, for nothing. [the wish, what may change: exactly this, or one of these; '' is nothing, and then somebody may be asked]
+'use strict';
+const test = require('node:test'), assert = require('node:assert'), path = require('node:path');
+const P = process.env.REMI_PAGE || path.join(__dirname, '../page'), page = (f) => require(path.join(P, f)), C = page('choices.js'), X = page('exact.js'), wish = page('wish.js'), H = page('helper.js');
+const first = C.first(), G = { room: first, run: C.change(first, { kind: 'endless-run' }), gun: C.change(first, { kind: 'run-shoot' }) };
+H.begin({ now: () => first, change: C.change });
+/** What the line below the game does with it. */
+const line = (g, t) => { const a = wish(t, g), kept = H.sure ? H.sure(t, a, g) : a; return X.lines(g, C.change(g, kept.changes)).join('; '); };
+
+const SAID = {
+  '"to" typed for "too"': { room: [
+    ['to many foes', 'Foes 1 to 0'], ['to many coins', 'Coins 10 to 4'], ['to loud', 'Music 6 to 4; Sounds 8 to 6'], ['he jumps to high', 'Jump 50 to 30'], ['he runs to fast', 'Speed 50 to 30'], ['he runs to slow', 'Speed 50 to 70'],
+    ['the screen shakes to much', 'Shake 50 to 30', 'Shake 50 to 15'], ['to dark', 'Morning to Noon'], ['to easy', 'Foes 1 to 3'], ['the music is to loud', 'Music 6 to 4'], ['the frog is to slow make him faster plz', 'Speed 50 to 70'], ['its to fast', 'Speed 50 to 30'], ['its way to fast', 'Speed 50 to 30', 'Speed 50 to 10', 'Speed 50 to 15'],
+    ['its to dark', 'Morning to Noon'], ['jump is to low', 'Jump 50 to 70'], ['its to dark i cant see anything', '', 'Morning to Noon'], ['to few coins', 'Coins 10 to 16'], ['set speed to high', '', 'Speed 50 to 70'], ['go back to dark', 'Morning to Night', ''], ['i want to run faster', 'Speed 50 to 70'], ['set the jump to 80', 'Jump 50 to 80']],
+    run: [['to many holes', 'Holes 50 to 25']], gun: [['to many foes', 'Foes 3 to 1']] },
+  'a "no" that only answers': { room: [
+    ['no i want more coins', 'Coins 10 to 16'], ['no make him faster', 'Speed 50 to 70'], ['no, m\u00e1s monedas', 'Coins 10 to 16'], ['no i said more foes', 'Foes 1 to 3'], ['no wait add more foes', 'Foes 1 to 3'], ['nein ich will mehr M\u00fcnzen', 'Coins 10 to 16'], ['nee, meer munten', 'Coins 10 to 16'], ['non, plus de pi\u00e8ces', 'Coins 10 to 16'],
+    ['no more foes', 'Foes 1 to 0'], ['no foes', 'Foes 1 to 0'], ['no, no foes', 'Foes 1 to 0'], ['no coins and foes', 'Foes 1 to 0; Coins 10 to 0'], ['no music', 'Tune: No tune'], ['no', '']],
+    run: [['no i want more coins', 'Coins 50 to 75']], gun: [['no i want more foes', 'Foes 3 to 5']] },
+  'a complaint is never answered with more of it': { room: [
+    ['the screen shake makes me sick', 'Shake 50 to 0', 'Shake 50 to 30'], ['get rid of the shaking', 'Shake 50 to 0'], ['nothing should shake', 'Shake 50 to 0'], ['i hate the shaking', 'Shake 50 to 0', 'Shake 50 to 30'], ['the shake is bad', 'Shake 50 to 0', 'Shake 50 to 30'], ['enough shaking', 'Shake 50 to 0', 'Shake 50 to 30'], ['shaking gives me a headache', 'Shake 50 to 0', 'Shake 50 to 30', ''],
+    ['get rid of jumping', '', 'Jump 50 to 0'], ['i hate jumping', '', 'Jump 50 to 0'], ['nothing should jump', '', 'Jump 50 to 0'], ['i hate the dark', '', 'Morning to Noon'], ['too much night', ''], ['i hate coins', '', 'Coins 10 to 0'], ['the foes are annoying', '', 'Foes 1 to 0'],
+    ['not enough shaking', 'Shake 50 to 70'], ['more shaking', 'Shake 50 to 70'], ['the music is bad', '', 'Tune: Clockwork', 'Tune: Moonlit pond']], run: [['i hate the holes', '', 'Holes 50 to 0', 'Holes 50 to 25']] },
+  'half understood is not half done the wrong way': { room: [
+    ['i want 3 foes not 1', '', 'Foes 1 to 3'], ['twee keer zo snel', '', 'Speed 50 to 100'], ['halb so schnell', '', 'Speed 50 to 0', 'Speed 50 to 2', 'Speed 50 to 5'], ["l'\u00e9cran tremble trop", '', 'Shake 50 to 30', 'Shake 50 to 15'], ['la musique plus douce', '', 'Music 6 to 4'], ['er schl\u00e4gt zu schwach', '', 'Weight of a blow 50 to 70'], ['fester schlagen', '', 'Weight of a blow 50 to 70'], ['speed-10', '', 'Speed 50 to 40'], ['turn the shaking down like an owl would', ''], ['jumpp higer', 'Jump 50 to 70'], ['jump higher over the spikes', 'Jump 50 to 70'], ['empty room', 'Room: all empty now'], ['more coins, and put a wooden bridge up high', 'Coins 10 to 16']] },
+  'numbers': { room: [
+    ['speed x 3', '', 'Speed 50 to 100'], ['half jump', '', 'Jump 50 to 0', 'Jump 50 to 1'], ['raise foes by 2', 'Foes 1 to 3'], ['raise the coins by 5', 'Coins 10 to 15'], ['increase foes by 1', 'Foes 1 to 2'], ['lower coins by 3', 'Coins 10 to 7'], ['coins-3', 'Coins 10 to 7'], ['coins -3', 'Coins 10 to 7'], ['raise jump by 10', 'Jump 50 to 60'], ['coins x 2', '', 'Coins 10 to 20']] },
+  'a name ends where the next wish begins': { room: [
+    ['call it Tom make it night and jump higher', 'Name: Tom; Morning to Night; Jump 50 to 70'], ['ll\u00e1malo Leo y hazlo de noche', 'Name: Leo; Morning to Night'], ['appelle-le Max et fais la nuit', 'Name: Max; Morning to Night'], ['noem het Leo en maak het donker', 'Name: Leo; Morning to Night'], ['nenne es Tom und mach es Nacht', 'Name: Tom; Morning to Night'],
+    ['call it Tom. Make it night.', 'Name: Tom; Morning to Night'], ['call it Ben & make it evening', 'Name: Ben; Morning to Evening'], ['its name is Leo and he is a knight', 'Name: Leo; Remi to Tin'], ['call it Tom and Jerry', 'Name: Tom and Jerry'], ['call it Dr. Frog', 'Name: Dr. Frog'], ['call it Max und Moritz', 'Name: Max und Moritz'], ['call it Fire & Ice', 'Name: Fire & Ice', 'Name: Fire and Ice']] },
+  'so very dark is too dark': { room: [
+    ['est\u00e1 muy oscuro', 'Morning to Noon'], ['es muy oscuro', 'Morning to Noon'], ['demasiado oscuro', 'Morning to Noon'], ['la m\u00fasica est\u00e1 muy alta', 'Music 6 to 4'], ['es ist sehr dunkel', 'Morning to Noon'], ["c'est tr\u00e8s sombre", 'Morning to Noon'], ['it is so dark', 'Morning to Noon'], ['make it very dark', 'Morning to Night'], ['hazlo muy oscuro', 'Morning to Night', '']] },
+  'loud or strong, each in its place': { room: [
+    ['harder springen', '', 'Jump 50 to 70'], ['harder slaan', '', 'Weight of a blow 50 to 70'], ['harder rennen', '', 'Speed 50 to 70'], ['muziek harder', 'Music 6 to 8']], gun: [['le boss est trop fort', '', 'Boss 50 to 25', 'Boss 50 to 30', 'The big one 50 to 30']] }
+};
+for (const what of Object.keys(SAID)) test(what, () => {
+  const wrong = [];
+  for (const g of Object.keys(SAID[what])) for (const [t, ...may] of SAID[what][g]) { const did = line(G[g], t); if (!may.includes(did)) wrong.push(`${g}: "${t}" gives "${did}", not "${may.join('" or "')}"`); }
+  assert.deepStrictEqual(wrong, []);
+});
+test('what he leaves out he says', () => {
+  const five = C.change(first, wish('5 foes', first).changes);
+  assert.match(wish('20% more coins', first).says, /20%/); assert.match(wish('five foes at the light', five).says, /at the light/); assert.strictEqual(H.sort('five foes at the light', five).way, 'ask');
+  assert.notStrictEqual(wish('is it possible to have more foes', first).act, 'way'); assert.strictEqual(wish('is it possible?', first).act, 'way'); assert.strictEqual(wish('is it possible to win', first).act, 'way');
+  assert.doesNotMatch(wish('le boss est trop fort', G.gun).says, /How loud/);
+});

@@ -83,6 +83,16 @@
     if (!a.order && !(!some && (a.left || []).length) && (a.act && !some && !(vague && !known(text, {})) || !some && (words.question(text) || known(text, {})) || has(ACTS, a.act))) return { way: 'answer', act: !!a.act };
     return { way: 'ask' };
   }
+  /* The line below the game does what he understands at once. More or less of something is only done when every word beside it is known: "turn it down like an owl would" is no guess for him. What he left out and says so may stand there. */
+  var MILD = /\b(?:over (?:a |the )?(?:houses?|spikes|foes|walls?|holes?)|steps|their|power|spit|bigg?er|empty|leaps?|blank|clean)\b/gi;
+  function sure(text, a, game) {
+    var c = a.changes || {}, to, how = '', rest; if (!Object.keys(c).length || a.act && a.act !== 'noise' || has(c, 'kind')) return a;
+    to = host.change(game, c); how = Object.keys(named.changed(game, to)).filter(function (k) { return /^(?:count|road|gun|feel|foes)\.|^sound\.(?:music|loud)$/.test(k); }).length;
+    if (!how) return a;
+    rest = named.clear(text).replace(TOO, function (all, a) { return a + ' too '; }); (a.order ? a.order.split(', ') : []).concat(a.left || []).forEach(function (r) { if (/\D/.test(r)) rest = rest.replace(new RegExp(r.replace(/[^a-z0-9 ]/gi, '.'), 'i'), ' '); });
+    if (known(rest.replace(/\b(?:because|cause|so that|for) .+$/i, ' ').replace(MILD, ' '), c)) return a;
+    return { changes: {}, says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: text, pose: 'think', unsure: true };
+  }
   /** What he says to the part that he does himself. */
   function alone(text, game, how) { var a = wish(text, game, how); return a.order ? '' : a.says; }
   var ACTS = { 'new': 1, copy: 1, drop: 1, surprise: 1 };
@@ -347,6 +357,6 @@
   function told(wish, was, to, half) { remember(wish, was, to, KEPT, false, half); }
   function forget() { var r = run; if (r) cut(r); seen = null; visit = []; last = { text: '', agent: '', mine: [] }; if (me.at !== 'box' || me.note) show('box'); return !!r; }
 
-  Remi.helper = { begin: function (h) { host = Object.assign({ change: C.change, how: function () { return {}; }, hidden: function () { return false; }, half: function () {} }, h); large = {}; me = { at: 'box', n: me.n + 1, note: null, work: null, card: null }; run = null; seen = null; visit = []; back = { text: '', at: 0 }; }, sort: sort, lay: lay, go: go, once: once, force: force, stop: stop, take: take, keep: keep, undo: undo, gone: gone, forget: forget, leave: leave, doer: doer, told: told, moved: moved, drawn: drawn, working: function () { return !!run; }, state: function () { return me; } };
+  Remi.helper = { begin: function (h) { host = Object.assign({ change: C.change, how: function () { return {}; }, hidden: function () { return false; }, half: function () {} }, h); large = {}; me = { at: 'box', n: me.n + 1, note: null, work: null, card: null }; run = null; seen = null; visit = []; back = { text: '', at: 0 }; }, sort: sort, sure: sure, lay: lay, go: go, once: once, force: force, stop: stop, take: take, keep: keep, undo: undo, gone: gone, forget: forget, leave: leave, doer: doer, told: told, moved: moved, drawn: drawn, working: function () { return !!run; }, state: function () { return me; } };
   if (node) module.exports = Remi.helper;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

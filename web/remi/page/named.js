@@ -16,6 +16,18 @@
   var THANKS = /[\s,.!;:]+(?:and )?(?:many )?(?:thanks?(?: (?:you|u))?(?: (?:so|very) much| a (?:lot|million))?|thx|tysm|danke(?:schon| schon| sehr)?|gracias|muchas gracias|merci(?: beaucoup)?|dank je(?: wel)?|dank u(?: wel)?|dankjewel|bedankt)(?:,? remi)?[\s!.:)]*$/i, LAUGH = /[\s,.!;:]+(?:lol|haha\w*|hehe\w*|xd|:\)|:d|<3)[\s!.]*$/i, PLEASE = /[\s,.!;:]+(?:and )?(?:please|pls|plz|bitte|alsjeblieft|por favor|s'?il (?:te|vous) pla[i\u00ee]t)(?: and)?[\s!.]*$/i;
   var WHOM = /(?:,? |^)(?:for|in order to) (?:(?:my|a|an|the|our|his|her|this|some|small|little|young|younger|big|old|older|tiny|\d+|one|two|three|four|five|six|seven|eight|nine|ten|year|years|yrs?|-) ?)*(?:brothers?|sisters?|daughters?|sons?|kids?|kiddos?|child|children|girls?|boys?|toddlers?|babies|baby|friends?|mum|mom|dad|mama|papa|gran(?:ny|ny|dma|dpa|d)?|nephews?|nieces?|beginners?|year ?-?olds?|me|us)\b(?: please)?(?=[\s,.!:]*$|[,:]| and )[:,]?|\b(?:he|she) is (?:only |just )?(?:\d+|three|four|five|six|seven|eight|nine|ten)(?: years? old)?(?:,| and| so)? (?=\S)/gi;
   var MINE = /,? (?:f(?:u|ue|\u00fc)r mich|pour moi|para m(?:i|\u00ed)|voor m(?:ij|e))(?=[\s.!]*$)/i, KIND = /[\s,.!]+(?:bitte|alsjeblieft|alstublieft|por favor|s'?il (?:te|vous) pla[i\u00ee]t)[\s.!]*$/i;
+  /* What is typed in a hurry, and would be done the other way round: "to many foes" are too many, a "no" before a sentence only answers, "raise foes by 2" are two more. */
+  var WORDY = 'loud|quiet|silent|strong|weak|hard|difficult|easy|fast|quick|slow|high|low|dark|bright|big|small|floaty|snappy|heavy|soft|scary|sad', SET = /\b(?:set|change|turn|switch|go|goes|back|from|get|want|like|need|next|close|closer|up|down|put|make|bring|raise|lower|increase|reduce)\b/i;
+  var NO = /^(?:no+|nope|nah|nee|nein|non)(?:\s*[,;.!:-]+\s*|\s+)(?=(?:(?:i|we|he|she|it|its|you|they|make|let|give|add|put|turn|change|set|wait|please|sorry|the|that|this|my|ich|wir|mach|ik|wij|maak|je|fais|yo|quiero|haz)\b))|^(?:no+|nope|nah|nee|nein|non)\s*[,;.!:]\s*(?=\S)/i, SAID = /^(?:(?:wait|sorry|please|i (?:said|mean|meant)|i told you)\b[\s,.!:]*)+(?=\S)/i;
+  function typed(t) {
+    var out = t.replace(NO, ''); if (out !== t) { if (/^(?:no more|no)\b/i.test(t) && talk(out)) return t; out = out.replace(SAID, ''); }
+    out = out.replace(/\bto (?=(?:many|much|few)\b)/gi, 'too '); if (!SET.test(out)) out = out.replace(new RegExp('\\bto (?=(?:' + WORDY + ')\\b)', 'gi'), 'too '); else out = out.replace(new RegExp('(\\b(?:is|its|it\'s|are|was|feels?|looks?|way|much|bit)) to (?=(?:' + WORDY + ')\\b)', 'gi'), '$1 too ');
+    return out.replace(/\b(raise|increase|lower|reduce|decrease) (?:the |my |all )*(\w+) by (\d+)(?= *$|[,.]| and )/gi, function (all, verb, what, n) { return new RegExp('^' + THING + '$', 'i').test(what) ? n + (/^(?:r|i)/i.test(verb) && !/^red/i.test(verb) ? ' more ' : ' fewer ') + what : all; })
+      .replace(/([a-z]{3,})-(?=\d+(?:$|[\s,.%]))/gi, '$1 -').replace(/\bx (?=\d+(?:$|[\s,.]))/gi, 'x').replace(/(\b\d+ [a-z]+),? (?:and )?not \d+$/i, '$1');
+  }
+  /** Whoever hates a thing, or is sick of it, wants no more of it. */
+  var FEDUP = /\b(?:get rid of|got rid of|hates?|hated|sick|dizzy|bad|annoying|annoys|hurts?|headaches?|awful|terrible|horrible|nothing (?:should|shall|must|can)|nobody (?:should|shall|must|can))\b|^enough (?!foes|enem|coins|money)/i;
+
   /** A name stays as it was written; only small letters behind it are thanks: "call it Zoe please", but "call it Merci". */
   function clear(line) {
     var m = NAMING.exec(line), out = line.trim(), was, cut;
@@ -23,6 +35,7 @@
     was = out;
     while ((cut = out.replace(THANKS, '').replace(LAUGH, '')) !== out && /[a-z0-9]/i.test(cut)) out = cut.replace(PLEASE, '');      // "please and thank you"
     if (m) return NAMING.test(out) && /\s\S/.test(out.slice(NAMING.exec(out).index).replace(/^\S+(?: (?:it|him|her|this|(?:the|my|this) game|het|es|le jeu|das spiel|het spel))?(?= |$)/i, '')) && !/^[A-Z]/.test(was.slice(out.length).trim()) ? out.replace(/(\S) (?:please|pls|plz)$/, '$1') : was;
+    if (!talk(out)) out = typed(out);
     cut = out.replace(MINE, '').replace(KIND, '').replace(/\b(should|must)n['\u2019]?t\b/gi, '$1 not').replace(WHOM, ' ').replace(/\s+/g, ' ').trim();
     return /[a-z0-9]/i.test(cut) ? cut : out;
   }
@@ -98,6 +111,8 @@
     [re('\\b(?:too|less|not (?:so|that|as|too|very)|not) (?:' + MUCH + ')\\b(?! enough)|\\bmore (?:' + FEW + ')\\b|\\b(?:fewer|no more)\\b|\\bless\\b(?! (?:' + MUCH + '|' + FEW + ')\\b)|\\b(?:no|without) (?:\\w+ )?' + THING + '\\b|\\bnot (?:a lot|lots) of\\b|(?:^|\\s)- ?\\d|\\boff\\b'), -1],
     [re('\\b(?:too|less|not (?:so|that|as|too|very)|not) (?:' + FEW + ')\\b(?! enough)|\\bnot (?:' + MUCH + ') enough\\b|\\bnot enough\\b|\\bmore\\b(?! (?:' + FEW + ')\\b)|(?:^|\\s)\\+ ?\\d'), 1]];
   function against(t, did) {
+    if (FEDUP.test(t) && !/\b(?:more|less|fewer)\b/.test(t)) return Object.keys(did).some(function (k) { return /^world\./.test(k) || /^(?:count|road|gun|foes)\.|^sound\.(?:music|loud)$|^feel\./.test(k) && did[k] > 0; });
+    if (/\btoo much (?:night|day|dark|light|mist|fog)\w*\b/.test(t)) return true;
     if (/\bthan\b|\b(?:half|twice|double|only|but|instead)\b/.test(t)) return false;
     var way = WAYS.filter(function (w) { w[0].lastIndex = 0; return w[0].test(/\b(?:no|not any) more\b/.test(t) ? t.replace(/\b(?:no|not any) more\b/g, 'fewer') : t); }); if (way.length !== 1 || way[0][1] > 0 && /\b(?:not?|don'?t|never|stop|without)\b(?! enough)/.test(t.replace(/\bnot (?:\w+ )?(?:enough|slow|quiet|low|weak|few|little|easy|small)\b/g, ''))) return false;
     return Object.keys(did).some(function (k) { return /^(?:count|road|sound|gun|foes)\.|^feel\.(?!air)/.test(k) && k !== 'sound.tune' && did[k] === -way[0][1]; });
@@ -114,7 +129,7 @@
     if (/\b(?:dark|darker|bright|brighter|light|lighter) (?:hero|frog|knight|witch|wanderer|remi)\b/.test(t) && keys.every(function (k) { return /^world\./.test(k); })) out.wrong = true;      // "a dark hero" is no night
     if (WHICH.test(t) || SPREAD.test(t) || AGAIN.test(t) && !on(/^skills\./) || ALL_BUT.test(t.replace(/^please | please$/g, '')) && on(/^(count|road)\./) || against(t, did)) out.wrong = true;                                                                    // "coins that run away"
     if (out.wrong) return out;
-    if (on(/^count\./) && /\d ?(?:%|percent)/.test(t)) out.words.push('percent');                               // a part of them he does not reckon
+    if (on(/^count\./) && (spare = /\d+ ?(?:%|percent)/.exec(t))) { out.words.push('percent'); out.says = ' Exactly ' + spare[0] + ' I can not reckon.'; }      // a part of them he does not reckon
     if (on(/^count\.[foyr^]$/) && /\bthan\b/.test(t) && !/\b(?:more|less|fewer) than (?:\d|one|two|three|four|five|six|seven|eight|nine|ten)/.test(t)) out.words.push('than');
     if (on(/^(count|road)\./) && STUFF.test(t) && !ENDS.test(t) && !DEEP.test(t) && (place = PLACE.exec(t))) {
       if (keys.some(function (k) { return /^count\./.test(k) && did[k] < 0; }) && !/\b(?:less|fewer|few|many|no|not|without|only|just|remove|delete|erase|kill|destroy|clear|take|rid|out|away|off|gone|zero|0|half)\b/.test(t)) { out.wrong = true; return out; }      // "3 coins on the bridge" does not take seven away
@@ -131,6 +146,8 @@
     return out;
   }
 
-  Remi.named = { clear: clear, apart: apart, changed: changed, left: left, talk: talk };
+  /** The place that was named, or ''. */
+  function where(t) { var p = STUFF.test(t) && !ENDS.test(t) && !DEEP.test(t) && PLACE.exec(t); return p ? p[0] : ''; }
+  Remi.named = { fedup: FEDUP, where: where, clear: clear, apart: apart, changed: changed, left: left, talk: talk };
   if (node) module.exports = Remi.named;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

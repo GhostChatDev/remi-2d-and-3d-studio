@@ -54,7 +54,7 @@
     var m = /\b(\d+(?:\.\d+)?|two|three|four|five|ten) times\b|\b(\d+)x\b|\bx(\d+)\b/.exec(t);
     if (/\b(twice|double (the|his|my|as)|double (speed|volume|coins?|foes?|enemies|monsters?|spikes?))\b/.test(t)) return 2;
     if (/\btriple (the|his|my|as)\b|\btriple (speed|volume|coins|foes|enemies|spikes)\b/.test(t)) return 3;
-    if (/\bhalf (the|his|my|as|of|speed|volume)\b|\bhalve\b/.test(t)) return 0.5;
+    if (/\bhalf (the|his|my|as|so|of|speed|volume|jumps?|shak\w+)\b|\bhalve\b/.test(t)) return 0.5;
     return m ? +(WORDS[m[1]] || m[1] || m[2] || m[3]) : 0;
   }
 
