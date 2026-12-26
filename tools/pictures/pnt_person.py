@@ -4,8 +4,7 @@ import numpy as np
 from pnt_body import BUILDS, Body
 from pnt_brush import bright, mix, rgb, shadow, soft
 from pnt_extra import bag, cape, hat, mask, plates, scarf
-import pnt_hair
-import pnt_mesh as M
+import pnt_hair, pnt_mesh as M
 from pnt_mesh import Piece
 from pnt_read import number
 import pnt_wear as W

@@ -55,7 +55,7 @@ for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
 # The face from the brow down, height by height: half its width, how far ahead it comes, and where its under side ends behind (the line of the jaw, which rises to the ear).
 FACE = [(0.925, 0.1000, 0.1120, -0.030), (0.905, 0.1045, 0.1135, -0.030), (0.885, 0.1072, 0.1142, -0.030), (0.868, 0.1078, 0.1142, -0.016), (0.852, 0.1045, 0.1138, 0.002), (0.838, 0.0935, 0.1130, 0.018),
-        (0.825, 0.0785, 0.1118, 0.033), (0.813, 0.0605, 0.1100, 0.046), (0.803, 0.0420, 0.1070, 0.057), (0.796, 0.0265, 0.1025, 0.066), (0.791, 0.0150, 0.0955, 0.068)]
+        (0.825, 0.0785, 0.1118, 0.033), (0.813, 0.0605, 0.1100, 0.046), (0.803, 0.0420, 0.1070, 0.057), (0.796, 0.0265, 0.1040, 0.066), (0.791, 0.0150, 0.1000, 0.068)]
 
 
 def loft(rows, parts=64):
@@ -81,7 +81,7 @@ def loft(rows, parts=64):
 
 
 head = melt([egg((0, 0.905, 0.006), (0.108, 0.100, 0.110)), loft(FACE)], 0.0030, 64)
-more = [egg((0, 0.8475, 0.1130), (0.0052, 0.0046, 0.0068), 24)]
+more = [egg((0, 0.8490, 0.1098), (0.0068, 0.0064, 0.0082), 24)]
 for s in (-1, 1):
     ear = egg((0, 0, 0), (0.0085, 0.030, 0.021), 32)
     ear.rotation_euler = (-0.18, s * 0.45, s * -0.12)
@@ -94,7 +94,7 @@ for s in (-1, 1):
     bpy.ops.object.modifier_apply(modifier="dent")
     bpy.data.objects.remove(dent)
     more.append(ear)
-head = melt([head] + more, 0.0022, 14)
+head = melt([head] + more, 0.0022, 24)
 m = head.modifiers.new("light", "DECIMATE")
 m.ratio, m.use_symmetry, m.symmetry_axis = min(1.0, 3600 / (2 * len(head.data.polygons))), True, "X"
 bpy.ops.object.modifier_apply(modifier="light")
