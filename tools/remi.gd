@@ -65,7 +65,7 @@ func read(studio: String, path: String) -> Dictionary:
 	if not raw is Dictionary or not raw.has("remi"):
 		return {}
 	choices = _all.clean(raw)
-	if raw.has("room") and not choices.has("road") and (not raw.room is Array or raw.room != choices.room):
+	if raw.has("room") and not choices.has("road") and not choices.has("bout") and (not raw.room is Array or raw.room != choices.room):
 		notes.append("the room was mended: walls all round, one start, one light")
 	return choices
 
@@ -81,26 +81,26 @@ func _kind() -> String:
 
 ## Speed, jump or gun are not those that the starter was tested with.
 func _own_feel() -> bool:
-	return _all.numbers(choices.feel) != _all.numbers(_all.all.first.feel) or _times().values().any(func(n: float) -> bool: return n != 1.0)
+	return _all.numbers(choices.feel) != _all.numbers(_all.all.first.feel) or _times().keys().any(func(k: String) -> bool: return _times()[k] != (2.0 if k == "rival" else 1.0))      # the rival is a level, not how many times something
 
 
 ## The dials that only this kind of game has, as its TIMES: those of a gun, those of a castle.
 func _times() -> Dictionary:
-	var part := "halls" if choices.has("halls") else "gun"
+	var part := "halls" if choices.has("halls") else "bout" if choices.has("bout") else "gun"
 	return _all.times(choices[part], _all.all.games[_kind()][part]) if choices.has(part) else {}
 
 
 func dress(folder: String) -> void:
 	_folder = folder
-	_draws = "const ROOM: Array[String] = [" in _text("game/data.gd")
+	_draws = "const ROOM: Array[String] = [" in _text("game/data.gd") and not choices.has("bout")      # a stage is no room that somebody drew
 	_data()
 	_hero()
 	_place()
 	_juice()
 	_noises()
 	_edit("game/main.gd", [['{"SOUND": 8, "MUSIC": 6,', '{"SOUND": %d, "MUSIC": %d,' % [choices.sound.loud, choices.sound.music]]])
-	if choices.sound.tune not in ["run", "none"]:
-		_copy("tunes/%s.txt" % choices.sound.tune, "game/tune.txt")
+	if _tune() != "":
+		_write("game/tune.txt", FileAccess.get_file_as_string(_studio.path_join(_tune())))
 	_tests()
 	_write("remi.json", JSON.stringify(choices, "\t", false) + "\n")
 	_edit("AGENTS.md", [[_part(_text("AGENTS.md"), "## First: give hero and foe a look of their own\n", "## Commands"), KEEP]])
@@ -108,12 +108,21 @@ func dress(folder: String) -> void:
 		_write("README.md", README % choices.name)
 
 
+## The text of the tune, below the studio, or "": there is none, or it is that of the starter.
+func _tune() -> String:
+	var own := "bridge" if _kind() == "duel" else "run"
+	match choices.sound.tune:
+		"none", own: return ""
+		"run": return "starters/side-action/game/tune.txt"
+	return WEB.path_join("godot/tunes/%s.txt" % choices.sound.tune)
+
+
 ## What has to be painted anew, as the words after `godot --headless` and what the studio calls it.
 func bakes() -> Array[Dictionary]:
 	var out: Array[Dictionary] = [
 		{"name": "paint the hero", "args": ["-s", "kit/draw/tools/draw.gd", "--", "body=game/hero_body.gd", "out=art/hero"]},
 		{"name": "paint the place", "args": ["-s", "kit/stage/tools/stage.gd", "--", "place=res://game/place.gd", "out=res://art/place"]}]
-	if choices.sound.tune not in ["run", "none"]:
+	if _tune() != "":
 		out.append({"name": "play the tune", "args": ["-s", "kit/sound/tools/make_sounds.gd", "--", "res://game/tune.txt"]})
 	return out
 
@@ -139,6 +148,9 @@ func _data() -> void:
 		changes.append([_part(text, "const ROOM: Array[String] = [\n", "]\n"), "const ROOM: Array[String] = [\n" + "".join(_room().map(func(l: String) -> String: return "\t\"%s\",\n" % l))])
 	if choices.has("road"):
 		_edit("game/road.gd", [[_part(_text("game/road.gd"), "const MANY: Dictionary = {", "}\n"), "const MANY: Dictionary = {" + ", ".join(choices.road.keys().map(func(k: String) -> String: return "\"%s\": %s" % [k, _all.many(choices.road)[k]]))]])
+	if choices.has("bout"):
+		var t := _times()
+		_edit("game/bout.gd", [["const RIVAL: int = 2", "const RIVAL: int = %d" % roundi(t.rival)], [_part(_text("game/bout.gd"), "const TIMES: Dictionary = {", "}\n"), "const TIMES: Dictionary = {" + ", ".join(["health", "harm", "clock", "stage"].map(func(k: String) -> String: return "\"%s\": %s" % [k, t[k]]))]])
 	if choices.has("gun") or choices.has("halls"):
 		var times := _times()
 		var file := "game/halls.gd" if choices.has("halls") else "game/kitchen.gd"
@@ -190,7 +202,7 @@ func _needs() -> Array:
 func _hero() -> void:
 	var look: String = choices.hero.look
 	var text := _text("game/hero_body.gd") if look == "wanderer" else FileAccess.get_file_as_string(_studio.path_join(WEB).path_join("godot/heroes/%s.gd" % look))
-	_write("game/hero_body.gd", aims(own_moves(recoloured(text, choices.hero, _all), dance(_all).merged(choices.moves, true), _all)))
+	_write("game/hero_body.gd", steps(aims(own_moves(recoloured(text, choices.hero, _all), dance(_all).merged(choices.moves, true), _all))))
 	_edit("game/hero.gd", [["\n\nfunc _init() -> void:\n", "\n" + GLAD + "\n\nfunc _init() -> void:\n"]], DANCE)
 	_edit("game/main.gd", [["\tmode = how\n", "\tmode = how\n\troom.hero.glad = how == Mode.WON\n"]])
 
@@ -198,6 +210,17 @@ func _hero() -> void:
 ## The move that is not in the library: what he does when he has reached the light. Every hero of Remi Studio has it.
 static func dance(all: RefCounted) -> Dictionary:
 	return {"cheer": all.all.moves.cheer.keys}
+
+
+## The moves of a duel, the same for every hero: game/steps.gd.
+func steps(text: String) -> String:
+	if not FileAccess.file_exists(_folder.path_join("game/steps.gd")):
+		return text
+	text = RegEx.create_from_string("\t\"own_moves\": GameSteps\\.ALL,.*\n").sub(text, "")
+	var lines := "\t\t# guard, low cut, throw, falling and getting up: steps.gd\n"
+	for m in RegEx.create_from_string("(?m)^\t\"(\\w+)\": \\{\"phases\"").search_all(_text("game/steps.gd")):
+		lines += "\t\t\"%s\": GameSteps.ALL.%s,\n" % [m.get_string(1), m.get_string(1)]
+	return text.replace("\t\"own_moves\": {\n", "\t\"own_poses\": GameSteps.POSES,\n\t\"own_moves\": {\n" + lines)
 
 
 ## Whoever shoots has pictures for it (game/aims.gd): every hero of Remi Studio gets them, beside his dance. Those that somebody made by hand stand there already.
@@ -272,9 +295,11 @@ func _noises() -> void:
 
 
 func _tests() -> void:
-	if choices.sound.loud != 8:            # the test of the menu begins at the number it was written for
+	var base := FileAccess.file_exists(_folder.path_join("tests/test_base.gd"))      # a duel has none
+	if base and choices.sound.loud != 8:            # the test of the menu begins at the number it was written for
 		_edit("tests/test_base.gd", [["func _pause() -> void:\n\tawait _again()\n", "func _pause() -> void:\n\tawait _again()\n\tgame.settings.SOUND = 8\n\tgame._apply()\n"]])
-	_edit("tests/test_base.gd", [["check(ActJuice.current.trauma > 0.0 and", "check((ActJuice.current.trauma > 0.0 or ActWeight.SHAKE[1] * GameData.SHAKE <= ActJuice.FADE) and"]])      # who chose no shake gets none, and a very small one is over in the same step
+	if base:
+		_edit("tests/test_base.gd", [["check(ActJuice.current.trauma > 0.0 and", "check((ActJuice.current.trauma > 0.0 or ActWeight.SHAKE[1] * GameData.SHAKE <= ActJuice.FADE) and"]])      # who chose no shake gets none, and a very small one is over in the same step
 	if _own_feel() and "const OWN_FEEL: bool = false" in _text("tests/test_rules.gd"):      # there is no practice room for a run: its pieces are tried with these numbers
 		_edit("tests/test_rules.gd", [["const OWN_FEEL: bool = false", "const OWN_FEEL: bool = true"]])
 	if not _draws or as_tested():

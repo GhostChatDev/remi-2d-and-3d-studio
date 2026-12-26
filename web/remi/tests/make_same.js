@@ -57,6 +57,7 @@ function main() {
     .map(([id, g]) => { const game = C.clean(g); return { id, game, way: W.find(game.room, C.numbers(game.feel), C.body(game)).way }; });
   for (let i = 0; i < 6; i++) { const g = { kind: 'run-shoot', room: wet() }; same.clean.push([g, C.clean(g)]); }          // last, so that the rooms above stay the same ones
   for (let i = 0; i < 4; i++) { const g = { kind: 'castle', room: halls(), halls: { wings: rnd(130), foes: -rnd(9), harm: 'x' } }; same.clean.push([g, C.clean(g)]); }
+  for (const g of [{ kind: 'duel' }, { remi: 9, kind: 'duel', bout: { rival: 1000, health: -4, harm: 33.4, clock: '9', bells: 3 }, road: { foes: 3 } }, { kind: 'castle', bout: { rival: 3 } }]) same.clean.push([g, C.clean(g)]);
   const aims = { aim_f: C.table().aim_f.keys, air_up: [{ at: 9, pose: { lean: 400, reach: 0 } }], run: [{ at: 3, pose: { lean: 9 } }] }; for (const g of [{ kind: 'run-shoot', moves: aims }, { moves: aims }, { kind: 'endless-run', moves: aims }]) same.clean.push([g, C.clean(g)]);
   return { 'starts.json': JSON.stringify(starts).replace(/\},\{"id"/g, '},\n{"id"') + '\n', 'same.json': JSON.stringify(same) + '\n', 'ways.json': JSON.stringify(ways).replace(/\},\{"room"/g, '},\n{"room"') + '\n' };
 }

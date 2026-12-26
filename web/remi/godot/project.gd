@@ -40,7 +40,7 @@ func make(zip: String, choices: Dictionary, pictures: Callable, tones: PackedCol
 	notes.append_array(remi.notes)
 	_hero(game, choices, pictures, tones)
 	_place(game)
-	if choices.sound.tune not in ["run", "none"]:
+	if remi._tune() != "":
 		files["game/tune.res"] = FileAccess.get_file_as_bytes("res://remi/tunes/%s.res" % choices.sound.tune)
 	for file in _all(game):
 		var bytes := FileAccess.get_file_as_bytes(game.path_join(file))

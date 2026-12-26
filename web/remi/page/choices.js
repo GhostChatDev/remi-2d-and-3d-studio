@@ -111,7 +111,7 @@
   }
 
   /** Parts of a remi.json that only some kinds have, each with dials of its own from 0 to 100. */
-  var DIALS = ['road', 'gun', 'halls'];
+  var DIALS = ['road', 'gun', 'halls', 'bout'];
   /** Whatever comes in, whole and allowed choices come out. */
   function clean(v) {
     var c = is(v) ? v : {}, first = all.first, part = function (k) { return is(c[k]) ? c[k] : {}; };
@@ -143,7 +143,7 @@
   }
   /** Which parts could not be taken as they were. What is left out is no fault. */
   function mended(v, whole) {
-    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'road', 'gun', 'halls', 'noises', 'moves'].filter(function (k) {
+    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'road', 'gun', 'halls', 'bout', 'noises', 'moves'].filter(function (k) {
       if (!has(v, k) || !has(whole, k)) return false;
       if (k === 'moves' || k === 'noises') return !same(v[k], whole[k]);
       return is(whole[k]) ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);

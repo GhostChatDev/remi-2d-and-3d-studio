@@ -9,7 +9,7 @@
 
   var runs = function () { return !all.games[Remi.choices.kind(o.now())].room; };
   /** What the tool is called and asks. A game without a room has a road there. */
-  function about(l) { return l[0] === 'room' && runs() ? ['room', 'Road', 'What lies on his way?'] : l; }
+  function about(l) { return l[0] === 'room' && o.now().bout ? ['room', 'Stage', 'Who waits there, and for how long?'] : l[0] === 'room' && runs() ? ['room', 'Road', 'What lies on his way?'] : l; }
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -83,7 +83,7 @@
       into.append(el('h3', { text: 'What kind of game?', style: 'margin-top:0' }), group('What kind of game?', 'cards', kinds, function () { return Remi.choices.kind(o.now()); }, function (id) { if (id !== Remi.choices.kind(o.now())) { o.set({ kind: id }); var on = panel.querySelector('[data-kind="' + id + '"]'); if (on) { on.focus({ preventScroll: true }); on.scrollIntoView({ block: 'start' }); } } }), el('h3', { text: 'Its name' }));
       var own = all.games[o.now().kind || 'side-action'];
       if (runs()) {
-        var road = own.starts, ids = Object.keys(road), same = function (id) { var g = road[id].game, n = o.now(); return n.hero.look === g.hero.look && n.world.mood === g.world.mood && n.world.time === g.world.time && JSON.stringify(n.road) === JSON.stringify(g.road); };
+        var road = own.starts, ids = Object.keys(road), same = function (id) { var g = road[id].game, n = o.now(); return n.hero.look === g.hero.look && n.world.mood === g.world.mood && n.world.time === g.world.time && JSON.stringify(n.road || n.bout) === JSON.stringify(g.road || g.bout); };
         into.append(input, el('p', { class: 'hint', text: 'It stands on the title of your game. Up to ' + all.name.most + ' letters.' }), el('h3', { text: 'How it begins' }),
           group('How it begins', 'cards', ids.map(function (id) { var g = road[id].game; return { id: id, node: el('button', { class: 'pick begin', html: sky(g.world.mood, g.world.time) }, [el('b', { text: road[id].name }), el('small', { text: road[id].says })]) }; }), function () { return ids.filter(same)[0] || ''; }, o.begin), names());
         return;
@@ -131,11 +131,11 @@
     },
     room: function (into) {
       if (runs()) {
-        var dials = all.games[o.now().kind].road;
+        var named = o.now().bout ? 'bout' : 'road', dials = all.games[o.now().kind][named];
         into.append(el('div', { class: 'stack' }, Object.keys(dials).map(function (id) {
           var d = dials[id];
-          return slider('road-' + id, d[0], d[1], d[2], 100, function () { return (o.now().road || {})[id] || 0; }, function (v) { var c = {}; c[id] = v; o.set({ road: c }, 'road.' + id); }, function (v) { return v === 50 ? 'as tested' : v === 0 ? d[1] : v > 80 ? d[2] : v < 50 ? 'fewer' : 'more'; });
-        }).concat([button('primary wide', 'way', 'Show me', o.showWay)])), el('p', { class: 'hint', text: 'The road lays itself from small pieces, each time another way. It gets faster every 100 metres. No hole is wider than he can jump.' }));
+          return slider(named + '-' + id, d[0], d[1], d[2], 100, function () { return (o.now()[named] || {})[id] || 0; }, function (v) { var c = {}, to = {}; c[id] = v; to[named] = c; o.set(to, named + '.' + id); }, function (v) { return id === 'rival' ? 'level ' + Math.round(v <= 50 ? 1 + v / 50 : 2 + (v - 50) / 50 * 3) + ' of 5' : v === 50 ? 'as tested' : v === 0 ? d[1] : v > 80 ? d[2] : named === 'bout' ? v < 50 ? 'less' : 'more' : v < 50 ? 'fewer' : 'more'; });
+        }).concat([button('primary wide', 'way', 'Show me', o.showWay)])), el('p', { class: 'hint', text: named === 'bout' ? 'A duel has a stage and no room to draw. Its colours and the time of day are in World, his jump and his speed in Feel.' : 'The road lays itself from small pieces, each time another way. It gets faster every 100 metres. No hole is wider than he can jump.' }));
         return;
       }
       var rules = Remi.choices.rules(o.now().kind), wide = rules.wide, mine = all.games[o.now().kind || 'side-action'].signs;
@@ -230,7 +230,7 @@
     update: function () {
       fresh.forEach(function (f) { f(); });
       document.querySelector('#nav [data-tool=room] span').textContent = about(LIST[4])[1];
-      var n = o.now(), own = Object.keys(n.moves).length, asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, moves: own ? own + ' yours' : '', world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) && ['gun', 'halls'].every(function (part) { return Object.keys(n[part] || {}).every(function (k) { return n[part][k] === 50; }); }) ? 'as tested' : 'yours', sound: Object.keys(n.noises).length ? Object.keys(n.noises).length + ' yours' : n.sound.tune === 'none' ? 'no tune' : '', build: { work: 'working', card: 'ready' }[Remi.helper.state().at] || (asks ? asks + (asks === 1 ? ' wish' : ' wishes') : ''), keep: '' };
+      var n = o.now(), own = Object.keys(n.moves).length, asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, moves: own ? own + ' yours' : '', world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) && ['gun', 'halls', 'bout'].every(function (part) { return Object.keys(n[part] || {}).every(function (k) { return n[part][k] === 50; }); }) ? 'as tested' : 'yours', sound: Object.keys(n.noises).length ? Object.keys(n.noises).length + ' yours' : n.sound.tune === 'none' ? 'no tune' : '', build: { work: 'working', card: 'ready' }[Remi.helper.state().at] || (asks ? asks + (asks === 1 ? ' wish' : ' wishes') : ''), keep: '' };
       document.querySelectorAll('#nav .navItem').forEach(function (b) { b.querySelector('.state').textContent = s[b.dataset.tool]; });
     }
   };

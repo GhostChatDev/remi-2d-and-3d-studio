@@ -277,6 +277,19 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 .thumb.ring i { position: absolute; width: 26px; height: 26px; inset: 0; margin: auto; opacity: 0.75; }
 .thumb.ring i:nth-child(1) { left: -104px; } .thumb.ring i:nth-child(2) { right: -104px; } .thumb.ring i:nth-child(3) { top: -104px; } .thumb.ring i:nth-child(4) { bottom: -104px; }
 .thumb.ring[data-way~="left"] i:nth-child(1), .thumb.ring[data-way~="right"] i:nth-child(2), .thumb.ring[data-way~="up"] i:nth-child(3), .thumb.ring[data-way~="down"] i:nth-child(4) { color: #ffd15c; opacity: 1; }
+/* A duel: the ring walks, ducks and jumps, and four blows lie under the other thumb. */
+.thumb .cuts, .thumb:is([data-act="shoot"], [data-act="special"]) { display: none; }
+[data-kind="duel"] .thumb:is([data-act="shoot"], [data-act="special"]) { display: flex; }
+[data-kind="duel"] .thumb.ring { display: block; background: rgba(16, 36, 31, 0.34); color: #fff3d9; }
+[data-kind="duel"] .thumb:is([data-act="left"], [data-act="right"], [data-act="up"], [data-act="down"], [data-act="jump"]), [data-kind="duel"] .thumb .hits { display: none; }
+[data-kind="duel"] .thumb .cuts { display: inline; }
+[data-kind="duel"] .thumb:is([data-act="attack"], [data-act="dash"]) { width: 76px !important; height: 76px !important; bottom: calc(var(--low) + 10px) !important; right: max(18px, env(safe-area-inset-right)) !important; }
+[data-kind="duel"] .thumb[data-act="dash"] { right: calc(max(18px, env(safe-area-inset-right)) + 86px) !important; }
+@media (orientation: landscape) and (max-height: 500px) {
+  [data-kind="duel"] .thumb:is([data-act="attack"], [data-act="dash"], [data-act="shoot"], [data-act="special"]) { --side: max(14px, env(safe-area-inset-right)); width: min(64px, 17.5vh) !important; height: min(64px, 17.5vh) !important; bottom: max(3px, env(safe-area-inset-bottom) / 2) !important; }
+  [data-kind="duel"] .thumb[data-act="attack"] { right: var(--side) !important; } [data-kind="duel"] .thumb[data-act="dash"] { right: calc(var(--side) + 148px) !important; } [data-kind="duel"] .thumb[data-act="shoot"] { right: calc(var(--side) + 222px) !important; } [data-kind="duel"] .thumb[data-act="special"] { right: calc(var(--side) + 74px) !important; }
+  [data-kind="duel"] .thumb.ring { width: 132px !important; height: 132px !important; bottom: max(3px, env(safe-area-inset-bottom) / 2) !important; }
+}
 /* Held sideways the picture fills the phone: the buttons lie in one row on the ground, under everybody's feet, so nobody who comes from the right is behind them. */
 @media (orientation: landscape) and (max-height: 500px) {
   [data-kind="run-shoot"] .thumb:is([data-act="jump"], [data-act="attack"], [data-act="dash"]) { --side: max(14px, env(safe-area-inset-right)); width: min(64px, 17.5vh) !important; height: min(64px, 17.5vh) !important; bottom: max(3px, env(safe-area-inset-bottom) / 2) !important; }

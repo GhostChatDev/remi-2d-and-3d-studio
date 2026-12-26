@@ -24,23 +24,31 @@ func run() -> void:
 		"roofs": limits.clean({"name": "Rain Pipe", "kind": "run-shoot", "moves": {"aim_f": aim}}),
 		"chimney": _beginning("chimney", {"name": "Up It Goes", "kind": "run-shoot", "hero": {"look": "remi", "main": "sky"}, "gun": {"power": 80, "rate": 30, "kick": 100, "sparks": 10, "boss": 20}}),
 		"castle": limits.clean({"name": "Old Keep", "kind": "castle"}),
-		"towers": _beginning("towers", {"name": "Two Towers", "kind": "castle", "hero": {"look": "tin"}, "halls": {"wings": 60, "foes": 20, "harm": 10, "flyers": 80}})}
+		"towers": _beginning("towers", {"name": "Two Towers", "kind": "castle", "hero": {"look": "tin"}, "halls": {"wings": 60, "foes": 20, "harm": 10, "flyers": 80}}),
+		"duel": limits.clean({"name": "Two Blades", "kind": "duel", "sound": {"tune": "bridge"}}),
+		"plank": limits.clean({"name": "On The Plank", "kind": "duel", "hero": {"look": "remi", "main": "sky"}, "world": {"mood": "ember", "time": "evening"}, "feel": {"jump": 70, "speed": 80}, "bout": {"rival": 100, "health": 30, "harm": 90, "clock": 20, "stage": 10}, "moves": {"run": limits.all.moves.run.keys}})}
 	var temp := DirAccess.create_temp("remi_same")
 	var at := temp.get_current_dir()
 	var works := {}
-	for id: String in games:                          # side by side, for each takes half a minute
+	OS.set_environment("STUDIO_LIMIT", "400")          # several at once: each takes longer than alone
+	var waiting := games.keys()
+	for id: String in games:                          # side by side, for each takes half a minute; not more than the machine can carry
 		_save(at.path_join(id + ".json"), JSON.stringify(games[id]))
-		works[id] = OS.create_process(OS.get_executable_path(), ["--headless", "--path", studio, "-s", "tools/studio.gd", "--", "new", games[id].get("kind", "side-action"), at.path_join(id), "from=" + at.path_join(id + ".json")])
 	for id: String in games:
-		var made: Dictionary = await _made(games[id])
-		while OS.is_process_running(works[id]):
+		while not works.has(id) or OS.is_process_running(works[id]):
+			while not waiting.is_empty() and works.values().filter(func(pid: int) -> bool: return OS.is_process_running(pid)).size() < maxi(OS.get_processor_count() - 1, 1):
+				var next: String = waiting.pop_front()
+				works[next] = OS.create_process(OS.get_executable_path(), ["--headless", "--path", studio, "-s", "tools/studio.gd", "--", "new", games[next].get("kind", "side-action"), at.path_join(next), "from=" + at.path_join(next + ".json")])
 			OS.delay_msec(200)
+		var made: Dictionary = await _made(games[id])
 		_same(id, at.path_join(id), made)
 	_green("bare", at.path_join("bare"))
 	_green("chimney", at.path_join("chimney"))
 	_green("roofs", at.path_join("roofs"))
 	_green("castle", at.path_join("castle"))
 	_green("towers", at.path_join("towers"))
+	_green("duel", at.path_join("duel"))
+	_green("plank", at.path_join("plank"))
 	await _refused()
 	for id: String in games:
 		_clear(at.path_join(id))
@@ -96,6 +104,10 @@ func _same(id: String, native: String, made: Dictionary) -> void:
 			if here[file] == null:
 				here[file] = plain.read_file(file)
 	here.merge(made.files)
+	for file: String in here.keys():                  # a kit that only this kind has lies in its own zip; the others come from the first game: page/share.js
+		if file.begins_with("kit/"):
+			check(here[file] == FileAccess.get_file_as_bytes(native.path_join(file)), "%s: %s is the kit as it is" % [id, file])
+			here.erase(file)
 	var there := _all(native)
 	var by_chance := func(f: String) -> bool: return f.get_extension() in ["uid", "import"]
 	var only_there := there.filter(func(f: String) -> bool: return not here.has(f) and not by_chance.call(f))
