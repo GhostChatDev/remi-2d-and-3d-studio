@@ -341,7 +341,7 @@ func _player(at: Variant) -> Node:
 		add_child(player)
 	SndBox.put(player, at)
 	player.volume_db = 0.0
-	player.play()
+	SndBox.begin(player)
 	return player
 
 
