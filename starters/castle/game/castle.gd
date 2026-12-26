@@ -3,7 +3,7 @@ extends GameRoom
 ## Many rooms in place of one (room.gd). ROOM holds all of them, and the castle finds them by itself: see rooms_of(). The picture stays in one room and
 ## slides into the next. Skills lie in it, and ways that need them; a seat heals him, and there he wakes when he has fallen, with all that he has found.
 
-static var again: Dictionary = {}      # what he keeps after a fall: room, seat, skills, coins, seen, clock
+static var again: Dictionary = {}      # what he keeps after a fall: room, seat, skills, did, coins, seen, clock
 
 var seats: Array = []                  # where he can rest
 var seat: int = -1                     # the last one he sat on; -1: none yet
@@ -13,6 +13,7 @@ var chart: GameChart
 var says: Array = []                   # [name, words, colour, steps left] of what he has just found
 var _took: int = 0
 var _on_seat: bool = false
+var _shown_for: Dictionary = {}        # letters of skills whose buttons have been shown
 
 
 func _init() -> void:
@@ -44,6 +45,7 @@ func _ready() -> void:
 		for letter: String in again.skills:
 			him.learn(letter)
 			lies.erase(letter)
+		him.did = again.did
 		coins.lie.assign(again.coins)
 		seen = again.seen
 		_took = again.clock
@@ -52,7 +54,7 @@ func _ready() -> void:
 			camera.follow(him)
 	again = {}
 	him.died.connect(func() -> void:
-		again = {"room": GameData.ROOM, "seat": seat, "skills": him.skills.duplicate(), "coins": coins.lie.duplicate(), "seen": seen, "clock": _main().clock if _main() != null else 0})
+		again = {"room": GameData.ROOM, "seat": seat, "skills": him.skills.duplicate(), "did": him.did, "coins": coins.lie.duplicate(), "seen": seen, "clock": _main().clock if _main() != null else 0})
 	seen[camera.room] = true
 	camera.room_changed.connect(func(i: int) -> void: seen[i] = true)
 
@@ -71,7 +73,7 @@ static func rooms_of(m: ActMap) -> Array[Rect2i]:
 		for x in ceili(float(m.cols) / c.x):
 			var cell := Rect2i(Vector2i(x, y) * c, c).intersection(Rect2i(0, 0, m.cols, m.rows))
 			var free := range(cell.position.y, cell.end.y).filter(func(row: int) -> bool: return open.call(Vector2i(cell.position.x - 1, row), Vector2i(cell.position.x, row))).size()
-			if x > 0 and free * 2 > c.y:
+			if x > 0 and free * 2 > cell.size.y:
 				out[-1] = out[-1].merge(cell)
 			else:
 				out.append(cell)
@@ -105,17 +107,19 @@ func _physics_process(delta: float) -> void:
 			if is_instance_valid(f):
 				f.rest_left = maxi(f.rest_left, GameHalls.CALM)
 	super(delta)
-	if hero.st == "dead" or hero.there:
-		return
-	_find()
-	_sit()
 	if not says.is_empty():
 		says[3] -= 1
 		if says[3] <= 0:
 			says = []
+	if hero.st == "dead" or hero.there:
+		says = []
+		return
+	_find()
+	_sit()
+	_show_buttons()
 
 
-## Whoever touches a skill has it: the world holds its breath, and the buttons are shown until he has done it once.
+## Whoever touches a skill has it, and the world holds its breath.
 func _find() -> void:
 	for letter: String in lies.keys():
 		if not Rect2i(hero.box()).intersects(Rect2i(Vector2i(lies[letter]) - Vector2i(14, 40), Vector2i(28, 40))):
@@ -130,7 +134,15 @@ func _find() -> void:
 		SndBox.play("level_up", lies[letter])
 		lies.erase(letter)
 		says = [what.name, what.says, what.colour, GameHalls.SAYS]
-		if teaches:
+
+
+## The buttons of a skill that he has and has never used, also when he fell before he could try it.
+func _show_buttons() -> void:
+	var him := hero as GameClimber
+	for letter in him.skills if teaches else ([] as Array[String]):
+		var what: Dictionary = GameHalls.SKILLS[letter]
+		if not him.did.has(what.until) and not _shown_for.has(letter):
+			_shown_for[letter] = true
 			ActHint.over(him, what.press, func() -> bool: return him.did.has(what.until) or not teaches, 40)
 
 
@@ -184,17 +196,14 @@ func _skill(c: Node2D, letter: String, at: Vector2) -> void:
 	var middle := (at + Vector2(0, -24 + sin(clock * 0.05) * 4.0)).round()
 	_disc(c, middle, 30.0 + sin(clock * 0.08) * 3.0, Color(what.colour, 0.14))
 	_disc(c, middle, 18.0, Color(what.colour, 0.16))
-	sign_of(c, what.look, middle, what.colour, 2.0)
+	sign_of(c, what.sign, middle, what.colour, 2.0)
 	for i in 6:
 		var life := fmod(clock * 0.006 + i * 0.37, 1.0)
 		c.draw_rect(Rect2((middle + Vector2(sin(i * 5.1 + life * 3.0) * 22.0, 14.0 - life * 44.0)).round(), Vector2(2, 2)), Color(what.colour, 1.0 - life))
 
 
 ## A skill as a small sign of whole px, k px each: also beside the map in the corner.
-static func sign_of(c: CanvasItem, look: String, middle: Vector2, colour: Color, k: float) -> void:
-	var rows: Array = {
-		"wings": ["#.......#", "##.....##", "###...###", ".###.###.", ".#######.", "...###...", "....#...."],
-		"claws": ["#..#..#..", "##.##.##.", ".#..#..#.", ".##.##.##", "..#..#..#", "..#..#..#", "...#..#.."]}[look]
+static func sign_of(c: CanvasItem, rows: Array, middle: Vector2, colour: Color, k: float) -> void:
 	for y in rows.size():
 		for x in rows[y].length():
 			if rows[y][x] == "#":

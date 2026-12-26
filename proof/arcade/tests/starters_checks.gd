@@ -170,9 +170,9 @@ func _wishes(kind: String, game: String) -> void:
 	var out: Array = []
 	if FileAccess.file_exists(game.path_join("game/place.gd")):          # as its first lines say
 		for job: Array in [["-s", "kit/stage/tools/stage.gd", "--", "place=res://game/place.gd", "out=res://art/place"], ["--import"]]:
-			check(OS.execute(OS.get_executable_path(), ["--headless", "--path", game] + job, out, true) == 0, "%s: the place is baked again for the larger picture" % kind)
+			check(OS.execute(OS.get_executable_path(), ["--headless", "--path", game] + job, out, true) == 0, "%s: the place is baked again" % kind)
 		out.clear()
 	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", game, "-s", "tools/studio.gd", "--", "check", "test_rules", "test_play"], out, true)
 	if code != 0:
 		print(out[0])
-	check(code == 0 and "CHECK: PASS" in out[0], "%s: still green with other blows, a higher jump, other foes and a larger picture" % kind)
+	check(code == 0 and "CHECK: PASS" in out[0], "%s: still green with what people change first (WISHES above)" % kind)
