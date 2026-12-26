@@ -330,6 +330,8 @@ func _run(jobs: Array[Dictionary]) -> void:
 func _judge(job: Dictionary) -> void:
 	var log := FileAccess.get_file_as_string(job.log)
 	var bad := RegEx.create_from_string(RED).search_all(log).map(func(m: RegExMatch) -> String: return "       " + m.get_string().strip_edges())
+	if OS.get_environment("GHOST_BOX") == "1":           # a locked box on a Mac, where Godot may not ask the system for its certificates: this one line is no fault of the game
+		bad = bad.filter(func(l: String) -> bool: return not "get_system_ca_certificates" in l)
 	if job.name == "import":                             # the editor also complains about panels of its own: a fault of the game names a file of the game
 		for line: String in bad.filter(func(l: String) -> bool: return not ("res://" in l or "SCRIPT ERROR" in l or "Parse Error" in l)):
 			bad.erase(line)

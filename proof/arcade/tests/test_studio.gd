@@ -22,6 +22,7 @@ func run() -> void:
 	_notes()
 	_check()
 	_few_files()
+	_locked_box()
 	_runner()
 
 
@@ -163,6 +164,18 @@ func _few_files() -> void:
 	for file in DirAccess.get_files_at(game("tests")):
 		if file.begins_with("test_many"):
 			DirAccess.remove_absolute(game("tests").path_join(file))
+
+
+## In the locked box of Ghost Code (GHOST_BOX=1) Godot on a Mac complains that it may not read the certificates of the system. That line alone is left out there, and only there.
+func _locked_box() -> void:
+	put("g ame/tests/test_box.gd", GOOD.replace("\tprint(\"PASS: ", "\tprinterr(\"ERROR: Condition is true. at: get_system_ca_certificates (platform/macos/os_macos.mm:1)\")\n\tprint(\"PASS: "))
+	check(own(["check", "test_box"]) != 0 and "get_system_ca_certificates" in said, "outside the box this line is red")
+	OS.set_environment("GHOST_BOX", "1")
+	check(own(["check", "test_box"]) == 0, "in the box it is not")
+	put("g ame/tests/test_box.gd", FileAccess.get_file_as_string(game("tests/test_box.gd")).replace("\tprint(\"PASS: ", "\tprinterr(\"ERROR: something else\")\n\tprint(\"PASS: "))
+	check(own(["check", "test_box"]) != 0 and "something else" in said, "and any other line stays red in the box too")
+	OS.unset_environment("GHOST_BOX")
+	DirAccess.remove_absolute(game("tests/test_box.gd"))
 
 
 func _runner() -> void:
