@@ -87,9 +87,11 @@ static func put(scene: CmbScene, which: String, at: Vector2, over_: Dictionary =
 	foe.place(at)
 	foe.z_index = 1 if foe.depth() > 0.0 else 0
 	if MapPaper.KINDS.has(str(foe.data.looks)):
-		MapPaper.dress(foe)
+		MapImpact.on(foe, MapPaper.dress(foe))
 	else:
-		MapFoeSkin.dress(foe)
+		var dressed := MapFoeSkin.dress(foe)
+		if dressed != null:
+			MapImpact.on(foe, dressed.skin)
 	return foe
 
 

@@ -16,6 +16,7 @@ static func make(scene: CmbScene, name: String, folder: String, at: Vector2, of_
 	p.foe = scene.duelist(name, at, {}, of_seed)
 	p.foe.go("move")
 	p.skin = DuelMoves.wear(p.foe, folder)
+	MapImpact.on(p.foe, p.skin)
 	p.moves = p.skin.moves as DuelMoves
 	p.warn = DuelWarn.on(p.foe)
 	p.talk = DuelTalk.of(p.foe, name)
