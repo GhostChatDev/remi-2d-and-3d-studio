@@ -53,6 +53,7 @@ static func over(s: TalScreens, tale: TalGame) -> MapLayer:
 	m.add_child(top)
 	m._curtain = ColorRect.new()
 	m._curtain.color = Color(0.075, 0.055, 0.075, 0.0)
+	m._curtain.visible = false
 	m._curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
 	m._curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(m._curtain)
@@ -71,11 +72,13 @@ func behind(does: Callable) -> void:
 func opens() -> void:
 	_dims = -FADE if not quick else 0
 	_curtain.color.a = 1.0 if not quick else 0.0
+	_curtain.visible = _curtain.color.a > 0.0
 
 
 func dims(much: float) -> void:
 	if _dims == 0:
 		_curtain.color.a = much
+		_curtain.visible = much > 0.0
 
 
 func is_closing() -> bool:
@@ -140,3 +143,4 @@ func _physics_process(_delta: float) -> void:
 	elif _dims < 0:
 		_dims += 1
 		_curtain.color.a = smoothstep(0.0, 1.0, float(-_dims) / FADE)
+	_curtain.visible = _curtain.color.a > 0.0

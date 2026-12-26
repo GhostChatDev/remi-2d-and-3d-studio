@@ -2,7 +2,7 @@ extends TestKit
 ## Room 1.7: lancers in the yard, and the first duel that belongs to the story. Rules only, no picture.
 
 var game: MapGame
-const BEFORE: Array[String] = ["light", "one", "guard", "both"]
+const BEFORE: Array[String] = ["light", "one", "guard", "both", "guards"]
 
 
 func run() -> void:

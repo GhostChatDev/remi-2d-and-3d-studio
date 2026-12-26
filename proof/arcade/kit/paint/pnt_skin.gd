@@ -397,19 +397,9 @@ func _physics_process(_delta: float) -> void:
 
 
 ## A slow machine reckons two or three steps for one picture. Then only one of them needs a picture of him: the moves go on in all, the bones are laid in the last.
-static var _frame: int = -1
-static var _step: int = -1
-static var _in_frame: int = 0              # steps of this picture so far
-static var _usual: int = 1                 # steps the last picture had
 static func unseen() -> bool:
-	if Engine.get_process_frames() != _frame:
-		_usual = _in_frame
-		_in_frame = 0
-		_frame = Engine.get_process_frames()
-	if Engine.get_physics_frames() != _step:
-		_step = Engine.get_physics_frames()
-		_in_frame += 1
-	return thrifty and _in_frame < _usual
+	var behind := ActStep.behind()
+	return thrifty and behind
 
 
 var turned_by: Vector4 = Vector4.ZERO      # a game turns him: degrees over and about, how far he curls, body heights towards us
@@ -428,6 +418,14 @@ func _takes_turns() -> bool:
 	var rests := x < -tall * 1.4 or x > wide + tall * 1.4 or each > 1 and (Engine.get_process_frames() + body._nth) % each != 0
 	body.view.render_target_update_mode = SubViewport.UPDATE_DISABLED if rests else SubViewport.UPDATE_ONCE
 	return rests
+
+
+## On a machine that spares: he is so far beside the picture that nothing of him reaches into it.
+func _off_picture() -> bool:
+	if not thrifty or not is_inside_tree():
+		return false
+	var x := get_global_transform_with_canvas().origin.x
+	return x < -tall * 1.8 or x > get_viewport_rect().size.x + tall * 1.8
 
 
 static var _beasts: int = 0                # so many of them are in the world
@@ -480,11 +478,14 @@ func show_state(state: Dictionary) -> void:
 		_turn += 1
 		if PntBody.weak and state.get("attack", "x") == "" and _who.get("hp") == null and _turn % 2 == 1:      # a weak machine: somebody who only stands about is drawn every second step
 			return
-		var no_picture := unseen()
-		body.halves = thrifty and PntBody.weak and _usual <= 1
+		var away := _off_picture()
+		if body.view != null and (away or body.view.render_target_update_mode == SubViewport.UPDATE_DISABLED):
+			body.view.render_target_update_mode = SubViewport.UPDATE_DISABLED if away else SubViewport.UPDATE_WHEN_PARENT_VISIBLE
+		var no_picture := unseen() or away
+		body.halves = thrifty and PntBody.weak and ActStep.usual <= 1
 		between = running and (no_picture or body.halves and Engine.get_physics_frames() % 2 == 1)
 		if "pace" in body.solve:                 # what goes so far in a step goes twice as far in two
-			body.solve.set("pace", 2.0 if body.halves or thrifty and _usual > 1 else 1.0)
+			body.solve.set("pace", 2.0 if body.halves or thrifty and ActStep.usual > 1 else 1.0)
 		if not between:
 			body.solve.pose(p)
 	body._dry()

@@ -189,8 +189,9 @@ func step() -> void:
 			"snail":
 				l.vel.x = 0.055 * signf(l.way) if absf(l.at.x - l.home.x) < 90.0 or signf(l.home.x - l.at.x) == signf(l.way) else -0.055 * signf(l.way)
 				_walks(l)
-	queue_redraw()
-	_lines.queue_redraw()
+	if not ActStep.spares():
+		queue_redraw()
+		_lines.queue_redraw()
 
 
 func _walks(l: Dictionary) -> void:

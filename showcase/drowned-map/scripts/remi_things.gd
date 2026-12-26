@@ -26,7 +26,8 @@ static func wear(who: ActBody, of: PntFrogSkin) -> RemiThings:
 func _physics_process(_delta: float) -> void:
 	_t += 1
 	_wets()
-	queue_redraw()
+	if not ActStep.spares():
+		queue_redraw()
 
 
 const WETS: int = 70                       # steps until what his palms leave on a wall has dried

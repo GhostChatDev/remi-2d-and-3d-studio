@@ -31,17 +31,38 @@ static func dress(s: TalScreens) -> MapThumbs:
 
 ## Beside the picture lies paper too, dark, so that nobody looks there.
 static func margins(view: ActPixelView) -> void:
-	var t := TextureRect.new()
-	var part := AtlasTexture.new()                               # from its middle: its torn edge would be seen as a line
-	part.atlas = load("res://game/ui/sheet.webp")
-	part.region = Rect2(part.atlas.get_size() * 0.2, part.atlas.get_size() * 0.6)
-	t.texture = part
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	t.modulate = Color(0.30, 0.25, 0.24)
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.set_anchors_preset(Control.PRESET_FULL_RECT)
-	view._back.add_child(t)
+	var paper := Margins.new()
+	paper.view = view
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.set_anchors_preset(Control.PRESET_FULL_RECT)
+	view._layer.add_child(paper)
+	view._layer.move_child(paper, 0)
+	view._back.visible = false                                   # the paper is where the dark ground was
+
+
+## The paper beside the picture: only the strips that are seen are painted, not the whole screen under the game.
+class Margins extends Control:
+	var view: ActPixelView
+	var _sheet: Texture2D = load("res://game/ui/sheet.webp")
+	var _seen: Rect2 = Rect2()
+
+	func _process(_delta: float) -> void:
+		var now := Rect2(view._picture.position, view._picture.size)
+		if now != _seen:
+			_seen = now
+			queue_redraw()
+
+	func _draw() -> void:
+		var all := Rect2(Vector2.ZERO, size)
+		var whole := _sheet.get_size()
+		var part := Rect2(whole * 0.2, whole * 0.6)              # from its middle: its torn edge would be seen as a line
+		var by := maxf(size.x / part.size.x, size.y / part.size.y)
+		var from := (size - part.size * by) * 0.5
+		var shown := Rect2(view._picture.position, view._picture.size).intersection(all)
+		for strip: Rect2 in [Rect2(0, 0, size.x, shown.position.y), Rect2(0, shown.end.y, size.x, size.y - shown.end.y),
+				Rect2(0, shown.position.y, shown.position.x, shown.size.y), Rect2(shown.end.x, shown.position.y, size.x - shown.end.x, shown.size.y)]:
+			if strip.size.x >= 1.0 and strip.size.y >= 1.0:
+				draw_texture_rect_region(_sheet, strip, Rect2(part.position + (strip.position - from) / by, strip.size / by), Color(0.30, 0.25, 0.24))
 
 
 func _draw() -> void:

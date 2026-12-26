@@ -79,7 +79,8 @@ func _physics_process(_delta: float) -> void:
 	if shows > 0.5 and not fights:
 		_job_t += 1
 	if _t % 2 == 0:
-		queue_redraw()
+		if not ActStep.spares():
+			queue_redraw()
 
 
 ## The open job of the main story, in the words of its file.

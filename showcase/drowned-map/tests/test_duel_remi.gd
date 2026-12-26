@@ -153,7 +153,7 @@ func _nibbler() -> void:
 
 ## The bosses run through both lamps without a slip.
 func _bosses() -> void:
-	for who: String in ["lancer", "rusthull"]:
+	for who: String in ["lancer", "rusthull", "bailiff", "huntsman", "shutter_guard"]:
 		await _fresh()
 		hero.god = true
 		var foe := scene.duelist(who, hero.position + Vector2(400, 0))

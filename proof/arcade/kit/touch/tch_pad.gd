@@ -30,6 +30,7 @@ var point: float = 1.0
 var _held: Dictionary = {}               # finger -> {"kind": "pad" | "button" | "look", "code", "at"}
 var _down: Dictionary = {}               # code -> {"want": bool, "age": int, "again": bool}
 var _stick: Vector2 = Vector2.ZERO
+var _drawn: Array = []                   # what the last drawing showed
 var _thumb: Vector2 = Vector2.ZERO       # for the picture
 var _middle: Vector2 = Vector2.ZERO      # of the cross, under this thumb
 var _mouse_mine: bool = false
@@ -347,7 +348,10 @@ func _physics_process(_delta: float) -> void:
 			d.erase("late")
 			send(code, true)
 	if visible:
-		_face.queue_redraw()
+		var looks := [_down.keys(), _middle, _thumb, spots.hash(), editing]
+		if looks != _drawn:
+			_drawn = looks
+			_face.queue_redraw()
 
 
 ## One button or axis of controller 1.

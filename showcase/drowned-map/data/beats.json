@@ -32,13 +32,13 @@
 	"willow_bank": [
 		{"id": "pluck", "do": "apples", "n": 1, "at": 1180, "thought": "willow_apples", "sign": [1600, "wheel", "act_jump", "act_jump", "act_attack"], "sign_stays": true, "hint": "wheel", "goal": 1900, "bar": [2700, "net", "apples"]},
 		{"id": "crowd", "do": "wave", "lock": [1120, 3080], "wakes": 1400, "quiet": 3, "foes": ["nibbler", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "nibbler"], "turns": 3, "sign_stays": true, "hint": "wheel", "music": "fight"},
-		{"id": "late", "do": "wave", "lock": [1120, 3080], "wakes": 1400, "quiet": 3, "foes": ["nibbler_long", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small"], "thought": "willow_late", "turns": 2, "hint": "wheel", "music": "fight"},
+		{"id": "late", "do": "wave", "lock": [1120, 3080], "wakes": 1400, "quiet": 3, "foes": ["nibbler_long", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "stilt"], "thought": "willow_late", "turns": 2, "hint": "wheel", "music": "fight"},
 		{"id": "over", "do": "now", "clears": true, "thought": "willow_done", "music": "meadow"}
 	],
 	"broken_lamp": [
 		{"id": "mote", "do": "ask", "at": 2100, "ask": "flag mote", "hint": "mote", "goal": "mote", "shut": "map_ui.shut_mote"},
 		{"id": "joins", "do": "moment", "moment": "joins"},
-		{"id": "sparks", "do": "wave", "lock": [2060, 3900], "quiet": 2, "foes": ["nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_long", "nibbler"], "turns": 2, "talk": "mote_sparks", "sign": [2560, "sparks", "act_shoot"], "hint": "sparks", "music": "fight"},
+		{"id": "sparks", "do": "wave", "lock": [2060, 3900], "quiet": 2, "foes": ["nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_long", "nibbler", "stilt", "nibbler_small"], "turns": 2, "talk": "mote_sparks", "sign": [2560, "sparks", "act_shoot"], "hint": "sparks", "music": "fight"},
 		{"id": "repel", "do": "wave", "lock": [2060, 3900], "quiet": 3, "foes": ["nibbler_long", "nibbler"], "turns": 1, "sign": [2560, "repel", "act_guard"], "hint": "repel", "music": "fight"},
 		{"id": "over", "do": "now", "clears": true, "talk": "mote_done", "music": "meadow"}
 	],
@@ -47,7 +47,7 @@
 		{"id": "flown", "do": "now", "thought": "ditch_over"},
 		{"id": "chest", "do": "ask", "ask": "open ditch.C", "goal": "chest", "past": 4010},
 		{"id": "crowd", "do": "wave", "at": 3700, "lock": [3300, 4740], "wakes": 3480, "quiet": 2, "foes": ["nibbler", "nibbler_small", "nibbler_long", "nibbler", "nibbler_small"], "turns": 2, "music": "fight"},
-		{"id": "old", "do": "wave", "lock": [3300, 4740], "wakes": 3480, "quiet": 3, "foes": ["old_nibbler", "nibbler", "nibbler_small", "nibbler"], "turns": 2, "talk": "ditch_crowd", "hint": "crowd", "sign": [4000, "roll", "act_dash"], "music": "fight"},
+		{"id": "old", "do": "wave", "lock": [3300, 4740], "wakes": 3480, "quiet": 3, "foes": ["old_nibbler", "nibbler", "nibbler_small", "nibbler", "nibbler_small", "stilt"], "turns": 2, "talk": "ditch_crowd", "hint": "crowd", "sign": [4000, "roll", "act_dash"], "music": "fight"},
 		{"id": "over", "do": "now", "clears": true, "thought": "ditch_done", "music": "meadow"},
 		{"id": "lamp", "do": "ask", "ask": "flag lamp_lit", "hint": "lamp", "goal": "first_light"},
 		{"id": "lit", "do": "moment", "moment": "lit", "hour": 21.2, "music": "none"},
@@ -55,17 +55,18 @@
 	],
 	"jetties": [
 		{"id": "planks", "do": "reach", "at": 420, "to": 3040, "thought": "jetties_planks", "sign": [610, "leap", "act_jump"], "hint": "planks", "goal": 3040},
-		{"id": "first", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 1.6, "foes": ["nibbler", "nibbler_small", "nibbler_long", "nibbler", "flitter"], "turns": 2, "hint": "strokes", "music": "fight"},
+		{"id": "first", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 1.6, "foes": ["nibbler", "nibbler_small", "nibbler_long", "nibbler", "flitter", "stilt"], "turns": 2, "hint": "strokes", "music": "fight"},
 		{"id": "compass", "do": "ask", "ask": "flag compass", "hint": "compass", "goal": "odo_compass", "music": "meadow"},
-		{"id": "crowd", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 2, "foes": ["nibbler", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "nibbler_long", "nibbler"], "turns": 2, "talk": "jetties_crowd", "sign": [3720, "compass", "act_special"], "sign_stays": true, "hint": "compass_whirl", "music": "fight"},
-		{"id": "swarm", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 2.4, "foes": ["nibbler_small", "nibbler_small", "flitter", "nibbler", "nibbler_small", "nibbler_small", "flitter_pale", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "old_nibbler"], "turns": 3, "hint": "compass_whirl", "music": "fight"},
+		{"id": "crowd", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 2, "foes": ["nibbler", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "nibbler_long", "nibbler", "cinder", "stilt"], "turns": 2, "talk": "jetties_crowd", "sign": [3720, "compass", "act_special"], "sign_stays": true, "hint": "compass_whirl", "music": "fight"},
+		{"id": "swarm", "do": "wave", "lock": [2900, 5240], "wakes": 3120, "quiet": 2.4, "foes": ["nibbler_small", "nibbler_small", "flitter", "nibbler", "nibbler_small", "nibbler_small", "flitter_pale", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "old_nibbler", "cinder", "moon_husk", "moon_husk"], "turns": 3, "hint": "compass_whirl", "music": "fight"},
 		{"id": "over", "do": "now", "clears": true, "talk": "jetties_done", "does": ["start crossing"], "music": "meadow"}
 	],
 	"toll_house": [
 		{"id": "light", "do": "reach", "to": 1080, "thought": "toll_light", "hint": "toll_road", "goal": 1080},
 		{"id": "one", "do": "wave", "lock": [860, 2960], "wakes": 1120, "quiet": 1.6, "foes": ["lancer"], "turns": 1, "thought": "toll_lancer", "sign": [1420, "thrust", "act_right", "act_dash"], "hint": "lancer", "music": "fight"},
-		{"id": "guard", "do": "wave", "lock": [860, 2960], "wakes": 1120, "quiet": 2.4, "foes": ["lancer", "nibbler_small", "nibbler", "nibbler_small"], "turns": 1, "thought": "toll_guard", "sign": [1420, "cross", "act_attack", "act_attack", "...", "act_attack"], "sign_stays": true, "hint": "cross", "music": "fight"},
-		{"id": "both", "do": "wave", "lock": [860, 2960], "wakes": 1120, "quiet": 2.6, "foes": ["lancer", "lancer", "flitter"], "turns": 1, "hint": "cross", "music": "fight"},
+		{"id": "guard", "do": "wave", "lock": [860, 2960], "wakes": 1120, "quiet": 2.4, "foes": ["lancer", "nibbler_small", "nibbler", "nibbler_small", "stilt"], "turns": 1, "thought": "toll_guard", "sign": [1420, "cross", "act_attack", "act_attack", "...", "act_attack"], "sign_stays": true, "hint": "cross", "music": "fight"},
+		{"id": "both", "do": "wave", "lock": [860, 2960], "wakes": 1120, "quiet": 2.6, "foes": ["lancer", "lancer", "flitter", "nibbler", "cinder"], "turns": 1, "hint": "cross", "music": "fight"},
+		{"id": "guards", "thought": "guard_toll", "do": "wave", "lock": [860, 2960], "quiet": 1.6, "foes": ["bailiff", "bailiff"], "turns": 1, "heals": true, "music": "fight", "wakes": 1120},
 		{"id": "asks", "do": "ask", "ask": "heard toll_ask", "hint": "toll", "goal": "toll_keeper", "shut": "map_ui.boom", "music": "meadow"},
 		{"id": "duel", "do": "duel", "lock": [3160, 4760], "wakes": 3700, "sign": [3420, "repel_row", "act_guard"], "bar": [4720, "boom"], "hint": "duel", "music": "fight"},
 		{"id": "paid", "do": "now", "clears": true, "talk": "toll_paid", "music": "meadow"}
@@ -73,12 +74,12 @@
 	"nets": [
 		{"id": "note", "do": "ask", "ask": "flag note", "thought": "nets_quiet", "hint": "note", "goal": "note"},
 		{"id": "rings", "do": "wave", "lock": [640, 2560], "wakes": 900, "quiet": 1.8, "foes": ["eel"], "turns": 1, "thought": "nets_rings", "sign": [1180, "rings", "act_left", "act_right"], "hint": "rings", "music": "fight"},
-		{"id": "two", "do": "wave", "lock": [640, 2560], "wakes": 900, "quiet": 2.4, "foes": ["eel", "eel", "nibbler_small", "nibbler_small"], "turns": 2, "hint": "rings", "music": "fight"},
+		{"id": "two", "do": "wave", "lock": [640, 2560], "wakes": 900, "quiet": 2.4, "foes": ["eel", "eel", "nibbler_small", "nibbler_small", "nibbler"], "turns": 2, "hint": "rings", "music": "fight"},
 		{"id": "riddle", "do": "ask", "ask": "flag helps_nerin", "thought": "nets_riddle", "hint": "riddle", "goal": "nerin", "music": "meadow"},
-		{"id": "eels", "do": "wave", "at": 3300, "lock": [3180, 5300], "wakes": 3480, "quiet": 1.6, "foes": ["eel", "nibbler", "eel", "nibbler_small", "nibbler_long"], "turns": 2, "hint": "rings", "music": "fight"},
+		{"id": "eels", "do": "wave", "at": 3300, "lock": [3180, 5300], "wakes": 3480, "quiet": 1.6, "foes": ["eel", "nibbler", "eel", "nibbler_small", "nibbler_long", "stilt"], "turns": 2, "hint": "rings", "music": "fight"},
 		{"id": "bottle", "do": "ask", "ask": "flag bottle", "thought": "nets_bottle", "hint": "bottle", "goal": "river_bottle", "music": "meadow"},
 		{"id": "gives", "do": "ask", "ask": "flag drop", "hint": "gives", "goal": "nerin"},
-		{"id": "smell", "do": "wave", "lock": [2500, 5300], "wakes": 2900, "quiet": 2.0, "foes": ["nibbler", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "nibbler"], "turns": 3, "talk": "nets_smell", "sign": [3400, "nerin", "act_special", "act_dash"], "sign_if": "flag nerin", "hint": "strokes", "music": "fight"},
+		{"id": "smell", "do": "wave", "lock": [2500, 5300], "wakes": 2900, "quiet": 2.0, "foes": ["nibbler", "nibbler_small", "nibbler", "nibbler_long", "nibbler_small", "nibbler", "nibbler_small", "nibbler", "cinder", "stilt"], "turns": 3, "talk": "nets_smell", "sign": [3400, "nerin", "act_special", "act_dash"], "sign_if": "flag nerin", "hint": "strokes", "music": "fight"},
 		{"id": "over", "do": "now", "clears": true, "talk": "nets_done", "does": ["start market"], "music": "meadow"}
 	],
 	"market": [
@@ -88,10 +89,11 @@
 	],
 	"mill_wall": [
 		{"id": "cold", "do": "reach", "to": 760, "thought": "mill_first", "hint": "mill", "goal": 760},
-		{"id": "one", "do": "wave", "lock": [700, 2700], "wakes": 1050, "quiet": 1.6, "foes": ["lancer", "nibbler_small", "nibbler_small", "flitter_pale"], "turns": 2, "hint": "lancer", "music": "fight"},
-		{"id": "two", "do": "wave", "lock": [700, 2700], "wakes": 1050, "quiet": 2.4, "foes": ["lancer", "nibbler_long", "flitter", "nibbler", "lancer", "nibbler"], "turns": 2, "hint": "cross", "music": "fight"},
+		{"id": "one", "do": "wave", "lock": [700, 2700], "wakes": 1050, "quiet": 1.6, "foes": ["lancer", "nibbler_small", "nibbler_small", "flitter_pale", "cinder"], "turns": 2, "hint": "lancer", "music": "fight"},
+		{"id": "two", "do": "wave", "lock": [700, 2700], "wakes": 1050, "quiet": 2.4, "foes": ["lancer", "nibbler_long", "flitter", "nibbler", "lancer", "nibbler", "stilt", "moon_husk"], "turns": 2, "hint": "cross", "music": "fight"},
 		{"id": "ice", "do": "ask", "ask": "flag ice_bridge", "past": 4060, "thought": "mill_water", "hint": "ice", "goal": "cold_water", "music": "none"},
-		{"id": "three", "do": "wave", "at": 4150, "lock": [4060, 5700], "wakes": 4300, "quiet": 2.0, "foes": ["nibbler", "nibbler_long", "flitter_pale", "lancer", "nibbler", "old_nibbler", "nibbler_small", "nibbler_small"], "turns": 3, "hint": "strokes", "music": "fight"},
+		{"id": "three", "do": "wave", "at": 4150, "lock": [4060, 5700], "wakes": 4300, "quiet": 2.0, "foes": ["nibbler", "nibbler_long", "flitter_pale", "lancer", "nibbler", "old_nibbler", "nibbler_small", "nibbler_small", "cinder", "moon_husk", "stilt"], "turns": 3, "hint": "strokes", "music": "fight"},
+		{"id": "guards", "thought": "guard_warden", "do": "wave", "lock": [4060, 5700], "quiet": 1.6, "foes": ["shutter_guard", "nibbler_small"], "turns": 1, "heals": true, "music": "fight", "wakes": 4300},
 		{"id": "asks", "do": "ask", "ask": "heard warden_ask", "thought": "mill_lantern", "hint": "warden", "goal": "warden", "music": "none"},
 		{"id": "duel", "do": "duel", "lock": [5700, 7300], "hint": "repel", "music": "fight"},
 		{"id": "free", "do": "ask", "ask": "heard odo_free", "thought": "mill_after", "hint": "odo_mill", "goal": "odo", "music": "first_lamp"},
@@ -99,35 +101,37 @@
 	],
 	"wood_path": [
 		{"id": "shore", "do": "reach", "to": 860, "thought": "wood_first", "hint": "wood", "goal": 860},
-		{"id": "one", "do": "wave", "lock": [760, 2760], "wakes": 1200, "quiet": 1.6, "foes": ["paper_fox", "paper_fox", "paper_crane", "paper_fox"], "turns": 2, "thought": "wood_unfold", "hint": "roll", "music": "fight"},
-		{"id": "two", "do": "wave", "lock": [760, 2760], "wakes": 1200, "quiet": 2.4, "foes": ["paper_fox", "paper_crane", "paper_fox", "lancer", "paper_crane", "paper_fox"], "turns": 2, "hint": "strokes", "music": "fight"},
-		{"id": "three", "do": "wave", "at": 4150, "lock": [3900, 6100], "wakes": 4500, "quiet": 2.0, "foes": ["paper_fox", "nibbler_long", "paper_fox", "paper_crane", "paper_fox", "nibbler_long", "paper_crane", "paper_fox", "paper_crane"], "turns": 3, "hint": "sparks", "music": "fight"},
+		{"id": "one", "do": "wave", "lock": [760, 2760], "wakes": 1200, "quiet": 1.6, "foes": ["paper_fox", "paper_fox", "paper_crane", "paper_fox", "paper_fox"], "turns": 2, "thought": "wood_unfold", "hint": "roll", "music": "fight"},
+		{"id": "two", "do": "wave", "lock": [760, 2760], "wakes": 1200, "quiet": 2.4, "foes": ["paper_fox", "paper_crane", "paper_fox", "lancer", "paper_crane", "paper_fox", "paper_crane", "stilt"], "turns": 2, "hint": "strokes", "music": "fight"},
+		{"id": "three", "do": "wave", "at": 4150, "lock": [3900, 6100], "wakes": 4500, "quiet": 2.0, "foes": ["paper_fox", "nibbler_long", "paper_fox", "paper_crane", "paper_fox", "nibbler_long", "paper_crane", "paper_fox", "paper_crane", "paper_fox", "moon_husk"], "turns": 3, "hint": "sparks", "music": "fight"},
 		{"id": "over", "do": "now", "clears": true, "talk": "wood_done", "music": "meadow"}
 	],
 	"stag_clearing": [
 		{"id": "ring", "do": "reach", "to": 1260, "thought": "stag_quiet", "hint": "clearing", "goal": 1260, "music": "none"},
-		{"id": "stag", "do": "wave", "lock": [1160, 4360], "wakes": 1700, "quiet": 1.6, "foes": ["folded_stag", "paper_fox", "paper_crane", "paper_fox"], "turns": 2, "thought": "stag_unfolds", "hint": "stag", "music": "fight"},
-		{"id": "again", "do": "wave", "lock": [1160, 4360], "wakes": 1700, "quiet": 2.4, "foes": ["paper_crane", "paper_crane", "paper_fox", "paper_crane", "paper_fox", "paper_crane"], "turns": 3, "hint": "sparks", "music": "fight"},
+		{"id": "guards", "thought": "guard_stag", "do": "wave", "lock": [1160, 4360], "quiet": 1.6, "foes": ["huntsman", "huntsman"], "turns": 1, "heals": true, "music": "fight", "wakes": 1700},
+		{"id": "stag", "do": "wave", "heals": true, "lock": [1160, 4360], "wakes": 1700, "quiet": 1.6, "foes": ["folded_stag", "paper_fox", "paper_crane", "paper_fox", "paper_fox"], "turns": 2, "thought": "stag_unfolds", "hint": "stag", "music": "fight"},
+		{"id": "again", "do": "wave", "lock": [1160, 4360], "wakes": 1700, "quiet": 2.4, "foes": ["paper_crane", "paper_crane", "paper_fox", "paper_crane", "paper_fox", "paper_crane", "paper_fox", "paper_crane"], "turns": 3, "hint": "sparks", "music": "fight"},
 		{"id": "letter", "do": "ask", "ask": "heard heron_letter", "thought": "stag_wood", "hint": "letter", "goal": "heron_letter", "music": "meadow"},
 		{"id": "over", "do": "now", "clears": true}
 	],
 	"ink_cellar": [
 		{"id": "drip", "do": "reach", "to": 760, "thought": "ink_first", "hint": "cellar", "goal": 760},
-		{"id": "one", "do": "wave", "lock": [700, 2700], "wakes": 1200, "quiet": 1.6, "foes": ["blot", "blot_small", "blot"], "turns": 2, "thought": "ink_blots", "hint": "strokes", "music": "fight"},
-		{"id": "two", "do": "wave", "lock": [700, 2700], "wakes": 1200, "quiet": 2.4, "foes": ["blot", "eel", "blot_small", "blot", "eel"], "turns": 2, "hint": "rings", "music": "fight"},
-		{"id": "three", "do": "wave", "at": 3350, "lock": [3100, 5000], "wakes": 3600, "quiet": 2.0, "foes": ["blot", "eel", "paper_fox", "blot", "paper_fox", "blot_small", "eel", "blot"], "turns": 3, "hint": "strokes", "music": "fight"},
+		{"id": "one", "do": "wave", "lock": [700, 2700], "wakes": 1200, "quiet": 1.6, "foes": ["blot", "blot_small", "blot", "blot_small"], "turns": 2, "thought": "ink_blots", "hint": "strokes", "music": "fight"},
+		{"id": "two", "do": "wave", "lock": [700, 2700], "wakes": 1200, "quiet": 2.4, "foes": ["blot", "eel", "blot_small", "blot", "eel", "blot", "moon_husk"], "turns": 2, "hint": "rings", "music": "fight"},
+		{"id": "three", "do": "wave", "at": 3350, "lock": [3100, 5000], "wakes": 3600, "quiet": 2.0, "foes": ["blot", "eel", "paper_fox", "blot", "paper_fox", "blot_small", "eel", "blot", "cinder", "blot"], "turns": 3, "hint": "strokes", "music": "fight"},
 		{"id": "kesra", "do": "ask", "ask": "heard kesra_tower", "hint": "market_kesra", "goal": "kesra", "music": "none"},
 		{"id": "over", "do": "now", "clears": true}
 	],
 	"high_stair": [
 		{"id": "snow", "do": "reach", "to": 1150, "thought": "stair_first", "hint": "stair", "goal": 1150},
-		{"id": "one", "do": "wave", "lock": [1040, 3040], "wakes": 1500, "quiet": 1.6, "foes": ["lancer", "paper_crane", "lancer", "paper_crane"], "turns": 2, "hint": "lancer", "music": "fight"},
-		{"id": "two", "do": "wave", "lock": [1040, 3040], "wakes": 1500, "quiet": 2.4, "foes": ["paper_fox", "lancer", "blot", "paper_fox", "paper_crane", "blot"], "turns": 3, "hint": "cross", "music": "fight"},
-		{"id": "crowd", "do": "wave", "at": 3700, "lock": [3500, 5700], "wakes": 4100, "quiet": 2.0, "foes": ["nibbler", "paper_fox", "nibbler_small", "paper_crane", "nibbler_long", "blot", "paper_fox", "old_nibbler", "nibbler", "paper_crane", "lancer", "nibbler_small", "paper_fox", "nibbler", "nibbler_small", "paper_crane"], "turns": 3, "thought": "stair_crowd", "hint": "strokes", "music": "fight"},
+		{"id": "one", "do": "wave", "lock": [1040, 3040], "wakes": 1500, "quiet": 1.6, "foes": ["lancer", "paper_crane", "lancer", "paper_crane", "paper_fox"], "turns": 2, "hint": "lancer", "music": "fight"},
+		{"id": "two", "do": "wave", "lock": [1040, 3040], "wakes": 1500, "quiet": 2.4, "foes": ["paper_fox", "lancer", "blot", "paper_fox", "paper_crane", "blot", "cinder", "moon_husk"], "turns": 3, "hint": "cross", "music": "fight"},
+		{"id": "crowd", "do": "wave", "at": 3700, "lock": [3500, 5700], "wakes": 4100, "quiet": 2.0, "foes": ["nibbler", "paper_fox", "nibbler_small", "paper_crane", "nibbler_long", "blot", "paper_fox", "old_nibbler", "nibbler", "paper_crane", "lancer", "nibbler_small", "paper_fox", "nibbler", "nibbler_small", "paper_crane", "cinder", "stilt", "cinder", "moon_husk"], "turns": 3, "thought": "stair_crowd", "hint": "strokes", "music": "fight"},
 		{"id": "over", "do": "now", "clears": true, "talk": "stair_done", "music": "none"}
 	],
 	"tower_roof": [
 		{"id": "roof", "do": "reach", "to": 900, "thought": "roof_first", "hint": "roof", "goal": 900},
+		{"id": "guards", "thought": "guard_fisher", "do": "wave", "lock": [600, 2000], "quiet": 1.6, "foes": ["rusthull"], "turns": 1, "heals": true, "music": "fight"},
 		{"id": "asks", "do": "ask", "ask": "heard fisher_ask", "hint": "fisher", "goal": "fisher"},
 		{"id": "duel", "do": "duel", "lock": [1900, 4500], "hint": "repel", "music": "fight"},
 		{"id": "ardith", "do": "ask", "ask": "heard ardith_first", "thought": "roof_after", "hint": "ardith", "goal": "ardith", "music": "first_lamp"},

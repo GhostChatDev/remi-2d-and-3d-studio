@@ -63,3 +63,25 @@ static func reset() -> void:
 	_from = -1
 	_until = -1
 	_slow = []
+
+
+## A slow machine reckons two or three steps for one picture. This is a guess, from the picture before, that this step will not be the one that is shown.
+static var usual: int = 1                  # steps the last picture had
+static var sparing: bool = false           # true: the game asks that what is only drawn waits for a step that is shown
+static var _frame: int = -1
+static var _step: int = -1
+static var _in_frame: int = 0              # steps of this picture so far
+static func behind() -> bool:
+	if Engine.get_process_frames() != _frame:
+		usual = _in_frame
+		_in_frame = 0
+		_frame = Engine.get_process_frames()
+	if Engine.get_physics_frames() != _step:
+		_step = Engine.get_physics_frames()
+		_in_frame += 1
+	return _in_frame < usual
+
+
+static func spares() -> bool:
+	var late := behind()
+	return sparing and late

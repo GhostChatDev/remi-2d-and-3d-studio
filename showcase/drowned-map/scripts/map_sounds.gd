@@ -110,7 +110,9 @@ static func goes_on(word: String, much: float, pitch: float = 1.0) -> void:
 		player.bus = "Sfx"
 		(Engine.get_main_loop() as SceneTree).root.add_child(player)
 		_loops[word] = player
-	player.stream_paused = much <= 0.004
+	var still := much <= 0.004
+	if player.stream_paused != still:                  # in a browser, setting it again starts the loop anew, every step
+		player.stream_paused = still
 	if much > 0.004 and not player.playing:
 		player.play()
 	player.volume_db = float(book.loops[word].db) + linear_to_db(maxf(much, 0.0001))

@@ -1,0 +1,10 @@
+// The stilt: a marsh nibbler on long legs, the colour of pond weed. It hangs back, then crosses the whole plank in one leap.
+name: Stilt
+body: gnasher, legs 1.8, long 1.1, ears 1.45, jaw 0.85, quills 0.75
+skin: #2f6f66, second #183d40
+hair: #d7b64a, second #f4e39c
+shell: #4c6a38, second #20301f
+belly: #6d8a52, second #d9d39a
+eyes: #e2ff62
+seed: 5
+picture: 512

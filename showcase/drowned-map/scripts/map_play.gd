@@ -167,6 +167,8 @@ func _begin(row: Dictionary) -> void:
 		game.whisper.thinks(row.thought)
 	if row.do in ["wave", "duel"]:
 		rank.begins(row)
+	if row.do == "duel" or row.get("heals", false):
+		_heals()
 	if row.has("foes"):
 		waves.calls(row)
 	if row.do == "duel":
@@ -240,6 +242,14 @@ func _ranks() -> void:
 		if MapRank.is_harder(tale):
 			MapDeeds.counts(tale, "harder")
 		_returns = MapLetter.STAYS + 60
+
+
+## Before a bodyguard and before a boss she makes him whole: he meets them as fresh as the player is.
+func _heals() -> void:
+	var remi := stage.remi
+	if remi.hp < tale.most_health() and stage.signs != null and stage.signs.numbers != null:
+		stage.signs.numbers.say(tale.book.t("map_ui.healed"), remi.middle() - Vector2(0, 120), 1, Vector2.ZERO, "gift")
+	remi.hp = maxi(remi.hp, tale.most_health())
 
 
 func _beaten() -> void:

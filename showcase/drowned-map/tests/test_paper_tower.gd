@@ -117,7 +117,7 @@ func _folded() -> void:
 
 
 func _stag() -> void:
-	await _into("stag_clearing", ["ring"])
+	await _into("stag_clearing", ["ring", "guards"])
 	game.stage.remi.place(game.stage.stands(1900.0))
 	game.stage.remi.hurt.safe = 99999
 	for i in 200:
@@ -127,7 +127,7 @@ func _stag() -> void:
 			break
 	var stag: Array = game.stage.scene.crowd.alive().filter(func(f: CmbFoe) -> bool: return f.get("kind_name") == "folded_stag")
 	check(stag.size() == 1 and (stag[0] as MapFoe).leads(), "the Folded Stag leads the others")
-	await _into("stag_clearing", ["ring", "stag", "again"])
+	await _into("stag_clearing", ["ring", "guards", "stag", "again"])
 	check(game.room.thing("heron_letter") != null, "a sheet with writing lies there")
 	_says("heron_letter", [1])
 	for i in 30:
@@ -144,7 +144,7 @@ func _stall() -> void:
 
 
 func _fisher() -> void:
-	await _into("tower_roof", ["roof", "asks"])
+	await _into("tower_roof", ["roof", "guards", "asks"])
 	game.tale.now.quests.paper = {"at": 4, "n": [0], "done": false}
 	var duel := game.play.duel
 	check(duel != null and duel.who == "fisher" and duel.keeper.lamps.bones.size() == 3, "the Light Fisher has three lights on his rod")

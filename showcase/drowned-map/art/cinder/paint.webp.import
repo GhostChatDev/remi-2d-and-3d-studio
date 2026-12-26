@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cqy0g1746t5eo"
+path="res://.godot/imported/paint.webp-3b6c7659ce27e3f2c6b47a794214da4c.image"
+
+[deps]
+
+source_file="res://game/art/cinder/paint.webp"
+dest_files=["res://.godot/imported/paint.webp-3b6c7659ce27e3f2c6b47a794214da4c.image"]
+
+[params]
+

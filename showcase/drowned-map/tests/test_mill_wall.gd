@@ -82,7 +82,7 @@ func _ice() -> void:
 
 
 func _warden() -> void:
-	await _into(["cold", "one", "two", "ice", "three", "asks"], ["nerin", "ice_bridge"])
+	await _into(["cold", "one", "two", "ice", "three", "guards", "asks"], ["nerin", "ice_bridge"])
 	var duel := game.play.duel
 	check(duel != null and duel.who == "warden" and duel.keeper.lamps.bones.size() == 3, "the Lamp Warden stands there with three lamps")
 	var keeper := duel.keeper.foe

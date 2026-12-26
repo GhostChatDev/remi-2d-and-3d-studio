@@ -21,6 +21,9 @@ static func wear(who: CmbFoe, folder: String, how_tall: float = 0.0) -> PntSkin:
 	if skin == null:
 		return null
 	var m := DuelMoves.new(skin.fig)
+	var from: String = CmbDuel.book.duelists[who.duel.name].get("poses", "") if who.duel != null else ""
+	if from != "" and not FileAccess.file_exists(folder.path_join("poses.txt")):
+		m.borrow(folder.get_base_dir().path_join(from))
 	m.foe = who
 	m.meets = DuelMeets.new(skin.fig, skin.tall)
 	skin.moves = m
@@ -34,6 +37,13 @@ static func wear(who: CmbFoe, folder: String, how_tall: float = 0.0) -> PntSkin:
 		m._met = true)
 	who.moved.connect(m._hears)
 	return skin
+
+
+## A bodyguard has no pose file: it moves as the one it learnt from.
+func borrow(folder: String) -> void:
+	var mine := book.duplicate()
+	PntPose.read(FileAccess.get_file_as_string(folder.path_join("poses.txt")), problems, mine)
+	book = mine
 
 
 func _warded(_f: CmbFoe, count: int, bright: bool, at: Vector2) -> void:
@@ -84,7 +94,8 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 			goal[i] += _off[i] * k
 	for k: int in [PntPose.FOOT_R + 1, PntPose.FOOT_L + 1]:
 		goal[k] = maxf(goal[k], 0.0)
-	meets.over_ground(goal)
+	if not ActStep.spares():                    # a whole solve: only for a step that is shown
+		meets.over_ground(goal)
 	now = goal
 	return now
 

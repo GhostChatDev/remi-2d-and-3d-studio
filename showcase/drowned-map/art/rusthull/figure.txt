@@ -1,0 +1,18 @@
+// The Rust Hull, bodyguard of the Light Fisher: the biggest of them. He wears the ribs of a wreck for armour and swings a mooring post.
+name: Rust Hull
+body: man, strong
+age: 55
+skin: #5d5248
+hair: none
+hat: boat, #8a4f35, second #4f2e22, band #c08a4a
+mask: dark, #241c18, light #8ff0c8
+coat: #27474a, lining #8a4f35, edge #c08a4a, sleeve 0, low 0.22, gap 22, open 0.05, flare 0.06
+shirt: #3a302c, sleeve 2, loose 0.018
+trousers: #2a2a2c, loose 0.022
+boots: #2c221c, high 0.55, top #8a4f35, sole #17110e
+gloves: #6a3f2c
+belt: #4a3226, high 0.060, buckle #6fa097
+plates: metal, #8a4f35, second #4f7a72, rim #c0895a
+weapon: maul, #5a4636, metal #8a4f35, wrap #2c2420, long 0.80
+tall: 1.62
+picture: 768

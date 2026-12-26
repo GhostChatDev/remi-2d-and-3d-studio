@@ -1,0 +1,19 @@
+// The shutter guard, bodyguard of the Lamp Warden: iron plates, the shutter of a storm lamp for a face with a red light behind it, a black pole with a hook.
+name: Shutter guard
+body: man, strong
+age: 40
+skin: #4a454e
+hair: none
+hat: sail, #3a3f4c, second #232630, band #8a2f2a
+mask: shutter, #30333d, light #ff5a3a
+coat: #2c3140, lining #8a2f2a, edge #9aa0ac, sleeve 1.95, low 0.14, gap 18, open 0.04, flare 0.08
+cape: #7a2a28, lining #3a1618, low 0.40
+shirt: #24262f, sleeve 2, loose 0.012
+trousers: #1f2028, loose 0.018
+boots: #1c1a1e, high 0.60, top #4a4e58, sole #100f12
+gloves: #2a2830
+belt: #3a2a26, high 0.045, buckle #9aa0ac
+plates: metal, #565c6a, second #383c48, rim #a8343a
+weapon: pole, #2e2a30, metal #c0c6d2, wrap #7a2a28, tie #ff5a3a, long 0.78
+tall: 1.28
+picture: 768

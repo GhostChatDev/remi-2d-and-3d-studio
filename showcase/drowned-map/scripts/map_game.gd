@@ -49,6 +49,7 @@ func _ready() -> void:
 	scaler = ActScaler.on(view)
 	Engine.max_physics_steps_per_frame = 3       # after a hitch the game goes on, it does not run after the lost time
 	PntSkin.thrifty = DisplayServer.get_name() != "headless"
+	ActStep.sparing = PntSkin.thrifty
 	scaler.changed.connect(_drawn)
 	_picture()
 	view.world.process_mode = Node.PROCESS_MODE_PAUSABLE

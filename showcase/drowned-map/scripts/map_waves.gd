@@ -22,6 +22,10 @@ const QUIET: float = 1.0                  # seconds before a wave, when its row 
 const RUSTLES: int = 26                   # steps between two times the grass moves
 const GROWLS: Array[float] = [0.86, 0.30]           # parts of the quiet that are left when it growls
 
+const MOST_AT_ONCE: int = 8                # foes on the picture in one fight
+const FEWEST: int = 2                      # so many places are free before more come
+
+var _still: Array = []                     # names that are still to come
 var play: MapPlay
 var stage: MapStage
 var fights: bool = false
@@ -55,6 +59,8 @@ func _welcomes(f: CmbFoe, id: String) -> void:
 	if weak:
 		f.data = f.data.duplicate()
 		f.data.damage = maxi(1, roundi(float(f.data.damage) * MapSettings.EASY_HURT))
+		f.data.hp = maxi(1, roundi(float(f.data.hp) * MapSettings.EASY_HP))
+		f.hp = int(f.data.hp)
 	if MapRank.is_harder(play.tale) and play.tale.now.has("again"):
 		f.data = f.data.duplicate()
 		f.data.damage = roundi(float(f.data.damage) * MapRank.HARDER.y)
@@ -94,6 +100,10 @@ func step() -> void:
 	if fights:
 		grace = maxi(grace - 1, 0)
 		_brings_back()
+		if not _still.is_empty():
+			var here := stage.scene.crowd.alive().size()
+			if here <= MOST_AT_ONCE - FEWEST:
+				_follow_up(MOST_AT_ONCE - here)
 		_keeps_in()
 		_go_off()
 	strikes()
@@ -144,15 +154,29 @@ func _come(row: Dictionary) -> void:
 	else:
 		places = _beside()
 	var names: Array = row.foes
+	_still = names.slice(MOST_AT_ONCE) if fights else []
+	var foes := _calls_in(names.slice(0, MOST_AT_ONCE) if fights else names, places)
+	if row.do == "fly":
+		ride = MapRide.over(stage, foes)
+		turns = NOBODY                            # over the water they only wait for his rotor
+
+
+func _calls_in(names: Array, places: Array) -> Array:
 	var foes := stage.call_foes(names, places, {})
 	for i in foes.size():
 		var f: CmbFoe = foes[i]
 		_welcomes(f, names[i])
 		if fights:
 			_stands_inside(f, i)
-	if row.do == "fly":
-		ride = MapRide.over(stage, foes)
-		turns = NOBODY                            # over the water they only wait for his rotor
+	return foes
+
+
+## The rest of a big wave comes as room is made: a phone draws no more than a handful at a time.
+func _follow_up(room_for: int) -> void:
+	var names := _still.slice(0, room_for)
+	_still = _still.slice(room_for)
+	grace = maxi(grace, 24)
+	_calls_in(names, _beside())
 
 
 ## A long row reaches beyond the end of the fight, or into the water: the last ones stand closer together.
@@ -200,6 +224,9 @@ func _beside() -> Array:
 
 
 func _beaten() -> void:
+	if fights and not _still.is_empty():                  # all on the picture fell at once: the wave is not over
+		_follow_up(MOST_AT_ONCE)
+		return
 	if fights:
 		fights = false
 		over.emit()

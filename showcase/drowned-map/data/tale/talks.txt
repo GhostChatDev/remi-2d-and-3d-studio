@@ -682,3 +682,15 @@ ardith: ardith_first.9    # "There's one thing nobody cut. Look at the middle of
 
 == ardith_day
 ardith: ardith_day.1    # "Every place you find again, I put in. The river was the hardest. It wouldn't lie still."
+
+== guard_toll
+mote worried: guard_toll.1    # "His bailiffs! Two of them, and they don't take coins."
+
+== guard_stag
+mote worried: guard_stag.1    # "Hunters, made of the same paper as the stag. Get in behind the spear!"
+
+== guard_warden
+mote worried: guard_warden.1    # "A guard with a shutter for a face. It hits in long rows. Repel it!"
+
+== guard_fisher
+mote worried: guard_fisher.1    # "The Rust Hull. All that iron is slow. Don't be where it falls."

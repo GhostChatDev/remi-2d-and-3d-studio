@@ -1,0 +1,16 @@
+// The toll bailiff, bodyguard of the toll keeper: short and round, a brass barrel of a helmet, a coat the colour of old wine, coins on his belt and the head of a mooring post on a stick.
+name: Toll bailiff
+body: man, strong
+age: 45
+skin: #8a7466
+hair: none
+hat: pot, #b98f3c, second #7a5a22, band #e0b85a
+coat: #7c2f36, lining #c79a4a, edge #e0b048, sleeve 1.95, low 0.34, gap 16, open 0.04, flare 0.05
+shirt: #4a3a34, sleeve 2, loose 0.016
+trousers: #2f2a30, loose 0.020
+boots: #33261f, high 0.45, top #6a4a30, sole #1c1616
+belt: coins, #5a3a28, high 0.055, buckle #e8bc50
+gloves: #6a4a32
+weapon: maul, #7a5a38, metal #b98f3c, wrap #4a2a20, long 0.62
+tall: 1.10
+picture: 640

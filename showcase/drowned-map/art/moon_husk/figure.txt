@@ -1,0 +1,9 @@
+// The moon husk: a lantern fruit that has gone cold and pale. It dives twice as often as the dry ones.
+name: Moon Husk
+body: husk
+shell: #aebfe6, second #3c4a82
+wings: #e6eefc, second #7d9bd0
+glow: #9ff0ff
+hair: #3b3f5e
+picture: 512
+seed: 7

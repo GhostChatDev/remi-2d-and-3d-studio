@@ -1,0 +1,17 @@
+// The paper huntsman, bodyguard of the folded stag: a lean hunter in a coat of white map paper with red folds, a red reed hat, a painted paper face and a long spear.
+name: Paper huntsman
+body: man, lean
+age: 30
+skin: #b9ac98
+hair: none
+hat: reed, #b8453a, second #7a2a28, band #f0e6cf, wide 0.22
+mask: #f2ead6, second #c9bd9c, mark #b8453a
+shirt: #3d4a5e, sleeve 2, loose 0.012
+coat: #efe6cd, lining #b8453a, edge #3f6a7c, sleeve 0, low 0.16, gap 22, open 0.05, flare 0.07, waves 8, deep 1.2
+trousers: #384052, loose 0.016
+boots: #5a3a30, high 0.50, top #b8453a, sole #241e1e
+sash: #b8453a, high 0.045, long 0.26
+wraps: #e8dfc4
+weapon: spear, #6a4a30, metal #dfe6e8, wrap #7a2a28, tie #f0e6cf, long 0.90
+tall: 1.14
+picture: 640

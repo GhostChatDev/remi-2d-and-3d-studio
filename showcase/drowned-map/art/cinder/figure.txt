@@ -1,0 +1,11 @@
+// The cinder: a nibbler that slept in a stove. Charcoal hide cracked with embers, a crest of hot quills. Its plates have to be broken first.
+name: Cinder
+body: gnasher, jaw 1.3, teeth 1.15, quills 1.45, ears 0.8
+skin: #2c2029, second #150f17
+hair: #d9521f, second #ffc066
+shell: #4a2a26, second #1c1216
+belly: #8a2410, second #e0762e
+glow: #ff7a1e
+eyes: #ff6a14
+seed: 11
+picture: 512
