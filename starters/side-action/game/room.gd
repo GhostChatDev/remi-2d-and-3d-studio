@@ -65,6 +65,11 @@ func tells() -> String:
 	return ""
 
 
+## A kind of game with a picture of health of its own draws it here and answers true: then the usual one stays away.
+func shows_health(_hud: GameHud) -> bool:
+	return false
+
+
 func foes_left() -> int:
 	return foes.filter(func(f: Variant) -> bool: return is_instance_valid(f) and f.st != "dead").size()
 

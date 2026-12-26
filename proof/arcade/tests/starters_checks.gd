@@ -33,11 +33,18 @@ const WISHES: Dictionary = {
 		["game/data.gd", '"chain": ["cut_1", "cut_2", "cut_3"]', '"chain": ["cut_1", "cut_3"]'],
 		["game/halls.gd", '"speed": 5.4, "steps": 44', '"speed": 6.4, "steps": 38'],
 	],
+	"duel": [
+		["game/bout.gd", 'const RIVAL: int = 2', 'const RIVAL: int = 3'],
+		["game/bout.gd", '"rounds_to_win": 2', '"rounds_to_win": 1'],
+		["game/bout.gd", '"walk_f": 38', '"walk_f": 44'],
+		["game/bout.gd", '"round_steps": 60 * 60', '"round_steps": 60 * 45'],
+	],
 }
 
 
 ## The same one at a time: each number alone, and the bot still wins. Red here means that the bot, not the game, can not live with a small change.
 const ALONE: Dictionary = {
+	"duel": [["game/bout.gd", '"hp": 640', '"hp": 560'], ["game/bout.gd", '"hp": 660', '"hp": 800'], ["game/bout.gd", '"walk_f": 33', '"walk_f": 40']],
 	"castle": [["game/data.gd", '"jump_height": 138.0', '"jump_height": 128.0'], ["game/data.gd", '"run_speed": 5.75', '"run_speed": 6.0'], ["game/data.gd", '"hp": 18', '"hp": 24'], ["game/halls.gd", '"foes": 1.0', '"foes": 1.25']],
 }
 

@@ -2,7 +2,7 @@
 
 `side-action/` is a whole small game without its kits. The command copies it, fills the blanks, adds the kits and imports the result, so that it can be played at once; `check` in the new game then runs all its tests. `proof/run-tests.sh test_starters` does both for every kind here.
 
-**A kind that is a thin layer:** `"from": "side-action"` in its `starter.json` lays its files over that one; `"without"` names files of it that this kind does not take. `endless-run/`, `run-shoot/` and `castle/` are made so. Its own classes have names of their own (`GameRun`, `RunBot`), and its `data.gd` holds only names that the one of `side-action` has too: Remi Studio carries all kinds in one web game.
+**A kind that is a thin layer:** `"from": "side-action"` in its `starter.json` lays its files over that one; `"without"` names files of it that this kind does not take. `endless-run/`, `run-shoot/`, `castle/` and `duel/` are made so. Its own classes have names of their own (`GameRun`, `RunBot`), and its `data.gd` holds only names that the one of `side-action` has too: Remi Studio carries all kinds in one web game.
 
 **A new kind** is a new folder with:
 
