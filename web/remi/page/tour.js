@@ -59,7 +59,7 @@
     }
     ring.hidden = !r; if (r) ring.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + (r.right - r.left) + 'px;height:' + (r.bottom - r.top) + 'px';
     var middle = r ? (r.left + r.right - c.width) / 2 : (w - c.width) / 2, spots = r ? [[middle, r.bottom + 12], [middle, r.top - 12 - c.height], [r.left - c.width - 12, r.top], [r.right + 12, r.top]] : [], best = null, least = Infinity;
-    spots.concat([[middle, frame.top - c.height - 8], [middle, 4], [middle, h - c.height - 8], [8, h - c.height - 8], [w - c.width - 8, h - c.height - 8]]).forEach(function (s) {
+    spots.concat([[middle, frame.top - c.height - 8], [middle, 4], [8, 4], [middle, h - c.height - 8], [8, h - c.height - 8], [w - c.width - 8, h - c.height - 8]]).forEach(function (s) {
       var x = Math.min(Math.max(s[0], 8), w - c.width - 8), y = Math.min(Math.max(s[1], 4), Math.max(h - c.height - 4, 4)), box = { left: x, right: x + c.width, top: y, bottom: y + c.height };
       var bad = (r ? common(box, r) * 4 : 0) + (!r || /^(feel|room)$/.test(list[at].tool) ? common(box, frame) : 0);
       if (bad < least - 1) { least = bad; best = [x, y]; }
