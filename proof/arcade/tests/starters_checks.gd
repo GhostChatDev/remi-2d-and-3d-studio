@@ -167,16 +167,22 @@ func _packed(kind: String, game: String) -> void:
 	check(strange.is_empty(), "%s: no tools, no tests and no settings of an AI app are in it %s" % [kind, strange])
 
 
+func _put(file: String, text: String) -> void:
+	var to := FileAccess.open(file, FileAccess.WRITE)
+	to.store_string(text)
+	to.close()                             # or whoever reads it next gets half of it
+
+
 func _alone(kind: String, game: String) -> void:
 	for wish: Array in ALONE.get(kind, []):
 		var file := game.path_join(wish[0])
 		var text := FileAccess.get_file_as_string(file)
 		check(text.count(wish[1]) == 1, "%s: '%s' stands once in %s" % [kind, wish[1], wish[0]])
-		FileAccess.open(file, FileAccess.WRITE).store_string(text.replace(wish[1], wish[2]))
+		_put(file, text.replace(wish[1], wish[2]))
 		var out: Array = []
 		var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", game, "--fixed-fps", "60", "-s", "tests/test_play.gd"], out, true)
 		check(code == 0 and "RESULT: PASS" in out[0], "%s: the bot wins with %s alone%s" % [kind, wish[2], "" if code == 0 else "\n" + "\n".join(Array((out[0] as String).split("\n")).filter(func(l: String) -> bool: return l.begins_with("FAIL") or l.begins_with("the bot")))])
-		FileAccess.open(file, FileAccess.WRITE).store_string(text)
+		_put(file, text)
 
 
 func _wishes(kind: String, game: String) -> void:
