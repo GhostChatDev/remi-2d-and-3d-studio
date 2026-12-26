@@ -1,5 +1,5 @@
 extends RefCounted
-## THE LOOK OF THE HERO, all of it: colours, proportions, parts. Made to be changed: give the person's own hero another one, from top to bottom.
+## THE LOOK OF THE HERO: the wanderer, wild blue hair, a long open coat and a white scarf. Made to be changed: colours, proportions, parts.
 ## See it at once, no screen needed (each step three times as big, below it the black shape):
 ##   godot --headless -s kit/draw/tools/draw.gd -- body=res://game/hero_body.gd look=shots/look.png clips=idle,run,sword_1
 ## Bake it for the game, about a minute, then import:
@@ -9,61 +9,80 @@ extends RefCounted
 
 const BODY: Dictionary = {
 	"own_moves": GameSteps.ALL, "own_poses": GameSteps.POSES,      # guard, low cut, throw, falling and getting up: steps.gd
+	"line": "#24102c",                  # round everything: dark, but never black
+	"head_still": {"at": 4, "till": 24, "step": 45, "px": [0.16, 0.97]},      # the same face in every picture, px for px; only a real fall turns the head
 	"bones": {
-		"thigh": 17.0, "shin": 16.5,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself
+		"thigh": 19.0, "shin": 18.5,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself
 		"upper": 10.5, "lower": 10.5,      # the two parts of an arm
-		"neck": [0.4, -17.0],              # how long the trunk is (the second number)
-		"head_size": 1.12,                 # 1.3 is a child or a toy, 0.9 a tall grown-up
-		"reach": 45.0},                    # of the blade, from the fist: the boxes in game/bout.gd go with it
+		"neck": [0.4, -16.5], "shoulder_n": [-1.8, -13.6], "shoulder_f": [2.8, -13.8],      # how long the trunk is (the second number of neck), and how broad
+		"head": 9.2, "head_size": 1.1,        # 1.3 is a child or a toy, 0.9 a tall grown-up
+		"reach": 45.0},                    # of the blade, from the fist: give the boxes in game/data.gd the same
 	# Five colours each, dark to light: line, shadow, body, light, edge. Shadows go towards blue or violet, never only darker.
 	"ramps": {
-		"coat": ["#43163a", "#94393a", "#dc8327", "#fbc13c", "#fff0a0"],       # mantle and sleeves: the colour one remembers from afar
-		"sash": ["#33285c", "#7470a6", "#b9bfd8", "#f1efe6", "#ffffff"],       # the cloth that flies, collar, belt: much lighter or darker than the coat
-		"hair": ["#120d26", "#261f48", "#3d3f74", "#6480b0", "#b2dcea"],       # hair: dark against the coat, so the head stays readable
-		"skin": ["#3a1830", "#7d3d42", "#c47a58", "#f0b482", "#ffe2b8"],       # face and hands
-		"legs": ["#1e1a40", "#454576", "#7376a6", "#a9b2d0", "#e0e8f0"],       # trousers: lighter than the wall behind, or the run can not be read
-		"boot": ["#160c22", "#38203a", "#63394a", "#99604f", "#d6a06c"],       # boots, forearms, grip of the blade
-		"steel": ["#1d2a5e", "#3f6fb8", "#86c4ec", "#dcf6ff", "#ffffff"]},     # the blade; the colours of its light: FEEL in game/data.gd
-	"order": ["sash_end", "sash", "upper_f", "lower_f", "hand_f", "thigh_f", "foot_f", "shin_f", "thigh_n", "foot_n", "shin_n", "trunk", "belt",      # back to front
-		"head", "upper_n", "mantle", "weapon", "lower_n", "hand_n"],
+		"coat": ["#4a1230", "#9a2c34", "#dd6428", "#f99b38", "#ffd987"],       # the coat: the colour one remembers from afar
+		"sash": ["#4a4674", "#8d8fb8", "#c9cfe2", "#f4f1ea", "#ffffff"],       # scarf and collar: much lighter or darker than the coat
+		"hair": ["#15112f", "#28265c", "#3f4f9e", "#6388d0", "#c4ecfa"],       # hair
+		"skin": ["#b4685c", "#dc9678", "#f6c2a0", "#ffdfc2", "#fff0e0"],       # face and hands; its darkest tone is soft, or the cheek looks cut
+		"legs": ["#17122c", "#28264a", "#3e4068", "#5e6690", "#94a2c0"],       # trousers, and the shirt under the coat
+		"boot": ["#24101e", "#4c2230", "#7c3c38", "#ac6444", "#dca06c"],       # boots, cuffs, grip of the blade
+		"gold": ["#7a3a1c", "#c07a2c", "#f0b848", "#ffe28a", "#fff6cc"],       # buckle and hilt
+		"steel": ["#1d2a5e", "#3f6fb8", "#86c4ec", "#dcf6ff", "#ffffff"]},       # the blade; the colours of its light: FEEL in game/data.gd
+	"order": ["sash_end", "sash", "under", "hair_b", "upper_f", "lower_f", "hand_f", "thigh_f", "foot_f", "shin_f", "trunk",      # back to front
+		"thigh_n", "foot_n", "shin_n", "tails", "coat", "collar", "head", "eyes", "weapon", "upper_n", "lower_n", "hand_n"],
 	# What flies behind by itself: where it hangs, how long, in how many pieces.
 	"cloth": {
-		"sash": {"on": "trunk", "at": [-4.4, -3.0], "long": 34.0, "pieces": 4, "weight": 1.3, "out": [-1.0, 0.5], "stiff": 0.06},
-		"sash_end": {"on": "trunk", "at": [-3.4, -3.6], "long": 24.0, "pieces": 3, "weight": 1.1, "out": [-1.0, 0.1], "stiff": 0.10}},
+		"sash": {"on": "trunk", "at": [-3.4, -15.2], "long": 28.0, "pieces": 4, "weight": 1.2, "out": [-1.0, 0.35], "stiff": 0.08},
+		"sash_end": {"on": "trunk", "at": [-2.8, -15.8], "long": 19.0, "pieces": 3, "weight": 1.0, "out": [-1.0, 0.0], "stiff": 0.1},
+		"tails": {"on": "trunk", "at": [-3.0, -1.6], "long": 28.0, "pieces": 2, "weight": 8.0, "out": [0.4, 1.0], "stiff": 0.5},
+		"under": {"on": "trunk", "at": [1.8, -1.0], "long": 25.0, "pieces": 2, "weight": 8.0, "out": [0.8, 1.0], "stiff": 0.5}},
 	"groups": {
-		"sash": {"on": "sash", "parts": [{"ramp": "sash", "ribbon": [2.0, 2.6, 2.8, 3.0, 2.0], "round": 2.4, "lift": 0.04, "folds": [[0.6, -0.3]]}]},
-		"sash_end": {"on": "sash_end", "parts": [{"ramp": "sash", "ribbon": [1.8, 2.2, 2.4, 1.6], "round": 2.2, "lift": -0.35}]},
-		"upper": {"on": "upper", "parts": [{"ramp": "coat", "limb": [3.2, 2.8, 0.4], "round": 2.8}]},
+		# the scarf
+		"sash": {"on": "sash", "parts": [{"ramp": "sash", "ribbon": [1.8, 2.4, 2.8, 2.8, 1.4], "round": 2.4, "lift": 0.04, "folds": [[0.6, -0.3]]}]},
+		"sash_end": {"on": "sash_end", "parts": [{"ramp": "sash", "ribbon": [1.6, 2.0, 2.2, 1.2], "round": 2.2, "lift": -0.35}]},
+		# the skirt of the coat, or the cape
+		"tails": {"on": "tails", "parts": [{"ramp": "coat", "ribbon": [3.2, 5.4, 6.8], "round": 5.0, "folds": [[0.3, -0.45], [-0.45, -0.3]]}]},
+		# the far side of the coat
+		"under": {"on": "under", "parts": [{"ramp": "coat", "ribbon": [2.8, 4.4, 5.2], "round": 4.4, "folds": [[0.3, -0.3]], "lift": -0.42}]},
+		"upper": {"on": "upper", "parts": [{"ramp": "coat", "limb": [3.1, 2.7, 0.3], "round": 2.6}]},
 		"lower": {"on": "lower", "parts": [
-			{"ramp": "coat", "limb": [2.8, 2.4, 0.3], "round": 2.4},
-			{"ramp": "boot", "round": 2.4, "shape": [[3.2, -3.0], [9.4, -2.7], [9.4, 2.7], [3.2, 3.0]]}]},
-		"hand": {"on": "hand", "parts": [{"ramp": "skin", "shape": [[-2.0, -2.2], [2.4, -1.9], [2.6, 1.7], [-2.0, 2.2]], "round": 2.0, "lift": 0.1}]},
-		"thigh": {"on": "thigh", "parts": [{"ramp": "legs", "limb": [4.8, 4.6, 0.8], "round": 3.8}]},
-		"foot": {"on": "foot", "parts": [{"ramp": "boot", "round": 2.6, "lift": 0.05,
-			"shape": [[-3.8, -3.0], [1.8, -3.2], [5.2, -1.2], [8.6, 0.2], [9.2, 2.9], [-3.4, 2.9], [-4.2, 0.4]]}]},
+			{"ramp": "coat", "limb": [2.7, 3.5, 0.0], "round": 2.6},
+			{"ramp": "boot", "round": 1.8, "shape": [[7.2, -3.6], [9.6, -3.5], [9.6, 3.5], [7.2, 3.6]], "lift": 0.12}]},
+		"hand": {"on": "hand", "parts": [{"ramp": "skin", "round": 2.0, "shape": [[-2.2, -1.8], [2.0, -1.8], [2.6, -0.4], [2.2, 1.4], [-2.0, 1.8]], "lift": 0.25}]},
+		"thigh": {"on": "thigh", "parts": [{"ramp": "legs", "limb": [3.9, 3.1, 0.5], "round": 3.2}]},
+		"foot": {"on": "foot", "parts": [{"ramp": "boot", "round": 2.6, "shape": [[-3.2, -3.0], [1.6, -3.2], [4.6, -1.4], [7.4, 0.0], [8.0, 2.9], [-3.0, 2.9], [-3.6, 0.4]], "lift": 0.08}]},
 		"shin": {"on": "shin", "parts": [
-			{"ramp": "legs", "round": 3.4, "shape": [[-2.4, -4.6], [3.0, -4.9], [6.0, -3.6], [6.0, 3.6], [2.6, 4.4], [-2.4, 4.4]]},
-			{"ramp": "boot", "round": 2.8, "shape": [[5.4, -3.8], [9.0, -4.0], [1, 1, -2.7], [1, 1, 2.7], [9.0, 3.4], [5.4, 3.6]]},
-			{"ramp": "sash", "round": 2.0, "shape": [[4.4, -4.2], [6.8, -4.3], [6.8, 4.1], [4.4, 4.0]]}]},
-		"trunk": {"on": "trunk", "parts": [{"ramp": "legs", "round": 4.6, "folds": [[[[2.0, -14], [2.6, -6], [2.2, 3]], 0.55, -0.5]],
-			"shape": [[-4.8, -15.5], [-1, -17.5], [4.0, -16], [5.6, -11], [4.8, -5], [5.6, 0], [6.0, 4.0], [1.0, 5.0], [-5.0, 3.6], [-4.6, -3], [-4.2, -8]]}]},
-		"belt": {"on": "trunk", "parts": [
-			{"ramp": "sash", "round": 3.0, "shape": [[-5.0, -5.6], [5.2, -6.0], [5.6, -1.4], [-5.2, -1.2]]},
-			{"ramp": "sash", "round": 1.8, "lift": 0.1, "shape": [[-6.6, -4.6], [-3.4, -5.4], [-2.8, -1.6], [-6.0, -1.0]]}]},
-		"mantle": {"on": "trunk", "parts": [
-			{"ramp": "sash", "round": 2.6, "lift": -0.1, "shape": [[-5.0, -18.5], [6.4, -18.0], [11.4, -9.4], [10.2, -3.6], [4.0, -4.6], [-3.0, -2.6, -1.2, -0.4], [-13.4, 0.4, -3.2, -0.5], [-10.0, -11, -0.6, 0.0]]},
-			{"ramp": "coat", "round": 5.4, "folds": [[[[-1.6, -16], [-5.0, -6]], 0.7, -0.45], [[[3.6, -16], [5.0, -8]], 0.55, -0.4]],
-				"shape": [[-4.6, -19.6], [5.8, -19.0], [11.0, -10.4], [9.6, -5.2], [3.8, -6.4], [-3.2, -4.4, -1.2, -0.4], [-12.8, -1.8, -3.2, -0.5], [-9.6, -12, -0.6, 0.0]]},
-			{"ramp": "sash", "round": 2.4, "lift": 0.05, "shape": [[-5.0, -21.8], [0.0, -19.8], [6.6, -20.6], [7.0, -17.4], [2.0, -16.0], [-3.6, -16.4], [-6.4, -18.6]]}]},
+			{"ramp": "legs", "round": 2.8, "shape": [[-2.0, -3.0], [3.0, -3.4], [9.0, -2.9], [9.0, 2.4], [2.6, 2.9], [-2.0, 3.0]]},
+			{"ramp": "boot", "round": 2.6, "shape": [[7.4, -3.1], [1, 1, -2.6], [1, 1, 2.6], [7.4, 2.8]]},
+			{"ramp": "boot", "round": 1.8, "shape": [[6.0, -4.0], [8.8, -4.1], [8.8, 3.8], [6.0, 3.7]], "lift": 0.22}]},
+		"trunk": {"on": "trunk", "parts": [
+			{"ramp": "skin", "round": 2.4, "shape": [[-2.0, -22.5], [3.6, -22.5], [3.8, -14], [-2.0, -14]], "lift": -0.12},
+			{"ramp": "legs", "round": 4.4, "shape": [[-3.6, -15.0], [3.4, -15.4], [5.0, -11.0], [3.6, -5.4], [4.4, 0], [4.6, 3.4], [0.6, 4.2], [-3.8, 3.0], [-3.4, -5]], "lift": -0.1},
+			{"ramp": "gold", "round": 1.4, "shape": [[-3.6, -4.2], [4.0, -4.6], [4.4, -2.4], [-3.6, -2.0]]}]},
+		# open in front: one part behind, one narrow part before
+		"coat": {"on": "trunk", "parts": [
+			{"ramp": "coat", "round": 4.6, "shape": [[-4.8, -14.2], [-1.0, -16.2], [1.8, -15.6], [2.4, -10.6], [0.6, -5.4], [1.6, 1.4], [-1.2, 2.6], [-5.4, 1.6], [-3.8, -5.4], [-5.0, -9.6]], "folds": [[[[-1.0, -11], [-1.8, -3]], 0.6, -0.4]]},
+			{"ramp": "coat", "round": 2.0, "shape": [[4.0, -15.0], [5.9, -12.2], [4.8, -5.4], [6.2, 1.6], [4.4, 1.8], [3.2, -5.2], [4.2, -10.6]], "lift": 0.15}]},
+		"collar": {"on": "trunk", "parts": [{"ramp": "sash", "round": 2.8, "shape": [[-5.0, -18.0], [-2.4, -19.2], [1.0, -17.4], [4.8, -18.4], [6.2, -16.0], [4.6, -13.4], [0.6, -12.4], [-4.0, -13.2], [-5.8, -15.4]], "lift": 0.06, "folds": [[[[-3.8, -15.8], [1.0, -14.4], [5.2, -15.6]], 0.5, -0.4]]}]},
+		# hair behind the head
+		"hair_b": {"on": "head", "parts": [{"ramp": "hair", "round": 3.4, "shape": [[2, -9], [-6, -9.6], [-9.4, -5], [-12.6, 0.6], [-9.2, 0.6], [-11.6, 5.0], [-7.6, 4.4], [-8.0, 8.6], [-4.6, 6.6], [-1.4, 7.4], [1, 3]], "lift": -0.34}]},
+		# face, ear, then the hair strand by strand: each a part of its own, so that a dark line lies between them
 		"head": {"on": "head", "parts": [
-			{"ramp": "skin", "round": 3.4, "lift": 0.08, "steps": [-0.3, 0.05, 0.5, 0.95],
-				"shape": [[-3, -6], [4.4, -6.4], [6.4, -3.0], [6.6, -0.6], [8.4, 1.8], [6.6, 2.8], [6.8, 4.8], [5.0, 7.2], [0.6, 7.6], [-3.6, 3]]},
-			{"ramp": "hair", "round": 4.0, "lift": 0.08, "folds": [[[[3.0, -8.4], [-4.0, -7.8], [-10.6, -9.6]], 0.5, -0.5], [[[0.0, -5.0], [-5.0, -3.6], [-11.0, -3.4]], 0.5, -0.5]],
-				"shape": [[7.6, -5.0], [9.4, -8.4], [5.4, -10.4], [0.4, -11.8], [-5.4, -11.4], [-13.4, -14.0], [-10.4, -8.6], [-17.0, -7.0], [-10.6, -3.6], [-13.6, 1.4], [-6.8, 1.4], [-5.4, 5.6], [-2.6, 3.4], [-2.4, -0.4], [-0.6, 2.4], [0.6, -2.4], [3.0, -4.4]]},
-			{"stamp": ["dd", "de", "d."], "at": [3.8, -2.0], "colours": {"d": "#2a1030", "e": "#ffffff"}}]},
+			{"ramp": "skin", "round": 3.0, "shape": [[-4.6, -4.4], [7.4, -4.6], [8.0, 0.4], [7.9, 3.4], [7.0, 5.6], [5.4, 6.9], [2.0, 7.0], [-0.6, 6.2], [-3.0, 4.4], [-4.4, 2.0]], "lift": 0.5, "folds": [[[[-2, -2.0], [7.6, -2.2]], 0.9, -0.34]]},
+			{"ramp": "skin", "round": 1.6, "shape": [[-4.4, 0.0], [-2.2, -0.4], [-1.9, 2.4], [-3.4, 3.4], [-4.6, 2.0]], "lift": 0.1},
+			{"ramp": "hair", "round": 3.0, "shape": [[-1.8, -9.8], [-8.4, -8.6], [-13.0, -7.4], [-10.0, -5.2], [-13.4, -1.6], [-9.6, -1.8], [-10.4, 2.6], [-6.8, 0.6], [-4.6, -3]]},
+			{"ramp": "hair", "round": 2.2, "shape": [[-3.6, -6.0], [-6.2, -1.0], [-6.0, 3.2], [-4.4, 7.6], [-2.8, 3.6], [-2.2, 0.0], [-1.0, -5.0]], "lift": 0.02},
+			{"ramp": "hair", "round": 2.4, "shape": [[5.0, -9.6], [8.8, -7.4], [10.4, -3.0], [9.2, 1.6], [7.8, -0.6], [7.0, -2.6], [4.6, -5.2]], "lift": 0.1},
+			{"ramp": "hair", "round": 2.6, "shape": [[2.0, -10.6], [6.8, -8.2], [7.6, -3.6], [6.2, -0.4], [5.0, -3.0], [3.8, -0.8], [2.2, -3.4], [0.6, -8.0]], "lift": 0.1},
+			{"ramp": "hair", "round": 3.6, "shape": [[4.6, -10.4], [6.6, -13.2], [1.6, -12.0], [-0.4, -15.2], [-2.4, -12.0], [-7.2, -13.4], [-6.2, -10.0], [-6.6, -6.0], [-3.6, -3.0], [-2.4, 0.8], [-0.6, -3.2], [1.0, 0.0], [2.4, -4.2], [4.2, -7.0]], "lift": 0.04},
+			{"ramp": "hair", "flat": 0.95, "seam": false, "need": 0.4, "shape": [[-6.4, -7.4], [-3.8, -8.6], [-0.6, -8.0], [2.6, -8.4], [4.6, -7.2], [2.6, -7.0], [-0.4, -6.4], [-3.6, -7.2]]}]},
+		# painted over the hair, or the fringe swallows them. Letters are single px: L lash, w white, D I i the eye from dark to light, h its spark, n nose, m mouth, b blush
+		"eyes": {"on": "head", "parts": [
+			{"stamp": ["LLLL", ".wDD", ".wIh", ".iiI"], "at": [-0.6, 0.0], "colours": {"L": "#1c1028", "w": "#ffffff", "D": "#12345e", "I": "#2878c8", "i": "#5cd0f4", "h": "#ffffff"}},
+			{"stamp": ["LLL", "wD.", "wI.", ".i."], "at": [4.9, 0.0], "colours": {"L": "#1c1028", "w": "#ffffff", "D": "#12345e", "I": "#2878c8", "i": "#5cd0f4", "h": "#ffffff"}},
+			{"stamp": ["n"], "at": [4.4, 4.0], "colours": {"n": "#e0906e"}},
+			{"stamp": ["mm"], "at": [3.2, 5.9], "colours": {"m": "#a8453f"}}]},
 		"weapon": {"on": "weapon", "parts": [
 			{"ramp": "boot", "round": 1.8, "shape": [[-6.5, -1.4], [3, -1.4], [3, 1.4], [-6.5, 1.4]]},
-			{"ramp": "sash", "round": 1.8, "shapes": [{"circle": [-7.6, 0, 2.2]}]},
-			{"ramp": "steel", "round": 2.8, "lift": 0.2, "shape": [[3, -2.0], [16, -2.4], [31, -4.0], [38, -5.0], [45, 1.4], [30, 2.6], [14, 1.8], [3, 2.0]]},
-			{"ramp": "steel", "round": 2.4, "seam": false, "flat": 0.0, "shape": [[3, 0.6], [16, 0.5], [32, 0.4], [45, 1.0], [30, 2.8], [14, 2.0], [3, 2.1]]},
-			{"ramp": "sash", "round": 1.8, "shape": [[1.6, -4.2], [3.8, -4.2], [3.8, 4.2], [1.6, 4.2]]}]}}}
+			{"ramp": "gold", "round": 1.8, "shapes": [{"circle": [-7.6, 0, 1.9]}]},
+			{"ramp": "steel", "round": 2.6, "shape": [[3, -1.7], [16, -2.0], [31, -3.2], [38, -4.2], [45, 1.2], [30, 2.2], [14, 1.6], [3, 1.7]], "lift": 0.2},
+			{"ramp": "gold", "round": 1.8, "shape": [[1.6, -3.8], [3.6, -3.8], [3.6, 3.8], [1.6, 3.8]]}]}}}
