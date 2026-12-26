@@ -13,7 +13,7 @@ import pnt_make as K          # noqa: E402
 from pnt_read import Told          # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REMI = os.path.join(HERE, "..", "..", "..", "showcase", "drowned-map", "art", "remi", "figure.txt")
+REMI = os.path.join(HERE, "data", "frog_figure.txt")
 
 
 class Frog(unittest.TestCase):
