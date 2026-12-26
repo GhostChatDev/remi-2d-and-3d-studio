@@ -32,7 +32,7 @@ func _game() -> MapGame:
 	var game: MapGame = load("res://game/main.tscn").instantiate()
 	game.quick = words.get("quick", "1") == "1"          # quick=0: with the fades, as a person sees it
 	root.add_child(game)
-	game.tale.slots.folder = "user://test_game_%s_" % words.get("only", "all")
+	game.tale.slots.folder = "user://test_game_%s_%s_" % [words.get("only", "all"), words.get("lead", "remi")]          # two may run side by side
 	for n in [1, 2, 3]:
 		game.tale.slots.remove(n)
 	return game
