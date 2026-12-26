@@ -88,6 +88,7 @@
 .sign svg { width: 28px; height: 28px; }
 .sign[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: var(--khaki); font-weight: 600; }
 .map { display: block; width: 100%; aspect-ratio: 60 / 24; border-radius: 12px; border: 1px solid var(--border); image-rendering: pixelated; touch-action: none; cursor: move; }
+.begin .map { touch-action: manipulation; cursor: pointer; }      /* a picture of a beginning: a finger on it scrolls the panel as beside it */
 .wayState { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--khaki); font-size: 14px; }
 .wayState.no { background: var(--warm-soft); }
 .wayState.no svg { color: var(--warm-text); }

@@ -183,7 +183,7 @@
     t = trim(t); var was = t, why, kettles = false;
     t = trim(t.replace(BESIDES, '')) || t;
     why = !/^(?:(?:so|and|but|ok|hey|remi) )*(?:how|what|where|why|who|can|could|do|does|is|hi|hello|my name)\b/i.test(t) && REASON.exec(t); if (why && why.index && WISHED.test(t.slice(0, why.index))) t = trim(t.slice(0, why.index));      // "no foes, my son is 4"
-    take(UNTOUCHED); take(NOTDOING, null, true); take(NOTTHAT, function (other, w) { return topics(w).length; }); take(KEEPS); take(GOOD); take(NOTSO, null, true); take(WITHOUTMORE, null, true); take(NOMORE, function (other, w) { return HARDLY.test(other) && DANGERS.test(w); }, true);
+    take(UNTOUCHED); take(NOTDOING, null, true); take(NOTTHAT, function (other, w) { return !!w && topics(w).length; }); take(KEEPS); take(GOOD); take(NOTSO, null, true); take(WITHOUTMORE, null, true); take(NOMORE, function (other, w) { return HARDLY.test(other) && DANGERS.test(w); }, true);
     t = t.replace(NEITHER, function (all, at) { return t.slice(0, at).trim() ? '' : all; });
     t = trim(t); if (kettles) t = t.replace(new RegExp((kettles === 'kettles' ? '' : '\\b(?:no|without|remove|delete|kill) (?:any |all |the |more )*') + '\\b(?:' + FOE + ')\\b', 'i'), kettles);
     return t === was || !t ? { rest: '', kept: [], all: !t && kept.length > 1 } : { rest: t, kept: kept };
@@ -212,7 +212,7 @@
   function left(t, was, to, how, n) {
     var did = changed(was, to), keys = Object.keys(did), out = { wrong: false, words: [], says: '' }, on = function (p) { return keys.some(function (k) { return p.test(k); }); }, own, times, inks, numbers, spare, place;
     if (did.name) return out;
-    t = t.toLowerCase(); own = t.replace(OBJECT, ' ').replace(/\brun ?and ?shoot\b/g, 'runandshoot');
+    t = hardjump(t.toLowerCase()); own = t.replace(OBJECT, ' ').replace(/\brun ?and ?shoot\b/g, 'runandshoot');
     if (/\bsounds? (?:new|like)\b|\bsounds?\b/.test(t) && on(/^noises\./)) return out;                    // one sound: its moment is named by the same words as a dial
     if (keys.length && !/^(?:just |only )+|\bonly\b/.test(own)) out.wrong = TOPICS.some(function (w) { return w[0].test(own) && !on(w[1]); });
     if (/\bmore\b/.test(t) && /\b(?:less|fewer)\b/.test(t) && !/\bthan\b/.test(t) && on(/^(count|road)\./)) out.wrong = true;                 // "more foes less often"
@@ -236,8 +236,12 @@
     return out;
   }
 
+  /** Jumping that is hard asks for a higher jump. "Hard" is then no wish about foes, and what one jumps over is not asked to change. */
+  var HARDJUMP = [/^(?:(?:it'?s|it is|that'?s|that is) )?(?:way )?(?:too|so|very|really) (?:hard|difficult|tough) to (?:jump|hop|get over|get across)\b.*$/, /^(?:(?:the|my|his) )?(?:jumps?|jumping|hopping) (?:is|are) (?:way )?(?:too|so|very|really) (?:hard|difficult|tough)$/];
+  function hardjump(t) { return HARDJUMP.reduce(function (s, r) { return s.replace(r, 'jump higher'); }, t.replace(/[.!?\s]+$/, '')); }
+
   /** The place that was named, or ''. */
   function where(t) { var p = STUFF.test(t) && !ENDS.test(t) && !DEEP.test(t) && PLACE.exec(t); return p ? p[0] : ''; }
-  Remi.named = { fedup: FEDUP, where: where, clear: clear, apart: apart, changed: changed, left: left, stays: stays, spares: spares, talk: talk };
+  Remi.named = { hardjump: hardjump, fedup: FEDUP, where: where, clear: clear, apart: apart, changed: changed, left: left, stays: stays, spares: spares, talk: talk };
   if (node) module.exports = Remi.named;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
