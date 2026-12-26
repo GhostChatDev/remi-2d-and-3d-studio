@@ -9,7 +9,7 @@ import os
 
 import bpy
 
-EYES = (0.0, 0.880, 0.110)
+EYES = (0.0, 0.868, 0.112)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pnt_doll.json")
 
 
@@ -54,8 +54,8 @@ def save(pos, tri):
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
 # The face from the brow down, height by height: half its width, how far ahead it comes, and where its under side ends behind (the line of the jaw, which rises to the ear).
-FACE = [(0.925, 0.0985, 0.1120, -0.030), (0.905, 0.1010, 0.1140, -0.030), (0.885, 0.0992, 0.1148, -0.030), (0.868, 0.0945, 0.1150, -0.026), (0.852, 0.0868, 0.1148, -0.014),
-        (0.838, 0.0775, 0.1142, 0.002), (0.824, 0.0655, 0.1132, 0.020), (0.811, 0.0515, 0.1118, 0.038), (0.799, 0.0370, 0.1100, 0.056), (0.789, 0.0240, 0.1070, 0.070), (0.782, 0.0120, 0.1000, 0.080)]
+FACE = [(0.925, 0.1000, 0.1120, -0.030), (0.905, 0.1045, 0.1135, -0.030), (0.885, 0.1072, 0.1142, -0.030), (0.868, 0.1078, 0.1142, -0.016), (0.852, 0.1045, 0.1138, 0.002), (0.838, 0.0935, 0.1130, 0.018),
+        (0.825, 0.0785, 0.1118, 0.033), (0.813, 0.0605, 0.1100, 0.046), (0.803, 0.0420, 0.1070, 0.057), (0.796, 0.0265, 0.1025, 0.066), (0.791, 0.0150, 0.0955, 0.068)]
 
 
 def loft(rows, parts=64):
@@ -80,14 +80,14 @@ def loft(rows, parts=64):
     return o
 
 
-head = melt([egg((0, 0.902, 0.008), (0.1045, 0.101, 0.108)), loft(FACE)], 0.0030, 40)
-more = [egg((0, 0.8525, 0.1165), (0.0068, 0.0080, 0.0098), 24)]
+head = melt([egg((0, 0.905, 0.006), (0.108, 0.100, 0.110)), loft(FACE)], 0.0030, 64)
+more = [egg((0, 0.8475, 0.1130), (0.0052, 0.0046, 0.0068), 24)]
 for s in (-1, 1):
     ear = egg((0, 0, 0), (0.0085, 0.030, 0.021), 32)
     ear.rotation_euler = (-0.18, s * 0.45, s * -0.12)
-    ear.location = (s * 0.1085, 0.868, 0.008)
+    ear.location = (s * 0.1120, 0.862, 0.008)
     bpy.ops.object.transform_apply(location=True, rotation=True)
-    dent = egg((s * 0.1180, 0.869, 0.013), (0.0065, 0.019, 0.012), 32)
+    dent = egg((s * 0.1215, 0.863, 0.013), (0.0065, 0.019, 0.012), 32)
     cut = ear.modifiers.new("dent", "BOOLEAN")
     cut.operation, cut.object = "DIFFERENCE", dent
     bpy.context.view_layer.objects.active = ear

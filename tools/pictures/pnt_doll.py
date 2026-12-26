@@ -11,8 +11,8 @@ from pnt_brush import mix, rgb, soft
 from pnt_mesh import Piece
 
 MADE_FOR = 1.5                        # "head: 1.5"
-WIDE_EYES = 0.0445                    # from the middle of the face to that of an eye
-MOUTH = 0.052                         # so far under the eyes
+WIDE_EYES = 0.0480                    # from the middle of the face to that of an eye
+MOUTH = 0.0415                        # so far under the eyes
 
 
 def is_one(d):

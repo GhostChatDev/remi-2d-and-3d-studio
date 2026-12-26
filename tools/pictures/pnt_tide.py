@@ -54,11 +54,13 @@ def hair(f, scalp, length=0.46, seed=3, bow=0.0):
         for i, (az, el) in enumerate(((10, 40), (26, 37), (42, 32), (57, 24), (71, 13), (86, 7), (103, -4), (122, -22), (142, -31), (162, -34))):
             q = [(side * az, el - 2, 0.006), (side * (az + (16 if i < 5 else 6)), el + (17 if i < 6 else 22), 0.017), (side * (128 + 3 * i), 40 + 2 * i, 0.018), (180, goal[1], 0.018)]
             strand(f, one, over(s, q, 0.01), h * rng.uniform(0.27, 0.33), 0.30, 16, root=0.55, end=0.4, line=0.55)
-    # parted above her left eye: from there two broad sweeps go down round the face and end in a colour before the collar
-    part = 14
-    for side, sweeps in ((-1, ((-8, 20, 0.34), (-26, 9, 0.36), (-42, 0, 0.32))), (1, ((24, 20, 0.26), (36, 10, 0.28), (47, 0, 0.26)))):
-        for k, (az, el, w) in enumerate(sweeps):
-            strand(f, one, over(s, [(part, 70 - 4 * k, 0.014), (part + (az - part) * 0.45, el + 27, 0.028), (az, el + 7, 0.029), (az + side * 11, el - 11 - 4 * k, 0.019)], 0.01), h * w, 0.36, 15, end=0.03, line=0.6)
+    # a soft fringe: pointed locks that fall from one parting down to the brows, each a little over the next
+    part = 8
+    for k, (az, el, w) in enumerate(((-47, -9, 0.36), (48, -8, 0.36), (-31, 5, 0.42), (35, 6, 0.40), (-15, 10, 0.34), (21, 11, 0.34), (3, 0, 0.40))):
+        strand(f, one, over(s, [(part, 72 - k, 0.012), (part + (az - part) * 0.50, 44, 0.027), (part + (az - part) * 0.86, el + 17, 0.029), (az + (7 if az > part else -7), el, 0.014)], 0.01), h * w, 0.32, 16, end=0.01, line=0.6)
+    for side in (-1, 1):                                           # over her cheek, before the ear: slim pointed locks, each a little longer than the one before it
+        for az, end, w in ((78, -50, 0.17), (64, -38, 0.17), (52, -20, 0.15)):
+            strand(f, one, over(s, [(side * (az - 26), 48, 0.020), (side * (az - 7), 22, 0.026), (side * az, -4, 0.024), (side * (az - 2), end * 0.62, 0.019), (side * (az - 9), end, 0.013)], 0.006), h * w, 0.36, 18, end=0.01, line=0.6)
         a = over(s, [(part, 60, 0.020), (part + side * 26, 47, 0.033), (side * 47, 18, 0.036), (side * 52, -12, 0.036)], 0.01)
         for n, (long, out, wide) in enumerate(((0.150, 0.006, 0.27), (0.108, 0.020, 0.19))):
             e = a[-1] + [side * out, 0, -0.010 * n]

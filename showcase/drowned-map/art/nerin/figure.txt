@@ -4,13 +4,13 @@ name: Nerin
 body: woman, slim
 age: 17
 folk: asian
-head: 1.28
+head: 1.42
 hands: 1.0
 skin: #fbd8c0, lips #e0857c, cheeks #ff9a90
-eyes: #10b7b0, size 1.6
-brows: #7a6f98
-hair: tide, #f6f2ff, light #ffffff, tips #1fd0bc, tie #f0bb3c, long 0.44, bow 0.95
-fur: #ffffff, second #f8f4ff, collar #e6dafc, thick 0.92, gap 60
+eyes: #16b8a0, size 1.8
+brows: #857f98
+hair: tide, #eceaf2, light #ffffff, tips #14d3b6, tie #f0bb3c, long 0.44, bow 0.95
+fur: #ffffff, second #f8f4ff, collar #b89cf2, thick 0.92, gap 60
 shirt: #ffffff, sleeve 0.5, loose 0.004
 trousers: #2f4380, loose 0.004
 boots: #ffc814, high 0.62, sole #b9841a, loose 0.022
