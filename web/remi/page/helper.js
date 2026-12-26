@@ -107,11 +107,17 @@
   function has(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
 
   /** One line of the box. */
+  var WHYNOT = /(^|[,.;!?] *)((?:(?:hey|hi|ok|okay|so|and|but|please|remi)[,!]? +)*)why (?:don'?t|do not) (?:you|we) /gi;          // "why don't you add coins" is a wish for coins, and no "don't"
+  // "don't call it Bob" asks for nothing: it is no reason to send the rest of the line to the builders
+  var UNNAMING = /(?:\b(?:and|but|then) +)?(?:\bplease +)?\b(?:do not|don'?t|never) +(?:ever +)?(?:call|name|rename|title)\b(?:(?!\b(?:and|but|then)\b)[^,.;!?])*/gi;
   function one(line, game, how) {
+    line = line.replace(WHYNOT, '$1$2');
     if (named.talk(line)) return { way: 'answer', act: false };
     if (has(large, plainly(line, game))) return { way: 'big', big: [line], told: true };
     var full = line, bare = named.clear(line); bare = named.spares(words.abroad(bare) || bare).rest; if (bare) line = bare;      // what shall stay is no wish. Whether it did stay wish() sees by the whole line
     var text = line.replace(TOO, function (all, a) { return a + ' too '; }), a = wish(bare ? full : text, game, how), to = Object.keys(a.changes).length ? host.change(game, a.changes) : game, some = !alike(to, game), sure = !/I don't know what to do\.$/.test(a.says) && !(a.left || []).length && (!a.act || a.act === 'noise'), vague = a.act === 'noise' && !some, odd = '';
+    if (a.stays) return { way: 'answer', act: false };      // "don't call it Bob": nothing to build
+    full = full.replace(UNNAMING, ' ').trim(); text = text.replace(UNNAMING, ' ').trim();
     var rest = a.order ? a.order.split(', ') : [], small = a.order ? rest.reduce(function (t, r) { return t.replace(r, ' '); }, text) : text;
     if (some && turned(full) && !has(a.changes, 'name')) return { way: 'ask' };
     if (some && sure && (known(small, a.changes) || (odd = loose(small, a.changes)) !== null) && rest.every(function (r) { return big(r, game); })) return { way: 'free', game: to, says: (a.order ? alone(small.replace(/^[\s,]*(and|then|but)?\s+/i, ''), game, how) : a.says) + lost(odd), big: rest };
@@ -128,6 +134,7 @@
   /* The line below the game does what he understands at once. More or less of something is only done when every word beside it is known: "turn it down like an owl would" is no guess for him. What he left out and says so may stand there. */
   var MILD = /\b(?:over (?:a |the )?(?:houses?|spikes|foes|walls?|holes?)|steps|their|power|spit|bigg?er|empty|leaps?|blank|clean)\b/gi;
   function sure(text, a, game) {
+    text = String(text).replace(WHYNOT, '$1$2').replace(UNNAMING, ' ').trim();
     var c = a.changes || {}, to, how = '', rest, odd, no = { changes: {}, says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: text, pose: 'think', unsure: true }; if (!Object.keys(c).length || a.act && a.act !== 'noise' || has(c, 'kind')) return a;
     if (turned(text) && !has(c, 'name')) return no;
     to = host.change(game, c); how = Object.keys(named.changed(game, to)).filter(function (k) { return /^(?:count|road|gun|feel|foes)\.|^sound\.(?:music|loud)$/.test(k); }).length;
@@ -396,7 +403,7 @@
   /** Stopped while he looked at a good one: it is paid for, and one tap brings it. */
   function take() { var r = me.ready; if (!r || run) return; run = r; out(r); r.nth = 9; show('work', { work: r.work }); land(r); }
   function leave(drop) {
-    var r = run || me.ready, w; if (!r) return null;
+    var r = run || me.ready, w; me.ready = null; if (!r) return null;      // it waits no longer: put in now, or gone with its game
     cut(r); w = { good: false, cost: sum(r.costs), open: r.open };
     if (!r.good || drop) in_(r); else { out(r); r.again = 9; land(r); w.good = me.at === 'card'; }
     return w;

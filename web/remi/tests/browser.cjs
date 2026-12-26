@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|menu|picture|kinds|kinds-desk|kinds-phone|roofs|roofs-desk|roofs-phone|roofs-side|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs|eyes|ask|ask-desk|ask-phone|ask-more|ask-more-desk|ask-more-phone]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|faults|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|menu|picture|kinds|kinds-desk|kinds-phone|roofs|roofs-desk|roofs-phone|roofs-side|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs|eyes|ask|ask-desk|ask-phone|ask-more|ask-more-desk|ask-more-phone]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
@@ -804,6 +804,53 @@ async function askRest(browser, name, how, url) {
   check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
+/** Faults that a hunt found, each done as somebody did it, on a phone. */
+async function faults(browser, url) {
+  console.log('\n--- faults'); const errors = [], page = await open(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url); page.setDefaultTimeout(20000); await ready(page); await wait(600);
+  const cdp = await page.context().newCDPSession(page), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.map(([x, y], id) => ({ x, y, id })) });
+  const room = async () => (await now(page)).room.join('\n'), say = async (t) => { await page.evaluate((w) => Remi.app.wish(w), t); await wait(600); };
+  // the pictures of the beginnings let the panel be scrolled
+  await page.locator('.tabs [data-tool=name]').click(); await wait(500);
+  check(await page.locator('.begin .map').first().evaluate((m) => getComputedStyle(m).touchAction) === 'manipulation', 'a finger on a picture of a beginning scrolls');
+  // two fingers move the paper and draw nothing; one finger still draws; while it draws the game is not built for each block
+  await page.locator('.tabs [data-tool=room]').click(); await wait(800);
+  const b = await page.locator('#grid').boundingBox(), at = (x, y) => [b.x + b.width * x, b.y + b.height * y];
+  let was = await room();
+  await touch('touchStart', at(0.3, 0.4)); await wait(30); await touch('touchStart', at(0.3, 0.4), at(0.7, 0.4)); await wait(200);
+  await touch('touchMove', at(0.35, 0.45), at(0.75, 0.45)); await wait(100); await touch('touchEnd'); await wait(400);
+  check(await room() === was, 'two fingers: the paper is moved, no block is drawn');
+  await touch('touchStart', at(0.4, 0.3)); await wait(40); await touch('touchEnd'); await wait(500);
+  check(await room() !== was, 'one finger, a tap: a block'); was = await room();
+  await page.evaluate(() => { const t = RemiPage.tell; window.sent = []; RemiPage.tell = function (l) { sent.push({ ...JSON.parse(l), at: performance.now() }); return t.apply(this, arguments); }; });
+  await touch('touchStart', at(0.15, 0.2)); await wait(150); const begun = await page.evaluate(() => performance.now());
+  for (let i = 1; i <= 12; i++) { await touch('touchMove', at(0.15 + i * 0.05, 0.2)); await wait(100); }
+  const during = await page.evaluate((t) => sent.filter((w) => w.do === 'choose' && w.at > t).length, begun);
+  await touch('touchEnd'); await wait(500);
+  const last = await page.evaluate(() => sent.filter((w) => w.do === 'choose').pop());
+  check(during <= 3, `while a line is drawn the game is not built for each block: ${during} times in ${12 * 0.1} s and more`);
+  check(last && last.choices.room.join('\n') === await room() && await room() !== was, 'and when the finger lifts it has the whole line');
+  // the drawn room stays with its game, also after another kind of game, many changes and a reload
+  const drawn = await room();
+  await page.evaluate(() => Remi.app.set({ kind: 'run-shoot' })); await wait(600);
+  for (let i = 0; i < 24; i++) await page.evaluate((i) => Remi.app.set({ feel: { jump: 30 + i } }), i);
+  await wait(900); await page.reload(); await ready(page); await wait(900);
+  await say('back to a room');
+  check(await room() === drawn, 'back to a room: the room that was drawn');
+  // a copy and a wish in one: the wish is the copy's
+  await say('call it Original'); await say('copy the game and make it night');
+  const names = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('remi.games'))).map((g) => [g.game.name, g.game.world.time]));
+  const open_ = await now(page);
+  check(open_.name !== 'Original' && open_.world.time === 'night', 'the copy is open and it is night: ' + open_.name + ' ' + open_.world.time);
+  check(names.some(([n, t]) => n === 'Original' && t !== 'night'), 'the original stays as it was: ' + JSON.stringify(names));
+  // a game brought back is not overwritten by what was said in the same breath
+  await say('call it Castle'); const castle = await room(); await say('delete this game'); await say('new game'); await say('bring back my game and add more coins');
+  check((await now(page)).name === 'Castle' && await room() === castle, 'the game that came back is as it was: ' + (await now(page)).name);
+  // and from a run one comes back to the room that was drawn
+  await page.evaluate(() => Remi.app.set({ kind: 'run-shoot' })); await wait(600); await page.evaluate(() => Remi.app.set({ kind: 'endless-run' })); await wait(600); await say('back to a room');
+  check(await room() === castle, 'from the gun to a run and back to the room: still the one that was drawn');
+  check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true }); await new Promise((r) => server.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({ channel: process.env.CHROME ? undefined : 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }).catch(() => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }));
@@ -829,6 +876,7 @@ async function askRest(browser, name, how, url) {
     if (!ONLY || /^roofs(-phone)?$/.test(ONLY)) await roofs(browser, 'phone', { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || /^roofs(-side)?$/.test(ONLY)) await roofs(browser, 'side', { viewport: { width: 740, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
+    if (!ONLY || ONLY === 'faults') await faults(browser, url);
     for (const [w, h] of [[320, 523], [360, 515], [375, 508], [375, 485], [375, 602], [390, 619], [430, 694]]) if (!ONLY || ONLY === 'small' || ONLY === `small-${h}`) await small(browser, url, w, h);
     if (!ONLY || ONLY === 'small' || ONLY === 'nobody') await nobody(browser, url);
     if (!ONLY || ONLY === 'keyboard') { await keyboard(browser, url, 412, 874, 422); await keyboard(browser, url, 360, 640, 330); for (const left of [480, 500, 540, 580]) await keyboard(browser, url, 412, 800, left); }

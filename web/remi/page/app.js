@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi, all = Remi.all, C = Remi.choices, by = function (id) { return document.getElementById(id); }, html = document.documentElement;
-  var now = C.first(), past = [], next = [], id = '', merged = '', mergedAt = 0, way = { done: false }, verdict = null, wayTimer = 0, wayRun = 0, drawing = false, sign = '#', wishes = [], shelf, opened = '', full = false, keepTimer = 0, prefs = {}, paper, sent = 0, sendTimer = 0, was = { mode: '' }, stroke = null, returnTo = null, ready = false, guest = false, torn = '', linked = { game: null, text: '' }, mine = false, taken = false, lookTimer = 0, helped = null;      // helped: see "the helper". mine: changed here since it was last kept. taken: it lies here as another tab wrote it
+  var now = C.first(), past = [], next = [], id = '', merged = '', mergedAt = 0, way = { done: false }, verdict = null, wayTimer = 0, wayRun = 0, drawing = false, sign = '#', wishes = [], shelf, opened = '', full = false, keepTimer = 0, prefs = {}, paper, sent = 0, sendTimer = 0, inking = false, was = { mode: '' }, stroke = null, returnTo = null, ready = false, guest = false, torn = '', linked = { game: null, text: '' }, mine = false, taken = false, lookTimer = 0, helped = null;      // helped: see "the helper". mine: changed here since it was last kept. taken: it lies here as another tab wrote it
 
   // --- kept in this browser, if it may be: shelf.js ----------------------------------------------------------------------------------------
   function keepHere() {
@@ -97,6 +97,7 @@
     var to = changed(now, parts), t = Date.now();
     if (JSON.stringify(to) === JSON.stringify(now)) { Remi.tools.update(); return false; }
     if (!(key && key === merged && t - mergedAt < 1200)) { past.push(now); if (past.length > 80) past.splice(helped && past[0] === helped.from ? 1 : 0, 1); }
+    if (C.kind(to) !== C.kind(now)) leftBehind(now);
     merged = key || ''; mergedAt = t; next = [];
     var old = now; now = to; mine = true; taken = false; aside(old); after({ room: old.room !== to.room || old.feel !== to.feel, old: old });
     return true;
@@ -105,9 +106,18 @@
   /** What another kind of game brings along when somebody only picks it. A kind with a room of another size: as he left it, or else
       the place and the tune of its first beginning. */
   function there(kind) {
-    var wide = C.rules(kind).wide, starts = all.games[kind].room && all.games[kind].starts, first = starts && starts[Object.keys(starts)[0]].game, was = past.filter(function (g) { return C.kind(g) === kind; }).pop();
+    var roomless = !all.games[C.kind(now)].room, wide = C.rules(kind).wide, starts = all.games[kind].room && all.games[kind].starts, first = starts && starts[Object.keys(starts)[0]].game, was = past.filter(function (g) { return C.kind(g) === kind; }).pop() || (shelf.get('rooms') || {})[id + '/' + kind];
     if (was && wide !== now.room[0].length) return { room: was.room, world: was.world, sound: { tune: was.sound.tune }, gun: was.gun };
+    if (was && roomless) return { room: was.room };                          // he comes from a run: the room is the one that was left
     return first && !was ? { room: first.room, world: first.world, sound: { tune: first.sound.tune } } : {};
+  }
+  /** What a kind of this game looked like when another was picked: Undo holds only so many steps, and only twenty of them over a reload. */
+  function leftBehind(g) {
+    if (!all.games[C.kind(g)].room || guest) return;
+    var rooms = shelf.get('rooms') || {};
+    delete rooms[id + '/' + C.kind(g)]; rooms[id + '/' + C.kind(g)] = C.clean(g);      // the latest stands last
+    Object.keys(rooms).slice(0, -40).forEach(function (k) { delete rooms[k]; });
+    shelf.set('rooms', rooms);
   }
   function step(from, to, words) {
     if (guest) return;
@@ -118,11 +128,12 @@
   function after(what, kept) {
     var old = what.old;
     if (!old || C.kind(old) !== C.kind(now) || JSON.stringify(old.room) !== JSON.stringify(now.room) || JSON.stringify(old.feel) !== JSON.stringify(now.feel)) find();
-    Remi.frog.settle(); send(); show(); if (Remi.tools.which() === 'keep') packed(); clearTimeout(keepTimer); keepTimer = kept ? 0 : setTimeout(keepHere, 400);
+    clearTimeout(keepTimer); keepTimer = kept ? 0 : setTimeout(keepHere, 400);      // first: whatever goes wrong in drawing the page, nothing is lost
+    Remi.frog.settle(); send(); show(); if (Remi.tools.which() === 'keep') packed();
   }
-  /** Not more than ten times a second: a slider sends faster than anybody sees. */
+  /** Not more than ten times a second: a slider sends faster than anybody sees. While a line is drawn not twice a second: each time the game builds the whole room anew, and the paper shows the line at once. */
   function send() {
-    var wait = 90 - (Date.now() - sent);
+    var wait = (inking ? 600 : 90) - (Date.now() - sent);
     clearTimeout(sendTimer);
     if (wait > 0) { sendTimer = setTimeout(send, wait); return; }
     sent = Date.now(); Remi.game.send({ do: 'choose', choices: now, best: runs() ? bests()[id] || 0 : undefined });
@@ -262,7 +273,7 @@
   function stamp(cells, what, first) {
     var room = now.room, why = '', at = null;
     cells.forEach(function (c) { var r = Remi.room.put(room, c[0], c[1], what, now.kind); room = r.room; if (r.why) { why = r.why; at = c; } });
-    if (first) stroke = 'stroke' + Date.now();
+    if (first) { stroke = 'stroke' + Date.now(); inking = true; }              // a stroke of a finger or the mouse; it ends with end()
     mergedAt = Date.now();                                                 // a stroke is one step for Undo, however long it takes
     if (room !== now.room) set({ room: room }, stroke);
     if (why && (first || why !== 'needed')) { paper.warn(at[0], at[1]); if (first) say(why === 'foes' && now.gun ? 'Enough of those for one roof.' : why === 'edge' && now.gun ? 'The outer walls stay, and so does the sky.' : WHY[why], { pose: 'think' }); }
@@ -290,12 +301,13 @@
   function asks(list) { if (list) { wishes = Remi.builder.lines(list.join('\n')); mine = true; taken = false; Remi.tools.update(); clearTimeout(keepTimer); keepTimer = setTimeout(keepHere, 400); } return wishes; }
   var ACT = {
     copy: function () { copyGame(); }, drop: function () { dropGame(); }, back: function () { bringBack(); },
-    undo: function () { step(past, next, 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
+    undo: function (a) { step(past, next, a && a.says || 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
     way: function () { showWay(); }, 'new': fresh, send: sendIt, project: function () { open('keep'); by('projectIt').click(); }, great: function () { great(); }, keep: function () { open('keep'); }, moves: function () { open('moves'); }, dance: function () { Remi.animate.pick('cheer'); open('moves'); }, aim: function () { Remi.animate.pick('aim_f'); open('moves'); },
     open: function (a) { open(a.tool); }, begin: function (a) { beginning(a.start); }, surprise: function () { var a = Remi.words.surprise(now); set(a.changes); say(a.says, { pose: a.pose, acts: offered(a), must: true }); },
     noise: function (a) { Remi.tools.sounds(a.sound); open('sound'); Remi.game.send({ do: 'hear', sound: a.sound }); }
   };
   /** The buttons under his words: a wish that is said for you, or a thing to do. */
+  var COPIES = /^\s*(?:(?:please|can you|could you|now) )*(?:copy|duplicate|clone|(?:make|give me|save)(?: me)? (?:a|another) (?:copy|duplicate))\b/i;
   function offered(a) { return (a.offers || []).map(function (o, i) { return [o.label, function () { if (o.say) wish(o.say); else ACT[o.act](o); }, i === 0]; }); }
   function hand() { return { touch: document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches }; }
   /** Only the panel moves. scrollIntoView would push the whole page up too, and no finger brings it down again. */
@@ -313,6 +325,8 @@
     var old = now, a = Remi.helper.sure(text, Remi.wish(text, now, hand()), now), acts = offered(a), changed, asked = Remi.ghost.changes() && Remi.helper.state().at !== 'work' && !a.act && (a.order || Object.keys(a.changes).length || /I don't know what to do\.$/.test(a.says)) && /^(?:ask|part)$/.test(Remi.helper.sort(text, now, hand()).way);
     if (a.then) { ACT.undo(); return wish(a.then); }                         // "undo and make it night"
     if (a.act === 'new') { fresh(); delete a.changes.room; }                 // "a new game called Moss": the changes are for the new one
+    if (a.act === 'copy' && COPIES.test(text)) { ACT.copy(); a.act = ''; }      // "copy it and make it night": the night is the copy's. "make it night and copy it" keeps its order
+    if (a.act === 'drop' || a.act === 'back') a.changes = {};                  // what else was said was meant for no game that goes or comes back: nothing of it is laid over one
     old = now; changed = Object.keys(a.changes).length ? set(a.changes) : false;
     if (asked) {                                                           // what costs nothing comes first
       acts.push(askFor(text, changed ? { was: old, to: now } : null)); acts[acts.length - 1][2] = acts.length === 1;
@@ -528,7 +542,7 @@
     shelf = Remi.shelf(box); prefs = shelf.get('prefs') || {}; id = shelf.last(); t = shelf.at(id);
     if (t) { now = t.game; wishes = t.wishes; past = shelf.steps(id).past; next = shelf.steps(id).next; } else id = 'g' + Date.now().toString(36);
     Remi.icons(); Remi.frog.begin();
-    paper = Remi.paper.begin({ canvas: by('grid'), draw: stamp, end: function () { merged = ''; }, pan: function (x, y) { was.cx = x; was.cy = y; Remi.game.send({ do: 'show', x: x, y: y }); Remi.tools.map(); } });
+    paper = Remi.paper.begin({ canvas: by('grid'), draw: stamp, end: function () { merged = ''; if (inking) { inking = false; sent = 0; send(); } }, pan: function (x, y) { was.cx = x; was.cy = y; Remi.game.send({ do: 'show', x: x, y: y }); Remi.tools.map(); } });
     Remi.tools.begin({ now: function () { return now; }, set: function (parts, key) { var did = set(parts, key); if (did) react(parts); return did; }, say: say, open: open, great: great, begin: beginning, keep: keepPanel, build: { now: function () { return now; }, was: function () { return helped ? helped.without : now; }, way: function () { return way; }, wishes: asks, settled: function () { keepNow(); return settled(); }, say: say, copy: Remi.share.copy, show: function (t) { open('keep'); showText(t); } }, showWay: showWay, way: function () { return way; }, drawing: function () { return drawing; }, draw: draw, corner: function () { return paper.corner(); },
       goTo: function (x, y) { if (!drawing) draw(true); var c = paper.corner(); paper.pan(x - c.x, y - c.y); }, sign: function (s) { if (s) { sign = s; paper.sign = s; by('grid').classList.toggle('hand', s === 'hand'); if (!drawing) draw(true); Remi.tools.update(); } return sign; }, calm: function () { return !!prefs.calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } });
     Remi.helper.begin({ now: function () { return now; }, change: changed, land: land, back: takeBack, keep: keepHelp, wishes: asks, wish: wish, say: helperSays, how: hand, look: Remi.eyes.look, ask: Remi.ghost.change, offer: Remi.ghost.changes, half: putHalf,

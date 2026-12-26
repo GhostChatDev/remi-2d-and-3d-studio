@@ -36,24 +36,29 @@
     }
     function pan(dx, dy) { corner = { x: Math.round(limit(corner.x + dx, (room ? room[0].length : 60) * T - W)), y: Math.round(limit(corner.y + dy, 24 * T - H)) }; o.pan(corner.x, corner.y); paint(); }
     function stop() { if (down) { down = null; last = null; o.end(); } held = null; }
+    // A finger's first block waits a moment: comes a second finger, the paper is moved and nothing is drawn.
+    var first = null;
+    function lay() { if (!first) return; var f = first; first = null; clearTimeout(f.wait); o.draw([f.cell], f.sign, true); paint(); }
+    function unlay() { if (!first) return; clearTimeout(first.wait); first = null; down = null; last = null; }
 
     canvas.addEventListener('pointerdown', function (e) {
       e.preventDefault(); canvas.focus({ preventScroll: true }); keys = false;
       fingers[e.pointerId] = { x: e.clientX, y: e.clientY };
       try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* gone already */ }
-      if (Object.keys(fingers).length > 1) { stop(); return; }
+      if (Object.keys(fingers).length > 1) { unlay(); stop(); return; }
       if (me.sign === 'hand' || e.button === 1) { held = { x: e.clientX, y: e.clientY }; return; }
       down = tile(e); last = down; marker = down;
+      if (e.pointerType === 'touch') { first = { cell: [down.x, down.y], sign: me.sign, wait: setTimeout(lay, 120) }; paint(); return; }
       o.draw([[down.x, down.y]], e.button === 2 ? '.' : me.sign, true); paint();
     });
     canvas.addEventListener('pointermove', function (e) {
       var f = fingers[e.pointerId], k = W / canvas.getBoundingClientRect().width, many = Object.keys(fingers).length;
       if (f && (many > 1 || held)) { pan(-(e.clientX - f.x) * k / many, -(e.clientY - f.y) * k / many); fingers[e.pointerId] = { x: e.clientX, y: e.clientY }; return; }
       var at = tile(e); marker = me.sign === 'hand' ? null : at;
-      if (down && (at.x !== last.x || at.y !== last.y)) { o.draw(Remi.room.line(last.x, last.y, at.x, at.y).slice(1), e.buttons === 2 ? '.' : me.sign, false); last = at; }
+      if (down && (at.x !== last.x || at.y !== last.y)) { lay(); o.draw(Remi.room.line(last.x, last.y, at.x, at.y).slice(1), e.buttons === 2 ? '.' : me.sign, false); last = at; }
       paint();
     });
-    ['pointerup', 'pointercancel'].forEach(function (w) { canvas.addEventListener(w, function (e) { delete fingers[e.pointerId]; stop(); if (e.pointerType !== 'mouse') { marker = null; paint(); } }); });
+    ['pointerup', 'pointercancel'].forEach(function (w) { canvas.addEventListener(w, function (e) { delete fingers[e.pointerId]; if (w === 'pointerup') lay(); else unlay(); stop(); if (e.pointerType !== 'mouse') { marker = null; paint(); } }); });
     canvas.addEventListener('pointerleave', function () { if (!down && !keys) { marker = null; paint(); } });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     canvas.addEventListener('wheel', function (e) { e.preventDefault(); pan(e.shiftKey ? e.deltaY : e.deltaX, e.shiftKey ? 0 : e.deltaY); }, { passive: false });
@@ -74,7 +79,7 @@
     me.corner = function () { return corner; };
     me.show = function (r, at) { room = r || room; if (at) corner = { x: at.x, y: at.y }; paint(); };
     me.warn = function (x, y) { bad = { x: x, y: y }; paint(); setTimeout(function () { bad = null; paint(); }, 500); };
-    me.open = function (on) { me.on = on; canvas.hidden = !on; marker = null; fingers = {}; stop(); paint(); };
+    me.open = function (on) { me.on = on; canvas.hidden = !on; marker = null; fingers = {}; unlay(); stop(); paint(); };
     return me;
   }
 

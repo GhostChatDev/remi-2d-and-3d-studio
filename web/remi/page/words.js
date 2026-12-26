@@ -217,6 +217,8 @@
       var of = SPEAK[l], n = 0, out = words.map(function (w) { var k = bare(of, w); if (!has(of, k)) return w; n++; return of[k]; });
       if (n > most) { most = n; best = out; }
     });
+    // "harder" is Dutch for louder and English too: among English words only, it is English
+    if (best && !words.some(function (w, i) { return best[i] !== w && w !== 'harder'; })) return null;
     return best && most * 2 >= words.length && !(words.length === 1 && has(KNOWN, words[0])) ? best : null;
   }
   /** At least half of another language, and one word of it that is none in English: then nothing in it is mistyped. "nicht" is no night. */
