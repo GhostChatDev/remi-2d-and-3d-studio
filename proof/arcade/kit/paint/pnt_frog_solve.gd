@@ -50,6 +50,7 @@ var spins: Vector3 = Vector3.ZERO          # his pencil is a rotor over his head
 var hub: Vector3 = Vector3.INF
 var lets_go: bool = false                   # no blow: when his far arm has no way to the wood, it waits
 var pace: float = 1.0                      # steps of time that go by from one pose() to the next
+const NEARLY: float = 0.12                 # body heights: a free hand this close to where it belongs goes straight there
 const HUB_GOES: float = 0.085              # body heights a wheeling pencil's middle goes in a step against his hips
 var _hub_was: Vector3 = Vector3.INF
 var parries: bool = false                  # the wheel of a repel: it goes as fast as it has to
@@ -490,6 +491,8 @@ func _in_the_way(from: Vector3, to: Vector3, long: float) -> bool:
 
 ## A hand on its way to the other side of him goes round before his belly, never through it.
 func _round_him(here: Vector3, there: Vector3) -> Vector3:
+	if here.distance_to(there) < NEARLY:       # it is all but there: a way round would send it off and back again, picture after picture
+		return there
 	var deep := 0.0
 	for bone in TRUNK_:
 		var b: int = _i[bone]

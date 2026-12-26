@@ -1,0 +1,23 @@
+// Kesra at rest in town (MapFolk): she is not about to strike anybody, so her oar stands beside her like a staff, one hand on it.
+pose stand
+hips -0.01 0.492 0
+yaw 48
+bend 3
+look 34
+hand_r 0.17 -0.17 0.19
+elbow_r -0.8 -0.6 0.5
+both 0
+slide 0.22
+aim 94
+deep 4
+hand_l -0.02 -0.34 -0.14
+elbow_l -0.8 -0.4 -0.6
+fist_l 0.3
+foot_r -0.11 0 0.075 0 62
+foot_l 0.11 0 -0.055 0 14
+
+pose stand_b
+like stand
+hips -0.008 0.484 0
+bend 6
+hand_r 0.17 -0.18 0.19

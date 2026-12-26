@@ -69,7 +69,18 @@ func _stands() -> void:
 			s.fears = false
 			MapStage.plain(s)
 			s.facing = -1.0
+			_at_rest(s, name_)
 			who[name_] = body
+
+
+## Somebody with a weapon in town is not about to strike: a figure may have a calm way of its own to hold it (art/<name>/poses.txt).
+func _at_rest(s: PntSkin, name_: String) -> void:
+	var file := "res://game/art/%s/poses.txt" % name_
+	if not name_ in OURS and FileAccess.file_exists(file):
+		var book: Dictionary = s.moves.book.duplicate()
+		var told: Array[String] = []
+		PntPose.read(FileAccess.get_file_as_string(file), told, book)
+		s.moves.book = book
 
 
 func is_walking(name_: String) -> bool:

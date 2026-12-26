@@ -6,6 +6,8 @@ extends Node2D
 
 const JOLT: int = 10                     # steps the squash lasts
 const BURST: int = 6                     # steps the white star at the contact lasts
+const ENTER: int = 30                    # steps of its greeting when it first comes close: crouch, spring up, settle
+const MEETS: float = 640.0               # px from the hero at which it notices him
 const SEAL: Color = Color("#d8283a")
 
 var foe: CmbFoe
@@ -13,6 +15,8 @@ var picture: Node2D
 var jolt: int = 0
 var heavy: bool = false
 var _way: float = 1.0
+var greets: bool = true                  # it has not noticed him yet
+var rises: int = 0                       # steps of its greeting still to go (with a little wait before it)
 var _at: Vector2 = Vector2.ZERO            # where the last blow met it
 var _burst: int = 0
 var _turn: float = 0.0
@@ -70,18 +74,41 @@ func _physics_process(_delta: float) -> void:
 			d.life -= 1
 		_drops = _drops.filter(func(d: Dictionary) -> bool: return d.life > 0)
 		_burst = maxi(_burst - 1, 0)
+	if running:
+		_greeting()
 	_pose()
 	if running and jolt > 0:
 		jolt -= 1
-	if not _drops.is_empty() or _burst > 0 or _open() or _was_drawn:
+	if not _drops.is_empty() or _burst > 0 or _open() or rises > 0 or _was_drawn:
 		queue_redraw()
+
+
+## The first time he is near: it gathers itself and springs up, so the fight has a beginning that is seen.
+func _greeting() -> void:
+	var hero := ActWorld.hero
+	if greets and hero != null and foe.st != "dead" and absf(hero.position.x - foe.position.x) < MEETS:
+		greets = false
+		rises = ENTER + _dice.randi_range(0, 12)             # not all of them at the same moment
+	elif rises > 0:
+		rises -= 1
+
+
+## The height of its greeting: below zero it crouches, above it stretches.
+func _spring() -> float:
+	if rises <= 0 or rises > ENTER or ActJuice.calm:
+		return 0.0
+	var u := 1.0 - float(rises) / ENTER
+	if u < 0.40:
+		return -sin(PI * u / 0.40) * 0.18
+	return sin(PI * (u - 0.40) / 0.60) * 0.14
 
 
 func _pose() -> void:
 	if not is_instance_valid(picture):
 		return
 	var s := 0.0 if ActJuice.calm else pow(float(jolt) / JOLT, 2.0) * (1.4 if heavy else 1.0)
-	picture.scale = Vector2(1.0 + 0.17 * s, 1.0 - 0.13 * s)
+	var up := _spring()
+	picture.scale = Vector2((1.0 + 0.17 * s) * (1.0 - up * 0.6), (1.0 - 0.13 * s) * (1.0 + up))
 	if picture is PntSkin:                                    # show_state sets its place anew each step, so the shove never adds up
 		picture.position += Vector2(_way * foe.hero_px * 0.075 * s, 0.0)
 	else:
@@ -103,6 +130,22 @@ func _draw() -> void:
 		_pack.poly(PackedVector2Array([tail, at + side, at + vel.normalized() * r, at - side]), colour)     # a thrown drop: round ahead, a thread behind
 		_pack.round(at, r, colour)
 		_pack.round(at + Vector2(-r * 0.25, -r * 0.3), r * 0.35, Color(ink.lightened(0.45), a))
+		_was_drawn = true
+	if rises > 0 and rises <= ENTER:                          # dust at its feet as it springs, and a glint where its eyes are
+		var u := 1.0 - float(rises) / ENTER
+		if u > 0.35:
+			var k := (u - 0.35) / 0.65
+			for side: float in [-1.0, 1.0]:
+				for i in 3:
+					var at := Vector2(side * (foe.size.x * 0.35 + foe.hero_px * (0.18 + 0.10 * i) * k), -foe.hero_px * 0.04 * (i + 1) * k)
+					_pack.round(at, foe.hero_px * (0.045 - 0.010 * i) * (1.0 + k), Color(0.86, 0.80, 0.68, 0.55 * (1.0 - k)))
+		if u > 0.40 and u < 0.75:
+			var glint := sin(PI * (u - 0.40) / 0.35)
+			var eye := Vector2(foe.facing * foe.size.x * 0.10, -foe.size.y * 0.82)
+			var long: float = foe.hero_px * 0.14 * glint
+			for i in 4:
+				var d := Vector2.from_angle(i * PI * 0.5)
+				_pack.poly(PackedVector2Array([eye + d * long, eye + d.orthogonal() * long * 0.10, eye - d.orthogonal() * long * 0.10]), Color(1.0, 0.95, 0.75, 0.9 * glint))
 		_was_drawn = true
 	if _burst > 0:                                            # white and sharp, gone in a blink: the cut of the blow
 		var u := float(_burst) / BURST
