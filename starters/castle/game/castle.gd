@@ -13,9 +13,12 @@ var seat: int = -1                     # the last one he sat on; -1: none yet
 var lies: Dictionary = {}              # letter of a skill -> where it still lies
 var seen: Dictionary = {}              # numbers of the rooms he has been in
 var chart: GameChart
+var banners := Node2D.new()
 var says: Array = []                   # [name, words, colour, steps left] of what he has just found
 var _took: int = 0
 var _on_seat: bool = false
+var _hint: ActHint                     # for the skill found last
+var _press: Array = []
 var _shown_for: Dictionary = {}        # letters of skills whose buttons have been shown
 
 
@@ -36,6 +39,9 @@ func _init() -> void:
 			lies[letter] = map.spawn(letter)
 	for r in rooms_of(map):
 		camera.rooms.append(Rect2i(r.position * map.tile, r.size * map.tile))
+	banners.z_index = -50                # before the place, behind walls and everybody
+	banners.draw.connect(_draw_banners)
+	add_child(banners)
 	chart = GameChart.new(self)
 	add_child(chart)
 
@@ -56,7 +62,8 @@ func _ready() -> void:
 		_took = again.get("clock", 0)
 		if seat >= 0:
 			him.place(seats[seat])
-			camera.follow(him)
+	him.place(_free(him.position))
+	camera.follow(him)
 	again = {}
 	him.died.connect(func() -> void:
 		again = keeps().merged({"clock": _main().clock if _main() != null else 0}, true))
@@ -73,6 +80,16 @@ func keeps() -> Dictionary:
 
 func _who() -> GameHero:
 	return GameClimber.new()
+
+
+## A seat or a start right beside a wall: his body is wider than a sign, so he stands as many px aside as he needs.
+func _free(at: Vector2) -> Vector2:
+	for off in map.tile + 1:
+		for side: int in [1, -1]:
+			var to := at + Vector2(off * side, 0)
+			if not ActWorld.solid(Rect2i(int(to.x) - hero.size.x / 2, int(to.y) - hero.size.y, hero.size.x, hero.size.y)):
+				return to
+	return at
 
 
 ## The rooms of a map, in cells of GameHalls.CELL: cells side by side with a wall between them that is more open than closed are one room, and rooms of the
@@ -156,7 +173,10 @@ func _show_buttons() -> void:
 		var what: Dictionary = GameHalls.SKILLS[letter]
 		if not him.did.has(what.until) and not _shown_for.has(letter):
 			_shown_for[letter] = true
-			ActHint.over(him, what.press, func() -> bool: return him.did.has(what.until) or not teaches, 40)
+			_hint = ActHint.over(him, what.press, func() -> bool: return him.did.has(what.until) or not teaches, 40)
+			_press = what.press
+	if is_instance_valid(_hint) and "side" in _press:       # towards the wall: left or right, as he looks
+		_hint.actions = _press.map(func(b: String) -> String: return ("act_right" if him.facing > 0 else "act_left") if b == "side" else b)
 
 
 func _sit() -> void:
@@ -185,12 +205,30 @@ func _draw_front(c: Node2D) -> void:
 		_skill(c, letter, lies[letter])
 	if not says.is_empty():
 		var shown := clampf(mini(says[3], GameHalls.SAYS - says[3]) / 14.0, 0.0, 1.0)
-		var at := Vector2(camera.corner) + Vector2(GameData.PICTURE.x * 0.5, 40)
-		c.draw_rect(Rect2(at - Vector2(130, 8), Vector2(260, 42)), Color(GameData.COLOURS.line, 0.75 * shown))
-		c.draw_set_transform(at, 0.0, Vector2(3, 3))
-		ActText.write(c, Vector2.ZERO, says[0], Color(says[2], shown), true)
+		var wide := maxf(ActText.width(says[1]) * 2.0, 200.0) + 28.0
+		var at := Vector2(camera.corner) + Vector2(GameData.PICTURE.x * 0.5, 14)
+		c.draw_rect(Rect2(at - Vector2(wide * 0.5, 8), Vector2(wide, 54)), Color(GameData.COLOURS.line, 0.8 * shown))
+		for line: Array in [[says[0], 0, 3.0, says[2]], [says[1], 25, 2.0, GameData.COLOURS.ink]]:      # large enough for a phone
+			c.draw_set_transform(at + Vector2(0, line[1]), 0.0, Vector2(line[2], line[2]))
+			ActText.write(c, Vector2.ZERO, line[0], Color(line[3], shown), true)
 		c.draw_set_transform(Vector2.ZERO)
-		ActText.write(c, at + Vector2(0, 22), says[1], Color(GameData.COLOURS.ink, shown), true)
+
+
+## On the back wall in the middle of every picture of a room, in the colour and with the sign of that room.
+func _draw_banners() -> void:
+	for i in camera.rooms.size():
+		var r := camera.rooms[i]
+		var look: Dictionary = GameHalls.BANNERS[i % GameHalls.BANNERS.size()]
+		var cell := GameHalls.CELL * map.tile
+		for y in range(r.position.y, r.end.y, cell.y):
+			for x in range(r.position.x, r.end.x, cell.x):
+				var at := Vector2(x + cell.x / 2, y + map.tile + 14)
+				for part: Array in [[Rect2(-26, -4, 52, 3), 0.75], [Rect2(-22, 0, 44, 74), 0.5], [Rect2(-22, 0, 3, 74), 0.35], [Rect2(19, 0, 3, 74), 0.6], [Rect2(-19, 4, 38, 2), 0.2]]:
+					banners.draw_rect(Rect2(at + part[0].position, part[0].size), (look.colour as Color).darkened(part[1]))
+				for step in 11:                      # its two points
+					banners.draw_rect(Rect2(at + Vector2(-22, 74 + step), Vector2(maxf(20.0 - step * 2, 1.0), 1)), (look.colour as Color).darkened(0.5))
+					banners.draw_rect(Rect2(at + Vector2(2 + step * 2, 74 + step), Vector2(maxf(20.0 - step * 2, 1.0), 1)), (look.colour as Color).darkened(0.5))
+				sign_of(banners, look.sign, at + Vector2(0, 38), (look.colour as Color).darkened(0.12), 5.0)
 
 
 ## A stool with a red cushion and a lamp beside it, which burns at the last one he sat on.
@@ -219,7 +257,8 @@ func _skill(c: Node2D, letter: String, at: Vector2) -> void:
 
 ## A skill as a small sign of whole px, k px each: also beside the map in the corner.
 static func sign_of(c: CanvasItem, rows: Array, middle: Vector2, colour: Color, k: float) -> void:
+	var middle_of := Vector2(rows[0].length(), rows.size()) * 0.5
 	for y in rows.size():
 		for x in rows[y].length():
 			if rows[y][x] == "#":
-				c.draw_rect(Rect2((middle + Vector2(x - 4.5, y - 3.5) * k).round(), Vector2(k, k)), colour.lerp(Color.WHITE, 0.55 if y < 2 else 0.0))
+				c.draw_rect(Rect2((middle + (Vector2(x, y) - middle_of) * k).round(), Vector2(k, k)), colour.lerp(Color.WHITE, 0.55 if y < 2 else 0.0))

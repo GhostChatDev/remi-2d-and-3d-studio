@@ -5,7 +5,7 @@
      body.skills = {j: 'air_jump', k: 'wall'}, body.air_jumps, body.air_jump_height: a castle. Whoever has such letters in his room begins without these skills and has each
      from the moment he touches it; the way then goes by them, one after the other, and found.skills says which it needed, in this order.
      found.start: 'ground', or why he cannot stand there: 'head', 'spikes', 'air'         found.foes: how many stand on this way
-   One finder for all rooms: it never needs more than some tenths of a second, and find.steps() gives it in slices. */
+   One finder for all rooms: some tenths of a second for a room, one or two seconds for a castle; search() gives it in slices, so that nothing waits for it. */
 (function (root) {
   'use strict';
   var L = 1, R = 2, DOWN = 8, JUMP = 16, DASH = 128, T = 24, LIGHT = [14, 52], SKILL = [14, 40];             // half as wide, how high: the light (game/room.gd, reached), a skill (_find in game/castle.gd)
