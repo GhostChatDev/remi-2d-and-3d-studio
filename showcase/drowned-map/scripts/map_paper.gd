@@ -12,6 +12,9 @@ const MAP: Color = Color("#5b8fa8")           # what was drawn on it: a river, a
 const INK: Color = Color("#1d1a2a")
 const EYE: Color = Color("#ffb640")
 const FOLDS: float = 26.0                     # steps until it has unfolded out of its sheet, and into it again
+const LINE: Color = Color("#241d2e")          # the ink around it, as around everybody painted here
+const SUN: Color = Color("#fff3d2")           # light from above, and the cool of what turns away from it
+const SHADE: Color = Color("#3d3760")
 
 var foe: MapFoe
 var what: String
@@ -26,6 +29,8 @@ var _hp: int = 0
 var _pack := ActBatch.new()
 var _tint: Color = PAPER
 var _over: Vector2 = Vector2.ZERO
+var _sheets: Array[Dictionary] = []           # the facets of this picture: the ink goes under all of them, so it shows only around the whole
+var _eyes_at: Array = []
 
 
 static func dress(f: MapFoe) -> MapPaper:
@@ -73,12 +78,93 @@ func _draw() -> void:
 		if foe.st == "dead":
 			_flat = smoothstep(4.0, 24.0, foe.t)
 	_over = Vector2.ZERO
+	_sheets.clear()
+	_eyes_at.clear()
+	_shadow()
 	match what:
 		"paper_fox": _fox()
 		"paper_crane": _crane()
 		"folded_stag": _stag()
 		"blot": _blot()
+	_paper()
 	_pack.flush(self)
+
+
+## Where it stands: a soft dark pool, so that it is on the ground and not on the picture.
+func _shadow() -> void:
+	if foe.flies() or not foe.on_floor or foe.st == "dead":
+		return
+	var wide := size * (0.56 if what == "folded_stag" else 0.44) * (1.0 - _flat * 0.6)
+	for ring in 3:
+		var edge := PackedVector2Array()
+		var k := 1.0 - ring * 0.26
+		for i in 14:
+			var a := TAU * i / 14.0
+			edge.append(Vector2(cos(a) * wide * k, sin(a) * size * 0.055 * k + 2.0))
+		_pack.poly(edge, Color(0.07, 0.05, 0.14, 0.12), Vector2(0, 2.0))
+
+
+## The folded ones: first the ink of all of them, then the sheets with their light, creases, drawn map and grain, then the eyes.
+func _paper() -> void:
+	if _sheets.is_empty():
+		_paint_eyes()
+		return
+	var thick := maxf(size * 0.034, 4.0)
+	for s in _sheets:
+		var p: PackedVector2Array = s.points
+		for i in p.size():
+			_pack.line(p[i], p[(i + 1) % p.size()], s.ink, thick)
+			_pack.round(p[i], thick * 0.5, s.ink)
+	for s in _sheets:
+		var p: PackedVector2Array = s.points
+		var colours := PackedColorArray()
+		var low := INF
+		var high := -INF
+		for q in p:
+			low = minf(low, q.y)
+			high = maxf(high, q.y)
+		var middle := Vector2.ZERO
+		for q in p:
+			var up := 1.0 - (q.y - low) / maxf(high - low, 1.0)          # 1 at its upper corner
+			var c: Color = (s.colour as Color).lerp(_lit(SHADE), (1.0 - up) * 0.30).lerp(_lit(SUN), up * 0.20)
+			colours.append(Color(c, s.colour.a))
+			middle += q
+		middle /= p.size()
+		_pack.shade(p, colours, s.colour)
+		for i in p.size():                          # creases: a dark fold with a light beside it
+			var a := p[i]
+			var b := p[(i + 1) % p.size()]
+			_pack.line(a, b, s.crease, maxf(size * 0.008, 1.2))
+			_pack.line(a.lerp(middle, 0.07), b.lerp(middle, 0.07), Color(1.0, 0.97, 0.88, 0.22 * s.colour.a), maxf(size * 0.007, 1.0))
+		var h := int(s.grain)
+		for k in 4:                                 # fibres of the paper
+			var at := middle.lerp(p[(h + k) % p.size()], 0.20 + 0.14 * ((h >> (k * 3)) % 4))
+			_pack.line(at, at + Vector2.from_angle(float((h >> k) % 63) * 0.1) * size * 0.026, Color(LINE, 0.16 * s.colour.a), maxf(size * 0.006, 1.0))
+		if s.map and p.size() >= 3:                 # a piece of the map is on it
+			var a := p[0].lerp(p[1], 0.45)
+			var b := p[1].lerp(p[2], 0.55)
+			var d := p[2].lerp(p[0], 0.40)
+			var fade: float = s.colour.a
+			_pack.lines(PackedVector2Array([a, (a + b) * 0.5 + Vector2(0, size * 0.025), b]), _lit(Color(MAP, 0.80 * fade)), size * 0.016)
+			_pack.line((a + b) * 0.5, d, _lit(Color(MAP, 0.45 * fade)), size * 0.009)
+			for k in 3:
+				_pack.round(a.lerp(d, 0.25 + 0.25 * k), size * 0.007, _lit(Color(BACK, 0.7 * fade)))
+	_paint_eyes()
+
+
+## Eyes that glow: who bites is seen in the dark, and where it looks.
+func _paint_eyes() -> void:
+	for e: Array in _eyes_at:
+		var p: Vector2 = e[0]
+		var r: float = e[1]
+		var colour := EYE if foe.st != "dizzy" else Color("#8fa0a8")
+		var burns := 1.0 + 0.9 * _winds() + 0.08 * sin(age * 0.21)
+		_pack.round(p, r * 4.2 * burns, Color(colour, 0.10))
+		_pack.round(p, r * 2.5 * burns, Color(colour, 0.18))
+		_pack.round(p, r * 1.55, LINE)
+		_pack.round(p, r, colour)
+		_pack.round(p, r * 0.46, LINE)
+		_pack.round(p + Vector2(-r * 0.34, -r * 0.36), r * 0.28, Color(1, 1, 1, 0.9))
 
 
 # --- facets ----------------------------------------------------------------------------------------------------------------------------------------
@@ -106,24 +192,14 @@ func _facet(names: Array, light: float, back: bool = false, ink: bool = false) -
 	var c := (BACK if back else _tint).lerp(Color("#4a4766"), (1.0 - light) * 0.58)
 	c = _lit(Color(c.lerp(Color.WHITE, _flash), fade))
 	c = Color(c.lerp(Color(0.96, 0.94, 0.90), 0.16 * light), c.a)          # paper keeps some light of its own
-	_pack.poly(points, c)
-	var crease := _lit(Color(CREASE, 0.85 * fade))
-	for i in points.size():
-		_pack.line(points[i], points[(i + 1) % points.size()], crease, maxf(size * 0.011, 1.6))
-	if ink and points.size() >= 3:             # a piece of the map is on it
-		var a := points[0].lerp(points[1], 0.45)
-		var b := points[1].lerp(points[2], 0.55)
-		var d := points[2].lerp(points[0], 0.40)
-		_pack.lines(PackedVector2Array([a, (a + b) * 0.5 + Vector2(0, size * 0.025), b]), _lit(Color(MAP, 0.80 * fade)), size * 0.016)
-		_pack.line((a + b) * 0.5, d, _lit(Color(MAP, 0.45 * fade)), size * 0.009)
+	_sheets.append({"points": points, "colour": c, "crease": _lit(Color(CREASE, 0.80 * fade)), "ink": _lit(Color(LINE, fade)), "map": ink, "grain": absi(hash("".join(PackedStringArray(names)) + what))})
 
 
 func _eye(at: Vector2, r: float) -> void:
 	if _flat < 0.35:
 		var p := (at - Vector2(0, 0.45)).rotated(_turn) + Vector2(0, 0.45) + _over
 		p = Vector2(p.x * foe.facing, -p.y) * size
-		_pack.round(p, size * r * 1.5, INK)
-		_pack.round(p, size * r, EYE if foe.st != "dizzy" else Color("#8fa0a8"))
+		_eyes_at.append([p, size * r])
 
 
 ## 0 to 1: how far it has wound up; and how far it leaps.
@@ -267,31 +343,43 @@ func _blot() -> void:
 	var lean := 0.10 * fast + 0.20 * l - 0.10 * w
 	var fade := 1.0 - smoothstep(38.0, 50.0, foe.t) if foe.st == "dead" else 1.0
 	var skin := _lit(Color(INK.lerp(Color("#5b5480"), _flash), fade))
-	for layer in 2:
-		var edge := PackedVector2Array()
-		for i in 26:
-			var a := TAU * i / 26.0
-			var wob := 1.0 + 0.055 * sin(a * 3.0 + age * 0.11 + foe.nature * 9.0) + 0.035 * sin(a * 5.0 - age * 0.17)
-			var p := Vector2(cos(a) * wide * wob, tall * (0.5 + 0.5 * sin(a) * wob))
-			p.x *= 1.0 + 0.36 * (1.0 - clampf(p.y / maxf(tall, 0.01), 0.0, 1.0))      # it sits broadly in itself
-			p.x += lean * p.y
-			p = p if layer == 0 else p * Vector2(0.80, 0.86) + Vector2(0.035, tall * 0.09)
-			edge.append(Vector2(p.x * foe.facing, -maxf(p.y, 0.0)) * size)
-		_pack.poly(edge, skin if layer == 0 else _lit(Color(Color("#343050").lerp(Color.WHITE, _flash * 0.5), fade)))
+	var edge := PackedVector2Array()
+	for i in 26:
+		var a := TAU * i / 26.0
+		var wob := 1.0 + 0.055 * sin(a * 3.0 + age * 0.11 + foe.nature * 9.0) + 0.035 * sin(a * 5.0 - age * 0.17)
+		var p := Vector2(cos(a) * wide * wob, tall * (0.5 + 0.5 * sin(a) * wob))
+		p.x *= 1.0 + 0.36 * (1.0 - clampf(p.y / maxf(tall, 0.01), 0.0, 1.0))      # it sits broadly in itself
+		p.x += lean * p.y
+		edge.append(Vector2(p.x * foe.facing, -maxf(p.y, 0.0)) * size)
+	var thick := maxf(size * 0.030, 3.5)
+	for i in edge.size():                        # the rim of light that runs round wet ink
+		_pack.line(edge[i], edge[(i + 1) % edge.size()], _lit(Color(Color("#9a8fe0"), 0.85 * fade)), thick)
+	var colours := PackedColorArray()
+	for q in edge:
+		var up := clampf(-q.y / maxf(tall * size, 1.0), 0.0, 1.0)
+		colours.append(Color(skin.lerp(_lit(Color("#453c78")), up * 0.85), skin.a))
+	_pack.shade(edge, colours, _lit(Color(Color("#2b2546").lerp(Color.WHITE, _flash * 0.5), fade)), Vector2(lean * tall * 0.4 * foe.facing, -tall * 0.55) * size)
+	for shine: Array in [[-0.45, 0.78, 0.090, 0.040, 0.42], [-0.28, 0.86, 0.035, 0.020, 0.75], [0.55, 0.30, 0.030, 0.060, 0.18]]:
+		var at := Vector2(float(shine[0]) * wide + lean * tall * float(shine[1]), tall * float(shine[1]))
+		var oval := PackedVector2Array()
+		for i in 10:
+			var a := TAU * i / 10.0
+			oval.append(_own(at + Vector2(cos(a) * float(shine[2]), sin(a) * float(shine[3]))))
+		_pack.poly(oval, Color(0.86, 0.84, 1.0, float(shine[4]) * fade), _own(at))
 	for k in 3:                                          # it drips upwards and falls back
 		var v := fposmod(age * 0.018 + k * 0.37 + foe.nature, 1.0)
 		var x := (fposmod(k * 0.61 + foe.nature, 1.0) - 0.5) * wide * 1.3
 		_pack.round(Vector2(x * foe.facing, -(tall * 0.92 + 0.50 * v * (1.0 - v))) * size, size * 0.030 * (1.0 - 0.4 * v), skin)
 	if dead > 0.5:
 		return
-	var gape := 0.05 + 0.10 * w + 0.13 * l + 0.015 * sin(age * 0.09)
+	var gape := 0.085 + 0.11 * w + 0.13 * l + 0.015 * sin(age * 0.09)
 	var m := Vector2(0.10 + lean * tall * 0.45, tall * 0.40)
-	var half := 0.25
+	var half := 0.27
 	var mouth := PackedVector2Array()
 	for i in 14:
 		var a := TAU * i / 14.0
 		mouth.append(_own(m + Vector2(cos(a) * half, sin(a) * gape)))
-	_pack.poly(mouth, _lit(Color("#8a2636")))
+	_pack.shade(mouth, _mouth_paint(mouth.size()), _lit(Color("#3a0d1c")))
 	for side: float in [1.0, -1.0]:
 		for i in 6:
 			var x := lerpf(-half * 0.86, half * 0.70, i / 5.0)
@@ -299,8 +387,15 @@ func _blot() -> void:
 			_pack.poly(PackedVector2Array([_own(m + Vector2(x, y * side)), _own(m + Vector2(x + half * 0.30, y * side)), _own(m + Vector2(x + half * 0.16, y * side - side * (0.045 + 0.35 * gape)))]), _lit(Color("#f3ead6")))
 	for e: Array in [[0.02, 0.055], [0.22, 0.042]]:
 		var at := Vector2(float(e[0]) + lean * tall * 0.8, tall * 0.74)
-		_pack.round(_own(at), size * float(e[1]), _lit(Color("#f3ead6")))
-		_pack.round(_own(at + Vector2(0.014, -0.004)), size * float(e[1]) * (0.52 - 0.18 * w), INK)
+		_eyes_at.append([_own(at), size * float(e[1]) * 0.86])
+
+
+## Dark above, the red of the tongue below.
+func _mouth_paint(n: int) -> PackedColorArray:
+	var out := PackedColorArray()
+	for i in n:
+		out.append(_lit(Color("#4a1020").lerp(Color("#c4405a"), clampf(sin(TAU * i / float(n)), 0.0, 1.0))))
+	return out
 
 
 func _own(p: Vector2) -> Vector2:

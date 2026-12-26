@@ -65,6 +65,8 @@ func _draw() -> void:
 		var flip := cos(age * 0.15 + float(one.sways))
 		var way := Transform2D(one.turn, Vector2(1.0, 0.25 + 0.75 * absf(flip)), 0.0, one.at)
 		var left := 1.0 - pow(u, 2.2)
+		if left < 0.08:                          # too small to be seen, and too small to be cut into triangles
+			continue
 		var outer: PackedVector2Array = way * (Transform2D(0.0, Vector2.ONE * left * 1.18, 0.0, Vector2.ZERO) * (one.edge as PackedVector2Array))
 		var inner: PackedVector2Array = way * (Transform2D(0.0, Vector2.ONE * left * 0.86, 0.0, Vector2(0.0, -1.0)) * (one.edge as PackedVector2Array))
 		draw_colored_polygon(outer, FIRE.lerp(CHAR, smoothstep(0.45, 0.8, u)))

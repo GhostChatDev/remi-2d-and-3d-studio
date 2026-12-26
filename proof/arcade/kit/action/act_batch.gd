@@ -38,6 +38,19 @@ func poly(points: PackedVector2Array, colour: Color, eye: Vector2 = Vector2.INF)
 		_colours[k] = colour
 
 
+## The same with a colour at each corner: paint that runs from light to dark. With more than four corners `middle` is the colour at the eye.
+func shade(points: PackedVector2Array, colours: PackedColorArray, middle: Color = Color.WHITE, eye: Vector2 = Vector2.INF) -> void:
+	var n := points.size()
+	if n < 3 or colours.size() != n:
+		return
+	var last := _colours.size()
+	poly(points, middle, eye)
+	if _colours.size() < last + n:                # nothing to see: poly() left it out
+		return
+	for k in n:
+		_colours[last + k] = colours[k]
+
+
 func line(a: Vector2, b: Vector2, colour: Color, wide: float) -> void:
 	var side := (b - a).orthogonal().normalized() * wide * 0.5
 	poly(PackedVector2Array([a - side, a + side, b + side, b - side]), colour)

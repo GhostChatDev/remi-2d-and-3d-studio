@@ -1,9 +1,9 @@
 class_name MapPageSettings
 extends TalScreen
-## Settings on a sheet of paper: volumes, voices, letters, calm pictures, easy fights, hold instead of tapping, the buttons. Left and right change a line, a press too.
+## Settings on a sheet of paper: volumes, voices, letters, motion (full or reduced), easy fights, hold instead of tapping, the buttons. Left and right change a line, a press too.
 
 const LINES: Array = [["graphics", 4], ["fps", 2], ["speed", 1], ["sound", 10], ["music", 10], ["blips", 1], ["big", 3], ["calm", 1], ["easy", 1], ["hold", 1]]
-const SAYS: Array[String] = ["graphics", "fps", "touch_size", "touch_clear", "touch_stick"]       # each step of these has a word of its own: map_ui.graphics_0 ...
+const SAYS: Array[String] = ["graphics", "fps", "touch_size", "touch_clear", "touch_stick", "calm"]       # each step of these has a word of its own: map_ui.graphics_0 ...
 const WORDS: Dictionary = {"blips": "voices"}
 
 
