@@ -13,6 +13,7 @@ var figures: Array[GameFigure] = []
 var counted: Dictionary = {}           ## what happened how often, "0 hit": of the hero, "1 hit": of the rival
 var learned: Dictionary = {}           ## what the hero has done so far: his words and his moves
 var _shown_hp: Array[float] = [1.0, 1.0]
+var _ends := Node2D.new()              # a stone lantern where the stage ends, on both sides
 var _say: String = ""
 var _say_left: int = 0
 var _over: bool = false
@@ -28,6 +29,9 @@ func _init() -> void:
 	add_child(rival)
 	move_child(rival, hero.get_index())
 	foes.append(rival)
+	add_child(_ends)
+	move_child(_ends, rival.get_index())
+	_ends.draw.connect(_draw_ends)
 	hero.feel.max_hp = sim.fighters[0].data.hp
 	hero.hp = hero.feel.max_hp
 	rival.hp = sim.fighters[1].data.hp
@@ -180,6 +184,15 @@ func _draw_front(c: Node2D) -> void:
 			c.draw_rect(Rect2(roundf(x - 2.0), here.y + i * 2, 4, 2), Color(colours[4] as String))
 		for i in 4:
 			c.draw_rect(Rect2((here - Vector2(way * (12.0 + i * 7.0), sin(clock * 0.5 + i * 2.0) * 9.0)).round(), Vector2(4 - i / 2, 2)), Color(Color(colours[2] as String), 0.8 - i * 0.18))
+
+
+## Nobody gets past these: the walls of the rules are where they stand.
+func _draw_ends() -> void:
+	for side: int in [-1, 1]:
+		var x := roundf(map.area().size.x * 0.5 + side * (sim.rules.half_x * GameBout.PX + 26.0))
+		var y := map.spawn("P").y
+		for part: Array in [[-7, -5, 14, 5, 2], [-3, -26, 6, 21, 3], [-7, -30, 14, 4, 4], [-5, -40, 10, 10, 2], [-3, -38, 6, 6, -1], [-9, -44, 18, 4, 4], [-4, -48, 8, 4, 3]]:
+			_ends.draw_rect(Rect2(x + part[0], y + part[1], part[2], part[3]), place.colour(part[4]) if part[4] >= 0 else GameData.COLOURS.goal)
 
 
 # ---------------------------------------------------------------- health, bars, rounds

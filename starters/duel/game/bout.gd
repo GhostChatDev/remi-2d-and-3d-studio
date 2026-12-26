@@ -6,6 +6,9 @@ extends RefCounted
 const PX: float = 0.0412               ## px of the picture for one mm: 1,750 mm are the 72 px that he is tall
 const RIVAL: int = 2                   ## how good the other one is, 1 to 5: 1 loses to anybody, 3 wants guarding, 5 hardly forgives (kit/fight/fight_cpu.gd)
 
+## All of it at once, how many times what stands below: health and damage of both, the clock, the width of the stage.
+const TIMES: Dictionary = {"health": 1.0, "harm": 1.0, "clock": 1.0, "stage": 1.0}
+
 ## What is different from the rules of the kit (kit/fight/fight_rules.gd): any of its numbers may stand here.
 const RULES: Dictionary = {"rounds_to_win": 2, "round_steps": 60 * 60, "half_x": 5400, "max_gap": 6600, "start_gap": 2600, "push_radius": 300, "meter_max": 1000}
 
@@ -44,10 +47,21 @@ const BUTTONS: Dictionary = {ActInput.LEFT: FightInput.LEFT, ActInput.RIGHT: Fig
 	ActInput.ATTACK: FightInput.LP, ActInput.DASH: FightInput.RP, ActInput.SHOOT: FightInput.LK, ActInput.SPECIAL: FightInput.RK}
 
 
+## His run and his jump stand in HERO in game/data.gd, in px like those of every hero of the studio: here they are turned into the measure of the rules.
 static func rules() -> FightRules:
 	var r := FightRules.classic_2d()
 	for key: String in RULES:
 		r.set(key, RULES[key])
+	r.round_steps = roundi(r.round_steps * TIMES.clock)
+	r.half_x = roundi(r.half_x * TIMES.stage)
+	var f := GameData.feel()
+	var up := f.rise_steps * 0.95                      # a jump of a fighter is a little shorter than that of a runner
+	r.gravity = maxi(roundi(2.0 * f.jump_height * 0.43 / PX / (up * up)), 2)
+	r.jump_vy = roundi(sqrt(2.0 * r.gravity * f.jump_height * 0.43 / PX))
+	var cut: ActAttack = f.attacks.cut_3                # how much heavier than tested a blow feels, as everywhere in the studio
+	var weight: float = cut.freeze / float(ActWeight.freeze(cut.felt())) if cut.freeze >= 0 else 1.0
+	for i in r.pause_steps.size():
+		r.pause_steps[i] = roundi(r.pause_steps[i] * weight)
 	return r
 
 
@@ -57,6 +71,13 @@ static func fighter(who: int) -> FightData:
 	d.merge({"kind": "classic_2d", "moves": MOVES.duplicate(true), "combos": COMBOS.duplicate(true)}, true)
 	for id: String in own:
 		d.moves[id].merge(own[id], true)
+	d.hp = maxi(roundi(d.hp * TIMES.health), 100)
+	for m: Dictionary in d.moves.values():
+		m.damage = clampi(roundi(m.damage * TIMES.harm), 1, d.hp * 36 / 100)
+	if who == 0:
+		var f := GameData.feel()
+		for one: Array in [["walk_f", f.run_speed / 5.75], ["walk_b", f.run_speed / 5.75], ["dash", f.dash_speed / 10.0], ["backdash", f.dash_speed / 10.0], ["jump_f", f.run_speed / 5.75], ["jump_b", f.run_speed / 5.75]]:
+			d[one[0]] = maxi(roundi(d[one[0]] * one[1]), 6)
 	return FightData.from_dict(d)
 
 
