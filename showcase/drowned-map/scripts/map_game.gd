@@ -534,7 +534,10 @@ func lamp_at() -> Vector2:
 
 
 func hears(who: Node) -> void:
-	SndLayers.listen(who, MapSounds.style("remi" if who == stage.remi else "foe"))
+	if who == stage.remi:                                  # a copy of his own: it is written anew when the two change places
+		SndLayers.listen(who, MapSounds.style("nerin" if form != null and form.leads else "remi").duplicate())
+	else:
+		SndLayers.listen(who, MapSounds.style("foe"))
 
 
 func tune(word: String) -> void:

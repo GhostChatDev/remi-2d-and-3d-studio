@@ -5,7 +5,8 @@ extends Node
 
 const HIGHEST: int = 6                     # repel_1 to repel_6
 
-const PARTS: Dictionary = {"slash": ["slash_1", "slash_2", "slash_3"], "slash_big": ["slash_big_1", "slash_big_2"], "cut": ["cut"], "gust": ["gust"]}
+const PARTS: Dictionary = {"slash": ["slash_1", "slash_2", "slash_3"], "slash_big": ["slash_big_1", "slash_big_2"], "cut": ["cut"], "gust": ["gust"],
+	"tide": ["tide_1", "tide_2", "tide_3"], "tide_big": ["tide_big_1", "tide_big_2"], "frost_cut": ["frost_cut"]}
 
 var hero: CmbHero
 var home: String

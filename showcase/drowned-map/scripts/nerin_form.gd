@@ -88,6 +88,10 @@ func turns(her: bool) -> void:
 		return
 	leads = her
 	_rests = RESTS
+	var style: Dictionary = hero.get_meta("snd_style", {})      # what listens to him holds this very book: a new page in it
+	if not style.is_empty():
+		style.clear()
+		style.merge(MapSounds.style("nerin" if her else "remi"))
 	SkillBook.who = "nerin" if her else "remi"
 	game.tale.now["leads"] = SkillBook.who
 	if her and not SkillBook.has(game.tale, SkillBook.book().gift):
@@ -489,7 +493,8 @@ func _begins() -> void:
 		for row: Variant in rows:
 			if row is Array:
 				_strokes.append({"row": row, "ice": rows.has("ice"), "age": -int(row[8]), "way": float(hero.facing), "at": hero.position, "seed": _dice.randf() * 9.0})
-		SndBox.play("duel_ice" if rows.has("ice") else "duel_water", hero, 0.10)
+		if rows.has("ice"):                                        # her water is in the swing itself now (data/sounds.json)
+			SndBox.play("duel_ice", hero, 0.10)
 	if name_ in ["full_stop", "pencil_slam"] and _t0 >= 0 and not hero.on_floor and _t % 2 == 0:
 		throws(hero.position + Vector2(_dice.randf_range(-0.2, 0.2), -0.1) * float(hero.feel.size.y), 3, true, Vector2(0, -0.03))
 

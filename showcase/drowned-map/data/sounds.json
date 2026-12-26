@@ -24,6 +24,7 @@
 	},
 	"styles": {
 		"remi": {"blade": "", "material": "cloth", "db": -2, "swing_1": "slash | air_1 -5", "swing_2": "slash +1 | air_2 -5", "swing_3": "slash_big | slash -4 x0.9", "swing_4": "slash_big +2 x0.86 | slash -2 x1.1 @2", "hit_cloth_1": "cut -3 | crack_1 -8 | body_1 +2 | on_cloth_1 | tail_1", "hit_cloth_2": "cut | crack_2 -7 | body_2 +2 | on_cloth_1 +1 x0.88 | tail_2", "hit_cloth_3": "cut +2 | crack_3 -6 | body_3 +2 | on_cloth_2 | tail_3", "hit_cloth_4": "cut +3 x0.85 | crack_4 -5 | body_4 +2 | on_cloth_2 +3 x0.8 | tail_4"},
+		"nerin": {"blade": "", "material": "cloth", "db": -2, "swing_1": "tide | air_1 -8", "swing_2": "tide +1 x1.08 | air_2 -8", "swing_3": "tide_big | tide -4 x0.9", "swing_4": "tide_big +2 x0.86 | tide -2 x1.15 @2", "hit_cloth_1": "frost_cut -3 | body_1 +2 | on_cloth_1 | tail_1", "hit_cloth_2": "frost_cut | body_2 +2 | on_cloth_1 +1 x0.88 | tail_2", "hit_cloth_3": "frost_cut +2 x0.9 | body_3 +2 | on_cloth_2 | tail_3", "hit_cloth_4": "frost_cut +3 x0.8 | body_4 +2 | on_cloth_2 +3 x0.8 | tail_4"},
 		"foe": {"as": "foe", "material": "cloth", "db": -3, "foe_break": "rubble -4 | on_stone_2 -3 | tail_3"}
 	}
 }
