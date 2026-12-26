@@ -15,6 +15,7 @@ func run() -> void:
 	GameMain.settings_file = "user://test_rules.cfg"
 	DirAccess.remove_absolute(GameMain.settings_file)
 	_data()
+	_drawn()
 	_rooms()
 	_gates()
 	game = load("res://game/main.tscn").instantiate()
@@ -55,6 +56,16 @@ func _data() -> void:
 	for letter: String in GameHalls.SKILLS:
 		var what: Dictionary = GameHalls.SKILLS[letter]
 		check(what.press.all(func(b: String) -> bool: return ActInput.ACTIONS.has(b)) and what.until in ["air", "wall", "dash", "floor"], "%s: its buttons exist, and it says which jump ends the hint" % what.name)
+
+
+## Every sheet of ours is baked from its body as it is now, and has a picture for all that is asked of it.
+func _drawn() -> void:
+	for letter: String in GameHalls.FOES:
+		var who: String = GameHalls.FOES[letter].look
+		var body := DrwBody.open("res://game/%s_body.gd" % who)
+		var art := SprSheet.open(GameGuard.art(who))
+		check(body.problems().is_empty() and art.problems.is_empty() and art.made_from == body.mark(), "art/%s shows %s_body.gd as it is now (if not: bake it again) %s %s" % [who, who, body.problems(), art.problems])
+		check(art.has(ActPattern.clip(GameHalls.FOES[letter].pattern)), "%s has a picture for what it does" % who)
 
 
 ## Small castles of a few signs: which cells are one room. And ours.

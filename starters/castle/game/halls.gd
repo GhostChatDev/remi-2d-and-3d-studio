@@ -23,7 +23,7 @@ const CALM: int = 60
 
 ## The one that flies: what is different from the walker (FOE in data.gd). look: its sheet in art/. hp and damage: times that of the walker.
 const FOES: Dictionary = {
-	"y": {"look": "foe", "kind": "flyer", "brain": "hover", "flies": true, "size": Vector2i(34, 30), "hp": 0.4, "damage": 0.5, "speed": 1.4, "sight": 230, "sight_y": 210, "rest": 70, "weight": 1.0, "touch": false, "material": "cloth",
+	"y": {"look": "flyer", "kind": "flyer", "brain": "hover", "flies": true, "size": Vector2i(34, 30), "hp": 0.4, "damage": 0.5, "speed": 1.4, "sight": 230, "sight_y": 210, "rest": 70, "weight": 1.0, "touch": false, "material": "cloth",
 		"pattern": {"type": "swoop", "warn": 32, "speed": 5.4, "steps": 44, "recover": 44}},
 }
 
