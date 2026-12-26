@@ -26,6 +26,13 @@ const WISHES: Dictionary = {
 		["game/kitchen.gd", '"count": 3, "spread": 56.0', '"count": 2, "spread": 40.0'],
 		["game/kitchen.gd", '"hp": 16.0', '"hp": 14.0'],
 	],
+	"castle": [
+		["game/data.gd", '"jump_height": 138.0', '"jump_height": 160.0'],
+		["game/data.gd", '"air_jump_height": 110.0', '"air_jump_height": 96.0'],
+		["game/data.gd", '"size": Vector2i(34, 62), "hp": 18', '"size": Vector2i(44, 70), "hp": 30'],
+		["game/data.gd", '"chain": ["cut_1", "cut_2", "cut_3"]', '"chain": ["cut_1", "cut_3"]'],
+		["game/halls.gd", '"speed": 5.4, "steps": 44', '"speed": 6.4, "steps": 38'],
+	],
 }
 
 
