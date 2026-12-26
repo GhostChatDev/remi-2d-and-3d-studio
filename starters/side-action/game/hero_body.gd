@@ -8,6 +8,7 @@ extends RefCounted
 ## Points are px on their bone, [x, y], the body looks right, y goes down. All words: kit/draw/drw_body.gd. All moves: kit/draw/drw_moves.gd.
 
 const BODY: Dictionary = {
+	"own_moves": GameMoves.ALL, "own_poses": GameMoves.POSES,      # guard, and how he stands in the light at the end: moves.gd
 	"bones": {
 		"thigh": 17.0, "shin": 16.5,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself
 		"upper": 10.5, "lower": 10.5,      # the two parts of an arm

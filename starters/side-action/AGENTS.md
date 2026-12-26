@@ -1,6 +1,6 @@
 # {{title}}
 
-A Godot 4.7 game seen from the side: run, jump, dash, a blade. One lit room, one kind of foe. Make it this person's own, step by step.
+A Godot 4.7 game seen from the side: run, jump, dash, a blade, a guard for the last moment. Make it this person's own, step by step. Numbers worth trying: `GUIDE.md`.
 
 ## First: give hero and foe a look of their own
 All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bones, parts. Everybody else has these.
@@ -24,11 +24,12 @@ All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bone
 |---|---|
 | Run, jump, dash, blows, foe, blade light, room, button hints, picture size | `game/data.gd` |
 | The place behind: colours, sun, walls, lamps | `game/place.gd`; see and bake: its first lines |
-| Walls in front, goal, answers to a blow | `game/room.gd` |
+| His own rules: guard, edge | `game/hero.gd`; pictures of your own for him and the foe: `game/moves.gd`, then bake |
+| Walls in front, goal | `game/room.gd` |
 | Title, health, menus | `game/hud.gd`, `game/main.gd` |
 | Free bodies, moves, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, then `-- add <name>`. Never change `addons/` |
 
-New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`; `clip` is a move of `kit/draw/drw_moves.gd` or one of `own_moves` in the body.
+New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`; `clip`: a move of `kit/draw/drw_moves.gd` or `game/moves.gd`.
 New room: draw `ROOM`; its digits are the way of the test bot, move them too. Then bake the place.
 
 ## Next jobs: read only these sections

@@ -25,7 +25,9 @@ func _draw() -> void:
 			ActText.write(self, Vector2(middle.x, 108), game.word("keys"), col.soft, true)
 			return
 		GameMain.Mode.WON: _words(game.room.says_end(true), "%d.%d S    %s" % [game.clock / 60, game.clock % 60 / 6, game.word("again")], col.goal)
-		GameMain.Mode.LOST: _words(game.room.says_end(false), (game.room.tells() + "    " + game.word("again")).strip_edges(), col.health)
+		GameMain.Mode.LOST:
+			_dark(minf(game._rested / 40.0, 1.0))
+			_words(game.room.says_end(false), (game.room.tells() + "    " + game.word("again")).strip_edges(), col.health)
 		GameMain.Mode.PAUSE:
 			draw_rect(menu_box(), Color(col.line, 0.92))
 			for i in game.menu.size():
@@ -52,12 +54,28 @@ func menu_box() -> Rect2:
 	return Rect2(((get_viewport_rect().size - size) * 0.5).floor(), size)
 
 
-## In the half of the picture where he is not: nobody wants letters over the light that he has just reached.
+## Down: it gets dark, last of all round him.
+func _dark(part: float) -> void:
+	var picture := get_viewport_rect().size
+	var at := (game.room.hero.middle() - Vector2(game.room.camera.corner)).round()
+	for ring: Array in [[2.6, 0.30], [1.7, 0.30], [1.1, 0.25]]:
+		var r := roundf(game.room.hero.size.y * ring[0])
+		var tone := Color(GameData.COLOURS.line, ring[1] * part)
+		for y in range(0, int(picture.y), 4):
+			var half := roundf(sqrt(maxf(r * r - (y + 2.0 - at.y) * (y + 2.0 - at.y), 0.0)) / 4.0) * 4.0
+			draw_rect(Rect2(0, y, maxf(at.x - half, 0.0), 4), tone)
+			draw_rect(Rect2(at.x + half, y, maxf(picture.x - at.x - half, 0.0), 4), tone)
+
+
+## Where he is not, with his blade up in the light too: nobody wants letters over that. On a victory they wait until one has seen it.
 func _words(big: String, small: String, colour: Color) -> void:
+	if game.mode == GameMain.Mode.WON and game._rested < 34:
+		return
 	var picture := get_viewport_rect().size
 	var small_one := picture.y < 240.0                   # a small picture: smaller letters, or they lie over everybody
 	var high := 46.0 if small_one else 76.0
-	var y := 36.0 if game.room.hero.middle().y - game.room.camera.corner.y > picture.y * 0.5 else picture.y - high - 36.0
+	var above := game.room.hero.position.y - game.room.camera.corner.y - game.room.hero.size.y * (1.75 if game.mode == GameMain.Mode.WON else 1.1)      # so much is free over him
+	var y := 36.0 if above >= 36.0 + high else picture.y - high - (12.0 if above < 36.0 else 20.0)
 	draw_rect(Rect2(0, y, picture.x, high), Color(GameData.COLOURS.line, 0.75))
 	_big(Vector2(picture.x * 0.5, y + (6 if small_one else 10)), big, 3.0 if small_one else 5.0, colour)
 	_big(Vector2(picture.x * 0.5, y + (30 if small_one else 52)), small, 1.0 if small_one else 2.0, GameData.COLOURS.ink)

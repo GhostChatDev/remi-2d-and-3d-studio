@@ -29,6 +29,9 @@ const HERO: Dictionary = {
 ## Blows of your own, or one of the preset written anew (cut_1 cut_2 cut_3 lift air_1 air_2 air_3 drop final): copy a line of it.
 const MOVES: Array[Dictionary] = []
 
+## What the last moment pays (hero.gd): for so many steps after a blow turned away or dashed through, his next blow does so many times the damage.
+const EDGE: Dictionary = {"steps": 50, "damage": 2.0}
+
 ## The light that his shots, a hit and a dash leave: FxStyle (kit/feel/fx_style.gd). Five colours each, dark to light. signature: the blow that gets everything.
 const FEEL: Dictionary = {
 	"blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "signature": [],

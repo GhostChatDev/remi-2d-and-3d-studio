@@ -4,6 +4,7 @@ extends RefCounted
 
 const BODY: Dictionary = {
 	"moves": DrwFoeMoves.ALL, "poses": DrwFoeMoves.POSES,
+	"own_moves": GameMoves.FOE, "own_poses": GameMoves.FOE_POSES,      # how it takes a blow: moves.gd
 	"bones": {
 		"thigh": 10.5, "shin": 10.0, "ankle": 3.5,      # short legs: heavy and slow
 		"upper": 12.0, "lower": 12.0,                   # long arms: a wide blow

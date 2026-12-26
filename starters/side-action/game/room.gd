@@ -98,7 +98,7 @@ func _teach() -> void:
 	var next := ""
 	for letter: String in GameData.HINTS:
 		_learned[letter] = _learned.get(letter, false) or GameData.HINTS[letter].until in now
-		var far := hero.position.distance_to(map.spawn(letter))
+		var far := hero.position.distance_to(map.spawn(letter)) if not GameData.HINTS[letter].has("when") else 0.0 if _warned() else INF
 		if teaches and not _learned[letter] and far < nearest:
 			nearest = far
 			next = letter
@@ -106,6 +106,11 @@ func _teach() -> void:
 		_shown = next
 		if next != "":
 			ActHint.over(hero, GameData.HINTS[next].press, func() -> bool: return _shown != next, GameData.HINTS[next].get("wait", 0))
+
+
+## A foe beside him winds up: the moment for guard.
+func _warned() -> bool:
+	return foes.any(func(f: Variant) -> bool: return is_instance_valid(f) and f.st == "warn" and f.position.distance_to(hero.position) < hero.size.y * 2.0)
 
 
 ## A wall is one dark shape with a light edge where one can stand; ActMap draws all other signs itself.
