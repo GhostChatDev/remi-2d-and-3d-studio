@@ -13,7 +13,7 @@ func run() -> void:
 	var agents := FileAccess.get_file_as_string(game.path_join("AGENTS.md"))
 	check("tools/studio.gd -- shelf" in agents and "-- add" in agents and "Never change `addons/`" in agents, "the AGENTS.md of a new game tells of the shelf, and to leave addons/ alone")
 	_adds(game)
-	check(_run(game, ["check"]) == 0 and "CHECK: PASS" in said, "and its check is still green: %s" % said.strip_edges().get_slice("\n", said.strip_edges().count("\n")))
+	check(_run(game, ["check"]) == 0 and "CHECK: PASS" in said, "and its check is still green: %s" % "\n".join(Array(said.strip_edges().split("\n")).filter(func(l: String) -> bool: return l.begins_with("RED") or "FAIL" in l or "ERROR" in l or l.begins_with("CHECK:"))))
 	if "RED  " in said:
 		print(said)
 	_pixels(game)                                        # after the check: the kit it copies brings nine tests of its own
