@@ -216,6 +216,8 @@ func _try_attack() -> void:
 	if now != _book or chain_left <= 0 and st != "attack":
 		_forget()
 	_book = now
+	if st == "roll" and list.knows(now, "", "rolled"):
+		_motion = "rolled"
 	var late := path != "" and _open >= int(list.time("pause"))
 	var moved := list.knows(now, path, _motion)
 	var found := list.next(now, path, _motion if moved else _way(), late)

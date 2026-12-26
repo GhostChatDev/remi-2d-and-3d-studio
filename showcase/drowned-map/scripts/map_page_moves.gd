@@ -5,13 +5,13 @@ extends TalScreen
 ## [word of the move, what is pressed one after the other]. "..." a breath, "+" a leap into the air before it, a star: hold the button.
 const MOVES: Array = [
 	["row", ["act_attack", "act_attack", "act_attack", "act_attack"]], ["cross", ["act_attack", "act_attack", "...", "act_attack"]],
-	["dart", [">", ">", "act_attack"]], ["cartwheel", ["v", ">", "act_attack"]], ["fountain", ["v", "^", "act_attack"]], ["round", ["<", ">", "act_attack"]],
+	["spear", ["act_dash", "act_attack", "act_attack", "act_attack"]], ["dart", [">", ">", "act_attack"]], ["cartwheel", ["v", ">", "act_attack"]], ["fountain", ["v", "^", "act_attack"]], ["round", ["<", ">", "act_attack"]],
 	["round_too", ["act_attack", "act_attack", "act_attack", "...", "act_attack"]], ["up", ["^", "act_attack"]], ["low", ["v", "act_attack"]],
 	["air_row", ["act_jump", "act_attack", "act_attack", "act_attack", "act_attack"]], ["air_dart", ["act_jump", ">", ">", "act_attack"]], ["stop", ["act_jump", "v", "act_attack"]],
 	["wheel", ["act_jump", "act_jump", "act_attack"]], ["rotor", ["act_jump", "act_jump", "act_attack*"]],
 	["whirl", ["act_special*"]], ["tongue", ["act_aim"]], ["guard", ["act_guard"]], ["roll", ["act_dash"]], ["dodge", ["act_dash"]], ["back", ["v", "act_dash"]]]
 const HERS: Array = [["ice_leap", ["act_dash", "act_attack", "act_attack", "act_attack"]], ["slide", ["act_dash"]]]       # Nerin's, when she leads
-const NOT_HERS: Array[String] = ["wheel", "rotor", "tongue", "roll"]
+const NOT_HERS: Array[String] = ["spear", "wheel", "rotor", "tongue", "roll"]
 const SIGNS: Array[String] = ["Cross", "Circle", "Square", "Triangle"]
 const ARROWS: Dictionary = {">": Vector2.RIGHT, "<": Vector2.LEFT, "^": Vector2.UP, "v": Vector2.DOWN}
 

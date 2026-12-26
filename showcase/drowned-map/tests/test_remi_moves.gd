@@ -49,6 +49,7 @@ func run() -> void:
 		await _in_the_air(side)
 		await _strolls(side)
 		await _motions(side)
+		await _rolled(side)
 		scene.world.free()
 
 
@@ -418,6 +419,31 @@ func _motions(side: int) -> void:
 		check(drawn.size() > 20 and log_.all(func(o: Dictionary) -> bool: return o.blow in ["", one[0]]), "%s: this one and no other, %d pictures" % [name, drawn.size()])
 		if one[0] in ["lunge", "wheel_over", "wing_dart"]:
 			check((hero.position.x - from) * side > 0.8 * TALL, "%s: it carries him ahead by %.0f px" % [name, (hero.position.x - from) * side])
+		_clean(name)
+		_between(name)
+
+
+## Out of the roll: low behind the point, both feet up, the crash. One after the other, and each alone.
+func _rolled(side: int) -> void:
+	for many: int in [1, 2, 3]:
+		var name := "out of the roll, %d, %d" % [many, side]
+		hero.place(Vector2(9600, FLOOR))
+		await _go(200, 0)
+		hero.facing = side
+		await _go(3, ActInput.DASH)
+		await _go(11, 0)
+		log_.clear()                              # the roll itself is looked at in _rolls
+		for k in many:
+			await _go(2, A)
+			for i in 60:
+				if k == many - 1 or hero.st == "attack" and hero.attack.allows("next", hero.t + 1, hero.connected):
+					break
+				await _go(1, 0)
+		await _go(110, 0)
+		var drawn := {}
+		for o in log_:
+			drawn[o.blow] = true
+		check(["spear", "kip", "vault"].slice(0, many).all(func(b: String) -> bool: return drawn.has(b)), "%s: %s" % [name, drawn.keys()])
 		_clean(name)
 		_between(name)
 

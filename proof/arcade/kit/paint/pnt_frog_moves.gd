@@ -89,6 +89,7 @@ func _init(of: PntFigure) -> void:
 const HIS_NAMES: Dictionary = {"tip": "reed_1", "swing": "reed_2", "eraser_end": "reed_3", "great_swing": "ferry", "upstroke": "rise", "underline": "undertow", "cross_out": "cross",
 	"round_stroke": "round", "air_stroke_1": "wing_1", "air_stroke_2": "wing_2", "over_stroke": "wing_3", "full_stop": "stone", "lift_stroke": "rise",
 	"dart": "lunge", "cartwheel": "wheel_over", "fountain": "fount", "great_round": "twister", "air_dart": "wing_dart",
+	"low_spear": "spear", "kip": "kip", "sky_crash": "vault",
 	"wind_dash": "lunge", "pencil_slam": "stone", "ink_wave": "reed_2"}
 
 

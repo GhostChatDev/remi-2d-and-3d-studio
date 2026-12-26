@@ -10,6 +10,11 @@ Newest on top: what is built, what is weak, what was not checked. The long notes
 | 1.8 the nets | playable: eel hands through the planks, the riddle "Water that doesn't run", Nerin joins and fights along with ball, wave and frost breath |
 | 1.8 to the end of story 1, story 2 | open; order in `PRODUCTION.md` |
 
+## A blade of ice, and a row for each of them out of the roll (26 December 2026)
+**Nerin:** ROLL, STRIKE, STRIKE, STRIKE: slide, `ice_leap`, `air_stroke_2`, `over_stroke` (`RemiHero._leaps_out`). Water runs into her fist and freezes: `PntSolve.wields` closes the hand of a figure that has no weapon and turns the wrist with aim and deep of the pose; `NerinForm._follows` draws the water where the blade truly went. All her poses have a middle picture; "ready" is her stance.
+**Remi:** the same presses: `low_spear`, `kip`, `sky_crash` (word "rolled" in `CmbList.MOTIONS`, lines "rolled hit" in `data/hero.json`; strokes `spear` and `kip` in `pnt_frog_blow.gd`).
+**Known:** in the first picture of a roll out of a long rest the pencil may brush his thigh by 8 px (`test_remi_moves` looks at a roll after a short rest).
+
 ## Two heroes (26 December 2026)
 **The owner's words:** change between her and Remi, 30 skills for her too, her blows near (200), free like his but in her own way, with water and ice.
 **How:** `scripts/nerin_form.gd`. The hero stays one body (`RemiHero`): health, mana, jump, guard. What changes: the figure (`hero.skin`), the list (`data/nerin_moves.json`: same rows of buttons, 0.84 body heights = 200 px, a little quicker), the skills (`SkillBook.who`, `data/nerin_skills.json`), who walks along (`NerinMate.led`, `remi_mate.gd`).

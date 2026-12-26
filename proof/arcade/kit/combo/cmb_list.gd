@@ -10,7 +10,7 @@ extends RefCounted
 const DEFAULT: String = "res://kit/combo/data/hero.json"
 const WAYS: Array[String] = ["", "up", "down", "forward"]
 ## Two ways one after the other and then the button, on a cross, a stick or keys: "dash hit" is forward, forward, hit. They count only where the list has a line for them.
-const MOTIONS: Dictionary = {"dash": ["forward", "forward"], "scoop": ["down", "forward"], "spring": ["down", "up"], "whip": ["back", "forward"]}
+const MOTIONS: Dictionary = {"dash": ["forward", "forward"], "scoop": ["down", "forward"], "spring": ["down", "up"], "whip": ["back", "forward"], "rolled": ["roll"]}          # rolled: pressed out of the roll
 
 var data: Dictionary = {}
 var path: String = ""

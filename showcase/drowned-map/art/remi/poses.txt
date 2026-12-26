@@ -1208,6 +1208,94 @@ pose wheel_over.end
 like reed_2.end
 hips 0.06 0.235 0
 
+// --- out of the roll, a row of its own: low behind the point, onto his shoulders and both feet up, and the crash from above ---
+
+pose spear.wind
+like lunge.wind
+hips -0.06 0.19 0
+hand_r 0.13 -0.05 0.25
+lean 8
+
+pose spear.go
+like lunge.go
+hips 0.08 0.205 0
+lean 26
+foot_l 0.27 0.06 -0.08 -14 6
+
+pose spear.hit
+like lunge.hit
+hips 0.21 0.17 0
+lean 26
+bend 4
+nod -20
+hand_r 0.395 0.055 0.12
+foot_r -0.44 0 0.11 78 40
+foot_l 0.41 0 -0.08 0 4
+
+pose spear.past
+like spear.hit
+hips 0.23 0.165 0
+hand_r 0.385 0.045 0.115
+
+pose spear.end
+like lunge.end
+hips 0.15 0.205 0
+foot_r -0.3 0 0.12 44 50
+foot_l 0.31 0 -0.08 0 4
+
+pose kip.wind
+like spear.end
+hips 0.06 0.185 0
+lean 10
+bend 18
+foot_r -0.1 0 0.12 20 56
+foot_l 0.24 0 -0.08 0 6
+
+pose kip.down
+like vault.ball
+hips 0.0 0.2 0
+lean 4
+bend 26
+crunch 22
+look 40
+nod 26
+hand_r 0.24 0.02 0.21
+foot_r 0.1 0.06 0.13 20 40
+foot_l 0.17 0.09 -0.09 14 6
+face effort
+
+pose kip.hit
+like kip.down
+hips 0.0 0.24 0
+lean -6
+bend 10
+crunch 6
+look 38
+nod 14
+hand_r 0.25 0.03 0.2
+foot_r 0.02 -0.2 0.12 30 30
+foot_l 0.1 -0.22 -0.09 26 6
+face shout
+
+pose kip.past
+like kip.hit
+hips 0.02 0.26 0
+
+pose kip.over
+like vault.over
+hips 0.06 0.33 0
+lean 14
+hand_r 0.26 0.02 0.19
+foot_r 0.10 0.13 0.12 30 50
+foot_l 0.20 0.13 -0.08 20 10
+
+pose kip.end
+like spear.end
+hips 0.08 0.215 0
+lean 16
+foot_r -0.2 0 0.12 30 54
+foot_l 0.22 0 -0.08 0 8
+
 pose fount.wind
 like gyre.wind
 hips 0.0 0.165 0
