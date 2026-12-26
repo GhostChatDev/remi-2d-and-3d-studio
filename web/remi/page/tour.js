@@ -4,19 +4,19 @@
 (function (root) {
   'use strict';
   var Remi = root.Remi = root.Remi || {}, node = typeof module !== 'undefined' && module.exports, all = node ? require('../choices.json') : null;
-  var o = null, at = -1, list = [], card = null, ring = null, timer = 0, back = null, kind = '';
+  var o = null, at = -1, list = [], card = null, ring = null, timer = 0, back = null, kind = '', mine = false;
   /** find: the control, the first of them that is there and can be seen. tool: the panel it lies in. */
   function steps(kind) {
-    var room = (all || Remi.all).games[kind].room;
+    var game = (all || Remi.all).games[kind], room = game.room, hits = game.gun ? 'X shoots' : 'X hits';
     return [
-      { title: 'Pick a kind', tool: 'name', find: '[role=radiogroup][aria-label="What kind of game?"]', says: 'Tap the kind of game you like. All of them are 2D today, the first 3D one comes later.' },
+      { title: 'Pick a kind', tool: 'name', find: '[role=radiogroup][aria-label="What kind of game?"]', says: 'Tap the kind of game you like. All of them are 2D: seen from the side, not 3D.' },
       { title: 'Pick a beginning', tool: 'name', find: '[role=radiogroup][aria-label="How it begins"]', says: 'Each of these is a whole small game to start from.' },
-      { title: 'Turn a dial', tool: 'feel', find: '#tool-feel .slide', says: 'Pull one, and the game that runs feels different at once.' },
-      room ? { title: 'Draw', tool: 'room', find: '#tool-room .signs', says: 'Take a thing here, then draw it into the game with your finger or the mouse.' }
+      { title: 'Turn a dial', tool: 'feel', find: '#tool-feel .slide', says: 'Pull one, the game changes at once. Hero, Moves, World and Sound can be changed too.' },
+      room ? { title: 'Draw', tool: 'room', draw: true, find: '#tool-room .signs', says: 'Take a thing here, then draw it into the game with your finger or the mouse.' }
         : { title: 'Lay the road', tool: 'room', find: '#tool-room .slide', says: 'Here you say what lies on his way. The road lays itself.' },
-      { title: 'Tell Remi', tool: '', find: '#composer', says: 'Or just say it: "make it night", "jump higher". Undo takes it back.' },
-      { title: 'Play', tool: '', find: '#play', says: 'Play whenever you like. The cross brings you back here.' },
-      { title: 'It is yours', tool: 'keep', find: '#panel .tabs [data-tool=keep], #nav [data-tool=keep], #tool-keep', says: 'Keep it as a page, a file or a Godot project. Bigger wishes go to Ghost Code, in Build.' }];
+      { title: 'Tell Remi', tool: '', find: '#composer', says: 'Say it: "make it night". Undo takes it back, and Ghost Code builds bigger things for credits.' },
+      { title: 'Play', tool: '', find: '#play', says: (room ? 'Walk to the light: arrows walk, Z jumps, ' : 'Run as far as you can: Z jumps, ') + hits + '. On a phone you get buttons.' },
+      { title: 'It is yours', tool: 'keep', find: '#panel .tabs [data-tool=keep], #nav [data-tool=keep], #tool-keep', says: 'It is kept in this browser by itself. Send it to a friend, or take a file to play anywhere.' }];
   }
   if (node) { module.exports = { steps: steps }; return; }
 
@@ -77,14 +77,17 @@
     if (n >= list.length) return end(true);
     list = steps(o.kind()); at = Math.max(n, 0); var t;
     if (list[at].tool) o.open(list[at].tool);
+    pen(!!list[at].draw);
     write(); t = target(); if (t) sight(t);
     place(); if (!quiet) card.next.focus({ preventScroll: true });
   }
+  /** In the step that speaks of drawing the paper lies ready, so that the first stroke draws. The tour takes away only what it has laid there itself. */
+  function pen(on) { if (on && !o.drawing()) { mine = true; o.draw(true); } else if (!on && mine) { mine = false; o.draw(false); } }
   function end(done) {
-    if (at < 0) return; var mine = card.contains(document.activeElement) || document.activeElement === document.body, p = document.getElementById('play');
+    if (at < 0) return; pen(false); var held = card.contains(document.activeElement) || document.activeElement === document.body, p = document.getElementById('play');
     at = -1; clearInterval(timer); removeEventListener('resize', place); document.removeEventListener('keydown', escape, true); card.remove(); ring.remove(); card = ring = null;
     if (done) o.open('name');
-    if (mine) (back && back !== document.body && back.isConnected && seen(back) ? back : p).focus({ preventScroll: true });      // whoever writes a wish meanwhile keeps the pen
+    if (held) (back && back !== document.body && back.isConnected && seen(back) ? back : p).focus({ preventScroll: true });      // whoever writes a wish meanwhile keeps the pen
   }
   /** self: it comes by itself. Then it takes the focus from nobody who writes, and no button has it: the first key that somebody presses is meant for the game. */
   function begin(self) {
@@ -92,6 +95,6 @@
     timer = setInterval(place, 250);                                            // somebody uses the control, the panel grows: the ring goes along
     go(0, self === true); if (self === true && !writes) card.focus({ preventScroll: true });
   }
-  /** host: {kind(), open(tool), was(): has it come by itself already?, came()}. */
-  Remi.tour = { steps: steps, start: function (host) { o = host; }, begin: function () { begin(); }, end: end, on: function () { return at >= 0; }, first: function () { if (o && !o.was()) { o.came(); begin(true); } } };
+  /** host: {kind(), open(tool), drawing(), draw(on), was(): has it come by itself already?, came()}. */
+  Remi.tour = { steps: steps, start: function (host) { o = host; }, begin: function () { o.came(); begin(); }, end: end, on: function () { return at >= 0; }, first: function () { if (o && !o.was()) { o.came(); begin(true); } } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
