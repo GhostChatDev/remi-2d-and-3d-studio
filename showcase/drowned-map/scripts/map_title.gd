@@ -150,8 +150,10 @@ func _pick(n: int) -> void:
 
 ## How hard it is to be. What is not open yet says how it is opened.
 func _levels(all: VBoxContainer) -> void:
-	all.add_child(_slip(t("map_ui.hard_which"), Callable(), "which_one"))
-	(all.get_child(all.get_child_count() - 1) as Button).focus_mode = FOCUS_NONE
+	var which := _slip(t("map_ui.hard_which"), func() -> void: pass, "which_one")       # a heading on a slip, not a choice
+	which.focus_mode = FOCUS_NONE
+	which.mouse_filter = MOUSE_FILTER_IGNORE
+	all.add_child(which)
 	for n in range(1, MapHard.MOST + 1):
 		var open_ := n <= MapHard.opened()
 		var words := "%d  %s   %s" % [n, t("map_ui.hard_%d" % n), t("map_ui.hard_%d_says" % n) if open_ else t("map_ui.hard_%d_locked" % n)]

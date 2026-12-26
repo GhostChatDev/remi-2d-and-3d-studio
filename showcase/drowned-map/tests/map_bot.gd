@@ -172,7 +172,7 @@ func _screen(top: TalScreen) -> void:
 					tap("act_jump", 30)
 			elif steps % 24 == 0:
 				var on := get_viewport().gui_get_focus_owner()
-				if on != null and on.get_meta("id", "") in ["new", "slot_1"]:
+				if on != null and on.get_meta("id", "") in ["new", "slot_1", "hard_3"]:          # and how hard: as it was drawn
 					tap("act_attack", 20)
 				else:
 					tap("act_down", 20)
