@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-DnQYhNlG/XbzZNGKpKN/jSwo2/qShUXC9p4Ll4+og9A='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<title>3D test</title>
+<!-- Without the slash at the end nothing beside this page is found. Its sum stands in the policy above; tests/measure.test.js compares them. -->
+<script>var p=location.pathname;if(!/\/$|\.html$/.test(p)&&location.hash!=='#slash')location.replace(p+'/'+location.search+'#slash')</script>
+<link rel="stylesheet" href="test.css">
+</head>
+<body>
+<p id="dead">The test did not load. Is the internet there? Then load this page again.</p>
+<canvas id="canvas" tabindex="-1" aria-label="A small yard in 3D that plays by itself"></canvas>
+<p id="count" aria-hidden="true"><b id="fps">0</b> pictures a second <span id="left"></span><span id="touch" hidden><br>Touch the screen now and then, so that it stays on</span></p>
+<main>
+  <section id="ask">
+    <h1>Is your phone quick enough for 3D?</h1>
+    <p>A small yard plays by itself for half a minute. Just look. Then it says <b>good</b>, <b>so-so</b> or <b>too slow</b>.</p>
+    <p class="soft">It loads <span id="mb"></span> MB. Nothing about you or your phone is sent anywhere.</p>
+    <button id="start">Start</button>
+  </section>
+  <section id="load" aria-live="polite">
+    <p id="doing"></p>
+    <progress id="bar" max="1" value="0" aria-label="Loading"></progress>
+  </section>
+  <section id="done" aria-live="polite">
+    <h2 id="verdict"></h2>
+    <p id="says"></p>
+    <ul id="lines"></ul>
+    <p id="hint"></p>
+    <p id="note" class="soft"></p>
+    <p id="small" class="soft"></p>
+    <div class="row"><button id="again">Once more</button><button id="other">Try it lighter</button><button id="copy">Copy this</button></div>
+  </section>
+  <section id="no" role="alert"><p id="why"></p><button id="retry">Try again</button></section>
+</main>
+<script src="sizes.js"></script>
+<script src="measure.js"></script>
+<script src="test.js"></script>
+</body>
+</html>
