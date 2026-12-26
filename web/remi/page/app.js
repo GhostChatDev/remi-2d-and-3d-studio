@@ -413,7 +413,7 @@
     if (!guest) return;
     guest = false; document.body.classList.remove('guest'); by('tap').querySelector('span').textContent = 'Tap to play'; history.replaceState(null, '', location.pathname + location.search);
   }
-  function own() { var g = now; if (document.body.classList.contains('playing')) play(false); load(g, 'Now "' + g.name + '" is yours too. Change whatever you like.'); if (ready) Remi.game.send({ do: 'play' }); }
+  function own() { var g = now; if (document.body.classList.contains('playing')) play(false); load(g, 'Now "' + g.name + '" is yours too. Change whatever you like.'); if (ready) { Remi.game.send({ do: 'play' }); Remi.tour.first(); } }      // a friend's link brought him: now this is his first visit
 
   // --- the panel "Keep" ---------------------------------------------------------------------------------------------------------------------
   var showText = function () {};
