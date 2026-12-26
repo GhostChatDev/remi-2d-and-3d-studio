@@ -36,7 +36,7 @@ func run() -> void:
 	check(ring.sim.fighters[0].y > 0, "and up: he jumps")
 	_touch(0, Vector2.ZERO, false)
 	await frames(50)
-	for one: Array in [["X", "cut"], ["B", "heavy"], ["LB", "throw"]]:
+	for one: Array in [["X", "cut"], ["B", "heavy"], ["Y", "throw"]]:
 		ring.sim.fighters[0].x = -350                  # near enough for a throw
 		ring.sim.fighters[1].x = 350
 		await _tap(_at(one[0]))

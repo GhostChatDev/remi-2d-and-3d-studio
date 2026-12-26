@@ -16,7 +16,7 @@
         : duel ? { title: 'Set the stage', tool: 'room', find: '#tool-room .slide', says: 'Here you say how good the rival is, how long a round lasts, and how wide the stage is.' }
         : { title: 'Lay the road', tool: 'room', find: '#tool-room .slide', says: 'Here you say what lies on his way. The road lays itself.' },
       { title: 'Tell Remi', tool: '', find: '#composer', says: 'Say it: "make it night". Undo takes it back, and Ghost Code builds bigger things for credits.' },
-      { title: 'Play', tool: '', find: '#play', says: duel ? 'Win two rounds: X cuts, C cuts hard, walk back to guard. On a phone you get buttons.' : (room ? 'Walk to the light: arrows walk, Z jumps, ' : 'Run as far as you can: Z jumps, ') + hits + '. On a phone you get buttons.' },
+      { title: 'Play', tool: '', find: '#play', says: duel ? 'Win two rounds: X cuts, F guards: tap it just before he hits. On a phone you get buttons.' : (room ? 'Walk to the light: arrows walk, Z jumps, ' : 'Run as far as you can: Z jumps, ') + hits + '. On a phone you get buttons.' },
       { title: 'It is yours', tool: 'keep', find: '#panel .tabs [data-tool=keep], #nav [data-tool=keep], #tool-keep', says: 'It is kept in this browser by itself. Send it to a friend, or take a file to play anywhere.' }];
   }
   if (node) { module.exports = { steps: steps }; return; }

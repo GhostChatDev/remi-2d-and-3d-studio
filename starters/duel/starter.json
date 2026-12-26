@@ -1,5 +1,5 @@
 {
-	"says": "Two with blades on one stage: guard, throw, jump, a wave and a great blow. Two rounds win.",
+	"says": "Two with blades on one bridge: rows of blows, a guard that repels, swaying, posture, a finish. Two rounds win.",
 	"from": "side-action",
 	"without": ["tests/test_base.gd"],
 	"kits": ["action", "draw", "feel", "fight", "look", "sound", "sprite", "stage", "test", "touch"],

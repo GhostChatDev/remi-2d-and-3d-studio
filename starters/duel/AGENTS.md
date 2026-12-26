@@ -1,6 +1,6 @@
 # {{title}}
 
-A Godot 4.7 duel seen from the side: two with blades on one stage, guard, throw, waves, one great blow. Two rounds win. Make it this person's own, step by step.
+A Godot 4.7 duel from the side, two with blades: rows, repel, sway, posture, a finish. Two rounds win. Make it this person's own, step by step.
 
 ## First: give hero and foe a look of their own
 `BODY` in `game/hero_body.gd` and `game/foe_body.gd` (the rival): colours, bones, parts. Everybody else has these.
@@ -22,16 +22,17 @@ A Godot 4.7 duel seen from the side: two with blades on one stage, guard, throw,
 ## What to change where
 | Wish | Place |
 |---|---|
-| How good the rival is: `RIVAL`, 1 to 5 | `game/bout.gd` |
-| Damage, reach, health, rounds, clock; all at once: `TIMES` | `MOVES`, `PEOPLE`, `RULES` there |
+| How good the rival is: `RIVAL`, 1 to 5; what he does how often: `LEVELS` | `game/bout.gd`, `game/mind.gd` |
+| Damage, reach, health, clock; all at once: `TIMES` | `MOVES`, `PEOPLE`, `RULES` in `bout.gd` |
+| Posture, repel, sway, stagger: `POSTURE`; the finish as a scene: `SCENES` | there; the rules: `game/fight.gd` |
 | His run and jump, words, hints, thumbs, picture, how wide the stage is (`ROOM`) | `game/data.gd` |
-| Moves as pictures: guard, throw, falling | `game/steps.gd`, then bake both bodies |
-| Bars, calls, camera, what a hit does | `game/ring.gd` |
+| Moves as pictures | `game/steps.gd`, then bake both bodies |
+| Bars, camera, sparks, standstill | `game/ring.gd` |
 | The place behind: colours, light | `game/place.gd`; see and bake: its first lines |
 | Title, menus | `game/hud.gd`, `game/main.gd` |
 | Free bodies, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, `-- add <name>` |
 
-Try: `RIVAL` 5. `"damage"` of `heavy` 200. `"round_steps"` 60 * 20. After each: `check rules`. It says when a row of hits takes half a bar, one blow alone wins, or a blade hits unseen. Changed `ROOM` or `PICTURE`: bake the place.
+Try: `RIVAL` 5. `"repel"` 300. `"stagger"` 160. After each: `check rules`. It says what is unfair. Changed `ROOM` or `PICTURE`: bake the place.
 New blow: a line in `MOVES`; a picture of its own: `steps.gd`.
 
 ## Next jobs: read only these sections

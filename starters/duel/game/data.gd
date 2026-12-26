@@ -33,7 +33,8 @@ const MOVES: Array[Dictionary] = [
 
 ## The light that a blade, a hit and a dash leave: FxStyle (kit/feel/fx_style.gd). Five colours each, dark to light. signature: the blow that gets everything.
 const FEEL: Dictionary = {
-	"blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "signature": ["final"],
+	"blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "signature": ["finish"],
+	"debris": {"wood": ["3a2414", "7c5a2a", "caa04a", "f0d890"]}, "amount": {"debris": 0.4},      # straw of his hat
 }
 
 ## The foe: any number of ActFoe.REST and KINDS (kit/action/act_foe.gd). material: what it sounds and breaks like. warn: steps between the sign and the blow.
@@ -58,27 +59,26 @@ const ROOM: Array[String] = [
 	"########################",
 	"########################",
 ]
-const WAY_NEEDS: Array[String] = ["attack", "block"]      # what the bot has to do in his duels (words of GameFigure): the test looks
+const WAY_NEEDS: Array[String] = ["attack", "block", "repel", "finish"]      # what the bot has to do in his duels (words of GameFigure): the test looks
 
-## Buttons shown as pictures over the hero's head, one after the other. until: what he then does (a word of GameFigure or a move of GameBout), after which the
-## picture is gone. wait: steps, so that whoever finds it himself never sees it. back: away from the rival, shown while a blow comes.
-## meter: only when his bar can pay for this move.
+## Buttons shown as pictures over the hero's head. until: what he then does (a word of GameFigure, a move of GameBout, "repel" or "finish"), after which the picture is
+## gone. when: only in that moment: "blow" one comes, "red" one that no guard stops, "finish" the other one staggers. wait: steps, so that whoever finds it
+## himself never sees it. "away": from the rival.
 const HINTS: Dictionary = {
-	"c": {"press": ["back"], "until": "block"}, "a": {"press": ["act_attack"], "until": "cut", "wait": 30}, "b": {"press": ["act_dash"], "until": "heavy", "wait": 30},
-	"f": {"press": ["act_down", "act_shoot"], "until": "super", "meter": "super"}, "g": {"press": ["act_shoot"], "until": "wave", "meter": "wave", "wait": 60},
-	"d": {"press": ["act_special"], "until": "throw", "wait": 90}, "e": {"press": ["act_down", "act_attack"], "until": "low", "wait": 90},
+	"a": {"press": ["act_special"], "until": "repel", "when": "blow"}, "b": {"press": ["away"], "until": "sway", "when": "red"}, "c": {"press": ["act_attack"], "until": "finish", "when": "finish"},
+	"d": {"press": ["act_attack"], "until": "cut", "wait": 30}, "e": {"press": ["act_dash"], "until": "heavy", "wait": 90}, "f": {"press": ["act_shoot"], "until": "throw", "wait": 200},
 }
 
 ## The words on the title and at the end. keys: which button does what, in small letters below the name; "" for none.
 ## _touch: the same for whoever plays with thumbs.
 const WORDS: Dictionary = {
-	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT   C GREAT CUT   V WAVE   F THROW   BACK GUARD   FULL BAR: DOWN + V",
+	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT   C GREAT CUT   F GUARD   V THROW",
 	"won": "YOU WIN", "lost": "YOU LOSE", "draw": "DRAW", "again": "JUMP: AGAIN",
 	"begin_touch": "TAP TO PLAY", "keys_touch": "", "again_touch": "TAP: AGAIN",
 }
 
 ## The buttons on a phone, each one of a controller with the word that stands on it (kit/touch/tch_layout.gd): the way to walk and pause come by themselves.
-const THUMBS: Array[Array] = [["X", "CUT"], ["B", "GREAT"], ["Y", "WAVE"], ["LB", "THROW"]]
+const THUMBS: Array[Array] = [["X", "CUT"], ["B", "GREAT"], ["Y", "THROW"], ["LB", "GUARD"]]
 
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none
 

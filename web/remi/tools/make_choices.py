@@ -269,12 +269,12 @@ def duel():
         return {"name": name, "says": says, "game": {**game, "feel": feel} if feel else game}
     return {
         "name": "Duel", "says": "guard, strike, two rounds", "since": 5, "room": False,
-        "canvas": "Your game. Arrows walk and jump, away from the rival guards. X cuts, C cuts hard, V sends a wave, F throws.",
-        "keys": "Arrows walk and jump, away from the rival guards. X cuts, C cuts hard, V sends a wave, F throws",
+        "canvas": "Your game. Arrows walk and jump. X cuts, C cuts hard, F guards, V throws.",
+        "keys": "Arrows walk and jump. X cuts, C cuts hard, F guards, V throws",
         "bout": {"rival": ["The rival", "a beginner", "a master", [1, 2, 5]], "health": ["Health", "one good cut", "it takes long", [0.4, 1.0, 2.0]], "harm": ["Damage", "a tap", "it hurts", [0.5, 1.0, 1.8]],
                  "clock": ["Time of a round", "20 seconds", "100 seconds", [0.34, 1.0, 1.67]], "stage": ["Width of the stage", "a plank", "a wide bridge", [0.5, 1.0, 1.12]]},
         "starts": {
-            "bridge": begins("Moon bridge", "a calm rival, time to try every button", "wanderer", "mist", "night", "bridge", (25, 50, 50, 65, 50)),
+            "bridge": begins("Moon bridge", "a calm rival, time to learn the guard", "wanderer", "mist", "night", "bridge", (25, 50, 50, 65, 50)),
             "even": begins("Two of a kind", "a rival who guards and answers", "tin", "ember", "evening", "bridge", (70, 50, 50, 50, 50)),
             "plank": begins("On the plank", "a master, little room, and every cut counts", "nettle", "lilac", "night", "clock", (100, 30, 60, 30, 10))}}
 

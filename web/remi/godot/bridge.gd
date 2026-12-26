@@ -596,7 +596,7 @@ func show_way(way: Array) -> void:
 		room.hero.control = (_guide as RunBot).think
 		return
 	if room is GameRing:
-		(room as GameRing).mind = FightCpu.new(1, 7)       # he shows how it goes, not how one beats a master
+		(room as GameRing).mind = GameMind.new(1, 7)       # he shows how it goes, not how one beats a master
 		_guide = DuelBot.new(room, 3)
 		room.hero.control = (_guide as DuelBot).think
 		return

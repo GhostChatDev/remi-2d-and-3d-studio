@@ -504,7 +504,7 @@
     if (now.bout) {
       var ask = low(text), thumbs = how && how.touch;
       if (/^(how|what|where|when)\b.*\b(win|won|finish|beat|goal|the end|point)\b/.test(ask)) return whole({ says: 'Win two rounds. Guard when he winds up, and strike when he is done.', offers: [{ label: 'Play', act: 'play' }, { label: 'Show me', act: 'way' }] });
-      if (/^(how|what|which)\b.*\b(play|control\w*|jump|keys?|buttons?|hit|cut|guard|block|throw|wave|walk)\b/.test(ask) && !/\b(high|fast|far)\b/.test(ask)) return whole({ says: thumbs ? 'Walk away from him and you guard. Cut is quick, Hard is strong, Wave costs a part of the bar, Throw takes whoever only guards.' : 'Arrows walk and jump, away from him guards. X cuts, C cuts hard, V sends a wave, F throws. Down and V with a full bar: the great blow.', offers: [{ label: 'Play', act: 'play' }, { label: 'Show me', act: 'way' }] });
+      if (/^(how|what|which)\b.*\b(play|control\w*|jump|keys?|buttons?|hit|cut|guard|block|repel|parry|dodge|sway|throw|walk)\b/.test(ask) && !/\b(high|fast|far)\b/.test(ask)) return whole({ says: thumbs ? 'Tap Guard just before he hits: his blow springs back. Tap Cut again and again for a row. A red sign: tap away or up. When he staggers, Cut ends it.' : 'X cuts, C cuts hard, F guards, V throws. Tap F just before he hits: his blow springs back. A red sign: tap away or up. When he staggers, X ends it.', offers: [{ label: 'Play', act: 'play' }, { label: 'Show me', act: 'way' }] });
       ask = heardOf(text, now, how); return ask.says === NOSTAGE.says ? whole(NOSTAGE) : ask;
     }
     if (!now.road) return heardOf(text, now, how);

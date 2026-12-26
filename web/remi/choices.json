@@ -637,8 +637,8 @@
    "says": "guard, strike, two rounds",
    "since": 5,
    "room": false,
-   "canvas": "Your game. Arrows walk and jump, away from the rival guards. X cuts, C cuts hard, V sends a wave, F throws.",
-   "keys": "Arrows walk and jump, away from the rival guards. X cuts, C cuts hard, V sends a wave, F throws",
+   "canvas": "Your game. Arrows walk and jump. X cuts, C cuts hard, F guards, V throws.",
+   "keys": "Arrows walk and jump. X cuts, C cuts hard, F guards, V throws",
    "bout": {
     "rival": [
      "The rival",
@@ -694,7 +694,7 @@
    "starts": {
     "bridge": {
      "name": "Moon bridge",
-     "says": "a calm rival, time to try every button",
+     "says": "a calm rival, time to learn the guard",
      "game": {
       "hero": {
        "look": "wanderer"

@@ -44,7 +44,7 @@ const WISHES: Dictionary = {
 
 ## The same one at a time: each number alone, and the bot still wins. Red here means that the bot, not the game, can not live with a small change.
 const ALONE: Dictionary = {
-	"duel": [["game/bout.gd", '"hp": 640', '"hp": 560'], ["game/bout.gd", '"hp": 660', '"hp": 800'], ["game/bout.gd", '"walk_f": 33', '"walk_f": 40']],
+	"duel": [["game/bout.gd", '"id": "hero", "name": "Hero", "hp": 1000', '"id": "hero", "name": "Hero", "hp": 860'], ["game/bout.gd", '"id": "rival", "name": "Rival", "hp": 1000', '"id": "rival", "name": "Rival", "hp": 1200'], ["game/bout.gd", '"walk_f": 33', '"walk_f": 40']],
 	"castle": [["game/data.gd", '"jump_height": 138.0', '"jump_height": 128.0'], ["game/data.gd", '"run_speed": 5.75', '"run_speed": 6.0'], ["game/data.gd", '"hp": 18', '"hp": 24'], ["game/halls.gd", '"foes": 1.0', '"foes": 1.25']],
 }
 

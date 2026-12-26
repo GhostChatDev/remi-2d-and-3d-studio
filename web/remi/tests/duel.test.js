@@ -30,7 +30,7 @@ test('wishes: the kind', () => {
   for (const [t, id] of [['Moon bridge', 'bridge'], ['two of a kind', 'even'], ['on the plank', 'plank']]) { const a = ask(t); assert.deepStrictEqual([a.act, a.start], ['begin', id], t); }
 });
 test('questions about a duel are answered for a duel', () => {
-  assert.match(ask('How do I win?').says, /two rounds/); assert.match(ask('how do I guard?').says, /away from him guards/); assert.match(ask('which buttons?').says, /F throws/);
+  assert.match(ask('How do I win?').says, /two rounds/); assert.match(ask('how do I guard?').says, /F guards.*just before he hits/); assert.match(ask('how do I parry?').says, /springs back/); assert.match(ask('which buttons?').says, /V throws/);
 });
 test('what has changed is said in its own words', () => {
   const to = C.change(keep, { bout: { rival: 75, stage: 10 } }), said = (X.receipt ? X.receipt(keep, to) : '').toString(); assert.match(said, /The rival 50 to 75/); assert.match(said, /Width of the stage 50 to 10/);

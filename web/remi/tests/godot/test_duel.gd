@@ -18,7 +18,7 @@ func run() -> void:
 	await _choose({})
 	var ring := game.room as GameRing
 	check(ring != null and ring.hero is GameDuelist and GameData.PICTURE == Vector2i(320, 180) and game.view.small.size == GameData.PICTURE, "one tap, and there are two on a bridge, in a picture of their own size")
-	check(ring.hero.look_points().has("tip") and SprSheet.open("res://art/hero").has("block_high") and SprSheet.open("res://remi/kinds/duel/foe").missing.is_empty(), "his sheet has the moves of a duel")
+	check(ring.hero.look_points().has("tip") and ["block_high", "row_5", "repel_a", "stagger"].all(func(c: String) -> bool: return SprSheet.open("res://art/hero").has(c)) and SprSheet.open("res://remi/kinds/duel/foe").missing.is_empty(), "his sheet has the moves of a duel")
 	await _dials()
 	await _waits()
 	await _shows()
@@ -132,4 +132,4 @@ func _heroes() -> void:
 	for look: String in limits.all.heroes:
 		await _choose({"hero": {"look": look, "main": "own", "second": "own"}})
 		var art := SprSheet.open("res://art/hero")
-		check(GameBout.CLIPS.values().all(func(c: String) -> bool: return art.has(c)) and art.has("throw") and art.has("win"), "%s can guard, throw, fall and win" % look)
+		check(GameBout.CLIPS.values().all(func(c: String) -> bool: return art.has(c)) and art.has("throw") and art.has("win") and ["row_1", "row_2", "row_3", "row_4", "row_5", "thrust", "pass", "repel_a", "repel_b", "clash", "recoil", "sway_under", "sway_over", "sway_aside", "stagger", "hurt_great"].all(func(c: String) -> bool: return art.has(c)), "%s can do a whole row, repel, sway, stagger, throw, fall and win" % look)
