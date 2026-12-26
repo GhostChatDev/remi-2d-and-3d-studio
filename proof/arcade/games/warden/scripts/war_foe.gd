@@ -136,12 +136,26 @@ func step() -> void:
 		"home": _go_home(d)
 	speed.y = maxf(speed.y - 0.48, -20.0)
 	travel()
+	_keep_room()
 	_show()
 	if global_position.y < -14.0 or WarIsle.lost(global_position):
 		_lost += 1
 		if _lost > 20:
 			hp = 0
 			die(Vector3.ZERO)
+
+
+## The engine's steering keeps them apart a step late, on another thread, and not at all while one lunges: who stands closer to another than
+## their two bodies is eased away from it.
+func _keep_room() -> void:
+	for o: WarActor in game.foes:
+		if o == self or not o is WarFoe or o.hp <= 0 or absf(o.global_position.y - global_position.y) > 1.0:
+			continue
+		var away := Vector3(global_position.x - o.global_position.x, 0.0, global_position.z - o.global_position.z)
+		var d: float = away.length()
+		var least: float = radius + o.radius
+		if d < least:
+			move_and_collide((away / d if d > 0.001 else Vector3(cos(t), 0.0, sin(t))) * minf((least - d) * 0.5, 0.12))
 
 
 func fights() -> bool:
