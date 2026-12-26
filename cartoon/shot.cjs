@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const N=20;const page=async m=>{const p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.log(m,e.message));await p.goto('file://'+__dirname+'/scene.html?m='+m);return p};
+await Promise.all(['line','actors','bg','front'].map(async m=>{const p=await page(m);await p.screenshot({path:__dirname+'/'+m+'.png',omitBackground:true});}));
+await Promise.all([0,1,2].map(async w=>{const p=await page('actors');for(let i=w;i<N;i+=3){await p.evaluate(v=>draw(v),i/N);await p.screenshot({path:__dirname+'/an_'+String(i).padStart(2,'0')+'.png',omitBackground:true})}}));await b.close()})()
