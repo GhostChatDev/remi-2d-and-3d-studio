@@ -123,7 +123,7 @@ func _draw() -> void:
 		var full := _mate().meter / float(NerinMate.book().meter.most)
 		var ready_ := _mate().meter >= float(NerinMate.row(_mate().chosen).get("cost", 0))
 		MapPageNerin.drop(self, Vector2(pencil_end() + u * 1.25, u * 1.75), u * (0.86 + (0.05 * sin(_t * 0.12) if ready_ else 0.0)), full, Color("#35b4c6") if ready_ else Color("#5d8f9c"))
-	_experience(Vector2(u * (_left() - 0.5), u * (3.18 if _has_mana() else 2.4)), u, font)
+	_experience(Vector2(u * (_left() - 0.5 if _form() == null else BACK.x + BACK.z + 0.2), u * (3.18 if _has_mana() else 2.4)), u, font)       # beside her face, not on it
 	_slots(u, font)
 	var a := clampf(minf(_job_t / 20.0, (STAYS - _job_t) / 30.0), 0.0, 1.0) * _calm
 	if _job != "" and a > 0.0:
@@ -271,7 +271,7 @@ func _slots(u: float, font: Font) -> void:
 		draw_string_outline(font, at, str(many), HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.85), int(u * 0.3), LEAD)
 		draw_string(font, at, str(many), HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.85), Color("#ffe9b0") if many > 0 else Color("#c9c2b4"))
 		if not TchPad.on() and not screens.by_pad:
-			var key := "Q" if slot == MapQuick.HP else "E"
+			var key := "Q" if slot == MapQuick.HP else "R"
 			draw_string_outline(font, r.position + Vector2(u * 0.05, u * 0.55), key, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.7), int(u * 0.25), LEAD)
 			draw_string(font, r.position + Vector2(u * 0.05, u * 0.55), key, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.7), Color("#f3e6c4"))
 		if not _slot_taps.has(slot):

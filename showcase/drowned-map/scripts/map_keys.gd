@@ -13,7 +13,7 @@ const SKILLS: Dictionary = {"skill_1": [0, [KEY_1], TchLayout.AXIS + JOY_AXIS_TR
 const PADS: Dictionary = {"act_attack": JOY_BUTTON_RIGHT_SHOULDER, "act_guard": JOY_BUTTON_LEFT_SHOULDER, "act_aim": TchLayout.AXIS + JOY_AXIS_TRIGGER_LEFT, "act_special": JOY_BUTTON_PADDLE1}
 const NERIN: String = "nerin"
 const SWAP: String = "swap"                # also L1 and R1 together
-const TAKEN: Array[int] = [KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_Q, KEY_M]            # what the menus need
+const TAKEN: Array[int] = [KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_Q, KEY_M, KEY_R]     # what the menus and the potions need
 const SHORT: Dictionary = {"Left": "<", "Right": ">", "Escape": "Esc", "Control": "Ctrl", "Semicolon": ";", "Comma": ",", "Period": ".", "Slash": "/", "Minus": "-", "Equal": "="}
 
 static var file: String = FILE

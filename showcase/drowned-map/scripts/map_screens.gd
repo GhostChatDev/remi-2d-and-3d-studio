@@ -24,10 +24,10 @@ func _ready() -> void:
 
 
 static func frees_sticks() -> void:
-	if not InputMap.has_action("map_mana"):                 # the blue potion: E on keys
+	if not InputMap.has_action("map_mana"):                 # the blue potion: R on keys (E guards)
 		InputMap.add_action("map_mana")
 		var key := InputEventKey.new()
-		key.physical_keycode = KEY_E
+		key.physical_keycode = KEY_R
 		InputMap.action_add_event("map_mana", key)
 	for action: String in ["tal_map", "tal_eat"]:
 		if not InputMap.has_action(action):

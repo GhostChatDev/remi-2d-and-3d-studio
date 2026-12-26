@@ -32,6 +32,10 @@ func relook() -> void:
 
 
 func say(words: String, colour: String = "ink") -> void:
+	for l: Dictionary in list:                        # what still stands there is not said a second time: it stays longer
+		if l.what == "" and l.words == words:
+			l.t = 0
+			return
 	_add({"words": words, "colour": colour, "what": "", "item": "", "n": 0})
 
 

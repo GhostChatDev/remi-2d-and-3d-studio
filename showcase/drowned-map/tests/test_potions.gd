@@ -65,6 +65,33 @@ func _drinking() -> void:
 	Input.action_release("tal_eat")
 	await frames(2)
 	check(remi.hp == 90, "Q drinks the health potion: %d" % remi.hp)
+	t.bag.add("mana_potion", 1)                  # the key that guards must not drink: a fighter presses it all the time
+	skill.mana = 10.0
+	for code: Key in [KEY_E, KEY_U]:
+		var k := InputEventKey.new()
+		k.physical_keycode = code
+		k.pressed = true
+		Input.parse_input_event(k)
+		Input.flush_buffered_events()
+		await frames(3)
+		k = k.duplicate()
+		k.pressed = false
+		Input.parse_input_event(k)
+		Input.flush_buffered_events()
+		await frames(3)
+	check(t.bag.count("mana_potion") == 1, "the guard keys drink nothing")
+	var r := InputEventKey.new()
+	r.physical_keycode = KEY_R
+	r.pressed = true
+	Input.parse_input_event(r)
+	Input.flush_buffered_events()
+	await frames(3)
+	r = r.duplicate()
+	r.pressed = false
+	Input.parse_input_event(r)
+	Input.flush_buffered_events()
+	await frames(2)
+	check(t.bag.count("mana_potion") == 0 and skill.mana >= 70.0, "R drinks the mana potion: %.0f" % skill.mana)
 
 
 func _pencil() -> void:

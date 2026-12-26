@@ -415,6 +415,10 @@ func _through_a_message() -> void:
 	await steps(3)
 	screens.toasts.say("A message as wide as it gets, right over the button below it")
 	await steps(3)
+	var said := screens.toasts.list.size()
+	for i in 3:
+		screens.toasts.say("A message as wide as it gets, right over the button below it")
+	check(screens.toasts.list.size() == said, "the same message said again does not pile up: %d" % screens.toasts.list.size())
 	var button := screens.top.by_id("close")
 	screens.toasts._box.global_position = button.get_global_rect().get_center() - screens.toasts._box.size * 0.5
 	var found := 0
