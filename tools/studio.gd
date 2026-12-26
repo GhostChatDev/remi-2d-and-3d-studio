@@ -327,13 +327,28 @@ func _judge(job: Dictionary) -> void:
 	if "-s" in job.args and not job.has("tool") and not "\nRESULT: PASS" in log and bad.is_empty():
 		bad.append("       never said RESULT: PASS")
 	var checks := RegEx.create_from_string("(?m)^PASS:").search_all(log).size()
-	_say(bad.is_empty(), job.name + (" (%d checks)" % checks if checks > 0 else ""))
-	for line: String in bad.slice(0, 12):
+	var dies := _died(log)
+	_say(bad.is_empty() and dies.is_empty(), job.name + (" (%d checks)" % checks if checks > 0 else ""))
+	for line: String in dies + bad.slice(0, 12):
 		print(line)
 	var open := RegEx.create_from_string("(?m)^NOT CHECKED.*").search_all(log)
 	for line in open:
 		print("      " + line.get_string().strip_edges())
 	blind += int(not open.is_empty())
+
+
+## The engine itself died (the handler of the system writes where): that and the lines of the game it was in, which no other message tells.
+func _died(log: String) -> Array:
+	var at := log.find("handle_crash:")
+	if at < 0:
+		return []
+	var all := Array(log.substr(at).split("\n", false))
+	var out := ["       " + str(all[0])]
+	var script := all.find_custom(func(l: String) -> bool: return l.begins_with("GDScript backtrace"))
+	var engine := all.filter(func(l: String) -> bool: return l.begins_with("["))
+	for line: String in (all.slice(script, script + 8) if script >= 0 else []) + engine.slice(0, 8):
+		out.append("       " + line.strip_edges())
+	return out
 
 
 func _say(ok: bool, what: String) -> void:
