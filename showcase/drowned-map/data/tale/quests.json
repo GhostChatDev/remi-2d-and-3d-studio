@@ -92,6 +92,8 @@
 				{"aims": [{"do": "bring", "what": "old_letter", "to": "post"}]}],
 			"surprise": {"after": 1, "talk": "letter_read"},
 			"gives": {"xp": 40, "items": {"honey_cake": 2}}},
+		"foxes": {"kind": "side", "giver": "moll", "needs": "flag to_tower", "steps": [{"aims": [{"do": "hunt", "what": "paper_fox", "n": 5}]}], "gives": {"xp": 80, "coins": 90, "items": {"health_potion": 3}}},
+		"inkwell": {"kind": "side", "giver": "moll", "needs": "flag to_tower", "steps": [{"aims": [{"do": "bring", "what": "ink_drop", "n": 3, "to": "moll"}]}], "gives": {"xp": 90, "coins": 90, "items": {"mana_potion": 3}}},
 		"scraps": {
 			"kind": "side", "giver": "",
 			"steps": [

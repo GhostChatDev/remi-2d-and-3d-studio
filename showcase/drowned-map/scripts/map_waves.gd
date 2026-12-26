@@ -70,7 +70,8 @@ func _welcomes(f: CmbFoe, id: String) -> void:
 	f.died.connect(func(_f: ActFoe) -> void:
 		if is_instance_valid(play):
 			var xp: int = play.tale.book.foes[id].xp
-			play.tale.beat(id)
+			var loot := play.tale.beat(id)
+			MapLoot.burst(stage.scene.world, _f.middle(), loot, play.tale, _f.position.y)
 			MapDeeds.counts(play.tale, "foes")
 			var more := roundi(xp * (float(SkillBook.sums(play.tale).get("xp", 0.0)) + MapHard.PAY[MapHard.of(play.tale) - 1] - 1.0))
 			play.tale.levels.add(more)

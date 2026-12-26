@@ -16,5 +16,7 @@
 	"ink_tea": {"mana": 60},
 	"pepper_bun": {"hot": 1200},
 	"moon_sugar": {"mana": 100},
+	"glass_nib": {"gives": {"crit": 0.1}},
+	"paper_wings": {"gives": {"glide": 1, "leap": 0.1}},
 	"mana_potion": {"mana": 60}
 }

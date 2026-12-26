@@ -696,3 +696,26 @@ mote worried: guard_warden.1    # "A guard with a shutter for a face. It hits in
 
 == guard_fisher
 mote worried: guard_fisher.1    # "The Rust Hull. All that iron is slow. Don't be where it falls."
+
+== moll_first
+moll glad: moll_first.1    # "A frog with a pencil. You walked through the whole wood? Sit a moment."
+remi: moll_first.2    # "Who sells things in a paper forest?"
+moll: moll_first.3    # "Somebody who got here first. Two jobs, if you want them: five paper foxes, and three drops of ink from those blots."
+* start foxes
+* start inkwell
+> moll_first.4    # "What have you got?"
+	* shop moll
+> moll_first.5    # "Later."
+	moll: moll_first.6    # "I'll be a little further on. I always am."
+
+== moll_shop
+moll: moll_shop.1    # "Potions, a nib of glass, wings of good paper. Ink for coins."
+> moll_shop.2    # "Show me."
+	* shop moll
+> moll_shop.3    # "Not now."
+
+== moll_done
+moll glad: moll_done.1    # "Both jobs! I'll tell the whole river about you. Buy something first."
+> moll_done.2    # "Show me."
+	* shop moll
+> moll_done.3    # "Not now."

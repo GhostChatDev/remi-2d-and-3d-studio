@@ -413,6 +413,25 @@ func _opens_harder() -> void:
 			screens.toasts.say(tale.book.t("map_ui.hard_opened", {"what": tale.book.t("map_ui.hard_%d" % MapHard.opened())}))
 
 
+var _opened: Dictionary = {}                 # chests that were already open when he came
+var _opened_in: String = ""
+func _chests() -> void:
+	if _opened_in != tale.now.room:
+		_opened_in = tale.now.room
+		_opened = tale.now.opened.duplicate()
+		return
+	for id: String in tale.now.opened:
+		if _opened.has(id):
+			continue
+		_opened[id] = tale.now.opened[id]
+		for t: TalThing in room.things:
+			if t.kind == "chest" and t.id == id:
+				var coins := 0
+				for order: String in t.row.get("does", []):
+					coins += int(order.get_slice(" ", 1)) if order.begins_with("coins ") else 0
+				MapLoot.burst(stage.scene.world, t.position - Vector2(0, 80), {"coins": coins, "items": t.row.get("items", {})}, tale, t.position.y)
+
+
 func _health() -> void:
 	stage.remi.feel.max_hp = tale.most_health()
 	stage.remi.hp = clampi(tale.now.health, 1, stage.remi.feel.max_hp)
@@ -581,6 +600,7 @@ func _physics_process(_delta: float) -> void:
 		_waits()
 		return
 	_opens_harder()
+	_chests()
 	if stage.remi.feel.max_hp != tale.most_health():
 		stage.remi.feel.max_hp = tale.most_health()
 	if stage.remi.st != "dead" and not layer.is_closing():      # what he has now, not what the one had who lies there

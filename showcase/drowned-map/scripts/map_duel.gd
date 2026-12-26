@@ -111,7 +111,8 @@ func _beaten(_f: ActFoe) -> void:
 	_dark = 0.0
 	var tale := play.tale
 	var xp: int = tale.book.foes[who].xp
-	tale.beat(who)
+	var loot := tale.beat(who)
+	MapLoot.burst(play.stage.scene.world, keeper.foe.middle(), loot, tale, keeper.foe.position.y)
 	MapDeeds.counts(tale, "foes")
 	var more := roundi(xp * float(SkillBook.sums(tale).get("xp", 0.0)))
 	tale.levels.add(more)

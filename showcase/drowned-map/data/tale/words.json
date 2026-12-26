@@ -7,6 +7,14 @@
 "quest_step": "{says}"},
 	"title": "Remi and the Drowned Map",
 	"item": {
+		"glass_nib": "Glass nib",
+		"glass_nib.says": "It cuts like a shard of river ice.",
+		"lamp_heart": "Lamp heart",
+		"lamp_heart.says": "A warm coal from the first lamp. More life.",
+		"paper_wings": "Paper wings",
+		"paper_wings.says": "Folded to the old pattern. They carry you a little.",
+		"ink_drop": "Ink drop",
+		"ink_drop.says": "Still warm. Moll wants them.",
 		"oak_pencil": "The carpenter's pencil",
 		"oak_pencil.says": "Flat, so it doesn't roll off the roof. Your guard holds longer.",
 		"charcoal": "Charcoal",
@@ -87,6 +95,7 @@
 		"reed_scarf.says": "Your roll goes farther."
 	},
 	"shop": {
+		"moll": "Moll's pack",
 		"henna": "Henna's pots",
 		"wick": "Wick's pencils",
 		"kesra": "Kesra's things"
@@ -157,6 +166,7 @@
 		"belt": "Belt"
 	},
 	"person": {
+		"moll": "Moll",
 		"fisher": "The Light Fisher",
 		"heron_letter": "a neat sheet",
 		"ardith": "Ardith",
@@ -226,6 +236,12 @@
 		"jetties": "The jetties"
 	},
 	"quest": {
+		"foxes": "Foxes of paper",
+		"foxes.1": "Beat five paper foxes.",
+		"foxes.done": "The wood is quieter.",
+		"inkwell": "Three drops",
+		"inkwell.1": "Bring Moll three drops of ink.",
+		"inkwell.done": "Enough to fill the well.",
 		"paper": "The Paper Tower",
 		"paper.1": "Follow the bent path through the paper wood.",
 		"paper.2": "Something large was folded in the clearing.",
@@ -878,6 +894,18 @@
 	"guard_stag.1": "Hunters, made of the same paper as the stag. Get in behind the spear!",
 	"guard_warden.1": "A guard with a shutter for a face. It hits in long rows. Repel it!",
 	"guard_fisher.1": "The Rust Hull. All that iron is slow. Don't be where it falls.",
+	"moll_first.1": "A frog with a pencil. You walked through the whole wood? Sit a moment.",
+	"moll_first.2": "Who sells things in a paper forest?",
+	"moll_first.3": "Somebody who got here first. Two jobs, if you want them: five paper foxes, and three drops of ink from those blots.",
+	"moll_first.4": "What have you got?",
+	"moll_first.5": "Later.",
+	"moll_first.6": "I'll be a little further on. I always am.",
+	"moll_shop.1": "Potions, a nib of glass, wings of good paper. Ink for coins.",
+	"moll_shop.2": "Show me.",
+	"moll_shop.3": "Not now.",
+	"moll_done.1": "Both jobs! I'll tell the whole river about you. Buy something first.",
+	"moll_done.2": "Show me.",
+	"moll_done.3": "Not now.",
 	"toll_lancer.1": "A lancer. He was hired to guard the gate, and nobody ever told him to stop.",
 	"toll_lancer.2": "He's very long.",
 	"toll_lancer.3": "The spear is long. Behind it he's short. Go in there.",

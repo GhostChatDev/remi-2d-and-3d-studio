@@ -9,9 +9,9 @@ const SEEN: float = 1220.0                # px from the middle of the picture
 const WALK: float = 4.6                   # px a step
 const BESIDE: float = 236.0               # px from whoever he speaks with: he is broad, and nobody should be hidden behind him
 const LOOKS: int = 150                    # steps between two small things they do
-const DOES: Dictionary = {"henna": ["basket", "laugh"], "wick": ["point", "wave"], "odo": ["point", "laugh"], "kesra": ["stretch", "breath"], "nerin": ["shy", "stretch"]}
-const HELLO: Dictionary = {"henna": "wave", "wick": "wave", "odo": "wave", "kesra": "", "nerin": ""}
-const OURS: Array[String] = ["nerin"]       # figures of this game, not of the kit
+const DOES: Dictionary = {"moll": ["laugh", "wave"], "henna": ["basket", "laugh"], "wick": ["point", "wave"], "odo": ["point", "laugh"], "kesra": ["stretch", "breath"], "nerin": ["shy", "stretch"]}
+const HELLO: Dictionary = {"moll": "wave", "henna": "wave", "wick": "wave", "odo": "wave", "kesra": "", "nerin": ""}
+const OURS: Array[String] = ["nerin", "moll"]       # figures of this game, not of the kit
 const MOTE: Dictionary = {"calm": "calm", "glad": "glad", "sad": "sad", "angry": "offended", "worried": "scared", "surprised": "curious"}
 const REMI: Dictionary = {"worried": "frightened"}
 

@@ -39,6 +39,11 @@ func _all() -> void:
 			s.body.drawn = 1.0                     # her face of few lines, also where it is large
 			s.mood = mood
 			return [s, Vector2(186, 1098)])
+	for mood: String in ["calm", "glad", "worried", "angry"]:         # Moll's portraits lie among the things, like Cobb's
+		await _one("moll", mood, func(on: Node2D) -> Array:
+			var s := PntSkin.wear(on, "res://game/art/moll", 1000.0)
+			s.mood = mood
+			return [s, Vector2(176, 950)])
 	quit()
 
 
@@ -60,5 +65,5 @@ func _one(who: String, mood: String, wears: Callable) -> void:
 	await RenderingServer.frame_post_draw
 	var img := view.get_texture().get_image()
 	img.convert(Image.FORMAT_RGBA8)
-	img.save_webp("res://game/faces/%s_%s.webp" % [who, mood], true, 0.9)
+	img.save_webp(("res://game/things/face_%s_%s.webp" if who == "moll" else "res://game/faces/%s_%s.webp") % [who, mood], true, 0.9)
 	view.queue_free()

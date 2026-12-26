@@ -274,6 +274,7 @@
 				"sad": "res://kit/paint/cast/wick/faces/sad.webp"
 			}
 		},
+		"moll": {"look": {"skin": "#c99a72", "hair": "#5a3a2a", "coat": "#4f7a5a", "style": "long"}, "voice": 1.05, "places": [{"when": "flag beat.ink_cellar.three", "room": "high_stair", "letter": "Q"}, {"when": "flag beat.stag_clearing.again", "room": "ink_cellar", "letter": "Q"}, {"when": "flag to_tower", "room": "wood_path", "letter": "Q"}, {"room": "", "letter": ""}], "talks": [{"when": "not heard moll_first", "talk": "moll_first"}, {"when": "quest foxes done and quest inkwell done", "talk": "moll_done"}, {"talk": "moll_shop"}], "faces": {"calm": "res://game/things/face_moll_calm.webp", "glad": "res://game/things/face_moll_glad.webp", "worried": "res://game/things/face_moll_worried.webp", "surprised": "res://game/things/face_moll_worried.webp", "angry": "res://game/things/face_moll_angry.webp", "sad": "res://game/things/face_moll_worried.webp"}},
 		"kesra": {
 			"look": {
 				"skin": "#c48a62",
