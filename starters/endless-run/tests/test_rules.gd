@@ -242,6 +242,9 @@ func _practice(which: int, after: int) -> GameRun:
 	var way := Practice.new()
 	root.add_child(way)
 	way.teaches = true
+	way.hide()                             # only the rules are asked: no picture, no lamps, no dust. That is a third of the work
+	way.place.process_mode = Node.PROCESS_MODE_DISABLED
+	FxFeel.of(way.hero).free()
 	await frames(2)
 	return way
 

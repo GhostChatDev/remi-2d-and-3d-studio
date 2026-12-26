@@ -51,6 +51,7 @@ func run() -> void:
 	var box := DirAccess.create_temp("starters_test")
 	var game := box.get_current_dir().path_join(kind)
 	var busy := _crowd()
+	var before := _work()
 	var from := Time.get_ticks_msec()
 	var out: Array = []
 	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", home, "-s", "tools/studio.gd", "--", "new", kind, game, "Moss Lantern"], out, true)
@@ -63,7 +64,10 @@ func run() -> void:
 		print(out[0])
 		_says_what_is_red(out[0])
 	check(code == 0 and "CHECK: PASS" in out[0], "%s: everything green after %.0f s" % [kind, seconds])
-	if busy <= 1.0 or seconds < 60.0:
+	var share := _share(before, _work())
+	if share > 0.0:
+		check(seconds * share < 60.0 and made * share < 25.0, "%s: both in less than a minute on a machine of its own: %.0f s (here %.0f s, made in %.0f, with %.0f %% of the work ours)" % [kind, seconds * share, seconds, made, share * 100.0])
+	elif busy <= 1.0 or seconds < 60.0:
 		check(seconds < 60.0 and made < 25.0, "%s: both in less than a minute (made in %.0f s, checked in %.0f s)" % [kind, made, seconds - made])
 	else:
 		print("NOT CHECKED: %s in less than a minute. It took %.0f s, but %.1f programs were waiting for each core before it began" % [kind, seconds, busy])
@@ -112,6 +116,22 @@ func _own_hero(kind: String, game: String) -> void:
 func _crowd() -> float:
 	var load_ := FileAccess.open("/proc/loadavg", FileAccess.READ)
 	return load_.get_line().to_float() / OS.get_processor_count() if load_ != null else 0.0
+
+
+## What all cores have worked so far, and what of it was done by programs that this one has started and that are over, in ticks. Empty where Godot can not ask.
+func _work() -> PackedFloat64Array:
+	var all := FileAccess.open("/proc/stat", FileAccess.READ)
+	var own := FileAccess.open("/proc/self/stat", FileAccess.READ)
+	if all == null or own == null:
+		return []
+	var cpu := all.get_line().split(" ", false)            # cpu user nice system idle iowait irq softirq steal
+	var mine := own.get_line().get_slice(") ", 1).split(" ", false)      # behind the name: state is 0, utime 11, stime 12, those of the children 13 and 14
+	return [cpu[1].to_float() + cpu[2].to_float() + cpu[3].to_float() + cpu[6].to_float() + cpu[7].to_float(), mine[13].to_float() + mine[14].to_float()]
+
+
+## Ours of all the work since then, 0 to 1: other tests run beside this one, and a clock on the wall tells about them too. 0: nobody knows.
+func _share(from: PackedFloat64Array, to: PackedFloat64Array) -> float:
+	return clampf((to[1] - from[1]) / maxf(to[0] - from[0], 1.0), 0.0, 1.0) if from.size() == 2 and to.size() == 2 else 0.0
 
 
 ## The first thing a new game does is run the tests of its kits, beside each other, on a machine that has other work: a limit in parts of a ms must
