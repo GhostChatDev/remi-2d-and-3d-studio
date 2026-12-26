@@ -527,7 +527,7 @@ func _blow(name: String, phase: String, t: float, steps: int, spin: int) -> Pack
 
 ## True: in this step the picture changes so much that the drawing before it stays a moment longer, laid in with a dry brush.
 func leaves_ghost() -> bool:
-	return has(blow + ".mid") and smear > 0.10 and smear <= 1.0
+	return fig.id.has("weapon") and has(blow + ".mid") and smear > 0.10 and smear <= 1.0
 
 
 ## True: both feet have to do with the floor and he does not walk, so a foot that stands has to stay where it is (PntFeet).
@@ -542,7 +542,20 @@ func _stretched(p: PackedFloat32Array, by: float) -> PackedFloat32Array:
 	return p
 
 
+var ready: float = 0.0                     # 1: he stands as in the pose "ready", with what he wields before him
 func _idle() -> PackedFloat32Array:
+	if ready > 0.0 and has("ready"):
+		var was := ready
+		ready = 0.0
+		var plain := _idle()
+		ready = was
+		var on_ := get_pose("ready")
+		var b := 0.5 - 0.5 * cos(TAU * life / (BREATH * 0.55))
+		on_[PntPose.HIPS + 1] -= 0.008 * b
+		on_[PntPose.CRUNCH] -= 3.0 * b
+		on_[PntPose.HAND_R + 1] += 0.010 * b
+		on_[PntPose.AIM] += 2.5 * b
+		return PntPose.mix(plain, on_, _ease(ready))
 	var k := 0.5 - 0.5 * cos(TAU * life / BREATH)
 	var on := "carry" if behind and has("carry") else "stand"
 	var p := get_pose(on)

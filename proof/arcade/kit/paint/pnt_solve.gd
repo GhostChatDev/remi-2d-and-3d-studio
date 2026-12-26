@@ -11,6 +11,7 @@ const REACH: float = 0.995
 const THICK: Dictionary = {"hips": 0.095, "chest": 0.105, "neck": 0.05, "head": 0.075, "upper_l": 0.05, "upper_r": 0.05, "lower_l": 0.036, "lower_r": 0.036, "hand_l": 0.026, "hand_r": 0.026,
 	"thigh_l": 0.085, "thigh_r": 0.085, "shin_l": 0.050, "shin_r": 0.050, "foot_l": 0.036, "foot_r": 0.036, "toes_l": 0.016, "toes_r": 0.016}
 
+var wields: float = 0.0                    # one without a weapon in his figure holds something the game draws: 1: the near fist is closed round weapon_way (aim, deep)
 var fig: PntFigure
 var turn: Array[Basis] = []                # of every bone, in the space of the pose
 var spot: PackedVector3Array = []          # its joint
@@ -297,6 +298,11 @@ func _bend_of(s: String) -> Vector3:
 	return up.normalized() - (fig.at[_i["hand_" + s]] - fig.at[_i["lower_" + s]]).normalized()
 
 
+## Where what he wields lies in his near fist.
+func grip_at() -> Vector3:
+	return _palm("r")
+
+
 ## The middle of the closed hand.
 func _palm(s: String) -> Vector3:
 	var h: int = _i["hand_" + s]
@@ -314,12 +320,12 @@ func _hand(s: String, at_: Vector3, p: PackedFloat32Array, way: Vector3, has_wea
 	var h: int = _i["hand_" + s]
 	var fore: Vector3 = turn[_i["lower_" + s]] * (fig.at[h] - fig.at[_i["lower_" + s]]).normalized()
 	var free: Basis = turn[_i["lower_" + s]]
-	var holds := has_weapon and (s == "r" or p[PntPose.BOTH] > 0.5)
+	var holds := has_weapon and (s == "r" or p[PntPose.BOTH] > 0.5) or wields > 0.0 and s == "r"
 	var basis := free
 	if holds:
 		var side := way if s == "r" or p[PntPose.GRIP] < 0.0 else way
 		var g: Basis = _frame(side, fore) * (_grip_rest[s] as Basis).inverse()
-		basis = Basis(free.get_rotation_quaternion().slerp(g.get_rotation_quaternion(), 0.92))
+		basis = Basis(free.get_rotation_quaternion().slerp(g.get_rotation_quaternion(), 0.92 if has_weapon else 0.92 * wields))
 	if s == "l" and p[PntPose.PRESS] > 0.0:           # flat on an edge or a wall: the fingers along it, the palm to it
 		var out_of := PntPose.way(p[PntPose.PRESS + 1], 0.0)
 		var along := Vector3(out_of.y, -out_of.x, 0)
@@ -327,6 +333,8 @@ func _hand(s: String, at_: Vector3, p: PackedFloat32Array, way: Vector3, has_wea
 		basis = Basis(basis.get_rotation_quaternion().slerp((_frame(along, -out_of) * f.inverse()).get_rotation_quaternion(), minf(p[PntPose.PRESS], 1.0)))
 	_lay(h, basis, at_, 1.0)
 	var curl: float = p[PntPose.FIST_R if s == "r" else PntPose.FIST_L]
+	if s == "r":
+		curl = lerpf(curl, 0.92, wields)
 	var axis: Vector3 = _curl[s]
 	_follow(_i["fingers_" + s], basis * Basis(axis, curl * 1.45))
 	_follow(_i["tips_" + s], basis * Basis(axis, curl * 2.9))

@@ -22,13 +22,18 @@ func _book() -> void:
 	check(hers.size() == 30 and SkillBook.BRANCHES.all(func(b: String) -> bool: return hers.values().filter(func(r: Dictionary) -> bool: return r.branch == b).size() == 10), "thirty, ten in each branch")
 	check(hers.keys().all(func(id: String) -> bool: return not SkillBook.book_of("remi").skills.has(id)), "none has the name of one of his")
 	var list := MapStage.list({}, NerinForm.LIST)
+	var poses := FileAccess.get_file_as_string("res://game/art/nerin/poses.txt")
 	for id: String in hers:
 		check(game.tale.book.t("skill." + id) != "skill." + id and game.tale.book.t("skill.%s.says" % id) != "skill.%s.says" % id, "%s has words" % id)
 		if hers[id].has("move"):
 			check(list.moves.has(hers[id].move) and int(hers[id].cost) > 0, "%s has a blow and a price" % id)
 	for id: String in list.moves:
 		check(is_equal_approx(float(list.moves[id].reach[1]) * MapStage.TALL, 201.6), "%s reaches 200 px" % id)
-		check(NerinForm.STROKES.has(id) or id in ["full_stop", "pencil_slam"], "%s has a stroke of water" % id)
+		check(poses.contains("
+pose %s.hit
+" % id) and poses.contains("
+pose %s.wind
+" % id), "%s has poses of her own" % id)
 
 
 func _field() -> void:
