@@ -38,6 +38,11 @@ func words_for(t: TalThing) -> String:
 	return tale.book.t(own) if own != "" else super(t)
 
 
+## On a controller it is Triangle that talks and opens, not the stick pushed up; keys keep the way up.
+func used() -> bool:
+	return Input.is_action_just_pressed("act_shoot") if screens.by_pad else super()
+
+
 ## No button for anything while they bite.
 func is_fighting() -> bool:
 	return fights_now.is_valid() and fights_now.call()

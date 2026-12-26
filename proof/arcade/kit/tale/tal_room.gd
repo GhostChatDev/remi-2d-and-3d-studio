@@ -138,7 +138,7 @@ func _physics_process(_delta: float) -> void:
 	if best == null or screens.is_open() or is_fighting():
 		return
 	screens.hud.prompt(words_for(best), use.bind(best), may)
-	if (not may.is_valid() or may.call()) and Input.is_action_just_pressed("act_up"):
+	if (not may.is_valid() or may.call()) and used():
 		use(best)
 
 
@@ -151,6 +151,11 @@ func nearest(at: Vector2) -> TalThing:
 			best = t
 			least = far
 	return best
+
+
+## Was the button pressed that uses what is near? A game may use another.
+func used() -> bool:
+	return Input.is_action_just_pressed("act_up")
 
 
 func words_for(t: TalThing) -> String:

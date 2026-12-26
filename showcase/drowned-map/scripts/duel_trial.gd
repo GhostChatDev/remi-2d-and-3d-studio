@@ -8,7 +8,7 @@ const PLACES: Dictionary = {"remi": 3940.0, "odo": 3480.0, "toll_keeper": 4560.0
 const HEARS: float = 2.3                   # body heights at which the toll keeper stops him
 const LEAVES: Vector2 = Vector2(3780, 2.0)  # who runs back past this place, and is so many body heights ahead, is let go: he watches his bridge, not the square
 const ASKS: float = 1.6                    # and so near one can ask Odo
-const TOUCH: Dictionary = {"play": {"move": "cross", "beside": 96, "buttons": [["LT", "GUARD"], ["X", "STRIKE"], ["A", "LEAP"], ["B", "ROLL"], ["Y", "SPARKS"], ["BACK", "AGAIN"]]}}
+const TOUCH: Dictionary = {"play": {"move": "cross", "beside": 96, "buttons": [["LB", "GUARD"], ["RB", "STRIKE"], ["A", "LEAP"], ["B", "ROLL"], ["Y", "SPARKS"], ["BACK", "AGAIN"]]}}
 const BALCONY: int = 4506
 const WAITS: int = 70                      # steps after the end until a press counts: nobody begins again by a last stroke
 
@@ -255,6 +255,6 @@ func _asks_again() -> void:
 	_slip.add_theme_font_size_override("font_size", roundi(high * 0.052))
 	_slip.add_theme_constant_override("outline_size", roundi(high * 0.016))
 	_slip.offset_top = high * 0.13
-	var key := "STRIKE" if TchPad.fingers else ("X" if not Input.get_connected_joypads().is_empty() else "X, J")
+	var key := "STRIKE" if TchPad.fingers else (MapPads.name_of(JOY_BUTTON_RIGHT_SHOULDER) if not Input.get_connected_joypads().is_empty() else "X, J")
 	_slip.text = "%s\n%s  [%s]" % [DuelTalk.word("trial", over), DuelTalk.word("trial", "again"), key]
 	_slip.visible = true

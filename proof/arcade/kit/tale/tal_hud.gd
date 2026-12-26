@@ -67,7 +67,7 @@ func prompt(words: String, does: Callable, may: Callable = Callable()) -> void:
 	_offer_does = does
 	_offer_may = may
 	_offer_t = 2
-	var key := "" if TchPad.on() else host.button_name("act_up")
+	var key := "" if TchPad.on() else host.use_name()
 	var text := words if key == "" else "%s   %s" % [key, words]
 	if _offer.text != text:
 		_offer.text = text

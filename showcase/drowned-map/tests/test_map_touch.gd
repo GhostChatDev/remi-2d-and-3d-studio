@@ -88,20 +88,20 @@ func _moves() -> void:
 	var pad := TchPad._one
 	check(TchPad.editing and pad.visible and not pad.spots.buttons.is_empty(), "the page shows the buttons of the game")
 	var goal := pad._face.size * Vector2(0.5, 0.75)
-	_press(page, page._spot("X").at, true)
+	_press(page, page._spot("RB").at, true)
 	var m := InputEventMouseMotion.new()
 	m.position = goal
 	page._gui_input(m)
 	_press(page, goal, false)
-	check(page.chosen == "X" and (page._spot("X").at as Vector2).distance_to(goal) < 2.0, "he drags one to where he wants it")
-	var r: float = page._spot("X").r
+	check(page.chosen == "RB" and (page._spot("RB").at as Vector2).distance_to(goal) < 2.0, "he drags one to where he wants it")
+	var r: float = page._spot("RB").r
 	page._grows(MapPageLayout.STEP)
-	check(page._spot("X").r > r * 1.05 and not Input.is_action_pressed("act_attack"), "makes it larger, and nothing is struck")
+	check(page._spot("RB").r > r * 1.05 and not Input.is_action_pressed("act_attack"), "makes it larger, and nothing is struck")
 	MapSettings.places = {}
 	MapSettings.read()
-	check(MapSettings.places.has("X") and absf(float(MapSettings.places.X[0]) - 0.5) < 0.01, "remembered: %s" % MapSettings.places)
+	check(MapSettings.places.has("RB") and absf(float(MapSettings.places.RB[0]) - 0.5) < 0.01, "remembered: %s" % MapSettings.places)
 	page.by_id("usual").pressed.emit()
-	check(MapSettings.places.is_empty() and (page._spot("X").at as Vector2).distance_to(goal) > 50.0, "and all as before")
+	check(MapSettings.places.is_empty() and (page._spot("RB").at as Vector2).distance_to(goal) > 50.0, "and all as before")
 	while game.screens.top != null:
 		game.screens.close()
 	await frames(3)

@@ -9,6 +9,8 @@ extends RefCounted
 const FILE: String = "user://drowned_map_keys.cfg"
 const MOVES: Array[String] = ["act_left", "act_right", "act_up", "act_down", "act_jump", "act_attack", "act_dash", "act_guard", "act_shoot", "act_special", "act_aim", "skill_1", "skill_2", "skill_3", "swap"]
 const SKILLS: Dictionary = {"skill_1": [0, [KEY_1], TchLayout.AXIS + JOY_AXIS_TRIGGER_RIGHT], "skill_2": [0, [KEY_2], JOY_BUTTON_RIGHT_STICK], "skill_3": [0, [KEY_3], JOY_BUTTON_LEFT_STICK], "swap": [0, [KEY_5], JOY_BUTTON_TOUCHPAD]}       # also on the whirl held, with stroke, spark and leap
+## A controller is laid out as for a fight with a sword: R1 strikes, L1 turns a blow aside, L1 held and R1 is the whirl, L2 the tongue (as a hook), Square drinks, Triangle talks and opens.
+const PADS: Dictionary = {"act_attack": JOY_BUTTON_RIGHT_SHOULDER, "act_guard": JOY_BUTTON_LEFT_SHOULDER, "act_aim": TchLayout.AXIS + JOY_AXIS_TRIGGER_LEFT, "act_special": JOY_BUTTON_PADDLE1}
 const NERIN: String = "nerin"
 const SWAP: String = "swap"                # also L1 and R1 together
 const TAKEN: Array[int] = [KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_Q, KEY_M]            # what the menus need
@@ -48,7 +50,8 @@ static func _own(action: String) -> Dictionary:
 static func _usual(action: String) -> Array:
 	if SKILLS.has(action):
 		return SKILLS[action]
-	return [CmbGuard.BIT, CmbGuard.KEYS, TchLayout.AXIS + JOY_AXIS_TRIGGER_LEFT] if action == CmbGuard.ACTION else ActInput.ACTIONS[action]
+	var row: Array = [CmbGuard.BIT, CmbGuard.KEYS, TchLayout.AXIS + JOY_AXIS_TRIGGER_LEFT] if action == CmbGuard.ACTION else ActInput.ACTIONS[action]
+	return [row[0], row[1], PADS[action]] + row.slice(3) if PADS.has(action) else row
 
 
 ## All keys of a move: its own one, or the usual ones that no other move took.

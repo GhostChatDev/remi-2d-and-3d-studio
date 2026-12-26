@@ -23,6 +23,8 @@ For every builder, also in Ghost Code: read this page first. It says what is the
 - **Foes:** cinder, stilt, moon husk; big waves come in halves, at most eight at once (`map_waves.gd`). Five difficulties (`map_hard.gd`): 1 to 3 open, 4 and 5 won; 3 is the game as drawn, with help after repeated falls.
 - **Items:** two potion slots (`map_quick.gd`: Q, E, a tap, a flick of the right stick), chests `V` in eleven rooms, loot that jumps out (`map_loot.gd`), Moll the seller and two jobs in story 2.
 - **Feel:** a blow shows a white star, thrown ink and a squash (`map_impact.gd`), a red seal on a duelist who can be finished; a pencil health bar that loses its piece in chips.
+- **Controller:** laid out as for a sword fight (`map_keys.gd` PADS, `map_game.gd` `_on_a_pad`; see GAME.md). Proof: `test_pad_use`, `test_map_pads`.
+- **A fight's beginning:** a foe crouches and springs up when it first sees him, he spins his pencil (`map_impact.gd`, `map_waves.gd`).
 - **Title and first page:** Remi sits, strolls, spins his pencil; the page plays a film recorded from the game (`tools/play/film.gd`, then `film.py`, then `FILM=folder build.sh`).
 
 ## Speed: what was found on a slowed-down browser, 25 December

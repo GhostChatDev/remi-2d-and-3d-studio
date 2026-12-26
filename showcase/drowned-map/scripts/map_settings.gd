@@ -4,8 +4,8 @@ extends RefCounted
 ## How the thumb buttons are: size, how clear, whether the stick comes to the thumb, a short buzz, and where the player moved each one (places).
 ##   MapSettings.read()      MapSettings.is_on("easy")      MapSettings.turn("hold")
 
-const USUAL: Dictionary = {"opened": 3, "easy": 0, "hold": 0, "graphics": 0, "fps": 1, "speed": 0, "touch_size": 1, "touch_clear": 0, "touch_stick": 0, "touch_buzz": 1}
-const MOST: Dictionary = {"opened": 5, "graphics": 4, "fps": 2, "touch_size": 4, "touch_clear": 3}       # the others are on or off
+const USUAL: Dictionary = {"layout": 2, "opened": 3, "easy": 0, "hold": 0, "graphics": 0, "fps": 1, "speed": 0, "touch_size": 1, "touch_clear": 0, "touch_stick": 0, "touch_buzz": 1}
+const MOST: Dictionary = {"layout": 2, "opened": 5, "graphics": 4, "fps": 2, "touch_size": 4, "touch_clear": 3}       # the others are on or off
 const PICTURES: Array[String] = ["auto", "low", "medium", "high", "ultra"]
 const PACES: Array[int] = [30, 60, 0]                  # 0: as many as the screen shows
 const SIZES: Array[float] = [0.85, 1.0, 1.15, 1.3, 1.5]
@@ -29,7 +29,13 @@ static func read() -> void:
 		for word: String in USUAL:
 			var v: Variant = cfg.get_value("play", word, USUAL[word])
 			now[word] = clampi(v, 0, MOST.get(word, 1)) if v is int else USUAL[word]
+		var old_layout := int(cfg.get_value("play", "layout", 1)) < 2
 		var kept: Variant = cfg.get_value("play", "places", {})
+		if old_layout and kept is Dictionary:                  # the thumb buttons that moved keep their places under their new names
+			var moved := {}
+			for name: Variant in kept:
+				moved[{"X": "RB", "LT": "LB", "LB": "P1", "RB": "LT"}.get(name, name)] = kept[name]
+			kept = moved
 		if kept is Dictionary:
 			for name: Variant in kept:
 				var p: Variant = kept[name]

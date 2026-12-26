@@ -72,6 +72,8 @@ static func make_of(called: String) -> String:
 
 
 static func name_of(code: int) -> String:
+	if code == JOY_BUTTON_PADDLE1:                 # no button of its own: the two shoulders at once (thumbs have one of their own)
+		return "%s+%s" % [name_of(JOY_BUTTON_LEFT_SHOULDER), name_of(JOY_BUTTON_RIGHT_SHOULDER)]
 	if code >= TchLayout.AXIS:
 		return PULLS[make][1 if code == TchLayout.AXIS + JOY_AXIS_TRIGGER_RIGHT else 0]
 	return NAMES[make].get(code, ALL.get(code, "%d" % code))

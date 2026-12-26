@@ -555,6 +555,21 @@ func is_quiet() -> bool:
 
 
 ## His buttons, without the moves that come later in the story.
+## A controller: the guard held and a stroke is the whirl (both held on), and Triangle beside somebody or something talks to it or opens it, and throws no sparks.
+var _whirls: bool = false
+func _on_a_pad(bits: int) -> int:
+	if not screens.by_pad or TchPad.on():
+		return bits
+	if Input.is_action_just_pressed("act_attack") and bits & CmbGuard.BIT != 0:
+		_whirls = true
+	_whirls = _whirls and Input.is_action_pressed("act_attack")
+	if _whirls:
+		bits = (bits | ActInput.SPECIAL) & ~(ActInput.ATTACK | CmbGuard.BIT)
+	if bits & ActInput.SHOOT != 0 and room != null and not is_fighting() and room.nearest(stage.remi.position) != null:
+		bits &= ~ActInput.SHOOT
+	return bits
+
+
 ## A stick that is pushed half way lets him stroll (keys and the cross always push it all the way). Once he strolls it takes a clear push until he runs, or he would change to and fro.
 func _strolls() -> bool:
 	var push := maxf(Input.get_action_raw_strength("act_left"), Input.get_action_raw_strength("act_right"))
@@ -570,6 +585,7 @@ func _buttons() -> int:
 		return moments.way if moments != null and moments.runs != "" else 0
 	bits = play.way.buttons(bits) if play != null else bits
 	bits |= CmbGuard.bit()
+	bits = _on_a_pad(bits)
 	if not "mote" in tale.now.flags:
 		bits &= ~ActInput.SHOOT
 	if nerin != null and Input.is_action_just_pressed(MapKeys.NERIN):

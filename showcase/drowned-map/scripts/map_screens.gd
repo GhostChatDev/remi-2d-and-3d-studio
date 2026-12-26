@@ -41,6 +41,11 @@ static func frees_sticks() -> void:
 			b.device = -1
 			b.button_index = own as JoyButton
 			InputMap.action_add_event(action, b)
+	if InputMap.has_action("tal_eat") and not MapKeys.MOVES.any(func(m: String) -> bool: return MapKeys.pad(m) == JOY_BUTTON_X):
+		var x := InputEventJoypadButton.new()                  # Square drinks: what was a stroke is free
+		x.device = -1
+		x.button_index = JOY_BUTTON_X
+		InputMap.action_add_event("tal_eat", x)
 
 
 func open(what: String, id: String = "") -> void:
@@ -152,3 +157,8 @@ var skill_of: Callable = Callable()                     # -> RemiSkill, or null:
 ## The button for food drinks what lies on the red slot.
 func quick_eat() -> void:
 	MapQuick.drink(self, MapQuick.HP, skill_of.call() if skill_of.is_valid() else null)
+
+
+## What stands before "Talk" or "Open": Triangle on a controller, the way up on keys.
+func use_name() -> String:
+	return MapPads.name_of(JOY_BUTTON_Y) if by_pad else button_name("act_up")

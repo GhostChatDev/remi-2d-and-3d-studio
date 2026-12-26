@@ -368,6 +368,11 @@ func quick_eat() -> void:
 
 
 ## The name of a button on what the player holds: keys, controller or thumbs.
+## The button that uses what is near, as it stands before the word for it.
+func use_name() -> String:
+	return button_name("act_up")
+
+
 func button_name(action: String) -> String:
 	var spec: Array = ACTIONS[action] if ACTIONS.has(action) else [ActInput.ACTIONS[action][1], ActInput.ACTIONS[action][2]]
 	if TchPad.on():
