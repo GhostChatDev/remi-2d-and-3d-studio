@@ -7,15 +7,16 @@
   var o = null, at = -1, list = [], card = null, ring = null, timer = 0, back = null, kind = '', mine = false;
   /** find: the control, the first of them that is there and can be seen. tool: the panel it lies in. */
   function steps(kind) {
-    var game = (all || Remi.all).games[kind], room = game.room, hits = game.gun ? 'X shoots' : 'X hits';
+    var game = (all || Remi.all).games[kind], room = game.room, hits = game.gun ? 'X shoots' : 'X hits', duel = game.bout;
     return [
       { title: 'Pick a kind', tool: 'name', find: '[role=radiogroup][aria-label="What kind of game?"]', says: 'Tap the kind of game you like. All of them are 2D: seen from the side, not 3D.' },
       { title: 'Pick a beginning', tool: 'name', find: '[role=radiogroup][aria-label="How it begins"]', says: 'Each of these is a whole small game to start from.' },
       { title: 'Turn a dial', tool: 'feel', find: '#tool-feel .slide', says: 'Pull one, the game changes at once. Hero, Moves, World and Sound can be changed too.' },
       room ? { title: 'Draw', tool: 'room', draw: true, find: '#tool-room .signs', says: 'Take a thing here, then draw it into the game with your finger or the mouse.' }
+        : duel ? { title: 'Set the stage', tool: 'room', find: '#tool-room .slide', says: 'Here you say how good the rival is, how long a round lasts, and how wide the stage is.' }
         : { title: 'Lay the road', tool: 'room', find: '#tool-room .slide', says: 'Here you say what lies on his way. The road lays itself.' },
       { title: 'Tell Remi', tool: '', find: '#composer', says: 'Say it: "make it night". Undo takes it back, and Ghost Code builds bigger things for credits.' },
-      { title: 'Play', tool: '', find: '#play', says: (room ? 'Walk to the light: arrows walk, Z jumps, ' : 'Run as far as you can: Z jumps, ') + hits + '. On a phone you get buttons.' },
+      { title: 'Play', tool: '', find: '#play', says: duel ? 'Win two rounds: X cuts, F guards: tap it just before he hits. On a phone you get buttons.' : (room ? 'Walk to the light: arrows walk, Z jumps, ' : 'Run as far as you can: Z jumps, ') + hits + '. On a phone you get buttons.' },
       { title: 'It is yours', tool: 'keep', find: '#panel .tabs [data-tool=keep], #nav [data-tool=keep], #tool-keep', says: 'It is kept in this browser by itself. Send it to a friend, or take a file to play anywhere.' }];
   }
   if (node) { module.exports = { steps: steps }; return; }

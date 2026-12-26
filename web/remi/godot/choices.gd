@@ -33,7 +33,7 @@ func clean(from: Variant) -> Dictionary:
 		out.feel[key] = _whole(feel.get(key), 0, 100, first.feel[key])
 	if kind != "side-action":                # a game of the first kind stays the same text as ever
 		out.kind = kind
-	for dials: String in ["road", "gun", "halls"]:    # only some kinds have them
+	for dials: String in ["road", "gun", "halls", "bout"]:    # only some kinds have them
 		if all.games[kind].has(dials):
 			out[dials] = {}
 			for key: String in all.games[kind][dials]:

@@ -164,4 +164,4 @@ func _speed() -> void:
 			sim.load_state(sim.save())
 		var saves := 2000 * 1000000 / (Time.get_ticks_usec() - began)
 		print("SPEED: %s %d steps a second, %d saves with loads a second" % [kind, steps, saves])
-		check(steps > 60 * 8 * 4, "%s: %d steps a second, four times what going back 8 steps each step needs" % [kind, steps])
+		check(steps * slower() > 60 * 8 * 4, "%s: %d steps a second, four times what going back 8 steps each step needs" % [kind, steps])

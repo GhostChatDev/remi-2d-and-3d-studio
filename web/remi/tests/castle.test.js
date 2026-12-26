@@ -13,7 +13,7 @@ const pillar = [['#', 40, 5, 19, 17], ['G', 50, 4]];                          //
 test('a castle is a game of its own, and back everything is as before', () => {
   assert.deepStrictEqual([keep.remi, keep.kind, keep.room[0].length, keep.room.length], [4, 'castle', 120, 24]); assert.deepStrictEqual(keep.halls, { wings: 50, foes: 50, harm: 50, flyers: 50 }); assert.ok(!keep.gun && !keep.road);
   assert.deepStrictEqual(C.change(keep, { kind: 'side-action' }), C.first()); assert.strictEqual(C.change(keep, { halls: { foes: 900 } }).halls.foes, 100); assert.ok(!C.change(C.first(), { halls: { foes: 3 } }).halls);
-  assert.throws(() => C.read(JSON.stringify({ remi: 5, kind: 'castle' })), /newer/); assert.deepStrictEqual(C.read(JSON.stringify(keep)), keep);
+  assert.throws(() => C.read(JSON.stringify({ remi: C.all.version + 1, kind: 'castle' })), /newer/); assert.deepStrictEqual(C.read(JSON.stringify(keep)), keep);
 });
 test('there are no two wings and no two claws, and its signs belong to it alone', () => {
   const moved = R.put(keep.room, 10, 21, 'j', 'castle').room; assert.strictEqual(R.count(moved, 'j'), 1); assert.strictEqual(moved[21][10], 'j');

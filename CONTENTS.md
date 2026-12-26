@@ -287,7 +287,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 16 §11 | lines 170-196 | 346 tokens | 11. Launch-week checklist
 16 - | lines 197-206 | 252 tokens | Ready prompt (step 16, store kit part: before the step 16 prompt in 07)
 
-17 = 17-GAME-IDEAS.md | whole file 3154 tokens | Game ideas
+17 = 17-GAME-IDEAS.md | whole file 3459 tokens | Game ideas
 17   idea 1 | lines 17-21 | 98 tokens | 1. Wickrun
 17   idea 2 | lines 22-26 | 95 tokens | 2. Bellwether Deep
 17   idea 3 | lines 27-31 | 92 tokens | 3. Tidecutter
@@ -317,8 +317,9 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 17   idea 27 | lines 147-151 | 88 tokens | 27. Woolgather
 17   idea 28 | lines 152-156 | 85 tokens | 28. Gustwright
 17   idea 29 | lines 157-161 | 81 tokens | 29. Moth Beacon
-17   idea 30 | lines 162-168 | 89 tokens | 30. Rockpool Shuffle
-17 - | lines 169-177 | 193 tokens | Ready prompt (step 0, from an idea)
+17   idea 30 | lines 162-166 | 88 tokens | 30. Rockpool Shuffle
+17   idea 31 | lines 167-176 | 306 tokens | 31. The Long Way Dark
+17 - | lines 177-185 | 193 tokens | Ready prompt (step 0, from an idea)
 
 18 = 18-GAME-RECIPES.md | whole file 17150 tokens | Game recipes
 18 recipe 1 | lines 29-104 | 2414 tokens | Recipe 01. Gothic castle metroidvania
