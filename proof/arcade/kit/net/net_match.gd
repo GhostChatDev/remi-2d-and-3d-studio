@@ -93,7 +93,7 @@ func _tick_online(bits: int) -> void:
 	ghosts.append_array(net.watcher.ghosts)
 	for e in events:
 		if e.id == "over":
-			_finish("over")
+			_finish("over", e.step + 1)
 	match net.state:
 		NetRollback.State.LEFT: _finish("left")
 		NetRollback.State.LOST: _finish("lost")
@@ -104,13 +104,14 @@ func _tick_online(bits: int) -> void:
 				_write_report()
 
 
-func _finish(how: String) -> void:
+## at: the step with which it ended, if that is known; else as far as the buttons of both are certain.
+func _finish(how: String, at: int = -1) -> void:
 	if ended != "":
 		return
 	ended = how
 	end_step = sim.step_no
 	if net != null:
-		end_step = mini(net.sure, sim.step_no)
+		end_step = at if at >= 0 else mini(net.sure, sim.step_no)
 		log.inputs = [net.real[0].slice(0, end_step), net.real[1].slice(0, end_step)]
 		log.sums = net.sums.duplicate()
 	log.print_number = NetSetup.fingerprint()
