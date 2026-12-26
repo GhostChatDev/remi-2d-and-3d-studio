@@ -1,4 +1,5 @@
 {
+	"no": {"potion_hp": "No health potion.", "potion_mp": "No mana potion.", "mana_full": "The blue bar is full."},
 	"say": "All words of the game, one line for each. For another language copy this file to words_de.json, translate the right side and set \"language\" in book.json.",
 	"ui": {"coins": "", "stones": "Lamps", "travel_no": "Every lamp that burns again keeps your place.", "day": "The first evening"},
 	"toast": {
@@ -42,6 +43,8 @@
 		"kneaded_eraser.says": "Your blows throw them farther.",
 		"fish_soup": "Fish soup",
 		"fish_soup.says": "A whole pot. Makes almost anybody whole.",
+		"health_potion": "Health potion",
+		"mana_potion": "Mana potion",
 		"ink_tea": "Ink tea",
 		"ink_tea.says": "Bitter. Fills up your mana.",
 		"pepper_bun": "Pepper bun",

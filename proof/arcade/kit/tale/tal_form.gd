@@ -43,6 +43,7 @@ const PARTS: Dictionary = {
 		"companion": ["whole", 0, "gear: points it adds"],
 		"heals": ["whole", 0, "food: health it gives back"],
 		"always": ["yes", false, "food: it does something else too, so it can be eaten at full health, and the quick button leaves it alone"],
+		"blue": ["yes", false, "food: a game with two quick buttons puts it on the second, the blue one, not on the red"],
 		"shape": ["text", "", "its small picture until one is painted: blade, coat, ring, leaf, bread, cup, scale, metal, wood, cloth, key, shell, stone, paper"],
 		"colour": ["colour", "#c9a35c", "of that picture"],
 		"picture": ["text", "", "a painted picture instead: a full name, res://..."]},

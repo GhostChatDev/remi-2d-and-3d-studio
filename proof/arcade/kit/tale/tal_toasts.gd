@@ -11,6 +11,7 @@ const NOT: Array[String] = ["xp", "room", "time"]
 
 var host: TalScreens
 var list: Array[Dictionary] = []                     # {"words", "t", "colour", "item", "what", "n"}
+var below: float = 6.2                               # letters from the top: under what a game shows in that corner
 var _place: Dictionary = {"words": "", "area": "", "t": 999}
 var _box: VBoxContainer
 
@@ -126,7 +127,7 @@ func _physics_process(_delta: float) -> void:
 	if frame:
 		_box.position = Vector2((host.look.view.x - _box.size.x) * 0.5, host.look.view.y - _box.size.y - host.look.size * 0.5)
 	else:
-		_box.position = Vector2(host.look.size * 0.8, host.look.size * 6.2)
+		_box.position = Vector2(host.look.size * 0.8, host.look.size * below)
 	if _place.t < 170:
 		_place.t += int(host.top == null)
 		queue_redraw()

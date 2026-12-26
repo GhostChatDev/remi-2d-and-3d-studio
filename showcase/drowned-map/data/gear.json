@@ -15,5 +15,6 @@
 	"kneaded_eraser": {"gives": {"heavy": 0.35}},
 	"ink_tea": {"mana": 60},
 	"pepper_bun": {"hot": 1200},
-	"moon_sugar": {"mana": 100}
+	"moon_sugar": {"mana": 100},
+	"mana_potion": {"mana": 60}
 }

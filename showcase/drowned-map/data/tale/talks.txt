@@ -145,6 +145,8 @@ mote: mote_first.3    # "I'm guarding it. From inside. With one foot under the w
 	mote angry: mote_first.7    # "I'm not small. I'm far away."
 	remi: mote_first.8    # "You're sitting on my pencil."
 mote: mote_first.9    # "I am Mote, the lamp of the ferry Marigold. I've lost her. You are going to help me look, and you may carry the stick."
+* give health_potion 2
+* give mana_potion 1
 * set mote
 * tell mote_joins
 

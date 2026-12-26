@@ -20,6 +20,10 @@ var _no: int = 0                          # it shakes: not enough
 var shows: float = 1.0
 var _seen: float = 1.0
 var _was: float = 1.0                    # what the pencil shows, running after the truth
+var _lost: float = 1.0                    # where the pencil ended before the bite: the piece goes after a moment
+var _hold: int = 0
+var _bits: Array = []                     # wood that flies off it: {"at", "vel", "turn", "spin", "size", "colour", "life"}
+var _last: float = 1.0
 var _shakes: int = 0
 var _job: String = ""
 var _job_t: int = 0
@@ -41,6 +45,10 @@ func _ready() -> void:
 func tapped_beside(at: Vector2) -> void:
 	if is_visible_in_tree() and _tap != null and _tap.get_global_rect().has_point(at):
 		_changes()
+		return
+	for slot: String in _slot_taps:
+		if is_visible_in_tree() and screens.top == null and (_slot_taps[slot] as Control).get_global_rect().has_point(at):
+			drinks(slot)
 
 
 func _changes() -> void:
@@ -60,9 +68,18 @@ func _physics_process(_delta: float) -> void:
 	_seen = move_toward(_seen, 0.0 if screens.top != null and screens.top.what != "ask" else shows, 0.06)
 	modulate.a = _seen
 	var now := _part()
-	if now < _was - 0.004:
-		_shakes = 14
-	_was = move_toward(_was, now, 0.012)
+	if now < _last - 0.004:
+		_shakes = 18
+		_hold = 24
+		_lost = maxf(_lost, _last)
+		_chips(now, _last)
+	_last = now
+	_was = move_toward(_was, now, 0.035 if now < _was else 0.012)
+	_hold = maxi(_hold - 1, 0)
+	if _hold == 0:
+		_lost = move_toward(_lost, _was, 0.012)
+	_lost = maxf(_lost, _was)
+	_fly()
 	_shakes = maxi(_shakes - 1, 0)
 	_no = maxi(_no - 1, 0)
 	if is_instance_valid(skill):
@@ -99,6 +116,7 @@ func _draw() -> void:
 	else:
 		_faces(u, font)
 	_pencil(Vector2(u * _left(), u * 1.3) + Vector2(sin(_t * 2.1), cos(_t * 1.7)) * (_shakes * 0.35), u)
+	_draw_bits(u)
 	if _has_mana():
 		_ink(Vector2(u * (_left() - 0.5), u * 2.32) + Vector2(sin(_t * 2.6) * _no * 0.25, 0), u)
 	if _mate() != null:                                 # how much cold Nerin has gathered: from the ring on she can do what he chose
@@ -106,10 +124,7 @@ func _draw() -> void:
 		var ready_ := _mate().meter >= float(NerinMate.row(_mate().chosen).get("cost", 0))
 		MapPageNerin.drop(self, Vector2(pencil_end() + u * 1.25, u * 1.75), u * (0.86 + (0.05 * sin(_t * 0.12) if ready_ else 0.0)), full, Color("#35b4c6") if ready_ else Color("#5d8f9c"))
 	_experience(Vector2(u * (_left() - 0.5), u * (3.18 if _has_mana() else 2.4)), u, font)
-	var food := tale.bag.best_food()
-	if food != "" and _part() < 0.75:
-		var key := "" if TchPad.on() or screens.by_pad else screens.button_name("tal_eat") + "  "
-		_slip(Vector2(u * 0.7, u * (4.3 if _form() == null else 5.2)), "%s%s" % [key, tale.book.t("item." + food)], font, u, 1.0)
+	_slots(u, font)
 	var a := clampf(minf(_job_t / 20.0, (STAYS - _job_t) / 30.0), 0.0, 1.0) * _calm
 	if _job != "" and a > 0.0:
 		var w := font.get_string_size(_job, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u)).x
@@ -222,7 +237,95 @@ func _refused(_id: String) -> void:
 
 
 func _has_mana() -> bool:
-	return is_instance_valid(skill) and skill.slots.any(func(id: String) -> bool: return id != "")
+	return is_instance_valid(skill)
+
+
+## Where the two potions lie: under the faces, side by side.
+func slot_rect(slot: String) -> Rect2:
+	var u := screens.look.size
+	var top := u * (4.35 if _form() == null else 5.45)
+	return Rect2(u * (0.55 if slot == MapQuick.HP else 3.05), top, u * 2.2, u * 2.2)
+
+
+var _slot_taps: Dictionary = {}
+
+
+func _slots(u: float, font: Font) -> void:
+	screens.toasts.below = (slot_rect(MapQuick.HP).end.y / u) + 0.45
+	for slot: String in [MapQuick.HP, MapQuick.MP]:
+		var r := slot_rect(slot)
+		var id := MapQuick.which(tale, slot)
+		var many := tale.bag.count(id) if id != "" else 0
+		var needs := slot == MapQuick.HP and _part() < 0.35 and many > 0
+		draw_circle(r.get_center(), r.size.x * 0.52, Color(LEAD, 0.9), true, -1.0, true)
+		draw_circle(r.get_center(), r.size.x * 0.45, Color("#f3e6c4").lerp(Color("#ffb3a0"), 0.5 + 0.5 * sin(_t * 0.2) if needs else 0.0), true, -1.0, true)
+		var colour := Color(str(tale.book.items[id].colour)) if id != "" else Color("#a8a29a")
+		var c := r.get_center() + Vector2(0, u * 0.12)
+		draw_circle(c + Vector2(0, u * 0.14), u * 0.48, LEAD, true, -1.0, true)          # a round flask
+		draw_rect(Rect2(c + Vector2(-u * 0.20, -u * 0.66), Vector2(u * 0.40, u * 0.55)), LEAD)
+		draw_circle(c + Vector2(0, u * 0.14), u * 0.39, Color(colour, 1.0 if many > 0 else 0.45), true, -1.0, true)
+		draw_rect(Rect2(c + Vector2(-u * 0.11, -u * 0.58), Vector2(u * 0.22, u * 0.50)), Color("#dfe7ea"))
+		draw_rect(Rect2(c + Vector2(-u * 0.17, -u * 0.74), Vector2(u * 0.34, u * 0.18)), Color("#8a5a34"))
+		draw_circle(c + Vector2(-u * 0.14, -u * 0.02), u * 0.09, Color(1, 1, 1, 0.75), true, -1.0, true)
+		var at := r.position + Vector2(r.size.x - u * 0.55, r.size.y - u * 0.05)
+		draw_string_outline(font, at, str(many), HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.85), int(u * 0.3), LEAD)
+		draw_string(font, at, str(many), HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.85), Color("#ffe9b0") if many > 0 else Color("#c9c2b4"))
+		if not TchPad.on() and not screens.by_pad:
+			var key := "Q" if slot == MapQuick.HP else "E"
+			draw_string_outline(font, r.position + Vector2(u * 0.05, u * 0.55), key, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.7), int(u * 0.25), LEAD)
+			draw_string(font, r.position + Vector2(u * 0.05, u * 0.55), key, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.7), Color("#f3e6c4"))
+		if not _slot_taps.has(slot):
+			var tap := Control.new()
+			tap.mouse_filter = MOUSE_FILTER_STOP
+			tap.gui_input.connect(func(e: InputEvent) -> void:
+				if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and screens.top == null:
+					drinks(slot)
+					tap.accept_event())
+			add_child(tap)
+			_slot_taps[slot] = tap
+		_slot_taps[slot].position = r.position
+		_slot_taps[slot].size = r.size
+
+
+func drinks(slot: String) -> void:
+	MapQuick.drink(screens, slot, skill if is_instance_valid(skill) else null)
+
+
+## The bite takes a piece off: wood shavings and splinters fly from the new end.
+func _chips(now: float, before: float) -> void:
+	var u := screens.look.size
+	var most := _long(u)
+	var from := Vector2(u * _left() + most * now, u * 1.3)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _t
+	var many := clampi(int((before - now) * 60.0), 5, 16)
+	for i in many:
+		var shaving := i % 3 != 0
+		_bits.append({"at": from + Vector2(rng.randf_range(-0.2, maxf(most * (before - now) / u, 0.2)) * u, rng.randf_range(-0.3, 0.3) * u),
+			"vel": Vector2(rng.randf_range(-1.0, 3.2), rng.randf_range(-3.6, -0.6)) * u * 0.06, "turn": rng.randf() * TAU, "spin": rng.randf_range(-0.35, 0.35),
+			"size": u * rng.randf_range(0.16, 0.30), "colour": Color("#f0d3a2") if shaving else WOOD[1], "curl": shaving, "life": rng.randi_range(34, 52)})
+
+
+func _fly() -> void:
+	var u := screens.look.size
+	for b: Dictionary in _bits:
+		b.at += b.vel
+		b.vel += Vector2(0, u * 0.012)
+		b.turn += b.spin
+		b.life -= 1
+	_bits = _bits.filter(func(b: Dictionary) -> bool: return b.life > 0)
+
+
+func _draw_bits(u: float) -> void:
+	for b: Dictionary in _bits:
+		var a := clampf(b.life / 14.0, 0.0, 1.0)
+		if b.curl:
+			draw_arc(b.at, b.size * 0.7, b.turn, b.turn + 3.9, 10, Color(LEAD, a), u * 0.17, true)
+			draw_arc(b.at, b.size * 0.7, b.turn, b.turn + 3.9, 10, Color(b.colour, a), u * 0.10, true)
+		else:
+			var d: Vector2 = Vector2.from_angle(b.turn) * float(b.size)
+			draw_line(b.at - d * 0.6, b.at + d * 0.6, Color(LEAD, a), u * 0.20, true)
+			draw_line(b.at - d * 0.5, b.at + d * 0.5, Color(b.colour, a), u * 0.11, true)
 
 
 ## A round of paper with his level, and a ring of experience about it.
@@ -277,6 +380,10 @@ func _pencil(at: Vector2, u: float) -> void:
 	var end := at.x + long
 	draw_line(at + Vector2(0, h * 0.2), Vector2(at.x + most, at.y + h * 0.2), Color(LEAD, 0.55), u * 0.06, true)
 	draw_line(Vector2(at.x + most, at.y - h * 0.5), Vector2(at.x + most, at.y + h * 0.9), Color(LEAD, 0.55), u * 0.06, true)
+	if _lost > _was + 0.004:                                             # what was just bitten off: still there for a moment, flashing
+		var lost_end := at.x + maxf(most * _lost, u * 1.0)
+		var flash := 0.75 if _hold > 16 else 0.35 + 0.25 * sin(_t * 0.6)
+		draw_rect(Rect2(end - u * 0.62, at.y - h * 1.2, lost_end - end + u * 0.5, h * 2.4), Color(1.0, 0.45 + 0.4 * float(_hold > 16), 0.35 + 0.4 * float(_hold > 16), flash))
 	var outline := PackedVector2Array([at + Vector2(-u * 0.62, -h * 1.2), Vector2(end - u * 0.62, at.y - h * 1.2), Vector2(end + u * 0.12, at.y), Vector2(end - u * 0.62, at.y + h * 1.2), at + Vector2(-u * 0.62, h * 1.2)])
 	draw_colored_polygon(outline, LEAD)
 	var x0 := at.x - u * 0.5

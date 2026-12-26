@@ -3,7 +3,7 @@
 	"ui": {
 		"back": "Back", "close": "Close", "yes": "Yes", "no": "No", "log": "Log", "skip": "Skip", "next": "Next", "empty": "Nothing here yet.",
 		"bag": "Bag", "jobs": "Jobs", "map": "Map", "level": "Level", "settings": "Settings", "craft": "Workbench", "shop": "Shop", "talk_log": "What was said",
-		"coins": "{n} coins", "have": "in the bag: {n}", "worn": "Worn", "wear": "Put on", "take_off": "Take off", "eat": "Eat", "make": "Make", "buy": "Buy", "sell": "Sell",
+		"coins": "{n} coins", "have": "in the bag: {n}", "worn": "Worn", "wear": "Put on", "take_off": "Take off", "eat": "Eat", "quick": "Put on the button", "make": "Make", "buy": "Buy", "sell": "Sell",
 		"wear_now": "{what} is ready. Put it on now?", "left_today": "{n} left today", "costs": "{n} coins", "needs": "Needs", "gives": "Gives {n} health", "nothing_worn": "nothing",
 		"all": "All", "material": "Materials", "food": "Food", "gear": "Gear", "key": "Keys", "thing": "Things",
 		"better": "better", "worse": "worse", "same": "same", "none": "no change",

@@ -35,9 +35,11 @@
 		"lamp_oil": {"kind": "gear", "slot": "tool", "price": 130, "companion": 4, "shape": "wood", "colour": "#ffc452"},
 		"kneaded_eraser": {"kind": "gear", "slot": "tool", "price": 190, "shape": "wood", "colour": "#b9b4c4"},
 		"fish_soup": {"kind": "food", "price": 40, "heals": 120, "shape": "bread", "colour": "#d98a4a"},
-		"ink_tea": {"kind": "food", "price": 35, "heals": 10, "always": true, "shape": "ring", "colour": "#3b4a7a"},
+		"health_potion": {"kind": "food", "price": 30, "heals": 60, "shape": "ring", "colour": "#d8404a"},
+		"mana_potion": {"kind": "food", "price": 35, "heals": 0, "always": true, "blue": true, "shape": "ring", "colour": "#3f7ae0"},
+		"ink_tea": {"kind": "food", "price": 35, "heals": 10, "always": true, "blue": true, "shape": "ring", "colour": "#3b4a7a"},
 		"pepper_bun": {"kind": "food", "price": 45, "heals": 20, "always": true, "shape": "bread", "colour": "#d8483a"},
-		"moon_sugar": {"kind": "food", "price": 60, "heals": 40, "always": true, "shape": "ring", "colour": "#e8e4f4"},
+		"moon_sugar": {"kind": "food", "price": 60, "heals": 40, "always": true, "blue": true, "shape": "ring", "colour": "#e8e4f4"},
 		"little_bell": {"kind": "thing", "shape": "ring", "colour": "#c9a24a"}
 	},
 	"patterns": {

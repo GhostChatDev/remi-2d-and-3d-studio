@@ -34,6 +34,11 @@ func detail(id: String) -> void:
 		elif it.kind == "food":
 			_detail.add_child(look.label(t("ui.gives", {"n": it.heals}), 1.0, look.good))
 			action(t("ui.eat"), act.bind(id), "act", g.now.health < g.most_health() or it.get("always", false))
+			if g.book.items.values().any(func(i: Dictionary) -> bool: return i.get("blue", false)):      # a game with quick buttons: what lies on them is chosen here
+				var slot := "quick_mp" if it.get("blue", false) else "quick_hp"
+				action(t("ui.quick"), func() -> void:
+					g.now[slot] = item
+					did(""), "quick", str(g.now.get(slot, "")) != item)
 	_all_numbers()
 
 

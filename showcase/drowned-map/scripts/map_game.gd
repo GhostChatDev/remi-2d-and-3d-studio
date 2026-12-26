@@ -59,6 +59,7 @@ func _ready() -> void:
 	for sentence in tale.book.told + tale.book.wrong_names:
 		push_warning("The tale: " + sentence)
 	screens = MapScreens.of(tale, is_fighting)
+	(screens as MapScreens).skill_of = func() -> RemiSkill: return stage.remi.skill if stage != null and is_instance_valid(stage.remi) else null
 	add_child(screens)
 	screens.hud.shows = {"health": false, "level": false, "coins": false, "food": false, "job": false}
 	screens.chosen.connect(_chosen)

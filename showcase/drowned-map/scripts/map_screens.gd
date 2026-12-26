@@ -24,6 +24,11 @@ func _ready() -> void:
 
 
 static func frees_sticks() -> void:
+	if not InputMap.has_action("map_mana"):                 # the blue potion: E on keys
+		InputMap.add_action("map_mana")
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_E
+		InputMap.action_add_event("map_mana", key)
 	for action: String in ["tal_map", "tal_eat"]:
 		if not InputMap.has_action(action):
 			continue
@@ -104,7 +109,21 @@ func _input(event: InputEvent) -> void:
 
 
 ## The big pad of a PlayStation controller, pressed: all his moves.
+## Q drinks for his health, E for the blue bar. On a controller a flick of the right stick: left the red one, right the blue one, as they lie on the screen.
 func _play_buttons() -> void:
+	var skill: RemiSkill = skill_of.call() if skill_of.is_valid() else null
+	var flick := 0.0
+	for pad in Input.get_connected_joypads():
+		var x := Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X)
+		if absf(x) > absf(flick):
+			flick = x
+	var side := -1 if flick < -FLICK else 1 if flick > FLICK else 0
+	var flicked := side != 0 and _side == 0
+	_side = side
+	if flicked and side < 0:
+		MapQuick.drink(self, MapQuick.HP, skill)
+	elif InputMap.has_action("map_mana") and Input.is_action_just_pressed("map_mana") or flicked and side > 0:
+		MapQuick.drink(self, MapQuick.MP, skill)
 	var down := MapPads.last >= 0 and Input.is_joy_button_pressed(MapPads.last, JOY_BUTTON_TOUCHPAD)
 	var two: bool = get_parent() is MapGame and (get_parent() as MapGame).form != null          # then it changes the two of them (MapKeys.SWAP)
 	if down and not _pad_down and not (two and top == null):
@@ -115,6 +134,8 @@ func _play_buttons() -> void:
 
 
 var _pad_down: bool = false
+const FLICK: float = 0.7
+var _side: int = 0                                      # where the right stick points
 
 
 ## Escape on the title only goes one step back: nobody loses the window by it.
@@ -123,3 +144,11 @@ func start(what: String, slot: int) -> void:
 		top.back()
 		return
 	super(what, slot)
+
+
+var skill_of: Callable = Callable()                     # -> RemiSkill, or null: whose blue bar a potion fills
+
+
+## The button for food drinks what lies on the red slot.
+func quick_eat() -> void:
+	MapQuick.drink(self, MapQuick.HP, skill_of.call() if skill_of.is_valid() else null)
