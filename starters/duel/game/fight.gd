@@ -194,6 +194,7 @@ func _after(e: Dictionary) -> void:
 		"armor":                               # here `who` is the one who goes through: it hurts him only a little
 			a.hp += int(e.damage) * int(GameBout.POSTURE.shrug) / 100
 			e.damage -= int(e.damage) * int(GameBout.POSTURE.shrug) / 100
+			_spring(d, maxi(int(GameBout.POSTURE.cross) + 150 - gap, 90))       # and whoever struck is thrown back a step: he sees what comes, and can still guard
 		"block":
 			if fresh[d.who] > 0:
 				_repel(a, d, e)
@@ -234,21 +235,27 @@ func _repel(a: FightBody, d: FightBody, e: Dictionary) -> void:
 	d.pause = stop
 	a.pause = stop
 	e.stop = stop
-	var row := m.next.filter(func(way: PackedInt32Array) -> bool: return way[0] == FightInput.LP)
-	if a.y == 0:
-		goes_on[a.who] = -1 if row.is_empty() else row[0][2]
-		still[a.who] = 60
-		bounced[a.who] = 1
-		a.state = S.HIT
-		a.t = 0
-		a.dur = GameBout.POSTURE.back_light if not row.is_empty() else GameBout.POSTURE.back_heavy
-		a.move_id = -1
-		a.queued = -1
-		a.buf_btn = 0
-		a.push_left = 90
-		a.dir_x = -a.face_x
+	_spring(a, 90)
 	_lose(a, weight_of(m) * int(GameBout.POSTURE.repel) / 100)
 	posture[d.who] = mini(posture[d.who] + int(GameBout.POSTURE.repel_cost), int(GameBout.POSTURE.most) - 1)
+
+
+## His blow springs back, and him with it. Was it one of a row, the next one may follow soon.
+func _spring(a: FightBody, back: int) -> void:
+	if a.y > 0 or a.state != S.ATTACK:
+		return
+	var row := a.move().next.filter(func(way: PackedInt32Array) -> bool: return way[0] == FightInput.LP)
+	goes_on[a.who] = -1 if row.is_empty() else row[0][2]
+	still[a.who] = 60
+	bounced[a.who] = 1
+	a.state = S.HIT                              # the kit's word for: can not act now
+	a.t = 0
+	a.dur = GameBout.POSTURE.back_light if not row.is_empty() else GameBout.POSTURE.back_heavy
+	a.move_id = -1
+	a.queued = -1
+	a.buf_btn = 0
+	a.push_left = back
+	a.dir_x = -a.face_x
 
 
 func _lose(b: FightBody, much: int) -> void:

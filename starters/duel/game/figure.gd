@@ -130,6 +130,9 @@ func _tell() -> void:
 		if body.t >= m.startup and not _swung:           # told in the step of the contact too, when the time already stands still
 			_swung = true
 			who.tell("swing", {"move": m.id, "weight": m.weight})
+	elif now == S.HIT and body.t == 0 and _was == S.ATTACK and not _swung and sim != null and sim.bounced[body.who] == 1:      # repelled in the very step of the contact: it was a swing all the same
+		_swung = true
+		who.tell("swing", {"move": "cut", "weight": 1})
 	if now == _was:
 		if now in [S.WALK_F, S.WALK_B] and body.t % 16 == 8:
 			_foot = 1 - _foot

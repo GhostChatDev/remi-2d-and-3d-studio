@@ -95,7 +95,7 @@ func _think(sim: GameFight, who: int) -> int:
 	if sim.gap > NEAR:
 		if sim.gap > ROOM_ + 300 or _wait < 12:
 			return on
-		return [on, 0, back, 0][_wait / 13 % 4]      # half a step in, half a step out: he looks for his moment
+		return [on, back, on, 0][_wait / 18 % 4]      # half a step in, half a step out: he looks for his moment
 	if foe.state in [S.DOWN, S.GETUP]:
 		return back if sim.gap < 1200 else 0
 	if _wait <= 0:

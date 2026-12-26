@@ -15,6 +15,7 @@ var learned: Dictionary = {}           ## what the hero has done so far: his wor
 var waits: bool = false                ## the rival only stands there: somebody turns dials, or reads
 var _shown_hp: Array[float] = [1.0, 1.0]
 var _over_all := Node2D.new()          # signs and flares, before both of them
+var _gold: Array[Node2D] = []          # behind whoever goes through: his shape, one px larger all round
 var _ends := Node2D.new()              # a stone lantern where the stage ends, on both sides
 var _stale: int = 0                    # buttons that were down before the fight went on: they count when they were let go once
 var _zoom: float = 0.0                 # 1: as near as _close
@@ -51,6 +52,15 @@ func _init() -> void:
 		figures.append(GameFigure.new([hero, rival][who], sim.fighters[who], sim.fighters[1 - who], middle, floor_y))
 		figures[who].sim = sim
 		[hero, rival][who].figure = figures[who]
+	for one: GameFigure in figures:
+		var g := Node2D.new()
+		g.material = ShaderMaterial.new()
+		(g.material as ShaderMaterial).shader = preload("res://kit/feel/fx_flat.gdshader")
+		(g.material as ShaderMaterial).set_shader_parameter("rows", 1.0)
+		add_child(g)
+		move_child(g, rival.get_index())
+		g.draw.connect(_draw_gold.bind(g, one))
+		_gold.append(g)
 
 
 func _who() -> GameHero:
@@ -81,6 +91,8 @@ func _physics_process(delta: float) -> void:
 		_step()
 	_look(false)
 	_over_all.queue_redraw()
+	for g in _gold:
+		g.queue_redraw()
 	for f in _flares:
 		f.t += 1
 	_flares = _flares.filter(func(f: Dictionary) -> bool: return f.t < (26 if f.get("line", false) else 9))
@@ -114,7 +126,7 @@ func _step() -> void:
 	if sim.phase_id == FightSim.INTRO and sim.phase_t == 10:
 		_call("ROUND %d" % sim.round, 60)
 	elif before == FightSim.FIGHT and sim.phase_id == FightSim.KO:
-		_call("DRAW" if sim.round_winner < 0 else "TIME" if sim.timer <= 0 else "K.O.", 90)
+		_call("DRAW" if sim.round_winner < 0 else "TIME" if sim.timer <= 0 else "K.O.", 60)
 	if sim.phase_id == FightSim.OVER and sim.winner != 0 and not _over:
 		_over = true
 		hero.died.emit()
@@ -300,6 +312,17 @@ func _draw_signs(c: Node2D) -> void:
 			_flare(c, f)
 
 
+func _draw_gold(g: Node2D, f: GameFigure) -> void:
+	if not f.glows():
+		return
+	var s: Dictionary = f.who.state()
+	if not f.who.skin is SprSkin:
+		return
+	var art := (f.who.skin as SprSkin).sheet
+	for off: Vector2 in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		art.draw(g, s.clip, s.phase, s.t, f.who.position + off, s.facing < 0, GameData.COLOURS.goal)
+
+
 ## A mark of its own shape as well as its own colour: a blade that points at you, and it grows.
 func _red_sign(c: Node2D, at: Vector2, t: int) -> void:
 	var big := 5.0 + 3.0 * minf(t / 6.0, 1.0) + float(t / 4 % 2)
@@ -344,6 +367,8 @@ func _draw_ends() -> void:
 
 func shows_health(hud: GameHud) -> bool:
 	if hud.game.mode == GameMain.Mode.PAUSE:           # the menu has the picture for itself
+		return true
+	if _zoom > 0.3:                                    # a finish has the picture for itself
 		return true
 	var col := GameData.COLOURS
 	var picture := hud.get_viewport_rect().size

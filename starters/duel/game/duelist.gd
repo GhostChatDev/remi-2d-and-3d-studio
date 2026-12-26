@@ -9,7 +9,6 @@ var clock: int = 0
 func _physics_process(_delta: float) -> void:
 	clock += int(ActStep.running())
 	show_picture()
-	modulate = Color(1.0, 0.86, 0.45) if figure != null and figure.glows() and clock / 2 % 2 == 0 else Color.WHITE
 
 
 func state() -> Dictionary:

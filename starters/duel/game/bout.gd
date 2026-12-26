@@ -60,8 +60,8 @@ const SCENES: Dictionary = {
 		"near": 1.5, "way": [[6, -1000], [18, -960], [33, -1000], [80, -1000]], "strikes": [[6, 2, 1400], [18, 3, 1000], [33, 4, 1300]], "lift": [[33, 0], [44, 260], [56, 0]]},
 	"finish_turn": {
 		"me": [[0, "low_cut", "startup", 0.0, 1.0], [8, "low_cut", "active", 0.0, 1.0], [14, "low_cut", "recovery", 0.0, 0.8], [30, "pin", "startup", 0.0, 1.0], [46, "pin", "active", 0.0, 1.0], [66, "pin", "recovery", 0.0, 1.0]],
-		"they": [[0, "stagger", "loop", 0.0, 0.1], [8, "hurt_low", "stun", 0.0, 0.3], [14, "sink", "stun", 0.62, 1.0]],
-		"way": [[8, -1100], [30, -1250], [46, -1250], [92, -1250]], "strikes": [[8, 3, 300], [46, 4, 250]]},
+		"they": [[0, "stagger", "loop", 0.0, 0.1], [8, "hurt_low", "stun", 0.0, 0.3], [13, "sink", "stun", 0.62, 1.0], [27, "sink", "stun", 1.0, 1.0]],
+		"way": [[8, -1100], [30, -1200], [46, -1060], [66, -1060], [92, -1200]], "strikes": [[8, 3, 300], [46, 4, 250]]},
 }
 
 ## Two people. Everything that is not named is the same for both; "moves" changes single numbers of a move above.
