@@ -23,13 +23,14 @@ const APPS: Array[String] = [".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json"
 const OWN: Array[String] = ["README", "README.md", "LICENSE", "LICENSE.md", "LICENSE.txt", ".gitignore"]     # what a new repository of a person may hold already
 const BESIDE: Array[String] = ["import", "uid"]          # Godot writes them again when it likes
 const WEB: String = "tools/web/web.gd"
-const LIMIT: int = 120 * 1000                            # ms one program may run
+static var LIMIT: int = 1000 * (int(OS.get_environment("STUDIO_LIMIT")) if int(OS.get_environment("STUDIO_LIMIT")) > 0 else 120)     # ms one program may run; STUDIO_LIMIT is in seconds
 const LONG: String = "about a minute, on a busy machine more than two: give it five, it ends with a line CHECK"
 const RED: String = "(?m)^.*(SCRIPT ERROR|Parse Error|^ERROR|^FAIL:).*(\\n +at: .*)?"
 
 var home: String = ProjectSettings.globalize_path((get_script() as Script).resource_path).get_base_dir().get_base_dir()
 var logs: DirAccess = _temp()                            # what the programs say that it runs. Gone when the command ends
 var red: int = 0
+var judged: int = 0                                      # programs that ran and were read: as many as were asked for, or it is red
 var blind: int = 0                                       # tests that could not check all they want, for want of a screen for example: no fault, but it is told
 
 
@@ -211,7 +212,10 @@ func _check(words: Array) -> int:
 		_say(false, "no test matches %s" % " ".join(words))
 	elif tests.size() > 20:
 		print("      %d tests now, %s" % [tests.size(), LONG])
+	var had := judged
 	_run(tests)
+	if judged - had < tests.size() and red == 0:
+		_say(false, "only %d of %d tests ran" % [judged - had, tests.size()])
 	print("CHECK: %s (%d tests, %s%.0f s)" % ["PASS" if red == 0 else "FAIL, %d red" % red, tests.size(), "%d of them could not check all, " % blind if blind > 0 else "", (Time.get_ticks_msec() - began) / 1000.0])
 	return mini(red, 1)
 
@@ -296,8 +300,14 @@ func _run(jobs: Array[Dictionary]) -> void:
 	var next := 0
 	while next < jobs.size() or not busy.is_empty():
 		while next < jobs.size() and busy.size() < clampi(OS.get_processor_count(), 1, 8):
-			jobs[next].merge(OS.execute_with_pipe(OS.get_executable_path(), jobs[next].args, false).merged({"from": Time.get_ticks_msec()}))
-			busy.append(jobs[next])
+			var started := OS.execute_with_pipe(OS.get_executable_path(), jobs[next].args, false)
+			if started.is_empty() and not busy.is_empty():
+				break                                # the system gives no more just now (a Mac has 256 open files for one program): when one has ended
+			if started.is_empty():
+				_say(false, "%s could not be started" % jobs[next].name)
+			else:
+				jobs[next].merge(started.merged({"from": Time.get_ticks_msec()}))
+				busy.append(jobs[next])
 			next += 1
 		for job in busy.duplicate():
 			for pipe: FileAccess in [job.stdio, job.stderr]:
@@ -308,7 +318,11 @@ func _run(jobs: Array[Dictionary]) -> void:
 				OS.kill(job.pid)
 				job["late"] = true
 			busy.erase(job)
+			for pipe: String in ["stdio", "stderr"]:     # two open files each: whoever keeps them can start no more after a while
+				(job[pipe] as FileAccess).close()
+				job.erase(pipe)
 			_judge(job)
+			judged += 1
 		OS.delay_msec(20)
 
 

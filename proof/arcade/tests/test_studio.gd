@@ -21,6 +21,7 @@ func run() -> void:
 	_refuse()
 	_notes()
 	_check()
+	_few_files()
 	_runner()
 
 
@@ -141,6 +142,29 @@ func _check() -> void:
 
 
 ## proof/run-tests.sh on a made-up proof folder: the same rule for add-ons.
+## A Mac gives a program 256 open files. Whoever keeps two for each test that is over can start no more after a while; that once ended in "CHECK: PASS" for tests
+## that never ran. Here with far fewer files, so that a handful of tests is enough: all of them run, and one that fails at the very end is seen.
+func _few_files() -> void:
+	if OS.get_name() == "Windows":
+		print("NOT CHECKED: few open files, Windows has no such limit")
+		return
+	DirAccess.remove_absolute(game("game/addons/unused.gd"))      # that was broken on purpose, see _check()
+	for i in 24:
+		put("g ame/tests/test_many_%02d.gd" % i, GOOD)
+	var limit := func(files: int, words: String) -> int:
+		var out: Array = []
+		var code := OS.execute("sh", ["-c", "ulimit -n %d; exec '%s' --headless --path '%s' -s tools/studio.gd -- check %s" % [files, OS.get_executable_path(), base.path_join("g ame"), words]], out, true)
+		said = out[0]
+		return code
+	var fine: int = limit.call(48, "many")
+	check(fine == 0 and "CHECK: PASS (24 tests" in said and said.count("ok    tests/test_many") == 24, "with 48 open files all 24 tests run: %d" % said.count("ok    tests/test_many"))
+	put("g ame/tests/test_many_99.gd", GOOD.replace("PASS", "FAIL"))
+	check(limit.call(48, "many") != 0 and "test_many_99" in said and "CHECK: FAIL" in said, "and the last one, which fails, is not lost")
+	for file in DirAccess.get_files_at(game("tests")):
+		if file.begins_with("test_many"):
+			DirAccess.remove_absolute(game("tests").path_join(file))
+
+
 func _runner() -> void:
 	if OS.execute("bash", ["--version"]) != 0:
 		print("NOT CHECKED: proof/run-tests.sh, there is no bash here")
