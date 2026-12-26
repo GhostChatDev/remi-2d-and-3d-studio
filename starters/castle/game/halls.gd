@@ -8,12 +8,12 @@ extends RefCounted
 const TIMES: Dictionary = {"wings": 1.0, "foes": 1.0, "harm": 1.0, "flyers": 1.0}
 
 ## Letter in ROOM -> what he can do once he has touched it. skill: a word of ActFeel.off ("air_jump", "wall", "dash", "air_dash", or a blow). Until then
-## he can not do it, so a way that needs it is a gate. says: the words when he finds it, press: the buttons shown, until: what he then does, after which they
+## he can not do it, so a way that needs it is a gate. says: the words when he finds it, press: the buttons shown ("side": towards the wall), until: what he then does, after which they
 ## are gone: "air_jump", "wall_jump", a state ("dash", "wall") or a blow. sign: its picture, one sign is two px.
 const SKILLS: Dictionary = {
 	"j": {"skill": "air_jump", "name": "WINGS", "says": "JUMP ONCE MORE IN THE AIR", "press": ["act_jump", "act_jump"], "until": "air_jump", "colour": Color("#8fe4ff"),
 		"sign": ["#.......#", "##.....##", "###...###", ".###.###.", ".#######.", "...###...", "....#...."]},
-	"k": {"skill": "wall", "name": "CLAWS", "says": "HOLD A WALL AND JUMP OFF IT", "press": ["act_jump"], "until": "wall_jump", "colour": Color("#ffb86a"),
+	"k": {"skill": "wall", "name": "CLAWS", "says": "PUSH AT A WALL, AND JUMP", "press": ["side", "act_jump"], "until": "wall_jump", "colour": Color("#ffb86a"),
 		"sign": ["#..#..#..", "##.##.##.", ".#..#..#.", ".##.##.##", "..#..#..#", "..#..#..#", "...#..#.."]},
 }
 const SAYS: int = 200                  # steps the words of a find stay
@@ -21,6 +21,15 @@ const SAYS: int = 200                  # steps the words of a find stay
 ## One room is a multiple of this many signs of ROOM. They must fill PICTURE of data.gd: 20 x 24 px wide, 12 x 24 px high. Another PICTURE or TILE wants another CELL,
 ## and a ROOM drawn for it. Where the wall between two of them is more open than closed, they are one room.
 const CELL: Vector2i = Vector2i(20, 12)
+
+## Each room has a banner of its own, so that one knows it again, and its colour on the map in the corner: the first room the first, and so on, then from the beginning.
+const BANNERS: Array[Dictionary] = [
+	{"colour": Color("#b8485c"), "sign": ["..#..", ".###.", "#####", ".#.#.", ".###."]}, {"colour": Color("#4f8fc0"), "sign": ["..#..", ".###.", "#####", "#####", ".###."]},
+	{"colour": Color("#c89a3c"), "sign": [".###.", ".#.#.", ".###.", "..#..", "..##."]}, {"colour": Color("#5fa070"), "sign": ["...##", ".####", "####.", "###..", "#...."]},
+	{"colour": Color("#a068c0"), "sign": ["##...", ".##..", "..##.", ".##..", "##..."]}, {"colour": Color("#c87848"), "sign": ["#.#.#", ".###.", "#####", ".###.", "#.#.#"]},
+	{"colour": Color("#58a8a8"), "sign": [".#.#.", "#.#.#", ".#.#.", "#.#.#", ".#.#."]}, {"colour": Color("#c06890"), "sign": [".#.#.", "#####", "#####", ".###.", "..#.."]},
+	{"colour": Color("#9098b8"), "sign": ["..#..", "..#..", "#####", "..#..", "..#.."]},
+]
 
 ## Steps in which nobody attacks when a game begins.
 const CALM: int = 60

@@ -4,7 +4,8 @@ extends RefCounted
 ## the search flies these curves through the walls of ROOM. So after a change of the jump or of the castle the answer is new by itself.
 ##   var reach := CastleReach.new(room.map)
 ##   reach.from(reach.cell_of("P"), ["j"]).has(reach.cell_of("k"))
-## A place is a cell in which his feet stand. Foes are left out: they fight, they block nothing.
+## A place is a cell in which his feet stand, or a piece of a ladder. A weak wall (%) counts as open and as ground, for he can break it when he likes. Foes are
+## left out: they fight, they block nothing. Moving platforms (=) it does not know.
 
 const STEPS: int = 130
 ## What the hands do -> which skills it needs (words of ActFeel.off; those that no letter gives he has from the beginning), from which step to which the stick is held, and in which steps the buttons go down (each jump is held).
@@ -17,17 +18,19 @@ var map: ActMap
 var arcs: Dictionary = {}              # move/side -> PackedVector2Array, where he is after each step
 var ways: Dictionary = {}              # cell -> [[cell, letters of the skills it needs], ...]
 var _walls: Dictionary = {}            # cells that the body touches -> is a wall among them? Asked in every step of every curve
+var _breaks: bool = false              # has he a blow that breaks weak walls?
 var _wide: int
 var _high: int
 
 
 func _init(of: ActMap) -> void:
 	map = of
+	_breaks = GameData.feel().attacks.values().any(func(a: ActAttack) -> bool: return a.breaks)
 	_learn()
 	var open: Array[Vector2i] = []
 	for y in range(1, map.rows):
 		for x in map.cols:
-			if stands(Vector2i(x, y)):
+			if stands(Vector2i(x, y)) or (map.kind(x, y) == ActMap.LADDER and not _in_wall(_beside(Vector2i(x, y)))):
 				open.append(Vector2i(x, y))
 	for cell in open:
 		ways[cell] = []
@@ -40,7 +43,7 @@ func _learn() -> void:
 	var solids := ActWorld.solids
 	ActWorld.maps = []
 	ActWorld.solids = []
-	for move: String in MOVES.keys() + ["kick"]:
+	for move: String in MOVES.keys() + ["kick", "off"]:
 		for side: int in [-1, 0, 1]:
 			var hero := GameClimber.new()
 			for letter: String in GameHalls.SKILLS:
@@ -48,10 +51,13 @@ func _learn() -> void:
 			_wide = hero.size.x
 			_high = hero.size.y
 			hero.place(Vector2.ZERO)
-			hero.on_floor = not move in ["fall", "fall_dash", "kick"]
+			hero.on_floor = not move in ["fall", "fall_dash", "kick", "off"]
 			hero.st = "stand" if hero.on_floor else "air"
 			if not hero.on_floor:
 				hero.coyote = 0
+				hero.vel.x = side * hero.feel.run_speed
+			if move == "off":                      # from a ladder: half a jump
+				hero.jump(hero.feel.jump_height * 0.5, "floor")
 				hero.vel.x = side * hero.feel.run_speed
 			if move == "kick":
 				hero.jump(hero.feel.kick_height, "wall")
@@ -60,13 +66,13 @@ func _learn() -> void:
 			hero.control = func() -> int: return held[0]
 			var arc := PackedVector2Array([Vector2.ZERO])
 			for step in STEPS:
-				held[0] = _hands(MOVES.get(move, [[], 0, 999, [], -1]), side, step) | (ActInput.JUMP if move == "kick" else 0)
+				held[0] = _hands(MOVES.get(move, [[], 0, 999, [], -1]), side, step) | (ActInput.JUMP if move in ["kick", "off"] else 0)
 				for b: int in hero.buf:
 					hero.buf[b] = maxi(hero.buf[b] - 1, 0)
 				hero._listen()
 				hero._step()
 				arc.append(hero.position)
-				if step == 0 and move != "kick" and hero.on_floor:      # nothing carries him in the empty world: only a dash runs on
+				if step == 0 and MOVES.has(move) and hero.on_floor:      # nothing carries him in the empty world: only a dash runs on
 					hero.on_floor = MOVES[move][4] == 0
 			arcs["%s/%d" % [move, side]] = arc
 			hero.free()
@@ -93,13 +99,18 @@ static func letters(skills: Array) -> String:
 func cell_of(letter: String, n: int = 0) -> Vector2i:
 	var at: Vector2 = map.spawns[letter][n]
 	var cell := Vector2i(int(at.x) / map.tile, int(at.y) / map.tile - 1)
-	while cell.y < map.rows and not stands(cell):
+	while cell.y < map.rows and not ways.has(cell):
 		cell.y += 1
 	return cell
 
 
 func _hard(x: int, y: int) -> bool:
-	return map.kind(x, y) in [ActMap.SOLID, ActMap.WEAK]
+	return map.kind(x, y) == ActMap.SOLID or (map.kind(x, y) == ActMap.WEAK and not _breaks)
+
+
+## What holds his feet: also the top of a ladder.
+func _ground(x: int, y: int) -> bool:
+	return map.kind(x, y) in [ActMap.SOLID, ActMap.ONE_WAY, ActMap.WEAK] or (map.kind(x, y) == ActMap.LADDER and map.kind(x, y - 1) != ActMap.LADDER)
 
 
 func _in_wall(at: Vector2) -> bool:
@@ -116,7 +127,7 @@ func _middle(cell: Vector2i) -> Vector2:
 
 ## Between two walls he stands a little to the side: his body is wider than a cell.
 func stands(cell: Vector2i) -> bool:
-	if not map.kind(cell.x, cell.y + 1) in [ActMap.SOLID, ActMap.ONE_WAY, ActMap.WEAK] or map.kind(cell.x, cell.y) != ActMap.AIR:
+	if not _ground(cell.x, cell.y + 1) or not map.kind(cell.x, cell.y) in ([ActMap.AIR, ActMap.WEAK] if _breaks else [ActMap.AIR]):
 		return false
 	return not _in_wall(_beside(cell))
 
@@ -130,10 +141,19 @@ func _beside(cell: Vector2i) -> Vector2:
 
 
 func _leave(cell: Vector2i) -> void:
+	for down: int in [-1, 1]:                  # along a ladder, off its top and onto it
+		var next := cell + Vector2i(0, down)
+		if ways.has(next) and ActMap.LADDER in [map.kind(cell.x, cell.y), map.kind(next.x, next.y)]:
+			_way(cell, next, letters(["ladder"]))
+	if map.kind(cell.x, cell.y) == ActMap.LADDER:
+		for side: int in [-1, 0, 1]:
+			for move: String in ["fall", "off"]:
+				_fly(cell, _beside(cell), "%s/%d" % [move, side], letters(["ladder"]))
+		return
 	for side: int in [-1, 1]:
 		if ways.has(cell + Vector2i(side, 0)):
 			_way(cell, cell + Vector2i(side, 0), "")
-	if map.kind(cell.x, cell.y + 1) == ActMap.ONE_WAY:
+	if map.kind(cell.x, cell.y + 1) in ([ActMap.ONE_WAY, ActMap.WEAK] if _breaks else [ActMap.ONE_WAY]):
 		_fly(cell, _beside(cell) + Vector2(0, 1), "fall/0", "")
 	for move: String in MOVES:
 		for side: int in [-1, 0, 1]:
@@ -168,6 +188,9 @@ func _fly(cell: Vector2i, start: Vector2, name_: String, need: String, climbs: b
 			elif climbs and not held.has(int(at.y) / map.tile):
 				held[int(at.y) / map.tile] = true
 				_climb(cell, at, signi(roundi(signf(go.x))), need + letters(["wall"]))
+		var on := Vector2i(floori(at.x / map.tile), floori((at.y - 1) / map.tile))
+		if map.kind(on.x, on.y) == ActMap.LADDER and ways.has(on):
+			_way(cell, on, need + letters(["ladder"]))      # he may hold on to it
 		if go.y < 0.0:
 			if _in_wall(at + Vector2(0, go.y)):
 				name_ = "fall/%d" % side                 # the head: down again
@@ -180,12 +203,14 @@ func _fly(cell: Vector2i, start: Vector2, name_: String, need: String, climbs: b
 			if at.y + go.y >= line:
 				var feet := int(line) / map.tile
 				for x in range(floori((at.x - _wide / 2) / map.tile), floori((at.x + _wide / 2 - 1) / map.tile) + 1):
-					if _hard(x, feet) or map.kind(x, feet) == ActMap.ONE_WAY:
+					if _ground(x, feet):
 						var here := floori(at.x / map.tile)
 						for near: int in [here, x]:
 							if ways.has(Vector2i(near, feet - 1)):
-								return _way(cell, Vector2i(near, feet - 1), need)
-						return
+								_way(cell, Vector2i(near, feet - 1), need)
+								break
+						if not _breaks or map.kind(x, feet) != ActMap.WEAK:      # a weak floor holds him, and lets him through once it is broken
+							return
 			at.y += go.y
 		if at.y > map.rows * map.tile or (map.kind(int(at.x) / map.tile, int(at.y - 3) / map.tile) == ActMap.SPIKES and fposmod(at.y, map.tile) > map.tile * 0.5):
 			return

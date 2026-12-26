@@ -36,6 +36,12 @@ const WISHES: Dictionary = {
 }
 
 
+## The same one at a time: each number alone, and the bot still wins. Red here means that the bot, not the game, can not live with a small change.
+const ALONE: Dictionary = {
+	"castle": [["game/data.gd", '"jump_height": 138.0', '"jump_height": 128.0'], ["game/data.gd", '"run_speed": 5.75', '"run_speed": 6.0'], ["game/data.gd", '"hp": 18', '"hp": 24'], ["game/halls.gd", '"foes": 1.0', '"foes": 1.25']],
+}
+
+
 var starter: String = ""                   # the folder in starters/
 
 
@@ -74,6 +80,7 @@ func run() -> void:
 	for folder: String in ["game", "tools"]:
 		for file in DirAccess.get_files_at(game.path_join(folder)):
 			check(file == "data.gd" or number.search(FileAccess.get_file_as_string(game.path_join(folder).path_join(file))) == null, "%s: %s/%s asks how large the picture is, instead of knowing it" % [kind, folder, file])
+	_alone(kind, game)
 	_wishes(kind, game)
 
 
@@ -158,6 +165,24 @@ func _packed(kind: String, game: String) -> void:
 	check("project.binary" in files and files.any(func(f: String) -> bool: return f.begins_with("game/")), "%s: the game is in the pack" % kind)
 	var strange := files.filter(func(f: String) -> bool: return f.begins_with("tools/") or f.begins_with("tests/") or f.get_extension() in ["mjs", "toml", "md"] or f.get_file() in [".mcp.json", "mcp.json", "opencode.json", "settings.json"])
 	check(strange.is_empty(), "%s: no tools, no tests and no settings of an AI app are in it %s" % [kind, strange])
+
+
+func _put(file: String, text: String) -> void:
+	var to := FileAccess.open(file, FileAccess.WRITE)
+	to.store_string(text)
+	to.close()                             # or whoever reads it next gets half of it
+
+
+func _alone(kind: String, game: String) -> void:
+	for wish: Array in ALONE.get(kind, []):
+		var file := game.path_join(wish[0])
+		var text := FileAccess.get_file_as_string(file)
+		check(text.count(wish[1]) == 1, "%s: '%s' stands once in %s" % [kind, wish[1], wish[0]])
+		_put(file, text.replace(wish[1], wish[2]))
+		var out: Array = []
+		var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", game, "--fixed-fps", "60", "-s", "tests/test_play.gd"], out, true)
+		check(code == 0 and "RESULT: PASS" in out[0], "%s: the bot wins with %s alone%s" % [kind, wish[2], "" if code == 0 else "\n" + "\n".join(Array((out[0] as String).split("\n")).filter(func(l: String) -> bool: return l.begins_with("FAIL") or l.begins_with("the bot")))])
+		_put(file, text)
 
 
 func _wishes(kind: String, game: String) -> void:
