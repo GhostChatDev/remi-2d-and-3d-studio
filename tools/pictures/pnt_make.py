@@ -127,6 +127,10 @@ def in_order(c):
 def write(f, pic, parts, folder, tall):
     os.makedirs(folder, exist_ok=True)
     pic.save(os.path.join(folder, "paint.webp"), quality=80, alpha_quality=20, method=6, exact=True)
+    stub = os.path.join(folder, "paint.webp.import")        # the game reads it as plain data: from the graphics chip it can come back black (phones)
+    if not os.path.exists(stub):
+        with open(stub, "w") as out:
+            out.write('[remap]\n\nimporter="image"\ntype="Image"\n')
     r = lambda v: [round(float(x), 5) for x in v]
     body = f.body
     j = {"kind": KIND, "version": VERSION, "name": f.name, "is": f.kind, "paint": "paint.webp", "tall": tall, "light": [0.30, 0.74, 0.60],

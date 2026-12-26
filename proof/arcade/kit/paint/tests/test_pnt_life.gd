@@ -19,6 +19,16 @@ func run() -> void:
 	_people()
 	_afraid()
 	_slow_machine()
+	_read_as_data()
+
+
+## A figure's paint is plain data. Read back from the graphics chip it can come out black on phones and in browsers, once the game is running (seen on Android).
+func _read_as_data() -> void:
+	var bad: Array[String] = []
+	for who: String in DirAccess.get_directories_at(CAST):
+		if not load(CAST + who + "/paint.webp") is Image:
+			bad.append(who)
+	check(bad.is_empty(), "the paint of every figure is imported as an image, not as a texture: %s" % [bad])
 
 
 ## The great blow has drawings between its two poses: no hand and no foot goes farther in a step than an arm is long; without them it was three quarters of a body.

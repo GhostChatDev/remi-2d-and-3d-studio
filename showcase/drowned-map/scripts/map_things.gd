@@ -25,7 +25,7 @@ static func on(place_: WldPlace, z: int = -20) -> MapThings:
 	t.place = place_
 	t.paint = load(HOME + "sheet.webp")
 	if _light == null:                            # one byte for each px is enough for light
-		var gray: Image = (load(HOME + "sheet_light.webp") as Texture2D).get_image()
+		var gray: Image = (load(HOME + "sheet_light.webp") as Image).duplicate()            # plain data, never read back from the graphics chip
 		gray.convert(Image.FORMAT_L8)
 		_light = ImageTexture.create_from_image(gray)
 	var m := place_.material("wld_mesh")

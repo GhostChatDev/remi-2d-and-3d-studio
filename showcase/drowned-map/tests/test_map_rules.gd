@@ -13,8 +13,18 @@ func run() -> void:
 	_pads()
 	_words()
 	_pages()
+	_read_as_data()
 	for f: String in [MapKeys.file, MapSettings.file]:
 		DirAccess.remove_absolute(f)
+
+
+## No picture that the game shrinks or changes while it runs is read back from the graphics chip: on phones it can come back black.
+func _read_as_data() -> void:
+	var bad: Array[String] = []
+	for who: String in DirAccess.get_directories_at("res://game/art"):
+		if ResourceLoader.exists("res://game/art/%s/paint.webp" % who) and not load("res://game/art/%s/paint.webp" % who) is Image:
+			bad.append(who)
+	check(bad.is_empty() and load("res://game/things/sheet_light.webp") is Image, "figures and the light of the things are plain data: %s" % [bad])
 
 
 func _keys() -> void:
