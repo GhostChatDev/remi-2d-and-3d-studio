@@ -149,6 +149,8 @@ func _rooms() -> void:
 	await frames(6)
 	await _quiet(20)
 	check(game.form != null and game.form.leads and SkillBook.who == "nerin", "she still leads in the next room")
+	check(game.stage.remi.feel.attacks.has("ice_leap") and is_equal_approx(float(game.stage.remi.list.moves.tip.reach[1]), 0.84), "and there she fights with her own list, not with his")
+	check(game.stage.remi.skill.slots[0] == "ice_needles" and not game.stage.remi.feel.has("tongue"), "with her own skills, and without his tongue")
 	game.screens.start("new", 1)
 	await frames(3)
 	check(SkillBook.who == "remi", "a new tale begins with him")

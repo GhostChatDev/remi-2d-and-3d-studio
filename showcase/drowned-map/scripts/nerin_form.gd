@@ -52,6 +52,7 @@ static func of(g: MapGame) -> NerinForm:
 	var f := NerinForm.new()
 	f.name = "form"
 	f.game = g
+	g.form = f                                     # before anything is asked of it: her list and her skills depend on who leads
 	f.hero = g.stage.remi
 	f._frog = g.stage.skin
 	f.top_level = true

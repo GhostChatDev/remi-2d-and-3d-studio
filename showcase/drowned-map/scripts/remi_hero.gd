@@ -188,6 +188,8 @@ var _wants_out: bool = false
 
 
 func _leaps_out() -> bool:
+	if not feel.attacks.has("ice_leap"):
+		return false
 	if t < 2:
 		_wants_out = false
 	if buf[ActInput.ATTACK] > 0:
