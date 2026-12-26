@@ -394,7 +394,7 @@
   function packed() { var g = now; if (linked.game !== g) Remi.link.pack(g).then(function (t) { if (now === g) linked = { game: g, text: t }; }); }
   function sendIt() {
     var home = Remi.link.home(), local = /^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(home), phone = matchMedia('(pointer: coarse)').matches;
-    if (!home) { say('From here I can make no link. Pack your game and send that: it opens in any browser.', { acts: [['My game as a page', function () { open('keep'); by('zipIt').click(); }, true]] }); return; }
+    if (!home) { say('From here I can make no link. Pack your game and send that: it opens in any browser.', { acts: [['A file to play anywhere', function () { open('keep'); by('zipIt').click(); }, true]] }); return; }
     (linked.game === now ? { then: function (go) { go(linked.text); } } : Remi.link.pack(now)).then(function (t) {
       var url = home + '#game=' + t, long = url.length > 2000, card = { title: now.name, text: 'I made a small game: ' + now.name + '. Play it here:', url: url };
       var done = function () { say(local ? 'Copied. But this page runs on your own computer, so the link works only here.' : long ? 'Copied. It is a long link, for your own moves and rooms travel in it. If a chat cuts it off, send the packed game.' : 'Copied. Paste it to a friend: they play at once, and can make their own from it.', { pose: 'cheer' }); };
@@ -413,7 +413,7 @@
     if (!guest) return;
     guest = false; document.body.classList.remove('guest'); by('tap').querySelector('span').textContent = 'Tap to play'; history.replaceState(null, '', location.pathname + location.search);
   }
-  function own() { var g = now; if (document.body.classList.contains('playing')) play(false); load(g, 'Now "' + g.name + '" is yours too. Change whatever you like.'); if (ready) Remi.game.send({ do: 'play' }); }
+  function own() { var g = now; if (document.body.classList.contains('playing')) play(false); load(g, 'Now "' + g.name + '" is yours too. Change whatever you like.'); if (ready) { Remi.game.send({ do: 'play' }); Remi.tour.first(); } }      // a friend's link brought him: now this is his first visit
 
   // --- the panel "Keep" ---------------------------------------------------------------------------------------------------------------------
   var showText = function () {};
@@ -445,13 +445,13 @@
       });
       b.id = id; return b;
     }
-    var zip = packing('zipIt', 'page', 'My game as a page', Remi.share.zip, '.zip', function (mb) { return 'Packed, ' + mb + ' MB. Unpack it and open index.html. For a game site leave it packed.'; });
+    var zip = packing('zipIt', 'page', 'A file to play anywhere', Remi.share.zip, '.zip', function (mb) { return 'Packed, ' + mb + ' MB. Unpack it and open index.html. For a game site leave it packed.'; });
     var whole = !Remi.sizes.project ? [] : [packing('projectIt', 'box', 'As a Godot project', Remi.share.project, '-godot.zip', function (mb) { return 'All of it, ' + mb + ' MB. Unpack it, then open project.godot in Godot 4.7.'; }),
       el('p', { class: 'hint', text: 'Everything to build on: code, pictures, sounds and tests, with all you chose. For Godot 4.7, which is free.' })];
     if (Remi.editor && whole.length) whole.push(button('quiet wide', 'open', 'Open in the big workshop', workshop), el('p', { class: 'hint', text: 'The whole editor of Godot in a tab of its own, with this game in it. For a computer with a mouse. 54 MB come the first time.' }));
     into.append(el('div', { class: 'stack' }, [
       button('primary wide', 'send', 'Send to a friend', sendIt), el('p', { class: 'hint', text: 'A link with your whole game in it. Your friend plays at once, and can make their own from it.' }),
-      zip, el('p', { class: 'hint', text: 'A zip that runs in any browser, also without the internet. For itch.io load the zip up as it is, as HTML, and tick "This file will be played in the browser".' })].concat(whole, [
+      zip, el('p', { class: 'hint', text: 'Your game as a page, packed (zip). It runs in any browser, also without the internet. For itch.io load the zip up as it is, as HTML, and tick "This file will be played in the browser".' })].concat(whole, [
       button('quiet wide', 'camera', 'Take a picture', takePicture),
       button('quiet wide', 'keep', 'Save the file', saveFile),
       button('quiet wide', 'copy', 'Copy the text', function () { var t = Remi.share.text(now); Remi.share.copy(t).then(function (ok) { if (ok) say('Copied. Paste it anywhere to keep it.', { pose: 'cheer' }); else { showText(t); say('I may not copy here. The text stands ready, take it by hand.'); } }); }),
@@ -535,8 +535,9 @@
       if (Remi.tools.which() === 'name') { Remi.tools.open('hero'); Remi.tools.update(); }
       if (guest) say('Here it is. ' + (document.body.classList.contains('touch') ? 'Tap' : 'Press') + ' Play, ' + (runs() ? 'and see how far you come.' : now.gun ? 'and shoot your way to the light.' : now.halls ? 'and find the wings and the claws.' : 'and find the light.'), { must: true, pose: 'wave' });
       else if (torn) say(torn, { must: true, pose: 'oops' });
-      else if (first || !unkept()) say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : (runs() ? 'It runs, and so does he. Jump with Z or space.' : now.gun ? 'It runs! X shoots, the arrows point. Hold X for a big one.' : now.halls ? 'It runs! Look for the wings and the claws. A seat heals you.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.') : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });
+      else if (first || !unkept()) say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : (runs() ? 'It runs, and so does he. Jump with Z or space.' : now.gun ? 'It runs! X shoots, the arrows point. Hold X for a big one.' : now.halls ? 'It runs! Look for the wings and the claws. A seat heals you.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.') : 'Welcome back. "' + now.name + '" is where you left it.' + (prefs.tour ? '' : ' New here?'), { pose: 'wave', acts: first || prefs.tour ? [] : [['How it works', function () { Remi.tour.begin(); }]] });
       find();
+      if (!guest && first && !torn) Remi.tour.first(); else if (!guest && !torn && !prefs.tour) { prefs.tour = 1; shelf.set('prefs', prefs); }      // whoever has a game already is asked once
     }).catch(broken);
   }
 
@@ -555,6 +556,8 @@
       var pen = by('asks') === document.activeElement ? by('asks') : null; Remi.tools.open('build');
       if (pen) { by('asks').value = pen.value; by('asks').focus({ preventScroll: true }); by('asks').setSelectionRange(pen.selectionStart, pen.selectionEnd); }
     });
+    Remi.tour.start({ kind: function () { return C.kind(now); }, open: function (tool) { open(tool, true); }, drawing: function () { return drawing; }, draw: draw, was: function () { return !!prefs.tour; }, came: function () { prefs.tour = 1; shelf.set('prefs', prefs); } });
+    by('how').addEventListener('click', function () { menu(false); Remi.tour.begin(); });
     Remi.tools.open('hero'); show(); look(); listGames(); Remi.tools.faces().then(Remi.tools.update);
     Remi.game.pad(by('pad'), Remi.game.send);
 
