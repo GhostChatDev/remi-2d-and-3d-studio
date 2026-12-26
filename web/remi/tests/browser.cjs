@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
-     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|faults|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|menu|picture|kinds|kinds-desk|kinds-phone|castles|castles-desk|castles-phone|castles-side|roofs|roofs-desk|roofs-phone|roofs-side|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs|eyes|ask|ask-desk|ask-phone|ask-more|ask-more-desk|ask-more-phone]
+     node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|faults|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|menu|picture|kinds|kinds-desk|kinds-phone|tour|tour-desk|tour-phone|tour-side|castles|castles-desk|castles-phone|castles-side|roofs|roofs-desk|roofs-phone|roofs-side|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs|eyes|ask|ask-desk|ask-phone|ask-more|ask-more-desk|ask-more-phone]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
@@ -25,8 +25,9 @@ const server = http.createServer((q, a) => {
   a.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(a);
 });
 
-async function open(browser, how, errors, url, before) {
-  const context = await browser.newContext({ acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...how }); if (before) await context.addInitScript(before);
+const SEEN = { path: path.join(__dirname, 'seen.js') };
+async function open(browser, { tour, ...how }, errors, url, before) {
+  const context = await browser.newContext({ acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...how }); if (!tour) await context.addInitScript(SEEN); if (before) await context.addInitScript(before);
   const page = await context.newPage();
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text() + ' ' + m.location().url); }); page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url); return page;
@@ -422,6 +423,28 @@ async function kinds(browser, name, how, url) {
 }
 
 /** Run and shoot: a long roof that one draws, a gun with dials, the big one, a ring for the left thumb. phone: upright, 360 wide; side: the same on its side. */
+/** The first visit: the tour comes by itself, every step finds its control in every kind of game, and it never comes again by itself. */
+async function tour(browser, name, how, url) {
+  console.log('\n--- the tour, ' + name); const errors = [], phone = name !== 'desk', page = await open(browser, { ...how, tour: true }, errors, url); await ready(page); await wait(600); page.setDefaultTimeout(15000);
+  const shot = (what) => page.screenshot({ path: path.join(SHOTS, `tour-${name}-${what}.png`) }), tap = (l) => (phone ? l.tap() : l.click()), at = () => page.locator('#tourAt').textContent();
+  const right = () => page.evaluate(() => { const box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }, c = box(document.querySelector('.tour')), g = document.querySelector('.tourRing'), r = box(g), over = Math.max(0, Math.min(c[2], r[2]) - Math.max(c[0], r[0])) * Math.max(0, Math.min(c[3], r[3]) - Math.max(c[1], r[1])), size = (r[2] - r[0]) * (r[3] - r[1]);
+    return { c, r, ring: !g.hidden && size > 900, inside: c[0] >= 0 && c[1] >= 0 && c[2] <= innerWidth && c[3] <= innerHeight, covered: over / Math.max(size, 1), skip: [...document.querySelectorAll('.tourRow button')].filter((b) => b.offsetWidth).every((b) => { const q = b.getBoundingClientRect(); return document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) === b && q.height > 43.5; }), wide: document.documentElement.scrollWidth <= innerWidth }; });
+  check(await page.locator('.tour').isVisible() && await at() === '1 of 7', 'on the first visit it comes by itself');
+  for (const kind of await page.evaluate(() => Object.keys(Remi.all.games))) {
+    if (kind !== 'side-action') { await page.evaluate((k) => { Remi.app.set({ kind: k }); }, kind); await wait(900); await page.evaluate(() => Remi.tour.begin()); await wait(150); }
+    const bad = []; for (let i = 0; i < 7; i++) { await wait(330); const s = await right(); if (!s.ring || !s.inside || !s.skip || !s.wide || s.covered > 0.45) bad.push(i + 1 + ' ' + JSON.stringify(s)); await shot(`${kind}-${i + 1}`); if (i < 6) await tap(page.locator('.tour .primary')); }
+    check(!bad.length, `${kind}: seven steps, each at its control, the card whole and Skip in reach ${bad.join(' | ')}`); await tap(page.locator('.tour .primary')); await wait(300); check(await page.locator('.tour').count() === 0 && await page.evaluate(() => Remi.tools.which()) === 'name', `${kind}: done, and the kinds of games lie open`);
+  }
+  await page.evaluate(() => Remi.app.set({ kind: 'side-action' })); await wait(600); await page.evaluate(() => Remi.tour.begin()); for (let i = 0; i < 2; i++) await tap(page.locator('.tour .primary')); await wait(300);
+  await page.locator('#tool-feel input[type=range]').first().fill('80'); await wait(300); check((await now(page)).feel.jump === 80 && await at() === '3 of 7', 'the control in the ring works while the tour stands beside it');
+  await page.locator('.tour .primary').focus(); await page.keyboard.press('ArrowRight'); check(await at() === '4 of 7', 'arrows go on'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Tab'); await page.keyboard.press('Escape'); await wait(200); check(await page.locator('.tour').count() === 0, 'and Escape skips it');
+  check(await page.evaluate(() => { Remi.tour.begin(); const n = getComputedStyle(document.querySelector('.tourRing')).transitionDuration; document.documentElement.classList.add('calm'); const c = getComputedStyle(document.querySelector('.tourRing')).transitionDuration; document.documentElement.classList.remove('calm'); Remi.tour.end(); return n !== '0s' && c === '0s'; }), 'with less motion the ring does not glide');
+  await page.reload(); await ready(page); await wait(900); check(await page.locator('.tour').count() === 0, 'and it never comes again by itself');
+  if (phone) { await page.locator('#menu').tap(); await wait(350); } await page.locator('#how').scrollIntoViewIfNeeded(); await tap(page.locator('#how')); await wait(300); check(await at() === '1 of 7', '"How it works" brings it back'); await tap(page.locator('.skipTour')); await wait(200); check(await page.locator('.tour').count() === 0 && await page.evaluate(() => Object.keys(localStorage).every((k) => k.startsWith('remi.'))), 'Skip ends it, and only this device knows');
+  const link = await page.evaluate(() => Remi.link.pack(Remi.app.now())), fresh = await open(browser, { ...how, tour: true }, errors, url + '#game=' + link); await fresh.waitForFunction(() => document.body.classList.contains('guest') && !document.body.classList.contains('loading'), null, { timeout: 60000 }); await wait(700); check(await fresh.locator('.tour').count() === 0, 'a friend who opens a link plays, and gets no tour'); await fresh.context().close();
+  check(!errors.length, 'no errors ' + errors.join(' | ')); await page.context().close();
+}
+
 async function castles(browser, name, how, url) {
   console.log('\n--- castles, ' + name); const errors = [], phone = name !== 'desk', page = await open(browser, how, errors, url); await ready(page); await wait(700); page.setDefaultTimeout(15000);
   const tap = (l) => (phone ? l.tap() : l.click()), tool = async (id) => { if (name === 'side') { await page.locator('.menuBtn').first().tap(); await wait(350); } await tap(page.locator((name === 'phone' ? '.tabs ' : '#nav ') + `[data-tool=${id}]`)); await wait(400); }, shot = (what) => page.screenshot({ path: path.join(SHOTS, `castles-${name}-${what}.png`) }), was = () => page.evaluate(() => Remi.app.game()), says = () => page.locator('#says').textContent(), tell = async (t) => { await page.locator('#wish').fill(t); await page.locator('#wish').press('Enter'); await wait(500); };
@@ -503,7 +526,7 @@ async function small(browser, url, width, height) {
 
 /** Ghost Code is switched off there: Remi says so, and offers no agent who isn't there. */
 async function nobody(browser, url) {
-  console.log('\n--- nobody builds now'); const errors = [], context = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await context.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+  console.log('\n--- nobody builds now'); const errors = [], context = await browser.newContext({ viewport: { width: 1280, height: 800 } }); await context.addInitScript(SEEN); const page = await context.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
   await page.route('**/ghost-chat', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace("['gamer', 'slash', 'architect', 'duo']", '[]') }); });
   await page.goto(url + 'ghost-chat'); const f = page.frames()[1]; await f.waitForFunction(() => window.Remi && Remi.app && Remi.game.running() && !document.body.classList.contains('loading'), null, { timeout: 120000 });
   await f.locator('#nav [data-tool=build]').click(); await wait(400); await page.screenshot({ path: path.join(SHOTS, 'nobody.png') });
@@ -894,6 +917,9 @@ async function faults(browser, url) {
     if (!ONLY || ONLY === 'picture') await pictures(browser, url);
     if (!ONLY || /^kinds(-desk)?$/.test(ONLY)) await kinds(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^kinds(-phone)?$/.test(ONLY)) await kinds(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (!ONLY || /^tour(-desk)?$/.test(ONLY)) await tour(browser, 'desk', { viewport: { width: 1280, height: 800 } }, url);
+    if (!ONLY || /^tour(-phone)?$/.test(ONLY)) await tour(browser, 'phone', { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
+    if (!ONLY || /^tour(-side)?$/.test(ONLY)) await tour(browser, 'side', { viewport: { width: 740, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || /^castles(-desk)?$/.test(ONLY)) await castles(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^castles(-phone)?$/.test(ONLY)) await castles(browser, 'phone', { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || /^castles(-side)?$/.test(ONLY)) await castles(browser, 'side', { viewport: { width: 740, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);

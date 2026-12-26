@@ -537,6 +537,7 @@
       else if (torn) say(torn, { must: true, pose: 'oops' });
       else if (first || !unkept()) say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : (runs() ? 'It runs, and so does he. Jump with Z or space.' : now.gun ? 'It runs! X shoots, the arrows point. Hold X for a big one.' : now.halls ? 'It runs! Look for the wings and the claws. A seat heals you.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.') : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });
       find();
+      if (!guest && first && !torn) Remi.tour.first();
     }).catch(broken);
   }
 
@@ -555,6 +556,8 @@
       var pen = by('asks') === document.activeElement ? by('asks') : null; Remi.tools.open('build');
       if (pen) { by('asks').value = pen.value; by('asks').focus({ preventScroll: true }); by('asks').setSelectionRange(pen.selectionStart, pen.selectionEnd); }
     });
+    Remi.tour.start({ kind: function () { return C.kind(now); }, open: function (tool) { open(tool, true); }, was: function () { return !!prefs.tour; }, came: function () { prefs.tour = 1; shelf.set('prefs', prefs); } });
+    by('how').addEventListener('click', function () { menu(false); Remi.tour.begin(); });
     Remi.tools.open('hero'); show(); look(); listGames(); Remi.tools.faces().then(Remi.tools.update);
     Remi.game.pad(by('pad'), Remi.game.send);
 
