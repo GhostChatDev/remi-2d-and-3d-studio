@@ -1,0 +1,40 @@
+// A hammer is not held like a pole: it rests on the shoulder, the head behind it, until it swings.
+pose stand
+hips -0.02 0.455 0
+yaw 50
+lean 3
+bend 9
+look 20
+nod 4
+hand_r 0.11 -0.10 0.23
+grip -0.14
+aim 132
+deep 18
+elbow_r -0.4 -0.9 0.5
+elbow_l -0.3 -0.9 -0.3
+foot_r -0.17 0 0.10 0 68
+foot_l 0.15 0 -0.08 0 14
+face calm
+
+pose stand_b
+like stand
+hips -0.018 0.444 0
+bend 12
+hand_r 0.11 -0.112 0.23
+aim 135
+
+pose low_stand
+like stand
+hips -0.03 0.425 0
+lean 7
+bend 16
+hand_r 0.15 -0.17 0.22
+grip -0.18
+aim 118
+deep 20
+
+pose low_stand_b
+like low_stand
+hips -0.028 0.414 0
+bend 19
+aim 121

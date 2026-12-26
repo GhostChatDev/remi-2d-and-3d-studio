@@ -22,8 +22,10 @@ static func wear(who: CmbFoe, folder: String, how_tall: float = 0.0) -> PntSkin:
 		return null
 	var m := DuelMoves.new(skin.fig)
 	var from: String = CmbDuel.book.duelists[who.duel.name].get("poses", "") if who.duel != null else ""
-	if from != "" and not FileAccess.file_exists(folder.path_join("poses.txt")):
+	if from != "":                              # as the one it learnt from, and over that what it does its own way (its poses.txt)
 		m.borrow(folder.get_base_dir().path_join(from))
+		if FileAccess.file_exists(folder.path_join("poses.txt")):
+			m.borrow(folder)
 	m.foe = who
 	m.meets = DuelMeets.new(skin.fig, skin.tall)
 	skin.moves = m
@@ -39,7 +41,7 @@ static func wear(who: CmbFoe, folder: String, how_tall: float = 0.0) -> PntSkin:
 	return skin
 
 
-## A bodyguard has no pose file: it moves as the one it learnt from.
+## A bodyguard moves as the one it learnt from; its own pose file holds only what is other.
 func borrow(folder: String) -> void:
 	var mine := book.duplicate()
 	PntPose.read(FileAccess.get_file_as_string(folder.path_join("poses.txt")), problems, mine)
