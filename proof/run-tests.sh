@@ -27,7 +27,7 @@ one() {
 export -f one
 # These measure time, or need the whole machine to finish within the limit: with the others beside them they fail although nothing is wrong. They run
 # one at a time, after the rest. Their limits and checks are the same.
-ALONE='/test_arena_online\.gd$|/test_pnt_skin\.gd$|/test_from_remi\.gd$|/test_kits_alone[a-z_]*\.gd$|/test_starters\.gd$|shelf/tests/test_add\.gd$'
+ALONE='/test_arena_online\.gd$|/test_pnt_skin\.gd$|/test_from_remi\.gd$|/test_kits_alone[a-z_]*\.gd$|/test_starters[a-z_]*\.gd$|shelf/tests/test_add\.gd$'
 mapfile -t first < <(printf '%s\n' "${picked[@]}" | grep -vE "$ALONE")
 mapfile -t later < <(printf '%s\n' "${picked[@]}" | grep -E "$ALONE")
 code=0
