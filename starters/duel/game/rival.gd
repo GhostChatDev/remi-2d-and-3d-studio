@@ -17,7 +17,6 @@ static func enter() -> GameRival:
 
 func _ready() -> void:
 	trail.colours = FxStyle.ramp(GameBout.RIVAL_LIGHT)
-	get_parent().add_child.call_deferred(trail)
 	moved.connect(func(what: String, how: Dictionary) -> void:
 		if what == "swing" and not how.move in ["hilt", "knee", "kick"]:
 			trail.begin(how.weight))

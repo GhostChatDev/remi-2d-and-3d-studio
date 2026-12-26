@@ -36,6 +36,7 @@ func _init() -> void:
 	mind = GameMind.new(level if level > 0 else GameBout.RIVAL, sim.rng)
 	rival = GameRival.enter()
 	add_child(rival)
+	add_child(rival.trail)
 	move_child(rival, hero.get_index())
 	foes.append(rival)
 	add_child(_ends)
