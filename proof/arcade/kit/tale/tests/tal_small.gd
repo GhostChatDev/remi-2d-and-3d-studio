@@ -4,7 +4,7 @@ extends RefCounted
 ##   TalSmall.book()                                      without a fault
 ##   TalSmall.book({"quests.json": {"quests": {...}}})     files that are other; a text is written as it stands
 
-const AT: String = "user://tal_small"
+static var AT: String = "user://tal_small_%d" % OS.get_process_id()      # one for each run: tests side by side would overwrite it
 const TALKS: String = """
 == miller_first
 miller worried: Rats in the flour.
