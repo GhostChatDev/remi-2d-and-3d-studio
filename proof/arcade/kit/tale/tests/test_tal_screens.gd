@@ -89,6 +89,7 @@ func run() -> void:
 	await _windows()
 	await _long_names()
 	await _through_a_message()
+	await _tabs_by_their_buttons()
 	screens.free()
 	tale.free()
 	TchPad.finish()
@@ -406,6 +407,17 @@ func _sticks_out(what: String) -> Array[String]:
 
 func _name(c: Control) -> String:
 	return "\"%s\"" % c.get("text") if c is Label or c is Button else "%s of %d, %s" % [c.get_class(), c.get_child_count(), c.get_parent().get_class()]
+
+
+## A tab is changed by its own button: the page it sits on may not be freed while the button is still sending (the engine says so in a red line).
+func _tabs_by_their_buttons() -> void:
+	screens.close()
+	screens.open("bag")
+	await steps(3)
+	screens.top.by_id("tab_map").pressed.emit()
+	await steps(3)
+	check(screens.top != null and screens.top.what == "map", "a tab button goes to its page: %s" % [screens.top.what if screens.top != null else "none"])
+	screens.close()
 
 
 ## A message lies over a button for three seconds: a click and a finger go through it.
