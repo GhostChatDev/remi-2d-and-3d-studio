@@ -46,9 +46,9 @@ function numbered(text) {
 
 /** His dance, which the library of the kit does not have (tools/moves.gd, CHEER): every hero gets it. The same as dance() in tools/remi.gd. */
 function dancing(text) {
-  const aims = [...read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')).matchAll(/^\t"(\w+)": \{"phases"/gm)].map((a) => `"${a[1]}": GameAims.ALL.${a[1]}`).join(', ');      // and how he points while he shoots
+  const aims = [...read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')).matchAll(/^\t"(\w+)": \{"phases"/gm)].map((a) => `"${a[1]}": GameAims.ALL.${a[1]}`).concat([...read(path.join(STUDIO, 'starters/duel/game/steps.gd')).matchAll(/^\t"(\w+)": \{"phases"/gm)].map((a) => `"${a[1]}": GameSteps.ALL.${a[1]}`)).join(', ');      // and how he points while he shoots, and how he guards
   const m = choices.moves.cheer, keys = m.keys.map((k) => [k.at / m.steps, k.pose, k.hold ? { ease: k.ease, hold: k.hold } : { ease: k.ease }]);
-  return text.replace('const BODY: Dictionary = {\n', () => `const BODY: Dictionary = {\n\t"own_moves": {${aims}, "cheer": ${JSON.stringify({ ...m.kit, keys })}},\n`);
+  return text.replace('const BODY: Dictionary = {\n', () => `const BODY: Dictionary = {\n\t"own_moves": {${aims}, "cheer": ${JSON.stringify({ ...m.kit, keys })}},\n\t"own_poses": GameSteps.POSES,\n`);
 }
 
 /** The other kinds of game lie beside the first one, in the same pack: each only what its folder in starters/ has of its own. Their classes have names of their own; the
@@ -60,6 +60,7 @@ function layKinds(own) {
     for (const f of fs.readdirSync(path.join(from, 'art')).filter((f) => /\.(png|json)$/.test(f))) copy(path.join(from, 'art', f), path.join(to, f));
     copy(path.join(from, 'tests/bot.gd'), path.join(to, 'bot.gd'));
     edit(path.join(to, 'data.gd'), [['class_name GameData\n', '']]);
+    if (choices.games[id].bout) { edit(path.join(to, 'bout.gd'), [['const RIVAL: int', 'static var RIVAL: int'], ['const TIMES: Dictionary', 'static var TIMES: Dictionary']]); fs.rmSync(path.join(to, 'hero.png')); fs.rmSync(path.join(to, 'hero.json')); fs.rmSync(path.join(to, 'hero_body.gd')); }      // his hero is one of the page's own
     if (choices.games[id].road) edit(path.join(to, 'road.gd'), [['const MANY: Dictionary', 'static var MANY: Dictionary']]);
     if (choices.games[id].halls) edit(path.join(to, 'halls.gd'), [['const TIMES: Dictionary', 'static var TIMES: Dictionary']]);
     if (choices.games[id].gun) edit(path.join(to, 'kitchen.gd'), [['const TIMES: Dictionary', 'static var TIMES: Dictionary']]);
@@ -82,6 +83,7 @@ function makeGame() {
   copy(path.join(WEB, 'choices.json'), path.join(own, 'choices.json'));
   copy(path.join(GAME, 'tests/bot.gd'), path.join(own, 'bot.gd'));
   layKinds(own);
+  fs.cpSync(path.join(STUDIO, 'proof/arcade/kit/fight'), path.join(GAME, 'kit/fight'), { recursive: true, filter: (f) => !/[\\/]fight[\\/]tests$/.test(f) });      // the rules of the duel: the one kit that the first game has not
   for (const gone of ['tests', 'art/hero.png', 'art/hero.png.import', 'art/hero.json', 'game/tune.res', 'game/tune.txt', 'remi.json', 'tools/look_stage.gd', 'tools/film.gd']) fs.rmSync(path.join(GAME, gone), { recursive: true, force: true });
   edit(path.join(GAME, 'game/data.gd'), ['HERO: Dictionary', 'FEEL: Dictionary', 'HINTS: Dictionary', 'PICTURE: Vector2i', 'FOE: Dictionary', 'PLACE: String', 'ROOM: Array[String]', 'MUSIC: String', 'WORDS: Dictionary', 'BLOW: float', 'SHAKE: float'].map((n) => [`const ${n}`, `static var ${n}`]));
   edit(path.join(GAME, 'game/main.tscn'), [['res://game/main.gd', 'res://remi/bridge.gd']]);
@@ -92,7 +94,7 @@ function makeGame() {
   godot(['--import'], GAME);
   for (const look of Object.keys(choices.heroes)) {
     const made = numbered(dancing(read(look === 'wanderer' ? path.join(START, 'game/hero_body.gd') : path.join(WEB, 'godot/heroes', look + '.gd'))));
-    const key = crypto.createHash('sha256').update(made.body + read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')) + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
+    const key = crypto.createHash('sha256').update(made.body + read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')) + read(path.join(STUDIO, 'starters/duel/game/steps.gd')) + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
     write(path.join(own, 'heroes', look + '.gd'), made.body);
     if (!fs.existsSync(kept + '.png')) { console.log('hero ' + look); fs.mkdirSync(path.dirname(kept), { recursive: true }); godot(['-s', 'kit/draw/tools/draw.gd', '--', `body=remi/heroes/${look}.gd`, `out=${kept}`], GAME); }
     for (const end of ['.png', '.json']) copy(kept + end, path.join(own, 'heroes', look + end));
@@ -136,8 +138,8 @@ async function projects() {
     edit(agents, [[link || `\`${away}\``, '`../remi-2d-and-3d-studio`']]);
     const parts = { game: [] }, all = (dir) => fs.readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => !f.startsWith('.godot/') && fs.statSync(path.join(dir, f)).isFile()).sort();
     for (const f of all(plain)) { if (f === 'art/hero.png') continue;      // the running game lays its own there, always
-       const m = /^(kit\/(\w+)|tools)\//.exec(f), part = m ? (m[2] ? 'kit-' + m[2] : 'tools') : 'game'; (parts[part] = parts[part] || []).push({ name: f, bytes: fs.readFileSync(path.join(plain, f)) }); }
-    const lent = ['tools/remi.gd', 'web/remi/choices.json', 'starters/side-action/game/data.gd', ...(choices.games[kind].gun || choices.games[kind].halls ? [`starters/${kind}/game/data.gd`, 'starters/side-action/tests/bot.gd'] : []), ...all(path.join(WEB, 'godot')).filter((f) => /^(heroes|tunes|drawn)\/|^(choices|juice|sounds|way_bot)\.gd$/.test(f)).map((f) => 'web/remi/godot/' + f)];
+       const m = /^(kit\/(\w+)|tools)\//.exec(f), part = m ? (m[2] ? 'kit-' + m[2] : 'tools') : 'game'; const own = part.startsWith('kit-') && kind !== 'side-action' && !fs.existsSync(path.join(into, part + '.zip')); (parts[own ? 'game' : part] = parts[own ? 'game' : part] || []).push({ name: f, bytes: fs.readFileSync(path.join(plain, f)) }); }
+    const lent = ['tools/remi.gd', 'web/remi/choices.json', 'starters/side-action/game/data.gd', 'starters/side-action/game/tune.txt', ...(choices.games[kind].gun || choices.games[kind].halls ? [`starters/${kind}/game/data.gd`, 'starters/side-action/tests/bot.gd'] : []), ...all(path.join(WEB, 'godot')).filter((f) => /^(heroes|tunes|drawn)\/|^(choices|juice|sounds|way_bot)\.gd$/.test(f)).map((f) => 'web/remi/godot/' + f)];
     for (const f of lent) parts.game.push({ name: 'studio/' + f, bytes: fs.readFileSync(path.join(STUDIO, f)) });
     if (kind !== 'side-action') { fs.writeFileSync(path.join(into, 'game-' + kind + '.zip'), await Zip.zip(parts.game, when)); continue; }      // kits and tools are the same
     for (const [part, files] of Object.entries(parts)) fs.writeFileSync(path.join(into, part + '.zip'), await Zip.zip(files, when));

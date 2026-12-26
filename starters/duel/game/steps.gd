@@ -12,7 +12,7 @@ const POSES: Dictionary = {
 	"guard_low_hit": {"from": "guard_low", "hip": [-0.20, -0.58], "lean": 6, "hand_n": [0.42, 0.42], "hand_f": [0.34, 0.30], "blade": -72, "wind": [6, 1]},
 	# The low cut: down on the far heel, the blade flat over the floor.
 	"low_wind": {"from": "crouched", "hip": [-0.18, -0.60], "lean": 20, "twist": -0.8, "hand_n": [-0.62, 0.36], "hand_f": [-0.30, 0.44], "bend_f": -1, "grip": 1, "blade": 176, "foot_n": [-0.42, 0, 14], "foot_f": [0.34, 0, 0], "wind": [-1, 0]},
-	"low_hit": {"from": "low_wind", "hip": [0.10, -0.54], "lean": 40, "curl": 10, "twist": 1, "neck": -16, "look": -6, "hand_n": [0.90, 0.42], "hand_f": [-0.62, 0.10], "bend_f": 1, "grip": 0, "blade": 8, "foot_n": [-0.56, 0, 40], "foot_f": [0.62, 0, 0], "wind": [-9, -4]},
+	"low_hit": {"from": "low_wind", "hip": [0.10, -0.54], "lean": 40, "curl": 10, "twist": 1, "neck": -16, "look": -6, "hand_n": [0.80, 0.80], "hand_f": [-0.62, 0.10], "bend_f": 1, "grip": 0, "blade": 6, "foot_n": [-0.56, 0, 40], "foot_f": [0.62, 0, 0], "wind": [-9, -4]},
 	"low_end": {"from": "low_hit", "lean": 34, "twist": 0.2, "hand_n": [0.66, 0.10], "blade": -52, "wind": [2, -6]},
 	# He takes the other one by the collar and pulls him past himself.
 	"grab": {"from": "ready", "hip": [0.10, -0.86], "lean": 20, "twist": -0.7, "hand_f": [0.96, -0.02], "bend_f": -1, "hand_n": [-0.52, 0.66], "blade": 150, "foot_n": [-0.44, 0, 24], "foot_f": [0.50, 0, 0], "wind": [-6, -2]},
@@ -20,8 +20,8 @@ const POSES: Dictionary = {
 	"cast": {"from": "pull", "hip": [-0.04, -0.72], "lean": 34, "curl": 12, "twist": 1, "hand_f": [-0.50, 0.66], "bend_f": 1, "hand_n": [0.30, 0.74], "blade": 60, "foot_n": [-0.48, 0, 20], "foot_f": [0.44, 0, 0], "wind": [-8, -6]},
 	# Struck off his feet, along the ground, and up again.
 	"thrown": {"from": "struck", "hip": [0, -0.98], "lean": -62, "curl": -16, "neck": -12, "hand_n": [0.70, -0.50], "hand_f": [0.60, -0.70], "blade": -60, "foot_n": [0.56, -0.66, -40], "foot_f": [0.80, -0.50, -40], "wind": [12, 4], "air": 1},
-	"on_back": {"from": "thrown", "hip": [0.05, -0.30], "lean": -86, "curl": 0, "neck": 6, "look": 0, "hand_n": [0.52, -0.80], "bend_n": 1, "hand_f": [-0.30, -0.90], "bend_f": 1, "blade": 176, "foot_n": [0.98, -0.14, -60], "foot_f": [0.74, -0.10, 0], "wind": [0, -4], "air": 1},
-	"bounced": {"from": "on_back", "hip": [0.05, -0.46], "lean": -78, "neck": -12, "hand_n": [0.66, -0.50], "hand_f": [0.10, -0.90], "blade": 150, "foot_n": [0.90, -0.34, -50], "foot_f": [0.74, -0.26, -30]},
+	"on_back": {"from": "thrown", "hip": [0.05, -0.30], "lean": -86, "curl": 0, "neck": 6, "look": 0, "hand_n": [0.52, -0.80], "bend_n": 1, "hand_f": [-0.30, -0.90], "bend_f": 1, "blade": 176, "foot_n": [0.98, -0.14, -60], "foot_f": [0.74, -0.10, 0], "wind": [0, -4], "air": 0},
+	"bounced": {"from": "on_back", "hip": [0.05, -0.46], "lean": -78, "neck": -12, "hand_n": [0.66, -0.50], "hand_f": [0.10, -0.90], "blade": 150, "foot_n": [0.90, -0.34, -50], "foot_f": [0.74, -0.26, -30], "air": 1},
 	"back_step": {"from": "ready", "hip": [-0.16, -0.98], "lean": -10, "curl": 8, "neck": 10, "hand_n": [0.70, 0.30], "hand_f": [0.60, 0.10], "blade": -20, "foot_n": [-0.44, -0.16, 30], "foot_f": [0.34, -0.10, -10], "wind": [9, 0], "air": 1},
 	"up_high": {"from": "ready", "hip": [0, -0.97], "lean": -6, "curl": -8, "twist": 0.2, "neck": -6, "look": -10, "hand_n": [0.30, -0.95], "bend_n": 1, "hand_f": [-0.30, 0.72], "blade": -84, "foot_n": [-0.24, 0, 0], "foot_f": [0.26, 0, 0], "wind": [-2, 1]},
 }

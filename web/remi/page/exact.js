@@ -194,6 +194,7 @@
     if (was.name !== now.name) out.push('Name: ' + now.name);
     if (choices.kind(was) !== choices.kind(now)) out.push('Kind of game: ' + all.games[choices.kind(now)].name);
     if (was.road && now.road) Object.keys(now.road).forEach(function (k) { to(was.road[k], now.road[k], all.games[now.kind].road[k][0]); });
+    if (was.bout && now.bout) Object.keys(now.bout).forEach(function (k) { to(was.bout[k], now.bout[k], all.games[now.kind].bout[k][0]); });
     if (was.halls && now.halls) Object.keys(now.halls).forEach(function (k) { to(was.halls[k], now.halls[k], all.games[now.kind].halls[k][0]); });
     if (was.gun && now.gun) Object.keys(now.gun).forEach(function (k) { to(was.gun[k], now.gun[k], all.games[now.kind].gun[k][0]); });
     to(all.heroes[was.hero.look].name, all.heroes[now.hero.look].name);

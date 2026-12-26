@@ -45,8 +45,13 @@ func think() -> int:
 		return on if sim.gap > NEAR + 300 else 0
 	if sim.gap > NEAR:
 		return on
-	if sim.gap < 1100 and _dice.randf() < 0.3:
-		return _press(ActInput.SPECIAL, 26)
+	if saw.guards and _dice.randf() < 0.4:                 # he only guards: a few steps nearer, and he flies
+		_plan = []
+		for i in clampi((sim.gap - 760) / me.data.walk_f, 0, 40):
+			_plan.append(on)
+		_plan.append_array([ActInput.SPECIAL, ActInput.SPECIAL] as Array[int])
+		_wait(24)
+		return on
 	match _dice.randi() % 5:
 		0, 1: return _press(ActInput.ATTACK, 5) | _then(ActInput.DASH, 20)
 		2: return _press(ActInput.DASH, 24)

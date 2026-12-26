@@ -213,7 +213,7 @@
     // Too long never happens with a game and a wish of ours. If it does, whole pieces stay out, the least needed first.
     for (cut = 0; cut < 4; cut++) {
       var seen = cut > 1 ? [] : told(about.facts, 2600);
-      text = rules(game).concat([''], lists(game), g.room ? room(game) : ['', 'There is no room to draw: the road lays itself anew for ever, by its dials.'], on.sound ? sounds(game) : [], on.moves ? poses(game, on.move, cut > 2) : [],
+      text = rules(game).concat([''], lists(game), g.room ? room(game) : ['', game.bout ? 'There is no room to draw: a duel has a stage, one hero and one rival. "bout" has its dials.' : 'There is no room to draw: the road lays itself anew for ever, by its dials.'], on.sound ? sounds(game) : [], on.moves ? poses(game, on.move, cut > 2) : [],
         ['', 'NOW', JSON.stringify(now)], seen.length ? ['', 'SEEN'].concat(seen) : [], cut > 1 ? [] : earlier(about.earlier), tried(about, game, cut > 0), ['', 'THE WISH', wished(about.wish)]).join('\n');
       if (text.length <= MOST) break;
     }
@@ -379,7 +379,7 @@
   // --- the room, step by step -----------------------------------------------------------------------------------------------------------------
   function draw(v, now, no, parts) {
     var kind = choices.kind(now), of = choices.rules(kind), game = all.games[kind], at = now.room, left = CELLS, fresh = !!parts.kind, called = function (s) { return of.signs[s][1].toLowerCase(); };
-    if (!game.room) { no('In this kind of game there is no room to draw. The road lays itself.'); return; }
+    if (!game.room) { no(game.bout ? 'In this kind of game there is no room to draw. A duel has a stage.' : 'In this kind of game there is no room to draw. The road lays itself.'); return; }
     if (!Array.isArray(v) || !v.every(is)) { no('The room is changed in small steps, never as whole rows.'); return; }
     if (v.length > STEPS) no('Only the first ' + STEPS + ' steps in the room were done.');
     var cell = function (p) { return Array.isArray(p) && p.length === 2 && p.every(function (n) { return number(n) && Math.round(n) === n && Math.abs(n) < 1000; }); };
@@ -441,7 +441,7 @@
   var LEFT = 'Something in the answer I could not use, so I left it out.', SAID = [
     [/^(One cell|(\d+) cells) for ".+?" \((.+?)\) (?:is|are) inside a block/, function (m) { return some(m[2] || 1, m[3]) + ' had no free place.'; }],
     [/^(Only \d+ more|No more|There were only \d+|More than \d+) of ".+?" \((.+?)\)(.*)$/, function (m) { return m[1] + ' ' + some('', m[2]).trim() + m[3]; }],
-    [/ outside the room\./, 'A part of it lay outside the room.'], [/^Start and light stay/, 'Start and light stay where they are.'], [/^In this kind of game there is no room/, 'In this kind of game there is no room to draw. The road lays itself.'],
+    [/ outside the room\./, 'A part of it lay outside the room.'], [/^Start and light stay/, 'Start and light stay where they are.'], [/^In this kind of game there is no room/, 'In this kind of game there is no room to draw.'],
     [/^(?:The outer walls stay|That was too much drawing|The name (?:does not fit|has to|needs)|"[\w ]+" goes from [\d.]+ to [\d.]+, so it is )/, function (m) { return m.input; }]];
   function some(n, thing) { return n + ' ' + (+n === 1 || /s$|^the /.test(thing) ? thing : thing + 's'); }
   function plain(problems) {

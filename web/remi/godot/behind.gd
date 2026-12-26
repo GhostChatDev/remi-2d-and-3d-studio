@@ -43,7 +43,7 @@ func _init(of: RemiBridge) -> void:
 		[ActStep, ["_from", "_until", "_slow_from", "_slow"]], [FxFeel, ["_off"]], [FxWind, ["base", "_blows"]], [FxCamera, ["rumbled"]],
 		[SndBox, ["_box", "counts"]], [SndLayers, ["_me", "history", "_last"]], [SndBand, ["_me", "history"]], [SprSheet, ["_open"]],
 		[GameData, ["HERO", "FEEL", "HINTS", "PICTURE", "FOE", "PLACE", "ROOM", "WORDS", "BLOW", "SHAKE"]],
-		[GameKitchen, ["TIMES"]], [GameRoad, ["MANY"]], [GameRun, ["best", "number", "knows"]], [GameRoof, ["again"]], [GameHalls, ["TIMES"]], [GameCastle, ["again"]], [game, ["room", "mine", "kind"]],
+		[GameKitchen, ["TIMES"]], [GameRoad, ["MANY"]], [GameRun, ["best", "number", "knows"]], [GameRoof, ["again"]], [GameHalls, ["TIMES"]], [GameCastle, ["again"]], [GameBout, ["RIVAL", "TIMES"]], [GameRing, ["number"]], [game, ["room", "mine", "kind"]],
 	]
 
 
@@ -133,6 +133,10 @@ func _furnish(book: Dictionary, dressed: bool) -> void:
 	GameData.ROOM.assign(c.room)
 	GameKitchen.TIMES = game.limits.times(c.gun) if c.has("gun") else {"power": 1.0, "rate": 1.0, "kick": 1.0, "sparks": 1.0, "boss": 1.0}
 	GameHalls.TIMES = game.limits.times(c.halls, game.limits.all.games.castle.halls) if c.has("halls") else {"wings": 1.0, "foes": 1.0, "harm": 1.0, "flyers": 1.0}
+	GameRing.number = NUMBER
+	GameBout.TIMES = {"health": 1.0, "harm": 1.0, "clock": 1.0, "stage": 1.0}
+	if c.has("bout"):
+		game._bout(c)
 	GameRoad.MANY = game.limits.many(c.road) if c.has("road") else {"foes": 1.0, "boxes": 1.0, "spikes": 1.0, "holes": 1.0, "coins": 1.0}
 	if not dressed:
 		_dress(c.hero)
@@ -161,7 +165,7 @@ func _furnish(book: Dictionary, dressed: bool) -> void:
 		FxFeel.of(room.hero).free()
 		return
 	game._paint_place()
-	for l: Dictionary in room.place.layers if not room is GameRun else []:
+	for l: Dictionary in room.place.layers if not room is GameRun and not room is GameRing else []:
 		if l.has("hang"):
 			l.node.things.assign(l.node.things.filter(game._holds))
 

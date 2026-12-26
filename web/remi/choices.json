@@ -1,6 +1,6 @@
 {
  "about": "Written by tools/make_choices.py. Change it there.",
- "version": 4,
+ "version": 5,
  "games": {
   "side-action": {
    "name": "Find the light",
@@ -628,6 +628,137 @@
        "########################################################################################################################",
        "########################################################################################################################"
       ]
+     }
+    }
+   }
+  },
+  "duel": {
+   "name": "Duel",
+   "says": "one against one: guard, strike, win two rounds",
+   "since": 5,
+   "room": false,
+   "canvas": "Your game. Arrows walk and jump, away from the rival guards. X cuts, C cuts hard, V sends a wave, F throws.",
+   "keys": "Arrows walk and jump, away from the rival guards. X cuts, C cuts hard, V sends a wave, F throws",
+   "bout": {
+    "rival": [
+     "The rival",
+     "a beginner",
+     "a master",
+     [
+      1,
+      2,
+      5
+     ]
+    ],
+    "health": [
+     "Health",
+     "one good cut",
+     "it takes long",
+     [
+      0.4,
+      1.0,
+      2.0
+     ]
+    ],
+    "harm": [
+     "Damage",
+     "a tap",
+     "it hurts",
+     [
+      0.5,
+      1.0,
+      1.8
+     ]
+    ],
+    "clock": [
+     "Time of a round",
+     "20 seconds",
+     "100 seconds",
+     [
+      0.34,
+      1.0,
+      1.67
+     ]
+    ],
+    "stage": [
+     "Width of the stage",
+     "a plank",
+     "a wide bridge",
+     [
+      0.5,
+      1.0,
+      1.12
+     ]
+    ]
+   },
+   "starts": {
+    "bridge": {
+     "name": "Moon bridge",
+     "says": "a calm rival, time to try every button",
+     "game": {
+      "hero": {
+       "look": "wanderer"
+      },
+      "world": {
+       "mood": "mist",
+       "time": "night"
+      },
+      "sound": {
+       "tune": "bridge"
+      },
+      "bout": {
+       "rival": 25,
+       "health": 50,
+       "harm": 50,
+       "clock": 65,
+       "stage": 50
+      }
+     }
+    },
+    "even": {
+     "name": "Two of a kind",
+     "says": "a rival who guards and answers",
+     "game": {
+      "hero": {
+       "look": "tin"
+      },
+      "world": {
+       "mood": "ember",
+       "time": "evening"
+      },
+      "sound": {
+       "tune": "bridge"
+      },
+      "bout": {
+       "rival": 70,
+       "health": 50,
+       "harm": 50,
+       "clock": 50,
+       "stage": 50
+      }
+     }
+    },
+    "plank": {
+     "name": "On the plank",
+     "says": "a master, little room, and every cut counts",
+     "game": {
+      "hero": {
+       "look": "nettle"
+      },
+      "world": {
+       "mood": "lilac",
+       "time": "night"
+      },
+      "sound": {
+       "tune": "clock"
+      },
+      "bout": {
+       "rival": 100,
+       "health": 30,
+       "harm": 60,
+       "clock": 30,
+       "stage": 10
+      }
      }
     }
    }
@@ -1428,6 +1559,10 @@
   "clock": {
    "name": "The clockwork",
    "says": "it ticks, it hurries"
+  },
+  "bridge": {
+   "name": "Two on the bridge",
+   "says": "drums and a flute"
   },
   "none": {
    "name": "No tune",

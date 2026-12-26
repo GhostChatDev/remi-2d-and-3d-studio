@@ -11,7 +11,7 @@ extends GameMain
 ##   {"do": "touch", "on": true}              thumbs play: no keys on the title, and instead of a key over his head the page is told which button: {"e": "want", "acts": ["act_jump"]}
 ##   {"do": "tap"} a finger on the picture: begins, or goes on     {"do": "again"} from the start of the room
 ##   {"do": "project", "zip": "/remi/project.zip", "choices": {}}      the whole Godot project (project.gd): {"e": "project", "files": {path: base64}}, only what is not as in the zip
-##   choices.kind says which game it is: "endless-run", "run-shoot" and "castle" lie in res://remi/kinds/ and take the place of the room, here and now. {"best": 312} beside the choices: how far
+##   choices.kind says which game it is: "endless-run", "run-shoot", "castle" and "duel" lie in res://remi/kinds/ and take the place of the room, here and now. {"best": 312} beside the choices: how far
 ##   somebody came in this one; {"e": "now", "metres": 40, "best": 312} tells the page
 ##   {"do": "play"} {"do": "title"} {"do": "press", "act": "jump", "down": true} {"do": "way", "way": [...]} {"do": "calm", "on": true}
 ## On a page: window.RemiPage = {start: "<remi.json>", studio: true, heard: function (line) {}}; the game puts its ear there as RemiPage.tell.
@@ -21,7 +21,7 @@ const Choices := preload("res://remi/choices.gd")
 const IDLE: int = 300                            # steps without a button: nobody plays
 const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
 const PAINT: Shader = preload("res://remi/paint.gdshader")
-const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run", "run-shoot": "res://remi/kinds/run-shoot", "castle": "res://remi/kinds/castle"}      # what tools/build.js laid there; "side-action" is the game itself
+const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run", "run-shoot": "res://remi/kinds/run-shoot", "castle": "res://remi/kinds/castle", "duel": "res://remi/kinds/duel"}      # what tools/build.js laid there; "side-action" is the game itself
 const OTHER: int = 60                            # signs that differ: from here on it is another room
 const EVERY: int = 6                             # steps between two words about where the hero is
 const THUMBS: Dictionary = {"begin": "TAP TO PLAY", "keys": "", "again": "TAP: AGAIN"}      # instead of those in GameData.WORDS
@@ -209,11 +209,17 @@ func _room() -> GameRoom:
 		"endless-run": return GameRun.new()
 		"run-shoot": return GameRoof.new()
 		"castle": return GameCastle.new()
+		"duel": return GameRing.new()
 	return GameRoom.new()
 
 
 func _runs() -> bool:
 	return room is GameRun
+
+
+## A road or a stage: nobody has drawn it, and nobody can.
+func _bare() -> bool:
+	return room is GameRun or room is GameRing
 
 
 ## How far somebody came in this game before: the page keeps it, for each game its own.
@@ -233,7 +239,7 @@ func choose(new: Dictionary) -> void:
 	if other:
 		draw(false)
 		_lay(new.get("kind", "side-action"))
-	var anew: bool = other or (new.room != old.room and not _runs()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.hero.look != old.hero.look
+	var anew: bool = other or (new.room != old.room and not _bare()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.get("bout") != old.get("bout") or (kind == "duel" and new.feel != old.feel) or new.hero.look != old.hero.look
 	_numbers()
 	if new.hero != old.hero or new.moves != old.moves:
 		_look()
@@ -311,6 +317,8 @@ func _numbers() -> void:
 		GameHalls.TIMES = limits.times(mine.halls, limits.all.games.castle.halls)
 	if mine.has("road"):
 		GameRoad.MANY = limits.many(mine.road)
+	elif mine.has("bout"):
+		_bout(mine)
 	else:
 		GameData.ROOM = [] as Array[String]
 		GameData.ROOM.assign(mine.room)
@@ -319,11 +327,19 @@ func _numbers() -> void:
 		_hints = GameData.HINTS.duplicate()
 	GameData.HINTS = {}
 	for letter: String in _hints:                # a hint whose place somebody drew over is not given
-		if letter in whole or mine.has("road"):
+		if letter in whole or mine.has("road") or mine.has("bout"):
 			GameData.HINTS[letter] = _hints[letter]
 	GameData.MUSIC = "" if mine.sound.tune == "none" else "res://remi/tunes/%s.res" % mine.sound.tune
 	ProjectSettings.set_setting("application/config/name", mine.name)
 	get_window().title = mine.name + (" · Remi Studio" if studio else "")
+
+
+## A duel: its dials, and the stage it stands on. The words for thumbs stay those of the page.
+func _bout(c: Dictionary) -> void:
+	var t: Dictionary = limits.times(c.bout, limits.all.games.duel.bout)
+	GameBout.RIVAL = roundi(t.rival)
+	GameBout.TIMES = {"health": t.health, "harm": t.harm, "clock": t.clock, "stage": t.stage}
+	GameData.ROOM.assign((load(KINDS.duel.path_join("data.gd")) as GDScript).get_script_constant_map().ROOM)
 
 
 func _project() -> void:
@@ -432,7 +448,7 @@ func build() -> void:
 	_was = {}
 	_big = null
 	_paint_place()
-	for l: Dictionary in room.place.layers if not _runs() else []:          # what hangs, hangs only where its beam still is
+	for l: Dictionary in room.place.layers if not _bare() else []:          # what hangs, hangs only where its beam still is
 		if l.has("hang"):
 			l.node.things.assign(l.node.things.filter(_holds))
 	room.hero.moved.connect(_moved)
@@ -477,7 +493,7 @@ func _again(elsewhere: bool = false) -> void:
 	if was == Mode.PLAY:
 		_go_on()
 		var crowded: bool = room is GameRoof and room.foes.any(func(f: ActFoe) -> bool: return absf(f.position.x - at.x) < GameData.TILE * 3.5 and absf(f.position.y - at.y) < GameData.TILE * 4.0)
-		if not _runs() and not elsewhere and not crowded and not ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(14, 72), Vector2i(28, 72))):
+		if not _bare() and not elsewhere and not crowded and not ActWorld.solid(Rect2i(Vector2i(at) - Vector2i(14, 72), Vector2i(28, 72))):
 			room.hero.place(at)
 			room.hero.facing = faces
 			room.camera.follow(room.hero)
@@ -533,7 +549,7 @@ func title() -> void:
 
 
 func draw(on: bool) -> void:
-	if on == drawing or (on and _runs()):
+	if on == drawing or (on and _bare()):
 		return
 	drawing = on
 	if on:
@@ -579,6 +595,10 @@ func show_way(way: Array) -> void:
 		_guide = RunBot.new(room)
 		room.hero.control = (_guide as RunBot).think
 		return
+	if room is GameRing:
+		_guide = DuelBot.new(room, 3)
+		room.hero.control = (_guide as DuelBot).think
+		return
 	var guide := WayBot.new(room, way)
 	guide.fights = false
 	_guide = guide
@@ -620,6 +640,8 @@ func _physics_process(delta: float) -> void:
 		for f: Variant in room.foes:
 			if is_instance_valid(f):
 				f.rest_left = maxi(f.rest_left, 40)
+	if room is GameRing:
+		(room as GameRing).waits = studio and _alone >= IDLE
 	if mode == Mode.PLAY and room.hero.glad and (absf(room.hero.vel.x) > 0.3 or room.hero.vel.y < 0.0):
 		room.hero.glad = false
 	if _dials > 0:
@@ -646,6 +668,8 @@ func _physics_process(delta: float) -> void:
 		now.merge({"x": int(room.hero.position.x), "y": int(room.hero.position.y), "cx": c.x, "cy": c.y, "face": room.hero.facing})
 		if _runs():
 			now.merge({"metres": (room as GameRun).far, "best": GameRun.best})
+	if room is GameRing:
+		now.rounds = Array((room as GameRing).sim.wins)
 	var news := {}
 	for key: String in now:
 		if _was.get(key) != now[key]:

@@ -187,16 +187,17 @@
   }
 
   /** "make it an endless runner", "back to a room": another kind of game. */
-  var BOTH = /\brun(?:ning)?(?: and |-and-| ?'?n'? | ?& ?)(?:shoot|gun)(?:ing|ner|s)?\b/gi, HELLO = { 'endless-run': 'Endless run! He runs by himself. Jump, jump once more in the air, and cut.', 'run-shoot': 'Run and shoot! Point where you like and shoot. Hold the button longer for a big shot.', 'side-action': 'Back in the room. Find the light.', castle: 'A castle! You will see the light soon. Find the wings and the claws, then come back for it.' };
+  var BOTH = /\brun(?:ning)?(?: and |-and-| ?'?n'? | ?& ?)(?:shoot|gun)(?:ing|ner|s)?\b/gi, HELLO = { 'endless-run': 'Endless run! He runs by himself. Jump, jump once more in the air, and cut.', 'run-shoot': 'Run and shoot! Point where you like and shoot. Hold the button longer for a big shot.', 'side-action': 'Back in the room. Find the light.', castle: 'A castle! You will see the light soon. Find the wings and the claws, then come back for it.', duel: 'A duel! Walk away from him and you guard. When he is done, strike. Two rounds win.' };
+  var FIGHT = /^(?:(?:please|can|could|you|i|we|want|wanna|would|like|love|to|make|play|build|try|it|this|be|turn|into|give|me|let|have|now|small|real|2d|an?|the) )*(?:duels?(?: game)?|fight(?:ing|er)? game|fighter|(?:sword ?fight|1 ?v ?1|1 ?vs ?1|one (?:on|against|versus|vs) one|versus)(?: game| fight| duel)?)(?: please| now| instead)*$/;
   var KEEP = /^(?:(?:please|can|could|you|i|we|want|wanna|would|like|love|to|make|play|build|try|it|this|be|turn|into|give|me|let|have|now|small|big|dark|spooky|real|joined|an?|the) )*(?:castle(?: game| to explore| with (?:many |joined |more )?rooms)?|metroidvanias?(?: game)?|(?:castle |exploring |exploration )game)(?: please| now| instead)*$/;
-  function pickKind(t) { return KEEP.test(t) ? 'castle' : /\brunandshoot\b|\bshooters?\b|\bshooting game\b|\bshoot ?'?em ?up\b|\bgame (where|in which|with) .*\bshoots?\b/.test(t) && !NONE.test(t) ? 'run-shoot' : /\b(endless|infinite|never ?ending)\b.*\b(run\w*|game|road|way)\b|\b(runner|running) game\b|\bauto ?runner\b|^(make it |make it an? |an? )?endless$/.test(t) ? 'endless-run' : /\b(back to|make it|give me|into) (a|the|my) (normal )?(room|platformer|platform game)( game| again)?$|\bfind the light$|\bnot endless\b/.test(t) ? 'side-action' : ''; }
+  function pickKind(t) { return FIGHT.test(t) ? 'duel' : KEEP.test(t) ? 'castle' : /\brunandshoot\b|\bshooters?\b|\bshooting game\b|\bshoot ?'?em ?up\b|\bgame (where|in which|with) .*\bshoots?\b/.test(t) && !NONE.test(t) ? 'run-shoot' : /\b(endless|infinite|never ?ending)\b.*\b(run\w*|game|road|way)\b|\b(runner|running) game\b|\bauto ?runner\b|^(make it |make it an? |an? )?endless$/.test(t) ? 'endless-run' : /\b(back to|make it|give me|into) (a|the|my) (normal )?(room|platformer|platform game)( game| again)?$|\bfind the light$|\bnot endless\b/.test(t) ? 'side-action' : ''; }
   function kind(t, now) {
     var to = pickKind(t);
     if (!to) return null;
     var neg = /\b(?:no|not)(?: an?| the)? (endless|infinite|shooters?|shooting game|run ?and ?shoot|runandshoot)\b/.exec(t);
     if (neg && choices.kind(now) !== (/endless|infinite/.test(neg[1]) ? 'endless-run' : 'run-shoot')) t = t.replace(neg[0], ' ').trim(), to = pickKind(t);       // "a shooter, not an endless runner" asks for the first
     if (!to) return LEAVE;
-    if (to === choices.kind(now)) return { says: to === 'endless-run' ? 'It is an endless run already. Its Road has five dials.' : to === 'run-shoot' ? 'He runs and shoots already. Feel has dials for his gun.' : to === 'castle' ? 'This is a castle already. Three stand ready in Name, or draw your own.' : 'You are in the room already.', act: 'open', tool: to === 'run-shoot' ? 'feel' : to === 'castle' ? 'name' : 'room' };
+    if (to === choices.kind(now)) return { says: to === 'endless-run' ? 'It is an endless run already. Its Road has five dials.' : to === 'run-shoot' ? 'He runs and shoots already. Feel has dials for his gun.' : to === 'castle' ? 'This is a castle already. Three stand ready in Name, or draw your own.' : to === 'duel' ? 'It is a duel already. Its Stage has five dials, and three duels stand ready in Name.' : 'You are in the room already.', act: 'open', tool: to === 'run-shoot' ? 'feel' : to === 'castle' ? 'name' : 'room' };
     return { changes: { kind: to }, says: HELLO[to] };
   }
   /** Run and shoot: his gun, and who else is there beside the kettles. */
@@ -311,6 +312,31 @@
     for (var far = 11; far > 3; far--) { var at = x + way * far; if ([-1, 0, 1].every(function (i) { return rooms.at(room, at + i, y) === '.' && rooms.at(room, at + i, y + 1) === '#' && rooms.at(room, at + i, y - 3) === '.'; })) return rooms.put(room, at, y, 'B', kind).room; }
     return null;
   }
+  /** A duel: five dials. Only what is said with nothing but these words is understood; with one word more he asks, or the other rules look at it. */
+  var RING = { rival: 'rival opponent enemy foe computer cpu fighter gatekeeper he him his', health: 'health life lives hp hearts', harm: 'damage hurts hurt hits hit blows cuts', clock: 'round rounds clock time timer seconds', stage: 'stage bridge arena ring plank' },
+    BOUTUPS = 'better stronger harder smarter tougher more longer bigger wider larger strong hard good tough long wide big smart much high higher', BOUTDOWNS = 'easier weaker dumber softer worse less shorter smaller narrower lower easy weak soft short small narrow little bad low calmer calm',
+    BOUTTALK = 'the a an my is are it its make made give me i want we please can could you now for of with and to be have let get this that very really even bit lot way far too not so enough fight fights fighting duel level on in at them us by each both both ones one other guy',
+    BOUTSAYS = { rival: ['He is better now.', 'He goes easier on you now.'], health: ['Both stand more blows now.', 'A few blows, and it is over.'], harm: ['It hurts more now.', 'It hurts less now.'], clock: ['The rounds are longer now.', 'The rounds are shorter now.'], stage: ['A wider stage.', 'A narrower stage: no room to run away.'] };
+  var bag = function (s) { var o = {}; s.split(' ').forEach(function (w) { o[w] = true; }); return o; }, BUP = bag(BOUTUPS), BDOWN = bag(BOUTDOWNS), BTALK = bag(BOUTTALK), BTHING = {};
+  Object.keys(RING).forEach(function (k) { RING[k].split(' ').forEach(function (w) { BTHING[w] = k; }); });
+  function bout(t, now) {
+    if (!now.bout || words.question(t)) return null;
+    var list = t.replace(/'s\b|[^a-z0-9 ]/g, ' ').split(' ').filter(Boolean), things = [], up = 0, n = null, odd = false, c = {}, k, v;
+    list.forEach(function (w) { if (/^\d+$/.test(w)) { odd = odd || n !== null; n = +w; } else if (BTHING[w]) { if (things.indexOf(BTHING[w]) < 0) things.push(BTHING[w]); } else if (BUP[w]) up += up < 0 ? 0 : 1; else if (BDOWN[w]) up = -1; else if (!BTALK[w]) odd = true; });
+    if (odd) return null;
+    if (things.length > 1) things = things.filter(function (x) { return x !== 'rival'; });                             // "the rival hits too hard" is about his blows, "his health" about health
+    if (/\blevel \d\b/.test(t) && (!things.length || things[0] === 'rival')) { if (n < 1 || n > 5) return { says: 'He has five levels, 1 to 5.', pose: 'think' }; k = 'rival'; v = n <= 2 ? (n - 1) * 50 : Math.round(50 + (n - 2) / 3 * 50); }
+    else if (things.length === 1 && things[0] === 'clock' && n !== null && /\bseconds?\b/.test(t)) { k = 'clock'; v = Math.round(n <= 60 ? (n - 20) / 40 * 50 : 50 + (n - 60) / 40 * 50); }
+    else {
+      if (!up && !/\bno\b/.test(t) || things.length > 1) return null;
+      k = things[0] || (/\b(easier|harder|easy|hard)\b/.test(t) ? 'rival' : ''); if (!k) return null;
+      if (/\btoo\b/.test(t)) up = -up; if (/\bnot (?:so |as |that )?(?!enough)\w+/.test(t) && !/\btoo\b/.test(t)) up = -up;
+      if (n !== null) { v = n; } else v = now.bout[k] + (up < 0 ? -1 : 1) * (/\b(much|lot|way|far)\b/.test(t) && !/\btoo much\b/.test(t) ? 40 : 25);
+    }
+    v = Math.min(Math.max(v, 0), 100); if (v === now.bout[k]) return { says: 'That is as far as it goes.', pose: 'think' };
+    c[k] = v; return { changes: { bout: c }, n: 1, says: BOUTSAYS[k][v > now.bout[k] ? 0 : 1] };
+  }
+
   /** More or fewer things on the road. */
   var ON = [['foes', /\b(foes?|enem(y|ies)|monsters?|badd(y|ies))\b/], ['boxes', /\b(box(es)?|crates?)\b/], ['spikes', /\b(spikes?|traps?|thorns?)\b/], ['holes', /\b(holes?|gaps?|pits?)\b/], ['coins', /\b(coins?|gold|money)\b/]];
   function road(t, now) {
@@ -337,6 +363,7 @@
   }
   function easier(easy, now) {
     if (now.road) return ease(easy, now);
+    if (now.bout) return bout(easy ? 'an easier rival' : 'a harder rival', now);
     return exact.things(!easy ? 'more foes' : rooms.count(now.room, 'f') || !rooms.count(now.room, '^') ? 'fewer foes' : 'fewer spikes', now);
   }
 
@@ -356,7 +383,7 @@
     if (namer || !(NOT.test(said) && !ENOUGH.test(said) && !GONE.test(t) && !tooMuch)) {
       if ((found = name(t, raw))) return found;
       if ((found = kind(t, now))) return found.changes && world(t, now, found) || found;
-      if ((found = road(t, now) || now.gun && shooting(t, now) || now.halls && keeping(t, now))) return found;
+      if ((found = bout(t, now) || road(t, now) || now.gun && shooting(t, now) || now.halls && keeping(t, now))) return found;
     }
     if (/^(undo|go back|take (that|it) back|back)\b/.test(t)) return UNDO.test(t) ? { act: 'undo', says: 'Taken back.' } : { says: 'I can take back the last thing that was changed, whatever it was. Shall I?', offers: [{ label: 'Undo', act: 'undo' }], pose: 'think' };
     if (/^redo\b/.test(t)) return { act: 'redo', says: 'There it is again.' };
@@ -365,8 +392,8 @@
     if (/\b(empty|blank|clear|new) (room|level|page)\b|\bclear (the )?(room|level)\b/.test(t) && !/\b(?:don'?t|do not|never) (?:\w+ )?(?:clear|empty|blank)\b/.test(t)) return { changes: { room: rooms.empty(now.kind) }, says: 'A clean room. Draw your first block. Undo brings the old one back.' };
     if ((found = SHELF.filter(function (s) { return s[0].test(t); })[0])) return { act: found[1], says: '' };
     if (/^((delete|remove|clear|erase|reset|empty) (everything|it all|all)|(clear|reset|empty) (the|my|this) (whole )?game|reset)$/.test(t)) return { says: 'Shall I clear the room, or begin a new game? This one stays in your list.', offers: [{ label: 'Clear the room', say: 'clear the room' }, { label: 'A new game', act: 'new' }], pose: 'think' };
-    var to = /^(?:(?:i|we|please|can|you|want|to|let'?s|give|me|make|it|play|start|begin|load|open|show|see|go|into|choose|pick|with|take|try|do|a|the|room|like|level|now) +)*(?:the +)?(first steps|climb|coin run|hall of hammers|long way|over the roofs|steam yard|up the chimney|old castle|down the well|well|two towers)( +(?:room|level|please|one))*$/.exec(t); if (to && !now.halls && /^(?:old castle|down the well|well|two towers)$/.test(to[1]) && !/^(?:down the well|the old castle|the two towers)$/.test(t)) to = null;      // "make two towers" is something to draw
-    if (to) { var begins = Object.assign({}, all.starts, all.games['run-shoot'].starts, all.games.castle.starts); to = to[1] === 'well' ? 'well' : Object.keys(begins).filter(function (k) { return begins[k].name.toLowerCase().replace(/^the /, '') === to[1]; })[0]; return { act: 'begin', start: to, says: '' }; }
+    var to = /^(?:(?:i|we|please|can|you|want|to|let'?s|give|me|make|it|play|start|begin|load|open|show|see|go|into|choose|pick|with|take|try|do|a|the|room|like|level|now) +)*(?:the +)?(first steps|climb|coin run|hall of hammers|long way|over the roofs|steam yard|up the chimney|old castle|down the well|well|two towers|moon bridge|two of a kind|on the plank)( +(?:room|level|please|one))*$/.exec(t); if (to && !now.halls && /^(?:old castle|down the well|well|two towers)$/.test(to[1]) && !/^(?:down the well|the old castle|the two towers)$/.test(t)) to = null;      // "make two towers" is something to draw
+    if (to) { var begins = Object.assign({}, all.starts, all.games['run-shoot'].starts, all.games.castle.starts, all.games.duel.starts); to = to[1] === 'well' ? 'well' : Object.keys(begins).filter(function (k) { return begins[k].name.toLowerCase().replace(/^the /, '') === to[1]; })[0]; return { act: 'begin', start: to, says: '' }; }
     if (/^(?:(?:please|can|could|you|let'?s|i|we|want|wanna|would|like|to|start|make|begin|create|open|do|have|give|me|now|with|an?|the|whole|completely|brand|all) )*(?:new|another) (?:game|play)(?: (?:please|now))*$|^new game\b/.test(t)) return { act: 'new', says: 'A fresh game.' };
     if (/^((start|begin) (all )?over|begin again|start from (scratch|zero|nothing))( again)?$/.test(t)) return { says: 'Play it again from the start, or begin a new game? This one stays in your list.', offers: [{ label: 'Play again', act: 'play' }, { label: 'A new game', act: 'new' }], pose: 'think' };
     if (KEPT.test(t)) return LEAVE;
@@ -430,10 +457,12 @@
   }
 
   var NOROOM = { changes: {}, says: 'In an endless run there is no room to draw. The road lays itself, and Road has a dial for foes, boxes, spikes, holes and coins.', offers: [{ label: 'Open Road', act: 'open', tool: 'room' }, { label: 'Back to a room', say: 'back to a room' }] };
+  var NOSTAGE = { changes: {}, says: 'A duel has one rival and a stage, no room to draw. Stage has dials for him, health, damage, time and width.', offers: [{ label: 'Open Stage', act: 'open', tool: 'room' }, { label: 'Back to a room', say: 'back to a room' }] };
   var HOW = { time: function (w) { return pick(w, TIMES); }, ink: function (w) { return pick(w, COLOURS); }, air: function (w) { return pick(w, WORLDCOLOURS); }, inks: TINTS };
   /** One wish, and then a look at what came of it (named.js): when something else has changed than what was named, he has not understood it, and nothing is changed. */
   function sure(p, now) {
     var r = one(p, now), miss;
+    if (now.bout && r && (r.changes && r.changes.room && !r.changes.kind || !Object.keys(r.changes || {}).length && /^There (?:is|are) (?:no|\d+) (?:foe|coin|spike)/.test(r.says))) return NOSTAGE;
     if (now.road && r && !Object.keys(r.changes || {}).length && /^There (?:is|are) (?:no|\d+) (?:foe|coin|spike)/.test(r.says)) return NOROOM;            // he would count a room that nobody sees
     if (r && !r.changes && ALREADY.test(r.says)) { miss = named.left(p, now, now, HOW); return miss.words.length ? Object.assign({}, r, { says: r.says + ' With "' + miss.words[0] + '" I don\'t know what to do.', left: miss.words }) : r; }      // "red night" in the night: the red is not there, and that has to be said
     if (r && !r.changes && /^There (?:is|are) \d+ .* already\./.test(r.says) && (miss = named.where(low(p)))) return Object.assign({}, r, { says: r.says + ' "' + miss + '" I can not choose. In Room you put things where you like.', left: [miss] });
@@ -472,6 +501,12 @@
   function plain(text, now, how) {
     if (now.gun) how = Object.assign({}, how, { gun: true });
     if (now.halls) how = Object.assign({}, how, { halls: true });
+    if (now.bout) {
+      var ask = low(text), thumbs = how && how.touch;
+      if (/^(how|what|where|when)\b.*\b(win|won|finish|beat|goal|the end|point)\b/.test(ask)) return whole({ says: 'Win two rounds. Guard when he winds up, and strike when he is done.', offers: [{ label: 'Play', act: 'play' }, { label: 'Show me', act: 'way' }] });
+      if (/^(how|what|which)\b.*\b(play|control\w*|jump|keys?|buttons?|hit|cut|guard|block|throw|wave|walk)\b/.test(ask) && !/\b(high|fast|far)\b/.test(ask)) return whole({ says: thumbs ? 'Walk away from him and you guard. Cut is quick, Hard is strong, Wave costs a part of the bar, Throw takes whoever only guards.' : 'Arrows walk and jump, away from him guards. X cuts, C cuts hard, V sends a wave, F throws. Down and V with a full bar: the great blow.', offers: [{ label: 'Play', act: 'play' }, { label: 'Show me', act: 'way' }] });
+      ask = heardOf(text, now, how); return ask.says === NOSTAGE.says ? whole(NOSTAGE) : ask;
+    }
     if (!now.road) return heardOf(text, now, how);
     var t = low(text), touch = how && how.touch;                             // a road has no light and no room of one's own
     if (/^(how|what|where|when)\b.*\b(win|won|finish|beat|goal|the end|light|point)\b/.test(t)) return whole({ says: 'It has no end. See how far you come: every 100 metres stands a lamp, and a flag where you were at your best.', offers: [{ label: 'Play', act: 'play' }, { label: 'Show me', act: 'way' }] });

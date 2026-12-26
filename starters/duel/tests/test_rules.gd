@@ -4,7 +4,12 @@ extends TestKit
 ## A whole duel: test_play.gd.
 
 const MOST: float = 0.5                ## part of a full bar that one row of hits may take, whatever happens
-const ONE_TRICK: int = 8               ## of 16 duels that somebody may win against level 3 who knows only one blow
+const ONE_TRICK: int = 4               ## of 8 duels that somebody may win against level 3 who knows only one blow, from wherever he strikes
+const PLACES: Array[int] = [-80, 200, 500]      ## mm from the end of its reach at which he strikes
+const SEEN: float = 14.0               ## px that the box of a blow may end beside the point of the blade in the picture
+
+## True: his numbers come from the dials of Remi Studio, not from here. Then a duel that is too short, too long or unfair is told, not red.
+const OWN_FEEL: bool = false
 
 var game: GameMain
 var ring: GameRing
@@ -26,9 +31,18 @@ func run() -> void:
 	await _reaches()
 	await _answers()
 	await _picture()
+	await _draws()
 	await _hints()
 	await _pause()
 	DirAccess.remove_absolute(GameMain.settings_file)
+
+
+## Fairness is red here, and only told where somebody turned the dials himself.
+func _fair(good: bool, what: String) -> void:
+	if good or not OWN_FEEL:
+		check(good, what)
+	else:
+		print("NOT RED, for you chose it so: %s" % what)
 
 
 func _again(gap: int = 0) -> void:
@@ -50,15 +64,17 @@ func _whole() -> void:
 	for who in 2:
 		var f := GameBout.fighter(who)
 		var wrong := f.problems().filter(func(p: String) -> bool: return not GameBout.WITHOUT.any(func(w: String) -> bool: return p.ends_with("has no " + w)))
-		check(wrong.is_empty(), "%s: fair, whole and without an endless row of hits %s" % [f.id, wrong])
+		_fair(wrong.is_empty(), "%s: fair, whole and without an endless row of hits %s" % [f.id, wrong])
 		for id: String in GameBout.PEOPLE[who].moves:
 			check(GameBout.MOVES.has(id), "%s changes a move that exists: %s" % [f.id, id])
 	var rules := GameBout.rules()
 	for key: String in GameBout.RULES:
 		check(key in rules, "the rules know the number '%s'" % key)
-	var stage := GameData.ROOM[0].length() * GameData.TILE
-	check(rules.half_x * 2 * GameBout.PX + 60.0 <= stage, "the walls of the rules stand inside the room (%d px of %d)" % [int(rules.half_x * 2 * GameBout.PX), stage])
-	check(rules.max_gap * GameBout.PX + 40.0 <= GameData.PICTURE.x, "both always fit into the picture (at most %d px apart, it is %d wide)" % [int(rules.max_gap * GameBout.PX), GameData.PICTURE.x])
+	var room := Vector2i(GameData.ROOM[0].length(), GameData.ROOM.size()) * GameData.TILE
+	check(GameData.ROOM.all(func(line: String) -> bool: return line.length() == GameData.ROOM[0].length()), "all rows of ROOM are equally long")
+	check(room.x >= GameData.PICTURE.x and room.y >= GameData.PICTURE.y, "ROOM (%s px) is at least as large as the PICTURE (%s)" % [room, GameData.PICTURE])
+	check(rules.half_x * 2 * GameBout.PX <= room.x - 60 and rules.half_x * 2 > rules.start_gap, "the walls of the rules stand inside the room, and both have room to begin")
+	check(rules.hop_vy < rules.jump_vy, "up only tapped is a lower jump than up held")
 
 
 ## Every picture that the rules can ask for lies in both sheets, and these are baked from the bodies as they are now.
@@ -96,31 +112,35 @@ func _combos() -> void:
 		for all: bool in [false, true]:
 			var worst: Dictionary = FightLab.new(GameBout.fighter(who), GameBout.fighter(1 - who)).search({"width": 6, "wall": all, "counter": all, "meter": all})
 			var part := float(worst.damage) / GameBout.fighter(1 - who).hp
-			check(part <= MOST, "%s: the longest row of hits%s takes %d %% of a bar, at most %d: %s" % [GameBout.PEOPLE[who].id, " with everything" if all else "", int(part * 100), int(MOST * 100), worst.path])
+			_fair(part <= MOST, "%s: the longest row of hits%s takes %d %% of a bar, at most %d: %s" % [GameBout.PEOPLE[who].id, " with everything" if all else "", int(part * 100), int(MOST * 100), worst.path])
 
 
-## Somebody who knows one blow and walks up to do it again and again does not win against level 3.
+## Somebody who knows one blow and walks up to do it again and again does not win against level 3, wherever he strikes from.
 func _tricks() -> void:
 	for id: String in GameBout.MOVES:
 		var m := GameBout.fighter(0).get_move(id)
 		if m.from == FightMove.From.AIR or m.meter_cost > 0 or m.motion != 0:
 			continue
-		var won := 0
-		for n in 16:
-			var sim := GameBout.sim(n + 1)
-			var mind := FightCpu.new(3, sim.rng)
-			var wait := 0
-			while sim.phase_id != FightSim.OVER and sim.step_no < 15000:
-				var me := sim.fighters[0]
-				var on := FightInput.RIGHT if me.looks_right else FightInput.LEFT
-				var down := FightInput.DOWN if m.dir == 2 else 0
-				wait -= 1
-				var near := sim.gap < m.reach(sim.rules.hurt_radius) - 80
-				if near and wait <= 0:
-					wait = 8
-				sim.step((m.buttons | down if wait > 5 else down) if near else on, mind.think(sim, 1))
-			won += int(sim.winner == 0)
-		check(won <= ONE_TRICK, "only '%s', again and again, wins %d of 16 duels, at most %d" % [id, won, ONE_TRICK])
+		for place: int in PLACES:
+			var won := 0
+			var came := 0
+			for n in 8:
+				var sim := GameBout.sim(n + 1)
+				var mind := FightCpu.new(3, sim.rng)
+				var wait := 0
+				while sim.phase_id != FightSim.OVER and sim.step_no < 15000:
+					var me := sim.fighters[0]
+					var on := FightInput.RIGHT if me.looks_right else FightInput.LEFT
+					var way: int = {2: FightInput.DOWN, 3: FightInput.DOWN | on, 6: on, 4: FightInput.LEFT + FightInput.RIGHT - on}.get(m.dir, 0)
+					wait -= 1
+					var near := sim.gap < m.reach(sim.rules.hurt_radius) + place
+					if near and wait <= 0:
+						wait = 8
+					sim.step((m.buttons | way if wait > 5 else way) if near else on, mind.think(sim, 1))
+					came += int(me.state == FightBody.State.ATTACK and me.move().id == id and me.t == 1)
+				won += int(sim.winner == 0)
+			check(came > 0, "'%s' comes when its buttons are pressed" % id)
+			_fair(won <= ONE_TRICK, "only '%s', again and again from %d mm, wins %d of 8 duels, at most %d" % [id, m.reach(260) + place, won, ONE_TRICK])
 
 
 ## Somebody who knows two buttons, cut and great cut, and only walks towards the other one wins against level 1, and something happens at once. Level 5 is
@@ -142,9 +162,9 @@ func _beginner() -> void:
 					hit = sim.step_no
 			won[i] += int(sim.winner == 0)
 			first = maxi(first, hit)
-	check(won[0] >= 6, "with two buttons one wins %d of 8 duels against level 1" % won[0])
-	check(won[1] <= 2, "and %d of 8 against level 5" % won[1])
-	check(first < 60 * 10, "the first blow falls within ten seconds, at the latest after %.1f" % (first / 60.0))
+	_fair(won[0] >= 6, "with two buttons one wins %d of 8 duels against level 1" % won[0])
+	_fair(won[1] <= 2, "and %d of 8 against level 5" % won[1])
+	_fair(first < 60 * 10, "the first blow falls within ten seconds, at the latest after %.1f" % (first / 60.0))
 
 
 ## The same number and the same buttons are the same duel, step by step.
@@ -172,8 +192,8 @@ func _reaches() -> void:
 			var far := 0.0
 			for i in 5:
 				far = maxf(far, (art.points(clip, "active", i / 4.0).get("tip", Vector2.ZERO) as Vector2).x)
-			var box := m.far * GameBout.PX
-			check(absf(far - box) < 26.0, "%s, %s: the box ends at %d px, the blade is seen up to %d" % [GameBout.PEOPLE[who].id, m.id, int(box), int(far)])
+			var box := (m.far + GameBout.rules().hurt_radius) * GameBout.PX        # so far away may the middle of the other one be
+			check(absf(far - box) < SEEN, "%s, %s: it hits up to %d px, the blade is seen up to %d" % [GameBout.PEOPLE[who].id, m.id, int(box), int(far)])
 
 
 ## What answers what: away guards a cut, not a low one; down and away guards that; a throw takes whoever guards; a jump goes over a wave.
@@ -211,14 +231,37 @@ func _answers() -> void:
 
 ## Both stay in the picture, wherever they stand.
 func _picture() -> void:
-	for x: Array in [[-5400, 1200], [-1200, 5400], [-3300, 3300], [4000, 5400]]:
+	var end: int = GameBout.rules().half_x
+	var gap: int = GameBout.rules().max_gap
+	for x: Array in [[-end, gap - end], [end - gap, end], [-gap / 2, gap / 2], [end - 1400, end], [end, -end]]:
 		await _again()
 		ring.sim.fighters[0].x = x[0]
 		ring.sim.fighters[1].x = x[1]
 		await frames(4)
 		var view := Rect2(ring.camera.view())
 		for who: ActBody in [ring.hero, ring.rival]:
-			check(view.grow(-8).has_point(who.middle()), "at %s both are seen: %s in %s" % [x, who.middle(), view])
+			check(view.grow(-2).encloses(Rect2(who.middle() - Vector2(16, 30), Vector2(32, 60))), "at %s both are seen whole: %s in %s" % [x, who.middle(), view])
+
+
+## Both fall in the same step, twice: nobody has won, and it is said so. A wave without a bar is refused, and one hears it.
+func _draws() -> void:
+	await _again(1200)
+	for i in 2:
+		ring.sim.fighters[0].hp = 0
+		ring.sim.fighters[1].hp = 0
+		await frames(4)
+		check(ring._say == "DRAW", "both down: it is called a draw: %s" % ring._say)
+		for k in 600:
+			await physics_frame
+			if ring.sim.phase_id == FightSim.FIGHT or game.mode != GameMain.Mode.PLAY:
+				break
+	check(game.mode == GameMain.Mode.LOST and ring.says_end(false) == GameData.WORDS.draw, "and at the end it says so too")
+	await _again(2600)
+	SndBox.forget_counts()
+	held = ActInput.SHOOT
+	await frames(3)
+	held = 0
+	check(ring.sim.shots.is_empty() and SndBox.count("block") > 0, "a wave without a bar does not fly, and one hears why")
 
 
 func _hints() -> void:
@@ -236,6 +279,9 @@ func _hints() -> void:
 		await frames(4)
 		held = 0
 		await frames(60)
+	ring.sim.fighters[0].meter = 1000
+	await frames(3)
+	check(GameData.HINTS.get(ring._shown, {}).get("until", "") == "super", "with a full bar the great blow is shown")
 	check(ring.learned.has("cut") and ring.learned.has("heavy") and not GameData.HINTS.get(ring._shown, {}).get("until", "") in ["cut", "heavy"], "what he has done is not shown any more %s" % [ring.learned.keys()])
 
 
@@ -250,4 +296,15 @@ func _pause() -> void:
 	await tap("game_pause")
 	await frames(10)
 	check(game.mode == GameMain.Mode.PLAY and ring.sim.step_no > step, "and go on")
+	await tap("game_pause")
+	ring.hero.control = ActInput.read
+	Input.action_press("act_jump")                     # GO ON, and the thumb stays on it
+	await frames(12)
+	check(game.mode == GameMain.Mode.PLAY and ring.sim.fighters[0].y == 0, "the button that closed the menu is no jump")
+	Input.action_release("act_jump")
+	await frames(3)
+	Input.action_press("act_jump")
+	await frames(10)
+	check(ring.sim.fighters[0].y > 0, "the next press is one")
+	Input.action_release("act_jump")
 	GameRing.number = 0

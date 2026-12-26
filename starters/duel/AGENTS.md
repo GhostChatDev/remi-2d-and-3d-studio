@@ -23,15 +23,15 @@ A Godot 4.7 duel seen from the side: two with blades on one stage, guard, throw,
 | Wish | Place |
 |---|---|
 | How good the rival is: `RIVAL`, 1 to 5 | `game/bout.gd` |
-| Damage, speed, reach, health, rounds, clock | `MOVES`, `PEOPLE`, `RULES` there |
-| Words, hints, thumbs, picture size, stage | `game/data.gd` |
+| Damage, reach, health, rounds, clock; all at once: `TIMES` | `MOVES`, `PEOPLE`, `RULES` there |
+| His run and jump, words, hints, thumbs, picture, how wide the stage is (`ROOM`) | `game/data.gd` |
 | Moves as pictures: guard, throw, falling | `game/steps.gd`, then bake both bodies |
 | Bars, calls, camera, what a hit does | `game/ring.gd` |
 | The place behind: colours, light | `game/place.gd`; see and bake: its first lines |
 | Title, menus | `game/hud.gd`, `game/main.gd` |
 | Free bodies, moves, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, then `-- add <name>` |
 
-Try: `RIVAL` 5. `"damage"` of `heavy` 200. `"round_steps"` 60 * 20. After each: `check rules`. It says when a row of hits takes half a bar, one blow alone wins, or a blade looks longer than it hits.
+Try: `RIVAL` 5. `"damage"` of `heavy` 200. `"round_steps"` 60 * 20. After each: `check rules`. It says when a row of hits takes half a bar, one blow alone wins, or a blade hits where one does not see it. After a change of `ROOM` or `PICTURE` bake the place.
 New blow: a line in `MOVES` with a clip that both bodies have; a new picture goes into `steps.gd`.
 
 ## Next jobs: read only these sections

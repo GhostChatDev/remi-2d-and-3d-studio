@@ -26,11 +26,11 @@
   /** Which parts of a game are not as before. */
   function parts(was, now) {
     var out = C.kind(was) !== C.kind(now) ? ['kind'] : [];
-    ['name', 'hero', 'world', 'room', 'feel', 'road', 'gun', 'halls', 'sound', 'noises', 'moves'].forEach(function (k) { if (!same(was[k], now[k])) out.push(k); });
+    ['name', 'hero', 'world', 'room', 'feel', 'road', 'gun', 'halls', 'bout', 'sound', 'noises', 'moves'].forEach(function (k) { if (!same(was[k], now[k])) out.push(k); });
     return out;
   }
   /** What decides how a game plays: the same rules, the same walk to the light. */
-  function rules(g) { return JSON.stringify([C.kind(g), runs(g) ? 0 : g.room, g.feel, g.road, g.gun, g.halls]); }
+  function rules(g) { return JSON.stringify([C.kind(g), runs(g) ? 0 : g.room, g.feel, g.road, g.gun, g.halls, g.bout]); }
   /** Which signs of a room are not as before: [[x, y], ...]. */
   function cells(was, now) {
     var out = [];
@@ -50,6 +50,7 @@
   /** What the second picture shows: {views, near, words}. views: for the game, beside the start. near: the hero from near, and in the place of which of the two. */
   function second(now, was) {
     var diff = was ? parts(was, now) : ['kind'], hero = diff.indexOf('hero') >= 0 || diff.indexOf('moves') >= 0, room = diff.indexOf('room') >= 0, other = diff.indexOf('kind') >= 0, at;
+    if (now.bout) return { views: [], near: hero && !other ? 1 : -1, words: hero && !other ? 'the hero from near' : '' };      // both always stand in the first one
     if (!other && diff.indexOf('road') < 0 && (!room || runs(now))) return { views: [], near: hero ? 1 : -1, words: hero ? 'the hero from near' : '' };
     if (runs(now)) return { views: ['busy' + (other ? '' : Object.keys(now.road).filter(function (k) { return now.road[k] > was.road[k]; }).map(function (k) { return ROAD[k]; }).join(''))], near: hero && !other ? 0 : -1, words: 'a piece of the road farther on' };
     var list = !other ? cells(was.room, now.room) : [];
@@ -74,7 +75,7 @@
   function gather(g, seen, search, tried, more) {
     var l = leap(g), s = seen && seen.start, f = { kind: C.kind(g), hero: g.hero, world: g.world, start: null, light: null, things: null, near: {}, play: null }, block = function (p) { return [Math.floor(p[0] / T), Math.round(p[1] / T) - 1]; };
     f.jump = runs(g) ? { high: tenth((seen ? seen.jump : C.numbers(g.feel).jump_height) / T) } : l; f.run = tenth((seen ? seen.run : C.numbers(g.feel).run_speed) * 60 / T);
-    if (runs(g)) f.road = g.road;
+    if (g.bout) f.bout = g.bout; else if (runs(g)) f.road = g.road;
     if (search) f.light = { reached: !!search.way, legs: search.way ? search.way.filter(function (k) { return k.length > 2; }).length : 0, foes: search.foes, why: search.start === 'ground' ? '' : search.start };
     if (seen) {
       f.start = { x: block(s)[0], y: block(s)[1], in: seen.hero.in };
@@ -85,9 +86,9 @@
         var best = list.slice().sort(function (a, b) { return Math.hypot(a[0] - s[0], a[1] - s[1]) - Math.hypot(b[0] - s[0], b[1] - s[1]); })[0];
         f.things[name] = list.length; f.near[name] = [Math.round((best[0] - s[0]) / T), Math.round((s[1] - best[1]) / T)];
       });
-      if (runs(g)) f.long = Math.round(seen.size[0] / T);
+      if (g.road) f.long = Math.round(seen.size[0] / T);
     }
-    if (tried && tried.end) f.play = { end: tried.end, seconds: tried.time, hits: tried.hits, falls: tried.falls, hearts: tried.hearts, coins: tried.coins, foesLeft: tried.foes, passes: tried.hand === 'passes', metres: tried.metres, x: Math.floor(tried.x / T), y: Math.round(tried.y / T) - 1, alone: tried.walk && !tried.walk.late ? tried.walk.there : tried.end === 'light' ? true : null };
+    if (tried && tried.end) f.play = { end: tried.end, seconds: tried.time, hits: tried.hits, falls: tried.falls, hearts: tried.hearts, rounds: tried.rounds, coins: tried.coins, foesLeft: tried.foes, passes: tried.hand === 'passes', metres: tried.metres, x: Math.floor(tried.x / T), y: Math.round(tried.y / T) - 1, alone: tried.walk && !tried.walk.late ? tried.walk.there : tried.end === 'light' ? true : null };
     return Object.assign(f, more);
   }
 
@@ -96,6 +97,7 @@
   function tint(k) { return all.colours[k] ? all.colours[k].name.toLowerCase() : 'as painted'; }
   function told(p) {
     var hurt = (p.hits ? 'hit ' + times(p.hits) : 'never hit') + (p.falls ? ', fell ' + times(p.falls) : '');
+    if (p.rounds) return (p.end === 'light' ? 'won ' : p.end === 'down' ? 'lost ' : 'had ') + p.rounds.join(' to ') + ' after ' + p.seconds + ' s, ' + hurt;
     if (p.end === 'light') return 'came to the light after ' + p.seconds + ' s, ' + hurt + ', ' + many(p.hearts, 'heart') + ' left' + (p.passes ? '. He ran past the foes: fighting them he got nowhere' : '');
     if (p.end === 'far') return 'ran ' + p.metres + ' metres and could have gone on, ' + hurt;
     if (p.end === 'late') return 'was still playing when the time to look was over (' + p.seconds + ' s played)';
@@ -109,7 +111,8 @@
     if (f.changed && f.changed.length === 0) out.push('Nothing in the game has changed.');
     out.push('The hero is ' + h.name + ': ' + h.zones[0][0].toLowerCase() + ' ' + tint(f.hero.main) + ', ' + h.zones[1][0].toLowerCase() + ' ' + tint(f.hero.second) + '. The place is ' + all.moods[f.world.mood].name + ', ' + all.times[f.world.time].name.toLowerCase() + '.');
     out.push('He jumps ' + f.jump.high + ' blocks high' + (f.jump.far ? ' and ' + f.jump.far + ' far' : '') + ' and runs ' + f.run + ' blocks a second.');
-    if (t) {
+    if (f.bout) out.push('It is a duel on a stage, one against one. Rival ' + f.bout.rival + ', health ' + f.bout.health + ', damage ' + f.bout.harm + ', time of a round ' + f.bout.clock + ', width of the stage ' + f.bout.stage + ', each 0 to 100, 50 as tested.');
+    if (t && !f.bout) {
       Object.keys(t).forEach(function (k) { n.push(many(t[k], k) + (runsHere(f) ? '' : ' (the nearest ' + where(f.near[k]) + ')')); });
       out.push((runsHere(f) ? 'On the first ' + f.long + ' metres: ' : 'In the room, seen from the start: ') + (n.join(', ') || 'nobody and nothing') + '.');
     }

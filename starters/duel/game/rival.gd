@@ -9,7 +9,7 @@ var clock: int = 40                    # he does not breathe in time with the he
 static func enter() -> GameRival:
 	var f := GameRival.new()
 	f.setup(GameData.FOE.kind, (KINDS[GameData.FOE.kind] as Dictionary).merged(GameData.FOE, true))
-	SprSkin.wear(f, SprSheet.open("res://art/foe"))
+	SprSkin.wear(f, SprSheet.open(GameData.PLACE.get_base_dir().path_join("foe")))       # it lies beside the pictures of the place
 	SndLayers.listen(f, {"as": "foe", "foe_land_3": "thud_3 | cloth_big"})
 	return f
 

@@ -44,7 +44,8 @@
     'hero frog knight witch wanderer tin nettle character player skin coat armour armor hood cape apron pencil scarf feather suit clothes colour color coloured colored ' +
     'world place sky time night day morning evening noon midday midnight sunset sunrise dawn dusk spring magic dark darker bright brighter sunny mist misty fog foggy forest meadow ember autumn lilac desert moonlight ' +
     'blue green red purple violet pink rose orange yellow golden sand beige brown white silver grey gray black turquoise teal cyan navy pale deep endless runner runandshoot normal tested usual');
-  var KEEPS = set('umbrella umbrellas seat seats chair chairs stool stools bench benches wing wings claw claws dive dives castle damage hurt hurts takes save point points health life start beginning'), halls = false;      // what is known only in a castle
+  var KEEPS = set('umbrella umbrellas seat seats chair chairs stool stools bench benches wing wings claw claws dive dives castle damage hurt hurts takes save point points health life start beginning'), halls = false, bouts = false,      // what is known only in a castle, and only in a duel
+    BOUTS = set('rival rivals opponent computer cpu fighter gatekeeper duel fight fighting health life lives hp hearts damage hurt hurts cuts round rounds clock timer seconds stage bridge arena ring plank smarter tougher dumber wider narrower wide narrow better worse longer shorter larger his level');
   var TINT = /\b(blue|green|red|purple|violet|lilac|pink|rose|orange|gold|golden|yellow|sand|beige|brown|white|silver|gr[ae]y|black|turquoise|teal|cyan)\b/g, NAMED = /\b(call|name|rename|title|called)\b.*$/;
   var UNSURE = /\bbut not\b(?! (too|so)\b)|(?!\bsounds? like\b)\b\w+ like (a|an|the|on|in)\b/;
   /** "to loud" is too loud. */
@@ -71,7 +72,7 @@
     if (has(changes, 'name')) t = nameless(t, changes.name.toLowerCase());
     if (UNSURE.test(t)) return false;
     if (!inked(t, changes)) return false;
-    return t.replace(/'/g, '').split(/[^a-z]+/).every(function (w) { return !w || USED[w] || halls && KEEPS[w] || /^(s|t|x|px)$/.test(w); });
+    return t.replace(/'/g, '').split(/[^a-z]+/).every(function (w) { return !w || USED[w] || halls && KEEPS[w] || bouts && BOUTS[w] || /^(s|t|x|px)$/.test(w); });
   }
   function inked(t, changes) {
     var inks = (t.match(TINT) || []).length;                                   // "a black knight in a red world": two colours want two places
@@ -93,7 +94,7 @@
     var t = named.apart(named.clear(words.abroad(text) || words.hear(text, true) || words.quick(text) || text)).toLowerCase(), odd, cut, all;
     if (RISK.test(t) || !inked(t, changes) || /\b(?:don'?t|do not|never|stop)\b(?! (?:mind|change|touch))/.test(t) || BIG.test(halls ? t.replace(/\bdouble jumps?\b/g, ' ') : t) || /\bno (?!more|less)[a-z]+ (?:faster|slower|higher|lower|louder|harder)\b/.test(t) || /\b(?:down|falls?|falling|floaty?)\b/.test(t) && has(changes.feel || {}, 'speed')) return null;
     cut = t.replace(WHY, ''); if (/\w/.test(cut)) t = cut;
-    all = t.replace(/'/g, '').split(/[^a-z\u00df-\u00ff]+/).filter(Boolean); odd = all.filter(function (w) { return !USED[w] && !(halls && KEEPS[w]) && !FILL[w] && !/^(s|t|x|px)$/.test(w); });
+    all = t.replace(/'/g, '').split(/[^a-z\u00df-\u00ff]+/).filter(Boolean); odd = all.filter(function (w) { return !USED[w] && !(halls && KEEPS[w]) && !(bouts && BOUTS[w]) && !FILL[w] && !/^(s|t|x|px)$/.test(w); });
     if (!odd.length) return '';
     if (odd.length > 3) return '*';                                          // so much of it: which word it was helps nobody
     t = t.replace(/[^a-z\u00df-\u00ff' ]+/g, ' ').replace(/ +/g, ' ').trim();
@@ -135,11 +136,11 @@
   /* The line below the game does what he understands at once. More or less of something is only done when every word beside it is known: "turn it down like an owl would" is no guess for him. What he left out and says so may stand there. */
   var MILD = /\b(?:over (?:a |the )?(?:houses?|spikes|foes|walls?|holes?)|steps|their|power|spit|bigg?er|empty|leaps?|blank|clean)\b/gi;
   function sure(text, a, game) {
-    var own = String(text); halls = !!game.halls; if (halls) text = named.castled(text);
+    var own = String(text); halls = !!game.halls; bouts = !!game.bout; if (halls) text = named.castled(text);
     text = String(text).replace(WHYNOT, '$1$2').replace(UNNAMING, ' ').trim();
     var c = a.changes || {}, to, how = '', rest, odd, no = { changes: {}, says: "I can't do that one here. The builders at Ghost Code can. Shall I write it down for them?", order: halls ? own.trim() : text, pose: 'think', unsure: true }; if (!Object.keys(c).length || a.act && a.act !== 'noise' || has(c, 'kind')) return a;
     if (turned(text) && !has(c, 'name')) return no;
-    to = host.change(game, c); how = Object.keys(named.changed(game, to)).filter(function (k) { return /^(?:count|road|gun|halls|feel|foes)\.|^sound\.(?:music|loud)$/.test(k); }).length;
+    to = host.change(game, c); how = Object.keys(named.changed(game, to)).filter(function (k) { return /^(?:count|road|gun|halls|bout|feel|foes)\.|^sound\.(?:music|loud)$/.test(k); }).length;
     if (!how) return a;
     rest = named.clear(text); rest = (named.spares(words.abroad(rest) || rest).rest || rest).replace(TOO, function (all, a) { return a + ' too '; }); (a.order ? a.order.split(', ') : []).concat(a.left || []).forEach(function (r) { if (/\D/.test(r)) rest = rest.replace(new RegExp(r.replace(/[^a-z0-9 ]/gi, '.'), 'i'), ' '); });
     if (known(rest.replace(/\b(?:because|cause|so that|for) .+$/i, ' ').replace(MILD, ' '), c)) return a;
@@ -177,17 +178,17 @@
   }
 
   // --- two hands in one game --------------------------------------------------------------------------------------------------------------------
-  var PART = { name: 'the name', hero: 'the hero', world: 'the world', room: 'the room', feel: 'the feel', sound: 'the sound', road: 'the road', gun: 'the gun', halls: 'the castle', moves: 'his moves', noises: 'the sounds', kind: 'the kind of game' };
+  var PART = { name: 'the name', hero: 'the hero', world: 'the world', room: 'the room', feel: 'the feel', sound: 'the sound', road: 'the road', gun: 'the gun', halls: 'the castle', bout: 'the stage', moves: 'his moves', noises: 'the sounds', kind: 'the kind of game' };
   function lay(base, to, mine) {
     var both = [], out, kb = C.kind(base), kt = C.kind(to), km = C.kind(mine), frame, met = function (what) { if (both.indexOf(PART[what]) < 0) both.push(PART[what]); };
     if (alike(base, mine)) return { game: to, both: both };
     if (alike(base, to) || alike(to, mine)) return { game: mine, both: both };
-    if (km !== kb && (kt !== kb || !same(base.room, to.room) || !same(base.road, to.road) || !same(base.gun, to.gun) || !same(base.halls, to.halls))) met('kind');
+    if (km !== kb && (kt !== kb || !same(base.room, to.room) || !same(base.road, to.road) || !same(base.gun, to.gun) || !same(base.halls, to.halls) || !same(base.bout, to.bout))) met('kind');
     if (km === kb && kt !== kb && !same(base.room, mine.room)) met('room');
     frame = km !== kb ? mine : to; out = copy(frame);                      // another kind of game has a room and dials of its own: those of whoever changed it
     var pick = function (what, b, t, m) { if (!same(b, m) && !same(b, t) && !same(t, m)) met(what); return same(b, m) ? t : m; };
     out.name = pick('name', base.name, to.name, mine.name);
-    ['hero', 'world', 'feel', 'sound', 'road', 'gun', 'halls'].forEach(function (g) { if (base[g] && to[g] && mine[g]) Object.keys(base[g]).forEach(function (k) { out[g][k] = pick(g, base[g][k], to[g][k], mine[g][k]); }); });
+    ['hero', 'world', 'feel', 'sound', 'road', 'gun', 'halls', 'bout'].forEach(function (g) { if (base[g] && to[g] && mine[g]) Object.keys(base[g]).forEach(function (k) { out[g][k] = pick(g, base[g][k], to[g][k], mine[g][k]); }); });
     ['moves', 'noises'].forEach(function (g) { Object.keys(Object.assign({}, base[g], to[g], mine[g])).forEach(function (k) { var v = pick(g, base[g][k], to[g][k], mine[g][k]); if (v === undefined) delete out[g][k]; else out[g][k] = v; }); });
     if (km === kb && kt === kb) out.room = cells(base.room, to.room, mine.room, base.kind, function () { met('room'); });
     out.way = [mine, to].filter(function (g) { return same([C.kind(g), g.room, g.feel], [C.kind(out), out.room, out.feel]); }).map(function (g) { return g.way; })[0] || [];

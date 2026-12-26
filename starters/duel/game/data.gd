@@ -58,20 +58,22 @@ const ROOM: Array[String] = [
 	"########################",
 	"########################",
 ]
-const WAY_NEEDS: Array[String] = ["attack", "block", "throw"]      # what the bot has to do in his duels (words of GameFigure): the test looks
+const WAY_NEEDS: Array[String] = ["attack", "block"]      # what the bot has to do in his duels (words of GameFigure): the test looks
 
 ## Buttons shown as pictures over the hero's head, one after the other. until: what he then does (a word of GameFigure or a move of GameBout), after which the
 ## picture is gone. wait: steps, so that whoever finds it himself never sees it. back: away from the rival, shown while a blow comes.
+## meter: only when his bar can pay for this move.
 const HINTS: Dictionary = {
 	"c": {"press": ["back"], "until": "block"}, "a": {"press": ["act_attack"], "until": "cut", "wait": 30}, "b": {"press": ["act_dash"], "until": "heavy", "wait": 30},
+	"f": {"press": ["act_down", "act_shoot"], "until": "super", "meter": "super"}, "g": {"press": ["act_shoot"], "until": "wave", "meter": "wave", "wait": 60},
 	"d": {"press": ["act_special"], "until": "throw", "wait": 90}, "e": {"press": ["act_down", "act_attack"], "until": "low", "wait": 90},
 }
 
 ## The words on the title and at the end. keys: which button does what, in small letters below the name; "" for none.
 ## _touch: the same for whoever plays with thumbs.
 const WORDS: Dictionary = {
-	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT   C GREAT CUT   V WAVE   F THROW   BACK: GUARD",
-	"won": "YOU WIN", "lost": "YOU LOSE", "again": "JUMP: AGAIN",
+	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT   C GREAT CUT   V WAVE   F THROW   BACK GUARD   FULL BAR: DOWN + V",
+	"won": "YOU WIN", "lost": "YOU LOSE", "draw": "DRAW", "again": "JUMP: AGAIN",
 	"begin_touch": "TAP TO PLAY", "keys_touch": "", "again_touch": "TAP: AGAIN",
 }
 

@@ -12,8 +12,12 @@ var control_rival: Callable = func() -> int: return 0
 var figures: Array[GameFigure] = []
 var counted: Dictionary = {}           ## what happened how often, "0 hit": of the hero, "1 hit": of the rival
 var learned: Dictionary = {}           ## what the hero has done so far: his words and his moves
+var waits: bool = false                ## the rival only stands there: somebody turns dials, or reads
 var _shown_hp: Array[float] = [1.0, 1.0]
 var _ends := Node2D.new()              # a stone lantern where the stage ends, on both sides
+var _stale: int = 0                    # buttons that were down before the fight went on: they count when they were let go once
+var _held: int = 0
+var _blink: int = 0                    # steps that his bar still blinks
 var _say: String = ""
 var _say_left: int = 0
 var _over: bool = false
@@ -38,7 +42,7 @@ func _init() -> void:
 	var middle := map.area().size.x * 0.5
 	var floor_y := map.spawn("P").y
 	for who in 2:
-		figures.append(GameFigure.new([hero, rival][who], sim.fighters[who], middle, floor_y))
+		figures.append(GameFigure.new([hero, rival][who], sim.fighters[who], sim.fighters[1 - who], middle, floor_y))
 		[hero, rival][who].figure = figures[who]
 
 
@@ -56,7 +60,12 @@ func _ready() -> void:
 
 
 func reached() -> bool:
+	goal = hero.position                   # the sparks of the end fly round him
 	return sim.phase_id == FightSim.OVER and sim.winner == 0
+
+
+func says_end(won: bool) -> String:
+	return super(won) if won or sim.winner >= 0 else GameData.WORDS.draw
 
 
 func _physics_process(delta: float) -> void:
@@ -72,7 +81,13 @@ func _physics_process(delta: float) -> void:
 
 func _step() -> void:
 	var held: int = hero.control.call()
-	var other: int = mind.think(sim, 1) if mind != null else GameBout.bits(control_rival.call(), sim.fighters[1].meter)
+	if hero._before == 0x3ff:              # just begun, or out of the menu: a button that is still down is no blow. main.gd says it so to every hero
+		hero._before = 0
+		_stale = held
+	_stale &= held
+	held &= ~_stale
+	_refuse(held)
+	var other: int = 0 if waits else mind.think(sim, 1) if mind != null else GameBout.bits(control_rival.call(), sim.fighters[1].meter)
 	var before := sim.phase_id
 	sim.step(GameBout.bits(held, sim.fighters[0].meter), other)
 	for f in figures:
@@ -80,17 +95,26 @@ func _step() -> void:
 	hero.hp = sim.fighters[0].hp
 	rival.hp = sim.fighters[1].hp
 	learned[figures[0].st] = true
-	if sim.fighters[0].state == FightBody.State.ATTACK:
-		learned[sim.fighters[0].move().id] = true
+	if sim.fighters[0].state == FightBody.State.ATTACK and sim.fighters[0].move().kind != FightMove.Kind.THROW:      # a throw counts when it has hold of somebody
+		learned[sim.fighters[0].move().id.trim_suffix("_2")] = true
 	for e in sim.events:
 		_happened(e)
 	if sim.phase_id == FightSim.INTRO and sim.phase_t == 10:
 		_call("ROUND %d" % sim.round, 60)
 	elif before == FightSim.FIGHT and sim.phase_id == FightSim.KO:
-		_call("TIME" if sim.timer <= 0 else "K.O.", 90)
+		_call("DRAW" if sim.round_winner < 0 else "TIME" if sim.timer <= 0 else "K.O.", 90)
 	if sim.phase_id == FightSim.OVER and sim.winner != 0 and not _over:
 		_over = true
 		hero.died.emit()
+
+
+## A wave that his bar can not pay: a dull sound, and the bar blinks.
+func _refuse(held: int) -> void:
+	if held & ActInput.SHOOT and not _held & ActInput.SHOOT and sim.phase_id == FightSim.FIGHT and sim.fighters[0].meter < int(GameBout.MOVES.wave.cost):
+		_blink = 24
+		SndBox.play("block", hero.position)
+	_held = held
+	_blink = maxi(_blink - 1, 0)
 
 
 func _happened(e: Dictionary) -> void:
@@ -162,17 +186,26 @@ func _teach() -> void:
 					next = letter
 					break
 				continue
+			if hint.has("meter") and sim.fighters[0].meter < int(GameBout.MOVES[hint.meter].cost):
+				continue
 			next = letter
 			break
 	if next != _shown:
 		_shown = next
-		if next != "":
+		if next != "" and not _in_words():
 			var away := "act_left" if hero.facing > 0 else "act_right"
 			ActHint.over(hero, GameData.HINTS[next].press.map(func(b: String) -> String: return away if b == "back" else b), func() -> bool: return _shown != next, GameData.HINTS[next].get("wait", 0))
 
 
+## The picture of a button (ActHint) knows only the four round ones: on a controller and for thumbs the throw is said in a word.
+func _in_words() -> bool:
+	return ActHint.pad and "act_special" in GameData.HINTS.get(_shown, {}).get("press", [])
+
+
 ## The waves in the air. No flame here: the light is won in the ring.
 func _draw_front(c: Node2D) -> void:
+	if _in_words() and teaches:
+		ActText.write(c, hero.position - Vector2(0, 88), "THROW" if TchPad.on() else "LB: THROW", GameData.COLOURS.goal if clock / 20 % 2 == 0 else GameData.COLOURS.ink, true)
 	for shot in sim.shots:
 		var here := figures[0].at(shot.x, shot.y)
 		var way := signf(shot.speed)
@@ -198,6 +231,8 @@ func _draw_ends() -> void:
 # ---------------------------------------------------------------- health, bars, rounds
 
 func shows_health(hud: GameHud) -> bool:
+	if hud.game.mode == GameMain.Mode.PAUSE:           # the menu has the picture for itself
+		return true
 	var col := GameData.COLOURS
 	var picture := hud.get_viewport_rect().size
 	var long := floorf(picture.x * 0.5 - 24.0)
@@ -216,7 +251,8 @@ func shows_health(hud: GameHud) -> bool:
 				hud.draw_rect(Rect2(at - Vector2(3, 3), Vector2(6, 6)), col.goal)
 		# the blue bar: waves take a part of it, the great blow most
 		var power := float(b.meter) / sim.rules.meter_max
-		_bar(hud, picture.x * 0.5 + way * (picture.x * 0.5 - 8.0), picture.y - 12.0, -way, 76.0, 6.0, 1.0, col.line)
+		_bar(hud, picture.x * 0.5 + way * (picture.x * 0.5 - 8.0), picture.y - 12.0, -way, 76.0, 6.0, 1.0, col.line if who == 1 or _blink / 4 % 2 == 0 else col.health)
+		_bar(hud, picture.x * 0.5 + way * (picture.x * 0.5 - 9.0), picture.y - 11.0, -way, 74.0, 4.0, 1.0, Color(col.soft, 0.3))
 		_bar(hud, picture.x * 0.5 + way * (picture.x * 0.5 - 9.0), picture.y - 11.0, -way, 74.0, 4.0, power, col.goal if b.meter >= int(GameBout.MOVES.super.cost) else col.soft)
 	hud._big(Vector2(picture.x * 0.5, 8), str(ceili(sim.timer / 60.0)) if sim.rules.round_steps > 0 else "", 2.0, col.ink)
 	if _say_left > 0 and teaches:
