@@ -9,9 +9,11 @@ For every builder, also in Ghost Code: read this page first. It says what is the
 |---|---|
 | Remi | 18 strokes and combos, two rows on the ground and in the air, dart, cartwheel, fountain, great round, whirl, tongue, wheel, whirligig, repel, roll, walk. Sounds for the newest moves are missing |
 | Story 1 | **whole, from the title to the feast** (rooms 1.0 to 1.10; 1.9 the night market with three shops, 1.10 the mill wall with the Lamp Warden; 1.8 The nets: eel hands, Nerin joins; 1.7 The toll house: lancers, first duel; 1.6 The jetties: planks over water, Odo's compass, waves of 5, 9 and 12). `STORY.md` has all of them on paper, 71 minutes |
-| Story 2 | on paper, 17 rooms, 67 minutes |
-| Foes | seven kinds: nibblers (three sizes, the old one), two flitters, the lancer |
-| Bosses | the toll keeper in 1.7; `scenes/duel_trial.tscn` is for practice |
+| Story 2 | **whole**: paper wood, the clearing of the Folded Stag, ink vaults, high stair, the roof with the Light Fisher and Ardith. Shorter than on paper (`BUILD-LOG.md` says what there is) |
+| Foes | nibblers (three sizes, the old one), two flitters, lancer, eel hands, and folded ones: fox, crane, stag, blot |
+| Bosses | toll keeper, Lamp Warden (end of story 1), Folded Stag, Light Fisher (end of story 2) |
+| Two heroes | Remi, and Nerin from 1.8 on: one button changes them (`scripts/nerin_form.gd`), each with an own list of blows and 30 skills; the other walks along and fights |
+| To come back for | letters C to S for every fight, Fight again, harder for twice the gold, 28 deeds |
 | Around it | title, three saves, talk, jobs, bag, music, noises, voices; settings: volumes, letters, calm pictures, easy fights, hold, graphics (by itself, fine, middle, fast), 30 fps, speed shown, own buttons; page of all moves |
 | Controllers | names of PlayStation, Xbox and Switch; the real game is played in a test with events of a controller |
 | Phones | the picture is drawn smaller and made large and crisp again (`ActScaler`, `act_upscale.gdshader`); textures about 200 MB, the rest about 170 MB. What a fight needs is loaded behind the dark curtain (`MapWarm`); a slow machine lays his bones once a picture, not once a step (`PntSkin.thrifty`). Speed on real phones not measured by us: "Show the speed" tells pictures a second, size of the picture and milliseconds of reckoning |

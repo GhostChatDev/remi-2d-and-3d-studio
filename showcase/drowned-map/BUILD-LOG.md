@@ -10,6 +10,14 @@ Newest on top: what is built, what is weak, what was not checked. The long notes
 | 1.8 the nets | playable: eel hands through the planks, the riddle "Water that doesn't run", Nerin joins and fights along with ball, wave and frost breath |
 | 1.8 to the end of story 1, story 2 | open; order in `PRODUCTION.md` |
 
+## Two heroes (26 December 2026)
+**The owner's words:** change between her and Remi, 30 skills for her too, her blows near (200), free like his but in her own way, with water and ice.
+**How:** `scripts/nerin_form.gd`. The hero stays one body (`RemiHero`): health, mana, jump, guard. What changes: the figure (`hero.skin`), the list (`data/nerin_moves.json`: same rows of buttons, 0.84 body heights = 200 px, a little quicker), the skills (`SkillBook.who`, `data/nerin_skills.json`), who walks along (`NerinMate.led`, `remi_mate.gd`).
+**Looks:** poses in `art/nerin/poses.txt` have the names of the blows; strokes of water stand in `NerinForm.STROKES`, reckoned in one packet. Her strokes wet, the last of a row freezes who is wet.
+**Buttons:** touchpad, L1 + R1, key 5, SWAP for thumbs, and in the menu. While people talk Remi stands there.
+**Her figure:** head sculpted anew (`tools/pictures/blender/doll_head.py`: jaw, chin, one line of the cheek), fur in locks and tufts, hair of the kind "mane" in `pnt_cloth.gd`.
+**Not done:** no wheel, whirligig or tongue for her; in a duel his heels draw no lines when she stands there; never on a real phone.
+
 ## Story 2, the Paper Tower: whole, and what brings people back (26 December 2026)
 **There:** Odo's boat to the paper wood; `wood_path`, `stag_clearing` (the Folded Stag), `ink_cellar` (blots and eels; Kesra with all three shops), `high_stair` (a crowd of 16 in the snow), `tower_roof` (the **Light Fisher**, three cold lights; then Ardith). End moment `end_two`.
 **Folded foes** (`scripts/map_paper.gd`): fox, crane, stag and blot are facets reckoned in one packet, no figures; they fight like the others (`MapFoe`). A blot falls apart into two (`MapFoeCrowd._splits`). Ardith: `scripts/map_heron.gd`.

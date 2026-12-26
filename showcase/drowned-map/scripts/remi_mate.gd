@@ -5,6 +5,7 @@ extends NerinMate
 const NEAR: float = 1.25                   # body heights: from here he strikes
 const ROW: Array = [["tip", "sword_1"], ["swing", "sword_2"], ["eraser_end", "sword_3"]]
 const STEPS: Vector3i = Vector3i(8, 4, 15)      # before, while and after it hits
+const BEHIND: float = 0.85
 const DAMAGE: int = 7
 
 var _nth: int = 0
@@ -41,6 +42,15 @@ func state() -> Dictionary:
 
 func _fights() -> void:
 	_rests = maxi(_rests - 1, 0)
+	for f: CmbFoe in CmbFoe.all:                  # a duel is between two: he stands behind her and keeps his pencil still
+		if f.st != "dead" and f.duel != null and f.position.distance_to(position) < 6.0 * MapStage.TALL:
+			_casts = ""
+			facing = signf(f.position.x - hero.position.x) if f.position.x != hero.position.x else facing
+			var to := hero.position.x - facing * BEHIND * MapStage.TALL
+			if on_floor and (position.x - to) * facing > 8.0 and _has_floor(to):
+				position = Vector2(move_toward(position.x, to, 7.0), game.stage.stands_from(position.x, position.y - 40.0))
+				_trail.clear()
+			return
 	if _casts != "":
 		_left += 1
 		if _left == STEPS.x:
