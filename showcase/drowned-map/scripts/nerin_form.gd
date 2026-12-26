@@ -226,7 +226,7 @@ func _physics_process(_delta: float) -> void:
 	_rests = maxi(_rests - 1, 0)
 	if _t > 420 and _t % 60 == 0 and not "swap_told" in game.tale.now.flags and not game.is_quiet() and not game.is_fighting():
 		game.tale.set_flag("swap_told", true)
-		game.whisper.says("nerin", "glad", game.tale.book.t("map_ui.swap_new", {"key": game.screens.button_name(MapKeys.SWAP)}))
+		game.whisper.says("nerin", "glad", game.tale.book.t("map_ui.swap_touch") if TchPad.on() else game.tale.book.t("map_ui.swap_new", {"key": game.screens.button_name(MapKeys.SWAP)}))
 	var h := float(hero.feel.size.y)
 	if shown:
 		_light()

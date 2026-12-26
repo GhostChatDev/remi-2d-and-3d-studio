@@ -410,6 +410,7 @@
 		"line": "The ferry road goes on. Sixteen lamps are still dark."
 	},
 	"map_ui": {
+		"swap_touch": "Let me go first for once! Tap our pictures at the top.",
 		"tree_gift_agi_her": "Rose's gift for 4 of agility: after a slip she runs faster.",
 		"tree_gift_str_her": "Rose's gift for 4 of strength: who strikes her guard is pricked.",
 		"tree_gift_int_her": "Rose's gift for 4 of intelligence: every 20 in a row bring mana.",

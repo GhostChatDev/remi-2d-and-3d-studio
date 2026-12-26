@@ -84,7 +84,8 @@ func _input(event: InputEvent) -> void:
 ## The big pad of a PlayStation controller, pressed: all his moves.
 func _play_buttons() -> void:
 	var down := MapPads.last >= 0 and Input.is_joy_button_pressed(MapPads.last, JOY_BUTTON_TOUCHPAD)
-	if down and not _pad_down:
+	var two: bool = get_parent() is MapGame and (get_parent() as MapGame).form != null          # then it changes the two of them (MapKeys.SWAP)
+	if down and not _pad_down and not (two and top == null):
 		open("moves")
 	else:
 		super()

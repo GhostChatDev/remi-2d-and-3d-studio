@@ -78,23 +78,97 @@ func _to_do() -> String:
 func _draw() -> void:
 	var u := screens.look.size
 	var font := screens.look.theme.default_font
-	_level(Vector2(u * 1.75, u * 2.15), u, font)
-	_pencil(Vector2(u * LEFT, u * 1.3) + Vector2(sin(_t * 2.1), cos(_t * 1.7)) * (_shakes * 0.35), u)
+	if _form() == null:
+		_level(Vector2(u * 1.75, u * 2.15), u, font)
+	else:
+		_faces(u, font)
+	_pencil(Vector2(u * _left(), u * 1.3) + Vector2(sin(_t * 2.1), cos(_t * 1.7)) * (_shakes * 0.35), u)
 	if _has_mana():
-		_ink(Vector2(u * (LEFT - 0.5), u * 2.32) + Vector2(sin(_t * 2.6) * _no * 0.25, 0), u)
+		_ink(Vector2(u * (_left() - 0.5), u * 2.32) + Vector2(sin(_t * 2.6) * _no * 0.25, 0), u)
 	if _mate() != null:                                 # how much cold Nerin has gathered: from the ring on she can do what he chose
 		var full := _mate().meter / float(NerinMate.book().meter.most)
 		var ready_ := _mate().meter >= float(NerinMate.row(_mate().chosen).get("cost", 0))
 		MapPageNerin.drop(self, Vector2(pencil_end() + u * 1.25, u * 1.75), u * (0.86 + (0.05 * sin(_t * 0.12) if ready_ else 0.0)), full, Color("#35b4c6") if ready_ else Color("#5d8f9c"))
-	_experience(Vector2(u * (LEFT - 0.5), u * (3.18 if _has_mana() else 2.4)), u, font)
+	_experience(Vector2(u * (_left() - 0.5), u * (3.18 if _has_mana() else 2.4)), u, font)
 	var food := tale.bag.best_food()
 	if food != "" and _part() < 0.75:
 		var key := "" if TchPad.on() else screens.button_name("tal_eat") + "  "
-		_slip(Vector2(u * 0.7, u * 4.3), "%s%s" % [key, tale.book.t("item." + food)], font, u, 1.0)
+		_slip(Vector2(u * 0.7, u * (4.3 if _form() == null else 5.2)), "%s%s" % [key, tale.book.t("item." + food)], font, u, 1.0)
 	var a := clampf(minf(_job_t / 20.0, (STAYS - _job_t) / 30.0), 0.0, 1.0) * _calm
 	if _job != "" and a > 0.0:
 		var w := font.get_string_size(_job, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u)).x
 		_slip(job_at(w), _job, font, u, a)
+
+
+## Two of them now: who is played in front, the other behind. A tap on them changes the two.
+const FRONT: Vector3 = Vector3(2.15, 2.15, 1.75)       # letters: where, and how large
+const BACK: Vector3 = Vector3(4.05, 3.75, 1.12)
+const CUT: Dictionary = {"remi": Rect2(0.24, 0.0, 0.74, 0.74), "nerin": Rect2(0.26, 0.07, 0.72, 0.72)}      # of the pictures in faces/
+const BEHIND: Dictionary = {"remi": Color("#f0c98a"), "nerin": Color("#8fd9dc")}
+
+var _tap: Control = null
+var _turn: float = 1.0                    # 0 to 1: they are changing
+var _front: String = ""
+static var _pictures: Dictionary = {}
+
+
+func _form() -> NerinForm:
+	return skill.hero.form if is_instance_valid(skill) and is_instance_valid(skill.hero) and is_instance_valid(skill.hero.form) else null
+
+
+func _left() -> float:
+	return LEFT if _form() == null else 5.0
+
+
+func _faces(u: float, font: Font) -> void:
+	var lead := "nerin" if _form().leads else "remi"
+	if lead != _front:
+		_turn = 0.0 if _front != "" else 1.0
+		_front = lead
+	_turn = minf(_turn + 0.09, 1.0)
+	var k := _turn * _turn * (3.0 - 2.0 * _turn)
+	var other := "remi" if lead == "nerin" else "nerin"
+	var to := BACK.lerp(FRONT, k)
+	var from := FRONT.lerp(BACK, k)
+	_face(other, Vector2(from.x, from.y) * u, from.z * u, Color(0.80, 0.80, 0.84))
+	_face(lead, Vector2(to.x, to.y) * u, to.z * u, Color.WHITE)
+	draw_arc(Vector2(to.x, to.y) * u, to.z * u + u * 0.02, -PI * 0.5, -PI * 0.5 + TAU * clampf(_xp, 0.0, 1.0), 44, XP, u * 0.19, true)
+	var at := Vector2(FRONT.x - 1.15, FRONT.y + 1.45) * u             # his level, a small round slip at the edge
+	draw_circle(at, u * 0.74, LEAD, true, -1.0, true)
+	draw_circle(at, u * 0.62, Color("#f3e6c4"), true, -1.0, true)
+	var said := str(tale.now.level)
+	var w := font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.92)).x
+	draw_string(font, at + Vector2(-w * 0.5, u * 0.32), said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.92), LEAD)
+	if SkillBook.points(tale) > 0:
+		_bud(Vector2(FRONT.x + 1.30, FRONT.y - 1.25) * u, u)
+	if _tap == null:
+		_tap = Control.new()
+		_tap.mouse_filter = MOUSE_FILTER_STOP
+		_tap.gui_input.connect(_tapped)
+		add_child(_tap)
+	_tap.position = Vector2.ZERO
+	_tap.size = Vector2(u * 5.3, u * 5.1)
+
+
+func _tapped(e: InputEvent) -> void:
+	if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and screens.top == null and _form() != null:
+		_form().swaps()
+		_tap.accept_event()
+
+
+func _face(who: String, at: Vector2, r: float, tone: Color) -> void:
+	if not _pictures.has(who):
+		_pictures[who] = load("res://game/faces/%s_calm.webp" % who)
+	draw_circle(at, r + r * 0.13, LEAD, true, -1.0, true)
+	draw_circle(at, r, BEHIND[who] * tone, true, -1.0, true)
+	var cut: Rect2 = CUT[who]
+	var edge := PackedVector2Array()
+	var uv := PackedVector2Array()
+	for i in 40:
+		var d := Vector2.from_angle(TAU * i / 40.0)
+		edge.append(at + d * r)
+		uv.append(cut.get_center() + d * cut.size * 0.5)
+	draw_polygon(edge, PackedColorArray([tone]), uv, _pictures[who])
 
 
 func _mate() -> NerinMate:
@@ -110,7 +184,7 @@ func job_at(wide: float) -> Vector2:
 
 func pencil_end() -> float:
 	var u := screens.look.size
-	return u * LEFT + _long(u) + u * 0.12
+	return u * _left() + _long(u) + u * 0.12
 
 
 func _long(u: float) -> float:
@@ -144,10 +218,14 @@ func _level(at: Vector2, u: float, font: Font) -> void:
 	var w := font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 1.45)).x
 	draw_string(font, at + Vector2(-w * 0.5, u * 0.50), said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 1.45), LEAD)
 	if SkillBook.points(tale) > 0 and "mote" in tale.now.flags:             # a point waits
-		var bud := at + Vector2(u * 0.95, u * 0.95)
-		for k in 5:
-			draw_circle(bud + Vector2.from_angle(TAU * k / 5.0 + _t * 0.01) * u * 0.24, u * 0.22, Color("#e8506a"), true, -1.0, true)
-		draw_circle(bud, u * 0.17, Color("#ffd76a"), true, -1.0, true)
+		_bud(at + Vector2(u * 0.95, u * 0.95), u)
+
+
+## A point waits: a small flower.
+func _bud(bud: Vector2, u: float) -> void:
+	for k in 5:
+		draw_circle(bud + Vector2.from_angle(TAU * k / 5.0 + _t * 0.01) * u * 0.24, u * 0.22, Color("#e8506a"), true, -1.0, true)
+	draw_circle(bud, u * 0.17, Color("#ffd76a"), true, -1.0, true)
 
 
 ## A glass tube of blue ink, with a mark where the first skill can be paid.

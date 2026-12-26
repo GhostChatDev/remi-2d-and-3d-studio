@@ -61,6 +61,15 @@ func _changes() -> void:
 	remi.control = func() -> int: return 0
 	check(game.form.leads, "both shoulders of a controller do it too")
 	await _quiet(30)
+	for i in 3:
+		await process_frame
+	check(game.hud._tap != null, "their pictures stand at the top left")
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	game.hud._tapped(tap)
+	check(not game.form.leads, "and a tap on them changes the two")
+	await _quiet(30)
 
 
 func _fights_() -> void:
