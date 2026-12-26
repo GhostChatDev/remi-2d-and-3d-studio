@@ -21,6 +21,8 @@ extends RefCounted
 ##            "block": [x, y] of the trunk: this part does not bend with it, its points are seen from there; "fly": [x, y, degrees] it moves away while
 ##            the body is "loose"; "only_loose": it is not there before that
 ##   stretchy arms may grow longer than their bones to hold a load with both hands: for blocks on a cord
+##   head_still   {"at": 4, "till": 24, "step": 45, "px": [0.2, 0.5]}: the same face, px for px, in every picture. The head stands at `at` degrees until it is
+##            tilted by more than `till`; then it turns in steps. px: where in its px the middle of the head lies. Small faces need it: tilted by some degrees they change
 ##   over     groups that lie before live cloth, such as the near arm and the weapon
 ##   own_moves, own_poses   moves and poses of this body alone, beside the library or in place of one of its names: a new blow gets its picture here.
 ##            moves, poses  another library: "moves": DrwFoeMoves.ALL, "poses": DrwFoeMoves.POSES. Left out: DrwMoves
@@ -121,6 +123,7 @@ func paint(s: Dictionary, size: Vector2i, feet: Vector2, which: String = "all") 
 	var ink := DrwInk.new(size.x, size.y)
 	ink.lamp = Vector3(data.lamp[0], data.lamp[1], data.lamp[2]).normalized() if data.has("lamp") else ink.lamp
 	ink.line = Color(data.get("line", "#170b20")).to_abgr32()
+	s = _still_head(s, feet)
 	for name: String in data.order:
 		var side := name.right(2) if name.right(2) in ["_n", "_f"] else ""
 		var group: Dictionary = data.groups.get(name, data.groups.get(name.trim_suffix(side), {}))
@@ -132,6 +135,17 @@ func paint(s: Dictionary, size: Vector2i, feet: Vector2, which: String = "all") 
 			_part(ink, part, on, side, dim, s, feet)
 	ink.outline()
 	return ink
+
+
+## See head_still. Only the picture: the stance, and what hangs on the head, stay as they are.
+func _still_head(s: Dictionary, feet: Vector2) -> Dictionary:
+	if not data.has("head_still"):
+		return s
+	var how: Dictionary = data.head_still
+	var tilt := wrapf(s.head_deg, -180.0, 180.0)
+	var in_px := Vector2(how.px[0], how.px[1]) if how.has("px") else Vector2(0.5, 0.5)
+	return s.merged({"head_deg": float(how.at) + (0.0 if absf(tilt) <= float(how.till) else snappedf(tilt, how.step)),
+		"head": (s.head + feet - in_px).round() + in_px - feet}, true)
 
 
 func _part(ink: DrwInk, part: Dictionary, on: String, side: String, dim: float, s: Dictionary, feet: Vector2) -> void:
