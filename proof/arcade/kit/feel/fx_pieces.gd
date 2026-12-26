@@ -104,11 +104,12 @@ func _fall(p: Dictionary) -> void:
 	if p.hops >= HOPS:
 		return
 	p.v.y += PULL * _tall
-	p.at += p.v
-	p.turn += p.spin
-	if _stone(p.at) and not _stone(p.at - Vector2(p.v.x, 0)):        # a wall throws it back
-		p.at.x -= p.v.x
+	if _stone(p.at + Vector2(p.v.x, 0)) and not _stone(p.at):        # a wall throws it back. Asked at the height it comes from: lower, the floor is stone too
 		p.v.x *= -HOP
+	else:
+		p.at.x += p.v.x
+	p.at.y += p.v.y
+	p.turn += p.spin
 	var foot := half(p)
 	var under := Vector2i(roundi(p.at.x), roundi(p.at.y + foot))
 	if p.v.y <= 0.0 or not (ActWorld.solid(Rect2i(under, Vector2i.ONE)) or ActWorld.one_way(under.y, under.x, under.x + 1)):

@@ -10,6 +10,7 @@ func run() -> void:
 	_desync()
 	_cable()
 	_leaving()
+	_same_end()
 	_sounds_once()
 	_short_press()
 	_replay()
@@ -129,6 +130,17 @@ func _leaving() -> void:
 				bouts[i].leave()
 				gone[0] = i
 	check(gone[0] >= 0 and bouts[0].ended == "over" and bouts[1].ended == "over" and bouts[0].sim.winner == bouts[1].sim.winner, "end %d leaves in the very step it knows the result, and the other one sees the same result" % gone[0])
+
+
+## Two packets come at once at one end, and one after the other at the other end: the last page of the fight is the same for both all the same.
+func _same_end() -> void:
+	var other: Array[String] = []
+	for seed_ in 10:
+		var bouts := pair_of(short_setup(), NetLoop.pair(seed_ + 1, 40.0, 60.0, 0.15))
+		play(bouts, 2400, seed_ + 1)
+		if bouts[0].ended != "over" or bouts[1].ended != "over" or bouts[0].end_step != bouts[1].end_step or bouts[0].log.inputs != bouts[1].log.inputs:
+			other.append("%d: %s %d, %s %d" % [seed_, bouts[0].ended, bouts[0].end_step, bouts[1].ended, bouts[1].end_step])
+	check(other.is_empty(), "over ten bad lines both ends write down the same end, with the same buttons %s" % [other])
 
 
 func _sounds_once() -> void:
