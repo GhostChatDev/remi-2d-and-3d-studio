@@ -145,10 +145,12 @@ func title() -> void:
 	whisper.hush()
 	_empty()
 	stage = MapStage.make(view.world, TITLE.room, {"hour": TITLE.hour, "calm": ActJuice.calm, "list": MapStage.list(), "bare": true})
-	stage.remi.control = func() -> int: return 0
+	_title_part = "sit"
+	_title_t = 0
+	_title_bits = 0
+	stage.remi.control = func() -> int: return _title_bits
 	stage.remi.place(stage.stands(TITLE.x))
 	stage.scene.mote.visible = false
-	stage.skin.play("doodle")
 	ActWorld.camera.follow(stage.remi)
 	ActWorld.camera.target = null
 	ActWorld.camera._stand(Vector2(TITLE.x - 520.0, stage.remi.position.y - 760.0))
@@ -626,8 +628,60 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Behind the title he passes the time.
+## On the title he sits at first; then he gets up, strolls along the jetty wheeling his pencil, spins it where he stops, and strolls back to sit again.
+const STROLL_TO: float = 1200.0
+var _title_part: String = "sit"
+var _title_t: int = 0
+var _title_bits: int = 0
+
+
+func _title_life() -> void:
+	var r := stage.remi
+	var m := stage.skin.moves as PntFrogMoves
+	_title_t += 1
+	_title_bits = 0
+	var next := ""
+	match _title_part:
+		"sit":
+			if _title_t > 2 and _title_t <= 260 and stage.skin.moves.act == "":       # down on the jetty, drawing
+				stage.skin.play("doodle")
+			if _title_t > 260:
+				stage.skin.play("")
+				next = "rise"
+		"rise":
+			if _title_t > 34:
+				next = "out"
+		"out", "back":
+			var way := 1 if _title_part == "out" else -1
+			r.strolls = true
+			m.struts = true
+			m.wheels += 2.0 / 42.0
+			_title_bits = ActInput.RIGHT if way > 0 else ActInput.LEFT
+			if (r.position.x - (STROLL_TO if way > 0 else TITLE.x)) * way >= 0.0:
+				next = "spin" if way > 0 else "turn"
+		"spin":
+			m.struts = false
+			r.facing = 1
+			if _title_t in [20, 84, 148]:
+				stage.skin.play("staff")
+			if _title_t > 220:
+				stage.skin.play("")
+				next = "back"
+		"turn":
+			m.struts = false
+			r.facing = 1
+			if _title_t > 24:
+				next = "sit"
+	if next != "":
+		_title_part = next
+		_title_t = 0
+
+
 func _waits() -> void:
 	_keeps += 1
+	if stage != null and tale.now.room == "":
+		_title_life()
+		return
 	if stage != null and _keeps % 40 == 20 and stage.skin.moves.act == "":
 		stage.skin.play(PASTIME[(_keeps / 40) % PASTIME.size()])
 
