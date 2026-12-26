@@ -64,8 +64,8 @@ func think() -> int:
 			for i in _dice.randi_range(3, 5):
 				_plan.append_array([ActInput.ATTACK, ActInput.ATTACK, 0, 0, 0, 0, 0, 0] as Array[int])
 			_wait(16)
-			if _dice.randf() < 0.6:                # and now and then a few steps away: not everything happens nose to nose
-				for i in 20:
+			if _dice.randf() < 0.8:                # and now and then a few steps away: not everything happens nose to nose
+				for i in 30:
 					_plan.append(back)
 		3: return _press(ActInput.DASH, 34)
 		4: return _press(ActInput.DOWN | ActInput.ATTACK, 24)

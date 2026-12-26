@@ -212,6 +212,8 @@ func _after(e: Dictionary) -> void:
 		"whiff":
 			if a.state == S.ATTACK and sway[d.who] > 0 and d.locked == 1 and absi(d.x - a.x) - rules.hurt_radius <= a.move().far:
 				edge[d.who] = GameBout.POSTURE.edge_steps
+				d.push_left = maxi(int(GameBout.POSTURE.cross) - gap, 0)      # and room for the answer
+				d.dir_x = -d.face_x
 				say("sway", d.who, d.x, 1300, 0, 2, {"move": a.move().id, "way": sway[d.who]})
 				_lose(a, GameBout.POSTURE.swayed)
 

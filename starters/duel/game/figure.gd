@@ -23,6 +23,7 @@ var _foot: int = 0
 var _kick: bool = false                # his last blow was one with the leg
 var _hurt: String = ""                 # how he takes this hit
 var _face_down: bool = false
+var _cheer: int = 0
 var _swung: bool = false
 
 
@@ -68,6 +69,7 @@ func follow() -> void:
 	who.set("st", st)                          # the feel of the kit asks him
 	_tell()
 	_was = body.state
+	_cheer = _cheer + 1 if body.cheers and body.state <= S.RUN else 0
 	if body.state == S.ATTACK:
 		_kick = body.move().id in ["knee", "kick"]
 	_move = body.move_id if body.state == S.ATTACK and body.t > 0 else -1
@@ -163,6 +165,8 @@ func _own_view() -> Dictionary:
 			return {"clip": "block_high", "phase": "loop", "t": 0.0}
 	var v := body.view()
 	v.t = v.t / 1000.0
+	if v.clip == "win" and _cheer < 26:        # he looks down first, then the blade goes up
+		return {"clip": "raise", "phase": "active", "t": _cheer / 26.0}
 	if body.state == S.HIT and _hurt != "":
 		v.clip = _hurt
 	elif _face_down and body.state == S.DOWN:
@@ -170,6 +174,11 @@ func _own_view() -> Dictionary:
 	elif _face_down and body.state == S.GETUP:
 		return {"clip": "sink", "phase": "stun", "t": lerpf(1.0, 0.0, part)}
 	return v
+
+
+## Whoever goes through a blow glows in gold, so that nobody wonders why it does not stop him.
+func glows() -> bool:
+	return sim != null and body.state == S.ATTACK and body.armor_left > 0 and body.t <= body.move().startup
 
 
 ## For the picture: a clip of the sheet, its phase and the place in it.

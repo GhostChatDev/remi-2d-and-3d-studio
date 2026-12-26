@@ -93,13 +93,17 @@ func _think(sim: GameFight, who: int) -> int:
 	if _wait > 0 and foe.state == S.ATTACK and foe.contact == 0 and foe.t > foe.move().startup + foe.move().active and sim.gap < NEAR and _dice.randf() < _is.punish * 0.4:
 		_wait = 0
 	if sim.gap > NEAR:
-		return on if sim.gap > ROOM_ + 300 or _wait < 12 else 0
+		if sim.gap > ROOM_ + 300 or _wait < 12:
+			return on
+		return [on, 0, back, 0][_wait / 13 % 4]      # half a step in, half a step out: he looks for his moment
 	if foe.state in [S.DOWN, S.GETUP]:
 		return back if sim.gap < 1200 else 0
 	if _wait <= 0:
 		_begin(sim, on)
 		return 0
-	return back if _wait > 14 and sim.gap < ROOM_ else 0                   # between two rows he makes room, and comes again
+	if _wait > 14 and sim.gap < ROOM_:     # between two rows he makes room, and comes again
+		return back
+	return 0
 
 
 ## A new row: mostly cuts, now and then something that a plain guard does not stop.

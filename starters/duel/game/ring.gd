@@ -17,7 +17,8 @@ var _shown_hp: Array[float] = [1.0, 1.0]
 var _over_all := Node2D.new()          # signs and flares, before both of them
 var _ends := Node2D.new()              # a stone lantern where the stage ends, on both sides
 var _stale: int = 0                    # buttons that were down before the fight went on: they count when they were let go once
-var _zoom: float = 0.0                 # 1: twice as near
+var _zoom: float = 0.0                 # 1: as near as _close
+var _close: float = 2.0
 var _near: int = 0                     # steps that the picture stays close: a finish
 var _flares: Array[Dictionary] = []    # where metal met metal: at, t, big
 var _say: String = ""
@@ -83,7 +84,8 @@ func _physics_process(delta: float) -> void:
 	for f in _flares:
 		f.t += 1
 	_flares = _flares.filter(func(f: Dictionary) -> bool: return f.t < (26 if f.get("line", false) else 9))
-	_say_left = maxi(_say_left - 1, 0)
+	if _zoom == 0.0 or _say != "K.O.":         # it waits until the picture is wide again
+		_say_left = maxi(_say_left - 1, 0)
 	for who in 2:
 		var part := float(sim.fighters[who].hp) / sim.fighters[who].data.hp
 		_shown_hp[who] = maxf(part, _shown_hp[who] - 0.006) if sim.fighters[who].taken == 0 or _shown_hp[who] < part else _shown_hp[who]
@@ -164,9 +166,10 @@ func _happened(e: Dictionary) -> void:
 					hero.was_hurt.emit(1)
 			if e.get("edge", false):
 				ActJuice.flash(0.16, GameData.COLOURS.light)
-		"armor":                               # here `who` is the one who goes on
+		"armor":                               # here `who` is the one who goes on: it springs off him, in gold
 			ActStep.freeze(5)
-			ActJuice.hit(where, 1, -way)
+			ActJuice.burst(where, 10, GameData.COLOURS.goal)
+			_flares.append({"at": by.who.position + Vector2(0, -42), "t": 0, "big": 1, "way": way.x, "shell": true})
 			SndLayers.play("hit", {"result": "block", "weight": 2}, where)
 		"repel":
 			learned["repel"] = learned.has("repel") or e.who == 1
@@ -226,7 +229,9 @@ func _look(at_once: bool) -> void:
 	if sim.finish_by < 0:
 		_near = 0
 	_zoom = move_toward(_zoom, 1.0 if near else 0.0, 0.34 if near else 0.07)      # in with the blow, out slowly
-	var part := lerpf(1.0, 2.0, smoothstep(0.0, 1.0, _zoom))
+	if near:
+		_close = GameBout.SCENES[sim.fighters[sim.finish_by].move().id].get("near", 2.0)
+	var part := lerpf(1.0, _close, smoothstep(0.0, 1.0, _zoom))
 	if camera.zoom.x != part:
 		camera.zoom = Vector2.ONE * part
 		camera.size = Vector2i(Vector2(GameData.PICTURE) / part)
@@ -286,6 +291,11 @@ func _draw_signs(c: Node2D) -> void:
 	for f in _flares:
 		if f.get("line", false):
 			_line(c, f)
+		elif f.get("shell", false):
+			var r: float = 26.0 + f.t * 1.5
+			for i in range(-6, 7):                       # half a ring before him
+				var at: Vector2 = f.at + Vector2.from_angle(i * 0.2 + (0.0 if f.way > 0.0 else PI)) * r
+				c.draw_rect(Rect2((at - Vector2(2, 2)).round(), Vector2(4, 4) if f.t < 5 else Vector2(2, 2)), GameData.COLOURS.goal if absi(i) % 2 == 0 else GameData.COLOURS.light)
 		else:
 			_flare(c, f)
 
@@ -360,7 +370,7 @@ func shows_health(hud: GameHud) -> bool:
 			hud.draw_rect(Rect2(left - 1.0, 21.0, wide + 2.0, 6.0), col.line)
 			hud.draw_rect(Rect2(left, 22.0, wide, 4.0), tone)
 	hud._big(Vector2(picture.x * 0.5, 8), str(ceili(sim.timer / 60.0)) if sim.rules.round_steps > 0 else "", 2.0, col.ink)
-	if _say_left > 0 and teaches:
+	if _say_left > 0 and teaches and (_zoom == 0.0 or _say != "K.O."):
 		var great := not _say in ["BREAK", "NOW!", "BROKEN"]         # the small ones only comment, the fight goes on below them
 		var part := minf(_say_left / 8.0, 1.0)                     # the band closes at the end
 		var high := roundf((34.0 if great else 18.0) * part)

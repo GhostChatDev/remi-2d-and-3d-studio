@@ -12,7 +12,7 @@ const TIMES: Dictionary = {"health": 1.0, "harm": 1.0, "clock": 1.0, "stage": 1.
 
 ## What is different from the rules of the kit (kit/fight/fight_rules.gd): any of its numbers may stand here. pause_steps: how long the world stands still
 ## after a hit, by weight.
-const RULES: Dictionary = {"rounds_to_win": 2, "round_steps": 60 * 60, "start_gap": 2600, "push_radius": 470, "ko_steps": 110, "pause_steps": [0, 4, 6, 9, 13], "stun_decay_after": 5}
+const RULES: Dictionary = {"rounds_to_win": 2, "round_steps": 60 * 60, "start_gap": 2600, "push_radius": 470, "ko_steps": 96, "pause_steps": [0, 4, 6, 9, 13], "stun_decay_after": 5}
 
 ## Posture, the real fight (fight.gd). most: how much one can lose. guard, hit, repel: percent of the "posture" of a blow that costs whoever guards it, is hit by it,
 ## or whose blow is repelled. sore: after so many hits without an answer his next blow goes through; answer: the steps after a repel in which it does too; shrug: percent of a hit that he does not feel meanwhile. cross: mm between both when blade meets blade. repel_stop: steps of standstill by weight. repel_free: when he who repelled may act. back_light, back_heavy: when the other one may. hasty: a tap so soon after
@@ -48,7 +48,7 @@ const COMBOS: Array[Dictionary] = [{"start": ["cut"], "then": ["heavy"]}]
 const FINISHES: Array[String] = ["finish_pass", "finish_three", "finish_turn"]
 
 ## What one sees of a finish, step by step. me, they: [from step, clip, phase, from, to] of the picture. way: [step, mm] of the one who does it, from where the other one stands; minus: before him.
-## strikes: [step, weight, height in mm]. The world stands still at each.
+## strikes: [step, weight, height in mm]. The world stands still at each. near: how much closer the picture comes, 2 if nothing is said.
 const SCENES: Dictionary = {
 	"finish_pass": {
 		"me": [[0, "thrust", "startup", 0.55, 1.0], [10, "pass", "active", 0.0, 1.0]],
@@ -57,11 +57,11 @@ const SCENES: Dictionary = {
 	"finish_three": {
 		"me": [[0, "row_3", "startup", 0.0, 1.0], [6, "row_3", "active", 0.0, 1.0], [12, "row_4", "startup", 0.0, 1.0], [18, "row_4", "active", 0.0, 1.0], [25, "sword_up", "startup", 0.0, 1.0], [33, "sword_up", "active", 0.0, 1.0], [48, "sword_up", "recovery", 0.0, 1.0]],
 		"they": [[0, "stagger", "loop", 0.0, 0.1], [6, "hurt_high", "stun", 0.0, 0.4], [18, "hurt_mid", "stun", 0.0, 0.5], [33, "launched", "stun", 0.1, 1.0], [56, "knockdown", "stun", 0.0, 1.0]],
-		"way": [[6, -1000], [18, -960], [33, -1000], [80, -1000]], "strikes": [[6, 2, 1400], [18, 3, 1000], [33, 4, 1300]], "lift": [[33, 0], [44, 260], [56, 0]]},
+		"near": 1.5, "way": [[6, -1000], [18, -960], [33, -1000], [80, -1000]], "strikes": [[6, 2, 1400], [18, 3, 1000], [33, 4, 1300]], "lift": [[33, 0], [44, 260], [56, 0]]},
 	"finish_turn": {
-		"me": [[0, "low_cut", "startup", 0.0, 1.0], [8, "low_cut", "active", 0.0, 1.0], [14, "low_cut", "recovery", 0.0, 0.8], [28, "pin", "startup", 0.0, 1.0], [44, "pin", "active", 0.0, 1.0], [66, "pin", "recovery", 0.0, 1.0]],
-		"they": [[0, "stagger", "loop", 0.0, 0.1], [8, "launched", "stun", 0.2, 1.0], [20, "knockdown", "stun", 0.0, 1.0], [36, "lie", "loop", 0.0, 0.0]],
-		"way": [[8, -1000], [28, -1000], [44, -760], [66, -760], [84, -900]], "strikes": [[8, 3, 300], [44, 4, 250]], "lift": [[8, 0], [13, 260], [20, 0]]},
+		"me": [[0, "low_cut", "startup", 0.0, 1.0], [8, "low_cut", "active", 0.0, 1.0], [14, "low_cut", "recovery", 0.0, 0.8], [30, "pin", "startup", 0.0, 1.0], [46, "pin", "active", 0.0, 1.0], [66, "pin", "recovery", 0.0, 1.0]],
+		"they": [[0, "stagger", "loop", 0.0, 0.1], [8, "hurt_low", "stun", 0.0, 0.3], [14, "sink", "stun", 0.62, 1.0]],
+		"way": [[8, -1100], [30, -1250], [46, -1250], [92, -1250]], "strikes": [[8, 3, 300], [46, 4, 250]]},
 }
 
 ## Two people. Everything that is not named is the same for both; "moves" changes single numbers of a move above.
