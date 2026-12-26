@@ -10,8 +10,8 @@ extends RefCounted
 
 const RAMPS: Dictionary = {
 	"air": ["#090c1e", "#111a34", "#1a2b4c", "#254163", "#355a78", "#4c788c", "#6d98a0", "#9abab4", "#cbdcc8", "#f4f4dc"],      # nearly everything, the bridge too: change this first
-	"moon": ["#8a6a6a", "#c89c78", "#eccf94", "#faebbc", "#fffae0"],                                                             # the light itself
-	"lamp": ["#3c1420", "#7c2c2c", "#c85c38", "#f8a850", "#ffe8a8"]}                                                             # paper lamps, and the paint of the gate
+	"sun": ["#8a6a6a", "#c89c78", "#eccf94", "#faebbc", "#fffae0"],                                                             # the light itself
+	"cloth": ["#3c1420", "#7c2c2c", "#c85c38", "#f8a850", "#ffe8a8"]}                                                             # paper lamps, and the paint of the gate
 const TILE: int = GameData.TILE
 const GROUND: int = 2 * TILE                 # so much of the picture lies under the feet
 const LAMPS: Array[int] = [-62, 62]          # px from the middle of the gate; they hang on its lower beam and swing when somebody is hit hard
@@ -29,8 +29,8 @@ static func place() -> Dictionary:
 		# From far to near. depth: 0 stands still, 1 goes with the two.
 		"layers": [
 			_layer("sky", 0.03, _sky(), {"low": -1}),
-			{"name": "moon", "depth": 0.06, "light": [-46, -46, 92, 92], "strokes": [{"ball": [0, 0, 42], "tone": "moon 2"}, {"ball": [0, 0, 40], "tone": "moon 3"}, {"ball": [-3, -3, 34], "tone": "moon 4"},
-				{"ball": [14, 10, 8, 6], "tone": "moon 3"}, {"ball": [-16, 14, 5, 4], "tone": "moon 3"}, {"ball": [6, -18, 4, 3], "tone": "moon 3"}]},
+			{"name": "moon", "depth": 0.06, "light": [-46, -46, 92, 92], "strokes": [{"ball": [0, 0, 42], "tone": "sun 2"}, {"ball": [0, 0, 40], "tone": "sun 3"}, {"ball": [-3, -3, 34], "tone": "sun 4"},
+				{"ball": [14, 10, 8, 6], "tone": "sun 3"}, {"ball": [-16, 14, 5, 4], "tone": "sun 3"}, {"ball": [6, -18, 4, 3], "tone": "sun 3"}]},
 			_layer("hills", 0.16, _hills()),
 			_layer("shore", 0.42, _shore()),
 			_layer("gate", 1.0, _gate(), {"top": 6, "takes": ["glow"]}),
@@ -64,7 +64,7 @@ static func _hills() -> Array:
 		{"shape": [[-10, 60], [-10, -26], [50, -40], [110, -26], [170, -30], [240, -44], [310, -26], [380, -36], [460, -24], [460, 60]], "soft": true, "tone": 3},
 		{"rect": [0, -20, room.x, 120], "tone": 4}, {"rect": [0, -20, room.x, 1], "tone": 6}]
 	for i in 26:                               # the light on the water
-		out.append({"rect": [162 + (i * 37 % 41 - 20) * (6 + i) / 16, -18 + i / 2 * 2, 8 + i * 13 % 15, 1], "tone": "moon %d" % (1 + i % 3)})
+		out.append({"rect": [162 + (i * 37 % 41 - 20) * (6 + i) / 16, -18 + i / 2 * 2, 8 + i * 13 % 15, 1], "tone": "sun %d" % (1 + i % 3)})
 	return out
 
 
@@ -93,18 +93,18 @@ static func _gate() -> Array:
 		out.append({"rect": [i * 48 - 3, -28, 6, 3], "tone": [3, 4]})
 	out.append_array([{"rect": [0, -22, room.x, 3], "tone": [2, 3]}, {"rect": [0, -22, room.x, 1], "tone": 5}, {"rect": [0, -11, room.x, 2], "tone": 2}])
 	for side: int in [-1, 1]:                  # two posts that lean a little to each other
-		out.append({"shape": [[x + side * 92 - 5, 2], [x + side * 86 - 4, -104], [x + side * 86 + 4, -104], [x + side * 92 + 5, 2]], "tone": "lamp 1"})
-		out.append({"line": [[x + side * 92 + 3, 0], [x + side * 86 + 2, -102]], "wide": [0.6, 0.6], "tones": ["lamp 2"]})
+		out.append({"shape": [[x + side * 92 - 5, 2], [x + side * 86 - 4, -104], [x + side * 86 + 4, -104], [x + side * 92 + 5, 2]], "tone": "cloth 1"})
+		out.append({"line": [[x + side * 92 + 3, 0], [x + side * 86 + 2, -102]], "wide": [0.6, 0.6], "tones": ["cloth 2"]})
 		out.append({"rect": [x + side * 92 - 8, -8, 16, 10], "tone": [2, 3]})
 	out.append_array([
-		{"rect": [x - 98, -88, 196, 6], "tone": "lamp 1"}, {"rect": [x - 98, -88, 196, 1], "tone": "lamp 2"},
+		{"rect": [x - 98, -88, 196, 6], "tone": "cloth 1"}, {"rect": [x - 98, -88, 196, 1], "tone": "cloth 2"},
 		{"shape": [[x - 118, -112], [x - 60, -107], [x + 60, -107], [x + 118, -112], [x + 114, -102], [x + 60, -99], [x - 60, -99], [x - 114, -102]], "tone": 1},
 		{"shape": [[x - 118, -112], [x - 60, -107], [x + 60, -107], [x + 118, -112], [x + 117, -110], [x + 60, -105], [x - 60, -105], [x - 117, -110]], "tone": 4},
-		{"rect": [x - 8, -99, 16, 11], "tone": "lamp 1"}, {"rect": [x - 6, -98, 12, 9], "tone": "lamp 3"},
+		{"rect": [x - 8, -99, 16, 11], "tone": "cloth 1"}, {"rect": [x - 6, -98, 12, 9], "tone": "cloth 3"},
 		{"rect": [0, 0, room.x, 200], "tone": 1}, {"rect": [0, 0, room.x, 2], "tone": [4, 5]}])
 	return out
 
 
 static func _things() -> Array:
 	return LAMPS.map(func(x: int) -> Dictionary: return {"kind": "lamp", "at": [room.x / 2 + x, room.y - GROUND - 82], "long": 14, "wide": [0], "end": [
-		[[[-5, 0], [5, 0], [7, 4], [7, 10], [5, 14], [-5, 14], [-7, 10], [-7, 4]], "lamp 3"], [[[-3, 3], [3, 3], [4, 7], [3, 11], [-3, 11], [-4, 7]], "lamp 4"], [[[-4, -2], [4, -2], [4, 0], [-4, 0]], "lamp 1"], [[[-4, 14], [4, 14], [4, 16], [-4, 16]], "lamp 1"]]})
+		[[[-5, 0], [5, 0], [7, 4], [7, 10], [5, 14], [-5, 14], [-7, 10], [-7, 4]], "cloth 3"], [[[-3, 3], [3, 3], [4, 7], [3, 11], [-3, 11], [-4, 7]], "cloth 4"], [[[-4, -2], [4, -2], [4, 0], [-4, 0]], "cloth 1"], [[[-4, 14], [4, 14], [4, 16], [-4, 16]], "cloth 1"]]})

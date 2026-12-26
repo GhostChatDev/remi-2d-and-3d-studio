@@ -42,7 +42,7 @@ test('a copy of the studio as one file', { skip }, async (t) => {
     const madeFrom = (f) => {
       const [, place] = f.match(/^((?:proof\/arcade\/kit\/world|showcase\/[^/]+)\/places\/[^/]+\/)[^/]+\.webp$/) || [];
       const [, band] = f.match(/^(proof\/arcade\/kit\/sound\/bands\/[^/]+)\.res$/) || [];
-      const [, figure] = f.match(/^(showcase\/[^/]+\/art\/[^/]+\/)(figure\.json|paint\.webp)$/) || [];
+      const [, figure] = f.match(/^((?:showcase\/[^/]+\/art|proof\/arcade\/kit\/paint\/cast)\/[^/]+\/)(figure\.json|paint\.webp)$/) || [];
       if (place) return [place + 'place.txt', 'tools/pictures/place.py'];
       if (figure) return [figure + 'figure.txt', 'tools/pictures/pnt_make.py'];
       if (band) return [band + '.txt', 'proof/arcade/kit/sound/tools/make_sounds.gd'];
