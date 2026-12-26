@@ -62,6 +62,9 @@ func _welcomes(f: CmbFoe, id: String) -> void:
 		f.data.hp = maxi(1, roundi(float(f.data.hp) * MapSettings.EASY_HP))
 		f.hp = int(f.data.hp)
 	MapHard.welcomes(f, play.tale)
+	if f.duel != null:
+		f.set_meta("bite", MapHard.bite(play.tale) * (MapRank.HARDER.y if MapRank.is_harder(play.tale) and play.tale.now.has("again") else 1.0))
+		f.duel.balance.most *= MapHard.helps(play.tale)
 	if MapRank.is_harder(play.tale) and play.tale.now.has("again"):
 		f.data = f.data.duplicate()
 		f.data.damage = roundi(float(f.data.damage) * MapRank.HARDER.y)

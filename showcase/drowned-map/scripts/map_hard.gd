@@ -84,5 +84,10 @@ static func more(names: Array, tale: TalGame) -> Array:
 	return out
 
 
+## A duelist's blows take their weight from its list, not from the foe: this says how much of it reaches him.
+static func bite(tale: TalGame) -> float:
+	return HURT[of(tale) - 1] * helps(tale)
+
+
 static func turns(usual: int, tale: TalGame) -> int:
 	return usual + TURNS[of(tale) - 1]

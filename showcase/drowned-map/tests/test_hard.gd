@@ -20,6 +20,7 @@ func run() -> void:
 	await _new_game(3)
 	_more_of_them()
 	await _tougher()
+	await _duel_blows()
 	_opening()
 	await _the_sheet()
 	for n in [1, 2, 3]:
@@ -73,6 +74,29 @@ func _tougher() -> void:
 	check(MapHard.helps(t) == 1.0, "not on the hard ones")
 	t.now["hard"] = 3
 	t.now["fell_in_" + str(t.now.room)] = 0
+
+
+## A duelist's blow is as hard as was chosen too.
+func _duel_blows() -> void:
+	var t := game.tale
+	var lost: Array = []
+	for n: int in [3, 5]:
+		t.now["hard"] = n
+		var p := DuelPartner.make(game.stage.scene, "bailiff", MapFoe.at_home("art/bailiff"), game.stage.stands(1500.0))
+		p.foe.duel.stop = true
+		p.foe.set_meta("bite", MapHard.bite(t))
+		var remi := game.stage.remi
+		remi.hp = 100
+		remi.hurt.safe = 0
+		await frames(2)
+		remi.take({"name": "crash", "damage": 20, "dir": 1, "kind": "blow", "weight": ActWeight.HEAVY, "from": p.foe, "at": remi.middle()})
+		lost.append(100 - remi.hp)
+		p.foe.queue_free()
+		await frames(150)                                  # up again, and whole, before the next one
+		remi.place(game.stage.stands(1100.0))
+		await frames(20)
+	check(lost[1] > lost[0] and lost[0] > 0, "a duelist hits harder on five: %s" % [lost])
+	t.now["hard"] = 3
 
 
 func _opening() -> void:

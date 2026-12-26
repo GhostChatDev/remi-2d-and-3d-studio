@@ -373,6 +373,10 @@ func _sparks() -> void:
 func take(hit: Dictionary) -> String:
 	if st in ["beetle", "up", "snatched"]:
 		return "miss"
+	var by: Variant = hit.get("from")
+	if by is CmbFoe and (by as CmbFoe).has_meta("bite"):                   # a duelist's blow, as hard as was chosen
+		hit = hit.duplicate()
+		hit["damage"] = maxi(1, roundi(float(hit.get("damage", 1)) * float((by as CmbFoe).get_meta("bite"))))
 	if skill.mate != null and is_instance_valid(skill.mate) and st != "guard" and hit.get("kind", "") == "blow" and skill.mate.arts.shields(hit):          # Nerin's coat or her mirror
 		hurt.safe = maxi(hurt.safe, 26)
 		return "block"
