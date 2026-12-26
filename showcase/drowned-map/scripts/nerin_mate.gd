@@ -14,6 +14,7 @@ const TOO_FAR: float = 8.0                 # body heights: then she is simply th
 const HURRIES: float = 3.3                 # from here she takes two steps for one
 const LIT := Color(1.13, 1.12, 1.12)       # she has to be read beside him, also at night
 const BUBBLE: int = 22                     # steps without a floor until the bubble is round her
+const STANDS_BACK: float = 1.7             # body heights behind him while he duels: the two who fight are seen alone
 const WATER := [Color("#1b6f88"), Color("#45bccd"), Color("#c8f3f5")]
 const CASTS: Dictionary = {"wave": ["wave", 17], "frost_breath": ["frost", 13], "ice_needles": ["ball", 8], "ice_step": ["frost", 9], "soft_rain": ["wave", 17], "water_coat": ["ball", 8], "ice_mirror": ["frost", 13], "frozen_river": ["frost", 13]}       # act, and the step in which it leaves her hand
 
@@ -214,7 +215,10 @@ func _walks() -> void:
 	elif far < float(near[0]) and on_floor:
 		_going = false
 	var before := position
-	if (_going or not on_floor) and not _trail.is_empty():
+	var duels := _duelist() if on_floor and hero.on_floor and _casts == "" else null
+	if duels != null and _steps_back(duels, h):
+		_going = false
+	elif (_going or not on_floor) and not _trail.is_empty():
 		for k in (2 if far > HURRIES else 1):
 			if _trail.is_empty():
 				break
@@ -223,7 +227,7 @@ func _walks() -> void:
 			on_floor = next[1]
 	elif _trail.is_empty() and not on_floor:                       # he hangs in the air, and so does she
 		on_floor = hero.on_floor
-	if on_floor and not _going:
+	if on_floor and not _going and duels == null:
 		_makes_room(h)
 	vel = position - before
 	if vel.length() > h * 0.5:                                     # a short cut through his round: no picture runs that fast
@@ -237,6 +241,31 @@ func _walks() -> void:
 		facing = signf((f.position.x if f != null else hero.position.x + hero.facing * 0.1) - position.x) if f != null or far > 0.3 else float(hero.facing)
 		if facing == 0.0:
 			facing = 1.0
+
+
+## Somebody who duels with him, near.
+func _duelist() -> CmbFoe:
+	for f: CmbFoe in CmbFoe.all:
+		if f.duel != null and f.st != "dead" and not f.duel.stop and f.position.distance_to(hero.position) < 6.0 * float(hero.feel.size.y):
+			return f
+	return null
+
+
+## While they duel she waits behind him, as far as the ground goes. False: no way there, she goes on as before.
+func _steps_back(from: CmbFoe, h: float) -> bool:
+	var want := hero.position.x - signf(from.position.x - hero.position.x) * STANDS_BACK * h
+	var off := want - position.x
+	if absf(off) < 6.0:
+		_trail.clear()
+		return true
+	var next := position.x + clampf(off, -4.5, 4.5)
+	if not _has_floor(next):
+		return false
+	var y := game.stage.stands_from(next, position.y - 40.0)
+	position = Vector2(next, y if absf(y - position.y) < 40.0 else position.y)
+	_trail.clear()
+	_trail.append([hero.position, true])
+	return true
 
 
 ## She came down where he stands: a few steps aside, behind him first, as long as there is ground. On a narrow plank they stand close.

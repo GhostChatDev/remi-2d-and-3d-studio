@@ -462,7 +462,7 @@
 		"end_title": "The Night the Lamps Went Out",
 		"end_of": "The end of the first story",
 		"end_next": "The second one is called The Paper Tower.",
-		"end_facts": "Level {level}   {skills} skills   longest chain {chain}",
+		"end_facts": "Level {level}   Skills {skills}   Longest chain {chain}",
 		"nerin": "Nerin",
 		"nerin_call": "{key} calls it. She uses it by herself too, when she has gathered enough cold.",
 		"nerin_cold": "{n} cold",
