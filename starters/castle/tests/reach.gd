@@ -7,10 +7,10 @@ extends RefCounted
 ## A place is a cell in which his feet stand. Foes are left out: they fight, they block nothing.
 
 const STEPS: int = 130
-## What the hands do -> which skills it needs, from which step to which the stick is held, and in which steps the buttons go down (each jump is held).
+## What the hands do -> which skills it needs (words of ActFeel.off; those that no letter gives he has from the beginning), from which step to which the stick is held, and in which steps the buttons go down (each jump is held).
 const MOVES: Dictionary = {
-	"jump": ["", 0, 999, [0], -1], "jump_late": ["", 14, 999, [0], -1], "jump_short": ["", 0, 16, [0], -1], "jump_dash": ["", 0, 999, [0], 19], "dash_jump": ["", 0, 999, [6], 0], "fall": ["", 0, 999, [], -1], "fall_dash": ["", 0, 999, [], 5],
-	"twice": ["j", 0, 999, [0, 21], -1], "twice_late": ["j", 20, 999, [0, 21], -1], "twice_short": ["j", 0, 16, [0, 21], -1], "twice_dash": ["j", 0, 999, [0, 21], 42],
+	"jump": [[], 0, 999, [0], -1], "jump_late": [[], 14, 999, [0], -1], "jump_short": [[], 0, 16, [0], -1], "jump_dash": [["dash", "air_dash"], 0, 999, [0], 19], "dash_jump": [["dash"], 0, 999, [6], 0], "fall": [[], 0, 999, [], -1], "fall_dash": [["dash", "air_dash"], 0, 999, [], 5],
+	"twice": [["air_jump"], 0, 999, [0, 21], -1], "twice_late": [["air_jump"], 20, 999, [0, 21], -1], "twice_short": [["air_jump"], 0, 16, [0, 21], -1], "twice_dash": [["air_jump", "dash", "air_dash"], 0, 999, [0, 21], 42],
 }
 
 var map: ActMap
@@ -60,7 +60,7 @@ func _learn() -> void:
 			hero.control = func() -> int: return held[0]
 			var arc := PackedVector2Array([Vector2.ZERO])
 			for step in STEPS:
-				held[0] = _hands(MOVES.get(move, ["k", 0, 999, [], -1]), side, step) | (ActInput.JUMP if move == "kick" else 0)
+				held[0] = _hands(MOVES.get(move, [[], 0, 999, [], -1]), side, step) | (ActInput.JUMP if move == "kick" else 0)
 				for b: int in hero.buf:
 					hero.buf[b] = maxi(hero.buf[b] - 1, 0)
 				hero._listen()
@@ -83,6 +83,11 @@ func _hands(how: Array, side: int, step: int) -> int:
 		if step >= how[3][i] and step < end:
 			out |= ActInput.JUMP
 	return out | (ActInput.DASH if step == how[4] else 0)
+
+
+## The letters that give these skills.
+static func letters(skills: Array) -> String:
+	return "".join(GameHalls.SKILLS.keys().filter(func(l: String) -> bool: return GameHalls.SKILLS[l].skill in skills))
 
 
 func cell_of(letter: String, n: int = 0) -> Vector2i:
@@ -137,9 +142,9 @@ func _leave(cell: Vector2i) -> void:
 			if move.begins_with("fall"):
 				var over := _middle(cell) + Vector2(side * (map.tile + _wide / 2 - 11), 0)      # past the edge
 				if not _in_wall(over) and not _hard(cell.x + side, cell.y + 1):
-					_fly(cell, over, "%s/%d" % [move, side], MOVES[move][0])
+					_fly(cell, over, "%s/%d" % [move, side], letters(MOVES[move][0]))
 				continue
-			_fly(cell, _beside(cell), "%s/%d" % [move, side], MOVES[move][0])
+			_fly(cell, _beside(cell), "%s/%d" % [move, side], letters(MOVES[move][0]))
 
 
 func _way(from_: Vector2i, to: Vector2i, need: String) -> void:
@@ -160,9 +165,9 @@ func _fly(cell: Vector2i, start: Vector2, name_: String, need: String, climbs: b
 		if go.x != 0.0:
 			if not _in_wall(at + Vector2(go.x, 0)):
 				at.x += go.x
-			elif climbs and map.spawns.has("k") and not held.has(int(at.y) / map.tile):
+			elif climbs and not held.has(int(at.y) / map.tile):
 				held[int(at.y) / map.tile] = true
-				_climb(cell, at, signi(roundi(signf(go.x))), need + "k")
+				_climb(cell, at, signi(roundi(signf(go.x))), need + letters(["wall"]))
 		if go.y < 0.0:
 			if _in_wall(at + Vector2(0, go.y)):
 				name_ = "fall/%d" % side                 # the head: down again

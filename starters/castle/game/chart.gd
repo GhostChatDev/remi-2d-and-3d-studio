@@ -46,5 +46,5 @@ func _draw() -> void:
 	draw_rect(Rect2(him - Vector2(1, 1), Vector2(2, 2)), Color.WHITE)
 	var x := corner.x - 14.0
 	for letter: String in (castle.hero as GameClimber).skills:
-		GameCastle.sign_of(self, GameHalls.SKILLS[letter].look, Vector2(x, corner.y + 6), GameHalls.SKILLS[letter].colour, 1.0)
+		GameCastle.sign_of(self, GameHalls.SKILLS[letter].sign, Vector2(x, corner.y + 6), GameHalls.SKILLS[letter].colour, 1.0)
 		x -= 14.0

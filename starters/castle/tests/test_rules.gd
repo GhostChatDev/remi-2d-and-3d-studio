@@ -55,7 +55,9 @@ func _data() -> void:
 		check(ActPattern.problems(GameHalls.FOES[letter].pattern).is_empty(), "and what %s does %s" % [letter, ActPattern.problems(GameHalls.FOES[letter].pattern)])
 	for letter: String in GameHalls.SKILLS:
 		var what: Dictionary = GameHalls.SKILLS[letter]
-		check(what.press.all(func(b: String) -> bool: return ActInput.ACTIONS.has(b)) and what.until in ["air", "wall", "dash", "floor"], "%s: its buttons exist, and it says which jump ends the hint" % what.name)
+		check(what.press.all(func(b: String) -> bool: return ActInput.ACTIONS.has(b)) and what.sign.all(func(row: String) -> bool: return row.length() == what.sign[0].length()), "%s: its buttons exist, and its picture is whole" % what.name)
+		check(what.until in ["floor_jump", "dash_jump", "air_jump", "wall_jump"] + ActFeel.TABLE.keys() + GameData.feel().attacks.keys(), "%s: 'until' is something that he does: %s" % [what.name, what.until])
+		check(GameData.ROOM.reduce(func(n: int, line: String) -> int: return n + line.count(letter), 0) <= 1, "%s lies only once in ROOM: %s" % [what.name, letter])
 
 
 ## Every sheet of ours is baked from its body as it is now, and has a picture for all that is asked of it.
@@ -84,6 +86,9 @@ func _rooms() -> void:
 		m.free()
 		return out
 	var c := GameHalls.CELL
+	var px := c * GameData.TILE
+	check(px.x >= GameData.PICTURE.x and px.y >= GameData.PICTURE.y, "one room fills the picture: CELL in halls.gd is %s px, PICTURE %s (a larger picture wants larger cells, and a ROOM drawn for them)" % [px, GameData.PICTURE])
+	check(GameData.ROOM.size() % c.y == 0 and GameData.ROOM[0].length() % c.x == 0, "ROOM is %d x %d signs: whole cells of %s" % [GameData.ROOM[0].length(), GameData.ROOM.size(), c])
 	check(made.call(3, 3).size() == 4, "small openings are doors: four rooms")
 	check(made.call(c.y, 3) == [Rect2i(0, 0, c.x * 2, c.y), Rect2i(0, c.y, c.x * 2, c.y)], "no wall between two cells: one wide room")
 	check(made.call(3, c.x) == [Rect2i(0, 0, c.x, c.y * 2), Rect2i(c.x, 0, c.x, c.y * 2)], "no floor between two cells: one high room")
@@ -106,26 +111,37 @@ func _gates() -> void:
 	check(top.call("twice") > feel.jump_height * 0.95 + feel.air_jump_height * GameHalls.TIMES.wings * 0.9, "with wings he comes as high as both numbers together: %.0f px instead of %.0f" % [top.call("twice"), top.call("jump")])
 	var start := reach.cell_of("P")
 	var there: Array = GameHalls.SKILLS.keys().filter(func(l: String) -> bool: return map.spawns.has(l))
-	var has: Array = []
-	var stuck: Array = []
-	while true:
+	var open: Array = [[]]                     # every set of skills that he can have at once, in whatever order he takes them
+	var known := {"": true}
+	while not open.is_empty():
+		var has: Array = open.pop_back()
 		var free := reach.from(start, has)
+		var lit := free.has(reach.cell_of("G"))
 		var next := there.filter(func(l: String) -> bool: return not l in has and free.has(reach.cell_of(l)))
-		var goal: Vector2i = reach.cell_of(next[0] if not next.is_empty() else "G")
-		var back := reach.toward(goal, has)
-		stuck.append_array(free.keys().filter(func(cell: Vector2i) -> bool: return not back.has(cell)))
-		if next.is_empty():
-			check(free.has(goal), "with %s the light can be reached" % [has])
-			if has.size() == there.size() and not OWN_ROOM:
-				check(there.size() == GameHalls.SKILLS.size() and free.size() == reach.ways.size(), "and every place where one can stand: %d of %d" % [free.size(), reach.ways.size()])
-			break
-		_opens(not free.has(reach.cell_of("G")), "with %s the light is still shut" % [has])
-		has.append(next[0])
-		var more := reach.from(start, has).size()
-		_opens(more > free.size(), "%s opens %d places more" % [GameHalls.SKILLS[next[0]].name, more - free.size()])
-	check(stuck.is_empty(), "wherever he goes, the way to the next thing is open: nobody is stuck %s" % [stuck.slice(0, 5)])
-	var wide := all_doors(map)
-	check(wide.is_empty(), "every door is as high and as wide as he is %s" % [wide])
+		var on := {}                           # from where he comes to something new, or to the light
+		for goal: String in next + (["G"] if lit else []):
+			on.merge(reach.toward(reach.cell_of(goal), has))
+		var stuck := free.keys().filter(func(cell: Vector2i) -> bool: return not on.has(cell))
+		_opens(stuck.is_empty(), "with %s nobody is stuck: wherever he goes, there is a way on %s" % [has, stuck.slice(0, 5)])
+		if has.size() == there.size():
+			_opens(lit, "with %s the light can be reached" % [has])
+			if not OWN_ROOM:
+				check(free.size() == reach.ways.size(), "and every place where one can stand: %d of %d" % [free.size(), reach.ways.size()])
+			for n in map.spawns.get("s", []).size():
+				check(free.has(reach.cell_of("s", n)) and reach.cell_of("s", n).y == int(map.spawns.s[n].y) / map.tile - 1, "seat %d stands on the ground, and he comes to it" % (n + 1))
+		else:
+			_opens(not lit, "with %s the light is still shut" % [has])
+		for letter: String in next:
+			var more: Array = has + [letter]
+			more.sort()
+			_opens(reach.from(start, more).size() > free.size(), "with %s, %s opens something" % [has, GameHalls.SKILLS[letter].name])
+			if not known.has("".join(more)):
+				known["".join(more)] = true
+				open.append(more)
+	there.sort()
+	check(known.has("".join(there)) or OWN_ROOM, "he can find all %d skills" % there.size())
+	var low := _narrow_doors(map)
+	check(low.is_empty(), "he fits through every door and every shaft %s" % [low])
 	map.free()
 
 
@@ -136,18 +152,23 @@ func _opens(right: bool, what: String) -> void:
 		check(right, what)
 
 
-## Openings between rooms that he does not fit through: [cell, how many signs].
-func all_doors(map: ActMap) -> Array:
+## Openings between rooms that he does not fit through, in walls and in floors: [cell, how many signs].
+func _narrow_doors(map: ActMap) -> Array:
 	var out: Array = []
 	var size := GameData.feel().size
 	for r in GameCastle.rooms_of(map):
-		if r.end.x < map.cols:
+		for down: bool in [false, true]:
+			if (r.end.y if down else r.end.x) >= (map.rows if down else map.cols):
+				continue
 			var run := 0
-			for y in range(r.position.y, r.end.y + 1):
-				var open := y < r.end.y and map.kind(r.end.x - 1, y) == ActMap.AIR and map.kind(r.end.x, y) == ActMap.AIR
-				if not open and run > 0 and run * map.tile < size.y and not OWN_ROOM:
-					out.append([Vector2i(r.end.x, y - run), run])
-				run = run + 1 if open else 0
+			var end := r.end.x if down else r.end.y
+			for i in range(r.position.x if down else r.position.y, end + 1):
+				var a := Vector2i(i, r.end.y - 1) if down else Vector2i(r.end.x - 1, i)
+				var b := a + (Vector2i(0, 1) if down else Vector2i(1, 0))
+				var free := i < end and not map.kind(a.x, a.y) in [ActMap.SOLID, ActMap.WEAK] and not map.kind(b.x, b.y) in [ActMap.SOLID, ActMap.WEAK]
+				if not free and run > 0 and run * map.tile < (size.x if down else size.y):
+					out.append([b, run])
+				run = run + 1 if free else 0
 	return out
 
 
@@ -194,6 +215,8 @@ func _skills() -> void:
 		hero.set_feel(GameData.feel())
 		check(not hero.feel.has(what.skill), "%s: and other numbers give him none" % what.name)
 		SndBox.forget_counts()
+		for hint: String in GameData.HINTS:                 # only the buttons of the skill count here
+			room._learned[hint] = true
 		hero.place(room.lies[letter])
 		await frames(4)
 		check(hero.feel.has(what.skill) and letter in hero.skills and not room.lies.has(letter) and SndBox.count("level_up") == 1, "%s: touched, his, gone, heard" % what.name)
@@ -215,8 +238,10 @@ func _seat() -> void:
 		print("NOT CHECKED: a seat. There is none in this castle")
 		return
 	hero.hp = 1
-	hero.learn("j")
-	room.lies.erase("j")
+	for letter: String in room.lies.keys().slice(0, 1):
+		hero.learn(letter)
+		room.lies.erase(letter)
+	var skills := hero.skills.duplicate()
 	hero.place(room.seats[0])
 	await frames(3)
 	check(hero.hp == hero.feel.max_hp and room.seat == 0, "a seat gives back all health")
@@ -233,7 +258,9 @@ func _seat() -> void:
 	check(game.mode == GameMain.Mode.LOST, "no health left: lost")
 	await _again(true, true)
 	check(hero.position.distance_to(room.seats[0]) < 4.0 and hero.hp == hero.feel.max_hp, "he wakes on the seat")
-	check(hero.skills == (["j"] as Array[String]) and not room.lies.has("j") and room.coins.lie.size() == coins and game.clock >= clock, "with his skill, his coins and his time")
+	check(hero.skills == skills and not skills.any(func(l: String) -> bool: return room.lies.has(l)) and room.coins.lie.size() == coins and game.clock >= clock, "with his skill, his coins and his time")
+	await frames(60)
+	check(skills.is_empty() or room.get_children().any(func(n: Node) -> bool: return n is ActHint and n.visible and n.actions == GameHalls.SKILLS[skills[0]].press), "the buttons of what he has never used are shown again")
 	await _again(true, true)
 	check(hero.position.distance_to(room.map.spawn("P")) < 4.0 and hero.skills.is_empty(), "begun again from the menu he starts at the door, without skills")
 

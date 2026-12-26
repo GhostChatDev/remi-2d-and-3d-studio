@@ -3,12 +3,14 @@ extends GameHero
 ## The hero of the castle: he begins without the skills of GameHalls.SKILLS and learns each where it lies.
 
 var skills: Array[String] = []         # letters of GameHalls.SKILLS that he has found
-var did: Dictionary = {}               # kinds of jumps so far: floor, dash, air, wall
+var did: Dictionary = {}               # so far: his states, his blows, and floor_jump, dash_jump, air_jump, wall_jump
 
 
 func _init() -> void:
 	super()
-	jumped.connect(func(kind: String) -> void: did[kind] = true)
+	jumped.connect(func(kind: String) -> void: did[kind + "_jump"] = true)
+	entered.connect(func(state_: String) -> void: did[state_] = true)
+	attacked.connect(func(blow: String) -> void: did[blow] = true)
 
 
 ## Also when his numbers change while he plays: what he has not found he can not do.

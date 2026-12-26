@@ -31,7 +31,7 @@ A Godot 4.7 castle seen from the side: joined rooms, skills that open ways, a se
 | Free bodies, moves, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, then `-- add <name>` |
 
 New room: draw in `ROOM`, 20 x 12 signs are one picture; an opening in a wall is a door. Then bake the place and `check rules`: it says what can not be reached and where one is stuck.
-New skill: a letter in `SKILLS`, that letter in `ROOM`, a gate that needs it, a jump in `MOVES` of `tests/reach.gd`.
+New skill: a letter in `SKILLS`, that letter in `ROOM`, a gate that needs it. A jump nobody could do before: also in `MOVES` of `tests/reach.gd`.
 
 ## Next jobs: read only these sections
 In the studio, `{{studio}}`: `grep "^38" CONTENTS.md` gives the lines of 38.

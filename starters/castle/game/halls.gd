@@ -8,14 +8,18 @@ extends RefCounted
 const TIMES: Dictionary = {"wings": 1.0, "foes": 1.0, "harm": 1.0, "flyers": 1.0}
 
 ## Letter in ROOM -> what he can do once he has touched it. skill: a word of ActFeel.off ("air_jump", "wall", "dash", "air_dash", or a blow). Until then
-## he can not do it, so a way that needs it is a gate. says: the words when he finds it, press: the buttons shown, until: the kind of jump that ends that.
+## he can not do it, so a way that needs it is a gate. says: the words when he finds it, press: the buttons shown, until: what he then does, after which they
+## are gone: "air_jump", "wall_jump", a state ("dash", "wall") or a blow. sign: its picture, one sign is two px.
 const SKILLS: Dictionary = {
-	"j": {"skill": "air_jump", "name": "WINGS", "says": "JUMP ONCE MORE IN THE AIR", "press": ["act_jump", "act_jump"], "until": "air", "look": "wings", "colour": Color("#8fe4ff")},
-	"k": {"skill": "wall", "name": "CLAWS", "says": "HOLD A WALL AND JUMP OFF IT", "press": ["act_jump"], "until": "wall", "look": "claws", "colour": Color("#ffb86a")},
+	"j": {"skill": "air_jump", "name": "WINGS", "says": "JUMP ONCE MORE IN THE AIR", "press": ["act_jump", "act_jump"], "until": "air_jump", "colour": Color("#8fe4ff"),
+		"sign": ["#.......#", "##.....##", "###...###", ".###.###.", ".#######.", "...###...", "....#...."]},
+	"k": {"skill": "wall", "name": "CLAWS", "says": "HOLD A WALL AND JUMP OFF IT", "press": ["act_jump"], "until": "wall_jump", "colour": Color("#ffb86a"),
+		"sign": ["#..#..#..", "##.##.##.", ".#..#..#.", ".##.##.##", "..#..#..#", "..#..#..#", "...#..#.."]},
 }
 const SAYS: int = 200                  # steps the words of a find stay
 
-## One room is a multiple of this many signs of ROOM: one picture. Where the wall between two of them is more open than closed, they are one room.
+## One room is a multiple of this many signs of ROOM. They must fill PICTURE of data.gd: 20 x 24 px wide, 12 x 24 px high. Another PICTURE or TILE wants another CELL,
+## and a ROOM drawn for it. Where the wall between two of them is more open than closed, they are one room.
 const CELL: Vector2i = Vector2i(20, 12)
 
 ## Steps in which nobody attacks when a game begins.

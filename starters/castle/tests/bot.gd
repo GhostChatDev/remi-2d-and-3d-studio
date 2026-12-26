@@ -29,7 +29,7 @@ func _init(of: GameRoom) -> void:
 func think() -> int:
 	var hero := room.hero as GameClimber
 	steps += 1
-	for what: String in [hero.st, hero.attack.name if hero.attack != null else hero.st, "air_jump" if hero.did.has("air") else hero.st]:
+	for what: String in [hero.st, hero.attack.name if hero.attack != null else hero.st] + hero.did.keys():
 		if not seen.has(what):
 			seen[what] = steps
 	var foe := _foe_near()
