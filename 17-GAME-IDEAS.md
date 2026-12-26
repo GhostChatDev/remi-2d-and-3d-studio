@@ -1,6 +1,6 @@
 # Game ideas
 
-30 small, original game pitches, at least one for each of genres 1 to 27 in 02 (02 now has 33; genres 28 to 33 have full plans or examples in 02 and 18 instead), each with an art style from 03. Use them as a start for a brief (01), not as a finished design.
+31 small, original game pitches, at least one for each of genres 1 to 27 in 02 (02 now has 33; genres 28 to 33 have full plans or examples in 02 and 18 instead), each with an art style from 03. Use them as a start for a brief (01), not as a finished design.
 
 **Every pitch has:** a title of our own, a one-line hook, the genre (02 number), an art style (03 number), the scope, and **the one mechanic that makes it special**. Keep that mechanic when you build; cut almost everything else.
 
@@ -163,6 +163,14 @@
 - **Genre:** 23 Tile-matching puzzle. **Art style:** 13 4-colour handheld pixel. **Scope:** small.
 - **Hook:** Sort the sea creatures in a rockpool before the tide comes back.
 - **Special:** every 5 moves the tide sweeps the board one column sideways. Creatures at the edge wash out, good or bad, so you plan around the wave.
+
+### 31. The Long Way Dark
+- **Genre:** 9 Puzzle-platformer. **Art style:** 7 Silhouette. **Scope:** small, 3 to 4 minutes. A candidate for the next kind of start in Remi Studio; not begun.
+- **Hook:** Somebody small walks home alone through a forest at night, a flooded house and a dead factory, and something big is looking for them.
+- **Special:** the small lamp in your hand shows the way and gives you away. The watcher sees light and hears steps: you hide, wait and time it, you never fight.
+- **How it feels:** black shapes in deep mist, few warm lights, a camera far off and slow. No score, no health bar, hardly a word; breath, steps and wind tell the story. Nobody bleeds: whoever is caught wakes up a few steps earlier, at once.
+- **What it needs:** walk, jump, climb, crouch, push and pull, take and throw. About five puzzles, each one teaches the next: a box, light and shadow, a lever and a weight, rising water, one chase. An end that answers the first picture. A hero of our own, no child.
+- **Tests:** a bot solves it; no puzzle can get stuck (a box in a hole, a lever out of reach), or its room begins again. A "brighter" setting and fewer flashes, for the dark must be playable on a phone in daylight.
 
 ---
 

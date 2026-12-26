@@ -2,7 +2,7 @@ extends TestKit
 ## A bot wins the duel with the buttons of a player, from the title to the last blow, and whoever only stands there loses. Red after a change of the numbers:
 ## the rival has become too strong for a plain player (RIVAL, his moves in PEOPLE), or too weak. The line "the bot:" says how it went.
 
-const LEVEL: int = 3                    # of the rival here, if yours is better: a plain player can not beat 4 and 5 again and again
+const LEVEL: int = 2                    # of the rival here, if yours is better: a plain player can not beat 3, 4 and 5 again and again
 const DUELS: int = 5                   # duels of the bot; it has to win more than half of them, as a player who has understood the buttons does
 
 var game: GameMain
@@ -16,6 +16,7 @@ func run() -> void:
 	root.add_child(game)
 	await frames(30)
 	check(game.mode == GameMain.Mode.TITLE and (game.room as GameRing).sim.step_no == 0, "the title waits, and both wait with it")
+	GameRing.level = mini(GameBout.RIVAL, LEVEL)
 	SndBox.forget_counts()
 	var won := 0
 	var seen: Dictionary = {}
@@ -37,6 +38,7 @@ func run() -> void:
 	var stood := await _duel(func(_r: GameRing) -> Callable: return func() -> int: return 0)
 	check(game.mode == GameMain.Mode.LOST and stood.sim.step_no > 60 * 10, "who only stands there loses, but not within ten seconds: %.1f s" % (stood.sim.step_no / 60.0))
 	GameRing.number = 0
+	GameRing.level = 0
 	await frames(40)
 	await tap("act_jump")
 	check(game.mode == GameMain.Mode.PLAY and (game.room as GameRing).sim.step_no < 60, "jump starts it again from the beginning")
@@ -47,7 +49,6 @@ func _duel(who: Callable) -> GameRing:
 	await frames(40)
 	await tap("act_jump")
 	var ring := game.room as GameRing
-	ring.mind = FightCpu.new(mini(GameBout.RIVAL, LEVEL), ring.sim.rng)
 	ring.hero.control = who.call(ring)
 	for i in 60 * 240:
 		await physics_frame

@@ -7,7 +7,7 @@ const BODY: Dictionary = {
 	"bones": {
 		"thigh": 16.0, "shin": 16.0, "upper": 11.5, "lower": 11.0, "neck": [0.6, -18.5], "head_size": 1.08, "reach": 48.0},
 	"ramps": {
-		"coat": ["#1c1030", "#4a1c3c", "#8c2f4a", "#c8564e", "#f0a070"],       # the colour of his waves: RIVAL_LIGHT in bout.gd
+		"coat": ["#1c1030", "#4a1c3c", "#8c2f4a", "#c8564e", "#f0a070"],       # the light of his blade: RIVAL_LIGHT in bout.gd
 		"sash": ["#2a2018", "#5c4630", "#a08450", "#d8c080", "#fff0c0"],
 		"hair": ["#3a2410", "#7a5424", "#c09040", "#e8c870", "#fff4b8"],       # the hat
 		"skin": ["#0c1420", "#1c2c3c", "#34505c", "#5c8088", "#a0c4bc"],       # his mask
