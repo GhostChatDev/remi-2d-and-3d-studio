@@ -23,6 +23,7 @@ var world: Node2D
 var hud: CanvasLayer
 var small: SubViewport
 var edge: Color = Color("#07070c")
+var _shown: Vector2 = Vector2.ZERO            # window pixels the picture covers
 var _layer: CanvasLayer
 var _back: ColorRect
 var _picture: TextureRect
@@ -78,10 +79,22 @@ func _set_part(to: float) -> void:
 	small.size_2d_override = size if part < 1.0 else Vector2i.ZERO
 	small.size_2d_override_stretch = part < 1.0
 	small.size = drawn
-	_picture.material = null
-	if part < 1.0:
+	_sharpen()
+
+
+## Made crisp again only where it is stretched up: shown as large as it was drawn (a phone whose window is small), that would only cost time.
+func _sharpen() -> void:
+	var up := part < 1.0 and (_shown.x <= 0.0 or small.size.x < _shown.x * 0.97)
+	var shader: Shader = null
+	if up:
+		shader = ActScaler.UPSCALE if part >= ActScaler.LIGHT_FROM else ActScaler.LIGHT
+	if part >= 1.0 and fills and not smooth:
+		shader = FILL
+	if shader == null:
+		_picture.material = null
+	elif _picture.material == null or (_picture.material as ShaderMaterial).shader != shader:
 		_picture.material = ShaderMaterial.new()
-		_picture.material.shader = ActScaler.UPSCALE if part >= ActScaler.LIGHT_FROM else ActScaler.LIGHT
+		(_picture.material as ShaderMaterial).shader = shader
 
 
 func _ready() -> void:
@@ -110,6 +123,9 @@ func fit() -> void:
 	var at := ((Vector2(win) - px) * 0.5).floor()
 	_picture.size = px / stretch
 	_picture.position = at / stretch
+	_shown = px
+	if smooth:
+		_sharpen()
 
 
 ## Buttons and own _input code inside the small picture get the events too, the mouse in small pixels.

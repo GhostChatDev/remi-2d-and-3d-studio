@@ -140,8 +140,9 @@ html,body{margin:0;height:100%;background:#15121f;color:#fff3dc;font:16px/1.4 "T
     mem['index.wasm'] = new Blob([w], { type: 'application/wasm' }); mem['index.pck'] = new Blob([a, b], { type: 'application/octet-stream' });
     $('said').style.opacity = 0; $('tip').style.opacity = 0; $('go').hidden = false; $('go').focus({ preventScroll: true });
   }).catch((e) => { $('said').textContent = 'It did not load. Please open the page again.'; $('pad').textContent = e.message; });
-  // a phone's screen has more dots than an eye sees there: 900 on its short side are enough, and each one less makes it quicker
-  if (matchMedia('(pointer: coarse)').matches) { const real_ = devicePixelRatio, most = Math.min(real_, Math.max(1, 900 / Math.min(innerWidth, innerHeight))); try { Object.defineProperty(window, 'devicePixelRatio', { get: () => most, configurable: true }); } catch (e) { /* then with all of them */ } }
+  // a phone's screen has more dots than an eye sees there: 720 on its short side are enough, and each one less makes it quicker.
+  // The game may ask for more (__sharp: its High and Ultra graphics).
+  if (matchMedia('(pointer: coarse)').matches) { const real_ = devicePixelRatio; let dots = 720; const most = () => Math.min(real_, Math.max(1, dots / Math.min(innerWidth, innerHeight))); try { Object.defineProperty(window, 'devicePixelRatio', { get: most, configurable: true }); window.__sharp = (n) => { dots = n; }; } catch (e) { /* then with all of them */ } }
   // twice in each picture the engine asks the graphics card what it told it a moment ago, and the whole game waits for the answer: here it gets it at once
   if (window.WebGL2RenderingContext) {
     const P = WebGL2RenderingContext.prototype, bind = P.bindFramebuffer, cut = P.scissor, ask = P.getParameter, away = P.deleteFramebuffer;

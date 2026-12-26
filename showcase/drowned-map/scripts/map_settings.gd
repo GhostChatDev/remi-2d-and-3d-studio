@@ -8,6 +8,7 @@ const USUAL: Dictionary = {"layout": 2, "opened": 3, "easy": 0, "hold": 0, "grap
 const MOST: Dictionary = {"layout": 2, "opened": 5, "graphics": 4, "fps": 2, "touch_size": 4, "touch_clear": 3}       # the others are on or off
 const PICTURES: Array[String] = ["auto", "low", "medium", "high", "ultra"]
 const PACES: Array[int] = [30, 60, 0]                  # 0: as many as the screen shows
+const DOTS: Array[int] = [720, 600, 720, 900, 4000]     # a phone's page: dots on the short side of its screen, one for each of PICTURES
 const SIZES: Array[float] = [0.85, 1.0, 1.15, 1.3, 1.5]
 const CLEAR: Array[float] = [1.0, 0.75, 0.5, 0.3]
 const EASY_HURT: float = 0.5                # so much of a bite is left

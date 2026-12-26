@@ -25,6 +25,17 @@ func run() -> void:
 	check(s.level == 3, "what the player chose stands: %d" % s.level)
 	s.choose("fine")
 	check(view.small.size == Vector2i(1920, 1080) and view._picture.material == null, "fine: all of it, and nothing is done to it")
+	var was := root.size
+	root.size = Vector2i(1280, 720)            # a picture that is not stretched up needs no sharpening: it would only cost time
+	view.part = 0.67
+	await frames(2)
+	check(view._picture.material == null, "drawn as large as it is shown (%s): nothing is done to it" % view.small.size)
+	root.size = Vector2i(2400, 1080)
+	await frames(2)
+	check(view._picture.material != null, "drawn smaller than it is shown: made crisp again")
+	view.part = 1.0
+	root.size = was
+	await frames(2)
 	s.choose("auto")
 	s._goes(0)
 	_takes(1.0 / 60.0, 3000)

@@ -48,6 +48,7 @@ func _ready() -> void:
 	add_child(view)
 	scaler = ActScaler.on(view)
 	Engine.max_physics_steps_per_frame = 3       # after a hitch the game goes on, it does not run after the lost time
+	WldPlace.still_sky = ActScaler.is_phone()       # a phone paints the sky a few times a second, not sixty times
 	PntSkin.thrifty = DisplayServer.get_name() != "headless"
 	ActStep.sparing = PntSkin.thrifty
 	scaler.changed.connect(_drawn)
@@ -88,6 +89,8 @@ func _picture() -> void:
 		return
 	_set = now
 	scaler.paces(MapSettings.PACES[now[1]])
+	if OS.has_feature("web"):                     # a phone's page draws with 720 dots on its short side unless the player wants more
+		JavaScriptBridge.eval("window.__sharp && window.__sharp(%d)" % MapSettings.DOTS[clampi(now[0], 0, MapSettings.DOTS.size() - 1)])
 	scaler.choose(MapSettings.PICTURES[now[0]])
 	_drawn(scaler.level)
 

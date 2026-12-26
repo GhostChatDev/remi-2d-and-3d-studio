@@ -11,6 +11,7 @@ func run() -> void:
 		await _whole(name_)
 	await _life()
 	await _light()
+	await _phone_sky()
 	_broken()
 	_checks()
 	_see()
@@ -32,6 +33,33 @@ func _hours() -> void:
 	check(h.at(12).key_power > h.at(0).key_power and h.at(0).stars > 0.9 and h.at(12).stars == 0.0, "noon is bright, the night has stars")
 	var row: Color = h.rows.filter(func(r: Dictionary) -> bool: return r.at == 10.0)[0].key
 	near(absf(h.at(10.0).key.r - row.r) + absf(h.at(10.0).key.b - row.b), 0.0, 0.002, "a row of the table is met exactly")
+
+
+## On a phone the sky is painted into a picture a few times a second and only moved in between: the dearest thing on the screen, not every picture anew.
+func _phone_sky() -> void:
+	WldPlace.still_sky = true
+	var p := _open("meadow")
+	await frames(3)
+	var views := p.find_children("*", "SubViewport", true, false)
+	check(views.size() == 1, "the sky has a picture of its own: %d" % views.size())
+	if views.size() == 1:
+		var view: SubViewport = views[0]
+		var picture := view.get_parent().get_child(1) as Sprite2D
+		var repaints := 0
+		var at := picture.position
+		for i in WldPlace.SKY_EVERY * 3:
+			view.render_target_update_mode = SubViewport.UPDATE_DISABLED       # without a screen nothing is painted, and the order stays: taken back here
+			await frames(1)
+			repaints += 1 if view.render_target_update_mode != SubViewport.UPDATE_DISABLED else 0
+		check(repaints >= 2 and repaints <= 6, "it is painted now and then, not every picture: %d times in %d steps" % [repaints, WldPlace.SKY_EVERY * 3])
+		var here := p.corner
+		p.corner += Vector2(400, 0)
+		p._follow()
+		check(picture.position != at or view.render_target_update_mode == SubViewport.UPDATE_ONCE, "a camera that moves takes it along")
+		p.corner = here
+	p.queue_free()
+	WldPlace.still_sky = false
+	await frames(2)
 
 
 func _open(name_: String, options: Dictionary = {}) -> WldPlace:
