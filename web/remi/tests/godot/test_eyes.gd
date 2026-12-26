@@ -209,7 +209,7 @@ func _other(a: Dictionary, b: Dictionary) -> Array:
 
 
 func _nothing_changes() -> void:
-	for kind: String in ["side-action", "endless-run", "run-shoot", "castle"]:
+	for kind: String in ["side-action", "endless-run", "run-shoot", "castle", "duel"]:
 		game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({"kind": kind}), "best": 212.0}))
 		game.hear(JSON.stringify({"do": "again" if kind != "endless-run" else "title"}))
 		await steps(60)

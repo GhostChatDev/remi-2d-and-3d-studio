@@ -81,7 +81,7 @@ func _kind() -> String:
 
 ## Speed, jump or gun are not those that the starter was tested with.
 func _own_feel() -> bool:
-	return _all.numbers(choices.feel) != _all.numbers(_all.all.first.feel) or _times().values().any(func(n: float) -> bool: return n != 1.0)
+	return _all.numbers(choices.feel) != _all.numbers(_all.all.first.feel) or _times().keys().any(func(k: String) -> bool: return _times()[k] != (2.0 if k == "rival" else 1.0))      # the rival is a level, not how many times something
 
 
 ## The dials that only this kind of game has, as its TIMES: those of a gun, those of a castle.

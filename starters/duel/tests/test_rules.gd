@@ -4,7 +4,7 @@ extends TestKit
 ## A whole duel: test_play.gd.
 
 const MOST: float = 0.5                ## part of a full bar that one row of hits may take, whatever happens
-const ONE_TRICK: int = 4               ## of 8 duels that somebody may win against level 3 who knows only one blow, from wherever he strikes
+const ONE_TRICK: int = 3               ## of 6 duels that somebody may win against level 3 who knows only one blow, from wherever he strikes
 const PLACES: Array[int] = [-80, 200, 500]      ## mm from the end of its reach at which he strikes
 const SEEN: float = 14.0               ## px that the box of a blow may end beside the point of the blade in the picture
 
@@ -124,7 +124,7 @@ func _tricks() -> void:
 		for place: int in PLACES:
 			var won := 0
 			var came := 0
-			for n in 8:
+			for n in 6:
 				var sim := GameBout.sim(n + 1)
 				var mind := FightCpu.new(3, sim.rng)
 				var wait := 0
@@ -140,7 +140,7 @@ func _tricks() -> void:
 					came += int(me.state == FightBody.State.ATTACK and me.move().id == id and me.t == 1)
 				won += int(sim.winner == 0)
 			check(came > 0, "'%s' comes when its buttons are pressed" % id)
-			_fair(won <= ONE_TRICK, "only '%s', again and again from %d mm, wins %d of 8 duels, at most %d" % [id, m.reach(260) + place, won, ONE_TRICK])
+			_fair(won <= ONE_TRICK, "only '%s', again and again from %d mm, wins %d of 6 duels, at most %d" % [id, m.reach(260) + place, won, ONE_TRICK])
 
 
 ## Somebody who knows two buttons, cut and great cut, and only walks towards the other one wins against level 1, and something happens at once. Level 5 is

@@ -46,7 +46,7 @@
   // --- what there is --------------------------------------------------------------------------------------------------------------------------
   // The lists behind the choices that are words, and what the two loudnesses are called: choices.json has no words for those.
   var LISTS = { look: 'heroes', main: 'colours', second: 'colours', mood: 'moods', time: 'times', tune: 'tunes' }, OTHER = ['noises', 'moves', 'way'];
-  var LOUD = { music: ['How loud the tune is', 'silent', 'loud'], loud: ['How loud steps and blows are', 'silent', 'loud'] };
+  var LOUD = { music: ['The tune', 'silent', 'loud'], loud: ['Steps and blows', 'silent', 'loud'] };
   /** Parts of a game that are dials and choices: hero, world, feel, sound, and whatever this kind has besides. */
   var groups = function (game) { return Object.keys(game).filter(function (k) { return is(game[k]) && OTHER.indexOf(k) < 0; }); };
   function names(game, group, k) { var of = LISTS[k] ? Object.keys(all[LISTS[k]]) : [game[group][k]]; return k === 'main' || k === 'second' ? ['own'].concat(of) : of; }

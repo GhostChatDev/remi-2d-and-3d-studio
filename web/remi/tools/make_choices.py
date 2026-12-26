@@ -268,7 +268,7 @@ def duel():
         game = {"hero": {"look": look}, "world": {"mood": mood, "time": time}, "sound": {"tune": tune}, "bout": dict(zip(("rival", "health", "harm", "clock", "stage"), bout))}
         return {"name": name, "says": says, "game": {**game, "feel": feel} if feel else game}
     return {
-        "name": "Duel", "says": "one against one: guard, strike, win two rounds", "since": 5, "room": False,
+        "name": "Duel", "says": "guard, strike, two rounds", "since": 5, "room": False,
         "canvas": "Your game. Arrows walk and jump, away from the rival guards. X cuts, C cuts hard, V sends a wave, F throws.",
         "keys": "Arrows walk and jump, away from the rival guards. X cuts, C cuts hard, V sends a wave, F throws",
         "bout": {"rival": ["The rival", "a beginner", "a master", [1, 2, 5]], "health": ["Health", "one good cut", "it takes long", [0.4, 1.0, 2.0]], "harm": ["Damage", "a tap", "it hurts", [0.5, 1.0, 1.8]],

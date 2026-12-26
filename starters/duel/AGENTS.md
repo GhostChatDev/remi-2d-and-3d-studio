@@ -29,10 +29,10 @@ A Godot 4.7 duel seen from the side: two with blades on one stage, guard, throw,
 | Bars, calls, camera, what a hit does | `game/ring.gd` |
 | The place behind: colours, light | `game/place.gd`; see and bake: its first lines |
 | Title, menus | `game/hud.gd`, `game/main.gd` |
-| Free bodies, moves, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, then `-- add <name>` |
+| Free bodies, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, `-- add <name>` |
 
-Try: `RIVAL` 5. `"damage"` of `heavy` 200. `"round_steps"` 60 * 20. After each: `check rules`. It says when a row of hits takes half a bar, one blow alone wins, or a blade hits where one does not see it. After a change of `ROOM` or `PICTURE` bake the place.
-New blow: a line in `MOVES` with a clip that both bodies have; a new picture goes into `steps.gd`.
+Try: `RIVAL` 5. `"damage"` of `heavy` 200. `"round_steps"` 60 * 20. After each: `check rules`. It says when a row of hits takes half a bar, one blow alone wins, or a blade hits unseen. Changed `ROOM` or `PICTURE`: bake the place.
+New blow: a line in `MOVES`; a picture of its own: `steps.gd`.
 
 ## Next jobs: read only these sections
 In the studio, `{{studio}}`: `grep "^32" CONTENTS.md` gives the lines of 32.
@@ -41,7 +41,7 @@ In the studio, `{{studio}}`: `grep "^32" CONTENTS.md` gives the lines of 32.
 | Moves, guard, throws, rows of hits | 32 §1-6 |
 | A lesson for beginners | 32 §7 |
 | The rival | 34 §1-3 |
-| Two at one machine, online | 35 §1-3, `ring.control_rival` |
+| Two players | 35 §1-3, `ring.control_rival` |
 | Art, sound | 24 §1-5, 40 |
 | Shipping | 08 §9, 09 §1-5 |
 

@@ -24,7 +24,9 @@ func run() -> void:
 		"roofs": limits.clean({"name": "Rain Pipe", "kind": "run-shoot", "moves": {"aim_f": aim}}),
 		"chimney": _beginning("chimney", {"name": "Up It Goes", "kind": "run-shoot", "hero": {"look": "remi", "main": "sky"}, "gun": {"power": 80, "rate": 30, "kick": 100, "sparks": 10, "boss": 20}}),
 		"castle": limits.clean({"name": "Old Keep", "kind": "castle"}),
-		"towers": _beginning("towers", {"name": "Two Towers", "kind": "castle", "hero": {"look": "tin"}, "halls": {"wings": 60, "foes": 20, "harm": 10, "flyers": 80}})}
+		"towers": _beginning("towers", {"name": "Two Towers", "kind": "castle", "hero": {"look": "tin"}, "halls": {"wings": 60, "foes": 20, "harm": 10, "flyers": 80}}),
+		"duel": limits.clean({"name": "Two Blades", "kind": "duel", "sound": {"tune": "bridge"}}),
+		"plank": limits.clean({"name": "On The Plank", "kind": "duel", "hero": {"look": "remi", "main": "sky"}, "world": {"mood": "ember", "time": "evening"}, "feel": {"jump": 70, "speed": 80}, "bout": {"rival": 100, "health": 30, "harm": 90, "clock": 20, "stage": 10}, "moves": {"run": limits.all.moves.run.keys}})}
 	var temp := DirAccess.create_temp("remi_same")
 	var at := temp.get_current_dir()
 	var works := {}
@@ -41,6 +43,8 @@ func run() -> void:
 	_green("roofs", at.path_join("roofs"))
 	_green("castle", at.path_join("castle"))
 	_green("towers", at.path_join("towers"))
+	_green("duel", at.path_join("duel"))
+	_green("plank", at.path_join("plank"))
 	await _refused()
 	for id: String in games:
 		_clear(at.path_join(id))
