@@ -48,7 +48,7 @@ const COMBOS: Array[Dictionary] = [{"start": ["cut"], "then": ["heavy"]}]
 const FINISHES: Array[String] = ["finish_pass", "finish_three", "finish_turn"]
 
 ## What one sees of a finish, step by step. me, they: [from step, clip, phase, from, to] of the picture. way: [step, mm] of the one who does it, from where the other one stands; minus: before him.
-## strikes: [step, weight, height in mm]. The world stands still at each. near: how much closer the picture comes, 2 if nothing is said.
+## strikes: [step, weight, height in mm]. The world stands still at each. near: how much closer the picture comes, 1.5 if nothing is said.
 const SCENES: Dictionary = {
 	"finish_pass": {
 		"me": [[0, "thrust", "startup", 0.55, 1.0], [10, "pass", "active", 0.0, 1.0]],
@@ -57,7 +57,7 @@ const SCENES: Dictionary = {
 	"finish_three": {
 		"me": [[0, "row_3", "startup", 0.0, 1.0], [6, "row_3", "active", 0.0, 1.0], [12, "row_4", "startup", 0.0, 1.0], [18, "row_4", "active", 0.0, 1.0], [25, "rising_cut", "startup", 0.0, 1.0], [33, "rising_cut", "active", 0.0, 1.0], [48, "rising_cut", "recovery", 0.0, 1.0]],
 		"they": [[0, "stagger", "loop", 0.0, 0.1], [6, "hurt_high", "stun", 0.0, 0.4], [18, "hurt_mid", "stun", 0.0, 0.5], [33, "launched", "stun", 0.1, 1.0], [56, "knockdown", "stun", 0.0, 1.0]],
-		"near": 1.5, "way": [[6, -1000], [18, -960], [33, -1000], [80, -1000]], "strikes": [[6, 2, 1400], [18, 3, 1000], [33, 4, 1300]], "lift": [[33, 0], [44, 260], [56, 0]]},
+		"near": 1.25, "way": [[6, -1000], [18, -960], [33, -1000], [80, -1000]], "strikes": [[6, 2, 1400], [18, 3, 1000], [33, 4, 1300]], "lift": [[33, 0], [44, 260], [56, 0]]},
 	"finish_turn": {
 		"me": [[0, "low_cut", "startup", 0.0, 1.0], [8, "low_cut", "active", 0.0, 1.0], [14, "low_cut", "recovery", 0.0, 0.8], [30, "pin", "startup", 0.0, 1.0], [46, "pin", "active", 0.0, 1.0], [66, "pin", "recovery", 0.0, 1.0]],
 		"they": [[0, "stagger", "loop", 0.0, 0.1], [8, "hurt_low", "stun", 0.0, 0.3], [13, "sink", "stun", 0.62, 1.0], [27, "sink", "stun", 1.0, 1.0]],

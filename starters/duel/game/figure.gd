@@ -179,9 +179,14 @@ func _own_view() -> Dictionary:
 	return v
 
 
-## Whoever goes through a blow glows in gold, so that nobody wonders why it does not stop him.
-func glows() -> bool:
-	return sim != null and body.state == S.ATTACK and body.armor_left > 0 and body.t <= body.move().startup
+## The line of light round him: gold for whoever goes through a blow, so that nobody wonders why it does not stop him; and a thin one in the moment in which
+## a blow with the body lands, so that one sees whose limb it is. "": none.
+func glows() -> String:
+	if sim == null or body.state != S.ATTACK:
+		return ""
+	if body.armor_left > 0 and body.t <= body.move().startup:
+		return "gold"
+	return "light" if body.move().id in ["hilt", "knee", "kick"] and body.t >= body.move().startup - 1 and body.t < body.move().startup + body.move().active else ""
 
 
 ## For the picture: a clip of the sheet, its phase and the place in it.

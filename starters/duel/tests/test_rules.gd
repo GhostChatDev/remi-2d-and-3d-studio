@@ -293,7 +293,7 @@ func _posture() -> void:
 		var close := false
 		for i in 260:
 			await physics_frame
-			close = close or ring.camera.zoom.x == GameBout.SCENES[one[1]].get("near", 2.0)
+			close = close or ring.camera.zoom.x == GameBout.SCENES[one[1]].get("near", 1.5)
 			if ring.sim.finish_by < 0 and ring.camera.zoom.x == 1.0:
 				break
 		check(came == one[1] and close and foe.hp < hp and ring.camera.zoom.x == 1.0, "%s: the picture goes near, it hurts (%d to %d), and it comes back" % [came, hp, foe.hp])
