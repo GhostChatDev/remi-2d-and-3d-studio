@@ -43,6 +43,9 @@ func _ready() -> void:
 	MapSettings.read()
 	MapSounds.ready_all()
 	TchPad.begin.call_deferred(JSON.parse_string(FileAccess.get_file_as_string("res://game/data/touch.json")))       # deferred: as the main scene the window takes no more children yet
+	(func() -> void:                             # the title opens before the thumb buttons are there: they stay off it
+		if screens != null and screens.top != null:
+			TchPad.use("tale")).call_deferred()
 	get_tree().auto_accept_quit = false
 	view = ActPixelView.new(Vector2i(1920, 1080))
 	add_child(view)

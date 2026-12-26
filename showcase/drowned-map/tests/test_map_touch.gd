@@ -17,6 +17,7 @@ func run() -> void:
 	root.add_child(game)
 	game.tale.slots.folder = "user://test_touch_"
 	await frames(4)
+	check(game.screens.top != null and game.screens.top.what == "title" and TchPad._one.spots.buttons.is_empty(), "no game buttons over the title menu: %d" % TchPad._one.spots.buttons.size())
 	game.screens.start("new", 1)
 	await frames(4)
 	while game.screens.top != null:
