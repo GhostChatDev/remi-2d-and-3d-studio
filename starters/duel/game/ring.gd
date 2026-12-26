@@ -3,6 +3,8 @@ extends GameRoom
 ## The stage of the duel. In every step the buttons of both go into the rules (fight.gd over kit/fight, numbers in bout.gd); what happened there is shown,
 ## told to light and sound, and drawn: health, posture, rounds, signs.
 
+## The ring of metal after a repel: layers of sound (kit/sound/snd_layers.gd), x is how high. In turns, so that a long exchange is a small tune.
+const RINGS: Array[String] = ["on_metal_2 +1 x1.5 | on_metal_1 -4 x2.2 @3", "on_metal_2 +1 x1.68 | on_metal_1 -4 x2.0 @3", "on_metal_2 +1 x1.33 | on_metal_1 -4 x2.4 @3", "on_metal_2 +1 x2.0 | on_metal_1 -4 x1.8 @3"]
 const FAR: float = 0.5                 ## the camera: part of the picture that lies left of the middle between the two
 
 var sim: GameFight
@@ -190,6 +192,7 @@ func _happened(e: Dictionary) -> void:
 			other.repels += 1
 			where = Vector2((by.who.position.x + other.who.position.x) * 0.5, minf(where.y, other.who.position.y - 54.0))      # where the blades cross
 			ActStep.freeze(e.stop)
+			SndLayers.play("ring", {}, where, {"ring": RINGS[other.repels % RINGS.size()]})      # each repel rings a little higher or lower than the last one
 			ActJuice.hit(where, 2 if e.level > 2 else 1, Vector2(-way.x, -0.6).normalized())
 			_sparks(where, way.x, e.level)
 			by.who.tell("hit", {"move": e.move, "weight": mini(e.level + 1, 4), "at": where, "push": way, "result": "parry", "other": other.who, "combo": 1})
@@ -244,12 +247,12 @@ func _look(at_once: bool) -> void:
 		_near = 0
 	_zoom = move_toward(_zoom, 1.0 if near else 0.0, 0.34 if near else 0.07)      # in with the blow, out slowly
 	if near:
-		_close = GameBout.SCENES[sim.fighters[sim.finish_by].move().id].get("near", 2.0)
+		_close = GameBout.SCENES[sim.fighters[sim.finish_by].move().id].get("near", 1.5)
 	var part := lerpf(1.0, _close, smoothstep(0.0, 1.0, _zoom))
 	if camera.zoom.x != part:
 		camera.zoom = Vector2.ONE * part
 		camera.size = Vector2i(Vector2(GameData.PICTURE) / part)
-	camera.compose(Vector2(middle.x, map.spawn("P").y - lerpf(58.0, 47.0, _zoom)), Vector2(FAR, 0.5), 1)
+	camera.compose(Vector2(middle.x, map.spawn("P").y - lerpf(54.0, 47.0, _zoom)), Vector2(FAR, 0.5), 1)
 	if at_once:
 		camera.follow(hero)
 
@@ -315,14 +318,15 @@ func _draw_signs(c: Node2D) -> void:
 
 
 func _draw_gold(g: Node2D, f: GameFigure) -> void:
-	if not f.glows():
+	var tone := f.glows()
+	if tone == "":
 		return
 	var s: Dictionary = f.who.state()
 	if not f.who.skin is SprSkin:
 		return
 	var art := (f.who.skin as SprSkin).sheet
 	for off: Vector2 in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		art.draw(g, s.clip, s.phase, s.t, f.who.position + off, s.facing < 0, GameData.COLOURS.goal)
+		art.draw(g, s.clip, s.phase, s.t, f.who.position + off, s.facing < 0, GameData.COLOURS.goal if tone == "gold" else Color(GameData.FEEL.blade[3] as String))
 
 
 ## A mark of its own shape as well as its own colour: a blade that points at you, and it grows.
@@ -383,25 +387,25 @@ func shows_health(hud: GameHud) -> bool:
 		_bar(hud, from + way, 9.0, way, long - 2.0, 7.0, _shown_hp[who], col.ink)
 		_bar(hud, from + way, 9.0, way, long - 2.0, 7.0, float(b.hp) / b.data.hp, col.health if who == 0 else Color(GameBout.RIVAL_LIGHT[2]))
 		hud.draw_set_transform(Vector2.ZERO)
-		for i in sim.rules.rounds_to_win:
-			var at := Vector2(from + way * (6.0 + i * 12.0), 24.0)
+		for i in sim.rules.rounds_to_win:                          # the rounds he has won, under the far end of his bar
+			var at := Vector2(from + way * (long - 6.0 - i * 12.0), 24.0)
 			hud.draw_rect(Rect2(at - Vector2(4, 4), Vector2(8, 8)), col.line)
 			if i < sim.wins[who]:
 				hud.draw_rect(Rect2(at - Vector2(3, 3), Vector2(6, 6)), col.goal)
-		# posture grows from the middle: light, then gold, and at the end it blinks
+		# posture, the bar that decides: under the clock, from the middle outward. Light, then gold; nearly full it blinks and shakes
 		var hurt := float(sim.posture[who]) / int(GameBout.POSTURE.most)
-		if hurt > 0.0:
-			var wide := roundf((long - 30.0) * hurt)
-			var tone: Color = (col.ink if clock / 4 % 2 == 0 else col.health) if hurt > 0.85 else col.goal if hurt > 0.55 else col.light
-			var left := from + way * 30.0 if way > 0.0 else from - 30.0 - wide
-			hud.draw_rect(Rect2(left - 1.0, 21.0, wide + 2.0, 6.0), col.line)
-			hud.draw_rect(Rect2(left, 22.0, wide, 4.0), tone)
+		var full := roundf(picture.x * 0.30)
+		var start := Vector2(picture.x * 0.5 + way * 2.0, 28.0) + (Vector2(sin(clock * 2.1), cos(clock * 1.7)).round() if hurt > 0.85 else Vector2.ZERO)
+		_bar(hud, start.x - way, start.y - 1.0, way, full + 2.0, 8.0, 1.0, Color(col.line, 0.6))
+		_bar(hud, start.x, start.y, way, full, 6.0, hurt, (col.ink if clock / 4 % 2 == 0 else col.health) if hurt > 0.85 else col.goal if hurt > 0.55 else col.light)
+	if sim.rules.round_steps > 0:                      # a plate, or the moon swallows the clock
+		hud.draw_rect(Rect2(picture.x * 0.5 - 14.0, 5.0, 28.0, 18.0), col.line)
 	hud._big(Vector2(picture.x * 0.5, 8), str(ceili(sim.timer / 60.0)) if sim.rules.round_steps > 0 else "", 2.0, col.ink)
 	if _say_left > 0 and teaches and (_zoom == 0.0 or _say != "K.O."):
 		var great := not _say in ["BREAK", "NOW!", "BROKEN"]         # the small ones only comment, the fight goes on below them
 		var part := minf(_say_left / 8.0, 1.0)                     # the band closes at the end
 		var high := roundf((34.0 if great else 18.0) * part)
-		var y := picture.y - 19.0 if great else 34.0                # below their feet, so that it covers nobody
+		var y := picture.y - 19.0 if great else 48.0                # below their feet, so that it covers nobody
 		hud.draw_rect(Rect2(0, y - high * 0.5, picture.x, high), Color(col.line, 0.72))
 		if part == 1.0:
 			hud._big(Vector2(picture.x * 0.5, y - (14.0 if great else 7.0)), _say, 4.0 if great else 2.0, col.goal)

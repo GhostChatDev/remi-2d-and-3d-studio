@@ -17,7 +17,7 @@ func run() -> void:
 	duel = limits.clean({"kind": "duel"})
 	await _choose({})
 	var ring := game.room as GameRing
-	check(ring != null and ring.hero is GameDuelist and GameData.PICTURE == Vector2i(320, 180) and game.view.small.size == GameData.PICTURE, "one tap, and there are two on a bridge, in a picture of their own size")
+	check(ring != null and ring.hero is GameDuelist and GameData.PICTURE == Vector2i(256, 144) and game.view.small.size == GameData.PICTURE, "one tap, and there are two on a bridge, in a picture of their own size")
 	check(ring.hero.look_points().has("tip") and ["block_high", "row_5", "repel_a", "stagger"].all(func(c: String) -> bool: return SprSheet.open("res://art/hero").has(c)) and SprSheet.open("res://remi/kinds/duel/foe").missing.is_empty(), "his sheet has the moves of a duel")
 	await _dials()
 	await _waits()
