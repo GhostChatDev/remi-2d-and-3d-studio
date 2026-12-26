@@ -107,7 +107,7 @@
       the place and the tune of its first beginning. */
   function there(kind) {
     var roomless = !all.games[C.kind(now)].room, wide = C.rules(kind).wide, starts = all.games[kind].room && all.games[kind].starts, first = starts && starts[Object.keys(starts)[0]].game, was = past.filter(function (g) { return C.kind(g) === kind; }).pop() || (shelf.get('rooms') || {})[id + '/' + kind];
-    if (was && wide !== now.room[0].length) return { room: was.room, world: was.world, sound: { tune: was.sound.tune }, gun: was.gun };
+    if (was && (all.games[kind].wide || wide !== now.room[0].length)) return { room: was.room, world: was.world, sound: { tune: was.sound.tune }, gun: was.gun, halls: was.halls };
     if (was && roomless) return { room: was.room };                          // he comes from a run: the room is the one that was left
     return first && !was ? { room: first.room, world: first.world, sound: { tune: first.sound.tune } } : {};
   }
@@ -149,7 +149,7 @@
     if (kind === C.kind(now)) return;
     var first = !kind; kind = C.kind(now); document.body.dataset.kind = kind; by('canvas').setAttribute('aria-label', all.games[kind].canvas); var hit = by('pad').querySelector('[data-act=attack]'); if (hit) hit.setAttribute('aria-label', now.gun ? 'Shoot' : 'Hit');
     by('ideas').textContent = '';
-    (runs() ? ['More boxes', 'No spikes', 'Make it night', 'Jump higher', 'Blue hero', 'Back to a room'] : now.gun ? ['Shoot faster', 'Heavier shots', 'One more flyer', 'A weaker boss', 'Make it evening', 'Back to a room'] : ['Make it night', 'Make it an endless run', 'Make it run and shoot', 'Jump higher', 'More foes', 'Blue hero', 'Call it Moss Bell']).forEach(function (t) { by('ideas').append(Remi.tools.el('button', { type: 'button', text: t, onclick: function () { wish(t); } })); });
+    (runs() ? ['More boxes', 'No spikes', 'Make it night', 'Jump higher', 'Blue hero', 'Back to a room'] : now.gun ? ['Shoot faster', 'Heavier shots', 'One more flyer', 'A weaker boss', 'Make it evening', 'Back to a room'] : now.halls ? ['Higher second jump', 'Weaker foes', 'One more umbrella', 'One more seat', 'Make it evening', 'Back to a room'] : ['Make it night', 'Make it an endless run', 'Make it run and shoot', 'Make it a castle', 'Jump higher', 'More foes', 'Blue hero', 'Call it Moss Bell']).forEach(function (t) { by('ideas').append(Remi.tools.el('button', { type: 'button', text: t, onclick: function () { wish(t); } })); });
     if (first) return;
     if (drawing) draw(false);
     Remi.tools.open(Remi.tools.which());
@@ -210,7 +210,7 @@
     if (runs()) { way = { done: true, way: null, start: 'run' }; verdict = null; now.way = []; return; }       // no light, no way: nothing to look for
     wayTimer = setTimeout(function slice() {
       if (mine !== wayRun) return;
-      if (!search) search = Remi.way.search(now.room, C.numbers(now.feel), all.body);
+      if (!search) search = Remi.way.search(now.room, C.numbers(now.feel), C.body(now));
       var end = performance.now() + 7;
       while (!search.done && performance.now() < end) search.next();
       if (!search.done) { wayTimer = setTimeout(slice, 0); return; }
@@ -229,7 +229,7 @@
       (function look() {
         if (g === now ? way.done || !ready : runs(g)) { go(g); return; }
         if (g === now) { setTimeout(look, 30); return; }
-        if (!search) search = Remi.way.search(g.room, C.numbers(g.feel), all.body);
+        if (!search) search = Remi.way.search(g.room, C.numbers(g.feel), C.body(g));
         var end = performance.now() + 7; while (!search.done && performance.now() < end) search.next();
         if (!search.done) { setTimeout(look, 0); return; }
         search.next(); g.way = search.way || []; go(g);
@@ -249,6 +249,8 @@
     if (w.e === 'loud') set({ sound: { loud: w.loud, music: w.music } }, 'loud');      // somebody turned it in the pause menu
     if (w.e === 'foe') { frog.pose('cheer', 1300); frog.remark(w.left ? 'One less. ' + w.left + ' to go.' : Remi.room.count(now.room, 'B') ? 'That was the last small one.' : 'That was the last one!'); }
     if (w.e === 'big') { if (w.how === 'wakes') frog.say('There it is! Not too near. It always shows what comes next.', { pose: 'oops' }); else if (w.how === 'down') frog.say('The big one is down! Now to the light.', { pose: 'cheer' }); else frog.remark('It is getting angry. New tricks!'); }
+    if (w.e === 'skill') frog.say(w.sign === 'j' ? 'Wings! Jump, and once more in the air.' : 'Claws! Hold a wall, and jump off it, higher and higher.', { pose: 'cheer' });
+    if (w.e === 'seat') frog.remark('A good place to rest. If he falls, he wakes here.');
     if (w.e !== 'now') return;
     if (typeof w.coins === 'number' && !runs() && was.coins !== undefined && w.coins > was.coins && w.coins === was.all) frog.say('Every single coin!', { pose: 'cheer' });
     if (w.best > 0) { if (played()) farther(w.best); else if (runs() && !guest && w.best > (bests()[id] || 0)) { w.best = bests()[id] || 0; send(); } }      // he ran against something while nobody played: that counts for nothing, and the flag goes back
@@ -276,7 +278,7 @@
     if (first) { stroke = 'stroke' + Date.now(); inking = true; }              // a stroke of a finger or the mouse; it ends with end()
     mergedAt = Date.now();                                                 // a stroke is one step for Undo, however long it takes
     if (room !== now.room) set({ room: room }, stroke);
-    if (why && (first || why !== 'needed')) { paper.warn(at[0], at[1]); if (first) say(why === 'foes' && now.gun ? 'Enough of those for one roof.' : why === 'edge' && now.gun ? 'The outer walls stay, and so does the sky.' : WHY[why], { pose: 'think' }); }
+    if (why && (first || why !== 'needed')) { paper.warn(at[0], at[1]); if (first) say(why === 'foes' && now.halls ? 'Enough of those for one castle.' : why === 'foes' && now.gun ? 'Enough of those for one roof.' : why === 'edge' && now.gun ? 'The outer walls stay, and so does the sky.' : WHY[why], { pose: 'think' }); }
   }
 
   var begun = -1000, ended = -1000;
@@ -366,7 +368,7 @@
   /** Another beginning for this game: hero, world, feel, tune and room. Its name, own moves, own sounds and how loud it is stay, and one Undo brings all of it back. */
   function beginning(id) {
     var on = Object.keys(all.games).filter(function (k) { return all.games[k].starts && all.games[k].starts[id]; })[0] || 'side-action', s = all.starts[id] || (all.games[on].starts || {})[id];
-    if (!s && now.gun) on = now.kind;                                         // an empty room of this kind
+    if (!s && (now.gun || now.halls)) on = now.kind;                                         // an empty room of this kind
     var did = set(s ? Object.assign({ kind: on }, s.game, { sound: { tune: s.game.sound.tune } }) : { kind: on, room: Remi.room.empty(on) });
     verdict = null;                                                          // another room: what he said about the last one is over
     if (did) say(s ? s.name + ': ' + s.says + '.' : 'A clean room. Draw your first block in Room.', { pose: 'cheer', acts: s ? [['Play', function () { play(true); }, true]] : [['Draw', function () { open('room'); }, true]] });
@@ -483,9 +485,10 @@
     name: 'Pick how it begins, and give it a name. Look, it stands on the title.', hero: 'Pick somebody. Then tap a colour, he changes at once.', world: 'When is it, and how is the air?',
     room: 'Draw with your finger or the mouse. I watch that the light can be reached.', feel: 'My favourite. Move one, then jump in the game.', sound: 'Turn it up a little. Every tune is ours.', moves: 'Take his hand and pull. The round button shows the move.', build: 'Say it in your own words. Small things happen right here, for big ones there is Ghost Code.', keep: 'Take your game with you. It is yours.' };
   var GUNNER = { room: 'One long roof. Draw who waits on it. Leave the ground out, and there is a gap.', feel: 'Five of these are for the gun. Move one, then shoot.', moves: 'How he points is a move too: look for "With the gun".', name: 'Three roofs to begin with, or an empty one.' };
+  var KEEPER = { room: 'An opening in a wall is a door. Tap the small map, and you draw in that room.', feel: 'Four of these are for the castle. Move one, then try it.', name: 'Three castles to begin with, or an empty one.' };
   var FEELS = { jump: ['Small, careful hops.', 'Up he goes!'], air: ['Floaty, like a leaf.', 'Snappy! Up and down like a spring.'], speed: ['A stroll in the evening.', 'Quick feet!'], blow: ['Light as a feather.', 'Now that is a blow.'], shake: ['Quite still.', 'Hold on tight!'] };
   function react(p) {
-    if (p.kind) { say(p.kind === 'endless-run' ? 'Endless run! He runs by himself. Jump, jump once more in the air, and cut.' : p.kind === 'run-shoot' ? 'Run and shoot! ' + (document.body.classList.contains('touch') ? 'Hold Shoot' : 'X shoots, the arrows point. Hold X') + ' for a big one.' : 'Back in the room. Find the light.', { pose: 'cheer', must: true, acts: [['Play', function () { play(true); }, true]], undo: ACT.undo }); return; }
+    if (p.kind) { say(p.kind === 'endless-run' ? 'Endless run! He runs by himself. Jump, jump once more in the air, and cut.' : p.kind === 'run-shoot' ? 'Run and shoot! ' + (document.body.classList.contains('touch') ? 'Hold Shoot' : 'X shoots, the arrows point. Hold X') + ' for a big one.' : p.kind === 'castle' ? 'A castle! You will see the light soon. Find the wings and the claws, then come back for it.' : 'Back in the room. Find the light.', { pose: 'cheer', must: true, acts: [['Play', function () { play(true); }, true]], undo: ACT.undo }); return; }
     if (p.hero && p.hero.look) say(p.hero.look === 'remi' ? "That's me! I brought my pencil." : all.heroes[p.hero.look].name + ', ' + all.heroes[p.hero.look].says + '.', { pose: 'cheer' });
     else if (p.hero) Remi.frog.pose('cheer', 700);
     if (p.world) say(p.world.time ? { morning: 'First light over the yard.', noon: 'High noon it is.', evening: 'The sun goes down. Nice and warm.', night: 'Night it is. I lit the moon.' }[p.world.time] : all.moods[p.world.mood].name + '. A whole new air.', { pose: 'cheer' });
@@ -502,7 +505,7 @@
     if ((tool === 'name' || tool === 'moves' && runs()) && ready && !soft) Remi.game.send({ do: 'title' }); else if (ready && was.mode === 'title') Remi.game.send({ do: 'play' });
     if (tool === 'room' && ready && !soft) draw(true);
     Remi.tools.update(); Remi.frog.look(by('panel'));
-    if (ready && !soft && !told[tool]) { told[tool] = true; say(tool === 'room' && runs() ? 'What shall lie on his way? The road lays itself, new each time.' : now.gun && GUNNER[tool] || HELLO[tool]); }
+    if (ready && !soft && !told[tool]) { told[tool] = true; say(tool === 'room' && runs() ? 'What shall lie on his way? The road lays itself, new each time.' : now.gun && GUNNER[tool] || now.halls && KEEPER[tool] || HELLO[tool]); }
     if (tool === 'keep' && !soft && Remi.helper.state().at === 'card') say('My last change still waits for you: keep it, or take it back?', { must: true, pose: 'think', acts: [['Look', function () { open('build'); }, true]] });
   }
   function menu(on) { document.body.classList.toggle('menuOpen', on); by('scrim').hidden = !on; if (on) by('new').focus(); }
@@ -530,9 +533,9 @@
       ready = true; by('play').disabled = false; document.body.classList.remove('loading'); Remi.game.fit(by('canvas')); look(); send(); Remi.animate.wake(); Remi.game.send({ do: guest ? 'title' : 'play' });
       if (matchMedia('(pointer: fine)').matches) by('canvas').focus({ preventScroll: true });
       if (Remi.tools.which() === 'name') { Remi.tools.open('hero'); Remi.tools.update(); }
-      if (guest) say('Here it is. ' + (document.body.classList.contains('touch') ? 'Tap' : 'Press') + ' Play, ' + (runs() ? 'and see how far you come.' : now.gun ? 'and shoot your way to the light.' : 'and find the light.'), { must: true, pose: 'wave' });
+      if (guest) say('Here it is. ' + (document.body.classList.contains('touch') ? 'Tap' : 'Press') + ' Play, ' + (runs() ? 'and see how far you come.' : now.gun ? 'and shoot your way to the light.' : now.halls ? 'and find the wings and the claws.' : 'and find the light.'), { must: true, pose: 'wave' });
       else if (torn) say(torn, { must: true, pose: 'oops' });
-      else if (first || !unkept()) say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : (runs() ? 'It runs, and so does he. Jump with Z or space.' : now.gun ? 'It runs! X shoots, the arrows point. Hold X for a big one.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.') : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });
+      else if (first || !unkept()) say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : (runs() ? 'It runs, and so does he. Jump with Z or space.' : now.gun ? 'It runs! X shoots, the arrows point. Hold X for a big one.' : now.halls ? 'It runs! Look for the wings and the claws. A seat heals you.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.') : 'Welcome back. "' + now.name + '" is where you left it.', { pose: 'wave' });
       find();
     }).catch(broken);
   }
@@ -556,7 +559,7 @@
     Remi.game.pad(by('pad'), Remi.game.send);
 
     by('dice').addEventListener('click', ACT.surprise);
-    var TIPS = { 'side-action': ['Make it night', 'How do I win?', 'Jump higher', 'Blue frog', 'More coins'], 'endless-run': ['Make it night', 'How do I win?', 'More boxes', 'Blue frog', 'No spikes'], 'run-shoot': ['How do I shoot?', 'Heavier shots', 'One more flyer', 'How do I win?', 'A weaker boss', 'No recoil'] }, tip = 0;
+    var TIPS = { 'side-action': ['Make it night', 'How do I win?', 'Jump higher', 'Blue frog', 'More coins'], 'endless-run': ['Make it night', 'How do I win?', 'More boxes', 'Blue frog', 'No spikes'], 'run-shoot': ['How do I shoot?', 'Heavier shots', 'One more flyer', 'How do I win?', 'A weaker boss', 'No recoil'], 'castle': ['How do I win?', 'Higher second jump', 'Weaker foes', 'One more seat', 'Make it evening'] }, tip = 0;
     setInterval(function () { if (!by('wish').value && document.activeElement !== by('wish') && !document.hidden) { var tips = ['Tell Remi what to change'].concat(TIPS[C.kind(now)] || []); by('wish').placeholder = (tip = (tip + 1) % tips.length) ? 'Say: ' + tips[tip].toLowerCase().replace(/\bi\b/, 'I') : tips[0]; } }, 5000);
     by('composer').addEventListener('submit', function (e) { e.preventDefault(); var t = by('wish').value.trim(); if (!t) return; wish(t); by('wish').value = ''; by('send').disabled = true; if (hand().touch) by('wish').blur(); });      // the keyboard goes, or it hides his answer and its buttons
     by('wish').addEventListener('input', function () { by('send').disabled = !by('wish').value.trim(); });

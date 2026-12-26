@@ -3,7 +3,10 @@ extends GameRoom
 ## Many rooms in place of one (room.gd). ROOM holds all of them, and the castle finds them by itself: see rooms_of(). The picture stays in one room and
 ## slides into the next. Skills lie in it, and ways that need them; a seat heals him, and there he wakes when he has fallen, with all that he has found.
 
-static var again: Dictionary = {}      # what he keeps after a fall: room, seat, skills, did, coins, seen, clock
+signal found(letter: String)           # of GameHalls.SKILLS
+signal rested                          # on a seat where he did not sit before
+
+static var again: Dictionary = {}      # what he keeps after a fall: room, and if they are there: skills, did, seat (its place), had (places of coins), seen (rooms), clock
 
 var seats: Array = []                  # where he can rest
 var seat: int = -1                     # the last one he sat on; -1: none yet
@@ -41,22 +44,31 @@ func _ready() -> void:
 	super()
 	var him := hero as GameClimber
 	if again.get("room") == GameData.ROOM:
-		seat = again.seat
-		for letter: String in again.skills:
+		seat = seats.find(again.get("seat"))
+		for letter: String in again.get("skills", []):
 			him.learn(letter)
 			lies.erase(letter)
-		him.did = again.did
-		coins.lie.assign(again.coins)
-		seen = again.seen
-		_took = again.clock
+		him.did = again.get("did", {})
+		coins.lie.assign(coins.lie.filter(func(at: Vector2) -> bool: return not at in again.get("had", [])))
+		for i in camera.rooms.size():
+			if camera.rooms[i] in again.get("seen", []):
+				seen[i] = true
+		_took = again.get("clock", 0)
 		if seat >= 0:
 			him.place(seats[seat])
 			camera.follow(him)
 	again = {}
 	him.died.connect(func() -> void:
-		again = {"room": GameData.ROOM, "seat": seat, "skills": him.skills.duplicate(), "did": him.did, "coins": coins.lie.duplicate(), "seen": seen, "clock": _main().clock if _main() != null else 0})
+		again = keeps().merged({"clock": _main().clock if _main() != null else 0}, true))
 	seen[camera.room] = true
 	camera.room_changed.connect(func(i: int) -> void: seen[i] = true)
+
+
+## What he has found and where he has been, for the next one that is built.
+func keeps() -> Dictionary:
+	var him := hero as GameClimber
+	return {"room": GameData.ROOM, "seat": seats[seat] if seat >= 0 else null, "skills": him.skills.duplicate(), "did": him.did, "clock": _took,
+		"had": map.spawns.get("o", []).map(func(at: Vector2) -> Vector2: return at - Vector2(0, 12)).filter(func(at: Vector2) -> bool: return not at in coins.lie), "seen": seen.keys().map(func(i: int) -> Rect2i: return camera.rooms[i])}
 
 
 func _who() -> GameHero:
@@ -133,6 +145,7 @@ func _find() -> void:
 		place.answer(lies[letter], 2.0)
 		SndBox.play("level_up", lies[letter])
 		lies.erase(letter)
+		found.emit(letter)
 		says = [what.name, what.says, what.colour, GameHalls.SAYS]
 
 
@@ -155,6 +168,8 @@ func _sit() -> void:
 		if now != seat or hero.hp < hero.feel.max_hp:
 			SndBox.play("heal", seats[now])
 			ActJuice.burst(seats[now] - Vector2(0, 40), 16, GameData.COLOURS.goal)
+		if now != seat:
+			rested.emit()
 		seat = now
 		hero.heal(hero.feel.max_hp)
 	_on_seat = now >= 0

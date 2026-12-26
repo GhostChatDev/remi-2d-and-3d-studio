@@ -2,8 +2,8 @@ extends TestKit
 ## What must stay true however the numbers in GameData change: the castle falls into rooms, each skill opens what was shut, nobody can be stuck, a seat
 ## heals and keeps, the foes are fair, the light wins. Pictures, blows, the place and the menu: test_base.gd. A whole game: test_play.gd.
 
-## True: castle and jump come from somebody's drawing in Remi Studio, not from here. Then a skill that opens nothing is told, not red.
-const OWN_ROOM: bool = false
+## True: speed, jump and skills come from the sliders of Remi Studio, not from here. Then a gate of this castle that is no gate any more is told, not red.
+const OWN_FEEL: bool = false
 
 var game: GameMain
 var room: GameCastle
@@ -125,7 +125,7 @@ func _gates() -> void:
 		_opens(stuck.is_empty(), "with %s nobody is stuck: wherever he goes, there is a way on %s" % [has, stuck.slice(0, 5)])
 		if has.size() == there.size():
 			_opens(lit, "with %s the light can be reached" % [has])
-			if not OWN_ROOM:
+			if not OWN_FEEL:
 				check(free.size() == reach.ways.size(), "and every place where one can stand: %d of %d" % [free.size(), reach.ways.size()])
 			for n in map.spawns.get("s", []).size():
 				check(free.has(reach.cell_of("s", n)) and reach.cell_of("s", n).y == int(map.spawns.s[n].y) / map.tile - 1, "seat %d stands on the ground, and he comes to it" % (n + 1))
@@ -139,15 +139,15 @@ func _gates() -> void:
 				known["".join(more)] = true
 				open.append(more)
 	there.sort()
-	check(known.has("".join(there)) or OWN_ROOM, "he can find all %d skills" % there.size())
+	check(known.has("".join(there)) or OWN_FEEL, "he can find all %d skills" % there.size())
 	var low := _narrow_doors(map)
 	check(low.is_empty(), "he fits through every door and every shaft %s" % [low])
 	map.free()
 
 
 func _opens(right: bool, what: String) -> void:
-	if OWN_ROOM and not right:
-		print("NOT CHECKED: %s. That is no longer so in this castle" % what)
+	if OWN_FEEL and not right:
+		print("NOT CHECKED: %s. Not so with these numbers" % what)
 	else:
 		check(right, what)
 

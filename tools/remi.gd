@@ -81,7 +81,13 @@ func _kind() -> String:
 
 ## Speed, jump or gun are not those that the starter was tested with.
 func _own_feel() -> bool:
-	return _all.numbers(choices.feel) != _all.numbers(_all.all.first.feel) or _all.times(choices.get("gun", {})).values().any(func(n: float) -> bool: return n != 1.0)
+	return _all.numbers(choices.feel) != _all.numbers(_all.all.first.feel) or _times().values().any(func(n: float) -> bool: return n != 1.0)
+
+
+## The dials that only this kind of game has, as its TIMES: those of a gun, those of a castle.
+func _times() -> Dictionary:
+	var part := "halls" if choices.has("halls") else "gun"
+	return _all.times(choices[part], _all.all.games[_kind()][part]) if choices.has(part) else {}
 
 
 func dress(folder: String) -> void:
@@ -133,9 +139,10 @@ func _data() -> void:
 		changes.append([_part(text, "const ROOM: Array[String] = [\n", "]\n"), "const ROOM: Array[String] = [\n" + "".join(_room().map(func(l: String) -> String: return "\t\"%s\",\n" % l))])
 	if choices.has("road"):
 		_edit("game/road.gd", [[_part(_text("game/road.gd"), "const MANY: Dictionary = {", "}\n"), "const MANY: Dictionary = {" + ", ".join(choices.road.keys().map(func(k: String) -> String: return "\"%s\": %s" % [k, _all.many(choices.road)[k]]))]])
-	if choices.has("gun"):
-		var times: Dictionary = _all.times(choices.gun)
-		_edit("game/kitchen.gd", [[_part(_text("game/kitchen.gd"), "const TIMES: Dictionary = {", "}\n"), "const TIMES: Dictionary = {" + ", ".join(times.keys().map(func(k: String) -> String: return "\"%s\": %s" % [k, times[k]]))]])
+	if choices.has("gun") or choices.has("halls"):
+		var times := _times()
+		var file := "game/halls.gd" if choices.has("halls") else "game/kitchen.gd"
+		_edit(file, [[_part(_text(file), "const TIMES: Dictionary = {", "}\n"), "const TIMES: Dictionary = {" + ", ".join(times.keys().map(func(k: String) -> String: return "\"%s\": %s" % [k, times[k]]))]])
 	if _draws and not as_tested():
 		var needs := RegEx.create_from_string("const WAY_NEEDS: Array\\[String\\] = \\[.*\\]").search(text)
 		changes.append([needs.get_string() if needs != null else "const WAY_NEEDS", 'const WAY_NEEDS: Array[String] = %s' % _list(_needs())])
@@ -156,7 +163,7 @@ func _room() -> Array:
 	for y in out.size():
 		var sign_ := lines[y].strip_edges().trim_prefix("\"")
 		for x in (out[y] as String).length():
-			if sign_[x] in "123456789" and out[y][x] == ".":
+			if sign_[x] in "123456789ABCDEF" and out[y][x] == ".":
 				out[y] = out[y].left(x) + sign_[x] + out[y].substr(x + 1)
 	return out
 
@@ -165,7 +172,7 @@ func _room() -> Array:
 func _lost_hints() -> void:
 	var whole := "".join(choices.room)
 	var text := _text("game/data.gd")
-	for m in RegEx.create_from_string("\"([abchde])\": \\{\"press\": .*?\\},? ?").search_all(text):
+	for m in RegEx.create_from_string("\"([abcdeh])\": \\{\"press\": .*?\\},? ?").search_all(text):
 		if not m.get_string(1) in whole:
 			text = text.replace(m.get_string(), "")
 	_write("game/data.gd", text)

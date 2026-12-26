@@ -97,6 +97,8 @@
       else if (c === 'f') { g.fillStyle = '#e04848'; g.fillRect(x * k, (y - 2) * k + 2, k, 3 * k - 2); }
       else if (c === 'y') { g.fillStyle = '#b8b0e0'; g.fillRect(x * k - 2, y * k, k + 4, 3); g.fillRect(x * k, y * k + 2, k, 3); }
       else if (c === 'r') { g.fillStyle = '#ff7a5c'; g.fillRect(x * k - 3, (y - 1) * k, k + 6, 2 * k); }
+      else if (c === 'j' || c === 'k') { g.fillStyle = c === 'j' ? '#8fe4ff' : '#ffb86a'; g.beginPath(); g.arc((x + 0.5) * k, (y + 0.2) * k, 1.6 * k, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(x * k + 1, y * k - 1, 3, 3); }
+      else if (c === 's') { g.fillStyle = '#e8697a'; g.fillRect(x * k - 2, y * k + 1, k + 4, 2); g.fillRect(x * k - 1, y * k + 3, 1, 2); g.fillRect(x * k + k, y * k + 3, 1, 2); }
       else if (c === 'B') { g.fillStyle = '#ff7a5c'; g.beginPath(); g.arc((x + 0.5) * k, (y - 1.5) * k, 2.5 * k, 0, 7); g.fill(); g.fillStyle = '#fff3d9'; g.fillRect(x * k - 3, (y - 2) * k, 4, 3); g.fillRect(x * k + 4, (y - 2) * k, 4, 3); }
       else if (c === 'P') { g.fillStyle = '#4db87a'; g.fillRect(x * k - 1, (y - 2) * k, k + 2, 3 * k); g.fillStyle = '#fff6e4'; g.fillRect(x * k + 1, (y - 2) * k + 2, 3, 3); }
       else if (c === 'G') { g.fillStyle = 'rgba(255,209,92,0.35)'; g.beginPath(); g.arc((x + 0.5) * k, y * k, 2.6 * k, 0, 7); g.fill(); g.fillStyle = '#ffd15c'; g.beginPath(); g.arc((x + 0.5) * k, y * k, 1.2 * k, 0, 7); g.fill(); }

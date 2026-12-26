@@ -126,7 +126,7 @@ func _the_start() -> void:
 
 func _nonsense() -> void:
 	var fine := true
-	for w: Dictionary in [{"choices": 5}, {"choices": {"room": "x", "kind": "castle"}}, {"views": 7}, {"views": ["there", [], [1], ["a", {}], [-99999, 99999], null]}, {"id": [1]}]:
+	for w: Dictionary in [{"choices": 5}, {"choices": {"room": "x", "kind": "moon"}}, {"views": 7}, {"views": ["there", [], [1], ["a", {}], [-99999, 99999], null]}, {"id": [1]}]:
 		var a: Dictionary = _look(w)
 		fine = fine and a.e == "look" and a.has("facts") and a.id is String and not game._eyes.inside
 	check(fine, "nonsense gives an answer like any other")
@@ -184,6 +184,12 @@ func _roads_and_roofs() -> void:
 		a = await _try({"choices": s.game, "way": s.way})
 		b = await _try({"choices": s.game, "way": s.way})
 		check(f.things.has("B") and f.things.has("y") and (a.end == "light" or a.walk.there) and a.end == b.end and a.time == b.time, "%s: %s after %.1f s, hit %d times, fallen %d times, twice the same" % [id, a.end, a.time, a.hits, a.falls])
+	for id: String in ["castle", "well", "towers"]:
+		var s := _of(id)
+		f = _look({"choices": s.game}).facts
+		a = await _try({"choices": s.game, "way": s.way})
+		b = await _try({"choices": s.game, "way": s.way})
+		check(f.things.has("s") and (f.things.has("j") or f.things.has("k")) and (a.end == "light" or a.get("walk", {}).get("there", false)) and a.end == b.end and a.time == b.time, "%s: %s after %.1f s, hit %d times, twice the same" % [id, a.end, a.time, a.hits])
 	check(game.kind == "side-action" and GameData.PICTURE == Vector2i(480, 270) and game.view.small.size == Vector2i(480, 270), "and the game that runs is still a room")
 
 
@@ -203,14 +209,14 @@ func _other(a: Dictionary, b: Dictionary) -> Array:
 
 
 func _nothing_changes() -> void:
-	for kind: String in ["side-action", "endless-run", "run-shoot"]:
+	for kind: String in ["side-action", "endless-run", "run-shoot", "castle"]:
 		game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({"kind": kind}), "best": 212.0}))
 		game.hear(JSON.stringify({"do": "again" if kind != "endless-run" else "title"}))
 		await steps(60)
 		var kept := FileAccess.get_file_as_string("user://remi_best.cfg")
 		var before := _mine()
 		var said: Array[Dictionary] = []
-		for s: Dictionary in [_of("hall"), {"game": {"kind": "endless-run", "road": {"holes": 100, "spikes": 100, "foes": 100}}, "way": []}, _of("yard")]:
+		for s: Dictionary in [_of("hall"), {"game": {"kind": "endless-run", "road": {"holes": 100, "spikes": 100, "foes": 100}}, "way": []}, _of("yard"), _of("towers")]:
 			_look({"choices": s.game, "views": ["busy", [700, 300]]})
 			await _try({"choices": s.game, "way": s.way})
 			said.append_array(game.said.filter(func(w: Dictionary) -> bool: return not w.e in ["look", "try"]))

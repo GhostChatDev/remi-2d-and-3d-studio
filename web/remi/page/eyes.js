@@ -26,11 +26,11 @@
   /** Which parts of a game are not as before. */
   function parts(was, now) {
     var out = C.kind(was) !== C.kind(now) ? ['kind'] : [];
-    ['name', 'hero', 'world', 'room', 'feel', 'road', 'gun', 'sound', 'noises', 'moves'].forEach(function (k) { if (!same(was[k], now[k])) out.push(k); });
+    ['name', 'hero', 'world', 'room', 'feel', 'road', 'gun', 'halls', 'sound', 'noises', 'moves'].forEach(function (k) { if (!same(was[k], now[k])) out.push(k); });
     return out;
   }
   /** What decides how a game plays: the same rules, the same walk to the light. */
-  function rules(g) { return JSON.stringify([C.kind(g), runs(g) ? 0 : g.room, g.feel, g.road, g.gun]); }
+  function rules(g) { return JSON.stringify([C.kind(g), runs(g) ? 0 : g.room, g.feel, g.road, g.gun, g.halls]); }
   /** Which signs of a room are not as before: [[x, y], ...]. */
   function cells(was, now) {
     var out = [];
@@ -174,7 +174,7 @@
           var there = Remi.app && Remi.app.way && rules(Remi.app.now()) === key ? Remi.app.way() : null;
           if (there && there.done) { to.search = { way: there.way, start: there.start, foes: there.foes }; go(to.search); return; }
           if (there && n++ < 200) { setTimeout(slice, 40); return; }
-          search = ways.search(g.room, C.numbers(g.feel), all.body);
+          search = ways.search(g.room, C.numbers(g.feel), C.body(g));
         }
         var end = performance.now() + SLICE;
         while (!search.done && performance.now() < end) search.next();

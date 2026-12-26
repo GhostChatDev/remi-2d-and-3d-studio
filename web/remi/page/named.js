@@ -109,7 +109,7 @@
     var put = function (path, a, b) { if (!same(a, b)) out[path] = typeof a === 'number' && typeof b === 'number' && b < a ? -1 : 1; };
     Object.keys(Object.assign({}, was, to)).forEach(function (g) {
       if (g === 'remi' || g === 'way') return;
-      if (g === 'room') { if (same(was.room, to.room)) return; 'foyrB^'.split('').forEach(function (s) { put('count.' + s, rooms.count(was.room, s), rooms.count(to.room, s)); }); if (!Object.keys(out).some(function (k) { return /^count/.test(k); })) out.room = 1; return; }
+      if (g === 'room') { if (same(was.room, to.room)) return; 'foyrB^jks'.split('').forEach(function (s) { put('count.' + s, rooms.count(was.room, s), rooms.count(to.room, s)); }); if (!Object.keys(out).some(function (k) { return /^count/.test(k); })) out.room = 1; return; }
       if (is(was[g]) || is(to[g])) Object.keys(Object.assign({}, was[g], to[g])).forEach(function (k) { put(g + '.' + k, (was[g] || {})[k], (to[g] || {})[k]); }); else put(g, was[g], to[g]);
     });
     return out;
@@ -118,17 +118,19 @@
   // --- what was named --------------------------------------------------------------------------------------------------------------------------
   // The words for it, and where in the game it is found again. A dial that says it in another way counts too: "he falls faster" is the air.
   var FOE = 'foes?|enem(?:y|ies)|monsters?|badd(?:y|ies)|bad guys?|kettles?', TOPICS = [
-    [/\b(?:jump\w*|hops?|hopping|leaps?)\b/, /^feel\.(jump|air)$|^skills\./], [/\b(?:speed|faster|fast|fastest|slow|slower|slowest|slowly|quick|quicker|quickly|runs?|running)\b/, /^feel\.(speed|air)$|^gun\.(rate|sparks)$|^sound\.tune$|^kind$|^(foes|skills)\./],
-    [/\b(?:hits?|hitting|blows?|punch\w*|strikes?|sword|blade)\b/, /^feel\.blow$|^gun\.|^foes\./], [/\b(?:shak\w*|earthquake|trembl\w*)\b/, /^feel\.shake$/], [/\b(?:gravity|float\w*|falls?|falling|snapp\w*)\b/, /^feel\.air$/],
+    [/\b(?:jump\w*|hops?|hopping|leaps?)\b/, /^feel\.(jump|air)$|^skills\.|^halls\.wings$|^count\.[jk]$/], [/\b(?:speed|faster|fast|fastest|slow|slower|slowest|slowly|quick|quicker|quickly|runs?|running)\b/, /^feel\.(speed|air)$|^gun\.(rate|sparks)$|^halls\.flyers$|^sound\.tune$|^kind$|^(foes|skills)\./],
+    [/\b(?:hits?|hitting|blows?|punch\w*|strikes?|sword|blade)\b/, /^feel\.blow$|^gun\.|^halls\.(harm|foes|flyers)$|^foes\./], [/\b(?:shak\w*|earthquake|trembl\w*)\b/, /^feel\.shake$/], [/\b(?:gravity|float\w*|falls?|falling|snapp\w*)\b/, /^feel\.air$/],
     [/\b(?:music|tune|song|melody)\b/, /^sound\.(tune|music)$/], [/\b(?:sounds?|noises?|sfx)\b/, /^sound\./], [/\b(?:volume|loud|louder|quiet|quieter)\b/, /^sound\./],
-    [new RegExp('\\b(?:' + FOE + ')\\b'), /^count\.[fyr]$|^road\.foes$|^gun\.sparks$|^foes\.|^goal\./], [/\b(?:coins?|money|treasures?)\b/, /^count\.o$|^road\.coins$|^goal\./], [/\b(?:spikes?|traps?|thorns?)\b/, /^count\.\^$|^road\.spikes$/],
-    [/\b(?:box(?:es)?|crates?)\b/, /^road\.boxes$|^room$/], [/\b(?:holes?|gaps?|pits?)\b/, /^road\.holes$|^room$/], [/\b(?:boss|big one|boiler)\b/, /^count\.B$|^gun\.(boss|sparks)$/], [/\b(?:flyers?|fliers?|bats?)\b/, /^count\.y$/], [/\b(?:stoves?|chargers?)\b/, /^count\.r$/],
+    [new RegExp('\\b(?:' + FOE + ')\\b'), /^count\.[fyr]$|^road\.foes$|^gun\.sparks$|^halls\.(foes|harm|flyers)$|^foes\.|^goal\./], [/\b(?:coins?|money|treasures?)\b/, /^count\.o$|^road\.coins$|^goal\./], [/\b(?:spikes?|traps?|thorns?)\b/, /^count\.\^$|^road\.spikes$/],
+    [/\b(?:box(?:es)?|crates?)\b/, /^road\.boxes$|^room$/], [/\b(?:holes?|gaps?|pits?)\b/, /^road\.holes$|^room$/], [/\b(?:boss|big one|boiler)\b/, /^count\.B$|^gun\.(boss|sparks)$/], [/\b(?:flyers?|fliers?|bats?)\b/, /^count\.y$|^halls\.(flyers|foes|harm)$/], [/\b(?:stoves?|chargers?)\b/, /^count\.r$/],
     [/\bsparks?\b/, /^gun\.sparks$/], [/\b(?:recoil|kick ?back)\b/, /^gun\.kick$/], [/\b(?:gun|shots?|bullets?|shoot\w*|fire rate|rapid fire)\b/, /^gun\.|^kind$/], [/\bskin\b/, /^hero\.(main|look)$/], [/\b(?:apron|pencil|scarf|feather|plume|ribbon)\b/, /^hero\.second$/]
+  ], INHALLS = [      // and in a castle
+    [/\bumbrellas?\b/, /^count\.y$|^halls\.(flyers|foes|harm)$/], [/\b(?:seats?|chairs?|stools?|bench(?:es)?)\b/, /^count\.s$/], [/\bwings?\b/, /^count\.j$|^halls\.wings$|^room$/], [/\bclaws?\b/, /^count\.k$|^room$/]
   ];
   // Behind these a foe is only somebody to whom something is done, or who is compared: "hit the foes harder", "faster than the foes".
   var OBJECT = new RegExp('\\b(?:hit|hits|hitting|kill|kills|killing|strikes?|beats?|fights?|punch|punches|attacks?|cuts?|smash|knocks?|push|dodge|avoid|than|over|past|against|shoots?)(?: (?:at|all|the|my|those|these|every|down))* (?:' + FOE + '|coins?|spikes?|traps?|box(?:es)?|holes?|gaps?|boss|flyers?|stoves?|sparks?)\\b', 'g');
   // Where a thing shall be: no rule here can choose a place. The big one always sleeps at the end, and a hole is always in the ground.
-  var STUFF = /\b(?:foes?|enem(?:y|ies)|monsters?|kettles?|coins?|spikes?|traps?|thorns?|box(?:es)?|crates?|holes?|gaps?|flyers?|stoves?|boss)\b/, PLACE = /\b(?:at|by|near|nearby|before|behind|beside|under|below|above|between|around|next to|close to|in front of|on top of|inside|on|in|to|from|over|along|across|past|after|until)(?: (?:the|it|a|an|my|his|this|that|each|every|very|far|of|first|last|second|other|top|bottom|high|left|right|upper|lower))* (?:light|start|goal|beginning|end|ending|top|bottom|middle|center|centre|left|right|sides?|walls?|towers?|stairs|steps|roofs?|ceiling|floor|ground|air|corners?|bridges?|planks?|platforms?|blocks?|doors?|path|sky|water|spikes?|holes?|gaps?|foes?|enemies|boss|coins?|half|metres?|meters?)\b|\b(?:somewhere|upstairs|high up|up high|up there|down there|over there|nearby)\b/;
+  var STUFF = /\b(?:foes?|enem(?:y|ies)|monsters?|kettles?|coins?|spikes?|traps?|thorns?|box(?:es)?|crates?|holes?|gaps?|flyers?|stoves?|boss|umbrellas?|seats?)\b/, PLACE = /\b(?:at|by|near|nearby|before|behind|beside|under|below|above|between|around|next to|close to|in front of|on top of|inside|on|in|to|from|over|along|across|past|after|until)(?: (?:the|it|a|an|my|his|this|that|each|every|very|far|of|first|last|second|other|top|bottom|high|left|right|upper|lower))* (?:light|start|goal|beginning|end|ending|top|bottom|middle|center|centre|left|right|sides?|walls?|towers?|stairs|steps|roofs?|ceiling|floor|ground|air|corners?|bridges?|planks?|platforms?|blocks?|doors?|path|sky|water|spikes?|holes?|gaps?|foes?|enemies|boss|coins?|half|metres?|meters?)\b|\b(?:somewhere|upstairs|high up|up high|up there|down there|over there|nearby)\b/;
   var ENDS = /\bboss\b.*\b(?:at the (?:very )?end|(?:before|at|near) the light)\b/, DEEP = /\b(?:holes?|gaps?) (?:in|on) the (?:ground|floor|road|way)\b/, WHICH = new RegExp('\\b(?:' + FOE + '|coins?|spikes?|box(?:es)?|holes?|boss|flyers?|stoves?|hero|frog|knight|witch|him|her|somebody|someone|one)s? (?:that|which|who)\\b');
   var STRONG = /\b(?:night|midnight|evening|sunset|dusk|noon|midday|morning|dawn|sunrise)\b/g, TURNED = /\b(?:from|instead|not|no|to|into|than|until|like|for)\b/, NUMBER = /(?:^|[^a-z0-9.])(\d+(?:\.\d+)?)(?!\d|[a-z]*d\b)/g;
   var SPREAD = /\bevery \d+\b|\b(?:foes?|coins?|spikes?|holes?|boxes) every\b/, AGAIN = /\b(?:[2-5] (?:jumps|dashes)|(?:two|three|double|triple|second|another) (?:jumps?|dash(?:es)?))\b(?! (?:high|low|times|the))|\b(?:hard|harder|easy|easier) jumps?\b|\b(?:jump|dash)(?:es|s)? (?:twice|two times|\d times)$/;      // "a foe every 10 blocks" is not ten of them, and two jumps are no height of 2
@@ -214,10 +216,10 @@
     if (did.name) return out;
     t = hardjump(t.toLowerCase()); own = t.replace(OBJECT, ' ').replace(/\brun ?and ?shoot\b/g, 'runandshoot');
     if (/\bsounds? (?:new|like)\b|\bsounds?\b/.test(t) && on(/^noises\./)) return out;                    // one sound: its moment is named by the same words as a dial
-    if (keys.length && !/^(?:just |only )+|\bonly\b/.test(own)) out.wrong = TOPICS.some(function (w) { return w[0].test(own) && !on(w[1]); });
+    if (keys.length && !/^(?:just |only )+|\bonly\b/.test(own)) out.wrong = TOPICS.concat(to.halls ? INHALLS : []).some(function (w) { return w[0].test(own) && !on(w[1]); });
     if (/\bmore\b/.test(t) && /\b(?:less|fewer)\b/.test(t) && !/\bthan\b/.test(t) && on(/^(count|road)\./)) out.wrong = true;                 // "more foes less often"
     if (/\b(?:dark|darker|bright|brighter|light|lighter) (?:hero|frog|knight|witch|wanderer|remi)\b/.test(t) && keys.every(function (k) { return /^world\./.test(k); })) out.wrong = true;      // "a dark hero" is no night
-    if (WHICH.test(t) || SPREAD.test(t) || AGAIN.test(t) && !on(/^skills\./) || ALL_BUT.test(t.replace(/^please | please$/g, '')) && on(/^(count|road)\./) || against(t, did)) out.wrong = true;                                                                    // "coins that run away"
+    if (WHICH.test(t) || SPREAD.test(t) || AGAIN.test(t) && !on(/^skills\.|^halls\.wings$|^count\.j$/) || ALL_BUT.test(t.replace(/^please | please$/g, '')) && on(/^(count|road)\./) || against(t, did)) out.wrong = true;                                                                    // "coins that run away"
     if (out.wrong) return out;
     if (on(/^count\./) && (spare = /\d+ ?(?:%|percent)/.exec(t))) { out.words.push('percent'); out.says = ' Exactly ' + spare[0] + ' I can not reckon.'; }      // a part of them he does not reckon
     if (on(/^count\.[foyr^]$/) && /\bthan\b/.test(t) && !/\b(?:more|less|fewer) than (?:\d|one|two|three|four|five|six|seven|eight|nine|ten)/.test(t)) out.words.push('than');
@@ -242,6 +244,11 @@
 
   /** The place that was named, or ''. */
   function where(t) { var p = STUFF.test(t) && !ENDS.test(t) && !DEEP.test(t) && PLACE.exec(t); return p ? p[0] : ''; }
-  Remi.named = { hardjump: hardjump, fedup: FEDUP, where: where, clear: clear, apart: apart, changed: changed, left: left, stays: stays, spares: spares, talk: talk };
+  /** The words of a castle in those that every rule knows: clocks are its foes, a second jump is a double one, a save point is a seat. */
+  function castled(t) {
+    return String(t).replace(/\b(?:second|2nd|air) (?=jumps?\b)/gi, 'double ').replace(/\bjump(s?)\b(.*?) with (?:the |his |her |my |these )?wings\b/i, 'double jump$1$2').replace(/\b(?:save|rest|resting|check) ?(point|place)(s?)\b/gi, 'seat$2').replace(/\bclocks\b/gi, 'foes')
+      .replace(/\b(a|an|the|one|another|more|fewer|less|each|every|this) (extra |big |red )?clock\b(?! ?(?:tunes?|music|towers?|sounds?|work|song))/gi, '$1 $2foe');
+  }
+  Remi.named = { castled: castled, hardjump: hardjump, fedup: FEDUP, where: where, clear: clear, apart: apart, changed: changed, left: left, stays: stays, spares: spares, talk: talk };
   if (node) module.exports = Remi.named;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

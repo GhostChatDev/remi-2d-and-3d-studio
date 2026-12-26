@@ -10,7 +10,7 @@ extends RefCounted
 
 const RAMPS: Dictionary = {
 	"air": ["#0c0a1e", "#17142f", "#241f47", "#352f62", "#4a4580", "#66639c", "#8a8cba", "#b4bcd8", "#dbe4ee", "#fbfaf0"],      # nearly everything, the walls of the castle too: change this first
-	"moon": ["#5a5a8a", "#8a92bc", "#c0cce0", "#e6eef4", "#fffbe8"],                                                             # the light itself
+	"sun": ["#3a3a6a", "#5a5a8a", "#8a92bc", "#c0cce0", "#e6eef4", "#fffbe8"],                                                        # the moon
 	"cloth": ["#2c0c24", "#5a1834", "#942c40", "#c85a4c", "#f0a070"]}                                                             # what hangs: far from the colours of hero and foe
 const TILE: int = GameData.TILE
 const GROUND: int = 2 * TILE                 # so much of the picture lies under the feet
@@ -28,7 +28,7 @@ static func place() -> Dictionary:
 		# From far to near. depth: 0 stands still, 1 goes with the hero.
 		"layers": [
 			_layer("sky", 0.06, _sky(), {"low": -1}),
-			{"name": "moon", "depth": 0.1, "light": [-24, -24, 48, 48], "strokes": [{"ball": [0, 0, 20], "tone": "moon 2"}, {"ball": [0, 0, 18], "tone": "moon 3"}, {"ball": [-3, -3, 14], "tone": "moon 4"}, {"ball": [6, 5, 3], "tone": "moon 2"}, {"ball": [-6, 6, 2], "tone": "moon 2"}]},
+			{"name": "moon", "depth": 0.1, "light": [-24, -24, 48, 48], "strokes": [{"ball": [0, 0, 20], "tone": "sun 3"}, {"ball": [0, 0, 18], "tone": "sun 4"}, {"ball": [-3, -3, 14], "tone": "sun 5"}, {"ball": [6, 5, 3], "tone": "sun 3"}, {"ball": [-6, 6, 2], "tone": "sun 3"}]},
 			_layer("town", 0.2, _town()),
 			_layer("hall", 0.5, _hall()),
 			{"name": "things", "depth": 1.0, "top": 6, "hang": _things()},

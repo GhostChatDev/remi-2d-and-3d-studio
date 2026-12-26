@@ -32,7 +32,7 @@
       '   godot --headless -s tools/studio.gd -- new ' + Remi.choices.kind(now) + ' ../' + slug(now.name) + ' "' + now.name + '" from=remi.json',
       '3. In the new folder read AGENTS.md, then run: godot --headless -s tools/studio.gd -- check',
       '   Everything has to be green before and after your work. Never weaken a test.',
-      wishes && wishes.length ? '4. Then build what was asked for and Remi Studio could not do:\n' + wishes.map(function (w) { return '   - ' + w; }).join('\n') : now.gun ? '4. Then ask what the game should get next: another foe, a second gun, a story?' : '4. Then ask what the game should get next: a second room, a boss, a story?',
+      wishes && wishes.length ? '4. Then build what was asked for and Remi Studio could not do:\n' + wishes.map(function (w) { return '   - ' + w; }).join('\n') : now.gun ? '4. Then ask what the game should get next: another foe, a second gun, a story?' : now.halls ? '4. Then ask what the game should get next: more rooms, a third skill, a lord who guards the light?' : '4. Then ask what the game should get next: a second room, a boss, a story?',
       '5. Keep the feel numbers as they are unless asked. Show pictures of what you changed.', '', 'remi.json:', '```json', text(now).trim(), '```', ''].join('\n');
   }
 

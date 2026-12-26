@@ -33,7 +33,7 @@ func clean(from: Variant) -> Dictionary:
 		out.feel[key] = _whole(feel.get(key), 0, 100, first.feel[key])
 	if kind != "side-action":                # a game of the first kind stays the same text as ever
 		out.kind = kind
-	for dials: String in ["road", "gun"]:    # only some kinds have them
+	for dials: String in ["road", "gun", "halls"]:    # only some kinds have them
 		if all.games[kind].has(dials):
 			out[dials] = {}
 			for key: String in all.games[kind][dials]:
@@ -49,12 +49,11 @@ static func many(road: Dictionary) -> Dictionary:
 	return out
 
 
-## The dials of a gun as GameKitchen.TIMES: how many times the tested number.
-func times(gun: Dictionary) -> Dictionary:
+## The dials of a gun as GameKitchen.TIMES, or those of a castle as GameHalls.TIMES: how many times the tested number.
+func times(dials: Dictionary, of: Dictionary = all.games["run-shoot"].gun) -> Dictionary:
 	var out := {}
-	for thing: String in gun:
-		var at: Array = all.games["run-shoot"].gun[thing][3]
-		out[thing] = snappedf(_between(at, gun[thing]), 0.01)
+	for thing: String in dials:
+		out[thing] = snappedf(_between(of[thing][3], dials[thing]), 0.01)
 	return out
 
 

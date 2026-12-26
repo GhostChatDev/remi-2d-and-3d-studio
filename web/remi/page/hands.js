@@ -103,21 +103,26 @@
     return out;
   }
 
-  /** Where every sign stands in a row, wall and decoration left out: nobody counts a hundred dots without a mistake. single: only start, light and the like. */
-  function spots(row, of, single) {
+  /** Where every sign stands in a row, wall and decoration left out: nobody counts a hundred dots without a mistake. single: only start, light and the like.
+      every: the decoration too. */
+  function spots(row, of, single, every) {
     var out = [], x = 1, end;
     for (; x < row.length - 1; x = end) {
       for (end = x + 1; end < row.length - 1 && row[end] === row[x];) end++;
-      if (row[x] !== '.' && of.signs[row[x]] && (!single || once(of, row[x]))) out.push(row[x] + x + (end - x > 1 ? '-' + (end - 1) : ''));
+      if (row[x] !== '.' && (every || of.signs[row[x]]) && (!single || once(of, row[x]))) out.push(row[x] + x + (end - x > 1 ? '-' + (end - 1) : ''));
     }
     return out.join(' ');
   }
+  /** Many rooms in one: longer than one room, and no sky above. */
+  function halls(of) { return of.wide > all.room.wide && !of.open; }
   function drawn(game, of) {
     var out = [], room = game.room, bare = function (l) { return /^#+$/.test(l); }, y, end;
     var left = room.reduce(function (n, l, i) { return n - (l === room[i - 1] || bare(l) ? 0 : l.length); }, 3500);      // a room full of things has fewer places written out
     for (y = 0; y < room.length; y = end) {
       for (end = y + 1; end < room.length && room[end] === room[y];) end++;
-      var whole = bare(room[y]), at = whole ? '' : spots(room[y], of);
+      var whole = bare(room[y]), at = whole ? '' : spots(room[y], of, false, halls(of));
+      if (halls(of) && !whole && at.length < room[y].length) { out.push((end - y > 1 ? y + '-' + (end - 1) : y) + ' ' + (at || 'air')); continue; }
+      if (halls(of)) at = spots(room[y], of);      // a castle has hardly two rows alike: the places alone are shorter, and exact
       if (at.length > left) at = spots(room[y], of, true); left -= at.length;
       out.push((end - y > 1 ? y + '-' + (end - 1) : y) + ' ' + (whole ? 'all #' : room[y]) + (at ? '  ' + at : ''));
     }
@@ -128,6 +133,7 @@
     var air = n.rise_steps * (1 + 1 / Math.sqrt(n.fall_ratio)), wide = Math.floor(n.run_speed * air / T - 1), high = Math.floor(n.jump_height / T);
     return ['', 'THE ROOM', of.wide + ' cells wide, ' + of.high + ' high. A cell is [column, row], [0,0] is top left. ' + (of.open ? 'The walls left and right stay, above is the open sky. Rows ' + (HIGH - 2) + ' and ' + (HIGH - 1) + ' are the ground and are one: no block in row ' + (HIGH - 2) + ' is a gap he falls into.' : 'The outer walls stay. Rows ' + (HIGH - 2) + ' and ' + (HIGH - 1) + ' are the ground.') + ' Things stand in the row above a block, never in it.',
       'He is ' + Math.ceil(all.body.h / T) + ' cells tall and ' + Math.ceil(all.body.w / T) + ' wide, now jumps ' + high + ' cells high and about ' + wide + ' far.',
+      halls(of) ? 'It is a castle: 20 columns and 12 rows are one picture. An opening in a wall between two, 4 cells high, is a door; rows 10 to 12 lie between the floors. Only with wings he jumps ' + Math.floor((n.jump_height + choices.body(game).air_jump_height) / T) + ' high, only with claws he climbs walls: never put them where he needs them to get there.' : '',
       'Signs: ' + Object.keys(of.signs).map(function (s) { var a = of.signs[s]; return s + ' ' + (s === '.' ? 'air' : a[1].toLowerCase()) + ' (' + a[2] + (once(of, s) ? ', just one' : of.most[s] ? ', at most ' + of.most[s] : '') + ')'; }).join(', ') + '. Other letters are decoration.',
       '"room": a list of small steps, done in this order. Never write rows.',
       '{"put":"o","at":[[12,8],[13,8]]} these cells; a sign of which there is just one moves there',
@@ -135,7 +141,7 @@
       '{"more":"' + some[0] + '","n":5}, {"fewer":"' + some[1] + '","n":2}: good places are found for you. For ' + some.join(' ') + '. Best when no place is named',
       '{"clear":"' + some[0] + '"} all of one sign go; {"clear":"all"} an empty room with ground, start and light',
       '{"ready":"' + k[k.length - 1] + '"} another whole room: ' + k.map(function (r) { return r + ' (' + rests[r].says + ')'; }).join(', '), '',
-      'The room now: row, signs, and where they stand by column'].concat(drawn(game, of));
+      halls(of) ? 'The castle now: row, and what stands at which columns. The rest of a row is air between the outer walls' : 'The room now: row, signs, and where they stand by column'].filter(function (l, i) { return l || i !== 4; }).concat(drawn(game, of));
   }
 
   // --- moves and sounds, only when the wish is about them -------------------------------------------------------------------------------------
