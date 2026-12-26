@@ -98,6 +98,7 @@ func _fights_() -> void:
 	if is_instance_valid(foe):
 		foe.free()
 	await _quiet(40)
+	await _own_row()
 	# far: nothing beyond 200 px and a step
 	for act: Array in [["guard", CmbGuard.BIT], ["spin", ActInput.SPECIAL], ["roll", ActInput.DASH], ["air", ActInput.JUMP]]:
 		remi.control = func() -> int: return act[1]
@@ -146,3 +147,31 @@ func _rooms() -> void:
 	game.screens.start("new", 1)
 	await frames(3)
 	check(SkillBook.who == "remi", "a new tale begins with him")
+
+
+## Slide, leap with the round stroke, flat stroke, crash of ice.
+func _own_row() -> void:
+	var remi := game.stage.remi
+	remi.place(game.stage.stands(2300.0))
+	remi.facing = 1
+	var foe: CmbFoe = game.stage.call_foes(["nibbler"], [game.stage.stands(2660.0)], {})[0]
+	foe.rest_left = 99999
+	foe.hp = 5000
+	await _quiet(20)
+	var seen: Array[String] = []
+	var slid := [0]
+	var k := [0]
+	remi.control = func() -> int:
+		k[0] += 1
+		return ActInput.RIGHT | (ActInput.DASH if k[0] < 3 else 0) | (ActInput.ATTACK if k[0] > 5 and k[0] % 9 < 3 else 0)
+	for i in 80:
+		await physics_frame
+		slid[0] += int(remi.st == "roll")
+		if remi.st == "attack" and (seen.is_empty() or seen[-1] != remi.attack.name):
+			seen.append(remi.attack.name)
+	check(slid[0] >= 8 and seen.slice(0, 3) == ["ice_leap", "air_stroke_2", "over_stroke"], "her own row: %d steps of slide, %s" % [slid[0], seen])
+	check(is_instance_valid(foe) and foe.hp < 5000, "and it hits")
+	remi.control = func() -> int: return 0
+	if is_instance_valid(foe):
+		foe.free()
+	await _quiet(60)

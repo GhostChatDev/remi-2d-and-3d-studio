@@ -297,6 +297,9 @@ func _swing(c: Chain, s: PntSolve, fresh: bool, went: Vector2, wind: Vector2, up
 	var air: float = how.air
 	var fall: float = how.fall
 	var takes: float = how.wind * power
+	# a long tail of hair streams out behind him the faster he goes, and a slow wave runs down it
+	var flies := smoothstep(0.006, 0.024, along.length()) if how == KINDS.mane else 0.0
+	var stream := (-along.normalized() + Vector3(0, -0.22, 0)).normalized() if flies > 0.0 else Vector3.ZERO
 	var turned := Quaternion.IDENTITY
 	var most := lerpf(MOST, WHIPS, smoothstep(FAST.x, FAST.y, _spins)) if c.how == KINDS.hair or c.how == KINDS.mane else MOST
 	for i in range(1, n):
@@ -316,6 +319,9 @@ func _swing(c: Chain, s: PntSolve, fresh: bool, went: Vector2, wind: Vector2, up
 		# its cut pulls it back: each part to where it would go on from the part above it
 		var r := rb * c.rest[i - 1]
 		var home := turned * Vector3(r.x * _facing, r.y, r.z)
+		if flies > 0.0 and i > 1:
+			var bends := stream + Vector3(0, 0.34 * sin(steps * 0.20 - i * 0.95 + shake) * part, 0)
+			home = home.lerp(bends, flies * 0.82).normalized()
 		var stiff := c.stiff[i - 1] if loose else c.stiff[i - 1] * LIES
 		at = at.lerp(last + home * c.len[i - 1], stiff)
 		p[i] = at

@@ -17,17 +17,18 @@ const FADES: int = 11                      # steps a stroke stays after it was d
 const MOST: int = 70                       # drops and splinters
 ## blow -> its strokes: [from, to (degrees, 0 ahead, 90 up), how far, middle (ahead, up), how flat (1 round, 0.25 a ring on the ground), how broad, steps it is drawn in, steps it waits]. "ice": of ice
 const STROKES: Dictionary = {
-	"tip": [[125, -48, 0.62, 0.22, 0.62, 1.0, 0.30, 5, 0]],
-	"swing": [[-62, 128, 0.62, 0.22, 0.60, 1.0, 0.30, 5, 0]],
+	"tip": [[205, -52, 0.74, 0.06, 0.62, 1.0, 0.46, 5, 0]],
+	"swing": [[-75, 175, 0.76, 0.06, 0.60, 0.62, 0.46, 5, 0]],
 	"eraser_end": [[-82, 82, 0.50, 0.34, 0.52, 0.95, 0.42, 5, 0], [-70, 70, 0.36, 0.22, 0.52, 0.95, 0.24, 5, 3]],
-	"great_swing": [[165, -58, 0.76, 0.10, 0.66, 1.0, 0.40, 6, 0], "ice"],
+	"great_swing": [[215, -60, 0.80, 0.04, 0.66, 1.0, 0.54, 6, 0], "ice"],
 	"cross_out": [[128, -40, 0.68, 0.16, 0.58, 1.0, 0.24, 5, 0], [-52, 122, 0.68, 0.16, 0.58, 1.0, 0.24, 5, 5], "ice"],
-	"upstroke": [[-95, 105, 0.66, 0.16, 0.72, 1.15, 0.30, 6, 0]],
+	"upstroke": [[-110, 130, 0.74, 0.08, 0.70, 1.1, 0.44, 6, 0]],
 	"underline": [[190, -170, 0.80, 0.0, 0.12, 0.24, 0.34, 8, 0]],
 	"round_stroke": [[200, -150, 0.74, 0.03, 0.62, 0.9, 0.26, 9, 0]],
-	"air_stroke_1": [[120, -60, 0.64, 0.20, 0.56, 1.0, 0.28, 5, 0]],
-	"air_stroke_2": [[-65, 125, 0.64, 0.20, 0.58, 1.0, 0.28, 5, 0]],
-	"over_stroke": [[150, -75, 0.72, 0.12, 0.58, 1.0, 0.36, 5, 0], "ice"],
+	"ice_leap": [[-80, 260, 0.80, 0.04, 0.64, 1.05, 0.54, 9, 0]],
+	"air_stroke_1": [[-70, 245, 0.78, 0.04, 0.62, 1.0, 0.50, 8, 0]],
+	"air_stroke_2": [[-160, 165, 0.84, 0.0, 0.70, 0.32, 0.52, 6, 0]],
+	"over_stroke": [[215, -78, 0.80, 0.04, 0.60, 1.0, 0.52, 6, 0], "ice"],
 	"dart": [[-86, 80, 0.52, 0.32, 0.46, 0.85, 0.46, 5, 0], [-70, 70, 0.42, 0.12, 0.46, 0.80, 0.26, 5, 3], [-60, 60, 0.32, -0.08, 0.46, 0.75, 0.18, 5, 6]],
 	"air_dart": [[-86, 80, 0.50, 0.34, 0.66, 0.80, 0.44, 5, 0], [-70, 70, 0.40, 0.12, 0.62, 0.75, 0.26, 5, 3]],
 	"wind_dash": [[-86, 84, 0.58, 0.26, 0.52, 0.95, 0.50, 6, 0], [-75, 75, 0.50, 0.02, 0.52, 0.90, 0.32, 6, 4], [-65, 65, 0.42, -0.22, 0.52, 0.85, 0.24, 6, 8]],
@@ -53,6 +54,10 @@ var _t0: int = -1
 var _t: int = 0
 var _pack := ActBatch.new()
 var _dice := RandomNumberGenerator.new()
+var _sword: float = 0.0                    # the blade in her hand: water first, from a half on it is ice
+var _aim: float = 0.0                      # which way it points, radians in the picture
+var _quiet: int = 999                      # steps since her last blow
+var _wake: Array[Dictionary] = []          # the water she slides on: {at, age}
 var _shell: float = 0.0                    # the shield while she guards
 var _ring: float = 0.0                     # and the water of her whirl
 
@@ -231,6 +236,7 @@ func _physics_process(_delta: float) -> void:
 	if shown:
 		_light()
 		_begins()
+	_carries(h)
 	_shell = move_toward(_shell, 1.0 if shown and hero.st in ["guard", "guard_hit", "repel"] else 0.0, 0.18)
 	_ring = move_toward(_ring, 1.0 if shown and hero.st == "spin" else 0.0, 0.10)
 	for s in _strokes:
@@ -246,8 +252,104 @@ func _physics_process(_delta: float) -> void:
 		b.at += b.v
 		b.v = b.v * 0.97 + Vector2(0, 0.0016 * h)
 		b.turn += 0.12
+	for w in _wake:
+		w.age += 1
+	_wake = _wake.filter(func(w: Dictionary) -> bool: return w.age < 26)
 	_bits = _bits.filter(func(b: Dictionary) -> bool: return b.age < b.life)
 	queue_redraw()
+
+
+const LONG: float = 0.52                   # body heights of the blade
+const KEEPS: int = 80                      # steps after a blow until it melts
+const POINTS: Array[String] = ["eraser_end", "dart", "air_dart", "wind_dash"]
+
+
+## Water runs into her hand and freezes; it goes where the stroke goes, and when it is quiet again it melts.
+func _carries(h: float) -> void:
+	var strikes: bool = shown and hero.st == "attack"
+	_quiet = 0 if strikes else _quiet + 1
+	var has_ := shown and (strikes or _quiet < KEEPS) and not hero.st in ["guard", "guard_hit", "repel", "spin", "thrown", "beetle", "fallen", "dead"]
+	var before := _sword
+	_sword = move_toward(_sword, 1.0 if has_ else 0.0, 0.22 if has_ else 0.07)
+	if before >= 1.0 and _sword < 1.0:
+		for i in 5:
+			throws(hand() + Vector2.from_angle(_aim) * h * LONG * i / 5.0, 2, false, Vector2(0, 0.006))
+	var way := float(hero.facing)
+	if shown and hero.st == "roll" and hero.on_floor:
+		_wake.append({"at": hero.position, "age": 0})
+		if _t % 2 == 0:
+			throws(hero.position + Vector2(-way * 0.2, -0.03) * h, 2, false, Vector2(-way * 0.012, -0.016))
+	if _sword <= 0.0:
+		return
+	var to := Vector2(way * 0.45, 0.9)
+	var quick := 0.20
+	var name_: String = hero.attack.name if strikes and hero.attack != null else ""
+	if name_ in POINTS and hero.t >= hero.attack.startup - 3:
+		to = Vector2(way, -0.02)
+		quick = 0.6
+	elif not _strokes.is_empty() and _strokes[-1].age < int(_strokes[-1].row[7]) + 4 and strikes:
+		to = _on(_strokes[-1], maxf(_head(_strokes[-1]), 0.03), 0.96, h) - hand()
+		quick = 0.75
+	elif strikes and hero.t < hero.attack.startup:
+		to = Vector2(-way * 0.75, -0.65)
+		quick = 0.35
+	elif hero.st in ["air", "roll"] or absf(hero.vel.x) > 3.0:
+		to = Vector2(-way, -0.28)
+	_aim = lerp_angle(_aim, to.angle(), quick)
+
+
+## The blade: a thin leaf of ice with a clear ridge. While it comes it is still water, and it freezes from her hand to its point.
+func _paints_sword(h: float) -> void:
+	var at := hand()
+	var d := Vector2.from_angle(_aim)
+	var o := d.orthogonal()
+	var long := h * LONG * smoothstep(0.0, 0.7, _sword)
+	var ice := smoothstep(0.45, 1.0, _sword)
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for i in 9:
+		var v := i / 8.0
+		var wide := h * 0.030 * (0.55 + 0.75 * sin(PI * minf(v * 1.25 + 0.12, 1.0))) * (1.0 - pow(v, 5.0))
+		var sway := sin(v * 9.0 - _t * 0.7) * h * 0.020 * (1.0 - ice) * v
+		left.append(at + d * long * v + o * (wide + sway))
+		right.append(at + d * long * v - o * (wide * 0.72 - sway))
+	for i in 8:
+		var frozen := smoothstep(0.0, 0.2, ice * 1.2 - i / 8.0)
+		_pack.poly(PackedVector2Array([left[i], left[i + 1], right[i + 1], right[i]]), _tone(WATER[1].lerp(ICE[1], frozen), 0.92))
+		_pack.poly(PackedVector2Array([left[i], left[i + 1], (left[i + 1] + right[i + 1]) * 0.5, (left[i] + right[i]) * 0.5]), _tone(WATER[2].lerp(ICE[2], frozen), 0.95))
+		_pack.line(left[i], left[i + 1], _tone(ICE[3], 0.95), h * 0.007)
+	_pack.line(at - o * h * 0.050, at + o * h * 0.055, _tone(ICE[2], 0.95 * ice), h * 0.022)          # a little crystal for a guard
+	_pack.line(at, at - d * h * 0.075, _tone(ICE[0], ice), h * 0.022)
+
+
+## The sheet of water under her slide, and what is left of it behind her.
+func _paints_wake(h: float) -> void:
+	var n := _wake.size()
+	if n < 3:
+		return
+	var tops := PackedVector2Array()
+	var lows := PackedVector2Array()
+	var fades := PackedFloat32Array()
+	for i in n:
+		var p: Vector2 = _wake[i].at
+		var y := 0.0
+		for k in range(-3, 4):                                       # the ground goes in small steps, water does not
+			y += (_wake[clampi(i + k, 0, n - 1)].at as Vector2).y / 7.0
+		var fade := 1.0 - float(_wake[i].age) / 26.0
+		var ends := smoothstep(0.0, 3.0, float(i)) * smoothstep(0.0, 2.0, float(n - 1 - i) + 0.6)
+		fades.append(fade)
+		lows.append(Vector2(p.x, y + 6.0))
+		tops.append(Vector2(p.x, y + 5.0 - h * 0.13 * fade * ends * (0.75 + 0.35 * sin(p.x * 0.045 + _t * 0.22))))
+	for i in n - 1:
+		if absf(tops[i + 1].x - tops[i].x) > h * 0.4:
+			continue
+		var mid_a := tops[i].lerp(lows[i], 0.45)
+		var mid_b := tops[i + 1].lerp(lows[i + 1], 0.45)
+		_pack.poly(PackedVector2Array([tops[i], tops[i + 1], mid_b, mid_a]), _tone(WATER[2], 0.80 * fades[i]))
+		_pack.poly(PackedVector2Array([mid_a, mid_b, lows[i + 1], lows[i]]), _tone(WATER[1], 0.70 * fades[i]))
+		_pack.line(tops[i], tops[i + 1], _tone(WATER[3], 0.95 * fades[i]), h * 0.014)
+		if i % 2 == 0:
+			_pack.round(tops[i], h * 0.012 * fades[i], _tone(WATER[3], 0.9 * fades[i]))
 
 
 func _light() -> void:
@@ -293,9 +395,12 @@ func _tone(c: Color, a: float) -> Color:
 
 func _draw() -> void:
 	var h := float(hero.feel.size.y)
+	_paints_wake(h)
 	for s in _strokes:
 		if s.age > 0:
 			_stroke(s, h)
+	if _sword > 0.02 and shown:
+		_paints_sword(h)
 	if _ring > 0.02:
 		_whirl(h)
 	if _shell > 0.02:
@@ -320,32 +425,31 @@ func _stroke(s: Dictionary, h: float) -> void:
 	var fade: float = 1.0 - smoothstep(0.55, 1.0, late)
 	if head - tail < 0.02:
 		return
-	var c := ICE if s.ice else WATER
-	var n := maxi(int(absf(float(row[1]) - float(row[0])) / (24.0 if s.ice else 11.0)), 5)
+	var n := maxi(int(absf(float(row[1]) - float(row[0])) / 11.0), 6)
 	var broad: float = row[6]
+	var turns := 0.30 if s.ice else 0.62                              # from here on to its head it is ice already
 	var rims: Array[PackedVector2Array] = [PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()]
 	for i in n + 1:
 		var v := float(i) / n
 		var u := lerpf(tail, head, v)
 		var thick := broad * pow(sin(PI * clampf(v * 0.86 + 0.02, 0.0, 1.0)), 0.75) * (0.35 + 0.65 * v) * (1.0 - 0.45 * late)
-		var wave := 0.0
-		if s.ice:
-			wave = 0.055 if i % 2 == 0 else -0.02
-		else:
-			wave = 0.030 * sin(u * 21.0 + float(s.seed) + s.age * 0.35) + 0.018 * sin(u * 37.0 - s.age * 0.5)
-		var out := 1.0 + wave * minf(thick * 6.0, 1.0)
+		var frozen := smoothstep(turns - 0.12, turns + 0.12, v)
+		var water := 0.030 * sin(u * 21.0 + float(s.seed) + s.age * 0.35) + 0.018 * sin(u * 37.0 - s.age * 0.5)
+		var out := 1.0 + lerpf(water, 0.045 if i % 3 == 0 else -0.012, frozen) * minf(thick * 6.0, 1.0)
 		for k in 4:
 			rims[k].append(_on(s, u, out - thick * [0.0, 0.30, 0.66, 1.0][k] / float(row[2]) * 1.05, h))
 	for i in n:
-		for k in 3:
-			_pack.poly(PackedVector2Array([rims[k][i], rims[k][i + 1], rims[k + 1][i + 1], rims[k + 1][i]]), _tone(c[[2, 1, 0][k]], [0.90, 0.82, 0.55][k] * fade))
 		var v := (i + 0.5) / n
-		_pack.line(rims[0][i], rims[0][i + 1], _tone(c[3], 0.98 * fade), h * (0.008 + 0.022 * v))
-		if s.ice and i % 2 == 0:
-			_pack.line(rims[0][i], rims[3][i], _tone(c[3], 0.55 * fade), h * 0.006)
-		elif not s.ice and i % 3 == 1:
+		var frozen := smoothstep(turns - 0.12, turns + 0.12, v)
+		for k in 3:
+			var tone_: Color = WATER[[2, 1, 0][k]].lerp(ICE[[2, 1, 0][k]], frozen)
+			_pack.poly(PackedVector2Array([rims[k][i], rims[k][i + 1], rims[k + 1][i + 1], rims[k + 1][i]]), _tone(tone_, [0.90, 0.82, 0.55][k] * fade))
+		_pack.line(rims[0][i], rims[0][i + 1], _tone(WATER[3], 0.98 * fade), h * (0.008 + 0.022 * v))
+		if frozen > 0.5 and i % 3 == 0:                                 # its edges
+			_pack.line(rims[0][i], rims[3][i], _tone(ICE[3], 0.60 * fade), h * 0.006)
+		elif frozen < 0.5 and i % 3 == 1:                               # foam
 			var p := rims[0][i].lerp(rims[0][i] * 2.0 - rims[1][i], 0.5)
-			_pack.round(p, h * (0.008 + 0.012 * absf(sin(i * 3.7 + float(s.seed)))), _tone(c[3], 0.85 * fade))
+			_pack.round(p, h * (0.008 + 0.012 * absf(sin(i * 3.7 + float(s.seed)))), _tone(WATER[3], 0.85 * fade))
 
 
 ## Her whirl: three rings of water that go round her, behind her and before her.

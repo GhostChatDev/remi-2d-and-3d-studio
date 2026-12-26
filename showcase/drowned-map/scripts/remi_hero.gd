@@ -182,8 +182,33 @@ func can(action: String) -> bool:
 var _whirl_anew: bool = true
 
 
+## Nerin's own row: a stroke in her slide, and she leaps out of it with the blade round over her head; the flat stroke and the crash of ice come after it.
+const OUT: Vector2 = Vector2(1.15, 0.78)   # times her run ahead, body heights up
+var _wants_out: bool = false
+
+
+func _leaps_out() -> bool:
+	if t < 2:
+		_wants_out = false
+	if buf[ActInput.ATTACK] > 0:
+		press(ActInput.ATTACK)
+		_wants_out = true
+	if not _wants_out or t < 9 or not can_stand():
+		return true
+	_wants_out = false
+	go("air")
+	on_floor = false
+	vel = Vector2(facing * feel.run_speed * OUT.x, -feel.speed_for(OUT.y * feel.size.y))
+	start_attack("ice_leap")
+	_book = "air"
+	path = "hit, hit"
+	return true
+
+
 ## The first stroke after the pond leap: is it a tap or is it held? Everything else is a row of the list.
 func _try_attack() -> void:
+	if form != null and form.leads and st == "roll" and _leaps_out():
+		return
 	if buf[ActInput.ATTACK] > 0 and st == "air" and air.may(self) and stick.y == 0:
 		press(ActInput.ATTACK)
 		_forget()

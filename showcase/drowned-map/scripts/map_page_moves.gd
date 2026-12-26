@@ -10,6 +10,8 @@ const MOVES: Array = [
 	["air_row", ["act_jump", "act_attack", "act_attack", "act_attack", "act_attack"]], ["air_dart", ["act_jump", ">", ">", "act_attack"]], ["stop", ["act_jump", "v", "act_attack"]],
 	["wheel", ["act_jump", "act_jump", "act_attack"]], ["rotor", ["act_jump", "act_jump", "act_attack*"]],
 	["whirl", ["act_special*"]], ["tongue", ["act_aim"]], ["guard", ["act_guard"]], ["roll", ["act_dash"]], ["dodge", ["act_dash"]], ["back", ["v", "act_dash"]]]
+const HERS: Array = [["ice_leap", ["act_dash", "act_attack", "act_attack", "act_attack"]], ["slide", ["act_dash"]]]       # Nerin's, when she leads
+const NOT_HERS: Array[String] = ["wheel", "rotor", "tongue", "roll"]
 const SIGNS: Array[String] = ["Cross", "Circle", "Square", "Triangle"]
 const ARROWS: Dictionary = {">": Vector2.RIGHT, "<": Vector2.LEFT, "^": Vector2.UP, "v": Vector2.DOWN}
 
@@ -33,7 +35,7 @@ func build() -> void:
 	two.columns = 2 if look.view.x > look.size * 34.0 else 1
 	two.add_theme_constant_override("h_separation", look.px(1.4))
 	two.add_theme_constant_override("v_separation", look.px(0.12))
-	for one: Array in MOVES:
+	for one: Array in MOVES if SkillBook.who == "remi" else HERS + MOVES.filter(func(m: Array) -> bool: return not m[0] in NOT_HERS):
 		two.add_child(_line(one[0], one[1], all.custom_minimum_size.x / two.columns - look.px(0.8)))
 	if two.get_child_count() * look.size * 1.75 / two.columns > look.view.y * 0.72:
 		var list := look.scroll(two)
