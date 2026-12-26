@@ -16,6 +16,7 @@ func run() -> void:
 	root.add_child(game)
 	await frames(30)
 	check(game.mode == GameMain.Mode.TITLE and (game.room as GameRing).sim.step_no == 0, "the title waits, and both wait with it")
+	GameRing.level = mini(GameBout.RIVAL, LEVEL)
 	SndBox.forget_counts()
 	var won := 0
 	var seen: Dictionary = {}
@@ -37,6 +38,7 @@ func run() -> void:
 	var stood := await _duel(func(_r: GameRing) -> Callable: return func() -> int: return 0)
 	check(game.mode == GameMain.Mode.LOST and stood.sim.step_no > 60 * 10, "who only stands there loses, but not within ten seconds: %.1f s" % (stood.sim.step_no / 60.0))
 	GameRing.number = 0
+	GameRing.level = 0
 	await frames(40)
 	await tap("act_jump")
 	check(game.mode == GameMain.Mode.PLAY and (game.room as GameRing).sim.step_no < 60, "jump starts it again from the beginning")
@@ -47,7 +49,6 @@ func _duel(who: Callable) -> GameRing:
 	await frames(40)
 	await tap("act_jump")
 	var ring := game.room as GameRing
-	ring.mind = GameMind.new(mini(GameBout.RIVAL, LEVEL), ring.sim.rng)
 	ring.hero.control = who.call(ring)
 	for i in 60 * 240:
 		await physics_frame

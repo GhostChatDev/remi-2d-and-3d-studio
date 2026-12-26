@@ -45,7 +45,7 @@ const POSES: Dictionary = {
 	"r3_hit": {"from": "r3_wind", "hip": [0.38, -0.76], "lean": 24, "curl": 6, "twist": 1, "neck": -12, "look": -4, "hand_n": [0.90, -0.26], "bend_n": 1, "blade": -142, "hand_f": [-0.30, 0.40], "foot_n": [-0.40, 0, 44], "foot_f": [0.66, 0, 0], "wind": [-11, -3]},
 	"r3_end": {"from": "r3_hit", "hip": [0.38, -0.74], "lean": 28, "curl": 10, "hand_n": [0.62, -0.10], "blade": -156, "wind": [4, -4]},
 	"r4_wind": {"from": "r3_end", "hip": [0.38, -0.82], "lean": 14, "twist": 0.2, "hand_n": [-0.10, 0.36], "bend_n": 1, "blade": -192, "hand_f": [0.88, -0.10], "bend_f": 1, "foot_n": [0.10, -0.20, 56], "foot_f": [0.48, 0, 0]},
-	"r4_mid": {"from": "r4_wind", "hip": [0.44, -0.95], "lean": -6, "curl": 16, "hand_n": [-0.36, 0.48], "blade": -198, "hand_f": [0.80, 0.14], "foot_n": [0.66, -0.52, 34], "foot_f": [0.38, 0, 24], "wind": [-6, 6]},
+	"r4_mid": {"from": "r4_wind", "hip": [0.44, -0.97], "lean": -9, "curl": 18, "hand_n": [-0.40, 0.49], "blade": -199, "hand_f": [0.78, 0.18], "foot_n": [0.74, -0.62, 30], "foot_f": [0.36, 0, 28], "wind": [-6, 8]},
 	"r4_hit": {"from": "r4_wind", "hip": [0.46, -0.98], "lean": -12, "curl": 20, "twist": 0.6, "neck": 2, "look": 6, "hand_n": [-0.44, 0.50], "blade": -200, "hand_f": [0.74, 0.22], "foot_n": [0.84, -0.60, 26], "foot_f": [0.36, 0, 30], "wind": [-6, 9]},
 	"r4_end": {"from": "r4_hit", "hip": [0.36, -0.94], "lean": -10, "foot_n": [0.64, -0.56, 20], "hand_n": [-0.40, 0.52], "blade": -202},
 	"r5_wind": {"from": "r4_end", "hip": [0.22, -0.90], "lean": -14, "curl": 10, "twist": 0.9, "hand_n": [-0.46, 0.46], "blade": -206, "hand_f": [0.40, -0.12], "foot_n": [0.46, -0.76, -10], "foot_f": [0.22, 0, 8]},
@@ -64,7 +64,7 @@ const POSES: Dictionary = {
 	"sprung": {"from": "ready", "hip": [-0.10, -0.88], "lean": -18, "curl": -14, "twist": -0.8, "neck": 16, "look": 6, "hand_n": [0.02, -0.90], "hand_f": [0.72, 0.36], "blade": -146, "foot_n": [-0.42, 0, 0], "foot_f": [0.34, -0.06, -26], "wind": [14, -4]},
 
 	# On the spot: under it, over it, aside.
-	"s_under": {"from": "ready", "hip": [0.04, -0.52], "lean": 50, "curl": 22, "twist": 0.4, "neck": -34, "look": -18, "hand_n": [0.20, 0.66], "hand_f": [0.44, 0.42], "blade": -6, "foot_n": [-0.46, 0, 26], "foot_f": [0.40, 0, 0], "wind": [2, -14]},
+	"s_under": {"from": "ready", "hip": [-0.24, -0.50], "lean": 50, "curl": 22, "twist": 0.4, "neck": -34, "look": -18, "hand_n": [0.20, 0.66], "hand_f": [0.44, 0.42], "blade": -6, "foot_n": [-0.46, 0, 26], "foot_f": [0.40, 0, 0], "wind": [2, -14]},
 	"s_over": {"from": "ready", "hip": [0.04, -1.46], "lean": 18, "curl": 20, "neck": -6, "look": 10, "hand_n": [-0.30, 0.30], "hand_f": [0.74, -0.24], "blade": -10, "foot_n": [-0.18, -0.98, 40], "foot_f": [0.30, -1.04, 10], "wind": [0, 12], "air": 1},
 	"s_aside": {"from": "ready", "hip": [-0.06, -0.54], "lean": -72, "curl": -14, "twist": -0.4, "neck": 48, "look": 6, "hand_n": [0.30, 0.86], "hand_f": [-0.10, 0.80], "blade": 24, "foot_n": [-0.44, 0, 0], "foot_f": [0.48, 0, -10], "wind": [-4, -8]},
 
@@ -76,8 +76,8 @@ const POSES: Dictionary = {
 	"h_leg": {"from": "ready", "hip": [-0.04, -0.62], "lean": 26, "curl": 14, "twist": 0.6, "neck": -16, "hand_n": [0.60, 0.50], "hand_f": [0.70, 0.40], "blade": 34, "foot_n": [-0.44, 0, 10], "foot_f": [0.16, -0.04, 56], "wind": [8, -10]},
 	"h_great": {"from": "ready", "hip": [-0.16, -0.90], "lean": -34, "curl": -20, "twist": -0.8, "neck": -20, "look": -24, "hand_n": [0.62, -0.40], "bend_n": -1, "hand_f": [0.80, -0.36], "bend_f": -1, "blade": -40, "foot_n": [-0.44, 0, 0], "foot_f": [0.42, -0.20, -30], "wind": [18, 0]},
 	"weak": {"from": "ready", "hip": [-0.10, -0.76], "lean": 24, "curl": 22, "twist": 0, "neck": 24, "look": 34, "hand_n": [0.16, 0.985], "hand_f": [0.10, 0.96], "blade": 74, "foot_n": [-0.42, 0, 8], "foot_f": [0.34, 0, 0], "wind": [0, 0]},
-	"on_knees": {"from": "ready", "hip": [-0.02, -0.46], "lean": 20, "curl": 22, "twist": 0, "neck": 24, "look": 34, "hand_n": [0.10, 0.98], "hand_f": [0.04, 0.96], "blade": 40, "foot_n": [-0.50, 0, 78], "foot_f": [-0.34, 0, 78], "wind": [0, -10]},
-	"on_face": {"from": "on_knees", "hip": [-0.02, -0.17], "lean": 88, "curl": 2, "neck": -4, "look": 0, "hand_n": [-0.50, -0.66], "hand_f": [-0.66, -0.50], "blade": 176, "foot_n": [-0.98, -0.06, 86], "foot_f": [-0.90, -0.02, 86], "wind": [0, 0], "air": 1},
+	"on_knees": {"from": "ready", "hip": [-0.02, -0.46], "lean": 20, "curl": 22, "twist": 0, "neck": 24, "look": 34, "hand_n": [-0.50, 0.70], "hand_f": [0.04, 0.96], "blade": 168, "foot_n": [-0.50, 0, 78], "foot_f": [-0.34, 0, 78], "wind": [0, -10]},
+	"on_face": {"from": "on_knees", "hip": [-0.02, -0.17], "lean": 88, "curl": 2, "neck": -4, "look": 0, "hand_n": [-0.97, -0.14], "hand_f": [-0.66, -0.50], "blade": 178, "foot_n": [-0.98, -0.06, 86], "foot_f": [-0.90, -0.02, 86], "wind": [0, 0], "air": 1},
 
 	# Through him: low, long, and then he stands there with his back to it.
 	"x_mid": {"from": "t_mid", "hip": [0.30, -0.60], "lean": 46, "curl": 0, "twist": 0.8, "neck": -30, "hand_n": [0.92, 0.10], "hand_f": [-0.60, 0.10], "blade": -6, "foot_n": [-1.00, -0.10, 70], "foot_f": [0.90, 0, 0], "wind": [-22, -4]},
@@ -103,8 +103,8 @@ const ALL: Dictionary = {
 	"repel_a": {"phases": {"stun": 12}, "pictures": 7, "blown": [6, -2], "keys": [[-1, "ready"], [0, "p_high"], [4, {"from": "p_high", "hip": [0.10, -0.82], "hand_n": [0.70, -0.10], "blade": -26, "lean": 14}, "out"], [11, "ready", "both"]]},
 	"repel_b": {"phases": {"stun": 12}, "pictures": 7, "blown": [6, -2], "keys": [[-1, "ready"], [0, "p_low"], [4, {"from": "p_low", "hip": [0.06, -0.80], "hand_n": [0.40, -0.80], "blade": -40}, "out"], [11, "ready", "both"]]},
 	"clash": {"phases": {"active": 4}, "pictures": 2, "blown": [-9, -4], "keys": [[-1, "r1_near"], [0, "cross"], [3, {"from": "cross", "hip": [0.04, -0.79], "blade": -56}]]},
-	"recoil": {"phases": {"active": 16}, "whole": true, "pictures": 9, "blown": [12, -4], "keys": [[-1, "cross"], [1.5, "sprung", {"ease": "out", "hold": 4}], [15, "ready", "both"]]},
-	"sway_under": {"phases": {"active": 24}, "whole": true, "pictures": 12, "keys": [[-1, "ready"], [3.5, "s_under", {"ease": "out", "hold": 5}], [13, {"from": "s_under", "hip": [0.20, -0.58], "lean": 40}, "both"], [23, "ready", "both"]]},
+	"recoil": {"phases": {"active": 16}, "whole": true, "pictures": 9, "blown": [12, -4], "keys": [[-1, "cross"], [0.6, {"from": "cross", "hip": [0.0, -0.84], "lean": -2, "hand_n": [0.40, -0.60], "blade": -96}, "linear"], [2.6, "sprung", {"ease": "out", "hold": 3}], [15, "ready", "both"]]},
+	"sway_under": {"phases": {"active": 24}, "whole": true, "pictures": 12, "keys": [[-1, "ready"], [3.5, "s_under", {"ease": "out", "hold": 5}], [13, {"from": "s_under", "hip": [-0.10, -0.60], "lean": 36}, "both"], [23, "ready", "both"]]},
 	"sway_over": {"phases": {"active": 24}, "whole": true, "pictures": {"active": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 21, 23]}, "keys": [[-1, "ready"], [1.2, "crouched", "out"], [3, {"from": "s_over", "hip": [0.02, -1.14], "foot_n": [-0.30, -0.30, 60], "foot_f": [0.20, -0.44, 20]}, "in"], [6, "s_over", "out"], [7.5, "s_over"], [10, {"from": "s_over", "hip": [0.04, -1.22], "foot_n": [-0.24, -0.52, 30], "foot_f": [0.32, -0.46, -4]}, "in"], [12, {"from": "crouched", "hand_n": [0.40, 0.60], "blade": 0}, "in"], [23, "ready", "both"]]},
 	"sway_aside": {"phases": {"active": 24}, "whole": true, "pictures": {"active": [0, 1, 2, 3, 4, 6, 9, 13, 16, 18, 19, 20, 21, 23]}, "keys": [[-1, "ready"], [1.6, {"from": "s_aside", "hip": [-0.10, -0.72], "lean": -30, "neck": 24, "hand_n": [0.42, 0.66]}, "linear"], [4, "s_aside", {"ease": "out", "hold": 12, "drift": 0.06}], [23, "ready", "both"]]},
 	"hurt_high": {"phases": {"stun": 18}, "pictures": 9, "blown": [8, -2], "keys": [[-1, "ready"], [0, "h_head"], [3, {"from": "h_head", "hip": [-0.14, -0.84], "lean": -20, "neck": -28}, {"ease": "out", "hold": 3}], [17, "ready", "both"]]},

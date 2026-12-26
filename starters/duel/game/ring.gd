@@ -26,13 +26,14 @@ var _say: String = ""
 var _say_left: int = 0
 var _over: bool = false
 
+static var level: int = 0              ## of the rival, 1 to 5. 0: as RIVAL in bout.gd says
 static var number: int = 0             ## of the duel: the same number and the same buttons are the same duel. 0: a new one each time
 
 
 func _init() -> void:
 	super()
-	sim = GameBout.sim(number if number > 0 else randi() % 100000 + 1)
-	mind = GameMind.new(GameBout.RIVAL, sim.rng)
+	sim = GameBout.sim(number if number > 0 else randi() % 100000 + 1, level if level > 0 else GameBout.RIVAL)
+	mind = GameMind.new(level if level > 0 else GameBout.RIVAL, sim.rng)
 	rival = GameRival.enter()
 	add_child(rival)
 	move_child(rival, hero.get_index())

@@ -101,6 +101,8 @@ func _think(sim: GameFight, who: int) -> int:
 	if _wait <= 0:
 		_begin(sim, on)
 		return 0
+	if _wait % 46 in range(20, 27) and sim.gap < ROOM_:
+		return GameFight.GUARD             # his blade twitches: does he mean it?
 	if _wait > 14 and sim.gap < ROOM_:     # between two rows he makes room, and comes again
 		return back
 	return 0

@@ -270,7 +270,7 @@ func _posture() -> void:
 		var foe := ring.sim.fighters[1]
 		ring.counted.clear()
 		ring.sim.posture[1] = 1000
-		ring.sim.wins[0] = one[2]
+		ring.sim.wins[0] = ring.sim.rules.rounds_to_win - 1 if one[2] == 1 else 0
 		if one[2] == 1:
 			foe.hp = 100
 		ring.control_rival = func() -> int: return ActInput.ATTACK if ring.sim.broken[1] == 0 and ring.sim.finish_by < 0 and ring.counted.is_empty() else 0
