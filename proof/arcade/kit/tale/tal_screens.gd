@@ -200,8 +200,10 @@ func _show(s: TalScreen, over: bool = false) -> void:
 		top.remember()
 		top.visible = false
 		_below.append(top)
-	elif was:
-		top.free()
+	elif was:                                      # out of sight at once, gone a moment later: its own button may be what called this
+		top.visible = false
+		_root.remove_child(top)
+		top.queue_free()
 	top = s
 	s.host = self
 	s.g = tale
