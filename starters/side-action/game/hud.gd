@@ -5,6 +5,7 @@ extends Node2D
 const LINE: int = 20                   # px from one line of a menu to the next
 
 var game: GameMain
+var _band: float = -1.0                # where the words at the end came to stand
 
 
 func _draw() -> void:
@@ -69,13 +70,18 @@ func _dark(part: float) -> void:
 
 ## Where he is not, with his blade up in the light too: nobody wants letters over that. On a victory they wait until one has seen it.
 func _words(big: String, small: String, colour: Color) -> void:
-	if game.mode == GameMain.Mode.WON and game._rested < 34:
+	var since := game._rested - (62 if game.mode == GameMain.Mode.WON else 74)        # first one sees what happened to him
+	if since < 0:
+		_band = -1.0
 		return
 	var picture := get_viewport_rect().size
 	var small_one := picture.y < 240.0                   # a small picture: smaller letters, or they lie over everybody
 	var high := 46.0 if small_one else 76.0
 	var above := game.room.hero.position.y - game.room.camera.corner.y - game.room.hero.size.y * (1.75 if game.mode == GameMain.Mode.WON else 1.1)      # so much is free over him
-	var y := 36.0 if above >= 36.0 + high else picture.y - high - (12.0 if above < 36.0 else 20.0)
+	if _band < 0.0:                                      # one place, however he and the picture move after that
+		_band = 36.0 if above >= 36.0 + high else picture.y - high
+	var part := minf((since + 1) / 9.0, 1.0)
+	var y := roundf(lerpf(-high if _band < picture.y * 0.5 else picture.y, _band, 1.0 - pow(1.0 - part, 3.0)))
 	draw_rect(Rect2(0, y, picture.x, high), Color(GameData.COLOURS.line, 0.75))
 	_big(Vector2(picture.x * 0.5, y + (6 if small_one else 10)), big, 3.0 if small_one else 5.0, colour)
 	_big(Vector2(picture.x * 0.5, y + (30 if small_one else 52)), small, 1.0 if small_one else 2.0, GameData.COLOURS.ink)

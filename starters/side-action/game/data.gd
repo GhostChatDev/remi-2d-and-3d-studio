@@ -28,12 +28,16 @@ const HERO: Dictionary = {
 ## clip: its picture (kit/draw/drw_moves.gd, or own_moves in hero_body.gd). startup: winds up, active: hits, recovery: open. box: from the feet, facing right.
 ## weight: "light", "mid", "heavy" or "finisher": how long the world stops, shake, sparks and sound all follow from it. cancel: from which step on what may start.
 const MOVES: Array[Dictionary] = [
+	{"name": "cut_2", "clip": "sword_2", "startup": 3, "active": 4, "recovery": 13, "box": Rect2i(0, -62, 94, 52), "weight": "mid", "damage": 2, "knock": 4.4, "lunge": 5.7, "lunge_in": 3, "cuts_shots": true,
+		"cancel": {"next": 9, "dash": 10, "jump": 10}, "cancel_hit": {"next": 8, "up": 6, "dash": 5, "jump": 6}},
+	{"name": "cut_3", "clip": "sword_3", "startup": 7, "active": 5, "recovery": 17, "box": Rect2i(-14, -92, 118, 96), "weight": "heavy", "damage": 4, "knock": 9.0, "stun": 44, "lunge": 9.0, "lunge_in": 3, "cuts_shots": true,
+		"cancel": {"dash": 20}, "cancel_hit": {"up": 9, "crouch": 9, "dash": 9, "jump": 11}},
 	{"name": "final", "clip": "sword_final", "startup": 12, "active": 6, "recovery": 28, "box": Rect2i(-40, -120, 180, 156), "weight": "finisher", "damage": 12, "knock": 9.0, "launch": 11.0,
 		"freeze": 12, "shake": 0.24, "still": true, "cancel_hit": {"dash": 24, "jump": 24}},
 ]
 
 ## What the last moment pays (hero.gd): for so many steps after a blow turned away or dashed through, his next blow does so many times the damage.
-const EDGE: Dictionary = {"steps": 50, "damage": 2.0}
+const EDGE: Dictionary = {"steps": 50, "damage": 2.0, "light": ["5a2a10", "c8761c", "ffc23c", "fff0b0", "ffffff"]}      # light: of the blade in that blow
 
 ## The light that a blade, a hit and a dash leave: FxStyle (kit/feel/fx_style.gd). Five colours each, dark to light. signature: the blow that gets everything.
 const FEEL: Dictionary = {
@@ -91,7 +95,7 @@ const HINTS: Dictionary = {
 ## _touch: the same for whoever plays with thumbs.
 const WORDS: Dictionary = {
 	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT    UP + X LIFT    DOWN + X FINAL    C DASH    F GUARD    ESC PAUSE",
-	"won": "YOU ARE THERE", "lost": "DOWN", "again": "JUMP: AGAIN",
+	"won": "THE LIGHT IS YOURS", "lost": "DOWN", "again": "JUMP: AGAIN",
 	"begin_touch": "TAP TO PLAY", "keys_touch": "", "again_touch": "TAP: AGAIN",
 }
 

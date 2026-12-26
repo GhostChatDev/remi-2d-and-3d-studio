@@ -12,6 +12,7 @@ var coins: GameCoins
 var goal: Vector2
 var front := Node2D.new()              # before the walls
 var clock: int = 0
+var blaze: float = 0.0                 # 1: the flame leaps up, he has come
 var teaches: bool = false             # shows the buttons of HINTS: while somebody plays
 var _learned: Dictionary = {}          # letters of HINTS that he has done
 var _shown: String = ""                # the one over his head
@@ -81,6 +82,12 @@ func foes_left() -> int:
 
 func _physics_process(_delta: float) -> void:
 	clock += 1
+	if hero.there and hero._there_for == 27:               # his blade is up: all light at once
+		blaze = 1.0
+		ActJuice.burst(goal - Vector2(0, 40), 70, GameData.COLOURS.goal)
+		ActJuice.shake(0.2)
+		place.answer(goal, 1.0)
+	blaze = maxf(blaze - 0.012, 0.35 if blaze > 0.0 else 0.0)
 	front.queue_redraw()
 	_teach()
 
@@ -142,16 +149,21 @@ func _disc(c: CanvasItem, middle: Vector2, r: float, colour: Color) -> void:
 ## The flame of the goal in its bowl, slow sparks in its light.
 func _draw_front(c: Node2D) -> void:
 	var col := GameData.COLOURS
-	for r: float in [60.0, 32.0]:
+	if blaze > 0.36:                                       # a ring of light runs away over everything
+		var far := (1.0 - blaze) * 420.0 + 20.0
+		for i in 72:
+			var at := goal - Vector2(0, 40) + Vector2.from_angle(TAU * i / 72.0) * far
+			c.draw_rect(Rect2((at / 2.0).round() * 2.0, Vector2(4, 4) if blaze > 0.75 else Vector2(2, 2)), Color(col.goal, 0.9 if blaze > 0.6 else 0.5))
+	for r: float in [60.0 * (1.0 + blaze), 32.0 * (1.0 + blaze)]:
 		_disc(c, goal - Vector2(0, 26), r + sin(clock * 0.05) * 3.0, Color(col.light, 0.10))
 	c.draw_rect(Rect2(goal + Vector2(-14, -8), Vector2(28, 8)), place.colour(2))
 	c.draw_rect(Rect2(goal + Vector2(-14, -8), Vector2(28, 2)), place.colour(6))
 	var high := roundf(sin(clock * 0.06) * 3.0)
 	for part: Array in [[13.0, Color(col.goal, 0.35)], [9.0, col.goal], [4.0, Color.WHITE]]:
-		var r: float = part[0]
+		var r: float = part[0] * (1.0 + blaze * 0.5)
 		for y in range(-int(r * 2.0), int(r), 2):                # a drop: narrow at the top, and it flickers
 			var half := roundf(r * sqrt(maxf(1.0 - pow(y / r, 2.0), 0.0)) if y > 0 else r * (1.0 + y / (r * 2.0)))
-			c.draw_rect(Rect2(roundf(goal.x + sin(clock * 0.25 + y * 0.3) * (-y / 14.0 if y < 0 else 0.0)) - half, goal.y - 26.0 + high + y, half * 2.0, 2), part[1])
+			c.draw_rect(Rect2(roundf(goal.x + sin(clock * 0.25 + y * 0.3) * (-y / 14.0 if y < 0 else 0.0)) - half, roundf(goal.y - 26.0 - blaze * 7.0 + high + y * (1.0 + (blaze * 0.7 if y < 0 else 0.0))), half * 2.0, 2 + ceilf(blaze * 1.4)), part[1])
 	for i in 12:
 		var life := fmod(clock * 0.004 + i * 0.37, 1.0)
 		c.draw_rect(Rect2((goal + Vector2(sin(i * 5.1 + life * 3.0) * 48.0, -10.0 - life * 130.0)).round(), Vector2(2, 2)), Color(col.goal, 1.0 - life))

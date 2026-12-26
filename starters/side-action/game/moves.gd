@@ -5,26 +5,43 @@ extends RefCounted
 
 const POSES: Dictionary = {
 	# Turned away at the last moment: into the blow, blade across, and his weight goes with it.
-	"meet": {"from": "ready", "hip": [0.10, -0.84], "lean": 16, "curl": 4, "twist": 0.8, "neck": -4, "hand_n": [0.62, -0.18], "bend_n": 1, "hand_f": [0.60, -0.04], "bend_f": 1, "grip": 1, "blade": -64, "foot_n": [-0.44, 0, 22], "foot_f": [0.46, 0, 0], "wind": [8, -4]},
+	"meet": {"from": "ready", "hip": [0.10, -0.84], "lean": 16, "curl": 4, "twist": 0.8, "neck": -4, "hand_n": [0.66, -0.02], "bend_n": 1, "hand_f": [0.62, 0.10], "bend_f": 1, "grip": 1, "blade": -58, "foot_n": [-0.44, 0, 22], "foot_f": [0.46, 0, 0], "wind": [8, -4]},
 	"meet_wait": {"from": "meet", "hip": [0.0, -0.86], "lean": 8, "hand_n": [0.46, 0.0], "hand_f": [0.44, 0.10], "blade": -72, "foot_n": [-0.38, 0, 0], "foot_f": [0.36, 0, 0], "wind": [-1, 0]},
 	"meet_past": {"from": "meet", "hip": [0.18, -0.80], "lean": 24, "twist": 1, "hand_n": [0.90, 0.16], "grip": 0, "hand_f": [-0.40, 0.40], "blade": 18, "wind": [-6, -4]},
 	# There: he lowers the blade, breathes out, and holds it up into the light.
 	"arrive": {"from": "ready", "hip": [0, -0.95], "lean": 2, "curl": 6, "neck": 8, "look": 10, "hand_n": [0.30, 0.92], "hand_f": [-0.20, 0.90], "blade": 62, "foot_n": [-0.26, 0, 0], "foot_f": [0.24, 0, 0], "wind": [-2, 0]},
 	"high": {"from": "arrive", "hip": [0, -0.98], "lean": -8, "curl": -10, "neck": -8, "look": -16, "hand_n": [0.32, -0.94], "bend_n": 1, "blade": -82, "wind": [-7, -3]},
+	# Past the blow: he brakes backwards on a hand and a heel and looks at the foe again already.
+	"brake": {"from": "ready", "hip": [-0.10, -0.56], "lean": 34, "curl": 12, "twist": -0.7, "neck": -18, "look": -10, "hand_n": [-0.78, 0.10], "bend_n": -1, "hand_f": [0.34, 1.0], "bend_f": 1, "blade": 206, "foot_n": [-0.92, 0, 40], "foot_f": [0.44, 0, 0], "wind": [20, -8]},
+	# His last blow taken: over backwards, flat, and up again as far as he can.
+	"flung": {"from": "struck", "hip": [-0.06, -0.96], "lean": -64, "curl": -20, "neck": -26, "look": -30, "hand_n": [0.50, -0.80], "hand_f": [0.70, -0.70], "blade": -60, "foot_n": [0.40, -0.26, -30], "foot_f": [0.80, -0.50, -50], "wind": [16, 6]},
+	"flat": {"from": "struck", "hip": [-0.16, -0.17], "lean": -84, "curl": -4, "neck": -6, "look": -8, "hand_n": [-0.30, -0.80], "hand_f": [-0.50, -0.50], "blade": 176, "foot_n": [0.66, -0.04, -60], "foot_f": [0.84, -0.06, -76], "wind": [-22, -26]},
+	"on_elbow": {"from": "flat", "hip": [-0.14, -0.24], "lean": -34, "curl": 26, "neck": 16, "look": 20, "hand_n": [0.30, 0.90], "hand_f": [-0.50, 0.70], "bend_f": 1, "blade": 10, "foot_n": [0.36, 0, 0], "foot_f": [0.70, 0, -20], "wind": [-16, -14]},
+	"on_sword": {"from": "ready", "hip": [0.0, -0.49], "lean": 14, "curl": 12, "neck": -4, "look": 2, "hand_n": [0.84, 0.20], "grip": 1, "blade": 90, "foot_n": [-0.46, 0, 78], "foot_f": [-0.30, 0, 78], "wind": [0, 0]},
 }
 const ALL: Dictionary = {
 	"turn_away": {"phases": {"active": 9, "recovery": 10}, "pictures": 9, "keys": [[-1, "ready"], [2, "meet_wait", {"ease": "out", "hold": 7}], [18, "ready", "both"]]},
-	"turned": {"phases": {"active": 14}, "whole": true, "pictures": 8, "blown": [8, -4], "keys": [[-1, "meet_wait"], [0, "meet", {"ease": "linear", "hold": 3}], [7, "meet_past", "out"], [13, "ready", "both"]]},
-	"lift_light": {"phases": {"active": 48}, "whole": true, "pictures": 16, "keys": [[-1, "ready"], [12, "arrive", {"ease": "both", "hold": 10}], [36, "high", {"ease": "both", "hold": 11}]]},
+	"turned": {"phases": {"active": 18}, "whole": true, "pictures": 11, "blown": [8, -4], "keys": [[-1, "meet_wait"], [0, "meet", {"ease": "linear", "hold": 1}], [5, "meet_past", {"ease": "out", "hold": 4}], [17, "ready", "both"]]},
+	"slip_past": {"phases": {"active": 12}, "whole": true, "pictures": 7, "blown": [10, -4], "keys": [[-1, {"from": "brake", "hip": [0.0, -0.66], "lean": 50, "foot_f": [0.40, -0.10, 10]}], [2, "brake", {"ease": "out", "hold": 5}], [11, {"from": "ready", "hip": [-0.06, -0.80], "lean": 14, "hand_n": [-0.60, 0.10], "blade": 200}, "both"]]},
+	"flung_down": {"phases": {"stun": 84}, "whole": true, "pictures": 22, "keys": [[-1, "struck"], [0, "struck"], [5, "flung", {"ease": "out", "hold": 9}], [22, "flat", {"ease": "in", "hold": 14}],
+		[50, "on_elbow", {"ease": "both", "hold": 3}], [66, "on_sword", {"ease": "both", "hold": 3}], [80, {"from": "on_sword", "hip": [-0.06, -0.47], "lean": 30, "curl": 24, "neck": 40, "look": 46, "hand_n": [0.86, 0.10], "blade": 92}, {"ease": "both", "hold": 3}]]},
+	"lift_light": {"phases": {"active": 48}, "whole": true, "pictures": 19, "keys": [[-1, "run@0.4"],
+		[2, {"from": "ready", "hip": [-0.14, -0.76], "lean": -14, "curl": 10, "twist": -0.5, "neck": 14, "hand_n": [-0.60, 0.66], "hand_f": [0.80, 0.10], "blade": 158, "foot_n": [-0.20, 0, 18], "foot_f": [0.64, 0, -24], "wind": [40, -14]}, {"ease": "out", "hold": 4}],
+		[14, {"from": "arrive", "hip": [0, -0.74], "lean": 20, "curl": 12, "blade": 50, "wind": [6, 0]}, {"ease": "both", "hold": 6}], [27, "high", {"ease": "out", "hold": 20}]]},
 	"in_light": {"phases": {"loop": 90}, "pictures": 6, "keys": [[0.0, "high"], [0.4, {"from": "high", "hip": [0, -0.96], "hand_n": [0.34, -0.92], "blade": -78, "wind": [-3, 3]}], [0.7, {"from": "high", "wind": [-9, 0]}], [1.0, "high"]]},
 }
 
 ## The foe answers where it is struck: the first blow jolts it (hit_mid of the kit), the second spins it, a heavy one folds it.
 const FOE_POSES: Dictionary = {
 	"spun": {"from": "stand", "hip": [-0.14, -0.88], "lean": 12, "curl": 6, "twist": -1, "hand_n": [-0.70, 0.20], "hand_f": [0.60, 0.40], "blade": 160, "foot_n": [-0.44, 0, 0], "foot_f": [0.24, -0.06, 20], "wind": [12, 0]},
+	# Its blow is met in the air, high before it, and flies up again: the arm goes first, then all of it.
+	"met": {"from": "coming", "hip": [0.10, -0.84], "lean": 20, "curl": 10, "hand_n": [0.94, -0.30], "hand_f": [0.80, -0.20], "bend_f": 1, "blade": -8, "foot_n": [-0.62, 0, 24], "foot_f": [0.60, 0, 0]},
+	"knocked": {"from": "raised", "hip": [-0.24, -0.94], "lean": -30, "curl": -22, "neck": -10, "look": -20, "hand_n": [-0.10, -1.0], "grip": 0, "hand_f": [0.90, -0.40], "blade": -130, "loose": 0.4, "foot_n": [-0.60, 0, 0], "foot_f": [0.40, -0.26, -30], "wind": [14, -6]},
 	"doubled": {"from": "stand", "hip": [-0.34, -0.80], "lean": 40, "curl": 14, "twist": 0.2, "hand_n": [0.30, 0.80], "hand_f": [0.50, 0.60], "blade": 70, "foot_n": [-0.52, 0, 0], "foot_f": [0.18, 0, -16], "wind": [14, -4]},
 }
 const FOE: Dictionary = {
+	"met_blow": {"phases": {"stun": 26}, "whole": true, "pictures": 12, "keys": [[-1, "coming"], [0, "met", {"ease": "linear", "hold": 1}], [5, "knocked", "out"], [9, {"from": "knocked", "hip": [-0.34, -0.88], "lean": -38, "blade": -150}, {"ease": "out", "hold": 3}],
+		[18, {"from": "stand", "hip": [-0.20, -0.78], "lean": 16, "curl": 12, "hand_n": [0.50, 0.70], "blade": 30, "foot_n": [-0.60, 0, 10], "foot_f": [0.30, 0, 0]}, "both"], [25, {"from": "stand", "look": 30, "hand_n": [0.4, 0.86], "blade": 40, "hip": [-0.14, -0.90], "lean": -14}, "both"]]},
 	"hit_spin": {"phases": {"stun": 16}, "whole": true, "pictures": 7, "keys": [[-1, "stand"], [0, "spun"], [3, {"from": "spun", "hip": [-0.20, -0.86], "lean": 18}, {"ease": "out", "hold": 3}], [15, "stand", "both"]]},
 	"hit_fold": {"phases": {"stun": 24}, "whole": true, "pictures": 9, "keys": [[-1, "stand"], [0, "doubled"], [4, {"from": "doubled", "hip": [-0.40, -0.74], "lean": 48}, {"ease": "out", "hold": 7}], [23, "stand", "both"]]},
 }
