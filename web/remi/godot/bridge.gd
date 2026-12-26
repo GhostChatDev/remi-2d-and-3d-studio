@@ -652,7 +652,7 @@ func _physics_process(delta: float) -> void:
 		_roads -= 1
 		if _roads == 0 and _runs():
 			_again()
-	var stands: bool = mode == Mode.PLAY and room.hero.state().clip in ["idle", "cheer"] and not ActInput.ACTIONS.keys().any(func(act: String) -> bool: return Input.is_action_pressed(act))
+	var stands: bool = mode == Mode.PLAY and room.hero.state().clip in ["idle", "on_guard", "cheer"] and not ActInput.ACTIONS.keys().any(func(act: String) -> bool: return Input.is_action_pressed(act))
 	_still = _still + 1 if drawing or stands else 0
 	_moves.slow = mode == Mode.PLAY and _still < STILL and _zip == ""
 	if not drawing:

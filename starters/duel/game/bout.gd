@@ -31,9 +31,9 @@ const MOVES: Dictionary = {
 	"cut_2": {"name": "Back cut", "kind": "string", "clip": "row_2", "frames": [5, 2, 15], "level": "high", "damage": 24, "posture": 70, "adv": [3, -3], "push": [110, 90], "box": [0, 1690, 900, 1500], "go": [[1, 5, 50]], "next": [{"cmd": "LP", "to": "hilt", "at": 9}], "cancel": ["heavy"]},
 	"hilt": {"name": "Hilt", "kind": "string", "clip": "row_3", "frames": [5, 3, 15], "level": "high", "damage": 28, "posture": 90, "adv": [3, -3], "push": [90, 80], "box": [0, 1050, 1080, 1500], "go": [[1, 5, 70]], "next": [{"cmd": "LP", "to": "knee", "at": 10}], "cancel": ["heavy"]},
 	"knee": {"name": "Knee", "kind": "string", "clip": "row_4", "frames": [6, 3, 15], "level": "mid", "weight": 2, "damage": 32, "posture": 100, "adv": [3, -4], "push": [90, 80], "box": [0, 980, 600, 1200], "go": [[1, 6, 66]], "next": [{"cmd": "LP", "to": "kick", "at": 10}], "cancel": ["heavy"]},
-	"kick": {"name": "Kick", "kind": "string", "clip": "row_5", "frames": [6, 3, 26], "level": "mid", "weight": 3, "damage": 50, "posture": 170, "adv": [-3, -10], "push": [1150, 700], "box": [0, 1080, 700, 1400], "go": [[1, 6, 40]]},
-	"heavy": {"name": "Great cut", "cmd": "RP", "clip": "sword_3", "frames": [18, 3, 30], "level": "overhead", "weight": 3, "damage": 95, "posture": 220, "adv": [0, -14], "box": [0, 1730, 200, 1700], "go": [[4, 18, 18]]},
-	"thrust": {"name": "Red thrust", "cmd": "6+RP", "clip": "thrust", "frames": [28, 4, 32], "level": "mid", "weight": 3, "damage": 120, "posture": 260, "adv": [0, -18], "box": [0, 1900, 700, 1400], "go": [[24, 29, 62]], "red": true},
+	"kick": {"name": "Kick", "kind": "string", "clip": "row_5", "frames": [6, 3, 26], "level": "mid", "weight": 3, "damage": 50, "posture": 170, "adv": [-3, -10], "push": [1150, 700], "box": [0, 920, 700, 1400], "go": [[1, 6, 40]]},
+	"heavy": {"name": "Great cut", "cmd": "RP", "clip": "great", "frames": [18, 3, 30], "level": "overhead", "weight": 3, "damage": 95, "posture": 220, "adv": [0, -14], "box": [0, 1730, 200, 1700], "go": [[4, 18, 18]]},
+	"thrust": {"name": "Red thrust", "cmd": "6+RP", "clip": "thrust", "frames": [28, 4, 32], "level": "mid", "weight": 3, "damage": 120, "posture": 260, "adv": [0, -18], "box": [0, 1740, 700, 1400], "go": [[24, 29, 62]], "red": true},
 	"low": {"name": "Low cut", "cmd": "2+LP", "clip": "crouch_kick", "frames": [12, 3, 20], "level": "low", "weight": 2, "damage": 44, "posture": 110, "adv": [1, -8], "box": [0, 1670, 0, 450], "low": true},
 	"rise": {"name": "Rising cut", "cmd": "2+RP", "clip": "crouch_upper", "frames": [9, 5, 26], "level": "mid", "weight": 3, "damage": 90, "posture": 150, "adv": [0, -12], "effect": "knockdown", "box": [0, 1030, 500, 2500], "low": true},
 	"air_cut": {"name": "Air cut", "cmd": "LP", "from": "air", "clip": "sword_air", "frames": [6, 8, 8], "level": "overhead", "damage": 50, "posture": 100, "adv": [6, 2], "box": [-200, 1590, -300, 1100]},
@@ -55,7 +55,7 @@ const SCENES: Dictionary = {
 		"they": [[0, "stagger", "loop", 0.0, 0.2], [13, "hurt_mid", "stun", 0.0, 0.3], [34, "sink", "stun", 0.0, 1.0]],
 		"way": [[10, -1100], [15, 1300], [78, 1300]], "strikes": [[13, 4, 1100]], "line": 13},
 	"finish_three": {
-		"me": [[0, "row_3", "startup", 0.0, 1.0], [6, "row_3", "active", 0.0, 1.0], [12, "row_4", "startup", 0.0, 1.0], [18, "row_4", "active", 0.0, 1.0], [25, "sword_up", "startup", 0.0, 1.0], [33, "sword_up", "active", 0.0, 1.0], [48, "sword_up", "recovery", 0.0, 1.0]],
+		"me": [[0, "row_3", "startup", 0.0, 1.0], [6, "row_3", "active", 0.0, 1.0], [12, "row_4", "startup", 0.0, 1.0], [18, "row_4", "active", 0.0, 1.0], [25, "rising_cut", "startup", 0.0, 1.0], [33, "rising_cut", "active", 0.0, 1.0], [48, "rising_cut", "recovery", 0.0, 1.0]],
 		"they": [[0, "stagger", "loop", 0.0, 0.1], [6, "hurt_high", "stun", 0.0, 0.4], [18, "hurt_mid", "stun", 0.0, 0.5], [33, "launched", "stun", 0.1, 1.0], [56, "knockdown", "stun", 0.0, 1.0]],
 		"near": 1.5, "way": [[6, -1000], [18, -960], [33, -1000], [80, -1000]], "strikes": [[6, 2, 1400], [18, 3, 1000], [33, 4, 1300]], "lift": [[33, 0], [44, 260], [56, 0]]},
 	"finish_turn": {
@@ -72,7 +72,7 @@ const PEOPLE: Array[Dictionary] = [
 			"rise": {"box": [0, 1100, 500, 2500]}, "air_cut": {"box": [-200, 1700, -300, 1100]}, "air_heavy": {"box": [0, 1700, -400, 1100]}}},
 ]
 ## A picture that the rules ask for -> the one that these two have.
-const CLIPS: Dictionary = {"guard_idle": "idle", "walk_b": "walk_f", "crouch_kick": "low_cut", "crouch_upper": "sword_up", "hit_high": "hurt_high", "hit_mid": "hurt_mid", "hit_low": "hurt_low",
+const CLIPS: Dictionary = {"guard_idle": "on_guard", "walk_b": "walk_f", "crouch_kick": "low_cut", "crouch_upper": "rising_cut", "hit_high": "hurt_high", "hit_mid": "hurt_mid", "hit_low": "hurt_low",
 	"hit_crouch": "hurt_mid", "hit_air": "launched", "thrown": "launched"}
 const RIVAL_LIGHT: Array[String] = ["3a1430", "8c2f4a", "e2604a", "ffb27a", "ffffff"]       # of his bar and his blade, dark to light
 const RED: Color = Color("#ff3b30")                                                          # the sign of a blow that no guard stops

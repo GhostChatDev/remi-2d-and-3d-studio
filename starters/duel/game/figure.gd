@@ -194,7 +194,7 @@ func state(clock: int) -> Dictionary:
 	var t: float = v.t
 	if v.clip == "walk_b":                  # the same steps, backwards
 		t = 1.0 - t
-	if clip in ["idle", "win"]:
+	if clip in ["on_guard", "win"]:
 		t = who.round_at(clip, clock, 96.0)
 	if body.state in [S.CROUCH, S.DOWN]:     # breathes
 		t = who.round_at(clip, clock, 96.0) if v.phase == "loop" else t
