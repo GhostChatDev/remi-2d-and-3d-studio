@@ -65,6 +65,14 @@ func _tougher() -> void:
 		await frames(2)
 	check(seen[1] == base and seen[0] < base and seen[2] > base, "the same nibbler is weaker on one and stronger on five: %s" % [seen])
 	t.now["hard"] = 3
+	t.now["fell_in_" + str(t.now.room)] = 2
+	check(MapHard.helps(t) == 1.0, "two falls in a room change nothing")
+	t.now["fell_in_" + str(t.now.room)] = 5
+	check(MapHard.helps(t) < 0.7, "after more the foes there bite less: %.2f" % MapHard.helps(t))
+	t.now["hard"] = 4
+	check(MapHard.helps(t) == 1.0, "not on the hard ones")
+	t.now["hard"] = 3
+	t.now["fell_in_" + str(t.now.room)] = 0
 
 
 func _opening() -> void:

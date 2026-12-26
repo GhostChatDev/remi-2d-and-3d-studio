@@ -613,6 +613,7 @@ func _physics_process(_delta: float) -> void:
 			whisper.hush()
 			whisper.line(tale.book.t("fall.%d" % (1 + int(tale.now.get("falls", 0)) % 5)))
 			tale.now["falls"] = int(tale.now.get("falls", 0)) + 1
+			tale.now["fell_in_" + str(tale.now.room)] = int(tale.now.get("fell_in_" + str(tale.now.room), 0)) + 1
 		if _down == 0:
 			_wakes()
 		return

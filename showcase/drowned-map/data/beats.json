@@ -126,7 +126,7 @@
 		{"id": "snow", "do": "reach", "to": 1150, "thought": "stair_first", "hint": "stair", "goal": 1150},
 		{"id": "one", "do": "wave", "lock": [1040, 3040], "wakes": 1500, "quiet": 1.6, "foes": ["lancer", "paper_crane", "lancer", "paper_crane", "paper_fox"], "turns": 2, "hint": "lancer", "music": "fight"},
 		{"id": "two", "do": "wave", "lock": [1040, 3040], "wakes": 1500, "quiet": 2.4, "foes": ["paper_fox", "lancer", "blot", "paper_fox", "paper_crane", "blot", "cinder", "moon_husk"], "turns": 3, "hint": "cross", "music": "fight"},
-		{"id": "crowd", "do": "wave", "at": 3700, "lock": [3500, 5700], "wakes": 4100, "quiet": 2.0, "foes": ["nibbler", "paper_fox", "nibbler_small", "paper_crane", "nibbler_long", "blot", "paper_fox", "old_nibbler", "nibbler", "paper_crane", "lancer", "nibbler_small", "paper_fox", "nibbler", "nibbler_small", "paper_crane", "cinder", "stilt", "cinder", "moon_husk"], "turns": 3, "thought": "stair_crowd", "hint": "strokes", "music": "fight"},
+		{"id": "crowd", "do": "wave", "heals": true, "at": 3700, "lock": [3500, 5700], "wakes": 4100, "quiet": 2.0, "foes": ["nibbler", "paper_fox", "nibbler_small", "paper_crane", "nibbler_long", "blot", "paper_fox", "old_nibbler", "nibbler", "paper_crane", "lancer", "nibbler_small", "paper_fox", "nibbler", "nibbler_small", "paper_crane", "cinder", "stilt"], "turns": 3, "thought": "stair_crowd", "hint": "strokes", "music": "fight"},
 		{"id": "over", "do": "now", "clears": true, "talk": "stair_done", "music": "none"}
 	],
 	"tower_roof": [

@@ -13,6 +13,8 @@ const REST: Array[float] = [1.25, 1.1, 1.0, 0.9, 0.8]        # how long a foe wa
 const EXTRA: Array[float] = [0.0, 0.0, 0.0, 0.35, 0.65]      # so many more come in a wave
 const TURNS: Array[int] = [0, 0, 0, 1, 1]                    # and so many more of them may strike at once
 const PAY: Array[float] = [1.0, 1.0, 1.0, 1.25, 1.5]         # experience for each
+const HELPS: float = 0.12                                    # so much softer for each fall in one room after the second
+const LEAST_BITE: float = 0.45
 const ONCE: Array[String] = ["folded_stag", "rusthull", "shutter_guard", "bailiff", "huntsman", "old_nibbler", "lancer"]      # nobody is copied of these
 
 static var pending: int = USUAL                              # chosen on the title, for the game that is about to begin
@@ -47,12 +49,19 @@ static func finished(tale: TalGame) -> bool:
 	return true
 
 
+## What a fall in this room is worth to him next time.
+static func helps(tale: TalGame) -> float:
+	if of(tale) > USUAL:
+		return 1.0
+	return maxf(1.0 - HELPS * maxi(int(tale.now.get("fell_in_" + str(tale.now.room), 0)) - 2, 0), LEAST_BITE)
+
+
 static func welcomes(f: CmbFoe, tale: TalGame) -> void:
 	var i := of(tale) - 1
-	if i == USUAL - 1:
+	if i == USUAL - 1 and helps(tale) >= 1.0:
 		return
 	f.data = f.data.duplicate()
-	f.data.damage = maxi(1, roundi(float(f.data.damage) * HURT[i]))
+	f.data.damage = maxi(1, roundi(float(f.data.damage) * HURT[i] * helps(tale)))
 	f.data.hp = maxi(1, roundi(float(f.data.hp) * HEALTH[i]))
 	f.hp = int(f.data.hp)
 	if f.data.has("rest"):
