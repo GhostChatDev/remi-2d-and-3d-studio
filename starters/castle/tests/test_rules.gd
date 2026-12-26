@@ -280,7 +280,7 @@ func _seat() -> void:
 	await frames(60)
 	check(skills.is_empty() or room.get_children().any(func(n: Node) -> bool: return n is ActHint and n.visible and _same(n.actions, GameHalls.SKILLS[skills[0]].press)), "the buttons of what he has never used are shown again")
 	await _again(true, true)
-	check(hero.position.distance_to(room.map.spawn("P")) < 4.0 and hero.skills.is_empty(), "begun again from the menu he starts at the door, without skills")
+	check(hero.position.distance_to(room.map.spawn("P")) <= GameData.TILE and hero.skills.is_empty(), "begun again from the menu he starts at the door, without skills")
 
 
 ## Wherever a seat or the start stands, also right beside a wall: nobody wakes inside it, and he can walk away.
@@ -316,7 +316,12 @@ func _foes() -> void:
 		await _again()
 		var foe := GameGuard.make_sort(letter, hero.position)
 		room.add_child(foe)
-		foe.place(hero.position + (Vector2(hero.size.y * 1.6, -hero.size.y * 1.1) if foe.flies() else Vector2(hero.size.y, 0)))
+		var beside := _open_beside(foe)
+		if beside == Vector2.INF:
+			print("NOT CHECKED: %s: at the start of this castle is no room for a fight" % letter)
+			foe.queue_free()
+			continue
+		foe.place(beside)
 		foe.rest_left = 0
 		var warned := 0
 		var hp := hero.hp
@@ -330,6 +335,19 @@ func _foes() -> void:
 		foe.take({"damage": 999, "dir": 1})
 		await frames(int(foe.data.dead_steps) + 40)
 		check(not is_instance_valid(foe), "%s: beaten, it is gone" % letter)
+
+
+## A place near the hero with nothing between the two, whatever walls stand at the start: far first, then nearer, on both sides. INF: there is none.
+func _open_beside(foe: GameFoe) -> Vector2:
+	for far: float in ([1.6, 1.2, 0.9] if foe.flies() else [1.0, 0.8]):
+		for up: float in ([1.1, 0.7, 0.3] if foe.flies() else [0.0]):
+			for side: int in [1, -1]:
+				var at := (hero.position + Vector2(side * far, -up) * hero.size.y).round()
+				var body := Rect2i(Vector2i(at) - Vector2i(foe.size.x / 2, foe.size.y), foe.size)
+				var stands: bool = foe.flies() or ActWorld.solid(Rect2i(body.position.x, body.end.y, body.size.x, 1))
+				if stands and not ActWorld.solid(body.merge(hero.box())):
+					return at
+	return Vector2.INF
 
 
 ## Whoever touches the light is there, also in the middle of a jump, and nothing takes it away again.

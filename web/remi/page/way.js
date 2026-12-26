@@ -241,7 +241,9 @@
     /** What he can do now. Everything he touches in a flight counts from that step on, as in the game. */
     var able = function (more) { if (b.skills) { Object.keys(b.skills).forEach(function (l) { legs.can[b.skills[l]] = !!has[b.skills[l]]; }); (more || []).forEach(function (l) { legs.can[b.skills[l.sign]] = true; }); } };
     var touched = function (x, y, got) { lies.forEach(function (l) { if (got.indexOf(l) < 0 && !has[b.skills[l.sign]] && meets(x, y, [l.x, l.y], SKILL)) got.push(l); }); return got; };
-    var stuck = world.solid(start[0] - b.w / 2, start[1] - b.h, b.w, b.h) ? 'head' : '';
+    var tight = function (x) { return world.solid(x - b.w / 2, start[1] - b.h, b.w, b.h); };
+    if (b.skills && tight(start[0])) [].concat.apply([], Array.from({ length: T }, function (_, i) { return [start[0] + i + 1, start[0] - i - 1]; })).some(function (x) { return !tight(x) && (start[0] = x, true); });      // a castle puts him beside the wall (_free in game/castle.gd)
+    var stuck = tight(start[0]) ? 'head' : '';
     legs.stand(start[0], start[1]); legs.ground = false; legs.st = 'air';
     for (var i = 0; i < 400 && !stuck && !legs.ground; i++) { legs.step(0); if (legs.pricked()) stuck = 'spikes'; }
     var first = !stuck && legs.ground ? on(legs.x, legs.y) : null, won = null, last = null, stood = first ? [legs.x, legs.y] : null, taken = null;
