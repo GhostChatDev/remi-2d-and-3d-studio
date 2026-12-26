@@ -5,7 +5,7 @@ extends RefCounted
 const BODY: Dictionary = {
 	"own_moves": GameSteps.ALL, "own_poses": GameSteps.POSES,      # guard, low cut, throw, falling and getting up: steps.gd
 	"line": "#180c1c",                  # round everything: dark, but never black
-	"head_still": {"at": 4, "till": 24, "step": 45, "px": [0.16, 0.97]},      # the same face in every picture, px for px; only a real fall turns the head
+	"head_still": {"at": 4, "till": 30, "step": 45, "px": [0.16, 0.97], "lies": [-48, 66]},      # the same face in every picture, px for px; only a real fall turns the head
 	"bones": {
 		"thigh": 19.0, "shin": 18.5,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself
 		"upper": 11.0, "lower": 11.0,      # the two parts of an arm

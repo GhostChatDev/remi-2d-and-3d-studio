@@ -9,7 +9,7 @@ extends RefCounted
 
 const BODY: Dictionary = {
 	"line": "#24102c",                  # round everything: dark, but never black
-	"head_still": {"at": 4, "till": 24, "step": 45, "px": [0.16, 0.97]},      # the same face in every picture, px for px; only a real fall turns the head
+	"head_still": {"at": 4, "till": 30, "step": 45, "px": [0.16, 0.97], "lies": [-48, 66]},      # the same face in every picture, px for px; only a real fall turns the head
 	"bones": {
 		"thigh": 19.0, "shin": 18.5,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself
 		"upper": 10.5, "lower": 10.5,      # the two parts of an arm

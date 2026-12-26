@@ -806,7 +806,7 @@
   },
   "wanderer": {
    "name": "Wanderer",
-   "says": "a short coat and a long scarf",
+   "says": "blue hair, a long open coat",
    "zones": [
     [
      "Coat",
@@ -840,7 +840,7 @@
   },
   "tin": {
    "name": "Tin",
-   "says": "a small knight with a lamp inside",
+   "says": "a young knight with a cape",
    "zones": [
     [
      "Armour",
@@ -849,7 +849,7 @@
      ]
     ],
     [
-     "Feather and cape",
+     "Cape",
      [
       "sash"
      ]
@@ -874,16 +874,16 @@
   },
   "nettle": {
    "name": "Nettle",
-   "says": "a pointed hood and a long cape",
+   "says": "long silver hair and a bow",
    "zones": [
     [
-     "Hood and cape",
+     "Coat",
      [
       "coat"
      ]
     ],
     [
-     "Lining",
+     "Scarf and bow",
      [
       "sash"
      ]
