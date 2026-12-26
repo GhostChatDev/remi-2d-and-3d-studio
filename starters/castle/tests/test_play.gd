@@ -23,14 +23,23 @@ func run() -> void:
 	SndBox.forget_counts()
 	var room := game.room as GameCastle
 	bot = CastleBot.new(room)
+	var hurt := {}                          # by whom, and where -> how often
+	room.hero.was_hurt.connect(func(_n: int) -> void:
+		var by := "spikes"
+		if not room.map.spikes(Rect2i(room.hero.box()).grow(4)):
+			var near: Array = room.foes.filter(func(f: Variant) -> bool: return is_instance_valid(f))
+			near.sort_custom(func(a: GameFoe, b: GameFoe) -> bool: return a.position.distance_to(room.hero.position) < b.position.distance_to(room.hero.position))
+			by = "somebody" if near.is_empty() else "the one that flies" if near[0].flies() else "a walker"
+		var what := "%s at sign %d, row %d" % [by, int(room.hero.position.x) / GameData.TILE, int(room.hero.position.y - 1) / GameData.TILE]
+		hurt[what] = hurt.get(what, 0) + 1)
 	room.hero.control = bot.think
 	for i in 60 * 180:
 		await physics_frame
 		if game.mode != GameMain.Mode.PLAY:
 			break
 	var hero := room.hero as GameClimber
-	print("the bot: %.1f s, health %d of %d, was at %s on the way to %s, did %s, found %s, saw %d of %d rooms" % [bot.steps / 60.0, hero.hp, hero.feel.max_hp, hero.position, bot.marks[bot.at], bot.seen.keys(), hero.skills, room.seen.size(), room.camera.rooms.size()])
-	check(hero.hp > 0, "the bot lives (if not: the foes are too strong for a plain player. A longer warn, less damage, or more max_hp for the hero)")
+	print("the bot: %.1f s, health %d of %d, was at %s on the way to %s, did %s, found %s, saw %d of %d rooms, hurt by %s" % [bot.steps / 60.0, hero.hp, hero.feel.max_hp, hero.position, bot.marks[bot.at], bot.seen.keys(), hero.skills, room.seen.size(), room.camera.rooms.size(), hurt if not hurt.is_empty() else "nobody"])
+	check(hero.hp > 0, "the bot lives. Hurt by %s (too often by foes: a longer warn, less damage, or more max_hp for the hero. By spikes: more room before and behind them)" % (hurt if not hurt.is_empty() else "nobody"))
 	check(game.mode == GameMain.Mode.WON and bot.steps > 60 * 10, "it reaches the light within three minutes, and not at once")
 	check(room.foes_left() < room.foes.size() or room.foes.is_empty(), "a foe fell on the way")
 	check(room.lies.is_empty(), "it found every skill that lies there")

@@ -34,7 +34,7 @@ func _draw() -> void:
 		GameCoins.coin(self, Vector2(picture.x - 18, 16), 6.0)
 		var many := game.room.coins.tells()
 		_big(Vector2(picture.x - 32 - ActText.width(many), 11), many, 2.0, col.ink)
-	if game.combo_left > 0 and game.combo > 1:
+	if game.combo_left > 0 and game.combo > 1 and game.mode != GameMain.Mode.WON:
 		_big(Vector2(picture.x - 44, 44), str(game.combo), 5.0 if game.combo_left > 54 else 4.0, col.goal)
 		_big(Vector2(picture.x - 44, 78), "HITS", 2.0, col.goal)
 
@@ -44,11 +44,13 @@ func menu_box() -> Rect2:
 	return Rect2(((get_viewport_rect().size - size) * 0.5).floor(), size)
 
 
+## In the half of the picture where he is not: nobody wants letters over the light that he has just reached.
 func _words(big: String, small: String, colour: Color) -> void:
 	var picture := get_viewport_rect().size
-	draw_rect(Rect2(0, 36, picture.x, 76), Color(GameData.COLOURS.line, 0.75))
-	_big(Vector2(picture.x * 0.5, 46), big, 5.0, colour)
-	_big(Vector2(picture.x * 0.5, 88), small, 2.0, GameData.COLOURS.ink)
+	var y := 36.0 if game.room.hero.middle().y - game.room.camera.corner.y > picture.y * 0.5 else picture.y - 112.0
+	draw_rect(Rect2(0, y, picture.x, 76), Color(GameData.COLOURS.line, 0.75))
+	_big(Vector2(picture.x * 0.5, y + 10), big, 5.0, colour)
+	_big(Vector2(picture.x * 0.5, y + 52), small, 2.0, GameData.COLOURS.ink)
 
 
 func _big(at: Vector2, text: String, k: float, colour: Color) -> void:
