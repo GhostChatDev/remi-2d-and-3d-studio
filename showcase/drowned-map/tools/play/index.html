@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Remi and the Drowned Map</title>
-<meta name="claude:search" content="A playable painted 2D combo game in the browser: Remi, a small frog, fights with a giant pencil. Played with a controller, a keyboard or thumbs. It opens on a lantern-lit harbour at dusk where Remi strolls in, wheeling his pencil, while the game loads.">
+<meta name="claude:search" content="A playable painted 2D combo game in the browser: Remi, a small frog, fights with a giant pencil. Played with a controller, a keyboard or thumbs. While it loads, a film of its fights plays: combos, a dodge, deflects and a bodyguard duel.">
 <style>
 @font-face{font-family:Hand;src:url(hand.ttf);font-display:block}
 *{box-sizing:border-box}
@@ -12,6 +12,12 @@ html,body{margin:0;height:100%;background:#15121f;color:#fff3dc;font:16px/1.4 "T
 #canvas{position:fixed;inset:0;display:block;outline:0}
 #start{position:fixed;inset:0;overflow:hidden;background:#15121f;transition:opacity .5s}
 #start.off{opacity:0;pointer-events:none}
+/* the film of the fights, over the painting; the painting stays where no film plays */
+#film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transition:opacity .8s}
+#start.filming #film{opacity:1}
+#start.filming #world,#start.filming #name{visibility:hidden}
+#sound{position:absolute;z-index:3;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));min-height:40px;padding:6px 14px;border:1px solid #fff3dc55;border-radius:20px;background:#15121fcc;color:#fff3dc;font:18px/1 Hand,"Trebuchet MS",sans-serif;cursor:pointer;display:none}
+#start.filming #sound{display:block}
 /* the painting: 1920 x 1400, he walks at 1116 of it. The script lays it so that the jetty is always at the same height of the page. */
 #world{position:absolute;left:0;top:0;width:1920px;height:1400px;transform-origin:0 0;background:url(landing.webp) 0 0/100% 100%;opacity:0;transition:opacity .7s}
 #world.on{opacity:1}
@@ -43,6 +49,8 @@ html,body{margin:0;height:100%;background:#15121f;color:#fff3dc;font:16px/1.4 "T
 <body>
 <canvas id="canvas" tabindex="-1">This browser can not show the game.</canvas>
 <main id="start">
+  <video id="film" src="film.mp4" poster="film.webp" muted loop playsinline preload="auto" aria-label="The game in action: Remi fights with his giant pencil"></video>
+  <button id="sound" type="button" aria-pressed="false">Sound off</button>
   <div id="world"><div id="remi" role="img" aria-label="Remi the frog strolls along the jetty and wheels his giant pencil"><span id="shade"></span><i id="walk"></i><i id="stand"></i></div></div>
   <img id="name" src="name.webp" width="1000" height="450" alt="Remi and the Drowned Map">
   <div id="desk">
@@ -78,6 +86,7 @@ html,body{margin:0;height:100%;background:#15121f;color:#fff3dc;font:16px/1.4 "T
   function step(now) {
     if (!$('start')) return;                     // the game runs: nothing of this page costs it time
     requestAnimationFrame(step);
+    if ($('start').classList.contains('filming')) return;
     if (!seen || now - last < 32) return;
     last = now - last > 200 ? now : last + 33.3;
     frame = (frame + 1) % FRAMES;
@@ -92,6 +101,17 @@ html,body{margin:0;height:100%;background:#15121f;color:#fff3dc;font:16px/1.4 "T
     draw(); if (!calm) requestAnimationFrame(step);
   });
   if (!calm) for (let i = 0; i < 9; i++) { const s = document.createElement('span'); s.className = 'spark'; s.style.cssText = `left:${300 + (i * 211) % 1300}px;top:${760 + (i * 97) % 320}px;--x:${(i % 2 ? -1 : 1) * (40 + i * 9)}px;--y:${-30 - i * 7}px;--t:${3 + i * .6}s`; $('world').append(s); }
+
+  // --- the film of the fights, while the game comes in ---
+  const film = $('film');
+  if (!calm) {
+    film.addEventListener('playing', () => $('start') && $('start').classList.add('filming'), { once: true });
+    film.play().catch(() => {});                  // a browser that will not: the painting and the strolling frog stay
+  }
+  $('sound').addEventListener('click', () => {
+    film.muted = !film.muted; if (!film.muted) film.play().catch(() => {});
+    $('sound').textContent = film.muted ? 'Sound off' : 'Sound on'; $('sound').setAttribute('aria-pressed', String(!film.muted));
+  });
 
   // --- the game comes in ---
   const FILES = [['index_z.wasm', 8092644], ['game_0.wasm', 17500000], ['game_1.wasm', 16530116]], all = FILES.reduce((n, f) => n + f[1], 0), got = [0, 0, 0];
@@ -138,6 +158,7 @@ html,body{margin:0;height:100%;background:#15121f;color:#fff3dc;font:16px/1.4 "T
   timer = setInterval(look, 120); addEventListener('gamepadconnected', look);
   $('go').addEventListener('click', async () => {
     $('go').disabled = true; $('go').hidden = true; $('said').textContent = 'Here we go'; $('said').style.opacity = 1; if (!calm) part = 'out';
+    film.muted = true; film.pause();             // the game makes its own sound from here
     try { const f = document.documentElement.requestFullscreen; if (f) f.call(document.documentElement).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) { /* it plays in the window too */ }
     const lacks = Engine.getMissingFeatures({ threads: false }); if (lacks.length) { $('said').textContent = 'This browser lacks something the game needs: ' + lacks.join(', '); return; }
     if (!calm) await new Promise((r) => setTimeout(r, 900));          // he sets off before the engine takes the machine

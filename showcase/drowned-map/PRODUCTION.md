@@ -18,6 +18,13 @@ For every builder, also in Ghost Code: read this page first. It says what is the
 | Controllers | names of PlayStation, Xbox and Switch; the real game is played in a test with events of a controller |
 | Phones | the picture is drawn smaller and made large and crisp again (`ActScaler`, `act_upscale.gdshader`); textures about 200 MB, the rest about 170 MB. What a fight needs is loaded behind the dark curtain (`MapWarm`); a slow machine lays his bones once a picture, not once a step (`PntSkin.thrifty`). Speed on real phones not measured by us: "Show the speed" tells pictures a second, size of the picture and milliseconds of reckoning |
 
+## Added 26 December (session 2), and how it is made
+- **Bodyguards** before each boss: `art/bailiff`, `huntsman`, `shutter_guard`, `rusthull`, duelists in `data/duel.json` (they borrow another's `poses.txt`), beats `guards` in `data/beats.json`; Rose heals before them and the boss.
+- **Foes:** cinder, stilt, moon husk; big waves come in halves, at most eight at once (`map_waves.gd`). Five difficulties (`map_hard.gd`): 1 to 3 open, 4 and 5 won; 3 is the game as drawn, with help after repeated falls.
+- **Items:** two potion slots (`map_quick.gd`: Q, E, a tap, a flick of the right stick), chests `V` in eleven rooms, loot that jumps out (`map_loot.gd`), Moll the seller and two jobs in story 2.
+- **Feel:** a blow shows a white star, thrown ink and a squash (`map_impact.gd`), a red seal on a duelist who can be finished; a pencil health bar that loses its piece in chips.
+- **Title and first page:** Remi sits, strolls, spins his pencil; the page plays a film recorded from the game (`tools/play/film.gd`, then `film.py`, then `FILM=folder build.sh`).
+
 ## Speed: what was found on a slowed-down browser, 25 December
 - One picture sent about 480 small packets to the graphics card while he ran (dust, drops, strings of kites). `ActBatch` puts all of a node into one. **New effects use it, never draw_colored_polygon() or draw_line() in a loop.**
 - Remi's bones are 60 % of the reckoning. On phones they are reckoned in every second step and shown halfway in the ones between (`PntBody.halves`); foes take turns (`PntSkin._takes_turns`).
