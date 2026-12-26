@@ -52,7 +52,7 @@
     [new RegExp('^(?:' + ITIS + ' (?:(?:a bit|a little|kinda|kind of) )?|(?:a bit|a little|so|kinda|kind of) )(dark|gloomy|bright)$'), 'too $1']];
   var SOMANY = /^(?:(?:there are|there'?s|that'?s|it'?s) )?so many (holes|gaps|pits|spikes|traps|thorns|foes|enemies|monsters|boxes|crates)$/;
   /* "I don't want flyers" asks for them to go, unlike any other "don't ...". */
-  var GONE = /^(?:no,? )?(?:i|we) (?:really )?(?:don'?t|do not) (?:want|need) (?:to have )?(?:any more |any |the |a |an |no )?(?:flyers?|stoves?|boss|big one|foes?|enem(?:y|ies)|monsters?|kettles?|coins?|spikes?|traps?|holes?|gaps?|pits?|box(?:es)?|crates?|music|tune|sounds?)(?: any ?more| at all| please| in (?:my|the) game)*$/;
+  var GONE = /^(?:no,? )?(?:i|we) (?:really )?(?:don'?t|do not) (?:want|need) (?:to have )?(?:any(?! ?more) |the |a |an |no )?(?:flyers?|stoves?|boss|big one|foes?|enem(?:y|ies)|monsters?|kettles?|coins?|spikes?|traps?|holes?|gaps?|pits?|box(?:es)?|crates?|music|tune|sounds?)(?: at all| please| in (?:my|the) game)*$/;
   /* "don't call it Bob" refuses the name, "i don't know, call it Moss" does not: the "don't" must stand right before the naming word. */
   var UNNAMED = /\b(?:do not|don'?t|never)\s+(?:(?:you|we|ever|want|it|to|my|the|game|be)\s+)*$/i, NOTNAMED = { says: 'Then the name stays.', pose: 'think', stays: true };
   // "add a boss called Grog": that names the boss, not the game.
@@ -75,7 +75,7 @@
   var atnight = function (t) { return /\b(?:frog|froggy|wanderer|swordsman|knight|witch|wizard)\b/.test(t) && (/\b(?:night|midnight|evening|sunset|dusk|noon|midday|morning|dawn|sunrise)\b/.test(t) || /\b(?:at|in)\b/.test(t)) && (pick(t, TIMES) || pick(t, MOODS)) && !/[a-z]/.test([TIMES, MOODS, LOOKS].reduce(strip, t).replace(AIR, ' ').replace(/[^a-z]/g, '')); };
   var OTHER = /\b(fire|fiery|lava|ice|icy|snow|frost|water|magic(al)?|shadow|stone|dream|fairy|forest|jungle|desert) (foes?|enem(y|ies)|monsters?|coins?|spikes?|traps?)\b/, THINGS = '(?:foes?|enem(?:y|ies)|monsters?|coins?|money|spikes?|traps?|thorns?|box(?:es)?|crates?|holes?|gaps?|pits?)', LISTED = '(?:' + THINGS + '|music|sounds?|shak(?:e|ing))';
   var ELSEWHERE = new RegExp('^(?:(?:please|can you|could you|i want to) )*(?:move|shift|hide|swap|exchange|switch|bring(?! back)|push)\\b.*\\b' + THINGS + '\\b(?! back)'), KEPT = new RegExp('^(?:keep|leave) (?:(?:the|my|his|her|all|these|this) )*(?:' + LISTED + '|tune|song|hero|frog|knight|witch|wanderer|colou?rs?|world|night|day|morning|evening|sky|room|jumps?|speed|feel)(?: (?:please|there|in|the same|(?:as|like|the way) .*))?$');
-  var WHYNOT = /\bwhy (?:don'?t|do not) (?:you|we) /i;          // "why don't you add coins" is a wish for coins
+  var WHYNOT = /(^|[,.;!?] *)((?:(?:hey|hi|ok|okay|so|and|but|please|remi)[,!]? +)*)why (?:don'?t|do not) (?:you|we) /gi;          // "why don't you add coins" is a wish for coins. Only where a sentence begins: "call it Why Don't We Jump" is a name
   var LEAVE = { says: 'Then I leave that as it is. What would you like instead?', pose: 'think' };
   var step = function (t) { return MUCH.test(t) ? 35 : BIT.test(t) ? 10 : 20; };
   var says = { morning: 'Good morning! First light over the yard.', noon: 'High noon it is.', evening: 'The sun goes down. Nice and warm.', night: 'Night it is. I lit the moon.' };
@@ -297,7 +297,7 @@
   }
 
   function one(raw, now) {
-    var t = choices.plain(raw).toLowerCase().replace(WHYNOT, ' ').replace(/\bwhy not\b/, '').replace(/\b(?:do not|don'?t|not) ((?:\w+ ){1,2})so\b/, '$1not so').replace(FEW, 'less ').replace(/[.!?\s]+$/, '').trim(), found, look, colour, mood, time;
+    var t = choices.plain(raw).toLowerCase().replace(WHYNOT, '$1$2').replace(/\bwhy not\b/, '').replace(/\b(?:do not|don'?t|not) ((?:\w+ ){1,2})so\b/, '$1not so').replace(FEW, 'less ').replace(/[.!?\s]+$/, '').trim(), found, look, colour, mood, time;
     if (!t) return null;
     t = t.replace(SODARK, 'too $1');
     t = named.hardjump(t);
@@ -408,7 +408,7 @@
     return m ? t.replace(m[0], m[1]) : text;
   }
   function wish(text, now, how) {
-    text = moan(String(text || '').slice(0, 300).replace(WHYNOT, ''), now);
+    text = moan(String(text || '').slice(0, 300).replace(WHYNOT, '$1$2'), now);
     var both = AND.exec(named.clear(String(text || '').slice(0, 300))), a, line, free;
     if (both) return whole({ says: 'Taken back.', act: 'undo', then: both[1] });
     if (UNDO.test(low(String(text || '')).replace(/[\s.!?]+$/, ''))) return whole({ says: /\b(?:all|everything)\b/i.test(text) ? 'One step taken back. Say undo again for the one before.' : 'Taken back.', act: 'undo' });      // "undo, it was better before"

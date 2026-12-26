@@ -35,6 +35,12 @@ const SAID = {
   'fewer is not none, and "too" at the end is "also"': {
     run: [['i don\'t want that many coins', ''], ['i don\'t want you to add any coins', ''], ['i don\'t need extra coins', ''], ['i don\'t want extra foes', ''], ['i don\'t want stronger foes', ''], ['don\'t remove the coins i want them too', '']],
     gun: [['i don\'t want the sparks too fast', 'Speed of their sparks 50 to 30'], ['i don\'t want the foes to be stronger', '']] },
+  '"any more" and "anymore" never add': {
+    run: [['i don\'t want any more foes', ''], ['i don\'t want any more coins', ''], ['i don\'t want any more holes', ''], ['i dont want any more spikes', ''], ['i don\'t want foes any more', ''], ['i don\'t want coins anymore', '']] },
+  'a name keeps its "why don\'t we"': {
+    room: [['call it Why Don\'t We Jump', 'Name: Why Don\'t We Jump'], ['name it Why Don\'t You', 'Name: Why Don\'t You'], ['why don\'t we add some coins', 'Coins 10 to 16'], ['remi, why don\'t you add some coins', 'Coins 10 to 16']] },
+  'the other wish beside a refused name is done': {
+    room: [['add coins and don\'t call it Bob', 'Coins 10 to 16'], ['don\'t call it Bob and jump higher', 'Jump 50 to 70'], ['jump higher and don\'t call it Bob', 'Jump 50 to 70'], ['never call it Bob but make it night', 'Morning to Night']] },
   'nothing else is called something either': {
     room: [['add a wizard called Merlin', ''], ['a knight called Max', ''], ['add a frog called Kermit', ''], ['add a unicorn called Sparkle', '']] },
   'what else is called something does not rename the game': {
@@ -68,6 +74,10 @@ test('"undo all" says that one step was taken back', () => {
 
 test('a line that only keeps the name costs nothing in the box either', () => {
   for (const t of ['don\'t call it Bob', 'never call it Bob', 'please do not name it Bob']) assert.strictEqual(H.sort(t, G.room, {}).way, 'answer', t);
+});
+
+test('beside a refused name the box does the other wish for nothing', () => {
+  for (const t of ['add coins and don\'t call it Bob', 'don\'t call it Bob and jump higher']) assert.match(H.sort(t, G.room, {}).way, /^(free|part)$/, t);
 });
 
 test('a try that was thrown away with its game is never put into another one', async () => {
