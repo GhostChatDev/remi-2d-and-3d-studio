@@ -92,6 +92,8 @@ func _drawn() -> void:
 	for scene: Dictionary in GameBout.SCENES.values():
 		for row: Array in scene.me + scene.they:
 			asked[row[1]] = true
+	var taken := GameSteps.ALL.keys().filter(func(k: String) -> bool: return DrwMoves.ALL.has(k)) + GameSteps.POSES.keys().filter(func(k: String) -> bool: return DrwMoves.POSES.has(k))
+	check(taken.is_empty(), "steps.gd writes over no move and no pose that every body has: in another game it would change how the hero stands %s" % [taken])
 	for who: String in ["hero", "foe"]:
 		var body := DrwBody.open("res://game/%s_body.gd" % who)
 		var art := SprSheet.open("res://art/%s" % who)
