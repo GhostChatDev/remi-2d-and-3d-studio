@@ -2,6 +2,7 @@ extends TestKit
 ## A bot wins the duel with the buttons of a player, from the title to the last blow, and whoever only stands there loses. Red after a change of the numbers:
 ## the rival has become too strong for a plain player (RIVAL, his moves in PEOPLE), or too weak. The line "the bot:" says how it went.
 
+const LEVEL: int = 3                    # of the rival here, if yours is better: a plain player can not beat 4 and 5 again and again
 const DUELS: int = 5                   # duels of the bot; it has to win more than half of them, as a player who has understood the buttons does
 
 var game: GameMain
@@ -46,6 +47,7 @@ func _duel(who: Callable) -> GameRing:
 	await frames(40)
 	await tap("act_jump")
 	var ring := game.room as GameRing
+	ring.mind = FightCpu.new(mini(GameBout.RIVAL, LEVEL), ring.sim.rng)
 	ring.hero.control = who.call(ring)
 	for i in 60 * 240:
 		await physics_frame

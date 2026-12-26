@@ -12,15 +12,17 @@ var who: ActBody
 var body: FightBody
 var middle: float                      # x of the middle of the stage, px
 var floor_y: float
+var other: FightBody                   # who holds him when he is thrown
 var st: String = "stand"
 var _was: int = S.STAND
 var _move: int = -1
 var _foot: int = 0
 
 
-func _init(actor: ActBody, of: FightBody, a_middle: float, a_floor: float) -> void:
+func _init(actor: ActBody, of: FightBody, against: FightBody, a_middle: float, a_floor: float) -> void:
 	who = actor
 	body = of
+	other = against
 	middle = a_middle
 	floor_y = a_floor
 
@@ -31,7 +33,7 @@ func at(x: int, y: int) -> Vector2:
 
 ## After every step of the rules.
 func follow() -> void:
-	var here := at(body.x, body.y)
+	var here := at(body.x, body.y) if body.state != S.HELD else _carried()
 	who.vel = here - who.position
 	who.position = here
 	who.facing = 1 if body.looks_right else -1
@@ -40,6 +42,13 @@ func follow() -> void:
 	_tell()
 	_was = body.state
 	_move = body.move_id if body.state == S.ATTACK and body.t > 0 else -1
+
+
+## The rules put whoever is thrown on the other side at the end of the hold. Here he flies there, over the shoulder.
+func _carried() -> Vector2:
+	var way := clampf((body.t / float(maxi(body.dur, 1)) - 0.30) / 0.70, 0.0, 1.0)
+	var side := signf(body.x - other.x)
+	return at(roundi(lerpf(body.x, other.x - side * 900.0, smoothstep(0.0, 1.0, way))), roundi(sin(way * PI) * 1100.0))
 
 
 func _tell() -> void:
@@ -74,8 +83,8 @@ func state(clock: int) -> Dictionary:
 	var t: float = v.t / 1000.0
 	if v.clip == "walk_b":                  # the same steps, backwards
 		t = 1.0 - t
-	if clip == "idle":
-		t = who.round_at("idle", clock, 96.0)
+	if clip in ["idle", "win"]:
+		t = who.round_at(clip, clock, 96.0)
 	if body.state in [S.CROUCH, S.DOWN]:     # breathes
 		t = who.round_at(clip, clock, 96.0) if v.phase == "loop" else t
 	return {"clip": who.picture_of(clip), "phase": v.phase, "t": t, "facing": who.facing, "aim": Vector2(who.facing, 0), "shooting": false, "flash": false, "state": st,

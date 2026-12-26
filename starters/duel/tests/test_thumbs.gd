@@ -37,6 +37,8 @@ func run() -> void:
 	_touch(0, Vector2.ZERO, false)
 	await frames(50)
 	for one: Array in [["X", "cut"], ["B", "heavy"], ["LB", "throw"]]:
+		ring.sim.fighters[0].x = -350                  # near enough for a throw
+		ring.sim.fighters[1].x = 350
 		await _tap(_at(one[0]))
 		await frames(50)
 		check(ring.learned.has(one[1]), "%s: %s %s" % [one[0], one[1], ring.learned.keys()])

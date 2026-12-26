@@ -12,7 +12,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func state() -> Dictionary:
-	return figure.state(clock) if figure != null else super()
+	var s := figure.state(clock) if figure != null else super()
+	if get("glad") == true and s.clip in ["idle", "win"] and shows("cheer"):      # in Remi Studio he can dance
+		s.merge({"clip": "cheer", "phase": "loop", "t": round_at("cheer", clock, 100.0)}, true)
+	return s
 
 
 ## Nothing but the ring can hurt him.

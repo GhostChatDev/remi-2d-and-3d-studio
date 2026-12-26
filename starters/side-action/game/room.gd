@@ -70,6 +70,11 @@ func shows_health(_hud: GameHud) -> bool:
 	return false
 
 
+## The great word at the end.
+func says_end(won: bool) -> String:
+	return GameData.WORDS.won if won else GameData.WORDS.lost
+
+
 func foes_left() -> int:
 	return foes.filter(func(f: Variant) -> bool: return is_instance_valid(f) and f.st != "dead").size()
 

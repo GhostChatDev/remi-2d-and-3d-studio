@@ -13,13 +13,19 @@ func _draw() -> void:
 	var middle := (picture * 0.5).floor()
 	match game.mode:
 		GameMain.Mode.TITLE:
+			if picture.y < 240.0:                        # a small picture: all of it above his head
+				draw_rect(Rect2(0, 0, picture.x, 60), Color(col.line, 0.7))
+				_big(Vector2(middle.x, 6), ProjectSettings.get_setting("application/config/name"), 4.0, col.ink)
+				_big(Vector2(middle.x, 33), game.word("begin"), 1.0, col.goal if game.clock / 30 % 2 == 0 else col.ink)
+				ActText.write(self, Vector2(middle.x, 47), game.word("keys"), col.ink, true)
+				return
 			draw_rect(Rect2(0, 36, picture.x, 88), Color(col.line, 0.7))
 			_big(Vector2(middle.x, 46), ProjectSettings.get_setting("application/config/name"), 5.0, col.ink)
 			_big(Vector2(middle.x, 86), game.word("begin"), 2.0, col.goal if game.clock / 30 % 2 == 0 else col.ink)
 			ActText.write(self, Vector2(middle.x, 108), game.word("keys"), col.soft, true)
 			return
-		GameMain.Mode.WON: _words(GameData.WORDS.won, "%d.%d S    %s" % [game.clock / 60, game.clock % 60 / 6, game.word("again")], col.goal)
-		GameMain.Mode.LOST: _words(GameData.WORDS.lost, (game.room.tells() + "    " + game.word("again")).strip_edges(), col.health)
+		GameMain.Mode.WON: _words(game.room.says_end(true), "%d.%d S    %s" % [game.clock / 60, game.clock % 60 / 6, game.word("again")], col.goal)
+		GameMain.Mode.LOST: _words(game.room.says_end(false), (game.room.tells() + "    " + game.word("again")).strip_edges(), col.health)
 		GameMain.Mode.PAUSE:
 			draw_rect(menu_box(), Color(col.line, 0.92))
 			for i in game.menu.size():
