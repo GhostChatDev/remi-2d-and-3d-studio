@@ -22,7 +22,7 @@ SUN = 0.27
 def painted():
     """The skies that are in the game now, large as the painter made them."""
     out = []
-    for place in ("proof/arcade/kit/world/places/meadow", "proof/arcade/kit/world/places/village", "showcase/drowned-map/places/landing", "showcase/drowned-map/places/lantern_meadow"):
+    for place in ("proof/arcade/kit/world/places/meadow", "proof/arcade/kit/world/places/village", "tools/pictures/tests/data/skies/landing", "tools/pictures/tests/data/skies/lantern_meadow"):
         folder = os.path.join(ROOT, place)
         for f in sorted(os.listdir(folder) if os.path.isdir(folder) else []):
             if f.startswith("sky") and f.endswith(".webp"):
