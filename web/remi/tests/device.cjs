@@ -29,7 +29,7 @@ const waiting = (page, what) => until(page, (w) => navigator.serviceWorker.getRe
 (async () => {
   fs.cpSync(FROM, PAGE, { recursive: true }); fs.mkdirSync(SHOTS, { recursive: true }); await new Promise((r) => server.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${server.address().port}/`;
   const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'], browser = await chromium.launch({ args }), errors = [];
-  const open = async (how, at = url) => { const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...how }), page = await context.newPage(); page.on('pageerror', (e) => errors.push(String(e))); await page.goto(at); return page; };
+  const open = async (how, at = url) => { const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...how }); await context.addInitScript({ path: path.join(__dirname, 'seen.js') }); const page = await context.newPage(); page.on('pageerror', (e) => errors.push(String(e))); await page.goto(at); return page; };
   try {
     console.log('\n--- somebody passing by'); let page = await open(); await ready(page); await wait(7000);
     check(await workers(page) === 0 && await store(page) === null && !asked.includes('sw.js'), 'nothing is put on the device'); check(await page.locator('#device').isHidden(), 'where the browser offers nothing, there is no button');
