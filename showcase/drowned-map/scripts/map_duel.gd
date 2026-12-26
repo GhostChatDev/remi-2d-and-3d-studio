@@ -149,6 +149,9 @@ func _cracks() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(hud):
+		hud.queue_free()
+		hud = null
 	if _dims > 0.0 and is_instance_valid(play.game.layer):
 		play.game.layer.dims(0.0)
 

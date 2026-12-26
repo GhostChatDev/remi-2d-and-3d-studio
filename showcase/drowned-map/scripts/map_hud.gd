@@ -33,6 +33,21 @@ func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
 
 
+func _ready() -> void:
+	add_to_group(TchPad.BESIDE)
+
+
+## The same tap made while the other thumb steers: the engine makes no mouse of it.
+func tapped_beside(at: Vector2) -> void:
+	if is_visible_in_tree() and _tap != null and _tap.get_global_rect().has_point(at):
+		_changes()
+
+
+func _changes() -> void:
+	if screens.top == null and _form() != null:
+		_form().swaps()
+
+
 func _part() -> float:
 	return clampf(float(tale.now.health) / maxi(tale.most_health(), 1), 0.0, 1.0)
 
@@ -92,7 +107,7 @@ func _draw() -> void:
 	_experience(Vector2(u * (_left() - 0.5), u * (3.18 if _has_mana() else 2.4)), u, font)
 	var food := tale.bag.best_food()
 	if food != "" and _part() < 0.75:
-		var key := "" if TchPad.on() else screens.button_name("tal_eat") + "  "
+		var key := "" if TchPad.on() or screens.by_pad else screens.button_name("tal_eat") + "  "
 		_slip(Vector2(u * 0.7, u * (4.3 if _form() == null else 5.2)), "%s%s" % [key, tale.book.t("item." + food)], font, u, 1.0)
 	var a := clampf(minf(_job_t / 20.0, (STAYS - _job_t) / 30.0), 0.0, 1.0) * _calm
 	if _job != "" and a > 0.0:
@@ -152,7 +167,7 @@ func _faces(u: float, font: Font) -> void:
 
 func _tapped(e: InputEvent) -> void:
 	if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and screens.top == null and _form() != null:
-		_form().swaps()
+		_changes()
 		_tap.accept_event()
 
 

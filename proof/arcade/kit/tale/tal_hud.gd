@@ -19,6 +19,18 @@ var _quick: Array = []
 
 func _ready() -> void:
 	host.tale.changed.connect(func() -> void: _old = true)
+	add_to_group(TchPad.BESIDE)
+
+
+## A tap while the other thumb steers: the engine makes no mouse of it, the pad tells us, and the button under it answers.
+func tapped_beside(at: Vector2) -> void:
+	if not is_shown():
+		return
+	for b: Node in [_offer] + _row.get_children():
+		var button := b as Button
+		if button != null and button.is_visible_in_tree() and not button.disabled and button.get_global_rect().has_point(at):
+			button.pressed.emit()
+			return
 
 
 func relook() -> void:

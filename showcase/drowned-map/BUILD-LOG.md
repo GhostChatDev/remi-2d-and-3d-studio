@@ -58,6 +58,11 @@ Newest on top: what is built, what is weak, what was not checked. The long notes
 
 **Proof:** `test_toll_house`, and `test_map_game` plays from the title to the open boom, good, clumsy and timid. **Not checked:** a person, a phone, the sound by ear.
 
+## A hunt for faults (26 December 2026)
+**Fixed:** figures turned black on a phone when the picture was made lighter (their paint was read back from the graphics chip); one stutter dropped the game to 30 pictures for good; R3 and L3 cast a skill and also ate a cake or opened the map; a second finger reached no button while the thumb was on the joystick; L1+R1 shot the tongue or began the whirl; Henna never cooked again; the scarf of reeds could be made only once; frozen foes moved when a dark pool let go; changing hero lost "Stand up" and mended the balance; bars of an old duel piled up; swarms of lights stayed; a won "fight again" left him there after closing the game; the halves of a great blot were worth nothing.
+
+**Proof:** `test_map_hunt` shows each of these as it happened. **Not checked:** a person, a real phone, a real DS4.
+
 ## Known to be weak
 - Speed on a real phone, a real controller and all sounds: never checked by us.
 - `test_remi_hands` has been red since the combos (part 1: 206 of 201).

@@ -197,7 +197,8 @@ func _holds_back(tall: float) -> void:
 		if not is_instance_valid(f):
 			_slowed.erase(f)
 		elif not inside.has(f):
-			f.set_physics_process(true)
+			if not (f as Node).has_meta("ice"):            # the ice holds him now, it lets go itself
+				(f as Node).set_physics_process(true)
 			_slowed.erase(f)
 	for f: CmbFoe in inside:
 		_slowed[f] = true
@@ -208,8 +209,8 @@ func _holds_back(tall: float) -> void:
 
 func _lets_go() -> void:
 	for f: Variant in _slowed.keys():
-		if is_instance_valid(f):
-			f.set_physics_process(true)
+		if is_instance_valid(f) and not (f as Node).has_meta("ice"):
+			(f as Node).set_physics_process(true)
 	_slowed.clear()
 
 

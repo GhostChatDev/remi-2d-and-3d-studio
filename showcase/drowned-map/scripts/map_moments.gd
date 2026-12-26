@@ -59,6 +59,7 @@ func _ends() -> void:
 	var was := runs
 	runs = ""
 	var stage := game.stage
+	_one_swarm()
 	match was:
 		"end", "end_two":
 			if is_instance_valid(_end):
@@ -204,6 +205,13 @@ func _end_() -> void:
 	if t in [120, 300, 480]:
 		MapSounds.play("bell")
 		_flies = MapFlies.rise(stage, stage.floor_at(3480.0) + Vector2(randf_range(-300, 300), -420))
+
+
+## A bell that rang more than once woke more than one swarm, each hundreds of lights: when the scene is over one of them stays.
+func _one_swarm() -> void:
+	var swarms := game.stage.place.get_children().filter(func(c: Node) -> bool: return c is MapFlies)
+	for i in swarms.size() - 1:
+		(swarms[i] as Node).queue_free()
 
 
 ## On the roof: the snow stops falling so fast, everything that was pulled up shines, and the words stand over it.

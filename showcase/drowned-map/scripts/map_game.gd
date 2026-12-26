@@ -301,7 +301,17 @@ func is_dark() -> bool:
 
 
 ## The room he is in now, everything as it was left.
+## No day passes in this story, so what Henna cooks is there again whenever he comes into a room.
+func _cooks() -> void:
+	for shop: String in tale.now.stock:
+		var sells: Dictionary = tale.book.shops[shop].sells
+		for item: String in sells:
+			if tale.book.items[item].kind == "food":
+				tale.now.stock[shop][item] = maxi(int(tale.now.stock[shop].get(item, 0)), int(sells[item]))
+
+
 func build() -> void:
+	_cooks()
 	if scaler != null:
 		scaler.settles()                        # a room that loads stutters; that says nothing about the phone
 	_empty()

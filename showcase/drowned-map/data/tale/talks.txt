@@ -485,6 +485,8 @@ kesra glad: kesra_bell.1    # "There it is. It hasn't rung since I stopped going
 kesra: kesra_shop.1    # "Try it on. If it squeaks, it's new."
 > kesra_shop.2    # "Show me."
 	* shop kesra
+> kesra_shop.5    # "Can I borrow your needle?"
+	* craft
 > kesra_shop.3    # "Just looking."
 	kesra: kesra_shop.4    # "Looking is free. Falling in isn't."
 

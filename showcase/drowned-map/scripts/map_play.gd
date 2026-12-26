@@ -56,6 +56,8 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	waves = MapWaves.of(self)
 	waves.over.connect(_beaten)
+	if tale.now.has("again") and tale.now.flags.has(tale.now.again.get("flag", "")):
+		_returns = 60                                    # it was won and the game closed before he was taken back
 	way = MapWay.of(game)
 	rank = MapRank.of(self)
 	wet = MapWet.of(self)

@@ -8,6 +8,12 @@ const ROAM: Dictionary = {"move": "stick", "look": true, "buttons": [["A", "JUMP
 var pad: TchPad
 
 
+class Beside extends Node:
+	var heard: Array[Vector2] = []
+	func tapped_beside(at: Vector2) -> void:
+		heard.append(at)
+
+
 class Below extends Node:
 	var clicks: int = 0
 	var turned: Vector2 = Vector2.ZERO
@@ -123,12 +129,43 @@ func run() -> void:
 	touch(0, _at("A"), true)
 	await frames(2)
 	check(Input.is_action_pressed("t_a"), "touching brings them back")
+	for i in 4:
+		touch(i, Vector2.ZERO, false)
+	await frames(2)
+	await _second_finger()
 	TchPad.finish()
 	await frames(3)
 	check(_none() and not is_instance_valid(pad), "the end of a game lets go and takes them away")
 
 
 const HOLDS: int = 6
+
+
+## The engine makes a mouse only of the first finger, so a button of the game never hears a second one. Whoever asked is told of it.
+func _second_finger() -> void:
+	var one := Beside.new()
+	root.add_child(one)
+	one.add_to_group(TchPad.BESIDE)
+	var heard := one.heard
+	var free := Vector2(root.get_visible_rect().size.x * 0.55, 80)
+	touch(0, free, true)
+	touch(0, free, false)
+	await frames(2)
+	check(heard.is_empty(), "the first finger is a mouse click: nobody else needs to be told")
+	touch(0, _at("A"), true)
+	touch(1, free, true)
+	await frames(2)
+	check(heard.size() == 1 and heard[0].distance_to(free) < 1.0, "a second finger beside the buttons is told: %s" % [heard])
+	touch(2, _at("X"), true)
+	await frames(2)
+	check(heard.size() == 1, "not one that lands on a button of ours")
+	touch(0, _at("A"), false)
+	touch(3, free, true)
+	await frames(2)
+	check(heard.size() == 1, "after the first was lifted the next one is the engine's mouse again: %d" % heard.size())
+	for i in 4:
+		touch(i, Vector2.ZERO, false)
+	await frames(HOLDS)
 
 
 func _none() -> bool:

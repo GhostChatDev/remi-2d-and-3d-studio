@@ -487,7 +487,7 @@ func _paint() -> void:
 		return
 	var h := float(hero.feel.size.y)
 	var full := meter / float(book().meter.most)
-	if _casts != "ball" or _left < 13:
+	if _floats != Vector2.INF and (_casts != "ball" or _left < 13):       # before her first step there is no water yet
 		var gathers := 1.25 if _casts == "wave" else 1.0
 		_ball(_floats + Vector2(0, 0.012 * sin(_t * 0.07)) * h, h * (0.070 + 0.030 * full) * gathers * (smoothstep(0.0, 30.0, float(int(book().ball.every) - _wait)) if _wait > 0 else 1.0), full)
 	for o in _balls:

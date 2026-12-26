@@ -60,7 +60,12 @@ func takes(from: CmbList, tall_px: float = 240.0) -> void:
 
 ## Gives him block and repel. Numbers: "guard" of a duel file; what is left out is CmbGuard.USUAL.
 func guards(numbers: Dictionary = {}) -> CmbGuard:
+	var before := guard
 	guard = CmbGuard.of(self, numbers)
+	if before != null:                        # learned anew in the middle of things: what was given or lost stays so
+		guard.wakes = before.wakes
+		guard.balance.now = minf(before.balance.now, guard.balance.most)
+		guard.balance.quiet = before.balance.quiet
 	buf[CmbGuard.BIT] = 0
 	if control == Callable(ActInput.read):
 		control = CmbGuard.read

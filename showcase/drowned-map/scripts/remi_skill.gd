@@ -81,7 +81,10 @@ func tries() -> bool:
 		for bit: int in [ActInput.AIM, ActInput.SPECIAL]:
 			if hero.buf.has(bit):
 				hero.press(bit)
-		hero.form.swaps()
+		if hero.st in ["tongue", "spin"]:                 # one shoulder was a little early: what it began is taken back
+			hero.go("stand" if hero.on_floor else "air")
+		if hero.form.swaps():
+			hero.hushes()                                # and nothing else comes of the two while they are held
 		return false
 	if mate != null and hero.held & ActInput.SPECIAL and fresh & ActInput.DASH:
 		hero.press(ActInput.DASH)

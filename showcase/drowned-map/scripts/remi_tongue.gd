@@ -65,6 +65,10 @@ func tries() -> void:
 var _armed: bool = true
 
 
+func hushes() -> void:
+	_armed = false
+
+
 func mouth() -> Vector2:
 	for n in hero.get_children():
 		if n is PntFrogSkin:

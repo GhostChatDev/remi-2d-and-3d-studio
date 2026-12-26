@@ -118,6 +118,7 @@ static func apply() -> void:
 		b.device = -1
 		b.button_index = pad(action) as JoyButton
 		InputMap.action_add_event(action, b)
+	MapScreens.frees_sticks()
 
 
 ## What stands on the key, short enough for a small painted key.

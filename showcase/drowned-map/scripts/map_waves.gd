@@ -44,7 +44,34 @@ static func of(p: MapPlay) -> MapWaves:
 	w.play = p
 	w.stage = p.stage
 	w.stage.scene.crowd.beaten.connect(w._beaten)
+	if w.stage.scene.crowd.has_signal("born"):
+		w.stage.scene.crowd.connect("born", w._welcomes)
 	return w
+
+
+## Whoever comes into a fight: as hard as was chosen, heard, and worth something when he is beaten.
+func _welcomes(f: CmbFoe, id: String) -> void:
+	var weak := MapSettings.is_on("easy")
+	if weak:
+		f.data = f.data.duplicate()
+		f.data.damage = maxi(1, roundi(float(f.data.damage) * MapSettings.EASY_HURT))
+	if MapRank.is_harder(play.tale) and play.tale.now.has("again"):
+		f.data = f.data.duplicate()
+		f.data.damage = roundi(float(f.data.damage) * MapRank.HARDER.y)
+		f.data.hp = roundi(float(f.data.hp) * MapRank.HARDER.x)
+		f.hp = int(f.data.hp)
+	f.died.connect(func(_f: ActFoe) -> void:
+		if is_instance_valid(play):
+			var xp: int = play.tale.book.foes[id].xp
+			play.tale.beat(id)
+			MapDeeds.counts(play.tale, "foes")
+			var more := roundi(xp * float(SkillBook.sums(play.tale).get("xp", 0.0)))
+			play.tale.levels.add(more)
+			stage.remi.skill.gain(float(SkillBook.book().mana.beaten))
+			if stage.signs != null and stage.signs.numbers != null:
+				stage.signs.numbers.say("+%d XP" % (xp + more), _f.middle() - Vector2(0, 90), 1, Vector2.ZERO, "gift")
+			play.beats.moves_on())
+	play.game.hears(f)
 
 
 func calls(row: Dictionary) -> void:
@@ -118,30 +145,9 @@ func _come(row: Dictionary) -> void:
 		places = _beside()
 	var names: Array = row.foes
 	var foes := stage.call_foes(names, places, {})
-	var weak := MapSettings.is_on("easy")
 	for i in foes.size():
 		var f: CmbFoe = foes[i]
-		if weak:
-			f.data = f.data.duplicate()
-			f.data.damage = maxi(1, roundi(float(f.data.damage) * MapSettings.EASY_HURT))
-		if MapRank.is_harder(play.tale) and play.tale.now.has("again"):
-			f.data = f.data.duplicate()
-			f.data.damage = roundi(float(f.data.damage) * MapRank.HARDER.y)
-			f.data.hp = roundi(float(f.data.hp) * MapRank.HARDER.x)
-			f.hp = int(f.data.hp)
-		var id: String = names[i]
-		f.died.connect(func(_f: ActFoe) -> void:
-			if is_instance_valid(play):
-				var xp: int = play.tale.book.foes[id].xp
-				play.tale.beat(id)
-				MapDeeds.counts(play.tale, "foes")
-				var more := roundi(xp * float(SkillBook.sums(play.tale).get("xp", 0.0)))
-				play.tale.levels.add(more)
-				stage.remi.skill.gain(float(SkillBook.book().mana.beaten))
-				if stage.signs != null and stage.signs.numbers != null:
-					stage.signs.numbers.say("+%d XP" % (xp + more), _f.middle() - Vector2(0, 90), 1, Vector2.ZERO, "gift")
-				play.beats.moves_on())
-		play.game.hears(f)
+		_welcomes(f, names[i])
 		if fights:
 			_stands_inside(f, i)
 	if row.do == "fly":

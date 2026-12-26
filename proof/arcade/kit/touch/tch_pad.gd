@@ -10,6 +10,8 @@ extends CanvasLayer
 
 const HOLD: int = 3                      # steps a press lasts at least
 const SWIPE: int = 77                    # device number of mouse moves made by a finger that looks around
+const BESIDE: String = "tch_beside"      # the engine makes a mouse only of the first finger, so no button hears one beside it: a node with
+                                         # buttons joins this group and is told, func tapped_beside(at: Vector2)
 const LOOK: float = 1.6                  # px of mouse for one point of finger
 const TURN_STEPS: int = 420              # how long "turn the phone" is shown
 const INK := Color("#f6f0ff")
@@ -31,6 +33,7 @@ var _stick: Vector2 = Vector2.ZERO
 var _thumb: Vector2 = Vector2.ZERO       # for the picture
 var _middle: Vector2 = Vector2.ZERO      # of the cross, under this thumb
 var _mouse_mine: bool = false
+var _mouse_finger: int = -1              # the finger the engine makes a mouse of
 var _clock: int = 0
 var _face: Control
 var _font: FontVariation
@@ -161,6 +164,7 @@ func let_go() -> void:
 # ---------------------------------------------------------------- fingers
 
 func _input(event: InputEvent) -> void:
+	var second := event is InputEventScreenTouch and _second(event)
 	if editing:
 		return
 	if event is InputEventKey and fingers and event.pressed:
@@ -177,11 +181,25 @@ func _input(event: InputEvent) -> void:
 			_lift(event.index)
 		if _held.has(event.index):
 			get_viewport().set_input_as_handled()
+		elif second:
+			get_tree().call_group(BESIDE, "tapped_beside", event.position)
 	elif event is InputEventScreenDrag and _held.has(event.index):
 		_slide(event.index, event.position, event.relative)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION and visible and not layout.is_empty():
 		_mouse_of_finger(event)
+
+
+## The engine takes for its mouse a finger that comes while no other is its mouse. True: this one comes beside it.
+func _second(event: InputEventScreenTouch) -> bool:
+	if not event.pressed:
+		if event.index == _mouse_finger:
+			_mouse_finger = -1
+		return false
+	if _mouse_finger != -1 and _mouse_finger != event.index:
+		return true
+	_mouse_finger = event.index
+	return false
 
 
 ## The engine makes a mouse click of the first finger. On our buttons it must not reach the game; beside them it is a tap on a menu.

@@ -14,6 +14,8 @@ var scene: CmbScene = null
 var leader: MapFoe = null
 var usual_turns: int = 2
 
+signal born(foe: CmbFoe, who: String)        # one that was not called: half of a great blot
+
 
 static func lead(on: CmbScene) -> MapFoeCrowd:
 	var numbers: Dictionary = MapFoe.book().crowd
@@ -65,6 +67,7 @@ func _splits(f: ActFoe) -> void:
 				var small := MapFoe.put(scene, "blot_small", at + Vector2(side * 70.0, -40.0))
 				small.go("move")
 				small.rest_left = 70
+				born.emit(small, "blot_small")
 			_fighting = true).call_deferred()
 
 

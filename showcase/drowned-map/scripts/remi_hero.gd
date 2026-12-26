@@ -182,6 +182,12 @@ func can(action: String) -> bool:
 var _whirl_anew: bool = true
 
 
+## The buttons still held begin neither the tongue nor the whirl until they were let go.
+func hushes() -> void:
+	_whirl_anew = false
+	tongue.hushes()
+
+
 ## Nerin's own row: a stroke in her slide, and she leaps out of it with the blade round over her head; the flat stroke and the crash of ice come after it.
 const OUT: Vector2 = Vector2(1.15, 0.78)   # times her run ahead, body heights up
 var _wants_out: bool = false

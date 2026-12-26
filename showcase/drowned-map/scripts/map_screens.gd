@@ -16,6 +16,28 @@ static func of(tale_: TalGame, is_fighting_: Callable) -> MapScreens:
 	return s
 
 
+## The sticks pressed in are his second and third skill (MapKeys): they do not also eat or open the map. Food and map have their own buttons
+## on a phone, and both are in the bag (Share on a controller). Whoever puts the skills elsewhere gets the sticks back for them.
+func _ready() -> void:
+	super()
+	frees_sticks()
+
+
+static func frees_sticks() -> void:
+	for action: String in ["tal_map", "tal_eat"]:
+		if not InputMap.has_action(action):
+			continue
+		for e in InputMap.action_get_events(action):
+			if e is InputEventJoypadButton:
+				InputMap.action_erase_event(action, e)
+		var own: int = ACTIONS[action][1]
+		if not MapKeys.MOVES.any(func(m: String) -> bool: return MapKeys.pad(m) == own):
+			var b := InputEventJoypadButton.new()
+			b.device = -1
+			b.button_index = own as JoyButton
+			InputMap.action_add_event(action, b)
+
+
 func open(what: String, id: String = "") -> void:
 	var s: TalScreen = null
 	match what:
