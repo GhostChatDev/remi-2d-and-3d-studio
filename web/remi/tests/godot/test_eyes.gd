@@ -212,6 +212,9 @@ func _nothing_changes() -> void:
 	for kind: String in ["side-action", "endless-run", "run-shoot", "castle", "duel"]:
 		game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({"kind": kind}), "best": 212.0}))
 		game.hear(JSON.stringify({"do": "again" if kind != "endless-run" else "title"}))
+		if kind == "duel":                     # a rival who fights changes what is compared here: he waits, for nobody plays
+			game._alone = game.IDLE
+			await steps(240)
 		await steps(60)
 		var kept := FileAccess.get_file_as_string("user://remi_best.cfg")
 		var before := _mine()

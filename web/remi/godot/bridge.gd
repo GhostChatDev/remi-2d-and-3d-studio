@@ -503,12 +503,12 @@ func _again(elsewhere: bool = false) -> void:
 		_freeze()
 
 
-## Into the game, from wherever it is.
+## Into the game, from wherever it is. Has Remi the buttons, because he shows the way, it begins anew with those of the person.
 func play() -> void:
 	draw(false)
 	if mode == Mode.PAUSE:
 		_go_on()
-	elif mode != Mode.PLAY:
+	elif mode != Mode.PLAY or _guide != null:
 		start()
 
 

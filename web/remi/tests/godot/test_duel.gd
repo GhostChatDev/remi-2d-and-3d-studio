@@ -22,6 +22,7 @@ func run() -> void:
 	await _dials()
 	await _waits()
 	await _shows()
+	await _mine_again()
 	await _looks()
 	await _heroes()
 	game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({})}))
@@ -88,6 +89,18 @@ func _shows() -> void:
 	await frames(4)
 	check(game.mode == GameMain.Mode.WON, "Show me: he wins")
 	check(game.said.any(func(w: Dictionary) -> bool: return w.get("rounds") is Array and w.rounds[0] == 2), "and the page hears of the rounds")
+
+
+## Play in the middle of "Show me": Remi lets go of the buttons, in every kind of game.
+func _mine_again() -> void:
+	for kind: String in ["duel", "endless-run", "side-action"]:
+		game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({"kind": kind})}))
+		game.hear('{"do": "way", "way": []}')
+		await frames(30)
+		game.hear('{"do": "play"}')
+		await frames(6)
+		check(game._guide == null and game.mode == GameMain.Mode.PLAY and game.room.hero.control == ActInput.read, "%s: Play while he shows it, and the buttons are mine" % kind)
+	await _choose({})
 
 
 func _looks() -> void:
