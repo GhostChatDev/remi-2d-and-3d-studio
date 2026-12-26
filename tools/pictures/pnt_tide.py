@@ -70,7 +70,7 @@ def hair(f, scalp, length=0.46, seed=3, bow=0.0):
     root = s.at(*goal, 0.016)
     L = length
     spine = [root, root + [0, 0.062, -0.030], root + [0, 0.078, -0.098], root + [0, 0.004, -0.165], root + [0, -0.34 * L, -0.180], root + [0, -0.66 * L, -0.130], root + [0, -0.92 * L, -0.165], root + [0, -1.06 * L, -0.235]]
-    ids = chain(f, "braid", "hair", "head", [spine[0], spine[2], spine[3], spine[4], spine[5], spine[6], spine[7]])
+    ids = chain(f, "braid", "mane", "head", [spine[0], spine[2], spine[3], spine[4], spine[5], spine[6], spine[7]])
     f.wide()
     grow = (0.35, 1.0, 1.6, 2.0, 2.2, 2.0, 1.9, 2.8)
     for i in range(10):
@@ -96,22 +96,73 @@ def hair(f, scalp, length=0.46, seed=3, bow=0.0):
 
 
 def _fluff(f, stuffs, ring, up, weight, size, rng, points=1.0):
-    """Fur as one draws it: soft round puffs one beside the other, and small points that stand out of them all round."""
+    """Fur as one draws it: one soft roll all along, its surface in locks that lie over each other, and pointed tufts that break its outline."""
+    ring = np.asarray(ring, float)
+    gap = np.linalg.norm(np.diff(ring, axis=0), axis=1).mean()
+    closed = np.linalg.norm(ring[0] - ring[-1]) < gap * 1.8
+    path = np.vstack([ring, ring[:1]]) if closed else ring
+    k = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+    m = int(np.clip(k[-1] / (size * 0.66), 16, 64))
+    at = np.linspace(0, k[-1], m + 1)
+    line = np.stack([np.interp(at, k, path[:, c]) for c in range(3)], 1)
+    if closed:
+        line = line[:-1]
+    n, around = len(line), 8
     mid = ring.mean(0)
-    for i, p in enumerate(ring):
-        out = p - mid
-        out /= max(np.linalg.norm(out), 1e-6)
-        k = size * rng.uniform(0.92, 1.14)
-        q, t = M.ball((0, 0, 0), (1, 1, 1), 5, 7)
-        bump = 1 + 0.03 * np.sin(q @ np.array([9.0, 7.0, 5.0]) + i * 1.7) + 0.02 * np.sin(q @ np.array([-6.0, 11.0, 8.0]) + i)
-        q = p + q * bump[:, None] * k
-        f.add(Piece(stuffs[0], q, t, weight(q), out, line=0.40, fine=0.42), "fur")
-        for j in range(int(1 * points)):
-            d = out * rng.uniform(0.3, 1.0) + up * rng.uniform(-1.0, 1.0) + np.cross(out, up) * rng.uniform(-0.7, 0.7)
-            d /= np.linalg.norm(d)
-            a = p + d * k * 0.72
-            q, t, par = M.tube(M.bend([a, a + d * k * 0.28 - up * 0.002, a + d * k * 0.48 - up * k * 0.20], 4), k * np.array([0.46, 0.38, 0.22, 0.03]), k * np.array([0.40, 0.32, 0.19, 0.03]), 4, up + 0.01, True)
-            f.add(Piece(stuffs[rng.random() < 0.25], q, t, weight(q), d, line=0.3, fine=0.35), "fur")
+    pos = []
+    outs = []
+    for a in range(n):
+        ahead = line[(a + 1) % n] - line[a - 1] if closed else line[min(a + 1, n - 1)] - line[max(a - 1, 0)]
+        ahead /= max(np.linalg.norm(ahead), 1e-9)
+        out = np.cross(up, ahead)
+        out = out if out @ (line[a] - mid) > 0 else -out
+        out /= max(np.linalg.norm(out), 1e-9)
+        over = np.cross(ahead, out)
+        over = over if over @ up > 0 else -over
+        outs.append((out, over))
+        end = 1.0 if closed else min(1.0, 0.45 + 0.55 * min(a, n - 1 - a) / 2.5)
+        for b in range(around):
+            t = 2 * np.pi * b / around
+            lock = ((a * 0.5 + b * 0.38) % 1.0) ** 1.6                                    # each lock swells and falls back under the next
+            r = size * end * (0.86 + 0.26 * lock)
+            pos.append(line[a] + (out * np.cos(t) + over * np.sin(t)) * r - over * size * 0.12 * lock)
+    pos = np.array(pos)
+    tri = []
+    for a in range(n if closed else n - 1):
+        for b in range(around):
+            p, q = a * around + b, a * around + (b + 1) % around
+            r, t = ((a + 1) % n) * around + b, ((a + 1) % n) * around + (b + 1) % around
+            tri += [(p, q, r), (q, t, r)]
+    if not closed:
+        for a, turn in ((0, 1), (n - 1, -1)):
+            for b in range(1, around - 1):
+                v = (a * around, a * around + b, a * around + b + 1)
+                tri.append(v[::turn])
+    tri = np.array(tri)
+    if (M.normals(pos, tri) * (pos - np.repeat(line, around, 0))).sum() < 0:
+        tri = tri[:, ::-1]
+    f.add(Piece(stuffs[0], pos, tri, weight(pos), -up, line=0.55, fine=0.55), "fur")
+    q, t = [], []
+    for a in range(n):
+        out, over = outs[a]
+        for c in range(int(round(2 * points))):                                            # tufts: slender, bent downwards, never two alike
+            turn = [(-0.95, 0.35), (0.0, 0.95)][a % 2][c % 2] + rng.uniform(-0.25, 0.25)
+            d = out * np.cos(turn) + over * np.sin(turn)
+            side = np.cross(d, over if abs(d @ over) < 0.9 else out)
+            side /= np.linalg.norm(side)
+            foot = line[a] + d * size * 0.72
+            long = size * rng.uniform(0.62, 1.02)
+            tip = foot + d * long * 0.72 - over * long * 0.62 + side * rng.uniform(-0.4, 0.4) * long
+            wide = size * 0.36
+            v = len(q)
+            q += [foot + side * wide, foot - side * wide, foot + np.cross(side, d) * wide * 0.8 + d * wide * 0.5, tip]
+            own = np.array([(v, v + 1, v + 3), (v + 1, v + 2, v + 3), (v + 2, v, v + 3)])
+            inner = np.mean(q[v:v + 4], 0)
+            for one in own:                                                                # each side looks away from the middle of its tuft
+                a_, b_, c_ = (q[x] for x in one)
+                t.append(one if np.cross(b_ - a_, c_ - a_) @ ((a_ + b_ + c_) / 3 - inner) > 0 else one[::-1])
+    q, t = np.array(q), np.array(t)
+    f.add(Piece(stuffs[0], q, t, weight(q), -up, line=0.22, fine=0.35), "fur")
 
 
 def fur(f, d):

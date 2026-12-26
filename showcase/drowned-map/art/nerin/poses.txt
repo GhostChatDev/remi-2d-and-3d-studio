@@ -2,30 +2,34 @@
 
 pose stand
 like stand
-hips -0.012 0.499 0
-yaw 46
-side 3
-tip -3
-bend 3
-look 44
+hips -0.018 0.500 0
+yaw 42
+side 6
+tip -5
+bend 2
+look 46
 nod -4
-tilt 4
+tilt 5
 face glad
-hand_r 0.150 -0.085 0.215
-elbow_r -0.75 -0.9 0.35
-fist_r 0.10
-hand_l -0.02 -0.30 -0.09
-elbow_l -0.9 -0.4 -0.5
-fist_l 0.3
-foot_r -0.075 0 0.075 0 66
-foot_l 0.095 0 -0.05 0 18
+hand_r 0.120 -0.040 0.205
+elbow_r -0.55 -1.0 0.55
+fist_r 0.08
+hand_l -0.055 -0.225 -0.085
+elbow_l -1.0 0.05 -0.75
+fist_l 0.75
+foot_r -0.070 0 0.075 0 62
+foot_l 0.105 0 -0.055 0 14
 
 pose stand_b
 like stand
-hips 0.008 0.494 0
-bend 5
-hand_r 0.155 -0.070 0.215
-tilt 1
+hips 0.010 0.492 0
+side 2
+tip -1
+bend 6
+tilt -1
+nod -1
+hand_r 0.128 -0.018 0.205
+hand_l -0.048 -0.232 -0.080
 
 pose talk_a
 like stand

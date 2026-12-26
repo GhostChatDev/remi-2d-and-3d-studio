@@ -4,6 +4,7 @@
 Length 1 is the body from sole to crown, as in pnt_mesh.py: x to her left, y up, z ahead. Middle between the eyes: EYES.
 """
 import json
+import math
 import os
 
 import bpy
@@ -52,10 +53,35 @@ def save(pos, tri):
 
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
-head = [egg((0, 0.900, 0.016), (0.106, 0.104, 0.110)), egg((0, 0.866, 0.040), (0.088, 0.078, 0.083)), egg((0, 0.812, 0.066), (0.027, 0.034, 0.036))]
-head += [egg((s * 0.032, 0.844, 0.062), (0.044, 0.043, 0.045)) for s in (-1, 1)]
-head = melt(head, 0.0035, 220)
-more = [egg((0, 0.8515, 0.1200), (0.0085, 0.0075, 0.0095), 24)]
+# The face from the brow down, height by height: half its width, how far ahead it comes, and where its under side ends behind (the line of the jaw, which rises to the ear).
+FACE = [(0.925, 0.0985, 0.1120, -0.030), (0.905, 0.1010, 0.1140, -0.030), (0.885, 0.0992, 0.1148, -0.030), (0.868, 0.0945, 0.1150, -0.026), (0.852, 0.0868, 0.1148, -0.014),
+        (0.838, 0.0775, 0.1142, 0.002), (0.824, 0.0655, 0.1132, 0.020), (0.811, 0.0515, 0.1118, 0.038), (0.799, 0.0370, 0.1100, 0.056), (0.789, 0.0240, 0.1070, 0.070), (0.782, 0.0120, 0.1000, 0.080)]
+
+
+def loft(rows, parts=64):
+    pos, tri = [], []
+    for y, wide, front, back in rows:
+        mid, deep = (front + back) / 2, (front - back) / 2
+        for i in range(parts):
+            a = 2 * math.pi * i / parts
+            c, s = math.cos(a), math.sin(a)
+            flat = 0.86 if s > 0 else 1.0                             # the front of a face is a little flatter than an egg
+            pos.append((wide * math.copysign(abs(c) ** 0.94, c), y, mid + deep * math.copysign(abs(s) ** flat, s)))
+    n = len(rows)
+    for r in range(n - 1):
+        for i in range(parts):
+            j = (i + 1) % parts
+            tri.append((r * parts + i, r * parts + j, (r + 1) * parts + j, (r + 1) * parts + i))
+    tri += [tuple(range(parts))[::-1], tuple(range((n - 1) * parts, n * parts))]
+    m = bpy.data.meshes.new("face")
+    m.from_pydata(pos, [], tri)
+    o = bpy.data.objects.new("face", m)
+    bpy.context.collection.objects.link(o)
+    return o
+
+
+head = melt([egg((0, 0.902, 0.008), (0.1045, 0.101, 0.108)), loft(FACE)], 0.0030, 40)
+more = [egg((0, 0.8525, 0.1165), (0.0068, 0.0080, 0.0098), 24)]
 for s in (-1, 1):
     ear = egg((0, 0, 0), (0.0085, 0.030, 0.021), 32)
     ear.rotation_euler = (-0.18, s * 0.45, s * -0.12)
@@ -68,7 +94,7 @@ for s in (-1, 1):
     bpy.ops.object.modifier_apply(modifier="dent")
     bpy.data.objects.remove(dent)
     more.append(ear)
-head = melt([head] + more, 0.0022, 7)
+head = melt([head] + more, 0.0022, 14)
 m = head.modifiers.new("light", "DECIMATE")
 m.ratio, m.use_symmetry, m.symmetry_axis = min(1.0, 3600 / (2 * len(head.data.polygons))), True, "X"
 bpy.ops.object.modifier_apply(modifier="light")

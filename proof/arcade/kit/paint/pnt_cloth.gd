@@ -17,6 +17,7 @@ const KINDS: Dictionary = {
 	"scarf": {"fall": 0.0010, "air": 0.050, "goes": 0.05, "stiff": 0.06, "soft": 0.010, "wind": 1.6, "open": [-1.0, -1.0], "legs": 0.0, "back": 0.09},
 	"ribbon": {"fall": 0.0008, "air": 0.055, "goes": 0.03, "stiff": 0.02, "soft": 0.006, "wind": 1.5, "open": [-1.0, -1.0], "legs": 0.0, "back": 0.0},
 	"hair": {"fall": 0.0015, "air": 0.022, "goes": 0.05, "stiff": 0.10, "soft": 0.010, "wind": 0.6, "open": [-1.0, -1.0], "legs": 0.0, "back": 0.092},
+	"mane": {"fall": 0.0022, "air": 0.048, "goes": 0.08, "stiff": 0.34, "soft": 0.052, "wind": 0.5, "open": [-1.0, -1.0], "legs": 0.0, "back": 0.135},          # a heavy tail of hair: it swings, and never whips over the head
 	"tail": {"fall": 0.0004, "air": 0.10, "goes": 0.10, "stiff": 0.20, "soft": 0.10, "wind": 0.4, "open": [-1.0, -1.0], "legs": 0.0, "back": 0.0},
 	"wing": {"fall": 0.0002, "air": 0.15, "goes": 0.10, "stiff": 0.35, "soft": 0.20, "wind": 0.3, "open": [-1.0, -1.0], "legs": 0.0, "back": 0.0},
 }
@@ -297,7 +298,7 @@ func _swing(c: Chain, s: PntSolve, fresh: bool, went: Vector2, wind: Vector2, up
 	var fall: float = how.fall
 	var takes: float = how.wind * power
 	var turned := Quaternion.IDENTITY
-	var most := lerpf(MOST, WHIPS, smoothstep(FAST.x, FAST.y, _spins)) if c.how == KINDS.hair else MOST
+	var most := lerpf(MOST, WHIPS, smoothstep(FAST.x, FAST.y, _spins)) if c.how == KINDS.hair or c.how == KINDS.mane else MOST
 	for i in range(1, n):
 		var at := p[i]
 		var part := float(i) / n

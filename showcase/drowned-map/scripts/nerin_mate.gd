@@ -49,6 +49,7 @@ var _over := Node2D.new()
 var _dice := RandomNumberGenerator.new()
 var _bubble: float = 0.0
 var _hand: Vector2 = Vector2.ZERO
+var _floats: Vector2 = Vector2.INF         # where her water is
 
 
 static func book() -> Dictionary:
@@ -136,6 +137,10 @@ func _physics_process(_delta: float) -> void:
 	if ActStep.running():
 		_t += 1
 		_records()
+		var tall := float(hero.feel.size.y)
+		var runs := absf(vel.x) > 3.0 and _casts == "" or _air > 2          # then it flies behind her shoulder, else over her hand
+		var to := position + Vector2(-facing * 0.46, -1.20) * tall if runs else _hand + Vector2(facing * 0.02, -0.155) * tall
+		_floats = to if _floats == Vector2.INF or _floats.distance_to(to) > 2.0 * tall else _floats.lerp(to, 0.16 if runs else 0.42) + (vel * 0.86 if runs else Vector2.ZERO)
 		if _t % 40 == 0 and not game.is_quiet() and not game.is_fighting():
 			for id in _remembers():
 				game.whisper.says("nerin", "glad", game.tale.book.t("map_ui.nerin_new", {"what": game.tale.book.t("nerin." + id)}))
@@ -447,7 +452,7 @@ func _paint() -> void:
 	var full := meter / float(book().meter.most)
 	if _casts != "ball" or _left < 13:
 		var gathers := 1.25 if _casts == "wave" else 1.0
-		_ball(_hand + Vector2(facing * 0.02, -0.155 + 0.012 * sin(_t * 0.07)) * h, h * (0.070 + 0.030 * full) * gathers * (smoothstep(0.0, 30.0, float(int(book().ball.every) - _wait)) if _wait > 0 else 1.0), full)
+		_ball(_floats + Vector2(0, 0.012 * sin(_t * 0.07)) * h, h * (0.070 + 0.030 * full) * gathers * (smoothstep(0.0, 30.0, float(int(book().ball.every) - _wait)) if _wait > 0 else 1.0), full)
 	for o in _balls:
 		_ball(o.at, h * 0.075, 0.3)
 	for o in _waves:
