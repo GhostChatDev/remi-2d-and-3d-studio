@@ -226,6 +226,8 @@ func _empty() -> void:
 	if is_instance_valid(nerin):
 		tale.now["nerin_meter"] = snappedf(nerin.meter, 0.1)
 	nerin = null
+	form = null
+	SkillBook.who = "remi"
 	moments = null
 	play = null
 	if stage != null:
@@ -305,7 +307,7 @@ func build() -> void:
 	var row: Dictionary = MapStage.book()[n.room]
 	CmbGuard.way = "story" if MapSettings.is_on("easy") else "duel"        # more time to repel, and blows that hurt less
 	SkillBook.book()
-	tale.more = {"health": SkillBook.sums(tale).get("health", 0)}
+	tale.more = {"health": SkillBook.health(tale)}
 	stage = MapStage.make(view.world, n.room, {"hour": MapSaves.hour(tale, row.hour), "lamps": bool(row.get("lamps", true)) and not is_dark(), "calm": ActJuice.calm, "list": _list(), "seed": 7 + int(n.day)})
 	var remi := stage.remi
 	remi.control = _buttons
@@ -359,7 +361,7 @@ func build() -> void:
 func _list() -> CmbList:
 	_armed = tale.fight()
 	_worn = tale.now.wears.hash()
-	var list := MapStage.list(_armed)
+	var list := MapStage.list(_armed, "data/hero.json" if form == null or not form.leads else NerinForm.LIST)
 	SkillBook.arms(list, SkillBook.sums(tale))
 	return list
 
@@ -388,7 +390,7 @@ func _health() -> void:
 func _learned() -> void:
 	_skilled = tale.now.skills.size()
 	var sum := SkillBook.sums(tale)
-	tale.more = {"health": sum.get("health", 0)}
+	tale.more = {"health": SkillBook.health(tale)}
 	SkillBook.strengthens(stage.remi.feel, sum)
 	stage.remi.gifted(sum)
 	_slots()
@@ -397,11 +399,15 @@ func _learned() -> void:
 	for move: String in LEARNS:
 		if not tale.now.seen.has(LEARNS[move]):
 			stage.remi.feel.lock(move)
+	if form != null and form.leads:                   # these need a pencil, or a tongue
+		for move: String in ["pencil_wheel", "whirligig", "tongue"]:
+			stage.remi.feel.lock(move)
 
 
 var _skilled: int = 0
 var _heron: MapHeron = null
 var _worn: int = 0
+var form: NerinForm = null                 # which of the two is played
 var nerin: NerinMate = null                # she is with him
 var _mana: float = -1.0                    # from room to room
 
@@ -411,17 +417,17 @@ func _slots() -> void:
 	if stage == null:
 		return
 	var all: Array = tale.now.skills.filter(func(id: String) -> bool: return SkillBook.row(id).get("kind", "self") != "self")
-	var lie: Array = tale.now.get("slots", ["", "", ""]).map(func(id: String) -> String: return id if id in all else "")
+	var lie: Array = tale.now.get(SkillBook.slots(), ["", "", ""]).map(func(id: String) -> String: return id if id in all else "")
 	for id: String in all:
 		if not id in lie and lie.has(""):
 			lie[lie.find("")] = id
-	tale.now["slots"] = lie
+	tale.now[SkillBook.slots()] = lie
 	stage.remi.skill.slots.assign(lie)
 
 
 ## The first one is a present, as soon as Rose flies beside him.
 func _gift() -> void:
-	if stage == null or not "mote" in tale.now.flags or SkillBook.has(tale, SkillBook.book().gift) or is_quiet() or is_fighting():
+	if stage == null or not "mote" in tale.now.flags or SkillBook.who != "remi" or SkillBook.has(tale, SkillBook.book().gift) or is_quiet() or is_fighting():
 		return
 	tale.learn(SkillBook.book().gift)
 	_slots()
@@ -439,6 +445,7 @@ func _nerin() -> void:
 		nerin.position = stood
 		whisper.says("mote", "glad", tale.book.t("map_ui.nerin_joins", {"key": "%s + %s" % [screens.button_name("act_special"), screens.button_name("act_dash")]}))
 	stage.remi.skill.mate = nerin
+	form = NerinForm.of(self)
 
 
 func _dodged(_kind: String, _from: CmbFoe) -> void:
@@ -514,6 +521,8 @@ func _buttons() -> int:
 		bits &= ~ActInput.SHOOT
 	if nerin != null and Input.is_action_just_pressed(MapKeys.NERIN):
 		nerin.calls()
+	if form != null and Input.is_action_just_pressed(MapKeys.SWAP):
+		form.swaps()
 	for i in 3:
 		if Input.is_action_just_pressed("skill_%d" % (i + 1)):
 			stage.remi.skill.wish = i + 1

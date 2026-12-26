@@ -40,7 +40,12 @@ func _lines(all: Control) -> void:
 	if plays:
 		all.add_child(look.button(t("map_ui.resume"), host.close, "resume"))
 		if "mote" in g.now.flags:
-			all.add_child(look.button(t("map_ui.tree") + ("  (%d)" % g.now.free if g.now.free > 0 else ""), func() -> void: host.open("tree"), "tree"))
+			all.add_child(look.button(t("map_ui.tree" if SkillBook.who == "remi" else "map_ui.tree_her") + ("  (%d)" % SkillBook.points(g) if SkillBook.points(g) > 0 else ""), func() -> void: host.open("tree"), "tree"))
+		var game := host.get_parent() as MapGame
+		if game != null and game.form != null:
+			all.add_child(look.button(t("map_ui.swap_remi" if game.form.leads else "map_ui.swap_nerin"), func() -> void:
+				host.close()
+				game.form.swaps(), "swap"))
 		if "nerin" in g.now.flags:
 			all.add_child(look.button(t("map_ui.nerin"), func() -> void: host.open("nerin"), "nerin"))
 		if not MapRank.won(g).is_empty() and (g.now.has("again") or not (host.get_parent() is MapGame and (host.get_parent() as MapGame).is_fighting())):

@@ -143,7 +143,7 @@ func _level(at: Vector2, u: float, font: Font) -> void:
 	var said := str(tale.now.level)
 	var w := font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 1.45)).x
 	draw_string(font, at + Vector2(-w * 0.5, u * 0.50), said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 1.45), LEAD)
-	if tale.now.free > 0 and "mote" in tale.now.flags:             # a point waits
+	if SkillBook.points(tale) > 0 and "mote" in tale.now.flags:             # a point waits
 		var bud := at + Vector2(u * 0.95, u * 0.95)
 		for k in 5:
 			draw_circle(bud + Vector2.from_angle(TAU * k / 5.0 + _t * 0.01) * u * 0.24, u * 0.22, Color("#e8506a"), true, -1.0, true)

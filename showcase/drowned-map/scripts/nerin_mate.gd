@@ -31,6 +31,7 @@ var vel: Vector2 = Vector2.ZERO
 var meter: float = 60.0
 var chosen: String = "wave"
 var together: int = 0                      # foes that broke in her ice, for this room
+var led: bool = false                      # she is the one who is played: this node only keeps her water
 var _trail: Array = []                     # [place, floor under him]
 var _going: bool = false
 var _steps_aside: float = 0.0              # which way she makes room for him
@@ -59,8 +60,12 @@ static func book() -> Dictionary:
 
 
 static func of(g: MapGame) -> NerinMate:
-	var n := NerinMate.new()
-	n.name = "nerin"
+	return dressed(NerinMate.new(), g, "nerin", HOME, TALL)
+
+
+## n comes along in this figure.
+static func dressed(n: NerinMate, g: MapGame, name_: String, home: String, tall: float) -> NerinMate:
+	n.name = name_
 	n.game = g
 	n.hero = g.stage.remi
 	_tale = g.tale
@@ -88,7 +93,7 @@ static func of(g: MapGame) -> NerinMate:
 	n.meter = float(g.tale.now.get("nerin_meter", book().meter.starts))
 	n.chosen = str(g.tale.now.get("nerin_skill", "wave"))
 	n.comes()
-	PntSkin.wear(n, HOME, MapStage.TALL * TALL)
+	PntSkin.wear(n, home, MapStage.TALL * tall)
 	MapStage.plain(n.skin)
 	n.hero.connected_hit.connect(n._hit)
 	return n
@@ -134,6 +139,9 @@ func state() -> Dictionary:
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(hero) or game.stage == null:
 		return
+	if led:
+		_is_led()
+		return
 	if ActStep.running():
 		_t += 1
 		_records()
@@ -151,6 +159,27 @@ func _physics_process(_delta: float) -> void:
 		_light_her()
 		skin.show_state(state())
 		_hand = _hand_at()
+	_over.queue_redraw()
+
+
+## She stands where the hero stands, for she is the hero.
+func _is_led() -> void:
+	position = hero.position
+	facing = float(hero.facing)
+	vel = hero.vel
+	on_floor = hero.on_floor
+	_air = 0
+	_bubble = 0.0
+	if ActStep.running():
+		_t += 1
+		_hand = game.form.hand()
+		var tall := float(hero.feel.size.y)
+		var to := position + Vector2(-facing * 0.46, -1.20) * tall
+		_floats = to if _floats == Vector2.INF or _floats.distance_to(to) > 2.0 * tall else _floats.lerp(to, 0.16) + vel * 0.80
+		if nearest() != null:
+			meter = minf(meter + float(book().meter.fills), float(book().meter.most))
+		_casts = ""
+		_moves_water()
 	_over.queue_redraw()
 
 
@@ -258,6 +287,14 @@ func _hit(_name: String, results: Variant) -> void:
 
 ## He wants the skill he chose: now, or as soon as she stands and her hands are free. False: her water is not cold enough for it.
 func calls() -> bool:
+	if led:                                        # her own hands: it comes at once
+		if not can(chosen) or meter < float(row(chosen).cost):
+			SndBox.play("duel_no_mana", self, 0.0)
+			return false
+		meter -= float(row(chosen).cost)
+		_lets_go(chosen)
+		used.emit(chosen)
+		return true
 	if not can(chosen) or meter < float(row(chosen).cost):
 		SndBox.play("duel_no_mana", self, 0.0)
 		return false
@@ -446,7 +483,7 @@ func _tone(c: Color) -> Color:
 
 
 func _paint() -> void:
-	if skin == null or not is_instance_valid(hero):
+	if skin == null or not is_instance_valid(hero) or not visible and not led:
 		return
 	var h := float(hero.feel.size.y)
 	var full := meter / float(book().meter.most)

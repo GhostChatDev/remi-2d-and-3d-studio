@@ -36,7 +36,7 @@ func build() -> void:
 	sheet.add_child(all)
 	var top := HBoxContainer.new()
 	all.add_child(top)
-	var title := look.label(t("map_ui.tree"), 1.35, look.gold)
+	var title := look.label(t("map_ui.tree" if SkillBook.who == "remi" else "map_ui.tree_her"), 1.35, look.gold)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	top.add_child(title)
 	_points = look.label("", 1.1)
@@ -73,7 +73,7 @@ func build() -> void:
 	for b: Button in [look.button(t("map_ui.back"), host.close, "back"), look.button(t("map_ui.tree_forgets", {"n": int(SkillBook.book().forgets)}), _forgets, "forgets")]:
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		last.add_child(b)
-	_shows(_last if _last != "" else str(SkillBook.book().gift))
+	_shows(_last if not SkillBook.row(_last).is_empty() else str(SkillBook.book().gift))
 	_at = 0.0
 
 
@@ -109,7 +109,7 @@ func _paint(b: Button, id: String) -> void:
 	else:
 		b.draw_circle(at, r * 0.62, Color(c, 0.85) if open else Color(LEAD, 0.28), true, -1.0, true)
 		b.draw_circle(at, r * 0.44, Color("#f3e6c4"), true, -1.0, true)
-		if open and g.now.free > 0:
+		if open and SkillBook.points(g) > 0:
 			b.draw_circle(at, r * 0.26, c, true, -1.0, true)
 	var font := look.theme.default_font
 	var said := t("skill." + id)
@@ -129,24 +129,24 @@ func _shows(id: String) -> void:
 	_name.text = "%s   (%s)" % [t("skill." + id), t("map_ui.tree_free") if row.kind == "self" else t("map_ui.tree_cost", {"n": int(row.cost)})]
 	_says.text = t("skill." + id + ".says")
 	_state.text = _stands(id, row)
-	_gift.text = t(GIFTS[row.branch])
+	_gift.text = t(GIFTS[row.branch] + ("" if SkillBook.who == "remi" else "_her"))
 	_gift.modulate.a = 1.0 if SkillBook.many(g, row.branch) >= int(SkillBook.book().gifts[row.branch].needs) else 0.6
 	for branch: String in _heads:
 		_heads[branch].text = "%s  %d / 10" % [t(NAMES[branch]), SkillBook.many(g, branch)]
-	_points.text = t("map_ui.tree_points", {"n": g.now.free})
+	_points.text = t("map_ui.tree_points", {"n": SkillBook.points(g)})
 	for b: Button in _flowers.values():
 		b.queue_redraw()
 
 
 func _stands(id: String, row: Dictionary) -> String:
 	if SkillBook.has(g, id):
-		var i: int = (g.now.get("slots", []) as Array).find(id)
+		var i: int = (g.now.get(SkillBook.slots(), []) as Array).find(id)
 		return t("map_ui.tree_slot", {"n": i + 1, "key": host.button_name("skill_%d" % (i + 1))}) if i >= 0 else t("map_ui.tree_has")
 	if not row.get("ready", true):
 		return t("map_ui.tree_soon")
 	if not SkillBook.is_open(g, id):
 		return t("map_ui.tree_needs", {"n": row.needs, "branch": t(NAMES[row.branch])})
-	return t("map_ui.tree_learn") if g.now.free > 0 else t("map_ui.tree_none")
+	return t("map_ui.tree_learn") if SkillBook.points(g) > 0 else t("map_ui.tree_none")
 
 
 func _press(id: String) -> void:
@@ -157,10 +157,10 @@ func _press(id: String) -> void:
 		_moves_on(id)
 	elif SkillBook.row(id).get("ready", true) and SkillBook.learn(g, id):
 		MapSounds.play("done")
-		var lie: Array = g.now.get("slots", ["", "", ""])
+		var lie: Array = g.now.get(SkillBook.slots(), ["", "", ""])
 		if SkillBook.row(id).kind != "self" and lie.has(""):
 			lie[lie.find("")] = id
-			g.now["slots"] = lie
+			g.now[SkillBook.slots()] = lie
 	else:
 		SndBox.play("duel_no_mana")
 	_shows(id)
@@ -175,11 +175,11 @@ func _forgets() -> void:
 func _moves_on(id: String) -> void:
 	if SkillBook.row(id).kind == "self":
 		return
-	var lie: Array = g.now.get("slots", ["", "", ""])
+	var lie: Array = g.now.get(SkillBook.slots(), ["", "", ""])
 	var from := lie.find(id)
 	var to := (from + 1) % 3
 	if from >= 0:
 		lie[from] = lie[to]
 	lie[to] = id
-	g.now["slots"] = lie
+	g.now[SkillBook.slots()] = lie
 	SndBox.play("menu")

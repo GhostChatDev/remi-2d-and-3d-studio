@@ -7,9 +7,10 @@ extends RefCounted
 ##   MapKeys.name_of("act_jump", false) -> "N"
 
 const FILE: String = "user://drowned_map_keys.cfg"
-const MOVES: Array[String] = ["act_left", "act_right", "act_up", "act_down", "act_jump", "act_attack", "act_dash", "act_guard", "act_shoot", "act_special", "act_aim", "skill_1", "skill_2", "skill_3"]
-const SKILLS: Dictionary = {"skill_1": [0, [KEY_1], TchLayout.AXIS + JOY_AXIS_TRIGGER_RIGHT], "skill_2": [0, [KEY_2], JOY_BUTTON_RIGHT_STICK], "skill_3": [0, [KEY_3], JOY_BUTTON_LEFT_STICK]}       # also on the whirl held, with stroke, spark and leap
+const MOVES: Array[String] = ["act_left", "act_right", "act_up", "act_down", "act_jump", "act_attack", "act_dash", "act_guard", "act_shoot", "act_special", "act_aim", "skill_1", "skill_2", "skill_3", "swap"]
+const SKILLS: Dictionary = {"skill_1": [0, [KEY_1], TchLayout.AXIS + JOY_AXIS_TRIGGER_RIGHT], "skill_2": [0, [KEY_2], JOY_BUTTON_RIGHT_STICK], "skill_3": [0, [KEY_3], JOY_BUTTON_LEFT_STICK], "swap": [0, [KEY_5], JOY_BUTTON_TOUCHPAD]}       # also on the whirl held, with stroke, spark and leap
 const NERIN: String = "nerin"
+const SWAP: String = "swap"                # also L1 and R1 together
 const TAKEN: Array[int] = [KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_Q, KEY_M]            # what the menus need
 const SHORT: Dictionary = {"Left": "<", "Right": ">", "Escape": "Esc", "Control": "Ctrl", "Semicolon": ";", "Comma": ",", "Period": ".", "Slash": "/", "Minus": "-", "Equal": "="}
 

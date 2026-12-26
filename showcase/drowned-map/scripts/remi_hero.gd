@@ -30,6 +30,7 @@ const WADES: float = 0.45
 var air := RemiAir.new()
 var tongue := RemiTongue.new()
 var skill := RemiSkill.new()
+var form: NerinForm = null                 # the two of them: who leads
 var dodge := RemiDodge.new()
 var sharp: int = 0                         # steps in which his next stroke is stronger, after a perfect dodge
 var strolls: bool = false
@@ -234,6 +235,8 @@ const DARTS: float = 0.135                 # body heights a step, stretched out 
 
 func _answer(results: Array[Dictionary]) -> void:
 	super(results)
+	if form != null and form.leads:
+		form.hits(attack.name if attack != null else "", results)
 	if skill.now == "":
 		skill.gain(float(SkillBook.book().mana.hit) * results.size())
 	if gifts.has("dew") and CmbCounter.current != null:
@@ -445,4 +448,6 @@ func state() -> Dictionary:
 		"stand":
 			if s.clip == "run" and (strolls or in_water):
 				s.clip = "wade" if in_water else "walk"
+	if form != null and form.shown:
+		form.tells(s)
 	return s

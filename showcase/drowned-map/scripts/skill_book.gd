@@ -6,16 +6,46 @@ extends RefCounted
 ## haste, run, roll, crit, flow, damage, thrift, xp, starts, firm: parts of one. health, mana, ward (steps), rises, breath: whole numbers.
 
 const FILE: String = "res://game/data/skills.json"
+const HERS: String = "res://game/data/nerin_skills.json"
 const BRANCHES: Array[String] = ["agi", "str", "int"]
 
+static var who: String = "remi"             # whose 30: NerinForm changes it
 static var _all: Dictionary = {}
 static var _gear: Dictionary = {}
 
 
 static func book() -> Dictionary:
-	if _all.is_empty():
-		_all = JSON.parse_string(FileAccess.get_file_as_string(FILE))
-	return _all
+	return book_of(who)
+
+
+static func book_of(whose: String) -> Dictionary:
+	if not _all.has(whose):
+		_all[whose] = JSON.parse_string(FileAccess.get_file_as_string(FILE if whose == "remi" else HERS))
+	return _all[whose]
+
+
+## Points still free: his come with the levels and are counted down; hers are one a level and two.
+static func points(tale: TalGame) -> int:
+	if who == "remi":
+		return tale.now.free
+	var has_: Array = tale.now.skills.filter(func(id: String) -> bool: return book().skills.has(id) and id != book().gift)
+	return maxi(int(tale.now.level) + 2 - has_.size(), 0)
+
+
+## The word of a tale in which stands what lies on the three buttons.
+static func slots() -> String:
+	return "slots" if who == "remi" else "nerin_slots"
+
+
+## Health that the skills of both of them give: the two share it.
+static func health(tale: TalGame) -> int:
+	var was := who
+	var out := int(sums(tale).get("health", 0))
+	who = "nerin" if was == "remi" else "remi"
+	for id: String in tale.now.skills:
+		out += int(row(id).get("gives", {}).get("health", 0))
+	who = was
+	return out
 
 
 static func row(id: String) -> Dictionary:
@@ -39,15 +69,16 @@ static func is_open(tale: TalGame, id: String) -> bool:
 
 
 static func may(tale: TalGame, id: String) -> bool:
-	return tale.now.free > 0 and not has(tale, id) and is_open(tale, id) and bool(row(id).get("ready", true))
+	return points(tale) > 0 and not has(tale, id) and is_open(tale, id) and bool(row(id).get("ready", true))
 
 
 static func learn(tale: TalGame, id: String) -> bool:
 	if not may(tale, id):
 		return false
-	tale.now.free -= 1
+	if who == "remi":
+		tale.now.free -= 1
 	tale.learn(id)
-	tale.more = {"health": sums(tale).get("health", 0)}
+	tale.more = {"health": health(tale)}
 	tale.changed.emit()
 	return true
 
@@ -83,8 +114,9 @@ static func forgets(tale: TalGame) -> bool:
 	tale.bag.pay_in(-int(book().forgets))
 	for id: String in gone:
 		tale.now.skills.erase(id)
-	tale.now.free += gone.size()
-	tale.more = {"health": sums(tale).get("health", 0)}
+	if who == "remi":
+		tale.now.free += gone.size()
+	tale.more = {"health": health(tale)}
 	tale.now.health = mini(tale.now.health, tale.most_health())
 	tale.changed.emit()
 	return true

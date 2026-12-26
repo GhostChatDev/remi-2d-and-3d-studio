@@ -79,8 +79,8 @@
 				{"id": "dark two", "often": 3, "in": [0, 1], "warn": 40, "blows": ["left", "crash"], "beats": [44], "open": 58},
 				{"id": "dark tick", "often": 2, "in": [1], "warn": 34, "blows": ["tick", "tock", "right"], "beats": [21, 34], "open": 52},
 				{"id": "last long", "often": 2, "in": [2], "warn": 32, "blows": ["tick", "tock", "butt", "tick", "turn", "crash"], "beats": [19, 20, 19, 34, 40], "open": 76},
-				{"id": "cast and pull", "often": 3, "in": [0, 1], "warn": 42, "blows": ["thrust", "right", "left"], "beats": [34, 21], "open": 54},
-				{"id": "net", "often": 2.5, "in": [1], "warn": 36, "blows": ["sweep", "over"], "beats": [40], "open": 54},
+				{"id": "cast and pull", "often": 3, "in": [0, 1], "warn": 46, "blows": ["thrust", "right", "left"], "beats": [34, 21], "open": 54},
+				{"id": "net", "often": 2.5, "in": [1], "warn": 46, "blows": ["sweep", "over"], "beats": [40], "open": 54},
 				{"id": "all at once", "often": 2.5, "in": [2], "warn": 32, "blows": ["tick", "tock", "tick", "tock", "butt", "turn"], "beats": [18, 18, 18, 22, 34], "open": 78}
 			],
 			"answers": [

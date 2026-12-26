@@ -1,6 +1,6 @@
 extends TestKit
 ## All of it with keys, from the title to the first lamp: once in a good way, once in a clumsy one. On the way it is saved, left and gone on with.
-##   -- only=good      -- say=1 tells what happened when
+##   -- only=good      -- only=clumsy lead=nerin      -- say=1 tells what happened when
 
 const MOST: int = 60 * 60 * 55          # 14 minutes to the end of the jetties, four for the toll house, five for the nets
 const ROOMS: Array[String] = ["landing", "field", "willow_bank", "broken_lamp", "ditch", "jetties", "toll_house", "nets", "market", "mill_wall", "wood_path", "stag_clearing", "ink_cellar", "high_stair", "tower_roof"]
@@ -50,6 +50,8 @@ func _play(good: bool, slow: bool = false) -> void:
 	var since := 0
 	for i in MOST:
 		await physics_frame
+		if words.get("lead", "") == "nerin" and i % 60 == 0 and game.form != null and not game.form.leads:      # lead=nerin: she goes first as soon as she can
+			game.form.swaps()
 		var room: String = game.tale.now.room
 		if room != "":
 			seen[room] = seen.get(room, i)

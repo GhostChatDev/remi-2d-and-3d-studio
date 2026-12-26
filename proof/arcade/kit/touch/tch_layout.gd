@@ -10,7 +10,7 @@ extends RefCounted
 const AXIS: int = 100                    # numbers from here on are axes (triggers), not buttons
 const CODES: Dictionary = {"A": JOY_BUTTON_A, "B": JOY_BUTTON_B, "X": JOY_BUTTON_X, "Y": JOY_BUTTON_Y, "LB": JOY_BUTTON_LEFT_SHOULDER, "RB": JOY_BUTTON_RIGHT_SHOULDER,
 	"LT": AXIS + JOY_AXIS_TRIGGER_LEFT, "RT": AXIS + JOY_AXIS_TRIGGER_RIGHT, "L3": JOY_BUTTON_LEFT_STICK, "R3": JOY_BUTTON_RIGHT_STICK, 
-	"UP": JOY_BUTTON_DPAD_UP, "DOWN": JOY_BUTTON_DPAD_DOWN, "BACK": JOY_BUTTON_BACK, "START": JOY_BUTTON_START}
+	"UP": JOY_BUTTON_DPAD_UP, "DOWN": JOY_BUTTON_DPAD_DOWN, "PAD": JOY_BUTTON_TOUCHPAD, "BACK": JOY_BUTTON_BACK, "START": JOY_BUTTON_START}
 const SHAPES: Dictionary = {
 	"diamond": {"A": Vector2(0, 1.5), "B": Vector2(1.5, 0), "X": Vector2(-1.5, 0), "Y": Vector2(0, -1.5)},
 	"square": {"X": Vector2(-1.1, -1.1), "Y": Vector2(1.1, -1.1), "A": Vector2(-1.1, 1.1), "B": Vector2(1.1, 1.1)}}

@@ -19,6 +19,7 @@ var hero: ActBody
 var tall: float = 240.0
 var _skin: PntFrogSkin = null
 var wet: bool = false
+var hers: bool = false                     # Nerin leads: no graphite where her water lands
 var tones: Array[Color] = DUST             # of the ground; a place may set its own
 var bits: Array[Dictionary] = []
 var _dice := RandomNumberGenerator.new()
@@ -66,7 +67,9 @@ func _heard(what: String, _how: Dictionary) -> void:
 
 
 func _juice(what: String, at: Vector2, weight: int, dir: Vector2) -> void:
-	if what == "hit":
+	if what == "hit" and hers:
+		splash(at + Vector2(0, tall * 0.1), 0.35 + 0.15 * weight)
+	elif what == "hit":
 		if _skin != null and (_skin.moves as PntFrogMoves).blow == "stone":      # a full stop: it is the point that hits
 			at = PntSolve.seen((_skin.moves as PntFrogMoves).solve.point()) * Vector2(hero.facing, 1) * tall + hero.drawn_at()
 			dir = Vector2.UP

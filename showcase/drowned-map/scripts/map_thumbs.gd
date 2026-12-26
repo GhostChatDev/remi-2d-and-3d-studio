@@ -54,6 +54,8 @@ func _draw() -> void:
 	var i := 0
 	for b: Dictionary in pad.spots.buttons:
 		i += 1
+		if b.name == "PAD" and not TchPad.editing and (not screens.get_parent() is MapGame or (screens.get_parent() as MapGame).form == null):
+			continue                                             # nobody to change with yet
 		var lit: bool = pad._down.has(b.code)
 		var r: float = b.r * (0.92 if lit else 1.0)
 		_sheet(f, b.at, r * Vector2(1.95, 1.62), TURNS[i % TURNS.size()], lit)

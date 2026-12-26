@@ -38,8 +38,8 @@ static func rooms() -> Array:
 
 
 ## His list of blows, with the numbers of what he wears and learned.
-static func list(armed: Dictionary = {}) -> CmbList:
-	var l := CmbList.open(HOME + "data/hero.json")
+static func list(armed: Dictionary = {}, file: String = "data/hero.json") -> CmbList:
+	var l := CmbList.open(HOME + file)
 	if not armed.is_empty():
 		TalLevels.arm(l.data, armed)
 	return l

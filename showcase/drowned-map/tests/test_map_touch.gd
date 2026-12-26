@@ -50,7 +50,7 @@ func _places() -> void:
 			small = minf(small, all[i].r * 2.0)
 			for k in i:
 				apart = minf(apart, all[i].at.distance_to(all[k].at) - all[i].r - all[k].r)
-		check(all.size() == 12 and inside and apart >= 2.0 and small >= 44.0, "%s: %d things, %.1f apart, the smallest %.0f wide" % [phone, all.size(), apart, small])
+		check(all.size() == 13 and inside and apart >= 2.0 and small >= 44.0, "%s: %d things, %.1f apart, the smallest %.0f wide" % [phone, all.size(), apart, small])
 
 
 func _runs() -> void:

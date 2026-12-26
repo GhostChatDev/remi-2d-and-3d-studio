@@ -63,11 +63,15 @@ func may(id: String) -> bool:
 		"healing_colour": return hero.hp < hero.feel.max_hp
 		"leaf_step": return nearest(hero.position, SEES * hero.feel.size.y) != null
 		"bark": return bark <= 0
+		"water_coat": return hero.skill.mate == null or not hero.skill.mate.arts.coat
 	return true
 
 
 func begins(id: String) -> void:
 	var tall := float(hero.feel.size.y)
+	if hero.skill.mate != null and NerinMate.book().skills.has(id):
+		hero.skill.mate._lets_go(id)
+		return
 	match id:
 		"leaf_step": _steps_behind(tall)
 		"bark":

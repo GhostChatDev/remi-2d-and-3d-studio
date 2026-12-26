@@ -31,6 +31,7 @@ var most: float = 100.0
 var thrift: float = 0.0
 var slots: Array[String] = ["", "", ""]
 var wish: int = 0
+var _id: String = ""                       # as it is called in the book of who leads
 var now: String = ""                       # the one he is in
 var _rising: int = 0
 var _bands: Array[Dictionary] = []         # {node, at, age, kind, side, done}
@@ -76,6 +77,12 @@ func tries() -> bool:
 	_was_held = hero.held
 	var which := wish - 1
 	wish = 0
+	if hero.form != null and hero.held & ActInput.SPECIAL and hero.held & ActInput.AIM and fresh & (ActInput.AIM | ActInput.SPECIAL):
+		for bit: int in [ActInput.AIM, ActInput.SPECIAL]:
+			if hero.buf.has(bit):
+				hero.press(bit)
+		hero.form.swaps()
+		return false
 	if mate != null and hero.held & ActInput.SPECIAL and fresh & ActInput.DASH:
 		hero.press(ActInput.DASH)
 		mate.calls()
@@ -98,31 +105,32 @@ func uses(id: String) -> bool:
 		SndBox.play("duel_no_mana", hero, 0.0)
 		refused.emit(id)
 		return false
-	if arts != null and not arts.may(id):
+	if arts != null and not arts.may(SkillBook.row(id).get("does", id)):
 		SndBox.play("duel_no_mana", hero, 0.0)
 		return false
 	mana -= cost(id)
-	now = id
+	_id = id
+	now = SkillBook.row(id).get("does", id)
 	hero.forgets()
 	if hero.stick.x != 0:
 		hero.facing = hero.stick.x
 	_from = hero.position
 	_quake = false
-	if id == "pencil_slam" and hero.on_floor:
+	if now == "pencil_slam" and hero.on_floor:
 		_rising = int(RISE.y)
 		hero.go("air")
 		hero.on_floor = false
 		hero.vel = Vector2(0.0, -RISE.x * float(hero.feel.size.y))
 		SndBox.play("duel_slash_1", hero, 0.03)
 	else:
-		_begins(id)
+		_begins(now)
 	used.emit(id)
 	return true
 
 
 func _begins(id: String) -> void:
 	hero.go("stand" if hero.on_floor else "air")
-	_move = SkillBook.row(id).move
+	_move = SkillBook.row(_id).move
 	_cast = false
 	if id == "leaf_step":                       # first he is gone, then he strikes
 		arts.begins(id)
@@ -265,6 +273,8 @@ func puff(at: Vector2, side: int) -> void:
 
 func _throws(kind: String, at: Vector2, v: Vector2, many: int, later: int = 0) -> void:
 	var tall := float(hero.feel.size.y)
+	if hero.form != null and hero.form.leads:
+		kind = "drop"
 	for i in many if not ActJuice.calm else 1:
 		if _bits.size() >= MOST_BITS:
 			_bits.pop_front()

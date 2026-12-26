@@ -1,0 +1,76 @@
+{
+	"format": 1,
+	"say": ["Nerin's list, when she leads: the same words as data/hero.json, so the same rows of buttons. Everything reaches 200 px (0.84 of 240) and is a little quicker; she steps further in.", "How it looks: art/nerin/poses.txt (a pose of the same name) and STROKES in scripts/nerin_form.gd."],
+	"base": "painted",
+	"timing": {"pause": 12, "row_waits": 26, "float": 15, "float_pull": 0.15, "float_most": 120, "apart": 0.2, "helps_turn": 1.3, "roll_out": 12, "long_row": 10, "long_row_freeze": 2},
+	"ground": {"hit": "tip", "hit, hit": "swing", "hit, hit, hit": "eraser_end", "hit, hit, hit, hit": "great_swing", "hit, hit, wait hit": "cross_out", "hit, hit, hit, wait hit": "great_round", "up hit": "upstroke", "down hit": "underline", "dash hit": "dart", "scoop hit": "cartwheel", "spring hit": "fountain", "whip hit": "great_round"},
+	"air": {"hit": "round_stroke", "hit, hit": "air_stroke_1", "hit, hit, hit": "air_stroke_2", "hit, hit, hit, hit": "over_stroke", "up hit": "lift_stroke", "down hit": "full_stop", "dash hit": "air_dart"},
+	"moves": {
+		"tip": {"say": "An open hand draws a blade of water down before her", "clip": "sword_1", "weight": "mid", "damage": 8, "startup": 5, "active": 3, "recovery": 12, "reach": [-0.2, 0.84], "high": [0.05, 1.0], "steps_in": 0.46, "knock": 1.2, "stun": 20, "pop": 0.4, "go_on": 8, "go_on_miss": 11, "jump": 10, "roll": 9},
+		"swing": {"say": "And back up with the other hand", "clip": "sword_2", "weight": "mid", "damage": 8, "startup": 8, "active": 3, "recovery": 12, "reach": [-0.2, 0.84], "high": [0.05, 1.0], "steps_in": 0.42, "knock": 1.2, "stun": 30, "pop": 0.4, "go_on": 11, "go_on_miss": 13, "jump": 12, "roll": 11},
+		"eraser_end": {"say": "Both palms: a push of water", "clip": "sword_3", "weight": "heavy", "damage": 10, "startup": 8, "active": 3, "recovery": 13, "reach": [-0.2, 0.84], "high": [0.0, 1.15], "steps_in": 0.61, "knock": 1.5, "stun": 34, "pop": 0.4, "go_on": 11, "go_on_miss": 13, "jump": 12, "roll": 11},
+		"great_swing": {"say": "She leaps, and an arc of ice comes down", "clip": "sword_final", "weight": "finisher", "damage": 18, "startup": 13, "active": 4, "recovery": 25, "reach": [-0.2, 0.84], "high": [0.0, 1.35], "steps_in": 0.71, "knock": 7.0, "lifts": 0.55, "pop": 0.5, "stun": 40, "bowls": true, "jump": 25, "roll": 23},
+		"cross_out": {"say": "Arms crossed and flung open: two blades of ice", "clip": "sword_2", "weight": "heavy", "damage": 11, "startup": 6, "active": 14, "recovery": 15, "reach": [-0.2, 0.84], "high": [0.0, 1.3], "steps_in": 0.56, "knock": 2.2, "lifts": 0.3, "pop": 0.45, "stun": 40, "cracks": 3, "jump": 19, "roll": 18, "hits": 2},
+		"upstroke": {"say": "Water scooped up from the ground, they go up with it", "clip": "sword_up", "weight": "heavy", "damage": 8, "startup": 7, "active": 5, "recovery": 11, "reach": [-0.2, 0.84], "high": [0.0, 1.65], "steps_in": 0.46, "knock": 0.3, "lifts": 1.5, "pop": 0.6, "stun": 40, "follow": 1.45, "jump": 8, "roll": 11},
+		"underline": {"say": "Low, once round herself, a ring over the ground", "clip": "sweep", "weight": "heavy", "damage": 9, "startup": 5, "active": 5, "recovery": 11, "reach": [-0.8, 0.84], "high": [0.0, 0.4], "knock": 0.8, "lifts": 0.5, "pop": 0.4, "stun": 30, "go_on": 11, "jump": 10, "roll": 10},
+		"round_stroke": {"say": "A turn in the air with the water round her", "clip": "sword_air", "weight": "mid", "damage": 8, "startup": 3, "active": 9, "recovery": 9, "reach": [-0.8, 0.84], "high": [-0.35, 1.5], "knock": 0.35, "stun": 28, "pop": 0.45, "go_on": 11, "go_on_miss": 12, "jump": 9, "roll": 9},
+		"air_stroke_1": {"say": "Down across in the air", "clip": "sword_air", "weight": "mid", "damage": 7, "startup": 7, "active": 4, "recovery": 8, "reach": [-0.2, 0.84], "high": [-0.35, 1.2], "knock": 0.35, "stun": 26, "pop": 0.4, "go_on": 11, "go_on_miss": 14, "jump": 11, "roll": 11},
+		"air_stroke_2": {"say": "And back up", "clip": "sword_air_2", "weight": "mid", "damage": 7, "startup": 6, "active": 4, "recovery": 8, "reach": [-0.2, 0.84], "high": [-0.35, 1.2], "knock": 0.35, "stun": 26, "pop": 0.4, "go_on": 11, "go_on_miss": 13, "jump": 11, "roll": 11},
+		"over_stroke": {"say": "Both hands from over her head", "clip": "sword_air_3", "weight": "heavy", "damage": 9, "startup": 9, "active": 4, "recovery": 11, "reach": [-0.2, 0.84], "high": [-0.4, 1.3], "knock": 0.4, "stun": 30, "pop": 0.45, "jump": 13, "roll": 13, "down": 9.0},
+		"dart": {"say": "She slides ahead behind her own water", "clip": "sword_3", "weight": "heavy", "damage": 10, "startup": 8, "active": 5, "recovery": 12, "reach": [-0.2, 0.84], "high": [0.05, 1.05], "steps_in": 1.76, "knock": 2.2, "lifts": 0.25, "stun": 34, "pop": 0.4, "go_on": 13, "go_on_miss": 18, "jump": 14, "roll": 14},
+		"cartwheel": {"say": "Over her hands, and the water goes round with her", "clip": "sword_final", "weight": "mid", "damage": 5, "startup": 8, "active": 13, "recovery": 11, "reach": [-0.75, 0.84], "high": [0.0, 1.35], "steps_in": 1.36, "knock": 1.0, "lifts": 0.35, "pop": 0.4, "stun": 32, "hits": 3, "cost": 0.6, "go_on": 21, "go_on_miss": 25, "jump": 21, "roll": 21},
+		"fountain": {"say": "She turns herself up, a fountain round her", "clip": "sword_up", "weight": "heavy", "damage": 6, "startup": 8, "active": 8, "recovery": 11, "reach": [-0.75, 0.84], "high": [0.0, 1.8], "knock": 0.3, "lifts": 1.7, "pop": 0.6, "stun": 42, "hits": 2, "cost": 0.6, "follow": 1.6, "jump": 15, "roll": 16},
+		"great_round": {"say": "Twice round, arms wide: a whirlpool", "clip": "sweep", "weight": "finisher", "damage": 9, "startup": 10, "active": 11, "recovery": 16, "reach": [-0.84, 0.84], "high": [0.0, 1.1], "knock": 5.5, "lifts": 0.5, "pop": 0.45, "stun": 40, "hits": 2, "cracks": 2, "bowls": true, "jump": 24, "roll": 22},
+		"air_dart": {"say": "Stretched out in the air, water before her palm", "clip": "sword_air", "weight": "heavy", "damage": 9, "startup": 6, "active": 7, "recovery": 10, "reach": [-0.2, 0.84], "high": [-0.1, 0.95], "steps_in": 1.46, "knock": 1.2, "stun": 30, "pop": 0.45, "hop": 0.16, "once": true, "go_on": 13, "go_on_miss": 17, "jump": 13, "roll": 13},
+		"wind_dash": {"skill": true, "say": "Skill: she is a wave herself, right through them", "clip": "sword_3", "weight": "heavy", "damage": 9, "startup": 5, "active": 14, "recovery": 12, "reach": [-0.2, 0.84], "high": [0.0, 1.2], "knock": 0.8, "lifts": 0.55, "pop": 0.5, "stun": 40, "hits": 3, "cracks": 2, "jump": 20, "roll": 20},
+		"pencil_slam": {"skill": true, "say": "Skill: down with both hands, ice stands up on both sides", "clip": "sword_down", "weight": "finisher", "damage": 14, "startup": 5, "active": 60, "recovery": 16, "reach": [-0.2, 0.84], "high": [0.0, 0.8], "knock": 2.0, "dive": 22.0, "down": 20.0, "stun": 44, "quake": 2.1, "cracks": 3},
+		"ink_wave": {"skill": true, "say": "Skill: a push of water", "clip": "sword_2", "weight": "heavy", "damage": 6, "startup": 10, "active": 4, "recovery": 16, "reach": [-0.2, 0.84], "high": [0.0, 1.2], "knock": 1.5, "lifts": 0.3, "stun": 34, "pop": 0.4, "jump": 19, "roll": 18},
+		"lift_stroke": {"say": "Lifts them once more", "clip": "sword_up", "weight": "mid", "damage": 7, "startup": 4, "active": 5, "recovery": 9, "reach": [-0.2, 0.84], "high": [-0.2, 1.6], "knock": 0.3, "lifts": 0.7, "pop": 0.7, "stun": 30, "hop": 0.45, "once": true, "go_on": 10, "jump": 10},
+		"full_stop": {"say": "Down like a drop, and where it lands it splashes", "clip": "sword_down", "weight": "finisher", "damage": 12, "startup": 7, "active": 60, "recovery": 13, "reach": [-0.2, 0.84], "high": [0.0, 0.6], "knock": 2.0, "dive": 16.5, "down": 17.0, "stun": 40, "quake": 1.2, "go_on": 63, "jump": 63}
+	},
+	"quake": {"damage": 5, "lifts": 0.45, "knock": 1.6, "stun": 30, "cost": 1.0},
+	"bowl": {"damage": 8, "lifts": 0.45, "knock": 4.0, "stun": 34, "cost": 1.0, "from": 4.5, "wall_damage": 6},
+	"sparks": {
+		"every": 20,
+		"most_marks": 5,
+		"marks_last": 300,
+		"kinds": {
+			"ember": {"say": "Flies straight, seeks a little, sticks", "colour": "#ffc452", "damage": 4, "speed": 7.0, "seeks": 0.09, "lives": 50, "burst": 6},
+			"skip": {"say": "Jumps on to the next foe, three times", "colour": "#7fe3ff", "damage": 2, "speed": 7.0, "seeks": 0.12, "lives": 50, "burst": 4, "jumps": 3, "jumps_far": 2.2},
+			"seed": {"say": "Grows while it sticks: after four seconds it bursts four times as strong, and over whoever stands near", "colour": "#b8f07a", "damage": 1, "speed": 5.0, "seeks": 0.07, "lives": 60, "burst": 4, "grows": 3.0, "grows_in": 240, "burst_far": 0.8}
+		}
+	},
+	"spin": {
+		"meter": 100,
+		"needs": 30,
+		"drains": 40.0,
+		"refills": 20.0,
+		"windup": 11,
+		"every": 6,
+		"damage": 2,
+		"far": 0.84,
+		"walks": 0.3,
+		"stun": 12,
+		"pulls_from": 2.5,
+		"pulls": 3.5,
+		"burst_every": 8,
+		"bursts_near": 1.4,
+		"storm": 4,
+		"storm_most": 24,
+		"storm_far": 1.9,
+		"storm_damage": 1,
+		"storm_every": 9,
+		"end": {"damage": 8, "weight": "heavy", "knock": 5.0, "lifts": 0.6, "stun": 36, "after": 40}
+	},
+	"counter": {
+		"lasts": 120,
+		"rewards": [
+			{"at": 25, "id": "ripple", "xp": 0.1, "meter": 10},
+			{"at": 50, "id": "wave", "xp": 0.25, "meter": 20},
+			{"at": 100, "id": "flood", "xp": 0.5, "heal": 0.05, "meter": 30}
+		],
+		"ranks": [0, 40, 100, 180, 280],
+		"fades": 6.0,
+		"looks_back": 8
+	}
+}
