@@ -47,6 +47,7 @@ func run() -> void:
 	s._goes(1)
 	_takes(1.0, 20)
 	check(s.level == 1, "a pause while a room is loaded says nothing: %d" % s.level)
+	_hitches()
 	s.thirty(true)
 	check(Engine.max_fps == ActScaler.HALF and 1.0 / Engine.max_fps > 1.0 / 60.0 * 1.5 and 1.0 / Engine.max_fps < 1.0 / 30.0, "30 pictures a second on a screen of 60, and none left out")
 	_takes(1.0 / 30.0, 1500)
@@ -63,6 +64,26 @@ func run() -> void:
 	root.add_child(pixels)
 	pixels.part = 0.5
 	check(pixels.small.size == ActPixelView.SIZE, "a picture of pixels is never made smaller")
+
+
+## One stutter, or a room that loads, is not held against the machine; a steady 30 is tried again in a new room.
+func _hitches() -> void:
+	s.choose("auto")
+	s._goes(1)
+	_takes(1.0 / 60.0, 200)
+	s.times(0.24)
+	_takes(1.0 / 60.0, ActScaler.LOOKS * 2)
+	check(s.level <= 1, "one long stutter does not take a level away: %d" % s.level)
+	s._goes(3)
+	_takes(1.0 / 40.0, 400)
+	check(s.steady, "too slow on the smallest: 30")
+	s.settles()
+	check(not s.steady and Engine.max_fps == s.whole, "a new room: 60 gets another chance")
+	for i in ActScaler.SETTLES - 1:
+		s.times(1.0 / 20.0)
+	check(not s.steady, "and what stutters in the first seconds does not count")
+	s.choose("auto")
+	s._goes(1)
 
 
 func _takes(delta: float, n: int) -> void:

@@ -302,6 +302,8 @@ func is_dark() -> bool:
 
 ## The room he is in now, everything as it was left.
 func build() -> void:
+	if scaler != null:
+		scaler.settles()                        # a room that loads stutters; that says nothing about the phone
 	_empty()
 	var n := tale.now
 	var row: Dictionary = MapStage.book()[n.room]

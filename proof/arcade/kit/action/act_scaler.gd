@@ -11,6 +11,8 @@ signal changed(level: int)
 const PARTS: Array[float] = [1.0, 0.82, 0.67, 0.5]        # of each side of the picture
 const CHOICES: Dictionary = {"auto": -1, "fine": 0, "middle": 1, "fast": 3, "ultra": 0, "high": 1, "medium": 2, "low": 3}
 const LOOKS: int = 50                      # pictures that are timed together
+const HITCH: float = 1.0 / 20.0            # one picture counts no longer than this: a single stutter says nothing about the machine
+const SETTLES: int = 120                   # pictures after a new room that say nothing: its pictures are made and its shaders built then
 const SLOW: float = 1.0 / 55.0             # seconds for one of them that are too long: a level down
 const QUICK: float = 1.0 / 58.0            # and so quick that the level above is tried
 const WAITS: int = 14                      # looks in a row that were quick before that
@@ -69,6 +71,17 @@ func paces(most: int) -> void:
 	thirty(most == 30)
 
 
+## A new room, or anything else that took long: the next pictures say nothing, and a steady 30 gets another chance at more. A level
+## that was too slow stays tried (_worst): only the number of pictures a second is tried again.
+func settles() -> void:
+	if steady:
+		thirty(false)
+	_n = -SETTLES
+	_took = 0.0
+	_quick = 0
+	_slow = 0
+
+
 ## 30 pictures a second: half the work, for the battery.
 func thirty(yes: bool) -> void:
 	steady = false
@@ -104,7 +117,7 @@ func times(delta: float) -> void:
 	_n += 1
 	if _n <= 0:
 		return
-	_took += delta
+	_took += minf(delta, HITCH)
 	if _n < LOOKS:
 		return
 	var each := _took / _n
