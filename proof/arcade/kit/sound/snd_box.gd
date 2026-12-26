@@ -134,6 +134,15 @@ static func put(player: Node, at: Variant) -> void:
 		player.max_distance = maxf(REACH, (Engine.get_main_loop() as SceneTree).root.get_visible_rect().size.x * 1.25)
 
 
+## play(), and at once as loud as its place says. The engine (4.7) starts a sound with a place before it has worked out how loud it is there, and puts that right
+## one step later: the first moment of every blow was silent, or as loud as the last sound of this player. So its two steps are taken here, now.
+static func begin(player: Node) -> void:
+	player.play()
+	if player is AudioStreamPlayer2D and player.is_inside_tree():
+		player.notification(Node.NOTIFICATION_INTERNAL_PHYSICS_PROCESS)      # it starts
+		player.notification(Node.NOTIFICATION_INTERNAL_PHYSICS_PROCESS)      # and it is given its loudness
+
+
 static func silent() -> bool:
 	return DisplayServer.get_name() == "headless" and not always
 
@@ -185,7 +194,7 @@ func _start(id: String, stream: AudioStream, at: Variant, pitch: float) -> void:
 	player.volume_db = _levels.get(id, 0.0)
 	player.pitch_scale = 1.0 + _rng.randf_range(-pitch, pitch)
 	put(player, at)
-	player.play()
+	begin(player)
 
 
 ## A free player of a pool, or the one that started longest ago. Players are made when first needed.
@@ -217,7 +226,7 @@ func _cross(stream: AudioStream, fade: float) -> void:
 	player.stream = stream
 	player.volume_db = MUSIC_DB
 	add_child(player)
-	player.play()
+	begin(player)
 	_music.append(player)
 
 

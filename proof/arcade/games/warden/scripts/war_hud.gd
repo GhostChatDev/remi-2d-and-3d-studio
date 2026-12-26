@@ -183,6 +183,7 @@ func _status() -> void:
 ## The mark of the lock, small bars over the hurt, the wide bar of the last warden.
 func _foes() -> void:
 	var eye: Camera3D = game.camera.eye
+	var seen: Rect2 = get_viewport_rect().grow(80.0)      # who stands right beside the camera lies millions of px away: no mark is drawn there, and none can be
 	for f: WarActor in game.fight.foes:
 		if not is_instance_valid(f) or f.dead() or f == game.boss:
 			continue
@@ -191,14 +192,15 @@ func _foes() -> void:
 			var over: Vector3 = f.global_position + Vector3(0, 2.05 * f.size, 0)
 			if not eye.is_position_behind(over):
 				var at: Vector2 = eye.unproject_position(over)
-				bar(at + Vector2(-32, -8), 60, 5, float(f.hp) / f.hp_most, 0.0, BLOOD if f.st != "open" else GOLD)
+				if seen.has_point(at):
+					bar(at + Vector2(-32, -8), 60, 5, float(f.hp) / f.hp_most, 0.0, BLOOD if f.st != "open" else GOLD)
 	var l: WarActor = game.hero.lock
 	if l != null and is_instance_valid(l) and not l.dead():
 		var chest: Vector3 = l.body.joint("chest")
 		if not eye.is_position_behind(chest):
 			var at: Vector2 = eye.unproject_position(chest)
 			var r: float = 7.0 + sin(_t * 0.12)
-			for i in 4:
+			for i in 4 if seen.has_point(at) else 0:
 				var d: Vector2 = Vector2.from_angle(TAU * i / 4.0)
 				draw_colored_polygon(PackedVector2Array([at + d * r, at + d * (r + 8) + d.orthogonal() * 3.5, at + d * (r + 8) - d.orthogonal() * 3.5]), PAPER)
 	if game.boss_on and is_instance_valid(game.boss):
