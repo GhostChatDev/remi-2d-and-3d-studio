@@ -3,7 +3,7 @@ extends TalScreen
 ## Settings on a sheet of paper: volumes, voices, letters, motion (full or reduced), easy fights, hold instead of tapping, the buttons. Left and right change a line, a press too.
 
 const LINES: Array = [["graphics", 4], ["fps", 2], ["speed", 1], ["sound", 10], ["music", 10], ["blips", 1], ["big", 3], ["calm", 1], ["easy", 1], ["hold", 1]]
-const SAYS: Array[String] = ["graphics", "fps", "touch_size", "touch_clear", "touch_stick", "calm"]       # each step of these has a word of its own: map_ui.graphics_0 ...
+const SAYS: Array[String] = ["graphics", "fps", "touch_size", "touch_clear", "touch_stick", "calm", "hard"]       # each step of these has a word of its own: map_ui.graphics_0 ...
 const WORDS: Dictionary = {"blips": "voices"}
 
 
@@ -51,6 +51,8 @@ func _lines(all: Control) -> void:
 		if not MapRank.won(g).is_empty() and (g.now.has("again") or not (host.get_parent() is MapGame and (host.get_parent() as MapGame).is_fighting())):
 			all.add_child(look.button(t("map_ui.again"), func() -> void: host.open("again"), "again"))
 		all.add_child(look.button(t("map_ui.deeds") + "  (%d/%d)" % [(g.now.get("deeds", []) as Array).size(), MapDeeds.book().size()], func() -> void: host.open("deeds"), "deeds"))
+	if plays:
+		all.add_child(_line("hard", MapHard.opened()))
 	for line: Array in LINES:
 		all.add_child(_line(line[0], line[1]))
 	all.add_child(look.button(t("map_ui.moves"), func() -> void: host.open("moves"), "moves"))
@@ -64,6 +66,8 @@ func _title() -> String:
 
 
 func _value(word: String) -> int:
+	if word == "hard":
+		return MapHard.of(g)
 	return MapSettings.now[word] if MapSettings.now.has(word) else TalSettings.now[word]
 
 
@@ -111,7 +115,9 @@ func _press(word: String, most: int) -> void:
 
 
 func _change(word: String, most: int, by: int) -> void:
-	if MapSettings.now.has(word):
+	if word == "hard":
+		MapHard.set_(g, posmod(MapHard.of(g) - 1 + signi(by), most) + 1)
+	elif MapSettings.now.has(word):
 		MapSettings.turn(word, signi(by))
 	elif most == 1:
 		TalSettings.put(word, 1 - _value(word))

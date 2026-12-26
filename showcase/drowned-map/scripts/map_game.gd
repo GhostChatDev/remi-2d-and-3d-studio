@@ -317,9 +317,10 @@ func build() -> void:
 	if scaler != null:
 		scaler.settles()                        # a room that loads stutters; that says nothing about the phone
 	_empty()
+	MapHard.begins(tale)
 	var n := tale.now
 	var row: Dictionary = MapStage.book()[n.room]
-	CmbGuard.way = "story" if MapSettings.is_on("easy") else "duel"        # more time to repel, and blows that hurt less
+	CmbGuard.way = _way()                                                  # more time to repel, and blows that hurt less
 	SkillBook.book()
 	tale.more = {"health": SkillBook.health(tale)}
 	stage = MapStage.make(view.world, n.room, {"hour": MapSaves.hour(tale, row.hour), "lamps": bool(row.get("lamps", true)) and not is_dark(), "calm": ActJuice.calm, "list": _list(), "seed": 7 + int(n.day)})
@@ -382,7 +383,7 @@ func _list() -> CmbList:
 
 ## After a screen was shut: other things he wears, other points.
 func _arm() -> void:
-	CmbGuard.way = "story" if MapSettings.is_on("easy") else "duel"
+	CmbGuard.way = _way()
 	_slots()
 	if stage == null or tale.now.room == "" or stage.remi.st == "dead":
 		return
@@ -393,6 +394,23 @@ func _arm() -> void:
 		stage.remi.hp = hp
 		_learned()
 	_health()
+
+
+func _way() -> String:
+	if MapSettings.is_on("easy"):
+		return "story"
+	return "journey" if MapHard.of(tale) == 1 else "duel"
+
+
+## Both stories are won: on the third difficulty that opens the fourth, on the fourth the fifth.
+var _won_said: bool = false
+func _opens_harder() -> void:
+	if not "beat.tower_roof.duel" in tale.now.flags:
+		_won_said = false
+	elif not _won_said:
+		_won_said = true
+		if MapHard.finished(tale):
+			screens.toasts.say(tale.book.t("map_ui.hard_opened", {"what": tale.book.t("map_ui.hard_%d" % MapHard.opened())}))
 
 
 func _health() -> void:
@@ -562,6 +580,7 @@ func _physics_process(_delta: float) -> void:
 	if stage == null or tale.now.room == "" or room == null:
 		_waits()
 		return
+	_opens_harder()
 	if stage.remi.feel.max_hp != tale.most_health():
 		stage.remi.feel.max_hp = tale.most_health()
 	if stage.remi.st != "dead" and not layer.is_closing():      # what he has now, not what the one had who lies there

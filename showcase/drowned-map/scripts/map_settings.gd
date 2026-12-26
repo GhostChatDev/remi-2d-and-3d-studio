@@ -4,8 +4,8 @@ extends RefCounted
 ## How the thumb buttons are: size, how clear, whether the stick comes to the thumb, a short buzz, and where the player moved each one (places).
 ##   MapSettings.read()      MapSettings.is_on("easy")      MapSettings.turn("hold")
 
-const USUAL: Dictionary = {"easy": 0, "hold": 0, "graphics": 0, "fps": 1, "speed": 0, "touch_size": 1, "touch_clear": 0, "touch_stick": 0, "touch_buzz": 1}
-const MOST: Dictionary = {"graphics": 4, "fps": 2, "touch_size": 4, "touch_clear": 3}       # the others are on or off
+const USUAL: Dictionary = {"opened": 3, "easy": 0, "hold": 0, "graphics": 0, "fps": 1, "speed": 0, "touch_size": 1, "touch_clear": 0, "touch_stick": 0, "touch_buzz": 1}
+const MOST: Dictionary = {"opened": 5, "graphics": 4, "fps": 2, "touch_size": 4, "touch_clear": 3}       # the others are on or off
 const PICTURES: Array[String] = ["auto", "low", "medium", "high", "ultra"]
 const PACES: Array[int] = [30, 60, 0]                  # 0: as many as the screen shows
 const SIZES: Array[float] = [0.85, 1.0, 1.15, 1.3, 1.5]

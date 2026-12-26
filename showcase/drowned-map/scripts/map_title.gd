@@ -5,7 +5,8 @@ extends TalScreen
 const PICTURE: String = "res://game/ui/title.webp"
 const COMES: int = 40                    # steps until it is fully there
 
-var mode: String = "press"               # press, "", new, load
+var mode: String = "press"               # press, "", new, load, hard
+var _slot: int = 0                        # the slot a new game goes into, while the difficulty is chosen
 var _t: int = 0
 var _name: TextureRect
 var _press: Label
@@ -13,7 +14,7 @@ var _press: Label
 
 func build() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	var small := mode in ["new", "load"]
+	var small := mode in ["new", "load", "hard"]
 	_name = TextureRect.new()
 	_name.texture = load(PICTURE) if ResourceLoader.exists(PICTURE) else null
 	_name.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -32,6 +33,8 @@ func build() -> void:
 	add_child(all)
 	if mode == "":
 		_first_list(all)
+	elif mode == "hard":
+		_levels(all)
 	else:
 		_slots(all)
 	var top := _name.position.y + _name.size.y + look.size * 0.2
@@ -101,14 +104,15 @@ func _is_good(n: int) -> bool:
 func _new() -> void:
 	var n := MapSaves.free_slot(g)
 	if n > 0:
-		host.start("new", n)
+		_slot = n
+		_to("hard")
 	else:
 		_to("new")
 
 
 func _to(m: String) -> void:
 	mode = m
-	_chosen_id = "slot_1" if m in ["new", "load"] else ""
+	_chosen_id = "slot_1" if m in ["new", "load"] else "hard_%d" % MapHard.USUAL if m == "hard" else ""
 	SndBox.play("select")
 	host.set("_quiet", 3)
 	rebuild()
@@ -139,15 +143,35 @@ func _pick(n: int) -> void:
 		else:
 			host.toasts.say(t("save.empty") if s.is == "empty" else t("save.broken"))
 		return
-	host.ask(t("map_ui.new_over"), [[t("map_ui.yes_new"), func() -> void: host.start("new", n)], [t("map_ui.back"), Callable()]])
+	host.ask(t("map_ui.new_over"), [[t("map_ui.yes_new"), func() -> void:
+		_slot = n
+		_to("hard")], [t("map_ui.back"), Callable()]])
+
+
+## How hard it is to be. What is not open yet says how it is opened.
+func _levels(all: VBoxContainer) -> void:
+	all.add_child(_slip(t("map_ui.hard_which"), Callable(), "which_one"))
+	(all.get_child(all.get_child_count() - 1) as Button).focus_mode = FOCUS_NONE
+	for n in range(1, MapHard.MOST + 1):
+		var open_ := n <= MapHard.opened()
+		var words := "%d  %s   %s" % [n, t("map_ui.hard_%d" % n), t("map_ui.hard_%d_says" % n) if open_ else t("map_ui.hard_%d_locked" % n)]
+		var b := _slip(words, func() -> void:
+			MapHard.pending = n
+			host.start("new", _slot), "hard_%d" % n)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.disabled = not open_
+		b.focus_mode = FOCUS_ALL if open_ else FOCUS_NONE
+		all.add_child(b)
+	all.add_child(_slip(t("map_ui.back"), _to.bind(""), "back"))
 
 
 func first() -> String:
-	return {"": "go_on" if _last() > 0 else "new", "press": ""}.get(mode, "slot_1")
+	return {"": "go_on" if _last() > 0 else "new", "press": "", "hard": "hard_%d" % MapHard.USUAL}.get(mode, "slot_1")
 
 
 func back() -> bool:
-	if mode in ["new", "load"]:
+	if mode in ["new", "load", "hard"]:
 		_to("")
 	return true
 

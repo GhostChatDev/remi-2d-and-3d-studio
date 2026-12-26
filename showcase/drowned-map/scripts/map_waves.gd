@@ -61,6 +61,7 @@ func _welcomes(f: CmbFoe, id: String) -> void:
 		f.data.damage = maxi(1, roundi(float(f.data.damage) * MapSettings.EASY_HURT))
 		f.data.hp = maxi(1, roundi(float(f.data.hp) * MapSettings.EASY_HP))
 		f.hp = int(f.data.hp)
+	MapHard.welcomes(f, play.tale)
 	if MapRank.is_harder(play.tale) and play.tale.now.has("again"):
 		f.data = f.data.duplicate()
 		f.data.damage = roundi(float(f.data.damage) * MapRank.HARDER.y)
@@ -71,7 +72,7 @@ func _welcomes(f: CmbFoe, id: String) -> void:
 			var xp: int = play.tale.book.foes[id].xp
 			play.tale.beat(id)
 			MapDeeds.counts(play.tale, "foes")
-			var more := roundi(xp * float(SkillBook.sums(play.tale).get("xp", 0.0)))
+			var more := roundi(xp * (float(SkillBook.sums(play.tale).get("xp", 0.0)) + MapHard.PAY[MapHard.of(play.tale) - 1] - 1.0))
 			play.tale.levels.add(more)
 			stage.remi.skill.gain(float(SkillBook.book().mana.beaten))
 			if stage.signs != null and stage.signs.numbers != null:
@@ -146,14 +147,14 @@ func _come(row: Dictionary) -> void:
 		stage.remi.skill.fight_begins()
 		grace = GRACE
 		_send_off()
-	turns = int(row.get("turns", 2))
+	turns = MapHard.turns(int(row.get("turns", 2)), play.tale)
 	var places: Array = []
 	if row.has("from"):
 		for x: float in row.from:
 			places.append(Vector2(x, stage.water_at(x) - 330.0))
 	else:
 		places = _beside()
-	var names: Array = row.foes
+	var names: Array = MapHard.more(row.foes, play.tale) if fights else row.foes
 	_still = names.slice(MOST_AT_ONCE) if fights else []
 	var foes := _calls_in(names.slice(0, MOST_AT_ONCE) if fights else names, places)
 	if row.do == "fly":

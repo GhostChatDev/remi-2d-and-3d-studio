@@ -61,6 +61,9 @@ func begins(row: Dictionary) -> void:
 		f.data.damage = roundi(float(f.data.damage) * MapRank.HARDER.y)
 	if MapSettings.is_on("easy"):
 		f.duel.balance.most *= EASY
+	var level := MapHard.of(play.tale) - 1
+	f.duel.balance.most *= MapHard.HEALTH[level]
+	f.data.damage = maxi(1, roundi(float(f.data.damage) * MapHard.HURT[level]))
 	f.duel.stop = false
 	f.rest_left = REST
 	keeper.talk.says("hello", 0, 120)
