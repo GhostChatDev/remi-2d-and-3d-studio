@@ -2,7 +2,7 @@
 
 A Godot 4.7 castle seen from the side: joined rooms, skills that open ways, a seat to rest, a light seen at the beginning and reached at the end. Make it this person's own, step by step.
 
-## First: give hero and foes a look of their own
+## First: give hero and foe a look of their own
 `BODY` in `game/hero_body.gd` and the other `*_body.gd`: colours, bones, parts. Everybody else has these.
 1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=game/hero_body.gd look=shots/look.png clips=idle,run`, LOOK, change, again.
 2. Bake: the same with `out=art/hero` instead of `look=` and `clips=`, then `godot --headless --import`. Before that `check` is red.
