@@ -104,6 +104,10 @@ func _check() -> void:
 	check(own(["check", "test_blind", "test_mini"]) == 0 and "test_blind.gd (1 checks)\n      NOT CHECKED: no screen here" in said and "CHECK: PASS (2 tests, 1 of them could not check all, " in said, "what a test could not check here is told, and it is no fault")
 	DirAccess.remove_absolute(game("tests/test_blind.gd"))
 
+	put("g ame/tests/test_dies.gd", "extends SceneTree\n\n\nfunc _initialize() -> void:\n\t_die.call_deferred()\n\n\nfunc _die() -> void:\n\tvar id := WorkerThreadPool.add_group_task(func(_i: int) -> void: OS.crash(\"on purpose\"), 1)\n\tWorkerThreadPool.wait_for_group_task_completion(id)\n\tquit()\n")
+	check(own(["check", "test_dies"]) == 1 and "handle_crash: Program crashed" in said and "(res://tests/test_dies.gd:" in said, "a test whose engine dies says so, and in which line of the game it was")
+	DirAccess.remove_absolute(game("tests/test_dies.gd"))
+
 	put("g ame/kit/low/low.gd", "class_name Low\nextends RefCounted\n\nvar n: int = 8\n")
 	put("g ame/tests/test_quiet.gd", "extends SceneTree\n\n\nfunc _initialize() -> void:\n\tprint(\"PASS: x\")\n\tvar no: Variant = null\n\t_later.call_deferred()\n\tno.fall()\n\n\nfunc _later() -> void:\n\tprint(\"RESULT: PASS (1 checks)\")\n\tquit(0)\n")
 	put("g ame/tests/test_mute.gd", "extends SceneTree\n\n\nfunc _initialize() -> void:\n\tquit(0)\n")
