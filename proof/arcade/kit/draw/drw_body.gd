@@ -22,7 +22,8 @@ extends RefCounted
 ##            the body is "loose"; "only_loose": it is not there before that
 ##   stretchy arms may grow longer than their bones to hold a load with both hands: for blocks on a cord
 ##   head_still   {"at": 4, "till": 24, "step": 45, "px": [0.2, 0.5]}: the same face, px for px, in every picture. The head stands at `at` degrees until it is
-##            tilted by more than `till`; then it turns in steps. px: where in its px the middle of the head lies. Small faces need it: tilted by some degrees they change
+##            tilted by more than `till`; then it turns in steps. px: where in its px the middle of the head lies. Small faces need it: tilted by some degrees they
+##            change. "lies": [-48, 66]: a trunk that leans farther back or forward than this takes the head along, and the stamps on it turn by quarters
 ##   over     groups that lie before live cloth, such as the near arm and the weapon
 ##   own_moves, own_poses   moves and poses of this body alone, beside the library or in place of one of its names: a new blow gets its picture here.
 ##            moves, poses  another library: "moves": DrwFoeMoves.ALL, "poses": DrwFoeMoves.POSES. Left out: DrwMoves
@@ -143,8 +144,12 @@ func _still_head(s: Dictionary, feet: Vector2) -> Dictionary:
 		return s
 	var how: Dictionary = data.head_still
 	var tilt := wrapf(s.head_deg, -180.0, 180.0)
+	var lies: Array = how.get("lies", [-INF, INF])
+	if s.lean < float(lies[0]) or s.lean > float(lies[1]):
+		tilt = wrapf(s.lean, -180.0, 180.0)
 	var in_px := Vector2(how.px[0], how.px[1]) if how.has("px") else Vector2(0.5, 0.5)
-	return s.merged({"head_deg": float(how.at) + (0.0 if absf(tilt) <= float(how.till) else snappedf(tilt, how.step)),
+	var turn := 0.0 if absf(tilt) <= float(how.till) else snappedf(tilt, how.step)
+	return s.merged({"head_deg": float(how.at) + turn, "head_quarters": int(turn / 90.0),
 		"head": (s.head + feet - in_px).round() + in_px - feet}, true)
 
 
@@ -164,7 +169,14 @@ func _part(ink: DrwInk, part: Dictionary, on: String, side: String, dim: float, 
 		var middle: Vector2 = still.call([0, 0])
 		put = func(p: Array) -> Vector2: return middle + (still.call(p) - middle).rotated(deg_to_rad(part.fly[2] * loose)) + away
 	if part.has("stamp"):
-		ink.stamp(part.stamp, put.call(part.at), part.colours)
+		var quarters: int = s.get("head_quarters", 0) if on == "head" else 0
+		if quarters == 0:
+			ink.stamp(part.stamp, put.call(part.at), part.colours)
+			return
+		for y in part.stamp.size():
+			for x in (part.stamp[y] as String).length():
+				if part.colours.has(part.stamp[y][x]):
+					ink.dot((put.call(part.at) as Vector2).round() + Vector2(x, y).rotated(quarters * PI / 2.0).round(), part.colours[part.stamp[y][x]])
 		return
 	var outlines: Array[PackedVector2Array] = []
 	var how := {"lift": float(part.get("lift", 0.0)) + dim * float(part.get("dim", 1.0))}

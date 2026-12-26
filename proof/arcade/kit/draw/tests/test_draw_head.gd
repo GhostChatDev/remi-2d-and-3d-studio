@@ -14,6 +14,10 @@ func run() -> void:
 	check(_faces(loose, tilts).size() > 1, "without the word it changes with every tilt, as before: %d faces" % _faces(loose, tilts).size())
 	check(_faces(still, [0.0, 60.0, 200.0]).size() == 3, "a fall and a somersault turn it")
 	check(_faces(still, [364.0, 4.0]).size() == 1, "once round is not turned at all")
+	var lying := DrwBody.make(still.data.merged({"head_still": {"at": 4, "till": 24, "step": 45, "lies": [-48, 66]}}, true))
+	var flat := lying.paint(lying.stance({"lean": -86}), PAPER, FEET).image().get_used_rect().size
+	var up := lying.paint(lying.stance({"lean": -20}), PAPER, FEET).image().get_used_rect().size
+	check(absi(flat.x - up.y) <= 2 and absi(flat.y - up.x) <= 2 and flat != up, "who lies on his back has a lying head: %s, upright %s" % [flat, up])
 	var s := _stance(still, 10.0)
 	var before := s.duplicate(true)
 	still.paint(s, PAPER, FEET)
