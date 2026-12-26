@@ -82,7 +82,7 @@ func _moll() -> void:
 	check(there != null and absf(there.position.x - 1160.0) < 30.0, "where she was put, not at the way in: %s" % [there.position if there != null else Vector2.ZERO])
 	var talk := game.tale.talk_to("moll")
 	check(talk != null and talk.id == "moll_first", "she greets him")
-	check(game.tale.book.shops.has("moll") and game.tale.book.shops.moll.sells.has("glass_nib"), "she sells a nib of glass")
+	check(game.tale.book.shops.has("moll") and game.tale.book.shops.moll.sells.has("lamp_heart"), "she sells a lamp heart")
 	game.tale.quests.start("foxes")
 	for i in 5:
 		game.tale.beat("paper_fox")

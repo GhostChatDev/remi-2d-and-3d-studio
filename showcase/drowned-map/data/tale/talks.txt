@@ -709,7 +709,7 @@ moll: moll_first.3    # "Somebody who got here first. Two jobs, if you want them
 	moll: moll_first.6    # "I'll be a little further on. I always am."
 
 == moll_shop
-moll: moll_shop.1    # "Potions, a nib of glass, wings of good paper. Ink for coins."
+moll: moll_shop.1    # "Potions, a warm lamp heart, wings of good paper. Ink for coins."
 > moll_shop.2    # "Show me."
 	* shop moll
 > moll_shop.3    # "Not now."

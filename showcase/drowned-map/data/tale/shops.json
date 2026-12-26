@@ -1,6 +1,6 @@
 {
 	"shops": {
-		"moll": {"keeper": "moll", "sells": {"health_potion": 8, "mana_potion": 6, "honey_cake": 4, "moon_sugar": 2, "glass_nib": 1, "lamp_heart": 1, "paper_wings": 1}, "pays": 0.5, "fills": 0},
+		"moll": {"keeper": "moll", "sells": {"health_potion": 8, "mana_potion": 6, "honey_cake": 4, "moon_sugar": 2, "lamp_heart": 1, "paper_wings": 1}, "pays": 0.5, "fills": 0},
 		"henna": {"keeper": "henna", "sells": {"health_potion": 5, "mana_potion": 4, "berry_cake": 5, "honey_cake": 3, "fish_soup": 2, "ink_tea": 3, "pepper_bun": 2, "moon_sugar": 1}, "pays": 0.4, "fills": 0},
 		"wick": {"keeper": "wick", "sells": {"oak_pencil": 1, "charcoal": 1, "steel_nib": 1, "two_ends": 1, "moon_chalk": 1, "lamp_oil": 1}, "pays": 0.5, "fills": 0},
 		"kesra": {"keeper": "kesra", "sells": {"straw_hat": 1, "lamp_cap": 1, "bell_collar": 1, "rope_belt": 1, "ink_belt": 1, "ferry_belt": 1, "spring_shoes": 1, "umbrella": 1, "hook_line": 1, "kneaded_eraser": 1}, "pays": 0.5, "fills": 0}
