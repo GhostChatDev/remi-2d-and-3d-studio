@@ -142,6 +142,7 @@ func roar() -> void:
 	face_target()
 	go("roar")
 	tell("roar", {"weight": 4})
+	MapSounds.play("growl", position, 0.08)
 	roared.emit(self)
 	ActJuice.shake(0.35)
 

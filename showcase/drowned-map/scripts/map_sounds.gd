@@ -6,12 +6,16 @@ extends RefCounted
 const BOOK: String = "res://game/data/sounds.json"
 const HOME: String = "res://game/sounds/"
 const COMES_BACK: float = 0.6                   # seconds in which a tune that goes on comes in again
+const LINGERS: float = 2.5                      # seconds the fight's tune stays after the last of them fell: the next wave often comes at once
+const AT_ONCE: int = 3                          # steps in which the same noise is one noise: sixteen apples together were a bang
 
 static var book: Dictionary = {}
 static var _loops: Dictionary = {}
 static var _left: Dictionary = {}               # tune -> the second in which it was left
 static var _softly: Tween
 static var said: Array[String] = []             # what was asked for, for tests
+static var _wants: int = 0                      # counts the wishes for a tune: an older one that waits is dropped
+static var _heard: Dictionary = {}              # noise -> the step it was last played
 
 
 static func ready_all() -> void:
@@ -48,6 +52,17 @@ static func _file(word: String) -> AudioStream:
 ## bar again after each fight it sounded like a record that jumps back.
 static func tune(word: String, fade: float = 1.2) -> void:
 	said.append("tune " + word)
+	_wants += 1
+	if SndBox.tune == "map_fight" and bool(book.get("tunes", {}).get(word, {}).get("goes_on", false)):      # back to a room's own tune: not at once
+		var mine := _wants
+		(Engine.get_main_loop() as SceneTree).create_timer(LINGERS).timeout.connect(func() -> void:
+			if mine == _wants:
+				_change(word, fade))
+		return
+	_change(word, fade)
+
+
+static func _change(word: String, fade: float) -> void:
 	if SndBox.tune == "map_" + word:
 		return
 	var now := _playing()
@@ -82,6 +97,10 @@ static func play(word: String, at: Variant = null, pitch: float = 0.05) -> void:
 	if said.size() > 400:
 		said = said.slice(200)
 	if book.get("noises", {}).has(word) and SndBox.has("map_" + word):
+		var now := Engine.get_physics_frames()
+		if _heard.has(word) and now - int(_heard[word]) < AT_ONCE and now >= int(_heard[word]):
+			return
+		_heard[word] = now
 		SndBox.play("map_" + word, at, pitch)
 
 

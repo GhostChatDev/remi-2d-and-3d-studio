@@ -151,6 +151,7 @@ func _come(row: Dictionary) -> void:
 		stage.remi.skill.fight_begins()
 		if stage.remi.st == "stand" and stage.remi.on_floor and stage.skin.moves.act == "" and (stage.remi.form == null or not stage.remi.form.leads):
 			stage.skin.play("staff")                     # as they come he spins his pencil once and stands ready
+			MapSounds.play("twirl", stage.remi.position)
 		grace = GRACE
 		_send_off()
 	turns = MapHard.turns(int(row.get("turns", 2)), play.tale)
