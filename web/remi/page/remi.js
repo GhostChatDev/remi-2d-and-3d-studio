@@ -51,7 +51,11 @@
   }
   function refit() {
     Array.from(acts.children).forEach(function (e) { e.hidden = false; });
-    fit(); bubble.classList.remove('cut');
+    fit(); cut();
+  }
+  /** Are his words longer than there is room? */
+  function cut() {
+    bubble.classList.remove('cut');
     bubble.classList.toggle('cut', !bubble.classList.contains('whole') && words.scrollHeight > words.clientHeight + 1 && getComputedStyle(words).webkitLineClamp !== 'none');
   }
   /** Something else has changed since: what stands below his words is no longer the last thing that Undo takes back. */
@@ -70,6 +74,7 @@
       addEventListener('focusin', function (e) { if (e.target.id !== 'canvas') look(e.target); });
       var lines = ['Tap something beside the game and I change it.', 'You can also write to me, down there.', 'Every game starts small. Mine too.', 'Draw a room. I tell you if nobody can get through.'], n = 0;
       words.addEventListener('click', function () { if (bubble.classList.contains('cut')) { bubble.classList.remove('cut'); bubble.classList.add('whole'); } });      // on a phone his words are cut after a few lines: a tap shows them all
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(cut).observe(words); if (document.fonts && document.fonts.ready) document.fonts.ready.then(cut);      // the letters come a little later, and the place for them changes
       box.addEventListener('click', function () { hop(); say(lines[n++ % lines.length], { pose: 'cheer' }); });
     },
     say: say, clear: clear, refit: refit, settle: settle, remark: remark, pose: pose, hop: hop, look: look,

@@ -43,7 +43,7 @@
       /* It came back as too big already: now the big button is the one that costs nothing, and to pay once more is a choice of its own. */
       var over = button('primary wide', 'agent', '', late(function () { hand(over); })), again = button('quiet wide', 'build', '', late(function () { H.once(words.value, best(ghost.changes().agents, words.value)); }));
       /** Without Ghost Chat's helper: can Remi do all of it by himself? Whoever has picked a builder wants the builder. */
-      var alone = function () { var w = plan(); return !chosen && w.way === 'free' && !w.big.length; };
+      var alone = function () { var w = plan(); return !chosen && (w.way === 'free' && !w.big.length || w.way === 'part'); };
       words.value = o.wishes().join('\n'); change.id = 'changeIt'; go.id = 'handIt';
       words.addEventListener('input', function () { o.wishes(lines(words.value)); show(); });
       words.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); var b = !change.hidden ? change : !over.hidden ? over : again.hidden ? go : view.querySelector('[data-builds]'); if (b) b.click(); } });      // the one that pays once more is never the one for the keys
@@ -54,8 +54,9 @@
       var paid = inside ? 'It opens Ghost Code with the order in the box. You read it, pick a repository, see the price and tap Send. Nothing is paid before that.' : 'They work in Ghost Code, on ghostchat.tech. There you see the price before anything is paid.';
       /** What this one costs, before the tap. */
       function cost(w) {
-        if (!offer) return 'This one I can do myself, right here. It costs nothing.';
+        if (!offer) return w.way === 'part' ? 'What I understand of it I do myself, right here, for free.' : 'This one I can do myself, right here. It costs nothing.';
         if (w.way === 'free') return w.big.length ? 'Part of it I do myself, for free. The rest is a bigger thing for Ghost Code.' : 'This one I can do myself. It costs nothing.';
+        if (w.way === 'part') return 'What I understand of it I do myself, for free. If something is missing then, you can ask for the rest.';
         return w.way === 'answer' ? w.act ? 'That I do myself. It costs nothing.' : 'That I can answer myself. It costs nothing.' : w.told ? 'That one is too big for here.' + (ids.length ? ' Ghost Code can build it. To look costs nothing.' : ' Try it in smaller steps.') : w.way === 'big' ? 'That is a bigger thing: Ghost Code builds it. To look costs nothing.' : priced(offer);
       }
       function show() {
