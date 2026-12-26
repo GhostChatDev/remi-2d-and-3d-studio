@@ -25,6 +25,8 @@ func _draw() -> void:
 			for i in game.menu.size():
 				var word := game.menu_word(i)
 				_big(Vector2(middle.x, menu_box().position.y + 14 + i * LINE), "> %s <" % word if i == game.menu_at else word, 2.0, col.goal if i == game.menu_at else col.ink)
+	if game.room.shows_health(self):
+		return
 	var hero := game.room.hero
 	for i in ceili(hero.feel.max_hp / 2.0):              # one pip is two points
 		draw_rect(Rect2(10 + i * 14, 10, 12, 9), col.line)
@@ -47,10 +49,12 @@ func menu_box() -> Rect2:
 ## In the half of the picture where he is not: nobody wants letters over the light that he has just reached.
 func _words(big: String, small: String, colour: Color) -> void:
 	var picture := get_viewport_rect().size
-	var y := 36.0 if game.room.hero.middle().y - game.room.camera.corner.y > picture.y * 0.5 else picture.y - 112.0
-	draw_rect(Rect2(0, y, picture.x, 76), Color(GameData.COLOURS.line, 0.75))
-	_big(Vector2(picture.x * 0.5, y + 10), big, 5.0, colour)
-	_big(Vector2(picture.x * 0.5, y + 52), small, 2.0, GameData.COLOURS.ink)
+	var small_one := picture.y < 240.0                   # a small picture: smaller letters, or they lie over everybody
+	var high := 46.0 if small_one else 76.0
+	var y := 36.0 if game.room.hero.middle().y - game.room.camera.corner.y > picture.y * 0.5 else picture.y - high - 36.0
+	draw_rect(Rect2(0, y, picture.x, high), Color(GameData.COLOURS.line, 0.75))
+	_big(Vector2(picture.x * 0.5, y + (6 if small_one else 10)), big, 3.0 if small_one else 5.0, colour)
+	_big(Vector2(picture.x * 0.5, y + (30 if small_one else 52)), small, 1.0 if small_one else 2.0, GameData.COLOURS.ink)
 
 
 func _big(at: Vector2, text: String, k: float, colour: Color) -> void:
