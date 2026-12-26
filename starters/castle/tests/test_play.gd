@@ -14,7 +14,7 @@ func run() -> void:
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await frames(30)
-	check(game.mode == GameMain.Mode.TITLE and game.room.hero.position == game.room.map.spawn("P"), "the title waits, the hero behind it too")
+	check(game.mode == GameMain.Mode.TITLE and game.room.hero.position.distance_to(game.room.map.spawn("P")) <= GameData.TILE, "the title waits, the hero behind it too")
 	await tap("act_jump")
 	check(game.mode == GameMain.Mode.PLAY and game.room.hero.on_floor, "jump starts the game, and only that")
 	await frames(120)
@@ -51,4 +51,4 @@ func run() -> void:
 	await frames(30)
 	await tap("act_jump")
 	hero = game.room.hero
-	check(game.mode == GameMain.Mode.PLAY and hero.position.distance_to(game.room.map.spawn("P")) < 4.0 and hero.skills.is_empty() and game.room.foes_left() == game.room.foes.size(), "after the light jump begins it all again: without skills, all foes there")
+	check(game.mode == GameMain.Mode.PLAY and hero.position.distance_to(game.room.map.spawn("P")) <= GameData.TILE and hero.skills.is_empty() and game.room.foes_left() == game.room.foes.size(), "after the light jump begins it all again: without skills, all foes there")

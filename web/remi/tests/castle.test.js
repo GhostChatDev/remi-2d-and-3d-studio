@@ -27,6 +27,11 @@ test('every beginning can be won, and only with the skills that lie in it', () =
     for (const l of need[id]) assert.strictEqual(go(g.room.map((r) => r.replace(l, '.'))).way, null, `${id} without ${l}`);
   }
 });
+test('a start right beside a wall: the game puts him a few px aside, and so does the way finder', () => {
+  const at = keep.room.findIndex((l) => l.includes('P')), beside = keep.room.map((l, y) => (y === at ? '#P' + l.slice(2).replace('P', '.') : l)), found = find(beside);
+  assert.strictEqual(found.start, 'ground'); assert.ok(found.way); assert.strictEqual(C.clean({ ...keep, room: beside }).room[at][1], 'P');
+  const shut = beside.map((l, y) => (y === at - 1 ? l.slice(0, 1) + '####' + l.slice(5) : l)); assert.strictEqual(find(shut).start, 'head', 'under a low roof he can not stand anywhere');
+});
 test('the dial of the second jump counts for the way, and is the number of the game', () => {
   assert.deepStrictEqual([0, 50, 100].map((v) => Math.round(C.body(C.change(keep, { halls: { wings: v } })).air_jump_height * 10) / 10), [60.5, 110, 187]); assert.strictEqual(C.body(C.first()), all.body); assert.strictEqual(C.body(keep).skills.k, 'wall');
   const low = C.change(keep, { halls: { wings: 0 } }); assert.strictEqual(W.find(low.room, C.numbers(low.feel), C.body(low)).way, null, 'a flutter does not reach the claws');

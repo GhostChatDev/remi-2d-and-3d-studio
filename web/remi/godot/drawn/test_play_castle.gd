@@ -15,7 +15,7 @@ func run() -> void:
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await frames(30)
-	check(game.mode == GameMain.Mode.TITLE and game.room.hero.position == game.room.map.spawn("P"), "the title waits, the hero behind it too")
+	check(game.mode == GameMain.Mode.TITLE and game.room.hero.position.distance_to(game.room.map.spawn("P")) <= GameData.TILE, "the title waits, the hero behind it too")
 	await tap("act_jump")
 	check(game.mode == GameMain.Mode.PLAY, "jump starts the game")
 	await frames(60)
