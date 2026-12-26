@@ -58,7 +58,7 @@ func _place() -> void:
 		if not FileAccess.file_exists(baked) or (FileAccess.get_file_as_string(baked).replace("\r\n", "\n") != FileAccess.get_file_as_string(file) if file.ends_with(".json")
 				else Image.load_from_file(ProjectSettings.globalize_path(baked)).get_data() != Image.load_from_file(ProjectSettings.globalize_path(file)).get_data()):
 			other.append(file.get_file())
-	check(other.is_empty(), "art/place shows place.gd and ROOM as they are now %s (if not: bake it again, the first lines of place.gd say how)" % [other])
+	check(other.is_empty(), "art/place shows place.gd and ROOM as they are now %s (if not, bake it again: godot --headless -s kit/stage/tools/stage.gd -- place=res://game/place.gd out=res://art/place, then godot --headless --import)" % [other])
 	var loose: Array = room.map.spawns.get("l", []) + room.map.spawns.get("w", [])
 	loose = loose.map(func(at: Vector2) -> Vector2i: return Vector2i(at) / GameData.TILE - Vector2i(0, 1)).filter(func(c: Vector2i) -> bool: return room.map.kind(c.x, c.y - 1) == ActMap.AIR)
 	check(loose.is_empty(), "every l and w of ROOM is right under a wall or a platform %s" % [loose])

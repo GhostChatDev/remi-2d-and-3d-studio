@@ -29,9 +29,9 @@ test('the room stands there as rows with its signs, and each sign with its colum
     for (const s of Object.keys(rules.signs)) assert.ok(t.includes(`${s} ${s === '.' ? 'air' : rules.signs[s][1].toLowerCase()} (`), kind + ' ' + s);
     for (const [s, n] of Object.entries(rules.most)) assert.ok(n === 1 || t.includes(`at most ${n})`), kind + ' ' + s);
     // put together again it is the same room
-    const back = []; for (const l of t.split('\n')) { const m = /^(\d+)(?:-(\d+))? (all #|[^ ]+)(?:  .*)?$/.exec(l); if (m && (m[3] === 'all #' || m[3].length === rules.wide)) for (let y = +m[1]; y <= +(m[2] || m[1]); y++) back[y] = m[3] === 'all #' ? '#'.repeat(rules.wide) : m[3]; }
+    const back = [], places = (s) => { const row = [...'#' + '.'.repeat(rules.wide - 2) + '#']; for (const p of s.split(' ')) { const [, c, a, b] = /^(\D)(\d+)(?:-(\d+))?$/.exec(p); row.fill(c, +a, +(b || a) + 1); } return row.join(''); }; for (const l of t.split('\n')) { const m = /^(\d+)(?:-(\d+))? (all #|[^ ]+)(?:  .*)?$/.exec(l); if (m && (m[3] === 'all #' || m[3].length === rules.wide)) for (let y = +m[1]; y <= +(m[2] || m[1]); y++) back[y] = m[3] === 'all #' ? '#'.repeat(rules.wide) : m[3]; const p = kind === 'castle' && /^(\d+)(?:-(\d+))? ((?:\D\d+(?:-\d+)? ?)+)$/.exec(l); if (p) for (let y = +p[1]; y <= +(p[2] || p[1]); y++) back[y] = places(p[3].trim()); }      // a castle: the places alone, all of them
     assert.deepEqual(back, g.room, kind);
-    const light = g.room.findIndex((l) => l.includes('G')); assert.match(t, new RegExp(`^${light} .*  .*\\bG${g.room[light].indexOf('G')}\\b`, 'm'));
+    const light = g.room.findIndex((l) => l.includes('G')); assert.match(t, new RegExp(`^${light} .*${kind === 'castle' ? '' : '  .*'}\\bG${g.room[light].indexOf('G')}\\b`, 'm'));
   }
   const small = H.brief(C.change(first, { feel: { jump: 0 } }), {}), big = H.brief(C.change(first, { feel: { jump: 100 } }), {});
   assert.match(small, /jumps 3 cells high/); assert.match(big, /jumps 8 cells high/);

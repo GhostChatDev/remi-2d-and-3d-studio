@@ -61,6 +61,7 @@ function layKinds(own) {
     copy(path.join(from, 'tests/bot.gd'), path.join(to, 'bot.gd'));
     edit(path.join(to, 'data.gd'), [['class_name GameData\n', '']]);
     if (choices.games[id].road) edit(path.join(to, 'road.gd'), [['const MANY: Dictionary', 'static var MANY: Dictionary']]);
+    if (choices.games[id].halls) edit(path.join(to, 'halls.gd'), [['const TIMES: Dictionary', 'static var TIMES: Dictionary']]);
     if (choices.games[id].gun) edit(path.join(to, 'kitchen.gd'), [['const TIMES: Dictionary', 'static var TIMES: Dictionary']]);
   }
 }
@@ -136,7 +137,7 @@ async function projects() {
     const parts = { game: [] }, all = (dir) => fs.readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => !f.startsWith('.godot/') && fs.statSync(path.join(dir, f)).isFile()).sort();
     for (const f of all(plain)) { if (f === 'art/hero.png') continue;      // the running game lays its own there, always
        const m = /^(kit\/(\w+)|tools)\//.exec(f), part = m ? (m[2] ? 'kit-' + m[2] : 'tools') : 'game'; (parts[part] = parts[part] || []).push({ name: f, bytes: fs.readFileSync(path.join(plain, f)) }); }
-    const lent = ['tools/remi.gd', 'web/remi/choices.json', 'starters/side-action/game/data.gd', ...(choices.games[kind].gun ? [`starters/${kind}/game/data.gd`, 'starters/side-action/tests/bot.gd'] : []), ...all(path.join(WEB, 'godot')).filter((f) => /^(heroes|tunes|drawn)\/|^(choices|juice|sounds|way_bot)\.gd$/.test(f)).map((f) => 'web/remi/godot/' + f)];
+    const lent = ['tools/remi.gd', 'web/remi/choices.json', 'starters/side-action/game/data.gd', ...(choices.games[kind].gun || choices.games[kind].halls ? [`starters/${kind}/game/data.gd`, 'starters/side-action/tests/bot.gd'] : []), ...all(path.join(WEB, 'godot')).filter((f) => /^(heroes|tunes|drawn)\/|^(choices|juice|sounds|way_bot)\.gd$/.test(f)).map((f) => 'web/remi/godot/' + f)];
     for (const f of lent) parts.game.push({ name: 'studio/' + f, bytes: fs.readFileSync(path.join(STUDIO, f)) });
     if (kind !== 'side-action') { fs.writeFileSync(path.join(into, 'game-' + kind + '.zip'), await Zip.zip(parts.game, when)); continue; }      // kits and tools are the same
     for (const [part, files] of Object.entries(parts)) fs.writeFileSync(path.join(into, part + '.zip'), await Zip.zip(files, when));

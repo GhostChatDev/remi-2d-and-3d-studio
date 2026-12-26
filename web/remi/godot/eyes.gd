@@ -102,7 +102,7 @@ func _end() -> Vector2i:
 func _things() -> Dictionary:
 	var out := {}
 	for map in _maps():
-		for letter: String in ["o", "f", "y", "r", "B"]:
+		for letter: String in ["o", "f", "y", "r", "B"] + (["j", "k", "s"] if game.room is GameCastle else []):
 			for at: Vector2 in map.spawns.get(letter, []):
 				out.get_or_add(letter, []).append([int(at.x + map.position.x), int(at.y)])
 		for y in map.rows:

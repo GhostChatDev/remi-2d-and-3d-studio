@@ -111,7 +111,7 @@
   }
 
   /** Parts of a remi.json that only some kinds have, each with dials of its own from 0 to 100. */
-  var DIALS = ['road', 'gun'];
+  var DIALS = ['road', 'gun', 'halls'];
   /** Whatever comes in, whole and allowed choices come out. */
   function clean(v) {
     var c = is(v) ? v : {}, first = all.first, part = function (k) { return is(c[k]) ? c[k] : {}; };
@@ -143,7 +143,7 @@
   }
   /** Which parts could not be taken as they were. What is left out is no fault. */
   function mended(v, whole) {
-    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'road', 'gun', 'noises', 'moves'].filter(function (k) {
+    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'road', 'gun', 'halls', 'noises', 'moves'].filter(function (k) {
       if (!has(v, k) || !has(whole, k)) return false;
       if (k === 'moves' || k === 'noises') return !same(v[k], whole[k]);
       return is(whole[k]) ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);
@@ -195,6 +195,21 @@
     return out;
   }
 
-  Remi.choices = { all: all, rules: rules, table: table, clean: clean, newer: newer, kind: kind, read: read, change: change, numbers: numbers, word: word, plain: plain, first: function () { return clean({}); } };
+  /** Dials with their numbers at 0, 50 and 100, as times() in godot/choices.gd: how many times the tested number. */
+  function times(dials, of) {
+    var out = {};
+    Object.keys(dials).forEach(function (k) { var at = of[k][3], v = dials[k] / 50; out[k] = round((v <= 1 ? at[0] + (at[1] - at[0]) * v : at[1] + (at[2] - at[1]) * (v - 1)) * 100) / 100; });
+    return out;
+  }
+  /** The hero's body for way.js. A castle has one of its own: a second jump, as high as its dial says, and the letters of the skills that he has to find first. */
+  function body(game) {
+    var own = all.games[game.kind || 'side-action'].body, out = {};
+    if (!own) return all.body;
+    [all.body, own].forEach(function (from) { Object.keys(from).forEach(function (k) { out[k] = from[k]; }); });
+    out.air_jump_height *= times(game.halls, all.games[game.kind].halls).wings;
+    return out;
+  }
+
+  Remi.choices = { all: all, rules: rules, body: body, table: table, clean: clean, newer: newer, kind: kind, read: read, change: change, numbers: numbers, word: word, plain: plain, first: function () { return clean({}); } };
   if (node) module.exports = Remi.choices;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

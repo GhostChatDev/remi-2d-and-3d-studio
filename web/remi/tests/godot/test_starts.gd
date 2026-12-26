@@ -22,7 +22,7 @@ func run() -> void:
 		await _tell({"do": "choose", "choices": s.game})
 		var full := game.room.hero.hp
 		await _tell({"do": "way", "way": s.way})
-		var took := await _until_over(2400)
+		var took := await _until_over(5400 if game.room is GameCastle else 2400)      # a castle is a longer way
 		if s.id == "hung" and game.room.hero.on_floor:
 			hurt.append("hung: won on the ground?")
 		if game.mode != GameMain.Mode.WON or game.room.hero.hp < full:

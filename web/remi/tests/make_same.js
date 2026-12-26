@@ -9,6 +9,7 @@ const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Mat
 const signs = Object.keys(all.signs), first = all.room.first;
 const wild = () => { let r = first; for (let i = 0; i < 40; i++) r = R.put(r, rnd(60), rnd(24), signs[rnd(signs.length)]).room; return r; };
 const junk = first.map((l, y) => l.split('').map((c, x) => ((x * 7 + y * 5) % 11 === 0 ? 'P' : (x + y) % 9 === 0 ? 'f' : (x * y) % 13 === 0 ? 'Z' : c)).join(''));
+const castles = all.games.castle.starts, halls = () => { let r = castles.towers.game.room; for (let i = 0; i < 90; i++) r = R.put(r, rnd(120), rnd(24), Object.keys(C.rules('castle').signs)[rnd(12)], 'castle').room; return r; };
 const roofs = all.games['run-shoot'].starts, far = C.rules('run-shoot').signs, wet = () => { let r = roofs.yard.game.room; for (let i = 0; i < 90; i++) r = R.put(r, rnd(120), rnd(24), Object.keys(far)[rnd(Object.keys(far).length)], 'run-shoot').room; return r; };
 const own = [{ kind: 'run-shoot' }, { kind: 'run-shoot', room: first, gun: { power: 900, rate: -3, kick: '7', bells: 1 }, road: { foes: 3 } }, { kind: 'run-shoot', room: roofs.chimney.game.room, gun: 'x' }, { room: roofs.yard.game.room }, { kind: 'endless-run', room: roofs.yard.game.room }, { room: first.map((l) => l.replace('f', 'B').replace('o', 'y')) },
   { kind: 'run-shoot', room: roofs.yard.game.room.map((l, y) => (y === 5 ? '#' + 'yrBfo'.repeat(23) + 'yB#' : y === 22 ? '#'.repeat(120) : l)) }, { kind: 'run-shoot', room: roofs.yard.game.room.map((l) => l.replace('B', '.')) }];
@@ -52,9 +53,10 @@ function main() {
     if (k && met.length < 24) met.push(['foes ' + met.length, { remi: 1, room: q, feel: w.feel }]);
   }
   const guarded = (r) => R.put(R.put(R.put(r, 30, 21, 'f').room, 52, 21, 'f').room, 40, 21, '^').room, light = (r) => R.put(r, 55, 21, 'G').room;
-  const starts = Object.entries(all.starts).map(([id, s]) => [id, { remi: 1, ...s.game }]).concat(Object.entries(roofs).map(([id, s]) => [id, { kind: 'run-shoot', ...s.game }])).concat([['guarded', { remi: 1, room: guarded(light(R.empty())) }], ['three in a row', { remi: 1, room: [44, 47, 50].reduce((r, x) => R.put(r, x, 21, 'f').room, light(R.empty())) }], ['ledge', { remi: 1, room: edge }], ['hung', { remi: 1, room: hung }]], met)
-    .map(([id, g]) => { const game = C.clean(g); return { id, game, way: W.find(game.room, C.numbers(game.feel), all.body).way }; });
+  const starts = Object.entries(all.starts).map(([id, s]) => [id, { remi: 1, ...s.game }]).concat(Object.entries(roofs).map(([id, s]) => [id, { kind: 'run-shoot', ...s.game }])).concat(Object.entries(castles).map(([id, s]) => [id, { kind: 'castle', ...s.game }])).concat([['guarded', { remi: 1, room: guarded(light(R.empty())) }], ['three in a row', { remi: 1, room: [44, 47, 50].reduce((r, x) => R.put(r, x, 21, 'f').room, light(R.empty())) }], ['ledge', { remi: 1, room: edge }], ['hung', { remi: 1, room: hung }]], met)
+    .map(([id, g]) => { const game = C.clean(g); return { id, game, way: W.find(game.room, C.numbers(game.feel), C.body(game)).way }; });
   for (let i = 0; i < 6; i++) { const g = { kind: 'run-shoot', room: wet() }; same.clean.push([g, C.clean(g)]); }          // last, so that the rooms above stay the same ones
+  for (let i = 0; i < 4; i++) { const g = { kind: 'castle', room: halls(), halls: { wings: rnd(130), foes: -rnd(9), harm: 'x' } }; same.clean.push([g, C.clean(g)]); }
   const aims = { aim_f: C.table().aim_f.keys, air_up: [{ at: 9, pose: { lean: 400, reach: 0 } }], run: [{ at: 3, pose: { lean: 9 } }] }; for (const g of [{ kind: 'run-shoot', moves: aims }, { moves: aims }, { kind: 'endless-run', moves: aims }]) same.clean.push([g, C.clean(g)]);
   return { 'starts.json': JSON.stringify(starts).replace(/\},\{"id"/g, '},\n{"id"') + '\n', 'same.json': JSON.stringify(same) + '\n', 'ways.json': JSON.stringify(ways).replace(/\},\{"room"/g, '},\n{"room"') + '\n' };
 }

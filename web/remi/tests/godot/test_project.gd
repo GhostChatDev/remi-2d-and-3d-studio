@@ -22,7 +22,9 @@ func run() -> void:
 		"run": limits.clean({"name": "Far Lamps", "kind": "endless-run", "hero": {"look": "tin"}, "world": {"mood": "ember", "time": "evening"}, "road": {"foes": 85, "boxes": 0, "spikes": 45, "holes": 50, "coins": 100}, "feel": {"jump": 70}}),
 		"bare": limits.clean({"name": "Bare Road", "kind": "endless-run", "road": {"foes": 0, "boxes": 0, "spikes": 50, "holes": 50, "coins": 0}, "feel": {"speed": 0, "jump": 100}}),
 		"roofs": limits.clean({"name": "Rain Pipe", "kind": "run-shoot", "moves": {"aim_f": aim}}),
-		"chimney": _beginning("chimney", {"name": "Up It Goes", "kind": "run-shoot", "hero": {"look": "remi", "main": "sky"}, "gun": {"power": 80, "rate": 30, "kick": 100, "sparks": 10, "boss": 20}})}
+		"chimney": _beginning("chimney", {"name": "Up It Goes", "kind": "run-shoot", "hero": {"look": "remi", "main": "sky"}, "gun": {"power": 80, "rate": 30, "kick": 100, "sparks": 10, "boss": 20}}),
+		"castle": limits.clean({"name": "Old Keep", "kind": "castle"}),
+		"towers": _beginning("towers", {"name": "Two Towers", "kind": "castle", "hero": {"look": "tin"}, "halls": {"wings": 60, "foes": 20, "harm": 10, "flyers": 80}})}
 	var temp := DirAccess.create_temp("remi_same")
 	var at := temp.get_current_dir()
 	var works := {}
@@ -37,6 +39,8 @@ func run() -> void:
 	_green("bare", at.path_join("bare"))
 	_green("chimney", at.path_join("chimney"))
 	_green("roofs", at.path_join("roofs"))
+	_green("castle", at.path_join("castle"))
+	_green("towers", at.path_join("towers"))
 	await _refused()
 	for id: String in games:
 		_clear(at.path_join(id))

@@ -190,10 +190,11 @@
     return out.length ? ['Room: ' + out.join(', ')] : [];
   }
   function lines(was, now) {
-    var out = [], to = function (a, b, name) { if (a !== b) out.push((name ? name + ' ' : '') + a + ' to ' + b); }, bare = function (r) { return r.join().replace(/[of^yrB]/g, '.'); };
+    var out = [], to = function (a, b, name) { if (a !== b) out.push((name ? name + ' ' : '') + a + ' to ' + b); }, bare = function (r) { return r.join().replace(/[of^yrBjks]/g, '.'); };
     if (was.name !== now.name) out.push('Name: ' + now.name);
     if (choices.kind(was) !== choices.kind(now)) out.push('Kind of game: ' + all.games[choices.kind(now)].name);
     if (was.road && now.road) Object.keys(now.road).forEach(function (k) { to(was.road[k], now.road[k], all.games[now.kind].road[k][0]); });
+    if (was.halls && now.halls) Object.keys(now.halls).forEach(function (k) { to(was.halls[k], now.halls[k], all.games[now.kind].halls[k][0]); });
     if (was.gun && now.gun) Object.keys(now.gun).forEach(function (k) { to(was.gun[k], now.gun[k], all.games[now.kind].gun[k][0]); });
     to(all.heroes[was.hero.look].name, all.heroes[now.hero.look].name);
     ['main', 'second'].forEach(function (k, i) { if (was.hero[k] !== now.hero[k]) out.push(all.heroes[now.hero.look].zones[i][0] + (tint(was.hero[k]) === PAINTED ? ': ' + tint(now.hero[k]) + ' now' : tint(now.hero[k]) === PAINTED ? ': as painted again' : ' ' + tint(was.hero[k]) + ' to ' + tint(now.hero[k]))); });
@@ -203,7 +204,7 @@
     to(was.sound.music, now.sound.music, 'Music'); to(was.sound.loud, now.sound.loud, 'Sounds');
     if (choices.kind(was) === choices.kind(now) && was.room.join() !== now.room.join()) {      // another kind brings a room of its own: its name says it already
       var n = out.length, own = bare(was.room) === bare(now.room) ? [] : drawn(was.room, now.room, now.kind); out = out.concat(own);
-      if (!/whole|empty/.test(own[0])) KIND.concat(now.gun ? [['y', 'flyer'], ['r', 'stove']] : []).forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); });
+      if (!/whole|empty/.test(own[0])) KIND.concat(now.gun ? [['y', 'flyer'], ['r', 'stove']] : now.halls ? [['y', 'umbrella'], ['s', 'seat'], ['j', 'wing'], ['k', 'claw']] : []).forEach(function (k) { to(rooms.count(was.room, k[0]), rooms.count(now.room, k[0]), k[1][0].toUpperCase() + k[1].slice(1) + 's'); });
       if (now.gun && !/whole|empty/.test(own[0])) (function (a, b) { if (a !== b) out.push('The big one: ' + (!b ? 'gone' : !a ? 'here now' : b + ' of them')); })(rooms.count(was.room, 'B'), rooms.count(now.room, 'B'));
       if (n === out.length) out.push('Room changed');
     }

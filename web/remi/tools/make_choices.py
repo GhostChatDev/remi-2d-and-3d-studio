@@ -132,10 +132,31 @@ def roof(*puts):
     return ["".join(r) for r in rows]
 
 
+def halls(*puts):
+    """A castle: 6 x 2 pictures of 20 x 12 signs, every one shut. door(x, y): an opening in the wall to the picture on its left, in the upper (0) or lower (1) row. The rest is blocks as in room(); "." takes away."""
+    rows = [list("#" * 120) for _ in range(24)]
+    for y in [*range(1, 10), *range(13, 22)]:
+        for x in range(120):
+            rows[y][x] = "#" if x % 20 in (0, 19) else "."
+    for sign, x, y, *size in puts:
+        for j in range(size[1] if len(size) > 1 else 1):
+            for i in range(size[0] if size else 1):
+                rows[y + j][x + i] = sign
+    return ["".join(r) for r in rows]
+
+
+def door(x, y):
+    return (".", x * 20 - 1, y * 12 + 6, 2, 4)
+
+
+def drawn(kind, marks="1-9"):
+    """The room of a starter without the marks of its bot. It is read from there, so whoever leaves it as it is gets the tests of the starter as they are."""
+    text = (HERE.parent.parent / "starters" / kind / "game/data.gd").read_text().split("const ROOM: Array[String] = [\n")[1].split("]\n")[0]
+    return [re.sub("[%s]" % marks, ".", line.strip().strip('",')) for line in text.splitlines()]
+
+
 def roofs():
-    """The roof of the starter without the marks of its bot. It is read from there, so whoever leaves it as it is gets the tests of the starter as they are."""
-    text = (HERE.parent.parent / "starters/run-shoot/game/data.gd").read_text().split("const ROOM: Array[String] = [\n")[1].split("]\n")[0]
-    return [re.sub("[1-9]", ".", line.strip().strip('",')) for line in text.splitlines()]
+    return drawn("run-shoot")
 
 
 def start(name, says, rows, look, mood, time, tune, feel=None, main="own", second="own"):
@@ -213,7 +234,34 @@ def shooting():
                 "nettle", "lilac", "night", "pond", {"jump": 55})}}
 
 
+def castle():
+    """A castle: skills lie in its rooms. halls: dials beside those of FEEL, how many times the tested number at 0, 50 and 100 (TIMES in starters/castle/game/halls.gd).
+    body: what he has here beside BODY, and which letter gives him which skill: with that the way finder knows what he can do, and when."""
+    return {
+        "name": "Castle", "says": "joined rooms, wings and claws to find, and a light behind them", "since": 4, "room": True, "wide": 120,
+        "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes. Find the wings and the claws.",
+        "keys": "Arrows walk, Z or space jumps, X hits, C dashes. Wings and claws lie in the castle",
+        "signs": {"f": ["foe", "Clock", "swings its key: step back, then hit"], "y": ["flyer", "Umbrella", "dives at him: hit it on its way"],
+                  "j": ["wings", "Wings", "who has them jumps twice"], "k": ["claws", "Claws", "who has them climbs walls"], "s": ["seat", "Seat", "heals him, and here he wakes"]},
+        "most": {"f": 12, "y": 8, "j": 1, "k": 1, "s": 6},
+        "halls": {"wings": ["Second jump", "a flutter", "up to the roof", [0.55, 1.0, 1.7]], "foes": ["Health of the foes", "made of paper", "made of iron", [0.4, 1.0, 2.2]], "harm": ["How hard they hit", "a tap", "it hurts", [0.5, 1.0, 2.0]],
+                  "flyers": ["How fast umbrellas dive", "they float", "like a hawk", [0.6, 1.0, 1.5]]},
+        "body": {"air_jumps": 1, "air_jump_height": 110.0, "skills": {"j": "air_jump", "k": "wall"}},
+        "starts": {
+            "castle": start("The old castle", "wings, then claws, then back to the light", drawn("castle", "1-9A-F"), "wanderer", "lilac", "evening", "pond"),
+            "well": start("Down the well", "deep down lie the claws, and the light is up here", halls(
+                (".", 19, 1, 2, 9), ("P", 4, 9), ("a", 5, 9), ("#", 33, 5, 6, 6), ("G", 36, 4), ("#", 28, 1, 1, 5), ("o", 22, 8, 3), ("w", 9, 1), ("l", 24, 1), (".", 14, 10, 4, 3), ("b", 12, 9), (".", 19, 10, 14, 2),
+                ("#", 13, 13, 1, 5), ("#", 18, 13, 1, 5), door(1, 1), ("f", 32, 21), ("c", 23, 21), ("l", 6, 13), ("o", 2, 21, 3), ("w", 30, 13), door(2, 1), ("^", 46, 21, 3), ("o", 46, 17, 3), ("s", 42, 21), ("y", 54, 16),
+                door(3, 1), ("f", 66, 21), ("#", 72, 20, 3, 2), ("k", 73, 19), ("w", 64, 13), ("l", 70, 13), (".", 76, 10, 3, 3), ("o", 62, 9, 12), ("y", 68, 4)), "tin", "ember", "evening", "clock"),
+            "towers": start("Two towers", "first the wings, then up to the light", halls(
+                (".", 1, 10, 18, 3), (".", 61, 10, 18, 3), ("P", 24, 21), ("a", 26, 21), door(1, 1), (".", 39, 13, 2, 9), door(3, 1), ("w", 30, 13), ("l", 46, 13), ("f", 48, 21), ("c", 43, 21), ("#", 34, 20, 3, 2), ("o", 34, 18, 3),
+                ("s", 63, 21), ("-", 62, 17, 5), ("#", 70, 8, 5, 14), ("G", 72, 7), ("o", 63, 15, 3), ("y", 66, 6),
+                ("-", 3, 18, 5), ("-", 9, 14, 5), ("f", 11, 13), ("-", 3, 10, 5), ("#", 11, 7, 8, 1), ("j", 14, 6), ("o", 4, 8, 3), ("y", 8, 4), (".", 19, 3, 2, 4), (".", 39, 1, 2, 9), ("o", 24, 9, 6), ("o", 44, 9, 6), ("l", 28, 1), ("w", 50, 1)),
+                "nettle", "mist", "evening", "run", {"air": 45})}}
+
+
 GAMES["run-shoot"] = shooting()
+GAMES["castle"] = castle()
 
 SIGNS = {"#": ["block", "Block", "solid ground and walls"], "-": ["plank", "Plank", "jump through it from below"], "^": ["spikes", "Spikes", "they hurt"],
          "o": ["coin", "Coin", "to be collected"], "f": ["foe", "Foe", "wants a fight"], "P": ["start", "Start", "here the hero begins"], "G": ["light", "The light", "here the game is won"],
@@ -236,7 +284,7 @@ def moves():
 def main():
     every = moves()
     data = {
-        "about": "Written by tools/make_choices.py. Change it there.", "version": 3, "games": GAMES,
+        "about": "Written by tools/make_choices.py. Change it there.", "version": 4, "games": GAMES,
         "name": {"first": "Little Lantern", "most": 24, "signs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-+/'"},
         "heroes": HEROES, "colours": {k: {"name": n, "ramp": r} for k, (n, r) in COLOURS.items()},
         "moods": {k: {"name": v[0]} for k, v in MOODS.items()},
@@ -248,7 +296,7 @@ def main():
                   "feel": {k: 50 for k in FEEL}, "sound": {"tune": "run", "music": 6, "loud": 8}}}
     for s in data["starts"].values():
         assert all(len(r) == 60 for r in s["game"]["room"]) and len(s["game"]["room"]) == 24, [len(r) for r in s["game"]["room"]]
-    for s in GAMES["run-shoot"]["starts"].values():
+    for s in [*GAMES["run-shoot"]["starts"].values(), *GAMES["castle"]["starts"].values()]:
         assert all(len(r) == 120 for r in s["game"]["room"]) and len(s["game"]["room"]) == 24, [len(r) for r in s["game"]["room"]]
     dense = data.pop("moves")                            # many numbers: one line for each move
     flat = lambda table, by: "{\n" + ",\n".join('%s"%s": %s' % (by, k, json.dumps(v, separators=(",", ":"))) for k, v in table.items()) + "\n" + by[:-1] + "}"

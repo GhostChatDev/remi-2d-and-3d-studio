@@ -11,7 +11,7 @@ extends GameMain
 ##   {"do": "touch", "on": true}              thumbs play: no keys on the title, and instead of a key over his head the page is told which button: {"e": "want", "acts": ["act_jump"]}
 ##   {"do": "tap"} a finger on the picture: begins, or goes on     {"do": "again"} from the start of the room
 ##   {"do": "project", "zip": "/remi/project.zip", "choices": {}}      the whole Godot project (project.gd): {"e": "project", "files": {path: base64}}, only what is not as in the zip
-##   choices.kind says which game it is: "endless-run" and "run-shoot" lie in res://remi/kinds/ and take the place of the room, here and now. {"best": 312} beside the choices: how far
+##   choices.kind says which game it is: "endless-run", "run-shoot" and "castle" lie in res://remi/kinds/ and take the place of the room, here and now. {"best": 312} beside the choices: how far
 ##   somebody came in this one; {"e": "now", "metres": 40, "best": 312} tells the page
 ##   {"do": "play"} {"do": "title"} {"do": "press", "act": "jump", "down": true} {"do": "way", "way": [...]} {"do": "calm", "on": true}
 ## On a page: window.RemiPage = {start: "<remi.json>", studio: true, heard: function (line) {}}; the game puts its ear there as RemiPage.tell.
@@ -21,7 +21,7 @@ const Choices := preload("res://remi/choices.gd")
 const IDLE: int = 300                            # steps without a button: nobody plays
 const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
 const PAINT: Shader = preload("res://remi/paint.gdshader")
-const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run", "run-shoot": "res://remi/kinds/run-shoot"}      # what tools/build.js laid there; "side-action" is the game itself
+const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run", "run-shoot": "res://remi/kinds/run-shoot", "castle": "res://remi/kinds/castle"}      # what tools/build.js laid there; "side-action" is the game itself
 const OTHER: int = 60                            # signs that differ: from here on it is another room
 const EVERY: int = 6                             # steps between two words about where the hero is
 const THUMBS: Dictionary = {"begin": "TAP TO PLAY", "keys": "", "again": "TAP: AGAIN"}      # instead of those in GameData.WORDS
@@ -208,6 +208,7 @@ func _room() -> GameRoom:
 	match kind:
 		"endless-run": return GameRun.new()
 		"run-shoot": return GameRoof.new()
+		"castle": return GameCastle.new()
 	return GameRoom.new()
 
 
@@ -232,7 +233,7 @@ func choose(new: Dictionary) -> void:
 	if other:
 		draw(false)
 		_lay(new.get("kind", "side-action"))
-	var anew: bool = other or (new.room != old.room and not _runs()) or new.get("gun") != old.get("gun") or new.hero.look != old.hero.look
+	var anew: bool = other or (new.room != old.room and not _runs()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.hero.look != old.hero.look
 	_numbers()
 	if new.hero != old.hero or new.moves != old.moves:
 		_look()
@@ -306,6 +307,8 @@ func _numbers() -> void:
 	GameData.SHAKE = n.SHAKE
 	if mine.has("gun"):
 		GameKitchen.TIMES = limits.times(mine.gun)
+	if mine.has("halls"):
+		GameHalls.TIMES = limits.times(mine.halls, limits.all.games.castle.halls)
 	if mine.has("road"):
 		GameRoad.MANY = limits.many(mine.road)
 	else:
@@ -434,6 +437,9 @@ func build() -> void:
 			l.node.things.assign(l.node.things.filter(_holds))
 	room.hero.moved.connect(_moved)
 	room.hero.was_hurt.connect(func(_n: int) -> void: _say({"e": "hurt", "hp": room.hero.hp}))
+	if room is GameCastle:
+		(room as GameCastle).found.connect(func(letter: String) -> void: _say({"e": "skill", "sign": letter, "left": (room as GameCastle).lies.size()}))
+		(room as GameCastle).rested.connect(func() -> void: _say({"e": "seat"}))
 	for f: GameFoe in room.foes if not _runs() else []:
 		f.died.connect(func(_f: ActFoe) -> void: _say({"e": "foe", "left": room.foes_left()}))
 	if room is GameRoof and (room as GameRoof).boss != null:
@@ -463,6 +469,10 @@ func _again(elsewhere: bool = false) -> void:
 	var faces := room.hero.facing
 	var was := mode
 	get_tree().paused = false                        # out of the pause menu too: a paused room is never drawn
+	if room is GameCastle and was != Mode.WON and not elsewhere:       # a wall more, or a dial: what he has found is still his, if it lies in this castle too
+		var keeps := (room as GameCastle).keeps()
+		keeps.skills = keeps.skills.filter(func(letter: String) -> bool: return GameData.ROOM.any(func(line: String) -> bool: return letter in line))
+		GameCastle.again = keeps.merged({"room": GameData.ROOM}, true)
 	build()
 	if was == Mode.PLAY:
 		_go_on()
@@ -606,7 +616,7 @@ func _moved(what: String, how: Dictionary) -> void:
 
 func _physics_process(delta: float) -> void:
 	_alone = 0 if ActInput.read() != 0 or _guide != null else _alone + 1
-	if studio and _alone >= IDLE and room is GameRoof:      # somebody turns dials or reads: nobody shoots him down meanwhile
+	if studio and _alone >= IDLE and (room is GameRoof or room is GameCastle):      # somebody turns dials or reads: nobody shoots him down meanwhile
 		for f: Variant in room.foes:
 			if is_instance_valid(f):
 				f.rest_left = maxi(f.rest_left, 40)

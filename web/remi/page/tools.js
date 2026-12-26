@@ -146,7 +146,12 @@
         if (id === '^') for (var i = 0; i < 3; i++) for (var y = 0; y < 9; y++) r('#8c9cbc', 1 + i * 5 + Math.floor((8 - y) / 4), 6 + y, 1 + Math.floor(y / 2.2), 1);
         if (id === 'o') { r('#5a3414', 4, 2, 8, 12); r('#ffd15c', 5, 3, 6, 10); r('#f2a53c', 7, 5, 2, 6); }
         if (id === 'f') { r('#43365a', 4, 3, 8, 12); r('#786a86', 4, 3, 8, 3); r('#ff6a4d', 5, 7, 2, 2); r('#ff6a4d', 9, 7, 2, 2); r('#1d1330', 6, 11, 4, 1); }
-        if (id === 'f' && mine) { r('#a8605c', 3, 6, 9, 8); r('#e88a4c', 4, 4, 7, 3); r('#ffd29a', 6, 2, 3, 2); r('#e88a4c', 12, 7, 3, 2); r('#fff3d9', 5, 8, 2, 2); r('#fff3d9', 9, 8, 2, 2); }
+        if (id === 'f' && mine && mine.f[0] === 'kettle') { r('#a8605c', 3, 6, 9, 8); r('#e88a4c', 4, 4, 7, 3); r('#ffd29a', 6, 2, 3, 2); r('#e88a4c', 12, 7, 3, 2); r('#fff3d9', 5, 8, 2, 2); r('#fff3d9', 9, 8, 2, 2); }
+        if (id === 'f' && mine && mine.j) { r('#5e2140', 4, 2, 8, 13); r('#9a3c46', 5, 1, 6, 13); r('#fbf2d2', 5, 3, 6, 5); r('#f04a3c', 6, 5, 1, 1); r('#f04a3c', 9, 5, 1, 1); r('#ffd468', 7, 10, 2, 3); r('#ffd468', 13, 2, 2, 9); }
+        if (id === 'y' && mine.j) { r('#8440a0', 6, 3, 4, 8); r('#c274cc', 7, 2, 2, 8); r('#8440a0', 1, 4, 5, 3); r('#8440a0', 10, 4, 5, 3); r('#ffc23c', 6, 5, 1, 1); r('#ffc23c', 9, 5, 1, 1); r('#ac7448', 7, 11, 1, 3); r('#ac7448', 8, 14, 2, 1); return c; }
+        if (id === 'j') { r('#1f5a80', 2, 3, 12, 9); r('#8fe4ff', 1, 3, 3, 2); r('#8fe4ff', 12, 3, 3, 2); r('#8fe4ff', 3, 5, 4, 2); r('#8fe4ff', 9, 5, 4, 2); r('#ffffff', 5, 7, 6, 2); r('#8fe4ff', 7, 9, 2, 3); }
+        if (id === 'k') { r('#5a3416', 2, 2, 12, 12); r('#ffb86a', 3, 3, 2, 9); r('#ffb86a', 7, 3, 2, 10); r('#ffb86a', 11, 3, 2, 9); r('#ffffff', 3, 11, 2, 1); r('#ffffff', 7, 12, 2, 1); r('#ffffff', 11, 11, 2, 1); }
+        if (id === 's') { r('#e8697a', 2, 5, 9, 2); r('#a8324a', 2, 7, 9, 2); r('#7a4a2a', 2, 9, 2, 5); r('#7a4a2a', 9, 9, 2, 5); r('#d4ae84', 13, 5, 1, 9); r('#ffd15c', 12, 2, 3, 3); }
         if (id === 'y') { r('#b8b0e0', 1, 4, 14, 2); r('#7a4a5a', 5, 6, 6, 5); r('#ff8a4a', 6, 8, 4, 2); r('#ffc566', 7, 13, 2, 2); }
         if (id === 'r') { r('#7a3a44', 2, 4, 11, 9); r('#ff8a4a', 9, 6, 4, 4); r('#ffe28a', 10, 7, 2, 2); r('#43365a', 3, 13, 3, 2); r('#43365a', 9, 13, 3, 2); r('#43365a', 4, 1, 2, 3); }
         if (id === 'B') { r('#a8605c', 3, 2, 10, 12); r('#e88a4c', 3, 2, 10, 2); r('#fff3d9', 5, 5, 2, 2); r('#fff3d9', 9, 5, 2, 2); r('#5a1a2a', 5, 9, 6, 4); r('#ffb454', 6, 10, 4, 2); }
@@ -160,7 +165,7 @@
         return { id: id, node: el('button', { class: 'sign', title: s[1] + ': ' + s[2], 'data-sign': s[0], html: id === 'hand' ? Remi.icon('hand') : id === '.' ? Remi.icon('broom') : '' }, [id === 'hand' || id === '.' ? null : tile(id), el('span', { text: s[1] })]) };
       }), function () { return o.sign(); }, function (id) { o.sign(id); });
       var map = el('canvas', { class: 'map', 'aria-label': 'The whole room, small. The frame shows what the picture shows.', role: 'img' }), state = el('div', { class: 'wayState', role: 'status' });
-      var go = function (e) { if (e.type === 'pointermove' && !e.buttons) return; var r = map.getBoundingClientRect(); o.goTo((e.clientX - r.left) / r.width * wide * 24 - 240, (e.clientY - r.top) / r.height * 576 - 135); };
+      var go = function (e) { if (e.type === 'pointermove' && !e.buttons) return; var r = map.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (mine && mine.j) o.goTo(Math.floor(x * 5.999) * 480, y < 0.5 ? 0 : 306); else o.goTo(x * wide * 24 - 240, y * 576 - 135); };      // a castle: a whole picture, there one draws room by room
       map.addEventListener('pointerdown', go); map.addEventListener('pointermove', go);
       var show = function () {
         var w = o.way(); Remi.paper.map(map, o.now().room, all.worlds[o.now().world.mood][o.now().world.time].air, o.drawing() ? o.corner() : null, w.done && !w.way ? w.seen : null);
@@ -174,10 +179,10 @@
     },
     feel: function (into) {
       var stack = el('div', { class: 'stack' }, [button('primary wide', 'star', 'The feel of the great ones', function () { o.great(); })]);
-      var gun = all.games[o.now().kind || 'side-action'].gun || {};
+      var kind = all.games[o.now().kind || 'side-action'], part = kind.halls ? 'halls' : 'gun', gun = kind[part] || {};
       Object.keys(gun).forEach(function (id) {
         var d = gun[id];
-        stack.append(slider('gun-' + id, d[0], d[1], d[2], 100, function () { return (o.now().gun || {})[id] || 0; }, function (v) { var c = {}; c[id] = v; o.set({ gun: c }, 'gun.' + id); }, function (v) { return v === 50 ? 'as tested' : v < 20 ? d[1] : v > 80 ? d[2] : 'towards ' + (v < 50 ? d[1] : d[2]); }));
+        stack.append(slider(part + '-' + id, d[0], d[1], d[2], 100, function () { return (o.now()[part] || {})[id] || 0; }, function (v) { var c = {}, to = {}; c[id] = v; to[part] = c; o.set(to, part + '.' + id); }, function (v) { return v === 50 ? 'as tested' : v < 20 ? d[1] : v > 80 ? d[2] : 'towards ' + (v < 50 ? d[1] : d[2]); }));
       });
       PLACE.forEach(function (id) {
         var f = all.feel[id];
@@ -225,7 +230,7 @@
     update: function () {
       fresh.forEach(function (f) { f(); });
       document.querySelector('#nav [data-tool=room] span').textContent = about(LIST[4])[1];
-      var n = o.now(), own = Object.keys(n.moves).length, asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, moves: own ? own + ' yours' : '', world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) && Object.keys(n.gun || {}).every(function (k) { return n.gun[k] === 50; }) ? 'as tested' : 'yours', sound: Object.keys(n.noises).length ? Object.keys(n.noises).length + ' yours' : n.sound.tune === 'none' ? 'no tune' : '', build: { work: 'working', card: 'ready' }[Remi.helper.state().at] || (asks ? asks + (asks === 1 ? ' wish' : ' wishes') : ''), keep: '' };
+      var n = o.now(), own = Object.keys(n.moves).length, asks = o.build.wishes().length, s = { name: '', hero: all.heroes[n.hero.look].name, moves: own ? own + ' yours' : '', world: all.times[n.world.time].name, room: '', feel: PLACE.every(function (k) { return n.feel[k] === 50; }) && ['gun', 'halls'].every(function (part) { return Object.keys(n[part] || {}).every(function (k) { return n[part][k] === 50; }); }) ? 'as tested' : 'yours', sound: Object.keys(n.noises).length ? Object.keys(n.noises).length + ' yours' : n.sound.tune === 'none' ? 'no tune' : '', build: { work: 'working', card: 'ready' }[Remi.helper.state().at] || (asks ? asks + (asks === 1 ? ' wish' : ' wishes') : ''), keep: '' };
       document.querySelectorAll('#nav .navItem').forEach(function (b) { b.querySelector('.state').textContent = s[b.dataset.tool]; });
     }
   };
