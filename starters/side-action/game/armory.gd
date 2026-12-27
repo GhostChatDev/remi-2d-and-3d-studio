@@ -20,15 +20,15 @@ const STYLES: Dictionary = {
 
 ## Blows that only some weapons have. The words are those of MOVES in data.gd; the pictures lie in moves.gd.
 const BLOWS: Array[Dictionary] = [
-	{"name": "thrust", "clip": "thrust", "startup": 4, "active": 4, "recovery": 11, "box": Rect2i(6, -62, 92, 34), "weight": "mid", "damage": 3, "knock": 3.4, "stun": 24, "lunge": 5.5, "lunge_in": 3, "cuts_shots": true,
+	{"name": "thrust", "clip": "stab", "startup": 4, "active": 4, "recovery": 11, "box": Rect2i(6, -62, 92, 34), "weight": "mid", "damage": 3, "knock": 3.4, "stun": 24, "lunge": 5.5, "lunge_in": 3, "cuts_shots": true,
 		"cancel": {"next": 10, "dash": 10, "jump": 10}, "cancel_hit": {"next": 8, "up": 7, "dash": 6, "jump": 7}},
-	{"name": "thrust_far", "clip": "thrust_far", "startup": 9, "active": 6, "recovery": 18, "box": Rect2i(6, -60, 104, 36), "weight": "heavy", "damage": 5, "knock": 9.0, "launch": 3.6, "stun": 44, "lunge": 13.0, "lunge_in": 4, "cuts_shots": true,
+	{"name": "thrust_far", "clip": "stab_far", "startup": 9, "active": 6, "recovery": 18, "box": Rect2i(6, -60, 104, 36), "weight": "heavy", "damage": 5, "knock": 9.0, "launch": 3.6, "stun": 44, "lunge": 13.0, "lunge_in": 4, "cuts_shots": true,
 		"cancel": {"dash": 24}, "cancel_hit": {"up": 12, "crouch": 12, "dash": 12, "jump": 13}},
 	{"name": "flick_1", "clip": "flick_1", "startup": 2, "active": 3, "recovery": 8, "box": Rect2i(2, -78, 84, 62), "weight": "light", "damage": 2, "knock": 1.6, "stun": 20, "lunge": 3.6, "lunge_in": 2, "cuts_shots": true,
 		"cancel": {"next": 6, "dash": 7, "jump": 7}, "cancel_hit": {"next": 5, "up": 5, "dash": 4, "jump": 5}},
 	{"name": "flick_2", "clip": "flick_2", "startup": 2, "active": 3, "recovery": 8, "box": Rect2i(2, -78, 84, 66), "weight": "light", "damage": 2, "knock": 1.6, "stun": 20, "lunge": 3.6, "lunge_in": 2, "cuts_shots": true,
 		"cancel": {"next": 6, "dash": 7, "jump": 7}, "cancel_hit": {"next": 5, "up": 5, "dash": 4, "jump": 5}},
-	{"name": "sweep", "clip": "sweep", "startup": 5, "active": 5, "recovery": 13, "box": Rect2i(-30, -50, 128, 50), "weight": "mid", "damage": 3, "knock": 3.0, "stun": 28, "lunge": 4.0, "lunge_in": 3, "cuts_shots": true,
+	{"name": "sweep", "clip": "mow", "startup": 5, "active": 5, "recovery": 13, "box": Rect2i(-30, -50, 128, 50), "weight": "mid", "damage": 3, "knock": 3.0, "stun": 28, "lunge": 4.0, "lunge_in": 3, "cuts_shots": true,
 		"cancel": {"next": 13, "dash": 12, "jump": 12}, "cancel_hit": {"next": 10, "up": 9, "dash": 8, "jump": 9}},
 	{"name": "hook", "clip": "hook_in", "startup": 6, "active": 5, "recovery": 13, "box": Rect2i(10, -84, 100, 74), "weight": "mid", "damage": 3, "knock": 0.1, "stun": 34, "cuts_shots": true,
 		"cancel": {"next": 14, "dash": 13, "jump": 13}, "cancel_hit": {"next": 11, "up": 10, "dash": 9, "jump": 10}},
