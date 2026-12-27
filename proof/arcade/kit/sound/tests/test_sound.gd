@@ -6,8 +6,14 @@ const FX: Array[String] = ["jump", "dash", "shot", "blast", "hit_light", "hit_mi
 	"select", "step", "hurt", "ko", "whoosh", "slash", "heal", "level_up", "catch", "warn", "door"]
 
 
+var _there: Array[String] = ["boss", "menu"]      # two tunes for the box to play: in a copy that lacks them, one that is there and one made here
+
+
 func run() -> void:
 	_own_sound_first()
+	if There.lacks("songs/boss.wav") or There.lacks("songs/menu.wav"):
+		SndBox.add("a tune", SndChip.stream(SndChip.silence(1.0, 8000), 8000, 8, true))
+		_there = ["town", "a tune"]
 	_effects()
 	_text_form()
 	for id in SndSong.NAMES:
@@ -100,9 +106,9 @@ func _box() -> void:
 	SndBox.play("jump", Vector2(3, 4))
 	SndBox.play("jump", Vector3(3, 4, 5), 0.0)
 	check(SndBox.count("jump") == 3 and SndBox.count("dash") == 1 and SndBox.count("nothing") == 0, "the box counts without a screen")
-	SndBox.music("boss")
-	SndBox.music("boss")
-	check(SndBox.tune == "boss" and SndBox.count("boss") == 1, "asking for the same tune again does not start it again")
+	SndBox.music(_there[0])
+	SndBox.music(_there[0])
+	check(SndBox.tune == _there[0] and SndBox.count(_there[0]) == 1, "asking for the same tune again does not start it again")
 	SndBox.stop_music()
 	check(SndBox.tune == "", "the music can stop")
 	SndBox.set_volume("Music", 0.5)
@@ -172,13 +178,13 @@ func _voices() -> void:
 	await _step()
 	heard = _players("AudioStreamPlayer").map(func(p: Node) -> AudioStream: return p.stream)
 	check(heard.has(long[0]) and heard.has(long[1]) and not heard.has(long[9]) and not heard.has(long[3]) and heard.has(long[4]), "a free player is taken before one that still plays")
-	SndBox.music("menu", 0.1)
+	SndBox.music(_there[1], 0.1)
 	await _step()
 	SndBox.duck(-9.0, 0.1)
 	await _step()
 	var tune: AudioStreamPlayer = SndBox._box._music[0]
 	check(tune.playing and tune.bus == "Music" and is_equal_approx(tune.volume_db, SndBox.MUSIC_DB - 9.0), "the music plays and goes down for a big blow")
-	SndBox.music("boss", 0.1)
+	SndBox.music(_there[0], 0.1)
 	await frames(60)
 	check(not is_instance_valid(tune) and SndBox._box._music.size() == 1 and is_equal_approx(SndBox._box._music[0].volume_db, SndBox.MUSIC_DB), "the next tune takes over at full loudness")
 	SndBox.stop_music(0.05)
@@ -222,4 +228,6 @@ func _rms(s: PackedFloat32Array) -> float:
 ## "menu" is the name of a click and of a tune.
 func _same_name() -> void:
 	check(SndBox._stream("menu").get_length() < 1.0, "play(\"menu\") is the click: %.2f s" % SndBox._stream("menu").get_length())
+	if There.lacks("songs/menu.wav"):
+		return
 	check(SndBox._stream("song menu").get_length() > 10.0, "music(\"menu\") is the tune: %.1f s" % SndBox._stream("song menu").get_length())
