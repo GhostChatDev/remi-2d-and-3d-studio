@@ -297,7 +297,21 @@ func hero_ramps(hero: Dictionary, own: Dictionary) -> Dictionary:
 		var chosen: String = [hero.main, hero.second][i]
 		if chosen != "own":
 			for name: String in zones[i][1]:
-				out[name] = all.colours[chosen].ramp.duplicate()
+				out[name] = dyed(all.colours[chosen].ramp, own[name].size())
+	return out
+
+
+## A colour of the page as cloth or steel of the arcade look: so many tones, and the dark ones darker. The same as Remi.dyed in page/choices.js.
+static func dyed(ramp: Array, many: int) -> Array:
+	var out := []
+	for i in many:
+		var at := i * (ramp.size() - 1) / float(many - 1)
+		var a := Color(ramp[int(at)])
+		var b := Color(ramp[mini(int(at) + 1, ramp.size() - 1)])
+		var part := at - int(at)
+		var light := 0.62 + 0.38 * i / float(many - 1)
+		var c := [[a.r8, b.r8], [a.g8, b.g8], [a.b8, b.b8]].map(func(n: Array) -> int: return int(floorf((n[0] + (n[1] - n[0]) * part) * light + 0.5)))
+		out.append("#%02x%02x%02x" % c)
 	return out
 
 

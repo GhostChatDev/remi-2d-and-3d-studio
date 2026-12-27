@@ -94,23 +94,18 @@ function makeGame() {
   write(path.join(GAME, 'export_presets.cfg'), text.replace('exclude_filter="', 'exclude_filter="remi/tunes/*.res,kit/sound/songs/*,kit/sound/bands/*,game/hero_body.gd,kit/draw/bodies/*,kit/stage/places/*,')
     .replace(/custom_template\/release="[^"]*"/, `custom_template/release="${template}"`));
   godot(['--import'], GAME);
-  for (const look of Object.keys(choices.heroes)) {
-    const made = numbered(dancing(read(look === 'wanderer' ? path.join(START, 'game/hero_body.gd') : path.join(WEB, 'godot/heroes', look + '.gd'))));
-    const key = crypto.createHash('sha256').update('2048' + made.body + read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')) + read(path.join(STUDIO, 'starters/duel/game/steps.gd')) + read(path.join(GAME, 'game/moves.gd')) + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
-    write(path.join(own, 'heroes', look + '.gd'), made.body);
-    if (!fs.existsSync(kept + '.png')) { console.log('hero ' + look); fs.mkdirSync(path.dirname(kept), { recursive: true }); godot(['-s', 'kit/draw/tools/draw.gd', '--', `body=remi/heroes/${look}.gd`, `out=${kept}`, 'wide=2048'], GAME); }
-    const high = fs.readFileSync(kept + '.png').readUInt32BE(20);
-    if (high > 4096) throw new Error(`the pictures of ${look} are ${high} px high: more than 4096 some phones cannot show`);
-    for (const end of ['.png', '.json']) copy(kept + end, path.join(own, 'heroes', look + end));
-    write(path.join(own, 'heroes', look + '.ramps.json'), JSON.stringify(made.own));
-  }
+  // The bones and moves of everybody: one body. How each looks is painted already (heroes/, tools/heroes.py); one of them comes along, the page fetches the others.
+  write(path.join(own, 'heroes', 'body.gd'), numbered(dancing(read(path.join(START, 'game/hero_body.gd')))).body);
+  const first = `${choices.first.hero.look}.side-action`;
+  for (const end of ['.png', '.json']) copy(path.join(WEB, 'heroes', first + end), path.join(own, 'heroes', first + end));
+  for (const look of Object.keys(choices.heroes)) copy(path.join(WEB, 'heroes', look + '.ramps.json'), path.join(own, 'heroes', look + '.ramps.json'));
   for (const id of Object.keys(choices.tunes).filter((t) => t !== 'none')) {
     copy(id === 'run' ? path.join(START, 'game/tune.txt') : path.join(WEB, 'godot/tunes', id + '.txt'), path.join(own, 'tunes', id + '.txt'));
     if (id === 'run') copy(path.join(START, 'game/tune.res'), path.join(own, 'tunes/run.res'));
     else { console.log('tune ' + id); godot(['-s', 'kit/sound/tools/make_sounds.gd', '--', `res://remi/tunes/${id}.txt`], GAME); }
   }
   godot(['--import'], GAME);
-  godot(['-s', path.join(WEB, 'tools/faces.gd'), '--', 'out=' + path.join(WORK, 'faces.json'), Object.keys(choices.heroes).join(',')], GAME);
+  godot(['-s', path.join(WEB, 'tools/faces.gd'), '--', 'from=' + path.join(WEB, 'heroes'), 'out=' + path.join(WORK, 'faces.json'), Object.keys(choices.heroes).join(',')], GAME);
   godot(['-s', path.join(WEB, 'tools/licences.gd'), '--', 'out=' + path.join(WORK, 'licences.txt')], GAME);
 }
 
@@ -175,6 +170,11 @@ async function layPage() {
     const bytes = fs.readFileSync(path.join(WEBOUT, file));
     sizes[name] = [bytes.length, (sizes[name] = zlib.gzipSync(bytes, { level: 9 })).length];
     write(path.join(OUT, 'game', name + '.bin'), zlib.gzipSync(bytes, { level: 9 }));
+  }
+  // The heroes too, each for each way of playing: its picture as it is, its numbers packed. page/loader.js, hero
+  for (const f of fs.readdirSync(path.join(WEB, 'heroes')).filter((f) => /^\w+\.[\w-]+\.(png|json)$/.test(f) && !/\.ramps\./.test(f))) {
+    if (f.endsWith('.png')) copy(path.join(WEB, 'heroes', f), path.join(OUT, 'game/heroes', f + '.bin'));
+    else write(path.join(OUT, 'game/heroes', f.replace('.json', '.bin')), zlib.gzipSync(fs.readFileSync(path.join(WEB, 'heroes', f)), { level: 9 }));
   }
   // The tunes lie beside the game, each by itself: page/loader.js, tune
   for (const id of Object.keys(choices.tunes).filter((t) => t !== 'none')) write(path.join(OUT, 'game/tunes', id + '.bin'), zlib.gzipSync(fs.readFileSync(path.join(GAME, 'remi/tunes', id + '.res')), { level: 9 }));

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""The people of the arcade look for the page: python3 web/remi/tools/heroes.py <look> <kind> <sheet without ending>
+"""The people of the arcade look for the page: python3 web/remi/tools/heroes.py <look> <kind> <sheet without ending> <bones.json>
 Out of a sheet of tools/pictures/arcade/sheet.py it makes web/remi/heroes/<look>.<kind>.png and .json. The page fetches one when somebody plays this hero in this
 kind of game. The colours that somebody may choose (zones in choices.json) become numbers of tones, as godot/paint.gdshader reads them: green 254, blue 1, red
-10 and 6 more for each tone. <look>.ramps.json has the tones as he is. Needs Pillow and numpy; the colours come from tools/pictures/arcade/cast.py."""
+10 and 6 more for each tone. <look>.ramps.json has the tones as he is.
+"posed" in the JSON says how the bones of the drawn body lay in each picture: godot/moves.gd looks there for the picture that is nearest to a pose made by hand.
+The sheet must have the dance "cheer" (choices.json, moves): write the bones down with body=remi/heroes/body.gd in the game that tools/build.js lays out. Needs Pillow and numpy; the colours come from tools/pictures/arcade/cast.py."""
 import json
 import pathlib
 import sys
@@ -43,7 +45,22 @@ def numbered(picture, own):
     return Image.fromarray(im)
 
 
-def main(look, kind, sheet):
+PARTS = ("hand", "hand_l", "head", "neck", "hip", "foot_r", "foot_l")       # the same order as in godot/moves.gd
+
+
+def posed(sheet, book):
+    """For each picture of the sheet, by clip and phase, where these parts of the drawn body were: flat, x and y in px of the game."""
+    drawn, out = book["sheet"], {}
+    for clip, phases in sheet["clips"].items():
+        for phase, pictures in phases.items():
+            when = drawn["times"][clip][phase]
+            rows = [drawn["points"][clip][phase][when.index(t)] for t in sheet["times"][clip][phase]]
+            assert len(rows) == len(pictures)
+            out.setdefault(clip, {})[phase] = [[v for part in PARTS for v in row.get(part, [0, 0])] for row in rows]
+    return out
+
+
+def main(look, kind, sheet, bones):
     OUT.mkdir(exist_ok=True)
     own = ramps(look)
     im = numbered(Image.open(sheet + ".png"), own)
@@ -59,12 +76,15 @@ def main(look, kind, sheet):
     out = Image.fromarray(index, "P")
     out.putpalette([v for c in table for v in c[:3]])
     out.save(OUT / f"{look}.{kind}.png", optimize=True, transparency=bytes(c[3] for c in table))
-    (OUT / f"{look}.{kind}.json").write_text(pathlib.Path(sheet + ".json").read_text(encoding="utf-8"), encoding="utf-8")
+    about = json.loads(pathlib.Path(sheet + ".json").read_text(encoding="utf-8"))
+    assert "cheer" in about["clips"], "he cannot dance: see above"
+    about["posed"] = posed(about, json.loads(pathlib.Path(bones).read_text(encoding="utf-8")))
+    (OUT / f"{look}.{kind}.json").write_text(json.dumps(about, separators=(",", ":")) + "\n", encoding="utf-8")
     (OUT / f"{look}.ramps.json").write_text(json.dumps(own) + "\n", encoding="utf-8")
     print(f"HEROES: {look}.{kind}, {out.width} x {out.height}, {(OUT / f'{look}.{kind}.png').stat().st_size // 1024} KB, {len(table)} colours")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 5:
         sys.exit(__doc__)
     main(*sys.argv[1:])

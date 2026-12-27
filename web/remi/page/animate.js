@@ -68,7 +68,7 @@
     function stamp(g, cell, k, alpha) {
       if (!cell) return;
       if (!cell.canvas) cell.canvas = painted(cell, tones);
-      g.globalAlpha = alpha; g.drawImage(cell.canvas, (FEET[0] - cell.x) * k, (FEET[1] - cell.y) * k, cell.w * k, cell.h * k); g.globalAlpha = 1;
+      g.globalAlpha = alpha; g.drawImage(cell.canvas, (FEET[0] - cell.x / cell.dots) * k, (FEET[1] - cell.y / cell.dots) * k, cell.w / cell.dots * k, cell.h / cell.dots * k); g.globalAlpha = 1;
     }
     function draw() {
       var wide = stage.clientWidth; if (!wide || me !== s) return;

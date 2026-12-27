@@ -18,7 +18,7 @@ var notes: Array[String] = []
 
 
 ## pictures(clip) -> {"image", "phases", "json"}: see RemiMoves.pictures. tones: colour of each number on the sheet, as in the bridge.
-func make(zip: String, choices: Dictionary, pictures: Callable, tones: PackedColorArray) -> void:
+func make(zip: String, choices: Dictionary, pictures: Callable, tones: PackedColorArray, sheet: String) -> void:
 	var plain := ZIPReader.new()
 	if plain.open(zip) != OK:
 		problems.append("the plain project is not there")
@@ -40,7 +40,7 @@ func make(zip: String, choices: Dictionary, pictures: Callable, tones: PackedCol
 	remi.dress(game)
 	problems.append_array(remi.problems)
 	notes.append_array(remi.notes)
-	_hero(game, choices, pictures, tones)
+	_hero(game, sheet, pictures, tones)
 	_place(game)
 	if remi._tune() != "":
 		var tune := tune_at(choices.sound.tune)
@@ -83,9 +83,10 @@ static func _name(game: String, before: Dictionary, title: String) -> void:
 
 
 ## His sheet as DrwBake.bake paints it, picture for picture: cut, coloured, equal ones once, on shelves.
-func _hero(game: String, choices: Dictionary, pictures: Callable, tones: PackedColorArray) -> void:
+func _hero(game: String, sheet: String, pictures: Callable, tones: PackedColorArray) -> void:
 	var body := DrwBody.open(game.path_join("game/hero_body.gd"))
-	var json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://remi/heroes/%s.json" % choices.hero.look))
+	var json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(sheet + ".json"))
+	json.erase("posed")
 	json.merge({"clips": {}, "body": body.mark(), "image": "hero.png"}, true)
 	for part: String in ["times", "ways", "points", "steps", "strides"]:      # the running sheet holds pictures for every kind of game: here only those of this body
 		for clip: String in json[part].keys():
@@ -116,7 +117,7 @@ func _hero(game: String, choices: Dictionary, pictures: Callable, tones: PackedC
 						if not c in colours:
 							colours.append(c)
 				places.append([clip, phase, known[key], f[4], f[5]])
-	var packed := SprBake.pack(unique, 1024)
+	var packed := SprBake.pack(unique, 4096)
 	for p in places:
 		var r: Rect2i = packed.rects[p[2]]
 		(json.clips.get_or_add(p[0], {}) as Dictionary).get_or_add(p[1], []).append([r.position.x, r.position.y, r.size.x, r.size.y, p[3], p[4]])
