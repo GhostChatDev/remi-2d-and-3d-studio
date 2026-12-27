@@ -149,11 +149,10 @@ func _disc(c: CanvasItem, middle: Vector2, r: float, colour: Color) -> void:
 ## The flame of the goal in its bowl, slow sparks in its light.
 func _draw_front(c: Node2D) -> void:
 	var col := GameData.COLOURS
-	if blaze > 0.36:                                       # a ring of light runs away over everything
+	if blaze > 0.36:                                       # a wave of warm light runs out over everything
 		var far := (1.0 - blaze) * 420.0 + 20.0
-		for i in 72:
-			var at := goal - Vector2(0, 40) + Vector2.from_angle(TAU * i / 72.0) * far
-			c.draw_rect(Rect2((at / 2.0).round() * 2.0, Vector2(4, 4) if blaze > 0.75 else Vector2(2, 2)), Color(col.goal, 0.9 if blaze > 0.6 else 0.5))
+		for part: Array in [[1.0, 0.07], [0.86, 0.07], [0.7, 0.06]]:                 # three hard steps, no soft edge
+			_disc(c, goal - Vector2(0, 40), far * part[0], Color(col.light, part[1] * smoothstep(0.36, 0.7, blaze)))
 	for r: float in [60.0 * (1.0 + blaze), 32.0 * (1.0 + blaze)]:
 		_disc(c, goal - Vector2(0, 26), r + sin(clock * 0.05) * 3.0, Color(col.light, 0.10))
 	c.draw_rect(Rect2(goal + Vector2(-14, -8), Vector2(28, 8)), place.colour(2))

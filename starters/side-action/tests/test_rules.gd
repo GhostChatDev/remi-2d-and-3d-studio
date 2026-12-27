@@ -23,6 +23,7 @@ func run() -> void:
 	await _foe()
 	await _last_moment()
 	await _answers()
+	await _room_between()
 	await _there()
 	DirAccess.remove_absolute(GameMain.settings_file)
 
@@ -206,6 +207,27 @@ func _last_moment() -> void:
 	check(hero.attack.damage == plain and hero.feel.attacks[hero.attack.name].damage == plain, "and the next one is as always")
 	for blow: ActAttack in hero.feel.attacks.values():
 		check(blow.slam > 0.0 or blow.cancel_hit.parry <= blow.startup + 3 and blow.cancel.parry < blow.length(), "%s: out of it into guard, soon after a hit" % blow.name)
+
+
+## Two who stand never stand in each other, and whoever is struck is where the hammer lands.
+func _room_between() -> void:
+	await _again()
+	var foe := room.foes[0]
+	foe.place(hero.position + Vector2(4, 0))
+	foe.rest_left = 600
+	await frames(40)
+	var need := (hero.size.x + foe.size.x) * 0.5
+	check(absf(foe.position.x - hero.position.x) >= need, "nobody stands in anybody: %.0f px apart, %.0f are needed" % [absf(foe.position.x - hero.position.x), need])
+	await _again()
+	foe = room.foes[0]
+	foe.place(hero.position + Vector2(hero.size.x + 14, 0))
+	foe.rest_left = 0
+	var hp := hero.hp
+	for i in 150:
+		await physics_frame
+		if hero.hp < hp:
+			break
+	check(hero.hp < hp and absf(hero.position.x - foe.position.x) > hero.size.y * 0.7, "struck, he is where the head of the hammer is: %.0f px from the one who swings it" % absf(hero.position.x - foe.position.x))
 
 
 ## It shows where and how hard it was struck: three pictures for three weights.

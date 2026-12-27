@@ -14,6 +14,7 @@ var _slipped: bool = false            # this dash went through a blow already
 var _past: Node2D = null              # whose blow it was
 var _braked: int = -1                 # steps since he turned round to it, in the dash still
 var _shapes: Array[Dictionary] = []     # golden shapes of him that such a dash leaves: {at, shown, for}
+var _framed: int = 0                  # steps in which the picture still holds him and the one he slipped past
 var _golden: bool = false             # the blow that spends the edge
 var _down_for: int = 0
 var _there_for: int = 0               # steps in which he has stood in the light
@@ -48,12 +49,26 @@ func take(hit: Dictionary) -> String:
 		ActStep.freeze(4)
 		_gain(22, 0.45)
 		tell("slip", {"at": hit.get("at", middle())})
-	elif answer == "hit" and hp <= 0:              # the last one: the world holds its breath, and he flies clear of whoever it was
+	if answer == "hit":
+		_to_the_blow(hit)
+	if answer == "hit" and hp <= 0:              # the last one: the world holds its breath, and he flies clear of whoever it was
 		var side := int(hit.get("dir", -facing))
 		vel = Vector2(side * size.x * 0.24, -size.y * 0.075)
+		_flash = 12
 		ActStep.freeze(16)
 		ActStep.slow(34, 0.45)
 	return answer
+
+
+## Whoever is struck is where the head of the hammer lands, not in the arms of the one who swings it.
+func _to_the_blow(hit: Dictionary) -> void:
+	var from := hit.get("from") as Node2D if is_instance_valid(hit.get("from")) else null
+	if from == null or hit.get("kind", "") in ["shot", "touch"]:
+		return
+	var side := int(hit.get("dir", -facing))
+	var lacks := size.y * 0.92 - (position.x - from.position.x) * side
+	if lacks > 0.0:
+		move(Vector2(side * minf(lacks, size.y * 0.6), 0.0))
 
 
 func _turned(from: Node) -> void:
@@ -83,6 +98,10 @@ func start_attack(attack_name: String) -> void:
 		attack.freeze = ActWeight.freeze(mini(attack.felt() + 1, ActWeight.FINISHER)) + 3
 		attack.damage = ceili(attack.damage * GameData.EDGE.damage)
 		attack.weight = mini(attack.felt() + 1, ActWeight.FINISHER)
+		if on_floor and attack_name in feel.chain:         # with both hands from above, and it throws whoever it hits
+			attack.clip = "sword_3"
+			attack.knock = maxf(attack.knock, GameData.EDGE.knock)
+			attack.stun = maxi(attack.stun, 40)
 
 
 func _step() -> void:
@@ -97,11 +116,32 @@ func _step() -> void:
 	for one in _shapes:
 		one.for -= 1
 	_shapes = _shapes.filter(func(one: Dictionary) -> bool: return one.for > 0)
+	_frame_both()
+	if there and on_floor:                                     # beside the flame, never before it
+		var room := get_parent() as GameRoom
+		var place := room.goal.x + (1.0 if position.x >= room.goal.x else -1.0) * size.x * 1.1
+		move(Vector2(clampf(place - position.x, -2.0, 2.0), 0.0))
 	if _slipped and st == "dash" and _braked < 0 and skin is SprSkin and (_shapes.is_empty() or absf(_shapes[-1].at.x - position.x) > size.y * 1.05):
 		_shapes.append({"at": position, "shown": (skin as SprSkin).shown.duplicate(), "for": 20})
 	var feels := FxFeel.of(self)
 	if feels != null:
+		if _slipped or _framed > 0:                            # his golden shapes are enough
+			feels.ghosts.list.clear()
 		feels.trail.colours = FxStyle.ramp(GameData.EDGE.light) if _golden else feels.style.blade
+
+
+## While he slips past somebody and strikes back, the picture holds both.
+func _frame_both() -> void:
+	var camera := ActWorld.camera as ActCamera
+	if camera == null:
+		return
+	if _slipped and is_instance_valid(_past):
+		camera.compose((position + _past.position) * 0.5, Vector2(0.5, 0.72), 10)
+		_framed = 34
+	elif _framed > 0:
+		_framed -= 1
+		if _framed == 0:
+			camera.let_go(24)
 
 
 ## Past the blow he turns round while he still slides: whoever struck stands before his blade.
@@ -145,7 +185,7 @@ func _draw_gold() -> void:
 	if not skin is SprSkin:
 		return
 	for one in _shapes:                                          # hard steps, no soft fading
-		(skin as SprSkin).sheet.draw(_gold, one.shown.clip, one.shown.phase, one.shown.t, (one.at - position).round(), one.shown.facing < 0, Color(GameData.COLOURS.goal, 0.55 if one.for > 12 else 0.3))
+		(skin as SprSkin).sheet.draw(_gold, one.shown.clip, one.shown.phase, one.shown.t, (one.at - position).round(), one.shown.facing < 0, Color(GameData.COLOURS.goal, 0.34 if one.for > 12 else 0.18))
 	if edge <= 0 and not _golden:
 		return
 	var s: Dictionary = (skin as SprSkin).shown

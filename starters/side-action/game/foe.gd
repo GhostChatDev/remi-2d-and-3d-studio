@@ -32,7 +32,22 @@ func _process(_delta: float) -> void:
 func _think() -> void:
 	_struck += 1
 	_shade = maxi(_shade - 1, 0)
+	if st == "attack" and _shade == 12:                             # the blow that he slipped through hits the floor behind him
+		ActJuice.dust(position + Vector2(facing * size.y * 0.9, 0.0), facing)
+		ActJuice.shake(0.25)
 	super()
+	_make_way()
+
+
+## Two who stand on the floor never stand in each other: the foe gives way, only a dash goes through.
+func _make_way() -> void:
+	var room := get_parent() as GameRoom
+	if room == null or not on_floor or st in ["dead", "fly", "down"] or not room.hero.on_floor or room.hero.st in ["dash", "dead"]:
+		return
+	var way := position.x - room.hero.position.x
+	var lacks := (size.x + room.hero.size.x) * 0.5 + 6.0 - absf(way)
+	if lacks > 0.0 and absf(position.y - room.hero.position.y) < size.y * 0.5:
+		move(Vector2((signf(way) if way != 0.0 else -float(facing)) * minf(lacks, 5.0), 0.0))
 
 
 ## Who is down is left alone: it steps back until he has room, lowers its hammer and looks.
@@ -63,7 +78,9 @@ func _beaten() -> GameHero:
 
 func state() -> Dictionary:
 	var s := super()
-	if st == "stun" and _answer != "" and shows(_answer):
+	if st == "move" and absf(vel.x) < 0.1 and _beaten() != null and shows("rests"):
+		s.merge({"clip": "rests", "phase": "loop", "t": round_at("rests", steps, 90.0)}, true)
+	elif st == "stun" and _answer != "" and shows(_answer):
 		s.clip = _answer
 	elif st == "attack" and (_met_by_guard() or _shade > 12):       # the blade is there before the hammer is down, or he shoots through below it
 		s.merge({"phase": "startup", "t": 0.95}, true)
