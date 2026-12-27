@@ -60,6 +60,8 @@ static func fit(f: ActFeel, weapon: String) -> void:
 		a.recovery = maxi(roundi(a.recovery * lerpf(1.0, slow, 0.7)), 4)
 		a.damage = maxi(roundi(a.damage * float(s.get("damage", 1.0))), 1)
 		a.weight = clampi(a.felt() + int(s.get("heavy", 0)), 1, ActWeight.FINISHER) if s.has("heavy") else a.weight
+		a.cancel = a.cancel.duplicate()                 # they may lie in a const
+		a.cancel_hit = a.cancel_hit.duplicate()
 		for table: Dictionary in [a.cancel, a.cancel_hit]:      # what may follow waits as long as the blow has grown
 			for what: String in table:
 				table[what] = maxi(int(table[what]) + a.startup - was, 1)
