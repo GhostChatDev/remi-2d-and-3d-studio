@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const FROM = 'https://github.com/GhostChatDev/ghost-budget-sprite-kit', STATE = '07e9f3a';
-const FULL = process.env.REMI_KIT_STATE || '';
+const FULL = process.env.REMI_KIT_STATE || '07e9f3a4daf0c69b918eac399ba9ec658047d28958ea7434772a58aaae6b47c9';      // the whole name of it: whatever is new there comes only when it is tried here
 export const home = () => process.env.REMI_KIT || path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local/share'), 'remi-tools', 'sprite-kit-' + STATE);
 const say = (t) => console.log(t);
 class No extends Error {}
@@ -22,9 +22,9 @@ export function get(to = home()) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   const git = (...a) => execFileSync('git', a, { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_LFS_SKIP_SMUDGE: '1' } }).toString().trim();
   const part = path.join(fs.mkdtempSync(path.join(path.dirname(to), 'kit-new-')), 'kit');        // whole or not at all
-  git('clone', '-q', '--depth', '1', '--no-checkout', FROM, part); git('-C', part, 'fetch', '-q', '--depth', '1', 'origin', FULL || 'pull/32/head');      // a clone knows by itself how the other side counts its sums
+  git('clone', '-q', '--depth', '1', '--no-checkout', FROM, part); git('-C', part, 'fetch', '-q', '--depth', '1', 'origin', FULL);      // a clone knows by itself how the other side counts its sums
   const got = git('-C', part, 'rev-parse', 'FETCH_HEAD');
-  if (!FULL && !got.startsWith(STATE)) throw new No(`The kit is at ${got.slice(0, 7)} now, this tool was tested with ${STATE}. Test it again, then change STATE.`);
+  if (got !== FULL) throw new No(`The kit gave ${got.slice(0, 7)}, not ${FULL.slice(0, 7)}.`);
   git('-C', part, 'checkout', '-q', 'FETCH_HEAD'); fs.renameSync(part, to); return to;
 }
 
