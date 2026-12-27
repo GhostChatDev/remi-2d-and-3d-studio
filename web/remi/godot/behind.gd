@@ -19,6 +19,8 @@ var _calls: Array[Callable] = []       # what moves in the second room, in its o
 var _new: bool = true                  # somebody came or went: the list has to be made anew
 var _bare: bool = false                # the rules alone, nothing for the eye
 var _frozen: int = 0                   # steps that everybody still waits after a blow
+var _slowly: PackedByteArray = []      # slow motion that somebody asked for: which steps run
+var _slow_at: int = 0                  # how far it is
 var _bots: Array = []                  # the hero only borrows them
 var _choices: Dictionary = {}          # of the game that is looked at
 
@@ -162,6 +164,7 @@ func _furnish(book: Dictionary, dressed: bool) -> void:
 	room.camera.follow(room.hero)
 	_new = true
 	_frozen = 0
+	_slowly = []
 	if _bare:
 		FxFeel.of(room.hero).free()
 		return
@@ -221,8 +224,8 @@ func _away() -> void:
 	SndLayers._me.free()
 
 
-## One step of everybody there, in the order of the engine. The clock of the engine stands still meanwhile, so the freeze after a blow is counted here: for ActStep it is
-## this very step that waits.
+## One step of everybody there, in the order of the engine. The clock of the engine stands still meanwhile, so the freeze after a blow and slow motion are counted here:
+## for ActStep it is this very step that waits.
 func _step() -> void:
 	if _new:
 		_new = false
@@ -230,6 +233,8 @@ func _step() -> void:
 	var now := Engine.get_physics_frames()
 	ActStep._from = now - 1 if _frozen > 0 else -1
 	ActStep._until = now if _frozen > 0 else -1
+	ActStep._slow = _slowly
+	ActStep._slow_from = now - 1 - _slow_at
 	for c in _calls:
 		if c.is_valid() and not (c.get_object() as Node).is_queued_for_deletion():
 			c.call(STEP)
@@ -237,6 +242,8 @@ func _step() -> void:
 		if c.is_valid() and (c.get_object() as Node).is_queued_for_deletion():
 			c.get_object().free()
 	_frozen = maxi(_frozen - 1, ActStep._until - now)
+	_slow_at = 0 if ActStep._slow_from == now else _slow_at + 1      # asked for in this step: it begins with the next
+	_slowly = ActStep._slow if _slow_at < ActStep._slow.size() else PackedByteArray()
 	ActStep.reset()
 
 

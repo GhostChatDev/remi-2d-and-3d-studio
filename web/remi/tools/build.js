@@ -96,7 +96,7 @@ function makeGame() {
   godot(['--import'], GAME);
   for (const look of Object.keys(choices.heroes)) {
     const made = numbered(dancing(read(look === 'wanderer' ? path.join(START, 'game/hero_body.gd') : path.join(WEB, 'godot/heroes', look + '.gd'))));
-    const key = crypto.createHash('sha256').update('2048' + made.body + read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')) + read(path.join(STUDIO, 'starters/duel/game/steps.gd')) + read(path.join(START, 'game/moves.gd')) + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
+    const key = crypto.createHash('sha256').update('2048' + made.body + read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')) + read(path.join(STUDIO, 'starters/duel/game/steps.gd')) + read(path.join(GAME, 'game/moves.gd')) + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
     write(path.join(own, 'heroes', look + '.gd'), made.body);
     if (!fs.existsSync(kept + '.png')) { console.log('hero ' + look); fs.mkdirSync(path.dirname(kept), { recursive: true }); godot(['-s', 'kit/draw/tools/draw.gd', '--', `body=remi/heroes/${look}.gd`, `out=${kept}`, 'wide=2048'], GAME); }
     const high = fs.readFileSync(kept + '.png').readUInt32BE(20);
