@@ -61,7 +61,7 @@ function layKinds(own) {
     for (const f of fs.readdirSync(path.join(from, 'game')).filter((f) => f.endsWith('.gd') && f !== 'place.gd')) copy(path.join(from, 'game', f), path.join(to, f));
     for (const f of fs.readdirSync(path.join(from, 'art')).filter((f) => /\.(png|json)$/.test(f))) copy(path.join(from, 'art', f), path.join(to, f));
     copy(path.join(from, 'tests/bot.gd'), path.join(to, 'bot.gd'));
-    edit(path.join(to, 'data.gd'), [['class_name GameData\n', '']]);
+    edit(path.join(to, 'data.gd'), [['class_name GameData\n', ''], ['static var WEAPON', 'const WEAPON'], ['static var INK', 'const INK']]);      // these two the hero on the page decides
     if (choices.games[id].bout) { edit(path.join(to, 'bout.gd'), [['const RIVAL: int', 'static var RIVAL: int'], ['const TIMES: Dictionary', 'static var TIMES: Dictionary']]); fs.rmSync(path.join(to, 'hero.png')); fs.rmSync(path.join(to, 'hero.json')); fs.rmSync(path.join(to, 'hero_body.gd')); }      // his hero is one of the page's own
     if (choices.games[id].road) edit(path.join(to, 'road.gd'), [['const MANY: Dictionary', 'static var MANY: Dictionary']]);
     if (choices.games[id].halls) edit(path.join(to, 'halls.gd'), [['const TIMES: Dictionary', 'static var TIMES: Dictionary']]);
