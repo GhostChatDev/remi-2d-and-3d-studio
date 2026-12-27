@@ -2,17 +2,31 @@ class_name GameMain
 extends Node3D
 ## The whole game: title, play, won, lost. It builds the land, puts hero and foes into it and draws hearts and coins.
 
+signal changed(mode: String)
+
 static var hero: GameHero
 static var playing: bool = false
 static var _me: GameMain
 
 var land: GameLand
-var mode: String = "title"               # title, play, won, lost
+var mode: String = "title"               # title, play, won, lost; show: the hero alone from near, for whoever dresses him
 var light: Vector3
 var hud := Control.new()
 var foes: int = 0
 var _t: float = 0.0
 var _flame: Node3D
+var _sun := DirectionalLight3D.new()
+var _sky := WorldEnvironment.new()
+
+
+## The hero stands there to be looked at; the game waits.
+func show_him() -> void:
+	build()
+	mode = "show"
+	playing = false
+	hero.state = "won"                       # he does nothing by himself
+	hero.show_move("idle")
+	TchPad.use("off")
 
 
 ## The world holds its breath for so many seconds.
@@ -24,31 +38,17 @@ static func stop(seconds: float) -> void:
 var no_stop: bool = false                # tests run faster than time
 
 
+static func showing() -> bool:
+	return _me != null and is_instance_valid(_me) and _me.mode == "show"
+
+
 func _ready() -> void:
 	_me = self
 	ActInput.setup()
 	TchPad.begin({"play": {"move": "stick", "buttons": GameData.THUMBS}, "menu": {"move": "stick", "buttons": [["A", "OK"]]}})
 	TchPad.use("off")
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(GameData.SUN.down, GameData.SUN.round, 0)
-	sun.light_color = GameData.SUN.colour
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 45.0
-	add_child(sun)
-	var sky := WorldEnvironment.new()
-	var e := Environment.new()
-	e.background_mode = Environment.BG_SKY
-	e.sky = Sky.new()
-	var blue := ProceduralSkyMaterial.new()
-	blue.sky_top_color = (GameData.COLOURS.sky as Color).darkened(0.12)
-	blue.sky_horizon_color = GameData.COLOURS.low
-	blue.ground_horizon_color = GameData.COLOURS.low
-	blue.ground_bottom_color = GameData.COLOURS.water
-	blue.sun_angle_max = 0.0
-	e.sky.sky_material = blue
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
-	sky.environment = e
-	add_child(sky)
+	add_child(_sun)
+	add_child(_sky)
 	var over := CanvasLayer.new()
 	add_child(over)
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -61,6 +61,26 @@ func _ready() -> void:
 		SndBox.music(GameData.MUSIC)
 
 
+func _light() -> void:
+	var s: Dictionary = GameData.SKIES[GameData.SKY]
+	_sun.rotation_degrees = Vector3(s.down, s.round, 0)
+	_sun.light_color = s.sun
+	_sun.shadow_enabled = true
+	_sun.directional_shadow_max_distance = 45.0
+	var e := Environment.new()
+	e.background_mode = Environment.BG_SKY
+	e.sky = Sky.new()
+	var blue := ProceduralSkyMaterial.new()
+	blue.sky_top_color = s.top
+	blue.sky_horizon_color = s.low
+	blue.ground_horizon_color = s.low
+	blue.ground_bottom_color = s.water
+	blue.sun_angle_max = 0.0
+	e.sky.sky_material = blue
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	_sky.environment = e
+
+
 func _exit_tree() -> void:
 	TchPad.finish()
 	Engine.time_scale = 1.0
@@ -69,6 +89,7 @@ func _exit_tree() -> void:
 
 
 func build() -> void:
+	_light()
 	if land != null:
 		land.queue_free()
 	land = GameLand.new()
@@ -112,6 +133,7 @@ func start() -> void:
 	_t = 0.0
 	TchPad.use("play" if TchPad.on_a_phone() else "off")
 	SndBox.play("select")
+	changed.emit(mode)
 
 
 func _physics_process(delta: float) -> void:
@@ -125,18 +147,19 @@ func _physics_process(delta: float) -> void:
 			_end("won")
 		elif hero.hp <= 0 and hero._t > 1.2:
 			_end("lost")
-	elif _t > 0.5 and Input.is_action_just_pressed("act_jump"):
+	elif mode != "show" and _t > 0.5 and Input.is_action_just_pressed("act_jump"):
 		start()
 	hud.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if mode != "play" and _t > 0.5 and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+	if not mode in ["play", "show"] and _t > 0.5 and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
 		start()
 
 
 func _end(how: String) -> void:
 	mode = how
+	changed.emit(mode)
 	playing = false
 	_t = 0.0
 	if how == "won":
@@ -157,6 +180,8 @@ func _draw_hud() -> void:
 		var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size * k)).x
 		hud.draw_string_outline(font, at - Vector2(wide * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size * k), int(maxf(size * 0.16, 5) * k), ink)
 		hud.draw_string(font, at - Vector2(wide * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size * k), colour)
+	if mode == "show":
+		return
 	if mode == "title":
 		var name_: String = ProjectSettings.get_setting("application/config/name")
 		write.call(Vector2(view.x * 0.5, view.y * 0.27), name_, 76, GameData.COLOURS.paper)

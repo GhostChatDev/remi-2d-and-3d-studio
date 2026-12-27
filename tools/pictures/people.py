@@ -9,7 +9,7 @@
 A recipe, all of it optional but the name:
     {"name": "Mira", "hair": "long", "hair_colour": "#8c4ad0", "eyes": "#3fae6a", "skin": "fair", "coat": "#2f7f8a", "lining": "#31405c", "trim": "#e4b050",
      "scarf": "#f4f1ea", "shirt": "#3e4068", "legs": "#3e4068", "boots": "#7c3c38", "cape": false, "skirt": false, "plates": false, "soft": true, "broad": 1.0, "weapon": "saber"}
-hair: spiky, long, parted, hat, short, bun. skin: fair, warm, brown, dark. scarf: null for none. A colour is one "#rrggbb"; its shadows and lights follow by themselves (or give all five).
+hair: spiky, long, parted, hat, short, bun, bob. outfit: coat, or dress (with "dress" and "panel" as colours, and "lining" for the shawl). calm: 0 wide awake .. 1 half closed eyes. skin: fair, warm, brown, dark. scarf: null for none. A colour is one "#rrggbb"; its shadows and lights follow by themselves (or give all five).
 """
 import colorsys
 import json
@@ -24,7 +24,7 @@ import arms
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIRST = {"name": "Somebody", "hair": "spiky", "hair_colour": "#3f4f9e", "eyes": "#2f8fd8", "skin": "fair", "coat": "#dd6428", "lining": "#7c3040", "trim": "#a04c3c", "scarf": "#c9cfe2", "shirt": "#3e4068",
-         "legs": "#3e4068", "boots": "#7c3c38", "cape": False, "skirt": False, "plates": False, "soft": False, "broad": 1.0, "weapon": "saber"}
+         "legs": "#3e4068", "boots": "#7c3c38", "cape": False, "skirt": False, "plates": False, "soft": False, "broad": 1.0, "weapon": "saber", "outfit": "coat", "dress": "#eceaf4", "panel": "#2f6ea8", "calm": 0.5}
 SKIN = {"fair": ["#b4685c", "#dc9678", "#f6c2a0", "#ffdfc2", "#fff0e0"], "warm": ["#a45a4c", "#cc8464", "#eeb088", "#ffd2a6", "#ffe8cc"], "brown": ["#6a3430", "#94543e", "#bc7a54", "#dca074", "#f2c89c"],
         "dark": ["#3e2028", "#643630", "#8a5140", "#b07454", "#d49c74"]}
 
@@ -126,7 +126,7 @@ def bun():
     return back + [P('hair', [[-7.0, -12.0], [-11.4, -13.6], [-14.2, -10.6], [-12.6, -6.8], [-8.6, -6.6]], 3.4, lift=-0.04)], h, cloth, g
 
 
-HAIR.update(short=short, bun=bun)
+HAIR.update(short=short, bun=bun, bob=lambda: HAIR["parted"]())
 
 
 def drawn(p):

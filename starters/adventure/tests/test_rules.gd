@@ -6,9 +6,13 @@ var hold := {"way": Vector2.ZERO, "jump": false, "cut": false, "dash": false}
 
 
 func run() -> void:
-	check(GameData.LAND.size() == GameData.THINGS.size(), "land and things have the same rows")
-	for z in GameData.LAND.size():
-		check(GameData.LAND[z].length() == GameData.LAND[0].length() and GameData.THINGS[z].strip_edges().length() == GameData.LAND[0].length(), "row %d is as long as the others" % z)
+	for isle: String in GameData.ISLES:
+		var one: Dictionary = GameData.ISLES[isle]
+		check(one.land.size() == one.things.size(), "%s: land and things have the same rows" % isle)
+		for z in one.land.size():
+			check(one.land[z].length() == one.land[0].length() and one.things[z].length() == one.land[0].length(), "%s: row %d is as long as the others" % [isle, z])
+			for x in one.things[z].length():
+				check(one.things[z][x] == "." or one.land[z][x] != "~", "%s: %s stands on ground, not in the water (%d, %d)" % [isle, one.things[z][x], x, z]) if one.things[z][x] != "." and one.land[z][x] == "~" else null
 	game = load("res://game/main.tscn").instantiate()
 	game.no_stop = true
 	root.add_child(game)

@@ -15,13 +15,13 @@ def tone(c,kind='cloth'):
     c=rgb(c); return dict(base=c,shade=cel(c,0.70,1.10,0.03),deep=cel(c,0.48,1.15,0.06),light=[x+(1-x)*0.45 for x in c],kind=kind)
 def tones(p):
     mid=lambda k: p[k][2] if isinstance(p[k],list) else p[k]
-    T={n:tone(mid(k)) for n,k in dict(coat='coat',lining='lining',trim='trim',shirt='shirt',legs='legs',boots='boots').items()}
+    T={n:tone(mid(k)) for n,k in dict(coat='coat',lining='lining',trim='trim',shirt='shirt',dress='dress',panel='panel',legs='legs',boots='boots').items()}
     T['hair']=tone(mid('hair_colour'),'hair'); T['scarf']=tone(mid('scarf')) if p['scarf'] else T['trim']
     sk=people.SKIN[p['skin']]; T['skin']=dict(base=rgb(sk[3]),shade=rgb(sk[2]),deep=rgb(sk[1]),light=rgb(sk[4]),kind='skin')
     T['face']={**T['skin'],'kind':'face','blush':rgb('#f58a78')}
     T['gold']=tone('#f0b848','metal'); T['belt']=tone('#5a3a30'); T['sole']=tone('#3a2c34'); T['plate']=tone(mid('coat'),'metal'); T['straw']=tone(mid('hat') if 'hat' in p else '#c8963c')
     e=people.ramp(p['eyes']); 
-    for n,c in dict(white='#ffffff',iris_dark=e[1],iris=e[2],iris_light=e[3],pupil='#1c1028',glint='#ffffff',lash='#2a1626',brow=people.ramp(mid('hair_colour'))[1],mouth='#a04848').items(): T[n]=dict(base=rgb(c),shade=rgb(c),deep=rgb(c),light=rgb(c),kind='eye')
+    for n,c in dict(white='#ffffff',iris_dark=e[1],iris=e[2],iris_light=e[3],pupil='#1c1028',glint='#ffffff',lash='#2a1626',brow=people.ramp(mid('hair_colour'))[1],mouth='#a8505a',lip='#f2a09a',lid=p.get('lids') or '#b8404c',fold='#c98a78',white_shade='#c9d2e6').items(): T[n]=dict(base=rgb(c),shade=rgb(c),deep=rgb(c),light=rgb(c),kind='eye')
     return T
 def smooth(spots,faces,times):
     """Each point a little towards its neighbours."""

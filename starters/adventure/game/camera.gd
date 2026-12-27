@@ -30,6 +30,7 @@ func _physics_process(delta: float) -> void:
 	var hero := GameMain.hero
 	if hero == null:
 		return
+	fov = c.wide * (0.62 if GameMain.showing() else 1.0)
 	var turn := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
 	turn = (turn if absf(turn) > 0.2 else 0.0) + float(Input.is_physical_key_pressed(KEY_E)) - float(Input.is_physical_key_pressed(KEY_Q))
 	yaw -= deg_to_rad(turn * c.turn * delta)
@@ -37,11 +38,12 @@ func _physics_process(delta: float) -> void:
 	if turn == 0.0 and fast.length() > 2.0:                 # only for the part that he runs sideways
 		var side := Vector3(fast.x, 0, fast.y).normalized().dot(Basis(Vector3.UP, yaw).x)
 		yaw -= side * c.behind * delta
-	var goal := hero.global_position + Vector3(0, 1.15, 0)
-	if _at == Vector3.INF:
+	var show := GameMain.showing()
+	var goal := hero.global_position + Vector3(0, 0.86 if show else 1.15, 0)
+	if _at == Vector3.INF or show:
 		_at = goal
 	_at = Vector3(lerpf(_at.x, goal.x, minf(c.soft * delta, 1.0)), lerpf(_at.y, goal.y, minf(c.soft * 0.6 * delta, 1.0)), lerpf(_at.z, goal.z, minf(c.soft * delta, 1.0)))
-	var back := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, deg_to_rad(-high)) * Vector3(0, 0, c.far)
+	var back := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, deg_to_rad(-9.0 if show else -high)) * Vector3(0, 0, c.near if show else c.far)
 	var ray := PhysicsRayQueryParameters3D.create(_at, _at + back)
 	ray.exclude = [hero.get_rid()]
 	ray.collision_mask = 1

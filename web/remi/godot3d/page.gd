@@ -1,0 +1,126 @@
+extends Node
+## Speaks with the 3D page of Remi Studio (web/remi/page/three.js). Only there: the start itself knows nothing of it. It is an autoload, so what was chosen is there before the land is built.
+##   the page says    {"do": "wear", "game": {...}}   {"do": "play"}   {"do": "studio"}   {"do": "move", "clip": "run"}   {"do": "turn", "by": 12.0}   {"do": "loud", "on": true}
+##   the game says    {"e": "ready"}   {"e": "mode", "mode": "won", "coins": 7}   {"e": "worn"}
+
+const WHO: Dictionary = {"mira": "res://art/hero.glb", "wanderer": "res://remi/people/wanderer.glb", "bram": "res://remi/people/bram.glb", "ysa": "res://remi/people/ysa.glb"}
+const PARTS: Array[String] = ["hair", "coat", "legs", "boots", "scarf", "iris"]
+const MOVES: Array[String] = ["idle", "run", "jump", "dash", "sword_1", "sword_2", "sword_3", "lift_light"]
+
+var _page: JavaScriptObject = null
+var _ear: JavaScriptObject = null
+var _main: GameMain = null
+var _shown: String = "idle"
+var _turning: float = 0.35               # radians a second that he turns by himself, until somebody turns him
+var _worn: Dictionary = {}
+var _first: Dictionary = {}
+
+
+func _init() -> void:
+	_first = {"hero": GameData.HERO.duplicate(), "foe": GameData.FOE.duplicate()}
+
+
+func _ready() -> void:
+	process_physics_priority = 5
+	if OS.has_feature("web"):
+		_page = JavaScriptBridge.get_interface("RemiThree")
+	if _page != null:
+		_ear = JavaScriptBridge.create_callback(func(words: Array) -> void: hear(str(words[0]) if not words.is_empty() else ""))
+		_page.tell = _ear
+		wear(JSON.parse_string(str(_page.start)))
+	_begin.call_deferred()
+
+
+func _begin() -> void:
+	while get_tree().current_scene == null:
+		await get_tree().process_frame
+	_main = get_tree().current_scene as GameMain
+	_main.changed.connect(func(mode: String) -> void: say({"e": "mode", "mode": mode, "coins": GameMain.hero.coins}))
+	_main.show_him()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	say({"e": "ready"})
+
+
+func say(what: Dictionary) -> void:
+	if _page != null:
+		_page.heard(JSON.stringify(what))
+
+
+func hear(line: String) -> void:
+	var w: Variant = JSON.parse_string(line)
+	if not w is Dictionary:
+		return
+	match w.get("do", ""):
+		"wear":
+			var before := _worn.duplicate(true)
+			wear(w.get("game"))
+			if _main == null:
+				return
+			if before.get("who") != _worn.who or before.get("isle") != _worn.isle or before.get("sky") != _worn.sky:
+				_main.show_him()
+			elif before.get("paint") != _worn.paint:
+				GameToon.dress(GameMain.hero.model, true, GameData.PAINT)
+			say({"e": "worn"})
+		"play":
+			if _main != null:
+				GameCamera.yaw = 0.0
+				_main.build()
+				_main.start()
+		"studio":
+			if _main != null:
+				_main.show_him()
+		"move":
+			if w.get("clip") in MOVES:
+				_shown = w.clip
+				if _main != null and GameMain.showing():
+					GameMain.hero.show_move(_shown, 0.08, 1.0, true)
+		"turn":
+			_turning = 0.0
+			GameCamera.yaw -= deg_to_rad(clampf(float(w.get("by", 0.0)), -90.0, 90.0))
+		"loud":
+			SndBox.set_volume("Master", 1.0 if w.get("on", true) else 0.0)
+
+
+## Whatever comes from outside is looked at piece by piece: a link may hold anything.
+func wear(from: Variant) -> void:
+	var g: Dictionary = from if from is Dictionary else {}
+	var look: Dictionary = g.get("hero") if g.get("hero") is Dictionary else {}
+	var feel: Dictionary = g.get("feel") if g.get("feel") is Dictionary else {}
+	var who: String = look.who if look.get("who") is String and WHO.has(look.who) else "mira"
+	var isle: String = g.isle if g.get("isle") is String and GameData.ISLES.has(g.isle) else "isles"
+	var sky: String = g.sky if g.get("sky") is String and GameData.SKIES.has(g.sky) else "day"
+	var paint := {}
+	for part in PARTS:
+		if look.get(part) is String and Color.html_is_valid(look[part]):
+			var c := Color.html(look[part])
+			paint[part] = c
+			if part == "iris":
+				paint.iris_dark = c.darkened(0.45)
+				paint.iris_light = c.lightened(0.35)
+	_worn = {"who": who, "isle": isle, "sky": sky, "paint": paint}
+	GameData.BODY = WHO[who]
+	GameData.PAINT = paint
+	GameData.ISLE = isle
+	GameData.LAND = GameData.ISLES[isle].land
+	GameData.THINGS = GameData.ISLES[isle].things
+	GameData.SKY = sky
+	var dial := func(name: String) -> float: return clampf(float(feel[name]), 0.0, 100.0) / 50.0 - 1.0 if feel.get(name) is float or feel.get(name) is int else 0.0      # -1 .. 1, 0 as tested
+	GameData.HERO.speed = _first.hero.speed * pow(1.35, dial.call("speed"))
+	GameData.HERO.jump = _first.hero.jump + (0.95 if dial.call("jump") > 0.0 else 0.30) * dial.call("jump")
+	GameData.FOE.hp = roundi(_first.foe.hp * pow(2.0, dial.call("foes")))
+	GameData.FOE.warn = _first.foe.warn * pow(1.6, -dial.call("foes"))
+	GameData.FOE.speed = _first.foe.speed * pow(1.3, dial.call("foes"))
+
+
+func _physics_process(delta: float) -> void:
+	if _main == null or not GameMain.showing():
+		return
+	GameCamera.yaw += _turning * delta
+	var hero := GameMain.hero
+	hero.velocity.x = 0.0
+	hero.velocity.z = 0.0
+	hero.show_move(_shown, 0.12)
+	if not hero.moves.is_playing():
+		_shown = "idle" if _shown in ["jump", "lift_light"] else _shown
+		hero.show_move(_shown, 0.10, 1.0, true)

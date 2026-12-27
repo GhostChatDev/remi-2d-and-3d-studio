@@ -136,8 +136,10 @@ def draw(g, tones, ground=None, line=1.0):
             q = q / np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-6)
             q = q * 0.8 + n * 0.2
             s = q @ g["lamp"]
-            under = (q @ g["up"]) < -0.62
-            out[on] = np.where(((s > -0.02) & ~under)[..., None], base, shade)[on]
+            under = (q @ g["up"]) < -0.80
+            fringe = (lit < 0.05) & ((g["place"] - np.asarray(t["round"])) @ g["up"] > -0.035) & (facing > 0.25)      # the hair throws its shadow on the brow
+            soft = _soft((((s > -0.42) & ~under & ~fringe) & on).astype(float), g["fine"] * 0.7) / np.maximum(_soft(on.astype(float), g["fine"] * 0.7), 1e-3)
+            out[on] = (shade + (base - shade) * np.clip(soft * 1.6 - 0.3, 0, 1)[..., None])[on]
             blush = np.zeros((h, w))
             for m in t["cheeks"]:
                 blush = np.maximum(blush, np.exp(-(((g["place"] - np.asarray(m)) / np.array([0.05, 0.017, 0.0085])) ** 2).sum(-1)))
@@ -148,10 +150,16 @@ def draw(g, tones, ground=None, line=1.0):
             flat |= on
             continue
         edge = {"skin": 0.20, "hair": 0.30, "metal": 0.42}.get(kind, 0.30)
-        c = np.where((lit > edge)[..., None], base, shade)
-        c = np.where(((lit <= edge) & (skyward < -0.35))[..., None], deep, c)
-        if kind != "skin":
-            c = np.where((lit > (0.86 if kind != "hair" else 0.9))[..., None], base * 0.45 + light * 0.55, c)
+        half = shade * 0.5 + base * 0.5                                         # one tone between light and shade: cloth is not cut out of paper
+        c = np.where((lit > edge + 0.16)[..., None], base, np.where((lit > edge)[..., None], half, shade))
+        c = np.where(((lit <= edge) & (skyward < -0.25))[..., None], deep, c)
+        if kind == "hair":                                                       # a band of light round the head, broken by the locks
+            band = (skyward > 0.42) & (skyward < 0.70) & (lit > 0.35)
+            c = np.where((lit > edge)[..., None], base, shade)
+            c = np.where(((lit <= edge) & (skyward < -0.15))[..., None], deep, c)
+            c = np.where(band[..., None], light, c)
+        elif kind != "skin":
+            c = np.where((lit > 0.88)[..., None], base * 0.5 + light * 0.5, c)
         back = (1 - facing) ** 3 * (n @ g["right"] > 0.2) * (lit <= edge)        # a soft light from behind on the shaded side
         c = c + (light - c) * np.clip(back * 1.1, 0, 0.45)[..., None]
         if kind == "metal":
@@ -182,9 +190,17 @@ def draw(g, tones, ground=None, line=1.0):
     p = g["place"]
     broken = np.sin(p @ np.array([31.0, 47.0, 23.0])) + 0.6 * np.sin(p @ np.array([-19.0, 11.0, 41.0]) + 1.7)
     kinds = np.array([{"skin": 0, "eye": 0, "face": 0}.get(tones[m.split(".")[0]].get("kind", "cloth"), 1) for m in names] + [0])
-    white = rim & (side > 0.45) & (lit > 0.30) & (broken > 0.0) & (kinds[who] == 1) & seen
+    white = rim & (side > 0.50) & (lit > 0.30) & (broken > 0.35) & (kinds[who] == 1) & seen
     out = np.where(white[..., None], 1.0, out)
-    out = np.where((ink & (seen | _grow(seen, 1)))[..., None], LINE, out)
+    lines = np.zeros((len(names) + 1, 3)) + LINE                                # the line has the colour of what it goes round, very dark: skin gets a brown-red one, no black
+    for i, name in enumerate(names):
+        t = tones[name.split(".")[0]]
+        lines[i] = np.array(t["deep"]) * (0.55 if t.get("kind") in ("skin", "face") else 0.42) if t.get("kind") != "eye" else LINE
+    mine = who.copy()
+    for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0), (0, 2), (2, 0), (0, -2), (-2, 0)):
+        b = np.roll(np.roll(who, dy, 0), dx, 1)
+        mine = np.where(mine < 0, b, mine)
+    out = np.where((ink & (seen | _grow(seen, 1)))[..., None], lines[mine], out)
     cover = (seen | ink).astype(float)
     if ground is not None:
         out = np.where(cover[..., None] > 0, out, ground)

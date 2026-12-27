@@ -129,3 +129,7 @@
 /* What the hero holds. */
 .pick.arm { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 6px 8px; }
 .pick.arm i { width: 88px; height: 52px; background: url(arms.png) 0 0 no-repeat; image-rendering: pixelated; }
+/* The way to the 3D page. */
+.pick.three { display: flex; align-items: center; gap: 12px; padding: 0 12px 0 0; margin-top: 12px; text-decoration: none; color: inherit; overflow: hidden; }
+.pick.three img { width: 128px; height: 80px; object-fit: cover; flex: none; border-radius: 0; margin: 0; }
+.pick.three span { display: flex; flex-direction: column; }
