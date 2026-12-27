@@ -1,6 +1,6 @@
 # {{title}}
 
-A Godot 4.7 game seen from the side: run, jump, dash, a blade, a guard for the last moment. Make it this person's own. Numbers worth trying: `GUIDE.md`.
+A Godot 4.7 game from the side: run, jump, dash, blade, guard. Make it this person's own. Numbers worth trying: `GUIDE.md`.
 
 ## First: give hero and foe a look of their own
 All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bones, parts.
@@ -23,16 +23,17 @@ All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bone
 | Wish | Place |
 |---|---|
 | Run, jump, dash, blows, foe, blade light, room, hints, picture size | `game/data.gd` |
-| The place behind: colours, sun, walls, lamps | `game/place.gd`; see and bake: its first lines |
-| His own rules: guard, edge | `game/hero.gd`; own moves of him and the foe: `game/moves.gd`, then bake |
+| The place behind | `game/place.gd`; see and bake: its first lines |
+| Ten combos, held guard | `game/combos.gd` |
+| His own rules: edge | `game/hero.gd`; own moves of both: `game/moves.gd`, then bake |
 | Walls in front, goal | `game/room.gd` |
 | Title, health, menus | `game/hud.gd`, `game/main.gd` |
 | Free bodies, moves, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, then `-- add <name>`. Never change `addons/` |
 
 New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`; `clip`: from `kit/draw/drw_moves.gd` or `game/moves.gd`.
-New room: draw `ROOM`; its digits are the way of the test bot. Then bake the place.
+New room: draw `ROOM`; its digits lead the test bot. Then bake the place.
 
-## Next jobs: read only these sections
+## Next jobs: read only this
 In the studio, `{{studio}}`: `grep "^36" CONTENTS.md` gives the lines of 36.
 | Job | Sections |
 |---|---|
@@ -45,5 +46,5 @@ In the studio, `{{studio}}`: `grep "^36" CONTENTS.md` gives the lines of 36.
 ## Rules
 - Never change `kit/`: `check` turns red. Your rules live in `game/`.
 - Film after each changed number. Tests first, never weaken one. One step, one pull request, 400 lines.
-- Own names, looks, music. A game the person names is a feeling, no template.
+- Own names, looks, music. Games they name are feelings, no templates.
 - Say what you did not check.

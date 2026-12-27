@@ -21,6 +21,14 @@ showcase/*/art/*/paint.webp export-ignore
 proof/arcade/kit/paint/cast/*/figure.json export-ignore
 proof/arcade/kit/paint/cast/*/paint.webp export-ignore
 proof/arcade/kit/sound/bands/*.res export-ignore
+proof/arcade/kit/sound/songs/*.wav export-ignore
+proof/arcade/kit/sound/songs/*.wav.import export-ignore
+#   python3 tools/pictures/art_grain.py proof/arcade/kit/art
+proof/arcade/kit/art/grain_a.png export-ignore
+proof/arcade/kit/art/grain_b.png export-ignore
+# the start `adventure` plays this one
+proof/arcade/kit/sound/songs/town.wav -export-ignore
+proof/arcade/kit/sound/songs/town.wav.import -export-ignore
 proof/relay-yard/sound/*.wav export-ignore
 proof/ember-post/sound/music.wav export-ignore
 # git writes the commit into it when it makes such a copy.

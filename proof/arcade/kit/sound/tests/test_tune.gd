@@ -2,6 +2,7 @@ extends TestKit
 ## The Held Moon: the baked file is the text as it is now, its layers lie exactly on each other, the clock ticks on the beat, and the
 ## melody keeps the rules of the craft that can be counted. Whether it is beautiful is for ears.
 
+const There := preload("res://kit/sound/tests/snd_there.gd")
 const FILE: String = "held_moon"
 
 var _song: SndSong
@@ -15,7 +16,8 @@ func run() -> void:
 		_line.append({"beat": n.t * 2.0, "long": n.s * 2.0, "midi": n.midi})
 	_melody()
 	_harmony()
-	_bank()
+	if not There.lacks("bands/%s.res" % FILE):
+		_bank()
 
 
 func _melody() -> void:

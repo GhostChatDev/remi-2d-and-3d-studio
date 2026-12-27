@@ -9,7 +9,7 @@ const WISHES: Dictionary = {
 		["game/data.gd", '"chain": ["cut_1", "cut_2", "cut_3"]', '"chain": ["cut_1", "cut_2", "stab", "cut_3"]'],
 		["game/data.gd", '	{"name": "final",', '	{"name": "stab", "clip": "sword_1", "startup": 6, "active": 4, "recovery": 14, "box": Rect2i(0, -80, 104, 80), "weight": "mid", "damage": 3, "stun": 26, "lunge": 2.4, "cancel_hit": {"next": 12}},\n	{"name": "final",'],
 		["game/data.gd", '"jump_height": 138.0', '"jump_height": 160.0'],
-		["game/data.gd", '"size": Vector2i(34, 62), "hp": 18', '"size": Vector2i(44, 74), "hp": 44'],
+		["game/data.gd", '"size": Vector2i(34, 72), "hp": 18', '"size": Vector2i(44, 74), "hp": 44'],
 		["game/data.gd", 'PICTURE: Vector2i = Vector2i(480, 270)', 'PICTURE: Vector2i = Vector2i(640, 360)'],
 	],
 	"endless-run": [
@@ -29,7 +29,7 @@ const WISHES: Dictionary = {
 	"castle": [
 		["game/data.gd", '"jump_height": 138.0', '"jump_height": 160.0'],
 		["game/data.gd", '"air_jump_height": 110.0', '"air_jump_height": 96.0'],
-		["game/data.gd", '"size": Vector2i(34, 62), "hp": 18', '"size": Vector2i(44, 70), "hp": 30'],
+		["game/data.gd", '"size": Vector2i(34, 72), "hp": 18', '"size": Vector2i(44, 70), "hp": 30'],
 		["game/data.gd", '"chain": ["cut_1", "cut_2", "cut_3"]', '"chain": ["cut_1", "cut_3"]'],
 		["game/halls.gd", '"speed": 5.4, "steps": 44', '"speed": 6.4, "steps": 38'],
 	],

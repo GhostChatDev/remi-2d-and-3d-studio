@@ -89,12 +89,14 @@ func _take_apart() -> void:
 	for b in blocks(img, how.get("cord", [])):
 		var at: Vector2 = b.middle
 		at.x = img.get_width() - at.x if _flip else at.x
-		b.at = s.global_position + s.offset + at
+		b.dots = s.scale.x                  # a sheet may have more than one dot in a px (SprSheet.grain)
+		b.size = Vector2(b.size) * s.scale.x
+		b.at = s.global_position + (s.offset + at) * s.scale
 		for px in 60:                      # his edge may stand in a wall
 			if _stone(b.at):
 				b.at.x += signf(_from.x - b.at.x)
 		var away: Vector2 = (b.at - _from).normalized()
-		var light := clampf(16.0 / maxf((b.size as Vector2i).length(), 1.0), 0.45, 1.3)          # a small one flies farther
+		var light := clampf(16.0 / maxf(Vector2(b.size).length(), 1.0), 0.45, 1.3)          # a small one flies farther
 		b.v = (_push * _dice.randf_range(2.5, 7.0) + away * _dice.randf_range(1.0, 4.0) + Vector2(0, -_dice.randf_range(1.0, 4.5))) * light * fast
 		b.merge({"turn": 0.0, "spin": _dice.randf_range(0.02, 0.09) * (-1.0 if b.v.x < 0.0 else 1.0) * light, "hops": 0})
 		pieces.append(b)
@@ -139,8 +141,8 @@ func _draw() -> void:
 	if _who != null or (_left >= 0 and _left < 16 and _left % 4 < 2):
 		return
 	for p in pieces:
-		draw_set_transform((p.at as Vector2).round(), snappedf(p.turn, PI / 16.0), Vector2(-1.0 if _flip else 1.0, 1.0))
-		draw_texture(p.picture, -Vector2(p.size / 2))
+		draw_set_transform((p.at as Vector2).round(), snappedf(p.turn, PI / 16.0), Vector2(-1.0 if _flip else 1.0, 1.0) * p.dots)
+		draw_texture(p.picture, -(p.picture.get_size() * 0.5).floor())
 	draw_set_transform(Vector2.ZERO)
 
 

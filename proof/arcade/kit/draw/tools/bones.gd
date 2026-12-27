@@ -5,6 +5,10 @@ extends SceneTree
 ## (trunk: standing straight up; head, feet and weapon: lying level). Degrees run on over 360, so that nothing turns the wrong way round.
 
 
+## shown=1 (then clips=all works too): only the steps that a baked sheet shows, by phase, and under "sheet" the numbers that DrwBake writes for them:
+## for whoever paints other pictures for the same moves (tools/pictures/arcade/bake.py).
+
+
 func _init() -> void:
 	var o := {}
 	for a in OS.get_cmdline_user_args():
@@ -13,7 +17,15 @@ func _init() -> void:
 		printerr("BONES: body=<file> out=<json> clips=idle,run every=2")
 		quit(1)
 		return
+	var script: Script = load(o.body)
+	if script == null or not script.can_instantiate() or not script.get_script_constant_map().has("BODY"):
+		printerr("BONES: %s does not load or has no BODY. In a new game run once: godot --headless --import" % o.body)
+		quit(1)
+		return
 	var body := DrwBody.open(o.body)
+	if o.has("shown"):
+		_shown(body, o)
+		return
 	var every := int(o.get("every", 2))
 	var out := {"tall": body.tall(), "clips": {}}
 	for clip: String in str(o.get("clips", "idle")).split(","):
@@ -52,3 +64,19 @@ func _lie(s: Dictionary) -> Dictionary:
 
 func _one(at: Vector2, degrees: float) -> Array:
 	return [snappedf(at.x, 0.01), snappedf(-at.y, 0.01), snappedf(degrees, 0.1)]
+
+
+func _shown(body: DrwBody, o: Dictionary) -> void:
+	var clips: Array = body.moves().keys() if str(o.get("clips", "all")) == "all" else Array(str(o.clips).split(","))
+	var made := DrwBake.bake(body, {"clips": clips, "paint": false})
+	var out := {"tall": body.tall(), "clips": {}, "sheet": made.json}
+	for clip: String in clips:
+		var take := DrwTake.of(body, body.move(clip))
+		var spans := take.spans()
+		out.clips[clip] = {}
+		for phase: String in spans:
+			var from: int = spans[phase][0]
+			out.clips[clip][phase] = Array(take.shown).filter(func(i: int) -> bool: return i >= from and i < from + int(spans[phase][1])).map(func(i: int) -> Dictionary: return _lie(take.stances[i]))
+	FileAccess.open(o.out, FileAccess.WRITE).store_string(JSON.stringify(out))
+	print("BONES: %d moves, %d pictures" % [out.clips.size(), out.clips.values().reduce(func(n: int, c: Dictionary) -> int: return n + c.values().reduce(func(m: int, p: Array) -> int: return m + p.size(), 0), 0)])
+	quit()
