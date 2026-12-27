@@ -41,8 +41,13 @@ func _init() -> void:
 func look_points() -> Dictionary:
 	var p := super()
 	if p.has("tip") and p.has("base") and arm != null and arm.reach() > 0.0:
-		p.tip = p.hand + (p.tip - p.base as Vector2).normalized() * arm.reach()
+		var side := Vector2(-1.0 if _shown_left() else 1.0, 1.0)      # the arm thinks from his feet, looking right
+		p.tip = p.hand + arm.laid(p.hand - p.feet, (p.tip - p.base) * side) * side * arm.reach()
 	return p
+
+
+func _shown_left() -> bool:
+	return (skin as SprSkin).shown.get("facing", 1) < 0
 
 
 func take(hit: Dictionary) -> String:

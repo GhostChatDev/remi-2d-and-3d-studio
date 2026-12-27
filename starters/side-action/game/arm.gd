@@ -14,6 +14,7 @@ static var _book: Dictionary = {}
 var id: String = ""
 var back: String = ""                 ## a second one, that he carries on his back
 var _skin: SprSkin
+var _who: ActBody
 
 
 static func book() -> Dictionary:
@@ -28,6 +29,7 @@ static func give(who: ActBody, weapon: String) -> GameArm:
 	book()
 	arm.id = weapon
 	arm._skin = who.skin as SprSkin
+	arm._who = who
 	arm.show_behind_parent = true
 	arm.top = Node2D.new()
 	arm.top.draw.connect(arm._draw_top)
@@ -49,7 +51,17 @@ func reach() -> float:
 func _held() -> Array:
 	var s := _skin.shown
 	var p := _skin.sheet.points(s.clip, s.phase, s.t)
-	return [p.hand, (p.tip as Vector2) - p.base] if p.has("hand") and p.has("tip") and p.has("base") else []
+	return [p.hand, laid(p.hand, (p.tip as Vector2) - p.base)] if p.has("hand") and p.has("tip") and p.has("base") else []
+
+
+## A long one gives way to the ground: who stands on it holds it flatter, so that its tip never goes in. from: the fist, px from the feet.
+func laid(from: Vector2, way: Vector2) -> Vector2:
+	var most := -from.y / maxf(reach(), 1.0)
+	var to := way.normalized()
+	if not _who.on_floor or to.y <= most:
+		return to
+	most = clampf(most, -1.0, 1.0)
+	return Vector2((-1.0 if to.x < 0.0 else 1.0) * sqrt(1.0 - most * most), most)
 
 
 func _process(_delta: float) -> void:
