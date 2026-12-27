@@ -139,7 +139,7 @@ func _facts() -> Dictionary:
 	var there := Rect2i(int(start.x) - hero.size.x / 2, int(start.y) - hero.size.y, hero.size.x, hero.size.y)
 	var near := room.foes.any(func(f: Variant) -> bool: return is_instance_valid(f) and f.box().intersects(there))
 	return {
-		"kind": game.kind, "tile": GameData.TILE, "size": [_end().x, _end().y], "start": [int(start.x), int(start.y)], "light": null if room is GameRun else [int(room.goal.x), int(room.goal.y)],
+		"kind": game.kind, "tile": GameData.TILE, "size": [_end().x, _end().y], "start": [int(start.x), int(start.y)], "light": null if room is GameRun or room is GameRing else [int(room.goal.x), int(room.goal.y)],
 		"hero": {"x": int(hero.position.x), "y": int(hero.position.y), "w": hero.size.x, "h": hero.size.y, "stands": hero.on_floor, "hearts": hero.feel.max_hp / 2.0,
 			"in": "wall" if ActWorld.solid(there) else "spikes" if ActWorld.spikes(there) else "foe" if near else ""},
 		"jump": hero.feel.jump_height, "run": GameTrack.pace(0) if room is GameRun else hero.feel.run_speed, "things": _things(),
@@ -178,6 +178,10 @@ func _take_buttons() -> void:
 	if room is GameRun:
 		_bots = [RunBot.new(room)]
 		hero.control = (_bots[0] as RunBot).think
+		return
+	if room is GameRing:
+		_bots = [DuelBot.new(room, 3)]
+		hero.control = (_bots[0] as DuelBot).think
 		return
 	var way := WayBot.new(room, t.way)
 	way.fights = t.hand == Hand.FIGHTS
@@ -236,7 +240,7 @@ func _after() -> int:
 		return -1
 	if _try.hand == Hand.FIGHTS or seen.end == "light":
 		out.merge(seen, true)
-	if seen.end in ["light", "far", "late"] or seen.kind == "endless-run" or _try.way.is_empty():
+	if seen.end in ["light", "far", "late"] or seen.kind in ["endless-run", "duel"] or _try.way.is_empty():
 		return -1
 	return Hand.PASSES if _try.hand == Hand.FIGHTS and seen.end != "down" and not seen.big else Hand.ALONE
 
@@ -256,9 +260,9 @@ func _play_on(until: int) -> void:
 			t.end = "light"
 		elif room is GameRun and (room as GameRun).far >= FAR:
 			t.end = "far"
-		elif t.steps > LONG:
+		elif t.steps > LONG and not room is GameRing:        # a duel has a clock of its own
 			t.end = "time"
-		elif t.steps - t.since > STUCK.y:
+		elif t.steps - t.since > STUCK.y and not room is GameRing:
 			t.end = "lost"
 
 
@@ -268,6 +272,8 @@ func _count(out: Dictionary) -> void:
 		"hand": "fights" if _try.hand == Hand.FIGHTS else "passes", "big": room is GameRoof and not (room as GameRoof).burns(), "x": int(room.hero.position.x), "y": int(room.hero.position.y)})
 	if room is GameRun:
 		out.metres = (room as GameRun).far
+	if room is GameRing:
+		out.rounds = Array((room as GameRing).sim.wins)
 
 
 # --- asked and answered -----------------------------------------------------------------------------------------------------------

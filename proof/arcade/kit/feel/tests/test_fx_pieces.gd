@@ -81,10 +81,15 @@ func _wall() -> void:
 	sprite.centered = false
 	sprite.offset = Vector2(6, -60)
 	foe.set_skin(sprite)
-	var p := FxPieces.shatter(foe, Vector2(290, 290), Vector2(1, -0.4), {"lie": 300})
+	var throws: Array[FxPieces] = []       # many throws, each with dice of its own that fall the same way in every run
+	for k: int in range(36) + [131, 158, 418, 666, 819]:      # these five once left a stone in the wall
+		throws.append(FxPieces.shatter(foe, Vector2(290, 290), Vector2(1, -0.4), {"lie": 300}))
+		throws[-1]._dice.seed = k
 	await frames(120)
-	var hang: Array = p.pieces.filter(func(b: Dictionary) -> bool: return b.at.x > 320.0 or b.at.y < FLOOR - 25.0).map(func(b: Dictionary) -> Vector2: return b.at.round())
-	check(p.pieces.size() >= 5 and hang.is_empty(), "at a wall all %d blocks come down in front of it, these do not: %s" % [p.pieces.size(), hang])
-	p.queue_free()
+	var all: Array = throws.reduce(func(sum: Array, p: FxPieces) -> Array: return sum + p.pieces, [])
+	var hang: Array = all.filter(func(b: Dictionary) -> bool: return b.at.x > 320.0 or b.at.y < FLOOR - 25.0).map(func(b: Dictionary) -> Vector2: return b.at.round())
+	check(all.size() >= 200 and hang.is_empty(), "at a wall all %d blocks come down in front of it, these do not: %s" % [all.size(), hang])
+	for p in throws:
+		p.queue_free()
 	foe.free()
 	map.free()

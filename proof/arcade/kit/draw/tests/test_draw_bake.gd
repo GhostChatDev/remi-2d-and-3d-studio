@@ -21,6 +21,8 @@ func run() -> void:
 		for c in colours:
 			ramp[Color8(c & 255, c >> 8 & 255, c >> 16 & 255).to_html(false)] = true
 	check(art.palette.size() < 40 and Array(art.palette).filter(func(c: Color) -> bool: return not ramp.has(c.to_html(false))).size() <= 2, "only the colours of its ramps, the outline and the eye")
+	var wide := DrwBake.bake(body, {"clips": ["idle", "sword_1"], "wide": 2048})
+	check(wide.image.get_width() > 1024 and wide.image.get_width() <= 2048 and wide.image.get_height() < made.image.get_height(), "a wide sheet is lower: %s, the usual one %s" % [wide.image.get_size(), made.image.get_size()])
 	_live(body)
 	_stride(body)
 	_paper(body)

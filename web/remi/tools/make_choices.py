@@ -72,11 +72,11 @@ COLOURS = {
 HEROES = {
     "remi": {"name": "Remi", "says": "the frog with the giant pencil", "zones": [["Skin", ["skin"]], ["Apron and pencil", ["apron"]]],
              "blade": ["7a2f1c", "e06a2c", "ffb454", "ffe9a8", "ffffff"], "ghost": ["5cc98a", "3f9a72", "2f6f5c"], "show": ["#4db87a", "#f5863a"]},
-    "wanderer": {"name": "Wanderer", "says": "a short coat and a long scarf", "zones": [["Coat", ["coat"]], ["Scarf", ["sash"]]],
+    "wanderer": {"name": "Wanderer", "says": "blue hair, a long open coat", "zones": [["Coat", ["coat"]], ["Scarf", ["sash"]]],
                  "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "show": ["#4f86b8", "#f2742f"]},
-    "tin": {"name": "Tin", "says": "a small knight with a lamp inside", "zones": [["Armour", ["coat"]], ["Feather and cape", ["sash"]]],
+    "tin": {"name": "Tin", "says": "a young knight with a cape", "zones": [["Armour", ["coat"]], ["Cape", ["sash"]]],
             "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["5c8ea4", "3f6a84", "2f4a66"], "show": ["#5c8ea4", "#e4564a"]},
-    "nettle": {"name": "Nettle", "says": "a pointed hood and a long cape", "zones": [["Hood and cape", ["coat"]], ["Lining", ["sash"]]],
+    "nettle": {"name": "Nettle", "says": "long silver hair and a bow", "zones": [["Coat", ["coat"]], ["Scarf and bow", ["sash"]]],
                "blade": ["143a3a", "2f8a72", "7ad8a4", "d4fbd0", "ffffff"], "ghost": ["8a54c4", "5f3a90", "43286a"], "show": ["#8a54c4", "#a6d69a"]}}
 
 # A slider goes from 0 to 100; 50 is the number we tested. at: the numbers at 0, 50 and 100, straight lines between them.
@@ -189,7 +189,8 @@ def starts():
 
 TUNES = {
     "run": {"name": "Run to the light", "says": "quick, a harp and a horn"}, "pond": {"name": "Moonlit pond", "says": "slow and round"},
-    "clock": {"name": "The clockwork", "says": "it ticks, it hurries"}, "none": {"name": "No tune", "says": "only steps and blows"}}
+    "clock": {"name": "The clockwork", "says": "it ticks, it hurries"},
+    "bridge": {"name": "Two on the bridge", "says": "drums and a flute"}, "none": {"name": "No tune", "says": "only steps and blows"}}
 
 # Own sounds: when one hears it, of what kind it is (the making: godot/sounds.gd), and the four dials, 0 to 100, 50 is the middle.
 NOISES = {"jump": "Jump", "land": "Landing", "step": "Step", "dash": "Dash", "swing": "Swing", "hit": "A hit", "hurt": "He is hurt", "fall": "A foe falls",
@@ -260,8 +261,27 @@ def castle():
                 "nettle", "mist", "evening", "run", {"air": 45})}}
 
 
+def duel():
+    """One against one, by the rules of kit/fight. No room to draw: a stage. bout: dials beside those of FEEL, how many times the tested number at 0, 50 and 100
+    (TIMES in starters/duel/game/bout.gd); rival is no such number, it is how well he fights, 1 to 5 (RIVAL there)."""
+    def begins(name, says, look, mood, time, tune, bout, feel=None):
+        game = {"hero": {"look": look}, "world": {"mood": mood, "time": time}, "sound": {"tune": tune}, "bout": dict(zip(("rival", "health", "harm", "clock", "stage"), bout))}
+        return {"name": name, "says": says, "game": {**game, "feel": feel} if feel else game}
+    return {
+        "name": "Duel", "says": "guard, strike, two rounds", "since": 5, "room": False,
+        "canvas": "Your game. Arrows walk and jump. X cuts, C cuts hard, F guards, V throws.",
+        "keys": "Arrows walk and jump. X cuts, C cuts hard, F guards, V throws",
+        "bout": {"rival": ["The rival", "a beginner", "a master", [1, 2, 5]], "health": ["Health", "one good cut", "it takes long", [0.4, 1.0, 2.0]], "harm": ["Damage", "a tap", "it hurts", [0.5, 1.0, 1.8]],
+                 "clock": ["Time of a round", "20 seconds", "100 seconds", [0.34, 1.0, 1.67]], "stage": ["Width of the stage", "a plank", "a wide bridge", [0.5, 1.0, 1.12]]},
+        "starts": {
+            "bridge": begins("Moon bridge", "a calm rival, time to learn the guard", "wanderer", "mist", "night", "bridge", (25, 50, 50, 65, 50)),
+            "even": begins("Two of a kind", "a rival who guards and answers", "tin", "ember", "evening", "bridge", (70, 50, 50, 50, 50)),
+            "plank": begins("On the plank", "a master, little room, and every cut counts", "nettle", "lilac", "night", "clock", (100, 30, 60, 30, 10))}}
+
+
 GAMES["run-shoot"] = shooting()
 GAMES["castle"] = castle()
+GAMES["duel"] = duel()
 
 SIGNS = {"#": ["block", "Block", "solid ground and walls"], "-": ["plank", "Plank", "jump through it from below"], "^": ["spikes", "Spikes", "they hurt"],
          "o": ["coin", "Coin", "to be collected"], "f": ["foe", "Foe", "wants a fight"], "P": ["start", "Start", "here the hero begins"], "G": ["light", "The light", "here the game is won"],
@@ -284,7 +304,7 @@ def moves():
 def main():
     every = moves()
     data = {
-        "about": "Written by tools/make_choices.py. Change it there.", "version": 4, "games": GAMES,
+        "about": "Written by tools/make_choices.py. Change it there.", "version": 5, "games": GAMES,
         "name": {"first": "Little Lantern", "most": 24, "signs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-+/'"},
         "heroes": HEROES, "colours": {k: {"name": n, "ramp": r} for k, (n, r) in COLOURS.items()},
         "moods": {k: {"name": v[0]} for k, v in MOODS.items()},

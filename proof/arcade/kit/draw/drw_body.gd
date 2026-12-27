@@ -21,6 +21,10 @@ extends RefCounted
 ##            "block": [x, y] of the trunk: this part does not bend with it, its points are seen from there; "fly": [x, y, degrees] it moves away while
 ##            the body is "loose"; "only_loose": it is not there before that
 ##   stretchy arms may grow longer than their bones to hold a load with both hands: for blocks on a cord
+##   apart    how much a loose body comes apart at its joints: 0.4 if left out, for foes made of blocks. 0 for people: they stay whole, only what has "fly" flies
+##   head_still   {"at": 4, "till": 24, "step": 45, "px": [0.2, 0.5]}: the same face, px for px, in every picture. The head stands at `at` degrees until it is
+##            tilted by more than `till`; then it turns in steps. px: where in its px the middle of the head lies. Small faces need it: tilted by some degrees they
+##            change. "lies": [-48, 66]: a trunk that leans farther back or forward than this takes the head along, and the stamps on it turn by quarters
 ##   over     groups that lie before live cloth, such as the near arm and the weapon
 ##   own_moves, own_poses   moves and poses of this body alone, beside the library or in place of one of its names: a new blow gets its picture here.
 ##            moves, poses  another library: "moves": DrwFoeMoves.ALL, "poses": DrwFoeMoves.POSES. Left out: DrwMoves
@@ -43,7 +47,7 @@ const REST: Dictionary = {
 	"foot_n": Vector3(-0.2, 0, 0), "foot_f": Vector3(0.2, 0, 0), "wind": Vector2.ZERO}
 
 const PLACES: Array[String] = ["trunk", "head", "weapon", "load", "hand", "foot", "thigh", "shin", "upper", "lower"]      # what "on" may name, beside a cloth
-const LOOSE: float = 0.4           # how much longer the bones of a loose body are
+const LOOSE: float = 0.4           # how much longer the bones of a loose body are, for things; people say "apart": 0
 
 var bones: Dictionary
 var data: Dictionary
@@ -121,6 +125,7 @@ func paint(s: Dictionary, size: Vector2i, feet: Vector2, which: String = "all") 
 	var ink := DrwInk.new(size.x, size.y)
 	ink.lamp = Vector3(data.lamp[0], data.lamp[1], data.lamp[2]).normalized() if data.has("lamp") else ink.lamp
 	ink.line = Color(data.get("line", "#170b20")).to_abgr32()
+	s = _still_head(s, feet)
 	for name: String in data.order:
 		var side := name.right(2) if name.right(2) in ["_n", "_f"] else ""
 		var group: Dictionary = data.groups.get(name, data.groups.get(name.trim_suffix(side), {}))
@@ -132,6 +137,21 @@ func paint(s: Dictionary, size: Vector2i, feet: Vector2, which: String = "all") 
 			_part(ink, part, on, side, dim, s, feet)
 	ink.outline()
 	return ink
+
+
+## See head_still. Only the picture: the stance, and what hangs on the head, stay as they are.
+func _still_head(s: Dictionary, feet: Vector2) -> Dictionary:
+	if not data.has("head_still"):
+		return s
+	var how: Dictionary = data.head_still
+	var tilt := wrapf(s.head_deg, -180.0, 180.0)
+	var lies: Array = how.get("lies", [-INF, INF])
+	if s.lean < float(lies[0]) or s.lean > float(lies[1]):
+		tilt = wrapf(s.lean, -180.0, 180.0)
+	var in_px := Vector2(how.px[0], how.px[1]) if how.has("px") else Vector2(0.5, 0.5)
+	var turn := 0.0 if absf(tilt) <= float(how.till) else snappedf(tilt, how.step)
+	return s.merged({"head_deg": float(how.at) + turn, "head_quarters": int(turn / 90.0),
+		"head": (s.head + feet - in_px).round() + in_px - feet}, true)
 
 
 func _part(ink: DrwInk, part: Dictionary, on: String, side: String, dim: float, s: Dictionary, feet: Vector2) -> void:
@@ -150,7 +170,14 @@ func _part(ink: DrwInk, part: Dictionary, on: String, side: String, dim: float, 
 		var middle: Vector2 = still.call([0, 0])
 		put = func(p: Array) -> Vector2: return middle + (still.call(p) - middle).rotated(deg_to_rad(part.fly[2] * loose)) + away
 	if part.has("stamp"):
-		ink.stamp(part.stamp, put.call(part.at), part.colours)
+		var quarters: int = s.get("head_quarters", 0) if on == "head" else 0
+		if quarters == 0:
+			ink.stamp(part.stamp, put.call(part.at), part.colours)
+			return
+		for y in part.stamp.size():
+			for x in (part.stamp[y] as String).length():
+				if part.colours.has(part.stamp[y][x]):
+					ink.dot((put.call(part.at) as Vector2).round() + Vector2(x, y).rotated(quarters * PI / 2.0).round(), part.colours[part.stamp[y][x]])
 		return
 	var outlines: Array[PackedVector2Array] = []
 	var how := {"lift": float(part.get("lift", 0.0)) + dim * float(part.get("dim", 1.0))}
@@ -244,7 +271,7 @@ func stance(pose: Dictionary) -> Dictionary:
 	var p := REST.merged(pose, true)
 	var leg := leg_px()
 	var arm: float = bones.upper + bones.lower
-	var apart: float = 1.0 + LOOSE * p.loose
+	var apart: float = 1.0 + float(data.get("apart", LOOSE)) * p.loose
 	var reach: float = (bones.thigh + bones.shin) * apart - 0.4
 	var s := {"pelvis": p.hip * leg, "lean": p.lean, "curl": p.curl, "twist": p.twist * -float(bones.neck[1]) * 0.12, "blade": p.blade, "reach": p.reach, "stretch": p.stretch * apart, "loose": p.loose, "roll": p.roll, "air": p.air > 0.5,
 		"bend_n": p.bend_n, "bend_f": p.bend_f, "knee_n": -1.0, "knee_f": -1.0, "wind": p.wind, "flutter": 0.0}
@@ -318,7 +345,7 @@ func _ankle(foot: Vector3, deg: float, leg: float) -> Vector2:
 
 
 func _reach(side: String, s: Dictionary, v: Vector2, arm: float) -> Vector2:
-	return on_trunk(s, _v(bones["shoulder" + side]) + Vector2(s.twist if side == "_n" else -s.twist, 0)) + v.limit_length(0.985) * arm * (1.0 + LOOSE * s.loose)
+	return on_trunk(s, _v(bones["shoulder" + side]) + Vector2(s.twist if side == "_n" else -s.twist, 0)) + v.limit_length(0.985) * arm * (1.0 + float(data.get("apart", LOOSE)) * s.loose)
 
 
 ## All joints from the places a stance is made of (px from the feet): elbows and knees are found so that the bones keep their length.
@@ -326,7 +353,7 @@ func joints(p: Dictionary) -> Dictionary:
 	var s := {"lean": 0.0, "curl": 0.0, "twist": 0.0, "blade": 0.0, "reach": 1.0, "head_deg": 0.0, "bend_n": 1.0, "bend_f": 1.0, "knee_n": -1.0, "knee_f": -1.0, "roll": 0.0, "air": false, "cloth": {}, "under": {}, "lines": {}}
 	s.merge(p, true)
 	s.neck = on_trunk(s, _v(bones.neck))
-	var apart: float = 1.0 + LOOSE * s.get("loose", 0.0)
+	var apart: float = 1.0 + float(data.get("apart", LOOSE)) * s.get("loose", 0.0)
 	for side: String in ["_n", "_f"]:
 		var shoulder := on_trunk(s, _v(bones["shoulder" + side]) + Vector2(s.twist if side == "_n" else -s.twist, 0))
 		var hip := on_trunk(s, _v(bones["hip" + side]))
