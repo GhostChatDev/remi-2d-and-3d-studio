@@ -31,6 +31,10 @@ proof/arcade/kit/sound/songs/town.wav -export-ignore
 proof/arcade/kit/sound/songs/town.wav.import -export-ignore
 proof/relay-yard/sound/*.wav export-ignore
 proof/ember-post/sound/music.wav export-ignore
+# The heroes of the page: python3 bake.py, sheet.py (tools/pictures/arcade) and web/remi/tools/heroes.py paint them anew from cast.py. The page is built from a clone.
+web/remi/heroes/*.png export-ignore
+web/remi/heroes/*.json export-ignore
+web/remi/heroes/*.ramps.json -export-ignore
 # git writes the commit into it when it makes such a copy.
 design/source/copy-of.txt export-subst
 proof/arcade/front/*.jpg export-ignore

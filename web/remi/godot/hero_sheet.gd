@@ -15,8 +15,15 @@ func _initialize() -> void:
 	var from := web.path_join("heroes/%s.%s" % [mine.hero.look, kind])
 	if not FileAccess.file_exists(from + ".json"):              # nobody has painted him in this way of playing yet
 		from = web.path_join("heroes/wanderer." + kind)
-	var json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(from + ".json"))
 	var body := DrwBody.open("res://game/hero_body.gd")
+	if not FileAccess.file_exists(from + ".json"):              # a copy of the studio as one file has none of these pictures (.gitattributes): the one of the start stays
+		var stays: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/hero.json"))
+		stays.body = body.mark()
+		FileAccess.open("res://art/hero.json", FileAccess.WRITE).store_string(JSON.stringify(stays) + "\n")
+		print("NOTE  this copy of the studio has no pictures of the heroes, so he looks like the Wanderer. A git clone has them all")
+		quit()
+		return
+	var json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(from + ".json"))
 	var moves: Dictionary = mine.get("moves", {})
 	_by_hand(json, body, moves)
 	for part: String in ["clips", "times", "ways", "points", "steps", "strides"]:      # the sheet holds the dance and more: here only what this body can do
