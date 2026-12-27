@@ -13,6 +13,7 @@ const FIST: Rect2 = Rect2(-3, -3, 6, 6)      # of his picture, round the hand
 static var _sheet: Texture2D = null
 static var _book: Dictionary = {}
 static var _inked: Dictionary = {}    # the same sheet in other colours, once each
+static var _pictures: Dictionary = {}  # these sheets as pictures, for stamp: to fetch one back from the graphics card takes long
 
 var id: String = ""
 var back: String = ""                 ## a second one, that he carries on his back
@@ -150,8 +151,11 @@ func laid(from: Vector2, way: Vector2) -> Vector2:
 static func stamp(his: Image, feet: Vector2i, p: Dictionary, weapon: String, ink: Array = []) -> Dictionary:
 	if not book().arms.has(weapon) or not p.has("tip") or not p.has("hand"):
 		return {"image": his, "feet": feet}
-	var arms := art(ink).get_image()
-	arms.convert(Image.FORMAT_RGBA8)
+	var sheet := art(ink)
+	if not _pictures.has(sheet):
+		_pictures[sheet] = sheet.get_image()
+		(_pictures[sheet] as Image).convert(Image.FORMAT_RGBA8)
+	var arms: Image = _pictures[sheet]
 	var way: Vector2 = p.tip - p.base
 	var laid := []                                 # [picture, where its corner is, from the feet]
 	for one: Array in [[weapon, p.hand, way.angle()]] + ([[book().arms[weapon].other, p.hand_l, way.angle() + (0.55 if way.x >= 0.0 else -0.55)]] if book().arms[weapon].has("other") and p.has("hand_l") else []):

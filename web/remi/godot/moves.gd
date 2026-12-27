@@ -120,7 +120,8 @@ func _body() -> DrwBody:
 
 func _process(_delta: float) -> void:
 	for i in mini(_letters.size(), 6):
-		say.call(_letters.pop_front())
+		var next: Dictionary = _letters.pop_front()      # laid together only now: all at once would hold up the music
+		say.call(_letter(next.i, next.cell))
 	_wait -= 1
 	if _paints != (not _jobs.is_empty() and not slow):
 		_paints = not _paints
@@ -135,7 +136,7 @@ func _process(_delta: float) -> void:
 		return
 	job.cells.append(_paint(job.stances[job.cells.size()]))
 	if job.clip == _watched:
-		_letters.append(_letter(job.cells.size() - 1, job.cells[-1]))
+		_letters.append({"i": job.cells.size() - 1, "cell": job.cells[-1]})
 	if job.cells.size() == job.stances.size():
 		_jobs.pop_front()
 		_finish(job)
@@ -286,7 +287,7 @@ func tell(clip: String) -> void:
 			if job.has("json"):
 				_head(clip, job.json, true)
 				for i in job.cells.size():
-					_letters.append(_letter(i, job.cells[i]))
+					_letters.append({"i": i, "cell": job.cells[i]})
 			return                             # else its head comes when it is begun
 	var now: Dictionary = _looks[_look]
 	var sheet: SprSheet = now.sheet
@@ -298,7 +299,7 @@ func tell(clip: String) -> void:
 	for phase: String in clips:
 		for f: Array in clips[phase]:
 			var there: Dictionary = (now.own[clip].json.points if own else sheet.marks)[clip][phase][clips[phase].find(f)]
-			_letters.append(_letter(i, {"image": from.get_region(Rect2i(f[0], f[1], f[2], f[3])), "feet": Vector2i(f[4], f[5]), "p": _points(there)}))
+			_letters.append({"i": i, "cell": {"image": from.get_region(Rect2i(f[0], f[1], f[2], f[3])), "feet": Vector2i(f[4], f[5]), "p": _points(there)}})
 			i += 1
 
 
