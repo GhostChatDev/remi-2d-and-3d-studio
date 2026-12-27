@@ -39,7 +39,7 @@ const BLOWS: Array[Dictionary] = [
 ## Only those with magic. rush: X in a dash; fury: down + V, once in REST steps. call: called out when it begins.
 const REST: int = 420
 const MAGIC: Array[Dictionary] = [
-	{"name": "rush", "clip": "stab_far", "startup": 3, "active": 8, "recovery": 14, "box": Rect2i(-30, -66, 134, 52), "weight": "heavy", "damage": 4, "knock": 7.0, "launch": 3.4, "stun": 40, "lunge": 13.0, "cuts_shots": true,
+	{"name": "rush", "clip": "stab_far", "startup": 3, "active": 8, "recovery": 14, "box": Rect2i(-104, -66, 208, 52), "weight": "heavy", "damage": 4, "knock": 7.0, "launch": 3.4, "stun": 40, "lunge": 13.0, "cuts_shots": true,
 		"cancel": {"dash": 20}, "cancel_hit": {"next": 11, "up": 10, "dash": 9, "jump": 10}},
 	{"name": "fury", "clip": "mow", "startup": 9, "active": 40, "recovery": 22, "box": Rect2i(-84, -112, 172, 112), "weight": "finisher", "damage": 3, "hits": 8, "knock": 0.6, "launch": 0.0, "stun": 26, "lunge": 0.8, "cuts_shots": true,
 		"freeze": 3, "shake": 0.2, "still": true, "cancel": {}, "cancel_hit": {"dash": 56, "jump": 56}},
