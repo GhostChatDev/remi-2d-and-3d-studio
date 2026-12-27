@@ -1,6 +1,6 @@
 """Who they are: stance, clothes, colours and face of each person in the arcade look. python3.13 cast.py <who> <out folder> [height]"""
 from wardrobe import *
-import json, desk
+import json
 
 BASE = dict(skin=['#3a1a1c', '#7a3c2c', '#b0643f', '#d8935c', '#f0bd84', '#ffdfb0'], hair=['#05060c', '#0b0f20', '#141c36', '#21315a', '#3a5688', '#7ea6cc'], trousers=['#08090f', '#11131e', '#1b1f2e', '#282d40', '#394058', '#525a74'], shirt=['#08080c', '#121219', '#1d1c27', '#2b2936', '#3e3b4a'],
             leather=['#120a0a', '#28160f', '#432616', '#653b20', '#8c5730', '#bd8450'], leather_dark=['#08080c', '#121118', '#1e1b24', '#302a34', '#443e4a', '#5f5866'], black=['#050508', '#0d0d13', '#181820'], steel=['#10131f', '#2a3146', '#4c5670', '#7c89a4', '#b2bfd2', '#eef4fa'], steel_blade=['#1a2032', '#3c4a66', '#6c7e9c', '#a4b6cc', '#dbe7f1', '#ffffff'],
@@ -78,5 +78,6 @@ def paint(g, f, colours, face, inks):
 
 
 if __name__ == '__main__':
+    import desk
     who, out = sys.argv[1], sys.argv[2]; H = int(sys.argv[3]) if len(sys.argv) > 3 else 250; t = time.time(); f, colours, face, inks = CAST[who](); a = time.time()
     g = shoot(f, (-0.34, -0.94, 0.05), (-0.02, 0, 1.115), 2.34, int(H * 1.24), H); im = paint(g, f, colours, face, inks); desk.write_png(os.path.join(out, who + '.png'), im / 255.0); print(who, len(f.parts), 'parts', sum(len(p[1]) for p in f.parts), 'spots', round(a - t, 1), round(time.time() - t, 1))
