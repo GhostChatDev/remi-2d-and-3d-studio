@@ -142,7 +142,7 @@ def body_of(p):
     bpy.context.collection.objects.link(obj)
     if p.get("round"):
         b = obj.modifiers.new("round", "BEVEL")
-        b.width, b.segments, b.limit_method, b.angle_limit = number(p["round"], "round", 0, 2), 3, "ANGLE", math.radians(35)
+        b.width, b.segments, b.limit_method, b.angle_limit = number(p["round"], "round", 0, 2), 1 if p["round"] < 0.025 else 3, "ANGLE", math.radians(35)
     if p.get("smooth"):
         s = obj.modifiers.new("smooth", "SUBSURF")
         s.levels = s.render_levels = int(number(p["smooth"], "smooth", 1, 2))

@@ -57,8 +57,8 @@ func _ready() -> void:
 	over.add_child(hud)
 	add_child(GameCamera.new())
 	build()
-	if GameData.MUSIC != "" and ResourceLoader.exists(GameData.MUSIC):
-		SndBand.start(GameData.MUSIC)
+	if GameData.MUSIC != "":
+		SndBox.music(GameData.MUSIC)
 
 
 func _exit_tree() -> void:

@@ -64,4 +64,4 @@ const WORDS: Dictionary = {
 	"begin": "Press jump", "keys": "Move  WASD or arrows     Jump  Space     Cut  X     Dash  C     Look  Q  E", "begin_touch": "Tap to play",
 	"won": "The light is yours", "lost": "Down", "again": "Jump: once more", "again_touch": "Tap: once more"}
 const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["B", "DASH"]]
-const MUSIC: String = "res://game/tune.res"
+const MUSIC: String = "town"              # a song of kit/sound/songs; "" for none
