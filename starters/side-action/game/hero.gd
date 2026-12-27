@@ -6,6 +6,7 @@ extends ActHero
 ## His own rule: the last moment pays. A blow turned away (guard tapped just before it lands: ActFeel.parry steps), or dashed through while it is there,
 ## gives him an EDGE: his next blow hits harder, and the time goes slowly for a moment. Numbers: GameData.EDGE.
 
+var arm: GameArm                      # what he holds
 var there: bool = false               # has reached the goal: nothing hurts any more
 var edge: int = 0                     ## steps in which his next blow hits harder
 var _gold := Node2D.new()             # a line of gold round him while he has the edge
@@ -23,6 +24,7 @@ func _init() -> void:
 	super()
 	set_feel(GameData.feel())
 	SprSkin.wear(self, SprSheet.open("res://art/hero"))
+	arm = GameArm.give(self, GameData.WEAPON)              # what he holds: game/arms.json
 	FxFeel.wear(self, FxStyle.from(GameData.FEEL))         # light of the blade, sparks, dust, after-images, squash, camera
 	SndLayers.listen(self)                                 # steps, jumps, blows, landings
 	SndBand.listen(self)                                   # the music rises with the fight
@@ -33,6 +35,14 @@ func _init() -> void:
 	(_gold.material as ShaderMaterial).set_shader_parameter("rows", 1.0)
 	_gold.draw.connect(_draw_gold)
 	add_child(_gold)
+
+
+## The tip is that of what he holds: the light of the blade ends there.
+func look_points() -> Dictionary:
+	var p := super()
+	if p.has("tip") and p.has("base") and arm != null and arm.reach() > 0.0:
+		p.tip = p.hand + (p.tip - p.base as Vector2).normalized() * arm.reach()
+	return p
 
 
 func take(hit: Dictionary) -> String:
