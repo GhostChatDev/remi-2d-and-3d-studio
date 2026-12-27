@@ -9,27 +9,27 @@ const BODY: Dictionary = {
 	"bones": {
 		"thigh": 8.0, "shin": 7.5,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself
 		"upper": 8.0, "lower": 8.0,      # the two parts of an arm
-		"neck": [-3.0, -25.0], "shoulder_n": [-8.0, -22.0], "shoulder_f": [3.0, -22.0],      # how long the trunk is (the second number of neck), and how broad
+		"neck": [2.0, -33.0], "shoulder_n": [-8.0, -22.0], "shoulder_f": [3.0, -22.0],      # how long the trunk is (the second number of neck), and how broad
 		"head": 8.0, "head_size": 1.0,        # 1.3 is a child or a toy, 0.9 a tall grown-up
 		"ankle": 3.5, "hip_n": [-11.0, 0.0], "hip_f": [11.0, -0.4],      # hips, soles, the far fist on the weapon
 		"reach": 10.0},                    # of the blade, from the fist: give the boxes in game/data.gd the same
 	# Five colours each, dark to light: line, shadow, body, light, edge. Shadows go towards blue or violet, never only darker.
 	"ramps": {
-		"coat": ["#100c20", "#3a2440", "#6c3a50", "#a8605c", "#ecb088"],       # sleeves and dress
-		"sash": ["#7a2c1c", "#c8481c", "#f08a2c", "#ffd05c", "#fff4a0"],       # scarf
-		"hair": ["#0e0a18", "#241c34", "#443454", "#74586e", "#c09a94"],       # hair
+		"coat": ["#3a2a4a", "#7a6484", "#b4a0ae", "#e6dcd4", "#ffffff"],       # sleeves and dress
+		"sash": ["#7a1c2c", "#c8303c", "#f0604c", "#ff9c74", "#ffd8b4"],       # scarf
+		"hair": ["#1a2436", "#34506a", "#5f8ca0", "#a4d0cc", "#ecfff0"],       # hair
 		"skin": ["#a45a4c", "#cc8464", "#eeb088", "#ffd2a6", "#ffe8cc"],       # face and hands; its darkest tone is soft, or the cheek looks cut
 		"glow": ["#7a2c1c", "#e06a24", "#ffc23c", "#fff4a0", "#ffffff"],       # what burns inside
 		"iron": ["#0c1024", "#28324c", "#4c627c", "#86a4b0", "#dcf0e8"],       # iron: bucket, hoops, handle, pipes
 		"plate": ["#100c20", "#3a2440", "#6c3a50", "#a8605c", "#ecb088"]},       # the plates of iron
 	"order": ["thigh_f", "foot_f", "shin_f", "chimney", "hair_b", "bust", "collar", "head",      # back to front
-		"eyes", "helm", "box", "top", "teeth", "thigh_n", "foot_n", "shin_n"],
+		"eyes", "helm", "box", "top", "teeth", "arms", "thigh_n", "foot_n", "shin_n"],
 	"apart": 0,      # beaten, a person stays whole; only the hat flies
 	"groups": {
 		"thigh": {"on": "thigh", "parts": [{"limb": [5.2, 4.8, 0.0], "ramp": "iron", "round": 3.0}]},
 		"foot": {"on": "foot", "parts": [{"ramp": "iron", "round": 2.8, "shape": [[-5.0, -2.4], [3.6, -3.2], [8.0, -0.6], [8.6, 3.2], [-5.2, 3.2]]}]},
 		"shin": {"on": "shin", "parts": [{"limb": [4.8, 5.0, 0.0], "ramp": "iron", "round": 3.4}]},
-		"collar": {"on": "trunk", "parts": [{"ramp": "sash", "round": 2.4, "shape": [[-8.8, -28.2], [-3.0, -26.0], [3.0, -28.6], [4.2, -25.4], [-2.6, -22.6], [-10.0, -25.0]], "lift": 0.05}]},
+		"collar": {"on": "trunk", "parts": [{"ramp": "sash", "round": 2.4, "shape": [[-5.0, -37.4], [1.4, -35.2], [7.0, -37.8], [8.0, -34.4], [1.6, -31.6], [-6.0, -34.0]], "lift": 0.05}]},
 		# hair behind the head
 		"hair_b": {"on": "head", "parts": [{"ramp": "hair", "round": 3.4, "shape": [[2, -9], [-6, -9.6], [-9.4, -5], [-12.6, 0.6], [-9.2, 0.6], [-11.6, 5.0], [-7.6, 4.4], [-8.0, 8.6], [-4.6, 6.6], [-1.4, 7.4], [1, 3]], "lift": -0.34}]},
 		# face, ear, then the hair strand by strand: each a part of its own, so that a dark line lies between them
@@ -58,11 +58,15 @@ const BODY: Dictionary = {
 		"teeth": {"on": "trunk", "parts": [
 			{"flat": 0.25, "ramp": "glow", "seam": false, "shape": [[2, -16.0], [26, -17.0], [27, -5.0], [3, -4.0]]},
 			{"ramp": "iron", "round": 1.6, "shapes": [[[6, -17.0], [9, -17.0], [9.4, -3.0], [6.4, -3.0]], [[12.6, -17.6], [15.6, -17.6], [16, -3.0], [13, -3.0]], [[19.4, -18.0], [22.4, -18.0], [23, -3.6], [20, -3.4]]]}]},
-		"bust": {"on": "trunk", "parts": [{"ramp": "coat", "round": 3.6, "shape": [[-9.6, -30], [2.4, -30.4], [4.4, -22], [-11.4, -22]]}]},
+		"bust": {"on": "trunk", "parts": [{"ramp": "coat", "round": 4.0, "shape": [[-6.6, -37], [5.6, -37.6], [9.4, -31], [10.6, -22], [-11.4, -22], [-9.6, -31]], "folds": [[[[0.6, -36], [1.4, -24]], 0.6, -0.4]]}]},
 		"chimney": {"on": "trunk", "parts": [
 			{"ramp": "iron", "round": 3.0, "shape": [[-23, -24], [-23, -42], [-16, -42], [-16, -24]], "fly": [-14, -24, -150]},
 			{"ramp": "plate", "round": 2.6, "shape": [[-25.4, -40], [-23.6, -45], [-15.4, -45], [-13.6, -40]], "fly": [-14, -24, -150]}]},
+		"arms": {"on": "trunk", "parts": [
+			{"ramp": "coat", "round": 3.0, "shape": [[-7.0, -33], [-2.6, -33.6], [1.0, -27.6], [8.0, -26.6], [8.0, -22.8], [-2.0, -22.8], [-7.6, -27]]},
+			{"ramp": "iron", "round": 2.2, "shape": [[7.0, -27.8], [13.0, -27.4], [14.6, -24.6], [12.6, -21.8], [7.0, -22.2]]}]},
 		# what sits on the head and flies off when it is hit: "fly"
 		"helm": {"on": "head", "parts": [
-			{"ramp": "iron", "round": 1.4, "shape": [[-9.8, -7.2], [0, -5.6], [9.8, -7.8], [10.0, -4.8], [0, -2.8], [-10.0, -4.2]]},
-			{"ramp": "glow", "round": 2.0, "shapes": [{"circle": [1.6, -5.6, 3.2]}, {"circle": [7.4, -6.2, 2.6]}]}]}}}
+			{"ramp": "iron", "round": 1.4, "shape": [[-9.8, -9.2], [0, -7.6], [9.8, -9.8], [10.0, -6.8], [0, -4.8], [-10.0, -6.2]]},
+			{"ramp": "iron", "round": 1.6, "shapes": [{"circle": [1.4, -7.8, 4.2]}, {"circle": [7.6, -8.4, 3.5]}]},
+			{"ramp": "glow", "round": 2.0, "lift": 0.1, "shapes": [{"circle": [1.4, -7.8, 2.9]}, {"circle": [7.6, -8.4, 2.3]}]}]}}}
