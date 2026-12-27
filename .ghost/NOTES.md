@@ -3,39 +3,31 @@
 Written by Ghost Code from the task's records after each save.
 
 ## Goal
-21 doc exists with measured jump 1.2 m / 0.4 s and is linked; jump and 90-degree-turn tests pass; 07 steps 0-5 each say shared or give 2D / grid / 3D versions; game tests (exit locked, opens, hazard loses, retry, 3x win/restart) pass; pause/save tests pass; check_ci passes
+
+The next handoff item is implemented, checked using the project’s relevant tests, and saved for review; remaining work is clearly reported.
 
 ## Done
-- Read 07, UPGRADE-LOG, chapter checker, link lists
-- D code: jump + camera/input in proof game, new test file, measure
-- F code: pickup, locked exit, hazard, retry, win/restart tests
-- G code: pause + local save tests
-- D doc: 21-3D-MOVEMENT-AND-CAMERA.md + links; E: 07 steps 0-5
+
+- Read the handoff and find the next unfinished item
 
 ## Left
-- Run tests, check_ci, report (in progress)
+
+- proof/scene-ear/project.godot: set up a small scene proof (in progress: its work so far is in this save, not checked yet)
+- proof/scene-ear/scene_ear.gd: choose, move, save and reopen scenes
+- proof/scene-ear/main.gd: connect the proof to simple controls
+- proof/scene-ear/test_scene_ear.gd: check 2D and 3D behavior
+- Run the checks, review the result and save the work
 
 ## Decisions
-- Jump numbers are measured in the Godot proof game; the chapter only quotes what the tests print
-- Pickup, exit and hazard are simple boxes in the yard; the hazard slides back and forth
-- Save is a small JSON file in user:// with a version number; a bad file is ignored and replaced
-- Work stays in this repo on the ghost-code branch; no change to locked workflow or existing tests (new test files only)
+
+- I will start with the next unfinished item in the handoff and preserve existing work.
+- I will work alone and avoid paid pictures unless you approve them.
 
 ## Files touched
-- 00-START-HERE.md
-- 07-BUILD-PLAN.md
-- 21-3D-MOVEMENT-AND-CAMERA.md
-- PROJECT-INSTRUCTIONS.md
-- README.md
-- index.html
-- proof/relay-yard/scripts/camera_rig.gd
-- proof/relay-yard/scripts/input_setup.gd
-- proof/relay-yard/scripts/player.gd
-- proof/relay-yard/scripts/run_game.gd
-- proof/relay-yard/scripts/run_game.gd.uid
-- proof/relay-yard/scripts/touch_controls.gd
-- proof/relay-yard/scripts/yard.gd
-- proof/relay-yard/tests/test_game.gd
-- proof/relay-yard/tests/test_game.gd.uid
-- proof/relay-yard/tests/test_movement.gd
-- proof/relay-yard/tests/test_movement.gd.uid
+
+- proof/scene-ear/main.gd
+- proof/scene-ear/main.tscn
+- proof/scene-ear/project.godot
+- proof/scene-ear/scene_ear.gd
+
+<!-- Ghost Code wrote: 21b8f8,fee514,3b88cb,e7d9db,26c3ab,0bcb24,888542,618388,48fa10,e30156,fcd05f,254dd1,6c303c,6c4598,8d4c01,4ed845,d11139,534e3b,c496e0,c79a16 -->
