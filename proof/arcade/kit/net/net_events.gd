@@ -48,7 +48,9 @@ func settle(sure: int) -> Array[Dictionary]:
 	ghosts.clear()
 	var out: Array[Dictionary] = []
 	while not _waiting.is_empty() and _waiting[0][0] < sure:
-		out.append(_waiting.pop_front()[1])
+		var w: Array = _waiting.pop_front()
+		w[1]["step"] = w[0]                  # it comes later than it happened, and how much later is not the same at both ends
+		out.append(w[1])
 	var keep: Array = []
 	for s: Array in _shown:
 		if s[0] + NEAR >= sure:
