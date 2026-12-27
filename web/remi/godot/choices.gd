@@ -38,7 +38,41 @@ func clean(from: Variant) -> Dictionary:
 			out[dials] = {}
 			for key: String in all.games[kind][dials]:
 				out[dials][key] = _whole(_part(c, dials).get(key), 0, 100, 50)
+	var drawn := things(c.get("things"), rules(kind).wide) if all.games[kind].room else []
+	if not drawn.is_empty():                 # an older Remi does not know them, and says so
+		out.things = drawn
+		out.remi = maxi(out.remi, int(all.things.since))
 	return out
+
+
+## Drawings that stand in the room, as things() in choices.js: each whole, or not at all.
+func things(v: Variant, wide: int) -> Array:
+	var out: Array = []
+	for t: Variant in v if v is Array else []:
+		if out.size() >= int(all.things.most) or not t is Dictionary or not t.get("colours") is Array or not t.get("rows") is Array:
+			continue
+		var many: int = t.colours.size()
+		var high: int = t.rows.size()
+		if many < 1 or many > 15 or high < 1 or high > int(all.things.px) or not t.colours.all(func(c: Variant) -> bool: return c is String and c.length() == 6 and _only(c, "0123456789abcdef")):
+			continue
+		var across: int = t.rows[0].length() if t.rows[0] is String else 0
+		var signs := "." + "0123456789abcde".left(many)
+		if across < 1 or across > int(all.things.px) or not t.rows.all(func(r: Variant) -> bool: return r is String and r.length() == across and _only(r, signs)):
+			continue
+		var name_ := ""
+		for c: String in (t.name if t.get("name") is String else ""):
+			if name_.length() < 20 and _only(c.to_lower(), "abcdefghijklmnopqrstuvwxyz0123456789 -") and c.length() == 1 and c.unicode_at(0) < 128 and not (c == " " and (name_ == "" or name_.ends_with(" "))):
+				name_ += c
+		name_ = name_.strip_edges()
+		out.append({"name": name_ if name_ != "" else "Thing", "x": _whole(t.get("x"), 1, wide - 2, 1), "y": _whole(t.get("y"), 1, int(all.room.high) - 2, 1), "colours": t.colours.duplicate(), "rows": t.rows.duplicate()})
+	return out
+
+
+func _only(text: String, signs: String) -> bool:
+	for c in text:
+		if not c in signs:
+			return false
+	return true
 
 
 ## The dials of a road as GameRoad.MANY: 1 is as tested, 0 never, 2 twice as often.

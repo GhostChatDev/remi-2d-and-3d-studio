@@ -243,7 +243,7 @@ func choose(new: Dictionary) -> void:
 	if other:
 		draw(false)
 		_lay(new.get("kind", "side-action"))
-	var anew: bool = other or (new.room != old.room and not _bare()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.get("bout") != old.get("bout") or (kind == "duel" and new.feel != old.feel) or new.hero.look != old.hero.look
+	var anew: bool = other or new.get("things") != old.get("things") or (new.room != old.room and not _bare()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.get("bout") != old.get("bout") or (kind == "duel" and new.feel != old.feel) or new.hero.look != old.hero.look
 	_numbers()
 	if new.hero != old.hero or new.moves != old.moves:
 		_look()
@@ -333,6 +333,7 @@ func _numbers() -> void:
 	for letter: String in _hints:                # a hint whose place somebody drew over is not given
 		if letter in whole or _hints[letter].has("when") or mine.has("road") or mine.has("bout"):
 			GameData.HINTS[letter] = _hints[letter]
+	GameData.THINGS = mine.get("things", [])
 	GameData.MUSIC = _tune_of(mine.sound.tune)
 	ProjectSettings.set_setting("application/config/name", mine.name)
 	get_window().title = mine.name + (" · Remi Studio" if studio else "")

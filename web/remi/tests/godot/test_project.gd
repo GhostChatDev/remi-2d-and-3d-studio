@@ -59,7 +59,8 @@ func _own() -> Dictionary:
 	var run_: Array = limits.all.moves.run.keys.duplicate(true)
 	run_[0].pose.lean = 25.0
 	return _beginning("hall", {"remi": 1, "name": "Zoe's \"Old\" Hall", "hero": {"look": "nettle", "main": "mint", "second": "gold"}, "moves": {"run": run_},
-		"noises": {"hit": {"kind": "bell", "high": 80, "long": 40, "slide": 50, "rough": 10}}, "sound": {"tune": "clock", "loud": 5, "music": 3}})
+		"noises": {"hit": {"kind": "bell", "high": 80, "long": 40, "slide": 50, "rough": 10}}, "sound": {"tune": "clock", "loud": 5, "music": 3},
+		"things": [{"name": "Lamp", "x": 7, "y": 21, "colours": ["10142a", "ffd15c"], "rows": [".00.", "0110", "0110"]}, {"name": "Box", "x": 12, "y": 21, "colours": ["8a4a24"], "rows": ["0000", "0..0"]}]})
 
 
 ## A beginning with the way that the page found through it, and these choices over it.

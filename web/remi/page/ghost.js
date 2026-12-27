@@ -1,6 +1,6 @@
 /* The game builders of Ghost Code: Ghost Gamer, Ghost Slash, Ghost Architect and Ghost Duo. Remi hands them the game as an order.
    Inside Ghost Chat (its page /remi shows this page in a frame) the order goes into Ghost Code's message box, by message:
-     here  -> there   {type: 'remi:ready'}                             until somebody answers
+     here  -> there   {type: 'remi:ready', drawings: true}             until somebody answers. drawings: this Remi takes them
      there -> here    {type: 'ghostchat:remi', agents: [names]}        who can build there; nobody: Ghost Code is switched off
      here  -> there   {type: 'remi:build', id, agent, order}
      there -> here    {type: 'ghostchat:remi-build', id, ok, error}    error: sign_in or bad_request
@@ -45,6 +45,18 @@
 
   // --- the talk with Ghost Chat ------------------------------------------------------------------------------------------------------------
   var here = null, host = null, answered = false, offered = [], waits = {}, offer = null, deal = { of: '', offer: null }, asked = {}, changed = function () {};
+  var draws = function () { return Promise.resolve('busy'); }, ids = {}, VIEWS = ['front', 'side', 'top', 'back'];
+  /** A drawing from there: 'ok' when we have it and show it, else why not. The person says whether it goes into the game (app.js). What was answered once is answered the same again. */
+  function drawing(d) {
+    if (typeof d.id !== 'string' || !d.id || d.id.length > 80) return;
+    var say = function (r) { ids[d.id] = r; here.parent.postMessage(r === 'ok' ? { type: 'remi:drawing-got', id: d.id, ok: true } : { type: 'remi:drawing-got', id: d.id, ok: false, why: r }, host); }, v = d.views;
+    if (own(ids, d.id)) { if (ids[d.id]) say(ids[d.id]); return; }
+    if (!Array.isArray(v) || v.length < 1 || v.length > 4 || !v.every(function (one) { return one && typeof one === 'object' && typeof one.picture === 'string' && (one.view === undefined || VIEWS.indexOf(one.view) >= 0); })) { say('bad'); return; }
+    if (v.some(function (one) { return one.picture.length > PICTURE; })) { say('big'); return; }
+    if (!v.every(function (one) { return /^data:image\/png;base64,[A-Za-z0-9+\/]+=*$/.test(one.picture); })) { say('bad'); return; }
+    ids[d.id] = '';
+    draws({ views: v.map(function (one) { return { view: one.view || 'side', picture: one.picture }; }), game: /^g[a-z0-9]{1,20}$/.test(d.game) ? d.game : '' }).then(function (r) { say(r === 'ok' || r === 'busy' || r === 'big' ? r : 'bad'); }, function () { say('bad'); });
+  }
   var ASK = 24000, PICTURE = 400000, WISH = 4000, ANSWER = 200000, PATIENCE = 120000, TRIES = 3, SHOWN = /^data:image\/(png|jpeg);base64,(?=.)/, WHY = ['sign_in', 'credits', 'busy', 'stopped', 'bad_request', 'failed'];
   var own = function (o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); }, short = function (v, most) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, most) : ''; };
   /** The page around this one, if it is Ghost Chat. */
@@ -64,6 +76,7 @@
       var had = answered + offered.join() + JSON.stringify(offer); answered = true; offered = Object.keys(AGENTS).filter(function (a) { return d.agents.indexOf(a) >= 0; }); offer = offerOf(d.change);
       if (answered + offered.join() + JSON.stringify(offer) !== had) changed();
     }
+    if (d.type === 'ghostchat:remi-drawing') drawing(d);
     if (d.type === 'ghostchat:remi-change-words' && own(asked, d.id) && typeof d.text === 'string' && d.text.length <= ANSWER) asked[d.id].words(d.text);
     if (d.type === 'ghostchat:remi-change-waits' && own(asked, d.id) && typeof d.on === 'boolean') asked[d.id].waits(d.on);
     if (d.type === 'ghostchat:remi-change' && own(asked, d.id)) asked[d.id].done(resultOf(d));
@@ -80,11 +93,11 @@
     var fine = d.ok === true && typeof d.text === 'string' && d.text.length <= ANSWER;
     return { ok: fine, text: fine ? d.text : '', cost: short(d.cost, 60), error: fine ? '' : d.ok !== true && WHY.indexOf(d.error) >= 0 ? d.error : d.ok === true && typeof d.text === 'string' ? 'long' : 'failed' };
   }
-  function begin(win, onChange) {
-    here = win; changed = onChange || changed; offered = []; offer = null; deal = { of: '', offer: null }; answered = false; host = hostOf(win);
+  function begin(win, onChange, onDrawing) {
+    here = win; ids = {}; if (onDrawing) draws = onDrawing; changed = onChange || changed; offered = []; offer = null; deal = { of: '', offer: null }; answered = false; host = hostOf(win);
     if (!host) return;
     win.addEventListener('message', heard);
-    var n = 0, call = function () { if (answered || n++ > 30) return; here.parent.postMessage({ type: 'remi:ready' }, host); here.setTimeout(call, 1000); };      // the page around may still be waking up
+    var n = 0, call = function () { if (answered || n++ > 30) return; here.parent.postMessage({ type: 'remi:ready', drawings: true }, host); here.setTimeout(call, 1000); };      // the page around may still be waking up
     call();
   }
   /** Hands the order over: 'ok', 'sign_in' (Ghost Chat opens it), or 'no' (then it is copied). */

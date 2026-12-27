@@ -304,7 +304,7 @@ def moves():
 def main():
     every = moves()
     data = {
-        "about": "Written by tools/make_choices.py. Change it there.", "version": 5, "games": GAMES,
+        "about": "Written by tools/make_choices.py. Change it there.", "version": 6, "things": {"since": 6, "most": 6, "px": 64}, "games": GAMES,
         "name": {"first": "Little Lantern", "most": 24, "signs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-+/'"},
         "heroes": HEROES, "colours": {k: {"name": n, "ramp": r} for k, (n, r) in COLOURS.items()},
         "moods": {k: {"name": v[0]} for k, v in MOODS.items()},

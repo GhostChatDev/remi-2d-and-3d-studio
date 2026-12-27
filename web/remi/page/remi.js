@@ -26,7 +26,9 @@
   function say(text, how) {
     how = how || {};
     words.textContent = text;
-    acts.textContent = '';
+    if (how.all) acts.dataset.all = ''; else delete acts.dataset.all;       // a question: no answer to it is left out
+    acts.textContent = ''; Array.from(words.parentNode.querySelectorAll('.shown')).forEach(function (n) { n.remove(); });
+    if (how.show) { how.show.classList.add('shown'); words.parentNode.insertBefore(how.show, acts); }
     (how.acts || []).concat(how.undo ? [['Undo', how.undo]] : []).forEach(function (a) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = a[2] ? 'primary' : 'quiet'; b.textContent = a[0];
@@ -46,7 +48,7 @@
     acts.classList.remove('two');
     if (getComputedStyle(acts).flexWrap !== 'nowrap') return;
     var l = Array.from(acts.querySelectorAll('button:not([data-undo]):not([data-paid])')).slice(1).concat(Array.from(acts.querySelectorAll('.receipt'))), full = function () { return acts.scrollWidth > acts.clientWidth + 1; };
-    while (l.length && full()) l.pop().hidden = true;
+    while (!('all' in acts.dataset) && l.length && full()) l.pop().hidden = true;
     acts.classList.toggle('two', full());                                   // still too much: two rows. What is free never gives way to what costs something
   }
   function refit() {

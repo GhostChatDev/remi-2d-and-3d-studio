@@ -1,6 +1,11 @@
 {
  "about": "Written by tools/make_choices.py. Change it there.",
- "version": 5,
+ "version": 6,
+ "things": {
+  "since": 6,
+  "most": 6,
+  "px": 64
+ },
  "games": {
   "side-action": {
    "name": "Find the light",

@@ -87,7 +87,7 @@ function makeGame() {
   layKinds(own);
   fs.cpSync(path.join(STUDIO, 'proof/arcade/kit/fight'), path.join(GAME, 'kit/fight'), { recursive: true, filter: (f) => !/[\\/]fight[\\/]tests$/.test(f) });      // the rules of the duel: the one kit that the first game has not
   for (const gone of ['tests', 'art/hero.png', 'art/hero.png.import', 'art/hero.json', 'game/tune.res', 'game/tune.txt', 'remi.json', 'tools/look_stage.gd', 'tools/film.gd']) fs.rmSync(path.join(GAME, gone), { recursive: true, force: true });
-  edit(path.join(GAME, 'game/data.gd'), ['HERO: Dictionary', 'FEEL: Dictionary', 'HINTS: Dictionary', 'PICTURE: Vector2i', 'FOE: Dictionary', 'PLACE: String', 'ROOM: Array[String]', 'MUSIC: String', 'WORDS: Dictionary', 'BLOW: float', 'SHAKE: float'].map((n) => [`const ${n}`, `static var ${n}`]));
+  edit(path.join(GAME, 'game/data.gd'), ['HERO: Dictionary', 'FEEL: Dictionary', 'HINTS: Dictionary', 'PICTURE: Vector2i', 'FOE: Dictionary', 'PLACE: String', 'ROOM: Array[String]', 'MUSIC: String', 'WORDS: Dictionary', 'BLOW: float', 'SHAKE: float', 'THINGS: Array'].map((n) => [`const ${n}`, `static var ${n}`]));
   edit(path.join(GAME, 'game/main.tscn'), [['res://game/main.gd', 'res://remi/bridge.gd']]);
   const text = read(path.join(GAME, 'export_presets.cfg')).split('[preset.1]')[0];
   const template = settings.template ? path.resolve(WEB, settings.template) : '';

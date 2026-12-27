@@ -102,6 +102,7 @@ const WORDS: Dictionary = {
 ## The buttons on a phone, each one of a controller with the word that stands on it (kit/touch/tch_layout.gd): the way to walk and pause come by themselves.
 const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["B", "DASH"], ["LB", "GUARD"]]
 
+const THINGS: Array = []                             # drawings that stand in the room: game/thing.gd
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none
 
 

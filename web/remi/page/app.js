@@ -538,8 +538,40 @@
       else if (torn) say(torn, { must: true, pose: 'oops' });
       else if (first || !unkept()) say(first ? document.body.classList.contains('touch') ? 'It runs! Tap it to play. Or change something first.' : (now.bout ? 'It runs! X cuts, F guards. Tap F just before he hits you.' : runs() ? 'It runs, and so does he. Jump with Z or space.' : now.gun ? 'It runs! X shoots, the arrows point. Hold X for a big one.' : now.halls ? 'It runs! Look for the wings and the claws. A seat heals you.' : 'It runs! Walk with the arrows, jump with Z or space. Then change something.') : 'Welcome back. "' + now.name + '" is where you left it.' + (prefs.tour ? '' : ' New here?'), { pose: 'wave', acts: first || prefs.tour ? [] : [['How it works', function () { Remi.tour.begin(); }]] });
       find();
-      if (!guest && first && !torn) Remi.tour.first(); else if (!guest && !torn && !prefs.tour) { prefs.tour = 1; shelf.set('prefs', prefs); }      // whoever has a game already is asked once
+      if (drawn) showDrawing();
+      else if (!guest && first && !torn) Remi.tour.first(); else if (!guest && !torn && !prefs.tour) { prefs.tour = 1; shelf.set('prefs', prefs); }      // whoever has a game already is asked once
     }).catch(broken);
+  }
+
+  // --- drawings from outside ----------------------------------------------------------------------------------------------------------------
+  var drawn = null, HIGH = [30, 46, 62];                                    // the one that waits for a yes: {image, game, at: which height}
+  /** Remi has it, small already, and shows it as soon as his workshop is open. Nothing in the game changes before somebody says so. */
+  function cameDrawing(d) {
+    if (drawn && drawn.loads) return Promise.resolve('busy');
+    var mine = drawn = { loads: true, game: d.game, at: 1 };
+    var best = d.views.filter(function (v) { return v.view === 'side'; })[0] || d.views.filter(function (v) { return v.view === 'front'; })[0] || d.views[0];
+    return Remi.drawing.read(best.picture).then(function (im) {
+      mine.image = im; mine.loads = false;
+      if (!Remi.drawing.make(im, HIGH[1])) { drawn = null; return 'bad'; }
+      if (ready) showDrawing(); return 'ok';
+    }).catch(function (e) { drawn = null; return e && e.message === 'size' ? 'big' : 'bad'; });
+  }
+  function showDrawing() {
+    if (!drawn || drawn.loads) return;
+    var d = drawn, thing = Remi.drawing.make(d.image, HIGH[d.at]), c = Remi.drawing.paint(document.createElement('canvas'), thing), room = all.games[C.kind(now)].room, other = d.game && d.game !== id && shelf.name(d.game), full = (now.things || []).length >= all.things.most;
+    c.style.width = Math.min(c.width * 2, 128) + 'px'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'The drawing, as it looks in the game');
+    var size = [d.at === 2 ? 'Smaller' : 'Bigger', function () { d.at = (d.at + 1) % 3; showDrawing(); }], no = ['Not now', function () { drawn = null; say('All right. Your game is as it was.'); }];
+    if (guest) { say('A drawing came! This game belongs to somebody else. Make it yours first, then it can go in.', { must: true, all: true, show: c, acts: [['Make it mine', function () { own(); showDrawing(); }, true], no] }); return; }
+    if (other) { say('A drawing came for "' + other + '".', { must: true, all: true, show: c, acts: [['Open that game', function () { openGame(d.game, ''); d.game = ''; showDrawing(); }, true], ['Use it here', function () { d.game = ''; showDrawing(); }], no] }); return; }
+    if (!room) { say('A nice drawing! In this kind of game nothing can stand yet. In a room, on roofs and in a castle it can.', { must: true, all: true, show: c, acts: [['All right', function () { drawn = null; say('Your game is as it was.'); }, true]] }); return; }
+    if (full) { say('There are ' + all.things.most + ' drawings in this game already. Take one away in Room, then send it again.', { must: true, all: true, show: c, acts: [['Open Room', function () { drawn = null; open('room'); }, true], no] }); return; }
+    say('A drawing came! This is how it looks in your game.', { must: true, all: true, pose: 'cheer', show: c, acts: [['Use it in my game', function () { useDrawing(thing); }, true], size, no] });
+  }
+  function useDrawing(thing) {
+    var at = Remi.drawing.beside(now, thing);
+    if (!at) { say('I find no free ground for it near your hero. Make some room, or take it smaller.', { must: true, all: true, show: Remi.drawing.paint(document.createElement('canvas'), thing), acts: [['Smaller', function () { drawn.at = 0; showDrawing(); }, true], ['Not now', function () { drawn = null; say('Your game is as it was.'); }]] }); return; }
+    drawn = null; set({ things: (now.things || []).concat(Object.assign({}, thing, at)) });
+    say('There it stands, beside your hero. You can move it in Room.', { must: true, pose: 'cheer', undo: ACT.undo, acts: [['Move it', function () { open('room'); }]] });
   }
 
   function begin() {
@@ -556,7 +588,7 @@
       if (Remi.tools.which() !== 'build') return;
       var pen = by('asks') === document.activeElement ? by('asks') : null; Remi.tools.open('build');
       if (pen) { by('asks').value = pen.value; by('asks').focus({ preventScroll: true }); by('asks').setSelectionRange(pen.selectionStart, pen.selectionEnd); }
-    });
+    }, cameDrawing);
     Remi.tour.start({ kind: function () { return C.kind(now); }, open: function (tool) { open(tool, true); }, drawing: function () { return drawing; }, draw: draw, was: function () { return !!prefs.tour; }, came: function () { prefs.tour = 1; shelf.set('prefs', prefs); } });
     by('how').addEventListener('click', function () { menu(false); Remi.tour.begin(); });
     Remi.tools.open('hero'); show(); look(); listGames(); Remi.tools.faces().then(Remi.tools.update);

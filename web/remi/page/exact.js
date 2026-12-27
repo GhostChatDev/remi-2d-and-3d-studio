@@ -209,6 +209,7 @@
       if (now.gun && !/whole|empty/.test(own[0])) (function (a, b) { if (a !== b) out.push('The big one: ' + (!b ? 'gone' : !a ? 'here now' : b + ' of them')); })(rooms.count(was.room, 'B'), rooms.count(now.room, 'B'));
       if (n === out.length) out.push('Room changed');
     }
+    (function (a, b) { if (JSON.stringify(a) !== JSON.stringify(b)) out.push(b.length > a.length ? 'Drawing: ' + b[b.length - 1].name : b.length < a.length ? 'A drawing less' : 'Drawing moved'); })(was.things || [], now.things || []);
     ['noises', 'moves'].forEach(function (part) {
       Object.keys(part === 'moves' ? Remi.choices.table() : all[part]).forEach(function (id) { if (JSON.stringify((was[part] || {})[id]) !== JSON.stringify((now[part] || {})[id])) out.push(part === 'noises' ? 'Sound: ' + all.noises[id] : 'Move: ' + Remi.choices.table()[id].name); });
     });
