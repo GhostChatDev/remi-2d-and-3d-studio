@@ -99,6 +99,7 @@ function makeGame() {
   const first = `${choices.first.hero.look}.side-action`;
   for (const end of ['.png', '.json']) copy(path.join(WEB, 'heroes', first + end), path.join(own, 'heroes', first + end));
   for (const look of Object.keys(choices.heroes)) copy(path.join(WEB, 'heroes', look + '.ramps.json'), path.join(own, 'heroes', look + '.ramps.json'));
+  write(path.join(own, 'heroes', 'have.json'), JSON.stringify(fs.readdirSync(path.join(WEB, 'heroes')).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort()));      // what the page can fetch
   for (const id of Object.keys(choices.tunes).filter((t) => t !== 'none')) {
     copy(id === 'run' ? path.join(START, 'game/tune.txt') : path.join(WEB, 'godot/tunes', id + '.txt'), path.join(own, 'tunes', id + '.txt'));
     if (id === 'run') copy(path.join(START, 'game/tune.res'), path.join(own, 'tunes/run.res'));
@@ -138,7 +139,7 @@ async function projects() {
     const parts = { game: [] }, all = (dir) => fs.readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => !f.startsWith('.godot/') && fs.statSync(path.join(dir, f)).isFile()).sort();
     for (const f of all(plain)) { if (f === 'art/hero.png') continue;      // the running game lays its own there, always
        const m = /^(kit\/(\w+)|tools)\//.exec(f), part = m ? (m[2] ? 'kit-' + m[2] : 'tools') : 'game'; const own = part.startsWith('kit-') && kind !== 'side-action' && !fs.existsSync(path.join(into, part + '.zip')); (parts[own ? 'game' : part] = parts[own ? 'game' : part] || []).push({ name: f, bytes: fs.readFileSync(path.join(plain, f)) }); }
-    const lent = ['tools/remi.gd', 'web/remi/choices.json', 'starters/side-action/game/data.gd', 'starters/side-action/game/tune.txt', ...(choices.games[kind].gun || choices.games[kind].halls ? [`starters/${kind}/game/data.gd`, 'starters/side-action/tests/bot.gd'] : []), ...all(path.join(WEB, 'godot')).filter((f) => /^(heroes|tunes|drawn)\/|^(choices|juice|sounds|way_bot)\.gd$/.test(f)).map((f) => 'web/remi/godot/' + f)];
+    const lent = ['tools/remi.gd', 'web/remi/choices.json', 'starters/side-action/game/data.gd', 'starters/side-action/game/tune.txt', ...(choices.games[kind].gun || choices.games[kind].halls ? [`starters/${kind}/game/data.gd`, 'starters/side-action/tests/bot.gd'] : []), ...all(path.join(WEB, 'godot')).filter((f) => /^(tunes|drawn)\/|^(choices|juice|sounds|way_bot)\.gd$/.test(f)).map((f) => 'web/remi/godot/' + f)];
     for (const f of lent) parts.game.push({ name: 'studio/' + f, bytes: fs.readFileSync(path.join(STUDIO, f)) });
     if (kind !== 'side-action') { fs.writeFileSync(path.join(into, 'game-' + kind + '.zip'), await Zip.zip(parts.game, when)); continue; }      // kits and tools are the same
     for (const [part, files] of Object.entries(parts)) fs.writeFileSync(path.join(into, part + '.zip'), await Zip.zip(files, when));

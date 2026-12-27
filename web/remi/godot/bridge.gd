@@ -38,6 +38,7 @@ var said: Array[Dictionary] = []                 # without a page (tests): the l
 var _page: JavaScriptObject
 var _ear: JavaScriptObject
 var _sheets: Dictionary = {}                     # look -> {sheet, view, paint, own}
+var _painted: Array = JSON.parse_string(FileAccess.get_file_as_string("res://remi/heroes/have.json"))      # each hero in each way of playing that the page can fetch
 var _moves := RemiMoves.new()                    # own moves of the hero
 var _still: int = 0                              # steps he has been standing, or dancing at the light
 var _hints: Dictionary = {}                      # all of the starter
@@ -393,13 +394,15 @@ func _look() -> void:
 ## it lies there; until then he wears the nearest that is here. One comes along with the game itself.
 func _hero_of(look: String, kind_: String) -> String:
 	var want := "%s.%s" % [look, kind_ if kind_ in ["run-shoot", "duel"] else "side-action"]
+	if not want in _painted:                          # nobody has painted him in this way of playing yet: the wanderer lends his body
+		want = "wanderer." + want.get_slice(".", 1)
 	if hero_at(want) != "":
 		return want
 	if _asked_hero != want:
 		_asked_hero = want
 		_say({"e": "hero", "id": want})
-	for key: String in ["%s.side-action" % look, "remi.%s" % want.get_slice(".", 1)]:
-		if hero_at(key) != "":
+	for key: String in _painted:                       # until it is there: anybody who can play this
+		if key.ends_with("." + want.get_slice(".", 1)) and hero_at(key) != "":
 			return key
 	return "remi.side-action"
 

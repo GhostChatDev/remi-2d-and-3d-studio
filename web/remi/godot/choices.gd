@@ -297,7 +297,8 @@ func hero_ramps(hero: Dictionary, own: Dictionary) -> Dictionary:
 		var chosen: String = [hero.main, hero.second][i]
 		if chosen != "own":
 			for name: String in zones[i][1]:
-				out[name] = dyed(all.colours[chosen].ramp, own[name].size())
+				if own.has(name):                          # a body that is lent to him has other clothes
+					out[name] = dyed(all.colours[chosen].ramp, own[name].size())
 	return out
 
 
