@@ -33,6 +33,11 @@ static func book() -> Dictionary:
 	return _book
 
 
+## Dots of the sheet in one px of the game.
+static func grain() -> float:
+	return float(book().get("grain", 1))
+
+
 ## The sheet, with the orange of the pencil in these colours.
 static func art(ink: Array) -> Texture2D:
 	book()
@@ -141,13 +146,14 @@ func laid(from: Vector2, way: Vector2) -> Vector2:
 	var k := posmod(roundi(way.angle() / TAU * many), many)
 	var turns := 1 if way.x < 0.0 else -1             # the short way up, on the side where it is
 	var tries := 0
-	while tries < many / 3 and int(at[k][3]) - int(at[k][5]) > -from.y + 1.5:      # its picture goes that far below the fist
+	while tries < many / 3 and (int(at[k][3]) - int(at[k][5])) / grain() > -from.y + 1.5:      # its picture goes that far below the fist
 		k = posmod(k + turns, many)
 		tries += 1
 	return way.normalized() if tries == 0 else Vector2.from_angle(k * TAU / many)
 
 
-## For a picture that stands still, as the page of Remi Studio shows it: his picture with the weapon laid in. feet: where they are in it; p: the points of that picture.
+## For a picture that stands still, as the page of Remi Studio shows it: his picture with the weapon laid in. feet: where they are in it; p: the points of that picture, px.
+## His picture has as many dots in a px as the sheet of the weapons (grain).
 static func stamp(his: Image, feet: Vector2i, p: Dictionary, weapon: String, ink: Array = []) -> Dictionary:
 	if not book().arms.has(weapon) or not p.has("tip") or not p.has("hand"):
 		return {"image": his, "feet": feet}
@@ -157,10 +163,11 @@ static func stamp(his: Image, feet: Vector2i, p: Dictionary, weapon: String, ink
 		(_pictures[sheet] as Image).convert(Image.FORMAT_RGBA8)
 	var arms: Image = _pictures[sheet]
 	var way: Vector2 = p.tip - p.base
+	var g := grain()
 	var laid := []                                 # [picture, where its corner is, from the feet]
 	for one: Array in [[weapon, p.hand, way.angle()]] + ([[book().arms[weapon].other, p.hand_l, way.angle() + (0.55 if way.x >= 0.0 else -0.55)]] if book().arms[weapon].has("other") and p.has("hand_l") else []):
 		var n: Array = book().arms[one[0]].at[posmod(roundi(one[2] / TAU * float(book().ways)), int(book().ways))]
-		laid.append([Rect2i(n[0], n[1], n[2], n[3]), Vector2i((one[1] as Vector2).round()) - Vector2i(n[4], n[5])])
+		laid.append([Rect2i(n[0], n[1], n[2], n[3]), Vector2i(((one[1] as Vector2) * g).round()) - Vector2i(n[4], n[5])])
 	var all := Rect2i(-feet, his.get_size())
 	for one: Array in laid:
 		all = all.merge(Rect2i(one[1], one[0].size))
@@ -171,7 +178,7 @@ static func stamp(his: Image, feet: Vector2i, p: Dictionary, weapon: String, ink
 	out.blend_rect(his, Rect2i(Vector2i.ZERO, his.get_size()), -feet - all.position)
 	if way.x >= 0.0:
 		out.blend_rect(arms, laid[0][0], laid[0][1] - all.position)
-	var fist := Rect2i(Vector2i((p.hand as Vector2).round()) + Vector2i(FIST.position) + feet, Vector2i(FIST.size)).intersection(Rect2i(Vector2i.ZERO, his.get_size()))
+	var fist := Rect2i(Vector2i(((p.hand as Vector2) * g).round()) + Vector2i(FIST.position * g) + feet, Vector2i(FIST.size * g)).intersection(Rect2i(Vector2i.ZERO, his.get_size()))
 	out.blend_rect(his, fist, fist.position - feet - all.position)
 	return {"image": out, "feet": -all.position}
 
@@ -212,10 +219,11 @@ func _lay(on: Node2D, before: bool) -> void:
 func _one(on: Node2D, which: String, fist: Vector2, way: Vector2) -> void:
 	var arm: Dictionary = book().arms[which]
 	var n: Array = arm.at[posmod(roundi(way.angle() / TAU * float(book().ways)), int(book().ways))]
-	var at := fist.round() - Vector2(n[4], n[5])
-	var high: float = minf(n[3], 1.0 - at.y) if _who.on_floor and which == id else float(n[3])      # what turns past the ground ends there
+	var g := grain()
+	var at := (fist * g).round() / g - Vector2(n[4], n[5]) / g
+	var high: float = minf(n[3], (1.0 - at.y) * g) if _who.on_floor and which == id else float(n[3])      # what turns past the ground ends there
 	if high > 0.0:
-		on.draw_texture_rect_region(_art, Rect2(at, Vector2(n[2], high)), Rect2(n[0], n[1], n[2], high))
+		on.draw_texture_rect_region(_art, Rect2(at, Vector2(n[2], high) / g), Rect2(n[0], n[1], n[2], high))
 
 
 func _fist(on: Node2D, at: Vector2) -> void:
@@ -223,6 +231,7 @@ func _fist(on: Node2D, at: Vector2) -> void:
 	var s := _skin.shown
 	var frames: Array = sheet._of(sheet.clips, s.clip, s.phase)
 	var n: Array = frames[sheet.which(s.clip, s.phase, s.t, frames.size())]
-	var from := Rect2(Vector2(n[4], n[5]) + at.round() + FIST.position, FIST.size).intersection(Rect2(0, 0, n[2], n[3]))
+	var g := float(sheet.grain)
+	var from := Rect2(Vector2(n[4], n[5]) + ((at + FIST.position) * g).round(), FIST.size * g).intersection(Rect2(0, 0, n[2], n[3]))
 	if from.has_area():
-		on.draw_texture_rect_region(sheet.texture, Rect2(from.position - Vector2(n[4], n[5]), from.size), Rect2(from.position + Vector2(n[0], n[1]), from.size))
+		on.draw_texture_rect_region(sheet.texture, Rect2((from.position - Vector2(n[4], n[5])) / g, from.size / g), Rect2(from.position + Vector2(n[0], n[1]), from.size))

@@ -14,9 +14,10 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-LINE = (16, 20, 42)      # round everything, as round the people of our games
+LINE = (11, 10, 16)      # round everything, as round the people of our games
 WAYS = 48                # directions
 PX = 0.25                # px of the game for one unit of the drawing
+GRAIN = 2                # dots of the sheet in one px of the game, as in the sheets of the people who hold them
 FINE = 8                 # times finer a shape is measured before it becomes px
 BLADES = ("steel", "leaf", "thorn")      # their edge shines, wherever the light comes from
 
@@ -44,10 +45,10 @@ def points(path):
     return out
 
 
-def depth(mask):
-    """How deep inside, in steps, up to 11: layer by layer, now over the sides, now over the corners too."""
+def depth(mask, far=11):
+    """How deep inside, in steps, up to `far`: layer by layer, now over the sides, now over the corners too."""
     d, m = np.zeros(mask.shape), np.pad(mask, 1)
-    for k in range(11):
+    for k in range(far):
         d += m[1:-1, 1:-1]
         n = m.copy()
         n[1:] &= m[:-1]; n[:-1] &= m[1:]; n[:, 1:] &= m[:, :-1]; n[:, :-1] &= m[:, 1:]
@@ -65,6 +66,7 @@ def reach(arm):
 
 def paint(arm, ramps, degrees=0.0, size=0, scale=PX):
     """An RGBA picture, square, with the fist in the middle."""
+    sharp = max(scale / PX, 1.0)             # a finer picture has a broader bevel
     size = size or 2 * (math.ceil(math.hypot(max(reach(arm)[:2]), reach(arm)[2]) * scale) + 2)
     c, s, mid = math.cos(math.radians(degrees)), math.sin(math.radians(degrees)), size / 2
 
@@ -85,9 +87,9 @@ def paint(arm, ramps, degrees=0.0, size=0, scale=PX):
         if not q["ramp"]:                    # a hole
             part[on] = -1
             continue
-        deep = depth(cover(lambda d, k: d.polygon(put(q["path"], k), fill=255), 3))[1::3, 1::3] / 3
-        gy, gx = np.gradient(np.where(on, np.minimum(deep, 3.2), 0))
-        light = (gx * 0.45 + gy * 0.9) * (-1 if q["ramp"] in BLADES and arm.get("kind") != "gun" else 1)
+        deep = depth(cover(lambda d, k: d.polygon(put(q["path"], k), fill=255), 3), int(11 * sharp))[1::3, 1::3] / 3
+        gy, gx = np.gradient(np.where(on, np.minimum(deep, 3.2 * sharp), 0))
+        light = (gx * 0.45 + gy * 0.9) * (1.0 if sharp == 1.0 else np.clip(1.35 - deep / (3.2 * sharp) * 0.75, 0.6, 1.35)) * (-1 if q["ramp"] in BLADES and arm.get("kind") != "gun" else 1)
         tone = np.where(on, np.clip(2 + np.round(light * 1.9).astype(int), 1, 4), tone)
         mat, part = np.where(on, q["ramp"], mat), np.where(on, n, part)
         for stroke in q.get("line", []):
@@ -110,12 +112,12 @@ def paint(arm, ramps, degrees=0.0, size=0, scale=PX):
     return Image.fromarray(out)
 
 
-def bake(book, wide=1024):
-    """(picture, what lies where): {"ways": 48, "arms": {name: {"kind", "reach": px before the fist, "mouth": where a shot leaves a gun, "at": [[x, y, w, h, fist x, fist y], ...]}}}"""
+def bake(book, wide=3072):
+    """(picture, what lies where): {"ways": 48, "grain": 2, "arms": {name: {"kind", "reach": px before the fist, "mouth": where a shot leaves a gun, "at": [[x, y, w, h, fist x, fist y], ...]}}}"""
     cells = []
     for name, arm in book["arms"].items():
         for k in range(WAYS):
-            im = paint(arm, book["ramps"], k * 360 / WAYS)
+            im = paint(arm, book["ramps"], k * 360 / WAYS, 0, PX * GRAIN)
             box = im.getbbox()
             cells.append((name, k, im.crop(box), im.width // 2 - box[0], im.height // 2 - box[1]))
     cells.sort(key=lambda c: (-c[2].height, c[0], c[1]))
@@ -131,7 +133,7 @@ def bake(book, wide=1024):
     sheet = Image.new("RGBA", (wide, y + high))
     for x, y, im in spots:
         sheet.paste(im, (x, y))
-    return sheet, {"ways": WAYS, "ink": [c[1:] for c in book["ramps"].get("orange", [])], "arms": places}
+    return sheet, {"ways": WAYS, "grain": GRAIN, "ink": [c[1:] for c in book["ramps"].get("orange", [])], "arms": places}
 
 
 def drawing(book, wide=760, high=250):

@@ -19,6 +19,7 @@ var steps: Dictionary = {}             # clip -> phase -> steps it was made for
 var strides: Dictionary = {}           # clip -> px the body travels in one round of a loop, with feet that do not slide
 var palette: PackedColorArray = []
 var height_px: int = 0
+var grain: int = 1                     # dots of the picture in one px of the game, along a side: 2 is twice as sharp. The JSON says it; points, ways and strides stay in px
 var made_from: String = ""             # DrwBody.mark() of the body it was baked from: another one now means bake again. Empty: nobody wrote it down
 var problems: Array[String] = []
 var missing: Array[String] = []        # clips somebody asked for that are not there; a warning tells of each one once
@@ -47,6 +48,7 @@ static func open(path: String) -> SprSheet:
 	sheet.steps = json.get("steps", {})
 	sheet.strides = json.get("strides", {})
 	sheet.height_px = json.get("height_px", 0)
+	sheet.grain = maxi(int(json.get("grain", 1)), 1)
 	sheet.made_from = json.get("body", "")
 	sheet.palette = SprPalette.colors(json.get("palette", []))
 	var png := path + ".png"
@@ -148,7 +150,7 @@ func region(clip: String, phase: String, t: float) -> Rect2:
 	return Rect2(n[0], n[1], n[2], n[3])
 
 
-## The feet inside the frame, px from its top left corner.
+## The feet inside the frame, dots from its top left corner.
 func pivot(clip: String, phase: String, t: float) -> Vector2:
 	var n := numbers(clip, phase, t)
 	return Vector2(n[4], n[5])
@@ -185,14 +187,16 @@ func _show(sprite: Sprite2D, n: Array, flip: bool) -> void:
 	sprite.region_rect = Rect2(n[0], n[1], n[2], n[3])
 	sprite.centered = false
 	sprite.flip_h = flip
+	if grain > 1:
+		sprite.scale = Vector2.ONE / grain
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.offset = Vector2(n[4] - n[2] if flip else -n[4], -n[5])
 
 
 func draw(on: CanvasItem, clip: String, phase: String, t: float, feet: Vector2, flip: bool = false, tint: Color = Color.WHITE) -> void:
 	var n := numbers(clip, phase, t)
-	var at := feet.floor() + Vector2(n[4] - n[2] if flip else -n[4], -n[5])
-	on.draw_texture_rect_region(texture, Rect2(at, Vector2(-n[2] if flip else n[2], n[3])), Rect2(n[0], n[1], n[2], n[3]), tint)
+	var at := feet.floor() + Vector2(n[4] - n[2] if flip else -n[4], -n[5]) / grain
+	on.draw_texture_rect_region(texture, Rect2(at, Vector2(-n[2] if flip else n[2], n[3]) / grain), Rect2(n[0], n[1], n[2], n[3]), tint)
 
 
 ## A material that shows this sheet in the colours of another palette (a name, or 16 colours).

@@ -1,17 +1,17 @@
 {
  "about": "The weapons, drawn once: first the line, then the pixels. parts: closed paths (M L C Z), x along the weapon, 0 0 is the fist, 4 units are one px of the game. ramp: what it is made of. line: strokes inside. After a change: python3 tools/pictures/arms.py game/arms.json art/arms    (look=shots/arms.svg shows the line)",
  "ramps": {
-  "steel": [ "#20304e", "#4a6c92", "#8fb8cf", "#d6eef2", "#ffffff" ],
-  "gold": [ "#54301c", "#a0622a", "#e0a53c", "#ffd978", "#fff4c4" ],
-  "wrap": [ "#26182e", "#4c2c44", "#7c4656", "#b0707a", "#dba8a0" ],
-  "wood": [ "#2c1a22", "#5a3428", "#8a5434", "#b98250", "#e2b880" ],
-  "cloth": [ "#4a1426", "#9c2434", "#dc4a40", "#ff8a68", "#ffc8a4" ],
+  "steel": [ "#141a2c", "#35445f", "#7088a4", "#b4c8d8", "#ffffff" ],
+  "gold": [ "#2e1808", "#7a4412", "#c0842c", "#f0c458", "#fff2b8" ],
+  "wrap": [ "#160e16", "#33222c", "#5a3e44", "#8c6864", "#c4a08c" ],
+  "wood": [ "#140b08", "#38200f", "#643e20", "#8e6034", "#c0925a" ],
+  "cloth": [ "#26040a", "#6a0c18", "#a81e2a", "#d8383a", "#ff8a78" ],
   "orange": [ "#5a2018", "#b04a20", "#f0843a", "#ffb866", "#ffe6b0" ],
-  "rose": [ "#5a1a34", "#a83c58", "#e87888", "#ffb0b0", "#ffe0dc" ],
-  "iron": [ "#141a2c", "#2c3a52", "#4c6078", "#7c94a4", "#b4c8cc" ],
-  "thorn": [ "#3a1430", "#7a2350", "#c4466e", "#f28c98", "#ffe0dc" ],
-  "leaf": [ "#123a3c", "#1f6e5c", "#4cae78", "#a4e49c", "#eaffd0" ],
-  "glow": [ "#0c4a5c", "#148c94", "#3cd8c8", "#a8fff0", "#ffffff"]},
+  "rose": [ "#2e0a18", "#6c2034", "#aa4458", "#dc7c80", "#f8c0b4" ],
+  "iron": [ "#0a0d18", "#1c2536", "#38475c", "#647a8e", "#a4b8c4" ],
+  "thorn": [ "#1e0818", "#501434", "#942c50", "#d0586c", "#ffc0b8" ],
+  "leaf": [ "#081e1e", "#14463c", "#2e7c56", "#74bc78", "#d8f8b8" ],
+  "glow": [ "#06303c", "#0c6470", "#24aca8", "#7cecd8", "#ffffff" ]},
  "arms": {
   "saber": {
    "pace": 48,
