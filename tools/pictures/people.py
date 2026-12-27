@@ -176,7 +176,7 @@ def drawn(p):
     return {"line": "#24102c", "touch": "#fffaf0", "head_still": {"at": 4, "till": 30, "step": 45, "px": [0.16, 0.97], "lies": [-48, 66]}, "bones": b, "ramps": r, "order": o, "cloth": cloth, "groups": g}
 
 
-MOVES = "idle,run,start,skid,jump,apex,fall,land,dash,crouch,sword_1,sword_2,sword_3,sword_final,lift,stab,turn_away,hit_mid,flung_down"
+MOVES = "idle,run,start,turn,skid,jump,apex,fall,land,land_hard,crouch,wall_slide,dash,dash_end,hurt,ko,sword_1,sword_2,sword_3,sword_up,sword_air,sword_air_2,sword_air_3,sword_down,sword_final,turn_away,turned,slip_past,flung_down,lift_light,in_light,stab,stab_far,flick_1,flick_2,mow,hook_in"
 
 
 def blender():
