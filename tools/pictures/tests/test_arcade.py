@@ -57,7 +57,7 @@ class Arcade(unittest.TestCase):
             (desk / "b.json").write_text(json.dumps(book))
             self.assertEqual(sheet.main(str(desk), str(desk / "b.json"), str(desk / "hero")), 0)
             made = json.loads((desk / "hero.json").read_text())
-        self.assertEqual((made["grain"], made["height_px"], made["body"]), (2, 10, "abc"))
+        self.assertEqual((made["grain"], made["height_px"], made["body"]), (2, 17, "abc"))
         self.assertEqual(made["clips"]["idle"]["loop"][0][2:], [10, 20, 5, 20])
         now = made["points"]["idle"]["loop"][0]
         self.assertEqual(now["hand"], [2.0, -5.0])

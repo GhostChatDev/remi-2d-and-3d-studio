@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 GRAIN = 2
-WIDE = 3072
+WIDE = 4096
 
 
 def main(folder, book, to, *more):
@@ -45,7 +45,7 @@ def main(folder, book, to, *more):
         start = [m for m in moved[clip] if m[1] == 'startup'] or moved[clip]; act = [m for m in moved[clip] if m[1] == 'active'] or moved[clip]; ways[clip] = []
         for u, tx, ty, hx, hy in way:
             part, t = (start, 1 + u) if u < 0 else (act, u); d = min(part, key=lambda m: abs(m[0] - t))[2]; ways[clip].append([u, round(tx + d[0], 1), round(ty + d[1], 1), round(hx + d[0], 1), round(hy + d[1], 1)])
-    first = clips.get('idle') or clips[next(iter(clips))]; tall = min(c[5] for p in first.values() for c in p) / GRAIN      # from the feet to the top of him as he stands
+    first = points.get('idle') or points[next(iter(points))]; tall = max(8 - q['head'][1] for p in first.values() for q in p)      # from the feet to the top of his head as he stands, without a blade that he holds up
     pathlib.Path(to + '.json').write_text(json.dumps({**{k: v for k, v in sheet.items() if k not in ('image', 'palette', 'clips', 'points', 'ways', 'over')}, 'height_px': round(tall), 'grain': GRAIN, 'clips': clips, 'points': points, 'ways': ways}, separators=(',', ':')) + '\n')
     out.quantize(255, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(to + '.png', optimize=True)
     print(f'SHEET: {to}.png {out.width} x {out.height}, {len(cells)} pictures, {os.path.getsize(to + ".png") // 1024} KB; colours', len(set(map(tuple, np.array(out).reshape(-1, 4)[::3].tolist()))))

@@ -50,7 +50,7 @@ const FEEL: Dictionary = {
 
 ## The foe: any number of ActFoe.REST and KINDS (kit/action/act_foe.gd). material: what it sounds and breaks like. warn: steps between the sign and the blow.
 const FOE: Dictionary = {
-	"kind": "walker", "size": Vector2i(34, 62), "hp": 18, "damage": 2, "touch": false, "speed": 1.5, "sight": 104, "rest": 50, "juggle": 12, "bounce": 0.5, "material": "wood",
+	"kind": "walker", "size": Vector2i(34, 72), "hp": 18, "damage": 2, "touch": false, "speed": 1.5, "sight": 104, "rest": 50, "juggle": 12, "bounce": 0.5, "material": "wood",
 	"pattern": {"type": "strike", "warn": 28, "active": 6, "lunge": 4.0, "recover": 34, "box": Rect2i(0, -56, 72, 56)},
 }
 

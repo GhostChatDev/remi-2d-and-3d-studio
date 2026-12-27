@@ -26,7 +26,7 @@ const BLOWS: Array[Dictionary] = [
 		"cancel": {"next": 18}, "cancel_hit": {"next": 14, "jump": 15}},
 	{"name": "back_kick", "clip": "back_kick", "startup": 9, "active": 4, "recovery": 19, "box": Rect2i(8, -72, 96, 44), "weight": "heavy", "damage": 6, "knock": 11.0, "launch": 4.0, "stun": 44, "lunge": 8.0, "lunge_in": 4,
 		"cancel": {}, "cancel_hit": {"jump": 16}},
-	{"name": "flying_kick", "clip": "flying_kick", "startup": 8, "active": 7, "recovery": 17, "box": Rect2i(0, -132, 96, 104), "weight": "heavy", "damage": 6, "knock": 10.0, "launch": 4.0, "stun": 44, "lunge": 9.0,
+	{"name": "flying_kick", "clip": "flying_kick", "startup": 8, "active": 7, "recovery": 17, "box": Rect2i(0, -132, 96, 104), "weight": "heavy", "damage": 6, "knock": 10.0, "launch": 4.0, "stun": 44, "lunge": 3.6,
 		"cancel": {}, "cancel_hit": {"jump": 18}},
 	{"name": "elbow", "clip": "elbow", "startup": 5, "active": 4, "recovery": 12, "box": Rect2i(0, -74, 62, 50), "weight": "mid", "damage": 3, "knock": 1.4, "stun": 40, "lunge": 7.0, "lunge_in": 3, "pierces_guard": true,
 		"cancel": {"next": 12}, "cancel_hit": {"next": 8, "jump": 10}},

@@ -29,6 +29,7 @@ var _since_tap: int = 999             # steps since the guard went up last
 var _window: int = 0                  # steps in which this guard throws a blow back
 var _held_blow: int = 0               # steps in which one still sees a blow on his held guard
 var _was_held: bool = false            # the guard is up longer than its first moment
+var _met: Vector2 = Vector2.ZERO       # where his last blow hit
 var _told: String = ""                # the row whose name was called out in this blow
 
 
@@ -208,6 +209,12 @@ func _try_attack() -> void:
 		row = "L".repeat(clampi(chain_i, 1, 3))
 
 
+func tell(what: String, how: Dictionary = {}) -> void:
+	if what == "hit" and how.has("at"):
+		_met = how.at
+	super(what, how)
+
+
 ## The last blow of a row hit: its name, once.
 func _row_done() -> void:
 	if st != "attack" or not connected or _told == row or not GameCombos.ROWS.has(row) or not GameCombos.ROWS[row].has("name"):
@@ -217,6 +224,8 @@ func _row_done() -> void:
 	_told = row
 	combo_done.emit(GameCombos.ROWS[row].name, row)
 	_call(GameCombos.ROWS[row].name)
+	var light: Array = GameArmory.style(arm.id).get("light", GameData.FEEL.blade)
+	GameImpact.burst(self, _met, Vector2(facing, -0.25 if attack.launch > 5.0 else -0.05), FxStyle.ramp(light), 1.0 if row.length() < 3 else 1.3)
 
 
 ## Whoever is struck is where the head of the hammer lands, not in the arms of the one who swings it.
