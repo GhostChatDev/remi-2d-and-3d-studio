@@ -5,6 +5,7 @@ const RAMP: Array[String] = ["#120e28", "#211e47", "#333a70", "#4d6c99", "#9ed2c
 
 
 func run() -> void:
+	_touch()
 	var ink := DrwInk.new(48, 48)
 	ink.part([DrwInk.circle(Vector2(24, 24), 12.0)], DrwInk.ramp(RAMP), 8.0)
 	var ball := ink.image()
@@ -53,3 +54,21 @@ func _lonely(i: Image) -> int:
 			var beside := [i.get_pixel(x - 1, y), i.get_pixel(x + 1, y), i.get_pixel(x, y - 1), i.get_pixel(x, y + 1)].filter(func(o: Color) -> bool: return o.a > 0.0)
 			n += int(c.a > 0.0 and beside.size() > 1 and not beside.has(c))
 	return n
+
+
+## White touches: on the edge that looks to the lamp, never on the shaded one, and few of them.
+func _touch() -> void:
+	var ink := DrwInk.new(40, 40)
+	ink.part([PackedVector2Array([Vector2(8, 10), Vector2(30, 10), Vector2(30, 30), Vector2(8, 30)])] as Array[PackedVector2Array], DrwInk.ramp(["#101010", "#202020", "#303030", "#404040", "#505050"]))
+	var plain := ink.pixels.duplicate()
+	ink.touch("#ffffff")
+	var white: Array[Vector2i] = []
+	for i in plain.size():
+		if ink.pixels[i] != plain[i]:
+			white.append(Vector2i(i % 40, i / 40))
+	check(white.size() >= 8 and white.size() <= 24 and white.all(func(p: Vector2i) -> bool: return p.y == 10 or p.x == 8), "touches of white lie along the upper and the left edge only (%d px)" % white.size())
+	var small := DrwInk.new(12, 12)
+	small.part([PackedVector2Array([Vector2(4, 4), Vector2(8, 4), Vector2(8, 8), Vector2(4, 8)])] as Array[PackedVector2Array], DrwInk.ramp(["#101010", "#202020", "#303030"]))
+	var before := small.pixels.duplicate()
+	small.touch("#ffffff")
+	check(small.pixels == before, "a small thing gets none")

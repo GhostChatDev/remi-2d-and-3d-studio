@@ -6,6 +6,7 @@ const BODY: Dictionary = {
 	"moves": DrwFoeMoves.ALL, "poses": DrwFoeMoves.POSES,
 	"own_moves": GameMoves.FOE, "own_poses": GameMoves.FOE_POSES,      # how it takes a blow: moves.gd
 	"line": "#1c0e24",                  # round everything: dark, but never black
+	"touch": "#fffaf0",                 # a few white touches beside that line, where the light falls
 	"head_still": {"at": 4, "till": 30, "step": 45, "px": [0.16, 0.97], "lies": [-48, 66]},      # the same face in every picture, px for px; only a real fall turns the head
 	"bones": {
 		"thigh": 13.0, "shin": 12.5,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself

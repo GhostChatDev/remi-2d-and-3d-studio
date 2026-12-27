@@ -9,6 +9,7 @@ extends RefCounted
 
 const BODY: Dictionary = {
 	"line": "#161a30",                  # round everything: dark, but never black
+	"touch": "#fffaf0",                 # a few white touches beside that line, where the light falls
 	"head_still": {"at": 4, "till": 30, "step": 45, "px": [0.16, 0.97], "lies": [-48, 66]},      # the same face in every picture, px for px; only a real fall turns the head
 	"bones": {
 		"thigh": 19.0, "shin": 18.5,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself

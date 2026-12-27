@@ -1,0 +1,189 @@
+class_name GameMain
+extends Node3D
+## The whole game: title, play, won, lost. It builds the land, puts hero and foes into it and draws hearts and coins.
+
+static var hero: GameHero
+static var playing: bool = false
+static var _me: GameMain
+
+var land: GameLand
+var mode: String = "title"               # title, play, won, lost
+var light: Vector3
+var hud := Control.new()
+var foes: int = 0
+var _t: float = 0.0
+var _flame: Node3D
+
+
+## The world holds its breath for so many seconds.
+static func stop(seconds: float) -> void:
+	if _me != null and seconds > 0.0 and is_instance_valid(_me) and not _me.no_stop:
+		Engine.time_scale = 0.05
+		_me.get_tree().create_timer(seconds, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
+
+var no_stop: bool = false                # tests run faster than time
+
+
+func _ready() -> void:
+	_me = self
+	ActInput.setup()
+	TchPad.begin({"play": {"move": "stick", "buttons": GameData.THUMBS}, "menu": {"move": "stick", "buttons": [["A", "OK"]]}})
+	TchPad.use("off")
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(GameData.SUN.down, GameData.SUN.round, 0)
+	sun.light_color = GameData.SUN.colour
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 45.0
+	add_child(sun)
+	var sky := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_SKY
+	e.sky = Sky.new()
+	var blue := ProceduralSkyMaterial.new()
+	blue.sky_top_color = (GameData.COLOURS.sky as Color).darkened(0.12)
+	blue.sky_horizon_color = GameData.COLOURS.low
+	blue.ground_horizon_color = GameData.COLOURS.low
+	blue.ground_bottom_color = GameData.COLOURS.water
+	blue.sun_angle_max = 0.0
+	e.sky.sky_material = blue
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	sky.environment = e
+	add_child(sky)
+	var over := CanvasLayer.new()
+	add_child(over)
+	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.draw.connect(_draw_hud)
+	over.add_child(hud)
+	add_child(GameCamera.new())
+	build()
+	if GameData.MUSIC != "":
+		SndBox.music(GameData.MUSIC)
+
+
+func _exit_tree() -> void:
+	TchPad.finish()
+	Engine.time_scale = 1.0
+	hero = null
+	playing = false
+
+
+func build() -> void:
+	if land != null:
+		land.queue_free()
+	land = GameLand.new()
+	add_child(land)
+	hero = GameHero.new()
+	hero.position = land.spots.P[0] + Vector3(0, 0.1, 0)
+	land.add_child(hero)
+	for at: Vector3 in land.spots.get("f", []):
+		var f := GameFoe.new()
+		f.position = at + Vector3(0, 0.1, 0)
+		land.add_child(f)
+	foes = land.spots.get("f", []).size()
+	for at: Vector3 in land.spots.get("o", []):
+		var c := GameCoin.new()
+		c.position = at + Vector3(0, 0.7, 0)
+		land.add_child(c)
+	light = land.spots.G[0]
+	_flame = Node3D.new()
+	_flame.position = light
+	land.add_child(_flame)
+	for i in 3:                                               # three rings that turn, and a drop of light
+		var ring := MeshInstance3D.new()
+		var mesh: PrimitiveMesh = TorusMesh.new() if i < 2 else SphereMesh.new()
+		if mesh is TorusMesh:
+			mesh.inner_radius = 0.62 + i * 0.22
+			mesh.outer_radius = 0.70 + i * 0.22
+		else:
+			mesh.radius = 0.30
+			mesh.height = 0.72
+		ring.mesh = mesh
+		ring.position.y = 1.1
+		ring.material_override = GameToon.of(GameData.COLOURS.light, "glow")
+		_flame.add_child(ring)
+
+
+func start() -> void:
+	if mode in ["won", "lost"]:
+		build()
+	mode = "play"
+	playing = true
+	_t = 0.0
+	TchPad.use("play" if TchPad.on_a_phone() else "off")
+	SndBox.play("select")
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	if _flame != null and is_instance_valid(_flame):
+		_flame.get_child(0).rotation = Vector3(_t * 1.1, _t * 0.7, 0)
+		_flame.get_child(1).rotation = Vector3(0.6, _t * -0.9, _t * 0.5)
+		_flame.get_child(2).position.y = 1.1 + sin(_t * 2.0) * 0.08
+	if mode == "play":
+		if hero.global_position.distance_to(light) < 1.6:
+			_end("won")
+		elif hero.hp <= 0 and hero._t > 1.2:
+			_end("lost")
+	elif _t > 0.5 and Input.is_action_just_pressed("act_jump"):
+		start()
+	hud.queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if mode != "play" and _t > 0.5 and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+		start()
+
+
+func _end(how: String) -> void:
+	mode = how
+	playing = false
+	_t = 0.0
+	if how == "won":
+		hero.state = "won"
+		hero.show_move("lift_light" if hero.moves.has_animation("lift_light") else "idle", 0.15)
+		GameBits.burst(self, light + Vector3(0, 1, 0), GameData.COLOURS.light, 30, -7.0, 0.1)
+		SndBox.play("level_up")
+	TchPad.use("off")
+
+
+## Drawn like everything else: flat, with the thin dark line.
+func _draw_hud() -> void:
+	var font := ThemeDB.fallback_font
+	var view := hud.size
+	var k := maxf(view.y / 720.0, 0.6)
+	var ink: Color = GameData.COLOURS.ink
+	var write := func(at: Vector2, text: String, size: int, colour: Color) -> void:
+		var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size * k)).x
+		hud.draw_string_outline(font, at - Vector2(wide * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size * k), int(maxf(size * 0.16, 5) * k), ink)
+		hud.draw_string(font, at - Vector2(wide * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size * k), colour)
+	if mode == "title":
+		var name_: String = ProjectSettings.get_setting("application/config/name")
+		write.call(Vector2(view.x * 0.5, view.y * 0.27), name_, 76, GameData.COLOURS.paper)
+		if fmod(_t, 1.2) < 0.8:
+			write.call(Vector2(view.x * 0.5, view.y * 0.80), GameData.WORDS.begin_touch if TchPad.on_a_phone() else GameData.WORDS.begin, 32, GameData.COLOURS.light)
+		if not TchPad.on_a_phone():
+			write.call(Vector2(view.x * 0.5, view.y * 0.93), GameData.WORDS.keys, 20, GameData.COLOURS.paper)
+		return
+	for i in int(GameData.HERO.hp):
+		_heart(Vector2(38 + i * 40, 40) * k, 15.0 * k, GameData.COLOURS.hurt if i < hero.hp else Color(ink, 0.35))
+	hud.draw_circle(Vector2(view.x - 96 * k, 40 * k), 17 * k, ink)
+	hud.draw_circle(Vector2(view.x - 96 * k, 40 * k), 14 * k, GameData.COLOURS.coin)
+	hud.draw_arc(Vector2(view.x - 96 * k, 40 * k), 10 * k, 3.4, 4.9, 8, Color.WHITE, 2.5 * k)
+	write.call(Vector2(view.x - 50 * k, 51 * k), str(hero.coins), 32, GameData.COLOURS.paper)
+	if mode in ["won", "lost"]:
+		write.call(Vector2(view.x * 0.5, view.y * 0.36), GameData.WORDS[mode], 68, GameData.COLOURS.light if mode == "won" else GameData.COLOURS.paper)
+		if _t > 0.8:
+			write.call(Vector2(view.x * 0.5, view.y * 0.80), GameData.WORDS.again_touch if TchPad.on_a_phone() else GameData.WORDS.again, 30, GameData.COLOURS.paper)
+
+
+func _heart(at: Vector2, r: float, colour: Color) -> void:
+	var shape := func(big: float) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for i in 26:
+			var a := i * TAU / 26.0
+			out.append(at + Vector2(16.0 * pow(sin(a), 3), -(13.0 * cos(a) - 5.0 * cos(2 * a) - 2.0 * cos(3 * a) - cos(4 * a))) * big / 16.0)
+		return out
+	hud.draw_colored_polygon(shape.call(r + 3.0), GameData.COLOURS.ink)
+	hud.draw_colored_polygon(shape.call(r), colour)
+	hud.draw_arc(at + Vector2(-0.42, -0.30) * r, r * 0.26, 3.3, 5.0, 6, Color.WHITE, r * 0.16)

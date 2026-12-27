@@ -68,6 +68,16 @@ function facts(v) {
   ];
 }
 
+async function make(ctx, { path: recipe, to, sprite }) {
+  if (!/\.json$/i.test(recipe)) throw new Misread(`A recipe is a .json, not ${recipe}.`);
+  if (!to && !sprite) throw new Misread('Say where to: to="art/chest.glb" for a model, sprite="art/chest.png" for pixels, or both.');
+  const v = await work(ctx, { do: 'make', recipe: ctx.toRead(recipe), to: to && goal(ctx, to, '.glb'), sprite: sprite && goal(ctx, sprite, '.png') });
+  return { text: [`${v.name}: ${v.size.map((n) => n.toFixed(2)).join(' x ')} bodies (long, deep, high), ${count(v.triangles, 'triangle')}, ${count(v.colours, 'colour')}`,
+    v.bones.length && `bones: ${v.bones.join(', ')}`, Object.keys(v.moves).length && `moves: ${Object.entries(v.moves).map(([n, s]) => `${n} ${s} s`).join(', ')}`,
+    to && `model: ${to}, ${kb(ctx.toRead(to))}`, sprite && `sprite: ${sprite}, a cell is ${v.sprite.join(' x ')} px; where each move lies says ${sprite.replace(/\.png$/i, '.json')}`, ...notes(v)].filter(Boolean).join('\n'),
+  pictures: sprite ? [ctx.toRead(sprite)] : [] };
+}
+
 async function look(ctx, { path, move }) {
   const picture = pictureFile(ctx, undefined, 'model');
   const v = await work(ctx, { do: 'look', path: model(ctx, path), move, picture });
@@ -176,11 +186,17 @@ const TEXTURE = { type: 'integer', says: 'most px that a side of its pictures ma
 
 export default {
   name: 'blender',
-  says: '3D models: facts, a picture, any format to .glb, fewer triangles, baked shade and relief, moves as a 2D sheet.',
+  says: '3D models: from a recipe, facts, picture, to .glb, lighter, shade, sheet.',
   more: 'Needs Blender on this machine; op=info says whether it is there and how to get it. A call takes 3 to 60 seconds, with large pictures more. No screen and no graphics card are needed.',
   ops: {
     info: { says: 'Which Blender is here, or how to get it.', args: {}, example: {}, reads: true, run: info },
     look: { says: 'What a model is made of, what is wrong with it for a game, and a picture from three sides with its net.', args: { path: MODEL, move: { type: 'string', says: 'one of its moves: the picture shows the middle of it' } }, example: { path: 'art/hydrant.glb' }, reads: true, run: look },
+    make: {
+      says: 'Builds a thing from a recipe: a model with moves (.glb), and as pixel sprites.',
+      more: 'The words of a recipe: things/THINGS.md of the studio; eleven ready ones lie beside it. 1 = the height of the hero. sprite: the sheet; a .json beside it says where each move lies. A hero is 62 px high in it, or as "px" in the recipe says.',
+      args: { path: { type: 'string', says: 'the recipe, .json', required: true }, to: { type: 'string', says: 'the .glb' }, sprite: { type: 'string', says: 'the sheet, .png' } },
+      example: { path: 'things/chest.thing.json', to: 'art/chest.glb' }, breaks: true, run: make,
+    },
     convert: {
       says: 'Any model as .glb, in metres, without scripts of the file being run.',
       args: { path: MODEL, to: { ...TO, required: true }, height: { type: 'number', says: 'how many metres high it should be', min: 0.001, max: 10000 }, texture: TEXTURE },

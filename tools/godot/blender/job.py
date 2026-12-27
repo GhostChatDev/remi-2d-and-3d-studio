@@ -41,7 +41,7 @@ def main():
         else:
             import desk as tools                     # what the jobs share
             try:
-                answer["value"] = __import__({"look": "looks", "convert": "looks", "lighten": "lighter", "bake": "baked", "sheet": "drawn", "info": "looks"}[job["do"]]).run(job)
+                answer["value"] = __import__({"look": "looks", "convert": "looks", "lighten": "lighter", "bake": "baked", "sheet": "drawn", "make": "made", "info": "looks"}[job["do"]]).run(job)
             except tools.No as no:
                 answer["no"] = str(no)
     except ImportError as error:
