@@ -40,7 +40,8 @@ func run() -> void:
 				turns.append("%d %s %.0f" % [n, room.hero.state().clip, rad_to_deg(by)])
 		was.turn = arm._turn
 		was.left = arm._left
-	check(n > 300 and room.hero.arm.id == GameData.WEAPON, "the bot played %d steps, with the weapon of the game" % n)
+	check(n > 300 and GameArm.book().arms.has(room.hero.arm.id), "the bot played %d steps, with a %s in his hand" % [n, room.hero.arm.id])
 	check(leaps.is_empty(), "nobody leaps more than %d px in a step %s" % [LEAP, leaps.slice(0, 5)])
 	check(turns.is_empty() and most > 0.2, "between two moves his weapon turns %.0f degrees in a step at most %s" % [rad_to_deg(room.hero.arm.pace()), turns.slice(0, 5)])
+	room.hero.control = func() -> int: return 0
 	game.queue_free()

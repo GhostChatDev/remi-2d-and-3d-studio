@@ -88,6 +88,11 @@ func _held() -> Array:
 	return [p.hand, Vector2.from_angle(_turn)] if p.has("hand") and _known else []
 
 
+## Where it points in the world.
+func points() -> Vector2:
+	return Vector2.from_angle(_turn) * Vector2(-1.0 if _left else 1.0, 1.0)
+
+
 ## Its end in the world, for the light of the blade and for tests.
 func tip() -> Vector2:
 	var held := _held()
@@ -130,7 +135,7 @@ func _lay(on: Node2D, before: bool) -> void:
 	if back != "" and not before:
 		var p := _skin.sheet.points(_skin.shown.clip, _skin.shown.phase, _skin.shown.t)
 		var up: Vector2 = p.neck - p.hip
-		_one(on, back, p.neck - up * 0.1 + up.orthogonal().normalized() * 3.0, (-up).rotated(0.62))
+		_one(on, back, p.neck + up.normalized() * 6.0 + up.orthogonal().normalized() * 11.0, (-up).rotated(-0.28))      # across his back, the grip behind his shoulder
 	if _behind != before:
 		_one(on, id, held[0], held[1])
 	if before:

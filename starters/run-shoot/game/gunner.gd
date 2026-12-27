@@ -91,6 +91,18 @@ func tip() -> Vector2:
 	return look_points().get("tip", muzzle())
 
 
+## The shot flies in the line of the barrel, and begins beside his hand.
+func muzzle() -> Vector2:
+	var from := super()
+	if arm == null or arm.id != GameData.GUN or aim == Vector2.ZERO:
+		return from
+	var way := aim.normalized()
+	var mouth := arm.tip()
+	if absf(angle_difference(arm.points().angle(), way.angle())) > 0.35:       # he just turned, the barrel is still on its way
+		return from
+	return (mouth - way * way.dot(mouth - from)).round()
+
+
 func gathers() -> float:
 	return clampf(float(charge) / int(feel.gun.get("charge", 1000000)), 0.0, 1.0) if charge > 8 else 0.0
 
