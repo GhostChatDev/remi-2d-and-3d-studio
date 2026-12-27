@@ -29,7 +29,7 @@ def marks(im, g, m, kind, inks):
     """Eyes, brows and mouth lie on the head and turn with it; drawn only where the face is really seen."""
     k = {**INKS, **inks}; out = lambda p: m.spot('head', (HERE(m.f.glob(p)) - m.j['head']) * m.big + m.j['head']); a, b = (V(project(g, out((0, 0, z)))) for z in (0.0, 0.1)); tilt = math.atan2(b[0] - a[0], a[1] - b[1]); tilt = 0.0 if abs(tilt) < 0.17 else tilt; c, s = math.cos(tilt), math.sin(tilt)
     ahead = m.mats['head'][:3, :3] @ [1.0, 0, 0]
-    if ahead @ g['look'] < 0.10: return                      # he looks away
+    if kind == 'none' or ahead @ g['look'] < 0.10: return                      # he looks away
     near, far, mouth = EYES[kind]; x, y, z = PUT['eye']
     for rows, spot in ((near, (-x, y, z)), (far, (x, y, z)), (mouth, PUT['mouth'])):
         if rows is None: continue

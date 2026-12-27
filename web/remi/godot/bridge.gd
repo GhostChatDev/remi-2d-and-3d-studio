@@ -19,6 +19,7 @@ extends GameMain
 
 const Choices := preload("res://remi/choices.gd")
 const IDLE: int = 300                            # steps without a button: nobody plays
+const HEROES: Array[String] = ["res://remi/heroes/", "/remi/heroes/"]      # what came along, and what the page has fetched
 const HERO_ART: String = "res://art/hero"       # the sheet that hero.gd asks for
 const PAINT: Shader = preload("res://remi/paint.gdshader")
 const KINDS: Dictionary = {"endless-run": "res://remi/kinds/endless-run", "run-shoot": "res://remi/kinds/run-shoot", "castle": "res://remi/kinds/castle", "duel": "res://remi/kinds/duel"}      # what tools/build.js laid there; "side-action" is the game itself
@@ -37,12 +38,14 @@ var said: Array[Dictionary] = []                 # without a page (tests): the l
 var _page: JavaScriptObject
 var _ear: JavaScriptObject
 var _sheets: Dictionary = {}                     # look -> {sheet, view, paint, own}
+var _painted: Array = JSON.parse_string(FileAccess.get_file_as_string("res://remi/heroes/have.json"))      # each hero in each way of playing that the page can fetch
 var _moves := RemiMoves.new()                    # own moves of the hero
 var _still: int = 0                              # steps he has been standing, or dancing at the light
 var _hints: Dictionary = {}                      # all of the starter
 var _guide: RefCounted                           # WayBot or RunBot
 var kind: String = "side-action"
 var _own: Dictionary = {}                        # what GameData holds for side-action
+var _asked_hero: String = ""           # the hero that the page is fetching
 var _asked: String = ""                          # the tune that the page was asked for last
 var _roads: int = 0                              # steps until a road with other dials is laid
 var _was: Dictionary = {}
@@ -124,6 +127,10 @@ func hear(line: String) -> void:
 			choose(limits.clean(w.get("choices")))
 		"draw": draw(bool(w.get("on", false)))
 		"show": _show_at(Vector2(_number(w.get("x")), _number(w.get("y"))))
+		"hero" when w.get("id") is String and w.id == _asked_hero:
+			_asked_hero = ""
+			_look()
+			_again(false)
 		"tune" when w.get("id") is String and w.id == mine.sound.tune and GameData.MUSIC == "":
 			GameData.MUSIC = _tune_of(mine.sound.tune)
 			tune(GameData.MUSIC)
@@ -349,7 +356,7 @@ func _bout(c: Dictionary) -> void:
 
 func _project() -> void:
 	var p := RemiProject.new()
-	p.make(_zip, mine, _moves.pictures, _tones(_sheets[mine.hero.look]))
+	p.make(_zip, mine, _moves.pictures, _tones(_sheets[_hero_of(mine.hero.look, mine.get("kind", "side-action"))]), hero_at(_hero_of(mine.hero.look, mine.get("kind", "side-action"))))
 	_zip = ""
 	var files := {}
 	for file: String in p.files:
@@ -369,22 +376,48 @@ func _tones(s: Dictionary) -> PackedColorArray:
 
 func _look() -> void:
 	var hero: Dictionary = limits.all.heroes[mine.hero.look]
+	var key := _hero_of(mine.hero.look, mine.get("kind", "side-action"))
 	GameData.WEAPON = limits.arm(mine.hero)
 	GameKitchen.ARM = limits.gun_of(mine.hero)
 	GameData.INK = limits.ink(mine.hero)
 	GameData.FEEL = {"blade": hero.blade, "ghost": hero.ghost, "signature": GameData.FEEL.signature}
-	if not _sheets.has(mine.hero.look):
-		_sheets[mine.hero.look] = _open(mine.hero.look)
-	var s: Dictionary = _sheets[mine.hero.look]
+	if not _sheets.has(key):
+		_sheets[key] = _open(key)
+	var s: Dictionary = _sheets[key]
 	(s.paint as ShaderMaterial).set_shader_parameter("tones", _tones(s))
 	(s.view as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
 	wear(s.sheet)
-	_moves.wear(mine.hero.look, s, mine.moves)
+	_moves.wear(key, s, mine.moves)
+
+
+## A hero has a sheet for each way of playing, 1 to 1.5 MB (heroes/, tools/heroes.py). The page is asked for one that is not here and says {"do": "hero"} when
+## it lies there; until then he wears the nearest that is here. One comes along with the game itself.
+func _hero_of(look: String, kind_: String) -> String:
+	var want := "%s.%s" % [look, kind_ if kind_ in ["run-shoot", "duel"] else "side-action"]
+	if not want in _painted:                          # nobody has painted him in this way of playing yet: the wanderer lends his body
+		want = "wanderer." + want.get_slice(".", 1)
+	if hero_at(want) != "":
+		return want
+	if _asked_hero != want:
+		_asked_hero = want
+		_say({"e": "hero", "id": want})
+	for key: String in _painted:                       # until it is there: anybody who can play this
+		if key.ends_with("." + want.get_slice(".", 1)) and hero_at(key) != "":
+			return key
+	return "remi.side-action"
+
+
+## Its file without an ending, or "".
+static func hero_at(key: String) -> String:
+	for from: String in HEROES:
+		if FileAccess.file_exists(from + key + ".json") and (FileAccess.file_exists(from + key + ".png") or ResourceLoader.exists(from + key + ".png")):
+			return from + key
+	return ""
 
 
 ## A sheet whose colours are only numbers of tones (tools/build.js), painted once on the graphics card whenever somebody picks a colour.
-func _open(look: String) -> Dictionary:
-	var sheet := SprSheet.open("res://remi/heroes/" + look)
+func _open(key: String) -> Dictionary:
+	var sheet := SprSheet.open(hero_at(key))
 	var view_ := SubViewport.new()
 	view_.size = Vector2i(sheet.texture.get_size())
 	view_.transparent_bg = true
@@ -398,7 +431,7 @@ func _open(look: String) -> Dictionary:
 	view_.add_child(paper)
 	add_child(view_)
 	sheet.texture = view_.get_texture()
-	return {"sheet": sheet, "view": view_, "paper": paper, "paint": paper.material, "own": JSON.parse_string(FileAccess.get_file_as_string("res://remi/heroes/%s.ramps.json" % look))}
+	return {"sheet": sheet, "view": view_, "paper": paper, "paint": paper.material, "own": JSON.parse_string(FileAccess.get_file_as_string("res://remi/heroes/%s.ramps.json" % key.get_slice(".", 0)))}
 
 
 ## From the next build() on the hero wears this sheet.

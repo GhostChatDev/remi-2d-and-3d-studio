@@ -109,7 +109,7 @@ func _tune() -> String:
 ## What has to be painted anew, as the words after `godot --headless` and what the studio calls it.
 func bakes() -> Array[Dictionary]:
 	var out: Array[Dictionary] = [
-		{"name": "paint the hero", "args": ["-s", "kit/draw/tools/draw.gd", "--", "body=game/hero_body.gd", "out=art/hero"]},
+		{"name": "fetch the hero", "args": ["-s", _studio.path_join(WEB).path_join("godot/hero_sheet.gd"), "--", _studio]},
 		{"name": "paint the place", "args": ["-s", "kit/stage/tools/stage.gd", "--", "place=res://game/place.gd", "out=res://art/place"]}]
 	if _tune() != "":
 		out.append({"name": "play the tune", "args": ["-s", "kit/sound/tools/make_sounds.gd", "--", "res://game/tune.txt"]})
@@ -197,9 +197,7 @@ func _needs() -> Array:
 
 
 func _hero() -> void:
-	var look: String = choices.hero.look
-	var text := _text("game/hero_body.gd") if look == "wanderer" else FileAccess.get_file_as_string(_studio.path_join(WEB).path_join("godot/heroes/%s.gd" % look))
-	_write("game/hero_body.gd", files(own_moves(recoloured(text, choices.hero, _all), dance(_all).merged(choices.moves, true), _all)))
+	_write("game/hero_body.gd", files(own_moves(_text("game/hero_body.gd"), dance(_all).merged(choices.moves, true), _all)))
 	_edit("game/hero.gd", [["\n\nfunc _init() -> void:\n", "\n" + GLAD + "\n\nfunc _init() -> void:\n"]])
 	_edit("game/main.gd", [["\tmode = how\n", "\tmode = how\n\troom.hero.glad = how == Mode.WON\n"]])
 
@@ -229,15 +227,6 @@ func files(text: String) -> String:
 	return text.replace("\t\"own_moves\": {\n", "\t\"own_poses\": {%s},\n\t\"own_moves\": {\n" % poses.trim_suffix(", ")) if poses != "" else text
 
 
-## The text of a body with the ramps in the chosen colours. The comments behind them stay.
-static func recoloured(text: String, hero: Dictionary, all: RefCounted) -> String:
-	var own := ramps_of(text)
-	var now: Dictionary = all.hero_ramps(hero, own)
-	for name: String in own:
-		text = text.replace("\"%s\": %s" % [name, _list(own[name])], "\"%s\": %s" % [name, _list(now[name])])
-	return text
-
-
 ## The text of a body with the moves that somebody made by hand, one pose on a line. The words: kit/draw/drw_moves.gd.
 static func own_moves(text: String, moves: Dictionary, all: RefCounted) -> String:
 	if moves.is_empty():
@@ -250,13 +239,6 @@ static func own_moves(text: String, moves: Dictionary, all: RefCounted) -> Strin
 		out += "\t\t\"%s\": %s, \"keys\": [\n" % [clip, JSON.stringify(move, "", false).trim_suffix("}")]
 		out += ",\n".join(keys.map(func(k: Array) -> String: return "\t\t\t" + JSON.stringify(k, "", false))) + "]},\n"
 	return text.replace("const BODY: Dictionary = {\n", "const BODY: Dictionary = {\n" + out + "\t},\n")
-
-
-static func ramps_of(text: String) -> Dictionary:
-	var out := {}
-	for m in RegEx.create_from_string("\"(\\w+)\": (\\[\"#[0-9a-f]{6}\"(?:, \"#[0-9a-f]{6}\"){4}\\])").search_all(text):
-		out[m.get_string(1)] = JSON.parse_string(m.get_string(2))
-	return out
 
 
 func _place() -> void:

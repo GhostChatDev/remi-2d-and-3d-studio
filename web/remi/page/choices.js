@@ -228,6 +228,19 @@
     return out;
   }
 
+  /** Which sheet a hero wears in this game: as _hero_of() in godot/bridge.gd. */
+  Remi.heroOf = function (game) { return game.hero.look + '.' + (['run-shoot', 'duel'].indexOf(game.kind) >= 0 ? game.kind : 'side-action'); };
+
+  /** A colour as cloth or steel of the heroes: so many tones, the dark ones darker. The same as dyed() in godot/choices.gd. */
+  Remi.dyed = function (ramp, many) {
+    var part = function (h, k) { return parseInt(h.slice(1 + 2 * k, 3 + 2 * k), 16); }, out = [];
+    for (var i = 0; i < many; i++) {
+      var at = i * (ramp.length - 1) / (many - 1), n = Math.floor(at), a = ramp[n], b = ramp[Math.min(n + 1, ramp.length - 1)], light = 0.62 + 0.38 * i / (many - 1);
+      out.push('#' + [0, 1, 2].map(function (k) { return Math.floor((part(a, k) + (part(b, k) - part(a, k)) * (at - n)) * light + 0.5).toString(16).padStart(2, '0'); }).join(''));
+    }
+    return out;
+  };
+
   Remi.choices = { all: all, rules: rules, body: body, table: table, clean: clean, newer: newer, kind: kind, read: read, change: change, numbers: numbers, word: word, plain: plain, first: function () { return clean({}); } };
   if (node) module.exports = Remi.choices;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

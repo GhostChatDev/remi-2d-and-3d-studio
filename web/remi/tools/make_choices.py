@@ -68,22 +68,33 @@ COLOURS = {
     "gold": ("Gold", ["#6e4418", "#c4841f", "#f2b63c", "#ffdc78", "#fff6cf"]), "sand": ("Sand", ["#5a4038", "#a07a5c", "#d4ae84", "#f0d8b0", "#fff6e0"]),
     "snow": ("Snow", ["#3c4a70", "#8c9cbc", "#ccd8e8", "#f0f6fa", "#ffffff"]), "coal": ("Coal", ["#0a0a14", "#1e2030", "#363a50", "#5c6480", "#98a4bc"])}
 
-# A hero: his file in godot/heroes, two zones for colours (words, ramps of that file, his own colour), the light his blade leaves.
+# A hero: his sheets in heroes/ (tools/heroes.py; the order is that of links, new ones go to the end), two zones for colours (words, parts in tools/pictures/arcade/cast.py), the light his blade leaves.
 HEROES = {
-    "remi": {"name": "Remi", "says": "the frog with the giant pencil", "zones": [["Skin", ["skin"]], ["Apron and pencil", ["apron"]]],
+    "remi": {"name": "Remi", "says": "frog with a giant pencil", "zones": [["Skin", ["skin"]], ["Apron and pencil", ["apron"]]],
              "blade": ["7a2f1c", "e06a2c", "ffb454", "ffe9a8", "ffffff"], "ghost": ["5cc98a", "3f9a72", "2f6f5c"], "arm": "pencil", "show": ["#4db87a", "#f5863a"]},
-    "wanderer": {"name": "Wanderer", "says": "blue hair, a long open coat", "zones": [["Coat", ["coat"]], ["Scarf", ["sash"]]],
-                 "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "arm": "saber", "show": ["#4f86b8", "#f2742f"]},
-    "tin": {"name": "Tin", "says": "a young knight with a cape", "zones": [["Armour", ["coat"]], ["Cape", ["sash"]]],
-            "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["5c8ea4", "3f6a84", "2f4a66"], "arm": "great", "show": ["#5c8ea4", "#e4564a"]},
-    "nettle": {"name": "Nettle", "says": "long silver hair and a bow", "zones": [["Coat", ["coat"]], ["Scarf and bow", ["sash"]]],
-               "blade": ["143a3a", "2f8a72", "7ad8a4", "d4fbd0", "ffffff"], "ghost": ["8a54c4", "5f3a90", "43286a"], "arm": "twins", "show": ["#8a54c4", "#a6d69a"]}}
+    "wanderer": {"name": "Wanderer", "says": "swordsman", "zones": [["Coat", ["coat", "mantle"]], ["Scarf", ["scarf", "lining"]]],
+                 "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "arm": "saber", "show": ["#2a3558", "#bc2430"]},
+    "tin": {"name": "Tin", "says": "knight with a cape", "zones": [["Armour", ["steel"]], ["Cape", ["cape", "scarf"]]],
+            "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["5c8ea4", "3f6a84", "2f4a66"], "arm": "great", "show": ["#7c89a4", "#d44438"]},
+    "nettle": {"name": "Nettle", "says": "twin blades", "zones": [["Coat", ["coat", "mantle"]], ["Scarf", ["scarf"]]],
+               "blade": ["143a3a", "2f8a72", "7ad8a4", "d4fbd0", "ffffff"], "ghost": ["8a54c4", "5f3a90", "43286a"], "arm": "twins", "show": ["#643e92", "#64a03c"]},
+    "mira": {"name": "Mira", "says": "duellist, red ponytail", "zones": [["Coat", ["coat"]], ["Scarf", ["scarf"]]],
+             "blade": ["123a3c", "1f8a7a", "5fd8c0", "c8fff0", "ffffff"], "ghost": ["2f8e84", "1b6460", "114240"], "arm": "spear", "show": ["#2f8e84", "#c8b48c"]},
+    "bram": {"name": "Bram", "says": "smith", "zones": [["Tabard", ["tabard", "coat"]], ["Cloak", ["mantle", "lining"]]],
+             "blade": ["4a2c10", "a0622a", "e0a53c", "ffe9a8", "ffffff"], "ghost": ["8a6642", "64462c", "48301e"], "arm": "hammer", "show": ["#3c7044", "#64462c"]},
+    "ysa": {"name": "Ysa", "says": "witch, wide hat", "zones": [["Robe", ["coat", "mantle", "hat", "tabard"]], ["Lining", ["lining", "scarf"]]],
+            "blade": ["2a1250", "6a34b0", "b478f0", "ecd0ff", "ffffff"], "ghost": ["7e62a8", "543a80", "38245c"], "arm": "scythe", "show": ["#543a80", "#2c8c6e"]},
+    "rook": {"name": "Rook", "says": "storm hand", "zones": [["Jacket", ["coat", "lining"]], ["Fleece", ["fleece"]]],
+             "blade": ["12306e", "2f86f0", "6cc8ff", "c4f2ff", "ffffff"], "ghost": ["2f86f0", "1c50c8", "12306e"], "arm": "storm", "show": ["#ae421c", "#ead8bc"]},
+    "vesper": {"name": "Vesper", "says": "shadow blade", "zones": [["Cape and scarf", ["cape", "lining"]], ["Tunic", ["tunic"]]],
+               "blade": ["241468", "6a56e4", "8cb8ff", "d4f8ff", "ffffff"], "ghost": ["6a56e4", "4a34b0", "241468"], "arm": "star", "show": ["#6a50c0", "#20505c"]}}
 
 # What the hero holds: names of starters/side-action/game/arms.json, how they fight stands in armory.gd and kitchen.gd. The order is that of page/arms.png (arms.py strip=).
 ARMS = {
     "saber": {"name": "Sword", "says": "three quick cuts"}, "great": {"name": "Bell sword", "says": "slow, and the floor shakes"}, "twins": {"name": "Twin daggers", "says": "six cuts in a row"},
     "spear": {"name": "Spear", "says": "long, keeps them away"}, "hammer": {"name": "Hammer", "says": "two blows, the strongest"}, "scythe": {"name": "Scythe", "says": "pulls them to you"},
-    "pencil": {"name": "Giant pencil", "says": "Remi's own"}}
+    "pencil": {"name": "Giant pencil", "says": "Remi's own"},
+    "storm": {"name": "Storm hand", "says": "lightning, no steel"}, "star": {"name": "Light blade", "says": "shadows and stars"}}
 GUNS = {
     "pistol": {"name": "Pistol", "says": "quick and straight"}, "scatter": {"name": "Scattergun", "says": "five at once, near"},
     "rifle": {"name": "Light rifle", "says": "slow, goes through them"}, "whirl": {"name": "Rapid gun", "says": "never stops"}}
@@ -210,7 +221,7 @@ DIALS = {"high": ["Pitch", "deep", "high"], "long": ["Length", "short", "long"],
 # The kinds of game. since: the number that a remi.json of this kind carries, so that an older page leaves it alone instead of breaking it. A kind without a room
 # has a road with dials: 0 none, 50 as tested (GameRoad.MANY 1.0), 100 twice as often. starts: beginnings of its own.
 GAMES = {
-    "side-action": {"name": "Find the light", "says": "a room, foes, and a way to the light", "since": 1, "room": True, "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes, F guards.", "keys": "Arrows walk, Z or space jumps, X hits, C dashes, F guards"},
+    "side-action": {"name": "Find the light", "says": "a room, foes, and a way to the light", "since": 1, "room": True, "canvas": "Your game. Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards.", "keys": "Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards"},
     "endless-run": {"name": "Endless run", "says": "he runs by himself, you jump and cut", "since": 2, "room": False, "canvas": "Your game. He runs by himself. Z or space jumps, once more in the air, X cuts.", "keys": "He runs by himself. Z or space jumps, once more in the air, X cuts",
         "road": {"foes": ["Foes", "nobody", "a crowd"], "boxes": ["Boxes", "a free way", "boxes everywhere"], "spikes": ["Spikes", "none", "take care"], "holes": ["Holes", "firm ground", "one after another"], "coins": ["Coins", "none", "a rain of gold"]},
         "starts": {
@@ -249,8 +260,8 @@ def castle():
     body: what he has here beside BODY, and which letter gives him which skill: with that the way finder knows what he can do, and when."""
     return {
         "name": "Castle", "says": "joined rooms, wings and claws to find, and a light behind them", "since": 4, "room": True, "wide": 120,
-        "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes. Find the wings and the claws.",
-        "keys": "Arrows walk, Z or space jumps, X hits, C dashes. Wings and claws lie in the castle",
+        "canvas": "Your game. Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards. Find the wings and the claws.",
+        "keys": "Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards. Wings and claws lie in the castle",
         "signs": {"f": ["foe", "Clock", "swings its key: step back, then hit"], "y": ["flyer", "Umbrella", "dives at him: hit it on its way"],
                   "j": ["wings", "Wings", "who has them jumps twice"], "k": ["claws", "Claws", "who has them climbs walls"], "s": ["seat", "Seat", "heals him, and here he wakes"]},
         "most": {"f": 12, "y": 8, "j": 1, "k": 1, "s": 6},

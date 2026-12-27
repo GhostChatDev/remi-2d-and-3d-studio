@@ -72,7 +72,7 @@ const SAID = {
     ['call it Emma and pink frog', 'free', 'Name: Emma; Skin: rose now'], ['call it Luna and faster', 'free', 'Name: Luna; Speed 50 to 70'], ['call it Emma with more coins', 'free', 'Name: Emma; Coins 10 to 16'], ['call it emma, pink', 'part', 'Name: emma'], ['call it Emma, night', 'free', 'Name: Emma; Morning to Night'],
     ['the name is Froggy and he is blue', 'free', 'Name: Froggy; Skin: sky blue now'], ['call it Red Frog and Blue Bird', 'free', 'Name: Red Frog and Blue Bird'], ['call it night and day', 'free', 'Name: night and day'], ['call it Emma, please', 'free', 'Name: Emma'], ['call it Faster and faster', 'free', 'Name: Faster and faster'], ['call it salt and pepper', 'free', 'Name: salt and pepper'], ['call it jump and run', 'free', 'Name: jump and run'],
     ['call it the frog and the witch', 'free', 'Name: the frog and the witch'], ['call it red, white and blue', 'free', 'Name: red, white and blue'], ['call it The Knight with no Fear', 'free', 'Name: The Knight with no Fear'], ['call it frog and monster', 'free', 'Name: frog and monster'],
-    ['knight at night', 'free', 'Remi to Tin; Morning to Night'], ['night witch', 'free', 'Remi to Nettle; Morning to Night'], ['witch in the mist', 'free', 'Remi to Nettle'], ['make it night remi', 'free', 'Morning to Night'], ['red night', 'part', 'Morning to Night'],
+    ['knight at night', 'free', 'Remi to Tin; Morning to Night'], ['night witch', 'free', 'Remi to Ysa; Morning to Night'], ['witch in the mist', 'free', 'Remi to Ysa'], ['make it night remi', 'free', 'Morning to Night'], ['red night', 'part', 'Morning to Night'],
     ['20% more coins', 'part', 'Coins 10 to 16'], ['apron skin red', 'ask', ''], ['remove the foes add 5 coins', 'free', 'Foes 1 to 0; Coins 10 to 15'], ['it is too dark and too hard', 'free', 'Morning to Noon; Foes 1 to 0']
   ],
   // the same room in Dutch
@@ -138,7 +138,7 @@ const SAID = {
   ],
   // when it is night already: what else was named is still looked for
   night: [
-    ['knight at night', 'free', 'Remi to Tin'], ['witch at night', 'free', 'Remi to Nettle'], ['night witch', 'free', 'Remi to Nettle'], ['night, blue frog', 'free', 'Skin: sky blue now'], ['red night', 'ask', ''], ['frog at night', 'answer', ''], ['make it night', 'answer', ''], ['make it night remi', 'answer', '']
+    ['knight at night', 'free', 'Remi to Tin'], ['witch at night', 'free', 'Remi to Ysa'], ['night witch', 'free', 'Remi to Ysa'], ['night, blue frog', 'free', 'Skin: sky blue now'], ['red night', 'ask', ''], ['frog at night', 'answer', ''], ['make it night', 'answer', ''], ['make it night remi', 'answer', '']
   ]
 };
 

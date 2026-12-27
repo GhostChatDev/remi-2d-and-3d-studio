@@ -29,6 +29,7 @@ var _round: int = 0
 var _wait: int = 0
 var _paints: bool = false               # what the page knows about it
 
+const PARTS: Array[String] = ["hand", "hand_l", "head", "neck", "hip", "foot_r", "foot_l"]      # by these two poses are compared, in the order of "posed"
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -38,7 +39,7 @@ func wear(look: String, s: Dictionary, moves: Dictionary) -> void:
 	if not _looks.has(look):
 		var image: Image = (s.paper as Sprite2D).texture.get_image()
 		image.convert(Image.FORMAT_RGBA8)
-		_looks[look] = {"sheet": s.sheet, "view": s.view, "paper": s.paper, "image": image, "body": null, "leans": {}, "tested": {}, "own": {}}
+		_looks[look] = {"sheet": s.sheet, "view": s.view, "paper": s.paper, "image": image, "poses": [], "body": null, "leans": {}, "tested": {}, "own": {}}
 	var now: Dictionary = _looks[look]
 	var changed := look != _look
 	var laid := false
@@ -114,7 +115,7 @@ func _marks(moves: Dictionary) -> Dictionary:
 func _body() -> DrwBody:
 	var now: Dictionary = _looks[_look]
 	if now.body == null:
-		now.body = DrwBody.open("res://remi/heroes/%s.gd" % _look)
+		now.body = DrwBody.open("res://remi/heroes/body.gd")
 	return now.body
 
 
@@ -164,13 +165,41 @@ func _begin(job: Dictionary) -> void:
 ## A picture cut to what is drawn, and where the feet are in it.
 func _paint(stance: Dictionary) -> Dictionary:
 	var body := _body()
-	var k := maxf(body.tall() / 72.0, 0.5)
-	var feet := (Vector2(DrwBake.SIDE, DrwBake.HEIGHT - DrwBake.BELOW) * k).round()
-	var image := body.paint(stance, Vector2i((Vector2(DrwBake.SIDE * 2, DrwBake.HEIGHT) * k).round()), feet).image()
-	var used := image.get_used_rect()
-	if not used.has_area():
-		used = Rect2i(Vector2i(feet), Vector2i.ONE)
-	return {"image": image.get_region(used), "feet": Vector2i(feet) - used.position, "p": body.points(stance)}
+	var now: Dictionary = _looks[_look]
+	if now.poses.is_empty():
+		_learn(now)
+	var p := body.points(stance)
+	var like: Array = PARTS.map(func(part: String) -> Vector2: return p.get(part, Vector2.ZERO))
+	var best: Dictionary = now.poses[0]
+	var least := INF
+	for pose: Dictionary in now.poses:
+		var far := 0.0
+		for i in PARTS.size():
+			far += (pose.at[i] as Vector2).distance_squared_to(like[i])
+			if far >= least:
+				break
+		if far < least:
+			least = far
+			best = pose
+	var f: Array = best.frame
+	var hand: Vector2 = best.p.hand
+	return {"image": now.image.get_region(Rect2i(f[0], f[1], f[2], f[3])), "feet": Vector2i(f[4], f[5]), "dots": now.sheet.grain,
+		"p": best.p.merged({"tip": hand + p.tip - p.hand, "base": hand + p.base - p.hand}, true)}      # the weapon goes where this pose wants it
+
+
+## Nobody can paint a person of clay in the browser. So a pose that somebody makes by hand shows the nearest of the hundreds that are painted: "posed" in his
+## JSON says how the bones lay in each (tools/heroes.py), and the weapon, that is laid in, takes exactly the way of the new pose.
+func _learn(now: Dictionary) -> void:
+	var json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(now_at(_look) + ".json"))
+	for clip: String in json.posed:
+		for phase: String in json.posed[clip]:
+			for i in json.posed[clip][phase].size():
+				var n: Array = json.posed[clip][phase][i]
+				now.poses.append({"at": range(PARTS.size()).map(func(k: int) -> Vector2: return Vector2(n[k * 2], n[k * 2 + 1])), "frame": json.clips[clip][phase][i], "p": _points(json.points[clip][phase][i])})
+
+
+static func now_at(key: String) -> String:
+	return load("res://remi/bridge.gd").hero_at(key)
 
 
 func _finish(job: Dictionary) -> void:
@@ -182,6 +211,14 @@ func _finish(job: Dictionary) -> void:
 		var r: Rect2i = packed.rects[i]
 		(clip.get_or_add(job.places[i], []) as Array).append([r.position.x, r.position.y, r.size.x, r.size.y, job.cells[i].feet.x, job.cells[i].feet.y])
 	job.json.clips = {job.clip: clip}
+	var points := {}                                                    # where hand and weapon are in the pictures that are really shown
+	for i in images.size():
+		var there: Dictionary = job.cells[i].p
+		var row := {}
+		for name_: String in there:
+			row[name_] = [snappedf(there[name_].x, 0.1), snappedf(there[name_].y, 0.1)]
+		(points.get_or_add(job.places[i], []) as Array).append(row)
+	job.json.points = {job.clip: points}
 	_looks[_look].own[job.clip] = {"mark": job.mark, "image": packed.image, "json": job.json}
 	_keep(_look, job.clip, job.mark, {"image": packed.image, "json": job.json})
 	_lay()
@@ -249,7 +286,7 @@ static func _put(sheet: SprSheet, clip: String, piece: Dictionary) -> void:
 
 ## A sheet that was baked anew has other numbers in its JSON: then what is kept no longer fits and is painted again.
 static func _path(look: String, clip: String, mark: String) -> String:
-	return "%s/%s_%s_%s_%s" % [KEPT, look, clip, mark, FileAccess.get_md5("res://remi/heroes/%s.json" % look).left(8)]
+	return "%s/%s_%s_%s_%s" % [KEPT, look, clip, mark, FileAccess.get_md5(now_at(look) + ".json").left(8)]
 
 
 func _keep(look: String, clip: String, mark: String, made: Dictionary) -> void:
@@ -312,7 +349,7 @@ func _head(clip: String, json: Dictionary, painting: bool) -> void:
 		for t: float in json.times[clip].get(phase, []):
 			begins.append(snappedf(before + t * json.steps[clip][phase], 0.01))
 		before += int(json.steps[clip][phase])
-	say.call({"e": "clip", "clip": clip, "look": _look, "round": _round, "begins": begins, "steps": before, "painting": painting})
+	say.call({"e": "clip", "clip": clip, "look": _look.get_slice(".", 0), "round": _round, "begins": begins, "steps": before, "painting": painting})
 
 
 func _letter(i: int, cell: Dictionary) -> Dictionary:
@@ -328,9 +365,9 @@ static func _points(there: Dictionary) -> Dictionary:
 
 ## The page sees him with his weapon; in the sheet of the game his hands are empty.
 static func _written(cell: Dictionary) -> Dictionary:
-	cell = GameArm.stamp(cell.image, cell.feet, cell.p, GameData.WEAPON, GameData.INK, int(cell.get("dots", 1))) if cell.has("p") else cell
+	cell = GameArm.stamp(cell.image, cell.feet, cell.p, GameData.WEAPON, GameData.INK, int(cell.get("dots", 2))) if cell.has("p") else cell
 	var image: Image = cell.image
-	return {"w": image.get_width(), "h": image.get_height(), "x": cell.feet.x, "y": cell.feet.y, "data": Marshalls.raw_to_base64(image.get_data())}
+	return {"dots": 2, "w": image.get_width(), "h": image.get_height(), "x": cell.feet.x, "y": cell.feet.y, "data": Marshalls.raw_to_base64(image.get_data())}
 
 
 ## {"pose": {...}} or {"clip": "run", "at": 5}: the pose the move has there. "n" comes back, so that the page knows which answer is the newest.

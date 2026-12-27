@@ -29,6 +29,14 @@
   "pencil": {
    "name": "Giant pencil",
    "says": "Remi's own"
+  },
+  "storm": {
+   "name": "Storm hand",
+   "says": "lightning, no steel"
+  },
+  "star": {
+   "name": "Light blade",
+   "says": "shadows and stars"
   }
  },
  "guns": {
@@ -60,8 +68,8 @@
    "says": "a room, foes, and a way to the light",
    "since": 1,
    "room": true,
-   "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes, F guards.",
-   "keys": "Arrows walk, Z or space jumps, X hits, C dashes, F guards"
+   "canvas": "Your game. Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards.",
+   "keys": "Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards"
   },
   "endless-run": {
    "name": "Endless run",
@@ -437,8 +445,8 @@
    "since": 4,
    "room": true,
    "wide": 120,
-   "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes. Find the wings and the claws.",
-   "keys": "Arrows walk, Z or space jumps, X hits, C dashes. Wings and claws lie in the castle",
+   "canvas": "Your game. Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards. Find the wings and the claws.",
+   "keys": "Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards. Wings and claws lie in the castle",
    "signs": {
     "f": [
      "foe",
@@ -825,7 +833,7 @@
  "heroes": {
   "remi": {
    "name": "Remi",
-   "says": "the frog with the giant pencil",
+   "says": "frog with a giant pencil",
    "zones": [
     [
      "Skin",
@@ -860,18 +868,20 @@
   },
   "wanderer": {
    "name": "Wanderer",
-   "says": "blue hair, a long open coat",
+   "says": "swordsman",
    "zones": [
     [
      "Coat",
      [
-      "coat"
+      "coat",
+      "mantle"
      ]
     ],
     [
      "Scarf",
      [
-      "sash"
+      "scarf",
+      "lining"
      ]
     ]
    ],
@@ -889,24 +899,25 @@
    ],
    "arm": "saber",
    "show": [
-    "#4f86b8",
-    "#f2742f"
+    "#2a3558",
+    "#bc2430"
    ]
   },
   "tin": {
    "name": "Tin",
-   "says": "a young knight with a cape",
+   "says": "knight with a cape",
    "zones": [
     [
      "Armour",
      [
-      "coat"
+      "steel"
      ]
     ],
     [
      "Cape",
      [
-      "sash"
+      "cape",
+      "scarf"
      ]
     ]
    ],
@@ -924,24 +935,25 @@
    ],
    "arm": "great",
    "show": [
-    "#5c8ea4",
-    "#e4564a"
+    "#7c89a4",
+    "#d44438"
    ]
   },
   "nettle": {
    "name": "Nettle",
-   "says": "long silver hair and a bow",
+   "says": "twin blades",
    "zones": [
     [
      "Coat",
      [
-      "coat"
+      "coat",
+      "mantle"
      ]
     ],
     [
-     "Scarf and bow",
+     "Scarf",
      [
-      "sash"
+      "scarf"
      ]
     ]
    ],
@@ -959,8 +971,191 @@
    ],
    "arm": "twins",
    "show": [
-    "#8a54c4",
-    "#a6d69a"
+    "#643e92",
+    "#64a03c"
+   ]
+  },
+  "mira": {
+   "name": "Mira",
+   "says": "duellist, red ponytail",
+   "zones": [
+    [
+     "Coat",
+     [
+      "coat"
+     ]
+    ],
+    [
+     "Scarf",
+     [
+      "scarf"
+     ]
+    ]
+   ],
+   "blade": [
+    "123a3c",
+    "1f8a7a",
+    "5fd8c0",
+    "c8fff0",
+    "ffffff"
+   ],
+   "ghost": [
+    "2f8e84",
+    "1b6460",
+    "114240"
+   ],
+   "arm": "spear",
+   "show": [
+    "#2f8e84",
+    "#c8b48c"
+   ]
+  },
+  "bram": {
+   "name": "Bram",
+   "says": "smith",
+   "zones": [
+    [
+     "Tabard",
+     [
+      "tabard",
+      "coat"
+     ]
+    ],
+    [
+     "Cloak",
+     [
+      "mantle",
+      "lining"
+     ]
+    ]
+   ],
+   "blade": [
+    "4a2c10",
+    "a0622a",
+    "e0a53c",
+    "ffe9a8",
+    "ffffff"
+   ],
+   "ghost": [
+    "8a6642",
+    "64462c",
+    "48301e"
+   ],
+   "arm": "hammer",
+   "show": [
+    "#3c7044",
+    "#64462c"
+   ]
+  },
+  "ysa": {
+   "name": "Ysa",
+   "says": "witch, wide hat",
+   "zones": [
+    [
+     "Robe",
+     [
+      "coat",
+      "mantle",
+      "hat",
+      "tabard"
+     ]
+    ],
+    [
+     "Lining",
+     [
+      "lining",
+      "scarf"
+     ]
+    ]
+   ],
+   "blade": [
+    "2a1250",
+    "6a34b0",
+    "b478f0",
+    "ecd0ff",
+    "ffffff"
+   ],
+   "ghost": [
+    "7e62a8",
+    "543a80",
+    "38245c"
+   ],
+   "arm": "scythe",
+   "show": [
+    "#543a80",
+    "#2c8c6e"
+   ]
+  },
+  "rook": {
+   "name": "Rook",
+   "says": "storm hand",
+   "zones": [
+    [
+     "Jacket",
+     [
+      "coat",
+      "lining"
+     ]
+    ],
+    [
+     "Fleece",
+     [
+      "fleece"
+     ]
+    ]
+   ],
+   "blade": [
+    "12306e",
+    "2f86f0",
+    "6cc8ff",
+    "c4f2ff",
+    "ffffff"
+   ],
+   "ghost": [
+    "2f86f0",
+    "1c50c8",
+    "12306e"
+   ],
+   "arm": "storm",
+   "show": [
+    "#ae421c",
+    "#ead8bc"
+   ]
+  },
+  "vesper": {
+   "name": "Vesper",
+   "says": "shadow blade",
+   "zones": [
+    [
+     "Cape and scarf",
+     [
+      "cape",
+      "lining"
+     ]
+    ],
+    [
+     "Tunic",
+     [
+      "tunic"
+     ]
+    ]
+   ],
+   "blade": [
+    "241468",
+    "6a56e4",
+    "8cb8ff",
+    "d4f8ff",
+    "ffffff"
+   ],
+   "ghost": [
+    "6a56e4",
+    "4a34b0",
+    "241468"
+   ],
+   "arm": "star",
+   "show": [
+    "#6a50c0",
+    "#20505c"
    ]
   }
  },

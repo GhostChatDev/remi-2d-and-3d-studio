@@ -90,6 +90,7 @@
           if (word.e === 'ready') { clearTimeout(late); opened = true; letGo(o.canvas); Remi.game.send({ do: 'touch', on: thumbs }); fine(word); }
           if (word.e === 'want') document.querySelectorAll('.thumb').forEach(function (b) { b.classList.toggle('want', word.acts.some(function (a) { return b.dataset.act === 'ring' ? WAYS.indexOf(a.slice(4)) >= 0 : a === 'act_' + b.dataset.act; })); });
           if (word.e === 'tune') tune(word.id).catch(function () { setTimeout(function () { tune(word.id).catch(function () { /* he plays without */ }); }, 4000); });
+          if (word.e === 'hero') hero(word.id).catch(function () { setTimeout(function () { hero(word.id).catch(function () { /* he keeps the look he has */ }); }, 4000); });
           if (word.e === 'paints') supply('paints', word.on);
           if (word.e === 'picture') { receivePicture(word); return; }
           if (waits[word.e]) waits[word.e](word);
@@ -108,6 +109,13 @@
     if (id === 'none') return Promise.resolve();
     return get('tunes/' + id, function () {}).then(function (all) { return unpack(all, 'application/octet-stream').arrayBuffer(); }).then(function (b) {
       engine.copyToFS('/remi/tunes/' + id + '.res', b); Remi.game.send({ do: 'tune', id: id });
+    });
+  }
+
+  /** The sheet of a hero for a way of playing ("bram.duel"), up to 1.5 MB: fetched when somebody plays him, while the game runs already. */
+  function hero(id) {
+    return Promise.all([get('heroes/' + id + '.png', function () {}), get('heroes/' + id, function () {}).then(function (all) { return unpack(all, 'application/octet-stream').arrayBuffer(); })]).then(function (b) {
+      engine.copyToFS('/remi/heroes/' + id + '.png', b[0].slice().buffer); engine.copyToFS('/remi/heroes/' + id + '.json', b[1]); Remi.game.send({ do: 'hero', id: id });
     });
   }
 
@@ -179,7 +187,7 @@
     var B = [['left', 'Left', 'left:max(18px,env(safe-area-inset-left));bottom:calc(var(--low) + 34px);width:76px;height:76px', icon('left')], ['right', 'Right', 'left:calc(max(18px,env(safe-area-inset-left)) + 92px);bottom:calc(var(--low) + 34px);width:76px;height:76px', icon('right')],
       ['up', 'Up', 'left:calc(max(18px,env(safe-area-inset-left)) + 60px);bottom:calc(var(--low) + 116px);width:50px;height:50px', icon('high')], ['down', 'Down', 'left:calc(max(18px,env(safe-area-inset-left)) + 60px);bottom:calc(var(--low) - 22px);width:50px;height:50px', icon('down')],
       ['jump', 'Jump', 'right:max(18px,env(safe-area-inset-right));bottom:calc(var(--low) + 20px);width:88px;height:88px', 'Jump'], ['attack', 'Hit', 'right:calc(max(18px,env(safe-area-inset-right)) + clamp(82px,100vw - 278px,98px));bottom:calc(var(--low) + clamp(-14px,100vw - 374px,6px));width:72px;height:72px', '<span class="hits">Hit</span><span class="shoots">Shoot</span><span class="cuts">Cut</span>'], ['dash', 'Dash', 'right:calc(max(18px,env(safe-area-inset-right)) + 22px);bottom:calc(var(--low) + 118px);width:66px;height:66px', '<span class="hits">Dash</span><span class="shoots">Dash</span><span class="cuts">Hard</span>'],
-      ['special', 'Guard', 'right:max(18px,env(safe-area-inset-right));bottom:calc(var(--low) + 96px);width:76px;height:76px', 'Guard'], ['shoot', 'Throw', 'right:calc(max(18px,env(safe-area-inset-right)) + 86px);bottom:calc(var(--low) + 96px);width:76px;height:76px', 'Throw'],
+      ['special', 'Guard', 'right:max(18px,env(safe-area-inset-right));bottom:calc(var(--low) + 96px);width:76px;height:76px', 'Guard'], ['shoot', 'Throw', 'right:calc(max(18px,env(safe-area-inset-right)) + 86px);bottom:calc(var(--low) + 96px);width:76px;height:76px', '<span class="hits">Heavy</span><span class="cuts">Throw</span>'],
       ['ring', 'Walk and point', 'left:max(14px,env(safe-area-inset-left));bottom:calc(var(--low) - 8px);width:156px;height:156px', '<i>' + icon('left') + '</i><i>' + icon('right') + '</i><i>' + icon('high') + '</i><i>' + icon('down') + '</i>']];
     into.style.setProperty('--low', 'max(26px, env(safe-area-inset-bottom))');
     addEventListener('pointerdown', function (e) { hand(e.pointerType === 'touch'); }, true);

@@ -198,8 +198,9 @@ func _book(kind: String) -> Dictionary:
 
 ## The hero of another game: a sheet and colours of his own, for one sheet has room for one hero only. His own moves he shows only in the game that runs.
 func _dress(hero: Dictionary) -> void:
-	SprSheet._open.erase("res://remi/heroes/" + str(hero.look))
-	_sheet = game._open(hero.look)
+	var key: String = game._hero_of(hero.look, game.mine.get("kind", "side-action"))
+	SprSheet._open.erase(game.hero_at(key))
+	_sheet = game._open(key)
 	(_sheet.paint as ShaderMaterial).set_shader_parameter("tones", game._tones(_sheet))
 	(_sheet.view as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
 	SprSheet._open[game.HERO_ART] = _sheet.sheet

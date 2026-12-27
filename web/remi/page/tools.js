@@ -49,7 +49,7 @@
   /** The colours of a hero as he is chosen, in the order of the numbers in his pictures. */
   function tones(hero) {
     var own = Remi.faces[hero.look].own, zones = all.heroes[hero.look].zones, out = [];
-    Object.keys(own).forEach(function (n) { var ramp = own[n]; zones.forEach(function (z, i) { var c = i ? hero.second : hero.main; if (z[1].indexOf(n) >= 0 && c !== 'own') ramp = all.colours[c].ramp; }); out = out.concat(ramp); });
+    Object.keys(own).forEach(function (n) { var ramp = own[n]; zones.forEach(function (z, i) { var c = i ? hero.second : hero.main; if (z[1].indexOf(n) >= 0 && c !== 'own') ramp = Remi.dyed(all.colours[c].ramp, own[n].length); }); out = out.concat(ramp); });
     return out.concat(new Array(40 - out.length).fill('#000000'));
   }
   function face(canvas, hero, step) {

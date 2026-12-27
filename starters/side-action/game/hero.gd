@@ -22,6 +22,12 @@ var _calls: int = 0                   # steps in which the name of his own blow 
 var _says := Node2D.new()
 var _there_for: int = 0               # steps in which he has stood in the light
 var row: String = ""                  ## the light and heavy blows of the row he is in: "LLH" (combos.gd)
+var fury_wait: int = 0                ## steps until down + V is his again (only who has magic)
+var low: bool = false                 ## under the blow, not back from it (state "weave")
+var _ducked: bool = false              # a blow went past him in this weave
+var _holding: int = 0                  # steps that X is held
+var _drawn: bool = false               # the drawn cut has all its force
+var _wheeled: bool = false             # once in a jump
 var guard: int = GameCombos.GUARD.holds      ## blows that his held guard still stops
 var _named: String = ""               # what is called out over his head
 var _guard_back: int = 0
@@ -46,6 +52,7 @@ func _init() -> void:
 	SndLayers.listen(self, GameArmory.voice({}))           # steps, jumps, blows, landings
 	SndBand.listen(self)                                   # the music rises with the fight
 	parried.connect(_turned)
+	GameMagic.wear(self)                                   # light and shadow of the two blades that have it: magic.gd
 	_gold.show_behind_parent = true
 	_gold.material = ShaderMaterial.new()
 	(_gold.material as ShaderMaterial).shader = preload("res://kit/feel/fx_flat.gdshader")
@@ -62,9 +69,10 @@ func look_points() -> Dictionary:
 	var p := super()
 	if p.has("tip") and arm != null and arm.reach() > 0.0:
 		p.tip = arm.tip()
-	if st == "attack" and attack != null and GameCombos.LIMB.has(attack.name) and p.has(GameCombos.LIMB[attack.name][0]):      # a kick: the light goes with the foot
-		p.tip = p[GameCombos.LIMB[attack.name][0]]
-		p.base = p[GameCombos.LIMB[attack.name][1]]
+	var limb: Array = GameCombos.LIMB.get(attack.name, GameArts.LIMB.get(attack.name, [])) if st == "attack" and attack != null else []
+	if not limb.is_empty() and p.has(limb[0]):                # a kick: the light goes with the foot
+		p.tip = p[limb[0]]
+		p.base = p[limb[1]]
 	return p
 
 
@@ -72,6 +80,7 @@ func look_points() -> Dictionary:
 func set_feel(f: ActFeel) -> void:
 	GameArmory.fit(f, GameData.WEAPON)
 	GameCombos.fit(f)
+	GameArts.fit(f)
 	super(f)
 
 
@@ -87,6 +96,11 @@ func show_picture() -> void:
 
 func take(hit: Dictionary) -> String:
 	if there:
+		return "miss"
+	if st == "weave" and t < GameArts.WEAVE.safe and hit.get("kind", "") != "spikes":
+		_slipped_under(hit)
+		return "miss"
+	if st == "attack" and attack.name == "run_through":        # nobody comes between them
 		return "miss"
 	if st == "parry":
 		var side := signf(((hit.from as Node2D).position.x if is_instance_valid(hit.get("from")) and hit.from is Node2D else position.x - int(hit.get("dir", -facing))) - position.x)
@@ -150,13 +164,131 @@ func _parry() -> void:
 	move(Vector2(vel.x, 0.0))
 	if stick.x != 0:
 		facing = stick.x
+	if arts() and stick.y != 0:
+		low = stick.y > 0
+		_was_held = false
+		return go("weave")
+	if arts() and (buf[ActInput.ATTACK] > 0 or buf[ActInput.SHOOT] > 0):
+		var who := _beside(GameArts.NEAR, true)
+		if who != null and float(who.data.weight) > 0.0:
+			var hand := "hip_throw" if buf[ActInput.ATTACK] > 0 else "shove"
+			press(ActInput.ATTACK)
+			press(ActInput.SHOOT)
+			_was_held = false
+			return start_attack(hand)
 	if buf[ActInput.ATTACK] > 0 or buf[ActInput.SHOOT] > 0 or buf[ActInput.DASH] > 0 or buf[ActInput.JUMP] > 0:
 		_was_held = false
 		go("stand")
 
 
+## Has he the arts of arts.gd, and are they painted for whoever he looks like?
+func arts() -> bool:
+	return feel.has_meta("arts") and shows("draw_cut")
+
+
+## The nearest foe so many body heights away, on the floor like him. ahead: only before him. what: "open" or "down", only one that is so.
+func _beside(far: float, ahead: bool, what: String = "") -> GameFoe:
+	var best: GameFoe = null
+	for b: ActBox in ActBox.all:
+		var foe := b.body as GameFoe if is_instance_valid(b) and is_instance_valid(b.body) else null
+		if foe == null or foe.st == "dead" or absf(foe.position.y - position.y) > size.y * 0.5:
+			continue
+		var way := foe.position.x - position.x
+		if ahead and way * facing < 0.0 or absf(way) > far * size.y or what == "open" and foe.open_left <= 0 or what == "down" and foe.st != "down":
+			continue
+		if best == null or absf(way) < absf(best.position.x - position.x):
+			best = foe
+	return best
+
+
+func _do_state() -> void:
+	match st:
+		"weave": _weave()
+		"sheath": _sheath()
+		_: super()
+
+
+## Under the blow or back from it, his feet where they are.
+func _weave() -> void:
+	vel.x = facing * GameArts.WEAVE.go * (1.0 if low else -0.5) if t < GameArts.WEAVE.free else move_toward(vel.x, 0.0, 0.3)
+	move(Vector2(vel.x, 0.0))
+	if not on_floor:
+		return go("air")
+	if t >= GameArts.WEAVE.steps or t >= GameArts.WEAVE.free and (buf[ActInput.ATTACK] > 0 or buf[ActInput.SHOOT] > 0 or buf[ActInput.DASH] > 0 or buf[ActInput.JUMP] > 0):
+		go("stand")
+
+
+func _slipped_under(hit: Dictionary) -> void:
+	if _ducked:                            # the same blow, one step later
+		return
+	_ducked = true
+	var from := hit.get("from") as Node2D if is_instance_valid(hit.get("from")) else null
+	if from != null and from.has_method("passed_by"):
+		from.call("passed_by")
+	if from != null and from.has_method("lose_balance"):
+		from.call("lose_balance", GameArts.BALANCE.slipped)
+	ActStep.freeze(4)
+	_gain(16, 0.45)
+	tell("slip", {"at": hit.get("at", middle())})
+
+
+## Low, the blade behind him: as long as X is held. A glint says that it has all its force.
+func _sheath() -> void:
+	vel.x = move_toward(vel.x, 0.0, 0.5)
+	move(Vector2(vel.x, 0.0))
+	if stick.x != 0:
+		facing = stick.x
+	if not on_floor:
+		return go("air")
+	if t == GameArts.SHEATH.full:
+		var light: Array = GameArmory.style(arm.id).get("light", GameData.FEEL.blade)
+		ActJuice.burst(position + Vector2(-facing * size.x * 0.7, -size.y * 0.55), 7, FxStyle.ramp(light)[4])
+		ActStep.freeze(2)
+		_flash = 4
+	if buf[ActInput.DASH] > 0 or buf[ActInput.JUMP] > 0 or buf[ActInput.SPECIAL] > 0:
+		return go("stand")
+	if held & ActInput.ATTACK == 0:
+		if t < GameArts.SHEATH.least:
+			return go("stand")
+		_drawn = t >= GameArts.SHEATH.full
+		start_attack("draw_cut")
+
+
+## The arts that begin with a blow: the end of whoever stands open, a fist to whoever lies there, the wheel in the air. True: that was one.
+func _try_art(heavy: bool) -> bool:
+	if not (can("attack") or st == "attack" and connected and attack.allows("next", t, connected)):
+		return false
+	var art := ""
+	var who: GameFoe = _beside(GameArts.BALANCE.reach, false, "open") if on_floor else null
+	if who != null:
+		art = "run_through"
+	elif heavy and on_floor and stick.y == 0:
+		who = _beside(1.3, true, "down")
+		art = "ground_fist" if who != null else ""
+	elif heavy and not on_floor and not _wheeled:
+		art = "wheel_kick"
+		_wheeled = true
+	if art == "":
+		return false
+	press(ActInput.SHOOT)
+	press(ActInput.ATTACK)
+	row = ""
+	start_attack(art)
+	if who != null:
+		facing = 1 if who.position.x >= position.x else -1
+	if art == "run_through":
+		who.held_open()
+		_call(GameArts.NAMES.run_through)
+		ActStep.slow(26, 0.42)
+	elif art == "ground_fist":
+		who.hurt.safe = 0
+	return true
+
+
 ## Whoever only taps and taps has less and less of a moment.
 func go(to: String) -> void:
+	if to == "weave":
+		_ducked = false
 	if to == "parry":
 		_window = GameCombos.GUARD.late if _since_tap < GameCombos.GUARD.quick else feel.parry
 		_since_tap = 0
@@ -176,6 +308,16 @@ func _try_attack() -> void:
 	var heavy: bool = buf[ActInput.SHOOT] > 0 and feel.has_meta("combos")
 	var light: bool = buf[ActInput.ATTACK] > 0
 	if not heavy and not light:
+		return
+	if arts() and armed == "" and _try_art(heavy):
+		return
+	if heavy and on_floor and stick.y > 0 and fury_wait == 0 and feel.attacks.has("fury") and (can("attack") or st == "attack" and connected):
+		press(ActInput.SHOOT)
+		row = ""
+		fury_wait = GameArmory.REST
+		start_attack("fury")
+		_call(GameArmory.FURIES[arm.id])
+		ActStep.slow(10, 0.5)
 		return
 	var plain := on_floor and st in ["stand", "crouch", "attack"] and (heavy or stick.y == 0)
 	if not plain or not feel.has_meta("combos") or armed != "":
@@ -253,6 +395,8 @@ func _turned(from: Node) -> void:
 	vel.x = -facing * size.x * 0.2         # it pushes him back a little
 	hurt.safe = 0                          # nothing happened to him: he does not flicker
 	_gain(10, 0.5)
+	if from != null and from.has_method("lose_balance"):
+		from.call("lose_balance", GameArts.BALANCE.turned)
 	var where := position + Vector2(facing * size.x * 0.95, -size.y * 1.05)      # where hammer and blade meet
 	var feel_ := FxFeel.of(self)
 	if feel_ != null:                      # metal on metal: as great a star as a heavy blow has
@@ -273,6 +417,12 @@ func start_attack(attack_name: String) -> void:
 		_call(GameArmory.SIGNS[arm.id].call)
 		ActJuice.burst(position + Vector2(0, -size.y * 0.5), 8, FxStyle.ramp(GameArmory.style(arm.id).get("light", GameData.FEEL.blade))[3])
 		ActStep.slow(8, 0.6)
+	if attack_name == "draw_cut" and _drawn:
+		attack = attack.duplicate() as ActAttack
+		attack.damage = ceili(attack.damage * GameArts.SHEATH.damage)
+		attack.weight = ActWeight.FINISHER
+		_call(GameArts.NAMES.draw_cut)
+	_drawn = false
 	_golden = edge > 0
 	if edge > 0:
 		edge = 0
@@ -291,6 +441,14 @@ func _step() -> void:
 	_ring = maxi(_ring - 1, 0)
 	_calls = maxi(_calls - 1, 0)
 	_since_tap += 1
+	fury_wait = maxi(fury_wait - 1, 0)
+	_wheeled = _wheeled and not on_floor
+	_holding = _holding + 1 if held & ActInput.ATTACK else 0
+	if _holding >= GameArts.SHEATH.held and on_floor and arts() and armed == "" and stick.y == 0 and (st == "stand" or st == "attack" and attack.name in feel.chain and t >= attack.startup + attack.active + 2):
+		_holding = 0
+		buf[ActInput.ATTACK] = 0
+		row = ""
+		go("sheath")
 	_held_blow = maxi(_held_blow - 1, 0)
 	_guard_back = maxi(_guard_back - 1, 0)
 	if _guard_back == 0 and guard < GameCombos.GUARD.holds:
@@ -374,9 +532,16 @@ func state() -> Dictionary:
 	elif there and on_floor and shows("lift_light"):
 		var up := _there_for < 48
 		s.merge({"clip": "lift_light" if up else "in_light", "phase": "active" if up else "loop", "t": _there_for / 48.0 if up else round_at("in_light", steps, 90.0)}, true)
+	elif st == "attack" and attack.name == "fury" and s.phase == "active":
+		var part: float = float(s.t) * GameArmory.FURY.size()
+		s.merge({"clip": GameArmory.FURY[mini(int(part), GameArmory.FURY.size() - 1)], "t": fmod(part, 1.0)}, true)
 	elif st == "attack" and attack.name == "sign" and arm.id == "twins" and s.phase == "active":      # five cuts, each a picture of its own
 		var part: float = float(s.t) * 5.0
 		s.merge({"clip": ["flick_1", "flick_2", "mow", "flick_2", "flick_1"][mini(int(part), 4)], "t": fmod(part, 1.0)}, true)
+	elif st == "weave":
+		s.merge({"clip": "duck_under" if low else "lean_back", "phase": "active", "t": minf(t / float(GameArts.WEAVE.steps - 1), 1.0)}, true)
+	elif st == "sheath":
+		s.merge({"clip": "sheathed", "phase": "loop", "t": round_at("sheathed", steps, 50.0)}, true)
 	elif st == "parry" and (_was_held or _held_blow > 0) and shows("hold_guard"):
 		s.merge({"clip": "held_blow", "phase": "stun", "t": 1.0 - _held_blow / 14.0} if _held_blow > 0 else {"clip": "hold_guard", "phase": "loop", "t": round_at("hold_guard", steps, 60.0)}, true)
 	elif st == "parry" and shows("turn_away"):

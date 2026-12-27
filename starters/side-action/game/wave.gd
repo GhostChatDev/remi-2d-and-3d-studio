@@ -2,7 +2,7 @@ class_name GameWave
 extends Node2D
 ## What a signature blow sends off: a wave of light that runs on by itself and hits everybody once. Which blow sends which: SIGNS in armory.gd.
 ##   GameWave.send(hero, {"look": "moon", "speed": 9.0, "steps": 34, "size": Vector2(30, 64), "damage": 6})
-## look: "moon" a crescent, "ground" stones and light along the floor (it ends at an edge), "line" a stroke drawn in the air, "round" flies out and comes back.
+## look: "moon" a crescent, "ground" stones and light along the floor (it ends at an edge), "line" a stroke drawn in the air, "round" flies out and comes back, "comet" an arrow of light with a tail.
 
 var of: Dictionary
 var way: int = 1
@@ -80,6 +80,19 @@ func _draw() -> void:
 					var a := i * 0.135
 					var fat := maxf(thick * cos(a * 1.25), 1.0)
 					_dot(middle + Vector2.from_angle(a + turn) * (r - fat * 0.5) - Vector2.from_angle(turn) * r * 0.6, fat, colours[1 + ring + int(ring == 2)])
+		"comet":
+			var middle := Vector2(0, -size.y * 0.5 - 18.0)
+			var full := minf(left * 3.0, 1.0) * minf(t / 4.0, 1.0)
+			for ring in 3:                          # a head like an arrow, and a tail that tears: dark, bright, white
+				var wide: float = size.y * [0.5, 0.36, 0.18][ring] * full
+				for i in 24:
+					var back := i * 4.0
+					var fat: float = wide * (1.0 - absf(i - 4) / 6.0 if i < 5 else 1.0 - (i - 4) / [20.0, 15.0, 9.0][ring])
+					if fat > 0.8:
+						var rag: float = 1.0 if i < 6 or ring == 2 else 0.6 + 0.4 * sin(i * 2.3 + t * 1.1)
+						draw_rect(Rect2((Vector2(way * (size.x * 0.5 - back) - 2.0, middle.y - fat * rag) * 0.5).round() * 2.0, Vector2(4.0, maxf(roundf(fat * rag) * 2.0, 2.0))), colours[[1, 2, 4][ring]])
+			for i in 6:
+				_dot(middle + Vector2(-way * fmod(i * 23.0 + t * 7.0, 90.0), (i - 2.5) * 9.0), 4.0, colours[1 + i % 3])
 		"line":
 			var long := minf(t * absf(of.speed), 120.0) * minf(left * 3.0, 1.0)
 			for i in int(long / 3.0):
