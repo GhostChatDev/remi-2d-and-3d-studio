@@ -42,7 +42,7 @@ func _from_the_kit() -> void:
 			other.append(clip)
 	check(other.is_empty() and limits.all.moves.size() == DrwMoves.ALL.size() + 1, "all %d moves of choices.json are those of the kit, and one more is his dance %s (else: tools/moves.gd, tools/make_choices.py)" % [DrwMoves.ALL.size(), other])
 
-	for clip: String in GameAims.ALL.keys().filter(func(c: String) -> bool: return not GameAims.ALL[c].has("tracks")):
+	for clip: String in GameAims.ALL.keys().filter(func(c: String) -> bool: return not GameAims.ALL[c].has("tracks") and not GameMoves.ALL.has(c)):
 		var kit: Dictionary = tool.about(clip)
 		if _plain(kit.merged({"keys": limits.moves({clip: _plain(kit.keys)})[clip]}, true)) != _plain(limits.all.games["run-shoot"].moves.get(clip, {})):
 			other.append(clip)

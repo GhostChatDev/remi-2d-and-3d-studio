@@ -10,6 +10,8 @@ extends RefCounted
 const TITLE: String = "Q7 Title"              # so the plain project is called, and "q7title" its id: tools/build.js
 const TEXT: Array[String] = ["gd", "md", "json", "txt", "cfg", "godot", "tscn"]
 
+static var lent: Array[String] = ["res://remi/tunes/", "/remi/tunes/"]      # where tunes lie: in the project, and where page/loader.js lays them in a browser
+
 var files: Dictionary = {}
 var problems: Array[String] = []
 var notes: Array[String] = []
@@ -41,7 +43,11 @@ func make(zip: String, choices: Dictionary, pictures: Callable, tones: PackedCol
 	_hero(game, choices, pictures, tones)
 	_place(game)
 	if remi._tune() != "":
-		files["game/tune.res"] = FileAccess.get_file_as_bytes("res://remi/tunes/%s.res" % choices.sound.tune)
+		var tune := tune_at(choices.sound.tune)
+		if tune == "":
+			problems.append("the tune did not come")
+		else:
+			files["game/tune.res"] = FileAccess.get_file_as_bytes(tune)
 	for file in _all(game):
 		var bytes := FileAccess.get_file_as_bytes(game.path_join(file))
 		if bytes != before.get(file):
@@ -154,3 +160,11 @@ func _place(game: String) -> void:
 ## Whole numbers stay whole: JSON.parse_string makes 480.0 of 480.
 static func _written(json: Dictionary, indent: String) -> String:
 	return RegEx.create_from_string("(\\d)\\.0(?=[,\\]}\\s])").sub(JSON.stringify(json, indent, false), "$1", true)
+
+
+## The file of a tune. They are 1.5 MB each, so the page fetches only those that somebody hears. "": it is not here yet.
+static func tune_at(id: String) -> String:
+	for from in lent:
+		if ResourceLoader.exists(from + id + ".res"):
+			return from + id + ".res"
+	return ""

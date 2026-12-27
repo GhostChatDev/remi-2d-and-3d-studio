@@ -43,6 +43,7 @@ var _hints: Dictionary = {}                      # all of the starter
 var _guide: RefCounted                           # WayBot or RunBot
 var kind: String = "side-action"
 var _own: Dictionary = {}                        # what GameData holds for side-action
+var _asked: String = ""                          # the tune that the page was asked for last
 var _roads: int = 0                              # steps until a road with other dials is laid
 var _was: Dictionary = {}
 var _dials: int = 0                              # steps until own sounds are worked out
@@ -123,6 +124,9 @@ func hear(line: String) -> void:
 			choose(limits.clean(w.get("choices")))
 		"draw": draw(bool(w.get("on", false)))
 		"show": _show_at(Vector2(_number(w.get("x")), _number(w.get("y"))))
+		"tune" when w.get("id") is String and w.id == mine.sound.tune and GameData.MUSIC == "":
+			GameData.MUSIC = _tune_of(mine.sound.tune)
+			tune(GameData.MUSIC)
 		"play": play()
 		"title": title()
 		"touch": touch(bool(w.get("on", false)))
@@ -239,7 +243,7 @@ func choose(new: Dictionary) -> void:
 	if other:
 		draw(false)
 		_lay(new.get("kind", "side-action"))
-	var anew: bool = other or (new.room != old.room and not _bare()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.get("bout") != old.get("bout") or (kind == "duel" and new.feel != old.feel) or new.hero.look != old.hero.look
+	var anew: bool = other or new.get("things") != old.get("things") or (new.room != old.room and not _bare()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.get("bout") != old.get("bout") or (kind == "duel" and new.feel != old.feel) or new.hero.look != old.hero.look
 	_numbers()
 	if new.hero != old.hero or new.moves != old.moves:
 		_look()
@@ -329,7 +333,8 @@ func _numbers() -> void:
 	for letter: String in _hints:                # a hint whose place somebody drew over is not given
 		if letter in whole or _hints[letter].has("when") or mine.has("road") or mine.has("bout"):
 			GameData.HINTS[letter] = _hints[letter]
-	GameData.MUSIC = "" if mine.sound.tune == "none" else "res://remi/tunes/%s.res" % mine.sound.tune
+	GameData.THINGS = mine.get("things", [])
+	GameData.MUSIC = _tune_of(mine.sound.tune)
 	ProjectSettings.set_setting("application/config/name", mine.name)
 	get_window().title = mine.name + (" · Remi Studio" if studio else "")
 
@@ -364,6 +369,8 @@ func _tones(s: Dictionary) -> PackedColorArray:
 
 func _look() -> void:
 	var hero: Dictionary = limits.all.heroes[mine.hero.look]
+	GameData.WEAPON = hero.arm
+	GameData.INK = limits.ink(mine.hero)
 	GameData.FEEL = {"blade": hero.blade, "ghost": hero.ghost, "signature": GameData.FEEL.signature}
 	if not _sheets.has(mine.hero.look):
 		_sheets[mine.hero.look] = _open(mine.hero.look)
@@ -403,6 +410,15 @@ func _glow() -> void:
 	if feels != null:
 		feels.style = FxStyle.from(GameData.FEEL)
 		feels.trail.colours = feels.style.blade
+
+
+## Its file, or "" when there is none or it is still on its way: the page is asked for it once, and says {"do": "tune"} when it lies there.
+func _tune_of(id: String) -> String:
+	var path := "" if id == "none" else RemiProject.tune_at(id)
+	if id != "none" and path == "" and _asked != id:
+		_say({"e": "tune", "id": id})
+	_asked = id
+	return path
 
 
 func tune(path: String) -> void:

@@ -13,6 +13,7 @@ func run() -> void:
 	await _numbers_are_the_starters()
 	await _starts()
 	await _name_and_sound()
+	await _things()
 	await _feel()
 	await _hero()
 	await _world()
@@ -98,6 +99,20 @@ func _starts() -> void:
 	check(game.mode == GameMain.Mode.PLAY and not get_root().get_tree().paused, "play goes into the game")
 
 
+## A drawing stands on its tile, behind the hero, and is gone when it is taken away.
+func _things() -> void:
+	var lamp := {"name": "Lamp", "x": 9, "y": 21, "colours": ["10142a", "ffd15c"], "rows": [".00.", "0110", "0110"]}
+	game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({"things": [lamp]})}))
+	await frames(3)
+	var there: Array = game.room.things
+	check(there.size() == 1 and there[0].position == Vector2(9 * 24 + 12 - 2, 22 * 24 - 3) and there[0].get_index() < game.room.hero.get_index(), "a drawing stands on its tile, behind him")
+	var im: Image = there[0].texture.get_image()
+	check(im.get_pixel(0, 0).a == 0.0 and im.get_pixel(1, 1).to_html(false) == "ffd15c" and im.get_pixel(0, 1).to_html(false) == "10142a", "px for px as it is written")
+	game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({})}))
+	await frames(3)
+	check(game.room.things.is_empty(), "and it is gone when somebody takes it away")
+
+
 func _name_and_sound() -> void:
 	await _put("name", "", "Moss Bell")
 	check(ProjectSettings.get_setting("application/config/name") == "Moss Bell", "the name is the name of the game")
@@ -108,6 +123,20 @@ func _name_and_sound() -> void:
 	check(GameData.MUSIC.ends_with("clock.res") and ResourceLoader.exists(GameData.MUSIC), "another tune plays")
 	await _put("sound", "tune", "none")
 	check(GameData.MUSIC == "", "and none, if one likes")
+	var lent := RemiProject.lent.duplicate()          # in a browser a tune comes later than the game
+	var away := DirAccess.create_temp("remi_tunes")
+	RemiProject.lent = [away.get_current_dir() + "/"]
+	await _put("sound", "tune", "pond")
+	await _put("sound", "tune", "pond")
+	check(GameData.MUSIC == "" and _heard("tune").map(func(w: Dictionary) -> String: return w.id) == ["pond"], "a tune that is not here is asked for, once")
+	away.copy("res://remi/tunes/pond.res", away.get_current_dir().path_join("pond.res"))
+	game.hear('{"do": "tune", "id": "clock"}')
+	check(GameData.MUSIC == "", "another one that comes late is not played")
+	game.hear('{"do": "tune", "id": "pond"}')
+	await frames(2)
+	check(GameData.MUSIC.ends_with("pond.res") and SndBand._me != null and SndBand._me.tune.layers.size() > 0, "and it plays when it is there")
+	RemiProject.lent.assign(lent)
+	await _put("sound", "tune", "none")
 
 
 func _jump() -> float:

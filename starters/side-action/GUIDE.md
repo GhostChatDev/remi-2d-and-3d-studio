@@ -38,3 +38,11 @@ The digits are the way of the test player: move them when the way changes.
 - "The light only burns when all foes are gone": `reached()` in `game/room.gd`, and a test beside `_there()` in `tests/test_rules.gd`.
 
 One thing at a time, and look at it before the next.
+
+## Weapons
+`WEAPON` in `game/data.gd` is a name in `game/arms.json`: saber, great, twins, spear, hammer, scythe, pencil.
+| Try | Where |
+|---|---|
+| Another row of blows, a slower or a heavier hand, another light | `STYLES` in `game/armory.gd` |
+| A new blow for one weapon | `BLOWS` in `game/armory.gd`, its picture in `game/moves.gd`, then bake the hero |
+| A weapon of your own | its paths in `game/arms.json`; `python3 tools/pictures/arms.py game/arms.json look=shots/arms.svg` shows the line, `... art/arms` bakes it; a style in `armory.gd` |

@@ -81,8 +81,4 @@ const BODY: Dictionary = {
 			{"stamp": ["LLL", "wD.", "wI.", ".i."], "at": [4.9, 0.0], "colours": {"L": "#1c1028", "w": "#ffffff", "D": "#12345e", "I": "#2878c8", "i": "#5cd0f4", "h": "#ffffff"}},
 			{"stamp": ["n"], "at": [4.4, 4.0], "colours": {"n": "#e0906e"}},
 			{"stamp": ["mm"], "at": [3.2, 5.9], "colours": {"m": "#a8453f"}}]},
-		"weapon": {"on": "weapon", "parts": [
-			{"ramp": "boot", "round": 1.8, "shape": [[-6.5, -1.4], [3, -1.4], [3, 1.4], [-6.5, 1.4]]},
-			{"ramp": "gold", "round": 1.8, "shapes": [{"circle": [-7.6, 0, 1.9]}]},
-			{"ramp": "steel", "round": 2.6, "shape": [[3, -1.7], [16, -2.0], [31, -3.2], [38, -4.2], [45, 1.2], [30, 2.2], [14, 1.6], [3, 1.7]], "lift": 0.2},
-			{"ramp": "gold", "round": 1.8, "shape": [[1.6, -3.8], [3.6, -3.8], [3.6, 3.8], [1.6, 3.8]]}]}}}
+		"weapon": {"on": "weapon", "parts": []}}}      # his hands are empty: game/arm.gd lays the weapon into them

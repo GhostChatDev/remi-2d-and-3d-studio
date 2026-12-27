@@ -58,7 +58,7 @@ test('only Ghost Chat around the page counts as Ghost Chat', () => {
 test('inside Ghost Chat: calls until somebody answers, hands over, and hears the answer to its own order only', async () => {
   const w = win(GC); let news = 0;
   ghost.begin(w, () => news++);
-  assert.deepEqual(w.said, [[{ type: 'remi:ready' }, GC]]);
+  assert.deepEqual(w.said, [[{ type: 'remi:ready', drawings: true }, GC]]);
   w.timers.shift()[0](); assert.equal(w.said.length, 2, 'the page around was still waking up');
   assert.equal(ghost.inside(), false);
   w.hears({ type: 'ghostchat:remi', agents: ['duo', 'gamer', 'constructor', 7] }, { origin: 'https://evil.example' }); assert.equal(ghost.inside(), false, 'another site');
@@ -184,4 +184,17 @@ test('what was on offer at the first try holds for the later ones of the same wi
   const w = inside(), change = (c) => w.hears({ type: 'ghostchat:remi', agents: ['gamer', 'duo'], change: c }); ghost.change(TRY); change({ agents: ['duo'], price: 'about 6000 credits a try', tries: 1 }); w.said.length = 0;
   ghost.change({ ...TRY, nth: 2 }); assert.equal(w.asks().length, 1, 'the second try of w1 goes over'); assert.deepEqual(await ghost.change({ ...TRY, nth: 4 }), failed('bad_request')); assert.deepEqual(await ghost.change({ ...TRY, of: 'w2', nth: 2, agent: 'duo' }), failed('bad_request'), 'w2 never had that offer'); assert.deepEqual(await ghost.change({ ...TRY, of: 'w2' }), failed('failed'));
   change(undefined); assert.deepEqual(await ghost.change({ ...TRY, nth: 2 }), failed('failed'), 'switched off is off');
+});
+
+test('a drawing from Pip: taken once, whole or not at all, and only from Ghost Chat', async () => {
+  const w = win(GC), came = []; let answer = 'ok'; ghost.begin(w, () => {}, (d) => { came.push(d); return answer === 'throw' ? Promise.reject(new Error('x')) : Promise.resolve(answer); });
+  const png = 'data:image/png;base64,iVBORw0KGgo=', send = async (d, e) => { const n = w.said.length; w.hears({ type: 'ghostchat:remi-drawing', ...d }, e); await new Promise((r) => setTimeout(r, 0)); return w.said.slice(n).map((s) => s[0]); };
+  assert.deepEqual(await send({ id: 'a', game: 'gabc12', views: [{ picture: png }, { view: 'front', picture: png }] }), [{ type: 'remi:drawing-got', id: 'a', ok: true }]);
+  assert.deepEqual(came, [{ views: [{ view: 'side', picture: png }, { view: 'front', picture: png }], game: 'gabc12' }]);
+  assert.deepEqual(await send({ id: 'a', views: [{ picture: png }] }), [{ type: 'remi:drawing-got', id: 'a', ok: true }], 'sent twice: the same answer'); assert.equal(came.length, 1, 'and shown once');
+  for (const [id, views, why] of [['b', [], 'bad'], ['c', Array(5).fill({ picture: png }), 'bad'], ['d', [{ picture: 'https://evil.example/a.png' }], 'bad'], ['e', [{ picture: png, view: 'inside' }], 'bad'], ['f', [{ picture: png + 'A'.repeat(400001) }], 'big'], ['g', 'x', 'bad'], ['h', [null], 'bad'], ['i', [{ picture: 'data:image/svg+xml;base64,AAAA' }], 'bad']])
+    assert.deepEqual(await send({ id, views }), [{ type: 'remi:drawing-got', id, ok: false, why }], id);
+  assert.equal(came.length, 1); assert.deepEqual(await send({ views: [{ picture: png }] }), [], 'without a number there is no answer'); assert.deepEqual(await send({ id: 'j', views: [{ picture: png }] }, { origin: 'https://evil.example' }), []);
+  await send({ id: 'k', game: '../x', views: [{ picture: png }] }); assert.equal(came[1].game, '', 'no such game');
+  for (const [a, why] of [['busy', 'busy'], ['big', 'big'], ['odd', 'bad'], ['throw', 'bad']]) { answer = a; assert.deepEqual(await send({ id: 'z' + a, views: [{ picture: png }] }), [{ type: 'remi:drawing-got', id: 'z' + a, ok: false, why }]); }
 });

@@ -1,6 +1,6 @@
 class_name GameGunner
 extends GameHero
-## The hero of the starter with a gun: he points with what he has in his hand, eight ways, and light leaves its tip. The big button shoots; held it
+## The hero of the starter with a gun: he has a gun in his hand and a blade on his back, points eight ways, and light leaves the barrel. The big button shoots; held it
 ## gathers a big one, that leaves when he lets go. Whoever stands right before him gets the blade. Numbers: HERO.gun in data.gd, GUN in kitchen.gd.
 
 const EDGE: float = 16.0               # and nothing else brings them higher than this: off the outer wall again and again he would stand on it and walk on outside
@@ -15,6 +15,7 @@ var _held_for: String = ""            # what the big button is until it comes up
 
 func _init() -> void:
 	super()
+	_draws(GameKitchen.GUN.arm)
 	shot.connect(_kick)
 
 
@@ -49,8 +50,15 @@ func _buttons(held_: int) -> int:
 	return (held_ & ~ActInput.ATTACK) | ActInput.SHOOT if _held_for == "gun" else held_
 
 
+## Gun or blade: the other one is on his back.
+func _draws(what: String) -> void:
+	arm.id = what
+	arm.back = GameData.WEAPON if what == GameKitchen.GUN.arm else GameKitchen.GUN.arm
+
+
 ## While nothing can hurt him he shines, on and off, and is never half gone: on a small picture at night that is just when one looks for him.
 func show_picture() -> void:
+	_draws(GameData.WEAPON if st in ["attack", "parry"] and shoot_t == 0 else GameKitchen.GUN.arm)
 	super()
 	var shines := modulate.a < 1.0
 	modulate = Color(2.6, 2.5, 2.3) if shines and not ActJuice.calm else (Color(1.5, 1.5, 1.45) if shines else Color.WHITE)
@@ -81,6 +89,18 @@ func _kick(charged: bool) -> void:
 ## Where the light leaves him: the tip of what he holds, in the picture that is shown. The shot itself begins at his hand, so nobody is too near for it.
 func tip() -> Vector2:
 	return look_points().get("tip", muzzle())
+
+
+## The shot flies in the line of the barrel, and begins beside his hand.
+func muzzle() -> Vector2:
+	var from := super()
+	if arm == null or arm.id != GameKitchen.GUN.arm or aim == Vector2.ZERO:
+		return from
+	var way := aim.normalized()
+	var mouth := arm.tip()
+	if absf(angle_difference(arm.points().angle(), way.angle())) > 0.35:       # he just turned, the barrel is still on its way
+		return from
+	return (mouth - way * way.dot(mouth - from)).round()
 
 
 func gathers() -> float:

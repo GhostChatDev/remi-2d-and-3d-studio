@@ -12,6 +12,7 @@ var seen: Dictionary = {}              # states and moves of the hero so far -> 
 var steps: int = 0
 var tall: float                        # of the hero: all lengths here are parts of it
 var _jumped: int = 99                  # steps since the last press
+var _aloft: int = 0                   # steps without a floor below it
 var _tried: int = 0                    # steps on the way to this mark
 
 
@@ -31,6 +32,9 @@ func think() -> int:
 		if not seen.has(what):
 			seen[what] = steps
 	var foe := _foe_near()
+	_aloft = 0 if hero.on_floor else _aloft + 1
+	if _aloft > 200:                       # off a wall and at it again for ever: it lets go, and takes a new run from the floor
+		return 0
 	if foe != null:
 		return _fight(hero, foe)
 	while at < marks.size() - 1 and hero.on_floor and absf(marks[at].x - hero.position.x) < tall * 0.3 and absf(marks[at].y - hero.position.y) < 4.0:

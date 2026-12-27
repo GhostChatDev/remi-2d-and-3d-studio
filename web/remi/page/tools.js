@@ -175,7 +175,19 @@
         if (w.done && w.way) state.append(button('quiet', '', 'Show me', o.showWay));
       };
       fresh.push(show); draw.map = show; show();
-      into.append(mode, signs, map, state, el('div', { class: 'rowBtns' }, [button('quiet', 'broom', 'Empty room', function () { o.set({ room: Remi.room.empty(o.now().kind) }); o.say('A clean room. Draw your first block.'); }), button('quiet', 'star', 'My first room', function () { o.set({ room: rules.first }); })]));
+      var drawn = el('div', { class: 'drawn' }), had = null, lay = function () {      // drawings that stand in the room
+        var list = o.now().things || [], now = list.map(function (t) { return t.name + t.rows.length + t.rows[0]; }).join(); if (now === had) return;
+        had = now; drawn.textContent = ''; if (!list.length) return;
+        drawn.append(el('h3', { text: 'Your drawings' }));
+        list.forEach(function (t, i) {
+          var named = function (b, name) { b.setAttribute('aria-label', name); b.title = name; return b; }, move = function (by) { o.set({ things: Remi.drawing.moved(o.now(), i, by) }, 'thing.' + i); };
+          var row = el('div', { class: 'drawnRow' }, [Remi.drawing.paint(el('canvas', { 'aria-hidden': 'true' }), t), named(button('quiet', 'left', '', function () { move(-1); }), 'Left'), named(button('quiet', 'right', '', function () { move(1); }), 'Right'),
+            button('quiet', '', 'Take away', function () { o.set({ things: o.now().things.filter(function (x, n) { return n !== i; }) }); o.say('It is gone from the room. Undo brings it back.'); })]);
+          drawn.append(row);
+        });
+      };
+      fresh.push(lay); lay();
+      into.append(mode, signs, map, state, drawn, el('div', { class: 'rowBtns' }, [button('quiet', 'broom', 'Empty room', function () { o.set({ room: Remi.room.empty(o.now().kind) }); o.say('A clean room. Draw your first block.'); }), button('quiet', 'star', 'My first room', function () { o.set({ room: rules.first }); })]));
     },
     feel: function (into) {
       var stack = el('div', { class: 'stack' }, [button('primary wide', 'star', 'The feel of the great ones', function () { o.great(); })]);

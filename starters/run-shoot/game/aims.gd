@@ -13,6 +13,13 @@ const RUN_STRETCH: Array = [[0.0, 1.0], [0.08, 0.95], [0.36, 1.05]]
 const RUN_ARM: Array = [[0.0, [-0.72, 0.30]], [0.5, [-0.40, 0.62]]]
 
 const ALL: Dictionary = {
+	# the blows of armory.gd, for whoever comes too near: they are drawn in moves.gd
+	"stab": GameMoves.ALL.stab,
+	"stab_far": GameMoves.ALL.stab_far,
+	"flick_1": GameMoves.ALL.flick_1,
+	"flick_2": GameMoves.ALL.flick_2,
+	"mow": GameMoves.ALL.mow,
+	"hook_in": GameMoves.ALL.hook_in,
 	"aim_f": {"phases": {"active": 10}, "whole": true, "pictures": {"active": [0, 2, 5, 9]}, "keys": [
 		[-1, STEADY], [0, {"from": STEADY, "hip": [-0.14, -0.86], "lean": -9, "curl": -8, "twist": 0.3, "neck": 6, "hand_n": [0.66, -0.16], "hand_f": [-0.76, 0.20], "blade": -20, "wind": [7, -3]}],
 		[2, {"from": STEADY, "hip": [-0.12, -0.86], "lean": -4, "twist": 0.6, "hand_n": [0.82, -0.08], "blade": -10, "wind": [3, -1]}, "out"], [9, STEADY, "both"]]},

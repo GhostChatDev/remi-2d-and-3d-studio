@@ -120,3 +120,9 @@
   .signs { grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
   .sign { min-height: 58px; }
 }
+
+/* Drawings that stand in the room, and the one that waits for a yes in his bubble. */
+.drawnRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.drawnRow canvas { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--surface-sunken); border-radius: 8px; }
+.bubble canvas.shown { display: block; margin: 8px auto; image-rendering: pixelated; max-height: 128px; object-fit: contain; }
+@media (max-width: 700px), (max-height: 500px) { .bubble canvas.shown { margin: 4px auto; max-height: 72px; } }

@@ -61,7 +61,7 @@ function layKinds(own) {
     for (const f of fs.readdirSync(path.join(from, 'game')).filter((f) => f.endsWith('.gd') && f !== 'place.gd')) copy(path.join(from, 'game', f), path.join(to, f));
     for (const f of fs.readdirSync(path.join(from, 'art')).filter((f) => /\.(png|json)$/.test(f))) copy(path.join(from, 'art', f), path.join(to, f));
     copy(path.join(from, 'tests/bot.gd'), path.join(to, 'bot.gd'));
-    edit(path.join(to, 'data.gd'), [['class_name GameData\n', '']]);
+    edit(path.join(to, 'data.gd'), [['class_name GameData\n', ''], ['static var WEAPON', 'const WEAPON'], ['static var INK', 'const INK']]);      // these two the hero on the page decides
     if (choices.games[id].bout) { edit(path.join(to, 'bout.gd'), [['const RIVAL: int', 'static var RIVAL: int'], ['const TIMES: Dictionary', 'static var TIMES: Dictionary']]); fs.rmSync(path.join(to, 'hero.png')); fs.rmSync(path.join(to, 'hero.json')); fs.rmSync(path.join(to, 'hero_body.gd')); }      // his hero is one of the page's own
     if (choices.games[id].road) edit(path.join(to, 'road.gd'), [['const MANY: Dictionary', 'static var MANY: Dictionary']]);
     if (choices.games[id].halls) edit(path.join(to, 'halls.gd'), [['const TIMES: Dictionary', 'static var TIMES: Dictionary']]);
@@ -87,11 +87,11 @@ function makeGame() {
   layKinds(own);
   fs.cpSync(path.join(STUDIO, 'proof/arcade/kit/fight'), path.join(GAME, 'kit/fight'), { recursive: true, filter: (f) => !/[\\/]fight[\\/]tests$/.test(f) });      // the rules of the duel: the one kit that the first game has not
   for (const gone of ['tests', 'art/hero.png', 'art/hero.png.import', 'art/hero.json', 'game/tune.res', 'game/tune.txt', 'remi.json', 'tools/look_stage.gd', 'tools/film.gd']) fs.rmSync(path.join(GAME, gone), { recursive: true, force: true });
-  edit(path.join(GAME, 'game/data.gd'), ['HERO: Dictionary', 'FEEL: Dictionary', 'HINTS: Dictionary', 'PICTURE: Vector2i', 'FOE: Dictionary', 'PLACE: String', 'ROOM: Array[String]', 'MUSIC: String', 'WORDS: Dictionary', 'BLOW: float', 'SHAKE: float'].map((n) => [`const ${n}`, `static var ${n}`]));
+  edit(path.join(GAME, 'game/data.gd'), ['HERO: Dictionary', 'FEEL: Dictionary', 'HINTS: Dictionary', 'PICTURE: Vector2i', 'FOE: Dictionary', 'PLACE: String', 'ROOM: Array[String]', 'MUSIC: String', 'WORDS: Dictionary', 'BLOW: float', 'SHAKE: float', 'THINGS: Array'].map((n) => [`const ${n}`, `static var ${n}`]));
   edit(path.join(GAME, 'game/main.tscn'), [['res://game/main.gd', 'res://remi/bridge.gd']]);
   const text = read(path.join(GAME, 'export_presets.cfg')).split('[preset.1]')[0];
   const template = settings.template ? path.resolve(WEB, settings.template) : '';
-  write(path.join(GAME, 'export_presets.cfg'), text.replace('exclude_filter="', 'exclude_filter="kit/sound/songs/*,kit/sound/bands/*,game/hero_body.gd,kit/draw/bodies/*,kit/stage/places/*,')
+  write(path.join(GAME, 'export_presets.cfg'), text.replace('exclude_filter="', 'exclude_filter="remi/tunes/*.res,kit/sound/songs/*,kit/sound/bands/*,game/hero_body.gd,kit/draw/bodies/*,kit/stage/places/*,')
     .replace(/custom_template\/release="[^"]*"/, `custom_template/release="${template}"`));
   godot(['--import'], GAME);
   for (const look of Object.keys(choices.heroes)) {
@@ -176,6 +176,8 @@ async function layPage() {
     sizes[name] = [bytes.length, (sizes[name] = zlib.gzipSync(bytes, { level: 9 })).length];
     write(path.join(OUT, 'game', name + '.bin'), zlib.gzipSync(bytes, { level: 9 }));
   }
+  // The tunes lie beside the game, each by itself: page/loader.js, tune
+  for (const id of Object.keys(choices.tunes).filter((t) => t !== 'none')) write(path.join(OUT, 'game/tunes', id + '.bin'), zlib.gzipSync(fs.readFileSync(path.join(GAME, 'remi/tunes', id + '.res')), { level: 9 }));
   for (const file of ['index.js', 'index.audio.worklet.js', 'index.audio.position.worklet.js']) copy(path.join(WEBOUT, file), path.join(OUT, 'game', file.replace('index.', 'godot.')));
   edit(path.join(OUT, 'game/godot.audio.worklet.js'), [                    // room for a longer stock of music, and a word when it runs dry: page/loader.js, supply
     ['this.output = new RingBuffer(p_data[0], p_data[0].length, false);', 'const size = p_data[0].length; const ring = new Float32Array(Math.max(size, 131072)); ring.set(p_data[0]); this.output = new RingBuffer(ring, size, false); this.output.wpos = size % ring.length;'],

@@ -129,6 +129,22 @@
     Object.keys(all.feel).forEach(function (k) { out.feel[k] = whole(feel[k], 0, 100, first.feel[k]); });
     if (kind !== 'side-action') out.kind = kind;                             // a game of the first kind stays the same text as ever
     DIALS.forEach(function (d) { if (all.games[kind][d]) { out[d] = {}; Object.keys(all.games[kind][d]).forEach(function (k) { out[d][k] = whole(part(d)[k], 0, 100, 50); }); } });
+    var drawn = all.games[kind].room ? things(c.things, rules(kind).wide) : [];
+    if (drawn.length) { out.things = drawn; out.remi = Math.max(out.remi, all.things.since); }      // an older Remi does not know them, and says so
+    return out;
+  }
+  /** Drawings that stand in the room: {name, x, y, colours, rows}. Each sign of a row is one px: "." nothing, 0 to e a colour. Each whole, or not at all. page/drawing.js makes them, game/thing.gd shows them. */
+  function things(v, wide) {
+    var out = [];
+    (Array.isArray(v) ? v : []).forEach(function (t) {
+      if (out.length >= all.things.most || !is(t) || !Array.isArray(t.colours) || !Array.isArray(t.rows)) return;
+      var most = all.things.px, across = typeof t.rows[0] === 'string' ? t.rows[0].length : 0, signs = '.' + '0123456789abcde'.slice(0, t.colours.length), name = '';
+      if (t.colours.length < 1 || t.colours.length > 15 || t.rows.length < 1 || t.rows.length > most || across < 1 || across > most) return;
+      if (!t.colours.every(function (c) { return typeof c === 'string' && /^[0-9a-f]{6}$/.test(c) && c.length === 6; })) return;
+      if (!t.rows.every(function (r) { return typeof r === 'string' && r.length === across && r.split('').every(function (c) { return signs.indexOf(c) >= 0; }); })) return;
+      (typeof t.name === 'string' ? t.name : '').split('').forEach(function (c) { if (name.length < 20 && /[a-z0-9 -]/i.test(c) && c < '\x7f' && !(c === ' ' && (name === '' || name.slice(-1) === ' '))) name += c; });
+      out.push({ name: name.trim() || 'Thing', x: whole(t.x, 1, wide - 2, 1), y: whole(t.y, 1, all.room.high - 2, 1), colours: t.colours.slice(), rows: t.rows.slice() });
+    });
     return out;
   }
 
@@ -143,7 +159,7 @@
   }
   /** Which parts could not be taken as they were. What is left out is no fault. */
   function mended(v, whole) {
-    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'road', 'gun', 'halls', 'bout', 'noises', 'moves'].filter(function (k) {
+    return ['name', 'hero', 'world', 'room', 'feel', 'sound', 'road', 'gun', 'halls', 'bout', 'noises', 'moves', 'things'].filter(function (k) {
       if (!has(v, k) || !has(whole, k)) return false;
       if (k === 'moves' || k === 'noises') return !same(v[k], whole[k]);
       return is(whole[k]) ? !is(v[k]) || Object.keys(v[k]).some(function (n) { return has(whole[k], n) && v[k][n] !== whole[k][n]; }) : JSON.stringify(v[k]) !== JSON.stringify(whole[k]);
@@ -176,7 +192,7 @@
   function change(now, parts) {
     var out = JSON.parse(JSON.stringify(now));
     if (is(parts) && has(parts, 'kind')) { out.kind = parts.kind; out = clean(out); }
-    if (is(parts)) ['name', 'room', 'way'].forEach(function (k) { if (has(parts, k)) out[k] = parts[k]; });
+    if (is(parts)) ['name', 'room', 'way', 'things'].forEach(function (k) { if (has(parts, k)) out[k] = parts[k]; });
     if (is(parts)) ['hero', 'world', 'feel', 'sound'].concat(DIALS).forEach(function (k) { if (is(parts[k]) && out[k]) Object.keys(out[k]).forEach(function (n) { if (has(parts[k], n)) out[k][n] = parts[k][n]; }); });
     ['moves', 'noises'].forEach(function (k) { if (is(parts) && is(parts[k])) Object.keys(parts[k]).forEach(function (n) { if (parts[k][n] === null) delete out[k][n]; else out[k][n] = parts[k][n]; }); });      // null: the tested one again
     out = clean(out);

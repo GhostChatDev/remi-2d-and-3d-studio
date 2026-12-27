@@ -120,7 +120,8 @@ func _body() -> DrwBody:
 
 func _process(_delta: float) -> void:
 	for i in mini(_letters.size(), 6):
-		say.call(_letters.pop_front())
+		var next: Dictionary = _letters.pop_front()      # laid together only now: all at once would hold up the music
+		say.call(_letter(next.i, next.cell))
 	_wait -= 1
 	if _paints != (not _jobs.is_empty() and not slow):
 		_paints = not _paints
@@ -135,7 +136,7 @@ func _process(_delta: float) -> void:
 		return
 	job.cells.append(_paint(job.stances[job.cells.size()]))
 	if job.clip == _watched:
-		_letters.append(_letter(job.cells.size() - 1, job.cells[-1]))
+		_letters.append({"i": job.cells.size() - 1, "cell": job.cells[-1]})
 	if job.cells.size() == job.stances.size():
 		_jobs.pop_front()
 		_finish(job)
@@ -169,7 +170,7 @@ func _paint(stance: Dictionary) -> Dictionary:
 	var used := image.get_used_rect()
 	if not used.has_area():
 		used = Rect2i(Vector2i(feet), Vector2i.ONE)
-	return {"image": image.get_region(used), "feet": Vector2i(feet) - used.position}
+	return {"image": image.get_region(used), "feet": Vector2i(feet) - used.position, "p": body.points(stance)}
 
 
 func _finish(job: Dictionary) -> void:
@@ -286,7 +287,7 @@ func tell(clip: String) -> void:
 			if job.has("json"):
 				_head(clip, job.json, true)
 				for i in job.cells.size():
-					_letters.append(_letter(i, job.cells[i]))
+					_letters.append({"i": i, "cell": job.cells[i]})
 			return                             # else its head comes when it is begun
 	var now: Dictionary = _looks[_look]
 	var sheet: SprSheet = now.sheet
@@ -297,7 +298,8 @@ func tell(clip: String) -> void:
 	var i := 0
 	for phase: String in clips:
 		for f: Array in clips[phase]:
-			_letters.append(_letter(i, {"image": from.get_region(Rect2i(f[0], f[1], f[2], f[3])), "feet": Vector2i(f[4], f[5])}))
+			var there: Dictionary = (now.own[clip].json.points if own else sheet.marks)[clip][phase][clips[phase].find(f)]
+			_letters.append({"i": i, "cell": {"image": from.get_region(Rect2i(f[0], f[1], f[2], f[3])), "feet": Vector2i(f[4], f[5]), "p": _points(there)}})
 			i += 1
 
 
@@ -317,7 +319,16 @@ func _letter(i: int, cell: Dictionary) -> Dictionary:
 	return {"e": "cell", "round": _round, "i": i, "cell": _written(cell)}
 
 
+static func _points(there: Dictionary) -> Dictionary:
+	var out := {}
+	for name_: String in there:
+		out[name_] = Vector2(there[name_][0], there[name_][1])
+	return out
+
+
+## The page sees him with his weapon; in the sheet of the game his hands are empty.
 static func _written(cell: Dictionary) -> Dictionary:
+	cell = GameArm.stamp(cell.image, cell.feet, cell.p, GameData.WEAPON, GameData.INK) if cell.has("p") else cell
 	var image: Image = cell.image
 	return {"w": image.get_width(), "h": image.get_height(), "x": cell.feet.x, "y": cell.feet.y, "data": Marshalls.raw_to_base64(image.get_data())}
 
@@ -345,7 +356,7 @@ func pose(words: Dictionary) -> void:
 	out.pose = clean[0].pose
 	var still := DrwTake.of(body, DrwMove.make({"phases": {"active": 1}, "keys": [[0, out.pose]]}, {}))
 	var s: Dictionary = still.stances[0]
-	out.joints = {"hip": _at(s.pelvis), "neck": _at(s.neck), "head": _at(s.head), "tip": _at(s.tip), "leg": body.leg_px(), "arm": float(body.bones.upper + body.bones.lower)}
+	out.joints = {"hip": _at(s.pelvis), "neck": _at(s.neck), "head": _at(s.head), "tip": _at(s.hand_n + (s.tip - s.hand_n as Vector2).normalized() * float(GameArm.book().arms.get(GameData.WEAPON, {}).get("reach", 45.0))), "leg": body.leg_px(), "arm": float(body.bones.upper + body.bones.lower)}
 	for line: String in s.lines:
 		out.joints[line] = [_at(s.lines[line][0]), _at(s.lines[line][1])]
 	if bool(words.get("paint", false)):

@@ -6,6 +6,7 @@ extends ActHero
 ## His own rule: the last moment pays. A blow turned away (guard tapped just before it lands: ActFeel.parry steps), or dashed through while it is there,
 ## gives him an EDGE: his next blow hits harder, and the time goes slowly for a moment. Numbers: GameData.EDGE.
 
+var arm: GameArm                      # what he holds
 var there: bool = false               # has reached the goal: nothing hurts any more
 var edge: int = 0                     ## steps in which his next blow hits harder
 var _gold := Node2D.new()             # a line of gold round him while he has the edge
@@ -16,6 +17,7 @@ var _braked: int = -1                 # steps since he turned round to it, in th
 var _framed: int = 0                  # steps in which the picture still holds him and the one he slipped past
 var _golden: bool = false             # the blow that spends the edge
 var _down_for: int = 0
+var _slides: float = 0.0              # px that a blow still pushes him to where it lands
 var _there_for: int = 0               # steps in which he has stood in the light
 
 
@@ -23,6 +25,7 @@ func _init() -> void:
 	super()
 	set_feel(GameData.feel())
 	SprSkin.wear(self, SprSheet.open("res://art/hero"))
+	arm = GameArm.give(self, GameData.WEAPON)              # what he holds: game/arms.json
 	FxFeel.wear(self, FxStyle.from(GameData.FEEL))         # light of the blade, sparks, dust, after-images, squash, camera
 	SndLayers.listen(self)                                 # steps, jumps, blows, landings
 	SndBand.listen(self)                                   # the music rises with the fight
@@ -33,6 +36,30 @@ func _init() -> void:
 	(_gold.material as ShaderMaterial).set_shader_parameter("rows", 1.0)
 	_gold.draw.connect(_draw_gold)
 	add_child(_gold)
+
+
+## The tip is that of what he holds: the light of the blade ends there.
+func look_points() -> Dictionary:
+	var p := super()
+	if p.has("tip") and arm != null and arm.reach() > 0.0:
+		p.tip = arm.tip()
+	return p
+
+
+## His weapon has a pace, a reach and a row of blows of its own: armory.gd.
+func set_feel(f: ActFeel) -> void:
+	GameArmory.fit(f, GameData.WEAPON)
+	super(f)
+
+
+func look_points_bare() -> Dictionary:
+	return super.look_points()
+
+
+func show_picture() -> void:
+	super()
+	if arm != null:
+		arm.follow()
 
 
 func take(hit: Dictionary) -> String:
@@ -67,7 +94,16 @@ func _to_the_blow(hit: Dictionary) -> void:
 	var side := int(hit.get("dir", -facing))
 	var lacks := size.y * 0.92 - (position.x - from.position.x) * side
 	if lacks > 0.0:
-		move(Vector2(side * minf(lacks, size.y * 0.6), 0.0))
+		_slides = side * minf(lacks, size.y * 0.6)
+
+
+## He is pushed there in some steps, also while the world holds its breath. In one he would leap.
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if _slides != 0.0:
+		var now := clampf(_slides, -6.0, 6.0)
+		_slides = move_toward(_slides, 0.0, 6.0)
+		move(Vector2(now, 0.0))
 
 
 func _turned(from: Node) -> void:
@@ -119,7 +155,19 @@ func _step() -> void:
 		move(Vector2(clampf(place - position.x, -2.0, 2.0), 0.0))
 	var feels := FxFeel.of(self)
 	if feels != null:
-		feels.trail.colours = FxStyle.ramp(GameData.EDGE.light) if _golden else feels.style.blade
+		var light: Array = GameArmory.style(arm.id).get("light", [])
+		feels.trail.colours = FxStyle.ramp(GameData.EDGE.light if _golden else light) if _golden or not light.is_empty() else feels.style.blade
+	if st == "attack" and on_floor and t == attack.startup + 1 and GameArmory.style(arm.id).get("ground", false) and attack.clip in ["sword_3", "sword_2"]:
+		_heavy_head()
+
+
+## It comes down: the floor shakes, dust goes off to both sides, and light runs over the stones.
+func _heavy_head() -> void:
+	var where := Vector2(position.x + facing * arm.reach() * 0.9, position.y)
+	for side: float in [-1.0, 1.0]:
+		for far: float in [6.0, 22.0, 40.0]:
+			ActJuice.dust(where + Vector2(side * far, 0.0), side)
+	ActJuice.shake(0.3)
 
 
 ## While he slips past somebody and strikes back, the picture holds both.

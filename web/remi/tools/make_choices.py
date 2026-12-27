@@ -71,13 +71,13 @@ COLOURS = {
 # A hero: his file in godot/heroes, two zones for colours (words, ramps of that file, his own colour), the light his blade leaves.
 HEROES = {
     "remi": {"name": "Remi", "says": "the frog with the giant pencil", "zones": [["Skin", ["skin"]], ["Apron and pencil", ["apron"]]],
-             "blade": ["7a2f1c", "e06a2c", "ffb454", "ffe9a8", "ffffff"], "ghost": ["5cc98a", "3f9a72", "2f6f5c"], "show": ["#4db87a", "#f5863a"]},
+             "blade": ["7a2f1c", "e06a2c", "ffb454", "ffe9a8", "ffffff"], "ghost": ["5cc98a", "3f9a72", "2f6f5c"], "arm": "pencil", "show": ["#4db87a", "#f5863a"]},
     "wanderer": {"name": "Wanderer", "says": "blue hair, a long open coat", "zones": [["Coat", ["coat"]], ["Scarf", ["sash"]]],
-                 "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "show": ["#4f86b8", "#f2742f"]},
+                 "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "arm": "saber", "show": ["#4f86b8", "#f2742f"]},
     "tin": {"name": "Tin", "says": "a young knight with a cape", "zones": [["Armour", ["coat"]], ["Cape", ["sash"]]],
-            "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["5c8ea4", "3f6a84", "2f4a66"], "show": ["#5c8ea4", "#e4564a"]},
+            "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["5c8ea4", "3f6a84", "2f4a66"], "arm": "great", "show": ["#5c8ea4", "#e4564a"]},
     "nettle": {"name": "Nettle", "says": "long silver hair and a bow", "zones": [["Coat", ["coat"]], ["Scarf and bow", ["sash"]]],
-               "blade": ["143a3a", "2f8a72", "7ad8a4", "d4fbd0", "ffffff"], "ghost": ["8a54c4", "5f3a90", "43286a"], "show": ["#8a54c4", "#a6d69a"]}}
+               "blade": ["143a3a", "2f8a72", "7ad8a4", "d4fbd0", "ffffff"], "ghost": ["8a54c4", "5f3a90", "43286a"], "arm": "twins", "show": ["#8a54c4", "#a6d69a"]}}
 
 # A slider goes from 0 to 100; 50 is the number we tested. at: the numbers at 0, 50 and 100, straight lines between them.
 FEEL = {
@@ -304,7 +304,7 @@ def moves():
 def main():
     every = moves()
     data = {
-        "about": "Written by tools/make_choices.py. Change it there.", "version": 5, "games": GAMES,
+        "about": "Written by tools/make_choices.py. Change it there.", "version": 6, "things": {"since": 6, "most": 6, "px": 64}, "games": GAMES,
         "name": {"first": "Little Lantern", "most": 24, "signs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-+/'"},
         "heroes": HEROES, "colours": {k: {"name": n, "ramp": r} for k, (n, r) in COLOURS.items()},
         "moods": {k: {"name": v[0]} for k, v in MOODS.items()},

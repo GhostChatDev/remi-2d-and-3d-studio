@@ -12,6 +12,7 @@ var coins: GameCoins
 var goal: Vector2
 var front := Node2D.new()              # before the walls
 var clock: int = 0
+var things: Array[GameThing] = []
 var blaze: float = 0.0                 # 1: the flame leaps up, he has come
 var teaches: bool = false             # shows the buttons of HINTS: while somebody plays
 var _learned: Dictionary = {}          # letters of HINTS that he has done
@@ -29,6 +30,9 @@ func _init() -> void:
 	add_child(place)
 	add_child(map)
 	add_child(front)
+	for thing: Dictionary in GameData.THINGS:
+		things.append(GameThing.at(thing, GameData.TILE))
+		add_child(things[-1])
 	for at: Vector2 in map.spawns.get("f", []):
 		foes.append(GameFoe.make_at(at))
 	coins = GameCoins.new(map.spawns.get("o", []), hero)
@@ -45,7 +49,7 @@ func _ready() -> void:
 		f.place(f.position)
 	hero.place(map.spawn("P"))
 	camera.follow(hero)
-	for who: Node2D in foes + [hero] + map.get_children().filter(func(n: Node) -> bool: return not n is StaticBody2D):      # of the map what is seen
+	for who: Node2D in foes + [hero] + things + map.get_children().filter(func(n: Node) -> bool: return not n is StaticBody2D):      # of the map what is seen
 		place.light_on(who)
 	FxFeel.of(hero).lit.connect(place.answer)              # a great blow: light runs over the stones
 	hero.moved.connect(_felt)

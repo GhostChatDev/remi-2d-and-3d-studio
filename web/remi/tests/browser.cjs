@@ -219,6 +219,27 @@ async function inGhostChat(browser, url) {
   await page.screenshot({ path: path.join(SHOTS, 'inside.png') }); check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
 }
 
+/** Pip sends a drawing while Remi still unpacks: he shows it, nothing changes before somebody says yes, one tap puts it in, Undo and Room take it away. */
+async function drawings(browser, name, how, url) {
+  console.log('\n--- drawings, ' + name); const errors = [], page = await open(browser, how, errors, url + 'ghost-chat'), remi = page.frames()[1], tap = (l) => (how.hasTouch ? l.tap() : l.click());
+  await page.evaluate(() => { window.answers = []; addEventListener('message', (e) => { if (e.data.type === 'remi:drawing-got') answers.push(e.data); });
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 1024; g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, 1024, 1024); g.fillStyle = '#a0592c'; g.fillRect(200, 480, 620, 320); g.fillStyle = '#c47a3c'; g.beginPath(); g.ellipse(510, 490, 310, 190, 0, Math.PI, 0); g.fill(); g.fillStyle = '#e8b84a'; g.fillRect(240, 330, 44, 470); g.fillRect(740, 330, 44, 470); g.fillRect(200, 470, 620, 50); g.fillStyle = '#ffe27a'; g.fillRect(460, 450, 100, 130);
+    window.pip = (id, more) => frames[0].postMessage({ type: 'ghostchat:remi-drawing', id, views: [{ picture: c.toDataURL('image/png') }], ...more }, '*'); });
+  await remi.waitForFunction(() => window.Remi && Remi.ghost && document.getElementById('says') && Remi.app); await page.evaluate(() => pip('one')); await page.waitForFunction(() => answers.length === 1, null, { timeout: 30000 });
+  check(await page.evaluate(() => answers[0].ok === true), 'he has it, also while he still unpacks');
+  await remi.waitForFunction(() => Remi.game.running() && !document.body.classList.contains('loading'), null, { timeout: 120000 }); await wait(700);
+  const use = remi.getByRole('button', { name: 'Use it in my game' }), things = () => remi.evaluate(() => (Remi.app.now().things || []).map((t) => [t.x, t.y, t.rows.length])), whole = (l) => l.evaluate((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e; });
+  check(await use.count() === 1 && await whole(use) && await remi.locator('.bubble canvas.shown').count() === 1 && await whole(remi.locator('.bubble canvas.shown')), 'he shows it and asks'); for (const no of ['Bigger', 'Not now']) check(await whole(remi.getByRole('button', { name: no })), 'and "' + no + '" is an answer too'); check((await things()).length === 0, 'the game is as it was'); await page.screenshot({ path: path.join(SHOTS, `drawing-asks-${name}.png`) });
+  const big = remi.getByRole('button', { name: 'Bigger' }), was = await remi.locator('.bubble canvas.shown').evaluate((c) => c.height); if (await big.isVisible()) { await tap(big); check(await remi.locator('.bubble canvas.shown').evaluate((c) => c.height) > was, 'bigger, if somebody likes'); }
+  await tap(use); await wait(1200); const at = (await things())[0]; check(!!at, 'one tap, and it stands in the game ' + JSON.stringify(at)); check(await remi.locator('.bubble canvas.shown').count() === 0, 'and no more in his bubble'); await page.screenshot({ path: path.join(SHOTS, `drawing-there-${name}.png`) });
+  await remi.evaluate(() => document.getElementById('undo').click()); await wait(300); check((await things()).length === 0, 'Undo takes it out'); await remi.evaluate(() => document.getElementById('redo').click()); await wait(300); check((await things()).length === 1, 'and Redo brings it back');
+  await remi.evaluate(() => Remi.app.open ? Remi.app.open('room') : document.querySelector('[data-tool=room]').click()); await wait(500); const row = remi.locator('.drawnRow'); check(await row.count() === 1, 'it stands in Room'); await row.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `drawing-room-${name}.png`) });
+  await tap(row.getByRole('button', { name: 'Right' })); await wait(300); check((await things())[0][0] === at[0] + 1, 'one step to the right'); await tap(row.getByRole('button', { name: 'Take away' })); await wait(300); check((await things()).length === 0 && await row.count() === 0, 'and away');
+  await page.evaluate(() => { pip('two', { views: [{ picture: 'data:image/png;base64,AAAA' }] }); }); await page.waitForFunction(() => answers.length === 2); check(await page.evaluate(() => answers[1].ok === false && answers[1].why === 'bad'), 'what is no picture is not taken');
+  await page.evaluate(() => pip('three', { game: 'gnowhere' })); await page.waitForFunction(() => answers.length === 3); await wait(300); check(await use.count() === 1, 'for a game that is not here: into the one that is open'); await tap(use); await wait(500); await remi.evaluate(() => Remi.app.set({ kind: 'duel' })); await wait(1500); await page.evaluate(() => pip('four')); await page.waitForFunction(() => answers.length === 4); await wait(300);
+  check(await use.count() === 0 && /nothing can stand yet/.test(await remi.locator('#says').textContent()), 'in a duel he says that it can not stand there'); check(!errors.filter((e) => !/AAAA/.test(e)).length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 /** Two people: one makes a link of a game, the other one opens it, wins, and makes it their own. No game of theirs is touched by it. */
 async function friend(browser, name, how, url) {
   console.log('\n--- a friend, ' + name); const phone = name === 'phone', errors = [], shot = (page, what) => page.screenshot({ path: path.join(SHOTS, `friend-${name}-${what}.png`) }), said = (page) => page.locator('#says').textContent();
@@ -362,6 +383,9 @@ async function sound(browser, url) {
   console.log('\n--- sound'); const errors = [], page = await open(browser, { viewport: { width: 1280, height: 800 } }, errors, url, () => {
     window.dry = 0; const N = window.AudioWorkletNode; window.AudioWorkletNode = class extends N { constructor(...a) { super(...a); if (a[1] === 'godot-processor') { window.music = this; this.port.addEventListener('message', (e) => { if (e.data.cmd === 'dry') window.dry++; }); } } };
   }); await ready(page); await page.mouse.click(700, 300); await wait(2500);
+  const tunes = () => page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name.split('/tunes/')[1]).filter(Boolean).join());
+  check(await tunes() === 'run.bin', 'one tune came, and only after the game was asked for it: ' + await tunes()); await page.evaluate(() => Remi.app.set({ sound: { tune: 'pond' } })); await wait(2500);
+  check(await tunes() === 'run.bin,pond.bin', 'another one is fetched when somebody picks it: ' + await tunes()); await page.evaluate(() => Remi.app.set({ sound: { tune: 'run' } })); await wait(800); check(await tunes() === 'run.bin,pond.bin', 'and none twice');
   const quiet = async (what) => { const n = await page.evaluate(() => { const d = dry; dry = 0; return Math.round(d * 128 / music.context.sampleRate * 1000); }); check(n === 0, `the music does not stop ${what}: silent for ${n} ms`); };
   const block = (ms) => page.evaluate((n) => { dry = 0; const to = performance.now() + n; while (performance.now() < to); return new Promise((r) => setTimeout(() => r(dry), 300)); }, ms);
   check(await page.evaluate(() => music.context.state) === 'running', 'the sound is on'); await page.evaluate(() => { dry = 0; });
@@ -983,6 +1007,8 @@ async function faults(browser, url) {
     if (!ONLY || /^roofs(-phone)?$/.test(ONLY)) await roofs(browser, 'phone', { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || /^roofs(-side)?$/.test(ONLY)) await roofs(browser, 'side', { viewport: { width: 740, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
+    if (!ONLY || /^drawings(-desk)?$/.test(ONLY)) await drawings(browser, 'desk', { viewport: { width: 1280, height: 860 } }, url);
+    if (!ONLY || /^drawings(-phone)?$/.test(ONLY)) await drawings(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'faults') await faults(browser, url);
     for (const [w, h] of [[320, 523], [360, 515], [375, 508], [375, 485], [375, 602], [390, 619], [390, 664], [430, 694], [412, 732]]) if (!ONLY || ONLY === 'small' || ONLY === `small-${h}`) await small(browser, url, w, h);
     if (!ONLY || ONLY === 'small' || ONLY === 'nobody') await nobody(browser, url);

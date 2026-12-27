@@ -1,6 +1,11 @@
 {
  "about": "Written by tools/make_choices.py. Change it there.",
- "version": 5,
+ "version": 6,
+ "things": {
+  "since": 6,
+  "most": 6,
+  "px": 64
+ },
  "games": {
   "side-action": {
    "name": "Find the light",
@@ -799,6 +804,7 @@
     "3f9a72",
     "2f6f5c"
    ],
+   "arm": "pencil",
    "show": [
     "#4db87a",
     "#f5863a"
@@ -833,6 +839,7 @@
     "3a5f8c",
     "2f4a72"
    ],
+   "arm": "saber",
    "show": [
     "#4f86b8",
     "#f2742f"
@@ -867,6 +874,7 @@
     "3f6a84",
     "2f4a66"
    ],
+   "arm": "great",
    "show": [
     "#5c8ea4",
     "#e4564a"
@@ -901,6 +909,7 @@
     "5f3a90",
     "43286a"
    ],
+   "arm": "twins",
    "show": [
     "#8a54c4",
     "#a6d69a"

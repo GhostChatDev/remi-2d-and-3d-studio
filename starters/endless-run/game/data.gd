@@ -31,6 +31,10 @@ const MOVES: Array[Dictionary] = [
 		"freeze": 12, "shake": 0.24, "still": true, "cancel_hit": {"dash": 24, "jump": 24}},
 ]
 
+## What he holds: a name in game/arms.json. How it fights: game/armory.gd.
+static var WEAPON: String = "saber"
+static var INK: Array = []                           # five colours, dark to light, for what is orange on it; none: as it is drawn
+
 ## What the last moment pays (hero.gd): for so many steps after a blow turned away or dashed through, his next blow does so many times the damage.
 const EDGE: Dictionary = {"steps": 50, "damage": 2.0, "knock": 5.0, "launch": 7.0, "light": ["5a2a10", "c8761c", "ffc23c", "fff0b0", "ffffff"]}      # light: of the blade in that blow
 
@@ -64,6 +68,7 @@ const WORDS: Dictionary = {
 ## The buttons on a phone, each one of a controller with the word that stands on it (kit/touch/tch_layout.gd): the way to walk and pause come by themselves.
 const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"]]
 
+const THINGS: Array = []                             # drawings that stand in the room: game/thing.gd
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none
 
 

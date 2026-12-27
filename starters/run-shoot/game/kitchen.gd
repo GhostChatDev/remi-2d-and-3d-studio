@@ -9,7 +9,7 @@ const TIMES: Dictionary = {"power": 1.0, "rate": 1.0, "kick": 1.0, "sparks": 1.0
 
 ## What a shot does to himself, px a step: kick pushes him back, big: the same for the big one, lift: so fast it throws him up when he shoots it down in the air.
 ## brake: a small one downwards only slows his fall to that. near: px before him in which the button is the blade.
-const GUN: Dictionary = {"kick": 3.0, "big": 7.0, "lift": 11.0, "brake": 1.5, "near": 22}
+const GUN: Dictionary = {"arm": "pistol", "kick": 3.0, "big": 7.0, "lift": 11.0, "brake": 1.5, "near": 22}
 
 ## Steps in which nobody attacks when a game begins: one looks around first and finds the button.
 const CALM: int = 130
