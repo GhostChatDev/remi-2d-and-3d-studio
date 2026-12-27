@@ -19,7 +19,7 @@
   var LOOKS = [[/\b(remi|frog)\b/, 'remi'], [/\b(wanderer|traveller|traveler|swordsman)\b/, 'wanderer'], [/\b(tin|knight|robot|armou?r man)\b/, 'tin'], [/\b(nettle|witch|wizard|mage|hood(ed)?)\b/, 'nettle']];
   var UNDO = /^(?:undo|go back|take (?:that|it) back|back)(?:,? (?:(?:the )?(?:last|changes?|last change)|to (?:before|normal|how it (?:was|used to be)|the way it was)|bro|dude|man|ok|okay|no|remi|lol|i (?:do not|don'?t) (?:like|want) (?:it|that|this)|i hate (?:it|that|this)|it was (?:better|nicer|good)(?: before)?|(?:it|that|this) (?:was|is|looks?|looked) .*|i liked .*|thanks?|thank you|sorry|it|that|this|please|again|make|now|all|everything|one step|a step|(?:the|my|your|that|this) (?:last|latest|previous)(?: \w+)?|(?:the|that) (?:change|step|thing)|what (?:you|i) .*|i just .*|i did|just))*$/;
   var AROUND = /\b(?:in|into|through|on|under|inside|before|behind) (?:an? |the |his |her |its |my |some )?(?:(?:very|all|dark|light|deep|bright) )*[a-z]+ (?:world|place|sky|room|castle|cave|forest|land|background|air|mist|fog)\b/;
-  var SECOND = /\b(apron|pencil|scarf|feather|cape end|plume|lining|ribbon|second colou?r)\b/;
+  var SECOND = /\b(apron|pencil|scarf|feather|cape|plume|lining|ribbon|second colou?r)\b/;
   var HERO = /\b(hero|him|he|his|her|she|character|player|skin|coat|jacket|armou?r|hood|cape|knight|frog|remi|tin|nettle|wanderer|suit|clothes)\b/;
   var TUNES = [[/\b(pond|moonlit|slow(er)?|calm(er)?|gentle(r)?|sad(der)?)\b/, 'pond'], [/\b(clock(work)?|tick(ing)?|hurr(y|ies)|tense|scary)\b/, 'clock'], [/\b(run|harp|quick(er)?|fast(er)?|first|happ(y|ier))\b/, 'run']];
   // "Low jumps" are lower ones, but "higher over the small wall" is higher: the small words only count where nobody says more.
