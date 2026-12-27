@@ -41,6 +41,13 @@ def marks(im, g, m, kind, inks):
                 if 0 <= Y < g['h'] and 0 <= X < g['w'] and (g['who'][Y, X] == m.face or g['who'][Y, X] in m.brow and ch == 'l'): im[Y, X, :3] = hexs(k[ch])
 
 
+def aimed(step, phase, u):
+    """Somebody with a gun, in the move in which he shoots: the arm comes up to his eye, the shot throws it back a little, and it goes down again. u: 0..1 in the phase."""
+    up = min(u / 0.45, 1.0) if phase == 'startup' else 1.0 if phase == 'active' else max(1.0 - u * 1.3, 0.0); up = up * up * (3 - 2 * up); kick = max(1.0 - u * 5.0, 0.0) * 14 if phase == 'active' else 0.0; s = {k: list(v) for k, v in step.items()}
+    for bone, deg in (('upper_n', -118 - kick), ('lower_n', -102 - kick * 1.6), ('weapon', -kick * 1.8), ('upper_f', 12), ('lower_f', -34)): s[bone][2] = s[bone][2] + (((deg - s[bone][2] + 180) % 360) - 180) * up
+    return s
+
+
 if __name__ == '__main__':
     who, book, out = sys.argv[1:4]; o = dict(a.split('=') for a in sys.argv[4:]); i, n = (int(q) for q in o.get('part', '0/1').split('/')); T = time.time()
     said = json.load(open(book)); jobs = [(c, p, k) for c in said['clips'] for p in said['clips'][c] for k in range(len(said['clips'][c][p]))]
@@ -50,7 +57,8 @@ if __name__ == '__main__':
     if i == 0: print(who, len(jobs), 'pictures', sum(len(p[1]) for p in m.parts), 'spots, clay', round(t - T, 1))
     ramps, gain = {**BASE, **{a: b for a, b in colours.items() if a != 'gain'}}, {**GAIN, **colours.get('gain', {})}; gain = {k: gain.get(k, 0) + (LIFT if k not in ('skin', 'gold', 'steel', 'hat', 'wrap') else 0.03) for k in ramps}
     for c, p, k in jobs[i::n]:
-        stage.stand([q[1] for q in m.at(said['clips'][c][p][k])]); g = stage.take(True); g['calm'], g['edge'] = m.face, (0.35, 2); im = pixels(g, ramps, gain=gain); marks(im, g, m, face, inks)
+        step = said['clips'][c][p][k]; step = aimed(step, p, said['sheet']['times'][c][p][k]) if AIMS.get(who) == c else step
+        stage.stand([q[1] for q in m.at(step)]); g = stage.take(True); g['calm'], g['edge'] = m.face, (0.35, 2); im = pixels(g, ramps, gain=gain); marks(im, g, m, face, inks)
         at = lambda bone, spot: [round(float(q), 1) for q in project(g, m.spot(bone, spot))]
         done[c, p, k] = dict(im=im, feet=(W // 2, UP), hand=at('weapon', m.b['weapon'][0]), hand_l=at('hand_f', m.j['fist_f']), head=at('head', m.j['head'] + [0, 0, 0.05]), neck=at('trunk', m.j['neck']), hip=at('trunk', m.j['pelvis']), foot_r=at('foot_n', m.j['ankle_n']), foot_l=at('foot_f', m.j['ankle_f']), sash=at('sash_0', m.b['sash_0'][0]), sash_end=at('sash_3', m.b['sash_3'][1]))
     pickle.dump(done, open(os.path.join(out, f'{who}_{i}.pkl'), 'wb')); print('part', i, len(done), 'in', round(time.time() - t, 1))

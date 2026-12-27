@@ -72,6 +72,8 @@ def hollow():
 
 CAST = dict(gunner=gunner, hollow=hollow, wanderer=wanderer, mira=mira, bram=bram, ysa=ysa, tin=tin, nettle=nettle, raider=raider, rival=rival)
 
+AIMS = dict(gunner='projectile')                             # who shoots, and in which move
+
 
 def paint(g, f, colours, face, inks):
     colours = dict(colours); gain = {**GAIN, **colours.pop('gain', {})}; im = pixels(g, {**BASE, **colours}, gain=gain); n = project(g, f.glob([0, 0.106, -0.034])); stamp(im, FACES[face], (int(n[0]) - 5, int(n[1]) - 7), {**INKS, **inks}); return im

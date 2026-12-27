@@ -62,7 +62,7 @@ func look_points() -> Dictionary:
 	var p := super()
 	if p.has("tip") and arm != null and arm.reach() > 0.0:
 		p.tip = arm.tip()
-	if st == "attack" and GameCombos.LIMB.has(attack.name) and p.has(GameCombos.LIMB[attack.name][0]):      # a kick: the light goes with the foot
+	if st == "attack" and attack != null and GameCombos.LIMB.has(attack.name) and p.has(GameCombos.LIMB[attack.name][0]):      # a kick: the light goes with the foot
 		p.tip = p[GameCombos.LIMB[attack.name][0]]
 		p.base = p[GameCombos.LIMB[attack.name][1]]
 	return p
