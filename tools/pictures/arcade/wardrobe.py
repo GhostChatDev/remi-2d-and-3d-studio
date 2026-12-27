@@ -246,8 +246,8 @@ class Figure(Model):
     def gloves(s, mat='glove', wrap='wrap', big=1.12):
         for k in 'RL':
             w = s.J['wr' + k]; n = unit(w - s.J['el' + k]); s.hand(k, mat, big * (0.86 if s.her else 1.0))
-            if wrap: s.add('wrap' + k, w - 0.13, w + 0.13, lambda q: np.maximum(s.arm(q, k, 0.014) - 0.0035 * np.sin(((q - w) @ n) * 190 + 1.5 * np.sin(np.arctan2(q[..., 0] - w[0], q[..., 2] - w[2]))), np.maximum(-((q - w) @ n) - 0.085, ((q - w) @ n) - 0.030)), wrap, 0.0042)
-    def bandage(s, k, mat='wrap', a=0.15, b=0.95):
+            if wrap: s.add('wrap' + k, w - 0.13, w + 0.13, lambda q: np.maximum(s.arm(q, k, 0.014) - 0.0035 * np.sin(((q - w) @ n) * 190 + 1.5 * np.sin(np.arctan2(q[..., 0] - w[0], q[..., 2] - w[2]))), np.maximum(-((q - w) @ n) - 0.085, ((q - w) @ n) - 0.045)), wrap, 0.0042)
+    def bandage(s, k, mat='wrap', a=0.15, b=1.10):          # it runs on under the glove: a hand's breadth of skin flashes in motion
         e, w = s.J['el' + k], s.J['wr' + k]; n = unit(w - e); L = np.linalg.norm(w - e); lo, hi = s.lohi('el' + k, 'wr' + k, more=0.11); s.add('bandage' + k, lo, hi, lambda q: np.maximum(s.arm(q, k, 0.007) - 0.004 * np.sin(((q - e) @ n) * 170 + 2 * np.sin(np.arctan2((q - e) @ unit(np.cross(n, [0, 1, 0.1])), q[..., 1] - e[1]))), np.maximum(a * L - (q - e) @ n, (q - e) @ n - b * L)), mat, 0.0044)
     # --- head
     def face(s, mat='skin', jaw=1.0):
