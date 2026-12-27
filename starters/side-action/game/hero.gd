@@ -13,7 +13,6 @@ var _ring: int = 0                    # steps that one still sees how he turned 
 var _slipped: bool = false            # this dash went through a blow already
 var _past: Node2D = null              # whose blow it was
 var _braked: int = -1                 # steps since he turned round to it, in the dash still
-var _shapes: Array[Dictionary] = []     # golden shapes of him that such a dash leaves: {at, shown, for}
 var _framed: int = 0                  # steps in which the picture still holds him and the one he slipped past
 var _golden: bool = false             # the blow that spends the edge
 var _down_for: int = 0
@@ -79,7 +78,7 @@ func _turned(from: Node) -> void:
 	var where := position + Vector2(facing * size.x * 0.95, -size.y * 1.05)      # where hammer and blade meet
 	var feel_ := FxFeel.of(self)
 	if feel_ != null:                      # metal on metal: as great a star as a heavy blow has
-		feel_.contact.strike(where, Vector2(-facing, -0.5).normalized(), 3, feel_.style.guard, feel_.much("star"), feel_.much("spark"))
+		feel_.contact.strike(where, Vector2(facing, -0.6).normalized(), 4, feel_.style.guard, feel_.much("star"), feel_.much("spark"))
 	tell("hit", {"move": "turned", "weight": 3, "at": where, "push": Vector2(facing, -0.3).normalized(), "result": "parry", "other": from, "combo": 1})
 
 
@@ -101,7 +100,7 @@ func start_attack(attack_name: String) -> void:
 		if on_floor and attack_name in feel.chain:         # with both hands from above, and it throws whoever it hits
 			attack.clip = "sword_3"
 			attack.knock = maxf(attack.knock, GameData.EDGE.knock)
-			attack.stun = maxi(attack.stun, 40)
+			attack.launch = maxf(attack.launch, GameData.EDGE.launch)
 
 
 func _step() -> void:
@@ -113,19 +112,14 @@ func _step() -> void:
 	var before := st
 	super()
 	_brake(before)
-	for one in _shapes:
-		one.for -= 1
-	_shapes = _shapes.filter(func(one: Dictionary) -> bool: return one.for > 0)
 	_frame_both()
 	if there and on_floor:                                     # beside the flame, never before it
 		var room := get_parent() as GameRoom
 		var place := room.goal.x + (1.0 if position.x >= room.goal.x else -1.0) * size.x * 1.1
 		move(Vector2(clampf(place - position.x, -2.0, 2.0), 0.0))
-	if _slipped and st == "dash" and _braked < 0 and skin is SprSkin and (_shapes.is_empty() or absf(_shapes[-1].at.x - position.x) > size.y * 1.05):
-		_shapes.append({"at": position, "shown": (skin as SprSkin).shown.duplicate(), "for": 20})
 	var feels := FxFeel.of(self)
 	if feels != null:
-		if _slipped or _framed > 0:                            # his golden shapes are enough
+		if _slipped or _framed > 0:                            # the line of gold says it
 			feels.ghosts.list.clear()
 		feels.trail.colours = FxStyle.ramp(GameData.EDGE.light) if _golden else feels.style.blade
 
@@ -173,6 +167,8 @@ func state() -> Dictionary:
 		s.merge({"clip": "turn_away", "phase": "active" if t < feel.parry else "recovery", "t": clampf(t / float(feel.parry) if t < feel.parry else (t - feel.parry) / float(feel.parry_recovery), 0.0, 1.0)}, true)
 	elif _ring > 0 and st == "stand" and stick.x == 0 and shows("turned"):
 		s.merge({"clip": "turned", "phase": "active", "t": 1.0 - _ring / 18.0}, true)
+	if get("glad") == true and s.clip in ["idle", "land", "lift_light", "in_light"] and shows("cheer"):      # in Remi Studio he can dance
+		s.merge({"clip": "cheer", "phase": "loop", "t": round_at("cheer", steps, 100.0)}, true)
 	return s
 
 
@@ -184,8 +180,6 @@ func _process(_delta: float) -> void:
 func _draw_gold() -> void:
 	if not skin is SprSkin:
 		return
-	for one in _shapes:                                          # hard steps, no soft fading
-		(skin as SprSkin).sheet.draw(_gold, one.shown.clip, one.shown.phase, one.shown.t, (one.at - position).round(), one.shown.facing < 0, Color(GameData.COLOURS.goal, 0.34 if one.for > 12 else 0.18))
 	if edge <= 0 and not _golden:
 		return
 	var s: Dictionary = (skin as SprSkin).shown

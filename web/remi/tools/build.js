@@ -46,9 +46,11 @@ function numbered(text) {
 
 /** His dance, which the library of the kit does not have (tools/moves.gd, CHEER): every hero gets it. The same as dance() in tools/remi.gd. */
 function dancing(text) {
-  const aims = [...read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')).matchAll(/^\t"(\w+)": \{"phases"/gm)].map((a) => `"${a[1]}": GameAims.ALL.${a[1]}`).concat([...read(path.join(STUDIO, 'starters/duel/game/steps.gd')).matchAll(/^\t"(\w+)": \{"phases"/gm)].map((a) => `"${a[1]}": GameSteps.ALL.${a[1]}`)).join(', ');      // and how he points while he shoots, and how he guards
+  const files = [['side-action/game/moves.gd', 'GameMoves'], ['run-shoot/game/aims.gd', 'GameAims'], ['duel/game/steps.gd', 'GameSteps']].map(([f, name]) => [read(path.join(STUDIO, 'starters', f)).split('const FOE')[0], name]);
+  const named = (like, what) => files.flatMap(([t, name]) => t.includes('const ' + what) ? [...t.matchAll(like)].map((a) => `"${a[1]}": ${name}.${what}.${a[1]}`) : []).join(', ');
+  const aims = named(/^\t"(\w+)": \{"phases"/gm, 'ALL'), poses = named(/^\t"(\w+)": \{(?!"phases")/gm, 'POSES');      // guard, fall and arrival, how he points while he shoots, the moves of a duel. The same as files() in tools/remi.gd
   const m = choices.moves.cheer, keys = m.keys.map((k) => [k.at / m.steps, k.pose, k.hold ? { ease: k.ease, hold: k.hold } : { ease: k.ease }]);
-  return text.replace('const BODY: Dictionary = {\n', () => `const BODY: Dictionary = {\n\t"own_moves": {${aims}, "cheer": ${JSON.stringify({ ...m.kit, keys })}},\n\t"own_poses": GameSteps.POSES,\n`);
+  return text.replace(/^\t"own_moves": Game.*\n/m, '').replace('const BODY: Dictionary = {\n', () => `const BODY: Dictionary = {\n\t"own_moves": {${aims}, "cheer": ${JSON.stringify({ ...m.kit, keys })}},\n\t"own_poses": {${poses}},\n`);
 }
 
 /** The other kinds of game lie beside the first one, in the same pack: each only what its folder in starters/ has of its own. Their classes have names of their own; the
@@ -94,7 +96,7 @@ function makeGame() {
   godot(['--import'], GAME);
   for (const look of Object.keys(choices.heroes)) {
     const made = numbered(dancing(read(look === 'wanderer' ? path.join(START, 'game/hero_body.gd') : path.join(WEB, 'godot/heroes', look + '.gd'))));
-    const key = crypto.createHash('sha256').update('2048' + made.body + read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')) + read(path.join(STUDIO, 'starters/duel/game/steps.gd')) + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
+    const key = crypto.createHash('sha256').update('2048' + made.body + read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')) + read(path.join(STUDIO, 'starters/duel/game/steps.gd')) + read(path.join(START, 'game/moves.gd')) + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
     write(path.join(own, 'heroes', look + '.gd'), made.body);
     if (!fs.existsSync(kept + '.png')) { console.log('hero ' + look); fs.mkdirSync(path.dirname(kept), { recursive: true }); godot(['-s', 'kit/draw/tools/draw.gd', '--', `body=remi/heroes/${look}.gd`, `out=${kept}`, 'wide=2048'], GAME); }
     const high = fs.readFileSync(kept + '.png').readUInt32BE(20);

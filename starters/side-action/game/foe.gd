@@ -14,6 +14,8 @@ var _shade: int = 0                    # steps in which it is a dark shape: some
 ## The first blow jolts it, the second one of a row spins it, a heavy one folds it.
 func take(hit: Dictionary) -> String:
 	var weight := ActWeight.of(hit.get("weight", 1))
+	if weight >= ActWeight.HEAVY and hit.has("dir") and st in ["dizzy", "recover", "attack"]:
+		facing = -int(hit.dir)                                      # a great blow turns it round: it falls on its back, away from whoever struck
 	_answer = "hit_fold" if weight >= ActWeight.HEAVY else "hit_spin" if weight == ActWeight.MID else ""
 	_struck = 0
 	_shade = 0
@@ -71,6 +73,11 @@ func _met_by_guard() -> bool:
 	return room != null and room.hero.st == "parry" and room.hero.t < room.hero.feel.parry and signf(room.hero.position.x - position.x) == facing
 
 
+func _has_him() -> bool:
+	var room := get_parent() as GameRoom
+	return room != null and room.hero.st in ["hurt", "dead"]
+
+
 func _beaten() -> GameHero:
 	var room := get_parent() as GameRoom
 	return room.hero if room != null and room.hero.st == "dead" else null
@@ -80,9 +87,15 @@ func state() -> Dictionary:
 	var s := super()
 	if st == "move" and absf(vel.x) < 0.1 and _beaten() != null and shows("rests"):
 		s.merge({"clip": "rests", "phase": "loop", "t": round_at("rests", steps, 90.0)}, true)
-	elif st == "stun" and _answer != "" and shows(_answer):
-		s.clip = _answer
-	elif st == "attack" and (_met_by_guard() or _shade > 12):       # the blade is there before the hammer is down, or he shoots through below it
+	elif st == "stun":                                              # bent until the next blow is there
+		s.t = float(s.t) * 0.7
+		if _answer != "" and shows(_answer):
+			s.clip = _answer
+	elif st == "attack" and _shade > 12 and shows("just_over"):     # he shoots through below it: a hand's breadth over his hair
+		s.merge({"clip": "just_over", "phase": "stun", "t": 1.0 - (_shade - 12) / 8.0}, true)
+	elif st == "attack" and ActStep.left() > 0 and _has_him() and shows("just_over"):      # it hit: the world stands still with the hammer at his ribs
+		s.merge({"clip": "into_him", "phase": "stun", "t": 0.0}, true)
+	elif st == "attack" and _met_by_guard():                        # the blade is there before the hammer is down
 		s.merge({"phase": "startup", "t": 0.95}, true)
 	elif st == "dizzy" and _struck < 14:                            # it reels, and still feels each blow
 		s.merge({"clip": _answer if _answer != "" and shows(_answer) else picture_of("hit_mid"), "phase": "stun", "t": _struck / 14.0}, true)

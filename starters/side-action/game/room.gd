@@ -87,7 +87,10 @@ func _physics_process(_delta: float) -> void:
 		ActJuice.burst(goal - Vector2(0, 40), 70, GameData.COLOURS.goal)
 		ActJuice.shake(0.2)
 		place.answer(goal, 1.0)
-	blaze = maxf(blaze - 0.012, 0.35 if blaze > 0.0 else 0.0)
+	if hero.there and hero._there_for in [38, 50, 62]:       # and it runs on along the wall
+		for side: float in [-1.0, 1.0]:
+			place.answer(goal + Vector2(side * (hero._there_for - 26) * 9.0, 0.0), 0.8)
+	blaze = maxf(blaze - 0.008, 0.62 if blaze > 0.0 else 0.0)
 	front.queue_redraw()
 	_teach()
 
@@ -149,10 +152,10 @@ func _disc(c: CanvasItem, middle: Vector2, r: float, colour: Color) -> void:
 ## The flame of the goal in its bowl, slow sparks in its light.
 func _draw_front(c: Node2D) -> void:
 	var col := GameData.COLOURS
-	if blaze > 0.36:                                       # a wave of warm light runs out over everything
-		var far := (1.0 - blaze) * 420.0 + 20.0
+	if blaze > 0.63:                                       # a wave of warm light runs out over everything
+		var far := (1.0 - blaze) * 900.0 + 20.0
 		for part: Array in [[1.0, 0.07], [0.86, 0.07], [0.7, 0.06]]:                 # three hard steps, no soft edge
-			_disc(c, goal - Vector2(0, 40), far * part[0], Color(col.light, part[1] * smoothstep(0.36, 0.7, blaze)))
+			_disc(c, goal - Vector2(0, 40), far * part[0], Color(col.light, part[1] * smoothstep(0.62, 0.85, blaze)))
 	for r: float in [60.0 * (1.0 + blaze), 32.0 * (1.0 + blaze)]:
 		_disc(c, goal - Vector2(0, 26), r + sin(clock * 0.05) * 3.0, Color(col.light, 0.10))
 	c.draw_rect(Rect2(goal + Vector2(-14, -8), Vector2(28, 8)), place.colour(2))
