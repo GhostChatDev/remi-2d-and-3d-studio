@@ -153,10 +153,23 @@ func laid(from: Vector2, way: Vector2) -> Vector2:
 
 
 ## For a picture that stands still, as the page of Remi Studio shows it: his picture with the weapon laid in. feet: where they are in it; p: the points of that picture, px.
-## His picture has as many dots in a px as the sheet of the weapons (grain).
-static func stamp(his: Image, feet: Vector2i, p: Dictionary, weapon: String, ink: Array = []) -> Dictionary:
+## dots: how many dots a px of his picture has (SprSheet.grain); what comes back has as many.
+static func stamp(his: Image, feet: Vector2i, p: Dictionary, weapon: String, ink: Array = [], dots: int = 1) -> Dictionary:
 	if not book().arms.has(weapon) or not p.has("tip") or not p.has("hand"):
 		return {"image": his, "feet": feet}
+	var more := roundi(grain() / dots)
+	if more > 1:                                   # his picture is coarser than the weapons: laid in as fine as they are, and back
+		var fine := his.duplicate() as Image
+		fine.resize(his.get_width() * more, his.get_height() * more, Image.INTERPOLATE_NEAREST)
+		var both := stamp(fine, feet * more, p, weapon, ink, dots * more)
+		var at: Vector2i = both.feet
+		var left := posmod(-at.x, more)            # so that the dots of his picture fall on themselves again
+		var above := posmod(-at.y, more)
+		var size := Vector2i(ceili((both.image.get_width() + left) / float(more)), ceili((both.image.get_height() + above) / float(more)))
+		var paper := Image.create_empty(size.x * more, size.y * more, false, Image.FORMAT_RGBA8)
+		paper.blit_rect(both.image, Rect2i(Vector2i.ZERO, both.image.get_size()), Vector2i(left, above))
+		paper.resize(size.x, size.y, Image.INTERPOLATE_NEAREST)
+		return {"image": paper, "feet": (at + Vector2i(left, above)) / more}
 	var sheet := art(ink)
 	if not _pictures.has(sheet):
 		_pictures[sheet] = sheet.get_image()

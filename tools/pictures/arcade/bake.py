@@ -54,7 +54,7 @@ if __name__ == '__main__':
     keep = thinned(said); jobs = [j for j in jobs if j[2] in keep[j[0], j[1]]]
     if 'at' in o: jobs = [(c, p, int(k)) for c, p, k in (q.split(':') for q in o['at'].split(','))]
     if 'clips' in o: jobs = [j for j in jobs if j[0] in o['clips'].split(',')]
-    m, colours, face, inks = opened(who, bare='armed' not in o); W, H, UP = 420, 400, 255; stage = Stage([p[:4] for p in m.parts], LOOK, (0, 0, (UP - H / 2) / K), H / K, W, H, 3, key=(0.10, 0.80, 0.60), rim=(-0.9, 0.35, -0.55), threads=int(o.get('threads', 1))); done = {}; t = time.time(); names = [p[0] for p in m.parts]; m.face = names.index('mask' if 'mask' in names and False else 'face'); m.brow = {i for i, q in enumerate(names) if q.startswith('hair')}
+    m, colours, face, inks = opened(who, bare='armed' not in o); W, H, UP = 440, 450, 305; stage = Stage([p[:4] for p in m.parts], LOOK, (0, 0, (UP - H / 2) / K), H / K, W, H, 3, key=(0.10, 0.80, 0.60), rim=(-0.9, 0.35, -0.55), threads=int(o.get('threads', 1))); done = {}; t = time.time(); names = [p[0] for p in m.parts]; m.face = names.index('mask' if 'mask' in names and False else 'face'); m.brow = {i for i, q in enumerate(names) if q.startswith('hair')}
     if i == 0: print(who, len(jobs), 'pictures', sum(len(p[1]) for p in m.parts), 'spots, clay', round(t - T, 1))
     ramps, gain = {**BASE, **{a: b for a, b in colours.items() if a != 'gain'}}, {**GAIN, **colours.get('gain', {})}; gain = {k: gain.get(k, 0) + (LIFT if k not in ('skin', 'gold', 'steel', 'hat', 'wrap') else 0.03) for k in ramps}
     for c, p, k in jobs[i::n]:
