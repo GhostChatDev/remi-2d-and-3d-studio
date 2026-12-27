@@ -572,6 +572,11 @@ async function small(browser, url, width, height) {
   const room = () => page.evaluate(() => { const c = document.querySelector('.composerWrap').getBoundingClientRect(); return Math.round((c.height ? c.top : innerHeight) - document.querySelector('.tabs').getBoundingClientRect().bottom); });
   const tap = (what) => page.locator(what).first().tap().then(() => true, () => false);
   await to('hero'); let left = await room(); check(left >= 140, `the panel has room: ${left}`); await tap('.pick:has-text("Tin")'); check((await now(page)).hero.look === 'tin', 'a hero is picked with a finger'); await page.screenshot({ path: path.join(SHOTS, `small-${width}-${height}-hero.png`) });
+  if (height >= 600) {                                     // a phone in a browser with its bars: the hero stands whole in Moves, and one can take him by the hand
+    check(left >= 270, `the tools have two fifths of it all: ${left}`); await to('moves'); await wait(500); const s = await page.evaluate(() => { const b = document.querySelector('.puppet').getBoundingClientRect(), c = document.querySelector('.composerWrap').getBoundingClientRect(), h = document.querySelector('[data-hold=hand_n]').getBoundingClientRect(); return { whole: b.bottom <= c.top, x: h.x + h.width / 2, y: h.y + h.height / 2 }; });
+    check(s.whole, 'the whole hero is to be seen in Moves'); const hand = await page.context().newCDPSession(page), touch = (type, x, y) => hand.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
+    await touch('touchStart', s.x, s.y); for (let i = 1; i <= 8; i++) { await touch('touchMove', s.x + i * 3, s.y - i * 4); await wait(30); } await touch('touchEnd'); await wait(500); check(Object.keys((await now(page)).moves).length === 1, 'and pulled by his hand with a finger'); await page.screenshot({ path: path.join(SHOTS, `small-${width}-${height}-moves.png`) });
+  }
   await to('build'); check(await tap('.pick[data-agent=slash]') && await page.locator('.pick[data-agent=slash]').getAttribute('aria-checked') === 'true', 'and a builder');
   for (const wish of ['how do i win?', 'make everything twice as fast and the foes slower']) { await page.locator('#wish').fill(wish); await page.locator('#wish').press('Enter'); await page.evaluate(() => document.activeElement.blur()); await wait(400);
     const at = await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), says = r('#says'), b = r('.bubble'), g = r('#frame'); return { above: b.top >= r('.pageHeader').bottom - 1, below: b.bottom <= r('.tabs').top + 1, words: Math.round(says.height), picture: Math.round(g.width), over: Math.min(b.right, g.right) - Math.max(b.left, g.left) > 6 && Math.min(b.bottom, g.bottom) - Math.max(b.top, g.top) > 20, side: document.documentElement.scrollWidth <= innerWidth }; });
@@ -654,6 +659,20 @@ async function named(browser, url) {
 }
 
 /** Thumbs of many sizes, and what stands beside the picture when a phone lies on its side. */
+/** A thumb that misses its button while somebody plays: nothing of the studio behind the game may be reached. */
+async function misses(browser, url) {
+  console.log('\n--- thumbs that miss'); const errors = [], page = await open(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url); await ready(page); await wait(500);
+  await page.evaluate(() => { document.querySelectorAll('html, body').forEach((e) => { e.requestFullscreen = undefined; }); }); await page.locator('#play').tap(); await wait(900);
+  for (const [width, height] of [[390, 844], [844, 390]]) {                 // a thumb that misses: the game stays the one that is played
+    await page.setViewportSize({ width, height }); await wait(500); const game = () => page.evaluate(() => { const g = JSON.parse(JSON.stringify(Remi.app.now())); delete g.way; return JSON.stringify(g); }), before = await game(), hit = new Set();
+    for (const id of await page.evaluate(() => { const out = new Set(); for (let y = 4; y < innerHeight; y += 8) for (let x = 4; x < innerWidth; x += 8) { const e = document.elementFromPoint(x, y), n = e && !e.closest('.frame, .pad, .bubble') && e.closest('button, input, .panel, .composerWrap, .sidebar, .pageHeader'); if (n) out.add(n.id || n.className); } return [...out]; })) hit.add(id);
+    for (const [x, y] of [[0.3, 0.55], [0.6, 0.57], [0.8, 0.74], [0.55, 0.5], [0.5, 0.95]]) if (!await page.evaluate(([x, y]) => !!(document.elementFromPoint(x, y) || document.body).closest('.leave, .thumb, .bubble'), [x * width, y * height])) await page.touchscreen.tap(x * width, y * height);
+    await wait(400); check(!hit.size && await game() === before && await page.evaluate(() => document.body.classList.contains('playing')), `${width} x ${height}: while somebody plays nothing of the studio can be reached ${[...hit]}`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 }); await wait(400); await page.locator('#leave').tap(); await wait(500); await page.evaluate(() => Remi.app.open('hero')); await wait(400); await page.locator('.tool button.pick').nth(2).tap(); await wait(300);
+  check(await page.evaluate(() => Remi.app.now().hero.look) !== 'remi', 'back in the studio everything can be tapped again'); check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 async function thumbs(browser, url) {
   console.log('\n--- thumbs'); const errors = [], page = await open(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url); page.setDefaultTimeout(12000); await ready(page); await wait(500);
   await page.evaluate(() => { document.querySelectorAll('html, body').forEach((e) => { e.requestFullscreen = undefined; }); }); await page.locator('#play').tap(); await wait(900);
@@ -991,13 +1010,14 @@ async function faults(browser, url) {
     if (!ONLY || /^drawings(-desk)?$/.test(ONLY)) await drawings(browser, 'desk', { viewport: { width: 1280, height: 860 } }, url);
     if (!ONLY || /^drawings(-phone)?$/.test(ONLY)) await drawings(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'faults') await faults(browser, url);
-    for (const [w, h] of [[320, 523], [360, 515], [375, 508], [375, 485], [375, 602], [390, 619], [430, 694]]) if (!ONLY || ONLY === 'small' || ONLY === `small-${h}`) await small(browser, url, w, h);
+    for (const [w, h] of [[320, 523], [360, 515], [375, 508], [375, 485], [375, 602], [390, 619], [390, 664], [430, 694], [412, 732]]) if (!ONLY || ONLY === 'small' || ONLY === `small-${h}`) await small(browser, url, w, h);
     if (!ONLY || ONLY === 'small' || ONLY === 'nobody') await nobody(browser, url);
     if (!ONLY || ONLY === 'keyboard') { await keyboard(browser, url, 412, 874, 422); await keyboard(browser, url, 360, 640, 330); for (const left of [480, 500, 540, 580]) await keyboard(browser, url, 412, 800, left); }
     if (!ONLY || ONLY === 'menu') await menuOnce(browser, url);
     if (!ONLY || ONLY === 'tabs') await tabs(browser, url);
     if (!ONLY || ONLY === 'named') await named(browser, url);
     if (!ONLY || ONLY === 'thumbs') await thumbs(browser, url);
+    if (!ONLY || ONLY === 'misses') await misses(browser, url);
     if (!ONLY || ONLY === 'eyes') await eyes(browser, url);
     if (!ONLY || /^ask(-desk)?$/.test(ONLY)) await ask(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^ask(-phone)?$/.test(ONLY)) await ask(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);

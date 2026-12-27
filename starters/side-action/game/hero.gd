@@ -213,7 +213,7 @@ func state() -> Dictionary:
 		s.merge({"clip": "turn_away", "phase": "active" if t < feel.parry else "recovery", "t": clampf(t / float(feel.parry) if t < feel.parry else (t - feel.parry) / float(feel.parry_recovery), 0.0, 1.0)}, true)
 	elif _ring > 0 and st == "stand" and stick.x == 0 and shows("turned"):
 		s.merge({"clip": "turned", "phase": "active", "t": 1.0 - _ring / 18.0}, true)
-	if get("glad") == true and s.clip in ["idle", "land", "lift_light", "in_light"] and shows("cheer"):      # in Remi Studio he can dance
+	if get("glad") == true and (s.clip in ["idle", "land"] or _there_for > 66) and shows("cheer"):      # in Remi Studio he can dance: when the light is his
 		s.merge({"clip": "cheer", "phase": "loop", "t": round_at("cheer", steps, 100.0)}, true)
 	return s
 

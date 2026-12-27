@@ -283,15 +283,18 @@
   }
 
   var begun = -1000, ended = -1000;
+  /** While somebody plays, the studio lies dark behind the game: no thumb that slips off a button may reach anything there. It once made another game of the one that was played. */
+  function away(on) { document.querySelectorAll('.sidebar, .pageHeader, .ownRow, .panel, .composerWrap').forEach(function (n) { n.inert = on; }); }
   function play(on) {
     if (on) {
       if (!ready) return;
+      away(true);
       returnTo = document.activeElement; draw(false); begun = performance.now(); document.body.classList.add('playing'); Remi.frog.clear();
       Remi.game.send({ do: 'play' }); by('canvas').focus();
       var want = html.requestFullscreen || html.webkitRequestFullscreen;
       if (want) try { Promise.resolve(want.call(html)).then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) { /* the window is large enough too */ }
     } else {
-      document.body.classList.remove('playing'); ended = performance.now();
+      away(false); document.body.classList.remove('playing'); ended = performance.now();
       if (was.mode === 'pause') Remi.game.send({ do: 'play' });            // nobody finds the pause menu from out here
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
       by('canvas').focus({ preventScroll: true });

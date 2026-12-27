@@ -263,6 +263,8 @@ func _there() -> void:
 			break
 	check(game.mode == GameMain.Mode.WON and not hero.on_floor, "touching the flame wins, before he stands")
 	check(hero.take({"damage": 99, "dir": 1}) == "miss" and hero.hp > 0 and game.mode == GameMain.Mode.WON, "and who has won is not hurt any more")
+	var held := 0
 	for i in 90:
 		await physics_frame
-	check(hero.on_floor and hero.state().clip == "in_light", "he comes down and holds his blade into the light: %s" % hero.state().clip)
+		held += int(hero.on_floor and hero.state().clip == "in_light")
+	check(hero.on_floor and held > 10, "he comes down and holds his blade into the light: %d steps, then %s" % [held, hero.state().clip])
