@@ -164,7 +164,8 @@ static func _stream(id: String, complain: bool = true) -> AudioStream:
 			if song:
 				SndChip.loop_whole(_streams[id])
 		elif complain:
-			push_error("SndBox: there is no sound '%s'" % id)
+			var song_text := song and FileAccess.file_exists(path.get_basename() + ".txt")
+			push_error("SndBox: there is no sound '%s'%s" % [id, ". Make it from its text: godot --headless -s kit/sound/tools/make_sounds.gd -- %s, then --import" % path.get_file().get_basename() if song_text else ""])
 	return _streams.get(id)
 
 
