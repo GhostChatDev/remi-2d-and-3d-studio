@@ -4,6 +4,7 @@ extends TestKit
 ## There it must import, load every script and pass its own tests. What kit.json calls "slow" runs only in the arcade.
 
 const BAD: Array[String] = ["SCRIPT ERROR", "Parse Error", "\nERROR", "\nFAIL:"]
+const ENGINE: String = "The caller thread can't call the function `propagate_notification()`"
 const EMPTY: String = "config_version=5\n\n[application]\n\nconfig/name=\"kit alone\"\nconfig/features=PackedStringArray(\"4.7\", \"GL Compatibility\")\n\n[rendering]\n\nrenderer/rendering_method=\"gl_compatibility\"\ntextures/canvas_textures/default_texture_filter=0\n"
 const LOAD_ALL: String = """extends SceneTree
 func _init() -> void:
@@ -63,7 +64,11 @@ func one(kit: String) -> void:
 	_write(place + "/project.godot", EMPTY)
 	_write(place + "/load_all.gd", LOAD_ALL)
 	var start := Time.get_ticks_msec()
-	check(_clean(_godot(["--import"])), "%s: imports in an empty project with %s" % [kit, with_needs(kit)])
+	var first := _godot(["--import"])
+	if ENGINE in first:                    # Godot's own threads got in each other's way: a file is missing after it. A second import has to be clean
+		print("NOTE: %s: the engine stumbled over its threads, imported once more" % kit)
+		first = _godot(["--import"])
+	check(_clean(first), "%s: imports in an empty project with %s" % [kit, with_needs(kit)])
 	var loaded := _godot(["-s", "load_all.gd"])
 	var scripts := _files(place + "/kit", ".gd").size()
 	check(_clean(loaded) and "LOADED %d\n" % scripts in loaded, "%s: every one of %d scripts loads" % [kit, scripts])

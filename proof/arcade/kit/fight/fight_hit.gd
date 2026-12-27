@@ -14,6 +14,8 @@ enum Touch { NONE, HIT, BLOCK, ARMOR, THROW }
 static func meet(sim: FightSim, a: FightBody, b: FightBody) -> void:
 	var by_a: Touch = _touch(sim, a, b)
 	var by_b: Touch = _touch(sim, b, a)
+	if by_a == Touch.NONE and by_b == Touch.NONE:          # nearly always: nothing below would change anything
+		return
 	if by_a == Touch.THROW and by_b == Touch.THROW:
 		_break_throw(sim, a, b)
 		return

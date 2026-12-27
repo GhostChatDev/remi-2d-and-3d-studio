@@ -154,6 +154,7 @@ func _same_end() -> void:
 		var hits := [0]
 		hero.was_hurt.connect(func(_n: int) -> void: hits[0] += 1)
 		var bot := WayBot.new(game.room, limits.way(s.way))
+		bot.fights = a.hand == "fights"                    # the same hands: he may have come there only past them all
 		hero.control = bot.think
 		var n := 0
 		while game.mode == GameMain.Mode.PLAY and n < mini(int(a.time * 60.0) + 120, 3000):

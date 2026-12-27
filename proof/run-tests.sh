@@ -19,7 +19,7 @@ one() {
   (cd "$project" && timeout "${LIMIT:-300}" godot --headless --fixed-fps 60 -s "$rest") >"$log" 2>&1
   local code=$?
   if [ $code -eq 0 ] && grep -q '^RESULT: PASS' "$log" && ! grep -qE '^FAIL:|SCRIPT ERROR|Parse Error|^ERROR' "$log"; then
-    echo "ok   $1  $(grep -c '^PASS:' "$log") checks"; grep '^NOT CHECKED' "$log"; rm -f "$log"
+    echo "ok   $1  $(grep -c '^PASS:' "$log") checks"; grep -E '^NOT CHECKED|^MEASURED' "$log"; rm -f "$log"
   else
     echo "FAIL $1 (exit $code)"; grep -E '^FAIL:|SCRIPT ERROR|Parse Error|^ERROR|^RESULT' -A2 "$log" | head -40; rm -f "$log"; return 1
   fi

@@ -4,6 +4,8 @@ extends RefCounted
 ##   var log := NetReplay.of(match); log.save(NetReplay.LAST)      NetReplay.read(NetReplay.LAST) -> null when it cannot be read
 
 const LAST: String = "user://last_match.rep"
+
+static var last: String = LAST         # where save() and read() go when nobody names a file; a test gives its own, or two of them overwrite each other
 const FORMAT: int = 1
 const MOST_STEPS: int = 60 * 60 * 30
 
@@ -41,7 +43,7 @@ static func unpack(runs: PackedInt32Array) -> PackedInt32Array:
 	return out
 
 
-func save(path: String = LAST) -> Error:
+func save(path: String = last) -> Error:
 	var file := FileAccess.open_compressed(path, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
 	if file == null:
 		return FileAccess.get_open_error()
@@ -50,7 +52,7 @@ func save(path: String = LAST) -> Error:
 
 
 ## Null when there is no file or it is not a replay.
-static func read(path: String = LAST) -> NetReplay:
+static func read(path: String = last) -> NetReplay:
 	if not FileAccess.file_exists(path):
 		return null
 	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)

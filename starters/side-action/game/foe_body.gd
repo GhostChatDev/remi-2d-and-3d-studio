@@ -4,6 +4,7 @@ extends RefCounted
 
 const BODY: Dictionary = {
 	"moves": DrwFoeMoves.ALL, "poses": DrwFoeMoves.POSES,
+	"own_moves": GameMoves.FOE, "own_poses": GameMoves.FOE_POSES,      # how it takes a blow: moves.gd
 	"line": "#1c0e24",                  # round everything: dark, but never black
 	"head_still": {"at": 4, "till": 30, "step": 45, "px": [0.16, 0.97], "lies": [-48, 66]},      # the same face in every picture, px for px; only a real fall turns the head
 	"bones": {

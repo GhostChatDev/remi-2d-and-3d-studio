@@ -18,7 +18,8 @@ const HERO: Dictionary = {
 	"max_hp": 12,
 	"run_speed": 5.75, "run_steps": 5, "stop_steps": 4,
 	"jump_height": 138.0, "rise_steps": 20, "fall_ratio": 1.5, "apex_part": 0.5, "jump_cut": 0.35,
-	"dash_speed": 10.0, "dash_steps": 18, "air_dash_steps": 14, "dash_rest": 4,
+	"dash_speed": 10.0, "dash_steps": 18, "air_dash_steps": 14, "dash_rest": 4, "dash_safe": Vector2i(0, 11),      # in these steps of a dash nothing hurts him
+	"parry": 10, "parry_recovery": 9,              # so many steps after the tap on guard a blow is turned away, and so long he stands open if none came
 	"chain": ["cut_1", "cut_2", "cut_3"], "air_chain": ["air_1", "air_2", "air_3"],
 	"specials": {"up": "lift", "air_down": "drop", "crouch": "final", "air_up": "final"},
 }
@@ -27,9 +28,16 @@ const HERO: Dictionary = {
 ## clip: its picture (kit/draw/drw_moves.gd, or own_moves in hero_body.gd). startup: winds up, active: hits, recovery: open. box: from the feet, facing right.
 ## weight: "light", "mid", "heavy" or "finisher": how long the world stops, shake, sparks and sound all follow from it. cancel: from which step on what may start.
 const MOVES: Array[Dictionary] = [
+	{"name": "cut_2", "clip": "sword_2", "startup": 3, "active": 4, "recovery": 13, "box": Rect2i(0, -62, 94, 52), "weight": "mid", "damage": 2, "knock": 4.4, "lunge": 5.7, "lunge_in": 3, "cuts_shots": true,
+		"cancel": {"next": 9, "dash": 10, "jump": 10}, "cancel_hit": {"next": 8, "up": 6, "dash": 5, "jump": 6}},
+	{"name": "cut_3", "clip": "sword_3", "startup": 7, "active": 5, "recovery": 17, "box": Rect2i(-14, -92, 118, 96), "weight": "heavy", "damage": 4, "knock": 6.0, "launch": 6.0, "stun": 44, "lunge": 9.0, "lunge_in": 3, "cuts_shots": true,
+		"cancel": {"dash": 20}, "cancel_hit": {"up": 9, "crouch": 9, "dash": 9, "jump": 11}},
 	{"name": "final", "clip": "sword_final", "startup": 12, "active": 6, "recovery": 28, "box": Rect2i(-40, -120, 180, 156), "weight": "finisher", "damage": 12, "knock": 9.0, "launch": 11.0,
 		"freeze": 12, "shake": 0.24, "still": true, "cancel_hit": {"dash": 24, "jump": 24}},
 ]
+
+## What the last moment pays (hero.gd): for so many steps after a blow turned away or dashed through, his next blow does so many times the damage.
+const EDGE: Dictionary = {"steps": 50, "damage": 2.0, "knock": 5.0, "launch": 7.0, "light": ["5a2a10", "c8761c", "ffc23c", "fff0b0", "ffffff"]}      # light: of the blade in that blow
 
 ## The light that a blade, a hit and a dash leave: FxStyle (kit/feel/fx_style.gd). Five colours each, dark to light. signature: the blow that gets everything.
 const FEEL: Dictionary = {
@@ -80,18 +88,19 @@ const WAY_NEEDS: Array[String] = ["dash", "wall", "attack"]      # what the way 
 const HINTS: Dictionary = {
 	"a": {"press": ["act_right"], "until": "run", "wait": 60}, "b": {"press": ["act_jump"], "until": "jump", "wait": 20},
 	"c": {"press": ["act_attack"], "until": "attack"}, "h": {"press": ["act_up", "act_attack"], "until": "lift", "wait": 90}, "d": {"press": ["act_dash"], "until": "dash"}, "e": {"press": ["act_jump"], "until": "wall"},
+	"g": {"press": ["act_special"], "until": "parry", "when": "warn"},      # no place: shown while a foe near him winds up
 }
 
 ## The words on the title and at the end. keys: which button does what, in small letters below the name; "" for none.
 ## _touch: the same for whoever plays with thumbs.
 const WORDS: Dictionary = {
-	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT     UP + X LIFT     DOWN + X FINAL     C DASH     ESC PAUSE",
-	"won": "YOU ARE THERE", "lost": "DOWN", "again": "JUMP: AGAIN",
+	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT    UP + X LIFT    DOWN + X FINAL    C DASH    F GUARD    ESC PAUSE",
+	"won": "THE LIGHT IS YOURS", "lost": "DOWN", "again": "JUMP: AGAIN",
 	"begin_touch": "TAP TO PLAY", "keys_touch": "", "again_touch": "TAP: AGAIN",
 }
 
 ## The buttons on a phone, each one of a controller with the word that stands on it (kit/touch/tch_layout.gd): the way to walk and pause come by themselves.
-const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["B", "DASH"]]
+const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["B", "DASH"], ["LB", "GUARD"]]
 
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none
 
@@ -103,6 +112,10 @@ static func room() -> GameRoom:
 static func feel() -> ActFeel:
 	var f := ActFeel.preset(PRESET)
 	f.add(MOVES)
+	for blow: ActAttack in f.attacks.values():             # out of every blow into guard or dash: soon after a hit, a little later after a miss
+		var over := blow.startup + blow.active
+		blow.cancel = {"parry": over + 2, "dash": over + 2}.merged(blow.cancel) if blow.slam <= 0.0 else blow.cancel
+		blow.cancel_hit = blow.cancel_hit.merged({"parry": blow.startup + 2, "dash": blow.startup + 2}, false)
 	for key: String in HERO:
 		if not key in f:
 			push_error("GameData.HERO: ActFeel knows no '%s'" % key)

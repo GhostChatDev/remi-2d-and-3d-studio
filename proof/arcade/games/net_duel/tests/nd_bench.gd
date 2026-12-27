@@ -6,7 +6,9 @@ var game: NdGame
 
 
 func open_game() -> void:
-	NdSave.path = "user://test_net_duel.cfg"
+	var me: String = (get_script() as Script).resource_path.get_file().get_basename()      # files of its own for each test: they run side by side
+	NdSave.path = "user://%s.cfg" % me
+	NetReplay.last = "user://%s.rep" % me
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(NdSave.path))
 	NdSave.tour_steps = 0
 	NdSave.haul_steps = 0

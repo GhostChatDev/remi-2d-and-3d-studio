@@ -26,6 +26,7 @@ func go() -> void:
 	var args := OS.get_cmdline_user_args()
 	var part: String = args[0]
 	NdSave.path = "user://test_nh_%s.cfg" % part
+	NetReplay.last = "user://test_nh_%s.rep" % part
 	NdSave.name = part
 	var game := NhGame.new()
 	game.name = "Haul"
