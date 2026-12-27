@@ -15,7 +15,7 @@ var _held_for: String = ""            # what the big button is until it comes up
 
 func _init() -> void:
 	super()
-	_draws(GameKitchen.GUN.arm)
+	_draws(GameKitchen.ARM)
 	shot.connect(_kick)
 
 
@@ -53,12 +53,12 @@ func _buttons(held_: int) -> int:
 ## Gun or blade: the other one is on his back.
 func _draws(what: String) -> void:
 	arm.id = what
-	arm.back = GameData.WEAPON if what == GameKitchen.GUN.arm else GameKitchen.GUN.arm
+	arm.back = GameData.WEAPON if what == GameKitchen.ARM else GameKitchen.ARM
 
 
 ## While nothing can hurt him he shines, on and off, and is never half gone: on a small picture at night that is just when one looks for him.
 func show_picture() -> void:
-	_draws(GameData.WEAPON if st in ["attack", "parry"] and shoot_t == 0 else GameKitchen.GUN.arm)
+	_draws(GameData.WEAPON if st in ["attack", "parry"] and shoot_t == 0 else GameKitchen.ARM)
 	super()
 	var shines := modulate.a < 1.0
 	modulate = Color(2.6, 2.5, 2.3) if shines and not ActJuice.calm else (Color(1.5, 1.5, 1.45) if shines else Color.WHITE)
@@ -78,12 +78,32 @@ func _kick(charged: bool) -> void:
 	did["big" if charged else "shoot"] = did.get("big" if charged else "shoot", 0) + 1
 	if aim.y < -0.1:
 		did["shoot_up"] = did.get("shoot_up", 0) + 1
-	vel.x -= aim.x * float(gun.big if charged else gun.kick) * GameKitchen.TIMES.kick
+	var kind: Dictionary = GameKitchen.GUNS[GameKitchen.ARM]
+	if not charged:
+		_more(kind)
+	vel.x -= aim.x * float(gun.big if charged else gun.kick * float(kind.get("kick", 1.0))) * GameKitchen.TIMES.kick
 	if aim.y > 0.1 and not on_floor:
 		vel.y = minf(vel.y, -float(gun.lift) * aim.y * GameKitchen.TIMES.kick if charged else float(gun.brake))
 		_thrown = _thrown or charged
 		_fresh = true
 		_cut = false
+
+
+## A scattergun sends more than one, a rapid gun sways.
+func _more(kind: Dictionary) -> void:
+	var first: Variant = ActShots.current.list.back() if not ActShots.current.list.is_empty() else null
+	if first == null or first.owner != self:
+		return
+	if kind.has("sway"):
+		first.v = (first.v as Vector2).rotated(deg_to_rad(sin(steps * 1.7) * float(kind.sway)))
+	var many: int = kind.get("more", 1)
+	for i in many - 1:                                    # the first one flies straight, the others to both sides of it
+		var off := (i / 2 + 1) * (1.0 if i % 2 == 0 else -1.0) / float(many / 2)
+		var next: Dictionary = first.duplicate(true)
+		next.owner = self
+		next.done = {}
+		next.v = (first.v as Vector2).rotated(deg_to_rad(float(kind.fan) * 0.5 * off))
+		ActShots.current.list.append(next)
 
 
 ## Where the light leaves him: the tip of what he holds, in the picture that is shown. The shot itself begins at his hand, so nobody is too near for it.
@@ -94,7 +114,7 @@ func tip() -> Vector2:
 ## The shot flies in the line of the barrel, and begins beside his hand.
 func muzzle() -> Vector2:
 	var from := super()
-	if arm == null or arm.id != GameKitchen.GUN.arm or aim == Vector2.ZERO:
+	if arm == null or arm.id != GameKitchen.ARM or aim == Vector2.ZERO:
 		return from
 	var way := aim.normalized()
 	var mouth := arm.tip()

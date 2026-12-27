@@ -197,6 +197,11 @@ func _happened(e: Dictionary) -> void:
 			_sparks(where, way.x, e.level)
 			by.who.tell("hit", {"move": e.move, "weight": mini(e.level + 1, 4), "at": where, "push": way, "result": "parry", "other": other.who, "combo": 1})
 			SndBand.note(other.repels, 2)
+			if e.who == 0:                     # his own: said, seen, and a moment to answer in
+				_call("DEFLECT!", 26)
+				ActJuice.flash(0.16, GameData.COLOURS.light)
+				ActStep.slow(12, 0.45)
+			_flares.append({"at": where, "t": 0, "big": 2, "ring": true})
 		"sway":
 			learned["sway"] = learned.has("sway") or e.who == 0
 			ActStep.slow(14, 0.5)
@@ -308,6 +313,11 @@ func _draw_signs(c: Node2D) -> void:
 	for f in _flares:
 		if f.get("line", false):
 			_line(c, f)
+		elif f.get("ring", false):                       # it opens round the place where the blades met
+			var wide: float = 8.0 + f.t * 4.2
+			for i in 28:
+				var at: Vector2 = f.at + Vector2.from_angle(i * TAU / 28.0) * wide * Vector2(1.0, 0.8)
+				c.draw_rect(Rect2((at - Vector2.ONE).round(), Vector2(3, 3) if f.t < 5 else Vector2(2, 2)), GameData.COLOURS.ink if f.t < 3 else (GameData.COLOURS.light if i % 2 == 0 else GameData.COLOURS.goal))
 		elif f.get("shell", false):
 			var r: float = 26.0 + f.t * 1.5
 			for i in range(-6, 7):                       # half a ring before him

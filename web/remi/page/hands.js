@@ -45,11 +45,13 @@
 
   // --- what there is --------------------------------------------------------------------------------------------------------------------------
   // The lists behind the choices that are words, and what the two loudnesses are called: choices.json has no words for those.
-  var LISTS = { look: 'heroes', main: 'colours', second: 'colours', mood: 'moods', time: 'times', tune: 'tunes' }, OTHER = ['noises', 'moves', 'way'];
+  var LISTS = { look: 'heroes', main: 'colours', second: 'colours', mood: 'moods', time: 'times', tune: 'tunes', arm: 'arms', gun: 'guns' }, OTHER = ['noises', 'moves', 'way'];
   var LOUD = { music: ['The tune', 'silent', 'loud'], loud: ['Steps and blows', 'silent', 'loud'] };
   /** Parts of a game that are dials and choices: hero, world, feel, sound, and whatever this kind has besides. */
   var groups = function (game) { return Object.keys(game).filter(function (k) { return is(game[k]) && OTHER.indexOf(k) < 0; }); };
-  function names(game, group, k) { var of = LISTS[k] ? Object.keys(all[LISTS[k]]) : [game[group][k]]; return k === 'main' || k === 'second' ? ['own'].concat(of) : of; }
+  function names(game, group, k) { var of = LISTS[k] ? Object.keys(all[LISTS[k]]) : [game[group][k]]; return ['main', 'second', 'arm', 'gun'].indexOf(k) >= 0 ? ['own'].concat(of) : of; }
+  /** What he can hold stands in a game only once somebody gave it to him. */
+  function holds(game, g, k) { return g === 'hero' && (k === 'arm' && !game.bout || k === 'gun' && !!game.gun); }
   /** How far a dial goes: asked of choices.change itself, so there is no second list of limits. */
   var far = {};
   function limits(game, group, k) {
@@ -93,9 +95,10 @@
       var dials = [], picks = [];
       Object.keys(game[g]).forEach(function (k) {
         if (typeof game[g][k] === 'number') return dials.push(dial(game, g, k));
-        if (LISTS[k] === 'colours') return;
+        if (LISTS[k] === 'colours' || holds(game, g, k)) return;
         picks.push(k + ': ' + names(game, g, k).map(function (n) { var o = (all[LISTS[k]] || {})[n] || {}; return n + (o.zones ? ' (' + o.says + '; main = ' + o.zones[0][0] + ', second = ' + o.zones[1][0] + ')' : o.says ? ' (' + o.says + ')' : ''); }).join(', '));
       });
+      ['arm', 'gun'].forEach(function (k) { if (holds(game, g, k)) picks.push(k + (game[g][k] ? ' (now ' + game[g][k] + ')' : '') + ': ' + names(game, g, k).join(', ')); });
       if (has(game[g], 'main')) picks.push('main, second: own (as he is drawn), ' + Object.keys(all.colours).map(function (c) { return c + (all.colours[c].name.toLowerCase() === c ? '' : ' (' + all.colours[c].name.toLowerCase() + ')'); }).join(', '));
       out.push('"' + g + '" ' + picks.concat(dials.length ? [dials.join('; ')] : []).join('. '));
     });
@@ -117,7 +120,7 @@
   function halls(of) { return of.wide > all.room.wide && !of.open; }
   function drawn(game, of) {
     var out = [], room = game.room, bare = function (l) { return /^#+$/.test(l); }, y, end;
-    var left = room.reduce(function (n, l, i) { return n - (l === room[i - 1] || bare(l) ? 0 : l.length); }, 3500);      // a room full of things has fewer places written out
+    var left = room.reduce(function (n, l, i) { return n - (l === room[i - 1] || bare(l) ? 0 : l.length); }, 3440);      // a room full of things has fewer places written out
     for (y = 0; y < room.length; y = end) {
       for (end = y + 1; end < room.length && room[end] === room[y];) end++;
       var whole = bare(room[y]), at = whole ? '' : spots(room[y], of, false, halls(of));
@@ -296,7 +299,7 @@
     if (!is(v)) { no(quote(g, 30) + ' needs its parts by name: ' + list(now[g]) + '.'); return; }
     Object.keys(v).forEach(function (k) {
       var want = v[k], at, got;
-      if (!has(now[g], k)) { no('There is no ' + quote(k, 30) + ' in "' + g + '". There are: ' + list(now[g]) + '.'); return; }
+      if (!has(now[g], k) && !holds(now, g, k)) { no('There is no ' + quote(k, 30) + ' in "' + g + '". There are: ' + list(now[g]) + '.'); return; }
       if (typeof now[g][k] === 'number') {
         at = limits(now, g, k);
         if (!number(want)) { no('"' + k + '" needs a number from ' + at[0] + ' to ' + at[1] + '.'); return; }
@@ -306,7 +309,7 @@
         at = names(now, g, k); got = want;
         if (typeof want !== 'string' || at.indexOf(want) < 0) { no('For "' + k + '" there is no ' + quote(want, 30) + '. There are: ' + at.join(', ') + '.'); return; }
       }
-      if (got !== now[g][k]) { parts[g] = parts[g] || {}; parts[g][k] = got; }
+      if (got !== (now[g][k] || holds(now, g, k) && 'own')) { parts[g] = parts[g] || {}; parts[g][k] = got; }
     });
   }
   function ring(v, now, no, parts) {

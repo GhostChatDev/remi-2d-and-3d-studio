@@ -60,7 +60,7 @@
     var plain = C.plain(t).toLowerCase(), left = plain.replace(NEVER, ' ').replace(game.gun ? /$^/ : GUNS, ' '); if (game.halls && /\bwings?\b/.test(plain)) return false;
     return (left !== plain || SIZES.test(plain) && (left = left.replace(/\b(?:tiny|smaller|larger|taller|giant|fat|fatter|much)\b/g, ' '), true)) && left.split(/[^a-z]+/).every(function (w) { return !w || ROUND[w]; });
   }
-  function big(t, game) { return never(words.abroad(t) || t, game) || !(/\broom\b/.test(t) && /\b(empty|clear)\b/.test(t)) && (BIG.test(game.halls ? t.replace(/\bdouble jumps?\b|\b(?:save|rest) ?points?\b/gi, ' ') : t) || !game.gun && BOSS.test(t) || !!exact.whose(C.plain(t).toLowerCase())); }
+  function big(t, game) { if (wish.armed(C.plain(words.abroad(t) || t).toLowerCase(), game)) return false; return never(words.abroad(t) || t, game) || !(/\broom\b/.test(t) && /\b(empty|clear)\b/.test(t)) && (BIG.test(game.halls ? t.replace(/\bdouble jumps?\b|\b(?:save|rest) ?points?\b/gi, ' ') : t) || !game.gun && BOSS.test(t) || !!exact.whose(C.plain(t).toLowerCase())); }
 
   function known(text, changes) {
     text = named.apart(named.clear(text)).replace(/\b(rapid fire|machine gun|firing rate|fire rate|gun kicks?|(?:no|less|more|the) kick)\b/gi, 'gun less');
@@ -72,6 +72,7 @@
     if (has(changes, 'name')) t = nameless(t, changes.name.toLowerCase());
     if (UNSURE.test(t)) return false;
     if (!inked(t, changes)) return false;
+    if (has(changes, 'hero') && (has(changes.hero, 'arm') || has(changes.hero, 'gun'))) return true;      // wish.js, armed: it takes a sentence only when it knows every word
     return t.replace(/'/g, '').split(/[^a-z]+/).every(function (w) { return !w || USED[w] || halls && KEEPS[w] || bouts && BOUTS[w] || /^(s|t|x|px)$/.test(w); });
   }
   function inked(t, changes) {

@@ -149,8 +149,10 @@ func _data() -> void:
 		changes.append([needs.get_string() if needs != null else "const WAY_NEEDS", 'const WAY_NEEDS: Array[String] = %s' % _list(_needs())])
 	if not _all.ink(choices.hero).is_empty():
 		changes.append(["static var INK: Array = []  ", "static var INK: Array = %s  " % _list(_all.ink(choices.hero))])
-	if hero.arm != "saber":
-		changes.append(['static var WEAPON: String = "saber"', 'static var WEAPON: String = "%s"' % hero.arm])
+	if _all.arm(choices.hero) != "saber":
+		changes.append(['static var WEAPON: String = "saber"', 'static var WEAPON: String = "%s"' % _all.arm(choices.hero)])
+	if choices.has("gun") and _all.gun_of(choices.hero) != "pistol":
+		_edit("game/kitchen.gd", [['static var ARM: String = "pistol"', 'static var ARM: String = "%s"' % _all.gun_of(choices.hero)]])
 	if choices.has("things"):
 		changes.append(["const THINGS: Array = []  ", "const THINGS: Array = [\n%s]  " % "".join(choices.things.map(func(t: Dictionary) -> String: return "\t%s,\n" % JSON.stringify(t, "", false)))])
 	if choices.sound.tune == "none":
@@ -282,7 +284,7 @@ func _noises() -> void:
 		lines.append("\t\"%s\": %s," % [id, JSON.stringify(choices.noises[id], "", false)])
 	if not lines.is_empty():
 		_edit("game/sounds.gd", [["const MINE: Dictionary = {}", "const MINE: Dictionary = {\n%s}" % "\n".join(lines).trim_suffix(",")]])
-	_edit("game/hero.gd", [["\tSndLayers.listen(self) ", "\tSndLayers.listen(self, GameSounds.hero) "]])
+	_edit("game/hero.gd", [["\tSndLayers.listen(self, GameArmory.voice({})) ", "\tSndLayers.listen(self, GameArmory.voice(GameSounds.hero)) "]])
 	_edit("game/foe.gd", [["SndLayers.listen(f, {\"as\": \"foe\"})", "SndLayers.listen(f, GameSounds.foe)"]])
 
 

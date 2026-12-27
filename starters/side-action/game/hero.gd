@@ -18,6 +18,8 @@ var _framed: int = 0                  # steps in which the picture still holds h
 var _golden: bool = false             # the blow that spends the edge
 var _down_for: int = 0
 var _slides: float = 0.0              # px that a blow still pushes him to where it lands
+var _calls: int = 0                   # steps in which the name of his own blow stands over him
+var _says := Node2D.new()
 var _there_for: int = 0               # steps in which he has stood in the light
 
 
@@ -27,7 +29,7 @@ func _init() -> void:
 	SprSkin.wear(self, SprSheet.open("res://art/hero"))
 	arm = GameArm.give(self, GameData.WEAPON)              # what he holds: game/arms.json
 	FxFeel.wear(self, FxStyle.from(GameData.FEEL))         # light of the blade, sparks, dust, after-images, squash, camera
-	SndLayers.listen(self)                                 # steps, jumps, blows, landings
+	SndLayers.listen(self, GameArmory.voice({}))           # steps, jumps, blows, landings
 	SndBand.listen(self)                                   # the music rises with the fight
 	parried.connect(_turned)
 	_gold.show_behind_parent = true
@@ -36,6 +38,9 @@ func _init() -> void:
 	(_gold.material as ShaderMaterial).set_shader_parameter("rows", 1.0)
 	_gold.draw.connect(_draw_gold)
 	add_child(_gold)
+	_says.z_index = 30
+	_says.draw.connect(_draw_call)
+	add_child(_says)
 
 
 ## The tip is that of what he holds: the light of the blade ends there.
@@ -126,6 +131,10 @@ func _gain(steps_: int, slowly: float) -> void:
 ## The blow after it: once, and one weight heavier.
 func start_attack(attack_name: String) -> void:
 	super(attack_name)
+	if attack_name == "sign":
+		_calls = 54
+		ActJuice.burst(position + Vector2(0, -size.y * 0.5), 8, FxStyle.ramp(GameArmory.style(arm.id).get("light", GameData.FEEL.blade))[3])
+		ActStep.slow(8, 0.6)
 	_golden = edge > 0
 	if edge > 0:
 		edge = 0
@@ -142,6 +151,8 @@ func start_attack(attack_name: String) -> void:
 func _step() -> void:
 	edge = maxi(edge - 1, 0)
 	_ring = maxi(_ring - 1, 0)
+	_calls = maxi(_calls - 1, 0)
+	_says.queue_redraw()
 	_there_for = _there_for + 1 if there and on_floor else 0
 	_golden = _golden and st == "attack"
 	_down_for = _down_for + 1 if st == "dead" else 0
@@ -157,8 +168,17 @@ func _step() -> void:
 	if feels != null:
 		var light: Array = GameArmory.style(arm.id).get("light", [])
 		feels.trail.colours = FxStyle.ramp(GameData.EDGE.light if _golden else light) if _golden or not light.is_empty() else feels.style.blade
+	if st == "attack" and attack.name == "sign":
+		_sign()
 	if st == "attack" and on_floor and t == attack.startup + 1 and GameArmory.style(arm.id).get("ground", false) and attack.clip in ["sword_3", "sword_2"]:
 		_heavy_head()
+
+
+## His own blow: its name over his head, light on him while he winds up, and what it sends off.
+func _sign() -> void:
+	var sign: Dictionary = GameArmory.SIGNS[arm.id]
+	if t == attack.startup + 1 and sign.has("wave"):
+		GameWave.send(self, sign.wave)
 
 
 ## It comes down: the floor shakes, dust goes off to both sides, and light runs over the stones.
@@ -209,6 +229,9 @@ func state() -> Dictionary:
 	elif there and on_floor and shows("lift_light"):
 		var up := _there_for < 48
 		s.merge({"clip": "lift_light" if up else "in_light", "phase": "active" if up else "loop", "t": _there_for / 48.0 if up else round_at("in_light", steps, 90.0)}, true)
+	elif st == "attack" and attack.name == "sign" and arm.id == "twins" and s.phase == "active":      # five cuts, each a picture of its own
+		var part: float = float(s.t) * 5.0
+		s.merge({"clip": ["flick_1", "flick_2", "mow", "flick_2", "flick_1"][mini(int(part), 4)], "t": fmod(part, 1.0)}, true)
 	elif st == "parry" and shows("turn_away"):
 		s.merge({"clip": "turn_away", "phase": "active" if t < feel.parry else "recovery", "t": clampf(t / float(feel.parry) if t < feel.parry else (t - feel.parry) / float(feel.parry_recovery), 0.0, 1.0)}, true)
 	elif _ring > 0 and st == "stand" and stick.x == 0 and shows("turned"):
@@ -232,3 +255,10 @@ func _draw_gold() -> void:
 	_gold.draw_set_transform_matrix((skin as SprSkin).transform)        # as he is pressed and pushed
 	for off: Vector2 in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 		(skin as SprSkin).sheet.draw(_gold, s.clip, s.phase, s.t, off, s.facing < 0, GameData.COLOURS.goal)
+
+
+func _draw_call() -> void:
+	if _calls > 0:
+		var light: PackedColorArray = FxStyle.ramp(GameArmory.style(arm.id).get("light", GameData.FEEL.blade))
+		_says.scale = Vector2(2, 2)
+		ActText.write(_says, Vector2(0, roundf((-size.y * 1.72 - minf(54 - _calls, 8)) * 0.5)), GameArmory.SIGNS[arm.id].call, light[4] if _calls > 46 else light[3], true)

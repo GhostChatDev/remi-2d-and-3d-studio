@@ -1,6 +1,54 @@
 {
  "about": "Written by tools/make_choices.py. Change it there.",
- "version": 6,
+ "version": 7,
+ "arms": {
+  "saber": {
+   "name": "Sword",
+   "says": "three quick cuts"
+  },
+  "great": {
+   "name": "Bell sword",
+   "says": "slow, and the floor shakes"
+  },
+  "twins": {
+   "name": "Twin daggers",
+   "says": "six cuts in a row"
+  },
+  "spear": {
+   "name": "Spear",
+   "says": "long, keeps them away"
+  },
+  "hammer": {
+   "name": "Hammer",
+   "says": "two blows, the strongest"
+  },
+  "scythe": {
+   "name": "Scythe",
+   "says": "pulls them to you"
+  },
+  "pencil": {
+   "name": "Giant pencil",
+   "says": "Remi's own"
+  }
+ },
+ "guns": {
+  "pistol": {
+   "name": "Pistol",
+   "says": "quick and straight"
+  },
+  "scatter": {
+   "name": "Scattergun",
+   "says": "five at once, near"
+  },
+  "rifle": {
+   "name": "Light rifle",
+   "says": "slow, goes through them"
+  },
+  "whirl": {
+   "name": "Rapid gun",
+   "says": "never stops"
+  }
+ },
  "things": {
   "since": 6,
   "most": 6,

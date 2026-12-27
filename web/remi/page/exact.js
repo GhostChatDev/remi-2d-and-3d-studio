@@ -198,6 +198,7 @@
     if (was.halls && now.halls) Object.keys(now.halls).forEach(function (k) { to(was.halls[k], now.halls[k], all.games[now.kind].halls[k][0]); });
     if (was.gun && now.gun) Object.keys(now.gun).forEach(function (k) { to(was.gun[k], now.gun[k], all.games[now.kind].gun[k][0]); });
     to(all.heroes[was.hero.look].name, all.heroes[now.hero.look].name);
+    (function (a, b) { if (a !== b && (was.hero.look === now.hero.look || now.hero.arm)) out.push('Weapon: ' + all.arms[b].name); })(armOf(was.hero), armOf(now.hero)); if (was.hero.gun !== now.hero.gun) out.push('Gun: ' + all.guns[now.hero.gun || 'pistol'].name);
     ['main', 'second'].forEach(function (k, i) { if (was.hero[k] !== now.hero[k]) out.push(all.heroes[now.hero.look].zones[i][0] + (tint(was.hero[k]) === PAINTED ? ': ' + tint(now.hero[k]) + ' now' : tint(now.hero[k]) === PAINTED ? ': as painted again' : ' ' + tint(was.hero[k]) + ' to ' + tint(now.hero[k]))); });
     to(all.times[was.world.time].name, all.times[now.world.time].name); to(all.moods[was.world.mood].name, all.moods[now.world.mood].name);
     Object.keys(all.feel).forEach(function (k) { to(was.feel[k], now.feel[k], all.feel[k].name); });
@@ -215,6 +216,7 @@
     });
     return out;
   }
+  function armOf(h) { return h.arm || all.heroes[h.look].arm; }
   function receipt(was, now) { var out = lines(was, now); return out.length < 4 ? out.join(', ') : out.slice(0, 2).join(', ') + ' and ' + (out.length - 2) + ' more'; }
 
   Remi.exact = { whose: whose, dial: dial, things: things, counts: counts, tell: tell, lines: lines, receipt: receipt };

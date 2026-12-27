@@ -370,6 +370,7 @@
   function one(raw, now) {
     var t = choices.plain(raw).toLowerCase().replace(WHYNOT, '$1$2').replace(/\bwhy not\b/, '').replace(/\b(?:do not|don'?t|not) ((?:\w+ ){1,2})so\b/, '$1not so').replace(FEW, 'less ').replace(/[.!?\s]+$/, '').trim(), found, look, colour, mood, time;
     if (!t) return null;
+    if ((found = armed(t, now))) return found;
     t = t.replace(SODARK, 'too $1');
     t = named.hardjump(t);
     GRUMBLE.forEach(function (g) { t = t.replace(g[0], g[1]); }); TOO.forEach(function (w) { t = t.replace(w[0], w[1]); }); t = became(t);
@@ -499,6 +500,7 @@
   /** "Undo and make it night": first the one, then the other, and that is one tap after the other for whoever does it. */
   var AND = /^(?:undo|take (?:that|it) back|go back)(?: (?:that|it|this))?(?: and then|,? and|,? then|,) (?!undo\b|please\b|pls\b|thanks?\b|thank you|sorry\b|(?:it|that|this) (?:was|is|looks?|looked)\b|i (?:liked?|want(?:ed)? it|don)|my mistake|oops)(\S.+)$/i;
   function plain(text, now, how) {
+    var held = armed(low(text).replace(/[\s.!?]+$/, ''), now); if (held) return whole(held);      // before the words that nothing here can do: a sword he can have now
     if (now.gun) how = Object.assign({}, how, { gun: true });
     if (now.halls) how = Object.assign({}, how, { halls: true });
     if (now.bout) {
@@ -659,6 +661,18 @@
     return out;
   }
 
-  Remi.wish = wish;
+  /** "give him a hammer", "a spear please": what he holds. Only when nothing else is asked for in the same breath. */
+  var ARMED = [[/\b(?:great ?swords?|big swords?|huge swords?|bell ?swords?|cleavers?)\b/, 'great'], [/\b(?:daggers?|kni(?:fe|ves)|twin blades?)\b/, 'twins'], [/\b(?:spears?|lances?)\b/, 'spear'], [/\b(?:war ?)?hammers?\b/, 'hammer'], [/\bscythes?\b/, 'scythe'], [/\bgiant pencil\b/, 'pencil'], [/\b(?:swords?|sab(?:er|re)s?|katanas?)\b/, 'saber']],
+    GUNNED = [[/\b(?:shot ?guns?|scatter ?guns?)\b/, 'scatter'], [/\b(?:rifles?|snipers?)\b/, 'rifle'], [/\b(?:mini ?guns?|rapid ?guns?)\b/, 'whirl'], [/\bpistols?\b/, 'pistol']];
+  var REST = /^(?:(?:please|pls|can|could|you|i|he|she|we|him|her|the|my|a|an|with|to|and|want|wants|needs?|would|like|give|gives|gets?|use|uses|take|takes|have|has|holds?|carry|carries|make|let|play|pick|choose|change|switch|swap|his|weapon|gun|hero|instead|now|as|into|for|me|some|new|it|sword) ?)*$/;
+  function armed(t, now) {
+    var hit = null; (now.gun ? GUNNED : []).concat(now.bout ? [] : ARMED).some(function (a) { if (!a[0].test(t)) return false; hit = a; return true; });
+    if (!hit || !REST.test(t.replace(new RegExp(hit[0].source, 'g'), ' ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim())) return null;
+    var gun = !!all.guns[hit[1]], about = (gun ? all.guns : all.arms)[hit[1]], hero = {};
+    hero[gun ? 'gun' : 'arm'] = hit[1] === (gun ? 'pistol' : all.heroes[now.hero.look].arm) ? 'own' : hit[1];
+    return { changes: { hero: hero }, says: about.name + ': ' + about.says + '.' };
+  }
+
+  wish.armed = armed; Remi.wish = wish;
   if (node) module.exports = wish;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
