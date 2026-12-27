@@ -7,8 +7,8 @@
    "says": "a room, foes, and a way to the light",
    "since": 1,
    "room": true,
-   "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes.",
-   "keys": "Arrows walk, Z or space jumps, X hits, C dashes"
+   "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes, F guards.",
+   "keys": "Arrows walk, Z or space jumps, X hits, C dashes, F guards"
   },
   "endless-run": {
    "name": "Endless run",
