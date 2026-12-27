@@ -41,7 +41,7 @@ test('a copy of the studio as one file', { skip }, async (t) => {
     // What a command makes anew: allowed only while the text or code it is made from is in the copy.
     const madeFrom = (f) => {
       const [, place] = f.match(/^((?:(?:proof\/arcade\/kit\/world|showcase\/[^/]+)\/places|tools\/pictures\/tests\/data\/skies)\/[^/]+\/)[^/]+\.webp$/) || [];
-      const [, band] = f.match(/^(proof\/arcade\/kit\/sound\/bands\/[^/]+)\.res$/) || [];
+      const [, band] = f.match(/^(proof\/arcade\/kit\/sound\/(?:bands|songs)\/[^/]+)\.(?:res|wav)$/) || [];
       const [, figure] = f.match(/^((?:showcase\/[^/]+\/art|proof\/arcade\/kit\/paint\/cast)\/[^/]+\/)(figure\.json|paint\.webp)$/) || [];
       if (place) return [place + 'place.txt', 'tools/pictures/place.py'];
       if (figure) return [figure + 'figure.txt', 'tools/pictures/pnt_make.py'];

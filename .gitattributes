@@ -21,6 +21,9 @@ showcase/*/art/*/paint.webp export-ignore
 proof/arcade/kit/paint/cast/*/figure.json export-ignore
 proof/arcade/kit/paint/cast/*/paint.webp export-ignore
 proof/arcade/kit/sound/bands/*.res export-ignore
+proof/arcade/kit/sound/songs/*.wav export-ignore
+# the start `adventure` plays this one
+proof/arcade/kit/sound/songs/town.wav -export-ignore
 proof/relay-yard/sound/*.wav export-ignore
 proof/ember-post/sound/music.wav export-ignore
 # git writes the commit into it when it makes such a copy.

@@ -1,7 +1,7 @@
 """A figure of cast.py in every move of a drawn body: python3.13 bake.py <who> <bones.json> <out folder> part=0/4 [clips=idle,run] [at=run:loop:3,idle:loop:0: only these] [armed=1: the weapon is in the picture, not laid in by the game]
 bones.json: godot --headless -s kit/draw/tools/bones.gd -- body=res://game/hero_body.gd shown=1 out=bones.json"""
 from cast import *
-from move import HELD, HERE, Moved
+from move import HELD, HERE, Moved, thinned
 import motion, pickle
 
 LIFT = 0.11                                                  # brighter than on the sheet of the design: the halls of the games are dark
@@ -51,6 +51,7 @@ def aimed(step, phase, u):
 if __name__ == '__main__':
     who, book, out = sys.argv[1:4]; o = dict(a.split('=') for a in sys.argv[4:]); i, n = (int(q) for q in o.get('part', '0/1').split('/')); T = time.time()
     said = json.load(open(book)); jobs = [(c, p, k) for c in said['clips'] for p in said['clips'][c] for k in range(len(said['clips'][c][p]))]
+    keep = thinned(said); jobs = [j for j in jobs if j[2] in keep[j[0], j[1]]]
     if 'at' in o: jobs = [(c, p, int(k)) for c, p, k in (q.split(':') for q in o['at'].split(','))]
     if 'clips' in o: jobs = [j for j in jobs if j[0] in o['clips'].split(',')]
     m, colours, face, inks = opened(who, bare='armed' not in o); W, H, UP = 420, 400, 255; stage = Stage([p[:4] for p in m.parts], LOOK, (0, 0, (UP - H / 2) / K), H / K, W, H, 3, key=(0.10, 0.80, 0.60), rim=(-0.9, 0.35, -0.55), threads=int(o.get('threads', 1))); done = {}; t = time.time(); names = [p[0] for p in m.parts]; m.face = names.index('mask' if 'mask' in names and False else 'face'); m.brow = {i for i, q in enumerate(names) if q.startswith('hair')}

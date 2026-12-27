@@ -1,7 +1,7 @@
 """Bones for a dressed figure in its rest pose, and which of them carry each piece. The angles come from the drawn moves (kit/draw/tools/bones.gd), so that he moves just as the game was tuned.
 Here x is ahead and -y is his right side, as in ../figure/motion.py; the wardrobe looks to -y."""
+from wardrobe import V                                       # first: it knows where ../figure is
 import motion, numpy as np
-from wardrobe import V
 
 motion.M = 0.0235                                            # metres for one px of the drawn hero: the longer legs of these figures
 motion.CHAINS.update(tails=3, cape=3, mane=4, sash=4)
@@ -50,6 +50,19 @@ def said(step, last=None):
     for i in range(3): s[f'cape_{i}'] = [0, 0, max(t[min(i, 1)] * 0.75 + a[min(i, len(a) - 1)] * 0.15, min(lean, 90) + 4 - 9 * i)]
     for i in range(4): s[f'mane_{i}'] = [0, 0, max(s[f'mane_{i}'][2], min(lean, 90) + 12 - 8 * i)]
     return s
+
+
+def thinned(said, gap=2):
+    """Thirty pictures in a second: of two that stand less than `gap` steps apart the later one goes, but never the first of a phase, nor the last. What stays is shown longer."""
+    out = {}
+    for clip, phases in said['clips'].items():
+        for phase, steps in phases.items():
+            when, long, keep = said['sheet']['times'][clip][phase], said['sheet']['steps'][clip][phase], []
+            for i in range(len(steps)):
+                at = round(when[i] * long + 0.49)
+                if not keep or at - keep[-1][1] >= gap or i == len(steps) - 1 and phase != 'loop': keep.append((i, at))
+            out[clip, phase] = [i for i, _ in keep]
+    return out
 
 
 class Moved:
