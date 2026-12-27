@@ -66,6 +66,8 @@ static func wear_one(event: String, how: Variant) -> bool:
 			book[key] = ("own_%s %s" % [event, WEIGHTS.get(w, "")]).strip_edges() + (" | tail_" + w if event == "hit" else "")
 	if stream != null:
 		SndLayers.add("own_" + event, stream, db)
+	elif event in ["swing", "hit"]:
+		GameArmory.voice(hero)                         # that of his weapon again
 	return true
 
 

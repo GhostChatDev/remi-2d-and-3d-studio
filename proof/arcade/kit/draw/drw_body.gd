@@ -135,6 +135,8 @@ func paint(s: Dictionary, size: Vector2i, feet: Vector2, which: String = "all") 
 		var dim: float = -float(data.get("far", 0.42)) if side == "_f" else 0.0
 		for part: Dictionary in group.parts:
 			_part(ink, part, on, side, dim, s, feet)
+	if data.has("touch"):                   # white touches beside the line: "touch": "#fffaf0"
+		ink.touch(data.touch)
 	ink.outline()
 	return ink
 

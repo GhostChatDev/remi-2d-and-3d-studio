@@ -9,6 +9,7 @@ extends RefCounted
 
 const BODY: Dictionary = {
 	"line": "#132b27",
+	"touch": "#fffaf0",                 # a few white touches beside that line, where the light falls
 	"bones": {
 		"thigh": 13.5, "shin": 14.0, "ankle": 3.0,         # short legs, long feet: a frog
 		"upper": 10.0, "lower": 10.5,

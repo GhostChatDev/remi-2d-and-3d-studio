@@ -86,6 +86,54 @@ func stamp(rows: Array, at: Vector2, colours: Dictionary) -> void:
 				dot(at + Vector2(x, y), colours[rows[y][x]])
 
 
+## A few white touches right beside the dark line, where the lamp falls: on edges that look up, and on long ones that look to the left. Before outline().
+## An edge may climb or fall by one pixel from step to step; it needs `least` of them, gets a short touch near its beginning and, when it is long, a dot after it.
+func touch(colour: String, least: int = 7) -> void:
+	var white := Color(colour).to_abgr32()
+	var old := pixels.duplicate()
+	for down: bool in [false, true]:                    # along x (they look up), then along y (they look to the left)
+		var from := _used.position.y if down else _used.position.x
+		var to := mini(_used.end.y, size.y) if down else mini(_used.end.x, size.x)
+		var low := maxi(_used.position.x if down else _used.position.y, 1)
+		var high := mini(_used.end.x, size.x) if down else mini(_used.end.y, size.y)
+		var open: Array[PackedInt32Array] = []             # edges that still go on, as places in `pixels`
+		var last: PackedInt32Array = []
+		for a in range(maxi(from, 0), to + 1):
+			var found: Array[PackedInt32Array] = []
+			var at: PackedInt32Array = []
+			if a < to:
+				for b in range(low, high):
+					var i := a * size.x + b if down else b * size.x + a
+					var before := 1 if down else size.x
+					if old[i] == 0 or old[i - before] != 0 or i + before * 2 >= old.size() or old[i + before] == 0 or old[i + before * 2] == 0:
+						continue
+					var one: PackedInt32Array = []
+					for k in last.size():
+						if absi(last[k] - b) <= 1 and not open[k].is_empty():
+							one = open[k]
+							open[k] = PackedInt32Array()
+							break
+					one.append(i)
+					found.append(one)
+					at.append(b)
+			for done in open:
+				_touch(done, white, least + (4 if down else 0))
+			open = found
+			last = at
+
+
+func _touch(edge: PackedInt32Array, white: int, least: int) -> void:
+	var n := edge.size()
+	if n < least:
+		return
+	var first := maxi(n / 6, 1)
+	var many := clampi(n * 3 / 10, 2, 8)
+	for i in range(first, first + many):
+		pixels[edge[i]] = white
+	if n > 14:
+		pixels[edge[first + many + 1]] = white
+
+
 ## The dark line round everything. Last.
 func outline() -> void:
 	var old := pixels.duplicate()

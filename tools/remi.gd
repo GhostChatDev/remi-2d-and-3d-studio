@@ -284,7 +284,7 @@ func _noises() -> void:
 		lines.append("\t\"%s\": %s," % [id, JSON.stringify(choices.noises[id], "", false)])
 	if not lines.is_empty():
 		_edit("game/sounds.gd", [["const MINE: Dictionary = {}", "const MINE: Dictionary = {\n%s}" % "\n".join(lines).trim_suffix(",")]])
-	_edit("game/hero.gd", [["\tSndLayers.listen(self) ", "\tSndLayers.listen(self, GameSounds.hero) "]])
+	_edit("game/hero.gd", [["\tSndLayers.listen(self, GameArmory.voice({})) ", "\tSndLayers.listen(self, GameArmory.voice(GameSounds.hero)) "]])
 	_edit("game/foe.gd", [["SndLayers.listen(f, {\"as\": \"foe\"})", "SndLayers.listen(f, GameSounds.foe)"]])
 
 

@@ -29,7 +29,7 @@ func _init() -> void:
 	SprSkin.wear(self, SprSheet.open("res://art/hero"))
 	arm = GameArm.give(self, GameData.WEAPON)              # what he holds: game/arms.json
 	FxFeel.wear(self, FxStyle.from(GameData.FEEL))         # light of the blade, sparks, dust, after-images, squash, camera
-	SndLayers.listen(self, GameArmory.SOUNDS.get(GameData.WEAPON, {}))                                 # steps, jumps, blows, landings
+	SndLayers.listen(self, GameArmory.voice({}))           # steps, jumps, blows, landings
 	SndBand.listen(self)                                   # the music rises with the fight
 	parried.connect(_turned)
 	_gold.show_behind_parent = true

@@ -4,7 +4,8 @@ import colorsys
 
 import numpy as np
 
-FINE = 5                                 # so many rays across one pixel
+FINE = 4                                 # so many rays across one pixel
+GLOW = 2                                 # and so many of the light
 LIGHT = np.array([-0.45, -0.50, 0.74]) / np.linalg.norm([-0.45, -0.50, 0.74])
 STEPS = (0.16, 0.42, 0.80, 0.95)         # how light a place is, from one tone to the next
 
@@ -23,34 +24,104 @@ def ramp(colour):
     return np.array(out, dtype=np.uint8)
 
 
-def rays(spots, normals, which, wide, high, left, low, px):
-    """The nearest triangle under each ray: its colour, light and depth."""
-    w, h = wide * FINE, high * FINE
-    depth, colour, light = np.full((h, w), np.inf), np.full((h, w), -1), np.zeros((h, w))
-    p = np.empty((len(spots), 3, 3))
-    p[..., 0], p[..., 1], p[..., 2] = (spots[..., 0] * px - left) * FINE, (low + high - spots[..., 2] * px) * FINE, spots[..., 1] * px
-    for t, n, c in zip(p, normals, which):
-        (x0, y0), (x1, y1) = np.floor(t[:, :2].min(0)).astype(int), np.ceil(t[:, :2].max(0)).astype(int) + 1
-        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, w), min(y1, h)
-        a, b, d = t[:, :2]
-        area = (b[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (b[1] - a[1])
-        if x0 >= x1 or y0 >= y1 or abs(area) < 1e-9:
-            continue
-        x, y = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
-        v = ((x - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (y - a[1])) / area
-        u = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / area
-        inside = (v >= -1e-6) & (u >= -1e-6) & (u + v <= 1 + 1e-6)
-        z = t[0, 2] + v * (t[1, 2] - t[0, 2]) + u * (t[2, 2] - t[0, 2])
+def lay(p, depth, extra, more):
+    """Lays triangles p (x, y in rays; z: how far) over what is there: the nearest wins. more(i, v, u) says what a ray sees of triangle i."""
+    h, w = depth.shape
+    x0y0, x1y1 = np.floor(p[..., :2].min(1)).astype(int), np.ceil(p[..., :2].max(1)).astype(int) + 1
+    ab, ac = p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]
+    area = ab[:, 0] * ac[:, 1] - ac[:, 0] * ab[:, 1]
+    for i in np.nonzero((np.abs(area) > 1e-9) & (x1y1[:, 0] > 0) & (x1y1[:, 1] > 0) & (x0y0[:, 0] < w) & (x0y0[:, 1] < h))[0]:
+        (x0, y0), (x1, y1) = np.maximum(x0y0[i], 0), np.minimum(x1y1[i], (w, h))
+        a = p[i, 0]
+        x, y = np.arange(x0, x1) + 0.5 - a[0], (np.arange(y0, y1) + 0.5 - a[1])[:, None]
+        v, u = (x * ac[i, 1] - ac[i, 0] * y) / area[i], (ab[i, 0] * y - x * ab[i, 1]) / area[i]
+        z = a[2] + v * ab[i, 2] + u * ac[i, 2]
         part = (slice(y0, y1), slice(x0, x1))
-        near = inside & (z < depth[part])
+        near = (v >= -1e-6) & (u >= -1e-6) & (u + v <= 1 + 1e-6) & (z < depth[part])
         if near.any():
-            normal = n[0] + v[..., None] * (n[1] - n[0]) + u[..., None] * (n[2] - n[0])
-            normal /= np.maximum(np.linalg.norm(normal, axis=-1, keepdims=True), 1e-9)
-            depth[part][near], colour[part][near], light[part][near] = z[near], c, (normal @ LIGHT)[near] * 0.5 + 0.5
-    return depth, colour, light
+            depth[part][near] = z[near]
+            if more:
+                more(i, part, near, v, u)
 
 
-def paint(depth, colour, light, ramps, glow, step):
+SIDE = np.cross([0.0, 0.0, 1.0], LIGHT) / np.linalg.norm(np.cross([0.0, 0.0, 1.0], LIGHT))
+RISE = np.cross(LIGHT, SIDE)
+
+
+def rays(spots, normals, which, wide, high, left, low, px, base=None):
+    """What each ray sees: how far, which colour, how light, and the shadows that things throw. base: what stood still is there already."""
+    w, h = wide * FINE, high * FINE
+    if base is None:
+        depth, colour, light, dark = np.full((h, w), np.inf), np.full((h, w), -1), np.zeros((h, w)), None
+    else:
+        depth, colour, light, dark = (a.copy() for a in base)
+    p = np.stack([(spots[..., 0] * px - left) * FINE, (low + high - spots[..., 2] * px) * FINE, spots[..., 1] * px], -1)
+    towards = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])[:, 2] if len(p) else np.zeros(0)
+
+    def more(i, part, near, v, u):
+        n = normals[i]
+        normal = n[0] + v[..., None] * (n[1] - n[0]) + u[..., None] * (n[2] - n[0])
+        normal /= np.maximum(np.linalg.norm(normal, axis=-1, keepdims=True), 1e-9)
+        colour[part][near], light[part][near] = which[i], (normal @ LIGHT)[near] * 0.5 + 0.5
+    front = np.nonzero(towards != 0)[0]
+    lay(p[front], depth, None, lambda i, *a: more(front[i], *a))
+    q = spots * px                                              # and once more as the light sees it, GLOW rays across one pixel
+    size = (int(np.linalg.norm([wide, high]) * 1.6) + 8) * GLOW
+    s = np.stack([q @ SIDE * GLOW + size / 2, size / 2 - (q - [0, 0, low + high / 2]) @ RISE * GLOW, -(q @ LIGHT)], -1)
+    if dark is None:
+        dark = np.full((size, size), np.inf)
+    lay(s, dark, None, None)
+    return depth, colour, light, dark
+
+
+def shadows(depth, dark, wide, high, left, low):
+    """Which rays end where the light does not come."""
+    h, w = depth.shape
+    x, z = np.meshgrid((np.arange(w) + 0.5) / FINE + left, low + high - (np.arange(h) + 0.5) / FINE)
+    seen = np.isfinite(depth)
+    q = np.stack([x, np.where(seen, depth, 0), z], -1)
+    size = len(dark)
+    a, b = np.clip((q @ SIDE * GLOW + size / 2).astype(int), 0, size - 1), np.clip((size / 2 - (q - [0, 0, low + high / 2]) @ RISE * GLOW).astype(int), 0, size - 1)
+    return seen & (-(q @ LIGHT) - dark[b, a] > 3.0)
+
+
+def white_line(who, far, tone, step):
+    """The fine white line inside, as in a tattoo: along the edges that look to the light, right beside the dark line, only where there is room, and only a touch of it."""
+    h, w = who.shape
+    out = np.zeros((h, w), dtype=bool)
+    for dy, dx in ((1, 0), (0, 1)):                             # under an upper edge, right of a left one
+        def back(a, n, fill):
+            b = np.full_like(a, fill)
+            b[dy * n:, dx * n:] = a[:h - dy * n, :w - dx * n]
+            return b
+        def on(a, n, fill):
+            b = np.full_like(a, fill)
+            b[:h - dy * n, :w - dx * n] = a[dy * n:, dx * n:]
+            return b
+        behind, deep = back(who, 1, -1), np.where(np.isfinite(far), far, 1e9)
+        edge = (behind != who) & ((behind == -1) | (back(deep, 1, 1e9) - deep > step))
+        room = (on(who, 1, -1) == who) & (on(who, 2, -1) == who)
+        line = (who >= 0) & edge & room & (tone >= 2)
+        ways, open_ = [], {}                                    # an edge may climb or fall by one pixel from step to step
+        for a in range(w if dy else h):
+            new = {}
+            for b in np.nonzero(line[:, a] if dy else line[a])[0]:
+                one = next((open_.pop(b + s) for s in (0, -1, 1) if b + s in open_), [])
+                one.append((b, a) if dy else (a, b))
+                new[b] = one
+            ways += open_.values()
+            open_ = new
+        for way in [*ways, *open_.values()]:
+            n = len(way)
+            if n >= (6 if dy else 9):                           # a short touch near its beginning, and a dot after it when it is long: more would be chalk
+                first, many = max(n // 8, 1), min(max(n * 3 // 10, 3), 12)
+                for q in way[first:first + many] + (way[first + many + 1:first + many + 3] if n > 16 else []):
+                    out[q] = True
+    return out
+
+
+def paint(depth, colour, light, shaded, ramps, glow, step):
+    shaded = shaded.reshape(shaded.shape[0] // FINE, FINE, -1, FINE).mean((1, 3)) > 0.5
     h, w = depth.shape[0] // FINE, depth.shape[1] // FINE
     blocks = lambda a: a.reshape(h, FINE, w, FINE).swapaxes(1, 2).reshape(h, w, -1)
     depth, colour, light = blocks(depth), blocks(colour), blocks(light)
@@ -61,11 +132,11 @@ def paint(depth, colour, light, ramps, glow, step):
     some = np.maximum(mine.sum(-1), 1)
     shade = np.where(mine, light, 0).sum(-1) / some
     far = np.where(full, np.where(mine, np.where(np.isfinite(depth), depth, 0), 0).sum(-1) / some, np.inf)
-    held = np.where(mine & np.isfinite(depth), depth, np.nan)
-    with np.errstate(all="ignore"):
-        lean = np.where(full, np.nan_to_num(np.nanmax(np.where(mine, held, -np.inf), -1) - np.nanmin(np.where(mine, held, np.inf), -1), posinf=0, neginf=0), 0)      # how much deeper one pixel gets by itself: a roof seen from the side is no edge
+    lean = np.where(full, np.where(mine, depth, -np.inf).max(-1) - np.where(mine, depth, np.inf).min(-1), 0)      # how much deeper one pixel gets by itself: a roof seen from the side is no edge
     out = np.zeros((h, w, 4), dtype=np.uint8)
     tone = np.digitize(shade, STEPS)
+    tone = np.where(shaded, np.minimum(tone, 1), tone)          # in the shadow of something else
+    white = white_line(who, far, tone, 2 * step)
     for y, x in zip(*np.nonzero(full)):
         c = who[y, x]
         t = 3 + int(tone[y, x] > 3) if glow[c] else int(tone[y, x])
@@ -73,10 +144,12 @@ def paint(depth, colour, light, ramps, glow, step):
             a, b = y + dy, x + dx
             if not glow[c] and 0 <= a < h and 0 <= b < w and full[a, b] and far[y, x] - far[a, b] - 1.6 * max(lean[y, x], lean[a, b]) > step:
                 t = 0
-        out[y, x] = (*ramps[c][t], 255)
+        out[y, x] = (*((ramps[c][4] * 0.25 + 255 * 0.75).astype(np.uint8) if white[y, x] and t and not glow[c] else ramps[c][t]), 255)
     ring = np.zeros_like(full)
-    ring[1:], ring[:-1] = ring[1:] | full[:-1], ring[:-1] | full[1:]
-    ring[:, 1:], ring[:, :-1] = ring[:, 1:] | full[:, :-1], ring[:, :-1] | full[:, 1:]
+    ring[1:] |= full[:-1]
+    ring[:-1] |= full[1:]
+    ring[:, 1:] |= full[:, :-1]
+    ring[:, :-1] |= full[:, 1:]
     for y, x in zip(*np.nonzero(ring & ~full)):                 # the line round it: the dark tone of what it touches, darker still
         for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
             a, b = y + dy, x + dx
@@ -86,8 +159,8 @@ def paint(depth, colour, light, ramps, glow, step):
     return out
 
 
-def sheet(cells, colours, glow, px):
-    """All cells of one size in rows, feet at the same place in each. Returns the picture (bottom row first, 0..1) and where things are."""
+def sheet(cells, colours, glow, px, still=0):
+    """The first `still` cells are the same thing in its moves, the others show it from other sides. All cells of one size in rows, feet at the same place in each. Returns the picture (bottom row first, 0..1) and where things are."""
     every = np.concatenate([c[0].reshape(-1, 3) for c in cells]) * px
     left, low = int(np.floor(every[:, 0].min())) - 2, int(np.floor(every[:, 2].min())) - 2
     wide, high = int(np.ceil(every[:, 0].max())) + 2 - left, int(np.ceil(every[:, 2].max())) + 2 - low
@@ -97,7 +170,17 @@ def sheet(cells, colours, glow, px):
     down = -(-len(cells) // across)
     ramps = [ramp(c) for c in colours]
     out = np.zeros((down * high, across * wide, 4), dtype=np.uint8)
+    same = [i for i, c in enumerate(cells) if i < still and len(c[0]) == len(cells[0][0])]
+    rests = np.ones(len(cells[0][0]), dtype=bool)
+    for i in same:
+        rests &= np.abs(cells[i][0] - cells[0][0]).max((1, 2)) < 1e-5
+    view = (wide, high, left, low, px)
+    base = rays(cells[0][0][rests], cells[0][1][rests], cells[0][2][rests], *view) if len(same) > 1 else None      # what stands still in all moves is painted once
     for i, (spots, normals, which) in enumerate(cells):
         y, x = i // across * high, i % across * wide
-        out[y:y + high, x:x + wide] = paint(*rays(spots, normals, which, wide, high, left, low, px), ramps, glow, 2.5)
+        if base is not None and i in same:
+            depth, colour, light, dark = rays(spots[~rests], normals[~rests], which[~rests], *view, base)
+        else:
+            depth, colour, light, dark = rays(spots, normals, which, *view)
+        out[y:y + high, x:x + wide] = paint(depth, colour, light, shadows(depth, dark, wide, high, left, low), ramps, glow, 2.5)
     return out, {"cell": [wide, high], "feet": [-left, high + low], "across": across}

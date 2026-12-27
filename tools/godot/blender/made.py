@@ -16,7 +16,7 @@ SHAPES = {
     "turned": {"profile"}, "plate": {"outline", "deep"}, "pipe": {"path", "thick"},
 }
 PART = {"shape", "at", "turn", "colour", "round", "smooth", "bone", "cut", "mirror", "repeat", "name"}
-MOST = {"parts": 80, "copies": 48, "points": 400, "bones": 16, "moves": 8, "colours": 24}
+MOST = {"parts": 160, "copies": 48, "points": 400, "bones": 40, "moves": 60, "colours": 32}
 FPS = 30
 
 
@@ -268,6 +268,7 @@ def animate(rig, moves, grow):
                 for what in ("rotation_euler", "location", "scale"):
                     bone.keyframe_insert(what, frame=k["at"] * long)
         action.use_frame_range, action.frame_start, action.frame_end, action.use_cyclic = True, 0, long, bool(m.get("loop"))
+    rig.animation_data.action = None
     for bone in rig.pose.bones:
         bone.rotation_euler, bone.location, bone.scale = (0, 0, 0), (0, 0, 0), (1, 1, 1)
 
@@ -296,6 +297,9 @@ def run(job):
     read(recipe)
     height = number(recipe.get("metres", job.get("metres", 1.8)), "metres", 0.1, 20)
     whole, rig = build(recipe, height)
+    if rig and recipe.get("moves"):
+        rig.animation_data.action = bpy.data.actions[next(iter(recipe["moves"]))]
+        bpy.context.scene.frame_set(0)
     view, tilt = (math.radians(number(recipe.get(k, 0), k, -180, 180)) for k in ("view", "tilt"))
     names = [m.name for m in whole.data.materials]
     colours = [recipe["colours"][n.split(".")[0]] for n in names]
@@ -312,22 +316,24 @@ def run(job):
     if len(still) > 12000:
         facts["notes"].append("That is heavy for one small thing: fewer round parts, or no smooth.")
     if job.get("sprite"):
-        rows = [("still", None, 1)] + [(n, n, max(round(m["seconds"] * int(job.get("fps", 12))), 2)) for n, m in recipe.get("moves", {}).items()]
+        stands = next(iter(recipe.get("moves", {})), None)      # still is how it begins its first move
+        rows = [("still", stands, 1)] + [(n, n, max(round(m["seconds"] * int(job.get("fps", 12))), 2)) for n, m in recipe.get("moves", {}).items()]
         cells, book = [], {}
         for name, move, many in rows:
             for i in range(many):
                 if move:
                     rig.animation_data.action = bpy.data.actions[move]
                     long, loop = recipe["moves"][move]["seconds"] * FPS, recipe["moves"][move].get("loop")
-                    at = long * i / (many if loop else many - 1)
+                    at = long * i / (many if loop else max(many - 1, 1))
                     bpy.context.scene.frame_set(int(at), subframe=at % 1.0)
                 cells.append(seen_from(*soup(whole), view, tilt))
-            book[name] = {"from": len(cells) - many, "frames": many, "seconds": recipe["moves"][move]["seconds"] if move else 0, "loop": bool(move and recipe["moves"][move].get("loop"))}
+            moving = len(cells)
+            book[name] = {"from": len(cells) - many, "frames": many, "seconds": recipe["moves"][move]["seconds"] if many > 1 else 0, "loop": bool(many > 1 and recipe["moves"][move].get("loop"))}
         for i in range(int(job.get("turns", 0))):              # the still one from all sides
             cells.append(seen_from(still, normals, which, view + math.tau * i / job["turns"], tilt))
         if job.get("turns"):
             book["turning"] = {"from": len(cells) - job["turns"], "frames": job["turns"], "seconds": job["turns"] / 8, "loop": True}
-        sheet, about = pixels.sheet(cells, colours, glow, float(job.get("px", 62)) / height)
+        sheet, about = pixels.sheet(cells, colours, glow, float(job.get("px", 62)) / height, moving)
         desk.write_png(job["sprite"], sheet / 255.0)
         with open(job["sprite"].rsplit(".", 1)[0] + ".json", "w", encoding="utf8") as file:
             json.dump({**about, "moves": book, "px": job.get("px", 62), "use": facts["use"]}, file, indent=1)

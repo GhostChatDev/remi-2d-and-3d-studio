@@ -10,6 +10,7 @@ extends RefCounted
 const BODY: Dictionary = {
 	"own_moves": GameMoves.ALL, "own_poses": GameMoves.POSES,      # guard, and how he stands in the light at the end: moves.gd
 	"line": "#24102c",                  # round everything: dark, but never black
+	"touch": "#fffaf0",                 # a few white touches beside that line, where the light falls
 	"head_still": {"at": 4, "till": 30, "step": 45, "px": [0.16, 0.97], "lies": [-48, 66]},      # the same face in every picture, px for px; only a real fall turns the head
 	"bones": {
 		"thigh": 19.0, "shin": 18.5,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself

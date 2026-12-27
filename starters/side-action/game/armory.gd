@@ -65,6 +65,17 @@ const PULLS: float = 7.0               # px a step towards him: whoever the scyt
 const SWORD: float = 45.0              # px: the boxes of the preset are made for a blade of this length
 
 
+## The lines of what he holds, laid into a style of SndLayers: a sound that somebody made himself ("own_...") stays.
+static func voice(own: Dictionary) -> Dictionary:
+	for event: String in ["swing_1", "swing_2", "swing_3", "swing_4", "hit_1", "hit_2", "hit_3", "hit_4"]:
+		if str(own.get(event, "")).begins_with("own_"):
+			continue
+		own.erase(event)
+		if SOUNDS[GameData.WEAPON].has(event):
+			own[event] = SOUNDS[GameData.WEAPON][event]
+	return own
+
+
 static func style(weapon: String) -> Dictionary:
 	return STYLES.get(weapon, {})
 
