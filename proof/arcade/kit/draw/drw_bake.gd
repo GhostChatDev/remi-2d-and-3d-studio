@@ -6,6 +6,7 @@ extends RefCounted
 ##   var art := DrwBake.open("res://kit/draw/bodies/drw_winder.gd")
 ## Words of `how`: "clips": ["idle", "run"] (all of the library if left out), "live": true leaves the cloth out and adds "over", for cloth that
 ## moves in the game; "moves" and "poses": a library of your own in place of DrwMoves; "paint": false for the numbers alone, at once.
+## "wide": px of the sheet, 1024 if left out; 2048 for a body with so many moves that it would be higher than 4096, which some phones cannot show.
 ## The JSON has clips, times, ways as every sheet, and "points", "steps", "strides", "over", "body": see SprSheet.
 
 const HEIGHT: int = 214            # of the paper a picture is painted on, for a body of 72 px, and how far it goes to each side
@@ -55,7 +56,7 @@ static func bake(body: DrwBody, how: Dictionary = {}) -> Dictionary:
 	var painted: bool = how.get("paint", true)
 	var work := func(i: int) -> void: cells[i] = body.paint(jobs[i][0], paper, feet, jobs[i][1]).image() if painted else Image.create_empty(paper.x, paper.y, false, Image.FORMAT_RGBA8)
 	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(work, jobs.size(), -1, true))
-	json.merge(_pack(cells, feet, places, layers), true)
+	json.merge(_pack(cells, feet, places, layers, how.get("wide", 1024)), true)
 	var out := {"image": json.image, "cut_off": json.cut_off, "json": json}
 	json.erase("image")
 	json.erase("cut_off")
@@ -82,7 +83,7 @@ static func key(body: DrwBody, how: Dictionary) -> String:
 
 
 ## Cuts every picture to what is drawn, stores equal ones once and puts them on shelves.
-static func _pack(cells: Array[Image], feet: Vector2, places: Array[Array], layers: Array) -> Dictionary:
+static func _pack(cells: Array[Image], feet: Vector2, places: Array[Array], layers: Array, wide: int) -> Dictionary:
 	var known := {}
 	var unique: Array[Image] = []
 	var cuts: Array[Array] = []
@@ -99,7 +100,7 @@ static func _pack(cells: Array[Image], feet: Vector2, places: Array[Array], laye
 			for c in cut.get_data().to_int32_array():
 				colours[c] = true
 		cuts.append([known[key], int(feet.x) - used.position.x, int(feet.y) - used.position.y])
-	var packed := SprBake.pack(unique, 1024)
+	var packed := SprBake.pack(unique, wide)
 	var out := {"image": packed.image, "cut_off": [], "clips": {}, "palette": []}
 	for i in cuts.size():
 		var place: Array = places[i / layers.size()]

@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless -s kit/draw/tools/draw.gd -- body=drw_winder out=art/hero                 all moves of the library -> art/hero.png and .json
 ##   godot --headless -s kit/draw/tools/draw.gd -- body=game/hero_body.gd out=art/hero clips=idle,run,sword_1 live=1
 ##   godot --headless -s kit/draw/tools/draw.gd -- body=drw_winder look=look.png clips=sword_1      every step 3 times as big, below it the black shape
-## body: a name in kit/draw/bodies or a file. live=1: without cloth, with "over" (see DrwBake). from=4 to=16: steps for look.
+## body: a name in kit/draw/bodies or a file. live=1: without cloth, with "over" (see DrwBake). wide=2048: a wider sheet, for very many moves. from=4 to=16: steps for look.
 
 
 func _init() -> void:
@@ -34,7 +34,7 @@ func _init() -> void:
 		_look(body, clips, o).save_png(o.look)
 		print("DRAW: %s (%.1f s)" % [o.look, (Time.get_ticks_msec() - start) / 1000.0])
 	if o.has("out"):
-		var made := DrwBake.bake(body, {"clips": clips, "live": o.get("live", "0") == "1"})
+		var made := DrwBake.bake(body, {"clips": clips, "live": o.get("live", "0") == "1", "wide": int(o.get("wide", "1024"))})
 		var error := SprBake.save(made, o.out)
 		var n := 0
 		for clip: String in made.json.clips:
