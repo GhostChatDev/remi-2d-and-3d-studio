@@ -104,6 +104,19 @@
     {"ramp": "cloth", "path": "M214 -34 C206 -56 184 -56 172 -72 C174 -52 186 -42 198 -28 Z"},
     {"ramp": "gold", "path": "M208 -36 L238 -40 L244 -8 L212 0 Z"}
   ]},
+  "pencil": {
+   "pace": 44,
+   "name": "Giant Pencil",
+   "kind": "blade",
+   "says": "a pencil as long as a leg",
+   "parts": [
+    {"ramp": "rose", "path": "M-38 -21 L-58 -21 C-76 -18 -76 19 -58 21 L-38 21 Z"},
+    {"ramp": "gold", "path": "M-40 -23 L-10 -23 L-10 23 L-40 23 Z", "line": ["M-30 -23 L-30 23", "M-20 -23 L-20 23"]},
+    {"ramp": "orange", "path": "M-10 -21 L212 -19 L212 19 L-10 21 Z", "line": ["M0 -7 L190 -7", "M0 8 L190 8"]},
+    {"ramp": "wood", "path": "M198 -21 L254 -8 L254 8 L198 21 L206 11 L194 0 L206 -11 Z"},
+    {"ramp": "iron", "path": "M250 -9 L284 0 L250 9 Z"}
+   ]
+  },
   "storm": {
    "pace": 60,
    "name": "Storm Hand",
@@ -123,19 +136,6 @@
     {"ramp": "star", "path": "M24 -7 L236 -5 L258 1 L236 6 L24 7 Z", "line": ["M34 0 L230 0"]},
     {"ramp": "dusk", "path": "M14 -17 L25 -13 L25 14 L14 18 Z"},
     {"ramp": "star", "path": "M-46 -8 C-60 -8 -60 9 -46 9 Z"}
-   ]
-  },
-  "pencil": {
-   "pace": 44,
-   "name": "Giant Pencil",
-   "kind": "blade",
-   "says": "a pencil as long as a leg",
-   "parts": [
-    {"ramp": "rose", "path": "M-38 -21 L-58 -21 C-76 -18 -76 19 -58 21 L-38 21 Z"},
-    {"ramp": "gold", "path": "M-40 -23 L-10 -23 L-10 23 L-40 23 Z", "line": ["M-30 -23 L-30 23", "M-20 -23 L-20 23"]},
-    {"ramp": "orange", "path": "M-10 -21 L212 -19 L212 19 L-10 21 Z", "line": ["M0 -7 L190 -7", "M0 8 L190 8"]},
-    {"ramp": "wood", "path": "M198 -21 L254 -8 L254 8 L198 21 L206 11 L194 0 L206 -11 Z"},
-    {"ramp": "iron", "path": "M250 -9 L284 0 L250 9 Z"}
    ]
   },
   "pistol": {
