@@ -17,6 +17,7 @@ var _braked: int = -1                 # steps since he turned round to it, in th
 var _framed: int = 0                  # steps in which the picture still holds him and the one he slipped past
 var _golden: bool = false             # the blow that spends the edge
 var _down_for: int = 0
+var _slides: float = 0.0              # px that a blow still pushes him to where it lands
 var _there_for: int = 0               # steps in which he has stood in the light
 
 
@@ -40,14 +41,19 @@ func _init() -> void:
 ## The tip is that of what he holds: the light of the blade ends there.
 func look_points() -> Dictionary:
 	var p := super()
-	if p.has("tip") and p.has("base") and arm != null and arm.reach() > 0.0:
-		var side := Vector2(-1.0 if _shown_left() else 1.0, 1.0)      # the arm thinks from his feet, looking right
-		p.tip = p.hand + arm.laid(p.hand - p.feet, (p.tip - p.base) * side) * side * arm.reach()
+	if p.has("tip") and arm != null and arm.reach() > 0.0:
+		p.tip = arm.tip()
 	return p
 
 
-func _shown_left() -> bool:
-	return (skin as SprSkin).shown.get("facing", 1) < 0
+func look_points_bare() -> Dictionary:
+	return super.look_points()
+
+
+func show_picture() -> void:
+	super()
+	if arm != null:
+		arm.follow()
 
 
 func take(hit: Dictionary) -> String:
@@ -82,7 +88,16 @@ func _to_the_blow(hit: Dictionary) -> void:
 	var side := int(hit.get("dir", -facing))
 	var lacks := size.y * 0.92 - (position.x - from.position.x) * side
 	if lacks > 0.0:
-		move(Vector2(side * minf(lacks, size.y * 0.6), 0.0))
+		_slides = side * minf(lacks, size.y * 0.6)
+
+
+## He is pushed there in some steps, also while the world holds its breath. In one he would leap.
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if _slides != 0.0:
+		var now := clampf(_slides, -6.0, 6.0)
+		_slides = move_toward(_slides, 0.0, 6.0)
+		move(Vector2(now, 0.0))
 
 
 func _turned(from: Node) -> void:

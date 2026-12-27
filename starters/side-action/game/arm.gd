@@ -4,6 +4,8 @@ extends Node2D
 ## weapon more costs no new picture of him. The weapons: game/arms.json, drawn once; art/arms.png is made of it by tools/pictures/arms.py.
 ##   arm = GameArm.give(hero, "saber")          arm.id = "pistol" changes it at once
 ## While he swings back it lies behind him, else before him, and his fist, cut out of his own picture, on top of the grip.
+## It has weight: between two moves it follows the fist at its own pace, so many degrees a step ("pace" in arms.json), and never leaps. In the blow itself it is
+## exactly where the picture says, for there it strikes.
 
 const ART: String = "res://art/arms"
 const FIST: Rect2 = Rect2(-3, -3, 6, 6)      # of his picture, round the hand
@@ -15,6 +17,10 @@ var id: String = ""
 var back: String = ""                 ## a second one, that he carries on his back
 var _skin: SprSkin
 var _who: ActBody
+var _turn: float = 0.0                # where it points now, looking right
+var _left: bool = false
+var _behind: bool = false
+var _known: bool = false
 
 
 static func book() -> Dictionary:
@@ -47,11 +53,50 @@ func reach() -> float:
 	return book().arms[id].reach if book().arms.has(id) else 0.0
 
 
+## The end of it, px from the fist, when it points there: the tip of a blade, the mouth of a gun.
+func end(way: Vector2) -> Vector2:
+	var arm: Dictionary = book().arms.get(id, {})
+	return Vector2(arm.mouth[0], arm.mouth[1]).rotated(way.angle()) if arm.has("mouth") else way * reach()
+
+
+## Once a step, when his new picture stands: it turns towards where that picture wants it.
+func follow() -> void:
+	var s := _skin.shown
+	var p := _skin.sheet.points(s.clip, s.phase, s.t)
+	if not p.has("tip") or not p.has("base") or not ActStep.running():
+		return
+	if _left != (s.facing < 0):                       # he turned round: the weapon stays where it was, and comes after
+		_left = not _left
+		_turn = PI - _turn
+	var lacks := wrapf(laid(p.hand, (p.tip as Vector2) - p.base).angle() - _turn, -PI, PI)
+	var strikes: bool = s.phase == "active" and _who.get("st") == "attack"
+	_turn = wrapf(_turn + (lacks if strikes or not _known else clampf(lacks, -pace(), pace())), -PI, PI)
+	_known = true
+	var x := cos(_turn)
+	_behind = x < 0.0 if absf(x) > 0.2 else _behind      # straight up or down it stays on its side: no flicker
+
+
+## Radians that it turns in a step at most.
+func pace() -> float:
+	return deg_to_rad(float(book().arms.get(id, {}).get("pace", 45)))
+
+
 ## [fist, direction] in the picture that is shown, from the feet, looking right.
 func _held() -> Array:
 	var s := _skin.shown
 	var p := _skin.sheet.points(s.clip, s.phase, s.t)
-	return [p.hand, laid(p.hand, (p.tip as Vector2) - p.base)] if p.has("hand") and p.has("tip") and p.has("base") else []
+	return [p.hand, Vector2.from_angle(_turn)] if p.has("hand") and _known else []
+
+
+## Its end in the world, for the light of the blade and for tests.
+func tip() -> Vector2:
+	var held := _held()
+	if held.is_empty():
+		return _who.position
+	var to: Vector2 = end(held[1])
+	if _who.on_floor and held[0].y + to.y > 0.0 and to.y > 0.0:
+		to *= clampf(-held[0].y / to.y, 0.0, 1.0)       # on its way past the ground: to the ground
+	return _who.look_points_bare().feet + (held[0] + to) * Vector2(-1.0 if _left else 1.0, 1.0)
 
 
 ## A long one gives way to the ground: who stands on it holds it flatter, so that its tip never goes in. from: the fist, px from the feet.
@@ -86,8 +131,7 @@ func _lay(on: Node2D, before: bool) -> void:
 		var p := _skin.sheet.points(_skin.shown.clip, _skin.shown.phase, _skin.shown.t)
 		var up: Vector2 = p.neck - p.hip
 		_one(on, back, p.neck - up * 0.1 + up.orthogonal().normalized() * 3.0, (-up).rotated(0.62))
-	var swung: bool = held[1].x < 0.0
-	if swung != before:
+	if _behind != before:
 		_one(on, id, held[0], held[1])
 	if before:
 		_fist(on, held[0])
@@ -96,7 +140,10 @@ func _lay(on: Node2D, before: bool) -> void:
 func _one(on: Node2D, which: String, fist: Vector2, way: Vector2) -> void:
 	var arm: Dictionary = book().arms[which]
 	var n: Array = arm.at[posmod(roundi(way.angle() / TAU * float(book().ways)), int(book().ways))]
-	on.draw_texture_rect_region(_sheet, Rect2(fist.round() - Vector2(n[4], n[5]), Vector2(n[2], n[3])), Rect2(n[0], n[1], n[2], n[3]))
+	var at := fist.round() - Vector2(n[4], n[5])
+	var high: float = minf(n[3], 1.0 - at.y) if _who.on_floor and which == id else float(n[3])      # what turns past the ground ends there
+	if high > 0.0:
+		on.draw_texture_rect_region(_sheet, Rect2(at, Vector2(n[2], high)), Rect2(n[0], n[1], n[2], high))
 
 
 func _fist(on: Node2D, at: Vector2) -> void:

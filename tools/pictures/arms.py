@@ -111,7 +111,7 @@ def paint(arm, ramps, degrees=0.0, size=0, scale=PX):
 
 
 def bake(book, wide=1024):
-    """(picture, what lies where): {"ways": 48, "arms": {name: {"kind", "reach": px before the fist, "at": [[x, y, w, h, fist x, fist y], ...]}}}"""
+    """(picture, what lies where): {"ways": 48, "arms": {name: {"kind", "reach": px before the fist, "mouth": where a shot leaves a gun, "at": [[x, y, w, h, fist x, fist y], ...]}}}"""
     cells = []
     for name, arm in book["arms"].items():
         for k in range(WAYS):
@@ -120,7 +120,7 @@ def bake(book, wide=1024):
             cells.append((name, k, im.crop(box), im.width // 2 - box[0], im.height // 2 - box[1]))
     cells.sort(key=lambda c: (-c[2].height, c[0], c[1]))
     x = y = high = 0
-    places = {name: {"kind": arm.get("kind", "blade"), "reach": round(reach(arm)[1] * PX, 1), **({"other": arm["other"]} if "other" in arm else {}), "at": [None] * WAYS} for name, arm in book["arms"].items()}
+    places = {name: {"kind": arm.get("kind", "blade"), "pace": arm.get("pace", 45), "reach": round(reach(arm)[1] * PX, 1), **({"mouth": [round(v * PX, 1) for v in arm["mouth"]]} if "mouth" in arm else {}), **({"other": arm["other"]} if "other" in arm else {}), "at": [None] * WAYS} for name, arm in book["arms"].items()}
     spots = []
     for name, k, im, fx, fy in cells:
         if x + im.width + 1 > wide:

@@ -227,6 +227,8 @@ func _room_between() -> void:
 		await physics_frame
 		if hero.hp < hp:
 			break
+	for i in 8:                                      # he is pushed there in some steps
+		await physics_frame
 	check(hero.hp < hp and absf(hero.position.x - foe.position.x) > hero.size.y * 0.7, "struck, he is where the head of the hammer is: %.0f px from the one who swings it" % absf(hero.position.x - foe.position.x))
 
 
