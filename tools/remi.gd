@@ -149,8 +149,10 @@ func _data() -> void:
 		changes.append([needs.get_string() if needs != null else "const WAY_NEEDS", 'const WAY_NEEDS: Array[String] = %s' % _list(_needs())])
 	if not _all.ink(choices.hero).is_empty():
 		changes.append(["static var INK: Array = []  ", "static var INK: Array = %s  " % _list(_all.ink(choices.hero))])
-	if hero.arm != "saber":
-		changes.append(['static var WEAPON: String = "saber"', 'static var WEAPON: String = "%s"' % hero.arm])
+	if _all.arm(choices.hero) != "saber":
+		changes.append(['static var WEAPON: String = "saber"', 'static var WEAPON: String = "%s"' % _all.arm(choices.hero)])
+	if choices.has("gun") and _all.gun_of(choices.hero) != "pistol":
+		_edit("game/kitchen.gd", [['static var ARM: String = "pistol"', 'static var ARM: String = "%s"' % _all.gun_of(choices.hero)]])
 	if choices.has("things"):
 		changes.append(["const THINGS: Array = []  ", "const THINGS: Array = [\n%s]  " % "".join(choices.things.map(func(t: Dictionary) -> String: return "\t%s,\n" % JSON.stringify(t, "", false)))])
 	if choices.sound.tune == "none":

@@ -68,6 +68,14 @@
   };
 
   // --- the eight panels --------------------------------------------------------------------------------------------------------------------
+  /** What he holds: a picture for each, from arms.png in the order of choices.json. */
+  function weapons(into) {
+    var ids = Object.keys(all.arms).concat(Object.keys(all.guns)), of = function () { return o.now().hero; };
+    var items = function (from) { return Object.keys(from).map(function (id) { return { id: id, node: el('button', { class: 'pick arm', title: from[id].says }, [el('i', { 'aria-hidden': 'true', style: 'background-position-x:' + -88 * ids.indexOf(id) + 'px' }), el('b', { text: from[id].name }), el('small', { text: from[id].says })]) }; }); };
+    if (o.now().gun) into.append(el('h3', { text: 'Gun' }), group('Gun', 'cards arms', items(all.guns), function () { return of().gun || 'pistol'; }, function (id) { o.set({ hero: { gun: id === 'pistol' ? 'own' : id } }); }));
+    into.append(el('h3', { text: 'Weapon' }), group('Weapon', 'cards arms', items(all.arms), function () { return of().arm || all.heroes[of().look].arm; }, function (id) { o.set({ hero: { arm: id === all.heroes[of().look].arm ? 'own' : id } }); }));
+  }
+
   var draw = {
     name: function (into) {
       var input = el('input', { class: 'field', id: 'nameField', maxlength: all.name.most, autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Name of the game', value: o.now().name });
@@ -102,7 +110,8 @@
       into.append(group('Hero', 'cards', Object.keys(all.heroes).map(function (id) {
         var c = el('canvas', { 'aria-hidden': 'true' }); pics.push([id, c]);
         return { id: id, node: el('button', { class: 'pick' }, [c, el('b', { text: all.heroes[id].name }), el('small', { text: all.heroes[id].says })]) };
-      }), function () { return o.now().hero.look; }, function (id) { o.set({ hero: { look: id, main: 'own', second: 'own' } }); }));
+      }), function () { return o.now().hero.look; }, function (id) { o.set({ hero: { look: id, main: 'own', second: 'own', arm: 'own' } }); }));
+      if (!o.now().bout) weapons(into);
       var zones = el('div'); into.append(zones);
       var was = '', show = function () {
         var h = o.now().hero;

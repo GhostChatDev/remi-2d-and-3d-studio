@@ -126,3 +126,6 @@
 .drawnRow canvas { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--surface-sunken); border-radius: 8px; }
 .bubble canvas.shown { display: block; margin: 8px auto; image-rendering: pixelated; max-height: 128px; object-fit: contain; }
 @media (max-width: 700px), (max-height: 500px) { .bubble canvas.shown { margin: 4px auto; max-height: 72px; } }
+/* What the hero holds. */
+.pick.arm { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 6px 8px; }
+.pick.arm i { width: 88px; height: 52px; background: url(arms.png) 0 0 no-repeat; image-rendering: pixelated; }

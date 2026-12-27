@@ -33,6 +33,23 @@ const BLOWS: Array[Dictionary] = [
 	{"name": "hook", "clip": "hook_in", "startup": 6, "active": 5, "recovery": 13, "box": Rect2i(10, -84, 100, 74), "weight": "mid", "damage": 3, "knock": 0.1, "stun": 34, "cuts_shots": true,
 		"cancel": {"next": 14, "dash": 13, "jump": 13}, "cancel_hit": {"next": 11, "up": 10, "dash": 9, "jump": 10}},
 ]
+## The blow of his own: down + X, and out of the last cut of a row that hit. One for each weapon, with the name that is called out. blow: words as in MOVES;
+## wave: what it sends off (game/wave.gd).
+const SIGNS: Dictionary = {
+	"saber": {"call": "MOON CUT", "blow": {"clip": "sword_3", "startup": 9, "active": 5, "recovery": 24, "box": Rect2i(-14, -92, 118, 96), "damage": 6, "knock": 6.0, "launch": 6.0, "stun": 40},
+		"wave": {"look": "moon", "speed": 9.0, "steps": 34, "size": Vector2(40, 72), "damage": 5, "knock": 5.0, "launch": 4.0}},
+	"pencil": {"call": "LONG LINE", "blow": {"clip": "stab_far", "startup": 9, "active": 6, "recovery": 24, "box": Rect2i(6, -60, 104, 36), "damage": 5, "knock": 7.0, "launch": 3.0, "stun": 40, "lunge": 8.0, "lunge_in": 4},
+		"wave": {"look": "line", "speed": 13.0, "steps": 26, "size": Vector2(34, 56), "damage": 6, "knock": 6.0, "launch": 3.0}},
+	"great": {"call": "BIG BELL", "blow": {"clip": "sword_final", "startup": 11, "active": 6, "recovery": 26, "box": Rect2i(-40, -120, 180, 156), "damage": 5, "knock": 8.0, "launch": 9.0},
+		"wave": {"look": "ground", "speed": 6.5, "steps": 30, "size": Vector2(34, 54), "damage": 4, "knock": 5.0, "launch": 7.0, "both": true}},
+	"twins": {"call": "LEAF DANCE", "blow": {"clip": "mow", "startup": 5, "active": 20, "recovery": 14, "box": Rect2i(-60, -80, 150, 80), "damage": 3, "hits": 5, "knock": 1.0, "stun": 24, "weight": "mid", "lunge": 4.5}},
+	"spear": {"call": "COMET", "blow": {"clip": "stab_far", "startup": 10, "active": 12, "recovery": 24, "box": Rect2i(-10, -66, 120, 52), "damage": 4, "hits": 3, "knock": 5.0, "launch": 2.0, "stun": 36, "lunge": 14.0}},
+	"hammer": {"call": "EARTHQUAKE", "blow": {"clip": "sword_final", "startup": 10, "active": 6, "recovery": 28, "box": Rect2i(-40, -120, 180, 156), "damage": 5, "knock": 8.0, "launch": 11.0},
+		"wave": {"look": "ground", "speed": 8.5, "steps": 40, "size": Vector2(40, 70), "damage": 5, "knock": 6.0, "launch": 10.0, "both": true}},
+	"scythe": {"call": "HARVEST", "blow": {"clip": "hook_in", "startup": 8, "active": 5, "recovery": 24, "box": Rect2i(10, -84, 100, 74), "damage": 4, "knock": 0.1, "stun": 34},
+		"wave": {"look": "round", "speed": 9.0, "steps": 52, "size": Vector2(56, 60), "damage": 4, "knock": 4.0, "launch": 2.0}},
+}
+
 const PULLS: float = 7.0               # px a step towards him: whoever the scythe hooks
 const SWORD: float = 45.0              # px: the boxes of the preset are made for a blade of this length
 
@@ -48,6 +65,9 @@ static func fit(f: ActFeel, weapon: String) -> void:
 	f.set_meta("weapon", weapon)
 	var s := style(weapon)
 	f.add(BLOWS)
+	if f.specials.get("crouch", "") == "final":                 # only where he has all his blows: a gunner and a runner keep theirs
+		f.add([({"name": "sign", "weight": "finisher", "cuts_shots": true, "still": true, "shake": 0.2, "cancel_hit": {"dash": 24, "jump": 24}} as Dictionary).merged(SIGNS[weapon].blow, true)] as Array[Dictionary])
+		f.specials = f.specials.merged({"crouch": "sign"}, true)
 	for blow: Dictionary in BLOWS:                 # into guard as out of every other blow
 		var a: ActAttack = f.attacks[blow.name]
 		a.cancel = a.cancel.merged({"parry": a.startup + a.active + 2}, false)

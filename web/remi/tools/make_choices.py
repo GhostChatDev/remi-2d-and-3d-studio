@@ -79,6 +79,15 @@ HEROES = {
     "nettle": {"name": "Nettle", "says": "long silver hair and a bow", "zones": [["Coat", ["coat"]], ["Scarf and bow", ["sash"]]],
                "blade": ["143a3a", "2f8a72", "7ad8a4", "d4fbd0", "ffffff"], "ghost": ["8a54c4", "5f3a90", "43286a"], "arm": "twins", "show": ["#8a54c4", "#a6d69a"]}}
 
+# What the hero holds: names of starters/side-action/game/arms.json, how they fight stands in armory.gd and kitchen.gd. The order is that of page/arms.png (arms.py strip=).
+ARMS = {
+    "saber": {"name": "Sword", "says": "three quick cuts"}, "great": {"name": "Bell sword", "says": "slow, and the floor shakes"}, "twins": {"name": "Twin daggers", "says": "six cuts in a row"},
+    "spear": {"name": "Spear", "says": "long, keeps them away"}, "hammer": {"name": "Hammer", "says": "two blows, the strongest"}, "scythe": {"name": "Scythe", "says": "pulls them to you"},
+    "pencil": {"name": "Giant pencil", "says": "Remi's own"}}
+GUNS = {
+    "pistol": {"name": "Pistol", "says": "quick and straight"}, "scatter": {"name": "Scattergun", "says": "five at once, near"},
+    "rifle": {"name": "Light rifle", "says": "slow, goes through them"}, "whirl": {"name": "Rapid gun", "says": "never stops"}}
+
 # A slider goes from 0 to 100; 50 is the number we tested. at: the numbers at 0, 50 and 100, straight lines between them.
 FEEL = {
     "jump": {"name": "Jump", "low": "small hops", "high": "over the house", "at": {"jump_height": [84.0, 138.0, 192.0], "kick_height": [84.0, 116.0, 146.0]}},
@@ -304,7 +313,7 @@ def moves():
 def main():
     every = moves()
     data = {
-        "about": "Written by tools/make_choices.py. Change it there.", "version": 6, "things": {"since": 6, "most": 6, "px": 64}, "games": GAMES,
+        "about": "Written by tools/make_choices.py. Change it there.", "version": 7, "arms": ARMS, "guns": GUNS, "things": {"since": 6, "most": 6, "px": 64}, "games": GAMES,
         "name": {"first": "Little Lantern", "most": 24, "signs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-+/'"},
         "heroes": HEROES, "colours": {k: {"name": n, "ramp": r} for k, (n, r) in COLOURS.items()},
         "moods": {k: {"name": v[0]} for k, v in MOODS.items()},

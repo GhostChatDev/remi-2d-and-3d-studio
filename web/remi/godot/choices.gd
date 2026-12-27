@@ -38,6 +38,10 @@ func clean(from: Variant) -> Dictionary:
 			out[dials] = {}
 			for key: String in all.games[kind][dials]:
 				out[dials][key] = _whole(_part(c, dials).get(key), 0, 100, 50)
+	for a: Array in [["arm", all.arms], ["gun", all.guns]]:      # only what somebody gave him; an older Remi does not know them
+		if hero.get(a[0]) is String and a[1].has(hero[a[0]]):
+			out.hero[a[0]] = hero[a[0]]
+			out.remi = maxi(out.remi, 7)
 	var drawn := things(c.get("things"), rules(kind).wide) if all.games[kind].room else []
 	if not drawn.is_empty():                 # an older Remi does not know them, and says so
 		out.things = drawn
@@ -45,9 +49,18 @@ func clean(from: Variant) -> Dictionary:
 	return out
 
 
+## What he holds: his own, or what somebody gave him.
+func arm(hero: Dictionary) -> String:
+	return hero.arm if hero.get("arm", "own") != "own" else all.heroes[hero.look].arm
+
+
+func gun_of(hero: Dictionary) -> String:
+	return hero.gun if hero.get("gun", "own") != "own" else "pistol"
+
+
 ## The colours of a weapon that is painted like a part of him (the pencil like the apron): [] as it is drawn.
 func ink(hero: Dictionary) -> Array:
-	if all.heroes[hero.look].arm != "pencil" or hero.second == "own":
+	if hero.look != "remi" or arm(hero) != "pencil" or hero.second == "own":
 		return []
 	return Array(all.colours[hero.second].ramp).slice(-5).map(func(c: String) -> String: return c.trim_prefix("#"))
 

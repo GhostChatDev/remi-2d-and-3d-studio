@@ -9,7 +9,17 @@ const TIMES: Dictionary = {"power": 1.0, "rate": 1.0, "kick": 1.0, "sparks": 1.0
 
 ## What a shot does to himself, px a step: kick pushes him back, big: the same for the big one, lift: so fast it throws him up when he shoots it down in the air.
 ## brake: a small one downwards only slows his fall to that. near: px before him in which the button is the blade.
-const GUN: Dictionary = {"arm": "pistol", "kick": 3.0, "big": 7.0, "lift": 11.0, "brake": 1.5, "near": 22}
+const GUN: Dictionary = {"kick": 3.0, "big": 7.0, "lift": 11.0, "brake": 1.5, "near": 22}
+
+## What he shoots with: a name in game/arms.json, and here how it shoots, times the numbers of HERO.gun in data.gd.
+##   more: so many at once, across so many degrees. life: steps a shot flies. pierce: it goes through them.
+static var ARM: String = "pistol"
+const GUNS: Dictionary = {
+	"pistol": {},
+	"scatter": {"every": 3.2, "damage": 0.75, "speed": 0.95, "size": 0.9, "life": 17, "more": 5, "fan": 34.0, "max": 40, "knock": 2.6, "kick": 2.2},
+	"rifle": {"every": 3.4, "damage": 3.6, "speed": 1.7, "size": 1.0, "max": 4, "pierce": true, "knock": 2.4, "kick": 1.7},
+	"whirl": {"every": 0.5, "damage": 0.5, "speed": 1.05, "size": 0.75, "max": 12, "sway": 7.0, "knock": 0.6, "kick": 0.45},
+}
 
 ## Steps in which nobody attacks when a game begins: one looks around first and finds the button.
 const CALM: int = 130
@@ -53,6 +63,17 @@ const BOSS: Dictionary = {
 ## His gun with TIMES in it.
 static func gun(of: Dictionary) -> Dictionary:
 	var out := of.duplicate(true)
+	var kind: Dictionary = GUNS[ARM]
+	if out.has("every") and not out.has("kind"):
+		out.every = maxi(roundi(out.every * float(kind.get("every", 1.0))), 2)
+		out.damage = maxi(roundi(out.damage * float(kind.get("damage", 1.0))), 1)
+		out.speed = float(out.speed) * float(kind.get("speed", 1.0))
+		out.size = maxi(roundi(out.size * float(kind.get("size", 1.0))), 4)
+		out.knock = float(out.knock) * float(kind.get("knock", 1.0))
+		out.max = int(kind.get("max", out.max))
+		for word: String in ["life", "pierce"]:
+			if kind.has(word):
+				out[word] = kind[word]
 	for shot: Dictionary in [out, out.get("charged", {})]:
 		if shot.has("damage"):
 			shot.damage = maxi(roundi(shot.damage * TIMES.power), 1)

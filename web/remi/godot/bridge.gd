@@ -243,7 +243,7 @@ func choose(new: Dictionary) -> void:
 	if other:
 		draw(false)
 		_lay(new.get("kind", "side-action"))
-	var anew: bool = other or new.get("things") != old.get("things") or (new.room != old.room and not _bare()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.get("bout") != old.get("bout") or (kind == "duel" and new.feel != old.feel) or new.hero.look != old.hero.look
+	var anew: bool = other or new.get("things") != old.get("things") or (new.room != old.room and not _bare()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.get("bout") != old.get("bout") or (kind == "duel" and new.feel != old.feel) or new.hero.look != old.hero.look or new.hero.get("arm") != old.hero.get("arm") or new.hero.get("gun") != old.hero.get("gun")
 	_numbers()
 	if new.hero != old.hero or new.moves != old.moves:
 		_look()
@@ -369,7 +369,8 @@ func _tones(s: Dictionary) -> PackedColorArray:
 
 func _look() -> void:
 	var hero: Dictionary = limits.all.heroes[mine.hero.look]
-	GameData.WEAPON = hero.arm
+	GameData.WEAPON = limits.arm(mine.hero)
+	GameKitchen.ARM = limits.gun_of(mine.hero)
 	GameData.INK = limits.ink(mine.hero)
 	GameData.FEEL = {"blade": hero.blade, "ghost": hero.ghost, "signature": GameData.FEEL.signature}
 	if not _sheets.has(mine.hero.look):

@@ -45,7 +45,7 @@ const EDGE: Dictionary = {"steps": 50, "damage": 2.0, "knock": 5.0, "launch": 7.
 
 ## The light that a blade, a hit and a dash leave: FxStyle (kit/feel/fx_style.gd). Five colours each, dark to light. signature: the blow that gets everything.
 const FEEL: Dictionary = {
-	"blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "signature": ["final"],
+	"blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "signature": ["final", "sign"],
 }
 
 ## The foe: any number of ActFoe.REST and KINDS (kit/action/act_foe.gd). material: what it sounds and breaks like. warn: steps between the sign and the blow.
@@ -98,7 +98,7 @@ const HINTS: Dictionary = {
 ## The words on the title and at the end. keys: which button does what, in small letters below the name; "" for none.
 ## _touch: the same for whoever plays with thumbs.
 const WORDS: Dictionary = {
-	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT    UP + X LIFT    DOWN + X FINAL    C DASH    F GUARD    ESC PAUSE",
+	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT    UP + X LIFT    DOWN + X HIS OWN BLOW    C DASH    F GUARD    ESC PAUSE",
 	"won": "THE LIGHT IS YOURS", "lost": "DOWN", "again": "JUMP: AGAIN",
 	"begin_touch": "TAP TO PLAY", "keys_touch": "", "again_touch": "TAP: AGAIN",
 }

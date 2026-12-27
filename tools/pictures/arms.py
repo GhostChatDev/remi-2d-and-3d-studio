@@ -162,12 +162,30 @@ def side_by_side(book, k=3):
     return out
 
 
+def strip(book, wide=88, high=52):
+    """One cell for each, in the order of the book, for a page that lets somebody pick."""
+    all_ = [a for n, a in book["arms"].items() if not any(b.get("other") == n for b in book["arms"].values())]
+    out = Image.new("RGBA", (wide * len(all_), high))
+    for i, arm in enumerate(all_):
+        im = paint(arm, book["ramps"], -22)
+        im = im.crop(im.getbbox())
+        if im.width > wide - 4:
+            im = paint(arm, book["ramps"], -22, 0, PX * (wide - 6) / im.width)
+            im = im.crop(im.getbbox())
+        out.paste(im, (i * wide + (wide - im.width) // 2, (high - im.height) // 2))
+    return out
+
+
 def main(words):
     if len(words) != 2:
         print(__doc__)
         return 2
     with open(words[0], encoding="utf-8") as f:
         book = json.load(f)
+    if words[1].startswith("strip="):
+        strip(book).save(words[1][6:], optimize=True)
+        print("ARMS: " + words[1][6:])
+        return 0
     if words[1].startswith("look="):
         to = words[1][5:]
         if to.endswith(".svg"):

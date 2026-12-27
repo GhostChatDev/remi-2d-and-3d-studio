@@ -129,6 +129,7 @@
     Object.keys(all.feel).forEach(function (k) { out.feel[k] = whole(feel[k], 0, 100, first.feel[k]); });
     if (kind !== 'side-action') out.kind = kind;                             // a game of the first kind stays the same text as ever
     DIALS.forEach(function (d) { if (all.games[kind][d]) { out[d] = {}; Object.keys(all.games[kind][d]).forEach(function (k) { out[d][k] = whole(part(d)[k], 0, 100, 50); }); } });
+    [['arm', 'arms'], ['gun', 'guns']].forEach(function (a) { if (has(all[a[1]], hero[a[0]])) { out.hero[a[0]] = hero[a[0]]; out.remi = Math.max(out.remi, 7); } });      // only what somebody gave him; an older Remi does not know them
     var drawn = all.games[kind].room ? things(c.things, rules(kind).wide) : [];
     if (drawn.length) { out.things = drawn; out.remi = Math.max(out.remi, all.things.since); }      // an older Remi does not know them, and says so
     return out;
@@ -194,6 +195,7 @@
     if (is(parts) && has(parts, 'kind')) { out.kind = parts.kind; out = clean(out); }
     if (is(parts)) ['name', 'room', 'way', 'things'].forEach(function (k) { if (has(parts, k)) out[k] = parts[k]; });
     if (is(parts)) ['hero', 'world', 'feel', 'sound'].concat(DIALS).forEach(function (k) { if (is(parts[k]) && out[k]) Object.keys(out[k]).forEach(function (n) { if (has(parts[k], n)) out[k][n] = parts[k][n]; }); });
+    if (is(parts) && is(parts.hero)) ['arm', 'gun'].forEach(function (k) { if (has(parts.hero, k)) out.hero[k] = parts.hero[k]; });      // stands there only when it is not his own
     ['moves', 'noises'].forEach(function (k) { if (is(parts) && is(parts[k])) Object.keys(parts[k]).forEach(function (n) { if (parts[k][n] === null) delete out[k][n]; else out[k][n] = parts[k][n]; }); });      // null: the tested one again
     out = clean(out);
     if (!(is(parts) && has(parts, 'way')) && ['room', 'feel', 'kind'].some(function (k) { return JSON.stringify(out[k]) !== JSON.stringify(now[k]); })) out.way = [];      // only then the way has to be looked for anew
