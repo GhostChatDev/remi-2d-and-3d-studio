@@ -89,7 +89,7 @@ function makeGame() {
   edit(path.join(GAME, 'game/main.tscn'), [['res://game/main.gd', 'res://remi/bridge.gd']]);
   const text = read(path.join(GAME, 'export_presets.cfg')).split('[preset.1]')[0];
   const template = settings.template ? path.resolve(WEB, settings.template) : '';
-  write(path.join(GAME, 'export_presets.cfg'), text.replace('exclude_filter="', 'exclude_filter="kit/sound/songs/*,kit/sound/bands/*,game/hero_body.gd,kit/draw/bodies/*,kit/stage/places/*,')
+  write(path.join(GAME, 'export_presets.cfg'), text.replace('exclude_filter="', 'exclude_filter="remi/tunes/*.res,kit/sound/songs/*,kit/sound/bands/*,game/hero_body.gd,kit/draw/bodies/*,kit/stage/places/*,')
     .replace(/custom_template\/release="[^"]*"/, `custom_template/release="${template}"`));
   godot(['--import'], GAME);
   for (const look of Object.keys(choices.heroes)) {
@@ -174,6 +174,8 @@ async function layPage() {
     sizes[name] = [bytes.length, (sizes[name] = zlib.gzipSync(bytes, { level: 9 })).length];
     write(path.join(OUT, 'game', name + '.bin'), zlib.gzipSync(bytes, { level: 9 }));
   }
+  // The tunes lie beside the game, each by itself: page/loader.js, tune
+  for (const id of Object.keys(choices.tunes).filter((t) => t !== 'none')) write(path.join(OUT, 'game/tunes', id + '.bin'), zlib.gzipSync(fs.readFileSync(path.join(GAME, 'remi/tunes', id + '.res')), { level: 9 }));
   for (const file of ['index.js', 'index.audio.worklet.js', 'index.audio.position.worklet.js']) copy(path.join(WEBOUT, file), path.join(OUT, 'game', file.replace('index.', 'godot.')));
   edit(path.join(OUT, 'game/godot.audio.worklet.js'), [                    // room for a longer stock of music, and a word when it runs dry: page/loader.js, supply
     ['this.output = new RingBuffer(p_data[0], p_data[0].length, false);', 'const size = p_data[0].length; const ring = new Float32Array(Math.max(size, 131072)); ring.set(p_data[0]); this.output = new RingBuffer(ring, size, false); this.output.wpos = size % ring.length;'],

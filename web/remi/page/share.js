@@ -73,11 +73,11 @@
     var word = function (f) { return get(f).then(function (b) { return new TextDecoder().decode(b); }); }, none = function () {};
     var packed = function (o) { return enc.encode('Remi.packed = Remi.packed || {};\n' + Object.keys(o).map(function (k) { return 'Remi.packed[' + JSON.stringify(k) + '] = "' + Remi.zip.base64(o[k]) + '";\n'; }).join('')); };
     onStep('I pick up the pieces.');
-    return Promise.all([Remi.game.get('engine', none), Remi.game.get('game', none), get('game/godot.js'), get('game/godot.audio.worklet.js'), get('game/godot.audio.position.worklet.js'), word('loader.js'), word('icons.js'), word('licences.txt')]).then(function (p) {
+    return Promise.all([Remi.game.get('engine', none), Remi.game.get('game', none), get('game/godot.js'), get('game/godot.audio.worklet.js'), get('game/godot.audio.position.worklet.js'), word('loader.js'), word('icons.js'), word('licences.txt'), now.sound.tune === 'none' ? null : Remi.game.get('tunes/' + now.sound.tune, none)]).then(function (p) {
       onStep('I fold them small. This takes a few seconds.');
       return new Promise(function (go) { setTimeout(go, 60); }).then(function () {
         var files = [['index.html', enc.encode(html(now))], ['game/start.js', enc.encode('var Remi = { sizes: ' + JSON.stringify({ engine: Remi.sizes.engine, game: Remi.sizes.game }) + ', start: ' + JSON.stringify(now) + ' };\n')], ['game/icons.js', enc.encode(p[6])], ['game/loader.js', enc.encode(p[5])], ['game/play.js', enc.encode('(' + player.toString() + ')();\n')],
-          ['game/worklets.js', packed({ 'godot.audio.worklet.js': p[3], 'godot.audio.position.worklet.js': p[4] })], ['game/engine.js', packed({ engine: p[0] })], ['game/game.js', packed({ game: p[1] })], ['game/godot.js', p[2]],
+          ['game/worklets.js', packed({ 'godot.audio.worklet.js': p[3], 'godot.audio.position.worklet.js': p[4] })], ['game/engine.js', packed({ engine: p[0] })], ['game/game.js', packed(Object.assign({ game: p[1] }, p[8] && { ['tunes/' + now.sound.tune]: p[8] }))], ['game/godot.js', p[2]],
           ['remi.json', enc.encode(text(now))], ['LICENCES.txt', enc.encode(p[7])],
           ['READ ME.txt', enc.encode(now.name + '\n\nUnpack the zip, then open index.html in a browser. It also works without the internet.\n\nFor a game site like itch.io: load the zip up as it is, do not unpack it.\nChoose HTML as the kind of project, tick "This file will be played in the browser",\nset the size to 960 x 540, and tick the buttons for fullscreen and for phones.\nFor any other place for web pages: unpack it and load everything up.\n\nremi.json holds your choices: open it in Remi Studio to go on.\n\n' + Remi.all.games[Remi.choices.kind(now)].keys + ', Esc pauses. A controller works too.\n\nMade in Remi Studio. Made with Godot Engine. All licences: LICENCES.txt\n')]];
         return Remi.zip.zip(files.map(function (f) { return { name: f[0], bytes: f[1] }; }));      // index.html on top: game sites look for it there
@@ -90,7 +90,7 @@
     if (!Remi.game.running()) return Promise.reject(Object.assign(new Error('The game is still loading. Try it again in a moment.'), { plain: true }));
     var get = function (part) { return fetch('project/' + part + '.zip').then(function (r) { if (!r.ok) throw new Error(part + ' did not come'); return r.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); }); };
     onStep('I fetch the tools that it runs on.');
-    return Promise.all(Remi.sizes.project.map(function (part) { return part === 'game' && now.kind ? Promise.all([get('game'), get('game-' + now.kind)]).then(function (b) { return Remi.zip.lay(b[0], b[1]); }) : get(part); })).then(function (parts) {
+    return Remi.game.tune(now.sound.tune).then(function () { return Promise.all(Remi.sizes.project.map(function (part) { return part === 'game' && now.kind ? Promise.all([get('game'), get('game-' + now.kind)]).then(function (b) { return Remi.zip.lay(b[0], b[1]); }) : get(part); })); }).then(function (parts) {
       onStep('I write everything you chose into it.');
       Remi.game.file('/remi/project.zip', parts[0]);
       return Remi.game.ask({ do: 'project', zip: '/remi/project.zip', choices: now }, 'project', { left: function (n) { onStep('I still paint your moves, ' + n + ' to go.'); } }).then(function (made) {

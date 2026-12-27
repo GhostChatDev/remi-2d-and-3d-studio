@@ -89,6 +89,7 @@
           var word; try { word = JSON.parse(line); } catch (e) { return; }
           if (word.e === 'ready') { clearTimeout(late); opened = true; letGo(o.canvas); Remi.game.send({ do: 'touch', on: thumbs }); fine(word); }
           if (word.e === 'want') document.querySelectorAll('.thumb').forEach(function (b) { b.classList.toggle('want', word.acts.some(function (a) { return b.dataset.act === 'ring' ? WAYS.indexOf(a.slice(4)) >= 0 : a === 'act_' + b.dataset.act; })); });
+          if (word.e === 'tune') tune(word.id).catch(function () { setTimeout(function () { tune(word.id).catch(function () { /* he plays without */ }); }, 4000); });
           if (word.e === 'paints') supply('paints', word.on);
           if (word.e === 'picture') { receivePicture(word); return; }
           if (waits[word.e]) waits[word.e](word);
@@ -99,6 +100,14 @@
           onPrintError: function () { console.warn.apply(console, arguments); }, onExit: function () { opened = false; } });
         engine.startGame({ onProgress: function () {} }).catch(function (e) { clearTimeout(late); bad(e instanceof Error ? e : new Error(String(e))); });
       });
+    });
+  }
+
+  /** A tune is 1.5 MB: only those that somebody hears are fetched, while the game runs already. */
+  function tune(id) {
+    if (id === 'none') return Promise.resolve();
+    return get('tunes/' + id, function () {}).then(function (all) { return unpack(all, 'application/octet-stream').arrayBuffer(); }).then(function (b) {
+      engine.copyToFS('/remi/tunes/' + id + '.res', b); Remi.game.send({ do: 'tune', id: id });
     });
   }
 
@@ -229,7 +238,7 @@
   }
 
   Remi.game = {
-    open: open, fit: fit, pad: pad, get: get, ask: ask, supply: supply, picture: picture,
+    open: open, fit: fit, pad: pad, get: get, ask: ask, tune: tune, supply: supply, picture: picture,
     file: function (path, all) { engine.copyToFS(path, all); },              // a file for the game to read
     send: function (what) { if (opened && root.RemiPage && root.RemiPage.tell) root.RemiPage.tell(JSON.stringify(what)); },
     running: function () { return opened; }

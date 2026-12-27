@@ -108,6 +108,20 @@ func _name_and_sound() -> void:
 	check(GameData.MUSIC.ends_with("clock.res") and ResourceLoader.exists(GameData.MUSIC), "another tune plays")
 	await _put("sound", "tune", "none")
 	check(GameData.MUSIC == "", "and none, if one likes")
+	var lent := RemiProject.lent.duplicate()          # in a browser a tune comes later than the game
+	var away := DirAccess.create_temp("remi_tunes")
+	RemiProject.lent = [away.get_current_dir() + "/"]
+	await _put("sound", "tune", "pond")
+	await _put("sound", "tune", "pond")
+	check(GameData.MUSIC == "" and _heard("tune").map(func(w: Dictionary) -> String: return w.id) == ["pond"], "a tune that is not here is asked for, once")
+	away.copy("res://remi/tunes/pond.res", away.get_current_dir().path_join("pond.res"))
+	game.hear('{"do": "tune", "id": "clock"}')
+	check(GameData.MUSIC == "", "another one that comes late is not played")
+	game.hear('{"do": "tune", "id": "pond"}')
+	await frames(2)
+	check(GameData.MUSIC.ends_with("pond.res") and SndBand._me != null and SndBand._me.tune.layers.size() > 0, "and it plays when it is there")
+	RemiProject.lent.assign(lent)
+	await _put("sound", "tune", "none")
 
 
 func _jump() -> float:
