@@ -76,7 +76,7 @@ func run() -> void:
 		_says_what_is_red(out[0])
 	check(code == 0 and "CHECK: PASS" in out[0], "%s: everything green after %.0f s" % [kind, seconds])
 	var share := _share(before, _work())
-	yard = (yard + _yard()) * 0.5
+	yard = minf(yard, _yard())             # the better one: a hiccup only makes it longer
 	var most := 60.0 * yard / YARD         # seconds that a minute of a usual machine takes on this one, now
 	print("MEASURED: %s: %.0f s of at most %.0f. A fixed piece of work took %.2f s here, %.2f on a usual machine" % [kind, seconds * (share if share > 0.0 else 1.0), most, yard, YARD])
 	if share > 0.0:
