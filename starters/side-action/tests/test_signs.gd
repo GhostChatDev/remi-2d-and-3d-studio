@@ -12,6 +12,17 @@ func run() -> void:
 		GameData.WEAPON = id
 		await _try(id)
 	GameData.WEAPON = first
+	var heard := {}
+	for id: String in GameArmory.STYLES:
+		var words := ""
+		for w in 4:
+			for event: String in ["swing", "hit"]:
+				words += SndLayers.line(event, {"weight": w + 1, "material": "wood"}, GameArmory.SOUNDS[id]) + "/"
+		for layer: String in words.replace("/", "|").split("|", false):
+			var part := layer.strip_edges().get_slice(" ", 0)
+			check(part == "" or not SndLayers._streams(part).is_empty(), "%s: the kit has the part %s" % [id, part]) if SndLayers._streams(part).is_empty() else null
+		heard[words] = id
+	check(heard.size() == GameArmory.STYLES.size(), "no two weapons sound alike (%d of %d)" % [heard.size(), GameArmory.STYLES.size()])
 
 
 func _try(id: String) -> void:

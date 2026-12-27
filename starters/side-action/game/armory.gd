@@ -50,6 +50,17 @@ const SIGNS: Dictionary = {
 		"wave": {"look": "round", "speed": 9.0, "steps": 52, "size": Vector2(56, 60), "damage": 4, "knock": 4.0, "launch": 2.0}},
 }
 
+## What it sounds like: lines of SndLayers (kit/sound), only those that differ from the sword. All of it is made from numbers: kit/sound/snd_parts.gd.
+const SOUNDS: Dictionary = {
+	"saber": {},
+	"pencil": {"swing_1": "air_1 | cloth", "swing_2": "air_2 x0.9 | scrape -8", "swing_3": "air_3 | scrape -5 x1.2", "swing_4": "air_4 | scrape -2", "hit_1": "crack_1 | body_1 | on_wood_1 +2", "hit_2": "crack_2 | body_2 | on_wood_1 +2 x0.9", "hit_3": "crack_3 | body_3 | on_wood_2 +2 | tail_3"},
+	"great": {"swing_1": "air_3 x0.8 | edge -6 x0.6", "swing_2": "air_3 x0.75 | edge -4 x0.55", "swing_3": "air_4 x0.8 | edge -2 x0.5", "swing_4": "air_4 x0.65 | edge x0.45 | rush -4", "hit_3": "crack_3 | body_4 | on_metal_2 x0.55 | tail_4", "hit_4": "crack_4 | body_4 +2 | on_metal_2 +3 x0.45 | tail_4"},
+	"twins": {"swing_1": "air_1 x1.35 | edge -5 x1.5", "swing_2": "air_1 x1.2 | edge -4 x1.4", "swing_3": "air_2 x1.2 | edge -2 x1.3", "hit_1": "crack_1 x1.25 | on_{material}_1 -2 x1.2", "hit_2": "crack_1 x1.1 | body_1 | on_{material}_1 x1.1"},
+	"spear": {"swing_1": "air_1 x1.1 | puff -4", "swing_2": "air_2 x1.15 | puff -2", "swing_3": "air_3 x1.1 | rush -6", "swing_4": "air_4 x1.2 | rush -3", "hit_2": "crack_2 x1.15 | body_1 | on_{material}_1", "hit_3": "crack_3 x1.1 | body_2 | on_{material}_2 | tail_2"},
+	"hammer": {"swing_1": "air_3 x0.7", "swing_2": "air_3 x0.65 | cloth_big -4", "swing_3": "air_4 x0.65 | cloth_big -3", "swing_4": "air_4 x0.55 | rush -3", "hit_3": "thud_4 +2 | body_4 +2 | on_{material}_2 x0.7 | rubble -8", "hit_4": "thud_4 +4 | body_4 +3 | on_stone_2 x0.7 | rubble -3 | tail_4"},
+	"scythe": {"swing_1": "air_2 x0.95 | edge -2 x0.8", "swing_2": "air_2 x0.85 | edge x0.75", "swing_3": "air_3 x0.8 | edge +1 x0.7", "swing_4": "air_4 x0.8 | edge +2 x0.65 | on_magic_1 -8", "hit_2": "crack_2 | body_2 -2 | on_magic_1 -5 x0.8", "hit_3": "crack_3 | body_3 | on_magic_2 -5 x0.75 | tail_3"},
+}
+
 const PULLS: float = 7.0               # px a step towards him: whoever the scythe hooks
 const SWORD: float = 45.0              # px: the boxes of the preset are made for a blade of this length
 
@@ -68,7 +79,7 @@ static func fit(f: ActFeel, weapon: String) -> void:
 	if f.specials.get("crouch", "") == "final":                 # only where he has all his blows: a gunner and a runner keep theirs
 		f.add([({"name": "sign", "weight": "finisher", "cuts_shots": true, "still": true, "shake": 0.2, "cancel_hit": {"dash": 24, "jump": 24}} as Dictionary).merged(SIGNS[weapon].blow, true)] as Array[Dictionary])
 		f.specials = f.specials.merged({"crouch": "sign"}, true)
-	for blow: Dictionary in BLOWS:                 # into guard as out of every other blow
+	for blow: Dictionary in BLOWS + ([{"name": "sign"}] if f.attacks.has("sign") else []):                 # into guard as out of every other blow
 		var a: ActAttack = f.attacks[blow.name]
 		a.cancel = a.cancel.merged({"parry": a.startup + a.active + 2}, false)
 		a.cancel_hit = a.cancel_hit.merged({"parry": a.startup + 2}, false)
