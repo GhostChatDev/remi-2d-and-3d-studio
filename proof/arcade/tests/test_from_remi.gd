@@ -51,8 +51,10 @@ func _moves() -> Dictionary:
 
 func _own_moves(folder: String) -> void:
 	var made: GDScript = GDScript.new()
-	made.source_code = FileAccess.get_file_as_string(_at(folder + "/game/hero_body.gd"))
-	check(made.reload() == OK and made.get_script_constant_map().BODY.own_moves.keys() == ["cheer", "run", "sword_1"], "%s: the body of the hero has his dance and his own moves" % folder)
+	var body_text := FileAccess.get_file_as_string(_at(folder + "/game/hero_body.gd"))      # here nobody knows the classes of that game: the one that it leans on is named
+	made.source_code = body_text.replace("const BODY", "const GameMoves = preload(\"%s\")\nconst BODY" % _at(folder + "/game/moves.gd"))
+	var all: Array = made.get_script_constant_map().BODY.own_moves.keys() if made.reload() == OK else []
+	check(all.slice(-3) == ["cheer", "run", "sword_1"] and "turn_away" in all and "lift_light" in all, "%s: the body of the hero has guard and arrival, his dance and his own moves" % folder)
 	var body := DrwBody.make(made.get_script_constant_map().BODY)
 	check(body.problems().is_empty() and body.move("run").pose(5.0).lean < 0.0 and body.move("jump").pose(5.0).lean > 0.0, "%s: they play, and the others are those of the library" % folder)
 	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_at(folder + "/art/hero.json")))

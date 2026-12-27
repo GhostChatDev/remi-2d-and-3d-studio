@@ -8,7 +8,7 @@ const WEB: String = "web/remi"
 const GLAD: String = "var glad: bool = false                 # he has reached the light and dances: the move \"cheer\" in hero_body.gd\n"
 const KEEP: String = """## Chosen by the person: keep it
 Name, hero, colours, moves, room, feel, sounds and tune come from Remi Studio (`remi.json`) and stand in `game/` already. Change none of it unasked.
-The foe is still everybody's. A look of its own is `BODY` in `game/foe_body.gd`:
+The foe is still everybody's. Its look: `BODY` in `game/foe_body.gd`.
 1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=game/foe_body.gd look=shots/look.png clips=idle,run`, LOOK, change, again.
 2. Bake: the same with `out=art/foe` instead of `look=` and `clips=`, then `godot --headless --import`. The hero: `hero_body.gd`, `art/hero`. Before that `check` is red.
 
