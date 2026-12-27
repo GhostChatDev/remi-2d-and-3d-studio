@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/105609512597/scratchpad; cd $S/n_side-action; timeout 60 godot --headless -s anime/see.gd -- bodies=game/hero_body.gd,nettle,tin,rival shots=${1:-idle:4,run:4,run:14,sword_1:4,sword_3:9,jump:12,dash:8,land:2} k=${2:-4} w=112 h=112 out=$S/${3:-an.png} 2>&1 | grep -E "PROBLEM|ERROR"

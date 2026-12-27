@@ -4,7 +4,7 @@ OUT=S+'tryS/anime/'
 def ramp(s): return ['#'+x for x in s.split()]
 def P(r,shape,rnd=2.4,**k): return dict(ramp=r,round=rnd,shape=shape,**k)
 
-SKIN={'fair':'7a3444 cf8068 f3b896 ffdfc2 fff0e0','warm':'6a2c3c c07458 eaa87e ffd2a6 ffe8cc'}
+SKIN={'fair':'b4685c dc9678 f6c2a0 ffdfc2 fff0e0','warm':'a45a4c cc8464 eeb088 ffd2a6 ffe8cc'}
 
 def eyes(col, soft=False, y=0.0, mouth='smile'):
     dark,mid,light=col; L='#1c1028'
@@ -17,7 +17,7 @@ def eyes(col, soft=False, y=0.0, mouth='smile'):
     if soft: out+=[{'stamp':['bb'],'at':[-0.8,y+3.9],'colours':{'b':'#f8a090'}}]
     return out
 
-def face(): return [P('skin',[[-4.4,-4.4],[7.4,-4.6],[8.0,0.6],[7.4,3.8],[5.6,6.4],[3.8,7.8],[2.2,7.2],[-0.8,5.0],[-3.6,2.8]],3.0,lift=0.42,folds=[[[[-2,-2.0],[7.6,-2.2]],0.9,-0.34],[[[-2.4,1.5],[0.6,5.6]],0.8,-0.3]])]
+def face(): return [P('skin',[[-4.6,-4.4],[7.4,-4.6],[8.0,0.4],[7.9,3.4],[7.0,5.6],[5.4,6.9],[2.0,7.0],[-0.6,6.2],[-3.0,4.4],[-4.4,2.0]],3.0,lift=0.5,folds=[[[[-2,-2.0],[7.6,-2.2]],0.9,-0.34]])]
 EAR=P('skin',[[-4.4,0.0],[-2.2,-0.4],[-1.9,2.4],[-3.4,3.4],[-4.6,2.0]],1.6,lift=0.1)
 
 def shine(pts,w=0.8):
@@ -69,6 +69,7 @@ def hatted():
 
 HAIR=dict(spiky=spiky,long=longhair,parted=parted,hat=hatted)
 
+ALLB={}
 def make(name,ramps,hair,eye,soft=False,coat='coat',skirt=False,cape=False,scarf=True,guard=False,line='#24102c',own=True,moves='GameMoves',bones={},wide=1.0):
     back,h,cl,hg=HAIR[hair]()
     r={k:ramp(v) for k,v in ramps.items()}
@@ -76,26 +77,26 @@ def make(name,ramps,hair,eye,soft=False,coat='coat',skirt=False,cape=False,scarf
     cloth={}
     if scarf: cloth.update({'sash':{'on':'trunk','at':[-3.4,-15.2],'long':28.0,'pieces':4,'weight':1.2,'out':[-1.0,0.35],'stiff':0.08},'sash_end':{'on':'trunk','at':[-2.8,-15.8],'long':19.0,'pieces':3,'weight':1.0,'out':[-1.0,0.0],'stiff':0.10}})
     if cape: cloth['tails']={'on':'trunk','at':[-4.0,-13.0],'long':38.0,'pieces':3,'weight':2.4,'out':[-0.5,1.0],'stiff':0.30}
-    else: cloth.update({'tails':{'on':'trunk','at':[-3.0,-1.6],'long':28.0,'pieces':3,'weight':5.0,'out':[0.02,1.0],'stiff':0.12},'under':{'on':'trunk','at':[1.8,-1.0],'long':25.0,'pieces':3,'weight':5.0,'out':[0.6,1.0],'stiff':0.12}})
+    else: cloth.update({'tails':{'on':'trunk','at':[-3.0,-1.6],'long':28.0,'pieces':2,'weight':8.0,'out':[0.4,1.0],'stiff':0.5},'under':{'on':'trunk','at':[1.8,-1.0],'long':25.0,'pieces':2,'weight':8.0,'out':[0.8,1.0],'stiff':0.5}})
     cloth.update(cl)
     g={}
     if scarf:
         g['sash']={'on':'sash','parts':[dict(ramp='sash',ribbon=[1.8,2.4,2.8,2.8,1.4],round=2.4,lift=0.04,folds=[[0.6,-0.3]])]}
         g['sash_end']={'on':'sash_end','parts':[dict(ramp='sash',ribbon=[1.6,2.0,2.2,1.2],round=2.2,lift=-0.35)]}
     for k,v in hg: g[k]=v
-    g['tails']={'on':'tails','parts':[dict(ramp='lining' if cape else 'coat',ribbon=[3.6,5.6,7.4,7.8] if cape else [3.2,4.6,6.2,6.8],round=5.0,folds=[[0.3,-0.45],[-0.45,-0.3]])]}
-    if not cape: g['under']={'on':'under','parts':[dict(ramp='lining',ribbon=[2.8,3.8,4.8,5.2],round=4.4,folds=[[0.3,-0.3]])]}
+    g['tails']={'on':'tails','parts':[dict(ramp='lining' if cape else 'coat',ribbon=[3.6,5.6,7.4,7.8] if cape else [3.2,5.4,6.8],round=5.0,folds=[[0.3,-0.45],[-0.45,-0.3]])]}
+    if not cape: g['under']={'on':'under','parts':[dict(ramp='lining',ribbon=[2.8,4.4,5.2],round=4.4,folds=[[0.3,-0.3]])]}
     g['upper']={'on':'upper','parts':[dict(ramp='coat',limb=[3.1,2.7,0.3],round=2.6)]}
     g['lower']={'on':'lower','parts':[dict(ramp='coat',limb=[2.7,3.5,0.0],round=2.6),P('trim',[[7.2,-3.6],[9.6,-3.5],[9.6,3.5],[7.2,3.6]],1.8)]}
     g['hand']={'on':'hand','parts':[P('skin',[[-2.2,-1.8],[2.0,-1.8],[2.6,-0.4],[2.2,1.4],[-2.0,1.8]],2.0,lift=0.25)]}
     g['thigh']={'on':'thigh','parts':[dict(ramp='legs',limb=[3.9*wide,3.1,0.5],round=3.2)]}
     g['foot']={'on':'foot','parts':[P('boot',[[-3.2,-3.0],[1.6,-3.2],[4.6,-1.4],[7.4,0.0],[8.0,2.9],[-3.0,2.9],[-3.6,0.4]],2.6,lift=0.08)]}
     g['shin']={'on':'shin','parts':[P('legs',[[-2.0,-3.0],[3.0,-3.4],[9.0,-2.9],[9.0,2.4],[2.6,2.9],[-2.0,3.0]],2.8),P('boot',[[7.4,-3.1],[1,1,-2.6],[1,1,2.6],[7.4,2.8]],2.6),P('trim',[[6.0,-4.0],[8.8,-4.1],[8.8,3.8],[6.0,3.7]],1.8,lift=0.1)]}
-    g['trunk']={'on':'trunk','parts':[P('skin',[[-1.2,-20.5],[2.4,-20.5],[2.6,-14],[-1.6,-14]],2.0,lift=-0.3),P('shirt',[[-3.6,-15.0],[3.4,-15.4],[5.0,-11.0],[3.6,-5.4],[4.4,0],[4.6,3.4],[0.6,4.2],[-3.8,3.0],[-3.4,-5]],4.4),P('gold',[[-3.6,-4.2],[4.0,-4.6],[4.4,-2.4],[-3.6,-2.0]],1.4)]}
+    g['trunk']={'on':'trunk','parts':[P('skin',[[-2.0,-22.5],[3.6,-22.5],[3.8,-14],[-2.0,-14]],2.4,lift=-0.12),P('shirt',[[-3.6,-15.0],[3.4,-15.4],[5.0,-11.0],[3.6,-5.4],[4.4,0],[4.6,3.4],[0.6,4.2],[-3.8,3.0],[-3.4,-5]],4.4),P('gold',[[-3.6,-4.2],[4.0,-4.6],[4.4,-2.4],[-3.6,-2.0]],1.4)]}
     if skirt:
         g['skirt']={'on':'trunk','parts':[P('shirt',[[-3.8,-3.4],[4.2,-3.8],[6.2,1.6],[9.6,10.6,-0.4,0],[6.0,12.2,-0.5,0],[2.0,11.2,-0.5,0],[-2.0,12.4,-0.6,0],[-6.8,10.8,-0.6,0],[-5.2,2.0]],4.4,folds=[[[[-1.0,0],[-2.2,11]],0.6,-0.55],[[[2.8,0],[4.8,11]],0.6,-0.55]]),P('gold',[[-4.0,-4.8],[4.4,-5.2],[4.8,-2.6],[-4.0,-2.2]],1.4)]}
     g['coat']={'on':'trunk','parts':[P('coat',[[-4.8,-14.2],[-1.0,-16.2],[1.8,-15.6],[2.4,-10.6],[0.6,-5.4],[1.6,1.4],[-1.2,2.6],[-5.4,1.6],[-3.8,-5.4],[-5.0,-9.6]],4.6,folds=[[[[-1.0,-11],[-1.8,-3]],0.6,-0.4]]),P('coat',[[4.0,-15.0],[5.9,-12.2],[4.8,-5.4],[6.2,1.6],[4.4,1.8],[3.2,-5.2],[4.2,-10.6]],2.0,lift=0.15)]}
-    if guard: g['guard']={'on':'upper','parts':[P('coat',[[-3.6,-4.4],[2.4,-5.4],[5.8,-3.4],[6.0,3.2],[2.0,4.6],[-3.4,3.8]],4.2,lift=0.14),P('gold',[[4.8,-4.0],[6.4,-3.4],[6.6,3.4],[5.0,3.8]],1.2)]}
+    if guard: g['guard']={'on':'upper_n','parts':[P('coat',[[-3.6,-4.4],[2.4,-5.4],[5.8,-3.4],[6.0,3.2],[2.0,4.6],[-3.4,3.8]],4.2,lift=0.14),P('gold',[[4.8,-4.0],[6.4,-3.4],[6.6,3.4],[5.0,3.8]],1.2)]}
     g['collar']={'on':'trunk','parts':[P('sash',[[-5.0,-18.0],[-2.4,-19.2],[1.0,-17.4],[4.8,-18.4],[6.2,-16.0],[4.6,-13.4],[0.6,-12.4],[-4.0,-13.2],[-5.8,-15.4]],2.8,lift=0.06,folds=[[[[-3.8,-15.8],[1.0,-14.4],[5.2,-15.6]],0.5,-0.4]])]}
     g['hair_b']={'on':'head','parts':back}
     g['head']={'on':'head','parts':face()+[EAR]+h}
@@ -104,7 +105,8 @@ def make(name,ramps,hair,eye,soft=False,coat='coat',skirt=False,cape=False,scarf
         hat=g['head']['parts'].pop(); g['hat']={'on':'head','parts':[hat]}
     g['weapon']={'on':'weapon','parts':[P('boot',[[-6.5,-1.4],[3,-1.4],[3,1.4],[-6.5,1.4]],1.8),dict(ramp='gold',round=1.8,shapes=[{'circle':[-7.6,0,1.9]}]),P('steel',[[3,-1.7],[16,-2.0],[31,-3.2],[38,-4.2],[45,1.2],[30,2.2],[14,1.6],[3,1.7]],2.6,lift=0.2),P('gold',[[1.6,-3.8],[3.6,-3.8],[3.6,3.8],[1.6,3.8]],1.8)]}
     o=(['sash_end','sash'] if scarf else [])+(['mane'] if 'mane' in cloth else [])+(['tails'] if cape else ['under'])+['hair_b','upper_f','lower_f','hand_f','thigh_f','foot_f','shin_f','trunk','thigh_n','foot_n','shin_n']+(['skirt'] if skirt else [])+([] if cape else ['tails'])+['coat','collar','head','eyes']+(['hat'] if hair=='hat' else [])+['weapon','upper_n']+(['guard'] if guard else [])+['lower_n','hand_n']
-    body={'line':line,'bones':b,'ramps':r,'order':o,'cloth':cloth,'groups':g}
+    body={'line':line,'head_still':{'at':4,'till':30,'step':45,'px':[0.16,0.97],'lies':[-48,66]},'bones':b,'ramps':r,'order':o,'cloth':cloth,'groups':g}
+    ALLB[name]=json.loads(json.dumps(body))
     head='extends RefCounted\nconst BODY: Dictionary = {\n'+('\t"own_moves": GameMoves.ALL, "own_poses": GameMoves.POSES,\n' if own else '')
     lines=[]
     for k,v in body.items():
