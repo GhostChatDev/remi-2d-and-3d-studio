@@ -2,6 +2,8 @@ extends TestKit
 ## Music that reacts, step by step: layers come and go on the bar, the blows play the phrase in the running chord, a call falls on the
 ## beat, everything stops for the signature blow and comes back on a bar line. And the engine really plays bar 17 when it says so.
 
+const There := preload("res://kit/sound/tests/snd_there.gd")
+
 class Doll extends Node:
 	signal moved(what: String, how: Dictionary)
 
@@ -9,6 +11,9 @@ var _b: SndBand
 
 
 func run() -> void:
+	if There.lacks("bands/held_moon.res"):
+		check(SndSong.from_file(SndBank.BANDS + "held_moon.txt").problems.is_empty(), "the text that the band is made from can be read")
+		return
 	SndBand.follow = false                    # tests run faster than time
 	SndBand.start("held_moon")
 	_b = SndBand._me

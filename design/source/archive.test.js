@@ -41,7 +41,7 @@ test('a copy of the studio as one file', { skip }, async (t) => {
     // What a command makes anew: allowed only while the text or code it is made from is in the copy.
     const madeFrom = (f) => {
       const [, place] = f.match(/^((?:(?:proof\/arcade\/kit\/world|showcase\/[^/]+)\/places|tools\/pictures\/tests\/data\/skies)\/[^/]+\/)[^/]+\.webp$/) || [];
-      const [, band] = f.match(/^(proof\/arcade\/kit\/sound\/(?:bands|songs)\/[^/]+)\.(?:res|wav)$/) || [];
+      const [, band] = f.match(/^(proof\/arcade\/kit\/sound\/(?:bands|songs)\/[^/]+)\.(?:res|wav|wav\.import)$/) || [];
       const [, figure] = f.match(/^((?:showcase\/[^/]+\/art|proof\/arcade\/kit\/paint\/cast)\/[^/]+\/)(figure\.json|paint\.webp)$/) || [];
       if (place) return [place + 'place.txt', 'tools/pictures/place.py'];
       if (figure) return [figure + 'figure.txt', 'tools/pictures/pnt_make.py'];
@@ -53,6 +53,10 @@ test('a copy of the studio as one file', { skip }, async (t) => {
     };
     const lost = wrong.filter((f) => !madeFrom(f).length || !madeFrom(f).every((from) => fs.existsSync(path.join(copy, from))));
     assert.deepStrictEqual(lost, []);
+    // The tests of kit/sound know the same list: they say the command for these, and any other file that is missing is red.
+    const sounds = gone.map((f) => (f.match(/^proof\/arcade\/kit\/sound\/(.+\.(?:res|wav))$/) || [])[1]).filter(Boolean).sort();
+    const known = [...fs.readFileSync(path.join(copy, 'proof/arcade/kit/sound/tests/snd_there.gd'), 'utf8').match(/LEFT_OUT[^\]]*\] = \[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
+    assert.deepStrictEqual(sounds, known);
     for (const f of ['AGENTS.md', 'tools/studio.gd', 'starters/side-action/art/hero.png', 'starters/side-action/game/tune.res', 'proof/arcade/kit/sound/kit.json']) {
       assert.ok(fs.existsSync(path.join(copy, f)), f);
     }
