@@ -11,7 +11,7 @@ var _answer: String = ""               # how it takes the last blow: a picture o
 var _struck: int = 99                  # steps since then
 var _shade: int = 0                    # steps in which it is a dark shape: somebody slips past it
 var _missed: bool = false              # and the hammer has not come down yet
-var trail := FxTrail.new()             # the way of its hammer through the air
+var _swing: FxTrail = null             # the way of its hammer through the air
 
 
 ## The first blow jolts it, the second one of a row spins it, a heavy one folds it.
@@ -38,16 +38,18 @@ func _process(_delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	var at := look_points() if skin != null else {}
+	if _swing == null:
+		return
+	var at := look_points()
 	if not ActStep.running():
-		trail.wait()
+		_swing.wait()
 	elif at.has("tip") and at.has("base"):
 		if st == "attack" and t <= 1:
-			trail.begin(2)
-		trail.ground = position.y
-		trail.step(at.base, at.tip, st == "attack" and t < 8)
+			_swing.begin(2)
+		_swing.ground = position.y
+		_swing.step(at.base, at.tip, st == "attack" and t < 8)
 	else:
-		trail.forget()
+		_swing.forget()
 
 
 func _think() -> void:
@@ -134,9 +136,10 @@ static func make_at(place_: Vector2) -> GameFoe:
 	f.scaled(GameData.feel().tall())                       # the kinds are written for small heroes: now for ours
 	f.setup(f.kind, f.data.merged(GameData.FOE, true))     # and our own numbers in px of this picture
 	SprSkin.wear(f, SprSheet.open("res://art/foe"))
-	f.trail.colours = FxStyle.ramp(LIGHT)
-	f.trail.top_level = true                               # it lies in the room where the hammer went, and does not walk with him
-	f.add_child(f.trail)
+	f._swing = FxTrail.new()
+	f._swing.colours = FxStyle.ramp(LIGHT)
+	f._swing.top_level = true                               # it lies in the room where the hammer went, and does not walk with him
+	f.add_child(f._swing)
 	SndLayers.listen(f, {"as": "foe"})
 	f.position = place_
 	f.died.connect(func(_foe: ActFoe) -> void:
