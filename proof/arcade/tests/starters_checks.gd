@@ -49,6 +49,8 @@ const ALONE: Dictionary = {
 }
 
 
+const YARD: float = 1.0                    # seconds of tests/yardstick.gd on a usual machine
+
 var starter: String = ""                   # the folder in starters/
 
 
@@ -58,6 +60,7 @@ func run() -> void:
 	var box := DirAccess.create_temp("starters_test")
 	var game := box.get_current_dir().path_join(kind)
 	var busy := _crowd()
+	var yard := _yard()
 	var before := _work()
 	var from := Time.get_ticks_msec()
 	var out: Array = []
@@ -72,10 +75,13 @@ func run() -> void:
 		_says_what_is_red(out[0])
 	check(code == 0 and "CHECK: PASS" in out[0], "%s: everything green after %.0f s" % [kind, seconds])
 	var share := _share(before, _work())
+	yard = (yard + _yard()) * 0.5
+	var most := 60.0 * yard / YARD         # seconds that a minute of a usual machine takes on this one, now
+	print("MEASURED: %s: %.0f s of at most %.0f. A fixed piece of work took %.2f s here, %.2f on a usual machine" % [kind, seconds, most, yard, YARD])
 	if share > 0.0:
-		check(seconds * share < 60.0 and made * share < 25.0, "%s: both in less than a minute on a machine of its own: %.0f s (here %.0f s, made in %.0f, with %.0f %% of the work ours)" % [kind, seconds * share, seconds, made, share * 100.0])
-	elif busy <= 1.0 or seconds < 60.0:
-		check(seconds < 60.0 and made < 25.0, "%s: both in less than a minute (made in %.0f s, checked in %.0f s)" % [kind, made, seconds - made])
+		check(seconds * share < most and made * share < most * 25.0 / 60.0, "%s: both in less than a minute on a machine of its own: %.0f s (here %.0f s, made in %.0f, with %.0f %% of the work ours)" % [kind, seconds * share, seconds, made, share * 100.0])
+	elif busy <= 1.0 or seconds < most:
+		check(seconds < most and made < most * 25.0 / 60.0, "%s: both in less than a minute (made in %.0f s, checked in %.0f s)" % [kind, made, seconds - made])
 	else:
 		print("NOT CHECKED: %s in less than a minute. It took %.0f s, but %.1f programs were waiting for each core before it began" % [kind, seconds, busy])
 	check("ok    tests/test_play.gd" in out[0] and "ok    tests/test_rules.gd" in out[0], "%s: a bot played it to the goal, its rules hold" % kind)
@@ -134,6 +140,17 @@ func _work() -> PackedFloat64Array:
 	var cpu := all.get_line().split(" ", false)            # cpu user nice system idle iowait irq softirq steal
 	var mine := own.get_line().get_slice(") ", 1).split(" ", false)      # behind the name: state is 0, utime 11, stime 12, those of the children 13 and 14
 	return [cpu[1].to_float() + cpu[2].to_float() + cpu[3].to_float() + cpu[6].to_float() + cpu[7].to_float(), mine[13].to_float() + mine[14].to_float()]
+
+
+## How long a fixed piece of work takes now, done on every core at once like the tests: some machines are half as fast as others, and code is not slower there.
+func _yard() -> float:
+	var from := Time.get_ticks_usec()
+	var all: Array[int] = []
+	for i in OS.get_processor_count():
+		all.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "tests/yardstick.gd"]))
+	while all.any(func(id: int) -> bool: return OS.is_process_running(id)):
+		OS.delay_msec(5)
+	return (Time.get_ticks_usec() - from) / 1000000.0
 
 
 ## Ours of all the work since then, 0 to 1: other tests run beside this one, and a clock on the wall tells about them too. 0: nobody knows.
