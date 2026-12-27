@@ -60,8 +60,8 @@
    "says": "a room, foes, and a way to the light",
    "since": 1,
    "room": true,
-   "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes, F guards.",
-   "keys": "Arrows walk, Z or space jumps, X hits, C dashes, F guards"
+   "canvas": "Your game. Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards.",
+   "keys": "Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards"
   },
   "endless-run": {
    "name": "Endless run",
@@ -437,8 +437,8 @@
    "since": 4,
    "room": true,
    "wide": 120,
-   "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes. Find the wings and the claws.",
-   "keys": "Arrows walk, Z or space jumps, X hits, C dashes. Wings and claws lie in the castle",
+   "canvas": "Your game. Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards. Find the wings and the claws.",
+   "keys": "Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards. Wings and claws lie in the castle",
    "signs": {
     "f": [
      "foe",

@@ -216,7 +216,7 @@ DIALS = {"high": ["Pitch", "deep", "high"], "long": ["Length", "short", "long"],
 # The kinds of game. since: the number that a remi.json of this kind carries, so that an older page leaves it alone instead of breaking it. A kind without a room
 # has a road with dials: 0 none, 50 as tested (GameRoad.MANY 1.0), 100 twice as often. starts: beginnings of its own.
 GAMES = {
-    "side-action": {"name": "Find the light", "says": "a room, foes, and a way to the light", "since": 1, "room": True, "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes, F guards.", "keys": "Arrows walk, Z or space jumps, X hits, C dashes, F guards"},
+    "side-action": {"name": "Find the light", "says": "a room, foes, and a way to the light", "since": 1, "room": True, "canvas": "Your game. Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards.", "keys": "Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards"},
     "endless-run": {"name": "Endless run", "says": "he runs by himself, you jump and cut", "since": 2, "room": False, "canvas": "Your game. He runs by himself. Z or space jumps, once more in the air, X cuts.", "keys": "He runs by himself. Z or space jumps, once more in the air, X cuts",
         "road": {"foes": ["Foes", "nobody", "a crowd"], "boxes": ["Boxes", "a free way", "boxes everywhere"], "spikes": ["Spikes", "none", "take care"], "holes": ["Holes", "firm ground", "one after another"], "coins": ["Coins", "none", "a rain of gold"]},
         "starts": {
@@ -255,8 +255,8 @@ def castle():
     body: what he has here beside BODY, and which letter gives him which skill: with that the way finder knows what he can do, and when."""
     return {
         "name": "Castle", "says": "joined rooms, wings and claws to find, and a light behind them", "since": 4, "room": True, "wide": 120,
-        "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes. Find the wings and the claws.",
-        "keys": "Arrows walk, Z or space jumps, X hits, C dashes. Wings and claws lie in the castle",
+        "canvas": "Your game. Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards. Find the wings and the claws.",
+        "keys": "Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards. Wings and claws lie in the castle",
         "signs": {"f": ["foe", "Clock", "swings its key: step back, then hit"], "y": ["flyer", "Umbrella", "dives at him: hit it on its way"],
                   "j": ["wings", "Wings", "who has them jumps twice"], "k": ["claws", "Claws", "who has them climbs walls"], "s": ["seat", "Seat", "heals him, and here he wakes"]},
         "most": {"f": 12, "y": 8, "j": 1, "k": 1, "s": 6},
