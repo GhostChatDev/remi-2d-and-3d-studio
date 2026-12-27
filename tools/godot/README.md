@@ -59,7 +59,7 @@ Ask `help` for the keys: the lists that the apps get are short on purpose. `help
 | `tiles` | Rooms as rows of signs: ["#....#", "######"], "." is empty. set_make makes the TileSet from a sheet and says which sign is which tile. | set_make (r), paint (r), read (r), autotile (r) |
 | `asset` | Pictures, sounds, models: measured facts, import settings, colours, the cells of a sheet. | info, slice, palette, import_get (r), import_set (r) |
 | `library` | Free photographed surfaces, skies, models (CC0), ready to use in the game. | find, get (r) |
-| `blender` | 3D models: facts, a picture, any format to .glb, fewer triangles, baked shade and relief, moves as a 2D sheet. | info, look, convert, lighten, bake, sheet, run (r) |
+| `blender` | 3D models: from a recipe, facts, picture, to .glb, lighter, shade, sheet. | info, look, make, convert, lighten, bake, sheet, run (r) |
 | `game` | Plays the game as a player does: it waits between two calls, and you press, look and measure step by step. | start (r), stop, state, step (r), input (r), until (r), tree (r), get (r), set (r), call (r), eval (r), shot (r), strip (r), ui (r), click (r), scene (r), perf (r), record, replay (r), errors |
 | `look` | Pictures without starting the game: one scene, one move with measured faults, before and after, a movie. After every visible change. | scene (r), move (r), moves (r), compare, movie (r) |
 | `test` | Runs the tests: which are red, the failing lines, the times. After every change. | list, run (r) |

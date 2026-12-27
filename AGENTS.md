@@ -1,6 +1,6 @@
 # Game studio for Godot 4: read this page, then only what your job needs
 
-**New project: one command.** With Godot 4.7, in this folder: `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. In about 15 seconds there is a small whole game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its own AGENTS.md says what to change where and which sections to read next. `castle` is the start for the first row of table A, `side-action` for the next four, `endless-run` for a runner, `run-shoot` for run-and-gun, `duel` for a 2D fighter; `-- list` shows all kinds. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
+**New project: one command.** With Godot 4.7, in this folder: `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. In about 15 seconds there is a small whole game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its own AGENTS.md says what to change where and which sections to read next. `castle` is the start for the first row of table A, `side-action` for the next four, `endless-run` for a runner, `run-shoot` for run-and-gun, `duel` for a 2D fighter, `adventure` for 3D; `-- list` shows all kinds. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
 
 This studio is a handbook (00 to 42) and tested code (`proof/`) for original 2D and 3D games, together about 150,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
 
@@ -21,7 +21,7 @@ This studio is a handbook (00 to 42) and tested code (`proof/`) for original 2D 
 | 2D fighter | 42 A2, 32 §1-3 | fight rig sprite sound test | `street` |
 | 3D fighter | 42 A1, 32 §1-3, 33 §1-4 | fight rig sound test | `arena` |
 | Creature RPG | 39 §1-3, 42 A6 | rpg sound test | `monsters` |
-| 3D sword adventure | 42 A7, 21 §1-5 | rig action sound test | `warden` |
+| 3D sword adventure (start: `adventure`) | 42 A7, 21 §1-5 | rig action sound test | `warden` |
 | Online or co-op | 42 A8, 35 §1-3 | net fight rig sound test | `net_duel` |
 | Other 3D game | 29 §1-2, 20 §1-2, 31 (one recipe) | rig sound test | `proof/relay-yard` |
 | Other 2D game | 02 (one genre: `grep "^02" CONTENTS.md`) | action sound test | `feel_room` |
@@ -60,6 +60,7 @@ This studio is a handbook (00 to 42) and tested code (`proof/`) for original 2D 
 - Motion is judged from pictures, not from code. The kit `look` belongs in every game: film a move with `kit/look/film.gd` (41 §9), read `faults` in `facts.json`, LOOK at `film.png`, mend one thing, film again and compare. "No faults" does not mean beautiful.
 - Every blow names its `weight`; freeze, shake, spark and sound follow from it (36 §3). Measure speed and jump in body heights: `feel.in_bodies()` (36 §1). Picture size is a setting (36 §6): a bigger picture needs hero, foes and bosses `.scaled(k)`.
 - All tools in one list: `node tools/godot/cli.mjs list` (Godot, `blender`, `library` for free surfaces, skies and models, `studio shelf` for tried add-ons). Blender once: `node tools/setup.mjs blender`.
+- Make, do not draw by hand: a person `people/*.json` (`tools/pictures/people.py`: pixels, or a 3D body with the same moves), a thing `things/*.json` (`things/THINGS.md`), sounds and music `node tools/kit.mjs list`.
 - Copying kits by hand: `kit/<name>/kit.json` says under `needs` which others come along.
 - Every feel number has a name and a unit. Rules get tests that run without a screen; never weaken a test.
 - One step, one pull request, about 400 lines. Say what was not checked.

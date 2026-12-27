@@ -87,7 +87,7 @@ def aim(T,mats):
     T['face']['round']=f(HEAD+np.array([-0.012,0,0.10])*BIG); T['face']['cheeks']=[f(HEAD+(np.array([0.06,y*0.050,1.4375])-HEAD)*BIG) for y in (-1,1)]
     return T
 
-def glb(p,said,path,most=42000):
+def glb(p,said,path,most=15000):
     """For a game: fewer triangles, one skin, one bone for each part, every move at 30 pictures a second."""
     from mathutils import Matrix
     j,b,out,T=clay(p); bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.render.fps=30
@@ -111,7 +111,7 @@ def glb(p,said,path,most=42000):
                 for k in np.nonzero(w[:,i]>0.01)[0]: g.add([int(k)+at],float(w[k,i]),'REPLACE')
             at+=len(v)
         m.polygons.foreach_set('use_smooth',[True]*len(m.polygons))
-        if T[c]['kind']!='eye' and not c.startswith('arm_'):
+        if T[c]['kind']!='eye' and not c.startswith('arm_') and total>most:
             d=o.modifiers.new('less','DECIMATE'); d.ratio=min(1.0,most/total*(1.8 if c in('face','hair') else 1.0)); bpy.context.view_layer.update()
             less=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data=less
         o.parent=rig; o.modifiers.new('bones','ARMATURE').object=rig
@@ -138,4 +138,4 @@ if __name__=='__main__':
         w=min(int(o.get('across',3)),len(pics))
         while len(pics)%w: pics.append(np.concatenate([np.broadcast_to(bg,(n,n,3)),np.ones((n,n,1))],-1))
         desk.write_png(o['look'],np.concatenate([np.concatenate(pics[i:i+w],1) for i in range(0,len(pics),w)],0)); print('PERSON:',o['look'])
-    if 'glb' in o: print('PERSON:',o['glb'],glb(p,said,o['glb']),'faces')
+    if 'glb' in o: print('PERSON:',o['glb'],glb(p,said,o['glb'],int(o.get('faces',15000))),'faces')

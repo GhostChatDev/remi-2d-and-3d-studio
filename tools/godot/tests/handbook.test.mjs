@@ -81,7 +81,7 @@ test('find: all words, the rare one counts most, with the line', only, async () 
 });
 
 test('routes: the row of a game or a job', only, async () => {
-  assert.match((await ask('routes', { game: 'metroidvania' })).text, /Read: 42 A5, 38 §1-4, 36 §1\n.*action sprite rig sound test/);
+  assert.match((await ask('routes', { game: 'metroidvania' })).text, /Read: 42 A5, 38 §1-4, 36 §1\n.*action draw feel sprite rig sound test/);
   assert.match((await ask('routes', { job: 'camera' })).text, /2D: 04 §4, 36 §6\n.*3D: 21 §5/);
   assert.match((await ask('routes', { game: 'rougelite' })).text, /^Roguelite/, 'also with a slip');
   assert.match((await ask('routes', {})).text, /2D fighter; 3D fighter[\s\S]*Camera/);

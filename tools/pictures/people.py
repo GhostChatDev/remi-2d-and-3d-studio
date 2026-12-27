@@ -236,7 +236,7 @@ const BODY: Dictionary = {{
             print("PEOPLE: the bones did not come:\n" + (r.stdout + r.stderr)[-800:])
             return 1
         r = subprocess.run([*python, str(ROOT / "tools/pictures/figure/person.py"), files[0], str((at / "bones.json").resolve()), *(f"{k}={pathlib.Path(v).resolve()}" for k, v in solid.items()),
-                            *(f"{k}={o[k]}" for k in ("at", "px", "across", "ground") if k in o)], env=env, capture_output=True, text=True, timeout=600)
+                            *(f"{k}={o[k]}" for k in ("at", "px", "across", "ground", "faces") if k in o)], env=env, capture_output=True, text=True, timeout=600)
         said = [w for w in r.stdout.splitlines() if w.startswith("PERSON:")]
         print("\n".join(said) if r.returncode == 0 else r.stderr[-1200:])
         return r.returncode

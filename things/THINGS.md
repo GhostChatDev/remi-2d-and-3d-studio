@@ -1,6 +1,6 @@
 # A thing from a recipe
 
-`node tools/godot/cli.mjs blender make recipe=things/chest.thing.json to=art/chest.glb sprite=art/chest.png` builds it in Blender (once: `node tools/setup.mjs blender`): a model with its moves, and the same as pixels for a 2D game. Straight things without moves (houses, fences), sounds and music come from our sprite kit: `node tools/kit.mjs`.
+`node tools/godot/cli.mjs blender make path=things/chest.thing.json to=art/chest.glb sprite=art/chest.png` builds it in Blender (once: `node tools/setup.mjs blender`): a model with its moves, and the same as pixels for a 2D game. Straight things without moves (houses, fences), sounds and music come from our sprite kit: `node tools/kit.mjs`.
 
 x: ahead (to the right in the sprite), y: away from us, z: up. **1 = one height of the hero.** It stands on z 0.
 

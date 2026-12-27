@@ -36,7 +36,7 @@ def read(recipe):
     """Says in plain words what is wrong, before anything is built."""
     if not isinstance(recipe, dict) or not isinstance(recipe.get("parts"), list) or not recipe["parts"]:
         raise No('A recipe is {"name": ..., "colours": {...}, "parts": [...]} with one part at least.')
-    odd = set(recipe) - {"name", "says", "colours", "parts", "bones", "moves", "use", "metres", "view", "tilt"}
+    odd = set(recipe) - {"name", "says", "colours", "parts", "bones", "moves", "use", "metres", "view", "tilt", "px"}
     if odd:
         raise No(f"A recipe knows no {', '.join(sorted(odd))}.")
     for key in ("parts", "bones", "moves", "colours"):
@@ -315,6 +315,7 @@ def run(job):
         facts["notes"].append("Its middle is not at x 0: it will turn round a place beside it.")
     if len(still) > 12000:
         facts["notes"].append("That is heavy for one small thing: fewer round parts, or no smooth.")
+    job["px"] = int(number(recipe.get("px", job.get("px", 62)), "px", 12, 256))
     if job.get("sprite"):
         stands = next(iter(recipe.get("moves", {})), None)      # still is how it begins its first move
         rows = [("still", stands, 1)] + [(n, n, max(round(m["seconds"] * int(job.get("fps", 12))), 2)) for n, m in recipe.get("moves", {}).items()]
