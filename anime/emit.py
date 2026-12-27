@@ -18,13 +18,18 @@ def emit(path,b,top,own='',say={},bones=''):
     say={**SAY,**say}; j=lambda v: json.dumps(v)
     o=top.rstrip()+'\n\nconst BODY: Dictionary = {\n'+own+'\t"line": %s,                  # round everything: dark, but never black\n'%j(b['line'])+'\t"head_still": %s,      # the same face in every picture, px for px; only a real fall turns the head\n'%j(b['head_still'])
     B=b['bones']
-    o+='\t"bones": {\n\t\t"thigh": %s, "shin": %s,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself\n\t\t"upper": %s, "lower": %s,      # the two parts of an arm\n\t\t"neck": %s, "shoulder_n": %s, "shoulder_f": %s,      # how long the trunk is (the second number of neck), and how broad\n\t\t"head": %s, "head_size": %s,        # 1.3 is a child or a toy, 0.9 a tall grown-up\n\t\t"reach": %s},                    # of the blade, from the fist: give the boxes in game/data.gd the same\n'%tuple(j(B[k]) for k in ['thigh','shin','upper','lower','neck','shoulder_n','shoulder_f','head','head_size','reach'])
+    o+='\t"bones": {\n\t\t"thigh": %s, "shin": %s,       # longer legs: bigger steps, a slimmer hero. Every move fits by itself\n\t\t"upper": %s, "lower": %s,      # the two parts of an arm\n\t\t"neck": %s, "shoulder_n": %s, "shoulder_f": %s,      # how long the trunk is (the second number of neck), and how broad\n\t\t"head": %s, "head_size": %s,        # 1.3 is a child or a toy, 0.9 a tall grown-up\n%%EXTRA%%\t\t"reach": %s},                    # of the blade, from the fist: give the boxes in game/data.gd the same\n'%tuple(j(B[k]) for k in ['thigh','shin','upper','lower','neck','shoulder_n','shoulder_f','head','head_size','reach'])
+    ex={k:v for k,v in B.items() if k not in ['thigh','shin','upper','lower','neck','shoulder_n','shoulder_f','head','head_size','reach']}
+    o=o.replace('%EXTRA%','\t\t'+', '.join('%s: %s'%(j(k),j(v)) for k,v in ex.items())+',      # hips, soles, the far fist on the weapon\n' if ex else '')
     o+='\t# Five colours each, dark to light: line, shadow, body, light, edge. Shadows go towards blue or violet, never only darker.\n\t"ramps": {\n'
     ks=list(b['ramps'])
     for i,k in enumerate(ks): o+='\t\t%s: %s%s       # %s\n'%(j(k),j(b['ramps'][k]),'},' if i==len(ks)-1 else ',',say[k])
     ords=[j(x) for x in b['order']]; h=len(ords)//2
-    o+='\t"order": ['+', '.join(ords[:h])+',      # back to front\n\t\t'+', '.join(ords[h:])+'],\n\t# What flies behind by itself: where it hangs, how long, in how many pieces.\n\t"cloth": {\n'
-    o+=',\n'.join('\t\t%s: %s'%(j(k),j(v)) for k,v in b['cloth'].items())+'},\n\t"groups": {\n'
+    o+='\t"order": ['+', '.join(ords[:h])+',      # back to front\n\t\t'+', '.join(ords[h:])+'],\n'
+    if b['cloth']: o+='\t# What flies behind by itself: where it hangs, how long, in how many pieces.\n\t"cloth": {\n'+',\n'.join('\t\t%s: %s'%(j(k),j(v)) for k,v in b['cloth'].items())+'},\n'
+    if 'apart' in b: o+='\t"apart": 0,      # beaten, a person stays whole; only the hat flies\n'
+    if 'far' in b: o+='\t"far": %s,      # how much darker the far arm and leg are\n'%b['far']
+    o+='\t"groups": {\n'
     gs=[]
     for k,g in b['groups'].items():
         c='\t\t# %s\n'%GSAY[k] if k in GSAY else ''
