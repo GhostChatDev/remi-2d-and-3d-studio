@@ -70,7 +70,7 @@ func _dark(part: float) -> void:
 
 ## Where he is not, with his blade up in the light too: nobody wants letters over that. On a victory they wait until one has seen it.
 func _words(big: String, small: String, colour: Color) -> void:
-	var since := game._rested - (62 if game.mode == GameMain.Mode.WON else 74)        # first one sees what happened to him
+	var since := game._rested - (62 if game.mode == GameMain.Mode.WON else 92)        # first one sees what happened to him
 	if since < 0:
 		_band = -1.0
 		return

@@ -119,8 +119,6 @@ func _step() -> void:
 		move(Vector2(clampf(place - position.x, -2.0, 2.0), 0.0))
 	var feels := FxFeel.of(self)
 	if feels != null:
-		if _slipped or _framed > 0:                            # the line of gold says it
-			feels.ghosts.list.clear()
 		feels.trail.colours = FxStyle.ramp(GameData.EDGE.light) if _golden else feels.style.blade
 
 

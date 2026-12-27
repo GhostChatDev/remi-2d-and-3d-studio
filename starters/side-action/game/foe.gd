@@ -4,11 +4,14 @@ extends ActFoe
 ## looks like foe_body.gd baked into art/foe.
 
 
+const LIGHT: Array = ["3a2018", "7a4a30", "c08a58", "ecd0a0", "fff6e0"]      # of the way that its hammer goes, dark to light
 const MET: int = 26                    # steps in which its blow, turned away, throws it back
 
 var _answer: String = ""               # how it takes the last blow: a picture of moves.gd
 var _struck: int = 99                  # steps since then
 var _shade: int = 0                    # steps in which it is a dark shape: somebody slips past it
+var _missed: bool = false              # and the hammer has not come down yet
+var trail := FxTrail.new()             # the way of its hammer through the air
 
 
 ## The first blow jolts it, the second one of a row spins it, a heavy one folds it.
@@ -25,18 +28,38 @@ func take(hit: Dictionary) -> String:
 ## Somebody went through its blow: for a moment the light is his.
 func passed_by() -> void:
 	_shade = 20
+	_missed = true
 
 
 func _process(_delta: float) -> void:
 	modulate = Color(0.42, 0.5, 0.72) if _shade > 0 else Color.WHITE
+	z_index = int(st == "attack" and _shade == 0 and (_has_him() or _met_by_guard()))      # its hammer is seen where it hits: before him, not behind
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	var at := look_points() if skin != null else {}
+	if not ActStep.running():
+		trail.wait()
+	elif at.has("tip") and at.has("base"):
+		if st == "attack" and t <= 1:
+			trail.begin(2)
+		trail.ground = position.y
+		trail.step(at.base, at.tip, st == "attack" and t < 8)
+	else:
+		trail.forget()
 
 
 func _think() -> void:
 	_struck += 1
 	_shade = maxi(_shade - 1, 0)
-	if st == "attack" and _shade == 12:                             # the blow that he slipped through hits the floor behind him
-		ActJuice.dust(position + Vector2(facing * size.y * 0.9, 0.0), facing)
-		ActJuice.shake(0.25)
+	if _missed and (st != "attack" or _shade <= 12):                # the blow that he slipped through hits the floor behind him
+		_missed = false
+		var where := position + Vector2(facing * size.y * 1.05, 0.0)
+		for side: float in [-1.0, 1.0]:
+			ActJuice.dust(where + Vector2(side * 8.0, 0.0), side)
+			ActJuice.dust(where + Vector2(side * 22.0, 0.0), side)
+		ActJuice.shake(0.35)
 	super()
 	_make_way()
 
@@ -111,6 +134,9 @@ static func make_at(place_: Vector2) -> GameFoe:
 	f.scaled(GameData.feel().tall())                       # the kinds are written for small heroes: now for ours
 	f.setup(f.kind, f.data.merged(GameData.FOE, true))     # and our own numbers in px of this picture
 	SprSkin.wear(f, SprSheet.open("res://art/foe"))
+	f.trail.colours = FxStyle.ramp(LIGHT)
+	f.trail.top_level = true                               # it lies in the room where the hammer went, and does not walk with him
+	f.add_child(f.trail)
 	SndLayers.listen(f, {"as": "foe"})
 	f.position = place_
 	f.died.connect(func(_foe: ActFoe) -> void:
