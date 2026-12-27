@@ -1,0 +1,10 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const S='/tmp/claude-0/s/105609512597/scratchpad/',D=S+(process.env.PAGE||'pageH');
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
+(async()=>{const srv=http.createServer((q,r)=>{const f=path.join(D,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(b)})}).listen(0);
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const c=await b.newContext({viewport:process.env.WIDE?{width:844,height:390}:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await c.newPage();const bad=[];p.on('pageerror',e=>bad.push(String(e).slice(0,200)));
+await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.Remi&&Remi.game&&Remi.game.running&&Remi.game.running(),null,{timeout:60000});await p.waitForTimeout(1200);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Skip');if(b)b.click()});await p.evaluate(()=>Remi.app.set({hero:{look:'bram'}}));await p.waitForTimeout(1500);
+await p.locator('button:visible',{hasText:/^\s*Play/}).first().tap();await p.waitForTimeout(2500);await p.screenshot({path:S+(process.env.WIDE?'m1.png':'m0.png')});
+const at=()=>p.evaluate(()=>[...document.querySelectorAll('.thumb')].filter(b=>getComputedStyle(b).display!=='none').map(b=>{const r=b.getBoundingClientRect();return [b.innerText.trim()||b.dataset.act,r.x|0,r.y|0,r.width|0,r.height|0]}));
+const over=l=>{const o=[];for(let i=0;i<l.length;i++)for(let j=0;j<i;j++){const [a,x,y,w,h]=l[i],[c,u,v,s,t]=l[j];const d=Math.hypot(x+w/2-u-s/2,y+h/2-v-t/2);if(d<(w+s)/2)o.push(a+'/'+c+' '+(d-(w+s)/2|0))}return o};
+let l=await at();console.log(process.env.WIDE?'wide':'portrait',JSON.stringify(l),'overlap',over(l));console.log(bad.join('\n'));await b.close();srv.close()})();

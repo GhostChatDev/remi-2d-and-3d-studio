@@ -1,0 +1,3 @@
+S=/tmp/claude-0/s/105609512597/scratchpad; cd $S/wtK
+b() { cl=$(python3 -c "import json;print(','.join(json.load(open('$S/wtK/starters/$1/art/$2.json'))['clips']))"); cp starters/$1/game/$2_body.gd $S/q_$1/game/; (cd $S/q_$1; timeout 200 godot --headless -s kit/draw/tools/draw.gd -- body=res://game/$2_body.gd out=res://art/$2 clips=$cl 2>&1 | grep -E "DRAW|ERROR" | sort | uniq -c | head -5 | sed "s/^/$1 /"; python3 $S/pal.py art/$2.png >/dev/null; cp art/$2.png art/$2.json $S/wtK/starters/$1/art/); }
+b side-action foe & b castle foe & b castle flyer & wait; b run-shoot foe & b run-shoot flyer & b run-shoot stove & b run-shoot boiler & wait; echo BAKED; [ -n "$ONLY" ] || bash $S/fiveK.sh; echo ALL

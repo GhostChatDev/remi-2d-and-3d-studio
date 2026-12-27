@@ -1,0 +1,113 @@
+From fe8fa145e70f802a0aae714f9efba46f23114233 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 00:01:18 +0000
+Subject: [PATCH] Page: the sheets of the heroes are wide instead of high
+
+Since the duel each hero has 75 moves, and his sheet had grown to 5200 to 6000 px.
+Phones that show 4096 at most would not have seen him. 2048 wide it is 2500 to
+2900 high, and the build stops if one is higher than 4096 again.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017zGAKd5wjjuozwhHeEaqFG
+---
+ proof/arcade/kit/draw/drw_bake.gd             | 7 ++++---
+ proof/arcade/kit/draw/tests/test_draw_bake.gd | 2 ++
+ proof/arcade/kit/draw/tools/draw.gd           | 4 ++--
+ web/remi/tools/build.js                       | 6 ++++--
+ 4 files changed, 12 insertions(+), 7 deletions(-)
+
+diff --git a/proof/arcade/kit/draw/drw_bake.gd b/proof/arcade/kit/draw/drw_bake.gd
+index 7d4a812b..063160fd 100644
+--- a/proof/arcade/kit/draw/drw_bake.gd
++++ b/proof/arcade/kit/draw/drw_bake.gd
+@@ -6,6 +6,7 @@ extends RefCounted
+ ##   var art := DrwBake.open("res://kit/draw/bodies/drw_winder.gd")
+ ## Words of `how`: "clips": ["idle", "run"] (all of the library if left out), "live": true leaves the cloth out and adds "over", for cloth that
+ ## moves in the game; "moves" and "poses": a library of your own in place of DrwMoves; "paint": false for the numbers alone, at once.
++## "wide": px of the sheet, 1024 if left out; 2048 for a body with so many moves that it would be higher than 4096, which some phones cannot show.
+ ## The JSON has clips, times, ways as every sheet, and "points", "steps", "strides", "over", "body": see SprSheet.
+ 
+ const HEIGHT: int = 214            # of the paper a picture is painted on, for a body of 72 px, and how far it goes to each side
+@@ -55,7 +56,7 @@ static func bake(body: DrwBody, how: Dictionary = {}) -> Dictionary:
+ 	var painted: bool = how.get("paint", true)
+ 	var work := func(i: int) -> void: cells[i] = body.paint(jobs[i][0], paper, feet, jobs[i][1]).image() if painted else Image.create_empty(paper.x, paper.y, false, Image.FORMAT_RGBA8)
+ 	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(work, jobs.size(), -1, true))
+-	json.merge(_pack(cells, feet, places, layers), true)
++	json.merge(_pack(cells, feet, places, layers, how.get("wide", 1024)), true)
+ 	var out := {"image": json.image, "cut_off": json.cut_off, "json": json}
+ 	json.erase("image")
+ 	json.erase("cut_off")
+@@ -82,7 +83,7 @@ static func key(body: DrwBody, how: Dictionary) -> String:
+ 
+ 
+ ## Cuts every picture to what is drawn, stores equal ones once and puts them on shelves.
+-static func _pack(cells: Array[Image], feet: Vector2, places: Array[Array], layers: Array) -> Dictionary:
++static func _pack(cells: Array[Image], feet: Vector2, places: Array[Array], layers: Array, wide: int) -> Dictionary:
+ 	var known := {}
+ 	var unique: Array[Image] = []
+ 	var cuts: Array[Array] = []
+@@ -99,7 +100,7 @@ static func _pack(cells: Array[Image], feet: Vector2, places: Array[Array], laye
+ 			for c in cut.get_data().to_int32_array():
+ 				colours[c] = true
+ 		cuts.append([known[key], int(feet.x) - used.position.x, int(feet.y) - used.position.y])
+-	var packed := SprBake.pack(unique, 1024)
++	var packed := SprBake.pack(unique, wide)
+ 	var out := {"image": packed.image, "cut_off": [], "clips": {}, "palette": []}
+ 	for i in cuts.size():
+ 		var place: Array = places[i / layers.size()]
+diff --git a/proof/arcade/kit/draw/tests/test_draw_bake.gd b/proof/arcade/kit/draw/tests/test_draw_bake.gd
+index 0ef74080..fc1197a7 100644
+--- a/proof/arcade/kit/draw/tests/test_draw_bake.gd
++++ b/proof/arcade/kit/draw/tests/test_draw_bake.gd
+@@ -21,6 +21,8 @@ func run() -> void:
+ 		for c in colours:
+ 			ramp[Color8(c & 255, c >> 8 & 255, c >> 16 & 255).to_html(false)] = true
+ 	check(art.palette.size() < 40 and Array(art.palette).filter(func(c: Color) -> bool: return not ramp.has(c.to_html(false))).size() <= 2, "only the colours of its ramps, the outline and the eye")
++	var wide := DrwBake.bake(body, {"clips": ["idle", "sword_1"], "wide": 2048})
++	check(wide.image.get_width() > 1024 and wide.image.get_width() <= 2048 and wide.image.get_height() < made.image.get_height(), "a wide sheet is lower: %s, the usual one %s" % [wide.image.get_size(), made.image.get_size()])
+ 	_live(body)
+ 	_stride(body)
+ 	_paper(body)
+diff --git a/proof/arcade/kit/draw/tools/draw.gd b/proof/arcade/kit/draw/tools/draw.gd
+index 95e842fb..0370b5bd 100644
+--- a/proof/arcade/kit/draw/tools/draw.gd
++++ b/proof/arcade/kit/draw/tools/draw.gd
+@@ -3,7 +3,7 @@ extends SceneTree
+ ##   godot --headless -s kit/draw/tools/draw.gd -- body=drw_winder out=art/hero                 all moves of the library -> art/hero.png and .json
+ ##   godot --headless -s kit/draw/tools/draw.gd -- body=game/hero_body.gd out=art/hero clips=idle,run,sword_1 live=1
+ ##   godot --headless -s kit/draw/tools/draw.gd -- body=drw_winder look=look.png clips=sword_1      every step 3 times as big, below it the black shape
+-## body: a name in kit/draw/bodies or a file. live=1: without cloth, with "over" (see DrwBake). from=4 to=16: steps for look.
++## body: a name in kit/draw/bodies or a file. live=1: without cloth, with "over" (see DrwBake). wide=2048: a wider sheet, for very many moves. from=4 to=16: steps for look.
+ 
+ 
+ func _init() -> void:
+@@ -34,7 +34,7 @@ func _init() -> void:
+ 		_look(body, clips, o).save_png(o.look)
+ 		print("DRAW: %s (%.1f s)" % [o.look, (Time.get_ticks_msec() - start) / 1000.0])
+ 	if o.has("out"):
+-		var made := DrwBake.bake(body, {"clips": clips, "live": o.get("live", "0") == "1"})
++		var made := DrwBake.bake(body, {"clips": clips, "live": o.get("live", "0") == "1", "wide": int(o.get("wide", "1024"))})
+ 		var error := SprBake.save(made, o.out)
+ 		var n := 0
+ 		for clip: String in made.json.clips:
+diff --git a/web/remi/tools/build.js b/web/remi/tools/build.js
+index 1c57fab9..53b721a9 100644
+--- a/web/remi/tools/build.js
++++ b/web/remi/tools/build.js
+@@ -94,9 +94,11 @@ function makeGame() {
+   godot(['--import'], GAME);
+   for (const look of Object.keys(choices.heroes)) {
+     const made = numbered(dancing(read(look === 'wanderer' ? path.join(START, 'game/hero_body.gd') : path.join(WEB, 'godot/heroes', look + '.gd'))));
+-    const key = crypto.createHash('sha256').update(made.body + read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')) + read(path.join(STUDIO, 'starters/duel/game/steps.gd')) + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
++    const key = crypto.createHash('sha256').update('2048' + made.body + read(path.join(STUDIO, 'starters/run-shoot/game/aims.gd')) + read(path.join(STUDIO, 'starters/duel/game/steps.gd')) + read(path.join(GAME, 'studio.json'))).digest('hex').slice(0, 16), kept = path.join(WORK, 'kept', `${look}-${key}`);
+     write(path.join(own, 'heroes', look + '.gd'), made.body);
+-    if (!fs.existsSync(kept + '.png')) { console.log('hero ' + look); fs.mkdirSync(path.dirname(kept), { recursive: true }); godot(['-s', 'kit/draw/tools/draw.gd', '--', `body=remi/heroes/${look}.gd`, `out=${kept}`], GAME); }
++    if (!fs.existsSync(kept + '.png')) { console.log('hero ' + look); fs.mkdirSync(path.dirname(kept), { recursive: true }); godot(['-s', 'kit/draw/tools/draw.gd', '--', `body=remi/heroes/${look}.gd`, `out=${kept}`, 'wide=2048'], GAME); }
++    const high = fs.readFileSync(kept + '.png').readUInt32BE(20);
++    if (high > 4096) throw new Error(`the pictures of ${look} are ${high} px high: more than 4096 some phones cannot show`);
+     for (const end of ['.png', '.json']) copy(kept + end, path.join(own, 'heroes', look + end));
+     write(path.join(own, 'heroes', look + '.ramps.json'), JSON.stringify(made.own));
+   }
+-- 
+2.43.0
+

@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/105609512597/scratchpad; for d in game tests; do cp $S/wtP/starters/duel/$d/*.gd $S/tryD/$d/; done; cp $S/wtP/starters/side-action/game/{room,hud,main}.gd $S/tryD/game/; cd $S/tryD; godot --headless --import 2>&1 | grep -E "SCRIPT ERROR|Parse|ERROR" | grep -v Paged | head -${1:-8}

@@ -1,0 +1,2 @@
+S=/tmp/claude-0/s/105609512597/scratchpad; cd $S/tryD; cp $S/film.gd $S/scenes.gd .; rm -rf fr; LOG=1 SCENE=$1 timeout 110 xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 --fixed-fps 60 -s film.gd > $S/film_$1.log 2>&1; grep -E "SCRIPT|rror:" -A2 $S/film_$1.log | head -8; ls fr | wc -l
+mkdir -p $S/films; ffmpeg -loglevel error -y -framerate 60 -i fr/%04d.png -c:v libx264 -crf 18 -pix_fmt yuv420p $S/films/$1.mp4; rm -rf $S/fr_$1; cp -r fr $S/fr_$1

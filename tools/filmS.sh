@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/105609512597/scratchpad; D=${D:-$S/tryS}; cd $D; cp $S/filmS.gd .; rm -rf fr; SCENE=$1 LEN=${2:-110} timeout 110 xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --resolution 960x540 --fixed-fps 60 -s filmS.gd > $S/filmS_$1.log 2>&1; grep -E "SCRIPT" -A2 $S/filmS_$1.log | head -6; rm -rf $S/fr_s$1; cp -r fr $S/fr_s$1

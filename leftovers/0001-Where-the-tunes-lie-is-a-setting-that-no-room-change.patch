@@ -1,0 +1,27 @@
+From 984135f2439fdd43202bbbf3e7f6e889d02a3106 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 02:19:31 +0000
+Subject: [PATCH] Where the tunes lie is a setting that no room changes
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017zGAKd5wjjuozwhHeEaqFG
+---
+ web/remi/tests/godot/test_eyes.gd | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/web/remi/tests/godot/test_eyes.gd b/web/remi/tests/godot/test_eyes.gd
+index 464757cf..02209a5b 100644
+--- a/web/remi/tests/godot/test_eyes.gd
++++ b/web/remi/tests/godot/test_eyes.gd
+@@ -8,7 +8,7 @@ const HERE: String = "res://remi_tests/"
+ const SAME: Array[String] = ["ActPattern.extra", "ActHint.pad", "ActWeight.crowd", "FxWind.restless", "FxWind.breath", "FxStyle._told", "TchPad.fingers", "TchPad._one", "TchPad._asked", "GameMain.settings_file",
+ 	"FxCrescent._px", "FxInk._fans", "FxInk._bands", "FxPieces._images", "SprBig._made", "SprFont._tables", "SprFont._atlas", "SprPalette._cache", "SprTiles._pictures",
+ 	"SndBand.follow", "SndBand.keep", "SndBox.tune", "SndBox.always", "SndBox._streams", "SndBox._levels", "SndBox._levels_read", "SndLayers.keep", "SndLayers._bank", "SndLayers._own", "SndLayers._words",
+-	"GameSounds.hero", "GameSounds.foe", "GameSounds._worn", "GameSounds._tested", "GameData.MUSIC",
++	"GameSounds.hero", "GameSounds.foe", "GameSounds._worn", "GameSounds._tested", "GameData.MUSIC", "RemiProject.lent",
+ 	"res://game/place.gd.room", "res://game/place.gd.floor_y", "res://remi/kinds/endless-run/data.gd.ROOM"]      # these three only for baking
+ 
+ var game: RemiBridge
+-- 
+2.43.0
+

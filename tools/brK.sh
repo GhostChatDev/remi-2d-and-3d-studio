@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/105609512597/scratchpad; cd $S/wtK; for p in $@; do (timeout ${TL:-112} node web/remi/tests/${B:-browser2.cjs} ${PG:-$S/page1} $S/bs $p > $S/br_$p.log 2>&1; echo "== $p $?"; grep -vE "^ *(ok|PASS)|^$|^---" $S/br_$p.log | cut -c1-500 | head -${N:-12}) & done; wait

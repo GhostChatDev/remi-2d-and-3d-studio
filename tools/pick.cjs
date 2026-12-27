@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');const S='/tmp/claude-0/s/105609512597/scratchpad/';const http=require('http'),fs=require('fs'),path=require('path');const R=S+(process.env.PG||'pageA');
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.wasm':'application/wasm'};
+const srv=http.createServer((q,r)=>{let f=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'require-corp'});r.end(b)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await (await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+ await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForFunction(()=>window.Remi&&Remi.app&&Remi.app.open,null,{timeout:60000});await p.waitForTimeout(6000);
+ await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Skip');if(b)b.click()});await p.evaluate(()=>Remi.app.open('hero'));await p.waitForTimeout(700);
+ const t=p.locator('button.arm',{hasText:'Hammer'}).first();await t.scrollIntoViewIfNeeded();await t.tap();await p.waitForTimeout(3500);await p.screenshot({path:S+'pick1.png'});
+ console.log(await p.evaluate(()=>[...document.querySelectorAll('button.arm')].map(b=>b.innerText.replace(/\n/g,'|')+(b.getAttribute('aria-checked')||b.getAttribute('aria-pressed')||b.className)).join('; ')));
+ await b.close();srv.close()});

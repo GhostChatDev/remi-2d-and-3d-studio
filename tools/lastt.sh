@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/105609512597/scratchpad; for k in side-action castle endless-run run-shoot duel; do echo "== $k"; bash $S/g3.sh $k 2>&1 | grep -E "FAIL|RED|SCRIPT|CHECK|RESULT" | cut -c1-200 | head -12; done; echo ALLDONE

@@ -1,0 +1,4 @@
+S=/tmp/claude-0/s/105609512597/scratchpad; W=$S/wtArmory; mkdir -p $S/bk
+one() { k=$1; shift; [ -d $S/bk/$k ] || (cd $W; timeout 250 godot --headless -s tools/studio.gd -- new $k $S/bk/$k "Bake" 2>&1 | grep -E "RED|SCRIPT"); cp $W/proof/arcade/kit/draw/*.gd $S/bk/$k/kit/draw/
+ for f in "$@"; do cp $W/starters/$k/game/${f}_body.gd $S/bk/$k/game/; C=$(python3 -c "import json;print(','.join(json.load(open('$W/starters/$k/art/$f.json'))['clips']))"); (cd $S/bk/$k; timeout 400 godot --headless -s kit/draw/tools/draw.gd -- body=res://game/${f}_body.gd out=res://art/$f clips=$C 2>&1 | grep -E "DRAW|rror" | cut -c1-160 | sed "s/^/$k $f /"; python3 $S/pal.py art/$f.png >/dev/null; cp art/$f.png art/$f.json $W/starters/$k/art/) & done; wait; }
+one side-action hero foe; one duel hero foe; one run-shoot hero foe & one castle foe & wait; echo BAKED
