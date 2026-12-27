@@ -86,7 +86,9 @@ func _whole(folder: String, text: Dictionary, more: Array, called: String) -> vo
 	check(facts.kits.has("rig") == not more.is_empty() and facts.kits.has("pic") == not more.is_empty() and facts.kits.has("action"), "%s: the kits of the start, and those of kits= only when asked for" % folder)
 	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_at(folder + "/remi.json")))
 	check(kept.room == text.room and kept.feel.blow == text.feel.blow and kept.hero.look == text.hero.look, "%s: remi.json stays in the game as it was" % folder)
-	check(FileAccess.get_file_as_string(_at(folder + "/AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % folder)
+	var agents := FileAccess.get_file_as_string(_at(folder + "/AGENTS.md"))
+	var way := RegEx.create_from_string("(?i)in the studio, `([^`]+)`").search(agents)          # how long the way to the studio is, is up to the machine
+	check(way != null and agents.replace(way.get_string(1), "").length() <= 3000, "%s: AGENTS.md has at most 3,000 characters, without the way to the studio" % folder)
 	check("keep it" in FileAccess.get_file_as_string(_at(folder + "/AGENTS.md")) and FileAccess.get_file_as_string(_at(folder + "/README.md")).begins_with("# " + called), "%s: a helper reads what to keep, a person how to open it" % folder)
 	code = _command(_at(folder), ["check", "tests/test_rules", "tests/test_play"])
 	check(code == 0 and "CHECK: PASS (2 tests" in said, "%s: a bot reaches the light, and its rules hold with these numbers%s" % [folder, "" if code == 0 else "\n" + said])
