@@ -23,6 +23,7 @@ const HERO: Dictionary = {
 	"dash_speed": 10.0, "dash_steps": 18, "air_dash_steps": 14, "dash_rest": 4,
 	"chain": ["cut_1", "cut_2", "cut_3"], "air_chain": ["air_1", "air_2", "air_3"],
 	"specials": {"up": "lift", "air_down": "drop", "crouch": "final", "air_up": "final"},
+	"parry": 10, "parry_recovery": 9,              # a tap on guard in the last moment throws a blow back; held, it stops three (game/combos.gd)
 }
 
 ## Blows of your own, or one of the preset written anew. The preset has cut_1 cut_2 cut_3 lift air_1 air_2 air_3 drop final: copy a line of it.
@@ -96,13 +97,13 @@ const HINTS: Dictionary = {
 ## The words on the title and at the end. keys: which button does what, in small letters below the name; "" for none.
 ## _touch: the same for whoever plays with thumbs.
 const WORDS: Dictionary = {
-	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X CUT     UP + X LIFT     DOWN + X HIS OWN BLOW     C DASH     ESC PAUSE",
+	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X LIGHT   V HEAVY   F GUARD: TAP IN TIME   DOWN + X HIS OWN BLOW   C DASH",
 	"won": "THE LIGHT IS YOURS", "lost": "DOWN", "again": "JUMP: AGAIN",
 	"begin_touch": "TAP TO PLAY", "keys_touch": "", "again_touch": "TAP: AGAIN",
 }
 
 ## The buttons on a phone, each one of a controller with the word that stands on it (kit/touch/tch_layout.gd): the way to walk and pause come by themselves.
-const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["B", "DASH"]]
+const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "LIGHT"], ["Y", "HEAVY"], ["B", "DASH"], ["LB", "GUARD"]]
 
 const THINGS: Array = []                             # drawings that stand in the room: game/thing.gd
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none

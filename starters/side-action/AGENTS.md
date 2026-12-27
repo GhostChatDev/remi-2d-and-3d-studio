@@ -24,6 +24,7 @@ All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bone
 |---|---|
 | Run, jump, dash, blows, foe, blade light, room, hints, picture size | `game/data.gd` |
 | The place behind: colours, sun, walls, lamps | `game/place.gd`; see and bake: its first lines |
+| Light and heavy: the ten combos, the held guard | `game/combos.gd` |
 | His own rules: guard, edge | `game/hero.gd`; own moves of him and the foe: `game/moves.gd`, then bake |
 | Walls in front, goal | `game/room.gd` |
 | Title, health, menus | `game/hud.gd`, `game/main.gd` |

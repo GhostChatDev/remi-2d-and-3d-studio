@@ -2,8 +2,11 @@
 import math, os, sys, tempfile, time
 HERE=os.path.dirname(os.path.abspath(__file__)); TOOLS=os.path.abspath(HERE+'/../..')+'/'
 sys.path[:0]=[HERE,TOOLS+'pictures/figure',TOOLS+'pictures',TOOLS+'godot/blender']
-import bpy, numpy as np
-from mathutils import Matrix, Vector
+import numpy as np
+try:
+    import bpy
+    from mathutils import Matrix, Vector
+except ImportError: bpy=None                                # the clay and the bones need no Blender, only the light does
 from clay import ball, bone, box, carve, common, grid, lock, melt, skin, way
 A=np.array
 def unit(v): v=A(v,float); return v/np.linalg.norm(v)

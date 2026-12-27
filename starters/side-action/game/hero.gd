@@ -21,6 +21,19 @@ var _slides: float = 0.0              # px that a blow still pushes him to where
 var _calls: int = 0                   # steps in which the name of his own blow stands over him
 var _says := Node2D.new()
 var _there_for: int = 0               # steps in which he has stood in the light
+var row: String = ""                  ## the light and heavy blows of the row he is in: "LLH" (combos.gd)
+var guard: int = GameCombos.GUARD.holds      ## blows that his held guard still stops
+var _named: String = ""               # what is called out over his head
+var _guard_back: int = 0
+var _since_tap: int = 999             # steps since the guard went up last
+var _window: int = 0                  # steps in which this guard throws a blow back
+var _held_blow: int = 0               # steps in which one still sees a blow on his held guard
+var _was_held: bool = false            # the guard is up longer than its first moment
+var _told: String = ""                # the row whose name was called out in this blow
+
+
+## How each row of light and heavy went that hit to its end: for the game, for tests, for a list on the screen.
+signal combo_done(name: String, row: String)
 
 
 func _init() -> void:
@@ -48,12 +61,16 @@ func look_points() -> Dictionary:
 	var p := super()
 	if p.has("tip") and arm != null and arm.reach() > 0.0:
 		p.tip = arm.tip()
+	if st == "attack" and GameCombos.LIMB.has(attack.name) and p.has(GameCombos.LIMB[attack.name][0]):      # a kick: the light goes with the foot
+		p.tip = p[GameCombos.LIMB[attack.name][0]]
+		p.base = p[GameCombos.LIMB[attack.name][1]]
 	return p
 
 
 ## His weapon has a pace, a reach and a row of blows of its own: armory.gd.
 func set_feel(f: ActFeel) -> void:
 	GameArmory.fit(f, GameData.WEAPON)
+	GameCombos.fit(f)
 	super(f)
 
 
@@ -70,6 +87,12 @@ func show_picture() -> void:
 func take(hit: Dictionary) -> String:
 	if there:
 		return "miss"
+	if st == "parry":
+		var side := signf(((hit.from as Node2D).position.x if is_instance_valid(hit.get("from")) and hit.from is Node2D else position.x - int(hit.get("dir", -facing))) - position.x)
+		if t >= _window and held & ActInput.SPECIAL != 0 and not hit.get("pierces_guard", false) and side != -facing:
+			return _stop(hit)
+		if t >= _window:
+			t = maxi(t, feel.parry)            # the moment is over
 	var before := st
 	var answer := super(hit)
 	if answer == "miss" and before == "dash" and hit.get("kind", "") != "spikes" and not _slipped:
@@ -89,6 +112,111 @@ func take(hit: Dictionary) -> String:
 		ActStep.freeze(16)
 		ActStep.slow(34, 0.45)
 	return answer
+
+
+## His held guard stops a blow: it pushes him back and costs one of his holds. Without any it breaks.
+func _stop(hit: Dictionary) -> String:
+	guard -= 1
+	_guard_back = GameCombos.GUARD.back
+	_held_blow = 14
+	vel.x = int(hit.get("dir", -facing)) * GameCombos.GUARD.push
+	hurt.safe = 10
+	ActStep.freeze(4)
+	var where := position + Vector2(facing * size.x * 0.8, -size.y * 0.8)
+	ActJuice.burst(where, 6, GameData.COLOURS.soft)
+	tell("hit", {"move": "held", "weight": 2, "at": where, "push": Vector2(-facing, 0), "result": "parry", "other": hit.get("from"), "combo": 1})
+	if guard <= 0:                         # broken: he stands open
+		guard = GameCombos.GUARD.holds
+		ActJuice.shake(0.4)
+		_call("GUARD BROKEN")
+		go("hurt")
+		on_floor = true
+		vel = Vector2(-facing * GameCombos.GUARD.push * 0.8, 0.0)
+		hurt.safe = 0
+	return "parry"
+
+
+## Held longer than the moment in which a blow is thrown back, the guard stays up until he lets go, strikes, or dashes out of it.
+func _parry() -> void:
+	if t < feel.parry or held & ActInput.SPECIAL == 0 or not on_floor:
+		if t >= feel.parry and _was_held:
+			_was_held = false
+			return go("stand" if on_floor else "air")
+		return super()
+	_was_held = true
+	t = feel.parry
+	vel.x = move_toward(vel.x, 0.0, 0.5)
+	move(Vector2(vel.x, 0.0))
+	if stick.x != 0:
+		facing = stick.x
+	if buf[ActInput.ATTACK] > 0 or buf[ActInput.SHOOT] > 0 or buf[ActInput.DASH] > 0 or buf[ActInput.JUMP] > 0:
+		_was_held = false
+		go("stand")
+
+
+## Whoever only taps and taps has less and less of a moment.
+func go(to: String) -> void:
+	if to == "parry":
+		_window = GameCombos.GUARD.late if _since_tap < GameCombos.GUARD.quick else feel.parry
+		_since_tap = 0
+		_was_held = false
+	super(to)
+
+
+func _call(what: String) -> void:
+	_named = what
+	_calls = 54
+
+
+## Light and heavy: what comes next stands in combos.gd. Everything else - up, down, dash, in the air, the row of the weapon - as in the kit.
+func _try_attack() -> void:
+	if st != "attack" and chain_left <= 0:
+		row = ""
+	var heavy: bool = buf[ActInput.SHOOT] > 0 and feel.has_meta("combos")
+	var light: bool = buf[ActInput.ATTACK] > 0
+	if not heavy and not light:
+		return
+	var plain := on_floor and st in ["stand", "crouch", "attack"] and (heavy or stick.y == 0)
+	if not plain or not feel.has_meta("combos") or armed != "":
+		row = ""
+		return super()
+	var then := GameCombos.next(row, "H" if heavy else "L")
+	if then.has("blow"):
+		if st == "attack" and not (attack.allows("next", t, connected) or connected and t >= attack.startup + attack.active):      # also after a blow that ends the row of a weapon
+			return
+		if st != "attack" and not can("attack"):
+			return
+		press(ActInput.SHOOT if heavy else ActInput.ATTACK)
+		start_attack(then.blow)
+		row = then.row
+		chain_left = feel.chain_wait
+		return
+	if heavy:
+		if st != "attack" and can("attack"):      # the row is over: a new one
+			row = ""
+			_try_attack()
+		return
+	if row != "" and row.trim_prefix("L").trim_prefix("L").trim_prefix("L") != "":      # light after the end of a mixed row
+		if st == "attack":
+			return
+		row = ""
+		chain_i = 0
+	var was := attack
+	var at := t
+	super()
+	if st == "attack" and (attack != was or t < at):
+		row = "L".repeat(clampi(chain_i, 1, 3))
+
+
+## The last blow of a row hit: its name, once.
+func _row_done() -> void:
+	if st != "attack" or not connected or _told == row or not GameCombos.ROWS.has(row) or not GameCombos.ROWS[row].has("name"):
+		return
+	if row == "LLL" and chain_i < feel.chain.size():
+		return
+	_told = row
+	combo_done.emit(GameCombos.ROWS[row].name, row)
+	_call(GameCombos.ROWS[row].name)
 
 
 ## Whoever is struck is where the head of the hammer lands, not in the arms of the one who swings it.
@@ -131,8 +259,9 @@ func _gain(steps_: int, slowly: float) -> void:
 ## The blow after it: once, and one weight heavier.
 func start_attack(attack_name: String) -> void:
 	super(attack_name)
+	_told = ""
 	if attack_name == "sign":
-		_calls = 54
+		_call(GameArmory.SIGNS[arm.id].call)
 		ActJuice.burst(position + Vector2(0, -size.y * 0.5), 8, FxStyle.ramp(GameArmory.style(arm.id).get("light", GameData.FEEL.blade))[3])
 		ActStep.slow(8, 0.6)
 	_golden = edge > 0
@@ -152,12 +281,19 @@ func _step() -> void:
 	edge = maxi(edge - 1, 0)
 	_ring = maxi(_ring - 1, 0)
 	_calls = maxi(_calls - 1, 0)
+	_since_tap += 1
+	_held_blow = maxi(_held_blow - 1, 0)
+	_guard_back = maxi(_guard_back - 1, 0)
+	if _guard_back == 0 and guard < GameCombos.GUARD.holds:
+		guard += 1
+		_guard_back = GameCombos.GUARD.back / 2
 	_says.queue_redraw()
 	_there_for = _there_for + 1 if there and on_floor else 0
 	_golden = _golden and st == "attack"
 	_down_for = _down_for + 1 if st == "dead" else 0
 	var before := st
 	super()
+	_row_done()
 	_brake(before)
 	_frame_both()
 	if there and on_floor:                                     # beside the flame, never before it
@@ -232,6 +368,8 @@ func state() -> Dictionary:
 	elif st == "attack" and attack.name == "sign" and arm.id == "twins" and s.phase == "active":      # five cuts, each a picture of its own
 		var part: float = float(s.t) * 5.0
 		s.merge({"clip": ["flick_1", "flick_2", "mow", "flick_2", "flick_1"][mini(int(part), 4)], "t": fmod(part, 1.0)}, true)
+	elif st == "parry" and (_was_held or _held_blow > 0) and shows("hold_guard"):
+		s.merge({"clip": "held_blow", "phase": "stun", "t": 1.0 - _held_blow / 14.0} if _held_blow > 0 else {"clip": "hold_guard", "phase": "loop", "t": round_at("hold_guard", steps, 60.0)}, true)
 	elif st == "parry" and shows("turn_away"):
 		s.merge({"clip": "turn_away", "phase": "active" if t < feel.parry else "recovery", "t": clampf(t / float(feel.parry) if t < feel.parry else (t - feel.parry) / float(feel.parry_recovery), 0.0, 1.0)}, true)
 	elif _ring > 0 and st == "stand" and stick.x == 0 and shows("turned"):
@@ -261,4 +399,4 @@ func _draw_call() -> void:
 	if _calls > 0:
 		var light: PackedColorArray = FxStyle.ramp(GameArmory.style(arm.id).get("light", GameData.FEEL.blade))
 		_says.scale = Vector2(2, 2)
-		ActText.write(_says, Vector2(0, roundf((-size.y * 1.72 - minf(54 - _calls, 8)) * 0.5)), GameArmory.SIGNS[arm.id].call, light[4] if _calls > 46 else light[3], true)
+		ActText.write(_says, Vector2(0, roundf((-size.y * 1.72 - minf(54 - _calls, 8)) * 0.5)), _named, light[4] if _calls > 46 else light[3], true)

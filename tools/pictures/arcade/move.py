@@ -6,6 +6,7 @@ from wardrobe import V
 motion.M = 0.0235                                            # metres for one px of the drawn hero: the longer legs of these figures
 motion.CHAINS.update(tails=3, cape=3, mane=4, sash=4)
 HERE = lambda p: np.stack([-V(p)[..., 1], V(p)[..., 0], V(p)[..., 2]], -1)
+HELD = ('hardblade', 'hardguard', 'hardknob', 'stick', 'hardgun', 'hardbig', 'hardcross', 'hardpommel', 'hardhead', 'hardface', 'hardring', 'hardtip', 'hardscythe', 'hardsocket')
 BOOT = ('boot', 'sole', 'cuff', 'strap', 'hardbuckle', 'hardgreave', 'hardsabaton')
 
 
@@ -24,6 +25,7 @@ def bones(j):
 
 def carried(name):
     """-> (the bones that may move this piece, how softly it goes over from one to the next)"""
+    if name.startswith(HELD): return ['weapon'], 0.05
     chain = lambda n: [f'{n}_{i}' for i in range(motion.CHAINS[n])]; both = lambda n: [n + '_n', n + '_f']; side = {'R': 'n', 'L': 'f'}
     for p in BOOT:
         if name.startswith(p) and name[len(p):len(p) + 1] in side: s = side[name[len(p)]]; return (['foot_' + s] if p in ('sole', 'hardsabaton') else ['shin_' + s, 'foot_' + s] if p == 'boot' else ['shin_' + s]), 0.05
@@ -31,7 +33,7 @@ def carried(name):
         rest = name[len(p):].lstrip('_t')
         if name.startswith(p) and rest[:1] in side: return [o + side[rest[0]] if o.endswith('_') else o for o in on], soft
     for p, on, soft in (('trousers', ['trunk'] + both('thigh') + both('shin'), 0.06), ('coat', ['trunk'] + both('upper') + both('lower'), 0.05), ('shirt', ['trunk'] + both('upper'), 0.05), ('tails', ['trunk'] + chain('tails') + both('thigh'), 0.16), ('tabard', ['trunk'] + both('thigh'), 0.16), ('cape', ['trunk'] + chain('cape'), 0.14), ('mantle', ['trunk'] + both('upper'), 0.10),
-                        ('fur', ['trunk'] + both('upper'), 0.10), ('hood', ['head', 'trunk'], 0.05), ('neck', ['trunk', 'head'], 0.06), ('waist', ['trunk'] + both('thigh'), 0.16), ('ribbon', chain('sash'), 0.10), ('sash', ['trunk'], 0.05), ('longhair', ['head'] + chain('mane'), 0.09), ('hardblade', ['weapon'], 0.05)):
+                        ('fur', ['trunk'] + both('upper'), 0.10), ('hood', ['head', 'trunk'], 0.05), ('neck', ['trunk', 'head'], 0.06), ('waist', ['trunk'] + both('thigh'), 0.16), ('ribbon', chain('sash'), 0.10), ('sash', ['trunk'], 0.05), ('longhair', ['head'] + chain('mane'), 0.09)):
         if name.startswith(p): return on, soft
     return (['head'], 0.05) if name.startswith(('face', 'ears', 'hair', 'scalp', 'hat', 'mask', 'pony')) else (['trunk'], 0.05)
 

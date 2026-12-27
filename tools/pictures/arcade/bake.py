@@ -1,7 +1,7 @@
-"""A figure of cast.py in every move of a drawn body: python3.13 bake.py <who> <bones.json> <out folder> part=0/4 [clips=idle,run] [armed=1: the weapon is in the picture, not laid in by the game]
+"""A figure of cast.py in every move of a drawn body: python3.13 bake.py <who> <bones.json> <out folder> part=0/4 [clips=idle,run] [at=run:loop:3,idle:loop:0: only these] [armed=1: the weapon is in the picture, not laid in by the game]
 bones.json: godot --headless -s kit/draw/tools/bones.gd -- body=res://game/hero_body.gd shown=1 out=bones.json"""
 from cast import *
-from move import HERE, Moved
+from move import HELD, HERE, Moved
 import motion, pickle
 
 LIFT = 0.11                                                  # brighter than on the sheet of the design: the halls of the games are dark
@@ -11,7 +11,7 @@ K = GRAIN / motion.M                                          # dots in a metre
 
 def opened(who, coarse=1.5, bare=True):
     Figure.moving, Figure.coarse = True, coarse; f, colours, face, inks = CAST[who]()
-    if bare: f.parts = [p for p in f.parts if not p[0].startswith(('hardblade', 'hardguard', 'hardknob', 'stick', 'hardbig', 'hardcross', 'hardpommel', 'hardhead', 'hardface', 'hardring', 'hardtip', 'hardscythe', 'hardsocket'))]
+    if bare: f.parts = [p for p in f.parts if not p[0].startswith(HELD)]
     return Moved(f), colours, face, inks
 
 
@@ -44,8 +44,9 @@ def marks(im, g, m, kind, inks):
 if __name__ == '__main__':
     who, book, out = sys.argv[1:4]; o = dict(a.split('=') for a in sys.argv[4:]); i, n = (int(q) for q in o.get('part', '0/1').split('/')); T = time.time()
     said = json.load(open(book)); jobs = [(c, p, k) for c in said['clips'] for p in said['clips'][c] for k in range(len(said['clips'][c][p]))]
+    if 'at' in o: jobs = [(c, p, int(k)) for c, p, k in (q.split(':') for q in o['at'].split(','))]
     if 'clips' in o: jobs = [j for j in jobs if j[0] in o['clips'].split(',')]
-    m, colours, face, inks = opened(who, bare='armed' not in o); W, H, UP = 420, 360, 215; stage = Stage([p[:4] for p in m.parts], LOOK, (0, 0, (UP - H / 2) / K), H / K, W, H, 3, key=(0.10, 0.80, 0.60), rim=(-0.9, 0.35, -0.55), threads=int(o.get('threads', 1))); done = {}; t = time.time(); names = [p[0] for p in m.parts]; m.face = names.index('mask' if 'mask' in names and False else 'face'); m.brow = {i for i, q in enumerate(names) if q.startswith('hair')}
+    m, colours, face, inks = opened(who, bare='armed' not in o); W, H, UP = 420, 400, 255; stage = Stage([p[:4] for p in m.parts], LOOK, (0, 0, (UP - H / 2) / K), H / K, W, H, 3, key=(0.10, 0.80, 0.60), rim=(-0.9, 0.35, -0.55), threads=int(o.get('threads', 1))); done = {}; t = time.time(); names = [p[0] for p in m.parts]; m.face = names.index('mask' if 'mask' in names and False else 'face'); m.brow = {i for i, q in enumerate(names) if q.startswith('hair')}
     if i == 0: print(who, len(jobs), 'pictures', sum(len(p[1]) for p in m.parts), 'spots, clay', round(t - T, 1))
     ramps, gain = {**BASE, **{a: b for a, b in colours.items() if a != 'gain'}}, {**GAIN, **colours.get('gain', {})}; gain = {k: gain.get(k, 0) + (LIFT if k not in ('skin', 'gold', 'steel', 'hat', 'wrap') else 0.03) for k in ramps}
     for c, p, k in jobs[i::n]:
