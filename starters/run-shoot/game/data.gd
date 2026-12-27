@@ -31,6 +31,7 @@ const MOVES: Array[Dictionary] = []
 
 ## What he holds: a name in game/arms.json. How it fights: game/armory.gd.
 static var WEAPON: String = "saber"
+static var INK: Array = []                           # five colours, dark to light, for what is orange on it; none: as it is drawn
 
 ## What the last moment pays (hero.gd): for so many steps after a blow turned away or dashed through, his next blow does so many times the damage.
 const EDGE: Dictionary = {"steps": 50, "damage": 2.0, "knock": 5.0, "launch": 7.0, "light": ["5a2a10", "c8761c", "ffc23c", "fff0b0", "ffffff"]}      # light: of the blade in that blow

@@ -327,7 +327,7 @@ static func _points(there: Dictionary) -> Dictionary:
 
 ## The page sees him with his weapon; in the sheet of the game his hands are empty.
 static func _written(cell: Dictionary) -> Dictionary:
-	cell = GameArm.stamp(cell.image, cell.feet, cell.p, GameData.WEAPON) if cell.has("p") else cell
+	cell = GameArm.stamp(cell.image, cell.feet, cell.p, GameData.WEAPON, GameData.INK) if cell.has("p") else cell
 	var image: Image = cell.image
 	return {"w": image.get_width(), "h": image.get_height(), "x": cell.feet.x, "y": cell.feet.y, "data": Marshalls.raw_to_base64(image.get_data())}
 

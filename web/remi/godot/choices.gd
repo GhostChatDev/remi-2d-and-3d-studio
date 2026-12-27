@@ -45,6 +45,13 @@ func clean(from: Variant) -> Dictionary:
 	return out
 
 
+## The colours of a weapon that is painted like a part of him (the pencil like the apron): [] as it is drawn.
+func ink(hero: Dictionary) -> Array:
+	if all.heroes[hero.look].arm != "pencil" or hero.second == "own":
+		return []
+	return Array(all.colours[hero.second].ramp).slice(-5).map(func(c: String) -> String: return c.trim_prefix("#"))
+
+
 ## Drawings that stand in the room, as things() in choices.js: each whole, or not at all.
 func things(v: Variant, wide: int) -> Array:
 	var out: Array = []

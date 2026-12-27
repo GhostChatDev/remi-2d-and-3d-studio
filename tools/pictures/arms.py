@@ -131,7 +131,7 @@ def bake(book, wide=1024):
     sheet = Image.new("RGBA", (wide, y + high))
     for x, y, im in spots:
         sheet.paste(im, (x, y))
-    return sheet, {"ways": WAYS, "arms": places}
+    return sheet, {"ways": WAYS, "ink": [c[1:] for c in book["ramps"].get("orange", [])], "arms": places}
 
 
 def drawing(book, wide=760, high=250):

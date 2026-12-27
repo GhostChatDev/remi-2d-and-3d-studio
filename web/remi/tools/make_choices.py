@@ -70,7 +70,7 @@ COLOURS = {
 
 # A hero: his file in godot/heroes, two zones for colours (words, ramps of that file, his own colour), the light his blade leaves.
 HEROES = {
-    "remi": {"name": "Remi", "says": "the frog with the giant pencil", "zones": [["Skin", ["skin"]], ["Apron", ["apron"]]],
+    "remi": {"name": "Remi", "says": "the frog with the giant pencil", "zones": [["Skin", ["skin"]], ["Apron and pencil", ["apron"]]],
              "blade": ["7a2f1c", "e06a2c", "ffb454", "ffe9a8", "ffffff"], "ghost": ["5cc98a", "3f9a72", "2f6f5c"], "arm": "pencil", "show": ["#4db87a", "#f5863a"]},
     "wanderer": {"name": "Wanderer", "says": "blue hair, a long open coat", "zones": [["Coat", ["coat"]], ["Scarf", ["sash"]]],
                  "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "arm": "saber", "show": ["#4f86b8", "#f2742f"]},

@@ -12,10 +12,12 @@ const FIST: Rect2 = Rect2(-3, -3, 6, 6)      # of his picture, round the hand
 
 static var _sheet: Texture2D = null
 static var _book: Dictionary = {}
+static var _inked: Dictionary = {}    # the same sheet in other colours, once each
 
 var id: String = ""
 var back: String = ""                 ## a second one, that he carries on his back
 var _skin: SprSkin
+var _art: Texture2D
 var _who: ActBody
 var _turn: float = 0.0                # where it points now, looking right
 var _left: bool = false
@@ -30,10 +32,35 @@ static func book() -> Dictionary:
 	return _book
 
 
+## The sheet, with the orange of the pencil in these colours.
+static func art(ink: Array) -> Texture2D:
+	book()
+	if ink.size() != 5:
+		return _sheet
+	var key := ",".join(ink)
+	if not _inked.has(key):
+		var im := _sheet.get_image()
+		im.convert(Image.FORMAT_RGBA8)
+		var to := {}
+		for i in 5:
+			to[Color(_book.ink[i]).to_abgr32()] = Color(ink[i]).to_abgr32()
+		for n: Array in _book.arms.pencil.at:
+			var cut := im.get_region(Rect2i(n[0], n[1], n[2], n[3]))
+			var px := cut.get_data().to_int32_array()
+			for i in px.size():
+				var c := px[i] & 0xffffffff
+				if to.has(c):
+					px[i] = to[c]
+			im.blit_rect(Image.create_from_data(int(n[2]), int(n[3]), false, Image.FORMAT_RGBA8, px.to_byte_array()), Rect2i(0, 0, n[2], n[3]), Vector2i(n[0], n[1]))
+		_inked[key] = ImageTexture.create_from_image(im)
+	return _inked[key]
+
+
 static func give(who: ActBody, weapon: String) -> GameArm:
 	var arm := GameArm.new()
 	book()
 	arm.id = weapon
+	arm._art = art(GameData.INK)
 	arm._skin = who.skin as SprSkin
 	arm._who = who
 	arm.show_behind_parent = true
@@ -120,10 +147,10 @@ func laid(from: Vector2, way: Vector2) -> Vector2:
 
 
 ## For a picture that stands still, as the page of Remi Studio shows it: his picture with the weapon laid in. feet: where they are in it; p: the points of that picture.
-static func stamp(his: Image, feet: Vector2i, p: Dictionary, weapon: String) -> Dictionary:
+static func stamp(his: Image, feet: Vector2i, p: Dictionary, weapon: String, ink: Array = []) -> Dictionary:
 	if not book().arms.has(weapon) or not p.has("tip") or not p.has("hand"):
 		return {"image": his, "feet": feet}
-	var arms := _sheet.get_image()
+	var arms := art(ink).get_image()
 	arms.convert(Image.FORMAT_RGBA8)
 	var way: Vector2 = p.tip - p.base
 	var laid := []                                 # [picture, where its corner is, from the feet]
@@ -184,7 +211,7 @@ func _one(on: Node2D, which: String, fist: Vector2, way: Vector2) -> void:
 	var at := fist.round() - Vector2(n[4], n[5])
 	var high: float = minf(n[3], 1.0 - at.y) if _who.on_floor and which == id else float(n[3])      # what turns past the ground ends there
 	if high > 0.0:
-		on.draw_texture_rect_region(_sheet, Rect2(at, Vector2(n[2], high)), Rect2(n[0], n[1], n[2], high))
+		on.draw_texture_rect_region(_art, Rect2(at, Vector2(n[2], high)), Rect2(n[0], n[1], n[2], high))
 
 
 func _fist(on: Node2D, at: Vector2) -> void:
