@@ -54,7 +54,7 @@ test('Remi never does the opposite of what one says', () => {
 });
 test('Remi hears all of it, or says what he left out', () => {
   const after = (t, from = now) => C.change(from, wish(t, from).changes);
-  let g = after('start in the forest at night with a blue witch'); assert.deepStrictEqual([g.world.mood, g.world.time, g.hero.look, g.hero.main], ['meadow', 'night', 'nettle', 'sky']);
+  let g = after('start in the forest at night with a blue witch'); assert.deepStrictEqual([g.world.mood, g.world.time, g.hero.look, g.hero.main], ['meadow', 'night', 'ysa', 'sky']);
   g = after('a red knight in the morning mist'); assert.deepStrictEqual([g.hero.look, g.hero.main, g.world.mood, g.world.time], ['tin', 'red', 'mist', 'morning']);
   g = after('purple knight'); assert.deepStrictEqual([g.hero.look, g.hero.main], ['tin', 'lilac']); assert.match(wish('purple knight', now).says, /Tin/);
   g = after('lilac hero'); assert.deepStrictEqual([g.hero.main, g.world], ['lilac', now.world]); g = after('dark blue hero'); assert.deepStrictEqual([g.hero.main, g.world], ['night', now.world]);

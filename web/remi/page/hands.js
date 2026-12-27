@@ -96,7 +96,7 @@
       Object.keys(game[g]).forEach(function (k) {
         if (typeof game[g][k] === 'number') return dials.push(dial(game, g, k));
         if (LISTS[k] === 'colours' || holds(game, g, k)) return;
-        picks.push(k + ': ' + names(game, g, k).map(function (n) { var o = (all[LISTS[k]] || {})[n] || {}; return n + (o.zones ? ' (' + o.says + '; main = ' + o.zones[0][0] + ', second = ' + o.zones[1][0] + ')' : o.says ? ' (' + o.says + ')' : ''); }).join(', '));
+        picks.push(k + (k === 'look' ? ' (who; main / second)' : '') + ': ' + names(game, g, k).map(function (n) { var o = (all[LISTS[k]] || {})[n] || {}; return n + (o.zones ? ' (' + o.says + '; ' + o.zones[0][0] + ' / ' + o.zones[1][0] + ')' : o.says ? ' (' + o.says + ')' : ''); }).join(', '));
       });
       ['arm', 'gun'].forEach(function (k) { if (holds(game, g, k)) picks.push(k + (game[g][k] ? ' (now ' + game[g][k] + ')' : '') + ': ' + names(game, g, k).join(', ')); });
       if (has(game[g], 'main')) picks.push('main, second: own (as he is drawn), ' + Object.keys(all.colours).map(function (c) { return c + (all.colours[c].name.toLowerCase() === c ? '' : ' (' + all.colours[c].name.toLowerCase() + ')'); }).join(', '));

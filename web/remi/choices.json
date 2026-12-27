@@ -860,18 +860,20 @@
   },
   "wanderer": {
    "name": "Wanderer",
-   "says": "blue hair, a long open coat",
+   "says": "swordsman",
    "zones": [
     [
      "Coat",
      [
-      "coat"
+      "coat",
+      "mantle"
      ]
     ],
     [
      "Scarf",
      [
-      "sash"
+      "scarf",
+      "lining"
      ]
     ]
    ],
@@ -889,24 +891,25 @@
    ],
    "arm": "saber",
    "show": [
-    "#4f86b8",
-    "#f2742f"
+    "#2a3558",
+    "#bc2430"
    ]
   },
   "tin": {
    "name": "Tin",
-   "says": "a young knight with a cape",
+   "says": "knight with a cape",
    "zones": [
     [
      "Armour",
      [
-      "coat"
+      "steel"
      ]
     ],
     [
      "Cape",
      [
-      "sash"
+      "cape",
+      "scarf"
      ]
     ]
    ],
@@ -924,24 +927,25 @@
    ],
    "arm": "great",
    "show": [
-    "#5c8ea4",
-    "#e4564a"
+    "#7c89a4",
+    "#d44438"
    ]
   },
   "nettle": {
    "name": "Nettle",
-   "says": "long silver hair and a bow",
+   "says": "twin blades",
    "zones": [
     [
      "Coat",
      [
-      "coat"
+      "coat",
+      "mantle"
      ]
     ],
     [
-     "Scarf and bow",
+     "Scarf",
      [
-      "sash"
+      "scarf"
      ]
     ]
    ],
@@ -959,8 +963,119 @@
    ],
    "arm": "twins",
    "show": [
-    "#8a54c4",
-    "#a6d69a"
+    "#643e92",
+    "#64a03c"
+   ]
+  },
+  "mira": {
+   "name": "Mira",
+   "says": "duellist, red ponytail",
+   "zones": [
+    [
+     "Coat",
+     [
+      "coat"
+     ]
+    ],
+    [
+     "Scarf",
+     [
+      "scarf"
+     ]
+    ]
+   ],
+   "blade": [
+    "123a3c",
+    "1f8a7a",
+    "5fd8c0",
+    "c8fff0",
+    "ffffff"
+   ],
+   "ghost": [
+    "2f8e84",
+    "1b6460",
+    "114240"
+   ],
+   "arm": "spear",
+   "show": [
+    "#2f8e84",
+    "#c8b48c"
+   ]
+  },
+  "bram": {
+   "name": "Bram",
+   "says": "smith",
+   "zones": [
+    [
+     "Tabard",
+     [
+      "tabard",
+      "coat"
+     ]
+    ],
+    [
+     "Cloak",
+     [
+      "mantle",
+      "lining"
+     ]
+    ]
+   ],
+   "blade": [
+    "4a2c10",
+    "a0622a",
+    "e0a53c",
+    "ffe9a8",
+    "ffffff"
+   ],
+   "ghost": [
+    "8a6642",
+    "64462c",
+    "48301e"
+   ],
+   "arm": "hammer",
+   "show": [
+    "#3c7044",
+    "#64462c"
+   ]
+  },
+  "ysa": {
+   "name": "Ysa",
+   "says": "witch, wide hat",
+   "zones": [
+    [
+     "Robe",
+     [
+      "coat",
+      "mantle",
+      "hat",
+      "tabard"
+     ]
+    ],
+    [
+     "Lining",
+     [
+      "lining",
+      "scarf"
+     ]
+    ]
+   ],
+   "blade": [
+    "2a1250",
+    "6a34b0",
+    "b478f0",
+    "ecd0ff",
+    "ffffff"
+   ],
+   "ghost": [
+    "7e62a8",
+    "543a80",
+    "38245c"
+   ],
+   "arm": "scythe",
+   "show": [
+    "#543a80",
+    "#2c8c6e"
    ]
   }
  },

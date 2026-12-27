@@ -286,6 +286,16 @@ class Figure(Model):
             for i in range(11 - row): a = (i / (10 - row) - 0.5) * 2.4; b = V([math.sin(a) * 0.058, 0.030 + math.cos(a) * 0.048, -0.058 - 0.022 * row]); s.hlock([b + V([0, -0.01, 0.012]), b + V([math.sin(a) * 0.010, 0.012, -0.02]), b + V([math.sin(a) * 0.004, 0.012, -long * r.uniform(0.7, 1.15)])], [0.016, 0.024, 0.0015], (0.008, 0.014, 0.001), mat=mat, turns=10)
         for x in (-1, 1): s.hlock([V([x * 0.004, 0.098, -0.046]), V([x * 0.022, 0.092, -0.056]), V([x * 0.044, 0.072, -0.088])], [0.010, 0.016, 0.0015], (0.006, 0.010, 0.001), mat=mat, turns=10)
     def mask(s, mat='scarf', up=-0.030): s.add('mask', s.HC - 0.16, s.HC + 0.15, lambda q: (lambda p: np.maximum(np.maximum(s.face_f(q) - 0.0075 - 0.0025 * np.sin(p[..., 2] * 230 + p[..., 0] * 30), p[..., 2] - up - 0.020 * np.exp(-(p[..., 0] / 0.02) ** 2)), -0.125 - p[..., 2]))(s.loc(q)), mat, 0.0038)
+    def frog(s, mat='skin', belly='belly'):
+        """A frog's head on grown shoulders: wide, flat, the eyes on top."""
+        out = lambda p: melt(melt(ball(p, [0, -0.010, 0.005], [0.128, 0.122, 0.084]), ball(p, [0, 0.034, -0.040], [0.118, 0.104, 0.060]), 0.04), np.minimum(*(ball(p, [x * 0.070, 0.022, 0.078], [0.049, 0.050, 0.046]) for x in (-1, 1))), 0.022)
+        s.face_f = lambda q: out(s.loc(q) / 1.14) * 1.14 - 0.0016 * noise(q, 60, 3); s.add('face', s.HC - 0.21, s.HC + 0.21, s.face_f, mat, 0.0040)
+        s.add('face_belly', s.HC - 0.21, s.HC + 0.21, lambda q: (lambda p: np.maximum(np.maximum(out(p) - 0.0045, p[..., 2] + 0.052 - 0.10 * np.maximum(p[..., 1], 0)), -0.02 - p[..., 1]))(s.loc(q) / 1.14), belly, 0.0040)
+        s.add('face_mouth', s.HC - 0.21, s.HC + 0.21, lambda q: (lambda p: np.maximum(np.maximum(np.abs(out(p)) - 0.0055, np.abs(p[..., 2] + 0.036 + 0.9 * p[..., 0] ** 2 - 0.05 * np.maximum(p[..., 1] - 0.05, 0)) - 0.0062), 0.030 - p[..., 1]))(s.loc(q) / 1.14), 'black', 0.0034)
+        for x in (-1, 1):
+            c = s.glob([x * 0.087, 0.050, 0.100]); s.add(f'face_eye{x}', c - 0.08, c + 0.08, lambda q: (lambda p: np.maximum(ball(p, [x * 0.076, 0.040, 0.086], [0.039, 0.040, 0.037]), p[..., 2] - 0.106 + 0.25 * np.abs(p[..., 0])))(s.loc(q) / 1.14), 'eye', 0.0032)
+            s.add(f'face_pupil{x}', c - 0.08, c + 0.08, lambda q: ball(s.loc(q) / 1.14, [x * 0.082, 0.071, 0.084], [0.017, 0.014, 0.0085]), 'black', 0.0028)
+        s.add('neck', [-0.13, -0.12, 1.50], [0.13, 0.14, 1.72], lambda q: bone(q, [0, 0.014, 1.52], s.HC + V([0, 0.020, -0.05]), 0.078, 0.080), mat, 0.0055)
     def hood(s, mat='mantle', deep=0.075, peak=0.035):
         def f(q):
             p = s.loc(q); out = melt(ball(p, [0, -0.028, 0.035], [0.118, 0.150, 0.145]), ball(p, [0, -0.115, 0.105 + peak], [0.050, 0.060, 0.050]), 0.06); inn = ball(p, [0, -0.010, 0.022], [0.099, 0.150, 0.126]); d = np.maximum(out - 0.005 * np.sin(p[..., 2] * 60 + p[..., 0] * 20), -inn)

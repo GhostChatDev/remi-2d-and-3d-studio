@@ -135,7 +135,7 @@
   var STRONG = /\b(?:night|midnight|evening|sunset|dusk|noon|midday|morning|dawn|sunrise)\b/g, TURNED = /\b(?:from|instead|not|no|to|into|than|until|like|for)\b/, NUMBER = /(?:^|[^a-z0-9.])(\d+(?:\.\d+)?)(?!\d|[a-z]*d\b)/g;
   var SPREAD = /\bevery \d+\b|\b(?:foes?|coins?|spikes?|holes?|boxes) every\b/, AGAIN = /\b(?:[2-5] (?:jumps|dashes)|(?:two|three|double|triple|second|another) (?:jumps?|dash(?:es)?))\b(?! (?:high|low|times|the))|\b(?:hard|harder|easy|easier) jumps?\b|\b(?:jump|dash)(?:es|s)? (?:twice|two times|\d times)$/;      // "a foe every 10 blocks" is not ten of them, and two jumps are no height of 2
   var ALL_BUT = /^(?:only|just|few) (?:the )?(?:foes|enemies|monsters|coins|spikes|traps|boxes|holes|gaps|flyers|stoves)$/;      // what shall go then, nobody has said, nor whether few is a wish or a complaint
-  var LOOKED = [[/\b(?:frog|froggy)\b/, 'remi'], [/\b(?:wanderer|swordsman)\b/, 'wanderer'], [/\bknight\b/, 'tin'], [/\b(?:witch|wizard)\b/, 'nettle'], [/\b(?:armou?r|feather|plume)\b/, 'tin']];
+  var LOOKED = [[/\b(?:frog|froggy)\b/, 'remi'], [/\b(?:wanderer|swordsman)\b/, 'wanderer'], [/\bknight\b/, 'tin'], [/\b(?:witch|wizard)\b/, 'ysa'], [/\bblacksmith\b/, 'bram'], [/\b(?:armou?r|feather|plume)\b/, 'tin']];
 
   // Which way it shall go: "too loud", "not so many", "less", "-3" and "off" down, "too quiet", "not enough", "more" and "+3" up. Whatever goes the other way then, the wish was read the wrong way round, in whichever rule that was.
   // Not looked at: the air (floaty is less of it), a wish with both in it, one that compares, and a "more" that somebody does not want.

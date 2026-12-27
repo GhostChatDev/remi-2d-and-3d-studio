@@ -68,16 +68,22 @@ COLOURS = {
     "gold": ("Gold", ["#6e4418", "#c4841f", "#f2b63c", "#ffdc78", "#fff6cf"]), "sand": ("Sand", ["#5a4038", "#a07a5c", "#d4ae84", "#f0d8b0", "#fff6e0"]),
     "snow": ("Snow", ["#3c4a70", "#8c9cbc", "#ccd8e8", "#f0f6fa", "#ffffff"]), "coal": ("Coal", ["#0a0a14", "#1e2030", "#363a50", "#5c6480", "#98a4bc"])}
 
-# A hero: his file in godot/heroes, two zones for colours (words, ramps of that file, his own colour), the light his blade leaves.
+# A hero: his sheets in heroes/ (tools/heroes.py; the order is that of links, new ones go to the end), two zones for colours (words, parts in tools/pictures/arcade/cast.py), the light his blade leaves.
 HEROES = {
     "remi": {"name": "Remi", "says": "the frog with the giant pencil", "zones": [["Skin", ["skin"]], ["Apron and pencil", ["apron"]]],
              "blade": ["7a2f1c", "e06a2c", "ffb454", "ffe9a8", "ffffff"], "ghost": ["5cc98a", "3f9a72", "2f6f5c"], "arm": "pencil", "show": ["#4db87a", "#f5863a"]},
-    "wanderer": {"name": "Wanderer", "says": "blue hair, a long open coat", "zones": [["Coat", ["coat"]], ["Scarf", ["sash"]]],
-                 "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "arm": "saber", "show": ["#4f86b8", "#f2742f"]},
-    "tin": {"name": "Tin", "says": "a young knight with a cape", "zones": [["Armour", ["coat"]], ["Cape", ["sash"]]],
-            "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["5c8ea4", "3f6a84", "2f4a66"], "arm": "great", "show": ["#5c8ea4", "#e4564a"]},
-    "nettle": {"name": "Nettle", "says": "long silver hair and a bow", "zones": [["Coat", ["coat"]], ["Scarf and bow", ["sash"]]],
-               "blade": ["143a3a", "2f8a72", "7ad8a4", "d4fbd0", "ffffff"], "ghost": ["8a54c4", "5f3a90", "43286a"], "arm": "twins", "show": ["#8a54c4", "#a6d69a"]}}
+    "wanderer": {"name": "Wanderer", "says": "swordsman", "zones": [["Coat", ["coat", "mantle"]], ["Scarf", ["scarf", "lining"]]],
+                 "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "arm": "saber", "show": ["#2a3558", "#bc2430"]},
+    "tin": {"name": "Tin", "says": "knight with a cape", "zones": [["Armour", ["steel"]], ["Cape", ["cape", "scarf"]]],
+            "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["5c8ea4", "3f6a84", "2f4a66"], "arm": "great", "show": ["#7c89a4", "#d44438"]},
+    "nettle": {"name": "Nettle", "says": "twin blades", "zones": [["Coat", ["coat", "mantle"]], ["Scarf", ["scarf"]]],
+               "blade": ["143a3a", "2f8a72", "7ad8a4", "d4fbd0", "ffffff"], "ghost": ["8a54c4", "5f3a90", "43286a"], "arm": "twins", "show": ["#643e92", "#64a03c"]},
+    "mira": {"name": "Mira", "says": "duellist, red ponytail", "zones": [["Coat", ["coat"]], ["Scarf", ["scarf"]]],
+             "blade": ["123a3c", "1f8a7a", "5fd8c0", "c8fff0", "ffffff"], "ghost": ["2f8e84", "1b6460", "114240"], "arm": "spear", "show": ["#2f8e84", "#c8b48c"]},
+    "bram": {"name": "Bram", "says": "smith", "zones": [["Tabard", ["tabard", "coat"]], ["Cloak", ["mantle", "lining"]]],
+             "blade": ["4a2c10", "a0622a", "e0a53c", "ffe9a8", "ffffff"], "ghost": ["8a6642", "64462c", "48301e"], "arm": "hammer", "show": ["#3c7044", "#64462c"]},
+    "ysa": {"name": "Ysa", "says": "witch, wide hat", "zones": [["Robe", ["coat", "mantle", "hat", "tabard"]], ["Lining", ["lining", "scarf"]]],
+            "blade": ["2a1250", "6a34b0", "b478f0", "ecd0ff", "ffffff"], "ghost": ["7e62a8", "543a80", "38245c"], "arm": "scythe", "show": ["#543a80", "#2c8c6e"]}}
 
 # What the hero holds: names of starters/side-action/game/arms.json, how they fight stands in armory.gd and kitchen.gd. The order is that of page/arms.png (arms.py strip=).
 ARMS = {
