@@ -280,8 +280,8 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 /* A duel: the ring walks, ducks and jumps, and four blows lie under the other thumb. */
 .thumb .cuts, .thumb:is([data-act="shoot"], [data-act="special"]) { display: none; }
 [data-kind="duel"] .thumb:is([data-act="shoot"], [data-act="special"]) { display: flex; }
-/* In the room: guard, over jump and hit. */
-[data-kind="side-action"] .thumb[data-act="special"] { display: flex; width: 62px !important; height: 62px !important; bottom: calc(var(--low) + 116px) !important; right: calc(max(18px, env(safe-area-inset-right)) + 13px) !important; font-size: 13px; }
+/* In the room: guard, over the button that hits and beside the one that dashes. */
+[data-kind="side-action"] .thumb[data-act="special"] { display: flex; width: 62px !important; height: 62px !important; bottom: calc(var(--low) + 108px) !important; right: calc(max(18px, env(safe-area-inset-right)) + 97px) !important; font-size: 13px; }
 [data-kind="duel"] .thumb.ring { display: block; background: rgba(16, 36, 31, 0.34); color: #fff3d9; }
 [data-kind="duel"] .thumb:is([data-act="left"], [data-act="right"], [data-act="up"], [data-act="down"], [data-act="jump"]), [data-kind="duel"] .thumb .hits { display: none; }
 [data-kind="duel"] .thumb .cuts { display: inline; }
