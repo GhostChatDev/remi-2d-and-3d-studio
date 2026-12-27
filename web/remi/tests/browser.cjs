@@ -630,6 +630,20 @@ async function named(browser, url) {
 }
 
 /** Thumbs of many sizes, and what stands beside the picture when a phone lies on its side. */
+/** A thumb that misses its button while somebody plays: nothing of the studio behind the game may be reached. */
+async function misses(browser, url) {
+  console.log('\n--- thumbs that miss'); const errors = [], page = await open(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url); await ready(page); await wait(500);
+  await page.evaluate(() => { document.querySelectorAll('html, body').forEach((e) => { e.requestFullscreen = undefined; }); }); await page.locator('#play').tap(); await wait(900);
+  for (const [width, height] of [[390, 844], [844, 390]]) {                 // a thumb that misses: the game stays the one that is played
+    await page.setViewportSize({ width, height }); await wait(500); const game = () => page.evaluate(() => { const g = JSON.parse(JSON.stringify(Remi.app.now())); delete g.way; return JSON.stringify(g); }), before = await game(), hit = new Set();
+    for (const id of await page.evaluate(() => { const out = new Set(); for (let y = 4; y < innerHeight; y += 8) for (let x = 4; x < innerWidth; x += 8) { const e = document.elementFromPoint(x, y), n = e && !e.closest('.frame, .pad, .bubble') && e.closest('button, input, .panel, .composerWrap, .sidebar, .pageHeader'); if (n) out.add(n.id || n.className); } return [...out]; })) hit.add(id);
+    for (const [x, y] of [[0.3, 0.55], [0.6, 0.57], [0.8, 0.74], [0.55, 0.5], [0.5, 0.95]]) if (!await page.evaluate(([x, y]) => !!(document.elementFromPoint(x, y) || document.body).closest('.leave, .thumb, .bubble'), [x * width, y * height])) await page.touchscreen.tap(x * width, y * height);
+    await wait(400); check(!hit.size && await game() === before && await page.evaluate(() => document.body.classList.contains('playing')), `${width} x ${height}: while somebody plays nothing of the studio can be reached ${[...hit]}`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 }); await wait(400); await page.locator('#leave').tap(); await wait(500); await page.evaluate(() => Remi.app.open('hero')); await wait(400); await page.locator('.tool button.pick').nth(2).tap(); await wait(300);
+  check(await page.evaluate(() => Remi.app.now().hero.look) !== 'remi', 'back in the studio everything can be tapped again'); check(!errors.length, 'no error in the console ' + errors.slice(0, 4).join(' | ')); await page.context().close();
+}
+
 async function thumbs(browser, url) {
   console.log('\n--- thumbs'); const errors = [], page = await open(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, errors, url); page.setDefaultTimeout(12000); await ready(page); await wait(500);
   await page.evaluate(() => { document.querySelectorAll('html, body').forEach((e) => { e.requestFullscreen = undefined; }); }); await page.locator('#play').tap(); await wait(900);
@@ -972,6 +986,7 @@ async function faults(browser, url) {
     if (!ONLY || ONLY === 'tabs') await tabs(browser, url);
     if (!ONLY || ONLY === 'named') await named(browser, url);
     if (!ONLY || ONLY === 'thumbs') await thumbs(browser, url);
+    if (!ONLY || ONLY === 'misses') await misses(browser, url);
     if (!ONLY || ONLY === 'eyes') await eyes(browser, url);
     if (!ONLY || /^ask(-desk)?$/.test(ONLY)) await ask(browser, 'desk', { viewport: { width: 1440, height: 900 } }, url);
     if (!ONLY || /^ask(-phone)?$/.test(ONLY)) await ask(browser, 'phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
