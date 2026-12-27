@@ -49,7 +49,8 @@ const ALONE: Dictionary = {
 }
 
 
-const YARD: float = 1.0                    # seconds of tests/yardstick.gd on a usual machine
+const YARD: float = 1.02                   # seconds of tests/yardstick.gd on a usual machine
+const FIGHT_COST: float = 195.0            # of a step of a duel, see fight_cost.gd: it is 155, and one and a half times that has to be red
 
 var starter: String = ""                   # the folder in starters/
 
@@ -77,7 +78,7 @@ func run() -> void:
 	var share := _share(before, _work())
 	yard = (yard + _yard()) * 0.5
 	var most := 60.0 * yard / YARD         # seconds that a minute of a usual machine takes on this one, now
-	print("MEASURED: %s: %.0f s of at most %.0f. A fixed piece of work took %.2f s here, %.2f on a usual machine" % [kind, seconds, most, yard, YARD])
+	print("MEASURED: %s: %.0f s of at most %.0f. A fixed piece of work took %.2f s here, %.2f on a usual machine" % [kind, seconds * (share if share > 0.0 else 1.0), most, yard, YARD])
 	if share > 0.0:
 		check(seconds * share < most and made * share < most * 25.0 / 60.0, "%s: both in less than a minute on a machine of its own: %.0f s (here %.0f s, made in %.0f, with %.0f %% of the work ours)" % [kind, seconds * share, seconds, made, share * 100.0])
 	elif busy <= 1.0 or seconds < most:
@@ -97,6 +98,8 @@ func run() -> void:
 	for folder: String in ["game", "tools"]:
 		for file in DirAccess.get_files_at(game.path_join(folder)):
 			check(file == "data.gd" or number.search(FileAccess.get_file_as_string(game.path_join(folder).path_join(file))) == null, "%s: %s/%s asks how large the picture is, instead of knowing it" % [kind, folder, file])
+	if kind == "duel":
+		_fight_cost(game)
 	_alone(kind, game)
 	_wishes(kind, game)
 
@@ -142,15 +145,26 @@ func _work() -> PackedFloat64Array:
 	return [cpu[1].to_float() + cpu[2].to_float() + cpu[3].to_float() + cpu[6].to_float() + cpu[7].to_float(), mine[13].to_float() + mine[14].to_float()]
 
 
+## The whole minute says little about the rules of a duel, most of it goes elsewhere. So a step of it is measured by itself, against fixed work beside it.
+func _fight_cost(game: String) -> void:
+	var out: Array = []
+	OS.execute(OS.get_executable_path(), ["--headless", "--path", game, "-s", ProjectSettings.globalize_path("res://tests/fight_cost.gd")], out)
+	var said: String = out[0].get_slice("COST ", 1).get_slice("\n", 0) if "COST " in out[0] else ""
+	print("MEASURED: duel: a step costs %s; at most %.0f" % [said, FIGHT_COST])
+	check(said.to_float() > 0.0 and said.to_float() < FIGHT_COST, "duel: a step of the fight costs no more than %.0f turns of fixed work: %s" % [FIGHT_COST, said.get_slice(" ", 0)])
+
+
 ## How long a fixed piece of work takes now, done on every core at once like the tests: some machines are half as fast as others, and code is not slower there.
 func _yard() -> float:
 	var from := Time.get_ticks_usec()
+	var before := _work()
 	var all: Array[int] = []
 	for i in OS.get_processor_count():
 		all.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "tests/yardstick.gd"]))
 	while all.any(func(id: int) -> bool: return OS.is_process_running(id)):
 		OS.delay_msec(5)
-	return (Time.get_ticks_usec() - from) / 1000000.0
+	var share := _share(before, _work())      # others had the rest of the machine
+	return (Time.get_ticks_usec() - from) / 1000000.0 * (share if share > 0.0 else 1.0)
 
 
 ## Ours of all the work since then, 0 to 1: other tests run beside this one, and a clock on the wall tells about them too. 0: nobody knows.

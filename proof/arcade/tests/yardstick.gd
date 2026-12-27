@@ -2,7 +2,7 @@ extends SceneTree
 ## A fixed piece of work, for starters_checks.gd: starting Godot and what the tests of a game do most, calls, arrays, dictionaries and small numbers.
 ## It must stay as it is: change it and YARD in starters_checks.gd has to be measured anew.
 
-const ROUNDS: int = 300000
+const ROUNDS: int = 1200000
 
 
 func _init() -> void:
