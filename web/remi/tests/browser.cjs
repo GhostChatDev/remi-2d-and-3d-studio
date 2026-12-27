@@ -362,6 +362,9 @@ async function sound(browser, url) {
   console.log('\n--- sound'); const errors = [], page = await open(browser, { viewport: { width: 1280, height: 800 } }, errors, url, () => {
     window.dry = 0; const N = window.AudioWorkletNode; window.AudioWorkletNode = class extends N { constructor(...a) { super(...a); if (a[1] === 'godot-processor') { window.music = this; this.port.addEventListener('message', (e) => { if (e.data.cmd === 'dry') window.dry++; }); } } };
   }); await ready(page); await page.mouse.click(700, 300); await wait(2500);
+  const tunes = () => page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name.split('/tunes/')[1]).filter(Boolean).join());
+  check(await tunes() === 'run.bin', 'one tune came, and only after the game was asked for it: ' + await tunes()); await page.evaluate(() => Remi.app.set({ sound: { tune: 'pond' } })); await wait(2500);
+  check(await tunes() === 'run.bin,pond.bin', 'another one is fetched when somebody picks it: ' + await tunes()); await page.evaluate(() => Remi.app.set({ sound: { tune: 'run' } })); await wait(800); check(await tunes() === 'run.bin,pond.bin', 'and none twice');
   const quiet = async (what) => { const n = await page.evaluate(() => { const d = dry; dry = 0; return Math.round(d * 128 / music.context.sampleRate * 1000); }); check(n === 0, `the music does not stop ${what}: silent for ${n} ms`); };
   const block = (ms) => page.evaluate((n) => { dry = 0; const to = performance.now() + n; while (performance.now() < to); return new Promise((r) => setTimeout(() => r(dry), 300)); }, ms);
   check(await page.evaluate(() => music.context.state) === 'running', 'the sound is on'); await page.evaluate(() => { dry = 0; });
