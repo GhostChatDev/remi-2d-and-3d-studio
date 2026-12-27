@@ -66,8 +66,15 @@ static func pieces(b: Dictionary, w: float) -> Dictionary:
 	}
 
 
+## The same folder, but one for each test: they run side by side, and one would read what another is just writing.
+static func home(folder: String) -> String:
+	var who := Engine.get_main_loop().get_script() as Script
+	return folder.replace("user://paper/", "user://paper/%s/" % (who.resource_path.get_file().get_basename() if who != null else "all"))
+
+
 ## Paints the pack into a folder, or leaves the one that is there. `how`: see the top.
-static func make(folder: String, how: Dictionary = {}) -> String:
+static func make(folder_: String, how: Dictionary = {}) -> String:
+	var folder := home(folder_)
 	DirAccess.make_dir_recursive_absolute(folder)
 	var b := BONES.merged(how.get("bones", {}), true)
 	var all := pieces(b, how.get("wide", 1.0))

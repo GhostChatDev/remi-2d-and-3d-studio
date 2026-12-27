@@ -11,7 +11,7 @@ var pack: PicPack
 func run() -> void:
 	pack = PicPack.open(PicPaper.make("user://paper/sorrel"))
 	var made := PicBake.bake(pack, {"clips": ["idle", "sword_1"]})
-	var again := PicBake.bake(PicPack.open("user://paper/sorrel"), {"clips": ["idle", "sword_1"]})
+	var again := PicBake.bake(PicPack.open(PicPaper.home("user://paper/sorrel")), {"clips": ["idle", "sword_1"]})
 	check(made.image.get_data() == again.image.get_data() and JSON.stringify(made.json) == JSON.stringify(again.json), "baked twice: the same px and the same places")
 	var start := Time.get_ticks_msec()
 	made = PicBake.bake(pack, {"clips": CLIPS})

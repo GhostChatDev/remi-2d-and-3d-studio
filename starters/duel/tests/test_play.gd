@@ -29,6 +29,8 @@ func run() -> void:
 		seen.merge(ring.learned)
 		print("the bot: duel %d %s, %d to %d, %.0f s, %s" % [n + 1, "won" if game.mode == GameMain.Mode.WON else "lost", ring.sim.wins[0], ring.sim.wins[1], ring.sim.step_no / 60.0, ring.counted])
 		check(game.mode in [GameMain.Mode.WON, GameMain.Mode.LOST] and ring.sim.step_no > 60 * 7 * ring.sim.rules.rounds_to_win, "duel %d has an end, and not at once" % (n + 1))
+		if won * 2 > DUELS:                       # decided: the rest could not change it
+			break
 	check(won * 2 > DUELS, "it wins %d of %d (too few: the rival is too strong for a plain player)" % [won, DUELS])
 	for what in GameData.WAY_NEEDS:
 		check(seen.has(what), "a duel needs '%s' (if it no longer shall: take that out of WAY_NEEDS in game/data.gd)" % what)
