@@ -146,7 +146,7 @@ func _ends() -> void:
 
 ## In a fast blow the arm grows a little, at the contact it is as long as it was painted.
 func _stretches() -> void:
-	var one := PicShape.make(PicPack.open("user://paper/sorrel"), TALL)
+	var one := PicShape.make(PicPack.open(PicPaper.home("user://paper/sorrel")), TALL)
 	var move := DrwMoves.move("sword_final")
 	var arm: float = one.body.bones.upper + one.body.bones.lower
 	var last := {}

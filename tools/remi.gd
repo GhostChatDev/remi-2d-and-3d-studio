@@ -5,21 +5,10 @@ extends RefCounted
 ## bake() paints hero, place and tune anew. A place that is not there any more is told, never skipped: then starter and this file have to meet again.
 
 const WEB: String = "web/remi"
-const GLAD: String = "var glad: bool = false                 # he has reached the light and dances: the move \"cheer\" in hero_body.gd\nvar _glad_from: int = 0\n"
-const DANCE: String = """
-
-## While nobody moves him: a dance has no say in the rules.
-func state() -> Dictionary:
-	var s := super()
-	if glad and s.clip in ["idle", "land"] and shows("cheer"):
-		s.merge({"clip": "cheer", "phase": "loop", "t": round_at("cheer", steps - _glad_from, 100.0)}, true)
-	else:
-		_glad_from = steps
-	return s
-"""
+const GLAD: String = "var glad: bool = false                 # he has reached the light and dances: the move \"cheer\" in hero_body.gd\n"
 const KEEP: String = """## Chosen by the person: keep it
 Name, hero, colours, moves, room, feel, sounds and tune come from Remi Studio (`remi.json`) and stand in `game/` already. Change none of it unasked.
-The foe is still everybody's. A look of its own is `BODY` in `game/foe_body.gd`:
+The foe is still everybody's. Its look: `BODY` in `game/foe_body.gd`.
 1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=game/foe_body.gd look=shots/look.png clips=idle,run`, LOOK, change, again.
 2. Bake: the same with `out=art/foe` instead of `look=` and `clips=`, then `godot --headless --import`. The hero: `hero_body.gd`, `art/hero`. Before that `check` is red.
 
@@ -202,8 +191,8 @@ func _needs() -> Array:
 func _hero() -> void:
 	var look: String = choices.hero.look
 	var text := _text("game/hero_body.gd") if look == "wanderer" else FileAccess.get_file_as_string(_studio.path_join(WEB).path_join("godot/heroes/%s.gd" % look))
-	_write("game/hero_body.gd", steps(aims(own_moves(recoloured(text, choices.hero, _all), dance(_all).merged(choices.moves, true), _all))))
-	_edit("game/hero.gd", [["\n\nfunc _init() -> void:\n", "\n" + GLAD + "\n\nfunc _init() -> void:\n"]], DANCE)
+	_write("game/hero_body.gd", files(own_moves(recoloured(text, choices.hero, _all), dance(_all).merged(choices.moves, true), _all)))
+	_edit("game/hero.gd", [["\n\nfunc _init() -> void:\n", "\n" + GLAD + "\n\nfunc _init() -> void:\n"]])
 	_edit("game/main.gd", [["\tmode = how\n", "\tmode = how\n\troom.hero.glad = how == Mode.WON\n"]])
 
 
@@ -212,27 +201,24 @@ static func dance(all: RefCounted) -> Dictionary:
 	return {"cheer": all.all.moves.cheer.keys}
 
 
-## The moves of a duel, the same for every hero: game/steps.gd.
-func steps(text: String) -> String:
-	if not FileAccess.file_exists(_folder.path_join("game/steps.gd")):
-		return text
-	text = RegEx.create_from_string("\t\"own_moves\": GameSteps\\.ALL,.*\n").sub(text, "")
-	var lines := "\t\t# guard, low cut, throw, falling and getting up: steps.gd\n"
-	for m in RegEx.create_from_string("(?m)^\t\"(\\w+)\": \\{\"phases\"").search_all(_text("game/steps.gd")):
-		lines += "\t\t\"%s\": GameSteps.ALL.%s,\n" % [m.get_string(1), m.get_string(1)]
-	return text.replace("\t\"own_moves\": {\n", "\t\"own_poses\": GameSteps.POSES,\n\t\"own_moves\": {\n" + lines)
-
-
-## Whoever shoots has pictures for it (game/aims.gd): every hero of Remi Studio gets them, beside his dance. Those that somebody made by hand stand there already.
-func aims(text: String) -> String:
-	if not FileAccess.file_exists(_folder.path_join("game/aims.gd")):
-		return text
-	text = RegEx.create_from_string("\t\"own_moves\": GameAims\\.ALL,.*\n").sub(text, "")
-	var lines := "\t\t# how he shoots: aims.gd\n"
-	for m in RegEx.create_from_string("(?m)^\t\"(\\w+)\": \\{\"phases\"").search_all(_text("game/aims.gd")):
-		if not choices.moves.has(m.get_string(1)):
-			lines += "\t\t\"%s\": GameAims.ALL.%s,\n" % [m.get_string(1), m.get_string(1)]
-	return text.replace("\t\"own_moves\": {\n", "\t\"own_moves\": {\n" + lines)
+## The moves that lie in files of the game, the same for every hero of Remi Studio: guard, fall and arrival (moves.gd), how he shoots (aims.gd), those of a duel
+## (steps.gd). Those that somebody made by hand stand in the text already. The poses that they need are named one by one beside them.
+func files(text: String) -> String:
+	var poses := ""
+	for one: Array in [["game/moves.gd", "GameMoves", "guard, fall and arrival"], ["game/aims.gd", "GameAims", "how he shoots"], ["game/steps.gd", "GameSteps", "guard, low cut, throw, falling and getting up"]]:
+		if not FileAccess.file_exists(_folder.path_join(one[0])):
+			continue
+		text = RegEx.create_from_string("\t\"own_moves\": %s\\.ALL,.*\n" % one[1]).sub(text, "")
+		var part := _text(one[0]).get_slice("const FOE", 0)
+		var lines := "\t\t# %s: %s\n" % [one[2], one[0].get_file()]
+		for m in RegEx.create_from_string("(?m)^\t\"(\\w+)\": \\{\"phases\"").search_all(part):
+			if not choices.moves.has(m.get_string(1)):
+				lines += "\t\t\"%s\": %s.ALL.%s,\n" % [m.get_string(1), one[1], m.get_string(1)]
+		text = text.replace("\t\"own_moves\": {\n", "\t\"own_moves\": {\n" + lines)
+		if "const POSES" in part:
+			for m in RegEx.create_from_string("(?m)^\t\"(\\w+)\": \\{(?!\"phases\")").search_all(part):
+				poses += "\"%s\": %s.POSES.%s, " % [m.get_string(1), one[1], m.get_string(1)]
+	return text.replace("\t\"own_moves\": {\n", "\t\"own_poses\": {%s},\n\t\"own_moves\": {\n" % poses.trim_suffix(", ")) if poses != "" else text
 
 
 ## The text of a body with the ramps in the chosen colours. The comments behind them stay.

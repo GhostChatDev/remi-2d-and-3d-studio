@@ -404,11 +404,11 @@ func shows_health(hud: GameHud) -> bool:
 	if _say_left > 0 and teaches and (_zoom == 0.0 or _say != "K.O."):
 		var great := not _say in ["BREAK", "NOW!", "BROKEN"]         # the small ones only comment, the fight goes on below them
 		var part := minf(_say_left / 8.0, 1.0)                     # the band closes at the end
-		var high := roundf((34.0 if great else 18.0) * part)
-		var y := picture.y - 19.0 if great else 48.0                # below their feet, so that it covers nobody
+		var high := roundf((17.0 if great else 18.0) * part)
+		var y := picture.y - 8.5 if great else 48.0                 # below their feet, so that it covers nobody
 		hud.draw_rect(Rect2(0, y - high * 0.5, picture.x, high), Color(col.line, 0.72))
 		if part == 1.0:
-			hud._big(Vector2(picture.x * 0.5, y - (14.0 if great else 7.0)), _say, 4.0 if great else 2.0, col.goal)
+			hud._big(Vector2(picture.x * 0.5, roundf(y - 8.0)), _say, 3.0 if great else 2.0, col.goal)
 	return true
 
 

@@ -201,7 +201,7 @@ DIALS = {"high": ["Pitch", "deep", "high"], "long": ["Length", "short", "long"],
 # The kinds of game. since: the number that a remi.json of this kind carries, so that an older page leaves it alone instead of breaking it. A kind without a room
 # has a road with dials: 0 none, 50 as tested (GameRoad.MANY 1.0), 100 twice as often. starts: beginnings of its own.
 GAMES = {
-    "side-action": {"name": "Find the light", "says": "a room, foes, and a way to the light", "since": 1, "room": True, "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes.", "keys": "Arrows walk, Z or space jumps, X hits, C dashes"},
+    "side-action": {"name": "Find the light", "says": "a room, foes, and a way to the light", "since": 1, "room": True, "canvas": "Your game. Arrows walk, Z or space jumps, X hits, C dashes, F guards.", "keys": "Arrows walk, Z or space jumps, X hits, C dashes, F guards"},
     "endless-run": {"name": "Endless run", "says": "he runs by himself, you jump and cut", "since": 2, "room": False, "canvas": "Your game. He runs by himself. Z or space jumps, once more in the air, X cuts.", "keys": "He runs by himself. Z or space jumps, once more in the air, X cuts",
         "road": {"foes": ["Foes", "nobody", "a crowd"], "boxes": ["Boxes", "a free way", "boxes everywhere"], "spikes": ["Spikes", "none", "take care"], "holes": ["Holes", "firm ground", "one after another"], "coins": ["Coins", "none", "a rain of gold"]},
         "starts": {

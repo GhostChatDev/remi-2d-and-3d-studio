@@ -148,6 +148,8 @@ func _tricks() -> void:
 					sim.step((m.buttons | way if wait > 5 else way) if near else on, mind.think(sim, 1))
 					came += int(me.state == FightBody.State.ATTACK and me.move().id == id and me.t == 1)
 				won += int(sim.winner == 0)
+				if won > ONE_TRICK or won + 5 - n <= ONE_TRICK:      # decided, whatever the duels that are left would bring
+					break
 			check(came > 0, "'%s' comes when its buttons are pressed" % id)
 			_fair(won <= ONE_TRICK, "only '%s', again and again from %d mm, wins %d of 6 duels, at most %d" % [id, m.reach(260) + place, won, ONE_TRICK])
 

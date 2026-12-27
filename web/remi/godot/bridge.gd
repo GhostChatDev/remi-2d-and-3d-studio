@@ -327,7 +327,7 @@ func _numbers() -> void:
 		_hints = GameData.HINTS.duplicate()
 	GameData.HINTS = {}
 	for letter: String in _hints:                # a hint whose place somebody drew over is not given
-		if letter in whole or mine.has("road") or mine.has("bout"):
+		if letter in whole or _hints[letter].has("when") or mine.has("road") or mine.has("bout"):
 			GameData.HINTS[letter] = _hints[letter]
 	GameData.MUSIC = "" if mine.sound.tune == "none" else "res://remi/tunes/%s.res" % mine.sound.tune
 	ProjectSettings.set_setting("application/config/name", mine.name)

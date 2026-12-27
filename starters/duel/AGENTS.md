@@ -32,7 +32,7 @@ A Godot 4.7 duel from the side, two with blades: rows, repel, sway, posture, a f
 | Title, menus | `game/hud.gd`, `game/main.gd` |
 | Free bodies, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, `-- add <name>` |
 
-Try: `RIVAL` 5. `"repel"` 300. `"stagger"` 160. After each: `check rules`. It says what is unfair. Changed `ROOM` or `PICTURE`: bake the place.
+Numbers worth trying: `GUIDE.md`. After each: `check rules`. It says what is unfair. Changed `ROOM` or `PICTURE`: bake the place.
 New blow: a line in `MOVES`; a picture of its own: `steps.gd`.
 
 ## Next jobs: read only these sections

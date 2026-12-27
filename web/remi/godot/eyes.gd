@@ -137,7 +137,7 @@ func _facts() -> Dictionary:
 	var hero := room.hero
 	var start := room.map.spawn("P")
 	var there := Rect2i(int(start.x) - hero.size.x / 2, int(start.y) - hero.size.y, hero.size.x, hero.size.y)
-	var near := room.foes.any(func(f: Variant) -> bool: return is_instance_valid(f) and f.box().intersects(there))
+	var near := room.foes.any(func(f: Variant) -> bool: return is_instance_valid(f) and Rect2i(f.box().position + Vector2i(f.home - f.position), f.box().size).intersects(there))      # where it was put: it steps aside at once
 	return {
 		"kind": game.kind, "tile": GameData.TILE, "size": [_end().x, _end().y], "start": [int(start.x), int(start.y)], "light": null if room is GameRun or room is GameRing else [int(room.goal.x), int(room.goal.y)],
 		"hero": {"x": int(hero.position.x), "y": int(hero.position.y), "w": hero.size.x, "h": hero.size.y, "stands": hero.on_floor, "hearts": hero.feel.max_hp / 2.0,
@@ -251,7 +251,8 @@ func _play_on(until: int) -> void:
 	while t.end == "" and Time.get_ticks_usec() < until:
 		_step()
 		t.steps += 1
-		if room.hero.position.distance_to(t.at) > STUCK.x:
+		var stands: bool = room.hero.on_floor or room.hero.st == "wall" or room is GameRoof      # whoever hops on one spot does not get away from it
+		if stands and room.hero.position.distance_to(t.at) > STUCK.x:
 			t.at = room.hero.position
 			t.since = t.steps
 		if t.end != "":

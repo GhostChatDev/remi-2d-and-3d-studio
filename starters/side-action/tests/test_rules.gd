@@ -21,6 +21,9 @@ func run() -> void:
 	await _short_pictures()
 	await _hints()
 	await _foe()
+	await _last_moment()
+	await _answers()
+	await _room_between()
 	await _there()
 	DirAccess.remove_absolute(GameMain.settings_file)
 
@@ -98,7 +101,7 @@ func _feel() -> FxFeel:
 func _hints() -> void:
 	var over := func() -> Array: return hero.get_parent().get_children().filter(func(n: Node) -> bool: return n is ActHint and not n.is_queued_for_deletion() and n.visible).map(func(n: ActHint) -> Array: return n.actions)
 	for letter: String in GameData.HINTS:
-		check(room.map.spawns.has(letter) and GameData.HINTS[letter].press.all(func(b: String) -> bool: return ActInput.ACTIONS.has(b)), "hint %s has its place in ROOM, and its buttons exist" % letter)
+		check((GameData.HINTS[letter].has("when") or room.map.spawns.has(letter)) and GameData.HINTS[letter].press.all(func(b: String) -> bool: return ActInput.ACTIONS.has(b)), "hint %s has its place in ROOM, and its buttons exist" % letter)
 	await _again()
 	var known: Array = ["a", "b", "c", "d", "h"].filter(func(l: String) -> bool: return GameData.HINTS.has(l))      # e wants a wall: nobody presses that where he stands
 	if known.is_empty():
@@ -167,6 +170,82 @@ func _foe() -> void:
 	check(not is_instance_valid(foe) and room.foes_left() == room.foes.size() - 1, "a beaten foe is gone")
 
 
+## The last moment pays: a blow turned away or dashed through hurts nobody and gives him the edge, once. Too early is too early.
+func _last_moment() -> void:
+	for how: Array in [["guard", ActInput.SPECIAL, 4, true], ["guard far too early", ActInput.SPECIAL, 24, false], ["dash", ActInput.DASH | ActInput.RIGHT, 2, true]]:
+		await _again()
+		hero.edge = 0
+		var foe := room.foes[0]
+		foe.place(hero.position + Vector2(hero.size.y, 0))
+		foe.rest_left = 0
+		var hp := hero.hp
+		var got := 0
+		var marked := false
+		for i in 160:
+			var left := int(foe.pattern.warn) - foe.t if foe.st == "warn" else 99
+			held = how[1] if left <= how[2] and left > how[2] - 3 else 0
+			await physics_frame
+			got = maxi(got, hero.edge)
+			marked = marked or foe.st == "dizzy"
+			if got > 0 or hero.hp < hp:
+				break
+		held = 0
+		check((got > 0) == how[3] and (hero.hp == hp) == how[3], "%s: %s, health %d of %d" % [how[0], "it hurts nobody and gives him the edge" if how[3] else "too early, it hurts", hero.hp, hp])
+		if how[0] == "guard":
+			check(marked, "and the foe reels")
+	await _again()
+	var plain: int = hero.feel.attacks[hero.feel.chain[0]].damage
+	hero.edge = 30
+	held = ActInput.ATTACK
+	await frames(3)
+	held = 0
+	check(hero.st == "attack" and hero.attack.damage == ceili(plain * GameData.EDGE.damage) and hero.edge == 0, "with the edge his blow does %d instead of %d" % [hero.attack.damage, plain])
+	await frames(50)
+	held = ActInput.ATTACK
+	await frames(3)
+	held = 0
+	check(hero.attack.damage == plain and hero.feel.attacks[hero.attack.name].damage == plain, "and the next one is as always")
+	for blow: ActAttack in hero.feel.attacks.values():
+		check(blow.slam > 0.0 or blow.cancel_hit.parry <= blow.startup + 3 and blow.cancel.parry < blow.length(), "%s: out of it into guard, soon after a hit" % blow.name)
+
+
+## Two who stand never stand in each other, and whoever is struck is where the hammer lands.
+func _room_between() -> void:
+	await _again()
+	var foe := room.foes[0]
+	foe.place(hero.position + Vector2(4, 0))
+	foe.rest_left = 600
+	await frames(40)
+	var need := (hero.size.x + foe.size.x) * 0.5
+	check(absf(foe.position.x - hero.position.x) >= need, "nobody stands in anybody: %.0f px apart, %.0f are needed" % [absf(foe.position.x - hero.position.x), need])
+	await _again()
+	foe = room.foes[0]
+	foe.place(hero.position + Vector2(hero.size.x + 14, 0))
+	foe.rest_left = 0
+	var hp := hero.hp
+	for i in 150:
+		await physics_frame
+		if hero.hp < hp:
+			break
+	check(hero.hp < hp and absf(hero.position.x - foe.position.x) > hero.size.y * 0.7, "struck, he is where the head of the hammer is: %.0f px from the one who swings it" % absf(hero.position.x - foe.position.x))
+
+
+## It shows where and how hard it was struck: three pictures for three weights.
+func _answers() -> void:
+	await _again()
+	var foe := room.foes[0]
+	foe.hp = 999
+	var shown: Dictionary = {}
+	for weight: String in ["light", "mid", "heavy"]:
+		foe.place(hero.position + Vector2(300, 0))
+		await frames(30)
+		foe.take({"damage": 1, "dir": 1, "weight": weight, "stun": 14})
+		await frames(3)
+		shown[foe.state().clip] = true
+		await frames(30)
+	check(shown.size() == 3, "the foe answers a light, a middle and a heavy blow in three ways %s" % [shown.keys()])
+
+
 ## Whoever touches the flame is there, also in the middle of a jump, and nothing takes it away again.
 func _there() -> void:
 	await _again()
@@ -182,3 +261,8 @@ func _there() -> void:
 			break
 	check(game.mode == GameMain.Mode.WON and not hero.on_floor, "touching the flame wins, before he stands")
 	check(hero.take({"damage": 99, "dir": 1}) == "miss" and hero.hp > 0 and game.mode == GameMain.Mode.WON, "and who has won is not hurt any more")
+	var held := 0
+	for i in 90:
+		await physics_frame
+		held += int(hero.on_floor and hero.state().clip == "in_light")
+	check(hero.on_floor and held > 10, "he comes down and holds his blade into the light: %d steps, then %s" % [held, hero.state().clip])

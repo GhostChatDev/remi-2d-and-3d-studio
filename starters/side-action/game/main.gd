@@ -141,7 +141,7 @@ func _physics_process(_delta: float) -> void:
 	match mode:
 		Mode.PLAY:
 			if room.reached():
-				ActJuice.burst(room.goal - Vector2(0, 36), 60, GameData.COLOURS.goal)
+				ActJuice.burst(room.goal - Vector2(0, 36), 14, GameData.COLOURS.goal)      # the great one comes when his blade is up (room.gd)
 				_end(Mode.WON, "level_up")
 				SndBand.sting("won")
 			elif pause:
