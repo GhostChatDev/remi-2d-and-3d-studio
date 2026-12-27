@@ -106,12 +106,17 @@ func tip() -> Vector2:
 
 ## A long one gives way to the ground: who stands on it holds it flatter, so that its tip never goes in. from: the fist, px from the feet.
 func laid(from: Vector2, way: Vector2) -> Vector2:
-	var most := -from.y / maxf(reach(), 1.0)
-	var to := way.normalized()
-	if not _who.on_floor or to.y <= most:
-		return to
-	most = clampf(most, -1.0, 1.0)
-	return Vector2((-1.0 if to.x < 0.0 else 1.0) * sqrt(1.0 - most * most), most)
+	var at: Array = book().arms[id].at if book().arms.has(id) else []
+	if at.is_empty() or not _who.on_floor:
+		return way.normalized()
+	var many := at.size()
+	var k := posmod(roundi(way.angle() / TAU * many), many)
+	var turns := 1 if way.x < 0.0 else -1             # the short way up, on the side where it is
+	var tries := 0
+	while tries < many / 3 and int(at[k][3]) - int(at[k][5]) > -from.y + 1.5:      # its picture goes that far below the fist
+		k = posmod(k + turns, many)
+		tries += 1
+	return way.normalized() if tries == 0 else Vector2.from_angle(k * TAU / many)
 
 
 func _process(_delta: float) -> void:
@@ -136,6 +141,11 @@ func _lay(on: Node2D, before: bool) -> void:
 		var p := _skin.sheet.points(_skin.shown.clip, _skin.shown.phase, _skin.shown.t)
 		var up: Vector2 = p.neck - p.hip
 		_one(on, back, p.neck + up.normalized() * 6.0 + up.orthogonal().normalized() * 11.0, (-up).rotated(-0.28))      # across his back, the grip behind his shoulder
+	var second: String = book().arms[id].get("other", "")
+	if second != "" and not before:                    # the twin, in his far hand, a little behind the first
+		var far: Dictionary = _skin.sheet.points(_skin.shown.clip, _skin.shown.phase, _skin.shown.t)
+		if far.has("hand_l"):
+			_one(on, second, far.hand_l, Vector2.from_angle(clampf(_turn + 0.55, -PI, PI) if not _behind else _turn - 0.55))
 	if _behind != before:
 		_one(on, id, held[0], held[1])
 	if before:

@@ -46,6 +46,12 @@ func look_points() -> Dictionary:
 	return p
 
 
+## His weapon has a pace, a reach and a row of blows of its own: armory.gd.
+func set_feel(f: ActFeel) -> void:
+	GameArmory.fit(f, GameData.WEAPON)
+	super(f)
+
+
 func look_points_bare() -> Dictionary:
 	return super.look_points()
 
@@ -149,7 +155,19 @@ func _step() -> void:
 		move(Vector2(clampf(place - position.x, -2.0, 2.0), 0.0))
 	var feels := FxFeel.of(self)
 	if feels != null:
-		feels.trail.colours = FxStyle.ramp(GameData.EDGE.light) if _golden else feels.style.blade
+		var light: Array = GameArmory.style(arm.id).get("light", [])
+		feels.trail.colours = FxStyle.ramp(GameData.EDGE.light if _golden else light) if _golden or not light.is_empty() else feels.style.blade
+	if st == "attack" and on_floor and t == attack.startup + 1 and GameArmory.style(arm.id).get("ground", false) and attack.clip in ["sword_3", "sword_2"]:
+		_heavy_head()
+
+
+## It comes down: the floor shakes, dust goes off to both sides, and light runs over the stones.
+func _heavy_head() -> void:
+	var where := Vector2(position.x + facing * arm.reach() * 0.9, position.y)
+	for side: float in [-1.0, 1.0]:
+		for far: float in [6.0, 22.0, 40.0]:
+			ActJuice.dust(where + Vector2(side * far, 0.0), side)
+	ActJuice.shake(0.3)
 
 
 ## While he slips past somebody and strikes back, the picture holds both.

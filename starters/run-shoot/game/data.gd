@@ -29,10 +29,10 @@ const HERO: Dictionary = {
 ## Blows of your own, or one of the preset written anew (cut_1 cut_2 cut_3 lift air_1 air_2 air_3 drop final): copy a line of it.
 const MOVES: Array[Dictionary] = []
 
-## What he holds: a name in game/arms.json.
-const WEAPON: String = "saber"
+## What he holds: a name in game/arms.json. How it fights: game/armory.gd.
+static var WEAPON: String = "saber"
 ## And what he shoots with. While he shoots the blade is on his back; when somebody stands right before him it is the other way round.
-const GUN: String = "pistol"
+static var GUN: String = "pistol"
 
 ## What the last moment pays (hero.gd): for so many steps after a blow turned away or dashed through, his next blow does so many times the damage.
 const EDGE: Dictionary = {"steps": 50, "damage": 2.0, "knock": 5.0, "launch": 7.0, "light": ["5a2a10", "c8761c", "ffc23c", "fff0b0", "ffffff"]}      # light: of the blade in that blow

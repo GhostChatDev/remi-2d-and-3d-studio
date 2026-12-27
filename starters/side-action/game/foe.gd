@@ -22,7 +22,11 @@ func take(hit: Dictionary) -> String:
 	_answer = "hit_fold" if weight >= ActWeight.HEAVY else "hit_spin" if weight == ActWeight.MID else ""
 	_struck = 0
 	_shade = 0
-	return super(hit)
+	var answer := super(hit)
+	var who: Variant = hit.get("from")
+	if answer == "hit" and who is GameHero and (who as GameHero).attack != null and (who as GameHero).attack.name == "hook" and st in ["stun", "fly", "dizzy"]:
+		vel.x = signf((who as GameHero).position.x - position.x) * GameArmory.PULLS      # the scythe draws it in
+	return answer
 
 
 ## Somebody went through its blow: for a moment the light is his.
