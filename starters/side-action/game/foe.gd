@@ -7,6 +7,10 @@ extends ActFoe
 const LIGHT: Array = ["3a2018", "7a4a30", "c08a58", "ecd0a0", "fff6e0"]      # of the way that its hammer goes, dark to light
 const MET: int = 26                    # steps in which its blow, turned away, throws it back
 
+var balance: int = GameArts.BALANCE.full      ## what blows cost it: arts.gd
+var open_left: int = 0                 ## steps that it stands open
+var _calm: int = 0                     # steps until its balance comes back
+var _scale: Node2D = null              # shows it over its head
 var _answer: String = ""               # how it takes the last blow: a picture of moves.gd
 var _struck: int = 99                  # steps since then
 var _shade: int = 0                    # steps in which it is a dark shape: somebody slips past it
@@ -23,10 +27,55 @@ func take(hit: Dictionary) -> String:
 	_struck = 0
 	_shade = 0
 	var answer := super(hit)
+	if answer == "hit":
+		lose_balance(GameArts.BALANCE.hit[clampi(weight, 0, 4)])
 	var who: Variant = hit.get("from")
 	if answer == "hit" and who is GameHero and (who as GameHero).attack != null and (who as GameHero).attack.name == "hook" and st in ["stun", "fly", "dizzy"]:
 		vel.x = signf((who as GameHero).position.x - position.x) * GameArmory.PULLS      # the scythe draws it in
+	if answer == "hit" and st == "fly" and who is GameHero and (who as GameHero).attack != null and (who as GameHero).attack.name == "hip_throw":
+		vel = Vector2(-(who as GameHero).facing, 1.0) * GameArts.OVER
 	return answer
+
+
+## A blow costs a little, a blow thrown back much. At nothing it stands open: whoever is beside it now may end it.
+func lose_balance(much: int) -> void:
+	if st == "dead" or open_left > 0 or much <= 0:
+		return
+	_calm = GameArts.BALANCE.calm
+	balance = maxi(balance - much, 0)
+	if balance > 0 or not on_floor or st == "fly":
+		return
+	balance = GameArts.BALANCE.full
+	open_left = GameArts.BALANCE.open
+	stagger(open_left)
+	ActStep.freeze(8)
+	ActJuice.shake(0.35)
+	ActJuice.burst(middle(), 10, GameData.COLOURS.goal)
+
+
+## The last blow is on its way: it does not come to itself before that.
+func held_open() -> void:
+	open_left = maxi(open_left, 40)
+	stun_len = maxi(stun_len, t + 40)
+
+
+## Over its head, only while it has lost some: from both ends to the middle; and when it stands open a ring that closes, as long as there is time.
+func _draw_scale() -> void:
+	var y := -size.y - 16.0
+	if st == "dead":
+		return
+	if open_left > 0:
+		var u := open_left / float(GameArts.BALANCE.open)
+		var at := middle() - position
+		_scale.draw_arc(at, 9.0 + 20.0 * u, 0.0, TAU, 28, Color(GameData.COLOURS.line, 0.8), 5.0)
+		_scale.draw_arc(at, 9.0 + 20.0 * u, 0.0, TAU, 28, GameData.COLOURS.goal if open_left / 4 % 2 else Color.WHITE, 2.0)
+		return
+	if balance >= GameArts.BALANCE.full:
+		return
+	var half := 20.0 * (1.0 - balance / float(GameArts.BALANCE.full))
+	_scale.draw_rect(Rect2(-22, y - 1, 44, 5), Color(GameData.COLOURS.line, 0.8))
+	_scale.draw_rect(Rect2(-half, y, half * 2.0, 3), GameData.COLOURS.goal if balance > 35 else GameData.COLOURS.health)
+	_scale.draw_rect(Rect2(-1, y - 2, 2, 7), Color.WHITE)
 
 
 ## Somebody went through its blow: for a moment the light is his.
@@ -58,6 +107,16 @@ func _physics_process(delta: float) -> void:
 
 func _think() -> void:
 	_struck += 1
+	open_left = maxi(open_left - 1, 0) if st == "dizzy" else 0
+	_calm = maxi(_calm - 1, 0)
+	if _calm == 0:
+		balance = mini(balance + GameArts.BALANCE.back, GameArts.BALANCE.full)
+	if _scale == null:
+		_scale = Node2D.new()
+		_scale.z_index = 20
+		_scale.draw.connect(_draw_scale)
+		add_child(_scale)
+	_scale.queue_redraw()
 	_shade = maxi(_shade - 1, 0)
 	if _missed and (st != "attack" or _shade <= 12):                # the blow that he slipped through hits the floor behind him
 		_missed = false
@@ -128,7 +187,7 @@ func state() -> Dictionary:
 		s.merge({"phase": "startup", "t": 0.95}, true)
 	elif st == "dizzy" and _struck < 14:                            # it reels, and still feels each blow
 		s.merge({"clip": _answer if _answer != "" and shows(_answer) else picture_of("hit_mid"), "phase": "stun", "t": _struck / 14.0}, true)
-	elif st == "dizzy" and t < MET and shows("met_blow"):
+	elif st == "dizzy" and open_left == 0 and t < MET and shows("met_blow"):
 		s.merge({"clip": "met_blow", "phase": "stun", "t": t / float(MET)}, true)
 	return s
 
