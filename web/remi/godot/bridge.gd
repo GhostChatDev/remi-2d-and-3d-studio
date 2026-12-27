@@ -369,6 +369,7 @@ func _tones(s: Dictionary) -> PackedColorArray:
 
 func _look() -> void:
 	var hero: Dictionary = limits.all.heroes[mine.hero.look]
+	GameData.WEAPON = hero.arm
 	GameData.FEEL = {"blade": hero.blade, "ghost": hero.ghost, "signature": GameData.FEEL.signature}
 	if not _sheets.has(mine.hero.look):
 		_sheets[mine.hero.look] = _open(mine.hero.look)

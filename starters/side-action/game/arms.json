@@ -6,6 +6,8 @@
   "wrap": [ "#26182e", "#4c2c44", "#7c4656", "#b0707a", "#dba8a0" ],
   "wood": [ "#2c1a22", "#5a3428", "#8a5434", "#b98250", "#e2b880" ],
   "cloth": [ "#4a1426", "#9c2434", "#dc4a40", "#ff8a68", "#ffc8a4" ],
+  "orange": [ "#5a2018", "#b04a20", "#f0843a", "#ffb866", "#ffe6b0" ],
+  "rose": [ "#5a1a34", "#a83c58", "#e87888", "#ffb0b0", "#ffe0dc" ],
   "iron": [ "#141a2c", "#2c3a52", "#4c6078", "#7c94a4", "#b4c8cc" ],
   "thorn": [ "#3a1430", "#7a2350", "#c4466e", "#f28c98", "#ffe0dc" ],
   "leaf": [ "#123a3c", "#1f6e5c", "#4cae78", "#a4e49c", "#eaffd0" ],
@@ -99,6 +101,19 @@
     {"ramp": "cloth", "path": "M214 -34 C206 -56 184 -56 172 -72 C174 -52 186 -42 198 -28 Z"},
     {"ramp": "gold", "path": "M208 -36 L238 -40 L244 -8 L212 0 Z"}
   ]},
+  "pencil": {
+   "pace": 44,
+   "name": "Giant Pencil",
+   "kind": "blade",
+   "says": "a pencil as long as a leg",
+   "parts": [
+    {"ramp": "rose", "path": "M-38 -21 L-58 -21 C-76 -18 -76 19 -58 21 L-38 21 Z"},
+    {"ramp": "gold", "path": "M-40 -23 L-10 -23 L-10 23 L-40 23 Z", "line": ["M-30 -23 L-30 23", "M-20 -23 L-20 23"]},
+    {"ramp": "orange", "path": "M-10 -21 L212 -19 L212 19 L-10 21 Z", "line": ["M0 -7 L190 -7", "M0 8 L190 8"]},
+    {"ramp": "wood", "path": "M198 -21 L254 -8 L254 8 L198 21 L206 11 L194 0 L206 -11 Z"},
+    {"ramp": "iron", "path": "M250 -9 L284 0 L250 9 Z"}
+   ]
+  },
   "pistol": {
    "pace": 56,
    "mouth": [146, -21],

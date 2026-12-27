@@ -44,7 +44,7 @@ func _init(of: RemiBridge) -> void:
 		[ActWorld, ["maps", "solids", "actors", "hero", "camera"]], [ActBox, ["all"]], [ActShots, ["current"]], [ActJuice, ["current", "calm"]],
 		[ActStep, ["_from", "_until", "_slow_from", "_slow"]], [FxFeel, ["_off"]], [FxWind, ["base", "_blows"]], [FxCamera, ["rumbled"]],
 		[SndBox, ["_box", "counts"]], [SndLayers, ["_me", "history", "_last"]], [SndBand, ["_me", "history"]], [SprSheet, ["_open"]],
-		[GameData, ["HERO", "FEEL", "HINTS", "PICTURE", "FOE", "PLACE", "ROOM", "WORDS", "BLOW", "SHAKE", "THINGS"]],
+		[GameData, ["HERO", "FEEL", "HINTS", "PICTURE", "FOE", "PLACE", "ROOM", "WORDS", "BLOW", "SHAKE", "THINGS", "WEAPON"]],
 		[GameKitchen, ["TIMES"]], [GameRoad, ["MANY"]], [GameRun, ["best", "number", "knows"]], [GameRoof, ["again"]], [GameHalls, ["TIMES"]], [GameCastle, ["again"]], [GameBout, ["RIVAL", "TIMES"]], [GameRing, ["number", "level"]], [game, ["room", "mine", "kind"]],
 	]
 
@@ -125,6 +125,7 @@ func _furnish(book: Dictionary, dressed: bool) -> void:
 	for key: String in book:
 		data.set(key, book[key])
 	GameData.HERO = book.HERO.duplicate(true)
+	GameData.WEAPON = game.limits.all.heroes[c.hero.look].arm
 	GameData.FEEL = {"blade": game.limits.all.heroes[c.hero.look].blade, "ghost": game.limits.all.heroes[c.hero.look].ghost, "signature": []}
 	var n: Dictionary = game.limits.numbers(c.feel)
 	for key: String in n:

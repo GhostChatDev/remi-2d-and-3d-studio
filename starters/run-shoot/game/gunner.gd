@@ -15,7 +15,7 @@ var _held_for: String = ""            # what the big button is until it comes up
 
 func _init() -> void:
 	super()
-	_draws(GameData.GUN)
+	_draws(GameKitchen.GUN.arm)
 	shot.connect(_kick)
 
 
@@ -53,12 +53,12 @@ func _buttons(held_: int) -> int:
 ## Gun or blade: the other one is on his back.
 func _draws(what: String) -> void:
 	arm.id = what
-	arm.back = GameData.WEAPON if what == GameData.GUN else GameData.GUN
+	arm.back = GameData.WEAPON if what == GameKitchen.GUN.arm else GameKitchen.GUN.arm
 
 
 ## While nothing can hurt him he shines, on and off, and is never half gone: on a small picture at night that is just when one looks for him.
 func show_picture() -> void:
-	_draws(GameData.WEAPON if st in ["attack", "parry"] and shoot_t == 0 else GameData.GUN)
+	_draws(GameData.WEAPON if st in ["attack", "parry"] and shoot_t == 0 else GameKitchen.GUN.arm)
 	super()
 	var shines := modulate.a < 1.0
 	modulate = Color(2.6, 2.5, 2.3) if shines and not ActJuice.calm else (Color(1.5, 1.5, 1.45) if shines else Color.WHITE)
@@ -94,7 +94,7 @@ func tip() -> Vector2:
 ## The shot flies in the line of the barrel, and begins beside his hand.
 func muzzle() -> Vector2:
 	var from := super()
-	if arm == null or arm.id != GameData.GUN or aim == Vector2.ZERO:
+	if arm == null or arm.id != GameKitchen.GUN.arm or aim == Vector2.ZERO:
 		return from
 	var way := aim.normalized()
 	var mouth := arm.tip()

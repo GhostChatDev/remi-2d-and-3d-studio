@@ -90,8 +90,4 @@ const BODY: Dictionary = {
 			{"stamp": ["n"], "at": [4.4, 4.0], "colours": {"n": "#e0906e"}},
 			{"stamp": ["mm"], "at": [3.2, 5.9], "colours": {"m": "#a8453f"}},
 			{"stamp": ["bb"], "at": [-0.8, 3.9], "colours": {"b": "#f8a090"}}]},
-		"weapon": {"on": "weapon", "parts": [
-			{"ramp": "boot", "round": 1.8, "shape": [[-6.5, -1.4], [3, -1.4], [3, 1.4], [-6.5, 1.4]]},
-			{"ramp": "sash", "round": 1.8, "shapes": [{"circle": [-7.6, 0, 1.9]}]},
-			{"ramp": "steel", "round": 2.6, "shape": [[3, -1.7], [16, -2.0], [31, -3.2], [38, -4.2], [45, 1.2], [30, 2.2], [14, 1.6], [3, 1.7]], "lift": 0.2},
-			{"ramp": "sash", "round": 1.8, "shape": [[1.6, -3.8], [3.6, -3.8], [3.6, 3.8], [1.6, 3.8]]}]}}}
+		"weapon": {"on": "weapon", "parts": []}}}      # empty hands: game/arm.gd

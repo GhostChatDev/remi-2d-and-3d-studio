@@ -147,6 +147,8 @@ func _data() -> void:
 	if _draws and not as_tested():
 		var needs := RegEx.create_from_string("const WAY_NEEDS: Array\\[String\\] = \\[.*\\]").search(text)
 		changes.append([needs.get_string() if needs != null else "const WAY_NEEDS", 'const WAY_NEEDS: Array[String] = %s' % _list(_needs())])
+	if hero.arm != "saber":
+		changes.append(['static var WEAPON: String = "saber"', 'static var WEAPON: String = "%s"' % hero.arm])
 	if choices.has("things"):
 		changes.append(["const THINGS: Array = []  ", "const THINGS: Array = [\n%s]  " % "".join(choices.things.map(func(t: Dictionary) -> String: return "\t%s,\n" % JSON.stringify(t, "", false)))])
 	if choices.sound.tune == "none":

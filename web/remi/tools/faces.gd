@@ -24,13 +24,23 @@ func _face(look: String) -> Dictionary:
 	var im := Image.load_from_file(ProjectSettings.globalize_path("res://remi/heroes/%s.png" % look))
 	im.convert(Image.FORMAT_RGBA8)
 	var frames: Array = []
+	var arm: String = JSON.parse_string(FileAccess.get_file_as_string("res://remi/choices.json")).heroes[look].arm
+	var sheet := SprSheet.open("res://remi/heroes/" + look)
+	var pictures: Array[Image] = []                  # each with the weapon in his hand
 	var clips := {}
 	for clip: String in SHOW:
 		var all: Array = about.clips[clip][SHOW[clip][0]]
 		var n := mini(SHOW[clip][1], all.size())
 		clips[clip] = [frames.size(), n]
 		for i in n:
-			frames.append(all[i * all.size() / n])
+			var f: Array = all[i * all.size() / n]
+			var p := {}
+			var there: Dictionary = sheet.marks[clip][SHOW[clip][0]][i * all.size() / n]
+			for name_: String in there:
+				p[name_] = Vector2(there[name_][0], there[name_][1])
+			var laid := GameArm.stamp(im.get_region(Rect2i(f[0], f[1], f[2], f[3])), Vector2i(f[4], f[5]), p, arm)
+			pictures.append(laid.image)
+			frames.append([0, 0, laid.image.get_width(), laid.image.get_height(), laid.feet.x, laid.feet.y])
 	var box := Rect2i()
 	for f: Array in frames:
 		var r := Rect2i(-int(f[4]), -int(f[5]), int(f[2]), int(f[3]))
@@ -42,7 +52,7 @@ func _face(look: String) -> Dictionary:
 		var f: Array = frames[k]
 		for y in int(f[3]):
 			for x in int(f[2]):
-				var c := im.get_pixel(int(f[0]) + x, int(f[1]) + y)
+				var c := pictures[k].get_pixel(x, y)
 				if c.a < 0.5:
 					continue
 				var v := (c.r8 - 10) / 6 + 1

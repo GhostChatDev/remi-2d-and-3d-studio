@@ -119,6 +119,32 @@ func laid(from: Vector2, way: Vector2) -> Vector2:
 	return way.normalized() if tries == 0 else Vector2.from_angle(k * TAU / many)
 
 
+## For a picture that stands still, as the page of Remi Studio shows it: his picture with the weapon laid in. feet: where they are in it; p: the points of that picture.
+static func stamp(his: Image, feet: Vector2i, p: Dictionary, weapon: String) -> Dictionary:
+	if not book().arms.has(weapon) or not p.has("tip") or not p.has("hand"):
+		return {"image": his, "feet": feet}
+	var arms := _sheet.get_image()
+	arms.convert(Image.FORMAT_RGBA8)
+	var way: Vector2 = p.tip - p.base
+	var laid := []                                 # [picture, where its corner is, from the feet]
+	for one: Array in [[weapon, p.hand, way.angle()]] + ([[book().arms[weapon].other, p.hand_l, way.angle() + (0.55 if way.x >= 0.0 else -0.55)]] if book().arms[weapon].has("other") and p.has("hand_l") else []):
+		var n: Array = book().arms[one[0]].at[posmod(roundi(one[2] / TAU * float(book().ways)), int(book().ways))]
+		laid.append([Rect2i(n[0], n[1], n[2], n[3]), Vector2i((one[1] as Vector2).round()) - Vector2i(n[4], n[5])])
+	var all := Rect2i(-feet, his.get_size())
+	for one: Array in laid:
+		all = all.merge(Rect2i(one[1], one[0].size))
+	var out := Image.create_empty(all.size.x, all.size.y, false, Image.FORMAT_RGBA8)
+	for k in range(laid.size() - 1, -1, -1):
+		if k > 0 or way.x < 0.0:
+			out.blend_rect(arms, laid[k][0], laid[k][1] - all.position)
+	out.blend_rect(his, Rect2i(Vector2i.ZERO, his.get_size()), -feet - all.position)
+	if way.x >= 0.0:
+		out.blend_rect(arms, laid[0][0], laid[0][1] - all.position)
+	var fist := Rect2i(Vector2i((p.hand as Vector2).round()) + Vector2i(FIST.position) + feet, Vector2i(FIST.size)).intersection(Rect2i(Vector2i.ZERO, his.get_size()))
+	out.blend_rect(his, fist, fist.position - feet - all.position)
+	return {"image": out, "feet": -all.position}
+
+
 func _process(_delta: float) -> void:
 	queue_redraw()
 	top.queue_redraw()

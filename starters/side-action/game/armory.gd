@@ -10,6 +10,7 @@ extends RefCounted
 
 const STYLES: Dictionary = {
 	"saber": {},
+	"pencil": {"chain": ["cut_1", "thrust", "cut_3"], "light": ["7a2f1c", "e06a2c", "ffb454", "ffe9a8", "ffffff"]},
 	"great": {"chain": ["cut_1", "sweep", "cut_3"], "slow": 1.45, "damage": 1.9, "heavy": 1, "light": ["4a2c10", "a0622a", "e0a53c", "ffe9a8", "ffffff"], "ground": true},
 	"twins": {"chain": ["flick_1", "flick_2", "thrust", "flick_1", "flick_2", "cut_3"], "slow": 0.8, "damage": 0.7, "light": ["123a3c", "1f8a68", "5fd890", "c8ffd0", "ffffff"]},
 	"spear": {"chain": ["thrust", "sweep", "thrust_far"], "slow": 1.0, "damage": 1.1, "light": ["12324e", "2f7f9c", "7fdce0", "e0ffff", "ffffff"]},

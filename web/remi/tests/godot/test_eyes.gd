@@ -8,7 +8,7 @@ const HERE: String = "res://remi_tests/"
 const SAME: Array[String] = ["ActPattern.extra", "ActHint.pad", "ActWeight.crowd", "FxWind.restless", "FxWind.breath", "FxStyle._told", "TchPad.fingers", "TchPad._one", "TchPad._asked", "GameMain.settings_file",
 	"FxCrescent._px", "FxInk._fans", "FxInk._bands", "FxPieces._images", "SprBig._made", "SprFont._tables", "SprFont._atlas", "SprPalette._cache", "SprTiles._pictures",
 	"SndBand.follow", "SndBand.keep", "SndBox.tune", "SndBox.always", "SndBox._streams", "SndBox._levels", "SndBox._levels_read", "SndLayers.keep", "SndLayers._bank", "SndLayers._own", "SndLayers._words",
-	"GameSounds.hero", "GameSounds.foe", "GameSounds._worn", "GameSounds._tested", "GameData.MUSIC", "RemiProject.lent",
+	"GameSounds.hero", "GameSounds.foe", "GameSounds._worn", "GameSounds._tested", "GameData.MUSIC", "RemiProject.lent", "GameArm._sheet", "GameArm._book",
 	"res://game/place.gd.room", "res://game/place.gd.floor_y", "res://remi/kinds/endless-run/data.gd.ROOM"]      # these three only for baking
 
 var game: RemiBridge

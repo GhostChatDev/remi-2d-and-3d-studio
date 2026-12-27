@@ -61,9 +61,4 @@ const BODY: Dictionary = {
 			{"stamp": [".ddddd.", "ddddddd", "deedddd", "deedddd", "ddddddd", "ddddded", ".ddddd."], "at": [0.0, -12.8], "colours": {"d": "#1b2a2b", "e": "#ffffff"}},
 			{"stamp": ["g.g", "...", ".g."], "at": [-9.6, -0.6], "colours": {"g": "#ffc24b"}},
 			{"stamp": ["d.d"], "at": [12.6, -2.6], "colours": {"d": "#17463a"}}]},
-		"weapon": {"on": "weapon", "parts": [
-			{"ramp": "rose", "round": 2.0, "shape": [[-9.0, -2.6], [-7.4, -3.2], [-4.6, -3.2], [-4.6, 3.2], [-7.4, 3.2], [-9.0, 2.6]]},
-			{"ramp": "belly", "round": 2.0, "shape": [[-4.8, -3.3], [-2.0, -3.3], [-2.0, 3.3], [-4.8, 3.3]]},
-			{"ramp": "apron", "round": 3.2, "lift": 0.12, "folds": [[[[-1.0, 0.9], [33.0, 0.9]], 0.5, -0.4]], "shape": [[-2.0, -3.3], [33.4, -3.3], [32.0, 0.0], [33.4, 3.3], [-2.0, 3.3]]},
-			{"ramp": "pad", "round": 2.4, "shape": [[32.8, -3.3], [40.6, -1.3], [40.6, 1.3], [32.8, 3.3], [34.4, 1.2], [32.4, 0.0], [34.4, -1.2]]},
-			{"ramp": "ink", "round": 1.4, "seam": false, "shape": [[40.0, -1.5], [45.0, 0.0], [40.0, 1.5]]}]}}}
+		"weapon": {"on": "weapon", "parts": []}}}      # empty hands: game/arm.gd
