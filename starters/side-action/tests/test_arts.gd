@@ -117,6 +117,10 @@ func _weave(under: bool) -> void:
 	check(hero.take(_hit()) == "miss" and hero.hp == hp, "%s: the blow goes past him" % word)
 	check(was - foe.balance == int(GameArts.BALANCE.slipped), "%s: and costs the foe its balance (%d)" % [word, was - foe.balance])
 	check(hero.edge > 0, "%s: his next one is golden" % word)
+	for i in 4:                                             # the blow is still there in the next steps
+		await frames(1)
+		hero.take(_hit())
+	check(was - foe.balance == int(GameArts.BALANCE.slipped), "%s: one blow costs it once (%d)" % [word, was - foe.balance])
 	hero.control = func() -> int: return 0
 	await frames(3)
 	while hero.st == "weave" and hero.t < GameArts.WEAVE.safe:

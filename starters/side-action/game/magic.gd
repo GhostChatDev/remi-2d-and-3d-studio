@@ -232,17 +232,22 @@ func _crackle() -> void:
 func _fan(u: float, k: float, ribs: int) -> void:
 	var middle := Vector2(4, -50)
 	var last := lerpf(-1.25, 1.05, clampf(u * 1.8 + 0.25, 0.0, 1.0))
+	var far := func(a: float) -> float: return 96.0 if sin(a) <= 0.0 else minf(96.0, (-middle.y - 2.0) / sin(a))      # no beam goes into the floor
 	for i in ribs:
 		var a := lerpf(-1.25, 1.05, i / float(ribs - 1))
 		if a > last:
 			break
 		var d := Vector2.from_angle(a)
 		for layer in 3:
-			_spike(self, middle + d * 96.0, -d * 74.0, [4.5, 3.0, 1.4][layer] * k, [_c[1], _c[2], _c[4]][layer])
+			_spike(self, middle + d * far.call(a), -d * (far.call(a) - 22.0), [4.5, 3.0, 1.4][layer] * k, [_c[1], _c[2], _c[4]][layer])
 		if i > 0:
 			var before := Vector2.from_angle(lerpf(-1.25, 1.05, (i - 1) / float(ribs - 1)))
 			_bolt(self, middle + before * (46.0 + 9.0 * (i % 3)), middle + d * (52.0 + 11.0 * (i % 2)), 7.0, i, _c[4])
-	draw_arc(middle, 97.0, -1.3, last, 24, _c[2], 2.0 * k)
+	var bow := PackedVector2Array()
+	for i in 25:
+		var a := lerpf(-1.3, last, i / 24.0)
+		bow.append(middle + Vector2.from_angle(a) * (far.call(a) + 1.0))
+	draw_polyline(bow, _c[2], 2.0 * k)
 	draw_arc(middle, 28.0, -1.3, last, 12, _c[2], 1.0)
 
 

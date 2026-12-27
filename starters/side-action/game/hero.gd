@@ -24,6 +24,7 @@ var _there_for: int = 0               # steps in which he has stood in the light
 var row: String = ""                  ## the light and heavy blows of the row he is in: "LLH" (combos.gd)
 var fury_wait: int = 0                ## steps until down + V is his again (only who has magic)
 var low: bool = false                 ## under the blow, not back from it (state "weave")
+var _ducked: bool = false              # a blow went past him in this weave
 var _holding: int = 0                  # steps that X is held
 var _drawn: bool = false               # the drawn cut has all its force
 var _wheeled: bool = false             # once in a jump
@@ -218,9 +219,9 @@ func _weave() -> void:
 
 
 func _slipped_under(hit: Dictionary) -> void:
-	if _slipped:
+	if _ducked:                            # the same blow, one step later
 		return
-	_slipped = true
+	_ducked = true
 	var from := hit.get("from") as Node2D if is_instance_valid(hit.get("from")) else null
 	if from != null and from.has_method("passed_by"):
 		from.call("passed_by")
@@ -287,7 +288,7 @@ func _try_art(heavy: bool) -> bool:
 ## Whoever only taps and taps has less and less of a moment.
 func go(to: String) -> void:
 	if to == "weave":
-		_slipped = false
+		_ducked = false
 	if to == "parry":
 		_window = GameCombos.GUARD.late if _since_tap < GameCombos.GUARD.quick else feel.parry
 		_since_tap = 0
