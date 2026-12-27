@@ -42,7 +42,7 @@ class Stage:
         s.render.resolution_x,s.render.resolution_y=w*fine,h*fine; s.render.film_transparent=True; s.view_settings.view_transform='Raw'; i=s.render.image_settings; i.file_format,i.color_mode,i.color_depth='OPEN_EXR','RGBA','32'; i.exr_codec='NONE'
         if threads: s.render.threads_mode='FIXED'; s.render.threads=threads
         # one mesh for all pieces: which one a point belongs to stands in an attribute, so that a new pose costs little
-        z.mats=sorted({p[3] for p in parts}); z.key,z.rim=key,rim; z.info=dict(w=w,h=h,fine=fine,tall=tall,at=A(at,float)); faces=[]; start=0; who=[]; hard=[]
+        z.mats=sorted({p[3] for p in parts}); z.key,z.rim=key,rim; z.info=dict(named=[p[0] for p in parts],w=w,h=h,fine=fine,tall=tall,at=A(at,float)); faces=[]; start=0; who=[]; hard=[]
         for n,(name,p,f,mat) in enumerate(parts):
             faces+=[tuple(int(k)+start for k in q) for q in f]; start+=len(p); who.append(np.tile([(z.mats.index(mat)+1)/64,(n+1)/256,0,1],(len(p),1))); hard.append(np.full(len(p),mat.startswith('steel') or name.startswith('hard')))
         m=z.mesh=bpy.data.meshes.new('all'); m.from_pydata(np.concatenate([p[1] for p in parts]).tolist(),[],faces); m.polygons.foreach_set('use_smooth',[True]*len(m.polygons)); m.set_sharp_from_angle(angle=math.radians(28))
@@ -93,6 +93,14 @@ def pixels(g,ramps,line='#0b0a10',gain=None):
         if name.startswith('steel'): v=np.clip(0.12+0.55*key**0.7+0.55*np.clip(np.sin(ny*5.2+nx*3.0+0.6),0,1)**2.0+0.25*ny,0,1)*np.clip(0.4+0.7*ao,0,1)
         if name.startswith('leather'): v=v+0.35*(np.clip(key,0,1)**6)
         v=v+(gain or {}).get(name,0); t=np.clip((v*n).astype(int),0,n-1); t=np.where((rim>g.get('edge',(0.45,3))[0])&(key<0.35)&(nz<(0.62 if 'edge' not in g else 0.70)),np.maximum(t,n-g.get('edge',(0.45,3))[1]),t); T=np.where(on,t,T); N[i]=n
+    # fingers: a fine shade between two of them, no hard line where hand, finger and arm are one
+    finger=np.array([q.startswith('finger') for q in g['named']]+[False]); flesh=np.array([q.startswith(('finger','hand','arm')) and not q.startswith('hard') for q in g['named']]+[False]); shade=np.zeros((h,w),bool)
+    for a,b in ((0,1),(1,0),(0,-1),(-1,0)):
+        o=np.roll(np.roll(who,-a,0),-b,1); shade|=full&(o>=0)&(o!=who)&finger[who]&flesh[o]&((who>o)|~finger[o])
+    small=g['h']/g['tall']<100                              # in a game a hand is seven dots wide: two pairs of fingers and one line, four lines would be a chessboard
+    if small:
+        pair=np.array([{'0':1,'1':1,'2':2,'3':2}.get(q[-1],3) if q.startswith('finger') else 0 for q in g['named']]+[0]); shade[:]=False
+        for a,b in ((0,1),(1,0),(0,-1),(-1,0)): o=np.roll(np.roll(who,-a,0),-b,1); shade|=full&(o>=0)&(pair[who]==2)&(pair[o]==1)
     # no lonely pixels
     for _ in range(2):
         near=np.stack([np.where(np.roll(np.roll(who,a,0),b,1)==who,np.roll(np.roll(T,a,0),b,1),-1) for a,b in ((0,1),(0,-1),(1,0),(-1,0))],-1); n4=np.where(near>=0,(near[...,None]==near[...,None,:]).sum(-1),0); best=np.take_along_axis(near,n4.argmax(-1)[...,None],-1)[...,0]
@@ -100,12 +108,23 @@ def pixels(g,ramps,line='#0b0a10',gain=None):
     if 'edge' in g:                                         # a fine light line right beside the dark one, along the back and the top only
         gone=lambda a,b:~np.roll(np.roll(full,a,0),b,1); lit=full&(gone(0,1)|gone(1,0))&~gone(-1,0)&(ny>-0.15)
         for i in N: T=np.where(lit&(m==i),np.maximum(T,N[i]-(1 if g['names'][i] in ('coat','mantle','trousers','cape','hat','shirt','tabard') else 2)),T)
+    for i in np.nonzero(finger)[0]:                         # a finger is two dots thick: one tone for all of it, or it is only speckles
+        on=who==i
+        if on.any(): T[on]=max(int(np.floor(np.sort(T[on])[int(on.sum()*0.62)])),2)
+    if small:                                               # one light for each pair, and the one that lies lower a tone darker: so the hand is round
+        for k in ('fingerR','fingerL'):
+            two=[np.isin(who,[i for i,q in enumerate(g['named']) if q.startswith(k) and pair[i]==j]) for j in (1,2)]; both=two[0]|two[1]
+            if not both.any(): continue
+            light=min(max(int(np.sort(T[both])[int(both.sum()*0.6)]),2),4); low=[np.nonzero(p)[0].mean() if p.any() else -1 for p in two]
+            for p,y in zip(two,low): T[p]=light-(y==max(low) and min(low)>=0)
+            thumb=np.isin(who,[i for i,q in enumerate(g['named']) if q==k+'t']); T[thumb]=np.minimum(T[thumb],4)
+    T=np.where(shade,np.maximum(T-2,1),T)
     for i,name in enumerate(g['names']):
         r=A([hexs(c) for c in ramps[name]]); on=m==i; out[on,:3]=r[T[on]]; out[on,3]=255
     L=hexs(line); k=g['tall']/h; edge=np.zeros((h,w),bool)
     for a,b in ((0,1),(0,-1),(1,0),(-1,0)):
         o=np.roll(np.roll(who,-a,0),-b,1); df=np.roll(np.roll(depth,-a,0),-b,1); lean=k*1.7/np.maximum(nz,0.25)
-        edge|=full&(o>=0)&(o!=who)&(depth-df>0.012+lean)|full&(o==who)&(depth-df>0.030+2.2*lean)
+        edge|=full&(o>=0)&(o!=who)&~(flesh[who]&flesh[o])&(depth-df>0.012+lean)|full&(o==who)&(depth-df>0.030+2.2*lean)
     out[edge,:3]=L*0.75+out[edge,:3]*0.12
     ring=np.zeros_like(full); ring[1:]|=full[:-1]; ring[:-1]|=full[1:]; ring[:,1:]|=full[:,:-1]; ring[:,:-1]|=full[:,1:]; ring&=~full; out[ring]=(*L,255); g['who'],g['depth']=who,depth
     return out

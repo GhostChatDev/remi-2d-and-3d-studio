@@ -72,8 +72,19 @@ class Figure(Model):
     def bare_arms(s, mat='skin', to=None):
         for k in 'RL':
             lo, hi = s.lohi('sh' + k, 'el' + k, 'wr' + k); s.add('arm' + k, lo, hi, lambda q: s.arm(q, k) - 0.002 * noise(q, 30, 4), mat, 0.005)
-    def hands(s, mat='skin', big=1.05):
-        for k in 'RL': s.add('hand' + k, s.J['fi' + k] - 0.11, s.J['fi' + k] + 0.11, lambda q: s.fist(q, k, big * (0.88 if s.her else 1.0)), mat, 0.0040)
+    def hand(s, k, mat, big):
+        """A hand round a grip, each finger a piece of its own: the painter draws a fine shade between two of them, and none where hand and arm are one."""
+        c = s.J['fi' + k]; g = s.grip[k]; a = unit(c - s.J['wr' + k]); d = unit(a - (a @ g) * g); x = np.cross(g, d); lo, hi = np.minimum(c, s.J['wr' + k]) - 0.09, np.maximum(c, s.J['wr' + k]) + 0.09; at = lambda q: (q - c) / big
+        wrist = (s.J['wr' + k] - c) / big + a * 0.004
+        def palm(q):
+            p = at(q); e = box(np.stack([p @ g, p @ d, p @ x], -1) + [0, 0.014, 0], [0, 0, 0], [0.037, 0.027, 0.019], 0.017); return melt(e, bone(p, wrist, -d * 0.016, 0.0300 / big ** 0.5, 0.0290), 0.022) * big
+        s.add('hand' + k, lo, hi, palm, mat, 0.0036, 2)
+        for i in range(4):                                   # from the back of the hand over the knuckle round the grip
+            o = g * (0.0325 - 0.0218 * i); long = (0.94, 1.03, 1.0, 0.88)[i]; r = (0.0122, 0.0126, 0.0122, 0.0112)[i]
+            s.add(f'finger{k}{i}', c - 0.09, c + 0.09, lambda q: way(at(q), [o - d * 0.004 + x * 0.019, o + d * 0.029 * long + x * 0.0215, o + d * 0.045 * long + x * 0.004, o + d * 0.038 * long - x * 0.0200, o + d * 0.012 - x * 0.0290], [r * 0.92, r * 1.10, r * 1.04, r, r * 0.86]) * big, mat, 0.0030, 2)
+        s.add(f'finger{k}t', c - 0.09, c + 0.09, lambda q: way(at(q), [g * 0.030 - d * 0.030 + x * 0.006, g * 0.047 - d * 0.008 - x * 0.016, g * 0.040 + d * 0.014 - x * 0.036, g * 0.014 + d * 0.024 - x * 0.042], [0.0150, 0.0145, 0.0125, 0.0100]) * big, mat, 0.0030, 2)
+    def hands(s, mat='skin', big=1.08):
+        for k in 'RL': s.hand(k, mat, big * (0.88 if s.her else 1.0))
     # --- legs
     def trousers(s, mat='trousers', loose=1.0, low=0.40):
         def f(q):
@@ -148,7 +159,7 @@ class Figure(Model):
         lo, hi = s.lohi('shR', 'shL', 'elR', 'elL', 'wrR', 'wrL', more=0.13); lo[2], hi[2] = min(low - 0.03, lo[2]), 1.63; lo[1], hi[1] = min(lo[1], -0.27), max(hi[1], 0.24); s.add('coat', lo, hi, f, mat, 0.0060)
         for i, z in enumerate((1.345, 1.255, 1.165) if buttons else ()):
             for x in (-1, 1): b = V([0.004 + x * (0.055 + open_ + 0.13 * max(z - 1.10, 0)), -0.17, z]); s.add(f'hardbutton{i}{x}', b - [0.03, 0.09, 0.03], b + [0.03, 0.12, 0.03], lambda q: np.maximum(np.maximum(np.abs(s.torso(q, 0.050)) - 0.008, np.hypot(q[..., 0] - b[0], q[..., 2] - b[2]) - 0.0125), q[..., 1]), buttons, 0.0034)
-        for k in 'RL' if cuffs else '': n = unit(s.J['wr' + k] - s.J['el' + k]); w = s.J['wr' + k]; s.add('cuff_' + k, w - 0.13, w + 0.13, lambda q: np.maximum(np.abs(s.arm(q, k, 0.036)) - 0.010, np.abs((q - w) @ n + 0.075) - 0.034), cuffs, 0.0046)
+        for k in 'RL' if cuffs else '': n = unit(s.J['wr' + k] - s.J['el' + k]); w = s.J['wr' + k]; s.add('cuff_' + k, w - 0.13, w + 0.13, lambda q: np.maximum(np.abs(s.arm(q, k, 0.029)) - 0.009, np.abs((q - w) @ n + 0.062) - 0.028), cuffs, 0.0046)
     def tails(s, mat='coat', lining='lining', low=0.235, spread=1.0, gap=0.38, more=0.62, rag=1.0, top=1.105, seed=12, cuts=True, waves=7, sway=0.0):
         if s.moving and gap is not None: gap, more, lining = max(gap, 1.35), more * 0.5, lining      # from the side the legs have to be seen
         hem = torn((-0.20 * rag, -0.05 * rag), (0.02 * rag, 0.10 * rag), seed); L = top - low + 0.05
@@ -205,6 +216,10 @@ class Figure(Model):
         s.add(s.name('scarf'), [-0.20, -0.21, 1.48], [0.20, 0.19, 1.73], f, mat, 0.0046)
         if ends > 0: s.ribbon([[0.06, 0.09, 1.60], [0.18, 0.16, 1.640], [0.32, 0.19, 1.605], [0.46, 0.20, 1.655], [0.60, 0.20, 1.620], [0.74, 0.22, 1.690]], [0.05, 0.085, 0.115, 0.125, 0.105, 0.012], mat, seed=1)
         if ends > 1: s.ribbon([[0.05, 0.10, 1.58], [0.19, 0.19, 1.575], [0.33, 0.23, 1.500], [0.47, 0.24, 1.515], [0.60, 0.26, 1.440]], [0.05, 0.08, 0.10, 0.085, 0.004], mat, seed=2)
+    def fleece(s, mat='fleece', big=1.0):
+        """A thick soft collar along an open jacket: from the chest over both shoulders round the neck."""
+        w = 0.88 if s.her else 1.0; p = [[-0.062, -0.128, 1.350], [-0.098, -0.108, 1.455], [-0.118, -0.040, 1.545], [-0.082, 0.052, 1.600], [0, 0.088, 1.618]]; path = [V(q) * [w, 1, 1] for q in p + [[-q[0], q[1], q[2]] for q in p[::-1][1:]]]
+        s.add('scarf_fleece', [-0.24, -0.24, 1.26], [0.24, 0.20, 1.72], lambda q: way(q, path, [r * big for r in (0.018, 0.036, 0.044, 0.046, 0.046, 0.046, 0.044, 0.036, 0.018)]) - 0.0060 * noise(q, 105, 6) - 0.0035 * noise(q, 200, 7), mat, 0.0042, 1)
     def fur(s, mat='fur', rows=3, seed=5, long=0.10, low=1.47, lift=0.050, wide=1.0):
         """Fur or feathers over the shoulders: many short locks, row over row."""
         r = np.random.default_rng(seed)
@@ -230,7 +245,7 @@ class Figure(Model):
         for j in range(layers): s.add(f'hardarm{k}{j}', lo, hi, lambda q: np.maximum(np.maximum(np.abs(s.arm(q, k, off + 0.004 * j)) - 0.0060, np.abs((q - w) @ n + 0.075 + 0.066 * j) - 0.036), -((q - w) @ side) - 0.012), mat, 0.0042)
     def gloves(s, mat='glove', wrap='wrap', big=1.12):
         for k in 'RL':
-            w = s.J['wr' + k]; n = unit(w - s.J['el' + k]); s.add('glove' + k, s.J['fi' + k] - 0.11, s.J['fi' + k] + 0.11, lambda q: s.fist(q, k, big * (0.86 if s.her else 1.0)), mat, 0.0038)
+            w = s.J['wr' + k]; n = unit(w - s.J['el' + k]); s.hand(k, mat, big * (0.86 if s.her else 1.0))
             if wrap: s.add('wrap' + k, w - 0.13, w + 0.13, lambda q: np.maximum(s.arm(q, k, 0.014) - 0.0035 * np.sin(((q - w) @ n) * 190 + 1.5 * np.sin(np.arctan2(q[..., 0] - w[0], q[..., 2] - w[2]))), np.maximum(-((q - w) @ n) - 0.085, ((q - w) @ n) - 0.030)), wrap, 0.0042)
     def bandage(s, k, mat='wrap', a=0.15, b=0.95):
         e, w = s.J['el' + k], s.J['wr' + k]; n = unit(w - e); L = np.linalg.norm(w - e); lo, hi = s.lohi('el' + k, 'wr' + k, more=0.11); s.add('bandage' + k, lo, hi, lambda q: np.maximum(s.arm(q, k, 0.007) - 0.004 * np.sin(((q - e) @ n) * 170 + 2 * np.sin(np.arctan2((q - e) @ unit(np.cross(n, [0, 1, 0.1])), q[..., 1] - e[1]))), np.maximum(a * L - (q - e) @ n, (q - e) @ n - b * L)), mat, 0.0044)

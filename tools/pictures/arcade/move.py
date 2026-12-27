@@ -29,7 +29,7 @@ def carried(name):
     chain = lambda n: [f'{n}_{i}' for i in range(motion.CHAINS[n])]; both = lambda n: [n + '_n', n + '_f']; side = {'R': 'n', 'L': 'f'}
     for p in BOOT:
         if name.startswith(p) and name[len(p):len(p) + 1] in side: s = side[name[len(p)]]; return (['foot_' + s] if p in ('sole', 'hardsabaton') else ['shin_' + s, 'foot_' + s] if p == 'boot' else ['shin_' + s]), 0.05
-    for p, on, soft in (('hardknee', ['shin_'], 0.05), ('hardshoulder', ['upper_', 'trunk'], 0.16), ('hardspike', ['upper_', 'trunk'], 0.16), ('hardarm', ['lower_'], 0.05), ('bandage', ['lower_'], 0.05), ('arm', ['upper_', 'lower_'], 0.05), ('glove', ['hand_'], 0.05), ('hand', ['hand_'], 0.05), ('wrap', ['lower_', 'hand_'], 0.05), ('cuff_', ['lower_'], 0.05)):
+    for p, on, soft in (('hardknee', ['shin_'], 0.05), ('hardshoulder', ['upper_', 'trunk'], 0.16), ('hardspike', ['upper_', 'trunk'], 0.16), ('hardarm', ['lower_'], 0.05), ('bandage', ['lower_'], 0.05), ('arm', ['upper_', 'lower_'], 0.05), ('finger', ['hand_'], 0.05), ('hand', ['hand_', 'lower_'], 0.030), ('wrap', ['lower_', 'hand_'], 0.05), ('cuff_', ['lower_'], 0.05)):
         rest = name[len(p):].lstrip('_t')
         if name.startswith(p) and rest[:1] in side: return [o + side[rest[0]] if o.endswith('_') else o for o in on], soft
     for p, on, soft in (('trousers', ['trunk'] + both('thigh') + both('shin'), 0.06), ('coat', ['trunk'] + both('upper') + both('lower'), 0.05), ('shirt', ['trunk'] + both('upper'), 0.05), ('tails', ['trunk'] + chain('tails') + both('thigh'), 0.16), ('tabard', ['trunk'] + both('thigh'), 0.16), ('cape', ['trunk'] + chain('cape'), 0.14), ('mantle', ['trunk'] + both('upper'), 0.10),

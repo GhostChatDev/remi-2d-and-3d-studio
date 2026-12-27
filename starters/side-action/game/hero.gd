@@ -22,6 +22,7 @@ var _calls: int = 0                   # steps in which the name of his own blow 
 var _says := Node2D.new()
 var _there_for: int = 0               # steps in which he has stood in the light
 var row: String = ""                  ## the light and heavy blows of the row he is in: "LLH" (combos.gd)
+var fury_wait: int = 0                ## steps until down + V is his again (only who has magic)
 var guard: int = GameCombos.GUARD.holds      ## blows that his held guard still stops
 var _named: String = ""               # what is called out over his head
 var _guard_back: int = 0
@@ -46,6 +47,7 @@ func _init() -> void:
 	SndLayers.listen(self, GameArmory.voice({}))           # steps, jumps, blows, landings
 	SndBand.listen(self)                                   # the music rises with the fight
 	parried.connect(_turned)
+	GameMagic.wear(self)                                   # light and shadow of the two blades that have it: magic.gd
 	_gold.show_behind_parent = true
 	_gold.material = ShaderMaterial.new()
 	(_gold.material as ShaderMaterial).shader = preload("res://kit/feel/fx_flat.gdshader")
@@ -177,6 +179,14 @@ func _try_attack() -> void:
 	var light: bool = buf[ActInput.ATTACK] > 0
 	if not heavy and not light:
 		return
+	if heavy and on_floor and stick.y > 0 and fury_wait == 0 and feel.attacks.has("fury") and (can("attack") or st == "attack" and connected):
+		press(ActInput.SHOOT)
+		row = ""
+		fury_wait = GameArmory.REST
+		start_attack("fury")
+		_call(GameArmory.FURIES[arm.id])
+		ActStep.slow(10, 0.5)
+		return
 	var plain := on_floor and st in ["stand", "crouch", "attack"] and (heavy or stick.y == 0)
 	if not plain or not feel.has_meta("combos") or armed != "":
 		row = ""
@@ -291,6 +301,7 @@ func _step() -> void:
 	_ring = maxi(_ring - 1, 0)
 	_calls = maxi(_calls - 1, 0)
 	_since_tap += 1
+	fury_wait = maxi(fury_wait - 1, 0)
 	_held_blow = maxi(_held_blow - 1, 0)
 	_guard_back = maxi(_guard_back - 1, 0)
 	if _guard_back == 0 and guard < GameCombos.GUARD.holds:
@@ -374,6 +385,9 @@ func state() -> Dictionary:
 	elif there and on_floor and shows("lift_light"):
 		var up := _there_for < 48
 		s.merge({"clip": "lift_light" if up else "in_light", "phase": "active" if up else "loop", "t": _there_for / 48.0 if up else round_at("in_light", steps, 90.0)}, true)
+	elif st == "attack" and attack.name == "fury" and s.phase == "active":
+		var part: float = float(s.t) * GameArmory.FURY.size()
+		s.merge({"clip": GameArmory.FURY[mini(int(part), GameArmory.FURY.size() - 1)], "t": fmod(part, 1.0)}, true)
 	elif st == "attack" and attack.name == "sign" and arm.id == "twins" and s.phase == "active":      # five cuts, each a picture of its own
 		var part: float = float(s.t) * 5.0
 		s.merge({"clip": ["flick_1", "flick_2", "mow", "flick_2", "flick_1"][mini(int(part), 4)], "t": fmod(part, 1.0)}, true)

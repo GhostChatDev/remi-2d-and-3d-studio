@@ -19,7 +19,7 @@ WAYS = 48                # directions
 PX = 0.25                # px of the game for one unit of the drawing
 GRAIN = 2                # dots of the sheet in one px of the game, as in the sheets of the people who hold them
 FINE = 8                 # times finer a shape is measured before it becomes px
-BLADES = ("steel", "leaf", "thorn")      # their edge shines, wherever the light comes from
+BLADES = ("steel", "leaf", "thorn", "volt", "star")      # their edge shines, wherever the light comes from
 
 
 def points(path):
