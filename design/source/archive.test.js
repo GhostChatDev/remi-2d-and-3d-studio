@@ -47,6 +47,7 @@ test('a copy of the studio as one file', { skip }, async (t) => {
       if (figure) return [figure + 'figure.txt', 'tools/pictures/pnt_make.py'];
       if (band) return [band + '.txt', 'proof/arcade/kit/sound/tools/make_sounds.gd'];
       if (/^proof\/(relay-yard\/sound\/[^/]+|ember-post\/sound\/music)\.wav$/.test(f)) return ['proof/relay-yard/sound/make_sounds.gd'];
+      if (/^proof\/arcade\/kit\/art\/grain_[ab]\.png$/.test(f)) return ['tools/pictures/art_grain.py'];
       if (/^proof\/arcade\/front\/[^/]+\.jpg$/.test(f)) return ['proof/arcade/tools/make_front.gd'];
       return [];
     };

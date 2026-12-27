@@ -313,7 +313,7 @@ static func tallest(sheet: SprSheet, clip: String) -> float:
 	for phase: String in sheet.clips[clip]:
 		for i in sheet.count(clip, phase):
 			most = maxf(most, sheet.pivot(clip, phase, (i + 0.5) / sheet.count(clip, phase)).y - 1.0)
-	return most
+	return most / sheet.grain
 
 
 ## What a plain player must be able to do. With numbers from the sliders it is only told.

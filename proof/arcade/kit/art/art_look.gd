@@ -128,7 +128,7 @@ func number(which: String) -> float:
 func bytes() -> int:
 	var out := _soft.bytes if _soft != null else 0
 	for g: String in ["grain_a", "grain_b"]:
-		var size := (load(_home() + "/%s.png" % g) as Texture2D).get_size()
+		var size := _grain(g).get_size()
 		out += int(size.x * size.y * 4.0 * 4.0 / 3.0)              # with its smaller copies
 	return out
 
@@ -291,8 +291,17 @@ func _words_into(to: Dictionary) -> void:
 	to["art_beat"] = _beat
 	for w: String in _hour:
 		to["art_%s_now" % w] = Vector3(_hour[w].r, _hour[w].g, _hour[w].b)
-	to["art_grain_a"] = load(_home() + "/grain_a.png")
-	to["art_grain_b"] = load(_home() + "/grain_b.png")
+	to["art_grain_a"] = _grain("grain_a")
+	to["art_grain_b"] = _grain("grain_b")
+
+
+## A copy of the studio as one file has no grain_a.png and grain_b.png: one command makes them anew.
+static func _grain(which: String) -> Texture2D:
+	var path := _home() + "/%s.png" % which
+	if ResourceLoader.exists(path):
+		return load(path)
+	push_error("ArtLook: %s is missing. In the studio: python3 tools/pictures/art_grain.py proof/arcade/kit/art, then import" % path)
+	return PlaceholderTexture2D.new()
 
 
 static func _is_foe(n: Node) -> bool:

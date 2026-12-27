@@ -214,7 +214,7 @@ func _reaches() -> void:
 			var clip: String = GameBout.CLIPS.get(m.clip, m.clip)
 			var far := 0.0
 			for i in 5:
-				var limb := art.region(clip, "active", i / 4.0).size.x - art.pivot(clip, "active", i / 4.0).x
+				var limb := (art.region(clip, "active", i / 4.0).size.x - art.pivot(clip, "active", i / 4.0).x) / art.grain
 				far = maxf(far, limb if m.id in ["hilt", "knee", "kick"] else (art.points(clip, "active", i / 4.0).get("tip", Vector2.ZERO) as Vector2).x)
 			var box := (m.far + GameBout.rules().hurt_radius) * GameBout.PX        # so far away may the middle of the other one be
 			check(absf(far - box) < SEEN, "%s, %s: it hits up to %d px, and is seen up to %d" % [GameBout.PEOPLE[who].id, m.id, int(box), int(far)])
