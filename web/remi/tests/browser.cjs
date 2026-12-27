@@ -548,6 +548,11 @@ async function small(browser, url, width, height) {
   const room = () => page.evaluate(() => { const c = document.querySelector('.composerWrap').getBoundingClientRect(); return Math.round((c.height ? c.top : innerHeight) - document.querySelector('.tabs').getBoundingClientRect().bottom); });
   const tap = (what) => page.locator(what).first().tap().then(() => true, () => false);
   await to('hero'); let left = await room(); check(left >= 140, `the panel has room: ${left}`); await tap('.pick:has-text("Tin")'); check((await now(page)).hero.look === 'tin', 'a hero is picked with a finger'); await page.screenshot({ path: path.join(SHOTS, `small-${width}-${height}-hero.png`) });
+  if (height >= 600) {                                     // a phone in a browser with its bars: the hero stands whole in Moves, and one can take him by the hand
+    check(left >= 270, `the tools have two fifths of it all: ${left}`); await to('moves'); await wait(500); const s = await page.evaluate(() => { const b = document.querySelector('.puppet').getBoundingClientRect(), c = document.querySelector('.composerWrap').getBoundingClientRect(), h = document.querySelector('[data-hold=hand_n]').getBoundingClientRect(); return { whole: b.bottom <= c.top, x: h.x + h.width / 2, y: h.y + h.height / 2 }; });
+    check(s.whole, 'the whole hero is to be seen in Moves'); const hand = await page.context().newCDPSession(page), touch = (type, x, y) => hand.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
+    await touch('touchStart', s.x, s.y); for (let i = 1; i <= 8; i++) { await touch('touchMove', s.x + i * 3, s.y - i * 4); await wait(30); } await touch('touchEnd'); await wait(500); check(Object.keys((await now(page)).moves).length === 1, 'and pulled by his hand with a finger'); await page.screenshot({ path: path.join(SHOTS, `small-${width}-${height}-moves.png`) });
+  }
   await to('build'); check(await tap('.pick[data-agent=slash]') && await page.locator('.pick[data-agent=slash]').getAttribute('aria-checked') === 'true', 'and a builder');
   for (const wish of ['how do i win?', 'make everything twice as fast and the foes slower']) { await page.locator('#wish').fill(wish); await page.locator('#wish').press('Enter'); await page.evaluate(() => document.activeElement.blur()); await wait(400);
     const at = await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), says = r('#says'), b = r('.bubble'), g = r('#frame'); return { above: b.top >= r('.pageHeader').bottom - 1, below: b.bottom <= r('.tabs').top + 1, words: Math.round(says.height), picture: Math.round(g.width), over: Math.min(b.right, g.right) - Math.max(b.left, g.left) > 6 && Math.min(b.bottom, g.bottom) - Math.max(b.top, g.top) > 20, side: document.documentElement.scrollWidth <= innerWidth }; });
@@ -979,7 +984,7 @@ async function faults(browser, url) {
     if (!ONLY || /^roofs(-side)?$/.test(ONLY)) await roofs(browser, 'side', { viewport: { width: 740, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, url);
     if (!ONLY || ONLY === 'inside') await inGhostChat(browser, url);
     if (!ONLY || ONLY === 'faults') await faults(browser, url);
-    for (const [w, h] of [[320, 523], [360, 515], [375, 508], [375, 485], [375, 602], [390, 619], [430, 694]]) if (!ONLY || ONLY === 'small' || ONLY === `small-${h}`) await small(browser, url, w, h);
+    for (const [w, h] of [[320, 523], [360, 515], [375, 508], [375, 485], [375, 602], [390, 619], [390, 664], [430, 694], [412, 732]]) if (!ONLY || ONLY === 'small' || ONLY === `small-${h}`) await small(browser, url, w, h);
     if (!ONLY || ONLY === 'small' || ONLY === 'nobody') await nobody(browser, url);
     if (!ONLY || ONLY === 'keyboard') { await keyboard(browser, url, 412, 874, 422); await keyboard(browser, url, 360, 640, 330); for (const left of [480, 500, 540, 580]) await keyboard(browser, url, 412, 800, left); }
     if (!ONLY || ONLY === 'menu') await menuOnce(browser, url);
