@@ -18,6 +18,11 @@ func run() -> void:
 	var flat := lying.paint(lying.stance({"lean": -86}), PAPER, FEET).image().get_used_rect().size
 	var up := lying.paint(lying.stance({"lean": -20}), PAPER, FEET).image().get_used_rect().size
 	check(absi(flat.x - up.y) <= 2 and absi(flat.y - up.x) <= 2 and flat != up, "who lies on his back has a lying head: %s, upright %s" % [flat, up])
+	var whole := DrwBody.make(winder.merged({"apart": 0}, true))
+	var calm := {"lean": -70, "hand_n": Vector2(0.4, 0.8), "air": 1}
+	var beaten := calm.merged({"loose": 2.0})
+	var gap := func(b: DrwBody, pose: Dictionary) -> float: return b.stance(pose).neck.distance_to(b.stance(pose).head)
+	check(is_equal_approx(gap.call(whole, beaten), gap.call(whole, calm)) and gap.call(loose, beaten) > gap.call(loose, calm) * 1.5, "a person keeps the head on when beaten, a foe made of blocks comes apart")
 	var s := _stance(still, 10.0)
 	var before := s.duplicate(true)
 	still.paint(s, PAPER, FEET)
