@@ -11,6 +11,7 @@
 | `starter.json` | `{"says": "one line for the list", "kits": ["action", "sound", "test"]}`. Kits that these need (their `kit.json`) come along by themselves. `"slow": ["test_x"]`: tests of a minute or more, which `check` runs only when they are named. `"long": ["test_x"]`: tests of many seconds, with which it begins. Those of a kit stand in its `kit.json`. `"template": ["pic"]`: this start is finished and gets a ready game on GitHub, with these kits more |
 | `project.godot`, `export_presets.cfg`, `.gitignore`, `CLAUDE.md` | as in `side-action` |
 | `AGENTS.md` | at most 3,000 characters: commands, what to change where, which sections to read for the next jobs, rules |
+| `TEAM.md` | how several agents work on one big job: own files, one list, one who joins. The same text in every start |
 | `game/data.gd` | every number, word and the room, in one place |
 | `game/hero_body.gd`, `game/foe_body.gd`, `art/` | the look of both as data for `kit/draw`, and the sheets baked from it. `test_rules` wants them to belong together: after a change bake again (the first lines of `hero_body.gd` say how) |
 | `game/place.gd`, `art/place*` | the lit place behind the walls as data for `kit/stage`, and what is baked from it, a second. `test_rules` wants them to belong together too |

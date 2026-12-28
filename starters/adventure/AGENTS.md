@@ -21,3 +21,4 @@
 | Sound, menus | 30 §1-2 |
 
 Rules: kits in `kit/` stay unchanged. Every number has a name. Never weaken a test. Own names and shapes only.
+- Big job: `TEAM.md`.
