@@ -39,6 +39,8 @@ One small thing at a time. A round takes a minute or two.
 6. **Look.** Open the picture and say in words what is there before you say that it is good.
 7. **`test run`.** Then the next small thing.
 
+After a change of foes, rooms or numbers: `test playtest times=20 skill=all`. A test player with worse and better hands plays the game many times and says whether it is too hard or too easy, where it dies and by what. Take the same seed before and after.
+
 Before the pull request: `studio check`. It reads all code, runs all tests and compares the kits.
 
 If the same thing fails twice, do not try a third version of the same idea. Look: `game errors`, `get`, a `strip` around the moment.

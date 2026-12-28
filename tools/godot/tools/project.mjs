@@ -123,7 +123,7 @@ const NAME = { type: 'string', says: 'the name in code', required: true };
 
 export default {
   name: 'project',
-  says: 'The game as a whole: settings, keys and buttons, autoloads, files, text search, import, export.',
+  says: 'Settings, keys, autoloads, files, text search, import, export.',
   ops: {
     info: { says: 'Name, main scene, picture, renderer, autoloads, inputs, kits, tests, files.', args: {}, example: {}, reads: true, run: info },
     get: {
