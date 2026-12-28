@@ -49,3 +49,4 @@ In the studio, `{{studio}}`: `grep "^38" CONTENTS.md` gives the lines of 38.
 - Tests first, never weaken one. One step, one pull request, 400 lines.
 - Own names, looks, music. A game the person names is a feeling, no template.
 - Say what you did not check.
+- Several agents at once: `TEAM.md`.
