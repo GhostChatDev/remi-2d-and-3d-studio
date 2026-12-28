@@ -12,11 +12,12 @@ var bot: DuelBot
 func run() -> void:
 	GameMain.settings_file = "user://test_play.cfg"
 	DirAccess.remove_absolute(GameMain.settings_file)
+	GameRing.level = mini(GameBout.RIVAL, LEVEL)          # before main: the title already holds the room of the first duel
+	GameRing.number = 1
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await frames(30)
 	check(game.mode == GameMain.Mode.TITLE and (game.room as GameRing).sim.step_no == 0, "the title waits, and both wait with it")
-	GameRing.level = mini(GameBout.RIVAL, LEVEL)
 	SndBox.forget_counts()
 	var won := 0
 	var seen: Dictionary = {}
