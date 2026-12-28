@@ -604,7 +604,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 40 - | lines 164-167 | 76 tokens | Not proven
 40 - | lines 168-177 | 164 tokens | Ready prompt (steps 7 and 9)
 
-41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 2225 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
+41 = 41-TESTING-GAMES-WITH-BOTS.md | whole file 2229 tokens | 41. Testing games with bots: play to the end, look at the camera, break it on purpose
 41 §1 | lines 5-20 | 186 tokens | 1. One runner for everything
 41 §2 | lines 21-31 | 145 tokens | 2. Six kinds of tests, cheap to dear
 41 §3 | lines 32-42 | 257 tokens | 3. A bot that plays to the end
@@ -613,7 +613,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 41 §6 | lines 65-80 | 257 tokens | 6. Pictures by script
 41 §7 | lines 81-88 | 108 tokens | 7. Many builders, one repo
 41 §8 | lines 89-92 | 52 tokens | 8. What bots can't tell you
-41 §9 | lines 93-124 | 676 tokens | 9. Judge motion: film the move
+41 §9 | lines 93-124 | 680 tokens | 9. Judge motion: film the move
 41 - | lines 125-135 | 167 tokens | Ready prompt (any step)
 
 42 = 42-ARCADE-RECIPES.md | whole file 2410 tokens | 42. Arcade recipes: eight games that start from the kits

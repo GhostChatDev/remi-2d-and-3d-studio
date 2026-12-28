@@ -70,6 +70,14 @@ static func felt(shots: Array[LookShot], begin: int) -> Dictionary:
 			break
 		if shots[i].phase == "startup" and not shots[i].frozen:
 			startup += 1
+	var recovery := 0
+	var struck := false
+	for i in range(at, shots.size()):
+		struck = struck or shots[i].phase == "recovery"
+		if shots[i].phase == "recovery" and not shots[i].frozen:
+			recovery += 1
+		elif struck and shots[i].phase != "recovery":      # this blow is over
+			break
 	var shake := -1.0
 	for i in range(at, mini(at + 12, shots.size())):
 		shake = maxf(shake, shots[i].shake)
@@ -77,7 +85,7 @@ static func felt(shots: Array[LookShot], begin: int) -> Dictionary:
 	if shots[at].sparks >= 0:
 		sparks = maxi(shots[at].sparks - maxi(shots[at - 1].sparks, 0), 0) if at > 0 else shots[at].sparks
 	var weights := LookEye.kit_class("ActWeight")
-	return {"weight": shots[at].weight, "startup": startup, "shake": snappedf(shake, 0.1), "sparks": sparks,
+	return {"weight": shots[at].weight, "startup": startup, "recovery": recovery if struck else -1, "shake": snappedf(shake, 0.1), "sparks": sparks,
 		"crowd": bool(weights.get("crowd")) if weights != null else true}
 
 

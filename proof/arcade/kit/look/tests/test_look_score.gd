@@ -19,6 +19,9 @@ func run() -> void:
 	f.felt.startup = 3
 	check(LookScore.of(f).weakest.begins_with("startup: 3 "), "a heavy blow without wind-up is named")
 	f = _facts()
+	f.felt.recovery = 30
+	check(LookScore.of(f).weakest == "recovery: 30 steps to come back, aim 16 to 20", "a heavy blow that hangs is named")
+	f = _facts()
 	f.felt.crowd = false
 	check(LookScore.of(f).weakest == "freeze: 6 steps the world stops, aim 12", "a duel stops longer")
 	f = _facts()
@@ -39,4 +42,4 @@ func run() -> void:
 
 static func _facts() -> Dictionary:
 	return {"contact": {"hit": true, "held_steps": 6}, "steps_of": {"frozen": 6}, "sounds": {"at_hit": 2},
-		"felt": {"weight": 3, "startup": 9, "shake": 2.5, "sparks": 13, "crowd": true}}
+		"felt": {"weight": 3, "startup": 9, "recovery": 18, "shake": 2.5, "sparks": 13, "crowd": true}}
