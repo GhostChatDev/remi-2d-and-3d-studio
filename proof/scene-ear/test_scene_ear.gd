@@ -16,6 +16,10 @@ func check(ok: bool, label: String) -> void:
 
 
 func _initialize() -> void:
+	if OS.get_environment("REMI_SCENE_EAR_TEST") != "isolated" or OS.get_environment("XDG_DATA_HOME").is_empty():
+		printerr("Set REMI_SCENE_EAR_TEST=isolated and XDG_DATA_HOME to a disposable test folder.")
+		quit(1)
+		return
 	for dimension in ["2d", "3d"]:
 		test_dimension(dimension)
 	print("RESULT: %s (%d passed, %d failed)" % ["PASS" if failed == 0 else "FAIL", passed, failed])
