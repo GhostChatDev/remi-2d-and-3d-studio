@@ -196,13 +196,16 @@ async function layPage() {
   const parts = Object.fromEntries(kept.map((f) => [f, crypto.createHash('sha256').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 20)]));
   edit(path.join(OUT, 'sw.js'), [['null /*parts*/', settings.device ? JSON.stringify(parts) : 'null']]);
   const all = list();
+  // A page of its own beside him, 8 MB, only for whoever opens it: it stands in no list above, so no device keeps it.
+  if (settings.room3d && fs.existsSync(path.join(WORK, 'room3d/page'))) fs.cpSync(path.join(WORK, 'room3d/page'), path.join(OUT, '3d-test'), { recursive: true });
   const sum = all.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0);
   console.log(`the page: ${all.length} files, ${(sum / 1e6).toFixed(1)} MB; engine ${(sizes.engine[1] / 1e6).toFixed(1)}, game ${(sizes.game[1] / 1e6).toFixed(1)}\n${OUT}`);
 }
 
 if (require.main === module) (async () => {
   ours(OUT, 'game/sizes.js'); ours(WORK, 'first.json');
-  if (!process.argv.includes('--page')) { makeGame(); exportGame(); if (settings.project) await projects(); }
+  if (!process.argv.includes('--page')) { makeGame(); exportGame(); if (settings.project) await projects();
+    if (settings.room3d) { console.log('the 3D test'); require('../../room3d/build.js').build(path.join(WORK, 'room3d/page'), path.join(WORK, 'room3d/work')); } }
   await layPage();
 })().catch((e) => { console.error(e); process.exit(1); });
 module.exports = { numbered };

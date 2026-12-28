@@ -1,0 +1,23 @@
+:root { color-scheme: light; font: 18px/1.45 system-ui, sans-serif; color: #22303a; background: #a9c3cc; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+main { position: fixed; inset: auto 0 0; display: flex; justify-content: center; padding: 16px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); pointer-events: none; max-height: 100%; }
+section { display: none; pointer-events: auto; width: 100%; max-width: 440px; max-height: calc(100dvh - 32px); overflow: auto; padding: 20px; border-radius: 18px; background: #fffdf6; box-shadow: 0 8px 30px #22303a40; }
+[data-now=ask] main, [data-now=load] main, [data-now=no] main { inset: 0; align-items: center; }
+[data-now=ask] #ask, [data-now=load] #load, [data-now=done] #done, [data-now=no] #no { display: block; }
+h1 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 12px; }
+h2 { font-size: 2.2rem; line-height: 1.1; margin: 0 0 4px; }
+h2[data-is=good] { color: #1d7a46; } h2[data-is=so-so] { color: #96600a; } h2[data-is="too slow"] { color: #b3372a; }
+p { margin: 0 0 12px; } p:empty { display: none; }
+ul { margin: 0 0 12px; padding-left: 20px; }
+.soft { font-size: .85rem; color: #4d5c66; }
+button { font: inherit; font-weight: 650; min-height: 48px; padding: 10px 20px; border: 0; border-radius: 12px; background: #22607a; color: #fff; cursor: pointer; }
+button:focus-visible { outline: 3px solid #e09a20; outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row button + button { background: #dfe9ec; color: #22303a; }
+[hidden] { display: none; }
+progress { width: 100%; height: 14px; accent-color: #22607a; }
+#count { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 12px; margin: 0; padding: 6px 12px; border-radius: 10px; background: #fffdf6e6; display: none; font-variant-numeric: tabular-nums; }
+[data-now=run] #count { display: block; }
+#dead { margin: 20vh 24px; }
