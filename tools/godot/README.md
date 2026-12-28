@@ -10,7 +10,7 @@ They need Node 18 or newer and Godot 4.7 on the PATH (or its whole path in `GODO
 `tools/studio.gd -- new` copies this folder and the settings below into every new game. `.gdignore` keeps Godot from importing or exporting it.
 
 ## For every folder on this computer: one line
-Without this repository, for any game in any folder. It needs Node 18, nothing else: the studio (40 MB) goes to `~/.remi-studio`, Godot 4.7 is fetched if none is here, and the app's own settings get one entry `remi`. The old settings stay beside them as `*.before-remi`.
+Without this repository, for any game in any folder. It needs Node 18, nothing else: the studio (40 MB) goes to `~/.remi-studio`, Godot 4.7 is fetched if none is here, and the app's own settings get one entry `remi`. The old settings stay beside them as `*.before-remi`. It says all of that first and goes on when you press Enter (or with the word `yes` at the end).
 
 ```
 curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code        Mac, Linux
@@ -18,7 +18,7 @@ irm https://remi.ghostchat.tech/connect.js | node - claude-code               Wi
 node tools/connect.js claude-code                                              from a clone
 ```
 
-Instead of `claude-code`: `claude-desktop`, `cursor`, `codex`, `gemini`, `vscode`, `windsurf`, or several at once. `look` changes nothing, `off <app>` takes the entry out, `show <app>` prints it. `tools/connect.test.mjs` does all of it in an empty home. Not `npx` from GitHub: npm 12 fetches nothing from git unless it is told to.
+Instead of `claude-code`: `claude-desktop`, `cursor`, `codex`, `gemini`, `vscode`, `windsurf`, or several at once. `look` changes nothing and says whether there is a newer studio, `update` brings it, `off <app>` takes the entry out, `show <app>` prints it. `tools/connect.test.mjs` does all of it in an empty home. Not `npx` from GitHub: npm 12 fetches nothing from git unless it is told to.
 
 ## Switch it on in one folder
 Open the repo (or the game) as the project folder. These files are already here; the app may ask once whether you trust them.
