@@ -8,7 +8,7 @@ button { cursor: pointer; }
 .quiet { color: var(--ink-muted); font-weight: 650; }
 .top { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
 .name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
-.name input { width: 100%; min-width: 0; height: 44px; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; font-weight: 700; font-size: 18px; padding: 0 8px; }
+.name input { width: 100%; text-overflow: ellipsis; min-width: 0; height: 44px; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; font-weight: 700; font-size: 18px; padding: 0 8px; }
 .name input:hover, .name input:focus { border-color: var(--border-strong); background: var(--surface); }
 .round { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink); }
 .round:hover { background: var(--accent-soft); }
@@ -71,3 +71,4 @@ body.playing .stage { flex: 1; border-radius: 0; }
 /* While one plays: hearts and coins stand along the top, the blows below. The way out and Remi's word keep clear of both. */
 body.playing .toast { bottom: auto; top: calc(32% + env(safe-area-inset-top)); }
 @media (pointer: coarse) { .leave { left: auto; margin: 0; right: calc(10px + env(safe-area-inset-right)); top: calc(66px + env(safe-area-inset-top)); } }
+@media (max-width: 480px) { .name .quiet { display: none; } .name input { font-size: 16px; padding: 0 4px; } .top { gap: 4px; } .top .play { padding-left: 16px; padding-right: 16px; } }
