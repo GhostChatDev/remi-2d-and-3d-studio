@@ -55,7 +55,11 @@ static func bake(body: DrwBody, how: Dictionary = {}) -> Dictionary:
 	cells.resize(jobs.size())
 	var painted: bool = how.get("paint", true)
 	var work := func(i: int) -> void: cells[i] = body.paint(jobs[i][0], paper, feet, jobs[i][1]).image() if painted else Image.create_empty(paper.x, paper.y, false, Image.FORMAT_RGBA8)
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(work, jobs.size(), -1, true))
+	# The first one alone: Godot 4.7 remembers at the first run of a sum with untyped numbers what they were, and crashes now and then when two threads do that at once.
+	if jobs.size() > 0:
+		work.call(0)
+	if jobs.size() > 1:
+		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: work.call(i + 1), jobs.size() - 1, -1, true))
 	json.merge(_pack(cells, feet, places, layers, how.get("wide", 1024)), true)
 	var out := {"image": json.image, "cut_off": json.cut_off, "json": json}
 	json.erase("image")

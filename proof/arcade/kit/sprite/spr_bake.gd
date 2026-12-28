@@ -106,8 +106,11 @@ static func finish(raws: Array[SprInk.Raw], plan: SprInk.Plan, j: Dictionary) ->
 	cells.resize(raws.size())
 	var work := func(i: int) -> void:
 		cells[i] = SprInk.image(SprInk.frame(raws[i], plan, j.inner, j.outline), raws[i].size.x + 2, plan.palette)
-	var id := WorkerThreadPool.add_group_task(work, raws.size())
-	WorkerThreadPool.wait_for_group_task_completion(id)
+	# The first one alone: Godot 4.7 remembers at the first run of a sum with untyped numbers what they were, and crashes now and then when two threads do that at once.
+	if raws.size() > 0:
+		work.call(0)
+	if raws.size() > 1:
+		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: work.call(i + 1), raws.size() - 1))
 	# Cut to what is drawn, find frames that are the same, and put the tall ones first on shelves.
 	var places_of: Array[Array] = []
 	var known := {}

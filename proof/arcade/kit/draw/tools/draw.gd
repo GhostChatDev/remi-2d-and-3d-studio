@@ -65,7 +65,12 @@ func _look(body: DrwBody, clips: PackedStringArray, o: Dictionary) -> Image:
 				stances.append(take.stances[step])
 	var cells: Array[Image] = []
 	cells.resize(stances.size())
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: cells[i] = body.paint(stances[i], cell, feet).image(), stances.size(), -1, true))
+	var work := func(i: int) -> void: cells[i] = body.paint(stances[i], cell, feet).image()
+	# The first one alone: Godot 4.7 remembers at the first run of a sum with untyped numbers what they were, and crashes now and then when two threads do that at once.
+	if stances.size() > 0:
+		work.call(0)
+	if stances.size() > 1:
+		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: work.call(i + 1), stances.size() - 1, -1, true))
 	var rows := ceili(stances.size() / 8.0)
 	var board := Image.create_empty(cell.x * mini(stances.size(), 8), cell.y * rows * 2, false, Image.FORMAT_RGBA8)
 	for i in stances.size():
