@@ -35,7 +35,7 @@ One small thing at a time. A round takes a minute or two.
 2. **Test.** Write the test that fails today (41 §1).
 3. **Change** one thing.
 4. **`script check`.** Seconds for the whole game, all files at once, and it knows methods that no class has. Red: mend that first.
-5. **Play it.** `game start`, then `until` with what should come true: `until "hero.position.x > 390" do="hold right"`. The game stands still while you think. Ask for facts with `show=`; use `strip` when it is about movement.
+5. **Play it.** `game start`, then `until` with what should come true: `until "hero.position.x > 690" do="hold right"`. The game stands still while you think. Ask for facts with `show=`; use `strip` when it is about movement.
 6. **Look.** Open the picture and say in words what is there before you say that it is good.
 7. **`test run`.** Then the next small thing.
 

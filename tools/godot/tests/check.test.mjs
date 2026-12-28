@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { PROJECT, STUDIO, cli, folder, inStudio, put, read } from './helper.mjs';
+import { PROJECT, STUDIO, cli, folder, inStudio, put, read, starter } from './helper.mjs';
 import { call } from '../lib/call.mjs';
 import { load } from '../lib/registry.mjs';
 
@@ -128,8 +128,7 @@ test('every new game begins without an error', { skip: !inStudio && 'the starter
   const kit = (name) => join(STUDIO, 'proof', 'arcade', 'kit', name);
   for (const kind of readdirSync(join(STUDIO, 'starters'), { withFileTypes: true }).filter((d) => d.isDirectory())) {
     const game = folder({ 'studio.json': '{"kits": {}}' });
-    cpSync(join(STUDIO, 'starters', kind.name), game, { recursive: true });
-    const open = [...JSON.parse(read(game, 'starter.json')).kits];
+    const open = [...starter(kind.name, game).kits];
     for (const name of open) {
       cpSync(kit(name), join(game, 'kit', name), { recursive: true });
       open.push(...JSON.parse(read(kit(name), 'kit.json')).needs.filter((n) => !open.includes(n)));
