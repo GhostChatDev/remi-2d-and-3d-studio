@@ -16,18 +16,20 @@ func check(ok: bool, label: String) -> void:
 
 
 func _initialize() -> void:
-	if OS.get_environment("REMI_SCENE_EAR_TEST") != "isolated" or OS.get_environment("XDG_DATA_HOME").is_empty():
-		printerr("Set REMI_SCENE_EAR_TEST=isolated and XDG_DATA_HOME to a disposable test folder.")
-		quit(1)
-		return
+	var test_dir := "user://scene_ear_test_%d/" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(test_dir)
 	for dimension in ["2d", "3d"]:
-		test_dimension(dimension)
+		test_dimension(dimension, test_dir)
+	for file_name in DirAccess.get_files_at(test_dir):
+		DirAccess.remove_absolute(test_dir.path_join(file_name))
+	DirAccess.remove_absolute(test_dir)
 	print("RESULT: %s (%d passed, %d failed)" % ["PASS" if failed == 0 else "FAIL", passed, failed])
 	quit(1 if failed else 0)
 
 
-func test_dimension(dimension: String) -> void:
+func test_dimension(dimension: String, test_dir: String) -> void:
 	var ear := Ear.new()
+	ear.save_dir = test_dir
 	check(ear.fresh(dimension), dimension + " creates a room")
 	check(not ear.move_by(Vector2(2, 3)), dimension + " cannot move before choosing")
 	check(ear.choose(), dimension + " chooses the object")
@@ -38,6 +40,7 @@ func test_dimension(dimension: String) -> void:
 	check(ear.move_by(Vector2(7, 8)), dimension + " can be changed after saving")
 	ear._clear()
 	ear = Ear.new()
+	ear.save_dir = test_dir
 	check(ear.open_scene(dimension) == OK, dimension + " opens the saved scene in a new instance")
 	var object := ear.scene.get_node("Object")
 	if dimension == "2d":

@@ -1,5 +1,5 @@
 name: Ghost Screenshots
-# ghost-screenshots v12 (Ghost Code replaces this file only with the same or a newer version)
+# ghost-screenshots v13 (Ghost Code replaces this file only with the same or a newer version)
 on:
   push:
   workflow_dispatch:
@@ -1579,6 +1579,8 @@ jobs:
             if (frozenPage) break;
             const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
             const page = await context.newPage();
+            // A busy computer's graphics process can start again: the browser then empties every canvas and says so, and a page that draws once stays empty.
+            await page.addInitScript(() => { for (const lost of ["contextlost", "webglcontextlost"]) addEventListener(lost, () => { window.__ghostLost = true; }, true); });
             const scripts = name === "desktop" ? await watchScripts(context, page) : { cdp: null, files: new Map() };
             page.on("pageerror", (e) => report.page.push(name + phase + ": " + e.message));
             // Signed out, a sign-in-required endpoint answers 401: expected, so a note, never a console error or a failed request.
@@ -1703,7 +1705,18 @@ jobs:
               if (await blank(info)) {
                 await page.waitForTimeout(WAIT * 1500);
                 jpg = await page.screenshot({ type: "jpeg", quality: 60 });
-                if (await blank(await measure())) report.blank.push(name);
+                let still = await blank(await measure());
+                // The browser lost the drawing, not the page (25 Dec 2026: a good film was called blank twice in one night): a fresh page is judged instead.
+                const lost = () => page.evaluate(() => window.__ghostLost === true).catch(() => false);
+                for (let again = 0; again < 2 && still && (await lost()); again++) {
+                  await page.reload({ waitUntil: "load", timeout: 20000 });
+                  await page.waitForTimeout(WAIT * 1500);
+                  await toMidFilm(page).catch(() => null);
+                  jpg = await page.screenshot({ type: "jpeg", quality: 60 });
+                  still = await blank(await measure());
+                }
+                if (still && (await lost())) report.notes.push(name + ": the browser lost what this page had drawn each time (the computer, not the page), so whether it is blank could not be judged");
+                else if (still) report.blank.push(name);
               }
               await writeFile(path.join(OUT, name + ".jpg"), jpg);
               await writeFile(path.join(OUT, name + ".thumb.jpg"), await thumbOf(context, jpg));

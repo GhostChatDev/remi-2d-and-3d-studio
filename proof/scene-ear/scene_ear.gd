@@ -3,6 +3,7 @@ extends RefCounted
 
 const PATHS := {"2d": "user://remi_scene_ear_2d.tscn", "3d": "user://remi_scene_ear_3d.tscn"}
 const OBJECT := "Object"
+var save_dir := "user://"
 var scene: Node
 var kind := ""
 var selected := false
@@ -67,11 +68,12 @@ func move_by(delta: Vector2) -> bool:
 func save_scene() -> Error:
 	if not is_instance_valid(scene) or not PATHS.has(kind):
 		return ERR_UNCONFIGURED
+	DirAccess.make_dir_recursive_absolute(save_dir)
 	var packed := PackedScene.new()
 	var error := packed.pack(scene)
 	if error != OK:
 		return error
-	error = ResourceSaver.save(packed, PATHS[kind])
+	error = ResourceSaver.save(packed, save_dir.path_join(PATHS[kind].get_file()))
 	if error == OK and OS.has_feature("web"):
 		JavaScriptBridge.force_fs_sync()
 	return error
@@ -80,7 +82,7 @@ func save_scene() -> Error:
 func open_scene(dimension: String) -> Error:
 	if not PATHS.has(dimension):
 		return ERR_INVALID_PARAMETER
-	var path: String = PATHS[dimension]
+	var path := save_dir.path_join(PATHS[dimension].get_file())
 	if not FileAccess.file_exists(path):
 		return ERR_FILE_NOT_FOUND
 	var packed := ResourceLoader.load(path, "PackedScene", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
