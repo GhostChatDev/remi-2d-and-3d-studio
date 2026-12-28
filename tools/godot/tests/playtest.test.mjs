@@ -54,5 +54,6 @@ test('a runner has no end: it is said how far, never too hard, and mashing that 
 
 test('run-and-shoot is played too: its test player takes marks where another takes a number', { skip: !inStudio && 'needs the starters of the studio' }, () => {
   const root = join(folder(), 'g'), { kits } = starter('run-shoot', root); for (const kit of withNeeds(kitsOf(STUDIO), kits)) copyIn(join(STUDIO, KITS, kit), join(root, 'kit', kit));
-  const one = cli(['--project', root, 'test', 'playtest', 'times=2', 'skill=usual', 'limit=20']); assert.equal(one.code, 0, one.text); assert.match(one.text, /a usual player: won \d of 2/);
+  const one = cli(['--project', root, 'test', 'playtest', 'times=2', 'skill=good', 'limit=90']); assert.equal(one.code, 0, one.text); assert.match(one.text, /a good player: won [12] of 2/);
+  assert.doesNotMatch(one.text, /does not get on/, 'who shoots the big one from far off is not stuck');
 });

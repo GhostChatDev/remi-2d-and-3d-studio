@@ -97,6 +97,7 @@ func _round(main: GDScript, who: String, number: int) -> Dictionary:
 		if hp < _hp:
 			_hurt.append({"by": _by(), "at": _sign(), "n": snappedf(_hp - hp, 0.1), "s": snappedf(n / 60.0, 0.1)})
 		var left := _foe_health()
+		var struck := left < foes                  # he hits somebody, also from far off: he is not stuck
 		if hp < _hp or left < foes or _hero.position.distance_to(at) > _hero.size.y * 3.0:
 			quiet = n
 		elif n - quiet > dull:
@@ -104,7 +105,7 @@ func _round(main: GDScript, who: String, number: int) -> Dictionary:
 			dull_at = _sign()
 		foes = left
 		_hp = hp
-		if _hero.position.distance_to(at) > _hero.size.y * 3.0 or _near():
+		if _hero.position.distance_to(at) > _hero.size.y * 3.0 or _near() or struck:
 			at = _hero.position
 			since = n
 		elif n - since == int(STUCK * 60.0):
@@ -184,7 +185,9 @@ func _mash() -> int:
 
 
 func _foes() -> Array:
-	return _room.foes if _room.get("foes") is Array else []
+	var all: Array = _room.foes if _room.get("foes") is Array else []
+	var boss: Variant = _room.get("boss")                                   # the big one stands apart
+	return all + [boss] if is_instance_valid(boss) else all
 
 
 func _health() -> float:
@@ -228,4 +231,4 @@ func _by() -> String:
 	for f: Variant in _foes():
 		if is_instance_valid(f) and (best == null or f.position.distance_to(_hero.position) < best.position.distance_to(_hero.position)):
 			best = f
-	return str(best.data.get("kind", "a foe")) if best != null and best.position.distance_to(_hero.position) < _hero.size.y * 6.0 else "something"
+	return str(best.data.get("kind", best.data.get("name", "a foe"))) if best != null and best.position.distance_to(_hero.position) < _hero.size.y * 6.0 else "something"
