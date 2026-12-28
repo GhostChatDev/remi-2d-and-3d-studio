@@ -9,7 +9,7 @@
   function steps(kind) {
     var game = (all || Remi.all).games[kind], room = game.room, hits = game.gun ? 'X shoots' : 'X hits', duel = game.bout;
     return [
-      { title: 'Pick a kind', tool: 'name', find: '[role=radiogroup][aria-label="What kind of game?"]', says: 'Tap the kind of game you like. All of them are 2D: seen from the side, not 3D.' },
+      { title: 'Pick a kind', tool: 'name', find: '[role=radiogroup][aria-label="What kind of game?"]', says: 'Tap the kind of game you like. These are 2D, seen from the side; the last card is 3D.' },
       { title: 'Pick a beginning', tool: 'name', find: '[role=radiogroup][aria-label="How it begins"]', says: 'Each of these is a whole small game to start from.' },
       { title: 'Turn a dial', tool: 'feel', find: '#tool-feel .slide', says: 'Pull one, the game changes at once. Hero, Moves, World and Sound can be changed too.' },
       room ? { title: 'Draw', tool: 'room', draw: true, find: '#tool-room .signs', says: 'Take a thing here, then draw it into the game with your finger or the mouse.' }

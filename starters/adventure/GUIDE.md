@@ -9,6 +9,7 @@
 | `FOE.warn` 0.62 to 0.35 | no time to think; at 1.0 it is a lesson |
 | `FOE.sees` 9 to 18 | they come from the other side of the island |
 | `CAMERA.high` 27 to 55 | a map; at 12 you are in the middle of it |
-| `SUN.down` -50 to -15, `SUN.colour` to #ffb070 | evening, long shadows |
+| `SKY` "day" to "evening" or "night" | long shadows; at night the lanterns shine |
+| `ISLE` "isles" to "tower" or "village" | another land |
 
-A new island: paint numbers into `LAND`, put a `f`, some `o` and a `C` on it. A step up of 1 he can jump, 2 he can not. A gap of one square of water he can jump.
+A new island: copy one in `ISLES`, paint numbers into `land`, put a `f`, some `o` and a `C` into `things`. A step up of 1 he can jump, 2 he can not. A gap of one square of water he can jump.

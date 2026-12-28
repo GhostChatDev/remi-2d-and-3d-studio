@@ -9,6 +9,7 @@ extends CanvasLayer
 const HOLD: int = 3                      # steps a press lasts at least
 const SWIPE: int = 77                    # device number of mouse moves made by a finger that looks around
 const LOOK: float = 1.6                  # px of mouse for one point of finger
+const TURN: String = "Turn the phone for a bigger picture"
 const TURN_STEPS: int = 420              # how long "turn the phone" is shown
 const INK := Color("#f6f0ff")
 const LIT := Color("#ffc65c")
@@ -340,7 +341,10 @@ func _draw_face() -> void:
 			_write(b.name, b.at + Vector2(0, 0.58 * r), r * 0.32, 0.6)
 	var view := _face.size
 	if view.y > view.x and _clock < TURN_STEPS:
-		_write("Turn the phone for a bigger picture", Vector2(view.x * 0.5, view.y * 0.06), 15.0 * point, clampf((TURN_STEPS - _clock) / 40.0, 0.0, 0.9))
+		var seen := clampf((TURN_STEPS - _clock) / 40.0, 0.0, 0.95)
+		var at := Vector2(view.x * 0.5, view.y * 0.24)                    # below hearts and coins, which stand along the top
+		_plate(TURN, at, 15.0 * point, seen)
+		_write(TURN, at, 15.0 * point, seen)
 
 
 func _draw_pad() -> void:
@@ -357,6 +361,15 @@ func _draw_pad() -> void:
 func _arrow(at: Vector2, way: Vector2, r: float, color: Color) -> void:
 	var side := way.orthogonal() * 0.72
 	_face.draw_colored_polygon([at + way * r * 0.5, at + (side - way * 0.3) * r, at - (side + way * 0.3) * r], color)
+
+
+## A dark plate behind words that stand over the game, whatever is painted there.
+func _plate(text: String, middle: Vector2, tall: float, alpha: float) -> void:
+	var size := Vector2(_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(int(tall), 6)).x + tall * 2.0, tall * 2.4)
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color(0.07, 0.05, 0.12, alpha * 0.85)
+	plate.set_corner_radius_all(int(size.y * 0.5))
+	_face.draw_style_box(plate, Rect2(middle - size * 0.5, size))
 
 
 func _write(text: String, middle: Vector2, tall: float, alpha: float, most: float = INF) -> void:

@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const [APK, SHOTS] = process.argv.slice(2).map((a) => path.resolve(a)), HOME = 'https://remi.localhost/', wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', txt: 'text/plain', json: 'application/json', wasm: 'application/wasm' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2', txt: 'text/plain', json: 'application/json', wasm: 'application/wasm' };
 let red = 0; const check = (ok, what) => { console.log((ok ? 'PASS: ' : 'FAIL: ') + what); if (!ok) red++; };
 
 (async () => {
