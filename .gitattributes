@@ -36,7 +36,7 @@ web/remi/heroes/*.png export-ignore
 web/remi/heroes/*.json export-ignore
 web/remi/heroes/*.ramps.json -export-ignore
 # The film on /connect: node web/remi/tools/connect_film/make.mjs <a new folder>. The page is built from a clone.
-web/remi/page/connect/film.mp4 export-ignore
+web/remi/page/connect/film.* export-ignore
 # git writes the commit into it when it makes such a copy.
 design/source/copy-of.txt export-subst
 proof/arcade/front/*.jpg export-ignore
