@@ -24,6 +24,8 @@ func _draw() -> void:
 			_big(Vector2(middle.x, 46), ProjectSettings.get_setting("application/config/name"), 5.0, col.ink)
 			_big(Vector2(middle.x, 86), game.word("begin"), 2.0, col.goal if game.clock / 30 % 2 == 0 else col.ink)
 			ActText.write(self, Vector2(middle.x, 108), game.word("keys"), col.soft, true)
+			if not GameCast.of("heroes").is_empty():
+				ActText.write(self, Vector2(middle.x, 118), "UP AND DOWN: WHO PLAYS  < %s >" % (GameCast.playing if GameCast.playing != "" else "FIRST").to_upper(), col.ink, true)
 			return
 		GameMain.Mode.WON: _words(game.room.says_end(true), "%d.%d S    %s" % [game.clock / 60, game.clock % 60 / 6, game.word("again")], col.goal)
 		GameMain.Mode.LOST:

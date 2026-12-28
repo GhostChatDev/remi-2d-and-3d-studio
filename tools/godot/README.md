@@ -59,15 +59,15 @@ Ask `help` for the keys: the lists that the apps get are short on purpose. `help
 | Tool | For what | Ops; (r) runs code of the game |
 |---|---|---|
 | `help` | The full text for a tool or one op, with keys and an example. Ask it before you guess. | tool, op |
-| `handbook` | How to make a good game: feel, levels, art, sound, story, bosses, 3D, shipping. Ask routes for your job; read only those. | find, read, routes |
-| `studio` | Makes a small new game that already plays, checks a whole game, adds tested kits: first and last step. | kinds, new (r), check (r), kits, kit_add, shelf, shelf_add (r) |
+| `handbook` | How to make a good game. Ask routes for your job; read only those. | find, read, routes |
+| `studio` | Makes a new game that plays, checks it, adds kits and foes. | kinds, new (r), check (r), add (r), kits, kit_add, shelf, shelf_add (r) |
 | `project` | Settings, keys, autoloads, files, text search, import, export. | info, get, set, inputs, input_set, input_remove, autoload_set, autoload_remove, files, search, import (r), broken (r), exports, export (r) |
 | `script` | GDScript and shaders. check after every change: all errors and warnings in seconds, also a method that no class has. outline before you read a file. | check (r), outline, uses, rename (r) |
 | `docs` | The manual of the installed Godot. Look here when you are not sure of a name. | class, member, search |
 | `scene` | Scenes: look, build, change, check. Steps are like {"do":"add","type":"Sprite2D","name":"Body","in":"Hero","set":{"position":[0,-8]}}. | tree, get, new (r), edit (r), check (r) |
-| `resource` | Resources (.tres): materials, themes, SpriteFrames, curves, your own classes. One for a single scene is made there: {"new":"CircleShape2D","radius":6}. | kinds (r), get, new (r), set (r), frames (r), theme (r), gradient (r), curve (r), noise (r), material (r), shader_material (r) |
+| `resource` | Resources (.tres): materials, themes, curves, your classes. One for a single scene is made there: {"new":"CircleShape2D","radius":6}. | kinds (r), get, new (r), set (r), frames (r), theme (r), gradient (r), curve (r), noise (r), material (r), shader_material (r) |
 | `animation` | Animations of an AnimationPlayer or of a library (.tres). A track: {"node":"Hero/Body","prop":"position","keys":[[0,[0,0]],[0.2,[0,-4],"out"]]}. | list, get, make (r), set (r), remove (r), check (r) |
-| `tiles` | Rooms as rows of signs: ["#....#", "######"], "." is empty. set_make makes the TileSet from a sheet and says which sign is which tile. | set_make (r), paint (r), read (r), autotile (r) |
+| `tiles` | Rooms as rows of signs: ["#....#", "######"], "." is empty. set_make makes a TileSet from a sheet. | set_make (r), paint (r), read (r), autotile (r) |
 | `asset` | Pictures, sounds, models: measured facts, import settings, colours, the cells of a sheet. | info, slice, palette, import_get (r), import_set (r) |
 | `library` | Free photographed surfaces, skies, models (CC0), ready to use in the game. | find, get (r) |
 | `blender` | 3D models: from a recipe, facts, picture, to .glb, lighter, shade, sheet. | info, look, make, convert, lighten, bake, sheet, run (r) |

@@ -46,8 +46,8 @@ signal combo_done(name: String, row: String)
 func _init() -> void:
 	super()
 	set_feel(GameData.feel())
-	SprSkin.wear(self, SprSheet.open("res://art/hero"))
-	arm = GameArm.give(self, GameData.WEAPON)              # what he holds: game/arms.json
+	SprSkin.wear(self, SprSheet.open(GameCast.sheet()))
+	arm = GameArm.give(self, GameCast.weapon())             # what he holds: game/arms.json
 	FxFeel.wear(self, FxStyle.from(GameData.FEEL))         # light of the blade, sparks, dust, after-images, squash, camera
 	SndLayers.listen(self, GameArmory.voice({}))           # steps, jumps, blows, landings
 	SndBand.listen(self)                                   # the music rises with the fight
@@ -78,7 +78,11 @@ func look_points() -> Dictionary:
 
 ## His weapon has a pace, a reach and a row of blows of its own: armory.gd.
 func set_feel(f: ActFeel) -> void:
-	GameArmory.fit(f, GameData.WEAPON)
+	GameArmory.fit(f, GameCast.weapon())
+	var own: Dictionary = GameCast.typed(GameCast.of("heroes").get(GameCast.playing, {}).get("data", {}))
+	for key: String in own:
+		if key in f:
+			f.set(key, own[key])
 	GameCombos.fit(f)
 	GameArts.fit(f)
 	super(f)

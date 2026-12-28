@@ -45,9 +45,10 @@ func _initialize() -> void:
 		"check": code = _check(words.slice(1))
 		"shelf", "add": code = _shelf(words)
 		"web": code = _web(_full("."), words)
+		"foe", "hero" when words.size() in [2, 3]: code = _cast(words)
 		"read": code = _read()
 	if code == 2:
-		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] [from=remi.json] | check [folder] [words] | shelf [words] | add <item> [folder] | web [small|full]\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
+		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] [from=remi.json] | check [folder] [words] | shelf [words] | add <item> [folder] | web [small|full] | foe <name> [kind] | hero <name> [weapon] (in a game)\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
 	quit(code)
 
 
@@ -116,6 +117,7 @@ func _new(kind: String, folder: String, title: String, wanted: Array = [], remi:
 		elif file != "starter.json" and not (file in OWN and FileAccess.file_exists(folder.path_join(file))):
 			_copy(layers[file].path_join(file), folder.path_join(file), blanks)
 	_copy(home.path_join("tools/studio.gd"), folder.path_join("tools/studio.gd"))
+	_copy(home.path_join("tools/cast.gd"), folder.path_join("tools/cast.gd"))
 	for tool: String in ["tools/godot", "tools/pictures"]:      # the Godot tools for any AI app and those that make a hero of a drawing; their own tests stay here
 		for file in _files(home.path_join(tool)):
 			if not file.begins_with("tests/") and not "__pycache__/" in file:
@@ -147,6 +149,29 @@ func _new(kind: String, folder: String, title: String, wanted: Array = [], remi:
 	if red == 0:                                             # that only wrote settings, which are not imported: the first check need not do it again
 		_store(folder.path_join(".godot/studio_import.txt"), _imports(folder))
 	print("\nNEW: \"%s\" can be played, after %.0f s. Next:\n  cd \"%s\"\n  godot                                              plays it\n  godot --headless -s tools/studio.gd -- check       all its tests, %s\n  read AGENTS.md there: it says what to change where" % [title, (Time.get_ticks_msec() - began) / 1000.0, folder, LONG])
+	return 0
+
+
+## Adds a foe or a hero to the game in this folder: tools/cast.gd says what, here it is painted and written down.
+func _cast(words: PackedStringArray) -> int:
+	var folder := _full(".")
+	var cast: Script = load(home.path_join("tools/cast.gd"))
+	var name := words[1]
+	var made: Dictionary = cast.plan(folder, words[0], name, words[2] if words.size() == 3 else "")
+	if made.has("error"):
+		return _no(made.error)
+	var colours: Array[String] = cast.paint(folder, words[0], name)
+	if colours.is_empty():
+		return _no("art/%s.png can not be painted anew" % words[0])
+	made.entry.palette = colours
+	var list: Dictionary = made.cast.get(made.list, {})
+	list[name] = made.entry
+	made.cast[made.list] = list
+	_store(folder.path_join("game/cast.json"), JSON.stringify(made.cast, "\t") + "\n")
+	_run([_job(folder, "import", ["--import"])])
+	if red > 0:
+		return 1
+	print("ADDED %s \"%s\" (%s): its pictures in art/%s.png, its numbers and colours in game/cast.json. Next: godot --headless -s tools/studio.gd -- check cast, then look at it and make it yours" % [words[0], name, made.entry.get("kind", made.entry.get("weapon")), name])
 	return 0
 
 
