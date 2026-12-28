@@ -28,6 +28,11 @@ test('JSON: ours goes in and out, and nothing else moves', () => {
   for (const odd of ['{ // mine\n}', '[]', '7', '{"mcpServers":[]}', '{"mcpServers":null}', '{"a":']) assert.throws(() => C.intoJson(odd, 'mcpServers', entry), C.Stop, odd);
 });
 
+test('a remi that somebody made himself is left alone, in and out', () => {
+  const mine = '{"mcpServers":{"remi":{"command":"mine"}}}'; for (const e of [entry, null]) assert.throws(() => C.intoJson(mine, 'mcpServers', e), /did not make/); assert.throws(() => C.intoJson('{"mcpServers":{"remi":{"command":"node","args":["/x/server.mjs"]}}}', 'mcpServers', entry), C.Stop);
+  const old = { ...entry, command: 'old-node' }; assert.equal(JSON.parse(C.intoJson(C.intoJson('', 'mcpServers', old), 'mcpServers', entry)).mcpServers.remi.command, entry.command);
+});
+
 test('two others and comments in the file: TOML keeps every letter, JSON with comments is left alone', () => {
   const was = '# mine\n[mcp_servers.a]\ncommand = "a" # why\n\n[mcp_servers.b]\nargs = ["x"]\n'; assert.ok(C.intoToml(was, entry).startsWith(was)); assert.equal(C.intoToml(C.intoToml(was, entry), null), was);
   assert.throws(() => C.intoJson('{ "mcpServers": { "a": {}, /* why */ "b": {} } }', 'mcpServers', entry), C.Stop); assert.deepEqual(Object.keys(JSON.parse(C.intoJson('{"mcpServers":{"a":{"x":1},"b":{"env":{"K":"v"}}}}', 'mcpServers', entry)).mcpServers), ['a', 'b', 'remi']);
@@ -56,7 +61,7 @@ test('a stranger: one line, and every app has tools that make and play a game', 
   const box = mkdtempSync(join(tmpdir(), 'remi stranger ')), home = join(box, 'home'), bin = join(box, 'bin'), pack = join(box, 'studio.tar.gz'); t.after(() => rmSync(box, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
   mkdirSync(home); mkdirSync(bin); assert.equal(spawnSync('git', ['archive', '--format=tar.gz', '--prefix=remi-main/', '-o', pack, 'HEAD'], { cwd: STUDIO }).status, 0);
   // No real Claude Code here: this one only writes down what it is told.
-  writeFileSync(join(bin, 'claude'), '#!/bin/sh\n[ "$1" = --version ] && exit 0\nfor a in "$@"; do printf "%s\\n" "$a"; done > "$HOME/claude-$2.txt"\n'); chmodSync(join(bin, 'claude'), 0o755);
+  writeFileSync(join(bin, 'claude'), '#!/bin/sh\n[ "$1" = --version ] && exit 0\nif [ "$2" = get ]; then cat "$HOME/claude-has.txt" 2>/dev/null; exit; fi\nfor a in "$@"; do printf "%s\\n" "$a"; done > "$HOME/claude-$2.txt"\n'); chmodSync(join(bin, 'claude'), 0o755);
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(XDG_|CODEX_HOME|STUDIO|GODOT_PROJECT|REMI_)/.test(k))); Object.assign(env, { HOME: home, PATH: bin + delimiter + env.PATH });
   const go = (...words) => spawnSync('sh', ['-c', 'node - "$@" < "$0"', CONNECT, ...words], { cwd: box, env, encoding: 'utf8' });      // as the line on the page does: out of a pipe
   const files = ['claude-desktop', 'cursor', 'codex', 'gemini', 'vscode', 'windsurf'], apps = C.appsFor(process.platform, home, {});
@@ -70,8 +75,13 @@ test('a stranger: one line, and every app has tools that make and play a game', 
   rmSync(join(home, '.gemini/settings.json')); const again = go(`from=${pack}`, '--yes', 'claude-code', ...files); assert.equal(again.status, 0, again.stdout + again.stderr);
   assert.deepEqual(JSON.parse(readFileSync(join(home, '.cursor/mcp.json.before-remi'), 'utf8')), { mcpServers: { mine: { command: 'x' } } });
 
+  // Claude Code: somebody's own remi stays, ours of before is renewed.
+  const own = join(home, 'claude-has.txt'), told = readFileSync(join(home, 'claude-add.txt'), 'utf8').trim().split('\n'); rmSync(join(home, 'claude-add.txt')); writeFileSync(own, 'remi:\n  Command: mine\n  Args: x\n');
+  const no = go(`from=${pack}`, 'yes', 'claude-code'); assert.equal(no.status, 1); assert.match(no.stdout, /Claude Code is NOT connected: there is a "remi" already that I did not make/); assert.ok(!existsSync(join(home, 'claude-remove.txt')) && !existsSync(join(home, 'claude-add.txt')));
+  writeFileSync(own, `remi:\n  Command: ${told[6]}\n  Args: ${told[7]}\n`); assert.equal(go(`from=${pack}`, 'yes', 'claude-code').status, 0); assert.ok(existsSync(join(home, 'claude-remove.txt')) && existsSync(join(home, 'claude-add.txt')));
+
   const written = Object.fromEntries(files.map((id) => { const a = apps[id], text = readFileSync(a.file, 'utf8'); return [id, a.toml ? { command: JSON.parse(/^command = (.*)$/m.exec(text)[1]), args: JSON.parse(/^args = (.*)$/m.exec(text)[1]) } : JSON.parse(text)[a.under].remi]; }));
-  const told = readFileSync(join(home, 'claude-add.txt'), 'utf8').trim().split('\n'); assert.deepEqual(told.slice(0, 6), ['mcp', 'add', '--scope', 'user', 'remi', '--']); written['claude-code'] = { command: told[6], args: told.slice(7) };
+  assert.deepEqual(told.slice(0, 6), ['mcp', 'add', '--scope', 'user', 'remi', '--']); written['claude-code'] = { command: told[6], args: told.slice(7) };
   for (const [id, e] of Object.entries(written)) {
     const a = talk(t, e, '/', env), hello = await a.hello(); assert.ok(hello.serverInfo.name, id); const { tools } = (await a.ask('tools/list')).result; assert.ok(tools.length >= 16, `${id}: ${tools.length} tools`); await a.end();
   }
