@@ -1,0 +1,38 @@
+... 5 of 65 rounds
+... 10 of 65 rounds
+... 15 of 65 rounds
+... 20 of 65 rounds
+... 25 of 65 rounds
+... 30 of 65 rounds
+... 35 of 65 rounds
+... 40 of 65 rounds
+... 45 of 65 rounds
+... 50 of 65 rounds
+... 55 of 65 rounds
+... 60 of 65 rounds
+... 61 of 65 rounds
+... 65 of 65 rounds
+TOO EASY: a usual player wins 100 of 100.
+  Fair for a road is 60 to 95 of 100 (20 rounds played).
+
+a new player: won 8 of 20, in 57 s (48 to 61), with 67 of 100 health left
+  died 3 times, by walker at sign 75, row 9
+  died once, by spikes at sign 48, row 21
+  died once, by walker at sign 67, row 9
+  hurt 6.6 times a round: walker 121, spikes 8, flyer 3
+
+a usual player: won 20 of 20, in 48 s (43 to 55), with 83 of 100 health left
+  hurt 5.6 times a round: walker 91, flyer 20, spikes 1
+
+a good player: won 20 of 20, in 44 s (44 to 46), with 83 of 100 health left
+  hurt 2.1 times a round: flyer 22, walker 21
+  47 of 100 hits fall near sign 76, row 16
+
+never pressed by the test player: shoot. It does not know them, or nothing in the game asks for them.
+
+who only stands there does not win (1 tried).
+who presses anything without looking wins 0 of 4.
+
+To make it harder: a shorter `warn`, more `hp` for the foes, one more foe. One thing at a time, then the same seed again.
+
+65 rounds, seeds 1 to 20, in 191 s. The same seeds play the same rounds.

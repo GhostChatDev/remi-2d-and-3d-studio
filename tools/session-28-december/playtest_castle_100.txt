@@ -1,0 +1,44 @@
+... 5 of 121 rounds
+... 10 of 121 rounds
+... 15 of 121 rounds
+... 20 of 121 rounds
+... 25 of 121 rounds
+... 30 of 121 rounds
+... 35 of 121 rounds
+... 40 of 121 rounds
+... 45 of 121 rounds
+... 50 of 121 rounds
+... 55 of 121 rounds
+... 60 of 121 rounds
+... 65 of 121 rounds
+... 70 of 121 rounds
+... 75 of 121 rounds
+... 80 of 121 rounds
+... 85 of 121 rounds
+... 90 of 121 rounds
+... 95 of 121 rounds
+... 100 of 121 rounds
+... 105 of 121 rounds
+... 110 of 121 rounds
+... 115 of 121 rounds
+... 116 of 121 rounds
+... 121 of 121 rounds
+TOO EASY: a usual player wins 96 of 100.
+  Fair for a road is 60 to 95 of 100 (100 rounds played).
+
+a usual player: won 96 of 100, in 47 s (42 to 59), with 83 of 100 health left
+  died once, by flyer near sign 72, row 8
+  died once, by walker near sign 72, row 8
+  2 times the time was over: sign 28, row 14 (1), sign 28, row 12 (1)
+  hurt 4.9 times a round: walker 393, flyer 89, spikes 7
+  does not get on near sign 28, row 12: 2 times
+  does not get on near sign 28, row 16: once
+
+never pressed by the test player: shoot. It does not know them, or nothing in the game asks for them.
+
+who only stands there does not win (1 tried).
+who presses anything without looking wins 0 of 20.
+
+To make it harder: a shorter `warn`, more `hp` for the foes, one more foe. One thing at a time, then the same seed again.
+
+121 rounds, seeds 1 to 100, in 443 s. The same seeds play the same rounds.

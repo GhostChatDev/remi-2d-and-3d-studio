@@ -1,0 +1,43 @@
+... 5 of 121 rounds
+... 10 of 121 rounds
+... 15 of 121 rounds
+... 20 of 121 rounds
+... 25 of 121 rounds
+... 30 of 121 rounds
+... 35 of 121 rounds
+... 40 of 121 rounds
+... 45 of 121 rounds
+... 50 of 121 rounds
+... 55 of 121 rounds
+... 60 of 121 rounds
+... 65 of 121 rounds
+... 70 of 121 rounds
+... 75 of 121 rounds
+... 80 of 121 rounds
+... 85 of 121 rounds
+... 90 of 121 rounds
+... 95 of 121 rounds
+... 100 of 121 rounds
+... 105 of 121 rounds
+... 110 of 121 rounds
+... 115 of 121 rounds
+... 120 of 121 rounds
+... 121 of 121 rounds
+TOO EASY: a usual player wins 90 of 100.
+  Fair for a boss is 30 to 70 of 100 (100 rounds played).
+
+a usual player: won 90 of 100, in 81 s (58 to 139), with 57 of 100 health left
+  died 4 times, by The last word
+  died 2 times, by Cut
+  died 2 times, by Great cut
+  died 2 times elsewhere
+  hurt 32.0 times a round: Cut 1172, Back cut 993, Hilt 439, Great cut 231
+
+never pressed by the test player: up. It does not know them, or nothing in the game asks for them.
+
+who only stands there does not win (1 tried).
+who presses anything without looking wins 0 of 20.
+
+To make it harder: a shorter `warn`, more `hp` for the foes, one more foe. One thing at a time, then the same seed again.
+
+121 rounds, seeds 1 to 100, in 417 s. The same seeds play the same rounds.

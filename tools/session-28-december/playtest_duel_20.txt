@@ -1,0 +1,41 @@
+... 5 of 65 rounds
+... 10 of 65 rounds
+... 15 of 65 rounds
+... 20 of 65 rounds
+... 25 of 65 rounds
+... 30 of 65 rounds
+... 35 of 65 rounds
+... 40 of 65 rounds
+... 45 of 65 rounds
+... 50 of 65 rounds
+... 55 of 65 rounds
+... 60 of 65 rounds
+... 61 of 65 rounds
+... 65 of 65 rounds
+TOO EASY: a usual player wins 95 of 100.
+  Fair for a boss is 30 to 70 of 100 (20 rounds played).
+
+a new player: won 12 of 20, in 104 s (77 to 135), with 47 of 100 health left
+  died 3 times, by The last word
+  died 2 times, by Low cut
+  died once, by Red thrust
+  hurt 38.9 times a round: Cut 280, Back cut 234, Hilt 107, Great cut 60
+
+a usual player: won 19 of 20, in 80 s (66 to 124), with 57 of 100 health left
+  died once, by Back cut
+  hurt 30.9 times a round: Cut 227, Back cut 193, Hilt 85, Great cut 42
+
+a good player: won 17 of 20, in 81 s (64 to 139), with 52 of 100 health left
+  died once, by Cut
+  died once, by Low cut
+  died once, by The last word
+  hurt 31.3 times a round: Cut 235, Back cut 192, Hilt 90, Great cut 36
+
+never pressed by the test player: up. It does not know them, or nothing in the game asks for them.
+
+who only stands there does not win (1 tried).
+who presses anything without looking wins 0 of 4.
+
+To make it harder: a shorter `warn`, more `hp` for the foes, one more foe. One thing at a time, then the same seed again.
+
+65 rounds, seeds 1 to 20, in 183 s. The same seeds play the same rounds.
