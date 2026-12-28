@@ -28,6 +28,11 @@ test('JSON: ours goes in and out, and nothing else moves', () => {
   for (const odd of ['{ // mine\n}', '[]', '7', '{"mcpServers":[]}', '{"mcpServers":null}', '{"a":']) assert.throws(() => C.intoJson(odd, 'mcpServers', entry), C.Stop, odd);
 });
 
+test('two others and comments in the file: TOML keeps every letter, JSON with comments is left alone', () => {
+  const was = '# mine\n[mcp_servers.a]\ncommand = "a" # why\n\n[mcp_servers.b]\nargs = ["x"]\n'; assert.ok(C.intoToml(was, entry).startsWith(was)); assert.equal(C.intoToml(C.intoToml(was, entry), null), was);
+  assert.throws(() => C.intoJson('{ "mcpServers": { "a": {}, /* why */ "b": {} } }', 'mcpServers', entry), C.Stop); assert.deepEqual(Object.keys(JSON.parse(C.intoJson('{"mcpServers":{"a":{"x":1},"b":{"env":{"K":"v"}}}}', 'mcpServers', entry)).mcpServers), ['a', 'b', 'remi']);
+});
+
 test('TOML: our lines between two marks, whatever stands around them', () => {
   const was = 'model = "x"\n\n[mcp_servers.other]\ncommand = "y"\n', a = C.intoToml(was, entry);
   assert.ok(a.startsWith(was)); assert.match(a, /^command = "C:\\\\Program Files\\\\nodejs\\\\node\.exe"$/m); assert.equal(C.intoToml(a, entry), a); assert.equal(C.intoToml(a, null), was);
@@ -57,9 +62,12 @@ test('a stranger: one line, and every app has tools that make and play a game', 
   const files = ['claude-desktop', 'cursor', 'codex', 'gemini', 'vscode', 'windsurf'], apps = C.appsFor(process.platform, home, {});
   mkdirSync(join(home, '.cursor')); writeFileSync(join(home, '.cursor/mcp.json'), '{"mcpServers":{"mine":{"command":"x"}}}'); mkdirSync(join(home, '.gemini')); writeFileSync(join(home, '.gemini/settings.json'), '{ // my own\n}');
 
-  const first = go(`from=${pack}`, 'claude-code', ...files); assert.equal(first.status, 1, first.stdout + first.stderr); assert.match(first.stdout, /Gemini CLI is NOT connected: its settings are no plain JSON/);
+  // Nobody at a keyboard (setsid: no terminal belongs to it) and no `yes`: it says what it would do, and does nothing.
+  const asked = spawnSync('setsid', ['sh', '-c', 'node - "$@" < "$0"', CONNECT, `from=${pack}`, 'cursor'], { cwd: box, env, encoding: 'utf8' });
+  if (!asked.error) { assert.equal(asked.status, 1); assert.match(asked.stdout, /the studio +.*\.remi-studio[\s\S]*Godot 4\.7[\s\S]*Cursor +one entry "remi" in .*mcp\.json +\(a copy of the old one/); assert.match(asked.stderr, /word yes/); assert.ok(!existsSync(join(home, '.remi-studio'))); }
+  const first = go(`from=${pack}`, 'yes', 'claude-code', ...files); assert.equal(first.status, 1, first.stdout + first.stderr); assert.match(first.stdout, /Gemini CLI is NOT connected: its settings are no plain JSON/);
   assert.equal(readFileSync(join(home, '.gemini/settings.json'), 'utf8'), '{ // my own\n}', 'what it does not understand it does not touch');
-  rmSync(join(home, '.gemini/settings.json')); const again = go(`from=${pack}`, 'claude-code', ...files); assert.equal(again.status, 0, again.stdout + again.stderr);
+  rmSync(join(home, '.gemini/settings.json')); const again = go(`from=${pack}`, '--yes', 'claude-code', ...files); assert.equal(again.status, 0, again.stdout + again.stderr);
   assert.deepEqual(JSON.parse(readFileSync(join(home, '.cursor/mcp.json.before-remi'), 'utf8')), { mcpServers: { mine: { command: 'x' } } });
 
   const written = Object.fromEntries(files.map((id) => { const a = apps[id], text = readFileSync(a.file, 'utf8'); return [id, a.toml ? { command: JSON.parse(/^command = (.*)$/m.exec(text)[1]), args: JSON.parse(/^args = (.*)$/m.exec(text)[1]) } : JSON.parse(text)[a.under].remi]; }));
@@ -74,6 +82,11 @@ test('a stranger: one line, and every app has tools that make and play a game', 
   const walked = await a.call('game', { op: 'step', project: game, n: 30 }); assert.ok(!walked.isError, walked.content[0].text);
   const seen = await a.call('game', { op: 'shot', project: game }); assert.ok(!seen.isError, seen.content[0].text); const pic = seen.content.find((c) => c.type === 'image'); assert.ok(pic, JSON.stringify(seen.content).slice(0, 300)); assert.ok(pic.data.length > 5000);
   if (process.env.SHOT) writeFileSync(process.env.SHOT, Buffer.from(pic.data, 'base64')); await a.call('game', { op: 'stop', project: game }); await a.end();
+
+  // A newer studio: the old one goes, apps and games stay as they are.
+  const cursor = readFileSync(join(home, '.cursor/mcp.json'), 'utf8'), rules = readFileSync(join(game, 'game/data.gd'), 'utf8'), stale = join(home, '.remi-studio/studio/stale.txt'); writeFileSync(stale, 'old');
+  const fresh = go('update', `from=${pack}`, 'yes'); assert.equal(fresh.status, 0, fresh.stderr); assert.ok(!existsSync(stale)); assert.equal(readFileSync(join(home, '.cursor/mcp.json'), 'utf8'), cursor); assert.equal(readFileSync(join(game, 'game/data.gd'), 'utf8'), rules);
+  assert.match(readFileSync(join(home, '.remi-studio/studio/design/source/copy-of.txt'), 'utf8'), /[0-9a-f]{40}/, 'it knows which one it is');
 
   const off = go('off', ...files); assert.equal(off.status, 0, off.stderr); assert.deepEqual(JSON.parse(readFileSync(join(home, '.cursor/mcp.json'), 'utf8')), { mcpServers: { mine: { command: 'x' } } }); assert.ok(existsSync(join(game, 'project.godot')), 'games stay');
   assert.ok(!readdirSync(join(home, '.remi-studio')).some((f) => /new|old|tar/.test(f)), 'nothing half done is left');

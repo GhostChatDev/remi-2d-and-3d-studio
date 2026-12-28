@@ -2,16 +2,17 @@
 /* Connects Remi Studio's tools to an AI app on this computer. Needs only Node 18 or newer: no git, no npm, no package.
      Mac, Linux    curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code
      Windows       irm https://remi.ghostchat.tech/connect.js | node - claude-code           (PowerShell)
-   What it does, in this order, and it says each step:
+   What it does, in this order. It says so first, with the places, and goes on when you press Enter (yes: without asking):
      1. the studio from GitHub into ~/.remi-studio/studio (about 40 MB)
      2. Godot 4.7, if none is here (tools/setup.mjs: from Godot's own releases, checked by its SHA-512)
      3. one entry "remi" in the settings of the app you named. The old file stays beside it as <name>.before-remi
-   More words:  look           says what is there, changes nothing
+   More words:  look           says what is there, and whether the studio is older than the one on GitHub; changes nothing
+                update         only the newest studio; no app is touched
                 off <app>      takes the entry out again
                 show <app>     prints the entry, to put it in by hand
                 from=<file>    the studio out of this .tar.gz or folder instead of the net
                 no-godot       leaves step 2 out
-   Your games are never touched. Run it again to get the newest studio. */
+   Your games are never touched: each has its own copy of what it uses. */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const REPO = 'GhostChatDev/remi-2d-and-3d-studio', NET = `https://codeload.github.com/${REPO}/tar.gz/refs/heads/main`, NAME = 'remi', SLOW = 900;      // seconds: a whole check of a game takes minutes
@@ -53,6 +54,15 @@ function intoToml(text, entry) {
 }
 
 const say = (t) => console.log(t);
+/** Enter, asked at the keyboard itself: when the script comes out of a pipe, stdin is the script. Nobody there to press it: no. */
+function enterPressed() {
+  let at; try { at = fs.openSync(process.platform === 'win32' ? '\\\\.\\CONIN$' : '/dev/tty', 'r'); } catch { throw new Stop('I can not ask you here. Put the word yes at the end of the line and it goes on by itself'); }
+  process.stdout.write('\nEnter: go on.   Ctrl C: leave everything as it is. ');
+  try { const b = Buffer.alloc(200), n = fs.readSync(at, b, 0, 200, null); if (!n || b.toString('utf8', 0, n).trim()) throw new Stop('you typed something else, so nothing was changed'); } finally { fs.closeSync(at); }
+}
+/** The commit that is here, and the one on GitHub ('' when nobody answers). */
+const hereNow = (top) => { try { return (/\b[0-9a-f]{40}\b/.exec(fs.readFileSync(path.join(top, 'design/source/copy-of.txt'), 'utf8')) || [''])[0]; } catch { return ''; } };
+const newest = () => fetch(`https://api.github.com/repos/${REPO}/commits/main`, { headers: { accept: 'application/vnd.github.sha' }, signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : ''), () => '').then((t) => (/^[0-9a-f]{40}$/.test(t.trim()) ? t.trim() : ''));
 function run(cmd, args, how = {}) {
   const win = process.platform === 'win32';      // claude is a .cmd there, and those need a shell
   return spawnSync(win && how.shell ? `"${cmd}"` : cmd, win && how.shell ? args.map((a) => `"${a}"`) : args, { encoding: 'utf8', windowsHide: true, ...how, shell: win && !!how.shell });
@@ -105,17 +115,23 @@ const shown = (app, entry) => (app.toml ? intoToml('', entry) : app.cli ? `${app
 async function main(words) {
   if (Number(process.versions.node.split('.')[0]) < 18) throw new Stop(`this Node is ${process.versions.node}; it needs 18 or newer (nodejs.org)`);
   const home = os.homedir(), base = path.join(home, '.remi-studio'), games = path.join(home, 'Remi Games'), apps = appsFor(process.platform, home, process.env), names = Object.keys(apps);
-  const from = (words.find((w) => w.startsWith('from=')) || '').slice(5), plain = words.filter((w) => !w.startsWith('from=') && w !== 'no-godot'), verb = ['look', 'off', 'show'].includes(plain[0]) ? plain.shift() : 'on';
-  const odd = plain.filter((w) => !apps[w]); if (odd.length || !plain.length && verb !== 'look') throw new Stop(`${odd.length ? `I do not know "${odd[0]}". ` : ''}Say which app: ${names.join(', ')}`);
+  const from = (words.find((w) => w.startsWith('from=')) || '').slice(5), plain = words.filter((w) => !w.startsWith('from=') && !['no-godot', 'yes', '--yes'].includes(w)), verb = ['look', 'off', 'show', 'update'].includes(plain[0]) ? plain.shift() : 'on';
+  const odd = plain.filter((w) => !apps[w]); if (odd.length || !plain.length && !['look', 'update'].includes(verb)) throw new Stop(`${odd.length ? `I do not know "${odd[0]}". ` : ''}Say which app: ${names.join(', ')}`);
   const at = path.join(base, 'studio'), server = path.join(at, 'tools', 'godot', 'server.mjs'), entry = (app) => entryFor(app, { node: process.execPath, server, games });
   if (verb === 'show') return plain.forEach((id) => say(shown(apps[id], entry(apps[id]))));
   if (verb === 'look') {
-    say(`studio: ${fs.existsSync(server) ? at : 'not here yet'}`);
+    const mine = hereNow(at), theirs = fs.existsSync(server) ? await newest() : ''; say(`studio: ${fs.existsSync(server) ? `${at}${!mine || !theirs ? '' : mine === theirs ? ', the newest' : ', older than the one on GitHub: the word update brings it'}` : 'not here yet'}`);
     for (const id of names) { const a = apps[id], t = a.file && fs.existsSync(a.file) ? fs.readFileSync(a.file, 'utf8') : ''; say(`${id}: ${a.cli ? (has(a.cli) ? 'is here' : 'not found') : !fs.existsSync(path.dirname(a.file)) ? 'not found' : t.includes(server) || t.includes(JSON.stringify(server).slice(1, -1)) ? 'connected' : 'is here, not connected'}`); }
     return;
   }
   if (verb === 'off') { for (const id of plain) { enter(id, apps[id], null); say(`${apps[id].title}: remi is out of it.`); } return say(`The studio itself stays in ${base}. Delete that folder if you no longer want it.`); }
-  const top = await studio(base, from); say(`1. The studio is in ${top}`);
+  say('Remi will put this on your computer:');
+  say(`  the studio      ${at}   (${from ? 'from ' + from : 'about 40 MB from github.com/' + REPO}; 65 MB unpacked)${fs.existsSync(at) ? '   instead of the one that is there' : ''}`);
+  if (!words.includes('no-godot')) say('  Godot 4.7       only if none is here   (80 to 170 MB from its makers, checked)');
+  for (const id of plain) { const a = apps[id]; say(a.cli ? `  ${a.title.padEnd(16)}one entry "${NAME}", by its own command: ${a.cli} mcp add` : `  ${a.title.padEnd(16)}one entry "${NAME}" in ${a.file}${fs.existsSync(a.file) ? `   (a copy of the old one stays beside it)` : '   (new)'}`); }
+  if (verb === 'update') say('  No app and no game is touched.');
+  if (!words.some((w) => w === 'yes' || w === '--yes')) enterPressed();
+  const top = await studio(base, from); say(`1. The studio is in ${top}`); if (verb === 'update') return say('It is the newest now. Start your AI app again. Games you made keep the tools they have.');
   if (!words.includes('no-godot')) { say('2. Godot 4.7 ...'); const g = spawnSync(process.execPath, [path.join(top, 'tools', 'setup.mjs'), 'godot'], { stdio: ['ignore', 'inherit', 'inherit'] }); if (g.status !== 0) say('   Godot did not come. The tools can read and plan without it, but not run a game. Try this line again later.'); }
   let red = 0;
   for (const id of plain) {
