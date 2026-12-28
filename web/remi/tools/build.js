@@ -189,9 +189,10 @@ async function layPage() {
     copy(path.join(WORK, 'project', f), path.join(OUT, 'project', f));
     if (f.startsWith('game-')) fs.writeFileSync(path.join(OUT, 'project', f), await thin(fs.readFileSync(path.join(WORK, 'project/game.zip')), fs.readFileSync(path.join(WORK, 'project', f))));
   }
-  const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => f !== 'sw.js' && f !== 'card.jpg');
+  const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => !['sw.js', 'card.jpg', 'connect.js'].includes(f));
   sizes.device = settings.device ? Math.ceil(kept.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1e6) : 0;
   write(path.join(OUT, 'game/sizes.js'), `(function (root) { (root.Remi = root.Remi || {}).sizes = ${JSON.stringify(sizes)}; })(globalThis);\n`);
+  copy(path.join(STUDIO, 'tools/connect.js'), path.join(OUT, 'connect.js'));      // for `curl ... | node - <app>`: always the newest, so sw.js never keeps it
   // sw.js keeps these on a device, each under its sum: the list comes last of all.
   const parts = Object.fromEntries(kept.map((f) => [f, crypto.createHash('sha256').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 20)]));
   edit(path.join(OUT, 'sw.js'), [['null /*parts*/', settings.device ? JSON.stringify(parts) : 'null']]);
