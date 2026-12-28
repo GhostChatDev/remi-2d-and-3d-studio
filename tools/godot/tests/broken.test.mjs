@@ -4,7 +4,7 @@ import { readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { copyIn, kitsOf, KITS, withNeeds } from '../lib/kits.mjs';
-import { STUDIO, cli, folder, inStudio, read } from './helper.mjs';
+import { STUDIO, cli, folder, inStudio, starter } from './helper.mjs';
 import { world } from './world.mjs';
 
 const MAIN = 'extends Node2D\n# load("res://old.png") was here\nconst PIC: Texture2D = preload("sheet.png")\nvar levels: Array = [1, 2]\nfunc _ready() -> void:\n\tvar w := Weapon.new()\n\tload("res://level/%d.tres" % w.damage)\n\tif ResourceLoader.exists("res://maybe.tres"):\n\t\tprint("#", w)\n';
@@ -71,8 +71,7 @@ test('a kit has only what the game can not do without: a file that is gone; an o
 
 test('a new game of every kind is not broken', { skip: !inStudio && 'the studio is not here' }, () => {
   for (const kind of readdirSync(join(STUDIO, 'starters'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)) {
-    const root = join(folder(), kind), { kits } = JSON.parse(read(STUDIO, 'starters', kind, 'starter.json'));
-    copyIn(join(STUDIO, 'starters', kind), root);
+    const root = join(folder(), kind), { kits } = starter(kind, root);
     for (const kit of withNeeds(kitsOf(STUDIO), kits)) copyIn(join(STUDIO, KITS, kit), join(root, 'kit', kit));
     const got = cli(['project', 'broken'], { cwd: root });
     assert.match(got.text, /none broken$/, kind);

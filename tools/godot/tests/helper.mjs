@@ -57,6 +57,15 @@ export function put(path, text) {
   writeFileSync(path, text);
 }
 
+/** A start laid as tools/studio.gd lays it, without its kits: first the files of the kind it is made `from`, less those in `without`, then its own over them. */
+export function starter(kind, root) {
+  const home = (k) => join(STUDIO, 'starters', k), about = JSON.parse(readFileSync(join(home(kind), 'starter.json'), 'utf8')), without = (about.without ?? []).map((w) => join(home(about.from ?? kind), w));
+  const files = (path) => !/[\\/]\.godot$/.test(path);
+  if (about.from) cpSync(home(about.from), root, { recursive: true, filter: (path) => files(path) && !without.some((w) => path.startsWith(w)) });
+  cpSync(home(kind), root, { recursive: true, filter: files });
+  return about;
+}
+
 export const read = (...parts) => readFileSync(join(...parts), 'utf8');
 export const PROJECT = 'config_version=5\n\n[application]\n\nconfig/name="Try"\n';
 
