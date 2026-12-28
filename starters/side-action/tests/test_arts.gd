@@ -34,7 +34,8 @@ func _begin(away: float = 52.0) -> void:
 	game.room.foes.assign([foe])
 	foe.data = foe.data.merged({"hp": 900, "sight": -1}, true)
 	foe.hp = 900
-	hero.place(Vector2(900, hero.position.y))
+	hero.place(flat(hero.position, int(away) + 60))
+	await frames(70)                                        # a castle first turns to the room in which he stands now
 	hero.facing = 1
 	foe.place(hero.position + Vector2(away, 0))
 	foe.facing = -1
@@ -184,3 +185,15 @@ func _wheel() -> void:
 	check(foe.hp < 900, "and it hits (%d)" % (900 - foe.hp))
 	check(hero.st == "stand", "then he stands (%s)" % hero.st)
 	await _end()
+
+
+## A place with free, even ground from 80 px behind it to `far` px before it, so that these tests fit any room.
+static func flat(near: Vector2, far: int) -> Vector2:
+	var tile := GameData.TILE
+	for i in 400:
+		for side: int in ([1, -1] if i > 0 else [1]):
+			for down in range(-6, 7):
+				var at := Vector2(near.x + side * i * tile * 0.5, near.y + down * tile)
+				if range(-80, far + 1, 12).all(func(x: int) -> bool: return ActWorld.solid(Rect2i(int(at.x) + x, int(at.y) + 1, 4, 4)) and not ActWorld.solid(Rect2i(int(at.x) + x, int(at.y) - 120, 4, 119)) and not ActWorld.spikes(Rect2i(int(at.x) + x, int(at.y) - 60, 4, 59))):
+					return at
+	return near

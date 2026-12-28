@@ -14,9 +14,9 @@ func _init() -> void:
 
 ## A jump always cuts off a blow: a hole does not wait.
 func set_feel(f: ActFeel) -> void:
+	super(f)
 	for a: ActAttack in f.attacks.values():
 		a.cancel["jump"] = 1
-	super(f)
 
 
 func metres() -> int:
@@ -59,6 +59,10 @@ func _safe_place() -> Vector2:
 func _plain(at: Vector2i) -> bool:
 	var over := Rect2i(at.x - 2, at.y - size.y, 4, size.y)
 	return ActWorld.solid(Rect2i(at.x - 2, at.y + 2, 4, 4)) and not ActWorld.solid(over) and not ActWorld.spikes(over)
+
+
+func _low_pace() -> float:
+	return pace() if runs else super()
 
 
 ## A blow does not stop him.

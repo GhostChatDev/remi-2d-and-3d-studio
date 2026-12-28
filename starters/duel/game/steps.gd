@@ -153,4 +153,9 @@ const ALL: Dictionary = {
 	"backdash": {"phases": {"startup": 5, "active": 12, "recovery": 5}, "pictures": 8, "keys": [[-1, "stance"], [4, {"from": "low_stance", "hip": [-0.02, -0.78], "lean": 8}, "out"], [10, "back_step", "out"], [21, "stance", "both"]]},
 	"raise": {"phases": {"active": 26}, "whole": true, "pictures": 12, "keys": [[-1, "x_stand"], [6, {"from": "x_stand", "hand_n": [0.30, 0.92], "blade": 66}, "both"], [25, "up_high", "both"]]},
 	"win": {"phases": {"loop": 90}, "pictures": 8, "keys": [[0.0, {"from": "up_high", "wind": [-7, -2]}], [0.3, {"from": "up_high", "hip": [0, -0.95], "hand_n": [0.34, -0.90], "blade": -78, "wind": [-3, 3]}], [0.65, {"from": "up_high", "hip": [0, -0.96], "wind": [-9, 1]}], [1.0, {"from": "up_high", "wind": [-7, -2]}]]},
+	# Out of moves.gd, as in the other games:
+	"wheel_kick": GameMoves.ALL.wheel_kick,
+	"leg_sweep": GameMoves.ALL.leg_sweep,
+	"shove": GameMoves.ALL.shove,
+	"draw_cut": GameMoves.ALL.draw_cut,
 }

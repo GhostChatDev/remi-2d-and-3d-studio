@@ -164,11 +164,11 @@ func _parry() -> void:
 	move(Vector2(vel.x, 0.0))
 	if stick.x != 0:
 		facing = stick.x
-	if arts() and stick.y != 0:
+	if may("weave") and stick.y != 0:
 		low = stick.y > 0
 		_was_held = false
 		return go("weave")
-	if arts() and (buf[ActInput.ATTACK] > 0 or buf[ActInput.SHOOT] > 0):
+	if may("hands") and (buf[ActInput.ATTACK] > 0 or buf[ActInput.SHOOT] > 0):
 		var who := _beside(GameArts.NEAR, true)
 		if who != null and float(who.data.weight) > 0.0:
 			var hand := "hip_throw" if buf[ActInput.ATTACK] > 0 else "shove"
@@ -181,9 +181,9 @@ func _parry() -> void:
 		go("stand")
 
 
-## Has he the arts of arts.gd, and are they painted for whoever he looks like?
-func arts() -> bool:
-	return feel.has_meta("arts") and shows("draw_cut")
+## Has he this art of arts.gd, and is it painted for whoever he looks like?
+func may(art: String) -> bool:
+	return art in feel.get_meta("arts", []) and shows(GameArts.ALL[art])
 
 
 ## The nearest foe so many body heights away, on the floor like him. ahead: only before him. what: "open" or "down", only one that is so.
@@ -234,7 +234,7 @@ func _slipped_under(hit: Dictionary) -> void:
 
 ## Low, the blade behind him: as long as X is held. A glint says that it has all its force.
 func _sheath() -> void:
-	vel.x = move_toward(vel.x, 0.0, 0.5)
+	vel.x = _low_pace()
 	move(Vector2(vel.x, 0.0))
 	if stick.x != 0:
 		facing = stick.x
@@ -254,18 +254,23 @@ func _sheath() -> void:
 		start_attack("draw_cut")
 
 
+## With the blade behind him he comes to a stand. Who runs by himself (runner.gd) runs on.
+func _low_pace() -> float:
+	return move_toward(vel.x, 0.0, 0.5)
+
+
 ## The arts that begin with a blow: the end of whoever stands open, a fist to whoever lies there, the wheel in the air. True: that was one.
 func _try_art(heavy: bool) -> bool:
 	if not (can("attack") or st == "attack" and connected and attack.allows("next", t, connected)):
 		return false
 	var art := ""
-	var who: GameFoe = _beside(GameArts.BALANCE.reach, false, "open") if on_floor else null
+	var who: GameFoe = _beside(GameArts.BALANCE.reach, false, "open") if on_floor and may("end") else null
 	if who != null:
 		art = "run_through"
-	elif heavy and on_floor and stick.y == 0:
+	elif heavy and on_floor and stick.y == 0 and may("fist"):
 		who = _beside(1.3, true, "down")
 		art = "ground_fist" if who != null else ""
-	elif heavy and not on_floor and not _wheeled:
+	elif heavy and not on_floor and not _wheeled and may("wheel"):
 		art = "wheel_kick"
 		_wheeled = true
 	if art == "":
@@ -305,11 +310,11 @@ func _call(what: String) -> void:
 func _try_attack() -> void:
 	if st != "attack" and chain_left <= 0:
 		row = ""
-	var heavy: bool = buf[ActInput.SHOOT] > 0 and feel.has_meta("combos")
+	var heavy: bool = buf[ActInput.SHOOT] > 0 and (feel.has_meta("combos") or not on_floor and may("wheel"))
 	var light: bool = buf[ActInput.ATTACK] > 0
 	if not heavy and not light:
 		return
-	if arts() and armed == "" and _try_art(heavy):
+	if feel.has_meta("arts") and armed == "" and _try_art(heavy):
 		return
 	if heavy and on_floor and stick.y > 0 and fury_wait == 0 and feel.attacks.has("fury") and (can("attack") or st == "attack" and connected):
 		press(ActInput.SHOOT)
@@ -444,7 +449,7 @@ func _step() -> void:
 	fury_wait = maxi(fury_wait - 1, 0)
 	_wheeled = _wheeled and not on_floor
 	_holding = _holding + 1 if held & ActInput.ATTACK else 0
-	if _holding >= GameArts.SHEATH.held and on_floor and arts() and armed == "" and stick.y == 0 and (st == "stand" or st == "attack" and attack.name in feel.chain and t >= attack.startup + attack.active + 2):
+	if _holding >= GameArts.SHEATH.held and on_floor and may("draw") and armed == "" and stick.y == 0 and (st == "stand" or st == "attack" and attack.name in feel.chain and t >= attack.startup + attack.active + 2):
 		_holding = 0
 		buf[ActInput.ATTACK] = 0
 		row = ""

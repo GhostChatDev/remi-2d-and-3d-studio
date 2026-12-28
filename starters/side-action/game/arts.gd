@@ -8,7 +8,7 @@ extends RefCounted
 ##   drawn cut   X held after a cut or from standing, then let go: the longer, the harder.
 ##   wheel       V in the air: a kick all round.
 
-const BALANCE: Dictionary = {"full": 100, "hit": [0, 3, 5, 8, 10], "turned": 42, "slipped": 26, "shoved": 14, "calm": 80, "back": 1, "open": 130, "reach": 1.5}      # hit: by weight 1 to 4. calm: steps until it comes back, `back` in a step
+const BALANCE: Dictionary = {"full": 100, "hit": [0, 3, 5, 8, 10], "turned": 42, "slipped": 26, "shoved": 14, "calm": 80, "back": 1, "open": 130, "reach": 2.0}      # hit: by weight 1 to 4. calm: steps until it comes back, `back` in a step
 const WEAVE: Dictionary = {"steps": 18, "safe": 14, "free": 9, "go": 1.3}      # safe: so long nothing hits him; free: from here on he may strike
 const SHEATH: Dictionary = {"held": 20, "least": 8, "full": 34, "damage": 1.7}
 const OVER: Vector2 = Vector2(6.5, -7.5)                                         # px in a step: how a throw sends it off, over him
@@ -24,16 +24,21 @@ const BLOWS: Array[Dictionary] = [
 ]
 ## The part of him that strikes, as in combos.gd.
 const LIMB: Dictionary = {"hip_throw": ["hand_l", "neck"], "shove": ["hand_l", "neck"], "ground_fist": ["hand_l", "neck"], "wheel_kick": ["foot_r", "hip"]}
+## Which picture each art needs, and which blows belong to it. A game that has not all of them says so: const ARTS in data.gd, for example ["weave", "end"].
+const ALL: Dictionary = {"weave": "duck_under", "hands": "hip_throw", "end": "run_through", "fist": "ground_fist", "draw": "draw_cut", "wheel": "wheel_kick"}
+const OF: Dictionary = {"run_through": "end", "hip_throw": "hands", "shove": "hands", "ground_fist": "fist", "draw_cut": "draw", "wheel_kick": "wheel"}
 const NAMES: Dictionary = {"run_through": "LAST WORD", "hip_throw": "OVER THE HILL", "shove": "MAKE ROOM", "ground_fist": "KNOCK KNOCK", "draw_cut": "FIRST LIGHT", "wheel_kick": "WEATHERCOCK"}
 
 
-## Lays them into the numbers of a hero, after GameCombos.fit: whoever has the ten rows has these.
+## Lays them into the numbers of a hero, after GameCombos.fit: whoever has the ten rows has all of these, anybody else those of GameData.ARTS.
 static func fit(f: ActFeel) -> void:
-	if f.has_meta("arts") or not f.has_meta("combos"):
+	var asked: Array = (GameData as GDScript).get_script_constant_map().get("ARTS", ALL.keys() if f.has_meta("combos") else [])
+	if f.has_meta("arts") or asked.is_empty():
 		return
-	f.set_meta("arts", true)
-	f.add(BLOWS)
-	for blow: Dictionary in BLOWS:
+	f.set_meta("arts", asked)
+	var blows: Array[Dictionary] = BLOWS.filter(func(b: Dictionary) -> bool: return OF[b.name] in asked)
+	f.add(blows)
+	for blow: Dictionary in blows:
 		var a: ActAttack = f.attacks[blow.name]
 		a.cancel = {"parry": a.startup + a.active + 3}.merged(a.cancel)
 		a.cancel_hit = {"parry": a.startup + 3}.merged(a.cancel_hit)

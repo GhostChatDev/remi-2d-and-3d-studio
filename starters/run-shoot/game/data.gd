@@ -21,13 +21,17 @@ const HERO: Dictionary = {
 	"run_speed": 5.75, "run_steps": 5, "stop_steps": 4,
 	"jump_height": 138.0, "rise_steps": 20, "fall_ratio": 1.5, "apex_part": 0.5, "jump_cut": 0.35,
 	"dash_speed": 10.0, "dash_steps": 18, "air_dash_steps": 14, "dash_rest": 4,
-	"chain": ["cut_1", "cut_2", "cut_3"], "air_chain": ["air_1", "air_2", "air_3"], "specials": {}, "eight_ways": true,
+	"chain": ["cut_1", "cut_2", "cut_3"], "air_chain": ["air_1", "air_2", "air_3"], "specials": {}, "eight_ways": true, "parry": 10, "parry_recovery": 9,
 	"gun": {"speed": 13.0, "every": 7, "max": 5, "damage": 2, "size": 8, "weight": "light", "knock": 1.2, "stun": 10, "clip": "shot",
 		"charge": 34, "charged": {"speed": 12.0, "damage": 9, "size": 26, "weight": "heavy", "pierce": true, "knock": 5.0, "launch": 5.0, "stun": 30, "clip": "big"}},
 }
 
 ## Blows of your own, or one of the preset written anew (cut_1 cut_2 cut_3 lift air_1 air_2 air_3 drop final): copy a line of it.
 const MOVES: Array[Dictionary] = []
+
+## Of the arts (arts.gd) those for which he needs no button of the gun: guard held and down or up is past a blow or a shot, guard held and X beside somebody a throw,
+## and X beside whoever stands open the end.
+const ARTS: Array[String] = ["weave", "hands", "end"]
 
 ## What he holds: a name in game/arms.json. How it fights: game/armory.gd.
 static var WEAPON: String = "saber"
@@ -91,13 +95,13 @@ const HINTS: Dictionary = {
 ## The words on the title and at the end. keys: which button does what, in small letters below the name; "" for none.
 ## _touch: the same for whoever plays with thumbs.
 const WORDS: Dictionary = {
-	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X SHOOT, HOLD IT FOR A BIG ONE     ARROWS AIM     DOWN DUCK     C DASH     ESC PAUSE",
+	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "X SHOOT, HOLD IT FOR A BIG ONE     ARROWS AIM     C DASH     F GUARD, WITH DOWN OR UP: PAST A SHOT",
 	"won": "ALL IS QUIET", "lost": "DOWN", "again": "JUMP: AGAIN",
 	"begin_touch": "TAP TO PLAY", "keys_touch": "HOLD SHOOT FOR A BIG ONE", "again_touch": "TAP: AGAIN",
 }
 
 ## The buttons on a phone, each one of a controller with the word that stands on it (kit/touch/tch_layout.gd): the way to walk and pause come by themselves.
-const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "SHOOT"], ["B", "DASH"]]
+const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "SHOOT"], ["B", "DASH"], ["LB", "GUARD"]]
 
 const THINGS: Array = []                             # drawings that stand in the room: game/thing.gd
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none

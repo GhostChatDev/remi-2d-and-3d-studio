@@ -9,6 +9,7 @@ Grown people of clay, dressed piece by piece, lit by Blender, painted as pixels:
 | `cast.py` | who they are: stance, clothes, colours, face. A new person is one function of ten lines |
 | `move.py` | which bones carry which piece, and how cloth and hair follow |
 | `bake.py`, `sheet.py` | all moves of a game, painted and packed for `SprSheet`, two dots in each px (`"grain": 2`) |
+| `join.py` | moves that one sheet has and another one of the same person lacks: carried over, not painted twice |
 
 Needs Python 3.13 with Blender as a module: `node tools/setup.mjs blender`.
 

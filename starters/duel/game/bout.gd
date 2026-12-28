@@ -39,6 +39,11 @@ const MOVES: Dictionary = {
 	"air_cut": {"name": "Air cut", "cmd": "LP", "from": "air", "clip": "sword_air", "frames": [6, 8, 8], "level": "overhead", "damage": 50, "posture": 100, "adv": [6, 2], "box": [-200, 1590, -300, 1100]},
 	"air_heavy": {"name": "Falling cut", "cmd": "RP", "from": "air", "clip": "sword_air", "frames": [9, 7, 10], "level": "overhead", "weight": 3, "damage": 85, "posture": 180, "adv": [8, 4], "box": [0, 1590, -400, 1100]},
 	"throw": {"name": "Throw", "cmd": "RK", "kind": "throw", "level": "throw", "clip": "throw", "frames": [7, 2, 28], "damage": 90, "posture": 150, "box": [0, 750], "break": "RK", "window": 10, "hold": 60, "swap": true},
+	# hand and foot, and the blade drawn from behind him: pictures of moves.gd
+	"wheel": {"name": "Wheel kick", "cmd": "RK", "from": "air", "clip": "wheel_kick", "frames": [5, 8, 9], "level": "overhead", "weight": 2, "damage": 60, "posture": 130, "adv": [7, 3], "box": [-700, 950, -200, 1000]},
+	"sweep": {"name": "Leg sweep", "cmd": "2+RK", "clip": "leg_sweep", "frames": [9, 3, 24], "level": "low", "weight": 2, "damage": 50, "posture": 120, "adv": [0, -12], "effect": "knockdown", "box": [0, 900, 0, 420], "low": true},
+	"shove": {"name": "Shove", "cmd": "4+RK", "clip": "shove", "frames": [13, 3, 24], "level": "mid", "weight": 3, "damage": 20, "posture": 260, "adv": [2, -8], "push": [1300, 1100], "box": [0, 900, 600, 1400], "go": [[8, 14, 60]]},
+	"drawn": {"name": "Drawn cut", "cmd": "4+RP", "clip": "draw_cut", "frames": [22, 4, 32], "level": "mid", "weight": 3, "damage": 110, "posture": 220, "adv": [0, -16], "box": [0, 1690, 500, 1600], "go": [[18, 25, 120]]},
 	# the end of whoever staggers: no button of their own, fight.gd begins them and SCENES says what one sees
 	"finish_pass": {"name": "Through", "kind": "throw", "level": "throw", "clip": "throw", "frames": [5, 2, 24], "damage": 400, "box": [0, 640], "hold": 78, "swap": true},
 	"finish_three": {"name": "Three blows", "kind": "throw", "level": "throw", "clip": "throw", "frames": [5, 2, 24], "damage": 400, "box": [0, 640], "hold": 80},

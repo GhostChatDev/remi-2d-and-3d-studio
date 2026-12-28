@@ -222,7 +222,7 @@ DIALS = {"high": ["Pitch", "deep", "high"], "long": ["Length", "short", "long"],
 # has a road with dials: 0 none, 50 as tested (GameRoad.MANY 1.0), 100 twice as often. starts: beginnings of its own.
 GAMES = {
     "side-action": {"name": "Find the light", "says": "a room, foes, and a way to the light", "since": 1, "room": True, "canvas": "Your game. Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards.", "keys": "Arrows walk, Z or space jumps, X hits, V hits hard, C dashes, F guards"},
-    "endless-run": {"name": "Endless run", "says": "he runs by himself, you jump and cut", "since": 2, "room": False, "canvas": "Your game. He runs by himself. Z or space jumps, once more in the air, X cuts.", "keys": "He runs by himself. Z or space jumps, once more in the air, X cuts",
+    "endless-run": {"name": "Endless run", "says": "he runs by himself, you jump and cut", "since": 2, "room": False, "canvas": "Your game. He runs by himself. Z or space jumps, once more in the air, X cuts, hold it for a great one, V kicks in the air.", "keys": "He runs by himself. Z or space jumps, once more in the air, X cuts, hold it for a great one, V kicks in the air",
         "road": {"foes": ["Foes", "nobody", "a crowd"], "boxes": ["Boxes", "a free way", "boxes everywhere"], "spikes": ["Spikes", "none", "take care"], "holes": ["Holes", "firm ground", "one after another"], "coins": ["Coins", "none", "a rain of gold"]},
         "starts": {
             "sunny": {"name": "Sunny wood", "says": "a light way with a few boxes", "game": {"hero": {"look": "remi"}, "world": {"mood": "meadow", "time": "noon"}, "sound": {"tune": "run"}, "road": {"foes": 25, "boxes": 50, "spikes": 25, "holes": 50, "coins": 60}}},
@@ -236,8 +236,8 @@ def shooting():
     starters/run-shoot/game/kitchen.gd). The first of its starts is what one meets who picks this kind."""
     return {
         "name": "Run and shoot", "says": "over wet roofs, and at the end something big", "since": 3, "room": True, "wide": 120, "open": True,
-        "canvas": "Your game. Arrows walk and point, eight ways. Z or space jumps, X shoots, hold it for a big one, C dashes.",
-        "keys": "Arrows walk and point, Z or space jumps, X shoots, hold it for a big one, C dashes",
+        "canvas": "Your game. Arrows walk and point, eight ways. Z or space jumps, X shoots, hold it for a big one, C dashes, F guards.",
+        "keys": "Arrows walk and point, Z or space jumps, X shoots, hold it for a big one, C dashes, F guards",
         "signs": {"f": ["kettle", "Kettle", "spits three sparks: jump or duck"], "y": ["flyer", "Flyer", "drops sparks from above: shoot upwards"], "r": ["stove", "Stove", "runs at him: jump over it"],
                   "B": ["boiler", "The big one", "the light is cold until it falls"]},
         "most": {"f": 12, "y": 8, "r": 6, "B": 1},
@@ -289,8 +289,8 @@ def duel():
         return {"name": name, "says": says, "game": {**game, "feel": feel} if feel else game}
     return {
         "name": "Duel", "says": "guard, strike, two rounds", "since": 5, "room": False,
-        "canvas": "Your game. Arrows walk and jump. X cuts, C cuts hard, F guards, V throws.",
-        "keys": "Arrows walk and jump. X cuts, C cuts hard, F guards, V throws",
+        "canvas": "Your game. Arrows walk and jump. X cuts, C cuts hard, F guards, V throws, or kicks in the air.",
+        "keys": "Arrows walk and jump. X cuts, C cuts hard, F guards, V throws, or kicks in the air",
         "bout": {"rival": ["The rival", "a beginner", "a master", [1, 2, 5]], "health": ["Health", "one good cut", "it takes long", [0.4, 1.0, 2.0]], "harm": ["Damage", "a tap", "it hurts", [0.5, 1.0, 1.8]],
                  "clock": ["Time of a round", "20 seconds", "100 seconds", [0.34, 1.0, 1.67]], "stage": ["Width of the stage", "a plank", "a wide bridge", [0.5, 1.0, 1.12]]},
         "starts": {
