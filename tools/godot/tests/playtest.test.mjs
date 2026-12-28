@@ -43,3 +43,16 @@ test('a new game is played, the same seeds are the same rounds, and another proj
   const who = cli(['--project', root, 'test', 'playtest', 'skill=best']); assert.equal(who.code, 2, who.text); assert.match(who.text, /There is: new, usual, good, all/);
   rmSync(join(root, 'tests/bot.gd')); const no = go(); assert.equal(no.code, 1); assert.match(no.text, /Here is no tests\/bot\.gd/);
 });
+
+test('a runner has no end: it is said how far, never too hard, and mashing that keeps running is red', () => {
+  const run = (who, end, far, more = {}) => round(who, end, { far, s: end === 'time' ? 180 : 30, ...more });
+  const good = report([run('usual', 'time', 900), run('usual', 'time', 950), run('usual', 'lost', 200, { seed: 7, hurt: [{ by: 'walker', at: [800, 16], n: 12, s: 29 }] }), run('masher', 'lost', 60), run('still', 'lost', 40)]);
+  assert.match(good.text, /^NO END: a runner is never won\. A usual player gets 900 m and is still running after the time in 67 of 100\./); assert.doesNotMatch(good.text, /TOO HARD|TOO EASY|wins|near sign/);
+  assert.match(good.text, /a usual player: 900 m \(200 to 950\), still running 2 of 3\n {2}died once, by walker/); assert.match(good.text, /to watch: seed 7/); assert.match(good.text, /who presses anything without looking gets 60 m, still running 0 of 1/); assert.ok(!good.red);
+  assert.ok(report([run('usual', 'time', 900), run('masher', 'time', 900)]).red);
+});
+
+test('run-and-shoot is played too: its test player takes marks where another takes a number', { skip: !inStudio && 'needs the starters of the studio' }, () => {
+  const root = join(folder(), 'g'), { kits } = starter('run-shoot', root); for (const kit of withNeeds(kitsOf(STUDIO), kits)) copyIn(join(STUDIO, KITS, kit), join(root, 'kit', kit));
+  const one = cli(['--project', root, 'test', 'playtest', 'times=2', 'skill=usual', 'limit=20']); assert.equal(one.code, 0, one.text); assert.match(one.text, /a usual player: won \d of 2/);
+});

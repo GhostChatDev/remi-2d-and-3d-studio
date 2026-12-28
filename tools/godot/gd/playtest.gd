@@ -111,6 +111,8 @@ func _round(main: GDScript, who: String, number: int) -> Dictionary:
 			stuck.append(_sign())
 	var modes: Dictionary = main.get_script_constant_map().Mode
 	var out := {"who": who, "seed": number, "end": "won" if _game.mode == modes.WON else "lost" if _game.mode == modes.LOST else "time", "s": snappedf(n / 60.0, 0.1), "hp": _health(), "at": _sign(), "hurt": _hurt, "stuck": stuck, "pressed": _pressed, "full": _full(), "duel": _room.get("sim") != null, "dull": snappedf(dull / 60.0, 0.1), "dull_at": dull_at}
+	if _room.get("far") is int:                                             # a run without end: how far says how well
+		out["far"] = _room.far
 	_game.queue_free()
 	_game = null
 	_bot = null
@@ -123,8 +125,8 @@ func _new_bot(number: int) -> Object:
 	if _who in ["still", "masher"]:
 		return null
 	var bot: GDScript = load("res://tests/bot.gd")
-	var more: int = bot.get_script_method_list().filter(func(m: Dictionary) -> bool: return m.name == "_init")[0].args.size()
-	return bot.new(_room, number) if more > 1 else bot.new(_room)
+	var args: Array = bot.get_script_method_list().filter(func(m: Dictionary) -> bool: return m.name == "_init")[0].args
+	return bot.new(_room, number) if args.size() > 1 and args[1].type == TYPE_INT else bot.new(_room)     # a number for its dice, if it takes one
 
 
 func _soon() -> int:

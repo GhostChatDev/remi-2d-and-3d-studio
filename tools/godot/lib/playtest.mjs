@@ -28,31 +28,37 @@ const times = (n) => (n === 1 ? 'once' : `${n} times`);
 /** What all rounds say together. -> { text, red } */
 export function report(rounds, aim) {
   const of = (who) => rounds.filter((r) => r.who === who), won = (list) => list.filter((r) => r.end === 'won'), duel = rounds.some((r) => r.duel), kind = aim ?? (duel ? 'boss' : 'road'), [low, high] = FAIR[kind];
+  const endless = rounds.some((r) => r.far !== undefined), far = (list) => middle(list.map((r) => r.far)), on = (list) => list.filter((r) => r.end === 'time');       // no end: nobody wins, one says how far
   const out = [], red = [], judge = ['usual', 'good', 'new'].find((s) => of(s).length), judged = of(judge), wins = share(won(judged), judged);
-  if (judge === 'usual') out.push(wins > high ? `TOO EASY: a usual player wins ${wins} of 100.` : wins < low ? `TOO HARD: a usual player wins ${wins} of 100.` : `FAIR: a usual player wins ${wins} of 100.`, `  Fair for a ${kind} is ${low} to ${high} of 100 (${judged.length} rounds played).`);
+  if (judge === 'usual' && endless) out.push(`NO END: a runner is never won. A usual player gets ${far(judged)} m and is still running after the time in ${share(on(judged), judged)} of 100.`, `  We have no aim yet for how far is fair (${judged.length} rounds played).`);
+  else if (judge === 'usual') out.push(wins > high ? `TOO EASY: a usual player wins ${wins} of 100.` : wins < low ? `TOO HARD: a usual player wins ${wins} of 100.` : `FAIR: a usual player wins ${wins} of 100.`, `  Fair for a ${kind} is ${low} to ${high} of 100 (${judged.length} rounds played).`);
   for (const skill of SKILLS) {
     const all = of(skill); if (!all.length) continue;
     const good = won(all), lost = all.filter((r) => r.end === 'lost'), late = all.filter((r) => r.end === 'time'), rows = [`${PLAYER[skill]}: won ${good.length} of ${all.length}`];
+    if (endless) rows[0] = `${PLAYER[skill]}: ${far(all)} m (${Math.min(...all.map((r) => r.far))} to ${Math.max(...all.map((r) => r.far))}), still running ${late.length} of ${all.length}`;
     if (good.length) rows[0] += `, in ${Math.round(middle(good.map((r) => r.s)))} s (${Math.round(Math.min(...good.map((r) => r.s)))} to ${Math.round(Math.max(...good.map((r) => r.s)))})${all[0].full ? `, with ${share(Array(Math.round(middle(good.map((r) => r.hp)) * 10)), Array(Math.round(all[0].full * 10)))} of 100 health left` : ''}`;
-    const ends = most(lost, (r) => { const h = r.hurt.at(-1); return h ? `by ${h.by}${duel ? '' : ` near ${place(near(h.at).split(',').map(Number))}`}` : `near ${place(near(r.at).split(',').map(Number))}`; }), rest = lost.length - ends.reduce((n, e) => n + e[1], 0);
+    const ends = most(lost, (r) => { const h = r.hurt.at(-1); return h ? `by ${h.by}${duel || endless ? '' : ` near ${place(near(h.at).split(',').map(Number))}`}` : `near ${place(near(r.at).split(',').map(Number))}`; }), rest = lost.length - ends.reduce((n, e) => n + e[1], 0);
     for (const [what, n] of ends) rows.push(`died ${times(n)}, ${what}`); if (rest) rows.push(`died ${times(rest)} elsewhere`);
-    if (late.length) rows.push(`${times(late.length)} the time was over: ${most(late, (r) => place(r.at)).map(([p, n]) => `${p} (${n})`).join(', ')}`);
+    if (late.length && !endless) rows.push(`${times(late.length)} the time was over: ${most(late, (r) => place(r.at)).map(([p, n]) => `${p} (${n})`).join(', ')}`);
     const hits = all.flatMap((r) => r.hurt); if (hits.length) rows.push(`hurt ${(hits.length / all.length).toFixed(1)} times a round: ${most(hits, (h) => h.by, 4).map(([by, n]) => `${by} ${n}`).join(', ')}`);
-    const where = duel ? [] : most(hits, (h) => near(h.at), 1); if (where.length && where[0][1] > hits.length * 0.4 && hits.length >= 5) rows.push(`${share(Array(where[0][1]), hits)} of 100 hits fall near ${place(where[0][0].split(',').map(Number))}`);
-    const held = all.flatMap((r) => r.stuck.map((s) => near(s))); for (const [at, n] of most(held, (x) => x)) rows.push(`does not get on near ${place(at.split(',').map(Number))}: ${times(n)}`);
+    const where = duel || endless ? [] : most(hits, (h) => near(h.at), 1); if (where.length && where[0][1] > hits.length * 0.4 && hits.length >= 5) rows.push(`${share(Array(where[0][1]), hits)} of 100 hits fall near ${place(where[0][0].split(',').map(Number))}`);
+    const held = endless ? [] : all.flatMap((r) => r.stuck.map((s) => near(s))); for (const [at, n] of most(held, (x) => x)) rows.push(`does not get on near ${place(at.split(',').map(Number))}: ${times(n)}`);
     const dull = [...all].sort((a, b) => (b.dull ?? 0) - (a.dull ?? 0))[0]; if (dull.dull > DULL) rows.push(`longest time in which nothing happens: ${Math.round(dull.dull)} s near ${place(dull.dull_at)} (seed ${dull.seed})`);
     const blows = good.flatMap((r) => ['attack', 'shoot', 'special', 'dash'].map((b) => [b, r.pressed[b] ?? 0])), sum = blows.reduce((n, b) => n + b[1], 0), top = most(blows.flatMap(([b, n]) => Array(n).fill(b)), (b) => b, 1)[0];
     if (sum && top[1] / sum > 0.9) rows.push(`${Math.round(100 * top[1] / sum)} of 100 presses in the rounds he won are ${top[0]}: one button is enough`);
-    if (lost.length + late.length) rows.push(`to watch: seed ${[...lost, ...late].slice(0, 3).map((r) => r.seed).join(', ')}`);
+    const watched = endless ? lost : [...lost, ...late]; if (watched.length) rows.push(`to watch: seed ${watched.slice(0, 3).map((r) => r.seed).join(', ')}`);
     out.push('', ...rows.map((r, i) => (i ? `  ${r}` : r)));
   }
   const played = rounds.filter((r) => SKILLS.includes(r.who)), used = new Set(played.flatMap((r) => Object.keys(r.pressed))), idle = ['jump', 'attack', 'shoot', 'dash', 'special', 'up', 'down'].filter((b) => !used.has(b));
   if (played.length && idle.length) out.push('', `never pressed by the test player: ${idle.join(', ')}. It does not know them, or nothing in the game asks for them.`);
   const still = of('still'), mash = of('masher'); if (still.length || mash.length) out.push('');
-  if (still.length) { const n = won(still).length; out.push(n ? `RED: who only stands there wins ${n} of ${still.length}.` : `who only stands there does not win (${still.length} tried).`); if (n) red.push('still'); }
-  if (mash.length) { const n = share(won(mash), mash); out.push(n > LUCK ? `RED: who presses anything without looking wins ${won(mash).length} of ${mash.length}.` : `who presses anything without looking wins ${won(mash).length} of ${mash.length}.`); if (n > LUCK) red.push('masher'); }
+  if (endless) for (const [list, name, most_] of [[still, 'only stands there', 0], [mash, 'presses anything without looking', LUCK]]) {
+    if (!list.length) continue; const bad = share(on(list), list) > most_; out.push(`${bad ? 'RED: ' : ''}who ${name} gets ${far(list)} m, still running ${on(list).length} of ${list.length}.`); if (bad) red.push(name);
+  }
+  else if (still.length) { const n = won(still).length; out.push(n ? `RED: who only stands there wins ${n} of ${still.length}.` : `who only stands there does not win (${still.length} tried).`); if (n) red.push('still'); }
+  if (mash.length && !endless) { const n = share(won(mash), mash); out.push(n > LUCK ? `RED: who presses anything without looking wins ${won(mash).length} of ${mash.length}.` : `who presses anything without looking wins ${won(mash).length} of ${mash.length}.`); if (n > LUCK) red.push('masher'); }
   out.push('', 'How late and how often wrong each player is, is our own guess, not measured on people (HANDS in gd/playtest.gd).');
-  if (judge === 'usual') out.push('', wins > high ? 'To make it harder: a shorter `warn`, more `hp` for the foes, one more foe. One thing at a time, then the same seed again.' : wins < low ? 'To make it easier: a longer `warn`, less `damage`, more `max_hp`, more room where he dies most. One thing at a time, then the same seed again.' : 'The test player is no person: let somebody play it too.');
+  if (judge === 'usual' && !endless) out.push('', wins > high ? 'To make it harder: a shorter `warn`, more `hp` for the foes, one more foe. One thing at a time, then the same seed again.' : wins < low ? 'To make it easier: a longer `warn`, less `damage`, more `max_hp`, more room where he dies most. One thing at a time, then the same seed again.' : 'The test player is no person: let somebody play it too.');
   return { text: out.join('\n'), red: red.length > 0 };
 }
 
