@@ -41,7 +41,7 @@ const MOVES: Dictionary = {
 	"throw": {"name": "Throw", "cmd": "RK", "kind": "throw", "level": "throw", "clip": "throw", "frames": [7, 2, 28], "damage": 90, "posture": 150, "box": [0, 750], "break": "RK", "window": 10, "hold": 60, "swap": true},
 	# hand and foot, and the blade drawn from behind him: pictures of moves.gd
 	"wheel": {"name": "Wheel kick", "cmd": "RK", "from": "air", "clip": "wheel_kick", "frames": [5, 8, 9], "level": "overhead", "weight": 2, "damage": 60, "posture": 130, "adv": [7, 3], "box": [-700, 950, -200, 1000]},
-	"sweep": {"name": "Leg sweep", "cmd": "2+RK", "clip": "leg_sweep", "frames": [9, 3, 24], "level": "low", "weight": 2, "damage": 50, "posture": 120, "adv": [0, -12], "effect": "knockdown", "box": [0, 900, 0, 420], "low": true},
+	"sweep": {"name": "Leg sweep", "cmd": "2+RK", "clip": "leg_sweep", "frames": [12, 3, 34], "level": "low", "weight": 2, "damage": 38, "posture": 100, "adv": [0, -20], "effect": "knockdown", "box": [0, 790, 0, 420], "low": true, "go": [[2, 12, 20]]},
 	"shove": {"name": "Shove", "cmd": "4+RK", "clip": "shove", "frames": [13, 3, 24], "level": "mid", "weight": 3, "damage": 20, "posture": 260, "adv": [2, -8], "push": [1300, 1100], "box": [0, 900, 600, 1400], "go": [[8, 14, 60]]},
 	"drawn": {"name": "Drawn cut", "cmd": "4+RP", "clip": "draw_cut", "frames": [22, 4, 32], "level": "mid", "weight": 3, "damage": 110, "posture": 220, "adv": [0, -16], "box": [0, 1690, 500, 1600], "go": [[18, 25, 120]]},
 	# the end of whoever staggers: no button of their own, fight.gd begins them and SCENES says what one sees

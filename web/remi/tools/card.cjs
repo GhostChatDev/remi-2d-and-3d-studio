@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Makes page/card.jpg, the picture that a chat shows under a link to Remi Studio: Remi, and the real game beside him.
-     node web/remi/tools/card.cjs <page folder>        needs a built page and playwright with chromium; look at the picture afterwards */
+     node web/remi/tools/card.cjs <page folder> [picture of the game]        without a picture he walks a little and is taken as he stands. Needs a built page and playwright with chromium; look at the picture afterwards */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const PAGE = path.resolve(process.argv[2]), WEB = path.join(__dirname, '..'), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -12,7 +12,7 @@ const server = http.createServer((q, a) => { const f = path.join(PAGE, q.url ===
   await page.goto(url); await page.waitForFunction(() => window.Remi && Remi.app && Remi.game.running() && !document.body.classList.contains('loading'), null, { timeout: 120000 });
   await page.evaluate(() => { Remi.app.set({ world: { mood: 'ember', time: 'evening' }, hero: { look: 'remi' } }); Remi.app.open('hero'); document.getElementById('host').style.visibility = 'hidden'; Remi.game.send({ do: 'touch', on: true }); }); await wait(900);
   await page.locator('#canvas').focus(); await page.evaluate(() => document.addEventListener('keydown', () => setTimeout(() => Remi.game.send({ do: 'touch', on: true }), 0), true)); await page.keyboard.down('ArrowRight'); await wait(420); await page.keyboard.press('KeyZ', { delay: 260 }); await wait(60);
-  const game = (await page.locator('#canvas').screenshot()).toString('base64'); await page.keyboard.up('ArrowRight');
+  const game = (process.argv[3] ? fs.readFileSync(process.argv[3]) : await page.locator('#canvas').screenshot()).toString('base64'); await page.keyboard.up('ArrowRight');
   const frog = await page.evaluate(() => { const f = document.querySelector('#mascot svg.remi').cloneNode(true); f.setAttribute('data-pose', 'cheer'); f.querySelectorAll('.remi-pupil').forEach((p) => p.removeAttribute('style')); return f.outerHTML; });
   await page.setViewportSize({ width: 1200, height: 630 });
   await page.setContent(`<!doctype html><base href="${url}"><link rel="stylesheet" href="tokens.css"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;background:#fff6e4;color:#17352f;font-family:var(--font-sans)}
