@@ -1,7 +1,7 @@
 class_name GameToon
 extends RefCounted
 ## Dresses models in the look of this game: flat tones, one thin line, white touches. The colour is that of the model's own material.
-##   GameToon.dress(node)            everything below it
+##   GameToon.dress(node)            everything below it; paint: other colours by the name of the material
 
 const TOON: Shader = preload("res://game/toon.gdshader")
 const LINE: Shader = preload("res://game/line.gdshader")
@@ -11,13 +11,13 @@ const SKIN: Array[String] = ["skin", "face"]
 static var _made: Dictionary = {}      # one material for all that look the same
 
 
-static func dress(node: Node, line: bool = true) -> void:
+static func dress(node: Node, line: bool = true, paint: Dictionary = {}) -> void:
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false) + ([node] if node is MeshInstance3D else []):
 		for i in m.mesh.get_surface_count():
 			var was := m.mesh.surface_get_material(i)
 			var what: String = was.resource_name if was != null else ""
 			var colour: Color = (was as BaseMaterial3D).albedo_color if was is BaseMaterial3D else Color.WHITE
-			m.set_surface_override_material(i, of(colour, what, line))
+			m.set_surface_override_material(i, of(paint.get(what, colour), what, line))
 			if what in EYES:
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
