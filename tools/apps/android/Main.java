@@ -214,7 +214,7 @@ public class Main extends Activity {
 
     private static final Map<String, String> KINDS = new HashMap<>();
     static {
-        String[] all = {"html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "svg", "image/svg+xml", "png", "image/png",
+        String[] all = {"html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "svg", "image/svg+xml", "png", "image/png", "mp4", "video/mp4",
             "jpg", "image/jpeg", "webp", "image/webp", "woff2", "font/woff2", "wasm", "application/wasm", "zip", "application/zip", "txt", "text/plain"};
         for (int i = 0; i < all.length; i += 2) KINDS.put(all[i], all[i + 1]);
     }

@@ -13,6 +13,7 @@ Both folders are emptied first, and only if they are empty or an earlier build. 
 |---|---|
 | `tools/make_choices.py` → `choices.json` | every choice, its words, limits and colours. Change it here, run it, build |
 | `page/choices.js`, `godot/choices.gd` | the same rules twice: whatever comes in, whole and allowed choices come out |
+| `page/connect/` | The page "Connect Remi to your AI", at `/connect/`. Its lines run `tools/connect.js`, which the build lays beside it. `film.mp4`: a real round of tool calls with their times, the waiting cut, then the test player in the game that came out |
 | `godot/bridge.gd` | the running game with an ear for the page: one line of JSON each way, only known words |
 | `tools/moves.gd` → `moves.json` | the 25 tested moves of the kit as key poses, and `CHEER`, the dance at the light, which only heroes of Remi Studio have. After a change in `kit/draw/drw_moves.gd`: run it, then `make_choices.py` |
 | `page/moves.js`, `animate.js`, `godot/moves.gd` | the tool Moves: one pulls at the hero's hands, feet or blade, the game paints the move anew, one picture in a frame, and he wears it. `moves.js` is the arithmetic (tested in node), `animate.js` the panel, `moves.gd` the painter. Length and phases of a move never change, so the rules do not either |

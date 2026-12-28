@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connect Remi to your AI and build a game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="One line gives Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, VS Code or Windsurf the tools to make, change and play a whole Godot game.">
+<meta name="theme-color" content="#fff6e4">
+<meta property="og:title" content="Connect Remi to your AI and build a game">
+<meta property="og:description" content="One line. Then your AI makes a small whole game, plays it and shows it to you.">
+<meta property="og:image" content="https://remi.ghostchat.tech/card.jpg">
+<link rel="icon" href="../icon_32.png" type="image/png">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="connect.css">
+</head>
+<body>
+<header class="top"><a class="home" href="../"><img src="../icon_small.svg" alt="" width="32" height="32"><span>Remi Studio</span></a></header>
+<main>
+  <section class="hero">
+    <div class="words">
+      <h1>Connect Remi to your AI and build a game</h1>
+      <p class="lead">Say what you want. Your AI makes a small whole game with Remi's tools, plays it itself and shows you pictures.</p>
+      <a class="primary" href="#line">Get the line</a>
+    </div>
+    <figure>
+      <video id="film" src="film.mp4" poster="film.jpg" width="960" height="960" muted loop playsinline preload="none" aria-label="An AI makes a castle game with Remi's tools, checks it, and a test player plays it"></video>
+      <button class="round" id="hold" type="button" aria-label="Play the film"></button>
+    </figure>
+  </section>
+
+  <section id="line">
+    <h2>1. Paste one line</h2>
+    <p id="away" class="note" hidden>This line is for a computer. Open this page there: <b>remi.ghostchat.tech/connect</b></p>
+    <div class="chips" id="apps" role="radiogroup" aria-label="Which app do you use?"></div>
+    <div class="chips small" id="systems" role="radiogroup" aria-label="Which computer?"></div>
+    <div class="code"><code id="command">curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code</code><button class="copy" type="button" data-of="command">Copy</button></div>
+    <p id="where" class="quiet">Paste it into the Terminal and press Enter.</p>
+    <p id="after" class="quiet">Start claude in the folder where your game shall live. /mcp shows remi.</p>
+    <details><summary>What does this line do?</summary>
+      <ul>
+        <li>It needs Node 18 or newer (<a href="https://nodejs.org">nodejs.org</a>). Nothing else.</li>
+        <li>It puts the studio into the folder <code>.remi-studio</code> in your home, about 40 MB, from <a href="https://github.com/GhostChatDev/remi-2d-and-3d-studio">GitHub</a>.</li>
+        <li>It fetches Godot 4.7 from its own makers if you don't have it, and checks the file.</li>
+        <li>It puts one entry, <code>remi</code>, into your app's settings and keeps a copy of the old ones.</li>
+        <li>You can read it first: <a href="../connect.js">connect.js</a>. To take it out again, put <code>off</code> before the name of the app.</li>
+        <li>So far we tried it on Linux only. If it gets stuck on your Mac or Windows computer, please tell us on GitHub.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section>
+    <h2>2. Say what you want</h2>
+    <div class="tries" id="tries">
+      <div class="code say"><span id="try1">Make me a game with remi: a fast knight with a big hammer in a dark castle. Then play it yourself and show me a picture.</span><button class="copy" type="button" data-of="try1">Copy</button></div>
+      <div class="code say"><span id="try2">Make a runner with remi, over wet roofs at night. The hero jumps twice. Let the test player run it and show me where it falls.</span><button class="copy" type="button" data-of="try2">Copy</button></div>
+      <div class="code say"><span id="try3">Make a sword duel with remi. I want to block at the last moment and strike back. Film the block and check that it looks right.</span><button class="copy" type="button" data-of="try3">Copy</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What your AI can do with it</h2>
+    <ul class="can">
+      <li><b>Begin with a whole game</b>, not an empty page: castle, runner, run and shoot, duel, a room with a foe, and a 3D island.</li>
+      <li><b>Play it</b> step by step, press every button and look at pictures.</li>
+      <li><b>Let a test player try to win</b>, so that you know the way to the end is open.</li>
+      <li><b>Film a move</b> and measure when it hits and how long the world stops.</li>
+      <li><b>Change rooms</b>, foes, weapons, colours and how it all feels.</li>
+      <li><b>Paint heroes</b> in pixels from numbers, without drawing.</li>
+      <li><b>Write sounds and music</b> as text.</li>
+      <li><b>Find mistakes</b> in the code before you see them.</li>
+      <li><b>Look things up</b> in a handbook of 44 chapters on making games.</li>
+      <li><b>Make apps</b> for the web, Windows, Mac, Linux and phones.</li>
+    </ul>
+    <p class="quiet">The game is a plain Godot project in your own folder. It is yours, with or without Remi.</p>
+  </section>
+
+  <section class="last">
+    <h2>No AI app yet?</h2>
+    <p>Remi Studio runs in your browser too: pick, change, play.</p>
+    <a class="primary" href="../">Open Remi Studio</a>
+  </section>
+</main>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script src="connect-page.js"></script>
+</body>
+</html>

@@ -22,7 +22,7 @@ About 15 seconds later `../my-game` holds a small whole game: a gray room, a her
 
 **In a browser: Remi Studio** ([web/remi](web/remi)). Remi the frog, a game that runs at once, and seven tools that change it while one plays. What was chosen there comes here as one small file: `new side-action ../my-game "My Game" from=remi.json` makes the whole Godot project of it; so does one tap in its "Keep".
 
-**Connect it to your AI app** (Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, VS Code, Windsurf), for games in any folder: `curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code` ([what it does](tools/godot/README.md#for-every-folder-on-this-computer-one-line)).
+**[Connect it to your AI app](https://remi.ghostchat.tech/connect/)** (Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, VS Code, Windsurf), for games in any folder: `curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code` ([what it does](tools/godot/README.md#for-every-folder-on-this-computer-one-line)).
 
 **For an AI (Ghost Code, Claude Code, Codex, Cursor and others):** start at [AGENTS.md](AGENTS.md). It names the few sections to read for each kind of game and each job; [CONTENTS.md](CONTENTS.md) gives the lines and size of every section. Never read everything.
 
