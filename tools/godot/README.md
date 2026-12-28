@@ -62,7 +62,7 @@ Ask `help` for the keys: the lists that the apps get are short on purpose. `help
 | `blender` | 3D models: from a recipe, facts, picture, to .glb, lighter, shade, sheet. | info, look, make, convert, lighten, bake, sheet, run (r) |
 | `game` | Plays the game as a player does: it waits between two calls, and you press, look and measure step by step. | start (r), stop, state, step (r), input (r), until (r), tree (r), get (r), set (r), call (r), eval (r), shot (r), strip (r), ui (r), click (r), scene (r), perf (r), record, replay (r), errors |
 | `look` | Pictures without starting the game: one scene, one move with measured faults, before and after, a movie. After every visible change. | scene (r), move (r), moves (r), compare, movie (r) |
-| `test` | Runs the tests: which are red, the failing lines, the times. After every change. | list, run (r) |
+| `test` | Runs the tests: which are red, the failing lines, the times. After every change. | list, run (r), playtest (r) |
 | `editor` | The Godot editor that a person has open, only when they ask you in: what they see, changes with undo. | on, off, state, selection, open_scene (r), reload (r), edit (r), undo (r), save (r), shot |
 <!-- end of tools -->
 

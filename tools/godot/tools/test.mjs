@@ -1,4 +1,5 @@
 // Runs the tests of the game and says what is red, and why.
+import { playtest } from '../lib/playtest.mjs';
 import { missing, runAddon, runOwn, suites } from '../lib/suites.mjs';
 import { Misread, count } from '../lib/words.mjs';
 
@@ -60,5 +61,6 @@ export default {
       args: { words: { type: 'string', says: 'one or more words' }, limit: { type: 'integer', says: 'seconds one test may take', min: 1, max: 3600 } },
       example: { words: 'rules' }, runs: true, narrow: 'Say words= for fewer tests.', run,
     },
+    playtest,
   },
 };

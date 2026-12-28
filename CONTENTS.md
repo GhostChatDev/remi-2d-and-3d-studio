@@ -638,12 +638,12 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 43 §7 | lines 135-161 | 638 tokens | 7. When he moves and something looks wrong
 43 §8 | lines 162-166 | 169 tokens | 8. What was measured
 
-44 = 44-GODOT-TOOLS-FOR-AI.md | whole file 1321 tokens | 44. The Godot tools: how an AI sees, plays and checks a game
+44 = 44-GODOT-TOOLS-FOR-AI.md | whole file 1385 tokens | 44. The Godot tools: how an AI sees, plays and checks a game
 44 §1 | lines 5-11 | 137 tokens | 1. The way in
 44 §2 | lines 12-29 | 300 tokens | 2. Which tool for which moment
-44 §3 | lines 30-45 | 251 tokens | 3. The loop
-44 §4 | lines 46-54 | 139 tokens | 4. When a person sits in the editor
-44 §5 | lines 55-64 | 233 tokens | 5. What not to believe
-44 §6 | lines 65-68 | 120 tokens | 6. Safe for the person
-44 §7 | lines 69-73 | 79 tokens | 7. Not proven
+44 §3 | lines 30-47 | 315 tokens | 3. The loop
+44 §4 | lines 48-56 | 139 tokens | 4. When a person sits in the editor
+44 §5 | lines 57-66 | 233 tokens | 5. What not to believe
+44 §6 | lines 67-70 | 120 tokens | 6. Safe for the person
+44 §7 | lines 71-75 | 79 tokens | 7. Not proven
 ```
