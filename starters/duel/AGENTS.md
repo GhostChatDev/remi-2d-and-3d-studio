@@ -1,6 +1,6 @@
 # {{title}}
 
-A Godot 4.7 duel from the side, two with blades: rows, repel, sway, posture, a finish. Two rounds win. Make it this person's own, step by step.
+A Godot 4.7 duel from the side, two with blades: rows, repel, sway, posture, a finish. Make it this person's own.
 
 ## First: give hero and foe a look of their own
 `BODY` in `game/hero_body.gd` and `game/foe_body.gd` (the rival): colours, bones, parts. Everybody else has these.
@@ -32,7 +32,7 @@ A Godot 4.7 duel from the side, two with blades: rows, repel, sway, posture, a f
 | Title, menus | `game/hud.gd`, `game/main.gd` |
 | Free bodies, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, `-- add <name>` |
 
-Numbers worth trying: `GUIDE.md`. After each: `check rules`. It says what is unfair. Changed `ROOM` or `PICTURE`: bake the place.
+Numbers worth trying: `GUIDE.md`. After each `check rules` says what is unfair. Changed `ROOM` or `PICTURE`: bake the place.
 New blow: a line in `MOVES`; a picture of its own: `steps.gd`.
 
 ## Next jobs: read only these sections
@@ -48,7 +48,6 @@ In the studio, `{{studio}}`: `grep "^32" CONTENTS.md` gives the lines of 32.
 
 ## Rules
 - Never change `kit/` or `addons/`. Your rules live in `game/`.
-- Tests first, never weaken one. One step, one pull request, 400 lines.
+- Tests first, never weaken one. One step, one pull request, 400 lines. Big job: `TEAM.md`.
 - Own names, looks, music. A game the person names is a feeling, no template.
 - Say what you did not check.
-- Big job: `TEAM.md`.
