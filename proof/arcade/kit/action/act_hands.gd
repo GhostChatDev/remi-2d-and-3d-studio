@@ -104,6 +104,14 @@ func _sing() -> int:
 
 # What the motion viewer asks, the hero answers.
 
+func state() -> Dictionary:
+	return hero.state()
+
+
+## What draws the thing in his hand beside his body: a hero with a weapon of its own node says it with look_held().
+func look_held() -> Array:
+	return hero.call("look_held") if hero.has_method("look_held") else []
+
 func look_points() -> Dictionary:
 	return hero.look_points()
 

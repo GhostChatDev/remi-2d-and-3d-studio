@@ -23,6 +23,7 @@ var veil: float = 0.0                # flash over the picture, 0..1
 var veil_colour: Color = Color.WHITE
 var sparks: Array[Dictionary] = []   # {at, v, left, all, colour, size, fall}
 var texts: Array[Dictionary] = []    # {at, left, text, colour}
+var felt: int = 0                    # weight of the heaviest hit since somebody set it back to 0: the motion viewer asks
 var painter: Callable = Callable()   # func(what: String, at: Vector2, weight: int, dir: Vector2): draws the sparks of hits and the dust instead (kit feel)
 var _dice := RandomNumberGenerator.new()
 var _back: Vector2 = Vector2.ZERO    # speed of the kick
@@ -47,6 +48,7 @@ func _exit_tree() -> void:
 static func hit(at: Vector2, weight: int, dir: Vector2 = Vector2.RIGHT, damage: int = 0, colour: Color = Color("#ffe9a8")) -> void:
 	if current == null:
 		return
+	current.felt = maxi(current.felt, weight)
 	shake(ActWeight.SHAKE[weight])
 	push(dir.normalized() * ActWeight.KICK[weight])
 	if current.painter.is_valid():

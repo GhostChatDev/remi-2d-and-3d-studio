@@ -22,6 +22,8 @@ static func from(shots: Array[LookShot], begin: int, origin: Vector2, scale: flo
 	r.zoom = scale
 	var m := LookMeasure.new()
 	r.facts = m.read(shots, begin, origin, scale)
+	r.facts.felt = felt(shots, begin)
+	r.facts.feel_score = LookScore.of(r.facts)
 	var box := Rect2i()
 	for i in shots.size():
 		var s := shots[i]
@@ -51,6 +53,32 @@ static func from(shots: Array[LookShot], begin: int, origin: Vector2, scale: flo
 				all.blit_rect(from, box, Vector2i(i % IN_ROW, i / IN_ROW) * box.size)
 		r.sheets[kind] = ImageTexture.create_from_image(all)
 	return r
+
+
+## What LookScore needs beside the numbers of the motion: the weight of the first hit, the steps before it, its shake and sparks.
+static func felt(shots: Array[LookShot], begin: int) -> Dictionary:
+	var at := -1
+	for i in range(begin, shots.size()):
+		if shots[i].weight > 0:
+			at = i
+			break
+	if at < 0:
+		return {}
+	var startup := 0
+	for i in range(begin, at + 1):
+		if shots[i].phase == "active":
+			break
+		if shots[i].phase == "startup" and not shots[i].frozen:
+			startup += 1
+	var shake := -1.0
+	for i in range(at, mini(at + 12, shots.size())):
+		shake = maxf(shake, shots[i].shake)
+	var sparks := -1
+	if shots[at].sparks >= 0:
+		sparks = maxi(shots[at].sparks - maxi(shots[at - 1].sparks, 0), 0) if at > 0 else shots[at].sparks
+	var weights := LookEye.kit_class("ActWeight")
+	return {"weight": shots[at].weight, "startup": startup, "shake": snappedf(shake, 0.1), "sparks": sparks,
+		"crowd": bool(weights.get("crowd")) if weights != null else true}
 
 
 static func _list(v: Vector2) -> Array:

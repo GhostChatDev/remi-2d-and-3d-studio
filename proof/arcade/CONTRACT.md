@@ -252,9 +252,11 @@ look_play(move: String) -> void         starts it, best with the buttons a playe
 look_points() -> Dictionary             world px: "tip" (end of the weapon, or of the limb that strikes), "hand", "feet"; better also "foot_l" and "foot_r" (the soles); any "loose_..." (hair, cloth) is watched too
 look_body() -> CanvasItem               draws the body and nothing else; left out = the actor itself
 ```
-Only if it has them: `look_smear() -> CanvasItem` (draws the smear or the effects alone, may be a child of the body; without it what is new in the picture counts, and what hangs on the body and draws nothing at rest), `look_phase() -> String` (else `state().phase`), `look_frozen() -> bool` (else ActStep), `look_frame() -> String` (name of the baked picture that is shown), `look_busy() -> bool` (the move goes on), `look_camera() -> Vector2` (when the world is slid by hand). Foes: group `look_foe`, else team 1 of ActBox. A stage is a node (`tools/look_stage.gd`, or the main scene) with the actor in it; `look_for(move: String)` is called before it enters the tree.
+Only if it has them: `look_smear() -> CanvasItem` (draws the smear or the effects alone, may be a child of the body; without it what is new in the picture counts, and what hangs on the body and draws nothing at rest), `look_phase() -> String` (else `state().phase`), `look_frozen() -> bool` (else ActStep), `look_frame() -> String` (name of the baked picture that is shown), `look_busy() -> bool` (the move goes on), `look_camera() -> Vector2` (when the world is slid by hand), `look_held() -> Array` (nodes beside look_body() that draw the weapon in the hand). Foes: group `look_foe`, else team 1 of ActBox. A stage is a node (`tools/look_stage.gd`, or the main scene) with the actor in it; `look_for(move: String)` is called before it enters the tree.
 
 `facts.json` has the numbers, `faults` (the three gravest) and `hints` (the rest): [{id, step, says, grave, also}], and `not_measured`: what nobody could know. The limits (`LookMeasure.LIMITS`) are an opinion: they say where to look, a person decides.
+
+`facts.json` also has `feel_score` (`LookScore.of`: the hit from 0 to 100 by its weight, crowd or duel, the parts and the weakest; {} without a hit of kit action) and `controls` (`LookScore.forgiving`: how early, how late, in ms). The aims and where each comes from stand at the top of `look/look_score.gd`.
 
 ## Shapes that several parts share
 Fixed before the parts were built; change one only with all that read it.
