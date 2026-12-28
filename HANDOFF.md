@@ -1,6 +1,6 @@
 # Handoff: Remi 2D and 3D Studio 🐸
 
-As of 28 December 2026. It takes the place of the one of 23 December (still in git; [REMI-STUDIO.md](REMI-STUDIO.md) and [PLAN.md](PLAN.md) are plans of that time, not the state of today). Read this page, then [AGENTS.md](AGENTS.md), then only the sections it names for your job.
+As of 28 December 2026, 12:00 UTC. It takes the place of the one of 23 December (still in git; [REMI-STUDIO.md](REMI-STUDIO.md) and [PLAN.md](PLAN.md) are plans of that time, not the state of today). Read this page, then [AGENTS.md](AGENTS.md), then only the sections it names for your job.
 
 **What it is:** a studio for 2D and 3D games in Godot 4.7: a handbook, tested kits, starters, and Remi, a web page (`web/remi`) on which anybody makes a small game. Art comes out of formulas (Python, Blender), sound out of numbers.
 
@@ -15,17 +15,47 @@ As of 28 December 2026. It takes the place of the one of 23 December (still in g
 - The accepted look: arcade fighters of the 1990s in pixels, thin dark line, few white lights, solid as if 3D. Do not change it. Every move is filmed, looked at enlarged, mended, filmed again.
 - The repo is public: nothing private goes in.
 
-## Done
+## Done and on main
 - Five kinds of 2D game, nine heroes in the arcade look with sheets for each way of playing, hands with fingers for heroes and foes, a weapon picker.
-- Ten combos, held guard, blows thrown back (`starters/side-action/game/combos.gd`); arts (`arts.gd`): all of them in side-action and castle, some in run-shoot and endless-run (`ARTS` in their `data.gd`), four as blows of the duel (`bout.gd`).
+- Ten combos, held guard, blows thrown back (`starters/side-action/game/combos.gd`); arts (`arts.gd`) in every 2D kind (`ARTS` in their `data.gd`), four as blows of the duel (`bout.gd`).
+- **3D on the page** (#46): `web/remi/page/3d.html`, four heroes, three lands, day, evening, night. Bodies light enough for phones (`toon.gd`, `tools/pictures/figure/lighten.py`).
+- The owner on 28 December, after the pictures of the 3D page and of /connect: "its good i like it the design". Leave both looks as they are.
+
+## Open pull requests, in the order to merge
+A reviewing session merges, on the owner's yes. Look at GitHub for what has happened since.
+
+| | What | State when this was written |
+|---|---|---|
+| #50 | Godot crashed now and then while baking on many threads. It can turn any other proof red until it is in | approved by the reviewer, waits for a green proof |
+| #49 | tests of the tools, the example in `help tool=game` | approved, waits for a green proof |
+| #47 | `tools/connect.js`: one line connects the tools to seven AI apps | main joined; waits for proof and the owner's yes |
+| #48 | the page /connect with a film; stands on #47 | the same |
+| #51 | `test playtest`: a test player plays a hundred times; stands on #49 | new, not reviewed |
+
+After #50 is in: join main into #47, #48, #51. #47 to #51 were never tried on Mac or Windows, nor inside a real AI app.
 
 ## Next, in this order
-1. **3D on the page.** Branch `claude/three-on-page`: a page with four heroes, three isles, colours and dials; it lacks the build, the way in from the main page, and tests. The 3D engine (8 MB) loads only when somebody picks 3D. Measure with `web/room3d`.
-2. **Five looks in `starters/adventure`:** light shafts, PBR surfaces out of numbers, water that mirrors, haze, blur. They work in one scene: branch `claude/five-looks`, `proof/vista`.
-3. **Small mends in `adventure`:** foes 2 m from things, what stands before the camera fades, several greens and a path.
-4. **Then:** heroes of one's own, more sound and music out of numbers, places by code, finished apps.
+**The goal, in the owner's words:** "a game studio that proofs it works. That completes the game". **The rule:** "Every new tool must help the one boss. If it doesn't, it waits." **The one boss:** a jazz musician in 2D, three phases, parried on the beat, with the weight of a big fighting game in every hit. Each number is a small pull request of its own, tests first.
 
-Branches: `claude/paintings` (hero sheets in full colour, moves as bones, desk scripts, never merge), `films/new-art` (pictures and films).
+1. **Finish `playtest`** (#51). In the duel a "good" player wins no more often than a "usual" one (17 and 19 of 20; the usual one 90 of 100): find out whether the skill model or the duel has a hole, before its numbers mean anything. Its own `tests/bot.gd` has slow eyes and a guard of its own. Then run-and-shoot and endless-run. The usual player wins nearly always (castle 96 of 100): show numbers and films first, change no difficulty before that.
+2. **`look score`:** one number for the feel of a hit out of measured facts (startup, freeze, shake, spark, sound), by kind of game, the weakest thing named, before and after; and forgiving controls in ms (a press too early, a jump too late, the parry window). Say where each aim comes from.
+3. **`add hero`, `add foe`:** into a game by one call, with moves, sounds and tests. A foe warns before it strikes.
+4. **`design boss`,** the jazz musician as its proof. A list of beats (JSON: bpm, bars, each beat and accent in ms), the first jazz piece by code in three strengths without a gap, the delay of sound on web and phones measured or tapped by the player. The usual test player wins 30 to 70 of 100, never by standing still or mashing. **Gray boxes first: the owner plays it before any art is made.**
+5. `design level`: rooms from words, proved by the test player.
+6. Easy mode and colours for the colour-blind in every starter.
+7. Story scenes, on the kit `tale`.
+8. FSR 2.2 for 3D on PC: it works only in Forward+. Web, phones and 2D stay as they are.
+9. A guide for agents, "from a sentence to a finished boss", tried by a fresh agent.
+
+**Before 3 and 4 make room:** the list of tools that every app loads may have 14 000 characters and has 13 989 (#51).
+**Later, for 3D:** the arcade look for the 3D heroes, and the five looks (light shafts, mirrors in water, haze, blur; branch `claude/five-looks`).
+**Not here:** a score for art, players' numbers, boards, the director. Comet Kit is built by others. Builders do not touch `.github`.
+
+**Small things asked for and not done:** a text for Godot's makers about the crash, as a file for the owner, posted by nobody (the project that shows it: branch `claude/paintings`, `tools/session-28-december/crash`); two lines for the workflow (`node --test tools/connect.test.mjs`, `node --test tools/godot/tests/*.test.mjs`), which wait for the owner; maybe one 3D hero as a single GLB for Comet Kit's page (`web/remi/godot3d/people/` has them, 700 KB each).
+
+**Only the owner can check:** all buttons on a real phone, upright and sideways; still smooth after five minutes, 2D and 3D; music and hits by ear; the connect line on a Mac or Windows computer.
+
+Branches: `claude/paintings` (hero sheets in full colour, moves as bones, desk scripts, helpers of 28 December; never merge), `films/new-art` (pictures and films).
 
 ## Painting a sheet
 Needs Blender as a Python module (`node tools/setup.mjs blender`) and Python 3.13; Blender's folder must be in `PYTHONPATH`. On 4 cores side-action took 10 to 12 minutes for one hero. `bones/` is on `claude/paintings`.
@@ -53,6 +83,8 @@ node --test design/source/archive.test.js                               # the ZI
 The full proof on GitHub takes about 25 minutes.
 
 ## Traps
+- A copy of the studio may have 40 MB and has 39.7: something new and big needs a line in `.gitattributes` and the command that makes it anew (`design/source/archive.test.js`).
+- Untyped sums on many threads can crash Godot 4.7.2 at their very first run (#50): do the first one alone.
 - The web needs Godot's Compatibility renderer: no built-in volumetric fog, no built-in depth of field. Use the shaders of `proof/vista`.
 - After a change in `game/moves.gd` the hero's sheet no longer fits and `test_base` turns red: write the bones down anew, paint, pack.
 - A sheet needs **all** its clips: once the Wanderer was packed without his kicks. Every side-action sheet of the page has 57 moves, 703 pictures.
