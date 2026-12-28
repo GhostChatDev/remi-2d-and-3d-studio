@@ -20,23 +20,10 @@ As of 28 December 2026. It takes the place of the one of 23 December (still in g
 - Ten combos, held guard, blows thrown back (`starters/side-action/game/combos.gd`); arts (`arts.gd`): all of them in side-action and castle, some in run-shoot and endless-run (`ARTS` in their `data.gd`), four as blows of the duel (`bout.gd`).
 
 ## Next, in this order
-**The goal, in the owner's words:** "a game studio that proofs it works. That completes the game". **The rule:** "Every new tool must help the one boss. If it doesn't, it waits." **The one boss:** a jazz musician in 2D, three phases, parried on the beat, with the weight of a big fighting game in every hit.
-
-Each number is a small pull request of its own, tests first.
-1. 3D on the page (#46).
-2. The two red tests in `tools/godot/tests`.
-3. Connect Remi: the command (#47), then the page `/connect` (#48).
-4. `playtest run`: a bot plays N times without a screen, with seeds and three skills; a report in plain words: won how often, died where and by what, how long, stuck places, buttons never used, too hard or too easy. Standing still must never win. First castle, side-action, duel.
-5. `look score`: one number for the feel of a hit out of measured facts, by kind of game, the weakest thing named; and forgiving controls in ms (a press too early, a jump too late, the parry window).
-6. `add hero`, `add foe`: into a game by one call, with moves, sounds, tests. A foe warns before it strikes.
-7. `design boss`, the jazz musician as its proof. A list of beats (JSON: bpm, bars, each beat and accent in ms), the first jazz piece by code in three strengths, the delay of sound on web and phones measured or tapped by the player. The bot of usual skill wins 30 to 70 of 100, never by standing still or mashing. Gray boxes first: the owner plays it before any art is made.
-8. `design level`: rooms from words, proved by the bot.
-9. Easy mode and colours for the colour-blind in every starter.
-10. Story scenes, on the kit `tale`.
-11. FSR 2.2 for 3D on PC: it works only in Forward+. Web, phones and 2D stay as they are.
-12. A guide for agents, "from a sentence to a finished boss", tried by a fresh agent.
-
-Not here: a score for art, one style sheet, players' numbers, boards, the director. Comet Kit is built by others. Workflow files are not touched by builders.
+1. **3D on the page.** Branch `claude/three-on-page`: a page with four heroes, three isles, colours and dials; it lacks the build, the way in from the main page, and tests. The 3D engine (8 MB) loads only when somebody picks 3D. Measure with `web/room3d`.
+2. **Five looks in `starters/adventure`:** light shafts, PBR surfaces out of numbers, water that mirrors, haze, blur. They work in one scene: branch `claude/five-looks`, `proof/vista`.
+3. **Small mends in `adventure`:** foes 2 m from things, what stands before the camera fades, several greens and a path.
+4. **Then:** heroes of one's own, more sound and music out of numbers, places by code, finished apps.
 
 Branches: `claude/paintings` (hero sheets in full colour, moves as bones, desk scripts, never merge), `films/new-art` (pictures and films).
 
