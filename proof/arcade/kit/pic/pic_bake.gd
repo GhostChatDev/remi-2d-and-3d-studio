@@ -54,7 +54,11 @@ static func bake(pack: PicPack, how: Dictionary = {}) -> Dictionary:
 	var cuts: Array[Array] = []                    # [image, place of the feet in it]
 	cuts.resize(jobs.size())
 	var work := func(i: int) -> void: cuts[i] = _picture(shape, jobs[i], ink, book)
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(work, jobs.size(), -1, true))
+	# The first one alone: Godot 4.7 remembers at the first run of a sum with untyped numbers what they were, and crashes now and then when two threads do that at once.
+	if jobs.size() > 0:
+		work.call(0)
+	if jobs.size() > 1:
+		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: work.call(i + 1), jobs.size() - 1, -1, true))
 	return _pack(cuts, places, json, WIDE if hard else WIDEST).merged({"notes": ink.notes if hard else []})
 
 

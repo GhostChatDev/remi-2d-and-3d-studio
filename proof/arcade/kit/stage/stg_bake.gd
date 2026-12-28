@@ -48,7 +48,11 @@ static func bake(place: Dictionary) -> Dictionary:
 				jobs.append({"name": out.name, "layer": l})
 			json.layers.append(out)
 		var work := func(i: int) -> void: _paint(jobs[i], json)
-		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(work, jobs.size(), -1, true))
+		# The first one alone: Godot 4.7 remembers at the first run of a sum with untyped numbers what they were, and crashes now and then when two threads do that at once.
+		if jobs.size() > 0:
+			work.call(0)
+		if jobs.size() > 1:
+			WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: work.call(i + 1), jobs.size() - 1, -1, true))
 		for j in jobs:
 			images[j.name] = j.image
 			for p: String in j.problems:
@@ -57,11 +61,19 @@ static func bake(place: Dictionary) -> Dictionary:
 
 
 static func width_of(json: Dictionary, layer: Dictionary) -> int:
-	return int(layer.get("wide", ceili(json.picture[0] + (json.size[0] - json.picture[0]) * float(layer.get("depth", 1.0)))))
+	return int(layer.get("wide", ceili(_part(json, layer, 0))))
 
 
 static func height_of(json: Dictionary, layer: Dictionary) -> int:
-	return ceili(json.picture[1] + maxf(json.size[1] - json.picture[1], 0.0) * float(layer.get("depth", 1.0)))
+	return ceili(_part(json, layer, 1))
+
+
+## How much of the room a layer shows, 0 across, 1 down. Every number has its type: see where the threads start.
+static func _part(json: Dictionary, layer: Dictionary, axis: int) -> float:
+	var picture: float = json.picture[axis]
+	var room: float = json.size[axis]
+	var depth: float = layer.get("depth", 1.0)
+	return picture + (room - picture if axis == 0 else maxf(room - picture, 0.0)) * depth
 
 
 static func _paint(job: Dictionary, json: Dictionary) -> void:
