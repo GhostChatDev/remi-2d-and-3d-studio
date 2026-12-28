@@ -30,9 +30,16 @@ test('standing still and mashing never win: that is red', () => {
   const mash = report([...many(9, 'usual', 'won'), ...many(5, 'masher', 'won'), ...many(5, 'masher', 'lost')]); assert.ok(mash.red); assert.match(mash.text, /RED: who presses anything without looking wins 5 of 10/);
 });
 
+test('dull stretches, one button for everything, and which seeds to watch', () => {
+  const { text } = report([round('usual', 'won', { dull: 14, dull_at: [20, 9], seed: 4, pressed: { attack: 96, dash: 2, special: 2 } }), round('usual', 'lost', { seed: 7 })]);
+  assert.match(text, /longest time in which nothing happens: 14 s near sign 20, row 9 \(seed 4\)/); assert.match(text, /96 of 100 presses in the rounds he won are attack: one button is enough/); assert.match(text, /to watch: seed 7/); assert.match(text, /our own guess, not measured on people/);
+  assert.doesNotMatch(report([round('usual', 'won', { dull: 3, dull_at: [1, 1], pressed: { attack: 8, dash: 2 } })]).text, /nothing happens|one button/);
+});
+
 test('a new game is played, the same seeds are the same rounds, and another project is told what is missing', { skip: !inStudio && 'needs the starters of the studio' }, () => {
   const root = join(folder(), 'g'), { kits } = starter('side-action', root); for (const kit of withNeeds(kitsOf(STUDIO), kits)) copyIn(join(STUDIO, KITS, kit), join(root, 'kit', kit));
   const go = () => cli(['--project', root, 'test', 'playtest', 'times=4', 'skill=usual', 'limit=60']), one = go(), bare = (t) => t.replace(/ in \d+ s\. The same/, '');
   assert.equal(one.code, 0, one.text); assert.match(one.text, /a usual player: won [34] of 4/); assert.match(one.text, /who only stands there does not win/); assert.match(one.text, /6 rounds, seeds 1 to 4/); assert.equal(bare(go().text), bare(one.text));
+  const who = cli(['--project', root, 'test', 'playtest', 'skill=best']); assert.equal(who.code, 2, who.text); assert.match(who.text, /There is: new, usual, good, all/);
   rmSync(join(root, 'tests/bot.gd')); const no = go(); assert.equal(no.code, 1); assert.match(no.text, /Here is no tests\/bot\.gd/);
 });

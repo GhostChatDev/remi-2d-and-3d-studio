@@ -81,6 +81,10 @@ func _round(main: GDScript, who: String, number: int) -> Dictionary:
 	var stuck: Array = []
 	var at: Vector2 = _hero.position
 	var since := 0
+	var foes := _foe_health()
+	var quiet := 0                      # steps since somebody was hit or he went on
+	var dull := 0
+	var dull_at: Array = []
 	var n := 0
 	while n < int(float(_want.limit) * 60.0) and _game.mode == play:
 		await physics_frame
@@ -88,6 +92,13 @@ func _round(main: GDScript, who: String, number: int) -> Dictionary:
 		var hp := _health()
 		if hp < _hp:
 			_hurt.append({"by": _by(), "at": _sign(), "n": snappedf(_hp - hp, 0.1), "s": snappedf(n / 60.0, 0.1)})
+		var left := _foe_health()
+		if hp < _hp or left < foes or _hero.position.distance_to(at) > _hero.size.y * 3.0:
+			quiet = n
+		elif n - quiet > dull:
+			dull = n - quiet
+			dull_at = _sign()
+		foes = left
 		_hp = hp
 		if _hero.position.distance_to(at) > _hero.size.y * 3.0 or _near():
 			at = _hero.position
@@ -95,7 +106,7 @@ func _round(main: GDScript, who: String, number: int) -> Dictionary:
 		elif n - since == int(STUCK * 60.0):
 			stuck.append(_sign())
 	var modes: Dictionary = main.get_script_constant_map().Mode
-	var out := {"who": who, "seed": number, "end": "won" if _game.mode == modes.WON else "lost" if _game.mode == modes.LOST else "time", "s": snappedf(n / 60.0, 0.1), "hp": _health(), "at": _sign(), "hurt": _hurt, "stuck": stuck, "pressed": _pressed, "full": _full(), "duel": _room.get("sim") != null}
+	var out := {"who": who, "seed": number, "end": "won" if _game.mode == modes.WON else "lost" if _game.mode == modes.LOST else "time", "s": snappedf(n / 60.0, 0.1), "hp": _health(), "at": _sign(), "hurt": _hurt, "stuck": stuck, "pressed": _pressed, "full": _full(), "duel": _room.get("sim") != null, "dull": snappedf(dull / 60.0, 0.1), "dull_at": dull_at}
 	_game.queue_free()
 	_game = null
 	_bot = null
@@ -185,6 +196,14 @@ func _health() -> float:
 func _full() -> float:
 	var sim: Variant = _room.get("sim")
 	return float(sim.fighters[0].data.hp) if sim != null else float(_hero.feel.max_hp)
+
+
+## All that the others have left: when it falls, something happens.
+func _foe_health() -> float:
+	var sim: Variant = _room.get("sim")
+	if sim != null:
+		return float(sim.fighters[1].hp)
+	return _foes().reduce(func(sum: float, f: Variant) -> float: return sum + (float(f.hp) if is_instance_valid(f) else 0.0), 0.0)
 
 
 ## Is there somebody to fight?

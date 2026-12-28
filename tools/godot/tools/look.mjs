@@ -69,7 +69,7 @@ const DO = { type: 'array', items: 'string', says: 'what the hands do, as in gam
 
 export default {
   name: 'look',
-  says: 'Pictures without starting the game: one scene, one move with measured faults, before and after, a movie. After every visible change.',
+  says: 'Pictures of one scene, one move with measured faults, before and after, a movie. After every visible change.',
   ops: {
     scene: {
       says: 'A picture of any scene, with a camera and a light of ours when it has none.',

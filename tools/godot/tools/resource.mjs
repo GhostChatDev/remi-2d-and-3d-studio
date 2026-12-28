@@ -44,7 +44,7 @@ const more = { runs: true, breaks: true };
 
 export default {
   name: 'resource',
-  says: 'Files with a resource (.tres): materials, themes, SpriteFrames, curves, your own classes. One for a single scene is made there: {"new":"CircleShape2D","radius":6}.',
+  says: 'Resources (.tres): materials, themes, SpriteFrames, curves, your own classes. One for a single scene is made there: {"new":"CircleShape2D","radius":6}.',
   ops: {
     kinds: {
       says: 'With type its properties and their types; without, the classes there are.',

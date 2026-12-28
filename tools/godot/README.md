@@ -48,22 +48,22 @@ Ask `help` for the keys: the lists that the apps get are short on purpose. `help
 | Tool | For what | Ops; (r) runs code of the game |
 |---|---|---|
 | `help` | The full text for a tool or one op, with keys and an example. Ask it before you guess. | tool, op |
-| `handbook` | How to design and build a game well: feel, levels, art, sound, story, bosses, 3D, shipping. Ask routes for your job, then read only those. | find, read, routes |
-| `studio` | Makes a small new game that already plays, checks a whole game, adds tested kits: first and last step of the work. | kinds, new (r), check (r), kits, kit_add, shelf, shelf_add (r) |
-| `project` | The game as a whole: settings, keys and buttons, autoloads, files, text search, import, export. | info, get, set, inputs, input_set, input_remove, autoload_set, autoload_remove, files, search, import (r), broken (r), exports, export (r) |
+| `handbook` | How to make a good game: feel, levels, art, sound, story, bosses, 3D, shipping. Ask routes for your job; read only those. | find, read, routes |
+| `studio` | Makes a small new game that already plays, checks a whole game, adds tested kits: first and last step. | kinds, new (r), check (r), kits, kit_add, shelf, shelf_add (r) |
+| `project` | Settings, keys, autoloads, files, text search, import, export. | info, get, set, inputs, input_set, input_remove, autoload_set, autoload_remove, files, search, import (r), broken (r), exports, export (r) |
 | `script` | GDScript and shaders. check after every change: all errors and warnings in seconds, also a method that no class has. outline before you read a file. | check (r), outline, uses, rename (r) |
-| `docs` | The manual of the installed Godot. Look here before you use a name you are not sure of. | class, member, search |
+| `docs` | The manual of the installed Godot. Look here when you are not sure of a name. | class, member, search |
 | `scene` | Scenes: look, build, change, check. Steps are like {"do":"add","type":"Sprite2D","name":"Body","in":"Hero","set":{"position":[0,-8]}}. | tree, get, new (r), edit (r), check (r) |
-| `resource` | Files with a resource (.tres): materials, themes, SpriteFrames, curves, your own classes. One for a single scene is made there: {"new":"CircleShape2D","radius":6}. | kinds (r), get, new (r), set (r), frames (r), theme (r), gradient (r), curve (r), noise (r), material (r), shader_material (r) |
+| `resource` | Resources (.tres): materials, themes, SpriteFrames, curves, your own classes. One for a single scene is made there: {"new":"CircleShape2D","radius":6}. | kinds (r), get, new (r), set (r), frames (r), theme (r), gradient (r), curve (r), noise (r), material (r), shader_material (r) |
 | `animation` | Animations of an AnimationPlayer or of a library (.tres). A track: {"node":"Hero/Body","prop":"position","keys":[[0,[0,0]],[0.2,[0,-4],"out"]]}. | list, get, make (r), set (r), remove (r), check (r) |
 | `tiles` | Rooms as rows of signs: ["#....#", "######"], "." is empty. set_make makes the TileSet from a sheet and says which sign is which tile. | set_make (r), paint (r), read (r), autotile (r) |
 | `asset` | Pictures, sounds, models: measured facts, import settings, colours, the cells of a sheet. | info, slice, palette, import_get (r), import_set (r) |
 | `library` | Free photographed surfaces, skies, models (CC0), ready to use in the game. | find, get (r) |
 | `blender` | 3D models: from a recipe, facts, picture, to .glb, lighter, shade, sheet. | info, look, make, convert, lighten, bake, sheet, run (r) |
-| `game` | Plays the game as a player does: it waits between two calls, and you press, look and measure step by step. | start (r), stop, state, step (r), input (r), until (r), tree (r), get (r), set (r), call (r), eval (r), shot (r), strip (r), ui (r), click (r), scene (r), perf (r), record, replay (r), errors |
-| `look` | Pictures without starting the game: one scene, one move with measured faults, before and after, a movie. After every visible change. | scene (r), move (r), moves (r), compare, movie (r) |
-| `test` | Runs the tests: which are red, the failing lines, the times. After every change. | list, run (r), playtest (r) |
-| `editor` | The Godot editor that a person has open, only when they ask you in: what they see, changes with undo. | on, off, state, selection, open_scene (r), reload (r), edit (r), undo (r), save (r), shot |
+| `game` | Plays the game as a player does. It waits between two calls: press, look, measure. | start (r), stop, state, step (r), input (r), until (r), tree (r), get (r), set (r), call (r), eval (r), shot (r), strip (r), ui (r), click (r), scene (r), perf (r), record, replay (r), errors |
+| `look` | Pictures of one scene, one move with measured faults, before and after, a movie. After every visible change. | scene (r), move (r), moves (r), compare, movie (r) |
+| `test` | Runs the tests: what is red and why. After every change. playtest: is it too hard, and where? | list, run (r), playtest (r) |
+| `editor` | The Godot editor a person has open, only when they ask: see, change with undo. | on, off, state, selection, open_scene (r), reload (r), edit (r), undo (r), save (r), shot |
 <!-- end of tools -->
 
 ## Models, surfaces, skies
