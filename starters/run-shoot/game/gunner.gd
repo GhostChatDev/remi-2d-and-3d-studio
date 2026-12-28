@@ -64,8 +64,10 @@ func show_picture() -> void:
 	modulate = Color(2.6, 2.5, 2.3) if shines and not ActJuice.calm else (Color(1.5, 1.5, 1.45) if shines else Color.WHITE)
 
 
-## Somebody so near before him that a shot would have no way.
+## Somebody so near before him that a shot would have no way; or somebody who stands open, for the last word.
 func _face_to_face() -> bool:
+	if on_floor and may("end") and _beside(GameArts.BALANCE.reach, false, "open") != null:
+		return true
 	var b := box()
 	var near: int = GameKitchen.GUN.near
 	var r := Rect2i(b.position.x if facing > 0 else b.position.x - near, b.position.y, b.size.x + near, b.size.y)

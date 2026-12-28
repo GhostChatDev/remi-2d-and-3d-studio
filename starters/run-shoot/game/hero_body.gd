@@ -8,7 +8,7 @@ extends RefCounted
 ## Points are px on their bone, [x, y], the body looks right, y goes down. All words: kit/draw/drw_body.gd. All moves: kit/draw/drw_moves.gd.
 
 const BODY: Dictionary = {
-	"own_moves": GameAims.ALL,               # how he shoots: aims.gd
+	"own_moves": GameAims.ALL, "own_poses": GameMoves.POSES,               # how he shoots, guard and arts: aims.gd
 	"line": "#24102c",                  # round everything: dark, but never black
 	"touch": "#fffaf0",                 # a few white touches beside that line, where the light falls
 	"head_still": {"at": 4, "till": 30, "step": 45, "px": [0.16, 0.97], "lies": [-48, 66]},      # the same face in every picture, px for px; only a real fall turns the head

@@ -76,8 +76,8 @@
    "says": "he runs by himself, you jump and cut",
    "since": 2,
    "room": false,
-   "canvas": "Your game. He runs by himself. Z or space jumps, once more in the air, X cuts.",
-   "keys": "He runs by himself. Z or space jumps, once more in the air, X cuts",
+   "canvas": "Your game. He runs by himself. Z or space jumps, once more in the air, X cuts, hold it for a great one, V kicks in the air.",
+   "keys": "He runs by himself. Z or space jumps, once more in the air, X cuts, hold it for a great one, V kicks in the air",
    "road": {
     "foes": [
      "Foes",
@@ -184,8 +184,8 @@
    "room": true,
    "wide": 120,
    "open": true,
-   "canvas": "Your game. Arrows walk and point, eight ways. Z or space jumps, X shoots, hold it for a big one, C dashes.",
-   "keys": "Arrows walk and point, Z or space jumps, X shoots, hold it for a big one, C dashes",
+   "canvas": "Your game. Arrows walk and point, eight ways. Z or space jumps, X shoots, hold it for a big one, C dashes, F guards.",
+   "keys": "Arrows walk and point, Z or space jumps, X shoots, hold it for a big one, C dashes, F guards",
    "signs": {
     "f": [
      "kettle",
@@ -698,8 +698,8 @@
    "says": "guard, strike, two rounds",
    "since": 5,
    "room": false,
-   "canvas": "Your game. Arrows walk and jump. X cuts, C cuts hard, F guards, V throws.",
-   "keys": "Arrows walk and jump. X cuts, C cuts hard, F guards, V throws",
+   "canvas": "Your game. Arrows walk and jump. X cuts, C cuts hard, F guards, V throws, or kicks in the air.",
+   "keys": "Arrows walk and jump. X cuts, C cuts hard, F guards, V throws, or kicks in the air",
    "bout": {
     "rival": [
      "The rival",

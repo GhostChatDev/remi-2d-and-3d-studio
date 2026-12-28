@@ -23,6 +23,18 @@ A blow is a line in `MOVES` (write a whole line of the preset anew, its name dec
 
 Film it, before and after: `node tools/godot/cli.mjs look move combo`, then look at `look_film/combo/film.png`.
 
+## The arts
+Numbers in `game/arts.gd`. A game that shall have only some of them names them in `game/data.gd`: `const ARTS := ["weave", "end"]`.
+
+| Buttons | What he does |
+|---|---|
+| F held, then down or up | under the blow, or back from it (`WEAVE`) |
+| F held, then X or V beside a foe | a throw over him, or a shove |
+| X or V beside a foe that stands open | the last word; three blows thrown back open it (`BALANCE`) |
+| V over a foe that lies there | a fist to the ground |
+| X held and let go | the drawn cut, longer is harder (`SHEATH`) |
+| V in the air | a kick all round |
+
 ## The room
 `ROOM` is drawn with letters: `#` wall, `-` plank, `^` spikes, `f` foe, `o` coin, `G` the light. Put three `f` side by side. Then dig a pit and lay spikes in it.
 The digits are the way of the test player: move them when the way changes.

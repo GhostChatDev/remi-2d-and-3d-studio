@@ -147,7 +147,7 @@
   var kind = '';
   function dress() {
     if (kind === C.kind(now)) return;
-    var first = !kind; kind = C.kind(now); document.body.dataset.kind = kind; by('canvas').setAttribute('aria-label', all.games[kind].canvas); var hit = by('pad').querySelector('[data-act=attack]'); if (hit) hit.setAttribute('aria-label', now.gun ? 'Shoot' : 'Hit');
+    var first = !kind; kind = C.kind(now); document.body.dataset.kind = kind; by('canvas').setAttribute('aria-label', all.games[kind].canvas); var hit = by('pad').querySelector('[data-act=attack]'); if (hit) hit.setAttribute('aria-label', now.gun ? 'Shoot' : 'Hit'); var hard = by('pad').querySelector('[data-act=shoot]'); if (hard) hard.setAttribute('aria-label', now.bout ? 'Throw' : runs() ? 'Kick' : 'Heavy');
     by('ideas').textContent = '';
     (now.bout ? ['A better rival', 'An easier rival', 'Longer rounds', 'A narrow stage', 'Make it evening', 'Back to a room'] : runs() ? ['More boxes', 'No spikes', 'Make it night', 'Jump higher', 'Blue hero', 'Back to a room'] : now.gun ? ['Shoot faster', 'Heavier shots', 'One more flyer', 'A weaker boss', 'Make it evening', 'Back to a room'] : now.halls ? ['Higher second jump', 'Weaker foes', 'One more umbrella', 'One more seat', 'Make it evening', 'Back to a room'] : ['Make it night', 'Make it an endless run', 'Make it run and shoot', 'Make it a castle', 'Make it a duel', 'Jump higher', 'More foes', 'Blue hero', 'Call it Moss Bell']).forEach(function (t) { by('ideas').append(Remi.tools.el('button', { type: 'button', text: t, onclick: function () { wish(t); } })); });
     if (first) return;

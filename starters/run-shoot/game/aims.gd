@@ -64,4 +64,14 @@ const ALL: Dictionary = {
 		[-1, {"from": "floating", "lean": 26, "curl": 16, "twist": 0.6, "hand_n": [0.34, 0.92], "hand_f": [-0.86, -0.30], "blade": 90, "reach": 0.55, "neck": 4, "look": 34, "foot_n": [-0.48, -0.70, 76], "foot_f": [0.06, -0.92, 40]}],
 		[0, {"from": "floating", "hip": [0, -1.40], "lean": 20, "curl": 12, "twist": 0.4, "hand_n": [0.36, 0.56], "hand_f": [-0.90, -0.50], "blade": 84, "reach": 0.55, "neck": 4, "look": 32, "foot_n": [-0.48, -0.84, 76], "foot_f": [0.06, -1.04, 40]}],
 		[5, {"from": "floating", "lean": 26, "curl": 16, "twist": 0.6, "hand_n": [0.34, 0.92], "hand_f": [-0.86, -0.30], "blade": 90, "reach": 0.55, "neck": 4, "look": 34, "foot_n": [-0.48, -0.70, 76], "foot_f": [0.06, -0.92, 40]}, "out"]]},
+	# Guard and arts out of moves.gd, for whoever comes too near:
+	"turn_away": GameMoves.ALL.turn_away,
+	"turned": GameMoves.ALL.turned,
+	"hold_guard": GameMoves.ALL.hold_guard,
+	"held_blow": GameMoves.ALL.held_blow,
+	"duck_under": GameMoves.ALL.duck_under,
+	"lean_back": GameMoves.ALL.lean_back,
+	"hip_throw": GameMoves.ALL.hip_throw,
+	"shove": GameMoves.ALL.shove,
+	"run_through": GameMoves.ALL.run_through,
 }

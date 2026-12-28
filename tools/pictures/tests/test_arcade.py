@@ -64,5 +64,26 @@ class Arcade(unittest.TestCase):
         self.assertEqual([now["tip"][0] - now["hand"][0], now["tip"][1] - now["hand"][1]], [10.0, 0.0], "the weapon reaches as far as before")
 
 
+@unittest.skipIf(MISSING, f"needs {MISSING}")
+class Join(unittest.TestCase):
+    """A move goes from one sheet to another, dot for dot, and what was there stays."""
+
+    def test_a_move_goes_over(self):
+        import numpy as np
+        from PIL import Image
+        import join
+        with tempfile.TemporaryDirectory() as box:
+            for name, clip, c in (("one", "run", 40), ("two", "kick", 200)):
+                a = np.zeros((30, 50, 4), np.uint8); a[2:12, 3:23] = [c, 254, 1, 255]; a[4, 5] = [c, 9, 9, 255]
+                Image.fromarray(a).save(f"{box}/{name}.png")
+                pathlib.Path(f"{box}/{name}.json").write_text(json.dumps({"grain": 2, "height_px": 80, "body": name, "clips": {clip: {"active": [[3, 2, 20, 10, 8, 9]]}}, "points": {clip: {"active": [{"hand": [1, 2]}]}}, "steps": {clip: 4}}))
+            self.assertIn("has no", join.join(f"{box}/one", f"{box}/two", ["fly"]))
+            self.assertEqual(join.join(f"{box}/one", f"{box}/two", ["kick"], "new"), "")
+            now = json.loads(pathlib.Path(f"{box}/one.json").read_text()); im = np.array(Image.open(f"{box}/one.png").convert("RGBA"))
+            self.assertEqual([now["body"], sorted(now["clips"]), now["clips"]["run"]["active"], now["steps"]["kick"], now["points"]["kick"]["active"][0]["hand"]], ["new", ["kick", "run"], [[3, 2, 20, 10, 8, 9]], 4, [1, 2]])
+            x, y, w, h, fx, fy = now["clips"]["kick"]["active"][0]; self.assertEqual((w, h, fx, fy), (20, 10, 8, 9))
+            self.assertTrue((im[y:y + h, x:x + w, 0] == 200).all() and tuple(im[y + 2, x + 2]) == (200, 9, 9, 255) and tuple(im[2, 3]) == (40, 254, 1, 255) and im[0, 0, 3] == 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -59,7 +59,7 @@ func _open(id: String) -> void:
 
 ## One foe behind him, one before him, both alive and well, and what he did before is forgotten.
 func _place() -> void:
-	hero.place(Vector2(900, game.room.map.spawn("P").y))
+	hero.place(preload("test_arts.gd").flat(game.room.map.spawn("P"), 230))
 	hero.facing = 1
 	hero.vel = Vector2.ZERO
 	for i in 2:

@@ -31,6 +31,9 @@ const MOVES: Array[Dictionary] = [
 		"freeze": 12, "shake": 0.24, "still": true, "cancel_hit": {"dash": 24, "jump": 24}},
 ]
 
+## Of the arts (arts.gd) those that fit a run: X held and let go is the drawn cut, V in the air a kick all round.
+const ARTS: Array[String] = ["draw", "wheel"]
+
 ## What he holds: a name in game/arms.json. How it fights: game/armory.gd.
 static var WEAPON: String = "saber"
 static var INK: Array = []                           # five colours, dark to light, for what is orange on it; none: as it is drawn
@@ -60,13 +63,13 @@ const HINTS: Dictionary = {
 ## The words on the title and at the end. keys: which button does what, in small letters below the name; "" for none.
 ## _touch: the same for whoever plays with thumbs.
 const WORDS: Dictionary = {
-	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "JUMP, AND ONCE MORE IN THE AIR     X CUT     ESC PAUSE",
+	"begin": "PRESS JUMP  (Z, SPACE OR A)", "keys": "JUMP, TWICE IN THE AIR   X CUT, HOLD IT FOR A GREAT ONE   V KICK IN THE AIR",
 	"won": "YOU ARE THERE", "lost": "WHAT A RUN", "again": "JUMP: AGAIN", "best": "BEST", "new": "THE FARTHEST SO FAR",
 	"begin_touch": "TAP TO PLAY", "keys_touch": "", "again_touch": "TAP: AGAIN",
 }
 
 ## The buttons on a phone, each one of a controller with the word that stands on it (kit/touch/tch_layout.gd): the way to walk and pause come by themselves.
-const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"]]
+const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["Y", "KICK"]]
 
 const THINGS: Array = []                             # drawings that stand in the room: game/thing.gd
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none

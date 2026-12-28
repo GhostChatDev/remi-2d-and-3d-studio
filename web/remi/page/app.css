@@ -260,10 +260,10 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
 
-/* Kinds of game: a picture out of each. He runs by himself: thumbs only jump and hit. */
+/* Kinds of game: a picture out of each. He runs by himself: thumbs only jump, hit and kick. */
 .kind { scroll-margin-top: 72px; }
 .kind img { display: block; width: calc(100% + 20px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -8px -10px 6px; image-rendering: pixelated; }
-[data-kind="endless-run"] .thumb:not([data-act="jump"]):not([data-act="attack"]) { display: none; }
+[data-kind="endless-run"] .thumb:not([data-act="jump"]):not([data-act="attack"]):not([data-act="shoot"]) { display: none; }
 /* Whoever shoots points eight ways: one ring for the left thumb, and Hit is called Shoot. */
 .thumb.ring, .thumb .shoots { display: none; }
 [data-kind="run-shoot"] .thumb.ring { display: block; background: rgba(16, 36, 31, 0.34); color: #fff3d9; }
@@ -273,11 +273,12 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 .thumb.ring i:nth-child(1) { left: -104px; } .thumb.ring i:nth-child(2) { right: -104px; } .thumb.ring i:nth-child(3) { top: -104px; } .thumb.ring i:nth-child(4) { bottom: -104px; }
 .thumb.ring[data-way~="left"] i:nth-child(1), .thumb.ring[data-way~="right"] i:nth-child(2), .thumb.ring[data-way~="up"] i:nth-child(3), .thumb.ring[data-way~="down"] i:nth-child(4) { color: #ffd15c; opacity: 1; }
 /* A duel: the ring walks, ducks and jumps, and four blows lie under the other thumb. */
-.thumb .cuts, .thumb:is([data-act="shoot"], [data-act="special"]) { display: none; }
+.thumb .cuts, .thumb .kicks, .thumb:is([data-act="shoot"], [data-act="special"]) { display: none; }
 [data-kind="duel"] .thumb:is([data-act="shoot"], [data-act="special"]) { display: flex; }
-/* In the room: the heavy blow right over the light one, for one thumb plays rows of both (game/combos.gd). Above it guard. */
-:is([data-kind="side-action"], [data-kind="castle"]) .thumb[data-act="shoot"] { display: flex; width: 66px !important; height: 66px !important; bottom: calc(var(--low) + 106px) !important; right: calc(max(18px, env(safe-area-inset-right)) + 95px) !important; font-size: 13px; }
-:is([data-kind="side-action"], [data-kind="castle"]) .thumb[data-act="special"] { display: flex; width: 62px !important; height: 62px !important; bottom: calc(var(--low) + 180px) !important; right: calc(max(18px, env(safe-area-inset-right)) + 66px) !important; font-size: 13px; }
+/* In the room: the heavy blow right over the light one, for one thumb plays rows of both (game/combos.gd). Above it guard. Who runs kicks there, who shoots has only guard. */
+[data-kind="endless-run"] .thumb .kicks { display: inline; } [data-kind="endless-run"] .thumb[data-act="shoot"] .hits { display: none; }
+:is([data-kind="side-action"], [data-kind="castle"], [data-kind="endless-run"]) .thumb[data-act="shoot"] { display: flex; width: 66px !important; height: 66px !important; bottom: calc(var(--low) + 106px) !important; right: calc(max(18px, env(safe-area-inset-right)) + 95px) !important; font-size: 13px; }
+:is([data-kind="side-action"], [data-kind="castle"], [data-kind="run-shoot"]) .thumb[data-act="special"] { display: flex; width: 62px !important; height: 62px !important; bottom: calc(var(--low) + 180px) !important; right: calc(max(18px, env(safe-area-inset-right)) + 66px) !important; font-size: 13px; }
 [data-kind="duel"] .thumb.ring { display: block; background: rgba(16, 36, 31, 0.34); color: #fff3d9; }
 [data-kind="duel"] .thumb:is([data-act="left"], [data-act="right"], [data-act="up"], [data-act="down"], [data-act="jump"]), [data-kind="duel"] .thumb .hits { display: none; }
 [data-kind="duel"] .thumb .cuts { display: inline; }
@@ -290,8 +291,8 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 }
 /* Held sideways the picture fills the phone: the buttons lie in one row on the ground, under everybody's feet, so nobody who comes from the right is behind them. */
 @media (orientation: landscape) and (max-height: 500px) {
-  [data-kind="run-shoot"] .thumb:is([data-act="jump"], [data-act="attack"], [data-act="dash"]) { --side: max(14px, env(safe-area-inset-right)); width: min(64px, 17.5vh) !important; height: min(64px, 17.5vh) !important; bottom: max(3px, env(safe-area-inset-bottom) / 2) !important; }
-  [data-kind="run-shoot"] .thumb[data-act="jump"] { right: var(--side) !important; } [data-kind="run-shoot"] .thumb[data-act="attack"] { right: calc(var(--side) + 74px) !important; } [data-kind="run-shoot"] .thumb[data-act="dash"] { right: calc(var(--side) + 148px) !important; }
+  [data-kind="run-shoot"] .thumb:is([data-act="jump"], [data-act="attack"], [data-act="dash"], [data-act="special"]) { --side: max(14px, env(safe-area-inset-right)); width: min(64px, 17.5vh) !important; height: min(64px, 17.5vh) !important; bottom: max(3px, env(safe-area-inset-bottom) / 2) !important; }
+  [data-kind="run-shoot"] .thumb[data-act="jump"] { right: var(--side) !important; } [data-kind="run-shoot"] .thumb[data-act="attack"] { right: calc(var(--side) + 74px) !important; } [data-kind="run-shoot"] .thumb[data-act="dash"] { right: calc(var(--side) + 148px) !important; } [data-kind="run-shoot"] .thumb[data-act="special"] { right: calc(var(--side) + 222px) !important; }
   [data-kind="run-shoot"] .thumb.ring { width: 132px !important; height: 132px !important; bottom: max(3px, env(safe-area-inset-bottom) / 2) !important; }
   .thumb.ring i:nth-child(1) { left: -84px; } .thumb.ring i:nth-child(2) { right: -84px; } .thumb.ring i:nth-child(3) { top: -84px; } .thumb.ring i:nth-child(4) { bottom: -84px; }
 }
@@ -402,3 +403,10 @@ body:not(.playing) .frame:has(#canvas:focus-visible) { box-shadow: 0 0 0 3px var
 .tourRow { display: flex; gap: 8px; margin-top: 12px; } .tourRow .skipTour { margin-right: auto; } .tourRow button { min-height: 44px; padding: 8px 16px; }
 @media (max-height: 420px) { .tour { width: min(430px, 58vw); padding: 8px 12px; } .tour #tourSays { margin-top: 2px; font-size: 15px; line-height: 1.3; } .tourRow { margin-top: 6px; } }
 .calm .tourRing { transition: none; } @media (prefers-reduced-motion: reduce) { .tourRing { transition: none; } }
+/* A very narrow phone: the left thumb gets a little less, so that nothing lies over the blows. */
+@media (max-width: 345px) and (orientation: portrait) {
+  .thumb.ring { left: 6px !important; width: 128px !important; height: 128px !important; }
+  .thumb.ring i:nth-child(1) { left: -84px; } .thumb.ring i:nth-child(2) { right: -84px; } .thumb.ring i:nth-child(3) { top: -84px; } .thumb.ring i:nth-child(4) { bottom: -84px; }
+  .thumb:is([data-act="left"], [data-act="right"]) { left: 8px !important; width: 64px !important; height: 64px !important; } .thumb[data-act="right"] { left: 76px !important; }
+  .thumb:is([data-act="up"], [data-act="down"]) { left: 49px !important; }
+}
