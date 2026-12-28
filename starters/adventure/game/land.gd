@@ -1,6 +1,6 @@
 class_name GameLand
 extends Node3D
-## Builds the land of GameData.LAND and puts everything of GameData.THINGS on it. One mesh, one wall for all.
+## Builds the land of GameData.ISLES and puts everything of GameData.THINGS on it. One mesh, one wall for all.
 
 const T: float = GameData.TILE
 const DEEP: float = -2.0
@@ -21,7 +21,7 @@ func _ready() -> void:
 	_grass()
 	for z in GameData.THINGS.size():
 		for x in GameData.THINGS[z].length():
-			var sign := GameData.THINGS[z][x]
+			var sign: String = GameData.THINGS[z][x]
 			if sign in ". ":
 				continue
 			var at := Vector3((x + 0.5) * T, height(x, z), (z + 0.5) * T)
@@ -115,13 +115,15 @@ func _grass() -> void:
 	blade.top_radius = 0.0
 	blade.bottom_radius = 0.035
 	blade.height = 0.26
-	blade.radial_segments = 4
-	blade.rings = 1
+	blade.radial_segments = 3
+	blade.rings = 0
+	blade.cap_top = false
+	blade.cap_bottom = false
 	var head := SphereMesh.new()
 	head.radius = 0.055
 	head.height = 0.08
-	head.radial_segments = 8
-	head.rings = 4
+	head.radial_segments = 6
+	head.rings = 2
 	for one: Array in [[blade, tufts, (GameData.COLOURS.grass as Color).darkened(0.16)], [head, flowers, Color("#fff2a8")]]:
 		var many := MultiMesh.new()
 		many.transform_format = MultiMesh.TRANSFORM_3D
@@ -143,7 +145,7 @@ func _water() -> void:
 	sea.mesh = plane
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://game/water.gdshader")
-	m.set_shader_parameter("deep", GameData.COLOURS.water)
+	m.set_shader_parameter("deep", GameData.SKIES[GameData.SKY].water)
 	m.set_shader_parameter("foam", GameData.COLOURS.foam)
 	sea.material_override = m
 	sea.position = Vector3(GameData.LAND[0].length() * T * 0.5, lowest + 0.8, GameData.LAND.size() * T * 0.5)
@@ -159,3 +161,11 @@ func _thing(sign: String, at: Vector3) -> void:
 	body.high = about[2]
 	body.rotation_degrees.y = about[3]
 	add_child(body)
+	var bright: float = GameData.SKIES[GameData.SKY].lamps
+	if sign == "L" and bright > 0.0:
+		var lamp := OmniLight3D.new()
+		lamp.light_color = GameData.COLOURS.light
+		lamp.light_energy = bright
+		lamp.omni_range = 7.0
+		lamp.position = at + Vector3(0.3, 1.5, 0.4)
+		add_child(lamp)

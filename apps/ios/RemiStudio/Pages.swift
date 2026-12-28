@@ -11,7 +11,7 @@ final class Pages: NSObject, WKURLSchemeHandler {
     private static let folder = Bundle.main.resourceURL!.appendingPathComponent("page", isDirectory: true).standardizedFileURL
     private static let types = [
         "html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8", "css": "text/css; charset=utf-8", "json": "application/json",
-        "svg": "image/svg+xml", "png": "image/png", "jpg": "image/jpeg", "woff2": "font/woff2", "txt": "text/plain; charset=utf-8", "zip": "application/zip",
+        "svg": "image/svg+xml", "png": "image/png", "jpg": "image/jpeg", "webp": "image/webp", "woff2": "font/woff2", "txt": "text/plain; charset=utf-8", "zip": "application/zip",
     ]
     private var going: Set<ObjectIdentifier> = []
 

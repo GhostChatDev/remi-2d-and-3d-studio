@@ -5,6 +5,7 @@
     python3 tools/pictures/people.py people/mira.json game=../my-game as=foe          -> game/foe_body.gd
     python3 tools/pictures/people.py people/mira.json game=../my-game look=mira.png at=idle:0,run:3      the solid one as a picture: move:step
     python3 tools/pictures/people.py people/mira.json game=../my-game glb=mira.glb                        and as a model for a 3D game (needs Blender: node tools/setup.mjs blender)
+    python3.13 tools/pictures/figure/lighten.py mira.glb out.glb 9800                                      the same with fewer triangles: what a phone can paint
 
 A recipe, all of it optional but the name:
     {"name": "Mira", "hair": "long", "hair_colour": "#8c4ad0", "eyes": "#3fae6a", "skin": "fair", "coat": "#2f7f8a", "lining": "#31405c", "trim": "#e4b050",
