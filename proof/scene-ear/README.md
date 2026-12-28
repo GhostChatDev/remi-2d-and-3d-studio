@@ -6,4 +6,8 @@ Open `project.godot` in Godot or run `godot --path proof/scene-ear`. Web export:
 
 To run the tests, run `proof/run-tests.sh scene-ear` or `godot --headless --path proof/scene-ear -s test_scene_ear.gd`. The test writes in its own temporary `user://` subfolder and deletes those files at the end, so it never touches real saved scenes.
 
-Browser persistence, a full browser reload, real phones and the page-to-game bridge still need their own tests.
+## Browser check (23 December, Chromium in Linux with SwiftShader)
+
+Exported with `tools/web/web_3d.zip` and served over local HTTP. Real mouse clicks on the page's buttons (positions read from Godot after layout): in 2D, choose, Right twice, Down three times gave position (50, 75) and saved; in 3D the same gave (1, 1.5) and saved. After a full browser reload, Open saved brought back (50, 75) in 2D and (1, 1.5) in 3D, with selection cleared and 0 page errors. So proof 1 of REMI-STUDIO-GODOT.md is a **yes on desktop Chromium with software graphics**.
+
+Still not checked: a real phone, Safari, moving the proof into the main Remi page (`web/remi`), or browser storage when the browser clears it. On the page, `window.__earState` holds the latest state and `window.RemiEarCommand(word)` runs a button's action for tests.
