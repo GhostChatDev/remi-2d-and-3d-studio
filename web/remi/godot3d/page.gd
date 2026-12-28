@@ -1,11 +1,16 @@
 extends Node
 ## Speaks with the 3D page of Remi Studio (web/remi/page/three.js). Only there: the start itself knows nothing of it. It is an autoload, so what was chosen is there before the land is built.
 ##   the page says    {"do": "wear", "game": {...}}   {"do": "play"}   {"do": "studio"}   {"do": "move", "clip": "run"}   {"do": "turn", "by": 12.0}   {"do": "loud", "on": true}
-##   the game says    {"e": "ready"}   {"e": "mode", "mode": "won", "coins": 7}   {"e": "worn"}
+##   the game says    {"e": "ready"}   {"e": "mode", "mode": "won", "coins": 7}   {"e": "worn"}   {"e": "level", "level": 1}
 
 const WHO: Dictionary = {"mira": "res://art/hero.glb", "wanderer": "res://remi/people/wanderer.glb", "bram": "res://remi/people/bram.glb", "ysa": "res://remi/people/ysa.glb"}
 const PARTS: Array[String] = ["hair", "coat", "legs", "boots", "scarf", "iris"]
 const MOVES: Array[String] = ["idle", "run", "jump", "dash", "sword_1", "sword_2", "sword_3", "lift_light"]
+
+## What a weak phone leaves out, step by step: share of the screen's points in 3D, and the shadows.
+const LEVELS: Array[Dictionary] = [{"scale": 1.0, "shadow": true}, {"scale": 0.75, "shadow": true}, {"scale": 0.6, "shadow": false}]
+const FEWEST: float = 40.0               # pictures a second: below that it goes one step down
+const LOOK: float = 2.0                  # seconds for one verdict
 
 var _page: JavaScriptObject = null
 var _ear: JavaScriptObject = null
@@ -13,6 +18,9 @@ var _main: GameMain = null
 var _shown: String = "idle"
 var _turning: float = 0.35               # radians a second that he turns by himself, until somebody turns him
 var _worn: Dictionary = {}
+var level: int = 0                       # which of LEVELS is painted: it only ever goes down, or the picture would flicker between two
+var _slow: float = 0.0                   # seconds looked at since the last verdict, and pictures in them
+var _pictures: int = 0
 var _first: Dictionary = {}
 
 
@@ -59,6 +67,7 @@ func hear(line: String) -> void:
 				return
 			if before.get("who") != _worn.who or before.get("isle") != _worn.isle or before.get("sky") != _worn.sky:
 				_main.show_him()
+				_shade()
 			elif before.get("paint") != _worn.paint:
 				GameToon.dress(GameMain.hero.model, true, GameData.PAINT)
 			say({"e": "worn"})
@@ -66,10 +75,12 @@ func hear(line: String) -> void:
 			if _main != null:
 				GameCamera.yaw = 0.0
 				_main.build()
+				_shade()
 				_main.start()
 		"studio":
 			if _main != null:
 				_main.show_him()
+				_shade()
 		"move":
 			if w.get("clip") in MOVES:
 				_shown = w.clip
@@ -111,6 +122,36 @@ func wear(from: Variant) -> void:
 	GameData.FOE.hp = roundi(_first.foe.hp * pow(2.0, dial.call("foes")))
 	GameData.FOE.warn = _first.foe.warn * pow(1.6, -dial.call("foes"))
 	GameData.FOE.speed = _first.foe.speed * pow(1.3, dial.call("foes"))
+
+
+func _process(delta: float) -> void:
+	watch(delta)
+
+
+## One picture took so long. A single long one (another land is built, somebody looked at another page) says nothing about the phone.
+func watch(delta: float) -> void:
+	if _main == null or level >= LEVELS.size() - 1 or delta > 0.4:
+		return
+	_slow += delta
+	_pictures += 1
+	if _slow < LOOK:
+		return
+	if _pictures / _slow < FEWEST:
+		paint_with(level + 1)
+	_slow = 0.0
+	_pictures = 0
+
+
+func paint_with(to: int) -> void:
+	level = clampi(to, 0, LEVELS.size() - 1)
+	get_viewport().scaling_3d_scale = LEVELS[level].scale
+	_shade()
+	say({"e": "level", "level": level})
+
+
+func _shade() -> void:                  # the light is made anew with every land
+	for sun: DirectionalLight3D in _main.find_children("*", "DirectionalLight3D", true, false):
+		sun.shadow_enabled = LEVELS[level].shadow
 
 
 func _physics_process(delta: float) -> void:

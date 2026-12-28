@@ -310,6 +310,7 @@
     undo: function (a) { step(past, next, a && a.says || 'Taken back.'); }, redo: function () { step(next, past, 'There it is again.'); }, play: function () { play(true); },
     way: function () { showWay(); }, 'new': fresh, send: sendIt, project: function () { open('keep'); by('projectIt').click(); }, great: function () { great(); }, keep: function () { open('keep'); }, moves: function () { open('moves'); }, dance: function () { Remi.animate.pick('cheer'); open('moves'); }, aim: function () { Remi.animate.pick('aim_f'); open('moves'); },
     open: function (a) { open(a.tool); }, begin: function (a) { beginning(a.start); }, surprise: function () { var a = Remi.words.surprise(now); set(a.changes); say(a.says, { pose: a.pose, acts: offered(a), must: true }); },
+    three: function () { location.href = '3d.html'; },
     noise: function (a) { Remi.tools.sounds(a.sound); open('sound'); Remi.game.send({ do: 'hear', sound: a.sound }); }
   };
   /** The buttons under his words: a wish that is said for you, or a thing to do. */

@@ -340,7 +340,7 @@ func _draw_face() -> void:
 			_write(b.name, b.at + Vector2(0, 0.58 * r), r * 0.32, 0.6)
 	var view := _face.size
 	if view.y > view.x and _clock < TURN_STEPS:
-		_write("Turn the phone for a bigger picture", Vector2(view.x * 0.5, view.y * 0.06), 15.0 * point, clampf((TURN_STEPS - _clock) / 40.0, 0.0, 0.9))
+		_write("Turn the phone for a bigger picture", Vector2(view.x * 0.5, view.y * 0.24), 15.0 * point, clampf((TURN_STEPS - _clock) / 40.0, 0.0, 0.9))      # below hearts and coins, which stand along the top
 
 
 func _draw_pad() -> void:

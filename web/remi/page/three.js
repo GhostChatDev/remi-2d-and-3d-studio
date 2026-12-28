@@ -103,6 +103,7 @@
           var w; try { w = JSON.parse(line); } catch (e) { return; }
           if (w.e === 'ready') { clearTimeout(late); fine(); }
           if (w.e === 'mode') { canvas.dataset.mode = w.mode; canvas.dataset.coins = w.coins; }
+          if (w.e === 'level') canvas.dataset.level = w.level;
         } };
         engine = new root.Engine({ args: [], canvas: canvas, canvasResizePolicy: 0, executable: 'game3d/godot', experimentalVK: false, fileSizes: { 'game3d/godot.pck': sizes.game[0], 'game3d/godot.wasm': sizes.engine[0] }, focusCanvas: false, gdextensionLibs: [], serviceWorker: '', ensureCrossOriginIsolationHeaders: false, onPrintError: function () { console.warn.apply(console, arguments); } });
         engine.startGame({ onProgress: function () {} }).catch(function (e) { clearTimeout(late); bad(e instanceof Error ? e : new Error(String(e))); });

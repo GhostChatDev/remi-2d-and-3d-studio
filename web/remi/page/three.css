@@ -68,3 +68,6 @@ body.playing .stage { flex: 1; border-radius: 0; }
   .panel { flex: 1 1 45%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* While one plays: hearts and coins stand along the top, the blows below. The way out and Remi's word keep clear of both. */
+body.playing .toast { bottom: auto; top: calc(32% + env(safe-area-inset-top)); }
+@media (pointer: coarse) { .leave { left: auto; margin: 0; right: calc(10px + env(safe-area-inset-right)); top: calc(66px + env(safe-area-inset-top)); } }

@@ -35,6 +35,8 @@ proof/ember-post/sound/music.wav export-ignore
 web/remi/heroes/*.png export-ignore
 web/remi/heroes/*.json export-ignore
 web/remi/heroes/*.ramps.json -export-ignore
+# The other bodies of the 3D page, for the same reason. The one of the start `adventure` stays.
+web/remi/godot3d/people/*.glb export-ignore
 # git writes the commit into it when it makes such a copy.
 design/source/copy-of.txt export-subst
 proof/arcade/front/*.jpg export-ignore

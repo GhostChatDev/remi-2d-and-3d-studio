@@ -197,10 +197,11 @@ func _draw_hud() -> void:
 		return
 	for i in int(GameData.HERO.hp):
 		_heart(Vector2(38 + i * 40, 40) * k, 15.0 * k, GameData.COLOURS.hurt if i < hero.hp else Color(ink, 0.35))
-	hud.draw_circle(Vector2(view.x - 96 * k, 40 * k), 17 * k, ink)
-	hud.draw_circle(Vector2(view.x - 96 * k, 40 * k), 14 * k, GameData.COLOURS.coin)
-	hud.draw_arc(Vector2(view.x - 96 * k, 40 * k), 10 * k, 3.4, 4.9, 8, Color.WHITE, 2.5 * k)
-	write.call(Vector2(view.x - 50 * k, 51 * k), str(hero.coins), 32, GameData.COLOURS.paper)
+	var at := Vector2(38, 86) * k if TchPad.on() else Vector2(view.x - 96 * k, 40 * k)          # under a finger's pause button nobody can read
+	hud.draw_circle(at, 17 * k, ink)
+	hud.draw_circle(at, 14 * k, GameData.COLOURS.coin)
+	hud.draw_arc(at, 10 * k, 3.4, 4.9, 8, Color.WHITE, 2.5 * k)
+	write.call(at + Vector2(46, 11) * k, str(hero.coins), 32, GameData.COLOURS.paper)
 	if mode in ["won", "lost"]:
 		write.call(Vector2(view.x * 0.5, view.y * 0.36), GameData.WORDS[mode], 68, GameData.COLOURS.light if mode == "won" else GameData.COLOURS.paper)
 		if _t > 0.8:
