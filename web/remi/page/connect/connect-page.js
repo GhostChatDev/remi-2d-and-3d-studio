@@ -17,7 +17,7 @@
   var by = function (id) { return document.getElementById(id); }, app = 'claude-code', system = /Win/.test(navigator.platform || navigator.userAgent) ? 'windows' : 'mac', late;
   try { var p = JSON.parse(localStorage.getItem('remi.prefs')); var dark = p && p.dark !== undefined ? p.dark : matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { dark = matchMedia('(prefers-color-scheme: dark)').matches; }
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]').content = dark ? '#10241f' : '#fff6e4';
-  function show() { by('command').textContent = line(app, system); by('where').textContent = 'Paste it into ' + SYSTEMS[system][1] + ' and press Enter.'; by('after').textContent = 'Then: ' + APPS[app][1]; }
+  function show() { by('command').textContent = line(app, system); by('where').textContent = 'Paste it into ' + SYSTEMS[system][1] + ' and press Enter. It says what it will do and asks you first.'; by('after').textContent = 'Then: ' + APPS[app][1]; }
   function chips(box, all, now, pick) {
     var names = Object.keys(all), made = names.map(function (id) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = all[id][0]; b.addEventListener('click', function () { pick(id); mark(id); show(); }); box.append(b); return b; });
     function mark(id) { made.forEach(function (b, i) { b.setAttribute('aria-checked', names[i] === id); b.tabIndex = names[i] === id ? 0 : -1; }); }

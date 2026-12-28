@@ -33,16 +33,17 @@
     <p id="away" class="note" hidden>This line is for a computer. Open this page there: <b>remi.ghostchat.tech/connect</b></p>
     <div class="chips" id="apps" role="radiogroup" aria-label="Which app do you use?"></div>
     <div class="chips small" id="systems" role="radiogroup" aria-label="Which computer?"></div>
+    <p class="quiet need">You need Node 18 or newer. Don't have it? <a href="https://nodejs.org">Get it from nodejs.org</a>, then open a new window for the line.</p>
     <div class="code"><code id="command">curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code</code><button class="copy" type="button" data-of="command">Copy</button></div>
-    <p id="where" class="quiet">Paste it into the Terminal and press Enter.</p>
+    <p id="where" class="quiet">Paste it into the Terminal and press Enter. It says what it will do and asks you first.</p>
     <p id="after" class="quiet">Start claude in the folder where your game shall live. /mcp shows remi.</p>
     <details><summary>What does this line do?</summary>
       <ul>
-        <li>It needs Node 18 or newer (<a href="https://nodejs.org">nodejs.org</a>). Nothing else.</li>
+        <li>First it only tells you what it will put where, and how big. It goes on when you press Enter.</li>
         <li>It puts the studio into the folder <code>.remi-studio</code> in your home, about 40 MB, from <a href="https://github.com/GhostChatDev/remi-2d-and-3d-studio">GitHub</a>.</li>
         <li>It fetches Godot 4.7 from its own makers if you don't have it, and checks the file.</li>
         <li>It puts one entry, <code>remi</code>, into your app's settings and keeps a copy of the old ones.</li>
-        <li>You can read it first: <a href="../connect.js">connect.js</a>. To take it out again, put <code>off</code> before the name of the app.</li>
+        <li>You can read it first: <a href="../connect.js">connect.js</a>. To take it out again, put <code>off</code> before the name of the app. For a newer studio, put <code>update</code> in its place.</li>
         <li>So far we tried it on Linux only. If it gets stuck on your Mac or Windows computer, please tell us on GitHub.</li>
       </ul>
     </details>
