@@ -4,12 +4,13 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path <game> -s playtest.gd -- '{"who": ["usual"], "from": 1, "times": 5, "limit": 180}'
 ## It needs what every 2D start has: game/main.tscn with `mode`, `start()` and `room.hero.control`, and tests/bot.gd with `think()`.
 
-## late: steps until he understands that somebody lifts an arm; till then the hands go on with what they did. lapse: seconds between two moments in which he
+## late: steps until he understands that somebody lifts an arm; till then the hands go on with what they did. spread: steps by which a tap that has to be timed
+## comes too early or too late (only a test player that times one, like the duel's). lapse: seconds between two moments in which he
 ## does not look, dozes: how many steps such a moment lasts. wrong: so many presses out of 100 are the wrong button.
 const HANDS: Dictionary = {
-	"new": {"late": 26, "lapse": 2.5, "dozes": 22, "wrong": 10},
-	"usual": {"late": 14, "lapse": 6.0, "dozes": 14, "wrong": 4},
-	"good": {"late": 6, "lapse": 15.0, "dozes": 8, "wrong": 1},
+	"new": {"late": 26, "spread": 9, "lapse": 2.5, "dozes": 22, "wrong": 10},
+	"usual": {"late": 14, "spread": 4, "lapse": 6.0, "dozes": 14, "wrong": 4},
+	"good": {"late": 6, "spread": 1, "lapse": 15.0, "dozes": 8, "wrong": 1},
 	"still": {},                       # does nothing at all
 	"masher": {},                      # runs on and presses whatever is there, without looking
 }
@@ -68,6 +69,9 @@ func _round(main: GDScript, who: String, number: int) -> Dictionary:
 	_room = _game.room
 	_hero = _room.hero
 	_bot = _new_bot(number)
+	if _bot != null and HANDS[who].has("late") and _bot.get("late") != null:      # it has eyes of its own that can be better or worse
+		_bot.set("late", HANDS[who].late)
+		_bot.set("spread", HANDS[who].spread)
 	_held = 0
 	_blind = 0
 	_slip = 0
@@ -159,15 +163,8 @@ func _hands() -> int:
 	return bits
 
 
-## Somebody near lifts an arm: seen at once, understood `late` steps later. In a duel the test player of the game has slow eyes of his own: there only what is
-## more than his counts.
+## Somebody near lifts an arm: seen at once, understood `late` steps later. (In a duel the test player of the game does this with his own eyes.)
 func _look(how: Dictionary) -> void:
-	var sim: Variant = _room.get("sim")
-	if sim != null:
-		var strikes: bool = sim.fighters[1].move() != null
-		if strikes and not _warning.get(1, false):
-			_blind = maxi(_blind, int(how.late) - 14)
-		_warning[1] = strikes
 	for f: Variant in _foes():
 		if is_instance_valid(f):
 			var lifts: bool = f.get("st") == "warn"
