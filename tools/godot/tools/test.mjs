@@ -1,4 +1,5 @@
 // Runs the tests of the game and says what is red, and why.
+import { playtest } from '../lib/playtest.mjs';
 import { missing, runAddon, runOwn, suites } from '../lib/suites.mjs';
 import { Misread, count } from '../lib/words.mjs';
 
@@ -51,7 +52,7 @@ async function run(ctx, { words = '', limit = 120 }) {
 
 export default {
   name: 'test',
-  says: 'Runs the tests: which are red, the failing lines, the times. After every change.',
+  says: 'Runs the tests: what is red and why. After every change. playtest: is it too hard, and where?',
   ops: {
     list: { says: 'The tests there are.', args: {}, example: {}, reads: true, run: list },
     run: {
@@ -60,5 +61,6 @@ export default {
       args: { words: { type: 'string', says: 'one or more words' }, limit: { type: 'integer', says: 'seconds one test may take', min: 1, max: 3600 } },
       example: { words: 'rules' }, runs: true, narrow: 'Say words= for fewer tests.', run,
     },
+    playtest,
   },
 };

@@ -91,7 +91,7 @@ const WHICH = { type: 'string', says: 'its name', required: true };
 
 export default {
   name: 'studio',
-  says: 'Makes a small new game that already plays, checks a whole game, adds tested kits: first and last step of the work.',
+  says: 'Makes a small new game that already plays, checks a whole game, adds tested kits: first and last step.',
   ops: {
     kinds: { says: 'Kinds of game that `new` can start.', args: {}, example: {}, reads: true, run: kinds },
     new: {

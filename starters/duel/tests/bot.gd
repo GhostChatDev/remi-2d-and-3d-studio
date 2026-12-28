@@ -1,20 +1,23 @@
 class_name DuelBot
 extends RefCounted
-## Fights with the buttons of a player and with eyes like his: he sees the rival as he was LATE steps ago. Goes near, cuts in rows, guards when a blow comes
-## (and because he does it when he sees it, it is often a repel), sways aside from the red one, and ends it when the other one staggers.
+## Fights with the buttons of a player and with eyes like his: he sees the rival as he was `late` steps ago. Goes near, cuts in rows, taps guard just before a
+## blow lands (that is a repel), sways aside from the red one, and ends it when the other one staggers. `late` and `spread` say how good he is: test op=playtest sets them.
 ##   bot = DuelBot.new(ring)      keep it in a variable of the script
 ##   ring.hero.control = bot.think
 
-const LATE: int = 14                   # steps until he has understood what he sees
+const LEAD: int = 3                    # steps before a blow lands at which he means to tap guard
 const GUARDS: float = 0.65             # so often he thinks of guarding when a blow comes
 const NEAR: int = 1450                 # mm between the two at which a cut reaches
 
+var late: int = 14                     # steps until he has understood what he sees
+var spread: int = 4                    # steps by which his tap comes too early or too late
 var ring: GameRing
 var steps: int = 0
 var _seen: Array[Dictionary] = []
 var _plan: Array[int] = []             # buttons of the next steps
 var _came: int = -1                    # when the blow began that he has thought about
 var _awake: bool = false               # and he thought of guarding
+var _tap: int = 0                      # the step at which he taps it
 var _dice := RandomNumberGenerator.new()
 
 
@@ -29,9 +32,9 @@ func think() -> int:
 	var me := sim.fighters[0]
 	var foe := sim.fighters[1]
 	var strikes := foe.state == FightBody.State.ATTACK and foe.t < foe.move().startup + foe.move().active
-	_seen.append({"began": sim.step_no - foe.t if strikes else -1, "red": strikes and sim.is_red(foe.move()), "low": strikes and foe.move().level == FightMove.Level.LOW, "guards": foe.state == FightBody.State.BLOCK,
+	_seen.append({"began": sim.step_no - foe.t if strikes else -1, "lands": sim.step_no - foe.t + foe.move().startup if strikes else -1, "red": strikes and sim.is_red(foe.move()), "low": strikes and foe.move().level == FightMove.Level.LOW, "guards": foe.state == FightBody.State.BLOCK,
 		"gap": sim.gap, "down": foe.state in [FightBody.State.DOWN, FightBody.State.GETUP], "weak": sim.broken[1] > 0})
-	var saw: Dictionary = _seen.pop_front() if _seen.size() > LATE else _seen[0]
+	var saw: Dictionary = _seen.pop_front() if _seen.size() > late else _seen[0]
 	var on := ActInput.RIGHT if me.x < foe.x else ActInput.LEFT
 	var back := ActInput.LEFT + ActInput.RIGHT - on
 	if saw.weak and sim.broken[1] > 0:
@@ -41,12 +44,13 @@ func think() -> int:
 		if saw.began != _came:
 			_came = saw.began
 			_awake = _dice.randf() < GUARDS
+			_tap = int(saw.lands) - LEAD + _dice.randi_range(-spread, spread)     # he knows his blows: when this one will land
 			if _awake:
 				_plan.clear()
 		if _awake and saw.red:
 			return back if steps % 10 < 3 else 0
 		if _awake:
-			return ActInput.SPECIAL
+			return ActInput.SPECIAL if steps > _tap else 0    # `steps` is one ahead of the step of the fight
 	if not _plan.is_empty():
 		return _plan.pop_front()
 	if saw.down:
