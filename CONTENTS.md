@@ -1,18 +1,18 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 164,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 167,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
-00 = 00-START-HERE.md | whole file 3378 tokens | Start here: how to use the 2D and 3D Game Studio
-00 - | lines 11-60 | 1630 tokens | What is in the box
-00 - | lines 61-66 | 106 tokens | Setup, once (about 10 minutes)
-00 - | lines 67-80 | 569 tokens | Make a game (every game)
-00 - | lines 81-89 | 327 tokens | Golden rules for you
-00 - | lines 90-103 | 174 tokens | The order (short)
-00 - | lines 104-109 | 124 tokens | Reuse it for the next game
-00 - | lines 110-114 | 130 tokens | What Ghost Code cannot check for you
+00 = 00-START-HERE.md | whole file 3427 tokens | Start here: how to use the 2D and 3D Game Studio
+00 - | lines 11-61 | 1679 tokens | What is in the box
+00 - | lines 62-67 | 106 tokens | Setup, once (about 10 minutes)
+00 - | lines 68-81 | 569 tokens | Make a game (every game)
+00 - | lines 82-90 | 327 tokens | Golden rules for you
+00 - | lines 91-104 | 174 tokens | The order (short)
+00 - | lines 105-110 | 124 tokens | Reuse it for the next game
+00 - | lines 111-115 | 130 tokens | What Ghost Code cannot check for you
 
 01 = 01-GAME-BRIEF-TEMPLATE.md | whole file 3446 tokens | Game brief (template)
 01 §1 | lines 9-17 | 117 tokens | 1. Basics
@@ -321,7 +321,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 17   idea 31 | lines 167-176 | 306 tokens | 31. The Long Way Dark
 17 - | lines 177-185 | 193 tokens | Ready prompt (step 0, from an idea)
 
-18 = 18-GAME-RECIPES.md | whole file 17150 tokens | Game recipes
+18 = 18-GAME-RECIPES.md | whole file 17173 tokens | Game recipes
 18 recipe 1 | lines 29-104 | 2414 tokens | Recipe 01. Gothic castle metroidvania
 18   - | lines 37-46 | 462 tokens | What makes it special
 18   - | lines 47-54 | 370 tokens | The numbers (starting targets)
@@ -340,46 +340,46 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 18   - | lines 148-158 | 299 tokens | Build order (steps in 07)
 18   - | lines 159-167 | 154 tokens | Common mistakes
 18   - | lines 168-180 | 315 tokens | Ready prompt (step 0)
-18 recipe 3 | lines 181-261 | 2754 tokens | Recipe 03. Painted combo action RPG
+18 recipe 3 | lines 181-262 | 2778 tokens | Recipe 03. Painted combo action RPG
 18   - | lines 189-198 | 390 tokens | What makes it special
-18   - | lines 199-210 | 713 tokens | The numbers (starting targets)
-18   - | lines 211-220 | 548 tokens | Art recipe
-18   - | lines 221-225 | 101 tokens | Sound recipe
-18   - | lines 226-228 | 42 tokens | Small first version
-18   - | lines 229-239 | 312 tokens | Build order (steps in 07)
-18   - | lines 240-248 | 163 tokens | Common mistakes
-18   - | lines 249-261 | 289 tokens | Ready prompt (step 0)
-18 recipe 4 | lines 262-346 | 2471 tokens | Recipe 04. Side-view tactics shooter
-18   - | lines 270-279 | 383 tokens | What makes it special
-18   - | lines 280-289 | 400 tokens | The numbers (starting targets)
-18   - | lines 290-296 | 302 tokens | How it is built in Godot
-18   - | lines 297-305 | 367 tokens | Art recipe
-18   - | lines 306-310 | 102 tokens | Sound recipe
-18   - | lines 311-313 | 40 tokens | Small first version
-18   - | lines 314-324 | 277 tokens | Build order (steps in 07)
-18   - | lines 325-333 | 142 tokens | Common mistakes
-18   - | lines 334-346 | 279 tokens | Ready prompt (step 0)
-18 recipe 5 | lines 347-430 | 3232 tokens | Recipe 05. Arcade commando run-and-gun
-18   - | lines 355-364 | 491 tokens | What makes it special
-18   - | lines 365-378 | 666 tokens | The numbers (starting targets)
-18   - | lines 379-388 | 579 tokens | Art recipe
-18   - | lines 389-393 | 174 tokens | Sound recipe
-18   - | lines 394-396 | 74 tokens | Small first version
-18   - | lines 397-407 | 462 tokens | Build order (steps in 07)
-18   - | lines 408-417 | 206 tokens | Common mistakes
-18   - | lines 418-430 | 327 tokens | Ready prompt (step 0)
-18 recipe 6 | lines 431-514 | 2740 tokens | Recipe 06. 2.5D arena bomber party game
-18   - | lines 439-448 | 376 tokens | What makes it special
-18   - | lines 449-457 | 315 tokens | The numbers (starting targets)
-18   - | lines 458-465 | 425 tokens | How it is built in Godot
-18   - | lines 466-473 | 353 tokens | Art recipe
-18   - | lines 474-478 | 144 tokens | Sound recipe
-18   - | lines 479-481 | 64 tokens | Small first version
-18   - | lines 482-492 | 326 tokens | Build order (steps in 07)
-18   - | lines 493-501 | 152 tokens | Common mistakes
-18   - | lines 502-514 | 303 tokens | Ready prompt (step 0)
-18 - | lines 515-521 | 236 tokens | Mix and match
-18 - | lines 522-531 | 247 tokens | Which art style from 03 for each recipe
+18   - | lines 199-211 | 736 tokens | The numbers (starting targets)
+18   - | lines 212-221 | 548 tokens | Art recipe
+18   - | lines 222-226 | 101 tokens | Sound recipe
+18   - | lines 227-229 | 42 tokens | Small first version
+18   - | lines 230-240 | 312 tokens | Build order (steps in 07)
+18   - | lines 241-249 | 163 tokens | Common mistakes
+18   - | lines 250-262 | 289 tokens | Ready prompt (step 0)
+18 recipe 4 | lines 263-347 | 2471 tokens | Recipe 04. Side-view tactics shooter
+18   - | lines 271-280 | 383 tokens | What makes it special
+18   - | lines 281-290 | 400 tokens | The numbers (starting targets)
+18   - | lines 291-297 | 302 tokens | How it is built in Godot
+18   - | lines 298-306 | 367 tokens | Art recipe
+18   - | lines 307-311 | 102 tokens | Sound recipe
+18   - | lines 312-314 | 40 tokens | Small first version
+18   - | lines 315-325 | 277 tokens | Build order (steps in 07)
+18   - | lines 326-334 | 142 tokens | Common mistakes
+18   - | lines 335-347 | 279 tokens | Ready prompt (step 0)
+18 recipe 5 | lines 348-431 | 3232 tokens | Recipe 05. Arcade commando run-and-gun
+18   - | lines 356-365 | 491 tokens | What makes it special
+18   - | lines 366-379 | 666 tokens | The numbers (starting targets)
+18   - | lines 380-389 | 579 tokens | Art recipe
+18   - | lines 390-394 | 174 tokens | Sound recipe
+18   - | lines 395-397 | 74 tokens | Small first version
+18   - | lines 398-408 | 462 tokens | Build order (steps in 07)
+18   - | lines 409-418 | 206 tokens | Common mistakes
+18   - | lines 419-431 | 327 tokens | Ready prompt (step 0)
+18 recipe 6 | lines 432-515 | 2740 tokens | Recipe 06. 2.5D arena bomber party game
+18   - | lines 440-449 | 376 tokens | What makes it special
+18   - | lines 450-458 | 315 tokens | The numbers (starting targets)
+18   - | lines 459-466 | 425 tokens | How it is built in Godot
+18   - | lines 467-474 | 353 tokens | Art recipe
+18   - | lines 475-479 | 144 tokens | Sound recipe
+18   - | lines 480-482 | 64 tokens | Small first version
+18   - | lines 483-493 | 326 tokens | Build order (steps in 07)
+18   - | lines 494-502 | 152 tokens | Common mistakes
+18   - | lines 503-515 | 303 tokens | Ready prompt (step 0)
+18 - | lines 516-522 | 236 tokens | Mix and match
+18 - | lines 523-532 | 247 tokens | Which art style from 03 for each recipe
 
 19 = 19-CHARACTER-AND-ANIMATION-SHEETS.md | whole file 5405 tokens | 19. Character and animation sheets
 19 §1 | lines 14-40 | 519 tokens | 1. Plan the cast
@@ -646,4 +646,16 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 44 §5 | lines 57-66 | 233 tokens | 5. What not to believe
 44 §6 | lines 67-70 | 120 tokens | 6. Safe for the person
 44 §7 | lines 71-75 | 79 tokens | 7. Not proven
+
+45 = 45-PAINTED-DUEL-FORMULA.md | whole file 2403 tokens | 45. The painted duel adventure: the formula of a whole game
+45 §1 | lines 5-15 | 245 tokens | 1. The formula on one page
+45 §2 | lines 16-38 | 578 tokens | 2. The duel
+45 §3 | lines 39-47 | 254 tokens | 3. The crowd
+45 §4 | lines 48-55 | 177 tokens | 4. Two heroes, two buttons
+45 §5 | lines 56-59 | 112 tokens | 5. The first minute
+45 §6 | lines 60-67 | 175 tokens | 6. Kind to everybody
+45 §7 | lines 68-77 | 342 tokens | 7. How it became good
+45 §8 | lines 78-89 | 170 tokens | 8. In this order
+45 - | lines 90-95 | 96 tokens | Not proven
+45 - | lines 96-103 | 130 tokens | Ready prompt (steps 1 to 4)
 ```
