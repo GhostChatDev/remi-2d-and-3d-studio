@@ -1,6 +1,6 @@
 # Handoff: Remi 2D and 3D Studio 🐸
 
-As of 28 December 2026, 12:00 UTC. It takes the place of the one of 23 December (still in git; [REMI-STUDIO.md](REMI-STUDIO.md) and [PLAN.md](PLAN.md) are plans of that time, not the state of today). Read this page, then [AGENTS.md](AGENTS.md), then only the sections it names for your job.
+As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December (still in git; [REMI-STUDIO.md](REMI-STUDIO.md) and [PLAN.md](PLAN.md) are plans of that time, not the state of today). Read this page, then [AGENTS.md](AGENTS.md), then only the sections it names for your job.
 
 **What it is:** a studio for 2D and 3D games in Godot 4.7: a handbook, tested kits, starters, and Remi, a web page (`web/remi`) on which anybody makes a small game. Art comes out of formulas (Python, Blender), sound out of numbers.
 
@@ -21,23 +21,31 @@ As of 28 December 2026, 12:00 UTC. It takes the place of the one of 23 December 
 - **3D on the page** (#46): `web/remi/page/3d.html`, four heroes, three lands, day, evening, night. Bodies light enough for phones (`toon.gd`, `tools/pictures/figure/lighten.py`).
 - The owner on 28 December, after the pictures of the 3D page and of /connect: "its good i like it the design". Leave both looks as they are.
 
-## Open pull requests, in the order to merge
-A reviewing session merges, on the owner's yes. Look at GitHub for what has happened since.
+- **For other AI apps** (#47, #48): `tools/connect.js`, one line that connects Remi's tools to seven AI apps, and the page `/connect/` with a film. Never tried on Mac or Windows, nor inside a real AI app.
+- **`test playtest`** (#51): a test player plays a game many times and says whether it is too hard or too easy. The crash while baking on many threads is gone (#50); the tools have tests (#49).
 
-| | What | State when this was written |
+## The whole plan at a glance
+
+| | Step | It is done when |
 |---|---|---|
-| #50 | Godot crashed now and then while baking on many threads. It can turn any other proof red until it is in | approved by the reviewer, waits for a green proof |
-| #49 | tests of the tools, the example in `help tool=game` | approved, waits for a green proof |
-| #47 | `tools/connect.js`: one line connects the tools to seven AI apps | main joined; waits for proof and the owner's yes |
-| #48 | the page /connect with a film; stands on #47 | the same |
-| #51 | `test playtest`: a test player plays a hundred times; stands on #49 | new, not reviewed |
+| 1 | Finish the test player | a good player wins more often than a usual one, in the duel too, and it plays run-and-shoot and endless-run |
+| 2 | Hit score (`look score`) | one number for the feel of a hit, the weakest thing named, before and after |
+| 3 | `add hero`, `add foe` | one call puts them into a game with moves, sounds and tests; a foe warns before it strikes |
+| 4 | **The boss** (`design boss`) | the owner has played it in gray boxes and likes it; three phases, parried on the beat; then the art |
+| 5 | `design level` | rooms from words, and the test player gets through |
+| 6 | Easy mode, colours for the colour-blind | both in every starter |
+| 7 | Story scenes | a talk before and after the boss, on the kit `tale` |
+| 8 | FSR 2.2 | on in 3D games for PC (Forward+), everything else unchanged |
+| 9 | Guide for agents | a fresh agent gets from one sentence to a finished boss with it |
 
-After #50 is in: join main into #47, #48, #51. #47 to #51 were never tried on Mac or Windows, nor inside a real AI app.
+Step 4 is the proof that the studio works; what does not help it waits. After it: the first small game on itch.io, then the third studio (director, judge, players' numbers), in a place of its own.
 
-## Next, in this order
+**How to work through it:** one step at a time, in small pull requests of about 400 lines, tests first. Before each: `git fetch`, look at the open pull requests, read the step below and only the chapters that `AGENTS.md` names for it. After each: say in the pull request what was not checked, change this table (a tick and the number of the pull request), and stop for the owner's yes. **First words for a new session:** "Read HANDOFF.md, then AGENTS.md. Build step 1. Show me what you found before you change any difficulty."
+
+## The steps in full
 **The goal, in the owner's words:** "a game studio that proofs it works. That completes the game". **The rule:** "Every new tool must help the one boss. If it doesn't, it waits." **The one boss:** a jazz musician in 2D, three phases, parried on the beat, with the weight of a big fighting game in every hit. Each number is a small pull request of its own, tests first.
 
-1. **Finish `playtest`** (#51). In the duel a "good" player wins no more often than a "usual" one (17 and 19 of 20; the usual one 90 of 100): find out whether the skill model or the duel has a hole, before its numbers mean anything. Its own `tests/bot.gd` has slow eyes and a guard of its own. Then run-and-shoot and endless-run. The usual player wins nearly always (castle 96 of 100): show numbers and films first, change no difficulty before that.
+1. **Finish `playtest`.** Begin with the wobbling duel (see Traps): it may be part of the answer. In the duel a "good" player wins no more often than a "usual" one (17 and 19 of 20; the usual one 90 of 100): find out whether the skill model or the duel has a hole, before its numbers mean anything. Its own `tests/bot.gd` has slow eyes and a guard of its own. Then run-and-shoot and endless-run. The usual player wins nearly always (castle 96 of 100): show numbers and films first, change no difficulty before that.
 2. **`look score`:** one number for the feel of a hit out of measured facts (startup, freeze, shake, spark, sound), by kind of game, the weakest thing named, before and after; and forgiving controls in ms (a press too early, a jump too late, the parry window). Say where each aim comes from.
 3. **`add hero`, `add foe`:** into a game by one call, with moves, sounds and tests. A foe warns before it strikes.
 4. **`design boss`,** the jazz musician as its proof. A list of beats (JSON: bpm, bars, each beat and accent in ms), the first jazz piece by code in three strengths without a gap, the delay of sound on web and phones measured or tapped by the player. The usual test player wins 30 to 70 of 100, never by standing still or mashing. **Gray boxes first: the owner plays it before any art is made.**
@@ -47,7 +55,7 @@ After #50 is in: join main into #47, #48, #51. #47 to #51 were never tried on Ma
 8. FSR 2.2 for 3D on PC: it works only in Forward+. Web, phones and 2D stay as they are.
 9. A guide for agents, "from a sentence to a finished boss", tried by a fresh agent.
 
-**Before 3 and 4 make room:** the list of tools that every app loads may have 14 000 characters and has 13 989 (#51).
+**Before 3 and 4 make room:** the list of tools that every app loads may have 14 000 characters and has 13 989.
 **Later, for 3D:** the arcade look for the 3D heroes, and the five looks (light shafts, mirrors in water, haze, blur; branch `claude/five-looks`).
 **Not here:** a score for art, players' numbers, boards, the director. Comet Kit is built by others. Builders do not touch `.github`.
 
@@ -83,6 +91,7 @@ node --test design/source/archive.test.js                               # the ZI
 The full proof on GitHub takes about 25 minutes.
 
 ## Traps
+- **The duel's test wobbles: about one proof in three is red** ("the test ran longer than 36000 steps", with the rival's `hp` 1200). Found on 28 December: `starters/duel/tests/test_play.gd` sets `GameRing.number` and `GameRing.level` after `main.tscn` is made, but the title already holds the room of the first duel. So duel 1 has a new number each time and the rival's full level; duels 2 to 5 are the same every time. Setting both before `instantiate()` makes the test the same every time (tried: twice the same, to the second). Then it shows its second fault: with `hp` 1200 the player wins 3 of 5, but five long duels need more steps than the kit's guard allows. Mend both in step 1, not by raising the guard unseen: shorter duels for the test or two runs, and say so. Until then a red proof with only this line may run again.
 - A copy of the studio may have 40 MB and has 39.7: something new and big needs a line in `.gitattributes` and the command that makes it anew (`design/source/archive.test.js`).
 - Untyped sums on many threads can crash Godot 4.7.2 at their very first run (#50): do the first one alone.
 - The web needs Godot's Compatibility renderer: no built-in volumetric fog, no built-in depth of field. Use the shaders of `proof/vista`.
