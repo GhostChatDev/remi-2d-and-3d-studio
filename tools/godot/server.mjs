@@ -2,7 +2,7 @@
 // The tools for an app that speaks MCP:  node tools/godot/server.mjs     (stdin and stdout; how to switch it on: README.md)
 // It speaks both eras of the protocol at once: the `initialize` handshake (2024-11-05 to 2025-11-25) and the one without a
 // session (2026-07-28), where every request brings its version in _meta. What the tools do is not here but in lib/call.mjs.
-import { readFileSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync } from 'node:fs';
 import { call } from './lib/call.mjs';
 import { Kept } from './lib/kept.mjs';
 import { entry, load } from './lib/registry.mjs';
@@ -10,6 +10,9 @@ import { readPage, PAGES, TEMPLATES } from './lib/resources.mjs';
 import { killAll } from './lib/run.mjs';
 
 console.log = console.info = console.debug = console.error;                // stdout belongs to the protocol
+
+// An app without a folder of its own (Claude Desktop) starts us anywhere: new games go here then (tools/connect.js sets it).
+if (process.env.REMI_GAMES) { mkdirSync(process.env.REMI_GAMES, { recursive: true }); process.chdir(process.env.REMI_GAMES); }
 
 const OLD = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'];
 const NEW = ['2026-07-28'];
