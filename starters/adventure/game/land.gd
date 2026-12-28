@@ -115,13 +115,15 @@ func _grass() -> void:
 	blade.top_radius = 0.0
 	blade.bottom_radius = 0.035
 	blade.height = 0.26
-	blade.radial_segments = 4
-	blade.rings = 1
+	blade.radial_segments = 3
+	blade.rings = 0
+	blade.cap_top = false
+	blade.cap_bottom = false
 	var head := SphereMesh.new()
 	head.radius = 0.055
 	head.height = 0.08
-	head.radial_segments = 8
-	head.rings = 4
+	head.radial_segments = 6
+	head.rings = 2
 	for one: Array in [[blade, tufts, (GameData.COLOURS.grass as Color).darkened(0.16)], [head, flowers, Color("#fff2a8")]]:
 		var many := MultiMesh.new()
 		many.transform_format = MultiMesh.TRANSFORM_3D

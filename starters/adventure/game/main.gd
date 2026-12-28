@@ -66,6 +66,7 @@ func _light() -> void:
 	_sun.rotation_degrees = Vector3(s.down, s.round, 0)
 	_sun.light_color = s.sun
 	_sun.shadow_enabled = true
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL      # everything is painted once more for the shadow, not four times
 	_sun.directional_shadow_max_distance = 45.0
 	var e := Environment.new()
 	e.background_mode = Environment.BG_SKY
@@ -116,9 +117,13 @@ func build() -> void:
 		if mesh is TorusMesh:
 			mesh.inner_radius = 0.62 + i * 0.22
 			mesh.outer_radius = 0.70 + i * 0.22
+			mesh.rings = 32
+			mesh.ring_segments = 6
 		else:
 			mesh.radius = 0.30
 			mesh.height = 0.72
+			mesh.radial_segments = 16
+			mesh.rings = 8
 		ring.mesh = mesh
 		ring.position.y = 1.1
 		ring.material_override = GameToon.of(GameData.COLOURS.light, "glow")
