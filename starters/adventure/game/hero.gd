@@ -23,7 +23,7 @@ var _stood: Vector3
 
 
 func _ready() -> void:
-	wear("res://art/hero.glb")
+	wear(GameData.BODY, 0.34, 1.6, GameData.PAINT)
 	hp = GameData.HERO.hp
 	_stood = position
 

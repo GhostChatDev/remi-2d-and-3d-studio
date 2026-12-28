@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remi Studio 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff6e4">
+<meta property="og:title" content="A 3D game, made in Remi Studio">
+<meta property="og:description" content="Open it and play. Then make your own from it.">
+<link rel="icon" href="icon_32.png" type="image/png">
+<link rel="apple-touch-icon" href="icon_180.png">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="three.css">
+</head>
+<body>
+<header class="top">
+  <a class="round" id="home" href="./" aria-label="Back to Remi Studio" title="Back to Remi Studio"><svg data-icon="undo"></svg></a>
+  <label class="name"><span class="quiet">3D</span><input id="name" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Name of the game"></label>
+  <button class="round" id="send" type="button" aria-label="Send to a friend" title="Send to a friend"><svg data-icon="send"></svg></button>
+  <button class="play" id="play" type="button" disabled><svg data-icon="play"></svg><span>Play</span></button>
+</header>
+<main>
+  <section class="stage" id="stage" aria-label="Your hero in 3D">
+    <canvas id="canvas" tabindex="0" aria-label="Your game in 3D. Arrows walk, space jumps, X cuts, C dashes, Q and E look round."></canvas>
+    <div class="moves" id="moves" role="group" aria-label="Show me a move"></div>
+    <button class="leave" id="leave" type="button" aria-label="Back to the studio" hidden><svg data-icon="close"></svg></button>
+    <div class="load" id="load"><div class="bar" id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><p id="says" role="status">Remi is unpacking the 3D workshop</p><button class="play" id="again" type="button" hidden>Try again</button></div>
+  </section>
+  <section class="panel" id="panel">
+    <div class="tabs" id="tabs" role="tablist" aria-label="What to change"></div>
+    <div class="tool" id="tool" role="tabpanel"></div>
+  </section>
+</main>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script src="game3d/sizes.js"></script>
+<script src="icons.js"></script>
+<script src="three.js"></script>
+</body>
+</html>

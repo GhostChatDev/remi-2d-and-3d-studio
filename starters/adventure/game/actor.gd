@@ -10,10 +10,10 @@ var now: String = ""
 var _white: float = 0.0
 
 
-func wear(path: String, wide: float = 0.34, high: float = 1.6) -> void:
+func wear(path: String, wide: float = 0.34, high: float = 1.6, paint: Dictionary = {}) -> void:
 	model = (load(path) as PackedScene).instantiate()
 	add_child(model)
-	GameToon.dress(model)
+	GameToon.dress(model, true, paint)
 	moves = model.find_children("*", "AnimationPlayer", true, false)[0]
 	for clip: String in ["idle", "run", "fall", "crouch"]:
 		if moves.has_animation(clip):
