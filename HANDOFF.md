@@ -28,7 +28,7 @@ As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December 
 
 | | Step | It is done when |
 |---|---|---|
-| 1 | Finish the test player | a good player wins more often than a usual one, in the duel too, and it plays run-and-shoot and endless-run |
+| ✓ 1 | Finish the test player | a good player wins more often than a usual one, in the duel too, and it plays run-and-shoot and endless-run (#51, #54) |
 | 2 | Hit score (`look score`) | one number for the feel of a hit, the weakest thing named, before and after |
 | 3 | `add hero`, `add foe` | one call puts them into a game with moves, sounds and tests; a foe warns before it strikes |
 | 4 | **The boss** (`design boss`) | the owner has played it in gray boxes and likes it; three phases, parried on the beat; then the art |
@@ -45,7 +45,7 @@ Step 4 is the proof that the studio works; what does not help it waits. After it
 ## The steps in full
 **The goal, in the owner's words:** "a game studio that proofs it works. That completes the game". **The rule:** "Every new tool must help the one boss. If it doesn't, it waits." **The one boss:** a jazz musician in 2D, three phases, parried on the beat, with the weight of a big fighting game in every hit. Each number is a small pull request of its own, tests first.
 
-1. **Finish `playtest`.** Begin with the wobbling duel (see Traps): it may be part of the answer. In the duel a "good" player wins no more often than a "usual" one (17 and 19 of 20; the usual one 90 of 100): find out whether the skill model or the duel has a hole, before its numbers mean anything. Its own `tests/bot.gd` has slow eyes and a guard of its own. Then run-and-shoot and endless-run. The usual player wins nearly always (castle 96 of 100): show numbers and films first, change no difficulty before that.
+1. **Finish `playtest`:** done (#51, #54). Open for the owner: run-and-shoot, castle, side-action and the duel are too easy for a usual test player by our aims, and in side-action mashing wins 3 of 20 (red). Change no difficulty without a yes.
 2. **`look score`:** one number for the feel of a hit out of measured facts (startup, freeze, shake, spark, sound), by kind of game, the weakest thing named, before and after; and forgiving controls in ms (a press too early, a jump too late, the parry window). Say where each aim comes from.
 3. **`add hero`, `add foe`:** into a game by one call, with moves, sounds and tests. A foe warns before it strikes.
 4. **`design boss`,** the jazz musician as its proof. Work as `TEAM.md` of the starters says (the owner, 28 December: "Everyone had their own files, there was one list, and only one joined it all together. That's what we need to do."): a builder, a maker of art and sound, a judge who alone joins. A list of beats (JSON: bpm, bars, each beat and accent in ms), the first jazz piece by code in three strengths without a gap, the delay of sound on web and phones measured or tapped by the player. The usual test player wins 30 to 70 of 100, never by standing still or mashing. **Gray boxes first: the owner plays it before any art is made.**
@@ -91,7 +91,6 @@ node --test design/source/archive.test.js                               # the ZI
 The full proof on GitHub takes about 25 minutes.
 
 ## Traps
-- **The duel's test wobbles: about one proof in three is red** ("the test ran longer than 36000 steps", with the rival's `hp` 1200). Found on 28 December: `starters/duel/tests/test_play.gd` sets `GameRing.number` and `GameRing.level` after `main.tscn` is made, but the title already holds the room of the first duel. So duel 1 has a new number each time and the rival's full level; duels 2 to 5 are the same every time. Setting both before `instantiate()` makes the test the same every time (tried: twice the same, to the second). Then it shows its second fault: with `hp` 1200 the player wins 3 of 5, but five long duels need more steps than the kit's guard allows. Mend both in step 1, not by raising the guard unseen: shorter duels for the test or two runs, and say so. Until then a red proof with only this line may run again.
 - A copy of the studio may have 40 MB and has 39.7: something new and big needs a line in `.gitattributes` and the command that makes it anew (`design/source/archive.test.js`).
 - Untyped sums on many threads can crash Godot 4.7.2 at their very first run (#50): do the first one alone.
 - The web needs Godot's Compatibility renderer: no built-in volumetric fog, no built-in depth of field. Use the shaders of `proof/vista`.

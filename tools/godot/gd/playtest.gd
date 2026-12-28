@@ -97,6 +97,7 @@ func _round(main: GDScript, who: String, number: int) -> Dictionary:
 		if hp < _hp:
 			_hurt.append({"by": _by(), "at": _sign(), "n": snappedf(_hp - hp, 0.1), "s": snappedf(n / 60.0, 0.1)})
 		var left := _foe_health()
+		var struck := left < foes                  # he hits somebody, also from far off: he is not stuck
 		if hp < _hp or left < foes or _hero.position.distance_to(at) > _hero.size.y * 3.0:
 			quiet = n
 		elif n - quiet > dull:
@@ -104,13 +105,15 @@ func _round(main: GDScript, who: String, number: int) -> Dictionary:
 			dull_at = _sign()
 		foes = left
 		_hp = hp
-		if _hero.position.distance_to(at) > _hero.size.y * 3.0 or _near():
+		if _hero.position.distance_to(at) > _hero.size.y * 3.0 or _near() or struck:
 			at = _hero.position
 			since = n
 		elif n - since == int(STUCK * 60.0):
 			stuck.append(_sign())
 	var modes: Dictionary = main.get_script_constant_map().Mode
 	var out := {"who": who, "seed": number, "end": "won" if _game.mode == modes.WON else "lost" if _game.mode == modes.LOST else "time", "s": snappedf(n / 60.0, 0.1), "hp": _health(), "at": _sign(), "hurt": _hurt, "stuck": stuck, "pressed": _pressed, "full": _full(), "duel": _room.get("sim") != null, "dull": snappedf(dull / 60.0, 0.1), "dull_at": dull_at}
+	if _room.get("far") is int:                                             # a run without end: how far says how well
+		out["far"] = _room.far
 	_game.queue_free()
 	_game = null
 	_bot = null
@@ -123,8 +126,8 @@ func _new_bot(number: int) -> Object:
 	if _who in ["still", "masher"]:
 		return null
 	var bot: GDScript = load("res://tests/bot.gd")
-	var more: int = bot.get_script_method_list().filter(func(m: Dictionary) -> bool: return m.name == "_init")[0].args.size()
-	return bot.new(_room, number) if more > 1 else bot.new(_room)
+	var args: Array = bot.get_script_method_list().filter(func(m: Dictionary) -> bool: return m.name == "_init")[0].args
+	return bot.new(_room, number) if args.size() > 1 and args[1].type == TYPE_INT else bot.new(_room)     # a number for its dice, if it takes one
 
 
 func _soon() -> int:
@@ -182,7 +185,9 @@ func _mash() -> int:
 
 
 func _foes() -> Array:
-	return _room.foes if _room.get("foes") is Array else []
+	var all: Array = _room.foes if _room.get("foes") is Array else []
+	var boss: Variant = _room.get("boss")                                   # the big one stands apart
+	return all + [boss] if is_instance_valid(boss) else all
 
 
 func _health() -> float:
@@ -226,4 +231,4 @@ func _by() -> String:
 	for f: Variant in _foes():
 		if is_instance_valid(f) and (best == null or f.position.distance_to(_hero.position) < best.position.distance_to(_hero.position)):
 			best = f
-	return str(best.data.get("kind", "a foe")) if best != null and best.position.distance_to(_hero.position) < _hero.size.y * 6.0 else "something"
+	return str(best.data.get("kind", best.data.get("name", "a foe"))) if best != null and best.position.distance_to(_hero.position) < _hero.size.y * 6.0 else "something"
