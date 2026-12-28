@@ -9,5 +9,5 @@ test('at most seven steps for every kind of game, each a title and a sentence or
   }
 });
 test('it says what is 2D and what is 3D, and where big wishes go', () => {
-  const words = T.steps('side-action').map((s) => s.says).join(' '); assert.match(words, /2D: seen from the side, not 3D/); assert.match(words, /by itself/); assert.match(words, /to a friend/); assert.match(words, /arrows walk/); assert.match(words, /credits/); assert.match(words, /Ghost Code/); assert.match(words, /Undo/);
+  const words = T.steps('side-action').map((s) => s.says).join(' '); assert.match(words, /2D, seen from the side/); assert.match(words, /last card is 3D/); assert.match(words, /by itself/); assert.match(words, /to a friend/); assert.match(words, /arrows walk/); assert.match(words, /credits/); assert.match(words, /Ghost Code/); assert.match(words, /Undo/);
 });

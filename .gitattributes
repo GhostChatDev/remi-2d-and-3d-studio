@@ -35,6 +35,8 @@ proof/ember-post/sound/music.wav export-ignore
 web/remi/heroes/*.png export-ignore
 web/remi/heroes/*.json export-ignore
 web/remi/heroes/*.ramps.json -export-ignore
+# The other bodies of the 3D page: tools/pictures/people.py people/bram.json game=<a game> glb=bram.glb, then tools/pictures/figure/lighten.py bram.glb <out> 9800. The one of the start `adventure` stays.
+web/remi/godot3d/people/*.glb export-ignore
 # The film on /connect: node web/remi/tools/connect_film/make.mjs <a new folder>. The page is built from a clone.
 web/remi/page/connect/film.* export-ignore
 # git writes the commit into it when it makes such a copy.

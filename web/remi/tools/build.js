@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto
 const WEB = path.resolve(__dirname, '..'), STUDIO = path.resolve(WEB, '../..'), START = path.join(STUDIO, 'starters/side-action');
 const arg = (name, otherwise) => { const i = process.argv.indexOf('--' + name); return i < 0 ? otherwise : process.argv[i + 1]; };
 const OUT = path.resolve(arg('out', path.join(WEB, 'build'))), WORK = path.resolve(arg('work', path.join(require('os').tmpdir(), 'remi-studio')));
-const GAME = path.join(WORK, 'game'), WEBOUT = path.join(WORK, 'export'), GODOT = process.env.GODOT || 'godot';
+const GAME = path.join(WORK, 'game'), WEBOUT = path.join(WORK, 'export'), GAME3 = path.join(WORK, 'game3'), WEBOUT3 = path.join(WORK, 'export3'), GODOT = process.env.GODOT || 'godot';
 const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
 const copy = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
@@ -111,12 +111,12 @@ function makeGame() {
 }
 
 /** An engine of our own leaves out what no game of ours uses. Whether this one uses it after all is asked before the export, not in the browser of a player. */
-function lacking() {
-  const small = path.resolve(WEB, settings.template), about = small.replace(/\.zip$/, '.json');
-  if (!fs.existsSync(small)) throw new Error(`remi.build.json names ${settings.template}, but it is not there`);
+function lacking(game = GAME, template = settings.template) {
+  const small = path.resolve(WEB, template), about = small.replace(/\.zip$/, '.json');
+  if (!fs.existsSync(small)) throw new Error(`remi.build.json names ${template}, but it is not there`);
   if (!fs.existsSync(about)) return;
-  write(path.join(WORK, 'lacking.gd'), `extends SceneTree\nfunc _init() -> void:\n\tvar out: Array[String] = load(${JSON.stringify(path.join(STUDIO, 'tools/web/web.gd'))}).new().missing(${JSON.stringify(GAME)}, JSON.parse_string(FileAccess.get_file_as_string(${JSON.stringify(about)})))\n\tfor line in out:\n\t\tprinterr("the small engine lacks  " + line)\n\tquit(1 if out.size() > 0 else 0)\n`);
-  godot(['-s', path.join(WORK, 'lacking.gd')], GAME);
+  write(path.join(WORK, 'lacking.gd'), `extends SceneTree\nfunc _init() -> void:\n\tvar out: Array[String] = load(${JSON.stringify(path.join(STUDIO, 'tools/web/web.gd'))}).new().missing(${JSON.stringify(game)}, JSON.parse_string(FileAccess.get_file_as_string(${JSON.stringify(about)})))\n\tfor line in out:\n\t\tprinterr("the small engine lacks  " + line)\n\tquit(1 if out.size() > 0 else 0)\n`);
+  godot(['-s', path.join(WORK, 'lacking.gd')], game);
 }
 
 function exportGame() {
@@ -124,6 +124,27 @@ function exportGame() {
   console.log('the web game');
   fs.rmSync(WEBOUT, { recursive: true, force: true }); fs.mkdirSync(WEBOUT, { recursive: true });
   godot(['--path', GAME, '--export-release', 'Web', path.join(WEBOUT, 'index.html')], GAME);
+}
+
+/** The 3D game for page/3d.html: the start `adventure` as it is, the other bodies, and the ear for the page (godot3d/page.gd). A pack of its own, fetched only by whoever opens that page. */
+function makeThree() {
+  fs.rmSync(GAME3, { recursive: true, force: true }); fs.rmSync(WEBOUT3, { recursive: true, force: true }); fs.mkdirSync(WEBOUT3, { recursive: true });
+  console.log('the 3D game'); godot(['-s', 'tools/studio.gd', '--', 'new', 'adventure', GAME3, 'Lantern Isles'], STUDIO);
+  for (const f of fs.readdirSync(path.join(WEB, 'godot3d/people')).filter((f) => f.endsWith('.glb'))) copy(path.join(WEB, 'godot3d/people', f), path.join(GAME3, 'remi/people', f));
+  copy(path.join(WEB, 'godot3d/page.gd'), path.join(GAME3, 'remi/page.gd'));
+  const songs = path.join(GAME3, 'kit/sound/songs'), song = /const MUSIC: String = "(\w+)"/.exec(read(path.join(GAME3, 'game/data.gd')))[1];
+  for (const f of fs.readdirSync(songs)) if (!f.startsWith(song + '.')) fs.rmSync(path.join(songs, f));
+  edit(path.join(GAME3, 'project.godot'), [['[application]\n', '[autoload]\n\nRemiPage="*res://remi/page.gd"\n\n[application]\n']]);
+  write(path.join(GAME3, 'export_presets.cfg'), read(path.join(GAME3, 'export_presets.cfg')).split('[preset.1]')[0].replace('exclude_filter="', 'exclude_filter="kit/sound/bands/*,').replace(/custom_template\/release="[^"]*"/, `custom_template/release="${path.resolve(WEB, settings.template3)}"`));
+  godot(['--import'], GAME3); lacking(GAME3, settings.template3);
+  godot(['--path', GAME3, '--export-release', 'Web', path.join(WEBOUT3, 'index.html')], GAME3);
+}
+function layThree() {
+  const sizes = {};
+  for (const [name, file] of [['engine', 'index.wasm'], ['game', 'index.pck']]) { const bytes = fs.readFileSync(path.join(WEBOUT3, file)), small = zlib.gzipSync(bytes, { level: 9 }); sizes[name] = [bytes.length, small.length]; write(path.join(OUT, 'game3d', name + '.bin'), small); }
+  for (const file of ['index.js', 'index.audio.worklet.js', 'index.audio.position.worklet.js']) copy(path.join(WEBOUT3, file), path.join(OUT, 'game3d', file.replace('index.', 'godot.')));
+  write(path.join(OUT, 'game3d/sizes.js'), `(function (root) { (root.Remi = root.Remi || {}).sizes3 = ${JSON.stringify(sizes)}; })(globalThis);\n`);
+  console.log(`in 3D: engine ${(sizes.engine[1] / 1e6).toFixed(1)}, game ${(sizes.game[1] / 1e6).toFixed(1)} MB`);
 }
 
 /** The plain project in parts, for "As a Godot project" (page/share.js, godot/project.gd): the game itself, each kit, the tools. */
@@ -189,7 +210,9 @@ async function layPage() {
     copy(path.join(WORK, 'project', f), path.join(OUT, 'project', f));
     if (f.startsWith('game-')) fs.writeFileSync(path.join(OUT, 'project', f), await thin(fs.readFileSync(path.join(WORK, 'project/game.zip')), fs.readFileSync(path.join(WORK, 'project', f))));
   }
-  const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => !['sw.js', 'card.jpg', 'connect.js'].includes(f) && !f.startsWith('connect/'));
+  if (settings.template3) { layThree(); sizes.three = true; } else for (const f of ['3d.html', 'three.js', 'three.css', 'people']) fs.rmSync(path.join(OUT, f), { recursive: true, force: true });
+  const THREE = /^(game3d|people)\/|^3d\.html$|^three\./;      // needs the net: too much to keep on every device for whoever never opens it
+  const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => !['sw.js', 'card.jpg', 'connect.js'].includes(f) && !f.startsWith('connect/') && !THREE.test(f));
   sizes.device = settings.device ? Math.ceil(kept.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1e6) : 0;
   write(path.join(OUT, 'game/sizes.js'), `(function (root) { (root.Remi = root.Remi || {}).sizes = ${JSON.stringify(sizes)}; })(globalThis);\n`);
   copy(path.join(STUDIO, 'tools/connect.js'), path.join(OUT, 'connect.js'));      // for `curl ... | node - <app>`: always the newest, so sw.js never keeps it
@@ -205,8 +228,8 @@ async function layPage() {
 
 if (require.main === module) (async () => {
   ours(OUT, 'game/sizes.js'); ours(WORK, 'first.json');
-  if (!process.argv.includes('--page')) { makeGame(); exportGame(); if (settings.project) await projects();
+  if (!process.argv.includes('--page')) { makeGame(); exportGame(); if (settings.template3) makeThree(); if (settings.project) await projects();
     if (settings.room3d) { console.log('the 3D test'); require('../../room3d/build.js').build(path.join(WORK, 'room3d/page'), path.join(WORK, 'room3d/work')); } }
   await layPage();
 })().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { numbered };
+module.exports = { numbered, makeThree, layThree };

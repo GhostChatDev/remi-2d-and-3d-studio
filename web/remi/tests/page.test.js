@@ -163,13 +163,13 @@ test('grey words in an empty box can be read too: they take the colour that is t
   const css = read('app.css') + read('tools.css'); for (const box of ['.composer input', '.box', '.field']) assert.match(css, new RegExp(box.replace('.', '\\.') + '::placeholder[^{}]*\\{ color: var\\(--ink-faint\\)'), box);
 });
 test('the page fetches nothing from outside, and every part it names is there', () => {
-  const made = ['choices.data.js', 'game/sizes.js', 'game/faces.js'];
+  const made = ['choices.data.js', 'game/sizes.js', 'game/faces.js', 'game3d/sizes.js'];
   for (const f of fs.readdirSync(PAGE).filter((n) => /\.(js|css|html|svg)$/.test(n))) {
     const text = f === 'ghost.js' ? read(f).replace("CODE = 'https://ghostchat.tech/code',", '') : read(f);      // one link that a person taps, never fetched: the next test
     assert.doesNotMatch(text.replace(/http:\/\/www\.w3\.org\/\S+/g, ''), /https?:\/\/|\beval\(|import\(/, f); assert.doesNotMatch(text, /\u2014/, f);
     for (const m of text.matchAll(/(?:src|href)="([^"#+]+)"|url\("([^"]+)"\)/g)) { const n = m[1] || m[2]; if (f !== 'share.js' && !made.includes(n)) assert.ok(fs.existsSync(path.join(PAGE, n)), f + ' names ' + n); }
   }
-  const icons = read('icons.js'); for (const f of ['index.html', 'tools.js', 'app.js', 'loader.js', 'builder.js']) for (const m of read(f).matchAll(/data-icon="(\w+)"|\bicon\('(\w+)'\)/g)) assert.match(icons, new RegExp("\\b" + (m[1] || m[2]) + ": '"), m[0]);
+  const icons = read('icons.js'); for (const f of ['index.html', 'tools.js', 'app.js', 'loader.js', 'builder.js', '3d.html', 'three.js']) for (const m of read(f).matchAll(/data-icon="(\w+)"|\bicon\('(\w+)'\)/g)) assert.match(icons, new RegExp("\\b" + (m[1] || m[2]) + ": '"), m[0]);
 });
 
 test('a feel that is the same again does not lose the way to the light', () => {

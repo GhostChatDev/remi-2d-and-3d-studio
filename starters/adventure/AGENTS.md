@@ -5,7 +5,7 @@
 | You want | Change |
 |---|---|
 | speed, jump, blows, foes, colours, camera, words | `game/data.gd`; what each does: `GUIDE.md` |
-| the land | `LAND` and `THINGS` in `game/data.gd`: rows of signs, seen from above |
+| the land | `ISLES` in `game/data.gd`: rows of signs, seen from above; `SKY` the time of day |
 | another hero or foe | a recipe: `{{studio}}/people/*.json`, then `python3 {{studio}}/tools/pictures/people.py <recipe> game=. glb=art/hero.glb` (Blender once: `node {{studio}}/tools/setup.mjs blender`) |
 | another thing | a recipe: `{{studio}}/things/*.thing.json`, then `node tools/godot/cli.mjs blender make path=<it> to=art/<name>.glb` and a line in `THING` |
 | the look | `game/toon.gd` (tones), `game/line.gdshader` (the thin line), `game/toon.gdshader` (white touches) |
