@@ -36,10 +36,14 @@ function appsFor(system, home, env) {
 function entryFor(app, { node, server, games }) { return { command: node, args: [server], ...(app.games ? { env: { REMI_GAMES: games } } : {}), ...(app.more || {}) }; }
 
 class Stop extends Error {}
+/** Did this script make the entry? Then it starts the studio in .remi-studio. Any other `remi` is somebody's own. */
+const ours = (text) => /[\\/]\.remi-studio[\\/]studio[\\/]tools[\\/]godot[\\/]server\.mjs/.test(text);
+const NOT_OURS = `there is a "${NAME}" already that I did not make, so I leave it alone`;
 /** The settings with the entry in it, or (entry null) without it. Whatever else is in the file stays. Not JSON: nothing is written. */
 function intoJson(text, under, entry) {
   let all; try { all = text.trim() ? JSON.parse(text.replace(/^\uFEFF/, '')) : {}; } catch { throw new Stop('its settings are no plain JSON (perhaps with comments), so I leave them alone'); }
   if (!all || typeof all !== 'object' || Array.isArray(all) || all[under] !== undefined && (!all[under] || typeof all[under] !== 'object' || Array.isArray(all[under]))) throw new Stop(`its settings look different from what I know ("${under}"), so I leave them alone`);
+  const there = all[under] && all[under][NAME]; if (there !== undefined && !ours([].concat(there && there.args || []).join(' '))) throw new Stop(NOT_OURS);
   if (entry) all[under] = { ...all[under], [NAME]: entry }; else if (all[under]) delete all[under][NAME];
   return JSON.stringify(all, null, 2) + '\n';
 }
@@ -47,7 +51,7 @@ const FROM = '# remi: begin (made by connect.js)', TO = '# remi: end';
 function intoToml(text, entry) {
   const line = text.includes('\r\n') ? '\r\n' : '\n', rows = text.split(/\r?\n/), a = rows.indexOf(FROM), b = rows.indexOf(TO);
   if (a >= 0 && b > a) rows.splice(a, b - a + 1);
-  if (rows.some((r) => /^\s*\[\s*mcp_servers\s*\.\s*"?remi"?\s*[\].]/.test(r))) throw new Stop('there is a [mcp_servers.remi] already that I did not make, so I leave it alone');
+  if (rows.some((r) => /^\s*\[\s*mcp_servers\s*\.\s*"?remi"?\s*[\].]/.test(r))) throw new Stop(NOT_OURS);
   const rest = rows.join(line).replace(/\s+$/, ''); if (!entry) return rest ? rest + line : '';
   const s = JSON.stringify;      // a JSON string is a TOML string
   return [...(rest ? [rest, ''] : []), FROM, `[mcp_servers.${NAME}]`, `command = ${s(entry.command)}`, `args = [${entry.args.map((x) => s(x)).join(', ')}]`, 'startup_timeout_sec = 30', `tool_timeout_sec = ${SLOW}`, TO, ''].join(line);
@@ -86,7 +90,7 @@ async function studio(home, from) {
   else {
     let file = from;
     if (!file) {
-      say('1. The studio, about 40 MB from GitHub ...');
+      say('   fetching the studio from GitHub ...');
       const got = await fetch(NET).catch((e) => { throw new Stop(`GitHub did not answer (${e.cause && e.cause.code || e.message}). Is the internet there?`); }); if (!got.ok) throw new Stop(`GitHub said ${got.status}`);
       file = path.join(home, 'studio.tar.gz'); fs.writeFileSync(file, Buffer.from(await got.arrayBuffer()));
     }
@@ -103,8 +107,11 @@ async function studio(home, from) {
 function enter(id, app, entry) {
   if (app.cli) {
     if (!has(app.cli)) throw new Stop(`I do not find the command ${app.cli} here`);
-    run(app.cli, ['mcp', 'remove', '--scope', 'user', NAME], { shell: true });
-    if (entry) { const r = run(app.cli, ['mcp', 'add', '--scope', 'user', NAME, '--', entry.command, ...entry.args], { shell: true }); if (r.status !== 0) throw new Stop((r.stderr || r.stdout || 'it said no').trim()); }
+    const add = (command, args) => run(app.cli, ['mcp', 'add', '--scope', 'user', NAME, '--', command, ...args], { shell: true }), was = run(app.cli, ['mcp', 'get', NAME], { shell: true });
+    if (was.status === 0 && !ours(was.stdout)) throw new Stop(NOT_OURS);
+    const old = was.status === 0 && [/^\s*Command: (.+?)\s*$/m, /^\s*Args: (.+?)\s*$/m].map((r) => (r.exec(was.stdout) || [])[1]);
+    if (was.status === 0) run(app.cli, ['mcp', 'remove', '--scope', 'user', NAME], { shell: true });
+    if (entry) { const r = add(entry.command, entry.args); if (r.status !== 0) { if (old && old[0] && old[1]) add(old[0], [old[1]]); throw new Stop((r.stderr || r.stdout || 'it said no').trim()); } }
     return '';
   }
   const was = fs.existsSync(app.file) ? fs.readFileSync(app.file, 'utf8') : ''; if (!entry && !was) return '';
@@ -126,7 +133,7 @@ async function main(words) {
   }
   if (verb === 'off') { for (const id of plain) { enter(id, apps[id], null); say(`${apps[id].title}: remi is out of it.`); } return say(`The studio itself stays in ${base}. Delete that folder if you no longer want it.`); }
   say('Remi will put this on your computer:');
-  say(`  the studio      ${at}   (${from ? 'from ' + from : 'about 40 MB from github.com/' + REPO}; 65 MB unpacked)${fs.existsSync(at) ? '   instead of the one that is there' : ''}`);
+  say(`  the studio      ${at}   (${from ? 'from ' + from : 'about 40 MB from github.com/' + REPO}; 70 MB on your disk)${fs.existsSync(at) ? '   instead of the one that is there' : ''}`);
   if (!words.includes('no-godot')) say('  Godot 4.7       only if none is here   (80 to 170 MB from its makers, checked)');
   for (const id of plain) { const a = apps[id]; say(a.cli ? `  ${a.title.padEnd(16)}one entry "${NAME}", by its own command: ${a.cli} mcp add` : `  ${a.title.padEnd(16)}one entry "${NAME}" in ${a.file}${fs.existsSync(a.file) ? `   (a copy of the old one stays beside it)` : '   (new)'}`); }
   if (verb === 'update') say('  No app and no game is touched.');
