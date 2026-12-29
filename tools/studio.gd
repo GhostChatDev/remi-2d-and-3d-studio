@@ -168,14 +168,17 @@ func _tune(folder: String) -> void:
 	_run([_job(folder, "import", ["--import"])])
 
 
-## The same for the boss's picture: painted from his body when a copy of the studio came without it.
+## The same for the pictures of the boss fight that are painted from code and are not there.
 func _paint(folder: String) -> void:
-	if not FileAccess.file_exists(folder.path_join("game/boss_body.gd")) or FileAccess.file_exists(folder.path_join("art/boss.png")):
-		return
-	var make := _job(folder, "paint the boss", ["-s", "kit/draw/tools/draw.gd", "--", "body=game/boss_body.gd", "out=art/boss", "clips=idle,walk_f,blow,stomp,sweep,dizzy,ko"])
-	make["tool"] = true
-	_run([make])
-	_run([_job(folder, "import", ["--import"])])
+	var made := false
+	for job: Array in [["boss_body.gd", "art/boss.png", ["-s", "kit/draw/tools/draw.gd", "--", "body=game/boss_body.gd", "out=art/boss", "clips=idle,walk_f,blow,stomp,sweep,recoil,dizzy,ko"]]]:
+		if FileAccess.file_exists(folder.path_join("game").path_join(job[0])) and not FileAccess.file_exists(folder.path_join(job[1])):
+			var make := _job(folder, "paint " + job[1], job[2])
+			make["tool"] = true
+			_run([make])
+			made = true
+	if made:
+		_run([_job(folder, "import", ["--import"])])
 
 
 ## A new room from words: tools/level.gd draws it, here the place behind it is baked and the test player is sent through.

@@ -18,9 +18,13 @@ const POSES: Dictionary = {
 		"blade": 178, "foot_n": [-0.60, 0, 0], "foot_f": [0.62, -0.08, -26]},
 	"swung": {"from": "stand", "hip": [0.20, -0.70], "lean": 30, "curl": 10, "twist": 0.9, "neck": -12, "hand_n": [0.96, 0.24], "hand_f": [0.70, 0.30], "blade": 14,
 		"foot_n": [-0.66, 0, 30], "foot_f": [0.72, 0, 0]},
+	# His blow thrown back: the horn flung up behind him, a step caught late.
+	"flung_back": {"from": "stand", "hip": [-0.34, -0.90], "lean": -30, "curl": -24, "twist": -0.7, "neck": -24, "look": -28, "hand_n": [-0.20, -1.0], "hand_f": [0.82, -0.30], "bend_f": -1, "grip": 0, "blade": -150,
+		"foot_n": [-0.78, 0, 0], "foot_f": [0.36, -0.30, -24], "wind": [8, -3]},
 }
 
 const ALL: Dictionary = {
+	"recoil": {"phases": {"stun": 24}, "whole": true, "pictures": 12, "keys": [[-1, "stand"], [3, "flung_back", {"ease": "out", "hold": 9}], [16, {"from": "flung_back", "hip": [-0.28, -0.72], "lean": -10, "foot_f": [0.50, 0, 0]}, "in"], [23, "stand", "both"]]},
 	# He sways on the beat: one round is two beats.
 	"idle": {"phases": {"loop": 60}, "pictures": 8, "keys": [[0.0, "stand"], [0.25, {"from": "stand", "hip": [-0.02, -0.90], "look": 14, "curl": 10}], [0.5, "stand"],
 		[0.75, {"from": "stand", "hip": [0.02, -0.90], "look": 0, "blade": 50}], [1.0, "stand"]]},

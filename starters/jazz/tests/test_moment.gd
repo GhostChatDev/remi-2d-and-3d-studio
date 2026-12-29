@@ -25,10 +25,17 @@ func run() -> void:
 			held[0] = 0
 			room.hero.take({"damage": 3, "dir": -1, "from": room.boss, "kind": "blow"})
 		check(room.moment.said == what and room.moment.left > 30, "%s: the moment starts" % what)
+		var own: SprSheet = (room.hero.skin as SprSkin).sheet
+		if what == "repel":
+			check(FileAccess.file_exists("res://art/repel.png") and own.has("turned") and not own.has("idle"), "repel: he wears the repel's pictures")
 		var ran := 0
 		for i in 30:
 			await physics_frame
 			ran += int(ActStep.running())
-		check(ran <= 14, "%s: in half a second only %d steps of 30 run" % [what, ran])
+		if what == "repel":
+			check(ran <= 14, "repel: in half a second only %d steps of 30 run" % ran)
+		else:
+			check(ran >= 22 and ran < 30, "perfect: only a little slower, %d steps of 30 run" % ran)
 		await frames(60)
 		check(room.moment.left == 0 and ActStep.running(), "%s: and then the time runs on" % what)
+		check((room.hero.skin as SprSkin).sheet.has("idle"), "%s: and he has his own pictures" % what)

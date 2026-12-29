@@ -44,6 +44,3 @@ design/source/copy-of.txt export-subst
 proof/arcade/front/*.jpg export-ignore
 # The tune of the boss fight: tools/studio.gd makes it from starters/jazz/game/tune.txt when it is not there
 starters/jazz/game/tune.res export-ignore
-# The musician of the boss fight: tools/studio.gd paints him from starters/jazz/game/boss_body.gd when the picture is not there
-starters/jazz/art/boss.png export-ignore
-starters/jazz/art/boss.json export-ignore

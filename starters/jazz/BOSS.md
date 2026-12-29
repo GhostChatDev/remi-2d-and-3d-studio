@@ -20,7 +20,7 @@ Turn the person's sentence into this card, in their words where they gave them. 
 - One shape per warning, in `game/boss_moves.gd`: tall, wide, leaning. Two that look alike in black are one too many. What a blow looks like where it hurts: `_effects`, at the bottom of `boss.gd`.
 - Its name: `tells()` and `says_end()` in `game/arena.gd`. The game's title: `config/name` in `project.godot`, `export_presets.cfg`, `AGENTS.md`.
 - The place behind: `game/place.gd` (its first lines say how to bake). Weather or light it needs is drawn there or in `arena.gd`, gray and simple until art.
-- The look: `game/boss_body.gd` (colours and parts). After a change bake: `godot --headless -s kit/draw/tools/draw.gd -- body=game/boss_body.gd out=art/boss clips=idle,walk_f,blow,stomp,sweep,dizzy,ko`.
+- The look: `game/boss_body.gd` (colours and parts). After a change bake: `godot --headless -s kit/draw/tools/draw.gd -- body=game/boss_body.gd out=art/boss clips=idle,walk_f,blow,stomp,sweep,recoil,dizzy,ko`.
 - Warnings and swings have the kit's own sounds; what is special about it is heard in the music.
 - To look at the three shapes, take a screenshot of each in the running game and compare them filled black.
 
