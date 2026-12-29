@@ -1,6 +1,6 @@
 class_name GameBoss
 extends ActFoe
-## The jazz musician, still as gray boxes. It plays by game/chart.json: every attack lands on its beat, after a warning of its own shape.
+## The jazz musician (game/boss_body.gd draws him, art/boss.png). It plays by game/chart.json: every attack lands on its beat, after a warning of its own shape.
 ##   blow    lifts the horn high, then a blast at the height of his chest: guard in the last moment
 ##   stomp   squats wide, then a wave runs along the floor: jump it
 ##   sweep   leans far back, then cuts close before it: guard, or be out of reach
@@ -9,12 +9,14 @@ extends ActFoe
 signal turned
 
 const CHART: String = "res://game/chart.json"
+const ART: String = "res://art/boss"    # baked: godot --headless -s kit/draw/tools/draw.gd -- body=game/boss_body.gd out=art/boss clips=idle,walk_f,blow,stomp,sweep,dizzy,ko
 const OPEN: float = 3.0                # beats it stands open after a blow turned away
 const GUARDED: float = 0.1             # part of a hit that gets through while it is not open
 const HP: int = 240
 const NEAR: float = 190.0              # px: farther than this it walks after the hero, so that its warnings are seen
 const SEEN: float = 250.0              # px: it begins no attack from farther off than this
 const WALK: float = 1.8                # px a step
+const BACK: int = 20                    # steps his way back from a blow is shown
 const TURNS: int = 5                   # steps before it lands until which it still turns after the hero
 const HEAT: Array[float] = [0.2, 0.55, 1.0]      # the three strengths of the music, one for each part
 const MOVES: Dictionary = {
@@ -36,13 +38,16 @@ var _rest: float = 0.0
 var _next_bar: int = 0
 var _bar_start: int = 0
 var _in_time: bool = false              # this step a blow of it was turned away by a tap, not by a held guard
+var _after: Array = ["", -100]          # the attack that ended last and when: its way back is still shown
+var _idle: int = 0                      # steps, for his sway while he waits
 
 
 func _init() -> void:
 	super()
 	setup("boss", REST.merged({"size": Vector2i(56, 132), "hp": HP, "weight": 0.0, "poise": 100000, "touch": false, "sight": 100000, "dead_steps": 100, "material": "iron"}, true))
 	beat = roundi(3600.0 / chart.bpm)
-	painter = _boxes
+	painter = _effects
+	SprSkin.wear(self, SprSheet.open(ART))
 
 
 ## The sound of its warnings, swings and hurts.
@@ -83,7 +88,10 @@ func _fill() -> void:
 func _physics_process(delta: float) -> void:
 	if st != "sleep" and st != "dead":
 		clock += 1
+	_idle += 1
 	super(delta)
+	# white for a moment when hit, gold while he stands open
+	skin.modulate = Color(2.2, 2.2, 2.2) if _flash > 0 else Color(1.35, 1.2, 0.7) if open > 0 and (clock / 6) % 2 == 0 else Color.WHITE
 
 
 func _think() -> void:
@@ -128,6 +136,7 @@ func _think() -> void:
 	if thrown and not answers.is_empty():
 		_thrown_off()
 	elif since >= int(move.steps):
+		_after = [now.move, clock]
 		now = {}
 		st = "move"
 
@@ -185,35 +194,53 @@ func take(hit: Dictionary) -> String:
 
 ## What it does, for the sound and the eye: it has no patterns of kit action, only its chart.
 func state() -> Dictionary:
-	return {"clip": "idle", "phase": {"warn": "startup", "attack": "active"}.get(st, "loop"), "t": 0.0, "attack": now.get("move", "")}
+	var out := {"clip": "idle", "phase": "loop", "t": fmod(_idle / (beat * 2.0), 1.0), "facing": facing, "attack": now.get("move", "")}
+	if st == "dead":
+		out.merge({"clip": "ko", "phase": "stun", "t": clampf(t / 34.0, 0.0, 1.0)}, true)
+	elif open > 0:
+		out.merge({"clip": "dizzy", "t": fmod(_idle / 60.0, 1.0)}, true)
+	elif st == "warn":
+		out.merge({"clip": now.move, "phase": "startup", "t": _near()}, true)
+	elif st == "attack":
+		out.merge({"clip": now.move, "phase": "active", "t": clampf((clock - int(now.at)) / float(MOVES[now.move].steps), 0.0, 1.0)}, true)
+	elif clock - int(_after[1]) < BACK and _after[0] != "":
+		out.merge({"clip": _after[0], "phase": "recovery", "t": (clock - int(_after[1])) / float(BACK)}, true)
+	elif absf(vel.x) > 0.2:
+		out.merge({"clip": "walk_f", "t": fmod(_idle / 44.0, 1.0)}, true)
+	return out
 
 
-## Gray boxes: each warning has a shape of its own, the box of the attack is shown while it can hurt.
-func _boxes(_body: ActBody, _state: Dictionary) -> void:
-	var gray := Color("#9aa0ac") if open == 0 else Color("#e8d46a")
-	if _flash > 0:
-		gray = Color.WHITE
+## How far the warning has come, 0 to 1.
+func _near() -> float:
+	return clampf(1.0 - float(now.get("at", 0) - clock) / maxf(now.get("warn", 1), 1.0), 0.0, 1.0)
+
+
+## Behind him: how far the warning has come, what is left of him, and what his blow looks like where it can hurt.
+func _effects(_body: ActBody, _state: Dictionary) -> void:
 	var f := float(facing)
-	var w: String = now.get("move", "") if st == "warn" else ""
-	var near := clampf(1.0 - float(now.get("at", 0) - clock) / maxf(now.get("warn", 1), 1.0), 0.0, 1.0) if w != "" else 0.0
-	match w:
-		"blow":                                   # tall and thin, the horn straight up
-			draw_rect(Rect2(-18, -132, 36, 132), gray)
-			draw_rect(Rect2(f * 6 - 5, -132 - 56 * near - 4, 10, 56 * near + 4), gray.darkened(0.3))
-		"stomp":                                  # low and wide, one foot up
-			draw_rect(Rect2(-48, -80, 96, 80), gray)
-			draw_rect(Rect2(f * 34 - 16, -10 - 34 * near, 32, 14), gray.darkened(0.3))
-		"sweep":                                  # leant far back, the horn behind
-			draw_colored_polygon([Vector2(-24, 0), Vector2(24, 0), Vector2(24 - f * 56 * near, -122), Vector2(-24 - f * 56 * near, -122)], gray)
-			draw_rect(Rect2(-f * (30 + 80 * near) - 8 * f, -96, 56, 12) if f > 0 else Rect2(30 + 80 * near - 48, -96, 56, 12), gray.darkened(0.3))
-		_:
-			draw_rect(Rect2(-28, -132 + (40 if open > 0 else 0), 56, 132 - (40 if open > 0 else 0)), gray)
-	if w != "":                                   # it fills from below until the beat
-		draw_rect(Rect2(-30, -4, 60 * near, 4), Color("#ff6a4d"))
-	draw_rect(Rect2(-3 + f * 14, -118 + (40 if open > 0 else 0), 6, 6), Color("#1c0e24"))
-	if st != "sleep" and st != "dead":             # what is left of it
-		draw_rect(Rect2(-40, -200, 80, 6), Color("#1c0e24"))
-		draw_rect(Rect2(-39, -199, 78.0 * hp / HP, 4), Color("#ff6a4d"))
+	if st == "warn":
+		draw_rect(Rect2(-30, 6, 60 * _near(), 4), Color("#ff6a4d"))
+	if st != "sleep" and st != "dead":
+		draw_rect(Rect2(-40, 14, 80, 6), Color("#1c0e24"))
+		draw_rect(Rect2(-39, 15, 78.0 * hp / HP, 4), Color("#ff6a4d"))
 	var box_ := box_now()
-	if box_.has_area():
-		draw_rect(Rect2(Vector2(box_.position) - position, box_.size), Color(1.0, 0.9, 0.6, 0.75))
+	if not box_.has_area():
+		return
+	var box := Rect2(Vector2(box_.position) - position, box_.size)
+	var front := box.end.x if f > 0 else box.position.x
+	var gold := Color("#ffe28a")
+	var turn := 0.0 if f > 0 else PI
+	match String(now.move):
+		"blow":                                   # rings of sound out of the horn
+			for i in 5:
+				var far := box.size.x * (0.3 + 0.15 * i)
+				var from := front - f * box.size.x
+				draw_arc(Vector2(from, box.get_center().y), far * 0.95 + 8, turn - 0.32 + 0.03 * i, turn + 0.32 - 0.03 * i, 12, Color(gold, 0.95 - 0.12 * i), 5.0)
+		"stomp":                                  # a crest running along the floor
+			var x := box.get_center().x
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 22 * f, 0), Vector2(x - 4 * f, -12), Vector2(x + 10 * f, -26), Vector2(x + 18 * f, 0)]), gold)
+			draw_line(Vector2(x - 46 * f, -3), Vector2(x - 20 * f, -3), Color(gold, 0.6), 4.0)
+		"sweep":                                  # the path of the horn
+			var around := Vector2(front - f * 100.0, -62)
+			draw_arc(around, 96, turn - 0.9, turn + 0.75, 24, Color(gold, 0.85), 7.0)
+			draw_arc(around, 78, turn - 0.7, turn + 0.55, 20, Color(gold, 0.45), 4.0)
