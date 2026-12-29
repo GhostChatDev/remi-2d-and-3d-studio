@@ -98,6 +98,12 @@ Talk, people, jobs (quests), bag, gear, workbench, shop, levels, chests, map, sa
 - Saves: three slots in `user://`, each with a second copy; `version` and `moved` in `book.json` carry old ones over; a damaged file is told and never written over without asking. The hero's health, the clock and the luck belong to the save: a loaded game goes on just as the other would have.
 - Joined to the kit combo in `games/reed_village` (`scripts/village_game.gd` is the only glue). Its bot does three jobs through the real buttons, saves, loads and compares.
 
+## A painted duel (`games/tide_duel`, prefix Tdu)
+The fight kit's rules with painted people of the kit paint on places of the kit world. An example, no kit: copy what you need.
+- `tdu_book.gd` holds all numbers: people, blows, skills, bosses, stages with their boards. `tdu_fight.gd` is a `FightSim` with more: guard (`GUARD`), deflect, sway, posture, the finish, and boards overhead that one jumps up through, stands on and drops through. Whole numbers only; the same buttons are the same duel.
+- `tdu_hand.gd` turns six buttons into that. `tdu_mind.gd` is the computer, five levels. `tdu_stage.gd` is one whole duel with its picture (`TduStage.of({"left", "right", "stage", "level"})`, `control[0]`, signal `over`), `tdu_game.gd` the title, choice of fighters with the random wheel, boss ladder and pause.
+- Tools: pictures or a film of a duel `tools/film.gd`, who beats whom `tools/balance.gd` (120 duels in 20 seconds), the menus `tools/menu_shots.gd`.
+
 ## Monster RPG kit (`kit/rpg/`, prefix Mon)
 Pure rules without nodes.
 ```

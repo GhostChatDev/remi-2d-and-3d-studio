@@ -201,7 +201,7 @@ func _happened(e: Dictionary) -> void:
 		"throw", "tech":
 			SndLayers.play("dash", {}, where)
 		"round":
-			hud.say("FIGHT", 40)
+			hud.say("FIGHT", 26)
 		"ko":                                  # here `who` is the one who fell
 			if sim.finish_by < 0:
 				ActStep.slow(50, 0.4)

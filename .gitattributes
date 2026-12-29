@@ -15,6 +15,9 @@ proof/arcade/games/**/*.glb export-ignore
 #   godot --headless -s sound/make_sounds.gd   (in proof/relay-yard; the music of proof/ember-post is the same file)
 proof/arcade/kit/world/places/**/*.webp export-ignore
 showcase/*/places/**/*.webp export-ignore
+proof/arcade/games/*/stages/**/*.webp export-ignore
+proof/arcade/games/*/art/*/figure.json export-ignore
+proof/arcade/games/*/art/*/paint.webp export-ignore
 tools/pictures/tests/data/skies/**/*.webp export-ignore
 showcase/*/art/*/figure.json export-ignore
 showcase/*/art/*/paint.webp export-ignore
