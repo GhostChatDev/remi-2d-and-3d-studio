@@ -150,6 +150,7 @@ func _new(kind: String, folder: String, title: String, wanted: Array = [], remi:
 		print("NEW: FAIL. The game is made, but it can not be read")
 		return 1
 	_tune(folder)
+	_paint(folder)
 	_web(folder, ["web", "small"])
 	if red == 0:                                             # that only wrote settings, which are not imported: the first check need not do it again
 		_store(folder.path_join(".godot/studio_import.txt"), _imports(folder))
@@ -163,6 +164,16 @@ func _tune(folder: String) -> void:
 		return
 	var make := _job(folder, "tune", ["-s", "kit/sound/tools/make_sounds.gd", "--", "res://game/tune.txt"])
 	make["tool"] = true                                      # a tool, no test: it says no RESULT line
+	_run([make])
+	_run([_job(folder, "import", ["--import"])])
+
+
+## The same for the boss's picture: painted from his body when a copy of the studio came without it.
+func _paint(folder: String) -> void:
+	if not FileAccess.file_exists(folder.path_join("game/boss_body.gd")) or FileAccess.file_exists(folder.path_join("art/boss.png")):
+		return
+	var make := _job(folder, "paint the boss", ["-s", "kit/draw/tools/draw.gd", "--", "body=game/boss_body.gd", "out=art/boss", "clips=idle,walk_f,blow,stomp,sweep,dizzy,ko"])
+	make["tool"] = true
 	_run([make])
 	_run([_job(folder, "import", ["--import"])])
 

@@ -1,9 +1,9 @@
 # {{title}}
 
-A Godot 4.7 boss fight on the beat: a jazz musician in three parts. It is in gray boxes: play it, and make it feel right, before any art.
+A Godot 4.7 boss fight on the beat: a jazz musician in three parts.
 
 ## First: play it
-Three parts, three warnings: horn up or leaning back, guard just before it lands; foot up, jump. Say how the parry feels before any art.
+Three parts, three warnings: horn up or leaning back, guard just before it lands; foot up, jump. Say how the parry feels.
 
 **A new boss from one sentence:** follow `BOSS.md`, step by step.
 
@@ -25,6 +25,8 @@ Three parts, three warnings: horn up or leaning back, guard just before it lands
 | The music: 120 beats a minute, three strengths by heat | `game/tune.txt`; every beat in ms: `game/beats.json` |
 | Tapping how late the sound is heard | `game/delay.gd` |
 | Where it stands, when it wakes, what the corner says | `game/arena.gd` |
+| Slow motion of a repel and a perfect dodge | `game/moment.gd` |
+| His look and moves; then bake (`ART` in `boss.gd`) | `game/boss_body.gd`, `game/boss_moves.gd` |
 
 ## Next jobs: read only these sections
 In the studio, `{{studio}}`: `grep "^36" CONTENTS.md` gives the lines of 36.

@@ -8,6 +8,7 @@ const TUNE: String = "res://game/tune.res"
 var boss := GameBoss.new()
 var delay := GameDelay.new()
 var story := GameStory.new()
+var moment := GameMoment.new()
 var _buttons := Callable()             # the hero's own, while somebody talks
 
 
@@ -21,6 +22,8 @@ func _init() -> void:
 	delay.room = self
 	add_child(delay)
 	add_child(story)
+	moment.room = self
+	add_child(moment)
 
 
 func _ready() -> void:
