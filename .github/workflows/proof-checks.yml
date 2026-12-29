@@ -34,6 +34,8 @@ jobs:
           godot --version
       - name: A screen without a monitor, for the tests that count pixels
         run: command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri)
+      - name: The tools for agents, and the connect line
+        run: node --test tools/connect.test.mjs tools/godot/tests/*.test.mjs
       - name: Relay Yard import
         working-directory: proof/relay-yard
         run: godot --headless --import

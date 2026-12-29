@@ -146,7 +146,8 @@ test('import and export: what is broken is red, what is made is really there', a
   assert.ok(statSync(join(project, 'build', 'web.pck')).size > 500);
   put(join(project, 'bad.png'), 'no picture');
   await no(1, /Imported, with \d+ errors?:\n[\s\S]*bad\.png/, project, 'import');
-  if (!existsSync(TEMPLATES)) return t.skip('no export templates on this machine');
+  if (!existsSync(TEMPLATES) || !readdirSync(TEMPLATES, { recursive: true }).some((f) => f.endsWith('web_nothreads_release.zip'))) return t.skip(      // Godot itself makes the folder, and leaves it empty
+    'no export templates on this machine');
   const mine = join(process.env.XDG_DATA_HOME, 'godot');
   mkdirSync(mine, { recursive: true });
   rmSync(join(mine, 'export_templates'), { recursive: true, force: true });      // the import made an empty one
