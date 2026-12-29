@@ -43,6 +43,7 @@ test('a copy of the studio as one file', { skip }, async (t) => {
       const [, place] = f.match(/^((?:(?:proof\/arcade\/kit\/world|showcase\/[^/]+)\/places|tools\/pictures\/tests\/data\/skies)\/[^/]+\/)[^/]+\.webp$/) || [];
       const [, band] = f.match(/^(proof\/arcade\/kit\/sound\/(?:bands|songs)\/[^/]+)\.(?:res|wav|wav\.import)$/) || [];
       const [, figure] = f.match(/^((?:showcase\/[^/]+\/art|proof\/arcade\/kit\/paint\/cast)\/[^/]+\/)(figure\.json|paint\.webp)$/) || [];
+      if (f === 'starters/jazz/game/tune.res') return ['starters/jazz/game/tune.txt', 'proof/arcade/kit/sound/tools/make_sounds.gd'];      // tools/studio.gd makes it for a new game
       if (place) return [place + 'place.txt', 'tools/pictures/place.py'];
       if (figure) return [figure + 'figure.txt', 'tools/pictures/pnt_make.py'];
       if (band) return [band + '.txt', 'proof/arcade/kit/sound/tools/make_sounds.gd'];
