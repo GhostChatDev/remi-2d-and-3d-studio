@@ -24,7 +24,7 @@ func run() -> void:
 		for i in range(1, all.size()):
 			free = free and all[i][0] - all[i - 1][0] >= float(part.warn) * tune.beat + GameBoss.MOVES[all[i - 1][1]].steps
 	check(free, "no attack of the chart is too close to the one before to be warned")
-	check(list.beats.size() == int(list.bars) * int(list.beats_per_bar) and absf(list.beats[5].ms - 2500.0) < 1.0, "every beat has its time in ms")
+	check(list.beats.size() == int(list.bars) * int(list.beats_per_bar) and absf(list.beats[5].ms - 5 * 60000.0 / list.bpm) < 1.0, "every beat has its time in ms")
 
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)

@@ -1,6 +1,6 @@
 # Game studio for Godot 4: read this page, then only what your job needs
 
-**New project: one command.** With Godot 4.7, in this folder: `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. In about 15 seconds there is a small whole game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its own AGENTS.md says what to change where and which sections to read next. `castle` is the start for the first row of table A, `side-action` for the next four, `endless-run` for a runner, `run-shoot` for run-and-gun, `duel` for a 2D fighter, `adventure` for 3D; `-- list` shows all kinds. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
+**New project: one command.** With Godot 4.7, here: `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. In 15 seconds there is a small whole game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its own AGENTS.md says what to change where and which sections to read next. `castle` is the start for the first row of table A, `side-action` for the next four, `endless-run` for a runner, `run-shoot` for run-and-gun, `duel` for a 2D fighter, `adventure` for 3D, `jazz` for a boss; `-- list` shows all kinds. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
 
 This studio is a handbook (00 to 45) and tested code (`proof/`) for original 2D and 3D games, together about 150,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
 
@@ -66,5 +66,5 @@ This studio is a handbook (00 to 45) and tested code (`proof/`) for original 2D 
 - One step, one pull request, about 400 lines. Say what was not checked.
 - Each chapter from 32 on has "Not proven": read it before you promise something.
 
-## Changing the studio itself
+## Changing the studio
 Run `node design/source/make-contents.js` after any change of a chapter, then `node design/source/check-chapters.js`, `node --test design/source/*.test.js` and `proof/run-tests.sh <word>`. A new kind of start, or the ready game that people copy on GitHub: `starters/README.md`.
