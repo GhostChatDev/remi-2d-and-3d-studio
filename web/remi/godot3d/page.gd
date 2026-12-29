@@ -1,6 +1,6 @@
 extends Node
 ## Speaks with the 3D page of Remi Studio (web/remi/page/three.js). Only there: the start itself knows nothing of it. It is an autoload, so what was chosen is there before the land is built.
-##   the page says    {"do": "wear", "game": {...}}  (game.look "arcade": big pixels and a dark line)   {"do": "play"}   {"do": "studio"}   {"do": "move", "clip": "run"}   {"do": "turn", "by": 12.0}   {"do": "loud", "on": true}
+##   the page says    {"do": "wear", "game": {...}}  (game.look "arcade": big pixels and a dark line; "dream": the start's own air.gd)   {"do": "play"}   {"do": "studio"}   {"do": "move", "clip": "run"}   {"do": "turn", "by": 12.0}   {"do": "loud", "on": true}
 ##   the game says    {"e": "ready"}   {"e": "mode", "mode": "won", "coins": 7}   {"e": "worn"}   {"e": "level", "level": 1}
 
 const WHO: Dictionary = {"mira": "res://art/hero.glb", "wanderer": "res://remi/people/wanderer.glb", "bram": "res://remi/people/bram.glb", "ysa": "res://remi/people/ysa.glb"}
@@ -89,7 +89,7 @@ func hear(line: String) -> void:
 			wear(w.get("game"))
 			if _main == null:
 				return
-			if before.get("who") != _worn.who or before.get("isle") != _worn.isle or before.get("sky") != _worn.sky:
+			if before.get("who") != _worn.who or before.get("isle") != _worn.isle or before.get("sky") != _worn.sky or before.get("dream") != _worn.dream:
 				_main.show_him()
 				_shade()
 			elif before.get("paint") != _worn.paint:
@@ -134,7 +134,8 @@ func wear(from: Variant) -> void:
 			if part == "iris":
 				paint.iris_dark = c.darkened(0.45)
 				paint.iris_light = c.lightened(0.35)
-	_worn = {"who": who, "isle": isle, "sky": sky, "paint": paint, "arcade": g.get("look") is String and g.look == "arcade"}
+	_worn = {"who": who, "isle": isle, "sky": sky, "paint": paint, "arcade": g.get("look") is String and g.look == "arcade", "dream": g.get("look") is String and g.look == "dream"}
+	GameData.AIR = _worn.dream
 	GameData.BODY = WHO[who]
 	GameData.PAINT = paint
 	GameData.ISLE = isle
@@ -191,6 +192,7 @@ func watch(delta: float) -> void:
 func paint_with(to: int) -> void:
 	level = clampi(to, 0, LEVELS.size() - 1)
 	get_viewport().scaling_3d_scale = LEVELS[level].scale
+	GameAir.strong = LEVELS.size() - 1 - level
 	_shade()
 	say({"e": "level", "level": level})
 

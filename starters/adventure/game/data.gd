@@ -129,6 +129,8 @@ const SKIES: Dictionary = {
 	"evening": {"down": -20.0, "round": -62.0, "sun": Color("#ffbe8a"), "top": Color("#6f6fb4"), "low": Color("#ffc890"), "water": Color("#5a78b4"), "lamps": 0.8},
 	"night": {"down": -42.0, "round": 35.0, "sun": Color("#7f93d8"), "top": Color("#141c44"), "low": Color("#39508c"), "water": Color("#22396c"), "lamps": 1.5}}
 static var SKY: String = "day"
+## true: shafts of light, a sea that mirrors, haze and a soft distance (air.gd). It costs a phone more.
+static var AIR: bool = false
 ## Who the hero is: a body made by tools/pictures/people.py of the studio. PAINT: other colours for parts of him: {"hair": Color("#4c7ad0"), "coat": ...}
 static var BODY: String = "res://art/hero.glb"
 static var PAINT: Dictionary = {}

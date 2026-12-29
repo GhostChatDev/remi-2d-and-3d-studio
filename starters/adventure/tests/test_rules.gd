@@ -20,6 +20,13 @@ func run() -> void:
 	for sign: String in game.land.spots:
 		check(game.land.spots[sign].all(func(p: Vector3) -> bool: return p.y > -1.0), "%s stands on ground, not in the water" % sign)
 	check(game.land.spots.P.size() == 1 and game.land.spots.G.size() == 1, "one hero, one light")
+	check(not GameData.AIR and game.land.find_children("*", "GameAir", true, false).is_empty(), "no shafts of light and no mirror as long as AIR is false")
+	var eye := Transform3D(Basis.from_euler(Vector3(-0.4, 0.7, 0)), Vector3(2, 5, 3))
+	var under := GameAir.turned(eye, 1.0)
+	var spot := Vector3(-4, 3.5, -9)
+	var above := eye.affine_inverse() * spot
+	var below := under.affine_inverse() * Vector3(spot.x, 2.0 - spot.y, spot.z)
+	check(below.is_equal_approx(Vector3(-above.x, above.y, above.z)), "the camera under the sea sees what is mirrored at the same place, left for right")
 	game.start()
 	var hero := GameMain.hero
 	hero.control = func() -> Dictionary: return hold
