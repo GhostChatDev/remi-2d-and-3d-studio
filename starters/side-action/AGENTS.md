@@ -32,7 +32,7 @@ All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bone
 
 New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`; `clip`: from `kit/draw/drw_moves.gd` or `game/moves.gd`.
 New room: draw `ROOM`; its digits lead the test bot. Then bake the place.
-One more: `godot --headless -s tools/studio.gd -- foe bat flyer`, `hero nia spear`.
+More: `-- foe bat flyer`, `-- hero nia spear`.
 
 ## Next jobs: read only this
 In the studio, `{{studio}}`: `grep "^36" CONTENTS.md` gives the lines of 36.
