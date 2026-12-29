@@ -647,7 +647,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 44 §6 | lines 67-70 | 120 tokens | 6. Safe for the person
 44 §7 | lines 71-75 | 79 tokens | 7. Not proven
 
-45 = 45-PAINTED-DUEL-FORMULA.md | whole file 2414 tokens | 45. The painted duel adventure: the formula of a whole game
+45 = 45-PAINTED-DUEL-FORMULA.md | whole file 2429 tokens | 45. The painted duel adventure: the formula of a whole game
 45 §1 | lines 5-15 | 245 tokens | 1. The formula on one page
 45 §2 | lines 16-38 | 578 tokens | 2. The duel
 45 §3 | lines 39-47 | 254 tokens | 3. The crowd
@@ -656,10 +656,10 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 45 §6 | lines 60-67 | 175 tokens | 6. Kind to everybody
 45 §7 | lines 68-77 | 342 tokens | 7. How it became good
 45 §8 | lines 78-89 | 170 tokens | 8. In this order
-45 - | lines 90-95 | 96 tokens | Not proven
+45 - | lines 90-95 | 112 tokens | Not proven
 45 - | lines 96-103 | 130 tokens | Ready prompt (steps 1 to 4)
 
-46 = 46-PAINTED-TALE-STUDY.md | whole file 2845 tokens | 46. The painted tale: how such a game looks, sounds and tells
+46 = 46-PAINTED-TALE-STUDY.md | whole file 3246 tokens | 46. The painted tale: how such a game looks, sounds and tells
 46 §1 | lines 5-14 | 211 tokens | 1. The formula on one page
 46 §2 | lines 15-32 | 463 tokens | 2. The picture
 46 §3 | lines 33-48 | 329 tokens | 3. People
@@ -668,7 +668,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 46 §6 | lines 78-100 | 504 tokens | 6. Story
 46 §7 | lines 101-107 | 140 tokens | 7. Sound
 46 §8 | lines 108-113 | 123 tokens | 8. Menus
-46 §9 | lines 114-124 | 162 tokens | 9. In this order
-46 - | lines 125-130 | 116 tokens | Not proven
-46 - | lines 131-137 | 105 tokens | Ready prompt (step 1)
+46 §9 | lines 114-137 | 564 tokens | 9. How it was made, and how to make the next one
+46 - | lines 138-143 | 116 tokens | Not proven
+46 - | lines 144-150 | 105 tokens | Ready prompt (step 1)
 ```

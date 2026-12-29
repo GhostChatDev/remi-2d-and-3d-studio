@@ -111,16 +111,29 @@ Six powers of one hero, known at a glance also without colour, for each is **mad
 - Portraits of both top left, the one who leads large. Two bars, gold, two quick things. Everything else is hidden until it matters. Top right the counter, low in the middle the bar of both.
 - One soft hand-lettered face with a dark line, on paper or on a brush stroke. Read it on a real phone.
 
-## 9. In this order
+## 9. How it was made, and how to make the next one
+
+**One clear idea, one small room that can be played, then look, mend, repeat.** The person directs, the AI builds. The first game grew in layers, each looked at before the next: hero and feel, story one room by room, second hero, more stories, things to do, comfort, looks and sound, fight rules, one great hunt for bugs.
 
 | | Step | Done when |
 |---|---|---|
-| 1 | The four lines of §6, the rule of the world, both heroes as black shapes | a child tells you who is who |
-| 2 | 45 §8 steps 1 to 4, gray boxes | the four bots of 45 §7 agree |
-| 3 | One place painted, both heroes and one foe in it, at noon and at night | gray and thumb test of §2 passed at both hours |
-| 4 | Three rooms with a trick each, home, one job, one boss | a stranger plays 15 minutes without a word from you |
-| 5 | The hook, the first fall, the first return | somebody wants to know how it goes on |
-| 6 | Then stretch by stretch, never more than one new power at once | |
+| 1 | Idea: who is the hero, what does he fight with, what should one feel. The four lines of §6 | a child can say it again |
+| 2 | Story on paper: a table of rooms with minutes, foes and what happens. Nothing is built yet | the person said yes |
+| 3 | Both heroes three times as black shapes; the person picks; then sheet, faces, six moods | one knows who is who from the shadow |
+| 4 | Gray boxes: 45 §8 steps 1 to 4 | moving and hitting feel good, the four bots of 45 §7 agree |
+| 5 | **One room in full beauty**, by noon and by night. It is the measure for all others | gray and thumb test of §2 passed at both hours |
+| 6 | Look at films, mend the worst thing, film again | nothing in the film hurts any more |
+| 7 | Home, two rooms with a trick each, one boss, one job, first fall and first return: ten minutes, and finished | three friends play it to the end |
+| 8 | On a real phone. What the person reports is the last test | |
+| 9 | Then two rooms at a time, never more than one new power at once | |
+
+- **A second pair of eyes:** who builds a piece is not the one who checks it. One plans, some build side by side, one joins and reviews (`TEAM.md` in every start).
+- **Never take a red check away** to look good. Mend the game.
+- **Decide in the first week:** shape of the screen, buttons, fight rules. Changed late, each of them cost several long rounds.
+- **One change at a time**, shown as a picture or a film, before and after.
+- **Short, exact reports help most:** "her ice hand bends, it must be solid" did more than a page.
+- What went wrong: much was built before anybody looked closely; some faults showed only on the phone; a change of one movement broke others; green checks never proved that it was fun or pretty.
+- Another hero, another world, another main move each time. That makes it a game of its own and no copy.
 
 ## Not proven
 
