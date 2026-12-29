@@ -405,6 +405,7 @@ func show_state(state: Dictionary) -> void:
 	position = at - _who.position
 	var how := _how(state)
 	var turned: float = how.facing
+	how["went"] = ((_who.position.x + position.x) / tall - _here.x) * turned if _here != Vector2.INF else 0.0
 	if turned != body.facing:
 		body.turn_to(turned)
 	var p: PackedFloat32Array

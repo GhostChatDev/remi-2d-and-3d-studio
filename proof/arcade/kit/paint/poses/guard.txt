@@ -1,0 +1,290 @@
+// A duel for everybody who holds a weapon: guard, repel, a broken guard, the final stroke; and for foes the thrust and the grab. The rules are CmbGuard and CmbDuel (kit combo),
+// what comes when is PntGuard. "meets_..." is the step in which wood meets blade; how it looks for a fighter of your own: the same name in his poses.txt.
+
+// weapon across before him, knees soft, eyes over it
+pose ward
+like stand
+hips -0.03 0.445 0
+yaw 56
+lean 4
+bend 10
+look 14
+nod 6
+hand_r 0.21 -0.17 0.15
+both 1
+grip 0.24
+aim 82
+deep 6
+elbow_r -0.5 -0.9 0.4
+elbow_l 0 -1 -0.5
+foot_r -0.21 0 0.085 0 66
+foot_l 0.17 0 -0.06 0 10
+face effort
+
+pose ward_b
+like ward
+hips -0.028 0.434 0
+bend 13
+hand_r 0.21 -0.185 0.15
+aim 79
+
+// from above: held up level, the knees give
+pose meets_high
+like ward
+hips -0.05 0.415 0
+yaw 48
+lean -8
+bend -8
+look 14
+nod -16
+hand_r 0.15 0.27 0.12
+grip 0.17
+aim 14
+deep 4
+elbow_r -0.4 -0.8 0.6
+elbow_l 0.4 -0.7 -0.6
+foot_r -0.25 0 0.085 0 70
+foot_l 0.17 0 -0.06 0 8
+
+// breast high: pushed out ahead, both arms long
+pose meets_middle
+like ward
+hips 0.03 0.435 0
+yaw 34
+twist -14
+lean 12
+bend 6
+hand_r 0.30 -0.10 0.12
+aim 104
+foot_r -0.26 0 0.085 30 52
+foot_l 0.22 0 -0.06 0 6
+
+// at the legs: the point goes down before the shin
+pose meets_low
+like ward
+hips -0.02 0.36 0
+yaw 50
+lean 14
+bend 18
+nod -6
+hand_r 0.24 -0.14 0.16
+grip -0.20
+aim -58
+deep 6
+elbow_r -0.7 -0.3 0.6
+foot_r -0.27 0 0.085 20 62
+foot_l 0.21 0 -0.06 0 8
+
+// he turned round for it, the weapon comes up from below
+pose meets_back
+like meets_middle
+grip 0.16
+hips -0.04 0.42 0
+yaw 72
+twist 20
+lean -6
+bend 4
+hand_r 0.22 -0.04 0.18
+aim 62
+foot_r -0.23 0 0.085 0 78
+
+pose meets_air
+like ward
+hips 0 0.54 0
+yaw 44
+lean 4
+bend 14
+hand_r 0.26 -0.06 0.14
+aim 112
+foot_r -0.12 0.20 0.05 50 36
+foot_l 0.14 0.26 -0.05 30 10
+
+// the last of a row: thrown wide, chest open
+pose meets_wide
+like ward
+hips 0.06 0.46 0
+yaw 58
+twist 34
+lean -5
+bend -12
+look 12
+nod -6
+hand_r 0.10 0.20 0.24
+both 0
+hand_l 0.10 -0.20 -0.20
+elbow_l -0.6 -0.4 -0.8
+fist_l 0.6
+grip -0.17
+aim 58
+deep 28
+foot_r -0.24 0 0.085 34 66
+foot_l 0.24 0 -0.06 0 10
+
+// what the hands do when his own blow has sprung off
+pose sprung
+like stand
+hips -0.09 0.47 0
+yaw 70
+twist 30
+lean -20
+bend -12
+look 16
+nod -8
+hand_r -0.12 0.24 0.20
+both 0
+hand_l 0.22 0.10 -0.16
+elbow_l -0.2 -0.6 -0.8
+fist_l 0.1
+aim 142
+deep 14
+foot_r -0.27 0 0.085 0 78
+foot_l 0.10 0.05 -0.05 -14 12
+face surprised
+
+pose final.wind
+like stand
+hips -0.12 0.36 0
+yaw 88
+twist 46
+lean -4
+bend 14
+look 14
+nod 4
+hand_r -0.26 -0.08 0.14
+grip -0.18
+aim 186
+deep 6
+elbow_r -1 0.1 0.4
+foot_r -0.24 0 0.085 0 84
+foot_l 0.15 0.02 -0.05 -8 10
+face effort
+
+pose final.hit
+like stand
+hips 0.16 0.36 0
+yaw 22
+twist -30
+lean 22
+bend 6
+look 8
+nod -14
+hand_r 0.34 -0.02 0.06
+grip -0.18
+aim 2
+deep 6
+foot_r -0.42 0 0.085 58 34
+foot_l 0.34 0 -0.06 0 6
+long 0.12
+face effort
+
+pose final.end
+like final.hit
+hand_l 0.14 -0.22 -0.16
+both 0
+hips 0.17 0.35 0
+yaw 14
+twist -58
+hand_r 0.10 0.06 -0.12
+aim 38
+deep -16
+elbow_r 0.3 -0.3 1
+long 0
+face calm
+
+// --- blows of a foe that ask for one certain answer. Each has an outline of its own while it is wound up ---
+
+// low and far back, the point ahead: he will run somebody through
+pose thrust.wind
+like stand
+hips -0.16 0.36 0
+yaw 92
+twist 38
+lean -10
+bend 16
+look 10
+nod 4
+hand_r -0.27 -0.03 0.12
+slide 0.30
+grip -0.12
+aim 3
+deep 8
+elbow_r -1 0.2 0.3
+elbow_l 0.4 -0.6 0.8
+foot_r -0.24 0 0.085 0 88
+foot_l 0.17 0.10 -0.06 -18 8
+face effort
+
+pose thrust.hit
+like stand
+hips 0.15 0.35 0
+yaw 26
+twist -28
+lean 28
+bend 6
+look 6
+nod -20
+hand_r 0.36 -0.02 0.05
+grip -0.20
+aim -3
+deep 3
+foot_r -0.44 0 0.085 60 34
+foot_l 0.34 0 -0.06 0 6
+long 0.12
+face effort
+
+pose thrust.end
+like thrust.hit
+hips 0.14 0.35 0
+bend 12
+hand_r 0.31 -0.06 0.05
+aim -9
+long 0
+
+// tall, both arms open, weapon away behind him: he will take hold of somebody
+pose grab.wind
+like stand
+hips -0.05 0.50 0
+yaw 34
+lean 10
+bend 12
+look 12
+nod -12
+hand_r -0.20 -0.12 0.26
+both 0
+hand_l 0.30 0.24 -0.14
+elbow_r -1 0.1 0.6
+elbow_l 0 -0.5 -0.9
+fist_l 0
+aim 208
+deep 14
+foot_r -0.18 0 0.10 0 60
+foot_l 0.16 0.12 -0.08 -16 10
+face effort
+
+pose grab.hit
+like stand
+hips 0.14 0.40 0
+yaw 24
+lean 26
+bend 20
+look 8
+nod -20
+hand_r 0.30 0.02 0.16
+both 0
+hand_l 0.36 0.0 -0.10
+elbow_r -0.2 -0.2 1
+elbow_l 0 -0.2 -1
+fist_l 0.5
+aim 128
+deep 20
+foot_r -0.34 0 0.10 50 44
+foot_l 0.26 0 -0.08 0 8
+face effort
+
+pose grab.end
+like grab.hit
+hips 0.16 0.36 0
+bend 34
+hand_r 0.22 -0.16 0.12
+hand_l 0.24 -0.16 -0.04
+fist_l 1

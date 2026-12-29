@@ -89,7 +89,7 @@ A dream comes before the first village: the hero in the middle of a night fight,
 
 ## Not proven
 
-- The duel rules are not in `kit/combo` of this studio yet: here they are numbers, to be written as data and tests of your own game.
+- The duel rules are in `kit/combo` (`CmbGuard`, `CmbDuel`: `proof/arcade/CONTRACT.md`); the numbers of the shared bar and of two heroes at once are not, they are to be written in your own game.
 - Nothing was measured on a real phone. The length of a story (an hour and a half was the aim) was not reached; bots need less than half.
 - "Liked best" is the word of one person, the one who had it built. Strangers have not played it.
 

@@ -45,6 +45,7 @@ const HARD: int = 24                       # steps of falling after which a land
 
 static var _books: Dictionary = {}
 
+var duel: PntGuard = PntGuard.new()        # guard, repel and the blows of one who duels
 var touch: PntTouch = PntTouch.new()       # edges and walls
 var _edge: Vector2 = Vector2.INF           # the corner he climbs over, from his feet; INF: nobody says it
 var _half: float = PntTouch.DRAWN.x        # how far ahead a wall is that he touches
@@ -103,7 +104,7 @@ func _init(of: PntFigure) -> void:
 	if not _books.has(key):
 		var b := {}
 		var here := (get_script() as Script).resource_path.get_base_dir()
-		for file: String in [here + "/poses/hero.txt", here + "/poses/%s.txt" % holds, of.folder.path_join("poses.txt")]:
+		for file: String in [here + "/poses/hero.txt", here + "/poses/guard.txt", here + "/poses/%s.txt" % holds, of.folder.path_join("poses.txt")]:
 			if FileAccess.file_exists(file):
 				PntPose.read(FileAccess.get_file_as_string(file), problems, b)
 		_books[key] = b
@@ -203,6 +204,8 @@ func blow_of(state: Dictionary) -> String:
 	var a: String = state.get("attack", "")
 	if has(a + ".hit"):
 		return a
+	if duel.has(self, state.clip):
+		return ""
 	if state.get("phase", "") in ["startup", "active", "recovery"]:
 		if state.clip in ["land", "jump", "apex", "fall", "roll", "dash", "backdash", "block_high"]:
 			return ""
@@ -218,6 +221,10 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 	if running:
 		life += 1
 		_in += 1
+	var told := duel.told(self, state)
+	state = told[0]
+	if told[1] > 0:
+		how = how.merged({"steps": told[1]}, true)
 	var name := blow_of(state)
 	var c: String = state.clip
 	var phase: String = state.get("phase", "")
@@ -236,7 +243,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 	_facing = facing
 	_before(c, name, facing, turned, running)
 	var let_go := phase == "over" and _phase == "loop" and blow == "spin"
-	var fresh := c != clip or name != blow or (name != "" and phase == "startup" and _phase in ["active", "recovery"])
+	var fresh := duel.again(state) or c != clip or name != blow or (name != "" and phase == "startup" and _phase in ["active", "recovery"])
 	if fresh:
 		_from = now
 		_in = 0
@@ -261,7 +268,8 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 			_aloft = 0.0
 	if _caught >= 0:
 		_caught = _caught + (1 if running else 0) if _caught < CATCH and name == "" and c in ["hurt", "hit_mid", "idle", "aim_f"] else -1
-	var goal := _blow(name, phase, state.t, int(how.get("steps", 8)), int(how.get("spin", -1))) if name != "" else _go(c, state.t, how)
+	var goal := _blow(name, phase, state.t, int(how.get("steps", 8)), int(how.get("spin", -1))) if name != "" else duel.pose(self, c, state.t, state, _from, float(how.get("went", 0.0)) if running else 0.0) if duel.has(self, c) else _go(c, state.t, how)
+	goal = duel.thrown(self, goal, state)
 	if _caught >= 0 and has("caught"):            # hit in the air and down again: one foot catches him, a step back
 		var on := _ease(minf(_caught / 4.0, 1.0)) * (1.0 - _ease(clampf((_caught - 9.0) / (CATCH - 9.0), 0.0, 1.0)))
 		goal = PntPose.mix(goal, get_pose("caught"), on)
@@ -279,7 +287,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 	_melt_out = false
 	_soft_out = SOFT_ACT
 	if (fresh or turned) and not (name != "" and phase in ["startup", "loop"] and fresh):
-		var soft: int = SOFT.get(c, SOFT_USUAL)
+		var soft: int = PntGuard.SOFT[c] if duel.has(self, c) and PntGuard.SOFT.has(c) else SOFT.get(c, SOFT_USUAL)
 		if turned:
 			soft = maxi(soft, TURN_STEPS)
 		_melt(goal, soft)
@@ -308,7 +316,7 @@ func step(state: Dictionary, how: Dictionary = {}, running: bool = true) -> Pack
 		for k: int in [PntPose.FOOT_R + 1, PntPose.FOOT_L + 1]:
 			goal[k] = maxf(goal[k], 0.0)
 	now = goal
-	if name != "":
+	if name != "" or duel.has(self, c):
 		beats.drop()
 		beats.struck(now)
 	else:
@@ -534,7 +542,7 @@ func leaves_ghost() -> bool:
 func stands() -> bool:
 	if blow != "":
 		return not ROUNDS.has(blow) and blow != "spin" and not blow in HELD
-	return clip in ["idle", "talk", "land", "crouch", "hurt", "hit_mid", "dizzy", "block_high", "parry", "aim_f", "crouch_aim"]
+	return clip in ["idle", "talk", "land", "crouch", "hurt", "hit_mid", "dizzy", "block_high", "parry", "aim_f", "crouch_aim", "guard", "guard_break"]
 
 
 func _stretched(p: PackedFloat32Array, by: float) -> PackedFloat32Array:
