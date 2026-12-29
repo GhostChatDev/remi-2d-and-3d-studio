@@ -1,6 +1,6 @@
 # Picture source
 
-Every picture in `design/` is drawn with code on an HTML canvas: no image files, no AI pictures. This folder holds that code. `index.html` loads the drawing toolkit and one picture script, and `render.js` opens it in Chromium and saves the canvas as a PNG.
+Every picture in `design/` is drawn with code on an HTML canvas: no image files, no AI pictures. This folder holds that code. `index.html` loads the drawing toolkit and one picture script, and `render.js` opens it in Chromium and saves the canvas as a WebP of quality 88 (the character sheets, set `c`, as a PNG).
 
 ## How to render
 
@@ -26,10 +26,10 @@ The id-to-file names are in the `NAMES` table at the top of `render.js`. Recipes
 
 ## Check the links
 
-From the repository root, `node design/source/check-links.js` checks that every picture link in every .md file points at a real file in `design/`, lists any PNG in `design/` that no page links to, and any leftover note from the old draft files. It fails if any of the three is not 0. The "Handbook Links" check runs it on every push.
+From the repository root, `node design/source/check-links.js` checks that every picture link in every .md file points at a real file in `design/`, lists any picture (PNG or WebP) in `design/` that no page links to, and any leftover note from the old draft files. It fails if any of the three is not 0. The "Handbook Links" check runs it on every push.
 
 ## After rendering
 
-- Open every PNG you rendered and look at it: no overlapping or cut-off text, no empty areas.
+- Open every picture you rendered and look at it: no overlapping or cut-off text, no empty areas.
 - A line with `ERROR` or `PAGEERROR` means the script threw: that picture was not saved.
 - Pictures are 1920x1080. Keep them original: our own characters, names, HUD and logos (10-ORIGINALITY-AND-SAFETY.md).

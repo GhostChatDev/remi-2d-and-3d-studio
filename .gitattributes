@@ -1,6 +1,7 @@
 # A copy of the studio as one file (GitHub's "Download ZIP", Ghost Code, which opens nothing above 60 MB) leaves these out.
 # A git clone still has everything. Only pictures and sounds, never code. Guard: design/source/archive.test.js
 design/**/*.png export-ignore
+design/**/*.webp export-ignore
 handoff/pictures/*.jpg export-ignore
 shelf/demo/*.png export-ignore
 showcase/*/shots/**/*.jpg export-ignore

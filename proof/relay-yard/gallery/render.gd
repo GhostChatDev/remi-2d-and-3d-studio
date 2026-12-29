@@ -17,7 +17,7 @@ func _run() -> void:
 		root.add_child(scene)
 		for i in 6:
 			await process_frame
-		root.get_texture().get_image().save_png("%s/%s.png" % [args[0], id])
+		root.get_texture().get_image().save_webp("%s/%s.webp" % [args[0], id], true, 0.88)
 		print("%s: %d triangles of scenery" % [id, scene.triangles])
 		scene.free()
 	quit()
