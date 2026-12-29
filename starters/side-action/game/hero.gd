@@ -84,6 +84,11 @@ func set_feel(f: ActFeel) -> void:
 	super(f)
 
 
+## For the motion viewer: his weapon is a node of its own, and belongs to his body.
+func look_held() -> Array:
+	return [arm, arm.top] if arm != null else []
+
+
 func look_points_bare() -> Dictionary:
 	return super.look_points()
 

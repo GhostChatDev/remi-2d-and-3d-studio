@@ -164,6 +164,7 @@ func _film(actor: Node, move: String) -> bool:
 	var old := LookReel.open(folder)
 	var reel := LookReel.from(shots, before, eye.origin, eye.zoom, _name(move))
 	eye.queue_free()
+	reel.facts.controls = LookScore.forgiving(_controls())
 	reel.save(folder)
 	(await LookPaper.film(self, reel)).save_png(folder.path_join("film.png"))
 	(await LookPaper.shape(self, reel)).save_png(folder.path_join("shape.png"))
@@ -204,6 +205,17 @@ func _presses() -> Array:
 	return all
 
 
+## How long the hero of kit action waits for a press, in steps: his ActFeel. Empty without one.
+func _controls() -> Dictionary:
+	var boxes := LookEye.kit_class("ActBox")
+	for b: Node in (boxes.get("all") if boxes != null else []):
+		var who: Variant = b.get("body")
+		if b.get("team") == 0 and who != null and "feel" in who:
+			var feel: Object = who.feel
+			return {"buffer": feel.get("buffer"), "coyote": feel.get("coyote"), "attack_buffer": feel.get("attack_buffer"), "parry": feel.get("parry")}
+	return {}
+
+
 func _sounds() -> Dictionary:
 	var box := LookEye.kit_class("SndBox")
 	return (box.get("counts") as Dictionary).duplicate() if box != null else {}
@@ -225,6 +237,10 @@ func _folder(name: String) -> String:
 func _lay(a: LookReel, b: LookReel, folder: String) -> void:
 	(await LookPaper.pair(self, a, b)).save_png(folder.path_join("pair.png"))
 	print("LOOK: pair.png: %s above, %s below. Complaints: %s -> %s" % [a.title, b.title, _ids(a), _ids(b)])
+	var was: Dictionary = a.facts.get("feel_score", {})
+	var now: Dictionary = b.facts.get("feel_score", {})
+	if not was.is_empty() and not now.is_empty():
+		print("  score %d -> %d" % [was.score, now.score])
 
 
 func _ids(r: LookReel) -> String:
@@ -234,6 +250,12 @@ func _ids(r: LookReel) -> String:
 
 func _tell(r: LookReel, folder: String, ms: int) -> void:
 	print("LOOK: %s   %s   (%.1f s)" % [LookPaper._heading(r), folder, ms / 1000.0])
+	var score: Dictionary = r.facts.get("feel_score", {})
+	if not score.is_empty():
+		print("  score %d of 100 for a %s hit in a %s%s" % [score.score, score.weight, score.kind, "" if score.weakest == "" else "; weakest: " + score.weakest])
+	var short: Array = r.facts.get("controls", []).map(func(c: Dictionary) -> String: return c.says)
+	if not short.is_empty():
+		print("  forgiving      %s" % "; ".join(short))
 	for f: Dictionary in r.facts.faults:
 		var also: Array = f.get("also", []).map(func(a: Dictionary) -> String: return str(int(a.step)))
 		print("  %-14s step %2d: %s%s" % [f.id, f.step, f.says, "" if also.is_empty() else "; also from step " + ", ".join(also)])

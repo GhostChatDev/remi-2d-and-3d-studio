@@ -15,4 +15,7 @@ var smear: Image                     # effects alone on nothing; null = nobody l
 var smear_by: String = ""            # who says what the smear is
 var dressed: Image                   # the body with what hangs on it and may be the smear; null = nothing is drawn there now
 var sounds: Array[String] = []       # that began in this step
+var shake: float = -1.0              # px at 180 lines that the picture is pushed; -1 = nobody can say
+var sparks: int = -1                 # pieces in the air; -1 = nobody can say
+var weight: int = 0                  # of a hit that landed in this step, 1..4; 0 = none
 var heard: bool = true               # false = nobody counts the sounds here

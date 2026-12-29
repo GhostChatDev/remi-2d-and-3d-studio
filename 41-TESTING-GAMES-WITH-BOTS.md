@@ -116,6 +116,8 @@ In your game: put the actor in group `look` with four small functions (CONTRACT,
 
 ![Left the smear lies on the way of the blade, right it floats 20 px beside it](design/motion/path-smear.png)
 
+**How the hit feels, as one number** (only with blows of kit action): each film also prints a score from 0 to 100 and the weakest thing, and filmed again it prints before and after. Its parts: steps before the hit and to come back, the freeze, the pose that stands, shake, sparks, sounds, each by the weight of the blow. Under it: what the hands are forgiven, in ms. The aims are in `kit/look/look_score.gd` with their source. 100 means the numbers are in their places, not that the hit is good: look at the pictures.
+
 How to work: film, read `faults`, **look at the pictures**, mend one thing, film again, compare in `pair.png`. The feet say how to mend them: 0 % along with the body is right, 50 % is half a step, 100 % glides, more runs the wrong way, less than 0 has legs too fast.
 
 The limits are opinion; "no faults" doesn't mean beautiful. A hint is no order: one sound at the hit or sparks over the blade can be wanted. The numbers are only as true as `look_points()`: see in `path.png` that the dots lie on the blade (`wrong_tip` says when nothing is drawn there). Weight, charm and rhythm need a person with `clip.mp4`.

@@ -46,6 +46,9 @@ static func on(who: Node) -> LookEye:
 func _ready() -> void:
 	_find_foes()
 	_mark(body, BODY)
+	for held: Variant in (actor.look_held() if actor.has_method("look_held") else []):      # what he holds, if a node of its own draws it
+		if held is CanvasItem:
+			_mark(held, BODY)
 	for f in foes:
 		_mark(f, FOE)
 	var inside := _smear != null and body.is_ancestor_of(_smear)
@@ -222,7 +225,25 @@ func shoot() -> LookShot:
 	s.phase = LookEye.phase_of(actor)
 	s.frozen = LookEye.frozen(actor)
 	s.frame = actor.look_frame() if actor.has_method("look_frame") else ""
+	_feel(s)
 	return s
+
+
+## What the kit action says of a hit, if the project has it: how far the picture is pushed, the sparks, the weight of what landed.
+func _feel(s: LookShot) -> void:
+	var kit := LookEye.kit_class("ActJuice")
+	var juice: Node = kit.get("current") if kit != null else null
+	if juice == null or not "felt" in juice:
+		return
+	s.weight = juice.felt
+	juice.felt = 0
+	s.shake = (juice.shift as Vector2).length() / maxf(kit.call("unit"), 0.001)
+	var contacts := LookEye.kit_class("FxHit")          # kit feel paints the sparks of hits itself
+	var painted := get_tree().root.find_children("*", "Node2D", true, false).filter(func(n: Node) -> bool: return n.get_script() == contacts) if contacts != null else []
+	if not (juice.painter as Callable).is_valid() or not painted.is_empty():
+		s.sparks = juice.sparks.size()
+		for n: Node in painted:
+			s.sparks += n.sparks.size()
 
 
 ## After the film: takes the smear off the body. What is seen through most of the wind-up is no smear but a part of the body that was hidden at rest,
