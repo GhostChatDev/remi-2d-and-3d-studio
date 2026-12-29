@@ -11,6 +11,8 @@ extends SceneTree
 ##   godot --headless -s tools/studio.gd -- shelf [words]                           free models, moves, shaders, pictures and add-ons; add <item> [folder] puts one into a game
 ##   godot --headless -s tools/studio.gd -- web [small|full]                        in a game: which template its page is made with. small: ours,
 ##                                                                                  which lies in the game; full: the official one
+##   godot --headless -s tools/studio.gd -- level start foe gap up wide goal         in a side-action game: a new room from words (tools/level.gd),
+##                                                                                  its place baked, and the test player sent through it
 ## `check` also works inside a game: every game gets its own copy of this file. With words only the tests with one of them in their path run.
 ## Tests that take a minute (kit.json or starter.json, "slow") run only when a word names them. Those of many seconds ("long") begin first.
 ## Code of others in addons/ is imported, but not read or tested here: it is not ours to judge.
@@ -46,9 +48,10 @@ func _initialize() -> void:
 		"shelf", "add": code = _shelf(words)
 		"web": code = _web(_full("."), words)
 		"foe", "hero" when words.size() in [2, 3]: code = _cast(words)
+		"level" when words.size() > 1: code = _level(words.slice(1))
 		"read": code = _read()
 	if code == 2:
-		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] [from=remi.json] | check [folder] [words] | shelf [words] | add <item> [folder] | web [small|full] | foe <name> [kind] | hero <name> [weapon] (in a game)\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
+		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] [from=remi.json] | check [folder] [words] | shelf [words] | add <item> [folder] | web [small|full] | foe <name> [kind] | hero <name> [weapon] | level <pieces...> (in a game)\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
 	quit(code)
 
 
@@ -118,6 +121,7 @@ func _new(kind: String, folder: String, title: String, wanted: Array = [], remi:
 			_copy(layers[file].path_join(file), folder.path_join(file), blanks)
 	_copy(home.path_join("tools/studio.gd"), folder.path_join("tools/studio.gd"))
 	_copy(home.path_join("tools/cast.gd"), folder.path_join("tools/cast.gd"))
+	_copy(home.path_join("tools/level.gd"), folder.path_join("tools/level.gd"))
 	for tool: String in ["tools/godot", "tools/pictures"]:      # the Godot tools for any AI app and those that make a hero of a drawing; their own tests stay here
 		for file in _files(home.path_join(tool)):
 			if not file.begins_with("tests/") and not "__pycache__/" in file:
@@ -161,6 +165,30 @@ func _tune(folder: String) -> void:
 	make["tool"] = true                                      # a tool, no test: it says no RESULT line
 	_run([make])
 	_run([_job(folder, "import", ["--import"])])
+
+
+## A new room from words: tools/level.gd draws it, here the place behind it is baked and the test player is sent through.
+func _level(words: PackedStringArray) -> int:
+	var folder := _full(".")
+	var level: Script = load(home.path_join("tools/level.gd"))
+	var made: Dictionary = level.plan(words)
+	if made.has("error"):
+		return _no(made.error)
+	var wrong: String = level.put(folder, made)
+	if wrong != "":
+		return _no(wrong)
+	var bake := _job(folder, "bake the place", ["-s", "kit/stage/tools/stage.gd", "--", "place=res://game/place.gd", "out=res://art/place"])
+	bake["tool"] = true
+	_run([_job(folder, "import", ["--import"])])
+	_run([bake])
+	if red > 0:
+		return 1
+	var code := _check(PackedStringArray(["test_play", "test_rules"]))
+	if code != 0:
+		print("LEVEL: the room is in game/data.gd, but the test player does not get through it as it is (above: where it stood). Fewer or other pieces, or move ROOM by hand")
+	else:
+		print("LEVEL: the test player gets through. Look at it: godot")
+	return code
 
 
 ## Adds a foe or a hero to the game in this folder: tools/cast.gd says what, here it is painted and written down.
