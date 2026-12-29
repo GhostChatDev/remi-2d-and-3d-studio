@@ -1,0 +1,23 @@
+# Remi Studio Light
+
+Remi 2D and 3D Studio with only what makes games. About 57 MB (the full one is about 260 MB).
+
+**What you can do with it:** say "make me a game" to Ghost Code, Claude or another coding app. It makes a small game that plays, checks it, and shows you a picture of it.
+
+**Eight kinds:** side-action, castle, duel (fighter), endless-run, run-shoot, jazz (boss fight), adventure (3D), sneak-shoot (3D).
+
+## How to use it
+- **Ghost Code:** pick this repository with the + menu, next to your game's repository. Then say what game you want.
+- **An app that speaks MCP** (Claude, Cursor): its start file is `mcp.mjs`, run with `node`.
+- **A terminal:** `node studio.mjs` lists the tools.
+
+You need Godot 4.7 and Node 18 or newer. `node tools/setup.mjs godot` fetches Godot.
+
+## What is not here
+The web page, the design pictures, the example games, the shelf of other people's add-ons, and some songs that a command can make again. The full studio has them.
+
+## Never change this one by hand
+It is made from the full studio: `node tools/make_light.mjs --from <full studio folder>`. `made-from.json` says from which version.
+
+## Licences
+The full studio has no licence file of its own, so there is none here either: that is yours to decide. Notices of other people's parts came along as they are: `tools/web/LICENSE.txt` and `COPYRIGHT.txt` (the Godot engine), `starters/sneak-shoot/art/OFL.txt` (a font).
