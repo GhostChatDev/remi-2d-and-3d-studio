@@ -6,7 +6,8 @@ extends Node
 
 const SLOW: Dictionary = {"repel": 56, "perfect": 48}      # steps of real time (60 are a second); the first 8 of a repel stand still
 const SPEED: Dictionary = {"repel": 0.25, "perfect": 0.85}      # of full speed
-const ART: String = "res://art/repel"  # game/repel_bones.gd
+const ART: String = "res://art/repel"
+const PAINTED_BY: String = "res://game/repel_bones.gd"      # how ART is made anew: the top of that file
 const EVERY: int = 3                   # steps from one after-image to the next
 const FADE: int = 24                   # steps one of them is seen
 const TINT: Color = Color(0.05, 0.1, 0.35, 0.34)
