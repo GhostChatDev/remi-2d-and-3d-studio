@@ -11,6 +11,7 @@ boot_splash/bg_color=Color(0.047, 0.051, 0.094, 1)
 boot_splash/show_image=false
 config/version="1.0"
 config/quit_on_go_back=false
+config/project_settings_override="user://sharper.cfg"
 
 [display]
 

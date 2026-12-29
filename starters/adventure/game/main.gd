@@ -17,6 +17,7 @@ var _t: float = 0.0
 var comfort := GameComfort.new()
 var _colours: int = 0
 static var comfort_file: String = "user://comfort.cfg"      # a test uses its own
+static var sharper_file: String = "user://sharper.cfg"      # the same name as in project.godot, which reads it at the start
 var _flame: Node3D
 var _sun := DirectionalLight3D.new()
 var _sky := WorldEnvironment.new()
@@ -167,6 +168,8 @@ func _physics_process(delta: float) -> void:
 		set_comfort(not GameComfort.easy, _colours)
 	elif mode == "title" and Input.is_action_just_pressed("act_up"):
 		set_comfort(GameComfort.easy, (_colours + 1) % GameComfort.COLOURS.size())
+	elif mode == "title" and Input.is_action_just_pressed("act_left") and on_a_pc():
+		set_sharper(not sharper())
 	hud.queue_redraw()
 
 
@@ -177,8 +180,32 @@ func _unhandled_input(event: InputEvent) -> void:
 				set_comfort(not GameComfort.easy, _colours)
 			else:
 				set_comfort(GameComfort.easy, (_colours + 1) % GameComfort.COLOURS.size())
+		elif on_a_pc() and event.position.y < hud.size.y * 0.24:
+			set_sharper(not sharper())
 		else:
 			start()
+
+
+## FSR 2.2: draws fewer points and makes them up, for a slow graphics card; the picture gets softer, so it is off unless a player wants it.
+## Only on a PC, where the game can use the renderer it needs. A browser and a phone stay as they are.
+static func on_a_pc() -> bool:
+	return (OS.has_feature("windows") or OS.has_feature("linuxbsd") or OS.has_feature("macos")) and not OS.has_feature("web") and not OS.has_feature("mobile")
+
+
+static func sharper() -> bool:
+	return FileAccess.file_exists(sharper_file)
+
+
+## It counts from the next start: the renderer is chosen before the game begins. Off takes the file away, and all is as it was made.
+static func set_sharper(yes: bool) -> void:
+	if not yes:
+		DirAccess.remove_absolute(sharper_file)
+		return
+	var file := ConfigFile.new()
+	file.set_value("rendering", "renderer/rendering_method", "forward_plus")
+	file.set_value("rendering", "scaling_3d/mode", 2)
+	file.set_value("rendering", "scaling_3d/scale", 0.77)
+	file.save(sharper_file)
 
 
 ## Easy mode and the colours for the colour-blind, kept for the next time.
@@ -227,6 +254,9 @@ func _draw_hud() -> void:
 		var ways := ["DOWN: ", "UP: "] if not TchPad.on_a_phone() else ["", ""]
 		write.call(Vector2(view.x * 0.25, view.y * 0.09), "%sEASY %s" % [ways[0], "ON" if GameComfort.easy else "OFF"], 26, GameData.COLOURS.paper)
 		write.call(Vector2(view.x * 0.75, view.y * 0.09), "%sCOLOURS %s" % [ways[1], GameComfort.COLOURS[_colours]], 26, GameData.COLOURS.paper)
+		if on_a_pc():
+			var next: String = " (next start)" if sharper() != (RenderingServer.get_current_rendering_method() == "forward_plus") else ""
+			write.call(Vector2(view.x * 0.5, view.y * 0.18), "LEFT: FSR 2.2 %s%s" % ["ON" if sharper() else "OFF", next], 22, GameData.COLOURS.paper)
 		return
 	for i in int(GameData.HERO.hp):
 		_heart(Vector2(38 + i * 40, 40) * k, 15.0 * k, GameData.COLOURS.hurt if i < hero.hp else Color(ink, 0.35))
