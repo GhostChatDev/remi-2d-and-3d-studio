@@ -11,7 +11,7 @@
 | how the figures walk, aim, fall | `game/person.gd`: every bend is worked out there |
 | another hero or outlaw | `tools/sculpt/people.py`: pieces of clay in groups (`hips chest head arm_l arm_r leg_l leg_r`), then `python3 tools/sculpt/people.py ranger` (needs numpy, no Blender) and `godot --headless --import`. `art/face.png` is his portrait |
 | another crate, rock, house, ship | `python3 tools/sculpt/things.py crate`, the same way |
-| sounds | `python3 tools/sculpt/sounds.py` makes all of `sound/` |
+| sounds | `python3 tools/sculpt/sounds.py` makes all of `sound/`; `make.py` there makes figures, things and sounds |
 | the look of clay and sand | `game/clay.gdshader`, `game/ground.gdshader` |
 | pictures of a game played by the bot | `godot --fixed-fps 60 -s tools/film.gd`, then look in `shots/` |
 | every tool in one list | `node tools/godot/cli.mjs list` |

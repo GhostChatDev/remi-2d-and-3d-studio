@@ -47,3 +47,6 @@ starters/jazz/game/tune.res export-ignore
 # The musician of the boss fight: tools/studio.gd paints him from starters/jazz/game/boss_body.gd when the picture is not there
 starters/jazz/art/boss.png export-ignore
 starters/jazz/art/boss.json export-ignore
+# The figures, things and sounds of the start `sneak-shoot`: tools/studio.gd makes them with its tools/sculpt/make.py (python3 with numpy) when they are not there
+starters/sneak-shoot/art/*.glb export-ignore
+starters/sneak-shoot/sound/*.wav export-ignore
