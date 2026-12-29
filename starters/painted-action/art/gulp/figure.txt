@@ -1,0 +1,9 @@
+// The gulp: it eats light, that is all it can do. Plum and rust like all of its family, never a colour of the heroes.
+name: Gulp
+body: nibbler
+skin: #6a3a58, second #48283e
+shell: #7a3a30, second #3c2230
+belly: #c85a3c, second #e8c0a0
+hair: #8a4a3a
+eyes: #ffd84a
+picture: 512

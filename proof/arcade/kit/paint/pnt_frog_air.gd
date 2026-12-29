@@ -17,6 +17,7 @@ const HUB: Vector3 = Vector3(0.02, 1.27, 0.05)      # the middle of the rotor, f
 const BEFORE: Vector3 = Vector3(0.34, 1.20, 0.12)      # there it is when it has gone up before him
 const BESIDE: float = 0.27                  # so far he hangs beside it while it stands upright
 const LIES: Vector2 = Vector2(5.0, 11.0)   # steps in which it lies down over his head
+const RIGHTS: float = 3.0                 # steps until the pencil stands upright before him
 const STARTS: float = 8.0                 # steps until it turns with full speed
 const TURNS: float = 48.0                  # degrees a step: once round in 7.5 steps
 const HANGS: float = 0.93                  # body heights from the rotor to his hips
@@ -31,6 +32,7 @@ var _was: float = 0.0
 var _set_out: Vector3 = Vector3.ZERO
 var _hand: Vector3 = Vector3.ZERO
 var _slide: float = 0.0
+var _from_way: Vector3 = Vector3.UP
 var _from_hub: Vector3 = Vector3.ZERO
 
 
@@ -104,11 +106,16 @@ static func done(u: float) -> float:
 func _rolls(m: PntFrogMoves, k: float, long: float, gathers: float, turns: float) -> PackedFloat32Array:
 	var p := _pulls(m, k / gathers)
 	var u := clampf((k - gathers * 0.5) / (long - gathers * 0.5), 0.0, 1.0)
+	p[PntPose.HAND_R + 2] += 0.05 * smoothstep(0.45, 0.80, u)
+	if turns <= 1.0:                              # so early out of a leap his fists go under his eyes, not over them
+		p[PntPose.HAND_R + 1] -= 0.05 * (1.0 - smoothstep(0.45, 0.80, u))
 	if u > 0.80:
 		var opens := PntMoves._ease((u - 0.80) / 0.20)
 		var bloom := m.get_pose("bloom")
 		var way := PntPose.way(p[PntPose.AIM], p[PntPose.DEEP])
 		p = PntPose.mix(p, bloom, opens)
+		p[PntPose.HAND_R] += 0.10 * sin(PI * opens)              # round his face, not through it
+		p[PntPose.HAND_R + 2] += (0.08 if turns > 1.0 else 0.13) * sin(PI * opens)
 		_points(p, way.slerp(PntPose.way(bloom[PntPose.AIM], bloom[PntPose.DEEP]), opens))
 	p[PntPose.TUMBLE] = 360.0 * turns * done(u) if u < 1.0 else 0.0
 	m.face = "keen" if u < 0.12 else ("shout" if u < 0.72 else "glad")
@@ -135,9 +142,11 @@ func _hangs(m: PntFrogMoves, k: float, left: float, goes: float, running: bool) 
 		# first all of it goes up before him, upright, a good way from his head; then it lies down flat with its point ahead, and only so it comes over him
 		var level := smoothstep(LIES.x, LIES.y, k)
 		var flat := Vector3(cos(t), 0.06 * sin(t * 0.5) + bob, -sin(t)).normalized()
-		m.solve.spins = SPOKE.normalized().slerp(flat, level) if level < 1.0 else flat
 		if m.solve.hub == Vector3.INF:
 			_from_hub = m.solve.held
+			_from_way = m.solve.weapon_way
+		var spoke := _from_way.slerp(SPOKE.normalized(), clampf((k + 1.0) / RIGHTS, 0.0, 1.0)).normalized() if _from_way.dot(SPOKE.normalized()) > -0.95 else SPOKE.normalized()       # out of the ball it is set upright in some steps, not through his head at once
+		m.solve.spins = spoke.slerp(flat, level) if level < 1.0 else flat
 		var high := _from_hub.lerp(BEFORE, PntMoves._ease(clampf((k + 1.0) / LIES.x, 0.0, 1.0)))
 		m.solve.hub = high.lerp(HUB + Vector3(0, tired * 0.012 * sin(m.life * 1.3), 0), smoothstep(LIES.x + 1.5, LIES.y + 1.0, k))
 		level_ = level

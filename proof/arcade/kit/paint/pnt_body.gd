@@ -210,7 +210,11 @@ func _draw_face() -> void:
 	var m: Array = fig.marks.mouth
 	var c: Dictionary = fig.marks.get("face", {})
 	_paint_face.set_shader_parameter("eye_at", e)
+	_paint_face.set_shader_parameter("big", float(c.get("big", 1.0)))
 	_paint_face.set_shader_parameter("mouth_at", Vector3(float(c.get("wide", 0.016)), m[1], m[2]))
+	for k: String in ["eyes", "lips_at"]:             # a head that was sculpted for itself knows better
+		if c.has(k):
+			_paint_face.set_shader_parameter("eye_at" if k == "eyes" else "mouth_at", Vector3(c[k][0], c[k][1], c[k][2]))
 	for k: String in ["iris", "lips", "hair", "skin"]:
 		if c.has(k):
 			var to := Color(c[k])
@@ -234,6 +238,8 @@ func _measure() -> void:
 	paper.scale = Vector2.ONE * tall / px
 	paper.position = room.position * tall
 	var little := 1.0 - smoothstep(SMALL_FACE.x, SMALL_FACE.y, tall * sharp) if drawn < 0.0 else drawn
+	if drawn < 0.0 and float((fig.marks.get("face", {}) as Dictionary).get("big", 1.0)) > 1.05:      # a young, drawn face is drawn at every size
+		little = 1.0
 	if _paint_face != null:
 		_paint_face.set_shader_parameter("small", little)
 		_paint_face.set_shader_parameter("px", 1.0 / px)
@@ -419,9 +425,29 @@ func _bones() -> void:
 			_held.position = solve.spot[h] + (solve.spot[h] - solve.spot[fig.id.lower_l]).normalized() * 0.050 + Vector3(0, 0, 0.012)
 			var lips := solve.carried("head", Vector3(0, fig.marks.mouth[1], fig.marks.mouth[2])) - _held.position
 			_held.rotation.z = (atan2(lips.y, lips.x) - PI * 0.5) * smoothstep(0.24, 0.13, lips.length()) if THINGS[_holds].tips else 0.0
+	var was := _laid
+	_laid = []
 	for i in fig.names.size():
 		var k := solve.size[i]
-		_skeleton.set_bone_pose(i, Transform3D(solve.turn[i].scaled(Vector3.ONE * k) if k != 1.0 else solve.turn[i], solve.spot[i]))
+		_laid.append(Transform3D(solve.turn[i].scaled(Vector3.ONE * k) if k != 1.0 else solve.turn[i], solve.spot[i]))
+	if halves and was.size() == _laid.size() and _faced == facing:       # reckoned in every second step, and shown in each: halfway first
+		for i in _laid.size():
+			_skeleton.set_bone_pose(i, was[i].interpolate_with(_laid[i], 0.5))
+	else:
+		for i in _laid.size():
+			_skeleton.set_bone_pose(i, _laid[i])
+	_faced = facing
+
+
+var halves: bool = false                   # redraw() comes in every second step only, and rest_of_it() in the ones between
+var _laid: Array[Transform3D] = []
+var _faced: float = 0.0
+
+
+## The step between two redraw(): the bones come to where the last one saw them.
+func rest_of_it() -> void:
+	for i in _laid.size():
+		_skeleton.set_bone_pose(i, _laid[i])
 
 
 func _look(quick: float) -> void:

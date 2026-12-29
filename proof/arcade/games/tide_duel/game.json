@@ -1,0 +1,24 @@
+{
+	"title": "Tide Duel",
+	"line": "Remi, Nerin and three bosses, one against one: deflect the blade, slip past it, jump up onto the planks, and paint the great skill.",
+	"scene": "res://games/tide_duel/main.tscn",
+	"order": 11,
+	"kind": "Fighting game, painted",
+	"players": "1 player",
+	"keys": [
+		["Walk, down", "Arrows, W A S D", "Stick, cross"],
+		["Jump, again in the air", "Z, Space, Up", "A"],
+		["Cut, three in a row", "X, J", "X"],
+		["Great cut; ahead: red thrust", "V, K", "Y"],
+		["Guard; tapped just in time: deflect", "F, I", "LB"],
+		["Dodge, dash", "C, L, Shift", "B"],
+		["Skill; also with ahead or down", "G, O", "RB"],
+		["Throw", "Cut and great cut together", "X and Y"],
+		["Drop through a plank", "Hold down", "Hold down"],
+		["Pause", "Escape", "Start"]
+	],
+	"tip": "The yellow bar decides: deflect until the other one stands OPEN, then cut.",
+	"touch": {
+		"play": {"move": "cross", "buttons": [["X", "CUT"], ["A", "JUMP"], ["B", "DODGE"], ["Y", "HEAVY"], ["LB", "GUARD"], ["RB", "SKILL"], ["START", "PAUSE"]]}
+	}
+}

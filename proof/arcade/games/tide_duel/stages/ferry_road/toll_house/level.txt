@@ -1,0 +1,52 @@
+# Room 1.7, the toll house. A yard of old stone where the lancers stand guard, then a bridge of planks with the toll house beside it and a boom across the way.
+wide: 5700
+start: 260
+hour: 21.4
+along: 30600
+layers: hills shore isles roofs reeds near
+
+ground: 0 110 grass, 420 112, 780 130, 900 136
+ground: 900 136 stone, 1500 136, 1980 142, 2900 132
+ground: 2900 132 grass, 3100 150
+ground: 3100 158 wood, 5060 158
+ground: 5060 150 grass, 5360 128, 5700 126
+water: 3060 5040 -30
+ledge: 1560 376 1940 wood
+
+thing: alder 90 back
+thing: reeds 300 back up=-30
+thing: irises 420 back
+thing: fence 640 back
+thing: sign 820 back
+thing: pillar 980 back
+thing: crate 1230 back
+thing: barrel 1330 back
+thing: nets 1750 back
+thing: arch 2220 back
+thing: thorn 2560 back
+thing: pillar 2800 back
+thing: plumes 3010 back up=-40
+thing: lamp 3220 back
+thing: ferry 3560 back up=-170
+thing: barrel 3700 back
+thing: tollhouse 4270 back
+thing: crate 3800 back
+thing: birdbox 4860 back
+thing: reeds 5060 back up=-60
+thing: dead 5300 back
+thing: fence 5450 back
+thing: rock 5560 back
+thing: irises 5180 back
+thing: lily 3400 front up=-46
+thing: lily 4560 front up=-46 flip
+thing: plumes 60 front
+thing: reeds 2960 front up=-60
+
+life: dragonfly 3200 160 2
+life: moth 3220 300 3
+life: fish 3900
+life: frog 2980
+life: heron 5060
+
+at: foe 2300
+at: foe 4300

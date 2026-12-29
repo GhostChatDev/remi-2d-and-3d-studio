@@ -55,6 +55,7 @@ var clip: String = ""                      # only for people who are no actors: 
 var facing: float = 1.0                    # only for them too
 var watches: bool = true                   # looks at the nearest one before him
 var calm: bool = false
+var _turn: int = 0
 var strides: Dictionary = {}               # ActBody.wears() reads these two
 var steps: Dictionary = {"idle": {"loop": PntMoves.BREATH}}
 var fears: bool = true                     # one without a weapon who is no hero and no foe: when a foe comes near he holds his hands before him and ducks at blows
@@ -110,7 +111,7 @@ static func wear(who: Node2D, folder: String, how_tall: float = 0.0) -> PntSkin:
 			if guarded:
 				s._feels(hit.get("push", Vector2(hit.get("dir", 1), 0)), hit.get("at"), 0))
 	if who.has_signal("guard_broke"):
-		who.connect("guard_broke", func(_f: Node) -> void: s.body.plates_off())
+		who.connect("guard_broke", func(_f: Variant = null) -> void: s.body.plates_off())
 	return s
 
 
@@ -200,6 +201,8 @@ func has_clip(which: String) -> bool:
 		return beast.knows(which)
 	if which in ["wall_slide", "climb"]:
 		return moves.has("wall_slide")
+	if which in PntGuard.CLIPS or which == "final_stroke":           # a duel: without this the actor shows a stand-in although the pose is there
+		return moves.has("ward")
 	return PntMoves.CLIPS.has(which) or which in ["idle", "run", "walk", "walk_f", "walk_b", "jump", "apex", "fall", "land", "roll", "dash", "backdash", "hurt", "hit_mid", "launched", "knockdown", "ko", "dizzy", "crouch", "block_high", "talk", "spin", "sweep"]
 
 
@@ -381,7 +384,7 @@ func _fall(over_steps: int) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _who == null or _who.has_method("set_skin"):
+	if _who == null or _who.has_method("set_skin") or _who is CanvasItem and not (_who as CanvasItem).visible:      # nobody sees him: nothing to reckon
 		return
 	if ActStep.running():
 		_fears()
@@ -393,6 +396,46 @@ func _physics_process(_delta: float) -> void:
 	if clip in ["walk", "run"]:
 		s.t = fmod(absf(_who.global_position.x) / float(strides[clip]), 1.0) if s.facing > 0 else fposmod(-_who.global_position.x / float(strides[clip]), 1.0)
 	show_state(s)
+
+
+## A slow machine reckons two or three steps for one picture. Then only one of them needs a picture of him: the moves go on in all, the bones are laid in the last.
+static func unseen() -> bool:
+	var behind := ActStep.behind()
+	return thrifty and behind
+
+
+var turned_by: Vector4 = Vector4.ZERO      # a game turns him: degrees over and about, how far he curls, body heights towards us
+var between: bool = false                  # this step he is not reckoned, only shown
+static var thrifty: bool = false            # true: the game asks for it
+
+
+## A beast needs no new drawing in every picture: it is moved in each, but drawn in every second or third, and they take turns. On a weak machine always, else in a crowd.
+## Beside the picture it is not drawn at all.
+func _takes_turns() -> bool:
+	if not thrifty or fig.kind == "moth" or body.view == null:
+		return false
+	var x := get_global_transform_with_canvas().origin.x
+	var wide := get_viewport_rect().size.x
+	var each := (3 if _beasts > 5 else 2) if PntBody.weak else 2 if _beasts > 4 else 1
+	var rests := x < -tall * 1.4 or x > wide + tall * 1.4 or each > 1 and (Engine.get_process_frames() + body._nth) % each != 0
+	body.view.render_target_update_mode = SubViewport.UPDATE_DISABLED if rests else SubViewport.UPDATE_ONCE
+	return rests
+
+
+## On a machine that spares: he is so far beside the picture that nothing of him reaches into it.
+func _off_picture() -> bool:
+	if not thrifty or not is_inside_tree():
+		return false
+	var x := get_global_transform_with_canvas().origin.x
+	return x < -tall * 1.8 or x > get_viewport_rect().size.x + tall * 1.8
+
+
+static var _beasts: int = 0                # so many of them are in the world
+
+
+func _notification(what: int) -> void:
+	if beast != null and (what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_EXIT_TREE):
+		_beasts += 1 if what == NOTIFICATION_ENTER_TREE else -1
 
 
 func show_state(state: Dictionary) -> void:
@@ -411,6 +454,8 @@ func show_state(state: Dictionary) -> void:
 	var p: PackedFloat32Array
 	if beast != null:
 		beast.step(state, how, running)
+		if _takes_turns() or unseen() and running:
+			return
 	else:
 		p = moves.step(state, how, running)
 		if watches and moves.blow == "" and moves.clip in ["idle", "run", "walk", "walk_f"]:
@@ -422,14 +467,35 @@ func show_state(state: Dictionary) -> void:
 		else:
 			_feet_hold.hold(p, here, turned, body.solve.ground and moves.stands(), running)
 		take.lay(p, running)
+		if turned_by != Vector4.ZERO:
+			p[PntPose.TUMBLE] += turned_by.x
+			p[PntPose.ROUND] += turned_by.y
+			p[PntPose.CRUNCH] += turned_by.z
+			for i: int in [PntPose.HIPS, PntPose.FOOT_L, PntPose.FOOT_R]:
+				p[i + 2] += turned_by.w
 		body.hold(moves.thing)
 		if moves.leaves_ghost() and running and not still:
 			body.leave(((here - _here) * Vector2(turned, -1) + PntPose.vec2(p, PntPose.HIPS) - _hips) if _here != Vector2.INF else Vector2.RIGHT * 0.05)
 		_here = here
 		_hips = PntPose.vec2(p, PntPose.HIPS)
-		body.solve.pose(p)
+		_turn += 1
+		if PntBody.weak and state.get("attack", "x") == "" and _who.get("hp") == null and _turn % 2 == 1:      # a weak machine: somebody who only stands about is drawn every second step
+			return
+		var away := _off_picture()
+		if body.view != null and (away or body.view.render_target_update_mode == SubViewport.UPDATE_DISABLED):
+			body.view.render_target_update_mode = SubViewport.UPDATE_DISABLED if away else SubViewport.UPDATE_WHEN_PARENT_VISIBLE
+		var no_picture := unseen() or away
+		body.halves = thrifty and PntBody.weak and ActStep.usual <= 1
+		between = running and (no_picture or body.halves and Engine.get_physics_frames() % 2 == 1)
+		if "pace" in body.solve:                 # what goes so far in a step goes twice as far in two
+			body.solve.set("pace", 2.0 if body.halves or thrifty and ActStep.usual > 1 else 1.0)
+		if not between:
+			body.solve.pose(p)
 	body._dry()
-	if running:
+	if between:
+		if body.halves:
+			body.rest_of_it()
+	elif running:
 		body.cloth.on_floor(_on_floor())
 		body.live(_who.position + position, wind)
 		if beast == null:
@@ -449,7 +515,8 @@ func show_state(state: Dictionary) -> void:
 			_fall(20)
 		body.ash((float(state.t) - 0.45) / 0.55)
 	body.mood = mood if mood != "" else (moves.face if beast == null else beast.face)
-	body.redraw(0.5 if running else 0.0)
+	if not between:
+		body.redraw((0.75 if body.halves else 0.5) if running else 0.0)
 	var f: bool = state.get("flash", false)
 	body.flash(Color(FLASH, _flash_now(f) * flash_most * (0.4 if still else 1.0)), _lit_from)
 	_own_paint()

@@ -1,0 +1,17 @@
+// Wren, the night watch. Tall, straight, cold colours: in every point the opposite of Tam.
+name: Wren
+body: woman, lean
+age: 24
+folk: asian caucasian
+face: high cheeks 0.7, narrow nose 0.4, full lips 0.3
+skin: #d8b49c, lips #9c5c6c
+eyes: #6fa8c8
+hair: braid, #b8c4d8, light #f4f8ff, long 0.46, tie #6a4c94
+shirt: #dfe6f0, sleeve 1.6, loose 0.01
+coat: #2c4a86, lining #8fb8dc, edge #c8dcf0, low 0.13, open 0.05, gap 20, flare 0.08, strands 12, links 4, waves 8, deep 1.1
+sash: #6a4c94, high 0.05, long 0.3
+trousers: #2a3048, loose 0.01
+boots: #1e2438, top #5a78a8, high 0.8
+gloves: #6a4c94
+weapon: spear, #56607a, metal #d8ecff, wrap #2c4a86, tie #6a4c94, long 1.0
+picture: 1024

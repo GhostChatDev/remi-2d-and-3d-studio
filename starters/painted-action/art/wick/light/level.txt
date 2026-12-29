@@ -1,0 +1,24 @@
+# Under the great lamp: the one who puts out the lights is waiting.
+wide: 3600
+start: 260
+hour: 22.5
+lamps: out
+
+ground: 0 0 path, 700 0, 700 0 stone, 3000 0 stone, 3600 0
+
+thing: alder 80 back
+thing: lamp 900 back
+thing: dead_lamp 1360 back
+thing: beacon 2460 back
+thing: lamp 2020 back
+thing: fence 2900 back
+thing: lamp 3080 back flip
+thing: rock 3380 back
+thing: bush 3520 front
+string: 900 330 2020 335 lampions sag=60
+life: moth 2020 300 4
+
+at: W 200
+at: T 620
+at: 1 2060
+at: C 2240

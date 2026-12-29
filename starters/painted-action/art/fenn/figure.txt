@@ -1,0 +1,17 @@
+// Fenn, who mends lamps and nets and other people's sentences.
+name: Fenn
+body: man, thin
+age: 76
+skin: #b08060, cheeks #b8685a
+eyes: #7a8a9a
+hair: bald, #d8d4cc, light #ffffff
+brows: #c8c4bc
+beard: #dcd8d0, light #ffffff, long 0.12
+hat: reed, #c8a050, band #5a4a6a
+coat: #4c6a5c, lining #2c4038, edge #a8b890, sleeve 1.9, low 0.3, gap 10, flare 0.05
+shirt: #d8c8a0, sleeve 1.2
+trousers: #4a4440, loose 0.018
+boots: #3a3028, high 0.5
+belt: #6a4830, buckle #d8b060
+bag: #8a6038, side 1
+picture: 768

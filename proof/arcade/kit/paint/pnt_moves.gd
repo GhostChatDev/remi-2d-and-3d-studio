@@ -535,7 +535,7 @@ func _blow(name: String, phase: String, t: float, steps: int, spin: int) -> Pack
 
 ## True: in this step the picture changes so much that the drawing before it stays a moment longer, laid in with a dry brush.
 func leaves_ghost() -> bool:
-	return has(blow + ".mid") and smear > 0.10 and smear <= 1.0
+	return fig.id.has("weapon") and has(blow + ".mid") and smear > 0.10 and smear <= 1.0
 
 
 ## True: both feet have to do with the floor and he does not walk, so a foot that stands has to stay where it is (PntFeet).
@@ -550,7 +550,20 @@ func _stretched(p: PackedFloat32Array, by: float) -> PackedFloat32Array:
 	return p
 
 
+var ready: float = 0.0                     # 1: he stands as in the pose "ready", with what he wields before him
 func _idle() -> PackedFloat32Array:
+	if ready > 0.0 and has("ready"):
+		var was := ready
+		ready = 0.0
+		var plain := _idle()
+		ready = was
+		var on_ := get_pose("ready")
+		var b := 0.5 - 0.5 * cos(TAU * life / (BREATH * 0.55))
+		on_[PntPose.HIPS + 1] -= 0.008 * b
+		on_[PntPose.CRUNCH] -= 3.0 * b
+		on_[PntPose.HAND_R + 1] += 0.010 * b
+		on_[PntPose.AIM] += 2.5 * b
+		return PntPose.mix(plain, on_, _ease(ready))
 	var k := 0.5 - 0.5 * cos(TAU * life / BREATH)
 	var on := "carry" if behind and has("carry") else "stand"
 	var p := get_pose(on)
@@ -743,6 +756,11 @@ func _held(p: PackedFloat32Array, aim: float) -> PackedFloat32Array:
 
 ## Over the shoulder: hand down, back on the floor, up over one foot. The weapon keeps lying in the world while he turns.
 func _roll(t: float) -> PackedFloat32Array:
+	if has("slide"):                              # he does not roll, he slides under it on his back, legs first, and is up again
+		var u := _ease(clampf(t / 0.20, 0.0, 1.0)) * (1.0 - _ease(clampf((t - 0.74) / 0.26, 0.0, 1.0)))
+		var on := PntPose.mix(get_pose("slide_in") if t < 0.5 else get_pose("slide_out"), get_pose("slide"), u)
+		on[PntPose.FOOT_L] += 0.012 * sin(t * 40.0) * u
+		return on
 	var at: Array = [[0.0, "roll_in", 0.0], [0.16, "roll_in", 52.0], [0.44, "tuck", 178.0], [0.70, "tuck", 292.0], [0.86, "roll_out", 352.0], [1.0, "roll_out", 360.0]]
 	var i := 0
 	while i < at.size() - 2 and t > float(at[i + 1][0]):
@@ -791,10 +809,24 @@ func _run(ph: float) -> PackedFloat32Array:
 	if has("run_child"):
 		return _child(ph)
 	var p := _run_plain(ph)
+	if has("sprint"):
+		p = _sprint(p, ph)
 	if _heel >= 0:
 		var u := _heel / float(HEEL)
 		var on := sin(PI * minf(u * 1.15, 1.0)) if u < 0.87 else 0.0
 		p = PntPose.mix(p, get_pose("heel"), on * 0.85)
+	return p
+
+
+## Low and stretched ahead, the trunk nearly level, the arms working: pose "sprint" says how low and where the arms are in the middle.
+func _sprint(p: PackedFloat32Array, ph: float) -> PackedFloat32Array:
+	var s := get_pose("sprint")
+	var sw := cos(TAU * (ph - 0.02))
+	for i: int in [PntPose.LEAN, PntPose.BEND, PntPose.NOD, PntPose.LOOK]:
+		p[i] = s[i] + (p[i] - (17.0 if i == PntPose.LEAN else 8.0 if i == PntPose.BEND else p[i])) * 0.5
+	p[PntPose.HIPS + 1] += s[PntPose.HIPS + 1] - 0.5
+	PntPose.put(p, PntPose.HAND_R, Vector3(s[PntPose.HAND_R] - 0.13 * sw, s[PntPose.HAND_R + 1] + 0.04 * absf(sw), s[PntPose.HAND_R + 2]))
+	PntPose.put(p, PntPose.HAND_L, Vector3(s[PntPose.HAND_L] + 0.20 * sw, s[PntPose.HAND_L + 1] + 0.10 * maxf(sw, 0.0), s[PntPose.HAND_L + 2]))
 	return p
 
 

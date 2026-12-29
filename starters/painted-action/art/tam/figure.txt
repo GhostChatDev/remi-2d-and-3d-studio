@@ -1,0 +1,19 @@
+// Tam, the lamplighter's apprentice. Short, quick, warm colours: the one light spot of every picture. After a change:  python3 tools/pictures/pnt_make.py art/tam/figure.txt
+name: Tam
+body: man, strong
+age: 17
+folk: caucasian african
+face: large eyes 0.6, wide mouth 0.4
+head: 1.2
+hands: 1.1
+skin: #b87c54, lips #9a5548
+eyes: #4a7a4c
+hair: curls, #3a221c, light #8a5236
+shirt: #f0dfb6, sleeve 1.3, roll, loose 0.014
+coat: #e08428, lining #f6c860, edge #ffd878, low 0.37, open 0.05, gap 26, flare 0.07, strands 10, links 3
+scarf: #c23c2c, stripe #f0b040, long 0.42
+trousers: #5a4636, loose 0.014, end 1
+boots: #4a2e22, top #8a5630, high 0.5
+belt: #5a3420, buckle #e8c060
+weapon: spear, #a87440, metal #ffd070, wrap #7a3c22, tie #c23c2c, long 0.9
+picture: 1024

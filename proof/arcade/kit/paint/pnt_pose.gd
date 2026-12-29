@@ -40,6 +40,8 @@ const WORDS: Dictionary = {
 	"rest": [1, [0.0], "1: the lowest part of the body lies on the floor, whatever the hips say"],
 	"drop": [1, [0.0], "1: the weapon has left the hand and lies on the floor before him"],
 	"press": [2, [0.0, 90.0], "the far palm lies flat on something, 0 to 1, and where that looks: 90 up, 180 back at him (a wall)"],
+	"fingers": [2, [1.0, 1.0], "a frog: how far near and far hand are closed round the wood, 1 closed, 0.86 it slides, 0.55 they rest on it (PntFrogGrip.KINDS)"],
+	"thumbs": [2, [0.0, 0.0], "a frog: 1 the thumb of the near, of the far hand lies towards the eraser, 0 towards the point"],
 }
 const LINE_WORDS: Array[String] = ["like", "face", "steps", "hold", "with"]
 
@@ -78,6 +80,8 @@ static var OPEN: int = at.open
 static var REST: int = at.rest
 static var DROP: int = at.drop
 static var PRESS: int = at.press
+static var FINGERS: int = at.fingers
+static var THUMBS: int = at.thumbs
 
 
 static func _count() -> int:

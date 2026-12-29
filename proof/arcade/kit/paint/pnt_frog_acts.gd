@@ -4,12 +4,17 @@ extends RefCounted
 ## his talk and the small things of life. PntFrogMoves asks does() for a move of the hero, talks() for his talk and lives() for what an act has on top of its poses.
 
 const WADDLES: Vector2 = Vector2(0.64, 0.60)       # body heights in one round of his walk, and the part of it in which a foot stands
-const LIFTS: Dictionary = {"walk": 0.075, "wade": 0.17}
+const STROLLS: Vector2 = Vector2(0.80, 0.58)       # the same when he strolls: longer and freer
+const LIFTS: Dictionary = {"walk": 0.105, "wade": 0.17}
 const SPEAKS: int = 74                     # steps of one gesture
 const KICKS: float = 0.42                  # how quickly he kicks on his back
 const SCRIBBLES: Array[String] = ["oar", "map"]
 
 var _far: float = 0.0
+var _held_at: float = 0.5                  # place of the wood
+var _twirl_at: float = -1.0
+var _hub_from: Vector3 = Vector3.ZERO      # and where his hand held it
+var _twirl_from: Vector3 = Vector3.ZERO    # where the pencil pointed when it began to turn
 var _down: int = -1                        # steps since he hit the ground, beaten
 
 
@@ -93,7 +98,7 @@ func _climbs(m: PntFrogMoves, t: float, wall: float) -> PackedFloat32Array:
 	if m.solve != null:
 		var s := m.solve
 		s.slung = smoothstep(0.0, 6.0, m._in + 1.0) if t <= 0.0 else 1.0
-		s.slung_at = lerpf(0.05, -0.62, smoothstep(0.70, 0.92, t))      # as he comes upright he heaves it up behind him, or its end would be in the ground
+		s.slung_at = lerpf(0.0, -0.25, smoothstep(0.70, 0.92, t))      # as he comes upright he heaves it up behind him, or its end would be in the ground
 		if t < 0.78:
 			for one: Array in [["r", 0.13], ["l", -0.13]]:
 				s.pins[one[0]] = [PntFrogSolve.in_space(Vector2(edge.x + 0.022, edge.y + 0.004), one[1]), Vector3(1.0, 0.0, float(one[1]) * 1.6), Vector3.DOWN]
@@ -103,31 +108,63 @@ func _climbs(m: PntFrogMoves, t: float, wall: float) -> PackedFloat32Array:
 
 ## Toes out, from one side to the other, his head stays behind; in water he lifts his feet high.
 func _waddles(m: PntFrogMoves, c: String, t: float) -> PackedFloat32Array:
+	var strolls := c == "walk"
+	var way: Vector2 = STROLLS if strolls else WADDLES
 	if m._runs:
-		_far += m._gone(t)
+		_far += m._gone(t) / way.x
 	var p := m.get_pose(c)
 	m.behind = true
-	m.face = "calm" if c == "walk" else "whoops"
-	var u := fposmod(_far / WADDLES.x, 1.0)
-	var reach := WADDLES.x * WADDLES.y * 0.5
+	m.face = "calm" if strolls else "whoops"
+	var u := fposmod(_far, 1.0)
+	var reach := way.x * way.y * 0.5
 	for i: int in [PntPose.FOOT_R, PntPose.FOOT_L]:
 		var v := fposmod(u + (0.0 if i == PntPose.FOOT_R else 0.5), 1.0)
-		if v < WADDLES.y:
-			p[i] = lerpf(reach, -reach, v / WADDLES.y)
+		if v < way.y:
+			p[i] = lerpf(reach, -reach, v / way.y)
 			p[i + 1] = 0.0
-			p[i + 3] = 34.0 * smoothstep(0.75, 1.0, v / WADDLES.y)
+			p[i + 3] = 34.0 * smoothstep(0.75, 1.0, v / way.y) - 22.0 * (1.0 - smoothstep(0.0, 0.16, v / way.y))      # it comes down on its heel, and its long toes slap after it
 		else:
-			var w := (v - WADDLES.y) / (1.0 - WADDLES.y)
+			var w := (v - way.y) / (1.0 - way.y)
 			p[i] = lerpf(-reach, reach, w * w * (3.0 - 2.0 * w))
 			p[i + 1] = float(LIFTS[c]) * sin(PI * w)
 			p[i + 3] = lerpf(34.0, -22.0, w)
 	var side := sin(TAU * (u + 0.05))
-	p[PntPose.SIDE] += 7.0 * side
-	p[PntPose.TIP] -= 9.0 * side
-	p[PntPose.TILT] += 6.0 * sin(TAU * (u - 0.08))
-	p[PntPose.HIPS + 1] += 0.022 * cos(TAU * 2.0 * (u - 0.05))
 	p[PntPose.HIPS + 2] += 0.018 * side
-	p[PntPose.HAND_L] += 0.05 * side
+	if not strolls:
+		p[PntPose.SIDE] += 7.0 * side
+		p[PntPose.TIP] -= 9.0 * side
+		p[PntPose.TILT] += 6.0 * sin(TAU * (u - 0.08))
+		p[PntPose.HIPS + 1] += 0.022 * cos(TAU * 2.0 * (u - 0.05))
+		p[PntPose.HAND_L] += 0.05 * side
+		return p
+	# He strolls and has all the time in the world: every step springs, his free arm swings against his legs, his pencil rocks, and now and then he looks about
+	var on := smoothstep(0.0, 14.0, m._in)       # out of his guard he falls into it step by step
+	var ahead := on * cos(TAU * u)               # 1: his near foot is far before him
+	side *= on
+	var springs := on * cos(TAU * 2.0 * (u - 0.30))
+	p[PntPose.HIPS + 1] += 0.030 * springs
+	p[PntPose.HIPS] += 0.012 * on * sin(TAU * 2.0 * u) - 0.05 * (1.0 - on)      # first his body stays behind, so that the pencil comes down before it
+	p[PntPose.LEAN] -= 8.0 * (1.0 - on)
+	p[PntPose.YAW] -= 9.0 * ahead
+	p[PntPose.TWIST] += 14.0 * ahead
+	p[PntPose.SIDE] += 8.0 * side
+	p[PntPose.TIP] -= 11.0 * side
+	p[PntPose.LEAN] += 3.0 * cos(TAU * 2.0 * (u - 0.05))
+	p[PntPose.TILT] += 7.0 * sin(TAU * (u - 0.10))
+	p[PntPose.NOD] += 4.0 * cos(TAU * 2.0 * (u - 0.42)) - (0.0 if m.struts else 7.0 * sin(TAU * _far / 5.0))
+	p[PntPose.LOOK] += 0.0 if m.struts else 16.0 * sin(TAU * _far / 7.0)
+	p[PntPose.HAND_L] += 0.17 * ahead
+	p[PntPose.HAND_L + 1] += 0.055 * ahead * ahead
+	p[PntPose.HAND_R] -= 0.012 * ahead
+	p[PntPose.HAND_R + 1] += 0.018 * cos(TAU * 2.0 * (u - 0.40))
+	p[PntPose.AIM] += 6.0 * cos(TAU * 2.0 * (u - 0.46)) + 3.0 * ahead
+	if m.struts and m.solve != null:             # in the best of moods: his pencil wheels before him while he walks, the same picture again after each round
+		var a := deg_to_rad(70.0) - TAU * m.wheels
+		m.solve.spins = Vector3(cos(a) * TWIRL_FLAT, sin(a), cos(a) * sqrt(1.0 - TWIRL_FLAT * TWIRL_FLAT)).normalized()
+		m.solve.wheels_by = 1.0
+		m.solve.hub = TWIRL_HUB + Vector3(0.018 * cos(a), 0.018 * sin(a), 0.0)
+		p[PntPose.BOTH] = 0.0
+		p[PntPose.TWIST] += 4.0 * sin(a)
 	return p
 
 
@@ -341,7 +378,7 @@ func carry_hand(p: PackedFloat32Array) -> Vector3:
 	return PntPose.vec(p, PntPose.HAND_R)
 
 
-const SLUNG_STANDING: float = -0.24         # higher than when he climbs, or its end would be in the ground
+const SLUNG_STANDING: float = -0.12         # higher than when he climbs, or its end would be in the ground
 
 
 ## What moves in an act by itself.
@@ -360,6 +397,10 @@ func lives(m: PntFrogMoves, p: PackedFloat32Array) -> PackedFloat32Array:
 			if m.act_t < 58:                          # his eyes and his nose go after it
 				p[PntPose.LOOK] += 20.0 * sin(t * 0.13) * on
 				p[PntPose.NOD] += 9.0 * sin(t * 0.21) * on
+		"staff":
+			_twirls(m, p, t, TWIRLS, TWIRL_TURNS)
+		"flick":
+			_twirls(m, p, t, FLICKS, FLICK_TURNS)
 		"laugh":
 			p[PntPose.HIPS + 1] += 0.010 * absf(sin(t * 0.55))
 		"shake":
@@ -395,3 +436,55 @@ func lives(m: PntFrogMoves, p: PackedFloat32Array) -> PackedFloat32Array:
 			p[PntPose.HAND_L + 1] += -0.06 * exp(-pow((t - 14.0) / 5.0, 2.0))
 			p[PntPose.NOD] += 5.0 * maxf(sin(t * 0.13), 0.0) * on
 	return p
+
+
+const TWIRLS: Vector4 = Vector4(7.0, 13.0, 33.0, 43.0)       # steps: it begins to turn, turns with full speed, slows down, lies in both hands
+const TWIRL_TURNS: float = 2.75            # times round
+const FLICKS: Vector4 = Vector4(2.0, 11.0, 26.0, 33.0)       # the same for the way out of the great swing
+const FLICK_TURNS: float = 2.0
+const TWIRL_ENDS: float = 48.0             # degrees: so it lies when it stops, nearly as in his guard
+const TWIRL_HUB: Vector3 = Vector3(0.43, 0.60, 0.24)         # ahead of him, beside his face, body heights
+const TWIRL_HEAD: float = 0.04             # there his head is when he stands
+const TWIRL_FLAT: float = 0.42             # how much of the wheel we see: 1 would be a whole circle, right over his face
+## The pencil turns in the fingers of one hand like a wheel. It does not float: his wrist goes round with it, his hips give, and his other hand is open for the balance.
+func _twirls(m: PntFrogMoves, p: PackedFloat32Array, t: float, when: Vector4, turns: float) -> void:
+	if m.solve == null or t < when.x or t > when.w:
+		return
+	var u := clampf((t - when.x) / (when.w - when.x), 0.0, 1.0)
+	var goes := smoothstep(when.x, when.y, t)
+	var up := Vector3(0.05, 0.10, 0.03) if m.act == "flick" else Vector3(0.06, 0.12, 0.0)
+	if t <= when.x + 0.5 or t < _twirl_at or t > _twirl_at + 2.0:
+		_hub_from = m.solve.held
+		_held_at = m.solve.grip.at.r
+		_twirl_from = m.solve.weapon_way
+	_twirl_at = t
+	var wheel := Vector3.UP
+	var a := 0.0
+	if m.act == "flick":                          # the point comes up out of the ground and goes on over; at its beginning and its end it turns in the plane of the picture, so its other end stays out of him
+		var from_ := rad_to_deg(atan2(_twirl_from.y, _twirl_from.x))
+		a = deg_to_rad(lerpf(from_, TWIRL_ENDS + 360.0 * turns, lerpf(u, u * u * (3.0 - 2.0 * u), 0.55)))
+		var deep := lerpf(0.93 * smoothstep(when.x + 2.0, when.y + 2.0, t), -0.31, smoothstep(when.z - 4.0, when.w - 2.5, t))       # how much of the wheel stands towards us
+		wheel = Vector3(cos(a) * sqrt(1.0 - deep * deep), sin(a), cos(a) * deep).normalized()
+	else:
+		a = deg_to_rad(70.0 - 360.0 * turns * lerpf(u, u * u * (3.0 - 2.0 * u), 0.65))
+		wheel = Vector3(cos(a) * TWIRL_FLAT, sin(a), cos(a) * sqrt(1.0 - TWIRL_FLAT * TWIRL_FLAT)).normalized()
+		wheel = _twirl_from.slerp(wheel, smoothstep(when.x, when.y, t + 1.0)).normalized() if _twirl_from.dot(wheel) > -0.95 else wheel         # out of where it lies now, softly
+	m.solve.spins = wheel
+	m.solve.wheels_by = smoothstep(when.x, when.y + 7.0, t) * (1.0 - smoothstep(when.z, when.w - 1.0, t))
+	p[PntPose.BOTH] = 0.0                         # one hand does it
+	var leans := Vector3(maxf(m.solve.place("head").x - TWIRL_HEAD, 0.0) * 0.75, 0.0, 0.0)         # still bent over the last blow: it wheels that much further before his face
+	if m.act == "flick":
+		leans += Vector3(0.055, 0.03, 0.02)
+	var wrist := leans + Vector3(0.018 * cos(a), 0.018 * sin(a), 0.0)
+	var from := _hub_from if t < when.y else TWIRL_HUB + wrist
+	m.solve.hub = from.lerp(TWIRL_HUB + wrist, goes) + up * sin(PI * goes)            # up and away from his knee first
+	if m.act == "flick":                          # the wood runs through his fingers to its middle, and back from there
+		var last := smoothstep(when.z, when.w - 1.0, t)
+		m.solve.spins_from = Vector2(1.0 - goes, _held_at) if t < when.y else Vector2(last, p[PntPose.SLIDE])
+	if t > when.z:                                 # and to where his hand is next
+		var then := m.solve.middle_at + PntPose.vec(p, PntPose.HAND_R)
+		m.solve.hub = m.solve.hub.lerp(then, smoothstep(when.z, when.w, t))
+	p[PntPose.HIPS + 1] += 0.012 * sin(a * 2.0)
+	p[PntPose.TWIST] += 6.0 * sin(a)
+	p[PntPose.HAND_L + 1] += 0.02 * sin(a + 1.0)
+

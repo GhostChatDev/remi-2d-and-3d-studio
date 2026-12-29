@@ -118,10 +118,13 @@ func crutch(m: PntMoves, p: PackedFloat32Array) -> PackedFloat32Array:
 	q[PntPose.AIM] = 82.0
 	q[PntPose.DEEP] = 6.0
 	q[PntPose.BOTH] = 1.0
-	q[PntPose.GRIP] = 0.12
+	q[PntPose.GRIP] = 0.12 if not m is PntFrogMoves else 0.26
 	PntPose.unwind(p, q)
 	q = PntPose.mix(p, q, part)
 	var s := _bones(m.fig)
 	s.pose(q)
+	if m is PntFrogMoves:                   # his hands hold parts of the wood
+		q[PntPose.SLIDE] = lerpf(p[PntPose.SLIDE], clampf(PntFrogGrip.place_of(m.fig.weapon_ends(), s._palm("r").y - 0.03 + m.fig.weapon_ends().x), 0.3, 0.7), part)
+		return q
 	q[PntPose.SLIDE] = clampf(s._palm("r").y - 0.03 + m.fig.weapon_ends().x, -0.30, 0.30) * part
 	return q

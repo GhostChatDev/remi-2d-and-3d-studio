@@ -29,6 +29,7 @@ var _uv: PackedVector2Array
 var _c: PackedColorArray
 var _i: PackedInt32Array
 var _lines: Node2D
+var _pack := ActBatch.new()
 
 
 static func make(place: WldPlace, of_seed: int) -> WldSmall:
@@ -188,8 +189,9 @@ func step() -> void:
 			"snail":
 				l.vel.x = 0.055 * signf(l.way) if absf(l.at.x - l.home.x) < 90.0 or signf(l.home.x - l.at.x) == signf(l.way) else -0.055 * signf(l.way)
 				_walks(l)
-	queue_redraw()
-	_lines.queue_redraw()
+	if not ActStep.spares():
+		queue_redraw()
+		_lines.queue_redraw()
 
 
 func _walks(l: Dictionary) -> void:
@@ -441,12 +443,13 @@ func _draw_lines() -> void:
 		var line := PackedVector2Array()
 		for k in 17:
 			line.append(foot.lerp(at, k / 16.0) + Vector2(0, 60.0 * 4.0 * (k / 16.0) * (1.0 - k / 16.0)))
-		_lines.draw_polyline(line, Color(Color(_place.now.shade) * 0.6, 0.75), 1.6, true)
+		_pack.lines(line, Color(Color(_place.now.shade) * 0.6, 0.75), 1.6)
 		var tail := PackedVector2Array()
 		for k in 12:
 			tail.append(at + Vector2(-10.0 - k * 9.0, 44.0 + k * 11.0) + Vector2(1, -0.7) * 9.0 * sin(l.beat * 3.0 - k * 0.8) * (k / 11.0))
-		_lines.draw_polyline(tail, Color(_place.now.shade) * Color("b06a4a"), 2.2, true)
+		_pack.lines(tail, Color(_place.now.shade) * Color("b06a4a"), 2.2)
 		for k: int in [3, 6, 9, 11]:
 			var c: Color = Color(_place.now.key) * [Color("d9553f"), Color("eab04a")][k % 2]
-			_lines.draw_colored_polygon(PackedVector2Array([tail[k], tail[k] + Vector2(-9, -6), tail[k] + Vector2(-9, 5)]), c)
-			_lines.draw_colored_polygon(PackedVector2Array([tail[k], tail[k] + Vector2(9, -5), tail[k] + Vector2(9, 6)]), c)
+			_pack.poly(PackedVector2Array([tail[k], tail[k] + Vector2(-9, -6), tail[k] + Vector2(-9, 5)]), c)
+			_pack.poly(PackedVector2Array([tail[k], tail[k] + Vector2(9, -5), tail[k] + Vector2(9, 6)]), c)
+	_pack.flush(_lines)

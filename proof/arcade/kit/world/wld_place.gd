@@ -15,6 +15,7 @@ extends Node2D
 signal lamp_changed(at: Vector2, on: bool)      # one light went out or came on
 
 const VIEW: Vector2 = Vector2(1920, 1080)
+const SKY_EVERY: int = 12              # still_sky: physics steps between two paintings of it
 const EDGE: float = 170.0              # px painted outside of the picture on each side, for a camera that shakes
 const WEATHERS: Dictionary = {         # bits in the air: kind, how many, colours; shut: how far the sky closes; wind: added; dark: how far the sun goes; snow: it lies and grows
 	"clear": {},
@@ -58,6 +59,8 @@ void fragment() {
 }
 """
 
+static var still_sky: bool = false      # for phones: the sky is the dearest thing to paint, so it is painted into a picture now and then and only moved in between
+var _painted: Array = []                # still_sky: [viewport, picture, scroll it was painted at, steps since]
 var book: WldBook
 var level: WldLevel
 var ground: WldGround
@@ -458,7 +461,10 @@ func _follow() -> void:
 		m.set_shader_parameter("clock", clock)
 	for s: Array in sheets:
 		s[0].position = corner
-		s[1].set_shader_parameter("scroll", Vector2(corner.x * s[2] + level.along * maxf(s[2], 0.17) + s[4] * clock, corner.y * s[2] - s[3]))
+		var scroll := Vector2(corner.x * s[2] + level.along * maxf(s[2], 0.17) + s[4] * clock, corner.y * s[2] - s[3])
+		s[1].set_shader_parameter("scroll", scroll)
+		if s[1] == _sky and not _painted.is_empty():
+			_keep_sky(scroll)
 	for n in _fixed:
 		n.position = corner
 	_sink_near()
@@ -677,7 +683,43 @@ func _build_sky(d: Dictionary) -> void:
 		_sky.set_shader_parameter("two", 1.0)
 	_sky.set_shader_parameter("size", size)
 	_sky.set_shader_parameter("side", side)
-	sheets.append([_cover(Z.sky, _sky), _sky, 0.03, book.num(d, "y", 0.0), -book.num(d, "drift", 0.0)])
+	var cover := _cover(Z.sky, _sky)
+	sheets.append([_painted_sky(cover) if still_sky else cover, _sky, 0.03, book.num(d, "y", 0.0), -book.num(d, "drift", 0.0)])
+
+
+## The sky in a picture of its own, at half the size (it is soft): -> what moves with the camera in its stead.
+func _painted_sky(sky: Node2D) -> Node2D:
+	var holder := Node2D.new()
+	holder.z_as_relative = false
+	holder.z_index = Z.sky
+	add_child(holder)
+	var view := SubViewport.new()
+	view.size = Vector2i((VIEW + Vector2(EDGE, EDGE) * 2.0) * 0.5)
+	view.disable_3d = true
+	view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	remove_child(sky)
+	sky.position = Vector2(EDGE, EDGE) * 0.5                 # its own numbers stay as they are (the shader reads them): only the node is made small
+	sky.scale = Vector2(0.5, 0.5)
+	view.add_child(sky)
+	holder.add_child(view)
+	var picture := Sprite2D.new()
+	picture.centered = false
+	picture.texture = view.get_texture()
+	picture.scale = Vector2(2, 2)
+	picture.position = -Vector2(EDGE, EDGE)
+	holder.add_child(picture)
+	_painted = [view, picture, Vector2.ZERO, SKY_EVERY]
+	return holder
+
+
+## Painted again every SKY_EVERY steps, or when the camera has left too much behind; in between it is only moved.
+func _keep_sky(scroll: Vector2) -> void:
+	_painted[3] += 1
+	if int(_painted[3]) >= SKY_EVERY or (scroll - (_painted[2] as Vector2)).length() > EDGE * 0.6:
+		_painted[2] = scroll
+		_painted[3] = 0
+		(_painted[0] as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
+	(_painted[1] as Sprite2D).position = -Vector2(EDGE, EDGE) - (scroll - (_painted[2] as Vector2))
 
 
 func _build_layer(d: Dictionary, before_water: String) -> void:

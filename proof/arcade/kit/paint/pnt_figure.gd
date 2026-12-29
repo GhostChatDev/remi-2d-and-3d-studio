@@ -224,8 +224,13 @@ func _paint(file: String) -> void:
 	_small = smaller
 	var img: Image = null
 	if ResourceLoader.exists(file):
-		var t := load(file) as Texture2D
-		img = t.get_image() if t != null else null
+		# paint.webp is imported as an "image", plain data. Never read a picture back from the graphics chip: in a browser and on phones that can give a broken,
+		# black picture once the game is running (seen on Android: figures turned black when the game lowered its quality).
+		var r: Variant = load(file)
+		if r is Image:
+			img = (r as Image).duplicate()               # the resource stays whole: it is shrunk below
+		elif r is Texture2D:                               # somebody imported it as a texture: it works on a desktop
+			img = (r as Texture2D).get_image()
 	if img == null and FileAccess.file_exists(file):         # made a moment ago, not imported yet
 		img = Image.load_from_file(file)
 	if img == null:

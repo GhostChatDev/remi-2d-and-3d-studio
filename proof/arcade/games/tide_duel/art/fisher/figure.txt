@@ -1,0 +1,18 @@
+// The Light Fisher, the end of story 2: a black shape under half a boat, who casts cold lights from the roof of the Paper Tower and pulls up whatever swims towards them. He took Nerin's river.
+name: Light Fisher
+body: man, thin
+age: 70
+skin: #23222e
+hair: none
+hat: boat, #34324a, second #1d1c2a, band #5a5670
+mask: dark, #15141d, light #a8f0ff
+coat: #23233a, lining #0f0f18, edge #3f6a7c, sleeve 1.95, low 0.07, gap 12, open 0.03, flare 0.135, waves 11, deep 1.5
+cape: #2b2a44, lining #12121c, low 0.34
+shirt: #1b1b28, sleeve 2, loose 0.012
+trousers: #171620, loose 0.018
+boots: #14131a, high 0.55, sole #0c0b10
+gloves: #3d4a5c
+belt: #2a2838, high 0.040, buckle #6f8a9a
+weapon: pole, #3a3548, metal #7f94a6, wrap #1f1d28, tie #3f6a7c, long 0.76, baits #a8f0ff
+tall: 1.42
+picture: 1024

@@ -1,0 +1,1431 @@
+// Nerin: she stands easy, one hand open and lifted, and over it hangs her water. When she casts, the whole arm goes through it, as if she threw a cloth.
+
+pose stand
+like stand
+hips -0.018 0.500 0
+yaw 42
+side 6
+tip -5
+bend 2
+look 46
+nod -4
+tilt 5
+face glad
+hand_r 0.120 -0.040 0.205
+elbow_r -0.55 -1.0 0.55
+fist_r 0.08
+hand_l -0.055 -0.225 -0.085
+elbow_l -1.0 0.05 -0.75
+fist_l 0.75
+foot_r -0.070 0 0.075 0 62
+foot_l 0.105 0 -0.055 0 14
+
+pose stand_b
+like stand
+hips 0.010 0.492 0
+side 2
+tip -1
+bend 6
+tilt -1
+nod -1
+hand_r 0.128 -0.018 0.205
+hand_l -0.048 -0.232 -0.080
+
+pose talk_a
+like stand
+hand_l 0.24 -0.10 -0.02
+elbow_l 0.1 -0.9 -0.4
+fist_l 0.15
+look 26
+face talking
+
+pose talk_b
+like stand
+hips 0.012 0.497 0
+look 20
+tilt -5
+hand_r 0.19 -0.01 0.20
+face talking
+
+pose habit
+like stand
+bend 7
+look 48
+nod 9
+tilt -6
+hand_r 0.105 -0.030 0.21
+hand_l 0.175 -0.045 0.03
+elbow_l 0.3 -0.9 -0.3
+fist_l 0.05
+face glad
+
+pose ball.1
+like stand
+steps 8
+hold 2
+hips -0.045 0.482 0
+yaw 66
+twist 16
+lean -5
+hand_r -0.03 0.05 0.24
+elbow_r -0.8 -0.3 0.6
+fist_r 0.05
+face effort
+
+pose ball.2
+like stand
+steps 5
+hold 9
+hips 0.055 0.480 0
+yaw 26
+twist -14
+lean 9
+hand_r 0.37 0.05 0.10
+elbow_r -0.2 -0.8 0.5
+fist_r 0.0
+foot_l 0.16 0 -0.05 0 10
+face effort
+
+pose wave.1
+like stand
+steps 11
+hold 4
+hips -0.05 0.435 0
+yaw 74
+twist 24
+lean 6
+bend 16
+hand_r -0.16 -0.30 0.22
+hand_l -0.02 -0.34 0.02
+elbow_r -0.8 -0.2 0.6
+fist_r 0.1
+fist_l 0.1
+face effort
+
+pose wave.2
+like stand
+steps 8
+hold 18
+hips 0.05 0.500 0
+yaw 24
+twist -18
+lean 2
+bend -8
+hand_r 0.31 0.19 0.13
+hand_l 0.33 0.14 -0.08
+elbow_r -0.2 -0.8 0.6
+elbow_l 0.1 -0.9 -0.5
+fist_r 0.0
+fist_l 0.0
+foot_l 0.17 0 -0.05 0 10
+face effort
+
+pose frost.1
+like stand
+steps 10
+hold 3
+hips -0.03 0.490 0
+yaw 58
+lean -8
+bend -6
+hand_r 0.05 0.14 0.17
+hand_l 0.08 0.10 -0.03
+elbow_r -0.5 -0.7 0.6
+fist_r 0.2
+fist_l 0.2
+nod -6
+face effort
+
+pose frost.2
+like stand
+steps 6
+hold 36
+hips 0.045 0.480 0
+yaw 24
+twist -8
+lean 11
+bend 6
+hand_r 0.30 0.10 0.09
+hand_l 0.31 0.07 -0.05
+elbow_r -0.2 -0.9 0.4
+elbow_l 0.1 -0.9 -0.4
+fist_r 0.0
+fist_l 0.0
+foot_l 0.16 0 -0.05 0 10
+face effort
+
+pose shy.1
+like stand
+steps 16
+hold 60
+look 60
+nod 14
+tilt 10
+hand_l 0.02 -0.02 0.06
+elbow_l 0.2 -0.9 0.2
+fist_l 0.5
+face worried
+
+// When she leads. Every blow has the name of data/nerin_moves.json: wind, hit, end. She dances: the whole body goes with the water, and one arm always answers the other.
+
+pose cartwheel.wind
+like stand
+hips -0.02 0.42 0
+yaw 70
+lean 16
+look 34
+hand_r 0.16 0.26 0.16
+hand_l 0.1 0.28 -0.06
+fist_r 1
+fist_l 0
+face effort
+aim 60
+deep 6
+
+pose cartwheel.hit
+like cartwheel.wind
+hips 0 0.52 0
+yaw 80
+lean 0
+tumble 180
+hand_r 0.1 0.36 0.12
+hand_l -0.04 0.37 -0.1
+foot_r -0.22 0.1 0.1 60 70
+foot_l 0.24 0.1 -0.08 60 30
+aim 30
+deep 0
+
+pose cartwheel.end
+like cartwheel.hit
+hips 0.02 0.44 0
+yaw 44
+lean 10
+tumble 360
+hand_r 0.24 0.02 0.22
+hand_l -0.18 0.1 -0.18
+foot_r -0.12 0 0.08 16 56
+foot_l 0.18 0 -0.05 0 12
+aim 20
+deep 4
+
+pose fountain.wind
+like stand
+hips 0 0.33 0
+yaw 70
+twist 36
+lean 12
+bend 16
+look 34
+hand_r -0.14 -0.32 0.16
+hand_l 0.16 -0.24 -0.08
+fist_r 1
+fist_l 0
+face effort
+aim -140
+deep 8
+
+pose fountain.hit
+like fountain.wind
+hips 0.02 0.6 0
+yaw 40
+twist 0
+lean -4
+bend -10
+round -240
+nod -18
+hand_r 0.1 0.38 0.08
+elbow_r 0.3 -0.4 0.8
+hand_l -0.24 -0.12 -0.16
+elbow_l -1 -0.2 -0.4
+foot_r 0.03 0.16 0.08 70 50
+foot_l 0.05 0.03 -0.04 60 14
+aim 66
+deep 0
+
+pose fountain.end
+like fountain.hit
+hips 0.02 0.55 0
+round -360
+hand_r -0.02 0.36 0.14
+foot_r -0.06 0.04 0.08 50 50
+aim 96
+deep 4
+
+pose great_round.wind
+like stand
+hips -0.04 0.44 0
+yaw 80
+twist 44
+lean 2
+look 34
+hand_r -0.24 0.04 0.18
+hand_l 0.2 0.04 -0.08
+fist_r 1
+fist_l 0
+face effort
+aim 180
+deep 10
+
+pose great_round.hit
+like great_round.wind
+hips 0 0.47 0
+yaw 40
+twist 0
+lean 4
+round -300
+hand_r 0.35 0.05 0.14
+elbow_r -0.1 -0.7 0.7
+hand_l -0.33 0.1 -0.16
+elbow_l -1 -0.3 -0.4
+foot_r -0.02 0.05 0.1 50 60
+foot_l 0.05 0 -0.04 30 14
+aim 3
+deep 4
+
+pose great_round.end
+like great_round.hit
+round -720
+lean -4
+hand_r 0.24 0.12 0.26
+hand_l -0.26 0.16 -0.18
+foot_r -0.12 0 0.09 10 60
+aim 6
+deep 10
+
+pose lift_stroke.wind
+like jump
+foot_r -0.16 0.1 0.06 56 40
+foot_l 0.1 0.24 -0.05 24 14
+fist_r 0
+fist_l 0
+hips 0 0.53 0
+yaw 60
+twist 20
+lean 16
+bend 12
+look 30
+hand_r 0 -0.34 0.16
+hand_l 0.18 -0.1 -0.08
+face effort
+aim -100
+deep 4
+
+pose lift_stroke.hit
+like lift_stroke.wind
+hips 0.03 0.59 0
+yaw 30
+twist -10
+lean -12
+bend -14
+nod -16
+hand_r 0.2 0.31 0.08
+elbow_r 0.3 -0.6 0.6
+hand_l -0.2 -0.14 -0.16
+elbow_l -1 -0.2 -0.5
+aim 60
+deep 0
+
+pose lift_stroke.end
+like lift_stroke.hit
+lean -18
+hand_r 0.02 0.39 0.06
+aim 108
+deep 4
+
+pose full_stop.wind
+like jump
+foot_r -0.16 0.1 0.06 56 40
+foot_l 0.1 0.24 -0.05 24 14
+fist_r 0
+fist_l 0
+hips 0 0.6 0
+yaw 60
+lean -10
+bend -8
+look 30
+hand_r -0.04 0.35 0.1
+hand_l 0 0.36 -0.06
+face effort
+aim 150
+deep 6
+
+pose full_stop.hit
+like full_stop.wind
+hips 0 0.5 0
+yaw 44
+lean 14
+bend 12
+look 20
+nod 16
+hand_r 0.13 -0.36 0.08
+elbow_r -0.6 -0.3 0.7
+hand_l 0.14 -0.36 -0.04
+elbow_l -0.5 -0.3 -0.7
+foot_r -0.1 0.28 0.07 60 50
+foot_l 0.08 0.34 -0.05 40 14
+aim -88
+deep 0
+
+pose full_stop.end
+like full_stop.hit
+hips 0 0.49 0
+aim -88
+deep 0
+
+pose pencil_slam.wind
+like jump
+foot_r -0.16 0.1 0.06 56 40
+foot_l 0.1 0.24 -0.05 24 14
+fist_r 0
+fist_l 0
+hips 0 0.6 0
+yaw 60
+lean -10
+bend -8
+look 30
+hand_r -0.04 0.35 0.1
+hand_l 0 0.36 -0.06
+face effort
+aim 150
+deep 6
+
+pose pencil_slam.hit
+like pencil_slam.wind
+hips 0 0.5 0
+yaw 44
+lean 14
+bend 12
+look 20
+nod 16
+hand_r 0.13 -0.36 0.08
+elbow_r -0.6 -0.3 0.7
+hand_l 0.14 -0.36 -0.04
+elbow_l -0.5 -0.3 -0.7
+foot_r -0.1 0.28 0.07 60 50
+foot_l 0.08 0.34 -0.05 40 14
+aim -88
+deep 0
+
+pose pencil_slam.end
+like pencil_slam.hit
+hips 0 0.49 0
+aim -88
+deep 0
+
+pose ink_wave.wind
+like stand
+hips -0.06 0.44 0
+yaw 70
+twist 30
+lean -4
+look 30
+hand_r -0.18 -0.22 0.2
+hand_l -0.08 -0.26 -0.02
+fist_r 1
+fist_l 0
+face effort
+aim -150
+deep 8
+
+pose ink_wave.hit
+like ink_wave.wind
+hips 0.07 0.46 0
+yaw 24
+twist -10
+lean 8
+look 18
+hand_r 0.32 0.13 0.1
+hand_l 0.32 0.08 -0.08
+elbow_l 0.1 -0.9 -0.4
+foot_l 0.24 0 -0.05 0 8
+foot_r -0.16 0 0.07 26 50
+aim 24
+deep 2
+
+pose ink_wave.end
+like ink_wave.hit
+hand_r 0.2 0.26 0.16
+hand_l 0.22 0.22 -0.14
+lean 0
+aim 70
+deep 4
+
+pose shield.wind
+like stand
+yaw 40
+hand_r 0.2 0.02 0.12
+face effort
+
+pose shield.hit
+like shield.wind
+hips -0.03 0.455 0
+yaw 34
+twist 4
+lean 4
+bend 10
+look 24
+hand_r 0.24 0.05 0.1
+elbow_r -0.3 -0.9 0.5
+hand_l 0.25 0.02 -0.07
+elbow_l -0.2 -0.9 -0.5
+fist_r 0
+fist_l 0
+foot_l 0.18 0 -0.05 0 10
+foot_r -0.15 0 0.08 12 54
+
+pose shield.end
+like shield.hit
+
+pose turned.wind
+like stand
+yaw 40
+face effort
+
+pose turned.hit
+like turned.wind
+hips 0.02 0.47 0
+yaw 30
+twist -22
+lean 8
+bend 0
+look 20
+hand_r 0.33 0.13 0.14
+elbow_r -0.2 -0.8 0.5
+hand_l -0.1 -0.04 -0.16
+elbow_l -0.9 -0.4 -0.4
+fist_r 0
+fist_l 0
+foot_l 0.2 0 -0.05 0 10
+
+pose turned.end
+like turned.hit
+twist 8
+hand_r 0.14 0.2 0.3
+lean 2
+
+pose spin.wind
+like stand
+hips -0.02 0.42 0
+yaw 80
+twist 40
+lean 6
+look 34
+hand_r -0.24 -0.05 0.18
+hand_l 0.2 0 -0.08
+fist_r 1
+fist_l 0
+face effort
+aim 184
+deep 10
+
+pose spin.hit
+like spin.wind
+hips 0 0.51 0
+yaw 40
+twist 0
+lean 0
+hand_r 0.34 0.06 0.12
+elbow_r -0.1 -0.7 0.7
+hand_l -0.33 0.14 -0.14
+elbow_l -1 -0.3 -0.4
+foot_r -0.02 0.16 0.09 70 60
+foot_l 0.02 0 -0.02 40 14
+face glad
+aim 2
+deep 4
+
+pose spin.end
+like stand
+hips 0.02 0.47 0
+lean -4
+bend -8
+hand_r 0.1 0.1 0.36
+hand_l 0.12 0.1 -0.33
+fist_r 0
+fist_l 0
+face glad
+
+// Low and quick: she sprints nearly level, slides on her back and leaps out of it stretched ahead. In her right hand water turns into a blade of ice (NerinForm).
+
+pose sprint
+like stand
+hips 0 0.478 0
+lean 40
+bend -4
+look 20
+nod -24
+hand_r -0.13 -0.16 0.21
+hand_l 0.1 -0.16 -0.12
+
+pose slide_in
+like stand
+hips -0.04 0.34 0
+yaw 40
+lean -22
+bend 6
+look 20
+nod 4
+hand_r -0.2 -0.12 0.2
+hand_l 0.18 0.02 -0.1
+fist_l 0
+foot_l 0.34 0.02 -0.05 -14 8
+foot_r 0.16 0 0.07 10 30
+face effort
+aim 30
+deep 10
+
+pose slide
+like slide_in
+hips -0.1 0.115 0
+yaw 46
+lean -66
+bend 16
+look 24
+nod 44
+hand_r -0.16 -0.07 0.20
+elbow_r -0.9 0.2 0.6
+hand_l 0.24 0.05 -0.08
+elbow_l 0.2 0.5 -0.8
+foot_l 0.46 0.02 -0.05 -18 6
+foot_r 0.34 0.03 0.07 -10 24
+aim 18
+deep 12
+
+pose slide_out
+like stand
+hips 0.02 0.36 0
+yaw 34
+lean 24
+bend 12
+look 16
+nod -14
+hand_r -0.2 -0.06 0.2
+hand_l 0.26 -0.02 -0.08
+fist_l 0
+foot_l 0.22 0 -0.05 0 8
+foot_r -0.16 0 0.07 40 46
+face effort
+aim 188
+deep 10
+
+pose spring
+like jump
+hips 0.04 0.58 0
+yaw 30
+lean 42
+bend 2
+look 12
+nod -34
+hand_r -0.2 -0.06 0.2
+hand_l 0.32 0.12 -0.06
+fist_l 0
+foot_r -0.42 0.04 0.05 72 30
+foot_l 0.1 0.3 -0.05 30 8
+aim 196
+deep 10
+
+pose jump
+like spring
+hips 0.02 0.57 0
+lean 34
+hand_l 0.28 0.1 -0.08
+foot_r -0.36 0.1 0.05 70 30
+foot_l 0.12 0.28 -0.05 26 8
+aim 190
+deep 10
+
+pose apex
+like jump
+hips 0 0.56 0
+lean 10
+bend 6
+nod -6
+hand_r -0.14 -0.02 0.22
+hand_l 0.24 0.04 -0.1
+foot_r -0.14 0.16 0.05 54 30
+foot_l 0.12 0.27 -0.05 18 10
+aim 172
+deep 12
+
+pose fall
+like apex
+hips 0 0.55 0
+lean -2
+bend 10
+nod 10
+hand_r -0.14 0.16 0.22
+hand_l 0.24 0.15 -0.12
+foot_r -0.06 0.05 0.06 42 34
+foot_l 0.1 0.13 -0.05 8 10
+aim 150
+deep 12
+
+// The blade of ice lies in her near fist: aim and deep say which way it points, and the water is drawn where it went.
+
+pose ready
+like stand
+hips -0.03 0.455 0
+yaw 52
+side 3
+twist 8
+lean 5
+bend 6
+look 30
+nod -2
+hand_r 0.135 -0.17 0.185
+elbow_r -0.75 -0.75 0.45
+fist_r 1
+hand_l -0.13 -0.1 -0.2
+elbow_l -1 -0.2 -0.6
+fist_l 0.25
+aim 34
+deep 8
+foot_l 0.19 0 -0.05 0 12
+foot_r -0.14 0 0.08 8 62
+face calm
+
+pose tip.wind
+like stand
+hips -0.05 0.475 0
+yaw 68
+twist 30
+lean -9
+look 36
+hand_r -0.12 0.27 0.2
+elbow_r -0.8 0.4 0.6
+hand_l 0.24 0.02 -0.08
+fist_l 0
+aim 148
+deep 10
+foot_l 0.12 0 -0.05 0 10
+face effort
+
+pose tip.mid
+like tip.wind
+hips 0.02 0.47 0
+yaw 46
+twist 8
+lean 5
+hand_r 0.12 0.34 0.17
+elbow_r -0.3 0.2 0.9
+hand_l 0.06 0.04 -0.16
+aim 80
+deep 4
+foot_l 0.25 0 -0.05 0 8
+foot_r -0.19 0 0.07 34 48
+
+pose tip.hit
+like tip.wind
+hips 0.08 0.445 0
+yaw 26
+twist -14
+lean 19
+bend 8
+look 18
+hand_r 0.33 -0.02 0.12
+elbow_r -0.2 -0.8 0.5
+hand_l -0.2 0.04 -0.17
+elbow_l -1 0.1 -0.4
+aim -12
+deep 0
+foot_l 0.25 0 -0.05 0 8
+foot_r -0.19 0 0.07 34 48
+
+pose tip.end
+like tip.hit
+twist -44
+lean 17
+hand_r 0.13 -0.29 0.03
+elbow_r -0.2 -0.5 0.9
+hand_l -0.26 0.1 -0.14
+aim -66
+deep -14
+
+pose swing.wind
+like stand
+hips 0.03 0.435 0
+yaw 22
+twist -46
+lean 15
+look 20
+hand_r 0.08 -0.3 0.01
+elbow_r -0.2 -0.5 0.9
+hand_l -0.22 0.06 -0.15
+elbow_l -1 0 -0.4
+fist_l 0
+aim -112
+deep -20
+foot_l 0.25 0 -0.05 0 8
+foot_r -0.19 0 0.07 34 48
+face effort
+
+pose swing.mid
+like swing.wind
+yaw 30
+twist -18
+lean 11
+hand_r 0.25 -0.18 0.12
+elbow_r -0.3 -0.7 0.6
+aim -44
+deep -4
+
+pose swing.hit
+like swing.wind
+hips 0.06 0.48 0
+yaw 42
+twist 14
+lean 4
+bend -2
+look 24
+hand_r 0.33 0.09 0.17
+elbow_r -0.2 -0.8 0.6
+hand_l -0.12 -0.08 -0.2
+aim 24
+deep 6
+
+pose swing.end
+like swing.hit
+yaw 58
+twist 42
+lean -8
+hand_r 0.0 0.31 0.25
+elbow_r -0.5 0.1 0.9
+hand_l 0.12 -0.08 -0.15
+aim 124
+deep 16
+
+pose eraser_end.wind
+like stand
+hips -0.07 0.43 0
+yaw 70
+twist 28
+lean -3
+bend 8
+look 32
+hand_r -0.17 0.02 0.2
+elbow_r -1 -0.1 0.4
+hand_l 0.27 0.03 -0.07
+elbow_l 0.1 -0.9 -0.4
+fist_l 0
+aim 5
+deep 6
+foot_l 0.12 0 -0.05 0 10
+face effort
+
+pose eraser_end.hit
+like eraser_end.wind
+hips 0.12 0.4 0
+yaw 20
+twist -20
+lean 28
+bend 2
+look 14
+nod -15
+hand_r 0.39 0.07 0.08
+elbow_r -0.1 -0.9 0.4
+hand_l -0.27 0.07 -0.14
+elbow_l -1 0.1 -0.3
+aim 1
+deep 0
+foot_l 0.32 0 -0.05 0 6
+foot_r -0.29 0 0.07 46 44
+
+pose eraser_end.end
+like eraser_end.hit
+hips 0.09 0.425 0
+lean 18
+hand_r 0.28 0.0 0.13
+aim 8
+
+pose great_swing.wind
+like stand
+hips -0.04 0.6 0
+yaw 66
+twist 22
+lean -14
+bend -12
+look 36
+hand_r -0.05 0.35 0.12
+elbow_r -0.5 0.6 0.7
+hand_l -0.04 0.31 0.02
+elbow_l -0.3 0.7 -0.7
+fist_l 1
+aim 146
+deep 8
+foot_r -0.14 0.16 0.07 50 50
+foot_l 0.1 0.22 -0.05 20 14
+face effort
+
+pose great_swing.mid
+like great_swing.wind
+hips 0.03 0.56 0
+yaw 44
+twist 4
+lean 6
+hand_r 0.14 0.36 0.12
+elbow_r -0.1 0.2 0.9
+hand_l 0.13 0.33 0.01
+aim 82
+foot_r -0.16 0.1 0.07 54 50
+foot_l 0.2 0.14 -0.05 6 10
+
+pose great_swing.hit
+like great_swing.wind
+hips 0.08 0.375 0
+yaw 26
+twist -8
+lean 28
+bend 14
+look 16
+hand_r 0.3 -0.16 0.1
+elbow_r -0.2 -0.7 0.7
+hand_l 0.27 -0.14 -0.01
+elbow_l 0 -0.7 -0.7
+aim -34
+deep 0
+foot_l 0.29 0 -0.05 0 8
+foot_r -0.18 0 0.08 46 52
+
+pose great_swing.end
+like great_swing.hit
+hips 0.06 0.385 0
+lean 25
+hand_r 0.23 -0.27 0.11
+hand_l 0.21 -0.25 0.01
+aim -50
+
+pose cross_out.wind
+like stand
+hips -0.03 0.45 0
+yaw 34
+twist -34
+lean 8
+bend 10
+look 26
+hand_r 0.09 0.16 -0.03
+elbow_r 0.1 -0.4 1
+hand_l -0.18 0.02 -0.18
+fist_l 0
+aim 138
+deep -24
+foot_l 0.16 0 -0.05 0 10
+face effort
+
+pose cross_out.hit
+like cross_out.wind
+hips 0.07 0.455 0
+yaw 32
+twist 0
+lean 12
+look 20
+hand_r 0.35 0.03 0.14
+elbow_r -0.2 -0.8 0.5
+hand_l -0.24 0.06 -0.16
+aim -6
+deep 4
+foot_l 0.25 0 -0.05 0 8
+foot_r -0.19 0 0.07 34 48
+
+pose cross_out.end
+like cross_out.hit
+yaw 58
+twist 44
+lean 2
+hand_r -0.1 0.06 0.34
+elbow_r -0.8 -0.1 0.8
+hand_l 0.2 -0.04 -0.14
+aim -6
+deep 150
+
+pose upstroke.wind
+like stand
+hips -0.02 0.375 0
+yaw 64
+twist 26
+lean 18
+bend 14
+look 30
+hand_r -0.08 -0.33 0.19
+elbow_r -0.9 -0.3 0.5
+hand_l 0.2 -0.1 -0.08
+fist_l 0
+aim -152
+deep 8
+foot_l 0.16 0 -0.05 0 12
+face effort
+
+pose upstroke.mid
+like upstroke.wind
+hips 0.02 0.44 0
+yaw 46
+twist 6
+lean 10
+bend 2
+hand_r 0.24 -0.2 0.15
+elbow_r -0.4 -0.7 0.6
+aim -50
+
+pose upstroke.hit
+like upstroke.wind
+hips 0.05 0.545 0
+yaw 32
+twist -8
+lean -6
+bend -14
+look 28
+nod -18
+hand_r 0.25 0.24 0.12
+elbow_r 0.1 -0.6 0.8
+hand_l -0.18 -0.18 -0.17
+elbow_l -1 -0.2 -0.5
+aim 56
+deep 2
+foot_r -0.02 0.05 0.08 60 50
+foot_l 0.1 0 -0.05 34 12
+
+pose upstroke.end
+like upstroke.hit
+hips 0.03 0.535 0
+lean -12
+hand_r 0.05 0.38 0.14
+elbow_r -0.1 0.2 1
+hand_l -0.25 -0.1 -0.13
+aim 112
+
+pose underline.wind
+like stand
+hips -0.04 0.33 0
+yaw 80
+twist 36
+lean 8
+bend 14
+look 34
+hand_r -0.2 -0.2 0.18
+elbow_r -1 0 0.4
+hand_l 0.18 -0.1 -0.06
+fist_l 0
+aim 184
+deep 10
+foot_l 0.16 0 -0.05 0 14
+foot_r -0.14 0 0.08 40 70
+face effort
+
+pose underline.hit
+like underline.wind
+hand_r 0.33 -0.2 0.13
+elbow_r -0.2 -0.5 0.8
+aim -7
+deep 4
+hips 0 0.27 0
+yaw 34
+twist 0
+lean 14
+round -180
+hand_l -0.28 0.02 -0.16
+elbow_l -1 0.2 -0.4
+foot_r 0.26 0.03 0.09 0 30
+
+pose underline.end
+like underline.hit
+hips 0.01 0.35 0
+yaw 42
+round -360
+lean 6
+hand_r 0.2 -0.22 0.2
+aim -14
+hand_l -0.22 0.05 -0.16
+foot_r 0.05 0 0.1 20 50
+
+pose round_stroke.wind
+like jump
+foot_r -0.16 0.1 0.06 56 40
+foot_l 0.1 0.24 -0.05 24 14
+hips 0 0.56 0
+yaw 66
+twist 32
+lean -8
+look 34
+hand_r -0.16 0.16 0.22
+elbow_r -1 0.2 0.5
+hand_l 0.22 0.02 -0.08
+fist_l 0
+aim 188
+deep 10
+face effort
+
+pose round_stroke.mid
+like round_stroke.wind
+yaw 46
+twist 6
+lean 2
+hand_r 0.09 0.36 0.17
+elbow_r -0.3 0.2 0.9
+aim 92
+deep 4
+
+pose round_stroke.hit
+like round_stroke.wind
+foot_r -0.26 0.13 0.06 66 30
+foot_l 0.12 0.28 -0.05 24 10
+hips 0.01 0.55 0
+yaw 30
+twist -14
+lean 14
+look 18
+hand_r 0.33 0.02 0.13
+elbow_r -0.2 -0.8 0.5
+hand_l -0.22 0.06 -0.17
+elbow_l -1 0 -0.4
+aim -4
+deep 0
+
+pose round_stroke.end
+like round_stroke.hit
+yaw 38
+twist -20
+lean 2
+hand_r -0.02 -0.31 0.17
+elbow_r -0.7 -0.4 0.7
+aim -136
+deep 4
+
+pose air_stroke_2.wind
+like jump
+foot_r -0.16 0.1 0.06 56 40
+foot_l 0.1 0.24 -0.05 24 14
+hips -0.02 0.56 0
+yaw 66
+twist 40
+lean 8
+look 30
+elbow_r -1 0.1 0.4
+hand_l 0.25 0.04 -0.1
+fist_l 0
+aim 0
+deep 176
+face effort
+hand_r -0.26 0.12 0.18
+
+pose air_stroke_2.mid
+like air_stroke_2.wind
+hips 0.02 0.56 0
+yaw 40
+twist 14
+lean 40
+elbow_r -0.4 -0.5 0.8
+aim 0
+deep 88
+foot_r -0.34 0.24 0.06 76 30
+foot_l 0.04 0.3 -0.05 40 10
+hand_r 0.16 -0.16 0.34
+
+pose air_stroke_2.hit
+like air_stroke_2.wind
+hips 0.05 0.55 0
+yaw 20
+twist -14
+lean 60
+bend 0
+look 12
+nod -44
+hand_r 0.26 0.22 0.1
+elbow_r 0.1 -0.6 0.8
+hand_l -0.2 0.02 -0.18
+elbow_l -1 0.2 -0.3
+aim 1
+deep 6
+foot_r -0.46 0.32 0.06 82 30
+foot_l -0.06 0.36 -0.05 60 10
+
+pose air_stroke_2.end
+like air_stroke_2.hit
+twist -34
+elbow_r 0.2 -0.4 1
+aim 2
+deep -64
+hand_r 0.22 0.24 -0.12
+
+pose over_stroke.wind
+like jump
+foot_r -0.16 0.1 0.06 56 40
+foot_l 0.1 0.24 -0.05 24 14
+hips 0 0.57 0
+yaw 60
+twist 12
+lean -18
+bend -10
+look 34
+hand_r -0.07 0.34 0.12
+elbow_r -0.5 0.6 0.7
+hand_l -0.06 0.3 0.02
+elbow_l -0.4 0.7 -0.6
+fist_l 1
+aim 150
+deep 6
+face effort
+
+pose over_stroke.mid
+like over_stroke.wind
+hips 0.01 0.57 0
+yaw 44
+twist 0
+lean 4
+hand_r 0.13 0.36 0.12
+elbow_r -0.1 0.2 0.9
+hand_l 0.12 0.33 0.01
+aim 84
+
+pose over_stroke.hit
+like over_stroke.wind
+foot_r -0.26 0.13 0.06 66 30
+foot_l 0.12 0.28 -0.05 24 10
+hips 0.02 0.54 0
+yaw 28
+lean 28
+bend 12
+hand_r 0.3 -0.12 0.1
+elbow_r -0.1 -0.8 0.6
+hand_l 0.27 -0.1 -0.01
+elbow_l 0 -0.8 -0.6
+aim -34
+deep 0
+
+pose over_stroke.end
+like over_stroke.hit
+lean 34
+hand_r 0.19 -0.29 0.1
+hand_l 0.17 -0.27 0.0
+aim -72
+
+pose air_stroke_1.wind
+like jump
+foot_r -0.16 0.1 0.06 56 40
+foot_l 0.1 0.24 -0.05 24 14
+hips 0 0.56 0
+yaw 30
+twist -20
+lean 28
+look 16
+hand_r 0.12 -0.3 0.12
+elbow_r -0.4 -0.6 0.7
+hand_l -0.18 0.02 -0.17
+fist_l 0
+aim -84
+deep 0
+face effort
+
+pose air_stroke_1.mid
+like air_stroke_1.wind
+yaw 36
+twist -4
+lean 12
+hand_r 0.34 0.02 0.14
+elbow_r -0.1 -0.8 0.6
+aim 6
+
+pose air_stroke_1.hit
+like air_stroke_1.wind
+foot_r -0.26 0.13 0.06 66 30
+foot_l 0.12 0.28 -0.05 24 10
+hips 0.01 0.58 0
+yaw 52
+twist 16
+lean -8
+bend -10
+look 26
+nod -10
+hand_r 0.11 0.37 0.15
+elbow_r -0.2 0.3 0.9
+hand_l -0.2 -0.02 -0.18
+aim 96
+deep 4
+
+pose air_stroke_1.end
+like air_stroke_1.hit
+hips 0 0.56 0
+yaw 66
+twist 40
+lean -4
+hand_r -0.24 0.1 0.23
+elbow_r -1 0.1 0.5
+hand_l 0.24 0.0 -0.12
+aim 212
+deep 12
+
+pose ice_leap.wind
+like jump
+foot_r -0.2 0.02 0.07 50 46
+foot_l 0.2 0.04 -0.05 0 10
+hips 0 0.4 0
+yaw 40
+twist -20
+lean 28
+look 16
+hand_r 0.12 -0.3 0.12
+elbow_r -0.4 -0.6 0.7
+hand_l -0.18 0.02 -0.17
+fist_l 0
+aim -84
+deep 0
+face effort
+
+pose ice_leap.mid
+like ice_leap.wind
+yaw 36
+twist -4
+lean 12
+hand_r 0.34 0.02 0.14
+elbow_r -0.1 -0.8 0.6
+aim 6
+
+pose ice_leap.hit
+like ice_leap.wind
+foot_r -0.26 0.13 0.06 66 30
+foot_l 0.12 0.28 -0.05 24 10
+hips 0.01 0.58 0
+yaw 52
+twist 16
+lean -8
+bend -10
+look 26
+nod -10
+hand_r 0.11 0.37 0.15
+elbow_r -0.2 0.3 0.9
+hand_l -0.2 -0.02 -0.18
+aim 96
+deep 4
+
+pose ice_leap.end
+like ice_leap.hit
+hips 0 0.56 0
+yaw 66
+twist 40
+lean -4
+hand_r -0.24 0.1 0.23
+elbow_r -1 0.1 0.5
+hand_l 0.24 0.0 -0.12
+aim 212
+deep 12
+
+pose dart.wind
+like stand
+hips -0.07 0.4 0
+yaw 62
+twist 26
+lean 6
+look 26
+hand_r -0.16 -0.02 0.2
+elbow_r -1 -0.1 0.4
+hand_l 0.22 0.0 -0.06
+fist_l 0
+aim 4
+deep 5
+face effort
+
+pose dart.hit
+like dart.wind
+hips 0.08 0.4 0
+yaw 22
+twist -8
+lean 32
+bend 2
+look 14
+nod -14
+hand_r 0.38 0.05 0.08
+elbow_r -0.1 -0.9 0.4
+hand_l -0.24 0.09 -0.16
+elbow_l -1 0.2 -0.3
+aim 0
+deep 0
+foot_l 0.24 0 -0.05 0 8
+foot_r -0.32 0.02 0.07 64 40
+
+pose dart.end
+like dart.hit
+hips 0.04 0.44 0
+lean 16
+hand_r 0.28 -0.01 0.13
+foot_r -0.2 0 0.07 40 46
+aim 8
+
+pose wind_dash.wind
+like stand
+hips -0.07 0.4 0
+yaw 62
+twist 26
+lean 6
+look 26
+hand_r -0.16 -0.02 0.2
+elbow_r -1 -0.1 0.4
+hand_l 0.22 0.0 -0.06
+fist_l 0
+aim 4
+deep 5
+face effort
+
+pose wind_dash.hit
+like wind_dash.wind
+hips 0.08 0.4 0
+yaw 22
+twist -8
+lean 32
+bend 2
+look 14
+nod -14
+hand_r 0.38 0.05 0.08
+elbow_r -0.1 -0.9 0.4
+hand_l -0.24 0.09 -0.16
+elbow_l -1 0.2 -0.3
+aim 0
+deep 0
+foot_l 0.24 0 -0.05 0 8
+foot_r -0.32 0.02 0.07 64 40
+
+pose wind_dash.end
+like wind_dash.hit
+hips 0.04 0.44 0
+lean 16
+hand_r 0.28 -0.01 0.13
+foot_r -0.2 0 0.07 40 46
+aim 8
+
+pose air_dart.wind
+like jump
+foot_r -0.16 0.1 0.06 56 40
+foot_l 0.1 0.24 -0.05 24 14
+hips -0.04 0.56 0
+yaw 60
+twist 24
+lean -2
+look 26
+hand_r -0.14 0.06 0.2
+elbow_r -1 -0.1 0.4
+hand_l 0.2 0.0 -0.06
+fist_l 0
+aim 2
+deep 5
+face effort
+
+pose air_dart.hit
+like air_dart.wind
+hips 0.04 0.55 0
+yaw 22
+twist -6
+lean 56
+bend 2
+look 12
+nod -34
+hand_r 0.3 0.19 0.08
+elbow_r 0 -0.8 0.5
+hand_l -0.24 0.0 -0.14
+elbow_l -1 0 -0.4
+aim -2
+deep 0
+foot_r -0.4 0.34 0.06 80 30
+foot_l -0.3 0.4 -0.05 80 14
+
+pose air_dart.end
+like air_dart.hit
+lean 30
+hand_r 0.28 0.04 0.13
+aim 4

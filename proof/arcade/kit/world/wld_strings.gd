@@ -142,9 +142,10 @@ func step() -> void:
 			if t.light >= 0:
 				_place.lights.list[t.light].at = t.at + Vector2(-sin(t.angle), cos(t.angle)) * 42.0 * t.size
 	if _seen():
-		queue_redraw()
-		_glow.queue_redraw()
-		_rope.queue_redraw()
+		if not ActStep.spares():
+			queue_redraw()
+			_glow.queue_redraw()
+			_rope.queue_redraw()
 
 
 func _seen() -> bool:

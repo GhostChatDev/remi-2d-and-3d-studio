@@ -135,9 +135,11 @@ func step(place: WldPlace) -> void:
 	_bits = _bits.filter(func(b: Array) -> bool: return b[6] < 70)
 	_birds()
 	if _any or not _bits.is_empty() or not birds.is_empty():
-		queue_redraw()
+		if not ActStep.spares():
+			queue_redraw()
 	_any = not _bits.is_empty()
-	_shades.queue_redraw()
+	if not ActStep.spares():
+		_shades.queue_redraw()
 
 
 func _actor(a: ActBody) -> void:
@@ -256,8 +258,9 @@ func _draw_shades() -> void:
 		if y >= WldGround.NOTHING or y > _place.ground.water(a.position.x):
 			continue
 		var far := clampf((y - a.position.y) / 420.0, 0.0, 1.0)
-		var ends := floor_ends(_place.ground, a.position.x, y, a.size.x * 1.75 + 14.0)
-		var lean := clampf(_place.ground.stands(minf(a.position.x + 16.0, ends.y), y - 40.0) - _place.ground.stands(maxf(a.position.x - 16.0, ends.x), y - 40.0), -32.0, 32.0) / 32.0
+		var floor_ := _floor_of(a, y)                  # [x, y, reach, ends, lean, drawings since it was looked at]
+		var ends: Vector2 = floor_[3]
+		var lean: float = floor_[4]
 		var wide := a.size.x * lerpf(1.0, 0.62, far)
 		_shades.draw_set_transform_matrix(Transform2D(Vector2(1, lean), Vector2(0, 1), Vector2(a.position.x, y + 6.0)))
 		for one: Array in [[wide * 1.75, 25.0, 0.62, 12.0], [wide * 0.92, 11.0, 0.80, 3.0]]:
@@ -270,9 +273,26 @@ func _draw_shades() -> void:
 	_shades.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+var _floors: Dictionary = {}                   # who -> what was found under him
+func _floor_of(a: Node2D, y: float) -> Array:
+	var x := a.position.x
+	var reach: float = a.size.x * 1.75 + 14.0
+	var seen: Array = _floors.get(a.get_instance_id(), [])
+	if not seen.is_empty() and absf(x - seen[0]) <= 4.0 and y == seen[1] and reach == seen[2] and seen[5] < 20:       # planks may come and go: it looks again now and then
+		seen[5] += 1
+		return seen
+	var ends := floor_ends(_place.ground, x, y, reach)
+	var lean := clampf(_place.ground.stands(minf(x + 16.0, ends.y), y - 40.0) - _place.ground.stands(maxf(x - 16.0, ends.x), y - 40.0), -32.0, 32.0) / 32.0
+	seen = [x, y, reach, ends, lean, 0]
+	_floors[a.get_instance_id()] = seen
+	return seen
+
+
 ## From where to where the floor at x, y goes on without a step, at most reach px each way.
 static func floor_ends(ground: WldGround, x: float, y: float, reach: float) -> Vector2:
 	var ends := Vector2(x, x)
+	if ground.is_whole(x - reach, x + reach):              # nearly always: earth without a gap or a step. One look at each end is enough
+		return Vector2(x - reach, x + reach)
 	for way: float in [-1.0, 1.0]:
 		var last := y
 		var at := x

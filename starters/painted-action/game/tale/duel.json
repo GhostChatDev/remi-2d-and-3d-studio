@@ -1,0 +1,402 @@
+{
+	"format": 1,
+	"say": [
+		"The fight as a duel. Lengths are body heights of the hero, times are steps, 60 a second. What each word means: the top of kit/combo/cmb_duel.gd and cmb_guard.gd.",
+		"After a change: tests/test_duel.gd says how often the test players win."
+	],
+	"guard": {
+		"window": [
+			10,
+			7,
+			4,
+			0
+		]
+	},
+	"small": {
+		"usual": {
+			"most": 34,
+			"repel": 18,
+			"hit": 0.5,
+			"back": 5,
+			"kneels": 110,
+			"final": 1.0,
+			"reels": 40
+		}
+	},
+	"duelists": {
+		"wren": {
+			"say": "She teaches: slow, one blow, then two. Three repels in a row and she lowers her spear. Nobody can lose here",
+			"teacher": true,
+			"teaches": 3,
+			"bows": false,
+			"lamps": 1,
+			"keeps": 0.95,
+			"waits_at": 1.3,
+			"rest": [
+				40,
+				60
+			],
+			"wards": [
+				99,
+				99
+			],
+			"body": {
+				"looks": "grunt",
+				"tall": 1.06,
+				"wide": 0.36,
+				"health": 999,
+				"damage": 1,
+				"speed": 1.2,
+				"weight": 0.5,
+				"colour": "#2c4a86",
+				"material": "wood"
+			},
+			"balance": {
+				"most": 9999,
+				"back": 9999,
+				"waits": 0
+			},
+			"blows": {
+				"over": {
+					"say": "From above, very slow",
+					"clip": "reed_3",
+					"side": "high",
+					"damage": 1,
+					"weight": "light",
+					"active": 4,
+					"box": [
+						0,
+						0.2,
+						1.2,
+						1.2
+					]
+				},
+				"side": {
+					"say": "From the side",
+					"clip": "reed_1",
+					"side": "middle",
+					"damage": 1,
+					"weight": "light",
+					"active": 4,
+					"box": [
+						0,
+						0.2,
+						1.2,
+						0.9
+					]
+				}
+			},
+			"rows": [
+				{
+					"id": "one",
+					"often": 2,
+					"warn": 54,
+					"blows": [
+						"over"
+					],
+					"beats": [],
+					"open": 40
+				},
+				{
+					"id": "two",
+					"often": 1,
+					"warn": 54,
+					"blows": [
+						"side",
+						"over"
+					],
+					"beats": [
+						46
+					],
+					"open": 50
+				}
+			],
+			"answers": [
+				{
+					"id": "one",
+					"warn": 54,
+					"blows": [
+						"over"
+					],
+					"beats": [],
+					"open": 40
+				}
+			]
+		},
+		"crake": {
+			"say": "Two lamps. First he puts out: slow, from above, and the long thrust. Then he hurries: a sweep, a grab, rows of three",
+			"lamps": 2,
+			"keeps": 1.05,
+			"waits_at": 1.5,
+			"rest": [
+				34,
+				58
+			],
+			"wards": [
+				2,
+				3
+			],
+			"lets": 3,
+			"kneels": 130,
+			"rises": 80,
+			"yields": true,
+			"body": {
+				"looks": "plated",
+				"tall": 1.32,
+				"wide": 0.42,
+				"health": 300,
+				"damage": 12,
+				"speed": 1.8,
+				"weight": 0.4,
+				"colour": "#4a2840",
+				"material": "wood",
+				"xp": 200
+			},
+			"balance": {
+				"most": 130,
+				"back": 10,
+				"waits": 60,
+				"low": 0.1
+			},
+			"takes": {
+				"repel": [
+					0,
+					12,
+					16,
+					22,
+					26
+				],
+				"ward": 0.14,
+				"hit": 0.4,
+				"thrust": 46,
+				"sweep": 40,
+				"grab": 40
+			},
+			"blows": {
+				"right": {
+					"say": "From the right",
+					"clip": "reed_1",
+					"side": "middle",
+					"damage": 11,
+					"weight": "mid",
+					"active": 4,
+					"box": [
+						0,
+						0.2,
+						1.3,
+						1.0
+					]
+				},
+				"left": {
+					"say": "Back from the left, lower",
+					"clip": "reed_2",
+					"side": "low",
+					"damage": 11,
+					"weight": "mid",
+					"active": 4,
+					"box": [
+						0,
+						0,
+						1.3,
+						0.8
+					]
+				},
+				"over": {
+					"say": "Both hands, from above",
+					"clip": "ferry",
+					"side": "high",
+					"damage": 18,
+					"weight": "heavy",
+					"active": 5,
+					"box": [
+						0,
+						0,
+						1.35,
+						1.4
+					]
+				},
+				"thrust": {
+					"say": "The cap straight ahead, far",
+					"clip": "thrust",
+					"side": "middle",
+					"damage": 18,
+					"weight": "heavy",
+					"active": 5,
+					"box": [
+						0,
+						0.25,
+						1.65,
+						0.75
+					],
+					"answer": "thrust",
+					"comes": 1.1
+				},
+				"sweep": {
+					"say": "Low over the stones",
+					"clip": "undertow",
+					"side": "low",
+					"damage": 18,
+					"weight": "heavy",
+					"active": 5,
+					"box": [
+						-0.4,
+						0,
+						1.35,
+						0.34
+					],
+					"answer": "sweep",
+					"comes": 0.5
+				},
+				"grab": {
+					"say": "His free hand goes for the scarf",
+					"clip": "grab",
+					"side": "high",
+					"damage": 22,
+					"weight": "heavy",
+					"active": 5,
+					"box": [
+						0,
+						0.2,
+						1.2,
+						1.2
+					],
+					"answer": "grab",
+					"comes": 0.5
+				}
+			},
+			"rows": [
+				{
+					"id": "one two",
+					"often": 3,
+					"in": [
+						0
+					],
+					"warn": 36,
+					"blows": [
+						"right",
+						"left"
+					],
+					"beats": [
+						24
+					],
+					"open": 48
+				},
+				{
+					"id": "waits",
+					"often": 2,
+					"in": [
+						0
+					],
+					"warn": 36,
+					"blows": [
+						"right",
+						"over"
+					],
+					"beats": [
+						42
+					],
+					"open": 58
+				},
+				{
+					"id": "thrust",
+					"often": 2,
+					"in": [
+						0,
+						1
+					],
+					"to": 2.6,
+					"warn": 48,
+					"blows": [
+						"thrust"
+					],
+					"beats": [],
+					"open": 50
+				},
+				{
+					"id": "reach",
+					"often": 6,
+					"from": 1.6,
+					"to": 2.8,
+					"warn": 48,
+					"blows": [
+						"thrust"
+					],
+					"beats": [],
+					"open": 50
+				},
+				{
+					"id": "three",
+					"often": 3,
+					"in": [
+						1
+					],
+					"warn": 32,
+					"blows": [
+						"left",
+						"right",
+						"over"
+					],
+					"beats": [
+						21,
+						34
+					],
+					"open": 58
+				},
+				{
+					"id": "sweep",
+					"often": 2,
+					"in": [
+						1
+					],
+					"warn": 46,
+					"blows": [
+						"sweep"
+					],
+					"beats": [],
+					"open": 50
+				},
+				{
+					"id": "one and sweep",
+					"often": 2,
+					"in": [
+						1
+					],
+					"warn": 34,
+					"blows": [
+						"right",
+						"sweep"
+					],
+					"beats": [
+						48
+					],
+					"open": 52
+				},
+				{
+					"id": "grab",
+					"often": 2,
+					"in": [
+						1
+					],
+					"to": 1.7,
+					"warn": 50,
+					"blows": [
+						"grab"
+					],
+					"beats": [],
+					"open": 58
+				}
+			],
+			"answers": [
+				{
+					"id": "back",
+					"warn": 24,
+					"blows": [
+						"right"
+					],
+					"beats": [],
+					"open": 38
+				}
+			]
+		}
+	}
+}

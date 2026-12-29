@@ -1,0 +1,13 @@
+// Lio, eight years old, who is not afraid of the dark. He says so often.
+name: Lio
+body: man, slim
+age: 10
+face: large eyes 0.8
+skin: #8a5a3c, lips #7a4038
+eyes: #3a2820
+hair: curls, #1e1614, light #4a3428
+shirt: #e8c048, sleeve 0.8, loose 0.02, stripe #c86030
+trousers: #3c5a78, loose 0.016, end 1
+scarf: #c86030, long 0.1
+boots: #5a3a28, high 0.3
+picture: 768

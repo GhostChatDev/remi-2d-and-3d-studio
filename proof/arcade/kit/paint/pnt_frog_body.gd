@@ -19,6 +19,7 @@ const HIS_MOUTH_TURNS: float = 88.0            # degrees he looks away from us a
 ## the dark of the eye is made. The rest are the shapes of his mouth; with none of them he smiles, that is how he is made.
 const MOODS: Dictionary = {
 	"calm": {},
+	"ready": {"up": 60.0, "low": -50.0, "tilt": 15.0, "smirk": 0.40, "small": 0.14, "gaze": [0.22, 0.0]},
 	"keen": {"up": 84.0, "low": -60.0, "smile": 1.0, "open": 0.50, "gaze": [0.12, 0.05]},
 	"glad": {"up": 40.0, "low": 40.0, "smile": 1.0, "open": 0.92, "bow": 1.0},
 	"proud": {"up": 50.0, "low": -44.0, "near": [30.0, -34.0], "tilt": 7.0, "smirk": 1.0, "gaze": [0.15, 0.18], "throat": 0.35},

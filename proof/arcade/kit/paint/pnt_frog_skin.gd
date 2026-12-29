@@ -9,11 +9,12 @@ const HIS_NEAR: float = 2.6                    # body heights: a foe so near mak
 const HIS_WATCH: int = 45                      # steps he keeps it when the foe is gone
 const HIS_CIRCLE: Vector2 = Vector2(0.98, 0.095)           # the circle that his compass draws on the ground, half its width and height, body heights
 const HIS_BEGINS: float = 0.30                 # the part of a swing after which its line is drawn
-const HIS_FINE: int = 8                        # places of the point from one step to the next
-const HIS_CLEAN: int = 12                      # how often the way of the point is evened out
-const HIS_BROAD: Array[float] = [0.20, 0.30, 0.34, 0.46]           # the width of the line of a blow, for each weight, body heights
+const HIS_FINE: int = 5                        # places of the point from one step to the next
+const HIS_CLEAN: int = 5                       # how often the way of the point is evened out
+const HIS_BROAD: Array[float] = [0.34, 0.46, 0.54, 0.70]           # the width of the line of a blow, for each weight, body heights
 const HIS_LOW: Array[String] = ["undertow"]    # a blow whose line goes along the floor
 const HIS_FLOOR: Vector3 = Vector3(0.075, 0.030, 1.10)         # how high over it, how much lower for each body height nearer to us, and how broad against the other lines
+const HIS_RING: int = 6                        # steps of the line when he goes round and round
 const HIS_FAR_SIDE: float = -0.35              # what lies further away from us goes behind him
 const HIS_THRUST: float = 0.075                # half the width of the lines of a thrust
 const HIS_SHORT: float = 0.07                  # so far before the eraser they end
@@ -83,6 +84,8 @@ func show_state(state: Dictionary) -> void:
 	if ActStep.running() and m.solve != null:
 		m.solve.rises = lerpf(m.solve.rises, _slope() * float(state.get("facing", 1)), 0.4)
 	m.talks = _talks
+	var at: Vector2 = state.get("at", Vector2.INF)
+	m.guard.place = (at - _who.position - position) * Vector2(float(state.get("facing", 1)), -1.0) / tall if at.is_finite() else Vector2.INF
 	super(state)
 	body.blinks = m.awake == 0
 	body.gaze = Vector2(cos(TAU * m.giddy / 26.0), sin(TAU * m.giddy / 26.0)) * 0.9 * smoothstep(0.0, 14.0, m.giddy) if m.giddy > 0 else Vector2.ZERO
@@ -90,6 +93,11 @@ func show_state(state: Dictionary) -> void:
 		slapped.emit(m.run.landed, look_points().get("foot_" + m.run.landed, _feet()))
 	elif ActStep.running() and m.run.skids and m.run.brake % 3 == 0:
 		slapped.emit("l", look_points().get("foot_l", _feet()))
+
+
+## Guard, repel and the great answers are there when his folder has their poses.
+func has_clip(which: String) -> bool:
+	return super(which) or PntFrogGuard.has(moves, which)
 
 
 var _was_at: Vector2 = Vector2.INF
@@ -167,7 +175,7 @@ func _blade_of(s: PntSolve) -> Array:
 	var from: float = m.from
 	var to := (s as PntFrogSolve).point()
 	if moves.blow in PntFrogBlow.ERASER:
-		from = fig.weapon_ends().x + 0.30
+		from = fig.weapon_ends().x * 0.45
 		to = s.spot[w] + s.turn[w] * Vector3(0, fig.weapon_ends().x * s.size[w], 0)
 	var base := s.spot[w] + s.turn[w] * Vector3(0, from * s.size[w], 0)
 	var k := Vector2(tall * body.facing, tall)
@@ -179,7 +187,7 @@ func _flash_now(lit: bool) -> float:
 	return super(lit) * HIS_FLASH
 
 
-const HIS_QUICK: Array[String] = ["round", "pencil_wheel", "wing_1", "wing_2", "wing_3", "stone"]        # in the air he is away at once: what he drew goes twice as fast
+const HIS_QUICK: Array[String] = ["gyre", "round", "pencil_wheel", "wing_1", "wing_2", "wing_3", "wing_gyre", "wing_mill", "wing_ball", "stone", "twister", "fount", "wheel_over"]        # in the air he is away at once: what he drew goes twice as fast
 
 
 func _smears(_how: Dictionary) -> void:
@@ -207,16 +215,34 @@ func _smears(_how: Dictionary) -> void:
 			_trail_of = "stone"
 		_drops(m)
 		return
+	if m.guard.on != "":
+		_trail_of = "guard"
+		if m.guard.draws:
+			_line(m)
+		else:                                     # one place before the blow, so that its line begins where the pencil was
+			_trail.clear()
+			_mine.clear()
+			var k := Vector2(tall * body.facing, tall)
+			var s := body.solve as PntFrogSolve
+			_trail.append({"hand": PntSolve.seen(s.held) * k + _who.position + position, "tip": PntSolve.seen(s.point()) * k + _who.position + position, "z": s.point().z})
+		return
 	if m.ring < 0.0:
 		if m.smear <= 0.0 or m.blow != _trail_of or _trail.size() > 1 and m.smear < _trail_at:
 			_trail.clear()
 			_mine.clear()
 		_trail_of = m.blow
 		_trail_at = m.smear
+		if m.smear <= 0.0:
+			_remembers(m)
+		elif _trail.is_empty():
+			_begins_there()
+		if m.blow in HIS_DARTS:
+			_shoots(m)
+			return
 		if m.smear > 0.0:
 			if m.blow == "round" and m._phase == "recovery":
 				_mine.clear()                             # the circle is closed: from here on the pencil only goes home
-			elif m.blow in PntFrogBlow.ERASER:
+			elif m.blow in PntFrogBlow.ERASER and not m.blow in PntFrogBlow.OVER:
 				if m.smear > HIS_BEGINS:                  # the first bit of a line would stand there alone
 					_thrust(m)
 			elif PntFrogBlow.has(m.blow) or m.blow in ["round", "pencil_wheel"]:
@@ -252,12 +278,18 @@ var _mine: Dictionary = {}                     # the band that is being drawn: b
 func _line(m: PntFrogMoves) -> void:
 	var s := body.solve as PntFrogSolve
 	var tip := s.point()
+	if m.blow in PntFrogBlow.OVER:                # the other end strikes
+		tip = s.spot[fig.id.weapon] + s.turn[fig.id.weapon] * Vector3(0, fig.weapon_ends().x * s.size[fig.id.weapon], 0)
 	var k := Vector2(tall * body.facing, tall)
 	_trail.append({"hand": PntSolve.seen(s.held) * k + _who.position + position, "tip": PntSolve.seen(tip) * k + _who.position + position, "z": tip.z})
 	if _trail.size() < 2:
 		return
 	if m.blow in PntFrogAir.MINE and _trail.size() > HIS_WHEEL:          # a whole circle, never more: its old end goes as the new one comes
 		_trail.pop_front()
+	var rings := PntFrogBlow.TILTS.has(m.blow)      # round and round: never more than half a ring, or it would lie across him
+	if rings and _trail.size() > HIS_RING:
+		_trail.pop_front()
+	var far_side := -0.12 if rings else HIS_FAR_SIDE
 	var way: Array[Vector3] = []                  # x, y, how near
 	for i in _trail.size() - 1:
 		var a := _trail[i]
@@ -276,10 +308,10 @@ func _line(m: PntFrogMoves) -> void:
 	if low:                                       # along the floor, and only its new end comes up to the point
 		for i in way.size():
 			var floor_ := (-HIS_FLOOR.x + way[i].z * HIS_FLOOR.y) * tall
-			way[i].y = lerpf(floor_, way[i].y, 0.6 * smoothstep(0.75, 1.0, i / (way.size() - 1.0)))
+			way[i].y = lerpf(floor_, way[i].y, smoothstep(0.72, 1.0, i / (way.size() - 1.0)))
 		if ActStep.running() and m.smear >= 1.0 and _trail.size() % 2 == 0:       # dust flies up where it ends
 			slapped.emit("r", Vector2(lerpf(_trail[-1].hand.x, _trail[-1].tip.x, 0.75), _feet().y))
-	for pass_ in HIS_CLEAN:                       # a hand that draws makes no corners; both ends stay where they are
+	for pass_ in (HIS_CLEAN * 6 if m.blow == "gyre" or m.blow in PntFrogBlow.OVER else HIS_CLEAN):                       # a hand that draws makes no corners; both ends stay where they are
 		var was := way.duplicate()
 		for i in range(1, way.size() - 1):
 			way[i] = (was[i - 1] + was[i] * 2.0 + was[i + 1]) * 0.25
@@ -292,6 +324,10 @@ func _line(m: PntFrogMoves) -> void:
 		wide *= HIS_FLOOR.z
 	var mid: Vector2 = _trail[-1].hand - _who.position - position
 	var n := way.size()
+	var long := 0.0
+	for i in n - 1:
+		long += Vector2(way[i].x, way[i].y).distance_to(Vector2(way[i + 1].x, way[i + 1].y))
+	wide *= smoothstep(0.0, 1.1, long / tall) * 0.85 + 0.15         # a short way is a hair yet, no wedge: it gets broad as he swings
 	var side := 0.0                               # on which side of the way his hands are
 	var outs: Array[Vector2] = []
 	for i in n:
@@ -306,7 +342,7 @@ func _line(m: PntFrogMoves) -> void:
 		var first := n
 		var last := 0
 		for i in n:
-			if way[i].z > HIS_FAR_SIDE - 0.05 if on == over else way[i].z <= HIS_FAR_SIDE:
+			if way[i].z > far_side - 0.05 if on == over else way[i].z <= far_side:
 				var u := i / float(n - 1)
 				var b := wide * smoothstep(-0.02, 0.55, u) * lerpf(1.0, 0.72, smoothstep(0.7, 1.0, u))
 				var edge := Vector2(way[i].x, way[i].y)
@@ -325,6 +361,89 @@ func _line(m: PntFrogMoves) -> void:
 			continue
 		_mine[on] = on.strokes[0]
 		on.strokes[0]["quick"] = m.blow in HIS_QUICK
+
+
+const HIS_DARTS: Array[String] = ["lunge", "wing_dart"]      # he shoots ahead behind the point: the air parts before it
+const HIS_WAKE: Vector3 = Vector3(0.21, 1.9, 0.9)        # how far it parts to each side, how long it is at most, and how much of that lies behind where he began: body heights
+const HIS_EARLIER: int = 5                 # steps before the line of a blow that are remembered
+const HIS_SWINGS: float = 0.055            # body heights a step: from this speed on the point swings and no longer winds up
+const HIS_WINDS_UP: float = 1.15           # radians of it at most: a somersault before the blow is no blow
+var _pre: Array[Dictionary] = []
+var _dart_from: Vector2 = Vector2.INF
+
+
+## Where his hand and the end of the pencil that strikes are now, in the world.
+func _place_now(m: PntFrogMoves) -> Dictionary:
+	var s := body.solve as PntFrogSolve
+	var tip := s.point()
+	if m.blow in PntFrogBlow.OVER:
+		tip = s.spot[fig.id.weapon] + s.turn[fig.id.weapon] * Vector3(0, fig.weapon_ends().x * s.size[fig.id.weapon], 0)
+	var k := Vector2(tall * body.facing, tall)
+	return {"hand": PntSolve.seen(s.held) * k + _who.position + position, "tip": PntSolve.seen(tip) * k + _who.position + position, "z": tip.z, "blow": m.blow}
+
+
+func _remembers(m: PntFrogMoves) -> void:
+	if not PntFrogBlow.has(m.blow):
+		_pre.clear()
+		return
+	if not _pre.is_empty() and _pre[0].blow != m.blow:
+		_pre.clear()
+	_pre.append(_place_now(m))
+	if _pre.size() > HIS_EARLIER:
+		_pre.pop_front()
+
+
+## The air begins where the pencil truly began to swing, not in the middle of it: back along the last steps, as long as it was quick and went round the same way.
+func _begins_there() -> void:
+	var from := _pre.size() - 1
+	var side := 0.0
+	var round_ := 0.0
+	while from > 0:
+		var a := _pre[from - 1]
+		var b := _pre[from]
+		var turn := angle_difference((a.tip - a.hand).angle(), (b.tip - b.hand).angle())
+		if (b.tip as Vector2).distance_to(a.tip) < HIS_SWINGS * tall or side != 0.0 and signf(turn) != side or absf(turn) > 1.4 or round_ + absf(turn) > HIS_WINDS_UP:
+			break
+		side = signf(turn)
+		round_ += absf(turn)
+		from -= 1
+	if _pre.size() - from > 1:
+		_trail.assign(_pre.slice(from))
+	_pre.clear()
+
+
+## A dart: the air parts at the point and closes behind him, a long slender wedge, clear along his pencil.
+func _shoots(m: PntFrogMoves) -> void:
+	if m._phase == "recovery":
+		_mine.clear()
+		_dart_from = Vector2.INF
+		return
+	var now := _place_now(m)
+	if m._phase == "startup" and (_pre.size() < 2 or (_pre[-1].tip as Vector2).distance_to(_pre[-2].tip) < HIS_SWINGS * tall):
+		_dart_from = now.tip                      # he still winds up
+		return
+	if _dart_from == Vector2.INF or _dart_from.distance_to(now.tip) > 4.0 * tall:
+		_dart_from = now.tip
+	var off := _who.position + position
+	var tip: Vector2 = now.tip - off
+	var way := (now.tip - now.hand as Vector2).normalized()
+	var gone := ((now.tip as Vector2) - _dart_from).dot(way) / tall
+	var long := minf(gone + HIS_WAKE.z, HIS_WAKE.y) * tall
+	var o := way.orthogonal() * signf(way.x if way.x != 0.0 else 1.0)
+	for on: PntSmear in [over, under]:
+		var side := -1.0 if on == over else 1.0            # above the pencil and under it
+		var part: Array = []
+		for i in 15:
+			var u := i / 14.0
+			var at := tip - way * long * (1.0 - u)
+			var far := HIS_WAKE.x * tall * pow(1.0 - u, 0.55) * smoothstep(-0.25, 0.4, u)
+			part.append([at + o * side * far * 0.25, at + o * side * far])
+		if _mine.has(on):
+			on.strokes.erase(_mine[on])
+			_mine.erase(on)
+		on.stroke(part, HIS_WAKE.x * tall, 0.0, 0, false, 2)
+		if not on.strokes.is_empty():
+			_mine[on] = on.strokes[0]
 
 
 ## Full stop: one straight broad line from where the end of the pencil was when he let himself fall, down to the point, behind him and the shaft.

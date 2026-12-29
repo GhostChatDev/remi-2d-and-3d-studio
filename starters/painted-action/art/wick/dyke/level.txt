@@ -1,0 +1,41 @@
+# The dyke outside of the town: two crowds, each round a dead lamp.
+wide: 6240
+start: 300
+hour: 21.0
+lamps: out
+
+ground: 0 0 path, 1300 0, 1560 90 dry, 2300 90, 2520 0 path, 3100 0
+ground: 3100 0 wood, 3700 0
+ground: 3700 0 path, 4500 0, 4760 60 dry, 6240 60
+water: 3100 3700 -90
+ledge: 1700 330 2060 wood
+
+thing: alder 160 back
+thing: reeds 700 back
+thing: fence 940 back
+thing: lamp 1420 back up=40
+thing: rock 1900 back
+thing: poplar 2360 back
+thing: lamp 2640 back
+thing: boat 3400 back up=-96
+thing: lamp 3860 back flip
+thing: pollard 4260 back
+thing: crate 4480 back
+thing: lamp 5020 back
+thing: fence 5320 back
+thing: alder 5700 back flip
+thing: sign 6000 back
+thing: reeds 2980 back
+thing: bush 500 front
+thing: bush 5560 front
+life: frog 3040
+life: heron 640
+life: moth 2640 290 3
+birds: 3300 5
+
+at: W 200
+at: T 560
+at: 1 2140
+at: c 2020 330
+at: 2 4400
+at: E 6060
