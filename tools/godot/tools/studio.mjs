@@ -17,9 +17,9 @@ function starters(studio) {
 const kinds = (ctx) => Object.entries(starters(ctx.studio)).map(([kind, s]) => `${kind}: ${s.says}`).join('\n');
 
 /** tools/studio.gd does the work, here as in a shell; its lines are the answer. */
-async function command(ctx, script, words, project) {
+async function command(ctx, script, words, project, from = blank()) {
   const said = await ctx.godot(['-s', script, '--', ...words], {
-    project: blank(), limit: 1_500_000,
+    project: from, limit: 1_500_000,
     onText: (text) => { const last = /^(?:ok|RED) +(.*)$/m.exec(text); if (last) ctx.progress(last[1]); },
   });
   const text = said.out.split(/\r?\n/).filter((line) => !/^Godot Engine v/.test(line)).join('\n').trim();
@@ -40,6 +40,13 @@ async function make(ctx, { kind, folder, title = '', kits: more = [] }) {
 function check(ctx, { words = '' }) {
   const own = join(ctx.project, 'tools', 'studio.gd');
   return command(ctx, existsSync(own) ? own : join(ctx.studio, 'tools', 'studio.gd'), ['check', ctx.project, ...words.split(/[\s,]+/).filter(Boolean)], ctx.project);
+}
+
+/** `foe` and `hero` of tools/studio.gd work on the game they run in. */
+function add(ctx, { what, name, like }) {
+  const own = join(ctx.project, 'tools', 'studio.gd');
+  if (!existsSync(join(ctx.project, 'game', 'cast.gd'))) throw new Refusal('This game has no game/cast.gd. It works in a new side-action game.');
+  return command(ctx, own, [what, name, ...(like ? [like] : [])], ctx.project, ctx.project);
 }
 
 function kits(ctx) {
@@ -91,7 +98,7 @@ const WHICH = { type: 'string', says: 'its name', required: true };
 
 export default {
   name: 'studio',
-  says: 'Makes a small new game that already plays, checks a whole game, adds tested kits: first and last step.',
+  says: 'Makes a new game that plays, checks it, adds kits and foes.',
   ops: {
     kinds: { says: 'Kinds of game that `new` can start.', args: {}, example: {}, reads: true, run: kinds },
     new: {
@@ -103,6 +110,11 @@ export default {
       says: 'Imports, reads all code and scenes, runs all tests, compares the kits. Before every pull request.',
       args: { words: { type: 'string', says: 'only tests with one of these words in their path' } },
       example: { words: 'rules' }, runs: true, narrow: 'Say words= for fewer tests.', run: check,
+    },
+    add: {
+      says: 'One more foe or hero.',
+      args: { what: { type: 'string', says: 'foe or hero', one_of: ['foe', 'hero'], required: true }, name: { type: 'string', says: 'the new one', required: true }, like: { type: 'string', says: 'foe: flyer, shooter; hero: a weapon' } },
+      example: { what: 'foe', name: 'bat', like: 'flyer' }, runs: true, run: add,
     },
     kits: { says: 'Our tested building blocks, what they need, and which ones this game has.', args: {}, example: {}, reads: true, run: kits },
     kit_add: { says: 'Copies a kit into kit/, with the ones it needs.', args: { kit: WHICH }, example: { kit: 'look' }, run: kitAdd },

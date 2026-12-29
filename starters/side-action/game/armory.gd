@@ -90,8 +90,8 @@ static func voice(own: Dictionary) -> Dictionary:
 		if str(own.get(event, "")).begins_with("own_"):
 			continue
 		own.erase(event)
-		if SOUNDS[GameData.WEAPON].has(event):
-			own[event] = SOUNDS[GameData.WEAPON][event]
+		if SOUNDS[GameCast.weapon()].has(event):
+			own[event] = SOUNDS[GameCast.weapon()][event]
 	return own
 
 

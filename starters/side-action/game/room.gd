@@ -35,6 +35,9 @@ func _init() -> void:
 		add_child(things[-1])
 	for at: Vector2 in map.spawns.get("f", []):
 		foes.append(GameFoe.make_at(at))
+	for who: String in GameCast.of("foes"):                  # those who were added: game/cast.gd
+		var tile: Array = GameCast.of("foes")[who].at
+		foes.append(GameFoe.make_at(Vector2(float(tile[0]) + 0.5, float(tile[1]) + 1.0) * GameData.TILE, who))
 	coins = GameCoins.new(map.spawns.get("o", []), hero)
 	add_child(coins)
 	var juice := ActJuice.new()

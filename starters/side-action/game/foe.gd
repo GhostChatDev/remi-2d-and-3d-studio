@@ -189,16 +189,24 @@ func state() -> Dictionary:
 		s.merge({"clip": _answer if _answer != "" and shows(_answer) else picture_of("hit_mid"), "phase": "stun", "t": _struck / 14.0}, true)
 	elif st == "dizzy" and open_left == 0 and t < MET and shows("met_blow"):
 		s.merge({"clip": "met_blow", "phase": "stun", "t": t / float(MET)}, true)
+	if not shows(s.clip):                               # a kind whose move the pictures lack (a flyer's dive) strikes with the blow they have
+		s.clip = "hook"
 	return s
 
 
-static func make_at(place_: Vector2) -> GameFoe:
+## `who`: a name of game/cast.json; "": the foe of GameData.FOE.
+static func make_at(place_: Vector2, who: String = "") -> GameFoe:
 	var f := GameFoe.new()
-	var small: Dictionary = KINDS[GameData.FOE.kind]
-	f.setup(GameData.FOE.kind, small)
+	var added: Dictionary = GameCast.of("foes").get(who, {})
+	var kind_: String = added.get("kind", GameData.FOE.kind)
+	f.setup(kind_, KINDS[kind_])
 	f.scaled(GameData.feel().tall())                       # the kinds are written for small heroes: now for ours
-	f.setup(f.kind, f.data.merged(GameData.FOE, true))     # and our own numbers in px of this picture
-	SprSkin.wear(f, SprSheet.open("res://art/foe"))
+	var own: Dictionary = GameData.FOE.duplicate(true)      # and our own numbers in px of this picture
+	if kind_ != GameData.FOE.kind:                         # another kind keeps its own way of fighting
+		own = {"size": own.size, "hp": own.hp, "touch": own.touch, "material": own.material}
+	f.setup(f.kind, f.data.merged(own, true).merged(GameCast.typed(added.get("data", {})), true))
+	f.set_meta("who", who)
+	SprSkin.wear(f, SprSheet.open("res://art/" + (who if who != "" else "foe")))
 	f._swing = FxTrail.new()
 	f._swing.colours = FxStyle.ramp(LIGHT)
 	f._swing.top_level = true                               # it lies in the room where the hammer went, and does not walk with him

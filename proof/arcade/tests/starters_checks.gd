@@ -39,6 +39,13 @@ const WISHES: Dictionary = {
 		["game/data.gd", '"hp": 4, "speed": 2.6', '"hp": 6, "speed": 3.0'],
 		["game/data.gd", '"far": 8.2, "high": 27.0', '"far": 10.0, "high": 40.0'],
 	],
+	"jazz": [
+		["game/data.gd", '"jump_height": 138.0', '"jump_height": 160.0'],
+		["game/data.gd", '"run_speed": 5.75', '"run_speed": 6.25'],
+		["game/data.gd", 'PICTURE: Vector2i = Vector2i(480, 270)', 'PICTURE: Vector2i = Vector2i(640, 360)'],
+		["game/boss.gd", 'const OPEN: float = 3.0', 'const OPEN: float = 2.5'],
+		["game/boss.gd", 'const HP: int = 240', 'const HP: int = 280'],
+	],
 	"duel": [
 		["game/bout.gd", 'const RIVAL: int = 2', 'const RIVAL: int = 3'],
 		["game/bout.gd", '"rounds_to_win": 2', '"rounds_to_win": 1'],

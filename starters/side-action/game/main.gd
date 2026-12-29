@@ -91,8 +91,9 @@ func build() -> void:
 	room.hero.died.connect(func() -> void: _end(Mode.LOST, "ko"))
 
 
+## Another kind of game may bring a room of its own: game/arena.gd (starters/jazz).
 func _room() -> GameRoom:
-	return GameData.room()
+	return load("res://game/arena.gd").new() if ResourceLoader.exists("res://game/arena.gd") else GameData.room()
 
 
 func start() -> void:
@@ -149,7 +150,17 @@ func _physics_process(_delta: float) -> void:
 		Mode.PAUSE when pause: _go_on()
 		Mode.PAUSE: _menu(jump)
 		_ when jump: start()
+		Mode.TITLE: _choose()
 	hud.queue_redraw()
+
+
+## Who plays, if heroes were added (game/cast.gd): up and down on the title.
+func _choose() -> void:
+	var by := int(Input.is_action_just_pressed("act_down")) - int(Input.is_action_just_pressed("act_up"))
+	if by != 0 and not GameCast.of("heroes").is_empty():
+		GameCast.turn(by)
+		SndBox.play("menu")
+		build()
 
 
 func _menu(chosen: bool) -> void:

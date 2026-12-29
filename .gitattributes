@@ -42,3 +42,5 @@ web/remi/page/connect/film.* export-ignore
 # git writes the commit into it when it makes such a copy.
 design/source/copy-of.txt export-subst
 proof/arcade/front/*.jpg export-ignore
+# The tune of the boss fight: tools/studio.gd makes it from starters/jazz/game/tune.txt when it is not there
+starters/jazz/game/tune.res export-ignore
