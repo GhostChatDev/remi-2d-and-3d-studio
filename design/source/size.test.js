@@ -1,4 +1,4 @@
-// Is the repository, without .git, still small enough? At most 250 MB (1 MB = 1,000,000 bytes); red names the biggest folders.
+// Is the repository, without .git, still small enough? At most 500 MB (1 MB = 1,000,000 bytes); red names the biggest folders.
 // In a git clone it counts what git keeps or would keep (no .godot, no builds), elsewhere every file.
 // Run: node --test design/source/size.test.js      What was taken out to get here: CLEANED.md
 const { test } = require('node:test');
@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const MOST = 250e6;
+const MOST = 500e6;
 
 function files(root) {
   const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1e8 });
@@ -38,7 +38,7 @@ function tooBig(root, most) {
   return `the repository without .git is ${mb(all)}, at most ${mb(most)}. The biggest folders:\n${biggest.join('\n')}`;
 }
 
-test('the repository without .git is at most 250 MB', () => {
+test('the repository without .git is at most 500 MB', () => {
   assert.strictEqual(tooBig(ROOT, MOST), '');
 });
 

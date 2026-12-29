@@ -1,12 +1,12 @@
 # What was cleaned up
 
-On 29 December 2026 the repository without `.git` went from 259.7 MB to 198.7 MB (1 MB = 1,000,000 bytes, files that git keeps). `design/source/size.test.js` is red above 250 MB and names the biggest folders.
+On 29 December 2026 the repository without `.git` went from 259.7 MB to 197.0 MB (1 MB = 1,000,000 bytes, files that git keeps). `design/source/size.test.js` is red above 500 MB, the most that the owner wants and names the biggest folders.
 
 **Everything can still be found in commit `788f537c928e03f083f5a90316316d56b7619af4`**, the last one before the clean-up. One file back: `git checkout 788f537c -- proof/arcade/games/arena/shots/6_juggle.png`. The git history was not changed, so a clone with all its history is as large as before.
 
 ## Removed: old screenshots of the example games
 
-28 pictures, 16.4 MB. No page, code or test uses them. An old working note, `handoff/studies/toolbox-waves.md`, still names `arena/2_low_furnace.png` and `castle/1_doorman.png`.
+31 pictures, 16.5 MB. No page, code or test uses them.
 
 | Folder | Pictures removed | Size | Kept |
 |---|---|---|---|
@@ -17,9 +17,14 @@ On 29 December 2026 the repository without `.git` went from 259.7 MB to 198.7 MB
 | `proof/arcade/games/street/shots` | 4 | 0.27 MB | `2_glassworks.png` |
 | `proof/arcade/games/reed_yard/shots` | 2 | 0.17 MB | `1_storm.png` |
 | `proof/arcade/games/rungun/shots` | 3 | 0.17 MB | `3_scrap_crab.png` |
+| `proof/arcade/games/held_moon/shots` | 3 | 0.09 MB | `1_twelfth.png` |
 | `proof/arcade/games/blade/shots` | 3 | 0.14 MB | `4_vesper.png` |
 
-**Why one picture stays in each folder:** `proof/arcade/tools/make_front.gd` makes the picture on the arcade's front page from it, and `proof/arcade/tests/test_front.gd` checks that they belong together. The small `shots` folders of the other four games were not touched.
+**Why one picture stays in each folder:** `proof/arcade/tools/make_front.gd` makes the picture on the arcade's front page from it, and `proof/arcade/tests/test_front.gd` checks that they belong together. The other three games have only that one.
+
+## Removed: old working notes
+
+The folder `handoff/`: 39 files, 1.6 MB. Studies, reviews, scripts and pictures that the builders of 23 December left for each other. No page, code or test uses them, and `HANDOFF.md`, the page to go on from, does not name them. It stays.
 
 ## Converted: pictures of the handbook, PNG to WebP
 
