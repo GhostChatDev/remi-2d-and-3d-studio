@@ -102,6 +102,17 @@ func _blows_on_boards() -> void:
 	check(s.fighters[1].y == 0 and s.floor_[1] == 0, "a great cut throws over the edge")
 
 
+	for at: int in [-3000, -1950]:
+		s = ring()
+		var me := s.fighters[0]
+		me.x = at
+		me.y = 2600
+		me.state = S.LAUNCHED
+		me.vy = 0
+		hold(s, 0, 0, 30)
+		check(me.y == (1900 if at == -3000 else 0), "whoever is thrown onto a board lies on it only with room for his back: x %d y %d" % [at, me.y])
+
+
 func _answers() -> void:
 	var s := ring()
 	apart(s, 1400)

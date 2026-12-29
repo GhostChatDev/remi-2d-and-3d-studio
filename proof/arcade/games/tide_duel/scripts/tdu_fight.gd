@@ -137,7 +137,8 @@ func _find_floor(b: FightBody) -> void:
 			return
 		floor_[i] = 0
 		for one: Array in boards:
-			if absi(b.x - int(one[0])) <= int(one[1]) and int(one[2]) <= b.y:
+			var room: int = int(one[1]) - (int(TduBook.LIES) if b.state == S.LAUNCHED else 0)      # half of him on the edge: he slides off
+			if absi(b.x - int(one[0])) <= room and int(one[2]) <= b.y:
 				floor_[i] = maxi(floor_[i], one[2])
 		return
 	jumps[i] = 0

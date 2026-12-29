@@ -91,6 +91,7 @@ const STAGES: Dictionary = {
 	"street": {"name": "The lamp street", "path": "res://kit/world/places/village", "x": 2630.0, "half": 4300, "hour": 20.6, "boards": [[0, 1500, 1900]]},
 }
 const JUMP_TWO: int = 142              ## mm a step up for the second jump, in the air
+const LIES: int = 480                    ## mm that must be left to the end of a board for whoever falls onto it on his back
 const SINKS: int = 13                  ## steps that down is held on a board until he drops through it
 const RED: Color = Color("#ff3b30")
 const COMBOS: Array[Dictionary] = [{"start": ["cut"], "then": ["cut_2"]}]

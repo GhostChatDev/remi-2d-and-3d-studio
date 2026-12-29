@@ -19,6 +19,6 @@
 	],
 	"tip": "The yellow bar decides: deflect until the other one stands OPEN, then cut.",
 	"touch": {
-		"play": {"move": "cross", "buttons": [["X", "CUT"], ["A", "JUMP"], ["B", "DODGE"], ["Y", "HEAVY"], ["LB", "GUARD"], ["RB", "SKILL"], ["START", "PAUSE"]]}
+		"play": {"move": "cross", "buttons": [["X", "CUT"], ["A", "JUMP"], ["B", "DODGE"], ["Y", "HEAVY"], ["LB", "GUARD"], ["RB", "SKILL"]]}
 	}
 }
