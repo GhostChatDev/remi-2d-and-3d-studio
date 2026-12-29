@@ -145,11 +145,22 @@ func _new(kind: String, folder: String, title: String, wanted: Array = [], remi:
 	if red > 0 or not _readable(folder) or (remi != null and not _baked(folder, remi)):
 		print("NEW: FAIL. The game is made, but it can not be read")
 		return 1
+	_tune(folder)
 	_web(folder, ["web", "small"])
 	if red == 0:                                             # that only wrote settings, which are not imported: the first check need not do it again
 		_store(folder.path_join(".godot/studio_import.txt"), _imports(folder))
 	print("\nNEW: \"%s\" can be played, after %.0f s. Next:\n  cd \"%s\"\n  godot                                              plays it\n  godot --headless -s tools/studio.gd -- check       all its tests, %s\n  read AGENTS.md there: it says what to change where" % [title, (Time.get_ticks_msec() - began) / 1000.0, folder, LONG])
 	return 0
+
+
+## A starter may carry only the text of its tune: the sound is made from it here (kit/sound/tools/make_sounds.gd).
+func _tune(folder: String) -> void:
+	if not FileAccess.file_exists(folder.path_join("game/tune.txt")) or FileAccess.file_exists(folder.path_join("game/tune.res")):
+		return
+	var make := _job(folder, "tune", ["-s", "kit/sound/tools/make_sounds.gd", "--", "res://game/tune.txt"])
+	make["tool"] = true                                      # a tool, no test: it says no RESULT line
+	_run([make])
+	_run([_job(folder, "import", ["--import"])])
 
 
 ## Adds a foe or a hero to the game in this folder: tools/cast.gd says what, here it is painted and written down.

@@ -12,6 +12,8 @@ const DYED: Dictionary = {"foe": [[0.03, 0.11]], "hero": [[0.5, 0.8], [0.93, 1.0
 static func plan(folder: String, what: String, name: String, choice: String) -> Dictionary:
 	if not FileAccess.file_exists(folder.path_join("game/cast.gd")):
 		return {"error": "this game has no game/cast.gd. `foe` and `hero` work in a new game of side-action"}
+	if what == "foe" and FileAccess.file_exists(folder.path_join("game/arena.gd")):
+		return {"error": "this game is a boss fight: nobody else is in its room"}
 	var uses := "game/room.gd" if what == "foe" else "game/main.gd"      # another kind of game has its own, without the list
 	if not "GameCast." in FileAccess.get_file_as_string(folder.path_join(uses)):
 		return {"error": "%s of this kind of game does not read game/cast.json yet. `%s` works in side-action" % [uses, what]}

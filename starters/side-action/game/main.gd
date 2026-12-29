@@ -91,8 +91,9 @@ func build() -> void:
 	room.hero.died.connect(func() -> void: _end(Mode.LOST, "ko"))
 
 
+## Another kind of game may bring a room of its own: game/arena.gd (starters/jazz).
 func _room() -> GameRoom:
-	return GameData.room()
+	return load("res://game/arena.gd").new() if ResourceLoader.exists("res://game/arena.gd") else GameData.room()
 
 
 func start() -> void:

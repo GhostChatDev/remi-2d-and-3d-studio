@@ -30,7 +30,7 @@ As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December 
 |---|---|---|
 | ✓ 1 | Finish the test player | a good player wins more often than a usual one, in the duel too, and it plays run-and-shoot and endless-run (#51, #54) |
 | ✓ 2 | Hit score (in `look move`) | one number for the feel of a hit, the weakest thing named, before and after |
-| 3 | `add hero`, `add foe` | one call puts them into a game with moves, sounds and tests; a foe warns before it strikes |
+| ✓ 3 | `add hero`, `add foe` | one call puts them into a game with moves, sounds and tests; a foe warns before it strikes |
 | 4 | **The boss** (`design boss`) | the owner has played it in gray boxes and likes it; three phases, parried on the beat; then the art |
 | 5 | `design level` | rooms from words, and the test player gets through |
 | 6 | Easy mode, colours for the colour-blind | both in every starter |
