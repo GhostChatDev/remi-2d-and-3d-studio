@@ -64,6 +64,11 @@ func _who() -> GameHero:
 
 
 ## Whoever touches the flame is there, also in the middle of a jump.
+## Somebody is talking (game/arena.gd may): the pause button is theirs then.
+func talking() -> bool:
+	return false
+
+
 func reached() -> bool:
 	return hero.st != "dead" and Rect2i(hero.box()).intersects(Rect2i(Vector2i(goal) - Vector2i(14, 52), Vector2i(28, 52)))
 

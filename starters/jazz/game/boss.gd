@@ -90,7 +90,8 @@ func _think() -> void:
 	if st == "sleep":
 		return
 	if st == "dead":
-		super()
+		if t < 90:                      # it stays where it fell, for its last words
+			super()
 		return
 	if target() != null and open == 0 and now.is_empty():
 		face_target()

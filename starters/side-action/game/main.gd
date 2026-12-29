@@ -15,9 +15,10 @@ var room: GameRoom
 var clock: int = 0                   # steps of this run
 var combo: int = 0
 var combo_left: int = 0
-var menu: Array[String] = ["GO ON", "START AGAIN", "SOUND", "MUSIC", "LESS MOTION"]
+var menu: Array[String] = ["GO ON", "START AGAIN", "SOUND", "MUSIC", "LESS MOTION", "EASY", "COLOURS"]
+var comfort := GameComfort.new()
 var menu_at: int = 0
-var settings: Dictionary = {"SOUND": 8, "MUSIC": 6, "LESS MOTION": 0}      # volumes 0..10
+var settings: Dictionary = {"SOUND": 8, "MUSIC": 6, "LESS MOTION": 0, "EASY": 0, "COLOURS": 0}      # volumes 0..10
 var _rested: int = 0                  # steps since the last change of mode
 
 
@@ -48,6 +49,7 @@ func _ready() -> void:
 	if not OS.has_feature("web") or JavaScriptBridge.get_interface("window").RemiPage == null:      # the page of Remi Studio has its own buttons for thumbs
 		TchPad.begin({"play": {"move": "cross", "buttons": GameData.THUMBS}, "menu": {"move": "cross", "buttons": [["A", "OK"]]}})
 		TchPad.use("off")
+	add_child(comfort)
 	build()
 	if GameData.MUSIC != "":
 		SndBand.start(GameData.MUSIC)
@@ -145,7 +147,7 @@ func _physics_process(_delta: float) -> void:
 				ActJuice.burst(room.goal - Vector2(0, 36), 14, GameData.COLOURS.goal)      # the great one comes when his blade is up (room.gd)
 				_end(Mode.WON, "level_up")
 				SndBand.sting("won")
-			elif pause:
+			elif pause and not room.talking():
 				_hold()
 		Mode.PAUSE when pause: _go_on()
 		Mode.PAUSE: _menu(jump)
@@ -173,7 +175,8 @@ func _menu(chosen: bool) -> void:
 	match menu[menu_at]:
 		"GO ON" when chosen: _go_on()
 		"START AGAIN" when chosen: start()
-		"LESS MOTION", "FULL SCREEN" when chosen or side != 0: settings[menu[menu_at]] = 1 - int(settings[menu[menu_at]])
+		"LESS MOTION", "EASY", "FULL SCREEN" when chosen or side != 0: settings[menu[menu_at]] = 1 - int(settings[menu[menu_at]])
+		"COLOURS" when chosen or side != 0: settings.COLOURS = posmod(int(settings.COLOURS) + (side if side != 0 else 1), GameComfort.COLOURS.size())
 		"QUIT" when chosen: get_tree().quit()
 		"SOUND", "MUSIC": settings[menu[menu_at]] = clampi(settings[menu[menu_at]] + side, 0, 10)
 	_apply()
@@ -186,6 +189,8 @@ func _apply() -> void:
 	SndBox.set_volume("Sfx", settings.SOUND / 10.0)
 	SndBox.set_volume("Music", settings.MUSIC / 10.0)
 	ActJuice.calm = settings["LESS MOTION"] == 1
+	GameComfort.easy = settings.EASY == 1
+	comfort.colours(int(settings.COLOURS))
 	if "FULL SCREEN" in menu and (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN) != (settings["FULL SCREEN"] == 1):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if settings["FULL SCREEN"] == 1 else DisplayServer.WINDOW_MODE_WINDOWED)
 
@@ -193,7 +198,8 @@ func _apply() -> void:
 func menu_word(i: int) -> String:
 	match menu[i]:
 		"SOUND", "MUSIC": return "%s %d" % [menu[i], settings[menu[i]]]
-		"LESS MOTION", "FULL SCREEN": return "%s: %s" % [menu[i], ["OFF", "ON"][int(settings[menu[i]])]]
+		"LESS MOTION", "EASY", "FULL SCREEN": return "%s: %s" % [menu[i], ["OFF", "ON"][int(settings[menu[i]])]]
+		"COLOURS": return "COLOURS: %s" % GameComfort.COLOURS[int(settings.COLOURS)]
 	return menu[i]
 
 

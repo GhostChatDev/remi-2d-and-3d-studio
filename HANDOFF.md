@@ -32,11 +32,11 @@ As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December 
 | ✓ 2 | Hit score (in `look move`) | one number for the feel of a hit, the weakest thing named, before and after |
 | ✓ 3 | `add hero`, `add foe` | one call puts them into a game with moves, sounds and tests; a foe warns before it strikes |
 | 4 | **The boss** (`design boss`) | the owner has played it in gray boxes and likes it; three phases, parried on the beat; then the art |
-| 5 | `design level` | rooms from words, and the test player gets through |
-| 6 | Easy mode, colours for the colour-blind | both in every starter |
-| 7 | Story scenes | a talk before and after the boss, on the kit `tale` |
-| 8 | FSR 2.2 | on in 3D games for PC (Forward+), everything else unchanged |
-| 9 | Guide for agents | a fresh agent gets from one sentence to a finished boss with it |
+| ✓ 5 | `design level` | rooms from words, and the test player gets through |
+| ✓ 6 | Easy mode, colours for the colour-blind | both in every starter |
+| ✓ 7 | Story scenes | a talk before and after the boss, on the kit `tale` |
+| ✓ 8 | FSR 2.2 | in the 3D adventure on a PC: a switch on the title, off by default; web, phones and 2D unchanged |
+| ✓ 9 | Guide for agents | a fresh agent gets from one sentence to a finished boss with it |
 
 Step 4 is the proof that the studio works; what does not help it waits. After it: the first small game on itch.io, then the third studio (director, judge, players' numbers), in a place of its own.
 

@@ -6,6 +6,7 @@ var held: int = 0
 
 
 func run() -> void:
+	GameStory.on = false               # the fight alone; the scenes: test_story.gd
 	GameMain.settings_file = "user://test_cheats.cfg"
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
