@@ -41,6 +41,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px;
 .cards button { display: flex; flex-direction: column; gap: 2px; padding: 0 0 10px; border: 2px solid var(--border); border-radius: var(--radius-md); background: var(--surface); text-align: left; overflow: hidden; }
 .cards button[aria-checked="true"] { border-color: var(--accent); background: var(--khaki); }
 .cards img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; margin-bottom: 6px; }
+.cards b:first-child { padding-top: 10px; }
 .cards .sky { width: 100%; height: 56px; margin-bottom: 6px; }
 .cards b, .cards small { padding: 0 10px; }
 .cards small { color: var(--ink-muted); font-size: 13px; line-height: 1.3; }

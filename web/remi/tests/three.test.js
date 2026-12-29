@@ -9,6 +9,12 @@ test('whatever comes in, a whole game comes out', () => {
   const g = T.clean({ name: '<b>Far  Lamps</b>', hero: { who: 'ysa', hair: '#112233', coat: 'red', hat: '#112233' }, isle: 'tower', sky: 'night', feel: { speed: 900, jump: -4, foes: 33.4 }, more: 1 });
   assert.deepStrictEqual(g, { three: 1, name: 'bFar Lampsb', hero: { who: 'ysa', hair: '#112233' }, isle: 'tower', sky: 'night', feel: { speed: 100, jump: 0, foes: 33 } });
 });
+test('the arcade look is off until it is chosen, travels with the link, and the game knows its word', () => {
+  assert.strictEqual(T.FIRST.look, undefined);
+  for (const odd of ['smooth', 'x', true, 1, null]) assert.strictEqual(T.clean({ look: odd }).look, undefined);
+  const g = T.clean({ look: 'arcade' }); assert.strictEqual(g.look, 'arcade'); assert.strictEqual(T.unpacked(T.packed(g)).look, 'arcade');
+  assert.deepStrictEqual(Object.keys(T.LOOKS), ['smooth', 'arcade']); assert.ok(page.includes('g.look == "arcade"'));
+});
 test('a link brings the same game, a torn one brings none', () => {
   const g = T.clean({ name: 'Two Lamps', hero: { who: 'bram', coat: '#c83c44' }, isle: 'village', sky: 'evening', feel: { speed: 70, jump: 20, foes: 90 } }), l = T.packed(g);
   assert.match(l, /^[\w-]+$/); assert.ok(l.length < 400); assert.deepStrictEqual(T.unpacked(l), g);
