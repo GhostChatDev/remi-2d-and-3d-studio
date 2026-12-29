@@ -30,6 +30,23 @@ func run() -> void:
 			_say({"do": "wear", "game": {"isle": isle, "sky": sky}})
 			await frames(2)
 			check(GameMain.showing() and GameMain.hero.is_inside_tree(), "%s, %s" % [isle, sky])
+	check(page.arcade == null, "nobody chose the arcade look, so it is not there")
+	_say({"do": "wear", "game": {"look": "arcade"}})
+	var first: CanvasLayer = page.arcade
+	_say({"do": "wear", "game": {"look": "arcade", "sky": "night"}})
+	check(first != null and page.arcade == first and first.layer < 1, "chosen it lies there once, under the words and buttons, also in another land")
+	for odd: Variant in ["smooth", 7, null, []]:
+		_say({"do": "wear", "game": {"look": "arcade"}})
+		_say({"do": "wear", "game": {"look": odd}})
+		check(page.arcade == null, "%s takes it away" % str(odd))
+	var air := func() -> int: return page._main.land.find_children("*", "GameAir", true, false).size()
+	check(air.call() == 0, "nobody chose the dream look, so there is no such air")
+	_say({"do": "wear", "game": {"look": "dream", "sky": "evening"}})
+	await frames(3)
+	check(air.call() == 1 and page.arcade == null, "chosen it hangs in the land, without the arcade look")
+	_say({"do": "wear", "game": {"sky": "evening"}})
+	await frames(3)
+	check(air.call() == 0, "and goes again")
 	for odd: String in ["", "x", "[]", "7", "{}", '{"do":7}', '{"do":"wear"}', '{"do":"wear","game":{"hero":7,"isle":[],"sky":{},"feel":"x"}}', '{"do":"wear","game":{"feel":{"speed":"x"},"hero":{"who":"nobody","hair":"red;"}}}', '{"do":"move","clip":"fly"}', '{"do":"turn","by":"x"}']:
 		page.hear(odd)
 	await frames(3)
@@ -55,6 +72,7 @@ func run() -> void:
 	check(page.level == 0, "one long picture is no verdict")
 	for i in 200:
 		page.watch(1.0 / 20.0)
+	check(GameAir.strong == 0, "and the lightest air")
 	check(page.level == page.LEVELS.size() - 1 and root.scaling_3d_scale < 0.7, "a weak one gets less, and no less than the last step")
 	_say({"do": "studio"})
 	await frames(3)

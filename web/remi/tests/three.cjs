@@ -14,6 +14,10 @@ const PARTS = {
     await p.getByRole('radio', { name: /^Bram/ }).click(); assert.strictEqual((await shelf(p)).hero.who, 'bram');
     await p.getByRole('tab', { name: 'Colours' }).click(); await p.getByRole('radiogroup', { name: 'Hair' }).getByRole('radio', { name: 'Red' }).click(); assert.strictEqual((await shelf(p)).hero.hair, '#c83c44');
     await p.getByRole('tab', { name: 'World' }).click(); await p.getByRole('radio', { name: /village/ }).click(); await p.getByRole('radio', { name: 'Night' }).click();
+    await p.waitForTimeout(700); const smooth = await looks(); await p.screenshot({ path: `${shots}/three_smooth.png` });
+    await p.getByRole('radio', { name: /^Arcade/ }).click(); assert.strictEqual((await shelf(p)).look, 'arcade'); await p.waitForTimeout(1500); assert.notStrictEqual(await looks(), smooth); await p.screenshot({ path: `${shots}/three_arcade.png` });
+    await p.getByRole('radio', { name: /^Dream/ }).click(); assert.strictEqual((await shelf(p)).look, 'dream'); await p.waitForTimeout(1500); assert.notStrictEqual(await looks(), smooth); await p.screenshot({ path: `${shots}/three_dream.png` });
+    await p.getByRole('radio', { name: /^Smooth/ }).click(); assert.strictEqual((await shelf(p)).look, undefined); await p.getByRole('radio', { name: /^Arcade/ }).click();
     await p.waitForTimeout(700); assert.notStrictEqual(await looks(), before); await p.screenshot({ path: `${shots}/three_changed.png` });
     await p.getByRole('tab', { name: 'Feel' }).focus(); await p.keyboard.press('ArrowRight'); assert.strictEqual(await p.getByRole('tab', { name: 'Hero' }).getAttribute('aria-selected'), 'true');
     await p.locator('#play').click(); await p.waitForFunction(() => document.getElementById('canvas').dataset.mode === 'play'); await p.keyboard.down('ArrowUp'); await p.waitForTimeout(900); await p.keyboard.up('ArrowUp'); await p.screenshot({ path: `${shots}/three_play.png` });

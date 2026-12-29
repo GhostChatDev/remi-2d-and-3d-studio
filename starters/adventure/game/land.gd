@@ -7,6 +7,7 @@ const DEEP: float = -2.0
 
 var spots: Dictionary = {}              # sign -> places, as Vector3 on the ground
 var lowest: float = -1.2                # here is the water
+var sea: MeshInstance3D = null
 
 
 static func height(x: int, z: int) -> float:
@@ -139,7 +140,7 @@ func _grass() -> void:
 
 
 func _water() -> void:
-	var sea := MeshInstance3D.new()
+	sea = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(400, 400)
 	sea.mesh = plane

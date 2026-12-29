@@ -105,6 +105,8 @@ func build() -> void:
 		land.queue_free()
 	land = GameLand.new()
 	add_child(land)
+	if GameData.AIR:
+		land.add_child(GameAir.new())
 	hero = GameHero.new()
 	hero.position = land.spots.P[0] + Vector3(0, 0.1, 0)
 	land.add_child(hero)

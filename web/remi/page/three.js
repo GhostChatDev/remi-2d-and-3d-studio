@@ -6,6 +6,7 @@
   var PEOPLE = { mira: ['Mira', 'quick, with a long coat'], wanderer: ['Wanderer', 'wild blue hair'], bram: ['Bram', 'a knight with a hammer'], ysa: ['Ysa', 'a witch with a scythe'] };
   var ISLES = { isles: ['Two islands', 'and a jump between them'], tower: ['The tower', 'round and up'], village: ['The village', 'houses and hammers'] };
   var SKIES = { day: ['Day', '#7fc0e2', '#e8f4e4'], evening: ['Evening', '#6f6fb4', '#ffc890'], night: ['Night', '#141c44', '#39508c'] };
+  var LOOKS = { smooth: ['Smooth', 'as it always was'], arcade: ['Arcade', 'pixels and a dark line'], dream: ['Dream', 'sunbeams and soft air'] };
   var PARTS = { hair: 'Hair', coat: 'Coat', iris: 'Eyes', legs: 'Trousers', boots: 'Boots', scarf: 'Scarf' };
   var COLOURS = { 'Leaf green': '#4db87a', Sea: '#2f8f98', 'Sky blue': '#4c8fd8', 'Night blue': '#34447e', Lilac: '#8a62c8', Rose: '#e07a9a', Red: '#c83c44', Orange: '#e07a34', Gold: '#e4b444', Sand: '#c8a878', Snow: '#e8ecf2', Coal: '#3c3a48' };
   var DIALS = { speed: ['How fast', 'strolls', 'races'], jump: ['How high', 'a hop', 'a leap'], foes: ['The foes', 'soft', 'fierce'] };
@@ -20,12 +21,13 @@
     if (typeof h.who === 'string' && has(PEOPLE, h.who)) out.hero.who = h.who;
     Object.keys(PARTS).forEach(function (p) { if (typeof h[p] === 'string' && /^#[0-9a-f]{6}$/.test(h[p])) out.hero[p] = h[p]; });
     if (typeof g.isle === 'string' && has(ISLES, g.isle)) out.isle = g.isle; if (typeof g.sky === 'string' && has(SKIES, g.sky)) out.sky = g.sky;
+    if (g.look === 'arcade' || g.look === 'dream') out.look = g.look;                                 // smooth is not written down
     Object.keys(DIALS).forEach(function (d) { if (typeof f[d] === 'number' && isFinite(f[d])) out.feel[d] = Math.round(Math.min(Math.max(f[d], 0), 100)); });
     return out;
   }
   function packed(g) { return btoa(unescape(encodeURIComponent(JSON.stringify(g)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function unpacked(t) { try { return clean(JSON.parse(decodeURIComponent(escape(atob(String(t).slice(0, 4000).replace(/-/g, '+').replace(/_/g, '/')))))); } catch (e) { return null; } }
-  Remi.three = { clean: clean, packed: packed, unpacked: unpacked, FIRST: FIRST, PEOPLE: PEOPLE, ISLES: ISLES, SKIES: SKIES, PARTS: PARTS, MOVES: MOVES, DIALS: DIALS };
+  Remi.three = { clean: clean, packed: packed, unpacked: unpacked, FIRST: FIRST, PEOPLE: PEOPLE, ISLES: ISLES, SKIES: SKIES, PARTS: PARTS, MOVES: MOVES, DIALS: DIALS, LOOKS: LOOKS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = Remi.three; return; }
 
   function el(tag, a, kids) { var e = document.createElement(tag); Object.keys(a || {}).forEach(function (k) { if (k === 'text') e.textContent = a[k]; else if (k === 'on') e.addEventListener('click', a[k]); else if (a[k] != null) e.setAttribute(k, a[k]); }); (kids || []).forEach(function (k) { e.append(k); }); return e; }
@@ -61,7 +63,8 @@
     },
     World: function (into) {
       into.append(el('h3', { text: 'Which land?' }), group('Which land?', 'cards', Object.keys(ISLES).map(function (id) { return { id: id, node: card([el('img', { src: 'people/isle_' + id + '.webp', alt: '', width: 288, height: 180, style: 'aspect-ratio:8/5' }), el('b', { text: ISLES[id][0] }), el('small', { text: ISLES[id][1] })]) }; }), function () { return game.isle; }, function (id) { change(function (g) { g.isle = id; }); }),
-        el('h3', { text: 'What time is it?' }), group('What time is it?', 'cards', Object.keys(SKIES).map(function (id) { return { id: id, node: card([el('span', { class: 'sky', style: 'background:linear-gradient(' + SKIES[id][1] + ',' + SKIES[id][2] + ')' }), el('b', { text: SKIES[id][0] })]) }; }), function () { return game.sky; }, function (id) { change(function (g) { g.sky = id; }); }));
+        el('h3', { text: 'What time is it?' }), group('What time is it?', 'cards', Object.keys(SKIES).map(function (id) { return { id: id, node: card([el('span', { class: 'sky', style: 'background:linear-gradient(' + SKIES[id][1] + ',' + SKIES[id][2] + ')' }), el('b', { text: SKIES[id][0] })]) }; }), function () { return game.sky; }, function (id) { change(function (g) { g.sky = id; }); }),
+        el('h3', { text: 'Which look?' }), group('Which look?', 'cards', Object.keys(LOOKS).map(function (id) { return { id: id, node: card([el('b', { text: LOOKS[id][0] }), el('small', { text: LOOKS[id][1] })]) }; }), function () { return game.look || 'smooth'; }, function (id) { change(function (g) { g.look = id; }); }));
     },
     Feel: function (into) {
       Object.keys(DIALS).forEach(function (d) {
