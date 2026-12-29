@@ -9,13 +9,14 @@ extends ActFoe
 signal turned
 
 const CHART: String = "res://game/chart.json"
-const ART: String = "res://art/boss"    # baked: godot --headless -s kit/draw/tools/draw.gd -- body=game/boss_body.gd out=art/boss clips=idle,walk_f,blow,stomp,sweep,dizzy,ko
+const ART: String = "res://art/boss"    # baked: godot --headless -s kit/draw/tools/draw.gd -- body=game/boss_body.gd out=art/boss clips=idle,walk_f,blow,stomp,sweep,recoil,dizzy,ko
 const OPEN: float = 3.0                # beats it stands open after a blow turned away
 const GUARDED: float = 0.1             # part of a hit that gets through while it is not open
 const HP: int = 240
 const NEAR: float = 190.0              # px: farther than this it walks after the hero, so that its warnings are seen
 const SEEN: float = 250.0              # px: it begins no attack from farther off than this
 const WALK: float = 1.8                # px a step
+const RECOIL: int = 24                  # steps he staggers when a blow of his is thrown back
 const BACK: int = 20                    # steps his way back from a blow is shown
 const TURNS: int = 5                   # steps before it lands until which it still turns after the hero
 const HEAT: Array[float] = [0.2, 0.55, 1.0]      # the three strengths of the music, one for each part
@@ -197,6 +198,8 @@ func state() -> Dictionary:
 	var out := {"clip": "idle", "phase": "loop", "t": fmod(_idle / (beat * 2.0), 1.0), "facing": facing, "attack": now.get("move", "")}
 	if st == "dead":
 		out.merge({"clip": "ko", "phase": "stun", "t": clampf(t / 34.0, 0.0, 1.0)}, true)
+	elif open > OPEN * beat - RECOIL:
+		out.merge({"clip": "recoil", "phase": "stun", "t": (OPEN * beat - open) / float(RECOIL)}, true)
 	elif open > 0:
 		out.merge({"clip": "dizzy", "t": fmod(_idle / 60.0, 1.0)}, true)
 	elif st == "warn":
