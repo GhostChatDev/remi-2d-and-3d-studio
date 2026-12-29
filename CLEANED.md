@@ -1,6 +1,6 @@
 # What was cleaned up
 
-On 29 December 2026 the repository without `.git` went from 259.7 MB to 197.0 MB (1 MB = 1,000,000 bytes, files that git keeps). `design/source/size.test.js` is red above 500 MB, the most that the owner wants and names the biggest folders.
+On 29 December 2026 the repository without `.git` went from 259.7 MB to 191.0 MB (1 MB = 1,000,000 bytes, files that git keeps). `design/source/size.test.js` is red above 500 MB, the most that the owner wants, and names the biggest folders.
 
 **Everything can still be found in commit `788f537c928e03f083f5a90316316d56b7619af4`**, the last one before the clean-up. One file back: `git checkout 788f537c -- proof/arcade/games/arena/shots/6_juggle.png`. The git history was not changed, so a clone with all its history is as large as before.
 
@@ -21,6 +21,10 @@ On 29 December 2026 the repository without `.git` went from 259.7 MB to 197.0 MB
 | `proof/arcade/games/blade/shots` | 3 | 0.14 MB | `4_vesper.png` |
 
 **Why one picture stays in each folder:** `proof/arcade/tools/make_front.gd` makes the picture on the arcade's front page from it, and `proof/arcade/tests/test_front.gd` checks that they belong together. The other three games have only that one.
+
+## Removed: pictures of the showcase
+
+The folder `showcase/drowned-map/shots`: 54 pictures of Remi and his moves, 6.1 MB. Only a sentence in `art/remi/MOVES.md` pointed at them; it is gone too. The game of the showcase with all its art stays.
 
 ## Removed: old working notes
 
