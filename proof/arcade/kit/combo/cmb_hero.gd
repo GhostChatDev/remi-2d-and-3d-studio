@@ -9,6 +9,15 @@ signal glint                           # now a pause would bring another blow: a
 signal spark_wanted(kind: String)      # the companion answers (CmbMote)
 signal spark_changed(kind: String)
 signal slipped(from: Node)             # rolled through a blow
+## With a guard (CmbGuard), else never:
+signal guarded(hit: Dictionary)                                  # a block took a blow
+signal repelled(hit: Dictionary, chain: int, at: Vector2)        # at: there wood met blade
+signal guard_broke
+signal answered(what: String, foe: CmbFoe, at: Vector2)          # "thrust": stands on the weapon; "sweep": kicked off the head
+signal final_stroke(foe: CmbFoe)                                 # in the step in which it lands
+signal camera_wish(what: String, at: Vector2, steps: int)        # come nearer to this place for so long
+signal fell                                                      # down, but he will be woken where he lies
+signal woke
 
 const HOVER_CATCH: float = 0.16        # body heights a foe must be higher before she rises after it
 const CATCH_STEPS: float = 12.0
@@ -18,6 +27,7 @@ static var easy: bool = false
 
 var list: CmbList = null
 var spin := CmbSpin.new()
+var guard: CmbGuard = null            # block and repel; null: he has none
 var path: String = ""                  # the row so far, in the words of the list
 var move_name: String = ""
 var floated: int = 0                   # steps hung in the air since she left the floor
@@ -29,6 +39,11 @@ var _open: int = 0                     # steps since the next blow could have co
 var _spark_wait: int = 0
 var _spun: int = 0
 var _aim_before: bool = false
+var _ways: Array = []                  # the last ways that were pushed: [Vector2i, step]
+var _stick_was: Vector2i = Vector2i.ZERO
+var _steps: int = 0
+var _motion: String = ""               # what was pushed just before the press that waits now
+var _hit_was: bool = false
 var _used: Dictionary = {}             # blows with "once" that she did in this jump
 
 
@@ -43,7 +58,27 @@ func takes(from: CmbList, tall_px: float = 240.0) -> void:
 	CmbQuake.learn(from)
 
 
+## Gives him block and repel. Numbers: "guard" of a duel file; what is left out is CmbGuard.USUAL.
+func guards(numbers: Dictionary = {}) -> CmbGuard:
+	var before := guard
+	guard = CmbGuard.of(self, numbers)
+	if before != null:                        # learned anew in the middle of things: what was given or lost stays so
+		guard.wakes = before.wakes
+		guard.balance.now = minf(before.balance.now, guard.balance.most)
+		guard.balance.quiet = before.balance.quiet
+	buf[CmbGuard.BIT] = 0
+	if control == Callable(ActInput.read):
+		control = CmbGuard.read
+	for to: String in ["guard", "repel", "guard_hit", "stand_on"]:
+		feel.table[to] = ["attack", "jump", "dash"]
+	for to: String in ["guard_break", "final_stroke", "fallen"]:
+		feel.table[to] = []
+	return guard
+
+
 func _step() -> void:
+	if guard != null:
+		guard.step()
 	if st == "attack":
 		_open = _open + 1 if attack.allows("next", t + 1, connected) else 0
 	elif chain_left > 0:
@@ -74,6 +109,21 @@ func _forget() -> void:
 	_open = 0
 
 
+func forgets() -> void:
+	_forget()
+
+
+func steers_in_the_air() -> void:
+	_steer()
+	_fall()
+
+
+## What a jump may do once is there again.
+func air_again() -> void:
+	air_jumps = feel.air_jumps
+	air_dashes = feel.air_dashes
+
+
 func revive(at: Vector2) -> void:
 	super(at)
 	spin.meter = spin.numbers.meter
@@ -100,8 +150,44 @@ func jump(height: float, kind: String) -> void:
 	_forget()
 
 
+const MOTION: Vector3i = Vector3i(14, 12, 22)       # steps: from one way to the next, from the last way to the press, all together at most
+
+
+## Remembers which ways were pushed. A press takes with it what was pushed just before.
+func _feels() -> void:
+	_steps += 1
+	if stick.x != 0 and stick.x != _stick_was.x:
+		_ways.append([Vector2i(stick.x, 0), _steps])
+	if stick.y != 0 and stick.y != _stick_was.y:
+		_ways.append([Vector2i(0, stick.y), _steps])
+	_ways = _ways.slice(-4)
+	_stick_was = stick
+	var hits := held & ActInput.ATTACK != 0
+	if hits and not _hit_was:
+		_motion = motion()
+	elif buf[ActInput.ATTACK] <= 0:
+		_motion = ""
+	_hit_was = hits
+
+
+## The motion that has just been made, a word of CmbList.MOTIONS, or "".
+func motion() -> String:
+	if _ways.size() < 2 or _steps - int(_ways[-1][1]) > MOTION.y or int(_ways[-1][1]) - int(_ways[-2][1]) > MOTION.x or _steps - int(_ways[-2][1]) > MOTION.z:
+		return ""
+	var ahead := facing if (_ways[-1][0] as Vector2i).x == 0 else (_ways[-1][0] as Vector2i).x          # who pushes back turns round: forward is where he looks in the end
+	var words: Array = []
+	for one: Array in _ways.slice(-2):
+		var w: Vector2i = one[0]
+		words.append("up" if w.y < 0 else "down" if w.y > 0 else "forward" if w.x == ahead else "back")
+	for id: String in CmbList.MOTIONS:
+		if CmbList.MOTIONS[id] == words:
+			return id
+	return ""
+
+
 func _try_actions() -> void:
-	if st == "dead":
+	_feels()
+	if st == "dead" or guard != null and guard.tries():
 		return
 	if held & ActInput.SPECIAL and can("spin"):
 		press(ActInput.SPECIAL)
@@ -112,6 +198,8 @@ func _try_actions() -> void:
 
 
 func _do_state() -> void:
+	if guard != null and guard.does():
+		return
 	if st == "spin":
 		return _spin()
 	super()
@@ -133,8 +221,11 @@ func _try_attack() -> void:
 	if now != _book or chain_left <= 0 and st != "attack":
 		_forget()
 	_book = now
+	if st == "roll" and list.knows(now, "", "rolled"):
+		_motion = "rolled"
 	var late := path != "" and _open >= int(list.time("pause"))
-	var found := list.next(now, path, _way(), late)
+	var moved := list.knows(now, path, _motion)
+	var found := list.next(now, path, _motion if moved else _way(), late)
 	if not found.is_empty() and _used.has(found.move):
 		found = list.next(now, path, "", late)
 	if found.is_empty():
@@ -143,6 +234,9 @@ func _try_attack() -> void:
 		found = list.next(now, "", _way(), false)
 	if found.is_empty() or not feel.has(found.move):
 		return
+	_motion = ""
+	if moved:
+		_ways.clear()
 	start_attack(found.move)
 	if list.moves[found.move].get("once", false):
 		_used[found.move] = true
@@ -261,7 +355,20 @@ func _sparks() -> void:
 
 func take(hit: Dictionary) -> String:
 	var rolled := st == "roll"
+	var falls := false
+	if guard != null and st != "dead":
+		hit = guard.softened(hit)
+		var answer := guard.meets(hit)
+		if answer != "":
+			return answer
+		falls = guard.answers.wakes_him(hit)
+		if falls:
+			hit = hit.merged({"damage": hp - 1}, true)
 	var got := super(hit)
+	if guard != null and got == "hit":
+		guard.was_hit(hit)
+		if falls:
+			guard.answers.falls()
 	if got == "miss" and rolled and hit.get("kind", "") == "blow":
 		slipped.emit(hit.get("from"))
 		spin.fill(4.0)
@@ -281,6 +388,8 @@ func state() -> Dictionary:
 		s.merge({"clip": clip, "phase": "active", "t": fmod(spin.t / 7.0, 1.0), "facing": facing if spin.t / 7 % 2 == 0 else -facing}, true)
 	elif _spun > 0 and st == "stand" and vel.x == 0.0:
 		s.merge({"clip": picture_of("sword_final"), "phase": "recovery", "t": 1.0 - float(_spun) / SPUN_STEPS}, true)
+	if guard != null:
+		guard.shown(s)
 	return s
 
 

@@ -15,6 +15,7 @@ const MOVES: Dictionary = {
 	"cost": [null, 0.0, 3.0, "how much of a juggle, or of the foe's patience, it uses up; left out: 1"], "cracks": [null, 0.0, 6.0, "counts so often against a guard; left out: 1"],
 	"quake": [null, 0.0, 3.0, "how far the ground shakes and throws others up"], "bowls": [null, false, true, "true: whom it throws knocks over others"],
 	"follow": [null, 0.0, 3.0, "how high she goes up behind it while jump is held"], "hop": [null, 0.0, 2.0, "how far she rises herself, in the air"], "dive": [null, 0.0, 24.0, "speed straight down"],
+	"skill": [null, false, true, "true: no row leads to it, the game begins it itself (a skill with its own button)"],
 	"once": [null, false, true, "true: only once in a jump"], "go_on": [null, 1, 70, "step from which the next blow may come, after a hit; left out: nothing follows"],
 	"go_on_miss": [null, 1, 70, "the same when nobody was hit"], "jump": [null, 1, 70, "step from which a jump may break in, after a hit"], "roll": [null, 1, 70, "the same for the roll; it may break in 4 steps later when nobody was hit"]}
 const TIMING: Dictionary = {

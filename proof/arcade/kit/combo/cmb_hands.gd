@@ -53,5 +53,14 @@ static func row(list: CmbList, book: String, path: String) -> Array:
 		if word.begins_with("wait"):
 			out.append([0, int(list.time("pause")) + 3])
 		var way := word.trim_prefix("wait ").trim_suffix("hit").strip_edges()
+		if CmbList.MOTIONS.has(way):
+			for one: String in CmbList.MOTIONS[way]:
+				if one == "roll":
+					out.append([ActInput.DASH, 3])
+					out.append([0, int(list.time("roll_out")) + 1])
+					continue
+				out.append([ActInput.LEFT if one == "back" else int(WAYS[one]), 3])
+				out.append([0, 2])
+			way = ""
 		out.append([ActInput.ATTACK | int(WAYS.get(way, 0)), 2])
 	return out
