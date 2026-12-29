@@ -198,7 +198,7 @@ func _slow(delta: float, how: float) -> void:
 func hurt(damage: int, from: Vector3, push: float) -> void:
 	if _safe > 0.0 or state in ["dead", "won"] or state == "dash" and push > 0.0:
 		return
-	hp -= damage
+	hp -= GameComfort.soft(damage)
 	_safe = GameData.HERO.safe
 	_white = 0.3
 	did["hurt"] = did.get("hurt", 0) + 1

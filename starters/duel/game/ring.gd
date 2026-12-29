@@ -34,8 +34,9 @@ static var number: int = 0             ## of the duel: the same number and the s
 
 func _init() -> void:
 	super()
-	sim = GameBout.sim(number if number > 0 else randi() % 100000 + 1, level if level > 0 else GameBout.RIVAL)
-	mind = GameMind.new(level if level > 0 else GameBout.RIVAL, sim.rng)
+	var how := level if level > 0 else 1 if GameComfort.easy else GameBout.RIVAL      # easy: the rival who loses to anybody
+	sim = GameBout.sim(number if number > 0 else randi() % 100000 + 1, how)
+	mind = GameMind.new(how, sim.rng)
 	rival = GameRival.enter()
 	add_child(rival)
 	add_child(rival.trail)

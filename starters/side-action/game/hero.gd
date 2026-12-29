@@ -118,6 +118,8 @@ func take(hit: Dictionary) -> String:
 		if t >= _window:
 			t = maxi(t, feel.parry)            # the moment is over
 	var before := st
+	if GameComfort.easy and hit.has("damage"):
+		hit = hit.merged({"damage": GameComfort.soft(hit.damage)}, true)
 	var answer := super(hit)
 	if answer == "miss" and before == "dash" and hit.get("kind", "") != "spikes" and not _slipped:
 		_slipped = true

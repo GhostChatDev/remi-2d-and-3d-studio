@@ -33,7 +33,7 @@ As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December 
 | ✓ 3 | `add hero`, `add foe` | one call puts them into a game with moves, sounds and tests; a foe warns before it strikes |
 | 4 | **The boss** (`design boss`) | the owner has played it in gray boxes and likes it; three phases, parried on the beat; then the art |
 | ✓ 5 | `design level` | rooms from words, and the test player gets through |
-| 6 | Easy mode, colours for the colour-blind | both in every starter |
+| ✓ 6 | Easy mode, colours for the colour-blind | both in every starter |
 | 7 | Story scenes | a talk before and after the boss, on the kit `tale` |
 | 8 | FSR 2.2 | on in 3D games for PC (Forward+), everything else unchanged |
 | 9 | Guide for agents | a fresh agent gets from one sentence to a finished boss with it |

@@ -14,6 +14,9 @@ var light: Vector3
 var hud := Control.new()
 var foes: int = 0
 var _t: float = 0.0
+var comfort := GameComfort.new()
+var _colours: int = 0
+static var comfort_file: String = "user://comfort.cfg"      # a test uses its own
 var _flame: Node3D
 var _sun := DirectionalLight3D.new()
 var _sky := WorldEnvironment.new()
@@ -55,6 +58,12 @@ func _ready() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.draw.connect(_draw_hud)
 	over.add_child(hud)
+	add_child(comfort)
+	var kept := ConfigFile.new()
+	kept.load(comfort_file)
+	GameComfort.easy = kept.get_value("comfort", "easy", false)
+	_colours = kept.get_value("comfort", "colours", 0)
+	comfort.colours(_colours)
 	add_child(GameCamera.new())
 	build()
 	if GameData.MUSIC != "":
@@ -154,12 +163,33 @@ func _physics_process(delta: float) -> void:
 			_end("lost")
 	elif mode != "show" and _t > 0.5 and Input.is_action_just_pressed("act_jump"):
 		start()
+	elif mode == "title" and Input.is_action_just_pressed("act_down"):
+		set_comfort(not GameComfort.easy, _colours)
+	elif mode == "title" and Input.is_action_just_pressed("act_up"):
+		set_comfort(GameComfort.easy, (_colours + 1) % GameComfort.COLOURS.size())
 	hud.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not mode in ["play", "show"] and _t > 0.5 and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
-		start()
+		if mode == "title" and event.position.y < hud.size.y * 0.16:      # the two switches along the top
+			if event.position.x < hud.size.x * 0.5:
+				set_comfort(not GameComfort.easy, _colours)
+			else:
+				set_comfort(GameComfort.easy, (_colours + 1) % GameComfort.COLOURS.size())
+		else:
+			start()
+
+
+## Easy mode and the colours for the colour-blind, kept for the next time.
+func set_comfort(easy: bool, colours: int) -> void:
+	GameComfort.easy = easy
+	_colours = colours
+	comfort.colours(colours)
+	var kept := ConfigFile.new()
+	kept.set_value("comfort", "easy", easy)
+	kept.set_value("comfort", "colours", colours)
+	kept.save(comfort_file)
 
 
 func _end(how: String) -> void:
@@ -194,6 +224,9 @@ func _draw_hud() -> void:
 			write.call(Vector2(view.x * 0.5, view.y * 0.80), GameData.WORDS.begin_touch if TchPad.on_a_phone() else GameData.WORDS.begin, 32, GameData.COLOURS.light)
 		if not TchPad.on_a_phone():
 			write.call(Vector2(view.x * 0.5, view.y * 0.93), GameData.WORDS.keys, 20, GameData.COLOURS.paper)
+		var ways := ["DOWN: ", "UP: "] if not TchPad.on_a_phone() else ["", ""]
+		write.call(Vector2(view.x * 0.25, view.y * 0.09), "%sEASY %s" % [ways[0], "ON" if GameComfort.easy else "OFF"], 26, GameData.COLOURS.paper)
+		write.call(Vector2(view.x * 0.75, view.y * 0.09), "%sCOLOURS %s" % [ways[1], GameComfort.COLOURS[_colours]], 26, GameData.COLOURS.paper)
 		return
 	for i in int(GameData.HERO.hp):
 		_heart(Vector2(38 + i * 40, 40) * k, 15.0 * k, GameData.COLOURS.hurt if i < hero.hp else Color(ink, 0.35))
