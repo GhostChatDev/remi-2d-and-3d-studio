@@ -20,6 +20,7 @@ var _attack: int = -1                  # which attack that was chosen for
 
 func _init(of: GameRoom, number: int = 1) -> void:
 	room = of
+	GameStory.on = false               # it has nothing to read
 	_dice.seed = number
 	marks = [room.goal]
 

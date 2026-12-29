@@ -8,6 +8,7 @@ var held: int = 0
 
 func run() -> void:
 	GameMain.settings_file = "user://test_play.cfg"
+	GameStory.on = false               # the fight alone; the scenes: test_story.gd
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await frames(10)

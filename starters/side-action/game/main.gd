@@ -147,7 +147,7 @@ func _physics_process(_delta: float) -> void:
 				ActJuice.burst(room.goal - Vector2(0, 36), 14, GameData.COLOURS.goal)      # the great one comes when his blade is up (room.gd)
 				_end(Mode.WON, "level_up")
 				SndBand.sting("won")
-			elif pause:
+			elif pause and not room.talking():
 				_hold()
 		Mode.PAUSE when pause: _go_on()
 		Mode.PAUSE: _menu(jump)

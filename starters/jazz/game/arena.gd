@@ -7,6 +7,8 @@ const TUNE: String = "res://game/tune.res"
 
 var boss := GameBoss.new()
 var delay := GameDelay.new()
+var story := GameStory.new()
+var _buttons := Callable()             # the hero's own, while somebody talks
 
 
 func _init() -> void:
@@ -18,6 +20,7 @@ func _init() -> void:
 	add_child(boss)
 	delay.room = self
 	add_child(delay)
+	add_child(story)
 
 
 func _ready() -> void:
@@ -32,14 +35,34 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	if teaches and not delay.tapping and boss.st == "sleep" and hero.st != "dead" and absf(hero.position.x - boss.position.x) < WAKES:
+		if not story.done("before"):
+			_listen()
+			return
 		SndBand.start(TUNE)              # from its first beat: the musician counts with it
 		boss.lag = delay.lag
 		boss.wake()
+	if teaches and boss.st == "dead" and boss.t > 30 and not story.done("after"):
+		_listen()
+	if _buttons.is_valid() and not story.talking():
+		hero.control = _buttons
+		hero.set("_before", 0x3ff)       # the press that ended the talk is no jump
+		_buttons = Callable()
+
+
+## While somebody talks the hero stands.
+func _listen() -> void:
+	if not _buttons.is_valid():
+		_buttons = hero.control
+		hero.control = func() -> int: return 0
+
+
+func talking() -> bool:
+	return story.talking()
 
 
 ## Down, and a moment to see it fall.
 func reached() -> bool:
-	return hero.st != "dead" and boss.st == "dead" and boss.t > 60
+	return hero.st != "dead" and boss.st == "dead" and boss.t > 60 and (not GameStory.on or "after" in GameStory.heard and not story.talking())
 
 
 func foes_left() -> int:

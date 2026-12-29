@@ -6,6 +6,7 @@ var game: GameMain
 
 
 func run() -> void:
+	GameStory.on = false               # the fight alone; the scenes: test_story.gd
 	GameMain.settings_file = "user://test_rules.cfg"
 	DirAccess.remove_absolute(GameMain.settings_file + ".delay")
 	var list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/beats.json"))
