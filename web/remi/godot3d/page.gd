@@ -1,6 +1,6 @@
 extends Node
 ## Speaks with the 3D page of Remi Studio (web/remi/page/three.js). Only there: the start itself knows nothing of it. It is an autoload, so what was chosen is there before the land is built.
-##   the page says    {"do": "wear", "game": {...}}  (game.look "arcade": big pixels, few tones and a dark line)   {"do": "play"}   {"do": "studio"}   {"do": "move", "clip": "run"}   {"do": "turn", "by": 12.0}   {"do": "loud", "on": true}
+##   the page says    {"do": "wear", "game": {...}}  (game.look "arcade": big pixels and a dark line)   {"do": "play"}   {"do": "studio"}   {"do": "move", "clip": "run"}   {"do": "turn", "by": 12.0}   {"do": "loud", "on": true}
 ##   the game says    {"e": "ready"}   {"e": "mode", "mode": "won", "coins": 7}   {"e": "worn"}   {"e": "level", "level": 1}
 
 const WHO: Dictionary = {"mira": "res://art/hero.glb", "wanderer": "res://remi/people/wanderer.glb", "bram": "res://remi/people/bram.glb", "ysa": "res://remi/people/ysa.glb"}
@@ -12,14 +12,12 @@ const LEVELS: Array[Dictionary] = [{"scale": 1.0, "shadow": true}, {"scale": 0.7
 const FEWEST: float = 40.0               # pictures a second: below that it goes one step down
 const LOOK: float = 2.0                  # seconds for one verdict
 
-## The arcade look, over the whole picture and under the buttons of the game: LINES dots from top to bottom, TONES steps of each colour, a dark line
-## where a bright thing meets a darker one.
+## The arcade look, over the whole picture and under the buttons of the game: LINES dots from top to bottom, and a dark line
+## where a bright thing meets a darker one. The colours stay as they are: in fewer tones the sky and the lamplight at night broke into stripes.
 const LINES: float = 240.0
-const TONES: float = 7.0
 const ARCADE: String = """shader_type canvas_item;
 uniform sampler2D screen : hint_screen_texture, filter_nearest;
 uniform float lines = 240.0;
-uniform float tones = 7.0;
 float luma(vec3 c) { return dot(c, vec3(0.3, 0.6, 0.1)); }
 void fragment() {
 	vec2 size = 1.0 / SCREEN_PIXEL_SIZE;
@@ -33,7 +31,7 @@ void fragment() {
 	over = max(over, luma(textureLod(screen, cell + vec2(0.0, step.y), 0.0).rgb) - luma(c));
 	over = max(over, luma(textureLod(screen, cell - vec2(0.0, step.y), 0.0).rgb) - luma(c));
 	if (over > 0.22) c = mix(c, vec3(0.07, 0.03, 0.10), 0.9);
-	COLOR = vec4(floor(c * tones + 0.5) / tones, 1.0);
+	COLOR = vec4(c, 1.0);
 }"""
 
 var _page: JavaScriptObject = null
@@ -171,7 +169,6 @@ func look(on: bool) -> void:
 	paint.shader = Shader.new()
 	paint.shader.code = ARCADE
 	paint.set_shader_parameter("lines", LINES)
-	paint.set_shader_parameter("tones", TONES)
 	glass.material = paint
 	arcade.add_child(glass)
 	add_child(arcade)
