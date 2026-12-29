@@ -1,18 +1,18 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 167,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 170,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
-00 = 00-START-HERE.md | whole file 3427 tokens | Start here: how to use the 2D and 3D Game Studio
-00 - | lines 11-61 | 1679 tokens | What is in the box
-00 - | lines 62-67 | 106 tokens | Setup, once (about 10 minutes)
-00 - | lines 68-81 | 569 tokens | Make a game (every game)
-00 - | lines 82-90 | 327 tokens | Golden rules for you
-00 - | lines 91-104 | 174 tokens | The order (short)
-00 - | lines 105-110 | 124 tokens | Reuse it for the next game
-00 - | lines 111-115 | 130 tokens | What Ghost Code cannot check for you
+00 = 00-START-HERE.md | whole file 3477 tokens | Start here: how to use the 2D and 3D Game Studio
+00 - | lines 11-62 | 1729 tokens | What is in the box
+00 - | lines 63-68 | 106 tokens | Setup, once (about 10 minutes)
+00 - | lines 69-82 | 569 tokens | Make a game (every game)
+00 - | lines 83-91 | 327 tokens | Golden rules for you
+00 - | lines 92-105 | 174 tokens | The order (short)
+00 - | lines 106-111 | 124 tokens | Reuse it for the next game
+00 - | lines 112-116 | 130 tokens | What Ghost Code cannot check for you
 
 01 = 01-GAME-BRIEF-TEMPLATE.md | whole file 3446 tokens | Game brief (template)
 01 §1 | lines 9-17 | 117 tokens | 1. Basics
@@ -647,7 +647,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 44 §6 | lines 67-70 | 120 tokens | 6. Safe for the person
 44 §7 | lines 71-75 | 79 tokens | 7. Not proven
 
-45 = 45-PAINTED-DUEL-FORMULA.md | whole file 2403 tokens | 45. The painted duel adventure: the formula of a whole game
+45 = 45-PAINTED-DUEL-FORMULA.md | whole file 2414 tokens | 45. The painted duel adventure: the formula of a whole game
 45 §1 | lines 5-15 | 245 tokens | 1. The formula on one page
 45 §2 | lines 16-38 | 578 tokens | 2. The duel
 45 §3 | lines 39-47 | 254 tokens | 3. The crowd
@@ -658,4 +658,17 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 45 §8 | lines 78-89 | 170 tokens | 8. In this order
 45 - | lines 90-95 | 96 tokens | Not proven
 45 - | lines 96-103 | 130 tokens | Ready prompt (steps 1 to 4)
+
+46 = 46-PAINTED-TALE-STUDY.md | whole file 2845 tokens | 46. The painted tale: how such a game looks, sounds and tells
+46 §1 | lines 5-14 | 211 tokens | 1. The formula on one page
+46 §2 | lines 15-32 | 463 tokens | 2. The picture
+46 §3 | lines 33-48 | 329 tokens | 3. People
+46 §4 | lines 49-66 | 304 tokens | 4. Elements: matter first, then colour
+46 §5 | lines 67-77 | 282 tokens | 5. Rooms
+46 §6 | lines 78-100 | 504 tokens | 6. Story
+46 §7 | lines 101-107 | 140 tokens | 7. Sound
+46 §8 | lines 108-113 | 123 tokens | 8. Menus
+46 §9 | lines 114-124 | 162 tokens | 9. In this order
+46 - | lines 125-130 | 116 tokens | Not proven
+46 - | lines 131-137 | 105 tokens | Ready prompt (step 1)
 ```

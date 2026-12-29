@@ -58,6 +58,7 @@ This project turns Ghost Code into a small game studio. It makes 2D games, 2.5D 
 | 43 Hero from pictures | One picture of a hero, cut by Python into pieces that do every move. | Step 7, when the hero is painted and seen from the side. |
 | 44 Godot tools for AI | Which tool in tools/godot for which moment, and the working loop. | From the first line of code on, when an AI builds the game. |
 | 45 Painted duel formula | What a finished painted duel adventure taught us: duels, crowds, two heroes, the first minute, in numbers. | Steps 1 to 4 of an action adventure with sword or staff. |
+| 46 Painted tale study | How such a game looks, sounds and tells: light, line, people, elements, rooms, story, menus, in numbers. | Before the first picture and the first word of a painted adventure. |
 
 ## Setup, once (about 10 minutes)
 1. In Ghost Code, make a new project. Name it "Game Studio" (or any name you like).

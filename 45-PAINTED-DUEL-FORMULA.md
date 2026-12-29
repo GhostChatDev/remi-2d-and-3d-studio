@@ -1,6 +1,6 @@
 # 45. The painted duel adventure: the formula of a whole game
 
-What one finished game of ours taught us: a painted 2D action adventure with two heroes, four stories, 45 rooms and 96 fights, liked best by the person who plays it. Recipe 03 in 18 is the plan of such a game; this page is what was found while building it. Take the method and the numbers. Names, figures, places and tunes of your game are your own (10). Lengths are body heights of the hero, times are steps, 60 a second.
+What one finished game of ours taught us: a painted 2D action adventure with two heroes, four stories, 45 rooms and 96 fights, liked best by the person who plays it. Its picture, people, story and sound: 46. Recipe 03 in 18 is the plan of such a game; this page is what was found while building it. Take the method and the numbers. Names, figures, places and tunes of your game are your own (10). Lengths are body heights of the hero, times are steps, 60 a second.
 
 ## 1. The formula on one page
 

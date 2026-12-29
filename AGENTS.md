@@ -2,7 +2,7 @@
 
 **New project: one command.** With Godot 4.7, here: `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. In 15 seconds there is a small whole game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its own AGENTS.md says what to change where and which sections to read next. `castle` starts the first row of table A, `side-action` for the next four, `endless-run` for a runner, `run-shoot` for run-and-gun, `sneak-shoot` from above, `duel` for a 2D fighter, `adventure` for 3D, `jazz` for a boss; `-- list` shows all. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
 
-This studio is a handbook (00 to 45) and tested code (`proof/`) for original 2D and 3D games, together about 150,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
+This studio is a handbook (00 to 46) and tested code (`proof/`) for original 2D and 3D games, together about 150,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
 
 ## How to read
 1. Find your kind of game in table A and your job in table B. Read those sections, nothing else.
@@ -16,7 +16,7 @@ This studio is a handbook (00 to 45) and tested code (`proof/`) for original 2D 
 | Castle to explore, metroidvania | 42 A5, 38 §1-4, 36 §1 | action draw feel sprite rig sound test | `castle` |
 | Roguelite, new run every time | 42 A5, 38 §5-7, 36 §1 | action draw feel sprite rig sound test | `castle` |
 | Blade action | 42 A4, 37 part B, 36 §1-2 | action draw feel sprite rig sound test | `blade` |
-| Painted combo action RPG | 18 recipe 3, 45 §1-3, 36 §1-2 | combo tale paint world action feel sound test | `reed_yard`, `reed_village` |
+| Painted combo action RPG | 18 recipe 3, 45 §1-3, 46 §1-3 | combo tale paint world action feel sound test | `reed_yard`, `reed_village` |
 | Run-and-gun | 42 A3, 37 part A, 36 §1 | action draw feel sprite rig sound test | `rungun` |
 | 2D fighter | 42 A2, 32 §1-3 | fight rig sprite sound test | `street` |
 | 3D fighter | 42 A1, 32 §1-3, 33 §1-4 | fight rig sound test | `arena` |
