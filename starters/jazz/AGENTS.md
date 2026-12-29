@@ -2,6 +2,9 @@
 
 A Godot 4.7 boss fight on the beat: a jazz musician in three parts. It is in gray boxes: play it, and make it feel right, before any art.
 
+## First: play it
+Three parts, three warnings: horn up or leaning back, guard just before it lands; foot up, jump. Say how the parry feels before any art.
+
 ## Commands (in this folder; on Windows Godot's `_console.exe`)
 | | |
 |---|---|
