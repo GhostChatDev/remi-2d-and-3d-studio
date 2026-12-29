@@ -45,6 +45,7 @@ test('a copy of the studio as one file', { skip }, async (t) => {
       const [, figure] = f.match(/^((?:showcase\/[^/]+\/art|proof\/arcade\/kit\/paint\/cast)\/[^/]+\/)(figure\.json|paint\.webp)$/) || [];
       if (f === 'starters/jazz/game/tune.res') return ['starters/jazz/game/tune.txt', 'proof/arcade/kit/sound/tools/make_sounds.gd'];      // tools/studio.gd makes it for a new game
       if (/^starters\/jazz\/art\/boss\.(png|json)$/.test(f)) return ['starters/jazz/game/boss_body.gd', 'starters/jazz/game/boss_moves.gd', 'proof/arcade/kit/draw/tools/draw.gd'];      // tools/studio.gd paints it for a new game
+      if (/^starters\/sneak-shoot\/(art\/\w+\.glb|sound\/\w+\.wav)$/.test(f)) return ['make.py', 'clayglb.py', 'people.py', 'things.py', 'sounds.py'].map((n) => 'starters/sneak-shoot/tools/sculpt/' + n).concat('tools/pictures/figure/clay.py');      // tools/studio.gd makes them for a new game
       if (place) return [place + 'place.txt', 'tools/pictures/place.py'];
       if (figure) return [figure + 'figure.txt', 'tools/pictures/pnt_make.py'];
       if (band) return [band + '.txt', 'proof/arcade/kit/sound/tools/make_sounds.gd'];

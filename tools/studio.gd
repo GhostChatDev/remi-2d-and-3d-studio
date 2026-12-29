@@ -146,6 +146,7 @@ func _new(kind: String, folder: String, title: String, wanted: Array = [], remi:
 		remi.dress(folder)
 		for problem: String in remi.problems:
 			_say(false, problem)
+	_sculpt(folder)
 	if red > 0 or not _readable(folder) or (remi != null and not _baked(folder, remi)):
 		print("NEW: FAIL. The game is made, but it can not be read")
 		return 1
@@ -179,6 +180,24 @@ func _paint(folder: String) -> void:
 			made = true
 	if made:
 		_run([_job(folder, "import", ["--import"])])
+
+
+## The same for figures and sounds of clay (tools/sculpt of a starter): a copy of the studio as one file has only the code they are made from. It needs python3 with numpy.
+func _sculpt(folder: String) -> void:
+	var maker := folder.path_join("tools/sculpt/make.py")
+	if not FileAccess.file_exists(maker) or (_has(folder.path_join("art"), "glb") and _has(folder.path_join("sound"), "wav")):
+		return
+	var out: Array = []
+	for python: String in ["python3", "python"]:
+		out.clear()
+		if OS.execute(python, [maker], out, true) == 0:
+			print("made  figures and sounds")
+			return
+	_say(false, "figures and sounds: this copy of the studio has only the code they are made from. It needs python3 with numpy: python3 -m pip install numpy\n" + "".join(out))
+
+
+func _has(folder: String, kind: String) -> bool:
+	return Array(DirAccess.get_files_at(folder)).any(func(f: String) -> bool: return f.get_extension() == kind)
 
 
 ## A new room from words: tools/level.gd draws it, here the place behind it is baked and the test player is sent through.
