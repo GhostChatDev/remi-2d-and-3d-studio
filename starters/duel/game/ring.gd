@@ -426,3 +426,8 @@ func shows_health(hud: GameHud) -> bool:
 func _bar(hud: GameHud, from: float, y: float, way: float, long: float, high: float, part: float, colour: Color) -> void:
 	var w := roundf(long * clampf(part, 0.0, 1.0))
 	hud.draw_rect(Rect2(from if way > 0.0 else from - w, y, w, high), colour)
+
+
+## The room and what one must see of it are made for a wide picture: it stays so on a phone held upright.
+func upright() -> int:
+	return 0

@@ -13,6 +13,12 @@ func run() -> void:
 			check(one.land[z].length() == one.land[0].length() and one.things[z].length() == one.land[0].length(), "%s: row %d is as long as the others" % [isle, z])
 			for x in one.things[z].length():
 				check(one.things[z][x] == "." or one.land[z][x] != "~", "%s: %s stands on ground, not in the water (%d, %d)" % [isle, one.things[z][x], x, z]) if one.things[z][x] != "." and one.land[z][x] == "~" else null
+	for view: Vector2 in [Vector2(1280, 2770), Vector2(1560, 720), Vector2(1280, 720)]:       # a phone upright and on its side, a PC
+		var k := GameMain.scale_of(view)
+		for words: String in ["THE VERY LONG NAME OF A GAME THAT SOMEBODY GAVE IT", GameData.WORDS.won, GameData.WORDS.again]:
+			var size := GameMain.fitted(ThemeDB.fallback_font, words, int(76 * k), view.x * 0.94)
+			check(size > 20 and ThemeDB.fallback_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= view.x * 0.96, "'%s' fits between the sides of %s" % [words, view])
+		check((38 + GameData.HERO.hp * 40 + 96) * k < view.x, "hearts and coins stand beside each other in %s" % view)
 	game = load("res://game/main.tscn").instantiate()
 	game.no_stop = true
 	root.add_child(game)

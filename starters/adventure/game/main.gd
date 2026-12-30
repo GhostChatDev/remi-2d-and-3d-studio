@@ -51,6 +51,7 @@ func _ready() -> void:
 	ActInput.setup()
 	TchPad.begin({"play": {"move": "stick", "buttons": GameData.THUMBS}, "menu": {"move": "stick", "buttons": [["A", "OK"]]}})
 	TchPad.use("off")
+	TchPad.turns = false                 # words and camera know an upright phone too
 	add_child(_sun)
 	add_child(_sky)
 	var over := CanvasLayer.new()
@@ -234,16 +235,29 @@ func _end(how: String) -> void:
 	TchPad.use("off")
 
 
+## How large words and hearts are. An upright phone is high, but they must fit between its sides.
+static func scale_of(view: Vector2) -> float:
+	return maxf(minf(view.y / 720.0, view.x / 480.0), 0.6)
+
+
+## This size of letters, or a smaller one with which the words are at most so wide: none is ever cut off at the sides.
+static func fitted(font: Font, text: String, size: int, most: float) -> int:
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return size if wide <= most else int(size * most / wide)
+
+
 ## Drawn like everything else: flat, with the thin dark line.
 func _draw_hud() -> void:
 	var font := ThemeDB.fallback_font
 	var view := hud.size
-	var k := maxf(view.y / 720.0, 0.6)
+	var k := scale_of(view)
 	var ink: Color = GameData.COLOURS.ink
-	var write := func(at: Vector2, text: String, size: int, colour: Color) -> void:
-		var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size * k)).x
-		hud.draw_string_outline(font, at - Vector2(wide * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size * k), int(maxf(size * 0.16, 5) * k), ink)
-		hud.draw_string(font, at - Vector2(wide * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size * k), colour)
+	var write := func(at: Vector2, text: String, size: int, colour: Color, room: float = 0.94) -> void:
+		size = int(size * k)
+		size = fitted(font, text, size, view.x * room)
+		var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		hud.draw_string_outline(font, at - Vector2(wide * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, int(maxf(size * 0.16, 7 * k)), ink)
+		hud.draw_string(font, at - Vector2(wide * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, colour)
 	if mode == "show":
 		return
 	if mode == "title":
@@ -252,10 +266,14 @@ func _draw_hud() -> void:
 		if fmod(_t, 1.2) < 0.8:
 			write.call(Vector2(view.x * 0.5, view.y * 0.80), GameData.WORDS.begin_touch if TchPad.on_a_phone() else GameData.WORDS.begin, 32, GameData.COLOURS.light)
 		if not TchPad.on_a_phone():
-			write.call(Vector2(view.x * 0.5, view.y * 0.93), GameData.WORDS.keys, 20, GameData.COLOURS.paper)
+			var keys: PackedStringArray = GameData.WORDS.keys.split("     ", false)
+			var rows := 1 if view.x > view.y else ceili(keys.size() / 2.0)
+			for i in rows:                                          # upright: two and two below each other
+				var words := "     ".join(keys if rows == 1 else keys.slice(i * 2, i * 2 + 2))
+				write.call(Vector2(view.x * 0.5, view.y * 0.93 - (rows - 1 - i) * 30.0 * k), words, 20, GameData.COLOURS.paper)
 		var ways := ["DOWN: ", "UP: "] if not TchPad.on_a_phone() else ["", ""]
-		write.call(Vector2(view.x * 0.25, view.y * 0.09), "%sEASY %s" % [ways[0], "ON" if GameComfort.easy else "OFF"], 26, GameData.COLOURS.paper)
-		write.call(Vector2(view.x * 0.75, view.y * 0.09), "%sCOLOURS %s" % [ways[1], GameComfort.COLOURS[_colours]], 26, GameData.COLOURS.paper)
+		write.call(Vector2(view.x * 0.25, view.y * 0.09), "%sEASY %s" % [ways[0], "ON" if GameComfort.easy else "OFF"], 26, GameData.COLOURS.paper, 0.45)
+		write.call(Vector2(view.x * 0.75, view.y * 0.09), "%sCOLOURS %s" % [ways[1], GameComfort.COLOURS[_colours]], 26, GameData.COLOURS.paper, 0.45)
 		if on_a_pc():
 			var next: String = " (next start)" if sharper() != (RenderingServer.get_current_rendering_method() == "forward_plus") else ""
 			write.call(Vector2(view.x * 0.5, view.y * 0.18), "LEFT: FSR 2.2 %s%s" % ["ON" if sharper() else "OFF", next], 22, GameData.COLOURS.paper)

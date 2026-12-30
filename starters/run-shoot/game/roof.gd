@@ -265,3 +265,8 @@ func _draw_front(c: Node2D) -> void:
 	c.draw_rect(Rect2(goal + Vector2(-14, -8), Vector2(28, 2)), place.colour(5))
 	for i in 9:
 		c.draw_rect(Rect2((goal + Vector2(sin(clock * 0.05 + i * 0.7) * (1.0 + i * 0.5), -12.0 - i * 5)).round(), Vector2(2, 4)), Color(place.colour(6), 0.5 - i * 0.05))
+
+
+## The room and what one must see of it are made for a wide picture: it stays so on a phone held upright.
+func upright() -> int:
+	return 0

@@ -8,6 +8,8 @@ extends Node2D
 ##   room.answer(place, 1.0)                             a blow or a landing: light runs over the stones, dust flies, chains swing, water rings
 ##   FxFeel.of(hero).lit.connect(room.answer)            every great blow by itself
 ##   room.level = true                                   a camera that rises over a lake: near and far rise together
+##   room.fill(Vector2i(288, 624))                       a picture of another size than it was painted for, in an upright window: by itself under an
+##                                                       ActPixelView.narrowest. Far and near stay together as they were painted
 ## `back` lies behind the actors, `front` before them; both are Node2D and may hold things of your own. How a place is written: StgBake.
 ## A camera of your own: call at_camera(rect) in every step. Colours come from the ramps of the place only; whole pixels only.
 
@@ -29,6 +31,7 @@ var problems: Array[String] = []
 var view := Rect2i(0, 0, 480, 270)     # what is seen of the world
 var colours: ImageTexture
 var level: bool = false                # near and far go up and down as one: every shore stays on the water it stands in
+var _painted: Vector2i                 # the picture it was painted for
 var _by_hand: bool = false
 var _pulse := Vector4.ZERO
 var _pulse_age: int = PULSE
@@ -79,6 +82,7 @@ func _init() -> void:
 func _build(json: Dictionary, texture_of: Callable) -> void:
 	data = json
 	view.size = Vector2i(json.picture[0], json.picture[1])
+	_painted = view.size
 	light = StgLight.new(json.light)
 	var im := Image.create_empty(16, json.ramps.size(), false, Image.FORMAT_RGB8)
 	for r: Array in json.ramps.values():
@@ -118,6 +122,41 @@ func _build(json: Dictionary, texture_of: Callable) -> void:
 				layer.node.z_index = WET
 	at_camera(Rect2(view))
 	_by_hand = false
+
+
+func _enter_tree() -> void:
+	var of := ActPixelView.of(self)
+	if of != null:
+		if not of.sized.is_connected(_sized.bind(of)):
+			of.sized.connect(_sized.bind(of))
+		_sized(of)
+
+
+func _sized(of: ActPixelView) -> void:
+	fill(of.size if of.taller() > 0 else _painted)
+
+
+## Shows it in a picture of this size.
+func fill(size: Vector2i) -> void:
+	if size == view.size:
+		return
+	for l in layers:
+		if l.has("dust"):
+			l.node.spread(Vector2(size) / Vector2(view.size))
+		elif l.has("node") and l.node is Polygon2D:
+			var high: float = l.water[1] if l.has("water") else float(size.y)
+			l.node.polygon = [Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, high), Vector2(0, high)]
+	view.size = size
+	light.changed = true
+
+
+## Where the corner would be if the picture had the size it was painted for: in the middle of this one, the feet at the same height, never out of the room.
+func _eye() -> Vector2:
+	if view.size == _painted:
+		return view.position
+	var more := Vector2(view.size - _painted) * Vector2(0.5, ActCamera.FEET / ActCamera.LINES)
+	var most := Vector2(Vector2i(data.size[0], data.size[1]) - _painted).max(Vector2.ZERO)
+	return (Vector2(view.position) + more).round().clamp(Vector2.ZERO, most)
 
 
 ## Water behind the actors reads the finished picture; who reads it again before them (FxWet, water in front) needs a fresh copy.
@@ -198,12 +237,16 @@ func at_camera(rect: Rect2) -> void:
 
 func _stand(rect: Rect2) -> void:
 	view.position = Vector2i((rect.position + Vector2(0.01, 0.01)).floor())
-	light.camera_at(view.position)
+	var eye := _eye()
+	var off := view.position - Vector2i(eye)
+	light.camera_at(view.position, eye)
 	if level:
 		light.air.y = 0.0
 	var clock := Engine.get_physics_frames()
 	for l in layers:
-		var to := Vector2i((Vector2(view.position) * float(l.depth)).round())
+		var to := Vector2i((eye * float(l.depth)).round()) + off
+		if l.front and l.depth > 1.0:               # grass before everybody grows from the lower edge, however high the picture is
+			to.y = roundi(eye.y * l.depth) - (view.size.y - _painted.y)
 		if level:
 			to.y = view.position.y
 		if l.drift != 0.0 and not ActJuice.calm:

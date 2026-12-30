@@ -22,6 +22,12 @@ const PAD: float = 1.95                  # the cross or stick
 const GAP: float = 2.0                   # points between two buttons of a column
 const LEAST: float = 22.5                # no button beside the picture is smaller, in points (radius)
 const COLUMN: int = 5                    # more do not fit above each other
+const TALL: float = 1.12                 # an upright phone has room under the picture: everything is so much bigger there,
+const TALL_SMALL: float = 0.86
+const LIFT: float = 40.0                 # so many points higher, where a thumb lies and no home bar is,
+const WIDE: float = 1.08                 # sideways: a little bigger, and
+const IN: float = 12.0                   # so many points in from the corner, where a thumb bends by itself
+const TALL_MORE: Array[Vector2] = [Vector2(-2.6, -2.5), Vector2(-0.91, -3.64), Vector2(1.28, -3.52), Vector2(-2.6, -4.6), Vector2(0.2, -5.5)]     # the extra ones stand above the four, away from the stick
 const REACH: float = 2.9                 # a thumb this near the middle of the cross still means it
 
 
@@ -61,11 +67,14 @@ static func columns(beside: float) -> int:
 
 ## view: size of the picture; point: how many of its units make one point. Gives {"pad": {"at", "r"} or {}, "buttons": [{"name", "code", "word", "at", "r"}]}
 static func place(layout: Dictionary, view: Vector2, point: float) -> Dictionary:
-	var u := BIG * point
 	var beside: float = layout.get("beside", 0.0)
+	var tall := beside <= 0.0 and view.y > view.x * 1.25
+	var u := BIG * point * (TALL if tall else WIDE if beside <= 0.0 else 1.0)
+	var lift := LIFT * point if tall else IN * point if beside <= 0.0 else 0.0
+	var side := lift if not tall else 0.0
 	var edge := 1.5 * point if beside > 0.0 else minf(0.35 * u, view.x * 0.02)
 	var shape: String = layout.get("shape", "diamond")
-	var middle := view - Vector2.ONE * (edge + (2.6 if shape == "diamond" else 2.25) * u)
+	var middle := view - Vector2.ONE * (edge + (2.6 if shape == "diamond" else 2.25) * u) - Vector2(side, lift)
 	var buttons: Array[Dictionary] = []
 	var ring := 0
 	for b: Array in layout.get("buttons", []) + [["START", ""]]:
@@ -83,13 +92,13 @@ static func place(layout: Dictionary, view: Vector2, point: float) -> Dictionary
 		elif SHAPES[shape].has(b[0]):
 			at = middle + SHAPES[shape][b[0]] * u
 		else:
-			r = u * SMALL
-			at = middle + Vector2.from_angle(deg_to_rad(RING[ring])) * RING_FAR * u
+			r = u * (TALL_SMALL if tall else SMALL)
+			at = middle + (TALL_MORE[ring] if tall else Vector2.from_angle(deg_to_rad(RING[ring])) * RING_FAR) * u
 			ring += 1
 		buttons.append({"name": b[0], "code": CODES[b[0]], "word": b[1], "at": at, "r": r})
 	var pad := {}
 	if layout.get("move", "cross") != "":
-		pad = {"at": Vector2(edge + (PAD + 0.45) * u, view.y - edge - (PAD + 0.45) * u), "r": PAD * u}
+		pad = {"at": Vector2(edge + side + (PAD + 0.45) * u, view.y - edge - lift - (PAD + 0.45) * u), "r": PAD * u}
 		if beside > 0.0:
 			var r := minf(PAD * u, beside * 0.5 * point - edge)
 			pad = {"at": Vector2(edge + r, view.y - 8.0 * edge - r), "r": r}

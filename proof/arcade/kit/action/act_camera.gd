@@ -4,6 +4,7 @@ extends Camera2D
 ## Rooms: it stays inside the room of the hero and slides over to the next one. `position` is the top left corner of the picture.
 ## Size and smoothness come from the ActPixelView it stands in; without one set them by hand. A picture of pixels: it stands on
 ## whole ones. Smooth: also between two, as the actors do. All px below are those of 180 lines; a taller picture has more of them.
+## On an upright window the picture is higher (ActPixelView.narrowest): the feet stay in the same part of it, and speeds as they were.
 
 signal room_changed(index: int)
 
@@ -20,6 +21,8 @@ const RISE_SPEED: int = 4          # px a step it moves to the height of a new f
 
 var size: Vector2i = SIZE
 var smooth: bool = false
+var below: int = 0                 # px under a room that a picture grown in height may show: the game paints ground there
+var _taller: int = 0               # px the picture is higher than it was made
 var target: ActBody = null
 var rooms: Array[Rect2i] = []      # empty: `limits` alone
 var room: int = -1
@@ -52,6 +55,9 @@ func _enter_tree() -> void:
 	if view_ != null:
 		size = view_.size
 		smooth = view_.smooth
+		_taller = view_.taller()
+		if not view_.sized.is_connected(_sized.bind(view_)):
+			view_.sized.connect(_sized.bind(view_))
 	_look_through.call_deferred()
 
 
@@ -61,6 +67,11 @@ func _look_through() -> void:
 	if is_inside_tree() and enabled and ActWorld.camera == self:
 		make_current()
 		_show()
+
+
+func _sized(view_: ActPixelView) -> void:
+	size = view_.size
+	_taller = view_.taller()
 
 
 func _exit_tree() -> void:
@@ -74,7 +85,7 @@ func view() -> Rect2i:
 
 ## How many px of this picture are one px of a picture of 180 lines.
 func unit() -> float:
-	return size.y / LINES
+	return (size.y - _taller) / LINES
 
 
 ## Follows this hero from now on, at once.
@@ -155,14 +166,14 @@ func _look_far(feel: ActFeel) -> void:
 
 
 func _wanted() -> Vector2:
-	var at := Vector2(target.drawn_at().x + _look - size.x / 2, _y - FEET * unit())
+	var at := Vector2(target.drawn_at().x + _look - size.x / 2, _y - FEET * unit() - roundf(_taller * FEET / LINES))
 	if _held > 0.0:                        # composed, but the hero never leaves the picture
 		at = at.lerp(_place, smoothstep(0.0, 1.0, _held))
 		at.x = clampf(at.x, target.drawn_at().x - size.x * 0.88, target.drawn_at().x - size.x * 0.12)
 	var inside := lock if lock.has_area() else (rooms[room] if room >= 0 else _limits())
 	if inside.has_area():
 		at.x = clampf(at.x, inside.position.x, maxi(inside.end.x - size.x, inside.position.x))
-		at.y = clampf(at.y, inside.position.y, maxi(inside.end.y - size.y, inside.position.y))
+		at.y = clampf(at.y, inside.position.y, maxi(inside.end.y + (below if _taller > 0 else 0) - size.y, inside.position.y))
 	return at
 
 

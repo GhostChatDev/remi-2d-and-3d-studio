@@ -6,10 +6,14 @@ extends Node
 ##   view.fills = true                                    pixels that fill every window all the same: where a number of them does not fit, a
 ##                                                        window pixel between two of them is a mix of both. Take it for 480 x 270
 ##   ActPixelView.new(Vector2i(1920, 1080))                                                 painted: smooth
+##   view.narrowest = 288                                 on an upright window (a phone held as one reads) it shows less to the sides, down to so many px, and
+##                                                        grows in height until all is filled; also for pixels. Whoever stands in it: ActCamera.below, StgRoom
 ## Pixels: each one becomes a square of n x n window pixels, the rest is a dark edge, everything stands on whole pixels.
 ## Smooth (from 540 lines on, or the second value): it fills the window, and camera and actors also stand between two pixels.
 ## An ActCamera in `world` takes size and smoothness from here.
 ## `world` moves with the camera, `hud` stands still.
+
+signal sized
 
 const SIZE: Vector2i = Vector2i(320, 180)
 const SMOOTH_LINES: int = 540
@@ -18,6 +22,7 @@ const FILL: Shader = preload("act_fill.gdshader")
 var size: Vector2i
 var smooth: bool
 var fills: bool = false: set = _set_fills
+var narrowest: int = 0: set = _set_narrowest
 var world: Node2D
 var hud: CanvasLayer
 var small: SubViewport
@@ -25,10 +30,13 @@ var edge: Color = Color("#07070c")
 var _layer: CanvasLayer
 var _back: ColorRect
 var _picture: TextureRect
+var _asked: Vector2i                         # the size it was made with, while it has grown in height
+var _grown: bool = false
 
 
 func _init(picture: Vector2i = SIZE, is_smooth: bool = picture.y >= SMOOTH_LINES) -> void:
 	size = picture
+	_asked = picture
 	smooth = is_smooth
 	small = SubViewport.new()
 	small.size = size
@@ -76,6 +84,25 @@ func _ready() -> void:
 	fit()
 
 
+func _set_narrowest(px: int) -> void:
+	narrowest = px
+	if is_inside_tree():
+		fit()
+
+
+## The size of the picture in an upright window: from square on it gets narrower, and as high as the window asks for.
+static func upright_for(window: Vector2i, picture: Vector2i, narrowest_: int) -> Vector2i:
+	if narrowest_ <= 0 or window.x <= 0 or window.y <= window.x:
+		return picture
+	var wide := clampi(roundi(float(picture.x) * window.x / window.y * 0.5) * 2, mini(narrowest_, picture.x), picture.x)
+	return Vector2i(wide, maxi(ceili(float(wide) * window.y / window.x * 0.5) * 2, picture.y))
+
+
+## So many px it is higher now than it was made: 0, but for an upright window.
+func taller() -> int:
+	return size.y - _asked.y if _grown else 0
+
+
 ## The view a node is in, or null.
 static func of(node: Node) -> ActPixelView:
 	while node != null and not node is ActPixelView:
@@ -90,10 +117,20 @@ static func scale_for(window: Vector2i, picture: Vector2i = SIZE) -> int:
 
 func fit() -> void:
 	var win := get_window().size
+	if narrowest > 0 or _grown:
+		if not _grown:
+			_asked = size
+		var now := upright_for(win, _asked, narrowest)
+		_grown = now != _asked
+		if now != size:
+			size = now
+			small.size = size
+			sized.emit()
 	var stretch := get_viewport().get_screen_transform().get_scale()   # the project stretches its canvas; take that back
 	if stretch.x <= 0.0:
 		stretch = Vector2.ONE
-	var px := Vector2(size) * (minf(float(win.x) / size.x, float(win.y) / size.y) if smooth or fills else float(scale_for(win, size)))
+	var each := Vector2(win) / Vector2(size)
+	var px := Vector2(size) * (maxf(each.x, each.y) if taller() > 0 else minf(each.x, each.y) if smooth or fills else float(scale_for(win, size)))
 	var at := ((Vector2(win) - px) * 0.5).floor()
 	_picture.size = px / stretch
 	_picture.position = at / stretch

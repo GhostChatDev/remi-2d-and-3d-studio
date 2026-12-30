@@ -262,3 +262,8 @@ static func sign_of(c: CanvasItem, rows: Array, middle: Vector2, colour: Color, 
 		for x in rows[y].length():
 			if rows[y][x] == "#":
 				c.draw_rect(Rect2((middle + (Vector2(x, y) - middle_of) * k).round(), Vector2(k, k)), colour.lerp(Color.WHITE, 0.55 if y < 2 else 0.0))
+
+
+## The room and what one must see of it are made for a wide picture: it stays so on a phone held upright.
+func upright() -> int:
+	return 0

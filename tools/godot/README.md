@@ -61,7 +61,7 @@ Ask `help` for the keys: the lists that the apps get are short on purpose. `help
 | `help` | The full text for a tool or one op, with keys and an example. Ask it before you guess. | tool, op |
 | `handbook` | How to make a good game. Ask routes for your job; read only those. | find, read, routes |
 | `studio` | Makes a new game that plays, checks it, adds kits and foes. | kinds, new (r), check (r), add (r), kits, kit_add, shelf, shelf_add (r) |
-| `project` | Settings, keys, autoloads, files, text search, import, export. | info, get, set, inputs, input_set, input_remove, autoload_set, autoload_remove, files, search, import (r), broken (r), exports, export (r) |
+| `project` | Settings, keys, autoloads, files, text search, import, export. | info, get, set, inputs, input_set, input_remove, autoload_set, autoload_remove, files, search, rename, import (r), broken (r), exports, export (r) |
 | `script` | GDScript and shaders. check after every change: all errors and warnings in seconds, also a method that no class has. outline before you read a file. | check (r), outline, uses, rename (r) |
 | `docs` | The manual of the installed Godot. Look here when you are not sure of a name. | class, member, search |
 | `scene` | Scenes: look, build, change, check. Steps are like {"do":"add","type":"Sprite2D","name":"Body","in":"Hero","set":{"position":[0,-8]}}. | tree, get, new (r), edit (r), check (r) |

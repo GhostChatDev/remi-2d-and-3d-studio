@@ -251,3 +251,8 @@ func _word(c: Node2D, middle: Vector2, text: String, colour: Color) -> void:
 	c.draw_set_transform(middle, 0.0, Vector2(2, 2))
 	ActText.write(c, Vector2.ZERO, text, colour, true)
 	c.draw_set_transform(Vector2.ZERO)
+
+
+## The room and what one must see of it are made for a wide picture: it stays so on a phone held upright.
+func upright() -> int:
+	return 0

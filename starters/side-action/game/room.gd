@@ -3,6 +3,8 @@ extends Node2D
 ## The room from GameData.ROOM: walls, foes, the light at the goal, and the buttons that are shown to whoever needs them. Behind it stands the place
 ## (place.gd, baked into art/place): one light that also falls on hero, foes and walls, and lamps, cloth, dust and water that answer every blow.
 
+const UNDER: int = 11                  # rows of ground painted under the room, for a phone held upright: the thumbs lie there
+
 var place := StgRoom.open(GameData.PLACE)
 var map: ActMap
 var hero: GameHero
@@ -26,9 +28,14 @@ func _init() -> void:
 	goal = map.spawn("G")
 	hero = _who()
 	camera = ActCamera.new()
+	camera.below = UNDER * GameData.TILE if upright() > 0 else 0
 	front.draw.connect(_draw_front.bind(front))
 	add_child(place)
 	add_child(map)
+	if upright() > 0:
+		var under := Node2D.new()
+		under.draw.connect(_draw_under.bind(under))
+		map.add_child(under)
 	add_child(front)
 	for thing: Dictionary in GameData.THINGS:
 		things.append(GameThing.at(thing, GameData.TILE))
@@ -56,6 +63,11 @@ func _ready() -> void:
 		place.light_on(who)
 	FxFeel.of(hero).lit.connect(place.answer)              # a great blow: light runs over the stones
 	hero.moved.connect(_felt)
+
+
+## A phone held upright: so many px wide the picture is there at least, and as high as the phone (ActPixelView.narrowest). 0: it stays as it is.
+func upright() -> int:
+	return 288
 
 
 ## Another kind of game may bring a hero with rules of his own.
@@ -152,6 +164,14 @@ func _tile(canvas: Node2D, m: ActMap, cell: Vector2i, kind: int, at: Vector2) ->
 		canvas.draw_rect(Rect2(at, Vector2(t, 3)), place.colour(5))
 		canvas.draw_rect(Rect2(at, Vector2(t, 1)), place.colour(7))
 	return true
+
+
+## The ground goes on under the room, wherever its lowest row is ground.
+func _draw_under(c: Node2D) -> void:
+	for x in map.cols:
+		if map.kind(x, map.rows - 1) == ActMap.SOLID:
+			for y in range(map.rows, map.rows + UNDER):
+				_tile(c, map, Vector2i(x, y), ActMap.SOLID, Vector2(x, y) * map.tile)
 
 
 ## A round light of whole px, flat, without a soft edge.

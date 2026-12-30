@@ -17,6 +17,7 @@ func run() -> void:
 	await _test_smooth()
 	await _test_rooms()
 	await _test_fills()
+	await _test_upright()
 
 
 func _open(size: Vector2i) -> void:
@@ -133,3 +134,28 @@ func _test_fills() -> void:
 func _part() -> float:
 	var px := view._picture.size * view.get_viewport().get_screen_transform().get_scale() / Vector2(view.get_window().size)
 	return maxf(px.x, px.y)
+
+
+## A phone held upright: the picture grows in height and fills it, the feet stay in their part of it, and back it is as it was.
+func _test_upright() -> void:
+	var made := Vector2i(480, 270)
+	check(ActPixelView.upright_for(Vector2i(844, 390), made, 288) == made and ActPixelView.upright_for(Vector2i(390, 844), made, 0) == made, "a wide window, or a game that does not ask for it: the picture stays")
+	for window: Vector2i in [Vector2i(390, 844), Vector2i(360, 640), Vector2i(768, 1024), Vector2i(1000, 1010)]:
+		var now := ActPixelView.upright_for(window, made, 288)
+		check(now.x >= 288 and now.x <= 480 and now.y >= 270 and absf(float(now.y) / now.x - float(window.y) / window.x) < 0.01, "%s: %s has the shape of the window" % [window, now])
+	await _open(made)
+	view.fills = true
+	var unit := cam.unit()
+	view.narrowest = 288
+	root.size = Vector2i(390, 844)
+	await frames(2)
+	check(view.size == Vector2i(288, 624) and view.small.size == view.size and cam.size == view.size and view.taller() == 354, "upright: picture and camera agree %s" % view.size)
+	check(is_equal_approx(cam.unit(), unit), "speeds stay as they were")
+	await _walk(90)
+	near((body.drawn_at().y - cam.position.y) / 624.0, 0.644, 0.01, "the feet stand in the same part of it")
+	var shown := Rect2(view._picture.position, view._picture.size)
+	check(shown.grow(0.5).encloses(view._back.get_rect()), "no dark edge: %s round %s" % [shown, view._back.get_rect()])
+	root.size = Vector2i(1366, 768)
+	await frames(2)
+	check(view.size == made and cam.size == made and view.taller() == 0, "turned back it is as it was")
+	await _close()

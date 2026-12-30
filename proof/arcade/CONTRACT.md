@@ -55,6 +55,8 @@ Sizes in px of a small picture: 320 x 180, whole-number scaling, unless the game
 ```
 ActPixelView.new(size)    the picture inside the window; `world` is where the game puts its nodes. Up to 539 lines sharp pixels, whole numbers; from 540 lines smooth: camera and actors
                           also stand between two pixels (ActBody.drawn_at()), the rules never do. ActCamera in `world` takes size and smoothness from it; look-ahead, feet line, shake and sparks are the same part of any picture
+view.narrowest = 288      a phone held upright: less to the sides, down to so many px, and as high as the phone; no dark bands. ActCamera.below: px of ground the game paints under a room
+                          for it; StgRoom fills it by itself. 0 (as made): the whole wide picture as a band. See `upright()` in starters/side-action/game/room.gd
 ActStep                   whole-step freeze for everyone: ActStep.freeze(steps), ActStep.running() -> bool. Actors skip their step while frozen.
                           ActStep.slow(steps, speed 0..1): slow motion in whole steps with ease
 ActHero (CharacterBody2D) movement from an ActFeel resource: run, variable jump, coyote, buffer, corner help, dash, dash jump, air dash, wall slide, wall kick, double jump, ledge, ladder; each can be switched off. States with a cancel table. signals for sound
@@ -241,6 +243,7 @@ A touch screen becomes controller 1: a game that plays with a controller plays w
                        "beside": cross and buttons stand in the black edge beside the picture (96 for a 320 x 180 game, 75 for 480 x 270); "top": pause lower, under a portrait
 TchPad.use("menu")     another layout of the same game.json; a name that is not there shows nothing (menus with buttons of their own)
 TchPad.word_of(JOY_BUTTON_X) -> String     the word on that thumb button, for hints
+TchPad.turns = false   the game fills an upright phone too: nobody is asked to turn it
 TchPad.on() -> bool    fingers are playing: do not catch the mouse. A finger beside the buttons (look) comes as InputEventMouseMotion, device TchPad.SWIPE
 ```
 

@@ -20,12 +20,14 @@ func _draw() -> void:
 				_big(Vector2(middle.x, 33), game.word("begin"), 1.0, col.goal if game.clock / 30 % 2 == 0 else col.ink)
 				ActText.write(self, Vector2(middle.x, 47), game.word("keys"), col.ink, true)
 				return
-			draw_rect(Rect2(0, 36, picture.x, 88), Color(col.line, 0.7))
+			var keys := _lines(game.word("keys"), picture.x - 16.0)
+			var more := ActText.H * keys.count("\n")
+			draw_rect(Rect2(0, 36, picture.x, 88 + more), Color(col.line, 0.7))
 			_big(Vector2(middle.x, 46), ProjectSettings.get_setting("application/config/name"), 5.0, col.ink)
 			_big(Vector2(middle.x, 86), game.word("begin"), 2.0, col.goal if game.clock / 30 % 2 == 0 else col.ink)
-			ActText.write(self, Vector2(middle.x, 108), game.word("keys"), col.soft, true)
+			ActText.write(self, Vector2(middle.x, 108), keys, col.soft, true)
 			if not GameCast.of("heroes").is_empty():
-				ActText.write(self, Vector2(middle.x, 118), "UP AND DOWN: WHO PLAYS  < %s >" % (GameCast.playing if GameCast.playing != "" else "FIRST").to_upper(), col.ink, true)
+				ActText.write(self, Vector2(middle.x, 118 + more), "UP AND DOWN: WHO PLAYS  < %s >" % (GameCast.playing if GameCast.playing != "" else "FIRST").to_upper(), col.ink, true)
 			return
 		GameMain.Mode.WON: _words(game.room.says_end(true), "%d.%d S    %s" % [game.clock / 60, game.clock % 60 / 6, game.word("again")], col.goal)
 		GameMain.Mode.LOST:
@@ -50,6 +52,19 @@ func _draw() -> void:
 	if game.combo_left > 0 and game.combo > 1 and game.mode != GameMain.Mode.WON:
 		_big(Vector2(picture.x - 44, 44), str(game.combo), 5.0 if game.combo_left > 54 else 4.0, col.goal)
 		_big(Vector2(picture.x - 44, 78), "HITS", 2.0, col.goal)
+
+
+## Words with wide gaps between them, in as many lines as a narrow picture needs.
+static func _lines(text: String, wide: float) -> String:
+	var out := ""
+	var line := ""
+	for part in text.split("    ", false):
+		if line != "" and ActText.width(line + "    " + part) > wide:
+			out += line + "\n"
+			line = part
+		else:
+			line += ("    " if line != "" else "") + part
+	return out + line
 
 
 func menu_box() -> Rect2:

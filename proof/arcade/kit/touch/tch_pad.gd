@@ -6,6 +6,7 @@ extends CanvasLayer
 ##   TchPad.finish()                                  away with it
 ## A tap is held for HOLD steps, so a game that only looks 60 times a second never misses it. A thumb may slide from button to button.
 
+const NEAR: float = 1.6                  # radii from its middle a finger still means a button; the nearest one counts
 const HOLD: int = 3                      # steps a press lasts at least
 const SWIPE: int = 77                    # device number of mouse moves made by a finger that looks around
 const LOOK: float = 1.6                  # px of mouse for one point of finger
@@ -15,6 +16,8 @@ const INK := Color("#f6f0ff")
 const LIT := Color("#ffc65c")
 
 static var fingers: bool = false         ## the player uses the screen with fingers
+static var big: float = 1.0               ## how large the buttons are; begin() or use() of a layout takes it, resized() at once
+static var turns: bool = true             ## asks to turn an upright phone; false for a game whose picture fills it upright too
 static var _one: TchPad
 static var _asked: String = "play"
 
@@ -55,6 +58,12 @@ static func on_a_phone() -> bool:
 		# no JavaScriptBridge.eval: a page with a strict policy forbids it
 		return bool(JavaScriptBridge.get_interface("window").matchMedia("(pointer: coarse)").matches)
 	return OS.has_feature("mobile")
+
+
+## The player has chosen another size.
+static func resized() -> void:
+	if is_instance_valid(_one):
+		_one._arrange()
 
 
 static func finish() -> void:
@@ -100,7 +109,7 @@ func _ready() -> void:
 	_face.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_face.draw.connect(_draw_face)
 	add_child(_face)
-	get_viewport().size_changed.connect(_arrange)
+	get_viewport().size_changed.connect(_arrange.bind(true))
 	_arrange()
 
 
@@ -119,15 +128,17 @@ static func point_of(view: Vector2, window: Vector2, density: float) -> float:
 	return minf(view.x / maxf(window.x / maxf(density, 1.0), 1.0), minf(view.x / 360.0, view.y / 300.0))
 
 
-func _arrange() -> void:
+## A browser changes its window while thumbs lie on the glass (its bar comes and goes): then nobody lets go.
+func _arrange(same: bool = false) -> void:
 	if not is_inside_tree():
 		return
-	let_go()
+	if not same:
+		let_go()
 	var view := get_viewport().get_visible_rect().size
 	point = point_of(view, Vector2(get_window().size), DisplayServer.screen_get_scale())
 	layout = layouts.get(_asked, {})
-	spots = TchLayout.place(layout, view, point) if not layout.is_empty() else {"pad": {}, "buttons": []}
-	if not spots.pad.is_empty():
+	spots = TchLayout.place(layout, view, point * big) if not layout.is_empty() else {"pad": {}, "buttons": []}
+	if not spots.pad.is_empty() and _thumb == Vector2.ZERO:
 		_middle = spots.pad.at
 	visible = fingers
 	_face.queue_redraw()
@@ -157,11 +168,12 @@ func _input(event: InputEvent) -> void:
 			_touch(event.index, event.position)
 		else:
 			_lift(event.index)
-		if _held.has(event.index):
+		if _held.has(event.index) and _held[event.index].kind != "free":
 			get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and _held.has(event.index):
 		_slide(event.index, event.position, event.relative)
-		get_viewport().set_input_as_handled()
+		if _held[event.index].kind != "free":
+			get_viewport().set_input_as_handled()
 	elif event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION and visible and not layout.is_empty():
 		_mouse_of_finger(event)
 
@@ -184,13 +196,13 @@ func _mouse_of_finger(event: InputEventMouse) -> void:
 
 func what_is_at(at: Vector2) -> Dictionary:
 	var best := {}
-	var near := 1.3
+	var near := NEAR
 	for b: Dictionary in spots.buttons:
 		var far: float = at.distance_to(b.at) / b.r
 		if far < near:
 			near = far
 			best = {"kind": "button", "code": b.code}
-	if best.is_empty() and not spots.pad.is_empty() and at.distance_to(spots.pad.at) < TchLayout.REACH * TchLayout.BIG * point:
+	if best.is_empty() and not spots.pad.is_empty() and at.distance_to(spots.pad.at) < spots.pad.r * TchLayout.REACH / TchLayout.PAD:
 		return {"kind": "pad"}
 	return best
 
@@ -198,8 +210,7 @@ func what_is_at(at: Vector2) -> Dictionary:
 func _touch(finger: int, at: Vector2) -> void:
 	var what := what_is_at(at)
 	if what.is_empty():
-		if layout.get("look", false):
-			_held[finger] = {"kind": "look"}
+		_held[finger] = {"kind": "look" if layout.get("look", false) else "free"}      # it may still slide onto a button
 		return
 	if what.kind == "pad":
 		for f: int in _held:
@@ -222,6 +233,11 @@ func _slide(finger: int, at: Vector2, by: Vector2) -> void:
 			m.device = SWIPE
 			m.relative = by / point * LOOK * get_viewport().get_final_transform().get_scale()
 			Input.parse_input_event(m)
+		"free":
+			var what := what_is_at(at)
+			if not what.is_empty():
+				_held.erase(finger)
+				_touch(finger, at)
 		"button":
 			var what := what_is_at(at)
 			var code: int = what.get("code", -1)
@@ -340,7 +356,7 @@ func _draw_face() -> void:
 		if b.word != "":
 			_write(b.name, b.at + Vector2(0, 0.58 * r), r * 0.32, 0.6)
 	var view := _face.size
-	if view.y > view.x and _clock < TURN_STEPS:
+	if turns and view.y > view.x and _clock < TURN_STEPS:
 		var seen := clampf((TURN_STEPS - _clock) / 40.0, 0.0, 0.95)
 		var at := Vector2(view.x * 0.5, view.y * 0.24)                    # below hearts and coins, which stand along the top
 		_plate(TURN, at, 15.0 * point, seen)

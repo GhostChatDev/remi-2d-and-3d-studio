@@ -23,4 +23,16 @@ func run() -> void:
 		room.at_camera(Rect2(0, camera, 200, 120))
 		var seen := room.layers.map(func(l: Dictionary) -> float: return room.light.at(l).y - l.shift.y)
 		check(seen[0] == seen[1] and seen[0] == 64.0 - camera * 0.2, "camera at %d: the light is seen at one height for all layers: %s" % [camera, seen])
+	# a picture that has grown for an upright window: from the floor all stands where it stood, more is seen above
+	var before := func(y: int) -> Color:
+		room.fill(Vector2i(200, 120))
+		return at.call(y, 120)
+	var tall := func(y: int) -> Color:
+		room.fill(Vector2i(100, 240))
+		room.at_camera(Rect2(50, 40, 100, 240))
+		return StgView.picture(room, Rect2i(20, y, 1, 1)).get_pixel(0, 0)
+	for world: int in [170, 176, 199, 201]:
+		check(before.call(world - 120) == tall.call(world - 40), "grown in height: at %d of the world the same colour as before" % world)
+	room.fill(Vector2i(200, 120))
+	check(room.view.size == Vector2i(200, 120) and at.call(55, 120) == room.colour(5), "and back")
 	room.free()

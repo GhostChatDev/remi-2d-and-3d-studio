@@ -1,10 +1,11 @@
 // The project itself: its settings, inputs, autoloads, files, the import and the export.
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { BROKEN } from '../lib/broken.mjs';
 import * as exports from '../lib/exports.mjs';
-import { glob, walk } from '../lib/files.mjs';
+import { glob, store, walk } from '../lib/files.mjs';
 import { shown } from '../lib/log.mjs';
+import { res } from '../lib/paths.mjs';
 import { ask, change } from '../lib/settings.mjs';
 import { fileOf } from '../lib/uids.mjs';
 import { FROM, Misread, Refusal, count, meant } from '../lib/words.mjs';
@@ -112,6 +113,37 @@ function search(ctx, { text, match = '**', pattern = false }) {
   return out.length ? `${out.join('\n')}\n${count(out.length, 'line')}` : `Nothing has "${text}"${match === '**' ? '' : ` in ${match}`}.`;
 }
 
+/** One file gets another name or folder. What Godot keeps beside it (.import, .uid) goes along, so it is the same file for Godot when it comes back. */
+function rename(ctx, { path: from, to }) {
+  const [old, fresh] = [ctx.toWrite(from), ctx.toWrite(to)];
+  const [was, now] = [res(ctx.project, old), res(ctx.project, fresh)];
+  const stat = statSync(old, { throwIfNoEntry: false });
+  if (!stat) throw new Refusal(`There is no file ${from}.${meant(from, walk(ctx.project))}`);
+  if (!stat.isFile()) throw new Refusal(`${from} is a folder. This renames one file at a time; op=files shows what is in it.`);
+  if (was === now) throw new Refusal(`${from} already has this name.`);
+  for (const path of [was, now]) {
+    if (/^res:\/\/kit\//i.test(path)) throw new Refusal('kit/ stays as it is: its files are the same in every game.');
+    if (path === 'res://project.godot') throw new Refusal('Without project.godot there is no project; it keeps its name.');
+    if (/\.(import|uid)$/.test(path)) throw new Refusal('.import and .uid belong to the file beside them and go along with it. Rename that one.');
+  }
+  const there = statSync(fresh, { throwIfNoEntry: false });
+  if (there && !(there.ino === stat.ino && was.toLowerCase() === now.toLowerCase())) throw new Refusal(`${to} is there already${there.isDirectory() ? ' and is a folder: say the name of the file too' : '. Give that one another name first; nothing is written over'}.`);
+  const own = existsSync(`${old}.import`) && readFileSync(`${old}.import`, 'utf8');
+  const uid = existsSync(`${old}.uid`) ? readFileSync(`${old}.uid`, 'utf8').trim() : /uid="(uid:\/\/\w+)"/.exec(own || (/\.(tscn|tres)$/.test(old) ? readFileSync(old, 'utf8').slice(0, 400) : ''))?.[1];
+  try {
+    mkdirSync(dirname(fresh), { recursive: true });
+    renameSync(old, fresh);
+    for (const end of ['.import', '.uid']) if (existsSync(old + end)) renameSync(old + end, fresh + end);
+  } catch (error) { throw new Refusal(`Can not rename ${from}: ${error.code ?? error.message}`); }
+  if (own) store(`${fresh}.import`, own.replaceAll(`"${was}"`, `"${now}"`));
+  const end = (path) => new RegExp(`${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w./-])`);
+  const names = [end(was), ...(uid ? [end(uid)] : [])];
+  const users = walk(ctx.project).filter((f) => TEXTS.test(f) && !f.endsWith('.import') && join(ctx.project, f) !== fresh && names.some((n) => n.test(readFileSync(join(ctx.project, f), 'utf8'))));
+  return [`${was} is now ${now}.`,
+    users.length ? `Still asking for ${was}: ${users.slice(0, 10).join(', ')}${users.length > 10 ? ` and ${users.length - 10} more` : ''}. Put another file there under the old name, or change these.` : 'No scene or script names it by its path.',
+    `Back again: project op=rename path=${now.slice(6)} to=${was.slice(6)}`].join('\n');
+}
+
 async function doImport(ctx, { again = false }) {
   const errors = await ctx.imported({ force: again });
   if (errors === null) return 'Nothing new since the last import. All again: again=true';
@@ -152,6 +184,12 @@ export default {
     autoload_remove: { says: 'Takes an autoload out; the file stays.', args: { name: NAME }, example: { name: 'Game' }, breaks: true, run: autoloadRemove },
     files: { says: 'Files with sizes.', args: { match: { type: 'string', says: 'only like this: *.tscn, game/**, **/*.{gd,tscn}' }, from: FROM }, example: { match: 'game/**' }, reads: true, run: files },
     search: { says: 'Lines that have a text, big or small letters alike.', args: { text: { type: 'string', says: 'what to look for', required: true }, match: { type: 'string', says: 'only in files like this' }, pattern: { type: 'boolean', says: 'text is a regular expression' }, from: FROM }, example: { text: 'move_and_slide', match: '*.gd' }, reads: true, run: search },
+    rename: {
+      says: 'Gives one file another name or folder, and keeps its .import and .uid.',
+      more: 'For whoever has no file tools: put the old hero aside (art/hero.glb.starter) and a new art/hero.glb in its place. It never writes over a file, and never touches kit/. Scenes and scripts that name the old file stay as they are and are listed.',
+      args: { path: { type: 'string', says: 'the file as it is called now', required: true }, to: { type: 'string', says: 'its new name, with the folder', required: true } },
+      example: { path: 'art/hero.glb', to: 'art/hero.glb.starter' }, breaks: true, run: rename,
+    },
     import: { says: 'Lets Godot import pictures, sounds and class names, when something is new. Other tools do it by themselves.', args: { again: { type: 'boolean', says: 'also when nothing is new' } }, example: {}, runs: true, run: doImport },
     broken: BROKEN,
     exports: { says: 'Export presets, where they go, and whether their templates are there.', args: {}, example: {}, reads: true, run: exports.list },

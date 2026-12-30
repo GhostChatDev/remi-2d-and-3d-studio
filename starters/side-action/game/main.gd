@@ -19,6 +19,7 @@ var menu: Array[String] = ["GO ON", "START AGAIN", "SOUND", "MUSIC", "LESS MOTIO
 var comfort := GameComfort.new()
 var menu_at: int = 0
 var settings: Dictionary = {"SOUND": 8, "MUSIC": 6, "LESS MOTION": 0, "EASY": 0, "COLOURS": 0}      # volumes 0..10
+var _page: bool = false               # the page of Remi Studio has its own buttons for thumbs, and its own place for the picture
 var _rested: int = 0                  # steps since the last change of mode
 
 
@@ -46,7 +47,8 @@ func _ready() -> void:
 	view.world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	hud.game = self
 	view.hud.add_child(hud)
-	if not OS.has_feature("web") or JavaScriptBridge.get_interface("window").RemiPage == null:      # the page of Remi Studio has its own buttons for thumbs
+	_page = OS.has_feature("web") and JavaScriptBridge.get_interface("window").RemiPage != null
+	if not _page:
 		TchPad.begin({"play": {"move": "cross", "buttons": GameData.THUMBS}, "menu": {"move": "cross", "buttons": [["A", "OK"]]}})
 		TchPad.use("off")
 	add_child(comfort)
@@ -82,6 +84,8 @@ func build() -> void:
 	if room != null:
 		room.free()
 	room = _room()
+	view.narrowest = 0 if _page else room.upright()        # a phone held upright: the picture grows in height
+	TchPad.turns = view.narrowest == 0
 	view.world.add_child(room)
 	room.hero.control = func() -> int: return 0        # waits on the title
 	room.hero.connected_hit.connect(func(move: String, result: String) -> void:

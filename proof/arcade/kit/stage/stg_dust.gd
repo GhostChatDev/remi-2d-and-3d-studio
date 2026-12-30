@@ -29,6 +29,12 @@ static func make(room_: StgRoom, about: Dictionary) -> StgDust:
 	return d
 
 
+## The picture has another size now: they lie as thick everywhere.
+func spread(by: Vector2) -> void:
+	for i in motes.size():
+		motes[i] *= by
+
+
 ## The place in the world where mote i is seen now: always the one inside the picture.
 func world_of(i: int) -> Vector2:
 	var v := Vector2(room.view.position)

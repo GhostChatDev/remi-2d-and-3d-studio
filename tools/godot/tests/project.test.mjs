@@ -157,3 +157,42 @@ test('import and export: what is broken is red, what is made is really there', a
   assert.match(await good(project, 'export', { preset: 'Web', to: 'build/web/index.html' }), /index\.wasm [\d.]+ MB/);
   assert.ok(readdirSync(join(project, 'build', 'web')).includes('index.html'));
 });
+
+test('rename: a file gets another name, what Godot keeps beside it goes along, and nothing is lost', async () => {
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const project = make({ 'art/hero.png': png, 'art/hero.png2': 'x', 'game/a.gd': 'extends Node\nvar p := load("res://art/hero.png")\n', 'game/b.gd': 'extends Node\nvar p := "res://art/hero.png2"\n', 'kit/x/x.gd': 'extends Node\n' });
+  await good(project, 'import');
+  const kept = read(project, 'art/hero.png.import'), id = read(project, 'game/a.gd.uid');
+  const uid = /uid:\/\/\w+/.exec(kept)[0];
+  const said = await good(project, 'rename', { path: 'art/hero.png', to: 'art/hero.png.starter' });
+  assert.match(said, /art\/hero\.png is now res:\/\/art\/hero\.png\.starter\.\nStill asking for res:\/\/art\/hero\.png: game\/a\.gd\. /);
+  assert.match(said, /path=art\/hero\.png\.starter to=art\/hero\.png$/);
+  assert.deepEqual(readFileSync(join(project, 'art/hero.png.starter')), png);
+  assert.ok(!existsSync(join(project, 'art/hero.png')) && !existsSync(join(project, 'art/hero.png.import')));
+  await good(project, 'rename', { path: 'res://art/hero.png.starter', to: 'art/hero.png' });
+  assert.equal(read(project, 'art/hero.png.import'), kept);
+  await good(project, 'rename', { path: 'art/hero.png', to: 'art/new/knight.png' });
+  await good(project, 'import');
+  assert.ok(read(project, 'art/new/knight.png.import').includes(uid) && read(project, 'art/new/knight.png.import').includes('source_file="res://art/new/knight.png"'), 'imported anew under the same uid');
+  await good(project, 'rename', { path: 'game/a.gd', to: 'game/c.gd' });
+  assert.equal(read(project, 'game/c.gd.uid'), id);
+});
+
+test('rename: what it does not do', async () => {
+  const project = make({ 'art/a.txt': 'a', 'art/b.txt': 'b', 'kit/x/x.gd': 'extends Node\n' });
+  const to = (from, name, says) => no(1, says, project, 'rename', { path: from, to: name });
+  await to('art/a.txt', 'art/b.txt', /there already.*nothing is written over/);
+  await to('art/a.txt', 'art', /is a folder/);
+  await to('art', 'pictures', /is a folder/);
+  await to('art/a.tx', 'art/c.txt', /no file art\/a\.tx\..*art\/a\.txt/);
+  await to('art/a.txt', 'art/a.txt', /already has this name/);
+  await to('art/a.txt', '../a.txt', /not inside the project/);
+  await to('../f1/project.godot', 'x', /not inside the project/);
+  await to('art/a.txt', '.godot/a.txt', /belongs to Godot/);
+  await to('kit/x/x.gd', 'game/x.gd', /kit\/ stays/);
+  await to('art/a.txt', 'kit/x/a.txt', /kit\/ stays/);
+  await to('project.godot', 'p.godot', /keeps its name/);
+  await to('art/a.txt', 'art/b.txt.uid', /belong to the file beside them/);
+  await no(2, /to/, project, 'rename', { path: 'art/a.txt' });
+  assert.equal(read(project, 'art/a.txt') + read(project, 'art/b.txt'), 'ab');
+});

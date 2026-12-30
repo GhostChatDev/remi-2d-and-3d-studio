@@ -168,8 +168,9 @@ func steps_at(world: Vector2) -> int:
 
 
 ## The corner of the picture in the world, in every step.
-func camera_at(corner: Vector2) -> void:
-	_corner = (corner * float(data.depth)).round()
+## eye: the same for a picture of the size the room was painted for (StgRoom.fill).
+func camera_at(corner: Vector2, eye: Vector2 = corner) -> void:
+	_corner = (eye * float(data.depth)).round() + corner - eye
 	air = _corner - corner
 
 

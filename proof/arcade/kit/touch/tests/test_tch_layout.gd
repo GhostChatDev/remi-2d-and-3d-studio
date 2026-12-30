@@ -9,6 +9,7 @@ func run() -> void:
 	for shape: String in TchLayout.SHAPES:
 		for screen: String in SCREENS:
 			_look(shape, screen, SCREENS[screen])
+	_comfort()
 	check(TchLayout.problems({"beside": 75, "buttons": FULL}).size() == 1, "too many for one column is named")
 	check(TchLayout.problems({"buttons": FULL}).is_empty(), "a full layout has no problems")
 	check(TchLayout.problems({"buttons": [["Q", "NO"]]}).size() == 1 and TchLayout.problems({"buttons": [["A", ""], ["A", ""]]}).size() == 1 and TchLayout.problems({"move": "wheel"}).size() == 1 and TchLayout.problems({"move": "cross", "buttons": [["UP", "DRINK"]]}).size() == 1, "wrong ones are named")
@@ -19,6 +20,21 @@ func run() -> void:
 	check(eight == ["right", "right+down", "down", "left+down", "left", "left+up", "up", "right+up"], "eight ways: %s" % str(eight))
 	check(TchLayout.ways(Vector2(60, 55), r, true) == ["right"] and TchLayout.ways(Vector2(-20, -70), r, true) == ["up"], "four ways: never two at once")
 	check(TchLayout.ways(Vector2(10, 12), r, false).is_empty(), "a resting thumb means nothing")
+
+
+## A thumb lies a little inside the corner: nothing of cross and buttons at the very edge, and upright the home bar stays free.
+func _comfort() -> void:
+	for screen: String in ["phone", "phone upright"]:
+		var view: Vector2 = SCREENS[screen]
+		var p := TchLayout.place({"move": "cross", "buttons": [["A", ""], ["B", ""], ["X", ""], ["Y", ""], ["LB", ""]]}, view, 1.0)
+		var all: Array = p.buttons.filter(func(b: Dictionary) -> bool: return b.name != "START") + [p.pad]
+		var low := INF
+		var least := INF
+		for b: Dictionary in all:
+			low = minf(low, view.y - b.at.y - b.r)
+			least = minf(least, b.r * 2.0)
+		check(low >= (44.0 if screen == "phone upright" else 12.0) and least >= 48.0, "%s: %.0f points free below, the smallest %.0f points wide" % [screen, low, least])
+		check(p.pad.at.x + p.pad.r + 20.0 < all.reduce(func(m: float, b: Dictionary) -> float: return minf(m, b.at.x - b.r) if b != p.pad else m, INF), "%s: the two thumbs do not meet" % screen)
 
 
 func _look(shape: String, screen: String, points: Vector2) -> void:
