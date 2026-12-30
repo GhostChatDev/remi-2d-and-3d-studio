@@ -3,6 +3,9 @@ extends Node2D
 ## What the five throw: ink, water and ice, coins, stolen flame, cold light. All of it is strokes of one brush (tdu_stroke.gdshader), each matter with its own colours and its own way to move.
 ## Only picture: where a shot is and whom it hits the rules say.
 
+const SCRAP: float = 230.0             ## px: a stroke shorter than this is not painted
+
+
 class Stroke:
 	var line: PackedVector2Array
 	var wide: float
@@ -159,17 +162,18 @@ func puff_ring(at: Vector2) -> void:
 
 
 ## Somebody comes down like a sack of stones: the dust is pressed out along the floor to both sides, splinters jump.
-func slam(at: Vector2) -> void:
+## big: 1 for the last fall of a fight, less for any other.
+func slam(at: Vector2, big: float = 1.0) -> void:
 	for side: float in [-1.0, 1.0]:
 		var from := at + Vector2(side * 70.0, -2.0)
-		_line(from, from + Vector2(side * 330.0, -16.0), 30.0, Color("6b4b3a"), 15, 3)
-		_line(from, from + Vector2(side * 300.0, -12.0), 15.0, Color("f0d2a4"), 12, 3)
-		_line(from + Vector2(side * 10.0, -10.0), from + Vector2(side * 190.0, -74.0), 13.0, Color("d8ae7e"), 11, 3)
-	for i in 6 if ActJuice.calm else 18:
+		_line(from, from + Vector2(side * 330.0, -16.0) * big, 30.0 * big, Color("6b4b3a"), 15, 3)
+		_line(from, from + Vector2(side * 300.0, -12.0) * big, 15.0 * big, Color("f0d2a4"), 12, 3)
+		_line(from + Vector2(side * 10.0, -10.0), from + Vector2(side * 190.0, -74.0) * big, 13.0 * big, Color("d8ae7e"), 11, 3)
+	for i in int((6 if ActJuice.calm else 18) * big):
 		var side := _dice.randf_range(-1.0, 1.0)
 		var b := Bit.new()
 		b.at = at + Vector2(side * 130.0, 0)
-		b.v = Vector2(side * 12.0, _dice.randf_range(-19.0, -7.0))
+		b.v = Vector2(side * 12.0, _dice.randf_range(-19.0, -7.0)) * sqrt(big)
 		b.size = _dice.randf_range(4.0, 9.0)
 		b.colour = [Color("8a5a3a"), Color("d9a970"), Color("4b3026")][i % 3]
 		b.lives = _dice.randi_range(20, 34)
@@ -363,6 +367,28 @@ func _hands(f: TduFighter) -> void:
 		was[2].line = line
 
 
+static func _long(line: PackedVector2Array) -> float:
+	var sum := 0.0
+	for i in line.size() - 1:
+		sum += line[i].distance_to(line[i + 1])
+	return sum
+
+
+## His blow is sent back: the stroke that it painted breaks and flies off with it, nothing of it stays in the air.
+func breaks(f: TduFighter, away: Vector2) -> void:
+	var was: Array = _trail[f.body.who] if not _trail[f.body.who].is_empty() else _last[f.body.who]
+	if was.size() < 3 or was[1].age >= was[1].lives:
+		return
+	var line: PackedVector2Array = was[1].line
+	for i in line.size():
+		if i % 3 == 0:
+			drops(line[i], away * _dice.randf_range(4.0, 11.0) + Vector2(0, -3), 2, was[2].colour)
+	strokes.erase(was[1])
+	strokes.erase(was[2])
+	for one: Stroke in [was[1], was[2]]:              # and nothing more is painted on it
+		one.age = 10
+
+
 ## A new stroke begins: the last one of the same hand dries at once, so two never stand in each other's way.
 func _dries(was: Array) -> void:
 	for i in range(1, mini(was.size(), 3)):
@@ -408,7 +434,7 @@ func _pencil(f: TduFighter) -> void:
 		var arm := f.tip() - hold
 		was[3].append([hold, arm.angle(), arm.length()])
 		var line := _soft(smooth_line(was[3]))
-		if line.size() > 1 and line[0].distance_to(line[-1]) < 90.0:       # a thrust goes there and back on one line: that is no bow
+		if line.size() > 1 and (line[0].distance_to(line[-1]) < 90.0 or _long(line) < SCRAP):       # a thrust goes there and back on one line: that is no bow; nor is a scrap that would hang in the air
 			line = PackedVector2Array()
 		was[1].line = line
 		was[2].line = line

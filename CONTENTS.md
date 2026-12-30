@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 171,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 172,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -616,7 +616,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 41 §9 | lines 93-124 | 680 tokens | 9. Judge motion: film the move
 41 - | lines 125-135 | 167 tokens | Ready prompt (any step)
 
-42 = 42-ARCADE-RECIPES.md | whole file 3537 tokens | 42. Arcade recipes: nine games that start from the kits
+42 = 42-ARCADE-RECIPES.md | whole file 3597 tokens | 42. Arcade recipes: nine games that start from the kits
 42 A1 | lines 27-37 | 284 tokens | A1. 3D fighter
 42 A2 | lines 38-46 | 213 tokens | A2. 2D fighter
 42 A3 | lines 47-54 | 181 tokens | A3. Run-and-gun
@@ -625,7 +625,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 42 A6 | lines 73-80 | 178 tokens | A6. Monster RPG
 42 A7 | lines 81-90 | 238 tokens | A7. 3D sword adventure
 42 A8 | lines 91-100 | 203 tokens | A8. Online co-op
-42 A9 | lines 101-121 | 1063 tokens | A9. Painted duel
+42 A9 | lines 101-121 | 1124 tokens | A9. Painted duel
 42 - | lines 122-125 | 93 tokens | Not proven
 42 - | lines 126-135 | 139 tokens | Ready prompt (step 0, any arcade recipe)
 

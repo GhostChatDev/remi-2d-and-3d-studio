@@ -26,6 +26,7 @@ var fx: TduFx
 var hud: TduHud
 var counted: Dictionary = {}           ## "0 repel": how often who did what
 var shows_bars: bool = true
+var thuds: int = 0                     # how often somebody was knocked flat
 var _shown: int = 0                    # steps of the end of a match in which the winner is looked at
 var _drop: float = 0.0                 # the picture jumps with whoever comes down, 1 to 0
 var aside: float = 0.0                 ## px of 1920 that everything is seen further right: room for a menu
@@ -122,6 +123,7 @@ func _step() -> void:
 		if f.doll != null:
 			_doll(f)
 	for f in fighters:
+		_thuds(f)
 		_wins(f, fighters[1 - f.body.who])
 	for e in sim.events:
 		_happened(e)
@@ -146,6 +148,18 @@ func _told(what: String, tale: Dictionary, f: TduFighter) -> void:
 			fx.swing(f, tale.weight)
 	elif what in ["dash", "jump", "land"]:
 		signs.bits.puff(f.position, Vector2(-f.facing * (3.0 if what == "dash" else 0.5), -0.7), 0.6, "wood")
+
+
+## Knocked off his feet, and now flat on the floor: a smaller thud than that of the end.
+func _thuds(f: TduFighter) -> void:
+	if f.body.state != FightBody.State.DOWN or f.body.t != FLAT or f.doll != null or sim.finish_by >= 0:
+		return
+	thuds += 1
+	fx.slam(f.position, 0.6)
+	ActJuice.shake(0.42)
+	f.jolted()
+	SndLayers.play("land", {"weight": 4, "speed": 11.0}, f.position)
+	SndLayers.play("hit", {"weight": 2, "material": "wood"}, f.position)
 
 
 func _happened(e: Dictionary) -> void:
@@ -187,6 +201,7 @@ func _happened(e: Dictionary) -> void:
 			where = by.at(e.x, e.y) if e.get("shot", false) else Vector2((by.position.x + to.position.x) * 0.5, minf(where.y, to.position.y - TduBook.REMI * 0.45))
 			to.met_at = where
 			by.struck_by(e.level, -way.x)
+			fx.breaks(by, -way)
 			to.strikes_with(1)
 			ActStep.freeze(e.stop)
 			SndLayers.play("ring", {}, where, {"ring": RINGS[to.repels % RINGS.size()]})
@@ -314,6 +329,7 @@ func _finish() -> void:
 
 
 ## Both stay in the picture. The place wants a camera as large as its painting, so the nearer picture is a part of that: zoom and offset.
+const FLAT: int = 5                        ## steps from the end of a fall until all of him lies on the floor
 const SHOWS: int = 80                      ## steps for the winner alone, when the match is decided
 const LAST: int = 20                       ## steps everything stands still at the blow that ends a round
 const SLAM: int = 9                        ## and when he comes down

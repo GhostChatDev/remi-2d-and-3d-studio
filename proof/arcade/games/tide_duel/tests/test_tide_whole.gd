@@ -272,6 +272,22 @@ func _rows() -> void:
 	check(counts == [1, 2, 3, 1, 2], "deflects in a row are counted, and a while of quiet ends the row (%s)" % [counts])
 	s._happened({"id": "hit", "who": 1, "move": s.sim.fighters[1].data.moves[0].id, "level": 1, "x": f.body.x, "y": 900, "damage": 1})
 	check(f.row == 0, "and so does a hit (%d)" % f.row)
+	var foe := s.fighters[1]                       # knocked off his feet: one thud, when he lies flat
+	foe.body.state = FightBody.State.LAUNCHED
+	foe.body.y = 600
+	foe.body.vy = 0
+	await frames(90)
+	check(s.thuds == 1, "a fall is one thud (%d)" % s.thuds)
+	var ink := s.fx                                  # a blow that is sent back takes its stroke along
+	var line := PackedVector2Array([Vector2(0, 0), Vector2(200, 0), Vector2(400, 60)])
+	var strokes: Array = [TduFx.Stroke.new(), TduFx.Stroke.new()]
+	for one: TduFx.Stroke in strokes:
+		one.line = line
+		one.lives = 24
+		ink.strokes.append(one)
+	ink._trail[0] = [0, strokes[0], strokes[1], []]
+	ink.breaks(f, Vector2.LEFT)
+	check(not strokes[0] in ink.strokes and not strokes[1] in ink.strokes, "a blow that is sent back leaves no stroke in the air")
 	s.queue_free()
 	await frames(2)
 
