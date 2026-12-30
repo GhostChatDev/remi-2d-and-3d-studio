@@ -17,6 +17,9 @@ func _body(at: Vector2, size: Vector2i = Vector2i(12, 24)) -> ActBody:
 
 
 func run() -> void:
+	var hd := Vector2i(1920, 1080)
+	check(ActPixelView.wide_for(Vector2i(2340, 1080), hd, 2600) == 2340 and ActPixelView.wide_for(Vector2i(1170, 540), hd, 2600) == 2340, "a wide phone: the picture grows to its sides")
+	check(ActPixelView.wide_for(Vector2i(3440, 1080), hd, 2600) == 2600 and ActPixelView.wide_for(Vector2i(1024, 768), hd, 2600) == 1920 and ActPixelView.wide_for(Vector2i(2340, 1080), hd, 0) == 1920, "never wider than asked, never narrower, and not at all unasked")
 	await frames(2)
 	await _test_new_room()
 	await _test_camera()

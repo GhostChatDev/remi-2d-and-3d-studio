@@ -149,7 +149,7 @@ func step() -> void:
 
 
 func _seen() -> bool:
-	return strings.any(func(s: Dictionary) -> bool: return s.b.x > _place.corner.x - 200 and s.a.x < _place.corner.x + WldPlace.VIEW.x + 200)
+	return strings.any(func(s: Dictionary) -> bool: return s.b.x > _place.corner.x - _place.beside - 200 and s.a.x < _place.corner.x + WldPlace.VIEW.x + _place.beside + 200)
 
 
 func _draw() -> void:
@@ -160,7 +160,7 @@ func _draw() -> void:
 	var c := PackedColorArray()
 	var index := PackedInt32Array()
 	for s in strings:
-		if s.b.x < _place.corner.x - 200 or s.a.x > _place.corner.x + WldPlace.VIEW.x + 200:
+		if s.b.x < _place.corner.x - _place.beside - 200 or s.a.x > _place.corner.x + WldPlace.VIEW.x + _place.beside + 200:
 			continue
 		for t: Dictionary in s.things:
 			var b: Array = _parts[t.what]
@@ -186,7 +186,7 @@ func _draw_ropes() -> void:
 		dark = dark.lerp(_place.mist_colour, 0.30)
 	dark.a = 1.0
 	for s in strings:
-		if s.b.x < _place.corner.x - 200 or s.a.x > _place.corner.x + WldPlace.VIEW.x + 200:
+		if s.b.x < _place.corner.x - _place.beside - 200 or s.a.x > _place.corner.x + WldPlace.VIEW.x + _place.beside + 200:
 			continue
 		var line := PackedVector2Array([s.a])
 		var was := [0.0, Vector2.ZERO]                          # between two things it bends as a rope does; what the wind does to them it does to the rope
@@ -219,7 +219,7 @@ func _draw_smoke() -> void:
 	for n in _place.lights.list.size():
 		var much := _place.lights.puff(n)
 		var at: Vector2 = _place.lights.list[n].at
-		if much <= 0.0 or at.x < _place.corner.x - 100 or at.x > _place.corner.x + WldPlace.VIEW.x + 100:
+		if much <= 0.0 or at.x < _place.corner.x - _place.beside - 100 or at.x > _place.corner.x + WldPlace.VIEW.x + _place.beside + 100:
 			continue
 		_smokes = true
 		var age: float = _place.lights.list[n].age
@@ -238,7 +238,7 @@ func _draw_glow() -> void:
 	var c := PackedColorArray()
 	var index := PackedInt32Array()
 	for s in strings:
-		if s.b.x < _place.corner.x - 300 or s.a.x > _place.corner.x + WldPlace.VIEW.x + 300:
+		if s.b.x < _place.corner.x - _place.beside - 300 or s.a.x > _place.corner.x + WldPlace.VIEW.x + _place.beside + 300:
 			continue
 		for t: Dictionary in s.things:
 			if t.light < 0:

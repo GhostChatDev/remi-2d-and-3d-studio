@@ -55,7 +55,7 @@ func _go() -> void:
 			RenderingServer.force_draw(true)
 			RenderingServer.force_draw(true)
 			var shot := s.view.small.get_texture().get_image() if how.has("bare") else root.get_texture().get_image()
-			shot.resize(960, 540, Image.INTERPOLATE_BILINEAR)
+			shot.resize(roundi(shot.get_width() * 540.0 / shot.get_height()), 540, Image.INTERPOLATE_BILINEAR)
 			shot.save_jpg(out.path_join("%05d.jpg" % n), 0.85)
 		for e in s.sim.events:
 			if e.id != "whiff" and ActStep.running():

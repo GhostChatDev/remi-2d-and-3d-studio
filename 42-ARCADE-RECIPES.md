@@ -102,6 +102,8 @@ The partner of 18 (2D plans) and 31 (3D plans). The difference: here the hard pa
 ![Tide Duel: who against whom](design/arcade/tide-duel-versus.jpg)
 
 - **Feeling:** "I saw it coming, I sent it back, and then I drew the last line."
+- **On a phone:** the picture grows to the sides (`view.widest`), what is chosen has a BACK for a finger, buttons leave the glass while a card is shown. Test it with fingers only, from title to won match (`tests/test_tide_thumbs.gd`): hammering must lose, timing must win.
+- **Out of the arcade:** `node tools/alone/alone.mjs tide_duel ../tide-duel --page ../tide-page` makes the game a project and a web page (23 MB). A game says in `game.json` under `alone` what it takes from the kits.
 - **Our example:** *Tide Duel*, built whole: five fighters, three places, a boss ladder, lessons, two at one device.
 - **Heart, in this order:** 1 guard tapped just before the blow **deflects** and costs the other one posture · 2 a dodge at the last moment makes the answer harder · 3 full posture: he stands OPEN · 4 a cut then is the **finishing move**. Life is only the second bar.
 - **One row for each fighter:** five blows from the same table, reach as the drawn weapon goes, three skills on ONE button (alone, ahead, down) and a great one on a full bar, one matter (ink, water, coins, flame, light) for blade, burst and drops, one finishing move, one line before and one after.

@@ -52,6 +52,8 @@ func _enter_tree() -> void:
 	if view_ != null:
 		size = view_.size
 		smooth = view_.smooth
+		if not view_.sized.is_connected(_sized.bind(view_)):
+			view_.sized.connect(_sized.bind(view_))
 	_look_through.call_deferred()
 
 
@@ -61,6 +63,10 @@ func _look_through() -> void:
 	if is_inside_tree() and enabled and ActWorld.camera == self:
 		make_current()
 		_show()
+
+
+func _sized(view_: ActPixelView) -> void:
+	size = view_.size
 
 
 func _exit_tree() -> void:

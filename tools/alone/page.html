@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>{{title}}</title>
+<meta name="claude:search" content="{{title}}, a game that plays in the browser, on a phone with thumbs, with keys or with a controller. {{line}}">
+<link rel="icon" href="index.icon.png">
+<style>
+html, body { margin: 0; height: 100%; background: #14121f; color: #fff3d6; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+#canvas { display: block; position: fixed; inset: 0; outline: none; }
+#wait { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; background: #14121f; font: 700 17px/1.45 ui-rounded, "Nunito", system-ui, sans-serif; text-align: center; transition: opacity .4s; }
+#wait h1 { margin: 0; font-size: clamp(36px, 9vmin, 72px); letter-spacing: .02em; }
+#wait p { margin: 0; max-width: 34em; color: #d8c8b0; font-weight: 600; }
+#bar { width: min(70vw, 420px); height: 12px; background: #2c2740; transform: skewX(-20deg); }
+#bar i { display: block; height: 100%; width: 0; background: #ff9c38; }
+#turn { display: none; }
+@media (orientation: portrait) and (pointer: coarse) { #turn { display: block; color: #ffc65c; } }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">This browser can not show the game.</canvas>
+<div id="wait"><h1>{{title}}</h1><p>{{line}}</p><div id="bar"><i></i></div><p id="says" role="status">loading</p><p id="turn">Turn the phone on its side</p></div>
+<script src="index.js"></script>
+<script>
+(function () {
+  const sizes = /*sizes*/{}, wait = document.getElementById('wait'), bar = document.querySelector('#bar i'), says = document.getElementById('says');
+  const all = Object.values(sizes).reduce((n, s) => n + s[1], 0), plain = window.fetch.bind(window); let had = 0;
+  const stop = (why) => { console.error(why); says.textContent = 'It does not start here: ' + (why && why.message || why) + '. Any browser of the last two years will do.'; };
+  // Engine and game lie here packed. Godot asks for them by their old names and gets them unpacked; some hosts unpack them on the way already.
+  window.fetch = async (what, how) => {
+    const name = String(what && what.url || what).split('?')[0].split('/').pop(), one = sizes[name];
+    if (!one) return plain(what, how);
+    const got = await plain(one[0], how);
+    if (!got.ok) throw new Error(one[0] + ' did not come (' + got.status + ')');
+    const reader = got.body.getReader(), parts = [];
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); had += value.length; const k = Math.min(had / all, 1); bar.style.width = k * 100 + '%'; says.textContent = k < 1 ? 'loading ' + Math.round(k * 100) + ' %' : 'opening'; }
+    let body = new Blob(parts).stream();
+    if (parts[0][0] === 0x1f && parts[0][1] === 0x8b) body = body.pipeThrough(new DecompressionStream('gzip'));
+    return new Response(body, { headers: { 'content-type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } });
+  };
+  // A phone gives a game the whole screen only when a finger asks for it. Where that is not allowed nothing happens.
+  if (matchMedia('(pointer: coarse)').matches) addEventListener('pointerup', () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation.lock('landscape')).catch(() => {}); }, { capture: true });
+  if (typeof DecompressionStream === 'undefined') return stop('it can not unpack the game');
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) return stop(missing.join(', '));
+  new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: false, focusCanvas: true, gdextensionLibs: [], fileSizes: Object.fromEntries(Object.entries(sizes).map(([k, s]) => [k, s[2]])) })
+    .startGame().then(() => { wait.style.opacity = 0; setTimeout(() => wait.remove(), 450); }, stop);
+})();
+</script>
+</body>
+</html>

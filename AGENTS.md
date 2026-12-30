@@ -18,7 +18,7 @@ This studio is a handbook (00 to 46) and tested code (`proof/`) for original 2D 
 | Blade action | 42 A4, 37 part B, 36 §1-2 | action draw feel sprite rig sound test | `blade`, `web/blade` |
 | Painted combo action RPG | 18 recipe 3, 45 §1-3, 46 §1-3 | combo tale paint world action feel sound test | `reed_yard`, `reed_village` |
 | Run-and-gun | 42 A3, 37 part A, 36 §1 | action draw feel sprite rig sound test | `rungun` |
-| 2D fighter | 42 A2, 32 §1-3; painted: 42 A9 | fight rig sprite sound test | `street`, `tide_duel` |
+| 2D fighter | 42 A2, 42 A9, 32 §1-3 | fight rig sprite sound test | `street`, `tide_duel` |
 | 3D fighter | 42 A1, 32 §1-3, 33 §1-4 | fight rig sound test | `arena` |
 | Creature RPG | 39 §1-3, 42 A6 | rpg sound test | `monsters` |
 | 3D sword adventure | 42 A7, 21 §1-5 | rig action sound test | `warden` |

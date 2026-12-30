@@ -36,7 +36,7 @@ func step(fresh: int) -> bool:
 
 
 func _draw() -> void:
-	var k := maxf(size.x / 1920.0, size.y / 1080.0)
+	var k := minf(size.x / 1920.0, size.y / 1080.0)
 	var from := (size - Vector2(1920, 1080) * k) * 0.5
 	var t := float(STEPS - left)
 	var come := 1.0 - pow(1.0 - clampf(t / 14.0, 0.0, 1.0), 3.0)

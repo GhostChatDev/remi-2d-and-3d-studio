@@ -60,6 +60,7 @@ void fragment() {
 """
 
 static var still_sky: bool = false      # for phones: the sky is the dearest thing to paint, so it is painted into a picture now and then and only moved in between
+var beside: float = 0.0                 # px painted further left and right for a picture wider than VIEW: open(..., {"beside": 340.0})
 var _painted: Array = []                # still_sky: [viewport, picture, scroll it was painted at, steps since]
 var book: WldBook
 var level: WldLevel
@@ -128,6 +129,7 @@ static func open(world: Node, folder: String, options: Dictionary = {}) -> WldPl
 	p._find_open()
 	p.lit_from = 1.0 if book_way(p.book) > 0.0 else -1.0
 	p.side = -1.0 if p.book.data.get("light", {}).get("side", "left") == "right" else 1.0
+	p.beside = options.get("beside", 0.0)
 	p._build(int(options.get("seed", 7)))
 	p.calm = options.get("calm", false)
 	p.wind = options.get("wind", p.book.num(p.book.data, "wind", 0.5))
@@ -514,7 +516,7 @@ func _sink_near() -> void:
 		var first: float = fposmod(c[0] * side - (corner.x + level.along) * _near.depth, _near.wide) - _near.wide
 		for k in 3:
 			var x: float = first + k * _near.wide
-			if x > -c[1] - EDGE and x < VIEW.x + c[1] + EDGE and out.size() < 6:
+			if x > -c[1] - EDGE - beside and x < VIEW.x + c[1] + EDGE + beside and out.size() < 6:
 				out.append(Vector4(x, c[1] + 40.0, (c[2] + 60.0) * near_sinks(x, c[1]), 0.0))
 	_near.m.set_shader_parameter("clump_count", out.size())
 	while out.size() < 6:
@@ -664,8 +666,9 @@ func material(shader: String, lit_: bool = true) -> ShaderMaterial:
 
 ## A sheet that covers the picture and stands still before the camera.
 func _cover(z: int, m: ShaderMaterial, from: float = -EDGE, to: float = VIEW.y + EDGE) -> Node2D:
+	var out := EDGE + beside
 	var n := Polygon2D.new()
-	n.polygon = PackedVector2Array([Vector2(-EDGE, from), Vector2(VIEW.x + EDGE, from), Vector2(VIEW.x + EDGE, to), Vector2(-EDGE, to)])
+	n.polygon = PackedVector2Array([Vector2(-out, from), Vector2(VIEW.x + out, from), Vector2(VIEW.x + out, to), Vector2(-out, to)])
 	n.material = m
 	n.z_as_relative = false
 	n.z_index = z
@@ -694,11 +697,11 @@ func _painted_sky(sky: Node2D) -> Node2D:
 	holder.z_index = Z.sky
 	add_child(holder)
 	var view := SubViewport.new()
-	view.size = Vector2i((VIEW + Vector2(EDGE, EDGE) * 2.0) * 0.5)
+	view.size = Vector2i((VIEW + Vector2(EDGE + beside, EDGE) * 2.0) * 0.5)
 	view.disable_3d = true
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	remove_child(sky)
-	sky.position = Vector2(EDGE, EDGE) * 0.5                 # its own numbers stay as they are (the shader reads them): only the node is made small
+	sky.position = Vector2(EDGE + beside, EDGE) * 0.5                 # its own numbers stay as they are (the shader reads them): only the node is made small
 	sky.scale = Vector2(0.5, 0.5)
 	view.add_child(sky)
 	holder.add_child(view)
@@ -706,7 +709,7 @@ func _painted_sky(sky: Node2D) -> Node2D:
 	picture.centered = false
 	picture.texture = view.get_texture()
 	picture.scale = Vector2(2, 2)
-	picture.position = -Vector2(EDGE, EDGE)
+	picture.position = -Vector2(EDGE + beside, EDGE)
 	holder.add_child(picture)
 	_painted = [view, picture, Vector2.ZERO, SKY_EVERY]
 	return holder
@@ -719,7 +722,7 @@ func _keep_sky(scroll: Vector2) -> void:
 		_painted[2] = scroll
 		_painted[3] = 0
 		(_painted[0] as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
-	(_painted[1] as Sprite2D).position = -Vector2(EDGE, EDGE) - (scroll - (_painted[2] as Vector2))
+	(_painted[1] as Sprite2D).position = -Vector2(EDGE + beside, EDGE) - (scroll - (_painted[2] as Vector2))
 
 
 func _build_layer(d: Dictionary, before_water: String) -> void:

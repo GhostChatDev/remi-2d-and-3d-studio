@@ -10,6 +10,7 @@ const TWO: String = "TWO PLAYERS"
 const LEARN: String = "LEARN"
 const SETTINGS: String = "SETTINGS"
 const LEAVE: String = "LEAVE"
+const ARCADE: String = "res://main.tscn"      ## where LEAVE leads. A copy of this game that stands alone has none, and in a browser there is nowhere to go
 const MOVES: String = "SKILL (%s): shot    ahead + SKILL: rush    down + SKILL: up    bar full: the great one"
 const PAUSE: String = "act_pause"
 const SONGS: Dictionary = {"toll": "fight_1", "street": "fight_2", "roof": "boss"}
@@ -49,10 +50,12 @@ func _ready() -> void:
 	over.add_child(versus)
 	menu.chosen.connect(_chosen)
 	menu.back.connect(_back)
+	TchPad.begin(JSON.parse_string(FileAccess.get_file_as_string("res://games/tide_duel/game.json")).touch)      # the arcade does it too; alone nobody else would
 	_title()
 
 
 func _exit_tree() -> void:
+	TchPad.finish()
 	SndBox.stop_music(0.2)
 
 
@@ -68,7 +71,7 @@ func _title() -> void:
 	SndBox.music("menu")
 	TchPad.use("off")
 	menu.dims = 0.42
-	menu.ask("TIDE DUEL", [LADDER, DUEL, CHANCE, TWO, LEARN, SETTINGS, LEAVE], false, "deflect, dodge, strike back")
+	menu.ask("TIDE DUEL", [LADDER, DUEL, CHANCE] + ([TWO] if can_be_two() else []) + [LEARN, SETTINGS] + ([LEAVE] if can_leave() else []), false, "deflect, dodge, strike back")
 	if not TduSave.learned and TduSave.won.is_empty():
 		menu.sub = "new here? LEARN takes two minutes"
 
@@ -111,7 +114,7 @@ func _duel(how: Dictionary, card: bool = false) -> void:
 		learn = null
 	_open(how, true)
 	SndBox.music(SONGS[how.stage])
-	TchPad.use("off" if how.get("two", false) else "play")
+	TchPad.use("off" if card or how.get("two", false) else "play")
 	if card:
 		stage.runs = false
 		versus.show_them(how.left, how.right, TduBook.STAGES[how.stage].name)
@@ -354,8 +357,20 @@ func _unplugged(device: int, there: bool) -> void:
 			_pause()
 
 
+## One phone has room for two thumbs, not for four: two people need keys or a controller.
+static func can_be_two() -> bool:
+	return not TchPad.fingers or not Input.get_connected_joypads().is_empty()
+
+
+static func can_leave() -> bool:
+	return ResourceLoader.exists(ARCADE) or not OS.has_feature("web")
+
+
 func _leave() -> void:
-	get_tree().change_scene_to_file.call_deferred(Launcher.MAIN)
+	if ResourceLoader.exists(ARCADE):
+		get_tree().change_scene_to_file.call_deferred(ARCADE)
+	elif can_leave():
+		get_tree().quit()
 
 
 func _physics_process(_delta: float) -> void:
@@ -366,6 +381,7 @@ func _physics_process(_delta: float) -> void:
 		if versus.step(fresh) and place == "duel":
 			stage.runs = true
 			hand = TduHand.new()
+			TchPad.use("off" if _how.get("two", false) else "play")
 		return
 	menu.left = place in ["title", "settings", "end", "won"]
 	if stage != null and stage.hud != null:                 # behind a menu there are no other words

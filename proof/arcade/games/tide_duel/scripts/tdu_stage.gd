@@ -44,6 +44,7 @@ static func of(what: Dictionary) -> TduStage:
 
 func _ready() -> void:
 	view = ActPixelView.new(Vector2i(1920, 1080))
+	view.widest = WIDEST
 	add_child(view)
 	var where: Dictionary = TduBook.STAGES[how.get("stage", "toll")]
 	var level_ := WldLevel.open(where.path + "/level.txt")
@@ -56,7 +57,7 @@ func _ready() -> void:
 	for one: Array in where.boards:                       # planks over their heads: the place paints them, the rules carry them
 		var y := roundf(floor_y - one[2] * TduBook.PX)
 		level_.ledges.append({"from": where.x + (one[0] - one[1]) * TduBook.PX, "to": where.x + (one[0] + one[1]) * TduBook.PX, "y": y, "y2": y, "wears": "wood"})
-	place = WldPlace.open(view.world, where.path, {"lamps": true, "level": level_})
+	place = WldPlace.open(view.world, where.path, {"lamps": true, "level": level_, "beside": (WIDEST - 1920) * 0.5})
 	if where.has("hour"):
 		place.hour = where.hour
 	signs = WldSigns.over(place, {"numbers": false, "counter": false, "health": false, "tall": TduBook.REMI})
@@ -303,7 +304,6 @@ func _doll(f: TduFighter) -> void:
 					signs.bits.puff(one.at + Vector2(side * 105, 0), Vector2(side * 11.0, -1.4), 1.7, "wood")
 				SndLayers.play("hit", {"weight": 4, "material": "wood"}, one.at)
 				SndLayers.play("land", {"weight": 4, "speed": 14.0}, one.at)
-				SndBox.play("thud_4", one.at, 0.0)
 			"bump":
 				SndLayers.play("land", {"weight": 1, "speed": 5.0}, one.at)
 			"knees":
@@ -333,6 +333,7 @@ const FLAT: int = 5                        ## steps from the end of a fall until
 const SHOWS: int = 80                      ## steps for the winner alone, when the match is decided
 const LAST: int = 20                       ## steps everything stands still at the blow that ends a round
 const SLAM: int = 9                        ## and when he comes down
+const WIDEST: int = 2600                   ## px the picture grows to on a wide phone; who is seen how big stays the same
 const DROP: float = 26.0                   ## px the picture drops with him
 const LYING: float = 1.62                 ## how near the picture goes to whoever is beaten
 const WINNER: float = 1.8                  ## and how near to whoever has won the match
@@ -364,7 +365,7 @@ func _look(at_once: bool) -> void:
 		near = minf(near, 1080.0 * FEET / (TduEnds.highest(fighters[sim.finish_by].id) * TduBook.PX + 430.0))
 	near = clampf(near, 1.0, maxf(1080.0 * FEET / (high + 500.0), 1.0))       # whoever stands on a board stays in the picture
 	_zoom = near if at_once else lerpf(_zoom, near, 0.12 if sim.finish_by >= 0 or near < _zoom else 0.08 if sim.phase_id == FightSim.OVER else 0.05)
-	var seen := Vector2(1920, 1080) / _zoom
+	var seen := Vector2(view.size) / _zoom
 	var whole := Vector2(middle.x - 960.0, fighters[0].floor_y - 1080.0 * 0.80)
 	var goal := whole if at_once else camera.exact.lerp(whole, 0.14)
 	goal.y = whole.y

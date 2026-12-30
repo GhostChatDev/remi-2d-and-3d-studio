@@ -1,6 +1,6 @@
 # Handoff: Remi 2D and 3D Studio 🐸
 
-As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December (still in git; [REMI-STUDIO.md](REMI-STUDIO.md) and [PLAN.md](PLAN.md) are plans of that time, not the state of today). Read this page, then [AGENTS.md](AGENTS.md), then only the sections it names for your job.
+As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December (still in git; [REMI-STUDIO.md](REMI-STUDIO.md) is a plan of that time). **What is left, in order: [PLAN.md](PLAN.md)**, of 30 December. Read this page, then [AGENTS.md](AGENTS.md), then only the sections it names for your job.
 
 **What it is:** a studio for 2D and 3D games in Godot 4.7: a handbook, tested kits, starters, and Remi, a web page (`web/remi`) on which anybody makes a small game. Art comes out of formulas (Python, Blender), sound out of numbers.
 

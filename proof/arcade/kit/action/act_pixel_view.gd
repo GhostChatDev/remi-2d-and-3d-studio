@@ -6,10 +6,14 @@ extends Node
 ##   view.fills = true                                    pixels that fill every window all the same: where a number of them does not fit, a
 ##                                                        window pixel between two of them is a mix of both. Take it for 480 x 270
 ##   ActPixelView.new(Vector2i(1920, 1080))                                                 painted: smooth
+##   view.widest = 2600                                   on a window wider than the picture it grows to the sides, up to so many px: a phone has no dark
+##                                                        edges. `size` says how wide it is now, `sized` when that changes; for smooth pictures
 ## Pixels: each one becomes a square of n x n window pixels, the rest is a dark edge, everything stands on whole pixels.
 ## Smooth (from 540 lines on, or the second value): it fills the window, and camera and actors also stand between two pixels.
 ## An ActCamera in `world` takes size and smoothness from here.
 ## `world` moves with the camera, `hud` stands still.
+
+signal sized
 
 const SIZE: Vector2i = Vector2i(320, 180)
 const SMOOTH_LINES: int = 540
@@ -18,6 +22,7 @@ const FILL: Shader = preload("act_fill.gdshader")
 var size: Vector2i
 var smooth: bool
 var fills: bool = false: set = _set_fills
+var widest: int = 0: set = _set_widest
 var world: Node2D
 var hud: CanvasLayer
 var small: SubViewport
@@ -25,10 +30,12 @@ var edge: Color = Color("#07070c")
 var _layer: CanvasLayer
 var _back: ColorRect
 var _picture: TextureRect
+var _asked: Vector2i                         # the size it was made with
 
 
 func _init(picture: Vector2i = SIZE, is_smooth: bool = picture.y >= SMOOTH_LINES) -> void:
 	size = picture
+	_asked = picture
 	smooth = is_smooth
 	small = SubViewport.new()
 	small.size = size
@@ -71,6 +78,19 @@ func _set_fills(on: bool) -> void:
 		fit()
 
 
+func _set_widest(px: int) -> void:
+	widest = px
+	if is_inside_tree():
+		fit()
+
+
+## How wide a picture that may grow to the sides is in a window of this size: an even number.
+static func wide_for(window: Vector2i, picture: Vector2i, widest_: int) -> int:
+	if window.y <= 0 or widest_ <= picture.x:
+		return picture.x
+	return clampi(roundi(float(window.x) * picture.y / window.y * 0.5) * 2, picture.x, widest_)
+
+
 func _ready() -> void:
 	get_viewport().size_changed.connect(fit)
 	fit()
@@ -90,6 +110,11 @@ static func scale_for(window: Vector2i, picture: Vector2i = SIZE) -> int:
 
 func fit() -> void:
 	var win := get_window().size
+	var wide := wide_for(win, _asked, widest) if smooth else _asked.x
+	if wide != size.x:
+		size.x = wide
+		small.size = size
+		sized.emit()
 	var stretch := get_viewport().get_screen_transform().get_scale()   # the project stretches its canvas; take that back
 	if stretch.x <= 0.0:
 		stretch = Vector2.ONE

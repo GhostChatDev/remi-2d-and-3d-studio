@@ -257,10 +257,10 @@ func _banner() -> void:
 		if _scene > 0.0:                       # the name of a finishing move stands in the lower strip, nothing before the two
 			_text(Vector2(960 - way * (1.0 - smoothstep(0.0, 0.25, u)) * 1300.0, 1052), _great[0], 58, Color(Color(stage.fighters[_great[2]].one.colour).lightened(0.35), open), 0, 10)
 			return
-		_on.draw_rect(Rect2(0, 760 - 58 * open, 1920, 116 * open), Color(INK, 0.86))
+		_on.draw_rect(Rect2(-1000, 760 - 58 * open, 3920, 116 * open), Color(INK, 0.86))
 		_text(Vector2(960 - way * (1.0 - smoothstep(0.0, 0.25, u)) * 900.0 + way * u * 30.0, 786), _great[0], 78, Color(stage.fighters[_great[2]].one.colour).lightened(0.35), 0, 14)
 
 
 ## Where a place of the world stands on the picture of 1920 x 1080.
 func _seen(at: Vector2) -> Vector2:
-	return (at - stage.camera.position - stage.camera.offset) * stage.camera.zoom
+	return (at - stage.camera.position - stage.camera.offset) * stage.camera.zoom - Vector2((stage.view.size.x - 1920) * 0.5, 0.0)

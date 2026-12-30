@@ -7,6 +7,7 @@ signal chosen(id: String)
 signal back()
 
 const RANDOM: String = "random"
+const BACK := Rect2(60, 60, 250, 92)     ## for a finger, where faces are chosen: keys have one of their own
 const ROOM_LEFT: float = 860.0          ## px of 1920 for a title at the left
 
 var head: String = ""
@@ -92,11 +93,18 @@ func _gui_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or blind > 0 or rolls > 0:
 		return
 	var p: Vector2 = (event.position - _from()) / _big()
+	if _has_back() and BACK.grow(30).has_point(p):
+		back.emit()
+		return
 	for i in words.size():
 		if _place(i).has_point(p):
 			at = i
 			take()
 			return
+
+
+func _has_back() -> bool:
+	return faces and TchPad.fingers and rolls == 0
 
 
 func _big() -> float:
@@ -158,6 +166,8 @@ func _draw() -> void:
 		for i in tale.size():
 			var seen := clampf((clock - _told - i * 45) / 30.0, 0.0, 1.0)
 			TduHud.text_on(self, Vector2(960, 500 + i * 70), tale[i], 46, Color(TduHud.PAPER, seen), 0, 0)
+	if _has_back():
+		_button(BACK, "BACK", false, 44)
 	for i in words.size():
 		var r := _place(i)
 		var on := i == at
@@ -165,10 +175,7 @@ func _draw() -> void:
 		if faces:
 			_card(r, words[i], on)
 		else:
-			var lean := 26.0
-			var c := Color("ff9c3c") if on else Color("3a3346")
-			draw_colored_polygon(PackedVector2Array([r.position + Vector2(lean, 0), r.position + Vector2(r.size.x + lean, 0), r.end - Vector2(lean, 0), Vector2(r.position.x - lean, r.end.y)]), Color(c, 0.96))
-			TduHud.text_on(self, r.get_center() + Vector2(0, 19), words[i], 54, TduHud.INK if on else TduHud.PAPER, 0, 0)
+			_button(r, words[i], on, 54)
 	if faces and at < words.size():
 		var id := words[at]
 		var says: String = "anybody, anywhere" if id == RANDOM else "%s, %s" % [TduBook.PEOPLE[id].name, TduBook.PEOPLE[id].title]
@@ -176,6 +183,13 @@ func _draw() -> void:
 		if id != RANDOM:
 			var names: Array = TduBook.PEOPLE[id].skills.values().map(func(m: Dictionary) -> String: return m.name)
 			TduHud.text_on(self, Vector2(960, 912), "Skills:  " + ",  ".join(names), 34, Color("ffd9a0"), 0, 10)
+
+
+func _button(r: Rect2, word: String, on: bool, tall: int) -> void:
+	var lean := 26.0
+	var c := Color("ff9c3c") if on else Color("3a3346")
+	draw_colored_polygon(PackedVector2Array([r.position + Vector2(lean, 0), r.position + Vector2(r.size.x + lean, 0), r.end - Vector2(lean, 0), Vector2(r.position.x - lean, r.end.y)]), Color(c, 0.96))
+	TduHud.text_on(self, r.get_center() + Vector2(0, tall * 0.35), word, tall, TduHud.INK if on else TduHud.PAPER, 0, 0)
 
 
 func _card(r: Rect2, id: String, on: bool) -> void:
