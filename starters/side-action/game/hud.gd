@@ -44,7 +44,9 @@ func _draw() -> void:
 	for i in ceili(hero.feel.max_hp / 2.0):              # one pip is two points
 		draw_rect(Rect2(10 + i * 14, 10, 12, 9), col.line)
 		draw_rect(Rect2(11 + i * 14, 11, 5 * clampi(hero.hp - i * 2, 0, 2), 7), col.health if hero.hp > 3 or game.clock / 8 % 2 == 0 else Color.WHITE)
-	_big(Vector2(middle.x, 10), game.room.tells(), 2.0, col.ink)
+	var tells := game.room.tells()
+	var beside := middle.x - ActText.width(tells) > 14 + ceili(hero.feel.max_hp / 2.0) * 14      # a narrow picture has them below his health
+	_big(Vector2(middle.x, 10 if beside else 26), tells, 2.0, col.ink)
 	if game.room.coins.all > 0:
 		GameCoins.coin(self, Vector2(picture.x - 18, 16), 6.0)
 		var many := game.room.coins.tells()

@@ -78,3 +78,8 @@ func tells() -> String:
 
 func says_end(won: bool) -> String:
 	return "THE LAST NOTE" if won else "OFF THE BEAT"
+
+
+## The musician plays from far away and the talk box is wide: the picture stays wide on a phone held upright.
+func upright() -> int:
+	return 0
