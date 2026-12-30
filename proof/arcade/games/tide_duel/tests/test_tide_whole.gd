@@ -192,6 +192,7 @@ func _to_the_end() -> void:
 			await pick("NEXT")
 	check(TduSave.won.get("toll_keeper") == 3, "it is remembered who beat them all")
 	await pick("THE END")
+	check(not g.stage.hud.visible and not g.stage.hud.writing.visible, "nothing shows through the ending")
 	check(g.place == "ending" and g.menu.tale.size() == 3, "and everybody has an ending of his own")
 	for id: String in TduBook.ORDER:
 		var talk: Array = TduBook.PEOPLE[id].talk

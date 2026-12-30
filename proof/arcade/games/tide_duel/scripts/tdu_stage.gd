@@ -26,6 +26,7 @@ var fx: TduFx
 var hud: TduHud
 var counted: Dictionary = {}           ## "0 repel": how often who did what
 var shows_bars: bool = true
+var aside: float = 0.0                 ## px of 1920 that everything is seen further right: room for a menu
 var runs: bool = true                  ## false: the menu lies over it
 var _zoom: float = NEAR
 var _done: bool = false
@@ -264,5 +265,5 @@ func _look(at_once: bool) -> void:
 	camera.exact = goal
 	camera.corner = Vector2i(goal.floor())
 	camera.zoom = Vector2.ONE * _zoom
-	camera.offset = Vector2((1920.0 - seen.x) * 0.5, 1080.0 * 0.80 - seen.y * FEET)
+	camera.offset = Vector2((1920.0 - seen.x) * 0.5 - aside / _zoom, 1080.0 * 0.80 - seen.y * FEET)
 	camera.force_update_scroll()

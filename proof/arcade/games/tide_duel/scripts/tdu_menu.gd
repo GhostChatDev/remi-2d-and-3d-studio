@@ -19,6 +19,7 @@ var clock: int = 0
 var rolls: int = 0                     # the wheel of the random fighter turns
 var tale: Array[String] = []            ## lines of a story over the words, with the face of `who`
 var who: String = ""
+var left: bool = false                 ## the words stand at the left and the duel is seen beside them
 var _to: int = 0
 var _told: int = 0                     # when these words came
 var _pictures: Dictionary = {}
@@ -112,7 +113,11 @@ func _place(i: int) -> Rect2:
 	if faces:
 		var wide := 262.0
 		return Rect2(960 - n * (wide + 30) * 0.5 + 15 + i * (wide + 30), 420, wide, 330)
-	return Rect2(610, 500 - _up() + i * (104 if n < 6 else 92), 700, 90 if n < 6 else 80)
+	return Rect2(_mid() - 350, 500 - _up() + i * (104 if n < 6 else 92), 700, 90 if n < 6 else 80)
+
+
+func _mid() -> float:
+	return 480.0 if left and not faces else 960.0
 
 
 ## A long list begins higher.
@@ -123,13 +128,21 @@ func _up() -> float:
 func _draw() -> void:
 	if words.is_empty() or _big() <= 0.0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), Color(TduHud.INK, dims))
+	if left and not faces and tale.is_empty():       # dark where the words stand, open where the duel is
+		var dark := Color(TduHud.INK, 0.86)
+		var open_ := Color(TduHud.INK, 0.0)
+		var a := size.x * 0.34
+		var b := size.x * 0.62
+		draw_rect(Rect2(0, 0, a, size.y), dark)
+		draw_polygon(PackedVector2Array([Vector2(a, 0), Vector2(b, 0), Vector2(b, size.y), Vector2(a, size.y)]), PackedColorArray([dark, open_, open_, dark]))
+	else:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(TduHud.INK, dims))
 	draw_set_transform(_from(), 0.0, Vector2.ONE * _big())
 	var open := smoothstep(0.0, 1.0, 1.0 - blind / 10.0)
 	if tale.is_empty():
-		TduHud.text_on(self, Vector2(960, (300 if faces else 330 - _up()) - 60 * (1.0 - open)), head, 120, TduHud.PAPER, 0, 30)
+		TduHud.text_on(self, Vector2(_mid(), (300 if faces else 330 - _up()) - 60 * (1.0 - open)), head, 120, TduHud.PAPER, 0, 30)
 	if sub != "":
-		TduHud.text_on(self, Vector2(960, 372 if faces else 402 - _up()), sub, 38, Color("ffd9a0"), 0, 12)
+		TduHud.text_on(self, Vector2(_mid(), 372 if faces else 402 - _up()), sub, 38, Color("ffd9a0"), 0, 12)
 	if not tale.is_empty():
 		var c := Vector2(960, 250)
 		draw_circle(c, 150, Color(TduBook.PEOPLE[who].colour).darkened(0.3))

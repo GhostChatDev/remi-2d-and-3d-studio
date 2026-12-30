@@ -60,9 +60,11 @@ func _exit_tree() -> void:
 
 func _title() -> void:
 	place = "title"
+	menu.left = true
 	rung = -1
 	var two := _two()
 	_open({"left": two[0], "right": two[1], "stage": TduBook.STAGES.keys().pick_random(), "level": 4, "left_level": 4}, false)
+	stage.aside = 420.0
 	SndBox.music("menu")
 	TchPad.use("off")
 	menu.dims = 0.42
@@ -363,6 +365,12 @@ func _physics_process(_delta: float) -> void:
 			stage.runs = true
 			hand = TduHand.new()
 		return
+	menu.left = place in ["title", "settings"]
+	if stage != null and stage.hud != null:                 # behind a menu there are no other words
+		stage.hud.writing.visible = not menu.visible
+		stage.hud.visible = stage.shows_bars and place != "ending"
+	if learn != null:
+		learn.visible = not menu.visible
 	if menu.visible:
 		menu.step(fresh)
 	if Input.is_action_just_pressed(PAUSE):

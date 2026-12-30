@@ -50,10 +50,13 @@ func _draw() -> void:
 		var own := Color(one.colour)
 		var x := 0.0 if i == 0 else 1920.0
 		draw_colored_polygon(PackedVector2Array([Vector2(x - 700 * way, -20), Vector2(960 + 96 * way * (1 if i == 0 else -1) - (0 if i == 0 else 0), -20), Vector2(960 - 96, 1100) if i == 0 else Vector2(960 - 96, 1100), Vector2(x - 700 * way, 1100)]), own.darkened(0.45))
-		for n in 6:                        # strokes of a dry brush
-			var y := 90.0 + n * 170.0
-			var far := 520.0 + 60.0 * sin(n * 2.3 + i)
-			draw_line(Vector2(x - 700 * way, y), Vector2(x + way * far, y - 60), Color(own, 0.30), 46.0 - 5.0 * (n % 3), true)
+		for n in 6:                        # strokes of a dry brush: they thin out, and every hair ends where it likes
+			var y := 60.0 + n * 185.0
+			for hair in 5:
+				var far := 470.0 + 150.0 * sin(n * 2.3 + i + hair * 1.7)
+				var up := y + hair * 13.0
+				var thick := 7.5 - absf(hair - 2) * 1.6
+				draw_colored_polygon(PackedVector2Array([Vector2(x - 700 * way, up + 60 - thick), Vector2(x + way * far * 0.6, up - thick), Vector2(x + way * far, up - 21), Vector2(x + way * far * 0.6, up + thick), Vector2(x - 700 * way, up + 60 + thick)]), Color(own, 0.32))
 		var c := Vector2(x + way * 430.0 + way * t * 0.35, 460)
 		var r := 262.0
 		draw_circle(c, r + 20, TduHud.INK)
@@ -69,4 +72,6 @@ func _draw() -> void:
 		var shake := Vector2(sin(t * 2.4), cos(t * 1.9)) * maxf(24.0 - t, 0.0)
 		draw_line(Vector2(1064, -20), Vector2(856, 1100), Color(TduHud.PAPER, 1.0 - leaves), 12.0, true)
 		TduHud.text_on(self, Vector2(960, 530 + big * 0.18) + shake, "VS", big, Color("ffc861", 1.0 - leaves), 0, int(40 * (1.0 - leaves)))
+		var half := TduHud.FONT.get_string_size(where, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x * 0.5 + 44
+		draw_colored_polygon(PackedVector2Array([Vector2(960 - half + 12, 976), Vector2(960 + half + 12, 976), Vector2(960 + half - 12, 1044), Vector2(960 - half - 12, 1044)]), Color(TduHud.INK, 1.0 - leaves))
 		TduHud.text_on(self, Vector2(960, 1024), where, 42, Color(TduHud.PAPER, 1.0 - leaves), 0, int(12 * (1.0 - leaves)))

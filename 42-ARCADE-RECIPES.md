@@ -111,7 +111,7 @@ The partner of 18 (2D plans) and 31 (3D plans). The difference: here the hard pa
 - **Boards overhead:** jump up through, stand, hold down to drop. The rules look at a blow as if the floor of whoever stands were 0.
 - **Numbers:** cut 6 steps, great cut 18, red thrust 26 (no guard stops it), deflect 5-8 steps by level, stagger 90, last breath 170, dodge slow motion only 0.85, round 80 s, five levels of computer. Everybody against everybody, 240 duels: 40 to 60 % each, before anybody plays it.
 - **Build order:** rules in boxes · one fighter, one blow, filmed until it is felt · deflect and dodge · the second fighter · computer · skills · boards · finishing moves · ladder, lessons, settings, two players · balance again.
-- **Mistakes we made:** the victim stood calm while the world stood still; a burst in front hid him; a blade was seen to go through without a hit; people thrown out of the picture; the loser stood upright under K.O. when nobody ended it. Each was found in a film, none by a test.
+- **Mistakes we made:** the victim stood calm while the world stood still; a burst in front hid him; a blade was seen to go through without a hit; people thrown out of the picture; the loser stood upright under K.O. when nobody ended it. And in pictures: a portrait put together by hand had its head over the neck (now `tools/faces.gd` takes it from the figure as it stands); a menu lay on the fighters (now they stand beside it). Each was found in a film, none by a test.
 - **To make the next one:** copy the folder, change `PEOPLE`, `ENDS`, `STAGES` and `BOSSES` in `tdu_book.gd`, paint new people and places (46 §9). The rules (`tdu_fight.gd`) and the look of a hit stay.
 
 ---
