@@ -119,7 +119,7 @@ func _duel(how: Dictionary, card: bool = false) -> void:
 	if learn != null:
 		learn.queue_free()
 		learn = null
-	_open(how, true)
+	_open(how.merged({"comes": card}, true), true)
 	SndBox.music(SONGS[how.stage])
 	TchPad.use("off" if card or how.get("two", false) else "play")
 	if card:
@@ -430,6 +430,8 @@ func _physics_process(_delta: float) -> void:
 			hand = TduHand.new()
 			TchPad.use("off" if _how.get("two", false) else "play")
 		return
+	if place == "duel" and stage != null and stage.coming() and fresh != 0 and stage.fighters[0].comes.clock > 8:
+		stage.arrive()
 	menu.left = place in ["title", "settings", "picture", "end", "won"]
 	if stage != null and stage.hud != null:                 # behind a menu there are no other words
 		stage.hud.writing.visible = not menu.visible

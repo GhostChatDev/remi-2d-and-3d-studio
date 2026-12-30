@@ -95,6 +95,8 @@ func _ready() -> void:
 	hud.visible = shows_bars
 	add_child(hud)
 	for f in fighters:
+		if how.get("comes", false):
+			f.comes = TduComes.new(f)
 		f.follow()
 	_look(true)
 
@@ -117,7 +119,10 @@ func _exit_tree() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if runs and (ActStep.running() or sim.fighters.any(func(b: FightBody) -> bool: return b.pause > 0)):
+	if runs and coming():
+		if ActStep.running():
+			_come()
+	elif runs and (ActStep.running() or sim.fighters.any(func(b: FightBody) -> bool: return b.pause > 0)):
 		_step()
 	elif runs:
 		for one in waits:
@@ -125,6 +130,28 @@ func _physics_process(_delta: float) -> void:
 	fx.step(ActStep.running())
 	place.visible = fx.blaze == 0              # one colour of paint, the two, and nothing else
 	_look(false)
+
+
+## Before the first round, if `how.comes`: each comes in his own way (tdu_comes.gd). Whoever is in a hurry presses anything: arrive().
+func coming() -> bool:
+	return fighters[0].comes != null
+
+
+func arrive() -> void:
+	for f in fighters:
+		if f.comes != null:
+			f.comes.ends()
+			f.comes = null
+			f.follow()
+
+
+func _come() -> void:
+	for f in fighters:
+		f.comes.step()
+		f.follow()
+		f.comes.shows(self)
+	if fighters[0].comes.over():
+		arrive()
 
 
 func _step() -> void:
@@ -366,6 +393,9 @@ const HEAD_ROOM: float = 290.0           ## px from the middle of whoever lies t
 func _look(at_once: bool) -> void:
 	var middle := (fighters[0].position + fighters[1].position) * 0.5
 	var gap := absf(fighters[0].position.x - fighters[1].position.x)
+	if coming():                               # wide while they come, and then nearer
+		middle = (fighters[0].at(sim.fighters[0].x, 0) + fighters[1].at(sim.fighters[1].x, 0)) * 0.5
+		gap = 2000.0 if fighters[0].comes.clock < 46 else 600.0
 	var near := clampf(1920.0 / maxf(gap + 620.0, 1000.0), 1.24, 1.66)
 	if sim.finish_by >= 0:
 		near = 1.72

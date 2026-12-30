@@ -296,7 +296,7 @@ func step(running: bool) -> void:
 		for list: Array[Dictionary] in [spikes, beams]:
 			for one in list:
 				one.age += 1
-		if sim.phase_id == FightSim.INTRO:
+		if sim.phase_id == FightSim.INTRO and sim.phase_t == 1:          # what the last round left
 			spikes.clear()
 		for one in spikes:
 			if one.age == int(one.lives) - 1:

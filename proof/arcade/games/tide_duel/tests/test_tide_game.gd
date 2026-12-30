@@ -14,7 +14,39 @@ func key(code: Key, n: int = 3) -> void:
 		await frames(n)
 
 
+## Before the first round each comes in his own way, and stands where the rules have him when it begins. Any button cuts it short.
+func _comes() -> void:
+	for two: Array in [["remi", "nerin"], ["toll_keeper", "warden"], ["fisher", "remi"]]:
+		var s := TduStage.of({"left": two[0], "right": two[1], "stage": "street", "comes": true, "number": 3})
+		root.add_child(s)
+		var said := {}
+		var sound := true
+		var steps := 0
+		while s.coming() and steps < 300:
+			await physics_frame
+			steps += 1
+			for f in s.fighters:
+				sound = sound and f.position.is_finite() and f.position.y <= f.floor_y + 1.0 and absf(f.position.x - f.stage_x) <= s.sim.rules.half_x * TduBook.PX
+				if f.comes != null:
+					for what in f.comes.said:
+						said[f.id + " " + what] = true
+		check(absi(steps - TduComes.STEPS) <= 1 and s.sim.step_no <= 1 and sound, "%s and %s come in %d steps, over the ground of the place, before the rules begin" % [two[0], two[1], steps])
+		check(two.all(func(id: String) -> bool: return said.has(id + " blow")), "and show what they carry: %s" % [said.keys()])
+		check(s.fighters.all(func(f: TduFighter) -> bool: return f.position.distance_to(f.at(f.body.x, 0)) < 1.0), "both stand where the fight begins")
+		s.queue_free()
+		await frames(2)
+	var s := TduStage.of({"left": "warden", "right": "nerin", "comes": true})
+	root.add_child(s)
+	await frames(12)
+	s.arrive()
+	await frames(2)
+	check(not s.coming() and s.fighters[0].position.distance_to(s.fighters[0].at(s.fighters[0].body.x, 0)) < 1.0 and float(s.fighters[0].skin_.body._show.get_shader_parameter("ash")) == 0.0, "whoever is in a hurry has them there at once, and whole")
+	s.queue_free()
+	await frames(2)
+
+
 func run() -> void:
+	await _comes()
 	g = (load("res://games/tide_duel/main.tscn") as PackedScene).instantiate()
 	root.add_child(g)
 	await frames(20)

@@ -27,6 +27,7 @@ var ends_row: bool = false
 var clock: int = 0
 var flash: int = 0
 var doll: TduDoll = null               ## he is beaten and falls as a rag doll
+var comes: TduComes = null             ## he is on his way to the first round
 var win: TduWins = null                ## he has won, and shows it
 var _met_t: int = 0
 var _was: int = S.STAND
@@ -152,6 +153,12 @@ func jolted() -> void:
 
 
 func follow() -> void:
+	if comes != null:
+		vel = comes.place() - position
+		position = comes.place()
+		facing = 1 if body.looks_right else -1
+		on_floor = comes.at(comes.clock).y <= 0.0
+		return
 	if doll != null:
 		if sim.phase_id != FightSim.INTRO and (sim.finish_by >= 0 or body.hp <= 0):
 			doll.step()
@@ -248,6 +255,8 @@ func state() -> Dictionary:
 
 
 func _seen() -> Dictionary:
+	if comes != null:
+		return comes.seen()
 	if doll != null:
 		return {"clip": "launched", "phase": "stun", "t": 0.5}
 	var i := body.who
