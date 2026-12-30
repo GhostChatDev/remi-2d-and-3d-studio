@@ -38,7 +38,12 @@ const WARM := Color("ffd27a")
 var paint := Node2D.new()              # strokes of paint
 var light := Node2D.new()              # strokes that shine
 var behind := Node2D.new()            # ice that stands behind the two
+var shade := Node2D.new()              # the place goes dark behind a finishing move
+var dark: float = 0.0
+var blaze: int = 0                     # steps in which the world is one colour of paint and both stand black before it: the last blow of a finishing move
+var blaze_in: Color
 var burst := Node2D.new()              # the burst of a blow, behind the two: whoever is hit stands dark before it
+var rope: Array = []                   # [from, to]: the line of light on which the fisher has his catch
 var things := Node2D.new()             # coins, shards, drops
 var strokes: Array[Stroke] = []
 var bits: Array[Bit] = []
@@ -64,6 +69,14 @@ func _init() -> void:
 	behind.z_as_relative = false
 	behind.z_index = -1
 	add_child(behind)
+	shade.z_as_relative = false
+	shade.z_index = -2
+	add_child(shade)
+	shade.draw.connect(func() -> void:
+		if blaze > 0:
+			shade.draw_rect(Rect2(fighters[0].stage_x - 6000.0, fighters[0].floor_y - 4000.0, 12000.0, 6000.0), blaze_in)
+		elif dark > 0.0:
+			shade.draw_rect(Rect2(fighters[0].stage_x - 6000.0, fighters[0].floor_y - 4000.0, 12000.0, 6000.0), Color("0d0c18", dark)))
 	burst.z_as_relative = false
 	burst.z_index = -1                       # just behind the fighters, before the place
 	add_child(burst)
@@ -283,6 +296,13 @@ func step(running: bool) -> void:
 	splats = splats.filter(func(o: Dictionary) -> bool: return o.age < SPLAT)
 	paint.queue_redraw()
 	burst.queue_redraw()
+	var goal := TduEnds.dark(fighters[sim.finish_by].id, fighters[sim.finish_by].body.t) if sim.finish_by >= 0 else 0.0
+	dark = goal if sim.finish_by >= 0 else maxf(dark - 0.05, 0.0)
+	if blaze > 0:
+		blaze -= 1
+		for f in fighters:
+			f.skin_.tone(Color("120e1c") if blaze > 0 else Color.WHITE)
+	shade.queue_redraw()
 	light.queue_redraw()
 	things.queue_redraw()
 	behind.queue_redraw()
@@ -536,6 +556,14 @@ func _beam(on: Node2D, o: Dictionary) -> void:
 
 
 func _paint_things() -> void:
+	if sim.finish_by >= 0 and rope.size() == 2:
+		var hangs := PackedVector2Array()
+		for i in 13:
+			var u := i / 12.0
+			hangs.append((rope[0] as Vector2).lerp(rope[1], u) + Vector2(0, 46.0 * sin(u * PI)))
+		things.draw_polyline(hangs, MATTER.bait[2], 13.0, true)
+		things.draw_polyline(hangs, MATTER.bait[0], 7.0, true)
+		things.draw_polyline(hangs, Color.WHITE, 2.5, true)
 	_paint_ice(things, false)
 	_paint_bits()
 

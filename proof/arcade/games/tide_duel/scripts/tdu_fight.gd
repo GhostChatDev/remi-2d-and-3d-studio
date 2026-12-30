@@ -8,9 +8,10 @@ extends FightSim
 ##   down, up, away   tapped while a blow comes: a SWAY, under it, over it or aside, on the spot. The answer after it hits harder.
 ##   four hits taken  without an answer: his next blow goes through too. So nobody wins by hammering one button.
 ##   up in the air     a second jump. Down held on a board: he drops through it.
-##   posture full     he STAGGERS for a second: cut or great cut beside him is the FINISH.
+##   posture full     he STAGGERS for a second: cut or great cut beside him is the FINISH, a scene of his own for each fighter.
+##   the last blow    of a match leaves the loser one breath (POSTURE.last steps) for the same.
 ## All numbers: POSTURE in bout.gd. Whole numbers only and all of them saved, so the same buttons are the same duel.
-## Events beside those of the kit: "repel", "sway", "broken", "finish". `who` did it; "broken": there it happened to `who`.
+## Events beside those of the kit: "repel", "sway", "broken", "finish", "last". `who` did it; "broken": there it happened to `who`.
 
 const S := FightBody.State
 const GUARD: int = 1024                ## a button that the kit does not know
@@ -18,7 +19,7 @@ enum Sway { NONE, UNDER, OVER, ASIDE }
 const HELPS: Dictionary = {            ## which sway gets out of the way of what
 	Sway.UNDER: [FightMove.Level.HIGH, FightMove.Level.THROW], Sway.OVER: [FightMove.Level.LOW, FightMove.Level.THROW],
 	Sway.ASIDE: [FightMove.Level.HIGH, FightMove.Level.MID, FightMove.Level.OVERHEAD, FightMove.Level.THROW]}
-const PAIRS: Array[String] = ["posture", "calm", "guards", "fresh", "tired", "tapped", "was", "sway", "edge", "broken", "bounced", "goes_on", "still", "sore", "answer", "floor_", "jumps", "sinks"]
+const PAIRS: Array[String] = ["posture", "calm", "guards", "fresh", "tired", "tapped", "was", "sway", "edge", "broken", "bounced", "goes_on", "still", "sore", "answer", "floor_", "jumps", "sinks", "last"]
 const ONES: Array[String] = ["finish_by", "finish_at", "finish_way", "finish_from", "finish_ends"]
 
 # one number for each of the two
@@ -41,6 +42,7 @@ var window: PackedInt32Array = [8, 8]      ## how many steps before the blow a t
 var floor_: PackedInt32Array = [0, 0]      ## mm: how high the floor is that he stands on or comes down to: 0, or a board
 var jumps: PackedInt32Array = [0, 0]       ## 1: his second jump is used up
 var sinks: PackedInt32Array = [0, 0]       ## steps that he has held down on a board
+var last: PackedInt32Array = [0, 0]        ## the blow that ends the match does not fell him yet: 1 he has to come to his feet, 2 he sways and waits for the finish, 3 it is over
 var boards: Array = []                     ## [middle, half its width, height], mm, from TduBook.STAGES; it never changes in a duel
 var _under: int = 0                        # while blows are looked at: so much lower stands everything, see _measure()
 var _ys: PackedInt32Array = [0, 0]
@@ -218,7 +220,36 @@ func _flow(a: FightBody, b: FightBody) -> void:
 		_lift(0, _told, _under)
 		_under = 0
 		_stepping = false
+	for one in fighters:
+		_last_moment(one, other(one))
 	super(a, b)
+
+
+## The last blow of a match leaves him one breath: he sways, cannot act, and the other one may end it with a finish. Lets he it pass, he falls by himself.
+func _last_moment(b: FightBody, o: FightBody) -> void:
+	var i := b.who
+	if phase_id != FIGHT:
+		return
+	if last[i] == 0 and b.hp <= 0 and o.hp > 0 and wins[o.who] + 1 >= rules.rounds_to_win and finish_by < 0 and b.state != S.HELD:
+		last[i] = 1
+		b.hp = 1
+		shots.clear()
+	if last[i] == 1:
+		b.locked = 1                               # nobody hits him while he comes to his feet
+		timer += 1
+		if not flies(b) and b.state not in [S.LAUNCHED, S.DOWN, S.GETUP, S.ROLL, S.CRUMPLE, S.SPLAT]:
+			last[i] = 2
+			b.locked = 0
+			posture[i] = int(TduBook.POSTURE.most) - 1
+			_lose(b, 1)
+			broken[i] = TduBook.POSTURE.last
+			b.dur = broken[i]
+			say("last", o.who, b.x, 1200, 0, 4)
+	elif last[i] == 2 and finish_by < 0:
+		timer += 1
+		if broken[i] <= 1:
+			last[i] = 3
+			b.hp = 0
 
 
 func _acts(b: FightBody, o: FightBody) -> void:
@@ -282,7 +313,7 @@ func _finishes(b: FightBody, o: FightBody) -> bool:
 	if broken[o.who] == 0 or o.state != S.HIT or not b.buf_btn & (FightInput.LP | FightInput.RP) or b.y > 0 or floor_[0] != floor_[1] or gap > int(TduBook.POSTURE.finish_near) or b.is_stunned() and bounced[b.who] + sway[b.who] == 0:
 		return false
 	var way := 1 if o.x >= b.x else -1
-	var ends := int(TduBook.FINISH.way[-1][1])
+	var ends := int(TduBook.ENDS[b.data.id].way[-1][1])
 	if absi(o.x + ends * way) > rules.half_x:                  # no room behind the other one: he stays on this side
 		ends = -1500
 	var m := b.data.get_move("finish")

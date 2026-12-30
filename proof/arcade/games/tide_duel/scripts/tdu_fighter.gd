@@ -149,7 +149,7 @@ func follow() -> void:
 	position = here
 	facing = 1 if body.looks_right else -1
 	if in_finish():
-		facing = sim.finish_way if sim.finish_by == body.who else -sim.finish_way
+		facing = sim.finish_way * TduEnds.looks_to(id, body.t) if sim.finish_by == body.who else -sim.finish_way
 	on_floor = in_finish() or body.state == S.HELD or not sim.flies(body)
 	if body.state != S.BLOCK:
 		met = false
@@ -171,11 +171,10 @@ func in_finish() -> bool:
 func _staged() -> Vector2:
 	var t := float((body if body.state == S.HOLD else other).t)
 	if body.state == S.HELD:
-		return at(sim.finish_at, sim.floor_[body.who])
-	var from := float((sim.finish_from - sim.finish_at) * sim.finish_way)
-	var before := minf(from, -1500.0)
-	var x := lerpf(from, before, smoothstep(0.0, 14.0, t)) if t < TduBook.FINISH.wind else lerpf(before, float(sim.finish_ends), clampf((t - TduBook.FINISH.wind) / float(TduBook.FINISH.through - TduBook.FINISH.wind), 0.0, 1.0))
-	return at(sim.finish_at + sim.finish_way * roundi(x), sim.floor_[body.who])
+		var his := TduEnds.his(other.data.id, t)
+		return at(sim.finish_at + sim.finish_way * roundi(his.x), sim.floor_[body.who] + roundi(his.y))
+	var place := TduEnds.way(id, t, float((sim.finish_from - sim.finish_at) * sim.finish_way), sim.finish_ends)
+	return at(sim.finish_at + sim.finish_way * roundi(place.x), sim.floor_[body.who] + roundi(place.y))
 
 
 ## Thrown: over his head to the other side of him who holds.
@@ -277,16 +276,15 @@ func _blow() -> Dictionary:
 func _finish_seen() -> Dictionary:
 	var t := (body if body.state == S.HOLD else other).t
 	if body.state == S.HELD:
-		if t < int(TduBook.FINISH.falls):
-			return {"clip": "guard_break", "phase": "active", "t": 0.3, "side": "middle", "chain": 0, "last": false, "at": middle_at(), "step": mini(t, 12)}
-		return {"clip": "ko", "phase": "stun", "t": clampf((t - TduBook.FINISH.falls) / 26.0, 0.0, 1.0)}
-	var clip: String = one.clips.finish
-	pattern = {"warn": TduBook.FINISH.wind, "active": 6, "recover": 50}
-	if t < TduBook.FINISH.wind:
-		return {"clip": "attack", "attack": clip, "phase": "startup", "t": t / float(TduBook.FINISH.wind)}
-	if t < TduBook.FINISH.through:
-		return {"clip": "attack", "attack": clip, "phase": "active", "t": (t - TduBook.FINISH.wind) / float(TduBook.FINISH.through - TduBook.FINISH.wind)}
-	return {"clip": "attack", "attack": clip, "phase": "recovery", "t": clampf((t - TduBook.FINISH.through) / 53.0, 0.0, 0.5)}
+		var how: Array = TduEnds.looks(other.data.id, t)          # [what, how far in it]
+		match how[0]:
+			"hurt": return {"clip": "hit_mid", "phase": "stun", "t": clampf(how[1] / 40.0, 0.0, 0.5)}
+			"up": return {"clip": "launched", "phase": "stun", "t": clampf(how[1] / 50.0, 0.0, 1.0)}
+			"down": return {"clip": "ko", "phase": "stun", "t": clampf(how[1] / 22.0, 0.0, 1.0)}
+		return {"clip": "guard_break", "phase": "active", "t": 0.3, "side": "middle", "chain": 0, "last": false, "at": middle_at(), "step": mini(t, 12) if how[0] == "open" else 12}
+	var blow := TduEnds.blow(id, t)                        # [clip, phase, part, steps of its wind-up]
+	pattern = {"warn": blow[3], "active": 5, "recover": 26}
+	return {"clip": "attack", "attack": blow[0], "phase": blow[1], "t": blow[2]}
 
 
 ## The hand of whoever fights without a weapon, and where it points: px of the world. For the water and the ice that Nerin holds.

@@ -1,8 +1,0 @@
-// The soot wing: it blows out candles by flying past.
-name: Soot
-body: flitter
-skin: #5a3850, second #3a2438
-wings: #8a4a48, second #4a2c40, edge #d87a4a
-belly: #b85a48
-eyes: #ffd84a
-picture: 512

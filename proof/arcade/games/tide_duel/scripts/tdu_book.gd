@@ -14,7 +14,7 @@ const POSTURE: Dictionary = {
 	"most": 1000, "guard": 100, "hit": 42, "repel": 150, "repel_cost": 25, "rest": 50, "back": 3, "hasty": 18,
 	"cross": 1500, "repel_stop": [0, 8, 9, 10, 12], "repel_free": 8, "back_light": 14, "back_heavy": 28,
 	"sway_steps": 24, "sway_free": 9, "sway_safe": 17, "sway_near": 350, "swayed": 90, "edge": 60, "edge_steps": 45,
-	"stagger": 90, "break_stop": 14, "finish_near": 2100, "sore": 4, "answer": 30, "shrug": 70, "meter_repel": 90, "meter_sway": 120}
+	"stagger": 90, "last": 170, "break_stop": 14, "finish_near": 2100, "sore": 4, "answer": 30, "shrug": 70, "meter_repel": 90, "meter_sway": 120}
 
 ## Blows that everybody has. frames: [startup, active, recovery]; clip is the blow of the painted figure and stands in PEOPLE. red: no guard stops it, only a sway or a jump.
 const MOVES: Dictionary = {
@@ -29,7 +29,7 @@ const MOVES: Dictionary = {
 	"air_heavy": {"name": "Falling cut", "cmd": "RP", "from": "air", "frames": [9, 7, 10], "level": "overhead", "weight": 3, "damage": 85, "posture": 180, "adv": [8, 4]},
 	"throw": {"name": "Throw", "cmd": "RK", "kind": "throw", "level": "throw", "frames": [8, 2, 28], "damage": 90, "posture": 150, "break": "RK", "window": 10, "hold": 44},
 	# the end of whoever staggers: no button of its own, tdu_fight.gd begins it
-	"finish": {"name": "The last stroke", "kind": "throw", "level": "throw", "frames": [5, 2, 24], "damage": 380, "hold": 84},
+	"finish": {"name": "The last stroke", "kind": "throw", "level": "throw", "frames": [5, 2, 24], "damage": 380, "hold": 132},
 }
 const BOXES: Dictionary = {            ## [low, high] of a blow in mm; from here to its reach. The reach of each person: PEOPLE
 	"cut": [700, 1500], "cut_2": [700, 1500], "cut_3": [500, 1500], "heavy": [150, 1900], "thrust": [500, 1400], "low": [0, 480], "rise": [400, 2600], "air_cut": [-500, 1200], "air_heavy": [-700, 1300]}
@@ -43,8 +43,20 @@ const SEEN: Dictionary = {
 	"fisher": {"cut": 1990, "cut_2": 2130, "heavy": 2810, "thrust": 3550, "low": 3020, "rise": 2060, "air_cut": 2110, "air_heavy": 2450},
 }
 
-## What one sees of the finish, step by step: he winds up, passes through, stands with his back to the other one, who sinks. way: [step, mm] from where the other one stands.
-const FINISH: Dictionary = {"wind": 26, "through": 31, "way": [[26, -1700], [31, 1900], [84, 1900]], "falls": 52}
+## THE FINISHING MOVES, one for each of the five. The rules only hold both for `hold` steps of the move; all below is what one sees.
+## way: [step, mm from the other one, minus is before him, mm high] of whoever does it. blows: [clip, step it begins, step it lands]. his: [step, mm along, mm high, what he looks like] of the other one, turns: [step, 1 or -1]:
+## open (he sways), hurt, up (thrown), ice (he can not move), down. The last way says where the rules leave the winner. What flies and shines at a step stands in tdu_ends.gd.
+const ENDS: Dictionary = {
+	"remi": {"name": "The last line", "turns": [[78, -1]], "way": [[0, -1500, 0], [14, -1750, 0], [24, -950, 0], [38, -950, 0], [46, -1000, 0], [54, -900, 0], [66, 0, 1500], [78, 1350, 0], [84, 1350, 0], [92, -1900, 0]],
+		"blows": [["reed_1", 0, 24], ["reed_2", 30, 44], ["wing_mill", 54, 66], ["lunge", 79, 90]], "his": [[0, 0, 0, "open"], [24, 60, 0, "hurt"], [44, 120, 0, "hurt"], [58, 60, 0, "open"], [90, 0, 0, "hurt"], [100, 0, 0, "down"]]},
+	"nerin": {"name": "Frozen river", "way": [[0, -1500, 0], [16, -1900, 0], [58, -1900, 0], [82, -1900, 0], [88, 1700, 0]],
+		"blows": [["great_round", 0, 30], ["wind_dash", 58, 87]], "his": [[0, 0, 0, "open"], [30, 0, 0, "ice"], [100, 0, 0, "hurt"], [106, 0, 0, "down"]]},
+	"toll_keeper": {"name": "Paid in full", "way": [[0, -1500, 0], [14, -1500, 0], [40, -1400, 0], [58, -1400, 0], [66, -1300, 0], [76, -1250, 1200], [84, -1250, 1200], [90, -1250, 0]],
+		"blows": [["sweep", 0, 26], ["tock", 34, 52], ["crash", 58, 88]], "his": [[0, 0, 0, "open"], [26, 0, 0, "up"], [40, 60, 900, "up"], [52, 80, 900, "up"], [64, 160, 1500, "up"], [84, 100, 1250, "up"], [90, 0, 0, "down"]]},
+	"warden": {"name": "Lights out", "turns": [[45, -1], [57, 1], [69, -1]], "way": [[0, -1500, 0], [18, -1700, 0], [44, -1700, 0], [46, 1500, 0], [56, 1500, 0], [58, -1500, 0], [68, -1500, 0], [70, 1500, 0], [96, 1500, 0], [98, 1500, 0]],
+		"blows": [["turn", 0, 30], ["left", 44, 54], ["right", 56, 66], ["over", 70, 92]], "his": [[0, 0, 0, "open"], [30, 0, 0, "open"], [54, -90, 0, "hurt"], [66, 90, 0, "hurt"], [92, 0, 0, "hurt"], [102, 0, 0, "down"]]},
+	"fisher": {"name": "The great catch", "way": [[0, -1500, 0], [16, -2300, 0], [92, -2300, 0]],
+		"blows": [["over", 0, 26], ["left", 34, 48], ["crash", 66, 92]], "his": [[0, 0, 0, "open"], [26, 0, 0, "open"], [46, -120, 0, "hurt"], [58, -250, 1300, "up"], [88, -250, 1450, "up"], [94, -60, 0, "down"]]}}
 
 ## Everybody: clips of the blows, how far they reach (mm), what is his own. skills: three on the skill button (alone, towards, down), and the great one on a full meter.
 ## fx: what tdu_fx.gd paints for it: matter, and "shot", "wave", "burst", "pillar".

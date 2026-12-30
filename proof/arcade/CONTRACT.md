@@ -101,6 +101,7 @@ Talk, people, jobs (quests), bag, gear, workbench, shop, levels, chests, map, sa
 ## A painted duel (`games/tide_duel`, prefix Tdu)
 The fight kit's rules with painted people of the kit paint on places of the kit world. An example, no kit: copy what you need.
 - `tdu_book.gd` holds all numbers: people, blows, skills, bosses, stages with their boards. `tdu_fight.gd` is a `FightSim` with more: guard (`GUARD`), deflect, sway, posture, the finish, and boards overhead that one jumps up through, stands on and drops through. Whole numbers only; the same buttons are the same duel.
+- Finishing moves: one for each, `ENDS` in `tdu_book.gd` (where both are and what they do, step by step), `tdu_ends.gd` (what flies, shines and sounds). A cut beside one who staggers begins it. The blow that decides a match leaves the loser one breath, so a match can always end with one; let it pass and he falls by himself.
 - `tdu_hand.gd` turns six buttons into that. `tdu_mind.gd` is the computer, five levels. `tdu_stage.gd` is one whole duel with its picture (`TduStage.of({"left", "right", "stage", "level"})`, `control[0]`, signal `over`), `tdu_game.gd` the title, choice of fighters with the random wheel, boss ladder and pause.
 - Tools: pictures or a film of a duel `tools/film.gd`, who beats whom `tools/balance.gd` (120 duels in 20 seconds), the menus `tools/menu_shots.gd`.
 

@@ -33,6 +33,7 @@ func run() -> void:
 	_answers()
 	_skills()
 	_shots()
+	_ends()
 	_same()
 	_people()
 
@@ -210,6 +211,42 @@ func _same() -> void:
 				t.step(p.x, p.y)
 			check(t.fighters[0].x == s.fighters[0].x and t.fighters[1].hp == s.fighters[1].hp, "a saved duel goes on the same way")
 	check(sums[0] == sums[1], "the same buttons are the same duel")
+
+
+## The blow that decides the match leaves one breath for a finishing move. Whoever lets it pass has won all the same.
+func _ends() -> void:
+	for id: String in TduBook.ORDER:
+		var s := ring(id, "remi" if id != "remi" else "nerin", "street")
+		s.wins[0] = 1
+		apart(s, 1400)
+		s.fighters[1].hp = 0
+		s.step(0, 0)
+		check(s.phase_id == FightSim.FIGHT and s.last[1] == 2 and s.broken[1] > 100, "%s: the last blow leaves him swaying" % id)
+		hold(s, 0, 0, 20)
+		hold(s, FightInput.LP, 0, 2)
+		check(s.finish_by == 0, "%s: a cut begins the finishing move" % id)
+		var steps := 0
+		while s.phase_id == FightSim.FIGHT and steps < 300:
+			s.step(0, R | FightInput.LP)
+			steps += 1
+		check(s.wins[0] == 2 and s.wins[1] == 0 and steps < 140, "%s: it ends the match, after %d steps" % [id, steps])
+		var ends: Dictionary = TduBook.ENDS[id]
+		check(ends.way[-1][0] <= 132 and ends.his[-1][3] == "down" and ends.his[-1][2] == 0, "%s: at its end the other one lies on the floor" % id)
+		check(TduEnds.way(id, 131, -1400, -1500).x < 0.0, "%s: at the end of the stage he stays on this side" % id)
+	var t := ring()
+	t.wins[0] = 1
+	apart(t, 3000)
+	t.fighters[1].hp = 0
+	hold(t, 0, 0, 20)
+	var was := t.timer
+	hold(t, 0, U | FightInput.LP, 60)
+	check(t.fighters[1].state == S.HIT and t.timer == was, "he can not act in his last breath, and the clock waits")
+	hold(t, 0, 0, 120)
+	check(t.phase_id == FightSim.KO and t.round_winner == 0, "nobody ends it: he falls by himself")
+	var u := ring()
+	u.fighters[1].hp = 0
+	u.step(0, 0)
+	check(u.phase_id == FightSim.KO, "in the first round there is no such breath")
 
 
 ## Everybody against everybody, computer against computer of one level: nobody hangs, falls through or stands on nothing.

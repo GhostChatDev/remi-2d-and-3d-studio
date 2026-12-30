@@ -91,6 +91,7 @@ func _physics_process(_delta: float) -> void:
 	if runs and (ActStep.running() or sim.fighters.any(func(b: FightBody) -> bool: return b.pause > 0)):
 		_step()
 	fx.step(ActStep.running())
+	place.visible = fx.blaze == 0              # one colour of paint, the two, and nothing else
 	_look(false)
 
 
@@ -186,6 +187,11 @@ func _happened(e: Dictionary) -> void:
 			SndLayers.play("dash", {}, where)
 			signs.bits.puff(f.position, Vector2(-f.facing * 4.0, -0.6), 0.7, "wood")
 			hud.call_out("DODGE", e.who, 26)
+		"last":
+			hud.last(e.who)
+			ActStep.slow(30, 0.4)
+		"finish":
+			hud.scene(e.who, TduBook.ENDS[by.id].name)
 		"broken":
 			hud.call_out("OPEN!", e.who, 50)
 			ActStep.freeze(TduBook.POSTURE.break_stop)
@@ -226,32 +232,10 @@ func _matter(by: TduFighter, move: String, where: Vector2, push: Vector2) -> voi
 		fx.drops(where, push * 12.0, 26, fx.matter_of(by)[0])
 
 
-## The finish: he winds up in silence, passes through, and only then the blow is seen.
+## The finishing move of whoever won: tdu_ends.gd.
 func _finish() -> void:
-	if sim.finish_by < 0:
-		return
-	var by := fighters[sim.finish_by]
-	var to := fighters[1 - sim.finish_by]
-	var chest := to.position + Vector2(0, -to.size.y * 0.55)
-	var way := Vector2(sim.finish_way, 0)
-	match by.body.t:
-		28:
-			ActStep.freeze(14)
-			fx._line(chest + Vector2(-430 * way.x, 34), chest + Vector2(520 * way.x, -40), 74.0, fx.matter_of(by)[0], 46, 3)
-			fx._line(chest + Vector2(-400 * way.x, 30), chest + Vector2(480 * way.x, -34), 26.0, Color.WHITE, 38, 3, true)
-			SndLayers.play("hit", {"weight": 4, "material": "metal"}, chest)
-			ActJuice.shake(0.4)
-		52:
-			to.flash = 4
-			to.struck_by(4, way.x)
-			ActStep.freeze(8)
-			ActStep.slow(34, 0.5)
-			signs.bits.strike(chest, way, 4)
-			fx.splat(chest, way, 4, by)
-			hud.hurts(to.body.who, 4)
-			fx.drops(chest, way * 13.0, 40, fx.matter_of(by)[0])
-			SndLayers.play("hit", {"weight": 4, "material": "cloth"}, chest)
-			ActJuice.shake(0.5)
+	if sim.finish_by >= 0:
+		TduEnds.play(self, fighters[sim.finish_by], fighters[1 - sim.finish_by], fighters[sim.finish_by].body.t)
 
 
 ## Both stay in the picture. The place wants a camera as large as its painting, so the nearer picture is a part of that: zoom and offset.
@@ -264,6 +248,8 @@ func _look(at_once: bool) -> void:
 	var high := 0.0
 	for b in sim.fighters:                     # where a jump will end, not where it is: the picture is there first
 		high = maxf(high, (b.y + (b.vy * b.vy / (2.0 * sim.rules.gravity) if b.vy > 0 and b.state != FightBody.State.HELD else 0.0)) * TduBook.PX)
+	if sim.finish_by >= 0:                     # as near as the highest moment of the scene allows, from its first step on
+		near = minf(near, 1080.0 * FEET / (TduEnds.highest(fighters[sim.finish_by].id) * TduBook.PX + 430.0))
 	near = clampf(near, 1.0, maxf(1080.0 * FEET / (high + 500.0), 1.0))       # whoever stands on a board stays in the picture
 	_zoom = near if at_once else lerpf(_zoom, near, 0.12 if sim.finish_by >= 0 or near < _zoom else 0.05)
 	var seen := Vector2(1920, 1080) / _zoom

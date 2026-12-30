@@ -18,6 +18,7 @@ var writing := TduWriting.new()          # the great words, by Remi's own hand
 var _small: Array = [["", 0], ["", 0]]
 var _great: Array = ["", 0, 0]
 var _clock: int = 0
+var _scene: float = 0.0                # 1: a finishing move runs, no bars, a strip of ink above and below
 var _hurt: Array[int] = [0, 0]         # steps for which the face of whoever was hit still shakes
 
 
@@ -46,7 +47,21 @@ func _landed() -> void:
 
 func ko() -> void:
 	writing.clear()
-	writing.write("K.O.", {"at": Vector2(960, 430), "high": 330.0, "steps": 20, "stays": 64})
+	writing.write("K.O.", {"at": Vector2(960, 300), "high": 230.0, "steps": 20, "stays": 64})
+
+
+## The other one hardly stands: now a finishing move.
+func last(who: int) -> void:
+	writing.clear()
+	writing.write("FINISH!", {"at": Vector2(960, 282), "high": 160.0, "steps": 26, "stays": 40})
+	call_out("CUT!", 1 - who, 160)
+
+
+func scene(who: int, name_: String) -> void:
+	writing.clear()
+	_small = [["", 0], ["", 0]]
+	_great = [name_, 54, who]
+	_scene = 1.0
 
 
 func hurts(who: int, weight: int) -> void:
@@ -61,6 +76,8 @@ func _physics_process(_delta: float) -> void:
 	_clock += 1
 	_great[1] = maxi(int(_great[1]) - 1, 0)
 	var sim := stage.sim
+	if sim.finish_by < 0:
+		_scene = maxf(_scene - 0.1, 0.0)
 	if sim.phase_id == FightSim.INTRO and stage.runs:
 		if sim.phase_t == 4:
 			writing.clear()
@@ -116,6 +133,12 @@ func _paint() -> void:
 	if not stage.shows_bars:
 		return
 	var sim := stage.sim
+	if _scene > 0.0:
+		var high := 96.0 * _scene
+		_on.draw_rect(Rect2(-1000, 0, 3920, high), INK)
+		_on.draw_rect(Rect2(-1000, 1080 - high, 3920, high + 1000), INK)
+		_banner()
+		return
 	for i in 2:
 		var b := sim.fighters[i]
 		var f := stage.fighters[i]
@@ -173,10 +196,17 @@ func _paint() -> void:
 				_on.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -s * 1.3), p + Vector2(s * 0.62, 0), p + Vector2(0, s * 1.3), p + Vector2(-s * 0.62, 0)]), one[1])
 	_on.draw_circle(Vector2(960, 74), 52, INK)
 	_text(Vector2(960, 95), str(ceili(sim.timer / 60.0)), 56, PAPER, 0, 0)
+	_banner()
+
+
+func _banner() -> void:
 	if _great[1] > 0:
 		var u: float = 1.0 - _great[1] / 54.0
 		var way := 1.0 if _great[2] == 0 else -1.0
 		var open := smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.86, 1.0, u))
+		if _scene > 0.0:                       # the name of a finishing move stands in the lower strip, nothing before the two
+			_text(Vector2(960 - way * (1.0 - smoothstep(0.0, 0.25, u)) * 1300.0, 1052), _great[0], 58, Color(Color(stage.fighters[_great[2]].one.colour).lightened(0.35), open), 0, 10)
+			return
 		_on.draw_rect(Rect2(0, 760 - 58 * open, 1920, 116 * open), Color(INK, 0.86))
 		_text(Vector2(960 - way * (1.0 - smoothstep(0.0, 0.25, u)) * 900.0 + way * u * 30.0, 786), _great[0], 78, Color(stage.fighters[_great[2]].one.colour).lightened(0.35), 0, 14)
 

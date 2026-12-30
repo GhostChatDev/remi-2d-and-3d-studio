@@ -78,7 +78,7 @@ func run() -> void:
 
 ## FIGHT! is written until the very step in which the fight begins, and a blow that lands is seen in the same step: burst, hurt pose, all before the stillness.
 func _writes_and_hits() -> void:
-	for word: String in ["ROUND 1", "ROUND 2", "ROUND 3", "FIGHT!", "K.O."]:
+	for word: String in ["ROUND 1", "ROUND 2", "ROUND 3", "FIGHT!", "FINISH!", "K.O."]:
 		for c in word:
 			check(TduWriting.GLYPHS.has(c), "Remi can write %s of %s" % [c, word])
 	g._duel({"left": "remi", "right": "nerin", "stage": "toll", "level": 2})
