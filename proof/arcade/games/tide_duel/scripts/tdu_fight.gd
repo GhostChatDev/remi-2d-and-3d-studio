@@ -250,6 +250,10 @@ func _last_moment(b: FightBody, o: FightBody) -> void:
 		if broken[i] <= 1:
 			last[i] = 3
 			b.hp = 0
+			b.state = S.DOWN                       # his knees give way: the picture lets him sink
+			b.t = 0
+			b.dur = 0
+			b.move_id = -1
 
 
 func _acts(b: FightBody, o: FightBody) -> void:

@@ -15,6 +15,7 @@ func _go() -> void:
 	out = OS.get_cmdline_user_args()[0]
 	DirAccess.make_dir_recursive_absolute(out)
 	RenderingServer.render_loop_enabled = false
+	TduSave.path = "user://tide_duel_shots.json"          # nobody's own settings
 	var g := TduGame.new()
 	root.add_child(g)
 	await _steps(190)
@@ -39,4 +40,26 @@ func _go() -> void:
 	g._ended(0)
 	await _steps(15)
 	await _shot("5_next")
+	g._title()
+	g._chosen(TduGame.SETTINGS)
+	await _steps(15)
+	await _shot("6_settings")
+	g._duel({"left": "remi", "right": "fisher", "stage": "roof", "level": 2}, true)
+	await _steps(9)
+	await _shot("7_versus_a")
+	await _steps(40)
+	await _shot("7_versus_b")
+	g._lessons()
+	while g.stage.sim.phase_id != FightSim.FIGHT:
+		await _steps(1)
+	await _steps(30)
+	await _shot("8_learn")
+	g.learn.at = 2
+	g.learn.done = 1
+	await _steps(60)
+	await _shot("8_learn_b")
+	g.you = "nerin"
+	g._word("THE END")
+	await _steps(170)
+	await _shot("9_the_end")
 	quit()

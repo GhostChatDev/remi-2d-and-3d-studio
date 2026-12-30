@@ -1,4 +1,4 @@
-# 42. Arcade recipes: eight games that start from the kits
+# 42. Arcade recipes: nine games that start from the kits
 
 The partner of 18 (2D plans) and 31 (3D plans). The difference: here the hard part already runs. Each recipe starts from a kit and a game in `proof/arcade`, so step 2 isn't "make a jump", it's "make it **your** jump".
 
@@ -14,6 +14,7 @@ The partner of 18 (2D plans) and 31 (3D plans). The difference: here the hard pa
 | A6 Monster RPG | 39 | rpg, sound, test | `games/monsters` | medium |
 | A7 3D sword adventure | 33, 34, 21 | rig, action (for `act_step.gd`), sound, test | `games/warden` | hard |
 | A8 Online co-op | 35 | net, fight, rig, sound, test | `games/net_duel/haul` | hard |
+| A9 Painted duel | 32, 46 | fight, paint, world, action, touch, feel, sound, test | `games/tide_duel` | hard |
 
 **A3, A4 and A5: one command.** `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"` makes the project: kits, a lit room, a drawn hero and foe, a tune, tests. First give both your own look (its AGENTS.md: how).
 
@@ -97,11 +98,27 @@ The partner of 18 (2D plans) and 31 (3D plans). The difference: here the hard pa
 - **Build order:** 2 carrying alone on one machine · 3 two programs on one machine, host decides · 4 dangers · 5 way · 6 **playtest with real friends in one house** · 9 voice · then the choice from 35 section 8, with its price.
 - **Mistakes:** promising internet play before the choice is made; a helper who does everything; punishing the one who lets go.
 
+## A9. Painted duel
+![Tide Duel: who against whom](design/arcade/tide-duel-versus.jpg)
+
+- **Feeling:** "I saw it coming, I sent it back, and then I drew the last line."
+- **Our example:** *Tide Duel*, built whole: five fighters, three places, a boss ladder, lessons, two at one device.
+- **Heart, in this order:** 1 guard tapped just before the blow **deflects** and costs the other one posture · 2 a dodge at the last moment makes the answer harder · 3 full posture: he stands OPEN · 4 a cut then is the **finishing move**. Life is only the second bar.
+- **One row for each fighter:** five blows from the same table, reach as the drawn weapon goes, three skills on ONE button (alone, ahead, down) and a great one on a full bar, one matter (ink, water, coins, flame, light) for blade, burst and drops, one finishing move, one line before and one after.
+- **Why a hit is felt** (all in the step in which it counts, *before* the world stands still): weapon and stroke at full stretch, the hurt pose, a burst of paint in the striker's colour **behind** whoever is hit, a small one before, then 4, 6, 9 or 13 steps of stillness for both. His face at the top shakes too. Measure that the drawn weapon and the reach agree (`tools/reach.gd`): seen to touch must be a hit.
+- **Finishing move** (`ENDS`, `tdu_ends.gd`): about 130 steps. The place goes dark, strips above and below, the name in the lower one; two or three blows with a pause between, each larger; at the last one the world is ONE colour of paint for 9 steps and both stand black before it; then half speed, then the fall. The highest moment decides how near the camera is. The blow that wins the match leaves one breath for it; who lets it pass has won all the same.
+- **Words are written, not shown:** a pencil draws FIGHT!, and its last stroke falls in the very step in which the fight begins (`tdu_writing.gd`).
+- **Boards overhead:** jump up through, stand, hold down to drop. The rules look at a blow as if the floor of whoever stands were 0.
+- **Numbers:** cut 6 steps, great cut 18, red thrust 26 (no guard stops it), deflect 5-8 steps by level, stagger 90, last breath 170, dodge slow motion only 0.85, round 80 s, five levels of computer. Everybody against everybody, 240 duels: 40 to 60 % each, before anybody plays it.
+- **Build order:** rules in boxes · one fighter, one blow, filmed until it is felt · deflect and dodge · the second fighter · computer · skills · boards · finishing moves · ladder, lessons, settings, two players · balance again.
+- **Mistakes we made:** the victim stood calm while the world stood still; a burst in front hid him; a blade was seen to go through without a hit; people thrown out of the picture; the loser stood upright under K.O. when nobody ended it. Each was found in a film, none by a test.
+- **To make the next one:** copy the folder, change `PEOPLE`, `ENDS`, `STAGES` and `BOSSES` in `tdu_book.gd`, paint new people and places (46 §9). The rules (`tdu_fight.gd`) and the look of a hit stay.
+
 ---
 
 ## Not proven
 
-None of these eight examples was built; the games they start from were. Nobody has checked the times to play. What isn't proven in a kit stands at the end of its chapter, and that is inherited by your game.
+A9 was built and tested by programs and in films, not yet played by many people; its sounds, a real phone and real controllers were not checked. None of the other eight examples was built; the games they start from were. Nobody has checked the times to play. What isn't proven in a kit stands at the end of its chapter, and that is inherited by your game.
 
 ## Ready prompt (step 0, any arcade recipe)
 

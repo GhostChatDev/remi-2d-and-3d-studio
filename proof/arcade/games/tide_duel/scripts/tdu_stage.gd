@@ -6,6 +6,7 @@ extends Node
 ## Events of the rules become light, sound and a moment of stillness in _happened(). Nothing here can change who wins.
 
 signal over(winner: int)               # 0 left, 1 right, -1 nobody
+signal happened(e: Dictionary)         # an event of the rules, after it was shown
 
 const NEAR: float = 1.42               ## how much closer than the painted place the picture is
 const FEET: float = 0.86               ## part of the picture above their feet
@@ -58,6 +59,9 @@ func _ready() -> void:
 	view.world.add_child(ActJuice.new())
 	var level := int(how.get("level", 2))
 	sim = TduBook.sim(how.left, how.right, level, int(how.get("number", randi() % 100000 + 1)), how.get("stage", "toll"))
+	if how.get("two", false):                            # two people: the same for both
+		sim.fighters[1].data = TduBook.fighter(how.right)
+		sim.window = PackedInt32Array([7, 7])
 	minds = [TduMind.new(int(how.get("left_level", 3)), sim.rng + 7), TduMind.new(level, sim.rng)]
 	for i in 2:
 		var f := TduFighter.enter([how.left, how.right][i], sim, i)
@@ -112,6 +116,7 @@ func _step() -> void:
 		f.follow()
 	for e in sim.events:
 		_happened(e)
+		happened.emit(e)
 	_finish()
 	if sim.phase_id == FightSim.OVER and not _done:
 		_done = true

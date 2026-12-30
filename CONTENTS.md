@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 170,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 171,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -616,17 +616,18 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 41 §9 | lines 93-124 | 680 tokens | 9. Judge motion: film the move
 41 - | lines 125-135 | 167 tokens | Ready prompt (any step)
 
-42 = 42-ARCADE-RECIPES.md | whole file 2410 tokens | 42. Arcade recipes: eight games that start from the kits
-42 A1 | lines 26-36 | 284 tokens | A1. 3D fighter
-42 A2 | lines 37-45 | 213 tokens | A2. 2D fighter
-42 A3 | lines 46-53 | 181 tokens | A3. Run-and-gun
-42 A4 | lines 54-63 | 184 tokens | A4. Blade action
-42 A5 | lines 64-71 | 179 tokens | A5. Castle or run
-42 A6 | lines 72-79 | 178 tokens | A6. Monster RPG
-42 A7 | lines 80-89 | 238 tokens | A7. 3D sword adventure
-42 A8 | lines 90-101 | 204 tokens | A8. Online co-op
-42 - | lines 102-105 | 56 tokens | Not proven
-42 - | lines 106-115 | 139 tokens | Ready prompt (step 0, any arcade recipe)
+42 = 42-ARCADE-RECIPES.md | whole file 3224 tokens | 42. Arcade recipes: nine games that start from the kits
+42 A1 | lines 27-37 | 284 tokens | A1. 3D fighter
+42 A2 | lines 38-46 | 213 tokens | A2. 2D fighter
+42 A3 | lines 47-54 | 181 tokens | A3. Run-and-gun
+42 A4 | lines 55-64 | 184 tokens | A4. Blade action
+42 A5 | lines 65-72 | 179 tokens | A5. Castle or run
+42 A6 | lines 73-80 | 178 tokens | A6. Monster RPG
+42 A7 | lines 81-90 | 238 tokens | A7. 3D sword adventure
+42 A8 | lines 91-100 | 203 tokens | A8. Online co-op
+42 A9 | lines 101-118 | 751 tokens | A9. Painted duel
+42 - | lines 119-122 | 93 tokens | Not proven
+42 - | lines 123-132 | 139 tokens | Ready prompt (step 0, any arcade recipe)
 
 43 = 43-HERO-FROM-PICTURES.md | whole file 3424 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
 43 §1 | lines 9-21 | 196 tokens | 1. Which way

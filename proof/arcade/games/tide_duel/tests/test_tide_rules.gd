@@ -243,6 +243,8 @@ func _ends() -> void:
 	check(t.fighters[1].state == S.HIT and t.timer == was, "he can not act in his last breath, and the clock waits")
 	hold(t, 0, 0, 120)
 	check(t.phase_id == FightSim.KO and t.round_winner == 0, "nobody ends it: he falls by himself")
+	hold(t, 0, 0, 40)
+	check(t.fighters[1].state == S.DOWN and t.fighters[1].hp == 0, "and lies there under the K.O.")
 	var u := ring()
 	u.fighters[1].hp = 0
 	u.step(0, 0)

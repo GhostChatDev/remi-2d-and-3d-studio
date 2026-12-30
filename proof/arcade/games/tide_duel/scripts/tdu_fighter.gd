@@ -254,7 +254,7 @@ func _seen() -> Dictionary:
 		S.CRUMPLE when not fig_is_person():                                # a frog has no crutch to lean on
 			return {"clip": "guard_break", "phase": "active", "t": _part(), "side": "middle", "chain": 0, "last": false, "at": middle_at()}
 		S.CRUMPLE: return {"clip": "dizzy", "phase": "stun", "t": _part()}
-		S.DOWN: return {"clip": "knockdown" if fig_is_person() and body.hp > 0 else "ko", "phase": "stun", "t": clampf(0.5 + body.t / 30.0, 0.0, 1.0) if body.hp > 0 else 1.0}
+		S.DOWN: return {"clip": "knockdown" if fig_is_person() and body.hp > 0 else "ko", "phase": "stun", "t": clampf(0.5 + body.t / 30.0, 0.0, 1.0) if body.hp > 0 else clampf(body.t / 26.0, 0.0, 1.0) if sim.last[body.who] == 3 else 1.0}
 		S.GETUP, S.ROLL: return {"clip": "land", "phase": "recovery", "t": _part()}
 	return {"clip": "idle", "phase": "loop", "t": 0.0}
 

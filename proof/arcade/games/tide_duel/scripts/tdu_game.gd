@@ -6,17 +6,22 @@ extends Node
 const LADDER: String = "BOSS LADDER"
 const DUEL: String = "ONE DUEL"
 const CHANCE: String = "ALL RANDOM"
+const TWO: String = "TWO PLAYERS"
+const LEARN: String = "LEARN"
+const SETTINGS: String = "SETTINGS"
 const LEAVE: String = "LEAVE"
+const MOVES: String = "SKILL (%s): shot    ahead + SKILL: rush    down + SKILL: up    bar full: the great one"
 const PAUSE: String = "act_pause"
 const SONGS: Dictionary = {"toll": "fight_1", "street": "fight_2", "roof": "boss"}
 
 var stage: TduStage
 var menu: TduMenu
-var place: String = ""                 # title, you, they, duel, pause, end, moves, won
+var place: String = ""                 # title, you, they, two_a, two_b, chance, duel, learn, settings, pause, end, moves, won, ending
 var you: String = "remi"
 var they: String = "toll_keeper"
 var rung: int = -1                     # of the ladder; -1: a single duel
-var level: int = 2
+var versus := TduVersus.new()
+var learn: TduLearn
 var hand := TduHand.new()
 var _was: int = 0
 var _how: Dictionary = {}
@@ -24,6 +29,7 @@ var _tries: int = 0
 
 
 func _ready() -> void:
+	TduSave.read()
 	ActInput.setup()
 	if not InputMap.has_action(PAUSE):
 		InputMap.add_action(PAUSE)
@@ -34,11 +40,13 @@ func _ready() -> void:
 		button.button_index = JOY_BUTTON_START
 		InputMap.action_add_event(PAUSE, key)
 		InputMap.action_add_event(PAUSE, button)
+	Input.joy_connection_changed.connect(_unplugged)
 	var over := CanvasLayer.new()
 	over.layer = 30
 	add_child(over)
 	menu = TduMenu.new()
 	over.add_child(menu)
+	over.add_child(versus)
 	menu.chosen.connect(_chosen)
 	menu.back.connect(_back)
 	_title()
@@ -58,7 +66,9 @@ func _title() -> void:
 	SndBox.music("menu")
 	TchPad.use("off")
 	menu.dims = 0.42
-	menu.ask("TIDE DUEL", [LADDER, DUEL, CHANCE, LEAVE], false, "deflect, dodge, strike back")
+	menu.ask("TIDE DUEL", [LADDER, DUEL, CHANCE, TWO, LEARN, SETTINGS, LEAVE], false, "deflect, dodge, strike back")
+	if not TduSave.learned and TduSave.won.is_empty():
+		menu.sub = "new here? LEARN takes two minutes"
 
 
 ## Two different ones.
@@ -77,23 +87,84 @@ func _open(how: Dictionary, played: bool) -> void:
 	stage.shows_bars = played
 	if played:
 		hand = TduHand.new()
-		stage.control[0] = func() -> int: return hand.press(ActInput.read(), stage.sim, 0)
+		if how.get("two", false):
+			var other := TduHand.new()
+			stage.control[0] = func() -> int: return hand.press(TduPads.read(0), stage.sim, 0)
+			stage.control[1] = func() -> int: return other.press(TduPads.read(1), stage.sim, 1)
+		else:
+			stage.control[0] = func() -> int: return hand.press(ActInput.read() | TduPads.triggers(TduPads.last), stage.sim, 0)
 	stage.over.connect(_ended)
+	if played:
+		stage.happened.connect(_shakes)
 	add_child(stage)
 	move_child(stage, 0)
 
 
-func _duel(how: Dictionary) -> void:
+## card: first one sees who fights whom.
+func _duel(how: Dictionary, card: bool = false) -> void:
 	place = "duel"
 	menu.close()
+	if learn != null:
+		learn.queue_free()
+		learn = null
 	_open(how, true)
 	SndBox.music(SONGS[how.stage])
-	TchPad.use("play")
+	TchPad.use("off" if how.get("two", false) else "play")
+	if card:
+		stage.runs = false
+		versus.show_them(how.left, how.right, TduBook.STAGES[how.stage].name)
+
+
+func _level() -> int:
+	return TduSave.ONE_DUEL[TduSave.level]
+
+
+## LEARN: one duel in which nobody can lose.
+func _lessons() -> void:
+	_duel({"left": "remi", "right": "toll_keeper", "stage": "street", "level": 1, "lessons": true})
+	learn = TduLearn.on(stage)
+	stage.add_child(learn)
+	learn.over.connect(func() -> void:
+		TduSave.learned = true
+		TduSave.write()
+		TchPad.use("off")
+		stage.runs = false
+		place = "end"
+		menu.dims = 0.55
+		menu.ask("YOU ARE READY", [LADDER, "TITLE"], false, "deflect, wait for OPEN, then cut"))
+
+
+func _set_menu(at: int) -> void:
+	place = "settings"
+	menu.ask(SETTINGS, ["LEVEL: " + TduSave.LEVELS[TduSave.level], "MUSIC: %d" % TduSave.music, "SOUND: %d" % TduSave.sound, "CALM: " + ("ON" if TduSave.calm else "OFF"), "RUMBLE: " + ("ON" if TduSave.rumble else "OFF"), "BACK"], false, "calm: no shaking, no flashes")
+	menu.at = at
+
+
+func _turn(at: int) -> void:
+	match at:
+		0: TduSave.level = (TduSave.level + 1) % TduSave.LEVELS.size()
+		1: TduSave.music = posmod(TduSave.music - 25, 125)
+		2: TduSave.sound = posmod(TduSave.sound - 25, 125)
+		3: TduSave.calm = not TduSave.calm
+		4: TduSave.rumble = not TduSave.rumble
+		_:
+			_title()
+			return
+	TduSave.use()
+	TduSave.write()
+	_set_menu(at)
+
+
+func _choose() -> void:
+	place = "you"
+	menu.dims = 0.72
+	menu.ask("WHO ARE YOU?", TduBook.ORDER + [TduMenu.RANDOM], true)
 
 
 func _climb() -> void:
 	var one: Dictionary = TduBook.BOSSES[rung]
-	_duel({"left": you, "right": one.who, "stage": one.stage, "level": one.level})
+	var foe: String = one.who if one.who != you else "remi"          # nobody meets himself on the way up
+	_duel({"left": you, "right": foe, "stage": one.stage, "level": clampi(one.level + TduSave.level - 1, 1, 5)}, true)
 
 
 func _chosen(id: String) -> void:
@@ -102,9 +173,18 @@ func _chosen(id: String) -> void:
 			match id:
 				LADDER, DUEL:
 					rung = 0 if id == LADDER else -1
-					place = "you"
+					_choose()
+				TWO:
+					rung = -1
+					place = "two_a"
 					menu.dims = 0.72
-					menu.ask("WHO ARE YOU?", TduBook.ORDER + [TduMenu.RANDOM], true)
+					menu.ask("LEFT: WHO ARE YOU?", TduBook.ORDER + [TduMenu.RANDOM], true, TduPads.SAYS[0] if Input.get_connected_joypads().size() < 2 else "first controller")
+				LEARN:
+					rung = -1
+					_lessons()
+				SETTINGS:
+					menu.dims = 0.72
+					_set_menu(0)
 				CHANCE:
 					rung = -1
 					place = "chance"
@@ -123,14 +203,24 @@ func _chosen(id: String) -> void:
 				place = "they"
 				menu.ask("AGAINST WHOM?", TduBook.ORDER + [TduMenu.RANDOM], true)
 				menu.at = 2
+		"two_a":
+			you = id
+			place = "two_b"
+			menu.ask("RIGHT: WHO ARE YOU?", TduBook.ORDER + [TduMenu.RANDOM], true, TduPads.SAYS[1] if Input.get_connected_joypads().is_empty() else "controller")
+			menu.at = 1
+		"two_b":
+			they = id
+			_duel({"left": you, "right": they, "stage": TduBook.STAGES.keys().pick_random(), "level": 3, "two": true}, true)
+		"settings":
+			_turn(menu.at)
 		"chance":
 			you = id
 			var others := TduBook.ORDER.filter(func(one: String) -> bool: return one != you)
-			_duel({"left": you, "right": others.pick_random(), "stage": TduBook.STAGES.keys().pick_random(), "level": level})
+			_duel({"left": you, "right": others.pick_random(), "stage": TduBook.STAGES.keys().pick_random(), "level": _level()}, true)
 		"they":
 			they = id
-			_duel({"left": you, "right": they, "stage": TduBook.STAGES.keys().pick_random(), "level": level})
-		"pause", "end", "won", "moves":
+			_duel({"left": you, "right": they, "stage": TduBook.STAGES.keys().pick_random(), "level": _level()}, true)
+		"pause", "end", "won", "moves", "ending":
 			_word(id)
 
 
@@ -139,22 +229,40 @@ func _word(id: String) -> void:
 		"GO ON":
 			_go_on()
 		"AGAIN":
-			_duel(_how)
+			if _how.has("lessons"):
+				_lessons()
+			elif place == "ending":
+				rung = 0
+				_tries = 0
+				_climb()
+			else:
+				_duel(_how)
+		LADDER:
+			rung = 0
+			_choose()
 		"NEXT":
 			rung += 1
 			_climb()
 		"MOVES":
 			place = "moves"
 			menu.ask("MOVES", ["GO ON"], false, "")
-			menu.sub = "SKILL: shot    ahead + SKILL: rush    down + SKILL: up    bar full: the great one"
+			menu.sub = MOVES % TduPads.name_of("SKILL")
 		"OTHER FIGHTERS":
-			place = "you"
 			rung = -1
-			menu.dims = 0.72
-			menu.ask("WHO ARE YOU?", TduBook.ORDER + [TduMenu.RANDOM], true)
+			if _how.get("two", false):
+				place = "title"
+				_chosen(TWO)
+			else:
+				_choose()
 		"RANDOM AGAIN":
 			var two := _two()
-			_duel({"left": two[0], "right": two[1], "stage": TduBook.STAGES.keys().pick_random(), "level": level})
+			_duel({"left": two[0], "right": two[1], "stage": TduBook.STAGES.keys().pick_random(), "level": _level(), "two": _how.get("two", false)}, true)
+		"THE END":
+			place = "ending"
+			menu.dims = 0.86
+			menu.ask("THE END", ["AGAIN", "TITLE"])
+			menu.tale.assign(TduBook.PEOPLE[you].talk[2])
+			menu.who = you
 		"TITLE":
 			_title()
 
@@ -163,7 +271,7 @@ func _back() -> void:
 	match place:
 		"title": _leave()
 		"pause", "moves": _go_on()
-		"you", "they", "end", "won": _title()
+		"you", "they", "end", "won", "two_a", "two_b", "settings", "ending": _title()
 
 
 func _go_on() -> void:
@@ -171,7 +279,7 @@ func _go_on() -> void:
 	menu.close()
 	stage.runs = true
 	hand = TduHand.new()
-	TchPad.use("play")
+	TchPad.use("off" if _how.get("two", false) else "play")
 
 
 func _pause() -> void:
@@ -186,6 +294,7 @@ func _ended(winner: int) -> void:
 	if place != "duel":                       # behind the title they start anew
 		_open.call_deferred(_how, false)
 		return
+	versus.visible = false
 	TchPad.use("off")
 	menu.dims = 0.50
 	place = "end"
@@ -193,15 +302,52 @@ func _ended(winner: int) -> void:
 	if winner == 0 and rung >= 0 and rung == TduBook.BOSSES.size() - 1:
 		place = "won"
 		SndBox.play("level_up", null, 0.0)
-		menu.ask("THE TIDE IS YOURS", ["AGAIN", "TITLE"], false, "all three bosses, %d tries" % (_tries + TduBook.BOSSES.size()))
+		TduSave.beaten(you, _tries + TduBook.BOSSES.size())
+		menu.ask("THE TIDE IS YOURS", ["THE END", "TITLE"], false, "all three bosses, %d duels" % (_tries + TduBook.BOSSES.size()))
 	elif winner == 0 and rung >= 0:
 		SndBox.play("level_up", null, 0.0)
 		menu.ask("YOU WIN", ["NEXT", "TITLE"], false, "next: " + str(TduBook.PEOPLE[TduBook.BOSSES[rung + 1].who].name))
 	elif rung >= 0:
 		_tries += 1
 		menu.ask("%s WINS" % foe.to_upper(), ["AGAIN", "TITLE"], false, "watch the blade, then tap GUARD")
+	elif _how.get("two", false):
+		menu.ask("NOBODY WINS" if winner < 0 else "%s WINS" % str(TduBook.PEOPLE[[_how.left, _how.right][winner]].name).to_upper(), ["AGAIN", "RANDOM AGAIN", "OTHER FIGHTERS", "TITLE"])
 	else:
 		menu.ask("YOU WIN" if winner == 0 else "%s WINS" % foe.to_upper(), ["AGAIN", "RANDOM AGAIN", "OTHER FIGHTERS", "TITLE"])
+	if winner >= 0 and place == "end" and menu.sub == "":
+		menu.sub = "\"%s\"" % TduBook.PEOPLE[[_how.left, _how.right][winner]].talk[1]
+
+
+## The controller tells the hands who was hit, and how hard.
+func _shakes(e: Dictionary) -> void:
+	if not TduSave.rumble or not e.id in ["hit", "counter", "repel", "broken", "ko", "block"]:
+		return
+	var two: bool = _how.get("two", false)
+	for who in 2 if two else 1:
+		var pad := TduPads.pad_of(who, Input.get_connected_joypads()) if two else TduPads.last
+		if pad < 0:
+			continue
+		var weight := clampf(float(e.get("level", 3)) / 4.0, 0.25, 1.0)
+		var mine: bool = (e.who == who) == (e.id in ["broken", "ko"])      # it happened to him
+		match e.id:
+			"repel": Input.start_joy_vibration(pad, 0.7, 0.2, 0.10)          # sharp: metal on metal
+			"block": Input.start_joy_vibration(pad, 0.2, 0.1 if not mine else 0.3, 0.07)
+			_: Input.start_joy_vibration(pad, 0.4 * weight, weight if mine else 0.35 * weight, 0.10 + 0.14 * weight)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
+		TduPads.last = event.device
+	elif event is InputEventKey:
+		TduPads.last = -1
+
+
+## A controller whose battery is empty loses nobody a round.
+func _unplugged(device: int, there: bool) -> void:
+	if not there and (device == TduPads.last or _how.get("two", false)):
+		TduPads.last = -1
+		if place == "duel" and not versus.visible:
+			_pause()
 
 
 func _leave() -> void:
@@ -212,6 +358,11 @@ func _physics_process(_delta: float) -> void:
 	var held := ActInput.read()
 	var fresh := held & ~_was
 	_was = held
+	if versus.visible:
+		if versus.step(fresh) and place == "duel":
+			stage.runs = true
+			hand = TduHand.new()
+		return
 	if menu.visible:
 		menu.step(fresh)
 	if Input.is_action_just_pressed(PAUSE):

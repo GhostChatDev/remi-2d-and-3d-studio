@@ -1,0 +1,161 @@
+extends TestKit
+## What makes Tide Duel a whole game: lessons, two at one device, settings that stay, controllers of both kinds, the card before a duel, the way to the end.
+
+var g: TduGame
+
+
+func run() -> void:
+	TduSave.path = "user://test_tide_duel.json"
+	DirAccess.remove_absolute(TduSave.path)
+	_pads()
+	_save()
+	g = (load("res://games/tide_duel/main.tscn") as PackedScene).instantiate()
+	root.add_child(g)
+	await frames(14)
+	await _settings()
+	await _two_people()
+	await _lessons()
+	await _to_the_end()
+	g.queue_free()
+	await frames(3)
+	DirAccess.remove_absolute(TduSave.path)
+	ActJuice.calm = false
+
+
+func pick(word: String) -> void:
+	await frames(12)
+	g.menu.at = g.menu.words.find(word)
+	check(g.menu.at >= 0, "%s stands in the menu" % word)
+	g.menu.take()
+	await frames(2)
+
+
+func _pads() -> void:
+	for one: Array in [["DualSense Wireless Controller", "playstation"], ["PS5 Controller", "playstation"], ["Sony DualShock 4", "playstation"], ["Wireless Controller", "playstation"], ["Xbox Series Controller", "xbox"], ["XInput Gamepad", "xbox"], ["Xbox Wireless Controller", "xbox"]]:
+		check(TduPads.family(one[0]) == one[1], "%s: %s" % one)
+	for does: String in TduPads.DOES:
+		check(TduPads.NAMES.values().all(func(names: Dictionary) -> bool: return names.has(TduPads.DOES[does][1])), "%s has a name on every controller" % does)
+	check([TduPads.pad_of(0, []), TduPads.pad_of(1, [])] == [-1, -1], "no controller: both at the keyboard")
+	check([TduPads.pad_of(0, [3]), TduPads.pad_of(1, [3])] == [-1, 3], "one: the right one has it")
+	check([TduPads.pad_of(0, [3, 5]), TduPads.pad_of(1, [3, 5])] == [3, 5], "two: one for each")
+	var keys: Array = TduPads.KEYS.map(func(d: Dictionary) -> Array: return d.values().reduce(func(a: Array, b: Array) -> Array: return a + b, []))
+	check(not keys[0].any(func(k: int) -> bool: return k in keys[1]), "no key belongs to both")
+
+
+func _save() -> void:
+	TduSave.read()
+	TduSave.level = 2
+	TduSave.calm = true
+	TduSave.beaten("nerin", 5)
+	TduSave.beaten("nerin", 7)
+	TduSave.read()
+	check(TduSave.level == 2 and TduSave.calm and ActJuice.calm and TduSave.won == {"nerin": 5}, "settings and the best way stay")
+	for rubbish: String in ["", "{", "[1]", '{"level": "x", "music": null, "won": [1], "calm": 3}']:
+		var f := FileAccess.open(TduSave.path, FileAccess.WRITE)
+		f.store_string(rubbish)
+		f.close()
+		TduSave.read()
+		check(TduSave.level == 1 and TduSave.music == 100 and not TduSave.calm and TduSave.won.is_empty(), "a broken file is as none: %s" % rubbish)
+	TduSave.write()
+
+
+func _settings() -> void:
+	await pick("SETTINGS")
+	await pick("LEVEL: NORMAL")
+	check(g.menu.words[0] == "LEVEL: HARD" and g._level() == 4, "one press: hard")
+	await pick("CALM: OFF")
+	check(ActJuice.calm, "calm works at once")
+	await pick("CALM: ON")
+	await pick("LEVEL: HARD")
+	await pick("LEVEL: EASY")
+	check(TduSave.level == 1, "round and back to normal")
+	await pick("BACK")
+	check(g.place == "title", "back at the title")
+
+
+func _two_people() -> void:
+	await pick("TWO PLAYERS")
+	await pick("remi")
+	await pick("fisher")
+	check(g.place == "duel" and g._how.left == "remi" and g._how.right == "fisher" and g.versus.visible and not g.stage.runs, "both have chosen, the card shows them")
+	await frames(TduVersus.STEPS + 4)
+	check(not g.versus.visible and g.stage.runs, "then it begins")
+	check(g.stage.sim.window[0] == g.stage.sim.window[1] and g.stage.sim.fighters[1].data.get_move("cut").startup == TduBook.fighter("fisher").get_move("cut").startup, "the rules are the same for both")
+	while g.stage.sim.phase_id != FightSim.FIGHT:
+		await frames(1)
+	await key(KEY_J)
+	check(g.stage.sim.fighters[1].state == FightBody.State.ATTACK and g.stage.sim.fighters[0].state != FightBody.State.ATTACK, "J: only the right one cuts")
+	await frames(60)
+	await key(KEY_F)
+	check(g.stage.sim.fighters[0].state == FightBody.State.ATTACK and g.stage.sim.fighters[1].state != FightBody.State.ATTACK, "F: only the left one")
+	g.stage.over.emit(1)
+	await frames(2)
+	check(g.menu.head == "LIGHT FISHER WINS" and TduBook.PEOPLE.fisher.talk[1] in g.menu.sub, "the winner has the last word")
+	g._title()
+
+
+func key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.pressed = down
+		Input.parse_input_event(e)
+		await frames(3)
+
+
+## Somebody who does what each lesson says gets through all of them.
+func _lessons() -> void:
+	await pick("LEARN")
+	var s := g.stage
+	var learn := g.learn
+	var n := [0]
+	s.control[0] = func() -> int:
+		n[0] += 1
+		return _pupil(s.sim, learn, n[0])
+	var steps := 0
+	while g.place == "duel" and steps < 60 * 120:
+		await frames(1)
+		steps += 1
+	check(g.place == "end" and TduSave.learned, "all %d lessons done after %d seconds (stopped at %d)" % [TduLearn.LESSONS.size(), steps / 60, learn.at if is_instance_valid(learn) else -1])
+	g._title()
+
+
+func _pupil(sim: TduFight, learn: TduLearn, n: int) -> int:
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	var on := FightInput.RIGHT if foe.x > me.x else FightInput.LEFT
+	var back := FightInput.LEFT + FightInput.RIGHT - on
+	match learn.at:
+		0, 6:
+			return on if sim.gap > 1300 else FightInput.LP if n % 9 < 2 else 0
+		1:
+			var to: int = sim.boards[0][0]
+			return (FightInput.RIGHT if to > me.x + 200 else FightInput.LEFT if to < me.x - 200 else 0) | (FightInput.UP if n % 24 < 3 else 0)
+		2:
+			if sim.floor_[0] > 0:
+				return FightInput.DOWN
+			return TduFight.GUARD if foe.state == FightBody.State.ATTACK and foe.move().startup - foe.t in range(-2, 4) else 0
+		3:
+			return back if foe.state == FightBody.State.ATTACK and foe.move().startup - foe.t in [3, 4] else 0
+		4:
+			return on if sim.gap > 1300 else FightInput.LK if n % 40 < 2 else 0
+		5:
+			return FightInput.AUX2 if n % 40 < 2 else 0
+	return 0
+
+
+func _to_the_end() -> void:
+	await pick("BOSS LADDER")
+	await pick("toll_keeper")
+	check(g._how.right == "remi", "nobody meets himself on the way up")
+	for i in 3:
+		g.stage.over.emit(0)
+		if i < 2:
+			await pick("NEXT")
+	check(TduSave.won.get("toll_keeper") == 3, "it is remembered who beat them all")
+	await pick("THE END")
+	check(g.place == "ending" and g.menu.tale.size() == 3, "and everybody has an ending of his own")
+	for id: String in TduBook.ORDER:
+		var talk: Array = TduBook.PEOPLE[id].talk
+		check(talk.size() == 3 and talk[2].size() == 3 and talk[2].all(func(t: String) -> bool: return TduHud.FONT.get_string_size(t, 0, -1, 46).x < 1500.0) and TduHud.FONT.get_string_size(talk[0], 0, -1, 40).x < 760.0, "%s: his words fit" % id)
+	await pick("TITLE")

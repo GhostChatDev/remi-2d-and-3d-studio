@@ -17,7 +17,10 @@ var dims: float = 0.55
 var blind: int = 0                     # steps in which it does not listen yet
 var clock: int = 0
 var rolls: int = 0                     # the wheel of the random fighter turns
+var tale: Array[String] = []            ## lines of a story over the words, with the face of `who`
+var who: String = ""
 var _to: int = 0
+var _told: int = 0                     # when these words came
 var _pictures: Dictionary = {}
 
 
@@ -35,7 +38,9 @@ func ask(title: String, list: Array, as_faces: bool = false, below: String = "")
 	faces = as_faces
 	at = 0
 	blind = 10
+	_told = clock
 	rolls = 0
+	tale.clear()
 	visible = true
 
 
@@ -102,10 +107,17 @@ func _from() -> Vector2:
 
 func _place(i: int) -> Rect2:
 	var n := words.size()
+	if not tale.is_empty():
+		return Rect2(610, 760 + i * 104, 700, 90)
 	if faces:
 		var wide := 262.0
 		return Rect2(960 - n * (wide + 30) * 0.5 + 15 + i * (wide + 30), 420, wide, 330)
-	return Rect2(610, 500 - maxi(n - 4, 0) * 45 + i * 104, 700, 90)
+	return Rect2(610, 500 - _up() + i * (104 if n < 6 else 92), 700, 90 if n < 6 else 80)
+
+
+## A long list begins higher.
+func _up() -> float:
+	return maxi(words.size() - 4, 0) * 45.0
 
 
 func _draw() -> void:
@@ -114,9 +126,18 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(TduHud.INK, dims))
 	draw_set_transform(_from(), 0.0, Vector2.ONE * _big())
 	var open := smoothstep(0.0, 1.0, 1.0 - blind / 10.0)
-	TduHud.text_on(self, Vector2(960, (300 if faces else 330 - maxi(words.size() - 4, 0) * 45) - 60 * (1.0 - open)), head, 120, TduHud.PAPER, 0, 30)
+	if tale.is_empty():
+		TduHud.text_on(self, Vector2(960, (300 if faces else 330 - _up()) - 60 * (1.0 - open)), head, 120, TduHud.PAPER, 0, 30)
 	if sub != "":
-		TduHud.text_on(self, Vector2(960, 372 if faces else 402 - maxi(words.size() - 4, 0) * 45), sub, 38, Color("ffd9a0"), 0, 12)
+		TduHud.text_on(self, Vector2(960, 372 if faces else 402 - _up()), sub, 38, Color("ffd9a0"), 0, 12)
+	if not tale.is_empty():
+		var c := Vector2(960, 250)
+		draw_circle(c, 150, Color(TduBook.PEOPLE[who].colour).darkened(0.3))
+		TduHud.face_on(self, c, 142, _pictures[who])
+		draw_arc(c, 148, 0, TAU, 64, Color(TduBook.PEOPLE[who].colour), 8.0, true)
+		for i in tale.size():
+			var seen := clampf((clock - _told - i * 45) / 30.0, 0.0, 1.0)
+			TduHud.text_on(self, Vector2(960, 500 + i * 70), tale[i], 46, Color(TduHud.PAPER, seen), 0, 0)
 	for i in words.size():
 		var r := _place(i)
 		var on := i == at
@@ -148,4 +169,10 @@ func _card(r: Rect2, id: String, on: bool) -> void:
 	else:
 		TduHud.face_on(self, c, big, _pictures[id])
 	draw_arc(c, big + 3, 0, TAU, 64, Color.WHITE if on and clock / 8 % 2 == 0 else own, 9.0 if on else 5.0, true)
+	if TduSave.won.has(id):                      # who has beaten all bosses wears three lights
+		for i in 3:
+			var p := c + Vector2.from_angle(-PI * 0.5 + (i - 1) * 0.42) * (big + 16)
+			draw_circle(p, 17, TduHud.INK)
+			draw_circle(p, 12, Color("ffd36a"))
+			draw_circle(p, 5, Color.WHITE)
 	TduHud.text_on(self, Vector2(c.x, r.position.y + 312), "Random" if id == RANDOM else TduBook.PEOPLE[id].name, 36, TduHud.PAPER if on else Color("b9b0c4"), 0, 10)
