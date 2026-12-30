@@ -18,6 +18,8 @@ func run() -> void:
 	await _lessons()
 	await _to_the_end()
 	await _dolls()
+	await _winners()
+	await _rows()
 	g.queue_free()
 	await frames(3)
 	DirAccess.remove_absolute(TduSave.path)
@@ -212,6 +214,68 @@ func _to_the_end() -> void:
 
 
 ## Everybody is a rag doll once: he flies away from the winner, drops once without rolling, stays on the stage and in the picture, lies still in time, and stands there as always in the next round.
+## Whoever wins shows it, and the words come only after that.
+func _winners() -> void:
+	var tops := {}
+	for i in TduBook.ORDER.size():
+		var id: String = TduBook.ORDER[i]
+		var s := TduStage.of({"left": id, "right": TduBook.ORDER[(i + 2) % 5], "stage": ["street", "toll", "roof"][i % 3]})
+		root.add_child(s)
+		s.control = [func() -> int: return 0, func() -> int: return 0]
+		while s.sim.phase_id != FightSim.FIGHT:
+			await physics_frame
+		await frames(40)
+		var f := s.fighters[0]
+		s.sim.wins[0] = 1
+		s.fighters[1].body.hp = 0
+		var lay := -1
+		var shown := 0
+		var steps := 0
+		while not s._done and steps < 700:
+			await physics_frame
+			steps += 1
+			if lay < 0 and s.fighters[1].doll != null and s.fighters[1].doll.lies > 0:
+				lay = steps
+			if f.win != null:
+				shown += 1
+				if shown == 1:
+					check(lay >= 0, "%s: he waits until the other one lies still" % id)
+				if f.win.clock == TduWins.AT + 4:
+					tops[id] = f.position.y - f.tip().y
+		check(f.win != null and f.win.clock > TduWins.AT + 60 and s._done, "%s: he shows that he has won, long enough to be seen, before the words come (%d steps)" % [id, shown])
+		var there := f.get_global_transform_with_canvas().origin
+		check(there.x > 500.0 and there.x < 1420.0, "%s: and the camera is with him (x %d)" % [id, there.x])
+		var win := f.win
+		s.sim.phase_id = FightSim.FIGHT                    # and all of it is taken back for the next fight
+		f.follow()
+		check(f.win == null and f.skin_.mood == "" and (win._was == null or f.skin_.take == win._was), "%s: then he stands there as before" % id)
+		s.queue_free()
+		await frames(2)
+	check(tops.size() == 5, "all five have a way of their own")
+
+
+## DEFLECT x3 means three in a row: a hit or a while of quiet begins it anew.
+func _rows() -> void:
+	var s := TduStage.of({"left": "remi", "right": "nerin", "stage": "street"})
+	root.add_child(s)
+	s.control = [func() -> int: return 0, func() -> int: return 0]
+	while s.sim.phase_id != FightSim.FIGHT:
+		await physics_frame
+	var f := s.fighters[0]
+	var counts: Array[int] = []
+	for wait: int in [0, 30, 30, TduFighter.ROW + 5, 30]:
+		var until := s.sim.step_no + wait                 # his own clock: another duel behind it may hold the world for a moment
+		while s.sim.step_no < until:
+			await physics_frame
+		f.counts_row()
+		counts.append(f.row)
+	check(counts == [1, 2, 3, 1, 2], "deflects in a row are counted, and a while of quiet ends the row (%s)" % [counts])
+	s._happened({"id": "hit", "who": 1, "move": s.sim.fighters[1].data.moves[0].id, "level": 1, "x": f.body.x, "y": 900, "damage": 1})
+	check(f.row == 0, "and so does a hit (%d)" % f.row)
+	s.queue_free()
+	await frames(2)
+
+
 func _dolls() -> void:
 	for i in TduBook.ORDER.size():
 		for falls: bool in [false, true]:

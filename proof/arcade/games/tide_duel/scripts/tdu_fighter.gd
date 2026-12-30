@@ -17,13 +17,17 @@ var pattern: Dictionary = {}           # PntSkin asks how long the parts of a bl
 var stage_x: float = 0.0                # x of the middle of the stage, px
 var floor_y: float = 0.0
 var repels: int = 0                    # blows he has repelled, for the step of the dance
+const ROW: int = 120                   ## steps between two deflects that still count as a row
+var _row_at: int = -999
+var row: int = 0                       # and how many of them in a row: a hit or a while of quiet ends it
 var met: bool = false                  # what he holds now was a repel, no plain guard
 var met_side: String = "middle"
 var met_at: Vector2 = Vector2.ZERO
 var ends_row: bool = false
 var clock: int = 0
 var flash: int = 0
-var doll: TduDoll = null               ## he is beaten and flies about as a rag doll
+var doll: TduDoll = null               ## he is beaten and falls as a rag doll
+var win: TduWins = null                ## he has won, and shows it
 var _met_t: int = 0
 var _was: int = S.STAND
 var _move: int = -1
@@ -157,6 +161,9 @@ func follow() -> void:
 			return
 		doll.ends()
 		doll = null
+	if win != null and sim.phase_id not in [FightSim.KO, FightSim.OVER]:
+		win.ends()
+		win = null
 	var here := at(body.x, body.y)
 	if in_finish():
 		here = _staged()
@@ -280,6 +287,12 @@ func _seen() -> Dictionary:
 		S.DOWN: return {"clip": "knockdown" if fig_is_person() and body.hp > 0 else "ko", "phase": "stun", "t": clampf(0.5 + body.t / 30.0, 0.0, 1.0) if body.hp > 0 else clampf(body.t / 26.0, 0.0, 1.0) if sim.last[body.who] == 3 else 1.0}
 		S.GETUP, S.ROLL: return {"clip": "land", "phase": "recovery", "t": _part()}
 	return {"clip": "idle", "phase": "loop", "t": 0.0}
+
+
+## One more deflect: how many in a row now.
+func counts_row() -> void:
+	row = row + 1 if row > 0 and sim.step_no - _row_at < ROW else 1
+	_row_at = sim.step_no
 
 
 func fig_is_person() -> bool:

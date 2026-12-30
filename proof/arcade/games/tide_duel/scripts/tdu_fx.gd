@@ -292,6 +292,8 @@ func step(running: bool) -> void:
 		for list: Array[Dictionary] in [spikes, beams]:
 			for one in list:
 				one.age += 1
+		if sim.phase_id == FightSim.INTRO:
+			spikes.clear()
 		for one in spikes:
 			if one.age == int(one.lives) - 1:
 				shards(one.at + Vector2(0, -one.high * 0.4), Vector2(0, -2), 2)
@@ -584,7 +586,19 @@ func _paint_things() -> void:
 		things.draw_polyline(hangs, MATTER.bait[0], 7.0, true)
 		things.draw_polyline(hangs, Color.WHITE, 2.5, true)
 	_paint_ice(things, false)
+	for f in fighters:                         # the Toll Keeper's own coin
+		if f.win != null and f.win.coin.is_finite():
+			_coin(f.win.coin, 17.0, clock * 0.42)
 	_paint_bits()
+
+
+func _coin(p: Vector2, r: float, turn: float) -> void:
+	things.draw_set_transform(p, 0.3, Vector2(maxf(absf(cos(turn)), 0.18), 1.0))
+	things.draw_circle(Vector2.ZERO, r, MATTER.coin[2])
+	things.draw_circle(Vector2.ZERO, r * 0.84, MATTER.coin[0])
+	things.draw_circle(Vector2(-r * 0.12, -r * 0.14), r * 0.58, MATTER.coin[1])
+	things.draw_circle(Vector2.ZERO, r * 0.46, MATTER.coin[0].darkened(0.12))
+	things.draw_set_transform(Vector2.ZERO)
 
 
 ## Every second crystal stands behind them and is large, the others before their feet and low: whoever is struck stays to be seen.
@@ -616,14 +630,7 @@ func _paint_bits() -> void:
 		match str(f.one.matter):
 			"coin":
 				for k in 3:
-					var turn := absf(cos(clock * 0.42 + k * 1.1))
-					var p := at + Vector2(-signf(shot.speed) * k * r * 1.05, sin(clock * 0.3 + k * 2.0) * r * 0.5)
-					things.draw_set_transform(p, 0.3, Vector2(maxf(turn, 0.18), 1.0))
-					things.draw_circle(Vector2.ZERO, r * 0.86, MATTER.coin[2])
-					things.draw_circle(Vector2.ZERO, r * 0.74, MATTER.coin[0])
-					things.draw_circle(Vector2(-r * 0.12, -r * 0.14), r * 0.52, MATTER.coin[1])
-					things.draw_circle(Vector2.ZERO, r * 0.42, MATTER.coin[0].darkened(0.12))
-				things.draw_set_transform(Vector2.ZERO)
+					_coin(at + Vector2(-signf(shot.speed) * k * r * 1.05, sin(clock * 0.3 + k * 2.0) * r * 0.5), r * 0.86, clock * 0.42 + k * 1.1)
 			"flame", "bait":
 				var c := matter_of(f)
 				for k in 4:

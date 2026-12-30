@@ -26,6 +26,7 @@ var fx: TduFx
 var hud: TduHud
 var counted: Dictionary = {}           ## "0 repel": how often who did what
 var shows_bars: bool = true
+var _shown: int = 0                    # steps of the end of a match in which the winner is looked at
 var _drop: float = 0.0                 # the picture jumps with whoever comes down, 1 to 0
 var aside: float = 0.0                 ## px of 1920 that everything is seen further right: room for a menu
 var runs: bool = true                  ## false: the menu lies over it
@@ -110,6 +111,7 @@ func _step() -> void:
 		if e.id == "repel":
 			var d := fighters[1 - e.who]
 			d.repels += 1
+			d.counts_row()
 			d.met = true
 			d._met_t = -1
 			d.met_side = TduFighter.SIDES[mini(sim.fighters[e.who].data.get_move(e.move).level, 4)]
@@ -119,11 +121,16 @@ func _step() -> void:
 	for f in fighters:
 		if f.doll != null:
 			_doll(f)
+	for f in fighters:
+		_wins(f, fighters[1 - f.body.who])
 	for e in sim.events:
 		_happened(e)
 		happened.emit(e)
 	_finish()
 	if sim.phase_id == FightSim.OVER and not _done:
+		_shown += 1
+		if sim.winner >= 0 and _shown < SHOWS:         # first everybody looks at who has won
+			return
 		_done = true
 		over.emit(sim.winner)
 
@@ -156,6 +163,7 @@ func _happened(e: Dictionary) -> void:
 				fx.reaches(by)
 			if hit:
 				to.flash = 4
+				to.row = 0
 				to.struck_by(e.level, way.x)
 				fx.splat(where, push, e.level, by)
 				hud.hurts(to.body.who, e.level)
@@ -186,7 +194,7 @@ func _happened(e: Dictionary) -> void:
 			ActJuice.push(Vector2(-way.x * 7.0, -2.0))
 			ActJuice.shake(0.16)
 			by.tell("hit", {"move": e.move, "weight": mini(e.level + 1, 4), "at": where, "push": way, "result": "parry", "other": to, "combo": 1})
-			hud.call_out("SENT BACK" if e.get("shot", false) else "DEFLECT", to.body.who, 26)
+			hud.call_out("SENT BACK" if e.get("shot", false) else "DEFLECT" if to.row < 2 else "DEFLECT x%d" % to.row, to.body.who, 30)
 			if e.level > 2:
 				ActStep.slow(12, 0.6)
 		"sway":
@@ -196,7 +204,7 @@ func _happened(e: Dictionary) -> void:
 			ActStep.slow(26, SLOW_DODGE)
 			SndLayers.play("dash", {}, where)
 			signs.bits.puff(f.position, Vector2(-f.facing * 4.0, -0.6), 0.7, "wood")
-			hud.call_out("DODGE", e.who, 26)
+			hud.call_out("DODGE", e.who, 30)
 		"last":
 			hud.last(e.who)
 			ActStep.slow(30, 0.4)
@@ -233,6 +241,37 @@ func _happened(e: Dictionary) -> void:
 					ActJuice.shake(0.95)
 					fx.splat(where if e.y > 0 else by.position + Vector2(0, -by.skin_.tall * 0.55), Vector2(-signf(to.position.x - by.position.x), -0.2), 4, to)
 			hud.ko()
+
+
+## The other one lies still: whoever stands shows that he has won, in his own colour.
+func _wins(f: TduFighter, beaten: TduFighter) -> void:
+	if f.win == null:
+		if beaten.doll == null or beaten.doll.lies < 14 or f.doll != null or sim.finish_by >= 0 or sim.flies(f.body):
+			return
+		f.win = TduWins.new(f)
+	if not f.win.step():
+		return
+	var c := fx.matter_of(f)
+	var top := f.position + Vector2(f.facing * 0.15, -1.05) * f.skin_.tall
+	ActJuice.shake(0.2)
+	SndLayers.play("hit", {"result": "parry", "weight": 2}, f.position)
+	match f.id:
+		"nerin":                                  # ice grows round her feet
+			for k in 7:
+				var way := -1.0 if k % 2 == 0 else 1.0
+				fx.spikes.append({"at": f.position + Vector2(way * (62.0 + 26.0 * (k >> 1)), 6.0), "high": 150.0 - 24.0 * (k >> 1), "lean": way * (0.12 + 0.13 * (k >> 1)), "age": -(k >> 1) * 2, "lives": 700, "far": k % 3 != 0})
+			fx.shards(top, Vector2(0, -7), 12)
+		"warden", "fisher":                       # their lamps answer
+			fx.clash(f.tip(), 0.9)
+			fx.drops(f.tip(), Vector2(0, -7), 26, c[0])
+			fx.drops(f.tip(), Vector2(0, -5), 14, c[1])
+			signs.bits.puff(f.position, Vector2(0, -0.8), 1.2, "wood")
+		"toll_keeper":
+			fx.drops(top, Vector2(0, -6), 14, c[0])
+			SndBox.play("coin", f.position, 0.0)
+		_:
+			fx.drops(top, Vector2(0, -10), 34, c[0])
+			fx.drops(top, Vector2(0, -8), 16, c[2])
 
 
 ## What the rag doll meets.
@@ -275,10 +314,12 @@ func _finish() -> void:
 
 
 ## Both stay in the picture. The place wants a camera as large as its painting, so the nearer picture is a part of that: zoom and offset.
+const SHOWS: int = 80                      ## steps for the winner alone, when the match is decided
 const LAST: int = 20                       ## steps everything stands still at the blow that ends a round
 const SLAM: int = 9                        ## and when he comes down
 const DROP: float = 26.0                   ## px the picture drops with him
 const LYING: float = 1.62                 ## how near the picture goes to whoever is beaten
+const WINNER: float = 1.8                  ## and how near to whoever has won the match
 const HEAD_ROOM: float = 290.0           ## px from the middle of whoever lies there to the edge of the picture: his head
 
 
@@ -294,6 +335,9 @@ func _look(at_once: bool) -> void:
 			near = clampf(1920.0 / (absf(other) + HEAD_ROOM + 170.0), 1.0, LYING)
 			var half := 960.0 / near
 			middle.x = f.position.x + signf(other) * clampf(absf(other) + 170.0 - half, 60.0, half - HEAD_ROOM)
+	if sim.phase_id == FightSim.OVER and sim.winner >= 0:       # the match is decided: only the winner now
+		near = WINNER
+		middle.x = fighters[sim.winner].position.x
 	var high := 0.0
 	for b in sim.fighters:                     # where a jump will end, not where it is: the picture is there first
 		high = maxf(high, (b.y + (b.vy * b.vy / (2.0 * sim.rules.gravity) if b.vy > 0 and b.state != FightBody.State.HELD else 0.0)) * TduBook.PX)
@@ -303,7 +347,7 @@ func _look(at_once: bool) -> void:
 	if sim.finish_by >= 0:                     # as near as the highest moment of the scene allows, from its first step on
 		near = minf(near, 1080.0 * FEET / (TduEnds.highest(fighters[sim.finish_by].id) * TduBook.PX + 430.0))
 	near = clampf(near, 1.0, maxf(1080.0 * FEET / (high + 500.0), 1.0))       # whoever stands on a board stays in the picture
-	_zoom = near if at_once else lerpf(_zoom, near, 0.12 if sim.finish_by >= 0 or near < _zoom else 0.05)
+	_zoom = near if at_once else lerpf(_zoom, near, 0.12 if sim.finish_by >= 0 or near < _zoom else 0.08 if sim.phase_id == FightSim.OVER else 0.05)
 	var seen := Vector2(1920, 1080) / _zoom
 	var whole := Vector2(middle.x - 960.0, fighters[0].floor_y - 1080.0 * 0.80)
 	var goal := whole if at_once else camera.exact.lerp(whole, 0.14)

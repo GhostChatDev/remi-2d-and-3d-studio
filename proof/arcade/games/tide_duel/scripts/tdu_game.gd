@@ -298,7 +298,9 @@ func _ended(winner: int) -> void:
 		return
 	versus.visible = false
 	TchPad.use("off")
-	menu.dims = 0.50
+	menu.dims = 0.34
+	if winner >= 0:                            # the words stand beside whoever has won
+		create_tween().tween_property(stage, "aside", 420.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	place = "end"
 	var foe: String = TduBook.PEOPLE[_how.right].name
 	if winner == 0 and rung >= 0 and rung == TduBook.BOSSES.size() - 1:
@@ -365,10 +367,10 @@ func _physics_process(_delta: float) -> void:
 			stage.runs = true
 			hand = TduHand.new()
 		return
-	menu.left = place in ["title", "settings"]
+	menu.left = place in ["title", "settings", "end", "won"]
 	if stage != null and stage.hud != null:                 # behind a menu there are no other words
 		stage.hud.writing.visible = not menu.visible
-		stage.hud.visible = stage.shows_bars and place != "ending"
+		stage.hud.visible = stage.shows_bars and not place in ["ending", "end", "won"]
 	if learn != null:
 		learn.visible = not menu.visible
 	if menu.visible:

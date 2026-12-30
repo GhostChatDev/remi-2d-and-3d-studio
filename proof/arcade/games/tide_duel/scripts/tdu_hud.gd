@@ -10,12 +10,15 @@ const WRITES: int = 54                 ## steps in which he writes FIGHT!
 const FONT: FontFile = preload("res://games/tide_duel/art/Nunito-Black.ttf")
 
 var stage: TduStage
+const CALLS: Dictionary = {"DEFLECT": Color("ffe08a"), "SENT BACK": Color("ffe08a"), "DODGE": Color("9fe8ff"), "OPEN!": Color("ff8a5c")}
 var _on := Control.new()
 var _faces: Array[Texture2D] = [null, null]
 var _shown: Array[float] = [1.0, 1.0]
 var _wait: Array[int] = [0, 0]
 var writing := TduWriting.new()          # the great words, by Remi's own hand
-var _small: Array = [["", 0], ["", 0]]
+var _count: Array[int] = [0, 0]
+var _pops: Array[int] = [0, 0]
+var _small: Array = [["", 0, 0], ["", 0, 0]]
 var _great: Array = ["", 0, 0]
 var _clock: int = 0
 var _scene: float = 0.0                # 1: a finishing move runs, no bars, a strip of ink above and below
@@ -36,7 +39,7 @@ func _ready() -> void:
 
 
 func call_out(word: String, who: int, steps: int) -> void:
-	_small[who] = [word, steps]
+	_small[who] = [word, steps, 0]
 
 
 ## The last stroke of a word is a blow, and all feel it.
@@ -59,7 +62,7 @@ func last(who: int) -> void:
 
 func scene(who: int, name_: String) -> void:
 	writing.clear()
-	_small = [["", 0], ["", 0]]
+	_small = [["", 0, 0], ["", 0, 0]]
 	_great = [name_, 54, who]
 	_scene = 1.0
 
@@ -88,7 +91,11 @@ func _physics_process(_delta: float) -> void:
 		writing.step()
 	for i in 2:
 		_hurt[i] = maxi(_hurt[i] - 1, 0)
+		_pops[i] = maxi(_pops[i] - 1, 0)
+		if sim.fighters[i].taken < 2:
+			_count[i] = 0
 		_small[i][1] = maxi(int(_small[i][1]) - 1, 0)
+		_small[i][2] += 1
 		var part := float(sim.fighters[i].hp) / sim.fighters[i].data.hp
 		_wait[i] = 34 if sim.fighters[i].taken > 0 else maxi(_wait[i] - 1, 0)      # what was lost in this row of blows stays to be seen until it is over
 		_shown[i] = part if _shown[i] < part else maxf(part, _shown[i] - 0.012) if _wait[i] == 0 else _shown[i]
@@ -121,6 +128,51 @@ static func text_on(on: CanvasItem, at: Vector2, words: String, size: int, c: Co
 	var p := at - Vector2(wide * (0.5 if side == 0 else 1.0 if side > 0 else 0.0), 0)
 	on.draw_string_outline(FONT, p, words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, rim, INK)
 	on.draw_string(FONT, p, words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
+
+
+## A word that is stamped over a fighter: large, a little too small, right, on a stroke of ink so that no flash swallows it. say_: [word, steps left, age]
+func _stamp(at: Vector2, say_: Array) -> void:
+	var word: String = say_[0]
+	var age: float = say_[2]
+	var c: Color = CALLS.get(word.get_slice(" x", 0), PAPER)
+	var great := word == "OPEN!"
+	var k := lerpf(1.9, 0.92, minf(age / 4.0, 1.0)) if age < 4 else lerpf(0.92, 1.0, minf((age - 4.0) / 4.0, 1.0))
+	if great and age > 8:
+		k += 0.05 * sin(age * 0.5)
+	var goes := clampf(say_[1] / 6.0, 0.0, 1.0)
+	var size := 84 if great else 62
+	var wide := FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	at.x = clampf(at.x, wide * 0.5 + 50.0, 1870.0 - wide * 0.5)
+	at.y = maxf(at.y - (1.0 - goes) * 26.0, 270.0)
+	var small := minf(_on.size.x / 1920.0, _on.size.y / 1080.0)
+	var corner := (_on.size - Vector2(1920, 1080) * small) * Vector2(0.5, 0.0)
+	_on.draw_set_transform(corner + at * small, -0.07, Vector2.ONE * small * k)
+	var w := wide * 0.5 + 34.0
+	var h := size * 0.56
+	for one: Array in [[0.0, Color(INK, 0.92 * goes)], [h * 0.80, Color(c, goes)]]:       # the ink, and a thin line of his colour under it
+		var y: float = -h + one[0] * 2.0
+		var low: float = h if one[0] == 0.0 else y + 8.0
+		_on.draw_colored_polygon(PackedVector2Array([Vector2(-w + 6, y), Vector2(-w * 0.2, y - (7.0 if one[0] == 0.0 else 0.0)), Vector2(w + 22, y + 3), Vector2(w + 2, (y + low) * 0.5), Vector2(w - 4, low), Vector2(-w * 0.3, low + (6.0 if one[0] == 0.0 else 0.0)), Vector2(-w - 20, low - 3), Vector2(-w - 2, (y + low) * 0.5)]), one[1])
+	text_on(_on, Vector2(0, size * 0.32), word, size, Color(Color.WHITE if age < 3 else c, goes), 0, 0)
+	_on.draw_set_transform(corner, 0.0, Vector2.ONE * small)
+
+
+## How many blows in a row the other one has landed: each one makes the number jump, and a long row makes it larger.
+func _hits(beaten: int, count: int) -> void:
+	if count != _count[beaten]:
+		_count[beaten] = count
+		_pops[beaten] = 7
+	var side := 1.0 if beaten == 0 else -1.0                    # it stands on the side of whoever strikes
+	var small := minf(_on.size.x / 1920.0, _on.size.y / 1080.0)
+	var corner := (_on.size - Vector2(1920, 1080) * small) * Vector2(0.5, 0.0)
+	var c := Color("ffe08a").lerp(Color("ff6a3c"), clampf((count - 2) / 6.0, 0.0, 1.0))
+	_on.draw_set_transform(corner + Vector2(960.0 + side * 790.0, 350.0) * small, -0.09, Vector2.ONE * small * (1.0 + 0.075 * _pops[beaten]))
+	var number := str(count)
+	var size := mini(104 + count * 7, 160)
+	var wide := FONT.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	text_on(_on, Vector2(-54, 0), number, size, Color.WHITE if _pops[beaten] > 5 else c, 0, 26)
+	text_on(_on, Vector2(-40 + wide * 0.5, -4), "HITS", 50, PAPER, -1, 16)
+	_on.draw_set_transform(corner, 0.0, Vector2.ONE * small)
 
 
 func _paint() -> void:
@@ -183,11 +235,9 @@ func _paint() -> void:
 			_on.draw_circle(c, 75, Color(RED, 0.55 * minf(_hurt[i] / 10.0, 1.0)))
 		_on.draw_arc(c, 77, 0, TAU, 48, own, 6.0, true)
 		if b.taken > 1:
-			_text(Vector2(1780 if i == 0 else 140, 330), "%d HITS" % b.taken, 58, PAPER, 1 if i == 0 else -1, 14)
-		var say_: Array = _small[i]
-		if say_[1] > 0:
-			var p: Vector2 = _seen(f.position + Vector2(0, -f.size.y - 46))
-			_text(p + Vector2(0, -minf(26.0 - say_[1], 8.0)), say_[0], 44, Color("fff3c0") if say_[0] != "OPEN!" else Color("ff8a5c"), 0, 14)
+			_hits(i, b.taken)
+		if _small[i][1] > 0:
+			_stamp(_seen(f.position + Vector2(0, -f.size.y - 58)), _small[i])
 		if sim.is_warned(i):                                      # red: no guard stops what comes now
 			var p := _seen(f.position + Vector2(f.facing * 30, -f.size.y - 70))
 			var big := 40.0 + 9.0 * sin(_clock * 0.6)

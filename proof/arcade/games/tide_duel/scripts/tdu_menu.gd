@@ -7,6 +7,7 @@ signal chosen(id: String)
 signal back()
 
 const RANDOM: String = "random"
+const ROOM_LEFT: float = 860.0          ## px of 1920 for a title at the left
 
 var head: String = ""
 var sub: String = ""
@@ -120,6 +121,12 @@ func _mid() -> float:
 	return 480.0 if left and not faces else 960.0
 
 
+## A long title beside a fight is written smaller, so that it stands there whole.
+func _size_of(words_: String, size: int) -> int:
+	var wide := TduHud.FONT.get_string_size(words_, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return mini(size, int(size * ROOM_LEFT / wide)) if left and not faces else size
+
+
 ## A long list begins higher.
 func _up() -> float:
 	return maxi(words.size() - 4, 0) * 45.0
@@ -140,7 +147,7 @@ func _draw() -> void:
 	draw_set_transform(_from(), 0.0, Vector2.ONE * _big())
 	var open := smoothstep(0.0, 1.0, 1.0 - blind / 10.0)
 	if tale.is_empty():
-		TduHud.text_on(self, Vector2(_mid(), (300 if faces else 330 - _up()) - 60 * (1.0 - open)), head, 120, TduHud.PAPER, 0, 30)
+		TduHud.text_on(self, Vector2(_mid(), (300 if faces else 330 - _up()) - 60 * (1.0 - open)), head, _size_of(head, 120), TduHud.PAPER, 0, 30)
 	if sub != "":
 		TduHud.text_on(self, Vector2(_mid(), 372 if faces else 402 - _up()), sub, 38, Color("ffd9a0"), 0, 12)
 	if not tale.is_empty():
