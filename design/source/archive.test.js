@@ -51,6 +51,8 @@ test('a copy of the studio as one file', { skip }, async (t) => {
       if (band) return [band + '.txt', 'proof/arcade/kit/sound/tools/make_sounds.gd'];
       if (/^proof\/(relay-yard\/sound\/[^/]+|ember-post\/sound\/music)\.wav$/.test(f)) return ['proof/relay-yard/sound/make_sounds.gd'];
       if (/^proof\/arcade\/kit\/art\/grain_[ab]\.png$/.test(f)) return ['tools/pictures/art_grain.py'];
+      if (f === 'web/blade/hero.webp') return ['web/blade/tools/bake.gd', 'web/blade/tools/pack.py', 'proof/arcade/kit/paint/cast/kesra/figure.txt', 'tools/pictures/pnt_make.py'];
+      if (f === 'web/blade/cut.webp') return ['web/blade/tools/phone.cjs'];      // a picture of the game for its README
       if (/^web\/remi\/heroes\/\w+\.[\w-]+\.(png|json)$/.test(f)) return ['bake.py', 'sheet.py', 'cast.py'].map((n) => 'tools/pictures/arcade/' + n).concat('web/remi/tools/heroes.py');
       const [, person] = f.match(/^web\/remi\/godot3d\/people\/(\w+)\.glb$/) || [];
       if (person) return [`people/${person}.json`, 'tools/pictures/people.py', 'tools/pictures/figure/lighten.py'];
