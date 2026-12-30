@@ -5,7 +5,7 @@ extends TestKit
 const Choices := preload("res://remi/choices.gd")
 const HERE: String = "res://remi_tests/"
 ## What lies in static vars and is the same for every room: things worked out once, and settings that no room changes. Everything else belongs into _shared of behind.gd.
-const SAME: Array[String] = ["ActPattern.extra", "ActHint.pad", "ActWeight.crowd", "FxWind.restless", "FxWind.breath", "FxStyle._told", "TchPad.fingers", "TchPad._one", "TchPad._asked", "GameMain.settings_file",
+const SAME: Array[String] = ["ActPattern.extra", "ActHint.pad", "ActWeight.crowd", "FxWind.restless", "FxWind.breath", "FxStyle._told", "TchPad.fingers", "TchPad.big", "TchPad.turns", "TchPad._one", "TchPad._asked", "GameMain.settings_file",
 	"FxCrescent._px", "FxInk._fans", "FxInk._bands", "FxPieces._images", "SprBig._made", "SprFont._tables", "SprFont._atlas", "SprPalette._cache", "SprTiles._pictures",
 	"SndBand.follow", "SndBand.keep", "SndBox.tune", "SndBox.always", "SndBox._streams", "SndBox._levels", "SndBox._levels_read", "SndLayers.keep", "SndLayers._bank", "SndLayers._own", "SndLayers._words",
 	"GameSounds.hero", "GameSounds.foe", "GameSounds._worn", "GameSounds._tested", "GameData.MUSIC", "RemiProject.lent", "GameArm._sheet", "GameArm._book", "GameArm._inked", "GameArm._pictures",

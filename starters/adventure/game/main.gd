@@ -237,7 +237,7 @@ func _end(how: String) -> void:
 
 ## How large words and hearts are. An upright phone is high, but they must fit between its sides.
 static func scale_of(view: Vector2) -> float:
-	return maxf(minf(view.y / 720.0, view.x / 480.0), 0.6)
+	return maxf(minf(view.y, view.x * 1.5) / 720.0, 0.6)
 
 
 ## This size of letters, or a smaller one with which the words are at most so wide: none is ever cut off at the sides.
