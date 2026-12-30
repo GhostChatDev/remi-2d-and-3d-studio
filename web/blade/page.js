@@ -3,9 +3,6 @@
 {
   const $ = (i) => document.getElementById(i), root = document.documentElement; cv = $("c"); cx = cv.getContext("2d", { alpha: false });
   const KEEP = "ice-blade-1"; let paused = false, seen = false, quality = 1;
-  const limits = { speed: [0.7, 1.6], jump: [0.85, 1.4], health: [1, 12], foes: [0, 2], tough: [0.5, 2.5], boss: [0.25, 2.5] };
-  // Whatever is loaded is checked: only what the panel itself could have made comes in.
-  const clean = (o) => { const s = { ...DEFAULTS }; if (!o || typeof o !== "object") return s; if (ELEMENTS[o.element]) s.element = o.element; if (HOURS[o.hour]) s.hour = o.hour; if (["snow", "rain", "storm", "clear"].includes(o.weather)) s.weather = o.weather; for (const k in limits) if (Number.isFinite(o[k])) s[k] = clamp(o[k], ...limits[k]); s.health = Math.round(s.health); if (Array.isArray(o.rooms)) { let boss = false; const r = o.rooms.filter((x) => typeof x === "string" && Object.hasOwn(ROOMS, x)).slice(0, 14).filter((x) => x !== "boss" || (!boss && (boss = true))); if (r.length) s.rooms = boss ? [...r.filter((x) => x !== "boss"), "boss"] : r; } return s; };
   try { G.set = clean(JSON.parse(localStorage.getItem(KEEP))); } catch { G.set = clean(null); }
   const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(G.set)); } catch { /* private window: it just isn't kept */ } };
 
@@ -53,10 +50,10 @@
   const cap = (s) => s[0].toUpperCase() + s.slice(1); let noteT = 0; function note(s) { $("note").textContent = s; clearTimeout(noteT); noteT = setTimeout(() => ($("note").textContent = ""), 6000); }
   const choices = { element: Object.keys(ELEMENTS), hour: ["night", "dusk", "dawn"], weather: ["snow", "rain", "storm", "clear"] };
   for (const k in choices) { $(k).innerHTML = choices[k].map((v) => `<button data-v="${v}">${k === "element" ? `<i style="background:${ELEMENTS[v].c[1]}"></i>` : ""}${v === "storm" ? "Snow storm" : cap(v)}</button>`).join(""); $(k).onclick = (e) => { const b = e.target.closest("button"); if (b) { G.set[k] = b.dataset.v; keep(); fill(); } }; }
-  for (const k in limits) $("s-" + k).oninput = (e) => { G.set[k] = +e.target.value; keep(); fill(); if (["health", "foes", "tough", "boss"].includes(k) && G.mode === "play") note("This starts with your next game."); };
+  for (const k in LIMITS) $("s-" + k).oninput = (e) => { G.set[k] = +e.target.value; keep(); fill(); if (["health", "foes", "tough", "boss"].includes(k) && G.mode === "play") note("This starts with your next game."); };
   function fill() {
     for (const k in choices) for (const b of $(k).children) b.setAttribute("aria-pressed", b.dataset.v === G.set[k]); $("does").textContent = EL().does;
-    for (const k in limits) { const i = $("s-" + k); i.value = G.set[k]; i.nextElementSibling.textContent = k === "health" ? G.set[k] : Math.round(G.set[k] * 100) + "%"; }
+    for (const k in LIMITS) { const i = $("s-" + k); i.value = G.set[k]; i.nextElementSibling.textContent = k === "health" ? G.set[k] : Math.round(G.set[k] * 100) + "%"; }
     const r = G.set.rooms; $("rooms").innerHTML = r.map((k, i) => `<li><span>${ROOMS[k].name}<small>${ROOMS[k].say}</small></span><button data-i="${i}" data-d="-1" aria-label="Move ${ROOMS[k].name} up" ${i === 0 || k === "boss" ? "disabled" : ""}>↑</button><button data-i="${i}" data-d="1" aria-label="Move ${ROOMS[k].name} down" ${i === r.length - 1 || k === "boss" || r[i + 1] === "boss" ? "disabled" : ""}>↓</button><button data-i="${i}" data-d="0" aria-label="Take ${ROOMS[k].name} out" ${r.length === 1 ? "disabled" : ""}>×</button></li>`).join("");
     $("add").innerHTML = Object.keys(ROOMS).filter((k) => k !== "boss" || !r.includes("boss")).map((k) => `<button data-r="${k}" ${r.length > 13 ? "disabled" : ""}>Add ${ROOMS[k].name.toLowerCase()}</button>`).join("");
   }

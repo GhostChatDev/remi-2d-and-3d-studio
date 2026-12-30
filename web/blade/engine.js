@@ -28,6 +28,24 @@ const ROOMS = {
   boss:   { name: "Boss", say: "The Lock Heron" },
 };
 
+const LIMITS = { speed: [0.7, 1.6], jump: [0.85, 1.4], health: [1, 12], foes: [0, 2], tough: [0.5, 2.5], boss: [0.25, 2.5] };
+// Whatever is loaded is checked: only what the panel itself could have made comes in.
+function clean(o) {
+  const s = { ...DEFAULTS };
+  if (!o || typeof o !== "object") return s;
+  if (typeof o.element === "string" && Object.hasOwn(ELEMENTS, o.element)) s.element = o.element;
+  if (["night", "dusk", "dawn"].includes(o.hour)) s.hour = o.hour;
+  if (["snow", "rain", "storm", "clear"].includes(o.weather)) s.weather = o.weather;
+  for (const k in LIMITS) if (Number.isFinite(o[k])) s[k] = clamp(o[k], ...LIMITS[k]);
+  s.health = Math.round(s.health);
+  if (Array.isArray(o.rooms)) {
+    let boss = false;
+    const r = o.rooms.filter((x) => typeof x === "string" && Object.hasOwn(ROOMS, x)).slice(0, 14).filter((x) => x !== "boss" || (!boss && (boss = true)));
+    if (r.length) s.rooms = boss ? [...r.filter((x) => x !== "boss"), "boss"] : r;
+  }
+  return s;
+}
+
 const G = { set: { ...DEFAULTS }, mode: "title", t: 0, keys: {}, last: {}, buf: {}, ev: [] };
 const say = (id, x, y, v) => G.ev.push({ id, x, y, v }); // art and sound listen
 const EL = () => ELEMENTS[G.set.element] || ELEMENTS.ice;
