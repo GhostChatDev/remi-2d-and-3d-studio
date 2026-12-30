@@ -1,6 +1,7 @@
 extends TestKit
 ## Tide Duel on a phone: the scene as it stands alone, a wide window, and nothing but fingers on the glass, from the title to a won match.
 ## The thumbs see what a player sees (who is near, is a blow coming) and touch only the places where buttons are painted.
+## Run it with --fixed-fps 20 too: a slow phone reckons three steps for one picture, and no tap may be lost.
 
 const PHONE := Vector2i(1170, 540)
 
@@ -48,6 +49,7 @@ func run() -> void:
 	DisplayServer.window_set_size(PHONE)
 	root.size = PHONE
 	TduSave.path = "user://tide_duel_thumbs.json"
+	DirAccess.remove_absolute(TduSave.path)                # nothing left of the last time
 	g = (load("res://games/tide_duel/main.tscn") as PackedScene).instantiate()
 	root.add_child(g)
 	await frames(20)
@@ -71,6 +73,18 @@ func run() -> void:
 	await dab(button(JOY_BUTTON_START))
 	await frames(14)
 	check(g.place == "pause", "a finger stops it")
+	await dab(on_menu("PICTURE"))
+	await frames(14)
+	for i in 3:
+		await dab(on_menu(g.menu.words[0]))
+		await frames(14)
+	check(g.place == "picture" and TduSave.picture == "low" and g.stage.view.small.size.x < 1200 and PntBody.weak, "GRAPHICS: LOW in the middle of a duel: %s dots" % g.stage.view.small.size)
+	await dab(on_menu("BUTTONS: NORMAL"))
+	await frames(14)
+	check(TchPad.big == 1.2, "bigger buttons")
+	await dab(on_menu("BACK"))
+	await frames(14)
+	check(g.place == "pause", "and back to the pause")
 	await dab(on_menu("GO ON"))
 	await frames(4)
 	var t := 0

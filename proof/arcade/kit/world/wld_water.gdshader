@@ -53,7 +53,8 @@ void fragment() {
 	}
 	bend.y += ring * 14.0;
 	vec2 there = vec2(px.x + bend.x, line - down * (far > 0.5 ? 1.0 : 0.9) + bend.y);
-	vec2 moved = SCREEN_UV + (there - px) * SCREEN_PIXEL_SIZE;
+	vec2 each = vec2(dFdx(SCREEN_UV.x) / dFdx(px.x), dFdy(SCREEN_UV.y) / dFdy(px.y));      // of the screen for one px of the world, also when a camera is nearer or the picture has fewer dots
+	vec2 moved = SCREEN_UV + (there - px) * each;
 	float off = smoothstep(0.0, 0.06, moved.y);
 	moved.y = clamp(moved.y, 0.004, 0.996);
 	vec3 seen = texture(screen, clamp(moved, vec2(0.002), vec2(0.998))).rgb;
@@ -78,7 +79,7 @@ void fragment() {
 		alpha = mix(1.0, mix(0.22, 1.0, smoothstep(0.0, 40.0, down)), soft);
 		alpha *= smoothstep(2.0, 40.0, UV.y + 6.0 * sin(world.x * 0.031) + 4.0 * sin(world.x * 0.083));      // no lens on the grass: it thins out over its bed
 		c += glint * 0.42 * (1.0 - 0.6 * soft) * exp(-down / 3.0);                              // the bright rim where it touches the air
-		vec3 through = texture(screen, SCREEN_UV + vec2(bend.x * 0.25, 0.0) * SCREEN_PIXEL_SIZE).rgb;
+		vec3 through = texture(screen, SCREEN_UV + vec2(bend.x * 0.25, 0.0) * each).rgb;
 		c = mix(c, mix(through, deep, 0.35), 0.45 * exp(-down / 70.0));
 		c += by_lamp(vec3(0.5), 0.6, world) * 0.5;
 		for (int i = 0; i < cut_count; i++) {

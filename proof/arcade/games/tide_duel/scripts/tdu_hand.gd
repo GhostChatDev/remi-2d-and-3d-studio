@@ -7,9 +7,21 @@ extends RefCounted
 
 var _row: Array[int] = []              # what a dodge still presses
 var _was: int = 0
+var _kept: int = 0                     # pressed while a blow held the time: it must not be lost
+var _heard: int = 0
+
+
+## Every step, also those in which the rules stand still.
+func hears(held: int) -> void:
+	_kept |= held & ~_heard
+	_heard = held
 
 
 func press(held: int, sim: TduFight, who: int) -> int:
+	hears(held)
+	var again := _kept & _was                      # let go and pressed anew while nobody looked: first one step up, then down
+	held = (held | _kept) & ~again
+	_kept = again
 	var fresh := held & ~_was
 	_was = held
 	var me := sim.fighters[who]

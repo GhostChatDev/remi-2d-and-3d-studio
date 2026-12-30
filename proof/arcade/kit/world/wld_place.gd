@@ -98,6 +98,8 @@ var sheets: Array = []                                    # [node, material, dep
 var fronts: Array[Dictionary] = []                        # what stands before the play: {"id", "x", "box", "m", "node", "now": how much of it is seen}
 var lift: float = 80.0                                    # px the feet stand lower on the picture than the camera has them, on high ground. 0: leave the camera alone
 var _air: ShaderMaterial
+var _veil_node: Node2D
+var spares: bool = false: set = _set_spares               # for a machine that can not keep up: no haze and nothing that falls or floats
 var _glow: ShaderMaterial
 var _smoke: ShaderMaterial
 var _sky: ShaderMaterial
@@ -199,6 +201,12 @@ func _lie() -> void:
 		m.set_shader_parameter("snow", snow)
 		m.set_shader_parameter("night", float(now.get("moon", 0.0)))
 		m.set_shader_parameter("dusk", last_light(now) if now.has("moon") else 0.0)
+
+
+func _set_spares(on: bool) -> void:
+	spares = on
+	_veil_node.visible = not on
+	_shine()
 
 
 func _set_calm(on: bool) -> void:
@@ -362,7 +370,7 @@ func _shine() -> void:
 		_smoke.set_shader_parameter("mist", clampf(float(w.get("mist", 0.0)) + 0.5 * clampf(0.6 - float(now.high), 0.0, 0.6), 0.0, 1.0) * 0.6)
 	if _air != null:
 		var kind: int = w.get("bits", -1)
-		(_air.get_meta("node") as CanvasItem).visible = kind >= 0
+		(_air.get_meta("node") as CanvasItem).visible = kind >= 0 and not spares
 		_air.set_shader_parameter("kind", maxi(kind, 0))
 		_air.set_shader_parameter("power", float(w.get("much", 0.0)))
 		_air.set_shader_parameter("wind", blows())
@@ -847,7 +855,8 @@ func _build_veil() -> void:
 	_veil = ShaderMaterial.new()
 	_veil.shader = Shader.new()
 	_veil.shader.code = VEIL
-	_fixed.append(_cover(Z.veil, _veil))
+	_veil_node = _cover(Z.veil, _veil)
+	_fixed.append(_veil_node)
 
 
 func _build_air(of_seed: int) -> void:

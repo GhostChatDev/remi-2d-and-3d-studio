@@ -15,7 +15,7 @@ Anybody says an idea or shows a picture and gets an original 2D or 3D game that 
 ## The steps, in this order
 | | Step | It is done when |
 |---|---|---|
-| 1 🔨 | **Tide Duel on the phone.** *Built 30 December: page, wide picture, thumbs (a test wins with them alone). Open: tried on a real phone.* One command takes a game out of the arcade as a page of its own; the picture fills a wide phone; thumbs, loading, size and speed tried in a browser | a whole duel is won in a browser with thumbs alone, and the owner has a link |
+| 1 🔨 | **Tide Duel on the phone.** *Built 30 December: page, wide picture, thumbs (a test wins with them alone). The owner tried it: it stuttered and buttons did not answer. Since then graphics settings, a picture that gets smaller by itself, no lost taps; open: tried again on that phone.* One command takes a game out of the arcade as a page of its own; the picture fills a wide phone; thumbs, loading, size and speed tried in a browser | a whole duel is won in a browser with thumbs alone, and the owner has a link |
 | 2 | **Tide Duel complete**, then into main in small parts: kits, handbook, game | the owner says "finished" |
 | 3 | **Its formula as starts:** `new painted-duel` and `new painted-action` | one command makes a painted game with two people of its own, its tests green |
 | 4 | **New agents try it:** each start, from one sentence, by an agent that knows nothing | every start ends in a game that can be played; what they stumbled over is mended |

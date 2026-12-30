@@ -156,7 +156,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 06 §8 | lines 141-153 | 140 tokens | 8. Pacing per level
 06 §9 | lines 154-169 | 296 tokens | 9. Naming things originally
 
-07 = 07-BUILD-PLAN.md | whole file 6334 tokens | Build plan: from idea to store
+07 = 07-BUILD-PLAN.md | whole file 6408 tokens | Build plan: from idea to store
 07 step 0 | lines 25-41 | 303 tokens | Step 0. The brief
 07 step 1 | lines 42-64 | 689 tokens | Step 1. Project skeleton, input map, smoke test, export presets
 07 step 2 | lines 65-87 | 568 tokens | Step 2. Core movement feel (graybox)
@@ -171,10 +171,10 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 07 step 11 | lines 243-261 | 254 tokens | Step 11. Save system
 07 step 12 | lines 262-277 | 265 tokens | Step 12. Content in small batches (repeat many times)
 07 step 13 | lines 278-293 | 198 tokens | Step 13. Juice and polish pass (repeat when needed)
-07 step 14 | lines 294-311 | 275 tokens | Step 14. Performance and phone pass
-07 step 15 | lines 312-329 | 296 tokens | Step 15. Store builds
-07 step 16 | lines 330-343 | 188 tokens | Step 16. Launch checklist
-07 - | lines 344-347 | 58 tokens | After launch
+07 step 14 | lines 294-312 | 350 tokens | Step 14. Performance and phone pass
+07 step 15 | lines 313-330 | 296 tokens | Step 15. Store builds
+07 step 16 | lines 331-344 | 188 tokens | Step 16. Launch checklist
+07 - | lines 345-348 | 58 tokens | After launch
 
 08 = 08-GODOT-TECH.md | whole file 5700 tokens | Godot 4 tech handbook
 08 §1 | lines 9-48 | 492 tokens | 1. Project structure

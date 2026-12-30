@@ -152,6 +152,14 @@ func _answers() -> void:
 	for i in 6:
 		s.step(hand.press(ActInput.DASH | ActInput.RIGHT, s, 0), 0)
 	check(s.fighters[0].state == S.DASH, "with nothing coming it is a dash ahead: %d" % s.fighters[0].state)
+	hand = TduHand.new()
+	check(hand.press(ActInput.ATTACK, s, 0) == FightInput.LP, "a cut")
+	for held: int in [ActInput.ATTACK, 0, ActInput.ATTACK, 0, 0]:          # a freeze or a slow step: the rules do not ask
+		hand.hears(held)
+	var gets: Array[int] = []
+	for i in 3:
+		gets.append(hand.press(0, s, 0))
+	check(gets == [0, FightInput.LP, 0], "a tap while a hit holds the time is a second cut as soon as it goes on, and only one: %s" % [gets])
 
 
 func _skills() -> void:

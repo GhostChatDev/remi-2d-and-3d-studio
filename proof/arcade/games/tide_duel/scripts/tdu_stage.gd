@@ -17,8 +17,10 @@ var how: Dictionary = {}
 var sim: TduFight
 var minds: Array = [null, null]
 var control: Array[Callable] = [Callable(), Callable()]
+var waits: Array[Callable] = []         # called in every step in which the rules stand still, so that no tap is lost
 var fighters: Array[TduFighter] = []
 var view: ActPixelView
+var pace: ActPace                      # keeps it at its speed on a phone
 var place: WldPlace
 var signs: WldSigns
 var camera: ActCamera
@@ -43,6 +45,10 @@ static func of(what: Dictionary) -> TduStage:
 
 
 func _ready() -> void:
+	PntSkin.thrifty = true                               # several steps for one picture: he is laid once, for the one that is seen
+	ActStep.sparing = true
+	PntSkin.weak(ActPace.now() >= 2)
+	WldPlace.still_sky = ActPace.now() >= 1
 	view = ActPixelView.new(Vector2i(1920, 1080))
 	view.widest = WIDEST
 	add_child(view)
@@ -83,6 +89,7 @@ func _ready() -> void:
 	camera = ActCamera.new()
 	view.world.add_child(camera)
 	process_physics_priority = 104                       # after the camera, the place and the signs
+	pace = ActPace.on(view, _paces)
 	hud = TduHud.new()
 	hud.stage = self
 	hud.visible = shows_bars
@@ -92,13 +99,29 @@ func _ready() -> void:
 	_look(true)
 
 
+## 0: everything. From 1 on the sky stands still for a moment at a time (from the next room on). From 2 on smaller figures, laid in every second step. 3: no weather, no haze.
+func _paces(level: int) -> void:
+	if (level >= 2) != PntBody.weak:
+		PntSkin.weak(level >= 2)
+	if place.spares != (level >= 3):
+		place.spares = level >= 3
+
+
 func _exit_tree() -> void:
+	PntSkin.thrifty = false                              # other games of the arcade ask for themselves
+	ActStep.sparing = false
+	WldPlace.still_sky = false
+	PntSkin.weak(false)
+	PntSkin.by_itself = true
 	ActStep.reset()
 
 
 func _physics_process(_delta: float) -> void:
 	if runs and (ActStep.running() or sim.fighters.any(func(b: FightBody) -> bool: return b.pause > 0)):
 		_step()
+	elif runs:
+		for one in waits:
+			one.call()
 	fx.step(ActStep.running())
 	place.visible = fx.blaze == 0              # one colour of paint, the two, and nothing else
 	_look(false)

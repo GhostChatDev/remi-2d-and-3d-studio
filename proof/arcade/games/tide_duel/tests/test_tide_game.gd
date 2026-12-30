@@ -39,6 +39,11 @@ func run() -> void:
 	await frames(6)
 	check(g.place == "duel" and g.stage.sim.step_no > step, "GO ON")
 	var floor_y: float = g.stage.fighters[0].floor_y
+	var bones := PntFrogSolve.new(PntFigure.open("res://games/tide_duel/art/remi"))
+	bones.mirror()                                   # on a slow phone he may turn round before his first picture
+	bones.lives = true
+	bones.pose(PntPose.rest())
+	check(Array(bones.spot).all(func(v: Vector3) -> bool: return v.is_finite()), "turned round before his first picture he still has all his bones")
 	for id: String in TduBook.STAGES:
 		g._duel({"left": "remi", "right": "nerin", "stage": id, "level": 2})
 		await frames(4)

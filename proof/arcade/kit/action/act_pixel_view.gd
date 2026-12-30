@@ -11,6 +11,7 @@ extends Node
 ## Pixels: each one becomes a square of n x n window pixels, the rest is a dark edge, everything stands on whole pixels.
 ## Smooth (from 540 lines on, or the second value): it fills the window, and camera and actors also stand between two pixels.
 ## An ActCamera in `world` takes size and smoothness from here.
+##   view.part = 0.6                                       a smooth picture is drawn with so much of its dots on each side and shown as large as before: for phones, see ActPace
 ## `world` moves with the camera, `hud` stands still.
 
 signal sized
@@ -30,6 +31,7 @@ var edge: Color = Color("#07070c")
 var _layer: CanvasLayer
 var _back: ColorRect
 var _picture: TextureRect
+var part: float = 1.0: set = _set_part
 var _asked: Vector2i                         # the size it was made with
 
 
@@ -78,6 +80,18 @@ func _set_fills(on: bool) -> void:
 		fit()
 
 
+func _set_part(k: float) -> void:
+	part = clampf(k, 0.2, 1.0) if smooth else 1.0
+	_dots()
+
+
+## How many dots the picture has. Whoever stands in it measures as before.
+func _dots() -> void:
+	small.size = size if part == 1.0 else Vector2i((Vector2(size) * part).ceil())
+	small.size_2d_override = Vector2i.ZERO if part == 1.0 else size
+	small.size_2d_override_stretch = part != 1.0
+
+
 func _set_widest(px: int) -> void:
 	widest = px
 	if is_inside_tree():
@@ -113,7 +127,7 @@ func fit() -> void:
 	var wide := wide_for(win, _asked, widest) if smooth else _asked.x
 	if wide != size.x:
 		size.x = wide
-		small.size = size
+		_dots()
 		sized.emit()
 	var stretch := get_viewport().get_screen_transform().get_scale()   # the project stretches its canvas; take that back
 	if stretch.x <= 0.0:

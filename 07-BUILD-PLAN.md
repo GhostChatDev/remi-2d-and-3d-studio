@@ -295,6 +295,7 @@ Polish {AREA: combat / movement / pickups / UI / transitions}:
 
 **3D:** quality settings and the order to look in are in 30.
 **Goal:** 60 fps on a mid-range phone, and the game fits phones well.
+**Painted 2D:** the dots cost most. `ActPace` (kit `action`) draws fewer of them when pictures come late and gives the settings GRAPHICS, FPS 30/60 and SHOW FPS. Run the tests with `--fixed-fps 20` too: a slow phone reckons three steps for one picture, and a tap during a freeze must still count.
 
 ```
 Build it: step 14 for {GAME}. Read 08 (mobile, performance).

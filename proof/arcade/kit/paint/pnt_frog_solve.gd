@@ -1124,7 +1124,8 @@ func mirror() -> void:
 	_was_way.x = -_was_way.x
 	_swung_from.x = -_swung_from.x
 	_swung_by = Vector3.ZERO
-	_held_was.x = -_held_was.x
+	if _held_was != Vector3.INF:                  # INF: he has had no picture yet; minus INF would be a place, and everything after it none
+		_held_was.x = -_held_was.x
 	if not _was.is_empty():
 		_was = PntFrogHold.mirrored(_was)
 	_gave.x = -_gave.x

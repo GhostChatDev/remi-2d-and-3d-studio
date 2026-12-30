@@ -9,6 +9,7 @@ const CHANCE: String = "ALL RANDOM"
 const TWO: String = "TWO PLAYERS"
 const LEARN: String = "LEARN"
 const SETTINGS: String = "SETTINGS"
+const PICTURE: String = "PICTURE"
 const LEAVE: String = "LEAVE"
 const ARCADE: String = "res://main.tscn"      ## where LEAVE leads. A copy of this game that stands alone has none, and in a browser there is nowhere to go
 const MOVES: String = "SKILL (%s): shot    ahead + SKILL: rush    down + SKILL: up    bar full: the great one"
@@ -94,15 +95,21 @@ func _open(how: Dictionary, played: bool) -> void:
 		hand = TduHand.new()
 		if how.get("two", false):
 			var other := TduHand.new()
+			stage.waits = [func() -> void: hand.hears(TduPads.read(0)), func() -> void: other.hears(TduPads.read(1))]
 			stage.control[0] = func() -> int: return hand.press(TduPads.read(0), stage.sim, 0)
 			stage.control[1] = func() -> int: return other.press(TduPads.read(1), stage.sim, 1)
 		else:
-			stage.control[0] = func() -> int: return hand.press(ActInput.read() | TduPads.triggers(TduPads.last), stage.sim, 0)
+			stage.control[0] = func() -> int: return hand.press(_alone(), stage.sim, 0)
+			stage.waits = [func() -> void: hand.hears(_alone())]
 	stage.over.connect(_ended)
 	if played:
 		stage.happened.connect(_shakes)
 	add_child(stage)
 	move_child(stage, 0)
+
+
+static func _alone() -> int:
+	return ActInput.read() | TduPads.triggers(TduPads.last)
 
 
 ## card: first one sees who fights whom.
@@ -141,7 +148,7 @@ func _lessons() -> void:
 
 func _set_menu(at: int) -> void:
 	place = "settings"
-	menu.ask(SETTINGS, ["LEVEL: " + TduSave.LEVELS[TduSave.level], "MUSIC: %d" % TduSave.music, "SOUND: %d" % TduSave.sound, "CALM: " + ("ON" if TduSave.calm else "OFF"), "RUMBLE: " + ("ON" if TduSave.rumble else "OFF"), "BACK"], false, "calm: no shaking, no flashes")
+	menu.ask(SETTINGS, ["LEVEL: " + TduSave.LEVELS[TduSave.level], "MUSIC: %d" % TduSave.music, "SOUND: %d" % TduSave.sound, "CALM: " + ("ON" if TduSave.calm else "OFF"), "RUMBLE: " + ("ON" if TduSave.rumble else "OFF"), PICTURE, "BACK"], false, "calm: no shaking, no flashes")
 	menu.at = at
 
 
@@ -152,12 +159,47 @@ func _turn(at: int) -> void:
 		2: TduSave.sound = posmod(TduSave.sound - 25, 125)
 		3: TduSave.calm = not TduSave.calm
 		4: TduSave.rumble = not TduSave.rumble
+		5:
+			_set_picture(0)
+			return
 		_:
 			_title()
 			return
 	TduSave.use()
 	TduSave.write()
 	_set_menu(at)
+
+
+## How it looks and how fast it goes. From the settings, and in the middle of a duel from PAUSE: the fight behind the menu shows at once what a word does.
+func _set_picture(at: int) -> void:
+	place = "picture"
+	menu.dims = 0.45
+	menu.ask(PICTURE, ["GRAPHICS: " + TduSave.picture.to_upper(), "FPS: %d" % TduSave.fps, "SHOW FPS: " + ("ON" if TduSave.shows else "OFF"), "BUTTONS: " + str(TduSave.BUTTONS.keys()[TduSave.buttons]), "BACK"], false, "stutters? take LOW, or FPS 30")
+	menu.at = at
+
+
+func _turn_picture(at: int) -> void:
+	match at:
+		0: TduSave.picture = ActPace.CHOICES[(ActPace.CHOICES.find(TduSave.picture) + 1) % ActPace.CHOICES.size()]
+		1: TduSave.fps = 30 if TduSave.fps == 60 else 60
+		2: TduSave.shows = not TduSave.shows
+		3: TduSave.buttons = (TduSave.buttons + 1) % TduSave.BUTTONS.size()
+		_:
+			_leaves_picture()
+			return
+	TduSave.use()
+	TduSave.write()
+	stage.pace.use()
+	TchPad.resized()
+	_set_picture(at)
+
+
+func _leaves_picture() -> void:
+	if stage.shows_bars:                       # a duel waits behind it
+		_pause()
+	else:
+		menu.dims = 0.72
+		_set_menu(5)
 
 
 func _choose() -> void:
@@ -218,6 +260,8 @@ func _chosen(id: String) -> void:
 			_duel({"left": you, "right": they, "stage": TduBook.STAGES.keys().pick_random(), "level": 3, "two": true}, true)
 		"settings":
 			_turn(menu.at)
+		"picture":
+			_turn_picture(menu.at)
 		"chance":
 			you = id
 			var others := TduBook.ORDER.filter(func(one: String) -> bool: return one != you)
@@ -233,6 +277,8 @@ func _word(id: String) -> void:
 	match id:
 		"GO ON":
 			_go_on()
+		PICTURE:
+			_set_picture(0)
 		"AGAIN":
 			if _how.has("lessons"):
 				_lessons()
@@ -276,6 +322,7 @@ func _back() -> void:
 	match place:
 		"title": _leave()
 		"pause", "moves": _go_on()
+		"picture": _leaves_picture()
 		"you", "they", "end", "won", "two_a", "two_b", "settings", "ending": _title()
 
 
@@ -292,7 +339,7 @@ func _pause() -> void:
 	stage.runs = false
 	TchPad.use("off")
 	menu.dims = 0.62
-	menu.ask("PAUSE", ["GO ON", "MOVES", "AGAIN", "TITLE"])
+	menu.ask("PAUSE", ["GO ON", "MOVES", PICTURE, "AGAIN", "TITLE"])
 
 
 func _ended(winner: int) -> void:
@@ -383,7 +430,7 @@ func _physics_process(_delta: float) -> void:
 			hand = TduHand.new()
 			TchPad.use("off" if _how.get("two", false) else "play")
 		return
-	menu.left = place in ["title", "settings", "end", "won"]
+	menu.left = place in ["title", "settings", "picture", "end", "won"]
 	if stage != null and stage.hud != null:                 # behind a menu there are no other words
 		stage.hud.writing.visible = not menu.visible
 		stage.hud.visible = stage.shows_bars and not place in ["ending", "end", "won"]
