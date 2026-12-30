@@ -140,11 +140,17 @@ func _happened(e: Dictionary) -> void:
 		"hit", "counter", "block" when sim.finish_by < 0:
 			var hit: bool = e.id != "block"
 			var push := (way + Vector2(0, -0.4 if e.level > 2 else -0.1)).normalized()
+			if by.body.state == FightBody.State.ATTACK and by.body.move().id == e.move:
+				by.is_in_it()                      # blade and stroke are where they hit, and stay there while the world stands still
+				fx.reaches(by)
+			if hit:
+				to.flash = 4
+				to.struck_by(e.level, way.x)
+				fx.splat(where, push, e.level, by)
+				hud.hurts(to.body.who, e.level)
 			ActStep.freeze(sim.rules.pause_steps[e.level] if hit else mini(sim.rules.pause_steps[e.level], 7))
 			by.tell("hit", {"move": e.move, "weight": e.level, "at": where, "push": push, "result": "hit" if hit else "block", "other": to, "combo": e.get("combo", 1)})
 			if hit:
-				to.flash = 3
-				to.struck_by(e.level, way.x)
 				by.strikes_with(e.level)
 				ActJuice.push(push * (2.0 + e.level * 2.4))
 				ActJuice.shake(0.09 * e.level)
@@ -201,12 +207,13 @@ func _happened(e: Dictionary) -> void:
 		"throw", "tech":
 			SndLayers.play("dash", {}, where)
 		"round":
-			hud.say("FIGHT", 26)
+			signs.bits.puff(by.position, Vector2(-by.facing * 2.0, -0.5), 0.8, "wood")      # the last stroke of FIGHT! falls now (tdu_hud.gd): both start from the ground
+			signs.bits.puff(to.position, Vector2(-to.facing * 2.0, -0.5), 0.8, "wood")
 		"ko":                                  # here `who` is the one who fell
 			if sim.finish_by < 0:
 				ActStep.slow(50, 0.4)
 			ActJuice.shake(0.7)
-			hud.say("K.O.", 90)
+			hud.ko()
 
 
 ## A skill leaves its matter on whom it hits.
@@ -235,12 +242,14 @@ func _finish() -> void:
 			SndLayers.play("hit", {"weight": 4, "material": "metal"}, chest)
 			ActJuice.shake(0.4)
 		52:
+			to.flash = 4
+			to.struck_by(4, way.x)
 			ActStep.freeze(8)
 			ActStep.slow(34, 0.5)
 			signs.bits.strike(chest, way, 4)
+			fx.splat(chest, way, 4, by)
+			hud.hurts(to.body.who, 4)
 			fx.drops(chest, way * 13.0, 40, fx.matter_of(by)[0])
-			to.flash = 4
-			to.struck_by(4, way.x)
 			SndLayers.play("hit", {"weight": 4, "material": "cloth"}, chest)
 			ActJuice.shake(0.5)
 

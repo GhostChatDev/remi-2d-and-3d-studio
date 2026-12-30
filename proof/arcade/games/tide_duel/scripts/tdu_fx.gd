@@ -32,11 +32,13 @@ class Bit:
 const MATTER: Dictionary = {
 	"ink": [Color("f4852a"), Color("ffd9a0"), Color("2c2a38")], "water": [Color("22b4c4"), Color("d2fbff"), Color("12506e")], "ice": [Color("9fe6f7"), Color("ffffff"), Color("2f7fa8")],
 	"coin": [Color("e8a63a"), Color("fff0b0"), Color("6e3d1c")], "flame": [Color("5fb4ff"), Color("eaf8ff"), Color("20407e")], "bait": [Color("8ceeff"), Color("ffffff"), Color("23465e")]}
+const SPLAT: int = 15                  ## steps a burst of paint is seen; it goes on while the world stands still
 const WARM := Color("ffd27a")
 
 var paint := Node2D.new()              # strokes of paint
 var light := Node2D.new()              # strokes that shine
 var behind := Node2D.new()            # ice that stands behind the two
+var burst := Node2D.new()              # the burst of a blow, behind the two: whoever is hit stands dark before it
 var things := Node2D.new()             # coins, shards, drops
 var strokes: Array[Stroke] = []
 var bits: Array[Bit] = []
@@ -46,6 +48,7 @@ var clock: int = 0
 var spikes: Array[Dictionary] = []     # ice that stands on the ground: at, high, lean, age
 var beams: Array[Dictionary] = []      # light that falls from above: x, age, colour, wide
 var stars: Array[Dictionary] = []      # metal on metal: at, age, big
+var splats: Array[Dictionary] = []     # a blow that lands: at, way, age, big, colour, rays [[angle, length, breadth]]
 var _trail: Array = [[], []]           # the way of the hand of whoever has no weapon
 var _last: Array = [[], []]
 var _dice := RandomNumberGenerator.new()
@@ -53,14 +56,20 @@ var _dice := RandomNumberGenerator.new()
 
 func _init() -> void:
 	z_index = 20
-	for n: Array in [[paint, 0.0], [light, 1.0]]:
+	for n: Array in [[burst, 0.0], [paint, 0.0], [light, 1.0]]:
 		var m := ShaderMaterial.new()
 		m.shader = preload("tdu_stroke.gdshader")
 		m.set_shader_parameter("glow", n[1])
 		(n[0] as Node2D).material = m
 	behind.z_as_relative = false
-	behind.z_index = 4
+	behind.z_index = -1
 	add_child(behind)
+	burst.z_as_relative = false
+	burst.z_index = -1                       # just behind the fighters, before the place
+	add_child(burst)
+	burst.draw.connect(func() -> void:
+		for o in splats:
+			_splat(burst, o, 1.0))
 	add_child(paint)
 	add_child(things)
 	add_child(light)
@@ -147,6 +156,24 @@ func clash(at: Vector2, big: float) -> void:
 		b.lives = _dice.randi_range(14, 30)
 		b.fall = 0.75
 		bits.append(b)
+
+
+## A blow that LANDS, and nothing else looks like it: a burst of the paint of whoever struck, dark round it and white within, longest the way he is pushed.
+func splat(at: Vector2, push: Vector2, weight: int, by: TduFighter) -> void:
+	var big: float = [0.0, 0.88, 1.05, 1.3, 1.65][clampi(weight, 1, 4)]
+	var rays := []
+	var many := 8 + weight
+	for i in many:
+		var a := push.angle() + TAU * (i + _dice.randf_range(-0.25, 0.25)) / many
+		var ahead := cos(a - push.angle())
+		rays.append([a, 150.0 * big * (0.62 + 0.75 * maxf(ahead, 0.0) + 0.18 * absf(ahead)) * (0.68 if i % 2 == 1 else 1.0) * _dice.randf_range(0.85, 1.15), 40.0 * big * _dice.randf_range(0.8, 1.15)])
+	splats.append({"at": at, "age": 0, "big": big, "colour": matter_of(by)[0], "rays": rays})
+	drops(at, push * (9.0 + 3.0 * weight), 7 + 6 * weight, matter_of(by)[0])
+
+
+## His stroke, up to the place where it hits.
+func reaches(f: TduFighter) -> void:
+	_hands(f)
 
 
 func drops(at: Vector2, push: Vector2, many: int, colour: Color) -> void:
@@ -251,7 +278,11 @@ func step(running: bool) -> void:
 	for one in stars:                          # these go on while the world stands still: the blow is seen
 		one.age += 1
 	stars = stars.filter(func(o: Dictionary) -> bool: return o.age < 17)
+	for one in splats:
+		one.age += 1
+	splats = splats.filter(func(o: Dictionary) -> bool: return o.age < SPLAT)
 	paint.queue_redraw()
+	burst.queue_redraw()
 	light.queue_redraw()
 	things.queue_redraw()
 	behind.queue_redraw()
@@ -286,7 +317,7 @@ func _hands(f: TduFighter) -> void:
 		_trail[f.body.who] = was
 		_last[f.body.who] = was
 	if was[1].age < 7:
-		var line := smooth_line(f.hand_way(0.26, clampf(m.smear, 0.2, 1.5), 12))
+		var line := _soft(smooth_line(f.hand_way(0.26, clampf(m.smear, 0.2 if f.body.contact == 0 else 1.0, 1.5), 12)))
 		was[1].line = line
 		was[2].line = line
 
@@ -373,10 +404,12 @@ func _paint(on: Node2D, shines: bool) -> void:
 	for f in fighters:
 		if f.one.get("hand", false):
 			_water_blade(on, f)
+	for o in splats:
+		_splat(on, o, 0.36)
 
 
 ## A ribbon with the UVs that the brush needs. part: how much of it is drawn yet.
-func _strip(on: Node2D, line: PackedVector2Array, wide: float, colour: Color, shape: Vector3, part: float) -> void:
+static func _strip(on: CanvasItem, line: PackedVector2Array, wide: float, colour: Color, shape: Vector3, part: float) -> void:
 	var n := line.size()
 	var last := maxi(roundi((n - 1) * part), 1)
 	if n < 2 or colour.a <= 0.02:
@@ -455,6 +488,21 @@ func _water_blade(on: Node2D, f: TduFighter) -> void:
 	var c := _carries(f)
 	_strip(on, line, 40.0, Color(c[2], 1.0), Vector3(0.6, 1.0, 0.05), 1.0)
 	_strip(on, line, 25.0, Color(c[0], 1.0), Vector3(0.6, 1.0, 0.05), 1.0)
+
+
+## Three steps to its full size, some steps there, then it opens from within and is gone.
+func _splat(on: Node2D, o: Dictionary, part: float) -> void:
+	var u := float(o.age) / SPLAT
+	var grows := 0.55 + 0.45 * smoothstep(0.0, 3.0, o.age)
+	var opens := smoothstep(0.42 if part > 0.9 else 0.2, 1.0, u)
+	for layer: Array in [[1.0, 1.55, MATTER.ink[2]], [0.93, 1.05, o.colour], [0.62, 0.66, Color("fffaf0")]]:
+		for ray: Array in o.rays:
+			var way := Vector2.from_angle(ray[0])
+			var line := PackedVector2Array()
+			for n in 6:
+				line.append(o.at + way * ray[1] * part * grows * lerpf(opens * 1.05, layer[0], n / 5.0))
+			if opens * 1.05 < layer[0]:
+				_strip(on, line, ray[2] * sqrt(part) * layer[1] * (1.0 - opens * 0.7), Color(layer[2], 1.0), Vector3(1.0, 0.8, 0.03), 1.0)
 
 
 func _star(on: Node2D, o: Dictionary) -> void:

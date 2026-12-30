@@ -34,6 +34,15 @@ const MOVES: Dictionary = {
 const BOXES: Dictionary = {            ## [low, high] of a blow in mm; from here to its reach. The reach of each person: PEOPLE
 	"cut": [700, 1500], "cut_2": [700, 1500], "cut_3": [500, 1500], "heavy": [150, 1900], "thrust": [500, 1400], "low": [0, 480], "rise": [400, 2600], "air_cut": [-500, 1200], "air_heavy": [-700, 1300]}
 
+## How far a blow counts (mm) where that is not the reach above: as far as the drawn weapon is seen to go, measured with tools/reach.gd. Whoever is touched by it is hit.
+const SEEN: Dictionary = {
+	"remi": {"cut": 1910, "cut_2": 1640, "cut_3": 2100, "heavy": 2160, "thrust": 2230, "low": 2170, "rise": 1600, "air_cut": 1760, "air_heavy": 2300},
+	"nerin": {"cut_2": 1820, "cut_3": 2080, "heavy": 1810, "thrust": 2040, "low": 1500, "rise": 1430, "air_heavy": 1670},
+	"toll_keeper": {"heavy": 2110, "thrust": 3040, "low": 2610, "air_cut": 1800, "air_heavy": 2100},
+	"warden": {"cut": 2000, "heavy": 2320, "thrust": 3350, "low": 2860, "rise": 2180, "air_cut": 2180, "air_heavy": 2310},
+	"fisher": {"cut": 1990, "cut_2": 2130, "heavy": 2810, "thrust": 3550, "low": 3020, "rise": 2060, "air_cut": 2110, "air_heavy": 2450},
+}
+
 ## What one sees of the finish, step by step: he winds up, passes through, stands with his back to the other one, who sinks. way: [step, mm] from where the other one stands.
 const FINISH: Dictionary = {"wind": 26, "through": 31, "way": [[26, -1700], [31, 1900], [84, 1900]], "falls": 52}
 
@@ -50,7 +59,7 @@ const PEOPLE: Dictionary = {
 			"remi_great": {"name": "Crossed out", "cmd": "AUX2", "kind": "super", "clip": "cross", "frames": [16, 5, 46], "level": "mid", "weight": 4, "damage": 290, "posture": 420, "adv": [0, -26], "cost": 1000, "gain": 0, "box": [0, 2500, 0, 2100], "effect": "knockdown", "go": [[6, 18, 130]], "safe": [1, 14], "fx": "cross"}}},
 	"nerin": {"name": "Nerin", "title": "water and ice", "art": "nerin", "tall": 1.36, "hp": 900, "walk_f": 38, "walk_b": 34, "dash": 116, "backdash": 116, "jump_f": 50, "jump_b": 48, "reach": 1.04,
 		"matter": "water", "colour": "38c6cf", "voice": 1.1, "hand": true,
-		"clips": {"cut": "tip", "cut_2": "swing", "cut_3": "eraser_end", "heavy": "great_swing", "thrust": "dart", "low": "underline", "rise": "upstroke", "air_cut": "air_stroke_1", "air_heavy": "over_stroke", "throw": "shield", "finish": "wind_dash"},
+		"clips": {"cut": "tip", "cut_2": "swing", "cut_3": "eraser_end", "heavy": "great_swing", "thrust": "dart", "low": "bell", "rise": "upstroke", "air_cut": "air_stroke_1", "air_heavy": "over_stroke", "throw": "shield", "finish": "wind_dash"},
 		"skills": {
 			"nerin_wave": {"name": "Tide", "cmd": "LK", "kind": "special", "clip": "ink_wave", "frames": [15, 2, 24], "level": "low", "weight": 2, "damage": 58, "posture": 150, "adv": [3, -3], "cost": 200, "gain": 0, "box": [500, 700], "shot": {"speed": 60, "life": 100, "y": 420, "size": 460}, "push": [620, 500], "fx": "shot"},
 			"nerin_lance": {"name": "Ice lance", "cmd": "6+LK", "kind": "special", "clip": "dart", "frames": [15, 4, 24], "level": "mid", "weight": 3, "damage": 108, "posture": 230, "adv": [0, -10], "cost": 300, "gain": 0, "box": [0, 1900, 600, 1500], "effect": "crumple", "go": [[8, 16, 110]], "fx": "ice"},
@@ -121,7 +130,7 @@ static func fighter(id: String, slow: int = 0) -> FightData:
 	var moves: Dictionary = MOVES.duplicate(true)
 	for name: String in BOXES:
 		var far: int = {"thrust": 1750, "heavy": 1650, "air_cut": 1450, "air_heavy": 1450, "rise": 1300}.get(name, 1600)
-		moves[name]["box"] = [-200 if name.begins_with("air") else 0, roundi(far * float(one.reach)), BOXES[name][0], BOXES[name][1]]
+		moves[name]["box"] = [-200 if name.begins_with("air") else 0, SEEN.get(id, {}).get(name, roundi(far * float(one.reach))), BOXES[name][0], BOXES[name][1]]
 	moves.throw["box"] = [0, 900]
 	moves.finish["box"] = [0, 640]
 	moves.merge(one.skills.duplicate(true))

@@ -113,6 +113,11 @@ func _blows_on_boards() -> void:
 		check(me.y == (1900 if at == -3000 else 0), "whoever is thrown onto a board lies on it only with room for his back: x %d y %d" % [at, me.y])
 
 
+	for who in TduBook.ORDER:                             # what is seen to touch, hits: no blow may count much shorter than the measured weapon
+		for id: String in TduBook.SEEN[who]:
+			check(TduBook.fighter(who).get_move(id).far == TduBook.SEEN[who][id], "%s: %s counts as far as it is seen" % [who, id])
+
+
 func _answers() -> void:
 	var s := ring()
 	apart(s, 1400)

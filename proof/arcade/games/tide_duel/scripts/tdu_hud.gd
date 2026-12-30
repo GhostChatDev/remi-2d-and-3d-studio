@@ -6,6 +6,7 @@ const INK := Color("1b1c2b")
 const PAPER := Color("f6e8c8")
 const POSTURE := Color("ffc861")
 const RED := Color("e8503a")
+const WRITES: int = 54                 ## steps in which he writes FIGHT!
 const FONT: FontFile = preload("res://games/tide_duel/art/Nunito-Black.ttf")
 
 var stage: TduStage
@@ -13,12 +14,11 @@ var _on := Control.new()
 var _faces: Array[Texture2D] = [null, null]
 var _shown: Array[float] = [1.0, 1.0]
 var _wait: Array[int] = [0, 0]
-var _word: String = ""
-var _word_left: int = 0
-var _word_long: int = 1
+var writing := TduWriting.new()          # the great words, by Remi's own hand
 var _small: Array = [["", 0], ["", 0]]
 var _great: Array = ["", 0, 0]
 var _clock: int = 0
+var _hurt: Array[int] = [0, 0]         # steps for which the face of whoever was hit still shakes
 
 
 func _ready() -> void:
@@ -27,19 +27,30 @@ func _ready() -> void:
 	_on.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_on)
 	_on.draw.connect(_paint)
+	add_child(writing)
+	writing.landed.connect(_landed)
 	for i in 2:
 		var path := "res://games/tide_duel/art/%s/face.webp" % stage.fighters[i].one.art
 		_faces[i] = load(path) if ResourceLoader.exists(path) else null
 
 
-func say(word: String, steps: int) -> void:
-	_word = word
-	_word_left = steps
-	_word_long = steps
-
-
 func call_out(word: String, who: int, steps: int) -> void:
 	_small[who] = [word, steps]
+
+
+## The last stroke of a word is a blow, and all feel it.
+func _landed() -> void:
+	SndLayers.play("hit", {"weight": 4, "material": "wood"})
+	ActJuice.shake(0.42)
+
+
+func ko() -> void:
+	writing.clear()
+	writing.write("K.O.", {"at": Vector2(960, 430), "high": 330.0, "steps": 20, "stays": 64})
+
+
+func hurts(who: int, weight: int) -> void:
+	_hurt[who] = 6 + 4 * weight
 
 
 func great(who: int, name_: String) -> void:
@@ -48,12 +59,18 @@ func great(who: int, name_: String) -> void:
 
 func _physics_process(_delta: float) -> void:
 	_clock += 1
-	_word_left = maxi(_word_left - 1, 0)
 	_great[1] = maxi(int(_great[1]) - 1, 0)
 	var sim := stage.sim
-	if sim.phase_id == FightSim.INTRO and sim.phase_t == 8:
-		say("ROUND %d" % sim.round, 70)
+	if sim.phase_id == FightSim.INTRO and stage.runs:
+		if sim.phase_t == 4:
+			writing.clear()
+			writing.write("ROUND %d" % mini(sim.round, 3), {"at": Vector2(960, 196), "high": 84.0, "steps": 34, "stays": 52, "pencil": false})
+		if sim.phase_t == sim.rules.intro_steps - WRITES:      # the last stroke falls in the step in which the fight begins
+			writing.write("FIGHT!", {"at": Vector2(960, 385), "high": 235.0, "steps": WRITES, "stays": 12})
+	if stage.runs:
+		writing.step()
 	for i in 2:
+		_hurt[i] = maxi(_hurt[i] - 1, 0)
 		_small[i][1] = maxi(int(_small[i][1]) - 1, 0)
 		var part := float(sim.fighters[i].hp) / sim.fighters[i].data.hp
 		_wait[i] = 34 if sim.fighters[i].taken > 0 else maxi(_wait[i] - 1, 0)      # what was lost in this row of blows stays to be seen until it is over
@@ -93,6 +110,8 @@ func _paint() -> void:
 	var k := minf(_on.size.x / 1920.0, _on.size.y / 1080.0)
 	if k <= 0.0:
 		return
+	writing.scale = Vector2.ONE * k
+	writing.position = (_on.size - Vector2(1920, 1080) * k) * Vector2(0.5, 0.0)
 	_on.draw_set_transform((_on.size - Vector2(1920, 1080) * k) * Vector2(0.5, 0.0), 0.0, Vector2.ONE * k)
 	if not stage.shows_bars:
 		return
@@ -132,11 +151,13 @@ func _paint() -> void:
 		if full:
 			_text(Vector2(mx, low - 14), "GREAT SKILL READY", 26, Color("fff3c0"), -1 if i == 0 else 1, 8)
 		# the face
-		var c := Vector2(104.0 if i == 0 else 1816.0, 92)
+		var c := Vector2(104.0 if i == 0 else 1816.0, 92) + Vector2(sin(_hurt[i] * 2.3), cos(_hurt[i] * 1.9)) * minf(_hurt[i], 9.0)
 		_on.draw_circle(c, 82, INK)
 		_on.draw_circle(c, 75, own.darkened(0.45))
 		if _faces[i] != null:
 			face_on(_on, c, 75.0, _faces[i], way)
+		if _hurt[i] > 0:
+			_on.draw_circle(c, 75, Color(RED, 0.55 * minf(_hurt[i] / 10.0, 1.0)))
 		_on.draw_arc(c, 77, 0, TAU, 48, own, 6.0, true)
 		if b.taken > 1:
 			_text(Vector2(1780 if i == 0 else 140, 330), "%d HITS" % b.taken, 58, PAPER, 1 if i == 0 else -1, 14)
@@ -158,10 +179,6 @@ func _paint() -> void:
 		var open := smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.86, 1.0, u))
 		_on.draw_rect(Rect2(0, 760 - 58 * open, 1920, 116 * open), Color(INK, 0.86))
 		_text(Vector2(960 - way * (1.0 - smoothstep(0.0, 0.25, u)) * 900.0 + way * u * 30.0, 786), _great[0], 78, Color(stage.fighters[_great[2]].one.colour).lightened(0.35), 0, 14)
-	if _word_left > 0:
-		var t := 1.0 - float(_word_left) / _word_long
-		var big := lerpf(1.7, 1.0, smoothstep(0.0, 0.12, t))
-		_text(Vector2(960, 480 + 40 * big), _word, roundi(150 * big), PAPER, 0, 34)
 
 
 ## Where a place of the world stands on the picture of 1920 x 1080.

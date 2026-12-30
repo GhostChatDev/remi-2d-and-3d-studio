@@ -49,6 +49,7 @@ func run() -> void:
 		for one: Array in TduBook.STAGES[id].boards:
 			var y: float = floor_y - one[2] * TduBook.PX
 			check(absf(ground.stands(x + one[0] * TduBook.PX, y - 5.0) - y) < 2.0, "%s: the painted plank lies where the rules have it" % id)
+	await _writes_and_hits()
 	g.rung = 0
 	g.stage.over.emit(0)
 	await frames(14)
@@ -73,3 +74,33 @@ func run() -> void:
 			f.free()
 	g.queue_free()
 	await frames(3)
+
+
+## FIGHT! is written until the very step in which the fight begins, and a blow that lands is seen in the same step: burst, hurt pose, all before the stillness.
+func _writes_and_hits() -> void:
+	for word: String in ["ROUND 1", "ROUND 2", "ROUND 3", "FIGHT!", "K.O."]:
+		for c in word:
+			check(TduWriting.GLYPHS.has(c), "Remi can write %s of %s" % [c, word])
+	g._duel({"left": "remi", "right": "nerin", "stage": "toll", "level": 2})
+	var s := g.stage
+	s.control = [func() -> int: return 0, func() -> int: return 0]
+	var last := [-1]
+	s.hud.writing.landed.connect(func() -> void: last[0] = s.sim.step_no)
+	while s.sim.phase_id != FightSim.FIGHT:
+		await frames(1)
+	var begins := s.sim.step_no
+	await frames(6)
+	check(absi(last[0] - begins) <= 1, "the last stroke falls with the first step of the fight: %d and %d" % [last[0], begins])
+	await frames(40)
+	check(s.hud.writing.words.is_empty(), "and the word is gone when it matters")
+	var b := s.sim.fighters[0]
+	s.sim.fighters[1].x = b.x + 1500
+	FightAct.start(s.sim, b, b.data.get_move("cut").index, true)
+	for i in 40:
+		await frames(1)
+		if b.contact != 0:
+			break
+	check(s.fx.splats.size() == 1, "one blow, one burst")
+	check(s.fighters[1].skin_.moves.face == "hurt" and not ActStep.running(), "he is hurt already while the world stands still: %s" % s.fighters[1].skin_.moves.face)
+	await frames(30)
+	check(s.fx.splats.is_empty(), "and the burst is gone")

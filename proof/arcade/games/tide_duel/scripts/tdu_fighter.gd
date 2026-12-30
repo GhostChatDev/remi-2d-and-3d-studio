@@ -75,14 +75,29 @@ var _wide_v: float = 0.0
 var _bent: float = 0.0                 # radians round his feet
 var _bent_v: float = 0.0
 var _shakes: int = 0
+var _hard: int = 1                     # weight of the last blow
 
 
 ## A blow meets him: flat for one step, thrown back round his feet, then he swings back. weight 1 to 4.
 func struck_by(weight: int, way: float) -> void:
+	is_in_it()
 	_wide = 0.07 + 0.045 * weight
 	_wide_v = 0.0
 	_bent_v = way * (0.035 + 0.022 * weight)
 	_shakes = 3 + weight * 3
+	_hard = weight
+
+
+## The step in which a blow meets him: all of the pose at once, before the world stands still. Otherwise he would stand there as if nothing had happened, and only be hurt afterwards.
+## Call it before ActStep.freeze().
+func is_in_it() -> void:
+	if skin_ == null:
+		return
+	var lit := flash
+	flash = 0                                         # the white of it is for the steps that are seen
+	for i in 4 if body.state != S.ATTACK else 1:
+		show_picture()
+	flash = lit
 
 
 ## His own blow lands: long into it, then the pop of the held pose.
@@ -104,7 +119,7 @@ func _give() -> void:
 	if _shakes > 0:
 		_shakes -= 1
 		if not runs and not ActJuice.calm:
-			trembles = 7.0 * (1 if _shakes % 2 == 0 else -1) * minf(_shakes / 6.0, 1.0)
+			trembles = (5.0 + 3.0 * _hard) * (1 if _shakes % 2 == 0 else -1) * minf(_shakes / 6.0, 1.0)
 	var draws_up := 0.0                                 # the last steps of a long wind-up: he gathers himself
 	if body.state == S.ATTACK and body.move().startup >= 9 and body.t < body.move().startup:
 		draws_up = 0.05 * smoothstep(0.35, 0.9, body.t / float(body.move().startup))
@@ -237,6 +252,8 @@ func _seen() -> Dictionary:
 			return {"clip": "repel" if met else "guard_hit", "phase": "active", "t": _part(), "side": met_side, "chain": repels, "last": ends_row, "at": met_at, "push": Vector2(-facing, 0), "weight": 2, "step": _met_t if met else body.t}
 		S.HIT, S.TECH: return {"clip": "hurt" if body.dur < 26 else "hit_mid", "phase": "stun", "t": _part()}
 		S.LAUNCHED, S.HELD, S.SPLAT: return {"clip": "launched", "phase": "stun", "t": clampf(0.5 - body.vy / 220.0, 0.0, 1.0)}
+		S.CRUMPLE when not fig_is_person():                                # a frog has no crutch to lean on
+			return {"clip": "guard_break", "phase": "active", "t": _part(), "side": "middle", "chain": 0, "last": false, "at": middle_at()}
 		S.CRUMPLE: return {"clip": "dizzy", "phase": "stun", "t": _part()}
 		S.DOWN: return {"clip": "knockdown" if fig_is_person() and body.hp > 0 else "ko", "phase": "stun", "t": clampf(0.5 + body.t / 30.0, 0.0, 1.0) if body.hp > 0 else 1.0}
 		S.GETUP, S.ROLL: return {"clip": "land", "phase": "recovery", "t": _part()}
