@@ -14,6 +14,7 @@ func run() -> void:
 	await frames(14)
 	await _settings()
 	await _two_people()
+	await _controller()
 	await _lessons()
 	await _to_the_end()
 	g.queue_free()
@@ -101,6 +102,43 @@ func key(code: Key) -> void:
 		e.pressed = down
 		Input.parse_input_event(e)
 		await frames(3)
+
+
+## Every button of a controller, also the triggers, with one player.
+func _controller() -> void:
+	g._duel({"left": "remi", "right": "toll_keeper", "stage": "street", "level": 1})
+	g.stage.control[1] = func() -> int: return 0
+	while g.stage.sim.phase_id != FightSim.FIGHT:
+		await frames(1)
+	var me := g.stage.sim.fighters[0]
+	for one: Array in [[JOY_BUTTON_X, "cut"], [JOY_BUTTON_Y, "heavy"], [JOY_BUTTON_A, "jump"], [JOY_BUTTON_B, "dodge"], [JOY_BUTTON_LEFT_SHOULDER, "guard"], [JOY_BUTTON_RIGHT_SHOULDER, "skill"]]:
+		await _pad_button(one[0], true)
+		await frames(4)
+		check(me.state > FightBody.State.RUN or me.y > 0 or g.stage.sim.sway[0] > 0 or g.stage.sim.guards[0] > 0, "controller: %s" % one[1])
+		await _pad_button(one[0], false)
+		await frames(110)
+	check(TduPads.last == 0 and TduPads.name_of("CUT") in ["X", "SQUARE"], "the names of the buttons follow the controller")
+	for one: Array in [[JOY_AXIS_TRIGGER_LEFT, ActInput.SPECIAL], [JOY_AXIS_TRIGGER_RIGHT, ActInput.AIM]]:
+		for much: float in [1.0, 0.0]:
+			var e := InputEventJoypadMotion.new()
+			e.axis = one[0]
+			e.axis_value = much
+			Input.parse_input_event(e)
+			await frames(2)
+			check(TduPads.triggers(0) == (one[1] if much > 0 else 0), "trigger %d at %d" % [one[0], much])
+	g._unplugged(0, false)
+	check(g.place == "pause", "a controller that goes away makes a pause")
+	await key(KEY_SHIFT)
+	check(TduPads.name_of("CUT") == "X" and TduPads.last == -1, "a key: the names of the keys again")
+	g._title()
+
+
+func _pad_button(which: JoyButton, down: bool) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = which
+	e.pressed = down
+	Input.parse_input_event(e)
+	await frames(1)
 
 
 ## Somebody who does what each lesson says gets through all of them.
