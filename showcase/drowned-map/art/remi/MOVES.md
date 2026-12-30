@@ -1,6 +1,6 @@
 # All moves of Remi, story 1
 
-Steps are pictures at 60 a second: wind-up / contact / end. The numbers live in `data/hero.json`, `scripts/remi_air.gd`, `scripts/remi_tongue.gd`, `scripts/remi_hero.gd`; the poses in `poses.txt`; the pictures of single moves in `shots/moves/`. Rules for all moves and all pairs of moves (pencil not over his face, no sudden turn) are tests: `tests/test_remi_face.gd`, `tests/test_remi_touch.gd`.
+Steps are pictures at 60 a second: wind-up / contact / end. The numbers live in `data/hero.json`, `scripts/remi_air.gd`, `scripts/remi_tongue.gd`, `scripts/remi_hero.gd`; the poses in `poses.txt`. Rules for all moves and all pairs of moves (pencil not over his face, no sudden turn) are tests: `tests/test_remi_face.gd`, `tests/test_remi_touch.gd`.
 
 ## Blows (hero.json)
 | Move | Buttons | Steps | What it does |
