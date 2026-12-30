@@ -47,13 +47,13 @@ func _landed() -> void:
 
 func ko() -> void:
 	writing.clear()
-	writing.write("K.O.", {"at": Vector2(960, 300), "high": 230.0, "steps": 20, "stays": 64})
+	writing.write("K.O.", {"at": Vector2(960, 242), "high": 180.0, "steps": 20, "stays": 64})
 
 
 ## The other one hardly stands: now a finishing move.
 func last(who: int) -> void:
 	writing.clear()
-	writing.write("FINISH!", {"at": Vector2(960, 282), "high": 160.0, "steps": 26, "stays": 40})
+	writing.write("FINISH!", {"at": Vector2(960, 236), "high": 150.0, "steps": 26, "stays": 40})
 	call_out("CUT!", 1 - who, 160)
 
 
