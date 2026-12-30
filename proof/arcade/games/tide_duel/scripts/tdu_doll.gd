@@ -6,11 +6,11 @@ extends RefCounted
 ##   doll = TduDoll.new(fighter, away)          in the step of the last blow; away: -1 or 1, a third word true: nobody struck him
 ##   doll.step()                                in every step of the rules; `said` tells what happened in it: "slam", "bump", "knees", "rest"
 
-const G: float = 1.15                      ## px a step and step
-const UP: float = 10.5                     ## px a step, off the ground
-const AWAY: float = 11.0
+const G: float = 2.1                       ## px a step and step: twice what a jump has, he is heavy
+const UP: float = 11.0                     ## px a step, off the ground
+const AWAY: float = 17.0
 const BACK: float = -90.0                  ## degrees: flat on his back; on his face 90
-const JOLT: float = 0.20                   ## of his speed after he has come down: one short jolt
+const JOLT: float = 0.17                   ## of his speed after he has come down: one short jolt
 const KNEES: int = 16                      ## steps until his knees are on the floor
 const KNEELS: int = 34                     ## and until he falls on his face
 const KNEE_HIGH: Dictionary = {"person": 0.285, "frog": 0.20}         ## body heights his middle is over the floor then
@@ -64,7 +64,7 @@ func _init(of: TduFighter, away: float, by_himself: bool = false) -> void:
 		v = Vector2(-way * AWAY, -UP)
 		var fall := maxf(_floor - 0.13 * f.skin_.tall - at.y, 0.0)
 		spin = BACK / ((UP + sqrt(UP * UP + 2.0 * G * fall)) / G)       # flat exactly when he is down
-		_bend_v = 7.0                          # he folds over the blow
+		_bend_v = 9.0                          # he folds over the blow
 	peak = f.floor_y - at.y + v.y * v.y / (2.0 * G)
 	for i in 4:
 		tips.append(at + _out(_rest(i)))
@@ -159,11 +159,11 @@ func _sinks() -> void:
 		if clock > KNEES:
 			angle = 5.0 * sin((clock - KNEES) * 0.17)      # he sways
 		return
-	spin = maxf(spin, 0.5) * 1.20
+	spin = maxf(spin, 0.7) * 1.28
 	angle = minf(angle + spin, -BACK)
 	at = foot + _out(Vector2(0.0, _knee_high()))
 	if at.y + _below() >= _floor and angle > 60.0:
-		v = Vector2(way * 2.0, 13.0)
+		v = Vector2(way * 2.0, 17.0)
 		at.y = _floor - _below()
 		_hits(0.8)
 
@@ -199,7 +199,7 @@ func _flies() -> void:
 func _hits(hard: float) -> void:
 	said.append({"what": "slam" if landed == 0 else "bump", "at": Vector2(at.x, _floor)})
 	landed += 1
-	flat = 0.14 * hard
+	flat = 0.24 * hard
 	flat_v = 0.0
 	v = Vector2(v.x * 0.55, -v.y * JOLT if landed == 1 else 0.0)
 	spin = 0.0 if kneels else BACK               # from now on he is flat

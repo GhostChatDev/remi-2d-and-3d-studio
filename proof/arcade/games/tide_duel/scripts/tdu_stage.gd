@@ -26,6 +26,7 @@ var fx: TduFx
 var hud: TduHud
 var counted: Dictionary = {}           ## "0 repel": how often who did what
 var shows_bars: bool = true
+var _drop: float = 0.0                 # the picture jumps with whoever comes down, 1 to 0
 var aside: float = 0.0                 ## px of 1920 that everything is seen further right: room for a menu
 var runs: bool = true                  ## false: the menu lies over it
 var _zoom: float = NEAR
@@ -227,9 +228,10 @@ func _happened(e: Dictionary) -> void:
 		"ko":                                  # here `who` is the one who fell
 			if by.doll == null:                    # the last blow of a finishing move has already sent him off
 				by.doll = TduDoll.new(by, -signf(to.position.x - by.position.x), sim.last[e.who] == 3)
-				if sim.last[e.who] != 3:
-					ActStep.slow(16, 0.35)
-			ActJuice.shake(0.7)
+				if sim.last[e.who] != 3:           # the last blow holds longer than any other, and then he is gone
+					ActStep.freeze(LAST)
+					ActJuice.shake(0.95)
+					fx.splat(where if e.y > 0 else by.position + Vector2(0, -by.skin_.tall * 0.55), Vector2(-signf(to.position.x - by.position.x), -0.2), 4, to)
 			hud.ko()
 
 
@@ -238,13 +240,16 @@ func _doll(f: TduFighter) -> void:
 	for one in f.doll.said:
 		match one.what:
 			"slam":                            # one weight, one thud
-				ActStep.freeze(6)
-				ActJuice.shake(0.6)
-				ActJuice.push(Vector2(0, 12))
+				ActStep.freeze(SLAM)
+				ActJuice.shake(0.95)
+				_drop = 0.0 if ActJuice.calm else 1.0
+				fx.slam(one.at)
+				fighters[1 - f.body.who].jolted()
 				for side: float in [-1.0, 1.0]:
-					signs.bits.puff(one.at + Vector2(side * 105, 0), Vector2(side * 6.0, -0.8), 1.0, "wood")
+					signs.bits.puff(one.at + Vector2(side * 105, 0), Vector2(side * 11.0, -1.4), 1.7, "wood")
 				SndLayers.play("hit", {"weight": 4, "material": "wood"}, one.at)
 				SndLayers.play("land", {"weight": 4, "speed": 14.0}, one.at)
+				SndBox.play("thud_4", one.at, 0.0)
 			"bump":
 				SndLayers.play("land", {"weight": 1, "speed": 5.0}, one.at)
 			"knees":
@@ -270,6 +275,9 @@ func _finish() -> void:
 
 
 ## Both stay in the picture. The place wants a camera as large as its painting, so the nearer picture is a part of that: zoom and offset.
+const LAST: int = 20                       ## steps everything stands still at the blow that ends a round
+const SLAM: int = 9                        ## and when he comes down
+const DROP: float = 26.0                   ## px the picture drops with him
 const LYING: float = 1.62                 ## how near the picture goes to whoever is beaten
 const HEAD_ROOM: float = 290.0           ## px from the middle of whoever lies there to the edge of the picture: his head
 
@@ -303,5 +311,6 @@ func _look(at_once: bool) -> void:
 	camera.exact = goal
 	camera.corner = Vector2i(goal.floor())
 	camera.zoom = Vector2.ONE * _zoom
-	camera.offset = Vector2((1920.0 - seen.x) * 0.5 - aside / _zoom, 1080.0 * 0.80 - seen.y * FEET)
+	_drop *= -0.62 if absf(_drop) > 0.02 else 0.0
+	camera.offset = Vector2((1920.0 - seen.x) * 0.5 - aside / _zoom, 1080.0 * 0.80 - seen.y * FEET - _drop * DROP)
 	camera.force_update_scroll()

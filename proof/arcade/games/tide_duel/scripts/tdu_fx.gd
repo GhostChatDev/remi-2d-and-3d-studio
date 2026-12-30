@@ -158,6 +158,25 @@ func puff_ring(at: Vector2) -> void:
 	_round(at + Vector2(0, 6), 70.0, 0.22, 1.0, Color("e8f2ff"), 16.0, 15, 0.0)
 
 
+## Somebody comes down like a sack of stones: the dust is pressed out along the floor to both sides, splinters jump.
+func slam(at: Vector2) -> void:
+	for side: float in [-1.0, 1.0]:
+		var from := at + Vector2(side * 70.0, -2.0)
+		_line(from, from + Vector2(side * 330.0, -16.0), 30.0, Color("6b4b3a"), 15, 3)
+		_line(from, from + Vector2(side * 300.0, -12.0), 15.0, Color("f0d2a4"), 12, 3)
+		_line(from + Vector2(side * 10.0, -10.0), from + Vector2(side * 190.0, -74.0), 13.0, Color("d8ae7e"), 11, 3)
+	for i in 6 if ActJuice.calm else 18:
+		var side := _dice.randf_range(-1.0, 1.0)
+		var b := Bit.new()
+		b.at = at + Vector2(side * 130.0, 0)
+		b.v = Vector2(side * 12.0, _dice.randf_range(-19.0, -7.0))
+		b.size = _dice.randf_range(4.0, 9.0)
+		b.colour = [Color("8a5a3a"), Color("d9a970"), Color("4b3026")][i % 3]
+		b.lives = _dice.randi_range(20, 34)
+		b.fall = 1.15
+		bits.append(b)
+
+
 func clash(at: Vector2, big: float) -> void:
 	stars.append({"at": at, "age": 0, "big": big})
 	for i in 14 + int(big * 8.0):

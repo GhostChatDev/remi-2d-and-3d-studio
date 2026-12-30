@@ -142,6 +142,11 @@ func _give() -> void:
 
 
 ## After every step of the rules.
+## The floor shook under him.
+func jolted() -> void:
+	_wide_v -= 0.035
+
+
 func follow() -> void:
 	if doll != null:
 		if sim.phase_id != FightSim.INTRO and (sim.finish_by >= 0 or body.hp <= 0):
