@@ -115,6 +115,9 @@ func _step() -> void:
 			d.ends_row = not e.get("shot", false) and sim.fighters[e.who].data.get_move(e.move).weight >= 3
 	for f in fighters:
 		f.follow()
+	for f in fighters:
+		if f.doll != null:
+			_doll(f)
 	for e in sim.events:
 		_happened(e)
 		happened.emit(e)
@@ -222,10 +225,50 @@ func _happened(e: Dictionary) -> void:
 			signs.bits.puff(by.position, Vector2(-by.facing * 2.0, -0.5), 0.8, "wood")      # the last stroke of FIGHT! falls now (tdu_hud.gd): both start from the ground
 			signs.bits.puff(to.position, Vector2(-to.facing * 2.0, -0.5), 0.8, "wood")
 		"ko":                                  # here `who` is the one who fell
-			if sim.finish_by < 0:
-				ActStep.slow(50, 0.4)
+			if by.doll == null:                    # the last blow of a finishing move has already sent him off
+				by.doll = TduDoll.new(by, -signf(to.position.x - by.position.x), sim.last[e.who] == 3)
+				if sim.last[e.who] != 3:
+					ActStep.slow(16, 0.35)
 			ActJuice.shake(0.7)
 			hud.ko()
+
+
+## What the rag doll meets.
+func _doll(f: TduFighter) -> void:
+	for one in f.doll.said:
+		var hard: float = one.hard
+		match one.what:
+			"slam":
+				ActStep.freeze(8)
+				ActJuice.shake(0.75)
+				ActJuice.push(Vector2(0, 14))
+				fx.cracks(one.at, 1.0)
+				for side: float in [-1.0, 1.0]:
+					signs.bits.puff(one.at + Vector2(side * 105, 0), Vector2(side * 7.0, -1.0), 1.15, "wood")
+				signs.bits.chips(one.at, Vector2(0, -1), 9, "wood")
+				SndLayers.play("hit", {"weight": 4, "material": "wood"}, one.at)
+				SndLayers.play("land", {"weight": 4, "speed": 14.0}, one.at)
+			"bump":
+				ActStep.freeze(roundi(2 + 4 * hard))
+				ActJuice.shake(0.45 * hard)
+				signs.bits.puff(one.at, Vector2(-f.doll.way * 5.0, -0.8), 0.5 + 0.5 * hard, "wood")
+				SndLayers.play("hit", {"weight": 2, "material": "wood"}, one.at)
+			"wall":
+				ActStep.freeze(6)
+				ActJuice.shake(0.5)
+				fx.clash(one.at, 1.0)
+				SndLayers.play("hit", {"weight": 3, "material": "wood"}, one.at)
+			"thud":
+				signs.bits.puff(one.at, Vector2(0, -0.6), 0.5, "wood")
+				SndLayers.play("land", {"weight": 1, "speed": 5.0}, one.at)
+			"bonk":
+				ActStep.freeze(5)
+				ActJuice.shake(0.2)
+				fx.clash(one.at, 0.55)
+				SndLayers.play("hit", {"result": "parry", "weight": 1}, one.at)
+				SndBox.play("coin", null, 0.0)
+			"clink":
+				SndLayers.play("hit", {"result": "block", "weight": 1}, one.at)
 
 
 ## A skill leaves its matter on whom it hits.
@@ -245,15 +288,28 @@ func _finish() -> void:
 
 
 ## Both stay in the picture. The place wants a camera as large as its painting, so the nearer picture is a part of that: zoom and offset.
+const LYING: float = 1.62                 ## how near the picture goes to whoever is beaten
+const HEAD_ROOM: float = 290.0           ## px from the middle of whoever lies there to the edge of the picture: his head and the stars
+
+
 func _look(at_once: bool) -> void:
 	var middle := (fighters[0].position + fighters[1].position) * 0.5
 	var gap := absf(fighters[0].position.x - fighters[1].position.x)
 	var near := clampf(1920.0 / maxf(gap + 620.0, 1000.0), 1.24, 1.66)
 	if sim.finish_by >= 0:
 		near = 1.72
+	for f in fighters:                         # nearer to whoever lies there with stars round his head, but the winner stays to be seen
+		if f.doll != null and f.doll.lies >= 0 and sim.finish_by < 0:
+			var other := fighters[1 - f.body.who].position.x - f.position.x
+			near = clampf(1920.0 / (absf(other) + HEAD_ROOM + 170.0), 1.0, LYING)
+			var half := 960.0 / near
+			middle.x = f.position.x + signf(other) * clampf(absf(other) + 170.0 - half, 60.0, half - HEAD_ROOM)
 	var high := 0.0
 	for b in sim.fighters:                     # where a jump will end, not where it is: the picture is there first
 		high = maxf(high, (b.y + (b.vy * b.vy / (2.0 * sim.rules.gravity) if b.vy > 0 and b.state != FightBody.State.HELD else 0.0)) * TduBook.PX)
+	for f in fighters:                         # and where the rag doll flies
+		if f.doll != null and f.doll.lies < 0:
+			high = maxf(high, f.doll.peak * 0.55)
 	if sim.finish_by >= 0:                     # as near as the highest moment of the scene allows, from its first step on
 		near = minf(near, 1080.0 * FEET / (TduEnds.highest(fighters[sim.finish_by].id) * TduBook.PX + 430.0))
 	near = clampf(near, 1.0, maxf(1080.0 * FEET / (high + 500.0), 1.0))       # whoever stands on a board stays in the picture

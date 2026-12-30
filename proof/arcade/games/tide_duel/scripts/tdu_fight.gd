@@ -78,7 +78,7 @@ func step(in_a: int, in_b: int) -> void:
 		_breathe(b)
 		b.x = clampi(b.x, -rules.half_x, rules.half_x)       # a blow at the very end of the stage pushes no further
 	if finish_by >= 0 and fighters[finish_by].state != S.HOLD:
-		fighters[1 - finish_by].x = finish_at      # he lies where he fell
+		fighters[1 - finish_by].x = clampi(finish_at, -rules.half_x, rules.half_x)      # he lies where he fell, not beyond the end of the stage
 		finish_by = -1
 
 

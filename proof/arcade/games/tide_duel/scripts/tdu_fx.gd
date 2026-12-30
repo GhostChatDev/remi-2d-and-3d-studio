@@ -54,6 +54,7 @@ var spikes: Array[Dictionary] = []     # ice that stands on the ground: at, high
 var beams: Array[Dictionary] = []      # light that falls from above: x, age, colour, wide
 var stars: Array[Dictionary] = []      # metal on metal: at, age, big
 var splats: Array[Dictionary] = []     # a blow that lands: at, way, age, big, colour, rays [[angle, length, breadth]]
+var dents: Array[Dictionary] = []      # cracks in the planks: at, lines, age
 var _trail: Array = [[], []]           # the way of the hand of whoever has no weapon
 var _last: Array = [[], []]
 var _dice := RandomNumberGenerator.new()
@@ -89,7 +90,16 @@ func _init() -> void:
 	paint.draw.connect(func() -> void: _paint(paint, false))
 	light.draw.connect(func() -> void: _paint(light, true))
 	things.draw.connect(_paint_things)
-	behind.draw.connect(func() -> void: _paint_ice(behind, true))
+	behind.draw.connect(func() -> void:
+		_paint_ice(behind, true)
+		for o in dents:
+			for line: PackedVector2Array in o.lines:
+				var n := clampi(int(o.age) + 2, 2, line.size())
+				behind.draw_set_transform(o.at)
+				behind.draw_polyline(line.slice(0, n), Color("1a141c", 0.85), 6.0, true)
+				behind.draw_polyline(line.slice(0, n), Color("ffd9a0", 0.25), 1.6, true)
+		behind.draw_set_transform(Vector2.ZERO)
+		_paint_stars(behind, false))
 
 
 func matter_of(f: TduFighter) -> Array:
@@ -201,6 +211,18 @@ func drops(at: Vector2, push: Vector2, many: int, colour: Color) -> void:
 		bits.append(b)
 
 
+## The planks crack where somebody comes down on them: they stay for the round.
+func cracks(at: Vector2, big: float) -> void:
+	var lines: Array = []
+	for i in 9:
+		var out := Vector2.from_angle(PI * (i + 0.5) / 9.0 * 2.0) * Vector2(1.0, 0.16)
+		var line := PackedVector2Array([Vector2.ZERO])
+		for k in 3:
+			line.append(line[-1] + (out * _dice.randf_range(24, 58) + Vector2(_dice.randf_range(-9, 9), _dice.randf_range(-3, 3))) * big)
+		lines.append(line)
+	dents.append({"at": at + Vector2(0, 7), "lines": lines, "age": 0})
+
+
 func shards(at: Vector2, push: Vector2, many: int) -> void:
 	for i in many:
 		var b := Bit.new()
@@ -273,6 +295,10 @@ func step(running: bool) -> void:
 		for list: Array[Dictionary] in [spikes, beams]:
 			for one in list:
 				one.age += 1
+		for one in dents:
+			one.age += 1
+		if sim.phase_id == FightSim.INTRO:
+			dents.clear()
 		for one in spikes:
 			if one.age == int(one.lives) - 1:
 				shards(one.at + Vector2(0, -one.high * 0.4), Vector2(0, -2), 2)
@@ -565,6 +591,7 @@ func _paint_things() -> void:
 		things.draw_polyline(hangs, MATTER.bait[0], 7.0, true)
 		things.draw_polyline(hangs, Color.WHITE, 2.5, true)
 	_paint_ice(things, false)
+	_paint_stars(things, true)
 	_paint_bits()
 
 
@@ -573,6 +600,75 @@ func _paint_ice(on: Node2D, far: bool) -> void:
 	for o in spikes:
 		if o.age >= 0 and o.get("far", false) == far:
 			_crystal(on, o.at, o.high * (1.0 - pow(1.0 - clampf(o.age / 5.0, 0.0, 1.0), 2.0)), o.lean, 1.0 - smoothstep(0.8, 1.0, float(o.age) / o.lives))
+
+
+## Round the head of whoever lies there: half of them before him, half behind. And what falls on him.
+func _paint_stars(on: Node2D, near: bool) -> void:
+	for f in fighters:
+		if f.doll == null or f.doll.lies < 0:
+			continue
+		var d := f.doll
+		var come := clampf(d.lies / 10.0, 0.0, 1.0)
+		var middle := d.head() + Vector2(0, -f.skin_.tall * (0.09 + TduDoll.HEADS[f.id][1]))
+		for i in 5:
+			var a := clock * 0.085 + TAU * i / 5.0
+			if (sin(a) > 0.0) != near:
+				continue
+			var p := middle + Vector2(cos(a) * 82.0, sin(a) * 20.0 - 5.0 * sin(clock * 0.2 + i)) * come
+			var r := (15.0 + 5.0 * sin(a)) * come
+			var points := PackedVector2Array()
+			for k in 10:
+				points.append(p + Vector2.from_angle(clock * 0.05 + PI * k / 5.0) * r * (1.0 if k % 2 == 0 else 0.46))
+			on.draw_polyline(points + PackedVector2Array([points[0]]), MATTER.ink[2], 8.0, true)
+			on.draw_colored_polygon(points, Color("ffd64a") if i % 2 == 0 else Color("fff3b8"))
+		if near and not d.thing.is_empty():
+			_paint_thing(on, f.id, d.thing)
+
+
+## One for each: a ball of paper for the one who draws, ice for the river, his own coin, a lamp, and what the fisher wanted all evening.
+func _paint_thing(on: Node2D, id: String, o: Dictionary) -> void:
+	var dark_: Color = MATTER.ink[2]
+	on.draw_set_transform(o.at, o.turn)
+	match id:
+		"remi":
+			var rim := PackedVector2Array()
+			for k in 11:
+				rim.append(Vector2.from_angle(TAU * k / 11.0) * (29.0 if k % 2 == 0 else 23.0))
+			on.draw_colored_polygon(rim, Color("f4ecd8"))
+			on.draw_polyline(rim + PackedVector2Array([rim[0]]), dark_, 5.0, true)
+			for k in 4:
+				on.draw_line(Vector2.from_angle(k * 1.7) * 20.0, Vector2.from_angle(k * 1.7 + 1.9) * 10.0, Color("a99c86"), 3.0, true)
+			on.draw_arc(Vector2(-3, 2), 8.0, 0.4, 4.2, 9, MATTER.ink[0], 4.0, true)
+		"nerin":
+			var box := PackedVector2Array([Vector2(-26, -22), Vector2(24, -26), Vector2(28, 22), Vector2(-22, 27)])
+			on.draw_colored_polygon(box, MATTER.ice[0])
+			on.draw_colored_polygon(PackedVector2Array([Vector2(-26, -22), Vector2(24, -26), Vector2(15, -12), Vector2(-15, -9)]), Color.WHITE)
+			on.draw_polyline(box + PackedVector2Array([box[0]]), MATTER.ice[2], 5.0, true)
+			on.draw_line(Vector2(-12, 14), Vector2(-14, -2), Color.WHITE, 4.0, true)
+		"toll_keeper":
+			on.draw_circle(Vector2.ZERO, 32, MATTER.coin[2])
+			on.draw_circle(Vector2.ZERO, 27, MATTER.coin[0])
+			on.draw_arc(Vector2.ZERO, 19, 0, TAU, 28, MATTER.coin[2], 3.5, true)
+			on.draw_rect(Rect2(-6, -6, 12, 12), MATTER.coin[2])
+			on.draw_arc(Vector2.ZERO, 24, 3.4, 4.6, 9, MATTER.coin[1], 4.0, true)
+		"warden":
+			on.draw_circle(Vector2(0, 2), 40, Color("ffd36a", 0.20))
+			on.draw_rect(Rect2(-21, -25, 42, 52), dark_)
+			on.draw_rect(Rect2(-14, -17, 28, 36), Color("ffd36a"))
+			on.draw_rect(Rect2(-2.5, -20, 5, 40), dark_)
+			on.draw_rect(Rect2(-27, -31, 54, 9), dark_)
+			on.draw_rect(Rect2(-25, 24, 50, 8), dark_)
+			on.draw_arc(Vector2(0, -33), 11, PI, TAU, 12, dark_, 5.0, true)
+		_:
+			var flap := sin(clock * 0.9) * 9.0
+			var fish := PackedVector2Array([Vector2(38, 0), Vector2(20, -17), Vector2(-8, -15), Vector2(-26, -3), Vector2(-45, -18 + flap), Vector2(-41, flap), Vector2(-45, 17 + flap), Vector2(-26, 4), Vector2(-8, 16), Vector2(20, 16)])
+			on.draw_colored_polygon(fish, Color("7fc4d6"))
+			on.draw_colored_polygon(PackedVector2Array([Vector2(36, 3), Vector2(20, 16), Vector2(-8, 16), Vector2(-20, 6)]), Color("e9f6ee"))
+			on.draw_polyline(fish + PackedVector2Array([fish[0]]), dark_, 5.0, true)
+			on.draw_circle(Vector2(20, -5), 6.0, Color.WHITE)
+			on.draw_circle(Vector2(22, -5), 3.0, dark_)
+			on.draw_line(Vector2(8, -10), Vector2(6, 9), dark_, 3.0, true)
+	on.draw_set_transform(Vector2.ZERO)
 
 
 func _paint_bits() -> void:

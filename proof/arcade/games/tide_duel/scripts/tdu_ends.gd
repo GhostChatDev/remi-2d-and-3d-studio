@@ -179,6 +179,14 @@ static func _lands(s: TduStage, by: TduFighter, to: TduFighter, where: Vector2, 
 	SndLayers.play("hit", {"weight": weight, "material": "cloth"}, where)
 	ActJuice.shake(0.12 * weight)
 	ActStep.freeze(still)
+	if weight == 4:                            # the last one: from now on he is a rag doll
+		to.doll = TduDoll.new(to, _away(by, to, push))
+
+
+## He flies away from the one who struck him, not over his head.
+static func _away(by: TduFighter, to: TduFighter, push: Vector2) -> float:
+	var apart := to.position.x - by.position.x
+	return signf(apart) if absf(apart) > 20.0 else (signf(push.x) if absf(push.x) > 0.05 else float(by.facing))
 
 
 static func _line_through(fx: TduFx, middle: Vector2, half: Vector2, wide: float, dark_: Color, light_: Color, lives: int) -> void:

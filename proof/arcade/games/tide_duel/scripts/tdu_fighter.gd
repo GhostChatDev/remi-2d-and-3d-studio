@@ -23,6 +23,7 @@ var met_at: Vector2 = Vector2.ZERO
 var ends_row: bool = false
 var clock: int = 0
 var flash: int = 0
+var doll: TduDoll = null               ## he is beaten and flies about as a rag doll
 var _met_t: int = 0
 var _was: int = S.STAND
 var _move: int = -1
@@ -109,6 +110,12 @@ func strikes_with(weight: int) -> void:
 func _give() -> void:
 	if skin_ == null:
 		return
+	if doll != null:                                    # flat where he touches the ground, whichever way he is turned
+		var flat := clampf(doll.flat, -0.16, 0.36)
+		var low := doll.at.y + doll._below() - position.y
+		var by := Vector2(1.0 + flat * 0.8, 1.0 - flat)
+		skin_.transform = Transform2D(0.0, by, 0.0, Vector2(0.0, low * (1.0 - by.y)))
+		return
 	var runs := ActStep.running()
 	if runs or absf(_bent_v) > 0.03:                   # into the blow he goes even while the world stands still
 		_wide_v = (_wide_v - _wide * STIFF) * SOFT
@@ -136,6 +143,15 @@ func _give() -> void:
 
 ## After every step of the rules.
 func follow() -> void:
+	if doll != null:
+		if sim.phase_id != FightSim.INTRO and (sim.finish_by >= 0 or body.hp <= 0):
+			doll.step()
+			skin_.mood = doll.mood()
+			on_floor = doll.low
+			pattern = {}
+			return
+		doll.ends()
+		doll = null
 	var here := at(body.x, body.y)
 	if in_finish():
 		here = _staged()
@@ -220,6 +236,8 @@ func state() -> Dictionary:
 
 
 func _seen() -> Dictionary:
+	if doll != null:
+		return {"clip": "launched", "phase": "stun", "t": 0.5}
 	var i := body.who
 	if in_finish():
 		return _finish_seen()

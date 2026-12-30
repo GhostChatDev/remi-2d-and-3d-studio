@@ -1,5 +1,5 @@
 extends TestKit
-## What makes Tide Duel a whole game: lessons, two at one device, settings that stay, controllers of both kinds, the card before a duel, the way to the end.
+## What makes Tide Duel a whole game: the rag doll under K.O., lessons, two at one device, settings that stay, controllers of both kinds, the card before a duel, the way to the end.
 
 var g: TduGame
 
@@ -17,6 +17,7 @@ func run() -> void:
 	await _controller()
 	await _lessons()
 	await _to_the_end()
+	await _dolls()
 	g.queue_free()
 	await frames(3)
 	DirAccess.remove_absolute(TduSave.path)
@@ -208,3 +209,52 @@ func _to_the_end() -> void:
 		var talk: Array = TduBook.PEOPLE[id].talk
 		check(talk.size() == 3 and talk[2].size() == 3 and talk[2].all(func(t: String) -> bool: return TduHud.FONT.get_string_size(t, 0, -1, 46).x < 1500.0) and TduHud.FONT.get_string_size(talk[0], 0, -1, 40).x < 760.0, "%s: his words fit" % id)
 	await pick("TITLE")
+
+
+## Everybody is a rag doll once: he flies away from the winner, stays on the stage and in the picture, lies on his back in time, gets something on him, and stands there as always in the next round.
+func _dolls() -> void:
+	for i in TduBook.ORDER.size():
+		for falls: bool in [false, true]:
+			var id: String = TduBook.ORDER[i]
+			var s := TduStage.of({"left": TduBook.ORDER[(i + 1) % 5], "right": id, "stage": ["street", "toll", "roof"][i % 3]})
+			root.add_child(s)
+			s.control = [func() -> int: return 0, func() -> int: return 0]
+			while s.sim.phase_id != FightSim.FIGHT:
+				await physics_frame
+			var f := s.fighters[1]
+			f.body.x = s.sim.rules.half_x - 400 * i
+			s.fighters[0].body.x = f.body.x - (5600 if falls else 3600)
+			await frames(40)
+			f.body.hp = 0
+			s.sim.last[1] = 3 if falls else 0
+			var seen := {}
+			var inside := true
+			var sound := true
+			var rests := 0
+			var xs := Vector2(INF, -INF)
+			var ys := 0.0
+			var steps := 0
+			while s.sim.phase_id != FightSim.INTRO and steps < 600:
+				await physics_frame
+				steps += 1
+				if f.doll == null:
+					continue
+				for one in f.doll.said:
+					seen[one.what] = true
+				rests = maxi(rests, f.doll.lies)
+				var there := f.get_global_transform_with_canvas().origin
+				xs = Vector2(minf(xs.x, there.x), maxf(xs.y, there.x))
+				ys = maxf(ys, f.floor_y - f.doll.at.y)
+				if f.doll.lies > 70:
+					var head := f.get_viewport().get_canvas_transform() * f.doll.head()
+					inside = inside and head.x > 60.0 and head.x < 1860.0
+				inside = inside and there.x > 40.0 and there.x < 1880.0 and ys < 900.0 and f.doll.at.y < f.floor_y + 1.0
+				for t in f.doll.tips:
+					sound = sound and t.is_finite() and t.distance_to(f.doll.at) < f.skin_.tall
+			var word := "%s, %s" % [id, "nobody struck" if falls else "struck"]
+			check(seen.has("slam") and seen.has("rest") and seen.has("bonk") and rests > TduDoll.TWITCH, "%s: falls, lies, and something falls on him (%s, %d)" % [word, seen.keys(), rests])
+			check(inside and sound, "%s: he stays in the picture and in one piece (%s %s, x %d to %d, up to %d)" % [word, inside, sound, xs[0], xs[1], ys])
+			await frames(3)
+			check(f.doll == null and f.skin_.mood == "" and absf(f.position.x - f.at(f.body.x, 0).x) < 1.0 and f.body.hp > 0, "%s: he stands there again in the next round" % word)
+			s.queue_free()
+			await frames(2)
