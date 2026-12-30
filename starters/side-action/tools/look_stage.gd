@@ -16,6 +16,7 @@ func look_for(move: String) -> void:
 
 
 func _ready() -> void:
+	GameCast.alone = true
 	super()
 	start()
 	room.teaches = false                              # no buttons over his head

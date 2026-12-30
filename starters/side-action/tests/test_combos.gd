@@ -8,6 +8,7 @@ var foe: GameFoe
 
 
 func run() -> void:
+	GameCast.alone = true
 	GameMain.settings_file = "user://combos.cfg"
 	var names := {}
 	for row: String in GameCombos.ROWS:

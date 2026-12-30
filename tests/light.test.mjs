@@ -3,7 +3,7 @@
 // The studio is copied, the copy is made read-only, and nothing in it may change (as root a lock does not hold, so it is also compared).
 import assert from 'node:assert/strict';
 import { execFile, spawn, spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -13,7 +13,7 @@ import { promisify } from 'node:util';
 const HERE = fileURLToPath(new URL('..', import.meta.url));
 const KINDS = ['side-action', 'castle', 'duel', 'endless-run', 'run-shoot', 'jazz', 'adventure', 'sneak-shoot'];
 const work = mkdtempSync(join(tmpdir(), 'remi-light-test-'));
-const studio = join(work, 'refs', 'studio');
+const studio = join(work, 'the refs', 'studio');        // a space in the way, as on many a computer
 const run = promisify(execFile);
 
 function all(folder, below = '') {
@@ -86,6 +86,105 @@ test('wrong words are refused in plain words', async () => {
   assert.match((await door(work, ['start_game'])).text, /side-action.*castle|castle.*side-action/s);
 });
 
+const whole = (got) => (got.all_in ? readFileSync(got.all_in, 'utf8') : got.text);
+const bad = (got) => whole(got).split('\n').filter((l) => !/^ok /.test(l)).join('\n');
+
+test('odd input is refused at once', async () => {
+  const big = join(work, 'big.json');
+  writeFileSync(big, JSON.stringify({ words: 'x'.repeat(2_000_000) }));
+  for (const word of [`@${big}`, '@/dev/zero', `@${work}`]) {
+    if (word === '@/dev/zero' && !existsSync('/dev/zero')) continue;
+    const got = await door(work, ['handbook', word]);
+    assert.equal(got.code, 2, got.text);
+    assert.match(got.text, /file/);
+  }
+  const long = join(work, 'long.json');
+  writeFileSync(long, JSON.stringify({ words: 'jump land hit '.repeat(60_000) }));
+  const before = Date.now();
+  await door(work, ['handbook', `@${long}`]);
+  assert.ok(Date.now() - before < 15_000, `${Date.now() - before} ms`);
+});
+
+test('answers name only the tools that are here', async () => {
+  const none = await door(work, ['look', '{"project":"nope"}']);
+  assert.match(none.text, /start_game/);
+  const read = await door(work, ['handbook', '{"game":"2D fighter","job":"saves"}']);
+  for (const got of [none, read]) assert.doesNotMatch(got.text, /\bop[ =](read|new)\b|tool studio/);
+  assert.match(read.text, /handbook what=/);
+});
+
+test('no tool writes into the studio, also through a link', async () => {
+  const link = join(work, 'into-studio');
+  symlinkSync(join(studio, 'things'), link, 'junction');
+  symlinkSync(join(studio, 'not-yet'), join(work, 'dangling'), 'junction');
+  for (const folder of [join(studio, 'newgame'), join(link, 'g2'), join(work, 'dangling'), studio]) {
+    const got = await door(work, ['start_game', JSON.stringify({ kind: 'castle', folder })]);
+    assert.equal(got.ok, false, `${folder}: ${got.text}`);
+    assert.match(got.text, /inside the studio/);
+  }
+  for (const tool of ['check_game', 'look', 'play_test']) {
+    const got = await door(work, [tool, JSON.stringify({ project: join(studio, 'starters', 'side-action') })]);
+    assert.match(got.text, /inside the studio/, `${tool}: ${got.text}`);
+  }
+});
+
+describe('one more foe', () => {
+  const clean = join(work, 'foes', 'clean');
+  const fresh = (name) => { const to = join(work, 'foes', name); cpSync(clean, to, { recursive: true }); return to; };
+  before(async () => {
+    mkdirSync(clean, { recursive: true });
+    const made = await door(clean, ['start_game', '{"kind":"side-action","title":"Foes"}']);
+    assert.equal(made.ok, true, made.text);
+  });
+
+  test('the game\'s own command runs, with a space in the way to the studio', () => {
+    const page = readFileSync(join(clean, 'AGENTS.md'), 'utf8');
+    assert.ok(page.length <= 3000, `${page.length} letters`);
+    const command = /Studio \(run here\): `([^`]+)`/.exec(page)[1];
+    const r = spawnSync(command, { cwd: clean, shell: true, encoding: 'utf8' });
+    assert.equal(r.status, 0, `${command}\n${r.stdout}${r.stderr}`);
+  });
+
+  test('two at once are both kept, in the colour asked for, and the whole check stays green', async () => {
+    const game = fresh('two');
+    const [a, b] = await Promise.all([
+      door(game, ['add', '{"what":"foe","name":"bat","like":"flyer","colour":"green"}']),
+      door(game, ['add', '{"what":"foe","name":"imp","like":"shooter"}']),
+    ]);
+    assert.equal(a.ok, true, a.text);
+    assert.equal(b.ok, true, b.text);
+    const cast = JSON.parse(readFileSync(join(game, 'game', 'cast.json'), 'utf8'));
+    assert.deepEqual(Object.keys(cast.foes).sort(), ['bat', 'imp']);
+    assert.match(a.text, new RegExp(`tile \\[${cast.foes.bat.at.join(', ')}\\]`));
+    const greens = cast.foes.bat.palette.filter((hex) => { const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return g > r * 1.3 && g > bl * 1.15; });
+    assert.ok(greens.length >= 4, `green: ${cast.foes.bat.palette.join(' ')}`);
+    const checked = await door(game, ['check_game']);                  // test_cast also looks for colours that are not on the list
+    assert.equal(checked.ok, true, bad(checked));
+  });
+
+  for (const like of ['walker', 'charger', 'shield', 'jumper']) {
+    test(`a ${like}: the game\'s tests stay green`, async () => {
+      const game = fresh(like);
+      const got = await door(game, ['add', JSON.stringify({ what: 'foe', name: 'wick', like })]);
+      assert.equal(got.ok, true, got.text);
+      const checked = await door(game, ['check_game', '{"words":"test_play test_cast test_rules test_base test_combos test_smooth test_arts test_magic test_signs test_armory test_comfort test_thumbs"}']);
+      assert.equal(checked.ok, true, bad(checked));
+    });
+  }
+
+  test('other kinds of game say that they can not', async () => {
+    const game = join(work, 'foes', 'duel');
+    mkdirSync(game, { recursive: true });
+    await door(game, ['start_game', '{"kind":"duel"}']);
+    const cast = () => (existsSync(join(game, 'game', 'cast.json')) ? readFileSync(join(game, 'game', 'cast.json'), 'utf8') : '');
+    const was = cast();
+    const got = await door(game, ['add', '{"what":"foe","name":"wick","like":"flyer"}']);
+    assert.equal(got.ok, false, got.text);
+    assert.match(got.text, /side-action/);
+    assert.equal(cast(), was);
+  });
+});
+
 describe('a new game of every kind, from the read-only studio', () => {
   const kinds = process.env.KINDS ? process.env.KINDS.split(',') : KINDS;
   for (const kind of kinds) {
@@ -115,6 +214,7 @@ test('the full studio makes this one anew', { skip: !process.env.FULL }, () => {
   assert.equal(r.status, 0, r.stderr);
   const stamp = (folder) => JSON.parse(readFileSync(join(folder, 'made-from.json'), 'utf8'));
   assert.deepEqual(stamp(to).files, stamp(HERE).files);
+  for (const file of stamp(HERE).files) assert.ok(readFileSync(join(to, file)).equals(readFileSync(join(HERE, file))), `${file} is not what make_light writes`);
   assert.ok(stamp(to).bytes < 60_000_000, `${stamp(to).bytes} bytes`);
 });
 

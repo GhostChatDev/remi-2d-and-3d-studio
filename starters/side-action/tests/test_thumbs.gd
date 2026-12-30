@@ -8,6 +8,7 @@ var pad: TchPad
 
 
 func run() -> void:
+	GameCast.alone = true
 	GameMain.settings_file = "user://test_thumbs.cfg"
 	DirAccess.remove_absolute(GameMain.settings_file)
 	check(TchLayout.problems({"buttons": GameData.THUMBS}).is_empty(), "the buttons in GameData.THUMBS can be laid out %s" % [TchLayout.problems({"buttons": GameData.THUMBS})])

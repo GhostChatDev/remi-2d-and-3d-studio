@@ -41,7 +41,7 @@ func run() -> void:
 		var warn: int = foe.data.pattern.get("warn", 0)
 		check(warn >= 15, "%s warns before it strikes: %d steps, at least 15" % [who, warn])
 		check(not ActWorld.solid(Rect2i(Vector2i(foe.position) - Vector2i(2, 4), Vector2i(4, 2))), "%s does not stand in a wall" % who)
-		foe.take({"damage": 999, "dir": 1, "weight": 3})
+		foe.take({"damage": 999, "dir": foe.facing, "weight": 3})
 		await frames(90)
 		check(not is_instance_valid(foe) or foe.st == "dead", "%s can be beaten" % who)
 	for who: String in heroes:

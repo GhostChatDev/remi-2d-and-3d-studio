@@ -5,6 +5,7 @@ var game: GameMain
 
 
 func run() -> void:
+	GameCast.alone = true
 	GameMain.settings_file = "user://signs.cfg"
 	var first := GameData.WEAPON
 	for id: String in GameArmory.STYLES:

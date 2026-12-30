@@ -13,6 +13,6 @@ description: Makes a small 2D or 3D Godot 4 game that plays, from a sentence, an
 5. `S look` and LOOK at the picture. No screen: it shows only the art; see the game by web export or show_game.
 6. Make one thing the person asked for. Then steps 4 and 5 again.
 7. Stuck on how: `S handbook '{"words":"coyote time"}'`, then `S handbook '{"what":"36 §2"}'`. Never whole chapters.
-8. More: `S add '{"what":"foe","name":"bat","like":"flyer"}'` (side-action); `S play_test` says too hard or too easy.
+8. More: `S add '{"what":"foe","name":"bat","like":"flyer","colour":"green"}'` (side-action); `S play_test` says too hard or too easy.
 9. Commit the made files (Ghost Code: commit_made_files).
 10. Say in plain words what was made, how to play it, and what you did not check. Own names, looks and tunes only.

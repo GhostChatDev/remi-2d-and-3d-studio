@@ -5,15 +5,16 @@
 // The answer is one line of JSON: { ok, text, pictures?, all_in?, running?, next? }. Exit code: 0 good, 1 red or refused, 2 not understood, 127 no Godot.
 // Long work runs on by itself after 90 s (env REMI_WAIT, seconds), so no command is cut off; `next` says how to get its answer.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { alive, cache, sleep } from './tools/godot/lib/files.mjs';
-import { TOOLS, killAll, list, short, use } from './light/tools.mjs';
+import { TOOLS, killAll, list, quoted, short, use } from './light/tools.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const WAIT = Number(process.env.REMI_WAIT ?? 90) * 1000;
 const jobs = () => cache('light-jobs');
+const MOST = 1_000_000;
 
 const say = (answer, code) => {
   const out = Object.fromEntries(Object.entries(answer).filter(([k, v]) => k !== 'code' && !(Array.isArray(v) && !v.length)));
@@ -21,10 +22,19 @@ const say = (answer, code) => {
   process.stdout.write(`${JSON.stringify(out)}\n`);
 };
 
+/** The file of @args.json: an ordinary one and not large, so nothing endless is read. */
+function fileOf(path) {
+  let s;
+  try { s = statSync(path); } catch (error) { throw new Error(`The file ${path} can not be read: ${error.code}`); }
+  if (!s.isFile() || s.size > MOST) throw new Error(`${path} must be an ordinary file of at most ${MOST / 1e6} MB.`);
+  return readFileSync(path, 'utf8');
+}
+
 function read(word) {
   if (word === undefined) return {};
   let data;
-  try { data = JSON.parse(word.startsWith('@') ? readFileSync(word.slice(1), 'utf8') : word); } catch (error) { throw new Error(`The arguments are not JSON: ${error.message}`); }
+  const text = word.startsWith('@') ? fileOf(word.slice(1)) : word;
+  try { data = JSON.parse(text); } catch (error) { throw new Error(`The arguments are not JSON: ${error.message}`); }
   if (typeof data !== 'object' || data === null || Array.isArray(data)) throw new Error('The arguments must be an object: {"key": value}.');
   return data;
 }
@@ -52,11 +62,11 @@ async function wait(desk) {
     await sleep(200);
   }
   const progress = existsSync(join(desk, 'progress')) ? readFileSync(join(desk, 'progress'), 'utf8') : 'still working';
-  return say({ ok: true, running: basename(desk), text: `Not done yet: ${progress}. The work goes on.`, next: `node ${SELF} --wait ${basename(desk)}` }, 0);
+  return say({ ok: true, running: basename(desk), text: `Not done yet: ${progress}. The work goes on.`, next: `node ${quoted(SELF)} --wait ${basename(desk)}` }, 0);
 }
 
 async function main([name, word]) {
-  if (!name || name === '--help' || name === 'list') return say({ ok: true, text: `${list()}\nRun one: node ${SELF} TOOL '{json}' (or @file.json). Keys: help '{"tool":"look"}'` }, 0);
+  if (!name || name === '--help' || name === 'list') return say({ ok: true, text: `${list()}\nRun one: node ${quoted(SELF)} TOOL '{json}' (or @file.json). Keys: help '{"tool":"look"}'` }, 0);
   if (name === '--work') return work(word);
   if (name === '--wait') {
     const desk = join(jobs(), basename(word ?? ''));

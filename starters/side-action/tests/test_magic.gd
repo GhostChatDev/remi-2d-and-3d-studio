@@ -8,6 +8,7 @@ var began: Array[String] = []
 
 
 func run() -> void:
+	GameCast.alone = true
 	GameMain.settings_file = "user://magic.cfg"
 	var first := GameData.WEAPON
 	for id: String in ["storm", "star"]:

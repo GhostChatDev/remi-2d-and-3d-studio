@@ -5,6 +5,7 @@ var game: GameMain
 
 
 func run() -> void:
+	GameCast.alone = true
 	GameMain.settings_file = "user://test_comfort.cfg"
 	DirAccess.remove_absolute(GameMain.settings_file)
 	game = load("res://game/main.tscn").instantiate()

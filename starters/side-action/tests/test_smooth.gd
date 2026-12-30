@@ -7,6 +7,7 @@ const STEPS: int = 1500
 
 
 func run() -> void:
+	GameCast.alone = true
 	GameMain.settings_file = "user://smooth.cfg"
 	var game: GameMain = load("res://game/main.tscn").instantiate()
 	root.add_child(game)

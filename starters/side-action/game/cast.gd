@@ -7,11 +7,14 @@ extends RefCounted
 
 const FILE: String = "res://game/cast.json"
 
+static var alone: bool = false                       # a test or a film that sets up its own scene: no added foe comes into it
 static var playing: String = ""                      # the added hero who plays; "": the first one
 
 
 static func of(list: String) -> Dictionary:
 	var all: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE)) if FileAccess.file_exists(FILE) else null
+	if alone and list == "foes":
+		return {}
 	return all.get(list, {}) if all is Dictionary else {}
 
 

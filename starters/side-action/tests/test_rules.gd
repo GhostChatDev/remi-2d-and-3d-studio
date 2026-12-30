@@ -9,6 +9,7 @@ var held: int = 0
 
 
 func run() -> void:
+	GameCast.alone = true
 	GameMain.settings_file = "user://test_settings.cfg"
 	DirAccess.remove_absolute(GameMain.settings_file)
 	_data()

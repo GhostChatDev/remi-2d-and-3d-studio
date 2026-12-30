@@ -4,7 +4,7 @@ A Godot 4.7 game from the side: run, jump, dash, blade, guard. Make it this pers
 
 ## First: give hero and foe a look of their own
 All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bones, parts.
-1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=game/hero_body.gd look=shots/look.png clips=idle,run,sword_1`, LOOK, change, again.
+1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=game/hero_body.gd look=shots/look.png clips=idle,run,sword_1`, LOOK, change, again. That sheet shows no blade: judge blows with `look move cut_1` (below).
 2. Bake: the same with `out=art/hero` instead of `look=` and `clips=` (a minute), then `godot --headless --import`. Before that `check` is red.
 
 ## Commands (in this folder; on Windows Godot's `_console.exe`)

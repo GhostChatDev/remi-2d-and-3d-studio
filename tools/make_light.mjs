@@ -12,7 +12,7 @@ const STAMP = 'made-from.json';
 
 // The files of the light studio itself. They are written here, not taken from the full one.
 export const OWN = [
-  'tools/make_light.mjs', 'studio.mjs', 'mcp.mjs', 'light/tools.mjs', 'light/sheet.gd', 'light/AGENTS.head.md',
+  'tools/make_light.mjs', 'studio.mjs', 'mcp.mjs', 'light/tools.mjs', 'light/sheet.gd', 'light/dye.gd', 'light/AGENTS.head.md',
   'SKILL.md', 'README.md', 'tests/light.test.mjs',
 ];
 
@@ -39,6 +39,32 @@ export const LEAVE = [
 
 // Lines that name what the light studio does not have (the shelf of other people's add-ons).
 const DROP_LINES = [{ files: 'starters/*/AGENTS.md', has: '-- shelf' }];
+
+// Faults of the full studio that are mended here until it mends them itself. Each `find` must still be there: if not, make() stops, and somebody
+// looks whether the full studio has mended it (then the line goes away).
+//   One more foe turned the game's own check red: tests that set up a scene of their own, and the stage of the films, now keep added foes out.
+//   test_cast and test_play still play with them.
+const STAGED = ['armory', 'arts', 'base', 'combos', 'comfort', 'magic', 'rules', 'signs', 'smooth', 'thumbs'];
+const ALONE = 'GameCast.alone = true';
+export const MEND = [
+  { file: 'starters/side-action/game/cast.gd', find: 'static var playing: String = ""', put: 'static var alone: bool = false                       # a test or a film that sets up its own scene: no added foe comes into it\nstatic var playing: String = ""' },
+  { file: 'starters/side-action/game/cast.gd', find: '\treturn all.get(list, {}) if all is Dictionary else {}', put: '\tif alone and list == "foes":\n\t\treturn {}\n\treturn all.get(list, {}) if all is Dictionary else {}' },
+  ...STAGED.map((t) => ({ file: `starters/side-action/tests/test_${t}.gd`, find: 'func run() -> void:\n', put: `func run() -> void:\n\t${ALONE}\n` })),
+  { file: 'starters/side-action/tools/look_stage.gd', find: 'func _ready() -> void:\n', put: `func _ready() -> void:\n\t${ALONE}\n` },
+  // test_cast struck every foe from the front: a shield turns that away, so it "could not be beaten". It is struck from behind, as a player does it.
+  { file: 'starters/side-action/tests/test_cast.gd', find: 'foe.take({"damage": 999, "dir": 1, "weight": 3})', put: 'foe.take({"damage": 999, "dir": foe.facing, "weight": 3})' },
+  { file: 'starters/side-action/AGENTS.md', find: 'LOOK, change, again.', put: 'LOOK, change, again. That sheet shows no blade: judge blows with `look move cut_1` (below).' },
+];
+
+/** The text of one file of the full studio, mended. */
+function mend(file, text) {
+  let out = text.replaceAll('\r\n', '\n');
+  for (const m of MEND.filter((one) => one.file === file)) {
+    if (!out.includes(m.find)) throw new Error(`${file} of the full studio has changed: "${m.find.trim()}" is not in it. See MEND in tools/make_light.mjs.`);
+    out = out.replace(m.find, () => m.put);
+  }
+  return out;
+}
 
 export function shape(pattern) {
   const out = pattern.replace(/\*\*\/|\*\*|\*|\[0-9\]|[.+^$(){}|?\\[\]]/g, (m) => ({ '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*', '[0-9]': '[0-9]' })[m] ?? `\\${m}`);
@@ -74,6 +100,8 @@ export function make(from, to = HERE) {
   const taken = any(TAKE), left = any(LEAVE);
   const files = git('ls-files', '-z').split('\0').filter((f) => f && taken(f) && !left(f) && lstatSync(join(from, f)).isFile()).sort();
 
+  const gone = MEND.find((m) => !files.includes(m.file));
+  if (gone) throw new Error(`${gone.file} is not in the full studio any more. See MEND in tools/make_light.mjs.`);
   const stamp = join(to, STAMP);
   const before = existsSync(stamp) ? JSON.parse(readFileSync(stamp, 'utf8')).files : [];
   const wanted = new Set([...files, 'AGENTS.md', ...OWN]);
@@ -87,8 +115,10 @@ export function make(from, to = HERE) {
   for (const file of files) {
     mkdirSync(dirname(join(to, file)), { recursive: true });
     const drop = drops.find((d) => d.is.test(file));
-    if (drop) write(file, readFileSync(join(from, file), 'utf8').split('\n').filter((l) => !l.includes(drop.has)).join('\n'));
-    else copyFileSync(join(from, file), join(to, file));
+    if (drop || MEND.some((m) => m.file === file)) {
+      const text = readFileSync(join(from, file), 'utf8');
+      write(file, mend(file, drop ? text.split('\n').filter((l) => !l.includes(drop.has)).join('\n') : text));
+    } else copyFileSync(join(from, file), join(to, file));
   }
   if (to !== HERE) for (const file of OWN) if (existsSync(join(HERE, file))) { mkdirSync(dirname(join(to, file)), { recursive: true }); copyFileSync(join(HERE, file), join(to, file)); }
   write('AGENTS.md', `${readFileSync(join(HERE, 'light', 'AGENTS.head.md'), 'utf8').trimEnd()}\n${tables(readFileSync(join(from, 'AGENTS.md'), 'utf8'))}\n`);

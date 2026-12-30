@@ -1,11 +1,11 @@
 // The tools of Remi Studio Light, the same for both doors (studio.mjs and mcp.mjs). Each one hands its work to a tool of the studio
 // (tools/godot/tools); nothing is done anew here. A game has the full list of those for itself: node tools/godot/cli.mjs list
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { understand } from '../tools/godot/lib/args.mjs';
 import { context } from '../tools/godot/lib/context.mjs';
-import { cache } from '../tools/godot/lib/files.mjs';
+import { cache, locked, mark, store } from '../tools/godot/lib/files.mjs';
 import { blank, hasScreen, onPath, program } from '../tools/godot/lib/godot.mjs';
 import { Kept } from '../tools/godot/lib/kept.mjs';
 import { load } from '../tools/godot/lib/registry.mjs';
@@ -14,12 +14,41 @@ import { Refusal, cut } from '../tools/godot/lib/words.mjs';
 
 export const HOME = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 const SHEET = join(HOME, 'light', 'sheet.gd');
+const DYE = join(HOME, 'light', 'dye.gd');
+const HUES = { red: 0, orange: 0.07, yellow: 0.14, green: 0.33, teal: 0.48, blue: 0.62, purple: 0.77, pink: 0.91 };
 const BIG = 1_000_000;                       // bytes a picture may have (Ghost Code looks at nothing bigger)
 const COMMIT = 'Made files stay only after they are committed: in Ghost Code commit_made_files, else git add -A && git commit.';
 const PROJECT = { type: 'string', says: 'the folder of the game; the one you stand in if not said' };
 process.env.PYTHONDONTWRITEBYTECODE = '1';   // nothing is ever written beside the studio's own files
 
 let studio;
+/** A path as it really is, links followed, also a link to what is not there yet. */
+function real(path, hops = 0) {
+  const at = resolve(path);
+  if (dirname(at) === at) return at;
+  const here = join(real(dirname(at), hops), at.slice(dirname(at).length).replace(/^[\\/]/, ''));
+  let link;
+  try { link = lstatSync(here).isSymbolicLink(); } catch { return here; }
+  return link && hops < 40 ? real(resolve(dirname(here), readlinkSync(here)), hops + 1) : here;
+}
+
+/** Nothing is ever written into the studio. Folders are compared as the disk knows them, so neither a link nor other letters get around it. */
+function outside(folder) {
+  const home = statSync(HOME);
+  for (let at = real(folder); ; at = dirname(at)) {
+    let s;
+    try { s = statSync(at); } catch { s = undefined; }
+    if (s && s.ino === home.ino && s.dev === home.dev) throw new Refusal(`${folder} is inside the studio. Nothing is written there: take a folder of your own for the game.`);
+    if (dirname(at) === at) return folder;
+  }
+}
+
+/** One who writes into a game at a time, also between two commands: else one of two new foes would be lost. */
+const alone = (ctx, folder, work) => locked(`light-${mark(real(folder))}`, work, ctx.signal);
+
+/** A path as it stands in a command of a shell. */
+export const quoted = (path) => (/^[\w./:~+@-]+$/.test(path) ? path : `"${process.platform === 'win32' ? path : path.replace(/["$`\\]/g, '\\$&')}"`);
+
 /** A tool of the studio, run as it is: its own answer, with nothing cut. */
 async function theirs(ctx, name, op, args = {}) {
   studio ??= await load();
@@ -49,7 +78,7 @@ const small = async (ctx, picture, name) => (statSync(picture).size < BIG ? pict
 function sign(folder) {
   const page = join(folder, 'AGENTS.md');
   if (!existsSync(page)) return;
-  const door = `node ${relative(folder, join(HOME, 'studio.mjs')).replaceAll('\\', '/')}`;
+  const door = `node ${quoted(relative(folder, join(HOME, 'studio.mjs')).replaceAll('\\', '/'))}`;
   const block = `Studio (run here): \`${door}\` lists its tools; then \`${door} check_game\`, \`look\`, \`play_test\`, \`handbook '{"words":"jump"}'\`. Commit made files.`;
   const [title, ...rest] = readFileSync(page, 'utf8').split('\n');
   let text = [title, '', block, ...rest].join('\n');
@@ -63,17 +92,20 @@ async function startGame(ctx, { kind, folder = '.', title, kits }) {
     return { text: `Say kind= (and folder=, title=). Kinds of game:\n${list.text}` };
   }
   needGodot();
-  const home = resolve(ctx.cwd, folder);
-  const got = await theirs(ctx, 'studio', 'new', { kind, folder: home, title: title ?? '', kits: kits ?? [] });
+  const home = outside(resolve(ctx.cwd, folder));
+  const got = await alone(ctx, home, async () => {
+    const made = await theirs(ctx, 'studio', 'new', { kind, folder: home, title: title ?? '', kits: kits ?? [] });
+    if (!made.red) sign(home);
+    return made;
+  });
   if (got.red) return got;
-  sign(home);
   const lines = got.text.split('\n').filter((l) => !/^(ok |NEW:| {2})/.test(l));
   return { text: `${lines.join('\n').trim()}\nThe game is in ${home} and can be played. Its AGENTS.md says what to change where.\nNext: check_game, then look.\n${COMMIT}` };
 }
 
 async function checkGame(ctx, { words }) {
   needGodot();
-  ctx.project;                                                     // refuses with its own words when this is no game
+  outside(ctx.project);                                            // ctx.project refuses with its own words when this is no game
   return theirs(ctx, 'studio', 'check', words ? { words } : {});
 }
 
@@ -86,7 +118,7 @@ function playOf(project) {
 
 async function look(ctx, { do: hands, count = 8, every = 20 }) {
   needGodot();
-  const project = ctx.project;
+  const project = outside(ctx.project);
   if (!canDraw()) {
     const art = join(project, 'art');
     const files = existsSync(art) ? readdirSync(art).filter((f) => f.endsWith('.png') && !f.startsWith('place')).sort().slice(0, 12) : [];
@@ -106,7 +138,7 @@ async function look(ctx, { do: hands, count = 8, every = 20 }) {
 
 async function film(ctx, { move }) {
   needGodot();
-  ctx.project;
+  outside(ctx.project);
   if (!canDraw()) return { text: `${NO_SCREEN}\nA move can not be filmed here.`, red: true };
   const got = await theirs(ctx, 'look', 'move', { move });
   const pictures = [];
@@ -116,21 +148,53 @@ async function film(ctx, { move }) {
 
 async function playTest(ctx, { times = 20, skill }) {
   needGodot();
-  ctx.project;
+  outside(ctx.project);
   return theirs(ctx, 'test', 'playtest', { times, ...(skill ? { skill } : {}) });
 }
 
-async function add(ctx, { what, name, like }) {
+const kindOf = (project) => { try { return JSON.parse(readFileSync(join(project, 'studio.json'), 'utf8')).kind; } catch { return ''; } };
+
+/** Where an added foe stands, in words. */
+function placeOf(project, name) {
+  const [x, y] = JSON.parse(readFileSync(join(project, 'game', 'cast.json'), 'utf8')).foes[name].at;
+  const rows = /const ROOM: Array\[String\] = \[([\s\S]*?)\n\]/.exec(readFileSync(join(project, 'game', 'data.gd'), 'utf8'))?.[1].match(/"[^"]*"/g) ?? [];
+  const start = rows.map((r) => r.indexOf('P') - 1).find((i) => i >= 0);
+  return `${name} stands at tile [${x}, ${y}] of ROOM in game/data.gd${start === undefined ? '' : `, ${x - start} tiles right of where the hero begins`}. To move it, change "at" in game/cast.json.`;
+}
+
+/** The new one in the colour asked for: light/dye.gd paints what the studio had painted in a colour of its own. */
+async function dye(ctx, project, what, name, colour) {
+  const said = await ctx.godot(['-s', DYE, '--', project, what, name, String(HUES[colour])], { project: blank(), limit: 120_000 });
+  const found = /^COLOURS (.*)$/m.exec(said.text);
+  if (said.code !== 0 || !found) throw new Refusal(`${name} was added, but could not be painted ${colour}.\n${said.text.trim().split('\n').slice(-5).join('\n')}`);
+  const file = join(project, 'game', 'cast.json');
+  const cast = JSON.parse(readFileSync(file, 'utf8'));
+  cast[`${what === 'foe' ? 'foes' : 'heroes'}`][name].palette = JSON.parse(found[1]);
+  store(file, `${JSON.stringify(cast, null, '\t')}\n`);
+  await ctx.godot(['--import'], { project, limit: 300_000 });
+}
+
+async function add(ctx, { what, name, like, colour }) {
   if (!name) {
     if (what !== 'kit') throw new Refusal('Say name= too. what=kit without a name lists the kits.', 2);
     return theirs(ctx, 'studio', 'kits');
   }
+  if (colour && what === 'kit') throw new Refusal('colour= is for a foe or a hero.', 2);
   needGodot();
-  const got = what === 'kit' ? await theirs(ctx, 'studio', 'kit_add', { kit: name }) : await theirs(ctx, 'studio', 'add', { what, name, like });
-  return got.red ? got : { ...got, text: `${got.text}\nNext: check_game.\n${COMMIT}` };
+  const project = outside(ctx.project);
+  // The other kinds of game are made from side-action and take its list along, but their rooms are built in their own way: an added one breaks their check.
+  if (what !== 'kit' && kindOf(project) !== 'side-action') throw new Refusal(`One more ${what} works only in a side-action game. In this one, write it into game/ (its AGENTS.md says where).`);
+  return alone(ctx, project, async () => {
+    const got = what === 'kit' ? await theirs(ctx, 'studio', 'kit_add', { kit: name }) : await theirs(ctx, 'studio', 'add', { what, name, like });
+    if (got.red) return got;
+    if (colour) await dye(ctx, project, what, name, colour);
+    const more = what === 'kit' ? [] : [...(what === 'foe' ? [placeOf(project, name)] : []), `Its look is art/${name}.png. The "palette" in cast.json only lists its colours: changing it paints nothing.`];
+    return { ...got, text: [got.text, ...more, 'Next: check_game.', COMMIT].join('\n') };
+  });
 }
 
-async function handbook(ctx, { words, what, game, job, from }) {
+async function handbook(ctx, { words: asked, what, game, job, from }) {
+  const words = asked?.slice(0, 200);                              // a search of more words finds nothing and takes minutes
   const got = what ? await theirs(ctx, 'handbook', 'read', { what }) : words ? await theirs(ctx, 'handbook', 'find', { words }) : await theirs(ctx, 'handbook', 'routes', { ...(game ? { game } : {}), ...(job ? { job } : {}) });
   return { ...got, text: cut(got.text.trimEnd(), { from, max: 4500 }) };
 }
@@ -158,8 +222,8 @@ export const TOOLS = [
   { name: 'play_test', says: 'A test player plays many rounds: is the game too hard, too easy, where is it stuck? For the 2D games.', long: true, run: playTest,
     args: { project: PROJECT, times: { type: 'integer', says: 'rounds, 20', min: 1, max: 1000 }, skill: words('new, usual, good or all') }, example: { times: 20 } },
   { name: 'add', says: 'One more foe, hero or kit (tested building block) for a game.', long: true, run: add,
-    args: { project: PROJECT, what: { type: 'string', says: 'foe, hero or kit', one_of: ['foe', 'hero', 'kit'], required: true }, name: words('the new one; kit without it lists them'), like: words('foe: flyer, shooter; hero: a weapon') },
-    example: { what: 'foe', name: 'bat', like: 'flyer' } },
+    args: { project: PROJECT, what: { type: 'string', says: 'foe, hero or kit (foe and hero: side-action)', one_of: ['foe', 'hero', 'kit'], required: true }, name: words('the new one; kit without it lists them'), like: words('foe: walker, shooter, flyer, charger, shield, jumper; hero: a weapon'), colour: { type: 'string', says: 'foe or hero: its main colour', one_of: Object.keys(HUES) } },
+    example: { what: 'foe', name: 'bat', like: 'flyer', colour: 'purple' } },
   { name: 'handbook', says: 'How to make it well: words= finds, what= reads ("36 §2"), game= or job= says what to read.', run: handbook,
     args: { project: PROJECT, words: words('find sections with these words'), what: words('sections to read: "36 §2"'), game: words('a kind of game'), job: words('a job: camera, saves, sound ...'), from: { type: 'integer', says: 'go on at this line', min: 1 } },
     example: { words: 'coyote time' } },
@@ -169,7 +233,8 @@ export const TOOLS = [
 export const list = () => TOOLS.map((t) => `${t.name}: ${t.says}`).join('\n');
 
 /** The studio's own answers name its own tools; here they have the names of this door. */
-const ours = (text) => text.replaceAll('op read; what=', 'handbook what=').replace(/godot --headless -s tools\/studio\.gd -- check( \w+)?|studio op=check words=\S+/g, 'check_game')
+const ours = (text) => text.replace(/(tool handbook, )?op read[,;] what=/g, 'handbook what=').replaceAll('the tool studio, op new', 'the tool start_game')
+  .replace(/studio op=kit_add kit=(\w+)\. Without it: game op=strip[^.]*\./g, 'add \'{"what":"kit","name":"$1"}\'. Without it: look.').replace(/godot --headless -s tools\/studio\.gd -- check( \w+)?|studio op=check words=\S+/g, 'check_game')
   .replace(/studio op=kit_add kit=(\w+)/g, 'add \'{"what":"kit","name":"$1"}\'');
 
 /** One call: { ok, code, text, pictures }. */
