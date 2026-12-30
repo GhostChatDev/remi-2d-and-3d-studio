@@ -1,0 +1,43 @@
+# The Wind Stairs: old terraces high over a lake where kites are flown. The sun goes down, and the grass is dry and bright.
+# Change a word, then:  python3 tools/pictures/place.py paint stages/windstairs/place.txt        all words there are: ... place.py words
+
+name: The Wind Stairs
+says: Old terraces high over a lake, where kites are flown until the bell rings.
+seed: 41
+hour: 17.6
+light: right
+sun: 0.64
+sky: towers@0.24 feathers
+evening_sky: bars feathers
+wind: 0.7
+weather: leaves
+veil: 1.6
+hangs: yes
+
+layer hills: tone=rust leaf=blue cliff=120
+layer shore: leaf=gold trees=6 things=tower
+layer isles: count=3 things=hut
+layer grove: trees=birch pine leaf=gold
+layer near: kind=fern
+
+ground: stone dry wood
+earth: clay
+stone: warm
+grass: dry
+flowers: daisy marigold
+
+thing pine: kind=pine high=720 wide=600
+thing birch: kind=birch high=680 leaf=gold
+thing thorn: kind=thorn high=380 wide=420 leaf=red
+thing beacon: kind=beacon high=980 wide=370 roof=sea wall=cream
+thing pillar: kind=pillar high=470 wide=84 stone=warm leaf=gold
+thing pillar_low: kind=pillar high=260 wide=84 stone=warm leaf=gold
+thing arch: kind=arch high=450 wide=430 stone=warm leaf=gold
+thing rock: kind=rock high=130 wide=230 stone=warm moss=0.3 leaf=gold
+thing bush: kind=bush high=120 wide=230 leaf=gold
+thing plumes: kind=reeds high=250 wide=220 tails=plume
+thing daisies: kind=flowers kind_of=daisy high=84 wide=180 count=8 grass=dry
+thing fence: kind=fence high=110 wide=320
+thing sign: kind=sign high=220
+thing lamp: kind=lamp high=330
+thing crate: kind=crate high=92

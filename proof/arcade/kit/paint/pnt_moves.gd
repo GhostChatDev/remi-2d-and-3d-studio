@@ -104,7 +104,7 @@ func _init(of: PntFigure) -> void:
 	if not _books.has(key):
 		var b := {}
 		var here := (get_script() as Script).resource_path.get_base_dir()
-		for file: String in [here + "/poses/hero.txt", here + "/poses/guard.txt", here + "/poses/%s.txt" % holds, of.folder.path_join("poses.txt")]:
+		for file: String in [here + "/poses/hero.txt", here + "/poses/guard.txt", here + "/poses/%s.txt" % ("oar" if holds == "sabre" else holds), here + "/poses/sabre.txt" if holds == "sabre" else "", of.folder.path_join("poses.txt")]:
 			if FileAccess.file_exists(file):
 				PntPose.read(FileAccess.get_file_as_string(file), problems, b)
 		_books[key] = b

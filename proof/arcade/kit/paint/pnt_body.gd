@@ -122,7 +122,7 @@ func dress(of: PntFigure, how_tall: float) -> void:
 		room = Rect2(-1.25, -1.45, 2.5, 1.85)
 	elif not of.id.has("weapon"):
 		room = Rect2(-0.75, -1.35, 1.5, 1.55)
-	elif of.marks.get("holds", "oar") != "oar":
+	elif not of.marks.get("holds", "oar") in ["oar", "sabre"]:
 		room = ROOM_FOE
 	view = SubViewport.new()
 	view.own_world_3d = true

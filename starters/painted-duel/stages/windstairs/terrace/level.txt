@@ -1,0 +1,31 @@
+# The upper terrace, where Orrin's bell hangs. The duel stands in the middle, at 2400.
+wide: 4800
+start: 2400
+layers: hills shore isles grove near
+
+ground: 0 120 dry, 700 126
+ground: 700 126 stone, 1500 126, 2400 126, 3300 126, 4100 126
+ground: 4100 126 dry, 4800 118
+
+thing: pine 260 back
+thing: bush 560 back
+thing: thorn 900 back
+thing: pillar 1210 back
+thing: plumes 1420 back
+thing: lamp 1660 back
+thing: arch 1990 back
+thing: daisies 2270 back
+thing: beacon 2660 back
+thing: fence 3020 back
+thing: pillar_low 3260 back
+thing: lamp 3480 back
+thing: rock 3680 back
+thing: birch 3900 back
+thing: sign 4140 back
+thing: thorn 4400 back
+thing: daisies 4600 back
+thing: plumes 90 front
+thing: plumes 4700 front
+
+life: butterfly 1420 200 2
+life: butterfly 3020 180 2

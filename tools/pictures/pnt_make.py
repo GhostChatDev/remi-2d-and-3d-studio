@@ -143,7 +143,7 @@ def write(f, pic, parts, folder, tall):
         lips = rgb(skin["lips"]) if "lips" in skin else base * [0.86, 0.60, 0.58]
         j["marks"]["face"] = {"wide": round(float(x), 5), "iris": low(said("eyes", {}).get("colour", "#4f6a4a")), "lips": low(lips), "skin": low(base), "open": round(0.90 - 0.22 * min(max((said("age", {}).get("number", 30) - 45) / 40, 0), 1), 3), "hair": low(said("brows", {}).get("colour") or said("hair", {}).get("colour", "#3a2a26"))}
         if f.holds != "none":
-            y0, y1, wide = {"oar": (0.43, 0.0, 0.062), "spear": (0.17, 0.0, 0.034), "maul": (0.20, 0.0, 0.070)}[f.holds]
+            y0, y1, wide = {"oar": (0.43, 0.0, 0.062), "spear": (0.17, 0.0, 0.034), "maul": (0.20, 0.0, 0.070), "sabre": (0.58, 0.0, 0.040), "staff": (0.16, 0.0, 0.034)}[f.holds]
             tip = float(f.tip("weapon")[1])
             ys = np.concatenate([p.pos[:, 1] for p in f.pieces if p.group == "weapon"]) - f.at("weapon")[1]
             j["marks"]["ends"] = [round(float(ys.min()), 4), round(float(ys.max()), 4)]       # from the hand to both ends: neither goes into the floor

@@ -1,0 +1,18 @@
+// Sela, who flies kites from the wind stairs and cuts their strings with a long bowed blade. Change a line, then:  python3 tools/pictures/pnt_make.py art/sela/figure.txt
+name: Sela
+body: woman, strong
+age: 24
+folk: asian caucasian
+face: high cheeks 0.6, full lips 0.4, narrow nose 0.3, large eyes 0.4
+skin: #d39a70, lips #b25c50, cheeks #d8705c
+eyes: #c08a34
+hair: topknot, #26222e, light #5a5470, tie #e8c050, long 0.30
+shirt: #efe4cc, sleeve 0.7, loose 0.012
+trousers: #2f3a5c, loose 0.020
+boots: #7a4630, top #a86a40, high 0.50, sole #3a2822
+coat: #b03a4c, lining #f0a050, edge #f2d38a, sleeve 0.5, low 0.26, open 0.05, gap 26, flare 0.085, strands 12, links 4, waves 8, deep 1.1
+sash: #f0b440, high 0.05, long 0.30
+scarf: #f0b440, long 0.34
+bracers: #6a3f2c, edge #e0b050
+weapon: sabre, #6a5a68, metal #eef0f4, wrap #7c2836, tie #f0b440, long 0.80
+picture: 1024

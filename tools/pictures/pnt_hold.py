@@ -137,3 +137,54 @@ def maul(f, wood, metal, wrap, reach=0.62, behind=0.30):
     turned(f, wrap, "weapon", M.bend([(0, -0.12, 0), (0, 0.10, 0)], 7), [0.018, 0.0195, 0.018, 0.0195, 0.018, 0.0195, 0.018], around=10, group="weapon", flow=(1, 0.3, 0))
     k = [0, 0.02, 0.05, 0.155, 0.17, 0.2, 0.205]
     turned(f, metal, "weapon", [(0, reach - 0.2 + x, 0) for x in k], [0.03, 0.062, 0.066, 0.066, 0.075, 0.072, 0.03], around=8, group="weapon", flow=(0, 1, 0))
+
+
+def sabre(f, wood, metal, wrap, tie, reach=0.74, behind=0.17):
+    """A long bowed blade for both hands: a cutting edge that shines, a dark back, a ring of a guard, a tail of cloth at the end of the grip."""
+    weapon(f, reach)
+    foot = 0.135
+    k = np.linspace(0, 1, 19)
+    y = foot + k * (reach - foot)
+    bow = 0.085 * (k ** 1.7) - 0.018 * np.sin(np.pi * k)          # it bows back towards its point
+    wide = 0.021 + 0.007 * np.sin(np.pi * np.minimum(k * 0.9, 1)) - 0.024 * _soft(k, 0.86, 1.0)
+    prof = [(1.0, 0.0), (0.25, 0.8), (-0.8, 1.0), (-1.0, 0.0), (-0.8, -1.0), (0.25, -0.8)]          # edge, ridge, back
+    pos = []
+    for i in range(len(k)):
+        t = 0.0062 * (1 - 0.6 * k[i])
+        for u, v in prof:
+            pos.append((-bow[i] + u * wide[i], y[i], v * t))
+    pos = np.array(pos)
+    n = len(prof)
+    tri = M.grid(len(k), n, True)
+    pos = np.vstack([pos, pos[-n:].mean(0) + [-0.004, 0.012, 0]])
+    m = len(pos) - 1
+    tri = np.vstack([tri, [(m, m - n + c, m - n + (c + 1) % n) for c in range(n)]])
+    if (M.normals(pos, tri)[:, 2] * pos[:, 2]).sum() < 0:
+        tri = tri[:, ::-1]
+    col = np.arange(len(pos)) % n
+    back = (np.isin(col, (2, 3, 4))[tri]).all(1)
+    for s, keep in ((wood, back), (metal, ~back)):
+        ids, t = M.cut(tri[keep], np.ones(len(pos), bool))
+        p = Piece(s, pos[ids], t, f.one(len(ids), "weapon"), (0, 1, 0))
+        p.param[:, 0] = (pos[ids][:, 1] - foot) / (reach - foot)
+        p.param[:, 1] = pos[ids][:, 0]
+        f.add(p, "weapon")
+    turned(f, metal, "weapon", [(0, foot - 0.016, 0), (0, foot - 0.010, 0), (0, foot + 0.004, 0), (0, foot + 0.010, 0)], [0.016, 0.047, 0.047, 0.018], [0.013, 0.036, 0.036, 0.013], 14, group="weapon")
+    turned(f, wrap, "weapon", M.bend([(0, -behind, 0), (0, 0, 0), (0, foot - 0.014, 0)], 11), [0.0135, 0.015] * 5 + [0.0135], around=10, flow=(1, 0.5, 0), group="weapon")
+    turned(f, metal, "weapon", [(0, -behind - 0.022, 0), (0, -behind - 0.014, 0), (0, -behind + 0.006, 0)], [0.008, 0.019, 0.016], around=10, group="weapon")
+    ribbon(f, "tie", tie, "weapon", (0, -behind - 0.015, 0.006), (-0.3, -1, 0.1), 0.16, 0.013, 3)
+
+
+def staff(f, wood, metal, wrap, tie, reach=0.76, behind=0.70, bell=False):
+    """A long staff with iron at both ends, or with a bell under its bowed top. The hands go up and down on it: poses/staff.txt."""
+    weapon(f, reach)
+    turned(f, wood, "weapon", [(0, -behind, 0), (0, 0, 0), (0, reach - 0.03, 0)], [0.0135, 0.0145, 0.013], around=10, group="weapon")
+    turned(f, metal, "weapon", [(0, -behind - 0.03, 0), (0, -behind - 0.02, 0), (0, -behind + 0.05, 0), (0, -behind + 0.055, 0)], [0.007, 0.018, 0.0185, 0.014], around=10, group="weapon")
+    turned(f, wrap, "weapon", M.bend([(0, -0.13, 0), (0, 0.13, 0)], 9), [0.016, 0.0172] * 4 + [0.016], around=10, flow=(1, 0.4, 0), group="weapon")
+    turned(f, metal, "weapon", [(0, reach - 0.10, 0), (0, reach - 0.095, 0), (0, reach - 0.02, 0), (0, reach, 0)], [0.014, 0.019, 0.019, 0.006], around=10, group="weapon")
+    if bell:
+        turned(f, metal, "weapon", M.bend([(0, reach - 0.06, 0), (0.05, reach + 0.03, 0), (0.115, reach + 0.005, 0), (0.12, reach - 0.045, 0)], 13), np.linspace(0.013, 0.007, 13), around=8, group="weapon")
+        k = [0, 0.012, 0.03, 0.065, 0.09, 0.104, 0.105]
+        turned(f, metal, "weapon", [(0.12, reach - 0.045 - x, 0) for x in k], [0.008, 0.026, 0.033, 0.038, 0.050, 0.060, 0.03], around=14, group="weapon", flow=(0, -1, 0))
+        turned(f, wood, "weapon", [(0.12, reach - 0.13, 0), (0.12, reach - 0.15, 0), (0.12, reach - 0.170, 0)], [0.006, 0.017, 0.006], around=8, group="weapon")
+    ribbon(f, "tie", tie, "weapon", (0, reach - 0.11, 0.012), (0.2, -1, 0.1), 0.17, 0.015, 3)

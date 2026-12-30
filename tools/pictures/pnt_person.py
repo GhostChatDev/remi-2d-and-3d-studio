@@ -137,10 +137,14 @@ def person(d, told):
         metal = stuff("metal", "metal", w.get("metal", "#d8c9a0"))
         wrap = stuff("wrap", "leather", w.get("wrap", "#5a3426"))
         tie = stuff("ribbon", "cloth", w.get("tie", "#2f7f86"), mud=0)
-        kind = ([x for x in w["words"] if x in ("oar", "spear", "maul")] or ["oar"])[0]
+        kind = ([x for x in w["words"] if x in ("oar", "spear", "maul", "sabre", "staff")] or ["oar"])[0]
         f.holds = kind
         if kind == "oar":
             pnt_hold.oar(f, wood, metal, wrap, tie, number(w, "long", 0.92, 0.5, 1.3, told, "weapon"))
+        elif kind == "sabre":
+            pnt_hold.sabre(f, wood, metal, wrap, tie, number(w, "long", 0.74, 0.4, 1.2, told, "weapon"))
+        elif kind == "staff":
+            pnt_hold.staff(f, wood, metal, wrap, tie, number(w, "long", 0.76, 0.5, 1.2, told, "weapon"), bell="bell" in w["words"])
         elif kind == "spear":
             pnt_hold.spear(f, wood, metal, tie, number(w, "long", 0.80, 0.4, 1.3, told, "weapon"))
         else:
