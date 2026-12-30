@@ -183,6 +183,16 @@ func _pupil(sim: TduFight, learn: TduLearn, n: int) -> int:
 
 
 func _to_the_end() -> void:
+	for id: String in TduBook.ORDER:
+		for i in TduBook.BOSSES.size():
+			g.you = id
+			g.rung = i
+			g._climb()
+			var boss: String = TduBook.BOSSES[i].who
+			check(g._how.left == id and g._how.right == (boss if boss != id else "remi") and g._how.right != id, "step %d of the ladder as %s: against %s" % [i + 1, id, g._how.right])
+			await frames(1)
+	g._title()
+	await frames(2)
 	await pick("BOSS LADDER")
 	await pick("toll_keeper")
 	check(g._how.right == "remi", "nobody meets himself on the way up")

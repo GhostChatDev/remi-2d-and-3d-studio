@@ -56,7 +56,7 @@ func run() -> void:
 	check(g.menu.words[0] == "NEXT", "a boss is beaten: the next one waits")
 	await key(KEY_X)
 	await frames(4)
-	check(g.rung == 1 and g._how.right == TduBook.BOSSES[1].who, "and comes")
+	check(g.rung == 1 and g._how.right == (TduBook.BOSSES[1].who if g.you != TduBook.BOSSES[1].who else "remi"), "and comes")
 	g.stage.over.emit(1)
 	await frames(14)
 	await key(KEY_X)
