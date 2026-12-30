@@ -1,6 +1,6 @@
 class_name TduGame
 extends Node
-## TIDE DUEL from the title to the last boss. A duel itself is TduStage; here is only what comes before and after it.
+## A painted duel from the title to the last boss, for any book (TduBook.open). A duel itself is TduStage; here is only what comes before and after it.
 ## From outside: -- ladder=nerin      or  left=remi right=fisher stage=roof level=3
 
 const LADDER: String = "BOSS LADDER"
@@ -11,16 +11,16 @@ const LEARN: String = "LEARN"
 const SETTINGS: String = "SETTINGS"
 const PICTURE: String = "PICTURE"
 const LEAVE: String = "LEAVE"
-const ARCADE: String = "res://main.tscn"      ## where LEAVE leads. A copy of this game that stands alone has none, and in a browser there is nowhere to go
 const MOVES: String = "SKILL (%s): shot    ahead + SKILL: rush    down + SKILL: up    bar full: the great one"
 const PAUSE: String = "act_pause"
-const SONGS: Dictionary = {"toll": "fight_1", "street": "fight_2", "roof": "boss"}
+const TOUCH: Dictionary = {"play": {"move": "cross", "buttons": [["X", "CUT"], ["A", "JUMP"], ["B", "DODGE"], ["Y", "HEAVY"], ["LB", "GUARD"], ["RB", "SKILL"]]}}
+const NUMBERS: Array[String] = ["no", "the only boss", "both bosses", "all three bosses", "all four bosses", "all five bosses", "all six bosses"]
 
 var stage: TduStage
 var menu: TduMenu
 var place: String = ""                 # title, you, they, two_a, two_b, chance, duel, learn, settings, pause, end, moves, won, ending
-var you: String = "remi"
-var they: String = "toll_keeper"
+var you: String = ""
+var they: String = ""
 var rung: int = -1                     # of the ladder; -1: a single duel
 var versus := TduVersus.new()
 var learn: TduLearn
@@ -31,6 +31,8 @@ var _tries: int = 0
 
 
 func _ready() -> void:
+	you = TduBook.ORDER[0]
+	they = TduBook.ORDER[-1]
 	TduSave.read()
 	ActInput.setup()
 	if not InputMap.has_action(PAUSE):
@@ -51,7 +53,7 @@ func _ready() -> void:
 	over.add_child(versus)
 	menu.chosen.connect(_chosen)
 	menu.back.connect(_back)
-	TchPad.begin(JSON.parse_string(FileAccess.get_file_as_string("res://games/tide_duel/game.json")).touch)      # the arcade does it too; alone nobody else would
+	TchPad.begin(TOUCH)      # the arcade does it too; alone nobody else would
 	_title()
 
 
@@ -72,7 +74,7 @@ func _title() -> void:
 	SndBox.music("menu")
 	TchPad.use("off")
 	menu.dims = 0.42
-	menu.ask("TIDE DUEL", [LADDER, DUEL, CHANCE] + ([TWO] if can_be_two() else []) + [LEARN, SETTINGS] + ([LEAVE] if can_leave() else []), false, "deflect, dodge, strike back")
+	menu.ask(TduBook.TITLE, [LADDER, DUEL, CHANCE] + ([TWO] if can_be_two() else []) + [LEARN, SETTINGS] + ([LEAVE] if can_leave() else []), false, TduBook.LINE)
 	if not TduSave.learned and TduSave.won.is_empty():
 		menu.sub = "new here? LEARN takes two minutes"
 
@@ -120,7 +122,7 @@ func _duel(how: Dictionary, card: bool = false) -> void:
 		learn.queue_free()
 		learn = null
 	_open(how.merged({"comes": card}, true), true)
-	SndBox.music(SONGS[how.stage])
+	SndBox.music(TduBook.STAGES[how.stage].get("song", "fight_1"))
 	TchPad.use("off" if card or how.get("two", false) else "play")
 	if card:
 		stage.runs = false
@@ -133,7 +135,7 @@ func _level() -> int:
 
 ## LEARN: one duel in which nobody can lose.
 func _lessons() -> void:
-	_duel({"left": "remi", "right": "toll_keeper", "stage": "street", "level": 1, "lessons": true})
+	_duel(TduBook.LESSON.merged({"level": 1, "lessons": true}))
 	learn = TduLearn.on(stage)
 	stage.add_child(learn)
 	learn.over.connect(func() -> void:
@@ -210,7 +212,7 @@ func _choose() -> void:
 
 func _climb() -> void:
 	var one: Dictionary = TduBook.BOSSES[rung]
-	var foe: String = one.who if one.who != you else "remi"          # nobody meets himself on the way up
+	var foe: String = one.who if one.who != you else TduBook.ORDER[0 if you != TduBook.ORDER[0] else 1]          # nobody meets himself on the way up
 	_duel({"left": you, "right": foe, "stage": one.stage, "level": clampi(one.level + TduSave.level - 1, 1, 5)}, true)
 
 
@@ -249,7 +251,7 @@ func _chosen(id: String) -> void:
 			else:
 				place = "they"
 				menu.ask("AGAINST WHOM?", TduBook.ORDER + [TduMenu.RANDOM], true)
-				menu.at = 2
+				menu.at = mini(2, TduBook.ORDER.size() - 1)
 		"two_a":
 			you = id
 			place = "two_b"
@@ -357,7 +359,7 @@ func _ended(winner: int) -> void:
 		place = "won"
 		SndBox.play("level_up", null, 0.0)
 		TduSave.beaten(you, _tries + TduBook.BOSSES.size())
-		menu.ask("THE TIDE IS YOURS", ["THE END", "TITLE"], false, "all three bosses, %d duels" % (_tries + TduBook.BOSSES.size()))
+		menu.ask(TduBook.WON, ["THE END", "TITLE"], false, "%s, %d duels" % [NUMBERS[mini(TduBook.BOSSES.size(), 6)], _tries + TduBook.BOSSES.size()])
 	elif winner == 0 and rung >= 0:
 		SndBox.play("level_up", null, 0.0)
 		menu.ask("YOU WIN", ["NEXT", "TITLE"], false, "next: " + str(TduBook.PEOPLE[TduBook.BOSSES[rung + 1].who].name))
@@ -410,12 +412,12 @@ static func can_be_two() -> bool:
 
 
 static func can_leave() -> bool:
-	return ResourceLoader.exists(ARCADE) or not OS.has_feature("web")
+	return ResourceLoader.exists(TduBook.ARCADE) or not OS.has_feature("web")
 
 
 func _leave() -> void:
-	if ResourceLoader.exists(ARCADE):
-		get_tree().change_scene_to_file.call_deferred(ARCADE)
+	if ResourceLoader.exists(TduBook.ARCADE):
+		get_tree().change_scene_to_file.call_deferred(TduBook.ARCADE)
 	elif can_leave():
 		get_tree().quit()
 

@@ -1,14 +1,16 @@
 extends SceneTree
 ## A film of a duel between two computers:
-##   xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --resolution 960x540 --write-movie duel.avi -s games/tide_duel/tools/film.gd -- left=remi right=toll_keeper stage=toll seconds=20
+##   xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --resolution 960x540 --write-movie duel.avi -s kit/duel/tools/film.gd -- left=remi right=toll_keeper stage=toll seconds=20
 ## row=120:LK,200:RIGHT+LK        a planned row of buttons for the left one (step:buttons, each held 3 steps); idle=1: the right one only stands there
 ## Quick pictures instead of a film: out=<folder> every=6 from=100 to=300      (without --write-movie; only these steps are painted)
 func _initialize() -> void:
+	if not TduBook.open_by_words():
+		return quit(1)
 	_go.call_deferred()
 
 
 func _go() -> void:
-	var how := {"left": "remi", "right": "toll_keeper", "stage": "toll", "level": 3, "left_level": 4, "number": 5, "seconds": 20}
+	var how := {"left": TduBook.ORDER[0], "right": TduBook.ORDER[-1], "stage": TduBook.STAGES.keys()[0], "level": 3, "left_level": 4, "number": 5, "seconds": 20}
 	for a in OS.get_cmdline_user_args():
 		how[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	for key: String in ["level", "left_level", "number", "seconds"]:

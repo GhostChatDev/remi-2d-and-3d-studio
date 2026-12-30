@@ -17,7 +17,7 @@
 		["Drop through a plank", "Hold down", "Hold down"],
 		["Pause", "Escape", "Start"]
 	],
-	"alone": {"kits": ["action", "fight", "paint", "sound", "touch", "world"], "places": ["village"], "songs": ["menu", "fight_1", "fight_2", "boss"]},
+	"alone": {"kits": ["action", "duel", "fight", "paint", "sound", "touch", "world"], "places": ["village"], "songs": ["menu", "fight_1", "fight_2", "boss"]},
 	"tip": "The yellow bar decides: deflect until the other one stands OPEN, then cut.",
 	"touch": {
 		"play": {"move": "cross", "buttons": [["X", "CUT"], ["A", "JUMP"], ["B", "DODGE"], ["Y", "HEAVY"], ["LB", "GUARD"], ["RB", "SKILL"]]}

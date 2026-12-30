@@ -7,7 +7,7 @@ const ONE_DUEL: Array[int] = [1, 2, 4]          ## which TduMind.LEVELS a single
 
 const BUTTONS: Dictionary = {"SMALL": 0.85, "NORMAL": 1.0, "BIG": 1.2}
 
-static var path: String = "user://tide_duel.json"      # tests write somewhere else
+static var path: String = "user://duel.json"      # SAVE of the book; tests write somewhere else
 static var level: int = 1
 static var music: int = 100                     ## parts of a hundred
 static var sound: int = 100

@@ -28,6 +28,7 @@ func apart(s: TduFight, gap: int, x: int = 0) -> void:
 
 
 func run() -> void:
+	TduBook.open(TideBook)
 	_boards()
 	_blows_on_boards()
 	_answers()
@@ -238,7 +239,7 @@ func _ends() -> void:
 			s.step(0, R | FightInput.LP)
 			steps += 1
 		check(s.wins[0] == 2 and s.wins[1] == 0 and steps < 140, "%s: it ends the match, after %d steps" % [id, steps])
-		var ends: Dictionary = TduBook.ENDS[id]
+		var ends: Dictionary = TduBook.end_of(id)
 		check(ends.way[-1][0] <= 132 and ends.his[-1][3] == "down" and ends.his[-1][2] == 0, "%s: at its end the other one lies on the floor" % id)
 		check(TduEnds.way(id, 131, -1400, -1500).x < 0.0, "%s: at the end of the stage he stays on this side" % id)
 	var t := ring()

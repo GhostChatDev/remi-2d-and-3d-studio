@@ -46,6 +46,7 @@ func button(code: int) -> Vector2:
 
 
 func run() -> void:
+	TduBook.open(TideBook)
 	DisplayServer.window_set_size(PHONE)
 	root.size = PHONE
 	TduSave.path = "user://tide_duel_thumbs.json"

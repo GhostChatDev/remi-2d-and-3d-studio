@@ -5,7 +5,7 @@ extends Control
 const STEPS: int = 100
 
 var left: int = 0                      ## steps still to go
-var who: Array[String] = ["remi", "nerin"]
+var who: Array[String] = []
 var where: String = ""
 
 
@@ -61,7 +61,7 @@ func _draw() -> void:
 		var r := 262.0
 		draw_circle(c, r + 20, TduHud.INK)
 		draw_circle(c, r, own.darkened(0.25))
-		TduHud.face_on(self, c, r, load("res://games/tide_duel/art/%s/face.webp" % one.art), way)
+		TduHud.face_on(self, c, r, TduBook.face(who[i]), way)
 		draw_arc(c, r + 6, 0, TAU, 72, own.lightened(0.2), 14.0, true)
 		TduHud.text_on(self, Vector2(c.x, 838), str(one.name).to_upper(), 100, TduHud.PAPER, 0, 26)
 		TduHud.text_on(self, Vector2(c.x, 912), "\"%s\"" % one.talk[0], 40, Color("ffd9a0"), 0, 12)

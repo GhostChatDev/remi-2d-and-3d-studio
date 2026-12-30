@@ -7,7 +7,7 @@ const PAPER := Color("f6e8c8")
 const POSTURE := Color("ffc861")
 const RED := Color("e8503a")
 const WRITES: int = 54                 ## steps in which he writes FIGHT!
-const FONT: FontFile = preload("res://games/tide_duel/art/Nunito-Black.ttf")
+const FONT: FontFile = preload("res://kit/duel/Nunito-Black.ttf")
 
 var stage: TduStage
 const CALLS: Dictionary = {"DEFLECT": Color("ffe08a"), "SENT BACK": Color("ffe08a"), "DODGE": Color("9fe8ff"), "OPEN!": Color("ff8a5c")}
@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_child(writing)
 	writing.landed.connect(_landed)
 	for i in 2:
-		var path := "res://games/tide_duel/art/%s/face.webp" % stage.fighters[i].one.art
+		var path := TduBook.ART + "%s/face.webp" % stage.fighters[i].one.art
 		_faces[i] = load(path) if ResourceLoader.exists(path) else null
 
 

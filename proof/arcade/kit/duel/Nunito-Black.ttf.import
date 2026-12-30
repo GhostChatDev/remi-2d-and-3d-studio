@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://nwvrawqfl2i2"
-path="res://.godot/imported/Nunito-Black.ttf-4351440a39b41b877c8e39e44cdfb5d8.fontdata"
+path="res://.godot/imported/Nunito-Black.ttf-650d3bff1a2c5806dc93ba663de0940a.fontdata"
 
 [deps]
 
-source_file="res://games/tide_duel/art/Nunito-Black.ttf"
-dest_files=["res://.godot/imported/Nunito-Black.ttf-4351440a39b41b877c8e39e44cdfb5d8.fontdata"]
+source_file="res://kit/duel/Nunito-Black.ttf"
+dest_files=["res://.godot/imported/Nunito-Black.ttf-650d3bff1a2c5806dc93ba663de0940a.fontdata"]
 
 [params]
 

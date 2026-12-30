@@ -46,6 +46,7 @@ func _comes() -> void:
 
 
 func run() -> void:
+	TduBook.open(TideBook)
 	await _comes()
 	g = (load("res://games/tide_duel/main.tscn") as PackedScene).instantiate()
 	root.add_child(g)

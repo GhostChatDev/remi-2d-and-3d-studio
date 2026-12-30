@@ -18,9 +18,9 @@ test('only what the game names comes along', () => {
 });
 
 test('Tide Duel names everything its code asks for', () => {
-  const dir = path.join(ARCADE, 'games/tide_duel/scripts'), code = fs.readdirSync(dir).filter((f) => f.endsWith('.gd')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  const code = ['games/tide_duel/scripts', 'kit/duel'].flatMap((d) => fs.readdirSync(path.join(ARCADE, d)).filter((f) => f.endsWith('.gd')).map((f) => fs.readFileSync(path.join(ARCADE, d, f), 'utf8'))).join('\n');
   for (const m of code.matchAll(/res:\/\/kit\/world\/places\/([\w-]+)/g)) assert.ok(about.alone.places.includes(m[1]), m[1]);
-  const songs = [...code.matchAll(/SndBox\.music\("(\w+)"/g)].map((m) => m[1]).concat([.../const SONGS.*\{(.*)\}/.exec(code)[1].matchAll(/: "(\w+)"/g)].map((m) => m[1]));
+  const songs = [...code.matchAll(/SndBox\.music\("(\w+)"/g)].map((m) => m[1]).concat([...code.matchAll(/"song": "(\w+)"/g)].map((m) => m[1]));
   assert.ok(songs.length >= 4); for (const s of songs) { assert.ok(about.alone.songs.includes(s), s); assert.ok(fs.existsSync(path.join(ARCADE, `kit/sound/songs/${s}.wav`)), s); }
   assert.ok(!/\bLauncher\b/.test(code), 'the game does not lean on the arcade');
 });

@@ -32,9 +32,10 @@ class Bit:
 
 
 ## matter -> [paint, light, dark]
-const MATTER: Dictionary = {
+const MATTERS: Dictionary = {
 	"ink": [Color("f4852a"), Color("ffd9a0"), Color("2c2a38")], "water": [Color("22b4c4"), Color("d2fbff"), Color("12506e")], "ice": [Color("9fe6f7"), Color("ffffff"), Color("2f7fa8")],
 	"coin": [Color("e8a63a"), Color("fff0b0"), Color("6e3d1c")], "flame": [Color("5fb4ff"), Color("eaf8ff"), Color("20407e")], "bait": [Color("8ceeff"), Color("ffffff"), Color("23465e")]}
+static var MATTER: Dictionary = MATTERS       ## with those of the game
 const SPLAT: int = 15                  ## steps a burst of paint is seen; it goes on while the world stands still
 const WARM := Color("ffd27a")
 
@@ -404,7 +405,7 @@ func _soft(line: PackedVector2Array) -> PackedVector2Array:
 	return line
 
 
-## The ink that Remi's pencil leaves: from step to step round his hand.
+## The ink that a pencil or a sword of ink leaves: from step to step round his hand.
 func _pencil(f: TduFighter) -> void:
 	var m := f.skin_.moves
 	var i := f.body.who
@@ -535,7 +536,7 @@ func _shot(on: Node2D, shot: FightShot) -> void:
 
 ## Hand, blade and trail are of one matter: ice for the ice skills, water for all others.
 func _carries(f: TduFighter) -> Array:
-	return MATTER.ice if f.body.state == FightBody.State.ATTACK and f.body.move().id in ["nerin_lance", "nerin_great"] else MATTER.water
+	return MATTER.ice if f.body.state == FightBody.State.ATTACK and TduBook.entry(f.body.move().id).get("fx", "") in ["ice", "river"] else MATTER.water
 
 
 ## The blade that she holds only while she strikes or guards: always straight, one piece with her forearm.

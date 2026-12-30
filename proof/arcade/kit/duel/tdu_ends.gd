@@ -8,7 +8,7 @@ const FULL: int = 5                    ## steps a blow stays at full stretch
 
 ## Where whoever does it stands: mm along and high, from the other one.
 static func way(who: String, t: float, from: float, ends: int) -> Vector2:
-	var keys: Array = TduBook.ENDS[who].way
+	var keys: Array = TduBook.end_of(who).way
 	var was := Vector2(from, 0)
 	var at := 0.0
 	for key: Array in keys:
@@ -28,15 +28,15 @@ static func way(who: String, t: float, from: float, ends: int) -> Vector2:
 ## 1: he looks the way he came, -1: back again.
 static func looks_to(who: String, t: float) -> int:
 	var out := 1
-	for turn: Array in TduBook.ENDS[who].get("turns", []):
+	for turn: Array in TduBook.end_of(who).get("turns", []):
 		if t >= turn[0]:
 			out = turn[1]
 	return out
 
 
 static func his(who: String, t: float) -> Vector2:
-	var was: Array = TduBook.ENDS[who].his[0]
-	for key: Array in TduBook.ENDS[who].his:
+	var was: Array = TduBook.end_of(who).his[0]
+	for key: Array in TduBook.end_of(who).his:
 		if t < key[0]:
 			var u: float = (t - was[0]) / float(key[0] - was[0])
 			var rises: bool = key[2] >= was[2]
@@ -48,15 +48,15 @@ static func his(who: String, t: float) -> Vector2:
 ## mm: how high anybody gets in this scene.
 static func highest(who: String) -> float:
 	var out := 0.0
-	for key: Array in TduBook.ENDS[who].his + TduBook.ENDS[who].way:
+	for key: Array in TduBook.end_of(who).his + TduBook.end_of(who).way:
 		out = maxf(out, key[2])
 	return out
 
 
 static func looks(who: String, t: float) -> Array:
-	var was: Array = TduBook.ENDS[who].his[0]
+	var was: Array = TduBook.end_of(who).his[0]
 	var since := 0.0
-	for key: Array in TduBook.ENDS[who].his:
+	for key: Array in TduBook.end_of(who).his:
 		if key[0] > t:
 			break
 		if key[3] != was[3] or key[3] == "hurt":
@@ -66,8 +66,8 @@ static func looks(who: String, t: float) -> Array:
 
 
 static func blow(who: String, t: float) -> Array:
-	var now: Array = TduBook.ENDS[who].blows[0]
-	for one: Array in TduBook.ENDS[who].blows:
+	var now: Array = TduBook.end_of(who).blows[0]
+	for one: Array in TduBook.end_of(who).blows:
 		if one[1] <= t:
 			now = one
 	var wind: int = now[2] - now[1]
@@ -80,7 +80,7 @@ static func blow(who: String, t: float) -> Array:
 
 ## How dark the place is behind them, 0 to 1.
 static func dark(who: String, t: float) -> float:
-	var most := 0.97 if who == "warden" and t >= 30 and t < 92 else 0.62
+	var most := 0.97 if TduBook.end_word(who) == "flame" and t >= 30 and t < 92 else 0.62
 	return most * smoothstep(0.0, 12.0, t) * (1.0 - smoothstep(112.0, 130.0, t))
 
 
@@ -92,76 +92,96 @@ static func play(s: TduStage, by: TduFighter, to: TduFighter, t: int) -> void:
 	var c := fx.matter_of(by)
 	var chest := to.position + Vector2(0, -to.size.y * 0.5)
 	var foot := Vector2(to.position.x, to.floor_y - s.sim.floor_[to.body.who] * TduBook.PX)
-	for one: Array in TduBook.ENDS[by.id].blows:
+	for one: Array in TduBook.end_of(by.id).blows:
 		if t == one[1] + 1:
 			SndLayers.play("swing", {"weight": 3}, by.position)
-	fx.rope = [by.tip(), chest] if by.id == "fisher" and t >= 46 and t < 92 else []
-	match [by.id, t]:
-		["remi", 25]:
+	fx.rope = [by.tip(), chest] if TduBook.end_word(by.id) == "bait" and t >= 46 and t < 92 else []
+	var word := TduBook.end_word(by.id)
+	if word == "":
+		_plain(s, by, to, t, chest, w)
+		return
+	match [word, t]:
+		["ink", 25]:
 			_line_through(fx, chest, Vector2(330 * w, 250), 96.0, TduFx.MATTER.ink[2], c[0], 80)
 			_lands(s, by, to, chest, Vector2(w, 0.3), 3, 9)
-		["remi", 45]:
+		["ink", 45]:
 			_line_through(fx, chest, Vector2(330 * w, -250), 96.0, TduFx.MATTER.ink[2], c[0], 62)
 			_lands(s, by, to, chest, Vector2(w, -0.4), 3, 11)
-		["remi", 91]:
+		["ink", 91]:
 			_line_through(fx, chest, Vector2(-560 * w, 14), 84.0, TduFx.MATTER.ink[2], c[0], 24)
 			_lands(s, by, to, chest, Vector2(-w, -0.2), 4, 18)
 			fx.drops(chest, Vector2(-w * 12, -11), 46, TduFx.MATTER.ink[2])
 			ActStep.slow(40, 0.5)
-		["nerin", 31]:
+		["water", 31]:
 			for k in 9:
 				fx.spikes.append({"at": Vector2(foot.x + (k - 4) * 34.0, foot.y + 5.0), "high": to.size.y * (1.12 - 0.09 * absi(k - 4)) if k % 2 == 0 else 80.0, "far": k % 2 == 0, "lean": (k - 4) * 0.05, "age": -absi(k - 4), "lives": 130})
 			_lands(s, by, to, chest, Vector2(w, -0.2), 2, 8)
 			fx.shards(foot, Vector2(0, -9), 14)
-		["nerin", 88]:
+		["water", 88]:
 			fx._line(chest + Vector2(-620 * w, 26), chest + Vector2(560 * w, -20), 64.0, c[0], 28, 3)
 			fx._line(chest + Vector2(-600 * w, 22), chest + Vector2(530 * w, -18), 22.0, Color.WHITE, 24, 3, true)
 			SndLayers.play("hit", {"result": "parry", "weight": 3}, chest)
 			ActStep.freeze(12)
-		["nerin", 100]:
+		["water", 100]:
 			fx.spikes.clear()
 			fx.shards(chest, Vector2(w * 9, -7), 46)
 			fx.shards(foot, Vector2(-w * 5, -10), 22)
 			_lands(s, by, to, chest, Vector2(w, -0.3), 4, 14)
 			SndLayers.play("hit", {"weight": 4, "material": "glass"}, chest)
 			ActStep.slow(36, 0.5)
-		["toll_keeper", 27]:
+		["coin", 27]:
 			_lands(s, by, to, chest + Vector2(0, 60), Vector2(w * 0.4, -1), 3, 8)
 			_coins(fx, foot, Vector2(0, -16), 14)
-		["toll_keeper", 53]:
+		["coin", 53]:
 			_lands(s, by, to, chest, Vector2(w * 0.3, -1), 3, 9)
 			_coins(fx, chest, Vector2(w * 4, -13), 20)
-		["toll_keeper", 90]:
+		["coin", 90]:
 			fx._line(foot + Vector2(-420, -8), foot + Vector2(420, -10), 56.0, c[0], 18, 5)
 			_lands(s, by, to, foot + Vector2(0, -50), Vector2(w * 0.3, -1), 4, 18)
 			_coins(fx, foot, Vector2(0, -21), 46)
 			s.signs.bits.puff(foot, Vector2(-5, -1), 1.4, "wood")
 			s.signs.bits.puff(foot, Vector2(5, -1), 1.4, "wood")
 			ActStep.slow(36, 0.5)
-		["warden", 31]:                              # his lantern drinks the light of the place
+		["flame", 31]:                              # his lantern drinks the light of the place
 			SndLayers.play("hit", {"result": "parry", "weight": 2}, chest)
 			fx._round(by.position + Vector2(0, -by.size.y * 0.5), 460.0, 0.5, w, c[1], 50.0, 26, 0.0)
 			ActStep.freeze(8)
-		["warden", 55], ["warden", 67]:
+		["flame", 55], ["flame", 67]:
 			var up := 1.0 if t == 55 else -1.0
 			_line_through(fx, chest, Vector2(300 * -up * w, 190 * up), 70.0, c[2], c[1], 44)
 			_lands(s, by, to, chest, Vector2(-up * w, -0.2), 3, 9)
-		["warden", 93]:
+		["flame", 93]:
 			for k in 6:                          # a crown of flames around him, open in the middle: one sees whom it hits
 				var side := (float(k) - 2.5) + 0.9 * signf(k - 2.5)
 				fx._rises(foot + Vector2(side * 62.0, 0), 600.0 - 95.0 * absf(side), 30.0 * side, c[k % 2], 54.0, 18 + k)
 			_lands(s, by, to, chest, Vector2(0.2 * -w, -1), 4, 18)
 			ActStep.slow(36, 0.5)
-		["fisher", 47]:
+		["bait", 47]:
 			_lands(s, by, to, chest, Vector2(-w, -0.7), 2, 8)
-		["fisher", 66], ["fisher", 74], ["fisher", 82]:
+		["bait", 66], ["bait", 74], ["bait", 82]:
 			fx.beams.append({"x": to.position.x + (t - 74) * 11.0 + 24.0, "y": foot.y, "age": 0, "colour": c[0], "wide": 38.0})
 			_lands(s, by, to, chest, Vector2(0.2 * (t - 74) / 8.0, 1), 2, 5)
-		["fisher", 94]:
+		["bait", 94]:
 			fx.beams.clear()
 			_lands(s, by, to, foot + Vector2(0, -60), Vector2(w * 0.4, -1), 4, 18)
 			fx._line(foot + Vector2(-380, -8), foot + Vector2(380, -10), 52.0, c[0], 18, 5)
 			fx.drops(foot, Vector2(0, -18), 36, c[1])
+			ActStep.slow(36, 0.5)
+
+
+## A scene of a game's own: every blow draws a line through him where it lands, the last one is the heavy one.
+static func _plain(s: TduStage, by: TduFighter, to: TduFighter, t: int, chest: Vector2, w: float) -> void:
+	var blows: Array = TduBook.end_of(by.id).blows
+	var c := s.fx.matter_of(by)
+	for i in blows.size():
+		if t != int(blows[i][2]) + 1:
+			continue
+		var last := i == blows.size() - 1
+		var up := -1.0 if i % 2 == 1 else 1.0
+		_line_through(s.fx, chest, Vector2(460.0 * w, 20.0) if last else Vector2(320.0 * w, 230.0 * up), 88.0, c[2], c[0], 24 if last else 60)
+		_lands(s, by, to, chest, Vector2(w, -0.2 if last else 0.3 * up), 4 if last else 3, 18 if last else 9)
+		if last:
+			s.fx.drops(chest, Vector2(w * 12, -11), 40, c[0])
 			ActStep.slow(36, 0.5)
 
 

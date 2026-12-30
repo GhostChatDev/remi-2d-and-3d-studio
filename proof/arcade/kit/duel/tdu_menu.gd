@@ -31,7 +31,7 @@ func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
 	for id in TduBook.ORDER:
-		_pictures[id] = load("res://games/tide_duel/art/%s/face.webp" % id)
+		_pictures[id] = TduBook.face(id)
 
 
 func ask(title: String, list: Array, as_faces: bool = false, below: String = "") -> void:

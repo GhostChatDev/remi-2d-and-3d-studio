@@ -1,13 +1,15 @@
 extends SceneTree
-## Does a blow hit where it is seen to hit? For each of the five and each blow: how far the drawn blade reaches while it strikes, and how far the rules let it count.
-##   godot --headless --fixed-fps 60 -s games/tide_duel/tools/reach.gd      seen, counts, difference in mm
+## Does a blow hit where it is seen to hit? For each person and each blow: how far the drawn blade reaches while it strikes, and how far the rules let it count.
+##   godot --headless --fixed-fps 60 -s kit/duel/tools/reach.gd      seen, counts, difference in mm
 func _initialize() -> void:
+	if not TduBook.open_by_words():
+		return quit(1)
 	_go.call_deferred()
 
 
 func _go() -> void:
 	for who in TduBook.ORDER:
-		var s := TduStage.of({"left": who, "right": "remi", "stage": "roof", "number": 1})
+		var s := TduStage.of({"left": who, "right": TduBook.ORDER[0], "stage": TduBook.STAGES.keys()[0], "number": 1})
 		root.add_child(s)
 		s.control = [func() -> int: return 0, func() -> int: return 0]
 		while s.sim.phase_id != FightSim.FIGHT:

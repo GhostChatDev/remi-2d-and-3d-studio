@@ -1,6 +1,6 @@
 class_name TduStage
 extends Node
-## One duel: a painted place, two of the five, the rules in every step, and what one sees and hears of them.
+## One duel: a painted place, two people of the book, the rules in every step, and what one sees and hears of them.
 ##   var stage := TduStage.of({"left": "remi", "right": "toll_keeper", "stage": "toll", "level": 2})      add_child(stage)
 ##   stage.control = [func() -> int: ..., func() -> int: ...]        buttons of the rules for each; not valid: the computer fights for him (TduMind)
 ## Events of the rules become light, sound and a moment of stillness in _happened(). Nothing here can change who wins.
@@ -44,6 +44,11 @@ static func of(what: Dictionary) -> TduStage:
 	return s
 
 
+## Which of the book.
+func stage() -> String:
+	return how.get("stage", TduBook.STAGES.keys()[0])
+
+
 func _ready() -> void:
 	PntSkin.thrifty = true                               # several steps for one picture: he is laid once, for the one that is seen
 	ActStep.sparing = true
@@ -52,7 +57,7 @@ func _ready() -> void:
 	view = ActPixelView.new(Vector2i(1920, 1080))
 	view.widest = WIDEST
 	add_child(view)
-	var where: Dictionary = TduBook.STAGES[how.get("stage", "toll")]
+	var where: Dictionary = TduBook.STAGES[stage()]
 	var level_ := WldLevel.open(where.path + "/level.txt")
 	level_.ledges.clear()
 	var floor_y := INF
@@ -69,7 +74,7 @@ func _ready() -> void:
 	signs = WldSigns.over(place, {"numbers": false, "counter": false, "health": false, "tall": TduBook.REMI})
 	view.world.add_child(ActJuice.new())
 	var level := int(how.get("level", 2))
-	sim = TduBook.sim(how.left, how.right, level, int(how.get("number", randi() % 100000 + 1)), how.get("stage", "toll"))
+	sim = TduBook.sim(how.left, how.right, level, int(how.get("number", randi() % 100000 + 1)), stage())
 	if how.get("two", false):                            # two people: the same for both
 		sim.fighters[1].data = TduBook.fighter(how.right)
 		sim.window = PackedInt32Array([7, 7])
@@ -275,7 +280,7 @@ func _happened(e: Dictionary) -> void:
 			hud.last(e.who)
 			ActStep.slow(30, 0.4)
 		"finish":
-			hud.scene(e.who, TduBook.ENDS[by.id].name)
+			hud.scene(e.who, TduBook.end_of(by.id).name)
 		"broken":
 			hud.call_out("OPEN!", e.who, 50)
 			ActStep.freeze(TduBook.POSTURE.break_stop)
@@ -321,18 +326,18 @@ func _wins(f: TduFighter, beaten: TduFighter) -> void:
 	var top := f.position + Vector2(f.facing * 0.15, -1.05) * f.skin_.tall
 	ActJuice.shake(0.2)
 	SndLayers.play("hit", {"result": "parry", "weight": 2}, f.position)
-	match f.id:
-		"nerin":                                  # ice grows round her feet
+	match str(f.one.matter):
+		"water":                                  # ice grows round her feet
 			for k in 7:
 				var way := -1.0 if k % 2 == 0 else 1.0
 				fx.spikes.append({"at": f.position + Vector2(way * (62.0 + 26.0 * (k >> 1)), 6.0), "high": 150.0 - 24.0 * (k >> 1), "lean": way * (0.12 + 0.13 * (k >> 1)), "age": -(k >> 1) * 2, "lives": 700, "far": k % 3 != 0})
 			fx.shards(top, Vector2(0, -7), 12)
-		"warden", "fisher":                       # their lamps answer
+		"flame", "bait":                       # their lamps answer
 			fx.clash(f.tip(), 0.9)
 			fx.drops(f.tip(), Vector2(0, -7), 26, c[0])
 			fx.drops(f.tip(), Vector2(0, -5), 14, c[1])
 			signs.bits.puff(f.position, Vector2(0, -0.8), 1.2, "wood")
-		"toll_keeper":
+		"coin":
 			fx.drops(top, Vector2(0, -6), 14, c[0])
 			SndBox.play("coin", f.position, 0.0)
 		_:

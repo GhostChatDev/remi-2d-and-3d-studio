@@ -19,7 +19,7 @@ const FROM_EDGE: float = 120.0             ## px: he stops before the grass at t
 const REACH: Dictionary = {"person": [0.33, 0.47], "frog": [0.34, 0.42]}        ## body heights, arm and leg
 const MIDDLE: float = 0.08                 ## body heights from his hips up: round this he turns
 const HIPS: float = 0.50                   ## body heights they are up when he stands
-const HEADS: Dictionary = {"remi": [0.13, 0.17], "nerin": [0.07, 0.10], "toll_keeper": [0.08, 0.12], "warden": [0.10, 0.11], "fisher": [0.08, 0.12]}       ## its middle over its joint, and how thick it is with hair and hat
+const HEAD: Array = [0.08, 0.11]          ## his `head` in PEOPLE, else this: its middle over its joint, and how thick it is with hair and hat
 
 var f: TduFighter
 var said: Array[Dictionary] = []           ## [{"what", "at"}] of this step
@@ -111,7 +111,7 @@ func _reach(i: int) -> float:
 ## How far down his trunk and head reach from his middle, px.
 func _below() -> float:
 	var tall := f.skin_.tall
-	var head: Array = HEADS[f.id]
+	var head: Array = f.one.get("head", HEAD)
 	var most := 0.0
 	for ball: Array in [[Vector2(0, -0.08), 0.095], [Vector2(0, 0.14), 0.105], [Vector2(0.01, 0.30 + head[0]), head[1]]]:
 		most = maxf(most, _out(ball[0]).y + float(ball[1]) * tall)
@@ -236,7 +236,7 @@ func _limbs() -> void:
 
 ## The middle of his head, px of the world.
 func head() -> Vector2:
-	return at + _out(Vector2(0.01, 0.30 + float(HEADS[f.id][0])))
+	return at + _out(Vector2(0.01, 0.30 + float(f.one.get("head", HEAD)[0])))
 
 
 func mood() -> String:

@@ -49,7 +49,7 @@ static func enter(who: String, of: TduFight, number: int) -> TduFighter:
 
 
 func dress(sharp: float) -> void:
-	skin_ = PntSkin.wear(self, "res://games/tide_duel/art/" + str(one.art), TduBook.REMI * float(one.tall))
+	skin_ = PntSkin.wear(self, TduBook.ART + str(one.art), TduBook.REMI * float(one.tall))
 	skin_.watches = false
 	skin_.bars = false
 	skin_.body.sharp = sharp

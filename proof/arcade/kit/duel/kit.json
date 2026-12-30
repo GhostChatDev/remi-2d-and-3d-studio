@@ -1,0 +1,7 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["action", "fight", "paint", "sound", "touch", "world", "test"],
+	"says": "A whole painted duel from one book of people and places: deflect, dodge, posture, skills, finishing moves, planks to jump on, a rival of five levels, lessons, menus, settings, two players, controllers, thumbs.",
+	"slow": []
+}

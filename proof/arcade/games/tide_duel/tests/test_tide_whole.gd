@@ -5,6 +5,7 @@ var g: TduGame
 
 
 func run() -> void:
+	TduBook.open(TideBook)
 	TduSave.path = "user://test_tide_duel.json"
 	DirAccess.remove_absolute(TduSave.path)
 	_pads()

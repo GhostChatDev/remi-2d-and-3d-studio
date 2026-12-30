@@ -317,7 +317,7 @@ func _finishes(b: FightBody, o: FightBody) -> bool:
 	if broken[o.who] == 0 or o.state != S.HIT or not b.buf_btn & (FightInput.LP | FightInput.RP) or b.y > 0 or floor_[0] != floor_[1] or gap > int(TduBook.POSTURE.finish_near) or b.is_stunned() and bounced[b.who] + sway[b.who] == 0:
 		return false
 	var way := 1 if o.x >= b.x else -1
-	var ends := int(TduBook.ENDS[b.data.id].way[-1][1])
+	var ends := int(TduBook.end_of(b.data.id).way[-1][1])
 	if absi(o.x + ends * way) > rules.half_x:                  # no room behind the other one: he stays on this side
 		ends = -1500
 	var m := b.data.get_move("finish")

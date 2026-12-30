@@ -1,6 +1,6 @@
 class_name TduComes
 extends RefCounted
-## How each of the five comes to the first round: from above, out of leaves, running, walking, and then his own first word with the weapon. A picture only, the rules begin after it.
+## How somebody comes to the first round: from above, out of leaves, running, walking, and then his own first word with the weapon. A picture only, the rules begin after it.
 ##   f.comes = TduComes.new(f)      f.comes.step()      in every step until STEPS; done() cuts it short when a player presses something
 ## Places are counted from where the fight begins: mm away from the other one, mm high.
 
@@ -8,12 +8,13 @@ const STEPS: int = 98
 const LANDS: int = 9                       ## steps of the landing
 const BY_FEET: Array[String] = ["run", "walk"]
 ## way: [until step, how, mm out, mm high]; the first entry is where he begins. ash: steps in which he comes out of leaves. blow: [clip, step it begins, step it lands]
+## Each matter has its own; the word `comes` in an entry of PEOPLE names another, or is a whole one like these.
 const HOW: Dictionary = {
-	"remi": {"way": [[0, "", 2700, 5600], [22, "fall", 2300, 0], [31, "land", 2300, 0], [54, "run", 0, 0]], "blow": ["twister", 58, 72]},
-	"nerin": {"way": [[0, "", 900, 5800], [6, "wait", 900, 5800], [34, "fall", 0, 0], [46, "land", 0, 0]], "blow": ["great_round", 50, 70]},
-	"toll_keeper": {"way": [[0, "", 1500, 6200], [24, "fall", 1300, 0], [38, "land", 1300, 0], [72, "walk", 0, 0]], "blow": ["tock", 72, 84]},
-	"warden": {"way": [[0, "", 1300, 0], [36, "wait", 1300, 0], [68, "walk", 0, 0]], "ash": 38, "blow": ["turn", 66, 82]},
-	"fisher": {"way": [[0, "", 2800, 3600], [32, "leap", 0, 0], [43, "land", 0, 0]], "blow": ["over", 50, 70]}}
+	"ink": {"way": [[0, "", 2700, 5600], [22, "fall", 2300, 0], [31, "land", 2300, 0], [54, "run", 0, 0]], "blow": ["twister", 58, 72]},
+	"water": {"way": [[0, "", 900, 5800], [6, "wait", 900, 5800], [34, "fall", 0, 0], [46, "land", 0, 0]], "blow": ["great_round", 50, 70]},
+	"coin": {"heavy": true, "way": [[0, "", 1500, 6200], [24, "fall", 1300, 0], [38, "land", 1300, 0], [72, "walk", 0, 0]], "blow": ["tock", 72, 84]},
+	"flame": {"way": [[0, "", 1300, 0], [36, "wait", 1300, 0], [68, "walk", 0, 0]], "ash": 38, "blow": ["turn", 66, 82]},
+	"bait": {"way": [[0, "", 2800, 3600], [32, "leap", 0, 0], [43, "land", 0, 0]], "blow": ["over", 50, 70]}}
 
 var f: TduFighter
 var clock: int = 0
@@ -25,7 +26,8 @@ var _foot: int = 0
 
 func _init(of: TduFighter) -> void:
 	f = of
-	how = HOW[f.id]
+	var is_: Variant = f.one.get("comes", f.one.matter)
+	how = is_ if is_ is Dictionary else HOW[is_]
 
 
 ## Away from the other one: 1 or -1.
@@ -121,7 +123,8 @@ func seen() -> Dictionary:
 ## What one sees and hears of it.
 func shows(s: TduStage) -> void:
 	var foot := f.position
-	var heavy := f.id == "toll_keeper"
+	var heavy: bool = how.get("heavy", false)
+	var matter: String = f.one.matter
 	var c := s.fx.matter_of(f)
 	for what in said:
 		match what:
@@ -138,23 +141,23 @@ func shows(s: TduStage) -> void:
 					s.signs.bits.puff(foot + Vector2(way * 60, 0), Vector2(way * (9.0 if heavy else 4.0), -1.0), 1.5 if heavy else 0.8, "wood")
 				if heavy:
 					s.fx.slam(foot, 0.7)
-				elif f.id == "nerin":
+				elif matter == "water":
 					for k in 6:
 						var way := -1.0 if k % 2 == 0 else 1.0
 						s.fx.spikes.append({"at": foot + Vector2(way * (56.0 + 30.0 * (k >> 1)), 6.0), "high": 120.0 - 26.0 * (k >> 1), "lean": way * (0.16 + 0.14 * (k >> 1)), "age": -(k >> 1) * 2, "lives": 48, "far": k % 3 != 0})
-				elif f.id == "fisher":
+				elif matter == "bait":
 					s.fx.drops(foot, Vector2(0, -9), 24, c[1])
 			"blow":
 				var chest := foot + Vector2(0, -f.skin_.tall * 0.5)
 				SndLayers.play("swing", {"weight": 3}, foot)
 				ActJuice.shake(0.18)
-				match f.id:
-					"nerin": s.fx.shards(chest, Vector2(-side() * 4.0, -7), 16)
-					"toll_keeper":
+				match matter:
+					"water": s.fx.shards(chest, Vector2(-side() * 4.0, -7), 16)
+					"coin":
 						TduEnds._coins(s.fx, foot + Vector2(-side() * 90, 0), Vector2(0, -13), 14)
 						SndBox.play("coin", foot, 0.0)
-					"warden":
+					"flame":
 						s.fx._round(chest, 300.0, 0.5, -side(), c[1], 40.0, 24, 0.0)
 						SndLayers.play("hit", {"result": "parry", "weight": 2}, chest)
-					"fisher": s.fx.drops(f.tip(), Vector2(-side() * 4.0, -8), 26, c[0])
+					"bait": s.fx.drops(f.tip(), Vector2(-side() * 4.0, -8), 26, c[0])
 					_: s.fx._round(chest, 235.0, 0.42, -side(), c[0], 44.0, 24, 0.0)
