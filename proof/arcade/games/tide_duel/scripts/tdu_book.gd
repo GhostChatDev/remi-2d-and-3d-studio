@@ -6,7 +6,7 @@ extends RefCounted
 const PX: float = 0.150                ## px of the painted world for one mm
 const REMI: float = 262.0              ## px he is tall; the others by the `tall` of their figure
 
-const RULES: Dictionary = {"rounds_to_win": 2, "round_steps": 60 * 80, "start_gap": 3000, "push_radius": 560, "ko_steps": 190, "intro_steps": 100, "stun_decay_after": 5,
+const RULES: Dictionary = {"rounds_to_win": 2, "round_steps": 60 * 80, "start_gap": 3000, "push_radius": 560, "ko_steps": 130, "intro_steps": 100, "stun_decay_after": 5,
 	"pause_steps": [0, 4, 6, 9, 13], "half_x": 6200, "max_gap": 5600, "gravity": 8, "jump_vy": 150, "hop_vy": 100, "low_health_damage": 100, "meter_max": 1000}
 
 ## The bar that decides. The words: tdu_fight.gd. meter_hit, meter_repel, meter_sway: what a blow that lands, a repel and a dodge give for the skills (1000 is full).

@@ -236,39 +236,21 @@ func _happened(e: Dictionary) -> void:
 ## What the rag doll meets.
 func _doll(f: TduFighter) -> void:
 	for one in f.doll.said:
-		var hard: float = one.hard
 		match one.what:
-			"slam":
-				ActStep.freeze(8)
-				ActJuice.shake(0.75)
-				ActJuice.push(Vector2(0, 14))
-				fx.cracks(one.at, 1.0)
+			"slam":                            # one weight, one thud
+				ActStep.freeze(6)
+				ActJuice.shake(0.6)
+				ActJuice.push(Vector2(0, 12))
 				for side: float in [-1.0, 1.0]:
-					signs.bits.puff(one.at + Vector2(side * 105, 0), Vector2(side * 7.0, -1.0), 1.15, "wood")
-				signs.bits.chips(one.at, Vector2(0, -1), 9, "wood")
+					signs.bits.puff(one.at + Vector2(side * 105, 0), Vector2(side * 6.0, -0.8), 1.0, "wood")
 				SndLayers.play("hit", {"weight": 4, "material": "wood"}, one.at)
 				SndLayers.play("land", {"weight": 4, "speed": 14.0}, one.at)
 			"bump":
-				ActStep.freeze(roundi(2 + 4 * hard))
-				ActJuice.shake(0.45 * hard)
-				signs.bits.puff(one.at, Vector2(-f.doll.way * 5.0, -0.8), 0.5 + 0.5 * hard, "wood")
-				SndLayers.play("hit", {"weight": 2, "material": "wood"}, one.at)
-			"wall":
-				ActStep.freeze(6)
-				ActJuice.shake(0.5)
-				fx.clash(one.at, 1.0)
-				SndLayers.play("hit", {"weight": 3, "material": "wood"}, one.at)
-			"thud":
-				signs.bits.puff(one.at, Vector2(0, -0.6), 0.5, "wood")
 				SndLayers.play("land", {"weight": 1, "speed": 5.0}, one.at)
-			"bonk":
-				ActStep.freeze(5)
-				ActJuice.shake(0.2)
-				fx.clash(one.at, 0.55)
-				SndLayers.play("hit", {"result": "parry", "weight": 1}, one.at)
-				SndBox.play("coin", null, 0.0)
-			"clink":
-				SndLayers.play("hit", {"result": "block", "weight": 1}, one.at)
+			"knees":
+				ActJuice.shake(0.15)
+				signs.bits.puff(one.at, Vector2(0, -0.6), 0.6, "wood")
+				SndLayers.play("land", {"weight": 2, "speed": 7.0}, one.at)
 
 
 ## A skill leaves its matter on whom it hits.
@@ -289,7 +271,7 @@ func _finish() -> void:
 
 ## Both stay in the picture. The place wants a camera as large as its painting, so the nearer picture is a part of that: zoom and offset.
 const LYING: float = 1.62                 ## how near the picture goes to whoever is beaten
-const HEAD_ROOM: float = 290.0           ## px from the middle of whoever lies there to the edge of the picture: his head and the stars
+const HEAD_ROOM: float = 290.0           ## px from the middle of whoever lies there to the edge of the picture: his head
 
 
 func _look(at_once: bool) -> void:
@@ -298,7 +280,7 @@ func _look(at_once: bool) -> void:
 	var near := clampf(1920.0 / maxf(gap + 620.0, 1000.0), 1.24, 1.66)
 	if sim.finish_by >= 0:
 		near = 1.72
-	for f in fighters:                         # nearer to whoever lies there with stars round his head, but the winner stays to be seen
+	for f in fighters:                         # nearer to whoever lies there, but the winner stays to be seen
 		if f.doll != null and f.doll.lies >= 0 and sim.finish_by < 0:
 			var other := fighters[1 - f.body.who].position.x - f.position.x
 			near = clampf(1920.0 / (absf(other) + HEAD_ROOM + 170.0), 1.0, LYING)

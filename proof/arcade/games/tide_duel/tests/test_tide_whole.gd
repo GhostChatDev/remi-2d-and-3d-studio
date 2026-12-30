@@ -211,7 +211,7 @@ func _to_the_end() -> void:
 	await pick("TITLE")
 
 
-## Everybody is a rag doll once: he flies away from the winner, stays on the stage and in the picture, lies on his back in time, gets something on him, and stands there as always in the next round.
+## Everybody is a rag doll once: he flies away from the winner, drops once without rolling, stays on the stage and in the picture, lies still in time, and stands there as always in the next round.
 func _dolls() -> void:
 	for i in TduBook.ORDER.size():
 		for falls: bool in [false, true]:
@@ -231,6 +231,7 @@ func _dolls() -> void:
 			var inside := true
 			var sound := true
 			var rests := 0
+			var turned := 0.0
 			var xs := Vector2(INF, -INF)
 			var ys := 0.0
 			var steps := 0
@@ -242,17 +243,19 @@ func _dolls() -> void:
 				for one in f.doll.said:
 					seen[one.what] = true
 				rests = maxi(rests, f.doll.lies)
+				turned = maxf(turned, absf(f.doll.angle))
 				var there := f.get_global_transform_with_canvas().origin
 				xs = Vector2(minf(xs.x, there.x), maxf(xs.y, there.x))
 				ys = maxf(ys, f.floor_y - f.doll.at.y)
-				if f.doll.lies > 70:
+				if f.doll.lies > 40:
 					var head := f.get_viewport().get_canvas_transform() * f.doll.head()
 					inside = inside and head.x > 60.0 and head.x < 1860.0
 				inside = inside and there.x > 40.0 and there.x < 1880.0 and ys < 900.0 and f.doll.at.y < f.floor_y + 1.0
 				for t in f.doll.tips:
 					sound = sound and t.is_finite() and t.distance_to(f.doll.at) < f.skin_.tall
 			var word := "%s, %s" % [id, "nobody struck" if falls else "struck"]
-			check(seen.has("slam") and seen.has("rest") and seen.has("bonk") and rests > TduDoll.TWITCH, "%s: falls, lies, and something falls on him (%s, %d)" % [word, seen.keys(), rests])
+			check(seen.has("slam") and seen.has("rest") and seen.has("knees") == falls and rests > 30, "%s: one drop, and he lies still (%s, %d)" % [word, seen.keys(), rests])
+			check(turned <= 95.0, "%s: he never rolls over (%d degrees)" % [word, turned])
 			check(inside and sound, "%s: he stays in the picture and in one piece (%s %s, x %d to %d, up to %d)" % [word, inside, sound, xs[0], xs[1], ys])
 			await frames(3)
 			check(f.doll == null and f.skin_.mood == "" and absf(f.position.x - f.at(f.body.x, 0).x) < 1.0 and f.body.hp > 0, "%s: he stands there again in the next round" % word)
