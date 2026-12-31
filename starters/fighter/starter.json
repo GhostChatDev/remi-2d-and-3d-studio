@@ -7,5 +7,11 @@
 	"read": "32 §1-6, 34 §1-3",
 	"songs": ["blade", "boss", "fight_1", "fight_2", "menu", "town"],
 	"slow": ["test_look_film"],
-	"long": []
+	"long": [],
+	"plain": [
+		["scripts/str_title.gd", "var s := SprBig.picture(\"LANTERN ROW\", 4, \"gold\").get_size()", "var s := SprBig.picture(Launcher.title_name(), Launcher.title_size(), \"gold\").get_size()"],
+		["scripts/str_title.gd", "SprBig.text(on, \"LANTERN ROW\", at + Vector2(0, lift), 4, \"gold\", 0.5)", "SprBig.text(on, Launcher.title_name(), at + Vector2(0, lift), Launcher.title_size(), \"gold\", 0.5)"],
+		["scripts/str_title.gd", "StrUi.text(self, \"Four rivals. One last light.\", Vector2(240, 74), StrUi.PALE, 0.5)", "pass"],
+		["scripts/str_menu.gd", "make(\"LANTERN ROW\",", "make(Launcher.title_name(),"]
+	]
 }

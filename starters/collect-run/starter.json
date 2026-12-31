@@ -6,5 +6,9 @@
 	"whole": "proof/ember-post",
 	"kits": [],
 	"slow": [],
-	"long": []
+	"long": [],
+	"plain": [
+		["scripts/post.gd", "\"en\": [\"EMBER POST\"", "\"en\": [\"{{TITLE}}\""],
+		["scripts/post.gd", "\"fr\": [\"EMBER POST\"", "\"fr\": [\"{{TITLE}}\""]
+	]
 }

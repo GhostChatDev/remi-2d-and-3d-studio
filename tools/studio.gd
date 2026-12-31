@@ -130,6 +130,7 @@ func _new(kind: String, folder: String, title: String, wanted: Array = [], remi:
 			return _no(why)
 		if whole != "":
 			_name(folder, title)
+		_plain(folder.path_join("games").path_join(example) if example != "" else folder, starter, title)
 	for file: String in layers:
 		if file == ".gitignore" and FileAccess.file_exists(folder.path_join(file)):
 			_join(folder.path_join(file), layers[file].path_join(file))
@@ -237,6 +238,23 @@ func _fetch(way: String, to: String, gone: Array) -> String:
 	for file: String in gone:
 		_copy(box.path_join(file), to.path_join(file))
 	return ""
+
+
+## A template shows no name of our example: each [file, the words there, ours] of starter.json "plain" gets the name of the new game ({{TITLE}}: in capitals),
+## and the line on its first page says what kind it is.
+func _plain(folder: String, starter: Dictionary, title: String) -> void:
+	for change: Array in starter.get("plain", []):
+		var path := folder.path_join(change[0])
+		var text := FileAccess.get_file_as_string(path).replace("\r\n", "\n")
+		if text.count(change[1]) != 1:
+			_say(false, "the plain title: %s no longer has, just once, %s" % [change[0], change[1]])
+			continue
+		var safe := func(words: String) -> String: return words.json_escape() if (change[0] as String).ends_with(".json") else words.c_escape()
+		_store(path, text.replace(change[1], (change[2] as String).replace("{{TITLE}}", safe.call(title.to_upper())).replace("{{title}}", safe.call(title))))
+	var card := folder.path_join("game.json")
+	if FileAccess.file_exists(card):
+		var line := RegEx.create_from_string('"line": "(?:[^"\\\\]|\\\\.)*"')
+		_store(card, line.sub(FileAccess.get_file_as_string(card), '"line": "%s"' % (starter.says as String).json_escape().replace("$", "$$")))
 
 
 ## A whole project keeps its own project.godot; only its name becomes the new one.

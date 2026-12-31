@@ -8,5 +8,11 @@
 	"read": "42 A5, 38 §1-7",
 	"songs": ["blade", "boss", "castle", "menu", "town"],
 	"slow": ["test_look_film"],
-	"long": []
+	"long": [],
+	"plain": [
+		["scripts/cas_title.gd", "SprBig.text(on, \"LOWCANDLE\", Vector2(222, 14), 3, \"gold\")", "SprBig.text(on, Launcher.title_name(), Vector2(222 if Launcher.title_name().length() <= 12 else 160, 26), maxi(2, Launcher.title_size() - 1), \"gold\")"],
+		["scripts/cas_title.gd", "SprBig.text(on, \"HOUSE\", Vector2(222, 42), 3, \"gold\")", "pass"],
+		["scripts/cas_title.gd", "\"text\": \"Back to the arcade\"", "\"text\": \"Back\""],
+		["scripts/cas_map_view.gd", "\"Lowcandle House\"", "str(ProjectSettings.get_setting(\"application/config/name\"))"]
+	]
 }

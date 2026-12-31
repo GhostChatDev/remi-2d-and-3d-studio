@@ -1,7 +1,7 @@
 # {{title}}
 
 A Godot 4.7 game made from a 2D template that already plays: {{says}}
-All of it lies in `games/{{game}}/`. Its people, places and words are placeholders: play it, then make it this person's own.
+All of it lies in `games/{{game}}/`. The title screen shows the project's name; its people, places and words are placeholders: make them this person's own.
 
 ## Commands (in this folder; on Windows Godot's `_console.exe`)
 | | |

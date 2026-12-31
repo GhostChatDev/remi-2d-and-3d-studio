@@ -11,6 +11,21 @@ var about: Dictionary = {}
 var play: Button
 
 
+## The name for the title screen of the game, in capitals: what project.godot says, so a new name shows there too.
+static func title_name() -> String:
+	var long := str(ProjectSettings.get_setting("application/config/name"))
+	if long.length() > 28:                       # more does not fit: cut between two words
+		var cut := long.left(29).rfind(" ")
+		long = long.left(cut if cut > 0 else 28)
+	return long.strip_edges().to_upper()
+
+
+## The size of the big letters there, 4, 3 or 2, so that the name fits across the picture.
+static func title_size() -> int:
+	var long := title_name().length()
+	return 4 if long <= 10 else (3 if long <= 14 else 2)
+
+
 static func game() -> Dictionary:
 	for folder in DirAccess.get_directories_at("res://games"):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://games/%s/game.json" % folder))

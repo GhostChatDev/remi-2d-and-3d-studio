@@ -9,5 +9,10 @@
 	"read": "21 §1-5, 42 A7",
 	"songs": ["blade", "boss", "menu", "town"],
 	"slow": [],
-	"long": []
+	"long": [],
+	"plain": [
+		["data/en.json", "\"title\": \"HOLLOW TOR\", \"subtitle\": \"The Last Warden\",", "\"title\": \"{{TITLE}}\", \"subtitle\": \"An island\","],
+		["data/en.json", "\"menu_leave\": \"Back to the arcade\"", "\"menu_leave\": \"Back\""],
+		["data/en.json", "\"end_thanks\": \"HOLLOW TOR ", "\"end_thanks\": \"{{TITLE}} "]
+	]
 }

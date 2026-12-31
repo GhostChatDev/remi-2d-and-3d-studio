@@ -8,5 +8,9 @@
 	"read": "42 A4, 37 part B, 36 §1-2",
 	"songs": ["blade", "boss", "fight_1", "menu", "run_gun", "town"],
 	"slow": ["test_look_film"],
-	"long": []
+	"long": [],
+	"plain": [
+		["scripts/bla_screens.gd", "SprBig.text(c, \"EMBERLINE\", Vector2(160, 14), 4, \"fire\")", "SprBig.text(c, Launcher.title_name(), Vector2(160, 14), Launcher.title_size(), \"fire\")"],
+		["scripts/bla_screens.gd", "_small(c, \"A COURIER, A SCARF, A VERY FAST BLADE\", Vector2(160, 58), INK, 0.5)", "pass"]
+	]
 }
