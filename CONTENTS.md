@@ -1,18 +1,18 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 167,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 168,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
-00 = 00-START-HERE.md | whole file 3427 tokens | Start here: how to use the 2D and 3D Game Studio
-00 - | lines 11-61 | 1679 tokens | What is in the box
-00 - | lines 62-67 | 106 tokens | Setup, once (about 10 minutes)
-00 - | lines 68-81 | 569 tokens | Make a game (every game)
-00 - | lines 82-90 | 327 tokens | Golden rules for you
-00 - | lines 91-104 | 174 tokens | The order (short)
-00 - | lines 105-110 | 124 tokens | Reuse it for the next game
-00 - | lines 111-115 | 130 tokens | What Ghost Code cannot check for you
+00 = 00-START-HERE.md | whole file 3475 tokens | Start here: how to use the 2D and 3D Game Studio
+00 - | lines 11-62 | 1727 tokens | What is in the box
+00 - | lines 63-68 | 106 tokens | Setup, once (about 10 minutes)
+00 - | lines 69-82 | 569 tokens | Make a game (every game)
+00 - | lines 83-91 | 327 tokens | Golden rules for you
+00 - | lines 92-105 | 174 tokens | The order (short)
+00 - | lines 106-111 | 124 tokens | Reuse it for the next game
+00 - | lines 112-116 | 130 tokens | What Ghost Code cannot check for you
 
 01 = 01-GAME-BRIEF-TEMPLATE.md | whole file 3446 tokens | Game brief (template)
 01 §1 | lines 9-17 | 117 tokens | 1. Basics
@@ -658,4 +658,12 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 45 §8 | lines 78-89 | 170 tokens | 8. In this order
 45 - | lines 90-95 | 96 tokens | Not proven
 45 - | lines 96-103 | 130 tokens | Ready prompt (steps 1 to 4)
+
+47 = 47-PAINT-TO-3D-AND-PIXEL.md | whole file 1194 tokens | 47. Paint, 3D and pixels: one figure, three looks
+47 §1 | lines 7-19 | 208 tokens | 1. The secret of the painted look
+47 §2 | lines 20-36 | 329 tokens | 2. Paint to 3D: a file with bones and moves
+47 §3 | lines 37-57 | 284 tokens | 3. Paint to pixels
+47 §4 | lines 58-66 | 96 tokens | 4. Which look for which game
+47 - | lines 67-73 | 79 tokens | Not proven
+47 - | lines 74-80 | 93 tokens | Ready prompt
 ```
