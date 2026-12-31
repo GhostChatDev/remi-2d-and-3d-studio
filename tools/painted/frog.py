@@ -72,7 +72,7 @@ def step(t, wide, lean, up):
 def strike(t):                                               # back over the shoulder, waits, comes down in two pictures, holds, returns
     back, cut, home = ease(0, .32, t), ease(.42, .54, t), ease(.72, 1, t); k = 1 - home; a = back * (1 - cut); c = cut * k
     p = rest(); lerp = lambda q, w1, w2: tuple(q[i] + w1[i] * a + w2[i] * c for i in range(3))
-    p['arm_r'] = lerp((0, 0, 22), (-150, 0, 6), (-62, 24, 0)); p['fore_r'] = lerp((-52, 0, 0), (-30, 0, 0), (38, 0, 0)); p['hand_r'] = lerp((24, 0, 0), (-10, 0, 0), (104, 0, 0))
+    p['arm_r'] = lerp((0, 0, 22), (-140, 0, 14), (-62, 24, 0)); p['fore_r'] = lerp((-52, 0, 0), (-20, 0, 0), (38, 0, 0)); p['hand_r'] = lerp((24, 0, 0), (120, 0, 0), (104, 0, 0))
     p['arm_l'] = lerp((0, 0, -22), (-40, 0, 0), (46, 0, -12)); p['chest'] = lerp((0, 0, 0), (-10, -26, 0), (20, 34, 0)); p['hips'] = lerp((0, 0, 0), (-4, -14, 0), (10, 16, 0)); p['head'] = lerp((0, 0, 0), (6, 28, 0), (-22, -38, 0))
     p['hips+'] = (0, -.02 * a - .06 * c, -.04 * a + .10 * c); p['leg_l'] = (-8 * a - 36 * c, 0, 0); p['shin_l'] = (10 * a + 40 * c, 0, 0); p['leg_r'] = (4 * a + 26 * c, 0, 0); p['shin_r'] = (8 * a + 8 * c, 0, 0); p['tail1'] = (24 * c - 12 * a, 20 * a, 0); p['tail2'] = (34 * c, 0, 0); return p
 def jump(t):

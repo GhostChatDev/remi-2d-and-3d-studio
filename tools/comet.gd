@@ -166,7 +166,8 @@ func _read(from: String) -> String:
 	return ""
 
 
-## Cuts the strike into wind, cut and rest: the contact is where he suddenly reaches far ahead, the arm is back where he reached least.
+## Cuts the strike into wind, cut and rest: the contact is where he suddenly reaches far ahead, he is wound up
+## where he looks least as he stands: the other hand may well reach ahead meanwhile.
 func _strike() -> void:
 	var all: Array = _moves.strike
 	var ahead: Array = all.map(func(im: Image) -> int: return im.get_used_rect().end.x)
@@ -178,14 +179,26 @@ func _strike() -> void:
 	while last < all.size() - 1 and ahead[last + 1] >= most - _body.y * 0.06:
 		last += 1
 	var back := maxi(contact - 1, 0)
+	var least := -1
 	for i in contact:
-		if ahead[i] < ahead[back]:
+		var other := _unlike(all[i], _moves.idle[0])
+		if other > least:
+			least = other
 			back = i
 	_moves.wind = all.slice(0 if back < 1 else 1, back + 1)
 	_moves.cut = all.slice(contact, last + 1)
 	_moves.rest = [_moves.cut[-1]] + all.slice(mini(last + 1, all.size() - 1)) + [_moves.idle[0], _moves.idle[mini(1, _moves.idle.size() - 1)]]      # and he stands again
 	var p: Dictionary = _find(_moves.cut[0], (_moves.cut[0] as Image).get_used_rect(), _feet, 1.0)
 	_blade = Vector2(p.tip[0] - p.hand[0], p.tip[1] - p.hand[1]).length() * _grain
+
+
+## In how many of the looked-at points one picture has something and the other has nothing.
+func _unlike(a: Image, b: Image) -> int:
+	var n := 0
+	for y in range(0, mini(a.get_height(), b.get_height()), 3):
+		for x in range(0, mini(a.get_width(), b.get_width()), 3):
+			n += int((a.get_pixel(x, y).a > 0.5) != (b.get_pixel(x, y).a > 0.5))
+	return n
 
 
 ## "dash 0.4-0.7 low=0.7" -> [[move, picture, turned by, low, flipped], ...], at most as many as the phase has steps.
