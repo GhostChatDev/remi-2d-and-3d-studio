@@ -13,6 +13,8 @@ extends SceneTree
 ##                                                                                  which lies in the game; full: the official one
 ##   godot --headless -s tools/studio.gd -- level start foe gap up wide goal         in a side-action game: a new room from words (tools/level.gd),
 ##                                                                                  its place baked, and the test player sent through it
+##   godot --headless -s tools/studio.gd -- place "a snowy village by a river"       in a town game: a new town from a sentence (its tools/place.gd): three plans,
+##                                                                                  each walked in gray boxes; the best is put in, tested, and shown as a map
 ## `check` also works inside a game: every game gets its own copy of this file. With words only the tests with one of them in their path run.
 ## Tests that take a minute (kit.json or starter.json, "slow") run only when a word names them. Those of many seconds ("long") begin first.
 ## Code of others in addons/ is imported, but not read or tested here: it is not ours to judge.
@@ -49,9 +51,10 @@ func _initialize() -> void:
 		"web": code = _web(_full("."), words)
 		"foe", "hero" when words.size() in [2, 3]: code = _cast(words)
 		"level" when words.size() > 1: code = _level(words.slice(1))
+		"place" when words.size() > 1: code = _place(words.slice(1))
 		"read": code = _read()
 	if code == 2:
-		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] [from=remi.json] | check [folder] [words] | shelf [words] | add <item> [folder] | web [small|full] | foe <name> [kind] | hero <name> [weapon] | level <pieces...> (in a game)\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
+		print("list | new <kind> <empty folder> \"Game name\" [kits=a,b] [from=remi.json] | check [folder] [words] | shelf [words] | add <item> [folder] | web [small|full] | foe <name> [kind] | hero <name> [weapon] | level <pieces...> (in a game) | place \"a sentence\" (in a town)\nfor example:  godot --headless -s tools/studio.gd -- new side-action ../my-game \"My Game\"")
 	quit(code)
 
 
@@ -222,6 +225,21 @@ func _level(words: PackedStringArray) -> int:
 	else:
 		print("LEVEL: the test player gets through. Look at it: godot")
 	return code
+
+
+## A new town from a sentence: the game's own tools/place.gd throws, measures and walks it in gray boxes; here the tests go through it dressed.
+func _place(words: PackedStringArray) -> int:
+	var folder := _full(".")
+	if not FileAccess.file_exists(folder.path_join("tools/place.gd")):
+		return _no("this game has no tools/place.gd. A town has: new town ../my-town \"My Town\"")
+	var make := _job(folder, "place", ["--fixed-fps", "60", "-s", "tools/place.gd", "--"] + Array(words))
+	make["tool"] = true
+	_run([_job(folder, "import", ["--import"])])
+	_run([make])
+	for line in FileAccess.get_file_as_string(make.log).split("\n"):
+		if line.begins_with("I hear") or line.begins_with("  ") or line.begins_with("PLACE"):
+			print(line)
+	return 1 if red > 0 else _check(PackedStringArray(["test_play", "test_rules"]))
 
 
 ## Adds a foe or a hero to the game in this folder: tools/cast.gd says what, here it is painted and written down.

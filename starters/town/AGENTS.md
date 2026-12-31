@@ -2,10 +2,13 @@
 
 `godot` plays it. `godot --headless -s tools/studio.gd -- check` before every pull request. A SCRIPT ERROR is red, also with exit code 0.
 
+**Another town: say it.** `godot --headless -s tools/studio.gd -- place "a snowy harbour village on a steep hill, with a lighthouse"`. It throws 24 plans, measures them, walks the best three in gray boxes with all letters, puts the first into `game/town.json` and tests it dressed. LOOK at `shots/places.png` (the three as a map, no screen needed) and take another with `pick=2`. It knows: small, large; sea, harbour, island, river, pond; flat, hill, mountain; tower, mill, lighthouse, oak; market, forest; straight, winding; snow, autumn, desert; evening, night; `6 houses`, `three letters`; `no ...`.
+
 | You want | Change |
 |---|---|
 | speed, jump, the length of the day, colours, camera, words | `game/data.gd`; what each does: `GUIDE.md` |
 | one house, tree or street of the town | the signs in `game/town.json`; what each means: `game/town.gd`. Then `check` |
+| how towns are thrown and judged | `tools/plan.gd`; the words it hears: `tools/wish.gd` |
 | how houses look | `game/house.gd`: boxes and slopes. The well, stalls, boats, the landmark: `game/stuff.gd` |
 | a house one walks into, from a sketch | `godot --headless -s kit/home/tools/house.gd -- sketch=plan.png wide=5 out=homes/mill`, mend `homes/mill.txt`, then `"plan": "res://homes/mill.txt"` in its line of `game/town.json` |
 | ground, stairs, bridges, streets | `game/land.gd` |
