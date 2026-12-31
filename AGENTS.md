@@ -1,8 +1,8 @@
 # Game studio for Godot 4: read this page, then only what your job needs
 
-**New project: one command.** With Godot 4.7: `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. In 15 seconds there is a small whole game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its own AGENTS.md says what to change where and which sections to read next. `castle` starts the first row of table A, `side-action` for the next four, `endless-run` for a runner, `run-shoot` for run-and-gun, `sneak-shoot` from above, `duel` for a 2D fighter, `adventure` for 3D, `jazz` for a boss; `-- list` shows all. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
+**New project: one command.** With Godot 4.7: `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. In 15 seconds there is a small whole game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its own AGENTS.md says what to change where and which sections to read next. `castle` starts the first row of table A, `side-action` for the next four, `endless-run` for a runner, `run-shoot` for run-and-gun, `sneak-shoot` from above, `duel` for a 2D fighter, `adventure` or `town` for 3D, `jazz` for a boss; `-- list` shows all. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
 
-This studio is a handbook (00 to 47) and tested code (`proof/`) for original 2D and 3D games, together about 150,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
+This studio is a handbook (00 to 47) and tested code (`proof/`) for original 2D and 3D games, about 150,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
 
 ## How to read
 1. Find your kind of game in table A and your job in table B. Read those sections, nothing else.
