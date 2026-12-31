@@ -46,7 +46,7 @@ func long(clip: String) -> float:
 func turn_to(way: Vector3, delta: float, quick: float) -> void:
 	way.y = 0.0
 	if way.length() > 0.05:
-		look = look.slerp(way.normalized(), clampf(quick * delta, 0.0, 1.0)).normalized() if look.dot(way.normalized()) > -0.98 else way.normalized()
+		look = look.rotated(Vector3.UP, look.signed_angle_to(way, Vector3.UP) * clampf(quick * delta, 0.0, 1.0)).normalized() if look.dot(way.normalized()) > -0.98 else way.normalized()
 	model.rotation.y = atan2(-look.z, look.x)
 
 

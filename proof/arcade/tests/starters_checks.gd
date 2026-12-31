@@ -39,6 +39,12 @@ const WISHES: Dictionary = {
 		["game/data.gd", '"hp": 4, "speed": 2.6', '"hp": 6, "speed": 3.0'],
 		["game/data.gd", '"far": 8.2, "high": 27.0', '"far": 10.0, "high": 40.0'],
 	],
+	"town": [
+		["game/data.gd", '"speed": 4.6', '"speed": 5.4'],
+		["game/data.gd", '"jump": 1.35', '"jump": 1.8'],
+		["game/data.gd", '"far": 13.5, "high": 27.0', '"far": 16.0, "high": 45.0'],
+		["game/data.gd", 'DAY: float = 2.6', 'DAY: float = 3.4'],
+	],
 	"sneak-shoot": [
 		["game/data.gd", '"hp": 100.0, "speed": 4.0', '"hp": 120.0, "speed": 4.6'],
 		["game/data.gd", '"shots": 6, "reload": 1.2', '"shots": 8, "reload": 1.0'],
@@ -105,7 +111,7 @@ func run() -> void:
 	else:
 		print("NOT CHECKED: %s in less than a minute. It took %.0f s, but %.1f programs were waiting for each core before it began" % [kind, seconds, busy])
 	check("ok    tests/test_play.gd" in out[0] and "ok    tests/test_rules.gd" in out[0], "%s: a bot played it to the goal, its rules hold" % kind)
-	for file: String in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", "tools/pictures/hero.py", "tools/apps/games.mjs", "tools/apps/games/sign.mjs", "tools/apps/games/test-key.pem", "tools/apps/.gdignore", "tools/pictures/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml", "game/data.gd"] + (["art/hero.glb", "art/foe.glb", "game/toon.gd"] if kind == "adventure" else ["art/ranger.glb", "art/skink.glb", "game/rules.gd", "tools/sculpt/people.py", "art/OFL.txt"] if kind == "sneak-shoot" else ["game/hero_body.gd", "game/foe_body.gd", "game/place.gd", "art/hero.png", "art/foe.json", "art/place.json"]):
+	for file: String in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", "tools/pictures/hero.py", "tools/apps/games.mjs", "tools/apps/games/sign.mjs", "tools/apps/games/test-key.pem", "tools/apps/.gdignore", "tools/pictures/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml", "game/data.gd"] + (["art/hero.glb", "art/foe.glb", "game/toon.gd"] if kind == "adventure" else ["art/hero.glb", "game/toon.gd", "game/house.gd", "game/town.json"] if kind == "town" else ["art/ranger.glb", "art/skink.glb", "game/rules.gd", "tools/sculpt/people.py", "art/OFL.txt"] if kind == "sneak-shoot" else ["game/hero_body.gd", "game/foe_body.gd", "game/place.gd", "art/hero.png", "art/foe.json", "art/place.json"]):
 		check(FileAccess.file_exists(game.path_join(file)), "%s: %s" % [kind, file])
 	check(FileAccess.get_file_as_string(game.path_join("AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % kind)
 	check("node tools/godot/cli.mjs" in FileAccess.get_file_as_string(game.path_join("AGENTS.md")), "%s: AGENTS.md says how to reach the Godot tools" % kind)
