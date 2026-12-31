@@ -8,5 +8,10 @@
 	"read": "42 A3, 37 part A, 36 §1",
 	"songs": ["boss", "castle", "fight_1", "fight_2", "menu", "run_gun", "town"],
 	"slow": [],
-	"long": []
+	"long": [],
+	"plain": [
+		["scripts/run_hud.gd", "SprBig.text(self, \"BRASS\", Vector2(112, 8 - hop), 4)", "SprBig.text(self, Launcher.title_name(), Vector2(160, 14 - hop), Launcher.title_size())"],
+		["scripts/run_hud.gd", "SprBig.text(self, \"AND\", Vector2(191, 20), 2, \"steel\")", "pass"],
+		["scripts/run_hud.gd", "SprBig.text(self, \"BOOTS\", Vector2(196, 34 - (3.0 - hop)), 4, \"fire\")", "pass"]
+	]
 }

@@ -8,5 +8,9 @@
 	"read": "22 §1-5, 23 §1-4",
 	"songs": ["blade", "menu", "town"],
 	"slow": [],
-	"long": []
+	"long": [],
+	"plain": [
+		["data/words.json", "\"title\": \"Reed Village\",", "\"title\": \"{{title}}\","],
+		["game.json", "Mote's sparks (hold)", "Sparks (hold)"]
+	]
 }

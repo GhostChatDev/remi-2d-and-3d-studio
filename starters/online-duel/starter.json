@@ -10,5 +10,11 @@
 	"songs": ["boss", "fight_1", "fight_2", "menu", "town"],
 	"slow": [],
 	"long": [],
-	"alone": ["test_nd_looks", "test_net_duel"]
+	"alone": ["test_nd_looks", "test_net_duel"],
+	"plain": [
+		["nd_menu.gd", "_title(\"LONG LINE\", \"Two fighters, one wire, any distance.\", 72)", "_title(Launcher.title_name(), \"\", 72)"],
+		["nd_menu.gd", "\"THE LONG LINE   -   a tour of four stations\"", "\"A TOUR   -   four stations\""],
+		["nd_menu.gd", "_title(\"THE LONG LINE\",", "_title(\"A TOUR\","],
+		["tests/test_net_duel.gd", "await press(\"THE LONG LINE\")", "await press(\"A TOUR\")"]
+	]
 }

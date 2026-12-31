@@ -7,5 +7,8 @@
 	"whole": "proof/relay-yard",
 	"kits": [],
 	"slow": [],
-	"long": []
+	"long": [],
+	"plain": [
+		["scripts/title.gd", "title.text = \"Relay Yard\"", "title.text = str(ProjectSettings.get_setting(\"application/config/name\"))"]
+	]
 }

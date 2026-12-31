@@ -8,5 +8,11 @@
 	"read": "18 recipe 3, 45 §1-3, 36 §1-2",
 	"songs": ["blade", "menu", "town"],
 	"slow": [],
-	"long": []
+	"long": [],
+	"plain": [
+		["data/words.json", "\"title\": \"REED YARD\",", "\"title\": \"{{TITLE}}\","],
+		["data/words.json", "\"under\": \"Kesra and the moth Mote against a yard full of trouble\",", "\"under\": \"A yard full of trouble\","],
+		["game.json", "Mote's sparks (hold)", "Sparks (hold)"],
+		["data/words.json", "\"Mote's sparks mark, {button} changes them\"", "\"the sparks mark, {button} changes them\""]
+	]
 }

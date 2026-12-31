@@ -8,5 +8,8 @@
 	"read": "04 §1-3, 36 §1-3",
 	"songs": ["town"],
 	"slow": [],
-	"long": []
+	"long": [],
+	"plain": [
+		["feel_hud.gd", "_big(c, Vector2(160, 22), \"FEEL ROOM\", 5.0, GOLD)", "_big(c, Vector2(160, 22), Launcher.title_name(), 5.0 if Launcher.title_name().length() <= 10 else (3.0 if Launcher.title_name().length() <= 16 else 2.0), GOLD)"]
+	]
 }
