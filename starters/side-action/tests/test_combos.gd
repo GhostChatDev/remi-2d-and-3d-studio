@@ -8,6 +8,7 @@ var foe: GameFoe
 
 
 func run() -> void:
+	TestYard.enter()
 	GameMain.settings_file = "user://combos.cfg"
 	var names := {}
 	for row: String in GameCombos.ROWS:

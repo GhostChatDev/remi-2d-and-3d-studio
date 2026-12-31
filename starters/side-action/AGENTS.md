@@ -31,7 +31,7 @@ All of it is `BODY` in `game/hero_body.gd` and `game/foe_body.gd`: colours, bone
 | Free bodies, moves, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, then `-- add <name>`. Never change `addons/` |
 
 New blow: a line in `MOVES`, its name in `chain`, `air_chain` or `specials`; `clip`: from `kit/draw/drw_moves.gd` or `game/moves.gd`.
-New room: draw `ROOM` and bake, or `-- level foe gap`.
+New room: draw `ROOM` and bake, or `-- level foe gap`. `WAY_NEEDS`, `GOAL_SEEN`: what it asks.
 More: `-- foe bat flyer`, `-- hero nia spear`, `-- hero sir comet=sir.json`.
 
 ## Next jobs: read only this

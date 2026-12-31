@@ -8,6 +8,7 @@ var began: Array[String] = []
 
 
 func run() -> void:
+	TestYard.enter()
 	GameMain.settings_file = "user://magic.cfg"
 	var first := GameData.WEAPON
 	GameCast.playing = ""                                  # an added hero has a weapon of his own; this is about GameData.WEAPON

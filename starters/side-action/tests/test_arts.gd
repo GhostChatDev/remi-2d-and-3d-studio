@@ -10,6 +10,7 @@ var began: Array[String] = []
 
 
 func run() -> void:
+	TestYard.enter()
 	GameMain.settings_file = "user://arts.cfg"
 	var painted: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/hero.json")).clips
 	var clips := GameArts.BLOWS.map(func(b: Dictionary) -> String: return b.clip) + ["duck_under", "lean_back", "sheathed"]
