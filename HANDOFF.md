@@ -24,6 +24,13 @@ As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December 
 - **For other AI apps** (#47, #48): `tools/connect.js`, one line that connects Remi's tools to seven AI apps, and the page `/connect/` with a film. Never tried on Mac or Windows, nor inside a real AI app.
 - **`test playtest`** (#51): a test player plays a game many times and says whether it is too hard or too easy. The crash while baking on many threads is gone (#50); the tools have tests (#49).
 
+## New on branch `claude/builder-3d-worlds` (31 December, not merged, no pull request)
+- **Start `town`**: a 3D town to walk, made from a sentence (`studio place "..."`): plans thrown, measured, walked in gray boxes, then dressed.
+- **Kit `home`**: a floor plan in signs or a small picture of a sketch becomes a house one walks into, without Blender.
+- **Comet heroes**: `studio hero <name> comet=<sheet.json>` in side-action; any GLB with idle, walk and strike in `adventure` and `town` (chapter 43 section 6).
+- Merging touches the live 3D page a little: its game is the start `adventure`, whose `actor.gd` and `toon.gd` changed (our own bodies pass through unchanged) and which has the new `guest.gd`.
+- Not checked: a real phone, a real photograph of a sketch, sound by ear, a person playing. Not read, for want of access: hd2d-world-builder and Nyxera0x/blueprint, whose licence is therefore not checked either; nothing of them is in here.
+
 ## The whole plan at a glance
 
 | | Step | It is done when |
