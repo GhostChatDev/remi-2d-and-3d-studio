@@ -70,7 +70,7 @@ COLOURS = {
 
 # A hero: his sheets in heroes/ (tools/heroes.py; the order is that of links, new ones go to the end), two zones for colours (words, parts in tools/pictures/arcade/cast.py), the light his blade leaves.
 HEROES = {
-    "remi": {"name": "Remi", "says": "frog with a giant pencil", "zones": [["Skin", ["skin"]], ["Apron and pencil", ["apron"]]],
+    "remi": {"name": "Remi", "says": "frog with a giant pencil", "zones": [["Skin", ["skin"]], ["Apron and pencil", ["apron", "scarf"]]],
              "blade": ["7a2f1c", "e06a2c", "ffb454", "ffe9a8", "ffffff"], "ghost": ["5cc98a", "3f9a72", "2f6f5c"], "arm": "pencil", "show": ["#4db87a", "#f5863a"]},
     "wanderer": {"name": "Wanderer", "says": "swordsman", "zones": [["Coat", ["coat", "mantle"]], ["Scarf", ["scarf", "lining"]]],
                  "blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "arm": "saber", "show": ["#2a3558", "#bc2430"]},
