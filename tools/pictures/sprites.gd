@@ -31,7 +31,8 @@ uniform bool holes = false;
 void fragment() {
 	vec4 c = texture(skin, UV) * tint;
 	if (holes && c.a < 0.5) discard;
-	c.rgb = pow(c.rgb * COLOR.rgb, vec3(1.0 / bright));      // COLOR: some bodies hold their colours in their points
+	vec3 points = mix(COLOR.rgb * 12.92, 1.055 * pow(max(COLOR.rgb, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, COLOR.rgb));      // some bodies hold their colours in their points: linear, says the file, and this renderer shows them as they are
+	c.rgb = pow(c.rgb * points, vec3(1.0 / bright));
 	float lit = smoothstep(-0.03, 0.05, dot(normalize(NORMAL), normalize(vec3(-0.35, 0.7, 0.55))));
 	vec3 dark = c.rgb * mix(vec3(shade * 0.86, shade * 0.9, shade * 1.12), vec3(1.0), 0.12);
 	ALBEDO = shade >= 1.0 ? c.rgb : mix(dark, c.rgb, lit);

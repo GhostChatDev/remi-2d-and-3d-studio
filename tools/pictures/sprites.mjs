@@ -52,10 +52,10 @@ export async function sprites(ctx, { file, name, look: style = 'pixel', view = '
   if (!/^[a-z][a-z0-9_]*$/.test(name)) throw new Refusal('name= is small letters, numbers and _: hero, foe_bat.', 2);
   const taken = ['.png', '.json', '.tres'].filter((e) => existsSync(join(project, 'art', name + e)));
   if (taken.length && !taken.includes('.tres') && !replace) throw new Refusal(`art/${name}${taken[0]} is there already and was not made by this tool: the game may need it as it is. Take another name (${name}_new), or say replace=true.`);
-  // Two of the studio's own games hold their bodies in another way: one looks along +X, the other away from us and is darker.
+  // Bodies of two of the studio's own games look another way: along +X, and away from us.
   const own = !studio ? '' : relative(studio, body).replaceAll('\\', '/');
   turn ??= /^starters\/adventure\/art\/(hero|foe)\.glb$/.test(own) ? -90 : own === 'starters/sneak-shoot/art/ranger.glb' ? 180 : 0;
-  bright ??= own.startsWith('starters/sneak-shoot/') ? 160 : 100;
+  bright ??= 100;
   if (dirname(body) === join(resolve(project), 'bodies') && !existsSync(join(project, 'bodies', '.gdignore'))) writeFileSync(join(project, 'bodies', '.gdignore'), '');    // the game needs only the pictures
   if (!hasScreen() && !onPath('xvfb-run')) return { text: 'There is no screen here (and no xvfb-run), so Godot can not draw. Pictures of a 3D body can not be taken here.', red: true, pictures: [] };
   return locked(`sprites-in-${mark(project)}`, async () => {
