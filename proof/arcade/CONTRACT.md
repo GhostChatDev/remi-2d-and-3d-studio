@@ -262,10 +262,11 @@ Only if it has them: `look_smear() -> CanvasItem` (draws the smear or the effect
 ```
 HomPlan.read(text) -> HomPlan      signs seen from above: # wall, D door, W window, space floor, b t s f l things; lines name cell high thick roof wall tiles
   .problems() -> Array[String]     in plain sentences: a gap, a room without a door, a door in a corner      .rooms()  .doors()  .room(place in signs)  .wings(): the roof as rectangles  .text()
+HomSketch.new().read(image, metres wide) -> String      a drawing as those signs, to be mended by hand; .told: what it guessed. Red is a door, blue a window, a gap of a door's width a door
 HomHouse.new(plan) -> Node3D       .watch = hero: doors open for him, roof and upper walls go when he is inside      .paint = func(colour) -> Material: the look of the game      .holds(place)
 HomBrick   box, gable, roof, quad gathered by colour, then mesh(tools, paint)
 ```
-Tool: `godot --headless -s kit/home/tools/house.gd -- plan=mill.txt out=homes/mill` writes `homes/mill.txt` and a scene `homes/mill.tscn` (`HomHome`; the hero belongs into the group `guest`). One storey; walls straight and at right angles.
+Tool: `godot --headless -s kit/home/tools/house.gd -- sketch=plan.png wide=9 out=homes/mill` (or `plan=mill.txt`) writes `homes/mill.txt` and a scene `homes/mill.tscn` (`HomHome`; the hero belongs into the group `guest`). One storey; walls straight and at right angles; a photograph must be taken from straight above.
 
 ## Shapes that several parts share
 Fixed before the parts were built; change one only with all that read it.
