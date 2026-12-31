@@ -52,6 +52,7 @@ static func body(who: String, clothes: Dictionary) -> Node3D:
 	for what: String in clothes:
 		if clothes[what] is Color:
 			paint[what] = GameLand.gray(clothes[what])
+	out = GameGuest.fit(out, 1.6)
 	GameToon.dress(out, true, paint)
 	return out
 

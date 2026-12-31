@@ -10,6 +10,7 @@ var began: Array[String] = []
 func run() -> void:
 	GameMain.settings_file = "user://magic.cfg"
 	var first := GameData.WEAPON
+	GameCast.playing = ""                                  # an added hero has a weapon of his own; this is about GameData.WEAPON
 	for id: String in ["storm", "star"]:
 		await _open(id)
 		check((hero.find_children("*", "GameMagic", true, false) as Array).size() == 1, "%s: one magic hangs on him" % id)

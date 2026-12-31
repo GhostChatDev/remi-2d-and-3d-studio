@@ -480,13 +480,13 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 28 §9 | lines 80-83 | 71 tokens | 9. Tests (tests/test_art.gd, tests/test_show.gd)
 28 - | lines 84-93 | 120 tokens | Ready prompt (step 8)
 
-29 = 29-3D-GENRES-AND-LEVELS.md | whole file 1528 tokens | 29. 3D genres and levels: twelve kinds of 3D game, and how big things are
+29 = 29-3D-GENRES-AND-LEVELS.md | whole file 1668 tokens | 29. 3D genres and levels: twelve kinds of 3D game, and how big things are
 29 §1 | lines 5-25 | 469 tokens | 1. Twelve 3D genres
 29 §2 | lines 26-43 | 209 tokens | 2. How big is everything?
 29 §3 | lines 44-55 | 243 tokens | 3. Leading people through depth
-29 §4 | lines 56-65 | 267 tokens | 4. Build a level in five passes
-29 §5 | lines 66-72 | 127 tokens | 5. Tools in Godot
-29 - | lines 73-82 | 145 tokens | Ready prompt (step 5, 3D)
+29 §4 | lines 56-67 | 407 tokens | 4. Build a level in five passes
+29 §5 | lines 68-74 | 127 tokens | 5. Tools in Godot
+29 - | lines 75-84 | 145 tokens | Ready prompt (step 5, 3D)
 
 30 = 30-3D-INTERFACE-SOUND-AND-SPEED.md | whole file 1132 tokens | 30. 3D interface, sound and speed: what to add to 12, 05 and 08 when the game has depth
 30 §1 | lines 5-15 | 264 tokens | 1. Interface
@@ -628,15 +628,15 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 42 - | lines 102-105 | 56 tokens | Not proven
 42 - | lines 106-115 | 139 tokens | Ready prompt (step 0, any arcade recipe)
 
-43 = 43-HERO-FROM-PICTURES.md | whole file 3424 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
+43 = 43-HERO-FROM-PICTURES.md | whole file 3741 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
 43 §1 | lines 9-21 | 196 tokens | 1. Which way
 43 §2 | lines 22-37 | 561 tokens | 2. Way A, step by step
 43 §3 | lines 38-49 | 334 tokens | 3. Way B: a picture that is already there
 43 §4 | lines 50-63 | 334 tokens | 4. Way C: a picture for each pose
 43 §5 | lines 64-77 | 255 tokens | 5. Faults and answers
-43 §6 | lines 78-134 | 719 tokens | 6. Moving the hero in Godot
-43 §7 | lines 135-161 | 638 tokens | 7. When he moves and something looks wrong
-43 §8 | lines 162-166 | 169 tokens | 8. What was measured
+43 §6 | lines 78-144 | 1036 tokens | 6. Moving the hero in Godot
+43 §7 | lines 145-171 | 638 tokens | 7. When he moves and something looks wrong
+43 §8 | lines 172-176 | 169 tokens | 8. What was measured
 
 44 = 44-GODOT-TOOLS-FOR-AI.md | whole file 1385 tokens | 44. The Godot tools: how an AI sees, plays and checks a game
 44 §1 | lines 5-11 | 137 tokens | 1. The way in
