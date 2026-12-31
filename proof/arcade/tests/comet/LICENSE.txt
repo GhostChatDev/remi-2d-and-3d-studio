@@ -1,5 +1,5 @@
 Heroes for tests/test_starters_comet.gd, made with Comet Kit (github.com/GhostChatDev/Comet-Kit, make_hero): "blue knight, gold cape" for 2d, "red ninja" for godot.
-The two called _few have only idle, walk and strike left; ninja_few has its colours on the corners of the mesh instead of in materials.
+The two called _few have only idle, walk and strike left; ninja_few has its colours on the corners of the mesh instead of in materials, and each piece of him is a plain box, to be small.
 
 MIT License
 
