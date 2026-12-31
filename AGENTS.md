@@ -2,7 +2,7 @@
 
 **New project: one command.** With Godot 4.7: `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. In 15 seconds there is a small whole game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its own AGENTS.md says what to change where and which sections to read next. `castle` starts the first row of table A, `side-action` for the next four, `endless-run` for a runner, `run-shoot` for run-and-gun, `sneak-shoot` from above, `duel` for a 2D fighter, `adventure` or `town` for 3D, `jazz` for a boss; `-- list` shows all. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
 
-This studio is a handbook (00 to 47) and tested code (`proof/`) for original 2D and 3D games, about 150,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
+This studio is a handbook (00 to 48) and tested code (`proof/`) for original 2D and 3D games, about 190,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
 
 ## How to read
 1. Find your kind of game in table A and your job in table B. Read those sections, nothing else.
@@ -24,7 +24,7 @@ This studio is a handbook (00 to 47) and tested code (`proof/`) for original 2D 
 | 3D sword adventure (start: `adventure`) | 42 A7, 21 §1-5 | rig action sound test | `warden` |
 | Online or co-op | 42 A8, 35 §1-3 | net fight rig sound test | `net_duel` |
 | Other 3D game | 29 §1-2, 20 §1-2, 31 (one recipe) | rig sound test | `proof/relay-yard` |
-| Other 2D game | 02 (one genre: `grep "^02" CONTENTS.md`) | action sound test | `feel_room` |
+| Other 2D game | 48 (one of 44 plans), 02 (one genre: `grep "^48" CONTENTS.md`) | action sound test | `feel_room` |
 
 ## B. Job (read when you do it)
 | Job | 2D | More for 3D |
@@ -39,8 +39,8 @@ This studio is a handbook (00 to 47) and tested code (`proof/`) for original 2D 
 | Levels | 11 §1-6, 36 §7 | 29 §2-4 |
 | Art style | 24 §1-5, 03 part 2, 03 (one style) | 25 §1-3, 27 §1-2 |
 | Animation, judging motion | 04 §6, 19 §4-6, 41 §9 | 28 §1-5 |
-| Pixel heroes painted by code, 25 moves ready | 40 §7 | |
-| Pixels or 3D files from paint | 40 §1-4, 47 §3 | 47 §2 |
+| Pixel heroes by code | 40 §7 | |
+| Pixels, 3D, 2D from 3D | 40 §1-4, 43 §9, 47 §3 | 47 §2 |
 | Drawn sprites and sheets | 19 §2-3, 19 §8, 13 §3-6 | 26 §1-5 |
 | Sound and music | 05 §1-4, 05 §7, 40 §5-6, 40 §8-9 | 30 §2 |
 | Story, quests, talk; kit `tale`: also shop, crafting, levels, map | 22 §1-5, 23 §1-4 | |
