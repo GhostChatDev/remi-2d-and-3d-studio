@@ -24,7 +24,7 @@ As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December 
 - **For other AI apps** (#47, #48): `tools/connect.js`, one line that connects Remi's tools to seven AI apps, and the page `/connect/` with a film. Never tried on Mac or Windows, nor inside a real AI app.
 - **`test playtest`** (#51): a test player plays a game many times and says whether it is too hard or too easy. The crash while baking on many threads is gone (#50); the tools have tests (#49).
 
-## New on branch `claude/builder-3d-worlds` (31 December, not merged, no pull request)
+## New on branch `claude/builder-3d-worlds` (31 December): the same work as six small pull requests, merged in the order of their numbers
 - **Start `town`**: a 3D town to walk, made from a sentence (`studio place "..."`): plans thrown, measured, walked in gray boxes, then dressed.
 - **Kit `home`**: a floor plan in signs or a small picture of a sketch becomes a house one walks into, without Blender.
 - **Comet heroes**: `studio hero <name> comet=<sheet.json>` in side-action; any GLB with idle, walk and strike in `adventure` and `town` (chapter 43 section 6).
