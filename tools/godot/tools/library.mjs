@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { store } from '../lib/files.mjs';
 import { quietly } from '../lib/godot.mjs';
 import { about, index, parts, search, take } from '../lib/haven.mjs';
+import { ops as effects } from '../lib/effects.mjs';
 import { sunOf } from '../lib/sky.mjs';
 import { FROM, Misread, Refusal, count } from '../lib/words.mjs';
 
@@ -120,8 +121,8 @@ const NAME = { type: 'string', says: 'as op=find says it', required: true };
 
 export default {
   name: 'library',
-  says: 'Free photographed surfaces, skies, models (CC0), ready to use in the game.',
-  more: 'All from Poly Haven; the source is noted in CREDITS.md. It uses the internet: api.polyhaven.com and dl.polyhaven.org. What came once is kept and works without it. The look of the game stays yours: change colours and mix, a photo alone is no style.',
+  says: 'Ready surfaces, skies, models (CC0), and effects to make your own.',
+  more: 'Surfaces, skies, models: all from Poly Haven; the source is noted in CREDITS.md. It uses the internet: api.polyhaven.com and dl.polyhaven.org. What came once is kept and works without it. The look of the game stays yours: change colours and mix, a photo alone is no style.',
   ops: {
     find: {
       says: 'What there is for some English words, the best first.', args: { words: { type: 'string', says: 'wet asphalt, red brick, street lamp, overcast', required: true }, kind: { type: 'string', says: 'only these', one_of: ['surface', 'sky', 'model'] }, from: FROM },
@@ -132,5 +133,6 @@ export default {
       args: { name: NAME, size: { type: 'string', says: 'of its pictures: 1k if not said, for a sky 2k. 4k only for what fills the screen', one_of: ['1k', '2k', '4k'] }, wrap: { type: 'boolean', says: 'surfaces: lies on any shape in its true size, also on plain boxes' } },
       example: { name: 'red_brick', wrap: true }, net: true, breaks: true, runs: true, run: get,
     },
+    ...effects,
   },
 };

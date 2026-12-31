@@ -186,7 +186,7 @@ const TEXTURE = { type: 'integer', says: 'most px that a side of its pictures ma
 
 export default {
   name: 'blender',
-  says: '3D models: from a recipe, facts, picture, to .glb, lighter, shade, sheet.',
+  says: '3D models: from a recipe, facts, .glb, lighter, shade, sheet.',
   more: 'Needs Blender on this machine; op=info says whether it is there and how to get it. A call takes 3 to 60 seconds, with large pictures more. No screen and no graphics card are needed.',
   ops: {
     info: { says: 'Which Blender is here, or how to get it.', args: {}, example: {}, reads: true, run: info },

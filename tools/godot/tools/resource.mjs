@@ -44,7 +44,7 @@ const more = { runs: true, breaks: true };
 
 export default {
   name: 'resource',
-  says: 'Resources (.tres): materials, themes, curves, your classes. One for a single scene is made there: {"new":"CircleShape2D","radius":6}.',
+  says: 'Resources (.tres): materials, themes, curves, your classes. For one scene only: scene op=edit.',
   ops: {
     kinds: {
       says: 'With type its properties and their types; without, the classes there are.',

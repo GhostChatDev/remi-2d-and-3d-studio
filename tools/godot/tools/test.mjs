@@ -52,7 +52,7 @@ async function run(ctx, { words = '', limit = 120 }) {
 
 export default {
   name: 'test',
-  says: 'Runs the tests: what is red and why. After every change. playtest: is it too hard, and where?',
+  says: 'Runs the tests: what is red and why. playtest: is it too hard, and where?',
   ops: {
     list: { says: 'The tests there are.', args: {}, example: {}, reads: true, run: list },
     run: {

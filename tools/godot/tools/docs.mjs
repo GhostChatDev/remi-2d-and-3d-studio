@@ -116,7 +116,7 @@ async function search(ctx, { words }) {
 
 export default {
   name: 'docs',
-  says: 'The manual of the installed Godot. Look here when you are not sure of a name.',
+  says: 'The manual of this Godot, when you are not sure of a name.',
   anywhere: true,
   ops: {
     class: {

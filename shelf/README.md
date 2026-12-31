@@ -98,6 +98,7 @@ All of it: 5.3 MB.
 | `aseprite_wizard` | Brings .aseprite files into the game as SpriteFrames, again after each change of the drawing. | A person who draws in Aseprite, a paid program that must be installed. | yes | MIT | 152, 315 |
 | `ldtk_importer` | Levels drawn in the free program LDtk come in as TileMapLayers, with their things and places. | A person who draws levels there. | yes | MIT | 39, 73 |
 | `yati` | Levels drawn in the free program Tiled come in as TileMapLayers, with walls and marks. | A person who draws levels there, or a script that writes .tmx. Easier than LDtk: the walls come along. | yes | MIT | 14, 161 |
+| `maneki_vfx` | Effects written as text (.vfx.json): slashes, hits, fire, ice, lightning, rain, portals, in 2D and 3D, in twelve styles; 63 ready ones to begin from. | Every effect that shall look finished: a great blow, magic, weather, an explosion. An AI makes one from a sentence and looks at it: tool `library`, op `effect`. | yes | MIT | 231, 3100 |
 
 **Only named: tried, and they do not fit.** Each has its commit in `shelf.json`. Read the licence first and ask the person before you download anything.
 

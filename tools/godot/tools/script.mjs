@@ -91,7 +91,7 @@ const OF = { type: 'string', says: 'when several have it: the class, the file, o
 
 export default {
   name: 'script',
-  says: 'GDScript and shaders. check after every change: all errors and warnings in seconds, also a method that no class has. outline before you read a file.',
+  says: 'GDScript and shaders. check after every change: all errors in seconds. outline before you read a file.',
   ops: {
     check: {
       says: 'Lets Godot read all scripts and shaders in one start: every error and warning with file, line and text.',

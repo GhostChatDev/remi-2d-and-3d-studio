@@ -2193,6 +2193,70 @@
 			"tag": "v4.24",
 			"commit": "27d72b085d92cff26d5eaf740c9a69907abf5745",
 			"note": "Does not fit yet: it moved to codeberg.org, which we could not open, and a package that works needs a library of Valve under their own terms. Read its licence first; ask the person before you download it."
+		},
+		{
+			"name": "maneki_vfx",
+			"kind": "fetched",
+			"says": "Effects written as text (.vfx.json): slashes, hits, fire, ice, lightning, rain, portals, in 2D and 3D, in twelve styles; 63 ready ones to begin from.",
+			"when": "Every effect that shall look finished: a great blow, magic, weather, an explosion. An AI makes one from a sentence and looks at it: tool `library`, op `effect`.",
+			"licence": "MIT",
+			"credit": [
+				[
+					"maneki-vfx by Pluh Inc., MIT",
+					"LICENSE"
+				]
+			],
+			"from": "francosae/maneki-vfx",
+			"tag": "0.2.0",
+			"commit": "38e2a71403ebbf30bab5836360419b0c7c5a9a32",
+			"url": "https://codeload.github.com/francosae/maneki-vfx/tar.gz/38e2a71403ebbf30bab5836360419b0c7c5a9a32",
+			"sum": "e72023beafe45c2568fe93528b736783a9782da72d48aa96b7758f05c41563c0",
+			"take": [
+				[
+					"addons/maneki_vfx",
+					"addons/maneki_vfx"
+				]
+			],
+			"drop": [],
+			"folder": "maneki_vfx",
+			"project": {
+				"autoload": {
+					"ManekiVfx": "*res://addons/maneki_vfx/maneki_vfx.gd"
+				}
+			},
+			"plugin": "",
+			"plugin_on": false,
+			"mind": [
+				"The name Maneki and its cat belong to Pluh Inc.: say that your effects were made with it, but never name a game or a tool of yours after it.",
+				"Its hits hold and shake through signals: connect hit_stop and shake to your own (ActStep.freeze, GameMain.stop), or nothing stops.",
+				"The first picture of an effect builds its shaders and can hang for a moment: warm_up() on the title.",
+				"2D effects only glow with rendering/viewport/hdr_2d on, and that changes every 2D picture of the game: look before you keep it.",
+				"Tried here in the Compatibility renderer without a graphics card. How many at once a phone can carry was not measured."
+			],
+			"use": [
+				"extends Node3D",
+				"const Vfx = preload(\"res://addons/maneki_vfx/maneki_vfx.gd\")",
+				"func _ready() -> void:",
+				"\tvar fx := Vfx.spawn(\"res://addons/maneki_vfx/examples/impact_3d.vfx.json\", self, Vector3(0, 1, 0))      # yours: res://vfx/<name>.vfx.json",
+				"\tfx.hit_stop.connect(func(seconds: float) -> void: print(\"the world holds for \", seconds))",
+				"\tfx.shake.connect(func(how: float, seconds: float) -> void: print(\"shake \", how, \" for \", seconds))",
+				"\tprint(\"maneki_vfx plays for \", fx.duration(), \" s\")"
+			],
+			"size_kb": 3100.0,
+			"count": 231.0,
+			"web": true,
+			"mend": [
+				[
+					"addons/maneki_vfx/runtime/meshes.gd",
+					"\tvar doc := GLTFDocument.new()\n\tvar state := GLTFState.new()",
+					"\tif not ClassDB.class_exists(&\"GLTFDocument\"):\n\t\treturn null                # the small web engine of the studio has none, and a game has its models imported\n\tvar doc = ClassDB.instantiate(&\"GLTFDocument\")\n\tvar state = ClassDB.instantiate(&\"GLTFState\")"
+				],
+				[
+					"addons/maneki_vfx/runtime/meshes.gd",
+					"\tvar scene := doc.generate_scene(state)",
+					"\tvar scene: Node = doc.generate_scene(state)"
+				]
+			]
 		}
 	]
 }

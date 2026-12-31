@@ -129,7 +129,7 @@ const live = { keeps: true, runs: true };
 
 export default {
   name: 'game',
-  says: 'Plays the game as a player does. It waits between two calls: press, look, measure.',
+  says: 'Plays the game as a player does. It waits between calls.',
   more: () => `What to know
   The game waits between two calls. In between nothing moves, however long you think. 60 steps are a second (physics/common/physics_ticks_per_second).
   The same start and the same moves give the same game, to the last digit. Not fixed by the seed: what a game reads from the clock, its own randomize() and RandomNumberGenerator.
