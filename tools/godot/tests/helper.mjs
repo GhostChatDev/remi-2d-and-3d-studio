@@ -61,6 +61,8 @@ export function put(path, text) {
 export function starter(kind, root) {
   const home = (k) => join(STUDIO, 'starters', k), about = JSON.parse(readFileSync(join(home(kind), 'starter.json'), 'utf8')), without = (about.without ?? []).map((w) => join(home(about.from ?? kind), w));
   const files = (path) => !/[\\/]\.godot$/.test(path);
+  if (about.game) cpSync(join(STUDIO, 'proof', 'arcade', 'games', about.game), join(root, 'games', about.game), { recursive: true, filter: files });      // a template: its game
+  if (about.whole) cpSync(join(STUDIO, about.whole), root, { recursive: true, filter: files });
   if (about.from) cpSync(home(about.from), root, { recursive: true, filter: (path) => files(path) && !without.some((w) => path.startsWith(w)) });
   cpSync(home(kind), root, { recursive: true, filter: files });
   return about;

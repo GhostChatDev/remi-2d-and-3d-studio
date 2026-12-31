@@ -1,0 +1,12 @@
+{
+	"label": "Training room",
+	"says": "A training room from the side: four ways to move and fight, foes to try them on and a boss.",
+	"from": "fighter",
+	"game": "feel_room",
+	"kits": ["action", "sound", "test", "touch"],
+	"where": [["Numbers of the hero", "the presets of `kit/action/act_feel.gd`, changed in `feel_room.gd`"], ["The course, the hall, the foes", "`feel_room.gd`"], ["Words and bars", "`feel_hud.gd`"]],
+	"read": "04 §1-3, 36 §1-3",
+	"songs": ["town"],
+	"slow": [],
+	"long": []
+}

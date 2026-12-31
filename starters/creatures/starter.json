@@ -1,0 +1,12 @@
+{
+	"label": "Creature RPG",
+	"says": "Creature RPG from above: catch, raise and battle, tall grass, villages, shops, a story to its end.",
+	"from": "fighter",
+	"game": "monsters",
+	"kits": ["look", "rpg", "sound", "test", "touch"],
+	"where": [["Creatures, moves, types", "`data/creatures.json`, `data/rules.json`"], ["How creatures look", "`art/mur_creatures.gd`"], ["Maps, people, story, words", "`data/maps.json`, `data/story.json`, `data/text/en.json`"], ["Ground, houses, people", "`art/`"]],
+	"read": "39 §1-3, 42 A6",
+	"songs": ["menu", "town"],
+	"slow": ["test_look_film"],
+	"long": []
+}
