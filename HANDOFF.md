@@ -28,7 +28,7 @@ As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December 
 - **Start `town`**: a 3D town to walk, made from a sentence (`studio place "..."`): plans thrown, measured, walked in gray boxes, then dressed.
 - **Kit `home`**: a floor plan in signs or a small picture of a sketch becomes a house one walks into, without Blender.
 - **Comet heroes**: `studio hero <name> comet=<sheet.json>` in side-action; any GLB with idle, walk and strike in `adventure` and `town` (chapter 43 section 6).
-- Merging touches the live 3D page a little: its game is the start `adventure`, whose `actor.gd` and `toon.gd` changed (our own bodies pass through unchanged) and which has the new `guest.gd`.
+- Merging touches the live 3D page a little: its game is the start `adventure`, whose `actor.gd` and `toon.gd` changed (our own bodies pass through unchanged) and which has the new `guest.gd`. Compared on 31 December: both pages built, the 3D game photographed 60 times with a fixed clock (four heroes, all moves, three lands, day to night, three looks): 58 pictures the same to the last pixel, two differ in one point by 1 of 255.
 - Not checked: a real phone, a real photograph of a sketch, sound by ear, a person playing. Not read, for want of access: hd2d-world-builder and Nyxera0x/blueprint, whose licence is therefore not checked either; nothing of them is in here.
 
 ## The whole plan at a glance
