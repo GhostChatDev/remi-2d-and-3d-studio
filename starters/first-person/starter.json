@@ -1,0 +1,8 @@
+{
+	"says": "First person, two sides, rounds: plant the charge or stop it. Money, six weapons with recoil, seven others who think. A town of its own, in the finished look.",
+	"from": "adventure",
+	"without": ["GUIDE.md", "art/", "game/hero.gd", "game/foe.gd", "game/actor.gd", "game/land.gd", "game/thing.gd", "game/coin.gd", "game/camera.gd", "game/air.gd", "game/water.gdshader", "game/mirror.gdshader", "game/lens.gdshader", "game/beam.gdshader", "tests/", "tools/light.gd"],
+	"kits": ["action", "sound", "test", "touch"],
+	"slow": [],
+	"long": ["test_play"]
+}

@@ -1,26 +1,28 @@
 """Block-out, sculpt, retopology, texture: a person of people/ as a model with pictures, bones and moves.
   python3 tools/sculpt/make.py tova out=art/tova.glb                 about a minute; needs numpy, scipy and Pillow
   ... size=1024            dots of its pictures (2048 if not said)        steps=shots/tova        writes <steps>_1_block.glb, _2_clay, _3_net too, to look at
-  ... only=face,eye        these pieces alone, for trying"""
+  ... only=face,eye        these pieces alone, for trying
+A thing without bones: `guns:spark` is the thing `spark` of things/guns.py."""
 import importlib, os, sys, time
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, "people")]
+sys.path[:0] = [HERE, os.path.join(HERE, "people"), os.path.join(HERE, "things")]
 from glb import Glb
 from sheet import bake, net, norm
 
 EDGE = 6
-SHINE = {"skin": "skin", "eye": "eye", "hair": "hair", "cloth": "gear", "metal": "gear"}
+SHINE = {"skin": "skin", "eye": "eye", "hair": "hair", "cloth": "gear", "metal": "gear", "glow": "glow"}
 person = everyone = None
 
 
 def begin(who, only):
     global person, everyone
+    who, _, one_of = who.partition(":")
     person = importlib.import_module(who)
-    everyone = [p for p in person.pieces() if not only or p.name in only]
+    everyone = [p for p in (person.pieces(one_of) if one_of else person.pieces()) if not only or p.name in only]
     for p in everyone:                       # where it is, and how large
         g = np.stack(np.meshgrid(np.linspace(0, 1, 25), np.linspace(0.0, 1.0, 17)), 0)
         at = p.surface(g[0], g[1])[0]
@@ -68,15 +70,16 @@ def joined(piece, m, place, wh, size, names, twin):
     if place is not None:
         out["uv"] = np.stack([(place[0] + EDGE + m["u"] * wh[0]) / size, (place[1] + EDGE + m["v"] * wh[1]) / size], 1)
         out["t"] = np.concatenate([m["t"], np.full((n, 1), -m["flip"], np.float32)], 1)
-    w = piece.bones(m["p"], m["u"], m["v"])
+    w = piece.bones(m["p"], m["u"], m["v"]) if names else {}
     all_ = np.zeros((n, len(names)), np.float32)
     for bone, much in w.items():
         if twin and bone.endswith("_n"):
             bone = bone[:-2] + "_f"
         all_[:, names.index(bone)] += np.clip(much, 0, 1)
-    best = np.argsort(-all_, 1)[:, :4]
-    much = np.take_along_axis(all_, best, 1)
-    out["joints"], out["weights"] = np.where(much > 0, best, 0), much / much.sum(1, keepdims=True)
+    if names:
+        best = np.argsort(-all_, 1)[:, :4]
+        much = np.take_along_axis(all_, best, 1)
+        out["joints"], out["weights"] = np.where(much > 0, best, 0), much / much.sum(1, keepdims=True)
     if twin:
         for k in ("p", "n", "t"):
             if k in out:
@@ -138,13 +141,13 @@ def main():
             colour[here], relief[here] = b["colour"], norm(r) * 0.5 + 0.5
             stuff[here] = np.stack([b["ao"], b["rough"], b["metal"]], -1)
     byte = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
-    out = said.get("out", who + ".glb")
+    out = said.get("out", who.split(":")[-1] + ".glb")
     root = os.path.join(HERE, "..", "..")
     tris = sum(len(m["tri"]) * (2 if p.mirror else 1) for m, p in zip(nets, mine))
 
     def write(path, nets, picture, flat=False):
         g = Glb()
-        names = g.bones_of(os.path.join(root, person.BONES), person.NAME)
+        names = g.bones_of(os.path.join(root, person.BONES), person.NAME) if person.BONES else []
         parts = {}
         for i, (p, m) in enumerate(zip(mine, nets)):
             for twin in (False, True)[:1 + p.mirror]:
@@ -154,7 +157,7 @@ def main():
         todo = []
         for name, some in parts.items():
             if picture:
-                g.j["materials"].append({"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": c}, "metallicRoughnessTexture": {"index": o}}, "normalTexture": {"index": r}, "occlusionTexture": {"index": o}} | ({"doubleSided": True} if name == "hair" else {}))
+                g.j["materials"].append({"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": c}, "metallicRoughnessTexture": {"index": o}}, "normalTexture": {"index": r}, "occlusionTexture": {"index": o}} | ({"doubleSided": True} if name == "hair" else {}) | ({"emissiveTexture": {"index": c}, "emissiveFactor": [1, 1, 1]} if name == "glow" else {}))
             else:
                 g.j["materials"].append({"name": "clay", "pbrMetallicRoughness": {"baseColorFactor": [0.42, 0.40, 0.38, 1], "metallicFactor": 0, "roughnessFactor": 0.62}})
             todo.append((len(g.j["materials"]) - 1, together(some)))

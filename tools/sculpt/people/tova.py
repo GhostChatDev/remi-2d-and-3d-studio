@@ -309,7 +309,8 @@ def trousers(p):
     d = way(q, [HIP, (0.012, 0.70, 0.075), KNEE, (0.0, 0.36, 0.080)], [0.082, 0.068, 0.052, 0.050])
     d = melt(d, ball(p, (-0.010, 0.93, 0), (0.092, 0.085, 0.128)), 0.05)
     bends = np.exp(-((p[..., 1] - 0.50) / 0.05) ** 2) + 0.8 * np.exp(-((p[..., 1] - 0.40) / 0.035) ** 2)
-    return d - 0.0050 * bends * np.sin(p[..., 1] * 170 + 3 * noise(p, 0.06, 7)) - 0.004 * clouds(p, 0.09, 9)
+    d = d - 0.0050 * bends * np.sin(p[..., 1] * 170 + 3 * noise(p, 0.06, 7)) - 0.004 * clouds(p, 0.09, 9)
+    return np.maximum(d, -0.003 - p[..., 2])           # a leg must not see the other one: its rays would catch it
 
 
 def shaft(p):
