@@ -138,7 +138,7 @@ Open `film.png` and read the complaints it prints.
 
 `godot --headless -s tools/studio.gd -- hero knight comet=../knight-hero.json first`
 
-`tools/comet.gd` lays his eight moves out for all 56 clips of the game; idle, walk and strike alone are enough. It finds wind-up and contact in the strike by itself, bends him from the hips for heavy blows, turns him for a sweep, adds the thin dark line and measures where hand, blade and feet are, so the light follows his own weapon. `first`: he plays when the game begins; else he is chosen on the title. In 3D put the GLB (`"for":"godot"` or `"remi-adventure"`) into `art/` and its name into `BODY` in `game/data.gd` of an `adventure` or a `town`; `game/guest.gd` turns, sizes and completes him, and colours on the corners of a mesh are read too.
+`tools/comet.gd` lays his eight moves out for all 56 clips of the game; idle, walk and strike alone are enough. It finds wind-up and contact in the strike by itself, bends him from the hips for heavy blows, turns him for a sweep, gives all his pictures one small set of colours (24, or 16 when he is small), never mixes two, clears lonely dots, draws a thin line in his own dark colours, and measures where hand, blade and feet are, so the light follows his own weapon. `first`: he plays when the game begins; else he is chosen on the title. In 3D put the GLB (`"for":"godot"` or `"remi-adventure"`) into `art/` and its name into `BODY` in `game/data.gd` of an `adventure` or a `town`; `game/guest.gd` turns, sizes and completes him, and colours on the corners of a mesh are read too.
 
 What is not there is not invented: he has no kicks, so they are blows, and a thrust without a dash is a cut. Tried with a knight, a wizard with a staff and a robot with three moves.
 

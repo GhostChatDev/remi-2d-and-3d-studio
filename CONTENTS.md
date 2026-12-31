@@ -628,13 +628,13 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 42 - | lines 102-105 | 56 tokens | Not proven
 42 - | lines 106-115 | 139 tokens | Ready prompt (step 0, any arcade recipe)
 
-43 = 43-HERO-FROM-PICTURES.md | whole file 3708 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
+43 = 43-HERO-FROM-PICTURES.md | whole file 3741 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
 43 §1 | lines 9-21 | 196 tokens | 1. Which way
 43 §2 | lines 22-37 | 561 tokens | 2. Way A, step by step
 43 §3 | lines 38-49 | 334 tokens | 3. Way B: a picture that is already there
 43 §4 | lines 50-63 | 334 tokens | 4. Way C: a picture for each pose
 43 §5 | lines 64-77 | 255 tokens | 5. Faults and answers
-43 §6 | lines 78-144 | 1002 tokens | 6. Moving the hero in Godot
+43 §6 | lines 78-144 | 1036 tokens | 6. Moving the hero in Godot
 43 §7 | lines 145-171 | 638 tokens | 7. When he moves and something looks wrong
 43 §8 | lines 172-176 | 169 tokens | 8. What was measured
 

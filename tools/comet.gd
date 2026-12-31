@@ -3,11 +3,12 @@ extends RefCounted
 ##   godot --headless -s tools/studio.gd -- hero knight comet=../knight-hero.json [weapon] [first]
 ## A Comet sheet has a few moves in rows (idle walk run jump strike dash hurt win), a game of ours asks for 56. So every clip is told here with what there is:
 ## CLIPS says from which move and which part of it, LACKS what stands in when even that is not there. idle, walk and strike are enough.
+## All his pictures share one small set of colours; a dot takes the colour that covers most of its spot, and the line round him is the dark of what it runs along.
 ## Out come art/<name>.png and .json for SprSheet, with the places of hand, blade and feet measured in each picture. He keeps the weapon he was drawn with.
 
 const HIGH: int = 80                     # px of the game, from sole to crown: as tall as our own heroes
-const GRAIN: int = 2                     # dots of the picture in one px
-const LINE: Color = Color("#24102c")     # the thin dark line of our figures
+const COLOURS: Dictionary = {1: 16, 2: 24}      # colours of the whole sheet, for a grain of 1 and 2: one set for all pictures, or they flicker
+const LINE: float = 0.30                 # the thin line round him is the colour it runs along, so dark
 const WIDE: int = 4096
 const LACKS: Dictionary = {"walk": "idle", "run": "walk", "jump": "walk", "dash": "run", "hurt": "idle", "win": "idle"}
 ## Clip -> phase -> pictures. A word is a move and its part, 0 to 1 (backwards when the first is larger). Of the strike there are three parts by themselves:
@@ -34,6 +35,8 @@ const CLIPS: Dictionary = {
 const FALL: Array[float] = [-15.0, -45.0, -80.0, -90.0, -90.0]
 
 var told: Array[String] = []
+var _grain: int = 2                      # dots of the picture in one px: 2 when he was drawn tall enough
+var _tall: float = 160.0                 # dots from sole to crown
 var _moves: Dictionary = {}              # move -> [Image], cut to size, all on the same feet
 var _feet: Vector2                       # in such a picture
 var _body: Vector2i                      # its size
@@ -49,7 +52,7 @@ func bring(folder: String, name: String, from: String) -> String:
 		return wrong
 	_strike()
 	var like: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("art/hero.json")))      # how long our clips are
-	var out := {"begins": true, "height_px": HIGH, "grain": GRAIN, "steps": like.steps, "strides": {}, "times": {}, "clips": {}, "points": {}, "ways": {}}
+	var out := {"begins": true, "height_px": roundi(_tall / _grain), "grain": _grain, "steps": like.steps, "strides": {}, "times": {}, "clips": {}, "points": {}, "ways": {}}
 	var made: Array[Dictionary] = []                # each picture once: {image, feet, points}
 	var known := {}
 	for clip: String in like.clips:
@@ -130,24 +133,28 @@ func _read(from: String) -> String:
 	var tall := pivot.y - crown
 	if tall < 12:
 		return "I can not see him: his first picture is empty over the feet"
-	var k := HIGH * GRAIN / tall
-	if k > 1.15:
-		told.append("he is only %d px tall. \"height\": %d makes him sharp" % [int(tall), HIGH * GRAIN])
+	_grain = 2 if tall > HIGH * 1.75 else 1
+	var k: float = HIGH * _grain / tall
+	if k > 1.0:                                              # larger only in whole steps, or some dots are broader than others
+		k = maxf(roundf(k), 1.0)
+	elif k > 0.9:
+		k = 1.0                                              # nearly right: every dot stays as it was painted
+	_tall = tall * k
+	if _grain == 1:
+		told.append("he is %d px tall. \"height\": %d gives him twice as many dots" % [int(tall), HIGH * 2])
 	_body = Vector2i(Vector2(cell) * k)
 	_feet = pivot * k
 	for clip: String in _moves:
 		for im: Image in _moves[clip]:
 			if absf(k - 1.0) > 0.01:
-				im.resize(_body.x, _body.y, Image.INTERPOLATE_LANCZOS)
-			for y in im.get_height():                      # hard edges, as pixels have them
-				for x in im.get_width():
-					var c := im.get_pixel(x, y)
-					if c.a > 0.0 and c.a < 1.0:
-						im.set_pixel(x, y, Color(c, 1.0) if c.a > 0.5 else Color(0, 0, 0, 0))
+				_moves[clip][_moves[clip].find(im)] = _smaller(im) if k < 1.0 else _larger(im)
+	_few()
+	for clip: String in _moves:
+		_moves[clip] = _moves[clip].map(_no_lonely)
 	_dashes = _moves.has("dash")
 	var stands: Image = _moves.idle[0]
 	for y in range(int(_feet.y), -1, -1):
-		for x in range(int(_feet.x - HIGH * GRAIN * 0.12), int(_feet.x + HIGH * GRAIN * 0.12)):
+		for x in range(int(_feet.x - _tall * 0.12), int(_feet.x + _tall * 0.12)):
 			if stands.get_pixel(x, y).a > 0.5:
 				_crown = _feet.y - y
 	var lacks := LACKS.keys().filter(func(m: String) -> bool: return not _moves.has(m))
@@ -178,7 +185,7 @@ func _strike() -> void:
 	_moves.cut = all.slice(contact, last + 1)
 	_moves.rest = [_moves.cut[-1]] + all.slice(mini(last + 1, all.size() - 1)) + [_moves.idle[0], _moves.idle[mini(1, _moves.idle.size() - 1)]]      # and he stands again
 	var p: Dictionary = _find(_moves.cut[0], (_moves.cut[0] as Image).get_used_rect(), _feet, 1.0)
-	_blade = Vector2(p.tip[0] - p.hand[0], p.tip[1] - p.hand[1]).length() * GRAIN
+	_blade = Vector2(p.tip[0] - p.hand[0], p.tip[1] - p.hand[1]).length() * _grain
 
 
 ## "dash 0.4-0.7 low=0.7" -> [[move, picture, turned by, low, flipped], ...], at most as many as the phase has steps.
@@ -223,7 +230,7 @@ func _make(want: Array) -> Dictionary:
 	if turn == 0.0 and want[3] == 1.0 and not want[4]:
 		im.blit_rect(from, Rect2i(Vector2i.ZERO, _body), Vector2i(room, room))
 	else:
-		var tall := float(HIGH * GRAIN)
+		var tall := _tall
 		var hip := Vector2(0, -tall * 0.3)
 		var bends := absf(turn) < 0.75                    # he leans from the hips and his feet stay; only who falls turns as a whole
 		for y in im.get_height():
@@ -244,6 +251,130 @@ func _make(want: Array) -> Dictionary:
 	return {"image": cut, "feet": feet - Vector2(box.position) + Vector2.ONE, "points": points}
 
 
+## Whole steps: a dot becomes a square of dots.
+func _larger(im: Image) -> Image:
+	var out := im.duplicate() as Image
+	out.resize(_body.x, _body.y, Image.INTERPOLATE_NEAREST)
+	return out
+
+
+## Smaller without mixing: each dot takes the colour that covers most of its spot. What stands out from its surroundings counts three times, or eyes are lost.
+func _smaller(im: Image) -> Image:
+	var out := Image.create(_body.x, _body.y, false, Image.FORMAT_RGBA8)
+	var step := Vector2(im.get_size()) / Vector2(_body)
+	var used := im.get_used_rect()
+	for y in range(int(used.position.y / step.y), mini(ceili(used.end.y / step.y), _body.y)):
+		for x in range(int(used.position.x / step.x), mini(ceili(used.end.x / step.x), _body.x)):
+			var from := Vector2i(Vector2(x, y) * step)
+			var to := Vector2i((Vector2(x + 1, y + 1) * step).ceil()).min(im.get_size())
+			var votes := {}
+			for v in range(from.y, to.y):
+				for u in range(from.x, to.x):
+					var c := im.get_pixel(u, v)
+					c = Color(c, 1.0) if c.a > 0.5 else Color(0, 0, 0, 0)
+					var share := (minf(u + 1, (x + 1) * step.x) - maxf(u, x * step.x)) * (minf(v + 1, (y + 1) * step.y) - maxf(v, y * step.y))
+					var left := im.get_pixel(maxi(u - 2, 0), v)
+					var stands_out := c.a > 0.5 and left.a > 0.5 and absf(c.get_luminance() - left.get_luminance()) > 0.45
+					votes[c] = votes.get(c, 0.0) + share * (3.0 if stands_out else 1.0)
+			var best := Color(0, 0, 0, 0)
+			for c: Color in votes:
+				if votes[c] > votes.get(best, 0.0):
+					best = c
+			out.set_pixel(x, y, best)
+	return out
+
+
+## One small set of colours for all pictures of him: the box of all his colours is cut where it is longest, until there are enough (median cut).
+func _few() -> void:
+	var count := {}
+	for clip: String in _moves:
+		for im: Image in _moves[clip]:
+			var data := im.get_data()
+			for i in range(0, data.size(), 4):
+				if data[i + 3] > 127:
+					var c := Vector3i(data[i], data[i + 1], data[i + 2])
+					count[c] = count.get(c, 0) + 1
+	var boxes: Array[Array] = [count.keys()]
+	while boxes.size() < COLOURS[_grain]:
+		var worst := -1
+		var most := 0.0
+		var axis := 0
+		for b in boxes.size():
+			var low := Vector3i(255, 255, 255)
+			var top := Vector3i.ZERO
+			var dots := 0.0
+			for c: Vector3i in boxes[b]:
+				low = low.min(c)
+				top = top.max(c)
+				dots += count[c]
+			var long := top - low
+			if long[long.max_axis_index()] * sqrt(dots) > most and boxes[b].size() > 1:
+				most = long[long.max_axis_index()] * sqrt(dots)
+				worst = b
+				axis = long.max_axis_index()
+		if worst < 0:
+			break
+		var all: Array = boxes[worst]
+		all.sort_custom(func(p: Vector3i, q: Vector3i) -> bool: return p[axis] < q[axis])
+		var cut := all.size() / 2
+		var widest := -1
+		for i in range(1, all.size()):                       # at the widest gap near the middle, so that blue and grey do not share a box
+			var gap: int = all[i][axis] - all[i - 1][axis]
+			if gap * 4 - absi(i - all.size() / 2) * 40 / all.size() > widest:
+				widest = gap * 4 - absi(i - all.size() / 2) * 40 / all.size()
+				cut = i
+		boxes[worst] = all.slice(0, cut)
+		boxes.append(all.slice(cut))
+	var to := {}
+	for box in boxes:                                          # the colour that he has most of, never a mixed one
+		var best: Vector3i = box[0]
+		for c: Vector3i in box:
+			if count[c] > count[best]:
+				best = c
+		for c: Vector3i in box:
+			to[c] = best
+	for clip: String in _moves:
+		for n in _moves[clip].size():
+			var data: PackedByteArray = _moves[clip][n].get_data()
+			for i in range(0, data.size(), 4):
+				if data[i + 3] <= 127:
+					data[i + 3] = 0
+					continue
+				var c: Vector3i = to[Vector3i(data[i], data[i + 1], data[i + 2])]
+				data[i] = c.x
+				data[i + 1] = c.y
+				data[i + 2] = c.z
+				data[i + 3] = 255
+			_moves[clip][n] = Image.create_from_data(_moves[clip][n].get_width(), _moves[clip][n].get_height(), false, Image.FORMAT_RGBA8, data)
+
+
+## A dot whose colour none of its eight neighbours has takes the colour that most of them have; an eye is two dots or more.
+static func _no_lonely(im: Image) -> Image:
+	var out := im.duplicate() as Image
+	var used := im.get_used_rect()
+	for y in range(maxi(used.position.y, 1), mini(used.end.y, im.get_height() - 1)):
+		for x in range(maxi(used.position.x, 1), mini(used.end.x, im.get_width() - 1)):
+			var own := im.get_pixel(x, y)
+			var near := {}
+			for v in range(-1, 2):
+				for u in range(-1, 2):
+					if u != 0 or v != 0:
+						var c := im.get_pixel(x + u, y + v)
+						near[c] = near.get(c, 0) + 1
+			if not near.has(own):
+				var best: Color = near.keys()[0]
+				for c: Color in near:
+					if near[c] > near[best]:
+						best = c
+				out.set_pixel(x, y, best)
+	return out
+
+
+## The colour in the dark that a dot of the line gets from its neighbour.
+static func _dark(c: Color) -> Color:
+	return Color.from_hsv(c.h, minf(c.s * 1.15 + 0.08, 1.0), c.v * LINE)
+
+
 static func _line(im: Image) -> void:
 	var was := im.duplicate() as Image
 	var w := im.get_width()
@@ -254,13 +385,13 @@ static func _line(im: Image) -> void:
 				continue
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				if x + d.x >= 0 and x + d.x < w and y + d.y >= 0 and y + d.y < h and was.get_pixel(x + d.x, y + d.y).a > 0.5:
-					im.set_pixel(x, y, LINE)
+					im.set_pixel(x, y, _dark(was.get_pixel(x + d.x, y + d.y)))
 					break
 
 
 ## The tip is what lies farthest from his chest and is neither head nor foot; the hand is where the thing that ends there grows as broad as an arm.
 func _find(im: Image, box: Rect2i, feet: Vector2, low_: float) -> Dictionary:
-	var tall := float(HIGH * GRAIN) * low_
+	var tall := _tall * low_
 	var chest := feet + Vector2(0, -tall * 0.48)
 	var tip := chest
 	for y in range(box.position.y, box.end.y):
@@ -303,7 +434,7 @@ func _find(im: Image, box: Rect2i, feet: Vector2, low_: float) -> Dictionary:
 		for x in range(box.position.x, box.end.x):
 			if im.get_pixel(x, y).a > 0.5:
 				low = [mini(low[0], x), maxi(low[1], x)]
-	var px := func(p: Vector2) -> Array: return [snappedf((p.x - feet.x) / GRAIN, 0.1), snappedf(minf(p.y - feet.y, -1.0) / GRAIN, 0.1)]
+	var px := func(p: Vector2) -> Array: return [snappedf((p.x - feet.x) / _grain, 0.1), snappedf(minf(p.y - feet.y, -1.0) / _grain, 0.1)]
 	var foot := tall * 0.08
 	return {"tip": px.call(tip), "hand": px.call(hand), "base": px.call(hand.lerp(tip, 0.12)), "hand_l": px.call(chest.lerp(hand, 0.6)),
 		"head": px.call(Vector2(feet.x, feet.y - tall * 0.82)), "neck": px.call(Vector2(feet.x, feet.y - tall * 0.66)), "hip": px.call(Vector2(feet.x, feet.y - tall * 0.34)),
