@@ -628,7 +628,7 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 42 - | lines 102-105 | 56 tokens | Not proven
 42 - | lines 106-115 | 139 tokens | Ready prompt (step 0, any arcade recipe)
 
-43 = 43-HERO-FROM-PICTURES.md | whole file 3741 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
+43 = 43-HERO-FROM-PICTURES.md | whole file 4125 tokens | 43. A hero from pictures: one picture, cut by Python, moved by the kit
 43 §1 | lines 9-21 | 196 tokens | 1. Which way
 43 §2 | lines 22-37 | 561 tokens | 2. Way A, step by step
 43 §3 | lines 38-49 | 334 tokens | 3. Way B: a picture that is already there
@@ -636,7 +636,8 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 43 §5 | lines 64-77 | 255 tokens | 5. Faults and answers
 43 §6 | lines 78-144 | 1036 tokens | 6. Moving the hero in Godot
 43 §7 | lines 145-171 | 638 tokens | 7. When he moves and something looks wrong
-43 §8 | lines 172-176 | 169 tokens | 8. What was measured
+43 §8 | lines 172-177 | 170 tokens | 8. What was measured
+43 §9 | lines 178-190 | 383 tokens | 9. A painted 3D hero from numbers, with bones
 
 44 = 44-GODOT-TOOLS-FOR-AI.md | whole file 1385 tokens | 44. The Godot tools: how an AI sees, plays and checks a game
 44 §1 | lines 5-11 | 137 tokens | 1. The way in
