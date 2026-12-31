@@ -1,7 +1,7 @@
 # Contents: every section, its lines and its size
 
 **Do not read this whole file.** Start at AGENTS.md, then ask only for the chapter you need: `grep "^36" CONTENTS.md`. Open those lines and nothing else.
-The whole handbook is about 168,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
+The whole handbook is about 169,000 tokens; one job needs a small part of it. Sizes are estimates (4 characters = 1 token).
 Made by `node design/source/make-contents.js`. Do not edit by hand.
 
 ```
@@ -659,11 +659,12 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 45 - | lines 90-95 | 96 tokens | Not proven
 45 - | lines 96-103 | 130 tokens | Ready prompt (steps 1 to 4)
 
-47 = 47-PAINT-TO-3D-AND-PIXEL.md | whole file 1194 tokens | 47. Paint, 3D and pixels: one figure, three looks
-47 §1 | lines 7-19 | 208 tokens | 1. The secret of the painted look
+47 = 47-PAINT-TO-3D-AND-PIXEL.md | whole file 1559 tokens | 47. Paint, 3D and pixels: one figure, three looks
+47 §1 | lines 7-19 | 211 tokens | 1. The secret of the painted look
 47 §2 | lines 20-36 | 329 tokens | 2. Paint to 3D: a file with bones and moves
 47 §3 | lines 37-57 | 284 tokens | 3. Paint to pixels
 47 §4 | lines 58-66 | 96 tokens | 4. Which look for which game
-47 - | lines 67-73 | 79 tokens | Not proven
-47 - | lines 74-80 | 93 tokens | Ready prompt
+47 §5 | lines 67-88 | 362 tokens | 5. The formula of the bones, in plain words
+47 - | lines 89-95 | 79 tokens | Not proven
+47 - | lines 96-102 | 93 tokens | Ready prompt
 ```

@@ -12,7 +12,7 @@ The painted figures of the kit `paint` are true 3D bodies with paint on them. So
 |---|---|---|
 | Body | round, simple shapes; hair and cloth as pieces of their own | `figure.txt` -> `tools/pictures/pnt_make.py` |
 | Skin | the unfolded body, painted flat: colour, strokes, soft shade | `paint.webp` |
-| Bones | about 70 to 120; scarf, coat and hair have chains of their own | `figure.json`, `PntSolve`, `PntCloth` |
+| Bones | about 70 to 120; scarf, coat and hair have chains of their own (section 5) | `figure.json`, `PntSolve`, `PntCloth` |
 | Light | a warm side and a cool side, the border between them breaks on the strokes | `pnt_skin.gdshader` |
 | Face | drawn at the last moment with few clear lines, so it can be read when small | `drawn_face` in the same shader |
 | Line, rim, brush | laid over the finished picture | `pnt_line`, `pnt_show` |
@@ -63,6 +63,28 @@ Under about 60 px a small face is lost all the same: set its eyes by hand, two o
 | A 3D game, a film, a picture from any side | section 2 |
 | An arcade game of the 1990s | 40 §1-4, a first look with section 3 |
 | A figure for a 3D printer | section 2, then make scarf, hair and fingers thicker: too thin as they are. Not tried |
+
+## 5. The formula of the bones, in plain words
+
+Think of a puppet inside the body.
+
+1. **The bones hang on each other like a family.** The hips are the parent of all: hips -> belly -> chest -> neck -> head, and chest -> upper arm -> lower arm -> hand. A parent moves, and all its children go along.
+2. **The skin is glued to the bones.** Each point of it knows whose it is, up to four bones, together always 100 %. A point at the elbow is half the upper arm's and half the lower arm's: so it bends softly.
+3. **Only the bones move, the skin follows:**
+   `new place of a point = where bone A would take it x share of A + where bone B would take it x share of B + ...`
+   Elbow: `upper arm x 0.5 + lower arm x 0.5`.
+4. **What hangs loose is a chain of small bones.** Each follows the one before it a moment later: scarf, coat, hair, tail.
+5. **A move is a list of poses.** 30 times a second it says how each bone is turned. The end flows into the beginning, so a walk never stops.
+
+| Your figure | Bones |
+|---|---|
+| simple body | about 20 |
+| each finger | 2 |
+| scarf, tail, plait | 4 to 8 in a chain |
+| Remi, with fingers, eyelids, scarf | 68 |
+| Nerin, with coat, cape and long hair | 118 |
+
+**Usual faults:** an elbow that folds like paper (its points belong to one bone only: share them), a hand that stays behind (it hangs on the wrong parent), cloth that goes through the leg (the chain needs more bones, or to be pushed out: `PntCloth`).
 
 ## Not proven
 
