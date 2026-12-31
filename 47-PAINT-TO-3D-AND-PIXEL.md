@@ -2,7 +2,7 @@
 
 The painted figures of the kit `paint` are true 3D bodies with paint on them. So one figure can be a moving painting, a 3D file for any program, or a pixel hero. This chapter is the formula for each way, and the two tools that do it.
 
-![Left painted, then 96 and 48 px high; below the same two as 3D files with bones](design/arcade/paint-to-3d-and-pixel.jpg)
+![Left painted, then 96 and 48 px high; below the same two as 3D files with bones](design/arcade/paint-to-3d-and-pixel.webp)
 
 ## 1. The secret of the painted look
 
