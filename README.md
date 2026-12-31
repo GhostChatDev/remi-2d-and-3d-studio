@@ -119,6 +119,7 @@ About 15 seconds later `../my-game` holds a small whole game: a gray room, a her
 | [43-HERO-FROM-PICTURES.md](43-HERO-FROM-PICTURES.md) | One picture of a hero, cut by Python into pieces that do every move |
 | [44-GODOT-TOOLS-FOR-AI.md](44-GODOT-TOOLS-FOR-AI.md) | The tools in tools/godot: which one when, the working loop of an AI, what not to believe |
 | [45-PAINTED-DUEL-FORMULA.md](45-PAINTED-DUEL-FORMULA.md) | The formula of a whole painted duel adventure: duels won by balance, crowds, two heroes, the first minute, all with numbers |
+| [47-PAINT-TO-3D-AND-PIXEL.md](47-PAINT-TO-3D-AND-PIXEL.md) | One painted figure as a 3D file with bones and moves, or as pixel art: the formulas and two tools |
 
 ## The 33 genres
 
