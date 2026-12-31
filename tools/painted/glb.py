@@ -12,8 +12,8 @@ def turn(x=0, y=0, z=0):
     return q
 
 
-def save(path, body, picture, moves, step=1 / 30):
-    """moves: name -> (seconds, pose(t 0..1) -> {joint: (x, y, z) degrees, 'hips+': (x, y, z) metres})."""
+def save(path, body, picture, moves):
+    """moves: name -> (seconds, [pose, ...]), each pose {joint: (x, y, z) degrees or a quaternion, 'hips+': (x, y, z) metres}: bones.bake() makes them."""
     blob, views, access = bytearray(), [], []
 
     def put(a, kind, target=None, minmax=False):
@@ -31,15 +31,17 @@ def save(path, body, picture, moves, step=1 / 30):
     nodes = [{'name': n, 'translation': [float(q) for q in local[n]], **({'children': c} if (c := [names.index(k) for k in names if body.parent[k] == n]) else {})} for n in names]
     binds = np.stack([np.eye(4) for _ in names]); binds[:, 3, :3] = [-body.at[n] for n in names]
     bind = put(F(binds.reshape(-1, 16)), 'MAT4'); nodes.append({'name': 'body', 'mesh': 0, 'skin': 0}); tracks = []
-    for name, (long, pose) in moves.items():
-        n = max(2, round(long / step)); t = np.arange(n + 1) / n; poses = [pose(q) for q in t]; time = put(F(t * long), 'SCALAR', None, True); ch, sm = [], []
+    for name, (long, poses) in moves.items():
+        t = np.arange(len(poses)) / (len(poses) - 1); time = put(F(t * long), 'SCALAR', None, True); ch, sm = [], []
         for j, joint in enumerate(names):
-            keys = np.array([turn(*p.get(joint, (0, 0, 0))) for p in poses])
+            keys = np.array([q if len(q := p.get(joint, (0, 0, 0))) == 4 else turn(*q) for p in poses])
             for i in range(1, len(keys)): keys[i] *= 1 if keys[i] @ keys[i - 1] >= 0 else -1
             sm.append({'input': time, 'output': put(F(keys), 'VEC4')}); ch.append({'sampler': len(sm) - 1, 'target': {'node': j, 'path': 'rotation'}})
         sm.append({'input': time, 'output': put(F([local['hips'] + np.array(p.get('hips+', (0, 0, 0))) for p in poses]), 'VEC3')}); ch.append({'sampler': len(sm) - 1, 'target': {'node': names.index('hips'), 'path': 'translation'}})
         tracks.append({'name': name, 'samplers': sm, 'channels': ch})
-    blob.extend(b'\0' * (-len(blob) % 4)); png = open(picture, 'rb').read(); views.append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(png)}); blob.extend(png); blob.extend(b'\0' * (-len(blob) % 4))
+    blob.extend(b'\0' * (-len(blob) % 4))
+    with open(picture, 'rb') as f: png = f.read()
+    views.append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(png)}); blob.extend(png); blob.extend(b'\0' * (-len(blob) % 4))
     doc = {'asset': {'version': '2.0', 'generator': 'tools/painted'}, 'scene': 0, 'scenes': [{'nodes': [0, len(nodes) - 1]}], 'nodes': nodes, 'skins': [{'joints': list(range(len(names))), 'inverseBindMatrices': bind, 'skeleton': 0}],
            'meshes': [{'name': 'body', 'primitives': [{'attributes': at, 'indices': order, 'material': 0}]}], 'materials': [{'name': 'painted', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 1}}],
            'textures': [{'source': 0, 'sampler': 0}], 'samplers': [{'magFilter': 9729, 'minFilter': 9987}], 'images': [{'bufferView': len(views) - 1, 'mimeType': 'image/png'}], 'animations': tracks, 'accessors': access, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}]}
