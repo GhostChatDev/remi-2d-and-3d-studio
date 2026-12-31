@@ -67,16 +67,7 @@ func _ready() -> void:
 	comfort.colours(_colours)
 	add_child(GameCamera.new())
 	if GameData.STROKES:
-		var coat := CanvasLayer.new()
-		coat.layer = 0                                       # over the 3D picture, under the words
-		var glass := ColorRect.new()
-		glass.set_anchors_preset(Control.PRESET_FULL_RECT)
-		glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var brush := ShaderMaterial.new()
-		brush.shader = preload("res://game/strokes.gdshader")
-		glass.material = brush
-		coat.add_child(glass)
-		add_child(coat)
+		add_child(GameToon.strokes())
 	build()
 	if GameData.MUSIC != "":
 		SndBox.music(GameData.MUSIC)

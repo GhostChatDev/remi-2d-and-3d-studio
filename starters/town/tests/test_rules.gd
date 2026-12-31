@@ -21,6 +21,7 @@ func run() -> void:
 	check(not place.letters().is_empty() and not place.post().get("letter", false), "there are letters, and none for the post itself")
 	check("".join(place.things).count("M") == 1, "one landmark")
 	await _goes_in(place)
+	await _strokes()
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await frames(30)
@@ -114,3 +115,17 @@ func _goes_in(place: GameTown) -> void:
 	GameData.PLACE = was
 	game.queue_free()
 	await frames(3)
+
+## The switch for brush strokes does what it says: off nothing lies over the picture, on one coat does.
+func _strokes() -> void:
+	for on: bool in [false, true]:
+		GameData.STROKES = on
+		var one: Node = load("res://game/main.tscn").instantiate()
+		root.add_child(one)
+		await frames(3)
+		var coats := one.find_children("*", "ColorRect", true, false).filter(func(c: ColorRect) -> bool:
+			return c.material is ShaderMaterial and (c.material as ShaderMaterial).shader.resource_path.ends_with("strokes.gdshader"))
+		check(coats.size() == int(on), "brush strokes %s: %d coat over the picture" % ["on" if on else "off", coats.size()])
+		one.queue_free()
+		await frames(3)
+	GameData.STROKES = false

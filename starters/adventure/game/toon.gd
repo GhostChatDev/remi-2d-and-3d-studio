@@ -52,6 +52,20 @@ static func _painted(m: MeshInstance3D, line: bool) -> Material:
 	return _made[key]
 
 
+## Brush strokes over the finished 3D picture and under the words (GameData.STROKES).
+static func strokes() -> CanvasLayer:
+	var coat := CanvasLayer.new()
+	coat.layer = 0
+	var glass := ColorRect.new()
+	glass.set_anchors_preset(Control.PRESET_FULL_RECT)
+	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var brush := ShaderMaterial.new()
+	brush.shader = load("res://game/strokes.gdshader")
+	glass.material = brush
+	coat.add_child(glass)
+	return coat
+
+
 static func _join(all: Array, line: bool, paint: Dictionary) -> void:
 	var first: MeshInstance3D = all[0]
 	var key := "+".join(all.map(func(m: MeshInstance3D) -> String: return str(m.mesh.get_instance_id())))

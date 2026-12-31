@@ -14,6 +14,8 @@ const TILE: float = GameTown.T
 static var PLACE: String = "res://game/town.json"
 ## true: gray boxes without trees, faces and colours, to try a place before it is dressed. What one bumps into is the same.
 static var GRAY: bool = false
+## true: brush strokes over the finished picture, 3D only, the words stay sharp (strokes.gdshader). It costs a phone more.
+static var STROKES: bool = false
 
 const COLOURS: Dictionary = {
 	"earth": Color("#a9825c"), "stone": Color("#9aa0ab"), "foam": Color("#d8f4ff"), "low": Color("#e8f4e4"), "wood": Color("#8a5a3a"), "timber": Color("#5b3a2c"),
