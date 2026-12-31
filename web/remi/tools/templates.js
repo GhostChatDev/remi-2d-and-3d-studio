@@ -19,7 +19,7 @@ function list() {
   const home = path.join(STUDIO, 'starters');
   return fs.readdirSync(home).filter((kind) => fs.existsSync(path.join(home, kind, 'starter.json'))).map((kind) => {
     const about = JSON.parse(fs.readFileSync(path.join(home, kind, 'starter.json'), 'utf8'));
-    return { kind, label: about.label, says: about.says, three: !!about['3d'] };
+    return { kind, label: about.label || kind, says: about.says, three: !!about['3d'] };      // a start without a label still has its card
   }).sort((a, b) => a.three - b.three || (a.kind < b.kind ? -1 : 1));
 }
 
