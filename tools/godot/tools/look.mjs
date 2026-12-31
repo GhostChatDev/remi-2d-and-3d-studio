@@ -69,7 +69,7 @@ const DO = { type: 'array', items: 'string', says: 'what the hands do, as in gam
 
 export default {
   name: 'look',
-  says: 'Pictures: a scene, a move with its faults, before and after, a movie.',
+  says: 'Pictures: a scene, a move with its faults, a movie.',
   ops: {
     scene: {
       says: 'A picture of any scene, with a camera and a light of ours when it has none.',

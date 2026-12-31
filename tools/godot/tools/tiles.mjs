@@ -42,7 +42,7 @@ const LEGEND = { type: 'object', says: 'signs for tiles that say none themselves
 
 export default {
   name: 'tiles',
-  says: 'Rooms as rows of signs: ["#....#", "######"], "." is empty. set_make makes a TileSet from a sheet.',
+  says: 'Rooms as rows of signs: ["#....#", "######"], "." is empty.',
   ops: {
     set_make: {
       says: 'A TileSet from a sheet: signs, solid tiles, one-way tiles, ground that joins.',

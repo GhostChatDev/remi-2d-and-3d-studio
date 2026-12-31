@@ -6,6 +6,33 @@ As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December 
 
 **Merging into `main` changes the live page by itself** (Vercel). Use a **git clone**: the ZIP leaves out the painted heroes in `web/remi/heroes`, and without them the page cannot be built.
 
+## Stand of 31 December 2026: stopped here on purpose, go on another day
+Nothing of this is on the live page. No pull request is open for it. Each branch stands on the one before; merge from the top down, **ask the owner before each merge** (the first one changes the live page).
+
+| Branch | What is in it | State |
+|---|---|---|
+| `claude/upright-phone-1798671151` | 3D adventure on an upright phone: title and COLOURS button fit; bigger thumb buttons; `project op=rename` | done; no real phone, no `browser.cjs` |
+| `claude/finished-look-1798675181` | `GameData.LOOK = "finished"` (off by default), light test scene; `tools/sculpt/` (clay, net, bake, GLB) and the young ranger Tova | look done; Tova half done; `tools/sculpt` has no tests |
+| `claude/first-person-1798676484` | the start `first-person` (raiders and wardens, sites, shop, bots); effects from words: `library op=effects, effect, effect_look` with maneki_vfx from the shelf | done; balance not measured again after the bots' aim was lowered (before: 32 to 25 rounds) |
+| `claude/level-from-words-1798700000` | `studio op=land wish="..." name=...`: a land from one sentence for the adventure start | works, the test player walks seven lands; `op=land` itself has no test yet |
+| `claude/tide-duel-1798585291` | the game Tide Duel, kit `duel`, half a start `painted-duel` | game plays; kit has no words in CONTRACT, 42 and AGENTS |
+
+**The plan, in this order (the owner's)**
+1. Level from a sentence: a test for `op=land` (entry in `data.gd`, name taken, pick, not an adventure game); trees with snow on them.
+2. Picture to 3D with modly (MIT, github.com/lightningpixel/modly), optional: it runs on the person's own computer and needs a graphics card, API at 127.0.0.1:8765. Ask it, take the GLB, then our `blender lighten` and `bake`. Test with a made-up server. Its models have licences of their own: read each before it is named.
+3. Finish Tova: look at idle, run and blows with elbows and knees bent 90 degrees; picture of the four steps (block, clay, net, painted); points out of 10 from someone who did not build her; web build; tests for `tools/sculpt`. She stands only in the finished look; toon stays the default.
+4. A handbook chapter with what is learned below. Then places in the finished look, and proof from the running game.
+5. Before any pull request: all starter tests, `design/source` tests, `proof/run-tests.sh shelf`, `.uid` files of new tests.
+6. Then Tide Duel: `painted-duel`, words for the kit, its page anew; then the older list below.
+
+**Learned, for that chapter**
+- Compatibility renderer: the sun with a shadow is a pass of its own that is added after the change to screen colours, so the lights need smaller numbers than in Forward+ (`STRONG` in `finish.gd`). The sky's mirror picture stops at 1. With light from the sky `ambient_light_energy` does nothing; mix with `ambient_light_sky_contribution`.
+- `use_z_clip_scale` keeps a gun in the hand out of the walls. Lossy textures with mipmaps as `importer_defaults` made a web game 12 MB instead of 36.
+- Sculpting by code: the body is one clay of distances; each piece is a sheet, its rays find the outermost skin, and the same rays give block, sculpt, net and bake. Nothing fine has to be stored. Mirrored pieces share their picture. A leg must not see the other leg. Eyelids are a ring of their own.
+- A small machine speaks better through few tools: the list that an app reads has at most 14,000 characters, so new things go into a tool that is there.
+- Effects: one shape leads, the hit is there in 1 to 3 frames, is held, and goes faster than one thinks.
+- Lands: throw dice, then walk it. What can not be walked, or whose goal is not seen, is thrown away before anybody looks at it.
+
 ## Rules that hold
 - The owner decides what is merged. Small pull requests, with pictures and an honest "not checked". Say in each whether merging changes the live page.
 - "Limit your task to 3. Finished first before moving to other task." Before you begin look at the open pull requests and branches: several agents work here.

@@ -58,21 +58,21 @@ Ask `help` for the keys: the lists that the apps get are short on purpose. `help
 <!-- tools: made by table.mjs -->
 | Tool | For what | Ops; (r) runs code of the game |
 |---|---|---|
-| `help` | All about a tool or an op, with an example. Ask it before you guess. | tool, op |
+| `help` | All about a tool or an op. Ask it before you guess. | tool, op |
 | `handbook` | How to make a good game. Ask routes; read only those. | find, read, routes |
-| `studio` | Makes a new game that plays, checks it, adds kits and foes. | kinds, new (r), check (r), add (r), kits, kit_add, shelf, shelf_add (r) |
+| `studio` | Makes a new game that plays, checks it, adds kits and foes. | kinds, new (r), check (r), add (r), land (r), kits, kit_add, shelf, shelf_add (r) |
 | `project` | Settings, keys, autoloads, files, text search, import, export. | info, get, set, inputs, input_set, input_remove, autoload_set, autoload_remove, files, search, rename, import (r), broken (r), exports, export (r) |
 | `script` | GDScript and shaders. check after every change: all errors in seconds. outline before you read a file. | check (r), outline, uses, rename (r) |
 | `docs` | The manual of this Godot, when you are not sure of a name. | class, member, search |
 | `scene` | Scenes: look, build, change, check. Steps are like {"do":"add","type":"Sprite2D","name":"Body","in":"Hero","set":{"position":[0,-8]}}. | tree, get, new (r), edit (r), check (r) |
 | `resource` | Resources (.tres): materials, themes, curves, your classes. For one scene only: scene op=edit. | kinds (r), get, new (r), set (r), frames (r), theme (r), gradient (r), curve (r), noise (r), material (r), shader_material (r) |
 | `animation` | Animations of an AnimationPlayer or of a library (.tres). A track: {"node":"Hero/Body","prop":"position","keys":[[0,[0,0]],[0.2,[0,-4],"out"]]}. | list, get, make (r), set (r), remove (r), check (r) |
-| `tiles` | Rooms as rows of signs: ["#....#", "######"], "." is empty. set_make makes a TileSet from a sheet. | set_make (r), paint (r), read (r), autotile (r) |
+| `tiles` | Rooms as rows of signs: ["#....#", "######"], "." is empty. | set_make (r), paint (r), read (r), autotile (r) |
 | `asset` | Pictures, sounds, models: facts, import settings, colours, cells of a sheet. | info, slice, palette, import_get (r), import_set (r) |
 | `library` | Ready surfaces, skies, models (CC0), and effects to make your own. | find, get (r), effects, effect, effect_look (r) |
 | `blender` | 3D models: from a recipe, facts, .glb, lighter, shade, sheet. | info, look, make, convert, lighten, bake, sheet, run (r) |
 | `game` | Plays the game as a player does. It waits between calls. | start (r), stop, state, step (r), input (r), until (r), tree (r), get (r), set (r), call (r), eval (r), shot (r), strip (r), ui (r), click (r), scene (r), perf (r), record, replay (r), errors |
-| `look` | Pictures: a scene, a move with its faults, before and after, a movie. | scene (r), move (r), moves (r), compare, movie (r) |
+| `look` | Pictures: a scene, a move with its faults, a movie. | scene (r), move (r), moves (r), compare, movie (r) |
 | `test` | Runs the tests: what is red and why. playtest: is it too hard, and where? | list, run (r), playtest (r) |
 | `editor` | The Godot editor a person has open, only when they ask. | on, off, state, selection, open_scene (r), reload (r), edit (r), undo (r), save (r), shot |
 <!-- end of tools -->

@@ -42,7 +42,7 @@ function run(ctx, { tool: name, op }) {
 
 export default {
   name: 'help',
-  says: 'All about a tool or an op, with an example. Ask it before you guess.',
+  says: 'All about a tool or an op. Ask it before you guess.',
   anywhere: true,
   args: { tool: { type: 'string', says: 'name of a tool, or story: a whole small room made with them' }, op: { type: 'string', says: 'one of its ops' } },
   example: { tool: 'handbook', op: 'read' },

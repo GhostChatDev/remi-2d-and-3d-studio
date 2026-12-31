@@ -13,4 +13,4 @@
 | `LOOK` "toon" to "finished" | like an animated film: soft studio light, metal that mirrors, a model keeps its own pictures. See it: `tools/light.gd` |
 | `ISLE` "isles" to "tower" or "village" | another land |
 
-A new island: copy one in `ISLES`, paint numbers into `land`, put a `f`, some `o` and a `C` into `things`. A step up of 1 he can jump, 2 he can not. A gap of one square of water he can jump.
+A new island: copy one in `ISLES`, paint numbers into `land`, put a `f`, some `o` and a `C` into `things`. A step up of 1 he can jump, 2 he can not. A gap of one square of water he can jump. Or say it in a sentence: `node <studio>/tools/godot/cli.mjs studio land wish="a snowy village, a high tower, the way goes round" name=white_peak` writes such a land, walked to its end, with a picture.

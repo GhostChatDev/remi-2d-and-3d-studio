@@ -10,6 +10,11 @@ var lowest: float = -1.2                # here is the water
 var sea: MeshInstance3D = null
 
 
+## A land may have its own ground: "tones": {"grass": Color("#e6eef5")} is snow.
+static func tone(what: String) -> Color:
+	return GameData.ISLES[GameData.ISLE].get("tones", {}).get(what, GameData.COLOURS[what])
+
+
 static func height(x: int, z: int) -> float:
 	if z < 0 or z >= GameData.LAND.size() or x < 0 or x >= GameData.LAND[z].length() or not GameData.LAND[z][x].is_valid_int():
 		return DEEP
@@ -67,7 +72,7 @@ func _ground() -> void:
 		var before := mesh.get_surface_count()
 		(tool[what] as SurfaceTool).commit(mesh)
 		if mesh.get_surface_count() > before:
-			mesh.surface_set_material(before, GameToon.of((GameData.COLOURS.grass as Color).darkened(0.1) if what == "edge" else GameData.COLOURS[what], "", false))
+			mesh.surface_set_material(before, GameToon.of(tone("grass").darkened(0.1) if what == "edge" else tone(what), "", false))
 	var shown := MeshInstance3D.new()
 	shown.mesh = mesh
 	add_child(shown)
@@ -125,7 +130,7 @@ func _grass() -> void:
 	head.height = 0.08
 	head.radial_segments = 6
 	head.rings = 2
-	for one: Array in [[blade, tufts, (GameData.COLOURS.grass as Color).darkened(0.16)], [head, flowers, Color("#fff2a8")]]:
+	for one: Array in [[blade, tufts, tone("grass").darkened(0.16)], [head, flowers, Color("#fff2a8")]]:
 		var many := MultiMesh.new()
 		many.transform_format = MultiMesh.TRANSFORM_3D
 		many.mesh = one[0]

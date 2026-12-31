@@ -3,8 +3,10 @@ import { existsSync, readFileSync, readdirSync, realpathSync, rmSync } from 'nod
 import { join, resolve } from 'node:path';
 import { store } from '../lib/files.mjs';
 import { blank, wasImported } from '../lib/godot.mjs';
+import { pictureFile } from '../lib/live_start.mjs';
 import { copyIn, hash, kitsOf, KITS, withNeeds } from '../lib/kits.mjs';
-import { Misread, Refusal, meant } from '../lib/words.mjs';
+import { drawn, lands } from '../lib/wish.mjs';
+import { Misread, Refusal, count, meant } from '../lib/words.mjs';
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const facts = (project) => (existsSync(join(project, 'studio.json')) ? json(join(project, 'studio.json')) : { kits: {}, slow: [] });
@@ -47,6 +49,33 @@ function add(ctx, { what, name, like }) {
   const own = join(ctx.project, 'tools', 'studio.gd');
   if (!existsSync(join(ctx.project, 'game', 'cast.gd'))) throw new Refusal('This game has no game/cast.gd. It works in a new side-action game.');
   return command(ctx, own, [what, name, ...(like ? [like] : [])], ctx.project, ctx.project);
+}
+
+const list = (rows) => `[\n${rows.map((r) => `\t\t\t"${r}",`).join('\n')}\n\t\t]`;
+const INTO = 'const ISLES: Dictionary = {\n', PLAYED = /static var ISLE: String = "\w*"/;
+
+/** A sentence becomes a land of an adventure game. Which way it takes is thrown with dice and then walked: only what can be reached is shown. */
+async function land(ctx, { wish, name, pick = 1 }) {
+  const file = join(ctx.project, 'game', 'data.gd'), text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  if (!text.includes(INTO) || !PLAYED.test(text) || !existsSync(join(ctx.project, 'tools', 'land.gd'))) throw new Refusal('This game has no lands like that. It works in a new adventure game: studio op=new kind=adventure.');
+  if (!/^[a-z][a-z0-9_]*$/.test(name)) throw new Misread('name is small letters, digits and _, like "white_peak".');
+  if (new RegExp(`^\\t"${name}": \\{`, 'm').test(text)) throw new Refusal(`There is a land "${name}" already in game/data.gd. Take another name.`);
+  const three = lands(wish), one = three[pick - 1];
+  if (!one) throw new Refusal(three.length ? `There are ${three.length} for these words, not ${pick}.` : 'No land for these words could be walked to its end. Say it in other words.');
+  const colours = Object.entries(one.tones).map(([k, v]) => `"${k}": Color("${v}")`).join(', ');
+  const entry = `\t"${name}": {"says": "${one.says}", "sky": "${one.sky}",${colours ? ` "tones": {${colours}},` : ''}\n\t\t"land": ${list(one.land)},\n\t\t"things": ${list(one.things)}},\n`;
+  store(file, text.replace(INTO, () => INTO + entry).replace(PLAYED, `static var ISLE: String = "${name}"`));
+  const tell = (l) => `${count(l.facts.squares, 'step')} of 2 m on foot, ${l.facts.around.toFixed(1)} times as far as a bird; ${l.facts.climb} up; ${count(l.facts.gaps, 'jump')} over water; ${count(l.facts.foes, 'foe')}; the light ${l.facts.seen ? 'is seen' : 'can NOT be seen'} from the beginning; chest ${l.facts.chest < 0 ? 'NOT on foot' : `after ${l.facts.chest}`}`;
+  const picture = pictureFile(ctx, '', 'land');
+  let shown = '';
+  try {
+    await ctx.imported();
+    const said = await ctx.godot(['--resolution', '1280x720', '-s', 'res://tools/land.gd', '--', `isle=${name}`, `to=${picture}`], { project: ctx.project, screen: true, limit: 120_000 });
+    if (!existsSync(picture)) shown = `\nNo picture came: ${said.text.slice(-300)}`;
+  } catch (e) { shown = `\nNo picture: ${e.message}`; }
+  return { text: [`"${name}" is in game/data.gd and is the one that is played (ISLE). Heard in your words: ${one.heard.join(', ') || 'nothing I know, so it is a land like any other'}.`, tell(one), drawn(one),
+    ...three.map((l, i) => (l === one ? '' : `pick=${i + 1}: ${tell(l)}`)).filter(Boolean),
+    `P hero, 1 2 3 the way, G the light, f foe, o coin, T tree, H house, L lantern, C chest, B barrel; the numbers else are heights. Change any sign by hand. Then let the test player walk it: test op=run words=play${shown}`].join('\n'), pictures: shown ? [] : [picture] };
 }
 
 function kits(ctx) {
@@ -115,6 +144,12 @@ export default {
       says: 'One more foe or hero.',
       args: { what: { type: 'string', says: 'foe or hero', one_of: ['foe', 'hero'], required: true }, name: { type: 'string', says: 'the new one', required: true }, like: { type: 'string', says: 'foe: flyer, shooter; hero: a weapon' } },
       example: { what: 'foe', name: 'bat', like: 'flyer' }, runs: true, run: add,
+    },
+    land: {
+      says: 'Adventure games: a land out of one sentence, with a way that was walked, foes, coins, light, and a picture.',
+      more: 'It hears: snow, desert, forest; village; tower, mountain; islands, jumps; round, straight; night, evening; calm, few or many foes; small, large; a hidden chest. The same sentence gives the same three lands. It is a gray box to go on from: LOOK at the picture, then change signs in game/data.gd.',
+      args: { wish: { type: 'string', says: 'the sentence, in English', required: true }, name: { type: 'string', says: 'of the land', required: true }, pick: { type: 'integer', says: 'the first if not said', min: 1, max: 3 } },
+      example: { wish: 'a snowy village, a high tower one sees from the beginning, the way goes round, few foes', name: 'white_peak' }, runs: true, run: land,
     },
     kits: { says: 'Our tested building blocks, what they need, and which ones this game has.', args: {}, example: {}, reads: true, run: kits },
     kit_add: { says: 'Copies a kit into kit/, with the ones it needs.', args: { kit: WHICH }, example: { kit: 'look' }, run: kitAdd },

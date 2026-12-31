@@ -44,4 +44,6 @@ func _wins(isle: String) -> void:
 	var hero := GameMain.hero
 	print("the bot: %s: %.1f s, %d hearts, %d coins, at %s, did %s" % [isle, n / 60.0, hero.hp, hero.coins, hero.position.round(), hero.did])
 	check(game.mode == "won", "%s: it reaches the light in less than a minute and a half" % isle)
-	check(hero.did.has("jump") and hero.did.has("cut_1"), "%s: it had to jump and to fight" % isle)
+	check(hero.did.has("jump"), "%s: it had to jump" % isle)
+	if game.land.spots.has("f"):                                 # a land may be calm
+		check(hero.did.has("cut_1"), "%s: it had to fight" % isle)

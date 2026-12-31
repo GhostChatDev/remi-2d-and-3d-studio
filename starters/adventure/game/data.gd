@@ -18,7 +18,7 @@ static var FOE: Dictionary = {"hp": 4, "speed": 2.6, "sees": 9.0, "near": 2.0, "
 
 const TILE: float = 2.0
 const STEP: float = 1.0
-## Three lands. land: seen from above, one sign is a square of TILE metres; 0..9: ground so many steps of STEP high, ~ water. One row lies one square nearer to us than the row before.
+## The lands. land: seen from above, one sign is a square of TILE metres; 0..9: ground so many steps of STEP high, ~ water. One row lies one square nearer to us than the row before.
 ## things: what stands on it, the same squares. P hero, f foe, G the light he wants, o coin, T tree, H house, B barrel (breaks), C chest (opens), L lantern, . nothing. 1 2 3 ...: the way the test player walks.
 const ISLES: Dictionary = {
 	"isles": {"says": "two islands and a jump between them",
@@ -128,7 +128,7 @@ const SKIES: Dictionary = {
 	"day": {"down": -50.0, "round": -40.0, "sun": Color("#fff4e0"), "top": Color("#7fc0e2"), "low": Color("#e8f4e4"), "water": Color("#3f9fd0"), "lamps": 0.0},
 	"evening": {"down": -20.0, "round": -62.0, "sun": Color("#ffbe8a"), "top": Color("#6f6fb4"), "low": Color("#ffc890"), "water": Color("#5a78b4"), "lamps": 0.8},
 	"night": {"down": -42.0, "round": 35.0, "sun": Color("#7f93d8"), "top": Color("#141c44"), "low": Color("#39508c"), "water": Color("#22396c"), "lamps": 1.5}}
-static var SKY: String = "day"
+static var SKY: String = ISLES[ISLE].get("sky", "day")      # a land may bring its own
 ## How everything is drawn. "toon": flat tones and a thin dark line. "finished": like an animated film; a model keeps its own pictures (colour, normal,
 ## roughness, metal, shade), in soft studio light (finish.gd).
 static var LOOK: String = "toon"
