@@ -188,3 +188,7 @@ Real screenshots from Godot: the same wanderer, fox and tower, built from code i
 ## How the pictures were made
 
 Every picture is drawn with code on an HTML canvas (no image files, no AI pictures). The code is in [design/source](design/source); [design/source/README.md](design/source/README.md) says how to render: `node render.js g 05` redraws genre 5, `node render.js s 12` redraws style 12 (needs Node and Playwright with Chromium).
+
+## Licence
+
+What you may do with this studio: [LICENSE](LICENSE). The games you make with it are yours. Parts of other people keep their own licences, which lie beside them, for example in `shelf/`, `tools/web/` and `web/world/`.
