@@ -480,13 +480,13 @@ Made by `node design/source/make-contents.js`. Do not edit by hand.
 28 §9 | lines 80-83 | 71 tokens | 9. Tests (tests/test_art.gd, tests/test_show.gd)
 28 - | lines 84-93 | 120 tokens | Ready prompt (step 8)
 
-29 = 29-3D-GENRES-AND-LEVELS.md | whole file 1381 tokens | 29. 3D genres and levels: twelve kinds of 3D game, and how big things are
+29 = 29-3D-GENRES-AND-LEVELS.md | whole file 1515 tokens | 29. 3D genres and levels: twelve kinds of 3D game, and how big things are
 29 §1 | lines 5-25 | 469 tokens | 1. Twelve 3D genres
 29 §2 | lines 26-43 | 209 tokens | 2. How big is everything?
 29 §3 | lines 44-55 | 243 tokens | 3. Leading people through depth
-29 §4 | lines 56-63 | 120 tokens | 4. Build a level in five passes
-29 §5 | lines 64-70 | 127 tokens | 5. Tools in Godot
-29 - | lines 71-80 | 145 tokens | Ready prompt (step 5, 3D)
+29 §4 | lines 56-65 | 254 tokens | 4. Build a level in five passes
+29 §5 | lines 66-72 | 127 tokens | 5. Tools in Godot
+29 - | lines 73-82 | 145 tokens | Ready prompt (step 5, 3D)
 
 30 = 30-3D-INTERFACE-SOUND-AND-SPEED.md | whole file 1132 tokens | 30. 3D interface, sound and speed: what to add to 12, 05 and 08 when the game has depth
 30 §1 | lines 5-15 | 264 tokens | 1. Interface

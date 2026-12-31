@@ -61,6 +61,8 @@ These follow from the measured hero in 21 (1.8 m tall, 5 m/s, jump 1.2 m high, 0
 4. **Dress it:** real models in the same places, **collisions unchanged**. `Yard.dressed = false` still shows our boxes, and all movement tests give the same numbers with and without art.
 5. **Light** (27), then sound (30).
 
+**A town from a sentence** (`starters/town`, `studio.gd -- place "a snowy village by a river"`) does passes 1, 2 and 4 by itself: it throws 24 plans, measures each (new ways, hero in the picture, landmark in the picture, ups and bridges), sends a walker that can not jump through the best in gray boxes, and shows three that differ as a map. Learned there: measure what is **on the screen**, not what a free line of sight allows. The first camera (38 degrees down) never showed the tower that the measure called "seen"; 27 degrees does.
+
 ## 5. Tools in Godot
 
 - `CSGBox3D` and friends for gray boxes; turn them into meshes before you ship.
