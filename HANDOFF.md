@@ -32,6 +32,14 @@ As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December 
 - Merging touches the live 3D page a little: its game is the start `adventure`, whose `actor.gd` and `toon.gd` changed (our own bodies pass through unchanged) and which has the new `guest.gd`. Compared on 31 December: both pages built, the 3D game photographed 60 times with a fixed clock (four heroes, all moves, three lands, day to night, three looks): 58 pictures the same to the last pixel, two differ in one point by 1 of 255.
 - Not checked: a real phone, a real photograph of a sketch, sound by ear, a person playing. Not read, for want of access: hd2d-world-builder and Nyxera0x/blueprint, whose licence is therefore not checked either; nothing of them is in here.
 
+## Plans for every kind of 2D game (31 December)
+- **Chapter 48**: a plan with a ready prompt for 44 kinds. `handbook routes game="farming"` finds one by plain words, also with typing errors. Each was checked against the files; seven were tried by an AI that had only the prompt, and gave small games that play.
+- **Starts `blank`** (an empty 2D game that runs) and **`platform`** (run and jump, nobody fights). Pictures of the name hero are worn at once.
+- **3D as the helper of 2D**: `tools/pictures/sprites.mjs` turns a 3D body or a still thing into flat pictures, pixel or painted, from all sides. It is also in every new game.
+- A song that a game makes from the text of kit `sound` no longer counts as a change of the kit.
+- **Studio Light** (GhostChatDev/remi-studio-light) takes all of this from here: `node tools/make_light.mjs --from <this studio>` there.
+- Not checked: a real phone, sound by ear, most of the 44 plans as a finished game.
+
 ## The whole plan at a glance
 
 | | Step | It is done when |
