@@ -8,6 +8,7 @@
 	"songs": ["blade", "boss", "fight_1", "fight_2", "menu", "town"],
 	"slow": ["test_look_film"],
 	"long": [],
+	"alone": ["test_street_online"],
 	"plain": [
 		["scripts/str_title.gd", "var s := SprBig.picture(\"LANTERN ROW\", 4, \"gold\").get_size()", "var s := SprBig.picture(Launcher.title_name(), Launcher.title_size(), \"gold\").get_size()"],
 		["scripts/str_title.gd", "SprBig.text(on, \"LANTERN ROW\", at + Vector2(0, lift), 4, \"gold\", 0.5)", "SprBig.text(on, Launcher.title_name(), at + Vector2(0, lift), Launcher.title_size(), \"gold\", 0.5)"],
