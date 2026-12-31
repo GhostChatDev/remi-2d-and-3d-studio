@@ -22,7 +22,8 @@ Nothing of this is on the live page. No pull request is open for it. Each branch
 2. Picture to 3D with modly (MIT, github.com/lightningpixel/modly), optional: it runs on the person's own computer and needs a graphics card, API at 127.0.0.1:8765. Ask it, take the GLB, then our `blender lighten` and `bake`. Test with a made-up server. Its models have licences of their own: read each before it is named.
 3. Finish Tova: look at idle, run and blows with elbows and knees bent 90 degrees; picture of the four steps (block, clay, net, painted); points out of 10 from someone who did not build her; web build; tests for `tools/sculpt`. She stands only in the finished look; toon stays the default.
 4. A handbook chapter with what is learned below. Then places in the finished look, and proof from the running game.
-5. Before any pull request: all starter tests, `design/source` tests, `proof/run-tests.sh shelf`, `.uid` files of new tests.
+5. **Red now:** `design/source/archive.test.js`: a copy of the studio is 48.4 MB, at most 40 are allowed (102 others pass). Look at what the new branches brought (pictures and models of `first-person`, Tova): make them smaller or leave them out of the copy with a line in `.gitattributes`. Do not just raise the limit.
+   Before any pull request: all starter tests, `design/source` tests, `proof/run-tests.sh shelf`, `.uid` files of new tests.
 6. Then Tide Duel: `painted-duel`, words for the kit, its page anew; then the older list below.
 
 **Learned, for that chapter**
