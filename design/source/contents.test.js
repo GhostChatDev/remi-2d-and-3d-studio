@@ -80,7 +80,11 @@ test('a new project is one command: AGENTS.md begins with it, and every page tha
 
 test('the AGENTS.md that a new game gets is short, and the sections it sends to exist', () => {
   for (const kind of fs.readdirSync(path.join(ROOT, 'starters'), { withFileTypes: true }).filter((d) => d.isDirectory())) {
-    const page = fs.readFileSync(path.join(ROOT, 'starters', kind.name, 'AGENTS.md'), 'utf8');
+    // A template may take the page of the start it is made `from`, filled with its own words, as tools/studio.gd does.
+    const about = JSON.parse(fs.readFileSync(path.join(ROOT, 'starters', kind.name, 'starter.json'), 'utf8'));
+    const own = path.join(ROOT, 'starters', kind.name, 'AGENTS.md');
+    const page = fs.readFileSync(fs.existsSync(own) ? own : path.join(ROOT, 'starters', about.from, 'AGENTS.md'), 'utf8').replace('{{read}}', about.read).replace('{{says}}', about.says)
+      .replace('{{where}}', (about.where ?? []).map((row) => `| ${row.join(' | ')} |`).join('\n'));
     assert.ok(page.length <= 2950, `${kind.name}: ${page.length} characters, and the name of the game comes on top`);
     const jobs = page.slice(page.indexOf('## Next jobs')).split('\n').filter((l) => /^\| (?!Job \|)\w/.test(l));
     assert.ok(jobs.length >= 4, `${kind.name}: ${jobs.length} jobs`);

@@ -1,0 +1,13 @@
+{
+	"label": "3D fighter",
+	"3d": true,
+	"says": "3D fighter: side steps, strings, juggles, three places, lessons, training, a story, two players.",
+	"from": "fighter",
+	"game": "arena",
+	"kits": ["fight", "net", "rig", "sound", "test", "touch"],
+	"where": [["Who fights", "`scripts/arn_cast.gd`, `data/`"], ["Places", "`stages/`"], ["Story, ladder", "`data/story.json`, `scripts/arn_ladder.gd`"], ["The camera", "`scripts/arn_camera.gd`"]],
+	"read": "32 §1-6, 33 §1-4",
+	"songs": ["boss", "castle", "fight_1", "fight_2", "menu", "town"],
+	"slow": [],
+	"long": []
+}

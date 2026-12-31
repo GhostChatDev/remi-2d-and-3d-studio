@@ -1,0 +1,12 @@
+{
+	"label": "Combo action",
+	"says": "Combo action against crowds: strings with other endings, launcher, air combos, waves. Gray boxes.",
+	"from": "fighter",
+	"game": "reed_yard",
+	"kits": ["action", "combo", "look", "pic", "sound", "test", "touch"],
+	"where": [["Waves", "`data/waves.json`"], ["Combos, sparks, foes", "copies of `kit/combo/data/`, named in `scripts/reed_book.gd`"], ["Words", "`data/words.json`"], ["The place behind", "`scripts/reed_yard_picture.gd`"]],
+	"read": "18 recipe 3, 45 §1-3, 36 §1-2",
+	"songs": ["blade", "menu", "town"],
+	"slow": [],
+	"long": []
+}
