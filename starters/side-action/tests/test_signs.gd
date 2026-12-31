@@ -32,7 +32,7 @@ func _try(id: String) -> void:
 	game.start()
 	var hero := game.room.hero
 	var far: bool = GameArmory.SIGNS[id].has("wave")
-	var foes: Array = [game.room.foes[0], game.room.foes[1]]
+	var foes: Array = preload("foes.gd").at_least(game.room, 2)
 	for i in 2:
 		var foe: GameFoe = foes[i]
 		foe.data = foe.data.merged({"hp": 500, "sight": -1, "weight": 9.0}, true)

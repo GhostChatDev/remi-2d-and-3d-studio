@@ -28,7 +28,7 @@ func _begin(away: float = 52.0) -> void:
 	await frames(20)
 	game.start()
 	hero = game.room.hero
-	for f: GameFoe in game.room.foes.slice(1):
+	for f: GameFoe in preload("foes.gd").at_least(game.room, 1).slice(1):
 		f.queue_free()
 	foe = game.room.foes[0]
 	game.room.foes.assign([foe])
