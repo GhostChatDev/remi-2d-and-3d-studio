@@ -15,6 +15,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (IN_SHADOW_PASS) discard;      // ink throws no shadow
 	if (open > 0.0) {
 		vec3 at = (VIEW_MATRIX * vec4(hero, 1.0)).xyz;
 		if (VERTEX.z > at.z + 0.7 && length(VERTEX.xy / -VERTEX.z - at.xy / -at.z) * -at.z < open) discard;

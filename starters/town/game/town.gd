@@ -5,7 +5,7 @@ extends RefCounted
 ##   land    0..9 ground so many steps high, ~ water, ^ v < > stairs that go up that way (^ away from us), = a bridge
 ##   floor   . grass, : a way, # the square
 ##   things  T tree, L lantern, B barrel, b bench, W well, S stall, M the landmark (its north-west square of 2 x 2), N somebody who knows the way, o coin, Y a boat (on the water)
-##   houses  x, z its north-west square, w and d how many squares wide and deep, face (s e w) where its door is, who lives there
+##   houses  x, z its north-west square, w and d how many squares wide and deep, face (s e w) where its door is, who lives there, plan a file of kit/home for one that is walked into
 
 const T: float = 2.0                     # metres, a square
 const STEP: float = 1.0                  # metres, a step of the land

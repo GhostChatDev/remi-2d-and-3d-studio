@@ -349,6 +349,8 @@ func _green() -> void:
 			if _high(p) == DEEP or _floor(p) != "." or GameTown.UP.has(_sign(p)):
 				continue
 			var inside := Rect2i(Vector2i.ZERO, place.size).has_point(p)
+			if place.houses.any(func(one: Dictionary) -> bool: return Rect2i(one.x, one.z, one.w, one.d).has_point(p)):
+				continue
 			var h := _high(p)
 			if not inside and rnd.randf() < 0.20 * clampf(1.4 - _outside(p) / 26.0, 0.0, 1.0):
 				trees.append(Transform3D(Basis.from_euler(Vector3(0, rnd.randf() * TAU, 0)).scaled(Vector3.ONE * rnd.randf_range(0.9, 1.4)), Vector3((x + rnd.randf()) * T, h, (z + rnd.randf()) * T)))

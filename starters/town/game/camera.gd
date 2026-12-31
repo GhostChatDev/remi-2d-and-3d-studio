@@ -45,4 +45,4 @@ func hidden() -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(hero.global_position + Vector3(0, 1.0, 0), global_position)
 	ray.exclude = [hero.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
-	return not hit.is_empty() and (hit.collider is GameHouse or hit.collider is GameStuff)
+	return not hit.is_empty() and (hit.collider is GameHouse or hit.collider is GameStuff or hit.collider.get_parent() is HomHouse and hit.collider.get_parent().top.visible)

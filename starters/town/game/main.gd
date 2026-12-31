@@ -86,8 +86,9 @@ func _set_light() -> void:
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL      # everything is painted once more for the shadow, not four times
 	_sun.directional_shadow_max_distance = 42.0
-	_sun.shadow_bias = 0.12
-	_sun.shadow_normal_bias = 3.0
+	RenderingServer.directional_shadow_atlas_set_size(2048 if OS.has_feature("mobile") or OS.has_feature("web") else 4096, false)      # 32 bits: with 16 the shadow under the eaves has teeth
+	_sun.shadow_bias = 0.05
+	_sun.shadow_normal_bias = 1.5
 	var e := Environment.new()
 	e.background_mode = Environment.BG_SKY
 	e.sky = Sky.new()

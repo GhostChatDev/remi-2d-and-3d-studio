@@ -15,8 +15,12 @@ func run() -> void:
 	for h: Dictionary in place.houses:
 		check(seen.has(GameTown.door(h)), "one gets to the door of %s on foot" % h.who)
 		check(place.squares(h).all(func(p: Vector2i) -> bool: return place.level(p) == place.level(GameTown.door(h))), "the house of %s stands even" % h.who)
+	for h: Dictionary in place.houses:
+		if h.has("plan"):
+			_fits(h)
 	check(not place.letters().is_empty() and not place.post().get("letter", false), "there are letters, and none for the post itself")
 	check("".join(place.things).count("M") == 1, "one landmark")
+	await _goes_in(place)
 	game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await frames(30)
@@ -74,3 +78,39 @@ func run() -> void:
 		check(hero.moves.has_animation(clip), "the hero has the move %s" % clip)
 	check(hero.model.find_children("arm_*", "MeshInstance3D", true, false).is_empty(), "nobody in this town carries a blade")
 	game.queue_free()
+
+
+## A house with a plan of its own is a house, and it is no larger than its squares.
+func _fits(h: Dictionary) -> void:
+	var plan := HomPlan.read(FileAccess.get_file_as_string(h.plan))
+	check(plan.problems().is_empty(), "the plan of %s is a house %s" % [h.who, plan.problems()])
+	var squares := Vector2(h.d, h.w) if h.face != "s" else Vector2(h.w, h.d)
+	check(Vector2(plan.size - Vector2i.ONE) * plan.cell <= squares * GameTown.T, "it has room on its squares")
+	check(plan.doors().any(func(p: Vector2i) -> bool: return p.y == plan.size.y - 1), "its front door is in its lowest wall")
+
+
+## The post gets a plan here: he walks in by the door and the roof goes.
+func _goes_in(place: GameTown) -> void:
+	var town: Dictionary = place.data.duplicate(true)
+	var file := FileAccess.open("user://hut.txt", FileAccess.WRITE)
+	file.store_string("cell 0.9\n#W###\n#   #\n#   #\n##D##\n" if town.houses[0].face == "s" and int(town.houses[0].w) % 2 else "cell 0.9\n#W###\n#   #\n#   #\n#D###\n")
+	file.close()
+	town.houses[0].plan = "user://hut.txt"
+	FileAccess.open("user://with_plan.json", FileAccess.WRITE).store_string(JSON.stringify(town))
+	var was := GameData.PLACE
+	GameData.PLACE = "user://with_plan.json"
+	game = load("res://game/main.tscn").instantiate()
+	root.add_child(game)
+	await frames(30)
+	_fits(town.houses[0])
+	game.start()
+	var hero := GameMain.hero
+	var out: Vector2i = GameTown.FACE[town.houses[0].face]
+	var goal := hero.position - Vector3(out.x, 0, out.y) * 2.6
+	hero.control = func() -> Dictionary: return hold.merged({"way": Vector2(goal.x - hero.position.x, goal.z - hero.position.z).limit_length(1.0)}, true)
+	await frames(90)
+	var home: HomHouse = game.land.find_children("*", "HomHouse", true, false)[0]
+	check(home.holds(hero.global_position) and not home.top.visible, "he goes into the house with a plan, and the roof goes away")
+	GameData.PLACE = was
+	game.queue_free()
+	await frames(3)

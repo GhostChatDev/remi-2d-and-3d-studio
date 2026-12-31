@@ -10,6 +10,7 @@
 | one house, tree or street of the town | the signs in `game/town.json`; what each means: `game/town.gd`. Then `check` |
 | how towns are thrown and judged | `tools/plan.gd`; the words it hears: `tools/wish.gd` |
 | how houses look | `game/house.gd`: boxes and slopes. The well, stalls, boats, the landmark: `game/stuff.gd` |
+| a house one walks into, from a sketch | `godot --headless -s kit/home/tools/house.gd -- sketch=plan.png wide=5 out=homes/mill`, mend `homes/mill.txt`, then `"plan": "res://homes/mill.txt"` in its line of `game/town.json` |
 | ground, stairs, bridges, streets | `game/land.gd` |
 | who lives there, what they say | `FOLK`, `THANKS`, `WORDS` in `game/data.gd`; the way they describe: `hint()` in `game/main.gd` |
 | the tones | `game/toon.gd`, `game/house.gdshader` |
