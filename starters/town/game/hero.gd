@@ -37,20 +37,25 @@ func _ready() -> void:
 
 ## A bag for the letters, at his side.
 func _bag() -> void:
-	var bones: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
-	var hang := BoneAttachment3D.new()
-	bones.add_child(hang)
-	for i in bones.get_bone_count():
-		if bones.get_bone_name(i).to_lower() in ["hips", "pelvis", "root_hips", "hip"]:
-			hang.bone_idx = i
-	var rest := bones.get_bone_global_rest(maxi(hang.bone_idx, 0)).affine_inverse() if hang.bone_idx >= 0 else Transform3D.IDENTITY
+	var all := model.find_children("*", "Skeleton3D", true, false)
+	var bones: Skeleton3D = all[0] if not all.is_empty() else null
+	var hang: Node3D = Node3D.new()
+	if bones != null:
+		hang = BoneAttachment3D.new()
+		bones.add_child(hang)
+		for i in bones.get_bone_count():
+			if bones.get_bone_name(i).to_lower() in ["hips", "pelvis", "root_hips", "hip"]:
+				hang.bone_idx = i
+	else:                                                      # a body of pieces without bones (Comet Kit): it hangs on the whole of him
+		model.add_child(hang)
+	var rest := bones.get_bone_global_rest(maxi(hang.bone_idx, 0)).affine_inverse() if bones != null and hang.bone_idx >= 0 else Transform3D.IDENTITY
 	for part: Array in [[Vector3(0.30, 0.25, 0.13), Vector3(-0.03, 0.86, 0.25), Color("#9a6238")], [Vector3(0.32, 0.12, 0.15), Vector3(-0.03, 0.95, 0.25), Color("#b87a48")], [Vector3(0.07, 0.07, 0.16), Vector3(-0.03, 0.89, 0.255), GameData.COLOURS.coin]]:
 		var one := MeshInstance3D.new()
 		var box := BoxMesh.new()
 		box.size = part[0]
 		one.mesh = box
 		one.material_override = GameToon.of(part[2])
-		one.transform = rest * bones.global_transform.affine_inverse() * model.global_transform * Transform3D(Basis.IDENTITY, part[1]) if bones.is_inside_tree() else Transform3D(Basis.IDENTITY, part[1])
+		one.transform = rest * bones.global_transform.affine_inverse() * model.global_transform * Transform3D(Basis.IDENTITY, part[1]) if bones != null and bones.is_inside_tree() else Transform3D(Basis.IDENTITY, part[1])
 		hang.add_child(one)
 
 
