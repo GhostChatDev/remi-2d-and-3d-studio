@@ -164,13 +164,16 @@ func _physics_process(delta: float) -> void:
 	var mouse := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	me.want.way = Input.get_vector("act_left", "act_right", "act_up", "act_down")
 	me.want.jump = Input.is_action_pressed("act_jump") and not shop
-	me.want.fire = mouse and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) > 0.4
-	me.want.aim = mouse and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.4
-	me.want.use = _down("use") or _pad(JOY_BUTTON_B)
-	me.want.load = _down("load") or _pad(JOY_BUTTON_X)
+	var thumbs := TchPad.on()
+	var pull := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) > 0.4
+	var pull_2 := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.4
+	me.want.fire = mouse and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or (_pad(JOY_BUTTON_X) if thumbs else pull)
+	me.want.aim = mouse and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or (_pad(JOY_BUTTON_B) if thumbs else pull_2)
+	me.want.use = _down("use") or _pad(JOY_BUTTON_Y if thumbs else JOY_BUTTON_B)
+	me.want.load = _down("load") or (pull if thumbs else _pad(JOY_BUTTON_X))
 	me.want.crouch = _down("crouch") or _pad(JOY_BUTTON_RIGHT_STICK)
 	me.want.walk = _down("walk") or _pad(JOY_BUTTON_LEFT_STICK)
-	var now := {"next": _down("next") or _pad(JOY_BUTTON_Y), "shop": _down("shop") or _pad(JOY_BUTTON_DPAD_UP), "go": Input.is_action_pressed("act_jump")}
+	var now := {"next": _down("next") or (pull_2 if thumbs else _pad(JOY_BUTTON_Y)), "shop": _down("shop") or _pad(JOY_BUTTON_DPAD_UP), "go": Input.is_action_pressed("act_jump")}
 	if now.next and not _keys.get("next", false):
 		_next(1)
 	if now.shop and not _keys.get("shop", false):
@@ -195,10 +198,10 @@ func seen(who: GameSoldier, gun_: String, hits: Array) -> void:
 		_push = 1.0
 		_shake = maxf(_shake, 0.003 * g.weight)
 		if gun_ != "knife":
-			_flash.light_energy = 1.6
+			_flash.light_energy = 1.1
 			_spark.position = _hold.position + Vector3(0, 0.055, -g.nose - 0.06)
 			_spark.rotation.z = randf() * TAU
-			_spark.scale = Vector3.ONE * (0.55 + 0.35 * g.weight) * randf_range(0.8, 1.2)
+			_spark.scale = Vector3.ONE * (0.55 + 0.35 * g.weight) * randf_range(0.8, 1.2) * (0.45 if who.zoom else 1.0)
 			_spark.visible = who.facts().zoom < 2.0 or not who.zoom
 			_flat = 0.045
 	for h: Dictionary in hits:
@@ -348,7 +351,7 @@ func _process(delta: float) -> void:
 	if s.zoom:
 		at = Vector3(0.0, -g.sight, at.z)
 	_tap = lerpf(_tap, 1.0 if s.zoom else 0.0, minf(delta * 15.0, 1.0))
-	at = (g.at as Vector3).lerp(at, _tap)
+	at = (g.at as Vector3 * Vector3(clampf(view.x / view.y * 1.1, 0.35, 1.0), 1, 1)).lerp(at, _tap)          # upright the picture is narrow: the gun comes in
 	var load_part := 0.0
 	if s.loading > 0.0:
 		load_part = sin(clampf(1.0 - s.loading / g.load, 0.0, 1.0) * PI)

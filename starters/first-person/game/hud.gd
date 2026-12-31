@@ -179,7 +179,7 @@ func _play() -> void:
 		elif me.side == "warden" and GameMain.charge.state == "set" and me.global_position.distance_to(GameMain.charge.place) < 1.7:
 			to_do = GameData.WORDS.defuse
 		elif me.charge:
-			_write(Vector2(middle.x, size.y * 0.16 + 26 * _k), GameData.WORDS.you_have, 20, GameData.SIDES.raider.colour)
+			_write(Vector2(middle.x, 92 * _k + _under() * 0.3), GameData.WORDS.you_have, 20, GameData.SIDES.raider.colour)
 	if to_do != "":
 		_write(Vector2(middle.x, size.y * 0.66), to_do, 26, c.light)
 	if game.said != "" and (game.mode == "over" or game._t < 2.6):
@@ -214,10 +214,15 @@ func _top() -> void:
 				n += 1
 
 
+## An upright picture is narrow: time and score have a row of their own over the small map.
+func _under() -> float:
+	return 62.0 * _k if size.y > size.x else 0.0
+
+
 func _low(s: GameSoldier) -> void:
 	var c := GameData.COLOURS
 	var touch := TchPad.on()
-	var y := size.y - 24 * _k if not touch else 214 * _k                # over the thumbs nobody can read
+	var y := size.y - 24 * _k if not touch else 214 * _k + _under()                # over the thumbs nobody can read
 	var x := 18 * _k
 	_plate(Rect2(x - 6 * _k, y - 34 * _k, 214 * _k, 46 * _k))
 	_write(Vector2(x + 8 * _k, y), "+", 30, c.good if s.health > 30 else c.hurt, 0.0)
@@ -238,7 +243,7 @@ func _low(s: GameSoldier) -> void:
 func _news() -> void:
 	var y := 74 * _k
 	if TchPad.on():
-		y = 250 * _k
+		y = 250 * _k + _under()
 	for n in game.news:
 		var x := size.x - 18 * _k
 		var fade := clampf(n.t, 0.0, 1.0)
@@ -252,7 +257,7 @@ func _news() -> void:
 ## The town from above, turned with the eyes; only what one's own side sees.
 func _map(s: GameSoldier) -> void:
 	var r := 78.0 * _k
-	var at := Vector2(r + 14 * _k, r + 14 * _k)
+	var at := Vector2(r + 14 * _k, r + 14 * _k + _under())
 	draw_circle(at, r + 3 * _k, Color(0.05, 0.06, 0.08, 0.7))
 	var metre := r / 22.0
 	var turn := func(p: Vector3) -> Vector2:

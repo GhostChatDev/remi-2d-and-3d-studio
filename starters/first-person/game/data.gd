@@ -80,5 +80,6 @@ const WORDS: Dictionary = {
 	"keys": "Move  WASD     Look  mouse     Shoot  left     Aim  right     Load  R     Weapons  1 2 3     Plant, defuse, take  E     Walk  Shift     Crouch  Ctrl     Shop  B",
 	"won": "ROUND WON", "lost": "ROUND LOST", "match_won": "YOU WON THE MATCH", "match_lost": "THEY WON THE MATCH", "swap": "The sides change", "down": "You are down. You see with the eyes of %s",
 	"plant": "Hold E to set the charge", "defuse": "Hold E to stop the charge", "you_have": "You carry the charge", "planted": "THE CHARGE IS SET", "shop": "Buy: press the number     Go: jump", "shop_touch": "Tap what you want"}
-const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "LOAD"], ["B", "USE"], ["Y", "GUN"], ["RT", "FIRE"], ["LT", "AIM"]]
+## The buttons for thumbs. FIRE and AIM are the big ones: player.gd reads them so while fingers play; a controller in the hands has them on its triggers.
+const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "FIRE"], ["B", "AIM"], ["Y", "USE"], ["RT", "LOAD"], ["LT", "GUN"]]
 const MUSIC: String = ""
