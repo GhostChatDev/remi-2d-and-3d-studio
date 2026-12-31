@@ -12,6 +12,7 @@
 | how houses look | `game/house.gd`: boxes and slopes. The well, stalls, boats, the landmark: `game/stuff.gd` |
 | a house one walks into, from a sketch | `godot --headless -s kit/home/tools/house.gd -- sketch=plan.png wide=5 out=homes/mill`, mend `homes/mill.txt`, then `"plan": "res://homes/mill.txt"` in its line of `game/town.json` |
 | ground, stairs, bridges, streets | `game/land.gd` |
+| a hero of Comet Kit or from elsewhere | put the GLB into `art/`, its name into `BODY` in `game/data.gd`. idle, walk and strike are enough: `game/guest.gd` turns and sizes him and fills in the rest |
 | who lives there, what they say | `FOLK`, `THANKS`, `WORDS` in `game/data.gd`; the way they describe: `hint()` in `game/main.gd` |
 | the tones | `game/toon.gd`, `game/house.gdshader` |
 | pictures | `godot --fixed-fps 60 -s tools/film.gd` (`-- gray`, `-- evening`), then look in `shots/` |

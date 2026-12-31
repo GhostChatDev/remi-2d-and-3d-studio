@@ -1,5 +1,6 @@
 extends TestKit
-## Heroes of Comet Kit in our games: a real sheet in side-action, all moves and only three. Each time the game's own tests play it. What is no hero is refused and changes nothing.
+## Heroes of Comet Kit in our games: a real sheet in side-action, all moves and only three; a real GLB with three moves, looking along z, 1.2 m tall and with
+## its colours on the corners, in the adventure and in the town. Each time the game's own tests play it. What is no hero is refused and changes nothing.
 
 var home := ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
 var box := DirAccess.create_temp("comet_test")
@@ -21,6 +22,16 @@ func run() -> void:
 		check(added.code == 0 and "ADDED" in added.says, "%s is added %s" % [hero, "" if added.code == 0 else added.says])
 		check(("others stand in" in added.says) == (hero == "knight_few"), "%s: what he lacks is said" % hero)
 		_plays(game, hero, ["test_cast", "test_base", "test_play"])
+	for kind: String in ["adventure", "town"]:
+		game = _new(kind)
+		DirAccess.copy_absolute(from.path_join("ninja_few.glb"), game.path_join("art/ninja.glb"))
+		var data := FileAccess.get_file_as_string(game.path_join("game/data.gd"))
+		check(data.count('"res://art/hero.glb"') == 1, "%s: BODY stands once in data.gd" % kind)
+		var file := FileAccess.open(game.path_join("game/data.gd"), FileAccess.WRITE)
+		file.store_string(data.replace('"res://art/hero.glb"', '"res://art/ninja.glb"'))
+		file.close()
+		_godot(game, ["--import"])
+		_plays(game, "the ninja in " + kind, ["test_rules", "test_play"])
 
 
 func _new(kind: String) -> String:
