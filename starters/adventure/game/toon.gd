@@ -18,6 +18,9 @@ static var _joined: Dictionary = {}    # the bodies made of many pieces: [mesh, 
 ## All pieces that hang on the same bones become one: a phone draws a body once then, and not once for each of its 25 materials (and as often again for line and
 ## shadow). Which piece a corner belongs to stands in its colour, the colours of the pieces in a table (many.gdshader). Dressed again it only gets another table.
 static func dress(node: Node, line: bool = true, paint: Dictionary = {}) -> void:
+	if GameFinish.on():
+		GameFinish.dress(node, paint)
+		return
 	var groups := {}
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false) + ([node] if node is MeshInstance3D else []):
 		if m.has_meta("pieces"):
@@ -131,6 +134,8 @@ static func _table(pieces: Array, line: bool, paint: Dictionary) -> Material:
 
 
 static func of(colour: Color, what: String = "", line: bool = true) -> Material:
+	if GameFinish.on():
+		return GameFinish.of(colour, what, not line and what == "")
 	var key := "%s %s %s" % [colour.to_html(), what if what in EYES or what in SKIN or "glow" in what else "", line]
 	if _made.has(key):
 		return _made[key]

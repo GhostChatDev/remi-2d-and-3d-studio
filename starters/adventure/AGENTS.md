@@ -8,7 +8,7 @@
 | the land | `ISLES` in `game/data.gd`: rows of signs, seen from above; `SKY` the time of day |
 | another hero or foe | a recipe: `{{studio}}/people/*.json`, then `python3 {{studio}}/tools/pictures/people.py <recipe> game=. glb=art/hero.glb` (Blender once: `node {{studio}}/tools/setup.mjs blender`) |
 | another thing | a recipe: `{{studio}}/things/*.thing.json`, then `node tools/godot/cli.mjs blender make path=<it> to=art/<name>.glb` and a line in `THING` |
-| the look | `game/toon.gd` (tones), `game/line.gdshader` (the thin line), `game/toon.gdshader` (white touches) |
+| the look | `LOOK` in `game/data.gd`: "toon" or "finished" (`game/finish.gd`; see it: `tools/light.gd`). Toon: `game/toon.gd` (tones), `game/line.gdshader` (the thin line), `game/toon.gdshader` (white touches) |
 | shafts of light, a sea that mirrors, haze | `AIR = true` in `game/data.gd`; how: `game/air.gd` |
 | sounds | `SndBox.play`, `SndLayers.play` (kit/sound) |
 

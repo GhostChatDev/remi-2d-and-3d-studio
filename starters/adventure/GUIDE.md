@@ -10,6 +10,7 @@
 | `FOE.sees` 9 to 18 | they come from the other side of the island |
 | `CAMERA.high` 27 to 55 | a map; at 12 you are in the middle of it |
 | `SKY` "day" to "evening" or "night" | long shadows; at night the lanterns shine |
+| `LOOK` "toon" to "finished" | like an animated film: soft studio light, metal that mirrors, a model keeps its own pictures. See it: `tools/light.gd` |
 | `ISLE` "isles" to "tower" or "village" | another land |
 
 A new island: copy one in `ISLES`, paint numbers into `land`, put a `f`, some `o` and a `C` into `things`. A step up of 1 he can jump, 2 he can not. A gap of one square of water he can jump.

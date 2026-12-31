@@ -21,6 +21,7 @@ static var sharper_file: String = "user://sharper.cfg"      # the same name as i
 var _flame: Node3D
 var _sun := DirectionalLight3D.new()
 var _sky := WorldEnvironment.new()
+var _lamps := Node3D.new()
 
 
 ## The hero stands there to be looked at; the game waits.
@@ -54,6 +55,7 @@ func _ready() -> void:
 	TchPad.turns = false                 # words and camera know an upright phone too
 	add_child(_sun)
 	add_child(_sky)
+	add_child(_lamps)
 	var over := CanvasLayer.new()
 	add_child(over)
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -72,6 +74,10 @@ func _ready() -> void:
 		SndBox.music(GameData.MUSIC)
 
 
+func _process(_delta: float) -> void:
+	_lamps.rotation.y = GameCamera.yaw        # finish.gd: rim and fill stand where whoever looks wants them
+
+
 func _light() -> void:
 	var s: Dictionary = GameData.SKIES[GameData.SKY]
 	_sun.rotation_degrees = Vector3(s.down, s.round, 0)
@@ -79,6 +85,9 @@ func _light() -> void:
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL      # everything is painted once more for the shadow, not four times
 	_sun.directional_shadow_max_distance = 45.0
+	if GameFinish.on():
+		_sky.environment = GameFinish.light(_sun, s, _lamps)
+		return
 	var e := Environment.new()
 	e.background_mode = Environment.BG_SKY
 	e.sky = Sky.new()
