@@ -18,6 +18,8 @@ godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"
 
 About 15 seconds later `../my-game` holds a small whole game: a gray room, a hero who runs, jumps, dashes and cuts, a foe, sound, menus, exports and tests. The folder may also be a repository that GitHub just made: its README, licence and .gitignore stay. Play it with `godot --path ../my-game`, then tell your AI what it shall become.
 
+**Another kind of 2D game?** [48](48-2D-GAME-PLANS.md) has a plan with a ready prompt for 44 kinds. Many begin with `new blank` (an empty 2D game that runs) or `new platform` (run and jump, nobody fights). And 3D helps 2D: `tools/pictures/sprites.mjs` turns a 3D body into flat pictures, pixel or painted, from all sides.
+
 **How to get it whole.** "Download ZIP" on GitHub, and an AI app that opens this repository that way, get about 23 MB: all chapters, code, kits and starts, without the example pictures of `design/` and the pictures and sounds of the example games. `git clone` gets everything, and only there the example games run.
 
 **In a browser: Remi Studio** ([web/remi](web/remi)). Remi the frog, a game that runs at once, and seven tools that change it while one plays. What was chosen there comes here as one small file: `new side-action ../my-game "My Game" from=remi.json` makes the whole Godot project of it; so does one tap in its "Keep".
@@ -120,6 +122,7 @@ About 15 seconds later `../my-game` holds a small whole game: a gray room, a her
 | [44-GODOT-TOOLS-FOR-AI.md](44-GODOT-TOOLS-FOR-AI.md) | The tools in tools/godot: which one when, the working loop of an AI, what not to believe |
 | [45-PAINTED-DUEL-FORMULA.md](45-PAINTED-DUEL-FORMULA.md) | The formula of a whole painted duel adventure: duels won by balance, crowds, two heroes, the first minute, all with numbers |
 | [47-PAINT-TO-3D-AND-PIXEL.md](47-PAINT-TO-3D-AND-PIXEL.md) | One painted figure as a 3D file with bones and moves, or as pixel art: the formulas and two tools |
+| [48-2D-GAME-PLANS.md](48-2D-GAME-PLANS.md) | A plan with a ready prompt for each of 44 kinds of 2D games, from tower defense and farming to cards, quizzes and puzzles |
 
 ## The 33 genres
 
