@@ -1,6 +1,7 @@
 extends SceneTree
-## A house from a plan, in a game that has this kit:
+## A house from a plan or a sketch, in a game that has this kit:
 ##   godot --headless -s kit/home/tools/house.gd -- plan=my_plan.txt                    reads the signs (HomPlan says which), tells what is wrong with them
+##   godot --headless -s kit/home/tools/house.gd -- sketch=my_sketch.png wide=9         reads a drawing; wide: metres from the left wall to the right one
 ##   ... out=homes/mill       writes homes/mill.txt (the signs, to be mended by hand) and homes/mill.tscn (put it into any scene); homes/house if not said
 ## In a scene the house is built when it is loaded, by home.gd beside this folder. Paths: res://, whole, or from where the command runs.
 
@@ -10,12 +11,27 @@ func _initialize() -> void:
 	for word in OS.get_cmdline_user_args():
 		words[word.get_slice("=", 0)] = word.substr(word.find("=") + 1)
 	var said := ""
-	if words.has("plan"):
+	if words.has("sketch"):
+		var picture := Image.load_from_file(_path(words.sketch))
+		if picture == null or picture.is_empty():
+			return _no("%s is no picture that I can read" % words.sketch)
+		var wide: float = String(words.get("wide", "10")).to_float()
+		if wide < 2.0 or wide > 60.0:
+			return _no("wide is the width of the house in metres, 2 to 60")
+		if not words.has("wide"):
+			print("  I take the house to be 10 m wide. Another width: wide=8")
+		var sketch := HomSketch.new()
+		said = sketch.read(picture, wide)
+		for line in sketch.told:
+			print("  " + line)
+		if said == "":
+			return _no("there is no house in this picture")
+	elif words.has("plan"):
 		said = FileAccess.get_file_as_string(_path(words.plan))
 		if said == "":
 			return _no("%s is empty or not there" % words.plan)
 	else:
-		return _no("say plan=<text file>")
+		return _no("say plan=<text file> or sketch=<picture>")
 	var out: String = words.get("out", "homes/house")
 	var plan := HomPlan.read(said)
 	if plan.name == "House":
