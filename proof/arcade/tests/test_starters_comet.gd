@@ -13,8 +13,12 @@ func run() -> void:
 	for wrong: String in ["nobody.json", "LICENSE.txt"]:
 		var no := _godot(game, ["-s", "tools/studio.gd", "--", "hero", "sir", "comet=" + from.path_join(wrong)])
 		check(no.code != 0 and "no sheet of Comet Kit" in no.says and FileAccess.get_file_as_string(game.path_join("game/cast.json")) == cast, "%s is refused, and nothing changed" % wrong)
-	for hero: String in ["knight", "knight_few"]:
-		var added := _godot(game, ["-s", "tools/studio.gd", "--", "hero", hero, "comet=" + from.path_join(hero + ".json"), "first"])
+	var sheets := box.get_current_dir().path_join("sheets")
+	DirAccess.make_dir_absolute(sheets)
+	for hero: String in ["knight", "knight_few"]:              # both read the same picture
+		DirAccess.copy_absolute(from.path_join(hero + ".json"), sheets.path_join(hero + ".json"))
+		DirAccess.copy_absolute(from.path_join("knight.png"), sheets.path_join(hero + ".png"))
+		var added := _godot(game, ["-s", "tools/studio.gd", "--", "hero", hero, "comet=" + sheets.path_join(hero + ".json"), "first"])
 		check(added.code == 0 and "ADDED" in added.says, "%s is added %s" % [hero, "" if added.code == 0 else added.says])
 		check(("others stand in" in added.says) == (hero == "knight_few"), "%s: what he lacks is said" % hero)
 		_plays(game, hero, ["test_cast", "test_base", "test_play"])

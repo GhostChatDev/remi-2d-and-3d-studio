@@ -284,7 +284,8 @@ func _smaller(im: Image) -> Image:
 	return out
 
 
-## One small set of colours for all pictures of him: the box of all his colours is cut where it is longest, until there are enough (median cut).
+## One small set of colours for all pictures of him. They are chosen as an eye sees them (OKLab): the first is what he has most of, each next one the colour that
+## is far from all chosen and not rare, so that a red scarf gets its red though it is small; then each settles in the middle of those that belong to it.
 func _few() -> void:
 	var count := {}
 	for clip: String in _moves:
@@ -294,45 +295,48 @@ func _few() -> void:
 				if data[i + 3] > 127:
 					var c := Vector3i(data[i], data[i + 1], data[i + 2])
 					count[c] = count.get(c, 0) + 1
-	var boxes: Array[Array] = [count.keys()]
-	while boxes.size() < COLOURS[_grain]:
-		var worst := -1
-		var most := 0.0
-		var axis := 0
-		for b in boxes.size():
-			var low := Vector3i(255, 255, 255)
-			var top := Vector3i.ZERO
-			var dots := 0.0
-			for c: Vector3i in boxes[b]:
-				low = low.min(c)
-				top = top.max(c)
-				dots += count[c]
-			var long := top - low
-			if long[long.max_axis_index()] * sqrt(dots) > most and boxes[b].size() > 1:
-				most = long[long.max_axis_index()] * sqrt(dots)
-				worst = b
-				axis = long.max_axis_index()
-		if worst < 0:
-			break
-		var all: Array = boxes[worst]
-		all.sort_custom(func(p: Vector3i, q: Vector3i) -> bool: return p[axis] < q[axis])
-		var cut := all.size() / 2
-		var widest := -1
-		for i in range(1, all.size()):                       # at the widest gap near the middle, so that blue and grey do not share a box
-			var gap: int = all[i][axis] - all[i - 1][axis]
-			if gap * 4 - absi(i - all.size() / 2) * 40 / all.size() > widest:
-				widest = gap * 4 - absi(i - all.size() / 2) * 40 / all.size()
-				cut = i
-		boxes[worst] = all.slice(0, cut)
-		boxes.append(all.slice(cut))
+	var pots := {}                                           # nearly the same colours together: [sum of all, dots, the one he has most of]
+	for c: Vector3i in count:
+		var key := c / 10
+		var pot: Array = pots.get_or_add(key, [Vector3.ZERO, 0.0, c])
+		pot[0] += _seen(c) * count[c]
+		pot[1] += count[c]
+		if count[c] > count[pot[2]]:
+			pot[2] = c
+	var all: Array = pots.values().map(func(p: Array) -> Array: return [p[0] / p[1], p[1], p[2]])
+	all.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+	var chosen: Array[Vector3] = [all[0][0]]
+	while chosen.size() < mini(COLOURS[_grain], all.size()):
+		var best := 0
+		var most := -1.0
+		for i in all.size():
+			var far := INF
+			for c in chosen:
+				far = minf(far, all[i][0].distance_to(c))
+			var good: float = far * pow(all[i][1], 0.32)
+			if good > most:
+				most = good
+				best = i
+		chosen.append(all[best][0])
+	for turn in 8:
+		var sums: Array = chosen.map(func(_c: Vector3) -> Array: return [Vector3.ZERO, 0.0])
+		for one: Array in all:
+			var k := _closest(chosen, one[0])
+			sums[k][0] += one[0] * one[1]
+			sums[k][1] += one[1]
+		for k in chosen.size():
+			if sums[k][1] > 0.0:
+				chosen[k] = sums[k][0] / sums[k][1]
+	var paints: Array[Vector3i] = []                         # a colour that he really has, never a mixed one
+	for c in chosen:
+		var best: Array = all[0]
+		for one: Array in all:
+			if one[0].distance_to(c) < best[0].distance_to(c):
+				best = one
+		paints.append(best[2])
 	var to := {}
-	for box in boxes:                                          # the colour that he has most of, never a mixed one
-		var best: Vector3i = box[0]
-		for c: Vector3i in box:
-			if count[c] > count[best]:
-				best = c
-		for c: Vector3i in box:
-			to[c] = best
+	for c: Vector3i in count:
+		to[c] = paints[_closest(chosen, _seen(c))]
 	for clip: String in _moves:
 		for n in _moves[clip].size():
 			var data: PackedByteArray = _moves[clip][n].get_data()
@@ -346,6 +350,22 @@ func _few() -> void:
 				data[i + 2] = c.z
 				data[i + 3] = 255
 			_moves[clip][n] = Image.create_from_data(_moves[clip][n].get_width(), _moves[clip][n].get_height(), false, Image.FORMAT_RGBA8, data)
+
+
+static func _seen(c: Vector3i) -> Vector3:
+	var o := Color8(c.x, c.y, c.z).srgb_to_linear()
+	var l := pow(0.4122 * o.r + 0.5363 * o.g + 0.0515 * o.b, 1.0 / 3.0)
+	var m := pow(0.2119 * o.r + 0.6807 * o.g + 0.1074 * o.b, 1.0 / 3.0)
+	var s := pow(0.0883 * o.r + 0.2817 * o.g + 0.6300 * o.b, 1.0 / 3.0)
+	return Vector3(0.2105 * l + 0.7936 * m - 0.0041 * s, (1.9780 * l - 2.4286 * m + 0.4506 * s) * 1.4, (0.0259 * l + 0.7828 * m - 0.8087 * s) * 1.4)
+
+
+static func _closest(all: Array[Vector3], to: Vector3) -> int:
+	var best := 0
+	for i in all.size():
+		if all[i].distance_squared_to(to) < all[best].distance_squared_to(to):
+			best = i
+	return best
 
 
 ## A dot whose colour none of its eight neighbours has takes the colour that most of them have; an eye is two dots or more.
