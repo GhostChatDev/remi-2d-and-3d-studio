@@ -1,10 +1,11 @@
 """Hand-painted look for a low-poly body: its plain colours become one picture full of brush strokes, with shade in the
 hollows and light on the edges, painted in 3D so no seam shows. Shape, bones and moves stay.
-    python paint.py in.glb out.glb [size=2048] [strokes=1.0] [seed=4]"""
+    python paint.py in.glb out.glb [size=2048] [strokes=1.0] [seed=4]
+or, with Blender alone: blender -b --python tools/pictures/lowpoly/blender.py -- paint.py in.glb out.glb"""
 import bpy, bmesh, sys, math, os
 import numpy as np
-from scipy.spatial import cKDTree
-from scipy.ndimage import distance_transform_edt
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from near import Near, spread
 from mathutils import Vector
 src, out = sys.argv[1:3]; opt = dict(a.split('=') for a in sys.argv[3:]); SIZE = int(opt.get('size', 2048)); AMOUNT = float(opt.get('strokes', 1.0))
 rng = np.random.default_rng(int(opt.get('seed', 4)))
@@ -57,7 +58,7 @@ for k in range(NP):
 # ---- unwrap ----
 for l in list(me.uv_layers): me.uv_layers.remove(l)
 me.uv_layers.new(name='paint')
-bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0025); bpy.ops.object.mode_set(mode='OBJECT')
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0015); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, margin=0.0015); bpy.ops.object.mode_set(mode='OBJECT')
 # ---- where on the body every dot of the picture lies ----
 me.calc_loop_triangles(); uv = np.array([d.uv for d in me.uv_layers[0].data], np.float32) * SIZE
 T = me.loop_triangles; tid = np.full((SIZE, SIZE), -1, np.int32); P = np.zeros((SIZE, SIZE, 3), np.float32)
@@ -74,7 +75,7 @@ for i, t in enumerate(T):
 on = tid >= 0; pos = P[on]; tri = tid[on]; face = np.array([t.polygon_index for t in T])[tri]; N = len(pos)
 normal = np.array([p.normal for p in me.polygons], np.float32)
 # ---- shade in the hollows, asked from Blender ----
-sc.render.engine = 'CYCLES'; sc.cycles.samples = int(opt.get('ao', 24)); w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = 0.22
+sc.render.engine = 'CYCLES'; sc.cycles.samples = int(opt.get('ao', 64)); w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = 0.22
 aoimg = bpy.data.images.new('ao', SIZE, SIZE, float_buffer=True)
 keep = list(me.materials); tmp = bpy.data.materials.new('bake'); tmp.use_nodes = True; node = tmp.node_tree.nodes.new('ShaderNodeTexImage'); node.image = aoimg; tmp.node_tree.nodes.active = node
 for k in range(len(me.materials)): me.materials[k] = tmp
@@ -90,7 +91,12 @@ def hsv_shift(c, dv, warm):
     return np.clip(c * (1 + dv) + warm * np.array([.06, .012, -.055]), 0, 1)
 skin = (base[:, 0] > .65) & (base[:, 0] - base[:, 2] > .2) & (base[:, 0] - base[:, 1] > .14) & (base[:, 1] < .75)
 canvas = base.copy()
-tree = cKDTree(pos); fp = piece[face]; fn = normal[face]
+fp = piece[face]; fn = normal[face]
+by_piece = np.argsort(fp, kind='stable'); part = np.split(by_piece, np.searchsorted(fp[by_piece], np.arange(1, NP))); trees = {}
+def around(k, p, r):
+    """the dots of one piece near a place: a stroke never leaves its piece, so nothing else is searched"""
+    if k not in trees: trees[k] = Near(pos[part[k]])
+    return part[k][trees[k].query_ball_point(p, r)]
 def strokes(count, length, width, spread, alpha, value, hue, lit=False):
     """brush strokes: a long ragged oval along the piece, with the streaks of the bristles"""
     pick = rng.integers(0, N, int(count * AMOUNT))
@@ -102,21 +108,24 @@ def strokes(count, length, width, spread, alpha, value, hue, lit=False):
         if np.linalg.norm(d) < .2: d = np.array([1.0, 0, 0]) - n * n[0]
         d = d / np.linalg.norm(d); ang = rng.normal(0, spread); d = d * math.cos(ang) + np.cross(n, d) * math.sin(ang); s = np.cross(n, d)
         L = length * rng.uniform(.6, 1.35); W = width * rng.uniform(.7, 1.3)
-        near = np.array(tree.query_ball_point(pos[i], L / 2), dtype=int)
+        near = around(k, pos[i], L / 2)
         if not len(near): continue
-        near = near[(fp[near] == k) & (fn[near] @ n > .45)]
+        near = near[fn[near] @ n > .45]
         r = pos[near] - pos[i]; u = r @ d / (L / 2); v = r @ s / (W / 2)
+        hit = (np.abs(u) < 1.1) & (np.abs(v) < 1.1); near, u, v = near[hit], u[hit], v[hit]    # further out the stroke is always empty
         ph = rng.uniform(0, 6.28, 3)
         ragged = .22 * np.sin(v * 7.0 + ph[0]) + .12 * np.sin(u * 9.0 + v * 4.0 + ph[1])
-        m = np.clip((1 - (u * u * (1 + .4 * (u > 0)) + v * v) + ragged * .6) * 3.0, 0, 1)
+        m = np.clip((1 - (u * u * (1 + .4 * (u > 0)) + v * v) + ragged * .6) * 5.0, 0, 1)
         bristle = .72 + .28 * np.sin(v * 11.0 + ph[2] + .6 * np.sin(u * 3.0))
         a_ = (m * bristle * alpha * (.55 if skin[i] else 1.0) * np.clip(1.1 - .5 * np.maximum(u, 0), 0, 1))[:, None]
         dv = rng.uniform(*value) * (.45 if skin[i] else 1.0); warm = rng.uniform(*hue) * (.5 if skin[i] else 1.0)
         canvas[near] = canvas[near] * (1 - a_) + hsv_shift(base[near], dv, warm) * a_
+import time; clock = time.time()
 strokes(5200, .15, .045, .22, .85, (-.20, .18), (-.6, .7))          # broad first layer
-strokes(7500, .085, .020, .30, .80, (-.22, .24), (-.5, .9))         # middle
-strokes(3500, .055, .008, .35, .75, (.14, .40), (.2, 1.0))          # thin light touches
-strokes(2000, .060, .008, .35, .60, (-.36, -.20), (-.7, .1))        # thin dark touches
+strokes(8500, .090, .017, .24, .90, (-.27, .27), (-.6, .9))         # middle
+strokes(6000, .060, .0065, .26, .85, (.16, .46), (.2, 1.0))         # thin light touches
+strokes(4500, .065, .0065, .26, .75, (-.42, -.22), (-.8, .1))       # thin dark touches
+print('strokes', round(time.time() - clock), 's')
 # light from above, cool from below; each piece darker towards its foot
 up = fn[:, 2]; z = np.clip((pos[:, 2] - low[fp]) / np.maximum(high[fp] - low[fp], 1e-4), 0, 1)
 canvas = hsv_shift(canvas, (.16 * np.maximum(up, 0))[:, None], (.55 * np.maximum(up, 0))[:, None])
@@ -152,11 +161,10 @@ gleam = np.clip(np.sin(pos[:, 2] * 38 + pos[:, 0] * 27) - .35, 0, 1) * mm
 canvas = canvas * (1 - .5 * gleam[:, None]) + .5 * gleam[:, None]
 # ---- into the picture, edges spread so no seam shows ----
 pic = np.zeros((SIZE, SIZE, 3), np.float32); pic[on] = canvas
-_, (iy, ix) = distance_transform_edt(~on, return_indices=True); pic = pic[iy, ix]
+pic = spread(pic, on)
 png = out.rsplit('.', 1)[0] + '.png'
-from PIL import Image
-Image.fromarray((pic[::-1] * 255 + .5).astype(np.uint8)).save(png)
-img = bpy.data.images.load(png); img.pack()
+img = bpy.data.images.new('paint', SIZE, SIZE, alpha=False); img.pixels.foreach_set(np.dstack([pic, np.ones((SIZE, SIZE), np.float32)]).astype(np.float32).ravel())
+img.filepath_raw = png; img.file_format = 'PNG'; img.save(); img.pack()
 for k, name in enumerate(('painted', 'painted_metal')[:len(me.materials)]):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
     nt.links.new(t.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .46 if k else .88; b.inputs['Metallic'].default_value = .35 if k else 0.0

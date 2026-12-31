@@ -1,5 +1,5 @@
 extends SceneTree
-## Shows a body from several sides, with one light, as a picture.   -- file=.. out=.. moves=idle,run:0.3 turns=0,40,90,180
+## Shows a body from several sides, with one light, as a picture.   -- file=.. out=.. moves=idle,run:0.3 turns=0,40,90,180 wide=0.95 zoom=1.12 at=0.5
 const FACET := "shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform sampler2D skin : source_color, filter_linear_mipmap;
@@ -17,10 +17,11 @@ func _initialize() -> void: go.call_deferred()
 func go() -> void:
 	var w := {"moves": "idle", "turns": "0,40,90,180", "px": "620", "back": "eef4f7"}
 	for a in OS.get_cmdline_user_args(): w[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
-	var doc := GLTFDocument.new(); var st := GLTFState.new(); doc.append_from_file(w.file, st)
+	var doc := GLTFDocument.new(); var st := GLTFState.new()
+	if doc.append_from_file(w.file, st) != OK: push_error("no body in " + w.file); quit(1); return
 	var body := doc.generate_scene(st) as Node3D
 	var turns: PackedStringArray = w.turns.split(","); var moves: PackedStringArray = w.moves.split(","); var px := int(w.px)
-	var v := SubViewport.new(); v.size = Vector2i(int(px * 0.62), px); v.msaa_3d = Viewport.MSAA_8X; v.own_world_3d = true; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; root.add_child(v)
+	var v := SubViewport.new(); v.size = Vector2i(int(px * float(w.get("wide", "0.62"))), px); v.msaa_3d = Viewport.MSAA_8X; v.own_world_3d = true; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; root.add_child(v)
 	var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.background_mode = Environment.BG_COLOR; e.environment.background_color = Color(w.back); v.add_child(e)
 	v.add_child(body)
 	var sh := Shader.new(); sh.code = FACET

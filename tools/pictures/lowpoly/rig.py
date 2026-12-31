@@ -174,14 +174,14 @@ for i in range(0, 33, 2):
     tl, kl, fl = leg(0); tr_, kr, fr_ = leg(math.pi)
     P = {'hips': (0, 2.5 * c, -6 * s), 'spine': (3, -1.2 * c, 4 * s), 'chest': (3, -1.2 * c, 5 * s), 'head': (-4, 0, -3 * s), 'neck': (-1, 0, 0),
          'thigh.L': (tl, -2, 0), 'shin.L': (kl, 0, 0), 'foot.L': (fl, 0, 0), 'thigh.R': (tr_, 2, 0), 'shin.R': (kr, 0, 0), 'foot.R': (fr_, 0, 0),
-         'upper.L': (-6 + 10 * s, -13, 0), 'fore.L': (-30 + 5 * s, 0, 0), 'upper.R': (-4 - 22 * s, 10, 0), 'fore.R': (-20 - 12 * max(0, s), 0, 0),
+         'upper.L': (-6 + 10 * s, -13, 0), 'fore.L': (-30 + 5 * s, 0, 0), 'upper.R': (-4 - 22 * s, 10, 0), 'fore.R': (-20 - 12 * max(0, s), 0, 0), 'hand.R': (0, 24, 0),
          'beard': (-3 * abs(c), 0, 3 * s), 'tail': (8 - 6 * abs(c), 0, -6 * s), 'cape1': (10 + 3 * math.sin(2 * t), 0, 0), 'cape2': (8 + 5 * math.sin(2 * t - 1), 0, 0), 'cape3': (6 + 8 * math.sin(2 * t - 2), 0, 0)}
     fr.append((i, P, -.035 + .045 * abs(c)))
 move('walk', fr)
 def torso_pose(tw, lean, legs, cape=1.0):
-    """torso twist and lean, the legs, a head that stays on the foe and a cape that hangs against the lean"""
+    """torso twist and lean, the legs, a head that stays on the foe and a cape that swings out clear of the back leg"""
     P = {'hips': (lean * .25, 0, tw * .3), 'spine': (lean * .35, 0, tw * .3), 'chest': (lean * .4, 0, tw * .4), 'head': (-lean * .7, 0, -tw * .85),
-         'cape1': (-lean * .8 * cape, 0, -tw * .45), 'cape2': (8 * cape, 0, -tw * .15), 'cape3': (6 * cape, 0, 0), 'beard': (-lean * .3, 0, 0), 'tail': (lean * .4, 0, -tw * .3)}
+         'cape1': ((8 - lean * .2) * cape, 0, -tw * .55), 'cape2': (15 * cape, 0, -tw * .15), 'cape3': (4 * cape, 0, 0), 'beard': (-lean * .3, 0, 0), 'tail': (lean * .4, 0, -tw * .3)}
     P.update(legs); return P
 def legs(front, back, kf, kb, spread=6):
     return {'thigh.L': (-front, -spread, 0), 'shin.L': (kf, 0, 0), 'foot.L': (front - kf, 3, 0), 'thigh.R': (back, spread, 0), 'shin.R': (kb, 0, 0), 'foot.R': (-back - kb, -3, 0)}
