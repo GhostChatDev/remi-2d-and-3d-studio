@@ -7,6 +7,7 @@ const TOON: Shader = preload("res://game/toon.gdshader")
 const LINE: Shader = preload("res://game/line.gdshader")
 const MANY: Shader = preload("res://game/many.gdshader")
 const MANY_LINE: Shader = preload("res://game/many_line.gdshader")
+const PAINTED: Shader = preload("res://game/painted.gdshader")
 const MOST: int = 32                   # pieces of one body
 const EYES: Array[String] = ["white", "iris_dark", "iris", "iris_light", "pupil", "glint", "lash", "brow", "mouth"]
 const SKIN: Array[String] = ["skin", "face"]
@@ -22,10 +23,33 @@ static func dress(node: Node, line: bool = true, paint: Dictionary = {}) -> void
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false) + ([node] if node is MeshInstance3D else []):
 		if m.has_meta("pieces"):
 			m.material_override = _table(m.get_meta("pieces"), line, paint)
+		elif _is_painted(m):
+			m.material_override = _painted(m, line)
 		elif m.mesh != null and not m.is_queued_for_deletion():
 			(groups.get_or_add([m.get_parent(), m.skeleton, m.skin], []) as Array).append(m)
 	for key: Array in groups:
 		_join(groups[key], line, paint)
+
+
+## A body with a picture for a skin keeps it: its strokes are the look, not a table of colours.
+static func _is_painted(m: MeshInstance3D) -> bool:
+	var was := m.mesh.surface_get_material(0) as BaseMaterial3D if m.mesh != null and m.mesh.get_surface_count() == 1 else null
+	return was != null and was.albedo_texture != null
+
+
+static func _painted(m: MeshInstance3D, line: bool) -> Material:
+	var skin: Texture2D = (m.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture
+	var key := "painted %d %s" % [skin.get_instance_id(), line]
+	if not _made.has(key):
+		var out := ShaderMaterial.new()
+		out.shader = PAINTED
+		out.set_shader_parameter("skin", skin)
+		if line:
+			out.next_pass = ShaderMaterial.new()
+			(out.next_pass as ShaderMaterial).shader = LINE
+			(out.next_pass as ShaderMaterial).set_shader_parameter("px", 2.2)
+		_made[key] = out
+	return _made[key]
 
 
 static func _join(all: Array, line: bool, paint: Dictionary) -> void:
