@@ -299,7 +299,7 @@ func _tests() -> void:
 	_edit("tests/test_rules.gd", [practice, ["\tawait _legs()\n", "\tGameData.ROOM = PRACTICE\n\tawait _again()\n\tawait _legs()\n"],
 		["check(map.spawns.has(\"G\") and map.spawns.has(\"f\") and map.spawns.has(\"1\"), \"the room has a goal G, a foe f and marks for the bot\")",
 			"check(map.spawns.has(\"G\") and map.spawns.has(\"P\"), \"the room has a start P and a goal G\")"],
-		["\tcheck(seen.grow(-8.0).has_point(room.goal), \"the goal is on the first picture\")\n", "\tcheck(Rect2(room.map.area()).has_point(room.goal), \"the goal is in the room\")\n"]])
+		["\tcheck(seen.grow(-8.0).has_point(room.goal) == GameData.GOAL_SEEN, \"the goal is on the first picture (or not, as GOAL_SEEN in game/data.gd says)\")\n", "\tcheck(Rect2(room.map.area()).has_point(room.goal), \"the goal is in the room\")\n"]])
 	if not _on_first_picture():
 		notes.append("the light is not on the first picture. The great ones show early where one wants to go")
 
