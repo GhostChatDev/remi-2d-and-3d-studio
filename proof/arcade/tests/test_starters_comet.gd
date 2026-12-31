@@ -13,6 +13,19 @@ func run() -> void:
 	for wrong: String in ["nobody.json", "LICENSE.txt"]:
 		var no := _godot(game, ["-s", "tools/studio.gd", "--", "hero", "sir", "comet=" + from.path_join(wrong)])
 		check(no.code != 0 and "no sheet of Comet Kit" in no.says and FileAccess.get_file_as_string(game.path_join("game/cast.json")) == cast, "%s is refused, and nothing changed" % wrong)
+	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(from.path_join("knight.json")))
+	DirAccess.copy_absolute(from.path_join("knight.png"), box.get_current_dir().path_join("damaged.png"))
+	var strike: int = good.rows.find_custom(func(r: Dictionary) -> bool: return r.clip == "strike")
+	for harm: Array in [["cell", "a", "two numbers"], ["pivot", [9999, 9999], "feet"], ["rows", [{}], "row without"], ["frames", 1, "only 1 picture"]]:
+		var about := good.duplicate(true)
+		if harm[0] == "frames":
+			about.rows[strike].frames = harm[1]
+		else:
+			about[harm[0]] = harm[1]
+		var damaged := box.get_current_dir().path_join("damaged.json")
+		FileAccess.open(damaged, FileAccess.WRITE).store_string(JSON.stringify(about))
+		var no := _godot(game, ["-s", "tools/studio.gd", "--", "hero", "sir", "comet=" + damaged])
+		check(no.code != 0 and harm[2] in no.says and not "SCRIPT ERROR" in no.says and FileAccess.get_file_as_string(game.path_join("game/cast.json")) == cast, "a sheet with a damaged %s is refused in words" % harm[0])
 	var sheets := box.get_current_dir().path_join("sheets")
 	DirAccess.make_dir_absolute(sheets)
 	for hero: String in ["knight", "knight_few"]:              # both read the same picture
