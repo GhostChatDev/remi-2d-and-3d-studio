@@ -38,6 +38,22 @@ func _init(what: String, at: Vector3, season: Dictionary, big: Vector3 = Vector3
 			body = Vector3(1.5, 0.9, 0.5)
 		"tower", "mill", "beacon":
 			body = _tall(what, season)
+		"g":
+			HomBrick.box(_t, g.call(GameData.COLOURS.earth).darkened(0.25), Vector3(0, 0.04, 0), Vector3(1.6, 0.1, 1.5))
+			for row in 3:
+				for i in 5:
+					var leaf: Color = g.call([season.leaf, season.leaf_2][(row + i) % 2])
+					if season.white == 0.0:
+						HomBrick.box(_t, leaf, Vector3(-0.6 + i * 0.3, 0.17, -0.48 + row * 0.48), Vector3(0.18, 0.18, 0.18), Basis(Vector3.UP, i * 0.7 + row))
+						if (hash(at) + row) % 3 != 0:
+							HomBrick.box(_t, g.call([Color("#e8703c"), Color("#d8485a"), Color("#f0c23c")][(hash(at) + row) % 3]), Vector3(-0.6 + i * 0.3, 0.29, -0.48 + row * 0.48), Vector3(0.1, 0.1, 0.1))
+			for s: float in [-1.0, 1.0]:                        # a low fence
+				for y: float in [0.28, 0.5]:
+					HomBrick.box(_t, wood.lightened(0.2), Vector3(0, y, s * 0.86), Vector3(1.8, 0.07, 0.05))
+					HomBrick.box(_t, wood.lightened(0.2), Vector3(s * 0.88, y, 0), Vector3(0.05, 0.07, 1.74))
+				for i in 4:
+					HomBrick.box(_t, wood.lightened(0.1), Vector3(-0.88 + i * 0.587, 0.32, s * 0.86), Vector3(0.09, 0.64, 0.09))
+			body = Vector3(1.8, 0.7, 1.75)
 		"Y":
 			for s: float in [-1.0, 1.0]:
 				HomBrick.box(_t, wood.lightened(0.1), Vector3(0, 0.12, s * 0.42), Vector3(1.9, 0.5, 0.1), Basis(Vector3.RIGHT, s * 0.25))

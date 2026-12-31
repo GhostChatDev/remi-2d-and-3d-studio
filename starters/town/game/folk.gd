@@ -29,6 +29,7 @@ func _ready() -> void:
 	add_child(shape)
 	var who: Dictionary = GameData.FOLK[_look % GameData.FOLK.size()]
 	_model = body(who.body, who)
+	_model.scale = Vector3.ONE * (0.90 + (_look * 5 % 7) * 0.03)      # nobody is as tall as the next
 	add_child(_model)
 	_moves = _model.find_children("*", "AnimationPlayer", true, false)[0]
 	_moves.get_animation("idle").loop_mode = Animation.LOOP_LINEAR

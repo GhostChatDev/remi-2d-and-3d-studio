@@ -31,7 +31,7 @@ static func gable(t: Dictionary, colour: Variant, at: Vector3, w: float, d: floa
 		var a := at + (Vector3(s * w * 0.5, 0, s * d * 0.5) if long_x else Vector3(-s * w * 0.5, 0, s * d * 0.5))
 		var b := at + (Vector3(s * w * 0.5, 0, -s * d * 0.5) if long_x else Vector3(s * w * 0.5, 0, s * d * 0.5))
 		var top := at + (Vector3(s * w * 0.5, rise, 0) if long_x else Vector3(0, rise, s * d * 0.5))
-		quad(t, colour, top, top, b, a)
+		quad(t, colour, top, b, a, a)
 
 
 static func roof(t: Dictionary, colour: Variant, at: Vector3, w: float, d: float, rise: float, long_x: bool, thick: float, eaves: float) -> void:

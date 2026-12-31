@@ -4,7 +4,7 @@ extends RefCounted
 ## The town that is played lies in game/town.json; tools/place.gd makes one from a sentence, and every sign may be changed by hand.
 ##   land    0..9 ground so many steps high, ~ water, ^ v < > stairs that go up that way (^ away from us), = a bridge
 ##   floor   . grass, : a way, # the square
-##   things  T tree, L lantern, B barrel, b bench, W well, S stall, M the landmark (its north-west square of 2 x 2), N somebody who knows the way, o coin, Y a boat (on the water)
+##   things  T tree, L lantern, B barrel, b bench, W well, S stall, g a bed of vegetables, M the landmark (its north-west square of 2 x 2), N somebody who knows the way, o coin, Y a boat (on the water)
 ##   houses  x, z its north-west square, w and d how many squares wide and deep, face (s e w) where its door is, who lives there, plan a file of kit/home for one that is walked into
 
 const T: float = 2.0                     # metres, a square
@@ -12,7 +12,7 @@ const STEP: float = 1.0                  # metres, a step of the land
 const DEEP: int = -99
 const UP: Dictionary = {"^": Vector2i(0, -1), "v": Vector2i(0, 1), "<": Vector2i(-1, 0), ">": Vector2i(1, 0)}
 const FACE: Dictionary = {"s": Vector2i(0, 1), "e": Vector2i(1, 0), "w": Vector2i(-1, 0)}
-const SOLID: String = "TLBbWSMN"         # nobody walks through these squares
+const SOLID: String = "TLBbWSMNg"         # nobody walks through these squares
 const FOUR: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 var data: Dictionary = {}
@@ -199,7 +199,7 @@ func sees(a: Vector3, b: Vector3) -> bool:
 		var q := square(p)
 		var top := float(level(q)) * STEP
 		if _full.has(q):
-			if not things[q.y][q.x] in ".oLBbN":
+			if not things[q.y][q.x] in ".oLBbNg":
 				top += 2.6
 			for h: Dictionary in houses:
 				if Rect2i(h.x, h.z, h.w, h.d).has_point(q):

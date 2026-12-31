@@ -28,7 +28,7 @@ const SEASONS: Dictionary = {      # grass, leaf (dark and light), way, plaster 
 const ROOFS: Dictionary = {"red": Color("#c8503c"), "blue": Color("#4a78b8"), "green": Color("#4f9070"), "yellow": Color("#e0a83c"), "brown": Color("#8d5a44")}
 ## The time of day. down, round: degrees of the sun; lamps: how bright lanterns and windows shine.
 const SKIES: Dictionary = {
-	"day": {"down": -50.0, "round": -40.0, "sun": Color("#fff4e0"), "top": Color("#7fc0e2"), "low": Color("#e8f4e4"), "water": Color("#3f9fd0"), "lamps": 0.0},
+	"day": {"down": -50.0, "round": -40.0, "sun": Color("#fff4e0"), "top": Color("#7fc0e2"), "low": Color("#c4e2ee"), "water": Color("#3f9fd0"), "lamps": 0.0},
 	"evening": {"down": -24.0, "round": -58.0, "sun": Color("#ffbe8a"), "top": Color("#6f6fb4"), "low": Color("#ffc890"), "water": Color("#5a78b4"), "lamps": 0.8},
 	"night": {"down": -42.0, "round": 35.0, "sun": Color("#7f93d8"), "top": Color("#141c44"), "low": Color("#39508c"), "water": Color("#22396c"), "lamps": 1.5}}
 
@@ -41,7 +41,7 @@ const FOLK: Array[Dictionary] = [
 	{"body": "hero", "coat": Color("#6a5a98"), "hair": Color("#d8d4e0"), "scarf": Color("#90b8c8")}, {"body": "foe", "coat": Color("#50607a"), "hair": Color("#2a2430"), "shirt": Color("#c8d0d8"), "plate": Color("#50607a")}]
 
 ## from .. to: metres in which the distance fades into the sky
-const HAZE: Array[float] = [26.0, 70.0]
+const HAZE: Array[float] = [30.0, 105.0]
 ## far: metres from him; high: degrees from above; wide: how much one sees; turn: degrees a second with the right stick or Q and E; ahead: metres it looks where he runs
 const CAMERA: Dictionary = {"far": 13.5, "high": 27.0, "wide": 45.0, "turn": 110.0, "soft": 6.0, "ahead": 1.4, "mouse": 0.18}
 

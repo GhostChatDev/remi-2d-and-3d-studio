@@ -355,6 +355,10 @@ func _dress() -> void:
 			last.append(p)
 	for i in houses.size():
 		put.call(doors[i] + Vector2i(1 if i % 2 else -1, 0), "BbB"[i % 3])
+		var r := Rect2i(houses[i].x, houses[i].z, houses[i].w, houses[i].d)
+		for p: Vector2i in [Vector2i(r.end.x, r.end.y - 1), Vector2i(r.position.x - 1, r.end.y - 1), Vector2i(r.end.x, r.position.y), Vector2i(r.position.x - 1, r.position.y)]:
+			if i % 3 != 1 and put.call(p, "g"):                # a garden at two houses of three
+				break
 	for k in 2 + w.size:
 		for turn in 30:
 			var p := ways[rnd.randi() % ways.size()]

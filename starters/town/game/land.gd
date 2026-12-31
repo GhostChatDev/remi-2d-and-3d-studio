@@ -9,6 +9,7 @@ const WET: float = 0.35                 # its top
 const PIECE: int = 9
 const ROUND: int = 22                   # squares round the town that are only seen: the rim goes on
 const STAIRS: int = 5
+const FOUR_AND_HERE: Array[Vector2i] = [Vector2i.ZERO, Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 var place: GameTown
 var sea: MeshInstance3D = null
@@ -281,7 +282,7 @@ func _things() -> void:
 				"L": _lamp(p, at)
 				"B": _thing("barrel", at, 0.8, 0.9)
 				"Y": add_child(GameStuff.new("Y", Vector3(at.x, WET, at.z), _season))
-				"b", "W", "S": add_child(GameStuff.new(place.things[z][x], at, _season))
+				"b", "W", "S", "g": add_child(GameStuff.new(place.things[z][x], at, _season))
 				"M":
 					mark = at + Vector3(T * 0.5, 0, T * 0.5)
 					add_child(GameStuff.new(place.data.get("mark", "tower"), mark, _season))
@@ -343,6 +344,8 @@ func _green() -> void:
 	var tufts: Array[Transform3D] = []
 	var flowers: Array[Transform3D] = []
 	var trees: Array[Transform3D] = []
+	var bushes: Array[Transform3D] = []
+	var spots: Array[Transform3D] = []                       # where the grass is a little darker
 	for z in range(-ROUND, place.size.y + ROUND):
 		for x in range(-ROUND, place.size.x + ROUND):
 			var p := Vector2i(x, z)
@@ -354,6 +357,13 @@ func _green() -> void:
 			var h := _high(p)
 			if not inside and rnd.randf() < 0.20 * clampf(1.4 - _outside(p) / 26.0, 0.0, 1.0):
 				trees.append(Transform3D(Basis.from_euler(Vector3(0, rnd.randf() * TAU, 0)).scaled(Vector3.ONE * rnd.randf_range(0.9, 1.4)), Vector3((x + rnd.randf()) * T, h, (z + rnd.randf()) * T)))
+			var clear := FOUR_AND_HERE.all(func(d: Vector2i) -> bool: return _high(p + d) == h and _floor(p + d) == "." and not GameTown.UP.has(_sign(p + d)))
+			if clear and rnd.randf() < 0.45:
+				spots.append(Transform3D(Basis.from_euler(Vector3(0, rnd.randf() * TAU, 0)).scaled(Vector3(rnd.randf_range(0.8, 1.5), 1.0, rnd.randf_range(0.5, 1.0))), Vector3((x + rnd.randf_range(0.3, 0.7)) * T, h + 0.008, (z + rnd.randf_range(0.3, 0.7)) * T)))
+			if clear and (not inside or place.things[z][x] == ".") and rnd.randf() < 0.10:
+				var by := Vector3((x + rnd.randf_range(0.25, 0.75)) * T, h, (z + rnd.randf_range(0.25, 0.75)) * T)
+				for k in rnd.randi_range(2, 4):
+					bushes.append(Transform3D(Basis.from_scale(Vector3(1, 0.8, 1) * rnd.randf_range(0.28, 0.5)), by + Vector3(rnd.randf_range(-0.5, 0.5), 0.16, rnd.randf_range(-0.35, 0.35))))
 			for i in rnd.randi_range(0, 2):
 				var at := Vector3((x + rnd.randf_range(0.1, 0.9)) * T, h, (z + rnd.randf_range(0.1, 0.9)) * T)
 				if rnd.randf() < 0.25:
@@ -373,10 +383,21 @@ func _green() -> void:
 	head.height = 0.08
 	head.radial_segments = 6
 	head.rings = 2
+	var ball := SphereMesh.new()
+	ball.radial_segments = 14
+	ball.rings = 7
+	ball.radius = 1.0
+	ball.height = 2.0
+	var disc := CylinderMesh.new()
+	disc.top_radius = 1.0
+	disc.bottom_radius = 1.0
+	disc.height = 0.002
+	disc.radial_segments = 14
+	disc.rings = 0
 	var one := (load("res://art/tree.glb") as PackedScene).instantiate()
 	GameToon.dress(one, true, {"leaf": _season.leaf, "light leaf": _season.leaf_2})
 	var crown: MeshInstance3D = one.find_child("body", true, false)
-	for many: Array in [[blade, tufts, GameToon.of((_season.grass as Color).darkened(0.16), "", false)], [head, flowers, GameToon.of(Color("#fff2a8"), "", false)], [crown.mesh, trees, crown.material_override]]:
+	for many: Array in [[blade, tufts, GameToon.of((_season.grass as Color).darkened(0.16), "", false)], [head, flowers, GameToon.of(Color("#fff2a8"), "", false)], [ball, bushes, GameToon.of((_season.leaf as Color).lerp(_season.leaf_2, 0.25))], [disc, spots, _cold(GameToon.of((_season.grass as Color).darkened(0.07), "", false), _season.grass)], [crown.mesh, trees, crown.material_override]]:
 		var set_ := MultiMesh.new()
 		set_.transform_format = MultiMesh.TRANSFORM_3D
 		set_.mesh = many[0]
