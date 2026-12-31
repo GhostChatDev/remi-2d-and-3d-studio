@@ -71,10 +71,11 @@ test('a kit has only what the game can not do without: a file that is gone; an o
 
 test('a new game of every kind is not broken', { skip: !inStudio && 'the studio is not here' }, () => {
   for (const kind of readdirSync(join(STUDIO, 'starters'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)) {
-    const root = join(folder(), kind), { kits } = starter(kind, root);
+    const root = join(folder(), kind), { kits, whole } = starter(kind, root);
     for (const kit of withNeeds(kitsOf(STUDIO), kits)) copyIn(join(STUDIO, KITS, kit), join(root, 'kit', kit));
     const got = cli(['project', 'broken'], { cwd: root });
-    assert.match(got.text, /none broken$/, kind);
+    // A whole small project of ours may keep the script that makes its sounds: it is run by hand, so nothing leads to it. Nothing else may be spare.
+    assert.match(whole ? got.text.replace(/\nnothing leads to these 1,[^\n]*\n {2}sound\/make_sounds\.gd$/, '') : got.text, /none broken$/, kind);
     assert.equal(got.code, 0);
   }
 });
