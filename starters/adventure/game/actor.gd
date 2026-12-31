@@ -11,7 +11,7 @@ var _white: float = 0.0
 
 
 func wear(path: String, wide: float = 0.34, high: float = 1.6, paint: Dictionary = {}) -> void:
-	model = (load(path) as PackedScene).instantiate()
+	model = GameGuest.fit((load(path) as PackedScene).instantiate(), high)
 	add_child(model)
 	GameToon.dress(model, true, paint)
 	moves = model.find_children("*", "AnimationPlayer", true, false)[0]
