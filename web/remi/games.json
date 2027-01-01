@@ -1,0 +1,21 @@
+{
+	"about": "The games on the first page (tools/games.js). To add a game, add one entry here. arcade: a game of proof/arcade/games, with its title, line and picture from there. godot: a Godot project, exported for the web. copy: a plain web page. at: a page that the build makes somewhere else. picture: 640 x 360, beside this file in games/.",
+	"games": [
+		{ "arcade": "castle" },
+		{ "arcade": "blade" },
+		{ "arcade": "street" },
+		{ "arcade": "rungun" },
+		{ "arcade": "warden" },
+		{ "arcade": "arena" },
+		{ "arcade": "reed_village" },
+		{ "arcade": "monsters" },
+		{ "arcade": "net_duel" },
+		{ "arcade": "reed_yard" },
+		{ "arcade": "held_moon" },
+		{ "arcade": "feel_room" },
+		{ "id": "last-set", "title": "The Last Set", "line": "A boss fight on the beat: a jazz musician in three parts, parried in time.", "at": "boss/" },
+		{ "id": "ice-blade", "title": "Ice Blade", "line": "A frozen canal city at night: run, dash and cut your way to the Lock Heron.", "copy": "web/blade" },
+		{ "id": "relay-yard", "title": "Relay Yard", "line": "A small 3D walk and talk: take the key, open the way, three endings.", "godot": "proof/relay-yard" },
+		{ "id": "ember-post", "title": "Ember Post", "line": "Carry every ember to the last lamp, past brambles, holes and rising air.", "godot": "proof/ember-post" }
+	]
+}

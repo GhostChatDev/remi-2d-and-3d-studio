@@ -214,6 +214,9 @@ async function layPage() {
   // "Templates and tools" (tools/templates.js) is copied in below. Where it was not made, the link to it goes, before sw.js takes the sum of index.html.
   const ready = settings.templates && fs.existsSync(path.join(WORK, 'templates'));
   if (!ready) edit(path.join(OUT, 'index.html'), [['      <a class="navItem" id="templates" href="templates/"><svg data-icon="box"></svg><span>Templates</span></a>\n', '']]);
+  // The first page is the games (tools/games.js), the studio beside it as studio.html. Before sw.js takes its list: the first page is kept on a device too.
+  const games = settings.games && fs.existsSync(path.join(WORK, 'games/play'));
+  if (games) require('./games.js').lay(OUT, /^https:\/\/[a-z0-9.-]+\/$/.test(home) ? home : '');
   const THREE = /^(game3d|people)\/|^3d\.html$|^three\./;      // needs the net: too much to keep on every device for whoever never opens it
   const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => !['sw.js', 'card.jpg', 'connect.js'].includes(f) && !f.startsWith('connect/') && !THREE.test(f));
   sizes.device = settings.device ? Math.ceil(kept.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1e6) : 0;
@@ -227,6 +230,8 @@ async function layPage() {
   if (settings.room3d && fs.existsSync(path.join(WORK, 'room3d/page'))) fs.cpSync(path.join(WORK, 'room3d/page'), path.join(OUT, '3d-test'), { recursive: true });
   // "Templates and tools" (tools/templates.js): a page of its own too, in no list above.
   if (ready) fs.cpSync(path.join(WORK, 'templates'), path.join(OUT, 'templates'), { recursive: true });
+  // The games to play: big, so no device keeps them. Each is fetched when somebody taps Play.
+  if (games) fs.cpSync(path.join(WORK, 'games/play'), path.join(OUT, 'play'), { recursive: true });
   const sum = all.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0);
   console.log(`the page: ${all.length} files, ${(sum / 1e6).toFixed(1)} MB; engine ${(sizes.engine[1] / 1e6).toFixed(1)}, game ${(sizes.game[1] / 1e6).toFixed(1)}\n${OUT}`);
 }
@@ -235,7 +240,8 @@ if (require.main === module) (async () => {
   ours(OUT, 'game/sizes.js'); ours(WORK, 'first.json');
   if (!process.argv.includes('--page')) { makeGame(); exportGame(); if (settings.template3) makeThree(); if (settings.project) await projects();
     if (settings.templates) { console.log('templates and tools'); await require('./templates.js').build(path.join(WORK, 'templates')); }
-    if (settings.room3d) { console.log('the 3D test'); require('../../room3d/build.js').build(path.join(WORK, 'room3d/page'), path.join(WORK, 'room3d/work')); } }
+    if (settings.room3d) { console.log('the 3D test'); require('../../room3d/build.js').build(path.join(WORK, 'room3d/page'), path.join(WORK, 'room3d/work')); }
+    if (settings.games) require('./games.js').build(path.join(WORK, 'games')); }
   await layPage();
 })().catch((e) => { console.error(e); process.exit(1); });
 module.exports = { numbered, makeThree, layThree };
