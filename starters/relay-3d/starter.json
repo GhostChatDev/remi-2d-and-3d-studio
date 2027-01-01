@@ -1,0 +1,14 @@
+{
+	"label": "3D walk and talk",
+	"3d": true,
+	"says": "A small 3D adventure to walk and talk: take the key, open the way, a branching talk and three endings.",
+	"from": "fighter",
+	"without": ["AGENTS.md", "launcher.gd", "main.tscn", "project.godot", "icon.svg"],
+	"whole": "proof/relay-yard",
+	"kits": [],
+	"slow": [],
+	"long": [],
+	"plain": [
+		["scripts/title.gd", "title.text = \"Relay Yard\"", "title.text = str(ProjectSettings.get_setting(\"application/config/name\"))"]
+	]
+}

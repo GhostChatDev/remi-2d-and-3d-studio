@@ -1,0 +1,18 @@
+{
+	"label": "Roguelite castle",
+	"says": "A gothic house two ways: explore it room by room, or a new run each night (roguelite).",
+	"from": "fighter",
+	"game": "castle",
+	"kits": ["action", "look", "rig", "sound", "sprite", "test", "touch"],
+	"where": [["Arms, throws", "`scripts/cas_arms.gd`"], ["Foes, bosses", "`scripts/cas_foes.gd`"], ["Rooms of the house and of the runs", "`data/house.txt`, `data/turning.txt`; then `tools/make_ways.gd`"], ["Words", "`scripts/cas_words.gd`"], ["Places, people", "`scripts/cas_places.gd`, `tools/bake_cast.gd`"]],
+	"read": "42 A5, 38 §1-7",
+	"songs": ["blade", "boss", "castle", "menu", "town"],
+	"slow": ["test_look_film"],
+	"long": [],
+	"plain": [
+		["scripts/cas_title.gd", "SprBig.text(on, \"LOWCANDLE\", Vector2(222, 14), 3, \"gold\")", "SprBig.text(on, Launcher.title_name(), Vector2(222 if Launcher.title_name().length() <= 12 else 160, 26), maxi(2, Launcher.title_size() - 1), \"gold\")"],
+		["scripts/cas_title.gd", "SprBig.text(on, \"HOUSE\", Vector2(222, 42), 3, \"gold\")", "pass"],
+		["scripts/cas_title.gd", "\"text\": \"Back to the arcade\"", "\"text\": \"Back\""],
+		["scripts/cas_map_view.gd", "\"Lowcandle House\"", "str(ProjectSettings.get_setting(\"application/config/name\"))"]
+	]
+}

@@ -1,0 +1,18 @@
+{
+	"label": "2D fighter",
+	"says": "2D fighter: four rivals with motions, cancels and supers, a ladder, lessons, training, two players.",
+	"game": "street",
+	"kits": ["fight", "look", "net", "rig", "sound", "sprite", "test", "touch"],
+	"where": [["Moves, damage, speed of a fighter", "`data/juno.json`, `data/vesna.json`; the other two: `scripts/str_roster.gd`"], ["How they look", "`scripts/str_looks.gd`, then `tools/bake.gd`"], ["Stages", "`stages/`"], ["Story, talk", "`data/story.json`"]],
+	"read": "32 §1-6, 34 §1-3",
+	"songs": ["blade", "boss", "fight_1", "fight_2", "menu", "town"],
+	"slow": ["test_look_film"],
+	"long": [],
+	"alone": ["test_street_online"],
+	"plain": [
+		["scripts/str_title.gd", "var s := SprBig.picture(\"LANTERN ROW\", 4, \"gold\").get_size()", "var s := SprBig.picture(Launcher.title_name(), Launcher.title_size(), \"gold\").get_size()"],
+		["scripts/str_title.gd", "SprBig.text(on, \"LANTERN ROW\", at + Vector2(0, lift), 4, \"gold\", 0.5)", "SprBig.text(on, Launcher.title_name(), at + Vector2(0, lift), Launcher.title_size(), \"gold\", 0.5)"],
+		["scripts/str_title.gd", "StrUi.text(self, \"Four rivals. One last light.\", Vector2(240, 74), StrUi.PALE, 0.5)", "pass"],
+		["scripts/str_menu.gd", "make(\"LANTERN ROW\",", "make(Launcher.title_name(),"]
+	]
+}

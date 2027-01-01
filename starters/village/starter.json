@@ -1,0 +1,16 @@
+{
+	"label": "Village adventure",
+	"says": "Village adventure from the side: people, quests, shop, crafting, bag, map. Gray boxes.",
+	"from": "fighter",
+	"game": "reed_village",
+	"kits": ["action", "combo", "look", "pic", "sound", "tale", "test", "touch"],
+	"where": [["People, talk", "`data/people.json`, `data/talks.txt`"], ["Quests, things, shops, levels", "`data/quests.json`, `items.json`, `shops.json`, `levels.json`"], ["The land and its map", "`data/world.json`"], ["The place behind", "`scripts/village_picture.gd`"]],
+	"read": "22 §1-5, 23 §1-4",
+	"songs": ["blade", "menu", "town"],
+	"slow": [],
+	"long": [],
+	"plain": [
+		["data/words.json", "\"title\": \"Reed Village\",", "\"title\": \"{{title}}\","],
+		["game.json", "Mote's sparks (hold)", "Sparks (hold)"]
+	]
+}

@@ -1,0 +1,18 @@
+{
+	"label": "3D sword adventure",
+	"3d": true,
+	"says": "3D sword adventure: an island, parry and roll, foes that take turns, a boss in three phases.",
+	"from": "fighter",
+	"game": "warden",
+	"kits": ["action", "rig", "sound", "test", "touch"],
+	"where": [["All numbers of the fight", "`scripts/war_data.gd`"], ["The island", "`scripts/war_isle.gd`, `war_spots.gd`, `war_ruins.gd`"], ["The hero, foes, boss", "`scripts/war_hero.gd`, `war_foe.gd`, `war_boss.gd`"], ["All words", "`data/en.json`"]],
+	"read": "21 §1-5, 42 A7",
+	"songs": ["blade", "boss", "menu", "town"],
+	"slow": [],
+	"long": [],
+	"plain": [
+		["data/en.json", "\"title\": \"HOLLOW TOR\", \"subtitle\": \"The Last Warden\",", "\"title\": \"{{TITLE}}\", \"subtitle\": \"An island\","],
+		["data/en.json", "\"menu_leave\": \"Back to the arcade\"", "\"menu_leave\": \"Back\""],
+		["data/en.json", "\"end_thanks\": \"HOLLOW TOR ", "\"end_thanks\": \"{{TITLE}} "]
+	]
+}
