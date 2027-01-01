@@ -1,5 +1,5 @@
 extends TestKit
-## The beginnings of Remi Studio in the real game: he shows the way through each and nobody hurts him, a bot that fights wins each with everybody awake,
+## The beginnings of Remi Game Studio in the real game: he shows the way through each and nobody hurts him, a bot that fights wins each with everybody awake,
 ## and the first room is won by somebody who only runs right and jumps. Run by tests/godot.js.
 
 const Choices := preload("res://remi/choices.gd")

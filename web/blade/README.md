@@ -4,7 +4,7 @@ A small side-view action game in plain HTML and JavaScript. No Godot, no build s
 
 <img src="cut.webp" width="640" alt="The hero cuts with a blade of ice in a snowy city at night">
 
-It is not part of the live Remi Studio site. A ZIP of the studio ("Download ZIP") leaves out `hero.webp` and the picture above, to stay small: get it with `git clone`.
+It is not part of the live Remi Game Studio site. A ZIP of the studio ("Download ZIP") leaves out `hero.webp` and the picture above, to stay small: get it with `git clone`.
 
 ## Open it
 

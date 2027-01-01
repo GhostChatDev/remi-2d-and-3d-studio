@@ -1,4 +1,4 @@
-/* Keeps Remi Studio on a device for days without internet. It is only here where somebody put Remi on the device (page/device.js): never for a passer-by, never
+/* Keeps Remi Game Studio on a device for days without internet. It is only here where somebody put Remi on the device (page/device.js): never for a passer-by, never
    in the frame of Ghost Chat, never in a packed game.
      Every file lies here once, under the sum of what is in it. tools/build.js writes the list of names and sums below, so each build has another sw.js. The browser
      asks for this file at each start, past its own store: with a new one only the files that changed come down, and at the next start they are taken all at once.

@@ -1,10 +1,10 @@
-# The big workshop: Godot's own editor behind Remi Studio
+# The big workshop: Godot's own editor behind Remi Game Studio
 
 Door 3 of [REMI-STUDIO-GODOT.md](../../REMI-STUDIO-GODOT.md). Keep, "Open in the big workshop": a tab of its own with the whole game in it. Saved there, it stays in that browser; "Take it home" gives the folder as a zip.
 
 ```
 node tools/setup.mjs editor                                   Godot 4.7.2 for the browser, 54 MB, checked against Godot's own sum
-node web/editor/tools/build.js --out web/remi/build           lays it into a built Remi Studio, in editor/
+node web/editor/tools/build.js --out web/remi/build           lays it into a built Remi Game Studio, in editor/
 node web/editor/tests/browser.cjs web/remi/build shots game.zip
 ```
 

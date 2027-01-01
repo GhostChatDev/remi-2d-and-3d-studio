@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Builds Remi Studio: one folder that any web host can show, or a claude.ai page.
+/* Builds Remi Game Studio: one folder that any web host can show, or a claude.ai page.
      node web/remi/tools/build.js --out <page folder> [--work <folder for the Godot project>] [--page]       --page: only the page, the game stays as it is
    1 makes a game with tools/studio.gd as everybody does, from the first choices   2 puts the ear for the page (godot/bridge.gd) and all heroes and tunes in
    3 exports it for the web with the template named in remi.build.json             4 packs engine and game (.bin) and lays the page around them
@@ -179,7 +179,7 @@ async function layPage() {
   const from = path.join(WEB, 'page');
   for (const file of fs.readdirSync(from, { recursive: true })) if (fs.statSync(path.join(from, file)).isFile()) copy(path.join(from, file), path.join(OUT, file));
   write(path.join(OUT, 'choices.data.js'), `/* made by tools/build.js from choices.json */\n(function (root) { (root.Remi = root.Remi || {}).all = ${JSON.stringify(choices)}; })(globalThis);\n`);
-  write(path.join(OUT, 'licences.txt'), read(path.join(WORK, 'licences.txt')) + '\nTHE LETTERS of Remi Studio are Inter.\n\n' + read(path.join(from, 'fonts/Inter-LICENSE.txt')));
+  write(path.join(OUT, 'licences.txt'), read(path.join(WORK, 'licences.txt')) + '\nTHE LETTERS of Remi Game Studio are Inter.\n\n' + read(path.join(from, 'fonts/Inter-LICENSE.txt')));
   const faces = JSON.parse(read(path.join(WORK, 'faces.json')));
   for (const face of Object.values(faces)) face.cells = zlib.gzipSync(Buffer.from(face.cells, 'base64'), { level: 9 }).toString('base64');
   write(path.join(OUT, 'game/faces.js'), `(function (root) { (root.Remi = root.Remi || {}).faces = ${JSON.stringify(faces)}; })(globalThis);\n`);

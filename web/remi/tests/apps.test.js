@@ -7,7 +7,7 @@ const size = (file) => { const b = fs.readFileSync(file); assert.strictEqual(b.t
 
 test('the page can be installed: names, start, icons of the size they say', () => {
   const m = JSON.parse(read(PAGE, 'manifest.webmanifest')), index = read(PAGE, 'index.html');
-  assert.strictEqual(m.name, 'Remi Studio'); assert.strictEqual(m.display, 'standalone'); assert.strictEqual(m.start_url, './');
+  assert.strictEqual(m.name, 'Remi Game Studio'); assert.strictEqual(m.display, 'standalone'); assert.strictEqual(m.start_url, './');
   for (const i of m.icons) assert.strictEqual(size(path.join(PAGE, i.src)).slice(0, 2).join('x'), i.sizes, i.src);
   assert.ok(m.icons.some((i) => i.sizes === '512x512' && !i.purpose) && m.icons.some((i) => i.purpose === 'maskable') && m.icons.some((i) => i.sizes === '192x192'));
   assert.ok(index.includes('rel="manifest" href="manifest.webmanifest"')); assert.deepStrictEqual(size(path.join(PAGE, 'icon_180.png')), [180, 180, 2]); assert.strictEqual(size(path.join(PAGE, 'icon_mask.png'))[2], 2, 'no holes: a phone cuts it');

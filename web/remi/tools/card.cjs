@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Makes page/card.jpg, the picture that a chat shows under a link to Remi Studio: Remi, and the real game beside him.
+/* Makes page/card.jpg, the picture that a chat shows under a link to Remi Game Studio: Remi, and the real game beside him.
      node web/remi/tools/card.cjs <page folder> [picture of the game]        without a picture he walks a little and is taken as he stands. Needs a built page and playwright with chromium; look at the picture afterwards */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');

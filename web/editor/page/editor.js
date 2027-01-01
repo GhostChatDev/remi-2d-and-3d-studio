@@ -1,4 +1,4 @@
-/* The big workshop: Godot's own editor in a tab of its own, with a game from Remi Studio, one that was kept here, or a zip.
+/* The big workshop: Godot's own editor in a tab of its own, with a game from Remi Game Studio, one that was kept here, or a zip.
    What one saves in the editor stays in this browser; "Take it home" gives the whole folder as a zip. */
 (function () {
   'use strict';

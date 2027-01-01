@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Somebody uses Remi Studio, on a desk and on a phone; every tool has to change the running game.
+/* Somebody uses Remi Game Studio, on a desk and on a phone; every tool has to change the running game.
      node web/remi/tests/browser.cjs <page folder> <folder for pictures> [desk|phone|faults|odd|moves|moves-desk|moves-phone|friend|friend-desk|friend-phone|project|project-desk|project-phone|shelf|shelf-desk|shelf-phone|sound|menu|picture|kinds|kinds-desk|kinds-phone|tour|tour-desk|tour-phone|tour-side|castles|duels|duels-desk|duels-phone|duels-side|castles-desk|castles-phone|castles-side|roofs|roofs-desk|roofs-phone|roofs-side|inside|small|small-508 (one height)|nobody|keyboard|tabs|named|thumbs|eyes|ask|ask-desk|ask-phone|ask-more|ask-more-desk|ask-more-phone]
    Needs playwright with chromium; for the end of project-desk also Godot 4.7 (GODOT, or godot on the path). */
 'use strict';

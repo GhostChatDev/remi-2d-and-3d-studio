@@ -4,8 +4,8 @@ extends SceneTree
 
 
 func _initialize() -> void:
-	var out := PackedStringArray(["Made in Remi Studio. Remi the frog, the heroes, the places and the tunes are our own work.", "",
-		"MADE WITH GODOT ENGINE", "Remi Studio is not made or approved by the Godot project. The engine stands under this licence:", "", Engine.get_license_text(), "",
+	var out := PackedStringArray(["Made in Remi Game Studio. Remi the frog, the heroes, the places and the tunes are our own work.", "",
+		"MADE WITH GODOT ENGINE", "Remi Game Studio is not made or approved by the Godot project. The engine stands under this licence:", "", Engine.get_license_text(), "",
 		"INSIDE THE ENGINE is work of others:", ""])
 	for part: Dictionary in Engine.get_copyright_info():
 		for piece: Dictionary in part.parts:

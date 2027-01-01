@@ -84,13 +84,13 @@ const TO_STUDIO = `(function () { var h = location.hash, q = location.search, ap
 
 function first(games, home = '') {
   // The picture that chats show under a link wants its whole address, which Vercel says while it builds.
-  const og = home ? `\n<meta property="og:title" content="Remi Studio: play our games"><meta property="og:image" content="${safe(home)}card.jpg"><meta name="twitter:card" content="summary_large_image">` : '';
+  const og = home ? `\n<meta property="og:title" content="Remi Game Studio: play our games"><meta property="og:image" content="${safe(home)}card.jpg"><meta name="twitter:card" content="summary_large_image">` : '';
   const card = (g, i) => `<li><a class="shot" href="${safe(g.play)}" tabindex="-1" aria-hidden="true"><img src="games/${safe(g.id)}.jpg" width="640" height="360" alt=""${i > 3 ? ' loading="lazy"' : ''}></a>
 <h2>${safe(g.title)}</h2><p>${safe(g.line)}</p><p class="do"><a class="primary" href="${safe(g.play)}">Play<span class="sr"> ${safe(g.title)}</span></a></p></li>`;
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><script>${TO_STUDIO}</script>
-<title>Remi Studio: play our games</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#fff6e4">
-<meta name="description" content="Small games made with Remi Studio, to play in the browser."><link rel="icon" href="icon_32.png" type="image/png">${og}
+<title>Remi Game Studio: play our games</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#fff6e4">
+<meta name="description" content="Small games made with Remi Game Studio, to play in the browser."><link rel="icon" href="icon_32.png" type="image/png">${og}
 <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="connect/connect.css"><style>
 .top, main { max-width: 1120px; } .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
 .ways { display: flex; flex-wrap: wrap; gap: 0 16px; } .ways a { display: inline-flex; align-items: center; min-height: 44px; } main h1 { margin-top: 20px; }
@@ -99,9 +99,9 @@ function first(games, home = '') {
 .games img { width: 100%; height: auto; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
 .games h2 { margin: 12px 16px 4px; font-size: 20px; } .games p { margin: 0 16px 12px; } .games .do { margin-top: auto; padding-top: 4px; } .games .primary { min-width: 104px; justify-content: center; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }</style></head><body>
-<header class="top"><a class="home" href="./"><img src="icon_small.svg" alt="" width="32" height="32"><span>Remi Studio</span></a>
+<header class="top"><a class="home" href="./"><img src="icon_small.svg" alt="" width="32" height="32"><span>Remi Game Studio</span></a>
 <nav class="ways"><a href="studio.html">Make your own</a><a href="templates/">Templates</a><a href="connect/">Connect your AI</a></nav></header>
-<main><h1>Play our games</h1><p class="lead">Small games made with Remi Studio, here in your browser. The first one takes a moment to come; on a phone, turn it sideways.</p>
+<main><h1>Play our games</h1><p class="lead">Small games made with Remi Game Studio, here in your browser. The first one takes a moment to come; on a phone, turn it sideways.</p>
 <ul class="games">
 ${games.map(card).join('\n')}
 </ul></main></body></html>\n`;
@@ -117,7 +117,7 @@ function lay(page, home = '') {
   for (const g of games) fs.copyFileSync(g.picture, path.join(page, 'games', g.id + '.jpg'));
   edit('studio.html', '      <a class="navItem" id="connect"', '      <a class="navItem" id="play-games" href="./"><svg data-icon="play"></svg><span>Games</span></a>\n      <a class="navItem" id="connect"');
   edit('3d.html', 'id="home" href="./"', 'id="home" href="studio.html"');
-  edit('connect/index.html', '<a class="primary" href="../">Open Remi Studio</a>', '<a class="primary" href="../studio.html">Open Remi Studio</a>');
+  edit('connect/index.html', '<a class="primary" href="../">Open Remi Game Studio</a>', '<a class="primary" href="../studio.html">Open Remi Game Studio</a>');
   edit('manifest.webmanifest', '"start_url": "./"', '"start_url": "./studio.html"');
 }
 

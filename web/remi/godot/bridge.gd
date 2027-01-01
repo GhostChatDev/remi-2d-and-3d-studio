@@ -343,7 +343,7 @@ func _numbers() -> void:
 	GameData.THINGS = mine.get("things", [])
 	GameData.MUSIC = _tune_of(mine.sound.tune)
 	ProjectSettings.set_setting("application/config/name", mine.name)
-	get_window().title = mine.name + (" · Remi Studio" if studio else "")
+	get_window().title = mine.name + (" · Remi Game Studio" if studio else "")
 
 
 ## A duel: its dials, and the stage it stands on. The words for thumbs stay those of the page.

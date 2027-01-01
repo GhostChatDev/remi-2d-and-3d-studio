@@ -1,6 +1,6 @@
 {
-  "name": "Remi Studio",
-  "short_name": "Remi Studio",
+  "name": "Remi Game Studio",
+  "short_name": "Remi Game Studio",
   "description": "Make a small game of your own with Remi the frog. Also without the internet.",
   "id": "./",
   "start_url": "./",

@@ -183,7 +183,7 @@
     try { v = JSON.parse(text); } catch (e) { v = fenced(text); }
     if (v === undefined) throw new Error("I can't read that text. It has to be a file that Keep has saved.");
     if (!is(v) || !has(v, 'remi')) throw new Error("That is a text, but none of my games.");
-    if (newer(v)) throw new Error('A newer Remi Studio made that game. This one is too old for it.');
+    if (newer(v)) throw new Error('A newer Remi Game Studio made that game. This one is too old for it.');
     var game = clean(v);
     if (torn) mended(v, game).forEach(function (k) { torn.push(k); });
     return game;

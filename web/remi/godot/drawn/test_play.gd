@@ -1,7 +1,7 @@
 extends TestKit
-## A bot plays the drawn room with the buttons of a player, from the title to the light, on the way that Remi Studio found (way.json).
+## A bot plays the drawn room with the buttons of a player, from the title to the light, on the way that Remi Game Studio found (way.json).
 ## First past foes who see nobody: that has to work. Red after a change of the room or of the jump: the way can not be gone any more. Draw it easier, or open
-## remi.json in Remi Studio again: it finds a new way and saves it.
+## remi.json in Remi Game Studio again: it finds a new way and saves it.
 ## Then against everybody who stands there, three goes. How hard a room is, is a matter of taste: when the bot wins none of them, that is only told.
 
 const MOST: int = 60 * 90               # steps for one go
@@ -22,7 +22,7 @@ func run() -> void:
 
 	SndBox.forget_counts()
 	var way: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/way.json"))
-	check(not way.is_empty(), "somebody found a way through this room (if not: open remi.json in Remi Studio, it looks for one)")
+	check(not way.is_empty(), "somebody found a way through this room (if not: open remi.json in Remi Game Studio, it looks for one)")
 	for foe in game.room.foes:
 		foe.data = foe.data.merged({"sight": -1}, true)
 	print(await _go(way, false))

@@ -1,4 +1,4 @@
-# Remi Studio: make a small game in the browser
+# Remi Game Studio: make a small game in the browser
 
 A page that opens a small game studio. Remi the frog greets, a real game runs in the middle (`starters/side-action`, untouched), and nine tools change it while it runs: name, hero, moves, world, room, feel, sound, build, keep. Nothing is sent anywhere by itself: no network, no account, no packages. Only a tap on "Change it here" or "Build with ..." hands anything over, and only to Ghost Chat's own page around it.
 
@@ -18,7 +18,7 @@ Both folders are emptied first, and only if they are empty or an earlier build. 
 | `tools/templates.js`, `prompts.json`, `photos/`, `tools/photos.js` | "Templates and tools", and a page for each template at `templates/<kind>/`: three photos from the running game, a ready prompt, "Copy prompt" and "Make it in Ghost Code". A new template needs an entry in `prompts.json` and its hands in `tools/photos.js`; `node web/remi/tools/photos.js <kind>` takes the photos. Then LOOK at them |
 | `page/connect/` | The page "Connect Remi to your AI", at `/connect/`. Its lines run `tools/connect.js`, which the build lays beside it. `film.mp4`: a real round of tool calls with their times, the waiting cut, then the test player in the game that came out (`LIGHT=<Remi Studio Light> node tools/connect_film/make.mjs`) |
 | `godot/bridge.gd` | the running game with an ear for the page: one line of JSON each way, only known words |
-| `tools/moves.gd` → `moves.json` | the 25 tested moves of the kit as key poses, and `CHEER`, the dance at the light, which only heroes of Remi Studio have. After a change in `kit/draw/drw_moves.gd`: run it, then `make_choices.py` |
+| `tools/moves.gd` → `moves.json` | the 25 tested moves of the kit as key poses, and `CHEER`, the dance at the light, which only heroes of Remi Game Studio have. After a change in `kit/draw/drw_moves.gd`: run it, then `make_choices.py` |
 | `page/moves.js`, `animate.js`, `godot/moves.gd` | the tool Moves: one pulls at the hero's hands, feet or blade, the game paints the move anew, one picture in a frame, and he wears it. `moves.js` is the arithmetic (tested in node), `animate.js` the panel, `moves.gd` the painter. Length and phases of a move never change, so the rules do not either |
 | `page/noises.js`, `godot/sounds.gd` | every sound by hand: when one hears it, a kind, four dials, dice. The page holds only the numbers, the game works the sound out from them (under 30 ms each) and wears it; `sounds.gd` goes into whole projects too, as `game/sounds.gd` |
 | `page/wish.js` | "Tell Remi what to change": `wish(text, now, how) -> {says, changes, act, tool, pose, offers, order}`. Honest word rules, nothing thinks in here. Whatever answers one day answers in this shape, and its `changes` go through `choices.change()` like everything else |

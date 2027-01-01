@@ -1,5 +1,5 @@
 extends SceneTree
-## The painted hero of Remi Studio for a game that tools/remi.gd has made, in the colours that somebody chose. Run in the folder of that game:
+## The painted hero of Remi Game Studio for a game that tools/remi.gd has made, in the colours that somebody chose. Run in the folder of that game:
 ##   godot --headless -s <studio>/web/remi/godot/hero_sheet.gd -- <studio>
 ## Every hero has the bones of game/hero_body.gd and is painted already (web/remi/heroes, tools/heroes.py). A move that somebody made by hand shows the
 ## nearest of his painted pictures, as the page does (moves.gd), and the weapon takes the way of the new pose.

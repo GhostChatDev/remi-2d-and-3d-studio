@@ -1,4 +1,4 @@
-// Faults that a hunt through Remi Studio found, each as somebody would meet it. [the wish, what changes: exactly this; '' is nothing]
+// Faults that a hunt through Remi Game Studio found, each as somebody would meet it. [the wish, what changes: exactly this; '' is nothing]
 'use strict';
 const test = require('node:test'), assert = require('node:assert'), path = require('node:path');
 const P = process.env.REMI_PAGE || path.join(__dirname, '../page'), page = (f) => require(path.join(P, f)), C = page('choices.js'), X = page('exact.js'), wish = page('wish.js'), H = page('helper.js');

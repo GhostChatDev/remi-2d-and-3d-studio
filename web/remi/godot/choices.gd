@@ -1,5 +1,5 @@
 extends RefCounted
-## remi.json: everything somebody chose in Remi Studio, in one small text. clean() makes whole and allowed choices of whatever comes in; the others turn
+## remi.json: everything somebody chose in Remi Game Studio, in one small text. clean() makes whole and allowed choices of whatever comes in; the others turn
 ## them into the numbers and colours of the game. The page does the same in choices.js; both read choices.json, so all limits stand only there.
 ##   const Choices := preload("res://remi/choices.gd")
 ##   var c := Choices.new(path of choices.json); var mine: Dictionary = c.clean(JSON.parse_string(text)); c.numbers(mine.feel).jump_height

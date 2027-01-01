@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Lays the big workshop into a built Remi Studio:  node tools/setup.mjs editor && node web/editor/tools/build.js --out web/remi/build
+/* Lays the big workshop into a built Remi Game Studio:  node tools/setup.mjs editor && node web/editor/tools/build.js --out web/remi/build
    The editor is Godot's own release, checked by tools/setup.mjs, not a letter of it changed; its big program is packed. */
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), { pathToFileURL } = require('url');
@@ -7,7 +7,7 @@ const STUDIO = path.resolve(__dirname, '../../..'), at = process.argv.indexOf('-
 (async () => {
   const { EDITOR } = await import(pathToFileURL(path.join(STUDIO, 'tools/setup.mjs')).href), zip = require('../../remi/page/zip.js');
   if (!fs.existsSync(EDITOR)) throw new Error('fetch it first: node tools/setup.mjs editor');
-  if (!fs.existsSync(path.join(OUT, '..', 'zip.js'))) throw new Error(`${path.dirname(OUT)} is no built Remi Studio (node web/remi/tools/build.js)`);
+  if (!fs.existsSync(path.join(OUT, '..', 'zip.js'))) throw new Error(`${path.dirname(OUT)} is no built Remi Game Studio (node web/remi/tools/build.js)`);
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   for (const f of zip.list(new Uint8Array(fs.readFileSync(EDITOR)))) {
     if (!/^godot\.editor\.(js|wasm|audio\.worklet\.js|audio\.position\.worklet\.js)$/.test(f.name)) continue;

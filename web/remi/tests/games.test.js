@@ -52,7 +52,7 @@ test('laid into a built page: the studio moves to studio.html, and what led to i
   G.lay(page);
   const read = (f) => fs.readFileSync(path.join(page, f), 'utf8');
   assert.ok(read('index.html').includes('Play our games')); assert.ok(read('studio.html').includes('id="canvas"') && read('studio.html').includes('href="./"><svg data-icon="play">'));
-  assert.ok(read('3d.html').includes('href="studio.html"')); assert.ok(read('connect/index.html').includes('href="../studio.html">Open Remi Studio')); assert.strictEqual(JSON.parse(read('manifest.webmanifest')).start_url, './studio.html');
+  assert.ok(read('3d.html').includes('href="studio.html"')); assert.ok(read('connect/index.html').includes('href="../studio.html">Open Remi Game Studio')); assert.strictEqual(JSON.parse(read('manifest.webmanifest')).start_url, './studio.html');
   for (const g of G.list()) assert.ok(fs.existsSync(path.join(page, 'games', g.id + '.jpg')), g.id);
   fs.rmSync(page, { recursive: true, force: true });
 });

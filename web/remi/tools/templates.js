@@ -60,7 +60,7 @@ function one(t) {
 .shots img { width: 100%; height: auto; display: block; border-radius: var(--radius-md); border: 1px solid var(--border); }
 textarea { width: 100%; min-height: 26em; padding: 14px 16px; font: 15px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: inherit; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
 .do { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0 0; } .do > * { min-height: 48px; } .do .copy { padding: 0 22px; font-size: 16px; } .do .primary { border: 0; font: inherit; font-weight: 600; cursor: pointer; }</style></head><body>
-<header class="top"><a class="home" href="../../"><img src="../../icon_small.svg" alt="" width="32" height="32"><span>Remi Studio</span></a></header>
+<header class="top"><a class="home" href="../../"><img src="../../icon_small.svg" alt="" width="32" height="32"><span>Remi Game Studio</span></a></header>
 <main><p><a href="../">All templates</a></p><h1>${label}</h1><p class="lead">${safe(t.says)}</p>
 <ul class="shots">${[1, 2, 3].map((n) => `<li><img src="../photos/${t.kind}-${n}.jpg" width="640" height="360" alt="${label}, photo ${n} of 3 from the running game"></li>`).join('')}</ul>
 <h2><label for="prompt">Ready prompt</label></h2><p class="quiet">Change the hero, the world or anything else, then take it with you.</p>
@@ -107,7 +107,7 @@ function index(all, parts, helpers) {
 .cards li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; display: flex; flex-direction: column; }
 .cards h3, .cards p { margin: 0 0 8px; } .cards .do { margin-top: auto; } .cards .do + .do { margin-top: 0; } .cards img { width: 100%; height: auto; display: block; border-radius: var(--radius-sm); margin: 0 0 10px; } .cards h3 a { color: inherit; } .cards .ai { color: var(--ink-muted); font-size: 14px; margin: 0; } .get { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .tools { padding-left: 20px; } .tools li { margin: 6px 0; overflow-wrap: anywhere; }</style></head><body>
-<header class="top"><a class="home" href="../"><img src="../icon_small.svg" alt="" width="32" height="32"><span>Remi Studio</span></a></header>
+<header class="top"><a class="home" href="../"><img src="../icon_small.svg" alt="" width="32" height="32"><span>Remi Game Studio</span></a></header>
 <main><h1>Templates and tools</h1><p class="lead">Ready starting points for a Godot 4 game. Download one, or tell your AI its name where the card says so. Then give it your own hero, places and words.</p>
 ${part('2D', false)}
 ${part('3D', true)}
