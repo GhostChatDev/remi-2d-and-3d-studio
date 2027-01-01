@@ -1,5 +1,6 @@
 // How big is the studio when somebody copies it as one file (GitHub's "Download ZIP", an AI app that opens a repository that way)?
 // Ghost Code opens nothing above 60 MB. .gitattributes leaves the pictures and sounds of the handbook and of the example games out of such a copy.
+// The tools and kits are not in the repository: get-tools.mjs fetches them from Remi Studio Light, and a copy gets them the same way.
 // Run: node --test design/source/archive.test.js      Outside a git clone it is NOT CHECKED (skipped, and it says so).
 const { test } = require('node:test');
 const assert = require('node:assert');
@@ -61,15 +62,14 @@ test('a copy of the studio as one file', { skip }, async (t) => {
       if (/^proof\/arcade\/front\/[^/]+\.jpg$/.test(f)) return ['proof/arcade/tools/make_front.gd'];
       return [];
     };
-    const lost = wrong.filter((f) => !madeFrom(f).length || !madeFrom(f).every((from) => fs.existsSync(path.join(copy, from))));
+    // What is made with a tool or a kit: those are in the pinned Light, which get-tools.mjs lays into the copy too (and has laid here before this test).
+    const there = (from) => fs.existsSync(path.join(copy, from)) || (/^(tools|proof\/arcade\/kit|shelf|things|people)\//.test(from) && from !== 'tools/remi.gd' && fs.existsSync(path.join(ROOT, from)));
+    const lost = wrong.filter((f) => !madeFrom(f).length || !madeFrom(f).every(there));
     assert.deepStrictEqual(lost, []);
-    // The tests of kit/sound know the same list: they say the command for these, and any other file that is missing is red.
-    const sounds = gone.map((f) => (f.match(/^proof\/arcade\/kit\/sound\/(.+\.(?:res|wav))$/) || [])[1]).filter(Boolean).sort();
-    const known = [...fs.readFileSync(path.join(copy, 'proof/arcade/kit/sound/tests/snd_there.gd'), 'utf8').match(/LEFT_OUT[^\]]*\] = \[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
-    assert.deepStrictEqual(sounds, known);
-    for (const f of ['AGENTS.md', 'tools/studio.gd', 'starters/side-action/art/hero.png', 'starters/side-action/game/tune.res', 'proof/arcade/kit/sound/kit.json']) {
+    for (const f of ['AGENTS.md', 'get-tools.mjs', 'starters/side-action/art/hero.png', 'starters/side-action/game/tune.res']) {
       assert.ok(fs.existsSync(path.join(copy, f)), f);
     }
+    for (const f of ['tools/studio.gd', 'proof/arcade/kit/sound/kit.json']) assert.ok(fs.existsSync(path.join(ROOT, f)), `${f}: node get-tools.mjs`);
   });
 
   await t.test('knows its commit, and its handbook checks itself without calling the pictures broken', () => {

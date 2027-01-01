@@ -31,6 +31,7 @@ test('each template has a page with three photos, a ready prompt with all its pa
     assert.ok(text.length < most / 4, `${t.kind}: Ghost Code takes it`);
     assert.strictEqual(text.includes('remi-studio-light ../studio'), t.light, `${t.kind}: from the studio that can make it`);
     assert.ok(text.includes(t.light ? `"kind":"${t.kind}"` : `new ${t.kind} `), t.kind);
+    assert.strictEqual(text.includes('node ../studio/get-tools.mjs'), !t.light, `${t.kind}: the full studio fetches its tools before they can be used`);
     const name = require('../prompts.json').prompts[t.kind].name;
     assert.ok(/^[A-Za-z ]+$/.test(name) && !names.has(name) && !theirs.includes(name), `${t.kind}: a name of its own that is safe in a command`); names.add(name);
     assert.strictEqual(T.photos(t.kind).length, 3);

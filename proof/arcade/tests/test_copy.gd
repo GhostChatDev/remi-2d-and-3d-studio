@@ -1,6 +1,6 @@
 extends TestKit
-## What somebody has who loads the studio down as one file: a copy without the pictures and tunes that .gitattributes leaves out. The first game that
-## he makes from it, and the first check of it, have to be green.
+## What somebody has who loads the studio down as one file: a copy without the pictures and tunes that .gitattributes leaves out, and without the tools
+## and kits, which `node get-tools.mjs` brings from Remi Studio Light. The first game made from it, and the first check of it, have to be green.
 
 const TOOL: Array[String] = ["--headless", "-s", "tools/studio.gd", "--"]
 
@@ -17,7 +17,8 @@ func run() -> void:
 		return
 	var file := desk.path_join("copy.tar")
 	check(OS.execute("git", ["-C", home, "archive", "--worktree-attributes", "-o", file, "HEAD"], words, true) == 0 and OS.execute("tar", ["-xf", file, "-C", copy], words, true) == 0, "git makes a copy")
-	check(not FileAccess.file_exists(copy.path_join("proof/arcade/kit/sound/songs/menu.wav")), "it is one that lacks what a command makes anew")
+	check(not FileAccess.file_exists(copy.path_join("tools/studio.gd")), "it is one without the tools")
+	check(OS.execute("node", [copy.path_join("get-tools.mjs")], words, true) == 0 and FileAccess.file_exists(copy.path_join("tools/studio.gd")), "node get-tools.mjs brings them: %s" % [words.slice(-1)])
 	var game := desk.path_join("game")
 	_studio(copy, ["new", "side-action", game, "Copy"])
 	check(FileAccess.file_exists(game.path_join("studio.json")), "a game is made from it")

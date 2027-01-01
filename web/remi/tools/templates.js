@@ -32,12 +32,13 @@ function prompt(t) {
   const p = JSON.parse(fs.readFileSync(PROMPTS, 'utf8')).prompts[t.kind];
   if (!p) throw new Error(`prompts.json has nothing for ${t.kind}`);
   for (const key of ['name', 'game', 'hero', 'world', 'controls', 'first', 'look', 'test']) if (!p[key]) throw new Error(`prompts.json: ${t.kind} has no ${key}`);
-  const start = t.light
-    ? [`1. Get the studio: git clone --depth 1 ${REPOS}remi-studio-light ../studio`, '2. If there is no Godot 4.7 here: node ../studio/tools/setup.mjs godot',
-      `3. Make the start here: node ../studio/studio.mjs start_game '${JSON.stringify({ kind: t.kind, title: p.name })}'`]
-    : [`1. Get the studio: git clone --depth 1 ${REPOS}remi-2d-and-3d-studio ../studio`, '2. If there is no Godot 4.7 here: node ../studio/tools/setup.mjs godot',
-      `3. Make the start here: game="$PWD"; cd ../studio && "$(node tools/setup.mjs path)" --headless -s tools/studio.gd -- new ${t.kind} "$game" "${p.name}"; cd "$game"`];
-  return [`Make "${p.name}", ${p.game}.`, '', 'Start in this empty project folder:', ...start, '4. Read the AGENTS.md that is there now.', '',
+  const steps = t.light
+    ? [`Get the studio: git clone --depth 1 ${REPOS}remi-studio-light ../studio`, 'If there is no Godot 4.7 here: node ../studio/tools/setup.mjs godot',
+      `Make the start here: node ../studio/studio.mjs start_game '${JSON.stringify({ kind: t.kind, title: p.name })}'`]
+    : [`Get the studio: git clone --depth 1 ${REPOS}remi-2d-and-3d-studio ../studio`, 'Get its tools: node ../studio/get-tools.mjs', 'If there is no Godot 4.7 here: node ../studio/tools/setup.mjs godot',
+      `Make the start here: game="$PWD"; cd ../studio && "$(node tools/setup.mjs path)" --headless -s tools/studio.gd -- new ${t.kind} "$game" "${p.name}"; cd "$game"`];
+  const start = [...steps, 'Read the AGENTS.md that is there now.'].map((step, i) => `${i + 1}. ${step}`);
+  return [`Make "${p.name}", ${p.game}.`, '', 'Start in this empty project folder:', ...start, '',
     `Hero: ${p.hero}.`, `World: ${p.world}.`, `Controls: ${p.controls}.`, `First small version: ${p.first}.`, `Look: ${p.look}.`, `What to test: ${p.test}.`, '',
     'Rules: Every rule gets a test without a screen. Never weaken a test. After every step run the check that AGENTS.md names, look at a picture of the running game and fix what you see. Our own names, looks and sounds; copy no other game.'].join('\n');
 }
