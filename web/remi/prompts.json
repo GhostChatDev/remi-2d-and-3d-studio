@@ -1,0 +1,255 @@
+{
+	"about": "The ready prompt on each template page (templates/<kind>/). tools/templates.js puts the parts together. name: a working title; hero, world, first, look, test: our own words; controls: as the template's own title screen says them.",
+	"prompts": {
+		"side-action": {
+			"name": "Lamp Warden",
+			"game": "a 2D action game seen from the side",
+			"hero": "a night watchman in a long blue coat who fights with a hooked lamp pole",
+			"world": "a harbour town after the lamps have gone out: wet roofs, ropes, warm windows",
+			"controls": "arrows or WASD run, Z jump, X light blow, V heavy blow, F guard (tap in time), C dash, Down + X the hero's own blow, Esc pause",
+			"first": "one street with 3 foes of one kind, a lamp to light at the end, the hero's look changed",
+			"look": "pixel art, dark blue night with warm orange light, every blow easy to read",
+			"test": "a bot with the buttons of a player reaches the lamp; a foe shows its blow before it lands; a guard in time stops all damage"
+		},
+		"castle": {
+			"name": "The Tall House",
+			"game": "a 2D explore and unlock adventure",
+			"hero": "a locksmith's apprentice with a satchel of keys and a short blade",
+			"world": "an old house of many floors that has shut itself: clockwork doors, green curtains, dust in moonlight",
+			"controls": "arrows or WASD run, Z jump, X strike, C dash, F guard, Down + X the hero's own blow, Esc pause",
+			"first": "8 rooms, 2 new skills that open 2 locked ways, a seat to rest, the light seen at the start and reached at the end",
+			"look": "pixel art, violet stone and gold light, each locked way drawn so that one remembers it",
+			"test": "every room can be reached and left; each gate stays shut without its skill; no room traps the hero"
+		},
+		"roguelite": {
+			"name": "Nightly Stairs",
+			"game": "a 2D action game with a new house each night",
+			"hero": "a lantern keeper with a long coat who carries one weapon and one thrown thing",
+			"world": "a gothic tower whose rooms change places at dusk",
+			"controls": "arrows or WASD move, Z jump, X strike, V throw, C step back or roll, F and G skills, Q flask, M map, Esc pause",
+			"first": "one run of 6 rooms and a boss, 3 things to pick between after each second room, a new start after a fall",
+			"look": "pixel art, deep blue halls, candle flame colours for what matters",
+			"test": "1000 made runs all have a way to the boss; two picks never break the hero; a fall ends the run and keeps nothing it should not"
+		},
+		"blade-run": {
+			"name": "Kite Courier",
+			"game": "a fast 2D blade platformer",
+			"hero": "a courier with a red scarf and a thin blade who never stands still",
+			"world": "a city of kites and windmills high above the clouds, at sunrise",
+			"controls": "arrows or WASD run, Z jump and kick off walls, X blade, C dash, V shot, F skill of a warden, Esc pause",
+			"first": "one stage with a warden at its end, a rank for time and hits, a restart in under half a second",
+			"look": "pixel art, warm sky colours, a trail behind every dash",
+			"test": "a bot clears the stage with real buttons; a press just after an edge still jumps; a dash into a jump keeps its speed"
+		},
+		"run-gun": {
+			"name": "Dockside Brass",
+			"game": "a run and gun game for one or two players",
+			"hero": "two members of a travelling band who shoot loud notes out of their horns",
+			"world": "a cargo dock at dusk where machines have stolen the instruments",
+			"controls": "arrows or WASD run and aim, Z jump, X fire (hold), C bomb, Shift stand still and aim, Esc pause",
+			"first": "one stage of two minutes with 3 kinds of foes, one captured friend to free, one big machine",
+			"look": "pixel art, orange and violet sunset, shots and foes brighter than the scenery",
+			"test": "a bot reaches the machine and beats it; every foe shows its shot before it fires; two players never hurt each other"
+		},
+		"run-shoot": {
+			"name": "Roof Kettles",
+			"game": "a run and shoot game seen from the side",
+			"hero": "a chimney sweep with a steam pistol",
+			"world": "wet roofs at night, angry kettles that spit, coins on the gutters",
+			"controls": "arrows aim in eight ways, Z jump, X shoot (hold for a big shot), C dash, F guard, Esc pause",
+			"first": "one long roof, 2 kinds of foes, 20 coins, one big kettle at the end",
+			"look": "pixel art, rain and blue night, every shot has its own light",
+			"test": "a bot reaches the end with the buttons of a player; the big shot needs the full hold; a fall from a roof costs one heart"
+		},
+		"endless-run": {
+			"name": "Ahead of the Dark",
+			"game": "an endless runner",
+			"hero": "a messenger in a green cloak with a sickle",
+			"world": "a bamboo wood where night runs after the hero",
+			"controls": "Z jump (twice in the air), X cut (hold for a great one), V kick in the air, Esc pause",
+			"first": "three kinds of things in the way, faster at each post, the best distance kept on the screen",
+			"look": "pixel art, green and evening gold, the dark always visible behind",
+			"test": "no gap is longer than the longest jump at that speed; the best distance is saved; a new run starts in under a second"
+		},
+		"platform": {
+			"name": "Pond Steps",
+			"game": "a 2D precision platformer",
+			"hero": "a small frog with a red shirt",
+			"world": "a dry well with stone ledges, levers, and lights to gather on the way up",
+			"controls": "arrows or A D run, Z or Space jump",
+			"first": "6 one screen rooms, spikes, one lever and its door, a death counter",
+			"look": "flat shapes in calm blues with yellow light, everything that hurts in one colour",
+			"test": "a bot clears every room; coyote time and jump buffer work inside their windows; after a fall one plays again in under half a second"
+		},
+		"blank": {
+			"name": "Seed Rows",
+			"game": "a small farming puzzle seen from above",
+			"hero": "a gardener with a watering can",
+			"world": "a walled garden with beds, stones and a well, until dusk",
+			"controls": "arrows or WASD walk one field, Enter or Space act, a tap on touch screens",
+			"first": "one garden of 10 by 8 fields, 3 kinds of seeds, 60 steps until dusk, a score for what has grown",
+			"look": "flat calm colours, one shape for each thing, big enough for a phone",
+			"test": "every rule without a picture first: water, growth, dusk, score; the same moves always give the same garden"
+		},
+		"jazz": {
+			"name": "The Last Encore",
+			"game": "a boss fight on the beat",
+			"hero": "a young stage hand with a curved blade",
+			"world": "an empty concert hall where an old horn player will not stop",
+			"controls": "arrows or WASD run, Z jump, X light blow, V heavy blow, F guard (tap in time), C dash, Esc pause",
+			"first": "one boss in three parts, each attack shown by his body before the beat, a short talk before the fight",
+			"look": "pixel art, teal hall with gold light, warnings big and readable",
+			"test": "every warning comes at least 0.4 s before its blow; a guard on the beat counts; a fall starts the part again, not the whole fight"
+		},
+		"duel": {
+			"name": "Gate of Two",
+			"game": "a one against one sword duel seen from the side",
+			"hero": "a wandering fencer with a blue headband",
+			"world": "a wooden gate on a lake at evening, one rival",
+			"controls": "arrows or WASD step, X cut, C great cut, F guard, V throw",
+			"first": "one rival with 3 habits, posture that breaks, a finishing blow, best of three rounds",
+			"look": "pixel art, teal water and red gate, the two figures clearly different",
+			"test": "a well timed guard turns the blow; holding guard never wins by itself; every rival habit has an answer"
+		},
+		"combo": {
+			"name": "Reed Gatherer",
+			"game": "a combo action game against crowds",
+			"hero": "a ferry keeper with a long oar blade",
+			"world": "a yard of tall reeds under a pale sun, waves of thieves",
+			"controls": "arrows or WASD move, Z jump (hold after a launcher), X blade (with up or down too), V sparks (hold), F spin, C roll, Esc pause",
+			"first": "5 waves, a string of 4 blows with other endings, a launcher and an air combo, a hit counter",
+			"look": "warm evening colours, the hero in one strong colour, each hit with a short freeze and a spark",
+			"test": "no foe can strike while another is still in its freeze; the combo counter ends when the hero is hit; wave 5 can be beaten"
+		},
+		"village": {
+			"name": "Lantern Street",
+			"game": "a village adventure seen from the side",
+			"hero": "a new lamplighter who came by boat this morning",
+			"world": "one street on a river with 5 people, a shop, a gate to the reeds",
+			"controls": "arrows or WASD walk, Up talk or go in, Z jump, X blade, Tab bag, M map, Esc pause and settings",
+			"first": "3 small jobs, one shop, one thing to craft, a talk that changes after a job is done",
+			"look": "soft evening colours, every person with their own shape and colour",
+			"test": "every job can be finished and cannot be lost; buying never leaves less than nothing; saving and loading keeps the jobs"
+		},
+		"creatures": {
+			"name": "Marsh Friends",
+			"game": "a creature RPG seen from above",
+			"hero": "a child who keeps a field book",
+			"world": "a marsh village with tall grass, a lighthouse and shy creatures",
+			"controls": "arrows or WASD walk and choose, Z or Enter talk and yes, X back or hold to run, Esc menu",
+			"first": "6 creatures of our own, one village and one field, catching, one fight with turns, saving",
+			"look": "small clean pixels, bright creatures that can be told apart by their outline",
+			"test": "every creature can be caught; a fight always ends; a saved game loads the same team"
+		},
+		"one-minute": {
+			"name": "Broken Moon",
+			"game": "a one room boss fight of one minute",
+			"hero": "a temple runner in a red hood with a curved blade",
+			"world": "a painted hall with a cracked moon in the window and a stone giant",
+			"controls": "arrows or WASD move, Z jump, X blade, Up + X lift the foe then jump after it, C dash, Esc pause",
+			"first": "one foe with 3 attacks, one big moment when it falls, the time on the screen",
+			"look": "painted teal and gold, the foe large and slow enough to read",
+			"test": "the fight can be won in one minute; every attack has a way out; after a loss one plays again at once"
+		},
+		"training-room": {
+			"name": "Practice Loft",
+			"game": "a training room for movement and fighting",
+			"hero": "a student in a teal shirt",
+			"world": "a measured room with rulers, spikes, a ladder and targets",
+			"controls": "arrows or WASD move and climb, Z jump, X blade, V gun (hold for a big shot), C dash or roll, F and G parry and aim, Tab next feel",
+			"first": "4 ways to move side by side, the numbers of the hero shown, one foe and one boss to try them on",
+			"look": "a dark grid with clear numbers, the hero and foes in strong colours",
+			"test": "jump height and speed on the screen are the ones in the data; every way to move passes the same course"
+		},
+		"fighter": {
+			"name": "Market Fists",
+			"game": "a 2D fighting game",
+			"hero": "four market traders who settle arguments after closing time",
+			"world": "a night market, a harbour and a building site",
+			"controls": "W A S D move, jump and crouch, U and I light and heavy punch, J and K light and heavy kick, O lantern, L super, H throw, Esc pause",
+			"first": "2 fighters that differ, one stage, rounds, a computer rival, a move list in the pause",
+			"look": "pixel art, each fighter with one strong colour, hits with freeze, spark and sound",
+			"test": "every move can be blocked or avoided; no combo takes more than half a life bar; both sides can win"
+		},
+		"fighter-3d": {
+			"name": "Roof Rounds",
+			"game": "a 3D fighting game",
+			"hero": "two boxers of a rooftop club",
+			"world": "a hall on a roof at sunset with walls one can be pushed into",
+			"controls": "W A S D move, crouch and side step, U and I left and right hand, J and K left and right leg, O lantern, L super, H throw, Esc pause",
+			"first": "2 fighters, side steps, strings of 3, one juggle, a training mode with the numbers of each move",
+			"look": "warm sunset light, clear outlines, a short camera push on a strong hit",
+			"test": "a side step avoids every straight attack; a juggle ends; a throw can be broken"
+		},
+		"online-duel": {
+			"name": "Two Lines",
+			"game": "a duel for two over a network, and a carrying game for up to four",
+			"hero": "two dock workers in hats",
+			"world": "a roof by the sea at evening",
+			"controls": "W A S D move, U and I hands, J and K legs, O and L lantern and super, E and Q take hold and call, Shift run, N line panel",
+			"first": "two players on one machine, then over a made line with delay and lost packets, then over a real one",
+			"look": "sunset colours, the two players in opposite colours, the quality of the line shown",
+			"test": "with 100 ms delay and 5 percent loss both screens end in the same state; a lost player is said on the screen"
+		},
+		"collect-run": {
+			"name": "Ember Fox",
+			"game": "a 2D collect and reach platformer",
+			"hero": "a fox who carries embers home",
+			"world": "a pine ridge at dusk, brambles, holes and rising warm air",
+			"controls": "A D or arrows run, Space jump",
+			"first": "one level, 5 embers, rising air to ride, the last lamp as the goal",
+			"look": "flat silhouettes against a pink and orange sky, everything one can take glows",
+			"test": "a bot takes all embers and reaches the lamp; no jump is longer than the hero can make; a fall costs little time"
+		},
+		"relay-3d": {
+			"name": "The Gate Key",
+			"game": "a small 3D walk and talk adventure",
+			"hero": "a traveller in a hooded cloak",
+			"world": "a walled yard above the sea at sunset, a keeper, a fox",
+			"controls": "W A S D walk, J and L look around, Space jump, E use and talk, R try again, P pause",
+			"first": "one key to find, one talk with choices and three endings, a way out that opens",
+			"look": "warm low sun, long shadows, important things in light",
+			"test": "every ending can be reached; the key cannot be lost; nothing traps the traveller"
+		},
+		"sword-3d": {
+			"name": "The Watch Isle",
+			"game": "a 3D sword adventure",
+			"hero": "a young keeper with a long spear-blade and a sail",
+			"world": "a green island with old arches and a dark beacon",
+			"controls": "W A S D walk, mouse look, Space jump and sail, left click light blow, right click heavy blow, Shift roll, F parry, E use, R drink, Q look at one foe, Esc pause",
+			"first": "one island, 3 foes that take turns, a parry that opens them, a boss in three parts",
+			"look": "soft painted 3D, warm haze, foes easy to see against the ground",
+			"test": "only one foe strikes at a time; a parry in time always opens the foe; the sail never drops the keeper out of the world"
+		},
+		"adventure": {
+			"name": "Island Hop",
+			"game": "a 3D adventure over islands",
+			"hero": "a sailor with red hair and a curved blade",
+			"world": "small green islands in a bright sea, with barrels, chests and hammer guards",
+			"controls": "W A S D or arrows move, Space jump, X cut, C dash, Q and E look",
+			"first": "3 islands, 20 coins, one chest, a light to reach",
+			"look": "drawn like a cartoon: flat tones, a thin dark line, white touches",
+			"test": "a bot reaches the light; every coin can be taken; a fall into the sea puts the hero back where one stood"
+		},
+		"town": {
+			"name": "Letters of Mossford",
+			"game": "a 3D town to walk",
+			"hero": "a new postwoman with 4 letters",
+			"world": "a river village with bridges, red roofs and people with names",
+			"controls": "W A S D or arrows walk, C run, Space jump, X talk, Q and E look",
+			"first": "4 letters to deliver by asking the way, a notebook of who lives where, dusk at the end",
+			"look": "bright drawn 3D, every house a little different, a landmark seen from everywhere",
+			"test": "every letter can be delivered; every house with a letter can be reached on foot; asking again always helps"
+		},
+		"sneak-shoot": {
+			"name": "Dust Ranger",
+			"game": "a 3D sneak and shoot game seen from above",
+			"hero": "a ranger with a wide hat",
+			"world": "a red rock canyon with crates, sacks, barrels and a camp of outlaws",
+			"controls": "W A S D walk, mouse aim and shoot, Shift sneak and strike from behind, G flash, R load, Esc pause",
+			"first": "one camp, 6 outlaws who see and hear, crates to hide behind, one way in and one way out",
+			"look": "warm dusty colours, sight lines shown on the ground",
+			"test": "an outlaw cannot see through a crate; noise brings the nearest one; the camp can be finished without a shot"
+		}
+	}
+}
