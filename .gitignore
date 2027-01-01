@@ -1,1 +1,11 @@
 __pycache__/
+
+# The tools and kits of Remi Studio Light, fetched by `node get-tools.mjs`; nothing of it is committed here.
+/tools/*
+!/tools/remi.gd
+/proof/arcade/kit/
+/shelf/
+/things/
+/people/
+/light/
+/.light.json

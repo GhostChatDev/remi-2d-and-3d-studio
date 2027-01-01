@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: The tools and kits, from the one version of Remi Studio Light that get-tools.mjs names
+        run: node get-tools.mjs
       - name: Chapter links and chapter lists
         run: node design/source/check-chapters.js
       - name: All handbook tests
@@ -34,8 +36,7 @@ jobs:
           godot --version
       - name: A screen without a monitor, for the tests that count pixels
         run: command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri)
-      - name: The tools for agents, and the connect line
-        run: node --test tools/connect.test.mjs tools/godot/tests/*.test.mjs
+      # The tests of the tools and of the connect line run in Remi Studio Light, where that code now lives.
       - name: Relay Yard import
         working-directory: proof/relay-yard
         run: godot --headless --import

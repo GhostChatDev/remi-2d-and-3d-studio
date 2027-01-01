@@ -10,9 +10,10 @@ A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost C
 
 **Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 44, AGENTS.md and CONTENTS.md as project files.
 
-**Start a new game with one command.** It needs only Godot 4.7 and is written for Windows, macOS and Linux (tried on Linux only). In this folder, with the way to your Godot program in place of `godot` (on Windows the `_console.exe`):
+**Start a new game with one command.** It needs Godot 4.7, and once Node 18 and git, and is written for Windows, macOS and Linux (tried on Linux only). In this folder, with the way to your Godot program in place of `godot` (on Windows the `_console.exe`):
 
 ```
+node get-tools.mjs
 godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"
 ```
 
@@ -20,13 +21,15 @@ About 15 seconds later `../my-game` holds a small whole game: a gray room, a her
 
 **Another kind of 2D game?** [48](48-2D-GAME-PLANS.md) has a plan with a ready prompt for 44 kinds. Many begin with `new blank` (an empty 2D game that runs) or `new platform` (run and jump, nobody fights). And 3D helps 2D: `tools/pictures/sprites.mjs` turns a 3D body into flat pictures, pixel or painted, from all sides.
 
-**How to get it whole.** "Download ZIP" on GitHub, and an AI app that opens this repository that way, get about 23 MB: all chapters, code, kits and starts, without the example pictures of `design/` and the pictures and sounds of the example games. `git clone` gets everything, and only there the example games run.
+**How to get it whole.** "Download ZIP" on GitHub, and an AI app that opens this repository that way, get all chapters, the website, the games and the starts, without the example pictures of `design/`, the pictures and sounds of the example games, and the tools and kits, which `node get-tools.mjs` brings. `git clone` gets everything, and only there the example games run.
 
 **In a browser: Remi Studio** ([web/remi](web/remi)). Remi the frog, a game that runs at once, and seven tools that change it while one plays. What was chosen there comes here as one small file: `new side-action ../my-game "My Game" from=remi.json` makes the whole Godot project of it; so does one tap in its "Keep".
 
 **In a browser: Ice Blade** ([web/blade](web/blade)). A small blade action game in plain HTML, without Godot, with a panel that changes it. It is not on the live site: serve the folder yourself (`python3 -m http.server 8000 --directory web/blade`).
 
-**[Connect Remi Studio Light to your AI app](https://remi.ghostchat.tech/connect/)** (Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, VS Code, Windsurf), for games in any folder: `curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code` ([what it does](tools/godot/README.md#for-every-folder-on-this-computer-one-line)).
+**Where the tools are.** This repository holds the website, the games, the templates and the handbook. The tools and kits live in [Remi Studio Light](https://github.com/GhostChatDev/remi-studio-light), which alone has the server for AI apps; `node get-tools.mjs` lays one fixed version of it into place here. Nothing builds or tests before that.
+
+**[Connect Remi Studio Light to your AI app](https://remi.ghostchat.tech/connect/)** (Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, VS Code, Windsurf), for games in any folder: `curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code` ([what it does](https://github.com/GhostChatDev/remi-studio-light/blob/main/tools/godot/README.md#for-every-folder-on-this-computer-one-line)).
 
 **For an AI (Ghost Code, Claude Code, Codex, Cursor and others):** start at [AGENTS.md](AGENTS.md). It names the few sections to read for each kind of game and each job; [CONTENTS.md](CONTENTS.md) gives the lines and size of every section. Never read everything.
 

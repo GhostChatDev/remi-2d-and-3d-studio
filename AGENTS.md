@@ -1,14 +1,14 @@
 # Game studio for Godot 4: read this page, then only what your job needs
 
-**New project: one command.** With Godot 4.7: `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. In 15 seconds, a small whole game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its own AGENTS.md says what to change and which sections to read next. `castle` starts the first row of table A, `side-action` for the next four, `endless-run` for a runner, `run-shoot` for run-and-gun, `sneak-shoot` from above, `duel` for a 2D fighter, `adventure` or `town` for 3D, `jazz` for a boss; `-- list` shows all, our examples too. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
+**New project: one command.** With Godot 4.7, after one `node get-tools.mjs` (tools, kits: Remi Studio Light): `godot --headless -s tools/studio.gd -- new side-action ../my-game "My Game"`. A whole small game: hero, foe, room, sound, menus, exports, tests. Go on THERE: its AGENTS.md says what to change and read next. `castle` starts the first row of table A, `side-action` for the next four, `endless-run` for a runner, `run-shoot` for run-and-gun, `sneak-shoot` from above, `duel` for a 2D fighter, `adventure` or `town` for 3D, `jazz` for a boss; `-- list` shows all, our examples too. No kind fits: 07 step 1, then copy the kits of table A into `kit/`.
 
 This studio is a handbook (00 to 48) and tested code (`proof/`) for original 2D and 3D games, about 190,000 tokens. **Never read it all, never open a whole chapter "to be sure".**
 
 ## How to read
 1. Find your kind of game in table A and your job in table B. Read those sections, nothing else.
-2. `36 §2` means chapter 36, section 2. Get its lines: `grep "^36" CONTENTS.md`, then `sed -n '26,31p' 36-*.md`. Can't run commands? Open the chapter and search for the heading.
-3. Need a word that is not in the tables? `grep -i "coyote" CONTENTS.md [0-9]*.md`, then open only those lines.
-4. Code: read the comment at the top of a kit file and its block in `proof/arcade/CONTRACT.md`. Open a whole file only to change it.
+2. `36 §2` means chapter 36, section 2. Get its lines: `grep "^36" CONTENTS.md`, then `sed -n '26,31p' 36-*.md`. No commands? Search the chapter for the heading.
+3. A word not in the tables? `grep -i "coyote" CONTENTS.md [0-9]*.md`, then open only those lines.
+4. Code: read the top comment of a kit file and its block in `proof/arcade/CONTRACT.md`. Open a whole file only to change it.
 
 ## A. Kind of game (read once, at the start)
 | Game | Read | Kits in `proof/arcade/kit/` | Example in `proof/arcade/games/` |
