@@ -184,7 +184,7 @@ func _paint(stance: Dictionary) -> Dictionary:
 	var f: Array = best.frame
 	var hand: Vector2 = best.p.hand
 	return {"image": now.image.get_region(Rect2i(f[0], f[1], f[2], f[3])), "feet": Vector2i(f[4], f[5]), "dots": now.sheet.grain,
-		"p": best.p.merged({"tip": hand + p.tip - p.hand, "base": hand + p.base - p.hand}, true)}      # the weapon goes where this pose wants it
+		"p": best.p.merged({"tip": hand + p.tip - p.hand, "base": hand + p.base - p.hand, "shaft": hand}, true)}      # the weapon goes where this pose wants it
 
 
 ## Nobody can paint a person of clay in the browser. So a pose that somebody makes by hand shows the nearest of the hundreds that are painted: "posed" in his
