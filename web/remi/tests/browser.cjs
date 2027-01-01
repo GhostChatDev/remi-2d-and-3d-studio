@@ -29,12 +29,12 @@ const SEEN = { path: path.join(__dirname, 'seen.js') };
 // With the games on the first page (tools/games.js) the studio is studio.html. The old address stays in use where the tests write url + 'ghost-chat' or url + '#game=':
 // the frame of Ghost Chat and links to a game must still arrive.
 let ROOT = '', STUDIO_PAGE = '';
-const at = (url) => (url === ROOT ? STUDIO_PAGE : url);
+const studioAt = (url) => (url === ROOT ? STUDIO_PAGE : url);
 async function open(browser, { tour, ...how }, errors, url, before) {
   const context = await browser.newContext({ acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...how }); if (!tour) await context.addInitScript(SEEN); if (before) await context.addInitScript(before);
   const page = await context.newPage();
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text() + ' ' + m.location().url); }); page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto(at(url)); return page;
+  await page.goto(studioAt(url)); return page;
 }
 const ready = (page) => page.waitForFunction(() => Remi.app && Remi.game.running() && !document.body.classList.contains('loading'), null, { timeout: 120000 });
 /** The middle of the picture as numbers, small: enough to say whether it changed. */
@@ -251,7 +251,7 @@ async function friend(browser, name, how, url) {
   await maker.evaluate(() => { Remi.app.wish('first steps'); Remi.app.wish('call it Moss & Bell'); Remi.app.wish('play as Tin'); Remi.app.set({ moves: { run: Remi.all.moves.run.keys } }); }); await wait(300);
   await maker.locator((phone ? '.tabs ' : '#nav ') + '[data-tool=keep]').click(); await wait(400); await shot(maker, '0-keep'); await maker.getByRole('button', { name: 'Send to a friend' }).click(); await wait(400);
   const link = phone ? await maker.evaluate(() => window.shared && window.shared.url) : await maker.evaluate(() => navigator.clipboard.readText()), game = await now(maker);
-  check(link && link.startsWith(at(url) + '#game=1') && !/\s/.test(link), 'one tap makes the link: ' + String(link).slice(0, 60) + ' ... ' + String(link).length + ' letters'); if (phone) check(/Moss and Bell/.test(await maker.evaluate(() => window.shared.text)), 'the phone\'s own way to share gets it, with a line of words'); else check(/^Copied/.test(await said(maker)), 'and he says so: ' + await said(maker));
+  check(link && link.startsWith(studioAt(url) + '#game=1') && !/\s/.test(link), 'one tap makes the link: ' + String(link).slice(0, 60) + ' ... ' + String(link).length + ' letters'); if (phone) check(/Moss and Bell/.test(await maker.evaluate(() => window.shared.text)), 'the phone\'s own way to share gets it, with a line of words'); else check(/^Copied/.test(await said(maker)), 'and he says so: ' + await said(maker));
   await maker.context().close();
 
   const mine = () => { if (!localStorage.getItem('remi.games')) { localStorage.setItem('remi.games', JSON.stringify({ g1: { at: 5, game: { remi: 1, name: 'Mine' }, wishes: ['a boat'] } })); localStorage.setItem('remi.now', '"g1"'); } };
@@ -313,7 +313,7 @@ async function oddDesk(browser, url) {
   for (let i = 0; i < 15; i++) await page.evaluate((n) => { document.getElementById('new').click(); Remi.app.set({ name: 'Many ' + n }); }, i); await wait(700); const all = await names(); check(all.includes('Keep Me Please') && Array.from({ length: 15 }, (_, i) => 'Many ' + i).every((n) => all.includes(n)), 'fifteen more games push none out: ' + all.length);
   await page.evaluate(() => { const g = JSON.parse(localStorage.getItem('remi.games')); g.old = { at: 1, game: { remi: 1, name: 'From Before' } }; g.odd = { at: 2, game: { remi: 1, name: 'Odd Wishes' }, wishes: [5, null, 'a boss'] }; localStorage.setItem('remi.games', JSON.stringify(g)); location.reload(); }); await wait(300); await ready(page);
   await page.locator('#games button', { hasText: 'From Before' }).click(); await wait(200); const before = await asked(); await page.locator('#games button', { hasText: 'Odd Wishes' }).click(); await wait(200); check(before === '' && await asked() === 'a boss', 'games from before there were wishes open as they did');
-  const other = await page.context().newPage(); await other.goto(at(url)); await ready(other); await other.evaluate(() => { document.getElementById('new').click(); Remi.app.set({ name: 'Second Tab' }); }); await wait(700);
+  const other = await page.context().newPage(); await other.goto(studioAt(url)); await ready(other); await other.evaluate(() => { document.getElementById('new').click(); Remi.app.set({ name: 'Second Tab' }); }); await wait(700);
   await page.bringToFront(); await page.evaluate(() => Remi.app.set({ name: 'First Tab' })); await page.waitForFunction(() => /First Tab/.test(localStorage.getItem('remi.games')), null, { timeout: 15000 }).catch(() => {}); await wait(1500); const both = await names(); check(both.includes('Second Tab') && both.includes('First Tab'), 'two tabs do not wipe out each other: ' + both.slice(-3)); await other.close();
 
   await page.evaluate(() => Remi.tools.open('keep')); await page.locator('.box').fill(JSON.stringify({ remi: 1, name: 'Torn Room', room: ['###'], world: { mood: 'ember', time: 'never' } })); await page.getByRole('button', { name: 'Open the text' }).click(); await wait(200); check(/Torn Room/.test(await says()) && /room/.test(await says()) && /world/.test(await says()), 'a torn game opens, and he says what he had to mend: ' + await says());
@@ -351,7 +351,7 @@ async function shelf(browser, who, how, url) {
   await page.evaluate(() => Remi.app.wish('delete this game')); await wait(400); check((await now(page)).name === 'Moss Bell', 'the open one deleted by saying so: ' + await says()); await kept(); await again();
   await menu(); check(await page.locator('#games .lost').textContent() === 'Bring back "Moss Bell 2"', 'after another reload it can still be had'); await page.screenshot({ path: path.join(SHOTS, `shelf-${who}-lost.png`) }); await page.locator('#games .lost').click(); await wait(400); check((await now(page)).name === 'Moss Bell 2', await says());
 
-  const other = await page.context().newPage(); await other.goto(at(url)); await ready(other); await page.bringToFront(); await page.evaluate(() => Remi.app.wish('delete this game')); await wait(700);
+  const other = await page.context().newPage(); await other.goto(studioAt(url)); await ready(other); await page.bringToFront(); await page.evaluate(() => Remi.app.wish('delete this game')); await wait(700);
   await other.bringToFront(); await other.evaluate(() => { document.getElementById('new').click(); Remi.app.set({ name: 'Other Tab' }); }); await wait(900); await page.bringToFront(); await again(); const all = await names(); check(!all.includes('Moss Bell 2') && all.includes('Other Tab') && all.includes('Moss Bell'), 'a second tab does not bring a deleted game back: ' + all); await other.close();
   for (const n of all) { await act(n, 'Delete'); } const last = await names(); check(last.length === 1 && !all.includes(last[0]), 'who deletes all of them stands in a fresh one: ' + last); await page.evaluate(() => Remi.app.wish('bring it back')); await wait(400); check(all.includes((await now(page)).name), 'and gets them back by saying so: ' + await says());
 
@@ -618,7 +618,7 @@ async function keyboard(browser, url, width, height, left) {
 /** One game in two tabs, and hands that are quicker than the page: nothing that somebody made is lost, and what is packed is what was on the picture at the tap. */
 async function tabs(browser, url) {
   console.log('\n--- two tabs, quick hands'); const errors = [], a = await open(browser, { viewport: { width: 1280, height: 800 } }, errors, url); a.setDefaultTimeout(12000); await ready(a); await a.evaluate(() => Remi.app.set({ name: 'Two Tabs' })); await wait(1200);
-  const b = await a.context().newPage(); b.on('pageerror', (e) => errors.push(String(e))); await b.goto(at(url)); await ready(b); await wait(900);
+  const b = await a.context().newPage(); b.on('pageerror', (e) => errors.push(String(e))); await b.goto(studioAt(url)); await ready(b); await wait(900);
   const says = (p) => p.locator('#says').textContent(), games = () => a.evaluate(() => Object.values(JSON.parse(localStorage.getItem('remi.games'))).map((g) => g.game));
   check((await now(b)).name === 'Two Tabs' && !/another tab/.test(await says(a)), 'the same game in a second tab: nobody makes a fuss'); await b.evaluate(() => Remi.app.wish('make it night')); await a.waitForFunction(() => /in another tab/.test(document.getElementById('says').textContent), null, { timeout: 20000 }).catch(() => {}); await wait(300);
   check((await now(a)).world.time === 'night' && /in another tab/.test(await says(a)), 'what one makes there comes over: ' + await says(a)); await a.bringToFront(); await wait(300);
@@ -765,7 +765,7 @@ async function ask(browser, name, how, url) {
   check(await f.evaluate(() => Remi.app.now().world.time) === 'night' && await at() === 'card', `at once: ${Date.now() - from} ms`); await card(); await shot('alone-card'); check(await f.locator('.compare img').count() === 2 && await f.locator('.compare input').count() === 1, 'before and after, with a slider between them');
   await tap(but('Undo')); await wait(500); check(await game() === was && await f.locator('#asks').inputValue() === 'make it night', 'Undo: the game is as it was, the wish is still in the box'); await main().scrollIntoViewIfNeeded(); await tap(main()); await card(); await tap(but('Keep')); await wait(700); check(/night/.test(await kept()) && await f.locator('#asks').inputValue() === '', 'Keep: it lies on the shelf, and the box is empty');
   if (!phone) {                                                            // the same game in a second tab while the card waits
-    await f.locator('#asks').fill('make it evening'); await wait(80); await main().click(); await card(); await wait(700); const b = await page.context().newPage(); await b.goto(at(url)); await ready(b); await wait(500); check(await b.evaluate(() => Remi.app.now().world.time) === 'night', 'a second tab opens the game that was kept, not the one on the card'); await b.evaluate(() => Remi.app.set({ hero: { main: 'rose' } })); await wait(900); await b.close(); await page.bringToFront(); await wait(900);
+    await f.locator('#asks').fill('make it evening'); await wait(80); await main().click(); await card(); await wait(700); const b = await page.context().newPage(); await b.goto(studioAt(url)); await ready(b); await wait(500); check(await b.evaluate(() => Remi.app.now().world.time) === 'night', 'a second tab opens the game that was kept, not the one on the card'); await b.evaluate(() => Remi.app.set({ hero: { main: 'rose' } })); await wait(900); await b.close(); await page.bringToFront(); await wait(900);
     check(await f.evaluate(() => { const g = Remi.app.now(); return g.hero.main + g.world.time; }) === 'roseevening' && await at() === 'card' && /another tab/.test(await says()), 'what the other tab changed lies under the card, and he says so: ' + await says()); await but('Undo').click(); await wait(900); check(/"rose"/.test(await kept()) && /"night"/.test(await kept()), 'Undo takes back his change alone');
   }
   await page.context().close();
