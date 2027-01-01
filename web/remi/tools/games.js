@@ -100,7 +100,7 @@ function first(games, home = '') {
 .games h2 { margin: 12px 16px 4px; font-size: 20px; } .games p { margin: 0 16px 12px; } .games .do { margin-top: auto; padding-top: 4px; } .games .primary { min-width: 104px; justify-content: center; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }</style></head><body>
 <header class="top"><a class="home" href="./"><img src="icon_small.svg" alt="" width="32" height="32"><span>Remi Game Studio</span></a>
-<nav class="ways"><a href="studio.html">Make your own</a><a href="templates/">Templates</a><a href="connect/">Connect your AI</a></nav></header>
+<nav class="ways"><a href="studio.html">Make your own</a><a href="templates/">Templates</a><a href="light/">Remi Studio Light</a></nav></header>
 <main><h1>Play our games</h1><p class="lead">Small games made with Remi Game Studio, here in your browser. The first one takes a moment to come; on a phone, turn it sideways.</p>
 <ul class="games">
 ${games.map(card).join('\n')}
@@ -121,5 +121,17 @@ function lay(page, home = '') {
   edit('manifest.webmanifest', '"start_url": "./"', '"start_url": "./studio.html"');
 }
 
-module.exports = { list, first, lay, build, share, TO_STUDIO };
+/** remi.ghostchat.tech/light: the page of Remi Studio Light. It is the page /connect under that name (both stay), so the line to paste is one and the same. */
+function light(html) {
+  const changes = [
+    ['<title>Connect Remi to your AI and build a game</title>', '<title>Remi Studio Light: Remi\'s tools for your AI</title>'],
+    ['<meta property="og:title" content="Connect Remi to your AI and build a game">', '<meta property="og:title" content="Remi Studio Light: Remi\'s tools for your AI">'],
+    ['<h1>Connect Remi to your AI and build a game</h1>', '<h1>Remi Studio Light</h1>'],
+    ['<p class="lead">Say what you want.', '<p class="lead">All of Remi\'s tools for your own AI app, in one line. Say what you want.'],
+    ['<b>remi.ghostchat.tech/connect</b>', '<b>remi.ghostchat.tech/light</b>'],
+  ];
+  return changes.reduce((text, [from, to]) => { if (!text.includes(from)) throw new Error(`connect/index.html has no "${from}"`); return text.replace(from, () => to); }, html);
+}
+
+module.exports = { list, first, lay, build, share, light, TO_STUDIO };
 if (require.main === module) { build(path.resolve(process.argv[2] || 'games-build')); }

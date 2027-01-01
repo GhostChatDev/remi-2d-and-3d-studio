@@ -22,7 +22,7 @@ test('every arcade game is on the first page, and every Godot or web game it nam
 test('the page has each game with its picture, name, line and Play, and the ways to the studio', () => {
   const games = G.list(), page = G.first(games);
   for (const g of games) for (const part of [`src="games/${g.id}.jpg"`, `<h2>${g.title}</h2>`, `href="${g.play}">Play<`]) assert.ok(page.includes(part), `${g.title}: ${part}`);
-  for (const way of ['studio.html', 'templates/', 'connect/']) assert.ok(page.includes(`href="${way}"`), way);
+  for (const way of ['studio.html', 'templates/', 'light/']) assert.ok(page.includes(`href="${way}"`), way);
   assert.doesNotMatch(page, /\u2014|\u2013/);
 });
 
@@ -55,4 +55,13 @@ test('laid into a built page: the studio moves to studio.html, and what led to i
   assert.ok(read('3d.html').includes('href="studio.html"')); assert.ok(read('connect/index.html').includes('href="../studio.html">Open Remi Game Studio')); assert.strictEqual(JSON.parse(read('manifest.webmanifest')).start_url, './studio.html');
   for (const g of G.list()) assert.ok(fs.existsSync(path.join(page, 'games', g.id + '.jpg')), g.id);
   fs.rmSync(page, { recursive: true, force: true });
+});
+
+test('remi.ghostchat.tech/light is the connect page under the name Remi Studio Light, with the same line', () => {
+  const connect = fs.readFileSync(path.join(__dirname, '../page/connect/index.html'), 'utf8'), page = G.light(connect);
+  assert.ok(page.includes('<h1>Remi Studio Light</h1>') && page.includes('<title>Remi Studio Light'));
+  assert.ok(page.includes('curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code') && page.includes('github.com/GhostChatDev/remi-studio-light'));
+  // It lies one folder down, as /connect does: every file of its own is named from there, so the copy finds them all.
+  for (const [, to] of page.matchAll(/(?:src|href|poster)="([^"]+)"/g)) assert.ok(/^(\.\.\/|https:\/\/|#)/.test(to), to);
+  assert.throws(() => G.light('<html></html>'), /has no/);
 });

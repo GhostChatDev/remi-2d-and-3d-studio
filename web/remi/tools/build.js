@@ -217,8 +217,10 @@ async function layPage() {
   // The first page is the games (tools/games.js), the studio beside it as studio.html. Before sw.js takes its list: the first page is kept on a device too.
   const games = settings.games && fs.existsSync(path.join(WORK, 'games/play'));
   if (games) require('./games.js').lay(OUT, /^https:\/\/[a-z0-9.-]+\/$/.test(home) ? home : '');
+  // remi.ghostchat.tech/light (tools/games.js, light). Made after the first page is laid, so its way back to the studio is the same as on /connect.
+  write(path.join(OUT, 'light/index.html'), require('./games.js').light(read(path.join(OUT, 'connect/index.html'))));
   const THREE = /^(game3d|people)\/|^3d\.html$|^three\./;      // needs the net: too much to keep on every device for whoever never opens it
-  const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => !['sw.js', 'card.jpg', 'connect.js'].includes(f) && !f.startsWith('connect/') && !THREE.test(f));
+  const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => !['sw.js', 'card.jpg', 'connect.js'].includes(f) && !f.startsWith('connect/') && !f.startsWith('light/') && !THREE.test(f));
   sizes.device = settings.device ? Math.ceil(kept.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1e6) : 0;
   write(path.join(OUT, 'game/sizes.js'), `(function (root) { (root.Remi = root.Remi || {}).sizes = ${JSON.stringify(sizes)}; })(globalThis);\n`);
   copy(path.join(STUDIO, 'tools/connect.js'), path.join(OUT, 'connect.js'));      // for `curl ... | node - <app>`: always the newest, so sw.js never keeps it
