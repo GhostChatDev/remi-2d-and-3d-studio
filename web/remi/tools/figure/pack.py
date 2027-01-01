@@ -35,12 +35,12 @@ def main(k):
     im=Image.fromarray(ix,'P'); im.putpalette([int(v) for c in COL for v in c]+[0,0,0]); im.save(H+'remi.%s.png'%k,optimize=True,transparency=bytes([255]*len(hexes)+[0]))
     pts={}; r1=lambda v:[round(v[0],1),round(v[1],1)]
     for c,p,i,r in L:
-        a=r['aim']; l=math.hypot(*a) or 1; d=(a[0]/l,a[1]/l); h=r['hand']
-        q={'base':r1((h[0]+4.6*d[0],h[1]+4.6*d[1])),'foot_l':r['foot_l'],'foot_r':r['foot_r'],'hand':h,'hand_l':r['hand_l'],'head':r['head'],'hip':r['hip'],'neck':r['neck'],'sash':r['neck'],'sash_end':r1((r['neck'][0]-20,r['neck'][1]+12)),'tails':r['hip'],'tip':r1((h[0]+REACH*d[0],h[1]+REACH*d[1])),'under':r['hip']}
+        a=r['aim']; l=math.hypot(*a) or 1; d=(a[0]/l,a[1]/l); h=r['hand']      # the near hand holds every weapon; 'shaft' is where his own pencil turns (game/arm.gd)
+        q={'base':r1((h[0]+4.6*d[0],h[1]+4.6*d[1])),'shaft':r['shaft'],'foot_l':r['foot_l'],'foot_r':r['foot_r'],'hand':h,'hand_l':r['hand_l'],'head':r['head'],'hip':r['hip'],'neck':r['neck'],'sash':r['neck'],'sash_end':r1((r['neck'][0]-20,r['neck'][1]+12)),'tails':r['hip'],'tip':r1((h[0]+REACH*d[0],h[1]+REACH*d[1])),'under':r['hip']}
         pts.setdefault(c,{}).setdefault(p,[]).append(q)
     def at(c,p,t):
         T=old['times'][c][p]; Q=pts[c][p]; t=max(T[0],min(t,T[-1])); j=max(i for i in range(len(T)) if T[i]<=t+1e-9); m=min(j+1,len(T)-1); u=0 if m==j else (t-T[j])/(T[m]-T[j]); A,B=Q[j],Q[m]
-        ang=lambda q:math.atan2(q['tip'][1]-q['hand'][1],q['tip'][0]-q['hand'][0]); a0=ang(A); da=(ang(B)-a0+math.pi)%(2*math.pi)-math.pi; g=a0+da*u; hx=A['hand'][0]+(B['hand'][0]-A['hand'][0])*u; hy=A['hand'][1]+(B['hand'][1]-A['hand'][1])*u
+        ang=lambda q:math.atan2(q['tip'][1]-q['hand'][1],q['tip'][0]-q['hand'][0]); a0=ang(A); da=(ang(B)-a0+math.pi)%(2*math.pi)-math.pi; g=a0+da*u; hx=A['shaft'][0]+(B['shaft'][0]-A['shaft'][0])*u; hy=A['shaft'][1]+(B['shaft'][1]-A['shaft'][1])*u
         return [round(hx+REACH*math.cos(g),1),round(hy+REACH*math.sin(g),1),round(hx,1),round(hy,1)]
     ways={c:[[w[0]]+at(c,'startup' if w[0]<0 and 'startup' in pts[c] else 'active',1+w[0] if w[0]<0 else w[0]) for w in W] for c,W in old['ways'].items()}
     PARTS=("hand","hand_l","head","neck","hip","foot_r","foot_l"); posed={c:{p:[[v for g in PARTS for v in q[g]] for q in Q] for p,Q in ph.items()} for c,ph in pts.items()}
