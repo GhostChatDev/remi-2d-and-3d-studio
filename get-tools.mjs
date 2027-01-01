@@ -4,7 +4,7 @@
 // To change a tool or a kit, change it in Light, then put its new commit into LIGHT below. Nothing fetched is committed here (.gitignore).
 //   LIGHT_FROM=<folder or address>   another place to fetch from, for example a clone of Light beside this one
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +45,6 @@ export function get(into = HERE, { from = process.env.LIGHT_FROM || FROM, versio
   } finally { rmSync(box, { recursive: true, force: true }); }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {      // also when it is named through a link
   try { get(); } catch (error) { console.error(`${error.message}\nThe tools could not be fetched. Without them nothing here builds or tests.`); process.exit(1); }
 }
