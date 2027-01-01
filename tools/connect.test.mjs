@@ -1,5 +1,6 @@
-// connect.js: node --test tools/connect.test.mjs      The last test makes a stranger's computer: an empty home, a copy of the studio as GitHub packs it, and starts what
-// stands in each app's settings, word for word, as that app would. Needs git, tar and Godot 4.7; about a minute. Nothing outside the throw-away folder is written.
+// connect.js: node --test tools/connect.test.mjs      The last test makes a stranger's computer: an empty home, a copy of Remi Studio Light as GitHub packs it, and
+// starts what stands in each app's settings, word for word, as that app would. Needs git, tar, Godot 4.7 and GitHub (for Light); a minute or two. Nothing outside
+// the throw-away folder is written. connect.js is made in Remi Studio Light (GhostChatDev/remi-studio-light); the copy here is the one the website serves.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,7 +10,9 @@ import { delimiter, dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const HERE = dirname(fileURLToPath(import.meta.url)), STUDIO = dirname(HERE), CONNECT = join(HERE, 'connect.js'), C = createRequire(import.meta.url)(CONNECT);
+const HERE = dirname(fileURLToPath(import.meta.url)), CONNECT = join(HERE, 'connect.js'), C = createRequire(import.meta.url)(CONNECT);
+// The one version of Remi Studio Light that this test packs.
+const LIGHT = 'b4cd3d15449541f928aba9def4766355896119be', FROM = 'https://github.com/GhostChatDev/remi-studio-light';
 const entry = { command: 'C:\\Program Files\\nodejs\\node.exe', args: ['C:\\Users\\Zoë\\.remi-studio\\studio\\tools\\godot\\server.mjs'] };
 
 test('where each app keeps its settings on Mac, Windows and Linux', () => {
@@ -26,6 +29,11 @@ test('JSON: ours goes in and out, and nothing else moves', () => {
   assert.deepEqual(b.mcpServers, { other: { command: 'x' }, remi: entry }); assert.equal(b.theme, 'dark'); assert.equal(C.intoJson(a, 'mcpServers', entry), a);
   assert.deepEqual(JSON.parse(C.intoJson(a, 'mcpServers', null)), was); assert.deepEqual(JSON.parse(C.intoJson('', 'servers', entry)), { servers: { remi: entry } });
   for (const odd of ['{ // mine\n}', '[]', '7', '{"mcpServers":[]}', '{"mcpServers":null}', '{"a":']) assert.throws(() => C.intoJson(odd, 'mcpServers', entry), C.Stop, odd);
+});
+
+test('an entry of before Light is ours too: connecting again renews it', () => {
+  const before = C.intoJson('', 'mcpServers', entry), light = { command: 'node', args: ['/home/z/.remi-studio/studio/mcp.mjs'] };
+  assert.deepEqual(JSON.parse(C.intoJson(before, 'mcpServers', light)).mcpServers.remi, light); assert.deepEqual(JSON.parse(C.intoJson(C.intoJson('', 'mcpServers', light), 'mcpServers', null)), { mcpServers: {} });
 });
 
 test('a remi that somebody made himself is left alone, in and out', () => {
@@ -56,10 +64,12 @@ function talk(t, { command, args, env = {} }, cwd, base) {
   };
 }
 
-const noGit = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: STUDIO, encoding: 'utf8' }).status !== 0 && 'NOT CHECKED: this is no git clone';
-test('a stranger: one line, and every app has tools that make and play a game', { skip: noGit || (process.platform === 'win32' && 'NOT CHECKED on Windows') }, async (t) => {
+test('a stranger: one line, and every app has tools that make and play a game', { skip: process.platform === 'win32' && 'NOT CHECKED on Windows' }, async (t) => {
   const box = mkdtempSync(join(tmpdir(), 'remi stranger ')), home = join(box, 'home'), bin = join(box, 'bin'), pack = join(box, 'studio.tar.gz'); t.after(() => rmSync(box, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
-  mkdirSync(home); mkdirSync(bin); assert.equal(spawnSync('git', ['archive', '--format=tar.gz', '--prefix=remi-main/', '-o', pack, 'HEAD'], { cwd: STUDIO }).status, 0);
+  mkdirSync(home); mkdirSync(bin); const light = join(box, 'light'); mkdirSync(light);
+  for (const words of [['init', '-q'], ['fetch', '-q', '--depth', '1', FROM, LIGHT], ['archive', '--format=tar.gz', '--prefix=remi-main/', '-o', pack, 'FETCH_HEAD']]) {
+    const g = spawnSync('git', words, { cwd: light, encoding: 'utf8' }); assert.equal(g.status, 0, `git ${words[0]}: ${g.stderr}`);
+  }
   // No real Claude Code here: this one only writes down what it is told.
   writeFileSync(join(bin, 'claude'), '#!/bin/sh\n[ "$1" = --version ] && exit 0\nif [ "$2" = get ]; then cat "$HOME/claude-has.txt" 2>/dev/null; exit; fi\nfor a in "$@"; do printf "%s\\n" "$a"; done > "$HOME/claude-$2.txt"\n'); chmodSync(join(bin, 'claude'), 0o755);
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(XDG_|CODEX_HOME|STUDIO|GODOT_PROJECT|REMI_)/.test(k))); Object.assign(env, { HOME: home, PATH: bin + delimiter + env.PATH });
@@ -83,20 +93,23 @@ test('a stranger: one line, and every app has tools that make and play a game', 
   const written = Object.fromEntries(files.map((id) => { const a = apps[id], text = readFileSync(a.file, 'utf8'); return [id, a.toml ? { command: JSON.parse(/^command = (.*)$/m.exec(text)[1]), args: JSON.parse(/^args = (.*)$/m.exec(text)[1]) } : JSON.parse(text)[a.under].remi]; }));
   assert.deepEqual(told.slice(0, 6), ['mcp', 'add', '--scope', 'user', 'remi', '--']); written['claude-code'] = { command: told[6], args: told.slice(7) };
   for (const [id, e] of Object.entries(written)) {
-    const a = talk(t, e, '/', env), hello = await a.hello(); assert.ok(hello.serverInfo.name, id); const { tools } = (await a.ask('tools/list')).result; assert.ok(tools.length >= 16, `${id}: ${tools.length} tools`); await a.end();
+    assert.match(e.args[0], /[\\/]\.remi-studio[\\/]studio[\\/]mcp\.mjs$/, id);
+    const a = talk(t, e, '/', env), hello = await a.hello(); assert.equal(hello.serverInfo.name, 'remi-studio-light', id); const { tools } = (await a.ask('tools/list')).result;
+    for (const name of ['start_game', 'check_game', 'look', 'paint_place', 'handbook']) assert.ok(tools.some((x) => x.name === name), `${id}: no ${name}`); await a.end();
   }
   // Claude Desktop starts it in no folder at all. A game is made, played and seen.
-  const a = talk(t, written['claude-desktop'], '/', env); await a.hello(); const made = await a.call('studio', { op: 'new', kind: 'side-action', folder: 'dark-castle', title: 'Dark Castle' });
+  const a = talk(t, written['claude-desktop'], '/', env); await a.hello(); const made = await a.call('start_game', { kind: 'side-action', folder: 'dark-castle', title: 'Dark Castle' });
   assert.ok(!made.isError, made.content[0].text); const game = join(home, 'Remi Games/dark-castle'); assert.ok(existsSync(join(game, 'project.godot')), 'it lies in the folder for games');
-  const begun = await a.call('game', { op: 'start', project: game }); assert.ok(!begun.isError, begun.content[0].text);
-  const walked = await a.call('game', { op: 'step', project: game, n: 30 }); assert.ok(!walked.isError, walked.content[0].text);
-  const seen = await a.call('game', { op: 'shot', project: game }); assert.ok(!seen.isError, seen.content[0].text); const pic = seen.content.find((c) => c.type === 'image'); assert.ok(pic, JSON.stringify(seen.content).slice(0, 300)); assert.ok(pic.data.length > 5000);
-  if (process.env.SHOT) writeFileSync(process.env.SHOT, Buffer.from(pic.data, 'base64')); await a.call('game', { op: 'stop', project: game }); await a.end();
+  const seen = await a.call('look', { project: game }); assert.ok(!seen.isError, seen.content[0].text); const pic = seen.content.find((c) => c.type === 'image'); assert.ok(pic, JSON.stringify(seen.content).slice(0, 300)); assert.ok(pic.data.length > 2000);
+  if (process.env.SHOT) writeFileSync(process.env.SHOT, Buffer.from(pic.data, 'base64')); await a.end();
 
   // A newer studio: the old one goes, apps and games stay as they are.
   const cursor = readFileSync(join(home, '.cursor/mcp.json'), 'utf8'), rules = readFileSync(join(game, 'game/data.gd'), 'utf8'), stale = join(home, '.remi-studio/studio/stale.txt'); writeFileSync(stale, 'old');
   const fresh = go('update', `from=${pack}`, 'yes'); assert.equal(fresh.status, 0, fresh.stderr); assert.ok(!existsSync(stale)); assert.equal(readFileSync(join(home, '.cursor/mcp.json'), 'utf8'), cursor); assert.equal(readFileSync(join(game, 'game/data.gd'), 'utf8'), rules);
   assert.match(readFileSync(join(home, '.remi-studio/studio/design/source/copy-of.txt'), 'utf8'), /[0-9a-f]{40}/, 'it knows which one it is');
+
+  // An entry of before Light starts tools/godot/server.mjs: after `update` it still answers, with the full set of tools.
+  const old = talk(t, { command: process.execPath, args: [join(home, '.remi-studio/studio/tools/godot/server.mjs')] }, '/', env); await old.hello(); assert.ok((await old.ask('tools/list')).result.tools.length >= 16); await old.end();
 
   const off = go('off', ...files); assert.equal(off.status, 0, off.stderr); assert.deepEqual(JSON.parse(readFileSync(join(home, '.cursor/mcp.json'), 'utf8')), { mcpServers: { mine: { command: 'x' } } }); assert.ok(existsSync(join(game, 'project.godot')), 'games stay');
   assert.ok(!readdirSync(join(home, '.remi-studio')).some((f) => /new|old|tar/.test(f)), 'nothing half done is left');

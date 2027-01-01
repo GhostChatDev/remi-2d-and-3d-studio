@@ -12,7 +12,7 @@ test('the lines are those at the head of connect.js, and one stands there withou
   assert.ok(html.includes(`<code id="command">${P.line('claude-code', 'mac')}</code>`));
 });
 test('every file it names is there, words are plain, and only two places outside are linked', () => {
-  for (const m of html.matchAll(/(?:src|href|poster)="([^"#]+)"/g)) if (/^https:/.test(m[1])) assert.match(m[1], /^https:\/\/(nodejs\.org|github\.com\/GhostChatDev\/remi-2d-and-3d-studio)$/); else if (!['../', '../connect.js'].includes(m[1])) assert.ok(fs.existsSync(path.join(DIR, m[1])), m[1]);
+  for (const m of html.matchAll(/(?:src|href|poster)="([^"#]+)"/g)) if (/^https:/.test(m[1])) assert.match(m[1], /^https:\/\/(nodejs\.org|github\.com\/GhostChatDev\/remi-studio-light)$/); else if (!['../', '../connect.js'].includes(m[1])) assert.ok(fs.existsSync(path.join(DIR, m[1])), m[1]);
   assert.doesNotMatch(html, /\u2014|\u2013|<script(?! src)/); assert.ok(fs.statSync(path.join(DIR, 'film.mp4')).size < 2.5e6); assert.strictEqual((html.match(/<li><b>/g) || []).length, 10);
 });
 test('its files are found at /connect and at /connect/', () => {

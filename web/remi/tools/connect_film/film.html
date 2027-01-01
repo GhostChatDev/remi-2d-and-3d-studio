@@ -10,14 +10,14 @@
 .s{position:absolute;left:28px;right:28px;bottom:18px;font-size:24px;color:#435c54}
 </style><div id=g><div id=e></div><img id=p hidden></div><div id=c></div><script>
 const SAY='Make me a game with remi: a fast knight with a big hammer in a dark castle. Then play it yourself.';
-const T=[[2.9,1.5],[4.5,.9],[5.5,.8],[6.4,1.1],[7.6,.9]].map((a,i)=>[...a,...FILM.rows[i]]),F=FILM.steps;      // when a line comes, how long its ring turns, and what the round brought
+const T=[[2.9,1.5],[4.5,.9],[5.5,1.8],[7.6,.9]].map((a,i)=>[...a,...FILM.rows[i]]),F=FILM.steps;      // when a line comes, how long its ring turns, and what the round brought
 const cache={};const load=s=>cache[s]||(cache[s]=new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s}));
 const END=9+F.length/30, ALL=END+1.6; window.ALL=ALL;
 window.paint=async(t)=>{const c=document.getElementById('c'),p=document.getElementById('p');let h='';
  if(t<8.8){const n=Math.round(Math.min(Math.max((t-.3)/1.9,0),1)*SAY.length);if(n)h+=`<div class=me>${SAY.slice(0,n)}</div>`;
   for(const [a,d,n2,w,s] of T)if(t>=a)h+=`<div class=t>${t>=a+d?'<i>✓</i>':`<i class=w style="transform:rotate(${(t*400)%360}deg)"></i>`}<b>${n2}</b><span>${w}</span><em>${t>=a+d?s:''}</em></div>`}
  else h=`<div class=r><b>Dark Castle is ready.</b> He has the big hammer and runs faster. The test player found the wings and reached the light. Shall I add a room?</div><div class=s>Tool calls and times are real, the waiting is cut. The test player plays.</div>`;
- c.innerHTML=h;let src='';if(t>=8.5&&t<9)src='/out/shot.png';if(t>=9){const i=Math.min(Math.floor((t-9)*30+.001),F.length-1);src='/out/games/dark-castle/film/'+String(F[i]).padStart(5,'0')+'.png'}
+ c.innerHTML=h;let src='';if(t>=8.5&&t<9)src='/out/games/dark-castle/film/'+String(F[0]).padStart(5,'0')+'.png';if(t>=9){const i=Math.min(Math.floor((t-9)*30+.001),F.length-1);src='/out/games/dark-castle/film/'+String(F[i]).padStart(5,'0')+'.png'}
  document.getElementById('e').hidden=!!src;p.hidden=!src;if(src){const i=await load(src);p.src=i.src;await p.decode();delete cache[src]}};
 fetch('/page/remi.svg').then(r=>r.text()).then(s=>{document.getElementById('e').innerHTML='<div>'+s+'An empty folder</div>';window.ready=1});
 </script>

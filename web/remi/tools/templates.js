@@ -19,7 +19,8 @@ function list() {
   const home = path.join(STUDIO, 'starters');
   return fs.readdirSync(home).filter((kind) => fs.existsSync(path.join(home, kind, 'starter.json'))).map((kind) => {
     const about = JSON.parse(fs.readFileSync(path.join(home, kind, 'starter.json'), 'utf8'));
-    return { kind, label: about.label || kind, says: about.says, three: !!about['3d'] };      // a start without a label still has its card
+    // "Connect" gives an AI Remi Studio Light. It has every start that is not made from one of the example games, which stay here.
+    return { kind, label: about.label || kind, says: about.says, three: !!about['3d'], light: !about.game && !about.whole };      // a start without a label still has its card
   }).sort((a, b) => a.three - b.three || (a.kind < b.kind ? -1 : 1));
 }
 
@@ -30,7 +31,7 @@ function tools() {
 
 function index(all, parts, helpers) {
   const card = (t) => `<li id="${t.kind}"><h3>${safe(t.label)}</h3><p>${safe(t.says)}</p><p class="do"><button class="primary get" type="button" data-kind="${t.kind}">Download</button></p>
-<p class="ai">Tell your AI: <code>new ${t.kind}</code></p></li>`;
+<p class="ai">${t.light ? `Tell your AI: <code>new ${t.kind}</code>` : 'Download it, then open its folder in your AI app.'}</p></li>`;
   const part = (name, three) => `<section><h2>${name}</h2><ul class="cards">${all.filter((t) => t.three === three).map(card).join('\n')}</ul></section>`;
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Templates and tools</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" href="../icon_32.png" type="image/png">
@@ -40,10 +41,10 @@ function index(all, parts, helpers) {
 .cards h3, .cards p { margin: 0 0 8px; } .cards .do { margin-top: auto; } .cards .ai { color: var(--ink-muted); font-size: 14px; margin: 0; } .get { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .tools { padding-left: 20px; } .tools li { margin: 6px 0; overflow-wrap: anywhere; }</style></head><body>
 <header class="top"><a class="home" href="../"><img src="../icon_small.svg" alt="" width="32" height="32"><span>Remi Studio</span></a></header>
-<main><h1>Templates and tools</h1><p class="lead">Ready starting points for a Godot 4 game. Download one, or tell your AI its name. Then give it your own hero, places and words.</p>
+<main><h1>Templates and tools</h1><p class="lead">Ready starting points for a Godot 4 game. Download one, or tell your AI its name where the card says so. Then give it your own hero, places and words.</p>
 ${part('2D', false)}
 ${part('3D', true)}
-<section class="last"><h2>Tools</h2><p>Remi's tools let your AI make, change, play and check a game. <a href="../connect/">Connect your AI</a>.</p>
+<section class="last"><h2>Tools</h2><p>Every download brings these tools with it: open its folder in your AI app and it can make, change, play and check the game. To make a game in any folder, <a href="../connect/">connect your AI</a>.</p>
 <ul class="tools">${helpers.map((h) => `<li><code>${safe(h.name)}</code> ${safe(h.says)}</li>`).join('\n')}</ul></section></main>
 <script src="../zip.js"></script><script>
 var PARTS = ${JSON.stringify(parts)};

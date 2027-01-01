@@ -10,7 +10,7 @@ They need Node 18 or newer and Godot 4.7 on the PATH (or its whole path in `GODO
 `tools/studio.gd -- new` copies this folder and the settings below into every new game. `.gdignore` keeps Godot from importing or exporting it.
 
 ## For every folder on this computer: one line
-Without this repository, for any game in any folder. It needs Node 18, nothing else: the studio (40 MB) goes to `~/.remi-studio`, Godot 4.7 is fetched if none is here, and the app's own settings get one entry `remi`. The old settings stay beside them as `*.before-remi`. It says all of that first and goes on when you press Enter (or with the word `yes` at the end).
+Without this repository, for any game in any folder. It needs Node 18, nothing else: Remi Studio Light (the tools alone, about 40 MB) goes to `~/.remi-studio`, Godot 4.7 is fetched if none is here, and the app's own settings get one entry `remi`. The old settings stay beside them as `*.before-remi`. It says all of that first and goes on when you press Enter (or with the word `yes` at the end).
 
 ```
 curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code        Mac, Linux
