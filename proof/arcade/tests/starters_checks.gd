@@ -58,6 +58,18 @@ const WISHES: Dictionary = {
 		["game/boss.gd", 'const OPEN: float = 3.0', 'const OPEN: float = 2.5'],
 		["game/boss.gd", 'const HP: int = 240', 'const HP: int = 280'],
 	],
+	"blank": [
+		["game/data.gd", 'SIZE := Vector2i(12, 7)', 'SIZE := Vector2i(10, 8)'],
+		["game/data.gd", 'LIGHTS: int = 5', 'LIGHTS: int = 7'],
+		["game/data.gd", 'STONES: int = 9', 'STONES: int = 14'],
+		["game/data.gd", 'STEPS: int = 60', 'STEPS: int = 80'],
+	],
+	"platform": [
+		["game/data.gd", '"run_speed": 2.4', '"run_speed": 3.0'],
+		["game/data.gd", '"jump_height": 62.0', '"jump_height": 70.0'],
+		["game/data.gd", '"#.P...^..###...D.G.#"', '"#.P..^^..###...D.G.#"'],
+		["game/data.gd", '"size": Vector2i(14, 30)', '"size": Vector2i(16, 34)'],
+	],
 	"duel": [
 		["game/bout.gd", 'const RIVAL: int = 2', 'const RIVAL: int = 3'],
 		["game/bout.gd", '"rounds_to_win": 2', '"rounds_to_win": 1'],
@@ -111,7 +123,7 @@ func run() -> void:
 	else:
 		print("NOT CHECKED: %s in less than a minute. It took %.0f s, but %.1f programs were waiting for each core before it began" % [kind, seconds, busy])
 	check("ok    tests/test_play.gd" in out[0] and "ok    tests/test_rules.gd" in out[0], "%s: a bot played it to the goal, its rules hold" % kind)
-	for file: String in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", "tools/pictures/hero.py", "tools/apps/games.mjs", "tools/apps/games/sign.mjs", "tools/apps/games/test-key.pem", "tools/apps/.gdignore", "tools/pictures/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml", "game/data.gd"] + (["art/hero.glb", "art/foe.glb", "game/toon.gd"] if kind == "adventure" else ["art/hero.glb", "game/toon.gd", "game/house.gd", "game/town.json", "tools/plan.gd"] if kind == "town" else ["art/ranger.glb", "art/skink.glb", "game/rules.gd", "tools/sculpt/people.py", "art/OFL.txt"] if kind == "sneak-shoot" else ["game/hero_body.gd", "game/foe_body.gd", "game/place.gd", "art/hero.png", "art/foe.json", "art/place.json"]):
+	for file: String in ["project.godot", "AGENTS.md", "CLAUDE.md", ".gitignore", "studio.json", "export_presets.cfg", "tools/film.gd", "tools/godot/server.mjs", "tools/godot/cli.mjs", "tools/godot/.gdignore", "tools/pictures/hero.py", "tools/apps/games.mjs", "tools/apps/games/sign.mjs", "tools/apps/games/test-key.pem", "tools/apps/.gdignore", "tools/pictures/.gdignore", ".mcp.json", ".cursor/mcp.json", ".codex/config.toml", "game/data.gd"] + (["game/rules.gd", "game/main.gd"] if kind == "blank" else ["game/room.gd", "tests/bot.gd"] if kind == "platform" else ["art/hero.glb", "art/foe.glb", "game/toon.gd"] if kind == "adventure" else ["art/hero.glb", "game/toon.gd", "game/house.gd", "game/town.json", "tools/plan.gd"] if kind == "town" else ["art/ranger.glb", "art/skink.glb", "game/rules.gd", "tools/sculpt/people.py", "art/OFL.txt"] if kind == "sneak-shoot" else ["game/hero_body.gd", "game/foe_body.gd", "game/place.gd", "art/hero.png", "art/foe.json", "art/place.json"]):
 		check(FileAccess.file_exists(game.path_join(file)), "%s: %s" % [kind, file])
 	check(FileAccess.get_file_as_string(game.path_join("AGENTS.md")).length() <= 3000, "%s: AGENTS.md has at most 3,000 characters" % kind)
 	check("node tools/godot/cli.mjs" in FileAccess.get_file_as_string(game.path_join("AGENTS.md")), "%s: AGENTS.md says how to reach the Godot tools" % kind)

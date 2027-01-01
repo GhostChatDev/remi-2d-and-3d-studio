@@ -1,0 +1,19 @@
+{
+	"label": "3D fighter",
+	"3d": true,
+	"says": "3D fighter: side steps, strings, juggles, three places, lessons, training, a story, two players.",
+	"from": "fighter",
+	"game": "arena",
+	"kits": ["fight", "net", "rig", "sound", "test", "touch"],
+	"where": [["Who fights", "`scripts/arn_cast.gd`, `data/`"], ["Places", "`stages/`"], ["Story, ladder", "`data/story.json`, `scripts/arn_ladder.gd`"], ["The camera", "`scripts/arn_camera.gd`"]],
+	"read": "32 §1-6, 33 §1-4",
+	"songs": ["boss", "castle", "fight_1", "fight_2", "menu", "town"],
+	"slow": [],
+	"long": [],
+	"plain": [
+		["scripts/arn_pages.gd", "ArnStyle.text(self, Vector2(x + 96, 112), \"LAST\", 78,", "ArnStyle.text(self, Vector2(x + 96, 150), Launcher.title_name(), 78 if Launcher.title_name().length() <= 8 else 44,"],
+		["scripts/arn_pages.gd", "ArnStyle.text(self, Vector2(x + 96, 186), \"LANTERN\", 78, Color(ArnStyle.LAMP, k), -1, true, 16)", "pass"],
+		["scripts/arn_pages.gd", "ArnStyle.text(self, Vector2(x + 98, 220), \"Four fighters. One flame. A very long night.\", 20, Color(ArnStyle.PAPER, k), -1, false, 5)", "pass"],
+		["scripts/arn_main.gd", "\"text\": \"Back to the arcade\"", "\"text\": \"Back\""]
+	]
+}

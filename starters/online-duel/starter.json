@@ -1,0 +1,20 @@
+{
+	"label": "Online duel and co-op",
+	"3d": true,
+	"says": "Online: duels with rollback over a made or real line, and a haul for two to four players.",
+	"from": "fighter",
+	"game": "net_duel",
+	"kits": ["fight", "net", "rig", "sound", "test", "touch"],
+	"where": [["The duel", "`nd_game.gd`, `nd_stage.gd`, `nd_scene.gd`"], ["The computer player", "`nd_rival.gd`, `rivals.json`"], ["The haul", "`haul/`"]],
+	"read": "35 §1-3, 32 §1-3",
+	"songs": ["boss", "fight_1", "fight_2", "menu", "town"],
+	"slow": [],
+	"long": [],
+	"alone": ["test_nd_looks", "test_net_duel"],
+	"plain": [
+		["nd_menu.gd", "_title(\"LONG LINE\", \"Two fighters, one wire, any distance.\", 72)", "_title(Launcher.title_name(), \"\", 72)"],
+		["nd_menu.gd", "\"THE LONG LINE   -   a tour of four stations\"", "\"A TOUR   -   four stations\""],
+		["nd_menu.gd", "_title(\"THE LONG LINE\",", "_title(\"A TOUR\","],
+		["tests/test_net_duel.gd", "await press(\"THE LONG LINE\")", "await press(\"A TOUR\")"]
+	]
+}

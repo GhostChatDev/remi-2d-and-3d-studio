@@ -17,6 +17,7 @@
 | `game/place.gd`, `art/place*` | the lit place behind the walls as data for `kit/stage`, and what is baked from it, a second. `test_rules` wants them to belong together too |
 | `game/tune.txt`, `game/tune.res` | the tune, and what `kit/sound/tools/make_sounds.gd` makes of it |
 | `tests/test_play.gd`, `tests/test_rules.gd` | a bot reaches the goal with the buttons of a player; the rules hold however the numbers change |
+| `tests/yard.gd` | a room for practice: the tests of the hero, his weapons and his blows play in it, so a new `ROOM` never turns them red |
 | `tools/look_stage.gd`, `tools/film.gd` | the place where moves are filmed, with a foe in reach; pictures for whoever can't play |
 
 Blanks in text files: `{{title}}` the name as typed, `{{name}}` the same for inside quotes, `{{id}}` only a-z and 0-9, `{{studio}}` the way from the game to this repo.
@@ -28,6 +29,10 @@ Keep it small. Somebody who has never seen it must be able to change the hero, t
 `from=remi.json` at the end of the command makes `side-action` with all that was chosen in Remi Studio (`web/remi`); `tools/remi.gd` writes it in. Each of its changes looks for one exact line of the starter and says so when that line is gone.
 
 **Working on a starter:** it has no `project.godot` that runs here, because its kits are missing. Make a game (`new side-action /tmp/try "Try"`), change it there, copy `game/`, `art/`, `tests/` and `tools/` (without `studio.gd`) back, then run the test above. That test also changes what people change first (`WISHES` in `proof/arcade/tests/test_starters.gd`: a longer chain, a higher jump, a larger picture) and wants everything green: a rule may ask for good feel, never for the numbers we began with.
+
+## Templates: our games as ready starts
+
+A starter with `"game": "<name>"` in its `starter.json` lays `proof/arcade/games/<name>/` as it is into `games/` of the new game, behind a first page with the keys and PLAY (`fighter/`, which all the others are made `from`). `"whole": "proof/<name>"` takes a whole small project. There too: `"where"` (the table of its AGENTS.md), `"read"` (sections), `"3d"`, `"songs"` (the tunes of the kit sound it plays; the others are left out), `"alone"` (tests that can not run beside one another). What a copy of the studio as one file lacks, `new` fetches from GitHub, of the same commit. `test_starters_templates*.gd` makes and opens every one of them, and the page "Templates and tools" (`web/remi/tools/templates.js`) offers each to download, showing no game. `"label"`: what the kind is called there. A template shows no name of our example on its title screen: `"plain"` lists `[file, the words there, ours]`, with `{{TITLE}}` for the new game's name (`launcher.gd` has `title_name()` for code). `new` is red when the words there are gone.
 
 ## The ready game that people copy with one tap
 

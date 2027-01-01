@@ -163,7 +163,7 @@ test('grey words in an empty box can be read too: they take the colour that is t
   const css = read('app.css') + read('tools.css'); for (const box of ['.composer input', '.box', '.field']) assert.match(css, new RegExp(box.replace('.', '\\.') + '::placeholder[^{}]*\\{ color: var\\(--ink-faint\\)'), box);
 });
 test('the page fetches nothing from outside, and every part it names is there', () => {
-  const made = ['choices.data.js', 'game/sizes.js', 'game/faces.js', 'game3d/sizes.js'];
+  const made = ['choices.data.js', 'game/sizes.js', 'game/faces.js', 'game3d/sizes.js', 'templates/'];      // templates/: tools/templates.js, and without it build.js takes the link out
   for (const f of fs.readdirSync(PAGE).filter((n) => /\.(js|css|html|svg)$/.test(n))) {
     const text = f === 'ghost.js' ? read(f).replace("CODE = 'https://ghostchat.tech/code',", '') : read(f);      // one link that a person taps, never fetched: the next test
     assert.doesNotMatch(text.replace(/http:\/\/www\.w3\.org\/\S+/g, ''), /https?:\/\/|\beval\(|import\(/, f); assert.doesNotMatch(text, /\u2014/, f);

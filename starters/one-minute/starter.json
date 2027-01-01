@@ -1,0 +1,15 @@
+{
+	"label": "One-minute boss room",
+	"says": "One room, one minute: a painted hall, a blade, a stone foe and a big moment at the end.",
+	"from": "fighter",
+	"game": "held_moon",
+	"kits": ["action", "draw", "feel", "look", "sound", "sprite", "stage", "test", "touch"],
+	"where": [["Beats of the minute", "`scripts/hm_game.gd`"], ["The hall as data", "`hall.gd`, `place.gd`, then `kit/stage/tools/stage.gd`"], ["The hero", "`scripts/hm_hero.gd`"], ["The foe", "`scripts/hm_porter.gd`"]],
+	"read": "36 §1-3, 36 §8-9",
+	"songs": ["held_moon", "menu", "town"],
+	"slow": ["test_look_film"],
+	"long": [],
+	"plain": [
+		["place.gd", "var x := 1\n\tfor c in \"THE HELD MOON\":", "var x := 40\n\tfor c in \"ONE MOMENT\":"]
+	]
+}

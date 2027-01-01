@@ -7,6 +7,7 @@ var game: GameMain
 
 
 func run() -> void:
+	TestYard.enter()
 	GameMain.settings_file = "user://armory.cfg"
 	var first := GameData.WEAPON
 	var book := GameArm.book()

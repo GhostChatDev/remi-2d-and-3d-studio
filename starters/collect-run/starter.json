@@ -1,0 +1,14 @@
+{
+	"label": "Collect and reach",
+	"says": "A small 2D platformer: carry every ember to the last lamp, past brambles, holes and rising air.",
+	"from": "fighter",
+	"without": ["AGENTS.md", "launcher.gd", "main.tscn", "project.godot", "icon.svg"],
+	"whole": "proof/ember-post",
+	"kits": [],
+	"slow": [],
+	"long": [],
+	"plain": [
+		["scripts/post.gd", "\"en\": [\"EMBER POST\"", "\"en\": [\"{{TITLE}}\""],
+		["scripts/post.gd", "\"fr\": [\"EMBER POST\"", "\"fr\": [\"{{TITLE}}\""]
+	]
+}
