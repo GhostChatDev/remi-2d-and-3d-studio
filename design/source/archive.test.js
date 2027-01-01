@@ -56,6 +56,7 @@ test('a copy of the studio as one file', { skip }, async (t) => {
       if (/^web\/remi\/heroes\/\w+\.[\w-]+\.(png|json)$/.test(f)) return ['bake.py', 'sheet.py', 'cast.py'].map((n) => 'tools/pictures/arcade/' + n).concat('web/remi/tools/heroes.py');
       const [, person] = f.match(/^web\/remi\/godot3d\/people\/(\w+)\.glb$/) || [];
       if (person) return [`people/${person}.json`, 'tools/pictures/people.py', 'tools/pictures/figure/lighten.py'];
+      if (/^web\/remi\/photos\/[a-z0-9-]+-[123]\.jpg$/.test(f)) return ['web/remi/tools/photos.js', 'web/remi/tools/templates.js', 'tools/studio.gd'];      // taken from the starters as they are
       if (/^web\/remi\/page\/connect\/film\.(mp4|jpg)$/.test(f)) return ['web/remi/tools/connect_film/make.mjs', 'web/remi/tools/connect_film/film.html'];
       if (/^proof\/arcade\/front\/[^/]+\.jpg$/.test(f)) return ['proof/arcade/tools/make_front.gd'];
       return [];
