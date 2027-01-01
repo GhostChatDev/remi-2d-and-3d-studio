@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-/* Connects Remi Studio's tools to an AI app on this computer. Needs only Node 18 or newer: no git, no npm, no package.
+/* Connects the tools of Remi Studio Light to an AI app on this computer. Needs only Node 18 or newer: no git, no npm, no package.
      Mac, Linux    curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code
      Windows       irm https://remi.ghostchat.tech/connect.js | node - claude-code           (PowerShell)
    What it does, in this order. It says so first, with the places, and goes on when you press Enter (yes: without asking):
-     1. the studio from GitHub into ~/.remi-studio/studio (about 40 MB)
+     1. Remi Studio Light from GitHub into ~/.remi-studio/studio (about 40 MB)
      2. Godot 4.7, if none is here (tools/setup.mjs: from Godot's own releases, checked by its SHA-512)
      3. one entry "remi" in the settings of the app you named. The old file stays beside it as <name>.before-remi
    More words:  look           says what is there, and whether the studio is older than the one on GitHub; changes nothing
@@ -15,7 +15,7 @@
    Your games are never touched: each has its own copy of what it uses. */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
-const REPO = 'GhostChatDev/remi-2d-and-3d-studio', NET = `https://codeload.github.com/${REPO}/tar.gz/refs/heads/main`, NAME = 'remi', SLOW = 900;      // seconds: a whole check of a game takes minutes
+const REPO = 'GhostChatDev/remi-studio-light', NET = `https://codeload.github.com/${REPO}/tar.gz/refs/heads/main`, NAME = 'remi', SLOW = 900;      // seconds: a whole check of a game takes minutes
 
 /** Where each app keeps the settings that hold for every folder. at(system, home, env) -> file. */
 function appsFor(system, home, env) {
@@ -36,8 +36,9 @@ function appsFor(system, home, env) {
 function entryFor(app, { node, server, games }) { return { command: node, args: [server], ...(app.games ? { env: { REMI_GAMES: games } } : {}), ...(app.more || {}) }; }
 
 class Stop extends Error {}
-/** Did this script make the entry? Then it starts the studio in .remi-studio. Any other `remi` is somebody's own. */
-const ours = (text) => /[\\/]\.remi-studio[\\/]studio[\\/]tools[\\/]godot[\\/]server\.mjs/.test(text);
+/** Did this script make the entry? Then it starts the studio in .remi-studio: Light's own server (mcp.mjs), or, from before Light, tools/godot/server.mjs,
+    which Light still has, so that an entry of before keeps working after `update`. Any other `remi` is somebody's own. */
+const ours = (text) => /[\\/]\.remi-studio[\\/]studio[\\/](tools[\\/]godot[\\/]server|mcp)\.mjs/.test(text);
 const NOT_OURS = `there is a "${NAME}" already that I did not make, so I leave it alone`;
 /** The settings with the entry in it, or (entry null) without it. Whatever else is in the file stays. Not JSON: nothing is written. */
 function intoJson(text, under, entry) {
@@ -98,7 +99,7 @@ async function studio(home, from) {
     if (t.status !== 0) throw new Stop('it could not be unpacked: ' + (t.error ? 'the program tar is missing' : t.stderr.trim().split('\n').pop()));
   }
   let top = fresh; const inside = fs.readdirSync(fresh); if (inside.length === 1) top = path.join(fresh, inside[0]);      // GitHub puts one folder around it
-  if (!fs.existsSync(path.join(top, 'tools/godot/server.mjs')) || !fs.existsSync(path.join(top, 'CONTENTS.md'))) throw new Stop('that is not the studio. Nothing was changed');
+  if (!['mcp.mjs', 'light/tools.mjs', 'tools/godot/server.mjs', 'CONTENTS.md'].every((f) => fs.existsSync(path.join(top, f)))) throw new Stop('that is not Remi Studio Light. Nothing was changed');
   fs.writeFileSync(mark, 'Everything in this folder was put here by connect.js of Remi Studio. Your games are not in it.\n');
   if (fs.existsSync(into)) fs.renameSync(into, old); fs.renameSync(top, into); for (const f of [fresh, old]) fs.rmSync(f, { recursive: true, force: true });
   return into;
@@ -124,16 +125,16 @@ async function main(words) {
   const home = os.homedir(), base = path.join(home, '.remi-studio'), games = path.join(home, 'Remi Games'), apps = appsFor(process.platform, home, process.env), names = Object.keys(apps);
   const from = (words.find((w) => w.startsWith('from=')) || '').slice(5), plain = words.filter((w) => !w.startsWith('from=') && !['no-godot', 'yes', '--yes'].includes(w)), verb = ['look', 'off', 'show', 'update'].includes(plain[0]) ? plain.shift() : 'on';
   const odd = plain.filter((w) => !apps[w]); if (odd.length || !plain.length && !['look', 'update'].includes(verb)) throw new Stop(`${odd.length ? `I do not know "${odd[0]}". ` : ''}Say which app: ${names.join(', ')}`);
-  const at = path.join(base, 'studio'), server = path.join(at, 'tools', 'godot', 'server.mjs'), entry = (app) => entryFor(app, { node: process.execPath, server, games });
+  const at = path.join(base, 'studio'), server = path.join(at, 'mcp.mjs'), before = path.join(at, 'tools', 'godot', 'server.mjs'), entry = (app) => entryFor(app, { node: process.execPath, server, games });
   if (verb === 'show') return plain.forEach((id) => say(shown(apps[id], entry(apps[id]))));
   if (verb === 'look') {
-    const mine = hereNow(at), theirs = fs.existsSync(server) ? await newest() : ''; say(`studio: ${fs.existsSync(server) ? `${at}${!mine || !theirs ? '' : mine === theirs ? ', the newest' : ', older than the one on GitHub: the word update brings it'}` : 'not here yet'}`);
-    for (const id of names) { const a = apps[id], t = a.file && fs.existsSync(a.file) ? fs.readFileSync(a.file, 'utf8') : ''; say(`${id}: ${a.cli ? (has(a.cli) ? 'is here' : 'not found') : !fs.existsSync(path.dirname(a.file)) ? 'not found' : t.includes(server) || t.includes(JSON.stringify(server).slice(1, -1)) ? 'connected' : 'is here, not connected'}`); }
+    const mine = hereNow(at), theirs = fs.existsSync(before) ? await newest() : ''; say(`studio: ${fs.existsSync(before) ? `${at}${!mine || !theirs ? '' : mine === theirs ? ', the newest' : ', older than the one on GitHub: the word update brings it'}` : 'not here yet'}`);
+    for (const id of names) { const a = apps[id], t = a.file && fs.existsSync(a.file) ? fs.readFileSync(a.file, 'utf8') : ''; say(`${id}: ${a.cli ? (has(a.cli) ? 'is here' : 'not found') : !fs.existsSync(path.dirname(a.file)) ? 'not found' : [server, before].some((f) => t.includes(f) || t.includes(JSON.stringify(f).slice(1, -1))) ? 'connected' : 'is here, not connected'}`); }
     return;
   }
   if (verb === 'off') { for (const id of plain) { enter(id, apps[id], null); say(`${apps[id].title}: remi is out of it.`); } return say(`The studio itself stays in ${base}. Delete that folder if you no longer want it.`); }
   say('Remi will put this on your computer:');
-  say(`  the studio      ${at}   (${from ? 'from ' + from : 'about 40 MB from github.com/' + REPO}; 70 MB on your disk)${fs.existsSync(at) ? '   instead of the one that is there' : ''}`);
+  say(`  the studio      ${at}   (${from ? 'from ' + from : 'about 40 MB from github.com/' + REPO}; 60 MB on your disk)${fs.existsSync(at) ? '   instead of the one that is there' : ''}`);
   if (!words.includes('no-godot')) say('  Godot 4.7       only if none is here   (80 to 170 MB from its makers, checked)');
   for (const id of plain) { const a = apps[id]; say(a.cli ? `  ${a.title.padEnd(16)}one entry "${NAME}", by its own command: ${a.cli} mcp add` : `  ${a.title.padEnd(16)}one entry "${NAME}" in ${a.file}${fs.existsSync(a.file) ? `   (a copy of the old one stays beside it)` : '   (new)'}`); }
   if (verb === 'update') say('  No app and no game is touched.');

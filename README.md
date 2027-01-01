@@ -26,7 +26,7 @@ About 15 seconds later `../my-game` holds a small whole game: a gray room, a her
 
 **In a browser: Ice Blade** ([web/blade](web/blade)). A small blade action game in plain HTML, without Godot, with a panel that changes it. It is not on the live site: serve the folder yourself (`python3 -m http.server 8000 --directory web/blade`).
 
-**[Connect it to your AI app](https://remi.ghostchat.tech/connect/)** (Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, VS Code, Windsurf), for games in any folder: `curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code` ([what it does](tools/godot/README.md#for-every-folder-on-this-computer-one-line)).
+**[Connect Remi Studio Light to your AI app](https://remi.ghostchat.tech/connect/)** (Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, VS Code, Windsurf), for games in any folder: `curl -fsSL https://remi.ghostchat.tech/connect.js | node - claude-code` ([what it does](tools/godot/README.md#for-every-folder-on-this-computer-one-line)).
 
 **For an AI (Ghost Code, Claude Code, Codex, Cursor and others):** start at [AGENTS.md](AGENTS.md). It names the few sections to read for each kind of game and each job; [CONTENTS.md](CONTENTS.md) gives the lines and size of every section. Never read everything.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The film on /connect:  node web/remi/tools/connect_film/make.mjs <a new folder>      about two minutes; writes page/connect/film.mp4 and film.jpg
-// 1. A real round: the calls below go to tools/godot/server.mjs as an AI app sends them. Their answers and times stand in the film as they were.
+// The film on /connect:  LIGHT=<a clone of Remi Studio Light> node web/remi/tools/connect_film/make.mjs <a new folder>      about two minutes; writes page/connect/film.mp4 and film.jpg
+// 1. A real round: the calls below go to Light's mcp.mjs, which is what "Connect" gives an AI app. Their answers and times stand in the film as they were.
 // 2. The game that came out of it is filmed while its own test player plays.   3. film.html puts both together, picture by picture.
 // Needs Godot 4.7, Playwright, ffmpeg, and on a Linux machine without a screen xvfb-run.
 import { spawn, spawnSync } from 'node:child_process';
@@ -12,11 +12,13 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), STUDIO = path.resolve(HERE, '../../../..'), PAGE = path.join(STUDIO, 'web/remi/page'), OUT = path.resolve(process.argv[2] || '');
 if (!process.argv[2] || fs.existsSync(OUT)) { console.error('make.mjs <a folder that is not there yet>'); process.exit(1); }
+const LIGHT = process.env.LIGHT ? path.resolve(process.env.LIGHT) : '';
+if (!LIGHT || !fs.existsSync(path.join(LIGHT, 'mcp.mjs'))) { console.error('Say where Remi Studio Light is: LIGHT=<its folder>'); process.exit(1); }
 const GAMES = path.join(OUT, 'games'), GAME = path.join(GAMES, 'dark-castle'); fs.mkdirSync(GAMES, { recursive: true });
 const CUTS = [[30, 264], [640, 836], [1290, 1410]];            // steps of the test player's run: up to the first fight, the wings, one more fight
 
 // --- 1. the round
-const app = spawn(process.execPath, [path.join(STUDIO, 'tools/godot/server.mjs')], { cwd: '/', env: { ...process.env, REMI_GAMES: GAMES }, stdio: ['pipe', 'pipe', 'inherit'] }), waiting = new Map(); let rest = '', id = 0;
+const app = spawn(process.execPath, [path.join(LIGHT, 'mcp.mjs')], { cwd: '/', env: { ...process.env, REMI_GAMES: GAMES }, stdio: ['pipe', 'pipe', 'inherit'] }), waiting = new Map(); let rest = '', id = 0;
 app.stdout.on('data', (d) => { rest += d; const lines = rest.split('\n'); rest = lines.pop(); for (const l of lines) { const m = JSON.parse(l); waiting.get(m.id)?.(m); } });
 const ask = (method, params) => new Promise((done) => { waiting.set(++id, done); app.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); });
 await ask('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'film', version: '1' } }); app.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
@@ -25,13 +27,12 @@ async function call(name, args) {
   if (result.isError) throw new Error(`${name}: ${text}`); if (pic) fs.writeFileSync(path.join(OUT, 'shot.png'), Buffer.from(pic.data, 'base64')); return { text, s: (Date.now() - from) / 1000 };
 }
 const time = (...all) => `${all.reduce((n, a) => n + a.s, 0).toFixed(1)} s`, project = GAME, rows = [];
-rows.push(['studio new', 'a castle with joined rooms', time(await call('studio', { op: 'new', kind: 'castle', folder: 'dark-castle', title: 'Dark Castle' }))]);
+rows.push(['start_game', 'a castle with joined rooms', time(await call('start_game', { kind: 'castle', folder: 'dark-castle', title: 'Dark Castle' }))]);
 const data = path.join(GAME, 'game/data.gd'); let text = fs.readFileSync(data, 'utf8');
 for (const [a, b] of [['WEAPON: String = "saber"', 'WEAPON: String = "hammer"'], ['"run_speed": 5.75', '"run_speed": 6.5']]) { if (!text.includes(a)) throw new Error('data.gd has no ' + a); text = text.replace(a, b); } fs.writeFileSync(data, text); rows.push(['game/data.gd', 'hammer, run speed 5.75 to 6.5', '']);
-const read = await call('script', { op: 'check', project, match: 'game/**' }); if (!/^No errors/.test(read.text)) throw new Error(read.text); rows.push(['script check', 'no errors', time(read)]);
-const won = await call('test', { op: 'run', project, words: 'play' }); if (!/^All green/.test(won.text)) throw new Error(won.text); rows.push(['test run play', 'the test player wins', time(won)]);
-const start = await call('game', { op: 'start', project }), step = await call('game', { op: 'step', project, n: 40 }), shot = await call('game', { op: 'shot', project }); rows.push(['game start, shot', 'a picture', time(start, step, shot)]);
-await call('game', { op: 'stop', project }); app.stdin.end(); console.log(rows.map((r) => r.join('   ')).join('\n'));
+const checked = await call('check_game', { project }); rows.push(['check_game', 'all green, the test player wins', time(checked)]);
+rows.push(['look', 'pictures of it', time(await call('look', { project, do: ['tap jump at 10', 'hold right at 40 for 90'] }))]);
+app.stdin.end(); console.log(checked.text.split('\n').slice(-4).join('\n')); console.log(rows.map((r) => r.join('   ')).join('\n'));
 
 // --- 2. the test player, two pictures out of four steps; what is not kept is not painted
 fs.writeFileSync(path.join(GAME, 'film.gd'), `extends SceneTree
