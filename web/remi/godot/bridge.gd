@@ -253,7 +253,8 @@ func choose(new: Dictionary) -> void:
 		_lay(new.get("kind", "side-action"))
 	var anew: bool = other or new.get("things") != old.get("things") or (new.room != old.room and not _bare()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.get("bout") != old.get("bout") or (kind == "duel" and new.feel != old.feel) or new.hero.look != old.hero.look or new.hero.get("arm") != old.hero.get("arm") or new.hero.get("gun") != old.hero.get("gun")
 	_numbers()
-	if other or new.hero != old.hero or new.moves != old.moves:      # another way of playing has pictures of its own, also for the same hero
+	var dressed_anew: bool = other and _hero_of(new.hero.look, new.get("kind", "side-action")) != _hero_of(old.hero.look, old.get("kind", "side-action"))
+	if new.hero != old.hero or new.moves != old.moves or dressed_anew:      # a duel and a roof have pictures of their own, also for the same hero
 		_look()
 	if other:                                        # the new game stands there and waits, or runs if the old one did
 		get_tree().paused = false
