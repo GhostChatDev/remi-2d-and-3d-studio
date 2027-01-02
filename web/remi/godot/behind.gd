@@ -45,7 +45,7 @@ func _init(of: RemiBridge) -> void:
 		[ActStep, ["_from", "_until", "_slow_from", "_slow"]], [FxFeel, ["_off"]], [FxWind, ["base", "_blows"]], [FxCamera, ["rumbled"]],
 		[SndBox, ["_box", "counts"]], [SndLayers, ["_me", "history", "_last"]], [SndBand, ["_me", "history"]], [SprSheet, ["_open"]],
 		[GameData, ["HERO", "FEEL", "HINTS", "PICTURE", "FOE", "PLACE", "ROOM", "WORDS", "BLOW", "SHAKE", "THINGS", "WEAPON", "INK"]],
-		[GameKitchen, ["TIMES", "ARM"]], [GameRoad, ["MANY"]], [GameRun, ["best", "number", "knows"]], [GameRoof, ["again"]], [GameHalls, ["TIMES"]], [GameCastle, ["again"]], [GameBout, ["RIVAL", "TIMES"]], [GameRing, ["number", "level"]], [GameRoom, ["rows"]], [GameCast, ["playing"]], [GameComfort, ["easy", "_owed"]], [game, ["room", "mine", "kind"]],
+		[GameKitchen, ["TIMES", "ARM"]], [GameRoad, ["MANY"]], [GameRun, ["best", "number", "knows"]], [GameRoof, ["again"]], [GameHalls, ["TIMES"]], [GameCastle, ["again"]], [GameBout, ["RIVAL", "TIMES", "SEEN"]], [GameRing, ["number", "level"]], [GameRoom, ["rows"]], [GameCast, ["playing"]], [GameComfort, ["easy", "_owed"]], [game, ["room", "mine", "kind"]],
 	]
 
 

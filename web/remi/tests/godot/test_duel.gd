@@ -26,6 +26,7 @@ func run() -> void:
 	await _looks()
 	await _keeps_the_hero()
 	await _heroes()
+	await _hits_where_seen()
 	game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({})}))
 	await frames(10)
 	check(game.room.get_script() == GameRoom and GameData.PICTURE == picture and game.view.small.size == picture and GameData.ROOM[0].length() == 60, "back in the room everything is as before")
@@ -140,6 +141,27 @@ func _keeps_the_hero() -> void:
 		await frames(6)
 		var art := SprSheet.open("res://art/hero")
 		check(art.has("repel_a") and art.has("row_1"), "%s, the same hero, in a duel wears the pictures of a duel" % look)
+
+
+## Another weapon, another reach: every hero with every weapon, as one sees it. The looks of the rival and of the hero do not touch the hand, foot and hilt.
+func _hits_where_seen() -> void:
+	var off := PackedStringArray()
+	var reaches := {}
+	for look: String in limits.all.heroes:
+		for arm: String in ["twins", "pencil", "spear"]:
+			await _choose({"hero": {"look": look, "main": "own", "second": "own", "arm": arm}})
+			var ring := game.room as GameRing
+			var blow: FightMove = ring.sim.fighters[0].data.get_move("cut")
+			var hits: float = (blow.far + ring.sim.rules.hurt_radius) * GameBout.PX
+			var art := (ring.hero.skin as SprSkin).sheet
+			var seen := 0.0
+			for i in 5:
+				var p := art.points("row_1", "active", i / 4.0)
+				seen = maxf(seen, (GameArm.turns_on(p, arm) + ((p.tip as Vector2) - p.base).normalized() * float(GameArm.book().arms[arm].reach)).x)
+			reaches["%s %s" % [look, arm]] = int(hits)
+			if ring.hero.arm.id != arm or absf(seen - hits) > 2.0:
+				off.append("%s with %s (holds %s): hits %d, seen %d px" % [look, arm, ring.hero.arm.id, int(hits), int(seen)])
+	check(off.is_empty() and reaches["tin spear"] > reaches["tin twins"] + 25, "every hero's cut hits as far as what he holds is seen, a spear farther than two short blades %s %s" % [off, reaches])
 
 
 func _heroes() -> void:
