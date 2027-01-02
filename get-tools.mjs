@@ -38,7 +38,7 @@ export function get(into = HERE, { from = process.env.LIGHT_FROM || FROM, versio
     // A copy of this repository without its pictures fetches them from here, not from Light (tools/studio.gd).
     const start = join(into, 'tools/studio.gd'), text = readFileSync(start, 'utf8'), theirs = 'raw.githubusercontent.com/GhostChatDev/remi-studio-light';
     if (!text.includes(theirs)) throw new Error('tools/studio.gd does not name the place it fetches pictures from as before: see get-tools.mjs');
-    writeFileSync(start, text.replace(theirs, 'raw.githubusercontent.com/GhostChatDev/remi-2d-and-3d-studio'));
+    writeFileSync(start, text.replace(theirs, 'raw.githubusercontent.com/GhostChatDev/remi-game-studio'));
     writeFileSync(note, JSON.stringify({ version, files }) + '\n');
     say(`${files.length} files of Remi Studio Light are in place`);
     return files;
