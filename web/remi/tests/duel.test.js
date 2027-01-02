@@ -35,3 +35,7 @@ test('questions about a duel are answered for a duel', () => {
 test('what has changed is said in its own words', () => {
   const to = C.change(keep, { bout: { rival: 75, stage: 10 } }), said = (X.receipt ? X.receipt(keep, to) : '').toString(); assert.match(said, /The rival 50 to 75/); assert.match(said, /Width of the stage 50 to 10/);
 });
+test('the panel Moves offers in a duel only what every duel hero has pictures of', () => {
+  const painted = (look) => JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../heroes', look + '.duel.json'), 'utf8')).clips;
+  for (const look of Object.keys(all.heroes)) assert.deepStrictEqual(Object.keys(all.moves).filter((c) => !painted(look)[c]), all.games.duel.without, look);
+});

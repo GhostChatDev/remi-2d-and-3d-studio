@@ -210,6 +210,7 @@ func _lay(id: String) -> void:
 	_words = d.WORDS
 	touch(thumbs)
 	view.size = GameData.PICTURE
+	view._wide = view.size.x                          # the view puts this width back whenever the window changes (an upright phone has its own)
 	view.small.size = view.size
 	if view.is_inside_tree():
 		view.fit()
@@ -252,7 +253,8 @@ func choose(new: Dictionary) -> void:
 		_lay(new.get("kind", "side-action"))
 	var anew: bool = other or new.get("things") != old.get("things") or (new.room != old.room and not _bare()) or new.get("gun") != old.get("gun") or new.get("halls") != old.get("halls") or new.get("bout") != old.get("bout") or (kind == "duel" and new.feel != old.feel) or new.hero.look != old.hero.look or new.hero.get("arm") != old.hero.get("arm") or new.hero.get("gun") != old.hero.get("gun")
 	_numbers()
-	if new.hero != old.hero or new.moves != old.moves:
+	var dressed_anew: bool = other and _hero_of(new.hero.look, new.get("kind", "side-action")) != _hero_of(old.hero.look, old.get("kind", "side-action"))
+	if new.hero != old.hero or new.moves != old.moves or dressed_anew:      # a duel and a roof have pictures of their own, also for the same hero
 		_look()
 	if other:                                        # the new game stands there and waits, or runs if the old one did
 		get_tree().paused = false
@@ -356,7 +358,10 @@ func _bout(c: Dictionary) -> void:
 
 func _project() -> void:
 	var p := RemiProject.new()
-	p.make(_zip, mine, _moves.pictures, _tones(_sheets[_hero_of(mine.hero.look, mine.get("kind", "side-action"))]), hero_at(_hero_of(mine.hero.look, mine.get("kind", "side-action"))))
+	var key := _hero_of(mine.hero.look, mine.get("kind", "side-action"))
+	if not _sheets.has(key):                          # still on its way when the kind was changed a moment ago
+		_sheets[key] = _open(key)
+	p.make(_zip, mine, _moves.pictures, _tones(_sheets[key]), hero_at(key))
 	_zip = ""
 	var files := {}
 	for file: String in p.files:
@@ -674,6 +679,9 @@ func _shows() -> int:
 	if foe == null or foe is ActBoss or not ShootBot.WAYS.slice(0, 3).any(func(w: Vector2i) -> bool: return _shot._meets(hero, foe, Vector2i(w.x * (1 if foe.position.x >= hero.position.x else -1), w.y))):
 		return guide.think()
 	var bits := _shot._fight(hero, foe)
+	var side := int(bits & ActInput.RIGHT != 0) - int(bits & ActInput.LEFT != 0)
+	if not hero.ground_ahead(-hero.facing, int(hero.size.y * 0.5)) or side != 0 and not hero.ground_ahead(side, int(hero.size.y * 0.5)):
+		return guide.think()          # each shot kicks him back, and aiming across walks him: at an edge he goes on instead, or he drops off his way
 	if foe.hp > GameData.FOE.hp and hero.charge < int(hero.feel.gun.charge) + 6 and _shot.steps % 120 < 90:
 		return bits | ActInput.ATTACK
 	return bits

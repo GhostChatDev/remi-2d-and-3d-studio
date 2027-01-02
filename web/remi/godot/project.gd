@@ -17,7 +17,7 @@ var problems: Array[String] = []
 var notes: Array[String] = []
 
 
-## pictures(clip) -> {"image", "phases", "json"}: see RemiMoves.pictures. tones: colour of each number on the sheet, as in the bridge.
+## pictures(clip) -> {"image", "phases", "json"}, or {}: see RemiMoves.pictures. tones: colour of each number on the sheet, as in the bridge.
 func make(zip: String, choices: Dictionary, pictures: Callable, tones: PackedColorArray, sheet: String) -> void:
 	var plain := ZIPReader.new()
 	if plain.open(zip) != OK:
@@ -101,8 +101,10 @@ func _hero(game: String, sheet: String, pictures: Callable, tones: PackedColorAr
 		table.append(c.to_abgr32())
 	for clip: String in body.moves():
 		var from: Dictionary = pictures.call(clip)
+		if from.is_empty():                # a move of his body that was never painted for this way of playing: as tools/remi.gd, without it
+			continue
 		for part: String in ["times", "ways", "points", "steps", "strides"]:
-			if from.has("json"):
+			if from.has("json") and not (part == "strides" and json[part].has(clip)):      # his feet go as far as his tested run goes
 				json[part].erase(clip)
 				json[part].merge(from.json[part])
 		for phase: String in from.phases:

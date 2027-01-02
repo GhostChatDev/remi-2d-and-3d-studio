@@ -89,7 +89,7 @@ func _worn() -> void:
 	get_root().add_child(game)
 	await physics_frame
 	var tested := SndBox._stream("coin")
-	check(GameSounds.hero.is_empty() and GameSounds.foe == {"as": "foe"} and SndLayers.line("jump", {}, GameSounds.hero).begins_with("push"), "at first everything sounds as tested")
+	check(GameSounds.hero == _tested_voice() and GameSounds.foe == {"as": "foe"} and SndLayers.line("jump", {}, GameSounds.hero).begins_with("push"), "at first everything sounds as tested")
 	await _choose({"jump": _how("zap"), "hit": _how("bell"), "fall": _how("crunch"), "coin": _how("bell"), "light": _how("notes", 50, 100)})
 	check(SndLayers.line("jump", {"kind": "wall"}, GameSounds.hero) == "own_jump" and SndLayers.line("hit", {"weight": 4, "material": "cloth"}, GameSounds.hero) == "own_hit +3 x0.76 | tail_4", "the hero jumps and hits with his own sounds, a heavy blow deeper")
 	check(SndLayers.line("die", {}, GameSounds.foe) == "own_fall" and SndLayers.line("die", {}, GameSounds.hero) != "own_fall", "and a foe falls with its own")
@@ -122,9 +122,17 @@ func _worn() -> void:
 
 func _back() -> void:
 	await _choose({"hit": _how("bell")})
-	check(GameSounds.hero.keys() == ["hit_1", "hit_2", "hit_3", "hit_4"] and GameSounds.foe == {"as": "foe"} and SndBox._stream("coin").resource_path.ends_with("coin.wav"), "one sound stays, the others are the tested ones again")
+	var expected := _tested_voice()
+	for i in 4:
+		expected["hit_%d" % (i + 1)] = GameSounds.hero.get("hit_%d" % (i + 1), "gone")
+	check(range(1, 5).all(func(i: int) -> bool: return str(GameSounds.hero.get("hit_%d" % i, "")).begins_with("own_hit")) and GameSounds.hero == expected and GameSounds.foe == {"as": "foe"} and SndBox._stream("coin").resource_path.ends_with("coin.wav"), "one sound stays, the others are the tested ones again")
 	await _choose({"jump": {"kind": "boom"}, "horn": _how("bell")})
-	check(GameSounds.hero.is_empty(), "of broken sounds none comes in")
+	check(GameSounds.hero == _tested_voice(), "of broken sounds none comes in")
+
+
+## As tested: nothing of one's own, only what the weapon in his hand brings (the pencil of Remi has its own swing and hit).
+func _tested_voice() -> Dictionary:
+	return GameArmory.voice({})
 
 
 ## Who presses "Hear it" hears what the game plays: the blow meets the foe of this game, and a blade begins at its beginning.

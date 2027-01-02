@@ -168,11 +168,11 @@ func _hero() -> void:
 	var at := game.room.hero.position
 	await _put("hero", "look", "tin")
 	check(game.room.hero.position.distance_to(at) < 30.0 and game.mode == GameMain.Mode.PLAY, "another hero stands where the old one stood")
-	var s: Dictionary = game._sheets.tin
+	var s: Dictionary = game._sheets["tin.side-action"]
 	await _put("hero", "main", "rose")
 	var tones: PackedColorArray = (s.paint as ShaderMaterial).get_shader_parameter("tones")
-	var want := Color(limits.all.colours.rose.ramp[2])
-	check(Array(tones).any(func(c: Color) -> bool: return c.is_equal_approx(want)), "his armour has the colour that was tapped")
+	var want: Array = Choices.dyed(limits.all.colours.rose.ramp, s.own.steel.size())      # the tapped colour as steel: so many tones, the dark ones darker
+	check(range(want.size()).all(func(i: int) -> bool: return tones[i].is_equal_approx(Color(want[i]))), "his armour has the colour that was tapped")
 
 
 func _world() -> void:
@@ -399,7 +399,7 @@ func _roof() -> void:
 	await _tell({"do": "press", "act": "attack", "down": false}, 3)
 	check(hero.did.get("shoot", 0) == 1 and hero.state().clip == "aim_f", "the big button shoots, and every hero has his pictures for it: %s" % hero.state().clip)
 	for look: String in limits.all.heroes:
-		check(GameAims.ALL.keys().all(func(c: String) -> bool: return SprSheet.open("res://remi/heroes/" + look).has(c)), "%s can point eight ways" % look)
+		check(GameAims.ALL.keys().all(func(c: String) -> bool: return SprSheet.open("res://remi/heroes/%s.run-shoot" % look).has(c)), "%s can point eight ways" % look)
 	await _tell({"do": "choose", "choices": limits.clean(roof.merged({"gun": {"power": 100, "rate": 100, "kick": 0, "sparks": 0, "boss": 100}}, true))})
 	hero = game.room.hero
 	check(hero.feel.gun.damage > damage and (game.room as GameRoof).boss.data.hp > health, "its dials: a shot takes %d instead of %d, the big one has %d instead of %d" % [hero.feel.gun.damage, damage, (game.room as GameRoof).boss.data.hp, health])

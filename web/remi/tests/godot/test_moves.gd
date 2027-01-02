@@ -54,7 +54,7 @@ static func _plain(v: Variant) -> Variant:
 
 
 func _looks_like_the_tested() -> void:
-	var body := DrwBody.open("res://remi/heroes/remi.gd")
+	var body := DrwBody.open("res://remi/heroes/body.gd")
 	var worst := {}
 	for clip: String in limits.table():
 		var own := DrwMove.make(limits.kit_move(clip, limits.moves({clip: limits.table()[clip].keys})[clip]), body.poses(), body.moves())
@@ -103,6 +103,11 @@ func _heard(e: String) -> Array:
 	return game.said.filter(func(w: Dictionary) -> bool: return w.e == e)
 
 
+## What the painter of own moves holds for the hero who is played now.
+func _look() -> Dictionary:
+	return game._moves._looks[game._moves._look]
+
+
 func _sheet() -> SprSheet:
 	return SprSheet._open[RemiBridge.HERO_ART]
 
@@ -119,6 +124,7 @@ func _page_sees() -> void:
 	check(cells.size() == frames and head.begins.size() == frames and not head.painting, "the page gets every picture of a move: %d" % frames)
 	var data := Marshalls.base64_to_raw(cells[0].cell.data)
 	check(data.size() == cells[0].cell.w * cells[0].cell.h * 4 and head.steps == 19.0, "each with its size and colours, and the steps of the whole move")
+	check(head.begins[0] == 0.0 and head.begins.has(3.0) and head.begins.has(7.0), "and they come in the order in which they happen: wind-up, the blow at step 3, after it at step 7: %s" % [head.begins])
 
 
 func _wears() -> void:
@@ -132,7 +138,8 @@ func _wears() -> void:
 	check(now != before and _heard("painted").size() == 1, "a changed pose is painted and worn, in %d frames of the game" % took)
 	check(now.keys() == before.keys() and _plain(_sheet().steps.sword_1) == {"startup": 3.0, "active": 4.0, "recovery": 12.0}, "length and phases stay, so the rules do")
 	var high: int = _sheet().texture.get_height()
-	check(now.active[0][1] >= game._moves._looks.remi.image.get_height() and now.active[0][1] + now.active[0][3] <= high, "the new pictures lie below the tested ones")
+	var tested_size: Vector2i = _look().image.get_size()            # a painted hero fills his sheet almost to the limit: then the new ones go beside
+	check((now.active[0][1] >= tested_size.y or now.active[0][0] >= tested_size.x) and now.active[0][1] + now.active[0][3] <= high, "the new pictures lie below the tested ones, or beside them: %s of %s" % [now.active[0].slice(0, 2), tested_size])
 	check(_heard("clip").size() >= 1 and _heard("clip")[-1].painting, "the page sees them come")
 	var hand: Vector2 = _sheet().points("sword_1", "active", 0.0).hand
 	var was: Vector2 = _tested("sword_1").hand
@@ -141,15 +148,15 @@ func _wears() -> void:
 
 ## Where everything is at the contact in the tested sheet.
 func _tested(clip: String) -> Dictionary:
-	var here: Dictionary = game._moves._looks.remi.tested[clip].marks.active[0]
+	var here: Dictionary = _look().tested[clip].marks.active[0]
 	return {"hand": Vector2(here.hand[0], here.hand[1])}
 
 
 func _back() -> void:
-	var before: Dictionary = game._moves._looks.remi.tested.sword_1
+	var before: Dictionary = _look().tested.sword_1
 	await _choose({"moves": {}})
 	check(_sheet().clips.sword_1 == before.clips and _sheet().times.sword_1 == before.times and _sheet().ways.sword_1 == before.ways, "back to the tested move, exactly")
-	check(_sheet().texture.get_height() == game._moves._looks.remi.image.get_height(), "and to the tested sheet")
+	check(_sheet().texture.get_height() == _look().image.get_height(), "and to the tested sheet")
 	await _choose({"moves": {"sword_1": _keys("sword_1", func(k: Dictionary) -> void: k.pose.hand_n = [0.1, -0.95])}})
 	check(game._moves.left() == 0 and _sheet().clips.sword_1 != before.clips, "what was painted once is there at once")
 
@@ -161,11 +168,11 @@ func _loops() -> void:
 	var took := await _painted()
 	check(_sheet().clips.run.loop.size() == 22 and _sheet().clips.idle.loop.size() == 12 and took >= 34, "a run and a stand are painted too: 34 pictures")
 	check(is_equal_approx(_sheet().strides.run, stride), "the run keeps its stride")
-	var own: Array = game._moves._looks.remi.own.keys()
+	var own: Array = _look().own.keys()
 	check(own == ["idle", "run", "start", "turn", "skid", "land_hard", "dash_end"], "who leans on them is painted anew too, after them: he starts into this run and stops into this stand %s" % [own])
 	game.said.clear()
 	await _choose({"moves": {}})
-	check(game._moves._looks.remi.own.is_empty() and _heard("painted").is_empty(), "and all of them go back together")
+	check(_look().own.is_empty() and _heard("painted").is_empty(), "and all of them go back together")
 
 
 func _other_hero() -> void:
@@ -217,9 +224,9 @@ func _on_the_way() -> void:
 	await steps(5)
 	await _choose({"moves": {"jump": second}, "hero": {"look": "remi", "main": "own", "second": "own"}})
 	await _painted()
-	var remi: Dictionary = game._moves._looks.remi
+	var remi: Dictionary = _look()
 	check(remi.own.keys() == ["jump"] and remi.own.jump.mark == RemiMoves._mark(game.mine.moves.jump) and _sheet().clips.jump != tested, "another hero and back: he wears the move that was chosen last")
-	check(game._moves._looks.nettle.own.is_empty(), "and the other one nothing half painted")
+	check(game._moves._looks["nettle.side-action"].own.is_empty(), "and the other one nothing half painted")
 	await _choose({"moves": {}})
 
 
@@ -227,7 +234,7 @@ func _on_the_way() -> void:
 func _full() -> void:
 	var sheet := _sheet()
 	var tested: Dictionary = sheet.clips.duplicate(true)
-	var base: Vector2i = game._moves._looks.remi.image.get_size()
+	var base: Vector2i = _look().image.get_size()
 	game._moves.high = base.y + 20
 	await _choose({"moves": {"jump": _keys("jump", func(k: Dictionary) -> void: k.pose.lean = 9.0), "land": _keys("land", func(k: Dictionary) -> void: k.pose.lean = 9.0)}})
 	await _painted()
@@ -240,7 +247,7 @@ func _full() -> void:
 	await _painted()
 	check(_heard("full").size() == 3 and sheet.clips == tested, "no room at all: he says so once for each move, and the tested ones stay: %d" % _heard("full").size())
 	await _choose({"moves": {}})
-	check(sheet.clips == tested and game._moves.left() == 0 and game._moves._looks.remi.own.is_empty(), "and from there the way back is open too")
+	check(sheet.clips == tested and game._moves.left() == 0 and _look().own.is_empty(), "and from there the way back is open too")
 	game._moves.high = RemiMoves.HIGH
 
 
