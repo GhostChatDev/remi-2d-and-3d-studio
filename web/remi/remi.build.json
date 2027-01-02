@@ -2,7 +2,7 @@
 	"about": "Settings of tools/build.js. template: a web template of Godot of our own (a .zip, without threads); empty: the official one of the installed Godot. template3: the one for the 3D page (page/3d.html); empty: there is no such page. project: Keep has \"As a Godot project\", which gives everybody who uses the page the source code of the game and its kits; false: it has not. device: Remi can be put on a phone or computer and works there without the internet (page/sw.js); false: he can not, and whoever has him there gets him from the net again. room3d: the page of web/room3d lies beside Remi as 3d-test/; false: it does not. templates: the page Templates and tools (tools/templates.js) lies beside him as templates/. games: the first page is every game we made, each with Play (tools/games.js, games.json), and Remi is at studio.html; false: Remi is the first page.",
 	"template": "../../tools/web/web_2d.zip",
 	"template3": "../../tools/web/web_3d.zip",
-	"title": "Remi Studio",
+	"title": "Remi Game Studio",
 	"project": true,
 	"device": true,
 	"room3d": true,

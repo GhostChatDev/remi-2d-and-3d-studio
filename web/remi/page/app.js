@@ -156,7 +156,7 @@
   }
   function show() {
     dress();
-    by('gameName').textContent = now.name; document.title = now.name + ' · Remi Studio';
+    by('gameName').textContent = now.name; document.title = now.name + ' · Remi Game Studio';
     by('undo').disabled = !past.length; by('redo').disabled = !next.length;
     Remi.tools.update(); if (paper) paper.show(now.room);
   }
@@ -477,7 +477,7 @@
     var el = Remi.tools.el;
     var box = el('pre', { text: 'One moment.' }), d = el('details', {}, [el('summary', { text: 'All licences' }), box]);
     d.addEventListener('toggle', function () { fetch('licences.txt').then(function (r) { return r.text(); }).then(function (t) { box.textContent = t; }).catch(function () { box.textContent = 'The text lies beside this page as licences.txt.'; }); }, { once: true });
-    other('Credits', 'Who made what.', [el('div', { class: 'credits' }, [el('p', { text: 'Remi, the heroes, the places and the tunes are our own.' }), el('p', { text: 'Made with Godot Engine (MIT licence). Remi Studio is not made or approved by the Godot project.' }), el('p', { text: 'Letters: Inter (SIL Open Font License).' }), d])]);
+    other('Credits', 'Who made what.', [el('div', { class: 'credits' }, [el('p', { text: 'Remi, the heroes, the places and the tunes are our own.' }), el('p', { text: 'Made with Godot Engine (MIT licence). Remi Game Studio is not made or approved by the Godot project.' }), el('p', { text: 'Letters: Inter (SIL Open Font License).' }), d])]);
   }
   /** Something that is no tool, in the place of one. */
   function other(title, lead, nodes) {

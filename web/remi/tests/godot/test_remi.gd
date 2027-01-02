@@ -1,5 +1,5 @@
 extends TestKit
-## The game of Remi Studio with its ear for the page: what comes in is cleaned, what changes, changes in the running game. Run by tests/godot.js.
+## The game of Remi Game Studio with its ear for the page: what comes in is cleaned, what changes, changes in the running game. Run by tests/godot.js.
 
 const Choices := preload("res://remi/choices.gd")
 const HERE: String = "res://remi_tests/"

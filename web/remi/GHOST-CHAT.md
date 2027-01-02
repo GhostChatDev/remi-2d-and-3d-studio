@@ -1,6 +1,6 @@
-# Remi Studio: the plan, for the builders of Ghost Chat, Ghost Code and Ghost Media
+# Remi Game Studio: the plan, for the builders of Ghost Chat, Ghost Code and Ghost Media
 
-**What it is.** Remi Studio is our own game studio in the browser, built on Godot 4.7.2: 2D pixel games now, realistic 3D next. Beginners tap and play; developers take the whole Godot project home.
+**What it is.** Remi Game Studio is our own game studio in the browser, built on Godot 4.7.2: 2D pixel games now, realistic 3D next. Beginners tap and play; developers take the whole Godot project home.
 
 **How the parts fit.** Remi is a website of its own, shown in Ghost Chat at `/remi` in a frame, as PipReader is. A person plays with a game there and taps "Build with Ghost Code". Remi hands over a written order and the name of an agent (Gamer, Slash, Architect or Duo). The order lands in Ghost Code's message box. The person reads it, picks a repository and taps Send; prices show as usual. Remi never sees an account, a key or a payment.
 

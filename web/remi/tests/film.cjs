@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Films somebody using Remi Studio, 20 seconds, each picture made in its own time, so the film is smooth on any machine.
+/* Films somebody using Remi Game Studio, 20 seconds, each picture made in its own time, so the film is smooth on any machine.
      node web/remi/tests/film.cjs <page folder> <film.mp4> [desk.png phone.png]        needs playwright with chromium, and ffmpeg */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawnSync } = require('child_process'), { chromium } = require('playwright');

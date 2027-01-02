@@ -1,12 +1,12 @@
-# Remi 2D and 3D Studio 🐸
+# Remi Game Studio 🐸
 
-**Remi Studio** for short: a game studio for Godot.
+A game launcher and a game studio for Godot. The games we made, the studio in your browser and the templates are on [remi.ghostchat.tech](https://remi.ghostchat.tech).
 
 A handbook that turns Ghost Code into a small 2D and 3D game studio: one Ghost Code project, used for every game you make in Godot 4 (Steam, Android, iOS and Web, with controller support). Each game gets its own repo; the studio stays the same.
 
 **You go on with building the studio?** [HANDOFF.md](HANDOFF.md) first.
 
-**The plan and how far we are:** [PLAN.md](PLAN.md). **Remi Studio on the web:** [REMI-STUDIO.md](REMI-STUDIO.md).
+**The plan and how far we are:** [PLAN.md](PLAN.md). **Remi Game Studio on the web:** [REMI-STUDIO.md](REMI-STUDIO.md).
 
 **Start here:** [00-START-HERE.md](00-START-HERE.md). Paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into the project's Instructions box and add files 00 to 44, AGENTS.md and CONTENTS.md as project files.
 
@@ -23,7 +23,7 @@ About 15 seconds later `../my-game` holds a small whole game: a gray room, a her
 
 **How to get it whole.** "Download ZIP" on GitHub, and an AI app that opens this repository that way, get all chapters, the website, the games and the starts, without the example pictures of `design/`, the pictures and sounds of the example games, and the tools and kits, which `node get-tools.mjs` brings. `git clone` gets everything, and only there the example games run.
 
-**In a browser: Remi Studio** ([web/remi](web/remi)). Remi the frog, a game that runs at once, and seven tools that change it while one plays. What was chosen there comes here as one small file: `new side-action ../my-game "My Game" from=remi.json` makes the whole Godot project of it; so does one tap in its "Keep".
+**In a browser: Remi Game Studio** ([web/remi](web/remi)). Remi the frog, a game that runs at once, and seven tools that change it while one plays. What was chosen there comes here as one small file: `new side-action ../my-game "My Game" from=remi.json` makes the whole Godot project of it; so does one tap in its "Keep".
 
 **In a browser: Ice Blade** ([web/blade](web/blade)). A small blade action game in plain HTML, without Godot, with a panel that changes it. It is not on the live site: serve the folder yourself (`python3 -m http.server 8000 --directory web/blade`).
 

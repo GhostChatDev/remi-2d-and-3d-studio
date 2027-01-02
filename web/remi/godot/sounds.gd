@@ -1,6 +1,6 @@
 class_name GameSounds
 extends RefCounted
-## Sounds made by hand in Remi Studio (its tool Sound), worked out from a few numbers when the game begins: no files.
+## Sounds made by hand in Remi Game Studio (its tool Sound), worked out from a few numbers when the game begins: no files.
 ##   {"jump": {"kind": "chirp", "high": 50, "long": 50, "slide": 50, "rough": 50}}       50 is the middle of each dial
 ## What is not in MINE sounds as tested. hero.gd and foe.gd wear the lines of HERO and FOE, everything else goes to SndBox.
 ##   GameSounds.wear({"jump": {...}})      GameSounds.wear_one("jump", null)      GameSounds.hear("jump")

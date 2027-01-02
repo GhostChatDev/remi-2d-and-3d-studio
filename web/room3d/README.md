@@ -1,6 +1,6 @@
 # 3D test: is a phone quick enough?
 
-A page for one question, before the first 3D kind of Remi Studio is built. A small yard in 3D plays by itself for half a minute; then the page says **good**, **so-so** or **too slow**, with the pictures a second and the longest wait. It lies beside the studio as `3d-test/`, needs no account, keeps nothing and sends nothing.
+A page for one question, before the first 3D kind of Remi Game Studio is built. A small yard in 3D plays by itself for half a minute; then the page says **good**, **so-so** or **too slow**, with the pictures a second and the longest wait. It lies beside the studio as `3d-test/`, needs no account, keeps nothing and sends nothing.
 
 ```
 node web/room3d/build.js --out <page folder> --work <folder for the Godot project>     about 10 seconds; web/remi/tools/build.js does it too

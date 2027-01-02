@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes choices.json: every choice of Remi Studio, its words, its limits and its colours. The page (choices.js), the game
+"""Writes choices.json: every choice of Remi Game Studio, its words, its limits and its colours. The page (choices.js), the game
 (godot/choices.gd) and tools/remi.gd of the studio read only that file, so the three can never disagree.
    python3 web/remi/tools/make_choices.py            after a change here; tests/page.test.js says when it was forgotten
 The moves come from moves.json, which tools/moves.gd reads out of the kit."""

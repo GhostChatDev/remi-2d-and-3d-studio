@@ -1,4 +1,4 @@
-# Handoff: Remi 2D and 3D Studio 🐸
+# Handoff: Remi Game Studio 🐸
 
 As of 28 December 2026, 15:30 UTC. It takes the place of the one of 23 December (still in git; [REMI-STUDIO.md](REMI-STUDIO.md) and [PLAN.md](PLAN.md) are plans of that time, not the state of today). Read this page, then [AGENTS.md](AGENTS.md), then only the sections it names for your job.
 

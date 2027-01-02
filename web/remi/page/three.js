@@ -1,4 +1,4 @@
-/* Remi Studio in 3D: brings the 3D game to life (game3d/, made by tools/build.js from starters/adventure), and changes hero, land and feel while it runs.
+/* Remi Game Studio in 3D: brings the 3D game to life (game3d/, made by tools/build.js from starters/adventure), and changes hero, land and feel while it runs.
    The game's side of the talk is godot3d/page.gd. What was chosen lies in this browser, and in the link that one sends: #three=... */
 (function (root) {
   'use strict';

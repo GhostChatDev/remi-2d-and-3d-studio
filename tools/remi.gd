@@ -1,5 +1,5 @@
 extends RefCounted
-## What somebody chose in Remi Studio (remi.json, web/remi) as a whole Godot game, for tools/studio.gd:
+## What somebody chose in Remi Game Studio (remi.json, web/remi) as a whole Godot game, for tools/studio.gd:
 ##   godot --headless -s tools/studio.gd -- new side-action ../my-game "Moss Bell" from=remi.json
 ## The starter is copied as always; dress() then writes name, hero, colours, room, feel and sound into the files of the game, each at one exact place, and
 ## bake() paints hero, place and tune anew. A place that is not there any more is told, never skipped: then starter and this file have to meet again.
@@ -7,7 +7,7 @@ extends RefCounted
 const WEB: String = "web/remi"
 const GLAD: String = "var glad: bool = false                 # he has reached the light and dances: the move \"cheer\" in hero_body.gd\n"
 const KEEP: String = """## Chosen by the person: keep it
-Name, hero, colours, moves, room, feel, sounds and tune come from Remi Studio (`remi.json`) and stand in `game/` already. Change none of it unasked.
+Name, hero, colours, moves, room, feel, sounds and tune come from Remi Game Studio (`remi.json`) and stand in `game/` already. Change none of it unasked.
 The foe is still everybody's. Its look: `BODY` in `game/foe_body.gd`.
 1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=game/foe_body.gd look=shots/look.png clips=idle,run`, LOOK, change, again.
 2. Bake: the same with `out=art/foe` instead of `look=` and `clips=`, then `godot --headless --import`. The hero: `hero_body.gd`, `art/hero`. Before that `check` is red.
@@ -15,7 +15,7 @@ The foe is still everybody's. Its look: `BODY` in `game/foe_body.gd`.
 """
 const README: String = """# %s
 
-A small game seen from the side, made in Remi Studio. This folder is all of it: code, pictures, sounds and tests.
+A small game seen from the side, made in Remi Game Studio. This folder is all of it: code, pictures, sounds and tests.
 
 1. Get Godot 4.7, the standard one. It is free: https://godotengine.org/download
 2. Open it, press Import and choose `project.godot` in this folder. The first time it reads all the pictures, that takes a minute.
@@ -31,7 +31,7 @@ A small game seen from the side, made in Remi Studio. This folder is all of it: 
 
 `kit/` holds the tools that the game runs on. Leave them as they are and write your own rules in `game/`.
 All tests: `godot --headless -s tools/studio.gd -- check`. A page for the web: `godot --headless --export-release Web build/index.html`.
-An AI app reads `AGENTS.md` first. `remi.json` is your game for Remi Studio: Keep, Open a file.
+An AI app reads `AGENTS.md` first. `remi.json` is your game for Remi Game Studio: Keep, Open a file.
 
 Godot Engine is not ours. Its licence: https://godotengine.org/license
 """
@@ -46,7 +46,7 @@ var _draws: bool = true                # this kind of game has one room that som
 var _all: RefCounted
 
 
-## Reads and cleans the file. An empty Dictionary: it is no text of Remi Studio.
+## Reads and cleans the file. An empty Dictionary: it is no text of Remi Game Studio.
 func read(studio: String, path: String) -> Dictionary:
 	_studio = studio
 	_all = load(studio.path_join(WEB).path_join("godot/choices.gd")).new(studio.path_join(WEB).path_join("choices.json"))
@@ -202,12 +202,12 @@ func _hero() -> void:
 	_edit("game/main.gd", [["\tmode = how\n", "\tmode = how\n\troom.hero.glad = how == Mode.WON\n"]])
 
 
-## The move that is not in the library: what he does when he has reached the light. Every hero of Remi Studio has it.
+## The move that is not in the library: what he does when he has reached the light. Every hero of Remi Game Studio has it.
 static func dance(all: RefCounted) -> Dictionary:
 	return {"cheer": all.all.moves.cheer.keys}
 
 
-## The moves that lie in files of the game, the same for every hero of Remi Studio: guard, fall and arrival (moves.gd), how he shoots (aims.gd), those of a duel
+## The moves that lie in files of the game, the same for every hero of Remi Game Studio: guard, fall and arrival (moves.gd), how he shoots (aims.gd), those of a duel
 ## (steps.gd). Those that somebody made by hand stand in the text already. The poses that they need are named one by one beside them.
 func files(text: String) -> String:
 	var poses := ""
@@ -231,7 +231,7 @@ func files(text: String) -> String:
 static func own_moves(text: String, moves: Dictionary, all: RefCounted) -> String:
 	if moves.is_empty():
 		return text
-	var out := "\t# Moves from Remi Studio: his dance, and those that somebody made by hand in place of those of the library. See one: kit/draw/tools/see.sh run game/hero_body.gd\n\t\"own_moves\": {\n"
+	var out := "\t# Moves from Remi Game Studio: his dance, and those that somebody made by hand in place of those of the library. See one: kit/draw/tools/see.sh run game/hero_body.gd\n\t\"own_moves\": {\n"
 	for clip: String in moves:
 		var move: Dictionary = all.kit_move(clip, moves[clip])
 		var keys: Array = move.keys
@@ -281,7 +281,7 @@ func _tests() -> void:
 	if not _draws or as_tested():
 		return
 	if choices.way.is_empty():
-		notes.append("nobody has found a way through this room yet, so its test is red: open it in Remi Studio, or make the way easier")
+		notes.append("nobody has found a way through this room yet, so its test is red: open it in Remi Game Studio, or make the way easier")
 	_copy("way_bot.gd", "tests/way_bot.gd")
 	if _kind() == "side-action":
 		_copy("drawn/test_play.gd", "tests/test_play.gd")

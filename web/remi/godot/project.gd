@@ -35,7 +35,7 @@ func make(zip: String, choices: Dictionary, pictures: Callable, tones: PackedCol
 	_store(game.path_join("remi.json"), JSON.stringify(choices).to_utf8_buffer())
 	var remi: RefCounted = load(studio.path_join("tools/remi.gd")).new()
 	if remi.read(studio, game.path_join("remi.json")).is_empty():
-		problems.append("these are no choices of Remi Studio")
+		problems.append("these are no choices of Remi Game Studio")
 		return
 	remi.dress(game)
 	problems.append_array(remi.problems)

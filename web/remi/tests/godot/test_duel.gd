@@ -1,5 +1,5 @@
 extends TestKit
-## The duel in Remi Studio: another kind of game, here and now, and back; its dials reach the rules; the rival waits while nobody plays; "Show me" wins; and the test
+## The duel in Remi Game Studio: another kind of game, here and now, and back; its dials reach the rules; the rival waits while nobody plays; "Show me" wins; and the test
 ## player behind the scenes fights without touching the duel that runs. Run by tests/godot.js.
 
 const Choices := preload("res://remi/choices.gd")

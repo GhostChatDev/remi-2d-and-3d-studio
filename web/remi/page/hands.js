@@ -77,7 +77,7 @@
   }
   function rules(game) {
     var room = all.games[choices.kind(game)].room;
-    return ['You change a small 2D game in Remi Studio. Your change goes into the running game at once. A person, often a beginner, has a wish. Do it with what stands below, and leave everything else as it is.', '',
+    return ['You change a small 2D game in Remi Game Studio. Your change goes into the running game at once. A person, often a beginner, has a wish. Do it with what stands below, and leave everything else as it is.', '',
       'RULES',
       '- Only what stands under WHAT YOU CAN CHANGE exists. Never invent names. What is not there can\'t be made here (a second room, a story, a new kind of foe or hero, new behaviour, a thing without a dial, 3D): put it into "big" in plain words, builders make it later. Do the small part of the wish now.',
       '- Has a thing another name here (a scarf, but he wears an apron), take the nearest and say so.',

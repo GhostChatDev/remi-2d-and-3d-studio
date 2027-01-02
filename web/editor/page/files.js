@@ -1,6 +1,6 @@
 /* The game folders of the big workshop. The editor keeps them in this browser's own store (IndexedDB, as Emscripten's IDBFS lays them down), so they can be read
    without asking the editor: after it was closed, and even after it fell over.
-     Remi.box.put(what) / take()      a game on its way from Remi Studio to here: {name, folder, zip}
+     Remi.box.put(what) / take()      a game on its way from Remi Game Studio to here: {name, folder, zip}
      Remi.files.games()               the folders that are kept: [{folder, files}]
      Remi.files.zip(folder)           one of them as a zip, without what Godot makes anew by itself (.godot)
      Remi.files.unzip(bytes)          [{name, bytes}] */

@@ -1,5 +1,5 @@
 extends Node
-## Speaks with the 3D page of Remi Studio (web/remi/page/three.js). Only there: the start itself knows nothing of it. It is an autoload, so what was chosen is there before the land is built.
+## Speaks with the 3D page of Remi Game Studio (web/remi/page/three.js). Only there: the start itself knows nothing of it. It is an autoload, so what was chosen is there before the land is built.
 ##   the page says    {"do": "wear", "game": {...}}  (game.look "arcade": big pixels and a dark line; "dream": the start's own air.gd)   {"do": "play"}   {"do": "studio"}   {"do": "move", "clip": "run"}   {"do": "turn", "by": 12.0}   {"do": "loud", "on": true}
 ##   the game says    {"e": "ready"}   {"e": "mode", "mode": "won", "coins": 7}   {"e": "worn"}   {"e": "level", "level": 1}
 

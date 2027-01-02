@@ -1,6 +1,6 @@
 class_name WayBot
 extends GameBot
-## Plays the way that Remi Studio found through a room (remi.json, "way"): goes to where a flight begins, stands still, and presses what stands there.
+## Plays the way that Remi Game Studio found through a room (remi.json, "way"): goes to where a flight begins, stands still, and presses what stands there.
 ## Foes on the way are fought like GameBot does it, or walked past (fights = false: they must not hurt then). When a blow threw it off the way, it looks for the nearest place where the way comes by.
 ##   bot = WayBot.new(room, way); room.hero.control = bot.think
 

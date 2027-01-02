@@ -1,5 +1,5 @@
 extends SceneTree
-## Writes moves.json: the tested moves of the heroes as a few key poses each, so that somebody can change them in Remi Studio. The numbers come out of
+## Writes moves.json: the tested moves of the heroes as a few key poses each, so that somebody can change them in Remi Game Studio. The numbers come out of
 ## the kit (kit/draw/drw_moves.gd); make_choices.py puts them into choices.json. In the web game that build.js made:
 ##   godot --headless --path <game> -s <this file> -- out=web/remi/moves.json
 ## A move that is written there in key poses keeps its own. One that is written channel by channel (standing, running) is read at even places instead.

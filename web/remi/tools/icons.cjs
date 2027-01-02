@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Every icon of Remi Studio out of our own drawings, page/remi.svg (his head) and page/icon_small.svg (up to 48 points, with bolder lines): for the page, for the desktop apps (icns for the Mac, ico for Windows) and for the iPhone.
+/* Every icon of Remi Game Studio out of our own drawings, page/remi.svg (his head) and page/icon_small.svg (up to 48 points, with bolder lines): for the page, for the desktop apps (icns for the Mac, ico for Windows) and for the iPhone.
      node web/remi/tools/icons.cjs          Needs playwright with chromium, and python3 with Pillow (few colours, a third of the size). The results are kept in the repository: only run it when the drawing changes. */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process'), { chromium } = require('playwright');

@@ -1,4 +1,4 @@
-<!-- Remi the frog, the face of Remi Studio. Our own drawing.
+<!-- Remi the frog, the face of Remi Game Studio. Our own drawing.
 Set data-pose on the root to idle, think, cheer, oops or wave. data-still on the root stops all movement.
 Parts (class names): remi-all, remi-head, remi-eyes, remi-eye-l, remi-eye-r, remi-open, remi-pupil, remi-lid, remi-eyes-joy, remi-brows, remi-mouth
 (inside it remi-mouth-smile, -grin, -hmm, -oops), remi-arm-l, remi-arm-r, remi-hand, remi-body, remi-pocket, remi-legs, remi-foot, remi-joypad, remi-pencil, remi-drop, remi-shadow.

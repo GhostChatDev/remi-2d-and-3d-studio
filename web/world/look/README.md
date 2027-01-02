@@ -1,4 +1,4 @@
-# The look of Remi Studio 3D: one street, one pier, three times of day
+# The look of Remi Game Studio 3D: one street, one pier, three times of day
 Trial code, not a kit: it shows where the picture goes and what it costs. The plan is in [../README.md](../README.md).
 
 **The street** (`street.gd` and `make/`) is the one to look at. The first try (`city.gd`, `city2.gd`, `city3.gd`, `bake.py`, `get.py`, `person.gdshader`) is only kept to compare; the street needs none of it any more.

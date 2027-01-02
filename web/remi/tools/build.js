@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Builds Remi Studio: one folder that any web host can show, or a claude.ai page.
+/* Builds Remi Game Studio: one folder that any web host can show, or a claude.ai page.
      node web/remi/tools/build.js --out <page folder> [--work <folder for the Godot project>] [--page]       --page: only the page, the game stays as it is
    1 makes a game with tools/studio.gd as everybody does, from the first choices   2 puts the ear for the page (godot/bridge.gd) and all heroes and tunes in
    3 exports it for the web with the template named in remi.build.json             4 packs engine and game (.bin) and lays the page around them
@@ -179,7 +179,7 @@ async function layPage() {
   const from = path.join(WEB, 'page');
   for (const file of fs.readdirSync(from, { recursive: true })) if (fs.statSync(path.join(from, file)).isFile()) copy(path.join(from, file), path.join(OUT, file));
   write(path.join(OUT, 'choices.data.js'), `/* made by tools/build.js from choices.json */\n(function (root) { (root.Remi = root.Remi || {}).all = ${JSON.stringify(choices)}; })(globalThis);\n`);
-  write(path.join(OUT, 'licences.txt'), read(path.join(WORK, 'licences.txt')) + '\nTHE LETTERS of Remi Studio are Inter.\n\n' + read(path.join(from, 'fonts/Inter-LICENSE.txt')));
+  write(path.join(OUT, 'licences.txt'), read(path.join(WORK, 'licences.txt')) + '\nTHE LETTERS of Remi Game Studio are Inter.\n\n' + read(path.join(from, 'fonts/Inter-LICENSE.txt')));
   const faces = JSON.parse(read(path.join(WORK, 'faces.json')));
   for (const face of Object.values(faces)) face.cells = zlib.gzipSync(Buffer.from(face.cells, 'base64'), { level: 9 }).toString('base64');
   write(path.join(OUT, 'game/faces.js'), `(function (root) { (root.Remi = root.Remi || {}).faces = ${JSON.stringify(faces)}; })(globalThis);\n`);
@@ -217,8 +217,10 @@ async function layPage() {
   // The first page is the games (tools/games.js), the studio beside it as studio.html. Before sw.js takes its list: the first page is kept on a device too.
   const games = settings.games && fs.existsSync(path.join(WORK, 'games/play'));
   if (games) require('./games.js').lay(OUT, /^https:\/\/[a-z0-9.-]+\/$/.test(home) ? home : '');
+  // remi.ghostchat.tech/light (tools/games.js, light). Made after the first page is laid, so its way back to the studio is the same as on /connect.
+  write(path.join(OUT, 'light/index.html'), require('./games.js').light(read(path.join(OUT, 'connect/index.html'))));
   const THREE = /^(game3d|people)\/|^3d\.html$|^three\./;      // needs the net: too much to keep on every device for whoever never opens it
-  const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => !['sw.js', 'card.jpg', 'connect.js'].includes(f) && !f.startsWith('connect/') && !THREE.test(f));
+  const list = () => fs.readdirSync(OUT, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => fs.statSync(path.join(OUT, f)).isFile()).sort(), kept = list().filter((f) => !['sw.js', 'card.jpg', 'connect.js'].includes(f) && !f.startsWith('connect/') && !f.startsWith('light/') && !THREE.test(f));
   sizes.device = settings.device ? Math.ceil(kept.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1e6) : 0;
   write(path.join(OUT, 'game/sizes.js'), `(function (root) { (root.Remi = root.Remi || {}).sizes = ${JSON.stringify(sizes)}; })(globalThis);\n`);
   copy(path.join(STUDIO, 'tools/connect.js'), path.join(OUT, 'connect.js'));      // for `curl ... | node - <app>`: always the newest, so sw.js never keeps it

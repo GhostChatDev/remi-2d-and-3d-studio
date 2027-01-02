@@ -2,7 +2,7 @@
 
 `side-action/` is a whole small game without its kits. The command copies it, fills the blanks, adds the kits and imports the result, so that it can be played at once; `check` in the new game then runs all its tests. `proof/run-tests.sh test_starters` does both for every kind here.
 
-**A kind that is a thin layer:** `"from": "side-action"` in its `starter.json` lays its files over that one; `"without"` names files of it that this kind does not take. `endless-run/`, `run-shoot/`, `castle/`, `duel/` and `jazz/` (a boss on the beat) are made so. `town/` lies over `adventure/` in the same way: its `game/town.json` is made from a sentence by its own `tools/place.gd` (`studio.gd -- place "..."`). Its own classes have names of their own (`GameRun`, `RunBot`), and its `data.gd` holds only names that the one of `side-action` has too: Remi Studio carries all kinds in one web game.
+**A kind that is a thin layer:** `"from": "side-action"` in its `starter.json` lays its files over that one; `"without"` names files of it that this kind does not take. `endless-run/`, `run-shoot/`, `castle/`, `duel/` and `jazz/` (a boss on the beat) are made so. `town/` lies over `adventure/` in the same way: its `game/town.json` is made from a sentence by its own `tools/place.gd` (`studio.gd -- place "..."`). Its own classes have names of their own (`GameRun`, `RunBot`), and its `data.gd` holds only names that the one of `side-action` has too: Remi Game Studio carries all kinds in one web game.
 
 **A new kind** is a new folder with:
 
@@ -26,7 +26,7 @@ Along with these the command copies `tools/godot`, `tools/pictures`, `tools/apps
 
 Keep it small. Somebody who has never seen it must be able to change the hero, the foe and the room at once.
 
-`from=remi.json` at the end of the command makes `side-action` with all that was chosen in Remi Studio (`web/remi`); `tools/remi.gd` writes it in. Each of its changes looks for one exact line of the starter and says so when that line is gone.
+`from=remi.json` at the end of the command makes `side-action` with all that was chosen in Remi Game Studio (`web/remi`); `tools/remi.gd` writes it in. Each of its changes looks for one exact line of the starter and says so when that line is gone.
 
 **Working on a starter:** it has no `project.godot` that runs here, because its kits are missing. Make a game (`new side-action /tmp/try "Try"`), change it there, copy `game/`, `art/`, `tests/` and `tools/` (without `studio.gd`) back, then run the test above. That test also changes what people change first (`WISHES` in `proof/arcade/tests/test_starters.gd`: a longer chain, a higher jump, a larger picture) and wants everything green: a rule may ask for good feel, never for the numbers we began with.
 

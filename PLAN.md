@@ -1,4 +1,4 @@
-# The plan of Remi 2D and 3D Studio 🐸
+# The plan of Remi Game Studio 🐸
 
 State: 23 December 2026. Agents that make a game do not need this page; it is for the owner and for those who build the studio.
 

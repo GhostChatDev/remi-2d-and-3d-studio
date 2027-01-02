@@ -1,6 +1,6 @@
-# Remi Studio 3D: build a small 3D world in the browser and walk into it
+# Remi Game Studio 3D: build a small 3D world in the browser and walk into it
 
-Step 1 and 4 of [REMI-STUDIO-GODOT.md](../../REMI-STUDIO-GODOT.md), "door 1" for 3D. A page of its own beside `web/remi`, with the frog and the colours of Remi Studio. One builds a small town or an island, taps Play and runs through it. What comes out is a normal Godot project with a normal scene.
+Step 1 and 4 of [REMI-STUDIO-GODOT.md](../../REMI-STUDIO-GODOT.md), "door 1" for 3D. A page of its own beside `web/remi`, with the frog and the colours of Remi Game Studio. One builds a small town or an island, taps Play and runs through it. What comes out is a normal Godot project with a normal scene.
 
 ## The look: a real city of about 2008, clean and sharp
 The owner tried three looks and chose: first painted and pixelated, then a painted forest, then this one. **"Remove the pixelated on 3D", "GTA IV graphics", "solid and well optimized on 4 GB and 6 GB".** That time is the reference for light, surfaces and depth. Never the city, people, cars, signs, map, menus or music of that game or of any other. Pixel art stays in the 2D studio.
