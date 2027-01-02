@@ -85,7 +85,8 @@ func pictures(clip: String) -> Dictionary:
 	var now: Dictionary = _looks[_look]
 	if now.own.has(clip):
 		return {"image": now.own[clip].image, "phases": now.own[clip].json.clips[clip], "json": now.own[clip].json}
-	return {"image": now.image, "phases": now.tested[clip].clips if now.tested.has(clip) else now.sheet.clips[clip]}
+	var phases: Variant = now.tested[clip].clips if now.tested.has(clip) else now.sheet.clips.get(clip)
+	return {} if phases == null else {"image": now.image, "phases": phases}      # nobody painted him doing this
 
 
 static func _mark(keys: Array) -> String:
@@ -257,12 +258,17 @@ func _lay() -> void:
 		whole.blit_rect(strip, Rect2i(Vector2i.ZERO, strip.get_size()), places[clip])
 		if not now.tested.has(clip):
 			now.tested[clip] = _piece(sheet, clip)
-		var clips: Dictionary = json.clips[clip].duplicate(true)
+		var tested: Dictionary = now.tested[clip]
+		var clips := {}                                      # in the order of the tested move: a phase that is missing falls back by it (SprSheet)
+		for phase: String in (tested.clips.keys() if tested.clips != null else []) + json.clips[clip].keys():
+			if json.clips[clip].has(phase) and not clips.has(phase):
+				clips[phase] = json.clips[clip][phase].duplicate(true)
 		for phase: String in clips:
 			for frame: Array in clips[phase]:
 				frame[0] += places[clip].x
 				frame[1] += places[clip].y
-		_put(sheet, clip, {"clips": clips, "times": json.times[clip], "marks": json.points[clip], "steps": json.steps[clip], "ways": json.ways.get(clip), "strides": json.strides.get(clip)})
+		_put(sheet, clip, {"clips": clips, "times": json.times[clip], "marks": json.points[clip], "steps": json.steps[clip], "ways": json.ways.get(clip),
+			"strides": json.strides.get(clip) if tested.strides == null else tested.strides})      # his feet go as far as his tested run goes: else they slide
 	sheet._atlas.clear()
 	(now.paper as Sprite2D).texture = ImageTexture.create_from_image(whole)
 	(now.view as SubViewport).size = whole.get_size()
@@ -270,7 +276,7 @@ func _lay() -> void:
 
 
 static func _piece(sheet: SprSheet, clip: String) -> Dictionary:
-	return {"clips": sheet.clips[clip], "times": sheet.times.get(clip), "marks": sheet.marks.get(clip), "steps": sheet.steps.get(clip), "ways": sheet.ways.get(clip), "strides": sheet.strides.get(clip)}
+	return {"clips": sheet.clips.get(clip), "times": sheet.times.get(clip), "marks": sheet.marks.get(clip), "steps": sheet.steps.get(clip), "ways": sheet.ways.get(clip), "strides": sheet.strides.get(clip)}
 
 
 static func _put(sheet: SprSheet, clip: String, piece: Dictionary) -> void:
@@ -333,11 +339,17 @@ func tell(clip: String) -> void:
 	var clips: Dictionary = now.own[clip].json.clips[clip] if own else sheet.clips[clip]
 	_head(clip, {"times": {clip: sheet.times[clip]}, "steps": {clip: sheet.steps[clip]}}, false)
 	var i := 0
-	for phase: String in clips:
+	for phase: String in _in_turn(clips):
 		for f: Array in clips[phase]:
 			var there: Dictionary = (now.own[clip].json.points if own else sheet.marks)[clip][phase][clips[phase].find(f)]
 			_letters.append({"i": i, "cell": {"image": from.get_region(Rect2i(f[0], f[1], f[2], f[3])), "feet": Vector2i(f[4], f[5]), "p": _points(there)}})
 			i += 1
+
+
+## The phases of a move in the order in which they happen. A painted hero's JSON lists them by their letters: the blow first, the wind-up last.
+static func _in_turn(phases: Dictionary) -> Array:
+	var first: Array = ["startup", "active", "recovery"].filter(func(p: String) -> bool: return phases.has(p))
+	return first + phases.keys().filter(func(p: String) -> bool: return not p in first)
 
 
 ## At which step each picture begins, over all phases.
@@ -345,7 +357,7 @@ func _head(clip: String, json: Dictionary, painting: bool) -> void:
 	_round += 1
 	var begins := []
 	var before := 0
-	for phase: String in json.steps[clip]:
+	for phase: String in _in_turn(json.steps[clip]):
 		for t: float in json.times[clip].get(phase, []):
 			begins.append(snappedf(before + t * json.steps[clip][phase], 0.01))
 		before += int(json.steps[clip][phase])

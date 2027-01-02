@@ -62,13 +62,13 @@ func _heads() -> void:
 	var foe: Dictionary = GameData.FOE if GameData.FOE.pattern.has("high") else (load("res://remi/kinds/run-shoot/data.gd") as GDScript).get_script_constant_map().FOE
 	var low: float = float(foe.pattern.high) - GameKitchen.spark(foe.pattern.shot)
 	for look: String in limits.all.heroes:
-		var sheet := SprSheet.open("res://remi/heroes/" + look)
+		var sheet := SprSheet.open("res://remi/heroes/%s.run-shoot" % look)      # the pictures for run and shoot: those with the crouch
 		var top := func(clip: String) -> float:
 			var most := 0.0
 			for phase: String in sheet.clips[clip]:
 				for i in sheet.count(clip, phase):
 					most = maxf(most, sheet.pivot(clip, phase, (i + 0.5) / sheet.count(clip, phase)).y - 1.0)
-			return most
+			return most / sheet.grain      # in px of the game: a painted picture has more dots than one a px
 		check(maxf(top.call("crouch"), top.call("crouch_aim")) <= low and top.call("idle") > low + 4.0, "%s ducks under the sparks, and one sees it: %.0f and %.0f px, they fly from %.0f on, he stands %.0f" % [look, top.call("crouch"), top.call("crouch_aim"), low, top.call("idle")])
 
 

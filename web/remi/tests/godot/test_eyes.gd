@@ -15,6 +15,8 @@ var game: RemiBridge
 var limits := Choices.new()
 var starts: Array
 
+var lent: Array = []      # test players that a hero borrows: a hero does not keep his alive, and asks him for as long as its room stands
+
 
 func run() -> void:
 	game = (load("res://game/main.tscn") as PackedScene).instantiate()
@@ -156,6 +158,7 @@ func _same_end() -> void:
 		var bot := WayBot.new(game.room, limits.way(s.way))
 		bot.fights = a.hand == "fights"                    # the same hands: he may have come there only past them all
 		hero.control = bot.think
+		lent.append(bot)
 		var n := 0
 		while game.mode == GameMain.Mode.PLAY and n < mini(int(a.time * 60.0) + 120, 3000):
 			await steps(1)

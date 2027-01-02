@@ -289,6 +289,8 @@ def duel():
         return {"name": name, "says": says, "game": {**game, "feel": feel} if feel else game}
     return {
         "name": "Duel", "says": "guard, strike, two rounds", "since": 5, "room": False,
+        # moves of the kit that a duel hero has no pictures of (he fights with other ones): the panel Moves does not offer them
+        "without": ["run", "start", "turn", "skid", "land_hard", "wall_slide", "dash_end", "sword_1", "sword_2", "sword_3", "sword_up", "sword_final", "sword_air_2", "sword_air_3", "sword_down", "hurt", "ko"],
         "canvas": "Your game. Arrows walk and jump. X cuts, C cuts hard, F guards, V throws, or kicks in the air.",
         "keys": "Arrows walk and jump. X cuts, C cuts hard, F guards, V throws, or kicks in the air",
         "bout": {"rival": ["The rival", "a beginner", "a master", [1, 2, 5]], "health": ["Health", "one good cut", "it takes long", [0.4, 1.0, 2.0]], "harm": ["Damage", "a tap", "it hurts", [0.5, 1.0, 1.8]],

@@ -115,8 +115,13 @@ func _same(id: String, native: String, made: Dictionary) -> void:
 	var only_here := here.keys().filter(func(f: String) -> bool: return not f in there)
 	check(there.size() > 40 and only_there.is_empty() and only_here.is_empty(), "%s: the same %d files. Only on the computer: %s, only here: %s" % [id, there.size(), only_there, only_here])
 	var other := PackedStringArray()
+	const HERO: Array = ["art/hero.json", "art/hero.png"]      # the page packs the same pictures anew, in other places: compared picture by picture
+	if HERO.all(func(f: String) -> bool: return here.has(f) and f in there):
+		var where := _apart_heroes(native, here)
+		if where != "":
+			other.append("art/hero: " + where)
 	for file: String in there:
-		if here.has(file) and not by_chance.call(file) and not _equal(file, FileAccess.get_file_as_bytes(native.path_join(file)), here[file]):
+		if here.has(file) and not file in HERO and not by_chance.call(file) and not _equal(file, FileAccess.get_file_as_bytes(native.path_join(file)), here[file]):
 			other.append(file)
 	check(other.is_empty(), "%s: and all of them say, show and sound the same %s" % [id, other])
 
@@ -149,6 +154,35 @@ func _equal(file: String, a: PackedByteArray, b: PackedByteArray) -> bool:
 				return false
 		return x.size() == y.size()
 	return false
+
+
+## "" if both heroes have the same moves with the same pictures, feet, points and numbers; else what differs first.
+static func _apart_heroes(native: String, here: Dictionary) -> String:
+	var a: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(native.path_join("art/hero.json")))
+	var b: Dictionary = JSON.parse_string((here["art/hero.json"] as PackedByteArray).get_string_from_utf8())
+	var one := Image.new()
+	var two := Image.new()
+	if one.load_png_from_buffer(FileAccess.get_file_as_bytes(native.path_join("art/hero.png"))) != OK or two.load_png_from_buffer(here["art/hero.png"]) != OK:
+		return "a picture that cannot be read"
+	if a.clips.size() != b.clips.size():
+		return "%d moves there, %d here" % [a.clips.size(), b.clips.size()]
+	for clip: String in a.clips:
+		for phase: String in a.clips[clip]:
+			var x: Array = a.clips[clip][phase]
+			var y: Array = b.clips.get(clip, {}).get(phase, [])
+			if x.size() != y.size():
+				return "%s %s: %d pictures there, %d here" % [clip, phase, x.size(), y.size()]
+			for i in x.size():
+				if x[i].slice(2) != y[i].slice(2) or one.get_region(Rect2i(x[i][0], x[i][1], x[i][2], x[i][3])).get_data() != two.get_region(Rect2i(y[i][0], y[i][1], y[i][2], y[i][3])).get_data():
+					return "%s %s, picture %d" % [clip, phase, i]
+				var at: Dictionary = b.points[clip][phase][i]            # the page notes on own moves where its pencil lies: on the hand, where a weapon turns anyway
+				if at.has("shaft") and not a.points[clip][phase][i].has("shaft") and at.shaft == at.hand:
+					at.erase("shaft")
+	if not a.has("palette"):        # the page also lists the colours it painted with
+		b.erase("palette")
+	a.erase("clips")
+	b.erase("clips")
+	return _apart(a, b)
 
 
 static func _bank(bytes: PackedByteArray) -> Array:

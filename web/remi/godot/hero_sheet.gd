@@ -67,11 +67,15 @@ func _by_hand(json: Dictionary, body: DrwBody, moves: Dictionary) -> void:
 					var like: Array = PARTS.map(func(part: String) -> Vector2: return p.get(part, Vector2.ZERO))
 					var best := _nearest(poses, like)
 					var row: Dictionary = best.p.duplicate(true)
+					if row.has("shaft"):              # the pencil turns in the fist now: where it lay in that picture is off its new way
+						row.shaft = row.hand
 					for end: String in ["tip", "base"]:
 						row[end] = [snappedf(row.hand[0] + p[end].x - p.hand.x, 0.1), snappedf(row.hand[1] + p[end].y - p.hand.y, 0.1)]
 					(frames.get_or_add(phase, []) as Array).append(best.frame)
 					(points.get_or_add(phase, []) as Array).append(row)
 		for part: String in ["times", "ways", "steps", "strides"]:
+			if part == "strides" and json[part].has(clip):      # his feet go as far as his tested run goes: else they slide
+				continue
 			json[part].erase(clip)
 			json[part].merge(made.get(part, {}))
 		json.clips[clip] = frames

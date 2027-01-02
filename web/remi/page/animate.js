@@ -30,9 +30,10 @@
     var about = function () { return M.about(clip); }, list = function () { return M.keys(o.now(), clip); }, key = function () { return M.which(list(), at); }, tones = null, toneOf = '', seen = '';
     var canvas = el('canvas', { 'aria-hidden': 'true' }), marks = el('canvas', { class: 'marks', 'aria-hidden': 'true' }), stage = el('div', { class: 'puppet' }, [canvas]), says = el('div', { class: 'puppetSays' });
     var line = el('input', { type: 'range', class: 'range time', 'aria-label': 'Time in the move', step: 1 }), place = el('p', { class: 'hint place', role: 'status' });
-    var known = Remi.choices.table(Remi.choices.kind(o.now())); if (!known[clip]) clip = 'run';
+    var kind = Remi.choices.kind(o.now()), known = Remi.choices.table(kind), without = (all.games[kind] || {}).without || [], has = function (c) { return !!known[c] && without.indexOf(c) < 0; };
+    if (!has(clip)) clip = has('run') ? 'run' : 'idle';       // a duel hero has no pictures of a run: asked for one, the game has none to send
     var pick = el('select', { class: 'field', id: 'movePick', 'aria-label': 'Which move' }, Object.keys(GROUPS).map(function (g) {
-      return el('optgroup', { label: GROUPS[g] }, Object.keys(known).filter(function (c) { return known[c].group === g; }).map(function (c) { return el('option', { value: c, text: known[c].name }); }));
+      return el('optgroup', { label: GROUPS[g] }, Object.keys(known).filter(function (c) { return has(c) && known[c].group === g; }).map(function (c) { return el('option', { value: c, text: known[c].name }); }));
     }).filter(function (g) { return g.children.length; }));
     var holds = M.HOLDS.map(function (h) {
       var b = el('button', { type: 'button', class: 'hold', 'data-hold': h[0], 'aria-label': h[2] + '. Arrows move it.' });

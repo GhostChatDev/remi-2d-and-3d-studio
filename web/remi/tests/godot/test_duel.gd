@@ -24,6 +24,7 @@ func run() -> void:
 	await _shows()
 	await _mine_again()
 	await _looks()
+	await _keeps_the_hero()
 	await _heroes()
 	game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({})}))
 	await frames(10)
@@ -126,6 +127,19 @@ func _word(e: String) -> Dictionary:
 				game.said.erase(w)
 				return w
 	return {}
+
+
+## Somebody who switches to a duel keeps the hero they had: that hero comes in the pictures of a duel, not in those of the way played before.
+func _keeps_the_hero() -> void:
+	for look: String in ["remi", "tin"]:
+		var same := {"look": look, "main": "own", "second": "own"}
+		game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({"hero": same})}))
+		await frames(6)
+		check(not SprSheet.open("res://art/hero").has("repel_a"), "%s in a room wears the pictures of a room" % look)
+		game.hear(JSON.stringify({"do": "choose", "choices": limits.clean({"kind": "duel", "hero": same})}))
+		await frames(6)
+		var art := SprSheet.open("res://art/hero")
+		check(art.has("repel_a") and art.has("row_1"), "%s, the same hero, in a duel wears the pictures of a duel" % look)
 
 
 func _heroes() -> void:
