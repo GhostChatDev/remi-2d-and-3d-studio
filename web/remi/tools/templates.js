@@ -35,7 +35,7 @@ function prompt(t) {
   const steps = t.light
     ? [`Get the studio: git clone --depth 1 ${REPOS}remi-studio-light ../studio`, 'If there is no Godot 4.7 here: node ../studio/tools/setup.mjs godot',
       `Make the start here: node ../studio/studio.mjs start_game '${JSON.stringify({ kind: t.kind, title: p.name })}'`]
-    : [`Get the studio: git clone --depth 1 ${REPOS}remi-2d-and-3d-studio ../studio`, 'Get its tools: node ../studio/get-tools.mjs', 'If there is no Godot 4.7 here: node ../studio/tools/setup.mjs godot',
+    : [`Get the studio: git clone --depth 1 ${REPOS}remi-game-studio ../studio`, 'Get its tools: node ../studio/get-tools.mjs', 'If there is no Godot 4.7 here: node ../studio/tools/setup.mjs godot',
       `Make the start here: game="$PWD"; cd ../studio && "$(node tools/setup.mjs path)" --headless -s tools/studio.gd -- new ${t.kind} "$game" "${p.name}"; cd "$game"`];
   const start = [...steps, 'Read the AGENTS.md that is there now.'].map((step, i) => `${i + 1}. ${step}`);
   return [`Make "${p.name}", ${p.game}.`, '', 'Start in this empty project folder:', ...start, '',
@@ -157,7 +157,7 @@ async function build(out, only = []) {
     const away = path.relative(game, STUDIO).split(path.sep).join('/');                  // where the studio lay on this machine is nobody's business
     for (const name of files(game)) {
       let bytes = fs.readFileSync(path.join(game, name));
-      if (name === 'AGENTS.md') bytes = Buffer.from(bytes.toString('utf8').split(away).join('../remi-2d-and-3d-studio'));
+      if (name === 'AGENTS.md') bytes = Buffer.from(bytes.toString('utf8').split(away).join('../remi-game-studio'));
       const key = name + ' ' + crypto.createHash('sha256').update(bytes).digest('hex');
       if (!have.has(key)) have.set(key, { name, bytes, kinds: [] });
       have.get(key).kinds.push(t.kind);

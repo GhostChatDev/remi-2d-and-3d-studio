@@ -156,7 +156,7 @@ async function projects() {
     console.log('the project ' + kind); godot(['-s', 'tools/studio.gd', '--', 'new', kind, plain, TITLE], STUDIO);
     const agents = path.join(plain, 'AGENTS.md'), away = path.relative(plain, STUDIO).split(path.sep).join('/');
     const link = [`\`${away}\``, `\`${away}/\``].find((part) => read(agents).includes(part));
-    edit(agents, [[link || `\`${away}\``, '`../remi-2d-and-3d-studio`']]);
+    edit(agents, [[link || `\`${away}\``, '`../remi-game-studio`']]);
     const parts = { game: [] }, all = (dir) => fs.readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => !f.startsWith('.godot/') && fs.statSync(path.join(dir, f)).isFile()).sort();
     for (const f of all(plain)) { if (f === 'art/hero.png') continue;      // the running game lays its own there, always
        const m = /^(kit\/(\w+)|tools)\//.exec(f), part = m ? (m[2] ? 'kit-' + m[2] : 'tools') : 'game'; const own = part.startsWith('kit-') && kind !== 'side-action' && !fs.existsSync(path.join(into, part + '.zip')); (parts[own ? 'game' : part] = parts[own ? 'game' : part] || []).push({ name: f, bytes: fs.readFileSync(path.join(plain, f)) }); }
