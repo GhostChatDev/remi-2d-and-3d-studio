@@ -203,21 +203,39 @@ func _same() -> void:
 	check(again.checksum() == sums[0], "saved in the middle and opened again it goes on the same: posture and all")
 
 
-## A blow hits where one sees it: the end of its box, and the point of the blade, the fist or the foot in the picture of the contact.
+## A blow hits where one sees it: the end of its box, and the point of the weapon, the fist or the foot in the picture of the contact. The hero's with
+## every weapon that he can hold: it is laid into his hand, so it is its own length that one sees, not what his picture was painted for.
 func _reaches() -> void:
 	await _again()
+	var arms: Array = GameArm.book().arms.keys().filter(func(a: String) -> bool: return a != "twin2" and GameArm.book().arms[a].kind != "gun")
 	for who in 2:
 		var art := SprSheet.open("res://art/" + ["hero", "foe"][who])
-		for m in GameBout.fighter(who).moves:
-			if m.level == FightMove.Level.THROW:
-				continue
-			var clip: String = GameBout.CLIPS.get(m.clip, m.clip)
-			var far := 0.0
-			for i in 5:
-				var limb := (art.region(clip, "active", i / 4.0).size.x - art.pivot(clip, "active", i / 4.0).x) / art.grain
-				far = maxf(far, limb if m.id in ["hilt", "knee", "kick", "sweep", "shove", "wheel"] else (art.points(clip, "active", i / 4.0).get("tip", Vector2.ZERO) as Vector2).x)
-			var box := (m.far + GameBout.rules().hurt_radius) * GameBout.PX        # so far away may the middle of the other one be
-			check(absf(far - box) < SEEN, "%s, %s: it hits up to %d px, and is seen up to %d" % [GameBout.PEOPLE[who].id, m.id, int(box), int(far)])
+		for arm: String in arms if who == 0 else [""]:
+			if who == 0:
+				GameBout.measure(art, arm)
+			var off := PackedStringArray()
+			var longest := {}                 # of a row: its next blow reaches no shorter than this
+			for m in GameBout.fighter(who).moves:
+				if m.level == FightMove.Level.THROW:
+					continue
+				var clip: String = GameBout.CLIPS.get(m.clip, m.clip)
+				var far := 0.0
+				for i in 5:
+					var limb := (art.region(clip, "active", i / 4.0).size.x - art.pivot(clip, "active", i / 4.0).x) / art.grain
+					var p := art.points(clip, "active", i / 4.0)
+					var point: Vector2 = p.get("tip", Vector2.ZERO)
+					if who == 0 and p.has("base"):
+						point = GameArm.turns_on(p, arm) + (point - (p.base as Vector2)).normalized() * float(GameArm.book().arms[arm].reach)
+					far = maxf(far, limb if m.id in GameBout.BODY else point.x)
+				if not m.id in GameBout.BODY:
+					far = maxf(far, longest.get(m.id, 0.0))
+					for then: Dictionary in GameBout.MOVES[m.id].get("next", []):
+						longest[then.to] = far
+				var box := (m.far + GameBout.rules().hurt_radius) * GameBout.PX        # so far away may the middle of the other one be
+				if absf(far - box) >= SEEN:
+					off.append("%s hits up to %d px and is seen up to %d" % [m.id, int(box), int(far)])
+			check(off.is_empty(), "%s%s: every blow hits where it is seen %s" % [GameBout.PEOPLE[who].id, " with " + arm if arm != "" else "", off])
+	GameBout.SEEN = {}
 
 
 ## One blow of the rival against one answer of the hero, `early` steps before it lands, held for `long` steps. What came of it, "1 hit": of the rival.

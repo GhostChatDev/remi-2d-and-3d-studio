@@ -35,6 +35,7 @@ static var number: int = 0             ## of the duel: the same number and the s
 func _init() -> void:
 	super()
 	var how := level if level > 0 else 1 if GameComfort.easy else GameBout.RIVAL      # easy: the rival who loses to anybody
+	GameBout.measure((hero.skin as SprSkin).sheet, hero.arm.id, hero.arm.drawn)      # his blows hit as far as what he holds is seen to reach
 	sim = GameBout.sim(number if number > 0 else randi() % 100000 + 1, how)
 	mind = GameMind.new(how, sim.rng)
 	rival = GameRival.enter()

@@ -90,6 +90,42 @@ const BUTTONS: Dictionary = {ActInput.LEFT: FightInput.LEFT, ActInput.RIGHT: Fig
 	ActInput.ATTACK: FightInput.LP, ActInput.DASH: FightInput.RP, ActInput.SHOOT: FightInput.RK, ActInput.SPECIAL: GameFight.GUARD}
 
 
+## How far the blows of the hero reach is looked up in his pictures (measure): those of hand, foot and hilt as far as he himself is drawn, every other
+## one as far as the point of what he holds. So a long spear hits from farther than two short blades, and a long leg kicks farther than a short one.
+const BODY: Array[String] = ["hilt", "knee", "kick", "sweep", "shove", "wheel"]
+static var SEEN: Dictionary = {}     ## move of the hero -> mm ahead that it reaches with what he holds, filled by measure(); empty: as written in MOVES
+
+
+## In the pictures in which the blow is active: the point of the weapon that is laid into his hand (game/arm.gd) or of the painted one, or the farthest dot of him.
+static func measure(art: SprSheet, arm: String, painted: bool = false) -> void:
+	SEEN = {}
+	var held: Dictionary = GameArm.book().arms.get(arm, {})
+	var radius := rules().hurt_radius
+	for id: String in MOVES:
+		var m: Dictionary = MOVES[id]
+		var clip: String = CLIPS.get(m.clip, m.clip)
+		if m.level == "throw" or not art.has(clip, "active"):
+			continue
+		var far := 0.0
+		for i in 5:
+			if id in BODY:
+				far = maxf(far, (art.region(clip, "active", i / 4.0).size.x - art.pivot(clip, "active", i / 4.0).x) / art.grain)
+				continue
+			var p := art.points(clip, "active", i / 4.0)
+			if not p.has("tip") or not p.has("base") or not p.has("hand"):
+				continue
+			var point: Vector2 = p.tip
+			if not painted and not held.is_empty():
+				point = GameArm.turns_on(p, arm) + (point - (p.base as Vector2)).normalized() * float(held.reach)
+			far = maxf(far, point.x)
+		if far > 0.0:
+			SEEN[id] = maxi(roundi(far / PX) - radius, int(m.box[0]) + 100)
+	for id: String in MOVES:             # a row holds together: its next blow reaches no shorter than the one before
+		for then: Dictionary in MOVES[id].get("next", []):
+			if SEEN.has(id) and SEEN.has(then.to) and not then.to in BODY:
+				SEEN[then.to] = maxi(SEEN[then.to], SEEN[id])
+
+
 ## His run and his jump stand in HERO in game/data.gd, in px like those of every hero of the studio: here they are turned into the measure of the rules.
 static func rules() -> FightRules:
 	var r := FightRules.classic_2d()
@@ -118,6 +154,9 @@ static func fighter(who: int, slow: int = 0) -> FightData:
 	d.merge({"kind": "classic_2d", "moves": MOVES.duplicate(true), "combos": COMBOS.duplicate(true)}, true)
 	for id: String in own:
 		d.moves[id].merge(own[id], true)
+	if who == 0:
+		for id: String in SEEN:
+			d.moves[id].box = [d.moves[id].box[0], SEEN[id]] + d.moves[id].box.slice(2)
 	d.hp = maxi(roundi(d.hp * TIMES.health), 100)
 	for m: Dictionary in d.moves.values():
 		m.damage = maxi(roundi(m.damage * TIMES.harm), 1)
